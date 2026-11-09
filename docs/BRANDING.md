@@ -249,7 +249,7 @@ question this section originally asked — which was "which mark wins", and had 
 | **`favicon.svg`, `favicon.ico`** — 16 px                          | **Small badge** — [`…-ej-badge-small.svg`](branding/mark-ej-badge-small.svg)                                                                                          |
 | **Header, below `sm`** — 24 px                                    | **Small badge** — the same file                                                                                                                                       |
 | **Header, `sm` and up**, and the **footer**                       | The **framed wordmark** alone — `BrandLogo.vue`                                                                                                                       |
-| **`apple-touch-icon`**, PWA icons, mini sticker — 96 px and up    | **Stamp badge** — [`…-ej-badge-stamp.svg`](branding/mark-ej-badge-stamp.svg)                                                                                          |
+| **`apple-touch-icon`**, PWA icons — 96 px and up                  | **Stamp badge** — [`…-ej-badge-stamp.svg`](branding/mark-ej-badge-stamp.svg)                                                                                          |
 | **Home hero**, **About page**                                     | The **tagline stamp**, per locale — [`…-tagline-en.svg`](branding/lockup-club-stamp-tagline-en.svg) / [`…-tagline-de.svg`](branding/lockup-club-stamp-tagline-de.svg) |
 | **README, GitHub social preview, site `og:image`** — English-only | The **tagline stamp**, English — [`…-tagline-en.svg`](branding/lockup-club-stamp-tagline-en.svg)                                                                      |
 
@@ -665,31 +665,33 @@ conflict, a model sides with the vibe.
   `main.css`.
 - **Fonts** → self-hosted `@fontsource-variable/geist`, imported in `src/main.ts`; `--font-*` tokens in
   `main.css`.
-- **Stickers** → `docs/branding/stickers/`, built by `scripts/build-stickers.sh` (#481). Six designs on four Flyeralarm products, each sized to its datasheet. Flyeralarm
+- **Stickers** → `docs/branding/stickers/`, built by `scripts/build-stickers.sh` (#481). Five designs, all _Outdoor-Aufkleber_ on white film, 4/0, each sized to its datasheet. [ORDERING.md](branding/stickers/ORDERING.md) says how to order them. The build also writes `contact-sheet.png`: every design at true size on a light and a dark wall, in grey, and from 3 m away. Look at it after every change. Flyeralarm
   sells fixed formats only, so a size change means a different format, not a different number:
-    - **Main, four motifs** — _Outdoor-Aufkleber_, rectangle 85 × 55 mm, white film, 4/0, 3 mm bleed, 3 mm safe zone. English and German, each in
-      _ink_ (black on white) and _night_ (white on black). QR codes `sei`, `sen`, `sdi`, `sdn`.
-    - **Mini badge, two motifs** — _Outdoor-Aufkleber_, square 50 × 50 mm, white film, 4/0, 1 mm bleed, 4 mm safe zone. The stamp badge beside a
-      QR code, the URL beneath, in _ink_ and _night_. For the gaps between other stickers. QR codes `mi`, `mn`.
-    - **Neon, two motifs** — _Neon-Aufkleber_, 85 × 55 mm, red fluorescent paper, black only (1/0). The main layout in black, in English and German.
-      The paper glows under club UV light and the black stays dark. Paper, so indoors only. QR codes `ne`, `nd`.
-    - **Glow in the dark, two motifs** — _Leuchtaufkleber_, 85 × 55 mm, pale yellow phosphorescent film, 4/0. The night layout with every light element
-      left unprinted: unprinted film is what glows, so in the dark only the stamp, the type and the QR panel show. QR codes `ge`, `gd`. The preview
-      shows day and dark side by side.
-    - **Clear series, eight captions** — _Outdoor-Aufkleber_, rectangle 105 × 35 mm, 90 µm clear film, 4/0. The stamp in violet with its caption re-set per
-      sticker, at the adopted caption settings (Geist 700, size 10, tracking 3.4). QR codes `ce1`–`ce4`, `cd1`–`cd4`. The clear film takes no white ink:
-      the ink is translucent, so these read on light surfaces only (tiles, mirrors, glass). The German captions are signed off.
-      _Feed the habit_, _Highly addictive_ and _Macht süchtig_ play on the name, as the tagline alternatives in §3 do. They are kept on purpose: the
-      joke is the name, and none of them names a substance.
-    - **Die-cut sheet** — _Selbstklebefolie Freiform_, one DIN A3 sheet with fifteen 80 mm stamps, five per colourway (black, violet, night). The caption
-      is the URL, so there is no QR code. Each cut sits 2.5 mm outside the tilted outer frame, in the spot colour `CutContour`, 100 % magenta, overprinting,
-      1 pt. The datasheet's other limits hold: 10 mm between cuts, 4 mm of artwork past each cut, at most fifteen cuts.
+    - **The masked raver.** One recurring character: a raver in a knitted balaclava, a deadpan squint, the head tilted, and a white T-shirt.
+      The club stamp from the home page sits on the chest, without its caption. It is drawn after a Berlin club meme, not traced from it. `raver()` draws it. Have an illustrator redraw it before a large run.
+      It comes in two print looks. _Stencil_ is violet, black and white, with overspray and the meme's subtitle type: yellow with a black outline.
+      _Copy shop_ is cream, black and yellow: the yellow out of register, toner dropouts in the black, the key line on a strip of amber highlighter.
+      The 72h sticker comes in both looks. The football lines, Wazzup and the mini raver use stencil, and Gesucht uses copy shop.
+    - **72 hours, two motifs** — Rectangle 85 × 55 mm, 1 mm bleed, 3 mm safe zone, English only, in both looks. _It's actually good for you to party
+      for 72 hours.\*_ / _\*I didn't say it's fun. Someone has to do it._ / _To keep the club culture alive._ The lines come from the meme. The
+      punchline is the largest, and the footnote sits small at the foot, beside the QR code. The address sits under the QR code. QR codes `h72` (stencil), `h7c` (copy shop).
+    - **Football lines, two motifs** — Rectangle 85 × 55 mm, German, stencil. _Nach der Party ist vor der Party._, QR code to `/week`.
+      _Nur nach Hause geh'n wir nicht._, the raver singing. The line runs over three short lines. Beside the QR code, a lead in Rubik Distressed, the logo's face, has a hand-drawn arrow to the
+      code. The font and its OFL licence sit in `tools/branding/fonts/`. QR codes `np`, `nh`.
+    - **Gesucht, four motifs** — Rectangle 85 × 55 mm, German, copy shop. A classified ad with tear-off strips, the raver as a
+      taped-on photo, one per event type: _Besserwisser_ (quiz), _Durchmacher_ (party), _Sitzenbleiber_ (screening), _Rumsteher_ (exhibition). The QR code opens the event
+      list filtered to that type. QR codes `wq`, `wp`, `wk`, `wa`.
+    - **Wazzup, one motif** — Rectangle 85 × 55 mm, English, stencil. _WAZZUUUUUUUP?!_, the drawn-out U's growing and wobbling, and
+      _Check event-junkie.de_. The raver yells with the tongue out. QR code `wz`.
+    - **Mini raver, one motif** — Square 50 × 50 mm, 1 mm bleed, 4 mm safe zone, stencil. The raver's face
+      alone, the address up the left edge, no QR code.
+    - **Ideas and spots.** [stickers/README.md](branding/stickers/README.md) explains the idea behind each sticker and where it goes. Stickers go
+      only where the venue or the owner said yes.
     - **Colour.** The PDFs are DeviceCMYK with set values, not converted ones. Text, stamp and QR code are pure K, so small type does not depend on register.
-      The night ground is a rich black, 40/30/30/100. The violet is 65/80/0/0 on white and clear, 40/60/0/0 on black. It is outside the CMYK gamut, so
-      expect it duller than on screen.
-    - **Counting.** Every QR code points at `https://event-junkie.de/?s=<code>`. The nginx access log keeps the query string, so the #1126 traffic panel
+      The violet is 65/80/0/0. It is outside the CMYK gamut, so expect it duller than on screen. The copy-shop cream is 0/2/8/0, the yellow 0/10/100/0 and the highlighter 0/30/100/0. Yellow is almost as light as the cream, so a yellow strip vanishes in grey and to a colour-blind eye.
+    - **Counting.** Every QR code points at `https://event-junkie.de/?s=<code>`, or at the page the sticker names (`/week`, `/events?eventType=…`). The nginx access log keeps the query string, so the #1126 traffic panel
       can count scans per design without a cookie or an identifier.
-    - **Transparency.** The stamp's frame wear is live transparency. If the print shop's file check rejects it, flatten the file to PDF/X-4.
+    - **Transparency.** The frame wear of the stamp on the T-shirt is live transparency. If the print shop's file check rejects it, flatten the file to PDF/X-4.
 
 **The plan that carried out the 2026-08 replacement is gone, deliberately.** `BRAND_REFRESH_PLAN.md` ran from the collision (§4a) to the last shipped asset and
 was deleted when it finished, on its own instruction: an all-ticked plan is a worse record than none, because the next reader cannot tell which unticked boxes
@@ -792,7 +794,7 @@ _Can't get enough of Berlin_ is a pun on the brand premise (§2), and a literal 
 | _Berlin macht süchtig_                | Closer to the junkie metaphor, further from flattering the user — it praises the city, not the reader.             |
 | Keep the English line on `/de` too    | Legitimate, and common for Berlin brands. Costs the German reader the joke.                                        |
 
-The site, the German hero stamp and the German stickers carry it. It lives in `src/i18n/messages/de/footer.json`, with one e2e assertion on it.
+The site and the German hero stamp carry it. It lives in `src/i18n/messages/de/footer.json`, with one e2e assertion on it.
 
 ### Gendered nouns: the asterisk form
 
