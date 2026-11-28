@@ -1,6 +1,5 @@
 package de.norm.events.account
 
-import de.norm.events.BaseControllerTest
 import de.norm.events.common.BERLIN
 import de.norm.events.push.WebPushCrypto
 import io.kotest.matchers.nulls.shouldNotBeNull
@@ -20,8 +19,6 @@ import org.springframework.boot.test.system.CapturedOutput
 import org.springframework.boot.test.system.OutputCaptureExtension
 import org.springframework.http.MediaType
 import org.springframework.r2dbc.core.await
-import org.springframework.test.context.DynamicPropertyRegistry
-import org.springframework.test.context.DynamicPropertySource
 import org.springframework.test.web.reactive.server.WebTestClient
 import java.time.Duration
 import java.time.Instant
@@ -29,7 +26,7 @@ import java.time.LocalDate
 import java.util.concurrent.TimeUnit
 
 /** Web Push end to end (#3894, ADR-055): subscribe, the bell, and the new-dates job against a local push service. */
-class PushFlowTest : BaseControllerTest() {
+class PushFlowTest : PushFlowBase() {
     @Autowired
     private lateinit var accounts: AccountStore
 
@@ -384,22 +381,7 @@ class PushFlowTest : BaseControllerTest() {
     companion object {
         private val server = MockWebServer().apply { start() }
 
-        /** RFC 8291's example: the application server's P-256 pair is ours, the user agent's point the browser's. */
-        private const val SERVER_POINT = "BP4z9KsN6nGRTbVYI_c7VJSPQTBtkgcy27mlmlMoZIIgDll6e3vCYLocInmYWAmS6TlzAC8wEqKK6PBru3jl7A8"
-        private const val SERVER_SCALAR = "yfWPiYE-n46HLnH0KqZOF1fJJU3MYrct3AELtAQ-oRw"
-        private const val BROWSER_POINT = "BCVxsr7N_eNgVRqvHtD0zTZsEc6-VV-JvLexhqUzORcxaOzi6-AYWXvTBHm4bjyPjs7Vd8pZGH6SRpkNtoIAiw4"
-        private val BROWSER_AUTH = WebPushCrypto.base64Url(ByteArray(16) { it.toByte() })
         private val OTHER_AUTH = WebPushCrypto.base64Url(ByteArray(16) { (it + 100).toByte() })
-
-        @JvmStatic
-        @DynamicPropertySource
-        fun push(registry: DynamicPropertyRegistry) {
-            registry.add("app.push.vapid.private-key") { SERVER_SCALAR }
-            registry.add("app.push.vapid.public-key") { SERVER_POINT }
-            registry.add("app.push.allowed-origins") { "http://localhost,http://127.0.0.1" }
-            // The window ends on the JVM's clock and `created_at` comes from Postgres's, which can run a few ms ahead (Colima's VM).
-            registry.add("app.push.new-dates-lag") { "-PT1S" }
-        }
 
         @JvmStatic
         @AfterAll
