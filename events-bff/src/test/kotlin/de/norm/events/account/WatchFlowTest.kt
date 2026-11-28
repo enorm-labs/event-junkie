@@ -1,6 +1,5 @@
 package de.norm.events.account
 
-import de.norm.events.BaseControllerTest
 import io.kotest.assertions.nondeterministic.eventually
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.shouldBe
@@ -8,8 +7,6 @@ import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldNotContain
 import kotlinx.coroutines.runBlocking
 import mockwebserver3.MockResponse
-import mockwebserver3.MockWebServer
-import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
@@ -17,17 +14,14 @@ import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.system.CapturedOutput
 import org.springframework.boot.test.system.OutputCaptureExtension
 import org.springframework.r2dbc.core.await
-import org.springframework.test.context.DynamicPropertyRegistry
-import org.springframework.test.context.DynamicPropertySource
 import org.springframework.test.web.reactive.server.WebTestClient
 import java.time.Duration
 import java.time.Instant
-import java.util.concurrent.TimeUnit
 import kotlin.time.Duration.Companion.seconds
 
 /** Watching an act by its MusicBrainz id (#5214), end to end against a local MusicBrainz. */
 @ExtendWith(OutputCaptureExtension::class)
-class WatchFlowTest : BaseControllerTest() {
+class WatchFlowTest : MusicBrainzFlowBase() {
     @Autowired
     private lateinit var accounts: AccountStore
 
@@ -36,16 +30,11 @@ class WatchFlowTest : BaseControllerTest() {
 
     private lateinit var session: String
     private lateinit var csrf: String
-    private var requestsBefore = 0
-
-    private fun requests() = server.requestCount - requestsBefore
 
     @BeforeEach
     fun signIn() =
         runBlocking<Unit> {
             databaseClient.sql("TRUNCATE TABLE accounts.follow, accounts.session, accounts.account CASCADE").await()
-            generateSequence { server.takeRequest(0, TimeUnit.SECONDS) }.count() // Drains what an earlier test left.
-            requestsBefore = server.requestCount
             session = sessionFor("fan@example.org")
             csrf =
                 webTestClient
@@ -280,22 +269,4 @@ class WatchFlowTest : BaseControllerTest() {
                 .isNoContent
             watches().shouldBeEmpty()
         }
-
-    companion object {
-        private val server = MockWebServer().apply { start() }
-        private const val MODERAT = "2d2a7d9e-6cf0-4f2f-9d5c-4b9b1e3a7f10"
-        private const val OLD = "11111111-2222-4333-8444-555555555555"
-        private const val KNOWN = "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee"
-
-        @JvmStatic
-        @DynamicPropertySource
-        fun musicBrainz(registry: DynamicPropertyRegistry) {
-            registry.add("app.musicbrainz.url") { server.url("/ws/2/").toString() }
-            registry.add("app.musicbrainz.pace") { "PT0S" }
-        }
-
-        @JvmStatic
-        @AfterAll
-        fun stop() = server.close()
-    }
 }
