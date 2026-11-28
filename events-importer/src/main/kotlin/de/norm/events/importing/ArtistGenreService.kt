@@ -7,7 +7,6 @@ import de.norm.events.genretag.WIKIDATA_GENRES
 import de.norm.events.genretag.WIKIDATA_NO_TAG
 import de.norm.events.wikimedia.WikimediaClient
 import de.norm.events.wikimedia.WikimediaProperties
-import de.norm.events.wikimedia.WikimediaUnavailableException
 import de.norm.events.wikimedia.wikidataIdOf
 import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlinx.coroutines.flow.toList
@@ -38,19 +37,7 @@ class ArtistGenreService(
     suspend fun sweep(deadline: TimeMark = LookupPass.noDeadline()): LookupPass {
         if (!properties.enabled) return LookupPass.OFF
         val candidates = genres.findGenreReads(properties.genreMaxPerRun, staleBefore()).toList()
-        var mapped = 0
-        val pass =
-            LookupPass.drain("Genre read", candidates, deadline) { artist ->
-                try {
-                    when (read(artist)) {
-                        null -> LookupPass.Row.Stop
-                        true -> LookupPass.Row.Stored.also { mapped++ }
-                        false -> LookupPass.Row.Stored
-                    }
-                } catch (e: WikimediaUnavailableException) {
-                    LookupPass.Row.Failed(e)
-                }
-            }
+        val (pass, mapped) = drainWikidataReads("Genre read", candidates, deadline, ::read)
         if (candidates.isNotEmpty()) logger.info { "$mapped of ${pass.stored} genre read(s) give a tag" }
         return pass
     }
