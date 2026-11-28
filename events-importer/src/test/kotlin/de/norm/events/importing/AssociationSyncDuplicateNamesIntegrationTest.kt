@@ -13,8 +13,6 @@ import de.norm.events.promoter.PromoterEntity
 import de.norm.events.promoter.PromoterRepository
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
-import de.norm.events.venue.VenueEntity
-import de.norm.events.venue.VenueRepository
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.nulls.shouldNotBeNull
@@ -50,9 +48,6 @@ class AssociationSyncDuplicateNamesIntegrationTest : BaseControllerTest() {
     private lateinit var eventRepository: EventRepository
 
     @Autowired
-    private lateinit var venueRepository: VenueRepository
-
-    @Autowired
     private lateinit var eventArtistRepository: EventArtistRepository
 
     @Autowired
@@ -65,10 +60,10 @@ class AssociationSyncDuplicateNamesIntegrationTest : BaseControllerTest() {
     private lateinit var artistRepository: ArtistRepository
 
     private suspend fun persistEvent(sourceId: String): EventEntity {
-        val venue = venueRepository.save(VenueEntity(name = "Test Venue", slug = "test-venue-$sourceId"))
+        val venueId = seedVenue("Test Venue", "test-venue-$sourceId")
         return eventRepository.save(
             EventEntity(
-                venueId = requireNotNull(venue.id),
+                venueId = venueId,
                 title = "Test Event",
                 slug = "test-event-$sourceId",
                 eventDate = LocalDate.of(2026, 9, 1),

@@ -8,8 +8,6 @@ import de.norm.events.event.EventPromoterRepository
 import de.norm.events.event.EventRepository
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.privatclub.PrivatclubOverviewPageScraper
-import de.norm.events.venue.VenueEntity
-import de.norm.events.venue.VenueRepository
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactly
 import kotlinx.coroutines.flow.toList
@@ -30,9 +28,6 @@ class PrivatclubSelfPromoterIntegrationTest : BaseControllerTest() {
 
     @Autowired
     private lateinit var eventRepository: EventRepository
-
-    @Autowired
-    private lateinit var venueRepository: VenueRepository
 
     @Autowired
     private lateinit var eventArtistRepository: EventArtistRepository
@@ -91,10 +86,10 @@ class PrivatclubSelfPromoterIntegrationTest : BaseControllerTest() {
     }
 
     private suspend fun persistEvent(scraped: ScrapedEvent): EventEntity {
-        val venue = venueRepository.save(VenueEntity(name = "Privatclub", slug = "privatclub"))
+        val venueId = seedVenue("Privatclub", "privatclub")
         return eventRepository.save(
             EventEntity(
-                venueId = requireNotNull(venue.id),
+                venueId = venueId,
                 title = scraped.title,
                 slug = "mary-and-the-sharks",
                 eventDate = scraped.eventDate,

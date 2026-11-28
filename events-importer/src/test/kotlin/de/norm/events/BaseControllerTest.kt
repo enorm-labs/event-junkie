@@ -45,10 +45,10 @@ abstract class BaseControllerTest {
     protected lateinit var databaseClient: DatabaseClient
 
     @Autowired
-    private lateinit var seedVenues: VenueRepository
+    private lateinit var fixtureVenues: VenueRepository
 
     @Autowired
-    private lateinit var seedSources: EventSourceRepository
+    private lateinit var fixtureSources: EventSourceRepository
 
     /** The ids of a venue and the source that imports it. */
     protected data class SeededSource(
@@ -60,7 +60,7 @@ abstract class BaseControllerTest {
     protected suspend fun seedVenue(
         name: String,
         slug: String
-    ): Long = requireNotNull(seedVenues.save(VenueEntity(name = name, slug = slug)).id)
+    ): Long = requireNotNull(fixtureVenues.save(VenueEntity(name = name, slug = slug)).id)
 
     /** Saves an enabled source, and a venue of the same name and slug unless [venueId] names one. */
     protected suspend fun seedSource(
@@ -73,7 +73,7 @@ abstract class BaseControllerTest {
     ): SeededSource {
         val venue = venueId ?: seedVenue(name, slug)
         val source =
-            seedSources.save(
+            fixtureSources.save(
                 EventSourceEntity(venueId = venue, name = name, slug = slug, url = url, sourceType = sourceType, role = role.name)
             )
         return SeededSource(venue, requireNotNull(source.id))

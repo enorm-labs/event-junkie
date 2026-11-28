@@ -8,8 +8,6 @@ import de.norm.events.event.EventRepository
 import de.norm.events.genretag.EventGenreTagRepository
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
-import de.norm.events.venue.VenueEntity
-import de.norm.events.venue.VenueRepository
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.flow.toList
@@ -30,9 +28,6 @@ class AssociationSyncQualityFlagIntegrationTest : BaseControllerTest() {
     private lateinit var eventRepository: EventRepository
 
     @Autowired
-    private lateinit var venueRepository: VenueRepository
-
-    @Autowired
     private lateinit var eventArtistRepository: EventArtistRepository
 
     @Autowired
@@ -42,10 +37,10 @@ class AssociationSyncQualityFlagIntegrationTest : BaseControllerTest() {
     private lateinit var artistRepository: ArtistRepository
 
     private suspend fun persistEvent(sourceId: String): EventEntity {
-        val venue = venueRepository.save(VenueEntity(name = "Test Venue", slug = "test-venue-$sourceId"))
+        val venueId = seedVenue("Test Venue", "test-venue-$sourceId")
         return eventRepository.save(
             EventEntity(
-                venueId = requireNotNull(venue.id),
+                venueId = venueId,
                 title = "Acid Night",
                 slug = "acid-night-$sourceId",
                 eventDate = LocalDate.of(2026, 9, 1),

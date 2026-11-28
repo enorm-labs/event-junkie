@@ -25,8 +25,6 @@ import de.norm.events.musicbrainz.MusicBrainzUrl
 import de.norm.events.musicbrainz.MusicBrainzUrlRelation
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
-import de.norm.events.venue.VenueEntity
-import de.norm.events.venue.VenueRepository
 import de.norm.events.wikimedia.CommonsImage
 import de.norm.events.wikimedia.WikimediaClient
 import de.norm.events.wikimedia.WikipediaExtract
@@ -67,9 +65,6 @@ class MusicBrainzEnrichmentServiceIntegrationTest : BaseControllerTest() {
 
     @Autowired
     private lateinit var eventRepository: EventRepository
-
-    @Autowired
-    private lateinit var venueRepository: VenueRepository
 
     private val musicBrainz = mockk<MusicBrainzClient>()
     private val wikimedia =
@@ -204,10 +199,10 @@ class MusicBrainzEnrichmentServiceIntegrationTest : BaseControllerTest() {
             artistRepository.findNeedingMusicBrainzEnrichment(setOf(id)).toList() shouldBe emptyList()
 
             // A venue bills it shouted, which de-shouts to `Nvst`: the import resolves the row by slug and leaves its name.
-            val venue = venueRepository.save(VenueEntity(name = "Tresor", slug = "tresor-2317"))
+            val venueId = seedVenue("Tresor", "tresor-2317")
             val event =
                 eventRepository.save(
-                    EventEntity(venueId = requireNotNull(venue.id), title = "T35", slug = "t35-2317", eventDate = LocalDate.of(2026, 10, 2), sourceId = "t35:1")
+                    EventEntity(venueId = venueId, title = "T35", slug = "t35-2317", eventDate = LocalDate.of(2026, 10, 2), sourceId = "t35:1")
                 )
             associationSyncService.resolveAndSyncAssociations(
                 listOf(event),
