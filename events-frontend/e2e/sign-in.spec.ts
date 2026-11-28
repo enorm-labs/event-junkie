@@ -1,4 +1,4 @@
-import AxeBuilder from '@axe-core/playwright'
+import { buildScan, expectNoViolations, transitionsSettled } from './axe'
 import { expect, type Page, type Route, test } from './test'
 import { failUnmockedGets } from './unmocked'
 
@@ -150,19 +150,15 @@ test('the signed-in account page and its delete dialog have no detectable access
   await mockAccount(page)
   await page.goto('/en/account')
   await expect(page.getByText('Signed in as ada@example.com')).toBeVisible()
-  // The same scan as a11y.spec.ts, the dev server's devtools panel excluded.
   const scan = async () => {
-    await page.waitForFunction(() => document.getAnimations().length === 0)
-    return new AxeBuilder({ page })
-      .exclude('#__vue-devtools-container__')
-      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
-      .analyze()
+    await transitionsSettled(page)
+    return buildScan(page).analyze()
   }
-  expect((await scan()).violations).toEqual([])
+  expectNoViolations(await scan())
 
   await page.getByRole('button', { name: 'Delete account' }).click()
   await expect(page.getByRole('alertdialog')).toBeVisible()
   // The pointer would otherwise rest on the trigger, whose dark hover shade measures 4.37:1 in WebKit.
   await page.mouse.move(0, 0)
-  expect((await scan()).violations).toEqual([])
+  expectNoViolations(await scan())
 })

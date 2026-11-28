@@ -1,5 +1,5 @@
-import AxeBuilder from '@axe-core/playwright'
-import { expect, type Page, test } from './test'
+import { buildScan, expectNoViolations, newScan, transitionsSettled } from './axe'
+import { expect, test } from './test'
 import { json, mockBff } from './bff-mocks'
 import { displaySetting } from './header-nav'
 import { skipWithoutWebGL } from './webgl'
@@ -39,25 +39,6 @@ const PATHS = [
 ]
 const staticRoutes = ['en', 'de'].flatMap((locale) => PATHS.map((path) => `/${locale}${path}`))
 
-/** The conformance target. `best-practice` is deliberately excluded: useful, but not the bar. */
-const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']
-
-/**
- * The Vite dev server injects the `vite-plugin-vue-devtools` panel, whose button carries an ARIA
- * attribute axe rejects. Not our markup and not in a build; CI runs against `npm run preview`.
- */
-function buildScan(page: Page): AxeBuilder {
-  return new AxeBuilder({ page }).exclude('#__vue-devtools-container__').withTags(TAGS)
-}
-
-/**
- * Buttons carry `transition-all`, so one just pressed is mid-fade between its two colours for a
- * moment, and axe measures that intermediate value.
- */
-async function transitionsSettled(page: Page) {
-  await page.waitForFunction(() => document.getAnimations().length === 0)
-}
-
 for (const path of staticRoutes) {
   test(`${path} has no detectable accessibility violations`, async ({ page }) => {
     await page.goto(path)
@@ -65,15 +46,7 @@ for (const path of staticRoutes) {
 
     const results = await buildScan(page).analyze()
 
-    // Name the rules and elements in the failure message; a bare count is unactionable.
-    expect(
-      results.violations.map((v) => ({
-        rule: v.id,
-        impact: v.impact,
-        help: v.help,
-        nodes: v.nodes.map((n) => n.target.join(' ')),
-      })),
-    ).toEqual([])
+    expectNoViolations(results)
   })
 }
 
@@ -142,14 +115,7 @@ for (const route of dataRoutes) {
 
     const results = await buildScan(page).analyze()
 
-    expect(
-      results.violations.map((v) => ({
-        rule: v.id,
-        impact: v.impact,
-        help: v.help,
-        nodes: v.nodes.map((n) => n.target.join(' ')),
-      })),
-    ).toEqual([])
+    expectNoViolations(results)
   })
 }
 
@@ -171,14 +137,7 @@ test('the calendar in light mode, with past events, has no detectable accessibil
 
   const results = await buildScan(page).analyze()
 
-  expect(
-    results.violations.map((v) => ({
-      rule: v.id,
-      impact: v.impact,
-      help: v.help,
-      nodes: v.nodes.map((n) => n.target.join(' ')),
-    })),
-  ).toEqual([])
+  expectNoViolations(results)
 })
 
 /** The header search, open over the page with every kind of result: a dialog the static pass never opens. */
@@ -193,14 +152,7 @@ test('the header search, open with results, has no detectable accessibility viol
 
   const results = await buildScan(page).analyze()
 
-  expect(
-    results.violations.map((v) => ({
-      rule: v.id,
-      impact: v.impact,
-      help: v.help,
-      nodes: v.nodes.map((n) => n.target.join(' ')),
-    })),
-  ).toEqual([])
+  expectNoViolations(results)
 })
 
 /** The header's account menu, open and signed in (#3924): the static pass is signed out and never opens it. */
@@ -219,14 +171,7 @@ test('the header account menu, open, has no detectable accessibility violations'
 
   const results = await buildScan(page).analyze()
 
-  expect(
-    results.violations.map((v) => ({
-      rule: v.id,
-      impact: v.impact,
-      help: v.help,
-      nodes: v.nodes.map((n) => n.target.join(' ')),
-    })),
-  ).toEqual([])
+  expectNoViolations(results)
 })
 
 /** The header's bell, open with an unread and a read entry, in German (#4078): the static pass is signed out. */
@@ -262,14 +207,7 @@ test('the header notification menu, open, has no detectable accessibility violat
 
   const results = await buildScan(page).analyze()
 
-  expect(
-    results.violations.map((v) => ({
-      rule: v.id,
-      impact: v.impact,
-      help: v.help,
-      nodes: v.nodes.map((n) => n.target.join(' ')),
-    })),
-  ).toEqual([])
+  expectNoViolations(results)
 })
 
 /** The header's language popover, open in German: the static pass never opens it. */
@@ -282,14 +220,7 @@ test('the header language menu, open, has no detectable accessibility violations
 
   const results = await buildScan(page).analyze()
 
-  expect(
-    results.violations.map((v) => ({
-      rule: v.id,
-      impact: v.impact,
-      help: v.help,
-      nodes: v.nodes.map((n) => n.target.join(' ')),
-    })),
-  ).toEqual([])
+  expectNoViolations(results)
 })
 
 test('the filter sheet on a phone, open, has no detectable accessibility violations', async ({
@@ -303,14 +234,7 @@ test('the filter sheet on a phone, open, has no detectable accessibility violati
 
   const results = await buildScan(page).analyze()
 
-  expect(
-    results.violations.map((v) => ({
-      rule: v.id,
-      impact: v.impact,
-      help: v.help,
-      nodes: v.nodes.map((n) => n.target.join(' ')),
-    })),
-  ).toEqual([])
+  expectNoViolations(results)
 })
 
 /**
@@ -342,14 +266,7 @@ for (const route of mapRoutes) {
 
     const results = await buildScan(page).analyze()
 
-    expect(
-      results.violations.map((v) => ({
-        rule: v.id,
-        impact: v.impact,
-        help: v.help,
-        nodes: v.nodes.map((n) => n.target.join(' ')),
-      })),
-    ).toEqual([])
+    expectNoViolations(results)
   })
 }
 
@@ -376,14 +293,7 @@ test('the events map near me, with a show on now, has no detectable accessibilit
 
   const results = await buildScan(page).analyze()
 
-  expect(
-    results.violations.map((v) => ({
-      rule: v.id,
-      impact: v.impact,
-      help: v.help,
-      nodes: v.nodes.map((n) => n.target.join(' ')),
-    })),
-  ).toEqual([])
+  expectNoViolations(results)
 })
 
 /**
@@ -416,14 +326,7 @@ test('the events map, with venues sharing a marker, has no detectable accessibil
 
   const results = await buildScan(page).analyze()
 
-  expect(
-    results.violations.map((v) => ({
-      rule: v.id,
-      impact: v.impact,
-      help: v.help,
-      nodes: v.nodes.map((n) => n.target.join(' ')),
-    })),
-  ).toEqual([])
+  expectNoViolations(results)
 })
 
 /**
@@ -441,14 +344,7 @@ test('the compact view has no detectable accessibility violations', async ({ pag
 
   const results = await buildScan(page).analyze()
 
-  expect(
-    results.violations.map((v) => ({
-      rule: v.id,
-      impact: v.impact,
-      help: v.help,
-      nodes: v.nodes.map((n) => n.target.join(' ')),
-    })),
-  ).toEqual([])
+  expectNoViolations(results)
 })
 
 /**
@@ -477,10 +373,7 @@ for (const path of [
       page.getByRole('heading', { name: /Tonight Show|Mock Venue|Mock Promoter/ }).first(),
     ).toBeVisible()
 
-    const results = await new AxeBuilder({ page })
-      .exclude('#__vue-devtools-container__')
-      .withRules(['heading-order'])
-      .analyze()
+    const results = await newScan(page).withRules(['heading-order']).analyze()
 
     expect(results.violations.flatMap((v) => v.nodes.map((n) => n.html))).toEqual([])
   })
@@ -516,10 +409,7 @@ test('best-practice rules (informational — never fails the build)', async ({ p
     await page.goto(path)
     await expect(page.getByRole('main')).toBeVisible()
 
-    const results = await new AxeBuilder({ page })
-      .exclude('#__vue-devtools-container__')
-      .withTags(['best-practice'])
-      .analyze()
+    const results = await newScan(page).withTags(['best-practice']).analyze()
 
     findings.push(
       ...results.violations.map((v) => ({
