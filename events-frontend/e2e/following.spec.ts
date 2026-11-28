@@ -1,4 +1,4 @@
-import AxeBuilder from '@axe-core/playwright'
+import { buildScan, expectNoViolations } from './axe'
 import { expect, type Page, type Route, test } from './test'
 import { sectionLink } from './header-nav'
 import { failUnmockedGets } from './unmocked'
@@ -460,11 +460,7 @@ test('the Following page passes axe', async ({ page }) => {
   await page.goto('/en/following')
   await expect(page.getByRole('heading', { name: 'Venues with the most events' })).toBeVisible()
 
-  const results = await new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
-    .exclude('#__vue-devtools-container__')
-    .analyze()
-  expect(results.violations).toEqual([])
+  expectNoViolations(await buildScan(page).analyze())
 })
 
 test('the Following page switches between its tabs, with the tab in the URL, and keeps an unfollowed row', async ({
@@ -523,11 +519,7 @@ test('the Following page passes axe on the tab of what you follow', async ({ pag
   await page.goto('/en/following?tab=follows')
   await expect(page.getByRole('heading', { name: 'Venues (1)' })).toBeVisible()
 
-  const results = await new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
-    .exclude('#__vue-devtools-container__')
-    .analyze()
-  expect(results.violations).toEqual([])
+  expectNoViolations(await buildScan(page).analyze())
 })
 
 test('Back from an event keeps Show all today open and returns to where the visitor was', async ({
@@ -590,9 +582,5 @@ test('the act picker passes axe, with its candidates and a watched act', async (
   await page.getByRole('button', { name: 'Notify me when Moderat plays Berlin' }).click()
   await expect(page.getByText('We will tell you')).toBeVisible()
 
-  const results = await new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
-    .exclude('#__vue-devtools-container__')
-    .analyze()
-  expect(results.violations).toEqual([])
+  expectNoViolations(await buildScan(page).analyze())
 })
