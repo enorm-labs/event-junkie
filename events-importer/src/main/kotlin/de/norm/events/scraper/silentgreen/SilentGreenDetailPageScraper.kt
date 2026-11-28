@@ -19,6 +19,9 @@ import de.norm.events.scraper.parseTime
 import de.norm.events.scraper.textAt
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.jsoup.nodes.Document
+import org.jsoup.nodes.Element
+import org.jsoup.nodes.Node
+import org.jsoup.nodes.TextNode
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.LocalTime
@@ -62,7 +65,8 @@ class SilentGreenDetailPageScraper {
                 dailyHours = runStart?.let { dailyHours(document, it) }.orEmpty(),
                 description = description(document),
                 imageUrl = document.ogImageUrl(),
-                lineup = lineupBlock(document)
+                lineup = lineupBlock(document),
+                bioNames = bioNames(document)
             )
 
         if (details == SilentGreenEventDetails()) {
@@ -116,6 +120,44 @@ class SilentGreenDetailPageScraper {
             .filter { it.isNotEmpty() && !isNonArtistName(it) }
             .distinct()
     }
+
+    /**
+     * The performers a blurb introduces after its `<hr>`, each a bold name on its own line over a bio that opens with the
+     * same first word: `<strong>Andriy K.</strong><br>Andriy Kostyukov …`. A bold venue or `Einlass:` line is followed
+     * by another bold line, not by a bio, so it stays out.
+     */
+    private fun bioNames(document: Document): List<String> {
+        val body = document.selectFirst(BODY_SELECTOR) ?: return emptyList()
+        val elements = body.allElements
+        val rule = elements.indexOfFirst { it.tagName() == "hr" }.takeIf { it >= 0 } ?: return emptyList()
+        return elements
+            .drop(rule + 1)
+            .filter { it.tagName() == "strong" && it.parents().none { parent -> parent.tagName() == "a" } }
+            .mapNotNull { strong -> strong.text().trim().takeIf { opensBio(strong, it) } }
+            .filterNot(::isNonArtistName)
+            .distinct()
+    }
+
+    /** Whether [strong] is a line of its own whose next line opens with [name]'s first word. */
+    private fun opensBio(
+        strong: Element,
+        name: String
+    ): Boolean {
+        if (name.length !in BIO_NAME_LENGTH || ':' in name) return false
+        val lineBreak = nextNonBlank(strong) as? Element ?: return false
+        if (lineBreak.tagName() != "br") return false
+        val bioStart =
+            when (val next = nextNonBlank(lineBreak)) {
+                is TextNode -> next.text()
+                is Element -> next.takeIf { it.tagName() == "a" }?.text()
+                else -> null
+            } ?: return false
+        val firstWord = name.substringBefore(' ')
+        return bioStart.trim().startsWith(firstWord, ignoreCase = true)
+    }
+
+    private fun nextNonBlank(node: Node): Node? =
+        generateSequence(node.nextSibling()) { it.nextSibling() }.firstOrNull { it !is TextNode || it.text().isNotBlank() }
 
     /**
      * The `HH:mm` that opens a time cell, ignoring the appended label (`"19:00 Einlass"`, `"19:45
@@ -193,6 +235,7 @@ class SilentGreenDetailPageScraper {
     private companion object {
         val LINEUP_LABEL = Regex("""$LINE_UP_WORD:?""", RegexOption.IGNORE_CASE)
         val WHITESPACE_RUN = Regex("""\s+""")
+        val BIO_NAME_LENGTH = 2..60
 
         /** The detail article's prose, scoped so the page's navigation and footer stay out. */
         const val BODY_SELECTOR = ".news-detail .ce-bodytext"
@@ -331,7 +374,9 @@ data class SilentGreenEventDetails(
     /** A `Tickets:` line naming several amounts, verbatim. */
     val priceNote: String? = null,
     /** The acts of a `Line-up:` paragraph, one per line. */
-    val lineup: List<String> = emptyList()
+    val lineup: List<String> = emptyList(),
+    /** The bold names over the bios after the blurb's `<hr>`. */
+    val bioNames: List<String> = emptyList()
 ) {
     /**
      * Returns [event] with the fields the calendar row could not supply filled from this page. An
@@ -383,8 +428,16 @@ data class SilentGreenEventDetails(
         if (event.eventType != EventType.CONCERT.name) return event.artists
         return silentGreenPerformers(blurb)
             .ifEmpty { silentGreenAlbumHost(event.title, blurb, event.subtitle) }
+            .ifEmpty { if (billsOnlyItsTitle(event)) bioNames.map { ScrapedArtist(name = it) } else emptyList() }
             .ifEmpty { event.artists }
     }
+
+    /** Whether the row's one act is its title, as a format's night bills it: `LAKE [memory]`. */
+    private fun billsOnlyItsTitle(event: ScrapedEvent): Boolean =
+        event.artists
+            .singleOrNull()
+            ?.name
+            .equals(event.title.trim(), ignoreCase = true)
 
     /**
      * Whether the row is free, or the blurb's "Eintritt frei" covers the whole event: not when the

@@ -153,6 +153,54 @@ class SilentGreenDetailPageScraperTest {
     }
 
     @Test
+    fun `bills a concert's performers from the bios after the blurb's rule, not the format's title (event 15677)`() {
+        val details = parse("silentgreen-detail-lake.html").shouldNotBeNull()
+        val row =
+            ScrapedEvent(
+                title = "LAKE [memory]",
+                eventType = "CONCERT",
+                eventDate = LocalDate.of(2027, 1, 15),
+                sourceUrl = "https://www.silent-green.net/programm/detail/lake-memory",
+                sourceId = "silent_green:2027-01-15-lake-memory",
+                artists = listOf(ScrapedArtist(name = "Lake [memory]"))
+            )
+
+        // The hall, the Einlass line and the Tickets link are bold too, but no bio follows them.
+        details.applyTo(row).artists.map { it.name } shouldContainExactly
+            listOf("Luz González", "Marie Delprat", "Roberto Maqueda", "Efren Parra", "Andriy K.")
+        // A row that bills acts of its own keeps them: Domizil's night bills seven, its bios five (event 10145).
+        val billed = listOf(ScrapedArtist(name = "farmersmanual"), ScrapedArtist(name = "Rashad Becker"))
+        details.applyTo(row.copy(title = "30 years domizil records", artists = billed)).artists shouldBe billed
+    }
+
+    @Test
+    fun `reads no bio name before the rule or over prose that opens with another word, and keeps the title's act`() {
+        val document =
+            Jsoup.parse(
+                """<div class="news-detail"><div class="ce-bodytext">
+                  <p><strong>Moor Mother</strong><br />Moor Mother kommt zurück.</p>
+                  <hr />
+                  <p><strong>Kuppelhalle</strong><br /><strong>Einlass: 19 Uhr</strong></p>
+                  <p><strong>Hinweis</strong><br />Die Garderobe ist geschlossen.</p>
+                  </div></div>""",
+                "https://www.silent-green.net/programm/detail/moor-mother"
+            )
+        val details = scraper.scrape(document).shouldNotBeNull()
+        val row =
+            ScrapedEvent(
+                title = "Moor Mother",
+                eventType = "CONCERT",
+                eventDate = LocalDate.of(2026, 12, 2),
+                sourceUrl = "https://www.silent-green.net/programm/detail/moor-mother",
+                sourceId = "silent_green:2026-12-02-moor-mother",
+                artists = listOf(ScrapedArtist(name = "Moor Mother"))
+            )
+
+        details.bioNames shouldBe emptyList()
+        details.applyTo(row).artists.map { it.name } shouldContainExactly listOf("Moor Mother")
+    }
+
+    @Test
     fun `scrape reads daily hours written with a weekday and a numeric date`() {
         // "Sa, 5.12.: 12:00–20:00" and "So, 6.12.: 12:00–18:00", no "Uhr" (#4819).
         val expected =
