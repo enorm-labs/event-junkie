@@ -65,6 +65,10 @@ Read the `.json`. For each row, set `decision` and a `reason` in the TSV:
 - **Look for a recorded decision before a `MERGE`.** Grep both names in `ArtistNormalizer.kt` (`NAME_CORRECTIONS` and its comments),
   `ArtistNormalizerTest.kt` and the earlier merge migrations (`git log -S '<name>'`). The comment beside V225's entries says `DJ Rokit` and `DJ PayPaul`
   stay apart on purpose, and that merge was proposed again after the operator refused it. Name any earlier decision in the reason.
+- **A hand-made row that ends in an RA tag** (`Bambi (FR)`, `annna (2)`) is judged by the rule of [`/admin-review`](admin-review.prompt.md) Step 8,
+  `I…` `CREATE`, which hand entry follows since 2026-11-26. With no stored row under the bare name, it is a `RENAME` to the bare name. With one, compare
+  the billing: the same act is a `MERGE` onto it (V286 folded `Lobo (DE)` onto `Lobo`), another act a `KEEP` whose reason names the other row's id,
+  because the tag keeps the two apart (#5679).
 - **An `unbilled-kept` row is a `DROP` or a `KEEP` only**, and its fix is the migration alone: no event bills it, so no parser makes it again. Say in the
   reason which field keeps it, because a wrong `EXACT` match is a MusicBrainz finding too.
 
