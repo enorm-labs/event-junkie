@@ -17,8 +17,6 @@ import de.norm.events.genretag.EventGenreTagRepository
 import de.norm.events.genretag.GenreTagRepository
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
-import de.norm.events.venue.VenueEntity
-import de.norm.events.venue.VenueRepository
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
@@ -59,10 +57,6 @@ class EnrichmentSourceIntegrationTest : BaseControllerTest() {
 
     @Autowired private lateinit var artistRepository: ArtistRepository
 
-    @Autowired private lateinit var eventSourceRepository: EventSourceRepository
-
-    @Autowired private lateinit var venueRepository: VenueRepository
-
     private var venueId: Long = 0
     private var mainSourceId: Long = 0
     private var enrichmentSourceId: Long = 0
@@ -72,7 +66,7 @@ class EnrichmentSourceIntegrationTest : BaseControllerTest() {
     @BeforeEach
     fun setUpFixtures() {
         runBlocking {
-            venueId = requireNotNull(venueRepository.save(VenueEntity(name = "Lido", slug = venueSlug)).id)
+            venueId = seedVenue("Lido", venueSlug)
             mainSourceId = source("lido", SourceRole.MAIN)
             enrichmentSourceId = source("puschen", SourceRole.ENRICHMENT)
         }
@@ -81,20 +75,7 @@ class EnrichmentSourceIntegrationTest : BaseControllerTest() {
     private suspend fun source(
         slug: String,
         role: SourceRole
-    ): Long =
-        requireNotNull(
-            eventSourceRepository
-                .save(
-                    EventSourceEntity(
-                        venueId = venueId,
-                        name = slug,
-                        slug = slug,
-                        url = "https://$slug.example/",
-                        sourceType = slug.uppercase(),
-                        role = role.name
-                    )
-                ).id
-        )
+    ): Long = seedSource(name = slug, slug = slug, sourceType = slug.uppercase(), venueId = venueId, role = role).sourceId
 
     /** The show as the venue lists it: a title, a date, a start, a ticket link, nothing else. */
     private fun venueListing(

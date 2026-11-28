@@ -6,8 +6,6 @@ import de.norm.events.event.EventRepository
 import de.norm.events.event.EventType
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.collapseExhibitionRuns
-import de.norm.events.venue.VenueEntity
-import de.norm.events.venue.VenueRepository
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.runBlocking
@@ -28,12 +26,6 @@ class ExhibitionRunOpeningIntegrationTest : BaseControllerTest() {
     @Autowired
     private lateinit var eventRepository: EventRepository
 
-    @Autowired
-    private lateinit var eventSourceRepository: EventSourceRepository
-
-    @Autowired
-    private lateinit var venueRepository: VenueRepository
-
     private var venueId: Long = 0
     private var eventSourceId: Long = 0
 
@@ -45,20 +37,16 @@ class ExhibitionRunOpeningIntegrationTest : BaseControllerTest() {
     @BeforeEach
     fun setUpFixtures() {
         runBlocking {
-            val venue = venueRepository.save(VenueEntity(name = "Berghain / Panorama Bar", slug = venueSlug))
-            venueId = requireNotNull(venue.id)
-            val source =
-                eventSourceRepository.save(
-                    EventSourceEntity(
-                        venueId = venueId,
-                        name = "Berghain",
-                        slug = "berghain",
-                        url = "https://www.berghain.berlin/de/program/",
-                        sourceType = "BERGHAIN",
-                        enabled = true
-                    )
+            val seeded =
+                seedSource(
+                    name = "Berghain",
+                    slug = "berghain",
+                    sourceType = "BERGHAIN",
+                    url = "https://www.berghain.berlin/de/program/",
+                    venueId = seedVenue("Berghain / Panorama Bar", venueSlug)
                 )
-            eventSourceId = requireNotNull(source.id)
+            venueId = seeded.venueId
+            eventSourceId = seeded.sourceId
         }
     }
 

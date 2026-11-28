@@ -7,12 +7,8 @@ import de.norm.events.common.BERLIN
 import de.norm.events.event.ArtistRole
 import de.norm.events.event.EventArtistRepository
 import de.norm.events.event.EventRepository
-import de.norm.events.importing.EventSourceEntity
-import de.norm.events.importing.EventSourceRepository
 import de.norm.events.importing.EventUpsertService
 import de.norm.events.scraper.ScrapedArtist
-import de.norm.events.venue.VenueEntity
-import de.norm.events.venue.VenueRepository
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.runBlocking
@@ -33,12 +29,6 @@ class StudioIiiiLineUpLabelUpsertTest : BaseControllerTest() {
 
     @Autowired
     private lateinit var eventArtistRepository: EventArtistRepository
-
-    @Autowired
-    private lateinit var eventSourceRepository: EventSourceRepository
-
-    @Autowired
-    private lateinit var venueRepository: VenueRepository
 
     @Autowired
     private lateinit var artistRepository: ArtistRepository
@@ -64,21 +54,7 @@ class StudioIiiiLineUpLabelUpsertTest : BaseControllerTest() {
     @Test
     fun `the next import bills the act without its label and the stored row keeps its spelling`(): Unit =
         runBlocking {
-            val venueId = requireNotNull(venueRepository.save(VenueEntity(name = "Studio IIII", slug = "studio-iiii")).id)
-            val sourceId =
-                requireNotNull(
-                    eventSourceRepository
-                        .save(
-                            EventSourceEntity(
-                                venueId = venueId,
-                                name = "Studio IIII",
-                                slug = "studio-iiii",
-                                url = baseUrl,
-                                sourceType = "STUDIO_IIII",
-                                enabled = true
-                            )
-                        ).id
-                )
+            val (venueId, sourceId) = seedSource(name = "Studio IIII", slug = "studio-iiii", sourceType = "STUDIO_IIII", url = baseUrl)
             artistRepository.insertIfAbsent("olafur mowa", artistSlugFor("OLAFUR MOWA"))
             val night = scrapedNight("thur 12 NOVEMBER 7PM", "VAKUUM MAGAZINE", "LINE UP: OLAFUR MOWA (PERFORMANCE)<br>SOFTMATTER")
             val labelled = night.copy(artists = listOf("LINE UP: OLAFUR MOWA (PERFORMANCE)", "SOFTMATTER").map { ScrapedArtist(it, ArtistRole.DJ) })

@@ -8,8 +8,6 @@ import de.norm.events.event.EventRepository
 import de.norm.events.event.EventRequest
 import de.norm.events.event.EventResponse
 import de.norm.events.scraper.ScrapedEvent
-import de.norm.events.venue.VenueEntity
-import de.norm.events.venue.VenueRepository
 import io.kotest.matchers.maps.shouldBeEmpty
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.flow.toList
@@ -32,12 +30,6 @@ class EventSlugAliasIntegrationTest : BaseControllerTest() {
     @Autowired
     private lateinit var eventRepository: EventRepository
 
-    @Autowired
-    private lateinit var eventSourceRepository: EventSourceRepository
-
-    @Autowired
-    private lateinit var venueRepository: VenueRepository
-
     private var venueId: Long = 0
     private var eventSourceId: Long = 0
     private val venueSlug = "uber-arena"
@@ -46,21 +38,9 @@ class EventSlugAliasIntegrationTest : BaseControllerTest() {
     @BeforeEach
     fun setUpFixtures() {
         runBlocking {
-            venueId = requireNotNull(venueRepository.save(VenueEntity(name = "Uber Arena", slug = venueSlug)).id)
-            eventSourceId =
-                requireNotNull(
-                    eventSourceRepository
-                        .save(
-                            EventSourceEntity(
-                                venueId = venueId,
-                                name = "Uber Arena",
-                                slug = venueSlug,
-                                url = "https://www.uber-arena.de/",
-                                sourceType = "UBER_ARENA",
-                                enabled = true
-                            )
-                        ).id
-                )
+            val seeded = seedSource(name = "Uber Arena", slug = venueSlug, sourceType = "UBER_ARENA", url = "https://www.uber-arena.de/")
+            venueId = seeded.venueId
+            eventSourceId = seeded.sourceId
         }
     }
 

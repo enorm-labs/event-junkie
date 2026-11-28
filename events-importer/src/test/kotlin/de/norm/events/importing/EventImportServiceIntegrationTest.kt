@@ -11,8 +11,6 @@ import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.ImportResult
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
-import de.norm.events.venue.VenueEntity
-import de.norm.events.venue.VenueRepository
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.nulls.shouldNotBeNull
@@ -77,9 +75,6 @@ class EventImportServiceIntegrationTest : BaseControllerTest() {
     @Autowired
     private lateinit var artistRepository: ArtistRepository
 
-    @Autowired
-    private lateinit var venueRepository: VenueRepository
-
     /** The mock importer injected via [MockImporterConfiguration]. */
     @Autowired
     private lateinit var mockImporter: EventImporter
@@ -90,21 +85,16 @@ class EventImportServiceIntegrationTest : BaseControllerTest() {
     @BeforeEach
     fun setUpFixtures() {
         runBlocking {
-            val venue = venueRepository.save(VenueEntity(name = "Test Venue", slug = "test-venue"))
-            venueId = requireNotNull(venue.id)
-
-            val source =
-                eventSourceRepository.save(
-                    EventSourceEntity(
-                        venueId = venueId,
-                        name = "Test Source",
-                        slug = "test-source",
-                        url = "https://example.com/events",
-                        sourceType = "CASSIOPEIA",
-                        enabled = true
-                    )
+            val seeded =
+                seedSource(
+                    name = "Test Source",
+                    slug = "test-source",
+                    sourceType = "CASSIOPEIA",
+                    url = "https://example.com/events",
+                    venueId = seedVenue("Test Venue", "test-venue")
                 )
-            eventSourceId = requireNotNull(source.id)
+            venueId = seeded.venueId
+            eventSourceId = seeded.sourceId
         }
     }
 

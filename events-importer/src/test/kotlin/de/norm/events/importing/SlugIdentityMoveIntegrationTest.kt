@@ -5,8 +5,6 @@ import de.norm.events.common.BERLIN
 import de.norm.events.event.EventEntity
 import de.norm.events.event.EventRepository
 import de.norm.events.scraper.ScrapedEvent
-import de.norm.events.venue.VenueEntity
-import de.norm.events.venue.VenueRepository
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.runBlocking
@@ -37,12 +35,6 @@ class SlugIdentityMoveIntegrationTest : BaseControllerTest() {
     @Autowired
     private lateinit var eventRepository: EventRepository
 
-    @Autowired
-    private lateinit var eventSourceRepository: EventSourceRepository
-
-    @Autowired
-    private lateinit var venueRepository: VenueRepository
-
     private var venueId: Long = 0
     private var eventSourceId: Long = 0
 
@@ -52,20 +44,9 @@ class SlugIdentityMoveIntegrationTest : BaseControllerTest() {
     @BeforeEach
     fun setUpFixtures() {
         runBlocking {
-            val venue = venueRepository.save(VenueEntity(name = "UFO im Velodrom", slug = venueSlug))
-            venueId = requireNotNull(venue.id)
-            val source =
-                eventSourceRepository.save(
-                    EventSourceEntity(
-                        venueId = venueId,
-                        name = "UFO im Velodrom",
-                        slug = venueSlug,
-                        url = "https://www.ufo-velodrom.de/events/",
-                        sourceType = "VELOMAX",
-                        enabled = true
-                    )
-                )
-            eventSourceId = requireNotNull(source.id)
+            val seeded = seedSource(name = "UFO im Velodrom", slug = venueSlug, sourceType = "VELOMAX", url = "https://www.ufo-velodrom.de/events/")
+            venueId = seeded.venueId
+            eventSourceId = seeded.sourceId
         }
     }
 
@@ -105,23 +86,12 @@ class SlugIdentityMoveIntegrationTest : BaseControllerTest() {
     @Test
     fun `an event another source already holds the slug of is refused, and the rest of the batch is saved`() {
         runBlocking {
-            val otherVenue = venueRepository.save(VenueEntity(name = "Velodrom", slug = "velodrom"))
-            val otherSource =
-                eventSourceRepository.save(
-                    EventSourceEntity(
-                        venueId = requireNotNull(otherVenue.id),
-                        name = "Velodrom",
-                        slug = "velodrom",
-                        url = "https://www.velodrom.de/events/",
-                        sourceType = "VELOMAX",
-                        enabled = true
-                    )
-                )
+            val other = seedSource(name = "Velodrom", slug = "velodrom", sourceType = "VELOMAX", url = "https://www.velodrom.de/events/")
             // A foreign row on the slug the incoming Spiritbox event would need.
             eventRepository.save(
                 EventEntity(
-                    venueId = otherVenue.id,
-                    eventSourceId = otherSource.id,
+                    venueId = other.venueId,
+                    eventSourceId = other.sourceId,
                     title = "Spiritbox",
                     slug = "$today-$venueSlug-spiritbox",
                     eventDate = today,
