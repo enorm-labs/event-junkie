@@ -6,13 +6,9 @@ import de.norm.events.common.BERLIN
 import de.norm.events.event.ArtistRole
 import de.norm.events.event.EventArtistRepository
 import de.norm.events.event.EventRepository
-import de.norm.events.importing.EventSourceEntity
-import de.norm.events.importing.EventSourceRepository
 import de.norm.events.importing.EventUpsertService
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.fixtureDocument
-import de.norm.events.venue.VenueEntity
-import de.norm.events.venue.VenueRepository
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.runBlocking
@@ -32,12 +28,6 @@ class BinuuPairBillingUpsertTest : BaseControllerTest() {
     private lateinit var eventArtistRepository: EventArtistRepository
 
     @Autowired
-    private lateinit var eventSourceRepository: EventSourceRepository
-
-    @Autowired
-    private lateinit var venueRepository: VenueRepository
-
-    @Autowired
     private lateinit var artistRepository: ArtistRepository
 
     private val url = "https://binuu.de/de/events/nlahevqk44ms4wa"
@@ -45,21 +35,7 @@ class BinuuPairBillingUpsertTest : BaseControllerTest() {
     @Test
     fun `the next import bills the pair as two headliners`(): Unit =
         runBlocking {
-            val venueId = requireNotNull(venueRepository.save(VenueEntity(name = "Bi Nuu", slug = "bi-nuu")).id)
-            val sourceId =
-                requireNotNull(
-                    eventSourceRepository
-                        .save(
-                            EventSourceEntity(
-                                venueId = venueId,
-                                name = "Bi Nuu",
-                                slug = "bi-nuu",
-                                url = "https://binuu.de/de/events",
-                                sourceType = "BINUU",
-                                enabled = true
-                            )
-                        ).id
-                )
+            val (venueId, sourceId) = seedSource(name = "Bi Nuu", slug = "bi-nuu", sourceType = "BINUU", url = "https://binuu.de/de/events")
             val night =
                 requireNotNull(BinuuDetailPageScraper().scrape(fixtureDocument("binuu/binuu-detail-bedo-patron.html", url), url))
                     .copy(eventDate = LocalDate.now(BERLIN).plusDays(7))

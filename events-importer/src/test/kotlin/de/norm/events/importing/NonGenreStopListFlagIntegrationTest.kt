@@ -4,8 +4,6 @@ import de.norm.events.BaseControllerTest
 import de.norm.events.common.BERLIN
 import de.norm.events.event.EventRepository
 import de.norm.events.scraper.ScrapedEvent
-import de.norm.events.venue.VenueEntity
-import de.norm.events.venue.VenueRepository
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.runBlocking
@@ -27,12 +25,6 @@ class NonGenreStopListFlagIntegrationTest : BaseControllerTest() {
     private lateinit var eventRepository: EventRepository
 
     @Autowired
-    private lateinit var eventSourceRepository: EventSourceRepository
-
-    @Autowired
-    private lateinit var venueRepository: VenueRepository
-
-    @Autowired
     private lateinit var qualityFlagRepository: EventQualityFlagRepository
 
     private var venueId: Long = 0
@@ -42,21 +34,9 @@ class NonGenreStopListFlagIntegrationTest : BaseControllerTest() {
     @BeforeEach
     fun setUpFixtures(): Unit =
         runBlocking {
-            venueId = requireNotNull(venueRepository.save(VenueEntity(name = "BKA Theater", slug = venueSlug)).id)
-            eventSourceId =
-                requireNotNull(
-                    eventSourceRepository
-                        .save(
-                            EventSourceEntity(
-                                venueId = venueId,
-                                name = "BKA Theater",
-                                slug = venueSlug,
-                                url = "https://www.bka-theater.de/spielplan/",
-                                sourceType = "BKA_THEATER",
-                                enabled = true
-                            )
-                        ).id
-                )
+            val seeded = seedSource(name = "BKA Theater", slug = venueSlug, sourceType = "BKA_THEATER", url = "https://www.bka-theater.de/spielplan/")
+            venueId = seeded.venueId
+            eventSourceId = seeded.sourceId
         }
 
     private fun performance(genre: String) =

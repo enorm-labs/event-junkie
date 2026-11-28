@@ -5,8 +5,6 @@ import de.norm.events.common.BERLIN
 import de.norm.events.event.EventRepository
 import de.norm.events.event.SpokenLanguage
 import de.norm.events.scraper.ScrapedEvent
-import de.norm.events.venue.VenueEntity
-import de.norm.events.venue.VenueRepository
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.runBlocking
@@ -26,12 +24,6 @@ class SpokenLanguageIntegrationTest : BaseControllerTest() {
     @Autowired
     private lateinit var eventRepository: EventRepository
 
-    @Autowired
-    private lateinit var eventSourceRepository: EventSourceRepository
-
-    @Autowired
-    private lateinit var venueRepository: VenueRepository
-
     private var venueId: Long = 0
     private var eventSourceId: Long = 0
     private val venueSlug = "the-wall-comedy-club"
@@ -40,21 +32,9 @@ class SpokenLanguageIntegrationTest : BaseControllerTest() {
     @BeforeEach
     fun setUpFixtures() {
         runBlocking {
-            venueId = requireNotNull(venueRepository.save(VenueEntity(name = "The Wall", slug = venueSlug)).id)
-            eventSourceId =
-                requireNotNull(
-                    eventSourceRepository
-                        .save(
-                            EventSourceEntity(
-                                venueId = venueId,
-                                name = "The Wall",
-                                slug = venueSlug,
-                                url = "https://thewallcomedy.de/",
-                                sourceType = "THE_WALL",
-                                enabled = true
-                            )
-                        ).id
-                )
+            val seeded = seedSource(name = "The Wall", slug = venueSlug, sourceType = "THE_WALL", url = "https://thewallcomedy.de/")
+            venueId = seeded.venueId
+            eventSourceId = seeded.sourceId
         }
     }
 

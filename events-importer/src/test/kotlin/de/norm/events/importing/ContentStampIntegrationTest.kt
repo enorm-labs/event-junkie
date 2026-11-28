@@ -9,8 +9,6 @@ import de.norm.events.event.EventStatus
 import de.norm.events.event.PUBLISHER_ORIGIN
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
-import de.norm.events.venue.VenueEntity
-import de.norm.events.venue.VenueRepository
 import io.kotest.matchers.comparables.shouldBeGreaterThan
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.nulls.shouldNotBeNull
@@ -38,12 +36,6 @@ class ContentStampIntegrationTest : BaseControllerTest() {
     @Autowired
     private lateinit var eventRepository: EventRepository
 
-    @Autowired
-    private lateinit var eventSourceRepository: EventSourceRepository
-
-    @Autowired
-    private lateinit var venueRepository: VenueRepository
-
     private var venueId: Long = 0
     private var eventSourceId: Long = 0
     private val venueSlug = "festsaal-kreuzberg"
@@ -52,21 +44,16 @@ class ContentStampIntegrationTest : BaseControllerTest() {
     @BeforeEach
     fun setUpFixtures() {
         runBlocking {
-            venueId = requireNotNull(venueRepository.save(VenueEntity(name = "Festsaal Kreuzberg", slug = venueSlug)).id)
-            eventSourceId =
-                requireNotNull(
-                    eventSourceRepository
-                        .save(
-                            EventSourceEntity(
-                                venueId = venueId,
-                                name = "Festsaal",
-                                slug = venueSlug,
-                                url = "https://festsaal-kreuzberg.de/",
-                                sourceType = "FESTSAAL",
-                                enabled = true
-                            )
-                        ).id
+            val seeded =
+                seedSource(
+                    name = "Festsaal",
+                    slug = venueSlug,
+                    sourceType = "FESTSAAL",
+                    url = "https://festsaal-kreuzberg.de/",
+                    venueId = seedVenue("Festsaal Kreuzberg", venueSlug)
                 )
+            venueId = seeded.venueId
+            eventSourceId = seeded.sourceId
         }
     }
 

@@ -5,8 +5,6 @@ import de.norm.events.common.BERLIN
 import de.norm.events.event.EventRepository
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
-import de.norm.events.venue.VenueEntity
-import de.norm.events.venue.VenueRepository
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.collections.shouldNotContain
@@ -33,12 +31,6 @@ class EventFeatureEditIntegrationTest : BaseControllerTest() {
     private lateinit var eventRepository: EventRepository
 
     @Autowired
-    private lateinit var eventSourceRepository: EventSourceRepository
-
-    @Autowired
-    private lateinit var venueRepository: VenueRepository
-
-    @Autowired
     private lateinit var qualityFlagRepository: EventQualityFlagRepository
 
     private var venueId: Long = 0
@@ -49,21 +41,9 @@ class EventFeatureEditIntegrationTest : BaseControllerTest() {
     @BeforeEach
     fun setUpFixtures() {
         runBlocking {
-            venueId = requireNotNull(venueRepository.save(VenueEntity(name = "SO36", slug = venueSlug)).id)
-            eventSourceId =
-                requireNotNull(
-                    eventSourceRepository
-                        .save(
-                            EventSourceEntity(
-                                venueId = venueId,
-                                name = "SO36",
-                                slug = venueSlug,
-                                url = "https://www.so36.com/",
-                                sourceType = "SO36",
-                                enabled = true
-                            )
-                        ).id
-                )
+            val seeded = seedSource(name = "SO36", slug = venueSlug, sourceType = "SO36", url = "https://www.so36.com/")
+            venueId = seeded.venueId
+            eventSourceId = seeded.sourceId
         }
     }
 

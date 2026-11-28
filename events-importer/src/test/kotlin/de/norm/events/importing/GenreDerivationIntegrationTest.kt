@@ -10,8 +10,6 @@ import de.norm.events.genretag.GenreTagOrigin
 import de.norm.events.genretag.GenreTagRepository
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
-import de.norm.events.venue.VenueEntity
-import de.norm.events.venue.VenueRepository
 import io.kotest.assertions.withClue
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.flow.toList
@@ -30,16 +28,10 @@ class GenreDerivationIntegrationTest : BaseControllerTest() {
     private lateinit var eventRepository: EventRepository
 
     @Autowired
-    private lateinit var venueRepository: VenueRepository
-
-    @Autowired
     private lateinit var eventGenreTagRepository: EventGenreTagRepository
 
     @Autowired
     private lateinit var genreTagRepository: GenreTagRepository
-
-    @Autowired
-    private lateinit var eventSourceRepository: EventSourceRepository
 
     /** What the lookup tick stores for an act: an EXACT match and its Wikidata genres (ADR-060). */
     private suspend fun readGenres(
@@ -67,23 +59,20 @@ class GenreDerivationIntegrationTest : BaseControllerTest() {
         sourceType: String? = null,
         genre: String? = null
     ): EventEntity {
-        val venue = venueRepository.save(VenueEntity(name = "Venue $sourceId", slug = "venue-${sourceId.replace(':', '-')}"))
+        val venueId = seedVenue("Venue $sourceId", "venue-${sourceId.replace(':', '-')}")
         val eventSourceId =
             sourceType?.let {
-                eventSourceRepository
-                    .save(
-                        EventSourceEntity(
-                            venueId = requireNotNull(venue.id),
-                            name = "Source $sourceId",
-                            slug = "source-${sourceId.replace(':', '-')}",
-                            url = "https://example.com/",
-                            sourceType = it
-                        )
-                    ).id
+                seedSource(
+                    name = "Source $sourceId",
+                    slug = "source-${sourceId.replace(':', '-')}",
+                    sourceType = it,
+                    url = "https://example.com/",
+                    venueId = venueId
+                ).sourceId
             }
         return eventRepository.save(
             EventEntity(
-                venueId = requireNotNull(venue.id),
+                venueId = venueId,
                 title = title,
                 subtitle = subtitle,
                 slug = "night-${sourceId.replace(':', '-')}",
