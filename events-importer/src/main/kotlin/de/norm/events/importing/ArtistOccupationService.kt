@@ -5,7 +5,6 @@ import de.norm.events.artist.ArtistOccupationRepository
 import de.norm.events.enrichment.LookupPass
 import de.norm.events.wikimedia.WikimediaClient
 import de.norm.events.wikimedia.WikimediaProperties
-import de.norm.events.wikimedia.WikimediaUnavailableException
 import de.norm.events.wikimedia.wikidataIdOf
 import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlinx.coroutines.flow.toList
@@ -36,19 +35,7 @@ class ArtistOccupationService(
     suspend fun sweep(deadline: TimeMark = LookupPass.noDeadline()): LookupPass {
         if (!properties.enabled) return LookupPass.OFF
         val candidates = occupations.findOccupationReads(properties.occupationMaxPerRun, staleBefore()).toList()
-        var comedians = 0
-        val pass =
-            LookupPass.drain("Occupation read", candidates, deadline) { artist ->
-                try {
-                    when (read(artist)) {
-                        null -> LookupPass.Row.Stop
-                        true -> LookupPass.Row.Stored.also { comedians++ }
-                        false -> LookupPass.Row.Stored
-                    }
-                } catch (e: WikimediaUnavailableException) {
-                    LookupPass.Row.Failed(e)
-                }
-            }
+        val (pass, comedians) = drainWikidataReads("Occupation read", candidates, deadline, ::read)
         if (candidates.isNotEmpty()) logger.info { "$comedians comedian(s) among ${pass.stored} occupation(s) read" }
         return pass
     }
