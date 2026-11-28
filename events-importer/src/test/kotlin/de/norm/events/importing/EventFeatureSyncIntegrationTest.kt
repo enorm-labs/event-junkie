@@ -9,8 +9,6 @@ import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.forChildren
-import de.norm.events.venue.VenueEntity
-import de.norm.events.venue.VenueRepository
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.shouldBe
@@ -36,17 +34,14 @@ class EventFeatureSyncIntegrationTest : BaseControllerTest() {
     @Autowired
     private lateinit var eventRepository: EventRepository
 
-    @Autowired
-    private lateinit var venueRepository: VenueRepository
-
     private suspend fun persistEvent(
         sourceId: String,
         description: String?
     ): EventEntity {
-        val venue = venueRepository.save(VenueEntity(name = "Test Venue", slug = "test-venue-$sourceId"))
+        val venueId = seedVenue("Test Venue", "test-venue-$sourceId")
         return eventRepository.save(
             EventEntity(
-                venueId = requireNotNull(venue.id),
+                venueId = venueId,
                 title = "Acid Night",
                 slug = "acid-night-$sourceId",
                 eventDate = LocalDate.of(2026, 9, 1),

@@ -12,8 +12,6 @@ import de.norm.events.event.EventEntity
 import de.norm.events.event.EventRepository
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
-import de.norm.events.venue.VenueEntity
-import de.norm.events.venue.VenueRepository
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.shouldBe
@@ -36,9 +34,6 @@ class AssociationSyncArtistSlugOverrideIntegrationTest : BaseControllerTest() {
 
     @Autowired
     private lateinit var eventRepository: EventRepository
-
-    @Autowired
-    private lateinit var venueRepository: VenueRepository
 
     @Autowired
     private lateinit var eventArtistRepository: EventArtistRepository
@@ -142,10 +137,10 @@ class AssociationSyncArtistSlugOverrideIntegrationTest : BaseControllerTest() {
     }
 
     private suspend fun persistEvent(sourceId: String): EventEntity {
-        val venue = venueRepository.save(VenueEntity(name = "Venue $sourceId", slug = "venue-${sourceId.replace(':', '-')}"))
+        val venueId = seedVenue("Venue $sourceId", "venue-${sourceId.replace(':', '-')}")
         return eventRepository.save(
             EventEntity(
-                venueId = requireNotNull(venue.id),
+                venueId = venueId,
                 title = sourceId,
                 slug = sourceId.replace(':', '-'),
                 eventDate = LocalDate.of(2026, 10, 9),

@@ -8,8 +8,6 @@ import de.norm.events.event.EventRepository
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.ScrapedField
-import de.norm.events.venue.VenueEntity
-import de.norm.events.venue.VenueRepository
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.flow.toList
@@ -34,19 +32,16 @@ class AssociationSyncSetTimesIntegrationTest : BaseControllerTest() {
     private lateinit var eventRepository: EventRepository
 
     @Autowired
-    private lateinit var venueRepository: VenueRepository
-
-    @Autowired
     private lateinit var eventArtistRepository: EventArtistRepository
 
     private val start = Instant.parse("2026-09-26T21:59:00Z")
     private val end = Instant.parse("2026-09-27T02:30:00Z")
 
     private suspend fun persistEvent(sourceId: String): EventEntity {
-        val venue = venueRepository.save(VenueEntity(name = "Test Venue", slug = "test-venue-$sourceId"))
+        val venueId = seedVenue("Test Venue", "test-venue-$sourceId")
         return eventRepository.save(
             EventEntity(
-                venueId = requireNotNull(venue.id),
+                venueId = venueId,
                 title = "Klubnacht",
                 slug = "klubnacht-$sourceId",
                 eventDate = LocalDate.of(2026, 9, 26),
