@@ -108,7 +108,7 @@ schema change.
 | Hole 44                          | https://hole-berlin.de/                                                  | Concert Hall | Events-Manager; "Abgesagt!" / "VERLEGT!" labels           |
 | House of Music Berlin            | https://www.houseofmusic.berlin/                                         | Concert Hall | Wix Events warmup JSON; acts from title shapes            |
 | Humboldt Forum                   | https://www.humboldtforum.org/de/programm/                               | Other        | Theme REST API; one row per date, exhibitions as runs     |
-| Humboldthain Club                | https://www.humboldthain.com/                                            | Techno Club  | Elfsight widget API; weekly night expanded                |
+| Humboldthain Club                | https://www.humbikult.com/                                               | Techno Club  | Elfsight widget API; weekly night expanded                |
 | Huxleys Neue Welt                | https://huxleysneuewelt.de/events                                        | Concert Hall | Events-Manager; ISO slug date; genre/promoter tags        |
 | Interkosmos                      | https://www.interkosmos.cc/                                              | Bar          | WP REST `events`: dated range + monthly comedy rules      |
 | Jonny Knüppel                    | https://jonnyknueppel.de/                                                | Club         | Astro one-pager; year from end stamp; closes 2026-10-31   |

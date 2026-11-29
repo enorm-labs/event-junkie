@@ -57,7 +57,7 @@ class HumboldthainApiScraperTest {
         event.startTime shouldBe LocalTime.of(23, 0)
         event.eventType shouldBe EventType.PARTY.name
         event.sourceId shouldBe "humboldthain:d1d36feb-ce08-48c8-9b93-5623834d630a-2026-08-21"
-        event.sourceUrl shouldBe "https://www.humboldthain.com/"
+        event.sourceUrl shouldBe "https://www.humbikult.com/"
         event.imageUrl.shouldNotBeNull() shouldStartWith "https://files.elfsightcdn.com/"
         event.description.shouldNotBeNull() shouldContain "LINEUP: TBA"
         event.description shouldContain "\n\n" // a gap between the paragraphs (events 13944, 13946)
