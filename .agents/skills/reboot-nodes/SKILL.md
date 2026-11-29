@@ -30,8 +30,9 @@ then prove the alerts stop. `scripts/node-reboot.sh` does the reboot and every c
 
 1. **Read what waits.** `scripts/node-reboot.sh check <scope>`. Report each node in one line: nothing waits, or the services and the kernel.
    Nothing waits anywhere: say so and stop. The alert clears at its next evaluation.
-2. **Hand over the command.** `scripts/node-reboot.sh reboot <scope>`, bare, for a paste into zsh. It lists the nodes, asks `Go? [y/N]`, waits for running
-   imports, and stops at the first failed check.
+2. **Hand over the command.** `scripts/node-reboot.sh reboot <scope>`, bare, for a paste into zsh in a terminal of its own. It lists the nodes, asks
+   `Go? [y/N]`, waits for running imports, and stops at the first failed check. **Never offer it as a Claude Code `!` command**: a `!` command has no stdin,
+   so the prompt reads an empty answer as _no_ and the script exits without a reboot.
 3. **Read the output the operator pastes.** Every node ends with `Kubernetes events arrive` (k3s nodes) or `site and /api/events answer 200` (production
    database node), and the run with `done`. A `FAIL` line names the check. Read the logs and the node before you propose a next step. Do not rerun the
    reboot.
