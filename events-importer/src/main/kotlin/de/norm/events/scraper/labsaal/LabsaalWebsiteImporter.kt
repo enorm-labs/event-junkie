@@ -1,15 +1,13 @@
 package de.norm.events.scraper.labsaal
 
+import de.norm.events.scraper.AbstractJsonApiImporter
 import de.norm.events.scraper.AcceptedLimitation
 import de.norm.events.scraper.ApiClient
-import de.norm.events.scraper.EventImporter
 import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.HtmlFetcher
-import de.norm.events.scraper.ImportResult
+import de.norm.events.scraper.JsonEventPages
 import de.norm.events.scraper.LimitedAspect
 import de.norm.events.scraper.VenueLimitations
-import de.norm.events.scraper.withEventPages
-import io.github.oshai.kotlinlogging.KotlinLogging
 import org.springframework.stereotype.Component
 import java.net.URI
 
@@ -29,27 +27,16 @@ import java.net.URI
  */
 @Component
 class LabsaalWebsiteImporter(
-    private val apiClient: ApiClient,
-    private val htmlFetcher: HtmlFetcher
-) : EventImporter {
-    private val logger = KotlinLogging.logger {}
-    private val calendarScraper = LabsaalCalendarScraper()
-    private val eventPageScraper = LabsaalEventPageScraper()
-
+    apiClient: ApiClient,
+    htmlFetcher: HtmlFetcher
+) : AbstractJsonApiImporter(apiClient, "LabSaal", { feed, _ -> LabsaalCalendarScraper().scrape(feed) }) {
     override val eventSource: EventSource = EventSource.LABSAAL
     override val listsWholeProgramme: Boolean = true
-    override val fetchesBeyondEntryPage: Boolean = true
 
-    override suspend fun importEvents(
-        url: String,
-        etag: String?,
-        lastModified: String?
-    ): ImportResult {
-        val listing = calendarScraper.scrape(apiClient.fetchJson(URI(url).resolve(FEED_PATH).toString()))
-        val events = withEventPages(htmlFetcher::fetchDocument, listing) { event, document -> eventPageScraper.enrich(event, document) }
-        logger.info { "Scraped ${events.size} event(s) from LabSaal" }
-        return ImportResult.Success(events = events, etag = null, lastModified = null)
-    }
+    override fun requestUrl(url: String): String = URI(url).resolve(FEED_PATH).toString()
+
+    private val eventPageScraper = LabsaalEventPageScraper()
+    override val eventPages: JsonEventPages = JsonEventPages(htmlFetcher::fetchDocument) { event, document -> eventPageScraper.enrich(event, document) }
 
     private companion object {
         const val FEED_PATH = "/?mec-ical-feed=1"

@@ -7,6 +7,7 @@ import io.kotest.matchers.types.shouldBeInstanceOf
 import io.mockk.coEvery
 import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
+import org.jsoup.Jsoup
 import org.junit.jupiter.api.Test
 import java.time.LocalDate
 
@@ -26,6 +27,19 @@ class AbstractJsonApiImporterTest {
         override fun requestUrl(url: String): String = "$url?limit=100"
     }
 
+    /** Links each event to `<url>/<sourceId>` and reads that page into its description; the page of `b` fails. */
+    private inner class VenueWithPages :
+        AbstractJsonApiImporter(apiClient, "Venue", { json, url -> scrape(json, url).map { it.copy(sourceUrl = "$url/${it.sourceId}") } }) {
+        override val eventSource: EventSource = EventSource.FESTSAAL
+        override val eventPages: JsonEventPages =
+            JsonEventPages({ url -> if (url.endsWith("b")) error("page down") else Jsoup.parse("<p>about $url</p>", url) }, setOf(ScrapedField.DESCRIPTION)) {
+                event,
+                document
+                ->
+                event.copy(description = document.text())
+            }
+    }
+
     @Test
     fun `fetches the request URL, passes the configured URL to the scraper, and returns no validators`() =
         runTest {
@@ -37,5 +51,26 @@ class AbstractJsonApiImporterTest {
             result.events.map { it.sourceUrl }.distinct() shouldContainExactly listOf(sourceUrl)
             result.etag.shouldBeNull()
             result.complete shouldBe true
+        }
+
+    @Test
+    fun `reads no event page and can be skipped on validators when no event pages are set`() {
+        Venue().fetchesBeyondEntryPage shouldBe false
+        VenueWithPages().fetchesBeyondEntryPage shouldBe true
+    }
+
+    @Test
+    fun `reads each event's page into it, and flags an event whose page fails with the fields the page owns`() =
+        runTest {
+            coEvery { apiClient.fetchJson(sourceUrl) } returns "a,b"
+
+            val result = VenueWithPages().importEvents(sourceUrl, etag = null, lastModified = null).shouldBeInstanceOf<ImportResult.Success>()
+
+            val (a, b) = result.events
+            a.description shouldBe "about $sourceUrl/a"
+            a.detailUnavailable shouldBe false
+            b.description.shouldBeNull()
+            b.detailUnavailable shouldBe true
+            b.detailPageOwns shouldContainExactly setOf(ScrapedField.DESCRIPTION)
         }
 }

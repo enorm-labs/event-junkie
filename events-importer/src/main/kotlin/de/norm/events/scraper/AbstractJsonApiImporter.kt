@@ -1,6 +1,7 @@
 package de.norm.events.scraper
 
 import io.github.oshai.kotlinlogging.KotlinLogging
+import org.jsoup.nodes.Document
 
 /**
  * Base class for a venue whose whole programme is one JSON response: fetch [requestUrl] through
@@ -9,6 +10,7 @@ import io.github.oshai.kotlinlogging.KotlinLogging
  * the change detection. The JSON counterpart of [AbstractSinglePageWebsiteImporter].
  *
  * [scrape] takes the body and the configured URL. [venueName] is how the log line names the source.
+ * A venue whose feed links a page per event reads it through [eventPages].
  */
 abstract class AbstractJsonApiImporter(
     private val apiClient: ApiClient,
@@ -21,13 +23,30 @@ abstract class AbstractJsonApiImporter(
     /** The request for the configured [url]: the URL itself, or a query built on it. */
     protected open fun requestUrl(url: String): String = url
 
+    /** Each event's own page, read into the event after the feed; null for a venue whose feed is the whole record. */
+    protected open val eventPages: JsonEventPages? = null
+
+    /** A run that reads event pages cannot be skipped on the feed's validators. */
+    override val fetchesBeyondEntryPage: Boolean get() = eventPages != null
+
     final override suspend fun importEvents(
         url: String,
         etag: String?,
         lastModified: String?
     ): ImportResult {
-        val events = scrape(apiClient.fetchJson(requestUrl(url)), url)
+        val listing = scrape(apiClient.fetchJson(requestUrl(url)), url)
+        val events = eventPages?.let { withEventPages(it.fetch, listing, it.owns, enrich = it.enrich) } ?: listing
         logger.info { "Scraped ${events.size} event(s) from $venueName" }
         return ImportResult.Success(events = events, etag = null, lastModified = null)
     }
 }
+
+/**
+ * The event pages of an [AbstractJsonApiImporter]: [fetch] loads one, and [enrich] reads it into the event or
+ * returns null when it yields nothing. [owns] is as in [withEventPageOrFlagged].
+ */
+class JsonEventPages(
+    internal val fetch: DocumentFetch,
+    internal val owns: Set<ScrapedField> = emptySet(),
+    internal val enrich: (ScrapedEvent, Document) -> ScrapedEvent?
+)
