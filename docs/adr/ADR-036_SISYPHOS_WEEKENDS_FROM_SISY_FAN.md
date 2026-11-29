@@ -62,7 +62,7 @@ On 2026-09-30 the developer of sisy.fan answered a direct question. The written 
 **Option 1.** It is the only option that shows what the club does on most weekends. The permission removes the legal objection that rejected it first.
 
 - **One source row, not two.** Option 2 fails on three points of the existing import path:
-    - `EventUpsertService.resolveBySlug` refuses an event whose slug a row of another source holds. So one night from two sources is two rows or a
+    - `EventSlugResolution.resolveBySlug` refuses an event whose slug a row of another source holds. So one night from two sources is two rows or a
       refused row.
     - `AssociationSyncService` replaces an event's line-up with the line-up of the scrape. A shop run would empty a merged line-up.
     - A window in the scheduler silences the source for about 114 hours a week. The `ej-importer-stale` alert fires after 36 hours.
