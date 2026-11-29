@@ -12,6 +12,7 @@ import de.norm.events.scraper.attrAt
 import de.norm.events.scraper.cleanEventTitle
 import de.norm.events.scraper.endOn
 import de.norm.events.scraper.extractEventSlug
+import de.norm.events.scraper.hrefAt
 import de.norm.events.scraper.htmlParagraphText
 import de.norm.events.scraper.isNonArtistName
 import de.norm.events.scraper.lazyImgSrcAt
@@ -30,7 +31,8 @@ import java.time.LocalTime
  *
  * - **Each upcoming `article` holds the whole record**: title, start and end with their dates, image and the blurb.
  * - **The times are 12-hour clocks** (`10:00 PM`) with a narrow no-break space before the meridiem.
- * - **The ticket link is an embedded Xceed iframe** in the blurb, whose `<p>` blocks are its paragraphs.
+ * - **The ticket link is an Xceed anchor** in the blurb (`a.wknd-xceed-link`), whose `<p>` blocks are its paragraphs. The older
+ *   pages embedded the shop as an `iframe`, so that shape stays the fallback.
  * - **The DJs are a paragraph of their own**: a `🎶 LINE UP` or `🎶 CLUB – …` heading, or a `DJs:` line, names split at ` · `.
  *   A `Line-Up` that lists only styles (`Salsa · Bachata`) bills nobody.
  */
@@ -79,7 +81,9 @@ class WeekendUpcomingPageScraper {
             imageUrl = article.lazyImgSrcAt("img[data-src]"),
             sourceUrl = url,
             sourceId = "${EventSource.WEEKEND.sourceIdPrefix}${extractEventSlug(url, "/upcoming/")}",
-            ticketUrl = article.attrAt(".eventlist-description iframe[src*=xceed.me]", "src"),
+            ticketUrl =
+                article.hrefAt(".eventlist-description a.wknd-xceed-link[href*=xceed.me]")
+                    ?: article.attrAt(".eventlist-description iframe[src*=xceed.me]", "src"),
             soldOut = cleanedTitle.soldOut,
             artists = text?.let(::lineup).orEmpty()
         )
