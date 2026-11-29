@@ -572,19 +572,20 @@ private fun nameSpelledIn(
  * Two single words joined by `&` are one duo (`Siegfried & Joy`); otherwise each side is its own act.
  * A bare one-word title bills nobody, because it is far more often a production (`Hamlet`).
  *
- * A [comedy] title's one word before a show part may be shouted in the description too (`EMMVEE - Ich
- * bitte um Verzeihung`, #5674): a comedian's stage name. A show's is a production (`CAVALLUNA - Die
- * Farben des Lebens`, `ELVIS – THE STORY OF ROCK ’N’ ROLL`), and so are several shouted words
+ * With [shoutedHead], a comedy or reading title's one word before a show part may be shouted in the
+ * description too: a comedian's stage name (`EMMVEE - Ich bitte um Verzeihung`, #5674) or a
+ * Lesebühne's (`LSD - liebe statt drogen`, #5722). A show's is a production (`CAVALLUNA - Die Farben
+ * des Lebens`, `ELVIS – THE STORY OF ROCK ’N’ ROLL`), and so are several shouted words
  * (`FOTZENSCHLEIMPOWER GEGEN RAUBTIER – …`).
  */
 private fun nameTitleActs(
     title: String,
     description: String?,
-    comedy: Boolean = false
+    shoutedHead: Boolean
 ): List<ScrapedArtist> {
     if (description.isNullOrBlank()) return emptyList()
     val names = namesOfTitle(title)?.takeUnless { it.any(::isFormatName) } ?: return emptyList()
-    val shoutedWord = comedy && names.singleOrNull()?.let { !it.contains(WHITESPACE) && !NAME_JOIN.containsMatchIn(it) } == true
+    val shoutedWord = shoutedHead && names.singleOrNull()?.let { !it.contains(WHITESPACE) && !NAME_JOIN.containsMatchIn(it) } == true
     val spellings = names.map { nameSpelledIn(it, description, shoutedWord) }
     if (spellings.any { it == null }) return emptyList()
     // The description's case wins, the title's `&` too: `Ulan und Bator` in the blurb is the act `Ulan & Bator`.
@@ -651,9 +652,9 @@ fun buildArtistsForEventType(
         return soloBillOf(title)
             .ifEmpty { performersBilledWith(title) }
             .ifEmpty { soloActNamedInDescription(title, description) }
-            .ifEmpty { nameTitleActs(title, description, comedy = eventType == EventType.COMEDY.name) }
+            .ifEmpty { nameTitleActs(title, description, shoutedHead = eventType == EventType.COMEDY.name) }
     }
-    if (eventType == EventType.READING.name && supportNames.isEmpty()) return nameTitleActs(title, description)
+    if (eventType == EventType.READING.name && supportNames.isEmpty()) return nameTitleActs(title, description, shoutedHead = true)
     if (eventType != EventType.CONCERT.name) return buildArtistList(title, supportNames, subtitle, description)
 
     // Concert: the title carries the headliner(s) (co-bills split out), then support acts in listing order.

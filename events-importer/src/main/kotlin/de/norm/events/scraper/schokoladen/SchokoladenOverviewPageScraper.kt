@@ -95,10 +95,12 @@ class SchokoladenOverviewPageScraper {
         val soldOut = isSoldOut(title, subtitle, info)
         val (promoters, ticketNotice) = parsePromoters(block)
 
+        val description = parseDescription(info)
+
         return ScrapedEvent(
             title = title,
             subtitle = subtitle,
-            description = parseDescription(info),
+            description = description,
             eventType = eventType,
             eventDate = eventDate,
             doorsTime = doorsTime,
@@ -111,7 +113,7 @@ class SchokoladenOverviewPageScraper {
             genre = parseGenre(title, subtitle),
             priceNote = ticketNotice,
             soldOut = soldOut,
-            artists = parseArtists(title, subtitle, eventType),
+            artists = parseArtists(title, subtitle, eventType, description),
             promoters = promoters
         )
     }
@@ -240,13 +242,15 @@ class SchokoladenOverviewPageScraper {
      * `"<night> w/ <acts>"` title bills the acts only (`15 Jahre Gut Drauf – … mit mOck & Petula`,
      * `Weihnachtstrinken mit: Klinge Komplex`, #4183). The title is stored verbatim — only the derived
      * names are cleaned. Non-concert events (readings, specials) yield no artists unless a
-     * "Support:" line is present or the title bills a `+ DJ` act ([titleDjs]). The subtitle's
-     * aftershow DJs follow, from [aftershowDjs].
+     * "Support:" line is present or the title bills a `+ DJ` act ([titleDjs]). A reading also bills
+     * its title's name when the [description] repeats it, as `LSD - liebe statt drogen` does (#5722);
+     * the description reaches no other type. The subtitle's aftershow DJs follow, from [aftershowDjs].
      */
     private fun parseArtists(
         title: String,
         subtitle: String?,
-        eventType: String?
+        eventType: String?,
+        description: String?
     ): List<ScrapedArtist> {
         LEADING_BRACKETED_ACT.find(stripTitleStatusMarker(title))?.let { return buildArtistsForEventType(it.groupValues[1], subtitle, eventType) }
         val artistTitle =
@@ -262,8 +266,11 @@ class SchokoladenOverviewPageScraper {
                 .replace(QUOTED_WORK, "")
                 .replace(QUOTED_TOUR, "")
                 .trim()
-        return (buildArtistsForEventType(artistTitle, subtitle, eventType, unpackWithFrame = true) + titleDjs(title, eventType) + aftershowDjs(subtitle))
-            .distinct()
+        val readingDescription = description.takeIf { eventType == EventType.READING.name }
+        return (
+            buildArtistsForEventType(artistTitle, subtitle, eventType, readingDescription, unpackWithFrame = true) + titleDjs(title, eventType) +
+                aftershowDjs(subtitle)
+        ).distinct()
     }
 
     /**

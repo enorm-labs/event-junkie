@@ -112,14 +112,17 @@ class LabsaalCalendarScraperTest {
     }
 
     @Test
-    fun `scrape types a Lesebühne's year review a reading from its description`() {
+    fun `scrape types a Lesebühne's year review a reading from its description, and bills it (#5722)`() {
         val calendar =
             "BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nDTSTART;TZID=Europe/Berlin:20270109T200000\r\n" +
                 "SUMMARY:BRAUSEBOYS: AUF NIMMERWIEDERSEHEN 2026\r\nURL:https://labsaal.de/events/brauseboys/\r\n" +
                 "DESCRIPTION:Seit zwei Jahrzehnten blicken die Brauseboys auf das Jahr zurück\\, das sie in ihren " +
                 "wöchentlichen Leseshows kommentiert haben.\r\nCATEGORIES:Alle Veranstaltungen\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
 
-        scraper.scrape(calendar).single().eventType shouldBe "READING"
+        val event = scraper.scrape(calendar).single()
+
+        event.eventType shouldBe "READING"
+        event.artists.map { it.name } shouldBe listOf("Brauseboys")
     }
 
     @Test

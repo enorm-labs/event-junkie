@@ -1036,6 +1036,20 @@ class ArtistNameMappingTest {
     }
 
     @Test
+    fun `one shouted word before a reading's programme bills a Lesebühne the description repeats (#5722)`() {
+        val copy = "Seit zwei Jahrzehnten blicken die BRAUSEBOYS zum Jahreswechsel zurück."
+        billed("BRAUSEBOYS: AUF NIMMERWIEDERSEHEN 2026", "READING", copy) shouldBe listOf("BRAUSEBOYS")
+        // The description's case wins, as on a comedy title.
+        billed("BRAUSEBOYS: AUF NIMMERWIEDERSEHEN 2026", "READING", "Seit zwei Jahrzehnten blicken die Brauseboys zurück.") shouldBe listOf("Brauseboys")
+        billed("LSD - liebe statt drogen", "READING", "Gegründet 1996 besteht LSD heute aus sechs Mitgliedern.") shouldBe listOf("LSD")
+        // A show of the same shape is a production, and a bare one-word title still bills nobody.
+        billed("BRAUSEBOYS: AUF NIMMERWIEDERSEHEN 2026", "SHOW", copy).shouldBeEmpty()
+        billed("BRAUSEBOYS", "READING", copy).shouldBeEmpty()
+        // A quoted word is a work's title.
+        billed("HAMLET - Eine Lesung", "READING", "Wir lesen »HAMLET«. HAMLET ist zurück.").shouldBeEmpty()
+    }
+
+    @Test
     fun `one shouted word before a comedy programme bills when the description repeats it so (#5674)`() {
         val copy = "EMMVEE geht mit seinem dritten Programm auf Deutschland-Tournee."
         billed("EMMVEE - Ich bitte um Verzeihung", "COMEDY", copy) shouldBe listOf("EMMVEE")
@@ -1043,10 +1057,9 @@ class ArtistNameMappingTest {
         billed("JARNOTH: MEIN EGO ZWINGT MICH DAZU", "COMEDY", "JARNOTH ist zurück. Jarnoth spielt sein Programm.") shouldBe listOf("Jarnoth")
         // A bare one-word title is still far more often a production.
         billed("EMMVEE", "COMEDY", copy).shouldBeEmpty()
-        // A show's or a reading's shouted word is a production: Uber Arena's and Admiralspalast's own copy repeats these.
+        // A show's shouted word is a production: Uber Arena's and Admiralspalast's own copy repeats these.
         billed("CAVALLUNA - Die Farben des Lebens", "SHOW", "Pferdeshow CAVALLUNA kehrt zurück. CAVALLUNA nimmt mit.").shouldBeEmpty()
         billed("ELVIS – THE STORY OF ROCK ’N’ ROLL", "SHOW", "Mit ELVIS – THE STORY OF ROCK ’N’ ROLL kommt eine Legende zurück.").shouldBeEmpty()
-        billed("EMMVEE - Ich bitte um Verzeihung", "READING", copy).shouldBeEmpty()
         // Several shouted words are a production's title, and an article opens a thing's name.
         billed("FOTZENSCHLEIMPOWER GEGEN RAUBTIER – Ein Abend", "COMEDY", "FOTZENSCHLEIMPOWER GEGEN RAUBTIER ist zurück.").shouldBeEmpty()
         billed("FOTZENSCHLEIMPOWER GEGEN RAUBTIER – Ein Abend", "SHOW", "FOTZENSCHLEIMPOWER GEGEN RAUBTIER ist zurück.").shouldBeEmpty()

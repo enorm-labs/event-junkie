@@ -435,13 +435,13 @@ class SchokoladenOverviewPageScraperTest {
     @Nested
     inner class OtherCategories {
         @Test
-        fun `maps a Lesung category to READING and extracts no artists`() {
+        fun `maps a Lesung category to READING and bills the Lesebühne its description repeats (#5722)`() {
             val reading = scrape().first { it.sourceId == "schokoladen:e20260721" }
 
             reading.title shouldBe "LSD - liebe statt drogen"
             reading.eventType shouldBe "READING"
             reading.promoters shouldContainExactly listOf("die lesebühne")
-            reading.artists.shouldBeEmpty()
+            reading.artists.map { it.name } shouldContainExactly listOf("LSD")
         }
 
         @Test
