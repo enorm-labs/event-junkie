@@ -1,5 +1,6 @@
 package de.norm.events.venue
 
+import de.norm.events.common.URL_MAX_LENGTH
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.Parameter
 import io.swagger.v3.oas.annotations.media.Schema
@@ -62,7 +63,7 @@ class VenueCharacterTagController(
 @Schema(description = "The venue's own page that states the tag")
 data class VenueCharacterTagRequest(
     @field:NotBlank(message = "Source URL must not be blank")
-    @field:Size(max = 2048, message = "Source URL must not exceed 2048 characters")
+    @field:Size(max = URL_MAX_LENGTH, message = "Source URL must not exceed 2048 characters")
     @field:Pattern(regexp = "^https?://\\S+$", message = "Source URL must be an http or https URL")
     @Schema(
         description = "URL of the venue's own page that states the tag",

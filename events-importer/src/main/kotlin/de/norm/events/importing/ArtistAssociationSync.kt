@@ -354,7 +354,7 @@ internal fun numberedSlots(artists: List<ScrapedArtist>): List<ScrapedArtist> {
  * Why the gate keeps [artist] off a lineup, or null when the name may stay. A name read from the title is judged as a title
  * ([isNonArtistName]), any other as the venue billed it ([isNonArtistBilledName]), so a band `Somewhere Special` stays (#5703).
  */
-internal fun artistRefusal(artist: ScrapedArtist): QualityFlagKind? =
+private fun artistRefusal(artist: ScrapedArtist): QualityFlagKind? =
     when {
         isSlugless(artist.name) -> QualityFlagKind.SLUGLESS_ARTIST
         if (artist.titleDerived) isNonArtistName(artist.name) else isNonArtistBilledName(artist.name) -> QualityFlagKind.NON_ARTIST_NAME

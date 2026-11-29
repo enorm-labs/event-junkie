@@ -10,6 +10,7 @@ import de.norm.events.common.IMAGE_LICENCE_ID_EXAMPLE
 import de.norm.events.common.IMAGE_LICENCE_ID_MAX_LENGTH
 import de.norm.events.common.IMAGE_SOURCE_URL_DESCRIPTION
 import de.norm.events.common.IMAGE_SOURCE_URL_EXAMPLE
+import de.norm.events.common.URL_MAX_LENGTH
 import io.swagger.v3.oas.annotations.media.Schema
 import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.Pattern
@@ -33,7 +34,7 @@ data class ArtistRequest(
     @field:Size(max = 10000, message = "Description must not exceed 10000 characters")
     @Schema(description = "Biography or description text", example = "Formed in Ipswich in the late 1970s…")
     val description: String? = null,
-    @field:Size(max = 2048, message = "Image URL must not exceed 2048 characters")
+    @field:Size(max = URL_MAX_LENGTH, message = "Image URL must not exceed 2048 characters")
     @Schema(description = "URL of the artist's photo or band logo", example = "https://example.com/adicts.jpg")
     override val imageUrl: String? = null,
     @field:Size(max = IMAGE_ATTRIBUTION_MAX_LENGTH, message = "Image attribution must not exceed 500 characters")
@@ -42,40 +43,40 @@ data class ArtistRequest(
     @field:Size(max = IMAGE_LICENCE_ID_MAX_LENGTH, message = "Image licence identifier must not exceed 40 characters")
     @Schema(description = IMAGE_LICENCE_ID_DESCRIPTION, example = IMAGE_LICENCE_ID_EXAMPLE)
     override val imageLicenceId: String? = null,
-    @field:Size(max = 2048, message = "Image source URL must not exceed 2048 characters")
+    @field:Size(max = URL_MAX_LENGTH, message = "Image source URL must not exceed 2048 characters")
     @Schema(
         description = IMAGE_SOURCE_URL_DESCRIPTION,
         example = IMAGE_SOURCE_URL_EXAMPLE
     )
     override val imageSourceUrl: String? = null,
-    @field:Size(max = 2048, message = "Website URL must not exceed 2048 characters")
+    @field:Size(max = URL_MAX_LENGTH, message = "Website URL must not exceed 2048 characters")
     @Schema(description = "URL of the artist's official homepage", example = "https://theadicts.net/")
     val websiteUrl: String? = null,
-    @field:Size(max = 2048, message = "Facebook URL must not exceed 2048 characters")
+    @field:Size(max = URL_MAX_LENGTH, message = "Facebook URL must not exceed 2048 characters")
     @Schema(description = "URL of the artist's Facebook page", example = "https://www.facebook.com/theadicts")
     val facebookUrl: String? = null,
-    @field:Size(max = 2048, message = "Instagram URL must not exceed 2048 characters")
+    @field:Size(max = URL_MAX_LENGTH, message = "Instagram URL must not exceed 2048 characters")
     @Schema(description = "URL of the artist's Instagram profile", example = "https://www.instagram.com/theadictsofficial/")
     val instagramUrl: String? = null,
-    @field:Size(max = 2048, message = "YouTube URL must not exceed 2048 characters")
+    @field:Size(max = URL_MAX_LENGTH, message = "YouTube URL must not exceed 2048 characters")
     @Schema(description = "URL of the artist's YouTube channel", example = "https://www.youtube.com/@theadictsofficial")
     val youtubeUrl: String? = null,
-    @field:Size(max = 2048, message = "Bandcamp URL must not exceed 2048 characters")
+    @field:Size(max = URL_MAX_LENGTH, message = "Bandcamp URL must not exceed 2048 characters")
     @Schema(description = "URL of the artist's Bandcamp page", example = "https://theadicts.bandcamp.com/")
     val bandcampUrl: String? = null,
-    @field:Size(max = 2048, message = "SoundCloud URL must not exceed 2048 characters")
+    @field:Size(max = URL_MAX_LENGTH, message = "SoundCloud URL must not exceed 2048 characters")
     @Schema(description = "URL of the artist's SoundCloud profile", example = "https://soundcloud.com/theadicts")
     val soundcloudUrl: String? = null,
-    @field:Size(max = 2048, message = "Discogs URL must not exceed 2048 characters")
+    @field:Size(max = URL_MAX_LENGTH, message = "Discogs URL must not exceed 2048 characters")
     @Schema(description = "URL of the artist's Discogs page", example = "https://www.discogs.com/artist/252143")
     val discogsUrl: String? = null,
-    @field:Size(max = 2048, message = "Wikidata URL must not exceed 2048 characters")
+    @field:Size(max = URL_MAX_LENGTH, message = "Wikidata URL must not exceed 2048 characters")
     @Schema(description = "URL of the artist's Wikidata item", example = "https://www.wikidata.org/wiki/Q1414437")
     val wikidataUrl: String? = null,
-    @field:Size(max = 2048, message = "Resident Advisor URL must not exceed 2048 characters")
+    @field:Size(max = URL_MAX_LENGTH, message = "Resident Advisor URL must not exceed 2048 characters")
     @Schema(description = "URL of the artist's Resident Advisor page", example = "https://ra.co/dj/theadicts")
     val residentAdvisorUrl: String? = null,
-    @field:Size(max = 2048, message = "Spotify URL must not exceed 2048 characters")
+    @field:Size(max = URL_MAX_LENGTH, message = "Spotify URL must not exceed 2048 characters")
     @Schema(description = "URL of the artist's Spotify page", example = "https://open.spotify.com/artist/5dqOB8KIVGgFxbELxDfJcz")
     val spotifyUrl: String? = null,
     @field:Pattern(regexp = MBID_PATTERN, message = "MusicBrainz id must be a lowercase UUID")

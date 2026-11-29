@@ -2,6 +2,7 @@ package de.norm.events.venue
 
 import de.norm.events.common.AttributableImage
 import de.norm.events.common.AttributedImage
+import de.norm.events.common.DESCRIPTION_MAX_LENGTH
 import de.norm.events.common.IMAGE_ATTRIBUTION_DESCRIPTION
 import de.norm.events.common.IMAGE_ATTRIBUTION_EXAMPLE
 import de.norm.events.common.IMAGE_ATTRIBUTION_MAX_LENGTH
@@ -11,6 +12,7 @@ import de.norm.events.common.IMAGE_LICENCE_ID_MAX_LENGTH
 import de.norm.events.common.IMAGE_SOURCE_URL_DESCRIPTION
 import de.norm.events.common.IMAGE_SOURCE_URL_EXAMPLE
 import de.norm.events.common.INSTAGRAM_URL
+import de.norm.events.common.URL_MAX_LENGTH
 import io.swagger.v3.oas.annotations.media.Schema
 import jakarta.validation.constraints.DecimalMax
 import jakarta.validation.constraints.DecimalMin
@@ -69,26 +71,26 @@ data class VenueRequest(
     @field:DecimalMax(value = "13.80", message = "Longitude is outside Berlin")
     @Schema(description = "Geographic longitude for map display", example = "13.451803")
     val longitude: BigDecimal? = null,
-    @field:Size(max = 2048, message = "Website URL must not exceed 2048 characters")
+    @field:Size(max = URL_MAX_LENGTH, message = "Website URL must not exceed 2048 characters")
     @Schema(description = "URL of the venue's official website", example = "https://www.astra-berlin.de")
     val websiteUrl: String? = null,
     // Pinned to the host, so a Facebook URL in the Instagram field is a 400 rather than a link labelled wrong.
     // Copied from the venue's own site or a search snippet: Meta's terms forbid fetching either host (#356).
-    @field:Size(max = 2048, message = "Instagram URL must not exceed 2048 characters")
+    @field:Size(max = URL_MAX_LENGTH, message = "Instagram URL must not exceed 2048 characters")
     @field:Pattern(regexp = INSTAGRAM_URL, message = "Instagram URL must be an https://www.instagram.com/ address")
     @Schema(
         description = "URL of the venue's Instagram profile, shown as a plain link beside the website. Entered by a person, never fetched.",
         example = "https://www.instagram.com/astra_kulturhaus/"
     )
     val instagramUrl: String? = null,
-    @field:Size(max = 2048, message = "Facebook URL must not exceed 2048 characters")
+    @field:Size(max = URL_MAX_LENGTH, message = "Facebook URL must not exceed 2048 characters")
     @field:Pattern(regexp = FACEBOOK_URL, message = "Facebook URL must be an https://www.facebook.com/ address")
     @Schema(
         description = "URL of the venue's Facebook page, shown as a plain link beside the website. Entered by a person, never fetched.",
         example = "https://www.facebook.com/astrakulturhaus/"
     )
     val facebookUrl: String? = null,
-    @field:Size(max = 2048, message = "Image URL must not exceed 2048 characters")
+    @field:Size(max = URL_MAX_LENGTH, message = "Image URL must not exceed 2048 characters")
     @Schema(description = "URL of the venue's logo or photo", example = "https://example.com/astra-logo.jpg")
     override val imageUrl: String? = null,
     @field:Size(max = IMAGE_ATTRIBUTION_MAX_LENGTH, message = "Image attribution must not exceed 500 characters")
@@ -97,13 +99,13 @@ data class VenueRequest(
     @field:Size(max = IMAGE_LICENCE_ID_MAX_LENGTH, message = "Image licence identifier must not exceed 40 characters")
     @Schema(description = IMAGE_LICENCE_ID_DESCRIPTION, example = IMAGE_LICENCE_ID_EXAMPLE)
     override val imageLicenceId: String? = null,
-    @field:Size(max = 2048, message = "Image source URL must not exceed 2048 characters")
+    @field:Size(max = URL_MAX_LENGTH, message = "Image source URL must not exceed 2048 characters")
     @Schema(
         description = IMAGE_SOURCE_URL_DESCRIPTION,
         example = IMAGE_SOURCE_URL_EXAMPLE
     )
     override val imageSourceUrl: String? = null,
-    @field:Size(max = 4000, message = "Description must not exceed 4000 characters")
+    @field:Size(max = DESCRIPTION_MAX_LENGTH, message = "Description must not exceed 4000 characters")
     @Schema(
         description = "Short prose description of the venue, shown on the detail page",
         example = "A former power plant turned techno institution in Friedrichshain."
@@ -112,7 +114,7 @@ data class VenueRequest(
     @field:Pattern(regexp = "de|en", message = "Description language must be 'de' or 'en'")
     @Schema(description = "Language of `description`: `de` or `en`", example = "en")
     val descriptionLanguage: String? = null,
-    @field:Size(max = 4000, message = "Alternate description must not exceed 4000 characters")
+    @field:Size(max = DESCRIPTION_MAX_LENGTH, message = "Alternate description must not exceed 4000 characters")
     @Schema(
         description = "The same description in the other language. Hand-written, not machine-translated (ADR-027 covers event text, not this).",
         example = "Ein früheres Heizkraftwerk, heute eine Techno-Institution in Friedrichshain."
@@ -127,7 +129,7 @@ data class VenueRequest(
     @field:Positive(message = "Capacity must be positive")
     @Schema(description = "How many visitors the largest room holds, as the venue publishes it", example = "1500")
     val capacity: Int? = null,
-    @field:Size(max = 2048, message = "Programme URL must not exceed 2048 characters")
+    @field:Size(max = URL_MAX_LENGTH, message = "Programme URL must not exceed 2048 characters")
     @field:Pattern(regexp = "https?://.+", message = "Programme URL must start with http:// or https://")
     @Schema(
         description =
