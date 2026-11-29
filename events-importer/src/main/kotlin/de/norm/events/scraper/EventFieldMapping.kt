@@ -1,6 +1,7 @@
 package de.norm.events.scraper
 
 import de.norm.events.common.foldTypedApostrophes
+import de.norm.events.common.withoutInvisibleFormatChars
 import de.norm.events.event.EventStatus
 import java.math.BigDecimal
 import java.time.LocalDate
@@ -219,18 +220,18 @@ data class CleanedTitle(
  * Strips trailing noise and a stray dash: "Some Show -" to "Some Show". A scheduling note stays,
  * because it carries the status; [stripTitleStatusMarker] removes it once the status is read.
  * Unchanged when stripping would leave nothing.
- * Zero-width characters are removed and whitespace runs collapsed first: a line break inside
+ * Invisible format characters are removed and whitespace runs collapsed first: a line break inside
  * the heading or a double space in the CMS is presentation, not the name ("Adventurous Juan
- * (DJ-Set)", "Lucas Lauriente – Stand Up 2026"), and the tail patterns key on a single space. A
- * [ZERO_WIDTH] character reaches a title when an editor pastes one (MAAYA's "HOMECOMING DJ
- * WORKSHOP"); `\s` does not match it, so it is dropped. A backtick typed as an apostrophe is folded
+ * (DJ-Set)", "Lucas Lauriente – Stand Up 2026"), and the tail patterns key on a single space. An
+ * invisible character reaches a title when an editor pastes one (MAAYA's "HOMECOMING DJ
+ * WORKSHOP"), so [withoutInvisibleFormatChars] drops it. A backtick typed as an apostrophe is folded
  * ([foldTypedApostrophes]). The sold-out flag is read off [title] before any of this, with
  * non-breaking spaces read as spaces, because a CMS writes one before the marker (Colosseum).
  */
 fun cleanEventTitle(title: String): CleanedTitle {
     val collapsed =
         title
-            .replace(ZERO_WIDTH, "")
+            .withoutInvisibleFormatChars()
             .trim()
             .replace(WHITESPACE_RUN, " ")
             .foldTypedApostrophes()
@@ -245,12 +246,6 @@ fun cleanEventTitle(title: String): CleanedTitle {
  * looks right and no longer matches a search.
  */
 private val WHITESPACE_RUN = Regex("""[\s\u00A0\u202F]+""")
-
-/**
- * Invisible formatting characters: zero-width space, non-joiner, joiner, byte-order mark. None
- * is whitespace to `\s`, so each would survive the trim and the collapse.
- */
-private val ZERO_WIDTH = Regex("""[\u200B-\u200D\uFEFF]""")
 
 /**
  * A free-entry phrase unambiguous enough for any text field: "Eintritt frei", "Eintritt: Frei", "Eintritt ist frei",

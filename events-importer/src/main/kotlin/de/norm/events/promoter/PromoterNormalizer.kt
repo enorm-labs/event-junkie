@@ -3,6 +3,7 @@ package de.norm.events.promoter
 import de.norm.events.common.deshoutWord
 import de.norm.events.common.foldTypedApostrophes
 import de.norm.events.common.isStyledInitialism
+import de.norm.events.common.withoutInvisibleFormatChars
 import de.norm.events.slug.SlugGenerator
 
 // Promoter-name canonicalization. One promoter is written many ways ("LOFT", "Loft Concerts
@@ -36,6 +37,7 @@ private fun strippedPromoterName(raw: String): String {
     // the legal-form words it was shielding.
     val withoutAnnotation =
         raw
+            .withoutInvisibleFormatChars()
             .trim()
             .withoutTrailingParenthetical()
             .replace(DOUBLE_QUOTE_REGEX, "")

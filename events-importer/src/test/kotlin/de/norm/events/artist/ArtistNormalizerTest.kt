@@ -91,6 +91,15 @@ class ArtistNormalizerTest {
     }
 
     @Test
+    fun `drops invisible format characters`() {
+        assertSoftly {
+            canonicalArtistName("\u2060Miro Pajic") shouldBe "Miro Pajic"
+            canonicalArtistName("\u2060\u2060C‘est Clerc") shouldBe "C‘est Clerc"
+            canonicalArtistName("Some\u00ADAct\u200B") shouldBe "SomeAct"
+        }
+    }
+
+    @Test
     fun `preserves intentional mixed casing`() {
         assertSoftly {
             canonicalArtistName("Green Lung") shouldBe "Green Lung"
