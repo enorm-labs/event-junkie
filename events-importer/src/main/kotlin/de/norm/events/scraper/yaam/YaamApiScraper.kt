@@ -14,6 +14,7 @@ import de.norm.events.scraper.tecDescription
 import de.norm.events.scraper.tecImageUrl
 import de.norm.events.scraper.tecSourceId
 import de.norm.events.scraper.tecText
+import de.norm.events.scraper.withoutThumbnailSize
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.jsoup.Jsoup
 import tools.jackson.databind.JsonNode
@@ -66,11 +67,10 @@ class YaamApiScraper {
         event
             .stringOrNull("description")
             ?.let { Jsoup.parseBodyFragment(it).selectFirst("img[src^=http]")?.attr("src") }
-            ?.replace(SIZE_SUFFIX, "")
+            ?.withoutThumbnailSize()
 
     private companion object {
         val TRAILING_DATE = Regex("""\s+\d{1,2}\.\d{1,2}\.(?:\d{2,4})?\s*$""")
-        val SIZE_SUFFIX = Regex("""-\d+x\d+(?=\.\w+$)""")
         val VENUE_FORMATS = linkedMapOf("jam" to EventType.CONCERT.name)
     }
 }

@@ -7,6 +7,7 @@ import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.WIX_REGISTRATION_TICKETS
 import de.norm.events.scraper.WixEventsWarmupData
+import de.norm.events.scraper.billsMarket
 import de.norm.events.scraper.buildArtistList
 import de.norm.events.scraper.cleanEventTitle
 import de.norm.events.scraper.colosseum.ColosseumOverviewPageScraper.Companion.CINEMA_AS_PLACE
@@ -91,7 +92,7 @@ class ColosseumOverviewPageScraper {
             return null
         }
         // A market is out of scope (EVENT_SCOPE.md §3.2): the design Christmas market (#4585).
-        if (MARKET_TITLE.containsMatchIn(title)) {
+        if (billsMarket(title)) {
             logger.info { "Skipping Colosseum event '$slug': a market, out of scope" }
             return null
         }
@@ -179,12 +180,6 @@ class ColosseumOverviewPageScraper {
 
         /** `Hanns Zischler zu Gast bei Gregor Gysi`, the strapline of `MISSVERSTEHEN SIE MICH RICHTIG`. */
         private val GUEST_OF_HOST = Regex("""(\S.*?)\s+zu\s+Gast\s+bei\s+(\S.*)""", RegexOption.IGNORE_CASE)
-
-        /**
-         * A market in the title: a word ending in `markt` (`Indoor Design Weihnachtsmarkt`) or the
-         * word `market`. A word that only starts with `Markt` stays.
-         */
-        private val MARKET_TITLE = Regex("""markt(?!\p{L})|(?<!\p{L})market(?!\p{L})""", RegexOption.IGNORE_CASE)
 
         /** Path prefix of a Colosseum event's own page, e.g. `/details-registrierung/irvine-welsh-live`. */
         private const val DETAILS_PATH = "/details-registrierung/"

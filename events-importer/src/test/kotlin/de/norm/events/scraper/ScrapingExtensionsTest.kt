@@ -510,6 +510,14 @@ class ScrapingExtensionsTest {
         Jsoup.parse("""<meta property="og:image" content="">""").ogImageUrl() shouldBe null
         Jsoup.parse("<p>no meta</p>").ogImageUrl() shouldBe null
     }
+
+    @Test
+    fun `drops the WordPress size suffix and keeps a name that only holds digits`() {
+        "https://example.de/wp-content/uploads/2026/11/poster-300x200.jpg".withoutThumbnailSize() shouldBe
+            "https://example.de/wp-content/uploads/2026/11/poster.jpg"
+        "https://example.de/wp-content/uploads/2026/11/poster-2026.jpg".withoutThumbnailSize() shouldBe
+            "https://example.de/wp-content/uploads/2026/11/poster-2026.jpg"
+    }
 }
 
 private const val QUERY_MODE = "jsoup.queryMode"

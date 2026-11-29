@@ -6,6 +6,7 @@ import de.norm.events.event.EventType
 import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
+import de.norm.events.scraper.WHITESPACE
 import de.norm.events.scraper.blankToNull
 import de.norm.events.scraper.collapseWhitespace
 import de.norm.events.scraper.detectFree
@@ -144,8 +145,6 @@ class LuxOverviewPageScraper(
 
         /** `with DJ RIGO`: the house bills a night's one DJ as a phrase. */
         val WITH_LEAD = Regex("""^(?:with|w/|mit)\s+""", RegexOption.IGNORE_CASE)
-
-        val WHITESPACE = Regex("""\s+""")
 
         /** `DJ Foo b2b DJ Bar` is five words; a billing line longer than six is a sentence. */
         const val MAX_ACT_WORDS = 6

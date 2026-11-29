@@ -307,3 +307,8 @@ const val ISO_DATE_LENGTH = 10
 
 /** The page's `og:image`, trimmed, or null when it has none or names no absolute `http(s)` URL. */
 fun Element.ogImageUrl(): String? = attrAt("meta[property=og:image]", "content")?.trim()?.takeIf { it.startsWith("http") }
+
+/** This WordPress image URL without its size suffix (`-300x200.jpg` becomes `.jpg`): the upload itself, not a thumbnail. */
+fun String.withoutThumbnailSize(): String = replace(THUMBNAIL_SIZE_SUFFIX, "")
+
+private val THUMBNAIL_SIZE_SUFFIX = Regex("""-\d+x\d+(?=\.\w+$)""")
