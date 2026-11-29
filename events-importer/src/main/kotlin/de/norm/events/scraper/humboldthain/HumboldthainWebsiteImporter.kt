@@ -14,8 +14,9 @@ import java.time.Clock
 /**
  * Website importer for Humboldthain Club Berlin.
  *
- * The WordPress site (`humboldthain.com`) publishes its programme only through an embedded
- * Elfsight "Event Calendar" widget rendering client-side — the served HTML has no events. The
+ * The WordPress site (`humbikult.com`, which the club's old domain wraps in an iframe) publishes
+ * its programme only through an embedded Elfsight "Event Calendar" widget rendering client-side —
+ * the served HTML has no events. The
  * widget's public boot API returns the whole calendar as clean JSON: the most stable source
  * (ADR-007 §"Selector Strategy" — structured data is priority 1), no headless browser needed.
  * 1. [ApiClient.fetchJson] fetches the boot JSON (shared politeness throttle and User-Agent).
@@ -34,7 +35,7 @@ import java.time.Clock
  * persistence upserts idempotently by `sourceId`.
  *
  * @see HumboldthainApiScraper for the JSON parsing and recurrence expansion.
- * @see <a href="https://www.humboldthain.com/">Humboldthain Club</a>
+ * @see <a href="https://www.humbikult.com/">Humboldthain Club</a>
  */
 @Component
 class HumboldthainWebsiteImporter(

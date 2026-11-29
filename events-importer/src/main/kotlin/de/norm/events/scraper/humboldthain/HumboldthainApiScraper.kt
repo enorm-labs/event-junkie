@@ -35,7 +35,7 @@ import java.time.Clock
 import java.time.LocalDate
 
 /** Public landing page every event links back to — the widget exposes no per-event URLs. */
-private const val HUMBOLDTHAIN_URL = "https://www.humboldthain.com/"
+private const val HUMBOLDTHAIN_URL = "https://www.humbikult.com/"
 
 /**
  * Pure parser for Humboldthain Club's programme, from the JSON boot response of the Elfsight
