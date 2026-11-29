@@ -12,7 +12,8 @@ export default defineConfigWithVueTs(
     files: ['**/*.{vue,ts,mts,tsx}'],
   },
 
-  globalIgnores(['**/dist/**', '**/coverage/**']),
+  // `schema.d.ts` is the generator's raw output (scripts/api-schema-parity.sh importer).
+  globalIgnores(['**/dist/**', '**/coverage/**', 'src/api/schema.d.ts']),
 
   ...pluginVue.configs['flat/essential'],
   vueTsConfigs.recommended,

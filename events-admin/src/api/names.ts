@@ -3,14 +3,13 @@
  * `GET /api/admin/promoters?name=` match any part of the name, ignoring case (#2988).
  */
 
-import { failOnError, getJson, type Page } from '@/api/http'
+import { failOnError, getJson, type Answer, type Page } from '@/api/http'
 
 /** An artist or a promoter as a picker shows it. */
-export interface NamedRow {
-  id: number
-  name: string
-  slug: string
-}
+export type NamedRow = Pick<
+  Answer<'ArtistResponse'> & Answer<'PromoterResponse'>,
+  'id' | 'name' | 'slug'
+>
 
 export type NameKind = 'artists' | 'promoters'
 

@@ -31,6 +31,10 @@ The layout comes from shadcn-vue's `dashboard-01` block. The registry has blocks
 Take a block's files from `https://shadcn-vue.com/r/styles/new-york-v4/<block>.json` by hand. Add its primitives with the CLI, in this app's style.
 Tables use TanStack Table v9: `src/lib/sourceTable.ts` declares the features and the columns.
 
+The API types come from `src/api/schema.d.ts`, which `scripts/api-schema-parity.sh importer` generates from the importer's OpenAPI document. Never
+edit it or format it. After a change to an admin DTO, run `./gradlew :events-importer:test --tests '*OpenApiDocumentTest' && scripts/api-schema-parity.sh importer`
+from the repository root and commit the result. A module names a body as `Schema<'…Request'>`, or `Answer<'…Response'>` for a read (`src/api/http.ts`).
+
 The admin API caps a page at 100 items. A list reads every page and shows an error for a partial listing (`fetchAllPages` in `src/api/http.ts`).
 
 The admin follows the composable rule of `events-frontend/AGENTS.md`. A view loads through `useLoad` (`src/composables/useLoad.ts`), and an API module

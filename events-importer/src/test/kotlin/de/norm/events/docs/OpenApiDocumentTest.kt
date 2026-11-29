@@ -1,27 +1,46 @@
 package de.norm.events.docs
 
 import de.norm.events.BaseControllerTest
+import io.kotest.assertions.withClue
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldNotBeEmpty
+import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.string.shouldContain
 import org.junit.jupiter.api.Test
 import tools.jackson.databind.JsonNode
 import tools.jackson.databind.json.JsonMapper
+import java.io.File
 
-/** The importer's OpenAPI document names itself and describes every parameter an operator types (#349). */
+/**
+ * The importer's OpenAPI document names itself and describes every parameter an operator types (#349). It is also
+ * written to the file `scripts/api-schema-parity.sh importer` generates the admin app's types from (#5730).
+ */
 class OpenApiDocumentTest : BaseControllerTest() {
-    private fun document(): JsonNode {
-        val body =
-            webTestClient
-                .get()
-                .uri("/v3/api-docs")
-                .exchange()
-                .expectStatus()
-                .isOk
-                .expectBody(String::class.java)
-                .returnResult()
-                .responseBody!!
-        return JsonMapper().readTree(body)
+    private fun body(): String =
+        webTestClient
+            .get()
+            .uri("/v3/api-docs")
+            .exchange()
+            .expectStatus()
+            .isOk
+            .expectBody(String::class.java)
+            .returnResult()
+            .responseBody!!
+
+    private fun document(): JsonNode = JsonMapper().readTree(body())
+
+    @Test
+    fun `the OpenAPI document is served and written for the schema check`() {
+        val document = body()
+
+        withClue("the document names no admin route — is springdoc scanning the controllers?") {
+            document shouldContain "\"/api/admin/events\""
+        }
+
+        val target = File(System.getProperty("openapi.document").shouldNotBeNull())
+        target.parentFile.mkdirs()
+        target.writeText(document)
     }
 
     @Test
@@ -62,5 +81,27 @@ class OpenApiDocumentTest : BaseControllerTest() {
         // OpenAPI 3.1 spells a nullable type as a list.
         featuredUntil.path("type").values().map { it.asString() } shouldBe listOf("string", "null")
         featuredUntil.path("format").asString() shouldBe "date-time"
+    }
+
+    @Test
+    fun `an Optional that is not a string keeps its own type, so the admin app's generated types do not read it as one`() {
+        val schemas = document().path("components").path("schemas")
+
+        fun types(
+            schema: String,
+            field: String
+        ) = schemas
+            .path(schema)
+            .path("properties")
+            .path(field)
+            .path("type")
+            .values()
+            .map { it.asString() }
+
+        // `type = "integer"` on an Optional is dropped and the field reads as a string; `types` is kept (#5730).
+        types("EventRequest", "festivalId") shouldBe listOf("integer", "null")
+        types("EventPatchRequest", "festivalId") shouldBe listOf("integer", "null")
+        types("EventPatchRequest", "pricePresale") shouldBe listOf("number", "null")
+        types("EventPatchRequest", "priceBoxOffice") shouldBe listOf("number", "null")
     }
 }

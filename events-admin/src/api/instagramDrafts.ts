@@ -1,6 +1,5 @@
 /**
- * The importer's Instagram drafts (ADR-048). Hand-written: `InstagramDraftController.kt` and
- * `InstagramController.kt` are the source of truth.
+ * The importer's Instagram drafts (ADR-048), typed from the generated schema.
  *
  * The model only drafts. A person creates the event through the New event form, then approves the
  * draft with the new event's id. Approve and reject judge the whole night: every pending draft of the
@@ -8,36 +7,16 @@
  * approved before: it proposes an update to that event.
  */
 import { type AdminEvent, type EventRequest, type NewEventForm, toEventRequest } from '@/api/events'
-import { failOnError, type Page } from '@/api/http'
+import { type Answer, failOnError, type Page } from '@/api/http'
 
 export type DraftStatus = 'PENDING' | 'APPROVED' | 'REJECTED' | 'NOT_AN_EVENT'
 
-export interface InstagramDraft {
-  id: number
-  venueId: number
-  venueSlug: string
-  venueName: string
-  mediaId: string
-  permalink: string
-  postedAt: string
-  /** Null once the draft is judged. */
-  caption: string | null
-  /** The text the model read off the post's images. Null when no image was read, and once judged. */
-  flyerText: string | null
-  eventDate: string | null
-  /** `HH:mm:ss`, or null when the caption names no start. */
-  startTime: string | null
-  /** `HH:mm:ss`, or null when the post names no doors time. */
-  doorsTime: string | null
-  title: string | null
-  acts: string[]
-  pricePresale: number | null
-  priceBoxOffice: number | null
-  evidence: string | null
-  confidence: number | null
+/**
+ * A draft. `caption` and `flyerText` are null once it is judged; `startTime` and `doorsTime` are
+ * `HH:mm:ss`, or null when the post names none. The document types `status` as a string.
+ */
+export type InstagramDraft = Omit<Answer<'InstagramDraftResponse'>, 'status'> & {
   status: DraftStatus
-  eventId: number | null
-  createdAt: string
 }
 
 export type DraftPage = Page<InstagramDraft>
@@ -50,12 +29,8 @@ export interface DraftNight {
   drafts: InstagramDraft[]
 }
 
-export interface InstagramVenue {
-  slug: string
-  name: string
-  /** Null when the venue's Instagram URL names no profile. */
-  handle: string | null
-}
+/** `handle` is null when the venue's Instagram URL names no profile. */
+export type InstagramVenue = Answer<'InstagramVenueResponse'>
 
 export const DRAFT_PAGE_SIZE = 50
 

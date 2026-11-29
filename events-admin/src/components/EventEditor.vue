@@ -172,7 +172,7 @@ async function loadFeatures(id: number) {
 function show(loaded: AdminEvent) {
   event.value = loaded
   eventType.value = loaded.eventType
-  status.value = loaded.status as EventStatus
+  status.value = loaded.status
   relocatedTo.value = loaded.relocatedTo ?? ''
   relocatedOn.value = loaded.relocatedOn ?? ''
   genre.value = loaded.genre ?? ''

@@ -46,7 +46,7 @@ scripts/scope-parity.sh               # the feat scope list, nine copies, labell
 scripts/secrets-parity.sh             # the secret count SECRETS.md states ↔ the rows its table lists; the summary ↔ exposure table names
 scripts/sources-parity.sh             # the status counts in EVENT_DATA_SOURCES.md ↔ the rows of the tables they link to
 scripts/features-parity.sh            # PRODUCT_OVERVIEW.md § Surfaces ↔ routes, API paths, public files, e2e specs
-scripts/admin-vocabulary-parity.sh    # events-admin's EVENT_TYPES, EVENT_STATUSES, ARTIST_ROLES, EVENT_FEATURES ↔ the events-core enums
+scripts/admin-vocabulary-parity.sh    # events-admin's EVENT_FEATURES ↔ the events-core enum; the compiler holds the other lists
 scripts/index-parity.sh               # scripts/README.md ↔ scripts/, every referenced script exists and answers --help
 scripts/migration-versions.sh         # no two Flyway migrations share a version (#2183); release.yml runs it before it builds
 scripts/dev-seed-parity.sh check      # dev-seed.http ↔ the venue files under http/importer/seed/venues/ it is generated from (#2824)
@@ -109,6 +109,7 @@ histories) and `scripts/version-test.sh` (snapshot versions still order — a ve
 | -------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
 | `package.json`, `package-lock.json`, `gradle.properties`, any `build.gradle.kts` | `scripts/notices-parity.sh check` — reaches the network; `check` restores the committed file                                            |
 | `events-bff/src/main/`, `events-frontend/src/api/schema.d.ts`                    | `scripts/api-schema-parity.sh check` after the Gradle build, whose `OpenApiDocumentTest` writes the document it reads                   |
+| `events-importer/src/main/`, `events-admin/src/api/schema.d.ts`                  | `scripts/api-schema-parity.sh importer check` after the Gradle build, the same for the importer's document                              |
 | `docs/LINKS.md`, `docs/ops/DAILY_COMMANDS.md`, `docs/ops/dashboard/`             | `scripts/dashboard-parity.sh check` — needs `events-frontend/node_modules`                                                              |
 | any `.py`, `ruff.toml`                                                           | `RUFF="ruff@$(sed -n 's/^  RUFF_VERSION: //p' .github/workflows/validate-python.yml)"; uvx "$RUFF" check && uvx "$RUFF" format --check` |
 | `deploy/alerts/`, `deploy/dashboards/`                                           | also `deploy/alerts/test_diff_alerts.py`, `deploy/alerts/test_apply_alerts.py` and `deploy/dashboards/test_lint_dashboard.py`           |

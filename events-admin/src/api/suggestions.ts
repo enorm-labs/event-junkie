@@ -1,6 +1,6 @@
 /**
- * The importer's suggestion store: the fixes a data-quality check proposes. Hand-written:
- * `EventSuggestionController.kt` and `EventClassificationCheck.kt` are the source of truth.
+ * The importer's suggestion store: the fixes a data-quality check proposes, typed from the
+ * generated schema.
  *
  * A check only proposes (ADR-041).  * Accept applies the value with `PUT /api/admin/events/{id}`, or
  * `PUT /api/admin/events/{id}/features` for features. Both pin the field (ADR-042). Then the suggestion
@@ -23,34 +23,16 @@ import {
   toEventRequest,
   updateEvent,
 } from '@/api/events'
-import { failOnError, type Page } from '@/api/http'
+import { type Answer, failOnError, type Page } from '@/api/http'
 import { createArtist, fetchNames, findArtistByName } from '@/api/names'
 
-export type SuggestionStatus = 'OPEN' | 'DISMISSED' | 'ACCEPTED'
+/**
+ * `storedValue` is null when the event holds no value for the field, and `model` for a deterministic
+ * check. `showEventIds` are the other upcoming dates of the show: the events of the same venue and
+ * title, soonest first.
+ */
+export type Suggestion = Answer<'EventSuggestionResponse'>
 
-export interface Suggestion {
-  id: number
-  eventId: number
-  eventTitle: string
-  eventSlug: string
-  eventDate: string
-  venueName: string
-  field: string
-  /** Null when the event holds no value for the field. */
-  storedValue: string | null
-  proposedValue: string
-  evidence: string
-  confidence: number
-  checkName: string
-  /** Null for a deterministic check. */
-  model: string | null
-  status: SuggestionStatus
-  createdAt: string
-  /** The other upcoming dates of the show: the events of the same venue and title, soonest first. */
-  showEventIds: number[]
-}
-
-/** What [applyToShowDates] did with the other dates of a show. */
 export interface ShowDatesResult {
   saved: number
   /** The dates that hold another value, and the dates whose save failed. */
@@ -159,7 +141,13 @@ async function proposedLineup(
       (artist) => stored.get(artist.artistId)?.name.toLowerCase() === name.toLowerCase(),
     )
     if (billed) {
-      lineup.push({ ...billed, billingOrder: index })
+      // The four fields the request carries; the set times are read back only.
+      lineup.push({
+        artistId: billed.artistId,
+        role: billed.role,
+        billingOrder: index,
+        stage: billed.stage,
+      })
       continue
     }
     const artist = (await findArtistByName(name, fetchFn)) ?? (await createArtist(name, fetchFn))

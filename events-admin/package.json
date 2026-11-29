@@ -16,7 +16,9 @@
     "lint:oxlint": "oxlint --fix",
     "lint:eslint": "eslint --fix --cache",
     "format": "oxfmt src",
-    "shadcn": "npx --yes shadcn-vue@2.8.2"
+    "shadcn": "npx --yes shadcn-vue@2.8.2",
+    "//generate:api": "Pinned exactly and run through npx, for the reason events-frontend/package.json gives. Reads the local importer `scripts/dev-env.sh up` starts, never a cluster forward: a cluster serves the deployed API, not the branch's. `scripts/api-schema-parity.sh importer` generates the same file from the importer's test suite, with no running importer, and reads the version from here.",
+    "generate:api": "npx -y openapi-typescript@7.13.0 http://localhost:8081/v3/api-docs -o src/api/schema.d.ts"
   },
   "dependencies": {
     "@lucide/vue": "1.81.0",

@@ -12,7 +12,13 @@ const LONG_NAME =
   'The Extraordinarily Long-Named Gentlemen of the Late-Night Neukölln Brass and String Collective'
 
 function artist(id: number, name: string): ReviewArtist {
-  return { id, name, slug: name.toLowerCase().replace(/\W+/g, '-'), musicbrainzMatch: 'AMBIGUOUS' }
+  return {
+    id,
+    name,
+    slug: name.toLowerCase().replace(/\W+/g, '-'),
+    musicbrainzId: null,
+    musicbrainzMatch: 'AMBIGUOUS',
+  }
 }
 
 function event(overrides: Partial<AdminEvent>): AdminEvent {
@@ -23,7 +29,16 @@ function event(overrides: Partial<AdminEvent>): AdminEvent {
     slug: '2026-10-20-accept-live',
     eventDate: '2026-10-20',
     sourceId: 'venue:1',
-    artists: [{ artistId: 9, role: 'HEADLINER', billingOrder: 0, stage: null }],
+    artists: [
+      {
+        artistId: 9,
+        role: 'HEADLINER',
+        billingOrder: 0,
+        stage: null,
+        setStart: null,
+        setEnd: null,
+      },
+    ],
     ...overrides,
   })
 }
@@ -204,8 +219,22 @@ describe('ArtistsView', () => {
         title: 'Metal Night',
         slug: '2026-10-21-metal-night',
         artists: [
-          { artistId: 11, role: 'HEADLINER', billingOrder: 0, stage: null },
-          { artistId: 9, role: 'SUPPORT', billingOrder: 1, stage: null },
+          {
+            artistId: 11,
+            role: 'HEADLINER',
+            billingOrder: 0,
+            stage: null,
+            setStart: null,
+            setEnd: null,
+          },
+          {
+            artistId: 9,
+            role: 'SUPPORT',
+            billingOrder: 1,
+            stage: null,
+            setStart: null,
+            setEnd: null,
+          },
         ],
       }),
       // Starts at 23:30 today and ends after midnight: listed under today.

@@ -11,7 +11,13 @@ import { errorText } from '@/lib/errorText'
 const props = defineProps<{ festival: Festival | null }>()
 const emit = defineEmits<{ saved: [festival: Festival]; cancel: [] }>()
 
-const draft = reactive<FestivalRequest>({
+/** The request as the inputs hold it: a day not set yet is blank, not null. */
+type FestivalDraft = Omit<FestivalRequest, 'firstDay' | 'lastDay'> & {
+  firstDay: string
+  lastDay: string
+}
+
+const draft = reactive<FestivalDraft>({
   name: props.festival?.name ?? '',
   url: props.festival?.url ?? '',
   firstDay: props.festival?.firstDay ?? '',

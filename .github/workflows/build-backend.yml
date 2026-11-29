@@ -153,6 +153,10 @@ jobs:
       - name: The frontend's API types match the BFF
         run: scripts/api-schema-parity.sh check
 
+      # The same for the admin app against the importer's /api/admin (#5730).
+      - name: The admin app's API types match the importer
+        run: scripts/api-schema-parity.sh importer check
+
       - name: Post coverage to Job Summary
         run: |
           echo "" >> $GITHUB_STEP_SUMMARY

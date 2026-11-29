@@ -1,26 +1,10 @@
-import { failOnError, type Page, PAGE_SIZE } from '@/api/http'
+import { failOnError, type Page, PAGE_SIZE, type Answer, type Schema } from '@/api/http'
 
-/** `FestivalRequest.kt`: the body of a create and of the PUT, which replaces the whole festival. */
-export interface FestivalRequest {
-  name: string
-  /** The festival's own programme page. */
-  url: string
-  /** ISO dates, Berlin. `lastDay` is `firstDay` for a one-day festival. */
-  firstDay: string
-  lastDay: string
-  noticeDe: string
-  noticeEn: string
-}
+/** The body of a create and of the PUT, which replaces the whole festival. */
+export type FestivalRequest = Schema<'FestivalRequest'>
 
-/** `FestivalResponse.kt`: the request's fields and the ones the importer sets. */
-export interface Festival extends FestivalRequest {
-  id: number
-  slug: string
-  createdAt: string | null
-  updatedAt: string | null
-  /** How many events link to the festival, past ones included (#3273). */
-  eventCount: number
-}
+/** The request's fields and the ones the importer sets, `eventCount` among them (#3273). */
+export type Festival = Answer<'FestivalResponse'>
 
 const FESTIVALS = '/api/admin/festivals'
 const JSON_HEADERS = { Accept: 'application/json', 'Content-Type': 'application/json' }

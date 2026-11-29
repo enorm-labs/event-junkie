@@ -1,29 +1,11 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import type { EventSource } from '@/api/eventSources'
 import SourceEditForm from '@/components/SourceEditForm.vue'
 import { json } from '@/lib/__tests__/jsonResponse'
+import { eventSource } from '@/lib/__tests__/eventSource'
 
-function source(overrides: Partial<EventSource> = {}): EventSource {
-  return {
-    id: 1,
-    slug: 'lido',
-    name: 'Lido',
-    url: 'https://example.org',
-    sourceType: 'LIDO',
-    enabled: true,
-    importIntervalMinutes: 1440,
-    maxRetries: 3,
-    status: 'SUCCESS',
-    lastImportAt: null,
-    lastSuccessAt: null,
-    lastEventCount: null,
-    lastFailureReason: null,
-    flaggedAt: null,
-    ...overrides,
-  }
-}
+const source = eventSource
 
 function stubFetch(response: () => Response) {
   const fetchFn = vi.fn<typeof fetch>(async () => response())

@@ -124,12 +124,12 @@ repos:
         files: ^(docs/PRODUCT_OVERVIEW\.md|scripts/features-parity\.sh|events-frontend/src/router/index\.ts|events-frontend/src/api/schema\.d\.ts|events-frontend/docker/nginx\.conf|events-frontend/e2e/[^/]+\.spec\.ts)$
         pass_filenames: false
 
-      # The value lists events-admin copies by hand, against the events-core enums.
+      # The feature list events-admin copies by hand, against the events-core enum.
       - id: admin-vocabulary-parity
         name: admin vocabulary parity
         entry: scripts/admin-vocabulary-parity.sh
         language: system
-        files: ^(scripts/admin-vocabulary-parity\.sh|events-core/src/main/kotlin/de/norm/events/event/(EventEnums|EventFeature)\.kt|events-admin/src/api/events\.ts)$
+        files: ^(scripts/admin-vocabulary-parity\.sh|events-core/src/main/kotlin/de/norm/events/event/EventFeature\.kt|events-admin/src/api/events\.ts)$
         pass_filenames: false
 
       # Every file under `scripts/` has a row in `scripts/README.md`, every path named there

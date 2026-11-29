@@ -4,25 +4,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { EventSource } from '@/api/eventSources'
 import SourceActions from '@/components/SourceActions.vue'
 import { json } from '@/lib/__tests__/jsonResponse'
+import { eventSource } from '@/lib/__tests__/eventSource'
 
 function source(overrides: Partial<EventSource> = {}): EventSource {
-  return {
-    id: 1,
-    slug: 'lido',
-    name: 'Lido',
-    url: 'https://example.org',
-    sourceType: 'LIDO',
-    enabled: true,
-    importIntervalMinutes: 1440,
-    maxRetries: 3,
-    status: 'SUCCESS',
-    lastImportAt: BEFORE,
-    lastSuccessAt: null,
-    lastEventCount: null,
-    lastFailureReason: null,
-    flaggedAt: null,
-    ...overrides,
-  }
+  return eventSource({ lastImportAt: BEFORE, ...overrides })
 }
 
 /**

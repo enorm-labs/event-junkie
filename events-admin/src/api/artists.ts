@@ -1,23 +1,18 @@
-/**
- * The MusicBrainz review of the artists whose match is `AMBIGUOUS` (#3005). Hand-written:
- * `ArtistController.kt`, `MusicBrainzCandidateController.kt` and `EventController.kt` are the
- * source of truth.
- */
+/** The MusicBrainz review of the artists whose match is `AMBIGUOUS` (#3005), typed from the generated schema. */
 
 import { type AdminEvent } from '@/api/events'
-import { failOnError, type Page } from '@/api/http'
+import { failOnError, type Page, type Answer } from '@/api/http'
 
-/** The fields of `ArtistResponse` the review reads. */
-export interface ReviewArtist {
-  id: number
-  name: string
-  slug: string
-  musicbrainzMatch: string
-  /** The MBID of an EXACT match; null otherwise. */
-  musicbrainzId?: string | null
-  /** How many visitors wait for an act of this name (#5214); only the watched list sends it. */
-  watchers?: number
-}
+/**
+ * The fields the review reads of an `ArtistResponse`, or of a `WatchedArtistResponse`, the only one
+ * that sends `watchers` (#5214). `musicbrainzId` is the MBID of an EXACT match.
+ */
+export type ReviewArtist = Pick<
+  Answer<'ArtistResponse'>,
+  'id' | 'name' | 'slug' | 'musicbrainzId'
+> &
+  Pick<Answer<'WatchedArtistResponse'>, 'musicbrainzMatch'> &
+  Partial<Pick<Answer<'WatchedArtistResponse'>, 'watchers'>>
 
 export type ReviewPage = Page<ReviewArtist>
 
@@ -27,24 +22,8 @@ export const REVIEW_PAGE_SIZE = 20
 /** The days ahead an artist must be billed to be reviewed: the two weeks `/musicbrainz-review` covers. */
 export const REVIEW_DAYS = 14
 
-/** `CandidateNameMatch`: which of the candidate's names equals the artist's. */
-export type CandidateNameMatch = 'NAME' | 'OTHER_NAME' | 'NONE'
-
-/** `MusicBrainzCandidateResponse`. A person's dates are always null (the privacy notice). */
-export interface MusicBrainzCandidate {
-  musicbrainzId: string
-  name: string
-  nameMatch: CandidateNameMatch
-  type: string | null
-  disambiguation: string | null
-  country: string | null
-  area: string | null
-  founded: string | null
-  dissolved: string | null
-  url: string
-  /** How many visitors wait for this MBID (#5214); 0 when nobody does. */
-  watchers: number
-}
+/** A person's dates are always null (the privacy notice). `watchers` is 0 when nobody waits for the MBID. */
+export type MusicBrainzCandidate = Answer<'MusicBrainzCandidateResponse'>
 
 export function reviewUrl(page: number): string {
   const params = new URLSearchParams({

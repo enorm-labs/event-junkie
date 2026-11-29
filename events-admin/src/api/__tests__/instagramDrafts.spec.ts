@@ -26,7 +26,9 @@ function draftedEvent(overrides: Partial<AdminEvent> = {}): AdminEvent {
     sourceId: 'manual:rso-berlin:2026-10-17-self-control',
     genre: 'Techno',
     priceBoxOffice: 15,
-    artists: [{ artistId: 3, role: 'DJ', billingOrder: 0, stage: null }],
+    artists: [
+      { artistId: 3, role: 'DJ', billingOrder: 0, stage: null, setStart: null, setEnd: null },
+    ],
     ...overrides,
   })
 }
@@ -129,7 +131,9 @@ describe('draftChanges and applyChanges', () => {
     expect(request.pricePresale).toBe(12)
     expect(request.startTime).toBe('23:00:00')
     expect(request.genre).toBe('Techno')
-    expect(request.artists).toEqual(event.artists)
+    expect(request.artists).toEqual(
+      event.artists.map(({ setStart: _start, setEnd: _end, ...act }) => act),
+    )
   })
 })
 
