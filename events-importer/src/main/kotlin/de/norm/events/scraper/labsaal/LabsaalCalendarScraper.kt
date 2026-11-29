@@ -7,6 +7,7 @@ import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.blankToNull
+import de.norm.events.scraper.buildArtistsForEventType
 import de.norm.events.scraper.calendarEvents
 import de.norm.events.scraper.childrensShowPhrase
 import de.norm.events.scraper.cleanEventTitle
@@ -75,7 +76,15 @@ class LabsaalCalendarScraper {
             description = description,
             eventType = eventType,
             typeIsFallback = eventType == EventType.OTHER.name && MARKET.containsMatchIn(title).not(),
-            artists = if (eventType == EventType.CONCERT.name) concertActs(title) else emptyList(),
+            artists =
+                when (eventType) {
+                    EventType.CONCERT.name -> concertActs(title)
+
+                    // A reading titled with its Lesebühne's name, when the description repeats it: `BRAUSEBOYS: AUF NIMMERWIEDERSEHEN 2026` (#5722).
+                    EventType.READING.name -> buildArtistsForEventType(title, null, eventType, description)
+
+                    else -> emptyList()
+                },
             eventDate = start.toLocalDate(),
             doorsTime = doors,
             startTime = startTime?.takeUnless { it == doors },
