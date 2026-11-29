@@ -1,6 +1,5 @@
 package de.norm.events.scraper.migas
 
-import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.HttpFetchException
 import de.norm.events.scraper.ImportResult
@@ -40,11 +39,6 @@ class MigasWebsiteImporterTest {
     private val ajaxUrl = "https://migas.berlin/wp-admin/admin-ajax.php"
 
     private fun page(n: Int) = mapOf("action" to "load_events", "paged" to "$n", "type" to "upcoming")
-
-    @Test
-    fun `eventSource identifies this importer as migas`() {
-        importer.eventSource shouldBe EventSource.MIGAS
-    }
 
     @Test
     fun `importEvents reads the page and the Load More page the button states, one POST each`() =

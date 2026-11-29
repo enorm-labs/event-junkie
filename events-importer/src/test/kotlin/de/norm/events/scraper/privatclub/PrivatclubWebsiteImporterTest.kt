@@ -5,7 +5,6 @@ import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.ImportResult
 import de.norm.events.scraper.fixtureDocument
 import io.kotest.matchers.collections.shouldHaveSize
-import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
 import io.mockk.coEvery
 import io.mockk.mockk
@@ -44,24 +43,6 @@ class PrivatclubWebsiteImporterTest {
         }
 
     @Test
-    fun `importEvents propagates conditional response headers`() =
-        runTest {
-            val result = importer.importEvents(sourceUrl)
-            result.shouldBeInstanceOf<ImportResult.Success>()
-            result.etag shouldBe "\"abc123\""
-            result.lastModified shouldBe "Fri, 16 May 2026 10:00:00 GMT"
-        }
-
-    @Test
-    fun `importEvents returns NotModified when page unchanged`() =
-        runTest {
-            coEvery { htmlFetcher.fetch(sourceUrl, any(), any()) } returns FetchResult.NotModified
-
-            val result = importer.importEvents(sourceUrl)
-            result.shouldBeInstanceOf<ImportResult.NotModified>()
-        }
-
-    @Test
     fun `importEvents returns empty list for page without events`() =
         runTest {
             val emptyHtml = "<html><body><section class='programm'></section></body></html>"
@@ -73,9 +54,4 @@ class PrivatclubWebsiteImporterTest {
             result.shouldBeInstanceOf<ImportResult.Success>()
             result.events shouldHaveSize 0
         }
-
-    @Test
-    fun `eventSource matches expected enum value`() {
-        importer.eventSource shouldBe de.norm.events.scraper.EventSource.PRIVATCLUB
-    }
 }

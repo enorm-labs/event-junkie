@@ -1,7 +1,6 @@
 package de.norm.events.scraper.loge
 
 import de.norm.events.event.ArtistRole
-import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.FetchResult
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.ImportResult
@@ -66,11 +65,6 @@ class LogeWebsiteImporterTest {
     }
 
     @Test
-    fun `eventSource matches expected enum value`() {
-        importer.eventSource shouldBe EventSource.LOGE
-    }
-
-    @Test
     fun `imports all events and propagates conditional headers`() =
         runTest {
             val result = importer.importEvents(sourceUrl)
@@ -112,14 +106,6 @@ class LogeWebsiteImporterTest {
             moriBlau.detailUnavailable shouldBe true
             // The listing's image is the canonical original, so it does not yield to a stored one (#2465).
             moriBlau.detailPageOwns shouldBe emptySet()
-        }
-
-    @Test
-    fun `returns NotModified when the listing has not changed`() =
-        runTest {
-            coEvery { htmlFetcher.fetch(sourceUrl, any(), any()) } returns FetchResult.NotModified
-
-            importer.importEvents(sourceUrl).shouldBeInstanceOf<ImportResult.NotModified>()
         }
 
     @Test

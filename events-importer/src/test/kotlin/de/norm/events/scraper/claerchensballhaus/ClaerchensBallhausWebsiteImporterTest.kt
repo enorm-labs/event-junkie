@@ -40,14 +40,6 @@ class ClaerchensBallhausWebsiteImporterTest {
         }
 
     @Test
-    fun `passes a 304 through`() =
-        runTest {
-            stub(FetchResult.NotModified)
-
-            importer.importEvents(sourceUrl, "\"v1\"", null).shouldBeInstanceOf<ImportResult.NotModified>()
-        }
-
-    @Test
     fun `returns no events for a page without the calendar`() =
         runTest {
             stub(FetchResult.Success(Jsoup.parse("<html><body></body></html>", sourceUrl), null, null))

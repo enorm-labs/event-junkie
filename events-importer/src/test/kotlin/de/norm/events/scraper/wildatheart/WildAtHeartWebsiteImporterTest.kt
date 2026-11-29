@@ -1,6 +1,5 @@
 package de.norm.events.scraper.wildatheart
 
-import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.FetchResult
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.ImportResult
@@ -39,11 +38,6 @@ class WildAtHeartWebsiteImporterTest {
                 etag = "\"wah-etag\"",
                 lastModified = "Mon, 06 Jul 2026 08:00:00 GMT"
             )
-    }
-
-    @Test
-    fun `eventSource matches expected enum value`() {
-        importer.eventSource shouldBe EventSource.WILD_AT_HEART
     }
 
     @Test

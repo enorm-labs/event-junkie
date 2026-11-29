@@ -2,7 +2,6 @@ package de.norm.events.scraper.zitadelle
 
 import de.norm.events.event.EventStatus
 import de.norm.events.event.EventType
-import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.FetchResult
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.ImportResult
@@ -65,24 +64,6 @@ class ZitadelleWebsiteImporterTest {
         }
 
     @Test
-    fun `importEvents propagates conditional response headers`() =
-        runTest {
-            val result = importer.importEvents(sourceUrl)
-            result.shouldBeInstanceOf<ImportResult.Success>()
-            result.etag shouldBe "\"cmf-etag\""
-            result.lastModified shouldBe "Mon, 03 Aug 2026 09:00:00 GMT"
-        }
-
-    @Test
-    fun `importEvents returns NotModified when page unchanged`() =
-        runTest {
-            coEvery { htmlFetcher.fetch(sourceUrl, any(), any()) } returns FetchResult.NotModified
-
-            val result = importer.importEvents(sourceUrl)
-            result.shouldBeInstanceOf<ImportResult.NotModified>()
-        }
-
-    @Test
     fun `importEvents returns empty list for a page without cards`() =
         runTest {
             val emptyDoc = Jsoup.parse("<html><body><div class='cmf-grid'></div></body></html>", sourceUrl)
@@ -142,9 +123,4 @@ class ZitadelleWebsiteImporterTest {
             omd.ticketUrl.shouldBeNull()
             omd.promoters.shouldBeEmpty()
         }
-
-    @Test
-    fun `eventSource matches expected enum value`() {
-        importer.eventSource shouldBe EventSource.ZITADELLE
-    }
 }

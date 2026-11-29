@@ -1,7 +1,6 @@
 package de.norm.events.scraper.heidegluehen
 
 import de.norm.events.event.EventType
-import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.FetchResult
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.ImportResult
@@ -154,9 +153,4 @@ class HeidegluehenWebsiteImporterTest {
             result.shouldBeInstanceOf<ImportResult.Success>()
             result.events shouldHaveSize 5
         }
-
-    @Test
-    fun `eventSource matches expected enum value`() {
-        importer.eventSource shouldBe EventSource.HEIDEGLUEHEN
-    }
 }

@@ -1,7 +1,6 @@
 package de.norm.events.scraper.lux
 
 import de.norm.events.common.BERLIN
-import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.FetchResult
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.ImportResult
@@ -47,16 +46,6 @@ class LuxWebsiteImporterTest {
         }
 
     @Test
-    fun `importEvents propagates conditional response headers`() =
-        runTest {
-            val result = importer.importEvents(sourceUrl)
-
-            result.shouldBeInstanceOf<ImportResult.Success>()
-            result.etag shouldBe "\"6acf86a7-1c3f\""
-            result.lastModified shouldBe "Wed, 14 Oct 2026 13:41:59 GMT"
-        }
-
-    @Test
     fun `importEvents returns no events for an empty page`() =
         runTest {
             coEvery { htmlFetcher.fetch(sourceUrl, any(), any(), any()) } returns
@@ -76,10 +65,5 @@ class LuxWebsiteImporterTest {
     fun `the listing is the whole programme and nothing past it is fetched`() {
         importer.listsWholeProgramme shouldBe true
         importer.fetchesBeyondEntryPage shouldBe false
-    }
-
-    @Test
-    fun `eventSource matches the enum value`() {
-        importer.eventSource shouldBe EventSource.LUX
     }
 }

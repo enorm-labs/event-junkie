@@ -81,11 +81,6 @@ class NeueZukunftWebsiteImporterTest {
             result.events shouldHaveSize 0
         }
 
-    @Test
-    fun `eventSource matches expected enum value`() {
-        importer.eventSource shouldBe EventSource.NEUE_ZUKUNFT
-    }
-
     /** The programme mixes hardcore, metal, indie and jazz, so one house genre mislabels most nights and blocks the derived tags (#4400). */
     @Test
     fun `a concert takes no house genre`() {

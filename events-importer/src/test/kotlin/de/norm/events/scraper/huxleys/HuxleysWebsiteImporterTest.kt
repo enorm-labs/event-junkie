@@ -1,7 +1,6 @@
 package de.norm.events.scraper.huxleys
 
 import de.norm.events.event.ArtistRole
-import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.FetchResult
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.ImportResult
@@ -86,18 +85,6 @@ class HuxleysWebsiteImporterTest {
         result.shouldBeInstanceOf<ImportResult.Success>()
         return result.events.first { it.sourceId == "huxleys:$slug" }
     }
-
-    @Test
-    fun `eventSource matches expected enum value`() {
-        importer.eventSource shouldBe EventSource.HUXLEYS
-    }
-
-    @Test
-    fun `returns NotModified when the listing is unchanged`() =
-        runTest {
-            coEvery { htmlFetcher.fetch(overviewUrl, any(), any()) } returns FetchResult.NotModified
-            importer.importEvents(overviewUrl) shouldBe ImportResult.NotModified
-        }
 
     @Test
     fun `imports all events and propagates conditional headers`() =

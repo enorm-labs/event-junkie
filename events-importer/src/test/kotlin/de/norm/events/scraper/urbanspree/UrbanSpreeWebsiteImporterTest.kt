@@ -2,7 +2,6 @@ package de.norm.events.scraper.urbanspree
 
 import de.norm.events.event.EventStatus
 import de.norm.events.event.EventType
-import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.ImportResult
 import de.norm.events.scraper.ScrapedEvent
@@ -70,11 +69,6 @@ class UrbanSpreeWebsiteImporterTest {
             SOM_URL to "urbanspree/urbanspree-detail-cancelled.html",
             fetcher = htmlFetcher
         )
-    }
-
-    @Test
-    fun `eventSource matches expected enum value`() {
-        importer.eventSource shouldBe EventSource.URBAN_SPREE
     }
 
     @Test

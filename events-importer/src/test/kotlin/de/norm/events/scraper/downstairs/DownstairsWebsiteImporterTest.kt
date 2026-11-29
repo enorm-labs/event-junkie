@@ -1,6 +1,5 @@
 package de.norm.events.scraper.downstairs
 
-import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.HttpFetchException
 import de.norm.events.scraper.ImportResult
@@ -129,9 +128,4 @@ class DownstairsWebsiteImporterTest {
             elsewhere.doorsTime.shouldBeNull()
             events.filter { it.detailUnavailable } shouldHaveSize 1
         }
-
-    @Test
-    fun `eventSource matches the enum value`() {
-        importer.eventSource shouldBe EventSource.DOWNSTAIRS
-    }
 }

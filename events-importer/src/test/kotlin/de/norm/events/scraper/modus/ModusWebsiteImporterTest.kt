@@ -1,7 +1,6 @@
 package de.norm.events.scraper.modus
 
 import de.norm.events.event.EventType
-import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.FetchResult
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.ImportResult
@@ -162,9 +161,4 @@ class ModusWebsiteImporterTest {
             miaMorgan.startTime.shouldBeNull()
             miaMorgan.ticketUrl.shouldBeNull()
         }
-
-    @Test
-    fun `eventSource matches expected enum value`() {
-        importer.eventSource shouldBe EventSource.MODUS
-    }
 }

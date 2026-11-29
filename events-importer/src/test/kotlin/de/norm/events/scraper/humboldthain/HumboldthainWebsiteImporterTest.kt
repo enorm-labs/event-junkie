@@ -87,9 +87,4 @@ class HumboldthainWebsiteImporterTest {
             result.shouldBeInstanceOf<ImportResult.Success>()
             result.events.all { it.sourceId.startsWith(EventSource.HUMBOLDTHAIN.sourceIdPrefix) } shouldBe true
         }
-
-    @Test
-    fun `eventSource matches expected enum value`() {
-        importer.eventSource shouldBe EventSource.HUMBOLDTHAIN
-    }
 }

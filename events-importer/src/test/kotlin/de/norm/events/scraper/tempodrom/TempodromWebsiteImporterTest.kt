@@ -1,6 +1,5 @@
 package de.norm.events.scraper.tempodrom
 
-import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.FetchResult
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.ImportResult
@@ -41,18 +40,6 @@ class TempodromWebsiteImporterTest {
             fixtureDocument("tempodrom/tempodrom-detail-trinity-music.html", firstArg<String>())
         }
     }
-
-    @Test
-    fun `eventSource matches expected enum value`() {
-        importer.eventSource shouldBe EventSource.TEMPODROM
-    }
-
-    @Test
-    fun `returns NotModified when the programme is unchanged`() =
-        runTest {
-            coEvery { htmlFetcher.fetch(listingUrl, any(), any()) } returns FetchResult.NotModified
-            importer.importEvents(listingUrl) shouldBe ImportResult.NotModified
-        }
 
     @Test
     fun `imports the whole programme and propagates Last-Modified`() =

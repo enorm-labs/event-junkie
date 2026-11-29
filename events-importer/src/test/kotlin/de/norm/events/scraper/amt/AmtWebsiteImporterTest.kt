@@ -1,7 +1,6 @@
 package de.norm.events.scraper.amt
 
 import de.norm.events.event.EventType
-import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.HttpFetchException
 import de.norm.events.scraper.ImportResult
@@ -44,11 +43,6 @@ class AmtWebsiteImporterTest {
             fetcher = htmlFetcher
         )
         coEvery { htmlFetcher.fetchDocument(match { "/event/" in it }) } answers { fixtureDocument("amt/amt-event-brace-brace.html", firstArg()) }
-    }
-
-    @Test
-    fun `eventSource matches expected enum value`() {
-        importer.eventSource shouldBe EventSource.AMT
     }
 
     @Test

@@ -1,6 +1,5 @@
 package de.norm.events.scraper.acudmachtneu
 
-import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.FetchResult
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.HttpFetchException
@@ -71,8 +70,7 @@ class AcudMachtNeuWebsiteImporterTest {
         }
 
     @Test
-    fun `eventSource matches the enum value`() {
-        importer.eventSource shouldBe EventSource.ACUD_MACHT_NEU
+    fun `the run reads pages past the entry page`() {
         importer.fetchesBeyondEntryPage shouldBe true
     }
 }

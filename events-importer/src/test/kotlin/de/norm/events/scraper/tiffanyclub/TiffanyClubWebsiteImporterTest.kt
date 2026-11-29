@@ -1,6 +1,5 @@
 package de.norm.events.scraper.tiffanyclub
 
-import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.FetchResult
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.ImportResult
@@ -36,18 +35,6 @@ class TiffanyClubWebsiteImporterTest {
                 lastModified = "Thu, 01 Oct 2026 08:00:00 GMT"
             )
     }
-
-    @Test
-    fun `eventSource matches expected enum value`() {
-        importer.eventSource shouldBe EventSource.TIFFANY_CLUB
-    }
-
-    @Test
-    fun `returns NotModified when the listing is unchanged`() =
-        runTest {
-            coEvery { htmlFetcher.fetch(listingUrl, any(), any()) } returns FetchResult.NotModified
-            importer.importEvents(listingUrl) shouldBe ImportResult.NotModified
-        }
 
     @Test
     fun `imports every night with its blurb and propagates conditional headers`() =

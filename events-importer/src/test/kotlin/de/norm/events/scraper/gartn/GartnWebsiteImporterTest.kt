@@ -1,6 +1,5 @@
 package de.norm.events.scraper.gartn
 
-import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.FetchResult
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.ImportResult
@@ -35,18 +34,6 @@ class GartnWebsiteImporterTest {
                 lastModified = "Tue, 04 Aug 2026 07:59:20 GMT"
             )
     }
-
-    @Test
-    fun `eventSource matches expected enum value`() {
-        importer.eventSource shouldBe EventSource.GARTN
-    }
-
-    @Test
-    fun `returns NotModified when the page is unchanged`() =
-        runTest {
-            coEvery { htmlFetcher.fetch(overviewUrl, any(), any()) } returns FetchResult.NotModified
-            importer.importEvents(overviewUrl) shouldBe ImportResult.NotModified
-        }
 
     @Test
     fun `imports all events and propagates conditional headers`() =

@@ -2,7 +2,6 @@ package de.norm.events.scraper.gaertenderwelt
 
 import de.norm.events.event.ArtistRole
 import de.norm.events.event.EventType
-import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.ImportResult
 import de.norm.events.scraper.ScrapedField
@@ -53,11 +52,6 @@ class GaertenDerWeltWebsiteImporterTest {
             CONCERT_URL to "gaertenderwelt/gaertenderwelt-detail-concert.html",
             fetcher = htmlFetcher
         )
-    }
-
-    @Test
-    fun `eventSource matches expected enum value`() {
-        importer.eventSource shouldBe EventSource.GAERTEN_DER_WELT
     }
 
     @Test

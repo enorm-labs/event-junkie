@@ -40,11 +40,6 @@ class AedenWebsiteImporterTest {
     }
 
     @Test
-    fun `eventSource matches expected enum value`() {
-        importer.eventSource shouldBe EventSource.AEDEN
-    }
-
-    @Test
     fun `importEvents follows the entry page to every month page and merges the results`() =
         runTest {
             val result = importer.importEvents(entryUrl)

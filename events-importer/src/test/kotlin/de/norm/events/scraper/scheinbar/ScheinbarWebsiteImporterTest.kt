@@ -1,6 +1,5 @@
 package de.norm.events.scraper.scheinbar
 
-import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.FetchResult
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.HttpFetchException
@@ -98,17 +97,4 @@ class ScheinbarWebsiteImporterTest {
                 .description
                 .shouldBeNull()
         }
-
-    @Test
-    fun `returns NotModified when the programme is unchanged`() =
-        runTest {
-            coEvery { htmlFetcher.fetch(sourceUrl, any(), any()) } returns FetchResult.NotModified
-
-            importer.importEvents(sourceUrl).shouldBeInstanceOf<ImportResult.NotModified>()
-        }
-
-    @Test
-    fun `eventSource matches the enum value`() {
-        importer.eventSource shouldBe EventSource.SCHEINBAR
-    }
 }

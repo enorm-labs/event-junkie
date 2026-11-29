@@ -1,6 +1,5 @@
 package de.norm.events.scraper.artstalker
 
-import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.FetchResult
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.ImportResult
@@ -42,11 +41,6 @@ class ArtStalkerWebsiteImporterTest {
         )
         // Page 3 is served as page 6, the last, so its disabled link to page 7 must end the walk.
         coEvery { htmlFetcher.fetchDocument("$sourceUrl/3") } returns fixtureDocument("artstalker/artstalker-venue-6.html", "$sourceUrl/3")
-    }
-
-    @Test
-    fun `eventSource matches expected enum value`() {
-        importer.eventSource shouldBe EventSource.ART_STALKER
     }
 
     @Test

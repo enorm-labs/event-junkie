@@ -1,6 +1,5 @@
 package de.norm.events.scraper.punchline
 
-import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.FetchResult
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.ImportResult
@@ -30,17 +29,4 @@ class PunchlineWebsiteImporterTest {
             result.events shouldHaveSize 27
             result.etag shouldBe "\"pl\""
         }
-
-    @Test
-    fun `returns NotModified when the page is unchanged`() =
-        runTest {
-            coEvery { htmlFetcher.fetch(url, any(), any()) } returns FetchResult.NotModified
-
-            importer.importEvents(url).shouldBeInstanceOf<ImportResult.NotModified>()
-        }
-
-    @Test
-    fun `eventSource matches the enum value`() {
-        importer.eventSource shouldBe EventSource.PUNCHLINE
-    }
 }

@@ -1,6 +1,5 @@
 package de.norm.events.scraper.arcanoa
 
-import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.FetchResult
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.ImportResult
@@ -42,11 +41,6 @@ class ArcanoaWebsiteImporterTest {
                 etag = etag,
                 lastModified = lastModified
             )
-    }
-
-    @Test
-    fun `eventSource matches expected enum value`() {
-        importer.eventSource shouldBe EventSource.ARCANOA
     }
 
     @Test

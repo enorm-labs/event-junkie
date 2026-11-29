@@ -1,6 +1,5 @@
 package de.norm.events.scraper.ufafabrik
 
-import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.FetchResult
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.ImportResult
@@ -44,11 +43,6 @@ class UfaFabrikWebsiteImporterTest {
             fetcher = htmlFetcher
         )
         coEvery { htmlFetcher.fetchDocument(match { it !in setOf(novemberUrl, decemberUrl, elsaUrl, bozkusUrl) }) } throws IOException("refused")
-    }
-
-    @Test
-    fun `eventSource matches expected enum value`() {
-        importer.eventSource shouldBe EventSource.UFA_FABRIK
     }
 
     @Test

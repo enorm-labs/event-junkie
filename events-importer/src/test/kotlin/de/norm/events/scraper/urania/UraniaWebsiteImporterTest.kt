@@ -1,7 +1,6 @@
 package de.norm.events.scraper.urania
 
 import de.norm.events.event.EventType
-import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.FetchResult
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.ImportResult
@@ -62,24 +61,6 @@ class UraniaWebsiteImporterTest {
             val result = importer.importEvents(sourceUrl)
             result.shouldBeInstanceOf<ImportResult.Success>()
             result.events shouldHaveSize 17
-        }
-
-    @Test
-    fun `importEvents propagates conditional response headers`() =
-        runTest {
-            val result = importer.importEvents(sourceUrl)
-            result.shouldBeInstanceOf<ImportResult.Success>()
-            result.etag shouldBe "\"urania-etag\""
-            result.lastModified shouldBe "Mon, 03 Aug 2026 09:00:00 GMT"
-        }
-
-    @Test
-    fun `importEvents returns NotModified when page unchanged`() =
-        runTest {
-            coEvery { htmlFetcher.fetch(sourceUrl, any(), any()) } returns FetchResult.NotModified
-
-            val result = importer.importEvents(sourceUrl)
-            result.shouldBeInstanceOf<ImportResult.NotModified>()
         }
 
     @Test
@@ -185,9 +166,4 @@ class UraniaWebsiteImporterTest {
                 .artists
                 .map { it.name } shouldBe speakers
         }
-
-    @Test
-    fun `eventSource matches expected enum value`() {
-        importer.eventSource shouldBe EventSource.URANIA
-    }
 }

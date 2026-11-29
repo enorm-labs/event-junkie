@@ -1,6 +1,5 @@
 package de.norm.events.scraper.peteredel
 
-import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.FetchResult
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.ImportResult
@@ -36,18 +35,6 @@ class PeterEdelWebsiteImporterTest {
                 lastModified = "Thu, 06 Aug 2026 10:00:00 GMT"
             )
     }
-
-    @Test
-    fun `eventSource matches expected enum value`() {
-        importer.eventSource shouldBe EventSource.PETER_EDEL
-    }
-
-    @Test
-    fun `returns NotModified when the programme is unchanged`() =
-        runTest {
-            coEvery { htmlFetcher.fetch(listingUrl, any(), any()) } returns FetchResult.NotModified
-            importer.importEvents(listingUrl) shouldBe ImportResult.NotModified
-        }
 
     @Test
     fun `imports the whole programme and propagates conditional headers`() =

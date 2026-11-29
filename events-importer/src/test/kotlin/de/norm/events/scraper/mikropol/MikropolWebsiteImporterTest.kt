@@ -1,7 +1,6 @@
 package de.norm.events.scraper.mikropol
 
 import de.norm.events.event.ArtistRole
-import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.FetchResult
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.ImportResult
@@ -74,18 +73,6 @@ class MikropolWebsiteImporterTest {
         result: ImportResult,
         sourceIdSuffix: String
     ): ScrapedEvent = events(result).first { it.sourceId == "mikropol:$sourceIdSuffix" }
-
-    @Test
-    fun `eventSource matches expected enum value`() {
-        importer.eventSource shouldBe EventSource.MIKROPOL
-    }
-
-    @Test
-    fun `returns NotModified when the overview is unchanged`() =
-        runTest {
-            coEvery { htmlFetcher.fetch(overviewUrl, any(), any()) } returns FetchResult.NotModified
-            importer.importEvents(overviewUrl) shouldBe ImportResult.NotModified
-        }
 
     @Test
     fun `imports all events and propagates conditional headers`() =

@@ -37,14 +37,6 @@ class MadMonkeyRoomWebsiteImporterTest {
         }
 
     @Test
-    fun `returns NotModified when the shop is unchanged`() =
-        runTest {
-            coEvery { htmlFetcher.fetch(url, any(), any(), any()) } returns FetchResult.NotModified
-
-            importer.importEvents(url).shouldBeInstanceOf<ImportResult.NotModified>()
-        }
-
-    @Test
     fun `returns no events for an empty shop`() =
         runTest {
             coEvery { htmlFetcher.fetch(url, any(), any(), any()) } returns FetchResult.Success(Jsoup.parse("<body></body>", url), null, null)
@@ -57,8 +49,7 @@ class MadMonkeyRoomWebsiteImporterTest {
         }
 
     @Test
-    fun `eventSource and whole programme match the shop`() {
-        importer.eventSource shouldBe EventSource.MAD_MONKEY_ROOM
+    fun `the listing is the whole programme and nothing past the entry page is fetched`() {
         importer.listsWholeProgramme shouldBe true
         importer.fetchesBeyondEntryPage shouldBe false
     }

@@ -1,7 +1,6 @@
 package de.norm.events.scraper.admiralspalast
 
 import de.norm.events.event.EventType
-import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.FetchResult
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.ImportResult
@@ -49,11 +48,6 @@ class AdmiralspalastWebsiteImporterTest {
 
         val stubbed = setOf(comedyUrl, abbaUrl, antigoneUrl)
         coEvery { htmlFetcher.fetchDocument(match { it !in stubbed }) } returns Jsoup.parse("<html><body></body></html>", host)
-    }
-
-    @Test
-    fun `eventSource matches expected enum value`() {
-        importer.eventSource shouldBe EventSource.ADMIRALSPALAST
     }
 
     @Test

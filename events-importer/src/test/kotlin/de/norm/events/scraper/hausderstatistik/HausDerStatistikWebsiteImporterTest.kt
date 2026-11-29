@@ -1,7 +1,6 @@
 package de.norm.events.scraper.hausderstatistik
 
 import de.norm.events.event.EventType
-import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.HttpFetchException
 import de.norm.events.scraper.ImportResult
@@ -42,11 +41,6 @@ class HausDerStatistikWebsiteImporterTest {
             fetcher = htmlFetcher
         )
         coEvery { htmlFetcher.fetchDocument(talkUrl) } throws HttpFetchException(404, talkUrl)
-    }
-
-    @Test
-    fun `eventSource matches expected enum value`() {
-        importer.eventSource shouldBe EventSource.HAUS_DER_STATISTIK
     }
 
     @Test

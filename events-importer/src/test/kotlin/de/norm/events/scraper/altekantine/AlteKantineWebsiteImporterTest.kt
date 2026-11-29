@@ -2,7 +2,6 @@ package de.norm.events.scraper.altekantine
 
 import de.norm.events.event.ArtistRole
 import de.norm.events.event.EventType
-import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.FetchResult
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.ImportResult
@@ -94,11 +93,6 @@ class AlteKantineWebsiteImporterTest {
             (result as ImportResult.Success).complete shouldBe true
             coVerify(exactly = 1) { htmlFetcher.fetchDocument(page2) }
         }
-
-    @Test
-    fun `eventSource matches expected enum value`() {
-        importer.eventSource shouldBe EventSource.ALTE_KANTINE
-    }
 
     @Test
     fun `returns NotModified when the overview is unchanged`() =

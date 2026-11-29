@@ -1,6 +1,5 @@
 package de.norm.events.scraper.gretchen
 
-import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.FetchResult
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.HttpFetchException
@@ -99,11 +98,6 @@ class GretchenWebsiteImporterTest {
             result.shouldBeInstanceOf<ImportResult.Success>()
             result.events shouldHaveSize 0
         }
-
-    @Test
-    fun `eventSource matches expected enum value`() {
-        importer.eventSource shouldBe EventSource.GRETCHEN
-    }
 
     private companion object {
         const val POPUP_URL = "https://www.gretchen-club.de/funk/get_popup_vvk.php"

@@ -1,6 +1,5 @@
 package de.norm.events.scraper.zebranotheater
 
-import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.FetchResult
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.ImportResult
@@ -37,8 +36,7 @@ class ZebranoTheaterWebsiteImporterTest {
     }
 
     @Test
-    fun `eventSource matches expected enum value`() {
-        importer.eventSource shouldBe EventSource.ZEBRANO_THEATER
+    fun `the listing is the whole programme and the run reads pages past the entry page`() {
         importer.listsWholeProgramme shouldBe true
         importer.fetchesBeyondEntryPage shouldBe true
     }

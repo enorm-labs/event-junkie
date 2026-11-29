@@ -3,7 +3,6 @@ package de.norm.events.scraper.wuehlmaeuse
 import de.norm.events.common.BERLIN
 import de.norm.events.event.EventStatus
 import de.norm.events.scraper.ApiClient
-import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.HttpFetchException
 import de.norm.events.scraper.ImportResult
@@ -139,11 +138,6 @@ class WuehlmaeuseWebsiteImporterTest {
     @Test
     fun `fetches unconditionally, because the production pages lie past the shop`() {
         importer.fetchesBeyondEntryPage shouldBe true
-    }
-
-    @Test
-    fun `eventSource matches the enum value`() {
-        importer.eventSource shouldBe EventSource.WUEHLMAEUSE
     }
 
     private companion object {

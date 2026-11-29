@@ -1,6 +1,5 @@
 package de.norm.events.scraper.mehringhof
 
-import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.ImportResult
 import de.norm.events.scraper.fixtureDocument
@@ -45,9 +44,4 @@ class MehringhofWebsiteImporterTest {
             show.description.shouldNotBeNull()
             show.soldOut shouldBe true
         }
-
-    @Test
-    fun `eventSource matches the enum value`() {
-        importer.eventSource shouldBe EventSource.MEHRINGHOF
-    }
 }

@@ -1,6 +1,5 @@
 package de.norm.events.scraper.tausend
 
-import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.FetchResult
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.HttpFetchException
@@ -62,14 +61,6 @@ class TausendWebsiteImporterTest {
         }
 
     @Test
-    fun `passes NotModified through`() =
-        runTest {
-            coEvery { htmlFetcher.fetch(sourceUrl, any(), any()) } returns FetchResult.NotModified
-
-            importer.importEvents(sourceUrl).shouldBeInstanceOf<ImportResult.NotModified>()
-        }
-
-    @Test
     fun `returns no events for a page without a lineup`() =
         runTest {
             coEvery { htmlFetcher.fetch(sourceUrl, any(), any()) } returns
@@ -82,8 +73,7 @@ class TausendWebsiteImporterTest {
         }
 
     @Test
-    fun `eventSource matches the enum value`() {
-        importer.eventSource shouldBe EventSource.TAUSEND
+    fun `the listing is the whole programme and the run reads pages past the entry page`() {
         importer.listsWholeProgramme shouldBe true
         importer.fetchesBeyondEntryPage shouldBe true
     }

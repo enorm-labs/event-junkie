@@ -1,6 +1,5 @@
 package de.norm.events.scraper.pfefferberghaus13
 
-import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.FetchResult
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.ImportResult
@@ -85,8 +84,7 @@ class PfefferbergHaus13WebsiteImporterTest {
         }
 
     @Test
-    fun `eventSource matches the enum value`() {
-        importer.eventSource shouldBe EventSource.PFEFFERBERG_HAUS_13
+    fun `the run reads pages past the entry page`() {
         importer.fetchesBeyondEntryPage shouldBe true
     }
 }

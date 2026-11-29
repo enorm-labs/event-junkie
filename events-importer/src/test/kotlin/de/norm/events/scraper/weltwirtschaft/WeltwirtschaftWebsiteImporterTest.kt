@@ -1,7 +1,6 @@
 package de.norm.events.scraper.weltwirtschaft
 
 import de.norm.events.scraper.ApiClient
-import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.ImportResult
 import de.norm.events.scraper.fixtureText
 import io.kotest.matchers.collections.shouldBeEmpty
@@ -44,9 +43,4 @@ class WeltwirtschaftWebsiteImporterTest {
                 .events
                 .shouldBeEmpty()
         }
-
-    @Test
-    fun `eventSource matches the enum value`() {
-        importer.eventSource shouldBe EventSource.WELTWIRTSCHAFT
-    }
 }

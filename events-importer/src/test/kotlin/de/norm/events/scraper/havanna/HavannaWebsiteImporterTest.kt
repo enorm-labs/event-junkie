@@ -1,6 +1,5 @@
 package de.norm.events.scraper.havanna
 
-import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.HttpFetchException
 import de.norm.events.scraper.ImportResult
@@ -45,11 +44,6 @@ class HavannaWebsiteImporterTest {
         for (day in listOf("wednesday", "friday", "saturday")) {
             stubFetcher("https://www.havanna-berlin.de/$day" to "havanna/havanna-detail-$day.html", fetcher = htmlFetcher)
         }
-    }
-
-    @Test
-    fun `eventSource matches expected enum value`() {
-        importer.eventSource shouldBe EventSource.HAVANNA
     }
 
     @Test

@@ -1,7 +1,6 @@
 package de.norm.events.scraper.colosseum
 
 import de.norm.events.event.EventType
-import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.FetchResult
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.HttpFetchException
@@ -108,24 +107,6 @@ class ColosseumWebsiteImporterTest {
         }
 
     @Test
-    fun `importEvents propagates conditional response headers`() =
-        runTest {
-            val result = importer.importEvents(sourceUrl)
-            result.shouldBeInstanceOf<ImportResult.Success>()
-            result.etag shouldBe "W/\"6f1a0d2b8c3e4a5d9f0b1c2d3e4f5a6b\""
-            result.lastModified shouldBe null
-        }
-
-    @Test
-    fun `importEvents returns NotModified when page unchanged`() =
-        runTest {
-            coEvery { htmlFetcher.fetch(sourceUrl, any(), any()) } returns FetchResult.NotModified
-
-            val result = importer.importEvents(sourceUrl)
-            result.shouldBeInstanceOf<ImportResult.NotModified>()
-        }
-
-    @Test
     fun `importEvents returns empty list for page without a warmup payload`() =
         runTest {
             val emptyDoc = Jsoup.parse("<html><body><main data-hook='EVENTS_ROOT_NODE'></main></body></html>", sourceUrl)
@@ -136,9 +117,4 @@ class ColosseumWebsiteImporterTest {
             result.shouldBeInstanceOf<ImportResult.Success>()
             result.events shouldHaveSize 0
         }
-
-    @Test
-    fun `eventSource matches expected enum value`() {
-        importer.eventSource shouldBe EventSource.COLOSSEUM
-    }
 }

@@ -1,6 +1,5 @@
 package de.norm.events.scraper.crackbellmer
 
-import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.FetchResult
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.ImportResult
@@ -51,18 +50,6 @@ class CrackBellmerWebsiteImporterTest {
     private fun stubEventPages(name: String = "crackbellmer-detail-blurb.html") {
         coEvery { htmlFetcher.fetchDocument(any()) } answers { fixtureDocument("crackbellmer/$name", firstArg<String>()) }
     }
-
-    @Test
-    fun `eventSource matches expected enum value`() {
-        importer.eventSource shouldBe EventSource.CRACK_BELLMER
-    }
-
-    @Test
-    fun `returns NotModified when the listing is unchanged`() =
-        runTest {
-            coEvery { htmlFetcher.fetch(listingUrl, any(), any()) } returns FetchResult.NotModified
-            importer.importEvents(listingUrl) shouldBe ImportResult.NotModified
-        }
 
     @Test
     fun `imports the upcoming nights and propagates conditional headers`() =

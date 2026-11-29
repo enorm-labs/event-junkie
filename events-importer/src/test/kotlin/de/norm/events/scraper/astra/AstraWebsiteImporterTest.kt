@@ -1,7 +1,6 @@
 package de.norm.events.scraper.astra
 
 import de.norm.events.event.ArtistRole
-import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.FetchResult
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.ImportResult
@@ -85,11 +84,6 @@ class AstraWebsiteImporterTest {
     private fun events(result: ImportResult): List<de.norm.events.scraper.ScrapedEvent> {
         result.shouldBeInstanceOf<ImportResult.Success>()
         return result.events
-    }
-
-    @Test
-    fun `eventSource matches expected enum value`() {
-        importer.eventSource shouldBe EventSource.ASTRA
     }
 
     @Test

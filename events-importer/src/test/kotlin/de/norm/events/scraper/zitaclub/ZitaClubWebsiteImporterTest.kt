@@ -1,7 +1,6 @@
 package de.norm.events.scraper.zitaclub
 
 import de.norm.events.scraper.ApiClient
-import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.ImportResult
 import de.norm.events.scraper.fixtureText
@@ -70,8 +69,7 @@ class ZitaClubWebsiteImporterTest {
         }
 
     @Test
-    fun `eventSource matches expected enum value`() {
-        importer.eventSource shouldBe EventSource.ZITA_CLUB
+    fun `the listing is the whole programme and the run reads pages past the entry page`() {
         importer.listsWholeProgramme shouldBe true
         importer.fetchesBeyondEntryPage shouldBe true
     }

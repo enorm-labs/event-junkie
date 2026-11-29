@@ -240,11 +240,6 @@ class CassiopeiaWebsiteImporterTest {
         }
 
     @Test
-    fun `eventSource matches expected enum value`() {
-        importer.eventSource shouldBe de.norm.events.scraper.EventSource.CASSIOPEIA
-    }
-
-    @Test
     fun `importEvents deduplicates CMS duplicates and prefers canonical slug with numeric ID`() =
         runTest {
             val result = importer.importEvents(sourceUrl)

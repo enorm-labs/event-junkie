@@ -36,14 +36,6 @@ class WienerBlutWebsiteImporterTest {
         }
 
     @Test
-    fun `passes a 304 through`() =
-        runTest {
-            stub(FetchResult.NotModified)
-
-            importer.importEvents(sourceUrl, "W/\"wix\"", null).shouldBeInstanceOf<ImportResult.NotModified>()
-        }
-
-    @Test
     fun `returns no events for an empty page`() =
         runTest {
             stub(FetchResult.Success(Jsoup.parse("<html><body></body></html>", sourceUrl), null, null))

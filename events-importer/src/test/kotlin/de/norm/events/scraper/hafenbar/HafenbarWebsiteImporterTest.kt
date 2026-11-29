@@ -1,6 +1,5 @@
 package de.norm.events.scraper.hafenbar
 
-import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.HttpFetchException
 import de.norm.events.scraper.ImportResult
@@ -88,10 +87,5 @@ class HafenbarWebsiteImporterTest {
     fun `the two pages are the whole programme and are fetched unconditionally`() {
         importer.listsWholeProgramme shouldBe true
         importer.fetchesBeyondEntryPage shouldBe true
-    }
-
-    @Test
-    fun `eventSource matches the enum value`() {
-        importer.eventSource shouldBe EventSource.HAFENBAR
     }
 }

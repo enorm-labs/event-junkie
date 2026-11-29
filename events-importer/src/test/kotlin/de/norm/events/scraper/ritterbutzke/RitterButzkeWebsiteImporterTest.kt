@@ -74,24 +74,6 @@ class RitterButzkeWebsiteImporterTest {
         }
 
     @Test
-    fun `importEvents propagates conditional response headers`() =
-        runTest {
-            val result = importer.importEvents(sourceUrl)
-            result.shouldBeInstanceOf<ImportResult.Success>()
-            result.etag shouldBe "\"rb-etag\""
-            result.lastModified shouldBe "Sun, 03 Aug 2026 08:00:00 GMT"
-        }
-
-    @Test
-    fun `importEvents returns NotModified when page unchanged`() =
-        runTest {
-            coEvery { htmlFetcher.fetch(sourceUrl, any(), any()) } returns FetchResult.NotModified
-
-            val result = importer.importEvents(sourceUrl)
-            result.shouldBeInstanceOf<ImportResult.NotModified>()
-        }
-
-    @Test
     fun `importEvents returns empty list for a page without cards`() =
         runTest {
             val emptyDoc = Jsoup.parse("<html><body><div class='events-container'></div></body></html>", sourceUrl)
@@ -142,9 +124,4 @@ class RitterButzkeWebsiteImporterTest {
             conradTaylor.ticketUrl.shouldBeNull()
             conradTaylor.artists.shouldBeEmpty()
         }
-
-    @Test
-    fun `eventSource matches expected enum value`() {
-        importer.eventSource shouldBe EventSource.RITTER_BUTZKE
-    }
 }

@@ -1,6 +1,5 @@
 package de.norm.events.scraper.rosa
 
-import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.FetchResult
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.ImportResult
@@ -60,16 +59,6 @@ class RosaWebsiteImporterTest {
         }
 
     @Test
-    fun `importEvents propagates conditional response headers`() =
-        runTest {
-            val result = importer.importEvents(sourceUrl)
-
-            result.shouldBeInstanceOf<ImportResult.Success>()
-            result.etag shouldBe "\"abc123\""
-            result.lastModified shouldBe "Fri, 11 Sep 2026 10:00:00 GMT"
-        }
-
-    @Test
     fun `importEvents returns no events for an empty page`() =
         runTest {
             coEvery { htmlFetcher.fetch(sourceUrl, any(), any(), any()) } returns
@@ -84,9 +73,4 @@ class RosaWebsiteImporterTest {
             result.shouldBeInstanceOf<ImportResult.Success>()
             result.events.shouldBeEmpty()
         }
-
-    @Test
-    fun `eventSource matches the enum value`() {
-        importer.eventSource shouldBe EventSource.ROSA
-    }
 }

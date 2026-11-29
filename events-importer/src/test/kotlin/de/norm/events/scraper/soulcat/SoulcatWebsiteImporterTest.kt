@@ -1,7 +1,6 @@
 package de.norm.events.scraper.soulcat
 
 import de.norm.events.scraper.ApiClient
-import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.ImportResult
 import de.norm.events.scraper.fixtureText
 import io.kotest.matchers.collections.shouldHaveSize
@@ -31,9 +30,4 @@ class SoulcatWebsiteImporterTest {
             result.complete shouldBe true
             coVerify(exactly = 1) { apiClient.fetchJson(any()) }
         }
-
-    @Test
-    fun `eventSource matches the enum value`() {
-        importer.eventSource shouldBe EventSource.SOULCAT
-    }
 }

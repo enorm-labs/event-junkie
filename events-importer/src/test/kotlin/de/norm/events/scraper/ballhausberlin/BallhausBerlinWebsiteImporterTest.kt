@@ -1,6 +1,5 @@
 package de.norm.events.scraper.ballhausberlin
 
-import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.ImportResult
 import de.norm.events.scraper.stubFetcher
@@ -27,8 +26,7 @@ class BallhausBerlinWebsiteImporterTest {
         }
 
     @Test
-    fun `eventSource matches the enum value`() {
-        importer.eventSource shouldBe EventSource.BALLHAUS_BERLIN
+    fun `the listing is the whole programme`() {
         importer.listsWholeProgramme shouldBe true
     }
 }

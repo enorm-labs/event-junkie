@@ -1,6 +1,5 @@
 package de.norm.events.scraper.distel
 
-import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.FetchResult
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.HttpFetchException
@@ -92,9 +91,4 @@ class DistelWebsiteImporterTest {
 
             importer.importEvents(sourceUrl).shouldBeInstanceOf<ImportResult.NotModified>()
         }
-
-    @Test
-    fun `eventSource matches the enum value`() {
-        importer.eventSource shouldBe EventSource.DISTEL
-    }
 }

@@ -1,6 +1,5 @@
 package de.norm.events.scraper.surprise
 
-import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.FetchResult
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.ImportResult
@@ -44,16 +43,6 @@ class SurpriseWebsiteImporterTest {
         }
 
     @Test
-    fun `importEvents propagates conditional response headers`() =
-        runTest {
-            val result = importer.importEvents(sourceUrl)
-
-            result.shouldBeInstanceOf<ImportResult.Success>()
-            result.etag shouldBe "\"4cbe-surprise\""
-            result.lastModified shouldBe "Fri, 16 Oct 2026 18:00:00 GMT"
-        }
-
-    @Test
     fun `importEvents returns no events for an empty page`() =
         runTest {
             coEvery { htmlFetcher.fetch(sourceUrl, any(), any(), any()) } returns
@@ -73,10 +62,5 @@ class SurpriseWebsiteImporterTest {
     fun `the page is not taken for the whole programme and nothing past it is fetched`() {
         importer.listsWholeProgramme shouldBe false
         importer.fetchesBeyondEntryPage shouldBe false
-    }
-
-    @Test
-    fun `eventSource matches the enum value`() {
-        importer.eventSource shouldBe EventSource.SURPRISE
     }
 }

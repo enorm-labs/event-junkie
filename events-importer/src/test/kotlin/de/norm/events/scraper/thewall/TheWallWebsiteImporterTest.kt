@@ -1,6 +1,5 @@
 package de.norm.events.scraper.thewall
 
-import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.FetchResult
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.HttpFetchException
@@ -110,11 +109,6 @@ class TheWallWebsiteImporterTest {
             result.shouldBeInstanceOf<ImportResult.Success>()
             result.events shouldHaveSize 0
         }
-
-    @Test
-    fun `eventSource matches the enum value`() {
-        importer.eventSource shouldBe EventSource.THE_WALL
-    }
 
     private companion object {
         const val EVENT_PAGE = "thewallcomedy.com/events/"

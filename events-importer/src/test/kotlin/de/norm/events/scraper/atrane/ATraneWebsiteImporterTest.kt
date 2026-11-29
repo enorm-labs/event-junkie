@@ -1,6 +1,5 @@
 package de.norm.events.scraper.atrane
 
-import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.FetchResult
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.ImportResult
@@ -22,11 +21,6 @@ class ATraneWebsiteImporterTest {
     private val programmeUrl = "https://a-trane.de/programm/"
 
     @Test
-    fun `eventSource matches expected enum value`() {
-        importer.eventSource shouldBe EventSource.A_TRANE
-    }
-
-    @Test
     fun `imports every concert and propagates conditional headers`() =
         runTest {
             coEvery { htmlFetcher.fetch(programmeUrl, any(), any()) } returns
@@ -42,13 +36,6 @@ class ATraneWebsiteImporterTest {
             result.events shouldHaveSize 55
             result.etag shouldBe "\"atrane-etag\""
             result.lastModified shouldBe "Thu, 01 Oct 2026 08:00:00 GMT"
-        }
-
-    @Test
-    fun `returns NotModified when the page is unchanged`() =
-        runTest {
-            coEvery { htmlFetcher.fetch(programmeUrl, any(), any()) } returns FetchResult.NotModified
-            importer.importEvents(programmeUrl) shouldBe ImportResult.NotModified
         }
 
     @Test

@@ -2,7 +2,6 @@ package de.norm.events.scraper.quasimodo
 
 import de.norm.events.event.EventStatus
 import de.norm.events.event.EventType
-import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.FetchResult
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.ImportResult
@@ -66,24 +65,6 @@ class QuasimodoWebsiteImporterTest {
             val result = importer.importEvents(sourceUrl)
             result.shouldBeInstanceOf<ImportResult.Success>()
             result.events shouldHaveSize 26
-        }
-
-    @Test
-    fun `importEvents propagates conditional response headers`() =
-        runTest {
-            val result = importer.importEvents(sourceUrl)
-            result.shouldBeInstanceOf<ImportResult.Success>()
-            result.etag shouldBe "\"quasimodo-etag\""
-            result.lastModified shouldBe "Sat, 01 Aug 2026 10:00:00 GMT"
-        }
-
-    @Test
-    fun `importEvents returns NotModified when page unchanged`() =
-        runTest {
-            coEvery { htmlFetcher.fetch(sourceUrl, any(), any()) } returns FetchResult.NotModified
-
-            val result = importer.importEvents(sourceUrl)
-            result.shouldBeInstanceOf<ImportResult.NotModified>()
         }
 
     @Test
@@ -169,9 +150,4 @@ class QuasimodoWebsiteImporterTest {
             ellaEyre.pricePresale.shouldBeNull()
             ellaEyre.promoters.shouldBeEmpty()
         }
-
-    @Test
-    fun `eventSource matches expected enum value`() {
-        importer.eventSource shouldBe EventSource.QUASIMODO
-    }
 }

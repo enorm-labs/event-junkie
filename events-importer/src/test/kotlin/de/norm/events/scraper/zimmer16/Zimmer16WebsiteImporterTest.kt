@@ -1,6 +1,5 @@
 package de.norm.events.scraper.zimmer16
 
-import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.FetchResult
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.HttpFetchException
@@ -56,8 +55,7 @@ class Zimmer16WebsiteImporterTest {
         }
 
     @Test
-    fun `eventSource matches the enum value`() {
-        importer.eventSource shouldBe EventSource.ZIMMER_16
+    fun `the listing is not the whole programme and the run reads pages past the entry page`() {
         importer.listsWholeProgramme shouldBe false
         importer.fetchesBeyondEntryPage shouldBe true
     }

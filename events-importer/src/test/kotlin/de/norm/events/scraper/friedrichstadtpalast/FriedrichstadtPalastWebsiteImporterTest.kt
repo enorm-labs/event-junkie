@@ -1,6 +1,5 @@
 package de.norm.events.scraper.friedrichstadtpalast
 
-import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.FetchResult
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.ImportResult
@@ -43,16 +42,6 @@ class FriedrichstadtPalastWebsiteImporterTest {
         }
 
     @Test
-    fun `importEvents propagates conditional response headers`() =
-        runTest {
-            val result = importer.importEvents(sourceUrl)
-
-            result.shouldBeInstanceOf<ImportResult.Success>()
-            result.etag shouldBe "\"palast-gastspiele\""
-            result.lastModified shouldBe "Sat, 17 Oct 2026 04:00:00 GMT"
-        }
-
-    @Test
     fun `importEvents returns no events for an empty page`() =
         runTest {
             coEvery { htmlFetcher.fetch(sourceUrl, any(), any(), any()) } returns
@@ -67,10 +56,5 @@ class FriedrichstadtPalastWebsiteImporterTest {
     @Test
     fun `nothing past the entry page is fetched`() {
         importer.fetchesBeyondEntryPage shouldBe false
-    }
-
-    @Test
-    fun `eventSource matches the enum value`() {
-        importer.eventSource shouldBe EventSource.FRIEDRICHSTADTPALAST
     }
 }

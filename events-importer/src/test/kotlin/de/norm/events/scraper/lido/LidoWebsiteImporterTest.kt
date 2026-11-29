@@ -1,7 +1,6 @@
 package de.norm.events.scraper.lido
 
 import de.norm.events.event.ArtistRole
-import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.FetchResult
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.ImportResult
@@ -59,11 +58,6 @@ class LidoWebsiteImporterTest {
     private fun events(result: ImportResult): List<ScrapedEvent> {
         result.shouldBeInstanceOf<ImportResult.Success>()
         return result.events
-    }
-
-    @Test
-    fun `eventSource matches expected enum value`() {
-        importer.eventSource shouldBe EventSource.LIDO
     }
 
     @Test

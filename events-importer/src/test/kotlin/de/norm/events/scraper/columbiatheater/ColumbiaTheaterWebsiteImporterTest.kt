@@ -1,7 +1,6 @@
 package de.norm.events.scraper.columbiatheater
 
 import de.norm.events.event.ArtistRole
-import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.FetchResult
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.ImportResult
@@ -77,11 +76,6 @@ class ColumbiaTheaterWebsiteImporterTest {
         result: ImportResult,
         sourceIdSuffix: String
     ): ScrapedEvent = events(result).first { it.sourceId == "columbia_theater:$sourceIdSuffix" }
-
-    @Test
-    fun `eventSource matches expected enum value`() {
-        importer.eventSource shouldBe EventSource.COLUMBIA_THEATER
-    }
 
     @Test
     fun `returns NotModified when the overview is unchanged`() =

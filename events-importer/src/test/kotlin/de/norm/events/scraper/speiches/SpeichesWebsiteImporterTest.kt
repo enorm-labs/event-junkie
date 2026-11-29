@@ -1,6 +1,5 @@
 package de.norm.events.scraper.speiches
 
-import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.FetchResult
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.ImportResult
@@ -40,14 +39,6 @@ class SpeichesWebsiteImporterTest {
         }
 
     @Test
-    fun `passes NotModified through`() =
-        runTest {
-            coEvery { htmlFetcher.fetch(sourceUrl, any(), any()) } returns FetchResult.NotModified
-
-            importer.importEvents(sourceUrl).shouldBeInstanceOf<ImportResult.NotModified>()
-        }
-
-    @Test
     fun `an empty table imports nothing`() =
         runTest {
             serve("<html><body><table></table></body></html>")
@@ -57,9 +48,4 @@ class SpeichesWebsiteImporterTest {
             result.shouldBeInstanceOf<ImportResult.Success>()
             result.events shouldHaveSize 0
         }
-
-    @Test
-    fun `eventSource is SPEICHES`() {
-        importer.eventSource shouldBe EventSource.SPEICHES
-    }
 }

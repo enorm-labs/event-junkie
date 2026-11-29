@@ -1,7 +1,6 @@
 package de.norm.events.scraper.paloma
 
 import de.norm.events.common.BERLIN
-import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.FetchResult
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.ImportResult
@@ -47,16 +46,6 @@ class PalomaWebsiteImporterTest {
         }
 
     @Test
-    fun `importEvents propagates conditional response headers`() =
-        runTest {
-            val result = importer.importEvents(sourceUrl)
-
-            result.shouldBeInstanceOf<ImportResult.Success>()
-            result.etag shouldBe "\"8242-paloma\""
-            result.lastModified shouldBe "Fri, 16 Oct 2026 18:00:00 GMT"
-        }
-
-    @Test
     fun `importEvents returns no events for an empty page`() =
         runTest {
             coEvery { htmlFetcher.fetch(sourceUrl, any(), any(), any()) } returns
@@ -76,10 +65,5 @@ class PalomaWebsiteImporterTest {
     fun `the listing is the whole programme and nothing past it is fetched`() {
         importer.listsWholeProgramme shouldBe true
         importer.fetchesBeyondEntryPage shouldBe false
-    }
-
-    @Test
-    fun `eventSource matches the enum value`() {
-        importer.eventSource shouldBe EventSource.PALOMA
     }
 }

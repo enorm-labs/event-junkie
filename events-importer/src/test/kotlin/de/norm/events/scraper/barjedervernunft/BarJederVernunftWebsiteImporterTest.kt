@@ -1,7 +1,6 @@
 package de.norm.events.scraper.barjedervernunft
 
 import de.norm.events.event.ArtistRole
-import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.FetchResult
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.ImportResult
@@ -194,11 +193,6 @@ class BarJederVernunftWebsiteImporterTest {
             coVerify(exactly = 1) { htmlFetcher.fetchDocument("$batchUrl&currentPage=3") }
             coVerify(exactly = 0) { htmlFetcher.fetchDocument("$batchUrl&currentPage=4") }
         }
-
-    @Test
-    fun `eventSource matches expected enum value`() {
-        importer.eventSource shouldBe EventSource.BAR_JEDER_VERNUNFT
-    }
 
     private companion object {
         const val RESIDENCY_URL =

@@ -1,7 +1,6 @@
 package de.norm.events.scraper.matrix
 
 import de.norm.events.event.EventType
-import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.ImportResult
 import de.norm.events.scraper.fixtureDocument
@@ -43,8 +42,7 @@ class MatrixWebsiteImporterTest {
     }
 
     @Test
-    fun `eventSource matches expected enum value`() {
-        importer.eventSource shouldBe EventSource.MATRIX
+    fun `the listing is the whole programme`() {
         importer.listsWholeProgramme shouldBe true
     }
 
