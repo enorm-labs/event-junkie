@@ -37,6 +37,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneOffset
+import java.util.UUID
 import java.util.concurrent.atomic.AtomicInteger
 
 /**
@@ -603,6 +604,58 @@ class EventImportServiceIntegrationTest : BaseControllerTest() {
                 // ScheduledImportService.resetStuckSources is what releases it, after the
                 // staleness timeout — the claim itself never steals a running source.
                 eventSourceRepository.findBySlug("test-source")!!.status shouldBe ImportStatus.RUNNING.name
+            }
+        }
+    }
+
+    /**
+     * The flag [FieldCoverageService] raises has to outlive the same run's `markSuccess`, which saves
+     * the entity loaded before the import. Until the columns were read-only, that save wrote them
+     * back, and production never held a flagged source.
+     */
+    @Nested
+    inner class CoverageFlag {
+        @Autowired
+        private lateinit var fieldStats: ImportRunFieldStatsRepository
+
+        @Test
+        fun `a coverage drop flags the source after the run succeeds`() {
+            runBlocking {
+                // Three runs with every description, then one without: the run under test is the second below baseline.
+                listOf(10, 10, 10, 0).forEachIndexed { index, withValue ->
+                    fieldStats.save(
+                        ImportRunFieldStatsEntity(
+                            runId = UUID.randomUUID(),
+                            sourceId = eventSourceId,
+                            field = "description",
+                            eventsTotal = 10,
+                            eventsWithValue = withValue,
+                            observedAt = Instant.parse("2026-06-2${index + 1}T12:00:00Z")
+                        )
+                    )
+                }
+                stubImporterSuccess((1..10).map { scrapedEvent("cassiopeia:night-$it", "Night $it") })
+
+                eventImportService.importFromSource(eventSourceRepository.findBySlug("test-source")!!).imported shouldBe true
+
+                val source = eventSourceRepository.findBySlug("test-source")!!
+                source.status shouldBe ImportStatus.SUCCESS.name
+                source.flaggedAt.shouldNotBeNull()
+                source.flagReason shouldBe "description 0% of 10 events, baseline 100%"
+            }
+        }
+
+        @Test
+        fun `a normal run clears the flag`() {
+            runBlocking {
+                eventSourceRepository.setFlag(eventSourceId, Instant.parse("2026-06-30T12:00:00Z"), "description 0% of 10 events, baseline 100%")
+                stubImporterSuccess((1..10).map { scrapedEvent("cassiopeia:night-$it", "Night $it") })
+
+                eventImportService.importFromSource(eventSourceRepository.findBySlug("test-source")!!).imported shouldBe true
+
+                val source = eventSourceRepository.findBySlug("test-source")!!
+                source.flaggedAt.shouldBeNull()
+                source.flagReason.shouldBeNull()
             }
         }
     }
