@@ -1,9 +1,8 @@
 /**
- * The importer's data-quality worklist and its classification check. Hand-written like
- * `eventSources.ts`: `QualityIssue.kt`, `DataQualityResponses.kt` and
- * `EventClassificationController.kt` are the source of truth.
+ * The importer's data-quality worklist and its classification check, typed from the generated
+ * schema. `QUALITY_ISSUES` copies `QualityIssue.kt`: the document types `?issue=` as a string.
  */
-import { failOnError } from '@/api/http'
+import { type Answer, failOnError } from '@/api/http'
 
 /** Each `QualityIssue` by its `?issue=` key, in the enum's order. */
 export const QUALITY_ISSUES = [
@@ -21,32 +20,11 @@ export const QUALITY_ISSUES = [
 
 export type QualityIssueKey = (typeof QUALITY_ISSUES)[number]['key']
 
-export interface WorklistFlag {
-  kind: string
-  value: string
-}
+/** `fingerprint` is what a dismissal is keyed to, and null for an issue nobody can dismiss. */
+export type WorklistEntry = Answer<'WorklistEntryResponse'>
 
-export interface WorklistEntry {
-  id: number
-  slug: string
-  title: string
-  eventDate: string
-  startTime: string | null
-  venueId: number
-  sourceSlug: string
-  flags: WorklistFlag[]
-  /** What a dismissal is keyed to. `null` for an issue nobody can dismiss. */
-  fingerprint: string | null
-}
-
-export interface Worklist {
-  issue: string
-  source: string | null
-  count: number
-  /** Offenders judged correct as they are, under the same filter. They are not in `entries`. */
-  dismissed: number
-  entries: WorklistEntry[]
-}
+/** `dismissed` counts the offenders judged correct as they are, under the same filter; they are not in `entries`. */
+export type Worklist = Answer<'WorklistResponse'>
 
 /** The endpoint's default page. It accepts up to 500. */
 export const WORKLIST_LIMIT = 50
@@ -76,18 +54,7 @@ export async function fetchWorklist(
 }
 
 /** A row judged correct as it is. It hides the row only while `active`: a changed value brings it back. */
-export interface WorklistDismissal {
-  id: number
-  issue: string
-  eventId: number
-  eventSlug: string
-  eventTitle: string
-  eventDate: string
-  sourceSlug: string
-  dismissedBy: string
-  dismissedAt: string
-  active: boolean
-}
+export type WorklistDismissal = Answer<'WorklistDismissalResponse'>
 
 const DISMISSALS = '/api/admin/data-quality/worklist/dismissals'
 
@@ -124,17 +91,8 @@ export async function undoDismissal(id: number, fetchFn: typeof fetch = fetch): 
   await failOnError(response, `DELETE ${path}`)
 }
 
-/** What one run of the event-classification check did. */
-export interface ClassificationRun {
-  candidates: number
-  checked: number
-  unchanged: number
-  failed: number
-  overCap: number
-  overBudget: number
-  /** Suggestion rows written, per field. */
-  suggested: Record<string, number>
-}
+/** What one run of the event-classification check did; `suggested` counts the rows written, per field. */
+export type ClassificationRun = Answer<'ClassificationRunResponse'>
 
 const CHECK = '/api/admin/data-quality/check'
 

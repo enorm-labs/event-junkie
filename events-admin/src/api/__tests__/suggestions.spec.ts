@@ -10,6 +10,7 @@ import {
   type Suggestion,
   suggestionsUrl,
 } from '../suggestions'
+import { unchangedRequest } from '@/lib/__tests__/adminEvent'
 import { json } from '@/lib/__tests__/jsonResponse'
 
 // Every field the PUT carries holds a value, so a field the round trip drops fails a test.
@@ -38,9 +39,25 @@ const stored: AdminEvent = {
   priceNote: 'zzgl. Gebühren',
   soldOut: false,
   free: false,
-  artists: [{ artistId: 11, role: 'HEADLINER', billingOrder: 0, stage: 'Hall' }],
+  artists: [
+    {
+      artistId: 11,
+      role: 'HEADLINER',
+      billingOrder: 0,
+      stage: 'Hall',
+      setStart: null,
+      setEnd: null,
+    },
+  ],
   promoterIds: [5],
   pinnedFields: [],
+  endDate: null,
+  createdAt: null,
+  updatedAt: null,
+  featuredUntil: null,
+  festivalId: null,
+  relocatedTo: null,
+  relocatedOn: null,
 }
 
 function suggestion(overrides: Partial<Suggestion> = {}): Suggestion {
@@ -156,8 +173,7 @@ describe('applySuggestion', () => {
 
     const saved = await applySuggestion(suggestion(), fetchFn)
 
-    const { id: _id, slug: _slug, genreTags: _tags, pinnedFields: _pins, ...request } = stored
-    expect(putBody(fetchFn)).toEqual({ ...request, startTime: '20:00' })
+    expect(putBody(fetchFn)).toEqual({ ...unchangedRequest(stored), startTime: '20:00' })
     expect((saved as AdminEvent).pinnedFields).toContain('startTime')
     expect(calls(fetchFn).slice(-1)[0]).toBe('POST /api/admin/data-quality/suggestions/1/accept')
   })
@@ -227,7 +243,16 @@ describe('applySuggestion', () => {
     const fetchFn = importer(() => ['lineup'], {
       ...stored,
       eventType: 'PARTY',
-      artists: [{ artistId: 11, role: 'LIVE', billingOrder: 0, stage: 'Hall' }],
+      artists: [
+        {
+          artistId: 11,
+          role: 'LIVE',
+          billingOrder: 0,
+          stage: 'Hall',
+          setStart: null,
+          setEnd: null,
+        },
+      ],
     })
 
     await applySuggestion(

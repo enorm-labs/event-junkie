@@ -188,6 +188,11 @@ tasks.withType<Test> {
 // The CI runner has four vCPUs; `updateSchemaDump` runs one class, so a second fork there starts nothing.
 tasks.test {
     maxParallelForks = 2
+    // `OpenApiDocumentTest` writes it and `scripts/api-schema-parity.sh importer` reads it (#5730). An
+    // output, so a build-cache hit restores the file instead of skipping the test that writes it.
+    val openApiDocument = layout.buildDirectory.file("openapi/api-docs.json")
+    systemProperty("openapi.document", openApiDocument.get().asFile.absolutePath)
+    outputs.file(openApiDocument).withPropertyName("openapi.document")
 }
 
 // The scraper tests once more under jsoup's web query mode, the default from jsoup 1.25.1, where a

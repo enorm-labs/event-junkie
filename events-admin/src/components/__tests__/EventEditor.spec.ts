@@ -198,7 +198,7 @@ function stageInput(row: number): HTMLInputElement {
   return body().querySelectorAll<HTMLInputElement>('input[data-testid="stage"]')[row]!
 }
 
-function savedStages(): (string | null)[] {
+function savedStages(): (string | null | undefined)[] {
   const [, request] = api.updateEvent.mock.calls[0]!
   return request.artists.map((artist) => artist.stage)
 }
@@ -428,7 +428,16 @@ describe('EventEditor', () => {
   describe('lineup and promoters', () => {
     const booked: AdminEvent = {
       ...stored,
-      artists: [{ artistId: 3, role: 'HEADLINER', billingOrder: 0, stage: null }],
+      artists: [
+        {
+          artistId: 3,
+          role: 'HEADLINER',
+          billingOrder: 0,
+          stage: null,
+          setStart: null,
+          setEnd: null,
+        },
+      ],
       promoterIds: [9],
     }
 
@@ -473,7 +482,12 @@ describe('EventEditor', () => {
       // The answer carries what was saved, and the editor shows it.
       api.updateEvent.mockImplementation(async (_id, request) => ({
         ...booked,
-        artists: request.artists,
+        artists: request.artists.map((act) => ({
+          ...act,
+          stage: act.stage ?? null,
+          setStart: null,
+          setEnd: null,
+        })),
         promoterIds: request.promoterIds,
       }))
       await mountEditor(booked)
@@ -647,6 +661,8 @@ describe('EventEditor', () => {
       overCap: 0,
       overBudget: 0,
       suggested: {},
+      rejected: 0,
+      notJson: 0,
       ...overrides,
     })
 

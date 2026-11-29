@@ -1,7 +1,39 @@
 /**
- * What every admin API module shares: the page envelope, the error check and the GET helpers.
- * The importer answers a refused request with an RFC 9457 Problem Detail (`GlobalExceptionHandler.kt`).
+ * What every admin API module shares: the generated types, the page envelope, the error check and the
+ * GET helpers. The importer answers a refused request with an RFC 9457 Problem Detail (`GlobalExceptionHandler.kt`).
  */
+import type { components } from '@/api/schema'
+
+/**
+ * A body the importer's OpenAPI document names. `schema.d.ts` is generated from it by
+ * `scripts/api-schema-parity.sh importer`, and CI fails when the two disagree (#5730).
+ */
+export type Schema<Name extends keyof components['schemas']> = components['schemas'][Name]
+
+/** [T] with no optional field, in every nested object and list too. */
+type Written<T> = T extends readonly (infer E)[]
+  ? Written<E>[]
+  : T extends object
+    ? { [K in keyof T]-?: Written<T[K]> }
+    : T
+
+/**
+ * A response body. The document marks a nullable field optional, but the importer writes every
+ * field, null included, so a read never lacks one. A request body stays a [Schema]: a field left
+ * out of it means something.
+ */
+export type Answer<Name extends keyof components['schemas']> = Written<Schema<Name>>
+
+/**
+ * [values] as a list of the union [T]. A value [T] lacks, or a member of [T] the list leaves out, is
+ * a compile error, so a select built from the list offers every value the importer accepts.
+ */
+export function everyMember<T extends string>() {
+  return <const V extends readonly T[]>(
+    values: V &
+      (Exclude<T, V[number]> extends never ? unknown : { missing: Exclude<T, V[number]> }),
+  ): V => values
+}
 
 /** The fields of the importer's `PageResponse` this app reads. */
 export interface Page<T> {

@@ -1,25 +1,6 @@
-import { failOnError, fetchAllPages } from '@/api/http'
+import { failOnError, fetchAllPages, type Answer, type Schema } from '@/api/http'
 
-/**
- * The fields of the importer's `EventSourceResponse` this app reads. Hand-written: no generated
- * schema covers the admin API yet, and `EventSourceResponses.kt` is the source of truth.
- */
-export interface EventSource {
-  id: number
-  slug: string
-  name: string
-  url: string
-  sourceType: string
-  enabled: boolean
-  importIntervalMinutes: number
-  maxRetries: number
-  status: string
-  lastImportAt: string | null
-  lastSuccessAt: string | null
-  lastEventCount: number | null
-  lastFailureReason: string | null
-  flaggedAt: string | null
-}
+export type EventSource = Answer<'EventSourceResponse'>
 
 export { PAGE_SIZE } from '@/api/http'
 const SOURCES = '/api/admin/event-sources'
@@ -74,9 +55,10 @@ export async function triggerImport(
   await failOnError(response, `POST ${path}`)
 }
 
-/** The fields of `EventSourceUpdateRequest.kt` this app edits. A missing field stays unchanged. */
-export type SourceUpdate = Partial<
-  Pick<EventSource, 'enabled' | 'importIntervalMinutes' | 'maxRetries'>
+/** The fields of `EventSourceUpdateRequest` this app edits. A missing field stays unchanged. */
+export type SourceUpdate = Pick<
+  Schema<'EventSourceUpdateRequest'>,
+  'enabled' | 'importIntervalMinutes' | 'maxRetries'
 >
 
 /**

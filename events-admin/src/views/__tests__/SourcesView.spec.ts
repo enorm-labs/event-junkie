@@ -2,26 +2,11 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 
 import type { EventSource } from '@/api/eventSources'
+import { eventSource } from '@/lib/__tests__/eventSource'
 import SourcesView from '@/views/SourcesView.vue'
 
 function source(overrides: Partial<EventSource>): EventSource {
-  return {
-    id: 1,
-    slug: 'x',
-    name: 'X',
-    url: 'https://example.org',
-    sourceType: 'X',
-    enabled: true,
-    importIntervalMinutes: 1440,
-    maxRetries: 3,
-    status: 'SUCCESS',
-    lastImportAt: null,
-    lastSuccessAt: null,
-    lastEventCount: null,
-    lastFailureReason: null,
-    flaggedAt: null,
-    ...overrides,
-  }
+  return eventSource({ slug: 'x', name: 'X', sourceType: 'X', ...overrides })
 }
 
 vi.mock('@/api/eventSources', () => ({

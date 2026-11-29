@@ -56,8 +56,8 @@ The rules:
   list pages until it has `totalElements` items, and it shows an error for a partial listing.
 - **Two npm projects to keep current.** Dependabot opens separate pull requests for `/events-admin`. The versions can drift from `events-frontend` if one
   set of pull requests is merged and the other is not.
-- **The admin API types are hand-written for now.** No generated schema covers the importer. A later change can generate one from the importer's OpenAPI
-  document, as `scripts/api-schema-parity.sh` does for the BFF.
+- **The admin API types are generated from the importer's OpenAPI document.** `scripts/api-schema-parity.sh importer` writes
+  `events-admin/src/api/schema.d.ts`, and `build-backend.yml` fails when an admin DTO changes without a regeneration (#5730).
 - **No CI job builds an image of `events-admin`.** CodeQL scans it. `build-admin.yml` runs the type-check, the lint and the unit tests on each pull request
   that changes it ([#2635](https://github.com/enorm-labs/event-junkie/issues/2635)).
 - **The admin app is not distributed.** It runs on the operator's computer only. So its dependencies need no entry in `notices.json`.

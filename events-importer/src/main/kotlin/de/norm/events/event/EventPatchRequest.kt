@@ -40,9 +40,9 @@ data class EventPatchRequest(
     val facebookEventUrl: Optional<String>? = null,
     @Schema(type = "string", nullable = true)
     val genre: Optional<String>? = null,
-    @Schema(type = "number", nullable = true)
+    @Schema(types = ["number", "null"])
     val pricePresale: Optional<BigDecimal>? = null,
-    @Schema(type = "number", nullable = true)
+    @Schema(types = ["number", "null"])
     val priceBoxOffice: Optional<BigDecimal>? = null,
     val priceCurrency: String? = null,
     @Schema(type = "string", nullable = true)
@@ -55,7 +55,7 @@ data class EventPatchRequest(
     val promoterIds: List<Long>? = null,
     @Schema(type = "string", format = "date-time", nullable = true)
     val featuredUntil: Optional<Instant>? = null,
-    @Schema(type = "integer", format = "int64", nullable = true)
+    @Schema(types = ["integer", "null"], format = "int64")
     val festivalId: Optional<Long>? = null,
     @Schema(type = "string", nullable = true)
     val relocatedTo: Optional<String>? = null,

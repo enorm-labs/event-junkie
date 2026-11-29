@@ -1,15 +1,19 @@
 /**
- * The admin event endpoints. Hand-written: `EventRequests.kt` and `EventResponses.kt` are the
- * source of truth. `scripts/admin-vocabulary-parity.sh` holds the four value lists against events-core.
+ * The admin event endpoints, typed from the generated schema. `scripts/admin-vocabulary-parity.sh`
+ * holds `EVENT_FEATURES` against events-core: the features endpoint carries a slug as a plain string.
  *
  * `PUT /api/admin/events/{id}` replaces the whole event and pins every field whose value changes
  * (ADR-042). So an edit sends back every stored value as it was read, and only the edited field
  * differs: a field left out of the body would reset to its default and pin that.
  */
-import { failOnError, type Page } from '@/api/http'
+import { type Answer, everyMember, failOnError, type Page, type Schema } from '@/api/http'
 
-/** `EventType` in `events-core`, in its order. */
-export const EVENT_TYPES = [
+export type EventType = Answer<'EventResponse'>['eventType']
+export type EventStatus = Answer<'EventResponse'>['status']
+export type ArtistRole = Answer<'EventArtistResponse'>['role']
+
+/** Every `EventType`, in the order of `events-core`. */
+export const EVENT_TYPES = everyMember<EventType>()([
   'CONCERT',
   'FESTIVAL',
   'PARTY',
@@ -20,22 +24,27 @@ export const EVENT_TYPES = [
   'EXHIBITION',
   'READING',
   'OTHER',
-] as const
+])
 
-export type EventType = (typeof EVENT_TYPES)[number]
-
-/** `EventStatus` in `events-core`, in its order. */
-export const EVENT_STATUSES = ['SCHEDULED', 'RELOCATED', 'CANCELLED', 'POSTPONED'] as const
-
-export type EventStatus = (typeof EVENT_STATUSES)[number]
+/** Every `EventStatus`, in the order of `events-core`. */
+export const EVENT_STATUSES = everyMember<EventStatus>()([
+  'SCHEDULED',
+  'RELOCATED',
+  'CANCELLED',
+  'POSTPONED',
+])
 
 /** The statuses whose event may name where the show went (ADR-030). */
 export const MOVED_STATUSES: readonly string[] = ['RELOCATED', 'POSTPONED']
 
-/** `ArtistRole` in `events-core`, in its order. */
-export const ARTIST_ROLES = ['HEADLINER', 'SUPPORT', 'GUEST', 'DJ', 'LIVE'] as const
-
-export type ArtistRole = (typeof ARTIST_ROLES)[number]
+/** Every `ArtistRole`, in the order of `events-core`. */
+export const ARTIST_ROLES = everyMember<ArtistRole>()([
+  'HEADLINER',
+  'SUPPORT',
+  'GUEST',
+  'DJ',
+  'LIVE',
+])
 
 /** The order of a club night ranks nobody, and a name does not say who plays live. */
 export function newActRole(eventType: EventType, index: number): ArtistRole {
@@ -43,71 +52,21 @@ export function newActRole(eventType: EventType, index: number): ArtistRole {
   return index === 0 ? 'HEADLINER' : 'SUPPORT'
 }
 
-export interface EventArtist {
-  artistId: number
-  role: ArtistRole
-  billingOrder: number
-  stage: string | null
-  /** ISO instants of the set, read back only; a PUT of the event never sends them. */
-  setStart?: string | null
-  setEnd?: string | null
-}
+/**
+ * One act of a lineup, as the request sends it. `setStart` and `setEnd` are read back only: a PUT
+ * never sends them, and an act the editor adds has none.
+ */
+export type EventArtist = Required<Schema<'EventArtistRequest'>> &
+  Partial<Pick<Answer<'EventArtistResponse'>, 'setStart' | 'setEnd'>>
 
-/** The fields a read and a write of an event share. Prices arrive as JSON numbers. */
-interface EventFields {
-  venueId: number
-  title: string
-  subtitle: string | null
-  description: string | null
-  eventType: EventType
-  status: string
-  eventDate: string
-  doorsTime: string | null
-  startTime: string | null
-  imageUrl: string | null
-  sourceUrl: string | null
-  sourceId: string
-  ticketUrl: string | null
-  facebookEventUrl: string | null
-  genre: string | null
-  pricePresale: number | null
-  priceBoxOffice: number | null
-  priceCurrency: string
-  priceNote: string | null
-  soldOut: boolean
-  free: boolean
-  artists: EventArtist[]
-  promoterIds: number[]
-}
+/** `EventResponse`, as an edit reads it back. */
+export type AdminEvent = Answer<'EventResponse'>
 
-/** The fields of `EventResponse` an edit reads back. */
-export interface AdminEvent extends EventFields {
-  id: number
-  slug: string
-  genreTags: string[]
-  pinnedFields: string[]
-  /** The festival an operator linked the event to (#3273), or null. */
-  festivalId?: number | null
-  /** The instant until which the event is "Our pick" on the public list (#1262), or null. */
-  featuredUntil?: string | null
-  /** Where a moved show went, or null. */
-  relocatedTo?: string | null
-  /** The ISO date a moved show went to, or null. */
-  relocatedOn?: string | null
-}
-
-/** `EventRequest`: the body of a POST or a PUT. */
-export interface EventRequest extends EventFields {
-  /** Left out, the importer keeps the stored festival; null clears it (#3273). */
-  festivalId?: number | null
-  /** An ISO instant. Left out, the importer keeps the stored pick; null clears it (#1262). */
-  featuredUntil?: string | null
-  /** Only on a moved status. Left out, the importer keeps the stored value; null clears it (#3994). */
-  relocatedTo?: string | null
-  relocatedOn?: string | null
-  /** The last day of a run (#4972). Left out, the importer keeps the stored end; null clears it. */
-  endDate?: string | null
-}
+/**
+ * `EventRequest`: the body of a POST or a PUT. Left out, `festivalId`, `featuredUntil`,
+ * `relocatedTo`, `relocatedOn` and `endDate` keep the stored value; null clears it.
+ */
+export type EventRequest = Schema<'EventRequest'>
 
 /** The fields this app edits. Every other field goes back as it was read. */
 export interface EventEdit {
@@ -236,11 +195,7 @@ export async function unpinField(
 }
 
 /** One act's set as Berlin clock times, `HH:mm`; a null end is an open end. */
-export interface TimetableSlot {
-  artistId: number
-  start: string
-  end: string | null
-}
+export type TimetableSlot = Schema<'TimetableSlotRequest'>
 
 /**
  * Replaces the set times of event [id]'s lineup with [slots]; an act left out loses its times.
@@ -282,19 +237,8 @@ export const EVENT_FEATURES = [
   { slug: 'christmas-market-alternative', label: 'Market kind: alternative & queer' },
 ] as const
 
-/** A feature slug and the words of the event's text behind it. */
-export interface EventFeatureEntry {
-  feature: string
-  phrase: string
-}
-
-/** `EventFeaturesResponse`: the features, the uncertain cues the worklist lists, and the pin. */
-export interface EventFeatures {
-  eventId: number
-  features: EventFeatureEntry[]
-  uncertain: EventFeatureEntry[]
-  pinned: boolean
-}
+/** The features, the uncertain cues the worklist lists, and the pin. */
+export type EventFeatures = Answer<'EventFeaturesResponse'>
 
 export async function fetchEventFeatures(
   id: number,

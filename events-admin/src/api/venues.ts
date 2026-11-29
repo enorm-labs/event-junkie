@@ -1,18 +1,10 @@
-import { failOnError, fetchAllPages } from '@/api/http'
+import { type Answer, failOnError, fetchAllPages, type Schema } from '@/api/http'
 
-/**
- * The fields of the importer's `VenueResponse` this app reads. Hand-written: `VenueResponse.kt`
- * is the source of truth.
- */
-export interface AdminVenue {
-  id: number
-  name: string
-  slug: string
-  /** The last day the venue was open; null while it is open. */
-  closedOn: string | null
-  /** Slugs of the genre families the venue mostly programmes, derived nightly. */
-  programmeFamilies: string[]
-}
+/** `closedOn` is the venue's last open day, null while it is open; `programmeFamilies` is derived nightly. */
+export type AdminVenue = Pick<
+  Answer<'VenueResponse'>,
+  'id' | 'name' | 'slug' | 'closedOn' | 'programmeFamilies'
+>
 
 /** Every venue, sorted by name. Refuses a partial listing, as `fetchAllSources` does (#2595). */
 export async function fetchAllVenues(fetchFn: typeof fetch = fetch): Promise<AdminVenue[]> {
@@ -32,34 +24,8 @@ export async function fetchAllVenues(fetchFn: typeof fetch = fetch): Promise<Adm
 
 const VENUES = '/api/admin/venues'
 
-/** What one site check found. `SiteOutcome.kt`; `needs-review` never lists `OK`. */
-export type SiteOutcome =
-  | 'OK'
-  | 'HTTP'
-  | 'DNS'
-  | 'TLS'
-  | 'TIMEOUT'
-  | 'CONNECTION'
-  | 'OTHER'
-  | 'SKIPPED'
-
-/** One row of `GET /api/admin/venues/needs-review`. `NeedsReviewResponse` in `VenueSiteCheckController.kt`. */
-export interface NeedsReviewVenue {
-  venueId: number
-  slug: string
-  name: string
-  websiteUrl: string | null
-  programmeUrl: string | null
-  reviewedAt: string | null
-  checkedAt: string
-  /** The URL whose failure the last check reports. */
-  url: string | null
-  outcome: SiteOutcome
-  /** Set for an `HTTP` outcome only. */
-  httpStatus: number | null
-  consecutiveFailures: number
-  failingSince: string | null
-}
+/** `url` is the URL whose failure the last check reports; `httpStatus` is set for an `HTTP` outcome only. */
+export type NeedsReviewVenue = Answer<'NeedsReviewResponse'>
 
 /**
  * Venues without an importer whose site failed three monthly checks in a row (#2812). The importer
@@ -80,16 +46,8 @@ export async function runSiteCheck(fetchFn: typeof fetch = fetch): Promise<void>
 }
 
 /** One row of `GET /api/admin/venues/manual`. `ManualVenueResponse` in `ManualVenueStore.kt`. */
-export interface ManualVenue {
-  id: number
-  slug: string
-  name: string
-  programmeUrl: string | null
-  /** When a person last read the programme; null when nobody has. */
-  programmeCheckedAt: string | null
-  /** When the newest event at the venue was entered; null when it has none. */
-  newestEventCreatedAt: string | null
-}
+/** `programmeCheckedAt` is null when nobody read the programme, `newestEventCreatedAt` when the venue has no event. */
+export type ManualVenue = Answer<'ManualVenueResponse'>
 
 /** A venue is due again this many days after its last check: about 8 of 110 venues a day (#2993). */
 export const PROGRAMME_CHECK_DAYS = 14
@@ -137,47 +95,11 @@ export async function markProgrammeChecked(
  * `VenueRequest.kt`: the body of `PUT /api/admin/venues/{id}`. The PUT replaces the whole venue,
  * so a field left out resets to its default.
  */
-export interface VenueRequest {
-  name: string
-  address: string | null
-  city: string
-  postalCode: string | null
-  district: string | null
-  latitude: number | null
-  longitude: number | null
-  websiteUrl: string | null
-  instagramUrl: string | null
-  facebookUrl: string | null
-  imageUrl: string | null
-  imageAttribution: string | null
-  imageLicenceId: string | null
-  imageSourceUrl: string | null
-  description: string | null
-  descriptionLanguage: string | null
-  descriptionAlt: string | null
-  descriptionAltLanguage: string | null
-  venueTypes: string[]
-  capacity: number | null
-  programmeUrl: string | null
-  /** An ISO instant. */
-  reviewedAt: string | null
-  /** An ISO date: the last day the venue was open. */
-  closedOn: string | null
-}
+/** `reviewedAt` is an ISO instant, `closedOn` an ISO date: the last day the venue was open. */
+export type VenueRequest = Required<Schema<'VenueRequest'>>
 
-/**
- * `VenueResponse.kt`: every field of `VenueRequest`, and the ones the database or the events
- * set. `programmeFamilies` and `programmeEventTypes` come from the venue's events and are not
- * part of a PUT.
- */
-export interface VenueDetail extends VenueRequest {
-  id: number
-  slug: string
-  programmeFamilies: string[]
-  programmeEventTypes: string[]
-  createdAt: string | null
-  updatedAt: string | null
-}
+/** `programmeFamilies` and `programmeEventTypes` come from the venue's events and are not part of a PUT. */
+export type VenueDetail = Answer<'VenueResponse'>
 
 /** The one field a review changes. */
 export type VenueReview = Pick<VenueRequest, 'reviewedAt'> | Pick<VenueRequest, 'closedOn'>
@@ -189,7 +111,8 @@ export function toVenueRequest(venue: VenueDetail, review: VenueReview): VenueRe
     address: venue.address,
     city: venue.city,
     postalCode: venue.postalCode,
-    district: venue.district,
+    // The response types the two as strings; they hold the values the request accepts.
+    district: venue.district as VenueRequest['district'],
     latitude: venue.latitude,
     longitude: venue.longitude,
     websiteUrl: venue.websiteUrl,
@@ -203,7 +126,7 @@ export function toVenueRequest(venue: VenueDetail, review: VenueReview): VenueRe
     descriptionLanguage: venue.descriptionLanguage,
     descriptionAlt: venue.descriptionAlt,
     descriptionAltLanguage: venue.descriptionAltLanguage,
-    venueTypes: venue.venueTypes,
+    venueTypes: venue.venueTypes as VenueRequest['venueTypes'],
     capacity: venue.capacity,
     programmeUrl: venue.programmeUrl,
     reviewedAt: venue.reviewedAt,
@@ -255,11 +178,8 @@ export const VENUE_CHARACTER_TAGS = [
   { slug: 'wheelchair-accessible', label: 'Wheelchair accessible' },
 ] as const
 
-/** `VenueCharacterTagResponse`: a tag and the venue's own page that states it. */
-export interface CharacterTag {
-  tag: string
-  sourceUrl: string
-}
+/** A tag and the venue's own page that states it. */
+export type CharacterTag = Answer<'VenueCharacterTagResponse'>
 
 /**
  * Whether [value] can be a tag's source URL here: `https://` and no whitespace. The importer also

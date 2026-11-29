@@ -20,6 +20,7 @@ import {
   unpinField,
   updateEvent,
 } from '../events'
+import { unchangedRequest } from '@/lib/__tests__/adminEvent'
 
 function adminEvent(overrides: Partial<AdminEvent> = {}): AdminEvent {
   return {
@@ -47,9 +48,25 @@ function adminEvent(overrides: Partial<AdminEvent> = {}): AdminEvent {
     priceNote: null,
     soldOut: false,
     free: false,
-    artists: [{ artistId: 3, role: 'HEADLINER', billingOrder: 0, stage: null }],
+    artists: [
+      {
+        artistId: 3,
+        role: 'HEADLINER',
+        billingOrder: 0,
+        stage: null,
+        setStart: null,
+        setEnd: null,
+      },
+    ],
     promoterIds: [9],
     pinnedFields: [],
+    endDate: null,
+    createdAt: null,
+    updatedAt: null,
+    featuredUntil: null,
+    festivalId: null,
+    relocatedTo: null,
+    relocatedOn: null,
     ...overrides,
   }
 }
@@ -78,8 +95,11 @@ describe('toEventRequest', () => {
 
     const request = toEventRequest(event, { eventType: 'CONCERT', genre: '  Noise Rock ' })
 
-    const { id: _id, slug: _slug, genreTags: _tags, pinnedFields: _pins, ...stored } = event
-    expect(request).toEqual({ ...stored, eventType: 'CONCERT', genre: 'Noise Rock' })
+    expect(request).toEqual({
+      ...unchangedRequest(event),
+      eventType: 'CONCERT',
+      genre: 'Noise Rock',
+    })
   })
 
   it('sends a blank genre as null', () => {

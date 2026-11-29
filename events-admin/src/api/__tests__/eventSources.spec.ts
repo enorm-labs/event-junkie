@@ -10,24 +10,16 @@ import {
   updateSource,
 } from '../eventSources'
 import { json } from '@/lib/__tests__/jsonResponse'
+import { eventSource } from '@/lib/__tests__/eventSource'
 
 function source(n: number): EventSource {
-  return {
+  return eventSource({
     id: n,
     slug: `source-${n}`,
     name: `Source ${n}`,
     url: `https://example.com/${n}`,
     sourceType: 'EXAMPLE',
-    enabled: true,
-    importIntervalMinutes: 1440,
-    maxRetries: 3,
-    status: 'SUCCESS',
-    lastImportAt: null,
-    lastSuccessAt: null,
-    lastEventCount: null,
-    lastFailureReason: null,
-    flaggedAt: null,
-  }
+  })
 }
 
 function pages(total: number, cap = PAGE_SIZE) {

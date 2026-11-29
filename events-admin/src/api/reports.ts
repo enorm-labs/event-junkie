@@ -1,9 +1,8 @@
 /**
  * Problem reports from the public event, act, promoter and venue pages (#4399, #5603), and their
- * resolution. Hand-written like
- * `dataQuality.ts`: `ReportAdminController.kt` in the importer is the source of truth.
+ * resolution, typed from the generated schema.
  */
-import { failOnError } from '@/api/http'
+import { type Answer, failOnError, type Schema } from '@/api/http'
 
 /**
  * The boxes of "Report a problem", labelled as the operator reads them. `ReportProblem` in the BFF:
@@ -38,7 +37,7 @@ export const PROBLEM_LABELS: Record<string, string> = {
 }
 
 /** What a report is about, as its page's path names it. */
-export type ReportKind = 'events' | 'artists' | 'promoters' | 'venues'
+export type ReportKind = ReportedSubject['kind']
 
 export const KIND_LABELS: Record<ReportKind, string> = {
   events: 'Event',
@@ -47,25 +46,11 @@ export const KIND_LABELS: Record<ReportKind, string> = {
   venues: 'Venue',
 }
 
-export interface ReportEntry {
-  problems: string[]
-  note: string | null
-  updatedAt: string
-}
-
-export interface ReportedSubject {
-  kind: ReportKind
-  id: number
-  slug: string
-  /** The event's title, or the act's, promoter's or venue's name. */
-  name: string
-  /** The event's date, venue and source; `null` on the other kinds. */
-  eventDate: string | null
-  venue: string | null
-  /** `null` for a hand-entered event and on the other kinds. */
-  sourceSlug: string | null
-  reports: ReportEntry[]
-}
+/**
+ * `name` is the event's title, or the act's, promoter's or venue's name. `eventDate`, `venue` and
+ * `sourceSlug` are null on the other kinds, and `sourceSlug` on a hand-entered event too.
+ */
+export type ReportedSubject = Answer<'ReportedSubjectResponse'>
 
 const REPORTS = '/api/admin/reports'
 
@@ -77,7 +62,7 @@ export async function fetchReports(fetchFn: typeof fetch = fetch): Promise<Repor
 }
 
 /** What the operator did about a page's reports (#5308): the bell's note says it to each reporter. */
-export type ReportOutcome = 'fixed' | 'unchanged'
+export type ReportOutcome = Schema<'ResolveRequest'>['outcome']
 
 /** The longest reply, as the importer and V290 hold it. */
 export const MAX_REPLY = 500
@@ -105,20 +90,10 @@ export async function resolveReports(
     }),
   })
   await failOnError(response, `POST ${path}`)
-  return ((await response.json()) as { resolved: number }).resolved
+  return ((await response.json()) as Answer<'ResolvedResponse'>).resolved
 }
 
-/** An account as `GET /api/admin/accounts` answers it, the fields the reports page reads. */
-interface AccountRow {
-  email: string
-  canReport: boolean
-  openReports: number
-}
-
-export interface Reporter {
-  email: string
-  openReports: number
-}
+export type Reporter = Pick<Answer<'AccountResponse'>, 'email' | 'openReports'>
 
 const ACCOUNTS = '/api/admin/accounts'
 
@@ -129,7 +104,7 @@ const ACCOUNTS = '/api/admin/accounts'
 export async function fetchReporters(fetchFn: typeof fetch = fetch): Promise<Reporter[]> {
   const response = await fetchFn(ACCOUNTS, { headers: { Accept: 'application/json' } })
   await failOnError(response, `GET ${ACCOUNTS}`)
-  return ((await response.json()) as AccountRow[])
+  return ((await response.json()) as Answer<'AccountResponse'>[])
     .filter((account) => account.openReports > 0)
     .map(({ email, openReports }) => ({ email, openReports }))
     .sort((a, b) => b.openReports - a.openReports)

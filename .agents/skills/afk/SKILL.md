@@ -225,7 +225,7 @@ When the user says a PR merged:
 2. **Rebase the next PR onto `main`** when it shares a file with what merged, when its CI ran against a broken `main`, or when GitHub shows a
    conflict. Test first with `git merge-tree --write-tree origin/main origin/<branch>`. After a rebase that touches the BFF's API, regenerate with
    `./gradlew :events-bff:test --tests '*OpenApiDocumentTest' && scripts/api-schema-parity.sh` before trusting `check`: a stale
-   `build/openapi/api-docs.json` from another branch reports a false mismatch.
+   `build/openapi/api-docs.json` from another branch reports a false mismatch. The admin API is the same with `:events-importer:test` and `importer`.
 3. **If the user merged out of order,** fix what that breaks before going on. A later migration version on `main` means renumbering every open PR's
    lower one: rename the file, amend, and update the PR body. Nothing else in the migration changes.
 4. Keep the handover's **Merge order** current: strike what merged, and add what the order now needs.
