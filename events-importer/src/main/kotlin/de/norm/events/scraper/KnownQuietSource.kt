@@ -30,5 +30,10 @@ val KNOWN_QUIET_SOURCES: Map<String, KnownQuietSource> =
             KnownQuietSource(
                 LocalDate.of(2026, 9, 30),
                 "the season closed on 27 September, and the venue has posted nothing since (#2085)"
+            ),
+        "kaos-berlin" to
+            KnownQuietSource(
+                LocalDate.of(2026, 11, 29),
+                "the last event was on 29 October, and the venue's events API lists nothing upcoming"
             )
     )
