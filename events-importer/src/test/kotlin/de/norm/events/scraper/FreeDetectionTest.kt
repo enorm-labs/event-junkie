@@ -21,8 +21,17 @@ class FreeDetectionTest {
             "Eintritt frei / Admission free!",
             "free admission",
             "There is no entrance fee.",
-            "No entry fee"
+            "No entry fee",
+            "FREE RSVP!"
         ).forEach { hasFreeEntryPhrase(it) shouldBe true }
+    }
+
+    @Test
+    fun `hasFreeEntryPhrase does not read a paid night that asks for an RSVP as free`() {
+        hasFreeEntryPhrase("RSVP required, 10 €") shouldBe false
+        hasFreeEntryPhrase("RSVP for free drinks") shouldBe false
+        hasFreeEntryPhrase("free RSVP for members") shouldBe false
+        hasFreeEntryPhrase("free RSVP until 20:00") shouldBe false
     }
 
     @Test
