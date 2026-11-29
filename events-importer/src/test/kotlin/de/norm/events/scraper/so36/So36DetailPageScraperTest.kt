@@ -57,6 +57,34 @@ class So36DetailPageScraperTest {
     }
 
     @Test
+    fun `puts a ticket SO36 sells for another house out of scope, by the JSON-LD location`() {
+        val url = "https://www.so36.com/produkte/98300-tickets-bloody-hawk-gleis9-bochum-am-29-11-2026"
+        scraper.isOutOfScope(fixtureDocument("so36/so36-detail-other-house.html", url)) shouldBe true
+    }
+
+    @Test
+    fun `keeps a night whose JSON-LD location is SO36, or that names no location, in scope`() {
+        scraper.isOutOfScope(fixtureDocument("so36/so36-detail-ampersand.html", concertUrl)) shouldBe false
+        // The concert and party fixtures carry a JSON-LD event without a location.
+        scraper.isOutOfScope(fixtureDocument("so36/so36-detail-concert.html", concertUrl)) shouldBe false
+        scraper.isOutOfScope(fixtureDocument("so36/so36-detail-party.html", partyUrl)) shouldBe false
+        scraper.isOutOfScope(Jsoup.parse("<html><body><h1><span itemprop=name>X</span></h1></body></html>", concertUrl)) shouldBe false
+    }
+
+    @Test
+    fun `ignores case and whitespace in the location name`() {
+        fun page(location: String) =
+            Jsoup.parse(
+                """<html><head><script type="application/ld+json">""" +
+                    """{"@type":"Event","name":"X","location":{"@type":"Place","name":"$location"}}</script></head><body></body></html>""",
+                concertUrl
+            )
+        scraper.isOutOfScope(page(" So 36 ")) shouldBe false
+        scraper.isOutOfScope(page("so36")) shouldBe false
+        scraper.isOutOfScope(page("Hole44")) shouldBe true
+    }
+
+    @Test
     fun `reads the format a Konzert page names in its subtitle or title, and bills only the performers it names`() {
         // Upcoming SO36 rows on 2026-09-30, each filed under "Konzert".
         fun typeAndActs(
