@@ -75,7 +75,7 @@ jobs:
         with:
           persist-credentials: false
 
-      # The prompt is a one-line `@` pointer into `.github/prompts/`, so the checkout is what resolves it.
+      # The skill is `.agents/skills/`, reached through the `.claude/skills` symlink, so the checkout is what resolves it.
       - name: Run /security-triage
         id: claude
         uses: anthropics/claude-code-action@eb56b6666facdbd501035f4a0269d8caee2e7a8b # v1

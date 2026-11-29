@@ -66,4 +66,4 @@ What settled it: it is the only option that meets the first constraint and does 
 - [#3711](https://github.com/enorm-labs/event-junkie/issues/3711) — this change
 - [ADR-042](ADR-042_CURATED_VOCABULARIES_STAY_IN_CODE.md) — a hand edit pins its field
 - `QualityIssue.kt` — the predicate and the fingerprint of each issue
-- `.github/prompts/worklist.prompt.md` — how `/worklist` counts and proposes dismissals
+- `.agents/skills/worklist/SKILL.md` — how `/worklist` counts and proposes dismissals

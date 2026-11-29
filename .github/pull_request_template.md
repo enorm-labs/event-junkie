@@ -18,12 +18,12 @@ Delete every section below that does not apply; keep the others in this order.
      Each step is an unticked line, `- [ ] <staging|production|both>: <force-import slugs|check what passes|run scripts/… command|apply-alerts rules>`,
      for example `- [ ] both: force-import <slug>`. A step that needs a window or a quiet day says when it is due:
      `- [ ] production (3 days after deploy): check …`, `- [ ] staging (from 2026-10-09): …` or `- [ ] both (dark day <slug>): force-import <slug>`. label-pr.yml then adds the
-     `after-deploy` label, and `/post-release` runs each step once it is due (.github/prompts/post-release.prompt.md). -->
+     `after-deploy` label, and `/post-release` runs each step once it is due (.agents/skills/post-release/SKILL.md). -->
 
 ## Checks
 
 <!-- The full sequence, including what to run for infra/, deploy/ and dependency changes, is
-     .github/prompts/verify.prompt.md (`/verify` runs it). Tick what you ran and delete what the change did not touch,
+     .agents/skills/verify/SKILL.md (`/verify` runs it). Tick what you ran and delete what the change did not touch,
      or paste the `/verify` report instead of the list. -->
 
 - [ ] Backend: `./gradlew ktlintCheck detekt detektMain detektTest build koverLog -PwarningsAsErrors`

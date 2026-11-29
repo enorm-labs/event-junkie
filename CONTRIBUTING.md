@@ -76,7 +76,7 @@ a JSON feed if the venue has one (always prefer it), otherwise a single-page or 
 
 Tests use a **captured HTML snapshot** rather than the live site, so the suite is deterministic and does not hammer a venue's server on every run.
 
-`.github/prompts/scaffold-importer.prompt.md` walks the whole thing end to end. It is written as an agent prompt, but it reads perfectly well as a checklist.
+`.agents/skills/scaffold-importer/SKILL.md` walks the whole thing end to end. It is written as an agent prompt, but it reads perfectly well as a checklist.
 
 ## Opening a pull request from a fork
 
@@ -163,7 +163,7 @@ files are formatted by `scripts/format-markdown.sh`, which the `pre-commit` hook
 [docs/DEVELOPMENT.md](./docs/DEVELOPMENT.md#markdown-formatting)), and anything under `docs/` is held to a sentence-length ceiling by `scripts/ste-lint.sh check`.
 
 That is the short list. The full one, including what to run when a change touches `infra/`, `deploy/` or a dependency file, is
-[`.github/prompts/verify.prompt.md`](./.github/prompts/verify.prompt.md) — CI runs the same sequence, so a green run there is a green pull request.
+[`.agents/skills/verify/SKILL.md`](./.agents/skills/verify/SKILL.md) — CI runs the same sequence, so a green run there is a green pull request.
 
 The pull request template asks two questions that are easy to skip and expensive to miss:
 
@@ -188,6 +188,6 @@ source-available licences (SSPL, BUSL, Elastic) are not acceptable for a product
 
 ## Built with AI
 
-Most of the code here was written by AI coding agents working from the prompts in [`.github/prompts/`](./.github/prompts) and the conventions in `AGENTS.md`.
+Most of the code here was written by AI coding agents working from the skills in [`.agents/skills/`](./.agents/skills) and the conventions in `AGENTS.md`.
 You are welcome to work the same way, and equally welcome not to. Either way the standard is the same: you are responsible for what you open a PR with, and
 "the agent wrote it" is not an answer to a review comment.

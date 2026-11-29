@@ -34,9 +34,9 @@ Lint enforces the mechanical half of this; the rest is review.
     - **No commented-out code and no `TODO`s.** Deleted code lives in git; work worth remembering is an issue.
     - **How to write the sentences** — six checkable [ASD-STE100](https://www.asd-ste100.org/) rules: one topic per sentence, **20 words maximum** · active
       voice, present tense · **one word, one meaning** · **three sentences maximum** per comment · direct statements · no rhetorical build-up. The
-      `asd-ste100` skill applies them; it is vendored into `.claude/skills/asd-ste100/` (MIT) because `/compact-comments` invokes it by name, and kept
+      `asd-ste100` skill applies them; it is vendored into `.agents/skills/asd-ste100/` (MIT) because `/compact-comments` invokes it by name, and kept
       byte-identical to upstream (`VENDORED.md` beside it; `.oxfmtrc.json` keeps the formatter off it).
-- **[`/compact-comments`](../../.github/prompts/compact-comments.prompt.md) is how the backlog comes down**: DELETE → RENAME → EXTRACT → RELOCATE → KEEP, in
+- **[`/compact-comments`](../../.agents/skills/compact-comments/SKILL.md) is how the backlog comes down**: DELETE → RENAME → EXTRACT → RELOCATE → KEEP, in
   that order, so deletion is the default. `scripts/comment-density.sh report --top 20` says where the lines are and gates nothing — a budget on the count of
   comment lines charged the same for deleting a stale paragraph as for adding a load-bearing one, so it was removed.
 - **What lint enforces, per language.** Each rule names a defect in the comment itself, and none is a threshold to raise until nothing fires:

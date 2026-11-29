@@ -129,7 +129,7 @@ jobs:
             const pendingSteps = Boolean(afterDeploy) && /^\s*- \[ \] /m.test(afterDeploy);
             if (afterDeploy !== undefined && !/^\s*- \[[ xX]\] /m.test(afterDeploy)) {
               core.setFailed('The `## After deploy` section has no step `/post-release` can tick. Write each step as a ' +
-                             '`- [ ] <staging|production|both>: …` line, optionally `<env> (3 days after deploy): …` (post-release.prompt.md); ' +
+                             '`- [ ] <staging|production|both>: …` line, optionally `<env> (3 days after deploy): …` (the post-release skill); ' +
                              'the check re-runs on the edit.');
             }
 

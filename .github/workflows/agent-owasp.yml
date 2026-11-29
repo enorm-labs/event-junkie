@@ -58,7 +58,7 @@ jobs:
           # `git log --since` over the evidence paths is Step 1 of the prompt; a shallow clone shows one commit.
           fetch-depth: 0
 
-      # The prompt is a one-line `@` pointer into `.github/prompts/`, so the checkout resolves it. `helm` is
+      # The skill is `.agents/skills/`, reached through the `.claude/skills` symlink, so the checkout resolves it. `helm` is
       # on the runner for the A01 render.
       - name: Run /owasp-top-10
         id: claude

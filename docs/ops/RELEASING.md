@@ -130,7 +130,7 @@ the version from the commits (§What a release deserves), refuses a tag that alr
 ([ADR-032](../adr/ADR-032_VERSION_FROM_TAGS.md)), so no pull request follows. The next commit's snapshot is named after the next number by the same script.
 
 **The notes open with a summary, written for a visitor to the site.** Claude writes it, driven by
-[`/release-highlights`](../../.github/prompts/release-highlights.prompt.md). It reads the Conventional Commits since the last release and keeps the ones
+[`/release-highlights`](../../.agents/skills/release-highlights/SKILL.md). It reads the Conventional Commits since the last release and keeps the ones
 whose effect shows on the site. It names them in the visitor's words: three to five bullets under one sentence. Breaking changes come first, then new
 event sources, then what the site newly does, then what it now does correctly. A release with nothing visible says so in one line. `cut-release.yml` puts
 that summary above the label categories from [`.github/release.yml`](../../.github/release.yml), and the dispatch's own `notes` input between the two.
@@ -255,7 +255,7 @@ it, so Flux sees no new version. The step tries the push three times, 15 seconds
 
 A red publish on `main` does two things by itself (#1122). `publish-failure-issue.yml` opens one blocker issue with the Trivy tables, updates it on
 each further red run, and closes it on the first green one. `agent-security.yml` runs on the same trigger. It walks this list with the commands in
-[`security-triage.prompt.md` § A blocked publish](../../.github/prompts/security-triage.prompt.md#a-blocked-publish). When the answer is an upgrade
+[`/security-triage` § A blocked publish](../../.agents/skills/security-triage/SKILL.md#a-blocked-publish). When the answer is an upgrade
 line, or a waiver it can justify, it opens the pull request. Look for that pull request before starting by hand. The same section deletes an upgrade
 line or a waiver once the base has caught up, which is what #1033 did by hand.
 
@@ -316,7 +316,7 @@ scripts/k3d-rehearsal.sh all        # the working tree's chart, with locally bui
 ```
 
 The first answers _"does the delivery mechanism work?"_, the second _"does my change work?"_. They must not share a cluster. See
-[the k3d rehearsal prompt](../../.github/prompts/k3d-rehearsal.prompt.md).
+[the k3d rehearsal prompt](../../.agents/skills/k3d-rehearsal/SKILL.md).
 
 ## Bringing up a new cluster
 

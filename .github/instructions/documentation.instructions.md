@@ -28,7 +28,7 @@ of the sentences.
       The same holds for a scope qualifier, a safety condition or a number: keep the longer phrasing and say why, rather than losing it.
     - **Shorter is not the goal.** Stop when a sentence is unambiguous, not when it is shortest. Splitting one 141-word sentence into eleven adds words, and that
       is the rewrite working. There is no word-count target here on purpose.
-    - **[`asd-ste100`](../../.claude/skills/asd-ste100/SKILL.md) is the skill that does it**, and it is vendored into `.claude/skills/` (MIT, third party) so it
+    - **[`asd-ste100`](../../.agents/skills/asd-ste100/SKILL.md) is the skill that does it**, and it is vendored into `.agents/skills/` (MIT, third party) so it
       is present for every contributor rather than only the ones who installed it globally. Invoke it by name. Its default output is the rewritten text alone.
       Ask for the rule table when you want to see which rule each edit answers. It is kept byte-identical to upstream: `VENDORED.md` beside it records the
       commit and the update command.

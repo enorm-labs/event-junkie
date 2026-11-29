@@ -11,6 +11,7 @@ on:
       - 'docs/**'
       - '.github/**/*.md'
       - '.claude/**/*.md'
+      - '.agents/**/*.md'
   pull_request:
     # No `paths-ignore:` here (#494): `Build & Test (backend)` is **required**, and a required check that
     # never runs stays Pending forever. The filtering lives in `detect-changes` below, so a docs-only pull
@@ -70,9 +71,9 @@ jobs:
             exit 0
           fi
           # Anything NOT ignorable makes the backend relevant. Markdown is ignorable at the root and under
-          # `.github/` and `.claude/` (#4672), where no backend task reads it; `validate-docs.yml` checks it.
+          # `.github/`, `.claude/` and `.agents/` (#4672), where no backend task reads it; `validate-docs.yml` checks it.
           # Filter-then-test rather than `grep -qv`, which is not equivalent in every grep.
-          if printf '%s\n' "$FILES" | grep -vE '^(events-frontend/|docs/|[^/]*\.md$|\.(github|claude)/.*\.md$)' | grep -q .; then
+          if printf '%s\n' "$FILES" | grep -vE '^(events-frontend/|docs/|[^/]*\.md$|\.(github|claude|agents)/.*\.md$)' | grep -q .; then
             echo 'relevant=true' >> "$GITHUB_OUTPUT"
           else
             echo 'relevant=false' >> "$GITHUB_OUTPUT"
