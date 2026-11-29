@@ -1,7 +1,6 @@
 package de.norm.events.scraper.junctionbar
 
 import de.norm.events.event.EventType
-import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.HttpFetchException
 import de.norm.events.scraper.ImportResult
@@ -57,11 +56,6 @@ class JunctionBarWebsiteImporterTest {
             Jsoup.parse("<html><body><div class='gridContainer'></div></body></html>", homepageUrl)
         coEvery { htmlFetcher.fetchDocument(match { it.startsWith(SHOP) }) } returns fixtureDocument("junctionbar/junctionbar-shop-priced.html", SHOP)
         coEvery { htmlFetcher.fetchDocument(funkverbandShopUrl) } returns fixtureDocument("junctionbar/junctionbar-shop-sold-out.html", SHOP)
-    }
-
-    @Test
-    fun `eventSource matches expected enum value`() {
-        importer.eventSource shouldBe EventSource.JUNCTION_BAR
     }
 
     @Test

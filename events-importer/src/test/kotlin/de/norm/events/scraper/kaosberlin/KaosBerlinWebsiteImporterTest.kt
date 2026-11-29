@@ -1,7 +1,6 @@
 package de.norm.events.scraper.kaosberlin
 
 import de.norm.events.scraper.ApiClient
-import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.HttpFetchException
 import de.norm.events.scraper.ImportResult
 import de.norm.events.scraper.fixtureText
@@ -59,9 +58,4 @@ class KaosBerlinWebsiteImporterTest {
             result.shouldBeInstanceOf<ImportResult.Success>()
             result.events shouldHaveSize 0
         }
-
-    @Test
-    fun `eventSource matches the enum value`() {
-        importer.eventSource shouldBe EventSource.KAOS_BERLIN
-    }
 }

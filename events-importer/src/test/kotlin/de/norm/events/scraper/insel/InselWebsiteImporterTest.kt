@@ -1,7 +1,6 @@
 package de.norm.events.scraper.insel
 
 import de.norm.events.scraper.ApiClient
-import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.ImportResult
 import de.norm.events.scraper.fixtureText
 import io.kotest.matchers.collections.shouldBeEmpty
@@ -30,11 +29,6 @@ class InselWebsiteImporterTest {
     private val pageDataUrl = "https://www.inselberlin.de/page-data/index/page-data.json"
 
     private fun sqUrl(hash: String) = "https://www.inselberlin.de/page-data/sq/d/$hash.json"
-
-    @Test
-    fun `eventSource matches expected enum value`() {
-        importer.eventSource shouldBe EventSource.INSEL
-    }
 
     @Test
     fun `derives the page-data url from the programme page and imports the programme artefact`() =

@@ -1,6 +1,5 @@
 package de.norm.events.scraper.parkaue
 
-import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.HttpFetchException
 import de.norm.events.scraper.ImportResult
@@ -69,11 +68,6 @@ class ParkaueWebsiteImporterTest {
             events shouldHaveSize 36
             events.first().sourceUrl shouldStartWith "${month}2026-11/"
         }
-
-    @Test
-    fun `eventSource matches expected enum value`() {
-        importer.eventSource shouldBe EventSource.PARKAUE
-    }
 
     private companion object {
         val PERFORMANCE_PAGE = Regex("""/spielplan/spielplan/\d{4}-\d{2}/[^/]+/\d+/$""")

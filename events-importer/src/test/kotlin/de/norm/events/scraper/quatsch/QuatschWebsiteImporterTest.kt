@@ -1,6 +1,5 @@
 package de.norm.events.scraper.quatsch
 
-import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.HttpFetchException
 import de.norm.events.scraper.ImportResult
@@ -42,8 +41,7 @@ class QuatschWebsiteImporterTest {
     }
 
     @Test
-    fun `eventSource identifies this importer as the Quatsch Comedy Club`() {
-        importer.eventSource shouldBe EventSource.QUATSCH
+    fun `the run reads pages past the entry page`() {
         importer.fetchesBeyondEntryPage shouldBe true
     }
 

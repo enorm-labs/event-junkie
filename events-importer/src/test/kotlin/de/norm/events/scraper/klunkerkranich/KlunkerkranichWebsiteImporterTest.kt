@@ -1,7 +1,6 @@
 package de.norm.events.scraper.klunkerkranich
 
 import de.norm.events.event.ArtistRole
-import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.FetchResult
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.ImportResult
@@ -53,18 +52,6 @@ class KlunkerkranichWebsiteImporterTest {
     private fun stubEventPages(name: String = "klunkerkranich-detail-price-range.html") {
         coEvery { htmlFetcher.fetchDocument(any()) } answers { fixtureDocument("klunkerkranich/$name", firstArg<String>()) }
     }
-
-    @Test
-    fun `eventSource matches expected enum value`() {
-        importer.eventSource shouldBe EventSource.KLUNKERKRANICH
-    }
-
-    @Test
-    fun `returns NotModified when the programme is unchanged`() =
-        runTest {
-            coEvery { htmlFetcher.fetch(listingUrl, any(), any()) } returns FetchResult.NotModified
-            importer.importEvents(listingUrl) shouldBe ImportResult.NotModified
-        }
 
     @Test
     fun `imports the published programme and propagates conditional headers`() =

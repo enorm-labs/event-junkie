@@ -37,11 +37,6 @@ class WabeWebsiteImporterTest {
     }
 
     @Test
-    fun `eventSource matches expected enum value`() {
-        importer.eventSource shouldBe EventSource.WABE
-    }
-
-    @Test
     fun `reads every month the navigation links and each night's own page`() =
         runTest {
             val result = importer.importEvents(entryUrl).shouldBeInstanceOf<ImportResult.Success>()

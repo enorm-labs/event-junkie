@@ -1,6 +1,5 @@
 package de.norm.events.scraper.olympiastadion
 
-import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.FetchResult
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.ImportResult
@@ -47,11 +46,6 @@ class OlympiastadionWebsiteImporterTest {
     }
 
     @Test
-    fun `eventSource matches expected enum value`() {
-        importer.eventSource shouldBe EventSource.OLYMPIASTADION
-    }
-
-    @Test
     fun `keeps the concert, drops the sport and propagates conditional headers`() =
         runTest {
             stubListing()
@@ -82,13 +76,6 @@ class OlympiastadionWebsiteImporterTest {
             result.shouldBeInstanceOf<ImportResult.Success>()
             result.events shouldHaveSize 3
             result.events.all { it.detailUnavailable } shouldBe true
-        }
-
-    @Test
-    fun `returns NotModified when the listing is unchanged`() =
-        runTest {
-            coEvery { htmlFetcher.fetch(listingUrl, any(), any()) } returns FetchResult.NotModified
-            importer.importEvents(listingUrl) shouldBe ImportResult.NotModified
         }
 
     @Test

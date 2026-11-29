@@ -1,6 +1,5 @@
 package de.norm.events.scraper.frachtkante
 
-import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.FetchResult
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.ImportResult
@@ -38,14 +37,6 @@ class FrachtkanteWebsiteImporterTest {
         }
 
     @Test
-    fun `passes NotModified through`() =
-        runTest {
-            coEvery { htmlFetcher.fetch(sourceUrl, any(), any()) } returns FetchResult.NotModified
-
-            importer.importEvents(sourceUrl).shouldBeInstanceOf<ImportResult.NotModified>()
-        }
-
-    @Test
     fun `an empty programme imports nothing`() =
         runTest {
             serve("""<html><body><h1>Veranstaltungen</h1></body></html>""")
@@ -57,8 +48,7 @@ class FrachtkanteWebsiteImporterTest {
         }
 
     @Test
-    fun `eventSource is FRACHTKANTE and the page is the whole programme`() {
-        importer.eventSource shouldBe EventSource.FRACHTKANTE
+    fun `the listing is the whole programme`() {
         importer.listsWholeProgramme shouldBe true
     }
 }

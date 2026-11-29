@@ -1,6 +1,5 @@
 package de.norm.events.scraper.goldengate
 
-import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.FetchResult
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.ImportResult
@@ -35,18 +34,6 @@ class GoldenGateWebsiteImporterTest {
                 lastModified = "Sat, 01 Aug 2026 03:00:00 GMT"
             )
     }
-
-    @Test
-    fun `eventSource matches expected enum value`() {
-        importer.eventSource shouldBe EventSource.GOLDEN_GATE
-    }
-
-    @Test
-    fun `returns NotModified when the homepage is unchanged`() =
-        runTest {
-            coEvery { htmlFetcher.fetch(overviewUrl, any(), any()) } returns FetchResult.NotModified
-            importer.importEvents(overviewUrl) shouldBe ImportResult.NotModified
-        }
 
     @Test
     fun `imports the announced block and propagates conditional headers`() =

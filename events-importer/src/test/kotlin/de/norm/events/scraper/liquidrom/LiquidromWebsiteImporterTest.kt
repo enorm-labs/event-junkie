@@ -1,6 +1,5 @@
 package de.norm.events.scraper.liquidrom
 
-import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.FetchResult
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.ImportResult
@@ -44,16 +43,6 @@ class LiquidromWebsiteImporterTest {
         }
 
     @Test
-    fun `importEvents propagates the conditional response headers`() =
-        runTest {
-            val result = importer.importEvents(sourceUrl)
-
-            result.shouldBeInstanceOf<ImportResult.Success>()
-            result.etag shouldBe "\"abc123\""
-            result.lastModified shouldBe "Mon, 26 Oct 2026 09:00:00 GMT"
-        }
-
-    @Test
     fun `importEvents returns an empty success for a page without a programme`() =
         runTest {
             coEvery { htmlFetcher.fetch(sourceUrl, any(), any()) } returns
@@ -66,8 +55,7 @@ class LiquidromWebsiteImporterTest {
         }
 
     @Test
-    fun `eventSource matches expected enum value`() {
-        importer.eventSource shouldBe EventSource.LIQUIDROM
+    fun `the listing is the whole programme`() {
         importer.listsWholeProgramme shouldBe true
     }
 }

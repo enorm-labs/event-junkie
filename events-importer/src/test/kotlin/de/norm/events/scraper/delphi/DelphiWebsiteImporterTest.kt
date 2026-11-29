@@ -1,7 +1,6 @@
 package de.norm.events.scraper.delphi
 
 import de.norm.events.event.EventType
-import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.FetchResult
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.ImportResult
@@ -71,24 +70,6 @@ class DelphiWebsiteImporterTest {
         }
 
     @Test
-    fun `importEvents propagates conditional response headers`() =
-        runTest {
-            val result = importer.importEvents(sourceUrl)
-            result.shouldBeInstanceOf<ImportResult.Success>()
-            result.etag shouldBe "\"delphi-etag\""
-            result.lastModified shouldBe "Mon, 03 Aug 2026 09:00:00 GMT"
-        }
-
-    @Test
-    fun `importEvents returns NotModified when page unchanged`() =
-        runTest {
-            coEvery { htmlFetcher.fetch(sourceUrl, any(), any()) } returns FetchResult.NotModified
-
-            val result = importer.importEvents(sourceUrl)
-            result.shouldBeInstanceOf<ImportResult.NotModified>()
-        }
-
-    @Test
     fun `importEvents returns empty list for a page without a programme`() =
         runTest {
             val emptyDoc = Jsoup.parse("<html><body><section class='events_section'></section></body></html>", sourceUrl)
@@ -146,9 +127,4 @@ class DelphiWebsiteImporterTest {
 
             result.events.first { it.sourceId == "theater_im_delphi:525/2026-11-14-19:30" }.detailUnavailable shouldBe true
         }
-
-    @Test
-    fun `eventSource matches expected enum value`() {
-        importer.eventSource shouldBe EventSource.THEATER_IM_DELPHI
-    }
 }

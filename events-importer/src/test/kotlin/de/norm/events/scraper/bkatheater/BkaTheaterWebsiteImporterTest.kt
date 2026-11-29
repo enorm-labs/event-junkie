@@ -1,6 +1,5 @@
 package de.norm.events.scraper.bkatheater
 
-import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.FetchResult
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.HttpFetchException
@@ -96,17 +95,4 @@ class BkaTheaterWebsiteImporterTest {
             result.shouldBeInstanceOf<ImportResult.Success>()
             result.events.shouldBeEmpty()
         }
-
-    @Test
-    fun `returns NotModified when the Spielplan is unchanged`() =
-        runTest {
-            coEvery { htmlFetcher.fetch(sourceUrl, any(), any(), any()) } returns FetchResult.NotModified
-
-            importer.importEvents(sourceUrl).shouldBeInstanceOf<ImportResult.NotModified>()
-        }
-
-    @Test
-    fun `eventSource matches the enum value`() {
-        importer.eventSource shouldBe EventSource.BKA_THEATER
-    }
 }

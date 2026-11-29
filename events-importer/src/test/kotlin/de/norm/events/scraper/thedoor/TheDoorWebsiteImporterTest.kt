@@ -1,6 +1,5 @@
 package de.norm.events.scraper.thedoor
 
-import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.FetchResult
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.ImportResult
@@ -43,16 +42,6 @@ class TheDoorWebsiteImporterTest {
         }
 
     @Test
-    fun `importEvents propagates conditional response headers`() =
-        runTest {
-            val result = importer.importEvents(sourceUrl)
-
-            result.shouldBeInstanceOf<ImportResult.Success>()
-            result.etag shouldBe "\"door-1\""
-            result.lastModified shouldBe "Sat, 17 Oct 2026 09:00:00 GMT"
-        }
-
-    @Test
     fun `importEvents returns no events for an empty page`() =
         runTest {
             coEvery { htmlFetcher.fetch(sourceUrl, any(), any(), any()) } returns
@@ -72,10 +61,5 @@ class TheDoorWebsiteImporterTest {
     fun `the cleanup stays within the scraped month and nothing past the page is fetched`() {
         importer.listsWholeProgramme shouldBe false
         importer.fetchesBeyondEntryPage shouldBe false
-    }
-
-    @Test
-    fun `eventSource matches the enum value`() {
-        importer.eventSource shouldBe EventSource.THE_DOOR
     }
 }

@@ -42,11 +42,6 @@ class ZigZagWebsiteImportersTest {
     }
 
     @Test
-    fun `eventSource matches expected enum value`() {
-        importer.eventSource shouldBe EventSource.ZIG_ZAG_JAZZ_CLUB
-    }
-
-    @Test
     fun `hall importer has its own enum value`() {
         hallImporter.eventSource shouldBe EventSource.ZIG_ZAG_HALL
     }

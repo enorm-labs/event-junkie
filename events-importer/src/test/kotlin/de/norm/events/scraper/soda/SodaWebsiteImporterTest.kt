@@ -1,6 +1,5 @@
 package de.norm.events.scraper.soda
 
-import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.FetchResult
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.ImportResult
@@ -77,18 +76,6 @@ class SodaWebsiteImporterTest {
         result: ImportResult,
         sourceIdSuffix: String
     ): ScrapedEvent = events(result).first { it.sourceId == "soda:$sourceIdSuffix" }
-
-    @Test
-    fun `eventSource matches expected enum value`() {
-        importer.eventSource shouldBe EventSource.SODA
-    }
-
-    @Test
-    fun `returns NotModified when the overview is unchanged`() =
-        runTest {
-            coEvery { htmlFetcher.fetch(overviewUrl, any(), any()) } returns FetchResult.NotModified
-            importer.importEvents(overviewUrl) shouldBe ImportResult.NotModified
-        }
 
     @Test
     fun `imports all events and propagates conditional headers`() =

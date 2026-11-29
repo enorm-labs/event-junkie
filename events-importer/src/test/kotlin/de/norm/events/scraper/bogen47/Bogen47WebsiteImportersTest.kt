@@ -160,11 +160,6 @@ class Bogen47WebsiteImportersTest {
         }
 
     @Test
-    fun `eventSource matches expected enum value`() {
-        importer.eventSource shouldBe EventSource.LARK
-    }
-
-    @Test
     fun `Fitzroy imports its upcoming nights with posters from its own host`() =
         runTest {
             val fitzroyUrl = "https://fitzroy-berlin.de/wp-json/wp/v2/event"

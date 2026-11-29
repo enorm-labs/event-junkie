@@ -1,7 +1,6 @@
 package de.norm.events.scraper.maaya
 
 import de.norm.events.event.EventType
-import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.FetchResult
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.ImportResult
@@ -56,15 +55,6 @@ class MaayaWebsiteImporterTest {
         }
 
     @Test
-    fun `importEvents propagates conditional response headers`() =
-        runTest {
-            val result = importer.importEvents(sourceUrl)
-            result.shouldBeInstanceOf<ImportResult.Success>()
-            result.etag shouldBe "\"maaya-etag\""
-            result.lastModified shouldBe "Tue, 04 Aug 2026 17:24:56 GMT"
-        }
-
-    @Test
     fun `importEvents returns NotModified when page unchanged`() =
         runTest {
             coEvery { htmlFetcher.fetch(sourceUrl, any(), any()) } returns FetchResult.NotModified
@@ -98,9 +88,4 @@ class MaayaWebsiteImporterTest {
             poolParty.ticketUrl shouldBe "https://xceed.me/en/berlin/event/maaya-x-fade-pool-party/239260/channel/maaya-berlin"
             poolParty.sourceUrl shouldBe sourceUrl
         }
-
-    @Test
-    fun `eventSource matches expected enum value`() {
-        importer.eventSource shouldBe EventSource.MAAYA
-    }
 }

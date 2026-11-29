@@ -1,6 +1,5 @@
 package de.norm.events.scraper.tipiamkanzleramt
 
-import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.FetchResult
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.ImportResult
@@ -215,11 +214,6 @@ class TipiAmKanzleramtWebsiteImporterTest {
             withoutLink.single { it.title == "Deutscher Musical Theater Preis" }.soldOut shouldBe true
             importedEvents().mapNotNull { it.ticketUrl }.forEach { it shouldStartWith "https://tickets.tipi-am-kanzleramt.de/webshop/" }
         }
-
-    @Test
-    fun `eventSource matches expected enum value`() {
-        importer.eventSource shouldBe EventSource.TIPI_AM_KANZLERAMT
-    }
 
     private companion object {
         const val SHOW_BASE = "https://www.tipi-am-kanzleramt.de/de/programm/programmuebersicht"

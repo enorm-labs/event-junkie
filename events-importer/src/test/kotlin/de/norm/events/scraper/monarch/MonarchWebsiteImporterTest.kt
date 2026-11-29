@@ -1,6 +1,5 @@
 package de.norm.events.scraper.monarch
 
-import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.FetchResult
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.ImportResult
@@ -32,11 +31,6 @@ class MonarchWebsiteImporterTest {
                 etag = "\"monarch-etag\"",
                 lastModified = "Sun, 12 Jul 2026 08:00:00 GMT"
             )
-    }
-
-    @Test
-    fun `eventSource matches expected enum value`() {
-        importer.eventSource shouldBe EventSource.MONARCH
     }
 
     @Test

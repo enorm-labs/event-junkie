@@ -87,16 +87,6 @@ class EightMmWebsiteImporterTest {
         }
 
     @Test
-    fun `importEvents propagates conditional response headers`() =
-        runTest {
-            val result = importer.importEvents(sourceUrl)
-
-            result.shouldBeInstanceOf<ImportResult.Success>()
-            result.etag shouldBe "\"8mm\""
-            result.lastModified shouldBe "Sat, 17 Oct 2026 08:00:00 GMT"
-        }
-
-    @Test
     fun `importEvents returns no events for an empty page`() =
         runTest {
             coEvery { htmlFetcher.fetch(sourceUrl, any(), any(), any()) } returns

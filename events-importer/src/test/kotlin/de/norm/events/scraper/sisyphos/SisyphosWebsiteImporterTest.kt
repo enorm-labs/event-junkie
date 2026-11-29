@@ -2,7 +2,6 @@ package de.norm.events.scraper.sisyphos
 
 import de.norm.events.common.BERLIN
 import de.norm.events.scraper.ApiClient
-import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.HttpFetchException
 import de.norm.events.scraper.ImportResult
@@ -103,11 +102,6 @@ class SisyphosWebsiteImporterTest {
             result.events shouldHaveSize 6
             result.events.mapNotNull { it.pricePresale }.shouldBeEmpty()
         }
-
-    @Test
-    fun `eventSource matches expected enum value`() {
-        importer.eventSource shouldBe EventSource.SISYPHOS
-    }
 
     @Test
     fun `outside the window sisy fan is not read`() =

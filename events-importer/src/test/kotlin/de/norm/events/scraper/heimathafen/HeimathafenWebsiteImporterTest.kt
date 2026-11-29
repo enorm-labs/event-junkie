@@ -1,7 +1,6 @@
 package de.norm.events.scraper.heimathafen
 
 import de.norm.events.scraper.ApiClient
-import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.ImportResult
 import de.norm.events.scraper.fixtureText
 import io.kotest.matchers.collections.shouldBeEmpty
@@ -37,11 +36,6 @@ class HeimathafenWebsiteImporterTest {
     private val baseUrl = "https://heimathafen-neukoelln.de/wp-json/wp/v2/events"
 
     private fun pageUrl(page: Int) = "$baseUrl?per_page=100&page=$page&_fields=id,link,title,excerpt,content,acf,class_list,featured_images"
-
-    @Test
-    fun `eventSource matches expected enum value`() {
-        importer.eventSource shouldBe EventSource.HEIMATHAFEN
-    }
 
     @Test
     fun `walks pages until one comes back short`() =

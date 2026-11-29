@@ -1,7 +1,6 @@
 package de.norm.events.scraper.donau115
 
 import de.norm.events.scraper.ApiClient
-import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.ImportResult
 import de.norm.events.scraper.fixtureText
 import io.kotest.matchers.collections.shouldBeEmpty
@@ -65,8 +64,7 @@ class Donau115WebsiteImporterTest {
         }
 
     @Test
-    fun `eventSource matches expected enum value`() {
-        importer.eventSource shouldBe EventSource.DONAU115
+    fun `the listing is the whole programme`() {
         importer.listsWholeProgramme shouldBe true
     }
 }

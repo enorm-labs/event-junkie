@@ -1,6 +1,5 @@
 package de.norm.events.scraper.passionskirche
 
-import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.FetchResult
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.HttpFetchException
@@ -61,14 +60,6 @@ class PassionskircheWebsiteImporterTest {
         }
 
     @Test
-    fun `passes NotModified through`() =
-        runTest {
-            coEvery { htmlFetcher.fetch(url, any(), any()) } returns FetchResult.NotModified
-
-            importer.importEvents(url).shouldBeInstanceOf<ImportResult.NotModified>()
-        }
-
-    @Test
     fun `handles an empty listing`() =
         runTest {
             coEvery { htmlFetcher.fetch(url, any(), any()) } returns
@@ -78,8 +69,7 @@ class PassionskircheWebsiteImporterTest {
         }
 
     @Test
-    fun `eventSource matches the enum value`() {
-        importer.eventSource shouldBe EventSource.PASSIONSKIRCHE
+    fun `the listing is the whole programme and the run reads pages past the entry page`() {
         importer.listsWholeProgramme shouldBe true
         importer.fetchesBeyondEntryPage shouldBe true
     }

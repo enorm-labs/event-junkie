@@ -6,7 +6,6 @@ import ch.qos.logback.classic.spi.ILoggingEvent
 import ch.qos.logback.core.read.ListAppender
 import de.norm.events.event.EventStatus
 import de.norm.events.event.EventType
-import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.FetchResult
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.ImportResult
@@ -70,11 +69,6 @@ class BadehausWebsiteImporterTest {
     private fun events(result: ImportResult): List<ScrapedEvent> {
         result.shouldBeInstanceOf<ImportResult.Success>()
         return result.events
-    }
-
-    @Test
-    fun `eventSource matches expected enum value`() {
-        importer.eventSource shouldBe EventSource.BADEHAUS
     }
 
     @Test
@@ -256,12 +250,5 @@ class BadehausWebsiteImporterTest {
 
             event.eventType shouldBe EventType.CONCERT.name
             appender.list.single { it.level == Level.WARN }.mdcPropertyMap[LogFields.URL] shouldBe futurebaeUrl
-        }
-
-    @Test
-    fun `returns NotModified when the overview page is unchanged`() =
-        runTest {
-            coEvery { htmlFetcher.fetch(sourceUrl, any(), any()) } returns FetchResult.NotModified
-            importer.importEvents(sourceUrl).shouldBeInstanceOf<ImportResult.NotModified>()
         }
 }

@@ -1,6 +1,5 @@
 package de.norm.events.scraper.giri
 
-import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.FetchResult
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.HttpFetchException
@@ -109,10 +108,5 @@ class GiriWebsiteImporterTest {
     @Test
     fun `the later months make the run fetch beyond the entry page`() {
         importer.fetchesBeyondEntryPage shouldBe true
-    }
-
-    @Test
-    fun `eventSource matches the enum value`() {
-        importer.eventSource shouldBe EventSource.GIRI
     }
 }

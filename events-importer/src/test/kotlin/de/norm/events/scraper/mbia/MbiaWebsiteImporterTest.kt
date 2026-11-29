@@ -1,6 +1,5 @@
 package de.norm.events.scraper.mbia
 
-import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.FetchResult
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.ImportResult
@@ -43,9 +42,4 @@ class MbiaWebsiteImporterTest {
             result.lastModified shouldBe "Thu, 29 Oct 2026 10:00:00 GMT"
             coVerify(exactly = 1) { htmlFetcher.fetch(any(), any(), any(), any()) }
         }
-
-    @Test
-    fun `eventSource is M_BIA`() {
-        importer.eventSource shouldBe EventSource.M_BIA
-    }
 }

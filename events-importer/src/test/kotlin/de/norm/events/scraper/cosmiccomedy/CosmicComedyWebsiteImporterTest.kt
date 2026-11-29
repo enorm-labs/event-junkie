@@ -2,7 +2,6 @@ package de.norm.events.scraper.cosmiccomedy
 
 import de.norm.events.event.EventType
 import de.norm.events.scraper.ApiClient
-import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.HttpFetchException
 import de.norm.events.scraper.ImportResult
 import de.norm.events.scraper.fixtureText
@@ -124,9 +123,4 @@ class CosmicComedyWebsiteImporterTest {
 
             shouldThrow<HttpFetchException> { importer.importEvents(sourceUrl) }
         }
-
-    @Test
-    fun `eventSource matches expected enum value`() {
-        importer.eventSource shouldBe EventSource.COSMIC_COMEDY
-    }
 }

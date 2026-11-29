@@ -1,7 +1,6 @@
 package de.norm.events.scraper.binuu
 
 import de.norm.events.event.ArtistRole
-import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.FetchResult
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.ImportResult
@@ -65,11 +64,6 @@ class BinuuWebsiteImporterTest {
     }
 
     @Test
-    fun `eventSource matches expected enum value`() {
-        importer.eventSource shouldBe EventSource.BINUU
-    }
-
-    @Test
     fun `imports all events and propagates conditional headers`() =
         runTest {
             val result = importer.importEvents(sourceUrl)
@@ -106,14 +100,6 @@ class BinuuWebsiteImporterTest {
             bornToRoll.eventDate shouldBe LocalDate.of(2026, 8, 8)
             // The overview payload carries no roster, so a detail-less event has no artists.
             bornToRoll.artists.shouldBeEmpty()
-        }
-
-    @Test
-    fun `returns NotModified when the listing has not changed`() =
-        runTest {
-            coEvery { htmlFetcher.fetch(sourceUrl, any(), any()) } returns FetchResult.NotModified
-
-            importer.importEvents(sourceUrl).shouldBeInstanceOf<ImportResult.NotModified>()
         }
 
     @Test

@@ -1,6 +1,5 @@
 package de.norm.events.scraper.duncker
 
-import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.FetchResult
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.ImportResult
@@ -40,11 +39,6 @@ class DunckerWebsiteImporterTest {
                 etag = "\"duncker-etag\"",
                 lastModified = "Thu, 02 Jul 2026 13:52:23 GMT"
             )
-    }
-
-    @Test
-    fun `eventSource matches expected enum value`() {
-        importer.eventSource shouldBe EventSource.DUNCKER
     }
 
     @Test

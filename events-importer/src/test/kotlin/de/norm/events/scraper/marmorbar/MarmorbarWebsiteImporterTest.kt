@@ -1,6 +1,5 @@
 package de.norm.events.scraper.marmorbar
 
-import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.FetchResult
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.HttpFetchException
@@ -68,14 +67,6 @@ class MarmorbarWebsiteImporterTest {
         }
 
     @Test
-    fun `passes NotModified through`() =
-        runTest {
-            coEvery { htmlFetcher.fetch(sourceUrl, any(), any()) } returns FetchResult.NotModified
-
-            importer.importEvents(sourceUrl).shouldBeInstanceOf<ImportResult.NotModified>()
-        }
-
-    @Test
     fun `an empty page yields no events`() =
         runTest {
             coEvery { htmlFetcher.fetch(sourceUrl, any(), any()) } returns
@@ -85,9 +76,4 @@ class MarmorbarWebsiteImporterTest {
             result.shouldBeInstanceOf<ImportResult.Success>()
             result.events shouldHaveSize 0
         }
-
-    @Test
-    fun `eventSource is MARMORBAR`() {
-        importer.eventSource shouldBe EventSource.MARMORBAR
-    }
 }

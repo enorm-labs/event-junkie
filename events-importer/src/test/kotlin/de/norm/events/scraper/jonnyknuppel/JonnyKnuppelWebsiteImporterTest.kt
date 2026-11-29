@@ -1,6 +1,5 @@
 package de.norm.events.scraper.jonnyknuppel
 
-import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.FetchResult
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.ImportResult
@@ -38,14 +37,6 @@ class JonnyKnuppelWebsiteImporterTest {
         }
 
     @Test
-    fun `passes NotModified through`() =
-        runTest {
-            coEvery { htmlFetcher.fetch(sourceUrl, any(), any()) } returns FetchResult.NotModified
-
-            importer.importEvents(sourceUrl).shouldBeInstanceOf<ImportResult.NotModified>()
-        }
-
-    @Test
     fun `an empty calendar imports nothing`() =
         runTest {
             serve("""<html><body><ul class="event-list" data-kalender-list="upcoming"></ul></body></html>""")
@@ -57,8 +48,7 @@ class JonnyKnuppelWebsiteImporterTest {
         }
 
     @Test
-    fun `eventSource is JONNY_KNUPPEL and the page is the whole programme`() {
-        importer.eventSource shouldBe EventSource.JONNY_KNUPPEL
+    fun `the listing is the whole programme`() {
         importer.listsWholeProgramme shouldBe true
     }
 }

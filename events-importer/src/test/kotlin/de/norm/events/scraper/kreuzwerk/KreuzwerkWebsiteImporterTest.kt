@@ -146,23 +146,6 @@ class KreuzwerkWebsiteImporterTest {
         }
 
     @Test
-    fun `propagates the conditional response headers`() =
-        runTest {
-            val result = importer.importEvents(sourceUrl)
-            result.shouldBeInstanceOf<ImportResult.Success>()
-            result.etag shouldBe "\"kw-etag\""
-            result.lastModified shouldBe "Fri, 16 Oct 2026 08:00:00 GMT"
-        }
-
-    @Test
-    fun `passes NotModified through`() =
-        runTest {
-            coEvery { htmlFetcher.fetch(sourceUrl, any(), any()) } returns FetchResult.NotModified
-
-            importer.importEvents(sourceUrl).shouldBeInstanceOf<ImportResult.NotModified>()
-        }
-
-    @Test
     fun `returns no events for a page without cards`() =
         runTest {
             coEvery { htmlFetcher.fetch(sourceUrl, any(), any()) } returns

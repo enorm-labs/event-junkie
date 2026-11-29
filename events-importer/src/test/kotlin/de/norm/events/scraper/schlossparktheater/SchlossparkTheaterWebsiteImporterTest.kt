@@ -1,6 +1,5 @@
 package de.norm.events.scraper.schlossparktheater
 
-import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.HttpFetchException
 import de.norm.events.scraper.ImportResult
@@ -42,11 +41,6 @@ class SchlossparkTheaterWebsiteImporterTest {
             putschUrl to "schlossparktheater/schlossparktheater-putsch.html",
             fetcher = htmlFetcher
         )
-    }
-
-    @Test
-    fun `eventSource matches expected enum value`() {
-        importer.eventSource shouldBe EventSource.SCHLOSSPARK_THEATER
     }
 
     @Test

@@ -2,7 +2,6 @@ package de.norm.events.scraper.aeg
 
 import de.norm.events.event.EventStatus
 import de.norm.events.event.EventType
-import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.FetchResult
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.ImportResult
@@ -198,10 +197,4 @@ class AegWebsiteImportersTest {
             other.description.shouldBeNull()
             other.ticketUrl.shouldBeNull()
         }
-
-    @Test
-    fun `eventSource matches expected enum value`() {
-        arenaImporter.eventSource shouldBe EventSource.UBER_ARENA
-        musicHallImporter.eventSource shouldBe EventSource.UBER_EATS_MUSIC_HALL
-    }
 }

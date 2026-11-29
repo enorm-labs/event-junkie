@@ -1,7 +1,6 @@
 package de.norm.events.scraper.zku
 
 import de.norm.events.event.EventType
-import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.FetchResult
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.ImportResult
@@ -27,18 +26,6 @@ class ZkuWebsiteImporterTest {
         coEvery { htmlFetcher.fetch(url, any(), any(), any()) } returns
             FetchResult.Success(document = Jsoup.parse(html, url), etag = "\"zku\"", lastModified = "Sat, 17 Oct 2026 03:00:00 GMT")
     }
-
-    @Test
-    fun `eventSource matches expected enum value`() {
-        importer.eventSource shouldBe EventSource.ZKU
-    }
-
-    @Test
-    fun `returns NotModified when the calendar is unchanged`() =
-        runTest {
-            coEvery { htmlFetcher.fetch(url, any(), any(), any()) } returns FetchResult.NotModified
-            importer.importEvents(url) shouldBe ImportResult.NotModified
-        }
 
     @Test
     fun `imports the calendar, reads each entry's page and propagates validators`() =

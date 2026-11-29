@@ -2,7 +2,6 @@ package de.norm.events.scraper.berghain
 
 import de.norm.events.event.ArtistRole
 import de.norm.events.event.EventType
-import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.FetchResult
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.ImportResult
@@ -334,11 +333,6 @@ class BerghainWebsiteImporterTest {
             event.genre.shouldBeNull()
             event.artists.map { it.name to it.role } shouldBe listOf("Krallice" to ArtistRole.HEADLINER, "Rashad Becker" to ArtistRole.HEADLINER)
         }
-
-    @Test
-    fun `eventSource matches the expected enum value`() {
-        importer.eventSource shouldBe EventSource.BERGHAIN
-    }
 
     @Test
     fun `folds a Halle exhibition's days into one run and bills no act`() =

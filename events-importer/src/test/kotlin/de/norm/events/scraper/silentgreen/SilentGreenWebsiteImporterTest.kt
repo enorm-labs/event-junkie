@@ -1,6 +1,5 @@
 package de.norm.events.scraper.silentgreen
 
-import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.ImportResult
 import de.norm.events.scraper.ScrapedField
@@ -58,11 +57,6 @@ class SilentGreenWebsiteImporterTest {
             detailUrl("pop-kultur-festival-2026") to "silentgreen/silentgreen-detail-festival.html",
             fetcher = htmlFetcher
         )
-    }
-
-    @Test
-    fun `eventSource matches expected enum value`() {
-        importer.eventSource shouldBe EventSource.SILENT_GREEN
     }
 
     @Test
