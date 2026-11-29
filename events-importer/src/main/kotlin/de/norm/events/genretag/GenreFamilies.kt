@@ -261,6 +261,7 @@ private val GENRE_FAMILIES: Map<String, GenreFamily> =
         "blues" to JAZZ_BLUES,
         "fusion" to JAZZ_BLUES,
         "swing" to JAZZ_BLUES,
+        "ragtime" to JAZZ_BLUES,
         "brass" to JAZZ_BLUES,
         // Folk & Songwriter
         "folk" to FOLK,
