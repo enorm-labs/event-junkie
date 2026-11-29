@@ -203,7 +203,8 @@ class PeterEdelOverviewPageScraperTest {
     fun `marks the date a show left as postponed and strips the marker`() {
         // Event 13421: the venue keeps the 22.11. box beside the new 29.11. one (event 13422).
         val main =
-            "<h3>SONNTAGSSCHÖN [Achtung: Terminverschiebung!]</h3><p>Terminverschiebung auf 29.11.2026! Indie &amp; Wave Tanzcafé - mit DJ Iron Henning</p>" +
+            "<h3>SONNTAGSSCHÖN [Achtung: Terminverschiebung!]</h3>" +
+                "<p><strong>Terminverschiebung auf 29.11.2026!<br />Indie &amp; Wave Tanzcafé - mit DJ Iron Henning</strong></p>" +
                 "<div class=\"text-block\"><div class=\"text-container\">Es ist wieder soweit!</div></div><p>Beginn &amp; Einlass: 16:00 Uhr</p>"
         val left = scraper.scrape(grid("November 2026", "SO | 22.11.", main), baseUrl).single()
         left.status shouldBe "POSTPONED"
@@ -218,7 +219,8 @@ class PeterEdelOverviewPageScraperTest {
     fun `reads the styles a dance café names`() {
         // Events 13421 and 13422.
         val main =
-            "<h3>SONNTAGSSCHÖN</h3><p>Terminverschiebung vom 22.11.2026 auf den 29.11.2026! Indie &amp; Wave Tanzcafé - mit DJ Iron Henning</p>" +
+            "<h3>SONNTAGSSCHÖN</h3>" +
+                "<p><strong>Terminverschiebung vom 22.11.2026 auf den 29.11.2026!<br />Indie &amp; Wave Tanzcafé - mit DJ Iron Henning</strong></p>" +
                 "<div class=\"text-block\"><div class=\"text-container\">Es ist wieder soweit!</div></div><p>Beginn &amp; Einlass: 16:00 Uhr</p>"
         val event = scraper.scrape(grid("November 2026", "SO | 29.11.", main), baseUrl).single()
         event.status shouldBe "SCHEDULED"

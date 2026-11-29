@@ -17,6 +17,7 @@ import de.norm.events.scraper.childrensShowPhrase
 import de.norm.events.scraper.cleanEventTitle
 import de.norm.events.scraper.dashedQuotedShowActs
 import de.norm.events.scraper.dateTitleId
+import de.norm.events.scraper.descriptionText
 import de.norm.events.scraper.extractSupportFromSubtitle
 import de.norm.events.scraper.forChildrenIf
 import de.norm.events.scraper.inferUnmarkedTitleType
@@ -34,6 +35,7 @@ import de.norm.events.scraper.parseTime
 import de.norm.events.scraper.parseTitleStatus
 import de.norm.events.scraper.peteredel.PeterEdelOverviewPageScraper.Companion.DESCRIPTION_CUES
 import de.norm.events.scraper.peteredel.PeterEdelOverviewPageScraper.Companion.VENUE_FORMAT_KEYWORDS
+import de.norm.events.scraper.peteredel.PeterEdelOverviewPageScraper.Companion.bookingNoteAndSubtitle
 import de.norm.events.scraper.resolveUrl
 import de.norm.events.scraper.splitSupportActs
 import de.norm.events.scraper.stripArtistSuffix
@@ -96,7 +98,8 @@ import java.time.LocalTime
  * only where a support billing confirms one, so "Tanztee im PETER EDEL" is not an artist. A quoted show after a dash confirms
  * one too, `FIL - "Lieder of the world"`: the act is the part before it ([dashedQuotedShowActs]). A concert has three
  * more confirmations ([concertActNames]): a `- mit <name>` tail, a tour, and a quoted work in the subtitle.
- * A `ZUSATZSHOW!` line in the subtitle slot is a booking note and goes to [ScrapedEvent.statusNote]. Seating
+ * A booking note in the subtitle slot (`ZUSATZSHOW!`, `Terminverschiebung …`, `Hinweis: … verschoben …`, a leading
+ * `+++ … +++`) goes to [ScrapedEvent.statusNote], and the rest of the paragraph stays the subtitle ([bookingNoteAndSubtitle]). Seating
  * badges ("Bestuhlt", "Freie Platzwahl") are dropped on purpose: seating is not part of the event model.
  *
  * @see PETER_EDEL_LIMITATIONS for what the venue does not publish.
@@ -228,9 +231,7 @@ class PeterEdelOverviewPageScraper {
             return null
         }
 
-        val subtitleLine = subtitleOf(main)
-        val extraShowNote = subtitleLine?.takeIf { EXTRA_SHOW_NOTE.containsMatchIn(it) }
-        val subtitle = subtitleLine.takeIf { extraShowNote == null }
+        val (bookingNote, subtitle) = bookingNoteAndSubtitle(subtitleLines(main))
         val support = extractSupportFromSubtitle(subtitle)
         val info = infoParagraph(main)?.text().orEmpty()
         if (isClosedToPublic(info) || isClosedToPublic(ticketColumn?.text())) {
@@ -267,7 +268,7 @@ class PeterEdelOverviewPageScraper {
                 ticketColumn?.text()?.contains(SOLD_OUT_MARKER, ignoreCase = true) == true ||
                     cleanedTitle.soldOut,
             status = resolveStatus(rawTitle, ticketColumn),
-            statusNote = extraShowNote,
+            statusNote = bookingNote,
             promoters = promotersOf(info),
             artists = actsOf(title, subtitle, support, eventType)
         ).forChildrenIf(childrensShowPhrase(title, subtitle))
@@ -286,17 +287,18 @@ class PeterEdelOverviewPageScraper {
     }
 
     /**
-     * The subtitle line between the title and the description block: a support billing
-     * ("Support: Sian Able"), a tour name or the format ("Lesung"). `null` when absent, in which
-     * case the first paragraph is the info line.
+     * The `<br>`-separated lines of the paragraph between the title and the description block: a support billing
+     * ("Support: Sian Able"), a tour name or the format ("Lesung"), maybe after a booking note. Empty when absent, in
+     * which case the first paragraph is the info line.
      */
-    private fun subtitleOf(main: Element): String? =
+    private fun subtitleLines(main: Element): List<String> =
         main
             .children()
             .takeWhile { !it.hasClass("text-block") }
             .firstOrNull { it.tagName() == "p" }
-            ?.text()
-            ?.blankToNull()
+            ?.descriptionText()
+            ?.lines()
+            .orEmpty()
 
     /** The paragraph after the description block carrying times, prices and promoter. */
     private fun infoParagraph(main: Element): Element? =
@@ -389,10 +391,18 @@ class PeterEdelOverviewPageScraper {
         private val TANZCAFE_STYLE = Regex("""([\p{L}&/,\s-]+?)\s+Tanzcaf(?:é|e)(?!\p{L})""", RegexOption.IGNORE_CASE)
 
         /**
-         * A subtitle line that announces an extra date (`ZUSATZSHOW!`, `Zusatzshow am 20.02.2027 - Tickets jetzt
-         * erhältlich!`). It is a note about the booking, so it goes to the status note and not to the subtitle.
+         * A subtitle line that is a note about the booking, not a subtitle: an extra date (`ZUSATZSHOW!`, `Zusatzshow am
+         * 20.02.2027 - Tickets jetzt erhältlich!`), a move (`Terminverschiebung auf 29.11.2026!`, `Verschoben vom 08.12.2026
+         * auf 24.02.2027`) or a notice (`Hinweis: Veranstaltung verschoben auf 24.02.2027!`). Leading `+` and `*` are decoration.
          */
-        private val EXTRA_SHOW_NOTE = Regex("""^zusatz(?:show|konzert|termin)\b""", RegexOption.IGNORE_CASE)
+        private val BOOKING_NOTE =
+            Regex(
+                """^[+*\s]*(?:zusatz(?:show|konzert|termin)\b|terminverschiebung|hinweis\s*:)|\b(?:verschoben|verlegt)""",
+                RegexOption.IGNORE_CASE
+            )
+
+        /** A line that opens with a `+++ … +++` note, the subtitle after it: `+++ Zusatztermin … +++ Moderiert von Kai Suttner` (event 14768). */
+        private val LEADING_NOTE_SPAN = Regex("""^(\+{3}.+?\+{3})\s*(.*)$""")
 
         /** The German sold-out word the ticket column shows instead of a price. */
         private const val SOLD_OUT_MARKER = "ausverkauft"
@@ -467,6 +477,35 @@ class PeterEdelOverviewPageScraper {
                 ?.split(',')
                 ?.mapNotNull { it.trim().blankToNull() }
                 .orEmpty()
+
+        /**
+         * The (booking note, subtitle) pair from the subtitle paragraph's [lines]: a [LEADING_NOTE_SPAN] or a [BOOKING_NOTE] line
+         * goes to the note, the rest to the subtitle. Several of either are joined with a space; `null` for none.
+         */
+        fun bookingNoteAndSubtitle(lines: List<String>): Pair<String?, String?> {
+            val notes = mutableListOf<String>()
+            val rest = mutableListOf<String>()
+            for (line in lines) {
+                val span = LEADING_NOTE_SPAN.find(line)
+                when {
+                    span != null -> {
+                        notes += span.groupValues[1]
+                        rest += span.groupValues[2]
+                    }
+
+                    BOOKING_NOTE.containsMatchIn(line) -> {
+                        notes += line
+                    }
+
+                    else -> {
+                        rest += line
+                    }
+                }
+            }
+            return notes.joined() to rest.joined()
+        }
+
+        private fun List<String>.joined(): String? = mapNotNull { it.trim().blankToNull() }.joinToString(" ").blankToNull()
 
         /** The known genres among the styles before `Tanzcafé` ([TANZCAFE_STYLE]), or `null`. */
         fun danceCafeGenre(subtitle: String?): String? = knownGenresInStyleTail(subtitle?.let { TANZCAFE_STYLE.find(it) }?.groupValues?.get(1))
