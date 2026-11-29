@@ -151,15 +151,15 @@ is the map and the traps.
 - `nginx-advisory-reminder.yml` (#5514) — daily, when nginx.org lists an advisory against the nginx in the frontend's base image, which Trivy does not see.
   `scripts/nginx-advisories.py` compares, with the same exit contract. The title carries the pinned version, a later advisory is a comment, and closing the
   issue accepts the advisories it names. It reads the pin on `main`, not the deployed image.
-- `vendored-skill-reminder.yml` — when a skill under `.claude/skills/` with a `VENDORED.md` falls behind upstream. Same shape as `node-pin-reminder.yml`:
+- `vendored-skill-reminder.yml` — when a skill under `.agents/skills/` with a `VENDORED.md` falls behind upstream. Same shape as `node-pin-reminder.yml`:
   `scripts/upstream-vendored-skills.sh` compares, exit 2 alone fails the job, the title carries the pinned commit. **No pull request**: the update is a
   re-copy plus the gates, and a Renovate SHA bump would move `VENDORED.md` without the files.
 
-**Agent workloads** (#387) — six workflows, each driving one of this repository's prompts through `claude-code-action`, each opening a PR or a report and
+**Agent workloads** (#387) — six workflows, each driving one of this repository's skills through `claude-code-action`, each opening a PR or a report and
 never pushing to `main`. Decisions shared by all six:
 
-- **`--unattended` is a clause in each prompt**, not a hint: the "ask first" tier has nobody to ask, so unattended dismisses, files and rewrites nothing it
-  is not sure of. **`--allowedTools` is load-bearing** — the prompts carry no frontmatter, so without it the agent has no shell and reads the tree and does
+- **`--unattended` is a clause in each skill**, not a hint: the "ask first" tier has nobody to ask, so unattended dismisses, files and rewrites nothing it
+  is not sure of. **`--allowedTools` is load-bearing** — no skill declares `allowed-tools`, so without it the agent has no shell and reads the tree and does
   nothing. **`--tools` carries the same list**, because `--allowedTools` only skips the permission prompt: without `--tools` the agent
   keeps `Agent`, `WebFetch` and the rest, hands work to helpers, and ends its turn waiting for them (#2102). **`github_token` is never passed**, so the action
   authenticates as the Claude App: a PR pushed on `GITHUB_TOKEN` starts no check run and sits
@@ -281,7 +281,7 @@ Gradle wrapper; **`/update-dependencies`** is the deliberate sweep that knows wh
 
 ## Skills, commits, releases
 
-- **A skill is three files** — `.github/prompts/<name>.prompt.md`, one-line `@` pointers in `.claude/skills/` and `.claude/commands/`, a bullet in `AGENTS.md`
+- **A skill is one directory and one bullet** — `.agents/skills/<name>/SKILL.md` with `name` and `description` frontmatter, and a bullet in `AGENTS.md`
   § Project skills — and `scripts/skill-parity.sh` keeps them in step, because nothing else does.
 - **Conventional Commits** 1.0.0. `/open-pr` is the explicit go-ahead for the commit and push the "no unsolicited commits" rule withholds.
 - **Release notes** (`.github/release.yml`) group by the labels `label-pr.yml` applies, first category wins, so specific (`importer`, `dependencies`) precede

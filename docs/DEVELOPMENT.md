@@ -63,8 +63,8 @@ scripts/format-markdown.sh                # any .md change
 installs the JDK and Node versions, runs `npm ci` in both apps and installs the commit hooks. `operator` adds the cluster tools, the Keychain items, the key
 files and the SSH config. `/setup-machine` in Claude Code walks a new Mac through both tiers. On another system, follow the sections below by hand.
 
-The [GitHub CLI](https://cli.github.com/) is required, not optional. The agent prompts under [`.github/prompts/`](../.github/prompts) reach for it constantly.
-They open pull requests, file issues and read CI status. A vendored skill in [`.claude/skills/gh/`](../.claude/skills/gh/SKILL.md) documents how to drive it,
+The [GitHub CLI](https://cli.github.com/) is required, not optional. The agent skills under [`.agents/skills/`](../.agents/skills) reach for it constantly.
+They open pull requests, file issues and read CI status. A vendored skill in [`.agents/skills/gh/`](../.agents/skills/gh/SKILL.md) documents how to drive it,
 copied from [`cli/cli`](https://github.com/cli/cli/tree/trunk/skills/gh). That skill documents the flags, not the install. Without the binary it is a page of
 commands that all fail the same way.
 
@@ -134,7 +134,7 @@ repository. Third-party hook repositories would each need their own pinning.
 | `tofu-fmt`           | any `.tf` / `.tfvars` file. It rewrites in place, so a failure means "re-stage and commit again", not "go and fix something" |
 | `shellcheck-scripts` | any `.sh` under `infra/` or `scripts/`                                                                                       |
 | `shfmt`              | any `.sh` but the cloud-init scripts. Rewrites in place, with the style from `.editorconfig`                                 |
-| `skill-parity`       | anything under `.claude/skills/`, `.claude/commands/`, `.github/prompts/`, or `AGENTS.md`                                    |
+| `skill-parity`       | anything under `.agents/skills/`, the `.claude/skills` symlink, or `AGENTS.md`                                               |
 | `rules-parity`       | anything under `.claude/rules/`, `.github/instructions/`, or `AGENTS.md`                                                     |
 | `index-parity`       | anything under `scripts/`. The index in `scripts/README.md`, and every script's `--help`                                     |
 | `ruff-check`         | any `.py` file, with the root `ruff.toml`. The `ruff` on your `$PATH`; `validate-python.yml` pins the one that decides       |
@@ -404,7 +404,7 @@ see [AGENTS.md](../AGENTS.md) before editing them.
 Frontend checks are `npm run type-check`, `npm run lint`, `npm run test:unit`, `npm run test:e2e` and
 `npm run test:a11y` — see [events-frontend/README.md](../events-frontend/README.md).
 
-The full pre-PR sequence is a single skill: [`/verify`](../.github/prompts/verify.prompt.md).
+The full pre-PR sequence is a single skill: [`/verify`](../.agents/skills/verify/SKILL.md).
 
 ### Markdown formatting
 
@@ -591,7 +591,7 @@ scripts/k3d-rehearsal.sh all      # up → verify → import → chain → test 
 That is the whole loop, and it tears down even if something in the middle fails. The individual commands exist for
 when you want to keep the cluster and look at it: `up`, `verify`, `import`, `chain`, `test`, `status`, `down`.
 `scripts/k3d-rehearsal.sh --help` lists them. The agent-facing version is
-[`/k3d-rehearsal`](../.github/prompts/k3d-rehearsal.prompt.md).
+[`/k3d-rehearsal`](../.agents/skills/k3d-rehearsal/SKILL.md).
 
 The steps live in the script rather than here on purpose. Two copies of a sequence like this diverge, and the script is
 the one that gets run. What is worth knowing before you read it:
@@ -856,7 +856,7 @@ Versions are centralised in [`gradle.properties`](../gradle.properties), and plu
 [`settings.gradle.kts`](../settings.gradle.kts). Frontend dependencies are pinned exactly: `npm outdated`, then
 `npm update --save --save-exact`.
 
-There is a [`/update-dependencies`](../.github/prompts/update-dependencies.prompt.md) skill that does this safely across both.
+There is a [`/update-dependencies`](../.agents/skills/update-dependencies/SKILL.md) skill that does this safely across both.
 
 ### Updating the Gradle wrapper
 

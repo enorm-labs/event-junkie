@@ -122,12 +122,12 @@ carries a `beta` badge until `1.0.0`, because coverage is incomplete and some de
 ## Built with AI
 
 Most of the code in this repository was written by AI coding agents (primarily
-[Claude Code](https://claude.com/claude-code)), working from the prompts and skills in
-[`.github/prompts/`](./.github/prompts) and the conventions in [AGENTS.md](./AGENTS.md).
+[Claude Code](https://claude.com/claude-code)), working from the skills in
+[`.agents/skills/`](./.agents/skills) and the conventions in [AGENTS.md](./AGENTS.md).
 
-Two third-party skills are vendored into [`.claude/skills/`](./.claude/skills) rather than left to each contributor's global install:
-[`gh`](./.claude/skills/gh/SKILL.md) from [`cli/cli`](https://github.com/cli/cli/tree/trunk/skills/gh), for driving the GitHub CLI, and
-[`asd-ste100`](./.claude/skills/asd-ste100/SKILL.md), for the Simplified Technical English the documentation is written in. Each carries a `VENDORED.md` with
+Two third-party skills are vendored into [`.agents/skills/`](./.agents/skills) rather than left to each contributor's global install:
+[`gh`](./.agents/skills/gh/SKILL.md) from [`cli/cli`](https://github.com/cli/cli/tree/trunk/skills/gh), for driving the GitHub CLI, and
+[`asd-ste100`](./.agents/skills/asd-ste100/SKILL.md), for the Simplified Technical English the documentation is written in. Each carries a `VENDORED.md` with
 its upstream commit and the command that refreshes it.
 
 The vision, the product ideas, the architecture decisions and the priorities are mine. The agents implement against them; every change goes through review
@@ -149,7 +149,7 @@ git clone git@github.com:enorm-labs/event-junkie.git
 cd event-junkie
 
 scripts/setup-mac.sh contributor          # macOS: the tools, the JDK, Node and the commit hooks
-gh auth login -s project                  # the agent prompts drive GitHub and the project board through it
+gh auth login -s project                  # the agent skills drive GitHub and the project board through it
 ./gradlew clean build                     # compile, test, lint, coverage
 ```
 

@@ -76,14 +76,13 @@ repos:
         files: ^events-importer/src/main/resources/db/migration/.*\.sql$
         pass_filenames: true
 
-      # `.claude/skills/` and `.claude/commands/` are parallel trees of `@` pointers and nothing
-      # joins them, so a skill added to one and not the other is silently absent from the other —
-      # no error, the command simply is not there. Runs on any of the three copies moving.
+      # A skill whose frontmatter is wrong, or that AGENTS.md does not list, fails no build: an agent
+      # just skips it. Runs when a skill, the Claude symlink or the list moves.
       - id: skill-parity
-        name: skill and command parity
+        name: skill parity
         entry: scripts/skill-parity.sh
         language: system
-        files: ^(\.claude/(skills|commands)/|\.github/prompts/|AGENTS\.md$)
+        files: ^(\.agents/skills/|\.claude/skills$|AGENTS\.md$)
         pass_filenames: false
 
       - id: rules-parity
@@ -98,7 +97,7 @@ repos:
         name: product scope parity
         entry: scripts/scope-parity.sh
         language: system
-        files: ^(\.github/workflows/label-pr\.yml|scripts/(version|release-highlights|scope-parity)\.sh|\.github/prompts/(release-highlights|commit-message|squash-commit-message)\.prompt\.md|\.github/instructions/ci-cd\.instructions\.md|docs/ops/RELEASING\.md|CONTRIBUTING\.md)$
+        files: ^(\.github/workflows/label-pr\.yml|scripts/(version|release-highlights|scope-parity)\.sh|\.agents/skills/(release-highlights|commit-message|squash-commit-message)/SKILL\.md|\.github/instructions/ci-cd\.instructions\.md|docs/ops/RELEASING\.md|CONTRIBUTING\.md)$
         pass_filenames: false
 
       # The status counts in EVENT_DATA_SOURCES.md, which every importer PR moves by hand.

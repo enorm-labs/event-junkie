@@ -1,4 +1,4 @@
-# Opens an issue when a vendored skill under .claude/skills/ falls behind upstream, and never opens a
+# Opens an issue when a vendored skill under .agents/skills/ falls behind upstream, and never opens a
 # pull request. `gh` and `asd-ste100` are copies of third-party repositories that no manifest declares,
 # so neither Dependabot nor Renovate sees them (ADR-024); both had drifted by 20 and 82 commits before
 # anything looked.
@@ -99,7 +99,7 @@ jobs:
                   'The numbers below were true when this issue opened; ' +
                   `[\`scripts/upstream-vendored-skills.sh\`](${blob}/scripts/upstream-vendored-skills.sh) answers for today.`,
                 '',
-                `**\`.claude/skills/${skill.name}\` is pinned to \`${skill.pinned.slice(0, 8)}\`. Upstream is at ` +
+                `**\`.agents/skills/${skill.name}\` is pinned to \`${skill.pinned.slice(0, 8)}\`. Upstream is at ` +
                   `\`${skill.latest.slice(0, 8)}\` (${skill.latestDate.slice(0, 10)}), ${skill.behind} commits later.**`,
                 '',
                 `Upstream: ${skill.upstream} · [what changed](${skill.compare})`,

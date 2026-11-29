@@ -386,4 +386,4 @@ The `--no-daemon` run has a JVM of its own. Do not use `./gradlew --stop`: it st
 
 **Fix:** The secondary limiter, which governs writes, and it blocks for most of an hour. Batch the writes next time: `scripts/issue-board.sh batch`.
 
-**Why:** [the new-issue prompt](../../.github/prompts/new-issue.prompt.md), step 6.
+**Why:** [the new-issue prompt](../../.agents/skills/new-issue/SKILL.md), step 6.

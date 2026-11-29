@@ -6,7 +6,7 @@
 
 **A script rather than hand-edited files, so the adaptation survives a refresh.** Upstream keeps
 changing and the edits below are mechanical; written down they are a re-run, and hand-applied they
-are archaeology. Same reasoning as the `VENDORED.md` files under `.claude/skills/`, which record the
+are archaeology. Same reasoning as the `VENDORED.md` files under `.agents/skills/`, which record the
 upstream commit and the command that refreshes it. `VENDORED.md` beside this script holds both, and
 says which upstream dashboards are deliberately not here.
 

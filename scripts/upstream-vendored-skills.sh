@@ -2,7 +2,7 @@
 #
 # upstream-vendored-skills.sh — are the vendored skills behind upstream, right now?
 #
-# `gh` and `asd-ste100` under .claude/skills/ are copies of third-party repositories. No manifest
+# `gh` and `asd-ste100` under .agents/skills/ are copies of third-party repositories. No manifest
 # declares them, so neither Dependabot nor Renovate sees them (ADR-024).
 #
 # Usage:
@@ -26,7 +26,7 @@
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-SKILLS="$REPO_ROOT/.claude/skills"
+SKILLS="$REPO_ROOT/.agents/skills"
 
 JSON=0
 

@@ -1,20 +1,19 @@
 #!/usr/bin/env bash
 #
-# skill-parity.sh — every skill is a command, every command is a skill, and both point somewhere.
+# skill-parity.sh — every skill is a directory with a valid SKILL.md, every agent reaches it, and AGENTS.md lists it.
 #
 # Usage:
 #   scripts/skill-parity.sh          # exits 1 listing whatever is out of step
 #
 # Reaches no network and writes nothing.
 #
-# `.claude/skills/` and `.claude/commands/` are parallel trees of one-line `@` pointers into
-# `.github/prompts/`. Nothing connects them, so a skill added to one and not the other is simply
-# absent from the other — no error, no warning, the command just is not there. That is how
-# `/importer-smoke`, `/new-issue`, `/next-issue` and `/start-issue` went four releases as skills
-# with no command.
+# `.agents/skills/<name>/SKILL.md` is the only copy of a skill. Codex, Copilot, Cursor, Gemini CLI and
+# Junie read `.agents/skills/` directly; Claude Code reads only `.claude/skills/`, which is one
+# directory symlink onto it. A skill whose frontmatter `name` differs from its directory, or that has
+# no `description`, is skipped or mislisted by some agent without an error.
 #
-# The AGENTS.md list is checked in the same pass because it is the third copy, and the one a
-# contributor reads first.
+# The AGENTS.md list is checked in the same pass, because it is the copy a contributor reads first.
+# The vendored skills (the ones with a VENDORED.md) are not slash commands of ours and are not listed.
 #
 
 set -euo pipefail
@@ -36,76 +35,58 @@ note() {
     problems=1
 }
 
-names_in() { find "$1" -maxdepth 1 -name '*.md' -exec basename {} .md \; | sort; }
+# The value of one frontmatter key, quotes stripped; empty when the key is absent.
+frontmatter() {
+    awk -v key="$2" '
+        NR == 1 && $0 != "---" { exit }
+        NR > 1 && $0 == "---" { exit }
+        index($0, key ":") == 1 { v = substr($0, length(key) + 2); sub(/^ +/, "", v); gsub(/^"|"$/, "", v); print v; exit }
+    ' "$1"
+}
 
-skills="$(names_in .claude/skills)"
-commands="$(names_in .claude/commands)"
+if [ ! -L .claude/skills ]; then
+    note ".claude/skills is not a symlink — rm -rf .claude/skills && ln -s ../.agents/skills .claude/skills"
+elif [ "$(readlink .claude/skills)" != "../.agents/skills" ]; then
+    note ".claude/skills points at $(readlink .claude/skills), not ../.agents/skills"
+fi
 
-while read -r name; do
-    [ -z "$name" ] && continue
-    [ -f ".claude/commands/$name.md" ] || note "skill without a command: /$name — add .claude/commands/$name.md"
-done <<<"$skills"
+# The trees this layout replaced. Each one would make an agent list a skill twice, or an old copy.
+for gone in .claude/commands .github/prompts .github/skills; do
+    [ -e "$gone" ] && note "$gone exists; skills live only in .agents/skills/"
+done
 
-while read -r name; do
-    [ -z "$name" ] && continue
-    [ -f ".claude/skills/$name.md" ] || note "command without a skill: /$name — add .claude/skills/$name.md"
-done <<<"$commands"
-
-# A pointer is one `@relative/path` line and nothing else; anything else silently resolves to nothing.
-for pointer in .claude/skills/*.md .claude/commands/*.md; do
-    lines="$(grep -c . "$pointer" || true)"
-    target="$(head -1 "$pointer")"
-    case "$target" in
-        @*) ;;
-        *)
-            note "$pointer does not start with an @ pointer"
-            continue
-            ;;
-    esac
-    [ "$lines" = "1" ] || note "$pointer holds $lines non-blank lines; a pointer is exactly one"
-    resolved="$(dirname "$pointer")/${target#@}"
-    [ -f "$resolved" ] || note "$pointer points at ${target#@}, which does not exist"
+ours=""
+for dir in .agents/skills/*/; do
+    dir="${dir%/}"
+    name="$(basename "$dir")"
+    file="$dir/SKILL.md"
+    if [ ! -f "$file" ]; then
+        note "$dir has no SKILL.md"
+        continue
+    fi
+    [ "$(frontmatter "$file" name)" = "$name" ] || note "$file: frontmatter name is not '$name'"
+    [ -n "$(frontmatter "$file" description)" ] || note "$file: no frontmatter description"
+    [ -f "$dir/VENDORED.md" ] || ours="$ours$name"$'\n'
 done
 
 # AGENTS.md lists each one as a `- `/name`` bullet, optionally followed by arguments.
 while read -r name; do
     [ -z "$name" ] && continue
     grep -qE "^- \`/${name}[\` ]" AGENTS.md || note "/$name is not listed in AGENTS.md § Project skills"
-done <<<"$skills"
+done <<<"$ours"
 
 # A here-string rather than a pipe: `note` has to reach `problems`, and a pipeline is a subshell.
 listed="$(grep -oE '^- `/[a-z][a-z0-9-]*' AGENTS.md | sed 's/^- `\///' | sort -u)"
 while read -r name; do
     [ -z "$name" ] && continue
-    [ -f ".claude/skills/$name.md" ] || note "AGENTS.md lists /$name, which is not a skill"
+    [ -f ".agents/skills/$name/SKILL.md" ] || note "AGENTS.md lists /$name, which is not a skill"
 done <<<"$listed"
-
-# Directory skills are not slash commands, so `-maxdepth 1` above leaves them out; `.github/skills/`
-# carries one resolving symlink each. `-e` follows a link, so a dangling one needs the `-L` beside it.
-for skill in .claude/skills/*/; do
-    target="${skill%/}"
-    link=".github/skills/$(basename "$target")"
-    [ -f "$skill/SKILL.md" ] || note "$target has no SKILL.md"
-    [ -e "$link" ] || [ -L "$link" ] || note "directory skill $target is not in .github/skills — add: ln -s ../../$target $link"
-done
-
-for link in .github/skills/*; do
-    [ -e "$link" ] || [ -L "$link" ] || continue
-    name="$(basename "$link")"
-    if [ ! -L "$link" ]; then
-        note "$link is a copy; it has to be a symlink into .claude/skills/, so there is one file"
-    elif [ "$(readlink "$link")" != "../../.claude/skills/$name" ]; then
-        note "$link points at $(readlink "$link"), not ../../.claude/skills/$name"
-    elif [ ! -f ".claude/skills/$name/SKILL.md" ]; then
-        note "$link resolves to nothing with a SKILL.md under .claude/skills/"
-    fi
-done
 
 if [ "$problems" -ne 0 ]; then
     echo >&2
-    echo "Skills, commands and AGENTS.md disagree. See AGENTS.md § Project skills." >&2
+    echo "Skills and AGENTS.md disagree. See AGENTS.md § Project skills." >&2
     exit 1
 fi
 
-printf 'Skills and commands agree: %s each, every pointer resolves, all listed in AGENTS.md.\n' \
-    "$(echo "$skills" | grep -c .)"
+printf 'Skills agree: %s of ours, each with a name and a description, all listed in AGENTS.md; .claude/skills links to .agents/skills.\n' \
+    "$(echo "$ours" | grep -c .)"

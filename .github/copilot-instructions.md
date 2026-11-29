@@ -13,7 +13,7 @@ Conventions that apply to one kind of file rather than to everything live in [`.
 own `applyTo` globs. Copilot loads them for matching files by itself; the same files are what Claude Code reads through `.claude/rules/`, so there is one copy
 of each rule and not two.
 
-Two third-party skills are available at [`.github/skills/`](skills), each a symlink into `.claude/skills/` — again one copy, reachable by both names:
+Every skill is under [`.agents/skills/`](../.agents/skills), which Copilot reads directly. Two of them are third-party:
 
 - `gh` — how to drive the GitHub CLI: `--json`/`--jq`, the limits that truncate a list silently, `-R`, search versus list, when to drop to `gh api`. What it
   does **not** cover is this repository's own `gh` scars; those are in [`AGENTS.md`](../AGENTS.md) § Automating GitHub with `gh`.

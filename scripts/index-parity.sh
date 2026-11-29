@@ -87,7 +87,7 @@ done <<<"$named"
 while read -r ref; do
     [ -z "$ref" ] && continue
     [ -f "$ref" ] || note "the tree references $ref, which does not exist — run: git grep -n '$ref'"
-done <<<"$(git ls-files -z -- . ':!.claude/skills/asd-ste100' ':!.claude/skills/gh' | xargs -0 grep -IohsE '(^|[^A-Za-z0-9_/.-])scripts/[A-Za-z0-9_.-]+\.(sh|py)' |
+done <<<"$(git ls-files -z -- . ':!.agents/skills/asd-ste100' ':!.agents/skills/gh' | xargs -0 grep -IohsE '(^|[^A-Za-z0-9_/.-])scripts/[A-Za-z0-9_.-]+\.(sh|py)' |
     sed -E 's/^[^s]*scripts\//scripts\//' | sort -u)"
 
 # --- 4. every script answers --help --------------------------------------------------------------

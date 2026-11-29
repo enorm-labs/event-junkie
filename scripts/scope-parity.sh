@@ -64,9 +64,9 @@ compare scripts/release-highlights.sh "$(shell_list scripts/release-highlights.s
 # shellcheck disable=SC2016 # the backticks are Markdown code spans, not a substitution
 rendered="$(printf '%s\n' "$canonical" | sed 's/.*/`&`/' | paste -sd, - | sed 's/,/, /g')"
 for file in \
-    .github/prompts/release-highlights.prompt.md \
-    .github/prompts/commit-message.prompt.md \
-    .github/prompts/squash-commit-message.prompt.md \
+    .agents/skills/release-highlights/SKILL.md \
+    .agents/skills/commit-message/SKILL.md \
+    .agents/skills/squash-commit-message/SKILL.md \
     .github/instructions/ci-cd.instructions.md \
     docs/ops/RELEASING.md \
     CONTRIBUTING.md; do

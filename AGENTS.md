@@ -89,7 +89,7 @@ local `CLAUDE.md` holding just `@AGENTS.md`.
 - **No unsolicited git commits, pushes or rebases.** Only when the user asks.
 - **Amend by default on a feature branch, and land one commit.** Once the branch carries a commit of yours, the next change amends it; push with
   `git push --force-with-lease`, never bare `--force`. `main` allows only **Rebase and merge**, so every branch commit lands on `main` as written. A branch
-  that ends up with several commits is squashed before merging — [`/squash-commit-message`](.github/prompts/squash-commit-message.prompt.md) writes the
+  that ends up with several commits is squashed before merging — [`/squash-commit-message`](.agents/skills/squash-commit-message/SKILL.md) writes the
   message. **Amending changes the diff, so rewrite the message, the PR title and the PR body with it.** Keep commits separate when the user asks, or when a
   reviewer has already commented on one.
 - **Documentation describes the current state. Replace, never append.** Present tense; rewrite the passage, no "Update:" notes, no dated banners, no new
@@ -113,7 +113,7 @@ local `CLAUDE.md` holding just `@AGENTS.md`.
   number and the reference silently points elsewhere — it happened twice. Refer to a future ADR by title only and take the next free number from `docs/adr/`
   at the moment you create the file.
 - **`gh` is a prerequisite** (`brew install gh`, `gh auth login -s project`; the board needs the `project` scope). How to drive it is a vendored skill,
-  [`.claude/skills/gh/`](.claude/skills/gh/SKILL.md); what it cannot know about this repository is in [Automating GitHub with `gh`](#automating-github-with-gh).
+  [`.agents/skills/gh/`](.agents/skills/gh/SKILL.md); what it cannot know about this repository is in [Automating GitHub with `gh`](#automating-github-with-gh).
 - **Library docs: ask `context7` first, and read the release notes on a bump.** The pinned versions (Tailwind 4, Vue Router 5, TypeScript 6, Spring Boot 4)
   postdate most of what a model remembers — a v2-era Tailwind answer writes `tailwind.config.js` into a project that has none.
   [`docs/LINKS.md` § 11](docs/LINKS.md#11-stack-reference-documentation) pairs every framework with its release notes.
@@ -243,7 +243,9 @@ so `./gradlew` builds with the wrong JDK or refuses to start. Claude Code's `Ses
 
 ## Project skills
 
-Slash commands under `.claude/skills/`, each a one-line `@` pointer into `.github/prompts/`:
+One directory per skill under `.agents/skills/`, its `SKILL.md` the only copy. Codex, Copilot, Cursor, Gemini CLI and Junie read `.agents/skills/` directly;
+Claude Code reads `.claude/skills`, a committed directory symlink onto it. A new skill is a directory with `name` and `description` frontmatter, plus a
+bullet here. The ones that act on a lot carry `disable-model-invocation: true`, so only a typed command starts them:
 
 - `/add-venue <name> [<url>]…` — a venue we do not import, to a row with a programme link: scope check, facts the operator confirms, a seed block, an `## After deploy` seed step
 - `/artist-cleanup [<env>] [--kind promoters]` — the stored artists (or promoters) whose name is not an act's, judged into DROP, RENAME, SPLIT, MERGE or KEEP; fixed as a parser change plus a migration, never an admin delete
@@ -293,17 +295,17 @@ Slash commands under `.claude/skills/`, each a one-line `@` pointer into `.githu
 - `/worklist [production|staging] [--issue <key>] [--source <slug>]` — the admin data-quality worklist, one verdict per issue and venue: issue drafts, numbered hand fixes, and a parser-fix draft when hand fixes recur; applies only the numbers the operator names
 - `/wrap-up` — before a session closes: what the conversation promised, what still runs, what git and GitHub hold; proposes, changes nothing
 - `/write-adr` — the record of a decision already made; claims the next ADR number by writing the file
-  `scripts/skill-parity.sh` fails when this list, `.claude/skills/` and `.claude/commands/` disagree; it greps for the bullet shape above.
+  `scripts/skill-parity.sh` fails when this list and `.agents/skills/` disagree, when a `SKILL.md` lacks its `name` or `description`, or when the
+  `.claude/skills` symlink is missing; it greps for the bullet shape above.
 
-**Two directory skills are not slash commands**, vendored so every contributor has them and invoked by name: [`asd-ste100`](.claude/skills/asd-ste100/SKILL.md)
-(Simplified Technical English; `/compact-comments` and `/update-docs` call it) and [`gh`](.claude/skills/gh/SKILL.md) (from
+**Two directory skills are not slash commands**, vendored so every contributor has them and invoked by name: [`asd-ste100`](.agents/skills/asd-ste100/SKILL.md)
+(Simplified Technical English; `/compact-comments` and `/update-docs` call it) and [`gh`](.agents/skills/gh/SKILL.md) (from
 [`cli/cli`](https://github.com/cli/cli/tree/trunk/skills/gh)). Each has a `VENDORED.md` with its upstream commit and refresh command; **edit nothing else inside
-them** — the next update reverts it. `vendored-skill-reminder.yml` opens an issue weekly when one falls behind upstream. [`.github/skills/`](.github/skills) holds one symlink per directory skill, Copilot's documented path; `skill-parity.sh`
-asserts each is a symlink onto the right target.
+them** — the next update reverts it. `vendored-skill-reminder.yml` opens an issue weekly when one falls behind upstream.
 
 ## Automating GitHub with `gh`
 
-The mechanics — `--json`/`--jq`, silent list limits, `-R`, search versus list, when to drop to `gh api` — are the vendored [`gh` skill](.claude/skills/gh/SKILL.md).
+The mechanics — `--json`/`--jq`, silent list limits, `-R`, search versus list, when to drop to `gh api` — are the vendored [`gh` skill](.agents/skills/gh/SKILL.md).
 What follows is what upstream cannot know: this repository's board, rulesets and bulk edits. The workflow-file half — fork PRs, required checks, what CI may
 write to — is in [ci-cd.instructions.md](.github/instructions/ci-cd.instructions.md).
 
@@ -324,7 +326,7 @@ write to — is in [ci-cd.instructions.md](.github/instructions/ci-cd.instructio
 - **Screenshots go on the pull request through `gh`, not by hand.** `gh` 2.102 and later upload an image with `--attach` on `pr create`, `pr edit` and
   `pr comment`, and rewrite a `![alt](./file.png)` in the body to the uploaded URL. A change a visitor can see carries before and after, which
   `scripts/pr-screenshots.sh` takes. Outside a checkout, pass `-R enorm-labs/event-junkie`. The flags and limits are in the
-  [`gh` skill](.claude/skills/gh/SKILL.md) § Attaching images and videos.
+  [`gh` skill](.agents/skills/gh/SKILL.md) § Attaching images and videos.
 - **`gh issue create` takes `--label`; `gh issue edit` takes `--add-label` / `--remove-label`**, and an update must reconcile both directions.
 - **Project view grouping and sorting cannot be set through the API** (`ProjectV2ViewConfigurationInput` exposes only `visibleFieldIds`). Manual UI step.
 - **gitleaks fires on `key:` with a high-entropy value.** Prefer `slug`, `id` or `name` for identifier fields; widening `.gitleaks.toml` costs coverage.
@@ -356,7 +358,7 @@ form asks **whether the fix needs a `--full` re-seed** — usually the differenc
 **Labels and fields.** Intrinsic properties are **labels** — `area:*`, `size:*`, `importer`, `documentation`. Planning state is Status and Priority on the
 [project board](https://github.com/orgs/enorm-labs/projects/1). Issue _type_ is a GitHub issue type, not a label. Three labels say _why_ something cannot
 start: `blocked`, `needs-decision`, `needs-deployment` — the last is work that cannot exist yet, not neglect. `after-deploy` is on a merged **pull request**:
-its `## After deploy` steps wait for a release, and [`/post-release`](.github/prompts/post-release.prompt.md) runs them, so no session waits open for one.
+its `## After deploy` steps wait for a release, and [`/post-release`](.agents/skills/post-release/SKILL.md) runs them, so no session waits open for one.
 
 **Milestones.** `1.0.0 — Out of beta` takes fixes, importer work and polish until the beta badge goes (#295); `Phase 3/4` hold the later epics. No
 milestone means unscheduled. Reasoning in [docs/VISION_ROADMAP_IDEAS.md](docs/VISION_ROADMAP_IDEAS.md).

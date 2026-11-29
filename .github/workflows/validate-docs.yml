@@ -83,7 +83,7 @@ permissions:
   contents: read
 
 jobs:
-  # `.claude/skills/` and `.claude/commands/` are parallel `@`-pointer trees with nothing joining them,
+  # A skill's frontmatter and the AGENTS.md list have nothing joining them,
   # `.github/instructions/` carries one glob key per agent, and a log field name is written in four
   # places (#992) — that one reads Kotlin and YAML too, which is why the filter names them. The scripts
   # index is the fourth: a stale `scripts/<name>` reference is usually in a runbook or a prompt. No

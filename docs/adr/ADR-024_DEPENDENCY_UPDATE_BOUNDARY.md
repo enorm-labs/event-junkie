@@ -204,5 +204,5 @@ makes the work an edit rather than a research task.
 - [ADR-015](ADR-015_OBSERVABILITY_STACK.md) — the footprint measurement pinned to OpenObserve 0.92.2
 - [ADR-016](ADR-016_GITOPS_DELIVERY.md) — GitOps delivery, and the accepted cost of pinning cert-manager in two files
 - [ADR-017](ADR-017_JRE_BASE_IMAGE.md) — a vendor chosen largely on update-cadence grounds, and the precedent for this decision being ADR-shaped
-- [`.github/renovate.json5`](../../.github/renovate.json5) · [`.github/dependabot.yml`](../../.github/dependabot.yml) · [`/update-dependencies`](../../.github/prompts/update-dependencies.prompt.md)
+- [`.github/renovate.json5`](../../.github/renovate.json5) · [`.github/dependabot.yml`](../../.github/dependabot.yml) · [`/update-dependencies`](../../.agents/skills/update-dependencies/SKILL.md)
 - [`.github/workflows/node-pin-reminder.yml`](../../.github/workflows/node-pin-reminder.yml) · [`scripts/upstream-node-pins.sh`](../../scripts/upstream-node-pins.sh)

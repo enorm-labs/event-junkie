@@ -3,7 +3,7 @@
 <!-- Generated from AcceptedLimitations.kt by AcceptedLimitationsTest. Do not edit by hand. -->
 
 What each venue's source does not publish, declared next to its parser (#715). A data-quality finding matching a row here is
-**known and accepted**, not a defect — see [`/data-quality-audit`](../../.github/prompts/data-quality-audit.prompt.md).
+**known and accepted**, not a defect — see [`/data-quality-audit`](../../.agents/skills/data-quality-audit/SKILL.md).
 
 A declaration says the source is silent, not that the column is always null: where the parser derives a value anyway, the reason
 says so.

@@ -52,7 +52,7 @@ updates:
           - "org.owasp*"
 
   # The frontend pins every version exactly — no `^` or `~` anywhere in package.json, which is a
-  # deliberate convention (see .github/prompts/update-dependencies.prompt.md). `increase` is what
+  # deliberate convention (see .agents/skills/update-dependencies/SKILL.md). `increase` is what
   # preserves it: Dependabot rewrites the pin rather than widening it into a range.
   #
   # 45 exact pins would be 45 pull requests a week ungrouped, so the toolchains that have to move
