@@ -3,8 +3,11 @@ package de.norm.events.scraper.silentgreen
 import de.norm.events.event.ArtistRole
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
+import de.norm.events.scraper.fixtureDocument
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactly
+import io.kotest.matchers.nulls.shouldNotBeNull
+import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
 import java.time.LocalDate
 
@@ -47,6 +50,34 @@ class SilentGreenArtistsTest {
     fun `reads a festival's Mit dabei list split at its dots, without the closing u v m (event 10692)`() {
         silentGreenPerformers("Mit dabei: Mo Amjahid · Aida Baghernejad · Kübra Beydaş · Mirjam Zadoff u.v.m.").map { it.name } shouldContainExactly
             listOf("Mo Amjahid", "Aida Baghernejad", "Kübra Beydaş", "Mirjam Zadoff")
+    }
+
+    @Test
+    fun `cuts a festival's list at its u v m, with the link sentence after it (event 10692)`() {
+        val details =
+            SilentGreenDetailPageScraper()
+                .scrape(
+                    fixtureDocument(
+                        "silentgreen/silentgreen-detail-frohes-festival.html",
+                        "https://www.silent-green.net/programm/detail/frohes-festival-das-festival-fuer-literatur-politik-1"
+                    )
+                ).shouldNotBeNull()
+        val names = silentGreenPerformers(details.description).map { it.name }
+
+        names.last() shouldBe "Mirjam Zadoff"
+        names.filter { "Programm" in it }.shouldBeEmpty()
+    }
+
+    @Test
+    fun `cuts a Mit list at uvm or und viele mehr wherever it falls, in any case`() {
+        silentGreenPerformers("Mit dabei: Kevin Kühnert · Mirjam Zadoff uvm. Zum Programm des Festivals geht es hier").map { it.name } shouldContainExactly
+            listOf("Kevin Kühnert", "Mirjam Zadoff")
+        silentGreenPerformers("Mit dabei: Kevin Kühnert · Mirjam Zadoff und viele mehr").map { it.name } shouldContainExactly
+            listOf("Kevin Kühnert", "Mirjam Zadoff")
+        silentGreenPerformers("Mit: Kevin Kühnert, Mirjam Zadoff U.V.M.").map { it.name } shouldContainExactly
+            listOf("Kevin Kühnert", "Mirjam Zadoff")
+        // A name that only starts with the letters is not the marker.
+        silentGreenPerformers("Mit: Uvma Holm, Ben Kurz").map { it.name } shouldContainExactly listOf("Uvma Holm", "Ben Kurz")
     }
 
     @Test

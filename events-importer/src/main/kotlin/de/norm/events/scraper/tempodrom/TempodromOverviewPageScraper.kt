@@ -3,6 +3,7 @@ package de.norm.events.scraper.tempodrom
 import de.norm.events.common.deshout
 import de.norm.events.event.ArtistRole
 import de.norm.events.event.EventType
+import de.norm.events.scraper.AND_MORE_WORDS
 import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
@@ -377,7 +378,7 @@ private val DANCE_CONGRESS = Regex("""\b\p{L}+(?:congress|kongress)\b""", RegexO
 private val CAST_LINE = Regex("""mit\s+(\p{Lu}.*)""")
 
 /** A trailing "and many more": `uvm.`, `u.v.m.`, `und viele mehr`. */
-private val AND_MORE = Regex("""\s*(?:\bu\.?\s?v\.?\s?m\.?|\bund\s+viele\s+mehr)\s*$""", RegexOption.IGNORE_CASE)
+private val AND_MORE = Regex("""\s*$AND_MORE_WORDS\s*$""", RegexOption.IGNORE_CASE)
 
 /** A backing band or orchestra, which a cast line may name beside the acts. */
 private val BACKING = Regex("""(?:live-?)?(?:band|orchester|orchestra|ensemble|chor|choir)""", RegexOption.IGNORE_CASE)

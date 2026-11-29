@@ -4,6 +4,12 @@ package de.norm.events.scraper
 const val LINE_UP_WORD = """line\s*-?\s*up"""
 
 /**
+ * The "and many more" that closes a list: `uvm.`, `u.v.m.`, `und viele mehr`, for a pattern that adds its own anchor and
+ * case flag. Not a name's first letters: `Uvma` is no marker.
+ */
+const val AND_MORE_WORDS = """(?:\bu\.?\s?v\.?\s?m\.?|\bund\s+viele\s+mehr)(?![\p{L}\d])"""
+
+/**
  * The names of a list that a `DJs` label has already marked as one: `A, B & C`, `A und B`. Only for such a list, because
  * every join cuts: a bare title can hold a band's `&`. A [knownBillingActs] name stays whole, and so does a name with an
  * unspaced join (`R&B Ralf`).
