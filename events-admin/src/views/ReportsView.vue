@@ -38,7 +38,7 @@ import {
 import { Textarea } from '@/components/ui/textarea'
 import { useLoad } from '@/composables/useLoad'
 import { publicOrigin } from '@/lib/environments'
-import { errorText } from '@/lib/errorText'
+import { useAction } from '@/composables/useAction'
 
 const origin = publicOrigin(import.meta.env.MODE)
 
@@ -46,7 +46,7 @@ const { data: subjects, loading, error, reload: load } = useLoad(fetchReports, [
 const { data: reporters, reload: loadReporters } = useLoad(fetchReporters, [])
 /** The accounts named on the line above the table; the rest are summed. */
 const SHOWN = 3
-const busy = ref(false)
+const { busy, run } = useAction(error)
 /** The subject the resolve sheet is open for, and what it says to the reporters. */
 const resolving = ref<ReportedSubject | null>(null)
 const outcome = ref<ReportOutcome>('fixed')
@@ -61,17 +61,11 @@ function ask(subject: ReportedSubject) {
 async function resolve() {
   const subject = resolving.value
   if (!subject) return
-  busy.value = true
-  error.value = null
-  try {
+  await run(async () => {
     await resolveReports(subject, outcome.value, reply.value)
     resolving.value = null
     await Promise.all([load(), loadReporters()])
-  } catch (e) {
-    error.value = errorText(e)
-  } finally {
-    busy.value = false
-  }
+  })
 }
 
 const problems = (subject: ReportedSubject) => [

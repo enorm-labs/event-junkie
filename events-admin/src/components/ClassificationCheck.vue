@@ -5,16 +5,15 @@ import { RouterLink } from 'vue-router'
 
 import { checkEvent, type ClassificationRun } from '@/api/dataQuality'
 import { Button } from '@/components/ui/button'
-import { errorText } from '@/lib/errorText'
+import { useAction } from '@/composables/useAction'
 
 /** The AI check of one event: asked, running, and what the last run reported. Remount it for another event. */
 const props = defineProps<{ eventId: number }>()
 const emit = defineEmits<{ leave: [] }>()
 
 const confirming = ref(false)
-const checking = ref(false)
 const run = ref<ClassificationRun | null>(null)
-const error = ref<string | null>(null)
+const { busy: checking, error, run: act } = useAction()
 
 /** One line for what the run did. A run of one event reports at most one of these. */
 const outcome = computed(() => {
@@ -37,16 +36,10 @@ const outcome = computed(() => {
 
 async function runCheck() {
   confirming.value = false
-  checking.value = true
-  error.value = null
   run.value = null
-  try {
+  await act(async () => {
     run.value = await checkEvent(props.eventId)
-  } catch (e) {
-    error.value = errorText(e)
-  } finally {
-    checking.value = false
-  }
+  })
 }
 </script>
 

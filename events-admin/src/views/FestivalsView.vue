@@ -22,15 +22,14 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { useLoad } from '@/composables/useLoad'
-import { errorText } from '@/lib/errorText'
+import { useAction } from '@/composables/useAction'
 
 const { data: festivals, loading, error, reload } = useLoad(fetchFestivals, [])
 /** The festival the form edits: null for a new one, undefined while the form is closed. */
 const editing = ref<Festival | null | undefined>(undefined)
 /** The festival whose deletion waits for a confirmation. */
 const confirming = ref<Festival | null>(null)
-const deleting = ref(false)
-const deleteError = ref<string | null>(null)
+const { busy: deleting, error: deleteError, run: runDelete } = useAction()
 
 /** The importer lists the latest first day first. A save keeps that order. */
 const byFirstDayDesc = (a: Festival, b: Festival) =>
@@ -46,17 +45,11 @@ function saved(festival: Festival) {
 }
 
 async function remove(festival: Festival) {
-  deleting.value = true
-  deleteError.value = null
-  try {
+  await runDelete(async () => {
     await deleteFestival(festival.id)
     festivals.value = festivals.value.filter((f) => f.id !== festival.id)
     confirming.value = null
-  } catch (e) {
-    deleteError.value = errorText(e)
-  } finally {
-    deleting.value = false
-  }
+  })
 }
 </script>
 

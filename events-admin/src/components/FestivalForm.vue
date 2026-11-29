@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { reactive, ref } from 'vue'
+import { reactive } from 'vue'
 
 import { type Festival, type FestivalRequest, saveFestival } from '@/api/festivals'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
-import { errorText } from '@/lib/errorText'
+import { useAction } from '@/composables/useAction'
 
 /** The festival to edit, or null for a new one. */
 const props = defineProps<{ festival: Festival | null }>()
@@ -25,8 +25,7 @@ const draft = reactive<FestivalDraft>({
   noticeDe: props.festival?.noticeDe ?? '',
   noticeEn: props.festival?.noticeEn ?? '',
 })
-const saving = ref(false)
-const error = ref<string | null>(null)
+const { busy: saving, error, run } = useAction()
 
 /** The importer's own rules (`FestivalRequest.kt`), checked before the request. */
 function invalid(): string | null {
@@ -41,14 +40,9 @@ function invalid(): string | null {
 async function submit() {
   error.value = invalid()
   if (error.value) return
-  saving.value = true
-  try {
+  await run(async () => {
     emit('saved', await saveFestival(props.festival?.id ?? null, { ...draft }))
-  } catch (e) {
-    error.value = errorText(e)
-  } finally {
-    saving.value = false
-  }
+  })
 }
 </script>
 

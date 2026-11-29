@@ -42,6 +42,7 @@ import {
   SheetTitle,
 } from '@/components/ui/sheet'
 import { errorText } from '@/lib/errorText'
+import { useAction } from '@/composables/useAction'
 
 const props = defineProps<{ eventId: number | null }>()
 const emit = defineEmits<{ close: []; saved: [event: AdminEvent] }>()
@@ -96,7 +97,6 @@ const names = ref<Record<NameKind, Map<number, NamedRow | null>>>({
   promoters: new Map(),
 })
 const loading = ref(false)
-const busy = ref(false)
 const error = ref<string | null>(null)
 
 const lineupIds = computed(() => lineup.value.map((artist) => artist.artistId))
@@ -239,17 +239,7 @@ function removePromoter(id: number) {
   promoterIds.value = promoterIds.value.filter((promoterId) => promoterId !== id)
 }
 
-async function run(action: () => Promise<void>) {
-  busy.value = true
-  error.value = null
-  try {
-    await action()
-  } catch (e) {
-    error.value = errorText(e)
-  } finally {
-    busy.value = false
-  }
-}
+const { busy, run } = useAction(error)
 
 watch(
   () => props.eventId,
