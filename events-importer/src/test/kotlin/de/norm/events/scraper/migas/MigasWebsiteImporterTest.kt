@@ -9,6 +9,7 @@ import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.string.shouldStartWith
 import io.kotest.matchers.types.shouldBeInstanceOf
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -50,6 +51,14 @@ class MigasWebsiteImporterTest {
             result.events.map { it.sourceId }.distinct() shouldHaveSize 16
             coVerify(exactly = 1) { htmlFetcher.postForm(ajaxUrl, page(2)) }
             coVerify(exactly = 0) { htmlFetcher.postForm(ajaxUrl, page(3)) }
+        }
+
+    @Test
+    fun `a Load More night keeps its image, which the fragment serves as a plain src`() =
+        runTest {
+            val events = importer.importEvents(sourceUrl).shouldBeInstanceOf<ImportResult.Success>().events
+
+            events.forEach { it.imageUrl!! shouldStartWith "https://migas.berlin/wp-content/uploads/" }
         }
 
     @Test
