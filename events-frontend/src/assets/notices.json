@@ -1519,7 +1519,7 @@
         },
         {
           "name": "@types/estree",
-          "version": "1.0.10",
+          "version": "1.0.11",
           "url": "https://github.com/DefinitelyTyped/DefinitelyTyped",
           "ecosystem": "frontend"
         },
