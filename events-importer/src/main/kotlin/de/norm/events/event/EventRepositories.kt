@@ -26,7 +26,8 @@ interface EventRepository : CoroutineCrudRepository<EventEntity, Long> {
     /**
      * Types `COMEDY` every night not over by [today] whose type is a scraper default and whose
      * headliner Wikidata names a comedian (ADR-039). The import applies the same rule as it writes,
-     * so this reaches the rows imported before their artist was read.
+     * so this reaches the rows imported before their artist was read. A title billing a band is
+     * skipped, as `PerformerTyping.BAND_BILLING` skips it.
      */
     @Modifying
     @Query(
@@ -36,6 +37,7 @@ interface EventRepository : CoroutineCrudRepository<EventEntity, Long> {
         WHERE e.type_is_fallback
           AND e.event_type <> 'COMEDY'
           AND COALESCE(e.end_date, e.event_date) >= :today
+          AND e.title !~* '(^|\W)(und|&|mit|with|and|feat\.?)\s+((ihrer|seiner|der|his|her)\s+)?band\M'
           AND EXISTS (
               SELECT 1 FROM $EVENTS_SCHEMA.event_artist ea
               JOIN $EVENTS_SCHEMA.artist a ON a.id = ea.artist_id

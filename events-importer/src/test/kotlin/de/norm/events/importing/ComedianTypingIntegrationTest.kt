@@ -95,10 +95,14 @@ class ComedianTypingIntegrationTest : BaseControllerTest() {
             event("nuhr-past", today.minusDays(10), fallback = true, headliner = "dieter-nuhr")
             event("keem", today.plusDays(12), fallback = true, headliner = "baby-keem")
             event("keem-with-nuhr-support", today.plusDays(13), fallback = true, headliner = "baby-keem", support = "dieter-nuhr")
+            event("nuhr-band", today.plusDays(14), fallback = true, headliner = "dieter-nuhr", title = "Dieter Nuhr und Band")
+            event("nuhr-bandit", today.plusDays(15), fallback = true, headliner = "dieter-nuhr", title = "Dieter Nuhr und Bandit")
 
-            typing().retypeStored() shouldBe 1
+            typing().retypeStored() shouldBe 2
 
             type("nuhr") shouldBe "COMEDY"
+            type("nuhr-band") shouldBe "CONCERT"
+            type("nuhr-bandit") shouldBe "COMEDY"
             type("nuhr-cued") shouldBe "CONCERT"
             type("nuhr-past") shouldBe "CONCERT"
             type("keem") shouldBe "CONCERT"
@@ -130,6 +134,26 @@ class ComedianTypingIntegrationTest : BaseControllerTest() {
             typed.first().toEventEntity(venueId, "arena", 1L).typeIsFallback shouldBe true
         }
 
+    @Test
+    fun `the import leaves a comedian billed with a band at the fallback type`(): Unit =
+        runBlocking {
+            artist("Ina Müller", "ina-muller", "EXACT", wikidata = "Q90371", comedian = true)
+
+            fun scraped(title: String) =
+                ScrapedEvent(
+                    title = title,
+                    eventType = "CONCERT",
+                    typeIsFallback = true,
+                    eventDate = today.plusDays(5),
+                    sourceUrl = "https://arena.example/$title",
+                    sourceId = "arena:$title",
+                    artists = listOf(ScrapedArtist("Ina Müller", ArtistRole.HEADLINER))
+                )
+
+            val titles = listOf("Ina Müller und Band", "Ina Müller & Band", "Ina Müller mit ihrer Band", "Ina Müller", "Ina Müller: Bandsalat")
+            typing().retype(titles.map(::scraped)).map { it.eventType } shouldBe listOf("CONCERT", "CONCERT", "CONCERT", "COMEDY", "COMEDY")
+        }
+
     private suspend fun artist(
         name: String,
         slug: String,
@@ -155,13 +179,15 @@ class ComedianTypingIntegrationTest : BaseControllerTest() {
         date: LocalDate,
         fallback: Boolean,
         headliner: String,
-        support: String? = null
+        support: String? = null,
+        title: String = sourceId
     ) {
         databaseClient
             .sql(
                 "INSERT INTO events.event (venue_id, title, slug, event_date, source_id, event_type, type_is_fallback) " +
-                    "VALUES ($venueId, '$sourceId', '$sourceId', :date, '$sourceId', 'CONCERT', $fallback)"
+                    "VALUES ($venueId, :title, '$sourceId', :date, '$sourceId', 'CONCERT', $fallback)"
             ).bind("date", date)
+            .bind("title", title)
             .await()
         link(sourceId, headliner, "HEADLINER")
         support?.let { link(sourceId, it, "SUPPORT") }
