@@ -1,0 +1,165 @@
+package de.norm.events.event
+
+import de.norm.events.slug.SlugGenerator
+import de.norm.events.venue.VenueEntity
+import org.springframework.web.server.ServerWebInputException
+
+/**
+ * This update with the columns [EventRequest] does not carry taken from [existing]: the identity,
+ * the audit date, the pins, and what the importer derives from the source, the licence or the translator.
+ * The translation stays only while the description is unchanged, and the end only while it is not
+ * before the new date, which `event_end_after_start` would refuse.
+ */
+internal fun EventEntity.keepingDerivedFrom(existing: EventEntity): EventEntity {
+    val sameDescription = description == existing.description
+    val endStillValid = existing.endDate?.let { !it.isBefore(eventDate) } ?: false
+    return copy(
+        id = existing.id,
+        eventSourceId = existing.eventSourceId,
+        createdAt = existing.createdAt,
+        contentHash = existing.contentHash,
+        contentChangedAt = existing.contentChangedAt,
+        pinnedFields = existing.pinnedFields,
+        room = existing.room,
+        relocatedTo = existing.relocatedTo,
+        relocatedOn = existing.relocatedOn,
+        lineupSourceUrl = existing.lineupSourceUrl,
+        descriptionWithheld = existing.descriptionWithheld,
+        spokenLanguages = existing.spokenLanguages,
+        subtitleLanguage = existing.subtitleLanguage,
+        imageWithheld = existing.imageWithheld,
+        descriptionAlt = existing.descriptionAlt.takeIf { sameDescription },
+        descriptionAltLanguage = existing.descriptionAltLanguage.takeIf { sameDescription },
+        descriptionAltOrigin = existing.descriptionAltOrigin.takeIf { sameDescription },
+        descriptionAltEngine = existing.descriptionAltEngine.takeIf { sameDescription },
+        descriptionAltSourceHash = existing.descriptionAltSourceHash.takeIf { sameDescription },
+        descriptionAltRefusedHash = existing.descriptionAltRefusedHash.takeIf { sameDescription },
+        endDate = existing.endDate.takeIf { endStillValid },
+        endTime = existing.endTime.takeIf { endStillValid }
+    )
+}
+
+/**
+ * This lineup row as an [EventArtistEntity] of event [eventId], with the importer-owned columns
+ * (`title_derived`, `set_start`, `set_end`) taken from the row of the same artist in
+ * [previousLineup] (#3026). An artist listed twice there is matched on its role as well; one not
+ * in it gets the column defaults.
+ */
+internal fun EventArtistRequest.toEventArtistEntity(
+    eventId: Long,
+    previousLineup: List<EventArtistEntity>
+): EventArtistEntity {
+    val sameArtist = previousLineup.filter { it.artistId == artistId }
+    val previous = sameArtist.singleOrNull() ?: sameArtist.firstOrNull { it.role == role.name }
+    return EventArtistEntity(
+        eventId = eventId,
+        artistId = artistId,
+        role = role.name,
+        billingOrder = billingOrder,
+        stage = stage,
+        titleDerived = previous?.titleDerived ?: false,
+        setStart = previous?.setStart,
+        setEnd = previous?.setEnd
+    )
+}
+
+/** The slug of this event at [venue]. The venue slug keeps "Open Decks" at two venues on one date apart. */
+internal fun EventRequest.slugAt(venue: VenueEntity): String = SlugGenerator.slugify("$eventDate-${venue.slug}-$title")
+
+/**
+ * Maps an [EventRequest] and pre-computed [slug] onto a new [EventEntity]: the one request-to-
+ * entity mapping, shared by [EventService.create] and [EventService.update]. Monetary values
+ * are normalized to scale 2 here.
+ */
+internal fun EventRequest.toEventEntity(slug: String): EventEntity {
+    val detected = DescriptionLanguage.classify(description)
+    return EventEntity(
+        venueId = venueId,
+        title = title,
+        subtitle = subtitle,
+        description = description,
+        // Detected here as well as in the scraper path, so a hand-created event is marked the same way.
+        descriptionLanguage = detected?.language?.code,
+        descriptionLanguageConfidence = detected?.confidence,
+        eventType = eventType.name,
+        status = status.name,
+        slug = slug,
+        eventDate = eventDate,
+        doorsTime = doorsTime,
+        startTime = startTime,
+        imageUrl = imageUrl,
+        sourceUrl = sourceUrl,
+        sourceId = sourceId,
+        ticketUrl = ticketUrl,
+        facebookEventUrl = facebookEventUrl,
+        genre = genre,
+        pricePresale = pricePresale?.normalizeMoneyScale(),
+        priceBoxOffice = priceBoxOffice?.normalizeMoneyScale(),
+        priceCurrency = priceCurrency,
+        priceNote = priceNote,
+        soldOut = soldOut,
+        free = free,
+        featuredUntil = featuredUntil?.orElse(null),
+        festivalId = festivalId?.orElse(null)
+    ).withRelocationFrom(this)
+}
+
+/** The statuses whose row may name where the show went (ADR-030). */
+private val MOVED_STATUSES = setOf(EventStatus.RELOCATED, EventStatus.POSTPONED)
+
+/** A destination or a new date on a show that did not move is a 400, not a silent drop. */
+internal fun EventRequest.requireRelocationFitsStatus() {
+    if (status !in MOVED_STATUSES && (relocatedTo?.isPresent == true || relocatedOn?.isPresent == true)) {
+        throw ServerWebInputException("relocatedTo and relocatedOn need status RELOCATED or POSTPONED, not $status")
+    }
+}
+
+/** An end before the start is a 400, not the database's `event_end_after_start` refusal as a 500. */
+internal fun EventRequest.requireEndNotBeforeStart() {
+    val end = endDate?.orElse(null) ?: return
+    if (end.isBefore(eventDate)) throw ServerWebInputException("endDate $end is before eventDate $eventDate")
+}
+
+/**
+ * This row with the end [request] sets: left out keeps the row's end, an explicit null clears it and the end time with it.
+ * A new end day keeps the stored end time only on the same day.
+ */
+internal fun EventEntity.withEndFrom(request: EventRequest): EventEntity {
+    val requested = request.endDate ?: return this
+    val end = requested.orElse(null)
+    return copy(endDate = end, endTime = endTime.takeIf { end != null && end == endDate })
+}
+
+/**
+ * This row with the destination and new date [request] sets: a field left out keeps the row's value,
+ * an explicit null clears it. An edit that changes [storedStatus] to one that is not a move clears both,
+ * so no stale destination stays. An edit that leaves the status alone keeps what the import stored.
+ */
+internal fun EventEntity.withRelocationFrom(
+    request: EventRequest,
+    storedStatus: String? = null
+): EventEntity =
+    when {
+        EventStatus.valueOf(status) in MOVED_STATUSES -> {
+            copy(
+                relocatedTo =
+                    if (request.relocatedTo == null) {
+                        relocatedTo
+                    } else {
+                        request.relocatedTo
+                            .orElse(null)
+                            ?.trim()
+                            ?.ifBlank { null }
+                    },
+                relocatedOn = if (request.relocatedOn == null) relocatedOn else request.relocatedOn.orElse(null)
+            )
+        }
+
+        status != storedStatus -> {
+            copy(relocatedTo = null, relocatedOn = null)
+        }
+
+        else -> {
+            this
+        }
+    }
