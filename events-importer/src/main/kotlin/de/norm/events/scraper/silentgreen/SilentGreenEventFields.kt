@@ -3,6 +3,7 @@ package de.norm.events.scraper.silentgreen
 import de.norm.events.common.deshout
 import de.norm.events.event.ArtistRole
 import de.norm.events.event.EventType
+import de.norm.events.scraper.AND_MORE_WORDS
 import de.norm.events.scraper.PRESENTS_VERBS
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.billsTradeFairOrConference
@@ -132,7 +133,7 @@ private fun namesAgain(
  * The players a house-series concert names on a blurb line that opens `Mit:` or `Mit dabei:` (`Mit: Simon Rose,
  * Lukas Akintaya … & Adam Pultz Melbye.`), each a headliner; empty without one (#3216). Only a line
  * that opens with the label counts, so `… mit dem Deutschen Filmorchester` in prose stays prose. The list ends at its
- * first sentence, and a festival's `A · B · C u.v.m.` splits at each dot.
+ * first sentence or its first `u.v.m.`, and a festival's `A · B · C u.v.m.` splits at each dot.
  */
 internal fun silentGreenPerformers(blurb: String?): List<ScrapedArtist> =
     blurb
@@ -179,8 +180,8 @@ private val GUESTS_LINE = Regex("""guests?\s*:\s*(.+)""", RegexOption.IGNORE_CAS
 /** A blurb line that opens `Mit:` or `Mit dabei:`, capturing the names up to the first full stop before a new sentence. */
 private val PERFORMER_LINE = Regex("""^Mit(?: dabei)?:\s*(.+?)(?:(?<=\p{L}{2})\.\s+\p{Lu}.*|\.?)$""")
 
-/** The `u.v.m.` (and many more) that closes a list. */
-private val AND_MORE = Regex("""\s*\bu\.\s?v\.\s?m\.?$""")
+/** The `u.v.m.` (and many more) that closes a list, and whatever follows it on the line: a festival's link sentence (#5669). */
+private val AND_MORE = Regex("""\s*$AND_MORE_WORDS.*$""", RegexOption.IGNORE_CASE)
 
 private val MIDDLE_DOT = Regex("""\s*·\s*""")
 
