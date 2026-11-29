@@ -56,6 +56,25 @@ class WeekendUpcomingPageScraperTest {
     }
 
     @Test
+    fun `reads the ticket shop from the Xceed anchor the page has used since 2026-11-26`() {
+        // Event 13969: the shop link is an anchor, and the page holds no iframe any more.
+        val html =
+            """
+            <article class="eventlist-event eventlist-event--upcoming">
+              <h1><a class="eventlist-title-link" href="/upcoming/heartbreaksandpromises-xmas">HEARTBREAKS &amp; PROMISES – XMAS EDITION</a></h1>
+              <time class="event-date" datetime="2026-12-26">Sat, 26 Dec</time>
+              <div class="eventlist-description"><div class="sqs-html-content"><p>Xmas edition</p></div>
+                <div class="wknd-xceed-wrapper"><a class="wknd-xceed-link" href="https://xceed.me/en/berlin/event/heartbreaks-promises-xmas/252257/channel/weekend-club-berlin">Tickets</a></div>
+              </div>
+            </article>
+            """.trimIndent()
+
+        val night = scraper.scrape(Jsoup.parse(html, sourceUrl), sourceUrl).single()
+
+        night.ticketUrl shouldBe "https://xceed.me/en/berlin/event/heartbreaks-promises-xmas/252257/channel/weekend-club-berlin"
+    }
+
+    @Test
     fun `keeps a dated slug whole`() {
         event("80'S & 90'S PARTY VOL. 2").sourceId shouldBe "weekend:2026/10/8/80s-90s-party-vol-2"
     }
