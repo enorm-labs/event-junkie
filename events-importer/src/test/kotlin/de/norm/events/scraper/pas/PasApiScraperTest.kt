@@ -271,4 +271,68 @@ class PasApiScraperTest {
         variant("DISSIDENTS LXXXVI", description = "<p>DISSIDENTS LXXXVI</p><p>$players</p>").shouldNotBeNull().artists.shouldBeEmpty()
         variant("Sacrifices", description = "<p>Sacrifices:</p><p>an evening of songs</p>").shouldNotBeNull().artists.shouldBeEmpty()
     }
+
+    @Test
+    fun `bills the acts of a night in no category it types a concert from its credits (event 15802)`() {
+        val live = scraper.scrapePage(fixtureText("pas/pas-events-2026-11-29.json")).events.associateBy { it.sourceId }
+
+        live.getValue("pas:sagittarius-orchestra-voutchkova-varoutas-dimitriadis").run {
+            eventType shouldBe "CONCERT"
+            typeIsFallback shouldBe true
+            artists.map { it.name } shouldContainExactly
+                listOf("Sagittarius Orchestra", "Biliana Voutchkova", "Giorgos Varoutas", "Yorgos Dimitriadis")
+        }
+        live.getValue("pas:dissidents-lxxxvi").run {
+            eventType shouldBe "CONCERT"
+            artists.shouldBeEmpty()
+        }
+        live.getValue("pas:sacrifices").artists.map { it.name } shouldContainExactly listOf("Sacrifices")
+    }
+
+    @Test
+    fun `bills a night in no category as it bills the same night filed under concert`() {
+        val players = "<p>Biliana Voutchkova &#8211; violin, voice<br>Giorgos Varoutas &#8211; live sound processing</p>"
+        val acts = List(12) { "Player Number$it" }
+        val titles =
+            listOf(
+                "Voutchkova & Varoutas",
+                "Akt Produkt Label Day: SIC! / Voutchkova & Varoutas",
+                "ABGESAGT: Voutchkova & Varoutas",
+                "Voutchkova & Varoutas (POSTPONED)",
+                "Voutchkova & Varoutas + guests",
+                "Kick-off: Jazzfest & Kiez-Session",
+                "Sagittarius Orchestra",
+                acts.joinToString(", ")
+            )
+
+        titles.forEach { title ->
+            val uncategorised = variant(title, emptyList(), description = players).shouldNotBeNull()
+            val concert = variant(title, description = players).shouldNotBeNull()
+            uncategorised.eventType shouldBe "CONCERT"
+            uncategorised.artists shouldBe concert.artists
+        }
+        variant(acts.joinToString(", "), emptyList(), description = players).shouldNotBeNull().artists.map { it.name } shouldContainExactly acts
+    }
+
+    @Test
+    fun `bills nobody on a night in no category it does not type a concert`() {
+        variant("Voutchkova & Varoutas", emptyList(), description = "<p>An evening of improvised music.</p>").shouldNotBeNull().run {
+            eventType shouldBe "OTHER"
+            artists.shouldBeEmpty()
+        }
+        variant("Voutchkova & Varoutas", emptyList(), description = "<p>Biliana Voutchkova &#8211; violin</p>").shouldNotBeNull().run {
+            eventType shouldBe "OTHER"
+            artists.shouldBeEmpty()
+        }
+    }
+
+    @Test
+    fun `bills nobody on a series night in no category whose credits name the night itself`() {
+        val description = "<p>DISSIDENTS LXXXVI &#8211; Night of improvisation<br>Anna Clementi &#8211; voice</p>"
+
+        variant("DISSIDENTS LXXXVI", emptyList(), description = description).shouldNotBeNull().run {
+            eventType shouldBe "CONCERT"
+            artists.shouldBeEmpty()
+        }
+    }
 }
