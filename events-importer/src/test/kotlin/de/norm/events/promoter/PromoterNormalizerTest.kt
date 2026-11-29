@@ -471,6 +471,17 @@ class PromoterNormalizerTest {
         }
     }
 
+    // #5673: Waldbühne appends the foundation's legal name to the opera house.
+    @Test
+    fun `folds the Staatsoper foundation credit onto the opera house`() {
+        assertSoftly {
+            canonicalPromoterName("Staatsoper Unter den Linden - Stiftung Oper in Berlin") shouldBe "Staatsoper Unter den Linden"
+            canonicalPromoterName("Staatsoper Unter den Linden") shouldBe "Staatsoper Unter den Linden"
+            SlugGenerator.slugify(canonicalPromoterName("Staatsoper Unter den Linden - Stiftung Oper in Berlin")) shouldBe
+                "staatsoper-unter-den-linden"
+        }
+    }
+
     // #4733: a misspelt and a shortened Schokoladen credit each keyed a second promoter.
     @Test
     fun `folds punkfimfest and psychberg onto the promoters they name`() {
