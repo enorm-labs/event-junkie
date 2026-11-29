@@ -6,6 +6,7 @@ import de.norm.events.common.IMAGE_LICENCE_ID_DESCRIPTION
 import de.norm.events.common.IMAGE_LICENCE_ID_EXAMPLE
 import de.norm.events.common.IMAGE_SOURCE_URL_DESCRIPTION
 import de.norm.events.common.IMAGE_SOURCE_URL_EXAMPLE
+import io.swagger.v3.oas.annotations.media.ArraySchema
 import io.swagger.v3.oas.annotations.media.Schema
 import java.math.BigDecimal
 import java.time.Instant
@@ -31,7 +32,13 @@ data class VenueResponse(
     val city: String,
     @Schema(description = "Postal code of the venue's address", example = "10245")
     val postalCode: String?,
-    @Schema(description = "Berlin district (one of the 23 pre-2001 Bezirke) as a canonical slug", example = "kreuzberg")
+    // A String like the domain's; the document names the values, so the admin app's types do (#5750).
+    @Schema(
+        description = "Berlin district (one of the 23 pre-2001 Bezirke) as a canonical slug",
+        implementation = District::class,
+        nullable = true,
+        example = "kreuzberg"
+    )
     val district: String?,
     @Schema(description = "Geographic latitude for map display", example = "52.507242")
     val latitude: BigDecimal?,
@@ -62,7 +69,10 @@ data class VenueResponse(
     val descriptionAlt: String?,
     @Schema(description = "Language of `descriptionAlt`: `de` or `en`. Null exactly when `descriptionAlt` is.", example = "de")
     val descriptionAltLanguage: String?,
-    @Schema(description = "What kind of place this is, as `VenueType` slugs, curated by hand", example = "[\"live-venue\", \"club\"]")
+    @ArraySchema(
+        arraySchema = Schema(description = "What kind of place this is, as `VenueType` slugs, curated by hand", example = "[\"live-venue\", \"club\"]"),
+        schema = Schema(implementation = VenueType::class)
+    )
     val venueTypes: List<String>,
     @Schema(description = "How many visitors the largest room holds, where the venue publishes it", example = "1500")
     val capacity: Int?,

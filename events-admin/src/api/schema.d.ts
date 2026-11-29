@@ -1284,8 +1284,9 @@ export interface components {
             /**
              * @description Berlin district (one of the 23 pre-2001 Bezirke) as a canonical slug
              * @example kreuzberg
+             * @enum {string|null}
              */
-            district?: string | null;
+            district?: "charlottenburg" | "friedrichshain" | "hellersdorf" | "hohenschoenhausen" | "koepenick" | "kreuzberg" | "lichtenberg" | "marzahn" | "mitte" | "neukoelln" | "pankow" | "prenzlauer-berg" | "reinickendorf" | "schoeneberg" | "spandau" | "steglitz" | "tempelhof" | "tiergarten" | "treptow" | "wedding" | "weissensee" | "wilmersdorf" | "zehlendorf" | null;
             /**
              * @description Geographic latitude for map display
              * @example 52.507242
@@ -1351,14 +1352,8 @@ export interface components {
              * @example de
              */
             descriptionAltLanguage?: string | null;
-            /**
-             * @description What kind of place this is, as `VenueType` slugs, curated by hand
-             * @example [
-             *       "live-venue",
-             *       "club"
-             *     ]
-             */
-            venueTypes: string[];
+            /** @description What kind of place this is, as `VenueType` slugs, curated by hand */
+            venueTypes: ("club" | "live-venue" | "arena" | "bar" | "cultural-centre" | "theatre" | "cinema" | "open-air" | "gallery")[];
             /**
              * Format: int32
              * @description How many visitors the largest room holds, where the venue publishes it
@@ -2536,8 +2531,9 @@ export interface components {
             /**
              * @description The state the night's drafts took
              * @example APPROVED
+             * @enum {string}
              */
-            status: string;
+            status: "PENDING" | "APPROVED" | "REJECTED" | "NOT_AN_EVENT";
             /**
              * Format: int64
              * @description The drafts of the venue and date that changed
@@ -3356,7 +3352,8 @@ export interface components {
             evidence?: string | null;
             /** Format: double */
             confidence?: number | null;
-            status: string;
+            /** @enum {string} */
+            status: "PENDING" | "APPROVED" | "REJECTED" | "NOT_AN_EVENT";
             /**
              * Format: int64
              * @description The event an approval created

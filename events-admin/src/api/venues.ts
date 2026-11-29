@@ -111,8 +111,7 @@ export function toVenueRequest(venue: VenueDetail, review: VenueReview): VenueRe
     address: venue.address,
     city: venue.city,
     postalCode: venue.postalCode,
-    // The response types the two as strings; they hold the values the request accepts.
-    district: venue.district as VenueRequest['district'],
+    district: venue.district,
     latitude: venue.latitude,
     longitude: venue.longitude,
     websiteUrl: venue.websiteUrl,
@@ -126,7 +125,7 @@ export function toVenueRequest(venue: VenueDetail, review: VenueReview): VenueRe
     descriptionLanguage: venue.descriptionLanguage,
     descriptionAlt: venue.descriptionAlt,
     descriptionAltLanguage: venue.descriptionAltLanguage,
-    venueTypes: venue.venueTypes as VenueRequest['venueTypes'],
+    venueTypes: venue.venueTypes,
     capacity: venue.capacity,
     programmeUrl: venue.programmeUrl,
     reviewedAt: venue.reviewedAt,

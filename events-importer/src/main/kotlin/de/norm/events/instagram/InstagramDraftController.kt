@@ -90,7 +90,7 @@ class InstagramDraftController(
         repository.findById(id) ?: throw InstagramDraftNotFoundException(id)
         val changed = repository.judgeNight(id, status, eventId)
         if (changed == 0L) throw InstagramDraftAlreadyJudgedException(id)
-        return JudgedNightResponse(status = status.name, drafts = changed)
+        return JudgedNightResponse(status = status, drafts = changed)
     }
 }
 
@@ -122,7 +122,7 @@ data class InstagramDraftResponse(
     @Schema(description = "The passage of the caption or the flyer text that gives the day")
     val evidence: String?,
     val confidence: Double?,
-    val status: String,
+    val status: DraftStatus,
     @Schema(description = "The event an approval created")
     val eventId: Long?,
     val createdAt: OffsetDateTime
@@ -148,7 +148,7 @@ data class InstagramDraftResponse(
                 priceBoxOffice = row.priceBoxOffice,
                 evidence = row.evidence,
                 confidence = row.confidence,
-                status = row.status.name,
+                status = row.status,
                 eventId = row.eventId,
                 createdAt = row.createdAt
             )
@@ -165,7 +165,7 @@ data class ApproveDraftRequest(
 @Schema(description = "What a judgement changed")
 data class JudgedNightResponse(
     @Schema(description = "The state the night's drafts took", example = "APPROVED")
-    val status: String,
+    val status: DraftStatus,
     @Schema(description = "The drafts of the venue and date that changed", example = "2")
     val drafts: Long
 )
