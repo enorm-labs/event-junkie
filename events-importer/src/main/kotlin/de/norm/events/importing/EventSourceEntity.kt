@@ -3,6 +3,7 @@ package de.norm.events.importing
 import org.springframework.data.annotation.CreatedDate
 import org.springframework.data.annotation.Id
 import org.springframework.data.annotation.LastModifiedDate
+import org.springframework.data.annotation.ReadOnlyProperty
 import org.springframework.data.annotation.Version
 import org.springframework.data.relational.core.mapping.Table
 import java.time.Instant
@@ -98,9 +99,13 @@ data class EventSourceEntity(
      * (#472), or `null` once a later run looked normal. Independent of [status]: a flagged source is
      * one whose every run succeeds while the data quietly gets worse, and folding it into `FAILED`
      * would make the scheduler back off a venue that is answering perfectly.
+     * Read-only to a save: only [EventSourceRepository.setFlag] and `clearFlag` write it, because the
+     * run's `markSuccess` saves the entity it loaded before the flag was set.
      */
+    @ReadOnlyProperty
     val flaggedAt: Instant? = null,
-    /** Which fields dropped and by how much, in the shape a human reads without another query. */
+    /** Which fields dropped and by how much, in the shape a human reads without another query. Read-only, as [flaggedAt]. */
+    @ReadOnlyProperty
     val flagReason: String? = null,
     /**
      * What this source does with its events, one of [SourceRole]'s names (ADR-043). `MAIN` for every
