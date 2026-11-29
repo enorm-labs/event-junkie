@@ -53,7 +53,7 @@ disallowed.
 
 **Option 1.** It is the only option that shows every night with the club's own times.
 
-- **One source row, not two.** The reasons of ADR-036 apply again. `EventUpsertService.resolveBySlug` refuses an event whose slug a row of another source
+- **One source row, not two.** The reasons of ADR-036 apply again. `EventSlugResolution.resolveBySlug` refuses an event whose slug a row of another source
   holds. A shop run would also empty a merged line-up.
 - **The `sourceId` is the opening date in Berlin**, `sisyphos:<yyyy-MM-dd>`. The calendar has no id, and the date is the only key that the three sites
   share. The shop night and the sisy.fan weekend use the same key.
