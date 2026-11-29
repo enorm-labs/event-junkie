@@ -5,6 +5,7 @@ import de.norm.events.event.EventStatus
 import de.norm.events.event.EventType
 import de.norm.events.scraper.DOORS_LABELS
 import de.norm.events.scraper.EventSource
+import de.norm.events.scraper.LogFields
 import de.norm.events.scraper.PRESENTED_BY_WORDS
 import de.norm.events.scraper.ROLE_LABEL_PREFIX
 import de.norm.events.scraper.START_LABELS
@@ -33,9 +34,11 @@ import de.norm.events.scraper.schemaDate
 import de.norm.events.scraper.schemaStatus
 import de.norm.events.scraper.splitBilingualDescription
 import de.norm.events.scraper.splitSupportActs
+import de.norm.events.scraper.stringOrNull
 import de.norm.events.scraper.stripArtistSuffix
 import de.norm.events.scraper.textAt
 import io.github.oshai.kotlinlogging.KotlinLogging
+import io.github.oshai.kotlinlogging.Level
 import org.jsoup.nodes.Document
 import java.math.BigDecimal
 import java.time.LocalTime
@@ -60,11 +63,36 @@ import java.util.Locale
  * sold-out detection: SO36 sells most events through external shops, which report on-platform
  * availability as `SoldOut` even when tickets are freely available elsewhere.
  *
+ * **A ticket SO36 sells for another house is not an SO36 night** (#5702, the rule #4042 sets at Gretchen). The shop sells
+ * nights at Gleis9 in Bochum or at Hole44 with SO36 as the merchant, so the JSON-LD `location` decides, and [isOutOfScope]
+ * drops the event. The other house is not imported here: a source imports for one venue only, and Hole 44 has its own.
+ *
  * @see So36OverviewPageScraper for overview parsing (discovery, date/title fallback).
  * @see So36WebsiteImporter for the HTTP fetch orchestrator.
  */
 class So36DetailPageScraper {
     private val logger = KotlinLogging.logger {}
+
+    /**
+     * True when the JSON-LD `location` names a place that is not SO36, case and whitespace ignored. The merchant cannot
+     * decide it: SO36 is the merchant for the other houses too. A page without a `location` stays in scope, so a page the
+     * shop renders without JSON-LD is not lost.
+     */
+    fun isOutOfScope(document: Document): Boolean {
+        val location =
+            document
+                .jsonLdEvents()
+                .firstOrNull()
+                ?.path("location")
+                ?.stringOrNull("name")
+                ?.collapseWhitespace()
+        if (location == null || location.filterNot(Char::isWhitespace).equals(VENUE_NAME, ignoreCase = true)) return false
+        logger.at(Level.INFO) {
+            message = "Skipping SO36 event '${document.textAt("h1 [itemprop=name]")}': it is held at $location"
+            payload = mapOf(LogFields.EVENT_SOURCE_ID to so36SourceId(document.location()))
+        }
+        return true
+    }
 
     /**
      * Parses a detail page into a [ScrapedEvent], or `null` without an event title, so the
@@ -120,7 +148,7 @@ class So36DetailPageScraper {
             startTime = startTime,
             imageUrl = parseImageUrl(document),
             sourceUrl = sourceUrl,
-            sourceId = "${EventSource.SO36.sourceIdPrefix}${extractProductId(sourceUrl)}",
+            sourceId = so36SourceId(sourceUrl),
             ticketUrl = parseTicketUrl(document, sourceUrl),
             pricePresale = presale,
             priceBoxOffice = boxOffice,
@@ -287,20 +315,19 @@ class So36DetailPageScraper {
             .map { it.replaceFirst(ROLE_LABEL_PREFIX, "").trim() }
             .filter { it.isNotBlank() && !isNonArtistName(it) }
     }
+}
 
-    /** The numeric product id from a `/produkte/<id>-…` detail URL. */
-    private fun extractProductId(url: String): String =
+/** The numeric product id from a `/produkte/<id>-…` path. */
+private val PRODUCT_ID_PATTERN = Regex("""/produkte/(\d+)""")
+
+/** The [ScrapedEvent.sourceId] of a `/produkte/<id>-…` detail URL. */
+private fun so36SourceId(url: String): String =
+    EventSource.SO36.sourceIdPrefix +
         PRODUCT_ID_PATTERN
             .find(url)
             ?.groupValues
             ?.get(1)
             .orEmpty()
-
-    private companion object {
-        /** The numeric product id from a `/produkte/<id>-…` path. */
-        private val PRODUCT_ID_PATTERN = Regex("""/produkte/(\d+)""")
-    }
-}
 
 /**
  * Whether the ticket tab shows the free-admission notice where a price category would be. A free

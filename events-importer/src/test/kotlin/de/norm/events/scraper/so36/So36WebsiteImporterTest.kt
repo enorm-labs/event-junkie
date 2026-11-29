@@ -132,6 +132,22 @@ class So36WebsiteImporterTest {
         }
 
     @Test
+    fun `yields no event for a ticket the overview lists for another house`() =
+        runTest {
+            val gleis9 = "https://www.so36.com/produkte/98300-tickets-bloody-hawk-gleis9-bochum-am-29-11-2026"
+            val overview =
+                """<html><body>""" +
+                    """<a href="$gleis9" title="Tickets BLOODY HAWK in Bochum am 29.11.2026">Tickets BLOODY HAWK in Bochum am 29.11.2026</a>""" +
+                    """<a href="$concertUrl" title="Tickets POISON RUIN in Berlin am 09.07.2026">Tickets POISON RUIN in Berlin am 09.07.2026</a>""" +
+                    "</body></html>"
+            coEvery { htmlFetcher.fetch(sourceUrl, any(), any()) } returns
+                FetchResult.Success(document = Jsoup.parse(overview, sourceUrl), etag = null, lastModified = null)
+            stubFetcher(gleis9 to "so36/so36-detail-other-house.html", fetcher = htmlFetcher)
+
+            events(importer.importEvents(sourceUrl)).map { it.sourceId } shouldBe listOf("so36:95201")
+        }
+
+    @Test
     fun `returns NotModified when the overview page is unchanged`() =
         runTest {
             coEvery { htmlFetcher.fetch(sourceUrl, any(), any()) } returns FetchResult.NotModified

@@ -21,6 +21,8 @@ import org.springframework.stereotype.Component
  * 3. Each `/produkte/…` detail page via [HtmlFetcher].
  * 4. [So36DetailPageScraper] — primary for type, subtitle, times, description, image, price,
  * free admission, ticket link, promoter and status.
+ * 5. A detail page whose JSON-LD places the night at another house drops its event
+ * ([So36DetailPageScraper.isOutOfScope], #5702).
  *
  * @see So36OverviewPageScraper for overview parsing (discovery, fallback data).
  * @see So36DetailPageScraper for detail parsing (the primary per-event source).
@@ -29,7 +31,12 @@ import org.springframework.stereotype.Component
 @Component
 class So36WebsiteImporter(
     htmlFetcher: HtmlFetcher
-) : AbstractTwoPageWebsiteImporter(htmlFetcher, So36OverviewPageScraper()::scrape, So36DetailPageScraper()::scrape) {
+) : AbstractTwoPageWebsiteImporter(
+        htmlFetcher,
+        So36OverviewPageScraper()::scrape,
+        So36DetailPageScraper()::scrape,
+        So36DetailPageScraper()::isOutOfScope
+    ) {
     /** Only the event page types a night, so a failed page keeps the stored type (#2505). */
     override val detailPageOwns: Set<ScrapedField> = setOf(ScrapedField.IMAGE, ScrapedField.EVENT_TYPE)
 
