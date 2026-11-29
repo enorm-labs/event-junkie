@@ -84,10 +84,10 @@ class KaterOverviewPageScraperTest {
                 ScrapedArtist("KALEA", ArtistRole.DJ, "HOPPER"),
                 ScrapedArtist("Cosmic Cherry", ArtistRole.DJ, "ACID BOGEN"),
                 ScrapedArtist("Daraio", ArtistRole.DJ, "ACID BOGEN"),
-                ScrapedArtist("Andrea Fiorito", ArtistRole.DJ, "ACID BOGEN"),
+                ScrapedArtist("Andrea Fiorito", ArtistRole.DJ, "ACID BOGEN", b2bWithPrevious = true),
                 // `Saturday by Muting The Noise` sits between the acts: a floor heading, never a DJ (#1679).
                 ScrapedArtist("Mystigrix", ArtistRole.DJ, "ACID BOGEN"),
-                ScrapedArtist("Josiane", ArtistRole.DJ, "ACID BOGEN"),
+                ScrapedArtist("Josiane", ArtistRole.DJ, "ACID BOGEN", b2bWithPrevious = true),
                 ScrapedArtist("TDKK", ArtistRole.DJ, "ACID BOGEN"),
                 // Billed `Vovolectr0 [LIVE]` (#5487).
                 ScrapedArtist("Vovolectr0", ArtistRole.LIVE, "ACID BOGEN")
@@ -210,7 +210,7 @@ class KaterOverviewPageScraperTest {
             listOf(
                 ScrapedArtist("Gti", ArtistRole.DJ, "HOPPER", setStart = at("21T23:00")),
                 ScrapedArtist("Per Hammar", ArtistRole.DJ, "HOPPER", setStart = at("22T01:30")),
-                ScrapedArtist("Naicet", ArtistRole.DJ, "HOPPER", setStart = at("22T01:30")),
+                ScrapedArtist("Naicet", ArtistRole.DJ, "HOPPER", setStart = at("22T01:30"), b2bWithPrevious = true),
                 ScrapedArtist("Hanna Baertig", ArtistRole.DJ, "HOPPER", setStart = at("22T04:00")),
                 ScrapedArtist("Reza Jalilian", ArtistRole.DJ, "EXTRAEXTRA", setStart = at("21T22:00")),
                 ScrapedArtist("Kotelett", ArtistRole.DJ, "EXTRAEXTRA", setStart = at("22T02:30")),
@@ -299,7 +299,8 @@ class KaterOverviewPageScraperTest {
             )
         val live = listOf("The Ralf", "Pam", "Aldarwish الدرويش", "Yukira")
         artists shouldContainExactly
-            djs.map { ScrapedArtist(it, ArtistRole.DJ, "ACID BOGEN") } + live.map { ScrapedArtist(it, ArtistRole.LIVE, "ACID BOGEN") }
+            djs.mapIndexed { index, dj -> ScrapedArtist(dj, ArtistRole.DJ, "ACID BOGEN", b2bWithPrevious = index % 2 == 1) } +
+            live.map { ScrapedArtist(it, ArtistRole.LIVE, "ACID BOGEN") }
     }
 
     @Test

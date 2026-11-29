@@ -2761,6 +2761,12 @@ export interface components {
              * @example 2026-09-27T04:30:00+02:00
              */
             setEnd?: string | null;
+            /**
+             * Format: int32
+             * @description The b2b slot the artist plays back to back in: the entries of one number are one set, on one stage. Null for a solo set
+             * @example 1
+             */
+            slot?: number | null;
         };
         /** @description The new date of a postponed event, as its own event */
         PostponedToResponse: {

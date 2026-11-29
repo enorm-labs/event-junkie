@@ -27,7 +27,15 @@ function draftedEvent(overrides: Partial<AdminEvent> = {}): AdminEvent {
     genre: 'Techno',
     priceBoxOffice: 15,
     artists: [
-      { artistId: 3, role: 'DJ', billingOrder: 0, stage: null, setStart: null, setEnd: null },
+      {
+        artistId: 3,
+        role: 'DJ',
+        billingOrder: 0,
+        stage: null,
+        setStart: null,
+        setEnd: null,
+        slot: null,
+      },
     ],
     ...overrides,
   })
@@ -132,7 +140,7 @@ describe('draftChanges and applyChanges', () => {
     expect(request.startTime).toBe('23:00:00')
     expect(request.genre).toBe('Techno')
     expect(request.artists).toEqual(
-      event.artists.map(({ setStart: _start, setEnd: _end, ...act }) => act),
+      event.artists.map(({ setStart: _start, setEnd: _end, slot: _slot, ...act }) => act),
     )
   })
 })

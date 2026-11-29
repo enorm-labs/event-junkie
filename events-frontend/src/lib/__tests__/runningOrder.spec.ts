@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import type { LineupEntry } from '@/api/types'
-import { runningOrder, setStates } from '@/lib/runningOrder'
+import { runningOrder, setStates, slotRows } from '@/lib/runningOrder'
 
 function entry(
   name: string,
@@ -144,5 +144,41 @@ describe('setStates', () => {
       Bar: 'live',
       'Bar late': 'upcoming',
     })
+  })
+})
+
+describe('slotRows', () => {
+  const dj = (name: string, slot?: number): LineupEntry => ({ ...entry(name, null), slot })
+
+  it('joins the consecutive entries of one b2b slot into a row', () => {
+    const rows = slotRows([dj('A', 1), dj('B', 1), dj('C'), dj('D', 2), dj('E', 2), dj('F', 2)])
+
+    expect(rows.map((row) => row.map((e) => e.artist?.name))).toEqual([
+      ['A', 'B'],
+      ['C'],
+      ['D', 'E', 'F'],
+    ])
+  })
+
+  it('keeps two slots apart, and an entry without a slot alone', () => {
+    expect(slotRows([dj('A', 1), dj('B', 2), dj('C'), dj('D')]).map((row) => row.length)).toEqual([
+      1, 1, 1, 1,
+    ])
+  })
+})
+
+describe('runningOrder with b2b slots', () => {
+  it('makes the DJs of one slot one set, timed by the first of them with a time', () => {
+    const floors = runningOrder([
+      { ...entry('Closer', 'Main', '2026-09-27T02:00:00+02:00') },
+      { ...entry('A', 'Main'), slot: 1 },
+      { ...entry('B', 'Main', '2026-09-26T23:00:00+02:00'), slot: 1 },
+    ])!
+
+    expect(floors[0]!.sets.map((set) => set.entries.map((e) => e.artist?.name))).toEqual([
+      ['A', 'B'],
+      ['Closer'],
+    ])
+    expect(floors[0]!.sets[0]!.start).toBe('23:00')
   })
 })

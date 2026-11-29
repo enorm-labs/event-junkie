@@ -12,6 +12,7 @@ import de.norm.events.event.EventArtistEntity
 import de.norm.events.event.EventArtistRepository
 import de.norm.events.event.EventEntity
 import de.norm.events.event.EventType
+import de.norm.events.event.pairedSlots
 import de.norm.events.musicbrainz.MusicBrainzMatcher
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
@@ -262,6 +263,7 @@ class ArtistAssociationSync(
             val desiredArtists = artistsBySourceId[saved.sourceId].orEmpty()
             val keepsSetTimes = saved.sourceId in detailless
             val desiredArtistIds = mutableSetOf<Long>()
+            val desiredRows = mutableListOf<EventArtistEntity>()
 
             for ((index, scrapedArtist) in desiredArtists.withIndex()) {
                 val slug = artistSlugFor(scrapedArtist.name, saved.sourceId)
@@ -272,9 +274,11 @@ class ArtistAssociationSync(
                 // database and cannot catch that; the table's UNIQUE (event_id, artist_id) would reject the
                 // batch and roll back the whole run (#798).
                 if (!desiredArtistIds.add(artistId)) continue
+                desiredRows.add(scrapedArtist.toEventArtistEntity(eventId, artistId, billingOrder = index))
+            }
 
-                val desired = scrapedArtist.toEventArtistEntity(eventId, artistId, billingOrder = index)
-                val current = existingByArtistId[artistId]
+            for (desired in pairedSlots(desiredRows)) {
+                val current = existingByArtistId[desired.artistId]
                 if (current == null) {
                     toInsert.add(desired)
                 } else {
@@ -327,7 +331,24 @@ private fun cleanedBillings(event: ScrapedEvent): List<Pair<String, ScrapedArtis
         .flatMap { artist -> splitGuest(artist) }
         .flatMap { artist -> splitOnEmoji(artist) }
         .flatMap { artist -> splitBackToBack(artist) }
+        .let(::numberedSlots)
         .map { it.name to it.copy(name = stripArtistSuffix(it.name, fromTitle = it.titleDerived)) }
+
+/**
+ * [artists] with each `b2b` slot numbered from 1 in billing order: an act marked [ScrapedArtist.b2bWithPrevious] takes the slot of
+ * the act before it (#5745). It runs before any name is dropped, so a dropped act between two slots cannot join them.
+ * An unchanged night takes the same numbers at every import.
+ */
+internal fun numberedSlots(artists: List<ScrapedArtist>): List<ScrapedArtist> {
+    var slot = 0
+    return artists.mapIndexed { index, artist ->
+        when {
+            index > 0 && artist.b2bWithPrevious -> artist.copy(slot = slot)
+            artists.getOrNull(index + 1)?.b2bWithPrevious == true -> artist.copy(slot = ++slot)
+            else -> artist.copy(slot = null)
+        }
+    }
+}
 
 /**
  * Why the gate keeps [artist] off a lineup, or null when the name may stay. A name read from the title is judged as a title
@@ -348,7 +369,7 @@ internal fun splitGuest(artist: ScrapedArtist): List<ScrapedArtist> {
     val guestRole = if (bracketAddsAct(artist.name)) ArtistRole.SUPPORT else ArtistRole.GUEST
     return splitBracketedGuest(artist.name).mapIndexed { index, name ->
         val role = if (index > 0 && artist.role == ArtistRole.HEADLINER) guestRole else artist.role
-        artist.copy(name = name, role = role)
+        artist.copy(name = name, role = role, b2bWithPrevious = artist.b2bWithPrevious && index == 0)
     }
 }
 

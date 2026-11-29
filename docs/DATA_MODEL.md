@@ -563,9 +563,15 @@ Links events to artists with role and billing order to model the lineup. Each ap
 | `title_derived` | `BOOLEAN`     | No       | The importer read the name from the event title, not from a lineup element (#1145) | `false`               |
 | `set_start`     | `TIMESTAMPTZ` | Yes      | Start of the set, from the venue's running order (#2002) or the timetable PUT      | `2026-09-26 23:59+02` |
 | `set_end`       | `TIMESTAMPTZ` | Yes      | End of the set. Null when the running order gives only the start                   | `2026-09-27 04:30+02` |
+| `slot`          | `INTEGER`     | Yes      | The `b2b` slot, from 1. The rows of one number play one set on one stage (#5745)   | `1`                   |
 
 Unique constraint on `(event_id, artist_id)` prevents duplicate artist-event associations. Thus one row holds one set, and an
 artist with two sets at one event keeps the first.
+
+A `b2b` slot is two or more rows with one `slot` number. The import sets it where the venue bills `A b2b B`. A slot that
+keeps one act after the import drops a name is null, and so is a slot across two stages. The event PUT keeps the stored
+slots, and the admin app cannot change them. The BFF returns `slot` on each `lineup` entry, and the event page prints a
+slot on one row.
 
 The set times are instants, not local times. A club night crosses midnight, so the event date does not tell the day of a
 04:30 set. Most venues publish no running order, and these rows keep both columns null.

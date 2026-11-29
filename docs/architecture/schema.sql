@@ -209,7 +209,9 @@ CREATE TABLE events.event_artist (
     stage text,
     title_derived boolean DEFAULT false NOT NULL,
     set_start timestamp with time zone,
-    set_end timestamp with time zone
+    set_end timestamp with time zone,
+    slot integer,
+    CONSTRAINT event_artist_slot_positive CHECK ((slot > 0))
 );
 
 --

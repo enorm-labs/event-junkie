@@ -172,6 +172,7 @@ const night: AdminEvent = {
       stage: 'Upper Deck',
       setStart: '2026-11-07T22:00:00Z',
       setEnd: '2026-11-08T01:00:00Z',
+      slot: null,
     },
     {
       artistId: 12,
@@ -180,6 +181,7 @@ const night: AdminEvent = {
       stage: 'Upper Deck',
       setStart: null,
       setEnd: null,
+      slot: null,
     },
   ],
 }
@@ -436,6 +438,7 @@ describe('EventEditor', () => {
           stage: null,
           setStart: null,
           setEnd: null,
+          slot: null,
         },
       ],
       promoterIds: [9],
@@ -487,6 +490,7 @@ describe('EventEditor', () => {
           stage: act.stage ?? null,
           setStart: null,
           setEnd: null,
+          slot: null,
         })),
         promoterIds: request.promoterIds,
       }))

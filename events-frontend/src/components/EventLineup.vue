@@ -1,23 +1,20 @@
 <script lang="ts" setup>
 import { computed, onBeforeUnmount, ref } from 'vue'
-import { RouterLink } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { Button } from '@/components/ui/button'
-import ListenLinks from '@/components/ListenLinks.vue'
+import LineupActs from '@/components/LineupActs.vue'
 import LiveDot from '@/components/LiveDot.vue'
 import ReportLine from '@/components/ReportLine.vue'
 import SectionLabel from '@/components/SectionLabel.vue'
 import type { EventDetail } from '@/api/types'
 import { hasStarted, isPastEvent } from '@/lib/format'
-import { runningOrder, setStates, type RunningOrderSet } from '@/lib/runningOrder'
+import { runningOrder, setStates, slotRows, type RunningOrderSet } from '@/lib/runningOrder'
 import { CARD_LIST_CLASS, cn, UNDERLINED_LINK_CLASS } from '@/lib/utils'
 import { useFormat } from '@/composables/useFormat'
-import { useLocalePath } from '@/composables/useLocalePath'
 
 const props = defineProps<{ event: EventDetail }>()
 
 const { t, te } = useI18n()
-const localePath = useLocalePath()
 const { formatWeekday } = useFormat()
 
 // Lineup arrives in billing order already, but sort defensively so headliners stay first.
@@ -72,9 +69,11 @@ const lineupExpanded = ref(false)
 const lineupFolded = computed(
   () => !lineupExpanded.value && lineup.value.length > LINEUP_FOLD_ABOVE,
 )
-const shownLineup = computed(() =>
-  lineupFolded.value ? lineup.value.slice(0, LINEUP_FOLDED_SIZE) : lineup.value,
-)
+/** The plain lineup's rows, a `b2b` slot as one (#5745), cut to the folded size. */
+const shownRows = computed(() => {
+  const rows = slotRows(lineup.value)
+  return lineupFolded.value ? rows.slice(0, LINEUP_FOLDED_SIZE) : rows
+})
 /** The running order cut to the folded size across its floors, in the order they print. */
 const shownFloors = computed(() => {
   if (!floors.value || !lineupFolded.value) return floors.value
@@ -158,15 +157,7 @@ function enumLabel(namespace: string, value: string): string {
               setState?.get(set) === 'live' && 'text-primary',
             ]"
           >
-            <RouterLink
-              v-if="set.entry.artist?.slug"
-              :to="localePath(`/artists/${set.entry.artist.slug}`)"
-              class="hover:text-primary"
-            >
-              {{ set.entry.artist.name }}
-            </RouterLink>
-            <template v-else>{{ set.entry.artist?.name }}</template>
-            <ListenLinks :artist="set.entry.artist" :role="set.entry.role" />
+            <LineupActs :entries="set.entries" />
           </span>
           <span v-if="showRoles && set.entry.role" class="shrink-0 text-meta text-muted-foreground">
             {{ enumLabel('events.role', set.entry.role) }}
@@ -180,26 +171,18 @@ function enumLabel(namespace: string, value: string): string {
     <SectionLabel>{{ t('events.detail.lineup') }}</SectionLabel>
     <ul :class="CARD_LIST_CLASS">
       <li
-        v-for="entry in shownLineup"
-        :key="entry.artist?.slug ?? entry.artist?.name"
+        v-for="row in shownRows"
+        :key="row[0]!.artist?.slug ?? row[0]!.artist?.name"
         class="flex items-baseline justify-between gap-3 py-3"
       >
-        <span :class="cn(lineupNameClass(entry.role), 'min-w-0 font-medium')">
-          <RouterLink
-            v-if="entry.artist?.slug"
-            :to="localePath(`/artists/${entry.artist.slug}`)"
-            class="hover:text-primary"
-          >
-            {{ entry.artist.name }}
-          </RouterLink>
-          <template v-else>{{ entry.artist?.name }}</template>
-          <ListenLinks :artist="entry.artist" :role="entry.role" />
+        <span :class="cn(lineupNameClass(row[0]!.role), 'min-w-0 font-medium')">
+          <LineupActs :entries="row" />
         </span>
         <div class="flex shrink-0 items-center gap-2 text-meta text-muted-foreground">
-          <span v-if="entry.stage">{{ entry.stage }}</span>
-          <span v-if="entry.stage && showRoles && entry.role" aria-hidden="true">·</span>
-          <span v-if="showRoles && entry.role">
-            {{ enumLabel('events.role', entry.role) }}
+          <span v-if="row[0]!.stage">{{ row[0]!.stage }}</span>
+          <span v-if="row[0]!.stage && showRoles && row[0]!.role" aria-hidden="true">·</span>
+          <span v-if="showRoles && row[0]!.role">
+            {{ enumLabel('events.role', row[0]!.role) }}
           </span>
         </div>
       </li>

@@ -213,7 +213,8 @@ class GretchenOverviewPageScraperTest {
                     ScrapedArtist("Skyline Sun", ArtistRole.SUPPORT),
                     ScrapedArtist("Outta Line", ArtistRole.SUPPORT),
                     ScrapedArtist("Allynx", ArtistRole.SUPPORT),
-                    ScrapedArtist("Sean Steinfeger", ArtistRole.SUPPORT)
+                    // Billed `Allynx b2b Sean Steinfeger` (#5745).
+                    ScrapedArtist("Sean Steinfeger", ArtistRole.SUPPORT, b2bWithPrevious = true)
                 )
         }
 

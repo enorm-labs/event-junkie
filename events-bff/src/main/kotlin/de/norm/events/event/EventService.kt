@@ -379,7 +379,8 @@ class EventService(
                     billingOrder = link.billingOrder,
                     stage = link.stage,
                     setStart = link.setStart?.atZone(BERLIN)?.toOffsetDateTime(),
-                    setEnd = link.setEnd?.atZone(BERLIN)?.toOffsetDateTime()
+                    setEnd = link.setEnd?.atZone(BERLIN)?.toOffsetDateTime(),
+                    slot = link.slot
                 )
             }
         }

@@ -16,12 +16,17 @@ fun parseActSlot(
     clean: (String) -> String
 ): List<ScrapedArtist> {
     val slotIsLive = hasLiveMark(slot)
-    return joins.split(slot).mapNotNull { part ->
-        clean(part.trim())
-            .trim()
-            .takeIf { it.isNotBlank() && !isNonArtistName(it) }
-            ?.let { ScrapedArtist(name = it, role = if (slotIsLive || hasLiveMark(part)) ArtistRole.LIVE else ArtistRole.DJ, stage = stage) }
-    }
+    return joins
+        .split(slot)
+        .mapNotNull { part ->
+            clean(part.text.trim())
+                .trim()
+                .takeIf { it.isNotBlank() && !isNonArtistName(it) }
+                ?.let { name ->
+                    val role = if (slotIsLive || hasLiveMark(part.text)) ArtistRole.LIVE else ArtistRole.DJ
+                    ScrapedArtist(name = name, role = role, stage = stage, b2bWithPrevious = part.b2bWithPrevious)
+                }
+        }.mapIndexed { index, act -> if (index == 0) act.copy(b2bWithPrevious = false) else act }
 }
 
 /** Whether [billing] ends in a live format, bracketed, starred or bare: `Fireground [LIVE]`, `SERA (Live)`, `Antaares *live`, `Cecilia Tosh LIVE Hybrid`. */

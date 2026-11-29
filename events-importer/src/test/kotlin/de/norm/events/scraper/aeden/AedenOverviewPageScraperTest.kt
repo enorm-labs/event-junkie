@@ -90,7 +90,7 @@ class AedenOverviewPageScraperTest {
             listOf(
                 ScrapedArtist(name = "DANA NADA", role = ArtistRole.DJ),
                 ScrapedArtist(name = "STEEZY", role = ArtistRole.DJ),
-                ScrapedArtist(name = "KIV", role = ArtistRole.DJ),
+                ScrapedArtist(name = "KIV", role = ArtistRole.DJ, b2bWithPrevious = true),
                 ScrapedArtist(name = "YANES", role = ArtistRole.DJ)
             )
     }

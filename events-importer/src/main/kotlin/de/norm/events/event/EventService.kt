@@ -270,7 +270,7 @@ class EventService(
 
         artistRepository.requireAllExist(artists.map { it.artistId }.toSet(), ArtistEntity::requiredId, ::ArtistNotFoundException)
 
-        val entities = artists.map { it.toEventArtistEntity(eventId, previousLineup) }
+        val entities = pairedSlots(artists.map { it.toEventArtistEntity(eventId, previousLineup) })
         eventArtistRepository.saveAll(entities).toList()
 
         return entities.map { EventArtistResponse.fromEntity(it) }

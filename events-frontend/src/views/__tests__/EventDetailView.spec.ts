@@ -458,6 +458,71 @@ describe('EventDetailView', () => {
     })
   })
 
+  // #5745 — a b2b slot is one row, each DJ with its own link.
+  it('prints the DJs of a b2b slot on one row in the plain lineup', async () => {
+    const view = await mountEvent({
+      ...night,
+      lineup: [
+        { artist: { name: 'Mira', slug: 'mira' }, role: 'DJ', slot: 1 },
+        { artist: { name: 'Mora Mora', slug: 'mora-mora' }, role: 'DJ', slot: 1 },
+        { artist: { name: 'Solo' }, role: 'DJ' },
+      ],
+    })
+
+    const rows = view.findAll('li').filter((li) => /Mira|Solo/.test(li.text()))
+    expect(rows).toHaveLength(2)
+    expect(rows[0]!.text()).toContain('Mira b2b Mora Mora')
+    expect(rows[1]!.text()).not.toContain('b2b')
+    expect(rows[0]!.findAll('a').map((a) => a.attributes('href'))).toEqual([
+      '/en/artists/mira',
+      '/en/artists/mora-mora',
+    ])
+  })
+
+  it('names each DJ of a b2b slot before its own listen links', async () => {
+    const view = await mountEvent({
+      ...night,
+      lineup: [
+        { artist: { name: 'Mira', soundcloudUrl: 'https://example.de/mira' }, role: 'DJ', slot: 1 },
+        {
+          artist: { name: 'Mora Mora', bandcampUrl: 'https://example.de/mora' },
+          role: 'DJ',
+          slot: 1,
+        },
+      ],
+    })
+
+    const row = view.findAll('li').find((li) => li.text().includes('Mira'))!
+    const links = row.findAll('a[target="_blank"]')
+    expect(links.map((a) => a.attributes('href'))).toEqual([
+      'https://example.de/mira',
+      'https://example.de/mora',
+    ])
+    expect(row.text()).toContain('MiraSoundCloud')
+    expect(row.text()).toContain('Mora MoraBandcamp')
+  })
+
+  it('prints a b2b slot as one set of the running order', async () => {
+    const view = await mountEvent({
+      ...night,
+      lineup: [
+        { artist: { name: 'Mira' }, role: 'DJ', slot: 1, setStart: '2099-06-12T23:00:00+02:00' },
+        {
+          artist: { name: 'Mora Mora' },
+          role: 'DJ',
+          slot: 1,
+          setStart: '2099-06-12T23:00:00+02:00',
+        },
+        { artist: { name: 'Closer' }, role: 'DJ', setStart: '2099-06-13T02:00:00+02:00' },
+      ],
+    })
+
+    const rows = view.findAll('li').filter((li) => /Mira|Closer/.test(li.text()))
+    expect(rows).toHaveLength(2)
+    expect(rows[0]!.text()).toContain('23:00Mira b2b Mora Mora')
+    expect(rows[1]!.text()).toContain('02:00Closer')
+  })
+
   it('shows a lineup of ten in full, with no toggle', async () => {
     const lineup = Array.from({ length: 10 }, (_, index) => ({
       artist: { name: `Act ${index + 1}` },
