@@ -62,6 +62,23 @@ export async function mockBff(page: Page): Promise<void> {
           setStart: '2026-08-15T21:00:00+02:00',
           setEnd: '2026-08-15T23:00:00+02:00',
         },
+        // A b2b slot, so the sweep reaches the row that joins two acts (#5745).
+        {
+          artist: { slug: 'mock-dj-a', name: 'Mock DJ A' },
+          role: 'DJ',
+          billingOrder: 2,
+          stage: 'Main Floor',
+          setStart: '2026-08-15T23:00:00+02:00',
+          slot: 1,
+        },
+        {
+          artist: { slug: 'mock-dj-b', name: 'Mock DJ B' },
+          role: 'DJ',
+          billingOrder: 3,
+          stage: 'Main Floor',
+          setStart: '2026-08-15T23:00:00+02:00',
+          slot: 1,
+        },
       ],
       promoters: [{ slug: 'mock-promoter', name: 'Mock Promoter' }],
     }),

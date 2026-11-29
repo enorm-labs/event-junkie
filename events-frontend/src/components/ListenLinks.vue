@@ -5,7 +5,12 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { ArtistSummary } from '@/api/types'
 
-const props = defineProps<{ artist: ArtistSummary | undefined; role?: string | null }>()
+// `label` names the act before its links, where one row lists the links of several acts (#5745).
+const props = defineProps<{
+  artist: ArtistSummary | undefined
+  role?: string | null
+  label?: string
+}>()
 const { t } = useI18n()
 
 const MAX_LINKS = 2
@@ -26,7 +31,8 @@ const links = computed(() => {
 </script>
 
 <template>
-  <span v-if="links.length" class="mt-1 flex flex-wrap gap-3 text-meta font-normal">
+  <span v-if="links.length" class="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-meta font-normal">
+    <span v-if="label" class="text-muted-foreground">{{ label }}</span>
     <a
       v-for="link in links"
       :key="link.service"

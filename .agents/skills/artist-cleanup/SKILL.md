@@ -93,7 +93,8 @@ Group the `DROP`, `RENAME` and `SPLIT` rows by source. For each source:
 5. **Write one migration for the batch**, with the shapes from the table, the next free number from `origin/main`, and the comment the other data fixes
    carry. A migration that does more than drop ships with a migration test, as V150 did: planted rows, and every slug in the file checked against
    `artistSlugFor`, because a wrong slug matches nothing and Flyway records the migration applied. The test goes once production has run it;
-   `git log --all -- '**/RepairArtistCleanupBatch2MigrationTest.kt'` finds V150's.
+   `git log --all -- '**/RepairArtistCleanupBatch2MigrationTest.kt'` finds V150's. A row that moves a link copies every column of `event_artist`,
+   `slot` among them (V299, #5745). The repair migrations before V299 list one column fewer, so do not copy their `INSERT INTO event_artist (…)`.
 
 A row that needs a product decision, or a fix larger than its source's other fixes, becomes a 🔍 Importer / data defect draft instead. Never file it unasked.
 

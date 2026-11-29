@@ -210,8 +210,12 @@ fun splitBackToBack(line: String): List<String> {
         .ifEmpty { listOf(line) }
 }
 
-/** [splitBackToBack] on one billing: each DJ of a `b2b` slot keeps the slot's role, stage and set times. */
-fun splitBackToBack(artist: ScrapedArtist): List<ScrapedArtist> = splitBackToBack(artist.name).map { artist.copy(name = it) }
+/**
+ * [splitBackToBack] on one billing: each DJ of a `b2b` slot keeps the slot's role, stage and set times, and each after the first
+ * plays [ScrapedArtist.b2bWithPrevious].
+ */
+fun splitBackToBack(artist: ScrapedArtist): List<ScrapedArtist> =
+    splitBackToBack(artist.name).mapIndexed { index, name -> artist.copy(name = name, b2bWithPrevious = artist.b2bWithPrevious || index > 0) }
 
 /** A run of pictographic emoji, with the variation selector and zero-width joiner that compose one. */
 private val EMOJI_RUN = Regex("""[\p{IsExtended_Pictographic}\x{FE0F}\x{200D}]+""")
@@ -228,8 +232,9 @@ fun splitOnEmoji(line: String): List<String> =
         .filter { it.isNotBlank() }
         .ifEmpty { listOf(line) }
 
-/** [splitOnEmoji] on one billing: each act keeps the slot's role, stage and set times. */
-fun splitOnEmoji(artist: ScrapedArtist): List<ScrapedArtist> = splitOnEmoji(artist.name).map { artist.copy(name = it) }
+/** [splitOnEmoji] on one billing: each act keeps the slot's role, stage and set times. Only the first keeps a `b2b` mark. */
+fun splitOnEmoji(artist: ScrapedArtist): List<ScrapedArtist> =
+    splitOnEmoji(artist.name).mapIndexed { index, name -> artist.copy(name = name, b2bWithPrevious = artist.b2bWithPrevious && index == 0) }
 
 /** [line] with every character inside a round bracket replaced, so a match in it is outside any. */
 private fun maskBracketed(line: String): String {

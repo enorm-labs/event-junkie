@@ -1916,6 +1916,12 @@ export interface components {
              * @example 2026-09-27T02:30:00Z
              */
             setEnd?: string | null;
+            /**
+             * Format: int32
+             * @description The b2b slot the artist shares with the artists of the same number, or null for a solo set
+             * @example 1
+             */
+            slot?: number | null;
         };
         /** @description Response DTO for an event with resolved associations */
         EventResponse: {

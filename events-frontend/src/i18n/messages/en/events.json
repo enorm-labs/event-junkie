@@ -108,6 +108,7 @@
     "notFound": "Event not found",
     "notFoundBody": "This one's gone, like last call. Plenty more nights out there.",
     "lineup": "Lineup",
+    "b2b": "b2b",
     "runningOrder": "Running order",
     "playingNow": "Playing now",
     "lineupShowAll": "Show all {count} artists",

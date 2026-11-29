@@ -3,7 +3,10 @@ import { addDays } from '@/lib/format'
 
 /** One set of a running order: the lineup entry and its clock times as the venue printed them. */
 export interface RunningOrderSet {
+  /** The entry whose times the set carries. */
   entry: LineupEntry
+  /** Every act of the set in billing order: one, or the DJs of a `b2b` slot (#5745). */
+  entries: LineupEntry[]
   start: string | null
   end: string | null
   /** The night's date (`YYYY-MM-DD`) when this set opens a new night on a multi-night bill. */
@@ -13,6 +16,20 @@ export interface RunningOrderSet {
 export interface RunningOrderFloor {
   stage: string | null
   sets: RunningOrderSet[]
+}
+
+/**
+ * The lineup as rows: an entry alone, or the consecutive entries of one `b2b` slot together (#5745).
+ * The importer stores a slot only for two acts or more on one stage.
+ */
+export function slotRows(lineup: readonly LineupEntry[]): LineupEntry[][] {
+  const rows: LineupEntry[][] = []
+  for (const entry of lineup) {
+    const last = rows[rows.length - 1]
+    if (entry.slot != null && last?.[0]?.slot === entry.slot) last.push(entry)
+    else rows.push([entry])
+  }
+  return rows
 }
 
 /** A set before this belongs to the night before, as a 04:30 set does on a Saturday (#299). */
@@ -42,6 +59,8 @@ function nightOf(iso: string): string {
  *
  * A bill that runs across several nights, like a Klubnacht from Saturday to Monday, marks the
  * first set of each night on each floor, so a reader can tell Sunday's 20:30 from Saturday's.
+ *
+ * The DJs of one `b2b` slot are one set, timed by the first of them with a time.
  */
 export function runningOrder(lineup: readonly LineupEntry[]): RunningOrderFloor[] | null {
   if (!lineup.some((entry) => entry.setStart)) return null
@@ -58,17 +77,33 @@ export function runningOrder(lineup: readonly LineupEntry[]): RunningOrderFloor[
   const multiNight = nights.size > 1
 
   return [...floors].map(([stage, entries]) => {
-    const timed = entries
-      .filter((entry) => entry.setStart)
-      .sort((a, b) => Date.parse(a.setStart!) - Date.parse(b.setStart!))
-    const untimed = entries.filter((entry) => !entry.setStart)
+    const slots = new Map<number, LineupEntry[]>()
+    const groups: LineupEntry[][] = []
+    for (const entry of entries) {
+      const members = entry.slot != null ? slots.get(entry.slot) : undefined
+      if (members) members.push(entry)
+      else {
+        const group = [entry]
+        if (entry.slot != null) slots.set(entry.slot, group)
+        groups.push(group)
+      }
+    }
+    const withTimes = groups.map((group) => ({
+      entry: group.find((entry) => entry.setStart) ?? group[0]!,
+      entries: group,
+    }))
+    const timed = withTimes
+      .filter(({ entry }) => entry.setStart)
+      .sort((a, b) => Date.parse(a.entry.setStart!) - Date.parse(b.entry.setStart!))
+    const untimed = withTimes.filter(({ entry }) => !entry.setStart)
     let night: string | null = null
-    const sets = [...timed, ...untimed].map((entry): RunningOrderSet => {
+    const sets = [...timed, ...untimed].map(({ entry, entries: members }): RunningOrderSet => {
       const setNight = entry.setStart ? nightOf(entry.setStart) : null
       const opensNight = multiNight && setNight && setNight !== night ? setNight : null
       if (setNight) night = setNight
       return {
         entry,
+        entries: members,
         start: entry.setStart ? clockPart(entry.setStart) : null,
         end: entry.setEnd ? clockPart(entry.setEnd) : null,
         opensNight,

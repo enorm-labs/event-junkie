@@ -61,6 +61,25 @@ class ActSlotsTest {
         acts("Anna live b2b Berta", SlotJoins.B2B) shouldContainExactly listOf("Anna" to ArtistRole.LIVE, "Berta" to ArtistRole.DJ)
     }
 
+    // #5745 — the DJs of one `b2b` slot stay a pair.
+    @Test
+    fun `marks the act a b2b joins to the act before, and no other join`() {
+        val marks = { slot: String, joins: SlotJoins -> parseActSlot(slot, joins, clean = { it }).map { it.name to it.b2bWithPrevious } }
+
+        marks("Anna b2b Berta b2b Cleo", SlotJoins.B2B) shouldContainExactly listOf("Anna" to false, "Berta" to true, "Cleo" to true)
+        marks("Anna & Berta b2b Cleo", SlotJoins.B2B_AND_CONJUNCTIONS) shouldContainExactly listOf("Anna" to false, "Berta" to false, "Cleo" to true)
+        marks("Upzet x Soniq", SlotJoins.B2B_AND_CROSS) shouldContainExactly listOf("Upzet" to false, "Soniq" to false)
+        marks("Anna b2b Berta", SlotJoins.CONJUNCTIONS) shouldContainExactly listOf("Anna b2b Berta" to false)
+    }
+
+    @Test
+    fun `marks a b2b only between the acts that stay`() {
+        val marks = { slot: String -> parseActSlot(slot, SlotJoins.B2B, clean = { it }).map { it.name to it.b2bWithPrevious } }
+
+        marks("TBA b2b Anna") shouldContainExactly listOf("Anna" to false)
+        marks("Anna b2b TBA b2b Berta") shouldContainExactly listOf("Anna" to false, "Berta" to true)
+    }
+
     @Test
     fun `splits only at the venue's joins`() {
         acts("Skulder & Mully", SlotJoins.B2B_AND_CROSS).map { it.first } shouldContainExactly listOf("Skulder & Mully")

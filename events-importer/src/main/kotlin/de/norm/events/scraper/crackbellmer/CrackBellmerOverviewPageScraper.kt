@@ -159,7 +159,8 @@ class CrackBellmerOverviewPageScraper(
      * Everything else is a `DJ` booking, the closest the three-value role model has to a flat
      * club billing.
      *
-     * An act marked `(TBA)` is a placeholder for acts to come, and is dropped.
+     * An act marked `(TBA)` is a placeholder for acts to come, and is dropped. The DJs of one `b2b` slot that stay are marked
+     * [ScrapedArtist.b2bWithPrevious] (#5745).
      *
      * An act billed twice would produce two `event_artist` rows for one (event, artist) pair and
      * hit the unique constraint, failing the whole import, so the first billing wins.
@@ -167,12 +168,15 @@ class CrackBellmerOverviewPageScraper(
     private fun parseArtists(lineup: String?): List<ScrapedArtist> {
         if (lineup == null) return emptyList()
         return splitSupportActs(lineup.replace(WITH_SEPARATOR, ", "))
-            .flatMap { it.split(B2B_SEPARATOR) }
-            .map { it.trim() }
-            .filter { it.isNotBlank() && !TO_BE_ANNOUNCED.containsMatchIn(it) }
-            .map { act -> ScrapedArtist(name = cleanActName(act), role = roleOf(act)) }
-            .filter { it.name.isNotBlank() && !isNonArtistName(it.name) && !isProgrammeFiller(it.name) }
-            .distinctBy { it.name.lowercase() }
+            .flatMap { slot ->
+                slot
+                    .split(B2B_SEPARATOR)
+                    .map { it.trim() }
+                    .filter { it.isNotBlank() && !TO_BE_ANNOUNCED.containsMatchIn(it) }
+                    .map { act -> ScrapedArtist(name = cleanActName(act), role = roleOf(act)) }
+                    .filter { it.name.isNotBlank() && !isNonArtistName(it.name) && !isProgrammeFiller(it.name) }
+                    .mapIndexed { index, act -> act.copy(b2bWithPrevious = index > 0) }
+            }.distinctBy { it.name.lowercase() }
     }
 
     /** Strips the host label and the shared act suffixes (`(live)`, tour tails) from an act name. */

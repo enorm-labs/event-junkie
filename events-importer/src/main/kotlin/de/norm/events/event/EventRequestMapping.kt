@@ -41,7 +41,7 @@ internal fun EventEntity.keepingDerivedFrom(existing: EventEntity): EventEntity 
 
 /**
  * This lineup row as an [EventArtistEntity] of event [eventId], with the importer-owned columns
- * (`title_derived`, `set_start`, `set_end`) taken from the row of the same artist in
+ * (`title_derived`, `set_start`, `set_end`, `slot`) taken from the row of the same artist in
  * [previousLineup] (#3026). An artist listed twice there is matched on its role as well; one not
  * in it gets the column defaults.
  */
@@ -59,7 +59,8 @@ internal fun EventArtistRequest.toEventArtistEntity(
         stage = stage,
         titleDerived = previous?.titleDerived ?: false,
         setStart = previous?.setStart,
-        setEnd = previous?.setEnd
+        setEnd = previous?.setEnd,
+        slot = previous?.slot
     )
 }
 

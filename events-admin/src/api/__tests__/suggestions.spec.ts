@@ -47,6 +47,7 @@ const stored: AdminEvent = {
       stage: 'Hall',
       setStart: null,
       setEnd: null,
+      slot: null,
     },
   ],
   promoterIds: [5],
@@ -251,6 +252,7 @@ describe('applySuggestion', () => {
           stage: 'Hall',
           setStart: null,
           setEnd: null,
+          slot: null,
         },
       ],
     })

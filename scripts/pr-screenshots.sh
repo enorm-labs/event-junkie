@@ -19,7 +19,8 @@
 #     --stub <slug>.<field>=<value>
 #                            set <field> on every JSON object with that slug in an /api response, on both sides: a field
 #                            the branch adds and production does not send yet (#5141). <value> is JSON when it parses,
-#                            else a string. Repeatable; say in the pull request that the field is stubbed.
+#                            else a string. Repeatable; say in the pull request that the field is stubbed. A lineup entry
+#                            has no slug of its own and matches by its artist's: `<artist-slug>.slot=1` (#5745).
 #     --out <dir>            default build/pr-screenshots
 #   Then, from the repository root: gh pr edit <n> --body-file <body.md> --attach <png>...
 #   Without --signed-in, an account page such as /en/following shows sign-in: production's API sees no session.
@@ -205,6 +206,7 @@ const stub = (node) => {
   if (Array.isArray(node)) return node.forEach(stub)
   if (!node || typeof node !== 'object') return
   if (typeof node.slug === 'string' && STUBS[node.slug]) Object.assign(node, STUBS[node.slug])
+  else if (typeof node.artist?.slug === 'string' && STUBS[node.artist.slug]) Object.assign(node, STUBS[node.artist.slug])
   Object.values(node).forEach(stub)
 }
 const api = {

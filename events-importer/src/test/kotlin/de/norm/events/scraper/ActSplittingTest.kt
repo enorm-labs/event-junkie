@@ -140,6 +140,19 @@ class ActSplittingTest {
         splitOnEmoji(slot) shouldBe listOf(slot.copy(name = "A"), slot.copy(name = "B"))
     }
 
+    // #5745 — the DJs after the first of a `b2b` slot play back to back with the one before.
+    @Test
+    fun `splitBackToBack marks each DJ after the first of the slot`() {
+        val slot = ScrapedArtist(name = "A b2b B b2b C", role = ArtistRole.DJ, stage = "Floor")
+        splitBackToBack(slot).map { it.name to it.b2bWithPrevious } shouldBe listOf("A" to false, "B" to true, "C" to true)
+        splitBackToBack(ScrapedArtist("A, B")).single().b2bWithPrevious shouldBe false
+    }
+
+    @Test
+    fun `splitOnEmoji leaves a b2b mark on the first act only`() {
+        splitOnEmoji(ScrapedArtist("A 🎶 B", b2bWithPrevious = true)).map { it.b2bWithPrevious } shouldBe listOf(true, false)
+    }
+
     @Test
     fun `splitSegmentOnConjunctions splits guarded conjunctions but never a slash`() {
         splitSegmentOnConjunctions("Lichene & Neue K") shouldBe listOf("Lichene", "Neue K")

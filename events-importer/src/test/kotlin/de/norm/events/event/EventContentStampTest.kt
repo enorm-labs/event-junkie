@@ -95,6 +95,7 @@ class EventContentStampTest {
         changes.forEach { changed -> withClue(changed) { hash(changed) shouldNotBe hash() } }
         hash(acts = lineup.drop(1)) shouldNotBe hash()
         hash(acts = lineup.map { it.copy(stage = "Garten") }) shouldNotBe hash()
+        hash(acts = lineup.map { it.copy(slot = 1) }) shouldNotBe hash()
         hash(promoterIds = listOf(3)) shouldNotBe hash()
     }
 

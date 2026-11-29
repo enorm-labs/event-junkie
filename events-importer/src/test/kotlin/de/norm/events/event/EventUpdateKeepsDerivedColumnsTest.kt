@@ -136,6 +136,16 @@ class EventUpdateKeepsDerivedColumnsTest {
             )
     }
 
+    // #5745 — the admin app cannot edit a b2b slot, so a save must not clear it.
+    @Test
+    fun `a lineup row keeps its stored b2b slot, and a slot left with one act is cleared`() {
+        val previous = listOf(EventArtistEntity(eventId = 7, artistId = 11, slot = 1), EventArtistEntity(eventId = 7, artistId = 12, slot = 1))
+        val both = listOf(EventArtistRequest(artistId = 11), EventArtistRequest(artistId = 12, billingOrder = 1))
+
+        pairedSlots(both.map { it.toEventArtistEntity(7, previous) }).map { it.slot } shouldBe listOf(1, 1)
+        pairedSlots(both.take(1).map { it.toEventArtistEntity(7, previous) }).map { it.slot } shouldBe listOf(null)
+    }
+
     @Test
     fun `an artist stored twice is matched on its role, and a new artist gets the defaults`() {
         val headliner = EventArtistEntity(eventId = 7, artistId = 11, role = "HEADLINER", setStart = SET)

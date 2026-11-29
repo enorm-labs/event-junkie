@@ -61,5 +61,8 @@ export function unchangedRequest(event: AdminEvent): EventRequest {
     artists,
     ...request
   } = event
-  return { ...request, artists: artists.map(({ setStart: _s, setEnd: _e, ...act }) => act) }
+  return {
+    ...request,
+    artists: artists.map(({ setStart: _s, setEnd: _e, slot: _slot, ...act }) => act),
+  }
 }

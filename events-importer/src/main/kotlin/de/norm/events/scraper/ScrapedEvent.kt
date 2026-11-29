@@ -308,7 +308,17 @@ data class ScrapedArtist(
     /** When the set starts, from the venue's running order (#2002). Null where none is published. */
     val setStart: Instant? = null,
     /** When the set ends. Null where the running order gives only starts, or none at all. */
-    val setEnd: Instant? = null
+    val setEnd: Instant? = null,
+    /**
+     * The act plays back to back with the act billed before it, as the second or later DJ of one `b2b` slot (#5745).
+     * A scraper sets it where it splits a `b2b` itself. [splitBackToBack] sets it for the slots it splits at the import boundary.
+     */
+    val b2bWithPrevious: Boolean = false,
+    /**
+     * The `b2b` slot the act shares with its partners, numbered from 1 in billing order. The import boundary sets it from
+     * [b2bWithPrevious], so a scraper leaves it null.
+     */
+    val slot: Int? = null
 ) {
     /**
      * Converts this scraped artist into an [EventArtistEntity].
@@ -328,7 +338,8 @@ data class ScrapedArtist(
             stage = stage,
             titleDerived = titleDerived,
             setStart = setStart,
-            setEnd = setEnd
+            setEnd = setEnd,
+            slot = slot
         )
 }
 

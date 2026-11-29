@@ -89,7 +89,9 @@ data class EventArtistEntity(
     /** When the act's set starts, where the venue publishes a running order. */
     val setStart: Instant? = null,
     /** When the act's set ends. */
-    val setEnd: Instant? = null
+    val setEnd: Instant? = null,
+    /** The `b2b` slot the act shares with the acts of the same number, or null for a solo set (#5745). */
+    val slot: Int? = null
 )
 
 /**

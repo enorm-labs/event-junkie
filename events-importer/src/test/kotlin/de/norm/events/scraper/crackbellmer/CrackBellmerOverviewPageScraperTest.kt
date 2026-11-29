@@ -135,8 +135,8 @@ class CrackBellmerOverviewPageScraperTest {
     fun `opens a slot for each side of a b2b billing`() {
         // "Hyperbole b2b Mobutai, Anjawah b2b NeZoomie, KAT:10"
         val night = everything.on(LocalDate.of(2026, 7, 31), "LIFTED ✧ STAYGOLD ✧ RUMORE")
-        night.artists.map { it.name } shouldContainExactly
-            listOf("Hyperbole", "Mobutai", "Anjawah", "NeZoomie", "KAT:10")
+        night.artists.map { it.name to it.b2bWithPrevious } shouldContainExactly
+            listOf("Hyperbole" to false, "Mobutai" to true, "Anjawah" to false, "NeZoomie" to true, "KAT:10" to false)
     }
 
     @Test

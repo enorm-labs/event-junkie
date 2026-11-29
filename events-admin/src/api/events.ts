@@ -53,11 +53,11 @@ export function newActRole(eventType: EventType, index: number): ArtistRole {
 }
 
 /**
- * One act of a lineup, as the request sends it. `setStart` and `setEnd` are read back only: a PUT
- * never sends them, and an act the editor adds has none.
+ * One act of a lineup, as the request sends it. `setStart`, `setEnd` and the `b2b` `slot` (#5745) are read
+ * back only: a PUT never sends them, the server keeps the stored ones, and an act the editor adds has none.
  */
 export type EventArtist = Required<Schema<'EventArtistRequest'>> &
-  Partial<Pick<Answer<'EventArtistResponse'>, 'setStart' | 'setEnd'>>
+  Partial<Pick<Answer<'EventArtistResponse'>, 'setStart' | 'setEnd' | 'slot'>>
 
 /** `EventResponse`, as an edit reads it back. */
 export type AdminEvent = Answer<'EventResponse'>

@@ -86,13 +86,13 @@ class EventContentStamp(
          * SHA-256 of what the event page shows. In: the title, subtitle and description, the second
          * language the venue wrote itself, the type, the status and where and when it moved to, the dates and
          * times, the venue and room, the prices, the sold-out and free flags, the ticket link, the lineup
-         * with its roles, order, stages and set times, and the promoters.
+         * with its roles, order, stages, set times and `b2b` slots, and the promoters.
          *
          * Out, on purpose: the machine translation, which is derived from the description and arrives
          * after the import on its own schedule; the image, whose URL some sources rotate while the
          * picture stays; the source and Facebook links; the genre, which is a filter more than page text.
          * A changed field list changes every hash, so the migration that changes it sets `content_hash`
-         * to NULL (V120).
+         * to NULL (V120). A field that is null on most acts, as the `b2b` slot, goes in only where it is set, so the other hashes stay.
          */
         fun hash(
             event: EventEntity,
@@ -127,7 +127,10 @@ class EventContentStamp(
             val acts =
                 lineup
                     .sortedWith(compareBy({ it.billingOrder }, { it.artistId }))
-                    .map { act -> listOf(act.artistId, act.role, act.billingOrder, act.stage, act.setStart, act.setEnd).joinToString("") { it.encoded() } }
+                    .map { act ->
+                        (listOf(act.artistId, act.role, act.billingOrder, act.stage, act.setStart, act.setEnd) + listOfNotNull(act.slot))
+                            .joinToString("") { it.encoded() }
+                    }
             val text = (columns + acts + listOf(promoterIds.sorted())).joinToString("") { it.encoded() }
             return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(text.toByteArray(Charsets.UTF_8)))
         }
