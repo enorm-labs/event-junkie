@@ -34,7 +34,8 @@ import tools.jackson.databind.JsonNode
  *   names another place, or one whose title opens with the house and puts it `at` another place (`PAS event at Kallasch&!`).
  *   `DANCE at PAS` and `… Showcase at PAS Berlin` stay, and lose that tail.
  * - **The categories type the night**, music first. An event filed only under workshop, social or open call is out of scope.
- *   An event in no category whose description credits two or more players is a concert (event 15319).
+ *   An event in no category whose description credits two or more players is a concert (event 15319), and its title bills
+ *   the acts as a categorised concert's does (event 15802).
  * - **The API time is the doors** when the description prints `Doors 19:30, music a bit later`; the start is then unknown.
  * - **The title is the lineup**: sets split by `/`, players by commas and `&`. A series or label opens the title before a colon
  *   (`Music for Cosmos: RAFGAK`), and an ensemble opens a later set before its players (`RAFGAK: Bryan Eubanks & …`).
@@ -70,7 +71,9 @@ class PasApiScraper {
         }
         val cleanedTitle = cleanEventTitle(rawTitle.replace(HOUSE_SUFFIX, ""))
         val title = cleanedTitle.text.removeSuffix(":").trimEnd()
-        val eventType = typeOf(categories)
+        val categoryType = typeOf(categories)
+        val descriptionHtml = event.path("description").asString("")
+        val eventType = categoryType ?: inferredType(title, creditedNames(descriptionHtml).size)
         val description = event.tecDescription()
         // The flat text, as before the stored description kept its lines (#4778).
         val flat = description?.replace('\n', ' ')
@@ -81,8 +84,8 @@ class PasApiScraper {
         return ScrapedEvent(
             title = title,
             description = description,
-            eventType = eventType ?: inferredType(title, creditedNames(event.path("description").asString("")).size),
-            typeIsFallback = eventType == null,
+            eventType = eventType,
+            typeIsFallback = categoryType == null,
             eventDate = start.toLocalDate(),
             doorsTime = doors,
             startTime = labelledClock(flat, START_LABELS) ?: start.toLocalTime().takeUnless { it == doors },
@@ -102,7 +105,7 @@ class PasApiScraper {
             pricePresale = tecFromPrice(prices),
             priceNote = event.tecText("cost")?.takeIf { prices.size > 1 },
             soldOut = cleanedTitle.soldOut,
-            artists = if (eventType == EventType.CONCERT.name) billedActs(cleanedTitle.text, event.path("description").asString("")) else emptyList(),
+            artists = if (eventType == EventType.CONCERT.name) billedActs(cleanedTitle.text, descriptionHtml) else emptyList(),
             // The association's own organizer entry is the venue, not a promoter.
             promoters = event.tecOrganizerNames().filterNot { HOUSE_NAME.containsMatchIn(it) }
         )
