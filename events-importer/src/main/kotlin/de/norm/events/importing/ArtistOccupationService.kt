@@ -5,12 +5,10 @@ import de.norm.events.artist.ArtistOccupationRepository
 import de.norm.events.enrichment.LookupPass
 import de.norm.events.wikimedia.WikimediaClient
 import de.norm.events.wikimedia.WikimediaProperties
-import de.norm.events.wikimedia.wikidataIdOf
 import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlinx.coroutines.flow.toList
 import org.springframework.stereotype.Service
 import java.time.Clock
-import java.time.Instant
 import kotlin.time.TimeMark
 
 /**
@@ -34,7 +32,7 @@ class ArtistOccupationService(
     /** Reads the unread rows, then the stale ones; [LookupPass.OFF] when the Wikimedia reads are off. */
     suspend fun sweep(deadline: TimeMark = LookupPass.noDeadline()): LookupPass {
         if (!properties.enabled) return LookupPass.OFF
-        val candidates = occupations.findOccupationReads(properties.occupationMaxPerRun, staleBefore()).toList()
+        val candidates = occupations.findOccupationReads(properties.occupationMaxPerRun, properties.staleBefore(clock)).toList()
         val (pass, comedians) = drainWikidataReads("Occupation read", candidates, deadline, ::read)
         if (candidates.isNotEmpty()) logger.info { "$comedians comedian(s) among ${pass.stored} occupation(s) read" }
         return pass
@@ -43,7 +41,7 @@ class ArtistOccupationService(
     /** Whether the row's act is a comedian, now stored; null when the read is off. */
     private suspend fun read(artist: ArtistEntity): Boolean? {
         val id = artist.requiredId()
-        val wikidataId = wikidataIdOf(requireNotNull(artist.wikidataUrl) { "A candidate row has a Wikidata link" })
+        val wikidataId = artist.candidateWikidataId()
         val held =
             if (wikidataId == null) {
                 logger.info { "No Wikidata id in '${artist.wikidataUrl}' of '${artist.name}'; stored as no comedian" }
@@ -55,6 +53,4 @@ class ArtistOccupationService(
         occupations.storeComedian(id, comedian)
         return comedian
     }
-
-    private fun staleBefore(): Instant = clock.instant().minus(properties.rereadAfter)
 }

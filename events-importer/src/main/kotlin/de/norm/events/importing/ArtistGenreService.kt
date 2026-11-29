@@ -7,12 +7,10 @@ import de.norm.events.genretag.WIKIDATA_GENRES
 import de.norm.events.genretag.WIKIDATA_NO_TAG
 import de.norm.events.wikimedia.WikimediaClient
 import de.norm.events.wikimedia.WikimediaProperties
-import de.norm.events.wikimedia.wikidataIdOf
 import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlinx.coroutines.flow.toList
 import org.springframework.stereotype.Service
 import java.time.Clock
-import java.time.Instant
 import kotlin.time.TimeMark
 
 /**
@@ -36,7 +34,7 @@ class ArtistGenreService(
     /** Reads the unread rows, then the stale ones; [LookupPass.OFF] when the Wikimedia reads are off. */
     suspend fun sweep(deadline: TimeMark = LookupPass.noDeadline()): LookupPass {
         if (!properties.enabled) return LookupPass.OFF
-        val candidates = genres.findGenreReads(properties.genreMaxPerRun, staleBefore()).toList()
+        val candidates = genres.findGenreReads(properties.genreMaxPerRun, properties.staleBefore(clock)).toList()
         val (pass, mapped) = drainWikidataReads("Genre read", candidates, deadline, ::read)
         if (candidates.isNotEmpty()) logger.info { "$mapped of ${pass.stored} genre read(s) give a tag" }
         return pass
@@ -45,7 +43,7 @@ class ArtistGenreService(
     /** Whether the row's genres give a tag, now stored; null when the read is off. */
     private suspend fun read(artist: ArtistEntity): Boolean? {
         val id = artist.requiredId()
-        val wikidataId = wikidataIdOf(requireNotNull(artist.wikidataUrl) { "A candidate row has a Wikidata link" })
+        val wikidataId = artist.candidateWikidataId()
         val held =
             if (wikidataId == null) {
                 logger.info { "No Wikidata id in '${artist.wikidataUrl}' of '${artist.name}'; stored with no genre" }
@@ -59,6 +57,4 @@ class ArtistGenreService(
         if (unmapped.isNotEmpty()) logger.info { "Unmapped Wikidata genre(s) $unmapped of '${artist.name}' ($wikidataId)" }
         return held.any { it in WIKIDATA_GENRES }
     }
-
-    private fun staleBefore(): Instant = clock.instant().minus(properties.rereadAfter)
 }
