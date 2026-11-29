@@ -3,16 +3,19 @@ package de.norm.events.scraper.kitkatclub
 import de.norm.events.common.BERLIN
 import de.norm.events.event.ArtistRole
 import de.norm.events.event.EventType
-import de.norm.events.scraper.B2B_SEPARATOR
 import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.LINE_UP_WORD
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
+import de.norm.events.scraper.SlotPart
 import de.norm.events.scraper.WHITESPACE
+import de.norm.events.scraper.b2bParts
 import de.norm.events.scraper.blankToNull
 import de.norm.events.scraper.cleanEventTitle
+import de.norm.events.scraper.firstUnpaired
 import de.norm.events.scraper.inferYearForWeekday
 import de.norm.events.scraper.isNonArtistName
+import de.norm.events.scraper.mapText
 import de.norm.events.scraper.parseGermanMonthAbbreviation
 import de.norm.events.scraper.parseGermanWeekdayAbbreviation
 import de.norm.events.scraper.parseListing
@@ -159,7 +162,9 @@ class KitKatClubProgrammePageScraper(
                 labelled.mapNotNull { (label, acts) -> roomOf(label)?.let { room -> room.ifEmpty { null } to acts } }
             }
         return segments
-            .flatMap { (room, acts) -> splitActs(acts).map { ScrapedArtist(name = it, role = ArtistRole.DJ, stage = room) } }
+            .flatMap { (room, acts) ->
+                splitActs(acts).map { ScrapedArtist(name = it.text, role = ArtistRole.DJ, stage = room, b2bWithPrevious = it.b2bWithPrevious) }
+            }
             // One act on two floors would be two rows for one (event, artist) pair; the first billing wins.
             .distinctBy { it.name.lowercase() }
     }
@@ -182,22 +187,26 @@ class KitKatClubProgrammePageScraper(
         }
     }
 
-    private fun splitActs(acts: String): List<String> =
+    private fun splitActs(acts: String): List<SlotPart> =
         acts
             .split(',')
-            .flatMap { it.split(B2B_SEPARATOR) }
-            .flatMap(::splitSegmentOnConjunctions)
-            .map {
-                it
-                    .trim()
-                    .trimEnd('.')
-                    .trim('*')
-                    .trim()
+            .flatMap { slot ->
+                b2bParts(slot, ::splitSegmentOnConjunctions)
+                    .map { part ->
+                        part.mapText {
+                            it
+                                .trim()
+                                .trimEnd('.')
+                                .trim('*')
+                                .trim()
+                        }
+                    }
+                    // Prose is judged before the suffix strip, which would cut a quoted title off a sentence.
+                    .filter { it.text.split(WHITESPACE).size <= MAX_ACT_WORDS && !PROSE_MARK.containsMatchIn(it.text) }
+                    .map { it.mapText(::stripArtistSuffix) }
+                    .filter { it.text.isNotBlank() && !isNonArtistName(it.text) }
+                    .firstUnpaired()
             }
-            // Prose is judged before the suffix strip, which would cut a quoted title off a sentence.
-            .filter { it.split(WHITESPACE).size <= MAX_ACT_WORDS && !PROSE_MARK.containsMatchIn(it) }
-            .map(::stripArtistSuffix)
-            .filter { it.isNotBlank() && !isNonArtistName(it) }
 
     private companion object {
         const val NBSP = '\u00A0'

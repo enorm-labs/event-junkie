@@ -1,6 +1,7 @@
 package de.norm.events.scraper.astra
 
 import de.norm.events.event.ArtistRole
+import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.fixtureDocument
 import io.kotest.matchers.collections.shouldBeEmpty
@@ -101,6 +102,9 @@ class AstraDetailPageScraperTest {
     fun `splits a back-to-back and a co-billed line into their acts`() {
         lineupOf("Line-Up:<br>Lahos b2b Alle Farben<br>High On Fire &amp; Gnome") shouldContainExactly
             listOf("Lahos", "Alle Farben", "High On Fire", "Gnome")
+        // Alle Farben plays with Lahos; the `&` joins no pair (#5753).
+        lineupActs("Line-Up:<br>Lahos b2b Alle Farben<br>High On Fire &amp; Gnome").map { it.b2bWithPrevious } shouldContainExactly
+            listOf(false, true, false, false)
     }
 
     @Test
@@ -124,7 +128,9 @@ class AstraDetailPageScraperTest {
         lineupOf("Line-Up:<br>TBA").shouldBeEmpty()
     }
 
-    private fun lineupOf(paragraph: String): List<String> {
+    private fun lineupOf(paragraph: String): List<String> = lineupActs(paragraph).map { it.name }
+
+    private fun lineupActs(paragraph: String): List<ScrapedArtist> {
         val url = "https://www.astra-berlin.de/events/2026-10-31-x"
         val html =
             """
@@ -132,7 +138,7 @@ class AstraDetailPageScraperTest {
             <h1 class="event__title"><a class="event__title-link" href="/events/2026-10-31-x">X</a></h1>
             </header><div class="gig__description"><p>Ein Abend.</p><p>$paragraph</p></div></article></main>
             """.trimIndent()
-        return scraper.scrape(Jsoup.parse(html, url), url)!!.artists.map { it.name }
+        return scraper.scrape(Jsoup.parse(html, url), url)!!.artists
     }
 
     @Test

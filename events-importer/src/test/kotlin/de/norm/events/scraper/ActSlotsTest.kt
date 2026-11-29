@@ -109,4 +109,21 @@ class ActSlotsTest {
                 }
             }
         }
+
+    @Test
+    fun `b2bParts marks the first part after each b2b, and a further split keeps the mark on its first piece`() {
+        b2bParts("A b2b B & C b2b D", ::splitSegmentOnConjunctions) shouldContainExactly
+            listOf(SlotPart("A"), SlotPart("B", b2bWithPrevious = true), SlotPart("C"), SlotPart("D", b2bWithPrevious = true))
+    }
+
+    @Test
+    fun `backToBackParts marks every part after the first`() {
+        backToBackParts("A b2b B b2b C").map { it.b2bWithPrevious } shouldContainExactly listOf(false, true, true)
+    }
+
+    @Test
+    fun `firstUnpaired clears the mark of a part whose partner was dropped`() {
+        b2bParts("TBA b2b B b2b C").filterNot { isNonArtistName(it.text) }.firstUnpaired() shouldContainExactly
+            listOf(SlotPart("B"), SlotPart("C", b2bWithPrevious = true))
+    }
 }

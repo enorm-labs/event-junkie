@@ -209,7 +209,7 @@ class BerghainOverviewPageScraper(
                 continue
             }
             val first = acts.size
-            splitSlot(text).forEach { acts.add(ScrapedArtist(name = it, role = role, stage = stage)) }
+            splitSlotParts(text).forEach { acts.add(ScrapedArtist(name = it.text, role = role, stage = stage, b2bWithPrevious = it.b2bWithPrevious)) }
             marked = first until acts.size
         }
         return acts

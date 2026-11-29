@@ -13,11 +13,13 @@ import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.WHITESPACE
 import de.norm.events.scraper.WpRestPage
+import de.norm.events.scraper.backToBackParts
 import de.norm.events.scraper.blankToNull
 import de.norm.events.scraper.cleanEventTitle
 import de.norm.events.scraper.crewPairFromTitle
 import de.norm.events.scraper.dateOrNull
 import de.norm.events.scraper.decodeHtmlEntities
+import de.norm.events.scraper.firstUnpaired
 import de.norm.events.scraper.hasSoldOutMarker
 import de.norm.events.scraper.headlinersFromTitle
 import de.norm.events.scraper.hostingCrewsFromTitle
@@ -437,9 +439,10 @@ private fun descriptionLineup(
         return lines.flatMap { line ->
             val (from, to, acts) = line.destructured
             val (start, end) = clock.slot(clockTime(from), to.blankToNull()?.let(::clockTime))
-            splitBackToBack(acts.replace(TRAILING_PARENTHESIS, "").trim())
-                .filterNot { it.isBlank() || isNonArtistName(it) }
-                .map { ScrapedArtist(name = it, role = ArtistRole.DJ, setStart = start, setEnd = end) }
+            backToBackParts(acts.replace(TRAILING_PARENTHESIS, "").trim())
+                .filterNot { it.text.isBlank() || isNonArtistName(it.text) }
+                .firstUnpaired()
+                .map { ScrapedArtist(name = it.text, role = ArtistRole.DJ, setStart = start, setEnd = end, b2bWithPrevious = it.b2bWithPrevious) }
         }
     }
     handleLineup(description)?.let { return it }

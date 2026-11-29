@@ -91,6 +91,13 @@ class PasticheScrapersTest {
     }
 
     @Test
+    fun `marks the later DJ of a one-line b2b`() {
+        // #5753: the pair shows on one line-up row.
+        scrape(row("Sat, 24th Oct", "Rikuto Fujimoto b2b Jongho", "Live")).single().artists.map { it.name to it.b2bWithPrevious } shouldContainExactly
+            listOf("Rikuto Fujimoto" to false, "Jongho" to true)
+    }
+
+    @Test
     fun `keeps an ampersand in a one-line act`() {
         scrape(row("Sat, 24th Oct", "Salt &amp; Pepper", "Live")).single().artists.map { it.name } shouldContainExactly listOf("Salt & Pepper")
     }

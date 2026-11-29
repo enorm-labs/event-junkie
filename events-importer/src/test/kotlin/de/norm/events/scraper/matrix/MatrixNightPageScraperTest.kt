@@ -65,7 +65,7 @@ class MatrixNightPageScraperTest {
         night("matrix").shouldNotBeNull().artists shouldContainExactly
             listOf(
                 ScrapedArtist(name = "DJ JC", role = ArtistRole.DJ),
-                ScrapedArtist(name = "DJ GUS", role = ArtistRole.DJ),
+                ScrapedArtist(name = "DJ GUS", role = ArtistRole.DJ, b2bWithPrevious = true),
                 ScrapedArtist(name = "DJ Le Trace", role = ArtistRole.DJ),
                 ScrapedArtist(name = "MC Caramel", role = ArtistRole.DJ)
             )

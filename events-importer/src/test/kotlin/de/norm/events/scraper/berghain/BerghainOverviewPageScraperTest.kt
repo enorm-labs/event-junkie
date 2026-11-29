@@ -132,14 +132,14 @@ class BerghainOverviewPageScraperTest {
             """.trimIndent()
         val event = scraper.scrape(Jsoup.parse(html, berghainUrl), berghainUrl).single()
 
-        // Five performers on one floor, not three. The prose names all five, and KĀ is billed `Live`.
+        // Five performers on one floor, not three. The prose names all five, KĀ is billed `Live`, and each `B2B` is a pair (#5753).
         event.artists shouldContainExactly
             listOf(
                 ScrapedArtist("KĀ", ArtistRole.LIVE, "Säule"),
                 ScrapedArtist("Agata", ArtistRole.DJ, "Säule"),
-                ScrapedArtist("Cunt Remember", ArtistRole.DJ, "Säule"),
+                ScrapedArtist("Cunt Remember", ArtistRole.DJ, "Säule", b2bWithPrevious = true),
                 ScrapedArtist("Egregore", ArtistRole.DJ, "Säule"),
-                ScrapedArtist("Jolly", ArtistRole.DJ, "Säule")
+                ScrapedArtist("Jolly", ArtistRole.DJ, "Säule", b2bWithPrevious = true)
             )
     }
 
@@ -472,7 +472,7 @@ class BerghainOverviewPageScraperTest {
         event.artists shouldContainExactly
             listOf(
                 ScrapedArtist("Agata", ArtistRole.LIVE, "Säule"),
-                ScrapedArtist("Cunt Remember", ArtistRole.LIVE, "Säule"),
+                ScrapedArtist("Cunt Remember", ArtistRole.LIVE, "Säule", b2bWithPrevious = true),
                 ScrapedArtist("Tama Sumo", ArtistRole.DJ, "Säule")
             )
     }

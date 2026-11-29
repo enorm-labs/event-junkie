@@ -97,6 +97,8 @@ class BeateUweOverviewPageScraperTest {
                 "ele" to ArtistRole.DJ,
                 "pi:mentea" to ArtistRole.DJ
             )
+        // ele plays with coco loris (#5753).
+        night("2026-10-18").artists.filter { it.b2bWithPrevious }.map { it.name } shouldContainExactly listOf("ele")
     }
 
     @Test

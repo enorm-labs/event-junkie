@@ -268,6 +268,8 @@ class Bogen47ApiScraperTest {
         event.eventType shouldBe EventType.PARTY.name
         event.artists.map { it.name to it.role } shouldContainExactly
             listOf("FERDI", "Kühni", "Olga Korol", "Manolito & Sons").map { it to ArtistRole.DJ }
+        // Kühni plays with FERDI; the `&` of a crew joins no pair (#5753).
+        event.artists.map { it.b2bWithPrevious } shouldContainExactly listOf(false, true, false, false)
         val night = LocalDate.of(2026, 9, 28)
         event.artists.first().setStart shouldBe night.atTime(23, 0).atZone(BERLIN).toInstant()
         event.artists.first().setEnd shouldBe

@@ -60,6 +60,8 @@ class ZkuEventPageScraperTest {
         night.eventType shouldBe EventType.PARTY.name
         night.artists.map { it.name } shouldContainExactly
             listOf("elliephunk", "asphalt angel", "blade", "DJ Gurk", "LG JASPER <3", "Sinan Varol", "Juicy Lucie", "Gigitòn")
+        // The later DJ of a `b2b` plays with the one before it (#5753).
+        night.artists.filter { it.b2bWithPrevious }.map { it.name } shouldContainExactly listOf("DJ Gurk")
         night.ticketUrl shouldBe "https://de.ra.co/events/2474237"
         night.promoters shouldContainExactly listOf("Aroma Kollektiv Berlin")
     }

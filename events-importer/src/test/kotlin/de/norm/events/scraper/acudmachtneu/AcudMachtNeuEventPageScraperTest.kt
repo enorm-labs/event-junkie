@@ -52,6 +52,8 @@ class AcudMachtNeuEventPageScraperTest {
 
         event.artists.map { it.name } shouldContainExactly
             listOf("James Lotion", "maniaclina", "Charlotte Lion", "Dzoara", "Housekatze", "Keta Perry")
+        // Charlotte Lion plays with maniaclina (#5753).
+        event.artists.filter { it.b2bWithPrevious }.map { it.name } shouldContainExactly listOf("Charlotte Lion")
     }
 
     @Test

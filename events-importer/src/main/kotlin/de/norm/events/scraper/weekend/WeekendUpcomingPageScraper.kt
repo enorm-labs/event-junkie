@@ -8,10 +8,13 @@ import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.LINE_UP_WORD
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
+import de.norm.events.scraper.SlotPart
 import de.norm.events.scraper.attrAt
+import de.norm.events.scraper.backToBackParts
 import de.norm.events.scraper.cleanEventTitle
 import de.norm.events.scraper.endOn
 import de.norm.events.scraper.extractEventSlug
+import de.norm.events.scraper.firstUnpaired
 import de.norm.events.scraper.hrefAt
 import de.norm.events.scraper.htmlParagraphText
 import de.norm.events.scraper.isNonArtistName
@@ -19,7 +22,6 @@ import de.norm.events.scraper.lazyImgSrcAt
 import de.norm.events.scraper.parseClock
 import de.norm.events.scraper.parseIsoDate
 import de.norm.events.scraper.parseListing
-import de.norm.events.scraper.splitBackToBack
 import de.norm.events.scraper.textLines
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.jsoup.nodes.Document
@@ -105,10 +107,10 @@ class WeekendUpcomingPageScraper {
             .select("p")
             .map { it.textLines() }
             .flatMap(::lineupNames)
-            .distinct()
-            .map { ScrapedArtist(name = it, role = ArtistRole.DJ) }
+            .distinctBy { it.text }
+            .map { ScrapedArtist(name = it.text, role = ArtistRole.DJ, b2bWithPrevious = it.b2bWithPrevious) }
 
-    private fun lineupNames(lines: List<String>): List<String> {
+    private fun lineupNames(lines: List<String>): List<SlotPart> {
         val first = lines.firstOrNull() ?: return emptyList()
         val inline = INLINE_DJS.find(first)
         val names =
@@ -117,15 +119,14 @@ class WeekendUpcomingPageScraper {
                 first.startsWith(LINEUP_EMOJI) || LINEUP_HEADING.matches(first) -> lines.drop(1).filterNot { it.endsWith(":") }
                 else -> return emptyList()
             }.flatMap { it.split(NAME_SEPARATOR) }
-                .flatMap(::actsOf)
-                .filterNot(::isNonArtistName)
-        return if (names.any(::isStyle)) emptyList() else names
+                .flatMap { actsOf(it).filterNot { act -> isNonArtistName(act.text) }.firstUnpaired() }
+        return if (names.any { isStyle(it.text) }) emptyList() else names
     }
 
     /** A crew billed with its members, `The Michelins [Phonique b2b Misha Svirid]`, bills the members. */
-    private fun actsOf(name: String): List<String> {
+    private fun actsOf(name: String): List<SlotPart> {
         val members = MEMBERS.find(name)?.groupValues?.get(1) ?: name
-        return splitBackToBack(members.trim())
+        return backToBackParts(members.trim())
     }
 
     private fun isStyle(name: String): Boolean = normalizeGenre(name).any(::isGenreLabel)

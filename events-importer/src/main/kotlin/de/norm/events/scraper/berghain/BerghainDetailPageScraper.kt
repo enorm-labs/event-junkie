@@ -169,8 +169,8 @@ class BerghainDetailPageScraper {
             floor.select("li[data-set-item-start]").filterNot(::isNonActSlot).flatMap { slot ->
                 val start = parseInstant(slot.attr("data-set-item-start")) ?: return@flatMap emptyList()
                 val end = parseInstant(slot.attr("data-set-item-end"))
-                splitSlot(slot.selectFirst(SLOT_NAME_SELECTOR)?.ownText().orEmpty())
-                    .map { ScrapedArtist(name = it, stage = stage, setStart = start, setEnd = end) }
+                splitSlotParts(slot.selectFirst(SLOT_NAME_SELECTOR)?.ownText().orEmpty())
+                    .map { ScrapedArtist(name = it.text, stage = stage, setStart = start, setEnd = end, b2bWithPrevious = it.b2bWithPrevious) }
             }
         }
 

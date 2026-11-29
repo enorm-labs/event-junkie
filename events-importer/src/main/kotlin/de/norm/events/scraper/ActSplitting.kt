@@ -217,6 +217,9 @@ fun splitBackToBack(line: String): List<String> {
 fun splitBackToBack(artist: ScrapedArtist): List<ScrapedArtist> =
     splitBackToBack(artist.name).mapIndexed { index, name -> artist.copy(name = name, b2bWithPrevious = artist.b2bWithPrevious || index > 0) }
 
+/** [splitBackToBack] with each part after the first marked as joined to the part before it. */
+internal fun backToBackParts(line: String): List<SlotPart> = splitBackToBack(line).mapIndexed { index, part -> SlotPart(part, b2bWithPrevious = index > 0) }
+
 /** A run of pictographic emoji, with the variation selector and zero-width joiner that compose one. */
 private val EMOJI_RUN = Regex("""[\p{IsExtended_Pictographic}\x{FE0F}\x{200D}]+""")
 

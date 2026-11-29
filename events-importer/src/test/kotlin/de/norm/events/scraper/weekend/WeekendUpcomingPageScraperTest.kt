@@ -99,6 +99,8 @@ class WeekendUpcomingPageScraperTest {
     @Test
     fun `bills the members of a crew`() {
         djs("WKND X THE MICHELINS") shouldContainExactly listOf("Phonique", "Misha Svirid")
+        // The members play b2b (#5753).
+        event("WKND X THE MICHELINS").artists.map { it.b2bWithPrevious } shouldContainExactly listOf(false, true)
     }
 
     @Test
