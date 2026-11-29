@@ -92,6 +92,19 @@ class ClashOverviewPageScraperTest {
     }
 
     @Test
+    fun `scrape reads a line that is only an amount as the door price`() {
+        // Event 15564: the panel prints `5 €` on a line of its own.
+        val event =
+            scraper
+                .scrape(Jsoup.parse(panelItem("<p>X-Mas Special<br/>5 €</p>"), baseUrl), baseUrl)
+                .single()
+
+        event.priceBoxOffice shouldBe BigDecimal("5")
+        event.pricePresale.shouldBeNull()
+        event.priceNote.shouldBeNull()
+    }
+
+    @Test
     fun `scrape reads the genre from a style line and the door price after a no-presale note`() {
         val event =
             scraper
