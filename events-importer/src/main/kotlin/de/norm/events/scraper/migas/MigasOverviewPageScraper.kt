@@ -11,6 +11,7 @@ import de.norm.events.scraper.cleanEventTitle
 import de.norm.events.scraper.extractEventSlug
 import de.norm.events.scraper.hasFreeEntryPhrase
 import de.norm.events.scraper.headlinersFromTitle
+import de.norm.events.scraper.imgSrcAt
 import de.norm.events.scraper.lazyImgSrcAt
 import de.norm.events.scraper.mapEventType
 import de.norm.events.scraper.parseIsoDate
@@ -37,9 +38,9 @@ import java.time.OffsetDateTime
  * rendering is year-less (`we · 05.08 · 20:00`) — so no [inferYearForWeekday] here; `data-url`
  * on the share button is the canonical permalink, supplying `sourceUrl` and the `sourceId` slug.
  *
- * **Images are lazy-loaded**: every `<img>`'s `src` is an inline SVG placeholder and the real
- * file is in `data-src`, so the shared [imgSrcAt][de.norm.events.scraper.imgSrcAt] would store
- * a base64 placeholder as every poster.
+ * **Images on the first page are lazy-loaded**: `src` is an SVG placeholder, the file is in `data-src`.
+ * The Load More fragment is not lazy, so a plain `src` is the fallback, and
+ * [imgSrcAt][de.norm.events.scraper.imgSrcAt] refuses the `data:` placeholder.
  *
  * **An event without a share permalink is skipped, not re-keyed.** `sourceId` is the identity
  * idempotent upserts turn on; a second scheme — the WordPress post id, say — would re-key the
@@ -110,7 +111,9 @@ class MigasOverviewPageScraper {
             eventType = mapEventType(category, EVENT_TYPE_SYNONYMS),
             eventDate = eventDate,
             startTime = startTime,
-            imageUrl = popup.lazyImgSrcAt(POPUP_IMAGE_SELECTOR) ?: item.lazyImgSrcAt(ITEM_IMAGE_SELECTOR),
+            imageUrl =
+                popup.lazyImgSrcAt(POPUP_IMAGE_SELECTOR) ?: item.lazyImgSrcAt(ITEM_IMAGE_SELECTOR)
+                    ?: popup.imgSrcAt(POPUP_IMAGE_SELECTOR) ?: item.imgSrcAt(ITEM_IMAGE_SELECTOR),
             sourceUrl = sourceUrl,
             sourceId = "${EventSource.MIGAS.sourceIdPrefix}${extractEventSlug(sourceUrl, EVENT_PATH_PREFIX)}",
             artists = artistsFor(title),
