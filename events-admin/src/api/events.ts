@@ -1,6 +1,6 @@
 /**
  * The admin event endpoints. Hand-written: `EventRequests.kt` and `EventResponses.kt` are the
- * source of truth.
+ * source of truth. `scripts/admin-vocabulary-parity.sh` holds the four value lists against events-core.
  *
  * `PUT /api/admin/events/{id}` replaces the whole event and pins every field whose value changes
  * (ADR-042). So an edit sends back every stored value as it was read, and only the edited field

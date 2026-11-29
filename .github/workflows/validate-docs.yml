@@ -32,6 +32,10 @@ on:
       - 'events-importer/src/main/kotlin/de/norm/events/scraper/LogFields.kt'
       - 'events-bff/src/main/kotlin/de/norm/events/LogContextConfiguration.kt'
       - 'deploy/clusters/base/collector.yaml'
+      - 'scripts/admin-vocabulary-parity.sh'
+      - 'events-core/src/main/kotlin/de/norm/events/event/EventEnums.kt'
+      - 'events-core/src/main/kotlin/de/norm/events/event/EventFeature.kt'
+      - 'events-admin/src/api/events.ts'
       - 'scripts/ste-lint.sh'
       - 'scripts/ste_lint.py'
       - 'scripts/ste-baseline.txt'
@@ -68,6 +72,10 @@ on:
       - 'events-importer/src/main/kotlin/de/norm/events/scraper/LogFields.kt'
       - 'events-bff/src/main/kotlin/de/norm/events/LogContextConfiguration.kt'
       - 'deploy/clusters/base/collector.yaml'
+      - 'scripts/admin-vocabulary-parity.sh'
+      - 'events-core/src/main/kotlin/de/norm/events/event/EventEnums.kt'
+      - 'events-core/src/main/kotlin/de/norm/events/event/EventFeature.kt'
+      - 'events-admin/src/api/events.ts'
       - 'scripts/ste-lint.sh'
       - 'scripts/ste_lint.py'
       - 'scripts/ste-baseline.txt'
@@ -118,6 +126,9 @@ jobs:
 
       - name: Check the product overview against the code
         run: scripts/features-parity.sh
+
+      - name: Check the admin app's value lists against events-core
+        run: scripts/admin-vocabulary-parity.sh
 
       - name: Check the scripts index
         run: scripts/index-parity.sh
