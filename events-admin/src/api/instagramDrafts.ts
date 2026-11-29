@@ -9,15 +9,11 @@
 import { type AdminEvent, type EventRequest, type NewEventForm, toEventRequest } from '@/api/events'
 import { type Answer, failOnError, type Page } from '@/api/http'
 
-export type DraftStatus = 'PENDING' | 'APPROVED' | 'REJECTED' | 'NOT_AN_EVENT'
-
 /**
  * A draft. `caption` and `flyerText` are null once it is judged; `startTime` and `doorsTime` are
- * `HH:mm:ss`, or null when the post names none. The document types `status` as a string.
+ * `HH:mm:ss`, or null when the post names none.
  */
-export type InstagramDraft = Omit<Answer<'InstagramDraftResponse'>, 'status'> & {
-  status: DraftStatus
-}
+export type InstagramDraft = Answer<'InstagramDraftResponse'>
 
 export type DraftPage = Page<InstagramDraft>
 

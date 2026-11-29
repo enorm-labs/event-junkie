@@ -3,6 +3,7 @@ package de.norm.events.docs
 import de.norm.events.BaseControllerTest
 import io.kotest.assertions.withClue
 import io.kotest.matchers.collections.shouldBeEmpty
+import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.collections.shouldNotBeEmpty
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
@@ -103,5 +104,26 @@ class OpenApiDocumentTest : BaseControllerTest() {
         types("EventPatchRequest", "festivalId") shouldBe listOf("integer", "null")
         types("EventPatchRequest", "pricePresale") shouldBe listOf("number", "null")
         types("EventPatchRequest", "priceBoxOffice") shouldBe listOf("number", "null")
+    }
+
+    @Test
+    fun `a response field that holds an enum's values names them, so the admin app's generated types do`() {
+        val schemas = document().path("components").path("schemas")
+
+        fun property(
+            schema: String,
+            field: String
+        ) = schemas.path(schema).path("properties").path(field)
+
+        val district = property("VenueResponse", "district")
+        district.path("type").values().map { it.asString() } shouldBe listOf("string", "null")
+        district.path("enum").values().map { it.asString() } shouldContain "kreuzberg"
+        property("VenueResponse", "venueTypes")
+            .path("items")
+            .path("enum")
+            .values()
+            .map { it.asString() } shouldContain "live-venue"
+        property("InstagramDraftResponse", "status").path("enum").values().map { it.asString() } shouldBe
+            listOf("PENDING", "APPROVED", "REJECTED", "NOT_AN_EVENT")
     }
 }
