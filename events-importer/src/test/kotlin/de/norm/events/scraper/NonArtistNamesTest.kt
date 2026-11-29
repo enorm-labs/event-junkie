@@ -136,6 +136,17 @@ class NonArtistNamesTest {
         isNonArtistLabel("") shouldBe false
     }
 
+    @Test
+    fun `isNonArtistName drops a very special guest billed as the whole name, never a band named for one`() {
+        // Astra event 243 billed `Very Special Guests` as Toxpack's support (#5668).
+        listOf("Very Special Guests", "very special guest", "VERY SPECIAL GUESTS:").forEach {
+            withClue(it) { isNonArtistName(it) shouldBe true }
+        }
+        listOf("The Special Guests", "Special Guest Stars", "Very Special Guest Stars").forEach {
+            withClue(it) { isNonArtistName(it) shouldBe false }
+        }
+    }
+
     // --- isEventSegmentLabel ---
 
     @Test
