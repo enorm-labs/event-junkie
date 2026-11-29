@@ -23,6 +23,7 @@ import de.norm.events.scraper.gretchen.GretchenOverviewPageScraper.Companion.RES
 import de.norm.events.scraper.hrefAt
 import de.norm.events.scraper.inferConcertVenueType
 import de.norm.events.scraper.isFestivalTitle
+import de.norm.events.scraper.isNonArtistBilledName
 import de.norm.events.scraper.isNonArtistName
 import de.norm.events.scraper.isPlaceholderName
 import de.norm.events.scraper.labelledClock
@@ -295,8 +296,8 @@ class GretchenOverviewPageScraper {
      * `A & B` is two acts, [splitCreditList]); split on `feat.`/`ft.`
      * ([splitFeaturedActs]: "Mop Mop ft. Anthony Joseph"); freed of a sound system's jobs ([splitSoundsystemCrew]); cleaned of country/`*live*`/`+tag`
      * decorations; split at a ` x ` co-bill ([splitCrossBilled]: "Marthe X Pilani Bubu"); stripped
-     * of a format suffix ([stripArtistSuffix]: "Acid Arab DJ-Set"); and dropped if [isNonArtistName]
-     * or [isProseNote]. First survivor is headliner, the rest support.
+     * of a format suffix ([stripArtistSuffix]: "Acid Arab DJ-Set"); and dropped if [isNonArtistBilledName]
+     * or [isProseNote]. A line-up is no title, so a band `Somewhere Special` stays (#5703). First survivor is headliner, the rest support.
      */
     private fun parseArtists(gig: Element): List<ScrapedArtist> {
         val names =
@@ -312,7 +313,7 @@ class GretchenOverviewPageScraper {
                 .flatMap { if (CREDIT_PREFIX_PATTERN.containsMatchIn(it)) splitCreditList(it) else listOf(it) }
                 .flatMap(::splitCrossBilled)
                 .map(::stripArtistSuffix)
-                .filter { it.isNotBlank() && !isNonArtistName(it) && !isProseNote(it) }
+                .filter { it.isNotBlank() && !isNonArtistBilledName(it) && !isProseNote(it) }
                 .distinct()
 
         return names.mapIndexed { index, name ->

@@ -16,6 +16,7 @@ import de.norm.events.musicbrainz.MusicBrainzMatcher
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.bracketAddsAct
+import de.norm.events.scraper.isNonArtistBilledName
 import de.norm.events.scraper.isNonArtistName
 import de.norm.events.scraper.isSlugless
 import de.norm.events.scraper.splitBackToBack
@@ -309,12 +310,12 @@ internal fun strippedArtists(event: ScrapedEvent): List<ScrapedArtist> {
     val festival = event.resolvedEventType() == EventType.FESTIVAL
     return cleanedBillings(event)
         .map { (_, act) -> act }
-        .filterNot { artistRefusal(it.name) != null || (it.titleDerived && festival) }
+        .filterNot { artistRefusal(it) != null || (it.titleDerived && festival) }
 }
 
 /** The names of [event] that [strippedArtists] refuses, as the venue billed them, for the data-quality worklist. */
 internal fun refusedArtists(event: ScrapedEvent): List<Pair<QualityFlagKind, String>> =
-    cleanedBillings(event).mapNotNull { (billed, act) -> artistRefusal(act.name)?.let { it to billed.trim() } }
+    cleanedBillings(event).mapNotNull { (billed, act) -> artistRefusal(act)?.let { it to billed.trim() } }
 
 /**
  * Each act of [event] with its name as billed: the status marker stripped, a bracketed guest, an emoji run and a `b2b` slot
@@ -328,11 +329,14 @@ private fun cleanedBillings(event: ScrapedEvent): List<Pair<String, ScrapedArtis
         .flatMap { artist -> splitBackToBack(artist) }
         .map { it.name to it.copy(name = stripArtistSuffix(it.name, fromTitle = it.titleDerived)) }
 
-/** Why the gate keeps [name] off a lineup, or null when the name may stay. */
-internal fun artistRefusal(name: String): QualityFlagKind? =
+/**
+ * Why the gate keeps [artist] off a lineup, or null when the name may stay. A name read from the title is judged as a title
+ * ([isNonArtistName]), any other as the venue billed it ([isNonArtistBilledName]), so a band `Somewhere Special` stays (#5703).
+ */
+internal fun artistRefusal(artist: ScrapedArtist): QualityFlagKind? =
     when {
-        isSlugless(name) -> QualityFlagKind.SLUGLESS_ARTIST
-        isNonArtistName(name) -> QualityFlagKind.NON_ARTIST_NAME
+        isSlugless(artist.name) -> QualityFlagKind.SLUGLESS_ARTIST
+        if (artist.titleDerived) isNonArtistName(artist.name) else isNonArtistBilledName(artist.name) -> QualityFlagKind.NON_ARTIST_NAME
         else -> null
     }
 

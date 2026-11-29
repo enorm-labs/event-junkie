@@ -561,6 +561,19 @@ class NonArtistNamesTest {
             .forEach { name -> withClue(name) { isNonArtistName(name) shouldBe false } }
     }
 
+    // #5703 — Gretchen billed the band `Somewhere Special` under `Support:`; the night-name rule is for titles only.
+    @Test
+    fun `isNonArtistBilledName keeps a line-up name that ends in a year, edition or special`() {
+        listOf("Somewhere Special", "Special Edition Band").forEach { name -> withClue(name) { isNonArtistBilledName(name) shouldBe false } }
+        listOf("Xmas Special", "Herbst Edition", "Autumn Bash 2026", "Hands Label Night").forEach { name ->
+            withClue(name) {
+                isNonArtistName(name) shouldBe true
+                isNightNameSuffix(name) shouldBe true
+            }
+        }
+        listOf("TBA", "Special Guests", "Shred Fest").forEach { name -> withClue(name) { isNonArtistBilledName(name) shouldBe true } }
+    }
+
     @Test
     fun `a head-count is not an act, a name that starts with a number is`() {
         isNonArtistName("20 DJ's") shouldBe true
