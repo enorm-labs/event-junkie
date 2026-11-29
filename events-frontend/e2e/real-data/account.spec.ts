@@ -89,9 +89,11 @@ test.describe('Bob', () => {
   })
 
   // Read only: opening the entry would mark it read, and a retry would find the badge gone.
-  test('the bell holds the cancellation of the event he is going to', async ({ page }) => {
+  test('the bell holds the cancellation of the event he is going to, and his report note', async ({ page }) => {
     await page.goto('/en/about')
-    await page.getByRole('button', { name: 'Notifications, 1 unread' }).click()
+    await page.getByRole('button', { name: 'Notifications, 2 unread' }).click()
     await expect(page.getByRole('link', { name: /Cancelled/ })).toContainText('Anna Kessel')
+    // A link while the venue exists, plain text once it is gone: match the entry, not its role.
+    await expect(page.getByTestId('notification').filter({ hasText: 'Checked, left as is: Kesselhaus Nord' })).toBeVisible()
   })
 })

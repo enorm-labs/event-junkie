@@ -488,7 +488,8 @@ jobs:
       #
       # A `docker run`, not a container job: k3d needs the runner's Docker, and `--network host` puts
       # Traefik's :8080 on the browser's loopback. The runner's Node is mounted in, because the image's is
-      # below the floor in package.json; the runner's uid keeps the report uploadable.
+      # below the floor in package.json; the runner's uid keeps the report uploadable. `--add-host` is for
+      # Node: `request` resolves the Ingress name through DNS, which answered ENOTFOUND on one run.
       - name: Run the un-mocked suite through Traefik
         run: |
           set -euo pipefail
@@ -496,6 +497,7 @@ jobs:
           node_bin="$(dirname "$(command -v node)")"
           node_home="$(dirname "$node_bin")"
           docker run --rm --network host --ipc host --init \
+            --add-host event-junkie.localhost:127.0.0.1 \
             --user "$(id -u):$(id -g)" -e HOME=/tmp -e CI -e E2E_BASE_URL \
             -e PATH="$node_bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin" \
             -v "$node_home:$node_home:ro" -v "$PWD:$PWD" -w "$PWD/events-frontend" \
