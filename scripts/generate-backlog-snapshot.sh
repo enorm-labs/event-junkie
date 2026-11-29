@@ -52,10 +52,7 @@ command -v jq >/dev/null 2>&1 || {
 # Milestone display order. Anything not listed sorts after these, alphabetically; issues with no
 # milestone land in a final "Unscheduled" section.
 MILESTONE_ORDER=(
-    "v0.2 — Deployable"
-    "v0.3 — Launch-ready"
-    "v1.0 — Go-live"
-    "Phase 2 — Coverage & polish"
+    "1.0.0 — Out of beta"
     "Phase 3 — Accounts & personalization"
     "Phase 4 — Social & ecosystem"
 )
@@ -127,9 +124,10 @@ HEADER
     others="$(jq -c --argjson k "$known" \
         '[.[] | select(.milestone != null and (.milestone.title as $t | $k | index($t) | not))]' <<<"$issues")"
     if [[ "$(jq 'length' <<<"$others")" -gt 0 ]]; then
-        for m in $(jq -r '[.[].milestone.title] | unique | .[]' <<<"$others"); do
+        # Line by line: a title holds spaces, and word splitting turns it into sections that match nothing.
+        while IFS= read -r m; do
             section "$m" "[.[] | select(.milestone.title == \"$m\")]"
-        done
+        done < <(jq -r '[.[].milestone.title] | unique | .[]' <<<"$others")
     fi
 
     section "Unscheduled" '[.[] | select(.milestone == null)]'
