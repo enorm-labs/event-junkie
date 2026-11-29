@@ -183,6 +183,13 @@ class AstraOverviewPageScraperTest {
     }
 
     @Test
+    fun `bills no unnamed very special guests as the support`() {
+        // Event 243 (#5668).
+        artistsOf("Toxpack", listOf("+ Support: Very Special Guests"), "CONCERT") shouldContainExactly
+            listOf(ScrapedArtist("Toxpack", ArtistRole.HEADLINER, titleDerived = true))
+    }
+
+    @Test
     fun `reads no line-up from a line without the marker, a Live without its colon, or a non-concert`() {
         subtitleLineup(listOf("Live in Berlin", "„Support Real Artists Tour '26\"", "+ Q&A w/ El Hefe")).shouldBeEmpty()
         subtitleLineup(listOf("featuring Kate NV", "LIVE: A, B")) shouldContainExactly listOf("Kate NV", "A", "B")

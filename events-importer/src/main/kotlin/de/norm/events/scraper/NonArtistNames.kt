@@ -77,9 +77,12 @@ val ROLE_LABEL_PREFIX =
  */
 fun isNonArtistLabel(name: String): Boolean = BARE_ROLE_LABEL.matches(name.trim())
 
-/** A whole string that is a role label, with or without its colon. */
+/**
+ * A whole string that is a role label, with or without its colon. Astra bills `Very Special Guests` (#5668); a leading
+ * article makes a name, so the ska band `The Special Guests` stays an act.
+ */
 private val BARE_ROLE_LABEL =
-    Regex("""^(?:(?:local\s+)?(?:$SUPPORT_LABELS)|feat\.?|featuring|w/)\s*:?\s*$""", RegexOption.IGNORE_CASE)
+    Regex("""^(?:(?:local\s+)?(?:$SUPPORT_LABELS)|very\s+special\s+guests?|feat\.?|featuring|w/)\s*:?\s*$""", RegexOption.IGNORE_CASE)
 
 /**
  * Curated event-segment labels, an aftershow/afterparty/warm-up/event-start slot listed in the lineup, with
