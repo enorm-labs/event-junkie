@@ -1,5 +1,6 @@
 package de.norm.events.scraper.galilaeakirche
 
+import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.fixtureDocument
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
@@ -73,8 +74,79 @@ class GalilaeakircheEventPageScraperTest {
     }
 
     @Test
+    fun `gives an unlabelled amount to the field's own column`() {
+        val event = inline(eintritt = "Tickets: 15 €")
+
+        event.priceBoxOffice shouldBe BigDecimal("15")
+        event.pricePresale.shouldBeNull()
+        event.priceNote.shouldBeNull()
+    }
+
+    @Test
+    fun `gives an unlabelled presale field's amount to presale`() {
+        val event = inline(vorverkauf = "Tickets: 12 €")
+
+        event.pricePresale shouldBe BigDecimal("12")
+        event.priceBoxOffice.shouldBeNull()
+    }
+
+    @Test
+    fun `stores the lowest of several unlabelled amounts`() {
+        inline(eintritt = "Tickets: 18 € / 15 € / 25 €").priceBoxOffice shouldBe BigDecimal("15")
+    }
+
+    @Test
+    fun `stores the low end of an unlabelled price range`() {
+        inline(eintritt = "Tickets: 15–20 €").priceBoxOffice shouldBe BigDecimal("15")
+    }
+
+    @Test
+    fun `reads a labelled presale field and an unlabelled door field each into its own column`() {
+        val event = inline(vorverkauf = "Vorverkauf: 20 €", eintritt = "Tickets: 15 €")
+
+        event.pricePresale shouldBe BigDecimal("20")
+        event.priceBoxOffice shouldBe BigDecimal("15")
+        event.priceNote.shouldBeNull()
+    }
+
+    @Test
+    fun `keeps the labelled amount of a field that also has an unlabelled one`() {
+        val event = inline(eintritt = "Tickets: 15 € / VVK 12 €")
+
+        event.pricePresale shouldBe BigDecimal("12")
+        event.priceBoxOffice.shouldBeNull()
+    }
+
+    @Test
+    fun `leaves out an unlabelled concession amount`() {
+        inline(eintritt = "Tickets: 15 € / ermäßigt 10 €").priceBoxOffice shouldBe BigDecimal("15")
+    }
+
+    @Test
+    fun `keeps an unlabelled free night as the note`() {
+        val event = inline(eintritt = "Eintritt frei")
+
+        event.priceBoxOffice.shouldBeNull()
+        event.pricePresale.shouldBeNull()
+        event.priceNote shouldBe "Eintritt frei"
+    }
+
+    @Test
     fun `returns null for a page without the event fields`() {
         scraper.scrape(Jsoup.parse("<main><h1 class=\"entry-title\">X</h1></main>"), url("x")).shouldBeNull()
+    }
+
+    private fun inline(
+        vorverkauf: String? = null,
+        eintritt: String? = null
+    ): ScrapedEvent {
+        val fields =
+            listOfNotNull(
+                vorverkauf?.let { "vorverkauf_preis" to it },
+                eintritt?.let { "eintrittspreis" to it }
+            ).joinToString("") { (field, value) -> """<div class="vsel-acf-$field"><span class="acf-field-value">$value</span></div>""" }
+        val html = """<main><h1 class="entry-title">Inline</h1><div class="vsel-content">$fields</div></main>"""
+        return scraper.scrape(Jsoup.parse(html), url("inline"))!!
     }
 
     private fun url(name: String) = "https://galilaea-kirche.de/event/$name/"
