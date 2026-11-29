@@ -178,6 +178,33 @@ class PasticheScrapersTest {
     }
 
     @Test
+    fun `reads a free RSVP below the columns as free entry, as event 15456`() {
+        val page =
+            Jsoup.parse(
+                """<div class="pages"><bodycopy><h1>Sat, 28th November<br />16:30</h1>""" +
+                    """<column-set><column-unit slot="1">Instore set.</column-unit></column-set><hr />""" +
+                    """FREE RSVP!<br /><shop-product product-id="1"></shop-product><br />Event starts at 16:30</bodycopy></div>""",
+                ramziUrl
+            )
+
+        PasticheEventPageScraper().enrich(listing(), page)?.free shouldBe true
+    }
+
+    @Test
+    fun `keeps a night without a free-entry phrase paid`() {
+        val enriched = PasticheEventPageScraper().enrich(listing(), eventPage("<h1>Thurs, 12th November</h1>"))
+
+        enriched?.free shouldBe false
+    }
+
+    @Test
+    fun `keeps a free entry button the event page does not repeat`() {
+        val enriched = PasticheEventPageScraper().enrich(listing().copy(free = true), eventPage("<h1>Thurs, 12th November</h1>"))
+
+        enriched?.free shouldBe true
+    }
+
+    @Test
     fun `returns nothing for an event page without content`() {
         PasticheEventPageScraper().enrich(listing(), Jsoup.parse("<html><body></body></html>", ramziUrl)).shouldBeNull()
     }

@@ -48,7 +48,11 @@ val PASTICHE_LIMITATIONS =
         AcceptedLimitation(LimitedAspect.ARTISTS, "the site has no line-up field, so only a night billed as live or DJ names its act", verified = "2026-10-18"),
         AcceptedLimitation(LimitedAspect.GENRE, "the site names no style per night", verified = "2026-10-27"),
         AcceptedLimitation(LimitedAspect.DOORS_TIME, "each event states its start and end, no doors time", verified = "2026-10-18"),
-        AcceptedLimitation(LimitedAspect.PRICE, "the price sits in a shop widget the page renders with JavaScript", verified = "2026-10-18"),
+        AcceptedLimitation(
+            LimitedAspect.PRICE,
+            "the price sits in a shop widget the page renders with JavaScript; a free-entry phrase in the page body is read",
+            verified = "2026-10-18"
+        ),
         AcceptedLimitation(LimitedAspect.SOLD_OUT, "the ticket status sits in the same shop widget", verified = "2026-10-18"),
         AcceptedLimitation(LimitedAspect.CANCELLATION, "the site has no status field, so a cancelled event can only disappear", verified = "2026-10-18"),
         AcceptedLimitation(LimitedAspect.PROMOTERS, "the venue presents every night itself", verified = "2026-10-18")

@@ -5,6 +5,7 @@ import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.WHITESPACE
 import de.norm.events.scraper.blankToNull
 import de.norm.events.scraper.endOn
+import de.norm.events.scraper.hasFreeEntryPhrase
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
@@ -14,7 +15,8 @@ import java.net.URLEncoder
  * Pure parser for one event's Cargo page, which the programme's button links: the poster as the first
  * `media-item` and the text in the second `column-unit` beside it. A `media-item` names only a hash; the
  * file name comes from the page's media list in its scripts. The price sits in a Cargo shop widget that
- * the page renders with JavaScript, so it is not read.
+ * the page renders with JavaScript, so it is not read. A free-entry phrase anywhere in the page body ("FREE RSVP!",
+ * below the columns, event 15456) marks the night free.
  *
  * The page's `h1` also states the night's times, and they win over the programme's. The two often disagree, and the
  * venue does not say which is right. This page is the one that sells the night's tickets.
@@ -27,8 +29,11 @@ class PasticheEventPageScraper {
         val content = document.selectFirst("div.pages bodycopy") ?: return null
         val text = content.selectFirst("column-set > column-unit[slot=1]")?.paragraphText()
         val poster = content.selectFirst("media-item[hash]")?.attr("hash")?.let { posterUrl(document, it) }
-        if (text == null && poster == null) return null
-        return event.copy(description = text ?: event.description, imageUrl = poster ?: event.imageUrl).withTimesOf(content)
+        val free = hasFreeEntryPhrase(content.text())
+        if (text == null && poster == null && !free) return null
+        return event
+            .copy(description = text ?: event.description, imageUrl = poster ?: event.imageUrl, free = event.free || free)
+            .withTimesOf(content)
     }
 
     /** This event with the start and end in the page's heading, or unchanged when the heading has no readable start. */
