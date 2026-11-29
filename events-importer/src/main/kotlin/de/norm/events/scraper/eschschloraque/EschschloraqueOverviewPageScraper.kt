@@ -2,8 +2,10 @@ package de.norm.events.scraper.eschschloraque
 
 import de.norm.events.event.ArtistRole
 import de.norm.events.event.EventType
+import de.norm.events.scraper.DOORS_LABELS
 import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.PRESENTS_VERBS
+import de.norm.events.scraper.START_LABELS
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.attrAt
@@ -12,6 +14,7 @@ import de.norm.events.scraper.cleanEventTitle
 import de.norm.events.scraper.hasFreeEntryPhrase
 import de.norm.events.scraper.inferUnmarkedTitleType
 import de.norm.events.scraper.isNonArtistName
+import de.norm.events.scraper.labelledClock
 import de.norm.events.scraper.orderDoorsBeforeStart
 import de.norm.events.scraper.paragraphText
 import de.norm.events.scraper.parseListing
@@ -163,9 +166,9 @@ class EschschloraqueOverviewPageScraper {
         structured: LocalTime,
         prose: String
     ): Pair<LocalTime?, LocalTime?> {
-        val proseStart = proseTime(prose, ESCHSCHLORAQUE_START_LABELS)
+        val proseStart = labelledClock(prose, START_LABELS)
         // A bare `ab 21uhr` beside a labelled show start is the doors; alone it is the one time the venue announces.
-        val proseDoors = proseTime(prose, ESCHSCHLORAQUE_DOORS_LABELS) ?: proseStart?.let { proseTime(prose, BARE_AB) }
+        val proseDoors = labelledClock(prose, ESCHSCHLORAQUE_DOORS_LABELS) ?: proseStart?.let { proseTime(prose, BARE_AB) }
         return when {
             proseDoors == null && proseStart == null -> null to structured
             proseDoors == structured -> structured to (proseStart ?: structured)
@@ -308,17 +311,11 @@ class EschschloraqueOverviewPageScraper {
          */
         val BILLING_LABEL = Regex("""^(?:live|djs|dj|on\s+the\s+couch)\s*:\s*""", RegexOption.IGNORE_CASE)
 
-        /** A clock after a label: `19:00`, `19.00`, `21 Uhr`, `19Uhr`. Group 1 the hour, group 2 the minutes or blank. */
-        private const val CLOCK = """\s*:?\s*(?:ab\s+)?(\d{1,2})(?:[:.](\d{2}))?\s*(?:uhr)?\b"""
+        /** The doors as the prose labels them, in both of the venue's languages; `DJs ab 22 Uhr` opens the night before a show. */
+        const val ESCHSCHLORAQUE_DOORS_LABELS = """$DOORS_LABELS|djs"""
 
-        /** The doors as the prose labels them, in both of the venue's languages. */
-        val ESCHSCHLORAQUE_DOORS_LABELS = Regex("""\b(?:einlass|doors?|djs)$CLOCK""", RegexOption.IGNORE_CASE)
-
-        /** The unlabelled `ab HH Uhr` the venue writes before a `SHOWTIME`; read only beside a labelled start. */
-        val BARE_AB = Regex("""\bab$CLOCK""", RegexOption.IGNORE_CASE)
-
-        /** The start as the prose labels it; `Showtime` is the venue's word for a show's start after the DJs. */
-        val ESCHSCHLORAQUE_START_LABELS = Regex("""\b(?:beginn|starts?|start|showtime)$CLOCK""", RegexOption.IGNORE_CASE)
+        /** The unlabelled `ab 21uhr` the venue writes before a `SHOWTIME`, read only beside a labelled start. Groups: hour, minutes or blank. */
+        val BARE_AB = Regex("""\bab\s*:?\s*(\d{1,2})(?:[:.](\d{2}))?\s*(?:uhr)?\b""", RegexOption.IGNORE_CASE)
 
         /** The role a `Live:` billing line gives its acts. */
         val LIVE_ROLE = ArtistRole.LIVE

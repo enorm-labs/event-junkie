@@ -2,8 +2,10 @@ package de.norm.events.scraper.donau115
 
 import de.norm.events.common.BERLIN
 import de.norm.events.event.EventType
+import de.norm.events.scraper.DOORS_LABELS
 import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.SCRAPER_JSON
+import de.norm.events.scraper.START_LABELS
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.blankToNull
@@ -11,9 +13,9 @@ import de.norm.events.scraper.cleanEventTitle
 import de.norm.events.scraper.dropPastEvents
 import de.norm.events.scraper.hasFreeEntryPhrase
 import de.norm.events.scraper.headlinersFromTitle
+import de.norm.events.scraper.labelledClock
 import de.norm.events.scraper.mapSkippingFailures
 import de.norm.events.scraper.parseIsoDate
-import de.norm.events.scraper.parseTime
 import de.norm.events.scraper.stringOrNull
 import io.github.oshai.kotlinlogging.KotlinLogging
 import tools.jackson.databind.JsonNode
@@ -74,8 +76,8 @@ class Donau115ApiScraper(
             // An open stage is a concert with no act (EVENT_SCOPE.md §2).
             eventType = EventType.CONCERT.name,
             eventDate = date,
-            doorsTime = firstTime(DOORS, texts) ?: HOUSE_OPENING,
-            startTime = firstTime(START, texts),
+            doorsTime = texts.firstNotNullOfOrNull { labelledClock(it, DOORS_LABELS) } ?: HOUSE_OPENING,
+            startTime = texts.firstNotNullOfOrNull { labelledClock(it, DONAU_START_LABELS) },
             imageUrl =
                 acts.firstNotNullOfOrNull {
                     it.node
@@ -107,14 +109,6 @@ class Donau115ApiScraper(
         }
     }
 
-    private fun firstTime(
-        label: Regex,
-        texts: List<String>
-    ): LocalTime? =
-        texts.firstNotNullOfOrNull { text ->
-            label.find(text)?.let { parseTime("${it.groupValues[1].padStart(2, '0')}:${it.groupValues[2]}") }
-        }
-
     private class Act(
         val rawName: String,
         val description: String?,
@@ -129,9 +123,8 @@ class Donau115ApiScraper(
         /** The header prints `19:30–??:??` above every night. */
         val HOUSE_OPENING: LocalTime = LocalTime.of(19, 30)
 
-        const val CLOCK = """\s*:?\s*(\d{1,2})[:.](\d{2})"""
-        val DOORS = Regex("""\b(?:doors|einlass)$CLOCK""", RegexOption.IGNORE_CASE)
-        val START = Regex("""\b(?:music starts|start|show|beginn|opening set|set 1)$CLOCK""", RegexOption.IGNORE_CASE)
+        /** `MUSIC STARTS 20:00`, `opening set: 21:00`, `set 1 21:30`, beside the shared start words. */
+        const val DONAU_START_LABELS = """$START_LABELS|opening set|set 1"""
 
         /** `Two-Song Tuesday (MUSIC STARTS 20:00)`: the time is read, then cut from the title. */
         val TIMED_PARENTHESIS = Regex("""\s*\([^)]*\d{1,2}[:.]\d{2}[^)]*\)""")

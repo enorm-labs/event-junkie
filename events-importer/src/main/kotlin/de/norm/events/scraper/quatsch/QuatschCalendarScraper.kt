@@ -12,6 +12,8 @@ import de.norm.events.scraper.cleanEventTitle
 import de.norm.events.scraper.dateOrNull
 import de.norm.events.scraper.decodeHtmlEntities
 import de.norm.events.scraper.isNonArtistName
+import de.norm.events.scraper.labelledClock
+import de.norm.events.scraper.labelledClockPattern
 import de.norm.events.scraper.mapSkippingFailures
 import de.norm.events.scraper.splitSupportActs
 import de.norm.events.scraper.stringOrNull
@@ -86,7 +88,7 @@ class QuatschCalendarScraper {
             description = (subtitles + adLines).filterNot(::isCreditOrDoors).joinToString("\n").blankToNull(),
             eventType = EventType.COMEDY.name,
             eventDate = date,
-            doorsTime = adLines.firstNotNullOfOrNull(::doorsTime),
+            doorsTime = adLines.firstNotNullOfOrNull { labelledClock(it, QUATSCH_DOORS_LABELS) },
             startTime = startTime(show.path("event_time")),
             room = BAR_ROOM.takeIf { title.contains(it) },
             imageUrl = show.stringOrNull("event_image_url"),
@@ -150,16 +152,10 @@ class QuatschCalendarScraper {
 
 private val CALENDAR_DATE: DateTimeFormatter = DateTimeFormatter.ofPattern("MM/dd/yyyy")
 
-/** A doors line, in German, English or Spanish, with an optional twelve-hour suffix. */
-private val DOORS = Regex("""\b(?:Einlass|Entrance|Admisión)\s*:?\s*(\d{1,2})[.:](\d{2})\s*(?:Uhr)?\s*([ap]\.?\s?m\.?)?""", RegexOption.IGNORE_CASE)
+/** The words before a doors time, in German, English or Spanish. */
+private const val QUATSCH_DOORS_LABELS = """einlass|entrance|admisión"""
 
-private const val NOON = 12
-
-private fun doorsTime(line: String): LocalTime? =
-    DOORS.find(line)?.destructured?.let { (hour, minute, meridiem) ->
-        val pm = meridiem.startsWith("p", ignoreCase = true) && hour.toInt() < NOON
-        LocalTime.of(hour.toInt() + if (pm) NOON else 0, minute.toInt())
-    }
+private val DOORS = labelledClockPattern(QUATSCH_DOORS_LABELS)
 
 /** `event_time` is a string on most shows and a one-element array on some guest shows. */
 private fun startTime(node: JsonNode): LocalTime? =
