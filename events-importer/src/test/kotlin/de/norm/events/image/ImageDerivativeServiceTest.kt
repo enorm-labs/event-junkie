@@ -76,7 +76,7 @@ class ImageDerivativeServiceTest {
         runTest {
             coEvery { repository.findNeedingDerivatives(any(), any()) } returns flowOf(stored)
             every { variants.findByCachedImageId(1) } returns emptyFlow()
-            coEvery { client.render(any(), any(), any()) } returns byteArrayOf(9, 9)
+            coEvery { client.render(any(), any(), any()) } returns RenderResult.Rendered(byteArrayOf(9, 9))
             coEvery { storage.storeDerivative(any(), any(), any(), any()) } returns "staging/derived/abc123/192.avif"
 
             service().generateBatch() shouldBe DerivativeOutcome(images = 1, variants = 2, refused = 0)
@@ -94,7 +94,7 @@ class ImageDerivativeServiceTest {
             coEvery { repository.findNeedingDerivatives(any(), any()) } returns flowOf(stored)
             every { variants.findByCachedImageId(1) } returns
                 flowOf(CachedImageVariantEntity(cachedImageId = 1, width = 192, format = "avif", storageKey = "k", byteSize = 1))
-            coEvery { client.render(any(), any(), any()) } returns byteArrayOf(9, 9)
+            coEvery { client.render(any(), any(), any()) } returns RenderResult.Rendered(byteArrayOf(9, 9))
             coEvery { storage.storeDerivative(any(), any(), any(), any()) } returns "k2"
 
             service().generateBatch() shouldBe DerivativeOutcome(images = 1, variants = 1, refused = 0)
@@ -110,8 +110,8 @@ class ImageDerivativeServiceTest {
             // point at an object that was never stored and the serving path reads the row.
             coEvery { repository.findNeedingDerivatives(any(), any()) } returns flowOf(stored)
             every { variants.findByCachedImageId(1) } returns emptyFlow()
-            coEvery { client.render(any(), any(), "avif") } returns null
-            coEvery { client.render(any(), any(), "webp") } returns byteArrayOf(9)
+            coEvery { client.render(any(), any(), "avif") } returns RenderResult.Refused(422)
+            coEvery { client.render(any(), any(), "webp") } returns RenderResult.Rendered(byteArrayOf(9))
             coEvery { storage.storeDerivative(any(), any(), any(), any()) } returns "k"
 
             service().generateBatch() shouldBe DerivativeOutcome(images = 1, variants = 1, refused = 1)
@@ -124,7 +124,7 @@ class ImageDerivativeServiceTest {
         runTest {
             coEvery { repository.findNeedingDerivatives(any(), any()) } returns flowOf(stored)
             every { variants.findByCachedImageId(1) } returns emptyFlow()
-            coEvery { client.render(any(), any(), any()) } returns byteArrayOf(9)
+            coEvery { client.render(any(), any(), any()) } returns RenderResult.Rendered(byteArrayOf(9))
             coEvery { storage.storeDerivative(any(), any(), any(), any()) } returns null
 
             service().generateBatch() shouldBe DerivativeOutcome(images = 1, variants = 0, refused = 2)
@@ -159,7 +159,7 @@ class ImageDerivativeServiceTest {
         runTest {
             // BOXHOPPING's GIF renders as frame 0, which is black. No variant means the card shows the title poster.
             stubBatch()
-            coEvery { client.render(any(), any(), any()) } returns flatJpeg(Color.BLACK)
+            coEvery { client.render(any(), any(), any()) } returns RenderResult.Rendered(flatJpeg(Color.BLACK))
             val logged = ListAppender<ILoggingEvent>().apply { start() }
             val logger = LoggerFactory.getLogger(ImageDerivativeService::class.java) as Logger
             logger.addAppender(logged)
@@ -188,12 +188,14 @@ class ImageDerivativeServiceTest {
         runTest {
             stubBatch()
             coEvery { client.render(any(), any(), any()) } returns
-                testJpeg { g ->
-                    g.color = Color.WHITE
-                    g.fillRect(0, 0, 192, 108)
-                    g.color = Color.RED
-                    g.fillOval(40, 20, 100, 70)
-                }
+                RenderResult.Rendered(
+                    testJpeg { g ->
+                        g.color = Color.WHITE
+                        g.fillRect(0, 0, 192, 108)
+                        g.color = Color.RED
+                        g.fillOval(40, 20, 100, 70)
+                    }
+                )
 
             service(withJpeg).generateBatch() shouldBe DerivativeOutcome(images = 1, variants = 4, refused = 0)
 
@@ -206,7 +208,7 @@ class ImageDerivativeServiceTest {
     fun `keeps a dark flyer whose mean is low but whose spread is normal`() =
         runTest {
             stubBatch()
-            coEvery { client.render(any(), any(), any()) } returns darkFlyerJpeg()
+            coEvery { client.render(any(), any(), any()) } returns RenderResult.Rendered(darkFlyerJpeg())
 
             service(withJpeg).generateBatch() shouldBe DerivativeOutcome(images = 1, variants = 4, refused = 0)
 
@@ -220,11 +222,86 @@ class ImageDerivativeServiceTest {
             coEvery { repository.findNeedingDerivatives(any(), any()) } returns flowOf(stored)
             every { variants.findByCachedImageId(1) } returns
                 flowOf(CachedImageVariantEntity(cachedImageId = 1, width = 192, format = "jpg", storageKey = "k", byteSize = 1))
-            coEvery { client.render(any(), any(), any()) } returns flatJpeg(Color.BLACK)
+            coEvery { client.render(any(), any(), any()) } returns RenderResult.Rendered(flatJpeg(Color.BLACK))
             coEvery { storage.storeDerivative(any(), any(), any(), any()) } returns "k2"
 
             service(withJpeg).generateBatch() shouldBe DerivativeOutcome(images = 1, variants = 3, refused = 0)
 
             coVerify(exactly = 0) { client.render("abc123", 192, "jpg") }
+        }
+
+    // --- a 404: a missing original, or not (#5707) ---------------------------------------------
+
+    @Test
+    fun `a 404 with the original in the bucket stays a refusal and changes no row`() =
+        runTest {
+            // imgproxy also answers 404 for reasons that are not the bucket's. Only the HEAD decides.
+            stubBatch()
+            coEvery { client.render(any(), any(), any()) } returns RenderResult.Refused(404)
+            coEvery { storage.originalExists("abc123") } returns true
+
+            service().generateBatch() shouldBe DerivativeOutcome(images = 1, refused = 2)
+
+            coVerify(exactly = 1) { storage.originalExists("abc123") }
+            coVerify(exactly = 0) { repository.save(any()) }
+            coVerify(exactly = 0) { repository.deleteVariants(any()) }
+        }
+
+    @Test
+    fun `a 404 the bucket cannot confirm stays a refusal`() =
+        runTest {
+            // A HEAD that failed for another reason is an outage, not a missing original.
+            stubBatch()
+            coEvery { client.render(any(), any(), any()) } returns RenderResult.Refused(404)
+            coEvery { storage.originalExists("abc123") } returns null
+
+            service().generateBatch() shouldBe DerivativeOutcome(images = 1, refused = 2)
+
+            coVerify(exactly = 0) { repository.save(any()) }
+        }
+
+    @Test
+    fun `any other non-2xx is a refusal and never asks the bucket`() =
+        runTest {
+            stubBatch()
+            coEvery { client.render(any(), any(), any()) } returns RenderResult.Refused(422)
+
+            service().generateBatch() shouldBe DerivativeOutcome(images = 1, refused = 2)
+
+            coVerify(exactly = 0) { storage.originalExists(any()) }
+            coVerify(exactly = 0) { repository.save(any()) }
+        }
+
+    @Test
+    fun `a missing original clears the hash and validators, stops rendering and logs the hash`() =
+        runTest {
+            stubBatch()
+            coEvery { repository.deleteVariants(1) } returns 0
+            coEvery { client.render(any(), any(), any()) } returns RenderResult.Refused(404)
+            coEvery { storage.originalExists("abc123") } returns false
+            val logged = ListAppender<ILoggingEvent>().apply { start() }
+            val logger = LoggerFactory.getLogger(ImageDerivativeService::class.java) as Logger
+            logger.addAppender(logged)
+
+            try {
+                service(withJpeg).generateBatch() shouldBe DerivativeOutcome(images = 1, missing = 1)
+            } finally {
+                logger.detachAppender(logged)
+            }
+
+            // The probe's 404 answers for every width: one render, not sixteen.
+            coVerify(exactly = 1) { client.render(any(), any(), any()) }
+            coVerify(exactly = 1) {
+                repository.save(
+                    match {
+                        it.id == 1L && it.contentHash == null && it.etag == null && it.lastModified == null &&
+                            it.lastSeenAt == java.time.Instant.EPOCH && it.failedAt == null
+                    }
+                )
+            }
+            logged.list.single { it.formattedMessage.startsWith("Original") }.let {
+                it.level shouldBe Level.WARN
+                it.formattedMessage shouldBe "Original abc123 of image 1 is missing from the bucket; the next cache pass fetches it again"
+            }
         }
 }

@@ -2,6 +2,7 @@ package de.norm.events.image
 
 import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlinx.coroutines.CancellationException
+import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Component
 import org.springframework.web.reactive.function.client.WebClient
 import org.springframework.web.reactive.function.client.awaitBody
@@ -35,28 +36,31 @@ class ImgproxyClient(
     private val webClient = webClientBuilder.build()
 
     /**
-     * Renders [contentHash]'s original at [width] in [format], and returns the bytes.
+     * Renders [contentHash]'s original at [width] in [format].
      *
-     * Null when imgproxy refuses it — a source past its resolution or file-size bound, or a format
-     * it cannot read. The caller records the variants that did work rather than failing the image.
+     * [RenderResult.Refused] when imgproxy refuses it — a source past its resolution or file-size
+     * bound, a format it cannot read, or a source that is not in the bucket. The status is what lets
+     * the caller tell the last one apart. The caller records the variants that did work rather than
+     * failing the image.
      */
     suspend fun render(
         contentHash: String,
         width: Int,
         format: String
-    ): ByteArray? {
+    ): RenderResult {
         val path = renderPath(contentHash, width, format)
         val url = "${properties.baseUrl.trimEnd('/')}${sign(path)}"
 
         return try {
             webClient.get().uri(URI.create(url)).awaitExchangeOrNull { response ->
+                val status = response.statusCode().value()
                 if (response.statusCode().is2xxSuccessful) {
-                    response.awaitBody<ByteArray>()
+                    RenderResult.Rendered(response.awaitBody<ByteArray>())
                 } else {
-                    logger.warn { "imgproxy returned ${response.statusCode().value()} for $contentHash at ${width}px $format" }
-                    null
+                    logger.warn { "imgproxy returned $status for $contentHash at ${width}px $format" }
+                    RenderResult.Refused(status)
                 }
-            }
+            } ?: RenderResult.Refused(status = null)
         } catch (e: CancellationException) {
             throw e
         } catch (
@@ -66,7 +70,7 @@ class ImgproxyClient(
             e: Exception
         ) {
             logger.warn(e) { "imgproxy call failed for $contentHash at ${width}px $format" }
-            null
+            RenderResult.Refused(status = null)
         }
     }
 
@@ -109,5 +113,20 @@ class ImgproxyClient(
 
     private companion object {
         const val HEX_RADIX = 16
+    }
+}
+
+/** What imgproxy answered for one render. */
+sealed interface RenderResult {
+    class Rendered(
+        val bytes: ByteArray
+    ) : RenderResult
+
+    /** A non-2xx answer, or no answer at all when [status] is null. */
+    data class Refused(
+        val status: Int?
+    ) : RenderResult {
+        /** imgproxy's answer to a source it cannot find. The caller asks the bucket before it believes it. */
+        val isNotFound: Boolean get() = status == HttpStatus.NOT_FOUND.value()
     }
 }

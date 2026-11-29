@@ -9,6 +9,7 @@ import de.norm.events.dataquality.classification.ClassificationProperties
 import de.norm.events.dataquality.classification.ClassificationTokenLedger
 import de.norm.events.dataquality.classification.EventClassificationRepository
 import de.norm.events.image.ImgproxyClient
+import de.norm.events.image.RenderResult
 import de.norm.events.scraper.LogFields
 import io.kotest.assertions.withClue
 import io.kotest.matchers.collections.shouldBeEmpty
@@ -61,7 +62,7 @@ class FlyerLineupCheckTest : BaseControllerTest() {
             venueId = insertVenue()
             insertSource(SOURCE)
             insertSource(OTHER_SOURCE)
-            coEvery { imgproxy.render(any(), any(), any()) } returns IMAGE
+            coEvery { imgproxy.render(any(), any(), any()) } returns RenderResult.Rendered(IMAGE)
         }
 
     @AfterEach
@@ -144,12 +145,12 @@ class FlyerLineupCheckTest : BaseControllerTest() {
     fun `an image imgproxy cannot render is a failure, and the night stays a candidate`(): Unit =
         runBlocking {
             insertEvent("Savory", hash = "h1")
-            coEvery { imgproxy.render(any(), any(), any()) } returns null
+            coEvery { imgproxy.render(any(), any(), any()) } returns RenderResult.Refused(422)
 
             check().pass().failed shouldBe 1
 
             server.requestCount shouldBe 0
-            coEvery { imgproxy.render(any(), any(), any()) } returns IMAGE
+            coEvery { imgproxy.render(any(), any(), any()) } returns RenderResult.Rendered(IMAGE)
             server.enqueue(flyerAnswer())
             check().pass().read shouldBe 1
         }

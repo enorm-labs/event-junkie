@@ -1,6 +1,5 @@
 package de.norm.events.image
 
-import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldStartWith
@@ -91,7 +90,7 @@ class ImgproxyClientTest {
                     .build()
             )
 
-            renderingClient().render("abc123", width = 192, format = "avif")!!.size shouldBe 3
+            (renderingClient().render("abc123", width = 192, format = "avif") as RenderResult.Rendered).bytes.size shouldBe 3
 
             // The request has to carry the signature prefix and the resize options, or imgproxy
             // would answer 403 and this would look like a network problem.
@@ -101,17 +100,26 @@ class ImgproxyClientTest {
         }
 
     @Test
-    fun `returns null when imgproxy refuses the source`() =
+    fun `returns the status when imgproxy refuses the source`() =
         runTest {
             // A source past its resolution or file-size bound. The caller records the variants that
             // did work rather than failing the whole image, so this must not throw.
             server.enqueue(MockResponse.Builder().code(422).build())
 
-            renderingClient().render("abc123", width = 192, format = "avif").shouldBeNull()
+            renderingClient().render("abc123", width = 192, format = "avif") shouldBe RenderResult.Refused(422)
         }
 
     @Test
-    fun `returns null rather than throwing when the sidecar is unreachable`() =
+    fun `tells a missing source apart by its 404`() =
+        runTest {
+            // imgproxy's answer to `NoSuchKey`. The derivative pass asks the bucket before acting on it.
+            server.enqueue(MockResponse.Builder().code(404).build())
+
+            (renderingClient().render("abc123", width = 192, format = "avif") as RenderResult.Refused).isNotFound shouldBe true
+        }
+
+    @Test
+    fun `returns a refusal with no status rather than throwing when the sidecar is unreachable`() =
         runTest {
             // A sidecar that is starting, out of memory or gone. One dead render must not stop a
             // pass, so the failure is a null and never an exception.
@@ -122,7 +130,7 @@ class ImgproxyClientTest {
                     WebClient.builder()
                 )
 
-            unreachable.render("abc123", width = 192, format = "avif").shouldBeNull()
+            unreachable.render("abc123", width = 192, format = "avif") shouldBe RenderResult.Refused(status = null)
         }
 
     private companion object {

@@ -929,6 +929,12 @@ when the smallest JPEG has almost no luminance spread. The black first frame of 
 an example. The pass then writes no variant, and the site shows no image for that row. A fetch that
 returns new bytes clears the mark.
 
+**A row whose original is not in the bucket goes back to the cache pass.** imgproxy answers 404 for
+such a row. The derivative pass then sends a HEAD for the original. When the bucket also answers
+404, the pass clears `content_hash`, `etag` and `last_modified` and deletes the variant rows. It sets
+`last_seen_at` to the epoch, so the next cache pass downloads the image again (#5707). Any other
+refusal from imgproxy writes nothing.
+
 **A source that prohibits its images has no URL here to find.**
 [#807](https://github.com/enorm-labs/event-junkie/issues/807) made the importer store `null` for a
 prohibited `image_url`. The exclusion is structural.

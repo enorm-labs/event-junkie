@@ -303,6 +303,120 @@ class ImageCacheServiceIntegrationTest : BaseControllerTest() {
             variantRepository.findByCachedImageId(row.id!!).toList().map { it.storageKey } shouldBe listOf("staging/derived/kept/512.jpg")
         }
 
+    @Test
+    fun `an original missing from the bucket is fetched again and then rendered`(): Unit =
+        runBlocking {
+            // #5707: the row claimed a hash whose object was gone, and every pass asked imgproxy
+            // for it and got 404. Now the derivative pass hands it back to the cache pass.
+            val png = pngBytes()
+            val hash = sha256Hex(png)
+            val venue = MockWebServer().also { it.start() }
+            servers += venue
+            venue.enqueue(
+                MockResponse
+                    .Builder()
+                    .code(200)
+                    .setHeader("Content-Type", "image/png")
+                    .setHeader("ETag", "\"v2\"")
+                    .body(Buffer().write(png))
+                    .build()
+            )
+            val url = venue.url("/poster.png").toString()
+            val recently = Instant.now().minus(Duration.ofHours(1))
+            repository.save(
+                CachedImageEntity(
+                    sourceUrl = url,
+                    contentHash = hash,
+                    contentType = "image/png",
+                    etag = "\"v1\"",
+                    lastModified = "Sat, 28 Nov 2026 18:00:00 GMT",
+                    fetchedAt = recently,
+                    lastSeenAt = recently
+                )
+            )
+            val storage = minioStorage()
+            val derivatives = derivativeService(storage)
+
+            derivatives.generateBatch() shouldBe DerivativeOutcome(images = 1, missing = 1)
+
+            rowOf(url).let {
+                it.contentHash.shouldBeNull()
+                it.etag.shouldBeNull()
+                it.lastModified.shouldBeNull()
+                it.failedAt.shouldBeNull()
+            }
+            dueNow().map { it.sourceUrl } shouldContain url
+
+            storingService().refreshBatch().fetched shouldBe 1
+
+            // No validators, so the venue was asked for the bytes rather than for a 304.
+            venue.takeRequest().headers["If-None-Match"].shouldBeNull()
+            rowOf(url).contentHash shouldBe hash
+            objectExists("staging/originals/$hash") shouldBe true
+
+            derivatives.generateBatch() shouldBe DerivativeOutcome(images = 1, variants = 1)
+
+            variantRepository.findByCachedImageId(rowOf(url).id!!).toList().map { it.storageKey } shouldBe
+                listOf("staging/derived/$hash/192.webp")
+        }
+
+    /** A derivative pass whose imgproxy answers as the real one does: 404 while the original is absent. */
+    private fun derivativeService(storage: ImageStorage): ImageDerivativeService {
+        val imgproxy = MockWebServer().also { it.start() }
+        servers += imgproxy
+        imgproxy.dispatcher =
+            object : Dispatcher() {
+                override fun dispatch(request: RecordedRequest): MockResponse {
+                    val hash = hashOf(request)
+                    val present = hash != null && runBlocking { storage.originalExists(hash) } == true
+                    return if (present) {
+                        MockResponse
+                            .Builder()
+                            .code(200)
+                            .body(Buffer().write(byteArrayOf(1, 2, 3)))
+                            .build()
+                    } else {
+                        MockResponse
+                            .Builder()
+                            .code(404)
+                            .body("NoSuchKey")
+                            .build()
+                    }
+                }
+            }
+        val properties = ImgproxyProperties(enabled = true, baseUrl = imgproxy.url("/").toString().trimEnd('/'), widths = listOf(192), formats = listOf("webp"))
+        val storageProperties = ImageStorageProperties(bucket = "images", prefix = "staging")
+        return ImageDerivativeService(
+            repository = repository,
+            variantRepository = variantRepository,
+            client =
+                ImgproxyClient(
+                    properties,
+                    storageProperties,
+                    org.springframework.web.reactive.function.client.WebClient
+                        .builder()
+                ),
+            storage = storage,
+            properties = properties,
+            imageProperties = ImageProperties(fetchEnabled = true),
+            metrics = ImageCacheMetrics(SimpleMeterRegistry())
+        )
+    }
+
+    /** The hash an imgproxy path asks for: the Base64 source between the options and the extension. */
+    private fun hashOf(request: RecordedRequest): String? {
+        val encoded = request.target.substringAfterLast('/').substringBeforeLast('.')
+        val source =
+            runCatching {
+                String(
+                    java.util.Base64
+                        .getUrlDecoder()
+                        .decode(encoded)
+                )
+            }.getOrNull() ?: return null
+        return source.substringAfterLast("/originals/", missingDelimiterValue = "").ifBlank { null }
+    }
+
     /** A row due for refresh with one variant, behind a server that answers 200 with [pngBytes]. */
     private suspend fun refetchedImage(previousHash: String): String {
         val server = MockWebServer().also { it.start() }
