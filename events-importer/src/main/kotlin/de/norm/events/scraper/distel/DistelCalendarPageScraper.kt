@@ -15,6 +15,7 @@ import de.norm.events.scraper.mapSkippingFailures
 import de.norm.events.scraper.parseGermanMonthAbbreviation
 import de.norm.events.scraper.parseTime
 import de.norm.events.scraper.splitSegmentOnConjunctions
+import de.norm.events.scraper.stripAcademicTitle
 import de.norm.events.scraper.textAt
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.jsoup.nodes.Document
@@ -158,8 +159,6 @@ private fun isBandTitle(title: String): Boolean = ": " !in title && BAND_SUFFIX.
 
 private fun titleAct(name: String) = ScrapedArtist(name = name, role = ArtistRole.HEADLINER, titleDerived = true)
 
-private fun stripAcademicTitle(name: String): String = name.trim().replace(ACADEMIC_TITLE, "").trim()
-
 /** `MISSVERSTEHEN SIE MICH RICHTIG – Prof. Carlo Masala zu Gast bei Ulrike Herrmann`; the series ends at a colon or a dash. */
 private val GUEST_AT_HOST = Regex("""^[^:–]+?(?::|\s+[–-])\s+(.+?)\s+zu Gast bei\s+(.+)$""", RegexOption.IGNORE_CASE)
 
@@ -168,8 +167,6 @@ private val PERFORMANCE_MARKER =
     Regex("""premiere|voraufführung|generalprobe|dernière|derniere|matinee|bunter weihnachtsteller""", RegexOption.IGNORE_CASE)
 
 private val BAND_SUFFIX = Regex("""\b(?:trio|quartett|band)$""", RegexOption.IGNORE_CASE)
-
-private val ACADEMIC_TITLE = Regex("""^(?:(?:prof|dr)\.\s*)+""", RegexOption.IGNORE_CASE)
 
 /** `Der BILD-Kolumnist liest seine besten Texte`, `Ein Gespräch über den Osten`; `Lesereise` names a tour, not a format. */
 private val SUBTITLE_READING = Regex("""\bliest\b|lesung|gespräch""", RegexOption.IGNORE_CASE)

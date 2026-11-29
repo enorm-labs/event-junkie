@@ -138,6 +138,15 @@ class GenreNormalizerTest {
     }
 
     @Test
+    fun `a bare Prog and the misspelt Goove are dropped like the descriptors they shorten and misspell (events 15827, 15835)`() {
+        normalizeGenre("Prog, Trance").shouldContainExactly("Trance")
+        normalizeGenre("Techno, Goove").shouldContainExactly("Techno")
+        normalizeGenre("Prog Rock").shouldContainExactly("Prog-Rock")
+        normalizeGenre("Prog House, Electro, Trance").shouldContainExactlyInAnyOrder("Progressive House", "Electro", "Trance")
+        normalizeGenre("Hardgroove").shouldContainExactly("Hardgroove")
+    }
+
+    @Test
     fun `staging formats and framings are dropped rather than tagged as genres`() {
         // Audit T-4: these leaked into the genre-tag vocabulary from venues that file a staging
         // format in their genre field. `show`/`konzert` only veto the standalone word, so the

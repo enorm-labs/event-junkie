@@ -159,6 +159,8 @@ class CrackBellmerOverviewPageScraper(
      * Everything else is a `DJ` booking, the closest the three-value role model has to a flat
      * club billing.
      *
+     * An act marked `(TBA)` is a placeholder for acts to come, and is dropped.
+     *
      * An act billed twice would produce two `event_artist` rows for one (event, artist) pair and
      * hit the unique constraint, failing the whole import, so the first billing wins.
      */
@@ -167,7 +169,7 @@ class CrackBellmerOverviewPageScraper(
         return splitSupportActs(lineup.replace(WITH_SEPARATOR, ", "))
             .flatMap { it.split(B2B_SEPARATOR) }
             .map { it.trim() }
-            .filter { it.isNotBlank() }
+            .filter { it.isNotBlank() && !TO_BE_ANNOUNCED.containsMatchIn(it) }
             .map { act -> ScrapedArtist(name = cleanActName(act), role = roleOf(act)) }
             .filter { it.name.isNotBlank() && !isNonArtistName(it.name) && !isProgrammeFiller(it.name) }
             .distinctBy { it.name.lowercase() }
@@ -225,6 +227,9 @@ class CrackBellmerOverviewPageScraper(
                 .parseCaseInsensitive()
                 .appendPattern("h:mm a")
                 .toFormatter(Locale.ENGLISH)
+
+        /** `Mit Dir Allstars (TBA)`: a crew whose acts the venue has not named yet, so nobody is billed. */
+        val TO_BE_ANNOUNCED = Regex("""\(\s*tba\s*\)\s*$""", RegexOption.IGNORE_CASE)
 
         /** The `w/` ("with") marker introducing the acts a host plays with — an act boundary. */
         val WITH_SEPARATOR = Regex("""\s+w/\s*""", RegexOption.IGNORE_CASE)

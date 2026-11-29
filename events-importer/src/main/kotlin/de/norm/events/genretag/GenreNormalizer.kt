@@ -134,6 +134,7 @@ internal val GENRE_SYNONYMS: Map<String, String> =
         // Whole-token, so `progressive` alone stays a vetoed descriptor (#4044).
         "deepprogressive" to "Progressive House",
         "progressivehouse" to "Progressive House",
+        "proghouse" to "Progressive House",
         // M-BIA's Wix `musicStyle`; whole-token for the same reason (#4230).
         "progressivepsytrance" to "Psytrance",
         // Goa trance, the psytrance root; "Goa Trance" collapses to `goatrance`.
@@ -431,10 +432,13 @@ private val NON_GENRE_TOKENS: Set<String> =
         "nontango",
         // Descriptors a venue lists alongside real genres ("Funk, Soul, Groove"; "Dub, Grime, Bass,
         // Dirt"; "Jazz, Progressive, Fusion"). "Groove Metal" / "Progressive Rock" still resolve via the
-        // word-level match.
+        // word-level match. A bare "Prog" shortens "Progressive", and Crack Bellmer bills it at a trance
+        // night ("Prog, Trance"); "Goove" is that venue's misspelling of "Groove".
         "dirt",
         "groove",
+        "goove",
         "progressive",
+        "prog",
         "kickass",
         // Audience / theme / series labels Gretchen pushes into the genre field. [lookupKey] strips
         // non-ASCII letters: "Männerparty" is "mnnerparty", "FLINTA*" is "flinta".

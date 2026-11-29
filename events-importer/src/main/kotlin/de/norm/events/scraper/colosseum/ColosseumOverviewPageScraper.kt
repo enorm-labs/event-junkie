@@ -20,6 +20,7 @@ import de.norm.events.scraper.parseWixSchedule
 import de.norm.events.scraper.parseWixTicketPrice
 import de.norm.events.scraper.resolveUrl
 import de.norm.events.scraper.stringOrNull
+import de.norm.events.scraper.stripAcademicTitle
 import de.norm.events.scraper.wixPriceRangeNote
 import de.norm.events.scraper.wixTicketing
 import io.github.oshai.kotlinlogging.KotlinLogging
@@ -134,7 +135,10 @@ class ColosseumOverviewPageScraper {
         )
     }
 
-    /** A talk's guest as the headliner and its host as support, from a [GYSI_GUEST] title or a [GUEST_OF_HOST] subtitle; else `null`. */
+    /**
+     * A talk's guest and host, from a [GYSI_GUEST] title or a [GUEST_OF_HOST] subtitle; else `null`. Both are top-billed: a host
+     * does not open for the guest, as a support act does (events 15808, 15809). Distel bills its `zu Gast bei` talks the same way.
+     */
     private fun hostedTalkBill(
         title: String,
         subtitle: String?
@@ -143,7 +147,7 @@ class ColosseumOverviewPageScraper {
             GYSI_GUEST.matchEntire(title.trim())?.let { it.groupValues[1] to GYSI }
                 ?: subtitle?.let { GUEST_OF_HOST.matchEntire(it.trim()) }?.let { it.groupValues[1] to it.groupValues[2] }
                 ?: return null
-        return listOf(ScrapedArtist(name = guest.trim(), role = ArtistRole.HEADLINER), ScrapedArtist(name = host.trim(), role = ArtistRole.SUPPORT))
+        return listOf(guest, host).map { ScrapedArtist(name = stripAcademicTitle(it), role = ArtistRole.HEADLINER) }
     }
 
     /** A `<acts> with special guest <guest>` title split into its two halves, or `null` without the marker. */
@@ -168,7 +172,7 @@ class ColosseumOverviewPageScraper {
         /** The title's own support billing, `Peter Broderick & The Winterage Men with special guest Marlais`. */
         private val SPECIAL_GUEST_MARKER = Regex("""\s+(?:with|mit)\s+special\s+guests?:?\s+""", RegexOption.IGNORE_CASE)
 
-        /** `Gysis Begegnungen mit … Eva Mattes`: the guest heads the bill, and the host Gregor Gysi is support. */
+        /** `Gysis Begegnungen mit … Eva Mattes`: the guest and the host Gregor Gysi head the bill. */
         private val GYSI_GUEST = Regex("""Gysis\s+Begegnungen\s+mit\s*(?:…|\.{3})?\s*(\S.*)""", RegexOption.IGNORE_CASE)
 
         private const val GYSI = "Gregor Gysi"

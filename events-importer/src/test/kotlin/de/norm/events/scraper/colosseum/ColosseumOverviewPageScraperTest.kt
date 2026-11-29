@@ -239,17 +239,24 @@ class ColosseumOverviewPageScraperTest {
     @Test
     fun `bills the guest of a Gysis Begegnungen talk, with Gregor Gysi as its host`() {
         event("colosseum:gysis-begegnungen-mit-joe-kaeser").artists.map { it.name to it.role } shouldBe
-            listOf("Joe Kaeser" to ArtistRole.HEADLINER, "Gregor Gysi" to ArtistRole.SUPPORT)
+            listOf("Joe Kaeser" to ArtistRole.HEADLINER, "Gregor Gysi" to ArtistRole.HEADLINER)
         // Event 10757 types its ellipsis.
         scrapeOne(mapOf("title" to "Gysis Begegnungen mit … Eva Mattes")).artists.map { it.name to it.role } shouldBe
-            listOf("Eva Mattes" to ArtistRole.HEADLINER, "Gregor Gysi" to ArtistRole.SUPPORT)
+            listOf("Eva Mattes" to ArtistRole.HEADLINER, "Gregor Gysi" to ArtistRole.HEADLINER)
     }
 
     @Test
-    fun `bills the guest and the host a zu Gast bei strapline names (event 15451)`() {
+    fun `bills the guest and the host a zu Gast bei strapline names, both top-billed (events 15451, 15808)`() {
         scrapeOne(mapOf("title" to "MISSVERSTEHEN SIE MICH RICHTIG", "description" to "Hanns Zischler zu Gast bei Gregor Gysi"))
             .artists
-            .map { it.name to it.role } shouldBe listOf("Hanns Zischler" to ArtistRole.HEADLINER, "Gregor Gysi" to ArtistRole.SUPPORT)
+            .map { it.name to it.role } shouldBe listOf("Hanns Zischler" to ArtistRole.HEADLINER, "Gregor Gysi" to ArtistRole.HEADLINER)
+    }
+
+    @Test
+    fun `strips the academic title from a talk's guest (event 15809)`() {
+        scrapeOne(
+            mapOf("title" to "MISSVERSTEHEN SIE MICH RICHTIG", "description" to "Prof. Dr. Frauke Brosius-Gersdorf zu Gast bei Kevin Kühnert")
+        ).artists.map { it.name } shouldBe listOf("Frauke Brosius-Gersdorf", "Kevin Kühnert")
     }
 
     @Test
