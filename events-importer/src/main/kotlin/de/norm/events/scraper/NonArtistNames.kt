@@ -124,10 +124,6 @@ fun isEventSegmentLabel(name: String): Boolean {
  * A gala named for its night is no act either (#3160): `Die Nacht der Musicals`, `Lange Nacht der
  * …` and `Die Schlagernacht des Jahres`. Both forms are anchored to the title start.
  *
- * So is a night that ends in a year, `Edition` or `Special`, or carries `Label Night` (#3212): `Autumn
- * Bash 2026`, `Herbst Edition`, `Xmas Special`. A real act's tour or show year is stripped before this
- * check, and `The Specials` stays an act.
- *
  * A night that ends on `invites` or `invite` names its hosts, not an act (#3214): `Not Stereo
  * Invites`. The verb must end the name: a mid-name `invites` splits host and guest ([splitOnInvites]).
  */
@@ -141,7 +137,6 @@ private val NON_ARTIST_EVENT_PATTERN =
             """|(?:\d+\.?\s+(?:jahre|jahr|years)|1\.?\s+year)\b.*""" +
             """|(?:eine\s+veranstaltung|in\s+kooperation\s+mit|in\s+zusammenarbeit\s+mit)\b.*""" +
             """|(?:die\s+)?(?:lange\s+)?nacht\s+der\s+\S.*|(?:die\s+)?\S*nacht\s+des\s+jahres\b.*""" +
-            """|\S.*\s(?:20\d{2}|edition|special)|.*\blabel\s+night\b.*""" +
             """|.*\binvites?""",
         RegexOption.IGNORE_CASE
     )
@@ -153,6 +148,16 @@ fun isNonArtistEvent(name: String): Boolean {
     val normalized = name.trim().replace(WHITESPACE, " ")
     return normalized.isNotEmpty() && NON_ARTIST_EVENT_PATTERN.matches(normalized)
 }
+
+/**
+ * A night that ends in a year, `Edition` or `Special`, or carries `Label Night` (#3212): `Autumn Bash 2026`, `Herbst
+ * Edition`, `Xmas Special`. A real act's tour or show year is stripped before this check, and `The Specials` stays an act.
+ * A title names its night this way. A line-up bills a band so too: Gretchen's `Support: Somewhere Special (US)` (#5703).
+ */
+private val NIGHT_NAME_SUFFIX = Regex("""\S.*\s(?:20\d{2}|edition|special)|.*\blabel\s+night\b.*""", RegexOption.IGNORE_CASE)
+
+/** Whether the whole whitespace-collapsed [name] is a [NIGHT_NAME_SUFFIX] night name. */
+fun isNightNameSuffix(name: String): Boolean = NIGHT_NAME_SUFFIX.matches(name.trim().replace(WHITESPACE, " "))
 
 /** A tribute production's format word, shared by [NON_ARTIST_EVENT_PATTERN] and [isTributeShowTitle]. */
 private const val TRIBUTE_SHOW = """\btribute[\s-]?show\b"""
@@ -471,9 +476,15 @@ private fun isUnbilledSlot(name: String): Boolean = isGuestSlotLabel(name) || PR
  * ("Special Guest"), a segment ("Acid Aftershow"), an event ("Shred Fest"), a "DJ set" label, a
  * guest slot ("+ Guest"), a programme item ("+ Darkroom"), a curated title ("The Revival Tour"), a
  * head-count ("20 DJ's", "DJs"), a record label ("Lada Recordings"), a night name ("Autumn Bash 2026"), or a name that slugs to
- * nothing ("-"). The single predicate applied wherever names are resolved.
+ * nothing ("-"). The single predicate applied wherever a title's names are resolved.
  */
-fun isNonArtistName(name: String): Boolean =
+fun isNonArtistName(name: String): Boolean = isNonArtistBilledName(name) || isNightNameSuffix(name)
+
+/**
+ * [isNonArtistName] without the [night-name rule][isNightNameSuffix], for a name the venue bills in a line-up: there,
+ * `Somewhere Special` is a band (#5703).
+ */
+fun isNonArtistBilledName(name: String): Boolean =
     isPlaceholderName(name) || isNonArtistLabel(name) || isEventSegmentLabel(name) ||
         isNonArtistEvent(name) || isScoreConcertTitle(name) || isDjSetFormatLabel(name) || isUnbilledSlot(name) || isDenylistedNonArtist(name) ||
         isTitleFragment(name) || isSlugless(name) || isBareNumber(name) || isTimeRange(name) || isNumberedVolume(name) ||

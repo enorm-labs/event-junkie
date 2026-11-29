@@ -265,6 +265,29 @@ class GretchenOverviewPageScraperTest {
             event.artists shouldContainExactly listOf(ScrapedArtist("Mad Tsai", ArtistRole.HEADLINER))
         }
 
+        // Event 1703: a band billed under `Support:` whose name ends in `Special` is no night name (#5703).
+        @Test
+        fun `bills a support act whose name ends in Special and no sold-out note`() {
+            val html =
+                """
+                <div class="gig">
+                    <div class="gig_top">
+                        <span class="date">So. <strong>29.11.2026</strong><br> Doors: 19.00 <br/>Show: 20.00</span>
+                    </div>
+                    <div class="gig_main"><div class="scroll nano"><div class="text nano-content">
+                        <span class="title">Rap<h2><a href="detail.php?id=3547">Trinity presents: Tiffany Day</a></h2></span>
+                        <span class="box"></span><span class="lineup">Tiffany Day (BROKE/US) *live*</span>
+                        <span class="box"></span><span class="lineup">Support: &nbsp;Somewhere Special (US)<br /><br />Ausverkauft - keine Abendkasse</span>
+                    </div></div></div>
+                </div>
+                """.trimIndent()
+
+            val event = scraper.scrape(Jsoup.parse(html, baseUrl), baseUrl).single()
+
+            event.artists shouldContainExactly
+                listOf(ScrapedArtist("Tiffany Day", ArtistRole.HEADLINER), ScrapedArtist("Somewhere Special", ArtistRole.SUPPORT))
+        }
+
         @Test
         fun `strips a bare trailing DJ-Set suffix off a performer name`() {
             // "Acid Arab DJ-Set" / "Paty Vapor DJ-Set" are the acts "Acid Arab" / "Paty Vapor".
