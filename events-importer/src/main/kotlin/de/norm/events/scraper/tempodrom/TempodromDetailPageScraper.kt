@@ -152,16 +152,19 @@ class TempodromDetailPageScraper {
 
     /**
      * [event] typed [EventType.COMEDY] when its type is the fallback and the Beschreibung, the title
-     * or the format line names comedy. The venue's word wins over the fallback (ADR-039). [event]
-     * unchanged otherwise, so a cued type is never overridden.
+     * or the format line names comedy. The venue's word wins over the fallback (ADR-039). A comedian
+     * the venue bills only in prose ("sein neues Programm", "Mix aus Humor") counts when the
+     * Beschreibung names no music. [event] unchanged otherwise, so a cued type is never overridden.
      */
     fun addComedyType(
         event: ScrapedEvent,
         document: Document
     ): ScrapedEvent {
         if (!event.typeIsFallback) return event
-        val texts = listOfNotNull(event.title, event.subtitle, description(document))
-        return if (texts.any { COMEDY_CUE.containsMatchIn(it) }) {
+        val description = description(document)
+        val texts = listOfNotNull(event.title, event.subtitle, description)
+        val proseComedy = description != null && COMEDY_PROSE_CUE.containsMatchIn(description) && !MUSIC_CUE.containsMatchIn(description)
+        return if (proseComedy || texts.any { COMEDY_CUE.containsMatchIn(it) }) {
             event.copy(eventType = EventType.COMEDY.name, typeIsFallback = false)
         } else {
             event
@@ -193,6 +196,20 @@ class TempodromDetailPageScraper {
 
         /** A word that bills a comedy night: "standup comedian", "Ein Abend voller Comedy", "Kabarettistin". */
         val COMEDY_CUE = Regex("""\b(?:comedy|comedians?|stand-?up|kabarett(?:ist(?:in|en)?)?)\b""", RegexOption.IGNORE_CASE)
+
+        /**
+         * Prose that bills a comedian without the word: a stage programme, humour, laughs, a punchline. Read only from the
+         * Beschreibung and only beside no [MUSIC_CUE], because a band's blurb can joke too.
+         */
+        val COMEDY_PROSE_CUE =
+            Regex(
+                """(?<!\p{L})(?:(?:solo|bühnen)-?programm|(?:neue[ns]?|aktuelle[ns]?|zweite[ns]?|dritte[ns]?|vierte[ns]?|fünfte[ns]?)\s+(?:solo-?)?programm""" +
+                    """|humor|lach(?:en|er|muskeln|t)(?!\p{L})|witzig|pointe)""",
+                RegexOption.IGNORE_CASE
+            )
+
+        /** A word that bills music, which keeps a blurb with a joke in it a concert (Passenger's "mit Humor"). */
+        val MUSIC_CUE = Regex("""(?<!\p{L})(?:album|songs?|band|konzert|live-?band|single|hits?)(?!\p{L})""", RegexOption.IGNORE_CASE)
 
         /** A format line that bills a tribute: "20 Jahre BEE GEES Tribute", "A Tribute to the BEE GEES". */
         val TRIBUTE = Regex("""\btribute\b""", RegexOption.IGNORE_CASE)

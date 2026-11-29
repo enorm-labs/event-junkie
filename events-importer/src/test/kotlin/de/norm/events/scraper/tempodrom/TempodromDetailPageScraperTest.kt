@@ -4,6 +4,7 @@ import de.norm.events.event.ArtistRole
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.fixtureDocument
+import io.kotest.assertions.assertSoftly
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeSameInstanceAs
 import org.jsoup.Jsoup
@@ -150,6 +151,47 @@ class TempodromDetailPageScraperTest {
             "Politisches Kabarett"
         ).forEach { blurb ->
             scraper.addComedyType(fallbackRow("Act", null), descriptionPage(blurb)).eventType shouldBe "COMEDY"
+        }
+    }
+
+    @Test
+    fun `types a comedian the Beschreibung bills only in prose COMEDY`() {
+        // Clemens Brock's "Der Vadda" show: "Eine humorvolle Abrechnung", "der dich laut lachen lässt".
+        val event = scraper.addComedyType(fallbackRow("Clemens Brock - Der Vadda", null), fixtureDocument(d2mberlinHtml, pageUrl))
+
+        event.eventType shouldBe "COMEDY"
+        event.typeIsFallback shouldBe false
+    }
+
+    @Test
+    fun `reads a stage programme, humour and laughs as prose comedy cues`() {
+        listOf(
+            "Mit seinem vierten Solo-Programm zeigt er die persönlichste Seite seines Humors.",
+            "Sein neues Programm seziert den alltäglichen Wahnsinn.",
+            "Leicht, witzig und präzise.",
+            "Ein Abend zum Lachen.",
+            "Pointen im Sekundentakt."
+        ).forEach { blurb ->
+            scraper.addComedyType(fallbackRow("Act", null), descriptionPage(blurb)).eventType shouldBe "COMEDY"
+        }
+    }
+
+    @Test
+    fun `keeps a fallback CONCERT whose prose cue sits beside music`() {
+        listOf(
+            "Passenger erzählt mit Humor von seinen Songs und spielt das neue Album.",
+            "Ein Konzertprogramm, bei dem man auch lachen darf: das Konzert des Jahres.",
+            "Mit Band und viel Humor."
+        ).forEach { blurb ->
+            scraper.addComedyType(fallbackRow("Act", null), descriptionPage(blurb)).eventType shouldBe "CONCERT"
+        }
+    }
+
+    @Test
+    fun `reads no prose cue from a word that only contains one or from the format line`() {
+        assertSoftly {
+            scraper.addComedyType(fallbackRow("Act", null), descriptionPage("Ein Konzertprogramm unter dem Dach.")).eventType shouldBe "CONCERT"
+            scraper.addComedyType(fallbackRow("Act", "Das neue Programm"), Jsoup.parse("<div class=copy>Event teilen</div>")).eventType shouldBe "CONCERT"
         }
     }
 

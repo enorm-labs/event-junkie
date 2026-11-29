@@ -51,6 +51,12 @@ val TEMPODROM_LIMITATIONS =
         ),
         AcceptedLimitation(LimitedAspect.GENRE, "the JSON-LD and the event pages carry no genre field", verified = "2026-10-22"),
         AcceptedLimitation(
+            LimitedAspect.EVENT_TYPE,
+            "the venue publishes no category, so a night whose title, format line and Beschreibung name no comedy and whose " +
+                "headliner Wikidata does not call a comedian stays the fallback CONCERT",
+            verified = "2026-11-29"
+        ),
+        AcceptedLimitation(
             LimitedAspect.TICKET_URL,
             "a house-sold event's offer links its own event page, and a promoter's shop appears only as a link in the prose",
             verified = "2026-11-07"
