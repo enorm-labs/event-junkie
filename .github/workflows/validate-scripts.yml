@@ -149,6 +149,10 @@ jobs:
       - name: Assert where db-dump.sh dumps, and that it keeps only a checked copy
         run: scripts/db-dump-test.sh
 
+      # A gap with no declared limitation is invisible to the coverage alarm, so the filter is what the audit relies on.
+      - name: Assert what undeclared-gaps.sh drops and where it connects
+        run: scripts/undeclared-gaps-test.sh
+
       # By hand, a sed that matches no line succeeds silently, and an idle database fakes a working archive (#5433).
       - name: Assert what walg-upgrade.sh installs, patches and refuses
         run: scripts/walg-upgrade-test.sh

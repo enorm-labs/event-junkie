@@ -18,7 +18,10 @@ attention — and separate them from limitations already accepted. Two registers
 - **[`ACCEPTED_LIMITATIONS.md`](../../../docs/data-quality/ACCEPTED_LIMITATIONS.md)** — one row per source and aspect (#715), generated from `AcceptedLimitations.kt`
   and asserted by `AcceptedLimitationsTest`. A lookup on (source, aspect): the aspects are `LimitedAspect`, every check below names the one it maps to, and a
   check marked `—` has no limitation that can excuse it. **Read this instead of grepping scraper KDoc**; the KDoc explains how a parser copes, not what the
-  source withholds. A source absent from the table publishes everything, so a gap there is a finding.
+  source withholds. A source absent from the table publishes everything, so a gap there is a finding. The table's _Source_ column is
+  `event_source.source_type`, not the slug. **A declared aspect with high coverage is not a finding** when its reason names a house default ("every night
+  takes the club's Techno default") or covers only some events ("some event pages carry no `.event-tags`"). Only a reason that says the whole source is
+  silent is contradicted by a value on most rows.
 - **The open issues** — `build/BACKLOG.md`, or `gh issue list --label importer`.
 
 A finding matching either is **known/accepted**, reported separately, and not re-litigated.
@@ -83,6 +86,10 @@ useful — a problem concentrated at one venue usually points at that importer. 
 
 ### 1. Missing / required data
 
+- `—` — **Undeclared gaps**: `scripts/undeclared-gaps.sh <env>` prints each source where at least half of 5 or more upcoming events lack a field,
+  and no row in the table declares that source and aspect. Nothing else surfaces these: the coverage alarm (#472) catches only a drop, and a field a
+  source never filled has a baseline of zero. Each row is a parser gap or a missing declaration, and the venue's page decides which: a gap the source
+  does publish is a 🔍 Importer / data defect, a gap it never publishes is an `AcceptedLimitation` to add.
 - `ARTISTS` — Events with no artists (`event` with no `event_artist` row), broken down by venue and `event_type`. Several venues declare this, so check
   the table before flagging as new.
 - `—` — `NULL`/empty `title`, `slug`, `source_id`, `event_date`, `venue_id`.
