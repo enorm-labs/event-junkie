@@ -5,7 +5,7 @@ import { ref, shallowRef } from 'vue'
 import { rejectMusicBrainzMatch, type ReviewArtist, searchMatchedArtists } from '@/api/artists'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { errorText } from '@/lib/errorText'
+import { useAction } from '@/composables/useAction'
 
 defineProps<{ origin: string }>()
 
@@ -14,27 +14,19 @@ const emit = defineEmits<{ rejected: [artist: ReviewArtist] }>()
 const term = ref('')
 /** Null until the first search. */
 const results = shallowRef<ReviewArtist[] | null>(null)
-const searching = ref(false)
-const searchError = ref<string | null>(null)
+const { busy: searching, error: searchError, run: runSearch } = useAction()
 /** The row the operator asked to reject and has not confirmed yet. */
 const chosen = ref<ReviewArtist | null>(null)
-const saving = ref(false)
-const saveError = ref<string | null>(null)
+const { busy: saving, error: saveError, run: save } = useAction()
 
 async function search() {
   const typed = term.value.trim()
   if (!typed) return
-  searching.value = true
-  searchError.value = null
   chosen.value = null
-  try {
+  const found = await runSearch(async () => {
     results.value = await searchMatchedArtists(typed)
-  } catch (e) {
-    results.value = null
-    searchError.value = errorText(e)
-  } finally {
-    searching.value = false
-  }
+  })
+  if (!found) results.value = null
 }
 
 function choose(artist: ReviewArtist) {
@@ -45,17 +37,11 @@ function choose(artist: ReviewArtist) {
 async function confirm() {
   const artist = chosen.value
   if (!artist) return
-  saving.value = true
-  saveError.value = null
-  let saved: ReviewArtist
-  try {
+  let saved: ReviewArtist | undefined
+  await save(async () => {
     saved = await rejectMusicBrainzMatch(artist.id)
-  } catch (e) {
-    saveError.value = errorText(e)
-    return
-  } finally {
-    saving.value = false
-  }
+  })
+  if (!saved) return
   // An emptied list is hidden: "no matched artist" would read as a failed search.
   const remaining = (results.value ?? []).filter((a) => a.id !== artist.id)
   results.value = remaining.length ? remaining : null

@@ -29,6 +29,7 @@ import {
 } from '@/components/ui/table'
 import { useLoad } from '@/composables/useLoad'
 import { errorText } from '@/lib/errorText'
+import { useAction } from '@/composables/useAction'
 
 const route = useRoute()
 const router = useRouter()
@@ -54,8 +55,7 @@ const {
 // The source list only fills the filter. Without it the worklist still works for every source.
 const { data: sources, reload: loadSources } = useLoad(fetchAllSources, [])
 const editing = ref<number | null>(null)
-const busy = ref(false)
-const actionError = ref<string | null>(null)
+const { busy, error: actionError, run } = useAction()
 const showDismissed = ref(false)
 const dismissals = shallowRef<WorklistDismissal[]>([])
 
@@ -87,16 +87,10 @@ function failed(e: unknown) {
 
 // Each action reloads the page, so the row and the dismissed count stay what the importer says.
 async function act(action: () => Promise<unknown>) {
-  busy.value = true
-  actionError.value = null
-  try {
+  await run(async () => {
     await action()
     await Promise.all([load(), loadDismissals()])
-  } catch (e) {
-    failed(e)
-  } finally {
-    busy.value = false
-  }
+  })
 }
 
 function dismiss(entry: WorklistEntry) {

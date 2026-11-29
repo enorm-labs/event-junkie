@@ -27,6 +27,7 @@ import {
   SheetTitle,
 } from '@/components/ui/sheet'
 import { errorText } from '@/lib/errorText'
+import { useAction } from '@/composables/useAction'
 
 const props = defineProps<{ source: EventSource }>()
 const emit = defineEmits<{ updated: [source: EventSource] }>()
@@ -47,22 +48,17 @@ const editing = ref(false)
 
 /** The AI check runs in the background and is not polled: the importer log carries its result. */
 const confirmingCheck = ref(false)
-const checking = ref(false)
 const checkStarted = ref(false)
+
+const { busy: checking, run: check } = useAction(error)
 
 async function runCheck() {
   confirmingCheck.value = false
-  checking.value = true
   checkStarted.value = false
-  error.value = null
-  try {
+  await check(async () => {
     await checkSource(props.source.slug)
     checkStarted.value = true
-  } catch (e) {
-    error.value = errorText(e)
-  } finally {
-    checking.value = false
-  }
+  })
 }
 
 /** The PATCH answers the source as stored, so the row shows it without another read. */

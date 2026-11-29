@@ -4,7 +4,7 @@ import { computed, ref } from 'vue'
 import { type EventSource, type SourceUpdate, updateSource } from '@/api/eventSources'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { errorText } from '@/lib/errorText'
+import { useAction } from '@/composables/useAction'
 
 const props = defineProps<{ source: EventSource }>()
 const emit = defineEmits<{ saved: [source: EventSource]; cancel: [] }>()
@@ -15,8 +15,7 @@ const interval = ref<number | string>(props.source.importIntervalMinutes)
 const maxRetries = ref<number | string>(props.source.maxRetries)
 // The slug keeps the label ids unique on a page that has one row per source.
 const id = `edit-${props.source.slug}`
-const saving = ref(false)
-const error = ref<string | null>(null)
+const { busy: saving, error, run } = useAction()
 
 /** The importer's own limits (`EventSourceUpdateRequest.kt`), checked before the request. */
 function invalid(): string | null {
@@ -47,14 +46,9 @@ const changes = computed<SourceUpdate>(() => {
 async function save() {
   error.value = invalid()
   if (error.value) return
-  saving.value = true
-  try {
+  await run(async () => {
     emit('saved', await updateSource(props.source.slug, changes.value))
-  } catch (e) {
-    error.value = errorText(e)
-  } finally {
-    saving.value = false
-  }
+  })
 }
 </script>
 

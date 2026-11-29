@@ -16,6 +16,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { berlinToday } from '@/lib/berlinTime'
 import { errorText } from '@/lib/errorText'
+import { useAction } from '@/composables/useAction'
 
 const props = defineProps<{
   artist: ReviewArtist
@@ -38,8 +39,7 @@ const candidates = shallowRef<MusicBrainzCandidate[] | null>(null)
 const candidatesError = ref<string | null>(null)
 /** The candidate the operator chose and has not confirmed yet. Nothing is chosen at first. */
 const chosen = ref<MusicBrainzCandidate | null>(null)
-const saving = ref(false)
-const saveError = ref<string | null>(null)
+const { busy: saving, error: saveError, run: save } = useAction()
 
 async function loadEvents() {
   eventsError.value = null
@@ -84,17 +84,8 @@ function toggle() {
 async function confirm() {
   const candidate = chosen.value
   if (!candidate) return
-  saving.value = true
-  saveError.value = null
-  try {
-    await setMusicBrainzId(props.artist.id, candidate.musicbrainzId)
-  } catch (e) {
-    saveError.value = errorText(e)
-    return
-  } finally {
-    saving.value = false
-  }
-  emit('matched', candidate)
+  if (await save(() => setMusicBrainzId(props.artist.id, candidate.musicbrainzId)))
+    emit('matched', candidate)
 }
 
 function venueName(id: number) {

@@ -33,13 +33,14 @@ import { berlinDay } from '@/lib/berlinTime'
 import { publicOrigin } from '@/lib/environments'
 import { errorText } from '@/lib/errorText'
 import { STICKY_CELL, STICKY_HEAD } from '@/lib/utils'
+import { useAction } from '@/composables/useAction'
 
 const { data: venues, loading, error, reload: load } = useLoad(fetchNeedsReview, [])
 /** The venue whose action runs. One at a time: each is a read and a full write. */
 const busy = ref<number | null>(null)
 const notice = ref<string | null>(null)
 const checkStarted = ref(false)
-const checking = ref(false)
+const { busy: checking, run: check } = useAction(error)
 const closing = ref<NeedsReviewVenue | null>(null)
 const closedOn = ref('')
 
@@ -99,16 +100,10 @@ async function saveClosedOn() {
 }
 
 async function checkNow() {
-  checking.value = true
-  error.value = null
-  try {
+  await check(async () => {
     await runSiteCheck()
     checkStarted.value = true
-  } catch (e) {
-    error.value = errorText(e)
-  } finally {
-    checking.value = false
-  }
+  })
 }
 </script>
 
