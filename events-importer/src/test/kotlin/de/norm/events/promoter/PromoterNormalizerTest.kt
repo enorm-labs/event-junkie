@@ -46,6 +46,9 @@ class PromoterNormalizerTest {
             canonicalPromoterName("fluxfm") shouldBe "FluxFM"
             canonicalPromoterName("Flux FM") shouldBe "FluxFM"
             canonicalPromoterName("FLUXFM") shouldBe "FluxFM"
+            // #5701: Frannz Club bills ByteFM by its domain.
+            canonicalPromoterName("BYTE.FM") shouldBe "ByteFM"
+            canonicalPromoterName("ByteFM") shouldBe "ByteFM"
         }
     }
 

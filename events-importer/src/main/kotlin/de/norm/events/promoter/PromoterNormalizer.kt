@@ -348,6 +348,8 @@ private val NAME_CORRECTIONS: Map<String, String> =
         // "FluxFM" (Columbia Theater, Frannz), "fluxfm" (Heimathafen) and "Flux FM" (Zitadelle, which
         // de-shouts to "Flux Fm") share this key.
         "fluxfm" to "FluxFM",
+        // Frannz Club prints the station by its domain, "BYTE.FM"; it shares the key of "ByteFM" (#5701).
+        "bytefm" to "ByteFM",
         // The station spells itself in one lowercase word; one venue writes "Radio Eins".
         "radioeins" to "radioeins",
         // "tipBerlin", "tip Berlin" and Zitadelle's bare "Tip" are the city magazine; no other promoter
