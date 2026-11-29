@@ -104,7 +104,14 @@ class ClashOverviewPageScraper {
 
         val subtitle = item.textAt("h4.sub-title")
         val panel = Panel.of(item)
-        val prices = parseLabelledPrices(panel.text)
+        val labelled = parseLabelledPrices(panel.text)
+        // A line that is only an amount (`5 €`) is the door price; any other unlabelled amount stays worded.
+        val bareDoorPrice =
+            panel.lines
+                .firstOrNull { BARE_AMOUNT.matches(it) }
+                ?.let { euroAmounts(it).singleOrNull() }
+                .takeIf { labelled.presale == null && labelled.boxOffice == null }
+        val prices = if (bareDoorPrice != null) labelled.copy(boxOffice = bareDoorPrice) else labelled
         val imageUrl = item.imgSrcAt(".flyer img")
         // The per-event ticket link points at the Stager shop's `/events/<id>` page; the bare
         // `/shop/tickets/` link in the section header is not inside an `.item`.
@@ -241,6 +248,8 @@ class ClashOverviewPageScraper {
 
         /** An `H:mm` / `HH:mm` clock time from the meta line's "<weekday> <time>" text. */
         private val TIME_PATTERN = Regex("""(\d{1,2}):(\d{2})""")
+
+        private val BARE_AMOUNT = Regex("""\s*(?:€\s*\d+(?:[.,]\d{1,2})?|\d+(?:[.,]\d{1,2}|,-)?\s*(?:€|eur(?:o|os)?))\s*""", RegexOption.IGNORE_CASE)
 
         /** Leading lineup label on a subtitle ("Live:", "DJ:", "DJs:", "Line-up:"), stripped before splitting acts. */
         private val LINEUP_LABEL_PREFIX = Regex("""^\s*(?:live|djs?|$LINE_UP_WORD)\s*:\s*""", RegexOption.IGNORE_CASE)
