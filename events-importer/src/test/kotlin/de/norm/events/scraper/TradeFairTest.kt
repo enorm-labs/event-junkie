@@ -23,4 +23,14 @@ class TradeFairTest {
             "Konferenzraum Session" to null
         ).map { (title, subtitle) -> billsTradeFairOrConference(title, subtitle) }.distinct() shouldBe listOf(false)
     }
+
+    @Test
+    fun `names a word ending in markt and the word market a market`() {
+        listOf("Indoor Design Weihnachtsmarkt", "TATTOO XMAS - MARKET", "Grüner Markt").map(::billsMarket).distinct() shouldBe listOf(true)
+    }
+
+    @Test
+    fun `keeps a word that only starts with Markt or holds market inside it`() {
+        listOf("Marktplatz Session", "Supermarket Sweep", "Marketing Night").map(::billsMarket).distinct() shouldBe listOf(false)
+    }
 }

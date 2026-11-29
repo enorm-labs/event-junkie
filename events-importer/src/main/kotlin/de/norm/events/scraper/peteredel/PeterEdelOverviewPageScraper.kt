@@ -10,6 +10,7 @@ import de.norm.events.scraper.PRESENTED_BY_WORDS
 import de.norm.events.scraper.START_LABELS
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
+import de.norm.events.scraper.WHITESPACE
 import de.norm.events.scraper.attrAt
 import de.norm.events.scraper.blankToNull
 import de.norm.events.scraper.buildArtistList
@@ -456,8 +457,6 @@ class PeterEdelOverviewPageScraper {
 
         /** The first dash with spaces around it, which separates the act from the rest of the title. */
         private val TITLE_DASH = Regex("""\s[-–—]\s""")
-
-        private val WHITESPACE = Regex("""\s+""")
 
         /** A title head longer than this names a programme, not an act. */
         private const val MAX_ACT_WORDS = 5

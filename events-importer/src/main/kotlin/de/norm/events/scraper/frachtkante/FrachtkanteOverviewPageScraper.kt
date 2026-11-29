@@ -4,6 +4,7 @@ import de.norm.events.event.EventType
 import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.GERMAN_LONG_DATE
 import de.norm.events.scraper.ScrapedEvent
+import de.norm.events.scraper.billsMarket
 import de.norm.events.scraper.dateOrNull
 import de.norm.events.scraper.dateTitleId
 import de.norm.events.scraper.endOn
@@ -48,7 +49,7 @@ class FrachtkanteOverviewPageScraper {
             logger.warn { "Frachtkante event without a title, skipping" }
             return null
         }
-        if (MARKET_TITLE.containsMatchIn(title)) {
+        if (billsMarket(title)) {
             logger.info { "Skipping Frachtkante event '$title': a market, out of scope" }
             return null
         }
@@ -98,9 +99,6 @@ class FrachtkanteOverviewPageScraper {
 
         /** The last day of `28. November 2026 - 29. November 2026`. */
         val DAY_RANGE = Regex("""[-–]\s*(\d{1,2}\.\s*\p{L}+\s+\d{4})\s*$""")
-
-        /** A title word that ends in `markt` (`Wintermarkt`), or the word `market`. */
-        val MARKET_TITLE = Regex("""markt(?!\p{L})|(?<!\p{L})market(?!\p{L})""", RegexOption.IGNORE_CASE)
 
         /** `tickets via https://…`, the line that only carries the ticket link. */
         val TICKET_LINE = Regex("""^tickets?\b[^.]{0,20}https?://\S+$""", RegexOption.IGNORE_CASE)

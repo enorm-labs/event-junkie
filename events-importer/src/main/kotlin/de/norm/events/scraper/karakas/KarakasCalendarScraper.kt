@@ -5,6 +5,7 @@ import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.PADDED_GERMAN_DATE
 import de.norm.events.scraper.SCRAPER_JSON
 import de.norm.events.scraper.ScrapedEvent
+import de.norm.events.scraper.WHITESPACE
 import de.norm.events.scraper.cleanEventTitle
 import de.norm.events.scraper.endOfStringLiteral
 import de.norm.events.scraper.endOn
@@ -154,7 +155,6 @@ class KarakasCalendarScraper {
         val TICKET_LINE = Regex("""^\s*tickets?\b[^\p{L}\d]*(https?://\S+)\s*$""", RegexOption.IGNORE_CASE)
         val TICKET_WORD = Regex("""^\s*(tickets?)\b""", RegexOption.IGNORE_CASE)
         val LINE = Regex("""[^\n]+""")
-        val WHITESPACE = Regex("""\s+""")
 
         // One entry reads `http:// https://…`; a whole-word split leaves a URL in a query parameter intact.
         fun lastUrl(url: String): String = url.trim().split(WHITESPACE).last()

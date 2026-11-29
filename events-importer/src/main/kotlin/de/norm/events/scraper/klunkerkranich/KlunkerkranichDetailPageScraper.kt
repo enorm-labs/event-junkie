@@ -1,5 +1,6 @@
 package de.norm.events.scraper.klunkerkranich
 
+import de.norm.events.scraper.WHITESPACE
 import de.norm.events.scraper.germanDecimalOrNull
 import de.norm.events.scraper.hrefAt
 import de.norm.events.scraper.imgSrcAt
@@ -177,8 +178,6 @@ class KlunkerkranichDetailPageScraper {
 
         /** The fewest words a title part needs before a line that opens with it counts as the night's name. */
         const val MIN_NIGHT_NAME_WORDS = 2
-
-        val WHITESPACE = Regex("""\s+""")
 
         /** A schedule-preamble line stating when the night or a room opens — "Samstag 8. August 2026, ab 16 Uhr". */
         val SCHEDULE_LINE = Regex("""\bab\s+\d{1,2}(?:[:.]\d{2})?\s*Uhr\b""", RegexOption.IGNORE_CASE)

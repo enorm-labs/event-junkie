@@ -15,6 +15,7 @@ import de.norm.events.scraper.parseGermanMonthAbbreviation
 import de.norm.events.scraper.parsePriceValue
 import de.norm.events.scraper.parseTime
 import de.norm.events.scraper.textAt
+import de.norm.events.scraper.withoutThumbnailSize
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
@@ -145,7 +146,7 @@ internal fun eventTypeOf(title: String): String = if (READING.containsMatchIn(ti
 internal fun isFreeEntry(text: String?): Boolean = text != null && FREE.containsMatchIn(text)
 
 /** The upload itself, where the page shows its `-166x166` thumbnail. */
-internal fun fullSizeImage(src: String): String = src.replace(THUMBNAIL_SUFFIX, "")
+internal fun fullSizeImage(src: String): String = src.withoutThumbnailSize()
 
 internal fun actsOf(
     title: String,
@@ -212,4 +213,3 @@ private val READING = Regex("""premiere|lesung|kontrovers|diskussion|podium|vort
 private val SERIES_DASH = Regex("""\s[–—-]\s""")
 private val ACT_FRAME = Regex("""\s(?:mit|feat\.?|ft\.|w/)\s""", RegexOption.IGNORE_CASE)
 private val FREE = Regex("""freier eintritt|eintritt frei""", RegexOption.IGNORE_CASE)
-private val THUMBNAIL_SUFFIX = Regex("""-\d+x\d+(?=\.\w+$)""")

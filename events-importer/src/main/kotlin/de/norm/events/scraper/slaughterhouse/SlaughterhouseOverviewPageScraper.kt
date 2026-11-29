@@ -14,6 +14,7 @@ import de.norm.events.scraper.parseLabelledPrices
 import de.norm.events.scraper.parsePriceValue
 import de.norm.events.scraper.parseTime
 import de.norm.events.scraper.textLines
+import de.norm.events.scraper.withoutThumbnailSize
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
@@ -97,7 +98,7 @@ class SlaughterhouseOverviewPageScraper {
                 blocks
                     .firstNotNullOfOrNull { it.selectFirst("figure img") }
                     ?.absUrl("src")
-                    ?.replace(SIZE_SUFFIX, "")
+                    ?.withoutThumbnailSize()
                     ?.replace(OWN_HTTP, "https://"),
             sourceUrl = baseUrl,
             sourceId = "${EventSource.SLAUGHTERHOUSE.sourceIdPrefix}$date",
@@ -239,7 +240,6 @@ class SlaughterhouseOverviewPageScraper {
 
         /** The Factory caption's `um 22 Uhr Beginn`: the time before the keyword. */
         val START_PHRASE = Regex("""\b(\d{1,2})(?:[:.](\d{2}))?\s*Uhr\s+Beginn\b""", RegexOption.IGNORE_CASE)
-        val SIZE_SUFFIX = Regex("""-\d+x\d+(?=\.\w+$)""")
 
         /** `Capper: Rockin And Clubbin – …` names its band before the colon, and the rest is the night's name. */
         val ACT_PREFIX = Regex("""^([^:]+):\s+""")
