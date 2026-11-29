@@ -78,6 +78,28 @@ class ImageStorageIntegrationTest {
         }
 
     @Test
+    fun `finds a stored original and says false for one that is not there`() =
+        runTest {
+            storage().storeOriginal("present", "image/png", byteArrayOf(1))
+
+            storage().originalExists("present") shouldBe true
+            storage().originalExists("absent") shouldBe false
+        }
+
+    @Test
+    fun `says it does not know when the HEAD fails for another reason`() =
+        runTest {
+            // A missing original sends the row back to the venue. A 403 must not. A HEAD has no body,
+            // so a missing bucket is a 404 too and cannot stand in for this case.
+            val wrongSecret =
+                ImageStorageConfig().s3AsyncClient(
+                    properties.copy(endpoint = minio.s3URL, accessKey = minio.userName, secretKey = "not-the-secret")
+                )!!
+
+            ImageStorage(wrongSecret, properties).originalExists("abc123").shouldBeNull()
+        }
+
+    @Test
     fun `is enabled when it has a client`() {
         storage().isEnabled() shouldBe true
     }

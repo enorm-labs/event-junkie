@@ -4,6 +4,7 @@ import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlinx.coroutines.flow.toList
 import org.springframework.stereotype.Service
 import java.time.Clock
+import java.time.Instant
 import java.util.Locale
 
 /**
@@ -37,6 +38,8 @@ class ImageDerivativeService(
      *
      * Nothing here fails an image outright. A width imgproxy refuses simply produces no row, and the
      * next pass asks again — which is what makes an interrupted run cost a retry rather than a gap.
+     * The one exception is an original the bucket no longer holds: that row goes back to the cache
+     * pass (#5707), because asking imgproxy again would get the same 404 forever.
      */
     suspend fun generateBatch(): DerivativeOutcome {
         if (!properties.enabled || !storage.isEnabled()) return DerivativeOutcome()
@@ -63,8 +66,10 @@ class ImageDerivativeService(
                 .map { it.width to it.format }
                 .toSet()
 
+        val source = SourceCheck(hash)
         val probe = if (existing.isEmpty()) probe(hash) else null
-        if (probe != null && probe.isBlank) return reject(image, imageId, probe.spread)
+        if (probe?.spread != null && probe.isBlank) return reject(image, imageId, probe.spread)
+        if (probe != null && source.isMissing(probe.result)) return refetch(image, imageId, hash)
 
         var written = 0
         var refused = 0
@@ -72,45 +77,96 @@ class ImageDerivativeService(
             properties.formats.forEach { format ->
                 if (width to format in existing) return@forEach
 
-                val bytes = probe?.takeIf { it.width == width && it.format == format }?.bytes ?: client.render(hash, width, format)
-                if (bytes == null) {
-                    refused++
-                    return@forEach
-                }
-                val key = storage.storeDerivative(hash, width, format, bytes)
-                if (key == null) {
-                    refused++
-                    return@forEach
-                }
-                variantRepository.save(
-                    CachedImageVariantEntity(
-                        cachedImageId = imageId,
-                        width = width,
-                        format = format,
-                        storageKey = key,
-                        byteSize = bytes.size.toLong()
-                    )
-                )
-                written++
+                val result = probe?.resultAt(width, format) ?: client.render(hash, width, format)
+                if (source.isMissing(result)) return refetch(image, imageId, hash)
+                if (store(imageId, hash, width, format, result)) written++ else refused++
             }
         }
 
         return DerivativeOutcome(images = 1, variants = written, refused = refused)
     }
 
+    /** Stores one render and records its row. False when imgproxy refused it or the store failed. */
+    private suspend fun store(
+        imageId: Long,
+        hash: String,
+        width: Int,
+        format: String,
+        result: RenderResult
+    ): Boolean {
+        val bytes = (result as? RenderResult.Rendered)?.bytes ?: return false
+        val key = storage.storeDerivative(hash, width, format, bytes) ?: return false
+        variantRepository.save(
+            CachedImageVariantEntity(
+                cachedImageId = imageId,
+                width = width,
+                format = format,
+                storageKey = key,
+                byteSize = bytes.size.toLong()
+            )
+        )
+        return true
+    }
+
     /**
      * Renders the smallest JPEG before anything else, and measures it.
      *
      * JPEG because it is the one format the JVM decodes, and the one the site cannot serve without.
-     * Null when JPEG is not configured, imgproxy refuses it, or the bytes do not decode: each of
-     * those keeps the image.
+     * Null when JPEG is not configured. A refusal, or bytes that do not decode, leave the spread
+     * null: each of those keeps the image.
      */
     private suspend fun probe(hash: String): Probe? {
         if (JPEG !in properties.formats) return null
         val width = properties.widths.minOrNull() ?: return null
-        val bytes = client.render(hash, width, JPEG) ?: return null
-        val spread = DerivativeUniformity.luminanceSpread(bytes) ?: return null
-        return Probe(width, JPEG, bytes, spread)
+        val result = client.render(hash, width, JPEG)
+        val spread = (result as? RenderResult.Rendered)?.let { DerivativeUniformity.luminanceSpread(it.bytes) }
+        return Probe(width, JPEG, result, spread)
+    }
+
+    /**
+     * Asks the bucket, once per image, whether a 404 from imgproxy means the original is gone.
+     *
+     * Once, because the first 404 answers for every width. Only a 404, because every other refusal is
+     * about the bytes, not about where they are.
+     */
+    private inner class SourceCheck(
+        private val hash: String
+    ) {
+        private var asked = false
+
+        suspend fun isMissing(result: RenderResult): Boolean {
+            if (asked || result !is RenderResult.Refused || !result.isNotFound) return false
+            asked = true
+            return storage.originalExists(hash) == false
+        }
+    }
+
+    /**
+     * Sends an image whose original is gone back to the cache pass, which downloads it again.
+     *
+     * The row loses its hash, so this pass stops asking imgproxy for it. It loses its validators, so
+     * the venue answers 200 rather than 304. `last_seen_at` at the epoch puts it first in the next
+     * refresh batch. Its variant rows go too: the sweep that loses an original deletes the hash's
+     * derivatives with it, and the cache pass only drops variants for a hash it can compare.
+     * Not `failed_at`: the venue's URL works, and the fault is our bucket's.
+     */
+    private suspend fun refetch(
+        image: CachedImageEntity,
+        imageId: Long,
+        hash: String
+    ): DerivativeOutcome {
+        logger.warn { "Original $hash of image $imageId is missing from the bucket; the next cache pass fetches it again" }
+        repository.deleteVariants(imageId)
+        repository.save(
+            image.copy(
+                contentHash = null,
+                etag = null,
+                lastModified = null,
+                lastSeenAt = Instant.EPOCH,
+                updatedAt = clock.instant()
+            )
+        )
+        return DerivativeOutcome(images = 1, missing = 1)
     }
 
     /**
@@ -133,10 +189,16 @@ class ImageDerivativeService(
     private class Probe(
         val width: Int,
         val format: String,
-        val bytes: ByteArray,
-        val spread: Double
+        val result: RenderResult,
+        val spread: Double?
     ) {
-        val isBlank: Boolean get() = spread < DerivativeUniformity.BLANK_SPREAD
+        val isBlank: Boolean get() = spread != null && spread < DerivativeUniformity.BLANK_SPREAD
+
+        /** The probe's answer when it was rendered at [width] in [format], so it is not asked twice. */
+        fun resultAt(
+            width: Int,
+            format: String
+        ): RenderResult? = result.takeIf { width == this.width && format == this.format }
     }
 
     private companion object {
@@ -151,10 +213,18 @@ data class DerivativeOutcome(
     val variants: Int = 0,
     val refused: Int = 0,
     /** Images whose JPEG probe was blank, so no variant was written for them. */
-    val blank: Int = 0
+    val blank: Int = 0,
+    /** Images whose original was not in the bucket, sent back to the cache pass to download again. */
+    val missing: Int = 0
 ) {
     operator fun plus(other: DerivativeOutcome): DerivativeOutcome =
-        DerivativeOutcome(images + other.images, variants + other.variants, refused + other.refused, blank + other.blank)
+        DerivativeOutcome(
+            images + other.images,
+            variants + other.variants,
+            refused + other.refused,
+            blank + other.blank,
+            missing + other.missing
+        )
 
-    override fun toString(): String = "$images image(s), $variants variant(s) written, $refused refused, $blank blank"
+    override fun toString(): String = "$images image(s), $variants variant(s) written, $refused refused, $blank blank, $missing missing"
 }

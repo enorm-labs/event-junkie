@@ -7,6 +7,7 @@ import de.norm.events.dataquality.classification.EventClassificationRepository
 import de.norm.events.dataquality.classification.NewSuggestion
 import de.norm.events.dataquality.classification.SuggestionInsert
 import de.norm.events.image.ImgproxyClient
+import de.norm.events.image.RenderResult
 import de.norm.events.scraper.LogContext
 import io.github.oshai.kotlinlogging.KotlinLogging
 import io.micrometer.core.instrument.MeterRegistry
@@ -91,7 +92,7 @@ class FlyerLineupCheck(
         tally: Tally
     ) {
         // imgproxy logs its own refusal; the event stays a candidate for the next night.
-        val image = imgproxy.render(target.contentHash, properties.width, FORMAT)
+        val image = (imgproxy.render(target.contentHash, properties.width, FORMAT) as? RenderResult.Rendered)?.bytes
         if (image == null) {
             tally.failed++
             outcome(OUTCOME_FAILED)

@@ -4,12 +4,15 @@ import de.norm.events.common.runCatchingCancellable
 import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.future.await
+import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Component
 import software.amazon.awssdk.core.async.AsyncRequestBody
 import software.amazon.awssdk.services.s3.S3AsyncClient
 import software.amazon.awssdk.services.s3.model.DeleteObjectRequest
+import software.amazon.awssdk.services.s3.model.HeadObjectRequest
 import software.amazon.awssdk.services.s3.model.ListObjectsV2Request
 import software.amazon.awssdk.services.s3.model.PutObjectRequest
+import software.amazon.awssdk.services.s3.model.S3Exception
 import java.time.Instant
 
 /**
@@ -85,6 +88,45 @@ class ImageStorage(
             e: Exception
         ) {
             logger.warn(e) { "Could not store $key" }
+            null
+        }
+    }
+
+    /**
+     * Whether the original for [contentHash] is in the bucket.
+     *
+     * False only when the store answers 404. Null when there is no client or the HEAD failed for any
+     * other reason, because the caller acts on a missing original and must not act on an outage.
+     */
+    suspend fun originalExists(contentHash: String): Boolean? {
+        val s3 = client ?: return null
+        val key = originalKey(contentHash)
+
+        return try {
+            s3
+                .headObject(
+                    HeadObjectRequest
+                        .builder()
+                        .bucket(properties.bucket)
+                        .key(key)
+                        .build()
+                ).await()
+            true
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: S3Exception) {
+            if (e.statusCode() == HttpStatus.NOT_FOUND.value()) {
+                false
+            } else {
+                logger.warn(e) { "Could not check $key" }
+                null
+            }
+        } catch (
+            // As in `put`: the SDK has many types for one outcome, here "we do not know".
+            @Suppress("TooGenericExceptionCaught")
+            e: Exception
+        ) {
+            logger.warn(e) { "Could not check $key" }
             null
         }
     }
