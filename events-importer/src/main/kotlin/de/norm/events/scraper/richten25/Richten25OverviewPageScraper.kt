@@ -24,10 +24,11 @@ import java.time.LocalDate
  * Each night is `<strong>October 8, 2026: </strong>` and a lineup, its sets parted by `//`. A date line can drop the comma and
  * name the start before its colon: `November 19 2026 (starts at 19:30):` (#5297). A set reads either
  * `Name, Name & Name`, which bills each musician, or `Band: members`, which bills the band. A prefix with a word such as
- * `Series`, `Evening`, `Benefit` or `presents` names the night, not an act, so its members are billed: `Solidarity Evening in Support
+ * `Series`, `Special`, `Evening`, `Benefit` or `presents` names the night, not an act, so its members are billed: `Solidarity Evening in Support
  * of …: Laura.aLL, Carla Boregas, … and more..` (#3280). So does a count of sets, such as `3 SOLOS: Siri Salminen / Jean-Luc
  * Guionnet / …` (#4421), whose members a single `/` parts. The `and more..` tail announces nobody and is cut before the
- * split, because a bare `more..` would read as the band More. A second embed lists past nights and is not read.
+ * split, because a bare `more..` would read as the band More. A set that is only a night's name, `LIMINAL Series`, bills nobody.
+ * A second embed lists past nights and is not read.
  * The text cannot tell a band from a work's title, so `Work: performers` bills the title. Such a night needs a lineup pin (ADR-042).
  * A night whose text after its first colon holds clock times is a timetable, not a lineup: `Taiwanese Music in Live Exchange:
  * Workshops: 14:30–17:30 Concert: 19:30–21:00` names no performer, so it bills nobody, keeps the name as its title and starts at the
@@ -106,6 +107,7 @@ class Richten25OverviewPageScraper {
             .flatMap { set ->
                 val prefixed = PREFIX.find(set)
                 when {
+                    prefixed == null && NAMED_NIGHT.containsMatchIn(set) -> emptyList()
                     prefixed == null -> set.replace(MORE_TAIL, "").split(MEMBER_SEPARATOR)
                     namesNoAct(prefixed.groupValues[1]) -> prefixed.groupValues[2].replace(MORE_TAIL, "").split(MEMBER_SEPARATOR)
                     else -> listOf(prefixed.groupValues[1])
@@ -123,7 +125,10 @@ class Richten25OverviewPageScraper {
         val NIGHT = Regex("""^([A-Z][a-z]+) (\d{1,2}),? (\d{4})(?:\s*\((?i:starts at)\s*(\d{1,2}:\d{2})\))?:\s*(.+)$""")
         val SET_SEPARATOR = Regex("""\s*//\s*""")
         val PREFIX = Regex("""^\s*([^:,&]+?):\s*(.+)$""")
-        val NIGHT_NAME = Regex("""\b(?:series|evening|night|benefit|solidarity|festival|presents)\b""", RegexOption.IGNORE_CASE)
+        val NIGHT_NAME = Regex("""\b(?:series|special|evening|night|benefit|solidarity|festival|presents)\b""", RegexOption.IGNORE_CASE)
+
+        /** A set that is only a night's name, `LIMINAL Series`, `XMAS Special`: it names no performer. */
+        val NAMED_NIGHT = Regex("""\b(?:series|special)\s*$""", RegexOption.IGNORE_CASE)
         val FORMAT_LABEL = Regex("""\d+\s+(?:solos?|duos?|trios?|sets?)""", RegexOption.IGNORE_CASE)
         val MORE_TAIL = Regex("""\s+(?:and|&)\s+more\.*\s*$""", RegexOption.IGNORE_CASE)
         val CLOCK = Regex("""\b\d{1,2}:\d{2}\b""")

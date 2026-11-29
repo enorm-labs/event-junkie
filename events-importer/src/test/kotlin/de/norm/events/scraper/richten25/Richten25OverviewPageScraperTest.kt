@@ -97,6 +97,19 @@ class Richten25OverviewPageScraperTest {
     }
 
     @Test
+    fun `bills the members of a special named before its colon (event 15824)`() {
+        nightOf("XMAS Special: Kazuhisa Uchihashi, Max Arsava, Dan Peter Sundland &amp;#x26; Fabian Jung").artists.map { it.name } shouldBe
+            listOf("Kazuhisa Uchihashi", "Max Arsava", "Dan Peter Sundland", "Fabian Jung")
+    }
+
+    @Test
+    fun `bills nobody for a set that is only a night's name (event 15821)`() {
+        nightOf("LIMINAL Series").artists.shouldBeEmpty()
+        nightOf("Ada Ryu // Knistern Series").artists.map { it.name } shouldBe listOf("Ada Ryu")
+        nightOf("Evening Star").artists.map { it.name } shouldBe listOf("Evening Star")
+    }
+
+    @Test
     fun `bills nobody for a night whose text after its colon is a timetable, and starts it at the concert`() {
         val night = nightOf("Taiwanese Music in Live Exchange: Workshops: 14:30–17:30 Concert: 19:30–21:00")
 

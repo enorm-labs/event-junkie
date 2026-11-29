@@ -14,6 +14,7 @@ import de.norm.events.scraper.isNonArtistName
 import de.norm.events.scraper.parseListing
 import de.norm.events.scraper.parseTime
 import de.norm.events.scraper.splitSegmentOnConjunctions
+import de.norm.events.scraper.stripAcademicTitle
 import de.norm.events.scraper.textAt
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.jsoup.nodes.Document
@@ -152,7 +153,7 @@ private fun pfefferbergActs(
                 ?.takeIf { readingSeries }
             ?: return emptyList()
     return splitSegmentOnConjunctions(names)
-        .map { it.replace(ACADEMIC_TITLE, "").trim() }
+        .map(::stripAcademicTitle)
         .mapNotNull { it.blankToNull() }
         .filterNot(::isNonArtistName)
         .map { ScrapedArtist(name = it, titleDerived = true) }
@@ -171,4 +172,3 @@ private val BOOK_PREMIERE = Regex("""Buchpremiere mit (.+)$""")
 private val READERS = Regex("""^(?:[^:]+:\s*)?(.+?)\s+lesen\b""")
 private val HOSTS = Regex("""^([^:]+?)\s+(?:im Gespräch|präsentier(?:t|en)|presents|liest aus|mit neuer Show)\b""")
 private val AUTHOR_COLON = Regex("""^((?:(?:\p{Lu}[\p{L}.-]*|von|zu|van|de)\s+){0,3}\p{Lu}[\p{L}-]*):""")
-private val ACADEMIC_TITLE = Regex("""^(?:Dr\.|Prof\.)\s+(?:med\.\s+)?""")

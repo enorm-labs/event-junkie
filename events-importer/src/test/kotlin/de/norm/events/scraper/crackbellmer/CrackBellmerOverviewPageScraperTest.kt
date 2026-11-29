@@ -166,6 +166,12 @@ class CrackBellmerOverviewPageScraperTest {
     }
 
     @Test
+    fun `drops a crew whose acts are still to be announced (event 15850)`() {
+        lineupOfStayToxic("Mit Dir Allstars (TBA)").shouldBeEmpty()
+        lineupOfStayToxic("Smuda, Mit Dir Allstars (tba)") shouldContainExactly listOf("Smuda")
+    }
+
+    @Test
     fun `drops the more an open-ended billing ends on`() {
         // https://www.crackbellmer.de/events/inline-x-stories-of-her (#3748)
         lineupOfStayToxic("Ôneyra, Degen, Unikhatu, Rovin, X Tin, Gio, Pink Panther, Linda Shiro &amp; more") shouldContainExactly

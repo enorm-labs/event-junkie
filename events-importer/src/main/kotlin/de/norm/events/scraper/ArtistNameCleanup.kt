@@ -469,3 +469,8 @@ private fun stripShoutedTourTail(name: String): String {
 fun stripFriendsTail(name: String): String = name.replace(FRIENDS_TAIL, "").trim().ifBlank { name }
 
 private val FRIENDS_TAIL = Regex("""(?<=[^\s)])\s+(?:&|and|und)\s+(?:friends|freunde)\s*$""", RegexOption.IGNORE_CASE)
+
+/** A speaker's name without the academic titles before it: `Prof. Dr. Carlo Masala` is `Carlo Masala`, as is `Dr. med. …`. */
+fun stripAcademicTitle(name: String): String = name.trim().replace(ACADEMIC_TITLE, "").trim()
+
+private val ACADEMIC_TITLE = Regex("""^(?:(?:prof|dr)\.\s*(?:med\.\s*)?)+""", RegexOption.IGNORE_CASE)
