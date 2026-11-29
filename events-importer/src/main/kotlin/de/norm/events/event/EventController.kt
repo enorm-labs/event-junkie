@@ -37,7 +37,8 @@ class EventController(
     private val eventService: EventService,
     private val eventPinService: EventPinService,
     private val eventPatchService: EventPatchService,
-    private val eventTimetableService: EventTimetableService
+    private val eventTimetableService: EventTimetableService,
+    private val descriptionLanguageBackfill: DescriptionLanguageBackfillService
 ) {
     /**
      * Lists events with pagination, optionally narrowed to a venue, a date, an artist, a title, a first date, a
@@ -154,7 +155,7 @@ class EventController(
      */
     @PostMapping("/detect-languages")
     @Operation(summary = "Classify the language of stored descriptions that carry none")
-    suspend fun detectLanguages(): DescriptionLanguageBackfill = eventService.classifyStoredDescriptions()
+    suspend fun detectLanguages(): DescriptionLanguageBackfill = descriptionLanguageBackfill.classifyStoredDescriptions()
 
     /**
      * Removes the pin a hand edit set on one field (ADR-042). The next import that reads the event's
