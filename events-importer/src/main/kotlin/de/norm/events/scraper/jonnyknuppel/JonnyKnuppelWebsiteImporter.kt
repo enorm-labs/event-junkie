@@ -16,8 +16,6 @@ import org.springframework.stereotype.Component
  * splits the nights into `Vorschau` and `Rückschau` when the site is built, and a script moves them
  * in the browser later. Both lists are read, and the import drops the nights already past.
  *
- * The venue's `closed_on` is `2026-10-31` (ADR-046), so the source is useful only until then.
- *
  * @see JonnyKnuppelOverviewPageScraper for the parsing.
  */
 @Component

@@ -111,7 +111,7 @@ schema change.
 | Humboldthain Club                | https://www.humbikult.com/                                               | Techno Club  | Elfsight widget API; weekly night expanded                |
 | Huxleys Neue Welt                | https://huxleysneuewelt.de/events                                        | Concert Hall | Events-Manager; ISO slug date; genre/promoter tags        |
 | Interkosmos                      | https://www.interkosmos.cc/                                              | Bar          | WP REST `events`: dated range + monthly comedy rules      |
-| Jonny Knüppel                    | https://jonnyknueppel.de/                                                | Club         | Astro one-pager; year from end stamp; closes 2026-10-31   |
+| Jonny Knüppel                    | https://jonnyknueppel.de/                                                | Club         | Astro one-pager; year from end stamp                      |
 | Jugendclub Café Köpenick         | https://hdjk.de/veranstaltungen-events/                                  | Club         | kalender.digital iCal feed; programme by title            |
 | Junction Bar                     | https://www.junction-bar.de/                                             | Bar          | Static monthly pages; show times vary by weekday          |
 | Kabarett-Theater DISTEL          | https://distel-berlin.de/spielplan/kalender/                             | Theater      | Contao month calendar; ~7 MB pages of inline SVG          |
