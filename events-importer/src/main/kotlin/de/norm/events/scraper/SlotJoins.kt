@@ -21,9 +21,9 @@ enum class SlotJoins {
     internal fun split(slot: String): List<SlotPart> =
         when (this) {
             NONE -> listOf(SlotPart(slot))
-            B2B -> backToBack(slot) { listOf(it) }
-            B2B_AND_CROSS -> if ('(' in slot) listOf(SlotPart(slot)) else backToBack(slot, ::splitCrossBilled)
-            B2B_AND_CONJUNCTIONS -> if ('(' in slot) listOf(SlotPart(slot)) else backToBack(slot, ::splitGuestsAndConjunctions)
+            B2B -> b2bParts(slot)
+            B2B_AND_CROSS -> if ('(' in slot) listOf(SlotPart(slot)) else b2bParts(slot, ::splitCrossBilled)
+            B2B_AND_CONJUNCTIONS -> if ('(' in slot) listOf(SlotPart(slot)) else b2bParts(slot, ::splitGuestsAndConjunctions)
             CONJUNCTIONS -> splitSegmentOnConjunctions(slot).map { SlotPart(it) }
         }
 }
@@ -35,12 +35,23 @@ internal data class SlotPart(
 )
 
 /** [slot] split at each `b2b`, then each side by [further]. The first part after a `b2b` is the one it joins. */
-private fun backToBack(
+internal fun b2bParts(
     slot: String,
-    further: (String) -> List<String>
-): List<SlotPart> =
-    slot.split(B2B_SEPARATOR).withIndex().flatMap { (side, text) ->
-        further(text).mapIndexed { index, part -> SlotPart(part, b2bWithPrevious = side > 0 && index == 0) }
-    }
+    further: (String) -> List<String> = { listOf(it) }
+): List<SlotPart> = slot.split(B2B_SEPARATOR).withIndex().flatMap { (side, text) -> SlotPart(text, b2bWithPrevious = side > 0).splitFurther(further) }
 
 private fun splitGuestsAndConjunctions(part: String): List<String> = splitOnFeaturedGuest(part).flatMap(::splitSegmentOnConjunctions)
+
+/** [transform] applied to the text of this part, its mark kept. */
+internal fun SlotPart.mapText(transform: (String) -> String): SlotPart = copy(text = transform(text))
+
+/** This part split further by [split], the first piece keeping the mark: a `b2b` joins only the piece next to it. */
+internal fun SlotPart.splitFurther(split: (String) -> List<String>): List<SlotPart> =
+    split(text).mapIndexed { index, piece -> SlotPart(piece, b2bWithPrevious = b2bWithPrevious && index == 0) }
+
+/** The surviving parts of one slot, the first unmarked: the part a `b2b` joined it to was dropped. */
+internal fun List<SlotPart>.firstUnpaired(): List<SlotPart> = mapIndexed { index, part -> if (index == 0) part.copy(b2bWithPrevious = false) else part }
+
+/** The surviving acts of one slot, the first unmarked: the act a `b2b` joined it to was dropped. */
+@JvmName("firstUnpairedActs")
+internal fun List<ScrapedArtist>.firstUnpaired(): List<ScrapedArtist> = mapIndexed { index, act -> if (index == 0) act.copy(b2bWithPrevious = false) else act }

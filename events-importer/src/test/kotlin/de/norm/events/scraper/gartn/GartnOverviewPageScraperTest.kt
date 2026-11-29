@@ -109,6 +109,8 @@ class GartnOverviewPageScraperTest {
     @Test
     fun `splits a b2b slot into both DJs`() {
         event("OUT OF OFFICE").artists.map { it.name }.takeLast(2) shouldContainExactly listOf("Amina", "Luqqi")
+        // Luqqi plays with Amina (#5753).
+        event("OUT OF OFFICE").artists.filter { it.b2bWithPrevious }.map { it.name } shouldContainExactly listOf("Luqqi")
         // The right-hand act carries a label affiliation, which stays part of its name.
         event("KOTORI OPEN AIR").artists.map { it.name } shouldContainExactly
             listOf("Sam Shure", "Laserlaura (Silkshake)", "Hemi", "Agily", "Aaron Zeederberg")

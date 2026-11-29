@@ -2,13 +2,14 @@ package de.norm.events.scraper.beateuwe
 
 import de.norm.events.event.ArtistRole
 import de.norm.events.event.EventType
-import de.norm.events.scraper.B2B_SEPARATOR
 import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
+import de.norm.events.scraper.b2bParts
 import de.norm.events.scraper.blankToNull
 import de.norm.events.scraper.collapseWhitespace
 import de.norm.events.scraper.crewNames
+import de.norm.events.scraper.firstUnpaired
 import de.norm.events.scraper.hostingCrewsFromTitle
 import de.norm.events.scraper.inferUnmarkedTitleType
 import de.norm.events.scraper.isNonArtistName
@@ -112,12 +113,17 @@ class BeateUweOverviewPageScraper {
     private fun parseLineup(text: String): List<ScrapedArtist> =
         text
             .split(OUTSIDE_PARENTHESES_COMMA)
-            .flatMap { it.split(B2B_SEPARATOR) }
-            .mapNotNull { act ->
-                val name =
-                    stripArtistSuffix(stripLineupBracket(act.replace(SET_NOTE, "").replace(STAR_LIVE, ""))).blankToNull()?.takeUnless(::isNonArtistName)
-                        ?: return@mapNotNull null
-                ScrapedArtist(name = name, role = if (LIVE_MARK.containsMatchIn(act)) ArtistRole.LIVE else ArtistRole.DJ)
+            .flatMap { slot ->
+                b2bParts(slot)
+                    .mapNotNull { act ->
+                        val name =
+                            stripArtistSuffix(stripLineupBracket(act.text.replace(SET_NOTE, "").replace(STAR_LIVE, "")))
+                                .blankToNull()
+                                ?.takeUnless(::isNonArtistName)
+                                ?: return@mapNotNull null
+                        val role = if (LIVE_MARK.containsMatchIn(act.text)) ArtistRole.LIVE else ArtistRole.DJ
+                        ScrapedArtist(name = name, role = role, b2bWithPrevious = act.b2bWithPrevious)
+                    }.firstUnpaired()
             }.distinctBy { it.name.lowercase() }
 
     private fun Element.iconText(icon: String): String? = selectFirst("li:has(i.$icon) .elementor-icon-list-text")?.clean()

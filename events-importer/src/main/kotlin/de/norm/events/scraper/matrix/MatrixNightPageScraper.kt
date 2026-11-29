@@ -6,13 +6,16 @@ import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.attrAt
+import de.norm.events.scraper.backToBackParts
 import de.norm.events.scraper.cssUrlValue
 import de.norm.events.scraper.dateTitleId
 import de.norm.events.scraper.euroAmounts
+import de.norm.events.scraper.firstUnpaired
 import de.norm.events.scraper.isNonArtistName
+import de.norm.events.scraper.mapText
 import de.norm.events.scraper.parseGermanDate
 import de.norm.events.scraper.resolveUrl
-import de.norm.events.scraper.splitBackToBack
+import de.norm.events.scraper.splitFurther
 import de.norm.events.scraper.splitSupportActs
 import de.norm.events.scraper.textAt
 import io.github.oshai.kotlinlogging.KotlinLogging
@@ -133,12 +136,14 @@ class MatrixNightPageScraper {
             .asSequence()
             .map { it.text().trim() }
             .map { it.replace(TRAILING_AFFILIATION, "").trim().ifEmpty { it } }
-            .flatMap { splitBackToBack(it) }
-            .flatMap { splitSupportActs(it) }
-            .map { it.replace(DEEJAY_PREFIX, "DJ ") }
-            .filterNot { isNonArtistName(it) }
-            .distinctBy { it.lowercase() }
-            .map { ScrapedArtist(name = it, role = ArtistRole.DJ) }
+            .flatMap { entry ->
+                backToBackParts(entry)
+                    .flatMap { it.splitFurther(::splitSupportActs) }
+                    .map { part -> part.mapText { it.replace(DEEJAY_PREFIX, "DJ ") } }
+                    .filterNot { isNonArtistName(it.text) }
+                    .firstUnpaired()
+            }.distinctBy { it.text.lowercase() }
+            .map { ScrapedArtist(name = it.text, role = ArtistRole.DJ, b2bWithPrevious = it.b2bWithPrevious) }
             .toList()
 
     private companion object {

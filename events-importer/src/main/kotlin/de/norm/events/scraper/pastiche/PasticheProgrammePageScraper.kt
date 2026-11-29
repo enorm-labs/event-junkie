@@ -7,9 +7,12 @@ import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.LINE_BREAK_TAG
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
+import de.norm.events.scraper.SlotPart
+import de.norm.events.scraper.backToBackParts
 import de.norm.events.scraper.blankToNull
 import de.norm.events.scraper.collapseWhitespace
 import de.norm.events.scraper.endOn
+import de.norm.events.scraper.firstUnpaired
 import de.norm.events.scraper.headlinersFromTitle
 import de.norm.events.scraper.inferYearForWeekday
 import de.norm.events.scraper.isNonArtistName
@@ -18,7 +21,6 @@ import de.norm.events.scraper.parseEnglishMonthAbbreviation
 import de.norm.events.scraper.parseEnglishWeekdayAbbreviation
 import de.norm.events.scraper.parseListing
 import de.norm.events.scraper.resolveUrl
-import de.norm.events.scraper.splitBackToBack
 import de.norm.events.slug.SlugGenerator
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.jsoup.Jsoup
@@ -182,11 +184,14 @@ class PasticheProgrammePageScraper(
             val role = format?.let { billedRole(it, blurb) } ?: return emptyList()
             val acts =
                 if (titleLines.size > 1) {
-                    titleLines.flatMap { line -> headlinersFromTitle(line).map { it.name } }
+                    titleLines.flatMap { line -> headlinersFromTitle(line).map { SlotPart(it.name) } }
                 } else {
-                    titleLines.flatMap(::splitBackToBack)
+                    titleLines.flatMap(::backToBackParts)
                 }
-            return acts.filterNot(::isNonArtistName).map { ScrapedArtist(name = it, role = role) }
+            return acts
+                .filterNot { isNonArtistName(it.text) }
+                .firstUnpaired()
+                .map { ScrapedArtist(name = it.text, role = role, b2bWithPrevious = it.b2bWithPrevious) }
         }
 
         /**

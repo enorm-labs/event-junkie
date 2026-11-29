@@ -26,7 +26,7 @@ fun parseActSlot(
                     val role = if (slotIsLive || hasLiveMark(part.text)) ArtistRole.LIVE else ArtistRole.DJ
                     ScrapedArtist(name = name, role = role, stage = stage, b2bWithPrevious = part.b2bWithPrevious)
                 }
-        }.mapIndexed { index, act -> if (index == 0) act.copy(b2bWithPrevious = false) else act }
+        }.firstUnpaired()
 }
 
 /** Whether [billing] ends in a live format, bracketed, starred or bare: `Fireground [LIVE]`, `SERA (Live)`, `Antaares *live`, `Cecilia Tosh LIVE Hybrid`. */

@@ -214,6 +214,8 @@ class BerghainDetailPageScraperTest {
         val event = scraper.scrape(fixtureDocument("berghain/berghain-detail-running-order-b2b.html", url), url)!!
 
         event.artists.map { it.name } shouldBe listOf("KĀ", "Egregore", "Jolly", "Ninon", "Agata", "Cunt Remember")
+        // The later DJ of each `b2b` plays with the one before it (#5753).
+        event.artists.filter { it.b2bWithPrevious }.map { it.name } shouldBe listOf("Jolly", "Cunt Remember")
         event.artists.map { it.stage }.distinct() shouldBe listOf("Säule")
         event.artists.first { it.name == "Jolly" }.setStart shouldBe Instant.parse("2026-09-24T21:30:00Z")
     }

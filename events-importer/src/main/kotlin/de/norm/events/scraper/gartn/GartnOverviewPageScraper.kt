@@ -3,12 +3,14 @@ package de.norm.events.scraper.gartn
 import de.norm.events.common.BERLIN
 import de.norm.events.event.ArtistRole
 import de.norm.events.event.EventType
-import de.norm.events.scraper.B2B_SEPARATOR
 import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
+import de.norm.events.scraper.SlotPart
+import de.norm.events.scraper.b2bParts
 import de.norm.events.scraper.cleanEventTitle
 import de.norm.events.scraper.dateTitleId
+import de.norm.events.scraper.firstUnpaired
 import de.norm.events.scraper.inferYearForWeekday
 import de.norm.events.scraper.isNonArtistName
 import de.norm.events.scraper.parseGermanWeekdayAbbreviation
@@ -167,10 +169,14 @@ class GartnOverviewPageScraper(
     private fun parseLineup(paragraph: Element?): List<ScrapedArtist> {
         if (paragraph == null) return emptyList()
         return billingLines(paragraph)
-            .flatMap { line -> if (line.isCast) splitSupportActs(line.text) else line.text.split(B2B_SEPARATOR) }
-            .map { ScrapedArtist(name = stripArtistSuffix(it.trim()), role = if (LIVE_TAIL.containsMatchIn(it)) ArtistRole.LIVE else ArtistRole.DJ) }
-            .filter { it.name.isNotBlank() && !isNonArtistName(it.name) }
-            .distinctBy { it.name.lowercase() }
+            .flatMap { line ->
+                (if (line.isCast) splitSupportActs(line.text).map(::SlotPart) else b2bParts(line.text))
+                    .map {
+                        val role = if (LIVE_TAIL.containsMatchIn(it.text)) ArtistRole.LIVE else ArtistRole.DJ
+                        ScrapedArtist(name = stripArtistSuffix(it.text.trim()), role = role, b2bWithPrevious = it.b2bWithPrevious)
+                    }.filter { it.name.isNotBlank() && !isNonArtistName(it.name) }
+                    .firstUnpaired()
+            }.distinctBy { it.name.lowercase() }
     }
 
     /**

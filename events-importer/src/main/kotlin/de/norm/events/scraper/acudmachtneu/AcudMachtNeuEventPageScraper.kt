@@ -7,13 +7,15 @@ import de.norm.events.scraper.START_LABELS
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.UNRESOLVED_EVENT_DATE
+import de.norm.events.scraper.backToBackParts
 import de.norm.events.scraper.blankToNull
 import de.norm.events.scraper.euroAmounts
+import de.norm.events.scraper.firstUnpaired
 import de.norm.events.scraper.htmlParagraphText
 import de.norm.events.scraper.isNonArtistName
 import de.norm.events.scraper.labelledClock
+import de.norm.events.scraper.mapText
 import de.norm.events.scraper.parseClock
-import de.norm.events.scraper.splitBackToBack
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
 import org.jsoup.nodes.Node
@@ -167,11 +169,12 @@ class AcudMachtNeuEventPageScraper {
             .map { it.replace(heading, "") }
             .flatMap { it.split(SLASH_SEPARATOR) }
             .map { it.split(TRACK_TAIL, limit = 2).first() }
-            .flatMap(::splitBackToBack)
-            .map { it.replace(CREW_TAG, "") }
-            .mapNotNull { it.blankToNull() }
-            .filterNot(::isNonArtistName)
-            .map { ScrapedArtist(name = it, role = role) }
+            .flatMap { slot ->
+                backToBackParts(slot)
+                    .map { part -> part.mapText { it.replace(CREW_TAG, "") } }
+                    .filter { it.text.isNotBlank() && !isNonArtistName(it.text) }
+                    .firstUnpaired()
+            }.map { ScrapedArtist(name = it.text, role = role, b2bWithPrevious = it.b2bWithPrevious) }
     }
 
     private companion object {

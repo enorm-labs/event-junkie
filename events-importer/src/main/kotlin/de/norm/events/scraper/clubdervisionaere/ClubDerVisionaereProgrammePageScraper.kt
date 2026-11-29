@@ -3,16 +3,19 @@ package de.norm.events.scraper.clubdervisionaere
 import de.norm.events.common.BERLIN
 import de.norm.events.event.ArtistRole
 import de.norm.events.event.EventType
-import de.norm.events.scraper.B2B_SEPARATOR
 import de.norm.events.scraper.NIGHT_ENDS
 import de.norm.events.scraper.RunningOrderClock
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
+import de.norm.events.scraper.SlotPart
+import de.norm.events.scraper.b2bParts
 import de.norm.events.scraper.cleanEventTitle
 import de.norm.events.scraper.clubdervisionaere.ClubDerVisionaereProgrammePageScraper.Companion.FLOOR_LABEL_PATTERN
+import de.norm.events.scraper.firstUnpaired
 import de.norm.events.scraper.inferYearForWeekday
 import de.norm.events.scraper.isNonArtistName
 import de.norm.events.scraper.mapSkippingFailures
+import de.norm.events.scraper.mapText
 import de.norm.events.scraper.parseGermanWeekdayAbbreviation
 import de.norm.events.scraper.parseTime
 import de.norm.events.scraper.splitSegmentOnConjunctions
@@ -245,9 +248,10 @@ class ClubDerVisionaereProgrammePageScraper(
                 .trim()
         val role = if (sectionIsLive || LIVE_MARKER_PATTERN.containsMatchIn(cleaned)) ArtistRole.LIVE else ArtistRole.DJ
         return splitActs(cleaned)
-            .map { stripArtistSuffix(stripLineupBracket(it).replace(GEAR_LIVE_TAIL, "")) }
-            .filterNot(::isUnannouncedAct)
-            .map { ScrapedArtist(name = it, role = role, stage = stage, setStart = setStart) }
+            .map { part -> part.mapText { stripArtistSuffix(stripLineupBracket(it).replace(GEAR_LIVE_TAIL, "")) } }
+            .filterNot { isUnannouncedAct(it.text) }
+            .firstUnpaired()
+            .map { ScrapedArtist(name = it.text, role = role, stage = stage, setStart = setStart, b2bWithPrevious = it.b2bWithPrevious) }
     }
 
     /**
@@ -255,12 +259,10 @@ class ClubDerVisionaereProgrammePageScraper(
      * inside a parenthesised name, whose brackets hold a member list or a Resident Advisor
      * disambiguator, not a second act.
      */
-    private fun splitActs(line: String): List<String> =
-        line
-            .split(B2B_SEPARATOR)
-            .flatMap { if (it.contains('(')) listOf(it) else splitSegmentOnConjunctions(it) }
-            .map { it.trim() }
-            .filter { it.isNotBlank() }
+    private fun splitActs(line: String): List<SlotPart> =
+        b2bParts(line) { if (it.contains('(')) listOf(it) else splitSegmentOnConjunctions(it) }
+            .map { part -> part.mapText { it.trim() } }
+            .filter { it.text.isNotBlank() }
 
     /**
      * True when [name] names no act yet: the shared non-artist predicate plus the venue's

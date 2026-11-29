@@ -4,7 +4,11 @@ import de.norm.events.event.EventType
 import de.norm.events.scraper.B2B_SEPARATOR
 import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.PRESENTS_VERBS
+import de.norm.events.scraper.SlotPart
+import de.norm.events.scraper.b2bParts
+import de.norm.events.scraper.firstUnpaired
 import de.norm.events.scraper.isNonArtistName
+import de.norm.events.scraper.mapText
 import de.norm.events.scraper.stripLineupBracket
 
 /**
@@ -108,14 +112,19 @@ private const val KANTINE_MARKER = "Kantine"
  * names the acts the programme billed. Why each split is safe: [BerghainOverviewPageScraper].
  * A [PROGRAMME_ITEM] names no act, whatever it holds.
  */
-internal fun splitSlot(text: String): List<String> =
+internal fun splitSlot(text: String): List<String> = splitSlotParts(text).map { it.text }
+
+/** [splitSlot] with each act a `b2b` joins to the act before it marked (#5753). */
+internal fun splitSlotParts(text: String): List<SlotPart> =
     if (PROGRAMME_ITEM.matches(text.trim())) {
         emptyList()
     } else {
-        text
-            .split(SLOT_SEPARATOR)
-            .map { stripLineupBracket(it.replace(SLOT_DESCRIPTION, "").replace(SLOT_WORK, "").trim()) }
-            .filter { it.isNotBlank() && !isNonArtistName(it) }
+        text.split(SLOT_SEPARATOR).flatMap { group ->
+            b2bParts(group)
+                .map { part -> part.mapText { stripLineupBracket(it.replace(SLOT_DESCRIPTION, "").replace(SLOT_WORK, "").trim()) } }
+                .filter { it.text.isNotBlank() && !isNonArtistName(it.text) }
+                .firstUnpaired()
+        }
     }
 
 /**
@@ -139,8 +148,8 @@ private val SLOT_DESCRIPTION =
     Regex("""(?:\s+dj)?(?:\s*\((?:all\s+)?vinyl(?:\s+only)?\))?(?:\s+warm[\s-]?up)?\s*$""", RegexOption.IGNORE_CASE)
 
 /**
- * What separates the performers written into one slot: a [B2B_SEPARATOR], a padded `+` (Kantine's
- * `Dicken45 + Benito`, #1844), or a comma. The comma needs no padding, because the venue writes the
- * list both ways. A comma inside brackets is the act's origin and label, so `@ (US, 4AD)` is one act (#3793).
+ * What separates the performers written into one slot, besides the [B2B_SEPARATOR] that [splitSlotParts] cuts at next:
+ * a padded `+` (Kantine's `Dicken45 + Benito`, #1844), or a comma. The comma needs no padding, because the venue writes
+ * the list both ways. A comma inside brackets is the act's origin and label, so `@ (US, 4AD)` is one act (#3793).
  */
-private val SLOT_SEPARATOR = Regex("""${B2B_SEPARATOR.pattern}|\s+\+\s+|\s*,(?![^()]*\))\s*""", RegexOption.IGNORE_CASE)
+private val SLOT_SEPARATOR = Regex("""\s+\+\s+|\s*,(?![^()]*\))\s*""")

@@ -78,6 +78,8 @@ class ClubOstHomePageScraperTest {
     fun `each DJ of a back-to-back keeps the slot's floor and times`() {
         val pair = on("2026-12-31").artists.filter { it.name in setOf("Sparkly Pony", "Gerald") }
         pair.map { it.name } shouldContainExactly listOf("Sparkly Pony", "Gerald")
+        // Gerald plays with Sparkly Pony (#5753).
+        pair.map { it.b2bWithPrevious } shouldContainExactly listOf(false, true)
         pair.map { Triple(it.stage, it.setStart, it.setEnd) }.distinct() shouldContainExactly
             listOf(Triple("Lager", Instant.parse("2027-01-01T01:00:00Z"), Instant.parse("2027-01-01T04:00:00Z")))
     }

@@ -73,6 +73,8 @@ class KitKatClubProgrammePageScraperTest {
         fourPlay.artists.filter { it.stage == "Prisma Bar" }.map { it.name } shouldContainExactly
             listOf("Javier Anxiety", "Mati Amoretti", "Don Andres", "Magdita")
         fourPlay.artists.single { it.stage == "Salon Rouge" }.name shouldBe "Mei"
+        // The later DJ of each `b2b` plays with the one before it, and a comma starts a new slot (#5753).
+        fourPlay.artists.filter { it.b2bWithPrevious }.map { it.name } shouldContainExactly listOf("Nibiru", "Burny Bass", "Mati Amoretti")
         fourPlay.artists.all { it.role == ArtistRole.DJ } shouldBe true
     }
 

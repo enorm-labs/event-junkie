@@ -7,13 +7,15 @@ import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.UNRESOLVED_EVENT_DATE
 import de.norm.events.scraper.WHITESPACE
+import de.norm.events.scraper.backToBackParts
 import de.norm.events.scraper.blankToNull
 import de.norm.events.scraper.extractEventSlug
+import de.norm.events.scraper.firstUnpaired
 import de.norm.events.scraper.hrefAt
 import de.norm.events.scraper.isNonArtistName
 import de.norm.events.scraper.paragraphText
 import de.norm.events.scraper.parsePresaleAndBoxOfficePrices
-import de.norm.events.scraper.splitBackToBack
+import de.norm.events.scraper.splitFurther
 import de.norm.events.scraper.splitSupportActs
 import de.norm.events.scraper.textLines
 import io.github.oshai.kotlinlogging.KotlinLogging
@@ -98,11 +100,15 @@ class AstraDetailPageScraper {
             .firstNotNullOfOrNull { lineupLines(it.textLines(keepBlankLines = true)) }
             .orEmpty()
             .map { it.replace(SET_TIME, "").trim() }
-            .flatMap(::splitBackToBack)
-            .flatMap(::splitSupportActs)
-            .filterNot(::isNonArtistName)
-            .distinctBy { it.lowercase() }
-            .mapIndexed { i, name -> ScrapedArtist(name = name, role = if (i == 0) ArtistRole.HEADLINER else ArtistRole.SUPPORT) }
+            .flatMap { line ->
+                backToBackParts(line)
+                    .flatMap { it.splitFurther(::splitSupportActs) }
+                    .filterNot { isNonArtistName(it.text) }
+                    .firstUnpaired()
+            }.distinctBy { it.text.lowercase() }
+            .mapIndexed { i, act ->
+                ScrapedArtist(name = act.text, role = if (i == 0) ArtistRole.HEADLINER else ArtistRole.SUPPORT, b2bWithPrevious = act.b2bWithPrevious)
+            }
 
     /** The lines after the `Line-Up:` label in one paragraph's [lines], or `null` without a label. */
     private fun lineupLines(lines: List<String>): List<String>? {

@@ -136,6 +136,8 @@ class ClubDerVisionaereProgrammePageScraperTest {
                 "Onirik",
                 "Ctrl+Opt"
             )
+        // Onirik plays with XDB; the `&` of Ctrl+Opt and Gwenan joins no pair (#5753).
+        offTheGrid.artists.filter { it.b2bWithPrevious }.map { it.name } shouldContainExactly listOf("Onirik")
     }
 
     @Test
