@@ -1036,6 +1036,30 @@ class ArtistNameMappingTest {
     }
 
     @Test
+    fun `one shouted word before a comedy programme bills when the description repeats it so (#5674)`() {
+        val copy = "EMMVEE geht mit seinem dritten Programm auf Deutschland-Tournee."
+        billed("EMMVEE - Ich bitte um Verzeihung", "COMEDY", copy) shouldBe listOf("EMMVEE")
+        // A spelling with case in it still wins, wherever it stands.
+        billed("JARNOTH: MEIN EGO ZWINGT MICH DAZU", "COMEDY", "JARNOTH ist zurück. Jarnoth spielt sein Programm.") shouldBe listOf("Jarnoth")
+        // A bare one-word title is still far more often a production.
+        billed("EMMVEE", "COMEDY", copy).shouldBeEmpty()
+        // A show's or a reading's shouted word is a production: Uber Arena's and Admiralspalast's own copy repeats these.
+        billed("CAVALLUNA - Die Farben des Lebens", "SHOW", "Pferdeshow CAVALLUNA kehrt zurück. CAVALLUNA nimmt mit.").shouldBeEmpty()
+        billed("ELVIS – THE STORY OF ROCK ’N’ ROLL", "SHOW", "Mit ELVIS – THE STORY OF ROCK ’N’ ROLL kommt eine Legende zurück.").shouldBeEmpty()
+        billed("EMMVEE - Ich bitte um Verzeihung", "READING", copy).shouldBeEmpty()
+        // Several shouted words are a production's title, and an article opens a thing's name.
+        billed("FOTZENSCHLEIMPOWER GEGEN RAUBTIER – Ein Abend", "COMEDY", "FOTZENSCHLEIMPOWER GEGEN RAUBTIER ist zurück.").shouldBeEmpty()
+        billed("FOTZENSCHLEIMPOWER GEGEN RAUBTIER – Ein Abend", "SHOW", "FOTZENSCHLEIMPOWER GEGEN RAUBTIER ist zurück.").shouldBeEmpty()
+        billed("DIE FEISTEN - \"Moskito\"", "COMEDY", "DIE FEISTEN sind zurück.").shouldBeEmpty()
+        billed("DIE - Ein Abend", "COMEDY", "DIE ist zurück.").shouldBeEmpty()
+        // A join makes two names, so neither side may be shouted.
+        billed("EMMVEE & KAYA - Ein Abend", "COMEDY", "EMMVEE & KAYA sind zurück.").shouldBeEmpty()
+        // A quoted word is a work's title, and a format word is no name.
+        billed("HAMLET - Ein Abend", "COMEDY", "Wir spielen »HAMLET«. HAMLET ist zurück.").shouldBeEmpty()
+        billed("QUIZ - Ein Abend", "COMEDY", "QUIZ ist zurück.").shouldBeEmpty()
+    }
+
+    @Test
     fun `a production or format title bills nobody even when the description repeats it`() {
         // An article opens a thing's name, and the description writes it so.
         billed("DIE RIXDORFER PERLEN", "SHOW", "In ihrem neuen Stück wagen sich die Rixdorfer Perlen mitten hinein.").shouldBeEmpty()

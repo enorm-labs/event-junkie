@@ -525,34 +525,42 @@ private val LEADING_ARTICLES = setOf("der", "die", "das", "the", "ein", "eine", 
 /**
  * Whether [spelling], as the description writes it, reads as a name: every word capitalised but a
  * [NAME_PARTICLES] word, and no [LEADING_ARTICLES] word first. A shouted spelling hides the case the
- * rule reads; an all-lower-case one passes only for a brand the title writes so too (`die feisten`).
+ * rule reads, so it passes only for a [shoutedWord] act (`EMMVEE`, #5674); an all-lower-case one only
+ * for a brand the title writes so too (`die feisten`).
  */
 private fun isNameSpelling(
     spelling: String,
-    lowerCaseBrand: Boolean
+    lowerCaseBrand: Boolean,
+    shoutedWord: Boolean
 ): Boolean =
     spelling.split(NAME_JOIN).all { side ->
         val words = side.split(WHITESPACE)
         when {
             side.none { it.isUpperCase() } -> lowerCaseBrand
-            side.none { it.isLowerCase() } || words.first().lowercase() in LEADING_ARTICLES -> false
+            words.first().lowercase() in LEADING_ARTICLES -> false
+            side.none { it.isLowerCase() } -> shoutedWord
             else -> words.all { it.first().isUpperCase() || it in NAME_PARTICLES }
         }
     }
 
 /**
  * The first spelling of [name] in [description] that [isNameSpelling] accepts, matched without case;
- * `&` matches `und`. None when the description quotes the name anywhere.
+ * `&` matches `und`. A [shoutedWord] spelling counts only when no other does. None when the description
+ * quotes the name anywhere.
  */
 private fun nameSpelledIn(
     name: String,
-    description: String
+    description: String,
+    shoutedWord: Boolean
 ): String? {
     val pattern = name.split(NAME_JOIN).joinToString(NAME_JOIN.pattern) { side -> side.split(WHITESPACE).joinToString("""\s+""") { Regex.escape(it) } }
     val found = Regex("""(?<![\p{L}\p{N}])$pattern(?![\p{L}\p{N}])""", RegexOption.IGNORE_CASE).findAll(description).toList()
     if (found.any { description.getOrNull(it.range.first - 1) in OPENING_QUOTE }) return null
     val lowerCaseBrand = name.none { it.isUpperCase() }
-    return found.map { it.value.replace(WHITESPACE, " ") }.firstOrNull { isNameSpelling(it, lowerCaseBrand) }
+    val spellings = found.map { it.value.replace(WHITESPACE, " ") }
+    // A spelling with case in it wins over a shouted one, wherever each stands: `Jarnoth`, not `JARNOTH`.
+    return spellings.firstOrNull { isNameSpelling(it, lowerCaseBrand, shoutedWord = false) }
+        ?: spellings.firstOrNull { isNameSpelling(it, lowerCaseBrand, shoutedWord) }
 }
 
 /**
@@ -563,14 +571,21 @@ private fun nameSpelledIn(
  *
  * Two single words joined by `&` are one duo (`Siegfried & Joy`); otherwise each side is its own act.
  * A bare one-word title bills nobody, because it is far more often a production (`Hamlet`).
+ *
+ * A [comedy] title's one word before a show part may be shouted in the description too (`EMMVEE - Ich
+ * bitte um Verzeihung`, #5674): a comedian's stage name. A show's is a production (`CAVALLUNA - Die
+ * Farben des Lebens`, `ELVIS – THE STORY OF ROCK ’N’ ROLL`), and so are several shouted words
+ * (`FOTZENSCHLEIMPOWER GEGEN RAUBTIER – …`).
  */
 private fun nameTitleActs(
     title: String,
-    description: String?
+    description: String?,
+    comedy: Boolean = false
 ): List<ScrapedArtist> {
     if (description.isNullOrBlank()) return emptyList()
     val names = namesOfTitle(title)?.takeUnless { it.any(::isFormatName) } ?: return emptyList()
-    val spellings = names.map { nameSpelledIn(it, description) }
+    val shoutedWord = comedy && names.singleOrNull()?.let { !it.contains(WHITESPACE) && !NAME_JOIN.containsMatchIn(it) } == true
+    val spellings = names.map { nameSpelledIn(it, description, shoutedWord) }
     if (spellings.any { it == null }) return emptyList()
     // The description's case wins, the title's `&` too: `Ulan und Bator` in the blurb is the act `Ulan & Bator`.
     return names.zip(spellings.filterNotNull()).map { (name, spelled) ->
@@ -636,7 +651,7 @@ fun buildArtistsForEventType(
         return soloBillOf(title)
             .ifEmpty { performersBilledWith(title) }
             .ifEmpty { soloActNamedInDescription(title, description) }
-            .ifEmpty { nameTitleActs(title, description) }
+            .ifEmpty { nameTitleActs(title, description, comedy = eventType == EventType.COMEDY.name) }
     }
     if (eventType == EventType.READING.name && supportNames.isEmpty()) return nameTitleActs(title, description)
     if (eventType != EventType.CONCERT.name) return buildArtistList(title, supportNames, subtitle, description)
