@@ -1,5 +1,6 @@
 package de.norm.events.scraper.modus
 
+import de.norm.events.common.withoutInvisibleFormatChars
 import de.norm.events.scraper.DOORS_LABELS
 import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.ScrapedEvent
@@ -56,7 +57,7 @@ class ModusDetailPageScraper {
         val cleanedTitle = cleanEventTitle(rawTitle)
         val title = cleanedTitle.text
         val dateLine = document.textAt(".event-view-right h2")
-        val description = document.selectFirst(".event-description")?.descriptionText()?.replace(INVISIBLE_FORMAT_CHARS, "")
+        val description = document.selectFirst(".event-description")?.descriptionText()?.withoutInvisibleFormatChars()
         val eventType = modusEventType(title, description)
 
         return ScrapedEvent(
@@ -96,12 +97,6 @@ class ModusDetailPageScraper {
 
 /** The separator the detail `h2` puts between the date and the start time (`"24.09.2026 - 20:00"`). */
 private const val DATE_TIME_SEPARATOR = " - "
-
-/**
- * Invisible characters the venue's editor leaves in the prose: zero-width space, non-joiner and joiner,
- * word joiner, byte-order mark, soft hyphen. One inside the doors clock (`19:` U+200B `30`) hides it.
- */
-private val INVISIBLE_FORMAT_CHARS = Regex("""[\u200B-\u200D\u2060\uFEFF\u00AD]""")
 
 /** `Einlass`, a few words within the sentence, then `um` or `ab` and the clock. */
 private val DOORS_SENTENCE = Regex("""(?<!\p{L})einlass(?!\p{L})[^.!?\n]{0,40}?\s(?:um|ab)\s+(\d{1,2})[:.](\d{2})(?!\d)""", RegexOption.IGNORE_CASE)

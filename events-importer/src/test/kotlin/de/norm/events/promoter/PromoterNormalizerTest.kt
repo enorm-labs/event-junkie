@@ -58,6 +58,11 @@ class PromoterNormalizerTest {
     }
 
     @Test
+    fun `drops invisible format characters`() {
+        canonicalPromoterName("\u2060Loooop\uFEFF") shouldBe "Loooop"
+    }
+
+    @Test
     fun `folds a backtick that stood beside a double quote`() {
         canonicalPromoterName("Rock`\"n Roll Club") shouldBe "Rock'n Roll Club"
     }

@@ -5,6 +5,7 @@ import de.norm.events.common.foldTypedApostrophes
 import de.norm.events.common.isCapitals
 import de.norm.events.common.isMixedCase
 import de.norm.events.common.isStyledInitialism
+import de.norm.events.common.withoutInvisibleFormatChars
 import de.norm.events.slug.SlugGenerator
 
 // Artist-name canonicalization for the scraper pipeline.
@@ -36,7 +37,7 @@ import de.norm.events.slug.SlugGenerator
  * trimmed input when normalization would leave nothing.
  */
 fun canonicalArtistName(raw: String): String {
-    val trimmed = raw.trim().foldTypedApostrophes()
+    val trimmed = raw.withoutInvisibleFormatChars().trim().foldTypedApostrophes()
     val tokens = trimmed.split(WHITESPACE_REGEX).filter { it.isNotBlank() }
     val canonical =
         if (tokens.size == 1 && tokens[0].isStyledInitialism()) {

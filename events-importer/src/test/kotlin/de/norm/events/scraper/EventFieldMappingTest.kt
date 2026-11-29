@@ -203,6 +203,13 @@ class EventFieldMappingTest {
         cleanEventTitle("Some \u200B Act").text shouldBe "Some Act"
     }
 
+    @Test
+    fun `cleanEventTitle drops a word joiner and a soft hyphen`() {
+        cleanEventTitle("UNPLUGGED - Das Wohnzimmer\u00ADkonzert").text shouldBe "UNPLUGGED - Das Wohnzimmerkonzert"
+        cleanEventTitle("Jean-\u00ADLuc Guionne").text shouldBe "Jean-Luc Guionne"
+        cleanEventTitle("\u2060Some Act").text shouldBe "Some Act"
+    }
+
     // --- endOn ---
 
     @Test
