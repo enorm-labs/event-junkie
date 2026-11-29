@@ -440,6 +440,11 @@ private val NON_GENRE_TOKENS: Set<String> =
         "progressive",
         "prog",
         "kickass",
+        // A mood ("Hardwave, Night Drive"), a vocal note ("Tech house, funky vocals") and a regional umbrella
+        // ("Dancehall, HipHop, UK Sounds, Soca"); "UK Garage" still resolves.
+        "nightdrive",
+        "funkyvocals",
+        "uksounds",
         // Audience / theme / series labels Gretchen pushes into the genre field. [lookupKey] strips
         // non-ASCII letters: "Männerparty" is "mnnerparty", "FLINTA*" is "flinta".
         "flinta",

@@ -147,6 +147,16 @@ class GenreNormalizerTest {
     }
 
     @Test
+    fun `a mood, a vocal descriptor and a regional umbrella are dropped while the genres beside them survive`() {
+        normalizeGenre("Hardwave, Night Drive").shouldContainExactly("Hardwave")
+        normalizeGenre("House, Deep House, Tech house, funky vocals").shouldContainExactly("House")
+        normalizeGenre("Afrobeats, Amapiano, Dancehall, HipHop, UK Sounds, Soca")
+            .shouldContainExactlyInAnyOrder("Afrobeats", "Amapiano", "Dancehall", "Hip Hop", "Soca")
+        normalizeGenre("UK Garage").shouldContainExactly("UK Garage")
+        normalizeGenre("Funk").shouldContainExactly("Funk")
+    }
+
+    @Test
     fun `staging formats and framings are dropped rather than tagged as genres`() {
         // Audit T-4: these leaked into the genre-tag vocabulary from venues that file a staging
         // format in their genre field. `show`/`konzert` only veto the standalone word, so the

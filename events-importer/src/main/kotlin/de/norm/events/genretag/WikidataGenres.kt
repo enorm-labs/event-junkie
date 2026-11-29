@@ -137,6 +137,7 @@ val WIKIDATA_GENRES: Map<String, String> =
         "Q476983" to "Electropunk", // synth-punk
         "Q209498" to "Ska", // 2 tone
         "Q54365" to "Ska", // ska
+        "Q203720" to "Rockabilly", // rockabilly
         "Q13627677" to "Psychobilly", // psychobilly
         "Q1538765" to "Psychobilly", // gothabilly
         "Q1164252" to "Gothic Rock", // deathrock
@@ -242,6 +243,7 @@ val WIKIDATA_GENRES: Map<String, String> =
         "Q65335148" to "Hip Hop", // Zeckenrap
         "Q55641646" to "Hip Hop", // Russ music
         "Q1132127" to "Hip Hop", // hip hop culture
+        "Q3827483" to "Hip Hop", // Latin hip-hop
         "Q111133884" to "Hip Hop", // rage
         "Q123707590" to "Hip Hop", // pop urbaine
         "Q877693" to "Hip Hop", // rap rock
@@ -393,6 +395,7 @@ val WIKIDATA_GENRES: Map<String, String> =
         "Q2404568" to "Folk", // freak folk
         "Q1414130" to "Folk", // filk
         "Q153071" to "Folk", // polka
+        "Q28401204" to "Folk", // alternative folk
         "Q574651" to "Anti-Folk", // anti-folk
         "Q361164" to "Chanson", // Wienerlied
         "Q2532274" to "Schlager", // Volkstümliche Musik
@@ -469,7 +472,9 @@ val WIKIDATA_NO_TAG: Set<String> =
         "Q112983", // memoir
         "Q16575965", // horror fiction
         "Q7366", // song
+        "Q182659", // ballad
         "Q685884", // vocal music
+        "Q26473", // Gregorian chant
         "Q24887304", // instrumental composition
         "Q286080", // acoustic music
         "Q107736421", // soundtrack
