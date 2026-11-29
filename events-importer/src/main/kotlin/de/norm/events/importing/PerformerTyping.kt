@@ -20,6 +20,9 @@ import java.time.LocalDate
  * the artist lookup tick. The import applies the rule as it writes ([retype]), so a re-import does
  * not flip the row back. The tick applies it to stored rows ([retypeStored]), for an artist read
  * after its nights were imported.
+ *
+ * A night billed with a band (`Ina Müller und Band`) is a music night, so the rule skips it: Wikidata
+ * calls most cabaret acts singers too, and the band is what marks the tour as their music one.
  */
 @Service
 class PerformerTyping(
@@ -31,7 +34,7 @@ class PerformerTyping(
 
     /** [events] with each fallback-typed night whose headliner is a stored comedian typed `COMEDY`. */
     suspend fun retype(events: List<ScrapedEvent>): List<ScrapedEvent> {
-        val open = events.filter { it.typeIsFallback && it.eventType != EventType.COMEDY.name }
+        val open = events.filter { it.typeIsFallback && it.eventType != EventType.COMEDY.name && !BAND_BILLING.containsMatchIn(it.title) }
         val openIds = open.mapTo(mutableSetOf()) { it.sourceId }
         val slugs = open.flatMap { headlinerSlugs(it) }.toSet()
         val comedians = if (slugs.isEmpty()) emptySet() else occupations.findComedianSlugs(slugs).toSet()
@@ -62,5 +65,8 @@ class PerformerTyping(
     companion object {
         /** Wikidata items for comedian, stand-up comedian and cabaret performer (Kabarettist). */
         val COMEDY_OCCUPATIONS = setOf("Q245068", "Q18545066", "Q15214752")
+
+        /** `und Band`, `& Band`, `mit ihrer Band`, `feat. Band`; `retypeComedianNights` holds the same pattern in SQL. */
+        val BAND_BILLING = Regex("""(?i)(?<!\p{L})(?:und|&|mit|with|and|feat\.?)\s+(?:(?:ihrer|seiner|der|his|her)\s+)?band(?!\p{L})""")
     }
 }

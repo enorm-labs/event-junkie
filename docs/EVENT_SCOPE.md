@@ -81,6 +81,7 @@ range, and the importer stores that range. A festival's days are not folded: eac
 
 **`COMEDY` can come from the act.** Tempodrom gives no category for a night billed by a name only. When the headliner is
 a comedian or a cabaret performer on Wikidata, the night is `COMEDY`. A cue from the venue always wins.
+A title that bills the act with a band (`Ina Müller und Band`) is a music night, so it keeps the fallback type.
 [ADR-039](adr/ADR-039_A_COMEDIAN_HEADLINER_TYPES_AN_UNTYPED_NIGHT.md) has the rule.
 
 **The spoken language comes only from the venue's own words.** An explicit phrase sets it: "in English", "auf Deutsch",
