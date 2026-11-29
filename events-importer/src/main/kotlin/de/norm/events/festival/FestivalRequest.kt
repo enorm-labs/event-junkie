@@ -1,5 +1,6 @@
 package de.norm.events.festival
 
+import de.norm.events.common.URL_MAX_LENGTH
 import io.swagger.v3.oas.annotations.media.Schema
 import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.NotNull
@@ -18,7 +19,7 @@ data class FestivalRequest(
     @Schema(description = "Display name of the festival", example = "Fête de la Musique", requiredMode = Schema.RequiredMode.REQUIRED)
     val name: String,
     @field:NotBlank(message = "URL must not be blank")
-    @field:Size(max = 2048, message = "URL must not exceed 2048 characters")
+    @field:Size(max = URL_MAX_LENGTH, message = "URL must not exceed 2048 characters")
     @field:Pattern(regexp = "https?://\\S+", message = "URL must be an http:// or https:// address")
     @Schema(
         description = "The festival's own programme page",

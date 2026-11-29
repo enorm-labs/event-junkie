@@ -1,6 +1,7 @@
 package de.norm.events.event
 
 import com.fasterxml.jackson.annotation.JsonInclude
+import de.norm.events.common.URL_MAX_LENGTH
 import io.swagger.v3.oas.annotations.media.Schema
 import jakarta.validation.Valid
 import jakarta.validation.constraints.NotBlank
@@ -54,10 +55,10 @@ data class EventRequest(
     val doorsTime: LocalTime? = null,
     @Schema(description = "Time when the show/performance starts", example = "20:00")
     val startTime: LocalTime? = null,
-    @field:Size(max = 2048, message = "Image URL must not exceed 2048 characters")
+    @field:Size(max = URL_MAX_LENGTH, message = "Image URL must not exceed 2048 characters")
     @Schema(description = "URL of the event's poster or flyer image", example = "https://example.com/adicts-poster.jpg")
     val imageUrl: String? = null,
-    @field:Size(max = 2048, message = "Source URL must not exceed 2048 characters")
+    @field:Size(max = URL_MAX_LENGTH, message = "Source URL must not exceed 2048 characters")
     @Schema(description = "Original URL on the source venue's website", example = "https://www.astra-berlin.de/events/2026-06-12-the-adicts")
     val sourceUrl: String? = null,
     @field:NotBlank(message = "Source ID must not be blank")
@@ -68,11 +69,11 @@ data class EventRequest(
         requiredMode = Schema.RequiredMode.REQUIRED
     )
     val sourceId: String,
-    @field:Size(max = 2048, message = "Ticket URL must not exceed 2048 characters")
+    @field:Size(max = URL_MAX_LENGTH, message = "Ticket URL must not exceed 2048 characters")
     @field:Pattern(regexp = LINK_WITH_HOST, message = "Ticket URL must be an http or https URL with a host")
     @Schema(description = "URL to the external ticket shop", example = "https://www.eventim.de/event/...")
     val ticketUrl: String? = null,
-    @field:Size(max = 2048, message = "Facebook event URL must not exceed 2048 characters")
+    @field:Size(max = URL_MAX_LENGTH, message = "Facebook event URL must not exceed 2048 characters")
     @field:Pattern(regexp = LINK_WITH_HOST, message = "Facebook event URL must be an http or https URL with a host")
     @Schema(description = "Direct link to the Facebook event page", example = "https://fb.me/e/60JFqXAUr")
     val facebookEventUrl: String? = null,

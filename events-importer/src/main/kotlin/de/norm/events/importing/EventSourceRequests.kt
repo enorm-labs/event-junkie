@@ -1,5 +1,6 @@
 package de.norm.events.importing
 
+import de.norm.events.common.URL_MAX_LENGTH
 import de.norm.events.licence.SourceLicence
 import io.swagger.v3.oas.annotations.media.Schema
 import jakarta.validation.constraints.Min
@@ -26,7 +27,7 @@ data class EventSourceCreateRequest(
     @Schema(description = "Human-readable name of the event source", example = "Privatclub Website", requiredMode = Schema.RequiredMode.REQUIRED)
     val name: String,
     @field:NotBlank(message = "URL must not be blank")
-    @field:Size(max = 2048, message = "URL must not exceed 2048 characters")
+    @field:Size(max = URL_MAX_LENGTH, message = "URL must not exceed 2048 characters")
     @field:URL(message = "URL must be a valid URL")
     @field:Pattern(regexp = "https?://.*", message = "URL must use HTTP or HTTPS")
     @Schema(description = "The event listing page URL to scrape", example = "https://privatclub-berlin.de/", requiredMode = Schema.RequiredMode.REQUIRED)

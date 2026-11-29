@@ -53,7 +53,7 @@ classes/files that mix concerns, have very long functions, deep nesting, or a la
 ```bash
 ./gradlew detekt detektMain detektTest   # syntax-only plus the type-resolved rules CI runs (#4013); read the reports, not just pass/fail
 ./gradlew koverLog       # per-module coverage; note modules/classes with weak coverage
-./gradlew dependencyUpdates   # outdated libraries (also cross-check Dependabot groups)
+# Outdated libraries: Renovate's dependency dashboard issue and the open Dependabot PRs (ADR-024); there is no Gradle task for it
 ```
 
 For the frontend and the admin app, `npm run lint` and `npm run type-check` in `events-frontend/` and in `events-admin/`. Note that `schema.d.ts` is generated — never count it as a hand-written
