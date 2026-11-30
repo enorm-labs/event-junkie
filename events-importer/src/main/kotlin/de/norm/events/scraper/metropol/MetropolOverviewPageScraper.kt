@@ -1,6 +1,7 @@
 package de.norm.events.scraper.metropol
 
 import de.norm.events.event.ArtistRole
+import de.norm.events.event.EventStatus
 import de.norm.events.event.EventType
 import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.ISO_DATE_LENGTH
@@ -14,10 +15,10 @@ import de.norm.events.scraper.buildArtistsForEventType
 import de.norm.events.scraper.cleanEventTitle
 import de.norm.events.scraper.extractEventSlug
 import de.norm.events.scraper.headlinersFromTitle
+import de.norm.events.scraper.hrefAt
 import de.norm.events.scraper.isNonArtistName
 import de.norm.events.scraper.mapSkippingFailures
 import de.norm.events.scraper.parseEventStatus
-import de.norm.events.scraper.parseGermanMonthAbbreviation
 import de.norm.events.scraper.parseIsoDate
 import de.norm.events.scraper.resolveUrl
 import de.norm.events.scraper.splitSupportActs
@@ -26,25 +27,29 @@ import de.norm.events.scraper.textAt
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
-import java.time.LocalDate
 import java.time.LocalTime
 
 /**
- * Pure HTML parser for Metropol Berlin's Events-Manager `/events/` listing (overview) page.
+ * Pure HTML parser for Metropol Berlin's `/events/` listing (overview) page.
  *
- * The whole programme, unpaginated, as `li.event` rows. Each has a `.date` block — a `.day`
- * (`04/`), a `.monthyear` (`Aug. 2026`), a `.time` whose own text is the start and whose
- * nested `<small>` holds `Einlass: HH:mm` — a category link (`Konzert` / `Party`), an
- * `h2.artist` title whose `small.support` child lists the `+`-joined support acts, and a link
- * to the `/event/<iso-date-slug>` detail page. A row under a sport category is dropped (#5272).
+ * The whole programme, unpaginated, as `li.ev` rows. Each has a `time.ev__date` whose `datetime`
+ * carries the ISO start, an `h3.ev__title a.ev__link` title linking to the `/event/<iso-date-slug>/`
+ * detail page, an optional `p.ev__sub` support line (`+ SPECIAL GUESTS: Punkrock Factory`), an
+ * `.ev__cat` category (`Konzert`, `Party`, `Ceremony`, or none), an `.ev__time` start, an optional
+ * `.ev__badge` (`Verlegt`, `Verschoben`) and an `a.ev__tix` ticket link. The row carries no doors
+ * time. A row whose `data-cats` names a sport is dropped (#5272).
  *
- * The overview is the discovery list, the fallback for every field the detail page also
- * carries (the importer degrades to it when a detail fetch fails), and the **only** source for
- * the support acts — the detail page's `h1` names the headliner alone.
+ * A `Verlegt` or `Verschoben` badge is not read here. It sits on both ends of a move: SPITE / EMMURE's
+ * `Verlegt` marks a move into the house, and Kolja Goldstein's `Verschoben` the new date. Only the
+ * detail page's notice says which end a row is. A cancellation badge is read.
  *
- * @see MetropolDetailPageScraper for the detail-page data (promoter, subtitle, image, ticket, text).
+ * The overview is the discovery list, the fallback for every field the detail page also carries
+ * (the importer degrades to it when a detail fetch fails), the **only** source for the category,
+ * and the source of the support acts.
+ *
+ * @see MetropolDetailPageScraper for the detail-page data (promoter, subtitle, times, image, text, status note).
  * @see MetropolWebsiteImporter for the HTTP fetch orchestrator.
- * @see <a href="https://metropol-berlin.de/events">Metropol event listing</a>
+ * @see <a href="https://metropol-berlin.de/events/">Metropol event listing</a>
  */
 class MetropolOverviewPageScraper {
     private val logger = KotlinLogging.logger {}
@@ -58,7 +63,7 @@ class MetropolOverviewPageScraper {
         document: Document,
         baseUrl: String
     ): List<ScrapedEvent> {
-        val (sport, rows) = document.select("ul.eventlist li.event").partition(::isSport)
+        val (sport, rows) = document.select("li.ev").partition(::isSport)
         logger.info { "Found ${rows.size} event row(s) on Metropol overview, skipping ${sport.size} sport fixture(s)" }
 
         return rows.mapSkippingFailures(logger, "Metropol event row") { row ->
@@ -66,73 +71,67 @@ class MetropolOverviewPageScraper {
         }
     }
 
-    /** Parses one `li.event` row into a [ScrapedEvent], or `null` without a link or title. */
+    /** Parses one `li.ev` row into a [ScrapedEvent], or `null` without a link or title. */
     private fun parseRow(
         row: Element,
         baseUrl: String
     ): ScrapedEvent? {
-        val href = row.attrAt("a.title[href]", "href") ?: return null
-        val sourceUrl = resolveUrl(baseUrl, href)
+        val link = row.selectFirst("a.ev__link[href]") ?: return null
+        val rawTitle = link.text().blankToNull() ?: return null
+        val sourceUrl = resolveUrl(baseUrl, link.attr("href"))
         val slug = extractEventSlug(sourceUrl, "/event/")
-
-        // The support acts live in a nested <small>, so read the heading's own text rather than
-        // .text(), which would glue "Thy Art is MurderFit For An Autopsy + …".
-        val rawTitle =
-            row
-                .selectFirst("h2.artist")
-                ?.ownText()
-                ?.blankToNull() ?: return null
         val title = cleanEventTitle(stripRelocationPrefix(rawTitle)).text
-        val support = row.textAt("h2.artist small.support")
-        val eventType = metropolEventType(row.textAt("ul.event-categories"), title, support, description = null)
+        val support = row.textAt("p.ev__sub")?.let(::metropolSupportLine)
+        val eventType = metropolEventType(row.textAt(".ev__cat"), title, support)
+        val startIso = row.attrAt("time.ev__date[datetime]", "datetime")
 
         return ScrapedEvent(
             title = title,
             subtitle = support,
             eventType = eventType,
-            // The slug's ISO prefix is the canonical date; the rendered German block is the fallback.
+            // The slug's ISO prefix is the canonical date; the `datetime` attribute is the fallback.
             eventDate =
                 parseIsoDate(slug.take(ISO_DATE_LENGTH))
-                    ?: parseRenderedDate(row)
+                    ?: startIso?.take(ISO_DATE_LENGTH)?.let(::parseIsoDate)
                     ?: UNRESOLVED_EVENT_DATE,
-            doorsTime = parseMetropolTime(row.textAt(".date .time small")),
-            // The .time element's own text is the start; its <small> child is the doors line.
-            startTime = parseMetropolTime(row.selectFirst(".date .time")?.ownText()),
+            startTime = parseMetropolTime(row.textAt(".ev__time") ?: startIso?.substringAfter('T', "")),
             sourceUrl = sourceUrl,
             sourceId = "${EventSource.METROPOL.sourceIdPrefix}$slug",
+            ticketUrl = row.hrefAt("a.ev__tix"),
             soldOut = cleanEventTitle(rawTitle).soldOut,
-            // Cancellation is the `.attention` badge; a relocation *away* from the house is the title
-            // prefix. The `.changes` prose is not read: the detail page's note wins over the overview.
-            status = parseEventStatus("${row.textAt(".info .attention").orEmpty()} $rawTitle"),
+            status = parseOverviewStatus(row.textAt(".ev__badge"), rawTitle),
             statusNote = rawTitle,
             artists = buildMetropolArtists(title, support, eventType)
         )
     }
 
     /** A row filed under a sport category, such as the `Boxing` fight nights: out of scope, EVENT_SCOPE.md §3.1 (#5272). */
-    private fun isSport(row: Element): Boolean = row.select("ul.event-categories a").any { it.text().trim().lowercase() in SPORT_CATEGORIES }
+    private fun isSport(row: Element): Boolean = row.attr("data-cats").split(WHITESPACE).any { it.lowercase() in SPORT_CATEGORIES }
 
     /**
-     * The rendered German date from the calendar block — a `.day` with a trailing slash (`04/`)
-     * and a `.monthyear` with an abbreviated German month and the year (`Aug. 2026`, `März 2027`).
-     * `null` when any part is missing or unparseable.
+     * The status from a cancellation badge, else from the title (a `Verlegt ins Bi Nuu –` prefix names
+     * where to). A move or postponement badge alone is ambiguous here; see the class KDoc.
      */
-    private fun parseRenderedDate(row: Element): LocalDate? {
-        val day = row.textAt(".date .day")?.trim('/', ' ')?.toIntOrNull()
-        val monthYear = row.textAt(".date .monthyear")?.split(WHITESPACE).orEmpty()
-        val month = parseGermanMonthAbbreviation(monthYear.firstOrNull())
-        val year = monthYear.lastOrNull()?.toIntOrNull()
-        return if (day == null || month == null || year == null) {
-            null
-        } else {
-            runCatching { LocalDate.of(year, month, day) }.getOrNull()
-        }
+    private fun parseOverviewStatus(
+        badge: String?,
+        rawTitle: String
+    ): String {
+        val badgeStatus = badge?.let(::parseEventStatus)
+        return if (badgeStatus == EventStatus.CANCELLED.name) badgeStatus else parseEventStatus(rawTitle)
     }
 }
 
+/** The support line without the `+` the theme prints in front of it: `+ DISTANT + MAULED` → `DISTANT + MAULED`. */
+internal fun metropolSupportLine(text: String): String? =
+    text
+        .trim()
+        .removePrefix("+")
+        .trim()
+        .blankToNull()
+
 /**
  * The artist roster: the headliner(s) from the [title], then the acts on the listing's
- * `small.support` line, in billing order. The shared [buildArtistsForEventType] cannot be used
+ * `p.ev__sub` support line, in billing order. The shared [buildArtistsForEventType] cannot be used
  * directly because it reads support acts via `extractSupportFromSubtitle`, which requires an
  * explicit `"Support:"` marker; Metropol writes a bare `+`-joined list (`"Fit For An Autopsy +
  * Sun Eater + Protest The Hero"`), handed straight to [splitSupportActs]. Only a concert's title
@@ -155,15 +154,14 @@ internal fun buildMetropolArtists(
 
 /**
  * An `HH:mm` time from a Metropol time fragment, which may carry a leading label
- * (`Einlass: 19:00`, `Beginn: 20:00`) or be the bare time the overview's `.time` renders.
+ * (`Einlass: 19:00`) or be the bare time the overview's `.ev__time` and the detail page's `dd` render.
  *
- * `null` for a **midnight** value: the venue writes an unset start as `0:00` (`Einlass: 18:00
- * // Beginn: 0:00`), and storing `00:00` would not merely be wrong — the shared
- * `orderDoorsBeforeStart` guard would read doors 18:00 as later than the start and swap the
- * two, inventing an 18:00 start. No Metropol show begins at midnight; the latest listed start
- * is 20:30.
+ * `null` for a **midnight** value: the venue writes an unset start as `0:00`, and storing `00:00`
+ * would not merely be wrong — the shared `orderDoorsBeforeStart` guard would read doors 18:00 as
+ * later than the start and swap the two, inventing an 18:00 start. No Metropol night begins at
+ * midnight; the latest listed start is a party's 23:00.
  */
-private fun parseMetropolTime(text: String?): LocalTime? =
+internal fun parseMetropolTime(text: String?): LocalTime? =
     TIME_PATTERN.find(text.orEmpty())?.let { match ->
         val hour = match.groupValues[1].toInt()
         val minute = match.groupValues[2].toInt()
