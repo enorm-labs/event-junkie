@@ -423,13 +423,13 @@
     "name": "ej-discogs-failing",
     "org_id": "default",
     "stream_type": "metrics",
-    "stream_name": "importer_discogs_unchecked",
+    "stream_name": "importer_discogs_lookups_total",
     "is_real_time": false,
     "enabled": true,
-    "description": "More than a quarter of the Discogs lookups in 24 hours failed, over at least twenty lookups. A failed lookup has already been retried three times, so this is a revoked consumer key, a block or an outage. The rows stay unchecked and their artist pages go without a Discogs link. Read the importer log for `Discogs`.",
+    "description": "More than a quarter of the Discogs lookups in 24 hours failed, with at least ten errors over at least twenty lookups. A failed lookup has already been retried three times, so this is a revoked consumer key, a block or an outage. The rows stay unchecked and their artist pages go without a Discogs link. Read the importer log for `Discogs`.",
     "query_condition": {
       "type": "promql",
-      "promql": "sum(increase(importer_discogs_lookups_total{state=\"error\"}[24h])) / (sum(increase(importer_discogs_lookups_total[24h])) >= 20)",
+      "promql": "(sum(increase(importer_discogs_lookups_total{state=\"error\"}[24h])) >= 10) / (sum(increase(importer_discogs_lookups_total[24h])) >= 20)",
       "promql_condition": {
         "column": "value",
         "operator": ">",

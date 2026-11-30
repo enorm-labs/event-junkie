@@ -565,21 +565,23 @@ rule(
 # same two shapes, the same thresholds. A counted error has outlasted three retries
 # 20 s apart, so it is a block or an outage. The backlog drains 100 per tick, about
 # every seven minutes, so 2,000 rows take about two and a half hours, well inside two days.
-# **Both rules attach to the gauge's stream.** OpenObserve refuses a rule on a stream
-# with no rows, and a cluster with the lookup off never writes the counter. The gauge
-# is registered at start-up and reads 0 while the lookup is off (#2043), so the stream
-# exists on both clusters and neither rule can fire where nothing is asked.
+# The share needs ten errors for the MusicBrainz rule's reason: a pod start restarts the
+# counter, so after a reboot the window holds about an hour (#5765).
+# Each rule attaches to the stream it reads. OpenObserve refuses a rule on a stream with
+# no rows, and a cluster with the lookup off never writes the counter: there
+# `apply-alerts` skips `ej-discogs-failing` and says so. The lookup is on in both clusters.
 rule(
     "ej-discogs-failing",
-    "More than a quarter of the Discogs lookups in 24 hours failed, over at least twenty "
-    "lookups. A failed lookup has already been retried three times, so this is a revoked "
-    "consumer key, a block or an outage. The rows stay unchecked and their artist pages "
-    "go without a Discogs link. Read the importer log for `Discogs`.",
-    'sum(increase(importer_discogs_lookups_total{state="error"}[24h])) '
+    "More than a quarter of the Discogs lookups in 24 hours failed, with at least ten "
+    "errors over at least twenty lookups. A failed lookup has already been retried three "
+    "times, so this is a revoked consumer key, a block or an outage. The rows stay "
+    "unchecked and their artist pages go without a Discogs link. Read the importer log "
+    "for `Discogs`.",
+    '(sum(increase(importer_discogs_lookups_total{state="error"}[24h])) >= 10) '
     "/ (sum(increase(importer_discogs_lookups_total[24h])) >= 20)",
     ">",
     0.25,
-    stream_name="importer_discogs_unchecked",
+    stream_name="importer_discogs_lookups_total",
     period_minutes=15,
     frequency_minutes=30,
     silence_minutes=12 * 60,
