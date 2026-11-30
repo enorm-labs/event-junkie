@@ -95,11 +95,9 @@ class PromoterNormalizerTest {
 
     @Test
     fun `folds spacing and casing variants of the same name onto one spelling`() {
-        // A single correction-map entry, keyed on the space-insensitive form, merges all three.
+        // A single correction-map entry, keyed on the space-insensitive form, merges the first three; Insel's typo has its own.
         assertSoftly {
-            canonicalPromoterName("All Rooms") shouldBe "All Rooms"
-            canonicalPromoterName("Allrooms") shouldBe "All Rooms"
-            canonicalPromoterName("ALLROOMS") shouldBe "All Rooms"
+            listOf("All Rooms", "Allrooms", "ALLROOMS", "All Roooms").forEach { canonicalPromoterName(it) shouldBe "All Rooms" }
         }
     }
 
@@ -496,7 +494,7 @@ class PromoterNormalizerTest {
     @Test
     fun `folds punkfimfest and psychberg onto the promoters they name`() {
         assertSoftly {
-            canonicalPromoterName("punkfimfest") shouldBe "punkfilmfest berlin"
+            listOf("punkfimfest", "punkfilmfest").forEach { canonicalPromoterName(it) shouldBe "punkfilmfest berlin" }
             canonicalPromoterName("Psychberg") shouldBe "psychberg affairs"
             canonicalPromoterName("psychberg affairs") shouldBe "psychberg affairs"
             SlugGenerator.slugify(canonicalPromoterName("punkfimfest")) shouldBe "punkfilmfest-berlin"
@@ -590,6 +588,7 @@ class PromoterNormalizerTest {
             canonicalPromoterName("Concert Concept Veranstaltungs-GmbH Berlin") shouldBe "Concert Concept"
             canonicalPromoterName("Concert Concept") shouldBe "Concert Concept"
             canonicalPromoterName("Entertain the World – Etw Management") shouldBe "Entertain the World"
+            canonicalPromoterName("Kiezpoeten Habert, Bader-Iskraut, Völk GbR") shouldBe "Kiezpoeten"
         }
     }
 

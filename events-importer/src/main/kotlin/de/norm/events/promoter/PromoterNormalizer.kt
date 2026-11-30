@@ -326,6 +326,8 @@ private val NAME_CORRECTIONS: Map<String, String> =
         "konzertbüroschonberg" to "Konzertbüro Schoneberg",
         "radioactve" to "Radioactive",
         "allrooms" to "All Rooms",
+        // Insel credits the agency once as "All Roooms" (/artist-cleanup).
+        "allroooms" to "All Rooms",
         "loft" to "Loft Concerts",
         // The strip leaves the bare "Reset" of "Reset Production e.K." (#3996).
         "reset" to "Reset Production",
@@ -376,6 +378,8 @@ private val NAME_CORRECTIONS: Map<String, String> =
         // Columbiahalle credits the GbR behind Greyzone in a long and a short form (#4916).
         "greyzoneconcertspromotiongreyvonbronikowski" to "Greyzone Concerts",
         "greyvonbronikowski" to "Greyzone Concerts",
+        // Admiralspalast credits the GbR behind Kiezpoeten, named after its partners (/artist-cleanup).
+        "kiezpoetenhabertbaderiskrautvölk" to "Kiezpoeten",
         // One car dealer, whose spaced "&" would otherwise split it in two (#5000).
         "rillerschnauck" to "Riller & Schnauck",
         // The person is not the company: "Konzertdirektion" is stripped above and restored here.
@@ -395,6 +399,8 @@ private val NAME_CORRECTIONS: Map<String, String> =
         // Schokoladen misspells the festival once and shortens the collective's name once (#4733).
         "punkfimfest" to "punkfilmfest berlin",
         "psychberg" to "psychberg affairs",
+        // Schokoladen also drops the city from the festival's name once (/artist-cleanup).
+        "punkfilmfest" to "punkfilmfest berlin",
         // Berghain credits the festival as both "CTM" and "CTM Festival"; the de-shouter lowers the
         // latter to "Ctm Festival" (#2176).
         "ctm" to "CTM Festival",
