@@ -39,8 +39,8 @@ window.EJ_LINKS = {
         {
           "url": "https://github.com/enorm-labs/event-junkie/milestones",
           "label": "github.com/enorm-labs/event-junkie/milestones",
-          "what": "<code>v0.2 — Deployable</code>, <code>v0.3 — Launch-ready</code>, <code>v1.0 — Go-live</code>",
-          "whatText": "v0.2 — Deployable, v0.3 — Launch-ready, v1.0 — Go-live",
+          "what": "<code>1.0.0 — Out of beta</code>, <code>Phase 3 — Accounts &amp; personalization</code>, <code>Phase 4 — Social &amp; ecosystem</code>",
+          "whatText": "1.0.0 — Out of beta, Phase 3 — Accounts & personalization, Phase 4 — Social & ecosystem",
           "status": "",
           "statusText": ""
         },
