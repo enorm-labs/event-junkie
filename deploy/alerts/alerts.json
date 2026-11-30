@@ -216,10 +216,10 @@
     "stream_name": "importer_source_events_future",
     "is_real_time": false,
     "enabled": true,
-    "description": "A source holds zero future events while it held more than twenty at some point in the last week \u2014 its listing collapsed. This is ADR-015 criterion 1 per source: the scraper still returns 200 and the run still reports success, so nothing else says a word. Zero against its own history, not a floor, because a venue on summer break is legitimately empty and is not broken.",
+    "description": "A source holds zero future events while it held more than twenty at some point in the last two days \u2014 its listing collapsed. This is ADR-015 criterion 1 per source: the scraper still returns 200 and the run still reports success, so nothing else says a word. Zero against its own history, not a floor, because a venue on summer break is legitimately empty and is not broken.",
     "query_condition": {
       "type": "promql",
-      "promql": "sum((max by (source) (importer_source_events_future) == bool 0) * (max by (source) (max_over_time(importer_source_events_future[7d])) > bool 20))",
+      "promql": "sum((max by (source) (importer_source_events_future) == bool 0) * (max by (source) (max_over_time(importer_source_events_future[2d])) > bool 20))",
       "promql_condition": {
         "column": "value",
         "operator": ">",
