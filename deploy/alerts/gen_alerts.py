@@ -786,12 +786,15 @@ rule(
 # The node's filesystem rather than `pg_database_size_bytes`: the database is
 # 18 MB and the disk is 75 GB, so what actually fills this node is Parquet, WAL
 # and container logs. A ratio rather than bytes, so it survives a resize.
+# Each side is reduced per node before the division: the two series carry their
+# own `start_time` label, so a one-to-one division can match nothing (#5784).
 rule(
     "ej-node-disk-filling",
     "Less than 15% of the node's filesystem is free. The database is a rounding error here "
     "— what fills this disk is OpenObserve's WAL, container logs and images. A ratio, not "
     "a byte count, so a node resize does not silently invalidate the threshold.",
-    "sum(min(k8s_node_filesystem_available / k8s_node_filesystem_capacity) * 100 < bool 15)",
+    "sum(min(min by (k8s_node_name) (k8s_node_filesystem_available)"
+    " / max by (k8s_node_name) (k8s_node_filesystem_capacity)) * 100 < bool 15)",
     ">",
     0,
     stream_name="k8s_node_filesystem_available",
