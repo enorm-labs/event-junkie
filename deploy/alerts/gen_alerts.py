@@ -523,13 +523,17 @@ rule(
 # either cluster, with 100 to 150 lookups a day. And a backlog that never reaches
 # zero: both gauges read 0 between imports once the backfill drained, so a minimum
 # above zero over two days is a sweep that stopped, not a busy one.
+# The share also needs ten errors. A pod start restarts the counter, so after a
+# reboot the 24-hour window holds about an hour, and the first pass alone passes
+# the lookup floor: 6 errors in 23 lookups fired on staging at a real 10 % (#5765).
 rule(
     "ej-musicbrainz-failing",
-    "More than a quarter of the MusicBrainz lookups in 24 hours failed, over at least twenty "
-    "lookups. A failed lookup has already been retried three times, so this is an outage or "
-    "a block, not a 503 burst. The rows stay unchecked and their artist pages lose links, "
-    "pictures and Wikipedia leads. Read the importer log for `MusicBrainz`.",
-    'sum(increase(importer_musicbrainz_lookups_total{state="error"}[24h])) '
+    "More than a quarter of the MusicBrainz lookups in 24 hours failed, with at least ten "
+    "errors over at least twenty lookups. A failed lookup has already been retried three "
+    "times, so this is an outage or a block, not a 503 burst. The rows stay unchecked and "
+    "their artist pages lose links, pictures and Wikipedia leads. Read the importer log for "
+    "`MusicBrainz`.",
+    '(sum(increase(importer_musicbrainz_lookups_total{state="error"}[24h])) >= 10) '
     "/ (sum(increase(importer_musicbrainz_lookups_total[24h])) >= 20)",
     ">",
     0.25,
