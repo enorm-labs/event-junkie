@@ -5,6 +5,7 @@ import de.norm.events.event.ArtistRole
 import de.norm.events.event.EventEntity
 import de.norm.events.event.EventRepository
 import de.norm.events.event.EventStatus
+import de.norm.events.event.GenreDerivationService
 import de.norm.events.genretag.EventGenreTagRepository
 import de.norm.events.genretag.GenreTagOrigin
 import de.norm.events.genretag.GenreTagRepository
@@ -26,6 +27,9 @@ class GenreDerivationIntegrationTest : BaseControllerTest() {
 
     @Autowired
     private lateinit var eventRepository: EventRepository
+
+    @Autowired
+    private lateinit var genreDerivationService: GenreDerivationService
 
     @Autowired
     private lateinit var eventGenreTagRepository: EventGenreTagRepository
@@ -227,6 +231,50 @@ class GenreDerivationIntegrationTest : BaseControllerTest() {
             sync(night, listOf("Unknown Act" to ArtistRole.HEADLINER))
 
             tagsOf(night) shouldBe mapOf("Techno" to GenreTagOrigin.DESCRIPTION.name)
+        }
+    }
+
+    @Test
+    fun `text the import reads but does not store gives description tags, and a run without it keeps them (#5790)`() {
+        runBlocking {
+            // Event 15947, Angus & Julia Stone at Tempodrom: the Beschreibung names the style and is never stored.
+            val night = persistEvent("tempodrom:angus", title = "Angus & Julia Stone")
+            associationSyncService.resolveAndSyncAssociations(
+                listOf(night),
+                listOf(scraped(night).copy(genreText = "Ihr Indie-Folk lebt von ihren unterschiedlichen Stimmfarben."))
+            )
+            tagsOf(night) shouldBe mapOf("Folk" to GenreTagOrigin.DESCRIPTION.name)
+            requireNotNull(eventRepository.findById(requireNotNull(night.id))).description shouldBe null
+
+            // An admin edit derives again without the text.
+            genreDerivationService.derive(listOf(night))
+            tagsOf(night) shouldBe mapOf("Folk" to GenreTagOrigin.DESCRIPTION.name)
+
+            // An import always derives again: a page whose Beschreibung no longer names a style takes the tag away.
+            sync(night)
+            tagsOf(night) shouldBe emptyMap()
+
+            // Stored text that names a genre is derived again.
+            val edited = eventRepository.save(night.copy(description = "Ein Abend voller Jazz"))
+            genreDerivationService.derive(listOf(edited))
+            tagsOf(edited) shouldBe mapOf("Jazz" to GenreTagOrigin.DESCRIPTION.name)
+        }
+    }
+
+    @Test
+    fun `unstored text is the last resort, so an act's Wikidata genres win over it (#5790)`() {
+        runBlocking {
+            // Giovanni Zarrella's Tempodrom blurb names his producer, "Bob Rock", and would tag the night Rock.
+            val night = persistEvent("tempodrom:zarrella", title = "Giovanni Zarrella")
+            val act = listOf("Giovanni Zarrella" to ArtistRole.HEADLINER)
+            val withText = { event: EventEntity -> scraped(event, act).copy(genreText = "Produziert von Bob Rock, der mit Rockgrößen arbeitete.") }
+            associationSyncService.resolveAndSyncAssociations(listOf(night), listOf(withText(night)))
+            tagsOf(night) shouldBe mapOf("Rock" to GenreTagOrigin.DESCRIPTION.name)
+
+            readGenres("Giovanni Zarrella", "Q37073")
+            associationSyncService.resolveAndSyncAssociations(listOf(night), listOf(withText(night)))
+
+            tagsOf(night) shouldBe mapOf("Pop" to GenreTagOrigin.WIKIDATA.name)
         }
     }
 

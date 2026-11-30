@@ -131,6 +131,18 @@ class TempodromDetailPageScraperTest {
     }
 
     @Test
+    fun `carries the Beschreibung as text read for genres, and stores no description`() {
+        // Event 15947, Angus & Julia Stone, had no genre tag (#5790).
+        val blurb = "Die australischen Geschwister machen seit rund zwei Jahrzehnten zusammen Musik. Ihr Indie-Folk lebt von ihren Stimmfarben."
+
+        val event = scraper.enrich(listingRow, descriptionPage(blurb))
+
+        event.genreText shouldBe blurb
+        event.description shouldBe listingRow.description
+        scraper.enrich(listingRow, Jsoup.parse("<p>No accordion</p>")).genreText shouldBe null
+    }
+
+    @Test
     fun `keeps a fallback CONCERT whose only comedy is the promoter's name`() {
         // Abishek Kumar's page credits "The Comedy Cornershop" and its blurb names no comedy.
         val row = fallbackRow("Abishek Kumar", "Abishek wants to Enjoy Life! - Europe/UK tour 2026")

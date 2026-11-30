@@ -128,6 +128,11 @@ data class ScrapedEvent(
      */
     val storedRunId: String? = null,
     /**
+     * Text the derivation reads for genre words when the source's description is not stored (#5790). Never stored, logged or served:
+     * only the genres the vocabulary finds in it are.
+     */
+    val genreText: String? = null,
+    /**
      * The venue's language for all its shows ([VenueLimitations.houseLanguage]), set by the import,
      * not the scraper. Stored only where the event's own text names no language (#2584).
      */

@@ -46,12 +46,15 @@ import java.time.format.DateTimeFormatter
  * @see <a href="https://www.tempodrom.de/event/jill_scott_2026-10-06_20/">A Tempodrom event page</a>
  */
 class TempodromDetailPageScraper {
-    /** [event] with every field the page adds: the promoter, the comedy type, a tribute band, a featured act, a run's start, then a move. */
+    /**
+     * [event] with every field the page adds: the promoter, the comedy type, a tribute band, a featured act, a run's start, a move,
+     * then the text read for genres.
+     */
     fun enrich(
         event: ScrapedEvent,
         document: Document
     ): ScrapedEvent =
-        listOf(::addPromoter, ::addComedyType, ::addTributeBand, ::addFeaturedAct, ::addScheduleStart, ::addRelocation)
+        listOf(::addPromoter, ::addComedyType, ::addTributeBand, ::addFeaturedAct, ::addScheduleStart, ::addRelocation, ::addGenreText)
             .fold(event) { enriched, step -> step(enriched, document) }
 
     /**
@@ -170,6 +173,12 @@ class TempodromDetailPageScraper {
             event
         }
     }
+
+    /** [event] carrying the Beschreibung as [ScrapedEvent.genreText], so its style words give genres while the text stays unstored (#5790). */
+    fun addGenreText(
+        event: ScrapedEvent,
+        document: Document
+    ): ScrapedEvent = description(document)?.let { event.copy(genreText = it) } ?: event
 
     /** The text of the region the "Beschreibung" button opens, or `null` when the page has none. */
     private fun description(document: Document): String? = document.disclosurePanel(ACCORDION_BUTTON, DESCRIPTION_LABEL)?.text()
