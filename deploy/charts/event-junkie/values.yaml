@@ -123,7 +123,8 @@ bff:
 importer:
   # importer.replicaCount is pinned to 1 by values.schema.json — an ADR-008 correctness constraint:
   # two schedulers means two concurrent imports of one source, and the `RUNNING` check has no lock.
-  # Raising it needs `SELECT … FOR UPDATE SKIP LOCKED` first.
+  # Raising it needs `SELECT … FOR UPDATE SKIP LOCKED` first. The image work lock (`ImageWorkLock`, #5714) is in-process
+  # too: a second pod would run its image cache pass while the other pod sweeps the same objects.
   replicaCount: 1
   image:
     repository: "enorm-labs/event-junkie/importer"
