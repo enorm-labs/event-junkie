@@ -43,7 +43,7 @@
 # and `trivy image <ref> --severity CRITICAL,HIGH --ignore-unfixed --ignorefile /dev/null`, both
 # on `--platform linux/amd64`: Alpine builds each architecture separately, which is how #1118
 # verified clean and changed nothing.
-FROM ghcr.io/nginx/nginx-unprivileged:1.31-alpine@sha256:86628f2c9eaa5e84e3b98d25e26563c4a4f9b0ead9cf5656da4731d86e0621de
+FROM ghcr.io/nginx/nginx-unprivileged:1.31-alpine@sha256:2f67b750ab262c5821e067286dd0dc1adaee0ee8418fbe4956e751ac614b668a
 
 ARG VERSION=unspecified
 ARG REVISION=unknown
@@ -54,21 +54,6 @@ LABEL org.opencontainers.image.source="https://github.com/enorm-labs/event-junki
       org.opencontainers.image.licenses="BUSL-1.1" \
       org.opencontainers.image.version="${VERSION}" \
       org.opencontainers.image.revision="${REVISION}"
-
-# A base-image CVE fix that has not arrived upstream: six HIGH findings in libxml2 — arbitrary code
-# execution in xmlcatalog (CVE-2026-11979), heap- and stack-based buffer overflows (CVE-2026-86138,
-# CVE-2026-86140, CVE-2026-86142) and integer overflows (CVE-2026-86139, CVE-2026-86143). Alpine
-# 3.24 ships the fixes in `libxml2 2.13.9-r5` for both x86_64 and aarch64, but the pinned base still
-# carries 2.13.9-r3. A digest bump was not available — `1.31-alpine` already resolves to the digest
-# above, so Dependabot has nothing to propose. This is what blocks `release.yml` at *Scan the
-# images*, and a fixable finding is fixed rather than waived (#5584).
-#
-# Delete this once the base ships 2.13.9-r5 or later: an upgrade kept past its purpose hides that
-# the base has caught up and quietly becomes the thing choosing the version. Check with
-# `docker run --rm --entrypoint sh <ref> -c 'apk list --installed | grep -E "^libxml2"'` on the
-# pinned digest. `USER 0` (root) because apk needs write access; the final `USER` below is unaffected.
-USER 0
-RUN apk upgrade --no-cache libxml2
 
 # Config first, bundle second, so the config layer stays cached.
 COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
