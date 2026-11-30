@@ -31,7 +31,7 @@ and the importers already there.
    `curl -sSL -A 'EventJunkie/1.0 (+https://github.com/enorm-labs/event-junkie)' '<url>' -o events-importer/src/test/resources/scraper/<venue>/<venue>-overview.html`.
    Then run `scripts/mask-fixture-contacts.py`: a saved page carries the venue's e-mail addresses, and a fixture never does (AGENTS.md § Privacy).
    **A 403 from `curl` is not a blocked source.** Cloudflare refuses curl by its fingerprint, whatever the User-Agent, and still serves the importer's JDK
-   client (`maaya.de`: curl 403, JDK 200). Fetch once with `java.net.http.HttpClient` and the same User-Agent before calling a source blocked.
+   client. Fetch once with `java.net.http.HttpClient` and the same User-Agent before calling a source blocked.
 4. **Classify**: JSON / API → `ApiClient.fetchJson` + a pure JSON scraper; JSON-LD → `HtmlFetcher`, read with `jsonLdEvents()` and the `schema*` readers;
    server-rendered HTML → Jsoup; **JS-rendered with no API → stop and flag** (Playwright is not in the project, ADR-007 §3, and adding it is a separate decision).
 5. **Page pattern**: single page, list+detail or paginated. **First page only** (ADR-007 § Pagination); a venue that truly needs more loops inside

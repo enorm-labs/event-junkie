@@ -245,8 +245,10 @@ while its IPv4 host refused the TLS handshake (#5366). Then one verdict per sour
 - **Enabled, 4 days or fewer**: KNOWN, naming its issue. It can still recover on its own.
 - **Disabled, and the page still matches the error**: KNOWN, naming its issue. A disabled source publishes no gauge, so this line is the only
   watch on its site.
-- **Disabled, and the cause is gone**, such as the `#events` section back for MAAYA, or `giri` completing the IPv4 handshake: ACT, "re-enable
-  `<slug>` and force an import", with the commands from its issue. A page that changed, but not to a programme, is one line under Data.
+- **Disabled, and the cause is gone**, such as a programme back on a venue's site, or `giri` completing the IPv4 handshake: ACT, "re-enable
+  `<slug>` and force an import", with the commands from its issue. A page that changed, but not to a programme, is one line under Data. A
+  returned anchor is not a returned layout: MAAYA's `#events` id came back on a rebuilt site the scraper could not read (#4175). Check the
+  scraper's selectors before calling the cause gone.
 
 A source disabled on purpose, such as a takedown, keeps its last status and does not appear.
 

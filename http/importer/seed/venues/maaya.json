@@ -18,7 +18,7 @@
     "sources": [
         {
             "name": "MAAYA",
-            "url": "https://maaya.de/",
+            "url": "https://maaya.de/wp-json/tribe/events/v1/events",
             "sourceType": "MAAYA",
             "enabled": true,
             "importIntervalMinutes": 1440,

@@ -149,7 +149,7 @@ fetch, counted against `--sample`, and say the URL came from the tree. The only 
 A `403` or `429` ends fetching from that host for the run; no other path or header. A `404` is a finding: often a cancellation the importer has not seen.
 
 **Fetch a host that refuses curl the way the importer does.** Some hosts sit behind a bot rule that answers curl with `403` and serves the JVM, and the
-scraper's KDoc says so. Today that is `maaya.de` (`MaayaWebsiteImporter`). For those, from the first request, use the same User-Agent through the JVM client:
+scraper's KDoc says so. For those, from the first request, use the same User-Agent through the JVM client:
 
 ```sh
 scripts/jdk-fetch.sh "$SOURCE_URL" "temp/source-<slug>.html"    # prints the status

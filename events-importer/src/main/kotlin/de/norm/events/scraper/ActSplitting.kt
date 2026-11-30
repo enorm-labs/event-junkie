@@ -87,7 +87,9 @@ private val KNOWN_SINGLE_ACTS: Set<String> =
         // A Finnish soul duo Huxleys bills as the support (event 15409).
         "pratt & moody",
         // A folk and chanson duo ART Stalker bills as its whole title with a padded `+` (event 15507).
-        "diotima + david"
+        "diotima + david",
+        // A Brazilian rap duo of twin sisters MAAYA bills as `Tasha and Tracie` (#4175).
+        "tasha & tracie"
     )
 
 /**

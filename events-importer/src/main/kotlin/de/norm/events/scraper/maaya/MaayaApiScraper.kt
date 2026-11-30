@@ -1,0 +1,92 @@
+package de.norm.events.scraper.maaya
+
+import de.norm.events.event.EventType
+import de.norm.events.scraper.EventSource
+import de.norm.events.scraper.ScrapedEvent
+import de.norm.events.scraper.TecPage
+import de.norm.events.scraper.buildArtistsForEventType
+import de.norm.events.scraper.cleanEventTitle
+import de.norm.events.scraper.detectFree
+import de.norm.events.scraper.inferUnmarkedTitleType
+import de.norm.events.scraper.parseTecPage
+import de.norm.events.scraper.stringOrNull
+import de.norm.events.scraper.tecCostAmounts
+import de.norm.events.scraper.tecDateTime
+import de.norm.events.scraper.tecDescription
+import de.norm.events.scraper.tecFromPrice
+import de.norm.events.scraper.tecImageUrl
+import de.norm.events.scraper.tecSourceId
+import de.norm.events.scraper.tecTermNames
+import de.norm.events.scraper.tecText
+import io.github.oshai.kotlinlogging.KotlinLogging
+import tools.jackson.databind.JsonNode
+
+/**
+ * Pure JSON parser for MAAYA Berlin's **The Events Calendar** REST API; the page shape and the field readers are [parseTecPage]'s.
+ *
+ * - **The category types the night**, and an event can carry several: `concert` wins over `party`, which wins over
+ * `culture-community`. A night filed only under `culture-community` (a market, a festival day) is typed from its title.
+ * - **Artists are minted only for a concert.** Party titles are series names ("Shattaland with DJ Limitlezz"), and a
+ * concert's title is its act. The house's older billing, "CONCERT JIZZLE", also makes a concert of the rest of the title.
+ * - **No event names an organizer or a venue**, and `cost` is empty; `website` is the ticket shop.
+ */
+class MaayaApiScraper {
+    private val logger = KotlinLogging.logger {}
+
+    fun scrapePage(json: String): TecPage = parseTecPage(json, EventSource.MAAYA, ::toScrapedEvent)
+
+    private fun toScrapedEvent(event: JsonNode): ScrapedEvent? {
+        val slug = event.stringOrNull("slug") ?: return null
+        val start = event.tecDateTime("start_date") ?: return null
+        val cleanedTitle = event.tecText("title")?.let(::cleanEventTitle)
+        val title = cleanedTitle?.text
+        if (title.isNullOrBlank()) {
+            logger.warn { "MAAYA event '$slug' has no title, skipping" }
+            return null
+        }
+        val concertAct = CONCERT_PREFIX.find(title)?.groupValues?.get(1)
+        val categoryType = CATEGORY_TYPES.entries.firstOrNull { (category, _) -> category in categories(event) }?.value
+        val eventType = if (concertAct != null) EventType.CONCERT.name else categoryType ?: inferUnmarkedTitleType(title)
+        val end = event.tecDateTime("end_date")?.takeIf { it.isAfter(start) }
+        val price = tecFromPrice(event.tecCostAmounts())
+
+        return ScrapedEvent(
+            title = title,
+            description = event.tecDescription(),
+            eventType = eventType,
+            typeIsFallback = concertAct == null && categoryType == null,
+            eventDate = start.toLocalDate(),
+            startTime = start.toLocalTime(),
+            endDate = end?.toLocalDate(),
+            endTime = end?.toLocalTime(),
+            imageUrl = event.tecImageUrl(),
+            sourceUrl = event.stringOrNull("url") ?: return null,
+            sourceId = event.tecSourceId(EventSource.MAAYA, slug),
+            ticketUrl = event.stringOrNull("website")?.takeIf { it.startsWith("http") },
+            pricePresale = price,
+            free = detectFree(pricePresale = price, title = title),
+            soldOut = cleanedTitle.soldOut,
+            artists =
+                if (eventType == EventType.CONCERT.name) {
+                    buildArtistsForEventType(concertAct ?: title, subtitle = null, eventType = eventType)
+                } else {
+                    emptyList()
+                }
+        )
+    }
+
+    /** The category names, lower-cased; the API's `name` and `slug` agree here. */
+    private fun categories(event: JsonNode): Set<String> = event.tecTermNames("categories").map { it.lowercase() }.toSet()
+
+    private companion object {
+        /** Checked in this order, so a concert that is also a party stays a concert. */
+        val CATEGORY_TYPES =
+            linkedMapOf(
+                "concert" to EventType.CONCERT.name,
+                "party" to EventType.PARTY.name
+            )
+
+        /** The venue's concert billing, "CONCERT JIZZLE" or "Konzert: Agnes Nunes"; the group is the act. */
+        val CONCERT_PREFIX = Regex("""^(?:concert|konzert)\s*:?\s+(\S.*)$""", RegexOption.IGNORE_CASE)
+    }
+}

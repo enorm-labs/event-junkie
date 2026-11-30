@@ -136,7 +136,7 @@ schema change.
 | Liquidrom                        | https://www.liquidrom-berlin.de/de/events.php                            | Other        | DJ Sound Sessions + DOME 36 specials; one per show        |
 | Loge                             | https://www.loge-berlin.org/                                             | Club         | Wix; tickets on-site; support via "+" in title            |
 | L.U.X                            | https://www.lux-berlin.net/                                              | Bar          | Static home page; year from weekday; date is the ID       |
-| MAAYA                            | https://maaya.de/                                                        | Club         | Elementor home page; year-less dates; `pm` half real      |
+| MAAYA                            | https://maaya.de/                                                        | Club         | TEC REST API; categories type the night                   |
 | Madame Claude                    | https://madameclaude.de/                                                 | Bar          | WordPress `event` REST API (ACF)                          |
 | Mad Monkey Room                  | https://t.rausgegangen.de/tickets/shop/mad-monkey-2                      | Comedy Club  | rausgegangen shop list; start and price, no text          |
 | Marmorbar                        | https://www.marmorbar.com/en/event-list                                  | Bar          | Wix warmup JSON; fee-free price from event page           |
@@ -274,7 +274,7 @@ test fixtures supply most of the "one field" rows, because a listing page usuall
   that one description holds both languages, with a marker between them.
 - **Evidence** is the page that shows the second language. A _captured page_ is a fixture that the scraper tests read.
 
-66 sources have a second language, 120 have none, and 4 are unknown. Fourteen translate the event text on a second page.
+66 sources have a second language, 123 have none, and 3 are unknown. Fourteen translate the event text on a second page.
 Twelve put both languages in one field.
 
 The importer cuts the description of every source at its marker (`withBilingualDescriptionSplit`). It does this before
@@ -393,7 +393,7 @@ the upsert stores none.
 | Liquidrom                        | Yes             | `/en/` path                                          | Translated         | https://www.liquidrom-berlin.de/en/events.php                                                                                      |
 | Loge                             | Yes             | `/en` path, `hreflang`                               | Unknown            | https://www.loge-berlin.org/en                                                                                                     |
 | L.U.X                            | No              | —                                                    | —                  |                                                                                                                                    |
-| MAAYA                            | Unknown         | The page sent a bot challenge (403)                  | —                  |                                                                                                                                    |
+| MAAYA                            | No              | —                                                    | —                  |                                                                                                                                    |
 | Madame Claude                    | No              | —                                                    | —                  |                                                                                                                                    |
 | Mad Monkey Room                  | No              | —                                                    | —                  |                                                                                                                                    |
 | Marmorbar                        | Yes             | `/en/` path, `hreflang`                              | Not on the listing | https://www.marmorbar.com/en/event-list                                                                                            |
