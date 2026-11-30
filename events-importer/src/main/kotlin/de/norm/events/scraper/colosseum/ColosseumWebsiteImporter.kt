@@ -85,8 +85,9 @@ val COLOSSEUM_LIMITATIONS =
         AcceptedLimitation(LimitedAspect.GENRE, "the house names no musical style anywhere", verified = "2026-08-25"),
         AcceptedLimitation(
             LimitedAspect.ARTISTS,
-            "a title is as often an event name as a performer's, so only a special guest, a talk's guest and host or a LIVE MUSIK list bills acts",
-            verified = "2026-11-28"
+            "a title is as often an event name as a performer's, so only a special guest, a talk's guest and host, a LIVE MUSIK list " +
+                "or a subtitle that opens with the title bills acts",
+            verified = "2026-11-30"
         ),
         AcceptedLimitation(LimitedAspect.PRICE, "an event sold through Eventim, Dice or its promoter prints no figure", verified = "2026-10-13"),
         AcceptedLimitation(LimitedAspect.PROMOTERS, "the venue presents every night itself", verified = "2026-10-13")

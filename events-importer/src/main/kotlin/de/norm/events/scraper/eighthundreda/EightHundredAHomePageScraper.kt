@@ -6,6 +6,7 @@ import de.norm.events.scraper.SCRAPER_JSON
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.blankToNull
+import de.norm.events.scraper.collapseBlankLines
 import de.norm.events.scraper.isNonArtistName
 import de.norm.events.scraper.mapSkippingFailures
 import de.norm.events.scraper.parseOffsetToBerlin
@@ -71,11 +72,18 @@ class EightHundredAHomePageScraper {
         val doors = row.stringOrNull("doors_open_at").parseOffsetToBerlin()?.takeIf { timed && it.isBefore(start) }
         val donation = row.path("is_donation_based").asBoolean(false)
         val slug = row.stringOrNull("share_slug") ?: return null
+        // The editor stores a paragraph break as a run of empty lines (event 15888); both languages are cut alike before they compare.
+        val description = row.stringOrNull("description_en")?.collapseBlankLines()?.blankToNull()
         return ScrapedEvent(
             title = title,
             subtitle = row.stringOrNull("subtitle_en")?.takeUnless { it.equals(title, ignoreCase = true) },
-            description = row.stringOrNull("description_en"),
-            descriptionAlt = row.stringOrNull("description_de")?.takeUnless { it == row.stringOrNull("description_en") },
+            description = description,
+            descriptionAlt =
+                row
+                    .stringOrNull("description_de")
+                    ?.collapseBlankLines()
+                    ?.blankToNull()
+                    ?.takeUnless { it == description },
             eventType = TYPES[category] ?: EventType.OTHER.name,
             typeIsFallback = category !in TYPES,
             eventDate = start.toLocalDate(),

@@ -312,3 +312,8 @@ fun Element.ogImageUrl(): String? = attrAt("meta[property=og:image]", "content")
 fun String.withoutThumbnailSize(): String = replace(THUMBNAIL_SIZE_SUFFIX, "")
 
 private val THUMBNAIL_SIZE_SUFFIX = Regex("""-\d+x\d+(?=\.\w+$)""")
+
+/** This text with every run of two or more blank lines cut to one, trimmed. A line of only spaces counts as blank (event 14614). */
+fun String.collapseBlankLines(): String = replace(BLANK_LINE_RUN, "\n\n").trim()
+
+private val BLANK_LINE_RUN = Regex("""\n(?:[ \t\u00A0]*\n){2,}""")

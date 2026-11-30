@@ -55,6 +55,15 @@ class TitleCrewsTest {
     }
 
     @Test
+    fun `a label night title names its label`() {
+        labelNightCrew("Harmony Label Night", setOf("OHM")) shouldBe listOf("Harmony")
+        labelNightCrew("012 Label Night", setOf("OHM")) shouldBe listOf("012")
+        labelNightCrew("HANDS LABEL NIGHT BERLIN 2027", setOf("OHM")) shouldBe listOf("HANDS")
+        labelNightCrew("Label Night", setOf("OHM")).shouldBeEmpty()
+        labelNightCrew("Harmony Night", setOf("OHM")).shouldBeEmpty()
+    }
+
+    @Test
     fun `withTitleCrews credits the crew, drops one the line-up bills, and keeps a credit the source printed`() {
         val night = scrapedEvent("Black.Is & Moses Joses invites…", listOf("Moses Joses", "Kerosene"))
         night.withTitleCrews(setOf("Renate")).promoters shouldBe listOf("Black.Is")

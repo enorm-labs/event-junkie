@@ -14,6 +14,7 @@ import de.norm.events.scraper.colosseum.ColosseumOverviewPageScraper.Companion.C
 import de.norm.events.scraper.colosseum.ColosseumOverviewPageScraper.Companion.VENUE_FORMATS
 import de.norm.events.scraper.extractSupportFromSubtitle
 import de.norm.events.scraper.inferUnmarkedTitleType
+import de.norm.events.scraper.isNonArtistName
 import de.norm.events.scraper.isWixCheckoutOpen
 import de.norm.events.scraper.mapWixEventStatus
 import de.norm.events.scraper.parseListing
@@ -45,9 +46,9 @@ import tools.jackson.databind.JsonNode
  * itself sells the tickets ([WIX_REGISTRATION_TICKETS]). The ticket URL is the external shop,
  * or the event's own page, where an open Wix sale has its checkout.
  *
- * [buildArtistList] bills a title only when it names a `with special guest` (event 12025): a
- * Colosseum title is as often an event name ("Investment", "Das Betreute Singen September") as
- * a performer's, so minting every title as a headliner would create artists that are not people.
+ * [buildArtistList] bills a title only when it names a `with special guest` (event 12025): a Colosseum title is as often an event
+ * name ("Investment", "Das Betreute Singen September") as a performer's, so minting every title would create artists that are not
+ * people. A subtitle that opens with the title uses it as a name, so that title bills one act ([subtitleAct]).
  *
  * Typing: [VENUE_FORMATS] first, then a sing-along named in the title ([SING_ALONG_TITLE]), then
  * [inferUnmarkedTitleType] over title and subtitle with [CINEMA_AS_PLACE] removed, else `OTHER` —
@@ -132,8 +133,23 @@ class ColosseumOverviewPageScraper {
             artists =
                 hostedTalkBill(title, subtitle)
                     ?: titleGuestBill(title)?.let { (acts, guest) -> buildArtistList(acts, listOf(guest)) }
-                    ?: buildArtistList(title, extractSupportFromSubtitle(subtitle))
+                    ?: buildArtistList(title, extractSupportFromSubtitle(subtitle)).ifEmpty { subtitleAct(title, subtitle) }
         )
+    }
+
+    /**
+     * The act a subtitle opens with when it repeats the title, `Bombargo kommen nach Berlin …` under `BOMBARGO` (event 15856):
+     * a title the house writes in capitals is a name when the strapline uses it as one. The subtitle's spelling wins.
+     */
+    private fun subtitleAct(
+        title: String,
+        subtitle: String?
+    ): List<ScrapedArtist> {
+        val head = title.trim()
+        val text = subtitle?.trim().orEmpty()
+        val opensWithTitle = text.length > head.length && text.startsWith(head, ignoreCase = true) && !text[head.length].isLetter()
+        val name = text.take(head.length).takeIf { opensWithTitle && !isNonArtistName(it) } ?: return emptyList()
+        return listOf(ScrapedArtist(name = name, role = ArtistRole.HEADLINER, titleDerived = true))
     }
 
     /**

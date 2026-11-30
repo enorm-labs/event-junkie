@@ -16,6 +16,7 @@ import de.norm.events.scraper.WpRestPage
 import de.norm.events.scraper.backToBackParts
 import de.norm.events.scraper.blankToNull
 import de.norm.events.scraper.cleanEventTitle
+import de.norm.events.scraper.collapseBlankLines
 import de.norm.events.scraper.crewPairFromTitle
 import de.norm.events.scraper.dateOrNull
 import de.norm.events.scraper.decodeHtmlEntities
@@ -525,8 +526,7 @@ private fun htmlToPlainText(raw: String): String {
         .wholeText()
         .replace("\r\n", "\n")
         .replace('\r', '\n')
-        .replace(BLANK_LINE_RUN, "\n\n")
-        .trim()
+        .collapseBlankLines()
 }
 
 /**
@@ -595,12 +595,6 @@ private val BULLET_LINE = Regex("""[-–•]\s*(.+)""")
 
 /** A parenthesised note closing a bullet's name. */
 private val TRAILING_PARENTHESIS = Regex("""\s*\([^)]*\)$""")
-
-/**
- * Two or more blank lines in a row, collapsed to one. A line of only spaces counts as blank: LARK's editor separates
- * paragraphs with `\r\n\r\n \r\n\r\n` (event 14614).
- */
-private val BLANK_LINE_RUN = Regex("""\n(?:[ \t\u00A0]*\n){2,}""")
 
 /**
  * The promoters one organiser field credits. The theme writes a list in one field (`Homebound Music, BANDU,

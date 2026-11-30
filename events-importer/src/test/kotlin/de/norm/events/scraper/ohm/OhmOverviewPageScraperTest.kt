@@ -282,6 +282,32 @@ class OhmOverviewPageScraperTest {
         guestNight.artists.map { it.name } shouldBe listOf("Guest Lister")
     }
 
+    @Test
+    fun `drops a special guest, a surprise resident and surprise guests`() {
+        // #5763
+        lineupOf("Ly Sas", "+Special Guest", "Camilla Rae", "Surprise Resident", "Surprise Guests", "Guest Lister") shouldBe
+            listOf("Ly Sas", "Camilla Rae", "Guest Lister")
+    }
+
+    @Test
+    fun `credits the label a label night names as its promoter`() {
+        val html =
+            """
+            <ul class="event-list"><li class="event-item">
+                <div class="event-date"><h2>05/12</h2></div>
+                <div class="event-time">23:00</div>
+                <h2 class="event-title">Harmony Label Night</h2>
+                <div class="event-lineup medium-type">Ayū &amp; BB. angel (LIVE)<br />
+            Blu:sh</div>
+            </li></ul>
+            """.trimIndent()
+
+        val night = OhmOverviewPageScraper(novemberClock).scrape(Jsoup.parse(html, baseUrl), baseUrl).single()
+
+        night.promoters shouldBe listOf("Harmony")
+        night.artists.map { it.name } shouldBe listOf("Ayū", "BB. angel", "Blu:sh")
+    }
+
     /** The day the `ohm-overview-disciplines.html` listing was captured. */
     private val novemberClock: Clock = Clock.fixed(Instant.parse("2026-11-06T12:00:00Z"), ZoneId.of("Europe/Berlin"))
 
