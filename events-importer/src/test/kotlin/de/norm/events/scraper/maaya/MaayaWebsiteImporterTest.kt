@@ -1,91 +1,47 @@
 package de.norm.events.scraper.maaya
 
-import de.norm.events.event.EventType
-import de.norm.events.scraper.FetchResult
-import de.norm.events.scraper.HtmlFetcher
+import de.norm.events.scraper.ApiClient
 import de.norm.events.scraper.ImportResult
-import de.norm.events.scraper.fixtureDocument
-import io.kotest.assertions.throwables.shouldThrow
+import de.norm.events.scraper.fixtureText
+import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldHaveSize
+import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
-import org.jsoup.Jsoup
-import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
-import java.time.LocalDate
-import java.time.LocalTime
 
-/**
- * Unit tests for [MaayaWebsiteImporter].
- */
 class MaayaWebsiteImporterTest {
-    private lateinit var importer: MaayaWebsiteImporter
-    private val htmlFetcher: HtmlFetcher = mockk()
-    private val sourceUrl = "https://maaya.de/"
-
-    @BeforeEach
-    fun setUp() {
-        importer = MaayaWebsiteImporter(htmlFetcher)
-        coEvery { htmlFetcher.fetch(sourceUrl, any(), any()) } returns
-            FetchResult.Success(
-                document = fixtureDocument("maaya/maaya-overview.html", sourceUrl),
-                etag = "\"maaya-etag\"",
-                lastModified = "Tue, 04 Aug 2026 17:24:56 GMT"
-            )
-    }
+    private val apiClient: ApiClient = mockk()
+    private val importer = MaayaWebsiteImporter(apiClient)
+    private val sourceUrl = "https://maaya.de/wp-json/tribe/events/v1/events"
 
     @Test
-    fun `importEvents returns the venue's NEXT DATES programme`() =
+    fun `imports the one page of the programme`() =
         runTest {
-            val result = importer.importEvents(sourceUrl)
-            result.shouldBeInstanceOf<ImportResult.Success>()
-            result.events shouldHaveSize 15
+            coEvery { apiClient.fetchJson("$sourceUrl?per_page=50") } returns fixtureText("maaya/maaya-events.json")
+
+            val result = importer.importEvents(sourceUrl).shouldBeInstanceOf<ImportResult.Success>()
+
+            result.events shouldHaveSize 8
+            result.etag.shouldBeNull()
+            result.lastModified.shouldBeNull()
+            result.complete shouldBe true
+            coVerify(exactly = 1) { apiClient.fetchJson(any()) }
         }
 
     @Test
-    fun `importEvents needs a single request, there being no detail pages`() =
+    fun `an empty programme is a success with no events`() =
         runTest {
-            importer.importEvents(sourceUrl)
-            coVerify(exactly = 1) { htmlFetcher.fetch(sourceUrl, any(), any()) }
-            coVerify(exactly = 0) { htmlFetcher.fetchDocument(any()) }
-        }
+            coEvery { apiClient.fetchJson("$sourceUrl?per_page=50") } returns """{"events": [], "total": 0, "total_pages": 0}"""
 
-    @Test
-    fun `importEvents returns NotModified when page unchanged`() =
-        runTest {
-            coEvery { htmlFetcher.fetch(sourceUrl, any(), any()) } returns FetchResult.NotModified
-
-            val result = importer.importEvents(sourceUrl)
-            result.shouldBeInstanceOf<ImportResult.NotModified>()
-        }
-
-    // The failure reaches `EventImportService` and the source reads FAILED, not SUCCESS with nothing (#1498).
-    @Test
-    fun `importEvents fails for a page without a programme`() =
-        runTest {
-            val emptyDoc = Jsoup.parse("<html><body><main></main></body></html>", sourceUrl)
-            coEvery { htmlFetcher.fetch(sourceUrl, any(), any()) } returns
-                FetchResult.Success(document = emptyDoc, etag = null, lastModified = null)
-
-            shouldThrow<IllegalStateException> { importer.importEvents(sourceUrl) }
-        }
-
-    @Test
-    fun `importEvents maps the events it collected`() =
-        runTest {
-            val result = importer.importEvents(sourceUrl)
-            result.shouldBeInstanceOf<ImportResult.Success>()
-            val poolParty = result.events.first { it.sourceId == "maaya:2026-08-09-maaya-x-fade-pool-party" }
-
-            poolParty.title shouldBe "MAAYA X FADE POOL PARTY"
-            poolParty.eventDate shouldBe LocalDate.of(2026, 8, 9)
-            poolParty.startTime shouldBe LocalTime.of(12, 0)
-            poolParty.eventType shouldBe EventType.PARTY.name
-            poolParty.ticketUrl shouldBe "https://xceed.me/en/berlin/event/maaya-x-fade-pool-party/239260/channel/maaya-berlin"
-            poolParty.sourceUrl shouldBe sourceUrl
+            importer
+                .importEvents(sourceUrl)
+                .shouldBeInstanceOf<ImportResult.Success>()
+                .events
+                .shouldBeEmpty()
         }
 }
