@@ -11,8 +11,10 @@ import de.norm.events.musicbrainz.MusicBrainzUnavailableException
 import de.norm.events.musicbrainz.MusicBrainzVerdict
 import de.norm.events.scraper.isStatusWord
 import io.github.oshai.kotlinlogging.KotlinLogging
+import kotlinx.coroutines.flow.filter
 import org.springframework.stereotype.Service
 import kotlin.time.TimeMark
+import kotlin.time.TimeSource
 
 /**
  * Looks every artist an import billed up in MusicBrainz, and stores the verdict (ADR-031, step B).
@@ -31,6 +33,9 @@ import kotlin.time.TimeMark
  * AMBIGUOUS without a search. AMBIGUOUS keeps it out of the enrichment, which reads EXACT, and out of the Discogs
  * sweep, which reads NONE, so it gets no links either.
  *
+ * **A row MusicBrainz did not answer for waits before it is asked again** (#5766): one tick, then twice as long after
+ * each further failure, up to six hours, and a stored verdict ends the wait. See [LookupBackoff].
+ *
  * **Nothing but the three columns is written.** The name is never rewritten from a verdict, and
  * the head pass — the part before ` - ` or `: ` of a name MusicBrainz did not know — is a log line
  * and a counter for #1145 to read, not a row.
@@ -41,9 +46,11 @@ class MusicBrainzLookupService(
     private val client: MusicBrainzClient,
     private val rejectionStore: MusicBrainzRejectionStore,
     private val properties: MusicBrainzProperties,
-    private val metrics: EnrichmentMetrics
+    private val metrics: EnrichmentMetrics,
+    timeSource: TimeSource = TimeSource.Monotonic
 ) {
     private val logger = KotlinLogging.logger {}
+    private val backoff = LookupBackoff(timeSource)
 
     /**
      * Looks up what this tick owes: the touched rows without a current verdict, then the backfill.
@@ -60,15 +67,20 @@ class MusicBrainzLookupService(
             artistCandidateSlice(
                 touchedArtistIds,
                 limit = properties.maxPerRun,
-                touchedRows = artistRepository::findNeedingMusicBrainzLookup,
-                backfillRows = artistRepository::findUncheckedByMusicBrainz
+                touchedRows = { ids -> artistRepository.findNeedingMusicBrainzLookup(ids).filter { backoff.isDue(it.requiredId()) } },
+                backfillRows = { room ->
+                    artistRepository.findUncheckedByMusicBrainz(room + backoff.waiting).filter { backoff.isDue(it.requiredId()) }
+                }
             )
         return LookupPass.drain("MusicBrainz lookup", candidates, deadline) { artist ->
             try {
                 lookup(artist)
+                backoff.succeeded(artist.requiredId())
                 LookupPass.Row.Stored
             } catch (e: MusicBrainzUnavailableException) {
                 metrics.recordMusicBrainzLookup(STATE_ERROR)
+                val wait = backoff.failed(artist.requiredId())
+                logger.info { "MusicBrainz lookup of artist ${artist.requiredId()} '${artist.name}' waits $wait before its next try" }
                 LookupPass.Row.Failed(e)
             }
         }
