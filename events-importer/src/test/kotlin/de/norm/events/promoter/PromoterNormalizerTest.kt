@@ -371,6 +371,8 @@ class PromoterNormalizerTest {
             canonicalPromoterName("Ibb") shouldBe "IBB Booking"
             canonicalPromoterName("Ox-Fancine") shouldBe "Ox-Fanzine"
             canonicalPromoterName("Radio Bob") shouldBe "RADIO BOB!"
+            // Festsaal's presenter drops one "Label" from the battle-rap league's name.
+            canonicalPromoterName("Dont Let The Label You") shouldBe "Don't Let The Label Label You!"
             canonicalPromoterName("Rockitsessions,") shouldBe "Rockitsessions"
             canonicalPromoterName("TouringTunes Sp. z o. o.") shouldBe "TouringTunes"
             canonicalPromoterName("Rudelsingen - Das Original aus Münster") shouldBe "Rudelsingen"
