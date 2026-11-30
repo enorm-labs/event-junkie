@@ -13,10 +13,11 @@ import org.springframework.stereotype.Component
 /**
  * Website importer for Metropol Berlin's Events-Manager programme.
  *
- * 1. [HtmlFetcher] fetches the unpaginated `/events` listing conditionally (ETag / Last-Modified).
- * 2. [MetropolOverviewPageScraper] discovers every `li.event` row — the only source for the support acts.
- * 3. Each `/event/<iso-date-slug>` page via [MetropolDetailPageScraper] — promoter, subtitle,
- * poster, description, ticket link and the unambiguously labelled times.
+ * 1. [HtmlFetcher] fetches the unpaginated `/events/` listing conditionally (ETag / Last-Modified).
+ * 2. [MetropolOverviewPageScraper] discovers every `li.ev` row — the only source for the category,
+ * and the source of the support acts.
+ * 3. Each `/event/<iso-date-slug>/` page via [MetropolDetailPageScraper] — promoter, subtitle,
+ * poster, description, ticket link, the doors time, and the notice that explains a status badge.
  *
  * @see MetropolOverviewPageScraper for listing parsing (discovery, support acts, fallback).
  * @see MetropolDetailPageScraper for detail parsing (promoter, image, ticket, description).
@@ -34,11 +35,10 @@ class MetropolWebsiteImporter(
 
     /**
      * Merges detail-page data ([primary]) with listing data ([fallback]). The detail page wins on
-     * everything it carries — notably the times, labelled explicitly (`Einlass: … // Beginn: …`)
-     * where the listing implies them by position. The listing is authoritative for the **support
-     * acts**, which the detail `h1` omits, so subtitle and roster are rebuilt: headliner from the
-     * detail title, support acts from the listing, rather than either roster wholesale. A party's
-     * DJs come from the detail text only.
+     * everything it carries — notably the times, where only it has the doors. The listing fills the
+     * type, which the detail page sets only for a party its text names. The roster is rebuilt:
+     * headliner from the detail title, support acts from the listing's support line. A party's DJs
+     * come from the detail text only.
      */
     override fun fillGapsFromOverview(
         primary: ScrapedEvent,
@@ -53,10 +53,10 @@ class MetropolWebsiteImporter(
 val METROPOL_LIMITATIONS =
     VenueLimitations(
         EventSource.METROPOL,
-        AcceptedLimitation(LimitedAspect.PRICE, "the venue prints no figure; tickets are sold through an Eventim link", verified = "2026-10-02"),
+        AcceptedLimitation(LimitedAspect.PRICE, "the venue prints no figure; tickets are sold through a ticket shop's link", verified = "2026-11-30"),
         AcceptedLimitation(
             LimitedAspect.GENRE,
-            "the detail page's TAGS field is empty, and its one category names the event type (Konzert, Party), not a style",
-            verified = "2026-10-02"
+            "the pages carry no style; the listing's one category names the event type (Konzert, Party), not a genre",
+            verified = "2026-11-30"
         )
     )

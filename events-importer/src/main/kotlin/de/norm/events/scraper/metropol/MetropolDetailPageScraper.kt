@@ -2,10 +2,8 @@ package de.norm.events.scraper.metropol
 
 import de.norm.events.event.ArtistRole
 import de.norm.events.event.EventType
-import de.norm.events.scraper.DOORS_LABELS
 import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.ISO_DATE_LENGTH
-import de.norm.events.scraper.START_LABELS
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.UNRESOLVED_EVENT_DATE
@@ -16,37 +14,39 @@ import de.norm.events.scraper.extractEventSlug
 import de.norm.events.scraper.hrefAt
 import de.norm.events.scraper.inferConcertVenueType
 import de.norm.events.scraper.isNonArtistName
-import de.norm.events.scraper.labelledClock
 import de.norm.events.scraper.mapEventType
 import de.norm.events.scraper.parseEventStatus
 import de.norm.events.scraper.parseIsoDate
-import de.norm.events.scraper.parseRelocation
 import de.norm.events.scraper.promoterFromCredit
 import de.norm.events.scraper.splitDjList
 import de.norm.events.scraper.stripRelocationPrefix
 import de.norm.events.scraper.textAt
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.jsoup.nodes.Document
-import java.time.LocalTime
 
 /**
- * Pure HTML parser for Metropol Berlin event detail pages (`/event/<iso-date-slug>`).
+ * Pure HTML parser for Metropol Berlin event detail pages (`/event/<iso-date-slug>/`).
  *
- * One `.em-event-single` block: optional `.alert-red` status badge and `.alert-blue` note, a
- * `.promoter` line (`Trinity Music presents:`), the `h1` headliner, optional `p.tour`
- * subtitle, an `.event-details` box with the rendered date, the `Einlass: 19:00 // Beginn:
- * 20:00` line and the category, an `a.button.ticket` Eventim link, a lazy-loaded poster, and
- * the `.event-text` description.
+ * One `header.ehero`: a `.ehero__promoter` credit (`Trinity Music <span>presents</span>`), the
+ * `h1.ehero__title` headliner, an optional `.ehero__tour` subtitle and `.ehero__support` line, a
+ * `time.ehero__date[datetime]`, a `dl.ehero__times` of `Einlass` / `Beginn` pairs, an optional
+ * `.ev__badge` (`Verlegt`, `Verschoben`) and a `.ehero__media img` poster. Below it, an optional
+ * `.notice` that explains the badge, an `.einfo__actions a.btn` ticket link and the `.ebody__text`
+ * description. The page's `Demnächst` list repeats overview rows, so every selector is scoped.
  *
- * A page whose category is empty is typed from its title, the house being a concert hall: `Fest` is
- * a festival (event 14868). A text line `Mit den DJs <names>` makes it a party of those DJs (event 14867).
+ * The page carries no category, so its type is a party only when the text says so (#3415, event
+ * 14867); otherwise the overview's category fills the gap.
  *
- * Primary for everything except the support acts, which only the overview's `small.support`
- * line carries (see [MetropolWebsiteImporter.fillGapsFromOverview]).
+ * The notice is the status note: `vom Columbia Theater ins Metropol verlegt` and `vom 02.10.26 auf
+ * den 10.09.27 verschoben` sit on the row the show moved to, and `resolveRelocation` and
+ * `resolvePostponement` decide which end this row is (#1551, #2206).
  *
- * @see MetropolOverviewPageScraper for the listing parser (discovery, support acts, fallback).
+ * Primary for everything except the category and the support acts, which the importer takes from
+ * the overview (see [MetropolWebsiteImporter.fillGapsFromOverview]).
+ *
+ * @see MetropolOverviewPageScraper for the listing parser (discovery, category, support acts, fallback).
  * @see MetropolWebsiteImporter for the HTTP fetch orchestrator.
- * @see <a href="https://metropol-berlin.de/event/2026-09-05-mucco">Example detail page</a>
+ * @see <a href="https://metropol-berlin.de/event/2027-02-05-spite-emmure/">Example detail page</a>
  */
 class MetropolDetailPageScraper {
     private val logger = KotlinLogging.logger {}
@@ -60,90 +60,68 @@ class MetropolDetailPageScraper {
         document: Document,
         sourceUrl: String
     ): ScrapedEvent? {
-        val rawTitle = document.textAt(".em-event-single h1") ?: document.textAt("h1")
+        val rawTitle = document.textAt("h1.ehero__title") ?: document.textAt("h1")
         if (rawTitle == null) {
             logger.warn { "Metropol detail page has no title, skipping" }
             return null
         }
         val slug = extractEventSlug(sourceUrl, "/event/")
-        val timeLine = document.textAt(".event-details .time")
-        val description = document.selectFirst(".event-text")?.descriptionText()
-        val relocationNote = parseRelocationNote(document)
+        val times = parseTimes(document)
+        val description = document.selectFirst(".ebody__text")?.descriptionText()
         val title = cleanEventTitle(stripRelocationPrefix(rawTitle)).text
-        val subtitle = document.textAt(".event-info p.tour")
-        val eventType = metropolEventType(document.textAt(".event-details ul.event-categories"), title, subtitle, description)
+        val eventType = metropolDetailEventType(description)
 
         return ScrapedEvent(
             title = title,
-            subtitle = subtitle,
+            subtitle = document.textAt(".ehero__tour"),
             description = description,
             eventType = eventType,
-            // The slug's ISO prefix is the canonical date; the sentinel lets the overview's rendered
-            // German date backstop it via fillGapsFromOverview.
-            eventDate = parseIsoDate(slug.take(ISO_DATE_LENGTH)) ?: UNRESOLVED_EVENT_DATE,
-            doorsTime = labelledClock(timeLine, DOORS_LABELS)?.takeUnless { it == LocalTime.MIDNIGHT },
-            startTime = labelledClock(timeLine, START_LABELS)?.takeUnless { it == LocalTime.MIDNIGHT },
-            imageUrl = parsePosterUrl(document),
+            eventDate =
+                parseIsoDate(slug.take(ISO_DATE_LENGTH))
+                    ?: document.attrAt("time.ehero__date[datetime]", "datetime")?.take(ISO_DATE_LENGTH)?.let(::parseIsoDate)
+                    ?: UNRESOLVED_EVENT_DATE,
+            doorsTime = parseMetropolTime(times[DOORS_LABEL]),
+            startTime = parseMetropolTime(times[START_LABEL]),
+            imageUrl = document.attrAt(".ehero__media img[src]", "src")?.takeIf { it.startsWith("http") },
             sourceUrl = sourceUrl,
             sourceId = "${EventSource.METROPOL.sourceIdPrefix}$slug",
-            ticketUrl = document.hrefAt("a.button.ticket"),
+            ticketUrl = document.hrefAt(".einfo__actions a.btn"),
             soldOut = cleanEventTitle(rawTitle).soldOut,
-            status = parseEventStatus("${document.textAt(".alert-red").orEmpty()} $rawTitle ${relocationNote.orEmpty()}"),
-            statusNote = relocationNote ?: rawTitle,
-            promoters = listOfNotNull(parsePromoter(document)),
+            status = parseEventStatus("${document.textAt(".ehero .ev__badge").orEmpty()} $rawTitle"),
+            statusNote = document.textAt(".notice p") ?: rawTitle,
+            promoters = listOfNotNull(promoterFromCredit(document.textAt(".ehero__promoter"))?.takeUnless { HOUSE_CREDIT.matches(it) }),
             artists = if (eventType == EventType.PARTY.name) metropolDjs(description) else emptyList()
         )
     }
 
-    /**
-     * The `.alert-blue` note when it names a house a show moved from or to, or `null`.
-     *
-     * The note sits on both ends of a move — "vom Metropol ins Huxleys verlegt" and "vom Gretchen ins
-     * Metropol verlegt" alike — so it only marks the row `RELOCATED`, and `resolveRelocation` decides
-     * the direction against the row's own venue (#1551). A note without a house, such as a
-     * cancellation's ticket advice, is left to the `.alert-red` badge.
-     */
-    private fun parseRelocationNote(document: Document): String? =
-        document.textAt(".alert-blue")?.takeIf { note -> parseRelocation(note)?.let { it.from != null || it.to != null } == true }
-
-    /**
-     * The promoter from the `.promoter` line minus the `"… presents:"` suffix (`"Trinity Music
-     * presents:"` → `"Trinity Music"`); `null` when absent or nothing but the suffix.
-     */
-    private fun parsePromoter(document: Document): String? =
-        document
-            .textAt(".event-info .promoter")
-            .let(::promoterFromCredit)
-
-    /**
-     * The poster URL from the desktop `.event-image` thumbnail. The theme lazy-loads: `src` is a
-     * base64 placeholder and the real URL is in `data-src` — the shared `imgSrcAt` would reject the
-     * placeholder as non-absolute and return `null`. Falls back to the `<noscript>` copy's plain `src`.
-     */
-    private fun parsePosterUrl(document: Document): String? =
-        (
-            document.attrAt(".event-image a.thumbnail img[data-src]", "data-src")
-                ?: document.attrAt(".event-image noscript img", "src")
-        )?.takeIf { it.startsWith("http") }
+    /** The `dl.ehero__times` pairs, keyed by the lower-cased `dt` label: `einlass` → `17:00`. */
+    private fun parseTimes(document: Document): Map<String, String> =
+        document.select("dl.ehero__times dt").associate { dt ->
+            dt.text().trim().lowercase() to dt.nextElementSibling()?.text().orEmpty()
+        }
 }
 
 /**
- * The category's type, unless the text calls the night a party format: PARTY101 is filed under
- * `Konzert`, and its blurb says `Throwback-Party` and `Partyformat` (#3415). A party mints no act.
- * An empty category is a party when the text bills DJs, otherwise the title's cue or a concert.
+ * The type the detail text alone gives: a party when the blurb calls the night a party format, as
+ * PARTY101's `Throwback-Party` under `Konzert` (#3415), or bills DJs (event 14867); otherwise `null`.
+ */
+internal fun metropolDetailEventType(description: String?): String? =
+    when {
+        description != null && PARTY_FORMAT.containsMatchIn(description) -> EventType.PARTY.name
+        metropolDjs(description).isNotEmpty() -> EventType.PARTY.name
+        else -> null
+    }
+
+/**
+ * The overview's type from its [category]. An empty category is the title's cue or a concert, the
+ * house being a concert hall: `Fest` is a festival (event 14868). The detail page's
+ * [metropolDetailEventType] overrides it.
  */
 internal fun metropolEventType(
     category: String?,
     title: String,
-    subtitle: String?,
-    description: String?
-): String? =
-    when {
-        description != null && PARTY_FORMAT.containsMatchIn(description) -> EventType.PARTY.name
-        !category.isNullOrBlank() -> mapEventType(category)
-        metropolDjs(description).isNotEmpty() -> EventType.PARTY.name
-        else -> inferConcertVenueType(title, subtitle, FESTIVAL_KEYWORDS)
-    }
+    subtitle: String?
+): String? = if (!category.isNullOrBlank()) mapEventType(category) else inferConcertVenueType(title, subtitle, FESTIVAL_KEYWORDS)
 
 /** The DJs a text line `Mit den DJs Stern von Avalon und ITZY` bills, in order. */
 private fun metropolDjs(description: String?): List<ScrapedArtist> =
@@ -165,3 +143,13 @@ private val FESTIVAL_KEYWORDS = mapOf("fest" to EventType.FESTIVAL.name)
 
 /** A line `Mit den DJs <names>` or `Mit DJ <name>`. */
 private val DJ_LINE = Regex("""(?im)^\s*mit\s+(?:den\s+)?DJs?\s+(.+?)\s*$""")
+
+/**
+ * The house crediting its own night, `Metropol Berlin <span>presents</span>` (ABOMINATION). The shared
+ * venue-as-promoter filter compares slugs, and `metropol-berlin` is not the venue's `metropol`.
+ */
+private val HOUSE_CREDIT = Regex("""metropol(?:\s+berlin)?""", RegexOption.IGNORE_CASE)
+
+/** The `dt` labels of `dl.ehero__times`. */
+private const val DOORS_LABEL = "einlass"
+private const val START_LABEL = "beginn"

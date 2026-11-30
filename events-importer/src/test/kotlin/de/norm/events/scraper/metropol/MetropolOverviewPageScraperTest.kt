@@ -7,8 +7,10 @@ import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.fixtureDocument
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldHaveSize
+import io.kotest.matchers.collections.shouldNotContain
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.string.shouldStartWith
 import org.jsoup.Jsoup
 import org.junit.jupiter.api.Test
 import java.time.LocalDate
@@ -17,80 +19,58 @@ import java.time.LocalTime
 /**
  * Unit tests for [MetropolOverviewPageScraper].
  *
- * Parses a static snapshot of Metropol's `/events` listing for deterministic, offline-safe
- * testing without HTTP fetching.
+ * Parses a static snapshot of Metropol's `/events/` listing (2026-11-30) for deterministic,
+ * offline-safe testing without HTTP fetching.
  */
 class MetropolOverviewPageScraperTest {
     private val scraper = MetropolOverviewPageScraper()
-    private val baseUrl = "https://metropol-berlin.de/events"
+    private val baseUrl = "https://metropol-berlin.de/events/"
 
     private val events: List<ScrapedEvent> by lazy {
         scraper.scrape(fixtureDocument("metropol/metropol-overview.html", baseUrl), baseUrl)
     }
 
-    private fun event(sourceId: String): ScrapedEvent = events.first { it.sourceId == sourceId }
+    private fun event(slug: String): ScrapedEvent = events.first { it.sourceId == "metropol:$slug" }
 
     @Test
-    fun `discovers every event row on the listing`() {
+    fun `discovers every event row on the listing but the boxing night`() {
         events shouldHaveSize 41
+        events.map { it.sourceId } shouldNotContain "metropol:2026-12-11-playground-boxing-18-rising-stars"
     }
 
     @Test
     fun `maps a fully populated row`() {
-        val thyArt = event("metropol:2026-08-04-thy-art-is-murder")
-        thyArt.title shouldBe "Thy Art is Murder"
-        thyArt.eventType shouldBe EventType.CONCERT.name
-        thyArt.eventDate shouldBe LocalDate.of(2026, 8, 4)
-        thyArt.startTime shouldBe LocalTime.of(19, 0)
-        thyArt.doorsTime shouldBe LocalTime.of(18, 0)
-        thyArt.sourceUrl shouldBe "https://metropol-berlin.de/event/2026-08-04-thy-art-is-murder"
-        thyArt.status shouldBe EventStatus.SCHEDULED.name
-        thyArt.subtitle shouldBe "Fit For An Autopsy + Sun Eater + Protest The Hero"
+        val zebrahead = event("2026-12-10-zebrahead")
+        zebrahead.title shouldBe "zebrahead"
+        zebrahead.eventType shouldBe EventType.CONCERT.name
+        zebrahead.eventDate shouldBe LocalDate.of(2026, 12, 10)
+        zebrahead.startTime shouldBe LocalTime.of(20, 0)
+        zebrahead.sourceUrl shouldBe "https://metropol-berlin.de/event/2026-12-10-zebrahead/"
+        zebrahead.status shouldBe EventStatus.SCHEDULED.name
+        zebrahead.subtitle shouldBe "SPECIAL GUESTS: Punkrock Factory"
+        zebrahead.ticketUrl!! shouldStartWith "https://www.eventim.de/noapp/event/zebrahead-"
     }
 
     @Test
-    fun `reads the start time from the time element and doors from its nested small`() {
-        // The row renders "20:00 <small>Einlass: 19:00</small>" — the own text is the start.
-        val mucco = event("metropol:2026-09-05-mucco")
-        mucco.startTime shouldBe LocalTime.of(20, 0)
-        mucco.doorsTime shouldBe LocalTime.of(19, 0)
-    }
-
-    @Test
-    fun `keeps the venue's transposed doors and start times as listed`() {
-        // The venue lists "19:00 Einlass: 20:00" here; the shared orderDoorsBeforeStart guard
-        // swaps them at the persistence boundary, so the scraper reports them verbatim.
-        val party101 = event("metropol:2026-09-11-party101")
-        party101.startTime shouldBe LocalTime.of(19, 0)
-        party101.doorsTime shouldBe LocalTime.of(20, 0)
-    }
-
-    @Test
-    fun `drops an unset start time the venue renders as midnight`() {
-        val shadowOfIntent = event("metropol:2026-10-08-shadow-of-intent")
-        shadowOfIntent.startTime.shouldBeNull()
-        shadowOfIntent.doorsTime shouldBe LocalTime.of(18, 0)
+    fun `carries no doors time, which only the detail page lists`() {
+        events.forEach { it.doorsTime.shouldBeNull() }
     }
 
     @Test
     fun `builds the headliner and the plus-joined support acts`() {
-        val thyArt = event("metropol:2026-08-04-thy-art-is-murder")
-        thyArt.artists.map { it.name } shouldBe
-            listOf("Thy Art is Murder", "Fit For An Autopsy", "Sun Eater", "Protest The Hero")
-        thyArt.artists.map { it.role } shouldBe listOf(ArtistRole.HEADLINER, ArtistRole.SUPPORT, ArtistRole.SUPPORT, ArtistRole.SUPPORT)
+        val whitechapel = event("2027-02-20-whitechapel")
+        whitechapel.artists.map { it.name } shouldBe listOf("Whitechapel", "SYLOSIS", "200 STAB WOUNDS", "TRIBAL GAZE")
+        whitechapel.artists.map { it.role } shouldBe listOf(ArtistRole.HEADLINER, ArtistRole.SUPPORT, ArtistRole.SUPPORT, ArtistRole.SUPPORT)
     }
 
     @Test
-    fun `drops the role label the venue prints in front of its support act`() {
-        // `Support: Crag Finn` on the listing minted an artist under the label on thirteen nights (#1678).
-        val mountainGoats = event("metropol:2026-10-11-the-mountain-goats")
-        mountainGoats.artists.map { it.name } shouldBe listOf("The Mountain Goats", "Crag Finn")
-        mountainGoats.artists.map { it.role } shouldBe listOf(ArtistRole.HEADLINER, ArtistRole.SUPPORT)
+    fun `drops the label the venue prints in front of its support act`() {
+        event("2026-12-10-zebrahead").artists.map { it.name } shouldBe listOf("zebrahead", "Punkrock Factory")
     }
 
     @Test
     fun `mints the title as the headliner for a support-less concert`() {
-        event("metropol:2026-09-06-khamari").artists.map { it.name } shouldBe listOf("Khamari")
+        event("2026-12-07-blondshell").artists.map { it.name } shouldBe listOf("Blondshell")
     }
 
     @Test
@@ -102,39 +82,32 @@ class MetropolOverviewPageScraperTest {
     }
 
     @Test
-    fun `types the venue's party and derives no artists from its event name`() {
-        val party = event("metropol:2026-11-21-frank-martini-party-of-the-century")
+    fun `types a party night and derives no artists from its name`() {
+        val party = event("2027-01-16-zsongo-x-close-friends")
         party.eventType shouldBe EventType.PARTY.name
         party.artists.shouldBeEmpty()
-        // A party row carries a bare start time and no Einlass line.
-        party.startTime shouldBe LocalTime.of(20, 0)
-        party.doorsTime.shouldBeNull()
+        party.startTime shouldBe LocalTime.of(23, 0)
+        event("2027-01-29-abomination").eventType shouldBe EventType.PARTY.name
     }
 
     @Test
-    fun `marks a cancelled show from its attention badge`() {
-        event("metropol:2026-10-13-loi").status shouldBe EventStatus.CANCELLED.name
+    fun `types an uncategorised Fest a festival, and any other uncategorised row a concert`() {
+        event("2027-01-08-berlin-bowie-fest-2027").eventType shouldBe EventType.FESTIVAL.name
+        event("2027-02-05-spite-emmure").eventType shouldBe EventType.CONCERT.name
     }
 
     @Test
-    fun `strips the relocation prefix and marks a show that moved out of the house`() {
-        val brkn = event("metropol:2026-10-04-brkn")
-        brkn.title shouldBe "BRKN"
-        brkn.status shouldBe EventStatus.RELOCATED.name
-        brkn.artists.map { it.name } shouldBe listOf("BRKN")
-    }
-
-    @Test
-    fun `keeps a show that moved into the house scheduled`() {
-        // Mucco's ".changes" prose also says "verlegt" — but it moved *from* Gretchen *into*
-        // Metropol, so it does take place here and must not be flagged RELOCATED.
-        event("metropol:2026-09-05-mucco").status shouldBe EventStatus.SCHEDULED.name
+    fun `leaves a move or postponement badge to the detail page, which says which end the row is`() {
+        // SPITE / EMMURE moved in, ADÈLA moved out, and the two Verschoben rows are the new dates.
+        listOf("2027-02-05-spite-emmure", "2027-02-02-adela", "2027-09-10-kolja-goldstein", "2027-10-17-kovacs").forEach {
+            event(it).status shouldBe EventStatus.SCHEDULED.name
+        }
     }
 
     @Test
     fun `parses the whole programme into future dates in listing order`() {
-        events.first().eventDate shouldBe LocalDate.of(2026, 8, 4)
-        events.last().eventDate shouldBe LocalDate.of(2027, 3, 14)
+        events.first().eventDate shouldBe LocalDate.of(2026, 12, 2)
+        events.last().eventDate shouldBe LocalDate.of(2027, 12, 18)
         events.map { it.eventDate } shouldBe events.map { it.eventDate }.sorted()
     }
 
@@ -147,39 +120,38 @@ class MetropolOverviewPageScraperTest {
         }
     }
 
-    @Test
-    fun `drops a row filed under a sport category and keeps the concert beside it`() {
-        // The live listing's row for event 14732, 2026-11-18, beside a concert.
-        val document =
-            Jsoup.parse(
-                """
-                <ul class="eventlist">
-                  <li class="event category-571">
-                    <div class="date"><span class="day">11/</span> <span class="monthyear">Dez. 2026</span>
-                      <span class="time">19:00 <small>Einlass: 18:00</small></span>
-                      <ul class="event-categories"><li><a href="https://metropol-berlin.de/events/categories/boxing">Boxing</a></li></ul>
-                    </div>
-                    <div class="main"><a class="title" href="https://metropol-berlin.de/event/2026-12-11-playground-boxing-18-rising-stars">
-                      <h2 class="artist">Playground Boxing 18 &#8211; Rising Stars</h2></a></div>
-                  </li>
-                  <li class="event category-3">
-                    <div class="date"><span class="day">10/</span> <span class="monthyear">Dez. 2026</span>
-                      <span class="time">20:00 <small>Einlass: 19:00</small></span>
-                      <ul class="event-categories"><li><a href="https://metropol-berlin.de/events/categories/konzert">Konzert</a></li></ul>
-                    </div>
-                    <div class="main"><a class="title" href="https://metropol-berlin.de/event/2026-12-10-zebrahead"><h2 class="artist">Zebrahead</h2></a></div>
-                  </li>
-                </ul>
-                """.trimIndent(),
-                baseUrl
-            )
+    /** One `li.ev` row as the theme renders it. */
+    private fun row(
+        slug: String,
+        title: String,
+        cats: String,
+        badge: String = ""
+    ) = """
+        <li class="ev is-scheduled" data-cats="$cats">
+          <time class="ev__date" datetime="${slug.take(10)}T20:00:00+01:00"></time>
+          <div class="ev__main"><h3 class="ev__title"><a class="ev__link" href="https://metropol-berlin.de/event/$slug/">$title</a></h3></div>
+          <div class="ev__meta">$badge<span class="ev__cat">${cats.replaceFirstChar { it.uppercase() }}</span><span class="ev__time">20:00</span></div>
+        </li>
+        """.trimIndent()
 
-        scraper.scrape(document, baseUrl).map { it.sourceId } shouldBe listOf("metropol:2026-12-10-zebrahead")
+    @Test
+    fun `marks a cancelled show from its badge`() {
+        val document = Jsoup.parse("<ol>${row("2027-03-01-x", "X", "konzert", "<span class=\"ev__badge\">Abgesagt</span>")}</ol>", baseUrl)
+        scraper.scrape(document, baseUrl).single().status shouldBe EventStatus.CANCELLED.name
+    }
+
+    @Test
+    fun `strips the relocation prefix and marks a show that moved out of the house`() {
+        val document = Jsoup.parse("<ol>${row("2027-03-01-brkn", "Verlegt ins Bi Nuu – BRKN", "konzert")}</ol>", baseUrl)
+        val brkn = scraper.scrape(document, baseUrl).single()
+        brkn.title shouldBe "BRKN"
+        brkn.status shouldBe EventStatus.RELOCATED.name
+        brkn.artists.map { it.name } shouldBe listOf("BRKN")
     }
 
     @Test
     fun `returns an empty list for a page without an event list`() {
-        val document = Jsoup.parse("<html><body><div id='em-wrapper'></div></body></html>", baseUrl)
+        val document = Jsoup.parse("<html><body><main></main></body></html>", baseUrl)
         scraper.scrape(document, baseUrl).shouldBeEmpty()
     }
 }

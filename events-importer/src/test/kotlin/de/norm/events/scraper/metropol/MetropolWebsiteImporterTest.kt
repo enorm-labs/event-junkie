@@ -26,18 +26,19 @@ import java.time.LocalTime
 class MetropolWebsiteImporterTest {
     private lateinit var importer: MetropolWebsiteImporter
     private val htmlFetcher: HtmlFetcher = mockk()
-    private val sourceUrl = "https://metropol-berlin.de/events"
+    private val sourceUrl = "https://metropol-berlin.de/events/"
 
     /** Detail fixtures keyed by the slug of the page they were captured from. */
     private val detailFixtures =
         mapOf(
-            "2026-08-04-thy-art-is-murder" to "thy-art-is-murder",
-            "2026-09-05-mucco" to "mucco",
-            "2026-09-11-party101" to "party101",
-            "2026-10-04-brkn" to "brkn",
-            "2026-10-08-shadow-of-intent" to "shadow-of-intent",
-            "2026-10-13-loi" to "loi",
-            "2026-11-21-frank-martini-party-of-the-century" to "frank-martini-party"
+            "2026-12-10-zebrahead" to "zebrahead",
+            "2026-12-27-nackt-schlager-ball" to "nackt-schlager-ball",
+            "2027-01-08-berlin-bowie-fest-2027" to "berlin-bowie-fest",
+            "2027-01-16-zsongo-x-close-friends" to "zsongo",
+            "2027-02-02-adela" to "adela",
+            "2027-02-05-spite-emmure" to "spite-emmure",
+            "2027-09-10-kolja-goldstein" to "kolja-goldstein",
+            "2027-10-17-kovacs" to "kovacs"
         )
 
     @BeforeEach
@@ -54,7 +55,7 @@ class MetropolWebsiteImporterTest {
         // Unstubbed detail pages fail, so most events fall back to their overview data.
         coEvery { htmlFetcher.fetchDocument(any()) } throws IllegalStateException("no fixture")
         detailFixtures.forEach { (slug, fixture) ->
-            stubFetcher("https://metropol-berlin.de/event/$slug" to "metropol/metropol-detail-$fixture.html", fetcher = htmlFetcher)
+            stubFetcher("https://metropol-berlin.de/event/$slug/" to "metropol/metropol-detail-$fixture.html", fetcher = htmlFetcher)
         }
     }
 
@@ -79,32 +80,42 @@ class MetropolWebsiteImporterTest {
         }
 
     @Test
-    fun `merges the detail page over the listing while keeping the listing's support acts`() =
+    fun `merges the detail page over the listing while keeping the listing's type and support acts`() =
         runTest {
             val result = importer.importEvents(sourceUrl)
             result.shouldBeInstanceOf<ImportResult.Success>()
-            val thyArt = result.events.first { it.sourceId == "metropol:2026-08-04-thy-art-is-murder" }
+            val zebrahead = result.events.first { it.sourceId == "metropol:2026-12-10-zebrahead" }
 
             // Detail-only fields.
-            thyArt.promoters shouldBe listOf("Trinity Music")
-            thyArt.imageUrl shouldBe
-                "https://metropol-berlin.de/wp-content/uploads/2026/03/thy-art-is-murder-berlin-500x334-1.webp"
-            thyArt.description!!.isNotBlank() shouldBe true
-            // Listing-only fields: the detail h1 names the headliner alone.
-            thyArt.artists.map { it.name } shouldBe
-                listOf("Thy Art is Murder", "Fit For An Autopsy", "Sun Eater", "Protest The Hero")
-            thyArt.subtitle shouldBe "Fit For An Autopsy + Sun Eater + Protest The Hero"
+            zebrahead.promoters shouldBe listOf("Trinity Music")
+            zebrahead.imageUrl shouldBe "https://metropol-berlin.de/wp-content/uploads/2025/12/2026-12-10-zebraheadlive-metropol-berlin.webp"
+            zebrahead.doorsTime shouldBe LocalTime.of(19, 0)
+            zebrahead.subtitle shouldBe "DRUNK AND SH*TTY IN EVERY CITY"
+            zebrahead.description!!.isNotBlank() shouldBe true
+            // Listing-only fields: the detail page carries no category, and the roster takes the listing's support line.
+            zebrahead.eventType shouldBe "CONCERT"
+            zebrahead.artists.map { it.name } shouldBe listOf("zebrahead", "Punkrock Factory")
         }
 
     @Test
-    fun `bills no act on a night the detail page calls a party format`() =
+    fun `bills no act on a party night`() =
         runTest {
             val result = importer.importEvents(sourceUrl)
             result.shouldBeInstanceOf<ImportResult.Success>()
-            // The listing files it under `Konzert`, and `PARTY101` was stored as an act until V167 (#3415).
-            val party = result.events.first { it.sourceId == "metropol:2026-09-11-party101" }
+            val party = result.events.first { it.sourceId == "metropol:2027-01-16-zsongo-x-close-friends" }
             party.eventType shouldBe "PARTY"
             party.artists shouldBe emptyList()
+            party.doorsTime shouldBe LocalTime.of(22, 0)
+        }
+
+    @Test
+    fun `takes the detail page's notice as the status note`() =
+        runTest {
+            val result = importer.importEvents(sourceUrl)
+            result.shouldBeInstanceOf<ImportResult.Success>()
+            val spite = result.events.first { it.sourceId == "metropol:2027-02-05-spite-emmure" }
+            spite.statusNote!!.contains("Columbia Theater") shouldBe true
+            spite.artists.map { it.name } shouldBe listOf("SPITE", "EMMURE", "DISTANT", "MAULED")
         }
 
     @Test
@@ -112,14 +123,15 @@ class MetropolWebsiteImporterTest {
         runTest {
             val result = importer.importEvents(sourceUrl)
             result.shouldBeInstanceOf<ImportResult.Success>()
-            // Khamari has no detail fixture, so its detail fetch throws.
-            val khamari = result.events.first { it.sourceId == "metropol:2026-09-06-khamari" }
-            khamari.title shouldBe "Khamari"
-            khamari.startTime shouldBe LocalTime.of(20, 0)
-            khamari.doorsTime shouldBe LocalTime.of(19, 0)
-            khamari.artists.map { it.name } shouldBe listOf("Khamari")
+            // Blondshell has no detail fixture, so its detail fetch throws.
+            val blondshell = result.events.first { it.sourceId == "metropol:2026-12-07-blondshell" }
+            blondshell.title shouldBe "Blondshell"
+            blondshell.startTime shouldBe LocalTime.of(20, 0)
+            blondshell.doorsTime.shouldBeNull()
+            blondshell.eventType shouldBe "CONCERT"
+            blondshell.artists.map { it.name } shouldBe listOf("Blondshell")
             // Detail-only fields stay empty rather than aborting the import.
-            khamari.promoters shouldBe emptyList()
-            khamari.imageUrl.shouldBeNull()
+            blondshell.promoters shouldBe emptyList()
+            blondshell.imageUrl.shouldBeNull()
         }
 }
