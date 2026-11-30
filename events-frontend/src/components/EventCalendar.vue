@@ -166,6 +166,13 @@ watch(narrow, (isNarrow) => {
   if (next !== api.view.type) api.changeView(next)
 })
 
+// The grids draw a timed event as a list item too, so the list's row hooks are set per list view.
+const LIST_ROW = {
+  listItemEventTimeClass: (info: EventTextInfo) =>
+    ['ej-list-time', estimatedTimeClass(info)].filter(Boolean).join(' '),
+  listItemEventTitleClass: 'ej-list-title',
+}
+
 // FullCalendar is encapsulated here so the rest of the app sees one on-theme component
 // (ADR-011). The week is a row of day cells, not a timetable: nearly every event starts between
 // 19:00 and 23:00, so a time axis stacks a night into slivers (#1412).
@@ -204,7 +211,8 @@ const options = computed<CalendarOptions>(() => ({
   views: {
     [GRID_MONTH]: { dayMaxEvents: 6 },
     [GRID_WEEK]: { dayMaxEvents: false },
-    [LIST_WEEK_NARROW]: { type: LIST_WEEK },
+    [LIST_WEEK]: LIST_ROW,
+    [LIST_WEEK_NARROW]: { type: LIST_WEEK, ...LIST_ROW },
   },
   moreLinkText: t('calendar.more'), // rendered as `+N <more>`
   // A day's own events take the cell's rows before a run that spans it, so five month-long
@@ -316,6 +324,28 @@ const options = computed<CalendarOptions>(() => ({
  */
 .event-calendar :deep(:has(> .ej-title)) {
   flex-shrink: 1;
+}
+
+/*
+ * The list's time cell is half the row in the classic theme (`width: 50%`, capped at 200 px), so on a
+ * phone a `19:00` took 166 px and the title kept 132. One width that fits `~20:00` keeps the titles
+ * in a column; on a phone a range breaks after its dash, from `md` it has the room for one line.
+ * The title wraps rather than clipping without an ellipsis.
+ */
+.event-calendar :deep(.ej-list-time) {
+  width: 3.5rem;
+  white-space: normal;
+}
+
+@media (min-width: 768px) {
+  .event-calendar :deep(.ej-list-time) {
+    width: 7rem;
+  }
+}
+
+.event-calendar :deep(.ej-list-title) {
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 /* An estimated start, written as the cards write it: `~20:00`, in italics. */
