@@ -13,6 +13,7 @@ import de.norm.events.scraper.ScrapedField
 import de.norm.events.scraper.VenueLimitations
 import de.norm.events.scraper.buildArtistsForEventType
 import de.norm.events.scraper.isNonArtistName
+import de.norm.events.scraper.stripFriendsTail
 import de.norm.events.slug.SlugGenerator
 import org.springframework.stereotype.Component
 
@@ -74,7 +75,8 @@ class BadehausWebsiteImporter(
 
     /**
      * The acts of a card whose page names a category: a [nightLineup], else a [liveLineup], else the shared rule over title and
-     * subtitle. A concert whose title names a `Night` bills only a lineup its subtitle lists, else nobody: the title is the night's
+     * subtitle. A title's `& Friends` tail names the guests, not the act ([stripFriendsTail]): `Silla & Friends` bills `Silla`
+     * (event 15661). A concert whose title names a `Night` bills only a lineup its subtitle lists, else nobody: the title is the night's
      * name (`Berlin Rap Night & Friends`, event 13319). The rule goes by the title, not the promoter, because bands promote their
      * own nights too.
      */
@@ -87,7 +89,7 @@ class BadehausWebsiteImporter(
         return when {
             lineup != null -> lineup
             eventType == EventType.CONCERT.name && NIGHT_TITLE.containsMatchIn(title) -> emptyList()
-            else -> buildArtistsForEventType(title, subtitle, eventType)
+            else -> buildArtistsForEventType(stripFriendsTail(title), subtitle, eventType)
         }
     }
 

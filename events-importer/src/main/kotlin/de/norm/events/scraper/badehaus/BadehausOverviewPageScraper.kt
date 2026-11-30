@@ -16,6 +16,7 @@ import de.norm.events.scraper.parseGermanWeekdayAbbreviation
 import de.norm.events.scraper.parseListing
 import de.norm.events.scraper.parseTime
 import de.norm.events.scraper.resolveUrl
+import de.norm.events.scraper.stripFriendsTail
 import de.norm.events.scraper.textAt
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.jsoup.nodes.Document
@@ -107,9 +108,9 @@ class BadehausOverviewPageScraper {
             ticketUrl = card.selectFirst(".eventinfo a[href^=http]")?.attr("href"),
             soldOut = card.hasClass(SOLD_OUT_CLASS),
             status = status,
-            // No artist roster; for concerts the title is the act (support from the subtitle's "Support:"
-            // pattern). Non-artist titles (quiz/screening/festival names) are filtered by isNonArtistName.
-            artists = buildArtistsForEventType(title, subtitle, eventType)
+            // No artist roster; for concerts the title is the act, less a guest `& Friends` tail (support from the
+            // subtitle's "Support:" pattern). Non-artist titles (quiz/screening/festival names) are filtered by isNonArtistName.
+            artists = buildArtistsForEventType(stripFriendsTail(title), subtitle, eventType)
         )
     }
 

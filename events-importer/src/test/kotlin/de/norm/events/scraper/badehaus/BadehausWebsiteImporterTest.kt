@@ -197,6 +197,21 @@ class BadehausWebsiteImporterTest {
             events(importNight("Berlin Rap Night &amp; Friends", "Berlins beste Rap newcomer:innen")).single().artists shouldHaveSize 0
         }
 
+    // Event 15661: the tour name billed `Silla & Friends` as the act (#5764).
+    @Test
+    fun `bills a concert's act without its Friends tail`() =
+        runTest {
+            events(importNight("Silla &amp; Friends", "Tour 2027")).single().artists.map { it.name } shouldBe listOf("Silla")
+            events(importNight("Silla + Friends", "Tour 2027")).single().artists.map { it.name } shouldBe listOf("Silla")
+        }
+
+    // The series name stays whole, so the stop list still drops it; a stripped `ROCKSTAR GIRL` would bill as an act.
+    @Test
+    fun `keeps a name that ends in Friends without a join`() =
+        runTest {
+            events(importNight("ROCKSTAR GIRLFRIENDS", "Indie Pop")).single().artists shouldHaveSize 0
+        }
+
     /** Imports one card with [title] and [subtitle] whose page is categorised Concert. */
     private suspend fun importNight(
         title: String,
