@@ -45,14 +45,17 @@ class MusicBrainzLookupServiceIntegrationTest : BaseControllerTest() {
     private val metricsRegistry = SimpleMeterRegistry()
     private val metrics = EnrichmentMetrics(metricsRegistry)
 
-    private fun service(maxPerRun: Int = 500) =
-        MusicBrainzLookupService(
-            artistRepository = artistRepository,
-            client = client,
-            rejectionStore = rejectionStore,
-            properties = MusicBrainzProperties(maxPerRun = maxPerRun),
-            metrics = metrics
-        )
+    private fun service(
+        maxPerRun: Int = 500,
+        clock: TestTimeSource = TestTimeSource()
+    ) = MusicBrainzLookupService(
+        artistRepository = artistRepository,
+        client = client,
+        rejectionStore = rejectionStore,
+        properties = MusicBrainzProperties(maxPerRun = maxPerRun),
+        metrics = metrics,
+        timeSource = clock
+    )
 
     private suspend fun artist(name: String) = artistRepository.save(ArtistEntity(name = name, slug = name.lowercase().replace(' ', '-')))
 
@@ -252,6 +255,46 @@ class MusicBrainzLookupServiceIntegrationTest : BaseControllerTest() {
             artistRepository.findNeedingMusicBrainzEnrichment(setOf(wird)).toList() shouldBe emptyList()
             discogsRepository.findNeedingDiscogsLookup(setOf(wird)).toList() shouldBe emptyList()
             artistRepository.findById(wire).shouldNotBeNull().musicbrainzId shouldBe "mbid-wire"
+        }
+    }
+
+    @Test
+    fun `a row that times out on every tick waits twice as long after each failure, and a stored verdict ends the wait (#5766)`() {
+        runBlocking {
+            val id = requireNotNull(artist("Slow Act").id)
+            val clock = TestTimeSource()
+            val service = service(clock = clock)
+            coEvery { client.search(any()) } returns emptyList()
+            coEvery { client.search("Slow Act") } throws MusicBrainzUnavailableException("read timeout")
+            val tick = 5.5.minutes
+
+            service.sweep(setOf(id))
+            clock += tick
+            service.sweep(setOf(id))
+            clock += tick
+            service.sweep(setOf(id))
+
+            coVerify(exactly = 2) { client.search("Slow Act") }
+            lookups("error") shouldBe 2.0
+
+            clock += tick
+            service.sweep(setOf(id))
+
+            coVerify(exactly = 3) { client.search("Slow Act") }
+            lookups("error") shouldBe 3.0
+            matchOf(id) shouldBe MusicBrainzMatch.UNCHECKED.name
+
+            coEvery { client.search("Slow Act") } returns emptyList()
+            clock += 19.minutes
+            service.sweep(setOf(id))
+            coVerify(exactly = 3) { client.search("Slow Act") }
+
+            clock += 1.minutes
+            service.sweep(setOf(id))
+
+            coVerify(exactly = 4) { client.search("Slow Act") }
+            lookups("error") shouldBe 3.0
+            matchOf(id) shouldBe MusicBrainzMatch.NONE.name
         }
     }
 
