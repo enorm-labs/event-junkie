@@ -73,7 +73,9 @@ class AssociationSyncService(
         val genreEvents = events.map { if (it.sourceId in genresPinned) it.copy(genre = null) else it }
         val genreTagCache = genreTagSync.resolveAllGenreTags(genreEvents)
         genreTagSync.syncGenreTagAssociations(synced(PinnedField.GENRES), genreEvents, genreTagCache)
-        genreDerivation.derive(synced(PinnedField.GENRES))
+        val genreTextBySourceId = events.mapNotNull { event -> event.genreText?.let { event.sourceId to it } }.toMap()
+        val unstoredText = savedEvents.mapNotNull { saved -> genreTextBySourceId[saved.sourceId]?.let { text -> saved.id?.let { it to text } } }.toMap()
+        genreDerivation.derive(synced(PinnedField.GENRES), unstoredText)
 
         // A pinned field ignores the source, so nothing the source published there is flagged.
         val flagEvents = genreEvents.map { if (it.sourceId in lineupPinned) it.copy(artists = emptyList()) else it }

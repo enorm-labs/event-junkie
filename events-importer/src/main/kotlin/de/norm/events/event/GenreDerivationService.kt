@@ -52,8 +52,15 @@ class GenreDerivationService(
     /**
      * Replaces the derived tags of [events] with what their acts and descriptions give today. An event with a source tag keeps no derived tag.
      * The caller leaves out an event whose genre tags are pinned.
+     *
+     * [unstoredText] holds, per event id, text the import read for genre words but never stores (#5790). It is the last resort, after
+     * Wikidata, because such text is often a promoter's biography that names other acts' styles. `null` marks a run that cannot read such
+     * text, such as an admin edit: it keeps the description tags of an event that nothing else tags, since only the import can read them again.
      */
-    suspend fun derive(events: List<EventEntity>): GenreDerivation {
+    suspend fun derive(
+        events: List<EventEntity>,
+        unstoredText: Map<Long, String>? = null
+    ): GenreDerivation {
         val ids = events.mapNotNull { it.id }
         if (ids.isEmpty()) return GenreDerivation()
         val stored = eventGenreTagRepository.findByEventIdIn(ids).toList().groupBy { it.eventId }
@@ -61,16 +68,29 @@ class GenreDerivationService(
         val music = untagged.filter { EventType.parseOrDefault(it.eventType) in MUSIC_TYPES }.mapNotNull { it.id }.toSet()
 
         val byArtist = artistTagIds(music)
+        val textCandidates = untagged.filter { it.id in music && byArtist[it.id].isNullOrEmpty() }
         val descriptionNames =
-            untagged
-                .filter { it.id in music && byArtist[it.id].isNullOrEmpty() }
+            textCandidates
                 .mapNotNull { event -> textGenres(event).takeIf { it.isNotEmpty() }?.let { event.requiredId() to it } }
                 .toMap()
         val wikidataNames = wikidataGenres(music - byArtist.keys - descriptionNames.keys)
-        val tagIdByName = resolveTagIds((descriptionNames.values.flatten() + wikidataNames.values.flatten()).toSet())
+        val lastResort = textCandidates.filter { it.id !in descriptionNames && it.id !in wikidataNames }
+        val unstoredNames =
+            lastResort
+                .mapNotNull { event ->
+                    unstoredText
+                        ?.get(event.id)
+                        ?.let { descriptionGenres(it).take(MAX_TEXT_GENRES) }
+                        ?.takeIf { it.isNotEmpty() }
+                        ?.let { event.requiredId() to it }
+                }.toMap()
+        val heldTextTags = if (unstoredText == null) heldTextTagIds(lastResort, stored) else emptyMap()
+        val textNames = descriptionNames + unstoredNames
+        val tagIdByName = resolveTagIds((textNames.values.flatten() + wikidataNames.values.flatten()).toSet())
         val desired: Map<Long, Map<Long, GenreTagOrigin>> =
             byArtist.mapValues { (_, tagIds) -> tagIds.associateWith { GenreTagOrigin.ARTIST } } +
-                descriptionNames.mapValues { (_, names) -> names.mapNotNull { tagIdByName[it] }.associateWith { GenreTagOrigin.DESCRIPTION } } +
+                textNames.mapValues { (_, names) -> names.mapNotNull { tagIdByName[it] }.associateWith { GenreTagOrigin.DESCRIPTION } } +
+                heldTextTags.mapValues { (_, tagIds) -> tagIds.associateWith { GenreTagOrigin.DESCRIPTION } } +
                 wikidataNames.mapValues { (_, names) -> names.mapNotNull { tagIdByName[it] }.associateWith { GenreTagOrigin.WIKIDATA } }
 
         val derivedRows = stored.values.flatten().filter { it.origin != GenreTagOrigin.SOURCE.name }
@@ -88,7 +108,7 @@ class GenreDerivationService(
         val outcome =
             GenreDerivation(
                 fromArtists = byArtist.size,
-                fromDescriptions = descriptionNames.count { (id, _) -> desired[id].orEmpty().isNotEmpty() },
+                fromDescriptions = textNames.count { (id, _) -> desired[id].orEmpty().isNotEmpty() },
                 fromWikidata = wikidataNames.size,
                 inserted = toInsert.size,
                 removed = stale.size
@@ -115,6 +135,24 @@ class GenreDerivationService(
                 descriptionGenres(event.subtitle) +
                 descriptionGenres(event.description)
         ).distinct().take(MAX_TEXT_GENRES)
+
+    /**
+     * The stored description tags of each [candidates] event, which nothing else tags, for a run that cannot read unstored text.
+     * Such tags came from text only the import reads, so a run without that text keeps them (#5790).
+     */
+    private fun heldTextTagIds(
+        candidates: List<EventEntity>,
+        stored: Map<Long, List<EventGenreTagEntity>>
+    ): Map<Long, List<Long>> =
+        candidates
+            .mapNotNull { event ->
+                stored[event.id]
+                    .orEmpty()
+                    .filter { it.origin == GenreTagOrigin.DESCRIPTION.name }
+                    .map { it.genreTagId }
+                    .takeIf { it.isNotEmpty() }
+                    ?.let { event.requiredId() to it }
+            }.toMap()
 
     /**
      * The source tags the billed acts of each event carry elsewhere, most frequent first, at most [MAX_ARTIST_GENRES] per event.

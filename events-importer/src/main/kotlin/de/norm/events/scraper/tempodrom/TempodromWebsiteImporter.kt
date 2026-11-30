@@ -49,7 +49,12 @@ val TEMPODROM_LIMITATIONS =
             "a promoter-sold event has a JSON-LD offer with no price, and its page prints no Preis line",
             verified = "2026-10-06"
         ),
-        AcceptedLimitation(LimitedAspect.GENRE, "the JSON-LD and the event pages carry no genre field", verified = "2026-10-22"),
+        AcceptedLimitation(
+            LimitedAspect.GENRE,
+            "the JSON-LD and the event pages carry no genre field, so a night that no act or Wikidata tags takes the style words " +
+                "of its Beschreibung",
+            verified = "2026-11-30"
+        ),
         AcceptedLimitation(
             LimitedAspect.EVENT_TYPE,
             "the venue publishes no category, so a night whose title, format line and Beschreibung name no comedy and whose " +
@@ -63,8 +68,8 @@ val TEMPODROM_LIMITATIONS =
         ),
         AcceptedLimitation(
             LimitedAspect.DESCRIPTION,
-            "the detail page's `Beschreibung` region is read only to classify a comedy night, name a tribute band or a featured act " +
-                "and find a run's first show, and is never stored",
-            verified = "2026-11-16"
+            "the detail page's `Beschreibung` region is read only to classify a comedy night, name a tribute band or a featured act, " +
+                "find a run's first show and read its genre words, and is never stored",
+            verified = "2026-11-30"
         )
     )
