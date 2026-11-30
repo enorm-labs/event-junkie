@@ -17,12 +17,14 @@ import java.time.Clock
  * object when the row that named it goes, so a separate pass has to find them.
  */
 @Service
+@Suppress("LongParameterList") // The lock is the seventh: a removal has to hold the one the cache pass holds.
 class ImageRemovalService(
     private val repository: CachedImageRepository,
     private val variantRepository: CachedImageVariantRepository,
     private val storage: ImageStorage,
     private val properties: ImageSweepProperties,
     private val metrics: ImageCacheMetrics,
+    private val lock: ImageWorkLock,
     private val clock: Clock = Clock.systemUTC()
 ) {
     private val logger = KotlinLogging.logger {}
@@ -38,7 +40,9 @@ class ImageRemovalService(
      * objects that no longer exist, which the site serves as a broken image; this order leaves
      * objects that [sweep] collects.
      */
-    suspend fun takeDown(venueSlug: String): RemovalOutcome {
+    suspend fun takeDown(venueSlug: String): RemovalOutcome = lock.withLock { takeDownLocked(venueSlug) }
+
+    private suspend fun takeDownLocked(venueSlug: String): RemovalOutcome {
         val images = repository.findByVenueSlug(venueSlug).toList()
         val now = clock.instant()
         var objects = 0
@@ -59,7 +63,9 @@ class ImageRemovalService(
      * behind that still claim their objects, so without the first half the second finds no orphans
      * and storage still grows.
      */
-    suspend fun sweep(): RemovalOutcome {
+    suspend fun sweep(): RemovalOutcome = lock.withLock { sweepLocked() }
+
+    private suspend fun sweepLocked(): RemovalOutcome {
         if (!storage.isEnabled()) return RemovalOutcome()
 
         val unreferenced = repository.findUnreferenced(properties.maxDeletes).toList()
@@ -77,6 +83,8 @@ class ImageRemovalService(
 
     /**
      * Deletes the objects [image] owns, and the variant rows that named them.
+     *
+     * Runs only under [ImageWorkLock]. The hash check below is read once, and a cache pass writing the same hash after it would lose its original.
      *
      * @param delete false counts what would go and touches nothing, which is the reporting mode
      *   [ImageSweepProperties.enabled] describes.

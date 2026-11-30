@@ -6,9 +6,14 @@ import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry
+import io.mockk.coEvery
+import io.mockk.mockk
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.future.await
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeoutOrNull
 import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
@@ -279,6 +284,47 @@ class ImageRemovalServiceIntegrationTest : BaseControllerTest() {
             objectExists("staging/originals/aaa") shouldBe false
         }
 
+    // --- the lock -------------------------------------------------------------------------------
+
+    @Test
+    fun `a sweep waits for a cache pass that writes the hash of the row it discards`(): Unit =
+        runBlocking {
+            // The staging race (#5714): the pass stored the original, the sweep counted no other row
+            // with that hash, and deleted the object before the pass saved the row that claims it.
+            emptyBucket()
+            val venue = seedVenue("cassiopeia")
+            val old = seedImage("shared", "https://mine.test/old.jpg", venue)
+            databaseClient.sql("UPDATE events.event SET image_url = 'https://mine.test/new.jpg'").await()
+
+            val lock = ImageWorkLock()
+            val stored = CompletableDeferred<Unit>()
+            val release = CompletableDeferred<Unit>()
+            val cache: ImageCacheService = mockk()
+            coEvery { cache.refreshBatch() } coAnswers {
+                put(storage().originalKey("shared"))
+                stored.complete(Unit)
+                release.await()
+                repository.save(CachedImageEntity(sourceUrl = "https://mine.test/new.jpg", contentHash = "shared", fetchedAt = Instant.now()))
+                CacheOutcome(fetched = 1)
+            }
+            val ticks = ScheduledImageCacheService(cache, mockk(relaxed = true), service(lock = lock), lock)
+
+            val pass = async { ticks.tick() }
+            stored.await()
+            val sweep = async { service(lock = lock).sweep() }
+
+            // Without the lock the sweep finishes well inside this window, and deletes the original.
+            withTimeoutOrNull(SWEEP_WINDOW) { sweep.await() } shouldBe null
+            objectExists("staging/originals/shared") shouldBe true
+
+            release.complete(Unit)
+            pass.await()
+            sweep.await().images shouldBe 1
+
+            repository.findById(old).shouldBeNull()
+            objectExists("staging/originals/shared") shouldBe true
+        }
+
     @Test
     fun `a listing only sees this environment's prefix`(): Unit =
         runBlocking {
@@ -295,13 +341,15 @@ class ImageRemovalServiceIntegrationTest : BaseControllerTest() {
 
     private fun service(
         enabled: Boolean = true,
-        now: Instant = Instant.now()
+        now: Instant = Instant.now(),
+        lock: ImageWorkLock = ImageWorkLock()
     ) = ImageRemovalService(
         repository = repository,
         variantRepository = variantRepository,
         storage = storage(),
         properties = ImageSweepProperties(enabled = enabled),
         metrics = ImageCacheMetrics(SimpleMeterRegistry()),
+        lock = lock,
         clock = Clock.fixed(now, java.time.ZoneOffset.UTC)
     )
 
@@ -388,3 +436,5 @@ class ImageRemovalServiceIntegrationTest : BaseControllerTest() {
         ImageStorage(client, storageProperties).delete(keys)
     }
 }
+
+private val SWEEP_WINDOW = Duration.ofSeconds(2).toMillis()

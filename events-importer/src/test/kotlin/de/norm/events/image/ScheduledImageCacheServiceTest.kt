@@ -16,7 +16,7 @@ class ScheduledImageCacheServiceTest {
     private val cache: ImageCacheService = mockk()
     private val derivatives: ImageDerivativeService = mockk(relaxed = true)
     private val removal: ImageRemovalService = mockk()
-    private val service = ScheduledImageCacheService(cache, derivatives, removal)
+    private val service = ScheduledImageCacheService(cache, derivatives, removal, ImageWorkLock())
 
     @Test
     fun `a failed fetch pass is logged, skips the derivatives and returns`() =
