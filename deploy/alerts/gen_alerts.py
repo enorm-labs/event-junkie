@@ -386,24 +386,29 @@ rule(
 # name a source whose listing visibly collapsed. Twenty is roughly a month of
 # programme for the smaller venues in the corpus.
 #
-# The 7d lookback FAILS CLOSED. An ingest gap shortens the history side, so the
+# The 2d lookback FAILS CLOSED. An ingest gap shortens the history side, so the
 # rule goes quiet rather than crying wolf — which is the right direction, and worth
 # knowing given #625 dropped roughly half of all metric points for days.
 #
-# It also makes the rule blind for the first week after the metric ships: a source
-# already at zero has no `> 20` history to be contrasted against and will not be
-# named, so only a collapse that happens AFTER the deploy fires this. Inherent —
+# Two days, not seven (#5793): a source imports once a day, so the day before a
+# collapse still holds its old count, and two days cover one missed import. Seven
+# days read the whole stream, 3.4 GB on production, for 24 to 166 s per
+# evaluation; two days answer in about a second.
+#
+# It also makes the rule blind for the first two days after the metric ships: a
+# source already at zero has no `> 20` history to be contrasted against and will not
+# be named, so only a collapse that happens AFTER the deploy fires this. Inherent —
 # broken and legitimately empty differ only in their history — and a reason to read
 # the per-source numbers by hand once rather than to widen the rule.
 rule(
     "ej-source-emptied",
     "A source holds zero future events while it held more than twenty at some point in the "
-    "last week — its listing collapsed. This is ADR-015 criterion 1 per source: the scraper "
+    "last two days — its listing collapsed. This is ADR-015 criterion 1 per source: the scraper "
     "still returns 200 and the run still reports success, so nothing else says a word. Zero "
     "against its own history, not a floor, because a venue on summer break is legitimately "
     "empty and is not broken.",
     "sum((max by (source) (importer_source_events_future) == bool 0)"
-    " * (max by (source) (max_over_time(importer_source_events_future[7d])) > bool 20))",
+    " * (max by (source) (max_over_time(importer_source_events_future[2d])) > bool 20))",
     ">",
     0,
     stream_name="importer_source_events_future",

@@ -193,14 +193,18 @@ series:
 
 ```promql
 sum((max by (source) (importer_source_events_future) == bool 0)
-  * (max by (source) (max_over_time(importer_source_events_future[7d])) > bool 20))
+  * (max by (source) (max_over_time(importer_source_events_future[2d])) > bool 20))
 ```
 
 Both halves come from one metric, so the vector match is one-to-one on `source` and a gap in some _other_ metric cannot make it misfire — the failure
-`has_succeeded` exists to avoid. **The 7-day lookback fails closed**: an ingest gap shortens the history side and the rule goes quiet rather than crying wolf,
+`has_succeeded` exists to avoid. **The 2-day lookback fails closed**: an ingest gap shortens the history side and the rule goes quiet rather than crying wolf,
 which is the right direction given #625 dropped roughly half of all metric points for days.
 
-**The same lookback makes the rule blind for its first week, and that is worth knowing before trusting it.** The history side has nothing to read until
+**Two days, not seven** ([#5793](https://github.com/enorm-labs/event-junkie/issues/5793)). A source imports once a day, so the day before a collapse still
+holds its old count, and two days cover one missed import. Seven days read the whole stream, 3.4 GB on production, and took 24 to 166 s per evaluation.
+That is over the 60 s `check_alerts.py` allows. Two days answer in about a second.
+
+**The same lookback makes the rule blind for its first two days, and that is worth knowing before trusting it.** The history side has nothing to read until
 `importer_source_events_future` has been ingested for a while, so a source already sitting at zero when the metric ships has no `> 20` past to be contrasted
 against and will not be named. Only a source that collapses _after_ the deploy fires it. That is inherent to telling _broken_ from _legitimately empty_ — the
 distinction is entirely historical, so a rule with no history cannot make it — and it is a reason to check the per-source numbers by hand once, rather than a
