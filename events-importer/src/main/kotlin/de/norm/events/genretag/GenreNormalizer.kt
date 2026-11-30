@@ -326,6 +326,7 @@ internal val GENRE_SYNONYMS: Map<String, String> =
         "bluestrash" to "Blues",
         "funkjazz" to "Jazz",
         "artfunk" to "Funk",
+        "afrothaifunk" to "Funk",
         "neofunksoul" to "Soul",
         "rockinsoul" to "Soul",
         "psychsoul" to "Psych-Soul",

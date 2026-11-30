@@ -31,7 +31,7 @@ import java.time.MonthDay
  * A hand-coded frameset (`wah.htm`); the programme is one `/concerts.php` page reached from the
  * `topics.htm` nav frame. Every event is a `<tr>` with a leading `.datum` cell (`Weekday DD.MM.`,
  * **no year**), a `.band` headliner and any number of `.supportband` acts (each tagged with a
- * `.stil-country` `(Genre - Country)` label), an optional `.dj`, a flyer under `/uploads/img/…`,
+ * `.stil-country` `(Genre - Country)` label), an optional `.dj` (a bandless banner can name it instead), a flyer under `/uploads/img/…`,
  * and an optional `.headlines` banner that may embed a presale link (`Tickets:<url>` or `Tickets
  * unter <url>`), a `Beginn HH:MM` start time, or an `Eintritt frei` note. No per-event URLs — one
  * page.
@@ -96,6 +96,7 @@ class WildAtHeartOverviewPageScraper(
                 .select(".dj")
                 .map { it.text().trim() }
                 .filter { it.isNotBlank() }
+                .ifEmpty { listOfNotNull(headline?.takeIf { bandName == null }?.let { BANNER_DJ.find(it)?.groupValues?.get(1) }) }
                 .flatMap(::splitDjs)
 
         // A `.headlines` banner only decorates a real event (band present); when it *is* the title
@@ -216,6 +217,9 @@ class WildAtHeartOverviewPageScraper(
 
         /** The weekly series banner: `WILD WEDNESDAY! DISCOVER NEWCOMER BANDS FOR FREE! … Eintritt frei! Beginn 21:00`. */
         private val WILD_WEDNESDAY_BANNER = Regex("""^\s*WILD WEDNESDAY\b""", RegexOption.IGNORE_CASE)
+
+        /** The DJ a bandless banner names at its end: `HANG-OVER BERLIN, die Party zum Nachgluehen mit DJ Leo Catrileo` (event 15994). */
+        private val BANNER_DJ = Regex("""\bmit\s+(DJs?\s+[^,.!?]+?)\s*[.!]?$""", RegexOption.IGNORE_CASE)
 
         /** An "ab HH Uhr" / "ab HH:MM Uhr" start time in a `.headlines` banner. */
         private val AB_UHR_PATTERN = Regex("""\bab\s+(\d{1,2})(?:[:.](\d{2}))?\s*Uhr\b""", RegexOption.IGNORE_CASE)

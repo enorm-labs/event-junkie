@@ -1,6 +1,7 @@
 package de.norm.events.scraper.wildatheart
 
 import de.norm.events.event.ArtistRole
+import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.fixtureDocument
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContain
@@ -185,6 +186,24 @@ class WildAtHeartOverviewPageScraperTest {
         event.subtitle.shouldBeNull()
         // "ab 14 Uhr" is the only time the listing states for it (#1142).
         event.startTime shouldBe LocalTime.of(14, 0)
+    }
+
+    @Test
+    fun `a bandless banner bills the DJ it names after mit`() {
+        // Event 15994 named its DJ only in the banner, and had no lineup.
+        val html =
+            """
+            <html><body><table>
+              <tr>
+                <td><span class="datum">Fr<br>01.01.</span></td>
+                <td><p class="headlines">HANG-OVER BERLIN, die Party zum Nachgluehen mit DJ Leo Catrileo</p></td>
+              </tr>
+            </table></body></html>
+            """.trimIndent()
+
+        val event = scraper.scrape(Jsoup.parse(html, baseUrl), baseUrl).single()
+        event.title shouldBe "HANG-OVER BERLIN, die Party zum Nachgluehen mit DJ Leo Catrileo"
+        event.artists shouldBe listOf(ScrapedArtist(name = "DJ Leo Catrileo", role = ArtistRole.DJ))
     }
 
     // The 17.09 row is one sentence and nothing else: no band, no event behind it (#1493).
