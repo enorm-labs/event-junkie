@@ -167,6 +167,13 @@ class LabsaalCalendarScraperTest {
         typeOf("Der Abend erinnert an die Ausstellung des letzten Jahres.") shouldBe "OTHER"
     }
 
+    @Test
+    fun `reads an exhibition from a description that says what the exhibition shows`() {
+        // Event 15886.
+        night("Jubiläums-FNK – die 20. in vierzig Jahren", "Die juryfreie Ausstellung zeigt mehr als 100 Bilder.").eventType shouldBe "EXHIBITION"
+        night("Kiezbilder", "Die Ausstellung zeigt Fotografien aus dem Kiez.").eventType shouldBe "EXHIBITION"
+    }
+
     private fun night(
         title: String,
         description: String = "Konzert"

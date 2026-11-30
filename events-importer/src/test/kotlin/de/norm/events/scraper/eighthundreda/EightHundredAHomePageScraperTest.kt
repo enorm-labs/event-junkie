@@ -3,6 +3,7 @@ package de.norm.events.scraper.eighthundreda
 import de.norm.events.event.EventType
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.fixtureDocument
+import de.norm.events.scraper.fixtureText
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.collections.shouldHaveSize
@@ -79,6 +80,20 @@ class EightHundredAHomePageScraperTest {
     fun `bills an external host as the promoter`() {
         event("drunk-classics-Oct-24-1").promoters shouldContainExactly listOf("Drunk Classics Berlin")
         event("b-movie-night-chopping-mall-1986-Nov-25").eventType shouldBe EventType.SCREENING.name
+    }
+
+    @Test
+    fun `cuts a run of empty lines in both languages to one (event 15888)`() {
+        val html =
+            fixtureText("eighthundreda/800a-home.html")
+                .replace("""HELL 🔥😈\\n\\nBerlin""", """HELL 🔥😈\\n\\n \\n\\n\\nBerlin""")
+        val show =
+            EightHundredAHomePageScraper()
+                .scrape(Jsoup.parse(html, baseUrl), baseUrl)
+                .single { it.sourceUrl.endsWith("/events/naughty-horror-show-Oct-25") }
+
+        show.description!! shouldStartWith "GET READY FOR A NIGHT STRAIGHT OUT OF HELL 🔥😈\n\nBerlin"
+        show.descriptionAlt!! shouldStartWith "GET READY FOR A NIGHT STRAIGHT OUT OF HELL 🔥😈\n\nBerlin"
     }
 
     @Test

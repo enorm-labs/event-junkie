@@ -40,6 +40,18 @@ fun crewPairFromTitle(
 }
 
 /**
+ * The label a `<X> Label Night` title names as its host, `Harmony Label Night`. A scraper opts in, because a title elsewhere
+ * can name a label that is not the night's promoter.
+ */
+fun labelNightCrew(
+    title: String,
+    venueNames: Set<String>
+): List<String> {
+    val label = LABEL_NIGHT.find(title.trim())?.groupValues?.get(1) ?: return emptyList()
+    return crewNames(label) { name -> venueNames.any { it.equals(name.trim(), ignoreCase = true) } }
+}
+
+/**
  * This event with the crews [hostingCrewsFromTitle] reads from its title as its promoters, or [crews] where a scraper reads
  * them itself, unless the source already credits one. A crew that is also a billed act is dropped: a promoter that only
  * repeats the line-up is a defect (#4043, #4184), and the import would drop a title-derived act whose name is a promoter.
@@ -93,5 +105,7 @@ private val TRAILING_INVITES = Regex("""\s+invites(?!\p{L}).*$""", RegexOption.I
 
 /** Where a crew's name ends and the night's own words begin: a dash, a colon, `w/`, a star, a bracket, a slash run. */
 private val CREW_TAIL = Regex("""\s+[-–—|]\s+|:\s|\s+w/\s|\s*[★☆]\s*|\s*\(|\s*///""")
+
+private val LABEL_NIGHT = Regex("""^(.+?)\s+label\s*night\b""", RegexOption.IGNORE_CASE)
 
 private val PAIR_SEPARATOR = Regex("""\s+[x×]\s+""", RegexOption.IGNORE_CASE)

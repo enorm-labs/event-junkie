@@ -14,6 +14,7 @@ import de.norm.events.scraper.hostingCrewsFromTitle
 import de.norm.events.scraper.imgSrcAt
 import de.norm.events.scraper.inferYearForWeekday
 import de.norm.events.scraper.isNonArtistName
+import de.norm.events.scraper.labelNightCrew
 import de.norm.events.scraper.parseListing
 import de.norm.events.scraper.parseTime
 import de.norm.events.scraper.splitSegmentOnConjunctions
@@ -98,7 +99,12 @@ class OhmOverviewPageScraper(
             sourceId = EventSource.OHM.dateTitleId(eventDate, title),
             soldOut = cleanedTitle.soldOut,
             artists = parseLineup(item, title)
-        ).withTitleCrews(OHM_NAMES, hostingCrewsFromTitle(title, OHM_NAMES).ifEmpty { crewPairFromTitle(title, OHM_NAMES) })
+        ).withTitleCrews(
+            OHM_NAMES,
+            hostingCrewsFromTitle(title, OHM_NAMES)
+                .ifEmpty { crewPairFromTitle(title, OHM_NAMES) }
+                .ifEmpty { labelNightCrew(title, OHM_NAMES) }
+        )
     }
 
     /**
@@ -128,7 +134,7 @@ class OhmOverviewPageScraper(
      * brackets (`[ All Night Long ]`) is a set note on the line above, never a performer (#2417).
      * A set length in round brackets (`Pariah (4h set)`) comes off the act, or it mints a second one (#2439).
      * A room heading its acts in brackets (`Vorraum (Harba & Delta Division Live)`) bills each act on that stage.
-     * A numbered guest slot (`+ Guest 1`) is a placeholder, never an act (#3512).
+     * A guest or resident slot (`+ Guest 1`, `Surprise Resident`) is a placeholder, never an act (#3512, #5763).
      * A trailing `/` is the venue's punctuation (`Rabih Beaini/`, `TBA/`), a `& friends` names nobody, and a credit
      * opening `Live Visuals by` is not a music act (#4505).
      */
@@ -211,8 +217,8 @@ private val FRIENDS_TAIL = Regex("""\s+(?:&|\+|and|und)\s+friends(?=\s*(?:\(|$))
 /** A guest joined to the act before it, outside a bracket: `Viiaan, special guest Dakn`. */
 private val SPECIAL_GUEST_JOIN = Regex("""\s*,\s*special\s+guests?:?\s+(?![^()]*\))""", RegexOption.IGNORE_CASE)
 
-/** An unnamed guest slot: `+ Guest 1`, `Guests`. `Guest Lister` is an act. */
-private val GUEST_SLOT = Regex("""\+?\s*guests?(?:\s*\d+)?""", RegexOption.IGNORE_CASE)
+/** An unnamed guest or resident slot: `+ Guest 1`, `Guests`, `+Special Guest`, `Surprise Resident`. `Guest Lister` is an act. */
+private val GUEST_SLOT = Regex("""\+?\s*(?:(?:special|surprise|secret)\s+)?(?:guests?|residents?)(?:\s*\d+)?""", RegexOption.IGNORE_CASE)
 
 /** A line wholly in square brackets: `[ All Night Long ]`, a note on the set billed above it. */
 private val SET_NOTE = Regex("""\s*\[[^\[\]]*]\s*""")

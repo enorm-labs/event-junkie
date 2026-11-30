@@ -3,6 +3,7 @@ package de.norm.events.scraper.colosseum
 import de.norm.events.event.ArtistRole
 import de.norm.events.event.EventStatus
 import de.norm.events.event.EventType
+import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.fixtureDocument
 import io.kotest.matchers.collections.shouldBeEmpty
@@ -257,6 +258,20 @@ class ColosseumOverviewPageScraperTest {
         scrapeOne(
             mapOf("title" to "MISSVERSTEHEN SIE MICH RICHTIG", "description" to "Prof. Dr. Frauke Brosius-Gersdorf zu Gast bei Kevin Kühnert")
         ).artists.map { it.name } shouldBe listOf("Frauke Brosius-Gersdorf", "Kevin Kühnert")
+    }
+
+    @Test
+    fun `bills the act a subtitle opens with when it repeats the title, in the subtitle's spelling (event 15856)`() {
+        scrapeOne(mapOf("title" to "BOMBARGO", "description" to "Bombargo kommen nach Berlin und bringen ihre Mischung aus Indie mit."))
+            .artists shouldBe listOf(ScrapedArtist("Bombargo", ArtistRole.HEADLINER, titleDerived = true))
+        scrapeOne(mapOf("title" to "Sofie Hagen", "description" to "I Think Some of This is My Fault")).artists.shouldBeEmpty()
+        scrapeOne(
+            mapOf(
+                "title" to "Das Betreute Singen on Ice",
+                "description" to "Ihr wünscht euch eure Lieblingshits, wir spielen sie auf Zuruf - und singen sie gemeinsam"
+            )
+        ).artists.shouldBeEmpty()
+        scrapeOne(mapOf("title" to "Bombargo", "description" to "Bombargofans aller Länder")).artists.shouldBeEmpty()
     }
 
     @Test

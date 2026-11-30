@@ -45,8 +45,8 @@ val OHM_LIMITATIONS =
         AcceptedLimitation(LimitedAspect.EVENT_TYPE, "the venue publishes no categories; every night is a DJ programme", verified = "2026-09-30"),
         AcceptedLimitation(
             LimitedAspect.PROMOTERS,
-            "a collective is named only in the title, and read only where the title marks its host or pairs two crews",
-            verified = "2026-11-15",
+            "a collective is named only in the title, and read only where the title marks its host, pairs two crews or names a label night",
+            verified = "2026-11-30",
             issue = 5080
         ),
         houseGenre = "Techno"

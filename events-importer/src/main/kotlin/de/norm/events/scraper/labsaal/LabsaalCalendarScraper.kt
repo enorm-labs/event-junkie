@@ -147,12 +147,18 @@ class LabsaalCalendarScraper {
 
         private val FIRST_TIME = Regex("""^(.+?)\s+erstmals\s+im\s+LabSaal$""", RegexOption.IGNORE_CASE)
 
-        /** A format only the description names: a travel slide show is a talk, the Brauseboys' Leseshow a reading, and `die Ausstellung … anzusehen` a run. */
+        /**
+         * A format only the description names: a travel slide show is a talk, the Brauseboys' Leseshow a reading, and
+         * `die Ausstellung … anzusehen` or `die juryfreie Ausstellung zeigt` a run.
+         */
         private val DESCRIPTION_FORMATS =
             linkedMapOf(
                 Regex("""multi-?visions?-?show|reisevortrag|diavortrag|leseshow|lesebühne""", RegexOption.IGNORE_CASE) to EventType.READING.name,
                 Regex("""theaterstück|pantomim""", RegexOption.IGNORE_CASE) to EventType.SHOW.name,
-                Regex("""\bdie\s+ausstellung\b[^.!?]*\b(?:anzusehen|anzuschauen|zu\s+sehen|zu\s+besichtigen)\b""", RegexOption.IGNORE_CASE) to
+                Regex(
+                    """\bdie\s+ausstellung\b[^.!?]*\b(?:anzusehen|anzuschauen|zu\s+sehen|zu\s+besichtigen)\b|\bdie\s+(?:\p{L}+\s+)?ausstellung\s+zeigt\b""",
+                    RegexOption.IGNORE_CASE
+                ) to
                     EventType.EXHIBITION.name
             )
 
