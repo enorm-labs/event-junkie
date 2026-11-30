@@ -1,7 +1,7 @@
 # The metrics and logs collector — #271 item 2.
 #
 # **Two charts, and the order is not a preference.** The collector chart renders
-# `OpenTelemetryCollector` and `Instrumentation` CRs, and Helm resolves kinds up front, so installing
+# `OpenTelemetryCollector` CRs, and Helm resolves kinds up front, so installing
 # it before the operator's CRDs exist fails with `ensure CRDs are installed first`. `dependsOn` makes
 # the ordering a property of the config.
 #
@@ -116,6 +116,10 @@ spec:
     k8sCluster: unset
     # The operator is installed above as its own release; `true` here installs a second copy as a subchart.
     opentelemetry-operator:
+      enabled: false
+    # **Off: no workload is auto-instrumented** (#5782). On, the chart renders five `Instrumentation` CRs
+    # on `opentelemetry.io/v1alpha1`, which a later operator stops serving and the upgrade then fails.
+    autoinstrumentation:
       enabled: false
     # **The root login's `Basic` header, read by the collector at start from `OO_AUTH`** (#5316). In
     # `spec.values` it would be in a public repository (#598); through `valuesFrom` it was in the
@@ -455,10 +459,11 @@ spec:
     k8sCluster: unset
     opentelemetry-operator:
       enabled: false
-    # **Off, because the other release already renders them with fixed names**: `kube-state-metrics` in
-    # `kube-system` and the five Instrumentation CRs. A second copy is a Helm ownership conflict.
+    # **Off, because the other release already renders it with a fixed name**: `kube-state-metrics` in
+    # `kube-system`. A second copy is a Helm ownership conflict.
     kube-state-metrics:
       enabled: false
+    # Off as on the gateway (#5782).
     autoinstrumentation:
       enabled: false
     # The agent's `k8sattributes` still needs cluster RBAC, so the release brings its own ServiceAccount.
