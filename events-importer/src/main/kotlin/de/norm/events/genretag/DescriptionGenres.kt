@@ -63,7 +63,7 @@ private fun referenceListGenres(list: String): List<String> =
         }.flatMap { sentenceGenres(it, genreList = true) }
 
 /**
- * Two adjacent words first, so "hip hop" is one genre and "punk rock" is not also Rock.
+ * Two adjacent words first, so "hip hop" is one genre and "punk rock" is not also Rock. A comma ends the pair: "Indie, Punk und Pop" is three.
  * A pair with a function word is never a genre: "Reise in die Tausend" is not Indie.
  * Every item of a [genreList] is genre words, so a contextual key there needs no music word beside it.
  */
@@ -71,13 +71,22 @@ private fun sentenceGenres(
     sentence: String,
     genreList: Boolean = false
 ): List<String> {
-    val words = sentence.split(WORD_BREAK).flatMap(::wordKeys).filter { it.isNotEmpty() }
+    val keyed =
+        sentence.split(',').flatMapIndexed { clause, part ->
+            part
+                .split(WORD_BREAK)
+                .flatMap(::wordKeys)
+                .filter { it.isNotEmpty() }
+                .map { clause to it }
+        }
+    val words = keyed.map { it.second }
     val genres = mutableListOf<String>()
     var i = 0
     while (i < words.size) {
         val pair =
             words
                 .getOrNull(i + 1)
+                ?.takeIf { keyed[i].first == keyed[i + 1].first }
                 ?.takeUnless { words[i] in PAIR_FUNCTION_WORDS || it in PAIR_FUNCTION_WORDS }
                 ?.let { vocabularyGenre(words[i] + it) }
         if (pair != null) {

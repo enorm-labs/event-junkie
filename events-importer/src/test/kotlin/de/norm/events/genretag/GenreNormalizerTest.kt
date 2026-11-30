@@ -441,6 +441,8 @@ class GenreNormalizerTest {
         normalizeGenre("BluesRock").shouldContainExactly("Rock")
         normalizeGenre("ExperimentalRock").shouldContainExactly("Rock")
         normalizeGenre("Latin-Jazz").shouldContainExactly("Jazz")
+        // Event 15933, Salin at Gretchen, had a tag of its own.
+        normalizeGenre("AfroThaiFunk").shouldContainExactly("Funk")
         normalizeGenre("Global").shouldContainExactly("World Music")
     }
 

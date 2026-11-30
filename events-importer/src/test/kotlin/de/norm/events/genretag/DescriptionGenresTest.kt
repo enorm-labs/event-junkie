@@ -16,6 +16,12 @@ class DescriptionGenresTest {
     }
 
     @Test
+    fun `two genres a comma separates are no two-word genre`() {
+        // Event 15934, Treptow at SO36, was tagged Indie-Punk.
+        descriptionGenres("Indie, Punk und Pop mit trockenem Humor und unaufgeregtem Optimismus.") shouldBe listOf("Indie", "Punk", "Pop")
+    }
+
+    @Test
     fun `an avant-garde pop act is Pop`() {
         // Event 14886, Sophe at Kulturhaus Insel, had no genre: the hyphenated word is one key. Its breakbeats are a style too (#5592).
         descriptionGenres(
