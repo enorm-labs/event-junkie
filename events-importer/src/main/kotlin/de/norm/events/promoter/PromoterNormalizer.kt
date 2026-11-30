@@ -496,5 +496,7 @@ private val NAME_CORRECTIONS: Map<String, String> =
         // The key keeps the umlaut: the lookup drops punctuation, not "ä".
         "tränenpalastmanagement" to "Tränenpalast",
         // Waldbühne credits the opera house with the foundation that runs it (#5673).
-        "staatsoperunterdenlindenstiftungoperinberlin" to "Staatsoper Unter den Linden"
+        "staatsoperunterdenlindenstiftungoperinberlin" to "Staatsoper Unter den Linden",
+        // Festsaal's presenter drops one "Label" from the battle-rap league's name.
+        "dontletthelabelyou" to "Don't Let The Label Label You!"
     )
