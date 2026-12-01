@@ -67,7 +67,7 @@ jobs:
          github.event.workflow_run.event == 'release')))
       && (github.event_name != 'schedule' || github.repository == 'enorm-labs/event-junkie')
     # Generous; `--max-turns` is the cost ceiling, this only stops a wedged run billing overnight.
-    timeout-minutes: 45
+    timeout-minutes: 60
 
     steps:
       - name: Checkout repository
@@ -85,12 +85,15 @@ jobs:
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           display_report: true
+          # `cut-release.yml` publishes a release as this App, so a red release run reaches this job with it
+          # as the actor, and the action refuses a bot it is not told about. Only our own App, never `*`.
+          allowed_bots: event-junkie-release
           # `--failed-publish <url>` names the red run on the `workflow_run` trigger; the prompt's § A blocked
           # publish starts from it. Live either way — `--dry-run` is dispatch-only.
           prompt: /security-triage --unattended${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && ' --dry-run' || '' }}${{ github.event_name == 'workflow_run' && format(' --failed-publish {0}', github.event.workflow_run.html_url) || '' }}
           claude_args: |
             --model ${{ inputs.model || 'claude-opus-5' }}
-            --max-turns 80
+            --max-turns 160
             --tools "Bash,Read,Glob,Grep,Edit,Write,WebFetch,TodoWrite"
             --allowedTools "Bash,Read,Glob,Grep,Edit,Write,WebFetch,TodoWrite"
 
