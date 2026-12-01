@@ -4,10 +4,10 @@ import de.norm.events.event.ArtistRole
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.fixtureDocument
 import io.kotest.matchers.collections.shouldContainExactly
-import io.kotest.matchers.ints.shouldBeGreaterThan
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.string.shouldNotContain
 import io.kotest.matchers.string.shouldStartWith
 import org.jsoup.Jsoup
 import org.junit.jupiter.api.Test
@@ -53,11 +53,7 @@ class VelomaxDetailPageScraperTest {
         joji.sourceId shouldBe "velodrom:joji-velodrom-2026-08-29"
         joji.promoters shouldContainExactly listOf("Live Nation GmbH")
         joji.description.shouldNotBeNull() shouldStartWith "Der gefeierte Sänger und Produzent Joji"
-        // Each paragraph and line of the description is a line of its own (#4778).
-        joji.description
-            .shouldNotBeNull()
-            .lines()
-            .size shouldBeGreaterThan 1
+        joji.description.shouldNotBeNull() shouldNotContain "Joji - Last of a dying breed"
         joji.ticketUrl.shouldNotBeNull() shouldStartWith "https://www.eventim.de/"
         joji.imageUrl.shouldNotBeNull() shouldStartWith "https://www.velodrom.de/fileadmin/"
     }
@@ -134,6 +130,41 @@ class VelomaxDetailPageScraperTest {
         val event = scraper.scrape(Jsoup.parse(html, url), url, VelomaxHall.MAX_SCHMELING_HALLE).shouldNotBeNull()
         event.artists.map { it.name to it.role } shouldContainExactly
             listOf("Nico Santos" to ArtistRole.HEADLINER, "Maēl und Jonas" to ArtistRole.SUPPORT)
+    }
+
+    @Test
+    fun `leaves a video's caption out of the description but keeps prose beside a video (event 16284)`() {
+        val url = "https://www.max-schmeling-halle.de/events/event/dream-theater-max-schmeling-halle-2027-10-26"
+
+        fun descriptionWith(textBesideVideo: String): String? {
+            val html =
+                """
+                <html><body><div itemtype="https://schema.org/Event" itemscope>
+                  <h1 itemprop="name">Dream Theater</h1>
+                  <div class="eventSingle"><div class="event-content">
+                    <div class="content-element ce-text"><p>Seit Mitte der 1980er-Jahre verbinden Dream Theater Metal und Progressive Rock.</p></div>
+                    <div class="content-element ce-textmedia"><div class="ce-textmedia ce-right ce-intext">
+                      <div class="ce-gallery"><figure class="video"><div class="video-embed">
+                        <iframe src="https://www.youtube-nocookie.com/embed/x" title="Dream Theater - Night Terror (Official Video)"></iframe>
+                      </div></figure></div>
+                      <div class="ce-bodytext">$textBesideVideo</div>
+                    </div></div>
+                  </div></div>
+                </div></body></html>
+                """.trimIndent()
+            return scraper.scrape(Jsoup.parse(html, url), url, VelomaxHall.MAX_SCHMELING_HALLE)?.description
+        }
+        val prose =
+            "Drei rosa Sturmmasken, keine Ahnung, wer dahintersteckt, und trotzdem längst nicht mehr zu übersehen: " +
+                "die Band hat sich vom Geheimtipp zum Phänomen gespielt."
+
+        descriptionWith("<p>Dream Theater - Night Terror</p>") shouldBe
+            "Seit Mitte der 1980er-Jahre verbinden Dream Theater Metal und Progressive Rock."
+        descriptionWith("<p>Thirty Seconds To Mars</p><p>Europa Tour-trailer&nbsp;</p>") shouldBe
+            "Seit Mitte der 1980er-Jahre verbinden Dream Theater Metal und Progressive Rock."
+        // Each paragraph of the description is a line of its own (#4778).
+        descriptionWith("<p>$prose</p><p>&nbsp;</p>").shouldNotBeNull().lines().filter(String::isNotBlank) shouldContainExactly
+            listOf("Seit Mitte der 1980er-Jahre verbinden Dream Theater Metal und Progressive Rock.", prose)
     }
 
     @Test

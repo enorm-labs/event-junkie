@@ -1,5 +1,6 @@
 package de.norm.events.scraper.tiffanyclub
 
+import de.norm.events.genretag.isGenreLabel
 import org.jsoup.nodes.Document
 
 /**
@@ -15,7 +16,31 @@ class TiffanyClubDetailPageScraper {
             .firstOrNull { paragraphs -> paragraphs.isNotEmpty() && !paragraphs.first().startsWith(GUEST_LIST_NOTE) }
             ?.joinToString("\n")
 
+    /**
+     * The decades a blurb's `Musik:` line names that the genre vocabulary knows, as the venue spells them (event 16273):
+     * `Musik: Klassiker der 70er, 80er, 90er & 2000er sowie die angesagtesten Hits von heute` gives `80er, 90er, 2000er`.
+     * The vocabulary has no tag for the 70s or for "today's hits", so those give nothing.
+     */
+    fun musicGenre(description: String?): String? =
+        description
+            ?.lineSequence()
+            ?.firstNotNullOfOrNull { MUSIC_LINE.find(it)?.groupValues?.get(1) }
+            ?.let { line ->
+                DECADE
+                    .findAll(line)
+                    .map { it.value }
+                    .filter(::isGenreLabel)
+                    .distinct()
+                    .toList()
+            }?.takeIf { it.isNotEmpty() }
+            ?.joinToString(", ")
+
     private companion object {
         const val GUEST_LIST_NOTE = "Hinweis zur Gästeliste"
+
+        val MUSIC_LINE = Regex("""^\s*Musik\s*:\s*(.+)""", RegexOption.IGNORE_CASE)
+
+        /** `80er`, `90s`, `2000er`; a bare year is not a decade. */
+        val DECADE = Regex("""(?<![\p{L}\d])(?:\d0|\d{3}0)(?:er|s)(?![\p{L}\d])""", RegexOption.IGNORE_CASE)
     }
 }

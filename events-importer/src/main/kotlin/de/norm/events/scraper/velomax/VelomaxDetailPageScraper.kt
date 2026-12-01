@@ -33,6 +33,9 @@ import org.jsoup.nodes.Element
  * teasers for *other* events, each with its own date, title and image, and an unscoped read
  * would mix a neighbouring show in.
  *
+ * A video embed carries a caption, mostly `Act - Track`, in the text beside it. The caption is not
+ * part of the description ([withoutVideoCaptions]).
+ *
  * A moved show names only the hall it left ("aus der Max-Schmeling-Halle verlegt"), and not the
  * new one, so it reads as moved to a venue not yet announced.
  *
@@ -78,7 +81,7 @@ class VelomaxDetailPageScraper {
             soldOut = cleanedTitle.soldOut,
             subtitle = subtitle,
             // Scoped to the single-event block: the teaser strip carries other events' prose.
-            description = document.selectFirst(".eventSingle .event-content")?.descriptionText(),
+            description = document.selectFirst(".eventSingle .event-content")?.withoutVideoCaptions()?.descriptionText(),
             eventType = eventType,
             // `datetime` is a machine-readable "yyyy-MM-dd HH:mm:ss"; the rendered text is only "20:00 Uhr".
             eventDate = startedAt?.let { parseIsoDate(it.substringBefore(' ')) } ?: UNRESOLVED_EVENT_DATE,
@@ -138,7 +141,27 @@ class VelomaxDetailPageScraper {
         }
     }
 
+    /**
+     * A copy of the content without the text beside a video embed when that text is only a caption: every line at most
+     * [MAX_CAPTION_LENGTH] characters (`Dream Theater - Night Terror`, event 16284). Text with a longer line is prose and stays.
+     */
+    private fun Element.withoutVideoCaptions(): Element =
+        clone().apply {
+            select(".ce-textmedia:has(figure.video) .ce-bodytext")
+                .filter { text ->
+                    text
+                        .select("p")
+                        .ifEmpty { listOf(text) }
+                        .map { it.text() }
+                        .filter { line -> line.any(Char::isLetterOrDigit) }
+                        .all { it.trim().length <= MAX_CAPTION_LENGTH }
+                }.forEach { it.remove() }
+        }
+
     private companion object {
+        /** The longest caption seen was 65 characters; the shortest prose line beside a video, 119. */
+        const val MAX_CAPTION_LENGTH = 80
+
         /** Ticket-shop hosts the halls link to. */
         val TICKET_HOST = Regex("""eventim\.|ticketmaster\.|reservix\.|tickets\.""", RegexOption.IGNORE_CASE)
 

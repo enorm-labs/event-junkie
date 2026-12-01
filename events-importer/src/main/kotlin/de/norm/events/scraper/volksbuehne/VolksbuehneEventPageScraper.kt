@@ -12,6 +12,7 @@ import de.norm.events.scraper.parseClockPrefix
 import de.norm.events.scraper.schemaImageUrl
 import de.norm.events.scraper.splitSupportActs
 import de.norm.events.scraper.stringOrNull
+import de.norm.events.scraper.stripLineupBracket
 import de.norm.events.scraper.textAt
 import org.jsoup.nodes.Document
 import java.time.LocalTime
@@ -61,7 +62,8 @@ private fun isShopLink(url: String): Boolean = url.startsWith("https://") || url
  * series evening). The text is the first `section.text-block`; the JSON-LD event carries the image
  * and a schema.org type (`DanceEvent`, `LiteraryEvent`) that names the format the listing leaves
  * out. The writer line (`p.production__writer`) is the listing's own; the second title line (`p.production__title_addition_2`) is read
- * only on a page typed as a concert or a party. Its `endDate` is not read: many pages give `23:00` whatever the show's length.
+ * only on a page typed as a concert or a party. A party without one reads a `mit` line in the first title line.
+ * Its `endDate` is not read: many pages give `23:00` whatever the show's length.
  */
 class VolksbuehneEventPageScraper {
     fun scrape(document: Document): VolksbuehneEventPage? {
@@ -69,9 +71,11 @@ class VolksbuehneEventPageScraper {
         val description = description(document)
         if (event == null && description == null) return null
         val castLine = document.textAt("p.production__title_addition_2")
+        // A page with one title line puts its `mit` line there (event 16173); only a party reads it, so a concert's subtitle bills nobody.
+        val partyLine = castLine ?: document.textAt("p.production__title_addition")?.takeIf { WITH_LINE.containsMatchIn(it) }
         val eventType =
             event?.stringOrNull("@type")?.let { SCHEMA_TYPES[it] }?.let {
-                if (it == EventType.OTHER) socialEventType(description, event.stringOrNull("name"), castLine) else it
+                if (it == EventType.OTHER) socialEventType(description, event.stringOrNull("name"), partyLine) else it
             }
         return VolksbuehneEventPage(
             ticketUrl = document.select(".activity-detail__tickets a.ticket-button[href]").map { it.attr("href") }.firstOrNull(::isShopLink),
@@ -79,7 +83,7 @@ class VolksbuehneEventPageScraper {
             cast =
                 when (eventType) {
                     EventType.CONCERT -> castLine?.let(VolksbuehneSpielplanScraper::concertNames)
-                    EventType.PARTY -> castLine?.let(::partyNames)
+                    EventType.PARTY -> partyLine?.let(::partyNames)
                     else -> null
                 }.orEmpty(),
             startTime = event?.stringOrNull("startDate")?.substringAfter('T', "")?.let(::parseClockPrefix),
@@ -112,12 +116,16 @@ class VolksbuehneEventPageScraper {
                 else -> EventType.OTHER
             }
 
-        /** The acts of a party's `mit A, DJ B, C + D` line; `+` pairs two acts on one slot, so it splits like a comma. */
+        /**
+         * The acts of a party's `mit A, DJ B, C + D` line; `+` pairs two acts on one slot, so it splits like a comma. A bracket after
+         * an act is its real name, `DJ Puddle (…)` (event 16173), and is dropped ([stripLineupBracket]).
+         */
         fun partyNames(line: String): List<String> =
             WITH_LINE
                 .find(line)
                 ?.let { splitSupportActs(line.substring(it.range.last + 1)) }
                 .orEmpty()
+                .map(::stripLineupBracket)
                 .filterNot { it.isBlank() || isNonArtistName(it) }
 
         val WITH_LINE = Regex("""^mit\s+""", RegexOption.IGNORE_CASE)

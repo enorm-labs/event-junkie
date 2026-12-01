@@ -97,6 +97,21 @@ class Donau115ApiScraperTest {
     }
 
     @Test
+    fun `scrape bills nobody for a group named by three or more bare surnames (event 16275)`() {
+        val json =
+            """{"a":{"bandName":"Jermyn / Duboule / Pierre / Traxel","date":"2027-01-23","live":true},""" +
+                """"b":{"bandName":"Marantz/Jermyn/Donkin/Rösch","date":"2027-01-24","live":true},""" +
+                """"c":{"bandName":"David Preston / Antoine Pierre / Lukas Traxel","date":"2027-01-25","live":true}}"""
+
+        val nights = scraper.scrape(json, sourceUrl).associateBy { it.eventDate.toString() }
+
+        nights.getValue("2027-01-23").title shouldBe "Jermyn / Duboule / Pierre / Traxel"
+        nights.getValue("2027-01-23").artists.shouldBeEmpty()
+        nights.getValue("2027-01-24").artists.shouldBeEmpty()
+        nights.getValue("2027-01-25").artists.map { it.name } shouldContainExactly listOf("David Preston", "Antoine Pierre", "Lukas Traxel")
+    }
+
+    @Test
     fun `scrape cuts a quoted work, a series number and SOLO from an act's name`() {
         on("2026-11-18").artists.first().name shouldBe "Matthieu Mazué"
         on("2026-12-04").artists.map { it.name } shouldContainExactly listOf("Igor Osypov")

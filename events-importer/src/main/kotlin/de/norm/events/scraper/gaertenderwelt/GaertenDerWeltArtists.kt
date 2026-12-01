@@ -10,9 +10,9 @@ import de.norm.events.scraper.splitSupportActs
 /**
  * The acts a Gärten der Welt event bills. The park names a concert's acts in prose only, so a
  * [teaser][subtitle] that lists them (`mit Haddaway, Loona, East 17 & Mütze Katze`) bills those
- * as headliners. Without one, a [title] that names a production ([PRODUCTION_TITLE_PATTERN]) bills
- * no title act, and any other title goes through the shared fallback, where it is the act
- * (`Agnes Obel`, `KARAT live in der Arena`). Support acts from the subtitle are kept either way (#3315).
+ * as headliners. Without one, a [title] that names a production ([PRODUCTION_TITLE_PATTERN]) or a teaser that names a classical
+ * programme ([CLASSICAL_TEASER_PATTERN], `Viva la musica 2027 – Summertime`) bills no title act. Any other title goes through the
+ * shared fallback, where it is the act (`Agnes Obel`, `KARAT live in der Arena`). Support acts from the subtitle are kept either way (#3315).
  */
 internal fun gaertenDerWeltArtists(
     title: String,
@@ -25,7 +25,7 @@ internal fun gaertenDerWeltArtists(
     val lineup = teaserLineup(subtitle)
     return when {
         lineup.isNotEmpty() -> lineup + support
-        PRODUCTION_TITLE_PATTERN.containsMatchIn(title.trim()) -> support
+        PRODUCTION_TITLE_PATTERN.containsMatchIn(title.trim()) || CLASSICAL_TEASER_PATTERN.containsMatchIn(subtitle.orEmpty()) -> support
         else -> billed
     }
 }

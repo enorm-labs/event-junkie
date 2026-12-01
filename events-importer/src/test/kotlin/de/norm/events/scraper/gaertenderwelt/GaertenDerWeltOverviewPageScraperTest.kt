@@ -115,6 +115,27 @@ class GaertenDerWeltOverviewPageScraperTest {
         )
 
     @Test
+    fun `types an uncategorised classical open-air as a concert with the genre Klassik (event 16278)`() {
+        val html =
+            """
+            <html><body><div class="tx-events2"><div class="list">
+              <div class="eventWrapper">
+                <div class="category"></div>
+                <div class="eventInner">
+                  <h3 class="media-heading"><a href="/events/veranstaltungen/detail/2027-08-28_1900/viva-la-musica-2027-summertime/">Viva la musica 2027 – Summertime</a></h3>
+                  <div class="time">19.00 Uhr</div>
+                  <p class="textMedium">Jährliches Klassik-Open-Air-Highlight mit großem Feuerwerk</p>
+                </div>
+              </div>
+            </div></div></body></html>
+            """.trimIndent()
+        val event = scraper.scrape(Jsoup.parse(html, LISTING_URL), LISTING_URL).single()
+
+        event.eventType shouldBe EventType.CONCERT.name
+        event.genre shouldBe "Klassik"
+    }
+
+    @Test
     fun `stores the row teaser as the subtitle`() {
         val events = scraper.scrape(fixtureDocument(lastHtml, LISTING_URL), LISTING_URL)
 
