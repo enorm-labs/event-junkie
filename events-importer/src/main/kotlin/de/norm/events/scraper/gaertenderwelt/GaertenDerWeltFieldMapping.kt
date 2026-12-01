@@ -45,25 +45,41 @@ private val GAMES_NIGHT_PATTERN = Regex("""spiele(?:abend|treff|nacht)""", Regex
 /** An age-group party (`DIE MEGA Ü30 PARTY`): a DJ night the park files under "Konzerte". */
 private val AGE_GROUP_PARTY_PATTERN = Regex("""(?<!\p{L})(?:ü|ue)\s?\d0\b.*\bparty\b""", RegexOption.IGNORE_CASE)
 
+/** A teaser that names a classical programme: `Jährliches Klassik-Open-Air-Highlight mit großem Feuerwerk` (event 16278). */
+internal val CLASSICAL_TEASER_PATTERN = Regex("""klassik""", RegexOption.IGNORE_CASE)
+
+/** The genre of a row whose teaser names a classical programme, as the park spells it. */
+internal const val CLASSICAL_GENRE = "Klassik"
+
 /**
- * A row's event type: its [category] label, else the cues in its [title]. The park files readings
- * under "Bühne/Theater" too, so a reading, screening or exhibition cue in the title beats [EventType.SHOW].
- * An age-group party filed as a concert is a [EventType.PARTY].
+ * A row's event type: its [category] label, else the cues in its [title] and [teaser] ([gamesNightOrTitleType]). The park files
+ * readings under "Bühne/Theater" too, so a reading, screening or exhibition cue in the title beats [EventType.SHOW]. An age-group
+ * party filed as a concert is a [EventType.PARTY].
  */
 internal fun gaertenDerWeltEventType(
     category: String?,
-    title: String
+    title: String,
+    teaser: String? = null
 ): String =
     when (val mapped = mapEventType(category, GAERTEN_DER_WELT_CATEGORY_SYNONYMS)) {
-        null -> gamesNightOrTitleType(title)
+        null -> gamesNightOrTitleType(title, teaser)
         EventType.SHOW.name -> classifyByGenreKeyword(title) ?: mapped
         EventType.CONCERT.name -> if (AGE_GROUP_PARTY_PATTERN.containsMatchIn(title)) EventType.PARTY.name else mapped
         else -> mapped
     }
 
-/** The type an uncategorised row's [title] names: a games night, else the shared title cues. */
-internal fun gamesNightOrTitleType(title: String): String =
-    if (GAMES_NIGHT_PATTERN.containsMatchIn(title)) EventType.QUIZ.name else inferUnmarkedTitleType(title)
+/**
+ * The type an uncategorised row's [title] names: a games night, else the shared title cues. A row they leave [EventType.OTHER] is a
+ * [EventType.CONCERT] when its [teaser] names a classical programme ([CLASSICAL_TEASER_PATTERN]).
+ */
+internal fun gamesNightOrTitleType(
+    title: String,
+    teaser: String? = null
+): String {
+    if (GAMES_NIGHT_PATTERN.containsMatchIn(title)) return EventType.QUIZ.name
+    val type = inferUnmarkedTitleType(title)
+    return if (type == EventType.OTHER.name && CLASSICAL_TEASER_PATTERN.containsMatchIn(teaser.orEmpty())) EventType.CONCERT.name else type
+}
 
 /**
  * The park-activity formats this importer leaves out, matched as substrings of the raw category

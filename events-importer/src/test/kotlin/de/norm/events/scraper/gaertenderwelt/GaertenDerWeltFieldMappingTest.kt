@@ -2,7 +2,9 @@ package de.norm.events.scraper.gaertenderwelt
 
 import de.norm.events.event.EventStatus
 import de.norm.events.event.EventType
+import de.norm.events.genretag.normalizeGenre
 import de.norm.events.scraper.mapEventType
+import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
@@ -43,6 +45,17 @@ class GaertenDerWeltFieldMappingTest {
         gaertenDerWeltEventType("Bühne/Theater", "Märchenhafte Abendvorstellung") shouldBe EventType.SHOW.name
         gaertenDerWeltEventType("Konzerte", "Lesung mit Musik") shouldBe EventType.CONCERT.name
         gaertenDerWeltEventType(null, "Spieleabend") shouldBe EventType.QUIZ.name
+    }
+
+    @Test
+    fun `types an uncategorised row whose teaser names a classical programme as a concert (event 16278)`() {
+        val teaser = "Jährliches Klassik-Open-Air-Highlight mit großem Feuerwerk"
+
+        gaertenDerWeltEventType(null, "Viva la musica 2027 – Summertime", teaser) shouldBe EventType.CONCERT.name
+        gaertenDerWeltEventType(null, "Viva la musica 2027 – Summertime") shouldBe EventType.OTHER.name
+        gaertenDerWeltEventType(null, "Spieletreff", teaser) shouldBe EventType.QUIZ.name
+        gaertenDerWeltEventType("Bühne/Theater", "Märchenhafte Abendvorstellung", teaser) shouldBe EventType.SHOW.name
+        normalizeGenre(CLASSICAL_GENRE) shouldContainExactly listOf("Classical")
     }
 
     @Test

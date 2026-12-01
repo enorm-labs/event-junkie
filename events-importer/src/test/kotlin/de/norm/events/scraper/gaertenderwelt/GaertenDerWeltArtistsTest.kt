@@ -40,6 +40,15 @@ class GaertenDerWeltArtistsTest {
     }
 
     @Test
+    fun `bills no title act for a concert whose teaser names a classical programme (event 16278)`() {
+        gaertenDerWeltArtists(
+            "Viva la musica 2027 – Summertime",
+            "Jährliches Klassik-Open-Air-Highlight mit großem Feuerwerk",
+            EventType.CONCERT.name
+        ) shouldBe emptyList()
+    }
+
+    @Test
     fun `keeps the title act of a concert whose teaser names one act in passing`() {
         // One name after `mit`, mid-sentence: the support act the title already bills, not a line-up.
         gaertenDerWeltArtists(

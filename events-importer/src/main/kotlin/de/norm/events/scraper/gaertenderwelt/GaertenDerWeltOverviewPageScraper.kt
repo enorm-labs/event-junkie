@@ -97,14 +97,17 @@ class GaertenDerWeltOverviewPageScraper {
         }
 
         val title = cleanGaertenDerWeltTitle(rawTitle)
-        val eventType = gaertenDerWeltEventType(category, title)
+        val teaser = row.textAt("p.textMedium")
+        val eventType = gaertenDerWeltEventType(category, title, teaser)
         val run = parseDateRange(row.textAt(".date"))?.takeIf { eventType == EventType.EXHIBITION.name }
         // A run's `.time` is the daily opening hours, not when the run ends.
         val endTime = if (run == null) parseEndClock(row.textAt(".time")) else null
         return ScrapedEvent(
             title = title,
-            subtitle = row.textAt("p.textMedium"),
+            subtitle = teaser,
             eventType = eventType,
+            // The teaser is the only place the park names a style, and the genre vocabulary skips a genre that opens a compound.
+            genre = CLASSICAL_GENRE.takeIf { CLASSICAL_TEASER_PATTERN.containsMatchIn(teaser.orEmpty()) },
             eventDate = run?.start ?: path.date,
             startTime = path.startTime,
             endDate = run?.endInclusive ?: endTime?.let { endOn(path.date, path.startTime, it) },

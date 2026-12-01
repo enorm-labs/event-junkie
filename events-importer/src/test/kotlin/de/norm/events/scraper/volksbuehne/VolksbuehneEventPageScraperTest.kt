@@ -296,6 +296,29 @@ class VolksbuehneEventPageScraperTest {
     }
 
     @Test
+    fun `bills every act of event 16173's mit line in its only title line, a DJ's name in brackets left out`() {
+        val html =
+            """<script type="application/ld+json">{"@type": "SocialEvent", "name": "CURSED New Year: A Psychic Liberation"}</script>""" +
+                """<p class="production__title_addition">mit CEM, DJ Valentimes, Nic Krog + Angelo Harmsworth, Eleftheria, """ +
+                """DJ Puddle (Elizabeth Davis) + Hugo Esquinca, Amani Alquatrani + Nick Klein</p>"""
+        val page = scraper.scrape(Jsoup.parse(html)).shouldNotBeNull()
+
+        page.eventType shouldBe EventType.PARTY
+        page.cast shouldContainExactly
+            listOf(
+                "CEM",
+                "DJ Valentimes",
+                "Nic Krog",
+                "Angelo Harmsworth",
+                "Eleftheria",
+                "DJ Puddle",
+                "Hugo Esquinca",
+                "Amani Alquatrani",
+                "Nick Klein"
+            )
+    }
+
+    @Test
     fun `leaves a social event whose mit line names no DJ as other`() {
         val html =
             """<script type="application/ld+json">{"@type": "SocialEvent", "name": "Community Bar"}</script>""" +
