@@ -6,7 +6,7 @@ invoice says.
 **Measured from the Hetzner API rather than from the price list.** See §Re-deriving at the bottom, because a costs page nobody can check goes stale silently
 and confidently.
 
-## The short answer
+## The short version
 
 |                                                                   | Per month         | Per year    | Source            |
 | ----------------------------------------------------------------- | ----------------- | ----------- | ----------------- |
@@ -14,6 +14,7 @@ and confidently.
 | **Hetzner Webhosting S** + external domain — role mailboxes       | €2.66             | €31.92      | Contracted        |
 | **Postflex** — the imprint address                                | €3.33             | **€39.90**  | Contracted        |
 | healthchecks.io                                                   | €0.00 (free tier) | €0.00       | Free tier         |
+| Scaleway TEM — transactional mail                                 | €0.00 (free tier) | €0.00       | Free tier         |
 | Hetzner Object Storage                                            | _to confirm_      |             | —                 |
 | Domains (`event-junkie.de`, `event-junkie.com`, `eventjunkie.de`) | €1.16             | **€13.95**  | Contracted        |
 | **Known total**                                                   | **€40.36**        | **€484.32** |                   |
@@ -71,6 +72,9 @@ Comfortably inside the included tier, so this is a flat line rather than a growi
 €39.90/year, billed annually. Both figures come from the order rather than from an invoice. Correct them the first time a real invoice disagrees, and do not
 quietly promote them to "measured".
 
+**Transactional mail is billed per mail, by Scaleway** ([ADR-054](../adr/ADR-054_TRANSACTIONAL_MAIL_THROUGH_SCALEWAY_TEM.md)). The first 300 mails a month
+are free. From 2027-01-01, each further 1,000 mails cost €0.40 net, up from €0.25. `scripts/tem-quota.sh` prints the month's count against both limits.
+
 **Take the Object Storage number off an invoice rather than a price list.** It is not guessed here, on purpose. A costs page whose figures were plausible-but-invented is worse
 than one with a gap, because nobody knows which rows to trust.
 
@@ -82,6 +86,7 @@ than one with a gap, because nobody knows which rows to trust.
 | Observability on production | Roughly staging's shape again — no new servers, but memory pressure on the k3s node is what would eventually force a bigger one        |
 | Returning to ARM            | **Costs more**, as of 2026-08-21: `cax21` + `cax11` is €19.61 against `cx33` + `cx23`'s €16.63                                         |
 | A second production node    | +€6.53 and up. Nothing needs one; #460's volume already decouples the database from the node                                           |
+| Mail past 300 a month       | €0.40 net per further 1,000 mails from 2027-01-01. About €2 at 5,000 a month, €18 at 45,000. The quota stops sending at 10,000         |
 | Object Storage past 1 TB    | The first line item that would grow on its own. #625's stream reduction is the lever                                                   |
 
 **The cheapest thing here is the thing most likely to be cut first, and it should not be.** Staging is €10.10 of €33.21, about a third, and it is where the
