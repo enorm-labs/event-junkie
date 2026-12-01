@@ -80,16 +80,23 @@ fun ScrapedEvent.withDescriptionAlt(alt: String?): ScrapedEvent {
 /**
  * The listing in another language that a venue publishes beside the one an importer reads, for a
  * venue that translates the event text on the listing itself. [descriptions] reads each card's
- * text from that page, keyed by the `sourceId` the importer gives it.
+ * text from that page, keyed by the `sourceId` the importer gives it. [fallbackUrl] maps the
+ * listing's own URL to the other one, for a site whose language switch carries no `hreflang` (#5836).
  */
 class SecondLanguageListing(
     val hreflang: String,
-    val descriptions: (Document) -> Map<String, String?>
-)
+    val descriptions: (Document) -> Map<String, String?>,
+    val fallbackUrl: (String) -> String? = { null }
+) {
+    /** The URL of [document]'s version in [hreflang]: the linked one, else [fallbackUrl]'s, else null. */
+    fun urlIn(document: Document): String? =
+        document.alternateLanguageUrl(hreflang) ?: fallbackUrl(document.location())?.takeIf { it.isNotBlank() && it != document.location() }
+}
 
 /**
  * [events] with the second language read from the [secondLanguage] version of the listing
- * [document], when the listing links one. One more page per run, and no request per event.
+ * [document], when the listing links one or [SecondLanguageListing.fallbackUrl] names one. One
+ * more page per run, and no request per event.
  */
 suspend fun withSecondLanguageListing(
     fetch: DocumentFetch,
@@ -98,7 +105,7 @@ suspend fun withSecondLanguageListing(
     secondLanguage: SecondLanguageListing
 ): List<ScrapedEvent> {
     val alternates =
-        document.alternateLanguageUrl(secondLanguage.hreflang)?.let { readSecondLanguagePage(fetch, it, secondLanguage.descriptions) } ?: return events
+        secondLanguage.urlIn(document)?.let { readSecondLanguagePage(fetch, it, secondLanguage.descriptions) } ?: return events
     val matched = events.withDescriptionAlts(alternates, ScrapedEvent::sourceId)
     logger.info { "Read ${alternates.size} event text(s) from the ${secondLanguage.hreflang} listing, ${matched.count { it.descriptionAlt != null }} differ" }
     return matched

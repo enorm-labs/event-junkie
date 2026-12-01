@@ -60,6 +60,36 @@ class SecondLanguagePageTest {
     }
 
     @Test
+    fun `a listing reads its linked page first, then the fallback, and nothing when neither names one`() {
+        val descriptions = { _: Document -> emptyMap<String, String?>() }
+        val toEnglish = { url: String -> url.replace("/de/", "/en/") }
+        val elsewhere = "https://venue.example/english/show.html"
+
+        SecondLanguageListing("en", descriptions, toEnglish).urlIn(page(germanUrl, "x")) shouldBe englishUrl
+        SecondLanguageListing("en", descriptions, toEnglish).urlIn(page(germanUrl, "x", alternate = elsewhere)) shouldBe elsewhere
+        SecondLanguageListing("en", descriptions).urlIn(page(germanUrl, "x")).shouldBeNull()
+        // A fallback that maps the page onto itself names no other page.
+        SecondLanguageListing("en", descriptions) { it }.urlIn(page(germanUrl, "x")).shouldBeNull()
+    }
+
+    @Test
+    fun `a listing with no hreflang link reads the fallback page's texts by sourceId`() =
+        runTest {
+            coEvery { htmlFetcher.fetchDocument(englishUrl) } returns page(englishUrl, "A revue about the cinema")
+            val listing =
+                SecondLanguageListing(
+                    "en",
+                    { document -> mapOf(night(9).sourceId to document.selectFirst("p.text")?.text()) },
+                    { it.replace("/de/", "/en/") }
+                )
+            val events = listOf(night(9), night(10)).map { it.copy(description = "Eine Revue über das Kino") }
+
+            val read = withSecondLanguageListing(htmlFetcher::fetchDocument, events, page(germanUrl, "x"), listing)
+
+            read.map { it.descriptionAlt } shouldBe listOf("A revue about the cinema", null)
+        }
+
+    @Test
     fun `fetches each shared page's English version once and gives every night its text`() =
         runTest {
             coEvery { htmlFetcher.fetchDocument(germanUrl) } returns page(germanUrl, "Eine Revue über das Kino", alternate = englishUrl)

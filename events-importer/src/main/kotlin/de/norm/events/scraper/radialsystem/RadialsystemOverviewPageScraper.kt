@@ -51,6 +51,13 @@ class RadialsystemOverviewPageScraper {
     }
 
     /**
+     * The text of each row of the English calendar (`/en/programm/programm/`), keyed by the `sourceId` the German page gives
+     * the same row (#5836). The English page has the same markup, production slugs and date block, so the full parse
+     * rebuilds each key; its English format tags change only the type and the scope, which the keys ignore.
+     */
+    fun descriptions(document: Document): Map<String, String?> = scrape(document, document.location()).associate { it.sourceId to it.description }
+
+    /**
      * A row that links a festival page (`/de/festivals/<slug>/`) points at the festival on each of its days. It drops on a
      * day that lists an event of that festival on its own (EVENT_SCOPE.md §3.6), and stays as the festival on a day that lists none.
      */
@@ -92,7 +99,7 @@ class RadialsystemOverviewPageScraper {
         }
         val festivalPage = isFestivalPage(page)
         if (!festivalPage && isOutOfScope(tags, title, subtitle)) return null
-        val start = parseTime(row.textAt(".the-date .to-desktop .special")?.removeSuffix("Uhr")?.trim())
+        val start = parseTime(row.textAt(".the-date .to-desktop .special")?.replace(CLOCK_SUFFIX, "")?.trim())
         val ticketLine = row.textAt(".the-ticket")
         val type = if (festivalPage) EventType.FESTIVAL else eventType(tags)
         val event =
@@ -165,6 +172,9 @@ class RadialsystemOverviewPageScraper {
         private const val MAX_ACT_WORDS = 4
         private val BILL_BREAK = Regex("""\s+//\s+""")
         private val TICKET = Regex("""\btickets?\b|abendkasse""", RegexOption.IGNORE_CASE)
+
+        // The start as the German page prints it (`20:00 Uhr`) and the English one (`20:00 h`).
+        private val CLOCK_SUFFIX = Regex("""\s*(?:Uhr|h)\s*$""", RegexOption.IGNORE_CASE)
         private val SOLD_OUT = Regex("""ausverkauft""", RegexOption.IGNORE_CASE)
         private val STAGED = setOf("tanz", "performance", "performance / tanz", "musiktheater")
         private val MUSIC = setOf("konzert", "konzerte", "musik")
