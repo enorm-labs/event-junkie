@@ -24,9 +24,9 @@ data class DiscogsProperties(
     val politeDelayMillis: Long = DEFAULT_POLITE_DELAY_MILLIS,
     /** How long one request may take before it is abandoned. */
     val timeout: Duration = Duration.ofSeconds(DEFAULT_TIMEOUT_SECONDS),
-    /** The pause after a 429, or when the window is nearly spent. */
+    /** The pause after a 429, a timeout or a reset, or when the window is nearly spent. */
     val backoff: Duration = Duration.ofSeconds(DEFAULT_BACKOFF_SECONDS),
-    /** How many times one request is retried after a 429 before the row is given up on. */
+    /** How many times one request is retried after a 429, a timeout or a reset before the row is given up on. */
     val retries: Int = DEFAULT_RETRIES,
     /** How many rows one sweep looks up at most, about two minutes at the polite pace. */
     val maxPerRun: Int = DEFAULT_MAX_PER_RUN,

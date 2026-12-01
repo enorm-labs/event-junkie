@@ -1,6 +1,7 @@
 package de.norm.events.discogs
 
 import de.norm.events.common.PolitePace
+import de.norm.events.common.transientTransportFailure
 import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlinx.coroutines.delay
 import org.springframework.beans.factory.annotation.Qualifier
@@ -9,6 +10,7 @@ import org.springframework.stereotype.Component
 import org.springframework.web.reactive.function.client.ClientResponse
 import org.springframework.web.reactive.function.client.WebClient
 import org.springframework.web.reactive.function.client.WebClientException
+import org.springframework.web.reactive.function.client.WebClientRequestException
 import org.springframework.web.reactive.function.client.awaitBody
 import org.springframework.web.reactive.function.client.awaitExchange
 import org.springframework.web.util.UriBuilder
@@ -29,9 +31,9 @@ class DiscogsUnavailableException(
  * releases ([newestReleaseYear]). **One request at a time, [DiscogsProperties.politeDelayMillis]
  * apart, process-wide**: the limit is 60 a minute per source address in a rolling window. The pause alone does not hold it — the spike's first run spent most
  * of six hours in 429 sleeps (#1627) — so the client also reads `X-Discogs-Ratelimit-Remaining` and
- * waits [DiscogsProperties.backoff] when the window is nearly spent. A 429 is retried behind the
- * same pause; when the retries are spent, or on any transport failure or other error status,
- * [DiscogsUnavailableException] is the caller's to count.
+ * waits [DiscogsProperties.backoff] when the window is nearly spent. A 429, a timeout and a reset
+ * connection are retried behind the same pause (#5798); when the retries are spent, or on any other
+ * failure or error status, [DiscogsUnavailableException] is the caller's to count.
  *
  * **No message here carries a credential.** The header is set once in [DiscogsHttpClientConfig],
  * and the messages name the searched name and the status only.
@@ -103,13 +105,42 @@ class DiscogsClient(
         notFound: T?,
         read: suspend (ClientResponse) -> T
     ): T {
+        var last = Attempt.Retry("answered 429")
         repeat(properties.retries + 1) {
-            val result = get(what, uri, notFound, read)
-            if (result != null) return result
-            logger.info { "Discogs answered 429; backing off ${properties.backoff.toMillis()}ms" }
+            when (val attempt = attempt(what, uri, notFound, read)) {
+                is Attempt.Done -> return attempt.value
+                is Attempt.Retry -> last = attempt
+            }
+            logger.info { "Discogs ${last.failure}; backing off ${properties.backoff.toMillis()}ms" }
             delay(properties.backoff.toMillis())
         }
-        throw DiscogsUnavailableException("Discogs answered 429 ${properties.retries + 1} times for $what")
+        throw DiscogsUnavailableException("Discogs ${last.failure} ${properties.retries + 1} times for $what", last.error)
+    }
+
+    /** One request. A 429, a timeout and a reset come back as [Attempt.Retry]; any other failure is thrown. */
+    private suspend fun <T : Any> attempt(
+        what: String,
+        uri: (UriBuilder) -> URI,
+        notFound: T?,
+        read: suspend (ClientResponse) -> T
+    ): Attempt<T> =
+        try {
+            get(what, uri, notFound, read)?.let { Attempt.Done(it) } ?: Attempt.Retry("answered 429")
+        } catch (e: WebClientRequestException) {
+            Attempt.Retry(transientTransportFailure(e) ?: throw e, e)
+        } catch (e: IOException) {
+            Attempt.Retry(transientTransportFailure(e) ?: throw e, e)
+        }
+
+    private sealed interface Attempt<out T> {
+        data class Done<T>(
+            val value: T
+        ) : Attempt<T>
+
+        data class Retry(
+            val failure: String,
+            val error: Throwable? = null
+        ) : Attempt<Nothing>
     }
 
     /** One paced request. Null on 429, so the caller decides whether to try again. */

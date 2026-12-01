@@ -1,6 +1,7 @@
 package de.norm.events.musicbrainz
 
 import io.kotest.assertions.throwables.shouldThrow
+import io.kotest.matchers.booleans.shouldBeTrue
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
@@ -9,6 +10,7 @@ import io.kotest.matchers.string.shouldStartWith
 import kotlinx.coroutines.test.runTest
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
+import mockwebserver3.SocketEffect
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
@@ -16,10 +18,11 @@ import org.springframework.beans.factory.support.DefaultListableBeanFactory
 import org.springframework.boot.info.BuildProperties
 import org.springframework.web.reactive.function.client.WebClient
 import java.time.Duration
+import java.util.concurrent.TimeUnit
 
 /**
  * The real [WebClient] pipeline against a local server: the request shape MusicBrainz insists on,
- * and what a 503 or a dropped connection turns into.
+ * and what a 503, a timeout or a dropped connection turns into.
  */
 class MusicBrainzClientTest {
     private lateinit var server: MockWebServer
@@ -36,8 +39,14 @@ class MusicBrainzClientTest {
     }
 
     private fun client(): MusicBrainzClient {
-        // No pause between requests and a short backoff, so the tests assert decisions rather than wait.
-        val properties = MusicBrainzProperties(baseUrl = server.url("/ws/2/").toString(), politeDelayMillis = 0, backoff = Duration.ZERO)
+        // No pause between requests, no backoff and a short timeout, so the tests assert decisions rather than wait.
+        val properties =
+            MusicBrainzProperties(
+                baseUrl = server.url("/ws/2/").toString(),
+                politeDelayMillis = 0,
+                timeout = Duration.ofMillis(TIMEOUT_MILLIS),
+                backoff = Duration.ZERO
+            )
         val webClient =
             MusicBrainzHttpClientConfig().musicBrainzWebClient(
                 webClientBuilder = WebClient.builder(),
@@ -46,6 +55,14 @@ class MusicBrainzClientTest {
             )
         return MusicBrainzClient(webClient, properties)
     }
+
+    private fun slow() =
+        MockResponse
+            .Builder()
+            .code(200)
+            .body("{}")
+            .headersDelay(TIMEOUT_MILLIS * 5, TimeUnit.MILLISECONDS)
+            .build()
 
     private fun json(body: String) =
         MockResponse
@@ -117,6 +134,32 @@ class MusicBrainzClientTest {
             repeat(4) { server.enqueue(MockResponse.Builder().code(503).build()) }
             shouldThrow<MusicBrainzUnavailableException> { client().search("Pici") }.message shouldContain "4 times"
             server.requestCount shouldBe 8
+        }
+
+    @Test
+    fun `a timeout is retried like a 503, and a fourth one is unavailable with the timeout as its cause`() =
+        runTest {
+            server.enqueue(slow())
+            server.enqueue(json("""{"artists":[{"id":"x","name":"Pici Mazzei"}]}"""))
+
+            client().search("Pici") shouldHaveSize 1
+            server.requestCount shouldBe 2
+
+            repeat(4) { server.enqueue(slow()) }
+            val error = shouldThrow<MusicBrainzUnavailableException> { client().search("Pici") }
+            error.message shouldContain "timed out 4 times"
+            generateSequence<Throwable>(error) { it.cause }.any { it is io.netty.handler.timeout.ReadTimeoutException }.shouldBeTrue()
+            server.requestCount shouldBe 6
+        }
+
+    @Test
+    fun `a connection closed before the answer is retried like a 503`() =
+        runTest {
+            server.enqueue(MockResponse.Builder().onResponseStart(SocketEffect.CloseSocket()).build())
+            server.enqueue(json("""{"id":"x","name":"Pici","relations":[]}"""))
+
+            client().artist("x")?.name shouldBe "Pici"
+            server.requestCount shouldBe 2
         }
 
     @Test
@@ -195,4 +238,8 @@ class MusicBrainzClientTest {
             client().artist("merged")?.id shouldBe "survivor"
             server.requestCount shouldBe 2
         }
+
+    private companion object {
+        const val TIMEOUT_MILLIS = 200L
+    }
 }

@@ -151,7 +151,7 @@ app:
     # little slower, because a 503 costs a five-second pause.
     polite-delay-millis: 1100
     timeout: 30s
-    # A 503 burst outlasts one pause: three retries at 5s, 15s and 45s before a row is given up on.
+    # A 503 burst or a slow spell outlasts one pause: a 503, a timeout or a reset is retried at 5s, 15s and 45s before a row is given up on.
     backoff: 5s
     retries: 3
     # The backfill's slice, drained this many per tick: about nine minutes at the pace above.
@@ -170,7 +170,7 @@ app:
     # 60 requests a minute per address in a rolling window; a little slower than that.
     polite-delay-millis: 1100
     timeout: 30s
-    # A 429, or a nearly spent window, waits this long before the next request.
+    # A 429, a timeout, a reset or a nearly spent window waits this long before the next request.
     backoff: 20s
     retries: 3
     # About two minutes at the pace above.
