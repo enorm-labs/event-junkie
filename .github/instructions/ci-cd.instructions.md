@@ -231,6 +231,9 @@ no `dry_run` because every run is one, no `issues: write` on the agent's job, AD
   **Design any workflow that wants to write as generate-on-demand or open-a-PR, never push-to-main or merge**; a snapshot workflow was written, merged and
   deleted before this was learned. What the gate does not stop: an App with `contents: write` pushing onto a person's open branch with auto-merge armed —
   an accepted row in the threat model.
+- **`v*` tags have a ruleset of their own, `release tags`.** Only the `event-junkie-release` App and a repository admin can create, move or delete one.
+  `release.yml` builds a tag's commit with that commit's own workflow file, and Flux accepts the signature on any `v*` tag, so a tag on a branch
+  outside `main` would reach production without `Merge gate`. Keep the App as the ruleset's bypass actor: `cut-release.yml` creates every release with it.
 - **Fork pull requests work because every required check declares `contents: read` and depends on no secret** (#479, #579). Adding a secret or a `write`
   permission a step depends on breaks the fork path invisibly, since nothing exercises it routinely. `NVD_API_KEY` is referenced on the PR path and is empty
   on a fork; the invariant is "no PR _depends_ on a secret". **`pull_request_target` is safe only because the workflow checks out and runs nothing** —
