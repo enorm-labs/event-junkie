@@ -31,9 +31,10 @@
 # compares this pin with nginx.org's advisories, and `nginx-advisory-reminder.yml` runs it daily (#5514).
 #
 # Verify the package, never the digest: #770 was triaged against a digest that had moved while
-# still shipping the vulnerable openssl. This pin must also satisfy `libssl3 >= 3.5.8-r0` (#770),
-# `libexpat >= 2.10.0-r0` (#1802, #3537, #4417), `libuuid >= 2.42.3-r1` (#1117),
-# `pcre2 >= 10.49-r0` (#2298), `tiff >= 4.7.2-r0` (#2883), `libx11 >= 1.8.14-r0` (CVE-2026-88806),
+# still shipping the vulnerable openssl. This pin must also satisfy
+# `libssl3` / `libcrypto3 >= 3.5.9-r2` (#770, CVE-2026-124709), `libexpat >= 2.10.0-r0`
+# (#1802, #3537, #4417), `libuuid >= 2.42.3-r1` (#1117), `pcre2 >= 10.49-r0` (#2298),
+# `tiff >= 4.7.2-r0` (#2883), `libx11 >= 1.8.14-r0` (CVE-2026-88806),
 # `brotli-libs >= 1.2.1-r0` (CVE-2026-111497), `curl`/`libcurl >= 8.23.0-r0` (CVE-2026-92392),
 # `zlib >= 1.3.2-r1` (CVE-2026-85091), `musl`/`musl-utils >= 1.2.6-r3` (CVE-2026-107891) and
 # `libxslt >= 1.1.43-r4` (CVE-2026-87636, CVE-2026-9947) and `libxml2 >= 2.13.9-r5`
@@ -54,6 +55,21 @@ LABEL org.opencontainers.image.source="https://github.com/enorm-labs/event-junki
       org.opencontainers.image.licenses="BUSL-1.1" \
       org.opencontainers.image.version="${VERSION}" \
       org.opencontainers.image.revision="${REVISION}"
+
+# A base-image CVE fix that has not arrived upstream: CVE-2026-124709 (HIGH), a denial of service
+# through a memory leak in OpenSSL's QUIC stream handling. Alpine 3.24 ships the fix in `openssl
+# 3.5.9-r2` for both x86_64 and aarch64, but the pinned base still carries 3.5.9-r1. A digest bump
+# was not available — `1.31-alpine` already resolves to the digest above, so Dependabot has nothing
+# to propose. This is what blocks `release.yml` at *Scan the images*, and a fixable finding is fixed
+# rather than waived.
+#
+# Delete this once the base ships 3.5.9-r2 or later: an upgrade kept past its purpose hides that
+# the base has caught up and quietly becomes the thing choosing the version. Check with
+# `docker run --rm --platform linux/amd64 --entrypoint sh <ref> -c 'apk list --installed |
+# grep -E "^libssl3"'` on the pinned digest. `USER 0` (root) because apk needs write access; the
+# final `USER` below is unaffected.
+USER 0
+RUN apk upgrade --no-cache libssl3 libcrypto3
 
 # Config first, bundle second, so the config layer stays cached.
 COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
