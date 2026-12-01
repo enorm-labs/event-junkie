@@ -173,6 +173,37 @@ class HuxleysWebsiteImporterTest {
             zeigler.artists.map { it.name } shouldContainExactly listOf("Arnd Zeigler")
         }
 
+    // #5809: the merge joins the tour name to the listing's support line, so the bare `+` is no longer at the start.
+    @Test
+    fun `bills a bare plus support act after the detail page's tour name`() =
+        runTest {
+            val betontodUrl = "https://huxleysneuewelt.de/event/2026-10-17-betontod"
+            val listing =
+                """
+                <html><body><ul><li class="event-item">
+                <a href="$betontodUrl">
+                <div class="details"><div class="time">Beginn: 20:00</div><span class="eventname">Betontod</span>
+                <span class="support">+ ROGERS</span></div>
+                </a></li></ul></body></html>
+                """.trimIndent()
+            val detail =
+                """
+                <html><head><meta property="og:title" content="Betontod - Huxleys Neue Welt"></head>
+                <body><article class="event"><div class="tourtitel"><span>Tour 2026</span></div></article></body></html>
+                """.trimIndent()
+            coEvery { htmlFetcher.fetch(overviewUrl, any(), any()) } returns
+                FetchResult.Success(Jsoup.parse(listing, overviewUrl), etag = null, lastModified = null)
+            coEvery { htmlFetcher.fetchDocument(betontodUrl) } returns Jsoup.parse(detail, betontodUrl)
+
+            val betontod = event(importer.importEvents(overviewUrl), "2026-10-17-betontod")
+            betontod.subtitle shouldBe "Tour 2026 | + ROGERS"
+            betontod.artists shouldContainExactly
+                listOf(
+                    ScrapedArtist("Betontod", ArtistRole.HEADLINER, titleDerived = true),
+                    ScrapedArtist("ROGERS", ArtistRole.SUPPORT)
+                )
+        }
+
     @Test
     fun `keeps the relocation the detail page does not know about`() =
         runTest {
