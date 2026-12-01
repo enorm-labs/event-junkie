@@ -126,6 +126,10 @@
   // reads `currentValue` and `currentDigest` from one match and moves both, so the digest is never
   // stale against its tag.
   //
+  // **A pin written with a `v` keeps it outside `currentValue`** (`SHFMT_VERSION:\\s*v(?<currentValue>…)`).
+  // `extractVersionTemplate` strips the `v` from the release tag, so a captured `v3.14.1` came back as
+  // `3.15.0` — a Docker tag that does not exist (#5813).
+  //
   // **A pin in three files becomes one pull request**, because Renovate groups by `depName`.
   // `HELM_VERSION` lives in four workflows and `SHELLCHECK_VERSION` in three; they must move
   // together or the gate disagrees with itself, and this makes that automatic rather than remembered.
@@ -193,7 +197,7 @@
     {
       customType: 'regex',
       managerFilePatterns: ['/^\\.github/workflows/.*\\.ya?ml$/'],
-      matchStrings: ['SHELLCHECK_VERSION:\\s*(?<currentValue>\\S+)'],
+      matchStrings: ['SHELLCHECK_VERSION:\\s*v(?<currentValue>\\S+)'],
       depNameTemplate: 'koalaman/shellcheck',
       datasourceTemplate: 'github-releases',
       extractVersionTemplate: '^v?(?<version>.+)$',
@@ -209,7 +213,7 @@
     {
       customType: 'regex',
       managerFilePatterns: ['/^\\.github/workflows/.*\\.ya?ml$/'],
-      matchStrings: ['K3D_VERSION:\\s*(?<currentValue>\\S+)'],
+      matchStrings: ['K3D_VERSION:\\s*v(?<currentValue>\\S+)'],
       depNameTemplate: 'k3d-io/k3d',
       datasourceTemplate: 'github-releases',
       extractVersionTemplate: '^v?(?<version>.+)$',
@@ -240,7 +244,7 @@
     {
       customType: 'regex',
       managerFilePatterns: ['/^\\.github/workflows/.*\\.ya?ml$/'],
-      matchStrings: ['HADOLINT_VERSION:\\s*(?<currentValue>\\S+)'],
+      matchStrings: ['HADOLINT_VERSION:\\s*v(?<currentValue>\\S+)'],
       depNameTemplate: 'hadolint/hadolint',
       datasourceTemplate: 'github-releases',
       extractVersionTemplate: '^v?(?<version>.+)$',
@@ -262,7 +266,7 @@
     {
       customType: 'regex',
       managerFilePatterns: ['/^\\.github/workflows/.*\\.ya?ml$/'],
-      matchStrings: ['SHFMT_VERSION:\\s*(?<currentValue>\\S+)'],
+      matchStrings: ['SHFMT_VERSION:\\s*v(?<currentValue>\\S+)'],
       depNameTemplate: 'mvdan/sh',
       datasourceTemplate: 'github-releases',
       extractVersionTemplate: '^v?(?<version>.+)$',
