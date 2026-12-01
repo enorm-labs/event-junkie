@@ -52,7 +52,7 @@ env:
   HELM_VERSION: 4.3.2
   # **Must match release.yml's**, so a finding here the publish gate did not raise means the advisory is
   # new, not the scanner. Renovate groups both copies into one pull request (ADR-024).
-  TRIVY_VERSION: 0.76.2
+  TRIVY_VERSION: 0.77.0
 
 jobs:
   scan:
