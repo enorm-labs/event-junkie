@@ -105,7 +105,7 @@ class MetropolDetailPageScraper {
  * The type the detail text alone gives: a party when the blurb calls the night a party format, as
  * PARTY101's `Throwback-Party` under `Konzert` (#3415), or bills DJs (event 14867); otherwise `null`.
  */
-internal fun metropolDetailEventType(description: String?): String? =
+private fun metropolDetailEventType(description: String?): String? =
     when {
         description != null && PARTY_FORMAT.containsMatchIn(description) -> EventType.PARTY.name
         metropolDjs(description).isNotEmpty() -> EventType.PARTY.name

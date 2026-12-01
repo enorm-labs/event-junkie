@@ -140,7 +140,7 @@ private val LIVE_PROJECT = Regex("""\blive\s+project\b""", RegexOption.IGNORE_CA
 private const val MIN_BIOS = 2
 
 /** The acts of a Klubnacht whose description gives each one a paragraph with its bio (event 15276). */
-internal fun urbanSpreeBioActs(
+private fun urbanSpreeBioActs(
     title: String,
     paragraphs: String?
 ): List<ScrapedArtist> =

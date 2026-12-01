@@ -339,7 +339,7 @@ private fun cleanedBillings(event: ScrapedEvent): List<Pair<String, ScrapedArtis
  * the act before it (#5745). It runs before any name is dropped, so a dropped act between two slots cannot join them.
  * An unchanged night takes the same numbers at every import.
  */
-internal fun numberedSlots(artists: List<ScrapedArtist>): List<ScrapedArtist> {
+private fun numberedSlots(artists: List<ScrapedArtist>): List<ScrapedArtist> {
     var slot = 0
     return artists.mapIndexed { index, artist ->
         when {
