@@ -93,7 +93,8 @@ The rules:
 
 ## When to revisit
 
-- **Volume passes about 400,000 mails a month.** TEM's Scale plan includes a dedicated IP and may then cost less.
+- **Volume passes about 900,000 mails a month.** At the prices from 2027-01-01, the Scale plan then costs less than paying per mail.
+  It also includes a dedicated IP.
 - **Delivery to a large mailbox provider fails repeatedly**, and Scaleway's shared IPs are the cause.
 - **A German provider with comparable price and terms appears.**
 
