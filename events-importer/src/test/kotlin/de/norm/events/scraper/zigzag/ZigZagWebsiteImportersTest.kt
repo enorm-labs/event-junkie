@@ -268,6 +268,40 @@ class ZigZagWebsiteImportersTest {
         }
 
     @Test
+    fun `bills the act a programme-titled night names after its dash, and keeps a band named after its leader`() =
+        runTest {
+            val listing =
+                """
+                <div class="summary-item summary-item-record-type-event">
+                  <a href="/program-mai/keithchris" class="summary-title-link">A Soulful Christmas - Keith Tynes &amp; Band</a>
+                  <time class="summary-metadata-item summary-metadata-item--date">December 23, 2026</time>
+                </div>
+                <div class="summary-item summary-item-record-type-event">
+                  <a href="/program-mai/gincel" class="summary-title-link">Uri Gincel Quintet - Going up!</a>
+                  <time class="summary-metadata-item summary-metadata-item--date">December 12, 2026</time>
+                </div>
+                """.trimIndent()
+            val pages =
+                mapOf(
+                    "keithchris" to "<h3>Keith Tynes - vocals (USA)</h3><p>Band TBA</p>",
+                    "gincel" to "<h3>Uri Gincel - piano (PL)</h3><h3>Anna Example - sax (DE)</h3>"
+                )
+            coEvery { htmlFetcher.fetch(listingUrl, any(), any()) } returns
+                FetchResult.Success(document = Jsoup.parse(listing, listingUrl), etag = null, lastModified = null)
+            coEvery { htmlFetcher.fetchDocument(any()) } answers {
+                val url = firstArg<String>()
+                Jsoup.parse("""<div class="eventitem-column-content">${pages.getValue(url.substringAfterLast('/'))}</div>""", url)
+            }
+
+            val result = importer.importEvents(listingUrl)
+
+            result.shouldBeInstanceOf<ImportResult.Success>()
+            val byUrl = result.events.associateBy { it.sourceUrl.substringAfterLast('/') }
+            byUrl.getValue("keithchris").artists.map { it.name } shouldBe listOf("Keith Tynes")
+            byUrl.getValue("gincel").artists.map { it.name } shouldBe listOf("Uri Gincel Quintet")
+        }
+
+    @Test
     fun `prices a box-office-only night at the door`() =
         runTest {
             stubListing()

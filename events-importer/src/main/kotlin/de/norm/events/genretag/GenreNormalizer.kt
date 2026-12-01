@@ -65,6 +65,7 @@ internal val GENRE_SYNONYMS: Map<String, String> =
         // writes "K-Pop"; [lookupKey] strips the hyphen, so both share this key.
         "kpop" to "K-Pop",
         "deutschpop" to "Pop",
+        "popmusik" to "Pop",
         "altpop" to "Pop",
         "elektropop" to "Pop",
         "queerpop" to "Pop",

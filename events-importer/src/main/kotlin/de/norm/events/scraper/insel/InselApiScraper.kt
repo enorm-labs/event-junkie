@@ -63,6 +63,7 @@ import java.time.LocalTime
  * trailing origin tag ("pinkpool (Bln)") is stripped from the act ([ORIGIN_TAG_PATTERN]) so it
  * resolves onto another venue's booking; the stored title keeps the venue's spelling. A closed
  * private function is imported as `OTHER` with no artists, so the calendar shows the venue shut.
+ * A title that names a `Workshop` is a participation format and is dropped (EVENT_SCOPE.md §3.2).
  * Sold out is prose only, a `!!SOLD OUT!!` / `!!AUSVERKAUFT!!` prefix or an "AUSVERKAUFT" line, and the prefix is
  * stripped so it stays out of the `sourceId`.
  *
@@ -133,6 +134,10 @@ class InselApiScraper(
         }
         val cleanedTitle = cleanEventTitle(rawName.replace(SOLD_OUT_PREFIX, ""))
         val title = cleanedTitle.text
+        if (WORKSHOP.containsMatchIn(title)) {
+            logger.debug { "Skipping Insel event '$title': a workshop is a participation format" }
+            return null
+        }
 
         val start = node.time.parseOffsetToBerlin()
         if (start == null) {
@@ -244,6 +249,9 @@ class InselApiScraper(
         const val BULLET_SEPARATOR = '•'
 
         val DASHED_NIGHT_WITH = Regex("""^.+?\s[-–—]\s.+?\swith\s+""", RegexOption.IGNORE_CASE)
+
+        /** A title that names a workshop: `My First Groove - Schlagzeug Workshop für Kinder` (event 16041), EVENT_SCOPE.md §3.2. */
+        val WORKSHOP = Regex("""workshop""", RegexOption.IGNORE_CASE)
     }
 }
 
