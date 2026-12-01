@@ -4,6 +4,7 @@ import de.norm.events.event.EventType
 import de.norm.events.scraper.fixtureText
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactly
+import io.kotest.matchers.collections.shouldNotContain
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldNotBeBlank
@@ -28,7 +29,6 @@ class MaayaApiScraperTest {
                 "maaya:umoja-festival-jamhuri-day",
                 "maaya:5355-all-white-edition",
                 "maaya:shattaland-with-dj-limitlezz",
-                "maaya:maaya-christmas",
                 "maaya:maaya-new-years-party"
             )
         page.nextPageUrl.shouldBeNull()
@@ -67,11 +67,49 @@ class MaayaApiScraperTest {
 
     @Test
     fun `a night filed only under culture is typed from its title as a fallback`() {
-        val christmas = event("maaya-christmas")
+        val json =
+            """
+            {"events": [{"slug": "beats-bites-kenya", "title": "BEATS &amp; BITES KENYA", "url": "https://maaya.de/event/beats-bites-kenya/",
+              "start_date": "2026-12-05 16:00:00", "categories": [{"name": "culture-community", "slug": "culture-community"}]}]}
+            """.trimIndent()
 
-        christmas.eventType shouldBe EventType.OTHER.name
-        christmas.typeIsFallback shouldBe true
-        christmas.ticketUrl.shouldBeNull()
+        val night = scraper.scrapePage(json).events.single()
+
+        night.eventType shouldBe EventType.OTHER.name
+        night.typeIsFallback shouldBe true
+        night.ticketUrl.shouldBeNull()
+    }
+
+    @Test
+    fun `drops the Christmas Creative Market, which names the market only in its opening text`() {
+        page.events.map { it.sourceId } shouldNotContain "maaya:maaya-christmas"
+    }
+
+    @Test
+    fun `drops a market named in the title`() {
+        val json =
+            """
+            {"events": [{"slug": "flohmarkt", "title": "MAAYA Flohmarkt", "url": "https://maaya.de/event/flohmarkt/",
+              "start_date": "2026-12-06 12:00:00", "categories": []}]}
+            """.trimIndent()
+
+        scraper.scrapePage(json).events.shouldBeEmpty()
+    }
+
+    @Test
+    fun `keeps a party that names a market only after its opening paragraph`() {
+        val json =
+            """
+            {"events": [{"slug": "afterparty", "title": "Winter Afterparty", "url": "https://maaya.de/event/afterparty/",
+              "start_date": "2026-12-06 22:00:00", "categories": [{"name": "party", "slug": "party"}],
+              "description": "<p>Dance all night on two floors.</p><p>After the market, the party.</p>"}]}
+            """.trimIndent()
+
+        scraper
+            .scrapePage(json)
+            .events
+            .single()
+            .eventType shouldBe EventType.PARTY.name
     }
 
     @Test

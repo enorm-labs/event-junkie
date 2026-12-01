@@ -26,7 +26,7 @@ class MaayaWebsiteImporterTest {
 
             val result = importer.importEvents(sourceUrl).shouldBeInstanceOf<ImportResult.Success>()
 
-            result.events shouldHaveSize 8
+            result.events shouldHaveSize 7
             result.etag.shouldBeNull()
             result.lastModified.shouldBeNull()
             result.complete shouldBe true
