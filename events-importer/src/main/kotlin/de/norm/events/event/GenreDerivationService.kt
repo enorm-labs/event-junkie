@@ -22,7 +22,8 @@ import org.springframework.stereotype.Service
  * inside an admin create or edit, after the line-up is written (#5262).
  *
  * A music event takes the source tags its billed acts carry on their other events, past or upcoming. A support act or a guest does not count, and a
- * DJ billing and a live billing do not lend each other tags: one name can be a resident DJ and a band (#4411).
+ * DJ billing and a live billing do not lend each other tags: one name can be a resident DJ and a band (#4411). A DJ takes no tags from a
+ * concert that bills a live act, because the concert's tags describe the band, not its after-show DJ (#5797).
  * A house genre does not count either: it is the venue's word for its programme, not for the act (#5387).
  * An event still untagged takes the decades its title bills as a party ([titleDecadeGenres]), the genre of a hyphenated format word in
  * its title ([titleCompoundGenres]), and the genre words of its subtitle and then of its description ([descriptionGenres]).
@@ -243,6 +244,9 @@ class GenreDerivationService(
             LEFT JOIN $EVENTS_SCHEMA.event_source es ON es.id = oe.event_source_id
             WHERE ea.event_id = ANY(:ids) AND ea.role NOT IN ('SUPPORT', 'GUEST')
                 AND (es.source_type || '$HOUSE_KEY_SEPARATOR' || oe.genre = ANY(:house)) IS NOT TRUE
+                AND (ea.role <> 'DJ' OR oe.event_type <> 'CONCERT' OR NOT EXISTS (
+                    SELECT 1 FROM $EVENTS_SCHEMA.event_artist live WHERE live.event_id = oe.id AND live.role <> 'DJ'
+                ))
             GROUP BY ea.event_id, egt.genre_tag_id, gt.name
             ORDER BY ea.event_id, count(DISTINCT other.event_id) DESC, gt.name
             """.trimIndent()
