@@ -1,127 +1,146 @@
 package de.norm.events.scraper.kitkatclub
 
-import de.norm.events.common.BERLIN
 import de.norm.events.event.ArtistRole
 import de.norm.events.event.EventType
 import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.LINE_UP_WORD
+import de.norm.events.scraper.SCRAPER_JSON
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.SlotPart
 import de.norm.events.scraper.WHITESPACE
 import de.norm.events.scraper.b2bParts
-import de.norm.events.scraper.blankToNull
 import de.norm.events.scraper.cleanEventTitle
 import de.norm.events.scraper.firstUnpaired
-import de.norm.events.scraper.inferYearForWeekday
 import de.norm.events.scraper.isNonArtistName
 import de.norm.events.scraper.mapText
-import de.norm.events.scraper.parseGermanMonthAbbreviation
-import de.norm.events.scraper.parseGermanWeekdayAbbreviation
 import de.norm.events.scraper.parseListing
 import de.norm.events.scraper.splitSegmentOnConjunctions
+import de.norm.events.scraper.stringOrNull
 import de.norm.events.scraper.stripArtistSuffix
-import de.norm.events.scraper.textAt
-import de.norm.events.scraper.textLines
 import de.norm.events.scraper.withTitleCrews
 import io.github.oshai.kotlinlogging.KotlinLogging
-import org.jsoup.nodes.Document
-import org.jsoup.nodes.Element
-import java.time.Clock
+import tools.jackson.core.JacksonException
+import tools.jackson.databind.JsonNode
 import java.time.LocalDate
 import java.time.LocalTime
-import java.time.MonthDay
 
 /**
- * Pure parser for KitKatClub's programme page, about one week of nights in a table.
+ * Pure parser for KitKatClub's event calendar API, `Community/Eventkalender/api/events.php`: `{from, to, today, range, events}`.
  *
- * - **A row is one night**: `span.ClubTermineDatum` holds `Mi.<br>30. Sep<br>ab 22h`, with no year, and
- * `h4.ClubTermineTitel` the series. Each `p.ClubTermineText` is one labelled field (`Line up:`, `Style:`,
- * `Special:`, `Dresscode:`).
+ * - **An entry is one night**: `date`, `start` and `end` as `HH:mm`, the `title`, and four free-text fields: `lineup`, `style`,
+ * `info` (printed as `Special:`) and `dresscode`, with `\r\n` line breaks. `series` and `url` name the series and its own site.
+ * - **The API `id` is the identity.** A date can hold two nights: the Saturday's Tango Bizarre runs beside the CarneBall.
  * - **A line-up split across rooms labels each room**: `Main: A, B. Dragon: C. 4. Raum feat. JUNGLI ARTCAR: D`.
  * Once one label appears, only labelled sentences are read, because the unlabelled ones are prose
- * (`Disco Bizarre (ab ca. 1 Uhr) im 4. Raum, im Basement, mit …`).
- * - **The ticket link is a Resident Advisor URL inside `Special:`**, the only one the club prints.
- * - **The printed time is when the doors open.** A weekend night's `Special:` adds a warm-up before the party,
- * `Von 20 bis 22 Uhr` or `Between 8 and 10 pm`; when it opens at the printed time, its end is the start.
+ * (`Disco Bizarre (ab ca. 1 Uhr) im 4. Raum, im Basement, mit …`). A line-up of one act per line is a list.
+ * - **The ticket link is a Resident Advisor URL inside `info`**, the only one the club prints.
+ * - **`start` is when the doors open.** A weekend night's `info` adds a warm-up before the party, `Von 20 bis 22 Uhr` or
+ * `Between 8 and 10 pm`; when it opens at `start`, its end is the party's start.
+ * - **A body that is not JSON, or JSON without an `events` array, throws**, so the run fails instead of emptying the source.
+ * The site answers a broken page with HTTP 200 and an HTML error message (#5808).
  */
-class KitKatClubProgrammePageScraper(
-    private val clock: Clock = Clock.system(BERLIN)
-) {
+class KitKatClubApiScraper {
     private val logger = KotlinLogging.logger {}
 
+    /** The nights in [json]; [calendarPageUrl] is the page that renders them, one anchor per month. */
     fun scrape(
-        document: Document,
-        sourceUrl: String
+        json: String,
+        calendarPageUrl: String
     ): List<ScrapedEvent> {
-        val rows = document.select("tr:has(> td > span.ClubTermineDatum)")
-        return rows.parseListing(logger, "KitKatClub night") { row -> parseRow(row, sourceUrl) }
+        val root =
+            try {
+                SCRAPER_JSON.readTree(json)
+            } catch (e: JacksonException) {
+                throw IllegalStateException("KitKatClub calendar answered a body that is not JSON: ${json.take(BODY_PREVIEW)}", e)
+            }
+        val events = root.path("events")
+        check(events.isArray) { "KitKatClub calendar JSON carries no events array" }
+        return events.toList().parseListing(logger, "KitKatClub night") { parseNight(it, calendarPageUrl) }
     }
 
-    private fun parseRow(
-        row: Element,
-        sourceUrl: String
+    private fun parseNight(
+        node: JsonNode,
+        calendarPageUrl: String
     ): ScrapedEvent? {
-        val cleanedTitle = row.textAt("h4.ClubTermineTitel")?.let(::cleanEventTitle)
+        val id = node.path("id").asString("").ifBlank { null }
+        val cleanedTitle = node.stringOrNull("title")?.let(::cleanEventTitle)
         val title = cleanedTitle?.text
-        if (title.isNullOrBlank()) {
-            logger.warn { "KitKatClub night on $sourceUrl has no title, skipping" }
+        val eventDate = node.stringOrNull("date")?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+        if (id == null || title.isNullOrBlank() || eventDate == null) {
+            logger.warn { "KitKatClub night '$id' lacks an id, a title or a date, skipping" }
             return null
         }
-        val dateLines =
-            row
-                .selectFirst("span.ClubTermineDatum")
-                ?.textLines()
-                .orEmpty()
-                .map { it.replace(NBSP, ' ').trim() }
-        val eventDate = parseDate(dateLines)
-        if (eventDate == null) {
-            logger.warn { "No parseable date for KitKatClub night '$title' in $dateLines, skipping" }
-            return null
-        }
-        val fields = labelledFields(row)
-        val special = fields["special"].orEmpty()
-        val opens = dateLines.firstNotNullOfOrNull(::parseStartTime)
-        val partyStart = opens?.let { warmUpEnd(special, it) }
+        val info = node.textLines("info")
+        val opens = node.clockTime("start")
+        val partyStart = opens?.let { warmUpEnd(info, it) }
+        val end = node.clockTime("end")
 
         return ScrapedEvent(
             title = title,
             soldOut = cleanedTitle.soldOut,
-            description =
-                (special.filterNot { BARE_URL.matches(it) } + listOfNotNull(fields["dresscode"]?.joinToString(" ")?.let { "Dresscode: $it" }))
-                    .joinToString("\n")
-                    .ifEmpty { null },
+            description = description(node, info),
             eventType = EventType.PARTY.name,
             eventDate = eventDate,
             doorsTime = opens.takeIf { partyStart != null },
             startTime = partyStart ?: opens,
-            // No page per night, so the date is the identity: the club runs one night per date.
-            sourceUrl = sourceUrl,
-            sourceId = "${EventSource.KITKATCLUB.sourceIdPrefix}$eventDate",
-            ticketUrl = special.firstNotNullOfOrNull { RA_EVENT_URL.find(it)?.value },
-            genre = fields["style"]?.joinToString(" ")?.takeIf { it.isNotBlank() },
-            artists = fields["line up"]?.joinToString(" ")?.let(::parseLineup).orEmpty()
+            endDate = end?.let { if (opens != null && !end.isAfter(opens)) eventDate.plusDays(1) else eventDate },
+            endTime = end,
+            sourceUrl = "$calendarPageUrl#kalender-${eventDate.toString().take(YEAR_MONTH_LENGTH)}",
+            sourceId = "${EventSource.KITKATCLUB.sourceIdPrefix}$id",
+            ticketUrl = info.firstNotNullOfOrNull { RA_EVENT_URL.find(it)?.value },
+            genre = genre(node.textLines("style")),
+            artists =
+                node
+                    .textLines("lineup")
+                    .takeIf { it.isNotEmpty() }
+                    ?.let { parseLineup(joinLines(it)) }
+                    .orEmpty()
         ).withTitleCrews(KITKATCLUB_NAMES)
     }
 
-    /** The `Mi.` / `30. Sep` pair, year from the weekday ([inferYearForWeekday]). */
-    private fun parseDate(lines: List<String>): LocalDate? {
-        val match = lines.firstNotNullOfOrNull { DAY_MONTH.find(it) } ?: return null
-        val month = parseGermanMonthAbbreviation(match.groupValues[2]) ?: return null
-        val monthDay = runCatching { MonthDay.of(month, match.groupValues[1].toInt()) }.getOrNull() ?: return null
-        val weekday = lines.firstNotNullOfOrNull { parseGermanWeekdayAbbreviation(it.trim('.', ' ')) }
-        return inferYearForWeekday(monthDay, weekday, clock)
+    /** The motto, the notes without their bare links, then the dress code. */
+    private fun description(
+        node: JsonNode,
+        info: List<String>
+    ): String? {
+        val dresscode =
+            node
+                .textLines("dresscode")
+                .joinToString(" ")
+                .ifEmpty { null }
+                ?.let { "Dresscode: $it" }
+        return (listOfNotNull(node.stringOrNull("motto")) + info.filterNot { BARE_URL.matches(it) } + listOfNotNull(dresscode))
+            .joinToString("\n")
+            .ifEmpty { null }
     }
 
-    private fun parseStartTime(line: String): LocalTime? =
-        START.find(line)?.let { runCatching { LocalTime.of(it.groupValues[1].toInt(), it.groupValues[2].ifEmpty { "0" }.toInt()) }.getOrNull() }
+    /** One genre list: a floor's line `Dragonfloor [Hard Techno, Schranz]` gives what its brackets hold. */
+    private fun genre(lines: List<String>): String? =
+        lines
+            .map { line -> FLOOR_GENRES.find(line)?.groupValues?.get(1) ?: line }
+            .joinToString(", ")
+            .ifEmpty { null }
+
+    /**
+     * A line-up written one act per line, as a list; a line that opens a room starts a sentence, and a line
+     * that ends in a colon or a comma runs on.
+     */
+    private fun joinLines(lines: List<String>): String =
+        lines.reduce { text, line ->
+            when {
+                text.endsWith(':') || text.endsWith(',') -> "$text $line"
+                ROOM_LABEL.matches(line) -> "${text.trimEnd('.')}. $line"
+                else -> "$text, $line"
+            }
+        }
 
     /** The end of a warm-up window that opens at [opens], read from the night's notes; `null` without one. */
     private fun warmUpEnd(
-        special: List<String>,
+        info: List<String>,
         opens: LocalTime
     ): LocalTime? =
-        special
+        info
             .flatMap { WARM_UP.findAll(it) }
             .map { match -> match.destructured.let { (from, to, unit) -> clockHour(from, unit) to clockHour(to, unit) } }
             .firstOrNull { (from, _) -> from == opens.hour }
@@ -132,21 +151,6 @@ class KitKatClubProgrammePageScraper(
         hour: String,
         unit: String
     ): Int = hour.toInt() + if (unit.equals("pm", ignoreCase = true) && hour.toInt() < NOON) NOON else 0
-
-    /** Each `p.ClubTermineText` keyed by its lower-cased label without the colon, its `<br>` lines as the value. */
-    private fun labelledFields(row: Element): Map<String, List<String>> =
-        row.select("p.ClubTermineText").associate { paragraph ->
-            val label = paragraph.textAt("span.ClubTerminePunkt").orEmpty()
-            val lines = paragraph.textLines().map { it.replace(NBSP, ' ').trim() }.filter { it.isNotBlank() }
-            val value =
-                listOfNotNull(
-                    lines
-                        .firstOrNull()
-                        ?.removePrefix(label)
-                        ?.blankToNull()
-                ) + lines.drop(1)
-            label.trimEnd(':', ' ').lowercase() to value
-        }
 
     /**
      * The acts, each on the room its label names. A sentence `<room>: <acts>` opens a room; a label too
@@ -209,12 +213,11 @@ class KitKatClubProgrammePageScraper(
             }
 
     private companion object {
-        const val NBSP = '\u00A0'
+        /** How much of a body that is not JSON goes into the failure, enough to tell an error page. */
+        const val BODY_PREVIEW = 200
 
-        val DAY_MONTH = Regex("""(\d{1,2})\.\s*(\p{L}{3,5})\.?""")
-
-        /** `ab 22h`, `ab 08h`, `ab 22:30h`. */
-        val START = Regex("""\bab\s+(\d{1,2})(?:[:.](\d{2}))?\s*h\b""", RegexOption.IGNORE_CASE)
+        /** `2026-12` of `2026-12-05`, the calendar's month anchor. */
+        const val YEAR_MONTH_LENGTH = 7
 
         /** The weekend warm-up: `Von 20 bis 22 Uhr` or `Between 8 and 10 pm`. */
         val WARM_UP = Regex("""\b(?:von|between)\s+(\d{1,2})\s+(?:bis|and)\s+(\d{1,2})\s*(uhr|pm)\b""", RegexOption.IGNORE_CASE)
@@ -226,6 +229,9 @@ class KitKatClubProgrammePageScraper(
         val RA_EVENT_URL = Regex("""https://(?:[a-z]{2}\.)?ra\.co/events/\d+""")
 
         val BARE_URL = Regex("""https?://\S+""")
+
+        /** `Dragonfloor [Hard Techno, Schranz]`: the genres in the brackets. */
+        val FLOOR_GENRES = Regex("""\[([^\]]+)]""")
 
         /**
          * A full stop that ends a sentence of the line-up, not one inside `4. Raum`, `D.J.`, `Mr. Confuse`,
@@ -245,9 +251,24 @@ class KitKatClubProgrammePageScraper(
 
         const val MAX_ACT_WORDS = 5
 
-        /** A quotation or a clock time marks prose (`Classical music at the pool „The Naked String Quartet“`). */
-        val PROSE_MARK = Regex("""[„“"]|\bUhr\b|\d{1,2}:\d{2}""")
+        /**
+         * A quotation or a clock time marks prose (`Classical music at the pool „The Naked String Quartet“`), and so does
+         * an act still unnamed (`secret act by *zurKlappe*`).
+         */
+        val PROSE_MARK = Regex("""[„“"]|\bUhr\b|\d{1,2}:\d{2}|^secret\s+acts?\b""", RegexOption.IGNORE_CASE)
     }
 }
 
 private val KITKATCLUB_NAMES = setOf("KitKat", "KitKatClub", "KitKat Club")
+
+/** The non-blank lines of a free-text [field], each trimmed and without a list bullet. */
+private fun JsonNode.textLines(field: String): List<String> =
+    stringOrNull(field)
+        ?.lines()
+        ?.map { it.trim().removePrefix(BULLET).trim() }
+        ?.filter { it.isNotBlank() }
+        .orEmpty()
+
+private fun JsonNode.clockTime(field: String): LocalTime? = stringOrNull(field)?.let { runCatching { LocalTime.parse(it) }.getOrNull() }
+
+private const val BULLET = "•"

@@ -6253,7 +6253,7 @@ Content-Type: application/json
 {
     "venueId": {{venue_id_kitkatclub}},
     "name": "KitKatClub",
-    "url": "https://kitkatclub.org/Home/Club/Index.html",
+    "url": "https://kitkatclub.org/Community/Eventkalender/api/events.php",
     "sourceType": "KITKATCLUB",
     "enabled": true,
     "importIntervalMinutes": 1440,
