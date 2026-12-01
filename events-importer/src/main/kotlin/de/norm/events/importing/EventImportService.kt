@@ -1,6 +1,7 @@
 package de.norm.events.importing
 
 import de.norm.events.common.runCatchingCancellable
+import de.norm.events.festival.FestivalLinker
 import de.norm.events.licence.SourceLicences
 import de.norm.events.scraper.AcceptedLimitations
 import de.norm.events.scraper.EventImporter
@@ -72,6 +73,8 @@ class EventImportService(
     private val robotsRulesCache: RobotsRulesCache,
     /** Re-derives the venue's genre families and event types from its events (#327). */
     private val venueProgrammeStore: VenueProgrammeStore,
+    /** Links the run's events to a festival whose match terms their titles hold. */
+    private val festivalLinker: FestivalLinker,
     /** Injected clock for deterministic time in tests. Defaults to system UTC clock in production. */
     private val clock: Clock = Clock.systemUTC(),
     /**
@@ -402,8 +405,8 @@ class EventImportService(
      * the scraper extracted, not the stored rows, where a selector that stopped matching is invisible
      * until old rows age out (#472); it runs before `markSuccess` and is unguarded because `record`
      * never throws. The translation pass is guarded: derived text, so an engine that is down must
-     * never fail a scrape that worked (ADR-026). The venue's programme is derived data and guarded the
-     * same way. The artist lookups are only queued, in [afterSuccess].
+     * never fail a scrape that worked (ADR-026). The venue's programme and the festival links are
+     * derived data and guarded the same way. The artist lookups are only queued, in [afterSuccess].
      */
     private suspend fun afterCommit(
         source: EventSourceEntity,
@@ -423,6 +426,9 @@ class EventImportService(
                 AcceptedLimitations.houseFamilies
             )
         }.onFailure { logger.warn(it) { "Venue programme refresh failed for '${source.slug}'" } }
+        runCatchingCancellable { festivalLinker.linkSource(source.requiredId()) }
+            .onSuccess { linked -> if (linked > 0) logger.info { "Linked $linked event(s) to a festival by match terms" } }
+            .onFailure { logger.warn(it) { "Festival linking failed for '${source.slug}'" } }
     }
 
     /**

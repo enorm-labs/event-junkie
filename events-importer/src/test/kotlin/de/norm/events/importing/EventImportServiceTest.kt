@@ -8,6 +8,7 @@ import de.norm.events.event.EventArtistRepository
 import de.norm.events.event.EventEntity
 import de.norm.events.event.EventPromoterRepository
 import de.norm.events.event.EventRepository
+import de.norm.events.festival.FestivalLinker
 import de.norm.events.genretag.EventGenreTagRepository
 import de.norm.events.genretag.GenreTagRepository
 import de.norm.events.promoter.PromoterRepository
@@ -124,6 +125,7 @@ class EventImportServiceTest {
 
     /** Relaxed: the derivation itself is `VenueProgrammeStoreTest`'s. */
     private val venueProgrammeStore: VenueProgrammeStore = mockk(relaxed = true)
+    private val festivalLinker: FestivalLinker = mockk(relaxed = true)
 
     /**
      * Stubbed: the cache would reach the network for a `robots.txt`. [RobotsRulesCacheTest] covers it.
@@ -231,6 +233,7 @@ class EventImportServiceTest {
                 artistLookupSweep = artistLookupSweep,
                 robotsRulesCache = robotsRulesCache,
                 venueProgrammeStore = venueProgrammeStore,
+                festivalLinker = festivalLinker,
                 maxConcurrency = EventImportService.DEFAULT_MAX_CONCURRENCY
             )
     }
@@ -313,6 +316,20 @@ class EventImportServiceTest {
 
                 result.imported shouldBe true
                 coVerify { venueProgrammeStore.refresh(src.venueId, any(), any()) }
+            }
+
+        @Test
+        fun `links the run's events to festivals after the commit, and a failure there does not fail the import`() =
+            runTest {
+                val src = source()
+                coEvery { cassiopeiaImporter.importEvents(any(), any(), any()) } returns
+                    ImportResult.Success(events = listOf(scrapedEvent(title = "CTM 2027: Show", sourceId = "cassiopeia:ctm")), etag = null, lastModified = null)
+                coEvery { festivalLinker.linkSource(any()) } throws IllegalStateException("database gone")
+
+                val result = service.importFromSource(src)
+
+                result.imported shouldBe true
+                coVerify { festivalLinker.linkSource(src.id!!) }
             }
 
         @Test
@@ -424,6 +441,7 @@ class EventImportServiceTest {
                         artistLookupSweep = artistLookupSweep,
                         robotsRulesCache = robotsRulesCache,
                         venueProgrammeStore = venueProgrammeStore,
+                        festivalLinker = festivalLinker,
                         maxConcurrency = EventImportService.DEFAULT_MAX_CONCURRENCY
                     )
 
@@ -1446,6 +1464,7 @@ class EventImportServiceTest {
                         artistLookupSweep = artistLookupSweep,
                         robotsRulesCache = robotsRulesCache,
                         venueProgrammeStore = venueProgrammeStore,
+                        festivalLinker = festivalLinker,
                         maxConcurrency = maxConcurrency
                     )
 

@@ -22,11 +22,13 @@ data class FestivalResponse(
     val noticeDe: String,
     @Schema(description = "The home-page notice in English")
     val noticeEn: String,
+    @Schema(description = "Whole words of an event title that link the event here", example = "[\"CTM\"]")
+    val matchTerms: List<String> = emptyList(),
     @Schema(description = "Timestamp when this record was first created")
     val createdAt: Instant?,
     @Schema(description = "Timestamp when this record was last modified")
     val updatedAt: Instant?,
-    @Schema(description = "How many events an operator linked to the festival, past ones included", example = "42")
+    @Schema(description = "How many events link to the festival, by an operator or by its match terms, past ones included", example = "42")
     val eventCount: Long = 0
 ) {
     companion object {
@@ -43,6 +45,7 @@ data class FestivalResponse(
                 lastDay = entity.lastDay,
                 noticeDe = entity.noticeDe,
                 noticeEn = entity.noticeEn,
+                matchTerms = entity.matchTerms,
                 createdAt = entity.createdAt,
                 updatedAt = entity.updatedAt,
                 eventCount = eventCount

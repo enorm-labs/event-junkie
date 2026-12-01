@@ -66,6 +66,7 @@ flowchart TD
     importing --> common
     importing --> enrichment
     importing --> event
+    importing --> festival
     importing --> genretag
     importing --> licence
     importing --> musicbrainz

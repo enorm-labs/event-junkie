@@ -1646,6 +1646,13 @@ export interface components {
              * @example On the longest day of the year, music plays at hundreds of places across the city, outdoors and free.
              */
             noticeEn: string;
+            /**
+             * @description Whole words of an event title that link the event to this festival when its days meet the festival's, case ignored. Letters, digits, spaces, `&`, `'` and `-`. Absent or empty links nothing.
+             * @example [
+             *       "CTM"
+             *     ]
+             */
+            matchTerms?: string[] | null;
         };
         /** @description A festival: one date range across many venues */
         FestivalResponse: {
@@ -1687,6 +1694,13 @@ export interface components {
             /** @description The home-page notice in English */
             noticeEn: string;
             /**
+             * @description Whole words of an event title that link the event here
+             * @example [
+             *       "CTM"
+             *     ]
+             */
+            matchTerms: string[];
+            /**
              * Format: date-time
              * @description Timestamp when this record was first created
              */
@@ -1698,7 +1712,7 @@ export interface components {
             updatedAt?: string | null;
             /**
              * Format: int64
-             * @description How many events an operator linked to the festival, past ones included
+             * @description How many events link to the festival, by an operator or by its match terms, past ones included
              * @example 42
              */
             eventCount: number;

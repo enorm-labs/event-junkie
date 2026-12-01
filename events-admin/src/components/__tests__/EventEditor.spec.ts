@@ -85,6 +85,7 @@ function festival(id: number, name: string, firstDay: string, lastDay = firstDay
     lastDay,
     noticeDe: 'De.',
     noticeEn: 'En.',
+    matchTerms: [],
     createdAt: null,
     updatedAt: null,
     eventCount: 0,

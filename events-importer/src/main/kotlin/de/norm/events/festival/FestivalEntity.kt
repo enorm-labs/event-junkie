@@ -18,6 +18,8 @@ data class FestivalEntity(
     val lastDay: LocalDate,
     val noticeDe: String,
     val noticeEn: String,
+    /** The whole words of a title that link its event here ([FestivalLinker]); empty links nothing. */
+    val matchTerms: List<String> = emptyList(),
     @CreatedDate val createdAt: Instant? = null,
     @LastModifiedDate val updatedAt: Instant? = null
 ) {

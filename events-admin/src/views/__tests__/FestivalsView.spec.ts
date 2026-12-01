@@ -15,6 +15,7 @@ function festival(id: number, name: string, firstDay: string, lastDay = firstDay
     lastDay,
     noticeDe: `${name} auf Deutsch.`,
     noticeEn: `${name} in English.`,
+    matchTerms: [],
     createdAt: null,
     updatedAt: null,
     eventCount: id * 3,
@@ -153,6 +154,7 @@ describe('FestivalsView', () => {
       lastDay: '2027-06-21',
       noticeDe: 'Musik an hunderten Orten der Stadt.',
       noticeEn: 'Music at hundreds of places across the city.',
+      matchTerms: [],
     })
     expect(names()[0]).toBe('Fête de la Musique 2027')
     expect(document.body.querySelector('[data-testid="festival-form"]')).toBeNull()
@@ -174,6 +176,24 @@ describe('FestivalsView', () => {
 
     expect(writes()).toEqual([])
     expect(document.body.querySelector('[role="alert"]')!.textContent).toContain('both languages')
+  })
+
+  it('sends the match terms as a list, and refuses one the importer cannot use', async () => {
+    await mountView()
+    await click('New festival')
+    await fillForm({ ...FETE_2027, 'match-terms': 'CTM.*' })
+    await submit()
+
+    expect(writes()).toEqual([])
+    expect(document.body.querySelector('[role="alert"]')!.textContent).toContain('“CTM.*”')
+
+    await fillForm({ 'match-terms': ' CTM , Fête de la Musique,, ' })
+    await submit()
+
+    expect(JSON.parse(String(writes()[0]![1]?.body)).matchTerms).toEqual([
+      'CTM',
+      'Fête de la Musique',
+    ])
   })
 
   it('shows the importer’s 409 for a taken slug and keeps the form open', async () => {
