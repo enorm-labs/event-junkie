@@ -90,10 +90,11 @@
     "vitest": "5.1.2",
     "vue-tsc": "3.3.14"
   },
-  "//overrides": "GHSA-3g3m-2fjr-6pw4 (glob, AbortSignal cancellation bypass, fixed in 14.0.2) and GHSA-g3hv-75wg-m249 (minimatch, denial of service via globparts amplification, fixed in 11.0.1). The fix is a major in each case, and the build tooling that pulls them in (eslint's config-array, js-beautify under @vue/test-utils, the npm libraries under license-checker) declares the older one, so no bump reaches it. Both are build-time only: `node_modules` never enters the frontend image, which copies `dist/` and `docker/nginx.conf` into nginx. Drop each entry once `npm ls glob minimatch` shows every parent on the fixed major.",
+  "//overrides": "GHSA-3g3m-2fjr-6pw4 (glob, AbortSignal cancellation bypass, fixed in 14.0.2), GHSA-g3hv-75wg-m249 (minimatch, denial of service via globparts amplification, fixed in 11.0.1) and GHSA-25mm-r35j-6hgm / CVE-2026-140252 (tar, UnpackSync never completes after a failing entry, fixed in 8.0.0). The fix is a major in each case, and the build tooling that pulls them in (eslint's config-array, js-beautify under @vue/test-utils, the npm libraries under license-checker) declares the older one, so no bump reaches it: node-gyp 13.1.0 still asks for tar ^7.5.7 and pacote 22.0.1 for ^7.4.3. All three are build-time only: `node_modules` never enters the frontend image, which copies `dist/` and `docker/nginx.conf` into nginx. Drop each entry once `npm ls glob minimatch tar` shows every parent on the fixed major.",
   "overrides": {
     "glob": "^14.0.3",
-    "minimatch": "^11.0.3"
+    "minimatch": "^11.0.3",
+    "tar": "^8.0.4"
   },
   "engines": {
     "node": ">=26.0.0"
