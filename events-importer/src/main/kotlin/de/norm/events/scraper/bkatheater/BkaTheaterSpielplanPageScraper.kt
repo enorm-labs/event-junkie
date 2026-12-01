@@ -10,11 +10,14 @@ import de.norm.events.scraper.blankToNull
 import de.norm.events.scraper.childrensShowPhrase
 import de.norm.events.scraper.collapseWhitespace
 import de.norm.events.scraper.dateOrNull
+import de.norm.events.scraper.encodedUrl
 import de.norm.events.scraper.forChildrenIf
 import de.norm.events.scraper.isNonArtistName
 import de.norm.events.scraper.jsonLdEvents
 import de.norm.events.scraper.parseListing
+import de.norm.events.scraper.parsePriceValue
 import de.norm.events.scraper.parseTime
+import de.norm.events.scraper.queryParameter
 import de.norm.events.scraper.schemaDate
 import de.norm.events.scraper.schemaName
 import de.norm.events.scraper.schemaOfferPrices
@@ -25,6 +28,8 @@ import io.github.oshai.kotlinlogging.KotlinLogging
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
 import java.math.BigDecimal
+import java.net.URI
+import java.net.URLDecoder
 import java.time.LocalDate
 import java.time.LocalTime
 
@@ -43,7 +48,9 @@ import java.time.LocalTime
  * performance and keys it; `data-pid` is the production, whose page all its performances share. A
  * `bka-spielfrei` row marks a dark evening. The red status dot, `bka-color-rot`, is a sold-out night.
  *
- * The page's JSON-LD repeats the next 30 performances with the shop price, matched by date, clock and title.
+ * The page's JSON-LD repeats the next 30 performances with the shop price, matched by date, clock and title. A Platypus
+ * Theater performance links its own shop, whose link carries the single-ticket price as `price_single=10.00€`; it prices a
+ * performance the JSON-LD leaves out (#5810). That link is stored percent-encoded, since the page prints it raw.
  */
 class BkaTheaterSpielplanPageScraper {
     private val logger = KotlinLogging.logger {}
@@ -77,6 +84,7 @@ class BkaTheaterSpielplanPageScraper {
         val note = row.textAt(".description")?.takeUnless { PREMIERE_MARKER.matches(it) }
         val startTime = row.selectFirst("[data-eventtime]")?.attr("data-eventtime")?.let { parseTime(it, FOUR_DIGIT_CLOCK) }
         val eventType = bkaEventType(badges)
+        val ticketUrl = row.selectFirst("a.bka-spielplan-btn[title^=Tickets][href]")?.absUrl("href")?.encodedUrl()
         return ScrapedEvent(
             title = title,
             subtitle = note,
@@ -87,9 +95,9 @@ class BkaTheaterSpielplanPageScraper {
             imageUrl = row.selectFirst("img.bka-spielplan-img[src]")?.absUrl("src")?.blankToNull(),
             sourceUrl = row.selectFirst("a.event-title[href]")?.absUrl("href")?.substringBefore('?') ?: return null,
             sourceId = "${EventSource.BKA_THEATER.sourceIdPrefix}$tid",
-            ticketUrl = row.selectFirst("a.bka-spielplan-btn[title^=Tickets][href]")?.absUrl("href"),
+            ticketUrl = ticketUrl,
             genre = badges.filterNot { NON_GENRE_BADGE.matches(it) }.joinToString(", ").ifEmpty { null },
-            pricePresale = prices[priceKey(eventDate, startTime, title)],
+            pricePresale = prices[priceKey(eventDate, startTime, title)] ?: ticketUrl?.let(::platypusPrice),
             soldOut = row.selectFirst(".bka-color-rot") != null,
             artists = bkaActs(act, programme, title, eventType)
         ).forChildrenIf(childrensPhrase(row))
@@ -106,6 +114,14 @@ class BkaTheaterSpielplanPageScraper {
                 price?.let { priceKey(date, node.schemaTime("startDate"), name) to it }
             }.toMap()
 
+    /** The `price_single` of a Platypus Theater shop link, or null for another shop or a missing or zero price. */
+    private fun platypusPrice(ticketUrl: String): BigDecimal? {
+        val host = runCatching { URI(ticketUrl).host }.getOrNull() ?: return null
+        if (host != PLATYPUS_HOST && !host.endsWith(".$PLATYPUS_HOST")) return null
+        val value = ticketUrl.queryParameter("price_single") ?: return null
+        return parsePriceValue(URLDecoder.decode(value, Charsets.UTF_8))?.takeIf { it.signum() > 0 }
+    }
+
     private fun priceKey(
         date: LocalDate,
         time: LocalTime?,
@@ -115,6 +131,8 @@ class BkaTheaterSpielplanPageScraper {
     private fun parseCompactDate(value: String): LocalDate? = dateOrNull { LocalDate.parse(value, COMPACT_DATE) }
 
     private companion object {
+        const val PLATYPUS_HOST = "platypus-theater.de"
+
         /** A note that marks the performance, not the show: `Premiere`, `WELTPREMIERE`. */
         val PREMIERE_MARKER = Regex("""(?:welt|berlin)?premiere""", RegexOption.IGNORE_CASE)
 

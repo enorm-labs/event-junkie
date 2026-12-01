@@ -5,6 +5,9 @@ import kotlinx.coroutines.CancellationException
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
 import org.springframework.web.util.UriComponentsBuilder
+import java.net.URI
+import java.net.URISyntaxException
+import java.net.URLEncoder
 
 private val logger = KotlinLogging.logger {}
 
@@ -142,6 +145,23 @@ fun String.queryParameter(name: String): String? =
         .build()
         .queryParams
         .getFirst(name)
+
+/**
+ * This URL percent-encoded so [URI] parses it: each character [URI] refuses (a space, `"`, `<`, a stray `%`) and each non-ASCII
+ * character becomes its UTF-8 escapes. An escape already present stays, so a valid ASCII URL comes back unchanged. A URL
+ * that still does not parse comes back as it was.
+ */
+fun String.encodedUrl(): String =
+    try {
+        URI(URI_REFUSED_CHARACTER.replace(this) { match -> match.value.percentEncoded() }).toASCIIString()
+    } catch (_: URISyntaxException) {
+        this
+    }
+
+private fun String.percentEncoded(): String = URLEncoder.encode(this, Charsets.UTF_8).replace("+", "%20")
+
+/** A character that [URI] refuses anywhere: whitespace, a few ASCII marks, or a `%` that starts no escape. */
+private val URI_REFUSED_CHARACTER = Regex("""[\s"<>\\^`{|}]|%(?![0-9A-Fa-f]{2})""")
 
 /** This listing URL's page number from its [name] query parameter; a URL without one is page 1. */
 fun String.pageNumber(name: String = "page"): Int = queryParameter(name)?.toIntOrNull() ?: 1
