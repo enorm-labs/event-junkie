@@ -12,6 +12,7 @@ import kotlinx.coroutines.test.runTest
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
 import org.junit.jupiter.api.Test
+import java.net.URI
 import java.time.LocalDate
 
 /**
@@ -169,4 +170,22 @@ class PagedListingTest {
                 readEach<Int, Int>(listOf(1, 2), { "input $it failed" }) { throw CancellationException("shutting down") }
             }
         }
+
+    @Test
+    fun `encodedUrl escapes what URI refuses and keeps an escape already present`() {
+        val raw = "https://shop.example/t/1?play=Märchen & Co&date=01.12.2026 - 09:15 Uhr&price=10.00€&q=a%20b&p=100%"
+
+        val encoded = raw.encodedUrl()
+
+        encoded shouldBe
+            "https://shop.example/t/1?play=M%C3%A4rchen%20&%20Co&date=01.12.2026%20-%2009:15%20Uhr&price=10.00%E2%82%AC&q=a%20b&p=100%25"
+        URI(encoded).toASCIIString() shouldBe encoded
+    }
+
+    @Test
+    fun `encodedUrl leaves a valid ASCII URL unchanged`() {
+        val url = "https://bka-theater-webshop.comfortticket.de/de/veranstaltung/0d60aa6d/4750?a=1&b=x%2Fy#top"
+
+        url.encodedUrl() shouldBe url
+    }
 }

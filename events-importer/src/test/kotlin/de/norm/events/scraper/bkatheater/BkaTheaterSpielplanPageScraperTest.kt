@@ -1,6 +1,7 @@
 package de.norm.events.scraper.bkatheater
 
 import de.norm.events.scraper.ScrapedArtist
+import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.fixtureDocument
 import de.norm.events.scraper.isForChildren
 import io.kotest.matchers.collections.shouldBeEmpty
@@ -11,6 +12,7 @@ import io.kotest.matchers.shouldBe
 import org.jsoup.Jsoup
 import org.junit.jupiter.api.Test
 import java.math.BigDecimal
+import java.net.URI
 import java.time.LocalDate
 import java.time.LocalTime
 
@@ -53,9 +55,79 @@ class BkaTheaterSpielplanPageScraperTest {
     }
 
     @Test
-    fun `takes the shop price only for the performances the JSON-LD lists`() {
-        events.count { it.pricePresale != null } shouldBe 30
+    fun `takes the shop price for the performances the JSON-LD lists, and a Platypus price from its ticket link`() {
+        events.count { it.pricePresale != null && !it.isPlatypus() } shouldBe 30
+        events.filter { it.isPlatypus() }.all { it.pricePresale != null } shouldBe true
         events.first { it.title == "Die große BKA Spendengala" }.pricePresale shouldBe BigDecimal("44")
+    }
+
+    @Test
+    fun `reads a Platypus price from its ticket link and stores the link percent-encoded`() {
+        val show = events.first { it.sourceId == "bka_theater:4374" }
+
+        show.pricePresale shouldBe BigDecimal("10.00")
+        show.ticketUrl shouldBe
+            "https://platypus-theater.de/de/tickets/190?play=London%20Calling&date=10.11.2026%20-%2011:00%20Uhr&venue=BKA-Theater" +
+            "&price_single=10.00%E2%82%AC&price_groups=&price_groups_discount=8.00%E2%82%AC&groups_from_brandenburg=9.00%E2%82%AC"
+        events.mapNotNull { it.ticketUrl }.forEach { URI(it).toASCIIString() shouldBe it }
+    }
+
+    @Test
+    fun `keeps the JSON-LD price over a Platypus ticket link`() {
+        val jsonLd =
+            """
+            <script type="application/ld+json">
+            [{"@type":"Event","name":"Platypus","startDate":"2026-12-01T09:15:00+01:00","offers":{"@type":"Offer","price":"12.50"}}]
+            </script>
+            """.trimIndent()
+
+        platypusRow("price_single=10.00€", head = jsonLd).pricePresale shouldBe BigDecimal("12.50")
+    }
+
+    @Test
+    fun `stores no price for a Platypus link without a usable price_single`() {
+        platypusRow("price_groups=8.00€").pricePresale shouldBe null
+        platypusRow("price_single=&price_groups=8.00€").pricePresale shouldBe null
+        platypusRow("price_single=0.00€").pricePresale shouldBe null
+        platypusRow("price_single=auf Anfrage").pricePresale shouldBe null
+    }
+
+    @Test
+    fun `reads price_single only from a Platypus shop link`() {
+        val show = platypusRow("price_single=10.00€", shop = "https://shop.example/de/tickets/190")
+
+        show.pricePresale shouldBe null
+        show.ticketUrl shouldBe "https://shop.example/de/tickets/190?play=London%20Calling&price_single=10.00%E2%82%AC"
+    }
+
+    @Test
+    fun `reads the price behind an umlaut or an ampersand in the play title`() {
+        val show = platypusRow("price_single=9.50€", play = "Märchen & Mythen")
+
+        show.pricePresale shouldBe BigDecimal("9.50")
+        show.ticketUrl shouldBe "https://platypus-theater.de/de/tickets/190?play=M%C3%A4rchen%20&%20Mythen&price_single=9.50%E2%82%AC"
+        URI(show.ticketUrl!!).toASCIIString() shouldBe show.ticketUrl
+    }
+
+    private fun ScrapedEvent.isPlatypus(): Boolean = ticketUrl?.startsWith("https://platypus-theater.de/") == true
+
+    private fun platypusRow(
+        query: String,
+        play: String = "London Calling",
+        shop: String = "https://platypus-theater.de/de/tickets/190",
+        head: String = ""
+    ): ScrapedEvent {
+        val row =
+            """
+            $head
+            <div class="row bka-spielplan-row event-wrapper" data-pid="16" data-tid="4900">
+              <span class="h5 event-date" data-eventdate="20261201">01.12.</span>
+              <span class="event-time" data-eventtime="0915">09:15</span>
+              <a class="bka-nodeco event-title" href="/prg/16?tid=4900"><h2>Platypus</h2></a>
+              <a class="bka-spielplan-btn" title="Tickets verfügbar" href="$shop?play=$play&$query">Tickets</a>
+            </div>
+            """.trimIndent()
+        return scraper.scrape(Jsoup.parse(row, url), url).single()
     }
 
     @Test
