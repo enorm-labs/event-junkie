@@ -22,7 +22,7 @@ repairing live in the [issue tracker](https://github.com/enorm-labs/event-junkie
 
 | Status                              | Meaning                                                                              | Count |
 | ----------------------------------- | ------------------------------------------------------------------------------------ | ----: |
-| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   197 |
+| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   198 |
 | 🔨 [Ready](#-ready-to-implement)    | Website analyzed, listings are scrapable — these are the next importers to build     |     4 |
 | ⛔ [Blocked](#-blocked--deferred)   | Website analyzed, but no usable listings (no programme page, JS-only, or too sparse) |   135 |
 | 📣 [Promoters](#-promoters)         | Cross-venue listings; enrich the venues' own events, never add events (ADR-043)      |    11 |
@@ -38,207 +38,208 @@ schema change.
 
 ## ✅ Imported
 
-| Name                             | URL                                                                      | Type         | Comment                                                   |
-| -------------------------------- | ------------------------------------------------------------------------ | ------------ | --------------------------------------------------------- |
-| 800A Bar & Cabaret               | https://www.800aberlin.com/                                              | Bar          | Astro island props; Supabase rows; workshops dropped      |
-| 808 Nachtklub Berlin             | https://808.berlin/                                                      | Club         | Astro island props; opening hours from JSON-LD            |
-| 8MM Bar                          | https://www.8mmbar.de/program                                            | Bar          | Squarespace noscript calendar list + event pages          |
-| A-Trane                          | https://a-trane.de/                                                      | Club         | EventON cards: JSON-LD, style tags, ticket prices         |
-| Abstand                          | https://radar.squat.net/en/node/1608                                     | Bar          | radar group API; bands only in prose                      |
-| ACUD MACHT NEU                   | https://acudmachtneu.de/programm/                                        | Club         | WordPress; this and next month + event pages              |
-| ÆDEN                             | https://aedenberlin.com/                                                 | Techno Club  | WordPress; /events → month pages; no prices               |
-| Admiralspalast                   | https://www.admiralspalast.theater/                                      | Theater      | Contao; one event per performance row; no prices          |
-| Alte Kantine Kulturbrauerei      | https://alte-kantine.eu/                                                 | Concert Hall |                                                           |
-| Alte Münze                       | https://www.alte-muenze-berlin.de/programm/                              | Other        | TEC REST API; skips tours, workshops, runs, brunch        |
-| AMT                              | https://www.club-amt.berlin                                              | Techno Club  | Webflow; month pages; calendar stale since August         |
-| Arcanoa                          | https://www.ssi-media.com/arcanoa/veranst.htm                            | Bar          | 1990s HTML; title/date only; year from weekday            |
-| ART Stalker                      | https://www.reservix.de/berlin/venue/art-stalker/v41370                  | Bar          | Reservix venue page, paged; robots bars the shop's list   |
-| Astra Kulturhaus                 | https://www.astra-berlin.de/                                             | Concert Hall | schema.org `MusicEvent`; presale + door prices            |
-| ausland                          | https://ausland.berlin/program/all                                       | Club         | TYPO3 list + event pages; German page read too            |
-| Badehaus                         | https://badehaus-berlin.com/                                             | Club         | "AUSVERKAUFT"/"VERLEGT" labels; ticket + FB links         |
-| Baiz                             | https://radar.squat.net/en/node/1609                                     | Bar          | radar group API; talks and theatre kept; typed by title   |
-| Ballhaus Wedding                 | https://www.ballhauswedding.de/veranstaltungen                           | Other        | Wix rich text; years by weekday vote; Wix Events          |
-| Bar jeder Vernunft               | https://www.bar-jeder-vernunft.de/de/programm/kalender.html              | Bar          | Neos; per-date JSON-LD; one show page per run             |
-| Bar Tausend                      | https://tausendberlin.com/                                               | Bar          | Divi JSON-LD graph; full and EN text from blocks          |
-| Beate Uwe                        | https://beate-uwe.de/                                                    | Club         | Elementor homepage list; date is the ID; RA links         |
-| Berghain / Panorama Bar          | https://www.berghain.berlin/de/program/                                  | Techno Club  | Server-rendered; list + detail                            |
-| Bi Nuu                           | https://binuu.de/                                                        | Club         | No genre or prices on site; only via ticket link          |
-| BKA Theater                      | https://www.bka-theater.de/spielplan/                                    | Theater      | PHP list a year out; JSON-LD prices for next 30           |
-| Brotfabrik                       | https://brotfabrik-berlin.de/veranstaltungen/                            | Other        | The Events Calendar API; `Bühne`, `Literatur` only        |
-| Cassiopeia                       | https://cassiopeia-berlin.de/                                            | Club         | Webflow; genre tags, badges; walks all pages              |
-| Clärchens Ballhaus               | https://claerchensball.haus/programm/                                    | Club         | Pie Calendar JSON in a script; own UA past the WAF        |
-| Clash Club                       | https://clash-berlin.de/                                                 | Club         | WordPress; prices, doors and blurb only as prose          |
-| Club der Visionäre               | https://clubdervisionaere.com/programm                                   | Techno Club  | WordPress; one listing, 3 rooms by CSS class              |
-| Club OST                         | https://clubost.de/                                                      | Techno Club  | JSON in a homepage script; acts, floors, set times        |
-| Colosseum                        | https://www.colosseumberlin.com/event                                    | Concert Hall | Wix Events warmup JSON; external shops feign sold-out     |
-| Columbia Theater                 | https://columbia-theater.de/                                             | Concert Hall | WordPress; date in slug; status via `data-*` flag         |
-| Columbiahalle                    | https://www.columbiahalle.berlin/veranstaltungen.html                    | Concert Hall | Contao; one page, month headings carry the year           |
-| Comedy Café Berlin               | https://www.comedycafeberlin.com/                                        | Comedy Club  | The Events Calendar REST API, as Cosmic Comedy            |
-| Cosmic Comedy Club               | https://comedyclubberlin.com/wp-json/tribe/events/v1/events              | Comedy Club  | The Events Calendar REST API; cursor-paged; no prices     |
-| Crack Bellmer                    | https://www.crackbellmer.de/program/this-month                           | Bar          | Webflow; month tabs filter one list; no prices            |
-| Der Weiße Hase                   | https://derweissehase.club/events                                        | Club         | Contao; invalid `<p>` nesting; RA ticket links            |
-| Die Wühlmäuse                    | https://wuehlmaeuse.de/                                                  | Theater      | WooCommerce Store API; one product per seat tier          |
-| Donau115                         | https://www.donau115.de/                                                 | Bar          | Firebase RTDB `events.json`; a date's acts are one night  |
-| Downstairs Comedy Club           | https://www.downstairscomedy.shop/tickets                                | Comedy Club  | tickettoaster Turbo frame; JSON-LD per performance        |
-| Drugstore                        | https://drugstore-berlin.de/                                             | Other        | radar group API; bill read from the description           |
-| DSTRKT                           | https://www.dstrkt.de/                                                   | Club         | Wix Data collection in warmup JSON; no lineup             |
-| Duncker Club                     | https://www.dunckerclub.de/                                              | Club         |                                                           |
-| Erreichbar                       | https://radar.squat.net/en/node/6653                                     | Bar          | radar group API; Punkrocktresen only                      |
-| Eschschloraque Rümschrümp        | https://www.eschschloraque.de/                                           | Bar          | Drupal 7; front page = full nodes; RDFa datetimes         |
-| Festsaal Kreuzberg               | https://festsaal-kreuzberg.de/de                                         | Concert Hall | Nuxt/Wagtail SSR; `ld+json` empty; no prices              |
-| FEZ-Berlin                       | https://fez-berlin.de/orte/astrid-lindgren-buehne/spielplan              | Theater      | TYPO3 list, 4 pages by `cHash` link; all for children     |
-| Fitzroy                          | https://fitzroy-berlin.de/events/                                        | Club         | Shares the LARK parser; every event typed `Party`         |
-| Frachtkante                      | https://frachtkante.de/de/                                               | Open Air     | ProcessWire one-pager; no event pages; typed by title     |
-| Frannz Club                      | https://frannz.eu/                                                       | Club         |                                                           |
-| Friedrichstadt-Palast            | https://www.palast.berlin/gastspiele/                                    | Theater      | WordPress; one row per ticket button; no revue            |
-| Galiläakirche                    | https://galilaea-kirche.de/programm/                                     | Other        | Very Simple Event List + event pages; prices as prose     |
-| gART.n                           | https://www.gartn.xyz/                                                   | Techno Club  | Carrd one-pager; year from weekday; no prices             |
-| Gärten der Welt                  | https://www.gaertenderwelt.de/events/veranstaltungen/                    | Open Air     | TYPO3 events2; paged; park activities excluded            |
-| Giri                             | https://giri.berlin/programme/                                           | Bar          | WordPress month pages; date from the calendar             |
-| Golden Gate                      | https://goldengate-berlin.de/                                            | Techno Club  | Elementor; current Thu–Sat block only; door-only          |
-| Gretchen                         | https://www.gretchen-club.de/                                            | Club         |                                                           |
-| Hafenbar                         | https://www.hafenbar-berlin.de/                                          | Bar          | WordPress; two weekly pages, next night of each           |
-| HAU1 Hebbel am Ufer              | https://www.hebbel-am-ufer.de/en/programme/schedule-tickets/             | Theater      | TYPO3 month pages; one page per production                |
-| HAU2 Hebbel am Ufer              | https://www.hebbel-am-ufer.de/en/programme/schedule-tickets/             | Theater      | HAU1 parser; stage filter, WAU as a room                  |
-| HAU3 Hebbel am Ufer              | https://www.hebbel-am-ufer.de/en/programme/schedule-tickets/             | Theater      | HAU1 parser; stage filter, Houseclub as a room            |
-| Haus der Statistik               | https://hausderstatistik.org/programm/                                   | Other        | WordPress month pages; format tags drop workshops         |
-| Havanna                          | https://www.havanna-berlin.de/                                           | Club         | Undated weekly nights; occurrences derived                |
-| Heideglühen                      | https://heidegluehen.berlin/monatsvorschau/                              | Techno Club  | One month at a time; DJ lineup on /aktuell/               |
-| Heimathafen Neukölln             | https://heimathafen-neukoelln.de/                                        | Concert Hall | WP REST + ACF; one post, many dated performances          |
-| Hole 44                          | https://hole-berlin.de/                                                  | Concert Hall | Events-Manager; "Abgesagt!" / "VERLEGT!" labels           |
-| House of Music Berlin            | https://www.houseofmusic.berlin/                                         | Concert Hall | Wix Events warmup JSON; acts from title shapes            |
-| Humboldt Forum                   | https://www.humboldtforum.org/de/programm/                               | Other        | Theme REST API; one row per date, exhibitions as runs     |
-| Humboldthain Club                | https://www.humbikult.com/                                               | Techno Club  | Elfsight widget API; weekly night expanded                |
-| Huxleys Neue Welt                | https://huxleysneuewelt.de/events                                        | Concert Hall | Events-Manager; ISO slug date; genre/promoter tags        |
-| Interkosmos                      | https://www.interkosmos.cc/                                              | Bar          | WP REST `events`: dated range + monthly comedy rules      |
-| Jonny Knüppel                    | https://jonnyknueppel.de/                                                | Club         | Astro one-pager; year from end stamp                      |
-| Jugendclub Café Köpenick         | https://hdjk.de/veranstaltungen-events/                                  | Club         | kalender.digital iCal feed; programme by title            |
-| Junction Bar                     | https://www.junction-bar.de/                                             | Bar          | Static monthly pages; show times vary by weekday          |
-| Kabarett-Theater DISTEL          | https://distel-berlin.de/spielplan/kalender/                             | Theater      | Contao month calendar; ~7 MB pages of inline SVG          |
-| Kallasch&                        | https://kallasch.berlin/programm/                                        | Bar          | MEC iCal feed; RRULE/RDATE series expanded                |
-| Kantine am Berghain              | https://www.berghain.berlin/de/program/kantine-am-berghain/              | Concert Hall | Shares BERGHAIN importer                                  |
-| KAOS Berlin                      | https://kaosberlin.de/veranstaltungen/                                   | Techno Club  | TEC REST API; title markers type concerts                 |
-| Karakas                          | https://karakasbar.com/                                                  | Bar          | GoDaddy; calendar JSON in the page script; quiz page      |
-| Kater                            | https://www.katerclub.de/                                                | Techno Club  | Homepage programme; ___ floor rules mark lineups          |
-| Kesselhaus                       | https://www.kesselhaus.net/de/calendar                                   | Concert Hall | Angular transfer state; ?part= month windows              |
-| KitKatClub                       | https://kitkatclub.org/Community/Eventkalender/api/events.php            | Techno Club  | Calendar JSON API; 26 weeks; rooms in line-up             |
-| Klunkerkranich                   | https://klunkerkranich.org/events/                                       | Bar          | WordPress; ISO date in slug; ~10-day horizon              |
-| Konrad Tönz Bar                  | http://www.konradtoenzbar.de/                                            | Bar          | Site builder; date line per night; date is the ID         |
-| KØPI                             | https://koepi137.net/                                                    | Club         | radar group API; bill read from the description           |
-| Kreuzwerk                        | https://kreuzwerk.club/events                                            | Techno Club  | Ritter Butzke parsers; title, blurb on event page         |
-| Kühlspot Social Club             | https://kuehlspot.com/                                                   | Other        | Elementor one-pager; line-up as Name – instrument         |
-| Kulturhaus Insel Berlin          | https://www.inselberlin.de/                                              | Concert Hall | Gatsby static-query JSON; times in the blurb              |
-| Kulturhaus Peter Edel            | https://www.peteredel.de/events/                                         | Concert Hall | Umbraco grid; month heading carries the year              |
-| Kulturhaus Spandau               | https://kulturhaus-spandau.de/programm/                                  | Other        | Theme REST API; house rooms only, not the Zitadelle       |
-| LabSaal                          | https://labsaal.de/events/                                               | Other        | MEC iCal + event pages; no groups, courses or workshops   |
-| LARK                             | https://larkberlin.com/events/                                           | Club         | WP REST + ACF; post date is the event date                |
-| Lido                             | https://www.lido-berlin.de/                                              | Concert Hall | Clean slugs; doors + start; "Ausverkauft" badge           |
-| Liquidrom                        | https://www.liquidrom-berlin.de/de/events.php                            | Other        | DJ Sound Sessions + DOME 36 specials; one per show        |
-| Loge                             | https://www.loge-berlin.org/                                             | Club         | Wix; tickets on-site; support via "+" in title            |
-| L.U.X                            | https://www.lux-berlin.net/                                              | Bar          | Static home page; year from weekday; date is the ID       |
-| MAAYA                            | https://maaya.de/                                                        | Club         | TEC REST API; categories type the night                   |
-| Madame Claude                    | https://madameclaude.de/                                                 | Bar          | WordPress `event` REST API (ACF)                          |
-| Mad Monkey Room                  | https://t.rausgegangen.de/tickets/shop/mad-monkey-2                      | Comedy Club  | rausgegangen shop list; start and price, no text          |
-| Marmorbar                        | https://www.marmorbar.com/en/event-list                                  | Bar          | Wix warmup JSON; fee-free price from event page           |
-| Maschinenhaus                    | https://www.kesselhaus.net/de/calendar                                   | Concert Hall | Shares the Kesselhaus calendar; room filter               |
-| Matrix Club Berlin               | https://www.matrix-berlin.de/                                            | Club         | Next.js; one page per night format; next date only        |
-| Max-Schmeling-Halle              | https://www.velomax.de/events                                            | Arena        | Shared VELOMAX listing; no sport imported                 |
-| Maxxim Club                      | https://www.maxxim-berlin.de/partys                                      | Club         | Wix Events warmup JSON; UTC dates; prices inline          |
-| M-BIA                            | https://www.m-bia.de/                                                    | Techno Club  | Wix; the `Events` collection in the warmup JSON           |
-| Mehringhof-Theater               | https://www.mehringhoftheater.de/programm/                               | Theater      | IONOS month tables; tickettoaster JSON-LD                 |
-| Metropol                         | https://metropol-berlin.de/events                                        | Concert Hall | Events-Manager list + detail; no prices; "Verlegt"        |
-| migas                            | https://migas.berlin/program/                                            | Bar          | WordPress; per-event modal; lazy imgs; POSTs page 2+      |
-| Mikropol                         | https://mikropol-berlin.de/                                              | Club         | Events-Manager list + detail; "verlegt in den …"          |
-| Minimal Bar                      | https://minimal.berlin/dates/                                            | Bar          | Next.js; acts and set times in the flight payload         |
-| Modus Berlin                     | https://modus-berlin.de/events                                           | Club         | List + detail; rendered date wins over stale slug         |
-| Monarch                          | https://www.kottimonarch.de/                                             | Bar          | PHP /programm.php; type + status inline in title          |
-| Monster Ronson's Ichiban Karaoke | https://www.karaokemonster.de/                                           | Bar          | Webflow; paged listing; banded prices; closure cards      |
-| Morphine Raum                    | http://www.morphinerecords.com/events                                    | Club         | Hand-coded Kirby; ARCHIVE row skipped; price ranges       |
-| MS Hoppetosse                    | https://hoppetosse.berlin/                                               | Techno Club  | Shares the CdV listing; winter location only              |
-| Neue Zukunft                     | https://neue-zukunft.org/                                                | Club         | Elfsight Event Calendar widget API                        |
-| OHM                              | https://ohmberlin.com/                                                   | Techno Club  | Year-less dd/MM; only 1–3 nights listed at a time         |
-| Olympiastadion Berlin            | https://olympiastadion.berlin/termine-und-tickets/                       | Arena        | WordPress; list + detail; sport dropped on the event page |
-| Orangerie Neukölln               | https://www.orangerie-nk.de/                                             | Bar          | Static one-pager; JSON-LD ItemList plus cards             |
-| Orania.Berlin                    | https://orania.berlin/concerts                                           | Bar          | TYPO3 Calendarize; three pages of ten; always free        |
-| ORWOhaus                         | https://www.orwohaus.de/veranstaltungen/                                 | Concert Hall | Events-Manager iCal; fixed UTC+1; skips workshops         |
-| Paloma                           | https://www.palomabar.de/programm.php                                    | Bar          | Hand-coded PHP; year from weekday; date is the ID         |
-| PANDA platforma                  | https://panda-platforma.berlin/veranstaltungen-in-berlin/                | Other        | TEC REST API; series type the night; credits, else title  |
-| Panke Culture                    | https://www.pankeculture.com/programme/                                  | Club         | WordPress/Divi; upcoming list only; no event pages        |
-| Parkbühne Wuhlheide              | https://www.wuhlheide.de/programm                                        | Open Air     | October CMS; ISO date in URL; seasonal, sold-out          |
-| PAS                              | https://pas-berlin.org/programme/                                        | Other        | TEC REST API; skips nights held elsewhere                 |
-| Passionskirche                   | https://www.halle-luja.berlin/kommende-events                            | Concert Hall | IONOS gallery captions; event page owns the date          |
-| Pastiche                         | https://pasticheinternational.com/programme-1                            | Bar          | Cargo; one month, no year; drops workshops, fairs         |
-| Pfefferberg Haus 13              | https://haus13.pfefferwerk.de/                                           | Concert Hall | Event Organiser; 2 listing pages + event pages            |
-| Pfefferberg Theater              | https://pfefferberg-theater.de/spielplan/kalender/                       | Theater      | ProcessWire calendar + Märchen page via menu; not Haus 13 |
-| PKH Warehouse                    | https://www.pkh.events/                                                  | Club         | Hand-written HTML; month headings; year by weekday        |
-| Privatclub                       | https://privatclub-berlin.de/                                            | Club         | Rich detail pages; genre, presale + AK prices             |
-| PUNCH L!NE Club                  | https://punchlineberlin.com/de/tickets                                   | Comedy Club  | Next.js flight payload; all dates on one page             |
-| Quasimodo                        | https://quasimodo.club/events                                            | Club         | Events-Manager; .club domain; genre tags + prices         |
-| Quatsch Comedy Club              | https://quatsch-comedy-club.de/tickets/                                  | Comedy Club  | Eventim calendar plugin; one admin-ajax POST per day      |
-| Renaissance-Theater              | https://renaissance-theater.de/spielplan/                                | Theater      | WordPress theme; year from weekday; play pages            |
-| Renate                           | https://www.renate.cc/                                                   | Techno Club  | Homepage programme; per-floor lineups and opening times   |
-| Richten25                        | https://richten25.de/events                                              | Other        | Hostinger; HTML embed in Astro props; lineups only        |
-| Ritter Butzke                    | https://club.ritterbutzke.com/events                                     | Techno Club  | Modus codebase, own template; stale slug dates            |
-| Roadrunner's Paradise            | http://www.roadrunners-paradise.de/                                      | Bar          | Retro HTML; rich data; year missing on some dates         |
-| ROSA                             | https://www.rosaclub.de/dates                                            | Club         | Next.js; age-gate cookie; events in the flight payload    |
-| Säälchen                         | https://www.holzmarkt.com/kalender                                       | Concert Hall | Drupal; shared calendar filtered by location              |
-| Scheinbar Varieté                | https://www.scheinbar.de/programm/                                       | Theater      | ProcessWire list by month; one show a night               |
-| Schlosspark Theater              | https://www.schlossparktheater.de/spielplan/kalender.html                | Theater      | PHP month pages; type from billing words                  |
-| Schokoladen                      | https://www.schokoladen-mitte.de/                                        | Club         | Laravel; anchor-based events; genre inside title          |
-| Showfenster Theater              | https://www.showfenster-show.de/%C3%BCbersichtskalender                  | Theater      | Wix warmup JSON; Eventfrog type; players on concert page  |
-| silent green                     | https://www.silent-green.net/programm                                    | Concert Hall | TYPO3 news; month walk; a run listed per open day         |
-| Sisyphos                         | https://www.sisyphos-berlin.net/                                         | Techno Club  | Calendar JSON + shop + sisy.fan line-ups (ADR-038)        |
-| Slaughterhouse                   | https://slaughterhouse-berlin.de/konzerte/                               | Club         | Block-editor post; entries between hr rules               |
-| SO36                             | https://www.so36.com/tickets                                             | Club         | Cookie wall bypassed via Ticket-Toaster shop              |
-| Soda Club                        | https://www.soda-berlin.de/events                                        | Club         | disco2app CMS; `MusicEvent` JSON-LD on details            |
-| Sonnenraum                       | https://clubdervisionaere.com/programm                                   | Club         | Shares the CdV listing; Monday live residency             |
-| Soulcat                          | https://soulcat-berlin.com/                                              | Bar          | TEC REST API; title-only DJ nights, no Fussball           |
-| Speakeazy                        | https://www.speakeazyberlin.de/events                                    | Bar          | Squarespace HTML, robots bars `?format=json`; door prices |
-| Speiches Rock- und Blueskneipe   | http://www.rockradio.de/rr_termine_speiche_werbung_termine_raumerstr.php | Bar          | rockradio.de table; weekday picks the year                |
-| Spindler & Klatt                 | https://www.spindlerklatt.com/club                                       | Club         | Static HTML cards; year from the weekday; date is the ID  |
-| Studio IIII                      | https://studioiiii.de/                                                   | Club         | Tilda cover blocks; year from weekday; no pages           |
-| Supamolly                        | https://www.supamolly.de/?p=programm                                     | Club         | Retro PHP; row id is the date stamp; no prices            |
-| Surprise Club                    | https://surprise-berlin.de/events-programs.php                           | Club         | Hand-built PHP; weekend only; date is the ID              |
-| Tempodrom                        | https://www.tempodrom.de/programm-und-tickets/                           | Concert Hall | JSON-LD listing; promoter per event page                  |
-| The Cloud                        | https://thecloud.berlin/events/                                          | Bar          | TEC REST API; live act from the title; no prices          |
-| The Door                         | https://thedoor.club/events/                                             | Club         | Oxygen grid; date is the ID; skips placeholders           |
-| The Wall Comedy Club             | https://thewallcomedy.com/                                               | Comedy Club  | Spotagig JSON-LD; HTMX "Show more" partials               |
-| Theater an der Parkaue           | https://www.parkaue.de/spielplan/                                        | Theater      | Month pages + production pages; under 10 for children     |
-| Theater im Delphi                | https://theater-im-delphi.de/programm/                                   | Concert Hall | One row per performance; prices only in a leak            |
-| Tiffany Club                     | https://tiffany-berlin.de/upcoming-events/                               | Club         | Elementor; year from the weekday; blurb per event page    |
-| TIPI am Kanzleramt               | https://www.tipi-am-kanzleramt.de/de/programm/kalender.html              | Theater      | Bar jeder Vernunft parser; per-date JSON-LD               |
-| Torhaus Berlin                   | https://torhausberlin.de/de                                              | Other        | Next.js; cards paired with flight keys; no Küfa           |
-| Tresor                           | https://tresorberlin.com/club/events/                                    | Techno Club  | WordPress; floor-grouped lineup; detail pages             |
-| Uber Arena                       | https://www.uber-arena.de/events/all                                     | Arena        | AEG CMS; list + detail; no sport imported                 |
-| Uber Eats Music Hall             | https://www.uber-eats-music-hall.de/events/all                           | Concert Hall | Shares the Uber Arena parsers; month names, no cats       |
-| ufaFabrik                        | https://ufafabrik.de/spielplan.html                                      | Theater      | Drupal month pages; this month + next two; no kids' shows |
-| UFO im Velodrom                  | https://www.velomax.de/events                                            | Concert Hall | Shares the VELOMAX listing                                |
-| Urania                           | https://www.urania.de/kalender/                                          | Concert Hall | One house; no source attributes an event to a hall        |
-| Urban Spree                      | https://www.urbanspree.com/program/                                      | Club         | MODX; listing descending + paginated; walks pages         |
-| Velodrom                         | https://www.velomax.de/events                                            | Arena        | Shares the VELOMAX listing; Microdata details             |
-| VOID Club                        | https://www.void-club.de/                                                | Techno Club  | Hand-coded Bootstrap; year from weekday; 2 rooms          |
-| Volksbühne Berlin                | https://www.volksbuehne-berlin.de/                                       | Theater      | Wagtail Spielplan; one page per performance               |
-| Volksbühne Prater                | https://www.volksbuehne-berlin.de/                                       | Theater      | Volksbühne parser; Prater stages only                     |
-| WABE                             | https://www.wabe-berlin.info/                                            | Concert Hall | Jimdo month pages + event pages; dates in a grid          |
-| Waldbühne                        | https://www.waldbuehne-berlin.de/programm-und-tickets/                   | Open Air     | JSON-LD listing; support, times, promoter per event page  |
-| Weekend                          | https://www.weekendclub.berlin/upcoming                                  | Club         | Squarespace list; Xceed tickets; DJs from blurb           |
-| Weltwirtschaft                   | https://weltwirtschaft.berlin/                                           | Bar          | TEC REST API; closure notices dropped                     |
-| Wiener Blut                      | https://www.wienerblut.org/event-list                                    | Bar          | Wix Events warmup JSON; gigs only, not the DJ nights      |
-| Wild at Heart                    | https://www.wildatheartberlin.de/                                        | Bar          | Retro frameset; concerts.php; year from weekday           |
-| YAAM                             | https://yaam.de/programm/                                                | Open Air     | TEC REST API; text in `excerpt`, flyer in `description`   |
-| Z Bar                            | https://zbarberlin.com/kulturprogramm/                                   | Bar          | WordPress.com page typed by hand; date line per night     |
-| Zebrano-Theater                  | https://www.zebrano-theater.de/programm.html                             | Theater      | Hand-written month tables + event pages                   |
-| Zenner                           | https://zenner.berlin/programm                                           | Club         | Gatsby/Sanity page-data JSON; UTC dates; archive          |
-| Zig Zag Hall                     | https://www.zigzag-jazzclub.berlin/programmneu                           | Concert Hall | Shares the list; prefixed items, or the page's address    |
-| Zig Zag Jazz Club                | https://www.zigzag-jazzclub.berlin/programmneu                           | Club         | Squarespace list + event pages; Hall items dropped        |
-| ZIMMER 16                        | https://zimmer16.com/                                                    | Other        | YesTicket cards + event pages; next 20 only               |
-| Zita Club & Bar                  | https://zita-club.de/                                                    | Club         | Events-Manager iCal + event pages for tags, price         |
-| Zitadelle                        | https://citadel-music-festival.de/events                                 | Open Air     | Festival site; WordPress/EM; summer season only           |
-| ZK/U                             | https://www.zku-berlin.org/                                              | Other        | TYPO3 homepage calendar; markets, workshops dropped       |
-| Zosch                            | https://www.zosch-berlin.de/                                             | Bar          | Laravel start page; year from the body id                 |
-| Zur Klappe                       | https://zurklappe.org/events                                             | Techno Club  | Next.js flight payload; no genre or prices                |
+| Name                             | URL                                                                      | Type         | Comment                                                             |
+| -------------------------------- | ------------------------------------------------------------------------ | ------------ | ------------------------------------------------------------------- |
+| 800A Bar & Cabaret               | https://www.800aberlin.com/                                              | Bar          | Astro island props; Supabase rows; workshops dropped                |
+| 808 Nachtklub Berlin             | https://808.berlin/                                                      | Club         | Astro island props; opening hours from JSON-LD                      |
+| 8MM Bar                          | https://www.8mmbar.de/program                                            | Bar          | Squarespace noscript calendar list + event pages                    |
+| A-Trane                          | https://a-trane.de/                                                      | Club         | EventON cards: JSON-LD, style tags, ticket prices                   |
+| Abstand                          | https://radar.squat.net/en/node/1608                                     | Bar          | radar group API; bands only in prose                                |
+| ACUD MACHT NEU                   | https://acudmachtneu.de/programm/                                        | Club         | WordPress; this and next month + event pages                        |
+| ÆDEN                             | https://aedenberlin.com/                                                 | Techno Club  | WordPress; /events → month pages; no prices                         |
+| Admiralspalast                   | https://www.admiralspalast.theater/                                      | Theater      | Contao; one event per performance row; no prices                    |
+| Alte Kantine Kulturbrauerei      | https://alte-kantine.eu/                                                 | Concert Hall |                                                                     |
+| Alte Münze                       | https://www.alte-muenze-berlin.de/programm/                              | Other        | TEC REST API; skips tours, workshops, runs, brunch                  |
+| AMT                              | https://www.club-amt.berlin                                              | Techno Club  | Webflow; month pages; calendar stale since August                   |
+| Arcanoa                          | https://www.ssi-media.com/arcanoa/veranst.htm                            | Bar          | 1990s HTML; title/date only; year from weekday                      |
+| ART Stalker                      | https://www.reservix.de/berlin/venue/art-stalker/v41370                  | Bar          | Reservix venue page, paged; robots bars the shop's list             |
+| Astra Kulturhaus                 | https://www.astra-berlin.de/                                             | Concert Hall | schema.org `MusicEvent`; presale + door prices                      |
+| ausland                          | https://ausland.berlin/program/all                                       | Club         | TYPO3 list + event pages; German page read too                      |
+| Badehaus                         | https://badehaus-berlin.com/                                             | Club         | "AUSVERKAUFT"/"VERLEGT" labels; ticket + FB links                   |
+| Baiz                             | https://radar.squat.net/en/node/1609                                     | Bar          | radar group API; talks and theatre kept; typed by title             |
+| Ballhaus Wedding                 | https://www.ballhauswedding.de/veranstaltungen                           | Other        | Wix rich text; years by weekday vote; Wix Events                    |
+| Bar jeder Vernunft               | https://www.bar-jeder-vernunft.de/de/programm/kalender.html              | Bar          | Neos; per-date JSON-LD; one show page per run                       |
+| Bar Tausend                      | https://tausendberlin.com/                                               | Bar          | Divi JSON-LD graph; full and EN text from blocks                    |
+| Beate Uwe                        | https://beate-uwe.de/                                                    | Club         | Elementor homepage list; date is the ID; RA links                   |
+| Berghain / Panorama Bar          | https://www.berghain.berlin/de/program/                                  | Techno Club  | Server-rendered; list + detail                                      |
+| Bi Nuu                           | https://binuu.de/                                                        | Club         | No genre or prices on site; only via ticket link                    |
+| BKA Theater                      | https://www.bka-theater.de/spielplan/                                    | Theater      | PHP list a year out; JSON-LD prices for next 30                     |
+| Brotfabrik                       | https://brotfabrik-berlin.de/veranstaltungen/                            | Other        | The Events Calendar API; `Bühne`, `Literatur` only                  |
+| Cassiopeia                       | https://cassiopeia-berlin.de/                                            | Club         | Webflow; genre tags, badges; walks all pages                        |
+| Clärchens Ballhaus               | https://claerchensball.haus/programm/                                    | Club         | Pie Calendar JSON in a script; own UA past the WAF                  |
+| Clash Club                       | https://clash-berlin.de/                                                 | Club         | WordPress; prices, doors and blurb only as prose                    |
+| Club der Visionäre               | https://clubdervisionaere.com/programm                                   | Techno Club  | WordPress; one listing, 3 rooms by CSS class                        |
+| Club OST                         | https://clubost.de/                                                      | Techno Club  | JSON in a homepage script; acts, floors, set times                  |
+| Colosseum                        | https://www.colosseumberlin.com/event                                    | Concert Hall | Wix Events warmup JSON; external shops feign sold-out               |
+| Columbia Theater                 | https://columbia-theater.de/                                             | Concert Hall | WordPress; date in slug; status via `data-*` flag                   |
+| Columbiahalle                    | https://www.columbiahalle.berlin/veranstaltungen.html                    | Concert Hall | Contao; one page, month headings carry the year                     |
+| Comedy Café Berlin               | https://www.comedycafeberlin.com/                                        | Comedy Club  | The Events Calendar REST API, as Cosmic Comedy                      |
+| Cosmic Comedy Club               | https://comedyclubberlin.com/wp-json/tribe/events/v1/events              | Comedy Club  | The Events Calendar REST API; cursor-paged; no prices               |
+| Crack Bellmer                    | https://www.crackbellmer.de/program/this-month                           | Bar          | Webflow; month tabs filter one list; no prices                      |
+| Der Weiße Hase                   | https://derweissehase.club/events                                        | Club         | Contao; invalid `<p>` nesting; RA ticket links                      |
+| Die Wühlmäuse                    | https://wuehlmaeuse.de/                                                  | Theater      | WooCommerce Store API; one product per seat tier                    |
+| Donau115                         | https://www.donau115.de/                                                 | Bar          | Firebase RTDB `events.json`; a date's acts are one night            |
+| Downstairs Comedy Club           | https://www.downstairscomedy.shop/tickets                                | Comedy Club  | tickettoaster Turbo frame; JSON-LD per performance                  |
+| Drugstore                        | https://drugstore-berlin.de/                                             | Other        | radar group API; bill read from the description                     |
+| DSTRKT                           | https://www.dstrkt.de/                                                   | Club         | Wix Data collection in warmup JSON; no lineup                       |
+| Duncker Club                     | https://www.dunckerclub.de/                                              | Club         |                                                                     |
+| Erreichbar                       | https://radar.squat.net/en/node/6653                                     | Bar          | radar group API; Punkrocktresen only                                |
+| Eschschloraque Rümschrümp        | https://www.eschschloraque.de/                                           | Bar          | Drupal 7; front page = full nodes; RDFa datetimes                   |
+| Festsaal Kreuzberg               | https://festsaal-kreuzberg.de/de                                         | Concert Hall | Nuxt/Wagtail SSR; `ld+json` empty; no prices                        |
+| FEZ-Berlin                       | https://fez-berlin.de/orte/astrid-lindgren-buehne/spielplan              | Theater      | TYPO3 list, 4 pages by `cHash` link; all for children               |
+| Fitzroy                          | https://fitzroy-berlin.de/events/                                        | Club         | Shares the LARK parser; every event typed `Party`                   |
+| Frachtkante                      | https://frachtkante.de/de/                                               | Open Air     | ProcessWire one-pager; no event pages; typed by title               |
+| Frannz Club                      | https://frannz.eu/                                                       | Club         |                                                                     |
+| Friedrichstadt-Palast            | https://www.palast.berlin/gastspiele/                                    | Theater      | WordPress; one row per ticket button; no revue                      |
+| Galiläakirche                    | https://galilaea-kirche.de/programm/                                     | Other        | Very Simple Event List + event pages; prices as prose               |
+| gART.n                           | https://www.gartn.xyz/                                                   | Techno Club  | Carrd one-pager; year from weekday; no prices                       |
+| Gärten der Welt                  | https://www.gaertenderwelt.de/events/veranstaltungen/                    | Open Air     | TYPO3 events2; paged; park activities excluded                      |
+| Giri                             | https://giri.berlin/programme/                                           | Bar          | WordPress month pages; date from the calendar                       |
+| Golden Gate                      | https://goldengate-berlin.de/                                            | Techno Club  | Elementor; current Thu–Sat block only; door-only                    |
+| Gretchen                         | https://www.gretchen-club.de/                                            | Club         |                                                                     |
+| Hafenbar                         | https://www.hafenbar-berlin.de/                                          | Bar          | WordPress; two weekly pages, next night of each                     |
+| HAU1 Hebbel am Ufer              | https://www.hebbel-am-ufer.de/en/programme/schedule-tickets/             | Theater      | TYPO3 month pages; one page per production                          |
+| HAU2 Hebbel am Ufer              | https://www.hebbel-am-ufer.de/en/programme/schedule-tickets/             | Theater      | HAU1 parser; stage filter, WAU as a room                            |
+| HAU3 Hebbel am Ufer              | https://www.hebbel-am-ufer.de/en/programme/schedule-tickets/             | Theater      | HAU1 parser; stage filter, Houseclub as a room                      |
+| Haus der Statistik               | https://hausderstatistik.org/programm/                                   | Other        | WordPress month pages; format tags drop workshops                   |
+| Havanna                          | https://www.havanna-berlin.de/                                           | Club         | Undated weekly nights; occurrences derived                          |
+| Heideglühen                      | https://heidegluehen.berlin/monatsvorschau/                              | Techno Club  | One month at a time; DJ lineup on /aktuell/                         |
+| Heimathafen Neukölln             | https://heimathafen-neukoelln.de/                                        | Concert Hall | WP REST + ACF; one post, many dated performances                    |
+| Hole 44                          | https://hole-berlin.de/                                                  | Concert Hall | Events-Manager; "Abgesagt!" / "VERLEGT!" labels                     |
+| House of Music Berlin            | https://www.houseofmusic.berlin/                                         | Concert Hall | Wix Events warmup JSON; acts from title shapes                      |
+| Humboldt Forum                   | https://www.humboldtforum.org/de/programm/                               | Other        | Theme REST API; one row per date, exhibitions as runs               |
+| Humboldthain Club                | https://www.humbikult.com/                                               | Techno Club  | Elfsight widget API; weekly night expanded                          |
+| Huxleys Neue Welt                | https://huxleysneuewelt.de/events                                        | Concert Hall | Events-Manager; ISO slug date; genre/promoter tags                  |
+| Interkosmos                      | https://www.interkosmos.cc/                                              | Bar          | WP REST `events`: dated range + monthly comedy rules                |
+| Jonny Knüppel                    | https://jonnyknueppel.de/                                                | Club         | Astro one-pager; year from end stamp                                |
+| Jugendclub Café Köpenick         | https://hdjk.de/veranstaltungen-events/                                  | Club         | kalender.digital iCal feed; programme by title                      |
+| Junction Bar                     | https://www.junction-bar.de/                                             | Bar          | Static monthly pages; show times vary by weekday                    |
+| Kabarett-Theater DISTEL          | https://distel-berlin.de/spielplan/kalender/                             | Theater      | Contao month calendar; ~7 MB pages of inline SVG                    |
+| Kallasch&                        | https://kallasch.berlin/programm/                                        | Bar          | MEC iCal feed; RRULE/RDATE series expanded                          |
+| Kantine am Berghain              | https://www.berghain.berlin/de/program/kantine-am-berghain/              | Concert Hall | Shares BERGHAIN importer                                            |
+| KAOS Berlin                      | https://kaosberlin.de/veranstaltungen/                                   | Techno Club  | TEC REST API; title markers type concerts                           |
+| Karakas                          | https://karakasbar.com/                                                  | Bar          | GoDaddy; calendar JSON in the page script; quiz page                |
+| Kater                            | https://www.katerclub.de/                                                | Techno Club  | Homepage programme; ___ floor rules mark lineups                    |
+| Kesselhaus                       | https://www.kesselhaus.net/de/calendar                                   | Concert Hall | Angular transfer state; ?part= month windows                        |
+| KitKatClub                       | https://kitkatclub.org/Community/Eventkalender/api/events.php            | Techno Club  | Calendar JSON API; 26 weeks; rooms in line-up                       |
+| Klunkerkranich                   | https://klunkerkranich.org/events/                                       | Bar          | WordPress; ISO date in slug; ~10-day horizon                        |
+| Konrad Tönz Bar                  | http://www.konradtoenzbar.de/                                            | Bar          | Site builder; date line per night; date is the ID                   |
+| KØPI                             | https://koepi137.net/                                                    | Club         | radar group API; bill read from the description                     |
+| Kreuzwerk                        | https://kreuzwerk.club/events                                            | Techno Club  | Ritter Butzke parsers; title, blurb on event page                   |
+| Kühlspot Social Club             | https://kuehlspot.com/                                                   | Other        | Elementor one-pager; line-up as Name – instrument                   |
+| Kulturhaus Insel Berlin          | https://www.inselberlin.de/                                              | Concert Hall | Gatsby static-query JSON; times in the blurb                        |
+| Kulturhaus Peter Edel            | https://www.peteredel.de/events/                                         | Concert Hall | Umbraco grid; month heading carries the year                        |
+| Kulturhaus Spandau               | https://kulturhaus-spandau.de/programm/                                  | Other        | Theme REST API; house rooms only, not the Zitadelle                 |
+| LabSaal                          | https://labsaal.de/events/                                               | Other        | MEC iCal + event pages; no groups, courses or workshops             |
+| LARK                             | https://larkberlin.com/events/                                           | Club         | WP REST + ACF; post date is the event date                          |
+| Lido                             | https://www.lido-berlin.de/                                              | Concert Hall | Clean slugs; doors + start; "Ausverkauft" badge                     |
+| Liquidrom                        | https://www.liquidrom-berlin.de/de/events.php                            | Other        | DJ Sound Sessions + DOME 36 specials; one per show                  |
+| Loge                             | https://www.loge-berlin.org/                                             | Club         | Wix; tickets on-site; support via "+" in title                      |
+| L.U.X                            | https://www.lux-berlin.net/                                              | Bar          | Static home page; year from weekday; date is the ID                 |
+| MAAYA                            | https://maaya.de/                                                        | Club         | TEC REST API; categories type the night                             |
+| Madame Claude                    | https://madameclaude.de/                                                 | Bar          | WordPress `event` REST API (ACF)                                    |
+| Mad Monkey Room                  | https://t.rausgegangen.de/tickets/shop/mad-monkey-2                      | Comedy Club  | rausgegangen shop list; start and price, no text                    |
+| Marmorbar                        | https://www.marmorbar.com/en/event-list                                  | Bar          | Wix warmup JSON; fee-free price from event page                     |
+| Maschinenhaus                    | https://www.kesselhaus.net/de/calendar                                   | Concert Hall | Shares the Kesselhaus calendar; room filter                         |
+| Matrix Club Berlin               | https://www.matrix-berlin.de/                                            | Club         | Next.js; one page per night format; next date only                  |
+| Max-Schmeling-Halle              | https://www.velomax.de/events                                            | Arena        | Shared VELOMAX listing; no sport imported                           |
+| Maxxim Club                      | https://www.maxxim-berlin.de/partys                                      | Club         | Wix Events warmup JSON; UTC dates; prices inline                    |
+| M-BIA                            | https://www.m-bia.de/                                                    | Techno Club  | Wix; the `Events` collection in the warmup JSON                     |
+| Mehringhof-Theater               | https://www.mehringhoftheater.de/programm/                               | Theater      | IONOS month tables; tickettoaster JSON-LD                           |
+| Metropol                         | https://metropol-berlin.de/events                                        | Concert Hall | Events-Manager list + detail; no prices; "Verlegt"                  |
+| migas                            | https://migas.berlin/program/                                            | Bar          | WordPress; per-event modal; lazy imgs; POSTs page 2+                |
+| Mikropol                         | https://mikropol-berlin.de/                                              | Club         | Events-Manager list + detail; "verlegt in den …"                    |
+| Minimal Bar                      | https://minimal.berlin/dates/                                            | Bar          | Next.js; acts and set times in the flight payload                   |
+| Modus Berlin                     | https://modus-berlin.de/events                                           | Club         | List + detail; rendered date wins over stale slug                   |
+| Monarch                          | https://www.kottimonarch.de/                                             | Bar          | PHP /programm.php; type + status inline in title                    |
+| Monster Ronson's Ichiban Karaoke | https://www.karaokemonster.de/                                           | Bar          | Webflow; paged listing; banded prices; closure cards                |
+| Morphine Raum                    | http://www.morphinerecords.com/events                                    | Club         | Hand-coded Kirby; ARCHIVE row skipped; price ranges                 |
+| MS Hoppetosse                    | https://hoppetosse.berlin/                                               | Techno Club  | Shares the CdV listing; winter location only                        |
+| Neue Zukunft                     | https://neue-zukunft.org/                                                | Club         | Elfsight Event Calendar widget API                                  |
+| OHM                              | https://ohmberlin.com/                                                   | Techno Club  | Year-less dd/MM; only 1–3 nights listed at a time                   |
+| Olympiastadion Berlin            | https://olympiastadion.berlin/termine-und-tickets/                       | Arena        | WordPress; list + detail; sport dropped on the event page           |
+| Orangerie Neukölln               | https://www.orangerie-nk.de/                                             | Bar          | Static one-pager; JSON-LD ItemList plus cards                       |
+| Orania.Berlin                    | https://orania.berlin/concerts                                           | Bar          | TYPO3 Calendarize; three pages of ten; always free                  |
+| ORWOhaus                         | https://www.orwohaus.de/veranstaltungen/                                 | Concert Hall | Events-Manager iCal; fixed UTC+1; skips workshops                   |
+| Paloma                           | https://www.palomabar.de/programm.php                                    | Bar          | Hand-coded PHP; year from weekday; date is the ID                   |
+| PANDA platforma                  | https://panda-platforma.berlin/veranstaltungen-in-berlin/                | Other        | TEC REST API; series type the night; credits, else title            |
+| Panke Culture                    | https://www.pankeculture.com/programme/                                  | Club         | WordPress/Divi; upcoming list only; no event pages                  |
+| Parkbühne Wuhlheide              | https://www.wuhlheide.de/programm                                        | Open Air     | October CMS; ISO date in URL; seasonal, sold-out                    |
+| PAS                              | https://pas-berlin.org/programme/                                        | Other        | TEC REST API; skips nights held elsewhere                           |
+| Passionskirche                   | https://www.halle-luja.berlin/kommende-events                            | Concert Hall | IONOS gallery captions; event page owns the date                    |
+| Pastiche                         | https://pasticheinternational.com/programme-1                            | Bar          | Cargo; one month, no year; drops workshops, fairs                   |
+| Pfefferberg Haus 13              | https://haus13.pfefferwerk.de/                                           | Concert Hall | Event Organiser; 2 listing pages + event pages                      |
+| Pfefferberg Theater              | https://pfefferberg-theater.de/spielplan/kalender/                       | Theater      | ProcessWire calendar + Märchen page via menu; not Haus 13           |
+| PKH Warehouse                    | https://www.pkh.events/                                                  | Club         | Hand-written HTML; month headings; year by weekday                  |
+| Privatclub                       | https://privatclub-berlin.de/                                            | Club         | Rich detail pages; genre, presale + AK prices                       |
+| PUNCH L!NE Club                  | https://punchlineberlin.com/de/tickets                                   | Comedy Club  | Next.js flight payload; all dates on one page                       |
+| Quasimodo                        | https://quasimodo.club/events                                            | Club         | Events-Manager; .club domain; genre tags + prices                   |
+| Quatsch Comedy Club              | https://quatsch-comedy-club.de/tickets/                                  | Comedy Club  | Eventim calendar plugin; one admin-ajax POST per day                |
+| Radialsystem                     | https://www.radialsystem.de/de/programm/programm/                        | Theater      | ProcessWire calendar, one row per date; production pages for prices |
+| Renaissance-Theater              | https://renaissance-theater.de/spielplan/                                | Theater      | WordPress theme; year from weekday; play pages                      |
+| Renate                           | https://www.renate.cc/                                                   | Techno Club  | Homepage programme; per-floor lineups and opening times             |
+| Richten25                        | https://richten25.de/events                                              | Other        | Hostinger; HTML embed in Astro props; lineups only                  |
+| Ritter Butzke                    | https://club.ritterbutzke.com/events                                     | Techno Club  | Modus codebase, own template; stale slug dates                      |
+| Roadrunner's Paradise            | http://www.roadrunners-paradise.de/                                      | Bar          | Retro HTML; rich data; year missing on some dates                   |
+| ROSA                             | https://www.rosaclub.de/dates                                            | Club         | Next.js; age-gate cookie; events in the flight payload              |
+| Säälchen                         | https://www.holzmarkt.com/kalender                                       | Concert Hall | Drupal; shared calendar filtered by location                        |
+| Scheinbar Varieté                | https://www.scheinbar.de/programm/                                       | Theater      | ProcessWire list by month; one show a night                         |
+| Schlosspark Theater              | https://www.schlossparktheater.de/spielplan/kalender.html                | Theater      | PHP month pages; type from billing words                            |
+| Schokoladen                      | https://www.schokoladen-mitte.de/                                        | Club         | Laravel; anchor-based events; genre inside title                    |
+| Showfenster Theater              | https://www.showfenster-show.de/%C3%BCbersichtskalender                  | Theater      | Wix warmup JSON; Eventfrog type; players on concert page            |
+| silent green                     | https://www.silent-green.net/programm                                    | Concert Hall | TYPO3 news; month walk; a run listed per open day                   |
+| Sisyphos                         | https://www.sisyphos-berlin.net/                                         | Techno Club  | Calendar JSON + shop + sisy.fan line-ups (ADR-038)                  |
+| Slaughterhouse                   | https://slaughterhouse-berlin.de/konzerte/                               | Club         | Block-editor post; entries between hr rules                         |
+| SO36                             | https://www.so36.com/tickets                                             | Club         | Cookie wall bypassed via Ticket-Toaster shop                        |
+| Soda Club                        | https://www.soda-berlin.de/events                                        | Club         | disco2app CMS; `MusicEvent` JSON-LD on details                      |
+| Sonnenraum                       | https://clubdervisionaere.com/programm                                   | Club         | Shares the CdV listing; Monday live residency                       |
+| Soulcat                          | https://soulcat-berlin.com/                                              | Bar          | TEC REST API; title-only DJ nights, no Fussball                     |
+| Speakeazy                        | https://www.speakeazyberlin.de/events                                    | Bar          | Squarespace HTML, robots bars `?format=json`; door prices           |
+| Speiches Rock- und Blueskneipe   | http://www.rockradio.de/rr_termine_speiche_werbung_termine_raumerstr.php | Bar          | rockradio.de table; weekday picks the year                          |
+| Spindler & Klatt                 | https://www.spindlerklatt.com/club                                       | Club         | Static HTML cards; year from the weekday; date is the ID            |
+| Studio IIII                      | https://studioiiii.de/                                                   | Club         | Tilda cover blocks; year from weekday; no pages                     |
+| Supamolly                        | https://www.supamolly.de/?p=programm                                     | Club         | Retro PHP; row id is the date stamp; no prices                      |
+| Surprise Club                    | https://surprise-berlin.de/events-programs.php                           | Club         | Hand-built PHP; weekend only; date is the ID                        |
+| Tempodrom                        | https://www.tempodrom.de/programm-und-tickets/                           | Concert Hall | JSON-LD listing; promoter per event page                            |
+| The Cloud                        | https://thecloud.berlin/events/                                          | Bar          | TEC REST API; live act from the title; no prices                    |
+| The Door                         | https://thedoor.club/events/                                             | Club         | Oxygen grid; date is the ID; skips placeholders                     |
+| The Wall Comedy Club             | https://thewallcomedy.com/                                               | Comedy Club  | Spotagig JSON-LD; HTMX "Show more" partials                         |
+| Theater an der Parkaue           | https://www.parkaue.de/spielplan/                                        | Theater      | Month pages + production pages; under 10 for children               |
+| Theater im Delphi                | https://theater-im-delphi.de/programm/                                   | Concert Hall | One row per performance; prices only in a leak                      |
+| Tiffany Club                     | https://tiffany-berlin.de/upcoming-events/                               | Club         | Elementor; year from the weekday; blurb per event page              |
+| TIPI am Kanzleramt               | https://www.tipi-am-kanzleramt.de/de/programm/kalender.html              | Theater      | Bar jeder Vernunft parser; per-date JSON-LD                         |
+| Torhaus Berlin                   | https://torhausberlin.de/de                                              | Other        | Next.js; cards paired with flight keys; no Küfa                     |
+| Tresor                           | https://tresorberlin.com/club/events/                                    | Techno Club  | WordPress; floor-grouped lineup; detail pages                       |
+| Uber Arena                       | https://www.uber-arena.de/events/all                                     | Arena        | AEG CMS; list + detail; no sport imported                           |
+| Uber Eats Music Hall             | https://www.uber-eats-music-hall.de/events/all                           | Concert Hall | Shares the Uber Arena parsers; month names, no cats                 |
+| ufaFabrik                        | https://ufafabrik.de/spielplan.html                                      | Theater      | Drupal month pages; this month + next two; no kids' shows           |
+| UFO im Velodrom                  | https://www.velomax.de/events                                            | Concert Hall | Shares the VELOMAX listing                                          |
+| Urania                           | https://www.urania.de/kalender/                                          | Concert Hall | One house; no source attributes an event to a hall                  |
+| Urban Spree                      | https://www.urbanspree.com/program/                                      | Club         | MODX; listing descending + paginated; walks pages                   |
+| Velodrom                         | https://www.velomax.de/events                                            | Arena        | Shares the VELOMAX listing; Microdata details                       |
+| VOID Club                        | https://www.void-club.de/                                                | Techno Club  | Hand-coded Bootstrap; year from weekday; 2 rooms                    |
+| Volksbühne Berlin                | https://www.volksbuehne-berlin.de/                                       | Theater      | Wagtail Spielplan; one page per performance                         |
+| Volksbühne Prater                | https://www.volksbuehne-berlin.de/                                       | Theater      | Volksbühne parser; Prater stages only                               |
+| WABE                             | https://www.wabe-berlin.info/                                            | Concert Hall | Jimdo month pages + event pages; dates in a grid                    |
+| Waldbühne                        | https://www.waldbuehne-berlin.de/programm-und-tickets/                   | Open Air     | JSON-LD listing; support, times, promoter per event page            |
+| Weekend                          | https://www.weekendclub.berlin/upcoming                                  | Club         | Squarespace list; Xceed tickets; DJs from blurb                     |
+| Weltwirtschaft                   | https://weltwirtschaft.berlin/                                           | Bar          | TEC REST API; closure notices dropped                               |
+| Wiener Blut                      | https://www.wienerblut.org/event-list                                    | Bar          | Wix Events warmup JSON; gigs only, not the DJ nights                |
+| Wild at Heart                    | https://www.wildatheartberlin.de/                                        | Bar          | Retro frameset; concerts.php; year from weekday                     |
+| YAAM                             | https://yaam.de/programm/                                                | Open Air     | TEC REST API; text in `excerpt`, flyer in `description`             |
+| Z Bar                            | https://zbarberlin.com/kulturprogramm/                                   | Bar          | WordPress.com page typed by hand; date line per night               |
+| Zebrano-Theater                  | https://www.zebrano-theater.de/programm.html                             | Theater      | Hand-written month tables + event pages                             |
+| Zenner                           | https://zenner.berlin/programm                                           | Club         | Gatsby/Sanity page-data JSON; UTC dates; archive                    |
+| Zig Zag Hall                     | https://www.zigzag-jazzclub.berlin/programmneu                           | Concert Hall | Shares the list; prefixed items, or the page's address              |
+| Zig Zag Jazz Club                | https://www.zigzag-jazzclub.berlin/programmneu                           | Club         | Squarespace list + event pages; Hall items dropped                  |
+| ZIMMER 16                        | https://zimmer16.com/                                                    | Other        | YesTicket cards + event pages; next 20 only                         |
+| Zita Club & Bar                  | https://zita-club.de/                                                    | Club         | Events-Manager iCal + event pages for tags, price                   |
+| Zitadelle                        | https://citadel-music-festival.de/events                                 | Open Air     | Festival site; WordPress/EM; summer season only                     |
+| ZK/U                             | https://www.zku-berlin.org/                                              | Other        | TYPO3 homepage calendar; markets, workshops dropped                 |
+| Zosch                            | https://www.zosch-berlin.de/                                             | Bar          | Laravel start page; year from the body id                           |
+| Zur Klappe                       | https://zurklappe.org/events                                             | Techno Club  | Next.js flight payload; no genre or prices                          |
 
-197 importer classes cover 197 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
+198 importer classes cover 198 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
 `EventSource` entries, the sources against the rows above. The two numbers are equal by chance. Kantine am Berghain is the
 only source without a class of its own. It shares the Berghain importer, and its rows have their own `sourceId` prefix,
 `kantine_am_berghain:`. Ballhaus Berlin is the opposite case. Its class exists, but it has no source, because its
@@ -274,7 +275,7 @@ test fixtures supply most of the "one field" rows, because a listing page usuall
   that one description holds both languages, with a marker between them.
 - **Evidence** is the page that shows the second language. A _captured page_ is a fixture that the scraper tests read.
 
-66 sources have a second language, 123 have none, and 3 are unknown. Fourteen translate the event text on a second page.
+67 sources have a second language, 123 have none, and 3 are unknown. Fifteen translate the event text on a second page.
 Twelve put both languages in one field.
 
 The importer cuts the description of every source at its marker (`withBilingualDescriptionSplit`). It does this before
@@ -432,6 +433,7 @@ the upsert stores none.
 | PUNCH L!NE Club                  | Yes             | `/en/` path                                          | Not on the listing | https://punchlineberlin.com/en/tickets                                                                                             |
 | Quasimodo                        | Yes             | `/en/` path, `hreflang`                              | Not on the listing | https://quasimodo.club/en/events                                                                                                   |
 | Quatsch Comedy Club              | No              | —                                                    | —                  |                                                                                                                                    |
+| Radialsystem                     | Yes             | `/en/` path, no `hreflang`                           | Translated         | https://www.radialsystem.de/en/programm/programm/                                                                                  |
 | Renaissance-Theater              | No              | —                                                    | —                  |                                                                                                                                    |
 | Renate                           | No              | —                                                    | —                  |                                                                                                                                    |
 | Richten25                        | No              | —                                                    | —                  |                                                                                                                                    |

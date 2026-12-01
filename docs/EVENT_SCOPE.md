@@ -181,6 +181,7 @@ venue as a tour operator. Each venue that mixes these into its programme has one
 | Humboldt Forum      | `PARTICIPATION` (`HumboldtForumApiScraper.kt`)               | The `Führung`, `Workshop`, `Drop-In`, `Fortbildung` and `Meetup` categories, or a subline that opens `World Café` or `Ausstellungsgespräch`                      |
 | Crack Bellmer       | `WORKSHOP_TITLE` (`CrackBellmerOverviewPageScraper.kt`)      | A title that names a `Workshop`. The lineup field of a workshop names the collectives on its panel                                                               |
 | Kulturhaus Insel    | `WORKSHOP` (`InselApiScraper.kt`)                            | A title that names a `Workshop`: the `My First Groove` drum workshop for children                                                                                |
+| Radialsystem        | `RadialsystemOverviewPageScraper.isOutOfScope`               | The `Workshop` tag alone, or beside another tag when the title or subtitle names a `Workshop` or an `Embodied Practice` session                                  |
 
 A market in a venue's feed stays out, a Christmas market too. Christmas markets get their own page, entered by hand
 (§3.7). The predicates above do not change for it.
@@ -272,9 +273,10 @@ marks every event. Theater an der Parkaue also plays for teenagers, so the age d
 A listing item that announces a run of nights is not an event. The nights are listed on their own, so the item
 only duplicates them.
 
-| Venue  | Predicate                                               | Signal                                                                 |
-| ------ | ------------------------------------------------------- | ---------------------------------------------------------------------- |
-| Tresor | `PROGRAMME_DATE_RANGE` (`TresorOverviewPageScraper.kt`) | A title that spans days (`28.12 - 02.01`) on an item that bills no one |
+| Venue        | Predicate                                                        | Signal                                                                                     |
+| ------------ | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| Tresor       | `PROGRAMME_DATE_RANGE` (`TresorOverviewPageScraper.kt`)          | A title that spans days (`28.12 - 02.01`) on an item that bills no one                     |
+| Radialsystem | `withoutFestivalPointers` (`RadialsystemOverviewPageScraper.kt`) | A row that links a festival page, on a day that lists an event of that festival on its own |
 
 An item that spans days and bills a line-up stays, because it is one event over several days.
 
