@@ -122,7 +122,7 @@ class MetropolOverviewPageScraper {
 }
 
 /** The support line without the `+` the theme prints in front of it: `+ DISTANT + MAULED` → `DISTANT + MAULED`. */
-internal fun metropolSupportLine(text: String): String? =
+private fun metropolSupportLine(text: String): String? =
     text
         .trim()
         .removePrefix("+")
