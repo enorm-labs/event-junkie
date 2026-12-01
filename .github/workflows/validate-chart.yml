@@ -200,9 +200,19 @@ jobs:
 
       - name: Install the helm-unittest plugin
         run: |
+          set -euo pipefail
           # `--verify=false` is required from Helm 4 on: this source publishes no provenance.
-          helm plugin install https://github.com/helm-unittest/helm-unittest \
-            --version "$HELM_UNITTEST_VERSION" --verify=false
+          # The plugin's checksum fetch can come back empty, and the same pin installs a minute later (#5825).
+          # Any other error fails at once. Keep this loop the same as release.yml's.
+          log="${RUNNER_TEMP}/helm-unittest-install.log"
+          for attempt in 1 2 3; do
+            if helm plugin install https://github.com/helm-unittest/helm-unittest \
+              --version "$HELM_UNITTEST_VERSION" --verify=false 2>&1 | tee "$log"; then break; fi
+            grep -q 'no properly formatted checksum lines' "$log" && [ "$attempt" -lt 3 ] || exit 1
+            echo "::warning::helm-unittest checksum fetch failed (attempt ${attempt} of 3); retrying in 15 s"
+            helm plugin uninstall unittest >/dev/null 2>&1 || true
+            sleep 15
+          done
           helm unittest --help >/dev/null
 
       # The chart's own suites under the two value sets it renders from alone. `--strict` makes an unknown
