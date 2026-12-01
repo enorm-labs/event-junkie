@@ -282,6 +282,31 @@ class VolksbuehneEventPageScraperTest {
     }
 
     @Test
+    fun `types a social event whose mit line bills a DJ as a party and bills its acts as DJs (event 16173)`() {
+        val html =
+            """<script type="application/ld+json">{"@type": "SocialEvent", "name": "CURSED New Year: A Psychic Liberation"}</script>""" +
+                """<p class="production__title_addition_2">mit CEM, DJ Valentimes, Nic Krog + Angelo Harmsworth, Eleftheria</p>""" +
+                """<section class="texts"><section class="block text-block"><div class="text"><p>Ein Raum für unerwartete Begegnungen, Noise und Nerds.</p></div></section></section>"""
+        val page = scraper.scrape(Jsoup.parse(html)).shouldNotBeNull()
+        val acts = listOf("CEM", "DJ Valentimes", "Nic Krog", "Angelo Harmsworth", "Eleftheria")
+
+        page.eventType shouldBe EventType.PARTY
+        page.cast shouldContainExactly acts
+        page.applyTo(event(EventType.SHOW, typeIsFallback = true)).artists shouldBe acts.map { ScrapedArtist(name = it, role = ArtistRole.DJ) }
+    }
+
+    @Test
+    fun `leaves a social event whose mit line names no DJ as other`() {
+        val html =
+            """<script type="application/ld+json">{"@type": "SocialEvent", "name": "Community Bar"}</script>""" +
+                """<p class="production__title_addition_2">mit Anna Beispiel und Ben Muster</p>"""
+        val page = scraper.scrape(Jsoup.parse(html)).shouldNotBeNull()
+
+        page.eventType shouldBe EventType.OTHER
+        page.cast.shouldBeEmpty()
+    }
+
+    @Test
     fun `returns nothing for a page without an event or a text`() {
         scraper.scrape(Jsoup.parse("<html><body><main></main></body></html>")).shouldBeNull()
     }
