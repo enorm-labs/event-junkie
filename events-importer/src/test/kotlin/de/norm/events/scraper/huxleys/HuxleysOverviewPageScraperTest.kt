@@ -7,6 +7,7 @@ import de.norm.events.scraper.fixtureDocument
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.shouldBe
+import org.jsoup.Jsoup
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import java.time.LocalDate
@@ -58,6 +59,57 @@ class HuxleysOverviewPageScraperTest {
                 ScrapedArtist("Thievery Corporation", ArtistRole.HEADLINER, titleDerived = true),
                 ScrapedArtist("PECES RAROS", ArtistRole.SUPPORT)
             )
+    }
+
+    private fun card(
+        support: String,
+        title: String = "THROWN",
+        cardClass: String = ""
+    ): ScrapedEvent =
+        scraper
+            .scrape(
+                Jsoup.parse(
+                    """
+                    <ul><li class="event-item $cardClass"><a href="https://huxleysneuewelt.de/event/2026-11-30-thrown">
+                    <div class="details"><div class="time">Beginn: 19:00</div><span class="eventname">$title</span>
+                    <span class="support">$support</span></div></a></li></ul>
+                    """.trimIndent(),
+                    baseUrl
+                ),
+                baseUrl
+            ).single()
+
+    // #5809: a support line with a bare `+` and no label, each act behind its own `+` with no space.
+    @Test
+    fun `bills each act of a bare plus support line, keeping the subtitle as written`() {
+        val thrown = card("+COUNTERPARTS +NO CURE +HEAVENSGATE")
+        thrown.subtitle shouldBe "+COUNTERPARTS +NO CURE +HEAVENSGATE"
+        thrown.artists shouldContainExactly
+            listOf(
+                ScrapedArtist("THROWN", ArtistRole.HEADLINER, titleDerived = true),
+                ScrapedArtist("COUNTERPARTS", ArtistRole.SUPPORT),
+                ScrapedArtist("NO CURE", ArtistRole.SUPPORT),
+                ScrapedArtist("HEAVENSGATE", ArtistRole.SUPPORT)
+            )
+    }
+
+    @Test
+    fun `bills a bare plus support act on a sold-out card with a long name`() {
+        val longName = "The Very Long Named Orchestra Of Unreasonably Extended Band Names From Berlin"
+        val soldOut = card("+ $longName", cardClass = "Ausverkauft")
+        soldOut.soldOut shouldBe true
+        soldOut.artists.filter { it.role == ArtistRole.SUPPORT } shouldContainExactly listOf(ScrapedArtist(longName, ArtistRole.SUPPORT))
+    }
+
+    @Test
+    fun `still bills a labelled support act once`() {
+        card("+ Support: PECES RAROS").artists.map { it.name } shouldContainExactly listOf("THROWN", "PECES RAROS")
+    }
+
+    // `Guests` is not a support label, and the shared rule stays so (#5809): a colon after the plus bills nobody.
+    @Test
+    fun `bills nobody from a plus line with a label the rule does not know`() {
+        card("+ Guests: Storm Seeker & Doppelbock").artists.map { it.name } shouldContainExactly listOf("THROWN")
     }
 
     @Test
