@@ -417,6 +417,9 @@ enum class EventSource {
     /** Quatsch Comedy Club – Thomas Hermanns' stand-up club in the former Kleine Revue under the Friedrichstadt-Palast. */
     QUATSCH,
 
+    /** Radialsystem – an 1881 sewage pumping station on the Spree in Friedrichshain, an arts house for dance, music theatre and new music. */
+    RADIALSYSTEM,
+
     /** Renaissance-Theater Berlin – Europe's only fully preserved Art Deco theatre, in Charlottenburg, with plays and Bruckner-Foyer readings. */
     RENAISSANCE_THEATER,
 

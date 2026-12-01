@@ -1,0 +1,28 @@
+{
+    "venue": {
+        "name": "Radialsystem",
+        "address": "Holzmarktstr. 33",
+        "city": "Berlin",
+        "postalCode": "10243",
+        "district": "friedrichshain",
+        "latitude": 52.51063,
+        "longitude": 13.42831,
+        "websiteUrl": "https://www.radialsystem.de/",
+        "instagramUrl": "https://www.instagram.com/radialsystem_berlin/",
+        "description": "An arts house in an 1881 sewage pumping station on the Spree, staging contemporary dance, music theatre and new-music concerts across its Halle, Saal and studios.",
+        "descriptionLanguage": "en",
+        "descriptionAlt": "Ein Haus für die Künste in einem Abwasserpumpwerk von 1881 an der Spree, mit zeitgenössischem Tanz, Musiktheater und Konzerten neuer Musik in Halle, Saal und Studios.",
+        "descriptionAltLanguage": "de",
+        "venueTypes": ["cultural-centre", "theatre"]
+    },
+    "sources": [
+        {
+            "name": "Radialsystem",
+            "url": "https://www.radialsystem.de/de/programm/programm/",
+            "sourceType": "RADIALSYSTEM",
+            "enabled": true,
+            "importIntervalMinutes": 1440,
+            "maxRetries": 3
+        }
+    ]
+}

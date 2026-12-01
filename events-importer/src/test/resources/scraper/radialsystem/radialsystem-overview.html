@@ -1,0 +1,2611 @@
+<!DOCTYPE html>
+<html lang="de">
+	<head>
+		<meta charset="utf-8" />
+<meta http-equiv="content-type" content="text/html; charset=utf-8" />
+<meta http-equiv="x-ua-compatible" content="ie=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+<title>Radialsystem - Kalender</title>
+<meta name="description" content="Radialsystem - Kalender" />
+
+  <meta property="og:image" content="https://www.radialsystem.de/site/templates/img/logo.svg" />
+
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Radialsystem - Kalender" />
+
+<link rel='stylesheet' type='text/css' href='/site/modules/MarkupCookieConsent/MarkupCookieConsent.min.css' /><link rel="stylesheet" href="/site/assets/aiom/css_cbecbaf2007bc74e804872bcc0c504e6.css">
+
+
+
+<style>
+
+:root {
+  --black: #000000;
+  --disabled-date: #7F7F7F;
+  --disabled-date-alt: #cccccc;
+
+  --fallback: #ff0000;
+
+      --neongrun-q1-2022: #00ff00;
+      --hellblau-q1-2022: #00ffd2;
+      --gelb-q1-2022: #ffff00;
+      --pink-q1-2022: #ff00ff;
+      --rosa-q2-2022: #ff6699;
+      --gelb-q2-2022: #ffff00;
+      --violett-q2-2022: #dd00e3;
+      --ocker-q2-2022: #ad972e;
+      --gelb-2-q2-2022: #ffec00;
+      --magnet-q2-2022: #c4007a;
+      --hellgelb-q3-2022: #ffffcc;
+      --mint-q3-2022: #ccffcc;
+      --hellblau-q3-2022: #ccffff;
+      --violett-q4-2022: #9966ff;
+      --januar-q1-2023: #ff3333;
+      --februar-q1-2023: #cc6699;
+      --neongrun-marz-q1-2023: #00ff00;
+      --grun-april-q2-2023: #009999;
+      --blau-mai-q2-2023: #66ccff;
+      --rot-juni-q2-2023: #cc0000;
+      --violett-juli-q3-2023: #9900ff;
+      --august-orange-q3-2023: #ff6600;
+      --oktober_2023: #cccc33;
+      --november-q4-2023: #e94840;
+      --dezember-q4-2024: #00ff10;
+      --2024_q1_01_magenta: #ff33ff;
+      --2024_02_gelb: #ffcc00;
+      --2024_03_burnt_orange: #ff6600;
+      --2024_04_lila: #9900ff;
+      --2024_05_light_orange: #ff9900;
+      --2024_07_blau: #3300ff;
+      --2024_08_rot: #ff3333;
+      --06_2024_hellblau-00cccc: #00cccc;
+      --2024_09_blaumagenta: #6633cc;
+      --2024_10_cyanblau: #6699cc;
+      --11_2024_novermber: #00ff61;
+      --2024_12_dezember_magenta: #fa0075;
+      --januar-2025: #6633cc;
+      --februar-2025: #ecab63;
+      --violett: #a577fe;
+      --25_04_april_gelb: #fff300;
+      --25_04_april_gelb-3: #34c53f;
+      --25_04_april_gelb-4: #ffabff;
+      --25_04_april_gelb-2: #ee6b29;
+      --25_04_april_gelb-1: #baf3ec;
+      --25_04_april_gelb-5: #dcdc00;
+      --25_04_april_gelb-6: #f5e992;
+      --25_04_april_gelb-8: #0000ff;
+      --25_04_april_gelb-7: #ff0000;
+      --25_04_april_gelb-9: #7f00ff;
+      --25_04_april_gelb-10: #47ff00;
+      --25_04_april_gelb-11: #ed11cf;
+      --25_04_april_gelb-12: #009640;
+      --25_04_april_gelb-15: #8f8ff6;
+      --25_04_april_gelb-16: #c0b69a;
+      --25_04_april_gelb-13: #ff8c15;
+      --25_04_april_gelb-14: #e6e600;
+      --25_04_april_gelb-17: #ff6600;
+      --26-10-lila: #e05dff;
+      --25_04_april_gelb-18: #ef00ff;
+      --27_01_januar_olive: #8eb030;
+      --27_02_rebruar_turkis: #00ffff;
+      --27_04_april_orange: #f26a4a;
+  }
+
+.event-widget.bg-color-fallback,
+.event-list-entry.bg-color-fallback:hover,
+.event-list-entry.bg-color-fallback.triggered,
+.collapsible-content.bg-color-fallback,
+.content .inset.bottom-border.bg-color-fallback {
+  background-color: var(--fallback);
+}
+
+  .event-widget.bg-color-neongrun-q1-2022,
+  .event-list-entry.bg-color-neongrun-q1-2022:hover,
+  .event-list-entry.bg-color-neongrun-q1-2022.triggered,
+  .collapsible-content.bg-color-neongrun-q1-2022,
+  .content .inset.bottom-border.bg-color-neongrun-q1-2022 {
+    background-color: var(--neongrun-q1-2022);
+  }
+  .event-widget.bg-color-hellblau-q1-2022,
+  .event-list-entry.bg-color-hellblau-q1-2022:hover,
+  .event-list-entry.bg-color-hellblau-q1-2022.triggered,
+  .collapsible-content.bg-color-hellblau-q1-2022,
+  .content .inset.bottom-border.bg-color-hellblau-q1-2022 {
+    background-color: var(--hellblau-q1-2022);
+  }
+  .event-widget.bg-color-gelb-q1-2022,
+  .event-list-entry.bg-color-gelb-q1-2022:hover,
+  .event-list-entry.bg-color-gelb-q1-2022.triggered,
+  .collapsible-content.bg-color-gelb-q1-2022,
+  .content .inset.bottom-border.bg-color-gelb-q1-2022 {
+    background-color: var(--gelb-q1-2022);
+  }
+  .event-widget.bg-color-pink-q1-2022,
+  .event-list-entry.bg-color-pink-q1-2022:hover,
+  .event-list-entry.bg-color-pink-q1-2022.triggered,
+  .collapsible-content.bg-color-pink-q1-2022,
+  .content .inset.bottom-border.bg-color-pink-q1-2022 {
+    background-color: var(--pink-q1-2022);
+  }
+  .event-widget.bg-color-rosa-q2-2022,
+  .event-list-entry.bg-color-rosa-q2-2022:hover,
+  .event-list-entry.bg-color-rosa-q2-2022.triggered,
+  .collapsible-content.bg-color-rosa-q2-2022,
+  .content .inset.bottom-border.bg-color-rosa-q2-2022 {
+    background-color: var(--rosa-q2-2022);
+  }
+  .event-widget.bg-color-gelb-q2-2022,
+  .event-list-entry.bg-color-gelb-q2-2022:hover,
+  .event-list-entry.bg-color-gelb-q2-2022.triggered,
+  .collapsible-content.bg-color-gelb-q2-2022,
+  .content .inset.bottom-border.bg-color-gelb-q2-2022 {
+    background-color: var(--gelb-q2-2022);
+  }
+  .event-widget.bg-color-violett-q2-2022,
+  .event-list-entry.bg-color-violett-q2-2022:hover,
+  .event-list-entry.bg-color-violett-q2-2022.triggered,
+  .collapsible-content.bg-color-violett-q2-2022,
+  .content .inset.bottom-border.bg-color-violett-q2-2022 {
+    background-color: var(--violett-q2-2022);
+  }
+  .event-widget.bg-color-ocker-q2-2022,
+  .event-list-entry.bg-color-ocker-q2-2022:hover,
+  .event-list-entry.bg-color-ocker-q2-2022.triggered,
+  .collapsible-content.bg-color-ocker-q2-2022,
+  .content .inset.bottom-border.bg-color-ocker-q2-2022 {
+    background-color: var(--ocker-q2-2022);
+  }
+  .event-widget.bg-color-gelb-2-q2-2022,
+  .event-list-entry.bg-color-gelb-2-q2-2022:hover,
+  .event-list-entry.bg-color-gelb-2-q2-2022.triggered,
+  .collapsible-content.bg-color-gelb-2-q2-2022,
+  .content .inset.bottom-border.bg-color-gelb-2-q2-2022 {
+    background-color: var(--gelb-2-q2-2022);
+  }
+  .event-widget.bg-color-magnet-q2-2022,
+  .event-list-entry.bg-color-magnet-q2-2022:hover,
+  .event-list-entry.bg-color-magnet-q2-2022.triggered,
+  .collapsible-content.bg-color-magnet-q2-2022,
+  .content .inset.bottom-border.bg-color-magnet-q2-2022 {
+    background-color: var(--magnet-q2-2022);
+  }
+  .event-widget.bg-color-hellgelb-q3-2022,
+  .event-list-entry.bg-color-hellgelb-q3-2022:hover,
+  .event-list-entry.bg-color-hellgelb-q3-2022.triggered,
+  .collapsible-content.bg-color-hellgelb-q3-2022,
+  .content .inset.bottom-border.bg-color-hellgelb-q3-2022 {
+    background-color: var(--hellgelb-q3-2022);
+  }
+  .event-widget.bg-color-mint-q3-2022,
+  .event-list-entry.bg-color-mint-q3-2022:hover,
+  .event-list-entry.bg-color-mint-q3-2022.triggered,
+  .collapsible-content.bg-color-mint-q3-2022,
+  .content .inset.bottom-border.bg-color-mint-q3-2022 {
+    background-color: var(--mint-q3-2022);
+  }
+  .event-widget.bg-color-hellblau-q3-2022,
+  .event-list-entry.bg-color-hellblau-q3-2022:hover,
+  .event-list-entry.bg-color-hellblau-q3-2022.triggered,
+  .collapsible-content.bg-color-hellblau-q3-2022,
+  .content .inset.bottom-border.bg-color-hellblau-q3-2022 {
+    background-color: var(--hellblau-q3-2022);
+  }
+  .event-widget.bg-color-violett-q4-2022,
+  .event-list-entry.bg-color-violett-q4-2022:hover,
+  .event-list-entry.bg-color-violett-q4-2022.triggered,
+  .collapsible-content.bg-color-violett-q4-2022,
+  .content .inset.bottom-border.bg-color-violett-q4-2022 {
+    background-color: var(--violett-q4-2022);
+  }
+  .event-widget.bg-color-januar-q1-2023,
+  .event-list-entry.bg-color-januar-q1-2023:hover,
+  .event-list-entry.bg-color-januar-q1-2023.triggered,
+  .collapsible-content.bg-color-januar-q1-2023,
+  .content .inset.bottom-border.bg-color-januar-q1-2023 {
+    background-color: var(--januar-q1-2023);
+  }
+  .event-widget.bg-color-februar-q1-2023,
+  .event-list-entry.bg-color-februar-q1-2023:hover,
+  .event-list-entry.bg-color-februar-q1-2023.triggered,
+  .collapsible-content.bg-color-februar-q1-2023,
+  .content .inset.bottom-border.bg-color-februar-q1-2023 {
+    background-color: var(--februar-q1-2023);
+  }
+  .event-widget.bg-color-neongrun-marz-q1-2023,
+  .event-list-entry.bg-color-neongrun-marz-q1-2023:hover,
+  .event-list-entry.bg-color-neongrun-marz-q1-2023.triggered,
+  .collapsible-content.bg-color-neongrun-marz-q1-2023,
+  .content .inset.bottom-border.bg-color-neongrun-marz-q1-2023 {
+    background-color: var(--neongrun-marz-q1-2023);
+  }
+  .event-widget.bg-color-grun-april-q2-2023,
+  .event-list-entry.bg-color-grun-april-q2-2023:hover,
+  .event-list-entry.bg-color-grun-april-q2-2023.triggered,
+  .collapsible-content.bg-color-grun-april-q2-2023,
+  .content .inset.bottom-border.bg-color-grun-april-q2-2023 {
+    background-color: var(--grun-april-q2-2023);
+  }
+  .event-widget.bg-color-blau-mai-q2-2023,
+  .event-list-entry.bg-color-blau-mai-q2-2023:hover,
+  .event-list-entry.bg-color-blau-mai-q2-2023.triggered,
+  .collapsible-content.bg-color-blau-mai-q2-2023,
+  .content .inset.bottom-border.bg-color-blau-mai-q2-2023 {
+    background-color: var(--blau-mai-q2-2023);
+  }
+  .event-widget.bg-color-rot-juni-q2-2023,
+  .event-list-entry.bg-color-rot-juni-q2-2023:hover,
+  .event-list-entry.bg-color-rot-juni-q2-2023.triggered,
+  .collapsible-content.bg-color-rot-juni-q2-2023,
+  .content .inset.bottom-border.bg-color-rot-juni-q2-2023 {
+    background-color: var(--rot-juni-q2-2023);
+  }
+  .event-widget.bg-color-violett-juli-q3-2023,
+  .event-list-entry.bg-color-violett-juli-q3-2023:hover,
+  .event-list-entry.bg-color-violett-juli-q3-2023.triggered,
+  .collapsible-content.bg-color-violett-juli-q3-2023,
+  .content .inset.bottom-border.bg-color-violett-juli-q3-2023 {
+    background-color: var(--violett-juli-q3-2023);
+  }
+  .event-widget.bg-color-august-orange-q3-2023,
+  .event-list-entry.bg-color-august-orange-q3-2023:hover,
+  .event-list-entry.bg-color-august-orange-q3-2023.triggered,
+  .collapsible-content.bg-color-august-orange-q3-2023,
+  .content .inset.bottom-border.bg-color-august-orange-q3-2023 {
+    background-color: var(--august-orange-q3-2023);
+  }
+  .event-widget.bg-color-oktober_2023,
+  .event-list-entry.bg-color-oktober_2023:hover,
+  .event-list-entry.bg-color-oktober_2023.triggered,
+  .collapsible-content.bg-color-oktober_2023,
+  .content .inset.bottom-border.bg-color-oktober_2023 {
+    background-color: var(--oktober_2023);
+  }
+  .event-widget.bg-color-november-q4-2023,
+  .event-list-entry.bg-color-november-q4-2023:hover,
+  .event-list-entry.bg-color-november-q4-2023.triggered,
+  .collapsible-content.bg-color-november-q4-2023,
+  .content .inset.bottom-border.bg-color-november-q4-2023 {
+    background-color: var(--november-q4-2023);
+  }
+  .event-widget.bg-color-dezember-q4-2024,
+  .event-list-entry.bg-color-dezember-q4-2024:hover,
+  .event-list-entry.bg-color-dezember-q4-2024.triggered,
+  .collapsible-content.bg-color-dezember-q4-2024,
+  .content .inset.bottom-border.bg-color-dezember-q4-2024 {
+    background-color: var(--dezember-q4-2024);
+  }
+  .event-widget.bg-color-2024_q1_01_magenta,
+  .event-list-entry.bg-color-2024_q1_01_magenta:hover,
+  .event-list-entry.bg-color-2024_q1_01_magenta.triggered,
+  .collapsible-content.bg-color-2024_q1_01_magenta,
+  .content .inset.bottom-border.bg-color-2024_q1_01_magenta {
+    background-color: var(--2024_q1_01_magenta);
+  }
+  .event-widget.bg-color-2024_02_gelb,
+  .event-list-entry.bg-color-2024_02_gelb:hover,
+  .event-list-entry.bg-color-2024_02_gelb.triggered,
+  .collapsible-content.bg-color-2024_02_gelb,
+  .content .inset.bottom-border.bg-color-2024_02_gelb {
+    background-color: var(--2024_02_gelb);
+  }
+  .event-widget.bg-color-2024_03_burnt_orange,
+  .event-list-entry.bg-color-2024_03_burnt_orange:hover,
+  .event-list-entry.bg-color-2024_03_burnt_orange.triggered,
+  .collapsible-content.bg-color-2024_03_burnt_orange,
+  .content .inset.bottom-border.bg-color-2024_03_burnt_orange {
+    background-color: var(--2024_03_burnt_orange);
+  }
+  .event-widget.bg-color-2024_04_lila,
+  .event-list-entry.bg-color-2024_04_lila:hover,
+  .event-list-entry.bg-color-2024_04_lila.triggered,
+  .collapsible-content.bg-color-2024_04_lila,
+  .content .inset.bottom-border.bg-color-2024_04_lila {
+    background-color: var(--2024_04_lila);
+  }
+  .event-widget.bg-color-2024_05_light_orange,
+  .event-list-entry.bg-color-2024_05_light_orange:hover,
+  .event-list-entry.bg-color-2024_05_light_orange.triggered,
+  .collapsible-content.bg-color-2024_05_light_orange,
+  .content .inset.bottom-border.bg-color-2024_05_light_orange {
+    background-color: var(--2024_05_light_orange);
+  }
+  .event-widget.bg-color-2024_07_blau,
+  .event-list-entry.bg-color-2024_07_blau:hover,
+  .event-list-entry.bg-color-2024_07_blau.triggered,
+  .collapsible-content.bg-color-2024_07_blau,
+  .content .inset.bottom-border.bg-color-2024_07_blau {
+    background-color: var(--2024_07_blau);
+  }
+  .event-widget.bg-color-2024_08_rot,
+  .event-list-entry.bg-color-2024_08_rot:hover,
+  .event-list-entry.bg-color-2024_08_rot.triggered,
+  .collapsible-content.bg-color-2024_08_rot,
+  .content .inset.bottom-border.bg-color-2024_08_rot {
+    background-color: var(--2024_08_rot);
+  }
+  .event-widget.bg-color-06_2024_hellblau-00cccc,
+  .event-list-entry.bg-color-06_2024_hellblau-00cccc:hover,
+  .event-list-entry.bg-color-06_2024_hellblau-00cccc.triggered,
+  .collapsible-content.bg-color-06_2024_hellblau-00cccc,
+  .content .inset.bottom-border.bg-color-06_2024_hellblau-00cccc {
+    background-color: var(--06_2024_hellblau-00cccc);
+  }
+  .event-widget.bg-color-2024_09_blaumagenta,
+  .event-list-entry.bg-color-2024_09_blaumagenta:hover,
+  .event-list-entry.bg-color-2024_09_blaumagenta.triggered,
+  .collapsible-content.bg-color-2024_09_blaumagenta,
+  .content .inset.bottom-border.bg-color-2024_09_blaumagenta {
+    background-color: var(--2024_09_blaumagenta);
+  }
+  .event-widget.bg-color-2024_10_cyanblau,
+  .event-list-entry.bg-color-2024_10_cyanblau:hover,
+  .event-list-entry.bg-color-2024_10_cyanblau.triggered,
+  .collapsible-content.bg-color-2024_10_cyanblau,
+  .content .inset.bottom-border.bg-color-2024_10_cyanblau {
+    background-color: var(--2024_10_cyanblau);
+  }
+  .event-widget.bg-color-11_2024_novermber,
+  .event-list-entry.bg-color-11_2024_novermber:hover,
+  .event-list-entry.bg-color-11_2024_novermber.triggered,
+  .collapsible-content.bg-color-11_2024_novermber,
+  .content .inset.bottom-border.bg-color-11_2024_novermber {
+    background-color: var(--11_2024_novermber);
+  }
+  .event-widget.bg-color-2024_12_dezember_magenta,
+  .event-list-entry.bg-color-2024_12_dezember_magenta:hover,
+  .event-list-entry.bg-color-2024_12_dezember_magenta.triggered,
+  .collapsible-content.bg-color-2024_12_dezember_magenta,
+  .content .inset.bottom-border.bg-color-2024_12_dezember_magenta {
+    background-color: var(--2024_12_dezember_magenta);
+  }
+  .event-widget.bg-color-januar-2025,
+  .event-list-entry.bg-color-januar-2025:hover,
+  .event-list-entry.bg-color-januar-2025.triggered,
+  .collapsible-content.bg-color-januar-2025,
+  .content .inset.bottom-border.bg-color-januar-2025 {
+    background-color: var(--januar-2025);
+  }
+  .event-widget.bg-color-februar-2025,
+  .event-list-entry.bg-color-februar-2025:hover,
+  .event-list-entry.bg-color-februar-2025.triggered,
+  .collapsible-content.bg-color-februar-2025,
+  .content .inset.bottom-border.bg-color-februar-2025 {
+    background-color: var(--februar-2025);
+  }
+  .event-widget.bg-color-violett,
+  .event-list-entry.bg-color-violett:hover,
+  .event-list-entry.bg-color-violett.triggered,
+  .collapsible-content.bg-color-violett,
+  .content .inset.bottom-border.bg-color-violett {
+    background-color: var(--violett);
+  }
+  .event-widget.bg-color-25_04_april_gelb,
+  .event-list-entry.bg-color-25_04_april_gelb:hover,
+  .event-list-entry.bg-color-25_04_april_gelb.triggered,
+  .collapsible-content.bg-color-25_04_april_gelb,
+  .content .inset.bottom-border.bg-color-25_04_april_gelb {
+    background-color: var(--25_04_april_gelb);
+  }
+  .event-widget.bg-color-25_04_april_gelb-3,
+  .event-list-entry.bg-color-25_04_april_gelb-3:hover,
+  .event-list-entry.bg-color-25_04_april_gelb-3.triggered,
+  .collapsible-content.bg-color-25_04_april_gelb-3,
+  .content .inset.bottom-border.bg-color-25_04_april_gelb-3 {
+    background-color: var(--25_04_april_gelb-3);
+  }
+  .event-widget.bg-color-25_04_april_gelb-4,
+  .event-list-entry.bg-color-25_04_april_gelb-4:hover,
+  .event-list-entry.bg-color-25_04_april_gelb-4.triggered,
+  .collapsible-content.bg-color-25_04_april_gelb-4,
+  .content .inset.bottom-border.bg-color-25_04_april_gelb-4 {
+    background-color: var(--25_04_april_gelb-4);
+  }
+  .event-widget.bg-color-25_04_april_gelb-2,
+  .event-list-entry.bg-color-25_04_april_gelb-2:hover,
+  .event-list-entry.bg-color-25_04_april_gelb-2.triggered,
+  .collapsible-content.bg-color-25_04_april_gelb-2,
+  .content .inset.bottom-border.bg-color-25_04_april_gelb-2 {
+    background-color: var(--25_04_april_gelb-2);
+  }
+  .event-widget.bg-color-25_04_april_gelb-1,
+  .event-list-entry.bg-color-25_04_april_gelb-1:hover,
+  .event-list-entry.bg-color-25_04_april_gelb-1.triggered,
+  .collapsible-content.bg-color-25_04_april_gelb-1,
+  .content .inset.bottom-border.bg-color-25_04_april_gelb-1 {
+    background-color: var(--25_04_april_gelb-1);
+  }
+  .event-widget.bg-color-25_04_april_gelb-5,
+  .event-list-entry.bg-color-25_04_april_gelb-5:hover,
+  .event-list-entry.bg-color-25_04_april_gelb-5.triggered,
+  .collapsible-content.bg-color-25_04_april_gelb-5,
+  .content .inset.bottom-border.bg-color-25_04_april_gelb-5 {
+    background-color: var(--25_04_april_gelb-5);
+  }
+  .event-widget.bg-color-25_04_april_gelb-6,
+  .event-list-entry.bg-color-25_04_april_gelb-6:hover,
+  .event-list-entry.bg-color-25_04_april_gelb-6.triggered,
+  .collapsible-content.bg-color-25_04_april_gelb-6,
+  .content .inset.bottom-border.bg-color-25_04_april_gelb-6 {
+    background-color: var(--25_04_april_gelb-6);
+  }
+  .event-widget.bg-color-25_04_april_gelb-8,
+  .event-list-entry.bg-color-25_04_april_gelb-8:hover,
+  .event-list-entry.bg-color-25_04_april_gelb-8.triggered,
+  .collapsible-content.bg-color-25_04_april_gelb-8,
+  .content .inset.bottom-border.bg-color-25_04_april_gelb-8 {
+    background-color: var(--25_04_april_gelb-8);
+  }
+  .event-widget.bg-color-25_04_april_gelb-7,
+  .event-list-entry.bg-color-25_04_april_gelb-7:hover,
+  .event-list-entry.bg-color-25_04_april_gelb-7.triggered,
+  .collapsible-content.bg-color-25_04_april_gelb-7,
+  .content .inset.bottom-border.bg-color-25_04_april_gelb-7 {
+    background-color: var(--25_04_april_gelb-7);
+  }
+  .event-widget.bg-color-25_04_april_gelb-9,
+  .event-list-entry.bg-color-25_04_april_gelb-9:hover,
+  .event-list-entry.bg-color-25_04_april_gelb-9.triggered,
+  .collapsible-content.bg-color-25_04_april_gelb-9,
+  .content .inset.bottom-border.bg-color-25_04_april_gelb-9 {
+    background-color: var(--25_04_april_gelb-9);
+  }
+  .event-widget.bg-color-25_04_april_gelb-10,
+  .event-list-entry.bg-color-25_04_april_gelb-10:hover,
+  .event-list-entry.bg-color-25_04_april_gelb-10.triggered,
+  .collapsible-content.bg-color-25_04_april_gelb-10,
+  .content .inset.bottom-border.bg-color-25_04_april_gelb-10 {
+    background-color: var(--25_04_april_gelb-10);
+  }
+  .event-widget.bg-color-25_04_april_gelb-11,
+  .event-list-entry.bg-color-25_04_april_gelb-11:hover,
+  .event-list-entry.bg-color-25_04_april_gelb-11.triggered,
+  .collapsible-content.bg-color-25_04_april_gelb-11,
+  .content .inset.bottom-border.bg-color-25_04_april_gelb-11 {
+    background-color: var(--25_04_april_gelb-11);
+  }
+  .event-widget.bg-color-25_04_april_gelb-12,
+  .event-list-entry.bg-color-25_04_april_gelb-12:hover,
+  .event-list-entry.bg-color-25_04_april_gelb-12.triggered,
+  .collapsible-content.bg-color-25_04_april_gelb-12,
+  .content .inset.bottom-border.bg-color-25_04_april_gelb-12 {
+    background-color: var(--25_04_april_gelb-12);
+  }
+  .event-widget.bg-color-25_04_april_gelb-15,
+  .event-list-entry.bg-color-25_04_april_gelb-15:hover,
+  .event-list-entry.bg-color-25_04_april_gelb-15.triggered,
+  .collapsible-content.bg-color-25_04_april_gelb-15,
+  .content .inset.bottom-border.bg-color-25_04_april_gelb-15 {
+    background-color: var(--25_04_april_gelb-15);
+  }
+  .event-widget.bg-color-25_04_april_gelb-16,
+  .event-list-entry.bg-color-25_04_april_gelb-16:hover,
+  .event-list-entry.bg-color-25_04_april_gelb-16.triggered,
+  .collapsible-content.bg-color-25_04_april_gelb-16,
+  .content .inset.bottom-border.bg-color-25_04_april_gelb-16 {
+    background-color: var(--25_04_april_gelb-16);
+  }
+  .event-widget.bg-color-25_04_april_gelb-13,
+  .event-list-entry.bg-color-25_04_april_gelb-13:hover,
+  .event-list-entry.bg-color-25_04_april_gelb-13.triggered,
+  .collapsible-content.bg-color-25_04_april_gelb-13,
+  .content .inset.bottom-border.bg-color-25_04_april_gelb-13 {
+    background-color: var(--25_04_april_gelb-13);
+  }
+  .event-widget.bg-color-25_04_april_gelb-14,
+  .event-list-entry.bg-color-25_04_april_gelb-14:hover,
+  .event-list-entry.bg-color-25_04_april_gelb-14.triggered,
+  .collapsible-content.bg-color-25_04_april_gelb-14,
+  .content .inset.bottom-border.bg-color-25_04_april_gelb-14 {
+    background-color: var(--25_04_april_gelb-14);
+  }
+  .event-widget.bg-color-25_04_april_gelb-17,
+  .event-list-entry.bg-color-25_04_april_gelb-17:hover,
+  .event-list-entry.bg-color-25_04_april_gelb-17.triggered,
+  .collapsible-content.bg-color-25_04_april_gelb-17,
+  .content .inset.bottom-border.bg-color-25_04_april_gelb-17 {
+    background-color: var(--25_04_april_gelb-17);
+  }
+  .event-widget.bg-color-26-10-lila,
+  .event-list-entry.bg-color-26-10-lila:hover,
+  .event-list-entry.bg-color-26-10-lila.triggered,
+  .collapsible-content.bg-color-26-10-lila,
+  .content .inset.bottom-border.bg-color-26-10-lila {
+    background-color: var(--26-10-lila);
+  }
+  .event-widget.bg-color-25_04_april_gelb-18,
+  .event-list-entry.bg-color-25_04_april_gelb-18:hover,
+  .event-list-entry.bg-color-25_04_april_gelb-18.triggered,
+  .collapsible-content.bg-color-25_04_april_gelb-18,
+  .content .inset.bottom-border.bg-color-25_04_april_gelb-18 {
+    background-color: var(--25_04_april_gelb-18);
+  }
+  .event-widget.bg-color-27_01_januar_olive,
+  .event-list-entry.bg-color-27_01_januar_olive:hover,
+  .event-list-entry.bg-color-27_01_januar_olive.triggered,
+  .collapsible-content.bg-color-27_01_januar_olive,
+  .content .inset.bottom-border.bg-color-27_01_januar_olive {
+    background-color: var(--27_01_januar_olive);
+  }
+  .event-widget.bg-color-27_02_rebruar_turkis,
+  .event-list-entry.bg-color-27_02_rebruar_turkis:hover,
+  .event-list-entry.bg-color-27_02_rebruar_turkis.triggered,
+  .collapsible-content.bg-color-27_02_rebruar_turkis,
+  .content .inset.bottom-border.bg-color-27_02_rebruar_turkis {
+    background-color: var(--27_02_rebruar_turkis);
+  }
+  .event-widget.bg-color-27_04_april_orange,
+  .event-list-entry.bg-color-27_04_april_orange:hover,
+  .event-list-entry.bg-color-27_04_april_orange.triggered,
+  .collapsible-content.bg-color-27_04_april_orange,
+  .content .inset.bottom-border.bg-color-27_04_april_orange {
+    background-color: var(--27_04_april_orange);
+  }
+
+a.dateselect, a.dateselect.disabled { color: var(--disabled-date); }
+
+  .bg-color-violett-q2-2022 a.dateselect, .bg-color-violett-q2-2022 a.dateselect.disabled {
+    color: var(--disabled-date-alt);
+  }
+  .bg-color-violett-q4-2022 a.dateselect, .bg-color-violett-q4-2022 a.dateselect.disabled {
+    color: var(--disabled-date-alt);
+  }
+  .bg-color-januar-q1-2023 a.dateselect, .bg-color-januar-q1-2023 a.dateselect.disabled {
+    color: var(--disabled-date-alt);
+  }
+  .bg-color-februar-q1-2023 a.dateselect, .bg-color-februar-q1-2023 a.dateselect.disabled {
+    color: var(--disabled-date-alt);
+  }
+  .bg-color-grun-april-q2-2023 a.dateselect, .bg-color-grun-april-q2-2023 a.dateselect.disabled {
+    color: var(--disabled-date-alt);
+  }
+  .bg-color-rot-juni-q2-2023 a.dateselect, .bg-color-rot-juni-q2-2023 a.dateselect.disabled {
+    color: var(--disabled-date-alt);
+  }
+  .bg-color-violett-juli-q3-2023 a.dateselect, .bg-color-violett-juli-q3-2023 a.dateselect.disabled {
+    color: var(--disabled-date-alt);
+  }
+  .bg-color-2024_q1_01_magenta a.dateselect, .bg-color-2024_q1_01_magenta a.dateselect.disabled {
+    color: var(--disabled-date-alt);
+  }
+  .bg-color-2024_03_burnt_orange a.dateselect, .bg-color-2024_03_burnt_orange a.dateselect.disabled {
+    color: var(--disabled-date-alt);
+  }
+  .bg-color-2024_04_lila a.dateselect, .bg-color-2024_04_lila a.dateselect.disabled {
+    color: var(--disabled-date-alt);
+  }
+
+a.dateselect.selected {
+  color: var(--black);
+}
+
+</style>
+
+
+<script>
+    /*to prevent Firefox FOUC, this must be here*/
+  let FF_FOUC_FIX;
+</script>
+	</head>
+	<body>
+		
+<header id="header">
+      <nav class="mobile to-desktop">
+  <div class="mobile-bar">
+    <ul>
+      <li class="logo"><a href="/">radialsystem <img src="/site/templates/img/logo.svg" alt="logo"></a></li>
+              <li class="simple-lang"><a href="/de/service/leichte-sprache/"><img src="/site/templates/img/simplelang.svg" alt="Leichte Sprache"></a></li>
+                    <li class="accessibility"><a href="/de/service/barrierefreiheit/"><img src="/site/templates/img/accessibility.svg" alt="Barrierefreiheit"></a></li>
+            <li class="search"><a href="#" class="search-trigger"><img src="/site/templates/img/search.svg" alt="search"></a></li>
+      <li class="langswitch">
+        <a class="selected" href="/de/programm/programm/">de</a>
+        <a class="" href="/en/programm/programm/">en</a>
+  </li>
+      <li class="menu-opener" id="burger" role="button" tabindex="0"><a><img class="burger" src="/site/templates/img/burger.svg" alt="menu"><img class="cross" src="/site/templates/img/cross.svg" alt="menu"></a></li>
+    </ul>
+
+  </div>
+  <div class="mobile-menu" id="mobile-menu">
+    <ul>
+              <li class="">
+                                <a role="button" tabindex="0" class="collapsible-trigger" data-trig="cc-1025"><span>haus</span><span class="icon"></span></a>
+            <ul class="submenu collapsible-content" id="cc-1025">
+                              <li><a href="/de/venue/uber-uns/">Über uns</a>
+                                                    </li>
+                              <li><a href="/de/venue/netzwerk/">Netzwerk</a>
+                                                    </li>
+                              <li><a href="/de/venue/geschichte/">Geschichte</a>
+                                                    </li>
+                              <li><a href="/de/venue/nachhaltigkeit/">Nachhaltigkeit</a>
+                                                    </li>
+                              <li><a href="/de/venue/team/">Team</a>
+                                                    </li>
+                          </ul>
+                  </li>
+              <li class="selected">
+                                <a role="button" tabindex="0" class="collapsible-trigger" data-trig="cc-1021"><span>programm</span><span class="icon"></span></a>
+            <ul class="submenu collapsible-content" id="cc-1021">
+                              <li><a href="/de/programm/programm/">Kalender</a>
+                                                    </li>
+                              <li><a href="/de/programm/barrierefreiheit/">Barrierefreie Angebote</a>
+                                                    </li>
+                              <li><a href="/de/programm/publikationen/">Publikationen</a>
+                                                    </li>
+                              <li><a href="/de/programm/kunstler-innen-a-z/">Künstler*innen A–Z</a>
+                                                    </li>
+                              <li><a href="/de/programm/plattform/">Plattformen</a>
+                                                        <ul class="subsubmenu">
+                                              <li><a href="/de/programm/plattform/encounters/">Encounters</a></li>
+                                          </ul>
+                                  </li>
+                              <li><a href="/de/programm/reihen/">Reihen</a>
+                                                        <ul class="subsubmenu">
+                                              <li><a href="/de/programm/reihen/wielding-fissures/">wielding fissures</a></li>
+                                              <li><a href="/de/programm/reihen/conjunctions-acts-of-being-in-relation/">Conjunctions</a></li>
+                                              <li><a href="/de/programm/reihen/encounters-embodied-practices/">Embodied Practices</a></li>
+                                              <li><a href="/de/programm/reihen/sense/">SENSE</a></li>
+                                              <li><a href="/de/programm/reihen/new-empathies-eine-programmreihe-zur-praxis-des-empathischen/">New Empathies</a></li>
+                                          </ul>
+                                  </li>
+                              <li><a href="/de/programm/residenzen/">Residenzen</a>
+                                                        <ul class="subsubmenu">
+                                              <li><a href="/de/programm/residenzen/body-time-space/">Body Time Space</a></li>
+                                              <li><a href="/de/programm/residenzen/artist-in-residence/">Artist in Residence</a></li>
+                                          </ul>
+                                  </li>
+                          </ul>
+                  </li>
+              <li class="">
+                                <a href="/de/radar/">radar</a>
+                  </li>
+              <li class="">
+                                <a role="button" tabindex="0" class="collapsible-trigger" data-trig="cc-1026"><span>service</span><span class="icon"></span></a>
+            <ul class="submenu collapsible-content" id="cc-1026">
+                              <li><a href="/de/service/tickets/">Ticketinformation</a>
+                                                    </li>
+                              <li><a href="/de/service/kontakt/">Kontakt</a>
+                                                    </li>
+                              <li><a href="/de/service/anfahrt/">Anfahrt</a>
+                                                    </li>
+                              <li><a href="/de/service/leichte-sprache/">Leichte Sprache</a>
+                                                    </li>
+                              <li><a href="/de/service/code-of-conduct/">Code of Conduct</a>
+                                                    </li>
+                              <li><a href="/de/service/newsletter/">Newsletter</a>
+                                                    </li>
+                              <li><a href="/de/service/jobs/">Jobs</a>
+                                                    </li>
+                              <li><a href="/de/service/presse/">Presse</a>
+                                                    </li>
+                              <li><a href="/de/service/barrierefreiheit/">Barrierefreiheit</a>
+                                                    </li>
+                          </ul>
+                  </li>
+              <li class="">
+                                <a role="button" tabindex="0" class="collapsible-trigger" data-trig="cc-1346"><span>vermietung</span><span class="icon"></span></a>
+            <ul class="submenu collapsible-content" id="cc-1346">
+                              <li><a href="/de/vermietung-2/halle-2/">Halle</a>
+                                                    </li>
+                              <li><a href="/de/vermietung-2/saal/">Saal</a>
+                                                    </li>
+                              <li><a href="/de/vermietung-2/foyer/">Foyer</a>
+                                                    </li>
+                              <li><a href="/de/vermietung-2/spreeterasse-deck/">Spreeterrasse &amp; Deck</a>
+                                                    </li>
+                              <li><a href="/de/vermietung-2/kubus/">Kubus</a>
+                                                    </li>
+                              <li><a href="/de/vermietung-2/studios-1-2-a/">Studios 1, 2, A</a>
+                                                    </li>
+                              <li><a href="/de/vermietung-2/ateliers/">Ateliers</a>
+                                                    </li>
+                              <li><a href="/de/vermietung-2/360-1/">360-Grad-Tour</a>
+                                                    </li>
+                              <li><a href="/de/vermietung-2/vermietungen/">Leistungen</a>
+                                                    </li>
+                          </ul>
+                  </li>
+          </ul>
+  </div>
+</nav>
+  
+<nav class="desktop">
+  <ul class="left">
+                        <li role="button" tabindex="0" class="menu  subtrigger" data-target="hoversub-1025"><a tabindex="-1" href="/de/venue/">haus</a>
+                        <div class="hoversubmenu" id="hoversub-1025">
+            <ul class="subblock">
+                              <li class="submenu"><a href="/de/venue/uber-uns/">Über uns</a>
+                                                    </li>
+                                              <li class="submenu"><a href="/de/venue/netzwerk/">Netzwerk</a>
+                                                    </li>
+                                              <li class="submenu"><a href="/de/venue/geschichte/">Geschichte</a>
+                                                    </li>
+                                              <li class="submenu"><a href="/de/venue/nachhaltigkeit/">Nachhaltigkeit</a>
+                                                    </li>
+                                              <li class="submenu"><a href="/de/venue/team/">Team</a>
+                                                    </li>
+                                  </ul><ul class="subblock">
+                                          </ul>
+          </div>
+              </li>
+                        <li role="button" tabindex="0" class="menu selected subtrigger" data-target="hoversub-1021"><a tabindex="-1" href="/de/programm/">programm</a>
+                        <div class="hoversubmenu" id="hoversub-1021">
+            <ul class="subblock">
+                              <li class="submenu"><a href="/de/programm/programm/">Kalender</a>
+                                                    </li>
+                                              <li class="submenu"><a href="/de/programm/barrierefreiheit/">Barrierefreie Angebote</a>
+                                                    </li>
+                                              <li class="submenu"><a href="/de/programm/publikationen/">Publikationen</a>
+                                                    </li>
+                                              <li class="submenu"><a href="/de/programm/kunstler-innen-a-z/">Künstler*innen A–Z</a>
+                                                    </li>
+                                  </ul><ul class="subblock">
+                                              <li class="submenu"><a href="/de/programm/plattform/">Plattformen</a>
+                                                        <ul>
+                                              <li class="subsubmenu"><a href="/de/programm/plattform/encounters/">Encounters</a></li>
+                                          </ul>
+                                  </li>
+                                              <li class="submenu"><a href="/de/programm/reihen/">Reihen</a>
+                                                        <ul>
+                                              <li class="subsubmenu"><a href="/de/programm/reihen/wielding-fissures/">wielding fissures</a></li>
+                                              <li class="subsubmenu"><a href="/de/programm/reihen/conjunctions-acts-of-being-in-relation/">Conjunctions</a></li>
+                                              <li class="subsubmenu"><a href="/de/programm/reihen/encounters-embodied-practices/">Embodied Practices</a></li>
+                                              <li class="subsubmenu"><a href="/de/programm/reihen/sense/">SENSE</a></li>
+                                              <li class="subsubmenu"><a href="/de/programm/reihen/new-empathies-eine-programmreihe-zur-praxis-des-empathischen/">New Empathies</a></li>
+                                          </ul>
+                                  </li>
+                                              <li class="submenu"><a href="/de/programm/residenzen/">Residenzen</a>
+                                                        <ul>
+                                              <li class="subsubmenu"><a href="/de/programm/residenzen/body-time-space/">Body Time Space</a></li>
+                                              <li class="subsubmenu"><a href="/de/programm/residenzen/artist-in-residence/">Artist in Residence</a></li>
+                                          </ul>
+                                  </li>
+                                          </ul>
+          </div>
+              </li>
+                        <li class="menu  subtrigger" data-target="hoversub-1022"><a href="/de/radar/">radar</a>
+                    </li>
+                        <li role="button" tabindex="0" class="menu  subtrigger" data-target="hoversub-1026"><a tabindex="-1" href="/de/service/">service</a>
+                        <div class="hoversubmenu" id="hoversub-1026">
+            <ul class="subblock">
+                              <li class="submenu"><a href="/de/service/tickets/">Ticketinformation</a>
+                                                    </li>
+                                              <li class="submenu"><a href="/de/service/kontakt/">Kontakt</a>
+                                                    </li>
+                                              <li class="submenu"><a href="/de/service/anfahrt/">Anfahrt</a>
+                                                    </li>
+                                              <li class="submenu"><a href="/de/service/leichte-sprache/">Leichte Sprache</a>
+                                                    </li>
+                                              <li class="submenu"><a href="/de/service/code-of-conduct/">Code of Conduct</a>
+                                                    </li>
+                                              <li class="submenu"><a href="/de/service/newsletter/">Newsletter</a>
+                                                    </li>
+                                              <li class="submenu"><a href="/de/service/jobs/">Jobs</a>
+                                                    </li>
+                                              <li class="submenu"><a href="/de/service/presse/">Presse</a>
+                                                    </li>
+                                  </ul><ul class="subblock">
+                                              <li class="submenu"><a href="/de/service/barrierefreiheit/">Barrierefreiheit</a>
+                                                    </li>
+                                          </ul>
+          </div>
+              </li>
+                        <li role="button" tabindex="0" class="menu  subtrigger" data-target="hoversub-1346"><a tabindex="-1" href="/de/vermietung-2/">vermietung</a>
+                        <div class="hoversubmenu" id="hoversub-1346">
+            <ul class="subblock">
+                              <li class="submenu"><a href="/de/vermietung-2/halle-2/">Halle</a>
+                                                    </li>
+                                              <li class="submenu"><a href="/de/vermietung-2/saal/">Saal</a>
+                                                    </li>
+                                              <li class="submenu"><a href="/de/vermietung-2/foyer/">Foyer</a>
+                                                    </li>
+                                              <li class="submenu"><a href="/de/vermietung-2/spreeterasse-deck/">Spreeterrasse &amp; Deck</a>
+                                                    </li>
+                                              <li class="submenu"><a href="/de/vermietung-2/kubus/">Kubus</a>
+                                                    </li>
+                                              <li class="submenu"><a href="/de/vermietung-2/studios-1-2-a/">Studios 1, 2, A</a>
+                                                    </li>
+                                              <li class="submenu"><a href="/de/vermietung-2/ateliers/">Ateliers</a>
+                                                    </li>
+                                  </ul><ul class="subblock">
+                                              <li class="submenu"><a href="/de/vermietung-2/360-1/">360-Grad-Tour</a>
+                                                    </li>
+                                              <li class="submenu"><a href="/de/vermietung-2/vermietungen/">Leistungen</a>
+                                                    </li>
+                                          </ul>
+          </div>
+              </li>
+      </ul>
+  <ul class="center">
+    <li class="logo"><a href="/">radialsystem</a></li>
+  </ul>
+  <ul class="right"> 
+          <li class="simple-lang"><a href="/de/service/leichte-sprache/"><img src="/site/templates/img/simplelang.svg" alt="Leichte Sprache"></a></li>
+              <li class="accessibility"><a href="/de/service/barrierefreiheit/"><img src="/site/templates/img/accessibility.svg" alt="Barrierefreiheit"></a></li>
+        <li class="search"><a href="#" class="search-trigger"><img src="/site/templates/img/search.svg" alt="search"></a></li>
+    <li class="langswitch">
+        <a class="selected" href="/de/programm/programm/">de</a>
+        <a class="" href="/en/programm/programm/">en</a>
+  </li>
+  </ul>
+</nav>
+</header>
+
+<div class="logo from-desktop">
+  <a title="go to Startpage" href="/"><img src="/site/templates/img/logo.svg" title="radialsystem" alt="logo"></a>
+</div>
+<div class="breadcrumb from-desktop">
+      <div class="inset">
+              <h4>Kalender</h4>
+          </div>
+  </div>
+
+  <div class="searchform" id="searchform">
+    <form action="/de/suchergebnis/" method="get">
+      <input type="text" name="searchterm" class="searchterm" id="searchterm" autocomplete="off" placeholder="Suche" aria-label="Suche" value="">
+    </form>
+  </div>
+		<main id="main">
+  <div class="contents">
+                            
+  <div class="content cb_events">
+    <div x-data="events" x-init="">
+      
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  let mSelect = NiceSelect.bind(document.getElementById("select-month"));
+  let ySelect = NiceSelect.bind(document.getElementById("select-year"));
+  let eventsAsList = document.getElementById("events-as-list");
+  let eventsAsGrid = document.getElementById("events-as-grid");
+  let eventsIsAnalog = document.getElementById("events-is-analog");
+  let eventsIsOnline = document.getElementById("events-is-online");
+  let eventsIsAccessible = document.getElementById("events-is-accessible");
+
+  function loadFilterUrl(yearValue, monthValue, triggerer) {
+    let newUrl = "/de/programm/programm/?";
+    // take live settings with us
+    // if (eventsAsList.classList.contains("selected")) { newUrl += "&list=1"; } // would be grid default
+    if (eventsAsGrid.classList.contains("selected")) { newUrl += "&grid=1"; }
+    if (eventsIsAnalog.classList.contains("selected")) { newUrl += "&analog=1"; }
+    if (eventsIsOnline.classList.contains("selected")) { newUrl += "&online=1"; }
+    if (eventsIsAccessible.classList.contains("selected")) { newUrl += "&accessible=1"; }
+
+    // makes no sense to select month wout year
+    if ((monthValue != "all") && (yearValue == "all")) {
+      if (triggerer == "month") { // if triggerer was year set year to current year
+        yearValue = new Date().getFullYear(); //
+      } else { // if triggerer was year set month to all
+        monthValue = "all";
+      }
+    }
+    if (yearValue != "all") {
+      newUrl += "&year="+yearValue;
+    }
+    if (monthValue != "all") {
+      newUrl += "&month="+monthValue;
+    }
+    window.location.href = newUrl;
+  }
+
+  document.getElementById("select-month").addEventListener("change", function () {
+    loadFilterUrl(document.getElementById("select-year").value, this.value, "month");
+  });
+
+  document.getElementById("select-year").addEventListener("change", function () {
+    loadFilterUrl(this.value, document.getElementById("select-month").value, "year");
+  });
+});
+</script>
+
+<div class="content events-filter">
+  <div class="row">
+    <div class="columns select-filter month-select">
+      <select class="full" name="month" id="select-month" style="height: 50px;">
+        <option value="all"
+          selected>
+          Monat        </option>
+                            <option value="1"
+            >
+            Januar          </option>
+                            <option value="2"
+            >
+            Februar          </option>
+                            <option value="3"
+            >
+            März          </option>
+                            <option value="4"
+            >
+            April          </option>
+                            <option value="5"
+            >
+            Mai          </option>
+                            <option value="6"
+            >
+            Juni          </option>
+                            <option value="7"
+            >
+            Juli          </option>
+                            <option value="8"
+            >
+            August          </option>
+                            <option value="9"
+            >
+            September          </option>
+                            <option value="10"
+            >
+            Oktober          </option>
+                            <option value="11"
+            >
+            November          </option>
+                            <option value="12"
+            >
+            Dezember          </option>
+              </select>
+    </div>
+    <div class="columns select-filter year-select">
+      <select class="full three-borders" name="year" id="select-year" style="height: 50px;">
+        <option value="all"
+          selected>
+          Jahr        </option>
+                          <option value="2022"
+            >
+            2022          </option>
+                  <option value="2023"
+            >
+            2023          </option>
+                  <option value="2024"
+            >
+            2024          </option>
+                  <option value="2025"
+            >
+            2025          </option>
+                  <option value="2026"
+            >
+            2026          </option>
+              </select>
+    </div>
+    <div class="columns checkbox-filter">
+      <a id="events-is-analog" class="accesibility-checkbox checkbox-is-analog" :class="isAccessibiltySelected(1) ? 'selected' : ''" @click="toggleAccessibilty(1)">analog</a>
+      <a id="events-is-online" class="accesibility-checkbox toggler-is-online" :class="isAccessibiltySelected(2) ? 'selected' : ''" @click="toggleAccessibilty(2)">online</a>
+      <a id="events-is-accessible" class="accesibility-checkbox toggler-is-accessible" :class="isAccessibiltySelected(3) ? 'selected' : ''" @click="toggleAccessibilty(3)">barrierefrei</a>
+    </div>
+    <div class="columns toggle-filter grid-toggle">
+      <a id="events-as-grid" class="display-toggler toggler-is-grid" :class="isDisplaySelected('grid') ? 'selected' : ''" @click="setDisplay('grid')">Produktionen</a>
+    </div>
+    <div class="columns toggle-filter list-toggle">
+      <a id="events-as-list" class="display-toggler toggler-is-list" :class="isDisplaySelected('list') ? 'selected' : ''" @click="setDisplay('list')">Kalender</a>
+    </div>
+  </div>
+</div>
+
+      <div x-show="isDisplaySelected('grid')" x-transition>
+        <div class="events-widget-container">
+      <div class="events-widget-item"
+      @mouseenter="toggleActive"
+      data-idx="0"
+      data-analog="true"
+      data-online="false"
+      data-accessible="true"
+      x-show="isEventVisible(true,false,true)"
+      :class="gridOddEvenClass(0)">
+              <div class="event-widget bg-color-25_04_april_gelb-18">
+  <span onclick="window.location.href='/de/veranstaltungen/architecture-of-trust/';" style="cursor: pointer;">
+    <div class="rel-container">
+      <div class="inset hover-even">
+        <div class="top-bottom-max">
+          <div>
+            <h1><a href="/de/veranstaltungen/architecture-of-trust/">Architecture of Trust</a></h1>
+            <h3>Musiktheater von NICO AND THE NAVIGATORS über brüchige Gewissheiten</h3>
+            <div class="dates-block">
+                                                                                              
+  <p class="dateblock ">
+    <span class="wday">Do</span>
+    <span class="mday" aria-label="3."><span aria-hidden="true">03</span></span>
+    <span class="month" aria-label="12."><span aria-hidden="true">12</span></span>
+    <span class="year">2026</span>
+    <span class="special">20:00</span><span class="special-2">Uhr</span>              <span class="extra">Uraufführung</span>
+      </p>
+                                                                                                            
+  <p class="dateblock ">
+    <span class="wday">Fr</span>
+    <span class="mday" aria-label="4."><span aria-hidden="true">04</span></span>
+    <span class="month" aria-label="12."><span aria-hidden="true">12</span></span>
+    <span class="year">2026</span>
+    <span class="special">20:00</span><span class="special-2">Uhr</span>              <span class="extra">Im Anschluss Publikumsgespräch</span>
+      </p>
+                                                                                                            
+  <p class="dateblock ">
+    <span class="wday">Sa</span>
+    <span class="mday" aria-label="5."><span aria-hidden="true">05</span></span>
+    <span class="month" aria-label="12."><span aria-hidden="true">12</span></span>
+    <span class="year">2026</span>
+    <span class="special">20:00</span><span class="special-2">Uhr</span>          </p>
+                                                                                                            
+  <p class="dateblock ">
+    <span class="wday">So</span>
+    <span class="mday" aria-label="6."><span aria-hidden="true">06</span></span>
+    <span class="month" aria-label="12."><span aria-hidden="true">12</span></span>
+    <span class="year">2026</span>
+    <span class="special">18:00</span><span class="special-2">Uhr</span>          </p>
+                                                            <p class="location">Halle</p>
+                          </div>
+          </div>
+          <div>
+            <p class="tight">
+                              <span class="tag">Musiktheater</span>
+                          </p>
+          </div>
+        </div>
+      </div>
+      <div class="hover-odd"
+                      style="background-image: url(/site/assets/files/12270/02_architecture_of_trust_c_dieter_hartwig_bearbeitung_natn_presse.1000x0.jpg)"
+            ></div>
+    </div>
+  </span>
+</div>
+          </div>
+      <div class="events-widget-item"
+      @mouseenter="toggleActive"
+      data-idx="1"
+      data-analog="true"
+      data-online="false"
+      data-accessible="true"
+      x-show="isEventVisible(true,false,true)"
+      :class="gridOddEvenClass(1)">
+              <div class="event-widget bg-color-25_04_april_gelb-18">
+  <span onclick="window.location.href='/de/veranstaltungen/zweiland-12-2026/';" style="cursor: pointer;">
+    <div class="rel-container">
+      <div class="inset hover-even">
+        <div class="top-bottom-max">
+          <div>
+            <h1><a href="/de/veranstaltungen/zweiland-12-2026/">Zweiland</a></h1>
+            <h3>Sasha Waltz</h3>
+            <div class="dates-block">
+                                                                                              
+  <p class="dateblock ">
+    <span class="wday">Do</span>
+    <span class="mday" aria-label="10."><span aria-hidden="true">10</span></span>
+    <span class="month" aria-label="12."><span aria-hidden="true">12</span></span>
+    <span class="year">2026</span>
+    <span class="special">20:00</span><span class="special-2">Uhr</span>          </p>
+                                                                                                            
+  <p class="dateblock ">
+    <span class="wday">Fr</span>
+    <span class="mday" aria-label="11."><span aria-hidden="true">11</span></span>
+    <span class="month" aria-label="12."><span aria-hidden="true">12</span></span>
+    <span class="year">2026</span>
+    <span class="special">20:00</span><span class="special-2">Uhr</span>          </p>
+                                                                                                            
+  <p class="dateblock ">
+    <span class="wday">Sa</span>
+    <span class="mday" aria-label="12."><span aria-hidden="true">12</span></span>
+    <span class="month" aria-label="12."><span aria-hidden="true">12</span></span>
+    <span class="year">2026</span>
+    <span class="special">20:00</span><span class="special-2">Uhr</span>          </p>
+                                                                                                            
+  <p class="dateblock ">
+    <span class="wday">So</span>
+    <span class="mday" aria-label="13."><span aria-hidden="true">13</span></span>
+    <span class="month" aria-label="12."><span aria-hidden="true">12</span></span>
+    <span class="year">2026</span>
+    <span class="special">16:00</span><span class="special-2">Uhr</span>          </p>
+                                                                                                            
+  <p class="dateblock ">
+    <span class="wday">So</span>
+    <span class="mday" aria-label="13."><span aria-hidden="true">13</span></span>
+    <span class="month" aria-label="12."><span aria-hidden="true">12</span></span>
+    <span class="year">2026</span>
+    <span class="special">20:00</span><span class="special-2">Uhr</span>          </p>
+                                                            <p class="location">Halle</p>
+                          </div>
+          </div>
+          <div>
+            <p class="tight">
+                              <span class="tag">Tanz</span>
+                          </p>
+          </div>
+        </div>
+      </div>
+      <div class="hover-odd"
+                      style="background-image: url(/site/assets/files/13290/04_swg_zweiland_c_sebastian_bolesch_presse.1000x0.jpg)"
+            ></div>
+    </div>
+  </span>
+</div>
+          </div>
+      <div class="events-widget-item"
+      @mouseenter="toggleActive"
+      data-idx="2"
+      data-analog="true"
+      data-online="false"
+      data-accessible="false"
+      x-show="isEventVisible(true,false,false)"
+      :class="gridOddEvenClass(2)">
+              <div class="event-widget bg-color-25_04_april_gelb-18">
+  <span onclick="window.location.href='/de/veranstaltungen/suspects-in-heels/';" style="cursor: pointer;">
+    <div class="rel-container">
+      <div class="inset hover-even">
+        <div class="top-bottom-max">
+          <div>
+            <h1><a href="/de/veranstaltungen/suspects-in-heels/">Suspects in Heels</a></h1>
+            <h3>A Night of Drag präsentiert von Sasha Waltz &amp; Guests</h3>
+            <div class="dates-block">
+                                                                                              
+  <p class="dateblock ">
+    <span class="wday">Fr</span>
+    <span class="mday" aria-label="11."><span aria-hidden="true">11</span></span>
+    <span class="month" aria-label="12."><span aria-hidden="true">12</span></span>
+    <span class="year">2026</span>
+    <span class="special">22:00</span><span class="special-2">Uhr</span>          </p>
+                                                            <p class="location">Saal</p>
+                          </div>
+          </div>
+          <div>
+            <p class="tight">
+                              <span class="tag">Performance / Tanz</span>
+                              <span class="tag">Tanz</span>
+                          </p>
+          </div>
+        </div>
+      </div>
+      <div class="hover-odd"
+                      style="background-image: url(/site/assets/files/13465/01_main_dragnight_swg_presse.1000x0.jpg)"
+            ></div>
+    </div>
+  </span>
+</div>
+          </div>
+      <div class="events-widget-item"
+      @mouseenter="toggleActive"
+      data-idx="3"
+      data-analog="true"
+      data-online="false"
+      data-accessible="true"
+      x-show="isEventVisible(true,false,true)"
+      :class="gridOddEvenClass(3)">
+              <div class="event-widget bg-color-25_04_april_gelb-18">
+  <span onclick="window.location.href='/de/veranstaltungen/hopepunk/';" style="cursor: pointer;">
+    <div class="rel-container">
+      <div class="inset hover-even">
+        <div class="top-bottom-max">
+          <div>
+            <h1><a href="/de/veranstaltungen/hopepunk/">Hopepunk</a></h1>
+            <h3>Performance von Julia B. Laperrière</h3>
+            <div class="dates-block">
+                                                                                              
+  <p class="dateblock ">
+    <span class="wday">Do</span>
+    <span class="mday" aria-label="17."><span aria-hidden="true">17</span></span>
+    <span class="month" aria-label="12."><span aria-hidden="true">12</span></span>
+    <span class="year">2026</span>
+    <span class="special">18:30</span><span class="special-2">Uhr</span>              <span class="extra">Premiere</span>
+      </p>
+                                                                                                            
+  <p class="dateblock ">
+    <span class="wday">Fr</span>
+    <span class="mday" aria-label="18."><span aria-hidden="true">18</span></span>
+    <span class="month" aria-label="12."><span aria-hidden="true">12</span></span>
+    <span class="year">2026</span>
+    <span class="special">18:30</span><span class="special-2">Uhr</span>              <span class="extra">mit Audiodeskription und Tastführung</span>
+      </p>
+                                                                                                            
+  <p class="dateblock ">
+    <span class="wday">Sa</span>
+    <span class="mday" aria-label="19."><span aria-hidden="true">19</span></span>
+    <span class="month" aria-label="12."><span aria-hidden="true">12</span></span>
+    <span class="year">2026</span>
+    <span class="special">18:00</span><span class="special-2">Uhr</span>              <span class="extra">Im Anschluss Artist Talk</span>
+      </p>
+                                                                                                            
+  <p class="dateblock ">
+    <span class="wday">So</span>
+    <span class="mday" aria-label="20."><span aria-hidden="true">20</span></span>
+    <span class="month" aria-label="12."><span aria-hidden="true">12</span></span>
+    <span class="year">2026</span>
+    <span class="special">15:00</span><span class="special-2">Uhr</span>              <span class="extra">Relaxed Performance</span>
+      </p>
+                                                            <p class="location">Saal</p>
+                          </div>
+          </div>
+          <div>
+            <p class="tight">
+                              <span class="tag">Performance</span>
+                              <span class="tag">Tanz</span>
+                          </p>
+          </div>
+        </div>
+      </div>
+      <div class="hover-odd"
+                      style="background-image: url(/site/assets/files/13313/01_hopepunk_juliablaperriere_c_dorothea_tuch_presse.1000x0.jpg)"
+            ></div>
+    </div>
+  </span>
+</div>
+          </div>
+      <div class="events-widget-item"
+      @mouseenter="toggleActive"
+      data-idx="4"
+      data-analog="true"
+      data-online="false"
+      data-accessible="true"
+      x-show="isEventVisible(true,false,true)"
+      :class="gridOddEvenClass(4)">
+              <div class="event-widget bg-color-25_04_april_gelb-18">
+  <span onclick="window.location.href='/de/veranstaltungen/liquid-border-of-solid-hope/';" style="cursor: pointer;">
+    <div class="rel-container">
+      <div class="inset hover-even">
+        <div class="top-bottom-max">
+          <div>
+            <h1><a href="/de/veranstaltungen/liquid-border-of-solid-hope/">Liquid Border of Solid Hope</a></h1>
+            <h3>Performance von Jasmin İhraç</h3>
+            <div class="dates-block">
+                                                                                              
+  <p class="dateblock ">
+    <span class="wday">Do</span>
+    <span class="mday" aria-label="17."><span aria-hidden="true">17</span></span>
+    <span class="month" aria-label="12."><span aria-hidden="true">12</span></span>
+    <span class="year">2026</span>
+    <span class="special">20:00</span><span class="special-2">Uhr</span>              <span class="extra">Premiere</span>
+      </p>
+                                                                                                            
+  <p class="dateblock ">
+    <span class="wday">Fr</span>
+    <span class="mday" aria-label="18."><span aria-hidden="true">18</span></span>
+    <span class="month" aria-label="12."><span aria-hidden="true">12</span></span>
+    <span class="year">2026</span>
+    <span class="special">20:00</span><span class="special-2">Uhr</span>              <span class="extra">Im Anschluss Artist Talk</span>
+      </p>
+                                                                                                            
+  <p class="dateblock ">
+    <span class="wday">Sa</span>
+    <span class="mday" aria-label="19."><span aria-hidden="true">19</span></span>
+    <span class="month" aria-label="12."><span aria-hidden="true">12</span></span>
+    <span class="year">2026</span>
+    <span class="special">20:00</span><span class="special-2">Uhr</span>          </p>
+                                                                                                            
+  <p class="dateblock ">
+    <span class="wday">So</span>
+    <span class="mday" aria-label="20."><span aria-hidden="true">20</span></span>
+    <span class="month" aria-label="12."><span aria-hidden="true">12</span></span>
+    <span class="year">2026</span>
+    <span class="special">18:00</span><span class="special-2">Uhr</span>          </p>
+                                                            <p class="location">Halle</p>
+                          </div>
+          </div>
+          <div>
+            <p class="tight">
+                              <span class="tag">Performance</span>
+                              <span class="tag">Tanz</span>
+                          </p>
+          </div>
+        </div>
+      </div>
+      <div class="hover-odd"
+                      style="background-image: url(/site/assets/files/13334/04_liquid_border_c_silvina_der-meguerditchian_presse.1000x0.jpg)"
+            ></div>
+    </div>
+  </span>
+</div>
+          </div>
+      <div class="events-widget-item-pseudo tablet-only"
+   x-show="isPseudoTabletGridEventVisible()"></div>
+
+  <div class="events-widget-item-pseudo from-desktop"
+    x-show="isPseudoDesktopGridEventVisible(1)"></div>
+  <div class="events-widget-item-pseudo from-desktop"
+    x-show="isPseudoDesktopGridEventVisible(2)"></div>
+
+</div>
+      </div>
+      <div x-show="isDisplaySelected('list')" x-transition>
+        
+    <div class="wrapper" x-show="isEventVisible(true,false,true)">
+    <div class="event-list-entry bg-color-25_04_april_gelb-18">
+      <div class="inset-text-only">
+        <div class="row">
+          <div class="columns the-date">
+            <a href="/de/veranstaltungen/architecture-of-trust/?date=1796324400">
+                                                                                            <div class="to-desktop">
+                    <p class="dateblock">
+    <span class="wday">Do </span>
+    <span class="mday" aria-label="3."><span aria-hidden="true">03</span></span>
+    <span class="month" aria-label="12."><span aria-hidden="true">12</span></span>
+    <span class="year">2026</span>
+    <br>
+    <span class="special">20:00 Uhr</span> <span class="location">Halle</span>    <span class="extra">Uraufführung</span>
+  </p>
+                </div>
+                <div class="from-desktop full-height">
+                  <div class="dateblock-flex">
+                      <div class="dateblock">
+    <div class="block-1">
+      <h1><span class="mday">03</span></h1>
+    </div>
+    <div class="block-2">
+      <div>
+        <p class="month">Dez <span class="year">2026</span></p>
+        <p class="wday">Do <span class="special">20:00<span class="superbig-only"> Uhr</span></span></p>
+      </div>
+              <h6 class="location">Halle</h6>
+          </div>
+  </div>
+                  </div>
+                </div>
+                          </a>
+          </div>
+          <div class="columns the-format">
+            <a class="full-height" href="/de/veranstaltungen/architecture-of-trust/?date=1796324400">
+              <div class="between-flex full-height">
+                <p>
+                                      <span class="tag">Musiktheater</span>
+                                  </p>
+                <p class="desktop-extra-text">Uraufführung</p>              </div>
+            </a>
+          </div>
+          <div class="columns the-name">
+            <a href="/de/veranstaltungen/architecture-of-trust/?date=1796324400">
+              <h1>Architecture of Trust</h1>
+              <h6>Musiktheater von NICO AND THE NAVIGATORS über brüchige Gewissheiten</h6>
+            </a>
+          </div>
+          <div class="columns the-icon"><a class="collapsible-trigger" data-trig="collapsible-content-12270"></a></div>
+          <div class="columns the-ticket">
+                          <h6><a class="icon" href="https://pretix.eu/radialsystem/navitr/" target="_blank">Restkarten an der Abendkasse</a></h6>
+                      </div>
+        </div>
+      </div>
+    </div>
+    <div id="collapsible-content-12270" class="collapsible-content bg-color-25_04_april_gelb-18">
+      <div class="inset-text-only">
+        <div class="richtext smaller">
+          <p>Mit ihrer neuen Produktion präsentieren NICO AND THE NAVIGATORS einen Musiktheaterabend über ein brüchig gewordenes Fundament moderner Gesellschaften: das Vertrauen. In einer Welt wachsender Komplexität wird Vertrauen zur paradoxen Zumutung ‒ nicht als moralische Tugend, sondern als stille Technik des Überlebens.</p>        </div>
+      </div>
+    </div>
+  </div>
+    <div class="wrapper" x-show="isEventVisible(true,false,true)">
+    <div class="event-list-entry bg-color-25_04_april_gelb-18">
+      <div class="inset-text-only">
+        <div class="row">
+          <div class="columns the-date">
+            <a href="/de/veranstaltungen/architecture-of-trust/?date=1796410800">
+                                                                                            <div class="to-desktop">
+                    <p class="dateblock">
+    <span class="wday">Fr </span>
+    <span class="mday" aria-label="4."><span aria-hidden="true">04</span></span>
+    <span class="month" aria-label="12."><span aria-hidden="true">12</span></span>
+    <span class="year">2026</span>
+    <br>
+    <span class="special">20:00 Uhr</span> <span class="location">Halle</span>    <span class="extra">Im Anschluss Publikumsgespräch</span>
+  </p>
+                </div>
+                <div class="from-desktop full-height">
+                  <div class="dateblock-flex">
+                      <div class="dateblock">
+    <div class="block-1">
+      <h1><span class="mday">04</span></h1>
+    </div>
+    <div class="block-2">
+      <div>
+        <p class="month">Dez <span class="year">2026</span></p>
+        <p class="wday">Fr <span class="special">20:00<span class="superbig-only"> Uhr</span></span></p>
+      </div>
+              <h6 class="location">Halle</h6>
+          </div>
+  </div>
+                  </div>
+                </div>
+                          </a>
+          </div>
+          <div class="columns the-format">
+            <a class="full-height" href="/de/veranstaltungen/architecture-of-trust/?date=1796410800">
+              <div class="between-flex full-height">
+                <p>
+                                      <span class="tag">Musiktheater</span>
+                                  </p>
+                <p class="desktop-extra-text">Im Anschluss Publikumsgespräch</p>              </div>
+            </a>
+          </div>
+          <div class="columns the-name">
+            <a href="/de/veranstaltungen/architecture-of-trust/?date=1796410800">
+              <h1>Architecture of Trust</h1>
+              <h6>Musiktheater von NICO AND THE NAVIGATORS über brüchige Gewissheiten</h6>
+            </a>
+          </div>
+          <div class="columns the-icon"><a class="collapsible-trigger" data-trig="collapsible-content-12275"></a></div>
+          <div class="columns the-ticket">
+                          <h6><a class="icon" href="https://pretix.eu/radialsystem/navitr/" target="_blank">Restkarten an der Abendkasse</a></h6>
+                      </div>
+        </div>
+      </div>
+    </div>
+    <div id="collapsible-content-12275" class="collapsible-content bg-color-25_04_april_gelb-18">
+      <div class="inset-text-only">
+        <div class="richtext smaller">
+          <p>Mit ihrer neuen Produktion präsentieren NICO AND THE NAVIGATORS einen Musiktheaterabend über ein brüchig gewordenes Fundament moderner Gesellschaften: das Vertrauen. In einer Welt wachsender Komplexität wird Vertrauen zur paradoxen Zumutung ‒ nicht als moralische Tugend, sondern als stille Technik des Überlebens.</p>        </div>
+      </div>
+    </div>
+  </div>
+    <div class="wrapper" x-show="isEventVisible(true,false,true)">
+    <div class="event-list-entry bg-color-25_04_april_gelb-18">
+      <div class="inset-text-only">
+        <div class="row">
+          <div class="columns the-date">
+            <a href="/de/veranstaltungen/architecture-of-trust/?date=1796497200">
+                                                                                            <div class="to-desktop">
+                    <p class="dateblock">
+    <span class="wday">Sa </span>
+    <span class="mday" aria-label="5."><span aria-hidden="true">05</span></span>
+    <span class="month" aria-label="12."><span aria-hidden="true">12</span></span>
+    <span class="year">2026</span>
+    <br>
+    <span class="special">20:00 Uhr</span> <span class="location">Halle</span>    <span class="extra"></span>
+  </p>
+                </div>
+                <div class="from-desktop full-height">
+                  <div class="dateblock-flex">
+                      <div class="dateblock">
+    <div class="block-1">
+      <h1><span class="mday">05</span></h1>
+    </div>
+    <div class="block-2">
+      <div>
+        <p class="month">Dez <span class="year">2026</span></p>
+        <p class="wday">Sa <span class="special">20:00<span class="superbig-only"> Uhr</span></span></p>
+      </div>
+              <h6 class="location">Halle</h6>
+          </div>
+  </div>
+                  </div>
+                </div>
+                          </a>
+          </div>
+          <div class="columns the-format">
+            <a class="full-height" href="/de/veranstaltungen/architecture-of-trust/?date=1796497200">
+              <div class="between-flex full-height">
+                <p>
+                                      <span class="tag">Musiktheater</span>
+                                  </p>
+                              </div>
+            </a>
+          </div>
+          <div class="columns the-name">
+            <a href="/de/veranstaltungen/architecture-of-trust/?date=1796497200">
+              <h1>Architecture of Trust</h1>
+              <h6>Musiktheater von NICO AND THE NAVIGATORS über brüchige Gewissheiten</h6>
+            </a>
+          </div>
+          <div class="columns the-icon"><a class="collapsible-trigger" data-trig="collapsible-content-12276"></a></div>
+          <div class="columns the-ticket">
+                          <h6><a class="icon" href="https://pretix.eu/radialsystem/navitr/" target="_blank">Restkarten an der Abendkasse</a></h6>
+                      </div>
+        </div>
+      </div>
+    </div>
+    <div id="collapsible-content-12276" class="collapsible-content bg-color-25_04_april_gelb-18">
+      <div class="inset-text-only">
+        <div class="richtext smaller">
+          <p>Mit ihrer neuen Produktion präsentieren NICO AND THE NAVIGATORS einen Musiktheaterabend über ein brüchig gewordenes Fundament moderner Gesellschaften: das Vertrauen. In einer Welt wachsender Komplexität wird Vertrauen zur paradoxen Zumutung ‒ nicht als moralische Tugend, sondern als stille Technik des Überlebens.</p>        </div>
+      </div>
+    </div>
+  </div>
+    <div class="wrapper" x-show="isEventVisible(true,false,true)">
+    <div class="event-list-entry bg-color-25_04_april_gelb-18">
+      <div class="inset-text-only">
+        <div class="row">
+          <div class="columns the-date">
+            <a href="/de/veranstaltungen/architecture-of-trust/?date=1796576400">
+                                                                                            <div class="to-desktop">
+                    <p class="dateblock">
+    <span class="wday">So </span>
+    <span class="mday" aria-label="6."><span aria-hidden="true">06</span></span>
+    <span class="month" aria-label="12."><span aria-hidden="true">12</span></span>
+    <span class="year">2026</span>
+    <br>
+    <span class="special">18:00 Uhr</span> <span class="location">Halle</span>    <span class="extra"></span>
+  </p>
+                </div>
+                <div class="from-desktop full-height">
+                  <div class="dateblock-flex">
+                      <div class="dateblock">
+    <div class="block-1">
+      <h1><span class="mday">06</span></h1>
+    </div>
+    <div class="block-2">
+      <div>
+        <p class="month">Dez <span class="year">2026</span></p>
+        <p class="wday">So <span class="special">18:00<span class="superbig-only"> Uhr</span></span></p>
+      </div>
+              <h6 class="location">Halle</h6>
+          </div>
+  </div>
+                  </div>
+                </div>
+                          </a>
+          </div>
+          <div class="columns the-format">
+            <a class="full-height" href="/de/veranstaltungen/architecture-of-trust/?date=1796576400">
+              <div class="between-flex full-height">
+                <p>
+                                      <span class="tag">Musiktheater</span>
+                                  </p>
+                              </div>
+            </a>
+          </div>
+          <div class="columns the-name">
+            <a href="/de/veranstaltungen/architecture-of-trust/?date=1796576400">
+              <h1>Architecture of Trust</h1>
+              <h6>Musiktheater von NICO AND THE NAVIGATORS über brüchige Gewissheiten</h6>
+            </a>
+          </div>
+          <div class="columns the-icon"><a class="collapsible-trigger" data-trig="collapsible-content-12277"></a></div>
+          <div class="columns the-ticket">
+                          <h6><a class="icon" href="https://pretix.eu/radialsystem/navitr/" target="_blank">Restkarten an der Abendkasse</a></h6>
+                      </div>
+        </div>
+      </div>
+    </div>
+    <div id="collapsible-content-12277" class="collapsible-content bg-color-25_04_april_gelb-18">
+      <div class="inset-text-only">
+        <div class="richtext smaller">
+          <p>Mit ihrer neuen Produktion präsentieren NICO AND THE NAVIGATORS einen Musiktheaterabend über ein brüchig gewordenes Fundament moderner Gesellschaften: das Vertrauen. In einer Welt wachsender Komplexität wird Vertrauen zur paradoxen Zumutung ‒ nicht als moralische Tugend, sondern als stille Technik des Überlebens.</p>        </div>
+      </div>
+    </div>
+  </div>
+    <div class="wrapper" x-show="isEventVisible(true,false,true)">
+    <div class="event-list-entry bg-color-25_04_april_gelb-18">
+      <div class="inset-text-only">
+        <div class="row">
+          <div class="columns the-date">
+            <a href="/de/veranstaltungen/zweiland-12-2026/?date=1796929200">
+                                                                                            <div class="to-desktop">
+                    <p class="dateblock">
+    <span class="wday">Do </span>
+    <span class="mday" aria-label="10."><span aria-hidden="true">10</span></span>
+    <span class="month" aria-label="12."><span aria-hidden="true">12</span></span>
+    <span class="year">2026</span>
+    <br>
+    <span class="special">20:00 Uhr</span> <span class="location">Halle</span>    <span class="extra"></span>
+  </p>
+                </div>
+                <div class="from-desktop full-height">
+                  <div class="dateblock-flex">
+                      <div class="dateblock">
+    <div class="block-1">
+      <h1><span class="mday">10</span></h1>
+    </div>
+    <div class="block-2">
+      <div>
+        <p class="month">Dez <span class="year">2026</span></p>
+        <p class="wday">Do <span class="special">20:00<span class="superbig-only"> Uhr</span></span></p>
+      </div>
+              <h6 class="location">Halle</h6>
+          </div>
+  </div>
+                  </div>
+                </div>
+                          </a>
+          </div>
+          <div class="columns the-format">
+            <a class="full-height" href="/de/veranstaltungen/zweiland-12-2026/?date=1796929200">
+              <div class="between-flex full-height">
+                <p>
+                                      <span class="tag">Tanz</span>
+                                  </p>
+                              </div>
+            </a>
+          </div>
+          <div class="columns the-name">
+            <a href="/de/veranstaltungen/zweiland-12-2026/?date=1796929200">
+              <h1>Zweiland</h1>
+              <h6>Sasha Waltz</h6>
+            </a>
+          </div>
+          <div class="columns the-icon"><a class="collapsible-trigger" data-trig="collapsible-content-13290"></a></div>
+          <div class="columns the-ticket">
+                          <h6><a class="icon" href="https://pretix.eu/radialsystem/swgzw-2/5200454/" target="_blank">Tickets</a></h6>
+                      </div>
+        </div>
+      </div>
+    </div>
+    <div id="collapsible-content-13290" class="collapsible-content bg-color-25_04_april_gelb-18">
+      <div class="inset-text-only">
+        <div class="richtext smaller">
+          <p>Furioser Tanz und poetische Bilder: Die spektakuläre, vieldeutige Produktion kehrt erneut zurück ins Radialsystem – eine neue Tanzgeneration katapultiert das ikonische Stück ins Hier und Jetzt.</p>        </div>
+      </div>
+    </div>
+  </div>
+    <div class="wrapper" x-show="isEventVisible(true,false,true)">
+    <div class="event-list-entry bg-color-25_04_april_gelb-18">
+      <div class="inset-text-only">
+        <div class="row">
+          <div class="columns the-date">
+            <a href="/de/veranstaltungen/zweiland-12-2026/?date=1797015600">
+                                                                                            <div class="to-desktop">
+                    <p class="dateblock">
+    <span class="wday">Fr </span>
+    <span class="mday" aria-label="11."><span aria-hidden="true">11</span></span>
+    <span class="month" aria-label="12."><span aria-hidden="true">12</span></span>
+    <span class="year">2026</span>
+    <br>
+    <span class="special">20:00 Uhr</span> <span class="location">Halle</span>    <span class="extra"></span>
+  </p>
+                </div>
+                <div class="from-desktop full-height">
+                  <div class="dateblock-flex">
+                      <div class="dateblock">
+    <div class="block-1">
+      <h1><span class="mday">11</span></h1>
+    </div>
+    <div class="block-2">
+      <div>
+        <p class="month">Dez <span class="year">2026</span></p>
+        <p class="wday">Fr <span class="special">20:00<span class="superbig-only"> Uhr</span></span></p>
+      </div>
+              <h6 class="location">Halle</h6>
+          </div>
+  </div>
+                  </div>
+                </div>
+                          </a>
+          </div>
+          <div class="columns the-format">
+            <a class="full-height" href="/de/veranstaltungen/zweiland-12-2026/?date=1797015600">
+              <div class="between-flex full-height">
+                <p>
+                                      <span class="tag">Tanz</span>
+                                  </p>
+                              </div>
+            </a>
+          </div>
+          <div class="columns the-name">
+            <a href="/de/veranstaltungen/zweiland-12-2026/?date=1797015600">
+              <h1>Zweiland</h1>
+              <h6>Sasha Waltz</h6>
+            </a>
+          </div>
+          <div class="columns the-icon"><a class="collapsible-trigger" data-trig="collapsible-content-13292"></a></div>
+          <div class="columns the-ticket">
+                          <h6><a class="icon" href="https://pretix.eu/radialsystem/swgzw-2/5200847/" target="_blank">Tickets</a></h6>
+                      </div>
+        </div>
+      </div>
+    </div>
+    <div id="collapsible-content-13292" class="collapsible-content bg-color-25_04_april_gelb-18">
+      <div class="inset-text-only">
+        <div class="richtext smaller">
+          <p>Furioser Tanz und poetische Bilder: Die spektakuläre, vieldeutige Produktion kehrt erneut zurück ins Radialsystem – eine neue Tanzgeneration katapultiert das ikonische Stück ins Hier und Jetzt.</p>        </div>
+      </div>
+    </div>
+  </div>
+    <div class="wrapper" x-show="isEventVisible(true,false,false)">
+    <div class="event-list-entry bg-color-25_04_april_gelb-18">
+      <div class="inset-text-only">
+        <div class="row">
+          <div class="columns the-date">
+            <a href="/de/veranstaltungen/suspects-in-heels/?date=1797022800">
+                                                                                            <div class="to-desktop">
+                    <p class="dateblock">
+    <span class="wday">Fr </span>
+    <span class="mday" aria-label="11."><span aria-hidden="true">11</span></span>
+    <span class="month" aria-label="12."><span aria-hidden="true">12</span></span>
+    <span class="year">2026</span>
+    <br>
+    <span class="special">22:00 Uhr</span> <span class="location">Saal</span>    <span class="extra"></span>
+  </p>
+                </div>
+                <div class="from-desktop full-height">
+                  <div class="dateblock-flex">
+                      <div class="dateblock">
+    <div class="block-1">
+      <h1><span class="mday">11</span></h1>
+    </div>
+    <div class="block-2">
+      <div>
+        <p class="month">Dez <span class="year">2026</span></p>
+        <p class="wday">Fr <span class="special">22:00<span class="superbig-only"> Uhr</span></span></p>
+      </div>
+              <h6 class="location">Saal</h6>
+          </div>
+  </div>
+                  </div>
+                </div>
+                          </a>
+          </div>
+          <div class="columns the-format">
+            <a class="full-height" href="/de/veranstaltungen/suspects-in-heels/?date=1797022800">
+              <div class="between-flex full-height">
+                <p>
+                                      <span class="tag">Performance / Tanz</span>
+                                      <span class="tag">Tanz</span>
+                                  </p>
+                              </div>
+            </a>
+          </div>
+          <div class="columns the-name">
+            <a href="/de/veranstaltungen/suspects-in-heels/?date=1797022800">
+              <h1>Suspects in Heels</h1>
+              <h6>A Night of Drag präsentiert von Sasha Waltz &amp; Guests</h6>
+            </a>
+          </div>
+          <div class="columns the-icon"><a class="collapsible-trigger" data-trig="collapsible-content-13465"></a></div>
+          <div class="columns the-ticket">
+                          <h6><a class="icon" href="https://pretix.eu/radialsystem/uqvac/" target="_blank">Tickets</a></h6>
+                      </div>
+        </div>
+      </div>
+    </div>
+    <div id="collapsible-content-13465" class="collapsible-content bg-color-25_04_april_gelb-18">
+      <div class="inset-text-only">
+        <div class="richtext smaller">
+          <p>Was passiert, wenn die queere Underground-Clubkultur das Radialsystem erobert? Lawunda Richardson, Maximise und Antonina Ho präsentieren mit „Suspects in  Heels“ einen Abend voller Drag-Performances aus ihrer Perspektive als zeitgenössische Tänzer*innen.</p>        </div>
+      </div>
+    </div>
+  </div>
+    <div class="wrapper" x-show="isEventVisible(true,false,true)">
+    <div class="event-list-entry bg-color-25_04_april_gelb-18">
+      <div class="inset-text-only">
+        <div class="row">
+          <div class="columns the-date">
+            <a href="/de/veranstaltungen/zweiland-12-2026/?date=1797102000">
+                                                                                            <div class="to-desktop">
+                    <p class="dateblock">
+    <span class="wday">Sa </span>
+    <span class="mday" aria-label="12."><span aria-hidden="true">12</span></span>
+    <span class="month" aria-label="12."><span aria-hidden="true">12</span></span>
+    <span class="year">2026</span>
+    <br>
+    <span class="special">20:00 Uhr</span> <span class="location">Halle</span>    <span class="extra"></span>
+  </p>
+                </div>
+                <div class="from-desktop full-height">
+                  <div class="dateblock-flex">
+                      <div class="dateblock">
+    <div class="block-1">
+      <h1><span class="mday">12</span></h1>
+    </div>
+    <div class="block-2">
+      <div>
+        <p class="month">Dez <span class="year">2026</span></p>
+        <p class="wday">Sa <span class="special">20:00<span class="superbig-only"> Uhr</span></span></p>
+      </div>
+              <h6 class="location">Halle</h6>
+          </div>
+  </div>
+                  </div>
+                </div>
+                          </a>
+          </div>
+          <div class="columns the-format">
+            <a class="full-height" href="/de/veranstaltungen/zweiland-12-2026/?date=1797102000">
+              <div class="between-flex full-height">
+                <p>
+                                      <span class="tag">Tanz</span>
+                                  </p>
+                              </div>
+            </a>
+          </div>
+          <div class="columns the-name">
+            <a href="/de/veranstaltungen/zweiland-12-2026/?date=1797102000">
+              <h1>Zweiland</h1>
+              <h6>Sasha Waltz</h6>
+            </a>
+          </div>
+          <div class="columns the-icon"><a class="collapsible-trigger" data-trig="collapsible-content-13293"></a></div>
+          <div class="columns the-ticket">
+                          <h6><a class="icon" href="https://pretix.eu/radialsystem/swgzw-2/5200848/" target="_blank">Tickets</a></h6>
+                      </div>
+        </div>
+      </div>
+    </div>
+    <div id="collapsible-content-13293" class="collapsible-content bg-color-25_04_april_gelb-18">
+      <div class="inset-text-only">
+        <div class="richtext smaller">
+          <p>Furioser Tanz und poetische Bilder: Die spektakuläre, vieldeutige Produktion kehrt erneut zurück ins Radialsystem – eine neue Tanzgeneration katapultiert das ikonische Stück ins Hier und Jetzt.</p>        </div>
+      </div>
+    </div>
+  </div>
+    <div class="wrapper" x-show="isEventVisible(true,false,true)">
+    <div class="event-list-entry bg-color-25_04_april_gelb-18">
+      <div class="inset-text-only">
+        <div class="row">
+          <div class="columns the-date">
+            <a href="/de/veranstaltungen/zweiland-12-2026/?date=1797174000">
+                                                                                            <div class="to-desktop">
+                    <p class="dateblock">
+    <span class="wday">So </span>
+    <span class="mday" aria-label="13."><span aria-hidden="true">13</span></span>
+    <span class="month" aria-label="12."><span aria-hidden="true">12</span></span>
+    <span class="year">2026</span>
+    <br>
+    <span class="special">16:00 Uhr</span> <span class="location">Halle</span>    <span class="extra"></span>
+  </p>
+                </div>
+                <div class="from-desktop full-height">
+                  <div class="dateblock-flex">
+                      <div class="dateblock">
+    <div class="block-1">
+      <h1><span class="mday">13</span></h1>
+    </div>
+    <div class="block-2">
+      <div>
+        <p class="month">Dez <span class="year">2026</span></p>
+        <p class="wday">So <span class="special">16:00<span class="superbig-only"> Uhr</span></span></p>
+      </div>
+              <h6 class="location">Halle</h6>
+          </div>
+  </div>
+                  </div>
+                </div>
+                          </a>
+          </div>
+          <div class="columns the-format">
+            <a class="full-height" href="/de/veranstaltungen/zweiland-12-2026/?date=1797174000">
+              <div class="between-flex full-height">
+                <p>
+                                      <span class="tag">Tanz</span>
+                                  </p>
+                              </div>
+            </a>
+          </div>
+          <div class="columns the-name">
+            <a href="/de/veranstaltungen/zweiland-12-2026/?date=1797174000">
+              <h1>Zweiland</h1>
+              <h6>Sasha Waltz</h6>
+            </a>
+          </div>
+          <div class="columns the-icon"><a class="collapsible-trigger" data-trig="collapsible-content-13294"></a></div>
+          <div class="columns the-ticket">
+                          <h6><a class="icon" href="https://pretix.eu/radialsystem/swgzw-2/5200851/" target="_blank">Tickets</a></h6>
+                      </div>
+        </div>
+      </div>
+    </div>
+    <div id="collapsible-content-13294" class="collapsible-content bg-color-25_04_april_gelb-18">
+      <div class="inset-text-only">
+        <div class="richtext smaller">
+          <p>Furioser Tanz und poetische Bilder: Die spektakuläre, vieldeutige Produktion kehrt erneut zurück ins Radialsystem – eine neue Tanzgeneration katapultiert das ikonische Stück ins Hier und Jetzt.</p>        </div>
+      </div>
+    </div>
+  </div>
+    <div class="wrapper" x-show="isEventVisible(true,false,true)">
+    <div class="event-list-entry bg-color-25_04_april_gelb-18">
+      <div class="inset-text-only">
+        <div class="row">
+          <div class="columns the-date">
+            <a href="/de/veranstaltungen/zweiland-12-2026/?date=1797188400">
+                                                                                            <div class="to-desktop">
+                    <p class="dateblock">
+    <span class="wday">So </span>
+    <span class="mday" aria-label="13."><span aria-hidden="true">13</span></span>
+    <span class="month" aria-label="12."><span aria-hidden="true">12</span></span>
+    <span class="year">2026</span>
+    <br>
+    <span class="special">20:00 Uhr</span> <span class="location">Halle</span>    <span class="extra"></span>
+  </p>
+                </div>
+                <div class="from-desktop full-height">
+                  <div class="dateblock-flex">
+                      <div class="dateblock">
+    <div class="block-1">
+      <h1><span class="mday">13</span></h1>
+    </div>
+    <div class="block-2">
+      <div>
+        <p class="month">Dez <span class="year">2026</span></p>
+        <p class="wday">So <span class="special">20:00<span class="superbig-only"> Uhr</span></span></p>
+      </div>
+              <h6 class="location">Halle</h6>
+          </div>
+  </div>
+                  </div>
+                </div>
+                          </a>
+          </div>
+          <div class="columns the-format">
+            <a class="full-height" href="/de/veranstaltungen/zweiland-12-2026/?date=1797188400">
+              <div class="between-flex full-height">
+                <p>
+                                      <span class="tag">Tanz</span>
+                                  </p>
+                              </div>
+            </a>
+          </div>
+          <div class="columns the-name">
+            <a href="/de/veranstaltungen/zweiland-12-2026/?date=1797188400">
+              <h1>Zweiland</h1>
+              <h6>Sasha Waltz</h6>
+            </a>
+          </div>
+          <div class="columns the-icon"><a class="collapsible-trigger" data-trig="collapsible-content-13312"></a></div>
+          <div class="columns the-ticket">
+                          <h6><a class="icon" href="https://pretix.eu/radialsystem/swgzw-2/5200849/" target="_blank">Tickets</a></h6>
+                      </div>
+        </div>
+      </div>
+    </div>
+    <div id="collapsible-content-13312" class="collapsible-content bg-color-25_04_april_gelb-18">
+      <div class="inset-text-only">
+        <div class="richtext smaller">
+          <p>Furioser Tanz und poetische Bilder: Die spektakuläre, vieldeutige Produktion kehrt erneut zurück ins Radialsystem – eine neue Tanzgeneration katapultiert das ikonische Stück ins Hier und Jetzt.</p>        </div>
+      </div>
+    </div>
+  </div>
+    <div class="wrapper" x-show="isEventVisible(true,false,true)">
+    <div class="event-list-entry bg-color-25_04_april_gelb-18">
+      <div class="inset-text-only">
+        <div class="row">
+          <div class="columns the-date">
+            <a href="/de/veranstaltungen/hopepunk/?date=1797528600">
+                                                                                            <div class="to-desktop">
+                    <p class="dateblock">
+    <span class="wday">Do </span>
+    <span class="mday" aria-label="17."><span aria-hidden="true">17</span></span>
+    <span class="month" aria-label="12."><span aria-hidden="true">12</span></span>
+    <span class="year">2026</span>
+    <br>
+    <span class="special">18:30 Uhr</span> <span class="location">Saal</span>    <span class="extra">Premiere</span>
+  </p>
+                </div>
+                <div class="from-desktop full-height">
+                  <div class="dateblock-flex">
+                      <div class="dateblock">
+    <div class="block-1">
+      <h1><span class="mday">17</span></h1>
+    </div>
+    <div class="block-2">
+      <div>
+        <p class="month">Dez <span class="year">2026</span></p>
+        <p class="wday">Do <span class="special">18:30<span class="superbig-only"> Uhr</span></span></p>
+      </div>
+              <h6 class="location">Saal</h6>
+          </div>
+  </div>
+                  </div>
+                </div>
+                          </a>
+          </div>
+          <div class="columns the-format">
+            <a class="full-height" href="/de/veranstaltungen/hopepunk/?date=1797528600">
+              <div class="between-flex full-height">
+                <p>
+                                      <span class="tag">Performance</span>
+                                      <span class="tag">Tanz</span>
+                                  </p>
+                <p class="desktop-extra-text">Premiere</p>              </div>
+            </a>
+          </div>
+          <div class="columns the-name">
+            <a href="/de/veranstaltungen/hopepunk/?date=1797528600">
+              <h1>Hopepunk</h1>
+              <h6>Performance von Julia B. Laperrière</h6>
+            </a>
+          </div>
+          <div class="columns the-icon"><a class="collapsible-trigger" data-trig="collapsible-content-13313"></a></div>
+          <div class="columns the-ticket">
+                          <h6><a class="icon" href="https://pretix.eu/tanzfabrikberlin/Hopepunk/" target="_blank">Tickets</a></h6>
+                      </div>
+        </div>
+      </div>
+    </div>
+    <div id="collapsible-content-13313" class="collapsible-content bg-color-25_04_april_gelb-18">
+      <div class="inset-text-only">
+        <div class="richtext smaller">
+          <p>Was wäre, wenn Freude unsere stärkste Form des Widerstands wäre? Wenn wir Tanzen nicht trotz, sondern gerade wegen unserer Erschöpfung, unserer Wut und unserer Trauer als Akt radikaler Hoffnung begreifen?</p>        </div>
+      </div>
+    </div>
+  </div>
+    <div class="wrapper" x-show="isEventVisible(true,false,true)">
+    <div class="event-list-entry bg-color-25_04_april_gelb-18">
+      <div class="inset-text-only">
+        <div class="row">
+          <div class="columns the-date">
+            <a href="/de/veranstaltungen/liquid-border-of-solid-hope/?date=1797534000">
+                                                                                            <div class="to-desktop">
+                    <p class="dateblock">
+    <span class="wday">Do </span>
+    <span class="mday" aria-label="17."><span aria-hidden="true">17</span></span>
+    <span class="month" aria-label="12."><span aria-hidden="true">12</span></span>
+    <span class="year">2026</span>
+    <br>
+    <span class="special">20:00 Uhr</span> <span class="location">Halle</span>    <span class="extra">Premiere</span>
+  </p>
+                </div>
+                <div class="from-desktop full-height">
+                  <div class="dateblock-flex">
+                      <div class="dateblock">
+    <div class="block-1">
+      <h1><span class="mday">17</span></h1>
+    </div>
+    <div class="block-2">
+      <div>
+        <p class="month">Dez <span class="year">2026</span></p>
+        <p class="wday">Do <span class="special">20:00<span class="superbig-only"> Uhr</span></span></p>
+      </div>
+              <h6 class="location">Halle</h6>
+          </div>
+  </div>
+                  </div>
+                </div>
+                          </a>
+          </div>
+          <div class="columns the-format">
+            <a class="full-height" href="/de/veranstaltungen/liquid-border-of-solid-hope/?date=1797534000">
+              <div class="between-flex full-height">
+                <p>
+                                      <span class="tag">Performance</span>
+                                      <span class="tag">Tanz</span>
+                                  </p>
+                <p class="desktop-extra-text">Premiere</p>              </div>
+            </a>
+          </div>
+          <div class="columns the-name">
+            <a href="/de/veranstaltungen/liquid-border-of-solid-hope/?date=1797534000">
+              <h1>Liquid Border of Solid Hope</h1>
+              <h6>Performance von Jasmin İhraç</h6>
+            </a>
+          </div>
+          <div class="columns the-icon"><a class="collapsible-trigger" data-trig="collapsible-content-13334"></a></div>
+          <div class="columns the-ticket">
+                          <h6><a class="icon" href="https://pretix.eu/tanzfabrikberlin/liquid/" target="_blank">Tickets</a></h6>
+                      </div>
+        </div>
+      </div>
+    </div>
+    <div id="collapsible-content-13334" class="collapsible-content bg-color-25_04_april_gelb-18">
+      <div class="inset-text-only">
+        <div class="richtext smaller">
+          <p>Das Mittelmeer ist ein Ort der Gleichzeitigkeit. „Liquid Border of Solid Hope“ von Jasmin İhraç setzt sich mit diesem diasporischen Raum auseinander, der seit Jahrhunderten von Bewegung, Begegnung und Migration geprägt ist. Musiker*innen und Tänzer*innen begegnen dem Publikum in einem begehbaren Archiv, das eigenes Erforschen und gemeinsames Ritual miteinander verwebt und Fragen nach der Bedeutung von Empathie und Solidarität aufgreift.</p>        </div>
+      </div>
+    </div>
+  </div>
+    <div class="wrapper" x-show="isEventVisible(true,false,true)">
+    <div class="event-list-entry bg-color-25_04_april_gelb-18">
+      <div class="inset-text-only">
+        <div class="row">
+          <div class="columns the-date">
+            <a href="/de/veranstaltungen/hopepunk/?date=1797615000">
+                                                                                            <div class="to-desktop">
+                    <p class="dateblock">
+    <span class="wday">Fr </span>
+    <span class="mday" aria-label="18."><span aria-hidden="true">18</span></span>
+    <span class="month" aria-label="12."><span aria-hidden="true">12</span></span>
+    <span class="year">2026</span>
+    <br>
+    <span class="special">18:30 Uhr</span> <span class="location">Saal</span>    <span class="extra">mit Audiodeskription und Tastführung</span>
+  </p>
+                </div>
+                <div class="from-desktop full-height">
+                  <div class="dateblock-flex">
+                      <div class="dateblock">
+    <div class="block-1">
+      <h1><span class="mday">18</span></h1>
+    </div>
+    <div class="block-2">
+      <div>
+        <p class="month">Dez <span class="year">2026</span></p>
+        <p class="wday">Fr <span class="special">18:30<span class="superbig-only"> Uhr</span></span></p>
+      </div>
+              <h6 class="location">Saal</h6>
+          </div>
+  </div>
+                  </div>
+                </div>
+                          </a>
+          </div>
+          <div class="columns the-format">
+            <a class="full-height" href="/de/veranstaltungen/hopepunk/?date=1797615000">
+              <div class="between-flex full-height">
+                <p>
+                                      <span class="tag">Performance</span>
+                                      <span class="tag">Tanz</span>
+                                  </p>
+                <p class="desktop-extra-text">mit Audiodeskription und Tastführung</p>              </div>
+            </a>
+          </div>
+          <div class="columns the-name">
+            <a href="/de/veranstaltungen/hopepunk/?date=1797615000">
+              <h1>Hopepunk</h1>
+              <h6>Performance von Julia B. Laperrière</h6>
+            </a>
+          </div>
+          <div class="columns the-icon"><a class="collapsible-trigger" data-trig="collapsible-content-13318"></a></div>
+          <div class="columns the-ticket">
+                          <h6><a class="icon" href="https://pretix.eu/tanzfabrikberlin/Hopepunk/" target="_blank">Tickets</a></h6>
+                      </div>
+        </div>
+      </div>
+    </div>
+    <div id="collapsible-content-13318" class="collapsible-content bg-color-25_04_april_gelb-18">
+      <div class="inset-text-only">
+        <div class="richtext smaller">
+          <p>Was wäre, wenn Freude unsere stärkste Form des Widerstands wäre? Wenn wir Tanzen nicht trotz, sondern gerade wegen unserer Erschöpfung, unserer Wut und unserer Trauer als Akt radikaler Hoffnung begreifen?</p>        </div>
+      </div>
+    </div>
+  </div>
+    <div class="wrapper" x-show="isEventVisible(true,false,true)">
+    <div class="event-list-entry bg-color-25_04_april_gelb-18">
+      <div class="inset-text-only">
+        <div class="row">
+          <div class="columns the-date">
+            <a href="/de/veranstaltungen/liquid-border-of-solid-hope/?date=1797620400">
+                                                                                            <div class="to-desktop">
+                    <p class="dateblock">
+    <span class="wday">Fr </span>
+    <span class="mday" aria-label="18."><span aria-hidden="true">18</span></span>
+    <span class="month" aria-label="12."><span aria-hidden="true">12</span></span>
+    <span class="year">2026</span>
+    <br>
+    <span class="special">20:00 Uhr</span> <span class="location">Halle</span>    <span class="extra">Im Anschluss Artist Talk</span>
+  </p>
+                </div>
+                <div class="from-desktop full-height">
+                  <div class="dateblock-flex">
+                      <div class="dateblock">
+    <div class="block-1">
+      <h1><span class="mday">18</span></h1>
+    </div>
+    <div class="block-2">
+      <div>
+        <p class="month">Dez <span class="year">2026</span></p>
+        <p class="wday">Fr <span class="special">20:00<span class="superbig-only"> Uhr</span></span></p>
+      </div>
+              <h6 class="location">Halle</h6>
+          </div>
+  </div>
+                  </div>
+                </div>
+                          </a>
+          </div>
+          <div class="columns the-format">
+            <a class="full-height" href="/de/veranstaltungen/liquid-border-of-solid-hope/?date=1797620400">
+              <div class="between-flex full-height">
+                <p>
+                                      <span class="tag">Performance</span>
+                                      <span class="tag">Tanz</span>
+                                  </p>
+                <p class="desktop-extra-text">Im Anschluss Artist Talk</p>              </div>
+            </a>
+          </div>
+          <div class="columns the-name">
+            <a href="/de/veranstaltungen/liquid-border-of-solid-hope/?date=1797620400">
+              <h1>Liquid Border of Solid Hope</h1>
+              <h6>Performance von Jasmin İhraç</h6>
+            </a>
+          </div>
+          <div class="columns the-icon"><a class="collapsible-trigger" data-trig="collapsible-content-13336"></a></div>
+          <div class="columns the-ticket">
+                          <h6><a class="icon" href="https://pretix.eu/tanzfabrikberlin/liquid/" target="_blank">Tickets</a></h6>
+                      </div>
+        </div>
+      </div>
+    </div>
+    <div id="collapsible-content-13336" class="collapsible-content bg-color-25_04_april_gelb-18">
+      <div class="inset-text-only">
+        <div class="richtext smaller">
+          <p>Das Mittelmeer ist ein Ort der Gleichzeitigkeit. „Liquid Border of Solid Hope“ von Jasmin İhraç setzt sich mit diesem diasporischen Raum auseinander, der seit Jahrhunderten von Bewegung, Begegnung und Migration geprägt ist. Musiker*innen und Tänzer*innen begegnen dem Publikum in einem begehbaren Archiv, das eigenes Erforschen und gemeinsames Ritual miteinander verwebt und Fragen nach der Bedeutung von Empathie und Solidarität aufgreift.</p>        </div>
+      </div>
+    </div>
+  </div>
+    <div class="wrapper" x-show="isEventVisible(true,false,true)">
+    <div class="event-list-entry bg-color-25_04_april_gelb-18">
+      <div class="inset-text-only">
+        <div class="row">
+          <div class="columns the-date">
+            <a href="/de/veranstaltungen/hopepunk/?date=1797699600">
+                                                                                            <div class="to-desktop">
+                    <p class="dateblock">
+    <span class="wday">Sa </span>
+    <span class="mday" aria-label="19."><span aria-hidden="true">19</span></span>
+    <span class="month" aria-label="12."><span aria-hidden="true">12</span></span>
+    <span class="year">2026</span>
+    <br>
+    <span class="special">18:00 Uhr</span> <span class="location">Saal</span>    <span class="extra">Im Anschluss Artist Talk</span>
+  </p>
+                </div>
+                <div class="from-desktop full-height">
+                  <div class="dateblock-flex">
+                      <div class="dateblock">
+    <div class="block-1">
+      <h1><span class="mday">19</span></h1>
+    </div>
+    <div class="block-2">
+      <div>
+        <p class="month">Dez <span class="year">2026</span></p>
+        <p class="wday">Sa <span class="special">18:00<span class="superbig-only"> Uhr</span></span></p>
+      </div>
+              <h6 class="location">Saal</h6>
+          </div>
+  </div>
+                  </div>
+                </div>
+                          </a>
+          </div>
+          <div class="columns the-format">
+            <a class="full-height" href="/de/veranstaltungen/hopepunk/?date=1797699600">
+              <div class="between-flex full-height">
+                <p>
+                                      <span class="tag">Performance</span>
+                                      <span class="tag">Tanz</span>
+                                  </p>
+                <p class="desktop-extra-text">Im Anschluss Artist Talk</p>              </div>
+            </a>
+          </div>
+          <div class="columns the-name">
+            <a href="/de/veranstaltungen/hopepunk/?date=1797699600">
+              <h1>Hopepunk</h1>
+              <h6>Performance von Julia B. Laperrière</h6>
+            </a>
+          </div>
+          <div class="columns the-icon"><a class="collapsible-trigger" data-trig="collapsible-content-13319"></a></div>
+          <div class="columns the-ticket">
+                          <h6><a class="icon" href="https://pretix.eu/tanzfabrikberlin/Hopepunk/" target="_blank">Tickets</a></h6>
+                      </div>
+        </div>
+      </div>
+    </div>
+    <div id="collapsible-content-13319" class="collapsible-content bg-color-25_04_april_gelb-18">
+      <div class="inset-text-only">
+        <div class="richtext smaller">
+          <p>Was wäre, wenn Freude unsere stärkste Form des Widerstands wäre? Wenn wir Tanzen nicht trotz, sondern gerade wegen unserer Erschöpfung, unserer Wut und unserer Trauer als Akt radikaler Hoffnung begreifen?</p>        </div>
+      </div>
+    </div>
+  </div>
+    <div class="wrapper" x-show="isEventVisible(true,false,true)">
+    <div class="event-list-entry bg-color-25_04_april_gelb-18">
+      <div class="inset-text-only">
+        <div class="row">
+          <div class="columns the-date">
+            <a href="/de/veranstaltungen/liquid-border-of-solid-hope/?date=1797706800">
+                                                                                            <div class="to-desktop">
+                    <p class="dateblock">
+    <span class="wday">Sa </span>
+    <span class="mday" aria-label="19."><span aria-hidden="true">19</span></span>
+    <span class="month" aria-label="12."><span aria-hidden="true">12</span></span>
+    <span class="year">2026</span>
+    <br>
+    <span class="special">20:00 Uhr</span> <span class="location">Halle</span>    <span class="extra"></span>
+  </p>
+                </div>
+                <div class="from-desktop full-height">
+                  <div class="dateblock-flex">
+                      <div class="dateblock">
+    <div class="block-1">
+      <h1><span class="mday">19</span></h1>
+    </div>
+    <div class="block-2">
+      <div>
+        <p class="month">Dez <span class="year">2026</span></p>
+        <p class="wday">Sa <span class="special">20:00<span class="superbig-only"> Uhr</span></span></p>
+      </div>
+              <h6 class="location">Halle</h6>
+          </div>
+  </div>
+                  </div>
+                </div>
+                          </a>
+          </div>
+          <div class="columns the-format">
+            <a class="full-height" href="/de/veranstaltungen/liquid-border-of-solid-hope/?date=1797706800">
+              <div class="between-flex full-height">
+                <p>
+                                      <span class="tag">Performance</span>
+                                      <span class="tag">Tanz</span>
+                                  </p>
+                              </div>
+            </a>
+          </div>
+          <div class="columns the-name">
+            <a href="/de/veranstaltungen/liquid-border-of-solid-hope/?date=1797706800">
+              <h1>Liquid Border of Solid Hope</h1>
+              <h6>Performance von Jasmin İhraç</h6>
+            </a>
+          </div>
+          <div class="columns the-icon"><a class="collapsible-trigger" data-trig="collapsible-content-13337"></a></div>
+          <div class="columns the-ticket">
+                          <h6><a class="icon" href="https://pretix.eu/tanzfabrikberlin/liquid/" target="_blank">Tickets</a></h6>
+                      </div>
+        </div>
+      </div>
+    </div>
+    <div id="collapsible-content-13337" class="collapsible-content bg-color-25_04_april_gelb-18">
+      <div class="inset-text-only">
+        <div class="richtext smaller">
+          <p>Das Mittelmeer ist ein Ort der Gleichzeitigkeit. „Liquid Border of Solid Hope“ von Jasmin İhraç setzt sich mit diesem diasporischen Raum auseinander, der seit Jahrhunderten von Bewegung, Begegnung und Migration geprägt ist. Musiker*innen und Tänzer*innen begegnen dem Publikum in einem begehbaren Archiv, das eigenes Erforschen und gemeinsames Ritual miteinander verwebt und Fragen nach der Bedeutung von Empathie und Solidarität aufgreift.</p>        </div>
+      </div>
+    </div>
+  </div>
+    <div class="wrapper" x-show="isEventVisible(true,false,true)">
+    <div class="event-list-entry bg-color-25_04_april_gelb-18">
+      <div class="inset-text-only">
+        <div class="row">
+          <div class="columns the-date">
+            <a href="/de/veranstaltungen/hopepunk/?date=1797775200">
+                                                                                            <div class="to-desktop">
+                    <p class="dateblock">
+    <span class="wday">So </span>
+    <span class="mday" aria-label="20."><span aria-hidden="true">20</span></span>
+    <span class="month" aria-label="12."><span aria-hidden="true">12</span></span>
+    <span class="year">2026</span>
+    <br>
+    <span class="special">15:00 Uhr</span> <span class="location">Saal</span>    <span class="extra">Relaxed Performance</span>
+  </p>
+                </div>
+                <div class="from-desktop full-height">
+                  <div class="dateblock-flex">
+                      <div class="dateblock">
+    <div class="block-1">
+      <h1><span class="mday">20</span></h1>
+    </div>
+    <div class="block-2">
+      <div>
+        <p class="month">Dez <span class="year">2026</span></p>
+        <p class="wday">So <span class="special">15:00<span class="superbig-only"> Uhr</span></span></p>
+      </div>
+              <h6 class="location">Saal</h6>
+          </div>
+  </div>
+                  </div>
+                </div>
+                          </a>
+          </div>
+          <div class="columns the-format">
+            <a class="full-height" href="/de/veranstaltungen/hopepunk/?date=1797775200">
+              <div class="between-flex full-height">
+                <p>
+                                      <span class="tag">Performance</span>
+                                      <span class="tag">Tanz</span>
+                                  </p>
+                <p class="desktop-extra-text">Relaxed Performance</p>              </div>
+            </a>
+          </div>
+          <div class="columns the-name">
+            <a href="/de/veranstaltungen/hopepunk/?date=1797775200">
+              <h1>Hopepunk</h1>
+              <h6>Performance von Julia B. Laperrière</h6>
+            </a>
+          </div>
+          <div class="columns the-icon"><a class="collapsible-trigger" data-trig="collapsible-content-13320"></a></div>
+          <div class="columns the-ticket">
+                          <h6><a class="icon" href="https://pretix.eu/tanzfabrikberlin/Hopepunk/" target="_blank">Tickets</a></h6>
+                      </div>
+        </div>
+      </div>
+    </div>
+    <div id="collapsible-content-13320" class="collapsible-content bg-color-25_04_april_gelb-18">
+      <div class="inset-text-only">
+        <div class="richtext smaller">
+          <p>Was wäre, wenn Freude unsere stärkste Form des Widerstands wäre? Wenn wir Tanzen nicht trotz, sondern gerade wegen unserer Erschöpfung, unserer Wut und unserer Trauer als Akt radikaler Hoffnung begreifen?</p>        </div>
+      </div>
+    </div>
+  </div>
+    <div class="wrapper" x-show="isEventVisible(true,false,true)">
+    <div class="event-list-entry bg-color-25_04_april_gelb-18">
+      <div class="inset-text-only">
+        <div class="row">
+          <div class="columns the-date">
+            <a href="/de/veranstaltungen/liquid-border-of-solid-hope/?date=1797786000">
+                                                                                            <div class="to-desktop">
+                    <p class="dateblock">
+    <span class="wday">So </span>
+    <span class="mday" aria-label="20."><span aria-hidden="true">20</span></span>
+    <span class="month" aria-label="12."><span aria-hidden="true">12</span></span>
+    <span class="year">2026</span>
+    <br>
+    <span class="special">18:00 Uhr</span> <span class="location">Halle</span>    <span class="extra"></span>
+  </p>
+                </div>
+                <div class="from-desktop full-height">
+                  <div class="dateblock-flex">
+                      <div class="dateblock">
+    <div class="block-1">
+      <h1><span class="mday">20</span></h1>
+    </div>
+    <div class="block-2">
+      <div>
+        <p class="month">Dez <span class="year">2026</span></p>
+        <p class="wday">So <span class="special">18:00<span class="superbig-only"> Uhr</span></span></p>
+      </div>
+              <h6 class="location">Halle</h6>
+          </div>
+  </div>
+                  </div>
+                </div>
+                          </a>
+          </div>
+          <div class="columns the-format">
+            <a class="full-height" href="/de/veranstaltungen/liquid-border-of-solid-hope/?date=1797786000">
+              <div class="between-flex full-height">
+                <p>
+                                      <span class="tag">Performance</span>
+                                      <span class="tag">Tanz</span>
+                                  </p>
+                              </div>
+            </a>
+          </div>
+          <div class="columns the-name">
+            <a href="/de/veranstaltungen/liquid-border-of-solid-hope/?date=1797786000">
+              <h1>Liquid Border of Solid Hope</h1>
+              <h6>Performance von Jasmin İhraç</h6>
+            </a>
+          </div>
+          <div class="columns the-icon"><a class="collapsible-trigger" data-trig="collapsible-content-13338"></a></div>
+          <div class="columns the-ticket">
+                          <h6><a class="icon" href="https://pretix.eu/tanzfabrikberlin/liquid/" target="_blank">Tickets</a></h6>
+                      </div>
+        </div>
+      </div>
+    </div>
+    <div id="collapsible-content-13338" class="collapsible-content bg-color-25_04_april_gelb-18">
+      <div class="inset-text-only">
+        <div class="richtext smaller">
+          <p>Das Mittelmeer ist ein Ort der Gleichzeitigkeit. „Liquid Border of Solid Hope“ von Jasmin İhraç setzt sich mit diesem diasporischen Raum auseinander, der seit Jahrhunderten von Bewegung, Begegnung und Migration geprägt ist. Musiker*innen und Tänzer*innen begegnen dem Publikum in einem begehbaren Archiv, das eigenes Erforschen und gemeinsames Ritual miteinander verwebt und Fragen nach der Bedeutung von Empathie und Solidarität aufgreift.</p>        </div>
+      </div>
+    </div>
+  </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+
+document.addEventListener('alpine:init', () => {
+
+  Alpine.data('events', () => ({
+    displayTypes: [
+      { name: "grid" },
+      { name: "list" },
+    ],
+
+    // check if set by input. if not get from local storage. if empty set list
+          curDisplayIdx: (localStorage.getItem("curDisplayIdx") === null) ? 1 : localStorage.getItem("curDisplayIdx"),
+    
+    accessibilities: [
+      { id: 1, name: "analog", selected: false },
+      { id: 2, name: "online", selected: false },
+      { id: 3, name: "accessible", selected: false },
+    ],
+
+    gridOddEvenInverse: (Math.random() < 0.5),
+
+    initDisplayIdx() {
+      return 1;
+    },
+
+    toggleActive(e) {
+      let others = document.getElementsByClassName("events-widget-item");
+      for (let i = 0; i < others.length; i++) { others[i].classList.remove("active"); }
+      e.target.classList.add("active");
+    },
+
+    isEventVisible(analog, online, accessible) {
+      if (this.noAccessibiltySelected()) { return true; }
+      if ((analog) && (this.accessibilities[0].selected)) { return true; }
+      if ((online) && (this.accessibilities[1].selected)) { return true; }
+      if ((accessible) && (this.accessibilities[2].selected)) { return true; }
+      return false;
+    },
+
+    isPseudoTabletGridEventVisible() {
+      let visibleWidgets = this.getVisibleWidgets();
+      return ((visibleWidgets.length % 2) === 1);
+    },
+
+    isPseudoDesktopGridEventVisible(idx) {
+      let visibleWidgets = this.getVisibleWidgets();
+      if (idx == 1) { // first desktop pseudo element visible
+        return ((visibleWidgets.length % 3) == 1);
+      } else if (idx == 2) { // second desktop pseudo element visible
+        return ((visibleWidgets.length % 3) >= 1);
+      }
+      return false;
+    },
+
+    gridOddEvenClass(idx) {
+      let visibleWidgets = this.getVisibleWidgets();
+      for (let i = 0; i < visibleWidgets.length; i++) {
+        if (visibleWidgets[i].dataset.idx == idx) {
+          if (i % 2 == 1) {
+            if (this.gridOddEvenInverse) {
+              visibleWidgets[i].classList.add("odd");
+              visibleWidgets[i].classList.remove("even");
+            } else {
+              visibleWidgets[i].classList.add("even");
+              visibleWidgets[i].classList.remove("odd");
+            }
+          } else {
+            if (this.gridOddEvenInverse) {
+              visibleWidgets[i].classList.add("even");
+              visibleWidgets[i].classList.remove("odd");
+            } else {
+              visibleWidgets[i].classList.add("odd");
+              visibleWidgets[i].classList.remove("even");
+            }
+          }
+        }
+      }
+    },
+
+    getVisibleWidgets() {
+      let allWidgets = document.getElementsByClassName("events-widget-item");
+      let visibleWidgets = [];
+      for (let i = 0; i < allWidgets.length; i++) {
+        if (this.isEventVisible((allWidgets[i].dataset.analog === "true"),
+                                (allWidgets[i].dataset.online === "true"),
+                                (allWidgets[i].dataset.accessible === "true"))) {
+          visibleWidgets.push(allWidgets[i]);
+        }
+      }
+      return visibleWidgets;
+    },
+
+    noAccessibiltySelected() {
+      for(let i = 0; i < this.accessibilities.length; i++) {
+        if (this.accessibilities[i].selected == true) { return false; }
+      }
+      return true;
+    },
+
+    isAccessibiltySelected(id) {
+      for(let i = 0; i < this.accessibilities.length; i++) {
+        if ((this.accessibilities[i].selected == true) && (this.accessibilities[i].id == id)) { return true; }
+      }
+      return false;
+    },
+
+    toggleAccessibilty(id) {
+      for(let i = 0; i < this.accessibilities.length; i++) {
+        if (this.accessibilities[i].id == id) {
+          this.accessibilities[i].selected = !this.accessibilities[i].selected;
+        }
+      }
+    },
+
+    isDisplaySelected(name) {
+      if (this.displayTypes[this.curDisplayIdx].name == name) { return true; }
+      else { return false; }
+    },
+
+    setDisplay(name) {
+      for(let i = 0; i < this.displayTypes.length; i++) {
+        if (this.displayTypes[i].name == name) {
+          this.curDisplayIdx = i;
+          // store in local storage
+          localStorage.setItem("curDisplayIdx", i);
+        }
+      }
+    },
+
+  }));
+});
+
+</script>
+                  
+  </div>
+</main>
+    
+<footer id="footer">
+  <div class="row">
+    <div class="columns">
+      <div class="inset">
+                  <h2><a href="/de/service/newsletter/">Newsletter</a></h2>
+                  <h2><a href="/de/service/kontakt/">Kontakt</a></h2>
+              </div>
+    </div>
+    <div class="columns">
+      <div class="inset">
+                  <h2><a href="https://www.instagram.com/radialsystem_berlin/" target="_blank">Instagram</a></h2>
+                  <h2><a href="https://www.facebook.com/Radialsystem/" target="_blank">Facebook</a></h2>
+              </div>
+    </div>
+    <div class="columns">
+      <div class="inset">
+                  <h2><a href="/de/impressum/">Impressum</a></h2>
+                  <h2><a href="/de/datenschutz/">Datenschutz</a></h2>
+                  <h2><a href="/de/erklarung-zur-barrierefreiheit/">Barrierefreiheitserklärung</a></h2>
+              </div>
+      </div>
+    </div>
+  </div>
+</footer>
+		<script src="/site/assets/aiom/js_ee34c1c5063ef7db260b9ff98e701116.js"></script>
+	<script src='/site/modules/MarkupCookieConsent/MarkupCookieConsent.min.js'></script><form id='mCCForm' class='mCCF mCCF--bottom mCCF--dark' action='./?accept=cookies' method='post'><button id='mCCButton' class='mCCF__accept' name='action' value='acceptCookies'>OK</button><p class='mCCF__message'><b>Hinweis zur Verwendung von Cookies</b><br>Das Radialsystem speichert keine personenbezogenen Daten der Websitebesucher*innen. Details in unserer<a class='mCCF__link' href='/de/datenschutz/' target='_self'>Datenschutzerklärung.</a></p></form></body>
+</html>
