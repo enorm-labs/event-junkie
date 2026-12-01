@@ -31,6 +31,12 @@ class DescriptionGenresTest {
     }
 
     @Test
+    fun `Popmusik is Pop`() {
+        // Event 16038, Prêt-à-danser at Tiffany Club, had no genre: its subtitle names the style.
+        descriptionGenres("deutsch-französische Popmusik") shouldBe listOf("Pop")
+    }
+
+    @Test
     fun `a hyphenated word whose last part is a genre gives that genre`() {
         // Event 14991, Fliegende Haie at Kulturhaus Insel, had no genre.
         descriptionGenres("Der Haie-Hyperpop ist seit der letzten Tour 2025 düsterer geworden, doch live energiegeladen wie eh und je.") shouldBe

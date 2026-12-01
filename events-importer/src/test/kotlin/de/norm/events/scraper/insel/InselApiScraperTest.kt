@@ -206,6 +206,14 @@ class InselApiScraperTest {
             listOf("Barko Waltz", "Blueroomess")
     }
 
+    @Test
+    fun `drops a workshop, a participation format`() {
+        // Event 16041.
+        val json =
+            """{"data":{"allDatoCmsEvent":{"edges":[{"node":{"name":"My First Groove - Schlagzeug Workshop für Kinder (Englisch)","time":"2027-04-03T11:00:00+02:00"}}]}}}"""
+        scraper.scrape(json, sourceUrl).shouldNotBeNull().shouldBeEmpty()
+    }
+
     private fun single(name: String): ScrapedEvent {
         val json = """{"data":{"allDatoCmsEvent":{"edges":[{"node":{"name":"$name","time":"2026-10-12T20:00:00+02:00"}}]}}}"""
         return scraper.scrape(json, sourceUrl).shouldNotBeNull().single()

@@ -7,6 +7,7 @@ import de.norm.events.scraper.EventPageReader
 import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.LimitedAspect
+import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.VenueLimitations
 import io.github.oshai.kotlinlogging.KotlinLogging
@@ -77,8 +78,23 @@ abstract class AbstractZigZagWebsiteImporter(
             pricePresale = detail.price?.takeIf { detail.ticketUrl != null },
             priceBoxOffice = detail.price,
             ticketUrl = detail.ticketUrl,
-            artists = event.artists.ifEmpty { detail.artists }
+            artists = billed(event, detail.artists)
         )
+    }
+
+    /**
+     * The title's act, unless the title opens with a programme name: then the page's acts that the title names after it.
+     * `A Soulful Christmas - Keith Tynes & Band` bills Keith Tynes (event 16025). A page act inside the title's act keeps
+     * the title's act, so `Uri Gincel Quintet` stays the band.
+     */
+    private fun billed(
+        event: ScrapedEvent,
+        pageActs: List<ScrapedArtist>
+    ): List<ScrapedArtist> {
+        if (event.artists.isEmpty()) return pageActs
+        val titleActOnPage = event.artists.any { titleAct -> pageActs.any { titleAct.name.contains(it.name, ignoreCase = true) } }
+        if (titleActOnPage) return event.artists
+        return pageActs.filter { event.title.contains(it.name, ignoreCase = true) }.ifEmpty { event.artists }
     }
 }
 

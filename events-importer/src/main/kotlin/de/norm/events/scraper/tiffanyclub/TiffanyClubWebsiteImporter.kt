@@ -55,7 +55,11 @@ val TIFFANY_CLUB_LIMITATIONS =
             verified = "2026-10-01"
         ),
         AcceptedLimitation(LimitedAspect.DOORS_TIME, "the site prints one start time per night", verified = "2026-10-01"),
-        AcceptedLimitation(LimitedAspect.GENRE, "the site names no style per night", verified = "2026-10-27"),
+        AcceptedLimitation(
+            LimitedAspect.GENRE,
+            "most nights name no style; a few name one in the second line, which the genre vocabulary reads",
+            verified = "2026-12-01"
+        ),
         AcceptedLimitation(LimitedAspect.PRICE, "the site prints no ticket price, only a guest-list discount inside a form", verified = "2026-10-01"),
         AcceptedLimitation(LimitedAspect.PROMOTERS, "the site credits no promoter beside the night's name", verified = "2026-10-01"),
         AcceptedLimitation(LimitedAspect.SOLD_OUT, "the site states no ticket status", verified = "2026-10-01"),
