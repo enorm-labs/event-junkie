@@ -34,6 +34,21 @@ LABEL org.opencontainers.image.source="https://github.com/enorm-labs/event-junki
       org.opencontainers.image.version="${VERSION}" \
       org.opencontainers.image.revision="${REVISION}"
 
+# **A base-image CVE fix that has not arrived upstream, taken here instead.** CVE-2026-124709
+# (HIGH), a denial of service through a memory leak in OpenSSL's QUIC stream handling, is fixed in
+# Alpine 3.24's `openssl 3.5.9-r2` for both architectures, but the Liberica base still ships
+# 3.5.9-r1 and `25` already resolves to the digest above, so no digest bump is available and
+# Dependabot has nothing to propose. This is what fails `release.yml` at *Scan the images*, and a
+# fixable finding is fixed here rather than waived.
+#
+# **Delete this once the base ships 3.5.9-r2 or later**: an upgrade kept past its purpose hides
+# that the base has caught up and quietly becomes the thing choosing the version. Check with
+# `docker run --rm --platform linux/amd64 --entrypoint sh <ref> -c 'apk list --installed |
+# grep -E "^libssl3"'` on the pinned digest. `USER 0` (root) because apk needs write access, and
+# numeric because hadolint's DL3066 refuses a name; the final `USER` below is unaffected.
+USER 0
+RUN apk upgrade --no-cache libssl3 libcrypto3
+
 WORKDIR /application
 
 COPY dependencies/ ./

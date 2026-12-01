@@ -11,10 +11,10 @@
 #       --platform linux/amd64,linux/arm64 --build-arg VERSION=… --build-arg REVISION=…
 #
 # Pinned by tag and digest; `26-alpine` because Node 26 is the engine `package.json` declares.
-# Verify the package, never the digest (#770): this pin has to satisfy `libssl3 >= 3.5.8-r0`,
+# Verify the package, never the digest (#770): this pin has to satisfy `libssl3 >= 3.5.9-r2`,
 # checked with `docker run --rm --entrypoint sh <ref> -c 'apk list --installed | grep -E
-# "^libssl3"'` on `--platform linux/amd64`, the architecture the gate scans. No `apk upgrade`
-# layer: kept past its purpose it hides that the base has caught up.
+# "^libssl3"'` on `--platform linux/amd64`, the architecture the gate scans. The `apk upgrade`
+# layer below supplies that floor while the base lags it, and goes the moment the base carries it.
 FROM node:26-alpine@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5
 
 ARG VERSION=unspecified
@@ -29,10 +29,23 @@ LABEL org.opencontainers.image.source="https://github.com/enorm-labs/event-junki
 
 ENV NODE_ENV=production
 
-# The base ships npm, and npm ships fixable HIGH advisories this process never runs
-# (`brace-expansion`, `ip-address`, `tar` under /usr/local/lib/node_modules/npm). Removing npm,
-# npx, corepack and yarn deletes the findings rather than waiving them, and ~30 MB of surface.
-RUN rm -rf /usr/local/lib/node_modules /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack /opt/yarn*
+# A base-image CVE fix that has not arrived upstream: CVE-2026-124709 (HIGH), a denial of service
+# through a memory leak in OpenSSL's QUIC stream handling. Alpine 3.24 ships the fix in `openssl
+# 3.5.9-r2` for both x86_64 and aarch64, but the pinned base still carries 3.5.9-r0, and `26-alpine`
+# resolved to a *newer* digest that carries 3.5.9-r0 too — the digest moved and the package did not
+# (#770). So no digest bump is available, and this is one of the four images that fail `release.yml`
+# at *Scan the images*.
+#
+# Delete the upgrade half once the base ships 3.5.9-r2 or later: an upgrade kept past its purpose
+# hides that the base has caught up. The check is the `apk list --installed` one above, on the
+# pinned digest. No `USER` line is needed, because the base runs as root.
+#
+# The second half is permanent. The base ships npm, and npm ships fixable HIGH advisories this
+# process never runs (`brace-expansion`, `ip-address`, `tar` under /usr/local/lib/node_modules/npm).
+# Removing npm, npx, corepack and yarn deletes the findings rather than waiving them, and ~30 MB of
+# surface. The two share one `RUN` because hadolint's DL3059 refuses consecutive ones.
+RUN apk upgrade --no-cache libssl3 libcrypto3 \
+    && rm -rf /usr/local/lib/node_modules /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack /opt/yarn*
 
 WORKDIR /app
 COPY dist-injector/injector.mjs /app/injector.mjs
