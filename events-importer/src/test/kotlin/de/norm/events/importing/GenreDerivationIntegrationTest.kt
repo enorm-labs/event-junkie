@@ -211,6 +211,23 @@ class GenreDerivationIntegrationTest : BaseControllerTest() {
     }
 
     @Test
+    fun `a DJ takes no tags from the band night they close, and still takes them from a club night or a DJ-only concert`() {
+        runBlocking {
+            sync(persistEvent("wild-at-heart:1"), listOf("Holy Mother" to ArtistRole.HEADLINER, "Leo" to ArtistRole.DJ), genre = "Noise")
+            val ownNight = persistEvent("wild-at-heart:2", eventType = "PARTY")
+            sync(ownNight, listOf("Leo" to ArtistRole.DJ))
+
+            tagsOf(ownNight) shouldBe emptyMap()
+
+            sync(persistEvent("tresor:1", eventType = "PARTY"), listOf("Leo" to ArtistRole.DJ, "Ana" to ArtistRole.LIVE), genre = "Techno")
+            sync(persistEvent("release-party:1"), listOf("Leo" to ArtistRole.DJ, "Ben" to ArtistRole.DJ), genre = "Indie")
+            sync(ownNight, listOf("Leo" to ArtistRole.DJ))
+
+            tagsOf(ownNight) shouldBe mapOf("Indie" to "ARTIST", "Techno" to "ARTIST")
+        }
+    }
+
+    @Test
     fun `a derived tag never feeds another derivation`() {
         runBlocking {
             sync(persistEvent("lido:3"), listOf("Act A" to ArtistRole.HEADLINER), genre = "Jazz")
