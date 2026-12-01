@@ -3,12 +3,14 @@ package de.norm.events.discogs
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.nulls.shouldBeNull
+import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldNotContain
 import io.kotest.matchers.string.shouldStartWith
 import kotlinx.coroutines.test.runTest
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
+import mockwebserver3.SocketEffect
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
@@ -16,10 +18,11 @@ import org.springframework.beans.factory.support.DefaultListableBeanFactory
 import org.springframework.boot.info.BuildProperties
 import org.springframework.web.reactive.function.client.WebClient
 import java.time.Duration
+import java.util.concurrent.TimeUnit
 
 /**
  * The real [WebClient] pipeline against a local server: the request shape, the credentials header,
- * and what a 429, an error status or a dropped connection turns into.
+ * and what a 429, a timeout, an error status or a dropped connection turns into.
  */
 class DiscogsClientTest {
     private lateinit var server: MockWebServer
@@ -39,13 +42,14 @@ class DiscogsClientTest {
         key: String = KEY,
         secret: String = SECRET
     ): DiscogsClient {
-        // No pause between requests and no backoff, so the tests assert decisions rather than wait.
+        // No pause between requests, no backoff and a short timeout, so the tests assert decisions rather than wait.
         val properties =
             DiscogsProperties(
                 baseUrl = server.url("/").toString(),
                 consumerKey = key,
                 consumerSecret = secret,
                 politeDelayMillis = 0,
+                timeout = Duration.ofMillis(TIMEOUT_MILLIS),
                 backoff = Duration.ZERO
             )
         val webClient =
@@ -153,6 +157,32 @@ class DiscogsClientTest {
         }
 
     @Test
+    fun `a timeout is retried like a 429, and the last one names it without a credential`() =
+        runTest {
+            server.enqueue(slow())
+            server.enqueue(json(fixture("search-okkyung-lee.json")))
+
+            client().search("Okkyung Lee").first().id shouldBe 130715L
+            server.requestCount shouldBe 2
+
+            repeat(4) { server.enqueue(slow()) }
+            val error = shouldThrow<DiscogsUnavailableException> { client().search("Barker") }
+            error.message shouldBe "Discogs timed out 4 times for 'Barker'"
+            error.cause.shouldNotBeNull()
+            server.requestCount shouldBe 6
+        }
+
+    @Test
+    fun `a connection closed before the answer is retried like a 429`() =
+        runTest {
+            server.enqueue(MockResponse.Builder().onResponseStart(SocketEffect.CloseSocket()).build())
+            server.enqueue(json(fixture("releases-das-amt.json")))
+
+            client().newestReleaseYear(2222385) shouldBe 2007
+            server.requestCount shouldBe 2
+        }
+
+    @Test
     fun `a dropped connection is unavailable`() =
         runTest {
             server.close()
@@ -214,7 +244,16 @@ class DiscogsClientTest {
         printed shouldNotContain SECRET
     }
 
+    private fun slow() =
+        MockResponse
+            .Builder()
+            .code(200)
+            .body("{}")
+            .headersDelay(TIMEOUT_MILLIS * 5, TimeUnit.MILLISECONDS)
+            .build()
+
     private companion object {
+        const val TIMEOUT_MILLIS = 200L
         const val KEY = "test-consumer-key"
         const val SECRET = "test-consumer-secret"
     }

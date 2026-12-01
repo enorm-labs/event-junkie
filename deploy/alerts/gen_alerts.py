@@ -523,8 +523,9 @@ rule(
 # MusicBrainz and Wikimedia fail quietly too: a lookup that errors leaves the row
 # unchecked, and the artist page simply goes without its links, picture and lead
 # (#1900). Two shapes. A share of errors, like the translation rule: MusicBrainz
-# answers 503 in bursts and the client retries each three times, so a counted error
-# is one that outlasted them. The week before these rules held at most 3 % errors on
+# answers 503 in bursts and times out in slow spells, and the client retries a 503,
+# a timeout and a reset connection three times each (#5798), so a counted error is
+# one that outlasted them. The week before these rules held at most 3 % errors on
 # either cluster, with 100 to 150 lookups a day. And a backlog that never reaches
 # zero: both gauges read 0 between imports once the backfill drained, so a minimum
 # above zero over two days is a sweep that stopped, not a busy one.
@@ -534,8 +535,9 @@ rule(
 rule(
     "ej-musicbrainz-failing",
     "More than a quarter of the MusicBrainz lookups in 24 hours failed, with at least ten "
-    "errors over at least twenty lookups. A failed lookup has already been retried three "
-    "times, so this is an outage or a block, not a 503 burst. The rows stay unchecked and "
+    "errors over at least twenty lookups. A 503, a timeout and a reset connection are each "
+    "retried three times over about a minute, so this is an outage, a block or a long slow "
+    "spell, not a burst. Any other error status fails at once. The rows stay unchecked and "
     "their artist pages lose links, pictures and Wikipedia leads. Read the importer log for "
     "`MusicBrainz`.",
     '(sum(increase(importer_musicbrainz_lookups_total{state="error"}[24h])) >= 10) '
@@ -567,8 +569,8 @@ rule(
 
 # Discogs, the second index for the rows MusicBrainz marks NONE (ADR-035), fails the
 # same quiet way: an errored row stays unchecked and its page goes without a link. The
-# same two shapes, the same thresholds. A counted error has outlasted three retries
-# 20 s apart, so it is a block or an outage. The backlog drains 100 per tick, about
+# same two shapes, the same thresholds. A counted 429, timeout or reset connection has
+# outlasted three retries 20 s apart, so it is a block or an outage (#5798). The backlog drains 100 per tick, about
 # every seven minutes, so 2,000 rows take about two and a half hours, well inside two days.
 # The share needs ten errors for the MusicBrainz rule's reason: a pod start restarts the
 # counter, so after a reboot the window holds about an hour (#5765).
@@ -578,8 +580,9 @@ rule(
 rule(
     "ej-discogs-failing",
     "More than a quarter of the Discogs lookups in 24 hours failed, with at least ten "
-    "errors over at least twenty lookups. A failed lookup has already been retried three "
-    "times, so this is a revoked consumer key, a block or an outage. The rows stay "
+    "errors over at least twenty lookups. A 429, a timeout and a reset connection are each "
+    "retried three times, 20 s apart. Any other error status, such as the 401 of a revoked "
+    "consumer key, fails at once. So this is a revoked key, a block or an outage. The rows stay "
     "unchecked and their artist pages go without a Discogs link. Read the importer log "
     "for `Discogs`.",
     '(sum(increase(importer_discogs_lookups_total{state="error"}[24h])) >= 10) '

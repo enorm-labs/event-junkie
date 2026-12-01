@@ -366,7 +366,7 @@
     "stream_name": "importer_musicbrainz_lookups_total",
     "is_real_time": false,
     "enabled": true,
-    "description": "More than a quarter of the MusicBrainz lookups in 24 hours failed, with at least ten errors over at least twenty lookups. A failed lookup has already been retried three times, so this is an outage or a block, not a 503 burst. The rows stay unchecked and their artist pages lose links, pictures and Wikipedia leads. Read the importer log for `MusicBrainz`.",
+    "description": "More than a quarter of the MusicBrainz lookups in 24 hours failed, with at least ten errors over at least twenty lookups. A 503, a timeout and a reset connection are each retried three times over about a minute, so this is an outage, a block or a long slow spell, not a burst. Any other error status fails at once. The rows stay unchecked and their artist pages lose links, pictures and Wikipedia leads. Read the importer log for `MusicBrainz`.",
     "query_condition": {
       "type": "promql",
       "promql": "(sum(increase(importer_musicbrainz_lookups_total{state=\"error\"}[24h])) >= 10) / (sum(increase(importer_musicbrainz_lookups_total[24h])) >= 20)",
@@ -426,7 +426,7 @@
     "stream_name": "importer_discogs_lookups_total",
     "is_real_time": false,
     "enabled": true,
-    "description": "More than a quarter of the Discogs lookups in 24 hours failed, with at least ten errors over at least twenty lookups. A failed lookup has already been retried three times, so this is a revoked consumer key, a block or an outage. The rows stay unchecked and their artist pages go without a Discogs link. Read the importer log for `Discogs`.",
+    "description": "More than a quarter of the Discogs lookups in 24 hours failed, with at least ten errors over at least twenty lookups. A 429, a timeout and a reset connection are each retried three times, 20 s apart. Any other error status, such as the 401 of a revoked consumer key, fails at once. So this is a revoked key, a block or an outage. The rows stay unchecked and their artist pages go without a Discogs link. Read the importer log for `Discogs`.",
     "query_condition": {
       "type": "promql",
       "promql": "(sum(increase(importer_discogs_lookups_total{state=\"error\"}[24h])) >= 10) / (sum(increase(importer_discogs_lookups_total[24h])) >= 20)",
