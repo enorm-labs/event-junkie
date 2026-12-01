@@ -121,7 +121,7 @@ schema change.
 | Karakas                          | https://karakasbar.com/                                                  | Bar          | GoDaddy; calendar JSON in the page script; quiz page      |
 | Kater                            | https://www.katerclub.de/                                                | Techno Club  | Homepage programme; ___ floor rules mark lineups          |
 | Kesselhaus                       | https://www.kesselhaus.net/de/calendar                                   | Concert Hall | Angular transfer state; ?part= month windows              |
-| KitKatClub                       | https://kitkatclub.org/Home/Club/Index.html                              | Techno Club  | Table CMS; one week; year-less dates; rooms in line-up    |
+| KitKatClub                       | https://kitkatclub.org/Community/Eventkalender/api/events.php            | Techno Club  | Calendar JSON API; 26 weeks; rooms in line-up             |
 | Klunkerkranich                   | https://klunkerkranich.org/events/                                       | Bar          | WordPress; ISO date in slug; ~10-day horizon              |
 | Konrad Tönz Bar                  | http://www.konradtoenzbar.de/                                            | Bar          | Site builder; date line per night; date is the ID         |
 | KØPI                             | https://koepi137.net/                                                    | Club         | radar group API; bill read from the description           |

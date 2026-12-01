@@ -1,0 +1,220 @@
+package de.norm.events.scraper.kitkatclub
+
+import de.norm.events.event.ArtistRole
+import de.norm.events.event.EventStatus
+import de.norm.events.scraper.ScrapedEvent
+import de.norm.events.scraper.fixtureText
+import io.kotest.assertions.throwables.shouldThrow
+import io.kotest.matchers.collections.shouldBeEmpty
+import io.kotest.matchers.collections.shouldContainExactly
+import io.kotest.matchers.collections.shouldHaveSize
+import io.kotest.matchers.nulls.shouldBeNull
+import io.kotest.matchers.shouldBe
+import io.kotest.matchers.string.shouldContain
+import io.kotest.matchers.string.shouldEndWith
+import io.kotest.matchers.string.shouldNotContain
+import io.kotest.matchers.string.shouldStartWith
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.CsvSource
+import java.time.LocalDate
+import java.time.LocalTime
+
+class KitKatClubApiScraperTest {
+    private val pageUrl = "https://kitkatclub.org/Community/Eventkalender/Events.html"
+    private val scraper = KitKatClubApiScraper()
+
+    private val events by lazy { scraper.scrape(fixtureText("kitkatclub/kitkatclub-events.json"), pageUrl) }
+
+    private fun night(id: Int) = events.single { it.sourceId == "kitkatclub:$id" }
+
+    /** One night of the API, as JSON; a `null` field is left out. */
+    private fun entry(
+        title: String = "Psycho",
+        date: String? = "2026-12-10",
+        lineup: String? = null
+    ): String =
+        listOf("id" to "7", "date" to date, "title" to title, "start" to "22:00", "end" to "06:00", "lineup" to lineup)
+            .filter { it.second != null }
+            .joinToString(",", "{", "}") { (key, value) -> "\"$key\":${quoted(value!!)}" }
+
+    private fun quoted(text: String) =
+        "\"" +
+            text
+                .replace("\\", "\\\\")
+                .replace("\"", "\\\"")
+                .replace("\r", "\\r")
+                .replace("\n", "\\n") + "\""
+
+    private fun scrapeOne(entry: String): ScrapedEvent = scraper.scrape("""{"events":[$entry]}""", pageUrl).single()
+
+    @Test
+    fun `reads one party per entry with the API id as its identity`() {
+        events shouldHaveSize 39
+        events.map { it.sourceId }.toSet() shouldHaveSize 39
+        events.all { it.eventType == "PARTY" } shouldBe true
+        events.first().sourceId shouldBe "kitkatclub:30"
+        events.first().sourceUrl shouldBe "$pageUrl#kalender-2026-12"
+        night(59).sourceUrl shouldBe "$pageUrl#kalender-2027-01"
+    }
+
+    @Test
+    fun `keeps two nights on one date apart`() {
+        events.filter { it.eventDate == LocalDate.of(2026, 12, 12) }.map { it.title } shouldContainExactly
+            listOf("Tango Bizarre", "CarneBall Bizarre-KitKatClubnacht")
+        night(395).startTime shouldBe LocalTime.of(19, 0)
+    }
+
+    @Test
+    fun `ends a night after midnight on the next day and a day rave on its own`() {
+        night(30).endDate shouldBe LocalDate.of(2026, 12, 3)
+        night(30).endTime shouldBe LocalTime.of(6, 0)
+        night(395).endDate shouldBe LocalDate.of(2026, 12, 13)
+        night(35).startTime shouldBe LocalTime.of(8, 0)
+        night(35).endDate shouldBe LocalDate.of(2026, 12, 6)
+        night(35).endTime shouldBe LocalTime.of(18, 0)
+    }
+
+    @Test
+    fun `reads a night without times or text`() {
+        val night = night(65)
+
+        night.title shouldBe "Red Light Tisco"
+        night.startTime.shouldBeNull()
+        night.endDate.shouldBeNull()
+        night.endTime.shouldBeNull()
+        night.description.shouldBeNull()
+        night.genre.shouldBeNull()
+        night.artists.shouldBeEmpty()
+    }
+
+    @Test
+    fun `reads a list of acts, one per line, with the ticket link and the motto`() {
+        val monday = night(36)
+
+        monday.artists.map { it.name } shouldContainExactly listOf("Diego Montiel", "Xminder", "Frankie Flowerz", "Ricardo Rodriguez")
+        monday.artists.all { it.role == ArtistRole.DJ && it.stage == null } shouldBe true
+        monday.ticketUrl shouldBe "https://de.ra.co/events/2561834"
+        monday.description!! shouldStartWith "Every Monday we strive to bring you the best music Berlin can offer"
+        monday.description shouldNotContain "https://de.ra.co"
+        monday.description shouldNotContain "\r"
+        monday.description shouldEndWith "Dresscode: We have a slightly relaxed Dresscode on Mondays. " +
+            "Colourful, Fantasy Costumes, Kinky Sportwear, Smart Casual, Black Tops, Black/Colourful TShirts/Shirts, Mesh TShirts - it is your choice. " +
+            "No longsleeve pullovers, please."
+    }
+
+    @Test
+    fun `reads a bulleted list of acts and the genres of each floor`() {
+        val piepShow = night(46)
+
+        piepShow.artists shouldHaveSize 14
+        piepShow.artists.map { it.name }.take(4) shouldContainExactly listOf("Juan del Chambo", "Yves Meyer", "Núria", "Me.rseis")
+        piepShow.genre shouldBe "Techno, Hard Techno, Hard Trance/Bounce, Schranz, Industrial, Trance & Bounce, Pop, House & Disco"
+    }
+
+    @Test
+    fun `reads only the labelled sentences of a line-up written as prose`() {
+        val saturday = night(33)
+
+        // The prose ("Ebenfalls bereits ab 20 Uhr separate Veranstaltung im Basement: Stolz und Demut") bills nobody.
+        saturday.artists.map { it.stage }.distinct() shouldContainExactly listOf("Mainfloor", "Prisma Floor")
+        saturday.artists.first().name shouldBe "Unerhört"
+        saturday.artists.none { "Stolz" in it.name || "Bachata" in it.name || "Quartet" in it.name } shouldBe true
+        saturday.genre.shouldBeNull()
+        saturday.ticketUrl.shouldBeNull()
+    }
+
+    @Test
+    fun `reads the weekend warm-up in either language as doors before the party`() {
+        night(33).doorsTime shouldBe LocalTime.of(20, 0)
+        night(33).startTime shouldBe LocalTime.of(22, 0)
+        night(32).doorsTime shouldBe LocalTime.of(20, 0)
+        night(32).startTime shouldBe LocalTime.of(22, 0)
+        night(30).doorsTime.shouldBeNull()
+        night(30).startTime shouldBe LocalTime.of(22, 0)
+        night(395).doorsTime.shouldBeNull()
+    }
+
+    @Test
+    fun `bills nobody for a line-up still to be announced`() {
+        night(58).artists.shouldBeEmpty()
+        night(31).artists.map { it.name } shouldContainExactly listOf("SASKiA SASSE", "Antya")
+    }
+
+    @Test
+    fun `maps a line-up split across rooms, one room per line`() {
+        val night =
+            scrapeOne(
+                entry(
+                    lineup =
+                        "Main: Karim Alkhayat, Maniaclina.\r\nDragon: Bonnie Ford, Burnhard.\r\n" +
+                            "4. Raum feat. JUNGLI ARTCAR: Bunny Swamp b2b Nibiru, Digitalsteak\r\nSalon Rouge: Mei (live)"
+                )
+            )
+
+        night.artists.map { it.stage to it.name } shouldContainExactly
+            listOf(
+                "Main" to "Karim Alkhayat",
+                "Main" to "Maniaclina",
+                "Dragon" to "Bonnie Ford",
+                "Dragon" to "Burnhard",
+                "4. Raum" to "Bunny Swamp",
+                "4. Raum" to "Nibiru",
+                "4. Raum" to "Digitalsteak",
+                "Salon Rouge" to "Mei"
+            )
+        night.artists.filter { it.b2bWithPrevious }.map { it.name } shouldContainExactly listOf("Nibiru")
+    }
+
+    @Test
+    fun `keeps a long title whole`() {
+        val title = "Nacktfleisch - Queer Naked Party for All Genders (Monday is Public Holiday) with Guests from Near and Far and a Very Long Name"
+
+        scrapeOne(entry(title = title)).title shouldBe title
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        "Psycho, SCHEDULED",
+        "ABGESAGT: Psycho, CANCELLED",
+        "Verschoben: Psycho, POSTPONED",
+        "Venue Änderung: Psycho, RELOCATED"
+    )
+    fun `leaves the status to the title`(
+        title: String,
+        status: EventStatus
+    ) {
+        val stored = scrapeOne(entry(title = title)).toEventEntity(venueId = 1, venueSlug = "kitkatclub", eventSourceId = 1)
+
+        stored.status shouldBe status.name
+    }
+
+    @Test
+    fun `skips an entry without a date`() {
+        scraper.scrape("""{"events":[${entry(date = null)},${entry(date = "tba")}]}""", pageUrl).shouldBeEmpty()
+    }
+
+    @Test
+    fun `reads an empty calendar as no nights`() {
+        scraper.scrape("""{"from":"2026-12-01","events":[]}""", pageUrl).shouldBeEmpty()
+    }
+
+    @Test
+    fun `fails on the error page the site answers with 200`() {
+        val errorPage = """<h2 align="center"><br><br>Sorry - ein Fehler ist aufgetreten :-(</h2>"""
+
+        shouldThrow<IllegalStateException> { scraper.scrape(errorPage, pageUrl) }.message!! shouldContain "Sorry - ein Fehler"
+    }
+
+    @Test
+    fun `fails on JSON without an events array`() {
+        shouldThrow<IllegalStateException> { scraper.scrape("""{"error":"range"}""", pageUrl) }
+        shouldThrow<IllegalStateException> { scraper.scrape("""{"events":{}}""", pageUrl) }
+    }
+
+    @Test
+    fun `credits the crew a title names`() {
+        // #5080
+        night(39).promoters shouldContainExactly listOf("The Mystic Rose")
+    }
+}

@@ -1,56 +1,51 @@
 package de.norm.events.scraper.kitkatclub
 
-import de.norm.events.scraper.FetchResult
-import de.norm.events.scraper.HtmlFetcher
+import de.norm.events.common.BERLIN
+import de.norm.events.scraper.ApiClient
 import de.norm.events.scraper.ImportResult
-import de.norm.events.scraper.fixtureDocument
+import de.norm.events.scraper.fixtureText
+import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.matchers.collections.shouldHaveSize
+import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
 import io.mockk.coEvery
 import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
-import org.jsoup.Jsoup
-import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import java.time.Clock
+import java.time.ZonedDateTime
 
 class KitKatClubWebsiteImporterTest {
-    private val htmlFetcher: HtmlFetcher = mockk()
-    private val importer = KitKatClubWebsiteImporter(htmlFetcher)
-    private val sourceUrl = "https://kitkatclub.org/Home/Club/Index.html"
-
-    @BeforeEach
-    fun setUp() {
-        val programme = fixtureDocument("kitkatclub/kitkatclub-programme.html", sourceUrl, charset = null)
-        coEvery { htmlFetcher.fetch(sourceUrl, any(), any()) } returns
-            FetchResult.Success(document = programme, etag = "\"abc\"", lastModified = "Sun, 04 Oct 2026 10:00:00 GMT")
-    }
+    private val apiClient: ApiClient = mockk()
+    private val clock = Clock.fixed(ZonedDateTime.of(2026, 12, 1, 12, 0, 0, 0, BERLIN).toInstant(), BERLIN)
+    private val importer = KitKatClubWebsiteImporter(apiClient, clock)
+    private val url = "https://kitkatclub.org/Community/Eventkalender/api/events.php"
+    private val request = "$url?from=2026-12-01&to=2027-06-01"
 
     @Test
-    fun `imports the week's nights with the page's validators`() =
+    fun `asks for 26 weeks of nights and points each at the calendar page`() =
         runTest {
-            val result = importer.importEvents(sourceUrl)
+            coEvery { apiClient.fetchJson(request) } returns fixtureText("kitkatclub/kitkatclub-events.json")
+
+            val result = importer.importEvents(url)
 
             result.shouldBeInstanceOf<ImportResult.Success>()
-            result.events shouldHaveSize 8
-            result.etag shouldBe "\"abc\""
-            result.lastModified shouldBe "Sun, 04 Oct 2026 10:00:00 GMT"
+            result.events shouldHaveSize 39
+            result.events.first().sourceUrl shouldBe "https://kitkatclub.org/Community/Eventkalender/Events.html#kalender-2026-12"
+            result.etag.shouldBeNull()
         }
 
     @Test
-    fun `returns no events for a page without a programme`() =
+    fun `fails the run when the site answers its error page`() =
         runTest {
-            coEvery { htmlFetcher.fetch(sourceUrl, any(), any()) } returns
-                FetchResult.Success(document = Jsoup.parse("<html><body></body></html>", sourceUrl), etag = null, lastModified = null)
+            coEvery { apiClient.fetchJson(request) } returns """<h2 align="center"><br><br>Sorry - ein Fehler ist aufgetreten :-(</h2>"""
 
-            val result = importer.importEvents(sourceUrl)
-
-            result.shouldBeInstanceOf<ImportResult.Success>()
-            result.events shouldHaveSize 0
+            shouldThrow<IllegalStateException> { importer.importEvents(url) }
         }
 
     @Test
-    fun `the listing is the whole programme`() {
-        importer.listsWholeProgramme shouldBe true
+    fun `the listing is not the whole programme`() {
+        importer.listsWholeProgramme shouldBe false
     }
 }
