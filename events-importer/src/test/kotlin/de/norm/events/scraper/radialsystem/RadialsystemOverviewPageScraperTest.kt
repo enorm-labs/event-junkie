@@ -125,6 +125,16 @@ class RadialsystemOverviewPageScraperTest {
     }
 
     @Test
+    fun `keys each English row's text by the German row's sourceId, reading the English start time`() {
+        val englishUrl = "https://www.radialsystem.de/en/programm/programm/"
+        val english = scraper.descriptions(fixtureDocument("radialsystem/radialsystem-overview-en.html", englishUrl))
+
+        english.keys shouldBe upcoming.map { it.sourceId }.toSet()
+        // On 2026-12-01 the venue had translated 4 of the 18 texts; the others repeat the German.
+        upcoming.count { english[it.sourceId] != it.description } shouldBe 4
+    }
+
+    @Test
     fun `returns nothing for a page without a calendar`() {
         scraper.scrape(Jsoup.parse("<html><body></body></html>", url), url).shouldBeEmpty()
     }

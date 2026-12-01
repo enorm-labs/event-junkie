@@ -283,9 +283,9 @@ it stores the row, and only when the scraper gave no second language. The second
 language. Each half must read as German or English, so a Russian half stays in the whole text. The SO36 and Zig Zag
 scrapers cut their own text first. Their cut reads line breaks or a pointer line that the stored text does not keep.
 
-Twelve importers also read the page in the other language. They store its event text as the publisher's second language:
+Thirteen importers also read the page in the other language. They store its event text as the publisher's second language:
 
-- Bar Tausend and Columbiahalle read the English listing. This adds one request to each run.
+- Bar Tausend, Columbiahalle and Radialsystem read the English listing. This adds one request to each run.
 - Bar jeder Vernunft, TIPI am Kanzleramt and Theater im Delphi read the English page of each production. This adds one request for each
   production.
 - silent green reads the English page of each programme entry. This adds one request for each entry.
@@ -294,7 +294,8 @@ Twelve importers also read the page in the other language. They store its event 
 - ausland reads the German page of each event. This adds one request for each event.
 - HAU1, HAU2 and HAU3 read the German page of each production. This adds one request for each production.
 
-The importer finds the other page through the `hreflang` link of the page that it reads. When that page does not load,
+The importer finds the other page through the `hreflang` link of the page that it reads. Radialsystem links no
+`hreflang` page, so its importer changes `/de/` to `/en/` in the URL. When that page does not load,
 the run keeps the first language and stores no second language. The upsert stores a second text only when the two
 texts read as German and English. Matrix
 Club Berlin is not on this list. Its English pages exist, but their text matches the German closely enough that
