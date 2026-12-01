@@ -521,18 +521,19 @@ runs. `OrphanArtistSweep` does the same for `artist` at 03:30 UTC (#350).
 A festival is one date range across many venues, such as Fête de la Musique or Tag der Clubkultur (#3272). It is not an
 event series. An event belongs to one festival at most, through `event.festival_id` (#3273).
 
-| Field        | Type          | Nullable | Description                                                           | Example                               |
-| ------------ | ------------- | -------- | --------------------------------------------------------------------- | ------------------------------------- |
-| `id`         | `BIGINT` PK   | No       | Generated                                                             | `1`                                   |
-| `slug`       | `TEXT` (UQ)   | No       | `SlugGenerator.slugify(name)`, set by the importer                    | `fete-de-la-musique-2027`             |
-| `name`       | `TEXT`        | No       | The festival's name, with the year                                    | `Fête de la Musique 2027`             |
-| `url`        | `TEXT`        | No       | The festival's own programme page                                     | `https://www.fetedelamusique.de/`     |
-| `first_day`  | `DATE`        | No       | The first day, a Berlin date                                          | `2027-06-21`                          |
-| `last_day`   | `DATE`        | No       | The last day, a Berlin date. A CHECK keeps it on or after `first_day` | `2027-06-21`                          |
-| `notice_de`  | `TEXT`        | No       | One or two sentences for the home page, in German                     | `Musik an hunderten Orten der Stadt.` |
-| `notice_en`  | `TEXT`        | No       | The same notice in English                                            | `Music at hundreds of places.`        |
-| `created_at` | `TIMESTAMPTZ` | No       | Record creation timestamp                                             |                                       |
-| `updated_at` | `TIMESTAMPTZ` | No       | Last modification timestamp                                           |                                       |
+| Field         | Type          | Nullable | Description                                                              | Example                               |
+| ------------- | ------------- | -------- | ------------------------------------------------------------------------ | ------------------------------------- |
+| `id`          | `BIGINT` PK   | No       | Generated                                                                | `1`                                   |
+| `slug`        | `TEXT` (UQ)   | No       | `SlugGenerator.slugify(name)`, set by the importer                       | `fete-de-la-musique-2027`             |
+| `name`        | `TEXT`        | No       | The festival's name, with the year                                       | `Fête de la Musique 2027`             |
+| `url`         | `TEXT`        | No       | The festival's own programme page                                        | `https://www.fetedelamusique.de/`     |
+| `first_day`   | `DATE`        | No       | The first day, a Berlin date                                             | `2027-06-21`                          |
+| `last_day`    | `DATE`        | No       | The last day, a Berlin date. A CHECK keeps it on or after `first_day`    | `2027-06-21`                          |
+| `notice_de`   | `TEXT`        | No       | One or two sentences for the home page, in German                        | `Musik an hunderten Orten der Stadt.` |
+| `notice_en`   | `TEXT`        | No       | The same notice in English                                               | `Music at hundreds of places.`        |
+| `match_terms` | `TEXT[]`      | No       | Whole words of a title that link an event to the festival. Default empty | `{CTM}`                               |
+| `created_at`  | `TIMESTAMPTZ` | No       | Record creation timestamp                                                |                                       |
+| `updated_at`  | `TIMESTAMPTZ` | No       | Last modification timestamp                                              |                                       |
 
 An operator writes the rows on the admin Festivals page, through `/api/admin/festivals`. The BFF reads them for
 `GET /api/festivals/current`. That route returns an array of at most 3 festivals. Each one runs today or starts in the next
@@ -540,8 +541,16 @@ An operator writes the rows on the admin Festivals page, through `/api/admin/fes
 festival matches, the array is empty. The home page shows one notice for each festival in the array.
 
 An operator links an event to a festival in the admin event editor. The link goes through `PUT /api/admin/events/{id}` as
-`festivalId`. A body without the field keeps the link, and `null` clears it. An import never sets or clears the link. The
-admin list shows the count of linked events per festival, and `GET /api/admin/events?festivalId=` lists them. The BFF adds
+`festivalId`. A body without the field keeps the link, and `null` clears it. The admin list shows the count of linked
+events per festival, and `GET /api/admin/events?festivalId=` lists them.
+
+`FestivalLinker` also links an event when the festival's `match_terms` find it. A term must occur as a whole word in the
+title, and case is ignored. The days of the event must meet the days of the festival. The linker runs after each
+successful import, for the events of that source. It also runs after each festival save, for all events. It links only an
+event that has no festival, so a manual link stays. An import never clears a link. When an operator clears the link of an
+event that still matches, the next pass links it again. To keep such an event out, change the terms. When two festivals
+match one event, the festival with the lower `id` wins. A term holds only letters, digits, spaces, `&`, `'` and `-`, so
+that the linker can put it into a Postgres regex as it is. The BFF adds
 `festival` (`slug`, `name`) to every event response, and `GET /api/events?festival=<slug>` lists the linked events.
 
 `scripts/festival-match.sh` proposes the links from the festival's published programme. It matches on venue and date only.

@@ -866,6 +866,7 @@ CREATE TABLE events.festival (
     notice_en text NOT NULL,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
     updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    match_terms text[] DEFAULT '{}'::text[] NOT NULL,
     CONSTRAINT festival_days_ordered CHECK ((last_day >= first_day))
 );
 

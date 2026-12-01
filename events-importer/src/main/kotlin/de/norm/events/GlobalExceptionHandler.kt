@@ -14,6 +14,7 @@ import de.norm.events.event.UnknownPinnedFieldException
 import de.norm.events.festival.DuplicateFestivalSlugException
 import de.norm.events.festival.FestivalNotFoundException
 import de.norm.events.festival.InvalidFestivalDaysException
+import de.norm.events.festival.InvalidFestivalMatchTermException
 import de.norm.events.genretag.GenreTagNotFoundException
 import de.norm.events.importing.EventSourceNotFoundException
 import de.norm.events.importing.InvalidSourceTypeException
@@ -139,9 +140,10 @@ class GlobalExceptionHandler {
 
     /**
      * Handles client input the controller can only judge in full: a source name whose slug is a
-     * reserved API path segment (e.g. "import", "retry"), or a festival whose last day comes before its first.
+     * reserved API path segment (e.g. "import", "retry"), a festival whose last day comes before its first,
+     * or a festival match term the linker cannot use.
      */
-    @ExceptionHandler(ReservedSlugException::class, InvalidFestivalDaysException::class)
+    @ExceptionHandler(ReservedSlugException::class, InvalidFestivalDaysException::class, InvalidFestivalMatchTermException::class)
     fun handleInvalidRequest(ex: RuntimeException): ProblemDetail {
         logger.debug { "Invalid request: ${ex.message}" }
         return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.message ?: "Invalid request")
