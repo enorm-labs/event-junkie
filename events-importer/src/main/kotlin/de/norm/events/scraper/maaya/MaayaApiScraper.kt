@@ -4,6 +4,7 @@ import de.norm.events.event.EventType
 import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.TecPage
+import de.norm.events.scraper.billsMarket
 import de.norm.events.scraper.buildArtistsForEventType
 import de.norm.events.scraper.cleanEventTitle
 import de.norm.events.scraper.detectFree
@@ -29,6 +30,9 @@ import tools.jackson.databind.JsonNode
  * - **Artists are minted only for a concert.** Party titles are series names ("Shattaland with DJ Limitlezz"), and a
  * concert's title is its act. The house's older billing, "CONCERT JIZZLE", also makes a concert of the rest of the title.
  * - **No event names an organizer or a venue**, and `cost` is empty; `website` is the ticket shop.
+ * - **A market is dropped** (EVENT_SCOPE.md §3.2) when [billsMarket] holds for the title or the opening text, the
+ * description's first paragraph: "MAAYA Christmas" names its Creative Market only there (#5812). A party that names
+ * a market in a later paragraph stays.
  */
 class MaayaApiScraper {
     private val logger = KotlinLogging.logger {}
@@ -44,6 +48,11 @@ class MaayaApiScraper {
             logger.warn { "MAAYA event '$slug' has no title, skipping" }
             return null
         }
+        val description = event.tecDescription()
+        if (billsMarket(title) || billsMarket(description?.substringBefore(PARAGRAPH_BREAK).orEmpty())) {
+            logger.info { "Skipping MAAYA event '$slug': a market, out of scope" }
+            return null
+        }
         val concertAct = CONCERT_PREFIX.find(title)?.groupValues?.get(1)
         val categoryType = CATEGORY_TYPES.entries.firstOrNull { (category, _) -> category in categories(event) }?.value
         val eventType = if (concertAct != null) EventType.CONCERT.name else categoryType ?: inferUnmarkedTitleType(title)
@@ -52,7 +61,7 @@ class MaayaApiScraper {
 
         return ScrapedEvent(
             title = title,
-            description = event.tecDescription(),
+            description = description,
             eventType = eventType,
             typeIsFallback = concertAct == null && categoryType == null,
             eventDate = start.toLocalDate(),
@@ -88,5 +97,8 @@ class MaayaApiScraper {
 
         /** The venue's concert billing, "CONCERT JIZZLE" or "Konzert: Agnes Nunes"; the group is the act. */
         val CONCERT_PREFIX = Regex("""^(?:concert|konzert)\s*:?\s+(\S.*)$""", RegexOption.IGNORE_CASE)
+
+        /** The gap [tecDescription] writes between two paragraphs. */
+        const val PARAGRAPH_BREAK = "\n\n"
     }
 }
