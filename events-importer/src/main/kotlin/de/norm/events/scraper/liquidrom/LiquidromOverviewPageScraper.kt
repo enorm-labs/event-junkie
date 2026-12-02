@@ -6,6 +6,7 @@ import de.norm.events.event.EventType
 import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.FOUR_DIGIT_CLOCK
 import de.norm.events.scraper.GERMAN_MONTH_NAMES
+import de.norm.events.scraper.H_MM_CLOCK
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.blankToNull
 import de.norm.events.scraper.cleanEventTitle
@@ -124,7 +125,7 @@ class LiquidromOverviewPageScraper(
         val date = SPECIAL_DATE.find(dateLine)?.let { yearless(it.groupValues[1].toInt(), it.groupValues[2]) }
         val times =
             date?.let {
-                SHOW_TIME
+                H_MM_CLOCK
                     .findAll(dateLine.substringAfter(it.dayOfMonth.toString()))
                     .mapNotNull { m ->
                         clock(m.groupValues[1], m.groupValues[2])
@@ -185,7 +186,6 @@ class LiquidromOverviewPageScraper(
         /** `DI, 27.10. · 19 – 23 UHR`; a minute is printed only where it is not `00`. */
         val SESSION_DATE = Regex("""(\d{1,2})\.(\d{1,2})\.\s*·\s*(\d{1,2})(?::(\d{2}))?\s*[–-]\s*(\d{1,2})(?::(\d{2}))?""")
         val SPECIAL_DATE = Regex("""(\d{1,2})\.\s*(${GERMAN_MONTH_NAMES.joinToString("|")})""", RegexOption.IGNORE_CASE)
-        val SHOW_TIME = Regex("""(\d{1,2}):(\d{2})""")
         val PRESENTER = Regex("""Präsentiert von\s+(.+)""", RegexOption.IGNORE_CASE)
     }
 }

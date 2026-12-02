@@ -5,6 +5,7 @@ import de.norm.events.event.EventType
 import de.norm.events.genretag.isGenreLabel
 import de.norm.events.genretag.normalizeGenre
 import de.norm.events.scraper.EventSource
+import de.norm.events.scraper.H_MM_CLOCK
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.WHITESPACE
@@ -176,7 +177,7 @@ class SchokoladenOverviewPageScraper {
         val timeFirst = LEADING_CLOCK.containsMatchIn(timeText)
         val doors =
             timeBesideLabel(timeText, DOORS_LABEL_FIRST, DOORS_TIME_FIRST, timeFirst)
-                ?: flexTime(HEADER_TIME_PATTERN.find(block.textAt("span.d-none").orEmpty()))
+                ?: flexTime(H_MM_CLOCK.find(block.textAt("span.d-none").orEmpty()))
         val start = timeBesideLabel(timeText, SHOW_LABEL_FIRST, SHOW_TIME_FIRST, timeFirst)
         return doors to start
     }
@@ -412,9 +413,6 @@ class SchokoladenOverviewPageScraper {
 
         /** A Time line that opens with a clock, "19:00 Einlass …", and so writes each time before its label. */
         private val LEADING_CLOCK = Regex("""^\s*\d{1,2}[:.]\d{2}\s*(?:h|uhr)?\s+\p{L}""", RegexOption.IGNORE_CASE)
-
-        /** Header `span.d-none` time ("19:00 Uhr"), used as a doors fallback. */
-        private val HEADER_TIME_PATTERN = Regex("""(\d{1,2}):(\d{2})""")
     }
 }
 
