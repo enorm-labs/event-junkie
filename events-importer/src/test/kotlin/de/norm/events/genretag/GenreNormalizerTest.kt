@@ -150,6 +150,8 @@ class GenreNormalizerTest {
     fun `a mood, a vocal descriptor and a regional umbrella are dropped while the genres beside them survive`() {
         normalizeGenre("Hardwave, Night Drive").shouldContainExactly("Hardwave")
         normalizeGenre("House, Deep House, Tech house, funky vocals").shouldContainExactly("House")
+        normalizeGenre("Techno / Melodic Techno / Deephouse").shouldContainExactlyInAnyOrder("Techno", "House")
+        normalizeGenre("Dubby Deephouse").shouldContainExactly("House")
         normalizeGenre("Afrobeats, Amapiano, Dancehall, HipHop, UK Sounds, Soca")
             .shouldContainExactlyInAnyOrder("Afrobeats", "Amapiano", "Dancehall", "Hip Hop", "Soca")
         normalizeGenre("UK Garage").shouldContainExactly("UK Garage")

@@ -1,6 +1,8 @@
 package de.norm.events.scraper.thewall
 
 import de.norm.events.scraper.fixtureDocument
+import io.kotest.matchers.collections.shouldBeEmpty
+import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.string.shouldNotContain
@@ -21,6 +23,48 @@ class TheWallEventPageScraperTest {
             "Quality comedy from 6:30 -7:30pm at Boxi\n\nJoin us for a night of laughter in Friedrichshain"
         description shouldNotContain "\n\n\n"
         description shouldNotContain "About This Event"
+    }
+
+    // Fast Spontan lists its comedians under a heading, one per paragraph (events 16537, 16538).
+    @Test
+    fun `bills the comedians listed under the heading, up to the empty paragraph`() {
+        val html =
+            """
+            <html><body><div class="card-body"><div class="card-text markdown">
+            <p>In der ersten Hälfte spielen die besten Comedians der berliner Comedyszene Teile ihrer Programme.</p><p><br></p>
+            <p><strong>COMEDIANS</strong></p><p>Rebecca Pap</p><p>Ludwig Benecke</p><p>Ana Lucia</p><p>Christoph Fritz</p><p><br></p>
+            <p>Aufgrund von Krankheiten ist es immer möglich, dass sich das Line-up kurzfristig ändert.</p>
+            </div></div></body></html>
+            """.trimIndent()
+
+        val page = scraper.page(Jsoup.parse(html, url)).shouldNotBeNull()
+
+        page.comedians shouldContainExactly listOf("Rebecca Pap", "Ludwig Benecke", "Ana Lucia", "Christoph Fritz")
+    }
+
+    @Test
+    fun `a sentence after the heading is no comedian`() {
+        val html =
+            """
+            <html><body><div class="card-body"><div class="card-text markdown">
+            <p><strong>Comedians</strong></p><p>Berlin's best international comedians, plus visiting pros.</p>
+            </div></div></body></html>
+            """.trimIndent()
+
+        scraper
+            .page(Jsoup.parse(html, url))
+            .shouldNotBeNull()
+            .comedians
+            .shouldBeEmpty()
+    }
+
+    @Test
+    fun `the fixture page names no comedians`() {
+        scraper
+            .page(fixtureDocument("thewall/thewall-event.html", url))
+            .shouldNotBeNull()
+            .comedians
+            .shouldBeEmpty()
     }
 
     @Test

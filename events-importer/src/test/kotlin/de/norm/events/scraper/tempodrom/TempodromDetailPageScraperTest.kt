@@ -199,6 +199,18 @@ class TempodromDetailPageScraperTest {
         }
     }
 
+    // Sixx Paxx's blurb promises humour beside acrobatics and choreography: a stage show (event 16532).
+    @Test
+    fun `types prose humour beside acrobatics or choreography SHOW`() {
+        listOf(
+            "Freut euch auf Akrobatik und Choreografien. Dazu eine ordentliche Portion Humor.",
+            "Ein Abend mit Choreographien und viel Humor."
+        ).forEach { blurb ->
+            scraper.addComedyType(fallbackRow("Sixx Paxx", "TOYBOYS TOUR 2027/28"), descriptionPage(blurb)).eventType shouldBe "SHOW"
+        }
+        scraper.addComedyType(fallbackRow("Act", "Comedy Tour"), descriptionPage("Akrobatik und Humor.")).eventType shouldBe "COMEDY"
+    }
+
     @Test
     fun `reads no prose cue from a word that only contains one or from the format line`() {
         assertSoftly {

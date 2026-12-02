@@ -157,7 +157,8 @@ class TempodromDetailPageScraper {
      * [event] typed [EventType.COMEDY] when its type is the fallback and the Beschreibung, the title
      * or the format line names comedy. The venue's word wins over the fallback (ADR-039). A comedian
      * the venue bills only in prose ("sein neues Programm", "Mix aus Humor") counts when the
-     * Beschreibung names no music. [event] unchanged otherwise, so a cued type is never overridden.
+     * Beschreibung names no music. Prose humour beside acrobatics or choreography bills a stage show, so that night is
+     * [EventType.SHOW] (Sixx Paxx, event 16532). [event] unchanged otherwise, so a cued type is never overridden.
      */
     fun addComedyType(
         event: ScrapedEvent,
@@ -167,10 +168,12 @@ class TempodromDetailPageScraper {
         val description = description(document)
         val texts = listOfNotNull(event.title, event.subtitle, description)
         val proseComedy = description != null && COMEDY_PROSE_CUE.containsMatchIn(description) && !MUSIC_CUE.containsMatchIn(description)
-        return if (proseComedy || texts.any { COMEDY_CUE.containsMatchIn(it) }) {
-            event.copy(eventType = EventType.COMEDY.name, typeIsFallback = false)
-        } else {
-            event
+        val namedComedy = texts.any { COMEDY_CUE.containsMatchIn(it) }
+        return when {
+            namedComedy -> event.copy(eventType = EventType.COMEDY.name, typeIsFallback = false)
+            proseComedy && SHOW_CUE.containsMatchIn(description) -> event.copy(eventType = EventType.SHOW.name, typeIsFallback = false)
+            proseComedy -> event.copy(eventType = EventType.COMEDY.name, typeIsFallback = false)
+            else -> event
         }
     }
 
@@ -216,6 +219,9 @@ class TempodromDetailPageScraper {
                     """|humor|lach(?:en|er|muskeln|t)(?!\p{L})|witzig|pointe)""",
                 RegexOption.IGNORE_CASE
             )
+
+        /** A word that bills a stage show, which makes a blurb's humour part of the show: "Akrobatik", "Choreografien". */
+        val SHOW_CUE = Regex("""(?<!\p{L})(?:akrobatik|choreogra(?:f|ph)ie[n]?)(?!\p{L})""", RegexOption.IGNORE_CASE)
 
         /** A word that bills music, which keeps a blurb with a joke in it a concert (Passenger's "mit Humor"). */
         val MUSIC_CUE = Regex("""(?<!\p{L})(?:album|songs?|band|konzert|live-?band|single|hits?)(?!\p{L})""", RegexOption.IGNORE_CASE)

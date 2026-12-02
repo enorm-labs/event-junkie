@@ -6,6 +6,7 @@ import de.norm.events.scraper.HttpFetchException
 import de.norm.events.scraper.ImportResult
 import de.norm.events.scraper.fixtureDocument
 import de.norm.events.scraper.stubFetcher
+import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
@@ -63,6 +64,23 @@ class TheWallWebsiteImporterTest {
             // 27 events share 8 descriptions.
             coVerify(exactly = 8) { htmlFetcher.fetchDocument(match { EVENT_PAGE in it }) }
             result.events.forEach { it.description.shouldNotBeNull() shouldContain "\n\nJoin us for a night of laughter" }
+        }
+
+    @Test
+    fun `bills the comedians an event page names on every row that links it`() =
+        runTest {
+            coEvery { htmlFetcher.fetchDocument(match { EVENT_PAGE in it }) } answers {
+                Jsoup.parse(
+                    "<div class=\"card-body\"><div class=\"card-text markdown\"><p>Join us for a night of laughter.</p>" +
+                        "<p><strong>COMEDIANS</strong></p><p>Rebecca Pap</p><p>Ana Lucia</p><p><br></p></div></div>",
+                    firstArg<String>()
+                )
+            }
+
+            val result = importer.importEvents(sourceUrl)
+
+            result.shouldBeInstanceOf<ImportResult.Success>()
+            result.events.forEach { event -> event.artists.map { it.name } shouldContainExactly listOf("Rebecca Pap", "Ana Lucia") }
         }
 
     @Test

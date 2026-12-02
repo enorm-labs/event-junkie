@@ -127,6 +127,7 @@ private val GENRE_FAMILIES: Map<String, GenreFamily> =
         "old-school" to HIP_HOP,
         "new-school" to HIP_HOP,
         "beatbox" to HIP_HOP,
+        "pluggnb" to HIP_HOP,
         // Pop
         "pop" to POP,
         "synthpop" to POP,

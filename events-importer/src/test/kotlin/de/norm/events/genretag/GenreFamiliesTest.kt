@@ -55,6 +55,8 @@ class GenreFamiliesTest {
         genreFamily("melodic") shouldBe GenreFamily.ELECTRONIC
         genreFamily("doom") shouldBe GenreFamily.METAL
         genreFamily("ragtime") shouldBe GenreFamily.JAZZ_BLUES
+        // Gretchen's "Hip Hop, Pluggnb" (event 16529).
+        genreFamily("pluggnb") shouldBe GenreFamily.HIP_HOP
         // The explicit entry is for the bare word only.
         genreFamily("uk-garage") shouldBe GenreFamily.ELECTRONIC
     }
