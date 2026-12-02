@@ -5,6 +5,8 @@ import de.norm.events.scraper.AcceptedLimitation
 import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.LimitedAspect
+import de.norm.events.scraper.ScrapedArtist
+import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.SharedPages
 import de.norm.events.scraper.VenueLimitations
 import org.jsoup.nodes.Document
@@ -21,6 +23,7 @@ import org.springframework.stereotype.Component
  * The JSON-LD description is one run of text, so each event page is read for the same text with its
  * paragraphs (#4778). The dates of one show share their text, so one page is read per distinct text:
  * about ten pages for 27 events. A failed page flags its rows, and the upsert keeps their stored text.
+ * The comedians a page names are billed; the JSON-LD text is part of the key, so each line-up is its own page.
  *
  * @see TheWallEventsPageScraper for the field mapping.
  * @see <a href="https://thewallcomedy.com/venues/thewallcomedy/events/">The Wall Comedy Club events</a>
@@ -31,8 +34,14 @@ class TheWallWebsiteImporter(
 ) : AbstractSinglePageWebsiteImporter(htmlFetcher, "The Wall Comedy Club", TheWallEventsPageScraper()::scrape) {
     override val eventSource: EventSource = EventSource.THE_WALL
     override val maxListingPages: Int = MAX_PAGES
-    override val sharedPages: SharedPages<String> =
-        SharedPages(TheWallEventPageScraper()::description, { text, event -> event.copy(description = text) }, key = { it.description ?: it.sourceUrl })
+    override val sharedPages: SharedPages<TheWallEventPage> =
+        SharedPages(TheWallEventPageScraper()::page, ::withPage, key = { it.description ?: it.sourceUrl })
+
+    /** [event] with the page's paragraphs, billing the comedians the page names. */
+    private fun withPage(
+        page: TheWallEventPage,
+        event: ScrapedEvent
+    ): ScrapedEvent = event.copy(description = page.description, artists = page.comedians.map { ScrapedArtist(it) }.ifEmpty { event.artists })
 
     /** The "Show more" button's partial, or null on the last page. */
     override fun nextListingPage(
@@ -62,7 +71,11 @@ val THE_WALL_LIMITATIONS =
             "reservations run through the club's own Spotagig pages, which the event page is",
             verified = "2026-10-03"
         ),
-        AcceptedLimitation(LimitedAspect.ARTISTS, "the showcases name no comedians, and a headliner appears only in the title", verified = "2026-10-13"),
+        AcceptedLimitation(
+            LimitedAspect.ARTISTS,
+            "most showcases name no comedians, and a headliner appears only in the title",
+            verified = "2026-12-02"
+        ),
         AcceptedLimitation(
             LimitedAspect.PROMOTERS,
             "the club produces most shows itself, and only a guest producer is named apart from it",

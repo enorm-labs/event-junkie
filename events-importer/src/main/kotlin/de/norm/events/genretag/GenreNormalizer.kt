@@ -120,6 +120,8 @@ internal val GENRE_SYNONYMS: Map<String, String> =
         "melodischerhouse" to "House",
         "organichouse" to "House",
         "organischerhouse" to "House",
+        // The glued spelling, so KitKat's "Deephouse" and Liquidrom's "Dubby Deephouse" land where "Deep House" does (event 16484).
+        "deephouse" to "House",
         "ambient" to "Ambient",
         // Word-level, so a note such as "experimental singer, composer" gives the night a genre (#3583).
         "experimental" to "Experimental",

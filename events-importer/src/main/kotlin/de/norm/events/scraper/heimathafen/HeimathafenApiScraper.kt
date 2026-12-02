@@ -16,7 +16,7 @@ import de.norm.events.scraper.blankToNull
 import de.norm.events.scraper.buildArtistsForEventType
 import de.norm.events.scraper.cleanEventTitle
 import de.norm.events.scraper.dateOrNull
-import de.norm.events.scraper.descriptionTextOf
+import de.norm.events.scraper.descriptionText
 import de.norm.events.scraper.flatMapSkippingFailures
 import de.norm.events.scraper.isBoxOfficeLabel
 import de.norm.events.scraper.labelledClock
@@ -33,6 +33,20 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+
+/** The read-more plugin's toggle button inside a post's content. */
+private const val READ_MORE_TOGGLE = "button.read-link"
+
+/**
+ * A post's content as description text, without the "Mehr anzeigen" button a read-more plugin puts before a hidden
+ * English half (event 10849). The button's label would otherwise open the English text.
+ */
+private fun contentText(html: String): String? =
+    Jsoup
+        .parseBodyFragment(html)
+        .body()
+        .apply { select(READ_MORE_TOGGLE).remove() }
+        .descriptionText()
 
 /**
  * Pure parser for Heimathafen Neukölln's event data from its WordPress REST API
@@ -110,7 +124,7 @@ class HeimathafenApiScraper(
         val genre = resolveGenre(classes)
         val subtitle = post.wpRendered("excerpt")?.let(::htmlToText)
         val (presale, boxOffice, priceNote) = parsePrices(acf.path("event_prices"))
-        val description = post.wpRendered("content")?.let(::descriptionTextOf)
+        val description = post.wpRendered("content")?.let(::contentText)
 
         val shared =
             SharedPostFields(

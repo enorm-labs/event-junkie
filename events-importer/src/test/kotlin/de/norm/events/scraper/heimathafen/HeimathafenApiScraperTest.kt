@@ -4,6 +4,7 @@ import de.norm.events.event.ArtistRole
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.fixtureText
+import de.norm.events.scraper.splitBilingualDescription
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.collections.shouldHaveSize
@@ -13,6 +14,7 @@ import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
+import io.kotest.matchers.string.shouldNotContain
 import io.kotest.matchers.string.shouldStartWith
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
@@ -204,6 +206,32 @@ class HeimathafenApiScraperTest {
         // The page holds 100 posts spanning years of archive; only these performances are still to come.
         page.events shouldHaveSize 67
         page.events.none { it.eventDate.isBefore(LocalDate.of(2026, 8, 1)) } shouldBe true
+    }
+
+    // The read-more plugin hides the English half behind a button whose label opened the English text (event 10849).
+    @Test
+    fun `drops the read-more button before the hidden English half`() {
+        val content =
+            "<p>Der Chor singt Werke von Künstler*innen in eigenen drei- und vierstimmigen Arrangements, ganz ohne Noten. " +
+                "Freut euch auf einen Support Act, den wir euch noch nicht verraten!</p>" +
+                "<p><strong>ENGLISH Version:</strong></p>" +
+                "<div class='rmwr-wrapper'><button type='button' class='read-link'><span class='rmwr-text'>Mehr anzeigen</span></button>" +
+                "<div class='read_div' style='display: none;'>We sing songs in our own three- and four-part arrangements, all without sheet music. " +
+                "And look forward to a surprise act joining us as our special guest for the evening!</div></div>"
+        val event =
+            scraper
+                .scrape(
+                    """
+                    [{"id":95,"link":"https://heimathafen-neukoelln.de/events/z/","title":{"rendered":"CHOR"},
+                      "excerpt":{"rendered":""},"content":{"rendered":"$content"},"class_list":["events_cat-musik"],
+                      "featured_images":{},"acf":{"event_performances":[{"performance_date_time":"11/04/2026 8:00 p.m."}]}}]
+                    """.trimIndent()
+                ).events
+                .single()
+
+        val description = event.description.shouldNotBeNull()
+        description shouldNotContain "Mehr anzeigen"
+        splitBilingualDescription(description).shouldNotBeNull().alt shouldStartWith "We sing songs"
     }
 
     @Test
