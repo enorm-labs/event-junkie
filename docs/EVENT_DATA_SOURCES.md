@@ -127,7 +127,7 @@ schema change.
 | KØPI                             | https://koepi137.net/                                                    | Club         | radar group API; bill read from the description                     |
 | Kreuzwerk                        | https://kreuzwerk.club/events                                            | Techno Club  | Ritter Butzke parsers; title, blurb on event page                   |
 | Kühlspot Social Club             | https://kuehlspot.com/                                                   | Other        | Elementor one-pager; line-up as Name – instrument                   |
-| Kulturhaus Insel Berlin          | https://www.inselberlin.de/                                              | Concert Hall | Gatsby static-query JSON; times in the blurb                        |
+| Kulturhaus Insel Berlin          | https://www.inselberlin.de/                                              | Concert Hall | Gatsby static-query JSON, then each night's page-data for its blurb |
 | Kulturhaus Peter Edel            | https://www.peteredel.de/events/                                         | Concert Hall | Umbraco grid; month heading carries the year                        |
 | Kulturhaus Spandau               | https://kulturhaus-spandau.de/programm/                                  | Other        | Theme REST API; house rooms only, not the Zitadelle                 |
 | LabSaal                          | https://labsaal.de/events/                                               | Other        | MEC iCal + event pages; no groups, courses or workshops             |

@@ -40,15 +40,16 @@ internal suspend fun withEventPages(
 }
 
 /**
- * [event]'s own page read by [parse], or null when the fetch or the parse fails or [parse] returns null.
+ * [event]'s own page, fetched by [fetch] and read by [parse], or null when either fails or [parse] returns null.
+ * [fetch] gives a parsed page or a raw body, as the venue publishes it.
  * A failure logs one `WARN` with the page URL and the event's source id. Use it only where a parsed
  * page can still drop the row; [withEventPageOrFlagged] covers every other case.
  */
 @Suppress("TooGenericExceptionCaught") // Intentional: one broken event page must not fail the whole import
-suspend fun <T : Any> readEventPage(
-    fetch: DocumentFetch,
+suspend fun <S : Any, T : Any> readEventPage(
+    fetch: suspend (String) -> S,
     event: ScrapedEvent,
-    parse: (Document) -> T?
+    parse: (S) -> T?
 ): T? =
     try {
         val document = fetch(event.sourceUrl)

@@ -1,0 +1,19 @@
+{
+  "componentChunkName": "component---src-templates-event-js",
+  "path": "/kultur/05-12-2026-dead-phoenix-berlin",
+  "result": {
+    "data": {
+      "datoCmsEvent": {
+        "name": "!!SOLD OUT!! Dead Phoenix - BERLIN",
+        "time": "2026-12-05T19:00:00+01:00",
+        "wholeDay": false,
+        "description": "<p><strong>DIE SHOW IST BEREITS AUSVERKAUFT!</strong></p>\n<p>Freitag 05.12.2026<br><strong>Dead Phoenix</strong><br>Einlass 19.00 Uhr<br>Beginn 20.00 Uhr<br><br><span>Dead Phoenix feiern ihren Jahresabschluss mit zwei lokalen Supports!</span></p>",
+        "image": {
+          "fluid": {
+            "src": "https://www.datocms-assets.com/11551/1777714183-684422950_1533093502149085_8034211418749349239_n.jpg?auto=compress%2Cformat&fm=jpg"
+          }
+        }
+      }
+    }
+  }
+}

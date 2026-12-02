@@ -31,6 +31,7 @@ import io.github.oshai.kotlinlogging.KotlinLogging
 import org.jsoup.Jsoup
 import tools.jackson.databind.JsonNode
 import java.time.Clock
+import java.time.LocalDate
 import java.time.LocalTime
 
 /**
@@ -40,8 +41,9 @@ import java.time.LocalTime
  * reads the candidates from the page's `staticQueryHashes` and hands each here, and [scrape]
  * returns `null` for one that is not the events artefact.
  *
- * Each node carries a `name`, an offset-stamped `time`, a `wholeDay` flag, an HTML `description`
- * and a DatoCMS image. Three properties shape the parsing: the artefact holds the whole archive,
+ * Each node carries a `name`, an offset-stamped `time`, a `wholeDay` flag, a `slug` and a DatoCMS
+ * `coverImage`. The HTML `description` is on the event's own page (#5849): [InselWebsiteImporter]
+ * reads it there and merges it in with [InselEventNode.withPage]. Three properties shape the parsing: the artefact holds the whole archive,
  * so past dates are dropped here; the CMS `eventType` field is not a category (every current
  * event has its own name copied into it), so it is read only for the closed-function marker
  * ([isClosedFunction]); and `time` is the first time of the evening, the doors time where the
@@ -87,10 +89,10 @@ class InselApiScraper(
     private val logger = KotlinLogging.logger {}
 
     /**
-     * Parses every upcoming event from a static-query artefact.
+     * Parses every upcoming event from a static-query artefact alone, with no event page read.
      *
      * @param json the raw body of one `/page-data/sq/d/<hash>.json` artefact.
-     * @param sourceUrl the programme page, stored on every event; Insel has no per-event pages.
+     * @param sourceUrl the page stored on every event.
      * @return upcoming [ScrapedEvent]s in listing order; empty when this is the events artefact
      * with nothing upcoming; `null` when it is a different static query, so the caller tries the
      * next candidate.
@@ -98,29 +100,59 @@ class InselApiScraper(
     fun scrape(
         json: String,
         sourceUrl: String
-    ): List<ScrapedEvent>? {
+    ): List<ScrapedEvent>? = listing(json)?.mapNotNull { event(it, sourceUrl) }?.let(::upcoming)
+
+    /**
+     * The artefact's entries from yesterday on, or `null` when it is a different query. The archive
+     * goes back years, so the older ones are dropped before any event page is read; yesterday stays
+     * for [upcoming]'s grace night.
+     */
+    internal fun listing(json: String): List<InselEventNode>? {
         val nodes = eventNodes(json) ?: return null
-
-        val events =
-            nodes.parseListing(logger, "Insel event") { edge ->
-                parseEvent(SCRAPER_JSON.treeToValue(edge.path("node"), InselEventNode::class.java), sourceUrl)
+        val since = LocalDate.now(clock).minusDays(1)
+        return nodes
+            .parseListing(logger, "Insel event") { edge -> SCRAPER_JSON.treeToValue(edge.path("node"), InselEventNode::class.java) }
+            .filterNot { node ->
+                node.time
+                    .parseOffsetToBerlin()
+                    ?.toLocalDate()
+                    ?.isBefore(since) == true
             }
+    }
 
-        return events.dropPastEvents(clock) { dropped ->
+    /** One entry as an event whose [ScrapedEvent.sourceUrl] is [sourceUrl], or null when it is skipped. */
+    internal fun event(
+        node: InselEventNode,
+        sourceUrl: String
+    ): ScrapedEvent? = parseEvent(node, sourceUrl)
+
+    /** [events] without the ones that are over. */
+    fun upcoming(events: List<ScrapedEvent>): List<ScrapedEvent> =
+        events.dropPastEvents(clock) { dropped ->
             logger.info { "Dropped $dropped past event(s) from the Insel archive" }
         }
+
+    /**
+     * The description and image from one event page's page-data, `result.data.datoCmsEvent`; null
+     * when the body is not that page. A page with no text yields a null description.
+     */
+    internal fun eventPage(json: String): InselEventPage? {
+        val root = SCRAPER_JSON.readTreeOrNull(json, logger) { "Failed to parse an Insel event page" } ?: return null
+        val event = root.path("result").path("data").path(EVENT_PAGE_QUERY)
+        if (!event.isObject || !event.has("name")) return null
+        return SCRAPER_JSON.treeToValue(event, InselEventPage::class.java)
     }
 
     /**
      * The artefact's `data.allDatoCmsEvent.edges`, or `null` when this is a different query. A
-     * sibling query publishes the same collection projected to a bare date and category, so the
-     * array is accepted only once its first node carries a `name`.
+     * sibling query publishes the same collection projected to a name, a time and a category, so
+     * the array is accepted only once its first node carries a `name` and a `slug` or a `description`.
      */
     private fun eventNodes(json: String): JsonNode? {
         val root = SCRAPER_JSON.readTreeOrNull(json, logger) { "Failed to parse an Insel static-query artefact" } ?: return null
         val edges = root.path("data").path(EVENTS_QUERY).path("edges")
         if (!edges.isArray) return null
-        return edges.takeIf { it.isEmpty || it.first().path("node").has("name") }
+        return edges.takeIf { it.isEmpty || it.first().path("node").let { node -> node.has("name") && (node.has("slug") || node.has("description")) } }
     }
 
     private fun parseEvent(
@@ -162,7 +194,7 @@ class InselApiScraper(
             doorsTime = doors,
             startTime = startTime,
             imageUrl =
-                node.image
+                (node.image ?: node.coverImage)
                     ?.fluid
                     ?.src
                     .blankToNull()
@@ -244,6 +276,9 @@ class InselApiScraper(
     private companion object {
         /** The DatoCMS GraphQL collection holding the programme. */
         const val EVENTS_QUERY = "allDatoCmsEvent"
+
+        /** The DatoCMS GraphQL record holding one event on its own page. */
+        const val EVENT_PAGE_QUERY = "datoCmsEvent"
 
         /** The `•` the venue separates a title's act, city and format with. */
         const val BULLET_SEPARATOR = '•'
@@ -469,8 +504,10 @@ private fun ticketUrl(html: String?): String? {
  * One event in `allDatoCmsEvent.edges[].node`, mapped by Jackson; only the populated fields,
  * every one nullable, validated in [InselApiScraper].
  */
-private data class InselEventNode(
+internal data class InselEventNode(
     val name: String? = null,
+    /** The CMS slug, the tail of the event page's path after its `dd-MM-yyyy-` date. */
+    val slug: String? = null,
     /** ISO 8601 datetime with the venue's own UTC offset, e.g. `2026-08-09T16:00:00+02:00`. */
     val time: String? = null,
     /** True for an all-day entry, which carries no meaningful clock time. */
@@ -479,19 +516,30 @@ private data class InselEventNode(
     val description: String? = null,
     /** Once the venue's category field, now filled with the event's own name; read only for the closed-function marker. */
     val eventType: InselEventTypeNode? = null,
+    val image: InselImage? = null,
+    /** The listing's poster, which replaced `image` there. */
+    val coverImage: InselImage? = null
+) {
+    /** This entry with the description and image its event page carries. */
+    fun withPage(page: InselEventPage): InselEventNode = copy(description = page.description, image = page.image ?: image)
+}
+
+/** `result.data.datoCmsEvent` of one event page: the fields the listing no longer carries. */
+internal data class InselEventPage(
+    val description: String? = null,
     val image: InselImage? = null
 )
 
-private data class InselEventTypeNode(
+internal data class InselEventTypeNode(
     val eventType: String? = null
 )
 
 /** The DatoCMS image reference; only the CDN [InselImageFluid.src] is used. */
-private data class InselImage(
+internal data class InselImage(
     val fluid: InselImageFluid? = null
 )
 
-private data class InselImageFluid(
+internal data class InselImageFluid(
     /** Absolute DatoCMS CDN URL of the poster image. */
     val src: String? = null
 )
