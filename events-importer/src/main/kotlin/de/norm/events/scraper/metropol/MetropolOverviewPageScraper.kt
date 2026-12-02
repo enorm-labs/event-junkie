@@ -4,6 +4,7 @@ import de.norm.events.event.ArtistRole
 import de.norm.events.event.EventStatus
 import de.norm.events.event.EventType
 import de.norm.events.scraper.EventSource
+import de.norm.events.scraper.H_MM_CLOCK
 import de.norm.events.scraper.ISO_DATE_LENGTH
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
@@ -162,17 +163,11 @@ internal fun buildMetropolArtists(
  * midnight; the latest listed start is a party's 23:00.
  */
 internal fun parseMetropolTime(text: String?): LocalTime? =
-    TIME_PATTERN.find(text.orEmpty())?.let { match ->
+    H_MM_CLOCK.find(text.orEmpty())?.let { match ->
         val hour = match.groupValues[1].toInt()
         val minute = match.groupValues[2].toInt()
         if (hour == 0 && minute == 0) null else runCatching { LocalTime.of(hour, minute) }.getOrNull()
     }
-
-/**
- * An `H:mm` / `HH:mm` time anywhere in a fragment, tolerating the single-digit hour of the
- * `0:00` placeholder (which the shared `HH:mm` formatter would reject).
- */
-private val TIME_PATTERN = Regex("""(\d{1,2}):(\d{2})""")
 
 /** The categories of a sport fixture; the site lists `Boxing` today. */
 private val SPORT_CATEGORIES = setOf("boxing", "boxen", "sport")

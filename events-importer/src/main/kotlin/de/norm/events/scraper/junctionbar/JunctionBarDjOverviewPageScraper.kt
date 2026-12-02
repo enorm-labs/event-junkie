@@ -4,6 +4,7 @@ import de.norm.events.common.BERLIN
 import de.norm.events.event.ArtistRole
 import de.norm.events.event.EventType
 import de.norm.events.scraper.EventSource
+import de.norm.events.scraper.H_MM_CLOCK
 import de.norm.events.scraper.NUMERIC_DAY_MONTH
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
@@ -126,7 +127,7 @@ class JunctionBarDjOverviewPageScraper(
      * keeps a 23:59 start running past midnight.
      */
     private fun parseStartTime(dateBar: Element): LocalTime? {
-        val match = TIME_PATTERN.find(dateBar.text()) ?: return null
+        val match = H_MM_CLOCK.find(dateBar.text()) ?: return null
         val (hour, minute) = match.destructured
         return if (hour.toInt() >= HOURS_PER_DAY) {
             END_OF_NIGHT_DATE
@@ -136,9 +137,6 @@ class JunctionBarDjOverviewPageScraper(
     }
 
     companion object {
-        /** The `HH:mm` start time in a date bar (e.g. "24:00", "23:00"). */
-        private val TIME_PATTERN = Regex("""(\d{1,2}):(\d{2})""")
-
         /** An English weekday abbreviation (mon–sun) in a date bar. */
         private val WEEKDAY_PATTERN = Regex("""\b(mon|tue|wed|thu|fri|sat|sun)\b""", RegexOption.IGNORE_CASE)
 

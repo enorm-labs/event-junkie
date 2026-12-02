@@ -6,6 +6,7 @@ import de.norm.events.genretag.isGenreLabel
 import de.norm.events.genretag.normalizeGenre
 import de.norm.events.scraper.DOORS_LABELS
 import de.norm.events.scraper.EventSource
+import de.norm.events.scraper.H_MM_CLOCK
 import de.norm.events.scraper.LINE_UP_WORD
 import de.norm.events.scraper.START_LABELS
 import de.norm.events.scraper.ScrapedArtist
@@ -216,7 +217,7 @@ class ClashOverviewPageScraper {
     }
 
     private fun isDjNameLine(line: String): Boolean =
-        line.length <= MAX_DJ_LINE_LENGTH && STYLE_SEPARATOR !in line && euroAmounts(line).isEmpty() && !TIME_PATTERN.containsMatchIn(line)
+        line.length <= MAX_DJ_LINE_LENGTH && STYLE_SEPARATOR !in line && euroAmounts(line).isEmpty() && !H_MM_CLOCK.containsMatchIn(line)
 
     /** Whether [subtitle] carries a lineup marker (a "Live:"/"DJ:" label or a `/`/`+` act separator). */
     private fun looksLikeLineup(subtitle: String): Boolean = LINEUP_LABEL_PREFIX.containsMatchIn(subtitle) || subtitle.contains('/') || subtitle.contains('+')
@@ -227,7 +228,7 @@ class ClashOverviewPageScraper {
      * by regex and built directly.
      */
     private fun parseClashTime(text: String?): LocalTime? {
-        val match = text?.let { TIME_PATTERN.find(it) } ?: return null
+        val match = text?.let { H_MM_CLOCK.find(it) } ?: return null
         return try {
             LocalTime.of(match.groupValues[1].toInt(), match.groupValues[2].toInt())
         } catch (_: DateTimeException) {
@@ -246,9 +247,6 @@ class ClashOverviewPageScraper {
 
         /** A trailing parenthetical naming the members of a duo or crew. */
         private val MEMBERS_NOTE = Regex("""\s*\([^()]*\)\s*$""")
-
-        /** An `H:mm` / `HH:mm` clock time from the meta line's "<weekday> <time>" text. */
-        private val TIME_PATTERN = Regex("""(\d{1,2}):(\d{2})""")
 
         private val BARE_AMOUNT = Regex("""\s*(?:€\s*\d+(?:[.,]\d{1,2})?|\d+(?:[.,]\d{1,2}|,-)?\s*(?:€|eur(?:o|os)?))\s*""", RegexOption.IGNORE_CASE)
 

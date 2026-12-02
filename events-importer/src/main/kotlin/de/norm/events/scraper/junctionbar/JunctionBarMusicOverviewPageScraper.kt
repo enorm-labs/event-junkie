@@ -3,6 +3,7 @@ package de.norm.events.scraper.junctionbar
 import de.norm.events.event.ArtistRole
 import de.norm.events.event.EventType
 import de.norm.events.scraper.EventSource
+import de.norm.events.scraper.H_MM_CLOCK
 import de.norm.events.scraper.NUMERIC_DAY_MONTH
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
@@ -200,7 +201,7 @@ class JunctionBarMusicOverviewPageScraper {
         eventDate: LocalDate
     ): LocalTime {
         val explicit =
-            TIME_PATTERN.find(dateBar.text())?.let { m ->
+            H_MM_CLOCK.find(dateBar.text())?.let { m ->
                 val (h, min) = m.destructured
                 runCatching { LocalTime.of(h.toInt(), min.toInt()) }.getOrNull()
             }
@@ -256,9 +257,6 @@ class JunctionBarMusicOverviewPageScraper {
     }
 
     companion object {
-        /** An explicit `HH:mm` show time in a date bar (e.g. the "---- 20:30 ----" override). */
-        private val TIME_PATTERN = Regex("""(\d{1,2}):(\d{2})""")
-
         /** The `MM_YYYY` month folder in a program URL, capturing the four-digit year. */
         private val YEAR_IN_URL = Regex("""/\d{2}_(\d{4})/""")
 
