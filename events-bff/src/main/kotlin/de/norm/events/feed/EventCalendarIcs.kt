@@ -3,8 +3,8 @@ package de.norm.events.feed
 import de.norm.events.common.BERLIN
 import de.norm.events.common.Site
 import de.norm.events.event.CalendarEvent
+import de.norm.events.event.EventCoreResponse
 import de.norm.events.event.EventStatus
-import de.norm.events.event.EventSummaryResponse
 import de.norm.events.event.EventType
 import java.time.Instant
 import java.time.LocalDate
@@ -95,7 +95,7 @@ object EventCalendarIcs {
         locale: String,
         event: CalendarEvent
     ): List<String> {
-        val summary = event.summary
+        val summary = event.summary.core
         val span = spanOf(summary)
         val url = "${Site.URL}/$locale/events/${summary.slug}"
         val description =
@@ -151,7 +151,7 @@ object EventCalendarIcs {
      * with no end gets the type's default duration, marked as an estimate. A span of days with no end
      * time is whole days, and so is an event with no time.
      */
-    private fun spanOf(event: EventSummaryResponse): Span {
+    private fun spanOf(event: EventCoreResponse): Span {
         val stated = event.startTime ?: event.doorsTime
         val start = stated ?: event.assumedStartTime
         val endDate = event.endDate
@@ -201,7 +201,7 @@ object EventCalendarIcs {
      */
     private fun location(
         locale: String,
-        event: EventSummaryResponse,
+        event: EventCoreResponse,
         room: String?
     ): String? {
         val movedFrom = MOVED_FROM.getValue(locale).replace(VENUE, event.venue.name)
@@ -219,7 +219,7 @@ object EventCalendarIcs {
     /** The line the event page shows above its text, for a postponed or relocated event. */
     private fun statusNote(
         locale: String,
-        event: EventSummaryResponse
+        event: EventCoreResponse
     ): String? =
         when {
             event.status == EventStatus.POSTPONED -> POSTPONED_NOTE.getValue(locale)
@@ -267,4 +267,4 @@ object EventCalendarIcs {
 }
 
 /** The house a relocated event moved to: the venue we list under its own name, else the note's text. */
-private fun EventSummaryResponse.movedToName(): String? = (movedTo?.venueName ?: relocatedTo)?.takeIf { status == EventStatus.RELOCATED && it.isNotBlank() }
+private fun EventCoreResponse.movedToName(): String? = (movedTo?.venueName ?: relocatedTo)?.takeIf { status == EventStatus.RELOCATED && it.isNotBlank() }

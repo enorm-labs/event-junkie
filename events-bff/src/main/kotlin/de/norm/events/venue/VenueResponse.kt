@@ -1,5 +1,6 @@
 package de.norm.events.venue
 
+import com.fasterxml.jackson.annotation.JsonUnwrapped
 import de.norm.events.common.IMAGE_ATTRIBUTION_DESCRIPTION
 import de.norm.events.common.IMAGE_ATTRIBUTION_EXAMPLE
 import de.norm.events.common.IMAGE_LICENCE_ID_DESCRIPTION
@@ -16,7 +17,8 @@ import java.math.BigDecimal
 import java.time.LocalDate
 
 /**
- * Compact venue representation embedded in event responses.
+ * Compact venue representation embedded in event responses. The venue list item and the venue detail hold one and flatten it on the
+ * wire, so a field added here reaches all three (#5860).
  */
 @Schema(description = "Compact venue summary")
 data class VenueSummaryResponse(
@@ -86,36 +88,8 @@ data class VenueSummaryResponse(
  */
 @Schema(description = "Venue on the venue list")
 data class VenueListItemResponse(
-    @Schema(description = ID_DESCRIPTION, example = "42")
-    val id: Long,
-    @Schema(description = SLUG_DESCRIPTION, example = "astra-kulturhaus")
-    val slug: String,
-    @Schema(description = NAME_DESCRIPTION, example = "Astra Kulturhaus")
-    val name: String,
-    @Schema(description = CITY_DESCRIPTION, example = "Berlin")
-    val city: String,
-    @Schema(description = ADDRESS_DESCRIPTION, example = "Revaler Str. 99")
-    val address: String?,
-    @Schema(description = DISTRICT_DESCRIPTION, example = "kreuzberg")
-    val district: String?,
-    @Schema(description = LATITUDE_DESCRIPTION, example = "52.507242")
-    val latitude: BigDecimal?,
-    @Schema(description = LONGITUDE_DESCRIPTION, example = "13.451803")
-    val longitude: BigDecimal?,
-    @Schema(description = IMAGE_URL_DESCRIPTION)
-    val imageUrl: String?,
-    @Schema(description = IMAGE_ATTRIBUTION_DESCRIPTION, example = IMAGE_ATTRIBUTION_EXAMPLE)
-    val imageAttribution: String?,
-    @Schema(description = IMAGE_LICENCE_ID_DESCRIPTION, example = IMAGE_LICENCE_ID_EXAMPLE)
-    val imageLicenceId: String?,
-    @Schema(description = IMAGE_SOURCE_URL_DESCRIPTION, example = IMAGE_SOURCE_URL_EXAMPLE)
-    val imageSourceUrl: String?,
-    @Schema(description = IMAGE_SOURCES_DESCRIPTION)
-    val imageSources: List<ImageSourceResponse>,
-    @Schema(description = INTRINSIC_WIDTH_DESCRIPTION, example = "1200")
-    val intrinsicWidth: Int?,
-    @Schema(description = INTRINSIC_HEIGHT_DESCRIPTION, example = "630")
-    val intrinsicHeight: Int?,
+    @get:JsonUnwrapped
+    val summary: VenueSummaryResponse,
     @Schema(description = "Events from today on at this venue", example = "220")
     val upcomingEventCount: Int,
     @Schema(
@@ -125,8 +99,6 @@ data class VenueListItemResponse(
     val upcomingNext30DaysCount: Int,
     @Schema(description = VENUE_TYPES_DESCRIPTION, example = "[\"live-venue\", \"club\"]")
     val venueTypes: List<String>,
-    @Schema(description = CAPACITY_DESCRIPTION, example = "1500")
-    val capacity: Int?,
     @Schema(description = PROGRAMME_FAMILIES_DESCRIPTION, example = "[\"rock\", \"punk\"]")
     val programmeFamilies: List<String>,
     @Schema(description = PROGRAMME_EVENT_TYPES_DESCRIPTION, example = "[\"CONCERT\", \"PARTY\"]")
@@ -146,25 +118,10 @@ data class VenueListItemResponse(
             characterTags: List<String>
         ): VenueListItemResponse =
             VenueListItemResponse(
-                id = entity.requiredId(),
-                slug = entity.slug,
-                name = entity.name,
-                city = entity.city,
-                address = entity.address,
-                district = entity.district,
-                latitude = entity.latitude,
-                longitude = entity.longitude,
-                imageUrl = image.url,
-                imageAttribution = entity.imageAttribution,
-                imageLicenceId = entity.imageLicenceId,
-                imageSourceUrl = entity.imageSourceUrl,
-                imageSources = image.sources,
-                intrinsicWidth = image.intrinsicWidth,
-                intrinsicHeight = image.intrinsicHeight,
+                summary = VenueSummaryResponse.fromEntity(entity, image),
                 upcomingEventCount = row.upcomingEventCount,
                 upcomingNext30DaysCount = row.upcomingNext30DaysCount,
                 venueTypes = entity.venueTypes,
-                capacity = entity.capacity,
                 programmeFamilies = entity.programmeFamilies,
                 programmeEventTypes = entity.programmeEventTypes,
                 characterTags = characterTags,
@@ -182,24 +139,10 @@ data class VenueListItemResponse(
  */
 @Schema(description = "Full venue detail")
 data class VenueDetailResponse(
-    @Schema(description = ID_DESCRIPTION, example = "42")
-    val id: Long,
-    @Schema(description = SLUG_DESCRIPTION, example = "astra-kulturhaus")
-    val slug: String,
-    @Schema(description = NAME_DESCRIPTION, example = "Astra Kulturhaus")
-    val name: String,
-    @Schema(description = ADDRESS_DESCRIPTION, example = "Revaler Str. 99")
-    val address: String?,
-    @Schema(description = CITY_DESCRIPTION, example = "Berlin")
-    val city: String,
+    @get:JsonUnwrapped
+    val summary: VenueSummaryResponse,
     @Schema(description = "Postal code of the venue's address", example = "10245")
     val postalCode: String?,
-    @Schema(description = DISTRICT_DESCRIPTION, example = "kreuzberg")
-    val district: String?,
-    @Schema(description = LATITUDE_DESCRIPTION, example = "52.507242")
-    val latitude: BigDecimal?,
-    @Schema(description = LONGITUDE_DESCRIPTION, example = "13.451803")
-    val longitude: BigDecimal?,
     @Schema(description = "URL of the venue's official website")
     val websiteUrl: String?,
     @Schema(
@@ -212,20 +155,6 @@ data class VenueDetailResponse(
         example = "https://www.facebook.com/astrakulturhaus/"
     )
     val facebookUrl: String?,
-    @Schema(description = IMAGE_URL_DESCRIPTION)
-    val imageUrl: String?,
-    @Schema(description = IMAGE_ATTRIBUTION_DESCRIPTION, example = IMAGE_ATTRIBUTION_EXAMPLE)
-    val imageAttribution: String?,
-    @Schema(description = IMAGE_LICENCE_ID_DESCRIPTION, example = IMAGE_LICENCE_ID_EXAMPLE)
-    val imageLicenceId: String?,
-    @Schema(description = IMAGE_SOURCE_URL_DESCRIPTION, example = IMAGE_SOURCE_URL_EXAMPLE)
-    val imageSourceUrl: String?,
-    @Schema(description = IMAGE_SOURCES_DESCRIPTION)
-    val imageSources: List<ImageSourceResponse>,
-    @Schema(description = INTRINSIC_WIDTH_DESCRIPTION, example = "1200")
-    val intrinsicWidth: Int?,
-    @Schema(description = INTRINSIC_HEIGHT_DESCRIPTION, example = "630")
-    val intrinsicHeight: Int?,
     @Schema(description = "Short prose description of the venue")
     val description: String?,
     @Schema(description = "Language of `description`: `de` or `en`. Null when the language is unknown.", example = "en")
@@ -241,8 +170,6 @@ data class VenueDetailResponse(
     val descriptionAltLanguage: String?,
     @Schema(description = VENUE_TYPES_DESCRIPTION, example = "[\"live-venue\", \"club\"]")
     val venueTypes: List<String>,
-    @Schema(description = CAPACITY_DESCRIPTION, example = "1500")
-    val capacity: Int?,
     @Schema(description = PROGRAMME_FAMILIES_DESCRIPTION, example = "[\"rock\", \"punk\"]")
     val programmeFamilies: List<String>,
     @Schema(description = PROGRAMME_EVENT_TYPES_DESCRIPTION, example = "[\"CONCERT\", \"PARTY\"]")
@@ -272,31 +199,16 @@ data class VenueDetailResponse(
             nearbyStops: List<NearbyStopResponse> = emptyList()
         ): VenueDetailResponse =
             VenueDetailResponse(
-                id = entity.requiredId(),
-                slug = entity.slug,
-                name = entity.name,
-                address = entity.address,
-                city = entity.city,
+                summary = VenueSummaryResponse.fromEntity(entity, image),
                 postalCode = entity.postalCode,
-                district = entity.district,
-                latitude = entity.latitude,
-                longitude = entity.longitude,
                 websiteUrl = entity.websiteUrl,
                 instagramUrl = entity.instagramUrl,
                 facebookUrl = entity.facebookUrl,
-                imageUrl = image.url,
-                imageAttribution = entity.imageAttribution,
-                imageLicenceId = entity.imageLicenceId,
-                imageSourceUrl = entity.imageSourceUrl,
-                imageSources = image.sources,
-                intrinsicWidth = image.intrinsicWidth,
-                intrinsicHeight = image.intrinsicHeight,
                 description = entity.description,
                 descriptionLanguage = entity.descriptionLanguage,
                 descriptionAlt = entity.descriptionAlt,
                 descriptionAltLanguage = entity.descriptionAltLanguage,
                 venueTypes = entity.venueTypes,
-                capacity = entity.capacity,
                 programmeFamilies = entity.programmeFamilies,
                 programmeEventTypes = entity.programmeEventTypes,
                 characterTags = characterTags,

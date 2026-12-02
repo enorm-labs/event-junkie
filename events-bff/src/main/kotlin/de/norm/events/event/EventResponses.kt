@@ -1,5 +1,6 @@
 package de.norm.events.event
 
+import com.fasterxml.jackson.annotation.JsonUnwrapped
 import de.norm.events.artist.ArtistSummaryResponse
 import de.norm.events.common.AssumedStartTime
 import de.norm.events.common.PageResponse
@@ -23,13 +24,11 @@ import java.time.LocalTime
 import java.time.OffsetDateTime
 
 /**
- * Compact event representation for list, calendar, and "today" responses.
- *
- * Embeds a venue summary and flat artist-name/genre lists so the frontend can render event
- * cards without follow-up requests.
+ * The fields an event's summary and its detail share. Each of the two holds one and flattens it on the wire, so a field added here
+ * reaches both (#5860, ADR-061).
  */
-@Schema(description = "Compact event summary for lists and calendar")
-data class EventSummaryResponse(
+@Schema(description = "The fields an event summary and an event detail share")
+data class EventCoreResponse(
     @Schema(description = ID_DESCRIPTION, example = "101")
     val id: Long,
     @Schema(description = SLUG_DESCRIPTION, example = "2026-06-18-lido-sam-prekop-john-mcentire")
@@ -86,8 +85,6 @@ data class EventSummaryResponse(
     val free: Boolean,
     @Schema(description = VENUE_DESCRIPTION)
     val venue: VenueSummaryResponse,
-    @Schema(description = "Artist names in billing order (headliner first)", example = "[\"The Adicts\", \"Maid Of Ace\"]")
-    val artistNames: List<String>,
     @Schema(description = GENRE_TAGS_DESCRIPTION, example = "[\"Punk\"]")
     val genreTags: List<String>,
     @Schema(description = MOVED_TO_DESCRIPTION)
@@ -104,7 +101,6 @@ data class EventSummaryResponse(
         fun fromEntity(
             entity: EventEntity,
             venue: VenueSummaryResponse,
-            artistNames: List<String>,
             genreTags: List<String>,
             image: ServedImage,
             imageWithheld: Boolean,
@@ -112,8 +108,8 @@ data class EventSummaryResponse(
             festival: FestivalSummaryResponse? = null,
             movedTo: MovedToResponse? = null,
             weather: WeatherForecastResponse? = null
-        ): EventSummaryResponse =
-            EventSummaryResponse(
+        ): EventCoreResponse =
+            EventCoreResponse(
                 id = entity.requiredId(),
                 slug = entity.slug,
                 title = entity.title,
@@ -142,12 +138,45 @@ data class EventSummaryResponse(
                 soldOut = entity.soldOut,
                 free = entity.free,
                 venue = venue,
-                artistNames = artistNames,
                 genreTags = genreTags,
                 movedTo = movedTo,
                 festival = festival,
                 featured = entity.isFeaturedAt(now),
                 weather = weather
+            )
+    }
+}
+
+/**
+ * Compact event representation for list, calendar, and "today" responses.
+ *
+ * Embeds a venue summary and flat artist-name/genre lists so the frontend can render event
+ * cards without follow-up requests.
+ */
+@Schema(description = "Compact event summary for lists and calendar")
+data class EventSummaryResponse(
+    @get:JsonUnwrapped
+    val core: EventCoreResponse,
+    @Schema(description = "Artist names in billing order (headliner first)", example = "[\"The Adicts\", \"Maid Of Ace\"]")
+    val artistNames: List<String>
+) {
+    companion object {
+        @Suppress("LongParameterList") // A row-to-response mapper takes one parameter per column it cannot read off the entity.
+        fun fromEntity(
+            entity: EventEntity,
+            venue: VenueSummaryResponse,
+            artistNames: List<String>,
+            genreTags: List<String>,
+            image: ServedImage,
+            imageWithheld: Boolean,
+            now: Instant,
+            festival: FestivalSummaryResponse? = null,
+            movedTo: MovedToResponse? = null,
+            weather: WeatherForecastResponse? = null
+        ): EventSummaryResponse =
+            EventSummaryResponse(
+                core = EventCoreResponse.fromEntity(entity, venue, genreTags, image, imageWithheld, now, festival, movedTo, weather),
+                artistNames = artistNames
             )
     }
 }
@@ -189,14 +218,8 @@ data class EventListPage(
  */
 @Schema(description = "Full event detail with embedded associations")
 data class EventDetailResponse(
-    @Schema(description = ID_DESCRIPTION, example = "101")
-    val id: Long,
-    @Schema(description = SLUG_DESCRIPTION, example = "2026-06-18-lido-sam-prekop-john-mcentire")
-    val slug: String,
-    @Schema(description = TITLE_DESCRIPTION, example = "THE ADICTS")
-    val title: String,
-    @Schema(description = SUBTITLE_DESCRIPTION)
-    val subtitle: String?,
+    @get:JsonUnwrapped
+    val core: EventCoreResponse,
     @Schema(description = "Longer description or artist biography")
     val description: String?,
     @Schema(
@@ -221,40 +244,6 @@ data class EventDetailResponse(
         example = "PUBLISHER"
     )
     val descriptionAltOrigin: String?,
-    @Schema(description = EVENT_TYPE_DESCRIPTION, example = "CONCERT")
-    val eventType: EventType,
-    @Schema(description = STATUS_DESCRIPTION, example = "SCHEDULED")
-    val status: EventStatus,
-    @Schema(description = RELOCATED_TO_DESCRIPTION, example = "Hole44")
-    val relocatedTo: String? = null,
-    @Schema(description = RELOCATED_ON_DESCRIPTION, example = "2027-04-13")
-    val relocatedOn: LocalDate? = null,
-    @Schema(description = SPOKEN_LANGUAGES_DESCRIPTION, example = "[\"en\"]")
-    val spokenLanguages: List<String>? = null,
-    @Schema(description = SUBTITLE_LANGUAGE_DESCRIPTION, example = "de")
-    val subtitleLanguage: String? = null,
-    @Schema(description = EVENT_DATE_DESCRIPTION, example = "2026-06-12")
-    val eventDate: LocalDate,
-    @Schema(description = DOORS_TIME_DESCRIPTION, example = "19:00")
-    val doorsTime: LocalTime?,
-    @Schema(description = START_TIME_DESCRIPTION, example = "20:00")
-    val startTime: LocalTime?,
-    @Schema(description = END_DATE_DESCRIPTION, example = "2026-06-15")
-    val endDate: LocalDate?,
-    @Schema(description = END_TIME_DESCRIPTION, example = "10:00")
-    val endTime: LocalTime?,
-    @Schema(description = ASSUMED_START_TIME_DESCRIPTION, example = "23:00")
-    val assumedStartTime: LocalTime?,
-    @Schema(description = IMAGE_URL_DESCRIPTION)
-    val imageUrl: String?,
-    @Schema(description = POSTER_SOURCES_DESCRIPTION)
-    val imageSources: List<ImageSourceResponse>,
-    @Schema(description = INTRINSIC_WIDTH_DESCRIPTION, example = "1200")
-    val intrinsicWidth: Int?,
-    @Schema(description = INTRINSIC_HEIGHT_DESCRIPTION, example = "630")
-    val intrinsicHeight: Int?,
-    @Schema(description = IMAGE_WITHHELD_DESCRIPTION, example = "false")
-    val imageWithheld: Boolean,
     @Schema(
         description =
             "True when a licence prohibition removed the description. False when the venue " +
@@ -277,20 +266,6 @@ data class EventDetailResponse(
     val facebookEventUrl: String?,
     @Schema(description = "Music genre or style tag (raw text from source)", example = "Punk")
     val genre: String?,
-    @Schema(description = PRICE_PRESALE_DESCRIPTION, example = "38.00")
-    val pricePresale: BigDecimal?,
-    @Schema(description = PRICE_BOX_OFFICE_DESCRIPTION, example = "45.00")
-    val priceBoxOffice: BigDecimal?,
-    @Schema(description = PRICE_CURRENCY_DESCRIPTION, example = "EUR")
-    val priceCurrency: String,
-    @Schema(description = PRICE_NOTE_DESCRIPTION)
-    val priceNote: String?,
-    @Schema(description = SOLD_OUT_DESCRIPTION, example = "false")
-    val soldOut: Boolean,
-    @Schema(description = FREE_DESCRIPTION, example = "false")
-    val free: Boolean,
-    @Schema(description = VENUE_DESCRIPTION)
-    val venue: VenueSummaryResponse,
     @Schema(
         description =
             "The room of the venue the whole event is in, as the venue names it. Null when the venue names none, " +
@@ -302,8 +277,6 @@ data class EventDetailResponse(
     val lineup: List<LineupEntryResponse>,
     @Schema(description = "Promoters or presenters responsible for this event")
     val promoters: List<PromoterSummaryResponse>,
-    @Schema(description = GENRE_TAGS_DESCRIPTION, example = "[\"Punk\"]")
-    val genreTags: List<String>,
     @Schema(
         description =
             "The tags of genreTags the source did not publish, by name, with where each comes from (ADR-047): ARTIST from the " +
@@ -337,14 +310,6 @@ data class EventDetailResponse(
                 "other status, and when no event or more than one matches."
     )
     val postponedTo: PostponedToResponse? = null,
-    @Schema(description = MOVED_TO_DESCRIPTION)
-    val movedTo: MovedToResponse? = null,
-    @Schema(description = FESTIVAL_DESCRIPTION)
-    val festival: FestivalSummaryResponse? = null,
-    @Schema(description = FEATURED_DESCRIPTION, example = "false")
-    val featured: Boolean = false,
-    @Schema(description = WEATHER_DESCRIPTION)
-    val weather: WeatherForecastResponse? = null,
     @Schema(description = NEARBY_STOPS_DESCRIPTION)
     val nearbyStops: List<NearbyStopResponse> = emptyList()
 ) {
@@ -371,58 +336,26 @@ data class EventDetailResponse(
             nearbyStops: List<NearbyStopResponse> = emptyList()
         ): EventDetailResponse =
             EventDetailResponse(
-                id = entity.requiredId(),
-                slug = entity.slug,
-                title = entity.title,
-                subtitle = entity.subtitle,
+                core = EventCoreResponse.fromEntity(entity, venue, genreTags, image, imageWithheld, now, festival, movedTo, weather),
                 description = entity.description,
                 descriptionLanguage = entity.descriptionLanguage,
                 descriptionAlt = entity.descriptionAlt,
                 descriptionAltLanguage = entity.descriptionAltLanguage,
                 descriptionAltOrigin = entity.descriptionAltOrigin,
-                eventType = EventType.parseOrDefault(entity.eventType),
-                status = EventStatus.parseOrDefault(entity.status),
-                relocatedTo = entity.relocatedTo,
-                relocatedOn = entity.relocatedOn,
-                spokenLanguages = entity.spokenLanguages,
-                subtitleLanguage = entity.subtitleLanguage,
-                eventDate = entity.eventDate,
-                doorsTime = entity.doorsTime,
-                startTime = entity.startTime,
-                endDate = entity.endDate,
-                endTime = entity.endTime,
-                assumedStartTime = AssumedStartTime.guess(entity.startTime, entity.doorsTime, entity.eventType),
-                imageUrl = image.url,
-                imageSources = image.sources,
-                intrinsicWidth = image.intrinsicWidth,
-                intrinsicHeight = image.intrinsicHeight,
-                imageWithheld = imageWithheld,
                 descriptionWithheld = descriptionWithheld,
                 sourceUrl = entity.sourceUrl,
                 lineupSourceUrl = entity.lineupSourceUrl,
-                room = entity.room,
                 ticketUrl = entity.ticketUrl,
                 facebookEventUrl = entity.facebookEventUrl,
                 genre = entity.genre,
-                pricePresale = entity.pricePresale,
-                priceBoxOffice = entity.priceBoxOffice,
-                priceCurrency = entity.priceCurrency,
-                priceNote = entity.priceNote,
-                soldOut = entity.soldOut,
-                free = entity.free,
-                venue = venue,
+                room = entity.room,
                 lineup = lineup,
                 promoters = promoters,
-                genreTags = genreTags,
                 derivedGenreTags = derivedGenreTags,
                 enrichmentSources = enrichmentSources,
                 features = features,
                 changes = changes,
                 postponedTo = postponedTo,
-                movedTo = movedTo,
-                festival = festival,
-                featured = entity.isFeaturedAt(now),
-                weather = weather,
                 nearbyStops = nearbyStops
             )
     }

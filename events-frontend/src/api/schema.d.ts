@@ -1330,6 +1330,12 @@ export interface components {
             intrinsicHeight?: number | null;
             /**
              * Format: int32
+             * @description How many visitors the largest room holds, as the venue publishes it. Null where it does not.
+             * @example 250
+             */
+            capacity?: number | null;
+            /**
+             * Format: int32
              * @description Events from today on at this venue
              * @example 220
              */
@@ -1348,12 +1354,6 @@ export interface components {
              *     ]
              */
             venueTypes?: string[];
-            /**
-             * Format: int32
-             * @description How many visitors the largest room holds, as the venue publishes it. Null where it does not.
-             * @example 1500
-             */
-            capacity?: number | null;
             /**
              * @description Genre family slugs the venue mostly programmes, most frequent first, derived from its events of the last year and ahead.
              * @example [
@@ -1389,6 +1389,87 @@ export interface components {
              * @example 2026-10-31
              */
             closedOn?: string | null;
+        };
+        /** @description Compact venue summary */
+        VenueSummaryResponse: {
+            /**
+             * Format: int64
+             * @description Database primary key
+             * @example 42
+             */
+            id?: number;
+            /**
+             * @description URL-friendly identifier
+             * @example astra-kulturhaus
+             */
+            slug?: string;
+            /**
+             * @description Display name of the venue
+             * @example Astra Kulturhaus
+             */
+            name?: string;
+            /**
+             * @description City where the venue is located
+             * @example Berlin
+             */
+            city?: string;
+            /**
+             * @description Street address of the venue
+             * @example Revaler Str. 99
+             */
+            address?: string | null;
+            /**
+             * @description Berlin district (one of the 23 pre-2001 Bezirke) as a canonical slug
+             * @example kreuzberg
+             */
+            district?: string | null;
+            /**
+             * @description Geographic latitude for map display
+             * @example 52.507242
+             */
+            latitude?: number | null;
+            /**
+             * @description Geographic longitude for map display
+             * @example 13.451803
+             */
+            longitude?: number | null;
+            /** @description URL of the venue's logo or photo */
+            imageUrl?: string | null;
+            /**
+             * @description Who to credit for `imageUrl`, worded as the archive publishes it. Present whenever `imageUrl` is, and it must be shown beside the image.
+             * @example Photographer Name, via Wikimedia Commons
+             */
+            imageAttribution?: string | null;
+            /**
+             * @description SPDX identifier of the licence `imageUrl` is published under, or `PD` where no identifier applies. Example values: `CC0-1.0`, `CC-BY-4.0`, `CC-BY-SA-4.0`.
+             * @example CC-BY-SA-4.0
+             */
+            imageLicenceId?: string | null;
+            /**
+             * @description The image's description page, which the rendered credit links to
+             * @example https://commons.wikimedia.org/wiki/File:Example.jpg
+             */
+            imageSourceUrl?: string | null;
+            /** @description Alternative formats of the same image, best first, for a <picture> element. Empty when the image is not cached, in which case `imageUrl` is all there is. */
+            imageSources?: components["schemas"]["ImageSourceResponse"][];
+            /**
+             * Format: int32
+             * @description Pixel width of the original image, for the `width` attribute. Null together with `intrinsicHeight` when the dimensions are unknown.
+             * @example 1200
+             */
+            intrinsicWidth?: number | null;
+            /**
+             * Format: int32
+             * @description Pixel height of the original image, for the `height` attribute
+             * @example 630
+             */
+            intrinsicHeight?: number | null;
+            /**
+             * Format: int32
+             * @description How many visitors the largest room holds, as the venue publishes it. Null where it does not.
+             * @example 250
+             */
+            capacity?: number | null;
         };
         /** @description A U-Bahn, S-Bahn or tram station near the venue, from VBB's GTFS data (CC BY 4.0) */
         NearbyStopResponse: {
@@ -1447,20 +1528,15 @@ export interface components {
              */
             name?: string;
             /**
-             * @description Street address of the venue
-             * @example Revaler Str. 99
-             */
-            address?: string | null;
-            /**
              * @description City where the venue is located
              * @example Berlin
              */
             city?: string;
             /**
-             * @description Postal code of the venue's address
-             * @example 10245
+             * @description Street address of the venue
+             * @example Revaler Str. 99
              */
-            postalCode?: string | null;
+            address?: string | null;
             /**
              * @description Berlin district (one of the 23 pre-2001 Bezirke) as a canonical slug
              * @example kreuzberg
@@ -1476,18 +1552,6 @@ export interface components {
              * @example 13.451803
              */
             longitude?: number | null;
-            /** @description URL of the venue's official website */
-            websiteUrl?: string | null;
-            /**
-             * @description URL of the venue's Instagram profile. A plain outbound link: nothing is embedded and nothing reaches Instagram before a click.
-             * @example https://www.instagram.com/astra_kulturhaus/
-             */
-            instagramUrl?: string | null;
-            /**
-             * @description URL of the venue's Facebook page. A plain outbound link: nothing is embedded and nothing reaches Facebook before a click.
-             * @example https://www.facebook.com/astrakulturhaus/
-             */
-            facebookUrl?: string | null;
             /** @description URL of the venue's logo or photo */
             imageUrl?: string | null;
             /**
@@ -1519,6 +1583,29 @@ export interface components {
              * @example 630
              */
             intrinsicHeight?: number | null;
+            /**
+             * Format: int32
+             * @description How many visitors the largest room holds, as the venue publishes it. Null where it does not.
+             * @example 250
+             */
+            capacity?: number | null;
+            /**
+             * @description Postal code of the venue's address
+             * @example 10245
+             */
+            postalCode?: string | null;
+            /** @description URL of the venue's official website */
+            websiteUrl?: string | null;
+            /**
+             * @description URL of the venue's Instagram profile. A plain outbound link: nothing is embedded and nothing reaches Instagram before a click.
+             * @example https://www.instagram.com/astra_kulturhaus/
+             */
+            instagramUrl?: string | null;
+            /**
+             * @description URL of the venue's Facebook page. A plain outbound link: nothing is embedded and nothing reaches Facebook before a click.
+             * @example https://www.facebook.com/astrakulturhaus/
+             */
+            facebookUrl?: string | null;
             /** @description Short prose description of the venue */
             description?: string | null;
             /**
@@ -1544,12 +1631,6 @@ export interface components {
              *     ]
              */
             venueTypes?: string[];
-            /**
-             * Format: int32
-             * @description How many visitors the largest room holds, as the venue publishes it. Null where it does not.
-             * @example 1500
-             */
-            capacity?: number | null;
             /**
              * @description Genre family slugs the venue mostly programmes, most frequent first, derived from its events of the last year and ahead.
              * @example [
@@ -1787,14 +1868,6 @@ export interface components {
             /** @description The venue where this event takes place */
             venue?: components["schemas"]["VenueSummaryResponse"];
             /**
-             * @description Artist names in billing order (headliner first)
-             * @example [
-             *       "The Adicts",
-             *       "Maid Of Ace"
-             *     ]
-             */
-            artistNames?: string[];
-            /**
              * @description Normalized genre tags
              * @example [
              *       "Punk"
@@ -1812,6 +1885,14 @@ export interface components {
             featured?: boolean;
             /** @description The weather forecast for the start hour (ADR-057). Only at an open-air venue, from 1 May to 30 September, for a start in the next seven days, and only while a current DWD forecast is held. Null otherwise. */
             weather?: components["schemas"]["WeatherForecastResponse"] | null;
+            /**
+             * @description Artist names in billing order (headliner first)
+             * @example [
+             *       "The Adicts",
+             *       "Maid Of Ace"
+             *     ]
+             */
+            artistNames?: string[];
         };
         /** @description The festival an event belongs to */
         FestivalSummaryResponse: {
@@ -1981,87 +2062,6 @@ export interface components {
             promoters?: components["schemas"]["SearchGroupPromoterListItemResponse"];
             /** @description Events that are over, latest first. Empty unless the request says `past=true` */
             past?: components["schemas"]["SearchGroupEventSummaryResponse"];
-        };
-        /** @description Compact venue summary */
-        VenueSummaryResponse: {
-            /**
-             * Format: int64
-             * @description Database primary key
-             * @example 42
-             */
-            id?: number;
-            /**
-             * @description URL-friendly identifier
-             * @example astra-kulturhaus
-             */
-            slug?: string;
-            /**
-             * @description Display name of the venue
-             * @example Astra Kulturhaus
-             */
-            name?: string;
-            /**
-             * @description City where the venue is located
-             * @example Berlin
-             */
-            city?: string;
-            /**
-             * @description Street address of the venue
-             * @example Revaler Str. 99
-             */
-            address?: string | null;
-            /**
-             * @description Berlin district (one of the 23 pre-2001 Bezirke) as a canonical slug
-             * @example kreuzberg
-             */
-            district?: string | null;
-            /**
-             * @description Geographic latitude for map display
-             * @example 52.507242
-             */
-            latitude?: number | null;
-            /**
-             * @description Geographic longitude for map display
-             * @example 13.451803
-             */
-            longitude?: number | null;
-            /** @description URL of the venue's logo or photo */
-            imageUrl?: string | null;
-            /**
-             * @description Who to credit for `imageUrl`, worded as the archive publishes it. Present whenever `imageUrl` is, and it must be shown beside the image.
-             * @example Photographer Name, via Wikimedia Commons
-             */
-            imageAttribution?: string | null;
-            /**
-             * @description SPDX identifier of the licence `imageUrl` is published under, or `PD` where no identifier applies. Example values: `CC0-1.0`, `CC-BY-4.0`, `CC-BY-SA-4.0`.
-             * @example CC-BY-SA-4.0
-             */
-            imageLicenceId?: string | null;
-            /**
-             * @description The image's description page, which the rendered credit links to
-             * @example https://commons.wikimedia.org/wiki/File:Example.jpg
-             */
-            imageSourceUrl?: string | null;
-            /** @description Alternative formats of the same image, best first, for a <picture> element. Empty when the image is not cached, in which case `imageUrl` is all there is. */
-            imageSources?: components["schemas"]["ImageSourceResponse"][];
-            /**
-             * Format: int32
-             * @description Pixel width of the original image, for the `width` attribute. Null together with `intrinsicHeight` when the dimensions are unknown.
-             * @example 1200
-             */
-            intrinsicWidth?: number | null;
-            /**
-             * Format: int32
-             * @description Pixel height of the original image, for the `height` attribute
-             * @example 630
-             */
-            intrinsicHeight?: number | null;
-            /**
-             * Format: int32
-             * @description How many visitors the largest room holds, as the venue publishes it. Null where it does not.
-             * @example 250
-             */
-            capacity?: number | null;
         };
         /** @description The DWD MOSMIX forecast for the hour the event starts, at station 10384 (Berlin-Tempelhof) */
         WeatherForecastResponse: {
@@ -2520,25 +2520,6 @@ export interface components {
             title?: string;
             /** @description Secondary line, often a tour name or support acts */
             subtitle?: string | null;
-            /** @description Longer description or artist biography */
-            description?: string | null;
-            /**
-             * @description Language of `description` as detected at import: `de` or `en`. Null when the text is too short or holds both languages, in which case the page claims no language for it (ADR-026).
-             * @example de
-             */
-            descriptionLanguage?: string | null;
-            /** @description The description in the other locale, when there is one. Written by the publisher, or by a machine where the source's grant allows it. Null far more often than not. */
-            descriptionAlt?: string | null;
-            /**
-             * @description Language of `descriptionAlt`: `de` or `en`. Null exactly when `descriptionAlt` is.
-             * @example en
-             */
-            descriptionAltLanguage?: string | null;
-            /**
-             * @description Who wrote `descriptionAlt`: `PUBLISHER` or `MACHINE`. A machine translation is labelled as such on the page and links to the source. Null exactly when `descriptionAlt` is.
-             * @example PUBLISHER
-             */
-            descriptionAltOrigin?: string | null;
             /**
              * @description Kind of event
              * @example CONCERT
@@ -2632,27 +2613,6 @@ export interface components {
              */
             imageWithheld?: boolean;
             /**
-             * @description True when a licence prohibition removed the description. False when the venue simply wrote none, which is far more common and needs no explanation.
-             * @example false
-             */
-            descriptionWithheld?: boolean;
-            /** @description Original URL on the source venue's website */
-            sourceUrl?: string | null;
-            /**
-             * @description The page the lineup was taken from when it is not `sourceUrl`, such as a fan-run timetable. The page must credit it beside the lineup (ADR-036). Null for almost every event.
-             * @example https://sisy.fan/events/from/25.09.2026/to/28.09.2026
-             */
-            lineupSourceUrl?: string | null;
-            /** @description URL to the external ticket shop */
-            ticketUrl?: string | null;
-            /** @description Direct link to the Facebook event page */
-            facebookEventUrl?: string | null;
-            /**
-             * @description Music genre or style tag (raw text from source)
-             * @example Punk
-             */
-            genre?: string | null;
-            /**
              * @description Presale ticket price (Vorverkauf)
              * @example 38
              */
@@ -2682,6 +2642,64 @@ export interface components {
             /** @description The venue where this event takes place */
             venue?: components["schemas"]["VenueSummaryResponse"];
             /**
+             * @description Normalized genre tags
+             * @example [
+             *       "Punk"
+             *     ]
+             */
+            genreTags?: string[];
+            /** @description For a RELOCATED event, the house it moved to: the one SCHEDULED event that night at another venue with the same act or title, else the venue the note names. Null for every other status, and when neither is certain. */
+            movedTo?: components["schemas"]["MovedToResponse"] | null;
+            /** @description The festival an operator linked the event to, or null. Its slug is the events list's `festival` filter */
+            festival?: components["schemas"]["FestivalSummaryResponse"] | null;
+            /**
+             * @description True while an operator features the event as a pick. The page marks it as one. The value is cached like the rest of the response.
+             * @example false
+             */
+            featured?: boolean;
+            /** @description The weather forecast for the start hour (ADR-057). Only at an open-air venue, from 1 May to 30 September, for a start in the next seven days, and only while a current DWD forecast is held. Null otherwise. */
+            weather?: components["schemas"]["WeatherForecastResponse"] | null;
+            /** @description Longer description or artist biography */
+            description?: string | null;
+            /**
+             * @description Language of `description` as detected at import: `de` or `en`. Null when the text is too short or holds both languages, in which case the page claims no language for it (ADR-026).
+             * @example de
+             */
+            descriptionLanguage?: string | null;
+            /** @description The description in the other locale, when there is one. Written by the publisher, or by a machine where the source's grant allows it. Null far more often than not. */
+            descriptionAlt?: string | null;
+            /**
+             * @description Language of `descriptionAlt`: `de` or `en`. Null exactly when `descriptionAlt` is.
+             * @example en
+             */
+            descriptionAltLanguage?: string | null;
+            /**
+             * @description Who wrote `descriptionAlt`: `PUBLISHER` or `MACHINE`. A machine translation is labelled as such on the page and links to the source. Null exactly when `descriptionAlt` is.
+             * @example PUBLISHER
+             */
+            descriptionAltOrigin?: string | null;
+            /**
+             * @description True when a licence prohibition removed the description. False when the venue simply wrote none, which is far more common and needs no explanation.
+             * @example false
+             */
+            descriptionWithheld?: boolean;
+            /** @description Original URL on the source venue's website */
+            sourceUrl?: string | null;
+            /**
+             * @description The page the lineup was taken from when it is not `sourceUrl`, such as a fan-run timetable. The page must credit it beside the lineup (ADR-036). Null for almost every event.
+             * @example https://sisy.fan/events/from/25.09.2026/to/28.09.2026
+             */
+            lineupSourceUrl?: string | null;
+            /** @description URL to the external ticket shop */
+            ticketUrl?: string | null;
+            /** @description Direct link to the Facebook event page */
+            facebookEventUrl?: string | null;
+            /**
+             * @description Music genre or style tag (raw text from source)
+             * @example Punk
+             */
+            genre?: string | null;
+            /**
              * @description The room of the venue the whole event is in, as the venue names it. Null when the venue names none, and on a lineup split across rooms, where each entry's `stage` says it instead.
              * @example Saal
              */
@@ -2690,13 +2708,6 @@ export interface components {
             lineup?: components["schemas"]["LineupEntryResponse"][];
             /** @description Promoters or presenters responsible for this event */
             promoters?: components["schemas"]["PromoterSummaryResponse"][];
-            /**
-             * @description Normalized genre tags
-             * @example [
-             *       "Punk"
-             *     ]
-             */
-            genreTags?: string[];
             /**
              * @description The tags of genreTags the source did not publish, by name, with where each comes from (ADR-047): ARTIST from the billed acts' other events, DESCRIPTION from the event's description. A tag missing here is the source's own.
              * @example {
@@ -2714,17 +2725,6 @@ export interface components {
             changes?: components["schemas"]["EventChangeResponse"][];
             /** @description For a POSTPONED event, the one later SCHEDULED event at the same venue with the same act or title. Null for every other status, and when no event or more than one matches. */
             postponedTo?: components["schemas"]["PostponedToResponse"] | null;
-            /** @description For a RELOCATED event, the house it moved to: the one SCHEDULED event that night at another venue with the same act or title, else the venue the note names. Null for every other status, and when neither is certain. */
-            movedTo?: components["schemas"]["MovedToResponse"] | null;
-            /** @description The festival an operator linked the event to, or null. Its slug is the events list's `festival` filter */
-            festival?: components["schemas"]["FestivalSummaryResponse"] | null;
-            /**
-             * @description True while an operator features the event as a pick. The page marks it as one. The value is cached like the rest of the response.
-             * @example false
-             */
-            featured?: boolean;
-            /** @description The weather forecast for the start hour (ADR-057). Only at an open-air venue, from 1 May to 30 September, for a start in the next seven days, and only while a current DWD forecast is held. Null otherwise. */
-            weather?: components["schemas"]["WeatherForecastResponse"] | null;
             /** @description Up to three U-Bahn, S-Bahn or tram stations within about 1.5 km on foot, nearest first. Empty when the venue has no coordinates or no station is that near. Stop data: VBB Verkehrsverbund Berlin-Brandenburg GmbH, CC BY 4.0, extract. */
             nearbyStops?: components["schemas"]["NearbyStopResponse"][];
         };
