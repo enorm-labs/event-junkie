@@ -210,12 +210,12 @@ class InselApiScraperTest {
     fun `drops a workshop, a participation format`() {
         // Event 16041.
         val json =
-            """{"data":{"allDatoCmsEvent":{"edges":[{"node":{"name":"My First Groove - Schlagzeug Workshop für Kinder (Englisch)","time":"2027-04-03T11:00:00+02:00"}}]}}}"""
+            """{"data":{"allDatoCmsEvent":{"edges":[{"node":{"slug":"x","name":"My First Groove - Schlagzeug Workshop für Kinder (Englisch)","time":"2027-04-03T11:00:00+02:00"}}]}}}"""
         scraper.scrape(json, sourceUrl).shouldNotBeNull().shouldBeEmpty()
     }
 
     private fun single(name: String): ScrapedEvent {
-        val json = """{"data":{"allDatoCmsEvent":{"edges":[{"node":{"name":"$name","time":"2026-10-12T20:00:00+02:00"}}]}}}"""
+        val json = """{"data":{"allDatoCmsEvent":{"edges":[{"node":{"slug":"x","name":"$name","time":"2026-10-12T20:00:00+02:00"}}]}}}"""
         return scraper.scrape(json, sourceUrl).shouldNotBeNull().single()
     }
 
@@ -229,7 +229,7 @@ class InselApiScraperTest {
     fun `splits the names of a WER line on semicolons and commas and drops the non-artists`() {
         val json =
             """
-            {"data":{"allDatoCmsEvent":{"edges":[{"node":{"name":"Liederabend","time":"2026-10-12T20:00:00+02:00",
+            {"data":{"allDatoCmsEvent":{"edges":[{"node":{"slug":"x","name":"Liederabend","time":"2026-10-12T20:00:00+02:00",
               "description":"<p>///WER: Interpreten: Anna Holm (Sopran); Ben Kurz, TBA.</p><p>Support: Cleo Marx</p>"}}]}}}
             """.trimIndent()
         scraper
@@ -249,7 +249,7 @@ class InselApiScraperTest {
         // Event 4649, in the venue's Facebook markup: `<br class="html-br">` between the bands.
         val json =
             """
-            {"data":{"allDatoCmsEvent":{"edges":[{"node":{"name":"The Risen Dread & Syridas | When Death Comes From Above Tour | Berlin",
+            {"data":{"allDatoCmsEvent":{"edges":[{"node":{"slug":"x","name":"The Risen Dread & Syridas | When Death Comes From Above Tour | Berlin",
               "time":"2026-10-30T19:00:00+01:00",
               "description":"<div>ATOK prs.<br><strong>The Risen Dread (IE) &amp; Syridas (CZ)</strong><br>Einlass 19.00 Uhr</div><div>Get down early!<br class=\"html-br\"><span><img alt=\"🔥\"></span> LINEUP:<br class=\"html-br\">The Risen Dread (Death/Groove Metal - Ireland)<br class=\"html-br\">Syridas (Melodic Death Metal - Czech Republic)<br class=\"html-br\">Sokomb (Progressive Melodic Death Metal - Germany)</div><div>ABOUT THE BANDS:<br class=\"html-br\">The Risen Dread: Delivering a massive wall of sound.</div>"}}]}}}
             """.trimIndent()
@@ -331,9 +331,9 @@ class InselApiScraperTest {
         val json =
             """
             {"data":{"allDatoCmsEvent":{"edges":[
-              {"node":{"name":"Real Act","time":"2026-09-01T20:00:00+02:00"}},
-              {"node":{"name":"  ","time":"2026-09-02T20:00:00+02:00"}},
-              {"node":{"name":"No Date","time":"soon"}}
+              {"node":{"slug":"x","name":"Real Act","time":"2026-09-01T20:00:00+02:00"}},
+              {"node":{"slug":"x","name":"  ","time":"2026-09-02T20:00:00+02:00"}},
+              {"node":{"slug":"x","name":"No Date","time":"soon"}}
             ]}}}
             """.trimIndent()
         val parsed = scraper.scrape(json, sourceUrl).shouldNotBeNull()
