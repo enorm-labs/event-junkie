@@ -124,7 +124,7 @@ object EventFeedXml {
         locale: String,
         event: NewEvent
     ) {
-        val summary = event.summary
+        val summary = event.summary.core
         element("item") {
             element("title", summary.title)
             element("link", "${Site.URL}/$locale/events/${summary.slug}")
@@ -141,13 +141,15 @@ object EventFeedXml {
         locale: String,
         event: NewEvent
     ): String {
-        val summary = event.summary
+        val summary = event.summary.core
         return listOfNotNull(
             summary.subtitle,
             EVENT_DATES.getValue(locale).format(summary.eventDate),
             (summary.startTime ?: summary.doorsTime)?.format(EVENT_TIME),
             summary.venue.name,
-            summary.artistNames.joinToString(", ").ifEmpty { null }
+            event.summary.artistNames
+                .joinToString(", ")
+                .ifEmpty { null }
         ).joinToString(" · ")
     }
 

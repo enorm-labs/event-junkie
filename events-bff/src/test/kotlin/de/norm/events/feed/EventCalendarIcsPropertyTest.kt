@@ -1,6 +1,7 @@
 package de.norm.events.feed
 
 import de.norm.events.event.CalendarEvent
+import de.norm.events.event.EventCoreResponse
 import de.norm.events.event.EventStatus
 import de.norm.events.event.EventSummaryResponse
 import de.norm.events.event.EventType
@@ -72,9 +73,10 @@ class EventCalendarIcsPropertyTest {
                 val vevents = vevents(EventCalendarIcs.render(locale, events, name))
                 vevents shouldHaveSize events.size
                 vevents.zip(events).forEach { (properties, event) ->
-                    properties.filter { it.startsWith("UID:") } shouldBe listOf("UID:${EventCalendarIcs.uid(event.summary.slug)}")
+                    properties.filter { it.startsWith("UID:") } shouldBe listOf("UID:${EventCalendarIcs.uid(event.summary.core.slug)}")
                     properties.single { it.startsWith("SUMMARY:") }.let { unescape(it.removePrefix("SUMMARY:")) } shouldBe
-                        event.summary.title.asTextValue()
+                        event.summary.core.title
+                            .asTextValue()
                     val start = properties.single { it.startsWith("DTSTART") }.substringAfter(':')
                     val end = properties.single { it.startsWith("DTEND") }.substringAfter(':')
                     (end > start) shouldBe true
@@ -184,51 +186,54 @@ class EventCalendarIcsPropertyTest {
             times: Times,
             location: Location
         ) = EventSummaryResponse(
-            id = 1,
-            slug = slug,
-            title = title,
-            subtitle = subtitle,
-            eventType = type,
-            status = status,
-            relocatedTo = relocatedTo,
-            eventDate = times.eventDate,
-            doorsTime = times.doors,
-            startTime = times.start,
-            endDate = times.endDate,
-            endTime = times.endTime,
-            assumedStartTime = times.assumed,
-            imageUrl = null,
-            imageSources = emptyList(),
-            intrinsicWidth = null,
-            intrinsicHeight = null,
-            imageWithheld = false,
-            pricePresale = null,
-            priceBoxOffice = null,
-            priceCurrency = "EUR",
-            priceNote = null,
-            soldOut = false,
-            free = false,
-            venue =
-                VenueSummaryResponse(
+            core =
+                EventCoreResponse(
                     id = 1,
-                    slug = "venue",
-                    name = location.venue,
-                    city = location.city,
-                    address = location.address,
-                    district = null,
-                    latitude = null,
-                    longitude = null,
+                    slug = slug,
+                    title = title,
+                    subtitle = subtitle,
+                    eventType = type,
+                    status = status,
+                    relocatedTo = relocatedTo,
+                    eventDate = times.eventDate,
+                    doorsTime = times.doors,
+                    startTime = times.start,
+                    endDate = times.endDate,
+                    endTime = times.endTime,
+                    assumedStartTime = times.assumed,
                     imageUrl = null,
-                    imageAttribution = null,
-                    imageLicenceId = null,
-                    imageSourceUrl = null,
                     imageSources = emptyList(),
                     intrinsicWidth = null,
                     intrinsicHeight = null,
-                    capacity = null
+                    imageWithheld = false,
+                    pricePresale = null,
+                    priceBoxOffice = null,
+                    priceCurrency = "EUR",
+                    priceNote = null,
+                    soldOut = false,
+                    free = false,
+                    venue =
+                        VenueSummaryResponse(
+                            id = 1,
+                            slug = "venue",
+                            name = location.venue,
+                            city = location.city,
+                            address = location.address,
+                            district = null,
+                            latitude = null,
+                            longitude = null,
+                            imageUrl = null,
+                            imageAttribution = null,
+                            imageLicenceId = null,
+                            imageSourceUrl = null,
+                            imageSources = emptyList(),
+                            intrinsicWidth = null,
+                            intrinsicHeight = null,
+                            capacity = null
+                        ),
+                    genreTags = emptyList()
                 ),
-            artistNames = emptyList(),
-            genreTags = emptyList()
+            artistNames = emptyList()
         )
 
         /** What a client reads back from [text]: every line break as LF, no other control character but tab. */
