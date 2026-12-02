@@ -37,10 +37,11 @@
 # `tiff >= 4.7.2-r0` (#2883), `libx11 >= 1.8.14-r0` (CVE-2026-88806),
 # `brotli-libs >= 1.2.1-r0` (CVE-2026-111497), `curl`/`libcurl >= 8.23.0-r0` (CVE-2026-92392),
 # `zlib >= 1.3.2-r1` (CVE-2026-85091), `musl`/`musl-utils >= 1.2.6-r3` (CVE-2026-107891) and
-# `libxslt >= 1.1.43-r4` (CVE-2026-87636, CVE-2026-9947) and `libxml2 >= 2.13.9-r5`
+# `libxslt >= 1.1.43-r4` (CVE-2026-87636, CVE-2026-9947), `libxml2 >= 2.13.9-r5`
 # (CVE-2026-86144, CVE-2026-11979, CVE-2026-86138, CVE-2026-86139, CVE-2026-86140, CVE-2026-86142,
-# CVE-2026-86143), checked with
-# `docker run --rm --entrypoint sh <ref> -c 'apk list | grep -E "^nginx-1|^libssl3|^libexpat|^libuuid|^pcre2|^tiff|^libx11|^brotli-libs|^curl|^libcurl|^zlib|^musl|^libxslt|^libxml2"'`
+# CVE-2026-86143) and `busybox`/`busybox-binsh`/`ssl_client >= 1.37.0-r32` (CVE-2026-140044),
+# checked with
+# `docker run --rm --entrypoint sh <ref> -c 'apk list | grep -E "^nginx-1|^libssl3|^libexpat|^libuuid|^pcre2|^tiff|^libx11|^brotli-libs|^curl|^libcurl|^zlib|^musl|^libxslt|^libxml2|^busybox|^ssl_client"'`
 # and `trivy image <ref> --severity CRITICAL,HIGH --ignore-unfixed --ignorefile /dev/null`, both
 # on `--platform linux/amd64`: Alpine builds each architecture separately, which is how #1118
 # verified clean and changed nothing.
@@ -56,20 +57,26 @@ LABEL org.opencontainers.image.source="https://github.com/enorm-labs/event-junki
       org.opencontainers.image.version="${VERSION}" \
       org.opencontainers.image.revision="${REVISION}"
 
-# A base-image CVE fix that has not arrived upstream: CVE-2026-124709 (HIGH), a denial of service
-# through a memory leak in OpenSSL's QUIC stream handling. Alpine 3.24 ships the fix in `openssl
-# 3.5.9-r2` for both x86_64 and aarch64, but the pinned base still carries 3.5.9-r1. A digest bump
-# was not available — `1.31-alpine` already resolves to the digest above, so Dependabot has nothing
-# to propose. This is what blocks `release.yml` at *Scan the images*, and a fixable finding is fixed
-# rather than waived.
+# Base-image CVE fixes that have not arrived upstream, both HIGH and both with an Alpine fix, so
+# both are fixed here rather than waived. A digest bump is not available for either — `1.31-alpine`
+# already resolves to the digest above, so Dependabot has nothing to propose. Together they are
+# what blocks `release.yml` at *Scan the images*.
 #
-# Delete this once the base ships 3.5.9-r2 or later: an upgrade kept past its purpose hides that
-# the base has caught up and quietly becomes the thing choosing the version. Check with
+# - CVE-2026-124709, a denial of service through a memory leak in OpenSSL's QUIC stream handling.
+#   Alpine 3.24 ships the fix in `openssl 3.5.9-r2` for both x86_64 and aarch64; the base carries
+#   3.5.9-r1.
+# - CVE-2026-140044, an information disclosure through BusyBox's HTTP daemon, which serves the
+#   working directory when no document root is configured. Alpine 3.24 ships the fix in `busybox
+#   1.37.0-r32` for both architectures; the base carries 1.37.0-r31. `busybox-binsh` and
+#   `ssl_client` come from the same aport and carry the same finding, so all three are named.
+#
+# Delete each package once the base ships the fixed version: an upgrade kept past its purpose hides
+# that the base has caught up and quietly becomes the thing choosing the version. Check with
 # `docker run --rm --platform linux/amd64 --entrypoint sh <ref> -c 'apk list --installed |
-# grep -E "^libssl3"'` on the pinned digest. `USER 0` (root) because apk needs write access; the
-# final `USER` below is unaffected.
+# grep -E "^(libssl3|busybox)-[0-9]"'` on the pinned digest, against 3.5.9-r2 and 1.37.0-r32.
+# `USER 0` (root) because apk needs write access; the final `USER` below is unaffected.
 USER 0
-RUN apk upgrade --no-cache libssl3 libcrypto3
+RUN apk upgrade --no-cache libssl3 libcrypto3 busybox busybox-binsh ssl_client
 
 # Config first, bundle second, so the config layer stays cached.
 COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
