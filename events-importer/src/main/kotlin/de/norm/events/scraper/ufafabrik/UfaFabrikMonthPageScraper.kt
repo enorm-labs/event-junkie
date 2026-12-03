@@ -261,6 +261,7 @@ private val GENRE_TYPES: Map<String, String> =
         "konzert" to EventType.CONCERT.name,
         "musik" to EventType.CONCERT.name,
         "songwriter" to EventType.CONCERT.name,
+        "liedermacher" to EventType.CONCERT.name,
         "jazz" to EventType.CONCERT.name,
         "a capella" to EventType.CONCERT.name,
         "a cappella" to EventType.CONCERT.name,
