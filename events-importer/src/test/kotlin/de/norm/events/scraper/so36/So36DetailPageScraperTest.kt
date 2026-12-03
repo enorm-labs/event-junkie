@@ -657,6 +657,17 @@ class So36DetailPageScraperTest {
         supports("+ Support") shouldBe emptyList()
         // An event-segment label (aftershow slot) is not a performer and is dropped.
         supports("+ ACID AFTERSHOW") shouldBe emptyList()
+        // An aftershow chunk bills its DJ, without the lead-in (event 16531).
+        scraper
+            .scrape(concertWithSubtitle("+ Special Guests: Tense, Dear Omen + Aftershow mit DJ Teenage Depression"), concertUrl)!!
+            .artists
+            .map { it.name to it.role } shouldBe
+            listOf(
+                "HEADLINER" to ArtistRole.HEADLINER,
+                "Tense" to ArtistRole.SUPPORT,
+                "Dear Omen" to ArtistRole.SUPPORT,
+                "DJ Teenage Depression" to ArtistRole.DJ
+            )
         // A subtitle that opens with a support label is a support line without its "+" (#1903).
         supports("Support: DEMOB HAPPY") shouldBe listOf("DEMOB HAPPY")
         supports("Special Guest: The Flatliners") shouldBe listOf("The Flatliners")
@@ -670,6 +681,20 @@ class So36DetailPageScraperTest {
         supports("Präsentiert von Inge Borg & Gisela Sommer") shouldBe emptyList()
         supports("With Special Guest & Support") shouldBe emptyList()
         supports("feat. Birte Volta mit Special-Guests") shouldBe emptyList()
+    }
+
+    @Test
+    fun `bills the act of a numbered world tour without the tour`() {
+        // Event 16693.
+        val html =
+            """
+            <html><body>
+              <small class="supertitle">Konzert</small>
+              <h1><span itemprop="name">1VERSE 2nd WORLD TOUR</span><small class="subtitle">UNCHARTED TERRITORIES</small></h1>
+            </body></html>
+            """.trimIndent()
+
+        scraper.scrape(Jsoup.parse(html, concertUrl), concertUrl)!!.artists.map { it.name } shouldBe listOf("1VERSE")
     }
 
     @Test

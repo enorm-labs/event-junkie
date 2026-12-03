@@ -78,7 +78,7 @@ internal val ARTIST_SUFFIX_PATTERN =
             """|\s+[-–—]\s+\S.*!\s*$""" +
             """|\s+[-–—]\s+(?:a\s+)?tribute\s+to\s+\S.*$""" +
             """|\s+[-–—]\s+tribute\s?band\s*$""" +
-            """|(?<=\S)\s+(?:$TOUR_REGION[\s-]+tour|(?:$TOUR_REGION[\s-]+)?\p{L}*tournee)\s*$""" +
+            """|(?<=\S)\s+(?:$TOUR_ORDINAL)?(?:$TOUR_REGION[\s-]+tour|(?:$TOUR_REGION[\s-]+)?\p{L}*tournee)\s*$""" +
             """|(?<=\S)\s+tribute\s+band\s*$""" +
             """|\s+[-–—]\s+\p{L}*konzert\s*$""" +
             """|\s+[-–—]\s+\S.*\blive\s+at\s+\S.*$""",
@@ -90,6 +90,9 @@ internal val ARTIST_SUFFIX_PATTERN =
  * the region, as a band can end in `Tour`. No city, so `Isolation Berlin Tour` keeps its act.
  */
 private const val TOUR_REGION = """(?:europa|europe|european|welt|world|deutschland|germany|uk|usa|us)"""
+
+/** The tour's number before the region, which goes with it: `1VERSE 2nd WORLD TOUR` (event 16693). */
+private const val TOUR_ORDINAL = """\d+(?:st|nd|rd|th|\.)\s+"""
 
 /**
  * Splits a guest out of a trailing bracket: `Dosenstolz (feat. Tancred)` and `Warhammer (+ Corrode)`
