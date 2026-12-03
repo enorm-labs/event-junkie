@@ -1,0 +1,21 @@
+{
+    "venue": {
+        "name": "Rough Trade Berlin",
+        "address": "Ganghoferstraße 10",
+        "city": "Berlin",
+        "postalCode": "12043",
+        "district": "neukoelln",
+        "latitude": 52.479452,
+        "longitude": 13.439582,
+        "websiteUrl": "https://www.roughtrade.com/en-de/stores/berlin",
+        "instagramUrl": "https://www.instagram.com/roughtradeneukoelln/",
+        "description": "The Berlin branch of the London record shop chain, which moved in September 2026 to Kalle Neukölln and a shop with its own stage for in-store gigs, signings and listening sessions.",
+        "descriptionLanguage": "en",
+        "descriptionAlt": "Die Berliner Filiale der Londoner Plattenladenkette zog im September 2026 ins Kalle Neukölln, in einen Laden mit eigener Bühne für In-Store-Konzerte, Signierstunden und Listening Sessions.",
+        "descriptionAltLanguage": "de",
+        "venueTypes": ["live-venue"],
+        "programmeUrl": "https://www.roughtrade.com/en-de/events/berlin",
+        "reviewedAt": "2026-12-03T20:48:13Z"
+    },
+    "sources": []
+}
