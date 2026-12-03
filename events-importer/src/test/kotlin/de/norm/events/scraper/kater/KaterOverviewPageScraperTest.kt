@@ -227,6 +227,59 @@ class KaterOverviewPageScraperTest {
     }
 
     @Test
+    fun `reads an act after the with or and that continues the floor's list`() {
+        // Event 14775 (Kater post 1997), from the homepage on 2026-12-03.
+        val html =
+            """
+            <article class="post-1997 event type-event" id="event-1997">
+                <header class="entry-header"><h2 class="toggle-article">
+                    <span class="date-header">03.12.</span><span class="date-title">Hot Mess with Funky Chicken Club</span>
+                </h2></header>
+                <div class="entry-summary">
+                    <p>Do. 03.12 17:00 — Do. 03.12 23:00</p>
+                    <p>3|12<br />
+                    __________________<br />
+                    ACID BOGEN</p>
+                    <p>Funky Chicken Club</p>
+                    <p>with Andreas Gessner<br />
+                    Eric D. Clark<br />
+                    and Gérôme Castell</p>
+                    <p>Thursday evenings there’s a Hot Mess in Kater – our evening program running parallel to the HeissaHolzmarkt Winterfestival.<br />
+                    Entrance via Kater main entrance. 2€ Kulturbeitrag</p>
+                </div>
+            </article>
+            """.trimIndent()
+
+        val artists = scraper.scrape(Jsoup.parse(html, baseUrl), baseUrl).single().artists
+
+        artists.map { it.name } shouldContainExactly listOf("Funky Chicken Club", "Andreas Gessner", "Eric D. Clark", "Gérôme Castell")
+    }
+
+    @Test
+    fun `keeps the first word of an act named And or With`() {
+        val html =
+            """
+            <article class="post-1997 event type-event" id="event-1997">
+                <header class="entry-header"><h2 class="toggle-article">
+                    <span class="date-header">03.12.</span><span class="date-title">Hot Mess</span>
+                </h2></header>
+                <div class="entry-summary">
+                    <p>Do. 03.12 17:00 — Do. 03.12 23:00</p>
+                    <p>3|12<br />
+                    __________________<br />
+                    ACID BOGEN</p>
+                    <p>And Also The Trees<br />
+                    With Love</p>
+                </div>
+            </article>
+            """.trimIndent()
+
+        val artists = scraper.scrape(Jsoup.parse(html, baseUrl), baseUrl).single().artists
+
+        artists.map { it.name } shouldContainExactly listOf("And Also The Trees", "With Love")
+    }
+
+    @Test
     fun `ends a floor at the blurb printed under its DJ`() {
         // Event 11857 (Kater post 1987), from the homepage on 2026-10-29.
         val html =
