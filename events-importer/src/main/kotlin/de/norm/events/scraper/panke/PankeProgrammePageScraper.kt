@@ -13,6 +13,7 @@ import de.norm.events.scraper.cssUrlValue
 import de.norm.events.scraper.descriptionText
 import de.norm.events.scraper.euroAmounts
 import de.norm.events.scraper.germanDecimals
+import de.norm.events.scraper.hasLiveMark
 import de.norm.events.scraper.inferUnmarkedTitleType
 import de.norm.events.scraper.isNonArtistName
 import de.norm.events.scraper.knownGenresInStyleTail
@@ -55,9 +56,9 @@ import java.time.LocalTime
  *
  * **The lineup is read from Resident Advisor links, else from the title or a presenter line.** The bodies
  * are free prose with no convention, so an `ra.co/dj/…` anchor is the one unambiguous marker in a body. A
- * night that links none bills its title's `feat.` acts ([featuredActs]), a `+` bill whose every act carries
- * a `(live)` or a `[style]` tag ([markedBill]), or the title a body line presents ([presentedAct]). One with
- * none of these stores no artists. A `[style]` tag also gives the genre.
+ * night that links none bills its title's `feat.` acts ([featuredActs]), a tagged `+` bill ([markedBill]),
+ * the acts after `with` or before a tour ([titleActs]), or the title a body line presents ([presentedAct]).
+ * One with none of these stores no artists. A `[style]` tag also gives the genre.
  *
  * Those links also type the event: no category is published, and titles are series names
  * rather than formats, so a billed DJ lineup is the best evidence of a club night. See [eventTypeOf].
@@ -110,7 +111,12 @@ class PankeProgrammePageScraper {
         val residentAdvisor = residentAdvisorLineup(article)
         val paragraphs = article.select("$BODY_COLUMN p")
         val presented = presentedAct(paragraphs.flatMap { it.textLines() }, title)
-        val billed = residentAdvisor.ifEmpty { featuredActs(title) }.ifEmpty { markedBill(title) }.ifEmpty { presented }
+        val billed =
+            residentAdvisor
+                .ifEmpty { featuredActs(title) }
+                .ifEmpty { markedBill(title) }
+                .ifEmpty { titleActs(title) }
+                .ifEmpty { presented }
         val lineup = withTimetable(billed, article, eventDate)
         val times = parseTimes(article)
         val price = parsePankePrice(paragraphs.flatMap { it.textLines() })
@@ -278,6 +284,41 @@ private fun markedBill(title: String): List<ScrapedArtist> {
     if (acts.size < 2 || acts.any { it.isNullOrEmpty() }) return emptyList()
     return acts
         .filterNotNull()
+        .filterNot(::isNonArtistName)
+        .map { ScrapedArtist(name = it, role = HEADLINER_ROLE, titleDerived = true) }
+}
+
+/**
+ * The acts a title names after ` with ` or ` mit `, else the act before a ` – ` whose tail names a tour.
+ *
+ * The name before `with` is a series, never an act: `THE MINE with Koloah LIVE, Cleo AD LIVE, Bop`
+ * (event 16340) bills the three, and a `LIVE` tail makes the act a live one. A `with` inside an open
+ * bracket belongs to a part of the title, `(Open Mic with DJ BOOM BAP)`, and `MIT LIVE BANDS` names
+ * no act. A dash names an act only before a tour: `SA-ROC – EUROPEAN TOUR 2026` (event 16342) bills
+ * SA-ROC, while `We regret to inform you… – A Rejection Fair` (event 16344) bills nobody (#5851).
+ */
+internal fun titleActs(title: String): List<ScrapedArtist> = withActs(title).ifEmpty { touringAct(title) }
+
+/** The acts after the title's ` with ` or ` mit `, each `LIVE` where it carries a live mark. */
+private fun withActs(title: String): List<ScrapedArtist> {
+    val frame = WITH_FRAME.find(title) ?: return emptyList()
+    val head = title.substring(0, frame.range.first)
+    if (head.count { it == '(' } != head.count { it == ')' }) return emptyList()
+    return splitSupportActs(title.substring(frame.range.last + 1))
+        .filterNot { LIVE_BANDS.matches(it) }
+        .mapNotNull { act ->
+            stripArtistSuffix(act, fromTitle = true)
+                .takeUnless(::isNonArtistName)
+                ?.let { ScrapedArtist(name = it, role = if (hasLiveMark(act)) LIVE_ROLE else HEADLINER_ROLE, titleDerived = true) }
+        }
+}
+
+/** The act before the title's first ` – `, when the tail after it names a tour or a tour date. */
+private fun touringAct(title: String): List<ScrapedArtist> {
+    val dash = TITLE_DASH.find(title) ?: return emptyList()
+    if (!TOUR_TAIL.containsMatchIn(title.substring(dash.range.last + 1))) return emptyList()
+    return splitSupportActs(title.substring(0, dash.range.first))
+        .map { stripArtistSuffix(it, fromTitle = true) }
         .filterNot(::isNonArtistName)
         .map { ScrapedArtist(name = it, role = HEADLINER_ROLE, titleDerived = true) }
 }
@@ -484,11 +525,23 @@ private val RESIDENT_ADVISOR_PROFILE = Regex("""^https?://(?:www\.)?ra\.co/(?:dj
 /** The `feat.` / `ft.` marker that ends a night's name and starts its acts. */
 private val FEATURED_FRAME = Regex("""\s(?:feat\.?|ft\.)\s+""", RegexOption.IGNORE_CASE)
 
+/** The space-padded `with` or `mit` that ends a night's name and starts its acts. */
+private val WITH_FRAME = Regex("""\s(?:with|mit)\s+""", RegexOption.IGNORE_CASE)
+
+/** A space-padded dash between an act and what the night is: `Lucie Frank – Last Tour Date`. */
+private val TITLE_DASH = Regex("""\s[–—-]\s""")
+
+/** A dash's tail that names a tour or a tour date, the one tail that makes the head an act. */
+private val TOUR_TAIL = Regex("""\btour\b""", RegexOption.IGNORE_CASE)
+
 /** All of a paragraph's text before its link: the tickets label, optionally `on RA`, optionally a colon. */
 private val TICKETS_LEAD = Regex("""tickets?(?:\s+on\s+ra)?\s*:?""", RegexOption.IGNORE_CASE)
 
 /** An act the title names: the night is billed for them. */
 private val HEADLINER_ROLE = ArtistRole.HEADLINER
+
+/** A title act marked `LIVE`. */
+private val LIVE_ROLE = ArtistRole.LIVE
 
 /** Every act the venue links on Resident Advisor is billed there as a DJ. */
 private val DJ_ROLE = ArtistRole.DJ

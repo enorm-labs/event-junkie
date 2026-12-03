@@ -39,8 +39,8 @@ val PANKE_LIMITATIONS =
         ),
         AcceptedLimitation(
             LimitedAspect.ARTISTS,
-            "acts named only in free prose are not read; a Resident Advisor link, a `feat.` or tagged `+` title, or a presenter line bills them",
-            verified = "2026-11-01"
+            "acts in free prose are not read; a Resident Advisor link, a `feat.`, `with`, tagged `+` or tour title, or a presenter line bills them",
+            verified = "2026-12-03"
         ),
         AcceptedLimitation(
             LimitedAspect.PER_EVENT_PAGE,
