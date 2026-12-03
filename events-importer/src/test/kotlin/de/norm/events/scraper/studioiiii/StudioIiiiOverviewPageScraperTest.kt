@@ -380,4 +380,39 @@ class StudioIiiiOverviewPageScraperTest {
 
         scrapeOne(cover("SAT 28 NOVEMBER 9.30PM", descr = descr)).artists.map { it.name } shouldContainExactly listOf("SAZE", "XD ERICA", "BIEU S2", "VV$")
     }
+
+    @Test
+    fun `a film screening's presenter line and its directed-by credit bill nobody and are the description (event 16286)`() {
+        val descr = "GMBH PRESENTS „HARD COPY“ FILM SCREENING<br>DIRECTED BY<br>ROSHAN BAYESTEH STARRING LAMIN LEROY GIBBA"
+        val event = scrapeOne(cover("THUR 3 DECEMBER 8PM", title = "GMBH BAR NIGHT", descr = descr))
+
+        event.artists.shouldBeEmpty()
+        event.description shouldBe "GMBH PRESENTS „HARD COPY“ FILM SCREENING\nDIRECTED BY ROSHAN BAYESTEH STARRING LAMIN LEROY GIBBA"
+    }
+
+    @Test
+    fun `a presenter line without a quoted title and a credit broken after by keep their acts`() {
+        lineup("ANA PRESENTS BEN") shouldContainExactly listOf("ANA PRESENTS BEN")
+        credited("WITH DJ SETS BY", "ANA, BEN").artists.map { it.name } shouldContainExactly listOf("ANA", "BEN")
+        credited("CURATED BY", "ANA").artists.shouldBeEmpty()
+    }
+
+    @Test
+    fun `a segment label, a special act, an empty line-up label and a nybrid tail bill nobody (event 15730)`() {
+        val descr = "JINGLE DANCE: SEBI &amp; SPECIAL ACT<br>LINEUP:<br>NYENNEA (NYBRID)<br>PORSCHELANE (HYBRID)<br>BABYNYMPH (HYBRID)<br>PLAYBEYBUNNY"
+        val event = scrapeOne(cover("FRI 18 DECEMBER 10PM", title = "STUDIO CHRISTMAS PARTY", descr = descr))
+
+        strippedArtists(event).map { canonicalArtistName(it.name) } shouldContainExactly
+            listOf("Sebi", "Nyennea", "Porschelane", "Babynymph", "Playbeybunny")
+        event.description.shouldBeNull()
+    }
+
+    @Test
+    fun `a label of four words or a room label is no segment label, and a segment's hours bill nobody`() {
+        lineup("ONE TWO THREE FOUR: ANA") shouldContainExactly listOf("ONE TWO THREE FOUR: ANA")
+        lineup("SPECIAL GUESTS: ANA", "BEN") shouldContainExactly listOf("ANA", "BEN")
+        lineup("POP UP: 7-10PM", "CLUB NIGHT: 10PM - LATE", "LINE UP:OLI XL, MRWIZE") shouldContainExactly listOf("OLI XL", "MRWIZE")
+        scrapeOne(cover("FRI 23 OCTOBER 9PM", descr = "ANA<br>CLUBROOM: BEN")).artists.map { it.name to it.stage } shouldContainExactly
+            listOf("ANA" to null, "BEN" to "Clubroom")
+    }
 }

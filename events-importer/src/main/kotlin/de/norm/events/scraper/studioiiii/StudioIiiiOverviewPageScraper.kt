@@ -34,7 +34,8 @@ import java.time.MonthDay
  * lines and a line-up text. The year comes from the English weekday, or the nearest date without one.
  *
  * Line-up lines are split into DJs, without a leading `LINE UP:` label or the prose before `… AND DJS`. A line
- * with "by" credits an installation or a curator, a ticket line is a notice, and a sentence introduces the night: all become the description.
+ * with "by" credits an installation or a curator, a ticket line is a notice, a `PRESENTS „…“` line names the programme, and a sentence introduces
+ * the night: all become the description.
  * A credit line still bills the names after `DJ SETS BY`, `LIVE SETS BY`, `LIVE PERFORMANCES BY`, `DJ PERFORMANCES WITH`
  * or `MUSIC BY`, up to the end of that sentence, and the names between `JOINED BY` and `ON THE DECKS`. A line that opens
  * with `AND` or `&` goes on with the line before it. A title line `INVITES <act>` bills that act first. A night with
@@ -88,7 +89,8 @@ class StudioIiiiOverviewPageScraper(
                 .filterNot { SAVE_THE_DATE.matches(it) }
                 .let(::joinContinuations)
         val introduction = introductionLines(text.filterNot(::isEditorNote))
-        val (notes, lineup) = text.partition { CREDIT.containsMatchIn(it) || NOTICE.containsMatchIn(it) || it in introduction }
+        val (notes, lineup) =
+            text.partition { CREDIT.containsMatchIn(it) || NOTICE.containsMatchIn(it) || PROGRAMME.containsMatchIn(it) || it in introduction }
         val invited = lineupActs(titleLines.mapNotNull { INVITES.matchEntire(it.trim())?.groupValues?.get(1) })
         val djs = (invited + lineupActs(lineup.map(::afterProse)) + notes.flatMap(::setActs)).distinctBy { it.name.lowercase() }
         val cuedType = cuedType(title, notes, djs)
@@ -137,6 +139,8 @@ class StudioIiiiOverviewPageScraper(
     /**
      * The acts of the line-up lines, which may break a comma list across lines. A `(CLUBROOM)` tail is the act's room,
      * a `CLUBROOM:` label is the room of the acts after it, `(LIVE)` is a live set and `(PERFORMANCE)` is the act's format.
+     * Another label of up to three words names a segment of the night and bills nobody: `JINGLE DANCE: SEBI` bills Sebi (event 15730),
+     * and `POP UP: 7-10PM` gives the segment's hours.
      */
     private fun lineupActs(
         lines: List<String>,
@@ -144,8 +148,15 @@ class StudioIiiiOverviewPageScraper(
     ): List<ScrapedArtist> =
         roomSections(
             lines
-                .map { unwrapLine(it.trim().replace(LINE_UP_LABEL, "").trimEnd(',', '/')) }
-                .filterNot(::isEditorNote)
+                .map {
+                    unwrapLine(
+                        it
+                            .trim()
+                            .replace(LINE_UP_LABEL, "")
+                            .replace(SEGMENT_LABEL, "")
+                            .trimEnd(',', '/')
+                    )
+                }.filterNot { it.isBlank() || HOURS.matches(it) || isEditorNote(it) }
                 .joinToString(" / ")
         ).flatMap { (labelRoom, text) ->
             text
@@ -251,5 +262,14 @@ class StudioIiiiOverviewPageScraper(
         val MORE_TBA = Regex("""\s*(?:&|\+|and)\s*more(?:\s+tba)?\.*$""", RegexOption.IGNORE_CASE)
         val SERIAL_CONJUNCTION = Regex("""^\s*(?:and|&)\s+""", RegexOption.IGNORE_CASE)
         val LINE_UP_LABEL = Regex("""^$LINE_UP_WORD\s*:\s*""", RegexOption.IGNORE_CASE)
+
+        /** A leading `JINGLE DANCE:` of up to three words; a `CLUBROOM:` label is left to [roomSections]. */
+        val SEGMENT_LABEL = Regex("""^(?!\p{L}*room\s*:)\p{L}+(?:\s+\p{L}+){0,2}\s*:\s*""", RegexOption.IGNORE_CASE)
+
+        /** A segment's hours after its label, `7-10PM`, `10PM - LATE`. */
+        val HOURS = Regex("""\d{1,2}(?:[:.]\d{2})?\s*(?:[AP]M)?\s*[-–]\s*(?:\d{1,2}(?:[:.]\d{2})?\s*(?:[AP]M)?|LATE)""", RegexOption.IGNORE_CASE)
+
+        /** A presenter's line with a quoted title, `GMBH PRESENTS „HARD COPY“ FILM SCREENING` (event 16286): the programme, not an act. */
+        val PROGRAMME = Regex("""\bPRESENTS\b.*(?:„[^“”]+[“”]|"[^"]+")""", RegexOption.IGNORE_CASE)
     }
 }
