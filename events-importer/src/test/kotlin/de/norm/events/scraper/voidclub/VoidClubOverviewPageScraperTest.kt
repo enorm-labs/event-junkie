@@ -91,6 +91,18 @@ class VoidClubOverviewPageScraperTest {
     }
 
     @Test
+    fun `drops a labelled notice with text after its label, not storing it as subtitle or acts`() {
+        // #5867: the 4 December card carried a call for newcomer applications, with a contact address, before its line-up.
+        val night = scraper.scrape(fixtureDocument("voidclub/voidclub-newcomer-notice.html", baseUrl), baseUrl).single()
+
+        night.title shouldBe "NEW BLOOD SESSIONS XII"
+        night.eventDate shouldBe LocalDate.of(2026, 12, 4)
+        night.subtitle.shouldBeNull()
+        night.description.shouldBeNull()
+        night.artists.shouldBeEmpty()
+    }
+
+    @Test
     fun `splits a b2b slot into both DJs`() {
         event("UPZET'S BDAY").artists.map { it.name } shouldContainExactly
             listOf(
