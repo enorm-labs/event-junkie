@@ -11,6 +11,7 @@ import de.norm.events.scraper.SCRAPER_JSON
 import de.norm.events.scraper.SUPPORT_LABELS
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
+import de.norm.events.scraper.SlotPart
 import de.norm.events.scraper.WHITESPACE
 import de.norm.events.scraper.WpRestPage
 import de.norm.events.scraper.backToBackParts
@@ -99,8 +100,8 @@ data class Bogen47Page(
  * are the concert's headliners in listed order, and the title, the night's name, bills no act.
  *
  * **A party bills only what its description names as DJs** ([partyLineup]): a timetable of `23:00–02:00: A b2b B (label)` lines,
- * each act with its set, a run of `<name> @handle` lines (#4394), or a `Joining us are A and B` sentence. Its title names the night,
- * unless the description names nobody and the title bills acts ([titleBill]).
+ * each act with its set and a `(live)` slot billed LIVE, a run of `<name> @handle` lines (#4394), or a `Joining us are A and B` sentence.
+ * Its title names the night, unless the description names nobody and the title bills acts ([titleBill]).
  *
  * The remaining ACF fields are unused defaults: `event_entrance_fee` is `None` throughout, and
  * `event_music_genre`, `event_card_subtitle` and the act repeater are all but always empty. A
@@ -440,10 +441,12 @@ private fun descriptionLineup(
         return lines.flatMap { line ->
             val (from, to, acts) = line.destructured
             val (start, end) = clock.slot(clockTime(from), to.blankToNull()?.let(::clockTime))
+            val role = if (TRAILING_PARENTHESIS.find(acts.trim())?.value?.let(LIVE_NOTE::containsMatchIn) == true) ArtistRole.LIVE else ArtistRole.DJ
             backToBackParts(acts.replace(TRAILING_PARENTHESIS, "").trim())
+                .flatMap { part -> part.text.split(SLOT_PLUS).mapIndexed { index, act -> SlotPart(act.trim(), part.b2bWithPrevious || index > 0) } }
                 .filterNot { it.text.isBlank() || isNonArtistName(it.text) }
                 .firstUnpaired()
-                .map { ScrapedArtist(name = it.text, role = ArtistRole.DJ, setStart = start, setEnd = end, b2bWithPrevious = it.b2bWithPrevious) }
+                .map { ScrapedArtist(name = it.text, role = role, setStart = start, setEnd = end, b2bWithPrevious = it.b2bWithPrevious) }
         }
     }
     handleLineup(description)?.let { return it }
@@ -500,6 +503,12 @@ private fun clockTime(text: String): LocalTime = LocalTime.parse(text.replace('.
 private const val MIN_TIMETABLE_LINES = 2
 
 private const val CLOCK_LENGTH = 5
+
+/** A slot's closing note that marks a live set: `(live)`, `(Live-Set)`. Any other note (`(dj set)`, `(melodic)`) leaves a DJ. */
+private val LIVE_NOTE = Regex("""^\s*\(\s*live\b""", RegexOption.IGNORE_CASE)
+
+/** A spaced `+` joining two acts who share one slot: `Viiaan + Lloydfears (dj set with an MC)` (#5843). */
+private val SLOT_PLUS = Regex("""\s+\+\s+""")
 
 /** `23:00–02:00: FERDI b2b Kühni (melodic)`; the end and the colon after it are optional. */
 private val TIMETABLE_LINE = Regex("""(\d{1,2}[:.]\d{2})\s*(?:[–—-]\s*(\d{1,2}[:.]\d{2}))?\s*:?\s+(\D.*)""")
