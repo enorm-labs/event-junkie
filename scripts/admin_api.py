@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""The importer's admin API through the forward `scripts/ej.sh up <env>` opens: its URL, a GET, every page of a list.
+"""The importer's admin API through the forward `scripts/ej.sh up <env>` opens: its URL, a GET, every page of a list,
+and the refusal when the forward on an environment's port is not that environment's.
 
 Usage:
     import admin_api    # from a sibling script, after sys.path.insert(0, <scripts/>)
@@ -9,6 +10,7 @@ Imported, not run: run alone it prints this help. Standard library only, so a sc
 
 import argparse
 import json
+import subprocess
 import time
 import urllib.request
 
@@ -19,6 +21,22 @@ MAX_PAGES = 200
 
 def base_url(env: str) -> str:
     return f"http://localhost:{PORTS[env]}/api/admin"
+
+
+def forward_is_ours(env: str) -> bool:
+    """Whether a port-forward to the importer on this environment's port runs under its kube context."""
+    listing = subprocess.run(["ps", "-eo", "args"], capture_output=True, text=True).stdout
+    return any(
+        "port-forward" in line and f"event-junkie-{env}" in line and f"{PORTS[env]}:8081" in line
+        for line in listing.splitlines()
+    )
+
+
+def forward_refusal(env: str) -> str | None:
+    """Why a script must not talk to [env], or None when the forward on its port is that environment's."""
+    if forward_is_ours(env):
+        return None
+    return f"No event-junkie-{env} forward holds port {PORTS[env]}. Run: scripts/ej.sh up {env}"
 
 
 def http_get(url: str):

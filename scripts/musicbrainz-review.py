@@ -35,16 +35,15 @@ import datetime
 import importlib.util
 import json
 import pathlib
-import subprocess
 import sys
 import urllib.error
 import urllib.request
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from admin_api import pages  # noqa: E402
+from admin_api import PORTS, forward_refusal, pages  # noqa: E402
 
 REPO = pathlib.Path(__file__).resolve().parent.parent
-PORTS = {"staging": (18081, 18080), "production": (28081, 28080)}
+BFF_PORTS = {"staging": 18080, "production": 28080}
 EXIT_FAILED = 1
 EXIT_CANNOT_RUN = 2
 COLUMNS = ["decision", "artist_id", "slug", "name", "watchers", "mbid", "candidates", "events"]
@@ -186,7 +185,7 @@ def flat_event(e: dict) -> str:
 
 
 def collect(args) -> int:
-    importer, bff = (f"http://localhost:{port}" for port in PORTS[args.env])
+    importer, bff = f"http://localhost:{PORTS[args.env]}", f"http://localhost:{BFF_PORTS[args.env]}"
     today = datetime.date.today()
     get = lambda url: http("GET", url)  # noqa: E731
     try:
@@ -227,14 +226,6 @@ def collect(args) -> int:
         print(f"{failed} of {len(rows)} lookups failed; run collect again to fill their rows", file=sys.stderr)
         return EXIT_FAILED
     return 0
-
-
-def forward_is_ours(env: str, port: int) -> bool:
-    listing = subprocess.run(["ps", "-eo", "args"], capture_output=True, text=True).stdout
-    return any(
-        "port-forward" in line and f"event-junkie-{env}" in line and f"{port}:8081" in line
-        for line in listing.splitlines()
-    )
 
 
 def proposals(tsv: pathlib.Path) -> list:
@@ -278,13 +269,12 @@ def apply_rows(rows: list, get, put, write: bool) -> int:
 
 
 def apply(args) -> int:
-    port = PORTS[args.env][0]
-    if args.apply and not forward_is_ours(args.env, port):
-        print(f"musicbrainz-review: no event-junkie-{args.env} forward holds {port} — run scripts/ej.sh up {args.env}")
+    if args.apply and (refusal := forward_refusal(args.env)):
+        print(f"musicbrainz-review: {refusal}", file=sys.stderr)
         return EXIT_CANNOT_RUN
     rows = proposals(args.tsv)
     print(f"{len(rows)} PROPOSE rows in {args.tsv}" + ("" if args.apply else " — dry run, nothing is written"))
-    base = f"http://localhost:{port}/api/admin/artists/"
+    base = f"http://localhost:{PORTS[args.env]}/api/admin/artists/"
     try:
         bad = apply_rows(
             rows,
@@ -293,7 +283,7 @@ def apply(args) -> int:
             args.apply,
         )
     except (urllib.error.URLError, OSError) as error:
-        print(f"musicbrainz-review: the importer on {port} does not answer ({error})")
+        print(f"musicbrainz-review: the importer on {PORTS[args.env]} does not answer ({error})")
         return EXIT_CANNOT_RUN
     return EXIT_FAILED if bad else 0
 
