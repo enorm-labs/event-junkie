@@ -30,6 +30,30 @@ class OlympiastadionDetailPageScraperTest {
     }
 
     @Test
+    fun `keeps a festival whose line under the title names its sponsor`() {
+        val html =
+            """
+            <div class="heroEvents__titles"><h1 class="h1-bold">Lollapalooza Berlin 2027 <span>presented by essence</span></h1></div>
+            <div class="heroEvents__box">
+              <div class="heroEvents__box__item"><span>Datum:</span> 17. Juli 2027</div>
+              <div class="heroEvents__box__item"><span>Beginn:</span> folgt</div>
+            </div>
+            <div class="twoColTickets__left"><h2><span>Das Lollapalooza Berlin im Olympiastadion Berlin</span></h2></div>
+            """.trimIndent()
+        scraper.scrape(Jsoup.parse(html)).sport shouldBe false
+    }
+
+    @Test
+    fun `files a match as sport by the competition under its title alone`() {
+        val html =
+            """
+            <div class="heroEvents__titles"><h1>Hertha BSC – VfL Bochum <span>2. Bundesliga</span></h1></div>
+            <div class="twoColTickets__left"><h2><span>Hertha BSC im Olympiastadion Berlin</span></h2></div>
+            """.trimIndent()
+        scraper.scrape(Jsoup.parse(html)).sport shouldBe true
+    }
+
+    @Test
     fun `files a run as sport by its kind heading`() {
         val detail = scraper.scrape(fixtureDocument("olympiastadion/olympiastadion-detail-run.html", pageUrl))
         detail.sport shouldBe true
