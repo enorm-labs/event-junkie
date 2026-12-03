@@ -19,6 +19,7 @@ import de.norm.events.scraper.parseEventStatus
 import de.norm.events.scraper.parseIsoDate
 import de.norm.events.scraper.promoterFromCredit
 import de.norm.events.scraper.splitDjList
+import de.norm.events.scraper.splitPromoterCredit
 import de.norm.events.scraper.stripRelocationPrefix
 import de.norm.events.scraper.textAt
 import io.github.oshai.kotlinlogging.KotlinLogging
@@ -89,7 +90,7 @@ class MetropolDetailPageScraper {
             soldOut = cleanEventTitle(rawTitle).soldOut,
             status = parseEventStatus("${document.textAt(".ehero .ev__badge").orEmpty()} $rawTitle"),
             statusNote = document.textAt(".notice p") ?: rawTitle,
-            promoters = listOfNotNull(promoterFromCredit(document.textAt(".ehero__promoter"))?.takeUnless { HOUSE_CREDIT.matches(it) }),
+            promoters = promoterFromCredit(document.textAt(".ehero__promoter"))?.let(::splitPromoterCredit).orEmpty().filterNot(HOUSE_CREDIT::matches),
             artists = if (eventType == EventType.PARTY.name) metropolDjs(description) else emptyList()
         )
     }
@@ -145,8 +146,9 @@ private val FESTIVAL_KEYWORDS = mapOf("fest" to EventType.FESTIVAL.name)
 private val DJ_LINE = Regex("""(?im)^\s*mit\s+(?:den\s+)?DJs?\s+(.+?)\s*$""")
 
 /**
- * The house crediting its own night, `Metropol Berlin <span>presents</span>` (ABOMINATION). The shared
- * venue-as-promoter filter compares slugs, and `metropol-berlin` is not the venue's `metropol`.
+ * The house crediting its own night, `Metropol Berlin <span>presents</span>` (ABOMINATION), or one half of a
+ * co-credit, `Metropol Berlin & Pyramid Party` (#5847). The shared venue-as-promoter filter compares slugs,
+ * and `metropol-berlin` is not the venue's `metropol`.
  */
 private val HOUSE_CREDIT = Regex("""metropol(?:\s+berlin)?""", RegexOption.IGNORE_CASE)
 

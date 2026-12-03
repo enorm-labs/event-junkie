@@ -89,6 +89,17 @@ class MetropolDetailPageScraperTest {
     }
 
     @Test
+    fun `drops the house's half of a co-credit`() {
+        val sourceUrl = "https://metropol-berlin.de/event/2026-12-06-metropol-pyramid-party-jupiter/"
+        val html =
+            """
+            <header class="ehero"><p class="ehero__promoter">Metropol Berlin &amp; Pyramid Party <span>presents</span></p>
+            <h1 class="ehero__title">Pyramid Party: Jupiter</h1></header>
+            """.trimIndent()
+        scraper.scrape(Jsoup.parse(html, sourceUrl), sourceUrl)!!.promoters shouldBe listOf("Pyramid Party")
+    }
+
+    @Test
     fun `leaves the image empty when the page shows the placeholder`() {
         scrape("adela", "2027-02-02-adela").imageUrl.shouldBeNull()
     }
