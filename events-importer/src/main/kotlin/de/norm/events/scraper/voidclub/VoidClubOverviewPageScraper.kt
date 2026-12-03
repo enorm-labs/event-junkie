@@ -50,6 +50,8 @@ import java.util.Locale
  * 2. **`.void-event-lineup` is used for two things**: the DJ billing, introduced by a `WITH` /
  * `LINEUP` / `LINE-UP` label, and a standalone note naming what the night is part of ("RAVE
  * THE PLANET AFTER PARTY"). Only the labelled billing is read as acts; the note is the subtitle.
+ * A paragraph with any other label *and* text after it is a notice ("NEWCOMER APPLICATIONS Send
+ * your application set to …", #5867), not part of the night's name, and is dropped.
  * 3. **A night may carry two buttons**: the ticket link and the guestlist raffle
  * (`/guestlistNN.html`). Only the former is a ticket URL, and its label is the page's only
  * free-entry signal — "Free Tickets & Info" for a free night, "Tickets & Info" otherwise.
@@ -98,12 +100,14 @@ class VoidClubOverviewPageScraper(
         val ticketLink = card.selectFirst(TICKET_LINK)
         val ticketUrl = ticketLink?.attr("href")?.takeIf { it.isNotBlank() }?.let { resolveUrl(baseUrl, it) }
         val (billings, notes) = card.select(".void-event-lineup").partition(::isBilling)
+        val (notices, subtitles) = notes.partition(::isNotice)
+        notices.forEach { logger.debug { "Dropping VOID Club notice on '$title': ${it.textAt(".void-event-label")}" } }
 
         return ScrapedEvent(
             title = title,
             soldOut = cleanedTitle.soldOut,
             subtitle =
-                notes
+                subtitles
                     .firstOrNull()
                     ?.text()
                     ?.blankToNull(),
@@ -187,10 +191,7 @@ class VoidClubOverviewPageScraper(
      */
     private fun parseLineup(paragraph: Element?): List<ScrapedArtist> {
         if (paragraph == null) return emptyList()
-        return paragraph
-            .clone()
-            .also { it.select(".void-event-label").remove() }
-            .text()
+        return bodyText(paragraph)
             .split(',')
             .flatMap(::actsOf)
             .distinctBy { it.name.lowercase() }
@@ -292,3 +293,9 @@ class VoidClubOverviewPageScraper(
 
 /** Every night here is billed by its crews, so a bare `INFECTED x TORQUE` names two of them (#5080). */
 private val VOID_CLUB_NAMES = setOf("VOID", "VOID Club")
+
+/** Whether a non-billing paragraph carries a label and text after it: a notice, not the night's subtitle. */
+private fun isNotice(paragraph: Element): Boolean = paragraph.textAt(".void-event-label") != null && bodyText(paragraph).isNotBlank()
+
+/** A `.void-event-lineup` paragraph's text without its `.void-event-label`. */
+private fun bodyText(paragraph: Element): String = paragraph.clone().also { it.select(".void-event-label").remove() }.text()
