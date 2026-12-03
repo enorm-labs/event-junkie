@@ -15,7 +15,12 @@ internal fun lineupAct(
 ): ScrapedArtist? {
     val room = ROOM.find(part)
     val live = LIVE_TAIL.containsMatchIn(part)
-    val bare = part.removeRange(room?.range ?: IntRange.EMPTY).replace(PERFORMANCE_TAIL, "").replace(LIVE_TAIL, "")
+    val bare =
+        part
+            .removeRange(room?.range ?: IntRange.EMPTY)
+            .replace(PERFORMANCE_TAIL, "")
+            .replace(LIVE_TAIL, "")
+            .replace(NYBRID_TAIL, "")
     val name = stripArtistSuffix(bare).blankToNull()?.takeUnless(::isNonArtistName) ?: return null
     val stage = room?.let { roomName(it.groupValues[1]) } ?: labelRoom
     return ScrapedArtist(name = name, role = if (live) ArtistRole.LIVE else role, stage = stage)
@@ -63,11 +68,14 @@ private fun isSentence(line: String): Boolean =
 
 /**
  * A line that opens with `AND` or `&` goes on with the line before it: `WITH DJ SETS BY CLEO` / `AND LUCIA LU` (event 14674).
- * So does any line after a set credit that ends in a comma: `… AND DJ-SETS BY SAZE,` / `XD ERICA, …` (event 15301).
+ * So does any line after a set credit that ends in a comma: `… AND DJ-SETS BY SAZE,` / `XD ERICA, …` (event 15301),
+ * and any line after one that ends in `BY`: `DIRECTED BY` / `ROSHAN BAYESTEH …` (event 16286).
  */
 internal fun joinContinuations(lines: List<String>): List<String> =
     lines.fold(mutableListOf()) { joined, line ->
-        if (joined.isNotEmpty() && (CONTINUATION.containsMatchIn(line) || OPEN_SET_CREDIT.containsMatchIn(joined.last()))) {
+        if (joined.isNotEmpty() &&
+            (CONTINUATION.containsMatchIn(line) || goesOn(joined.last()))
+        ) {
             joined[joined.lastIndex] = "${joined.last().trimEnd()} ${line.trim()}"
         } else {
             joined += line
@@ -75,11 +83,16 @@ internal fun joinContinuations(lines: List<String>): List<String> =
         joined
     }
 
+private fun goesOn(line: String): Boolean = OPEN_SET_CREDIT.containsMatchIn(line) || OPEN_CREDIT.containsMatchIn(line)
+
 private fun roomName(room: String): String = room.lowercase().replaceFirstChar { it.titlecase() }
 
 private val ROOM = Regex("""\s*\((\p{L}*room)\)""", RegexOption.IGNORE_CASE)
 private val PERFORMANCE_TAIL = Regex("""\s*\(performance\)\s*$""", RegexOption.IGNORE_CASE)
 private val LIVE_TAIL = Regex("""\s*\(live\)\s*$""", RegexOption.IGNORE_CASE)
+
+/** The venue's spelling of `(HYBRID)`, which [stripArtistSuffix] strips: `NYENNEA (NYBRID)` above two `(HYBRID)` acts (event 15730). */
+private val NYBRID_TAIL = Regex("""\s*\(nybrid\)\s*$""", RegexOption.IGNORE_CASE)
 
 /** A room label inside the line-up, `CLUBROOM:`; group 1 is the room. */
 private val ROOM_LABEL = Regex("""\s*\b(\p{L}*room)\s*:\s*""", RegexOption.IGNORE_CASE)
@@ -90,6 +103,9 @@ private const val MIN_PROSE_WORDS = 3
 
 /** A set credit whose list goes on: a comma ends the line. */
 private val OPEN_SET_CREDIT = Regex("""\b(?:SETS?|PERFORMANCES?|MUSIC)\s+(?:BY|WITH)\b.*,\s*$""", RegexOption.IGNORE_CASE)
+
+/** A credit whose names are on the next line: `BY` ends the line. */
+private val OPEN_CREDIT = Regex("""\bBY\s*$""", RegexOption.IGNORE_CASE)
 
 private const val MIN_SENTENCE_WORDS = 9
 

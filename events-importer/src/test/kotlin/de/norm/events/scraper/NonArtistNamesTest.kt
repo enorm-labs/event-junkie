@@ -652,4 +652,10 @@ class NonArtistNamesTest {
         listOf("Secret Act", "SECRET LIVE ACT", "Surprise Acts", "Mystery Act").forEach { isNonArtistName(it) shouldBe true }
         listOf("Secret Rhythms", "A Secret Revealed", "Secret Rule", "Secret Actress").forEach { isNonArtistName(it) shouldBe false }
     }
+
+    @Test
+    fun `a special act is a placeholder, and a name that only holds the words stays (event 15730)`() {
+        listOf("SPECIAL ACT", "Special Acts", "(special act)").forEach { isPlaceholderName(it) shouldBe true }
+        listOf("Special Actress", "A Special Act", "Special Activity").forEach { isPlaceholderName(it) shouldBe false }
+    }
 }
