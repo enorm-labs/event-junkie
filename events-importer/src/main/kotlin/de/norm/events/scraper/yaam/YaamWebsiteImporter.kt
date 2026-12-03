@@ -1,5 +1,6 @@
 package de.norm.events.scraper.yaam
 
+import de.norm.events.event.EventType
 import de.norm.events.scraper.AbstractTecImporter
 import de.norm.events.scraper.AcceptedLimitation
 import de.norm.events.scraper.ApiClient
@@ -35,5 +36,8 @@ val YAAM_LIMITATIONS =
         AcceptedLimitation(LimitedAspect.PRICE, "`cost` is empty on every event", verified = "2026-10-15"),
         AcceptedLimitation(LimitedAspect.TICKET_URL, "`website` is empty on every event", verified = "2026-10-15"),
         AcceptedLimitation(LimitedAspect.ARTISTS, "a jam session names only its host series, and no act", verified = "2026-10-15"),
-        AcceptedLimitation(LimitedAspect.PROMOTERS, "every event names the venue itself as organizer", verified = "2026-10-15")
+        AcceptedLimitation(LimitedAspect.PROMOTERS, "every event names the venue itself as organizer", verified = "2026-10-15"),
+        houseGenre = "Reggae, Dancehall",
+        // A YAAM concert plays funk, jazz or soul as often as reggae, so only a club night takes it.
+        houseGenreTypes = setOf(EventType.PARTY)
     )
