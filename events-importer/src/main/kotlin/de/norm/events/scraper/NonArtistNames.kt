@@ -85,7 +85,7 @@ private val BARE_ROLE_LABEL =
     Regex("""^(?:(?:local\s+)?(?:$SUPPORT_LABELS)|very\s+special\s+guests?|feat\.?|featuring|w/)\s*:?\s*$""", RegexOption.IGNORE_CASE)
 
 /**
- * Curated event-segment labels, an aftershow/afterparty/warm-up/event-start slot listed in the lineup, with
+ * Curated event-segment labels, an aftershow/afterparty/warm-up/event-start/concert-starts slot listed in the lineup, with
  * any leading qualifier (`ACID AFTERSHOW`, `TECHNO AFTERPARTY`) and the `aftershow`/`after
  * show`/`after-show` spellings. Matched fully anchored by [isEventSegmentLabel], so the band
  * `"AFTERHOURS"` and the venue's `"Warm Up im Franken"` are kept. An after-show line with its door time goes whole:
@@ -93,7 +93,10 @@ private val BARE_ROLE_LABEL =
  * text carries no structural signal; add families as they appear.
  */
 private val EVENT_SEGMENT_PATTERN =
-    Regex("""(?:\S+ )*after[ -]?show(?:[ -]party)?(?: mit \S.*\beinlass\b.*)?|(?:\S+ )*after[ -]?party|warm[ -]?up|event[ -]?start""", RegexOption.IGNORE_CASE)
+    Regex(
+        """(?:\S+ )*after[ -]?show(?:[ -]party)?(?: mit \S.*\beinlass\b.*)?|(?:\S+ )*after[ -]?party|warm[ -]?up|(?:event|concert|konzert|show)[ -]?starts?""",
+        RegexOption.IGNORE_CASE
+    )
 
 /**
  * Whether the whole trimmed, whitespace-collapsed [name] is an [EVENT_SEGMENT_PATTERN] label.

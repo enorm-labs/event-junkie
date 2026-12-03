@@ -309,6 +309,24 @@ class MorphineDetailPageScraperTest {
     }
 
     @Test
+    fun `bills nobody for a set line that only says the concert starts`() {
+        // Event 16668: the acts are in the prose, and the one set line is the start.
+        val url = "http://www.morphinerecords.com/events/mnjm-assets"
+        val html =
+            """
+            <section class="content overlay"><div class="title">MNJM - EXCAVATIONS I</div>
+            <div class="block day">Wednesday, 09.12.26, door 20:00
+            <ul class="lineup"><li><span>20:30</span><span>Concert starts</span></li></ul></div>
+            <div class="block paragraph"><p>Featuring live sets from;</p><p>Doors: 20.00<br>Tickets at the door</p></div></section>
+            """.trimIndent()
+
+        val event = scraper.scrape(Jsoup.parse(html, url), url).shouldNotBeNull()
+
+        event.startTime shouldBe LocalTime.of(20, 30)
+        event.artists.shouldBeEmpty()
+    }
+
+    @Test
     fun `keeps a set start after the doors over a start the programme labels`() {
         val url = "http://www.morphinerecords.com/events/two-starts"
         val html =

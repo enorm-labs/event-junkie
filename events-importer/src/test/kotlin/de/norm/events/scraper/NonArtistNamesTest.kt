@@ -159,6 +159,8 @@ class NonArtistNamesTest {
         isEventSegmentLabel("warm-up") shouldBe true
         // Morphine Raum's set line on a listening session, whose time is the start and whose name is none.
         isEventSegmentLabel("Event start") shouldBe true
+        // And on a concert billed only in its prose (event 16668).
+        isEventSegmentLabel("Concert starts") shouldBe true
     }
 
     @Test
