@@ -37,5 +37,6 @@ val JONNY_KNUPPEL_LIMITATIONS =
         AcceptedLimitation(LimitedAspect.PRICE, "only a few nights print an entry price", verified = "2026-10-08"),
         AcceptedLimitation(LimitedAspect.PROMOTERS, "the collective of a night is named only in its title", verified = "2026-10-08"),
         AcceptedLimitation(LimitedAspect.ARTISTS, "about half the nights list no line-up", verified = "2026-10-08"),
-        AcceptedLimitation(LimitedAspect.DESCRIPTION, "about half the nights carry no blurb", verified = "2026-10-08")
+        AcceptedLimitation(LimitedAspect.DESCRIPTION, "about half the nights carry no blurb", verified = "2026-10-08"),
+        houseGenre = "Techno, House"
     )
