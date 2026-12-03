@@ -82,7 +82,7 @@ resolve_environments() {
         printf '%s\n' "$all"
         return
     fi
-    printf '%s\n' "$all" | grep -qxF "$wanted" ||
+    grep -qxF "$wanted" <<<"$all" ||
         die "unknown environment '$wanted'. Known: $(printf '%s' "$all" | tr '\n' ' ')"
     printf '%s\n' "$wanted"
 }

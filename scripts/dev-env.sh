@@ -96,7 +96,7 @@ svc_healthy() {
         # Vite exposes no health endpoint, so serving the app root is the readiness signal.
         curl -sf --max-time 3 -o /dev/null "$host/"
     else
-        curl -sf --max-time 3 "$host/actuator/health" 2>/dev/null | grep -q '"status":"UP"'
+        grep -q '"status":"UP"' < <(curl -sf --max-time 3 "$host/actuator/health" 2>/dev/null)
     fi
 }
 

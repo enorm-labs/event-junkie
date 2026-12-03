@@ -82,7 +82,7 @@ guard_context() {
         k3d-*) ;;
         *) die "refusing to act on context '$CONTEXT' — this script only ever touches a k3d cluster" ;;
     esac
-    kubectl config get-contexts -o name | grep -qx "$CONTEXT" ||
+    grep -qx "$CONTEXT" < <(kubectl config get-contexts -o name) ||
         die "context '$CONTEXT' does not exist — run '$0 up' first"
 }
 
@@ -125,7 +125,7 @@ verify_airgap_tar() {
     missing="$(
         while IFS=$'\t' read -r image member; do
             [ -n "$member" ] || continue
-            printf '%s\n' "$members" | grep -qxF "$member" || printf '%s\n' "$image"
+            grep -qxF "$member" <<<"$members" || printf '%s\n' "$image"
         done <<EOF
 $refs
 EOF
@@ -142,7 +142,7 @@ EOF
     # pull. The two writers disagree about the `docker.io/` prefix, so both sides are normalised.
     tags="$(printf '%s\n' "$manifest" | jq -r '.[].RepoTags[]? | sub("^(index\\.)?docker\\.io/"; "")')"
     for want in "$@"; do
-        printf '%s\n' "$tags" | grep -qxF "$(printf '%s' "$want" | sed -E 's#^(index\.)?docker\.io/##')" ||
+        grep -qxF "$(printf '%s' "$want" | sed -E 's#^(index\.)?docker\.io/##')" <<<"$tags" ||
             {
                 info "$want is not in the tarball at all"
                 incomplete=1
@@ -276,7 +276,7 @@ k3d rolls its own changes back, so there is nothing left to clean up."
     # long enough to produce several restarts and then look like it never happened. It self-heals, which
     # is worse than failing: the install succeeds and the only evidence is a restart count.
     local dns_waited=0
-    until k -n kube-system get configmap coredns -o yaml 2>/dev/null | grep -q 'host\.k3d\.internal'; do
+    until grep -q 'host\.k3d\.internal' < <(k -n kube-system get configmap coredns -o yaml 2>/dev/null); do
         [ "$dns_waited" -ge 120 ] && die "k3d never wrote host.k3d.internal into the CoreDNS ConfigMap (waited ${dns_waited}s).
 Every pod resolving the database host would fail. Check 'kubectl -n kube-system get configmap coredns -o yaml'."
         sleep 1
@@ -526,12 +526,12 @@ cmd_verify() {
     if fetched /robots.txt; then
         # The image's copy also has `Disallow: /` lines, for the AI training crawlers, so judge the
         # `User-agent: *` group: `Allow: /` in the image's copy, `Disallow: /` in the mounted one (#2642).
-        if printf '%s\n' "$body" | grep -x -A1 'User-agent: \*' | tail -n 1 | grep -qx 'Disallow: /'; then
+        if grep -qx 'Disallow: /' < <(grep -x -A1 'User-agent: \*' <<<"$body" | tail -n 1); then
             ok "/robots.txt is the mounted disallow-all, not the image's copy"
         else
             bad "/robots.txt does not disallow 'User-agent: *' — the image's own copy is being served"
         fi
-        if printf '%s' "$body" | grep -qi 'sitemap:'; then
+        if grep -qi 'sitemap:' <<<"$body"; then
             bad "/robots.txt still names a sitemap, which can only be production's"
         else
             ok "/robots.txt names no sitemap"
@@ -540,12 +540,12 @@ cmd_verify() {
 
     if fetched /sitemap.xml; then
         # Positive first, so the negative below cannot pass on an error page that happens to lack <loc>.
-        if printf '%s' "$body" | grep -q '<urlset'; then
+        if grep -q '<urlset' <<<"$body"; then
             ok "/sitemap.xml is a sitemap"
         else
             bad "/sitemap.xml is not a urlset at all"
         fi
-        if printf '%s' "$body" | grep -q '<loc>'; then
+        if grep -q '<loc>' <<<"$body"; then
             bad "/sitemap.xml lists URLs — it is the build's copy, naming production"
         else
             ok "/sitemap.xml lists nothing"
@@ -814,7 +814,7 @@ cmd_flux_verify() {
 
     local images
     images="$(k -n "$FLUX_NS" get deploy -o jsonpath='{range .items[*]}{.spec.template.spec.containers[*].image}{"\n"}{end}')"
-    if printf '%s' "$images" | grep -q '^ghcr.io/enorm-labs/event-junkie/'; then
+    if grep -q '^ghcr.io/enorm-labs/event-junkie/' <<<"$images"; then
         ok "workloads run images pulled from GHCR, not side-loaded"
         printf '%s\n' "$images" | sed 's/^/     /'
     else
@@ -953,7 +953,7 @@ cmd_flux_break() {
 
 cmd_status() {
     k3d cluster list 2>/dev/null | grep -E "NAME|$CLUSTER" | sed 's/^/   /' || info "no clusters"
-    kubectl config get-contexts -o name 2>/dev/null | grep -qx "$CONTEXT" || {
+    grep -qx "$CONTEXT" < <(kubectl config get-contexts -o name 2>/dev/null) || {
         info "context absent"
         return 0
     }
@@ -962,7 +962,7 @@ cmd_status() {
 
 cmd_down() {
     log "Tearing down"
-    if kubectl config get-contexts -o name 2>/dev/null | grep -qx "$CONTEXT"; then
+    if grep -qx "$CONTEXT" < <(kubectl config get-contexts -o name 2>/dev/null); then
         h uninstall "$RELEASE" --wait >/dev/null 2>&1 || true
     fi
     if k3d cluster delete "$CLUSTER" >/dev/null 2>&1; then
@@ -970,7 +970,7 @@ cmd_down() {
     else
         info "no cluster to delete"
     fi
-    if docker ps --format '{{.Names}}' | grep -qx "$PG_CONTAINER"; then
+    if grep -qx "$PG_CONTAINER" < <(docker ps --format '{{.Names}}'); then
         psql_ -d postgres -c "DROP DATABASE IF EXISTS $DB;" >/dev/null 2>&1 && info "database $DB dropped"
     fi
     if [ -s "$STATE_DIR/previous-context" ]; then

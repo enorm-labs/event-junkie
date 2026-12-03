@@ -244,7 +244,7 @@ after_deploy() {
     printf '%s' "$prs" | jq -r '.[] | "\(.number) \(.mergeCommit.oid)"' | while read -r number sha; do
         [ -n "$sha" ] || continue
         local released=false
-        if [ -n "$tag" ] && gh api "repos/$REPO/compare/$tag...$sha" --jq '.status' 2>/dev/null | grep -qE '^(behind|identical)$'; then
+        if [ -n "$tag" ] && grep -qE '^(behind|identical)$' < <(gh api "repos/$REPO/compare/$tag...$sha" --jq '.status' 2>/dev/null); then
             released=true
         fi
         printf '%s' "$prs" | jq -c --argjson n "$number" --argjson released "$released" --arg tag "$tag" '

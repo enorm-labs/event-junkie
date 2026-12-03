@@ -155,7 +155,7 @@ logged 'ops@10.10.1.1 export LC_ALL=C.UTF-8; bash -s -- upgrade v3.0.10' || fail
 ! logged '-J' || fail "staging needs no jump"
 logged 'curl https://github.com/wal-g/wal-g/releases/download/v3.0.10/wal-g-pg-24.04-amd64.tar.gz' || fail "the tarball of the pinned tag"
 logged "sudo install -m 0755" || fail "the binary is installed"
-"$NODE/bin/wal-g" --version | grep -q v3.0.10 || fail "the node's wal-g reports the pin"
+grep -q v3.0.10 < <("$NODE/bin/wal-g" --version) || fail "the node's wal-g reports the pin"
 grep -qx "WALG_VERSION=v3.0.10" "$NODE/etc/bootstrap.env" || fail "bootstrap.env carries the tag"
 grep -qx "WALG_SHA256_AMD64=$GOOD_SUM" "$NODE/etc/bootstrap.env" || fail "bootstrap.env carries the amd64 pin"
 grep -qx "WALG_SHA256_ARM64=$ARM_SUM" "$NODE/etc/bootstrap.env" || fail "bootstrap.env carries the arm64 pin"
@@ -196,7 +196,7 @@ grep -q 'installed: v3.0.9' "$WORK/out" || fail "a dry run prints the installed 
 grep -q 'pinned:    v3.0.10' "$WORK/out" || fail "a dry run prints the pinned version"
 grep -q 'WALG_VERSION=v3.0.9' "$WORK/out" || fail "a dry run prints bootstrap.env's lines"
 grep -q 'a run installs v3.0.10' "$WORK/out" || fail "a dry run says what a run does"
-"$NODE/bin/wal-g" --version | grep -q v3.0.9 || fail "a dry run leaves the binary"
+grep -q v3.0.9 < <("$NODE/bin/wal-g" --version) || fail "a dry run leaves the binary"
 pass "--dry-run reads the node and changes nothing"
 
 reset_node
@@ -206,7 +206,7 @@ for verb in 'sudo install' 'sudo sed'; do
     ! logged "$verb" || fail "a checksum mismatch issues no $verb"
 done
 grep -q 'does not match the pinned SHA-256' "$WORK/out" || fail "a checksum mismatch names the cause"
-"$NODE/bin/wal-g" --version | grep -q v3.0.9 || fail "a checksum mismatch leaves the old binary"
+grep -q v3.0.9 < <("$NODE/bin/wal-g" --version) || fail "a checksum mismatch leaves the old binary"
 pass "a checksum mismatch aborts before the install"
 
 reset_node
