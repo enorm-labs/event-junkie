@@ -9751,7 +9751,7 @@ Content-Type: application/json
 {
     "venueId": {{venue_id_pastiche}},
     "name": "Pastiche",
-    "url": "https://pasticheinternational.com/programme-december",
+    "url": "https://pasticheinternational.com/",
     "sourceType": "PASTICHE",
     "enabled": true,
     "importIntervalMinutes": 1440,
