@@ -194,6 +194,7 @@ class UfaFabrikMonthPageScraperTest {
         genreType("Jazz & Poetry") shouldBe EventType.READING.name
         genreType("Filmpremiere & Crossover-Performance") shouldBe EventType.SCREENING.name
         genreType("Singer Songwriter") shouldBe EventType.CONCERT.name
+        genreType("Liedermacher") shouldBe EventType.CONCERT.name
         genreType("Konzert & Tanz") shouldBe EventType.CONCERT.name
         genreType("A Capella") shouldBe EventType.CONCERT.name
         genreType("A Cappella") shouldBe EventType.CONCERT.name
@@ -205,6 +206,13 @@ class UfaFabrikMonthPageScraperTest {
         genreType("Wintermarkt") shouldBe EventType.OTHER.name
         genreType("Infoabend") shouldBe EventType.OTHER.name
         genreType(null) shouldBe EventType.OTHER.name
+    }
+
+    @Test
+    fun `a Liedermacher night bills the act its title names`() {
+        val type = genreType("Liedermacher")
+        ufaFabrikArtists("FALK", null, type, "Liedermacher").map { it.name to it.role } shouldBe
+            listOf("FALK" to ArtistRole.HEADLINER)
     }
 
     @Test
