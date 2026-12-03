@@ -5,8 +5,8 @@ Dry run by default. The dry run is also the drift report: it names what the targ
 what it holds that the file does not, so staging and production can be compared without writing.
 
     python3 scripts/seed-sources.py                                    # compare, write nothing
-    python3 scripts/seed-sources.py --host http://localhost:18081      # compare a forwarded cluster
-    python3 scripts/seed-sources.py --host http://localhost:18081 --apply --yes
+    python3 scripts/seed-sources.py --env staging                      # compare a forwarded cluster
+    python3 scripts/seed-sources.py --env staging --apply --yes
 
 The venue files are the source of truth (one per venue, #2824), and this reads them directly rather
 than carrying a second copy. A second copy is the drift #876 is about.
@@ -18,13 +18,13 @@ images, `NULL` displays, and V007 has already run in production, so nothing woul
 first import stored. The three steps are therefore ordered, and `--enable` refuses to run out of
 order:
 
-    python3 scripts/seed-sources.py        --host <host> --apply --yes   # 1. create, disabled
-    python3 scripts/apply-licence-review.py --host <host> --apply --yes  # 2. the verdicts (#283)
-    python3 scripts/seed-sources.py        --host <host> --enable --yes  # 3. let them import
+    python3 scripts/seed-sources.py        --env <env> --apply --yes   # 1. create, disabled
+    python3 scripts/apply-licence-review.py --env <env> --apply --yes  # 2. the verdicts (#283)
+    python3 scripts/seed-sources.py        --env <env> --enable --yes  # 3. let them import
 
 A venue that closes for good (ADR-046) keeps its source and stops importing:
 
-    python3 scripts/seed-sources.py --host <host> --disable <slug> --yes
+    python3 scripts/seed-sources.py --env <env> --disable <slug> --yes
 
 `--enable` leaves that source off: it skips every source whose venue file carries `closedOn` (#4410).
 It also enables only a source that has never been imported, because a disabled source with an import
@@ -63,10 +63,9 @@ import urllib.request
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import seed_venues  # noqa: E402  (the shared reader, beside this script)
-from admin_api import PartialListing, pages  # noqa: E402
+from admin_api import PartialListing, add_env_argument, importer_for, pages  # noqa: E402
 
 SEED_DIR = str(seed_venues.SEED_DIR.relative_to(seed_venues.REPO))
-LOCAL_HOST = "http://localhost:8081"
 # `--site` only. 1 is an answer -- the file and the site disagree. Anything above it means no answer
 # was produced, which a scheduled check must not report as health.
 EXIT_DRIFT = 1
@@ -148,8 +147,8 @@ def enable(args):
     if not disabled:
         print("\nNo source to enable. Nothing to do.")
         return
-    if args.host != LOCAL_HOST and not args.yes:
-        sys.exit(f"\nRefusing to write to {args.host} without --yes. It would enable {len(disabled)} sources.")
+    if args.env != "local" and not args.yes:
+        sys.exit(f"\nRefusing to write to {args.env} without --yes. It would enable {len(disabled)} sources.")
 
     ok = 0
     for s in disabled:
@@ -168,8 +167,8 @@ def disable(args):
     The rows and their past events stay; only `enabled` changes. A slug the cluster does not hold is
     reported and fails the run, because a typo here would leave a closed venue importing.
     """
-    if args.host != LOCAL_HOST and not args.yes:
-        sys.exit(f"Refusing to write to {args.host} without --yes. It would disable {', '.join(args.disable)}.")
+    if args.env != "local" and not args.yes:
+        sys.exit(f"Refusing to write to {args.env} without --yes. It would disable {', '.join(args.disable)}.")
     failed = []
     for slug in args.disable:
         try:
@@ -265,14 +264,14 @@ def compare_site(args):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--host", default=LOCAL_HOST)
+    add_env_argument(ap)
     ap.add_argument("--seed", default=SEED_DIR, help="the directory of venue files")
     ap.add_argument("--apply", action="store_true", help="actually create; omit for the drift report")
     ap.add_argument(
         "--yes",
         action="store_true",
-        help="confirm writing to a host other than the local default. Required there, because a "
-        "forwarded port looks exactly like a local one and the mistake is silent.",
+        help="confirm writing to a cluster rather than the local importer. Required there, because "
+        "a cluster serves what it writes.",
     )
     ap.add_argument(
         "--enable",
@@ -308,6 +307,7 @@ def main():
         if args.apply or args.enable or args.disable:
             ap.error("--site is read-only and cannot be combined with --apply, --enable or --disable")
         sys.exit(compare_site(args))
+    args.host = importer_for(args.env)
 
     if args.enable and args.disable:
         ap.error("--enable and --disable cannot be combined")
@@ -354,10 +354,10 @@ def main():
     if not args.apply:
         print("\nDry run. Nothing was written. Re-run with --apply.")
         return
-    if args.host != LOCAL_HOST and not args.yes:
+    if args.env != "local" and not args.yes:
         sys.exit(
-            f"\nRefusing to write to {args.host} without --yes.\n"
-            f"A forwarded port is indistinguishable from a local one, so confirm the target first.\n"
+            f"\nRefusing to write to {args.env} without --yes.\n"
+            f"A cluster serves what it writes, so confirm the target first.\n"
             f"It holds {len(have_sources)} sources and this run would create {len(new_sources)}."
         )
 
@@ -390,7 +390,7 @@ def main():
         print(f"  FAILED {name}: {why}")
     print(
         "\nNo import was triggered. Apply the licence review before the first one:\n"
-        f"  python3 scripts/apply-licence-review.py --host {args.host} --apply --yes"
+        f"  python3 scripts/apply-licence-review.py --env {args.env} --apply --yes"
     )
     if failed:
         sys.exit(f"{len(failed)} source(s) were not created.")

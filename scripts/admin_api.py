@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """The importer's admin API through the forward `scripts/ej.sh up <env>` opens: its URL, a GET, every page of a list,
-and the refusal when the forward on an environment's port is not that environment's.
+the importer's URL for `local`, `staging` or `production`, and the refusal when a cluster's port holds another's
+forward.
 
 Usage:
     import admin_api    # from a sibling script, after sys.path.insert(0, <scripts/>)
@@ -11,10 +12,14 @@ Imported, not run: run alone it prints this help. Standard library only, so a sc
 import argparse
 import json
 import subprocess
+import sys
 import time
 import urllib.request
 
 PORTS = {"staging": 18081, "production": 28081}
+LOCAL_PORT = 8081
+ENVS = ("local", *PORTS)
+EXIT_FOREIGN_FORWARD = 2
 PAGE_SIZE = 100
 MAX_PAGES = 200
 
@@ -33,10 +38,34 @@ def forward_is_ours(env: str) -> bool:
 
 
 def forward_refusal(env: str) -> str | None:
-    """Why a script must not talk to [env], or None when the forward on its port is that environment's."""
-    if forward_is_ours(env):
+    """Why a script must not talk to [env], or None when the forward on its port is that environment's.
+
+    `local` has no forward, so it is never refused.
+    """
+    if env == "local" or forward_is_ours(env):
         return None
     return f"No event-junkie-{env} forward holds port {PORTS[env]}. Run: scripts/ej.sh up {env}"
+
+
+def importer_url(env: str) -> str:
+    return f"http://localhost:{LOCAL_PORT if env == 'local' else PORTS[env]}"
+
+
+def add_env_argument(parser: argparse.ArgumentParser, default: str = "local") -> None:
+    parser.add_argument(
+        "--env",
+        choices=ENVS,
+        default=default,
+        help=f"the importer: local on {LOCAL_PORT}, or a cluster through `scripts/ej.sh up <env>` (default {default})",
+    )
+
+
+def importer_for(env: str) -> str:
+    """The importer's URL for [env]. Prints the refusal and exits 2 when a cluster's port holds another's forward."""
+    if refusal := forward_refusal(env):
+        print(refusal, file=sys.stderr)
+        raise SystemExit(EXIT_FOREIGN_FORWARD)
+    return importer_url(env)
 
 
 def http_get(url: str):

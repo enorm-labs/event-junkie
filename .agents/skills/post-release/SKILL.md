@@ -44,7 +44,7 @@ work and every other session can be closed once its pull request merges.
 
 - [ ] both: force-import badehaus, gretchen
 - [ ] production: check V073 applied, and the `ctm` promoter row is gone
-- [ ] production: run scripts/promoter-websites.py --host http://localhost:28081 --apply
+- [ ] production: run scripts/promoter-websites.py --env production --apply
 - [ ] both: apply-alerts ej-transit-stops-stale
 ```
 
@@ -62,10 +62,10 @@ One step per line: `<env>: <verb> <arguments>`, or `<env> (<when>): <verb> <argu
 stays unreviewed on purpose (`docs/licence-review/README.md` §6), and `--enable` refuses without it.
 
 ```markdown
-- [ ] staging: run scripts/seed-sources.py --host http://localhost:18081 --apply --yes
-- [ ] staging: run scripts/apply-licence-review.py --host http://localhost:18081 --apply --yes
-- [ ] staging: run scripts/venue-images.py --host http://localhost:18081 --venue "<Name>" --apply
-- [ ] staging: run scripts/seed-sources.py --host http://localhost:18081 --enable --allow-unreviewed --yes
+- [ ] staging: run scripts/seed-sources.py --env staging --apply --yes
+- [ ] staging: run scripts/apply-licence-review.py --env staging --apply --yes
+- [ ] staging: run scripts/venue-images.py --env staging --venue "<Name>" --apply
+- [ ] staging: run scripts/seed-sources.py --env staging --enable --allow-unreviewed --yes
 - [ ] both: check <slug> imports SUCCESS on its first run, with acts and the fields the scraper reads
 ```
 

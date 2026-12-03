@@ -6,7 +6,7 @@ about what that venue is, and it must rest on the venue's own words.
 
     python3 scripts/venue-character-tags.py                    # show the plan
     python3 scripts/venue-character-tags.py --apply            # write it
-    python3 scripts/venue-character-tags.py --host http://localhost:18081 --apply --yes
+    python3 scripts/venue-character-tags.py --env staging --apply --yes
 
 Reads docs/venue-character-tags/PROPOSED.tsv. Each row names a venue slug, a tag, the venue's own
 page and the sentence on it that states the tag. Only a row whose `verified` column is `yes` is
@@ -27,10 +27,9 @@ import urllib.error
 import urllib.request
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from admin_api import pages  # noqa: E402
+from admin_api import add_env_argument, importer_for, pages  # noqa: E402
 
 PROPOSED = "docs/venue-character-tags/PROPOSED.tsv"
-LOCAL_HOST = "http://localhost:8081"
 TAGS = (
     "queer",
     "sex-positive",
@@ -97,15 +96,16 @@ def fetch_all_venues(host):
 
 def main():
     ap = argparse.ArgumentParser(description="Write the verified venue character tags onto the venues (#2379).")
-    ap.add_argument("--host", default=LOCAL_HOST)
+    add_env_argument(ap)
     ap.add_argument("--proposed", default=PROPOSED)
     ap.add_argument("--apply", action="store_true", help="actually write; omit for a dry run")
     ap.add_argument(
         "--yes",
         action="store_true",
-        help="confirm writing to a host other than the local default. A forwarded port looks exactly like a local one.",
+        help="confirm writing to a cluster rather than the local importer. A cluster serves what it writes.",
     )
     args = ap.parse_args()
+    args.host = importer_for(args.env)
 
     verified, pending = read_rows(args.proposed)
     try:
@@ -137,8 +137,8 @@ def main():
     if not args.apply:
         print("\nDry run. Nothing was written. Re-run with --apply.")
         return
-    if args.host != LOCAL_HOST and not args.yes:
-        sys.exit(f"\nRefusing to write to {args.host} without --yes. Confirm the target first.")
+    if args.env != "local" and not args.yes:
+        sys.exit(f"\nRefusing to write to {args.env} without --yes. Confirm the target first.")
 
     ok = 0
     for venue_id, row in writes:

@@ -5,7 +5,7 @@ Dry run by default. `--apply` is what writes, because a promoter PUT replaces ev
 
     python3 scripts/promoter-images.py                         # show the plan
     python3 scripts/promoter-images.py --apply                 # write it
-    python3 scripts/promoter-images.py --host http://localhost:18081 --apply
+    python3 scripts/promoter-images.py --env production --apply
     python3 scripts/promoter-images.py --promoter radioeins    # one promoter
 
 Reads docs/promoters/IMAGES.tsv, one row per logo a person matched to a promoter through its Wikidata
@@ -30,11 +30,10 @@ import urllib.error
 import urllib.request
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from admin_api import pages  # noqa: E402
+from admin_api import add_env_argument, importer_for, pages  # noqa: E402
 
 HERE = pathlib.Path(__file__).resolve().parent
 IMAGES = HERE.parent / "docs/promoters/IMAGES.tsv"
-LOCAL_HOST = "http://localhost:18081"
 MAX_PAGES = 100
 ARCHIVE = "Wikimedia Commons"
 PUBLIC_DOMAIN = "PD"
@@ -124,11 +123,12 @@ def put_promoter(host, promoter_id, body):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Write the reviewed promoter logos onto the promoters.")
-    parser.add_argument("--host", default=LOCAL_HOST, help=f"importer admin API (default {LOCAL_HOST})")
+    add_env_argument(parser, "staging")
     parser.add_argument("--apply", action="store_true", help="write; without it nothing is changed")
     parser.add_argument("--promoter", help="only this promoter, by slug")
     parser.add_argument("--force", action="store_true", help="also replace an image a promoter already has")
     args = parser.parse_args(argv)
+    args.host = importer_for(args.env)
 
     rows = read_images(args.promoter)
     if not rows:

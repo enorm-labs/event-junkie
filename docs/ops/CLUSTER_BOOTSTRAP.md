@@ -503,7 +503,7 @@ inserts a row, and the generated `dev-seed.http` is written for a local run. Pro
 nine days before anybody noticed (#876).
 
 `http/importer/seed/venues/` is the source of truth for the venues and their sources, one JSON file
-per venue (#2824). `scripts/seed-sources.py` reads that directory and writes it to any host, so there
+per venue (#2824). `scripts/seed-sources.py` reads that directory and writes it to any environment, so there
 is no second copy to drift.
 
 **The admin API has no authentication, and the tunnel is what keeps it private.** The importer has
@@ -511,13 +511,13 @@ no ingress backend on any cluster. So every command here goes through a port-for
 ([CLUSTER_ACCESS.md](CLUSTER_ACCESS.md) §6a):
 
 ```sh
-kubectl --context <your-context> -n event-junkie \
+kubectl --context event-junkie-staging -n event-junkie \
   port-forward svc/event-junkie-importer 18081:8081
 ```
 
-**Forward to 18081, not 8081.** A local importer owns 8081, and a forward that lands on a local
-stack writes to the wrong database without saying so. Both scripts refuse to write to a non-default
-host until you pass `--yes`, and the refusal prints the host and the row count.
+**Forward to 18081, not 8081.** A local importer owns 8081. With `--env staging`, both scripts refuse
+to run unless a `kubectl --context event-junkie-staging` forward holds 18081. They also refuse to
+write to a cluster until you pass `--yes`, and the refusal prints the environment and the row count.
 
 ### Before any of it: the source must be in the licence review
 
@@ -531,9 +531,9 @@ record `UNCLEAR`. A person confirms the other two.
 ### The three steps
 
 ```sh
-python3 scripts/seed-sources.py         --host http://localhost:18081 --apply --yes  # 1
-python3 scripts/apply-licence-review.py --host http://localhost:18081 --apply --yes  # 2
-python3 scripts/seed-sources.py         --host http://localhost:18081 --enable --yes # 3
+python3 scripts/seed-sources.py         --env staging --apply --yes  # 1
+python3 scripts/apply-licence-review.py --env staging --apply --yes  # 2
+python3 scripts/seed-sources.py         --env staging --enable --yes # 3
 ```
 
 **Step 1 creates every source disabled, and that is the point of the order.** A source with no

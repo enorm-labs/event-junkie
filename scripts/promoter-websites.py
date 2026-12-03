@@ -5,7 +5,7 @@ Dry run by default. `--apply` is what writes, because a promoter PUT replaces ev
 
     python3 scripts/promoter-websites.py                       # show the plan
     python3 scripts/promoter-websites.py --apply               # write it
-    python3 scripts/promoter-websites.py --host http://localhost:18081 --apply
+    python3 scripts/promoter-websites.py --env production --apply
     python3 scripts/promoter-websites.py --promoter loft-concerts
 
 Reads docs/promoters/REVIEWED.tsv, one row per promoter the site holds, with the kind a person
@@ -47,12 +47,11 @@ import urllib.error
 import urllib.request
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from admin_api import pages  # noqa: E402
+from admin_api import add_env_argument, importer_for, pages  # noqa: E402
 
 REVIEWED = "docs/promoters/REVIEWED.tsv"
 NO_WEBSITE = "none"
 KINDS = {"promoter", "collective", "label", "party", "media", "artist", "sponsor", "venue"}
-LOCAL_HOST = "http://localhost:18081"
 MAX_PAGES = 100
 
 
@@ -128,7 +127,7 @@ def promoter_as_row(promoter):
 
 def main():
     parser = argparse.ArgumentParser(description="Write the reviewed promoter websites onto the promoters.")
-    parser.add_argument("--host", default=LOCAL_HOST, help=f"importer admin API (default {LOCAL_HOST})")
+    add_env_argument(parser, "staging")
     parser.add_argument("--apply", action="store_true", help="write; without it nothing is changed")
     parser.add_argument("--promoter", help="only this promoter, by slug")
     parser.add_argument(
@@ -136,6 +135,7 @@ def main():
     )
     parser.add_argument("--restamp", action="store_true", help="move reviewed_at to now on every row, changed or not")
     args = parser.parse_args()
+    args.host = importer_for(args.env)
     stamp = datetime.datetime.now(datetime.timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
 
     rows, to_write = read_reviewed(args.promoter)

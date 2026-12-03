@@ -9,11 +9,14 @@ validate-python.yml runs it. Reaches no network and writes nothing.
 """
 
 import argparse
+import contextlib
 import importlib.util
+import io
 import pathlib
 import re
 import sys
 import types
+from unittest import mock
 
 HERE = pathlib.Path(__file__).resolve().parent
 REQUEST = HERE.parent / "events-importer/src/main/kotlin/de/norm/events/promoter/PromoterRequest.kt"
@@ -114,6 +117,16 @@ def main():
         check(None not in r and len(r) == 5, f"IMAGES.tsv row {r.get('slug')} does not have five columns")
         check(r["licence_at_review"] in vi.SPDX, f"{r['slug']}: no SPDX identifier for {r['licence_at_review']!r}")
         check(re.fullmatch(r"Q\d+", r["wikidata"]), f"{r['slug']}: {r['wikidata']!r} is not a Wikidata id")
+
+    pi.fetch_promoters = lambda *args: sys.exit("a refused run fetched the promoters")
+    with mock.patch.object(sys.modules["admin_api"], "forward_is_ours", return_value=False):
+        with contextlib.redirect_stderr(io.StringIO()):
+            try:
+                pi.main([])
+                code = None
+            except SystemExit as error:
+                code = error.code
+    check(code == 2, f"the default staging run with no staging forward exited {code!r}, not 2, before any request")
 
     print(f"ok: {checks} checks")
 
