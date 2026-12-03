@@ -140,9 +140,8 @@ What a photo needs:
 
 ## Why it says beta
 
-Event Junkie is early. It works and I use it every week, but it is still finding its feet, and you should know what that means before you plan a night around it.
-
-**Coverage is incomplete.** New venues are added one at a time, so a quiet night on Event Junkie is not always a quiet night in Berlin. **Details can be wrong or stale.** Events are read automatically from venue websites; when a show moves, sells out or is cancelled, the importer finds out on its next read, not immediately. Always check with the venue before you go. **Things change without notice:** pages, filters and the data behind them are all still moving.
+Event Junkie works, and I use it every week. It still says beta because the data is not always right yet.
+**Coverage is wide, not complete.** Every venue I know of that publishes its programme online is imported. A venue that announces its nights only on social media, or one I have not found yet, is missing, so a quiet night on Event Junkie is not always a quiet night in Berlin. **Details can be wrong or stale.** Events are read automatically from venue websites; when a show moves, sells out or is cancelled, the importer finds out on its next read, not immediately. Always check with the venue before you go. **Things change without notice:** pages, filters and the data behind them are all still moving.
 
 What beta does _not_ mean: nothing here is a trial you get charged for, no data about you is sold or shared, and nothing tracks you. As much is said at the top of the <RouterLink :to="localePath('/legal/privacy')">privacy page</RouterLink>, in its short version.
 
