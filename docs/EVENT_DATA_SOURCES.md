@@ -573,12 +573,11 @@ into headliner-plus-support, which is wrong in a way that is expensive to unpick
 through neglect. Answer that question and the importer is a short job. The ROC calendar attributes each concert to a
 venue, so `.ConcertListItem-location` is the only filter needed.
 
-Five entries had their blocker _change_ without unblocking, which is worth knowing before anyone spends effort on
+Four entries had their blocker _change_ without unblocking, which is worth knowing before anyone spends effort on
 them:
 
-- **Fluxbau** and **The Pearl** are no longer JS-only. Both render their programmes on the server. A headless browser
-  would not help either: Fluxbau publishes 2 dated events beside undated weekly series, and The Pearl exactly one.
-  They are thin-programme problems, not rendering ones.
+- **The Pearl** is no longer JS-only. Its Tribe REST API answers, so a headless browser would not help. The API
+  lists no upcoming events. It is a thin-programme problem, not a rendering one.
 - **Arena Berlin** moved to The Events Calendar, so scraping it would be trivial. But all 5 entries are trade fairs —
   deGUT, BUCHBERLIN, Einstieg Berlin. The blocker was never the markup.
 - **Prachtwerk** gained a Programm page that is empty (Squarespace reports `itemCount: 0`). Its gigs are real, and
@@ -704,7 +703,7 @@ each is cheap to recognise before spending time on a candidate:
 | Unkompress                        | https://www.unkompress.berlin/                      | Club         | Squarespace; no event content, only an Instagram feed                   | Site change                |
 | Neue Nationalgalerie              | https://www.smb.museum/                             | Concert Hall | SMB calendar is tours and workshops, not concerts                       | Promoter feed              |
 | Gestrandet a. d. Jannowitzbrücke  | https://strandhaus-berlin.de/gestrandet/events      | Open Air     | Season over; last event 5 Sep 2026                                      | 2027 season / re-check     |
-| Fluxbau                           | https://www.fluxfm.de/fluxbau                       | Club         | Server-rendered; 1 dated event, the rest undated series                 | More events / occurrences  |
+| Fluxbau                           | https://www.fluxfm.de/fluxbau                       | Club         | Own site lists no dated events; concerts only on DICE and Eventim       | Site change / manual entry |
 | Sage Club                         | https://www.sage-club.de/                           | Club         | Closed; the last party was on 28 Dec 2023                               | Not importable (closed)    |
 | The Pearl                         | https://thepearl-berlin.de/                         | Club         | Tribe REST API live, but 0 upcoming events                              | More events                |
 | Prince Charles                    | https://princecharlesberlin.com/                    | Club         | No own listings; links out to Resident Advisor                          | Site change / manual entry |
