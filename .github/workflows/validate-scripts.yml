@@ -44,7 +44,7 @@ env:
   # move together; a drifted pin shows up as two jobs disagreeing about the same file.
   SHELLCHECK_VERSION: v0.11.0
   # shfmt takes its style from `.editorconfig`, and any formatting flag would make it skip that file.
-  SHFMT_VERSION: v3.14.1
+  SHFMT_VERSION: v3.15.0
 
 jobs:
   shellcheck:
