@@ -17,9 +17,10 @@ import org.springframework.stereotype.Component
  * The programme page lists the current month in server-rendered HTML, without a year
  * ([PasticheProgrammePageScraper]). Each event's page adds the poster and the full text
  * ([PasticheEventPageScraper]). A row without a button keeps the programme page as its link and is not
- * read again. The page shows one month, so the stale cleanup stays at the scrape's last date.
+ * read again. The page shows one month, so the stale cleanup stays at the scrape's last date. The venue can name the
+ * page after the month (`/programme-december`), so any `/programme-<slug>` counts as the programme page.
  *
- * @see <a href="https://pasticheinternational.com/programme-1">Pastiche programme</a>
+ * @see <a href="https://pasticheinternational.com/programme-december">Pastiche programme</a>
  */
 @Component
 class PasticheWebsiteImporter(
@@ -32,7 +33,7 @@ class PasticheWebsiteImporter(
     override fun hasEventPage(event: ScrapedEvent): Boolean = !PROGRAMME_PAGE.containsMatchIn(event.sourceUrl)
 
     private companion object {
-        val PROGRAMME_PAGE = Regex("""/programme(?:-\d+)?/?$""")
+        val PROGRAMME_PAGE = Regex("""/programme(?:-[a-z0-9]+)?/?$""")
     }
 }
 

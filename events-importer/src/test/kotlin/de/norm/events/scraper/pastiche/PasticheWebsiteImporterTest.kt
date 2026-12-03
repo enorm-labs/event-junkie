@@ -23,7 +23,7 @@ import java.time.LocalTime
 class PasticheWebsiteImporterTest {
     private val htmlFetcher: HtmlFetcher = mockk()
     private val importer = PasticheWebsiteImporter(htmlFetcher)
-    private val url = "https://pasticheinternational.com/programme-1"
+    private val url = "https://pasticheinternational.com/programme-december"
     private val ramziUrl = "https://pasticheinternational.com/ramzi-i-live-i-22-10"
 
     @Test
@@ -67,7 +67,7 @@ class PasticheWebsiteImporterTest {
         }
 
     @Test
-    fun `does not read the programme again for a row without a button`() =
+    fun `does not read the month's programme page again for a row without a button`() =
         runTest {
             val html =
                 """<div class="pages"><column-set><column-unit slot="0">Sat, 24th Oct</column-unit>""" +
