@@ -13,6 +13,7 @@ import de.norm.events.scraper.SUPPORT_ROLE_PREFIX
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.UNRESOLVED_EVENT_DATE
+import de.norm.events.scraper.billsMarket
 import de.norm.events.scraper.collapseWhitespace
 import de.norm.events.scraper.hasFreeEntryPhrase
 import de.norm.events.scraper.hasLanguageMarker
@@ -66,6 +67,7 @@ import java.util.Locale
  * **A ticket SO36 sells for another house is not an SO36 night** (#5702, the rule #4042 sets at Gretchen). The shop sells
  * nights at Gleis9 in Bochum or at Hole44 with SO36 as the merchant, so the JSON-LD `location` decides, and [isOutOfScope]
  * drops the event. The other house is not imported here: a source imports for one venue only, and Hole 44 has its own.
+ * A market is dropped the same way ([billsMarket], EVENT_SCOPE.md §3.2): the `NACHTFLOHMARKT` the house holds every few months.
  *
  * @see So36OverviewPageScraper for overview parsing (discovery, date/title fallback).
  * @see So36WebsiteImporter for the HTTP fetch orchestrator.
@@ -74,11 +76,12 @@ class So36DetailPageScraper {
     private val logger = KotlinLogging.logger {}
 
     /**
-     * True when the JSON-LD `location` names a place that is not SO36, case and whitespace ignored. The merchant cannot
-     * decide it: SO36 is the merchant for the other houses too. A page without a `location` stays in scope, so a page the
-     * shop renders without JSON-LD is not lost.
+     * True when the title bills a market ([billsMarket]), or when the JSON-LD `location` names a place that is not SO36,
+     * case and whitespace ignored. The merchant cannot decide the place: SO36 is the merchant for the other houses too. A
+     * page without a `location` stays in scope, so a page the shop renders without JSON-LD is not lost.
      */
     fun isOutOfScope(document: Document): Boolean {
+        val title = document.textAt("h1 [itemprop=name]")
         val location =
             document
                 .jsonLdEvents()
@@ -86,9 +89,14 @@ class So36DetailPageScraper {
                 ?.path("location")
                 ?.stringOrNull("name")
                 ?.collapseWhitespace()
-        if (location == null || location.filterNot(Char::isWhitespace).equals(VENUE_NAME, ignoreCase = true)) return false
+        val reason =
+            when {
+                title != null && billsMarket(title) -> "it is a market"
+                location == null || location.filterNot(Char::isWhitespace).equals(VENUE_NAME, ignoreCase = true) -> return false
+                else -> "it is held at $location"
+            }
         logger.at(Level.INFO) {
-            message = "Skipping SO36 event '${document.textAt("h1 [itemprop=name]")}': it is held at $location"
+            message = "Skipping SO36 event '$title': $reason"
             payload = mapOf(LogFields.EVENT_SOURCE_ID to so36SourceId(document.location()))
         }
         return true
