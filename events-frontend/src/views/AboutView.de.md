@@ -141,9 +141,8 @@ Was ein Foto braucht:
 
 ## Warum da beta steht
 
-Event Junkie ist noch jung. Es funktioniert, und ich nutze es selbst jede Woche. Aber es ist noch nicht fertig, und das solltest du wissen, bevor du deinen Abend danach planst.
-
-**Es fehlen noch Locations.** Neue kommen nach und nach dazu. Wenn bei Event Junkie wenig los ist, heißt das also nicht, dass in Berlin wenig los ist. **Details können falsch oder veraltet sein.** Der Importer liest die Events automatisch von den Websites der Locations. Wird eine Show verlegt, ist sie ausverkauft oder fällt sie aus, erfährt er das erst beim nächsten Durchlauf. Frag im Zweifel bei der Location nach, bevor du losziehst. **Manches ändert sich ohne Ankündigung:** Seiten, Filter und die Daten dahinter sind noch in Bewegung.
+Event Junkie funktioniert, und ich nutze es selbst jede Woche. Beta steht trotzdem noch da, weil die Daten noch nicht immer stimmen.
+**Die Abdeckung ist breit, aber nicht vollständig.** Jede Location, die ich kenne und die ihr Programm online veröffentlicht, wird importiert. Eine Location, die ihre Abende nur in sozialen Medien ankündigt, oder eine, die ich noch nicht gefunden habe, fehlt. Wenn bei Event Junkie wenig los ist, heißt das also nicht, dass in Berlin wenig los ist. **Details können falsch oder veraltet sein.** Der Importer liest die Events automatisch von den Websites der Locations. Wird eine Show verlegt, ist sie ausverkauft oder fällt sie aus, erfährt er das erst beim nächsten Durchlauf. Frag im Zweifel bei der Location nach, bevor du losziehst. **Manches ändert sich ohne Ankündigung:** Seiten, Filter und die Daten dahinter sind noch in Bewegung.
 
 Was beta _nicht_ heißt: Das hier ist keine Testphase, nach der du zahlen musst. Es werden keine Daten über dich verkauft oder weitergegeben, und nichts trackt dich. Das steht auch in der Kurzfassung ganz oben auf der <RouterLink :to="localePath('/legal/privacy')">Datenschutzseite</RouterLink>.
 
