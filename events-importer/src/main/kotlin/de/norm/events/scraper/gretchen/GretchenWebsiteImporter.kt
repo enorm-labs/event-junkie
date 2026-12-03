@@ -96,5 +96,10 @@ val GRETCHEN_LIMITATIONS =
             LimitedAspect.PRICE,
             "club nights print no price, and a cancelled show loses its line; presale concerts list theirs",
             verified = "2026-09-30"
+        ),
+        AcceptedLimitation(
+            LimitedAspect.IMAGE,
+            "where the venue uploads no flyer, the gig shows only the house template `vorlage website.jpg`, and its detail page has no image",
+            verified = "2026-12-04"
         )
     )
