@@ -9,6 +9,7 @@ import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldEndWith
+import io.kotest.matchers.string.shouldNotContain
 import io.kotest.matchers.string.shouldStartWith
 import org.jsoup.Jsoup
 import org.junit.jupiter.api.Test
@@ -117,6 +118,23 @@ class ZkuEventPageScraperTest {
         screening.description.shouldNotBeNull() shouldStartWith "Freiplatz serves as the foundation"
         screening.priceBoxOffice shouldBe null
         screening.free shouldBe false
+    }
+
+    @Test
+    fun `reads the blurb from a redesigned page whose article sits in a layout cell`() {
+        val exhibition =
+            scraper
+                .enrich(row("CONDITIONS OF ENTRY", LocalDate.of(2026, 11, 27), EventType.EXHIBITION.name), page("conditions-of-entry"))
+                .shouldNotBeNull()
+
+        exhibition.eventType shouldBe EventType.EXHIBITION.name
+        exhibition.description.shouldNotBeNull() shouldStartWith "What does it take to enter a system?"
+        exhibition.description.shouldNotBeNull() shouldEndWith "Can resistance emerge through complicity itself?"
+        exhibition.description.shouldNotBeNull() shouldNotContain "On Passing, Inhabiting, Intervening"
+        exhibition.description.shouldNotBeNull() shouldNotContain "27 NOVEMBER"
+        exhibition.imageUrl shouldBe
+            "https://www.zku-berlin.org/fileadmin/_processed_/a/a/csm_On_Parasiting_at_ZK-U_Berlin__c__Elisa_Georgi-3_24d708caf9.jpg"
+        exhibition.artists.map { it.name } shouldContainExactly emptyList()
     }
 
     @Test
