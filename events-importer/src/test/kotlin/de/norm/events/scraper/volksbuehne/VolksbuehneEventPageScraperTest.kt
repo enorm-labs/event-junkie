@@ -158,6 +158,34 @@ class VolksbuehneEventPageScraperTest {
         page.applyTo(event(EventType.SHOW, typeIsFallback = true)).artists.map { it.name } shouldContainExactly listOf("Mira Mann", "Isabel Lewis")
     }
 
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        value = [
+            "MusicEvent | CTM 2027: Klara Lewis presents „Opening“, Radie Peat | '' | Klara Lewis;Radie Peat",
+            "MusicEvent | CTM 2027: Dumama presents „This Moment is Also Fleeting“, Marina Herlop presents „Dja Dja“ | '' | Dumama;Marina Herlop",
+            "MusicEvent | Low Signal | '' | ''",
+            "MusicEvent | Olan Monk, Nick Klein | Ein Abend mit Freund*innen | ''",
+            "TheaterEvent | Olan Monk, Nick Klein | '' | ''"
+        ]
+    )
+    fun `bills a concert page's title that lists its acts when it has no title line (#5850)`(
+        type: String,
+        title: String,
+        titleLine: String,
+        names: String
+    ) {
+        val addition = if (titleLine.isEmpty()) "" else """<p class="production__title_addition">$titleLine</p>"""
+        val html =
+            """<script type="application/ld+json">{"@type": "$type", "name": "X"}</script>""" +
+                """<h1 class="production__title"><a href="/produktionen/ctm/">$title</a></h1>$addition"""
+        val page = scraper.scrape(Jsoup.parse(html)).shouldNotBeNull()
+        val expected = names.split(';').filter { it.isNotBlank() }
+
+        page.cast shouldContainExactly expected
+        page.applyTo(event(EventType.SHOW, typeIsFallback = true)).artists.map { it.name } shouldContainExactly expected
+    }
+
     @Test
     fun `leaves a staged work's cast line unbilled`() {
         val html =

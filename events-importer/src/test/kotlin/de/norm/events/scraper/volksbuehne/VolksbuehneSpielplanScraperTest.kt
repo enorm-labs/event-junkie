@@ -122,6 +122,45 @@ class VolksbuehneSpielplanScraperTest {
             names.split(';').filter { it.isNotBlank() }
     }
 
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        value = [
+            "Konzert | Olan Monk, Nick Klein | Olan Monk;Nick Klein",
+            "Konzert | CTM 2027: Klara Lewis presents „Opening“, Radie Peat | Klara Lewis;Radie Peat",
+            "Konzert | CTM 2027: Dumama presents „This Moment is Also Fleeting“, Marina Herlop presents „Dja Dja“ | Dumama;Marina Herlop",
+            "Konzert | Olan Monk & Nick Klein | ''",
+            "Konzert | Low Signal | ''",
+            "Konzert | CTM 2027: Klara Lewis presents „Opening“ | ''",
+            "Konzert | Lieder, Texte und Tänze nach Motiven von Brecht | ''",
+            "Konzert | Ein Abend mit den schönsten Liedern aus vier Jahrzehnten Pop, und Gäste | ''",
+            "Party | Olan Monk, Nick Klein | ''",
+            "Lesung | Olan Monk, Nick Klein | ''"
+        ]
+    )
+    fun `bills a concert with no addition by a title that lists its acts (#5850)`(
+        label: String,
+        title: String,
+        names: String
+    ) {
+        val html =
+            """
+            <section id="performances"><ul><li class="activity">
+              <p class="activity__time"><time datetime="2027-01-16T20:00:00+01:00">20:00</time></p>
+              <p class="activity__stage">Roter Salon</p>
+              <h3 class="activity__title"><a href="/produktionen/row/20270116-2000/">$title</a></h3>
+              <p class="activity__production-type-label">$label</p>
+            </li></ul></section>
+            """.trimIndent()
+
+        VolksbuehneSpielplanScraper(VolksbuehneHouse.ROSA_LUXEMBURG_PLATZ)
+            .scrape(Jsoup.parse(html, url), url)
+            .single()
+            .artists
+            .map { it.name } shouldBe
+            names.split(';').filter { it.isNotBlank() }
+    }
+
     @Test
     fun `bills a concert's title as its headliner when the page path joins the title and the first guest`() {
         val rows =
