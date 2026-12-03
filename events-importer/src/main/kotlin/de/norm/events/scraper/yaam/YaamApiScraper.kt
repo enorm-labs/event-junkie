@@ -26,7 +26,8 @@ import tools.jackson.databind.JsonNode
  * featured `image`, so the flyer's full-size file (the URL without its `-225x300` suffix) is the image.
  * - **A title ends on the date** (`Noanda Soul Jam 10.11.2026`), which goes. The editors type it by hand and it can
  * disagree with `start_date`, which is the one read.
- * - **No category is set**, so the title types the night; a jam session is a concert.
+ * - **No category is set**, so the title types the night: a jam session is a concert, and the weekly `Timeless Thursday`
+ * or a night whose title opens on a DJ is a party (events 16591, 16592). A party's genre then comes from its text (`Strictly Reggae Dancehall`).
  */
 class YaamApiScraper {
     private val logger = KotlinLogging.logger {}
@@ -43,7 +44,7 @@ class YaamApiScraper {
             return null
         }
         val end = event.tecDateTime("end_date")?.takeIf { it.isAfter(start) }
-        val eventType = inferVenueFormatType(title, null, VENUE_FORMATS)
+        val eventType = if (DJ_NIGHT.containsMatchIn(title)) EventType.PARTY.name else inferVenueFormatType(title, null, VENUE_FORMATS)
 
         return ScrapedEvent(
             title = title,
@@ -71,6 +72,9 @@ class YaamApiScraper {
 
     private companion object {
         val TRAILING_DATE = Regex("""\s+\d{1,2}\.\d{1,2}\.(?:\d{2,4})?\s*$""")
-        val VENUE_FORMATS = linkedMapOf("jam" to EventType.CONCERT.name)
+        val VENUE_FORMATS = linkedMapOf("jam" to EventType.CONCERT.name, "timeless" to EventType.PARTY.name)
+
+        /** A night a DJ heads opens on the DJ (`DJ Empror Birthday Bash`); a `+ DJ …` later in a title is a concert's aftershow. */
+        val DJ_NIGHT = Regex("""^dj\s""", RegexOption.IGNORE_CASE)
     }
 }
