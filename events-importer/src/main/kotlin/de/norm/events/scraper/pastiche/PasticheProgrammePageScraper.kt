@@ -39,10 +39,14 @@ import java.time.MonthDay
  * `<b>` over a format line (`Live Set*`), the third a short text and a button to the event's own page.
  *
  * The page prints no year, so the year is the one nearest today on the printed weekday ([inferYearForWeekday]).
- * A workshop and the record fair are out of scope (EVENT_SCOPE.md §3.2, §3.3). A night whose format line names
- * no format is a concert: the venue asks guests to treat every listening event as one.
+ * A weekday the page mistypes would put the night in the past year: the December 2026 page printed `Sat, 20th Dec`
+ * for a Sunday. A date more than a month before today is therefore the next one on that month and day.
+ * A workshop, the record fair and any other fair are out of scope (EVENT_SCOPE.md §3.2, §3.3). A night whose
+ * format line names no format is a concert: the venue asks guests to treat every listening event as one.
  *
  * A shared night puts each act on its own line of the `<b>`: `Rikuto Fujimoto<br>Jongho & Fe` is three acts.
+ * A first line that is the venue's own name is not part of the title: `PASTICHE<br>NYE` is `NYE`. A jam night
+ * bills nobody, because the house band plays it.
  */
 class PasticheProgrammePageScraper(
     private val clock: Clock = Clock.system(BERLIN)
@@ -69,10 +73,10 @@ class PasticheProgrammePageScraper(
                 ?.collapseWhitespace()
                 ?.let { formatLine(it, title) }
         if (isOutOfScope(title, format, row.blurb())) {
-            logger.debug { "Pastiche '$title' is a workshop or a record fair, skipping" }
+            logger.debug { "Pastiche '$title' is a workshop or a fair, skipping" }
             return null
         }
-        val date = readDate(row.schedule())
+        val date = readDate(row.schedule(), title)
         if (date == null) {
             logger.warn { "Pastiche '$title' has no readable date ('${row.schedule()}'), skipping" }
             return null
@@ -119,8 +123,14 @@ class PasticheProgrammePageScraper(
         )
     }
 
-    /** `Thurs, 22nd Oct` at the year nearest today that falls on the printed weekday, or null for an unreadable date. */
-    private fun readDate(schedule: String): LocalDate? {
+    /**
+     * `Thurs, 22nd Oct` at the year nearest today that falls on the printed weekday, or null for an unreadable date.
+     * A programme lists coming nights, so a weekday-inferred date over a month past is a mistyped weekday.
+     */
+    private fun readDate(
+        schedule: String,
+        title: String
+    ): LocalDate? {
         val groups = DAY.find(schedule)?.groupValues ?: return null
         val month = parseEnglishMonthAbbreviation(groups[MONTH].take(MONTH_PREFIX)) ?: return null
         val monthDay =
@@ -129,7 +139,12 @@ class PasticheProgrammePageScraper(
             } catch (_: DateTimeException) {
                 return null
             }
-        return inferYearForWeekday(monthDay, parseEnglishWeekdayAbbreviation(groups[WEEKDAY].take(MONTH_PREFIX)), clock)
+        val inferred = inferYearForWeekday(monthDay, parseEnglishWeekdayAbbreviation(groups[WEEKDAY].take(MONTH_PREFIX)), clock)
+        val today = LocalDate.now(clock)
+        if (!inferred.isBefore(today.minusDays(PAST_TOLERANCE_DAYS))) return inferred
+        val kept = monthDay.atYear(today.year).let { if (it.isBefore(today)) monthDay.atYear(today.year + 1) else it }
+        logger.warn { "Pastiche '$title' prints '${groups[0]}', whose weekday falls on $inferred; keeping $kept" }
+        return kept
     }
 
     companion object {
@@ -161,10 +176,13 @@ class PasticheProgrammePageScraper(
         private const val MONTH_PREFIX = 3
         private const val TICKETS = "Tickets"
         private const val FREE = "Free"
+        private const val PAST_TOLERANCE_DAYS = 31L
+        private const val VENUE_NAME = "Pastiche"
         private val DAY = Regex("""^(\p{L}+)\.?,?\s+(\d{1,2})(?:st|nd|rd|th)?\.?\s+(\p{L}+)""", RegexOption.IGNORE_CASE)
-        private val OUT_OF_SCOPE = Regex("""\bworkshops?\b|\brecord fairs?\b|\bplattenb(?:ö|oe)rse\b""", RegexOption.IGNORE_CASE)
+        private val OUT_OF_SCOPE = Regex("""\bworkshops?\b|\bfairs?\b|\bplattenb(?:ö|oe)rse\b""", RegexOption.IGNORE_CASE)
         private val WORKSHOP = Regex("""\bworkshops?\b""", RegexOption.IGNORE_CASE)
         private val LIVE = Regex("""\blive\b""", RegexOption.IGNORE_CASE)
+        private val JAM = Regex("""\bjam (?:night|session)$""", RegexOption.IGNORE_CASE)
         private val DJ = Regex("""\bdj\b""", RegexOption.IGNORE_CASE)
         private val LISTENING = Regex("""\blistening\b""", RegexOption.IGNORE_CASE)
         private val FORMATS =
@@ -181,6 +199,7 @@ class PasticheProgrammePageScraper(
             format: String?,
             blurb: String?
         ): List<ScrapedArtist> {
+            if (titleLines.lastOrNull()?.let(JAM::containsMatchIn) == true) return emptyList()
             val role = format?.let { billedRole(it, blurb) } ?: return emptyList()
             val acts =
                 if (titleLines.size > 1) {
@@ -246,6 +265,7 @@ class PasticheProgrammePageScraper(
                 ?.split(LINE_BREAK_TAG)
                 ?.mapNotNull { cleanTitle(Jsoup.parse(it).text()) }
                 .orEmpty()
+                .let { lines -> if (lines.size > 1 && lines.first().equals(VENUE_NAME, ignoreCase = true)) lines.drop(1) else lines }
     }
 }
 
