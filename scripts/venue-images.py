@@ -6,7 +6,7 @@ picture on a venue page is worse than the placeholder #811 already draws.
 
     python3 scripts/venue-images.py                      # show the plan
     python3 scripts/venue-images.py --apply              # write it
-    python3 scripts/venue-images.py --host http://localhost:18081 --apply
+    python3 scripts/venue-images.py --env staging --apply
     python3 scripts/venue-images.py --venue Tresor       # one venue
 
 Reads docs/venue-images/REVIEWED.tsv, which records a person's verdict on every one of the 86
@@ -58,13 +58,12 @@ import urllib.parse
 import urllib.request
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from admin_api import pages  # noqa: E402
+from admin_api import add_env_argument, importer_for, pages  # noqa: E402
 
 REVIEWED = "docs/venue-images/REVIEWED.tsv"
 COMMONS = "https://commons.wikimedia.org/w/api.php"
 FLICKR_OEMBED = "https://www.flickr.com/services/oembed"
 AGENT = "event-junkie/1.0 (https://github.com/enorm-labs/event-junkie)"
-LOCAL_HOST = "http://localhost:8081"
 MAX_PAGES = 100
 
 # Wide enough for the largest render site and small enough to stay well inside the fetcher's cap.
@@ -374,11 +373,12 @@ def put_venue(host, venue_id, body):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Write the reviewed venue images onto the venues.")
-    parser.add_argument("--host", default=LOCAL_HOST, help=f"importer admin API (default {LOCAL_HOST})")
+    add_env_argument(parser)
     parser.add_argument("--apply", action="store_true", help="write; without it nothing is changed")
     parser.add_argument("--venue", help="only this venue, by name")
     parser.add_argument("--force", action="store_true", help="also replace an image a venue already has")
     args = parser.parse_args(argv)
+    args.host = importer_for(args.env)
 
     rows, confirmed = read_reviewed(args.venue)
     if not confirmed:

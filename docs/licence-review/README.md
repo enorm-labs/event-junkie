@@ -208,7 +208,7 @@ So the route is the one every `http/importer/` file already uses:
 ```sh
 kubectl --context event-junkie-staging port-forward -n event-junkie     svc/event-junkie-importer 18081:8081
 
-python3 scripts/apply-licence-review.py --host http://localhost:18081 --apply --yes
+python3 scripts/apply-licence-review.py --env staging --apply --yes
 ```
 
 **Forward to 18081 and not 8081.** The local importer owns 8081. CLUSTER_ACCESS.md §6a says what that

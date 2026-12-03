@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Asserts that admin_api.pages() reads every page and refuses a partial listing (#810, #5642), and that the forward
-guard accepts only this environment's forward on its port.
+guard accepts only this environment's forward on its port, and the local importer with no forward at all.
 
 Usage:
     python3 scripts/test_admin_api.py
@@ -10,6 +10,8 @@ validate-python.yml runs it. Reaches no network.
 """
 
 import argparse
+import contextlib
+import io
 import pathlib
 import sys
 from unittest import mock
@@ -90,6 +92,24 @@ def main() -> int:
     with ps():
         message = admin_api.forward_refusal("production")
     check(message == "No event-junkie-production forward holds port 28081. Run: scripts/ej.sh up production", message)
+
+    urls = [admin_api.importer_url(env) for env in admin_api.ENVS]
+    expected = ["http://localhost:8081", "http://localhost:18081", "http://localhost:28081"]
+    check(urls == expected, f"importer URLs {urls}")
+    check(set(admin_api.PORTS) == {"staging", "production"}, "PORTS offers local to the scripts that choose from it")
+    with ps() as run:
+        check(admin_api.forward_refusal("local") is None, "the local importer is never refused")
+        check(admin_api.importer_for("local") == "http://localhost:8081", "local resolves without a forward")
+    check(not run.called, "the local importer is checked against ps")
+    with ps(ours):
+        check(admin_api.importer_for("staging") == "http://localhost:18081", "staging's own forward resolves")
+    with ps(), contextlib.redirect_stderr(io.StringIO()) as err:
+        try:
+            admin_api.importer_for("staging")
+            code = None
+        except SystemExit as exit_:
+            code = exit_.code
+    check(code == 2 and "scripts/ej.sh up staging" in err.getvalue(), f"a foreign forward exits {code}, not 2")
 
     print(f"admin-api: {checks} checks passed")
     return 0

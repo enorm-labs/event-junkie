@@ -6,7 +6,7 @@ source at once and a mistake here removes material from the site.
 
     python3 scripts/apply-licence-review.py                 # show the plan
     python3 scripts/apply-licence-review.py --apply         # write it
-    python3 scripts/apply-licence-review.py --host http://localhost:18081 --apply
+    python3 scripts/apply-licence-review.py --env staging --apply --yes
 
 Reads RESULTS.tsv, which is keyed on the source name from docs/EVENT_DATA_SOURCES.md. The database
 keys on a server-generated slug, so names are resolved against the live admin API rather than
@@ -29,7 +29,7 @@ import urllib.error
 import urllib.request
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from admin_api import pages  # noqa: E402
+from admin_api import add_env_argument, importer_for, pages  # noqa: E402
 
 # docs/EVENT_DATA_SOURCES.md name -> event_source.name, verified against http/importer/seed/venues/.
 ALIASES = {
@@ -43,7 +43,6 @@ ALIASES = {
 }
 
 
-LOCAL_HOST = "http://localhost:8081"
 # Present on every EventSourceResponse from a build carrying V006. Its absence means the target
 # predates the licence review, and every PATCH below would be a silent no-op.
 LICENCE_FIELD = "descriptionLicence"
@@ -90,14 +89,14 @@ def request(url, method="GET", body=None):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--host", default=LOCAL_HOST)
+    add_env_argument(ap)
     ap.add_argument("--results", default="docs/licence-review/RESULTS.tsv")
     ap.add_argument("--apply", action="store_true", help="actually write; omit for a dry run")
     ap.add_argument(
         "--yes",
         action="store_true",
-        help="confirm writing to a host other than the local default. Required there, because "
-        "a forwarded port looks exactly like a local one and the mistake is silent.",
+        help="confirm writing to a cluster rather than the local importer. Required there, because "
+        "a cluster serves what it writes.",
     )
     ap.add_argument(
         "--allow-missing",
@@ -108,6 +107,7 @@ def main():
         "unreviewed while the run reports success.",
     )
     args = ap.parse_args()
+    args.host = importer_for(args.env)
 
     try:
         sources = fetch_all_sources(args.host)
@@ -163,10 +163,10 @@ def main():
     if not args.apply:
         print("\nDry run. Nothing was written. Re-run with --apply.")
         return
-    if args.host != LOCAL_HOST and not args.yes:
+    if args.env != "local" and not args.yes:
         sys.exit(
-            f"\nRefusing to write to {args.host} without --yes.\n"
-            f"A forwarded port is indistinguishable from a local one, so confirm the target first.\n"
+            f"\nRefusing to write to {args.env} without --yes.\n"
+            f"A cluster serves what it writes, so confirm the target first.\n"
             f"It holds {len(by_name)} sources and this run would write {len(planned)} of them."
         )
 

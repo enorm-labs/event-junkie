@@ -51,7 +51,7 @@ def run_enable(module, sources, seed):
     module.fetch_all = lambda host, path, query="": sources
     module.read_seed = lambda path: seed
     module.request = request
-    args = argparse.Namespace(host="http://x", seed="seed", yes=True, allow_unreviewed=False)
+    args = argparse.Namespace(host="http://x", env="staging", seed="seed", yes=True, allow_unreviewed=False)
     out = io.StringIO()
     with contextlib.redirect_stdout(out):
         module.enable(args)
