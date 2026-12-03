@@ -91,17 +91,18 @@ class Donau115ApiScraperTest {
 
     @Test
     fun `scrape bills a group named by its members as each member`() {
-        on("2026-10-30").artists.map { it.name } shouldContainExactly listOf("Yamani", "Spallati", "Alunni")
         on("2026-11-11").artists.map { it.name } shouldContainExactly
             listOf("Daniel Erdmann", "Fabian Willmann", "Andreas Lang", "Eva Klesse")
     }
 
     @Test
-    fun `scrape bills nobody for a group named by three or more bare surnames (event 16275)`() {
+    fun `scrape bills nobody for a group named by three or more bare surnames, split by slash or pipe (event 16275)`() {
         val json =
             """{"a":{"bandName":"Jermyn / Duboule / Pierre / Traxel","date":"2027-01-23","live":true},""" +
                 """"b":{"bandName":"Marantz/Jermyn/Donkin/Rösch","date":"2027-01-24","live":true},""" +
-                """"c":{"bandName":"David Preston / Antoine Pierre / Lukas Traxel","date":"2027-01-25","live":true}}"""
+                """"c":{"bandName":"David Preston / Antoine Pierre / Lukas Traxel","date":"2027-01-25","live":true},""" +
+                """"d":{"bandName":"David Preston | Antoine Pierre | Lukas Traxel","date":"2027-01-26","live":true},""" +
+                """"e":{"bandName":"Yamani | Spallati","date":"2027-01-27","live":true}}"""
 
         val nights = scraper.scrape(json, sourceUrl).associateBy { it.eventDate.toString() }
 
@@ -109,6 +110,10 @@ class Donau115ApiScraperTest {
         nights.getValue("2027-01-23").artists.shouldBeEmpty()
         nights.getValue("2027-01-24").artists.shouldBeEmpty()
         nights.getValue("2027-01-25").artists.map { it.name } shouldContainExactly listOf("David Preston", "Antoine Pierre", "Lukas Traxel")
+        on("2026-10-30").title shouldBe "Yamani | Spallati | Alunni"
+        on("2026-10-30").artists.shouldBeEmpty()
+        nights.getValue("2027-01-26").artists.map { it.name } shouldContainExactly listOf("David Preston", "Antoine Pierre", "Lukas Traxel")
+        nights.getValue("2027-01-27").artists.map { it.name } shouldContainExactly listOf("Yamani", "Spallati")
     }
 
     @Test

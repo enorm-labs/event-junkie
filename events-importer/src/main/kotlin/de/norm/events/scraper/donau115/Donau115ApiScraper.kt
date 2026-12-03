@@ -97,8 +97,8 @@ class Donau115ApiScraper(
     /**
      * `A | B | C` and `A/ B/ C` bill a group by its members, and a quoted work, `#11` or `SOLO` is not part of an act's name.
      * The house's own variety series bills only the guests after its edition (event 12516).
-     * Three or more bare surnames split by `/` (`Jermyn / Duboule / Pierre / Traxel`) bill nobody: a surname alone is not an act's
-     * name (event 16275, #5830).
+     * Three or more bare surnames split by `/` or ` | ` (`Jermyn / Duboule / Pierre / Traxel`, `Yamani | Spallati | Alunni`) bill
+     * nobody: a surname alone is not an act's name (event 16275, #5830, #5866).
      */
     private fun artistsOf(name: String): List<ScrapedArtist> {
         val billed = name.replace(HOUSE_SERIES_EDITION, "").blankToNull() ?: return emptyList()
@@ -137,8 +137,8 @@ class Donau115ApiScraper(
 
         val SERIES = Regex("""\b(?:two-song tuesday|open stage|open mic|jam)\b""", RegexOption.IGNORE_CASE)
 
-        /** Three or more single capitalised words split by `/`, with or without spaces. */
-        val SURNAMES_ONLY = Regex("""\p{Lu}[\p{L}'’-]*(?:\s*/\s*\p{Lu}[\p{L}'’-]*){2,}""")
+        /** Three or more single capitalised words split by `/`, with or without spaces, or by a spaced `|`. */
+        val SURNAMES_ONLY = Regex("""\p{Lu}[\p{L}'’-]*(?:(?:\s*/\s*|\s+\|\s+)\p{Lu}[\p{L}'’-]*){2,}""")
 
         val MEMBER_SEPARATOR = Regex("""\s+\|\s+|\s*/\s+|\s+/\s*""")
         val SERIES_NUMBER = Regex("""\s+#\d+\b""")
