@@ -28,7 +28,6 @@ class FullLifecycleIntegrationTest : BaseControllerTest() {
     @Test
     @Suppress("LongMethod") // Intentionally long — exercises the complete end-to-end CRUD flow in a single sequential scenario
     fun `full CRUD lifecycle — venue, artists, promoter, event`() {
-        // --- Step 1: Create venue ---
         val venue =
             webTestClient
                 .post()
@@ -47,7 +46,6 @@ class FullLifecycleIntegrationTest : BaseControllerTest() {
 
         venue.name shouldBe "Astra Kulturhaus"
 
-        // --- Step 2: Create headliner artist ---
         val headliner =
             webTestClient
                 .post()
@@ -65,7 +63,6 @@ class FullLifecycleIntegrationTest : BaseControllerTest() {
 
         headliner.name shouldBe "The Adicts"
 
-        // --- Step 3: Create support artist ---
         val support =
             webTestClient
                 .post()
@@ -84,7 +81,6 @@ class FullLifecycleIntegrationTest : BaseControllerTest() {
 
         support.name shouldBe "Maid of Ace"
 
-        // --- Step 4: Create promoter ---
         val promoter =
             webTestClient
                 .post()
@@ -99,7 +95,6 @@ class FullLifecycleIntegrationTest : BaseControllerTest() {
 
         promoter.name shouldBe "36 Concerts"
 
-        // --- Step 5: Create event with all associations ---
         val event =
             webTestClient
                 .post()
@@ -131,7 +126,6 @@ class FullLifecycleIntegrationTest : BaseControllerTest() {
         event.artists[1].role shouldBe ArtistRole.SUPPORT
         event.promoterIds shouldHaveSize 1
 
-        // --- Step 6: Verify — list all events ---
         val events =
             webTestClient
                 .get()
@@ -145,7 +139,6 @@ class FullLifecycleIntegrationTest : BaseControllerTest() {
 
         events.size shouldBeGreaterThanOrEqual 1
 
-        // --- Step 7: Verify — get event by ID ---
         webTestClient
             .get()
             .uri("/api/admin/events/${event.id}")
@@ -160,7 +153,6 @@ class FullLifecycleIntegrationTest : BaseControllerTest() {
                 fetched.promoterIds shouldHaveSize 1
             }
 
-        // --- Step 8: Update event — mark as sold out, drop support artist ---
         val updateRequest =
             EventRequestFixtures.adicts(
                 venueId = venue.id,
@@ -188,7 +180,6 @@ class FullLifecycleIntegrationTest : BaseControllerTest() {
         updated.soldOut shouldBe true
         updated.artists shouldHaveSize 1
 
-        // --- Step 9: Delete event ---
         webTestClient
             .delete()
             .uri("/api/admin/events/${event.id}")
@@ -196,7 +187,6 @@ class FullLifecycleIntegrationTest : BaseControllerTest() {
             .expectStatus()
             .isNoContent
 
-        // --- Step 10: Verify deletion (expect 404) ---
         webTestClient
             .get()
             .uri("/api/admin/events/${event.id}")
@@ -204,7 +194,6 @@ class FullLifecycleIntegrationTest : BaseControllerTest() {
             .expectStatus()
             .isNotFound
 
-        // --- Cleanup: Delete promoter ---
         webTestClient
             .delete()
             .uri("/api/admin/promoters/${promoter.id}")
@@ -212,7 +201,6 @@ class FullLifecycleIntegrationTest : BaseControllerTest() {
             .expectStatus()
             .isNoContent
 
-        // --- Cleanup: Delete support artist ---
         webTestClient
             .delete()
             .uri("/api/admin/artists/${support.id}")
@@ -220,7 +208,6 @@ class FullLifecycleIntegrationTest : BaseControllerTest() {
             .expectStatus()
             .isNoContent
 
-        // --- Cleanup: Delete headliner artist ---
         webTestClient
             .delete()
             .uri("/api/admin/artists/${headliner.id}")
@@ -228,7 +215,6 @@ class FullLifecycleIntegrationTest : BaseControllerTest() {
             .expectStatus()
             .isNoContent
 
-        // --- Cleanup: Delete venue ---
         webTestClient
             .delete()
             .uri("/api/admin/venues/${venue.id}")
