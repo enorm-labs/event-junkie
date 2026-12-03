@@ -100,5 +100,10 @@ val HUXLEYS_LIMITATIONS =
             LimitedAspect.GENRE,
             "about half the event pages carry no genre tag, and on those the style appears only in the prose",
             verified = "2026-10-06"
+        ),
+        AcceptedLimitation(
+            LimitedAspect.TICKET_URL,
+            "a few event pages link no ticket shop: the `.ticket-links` box is empty, and the outbound links go to the act or a media partner",
+            verified = "2026-12-04"
         )
     )
