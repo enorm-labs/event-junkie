@@ -276,11 +276,13 @@ class EschschloraqueOverviewPageScraper {
      * Splits one billing line into act names: the venue's `|` separator first, then each segment
      * through the shared [splitSupportActs] for `, ` / `+` / `/` / `&`. An `a.k.a.` alias names
      * one performer twice ("Dinah Richten a.k.a. Seraphim"), so only the part before it is kept.
+     * A [UNNAMED_GUEST] after the first act is a seat, not a name: `Jonas Poppe & Gast` (event 16288,
+     * #5842). A billing that is `Gast` alone stays, because a band has that name.
      */
     private fun splitActs(line: String): List<String> =
         line
             .split(PIPE_SEPARATOR)
-            .flatMap { splitSupportActs(it) }
+            .flatMap { segment -> splitSupportActs(segment).filterIndexed { i, act -> i == 0 || !UNNAMED_GUEST.matches(act.trim()) } }
             .map { it.split(ALIAS_SEPARATOR).first().trim() }
             .filter { it.isNotBlank() }
             .filterNot { isNonArtistName(it) }
@@ -337,6 +339,9 @@ class EschschloraqueOverviewPageScraper {
 
         /** The `Live:` label, which bills the line's acts as headliners rather than DJs. */
         val LIVE_LABEL = Regex("""^live\s*:""", RegexOption.IGNORE_CASE)
+
+        /** The German singular for an unnamed guest. The shared guest-slot pattern leaves it out, because it would refuse the band Gast. */
+        val UNNAMED_GUEST = Regex("""(?:special\s+)?gast""", RegexOption.IGNORE_CASE)
 
         /** The venue's own act separator on a billing line, alongside the shared `, ` / `+` / `/` / `&` forms. */
         val PIPE_SEPARATOR = Regex("""\s*\|\s*""")
