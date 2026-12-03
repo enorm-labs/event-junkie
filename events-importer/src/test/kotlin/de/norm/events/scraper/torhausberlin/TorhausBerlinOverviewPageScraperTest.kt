@@ -83,6 +83,14 @@ class TorhausBerlinOverviewPageScraperTest {
     }
 
     @Test
+    fun `scrape leaves out a cooking and baking day`() {
+        // Events 16589 and 16590, on 25 and 26 December.
+        val events = scrapeCards(card("Cooking &amp; Baking @ Torhaus", "17:00 – 23:45"), listOf("TU42:1792771200000"))
+
+        events.shouldBeEmpty()
+    }
+
+    @Test
     fun `scrape types an unbadged event by its title and bills no DJ`() {
         val events = scrapeCards(card("Ausstellung im Torhaus w/ Band A", "20:00 – 23:00"), listOf("TU42:1792771200000"))
 
