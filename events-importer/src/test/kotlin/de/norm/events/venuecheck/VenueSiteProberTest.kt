@@ -25,7 +25,6 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.springframework.web.reactive.function.client.WebClient
 import java.net.ConnectException
-import java.net.ServerSocket
 import java.net.UnknownHostException
 import java.time.Duration
 import java.util.concurrent.CopyOnWriteArrayList
@@ -170,9 +169,8 @@ class VenueSiteProberTest {
     @Test
     fun `a refused connection is a CONNECTION failure`() =
         runTest {
-            val closedPort = ServerSocket(0).use { it.localPort }
-
-            prober().probe("http://localhost:$closedPort/").outcome shouldBe SiteOutcome.CONNECTION
+            // Port 1 is privileged, so no test process can bind it; a freed ephemeral port can be taken before the probe (#5916).
+            prober().probe("http://localhost:1/").outcome shouldBe SiteOutcome.CONNECTION
         }
 
     @Test
