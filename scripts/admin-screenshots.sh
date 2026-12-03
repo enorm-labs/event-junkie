@@ -205,8 +205,8 @@ echo "Serving before ($BASE_REF) on $BEFORE_URL, after ($AFTER_NAME) on $AFTER_U
 # Node resolves `@playwright/test` from the working directory when the module comes from stdin.
 cd "$REPO_ROOT/events-frontend"
 OUT="$OUT" BEFORE_URL="$BEFORE_URL" AFTER_URL="$AFTER_URL" PATHS="$(printf '%s\n' "${PATHS[@]}")" STEPS="$STEPS" \
-WIDTHS="$WIDTHS" THEMES="$THEMES" LABEL="$LABEL" FULL_PAGE="$FULL_PAGE" \
-BASE_REF="$BASE_REF" AFTER_NAME="$AFTER_NAME" REPO_ROOT="$REPO_ROOT" node --input-type=module - <<'EOF'
+    WIDTHS="$WIDTHS" THEMES="$THEMES" LABEL="$LABEL" FULL_PAGE="$FULL_PAGE" \
+    BASE_REF="$BASE_REF" AFTER_NAME="$AFTER_NAME" REPO_ROOT="$REPO_ROOT" node --input-type=module - <<'EOF'
 import { relative } from 'node:path'
 import { chromium } from '@playwright/test'
 

@@ -70,10 +70,10 @@ die() {
 # --- per-environment facts ---------------------------------------------------------------------
 # Functions rather than associative arrays: macOS ships bash 3.2.
 
-node_of() { case "$1" in staging) echo 10.10.1.1 ;; production) echo 10.10.0.1 ;; esac }
+node_of() { case "$1" in staging) echo 10.10.1.1 ;; production) echo 10.10.0.1 ;; esac; }
 context_of() { echo "event-junkie-$1"; }
-host_of() { case "$1" in staging) echo staging.event-junkie.de ;; production) echo event-junkie.de ;; esac }
-prefix_of() { case "$1" in staging) echo 1 ;; production) echo 2 ;; esac }
+host_of() { case "$1" in staging) echo staging.event-junkie.de ;; production) echo event-junkie.de ;; esac; }
+prefix_of() { case "$1" in staging) echo 1 ;; production) echo 2 ;; esac; }
 
 # The chart's own value, so a moved database node moves the tunnel too.
 database_host_of() {
