@@ -7,6 +7,7 @@ import de.norm.events.scraper.SCRAPER_JSON
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.dateOrNull
+import de.norm.events.scraper.endOn
 import de.norm.events.scraper.isNonArtistName
 import de.norm.events.scraper.parseClock
 import io.github.oshai.kotlinlogging.KotlinLogging
@@ -31,8 +32,9 @@ import java.time.LocalDate
  * A second embed lists past nights and is not read.
  * The text cannot tell a band from a work's title, so `Work: performers` bills the title. Such a night needs a lineup pin (ADR-042).
  * A night whose text after its first colon holds clock times is a timetable, not a lineup: `Taiwanese Music in Live Exchange:
- * Workshops: 14:30–17:30 Concert: 19:30–21:00` names no performer, so it bills nobody, keeps the name as its title and starts at the
- * `Concert:` time (#5274), or else at the date line's time. Every other night starts at the date line's time, if it names one.
+ * Workshops: 14:30–17:30 Concert: 19:30–21:00` names no performer, so it bills nobody, keeps the name as its title, starts at the
+ * `Concert:` time (#5274), or else at the date line's time, and ends at the concert's end when it names one (#5845).
+ * Every other night starts at the date line's time, if it names one.
  * The page names no price or image.
  */
 class Richten25OverviewPageScraper {
@@ -92,9 +94,14 @@ class Richten25OverviewPageScraper {
                 artists = artistsOf(lineup)
             )
         val timetable = PREFIX.find(lineup)?.takeIf { CLOCK.containsMatchIn(it.groupValues[2]) } ?: return event
+        val concert = CONCERT_TIME.find(timetable.groupValues[2])
+        val concertStart = concert?.let { parseClock(it.groupValues[1]) } ?: startTime
+        val concertEnd = concert?.let { parseClock(it.groupValues[2]) }
         return event.copy(
             title = timetable.groupValues[1].trim(),
-            startTime = CONCERT_TIME.find(timetable.groupValues[2])?.let { parseClock(it.groupValues[1]) } ?: startTime,
+            startTime = concertStart,
+            endDate = concertEnd?.let { endOn(date, concertStart, it) },
+            endTime = concertEnd,
             artists = emptyList()
         )
     }
@@ -132,7 +139,7 @@ class Richten25OverviewPageScraper {
         val FORMAT_LABEL = Regex("""\d+\s+(?:solos?|duos?|trios?|sets?)""", RegexOption.IGNORE_CASE)
         val MORE_TAIL = Regex("""\s+(?:and|&)\s+more\.*\s*$""", RegexOption.IGNORE_CASE)
         val CLOCK = Regex("""\b\d{1,2}:\d{2}\b""")
-        val CONCERT_TIME = Regex("""\bConcert:\s*(\d{1,2}:\d{2})\b""", RegexOption.IGNORE_CASE)
+        val CONCERT_TIME = Regex("""\bConcert:\s*(\d{1,2}:\d{2})(?:\s*[-–]\s*(\d{1,2}:\d{2}))?\b""", RegexOption.IGNORE_CASE)
         val MEMBER_SEPARATOR = Regex(""",\s*|\s+&\s+|\s+and\s+|\s+/\s+|\s+\+\s+""")
     }
 }

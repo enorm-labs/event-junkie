@@ -115,7 +115,23 @@ class Richten25OverviewPageScraperTest {
 
         night.title shouldBe "Taiwanese Music in Live Exchange"
         night.startTime shouldBe LocalTime.of(19, 30)
+        night.endDate shouldBe night.eventDate
+        night.endTime shouldBe LocalTime.of(21, 0)
         night.artists.shouldBeEmpty()
+    }
+
+    @Test
+    fun `leaves the end open for a concert time with no end, and rolls an end past midnight to the next day`() {
+        with(nightOf("Taiwanese Music in Live Exchange: Workshops: 14:30–17:30 Concert: 19:30")) {
+            startTime shouldBe LocalTime.of(19, 30)
+            endDate shouldBe null
+            endTime shouldBe null
+        }
+        with(nightOf("Late Exchange: Workshop: 18:00-20:00 Concert: 22:00 - 1:00")) {
+            startTime shouldBe LocalTime.of(22, 0)
+            endDate shouldBe eventDate.plusDays(1)
+            endTime shouldBe LocalTime.of(1, 0)
+        }
     }
 
     @Test
