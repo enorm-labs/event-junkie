@@ -38,6 +38,20 @@ class OlympiastadionOverviewPageScraperTest {
     }
 
     @Test
+    fun `reads a festival day as a festival that bills no act`() {
+        val html =
+            """
+            <section class="termine"><a href="https://olympiastadion.berlin/events/lollapalooza-berlin-2027-presented-by-essence-tag-1/" class="card-link">
+            <div class="card__content"><div class="card__date c-date"><span>17.07</span> <span>2027</span></div>
+            <h3 class="h6-bold">Lollapalooza Berlin 2027 presented by essence Tag 1</h3></div></a></section>
+            """.trimIndent()
+        val lolla = scraper.scrape(Jsoup.parse(html, baseUrl), baseUrl).single()
+        lolla.eventDate shouldBe LocalDate.of(2027, 7, 17)
+        lolla.eventType shouldBe EventType.FESTIVAL.name
+        lolla.artists.shouldBeEmpty()
+    }
+
+    @Test
     fun `skips a card without a date`() {
         val html =
             """

@@ -21,8 +21,10 @@ data class OlympiastadionDetail(
  *
  * The hero box holds labelled values: `Datum:`, the start as `Beginn:`, `Uhrzeit:` or `Anstoß:`, and
  * `Stadionöffnung:` for the doors. A value not yet set reads `folgt`. A sport page says so in its kick-off
- * label, in a league under the title, or in the kind heading above the text (`Länderspiel`,
- * `Laufveranstaltung`); a concert's heading is a sentence such as `U2 im Olympiastadion Berlin`.
+ * label, in a competition under the title (`UEFA Nations League`), or in the kind heading above the text
+ * (`Länderspiel`, `Laufveranstaltung`); a concert's heading is a sentence such as `U2 im Olympiastadion Berlin`.
+ * A line under a festival's title names its sponsor (`presented by essence`), so only a competition there
+ * marks sport.
  * The ticket cards link the outside shop first and the stadium's own VIP shop after it. An `hreflang`
  * link names the English page, whose blurb [description] reads the same way.
  */
@@ -35,9 +37,9 @@ class OlympiastadionDetailPageScraper {
                 ?.text()
                 ?.trim()
                 .orEmpty()
-        val league = document.selectFirst(".heroEvents__titles h1 > span")?.text()?.trim()
+        val underTitle = document.selectFirst(".heroEvents__titles h1 > span")?.text().orEmpty()
         return OlympiastadionDetail(
-            sport = KICK_OFF in box || SPORT_KIND.containsMatchIn(kind) || !league.isNullOrEmpty(),
+            sport = KICK_OFF in box || SPORT_KIND.containsMatchIn(kind) || COMPETITION.containsMatchIn(underTitle),
             description = description(document),
             startTime = START_LABELS.firstNotNullOfOrNull { box[it] }?.let(::parseClockPrefix),
             doorsTime = box[DOORS_LABEL]?.let(::parseClockPrefix),
@@ -72,5 +74,9 @@ class OlympiastadionDetailPageScraper {
         /** The kind headings of a match or a run; a concert's heading never names one. */
         val SPORT_KIND =
             Regex("""(?<!\p{L})\p{L}*(?:spiel|lauf|marathon|fu(?:ß|ss)ball|football|sport|pokal|finale)\p{L}*""", RegexOption.IGNORE_CASE)
+
+        /** The competitions a match names under its title. */
+        val COMPETITION =
+            Regex("""(?<!\p{L})\p{L}*(?:league|liga|cup|pokal|meisterschaft|championship|finale)(?!\p{L})""", RegexOption.IGNORE_CASE)
     }
 }
