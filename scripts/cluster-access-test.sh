@@ -200,13 +200,13 @@ if grep -q '^PublicKey  = NEWSERVERKEY=$' "$HOME/.wireguard/production.conf"; th
 if grep -q '^PrivateKey = CLIENTPRIVATEKEY=$' "$HOME/.wireguard/production.conf"; then pass "3: private key kept"; else fail "3: private key lost"; fi
 if compgen -G "$HOME/.wireguard/production.conf.bak.*" >/dev/null; then pass "3: client config backed up"; else fail "3: no client config backup"; fi
 for h in 10.10.0.1 203.0.113.10 10.0.1.21; do
-    if ssh-keygen -F "$h" -f "$HOME/.ssh/known_hosts" | grep -q "$(cat "$STATE/hostkey-$h")"; then pass "3: host key $h replaced"; else fail "3: host key $h not replaced"; fi
+    if grep -q "$(cat "$STATE/hostkey-$h")" < <(ssh-keygen -F "$h" -f "$HOME/.ssh/known_hosts"); then pass "3: host key $h replaced"; else fail "3: host key $h not replaced"; fi
 done
 if [ "$(grep -c . "$HOME/.ssh/known_hosts")" = 3 ]; then pass "3: known_hosts holds three keys"; else fail "3: known_hosts: $(cat "$HOME/.ssh/known_hosts")"; fi
 ca() { kubectl --kubeconfig "$1" config view --raw -o 'jsonpath={.clusters[?(@.name=="event-junkie-production")].cluster.certificate-authority-data}' | base64 -d; }
 if [ "$(ca "$HOME/.kube/event-junkie-production")" = CA-new ]; then pass "3: kubeconfig file has the new CA"; else fail "3: kubeconfig file CA $(ca "$HOME/.kube/event-junkie-production")"; fi
 if [ "$(ca "$HOME/.kube/config")" = CA-new ]; then pass "3: ~/.kube/config has the new CA"; else fail "3: ~/.kube/config CA $(ca "$HOME/.kube/config")"; fi
-if kubectl --kubeconfig "$HOME/.kube/config" config get-contexts -o name | grep -qx other; then pass "3: other context kept"; else fail "3: other context lost"; fi
+if grep -qx other < <(kubectl --kubeconfig "$HOME/.kube/config" config get-contexts -o name); then pass "3: other context kept"; else fail "3: other context lost"; fi
 if [ "$(kubectl --kubeconfig "$HOME/.kube/config" config current-context)" = other ]; then pass "3: current context kept"; else fail "3: current context changed"; fi
 if cmp -s "$WORK/stray" "$WORK/stray.before"; then pass "3: stray KUBECONFIG untouched"; else fail "3: stray KUBECONFIG was written"; fi
 if grep -q 'production-k3s   Ready' "$WORK/out"; then pass "3: ends with get nodes"; else fail "3: no get nodes"; fi
@@ -273,7 +273,7 @@ if grep -q '^PublicKey  = NEXTKEY=$' "$NEXT_CONF" && grep -q '^Endpoint   = 203.
     grep -q '^PrivateKey = CLIENTPRIVATEKEY=$' "$NEXT_CONF"; then pass "10: next config written from the running one"; else fail "10: next config: $(cat "$NEXT_CONF")"; fi
 if grep -q "THIRDKEY=" "$HOME/.wireguard/production.conf"; then pass "10: running config untouched"; else fail "10: running config changed"; fi
 if cmp -s "$HOME/.ssh/known_hosts" "$WORK/known_hosts.before"; then pass "10: known_hosts untouched"; else fail "10: known_hosts changed"; fi
-if ssh-keygen -F 10.10.0.1 -f "$HOME/.ssh/known_hosts.production-next" | grep -q "$(cat "$STATE/hostkey-10.10.0.1")"; then pass "10: next host key in its own file"; else fail "10: no next host key"; fi
+if grep -q "$(cat "$STATE/hostkey-10.10.0.1")" < <(ssh-keygen -F 10.10.0.1 -f "$HOME/.ssh/known_hosts.production-next"); then pass "10: next host key in its own file"; else fail "10: no next host key"; fi
 next_ca() { kubectl --kubeconfig "$1" config view --raw -o 'jsonpath={.clusters[?(@.name=="event-junkie-production-next")].cluster.certificate-authority-data}' | base64 -d; }
 if [ "$(next_ca "$HOME/.kube/event-junkie-production-next")" = CA-next ]; then pass "10: next kubeconfig file"; else fail "10: next kubeconfig: $(next_ca "$HOME/.kube/event-junkie-production-next")"; fi
 if [ "$(next_ca "$HOME/.kube/config")" = CA-next ] && [ "$(ca "$HOME/.kube/config")" = CA-new ]; then pass "10: both contexts in ~/.kube/config"; else fail "10: ~/.kube/config contexts"; fi

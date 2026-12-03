@@ -395,7 +395,7 @@ forward_stop() {
     # port; stop it only when it is this env's port-forward, never a forward started by hand elsewhere.
     sleep 1
     for listener in $(lsof -nP -t -iTCP:"$port" -sTCP:LISTEN 2>/dev/null); do
-        if ps -o args= -p "$listener" | grep -q -- "--context $(context_of "$env") .*port-forward .* $port:"; then
+        if grep -q -- "--context $(context_of "$env") .*port-forward .* $port:" < <(ps -o args= -p "$listener"); then
             kill "$listener" 2>/dev/null || true
         fi
     done

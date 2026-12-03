@@ -74,7 +74,7 @@ for file in \
         note "$file: missing"
         continue
     }
-    tr -s '[:space:]' ' ' <"$file" | grep -qF "$rendered" ||
+    grep -qF "$rendered" < <(tr -s '[:space:]' ' ' <"$file") ||
         note "$file: does not quote the list as label-pr.yml has it: $rendered"
 done
 

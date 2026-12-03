@@ -180,7 +180,7 @@ check_gh_scope() {
     line="$(printf '%s\n' "$headers" | tr -d '\r' | grep -i '^x-oauth-scopes:' || true)"
     if [ -z "$line" ]; then
         ok "gh project scope — scopes not listed"
-    elif printf '%s\n' "${line#*:}" | tr ',' '\n' | tr -d ' ' | grep -qx project; then
+    elif grep -qx project < <(tr ',' '\n' <<<"${line#*:}" | tr -d ' '); then
         ok "gh project scope"
     else
         miss "gh project scope — gh auth refresh -s project"

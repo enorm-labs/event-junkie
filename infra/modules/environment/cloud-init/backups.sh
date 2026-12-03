@@ -32,7 +32,7 @@ case "$(dpkg --print-architecture)" in
         ;;
 esac
 
-if ! "${BIN}" --version 2>/dev/null | grep -qF "${WALG_VERSION}"; then
+if ! grep -qF "${WALG_VERSION}" < <("${BIN}" --version 2>/dev/null); then
     TMP="$(mktemp -d)"
     URL="https://github.com/wal-g/wal-g/releases/download/${WALG_VERSION}/${ASSET}.tar.gz"
 

@@ -33,7 +33,7 @@ if [ -z "${PRIVATE_IPV4:-}" ]; then
     exit 0
 fi
 
-if ip -br addr show | grep -q "${PRIVATE_IPV4}/"; then
+if grep -q "${PRIVATE_IPV4}/" < <(ip -br addr show); then
     echo "private-net: ${PRIVATE_IPV4} is already configured"
     exit 0
 fi
@@ -72,7 +72,7 @@ netplan apply
 
 # Prove it: DHCP still has to answer.
 for _ in $(seq 1 30); do
-    if ip -br addr show "${iface}" | grep -q "${PRIVATE_IPV4}/"; then
+    if grep -q "${PRIVATE_IPV4}/" < <(ip -br addr show "${iface}"); then
         echo "private-net: ${iface} has ${PRIVATE_IPV4}"
         exit 0
     fi

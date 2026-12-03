@@ -150,7 +150,7 @@ stop_scratch() {
         sudo pkill -TERM -f "${SCRATCH_PATTERN}" || true
         sleep 5
     fi
-    if sudo ss -lnt | grep -q ':5433'; then
+    if grep -q ':5433' < <(sudo ss -lnt); then
         echo "port 5433 is still bound - not deleting ${DRILL_DIR}" >&2
         return 1
     fi
@@ -175,7 +175,7 @@ df -h /var/lib/postgresql | tail -1
 DB_SIZE="$(live "select pg_size_pretty(pg_database_size('events'))")"
 echo "events database size: ${DB_SIZE}"
 # An `if` rather than `cmd && { exit 1; }`: under `set -e` the second form exits when the guard passes.
-if sudo ss -lnt | grep -q ':5433'; then
+if grep -q ':5433' < <(sudo ss -lnt); then
     echo "port 5433 is already bound - a previous drill is still running" >&2
     exit 1
 fi

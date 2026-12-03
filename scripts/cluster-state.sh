@@ -113,7 +113,7 @@ section 'Nodes'
 nodes="$("${KUBECTL[@]}" get nodes -o wide --no-headers 2>&1 || true)"
 printf '%s\n' "$nodes" | indent
 record nodes.txt <<<"$nodes"
-if echo "$nodes" | grep -qw Ready; then pass 'the cluster answers and its node is Ready'; else fail 'no Ready node'; fi
+if grep -qw Ready <<<"$nodes"; then pass 'the cluster answers and its node is Ready'; else fail 'no Ready node'; fi
 
 section 'Workloads'
 bad="$("${KUBECTL[@]}" get pods -A --no-headers 2>/dev/null | awk '$4 != "Running" && $4 != "Completed"' || true)"
@@ -145,7 +145,7 @@ section 'Secrets that nothing in the repository recreates'
 present="$("${KUBECTL[@]}" get secrets -A --no-headers 2>/dev/null | awk '{print $1"/"$2}' | sort)"
 record secrets.txt <<<"$present"
 for want in $EXPECTED_SECRETS; do
-    if echo "$present" | grep -qxF "$want"; then pass "$want"; else fail "$want is missing"; fi
+    if grep -qxF "$want" <<<"$present"; then pass "$want"; else fail "$want is missing"; fi
 done
 
 section 'Certificates'
@@ -168,7 +168,7 @@ printf '%s\n' "$walg" | indent
 record backups.txt <<<"$walg"
 # wal-g writes an INFO line of its own before the verdict, so the check is a line that starts `ok:`
 # rather than the first character of the output.
-if printf '%s\n' "$walg" | grep -q '^ok:'; then
+if grep -q '^ok:' <<<"$walg"; then
     pass 'walg check'
 else
     fail 'walg check did not report ok'

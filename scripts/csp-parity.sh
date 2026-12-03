@@ -99,7 +99,7 @@ fi
 # `img-src` belongs to neither copy. Asserted rather than assumed, because adding it to the list is
 # the obvious-looking fix for the first person who finds images blocked, and it would pin the header
 # to one deployment's answer.
-if printf '%s\n' "$chart_directives" | grep -q '^img-src'; then
+if grep -q '^img-src' <<<"$chart_directives"; then
     fail "values.yaml lists an img-src directive. The template derives it from images.serving.enabled — see the values comment"
 fi
 
@@ -127,14 +127,14 @@ expected_sorted="$(printf '%s\n' "$expected_hashes" | sort -u)"
 
 while IFS= read -r hash; do
     [[ -n "$hash" ]] || continue
-    if ! printf '%s\n' "$declared_hashes" | grep -qxF "$hash"; then
+    if ! grep -qxF "$hash" <<<"$declared_hashes"; then
         fail "events-frontend/index.html has an inline script the policy does not allow: $hash — add it to script-src in both copies"
     fi
 done <<<"$expected_sorted"
 
 while IFS= read -r hash; do
     [[ -n "$hash" ]] || continue
-    if ! printf '%s\n' "$expected_sorted" | grep -qxF "$hash"; then
+    if ! grep -qxF "$hash" <<<"$expected_sorted"; then
         fail "script-src allows $hash, which no inline script in events-frontend/index.html produces — a stale hash permits bytes nobody serves"
     fi
 done <<<"$declared_hashes"

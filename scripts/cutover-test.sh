@@ -176,7 +176,7 @@ fail() {
 
 # setup <env>: a fresh project with both pairs running, the old tunnel up, and the switch PR not merged.
 setup() {
-    rm -rf "$WORK/cutover" "$WORK/run" "$WORK"/*.log "$WORK"/frozen-* "$WORK/host-reads" "$WORK/node-tries" "$WORK/boot-failed"
+    rm -rf "${WORK:?}/cutover" "${WORK:?}/run" "${WORK:?}"/*.log "${WORK:?}"/frozen-* "${WORK:?}/host-reads" "${WORK:?}/node-tries" "${WORK:?}/boot-failed"
     echo '[]' >"$WORK/keys.json"
     mkdir -p "$WORK/run" "$EJ_WG_DIR"
     touch "$WORK/run/$1.name"
@@ -303,7 +303,7 @@ has "rollback" "cluster-access production --server-key OLDKEY="
 has "rollback" "kubectl --context event-junkie-production scale deployment -n event-junkie -l app.kubernetes.io/component=importer --replicas=1"
 grep -qF "revert the switch PR" <<<"$OUT" || fail "rollback: does not say to revert the switch PR"
 before "rollback" "ops@10.0.1.20 sudo chown postgres:postgres /var/lib/postgresql && sudo find /var/lib/postgresql" "flux --context event-junkie-production resume helmrelease event-junkie"
-grep -F "ops@10.0.1.20 " "$WORK/events.log" | grep -qE 'chown -hR postgres:postgres .* && sudo systemctl start postgresql$' ||
+grep -qE 'chown -hR postgres:postgres .* && sudo systemctl start postgresql$' < <(grep -F "ops@10.0.1.20 " "$WORK/events.log") ||
     fail "rollback: PostgreSQL starts before the volume has its owner back"
 before "rollback" "site https://event-junkie.de/api/events?size=1" "gh repo deploy-key add"
 has "rollback" "--title flux-system-main-flux-system-./deploy/clusters/production -R enorm-labs/event-junkie"
