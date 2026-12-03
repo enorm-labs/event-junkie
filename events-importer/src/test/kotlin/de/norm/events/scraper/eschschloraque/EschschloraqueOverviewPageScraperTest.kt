@@ -282,6 +282,37 @@ class EschschloraqueOverviewPageScraperTest {
     }
 
     @Test
+    fun `drops an unnamed Gast after the first act and keeps a billing that is Gast alone (event 16288)`() {
+        fun lineup(billing: String) =
+            EschschloraqueOverviewPageScraper()
+                .scrape(
+                    Jsoup.parse(
+                        """
+                        <div class="node-veranstaltung" about="/die-vertretung-02122026">
+                          <h2 class="veranstaltung-title">Die Vertretung</h2>
+                          <span class="date-display-single" content="2026-12-02T21:00:00+01:00">Mittwoch, 2. Dezember 2026 ab 21Uhr</span>
+                          <div class="field-type-text-with-summary"><p><span class="redsubtitle">$billing</span></p></div>
+                        </div>
+                        """.trimIndent(),
+                        baseUrl
+                    ),
+                    baseUrl
+                ).single()
+                .artists
+                .map { it.name }
+
+        lineup("Jonas Poppe &amp; Gast") shouldBe listOf("Jonas Poppe")
+        lineup("Jonas Poppe und Special Gast") shouldBe listOf("Jonas Poppe")
+        lineup("<span>Dj:</span> Jonas Poppe + gast | Mira Weißenberger-Hohenlohe-Ingelfingen &amp; Gast") shouldBe
+            listOf("Jonas Poppe", "Mira Weißenberger-Hohenlohe-Ingelfingen")
+        // The band Gast billed on its own, or first, is an act.
+        lineup("Gast") shouldBe listOf("Gast")
+        lineup("Gast &amp; Jonas Poppe") shouldBe listOf("Gast", "Jonas Poppe")
+        // A name that only starts with the word is kept.
+        lineup("Jonas Poppe &amp; Gastone") shouldBe listOf("Jonas Poppe", "Gastone")
+    }
+
+    @Test
     fun `joins the venue's bilingual prose and excludes photo credits`() {
         val bingo = events.first { it.title.startsWith("BULETTEN BINGO") }
         val description = bingo.description!!
