@@ -58,6 +58,25 @@ class TextCancellationTest {
     }
 
     @Test
+    fun `a notice that names another holiday is about that night`() {
+        // Event 16637, a make-up night on 11 December.
+        val makeUp =
+            "Berlin aufgepasst: Die Praerie und das Wurzelfestival sind spontan nochmal im Jonny Knüppel!\n\n" +
+                "Eigentlich wollten wir schon an Halloween mit euch zusammenkommen, doch das Event wurde leider abgesagt.\n\n" +
+                "Das wollten wir so nicht stehen lassen. Also holen wir es nach, nur eben mit Winterjacke."
+
+        parseTextCancellation(makeUp, LocalDate.of(2026, 12, 11)).shouldBeNull()
+        parseTextCancellation(makeUp, LocalDate.of(2026, 10, 31)) shouldBe EventStatus.CANCELLED.name
+    }
+
+    @Test
+    fun `a holiday night near its day is still cancelled by a notice that names the day`() {
+        parseTextCancellation("Die Silvester Klubnacht fällt leider aus.", LocalDate.of(2027, 1, 1)) shouldBe EventStatus.CANCELLED.name
+        parseTextCancellation("Our Valentine's Day party is cancelled.", LocalDate.of(2027, 2, 12)) shouldBe EventStatus.CANCELLED.name
+        parseTextCancellation("Die Halloween-Party wurde leider abgesagt.", LocalDate.of(2026, 11, 1)) shouldBe EventStatus.CANCELLED.name
+    }
+
+    @Test
     fun `a notice about an earlier year is a biography`() {
         parseTextCancellation("Die Tour 2020 musste wegen der Pandemie abgesagt werden.", night).shouldBeNull()
     }
