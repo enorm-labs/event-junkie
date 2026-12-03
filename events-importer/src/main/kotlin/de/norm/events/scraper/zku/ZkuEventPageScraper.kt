@@ -28,7 +28,7 @@ class ZkuEventPageScraper {
         event: ScrapedEvent,
         document: Document
     ): ScrapedEvent? {
-        val article = document.selectFirst("main > article") ?: return null
+        val article = document.selectFirst("main article") ?: return null
         val frames = article.select("section .frame")
         val description = description(article)
         val slots = frames.firstNotNullOfOrNull { lineUpLines(it) }.orEmpty().mapNotNull(::parseSlot)
