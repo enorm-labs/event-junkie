@@ -6,7 +6,9 @@ import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.fixtureDocument
 import de.norm.events.scraper.fixtureText
 import io.kotest.matchers.collections.shouldBeEmpty
+import io.kotest.matchers.collections.shouldContainAll
 import io.kotest.matchers.collections.shouldContainExactly
+import io.kotest.matchers.collections.shouldNotContain
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldEndWith
@@ -20,7 +22,7 @@ import java.time.LocalTime
 import java.time.ZoneId
 
 class PasticheScrapersTest {
-    private val sourceUrl = "https://pasticheinternational.com/programme-1"
+    private val sourceUrl = "https://pasticheinternational.com/programme-december"
     private val ramziUrl = "https://pasticheinternational.com/ramzi-i-live-i-22-10"
 
     private val events by lazy { scrape(fixtureText("pastiche/pastiche-programme.html")) }
@@ -52,6 +54,17 @@ class PasticheScrapersTest {
     @Test
     fun `keeps the paragraphs of a row's text`() {
         events[1].description shouldBe "International Anthem presents Megiapa with her new album.\nOne-off Berlin live performance"
+    }
+
+    @Test
+    fun `reads the month's page named after the month, as in December 2026`() {
+        val december = scrape(fixtureText("pastiche/pastiche-programme-december.html"), at = "2026-12-03T10:00:00Z")
+
+        december.map { it.title } shouldContainAll listOf("Gavsborg", "K Wata", "Mehmet Aslan & Hogir", "Ambient Jam Night", "Elena Colombi")
+        december.map { it.title } shouldNotContain "Record Fair"
+        val gavsborg = december.first()
+        gavsborg.eventDate shouldBe LocalDate.of(2026, 12, 5)
+        gavsborg.sourceUrl shouldBe "https://pasticheinternational.com/gavsborg-i-05-12"
     }
 
     @Test

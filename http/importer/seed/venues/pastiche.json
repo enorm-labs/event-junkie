@@ -19,7 +19,7 @@
     "sources": [
         {
             "name": "Pastiche",
-            "url": "https://pasticheinternational.com/programme-1",
+            "url": "https://pasticheinternational.com/programme-december",
             "sourceType": "PASTICHE",
             "enabled": true,
             "importIntervalMinutes": 1440,
