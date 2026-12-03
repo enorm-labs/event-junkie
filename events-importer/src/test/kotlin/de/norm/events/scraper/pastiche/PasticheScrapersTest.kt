@@ -1,5 +1,9 @@
 package de.norm.events.scraper.pastiche
 
+import ch.qos.logback.classic.Level
+import ch.qos.logback.classic.Logger
+import ch.qos.logback.classic.spi.ILoggingEvent
+import ch.qos.logback.core.read.ListAppender
 import de.norm.events.event.ArtistRole
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
@@ -15,6 +19,7 @@ import io.kotest.matchers.string.shouldEndWith
 import io.kotest.matchers.string.shouldStartWith
 import org.jsoup.Jsoup
 import org.junit.jupiter.api.Test
+import org.slf4j.LoggerFactory
 import java.time.Clock
 import java.time.Instant
 import java.time.LocalDate
@@ -60,11 +65,67 @@ class PasticheScrapersTest {
     fun `reads the month's page named after the month, as in December 2026`() {
         val december = scrape(fixtureText("pastiche/pastiche-programme-december.html"), at = "2026-12-03T10:00:00Z")
 
-        december.map { it.title } shouldContainAll listOf("Gavsborg", "K Wata", "Mehmet Aslan & Hogir", "Ambient Jam Night", "Elena Colombi")
+        december.map { it.title } shouldContainAll listOf("Gavsborg", "K Wata", "Mehmet Aslan & Hogir", "Ambient Jam Night", "Elena Colombi", "NYE")
         december.map { it.title } shouldNotContain "Record Fair"
         val gavsborg = december.first()
         gavsborg.eventDate shouldBe LocalDate.of(2026, 12, 5)
         gavsborg.sourceUrl shouldBe "https://pasticheinternational.com/gavsborg-i-05-12"
+    }
+
+    @Test
+    fun `keeps a night whose printed weekday is wrong on its coming date, as Elena Colombi in December 2026`() {
+        val appender = ListAppender<ILoggingEvent>().apply { start() }
+        val scraperLogger = LoggerFactory.getLogger(PasticheProgrammePageScraper::class.java) as Logger
+        scraperLogger.addAppender(appender)
+        val colombi =
+            try {
+                december().single { it.title == "Elena Colombi" }
+            } finally {
+                scraperLogger.detachAppender(appender)
+                appender.stop()
+            }
+
+        colombi.eventDate shouldBe LocalDate.of(2026, 12, 20)
+        colombi.endDate shouldBe LocalDate.of(2026, 12, 20)
+        val warning = appender.list.single { it.level == Level.WARN }
+        warning.formattedMessage shouldBe "Pastiche 'Elena Colombi' prints 'Sat, 20th December', whose weekday falls on 2025-12-20; keeping 2026-12-20"
+    }
+
+    @Test
+    fun `moves a mistyped weekday into the next year when this year's date has passed`() {
+        scrape(row("Mon, 2nd Jan", "Someone", "Live"), at = "2026-03-10T10:00:00Z").single().eventDate shouldBe LocalDate.of(2027, 1, 2)
+    }
+
+    @Test
+    fun `keeps a past night within a month on its printed weekday`() {
+        scrape(row("Thurs, 22nd Oct", "Someone", "Live"), at = "2026-11-20T10:00:00Z").single().eventDate shouldBe LocalDate.of(2026, 10, 22)
+    }
+
+    @Test
+    fun `drops the Christmas fair as a market, as on the December 2026 page`() {
+        december().map { it.sourceUrl } shouldNotContain "https://pasticheinternational.com/christmas-fair-i-13-12"
+        PasticheProgrammePageScraper.isOutOfScope("Pastiche Christmas Fair", null) shouldBe true
+        PasticheProgrammePageScraper.isOutOfScope("Fairground Attraction", null) shouldBe false
+    }
+
+    @Test
+    fun `drops the venue's name from the first title line, as Pastiche NYE`() {
+        val nye = december().single { it.eventDate == LocalDate.of(2026, 12, 31) }
+
+        nye.title shouldBe "NYE"
+        nye.artists.shouldBeEmpty()
+        scrape(row("Sat, 24th Oct", "Pastiche", "Live")).single().title shouldBe "Pastiche"
+    }
+
+    @Test
+    fun `bills nobody for a jam night, as Ambient Jam Night`() {
+        val jam = december().single { it.title == "Ambient Jam Night" }
+
+        jam.subtitle shouldBe "Live"
+        jam.eventType shouldBe "CONCERT"
+        jam.artists.shouldBeEmpty()
+        scrape(row("Sat, 24th Oct", "Tuesday Jam Session", "Live")).single().artists.shouldBeEmpty()
+        scrape(row("Sat, 24th Oct", "Pearl Jam", "Live")).single().artists.map { it.name } shouldContainExactly listOf("Pearl Jam")
     }
 
     @Test
@@ -228,6 +289,8 @@ class PasticheScrapersTest {
     fun `returns nothing for an event page without content`() {
         PasticheEventPageScraper().enrich(listing(), Jsoup.parse("<html><body></body></html>", ramziUrl)).shouldBeNull()
     }
+
+    private fun december() = scrape(fixtureText("pastiche/pastiche-programme-december.html"), at = "2026-12-03T10:00:00Z")
 
     private fun listing() = events.first().copy(description = "short")
 
