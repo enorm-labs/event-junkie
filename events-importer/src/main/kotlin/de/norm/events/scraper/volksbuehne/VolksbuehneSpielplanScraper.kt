@@ -88,7 +88,7 @@ class VolksbuehneSpielplanScraper(
     /**
      * The performers of a concert or a party, from its `mit A, B und C` line; a staged work's line names a cast or a host alike.
      * A concert's addition may also name its acts bare, alone or after a `<title> ·` ([bareNames]). Then the title is
-     * an act too when the page path joins the two ([titleIsAct]).
+     * an act too when the page path joins the two ([titleIsAct]). A concert with no addition bills a title that lists its acts ([titleNames]).
      */
     private fun artists(
         type: EventType?,
@@ -103,12 +103,15 @@ class VolksbuehneSpielplanScraper(
                 else -> return emptyList()
             }
         val names =
-            addition?.let(::withLineNames)
-                ?: addition
-                    .takeIf { type == EventType.CONCERT }
-                    ?.let(::bareNames)
-                    ?.let { bare -> if (titleIsAct(title, bare, page)) listOf(title) + bare else bare }
-                    .orEmpty()
+            if (addition == null) {
+                if (type == EventType.CONCERT) titleNames(title) else emptyList()
+            } else {
+                withLineNames(addition)
+                    ?: bareNames(addition)
+                        .takeIf { type == EventType.CONCERT }
+                        ?.let { bare -> if (titleIsAct(title, bare, page)) listOf(title) + bare else bare }
+                        .orEmpty()
+            }
         return names.map { ScrapedArtist(name = it, role = role) }
     }
 
@@ -129,6 +132,12 @@ class VolksbuehneSpielplanScraper(
         private val WITH_LINE = Regex("""^mit\s+(?:.*\bvon\s+)?(.+)$""", RegexOption.IGNORE_CASE)
         private val LIVE_TAIL = Regex("""\s+[-–]\s+live$""", RegexOption.IGNORE_CASE)
         private val LIST_SEPARATOR = Regex(""",\s*|\s+(?:und|&)\s+""")
+
+        /** A festival's name and year before the bill, `CTM 2027: `. */
+        private val FESTIVAL_PREFIX = Regex("""^\p{L}+\s+\d{4}:\s*""")
+
+        /** The work an act presents, ` presents „Opening“`. */
+        private val PRESENTED_WORK = Regex("""\s+presents\s+„[^“”]*[“”]""", RegexOption.IGNORE_CASE)
 
         /** A word that makes a segment a sentence (`für 1 Performerin, 4 Videos …`, `Nach dem Roman von …`), or a `Regie:` credit. */
         private val SENTENCE_CUE = Regex("""\b(?:nach|von|für|between)\b|:""", RegexOption.IGNORE_CASE)
@@ -209,6 +218,16 @@ class VolksbuehneSpielplanScraper(
                 .split(LIST_SEPARATOR)
                 .mapNotNull { it.blankToNull() }
                 .filterNot { '*' in it || isNonArtistName(it) }
+
+        /**
+         * The acts a concert's title lists when it has no addition: `Olan Monk, Nick Klein`, or `CTM 2027: Klara Lewis presents „Opening“, Radie Peat`
+         * without the festival and the work. A title with no comma bills nobody, so a programme title such as `Low Signal` is no act (#5850).
+         * Also reads a concert page's title ([VolksbuehneEventPage]).
+         */
+        fun titleNames(title: String): List<String> {
+            val bill = title.replace(FESTIVAL_PREFIX, "").replace(PRESENTED_WORK, "")
+            return if (',' in bill) bareNames(bill) else emptyList()
+        }
 
         /**
          * The acts a concert's addition names without `mit`: the segment after its last `·`, or the whole addition. A segment

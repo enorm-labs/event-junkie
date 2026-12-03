@@ -62,7 +62,8 @@ private fun isShopLink(url: String): Boolean = url.startsWith("https://") || url
  * series evening). The text is the first `section.text-block`; the JSON-LD event carries the image
  * and a schema.org type (`DanceEvent`, `LiteraryEvent`) that names the format the listing leaves
  * out. The writer line (`p.production__writer`) is the listing's own; the second title line (`p.production__title_addition_2`) is read
- * only on a page typed as a concert or a party. A party without one reads a `mit` line in the first title line.
+ * only on a page typed as a concert or a party. A party without one reads a `mit` line in the first title line. A concert with
+ * no title line under its title bills a title that lists its acts (#5850).
  * Its `endDate` is not read: many pages give `23:00` whatever the show's length.
  */
 class VolksbuehneEventPageScraper {
@@ -71,8 +72,10 @@ class VolksbuehneEventPageScraper {
         val description = description(document)
         if (event == null && description == null) return null
         val castLine = document.textAt("p.production__title_addition_2")
+        val titleLine = document.textAt("p.production__title_addition")
         // A page with one title line puts its `mit` line there (event 16173); only a party reads it, so a concert's subtitle bills nobody.
-        val partyLine = castLine ?: document.textAt("p.production__title_addition")?.takeIf { WITH_LINE.containsMatchIn(it) }
+        val partyLine = castLine ?: titleLine?.takeIf { WITH_LINE.containsMatchIn(it) }
+        val titleBill = document.textAt("h1.production__title")?.takeIf { titleLine == null }?.let(VolksbuehneSpielplanScraper::titleNames)
         val eventType =
             event?.stringOrNull("@type")?.let { SCHEMA_TYPES[it] }?.let {
                 if (it == EventType.OTHER) socialEventType(description, event.stringOrNull("name"), partyLine) else it
@@ -82,7 +85,7 @@ class VolksbuehneEventPageScraper {
             writers = document.textAt("p.production__writer")?.let(VolksbuehneSpielplanScraper::splitNames).orEmpty(),
             cast =
                 when (eventType) {
-                    EventType.CONCERT -> castLine?.let(VolksbuehneSpielplanScraper::concertNames)
+                    EventType.CONCERT -> castLine?.let(VolksbuehneSpielplanScraper::concertNames) ?: titleBill
                     EventType.PARTY -> partyLine?.let(::partyNames)
                     else -> null
                 }.orEmpty(),
