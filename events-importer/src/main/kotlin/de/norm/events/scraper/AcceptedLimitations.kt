@@ -8,7 +8,8 @@ import de.norm.events.scraper.abstand.ABSTAND_LIMITATIONS
 import de.norm.events.scraper.acudmachtneu.ACUD_MACHT_NEU_LIMITATIONS
 import de.norm.events.scraper.admiralspalast.ADMIRALSPALAST_LIMITATIONS
 import de.norm.events.scraper.aeden.AEDEN_LIMITATIONS
-import de.norm.events.scraper.aeg.AEG_LIMITATIONS
+import de.norm.events.scraper.aeg.UBER_ARENA_LIMITATIONS
+import de.norm.events.scraper.aeg.UBER_EATS_MUSIC_HALL_LIMITATIONS
 import de.norm.events.scraper.altekantine.ALTE_KANTINE_LIMITATIONS
 import de.norm.events.scraper.altemuenze.ALTE_MUENZE_LIMITATIONS
 import de.norm.events.scraper.amt.AMT_LIMITATIONS
@@ -210,7 +211,6 @@ object AcceptedLimitations {
             ACUD_MACHT_NEU_LIMITATIONS,
             ADMIRALSPALAST_LIMITATIONS,
             AEDEN_LIMITATIONS,
-            AEG_LIMITATIONS,
             ALTE_KANTINE_LIMITATIONS,
             ALTE_MUENZE_LIMITATIONS,
             AMT_LIMITATIONS,
@@ -368,6 +368,8 @@ object AcceptedLimitations {
             TIPI_AM_KANZLERAMT_LIMITATIONS,
             TORHAUS_BERLIN_LIMITATIONS,
             TRESOR_LIMITATIONS,
+            UBER_ARENA_LIMITATIONS,
+            UBER_EATS_MUSIC_HALL_LIMITATIONS,
             UFA_FABRIK_LIMITATIONS,
             URANIA_LIMITATIONS,
             URBAN_SPREE_LIMITATIONS,

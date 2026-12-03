@@ -197,4 +197,20 @@ class AegWebsiteImportersTest {
             other.description.shouldBeNull()
             other.ticketUrl.shouldBeNull()
         }
+
+    @Test
+    fun `keeps the listing's dated key when it merges a showing page`() =
+        runTest {
+            val showingUrl = "https://www.uber-arena.de/events/detail/sdp-the-capital-dance-orchestra?showing=3891"
+            coEvery { htmlFetcher.fetch(arenaUrl, any(), any()) } returns
+                FetchResult.Success(document = fixtureDocument("aeg/uberarena-overview-showing.html", arenaUrl), etag = null, lastModified = null)
+            stubFetcher(showingUrl to "aeg/uberarena-detail-sdp-showing.html", fetcher = htmlFetcher)
+
+            val result = arenaImporter.importEvents(arenaUrl)
+            result.shouldBeInstanceOf<ImportResult.Success>()
+            val sdp = result.events.first { it.sourceUrl == showingUrl }
+            sdp.sourceId shouldBe "uber_arena:sdp-the-capital-dance-orchestra/2026-12-04-1930"
+            sdp.title shouldBe "SDP & The Capital Dance Orchestra"
+            sdp.ticketUrl shouldBe "https://queue-de.axs.com/?c=axsde&e=4231211618186210"
+        }
 }

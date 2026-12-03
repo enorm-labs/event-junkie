@@ -24,6 +24,8 @@ import io.github.oshai.kotlinlogging.KotlinLogging
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
 import java.time.LocalDate
+import java.time.LocalTime
+import java.time.format.DateTimeFormatter
 
 /**
  * Pure HTML parser for the `/events/all` listing both Berlin AEG venues render — Uber Arena and
@@ -31,17 +33,14 @@ import java.time.LocalDate
  *
  * Each venue publishes its whole programme server-side and unpaginated as `div[data-category]`
  * rows; the month buttons filter client-side. A row carries the platform's category, a
- * `.m-date__*` span group (day, month, year and an `HH:mm Uhr` start), an `h3.event-title`, an
- * optional `ab NN,NN €` from-price, a thumbnail, and a link to
- * `/events/detail/<slug>/<YYYY-MM-DD-HHMM>` — whose trailing segment makes the `sourceId`
- * unique per performance, since a run reuses one slug across many dates.
+ * `.m-date__*` span group (day, month, year and an `HH:mm Uhr` start), a title heading, an
+ * optional `ab NN,NN €` from-price, a thumbnail, and a detail link.
  *
- * Two tenant differences are handled here rather than in two near-identical parsers:
- * - the arena writes its month numerically (`08.`), the music hall abbreviates (`Sep. `,
- * `Mär `), so both are accepted;
- * - the arena labels its category in `data-categoryname`, the music hall emits only the numeric
- * `data-category`, so the name wins where present and the platform's numeric taxonomy
- * ([AEG_CATEGORY_IDS], decoded from the arena, which publishes both) is the fallback.
+ * The music hall renders `h3.event-title`, a numeric `data-category` ([AEG_CATEGORY_IDS]), German
+ * month abbreviations, and links `/events/detail/<slug>/<YYYY-MM-DD-HHMM>`, whose trailing segment
+ * makes the `sourceId` unique per performance. The arena renders `h3.title`, a `.category` label,
+ * numeric months, and links `/events/detail/<slug>?showing=<n>`. Its `showing` repeats across rows,
+ * so [performanceSlug] appends the rendered date and start in the old segment's shape.
  *
  * A cancelled date keeps its row, prefixed `ABGESAGT:` in the title — the only place either
  * venue states a status — so that prefix becomes the status and is stripped from the name.
@@ -88,25 +87,26 @@ class AegOverviewPageScraper {
         baseUrl: String,
         eventSource: EventSource
     ): ScrapedEvent? {
-        val href = row.attrAt("h3.event-title a[href]", "href") ?: return null
+        val href = row.attrAt(TITLE_LINK, "href") ?: return null
         val sourceUrl = resolveUrl(baseUrl, href)
-        // The slug keeps its trailing "/YYYY-MM-DD-HHMM" segment: one production runs many dates.
-        val slug = extractEventSlug(sourceUrl, "/events/detail/")
+        val eventDate = parseRenderedDate(row)
+        val startTime = parseTime(row.textAt(".m-date__hour")?.substringBefore(CLOCK_SUFFIX)?.trim(',', ' '))
+        val slug = performanceSlug(extractEventSlug(sourceUrl, "/events/detail/"), eventDate, startTime)
 
-        val rawTitle = row.textAt("h3.event-title")
+        val rawTitle = row.textAt(TITLE)
         val title = rawTitle?.let { stripTitleStatusMarker(it) }?.let { cleanEventTitle(it).text }
         if (title.isNullOrBlank()) {
             logger.warn { "$eventSource row '$slug' has no title, skipping" }
             return null
         }
         val eventType = mapEventType(categoryOf(row))
-        val price = row.textAt(".buttons .price")
+        val price = row.textAt(".buttons .price, .date_wrapper .price")
 
         return ScrapedEvent(
             title = title,
             eventType = eventType,
-            eventDate = parseRenderedDate(row) ?: UNRESOLVED_EVENT_DATE,
-            startTime = parseTime(row.textAt(".m-date__hour")?.substringBefore(CLOCK_SUFFIX)?.trim()),
+            eventDate = eventDate ?: UNRESOLVED_EVENT_DATE,
+            startTime = startTime,
             imageUrl = row.imgSrcAt(".thumb img"),
             sourceUrl = sourceUrl,
             sourceId = "${eventSource.sourceIdPrefix}$slug",
@@ -120,19 +120,32 @@ class AegOverviewPageScraper {
     }
 
     /**
-     * The row's category label. The arena states it outright; the music hall emits only the
-     * numeric id, decoded through [AEG_CATEGORY_IDS]. `null` when filed under no category (id
-     * `0` — the music hall's one job fair).
+     * The row's category label: the arena's `data-categoryname` or `.category` text, else the
+     * music hall's numeric id decoded through [AEG_CATEGORY_IDS]. `null` when filed under no
+     * category (id `0` — the music hall's one job fair).
      */
     private fun categoryOf(row: Element): String? =
         row.attr("data-categoryname").takeIf { it.isNotBlank() }
+            ?: row.textAt(".category")
             ?: AEG_CATEGORY_IDS[row.attr("data-category")]
 
     /** Whether the row is a sport fixture under either the label or the numeric taxonomy. */
-    private fun isSport(row: Element): Boolean {
-        val name = row.attr("data-categoryname").takeIf { it.isNotBlank() } ?: AEG_CATEGORY_IDS[row.attr("data-category")]
-        return name?.lowercase() in SPORT_CATEGORIES
-    }
+    private fun isSport(row: Element): Boolean = categoryOf(row)?.lowercase() in SPORT_CATEGORIES
+
+    /**
+     * The link's slug with a `/YYYY-MM-DD-HHMM` performance segment, the shape the music hall's links carry.
+     * A run reuses one slug across many dates, so a link without the segment gets it from the rendered date and start.
+     */
+    private fun performanceSlug(
+        slug: String,
+        eventDate: LocalDate?,
+        startTime: LocalTime?
+    ): String =
+        if (eventDate == null || PERFORMANCE_SEGMENT.containsMatchIn(slug)) {
+            slug
+        } else {
+            "$slug/$eventDate-${(startTime ?: LocalTime.MIDNIGHT).format(SEGMENT_TIME)}"
+        }
 
     /**
      * The date from the `.m-date__day` / `.m-date__month` / `.m-date__year` spans, each with its
@@ -180,6 +193,16 @@ private val AEG_CATEGORY_IDS =
  * team and no such rows, but shares the filter.
  */
 private val SPORT_CATEGORIES = setOf("eishockey", "basketball", "sport")
+
+/** The title heading: the music hall's `h3.event-title`, the arena's `h3.title`. */
+private const val TITLE = "h3.event-title, h3.title"
+
+private const val TITLE_LINK = "h3.event-title a[href], h3.title a[href]"
+
+/** A link's trailing `/YYYY-MM-DD-HHMM` performance segment. */
+private val PERFORMANCE_SEGMENT = Regex("""/\d{4}-\d{2}-\d{2}-\d{4}$""")
+
+private val SEGMENT_TIME: DateTimeFormatter = DateTimeFormatter.ofPattern("HHmm")
 
 /** The trailing `Uhr` the venues append to their start time. */
 private const val CLOCK_SUFFIX = "Uhr"

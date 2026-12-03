@@ -21,7 +21,12 @@ import java.net.URI
 import java.time.LocalTime
 
 /**
- * Pure HTML parser for the AEG venues' event detail pages (`/events/detail/<slug>/<YYYY-MM-DD-HHMM>`).
+ * Pure HTML parser for the AEG venues' event detail pages (`/events/detail/<slug>/<YYYY-MM-DD-HHMM>`,
+ * and the arena's `/events/detail/<slug>?showing=<n>`).
+ *
+ * The music hall renders `h1.summary`, `.event_body` and a `#tickets` block. The arena renders
+ * `.edp_hero__titles h1`, `.event_description` and one `#showing_panel_<n>` of ticket cards per date,
+ * and states no doors time.
  *
  * Adds what a listing row cannot carry: the `Einlass` doors time, the prose description, the
  * external ticket-shop link, a package show's bill from a `Line Up:` paragraph in the
@@ -50,7 +55,7 @@ class AegDetailPageScraper {
         sourceUrl: String,
         eventSource: EventSource
     ): ScrapedEvent? {
-        val heading = document.textAt("h1.summary")
+        val heading = document.textAt("h1.summary, .edp_hero__titles h1")
         if (heading == null) {
             logger.warn { "$eventSource detail page has no heading, skipping" }
             return null
@@ -60,7 +65,7 @@ class AegDetailPageScraper {
         return ScrapedEvent(
             // The listing owns the title: this heading carries an "in der <venue>" tail.
             title = heading,
-            description = document.selectFirst(".event_body")?.descriptionText(),
+            description = document.selectFirst(".event_body, .event_description")?.descriptionText(),
             // The listing owns the date; the sentinel lets it fill this in at the merge.
             eventDate = UNRESOLVED_EVENT_DATE,
             doorsTime = parseDoorsTime(document.textAt(".doors")),
@@ -82,7 +87,7 @@ class AegDetailPageScraper {
     private fun parseLineUp(document: Document): List<ScrapedArtist> {
         val lines =
             document
-                .select(".event_body p")
+                .select(DESCRIPTION_PARAGRAPHS)
                 .asSequence()
                 .map { it.textLines() }
                 .firstNotNullOfOrNull { lines ->
@@ -108,7 +113,7 @@ class AegDetailPageScraper {
      */
     private fun parseSupport(document: Document): List<ScrapedArtist> =
         document
-            .select(".event_body p")
+            .select(DESCRIPTION_PARAGRAPHS)
             .flatMap { it.textLines() }
             .mapNotNull { SUPPORT_PARAGRAPH.matchEntire(it.trim())?.groupValues?.get(1) }
             .flatMap(::splitSupportActs)
@@ -116,18 +121,19 @@ class AegDetailPageScraper {
             .map { ScrapedArtist(name = it, role = ArtistRole.SUPPORT) }
 
     /**
-     * The external ticket-shop link (AXS for both venues) from the `#tickets` block. The music
-     * hall renders a **self-link before** the shop link with identical classes, so the first
-     * `a.btn-tix` would store the event's own URL as its ticket link. Only a link off the venue's
-     * own host qualifies.
+     * The external ticket-shop link (AXS for both venues): the music hall's `#tickets` block, or the
+     * arena's panel for the `showing` its URL names. The music hall renders a **self-link before**
+     * the shop link with identical classes, so only a link off the venue's own host qualifies.
      */
     private fun parseTicketUrl(
         document: Document,
         sourceUrl: String
     ): String? {
-        val venueHost = runCatching { URI(sourceUrl).host }.getOrNull()
-        return document
-            .select("#tickets a.btn-tix[href]")
+        val uri = runCatching { URI(sourceUrl) }.getOrNull()
+        val venueHost = uri?.host
+        val showing = uri?.query?.let { SHOWING.find(it)?.groupValues?.get(1) }
+        val panel = showing?.let { document.getElementById("showing_panel_$it") } ?: document.selectFirst(".ticket_offers__panel")
+        return (document.select("#tickets a.btn-tix[href]") + panel?.select(".ticket_card__buttons a[href]").orEmpty())
             .map { it.attr("href") }
             .firstOrNull { href ->
                 href.startsWith("http") && runCatching { URI(href).host }.getOrNull() != venueHost
@@ -144,5 +150,11 @@ class AegDetailPageScraper {
         val LINE_UP_LABEL = Regex("""\b$LINE_UP_WORD\s*:""", RegexOption.IGNORE_CASE)
 
         val SUPPORT_PARAGRAPH = Regex("""(?:$SUPPORT_LABELS)\s*:\s*(.+)""", RegexOption.IGNORE_CASE)
+
+        /** The description's paragraphs: the music hall's `.event_body`, the arena's `.event_description`. */
+        const val DESCRIPTION_PARAGRAPHS = ".event_body p, .event_description p"
+
+        /** The `showing` parameter of an arena detail link, which names its date's ticket panel. */
+        val SHOWING = Regex("""(?:^|&)showing=(\d+)""")
     }
 }
