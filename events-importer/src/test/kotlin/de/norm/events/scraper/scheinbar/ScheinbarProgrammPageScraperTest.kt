@@ -48,6 +48,33 @@ class ScheinbarProgrammPageScraperTest {
     }
 
     @Test
+    fun `titles an Open Stage night with no host named yet and bills nobody`() {
+        // Events 15624 to 15627 (#5871): the house's own name stands where the host goes.
+        val html =
+            """
+            <h2 class="month">März 2027</h2><ul class="programm_uebersicht"><li><a href="/programm/scheinbar-open-stage-variete/">
+            <div class="date_time"><div class="date">17</div><div class="time">20:00</div></div>
+            <div class="prog_desc"><span class="h3 rot">Scheinbar</span> <span class="h2 gruen">Open Stage Varieté</span></div>
+            <div class="preis">14,00 &euro;</div></a></li></ul>
+            """.trimIndent()
+
+        val night = scraper.scrape(Jsoup.parse(html, url), url).single()
+
+        night.title shouldBe "Open Stage Varieté"
+        night.subtitle shouldBe null
+        night.sourceId shouldBe "scheinbar:2027-03-17"
+        night.priceBoxOffice shouldBe BigDecimal("14.00")
+        night.artists shouldBe emptyList()
+    }
+
+    @Test
+    fun `bills the host of an Open Stage Varieté night`() {
+        val night = events.first { it.subtitle == null && it.title == "Open Stage Varieté präsentiert von Henning Ruwe" }
+
+        night.artists shouldContainExactly listOf(ScrapedArtist(name = "Henning Ruwe"))
+    }
+
+    @Test
     fun `bills the presenter of a show whose first line ends in praesentiert and a colon`() {
         // Event 13351 (#4833): the detail page names no other act.
         val html =
