@@ -23,7 +23,8 @@ import java.time.Month
  * link per date.
  *
  * The two lines take two shapes. The Open Stage nights read `Open Stage Varieté präsentiert von` /
- * `<host>`: the host is the one constant act of the night and is billed. A guest show reads
+ * `<host>`: the host is the one constant act of the night and is billed. A night whose host is not named yet reads
+ * `Scheinbar` / `Open Stage Varieté`: it is titled `Open Stage Varieté` and bills nobody (#5871). A guest show reads
  * `<performers>` / `<programme>`, and the performers are split from the first line. A first line
  * `<presenter> präsentiert:` bills the presenter alone, and an `& Gäste` tail bills nobody: the programme page names the guests.
  */
@@ -58,11 +59,17 @@ class ScheinbarProgrammPageScraper {
         val eventDate = LocalDate.of(month.second, month.first, day)
         val sourceUrl = item.selectFirst("a[href^=/programm/]")?.absUrl("href") ?: return null
         val host = second?.takeIf { first.endsWith(PRESENTED_BY) }
+        val unhostedOpenStage = host == null && second == OPEN_STAGE
         val priceText = item.selectFirst(".preis")?.ownText()?.trim()
         val prices = AMOUNT.findAll(priceText.orEmpty()).mapNotNull { it.value.germanDecimalOrNull() }.toList()
         return ScrapedEvent(
-            title = if (host != null) "$first $host" else first,
-            subtitle = second.takeIf { host == null },
+            title =
+                when {
+                    host != null -> "$first $host"
+                    unhostedOpenStage -> OPEN_STAGE
+                    else -> first
+                },
+            subtitle = second.takeIf { host == null && !unhostedOpenStage },
             eventType = EventType.SHOW.name,
             eventDate = eventDate,
             startTime = parseTime(item.textAt(".date_time .time")),
@@ -73,7 +80,7 @@ class ScheinbarProgrammPageScraper {
             // `18,00 / 15,00 €` is the full and the reduced price.
             priceNote = priceText?.takeIf { prices.size > 1 },
             soldOut = item.selectFirst(".ausverkauft") != null,
-            artists = billedActs(first, host)
+            artists = if (unhostedOpenStage) emptyList() else billedActs(first, host)
         )
     }
 
@@ -100,6 +107,7 @@ class ScheinbarProgrammPageScraper {
 
     private companion object {
         const val PRESENTED_BY = "präsentiert von"
+        const val OPEN_STAGE = "Open Stage Varieté"
         val PRESENTER = Regex("""(.+?)\s+präsentiert:""")
         val GUESTS_TAIL = Regex("""\s+(?:&|und)\s+Gäste\s*$""", RegexOption.IGNORE_CASE)
         val AMOUNT = Regex("""\d+,\d{2}""")
