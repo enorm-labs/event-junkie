@@ -167,7 +167,7 @@ schema change.
 | Parkbühne Wuhlheide              | https://www.wuhlheide.de/programm                                        | Open Air     | October CMS; ISO date in URL; seasonal, sold-out                    |
 | PAS                              | https://pas-berlin.org/programme/                                        | Other        | TEC REST API; skips nights held elsewhere                           |
 | Passionskirche                   | https://www.halle-luja.berlin/kommende-events                            | Concert Hall | IONOS gallery captions; event page owns the date                    |
-| Pastiche                         | https://pasticheinternational.com/programme-december                     | Bar          | Cargo; one month, no year; drops workshops, fairs                   |
+| Pastiche                         | https://pasticheinternational.com/                                       | Bar          | Cargo; homepage links the month; no year; drops workshops, fairs    |
 | Pfefferberg Haus 13              | https://haus13.pfefferwerk.de/                                           | Concert Hall | Event Organiser; 2 listing pages + event pages                      |
 | Pfefferberg Theater              | https://pfefferberg-theater.de/spielplan/kalender/                       | Theater      | ProcessWire calendar + Märchen page via menu; not Haus 13           |
 | PKH Warehouse                    | https://www.pkh.events/                                                  | Club         | Hand-written HTML; month headings; year by weekday                  |
