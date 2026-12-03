@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Asserts that admin_api.pages() reads every page, and refuses a partial listing (#810, #5642).
+"""Asserts that admin_api.pages() reads every page and refuses a partial listing (#810, #5642), and that the forward
+guard accepts only this environment's forward on its port.
 
 Usage:
     python3 scripts/test_admin_api.py
@@ -37,6 +38,11 @@ def refusal(get, **kwargs):
     return None
 
 
+def ps(*lines):
+    """A fake `ps -eo args` that lists [lines]."""
+    return mock.patch.object(admin_api.subprocess, "run", return_value=mock.Mock(stdout="\n".join(lines)))
+
+
 def main() -> int:
     argparse.ArgumentParser(description=__doc__.splitlines()[0]).parse_args()
     checks = 0
@@ -72,6 +78,18 @@ def main() -> int:
     with mock.patch.object(admin_api.time, "sleep") as sleep:
         admin_api.pages(listing(rows), "http://x/a", pause=0.5)
     check(sleep.call_count == 2 and sleep.call_args.args == (0.5,), "the pause falls between pages, not after the last")
+
+    ours = "kubectl --context event-junkie-staging port-forward svc/importer 18081:8081"
+    with ps("bash", ours):
+        check(admin_api.forward_is_ours("staging"), "the staging forward on 18081 is staging's")
+        check(admin_api.forward_refusal("staging") is None, "no refusal when the forward is ours")
+    with ps("kubectl --context event-junkie-production port-forward svc/importer 18081:8081"):
+        check(not admin_api.forward_is_ours("staging"), "production's context on the staging port is refused")
+    with ps(ours):
+        check(not admin_api.forward_is_ours("production"), "a forward on another port is not production's")
+    with ps():
+        message = admin_api.forward_refusal("production")
+    check(message == "No event-junkie-production forward holds port 28081. Run: scripts/ej.sh up production", message)
 
     print(f"admin-api: {checks} checks passed")
     return 0

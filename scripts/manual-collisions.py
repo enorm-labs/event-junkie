@@ -28,7 +28,6 @@ import argparse
 import datetime
 import json
 import pathlib
-import subprocess
 import sys
 import urllib.error
 import urllib.parse
@@ -36,9 +35,8 @@ import urllib.request
 import zoneinfo
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from admin_api import pages  # noqa: E402
+from admin_api import PORTS, forward_refusal, pages  # noqa: E402
 
-PORTS = {"staging": 18081, "production": 28081}
 REFERENCE = "staging"
 MANUAL_PREFIX = "manual:"
 EXIT_DECISION = 1
@@ -54,15 +52,6 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("env", choices=sorted(PORTS), help="the cluster whose manual rows to list")
     parser.add_argument("venues", nargs="+", help="venue slugs, as the files in http/importer/seed/venues/ name them")
     return parser.parse_args()
-
-
-def forward_is_ours(env: str, port: int) -> bool:
-    """Whether a port-forward to the importer on [port] runs under this environment's kube context."""
-    listing = subprocess.run(["ps", "-eo", "args"], capture_output=True, text=True).stdout
-    return any(
-        "port-forward" in line and f"event-junkie-{env}" in line and f"{port}:8081" in line
-        for line in listing.splitlines()
-    )
 
 
 def call(base: str, path: str):
@@ -123,9 +112,8 @@ def main() -> int:
     envs = sorted({args.env, REFERENCE})
     bases = {env: f"http://localhost:{PORTS[env]}" for env in envs}
     for env in envs:
-        if not forward_is_ours(env, PORTS[env]):
-            hint = f"Run: scripts/ej.sh up {env}"
-            print(f"No event-junkie-{env} forward holds port {PORTS[env]}. {hint}", file=sys.stderr)
+        if refusal := forward_refusal(env):
+            print(refusal, file=sys.stderr)
             return EXIT_CANNOT_RUN
 
     today = datetime.datetime.now(zoneinfo.ZoneInfo("Europe/Berlin")).date().isoformat()

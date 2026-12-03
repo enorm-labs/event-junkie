@@ -37,10 +37,9 @@ import urllib.error
 import urllib.request
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from admin_api import pages  # noqa: E402
+from admin_api import PORTS, forward_refusal, pages  # noqa: E402
 
 REPO = pathlib.Path(__file__).resolve().parent.parent
-PORTS = {"staging": 18081, "production": 28081}
 EXIT_NOT_REFRESHED = 1
 EXIT_CANNOT_RUN = 2
 POLL_SECONDS = 10
@@ -59,15 +58,6 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--apply", action="store_true", help="trigger the imports; without it nothing is written")
     parser.add_argument("--concurrency", type=int, default=4, help="sources importing at once (default 4)")
     return parser.parse_args()
-
-
-def forward_is_ours(env: str, port: int) -> bool:
-    """Whether a port-forward to the importer on [port] runs under this environment's kube context."""
-    listing = subprocess.run(["ps", "-eo", "args"], capture_output=True, text=True).stdout
-    return any(
-        "port-forward" in line and f"event-junkie-{env}" in line and f"{port}:8081" in line
-        for line in listing.splitlines()
-    )
 
 
 def restart_forward(env: str) -> None:
@@ -132,12 +122,10 @@ def imported_since(source: dict, moment: datetime.datetime) -> bool:
 
 def main() -> int:
     args = parse_args()
-    port = PORTS[args.env]
-    base = f"http://localhost:{port}"
+    base = f"http://localhost:{PORTS[args.env]}"
 
-    if not forward_is_ours(args.env, port):
-        hint = f"Run: scripts/ej.sh up {args.env}"
-        print(f"No event-junkie-{args.env} forward holds port {port}. {hint}", file=sys.stderr)
+    if refusal := forward_refusal(args.env):
+        print(refusal, file=sys.stderr)
         return EXIT_CANNOT_RUN
 
     known = sources(base, args.env)
