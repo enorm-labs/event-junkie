@@ -175,7 +175,7 @@ class KaterOverviewPageScraper(
                 // so the acts under it continue under the stage in hand (#1679).
                 stage != null && !NOTE_LINE.containsMatchIn(line) && !WEEKDAY_HEADING.containsMatchIn(line) -> {
                     val start = clock?.startOf(slot)
-                    artists += actsOf(line, stage).map { it.copy(setStart = start) }
+                    artists += actsOf(line.replace(LIST_CONTINUATION, ""), stage).map { it.copy(setStart = start) }
                 }
             }
         }
@@ -286,6 +286,13 @@ class KaterOverviewPageScraper(
          */
         val WEEKDAY_HEADING =
             Regex("""^(?:mon|tues|wednes|thurs|fri|satur|sun)day(?:\s+by\s+\S|(?:\s+night)?\s*$)""", RegexOption.IGNORE_CASE)
+
+        /**
+         * The `with` or `and` that carries a floor's list onto the next line: `Funky Chicken Club`, then `with Andreas Gessner`,
+         * `Eric D. Clark`, `and Gérôme Castell` (event 14775). The line's act is the name after it. Lower case only, so an act
+         * named `And Also The Trees` keeps its first word.
+         */
+        val LIST_CONTINUATION = Regex("""^(?:with|and|&)\s+(?=\S)""")
 
         /** The set time a line opens with, with or without its end: `02:30 Per Hammar`. */
         val SLOT_TIME = Regex("""^(\d{1,2}:\d{2})(?:\s*[-–—]\s*\d{1,2}:\d{2})?\s+(?=\S)""")
