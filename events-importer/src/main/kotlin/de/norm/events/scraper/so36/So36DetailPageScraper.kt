@@ -283,9 +283,7 @@ class So36DetailPageScraper {
         if (eventType != EventType.CONCERT.name) return emptyList()
 
         val supportActs =
-            parseSupportActs(subtitle)
-                .ifEmpty { descriptionSupport(document) }
-                .map { ScrapedArtist(name = it, role = ArtistRole.SUPPORT) }
+            parseSupportActs(subtitle).ifEmpty { descriptionSupport(document).map { ScrapedArtist(name = it, role = ArtistRole.SUPPORT) } }
         return headlinersFromTitle(title.substringBefore(" | "), unpackWithFrame = true, description = description) + supportActs
     }
 
@@ -306,14 +304,17 @@ class So36DetailPageScraper {
      * and "Scott Hepple & The Sun Band" without mangling either. Each act's leading role label
      * ("Support:", "Special Guest(s):", "div. Supports", …) is stripped, and any chunk that is not
      * an act — a bare label, "TBA", an event-segment label like "ACID AFTERSHOW"
-     * ([isNonArtistName]) — is dropped.
+     * ([isNonArtistName]) — is dropped. An `Aftershow mit <DJ>` chunk bills the DJ who plays it ([AFTERSHOW_LEAD_IN], event 16531).
      */
-    private fun parseSupportActs(subtitle: String?): List<String> {
+    private fun parseSupportActs(subtitle: String?): List<ScrapedArtist> {
         val line = subtitle?.trimStart().orEmpty()
         if (!isSupportLine(line)) return emptyList()
         return splitSupportActs(if (line.first() in SUPPORT_JOINERS) line.drop(1) else line)
             .map { it.replaceFirst(ROLE_LABEL_PREFIX, "").trim() }
-            .filter { it.isNotBlank() && !isNonArtistName(it) }
+            .map { chunk ->
+                AFTERSHOW_LEAD_IN.matchEntire(chunk)?.let { ScrapedArtist(name = it.groupValues[1].trim(), role = ArtistRole.DJ) }
+                    ?: ScrapedArtist(name = chunk, role = ArtistRole.SUPPORT)
+            }.filter { it.name.isNotBlank() && !isNonArtistName(it.name) }
     }
 }
 
@@ -373,6 +374,9 @@ private fun standsAlone(
 
 /** The one space-padded dash between a show's name and its act. */
 private val SPACED_DASH = Regex("""\s+[-–—]\s+""")
+
+/** The after-show lead-in before the DJ who plays it: `Aftershow mit DJ Teenage Depression`. */
+private val AFTERSHOW_LEAD_IN = Regex("""^after[ -]?(?:show|party)(?:[ -]party)?\s+(?:mit|with)\s*:?\s+(.+)$""", RegexOption.IGNORE_CASE)
 
 /** Whether [name] is one of [artists], ignoring case and runs of whitespace. */
 private fun billsAct(

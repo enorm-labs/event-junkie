@@ -550,6 +550,9 @@ class ArtistNameCleanupTest {
         stripArtistSuffix("Max Raabe Deutschland-Tournee") shouldBe "Max Raabe"
         stripArtistSuffix("Wanda – Europa Tournee") shouldBe "Wanda"
         stripArtistSuffix("Kraftklub Europe Tour") shouldBe "Kraftklub"
+        // The tour's number goes with it (event 16693).
+        stripArtistSuffix("1VERSE 2nd WORLD TOUR") shouldBe "1VERSE"
+        stripArtistSuffix("Wanda 3. Deutschland Tournee") shouldBe "Wanda"
         // A city is no region, and a bare `Tour` can close a band's name.
         stripArtistSuffix("Isolation Berlin Tour") shouldBe "Isolation Berlin Tour"
         stripArtistSuffix("Grand Tour") shouldBe "Grand Tour"
