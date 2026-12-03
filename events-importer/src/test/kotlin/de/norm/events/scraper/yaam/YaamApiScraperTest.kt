@@ -6,10 +6,13 @@ import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.shouldNotBe
 import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldNotContain
 import io.kotest.matchers.string.shouldStartWith
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.CsvSource
 import java.time.LocalDate
 import java.time.LocalTime
 
@@ -71,6 +74,44 @@ class YaamApiScraperTest {
         night.ticketUrl shouldBe "https://tickets.example/1"
         night.endTime.shouldBeNull()
         night.description.shouldBeNull()
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        "timeless-thursday-in-yaam-berlin, Timeless Thursday in YAAM Berlin",
+        "the-legendary-timelessthursdays, The Legendary TimelessThursdays",
+        "dj-empror-birthday-bash, DJ Empror Birthday Bash"
+    )
+    fun `types the weekly Timeless Thursday and a DJ's night as a party`(
+        slug: String,
+        title: String
+    ) {
+        // Events 16591 and 16592: the venue sets no category, and the text bills `Strictly Reggae Dancehall`.
+        val json =
+            """
+            {"events": [{"slug": "$slug", "title": "$title", "url": "https://yaam.de/event/$slug/",
+              "start_date": "2026-12-03 20:00:00", "end_date": "2026-12-04 05:00:00"}]}
+            """.trimIndent()
+
+        val night = scraper.scrapePage(json).events.single()
+
+        night.eventType shouldBe EventType.PARTY.name
+        night.typeIsFallback shouldBe false
+    }
+
+    @Test
+    fun `leaves a concert alone that names a DJ after its act`() {
+        val json =
+            """
+            {"events": [{"slug": "kabaka-pyramid-live", "title": "Kabaka Pyramid Live with DJ Lashes", "url": "https://yaam.de/event/kabaka-pyramid-live/",
+              "start_date": "2026-12-03 20:00:00", "end_date": "2026-12-04 05:00:00"}]}
+            """.trimIndent()
+
+        scraper
+            .scrapePage(json)
+            .events
+            .single()
+            .eventType shouldNotBe EventType.PARTY.name
     }
 
     @Test
