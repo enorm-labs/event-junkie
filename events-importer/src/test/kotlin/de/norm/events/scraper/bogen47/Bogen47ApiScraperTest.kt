@@ -287,6 +287,45 @@ class Bogen47ApiScraperTest {
     }
 
     @Test
+    fun `scrapePage bills a running order's live slots LIVE and splits a slot's acts at a plus`() {
+        // Event 16314 (#5843): `(live)` marks a live set, any other note a DJ set; `+` joins two acts in one slot.
+        val event =
+            eventDescribed(
+                "Last Resort x Radical Sounds Latin America",
+                """<p>21:00 - 22:00 Basy Tropikalne (dj set)<br>22:00 - 23:00 Popon (live)<br>""" +
+                    """23:00 - 01:00 Viiaan + Lloydfears (dj set with an MC)<br>01:00 - 02:30 Orieta Chrem (dj set)<br>""" +
+                    """02:30 - 04:00 Siete Catorce (live)</p>""",
+                eventType = "Party"
+            )
+
+        event.artists.map { it.name to it.role } shouldContainExactly
+            listOf(
+                "Basy Tropikalne" to ArtistRole.DJ,
+                "Popon" to ArtistRole.LIVE,
+                "Viiaan" to ArtistRole.DJ,
+                "Lloydfears" to ArtistRole.DJ,
+                "Orieta Chrem" to ArtistRole.DJ,
+                "Siete Catorce" to ArtistRole.LIVE
+            )
+        event.artists.map { it.b2bWithPrevious } shouldContainExactly listOf(false, false, false, true, false, false)
+        val night = LocalDate.of(2026, 9, 28)
+        val slot =
+            night.atTime(23, 0).atZone(BERLIN).toInstant() to
+                night
+                    .plusDays(1)
+                    .atTime(1, 0)
+                    .atZone(BERLIN)
+                    .toInstant()
+        event.artists.filter { it.name in setOf("Viiaan", "Lloydfears") }.map { it.setStart to it.setEnd } shouldContainExactly listOf(slot, slot)
+        event.artists.last().setEnd shouldBe
+            night
+                .plusDays(1)
+                .atTime(4, 0)
+                .atZone(BERLIN)
+                .toInstant()
+    }
+
+    @Test
     fun `scrapePage bills the guests a party's description says are joining`() {
         // Event 12348: the residents after "alongside" go unnamed.
         val event =
