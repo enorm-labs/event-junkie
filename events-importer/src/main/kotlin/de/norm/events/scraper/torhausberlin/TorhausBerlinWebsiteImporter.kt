@@ -14,7 +14,7 @@ import org.springframework.stereotype.Component
  * One fetch per import: the German start page `/de` renders every upcoming event as a card with 24-hour clocks, parsed
  * by [TorhausBerlinOverviewPageScraper]. The cards link to no page of their own. The `www.` host answers with a Vercel
  * checkpoint, so the source URL names the bare host, which serves the page directly. The cooking collective's monthly
- * Küfa is a food row and is left out. A night with the `Radio` badge is a THF Radio DJ broadcast from the bar.
+ * Küfa and its `Cooking & Baking` days are food rows and are left out. A night with the `Radio` badge is a THF Radio DJ broadcast from the bar.
  *
  * @see <a href="https://torhausberlin.de/de">Torhaus Berlin</a>
  */
