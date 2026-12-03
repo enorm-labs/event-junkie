@@ -180,7 +180,8 @@ fun stripRelocationPrefix(title: String): String {
  * <year>)" / "wird verschoben" / "Hochverlegung" note, or a "-verlegt ins <venue>-" / "-ins
  * <venue> verlegt-" / "-in den <venue> verschoben-" suffix (Frannz's spellings of Metropol's
  * prefix, #4762), anchored on "ins"/"nach" after the word or on a leading dash before "ins"/"in".
- * The word may open a bracket: Kulturhaus Peter Edel's "[VERSCHOBEN!]".
+ * The word may open a bracket: Kulturhaus Peter Edel's "[VERSCHOBEN!]". A bracketed "verlegt"
+ * alone is a note too: Badehaus's "Jugo Ürgens (VERLEGT)" (#5870).
  * It carries the row's status, so only
  * [stripTitleStatusMarker] removes it, after [parseTitleStatus] has read it (#2008). The
  * title-level counterpart of [ARTIST_SUFFIX_PATTERN].
@@ -188,7 +189,8 @@ fun stripRelocationPrefix(title: String): String {
 private val TITLE_STATUS_TAIL =
     Regex(
         """\s+[-–—(\[]*\s*(?:nachholtermin|hochverlegung|(?:wird\s+)?verschoben|verlegt\s+(?:ins|nach))\b.*$""" +
-            """|\s+[-–—(]+\s*ins?\s+\S.*?\s+(?:verlegt|verschoben)!?\s*[-–—)]*\s*$""",
+            """|\s+[-–—(]+\s*ins?\s+\S.*?\s+(?:verlegt|verschoben)!?\s*[-–—)]*\s*$""" +
+            """|\s*[(\[]\s*verlegt!?\s*[)\]]\s*$""",
         RegexOption.IGNORE_CASE
     )
 

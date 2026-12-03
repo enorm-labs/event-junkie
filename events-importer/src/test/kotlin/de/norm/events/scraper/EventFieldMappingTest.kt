@@ -89,6 +89,22 @@ class EventFieldMappingTest {
     }
 
     @Test
+    fun `stripTitleStatusMarker strips a bracketed verlegt or verschoben tail`() {
+        // Badehaus's "Jugo Ürgens (VERLEGT)" (#5870): the bracket is the note, the status is read first.
+        stripTitleStatusMarker("Jugo Ürgens (VERLEGT)") shouldBe "Jugo Ürgens"
+        parseTitleStatus("Jugo Ürgens (VERLEGT)") shouldBe "RELOCATED"
+        stripTitleStatusMarker("Jugo Ürgens (VERSCHOBEN)") shouldBe "Jugo Ürgens"
+        stripTitleStatusMarker("Jugo Ürgens [Verlegt!]") shouldBe "Jugo Ürgens"
+        stripTitleStatusMarker("A Very Long Band Name & The Orchestra Of Many Words – Tour 2027 ( verlegt )") shouldBe
+            "A Very Long Band Name & The Orchestra Of Many Words – Tour 2027"
+        headlinersFromTitle("Jugo Ürgens (VERLEGT)").map { it.name } shouldBe listOf("Jugo Ürgens")
+        // The word alone is the title, and outside brackets the word stays.
+        stripTitleStatusMarker("Verlegt") shouldBe "Verlegt"
+        stripTitleStatusMarker("(Verlegt)") shouldBe "(Verlegt)"
+        stripTitleStatusMarker("Jugo Ürgens Verlegt") shouldBe "Jugo Ürgens Verlegt"
+    }
+
+    @Test
     fun `stripTitleStatusMarker strips a relocation note written with verschoben`() {
         // Frannz's "-in den Festsaal verschoben-" (#4762): the whole note goes, not only " verschoben-".
         stripTitleStatusMarker("Kontrollverlust -in den Festsaal verschoben-") shouldBe "Kontrollverlust"
