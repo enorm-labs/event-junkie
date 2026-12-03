@@ -266,4 +266,40 @@ class AegOverviewPageScraperTest {
         events.single().eventDate shouldBe LocalDate.of(2026, 10, 3)
         warnings shouldHaveSize 1
     }
+
+    private val showingEvents: List<ScrapedEvent> by lazy {
+        scrape("uberarena-overview-showing.html", arenaUrl, EventSource.UBER_ARENA)
+    }
+
+    @Test
+    fun `reads the arena's showing-link listing and drops its sport rows`() {
+        // 126 rows: 68 Konzert, 27 Show, 10 Comedy, and 21 Eishockey, Basketball or Sport.
+        showingEvents shouldHaveSize 105
+        showingEvents.count { it.eventType == EventType.SHOW.name } shouldBe 27
+        showingEvents.count { it.eventType == EventType.COMEDY.name } shouldBe 10
+    }
+
+    @Test
+    fun `keys a showing link by its rendered date and start, as the dated links were`() {
+        val sdp = showingEvents.filter { it.title == "SDP & The Capital Dance Orchestra" }
+        sdp.map { it.sourceId }.take(2) shouldBe
+            listOf(
+                "uber_arena:sdp-the-capital-dance-orchestra/2026-12-04-1930",
+                "uber_arena:sdp-the-capital-dance-orchestra/2026-12-05-1930"
+            )
+        sdp.first().sourceUrl shouldBe "https://www.uber-arena.de/events/detail/sdp-the-capital-dance-orchestra?showing=3891"
+        sdp.first().eventDate shouldBe LocalDate.of(2026, 12, 4)
+        sdp.first().startTime shouldBe LocalTime.of(19, 30)
+        sdp.first().pricePresale shouldBe BigDecimal("79.90")
+        sdp.first().priceNote shouldBe "ab 79,90 €"
+        showingEvents.map { it.sourceId }.toSet() shouldHaveSize showingEvents.size
+    }
+
+    @Test
+    fun `reads a show the arena moved a year on at its new date`() {
+        // Event 16609: the old link said 2027-02-19.
+        val show = showingEvents.first { it.title == "80s Super Show" }
+        show.sourceId shouldBe "uber_arena:80s-super-show/2028-02-19-1800"
+        show.eventDate shouldBe LocalDate.of(2028, 2, 19)
+    }
 }

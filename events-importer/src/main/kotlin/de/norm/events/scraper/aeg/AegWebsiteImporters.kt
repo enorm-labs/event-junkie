@@ -39,7 +39,7 @@ abstract class AbstractAegVenueImporter(
 
     /**
      * Merges detail-page data ([primary]) with listing data ([fallback]). The **listing wins on
-     * title, status, date, start time, category, price and thumbnail** — the detail page states
+     * `sourceId`, title, status, date, start time, category, price and thumbnail** — the detail page states
      * none cleanly: its heading appends "in der <venue>", and it renders neither a date nor a
      * cancellation this parser reads. The detail page contributes doors time, description, ticket
      * link and, when the description has a `Line Up:` list, the roster. Otherwise the roster comes
@@ -56,6 +56,8 @@ abstract class AbstractAegVenueImporter(
     ): ScrapedEvent =
         primary.withGapsFrom(fallback).copy(
             title = fallback.title,
+            // The arena's detail link carries no date, so only the listing's key is unique per performance.
+            sourceId = fallback.sourceId,
             status = statusAfterNotice(fallback.status, primary.description?.replace('\n', ' ')),
             artists = billedActs(primary, fallback)
         )
@@ -139,28 +141,36 @@ class UberEatsMusicHallWebsiteImporter(
     htmlFetcher: HtmlFetcher
 ) : AbstractAegVenueImporter(htmlFetcher, EventSource.UBER_EATS_MUSIC_HALL)
 
-val AEG_LIMITATIONS =
-    VenueLimitations(
-        sources =
-            setOf(
-                EventSource.UBER_ARENA,
-                EventSource.UBER_EATS_MUSIC_HALL
-            ),
-        limitations =
-            listOf(
-                AcceptedLimitation(
-                    LimitedAspect.PRICE,
-                    "the parser reads the listing, which shows a from-price only once presale opens; the detail page's ticket offers are not read",
-                    verified = "2026-10-22"
-                ),
-                AcceptedLimitation(
-                    LimitedAspect.GENRE,
-                    "the platform files events only as Konzert, Comedy, Show or Sport, never a genre",
-                    verified = "2026-10-13"
-                ),
-                AcceptedLimitation(LimitedAspect.PROMOTERS, "the arena page names no promoter", verified = "2026-10-13")
-            )
+/** What neither AEG venue publishes: both render one platform's listing and event page. */
+private val AEG_SHARED_LIMITATIONS =
+    listOf(
+        AcceptedLimitation(
+            LimitedAspect.PRICE,
+            "the parser reads the listing, which shows a from-price only once presale opens; the detail page's ticket offers are not read",
+            verified = "2026-10-22"
+        ),
+        AcceptedLimitation(
+            LimitedAspect.GENRE,
+            "the platform files events only as Konzert, Comedy, Show or Sport, never a genre",
+            verified = "2026-10-13"
+        ),
+        AcceptedLimitation(LimitedAspect.PROMOTERS, "the arena page names no promoter", verified = "2026-10-13")
     )
+
+val UBER_ARENA_LIMITATIONS =
+    VenueLimitations(
+        sources = setOf(EventSource.UBER_ARENA),
+        limitations =
+            AEG_SHARED_LIMITATIONS +
+                AcceptedLimitation(
+                    LimitedAspect.DOORS_TIME,
+                    "the event page the arena renders since December 2026 states no doors time; the music hall's still does",
+                    verified = "2026-12-03"
+                )
+    )
+
+val UBER_EATS_MUSIC_HALL_LIMITATIONS =
+    VenueLimitations(sources = setOf(EventSource.UBER_EATS_MUSIC_HALL), limitations = AEG_SHARED_LIMITATIONS)
 
 // Stateless, so every importer in this file shares one of each.
 private val OVERVIEW_SCRAPER = AegOverviewPageScraper()

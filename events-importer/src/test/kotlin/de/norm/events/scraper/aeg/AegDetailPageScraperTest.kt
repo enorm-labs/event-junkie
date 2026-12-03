@@ -8,6 +8,7 @@ import de.norm.events.scraper.fixtureDocument
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.ints.shouldBeGreaterThan
 import io.kotest.matchers.nulls.shouldBeNull
+import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldStartWith
@@ -189,5 +190,25 @@ class AegDetailPageScraperTest {
     fun `returns null for a page without an event heading`() {
         val document = Jsoup.parse("<html><body><div id='content'></div></body></html>", arenaUrl)
         scraper.scrape(document, arenaUrl, EventSource.UBER_ARENA).shouldBeNull()
+    }
+
+    @Test
+    fun `reads the arena's showing page, its description and the named showing's ticket link`() {
+        val url = "https://www.uber-arena.de/events/detail/sdp-the-capital-dance-orchestra?showing=3892"
+        val sdp = scrape("uberarena-detail-sdp-showing.html", url, EventSource.UBER_ARENA)
+        sdp.title shouldContain "SDP"
+        sdp.description.shouldNotBeNull()
+        // One ticket panel per date: the Standard ticket of 3891 is 4231211618186210, of 3892 4231211618186249.
+        sdp.ticketUrl shouldBe "https://queue-de.axs.com/?c=axsde&e=4231211618186249"
+        // The new page states no doors time.
+        sdp.doorsTime.shouldBeNull()
+    }
+
+    @Test
+    fun `reads the first ticket panel when the link names no showing`() {
+        val url = "https://www.uber-arena.de/events/detail/80s-super-show"
+        val show = scrape("uberarena-detail-80s-super-show.html", url, EventSource.UBER_ARENA)
+        show.description!! shouldContain "19. Februar 2028"
+        show.ticketUrl shouldBe "https://queue-de.axs.com/?c=axsde&e=4231211618290931"
     }
 }
