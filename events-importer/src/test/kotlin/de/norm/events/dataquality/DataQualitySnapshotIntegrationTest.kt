@@ -16,6 +16,7 @@ import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.r2dbc.core.await
 import org.springframework.r2dbc.core.awaitSingle
+import java.lang.ref.Reference
 import java.time.Clock
 import java.time.Instant
 import java.time.LocalDate
@@ -133,6 +134,12 @@ class DataQualitySnapshotIntegrationTest : BaseControllerTest() {
             ).toList()
     }
 
+    /**
+     * Micrometer holds a gauge's value only weakly, and a [DataQualityMetrics] built in a test is its one strong
+     * reference. Called after the last read, so a GC cannot turn a gauge into `NaN` first (#5909).
+     */
+    private fun keepGaugesAlive(metrics: DataQualityMetrics) = Reference.reachabilityFence(metrics)
+
     private fun regressionGauge(
         registry: MeterRegistry,
         source: String,
@@ -204,7 +211,8 @@ class DataQualitySnapshotIntegrationTest : BaseControllerTest() {
             seedOneImperfectEvent()
             val registry = SimpleMeterRegistry()
 
-            logger(DataQualityMetrics(registry)).snapshot()
+            val metrics = DataQualityMetrics(registry)
+            logger(metrics).snapshot()
 
             fun gauge(
                 name: String,
@@ -219,6 +227,7 @@ class DataQualitySnapshotIntegrationTest : BaseControllerTest() {
             gauge(DataQualityMetrics.UNEXPLAINED_GAUGE, QualityIssue.CONCERTS_WITHOUT_ARTIST.key) shouldBe 1.0
             // Only the six metrics a declaration can excuse get the gauge.
             registry.find(DataQualityMetrics.UNEXPLAINED_GAUGE).gauges().size shouldBe DataQualityRegressionCheck.ACCEPTED_ASPECT.size
+            keepGaugesAlive(metrics)
         }
 
     @Test
@@ -311,7 +320,8 @@ class DataQualitySnapshotIntegrationTest : BaseControllerTest() {
             // A registry of its own, so a series left by another test cannot pass this one.
             val registry = SimpleMeterRegistry()
 
-            val lines = captureLogs { logger(DataQualityMetrics(registry)).publishStoredRegressions() }
+            val metrics = DataQualityMetrics(registry)
+            val lines = captureLogs { logger(metrics).publishStoredRegressions() }
 
             fun regression(metric: String) =
                 registry
@@ -328,6 +338,7 @@ class DataQualitySnapshotIntegrationTest : BaseControllerTest() {
                 listOf("Republished the data-quality regression gauge from $today's snapshot: 2 series, 1 regressed")
             // Republishing must not write: the stored rows are what it read.
             snapshots.findBySnapshotDate(today).toList().size shouldBe series.size
+            keepGaugesAlive(metrics)
         }
 
     @Test
@@ -337,12 +348,14 @@ class DataQualitySnapshotIntegrationTest : BaseControllerTest() {
             snapshots.saveAll((1L..3L).map { row(it, QualityIssue.MISSING_GENRE.key, 0) }).toList()
             val registry = SimpleMeterRegistry()
 
-            val lines = captureLogs { logger(DataQualityMetrics(registry)).publishStoredRegressions() }
+            val metrics = DataQualityMetrics(registry)
+            val lines = captureLogs { logger(metrics).publishStoredRegressions() }
 
             registry.find("data.quality.regression").gauges() shouldBe emptyList()
             lines.none { it.level == ch.qos.logback.classic.Level.WARN } shouldBe true
             lines.map { it.formattedMessage } shouldBe
                 listOf("No data-quality snapshot for $today yet; the regression gauge waits for the nightly run")
+            keepGaugesAlive(metrics)
         }
 
     @Test
@@ -355,7 +368,8 @@ class DataQualitySnapshotIntegrationTest : BaseControllerTest() {
             seedWuehlmaeuseEvents("far", firstDay = DataQualityRegressionCheck.PRICE_WINDOW_DAYS, count = 31, priced = false)
             val registry = SimpleMeterRegistry()
 
-            val lines = captureLogs { logger(DataQualityMetrics(registry)).snapshot() }
+            val metrics = DataQualityMetrics(registry)
+            val lines = captureLogs { logger(metrics).snapshot() }
 
             regressionGauge(registry, "wuehlmaeuse", QualityIssue.MISSING_PRICE.key) shouldBe 0.0
             lines.none { it.level == ch.qos.logback.classic.Level.WARN } shouldBe true
@@ -363,6 +377,7 @@ class DataQualitySnapshotIntegrationTest : BaseControllerTest() {
             // The dashboard's series still counts every event.
             rows.single { it.metric == QualityIssue.MISSING_PRICE.key }.let { it.metricCount to it.totalEvents } shouldBe (31L to 41L)
             rows.single { it.metric == priceUpcoming }.let { it.metricCount to it.totalEvents } shouldBe (0L to 10L)
+            keepGaugesAlive(metrics)
         }
 
     @Test
@@ -374,7 +389,8 @@ class DataQualitySnapshotIntegrationTest : BaseControllerTest() {
             seedWuehlmaeuseEvents("lost", firstDay = 11, count = 5, priced = false)
             val registry = SimpleMeterRegistry()
 
-            val lines = captureLogs { logger(DataQualityMetrics(registry)).snapshot() }
+            val metrics = DataQualityMetrics(registry)
+            val lines = captureLogs { logger(metrics).snapshot() }
 
             regressionGauge(registry, "wuehlmaeuse", QualityIssue.MISSING_PRICE.key) shouldBe 1.0
             val warning = lines.single { it.level == ch.qos.logback.classic.Level.WARN }
@@ -382,6 +398,7 @@ class DataQualitySnapshotIntegrationTest : BaseControllerTest() {
                 "Data quality regressed: missingPrice of wuehlmaeuse is at 33.3% against a 7-day median of 0.0% " +
                 "(15 events in the next 30 days)"
             warning.keyValuePairs.single { it.key == LogContext.SOURCE_SLUG }.value shouldBe "wuehlmaeuse"
+            keepGaugesAlive(metrics)
         }
 
     @Test
@@ -394,13 +411,15 @@ class DataQualitySnapshotIntegrationTest : BaseControllerTest() {
             seedWuehlmaeuseEvents("unpriced", firstDay = 12, count = 2, priced = false)
             val registry = SimpleMeterRegistry()
 
-            val lines = captureLogs { logger(DataQualityMetrics(registry)).snapshot() }
+            val metrics = DataQualityMetrics(registry)
+            val lines = captureLogs { logger(metrics).snapshot() }
 
             regressionGauge(registry, "wuehlmaeuse", QualityIssue.MISSING_PRICE.key) shouldBe 0.0
             lines.none { it.level == ch.qos.logback.classic.Level.WARN } shouldBe true
             lines.single { it.formattedMessage.contains("not a regression") }.formattedMessage shouldBe
                 "Data quality got worse by 2.0 events over the median, fewer than 3, not a regression: " +
                 "missingPrice of wuehlmaeuse is at 15.4% against a 7-day median of 0.0% (13 events in the next 30 days)"
+            keepGaugesAlive(metrics)
         }
 
     @Test
@@ -431,7 +450,8 @@ class DataQualitySnapshotIntegrationTest : BaseControllerTest() {
             seedWuehlmaeusePriceHistory()
             val registry = SimpleMeterRegistry()
 
-            val lines = captureLogs { logger(DataQualityMetrics(registry)).snapshot() }
+            val metrics = DataQualityMetrics(registry)
+            val lines = captureLogs { logger(metrics).snapshot() }
 
             // Zero of zero has no share, so the gate skips the series and publishes nothing for it.
             regressionGauge(registry, "wuehlmaeuse", QualityIssue.MISSING_PRICE.key) shouldBe null
@@ -441,5 +461,6 @@ class DataQualitySnapshotIntegrationTest : BaseControllerTest() {
                 .toList()
                 .single { it.sourceSlug == "wuehlmaeuse" && it.metric == priceUpcoming }
                 .let { it.metricCount to it.totalEvents } shouldBe (0L to 0L)
+            keepGaugesAlive(metrics)
         }
 }
