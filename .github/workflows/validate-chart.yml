@@ -58,7 +58,7 @@ env:
   FLUX_SCHEMA_VERSION: 0.18.0
   # `ubuntu-latest` preinstalls an older ShellCheck than a local install, old enough to disagree about
   # SC2015. **This pin appears in three workflows** and they move together.
-  SHELLCHECK_VERSION: v0.11.0
+  SHELLCHECK_VERSION: v0.12.0
   # Installed onto the Helm above rather than run from the `helmunittest/helm-unittest` image (#430):
   # the image pins a Helm and a plugin together, and its plugin has no `--values` flag, which is how
   # `scripts/cluster-assertions.sh` feeds each cluster's `spec.values` in. Watched by Renovate.
