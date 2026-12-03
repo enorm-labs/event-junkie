@@ -659,8 +659,9 @@ each is cheap to recognise before spending time on a candidate:
 - **Birgit & Bier and Œlgarten publish only undated weekly series.** "Every Thursday Morgan's Dragshow", and a Sangria
   Friday with an empty occurrence list. A Havanna-style derived occurrence would fix it.
 
-One side finding. **Rough Trade** answers 403 to curl while serving the same page to other clients. Its blocker is
-the empty Next.js payload rather than the WAF, and a 403 is not evidence that a site is unscrapable.
+**Rough Trade Berlin** loads its events from `POST /api/algolia/search`, index `prod.events.EN.eu`, facet
+`venueHandle.label`. The hits are clean JSON, and each one links to DICE. Cloudflare answers 403 to the scraper
+`User-Agent` on that endpoint, and `robots.txt` allows it. Only a browser disguise gets through, so the source stays blocked.
 
 | Name                              | URL                                                 | Type         | Blocker                                                                 | Unblocked by               |
 | --------------------------------- | --------------------------------------------------- | ------------ | ----------------------------------------------------------------------- | -------------------------- |
@@ -676,7 +677,7 @@ the empty Next.js payload rather than the WAF, and a 403 is not evidence that a 
 | Funkhaus Berlin                   | https://www.funkhaus-berlin.net/                    | Concert Hall | Blogger site; the events archive ends in 2019                           | Site change / promoter     |
 | Kraftwerk Berlin                  | https://kraftwerkberlin.de/de/programm              | Concert Hall | Programme page empty between festivals (Atonal, CONTRA)                 | Site change / promoter     |
 | Œlgarten                          | https://www.oelgarten.com/en                        | Open Air     | Wix Events; two open-ended weekly series, no occurrences                | Havanna-style occurrences  |
-| Rough Trade Berlin                | https://www.roughtrade.com/en-de/events/berlin      | Other        | Next.js store; the events page carries no event data                    | Headless browser           |
+| Rough Trade Berlin                | https://www.roughtrade.com/en-de/events/berlin      | Other        | Cloudflare 403 on its Algolia events API; events are DICE's             | Site change / manual entry |
 | Rosie's Bar                       | —                                                   | Bar          | Bar of The Circus Hostel; no listing of its own                         | Site change / manual entry |
 | Kulturbrauerei Open Air           | https://www.kulturbrauerei.de/                      | Open Air     | Grounds site links out to each house; no own programme                  | Covered by the houses      |
 | Emma Pea                          | https://emmapea.com/                                | Bar          | Restaurant site; no programme                                           | Site change                |
