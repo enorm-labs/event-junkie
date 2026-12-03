@@ -47,18 +47,43 @@ Record the version: a finding is reproducible only against the build that produc
 
 ## Step 2 — Pull the window
 
-The list endpoint pages. It defaults to twenty rows and caps a page at 100:
+**Every list endpoint pages, `/api/venues` included, and every one is read over all of `totalPages`.** A page defaults to twenty rows and caps at 100, so
+page 0 of `/api/venues` holds 100 of some 330 venues. A venue past the first page then looks absent. One loop serves every listing:
 
 ```sh
-curl -fsS "$ORIGIN/api/events?from=$FROM&to=$TO&size=100&page=0"   # PageResponseEventSummaryResponse: content, totalPages, totalElements
+paged() {   # paged <path?query> <out.json>: every page of a listing, as one JSON array
+  local page=0 pages=1
+  : > "$2.jsonl"
+  while [ "$page" -lt "$pages" ]; do
+    curl -fsS "$ORIGIN$1&size=100&page=$page" > "$2.page" || return 1
+    pages=$(jq .totalPages "$2.page")
+    jq -c '.content[]' "$2.page" >> "$2.jsonl"
+    page=$((page + 1))
+  done
+  jq -s . "$2.jsonl" > "$2"
+  [ "$(jq length "$2")" -eq "$(jq .totalElements "$2.page")" ] || echo "short read: $1" >&2
+}
+paged "/api/events?from=$FROM&to=$TO" temp/pc-window.json    # the window
+paged "/api/events?" temp/pc-default.json                     # the default listing, no dates
+paged "/api/venues?" temp/pc-venues.json                      # every open venue
 ```
 
-Loop over `totalPages` into one JSON file under `temp/`, then `GET /api/events/{slug}` per row for `sourceUrl`, `ticketUrl`, `description`, `lineup`,
-`imageWithheld` and `descriptionWithheld`. Our own API; sequential is throttling enough. Pull the default listing too (`GET /api/events?size=100`, no dates, paged the same way) and keep rows dated before `$FROM` — the site's
-_Running since_ rows, which the last Step 3 check tests.
+Then `GET /api/events/{slug}` per window row for `sourceUrl`, `ticketUrl`, `description`, `lineup`, `imageWithheld` and `descriptionWithheld`. Our own
+API; sequential is throttling enough. From the default listing keep the rows dated before `$FROM` — the site's _Running since_ rows, which the last Step 3
+check tests.
 
-Report the shape first: rows in the window, rows per venue, venues with zero rows against the count the site registers. **A venue that always has events and
-has none tonight is itself a finding** — a source that failed silently looks exactly like a quiet night.
+Report the shape first: rows in the window, rows per venue, and the venues in `temp/pc-venues.json` with none. **A venue that always has events and has none
+tonight is itself a finding** — a source that failed silently looks exactly like a quiet night.
+
+**A source with no upcoming rows at all is decided per source, never by a name match.** The venue slug is the name of the seed file that lists the source:
+
+```sh
+slug=$(basename "$(grep -l '"sourceType": "<SOURCE>"' http/importer/seed/venues/*.json)" .json)
+jq -e --arg s "$slug" 'any(.[]; .slug == $s)' temp/pc-venues.json     # the slug is served
+curl -fsS "$ORIGIN/api/events?venue=$slug&size=1" | jq .totalElements  # 0 is the only proof of zero rows
+```
+
+An unknown slug also answers `totalElements` 0. So a slug that is not in `temp/pc-venues.json` is "not served", never "zero rows".
 
 ## Step 3 — Plausibility checks on the rows alone
 
@@ -66,8 +91,12 @@ Run every check below over the saved JSON with `jq`, and for each one report the
 (`$ORIGIN/en/events/<slug>`). Break every count down by venue: a problem concentrated at one venue is that venue's scraper.
 
 **Checks are keyed by `LimitedAspect`**, so KNOWN is a lookup: a hit is KNOWN when the table has a row for that venue's source and that aspect. `—` in the
-aspect column has no limitation that can excuse it. The bracketed number is the [`/data-quality-audit`](../data-quality-audit/SKILL.md) category. One exception: a `PRICE_NOTE` hit is KNOWN when the source declares `PRICE` with a reason that says the tariff lands in the note — a
-`PRICE_NOTE` row would claim the note is absent, which is the opposite of what those sources do (Monster Ronson's, Klunkerkranich).
+aspect column has no limitation that can excuse it. The bracketed number is the [`/data-quality-audit`](../data-quality-audit/SKILL.md) category. Two exceptions:
+
+- A `PRICE_NOTE` hit is KNOWN when the source declares `PRICE` with a reason that says the tariff lands in the note — a `PRICE_NOTE` row would claim the
+  note is absent, which is the opposite of what those sources do (Monster Ronson's, Klunkerkranich).
+- A `PRICE` hit is KNOWN when the source declares both `PRICE_PRESALE` and `PRICE_BOX_OFFICE` — no price at all is then the declared state (Sisyphos). The
+  two rows stay apart, because their reasons differ.
 
 | Aspect                               | Check                                                                                                                                                                      | What it usually means                                                                                                            |
 | ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
