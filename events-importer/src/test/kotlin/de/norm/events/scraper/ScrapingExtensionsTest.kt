@@ -1,5 +1,6 @@
 package de.norm.events.scraper
 
+import de.norm.events.common.stripMarkup
 import io.kotest.assertions.withClue
 import io.kotest.matchers.shouldBe
 import org.jsoup.Jsoup
@@ -422,6 +423,62 @@ class ScrapingExtensionsTest {
         @Test
         fun `a fragment is read the same way`() {
             descriptionTextOf("<p>One</p><p>Two &amp; three</p>") shouldBe "One\n\nTwo & three"
+        }
+    }
+
+    @Nested
+    inner class DescriptionTextWithMarkup {
+        private fun marked(snippet: String) = html(snippet).descriptionText(keepMarkup = true)
+
+        @Test
+        fun `keeps headings, bold and italic as the Markdown subset`() {
+            marked(
+                """
+                <div><h2>Aquabahn</h2><p>The <strong>electro</strong> series, <em>since 2016</em>.</p>
+                <h3>Mechatronica</h3><p><b>Label</b> and <i>collective</i>.</p></div>
+                """.trimIndent()
+            ) shouldBe "## Aquabahn\n\nThe **electro** series, _since 2016_.\n\n## Mechatronica\n\n**Label** and _collective_."
+        }
+
+        @Test
+        fun `off by default, so the same markup gives today's plain text`() {
+            html("<h2>Aquabahn</h2><p>The <strong>electro</strong> series.</p>").descriptionText() shouldBe "Aquabahn\n\nThe electro series."
+        }
+
+        @Test
+        fun `moves the whitespace inside an emphasis outside it`() {
+            marked("<p>with<b> Name </b>tonight</p>") shouldBe "with **Name** tonight"
+        }
+
+        @Test
+        fun `nests bold and italic, and writes one pair for a bold inside a bold`() {
+            marked("<p><b><i>both</i></b>, <i><b>both</b></i> and <b><strong>one</strong></b></p>") shouldBe
+                "**_both_**, _**both**_ and **one**"
+        }
+
+        @Test
+        fun `drops emphasis inside a heading, because the heading is already bold`() {
+            marked("<h4>Line-up <strong>tonight</strong></h4>") shouldBe "## Line-up tonight"
+        }
+
+        @Test
+        fun `leaves plain what could not be read back`() {
+            marked("<p>Foo<b>bar</b> baz</p>") shouldBe "Foobar baz"
+            marked("<p><b>one<br>two</b></p>") shouldBe "one\ntwo"
+            marked("<p><i class=\"icon\"></i>Text <b> </b>end</p>") shouldBe "Text end"
+            marked("<p><i>_already_</i></p>") shouldBe "_already_"
+            marked("<h2> </h2><p>Text</p>") shouldBe "Text"
+        }
+
+        @Test
+        fun `keeps h1 and h6 plain`() {
+            marked("<h1>Title</h1><h6>Small</h6>") shouldBe "Title\n\nSmall"
+        }
+
+        @Test
+        fun `stripping the markup gives the plain text`() {
+            val snippet = "<div><h2>Head</h2><p>A <b>bold</b> and <em>italic</em> word.<br>Next line.</p></div>"
+            stripMarkup(marked(snippet)!!) shouldBe html(snippet).descriptionText()
         }
     }
 

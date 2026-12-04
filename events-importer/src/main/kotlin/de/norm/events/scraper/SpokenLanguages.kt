@@ -1,5 +1,6 @@
 package de.norm.events.scraper
 
+import de.norm.events.common.stripMarkup
 import de.norm.events.event.EventType
 import de.norm.events.event.SpokenLanguage
 
@@ -79,7 +80,7 @@ fun detectSpokenLanguages(
     if (type !in LANGUAGE_TYPES) return SpokenLanguages.UNKNOWN
     val heading = listOfNotNull(title, subtitle).joinToString("\n")
     val fromHeading = readLanguages(heading)
-    val fromDescription = description?.let(::readLanguages) ?: SpokenLanguages.UNKNOWN
+    val fromDescription = description?.let(::stripMarkup)?.let(::readLanguages) ?: SpokenLanguages.UNKNOWN
     return SpokenLanguages(
         spoken = fromHeading.spoken ?: fromDescription.spoken ?: houseLanguage?.let { listOf(it.code) },
         subtitle = fromHeading.subtitle ?: fromDescription.subtitle

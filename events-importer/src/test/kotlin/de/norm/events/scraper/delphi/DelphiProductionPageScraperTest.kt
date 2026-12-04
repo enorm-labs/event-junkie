@@ -40,6 +40,8 @@ class DelphiProductionPageScraperTest {
     fun `reads the full blurb and the full-width photo`() {
         val swanLake = scrape("488")
         swanLake.description!! shouldContain "Live-Streichquartett"
+        // The venue's bold lead line and italic title stay (#5857).
+        swanLake.description shouldStartWith "**Ein Klassiker neu erlebt – hautnah mit Live-Streichquartett**\n\n_Schwanensee – Jenseits der Bühne_ bringt"
         // Each paragraph and line of the description is a line of its own (#4778).
         swanLake.description.lines().size shouldBeGreaterThan 1
         swanLake.imageUrl!! shouldStartWith "https://theater-im-delphi.de/wp-content/uploads/programm/"

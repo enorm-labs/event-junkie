@@ -35,6 +35,13 @@ class TextCancellationTest {
         parseTextCancellation(text, night) shouldBe EventStatus.CANCELLED.name
     }
 
+    // #5857: a description may carry the Markdown subset.
+    @ParameterizedTest
+    @ValueSource(strings = ["**Das Konzert ist leider abgesagt.**", "## Info\n\n_The show has been cancelled._"])
+    fun `a strong phrase in emphasis or under a heading cancels the night`(text: String) {
+        parseTextCancellation(text, night) shouldBe EventStatus.CANCELLED.name
+    }
+
     @ParameterizedTest
     @ValueSource(
         strings = [

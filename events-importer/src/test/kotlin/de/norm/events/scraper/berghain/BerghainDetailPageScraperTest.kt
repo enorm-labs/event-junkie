@@ -104,6 +104,9 @@ class BerghainDetailPageScraperTest {
         event.description!!.shouldContain("Butoh Batorū")
         // Each paragraph and line of the description is a line of its own (#4778).
         event.description.lines().size shouldBeGreaterThan 1
+        // The venue's bold act names and italic labels stay (#5857).
+        event.description shouldContain "holt **Butoh Batorū** die japanische Form"
+        event.description shouldContain "Releases auf _Counterchange_ oder _Soma_,"
         // No running order published yet: no set times, and the overview's lineup stands alone.
         event.artists.shouldBeEmpty()
     }

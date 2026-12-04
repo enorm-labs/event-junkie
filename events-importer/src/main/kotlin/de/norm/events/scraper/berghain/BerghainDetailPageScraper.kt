@@ -224,7 +224,7 @@ class BerghainDetailPageScraper {
     private fun parseDescription(content: Element): String? =
         content
             .select(".rich-text")
-            .mapNotNull { it.descriptionText() }
+            .mapNotNull { it.descriptionText(keepMarkup = true) }
             .joinToString("\n")
             .ifEmpty { null }
 
