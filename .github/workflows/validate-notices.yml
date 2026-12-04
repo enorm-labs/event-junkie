@@ -29,6 +29,7 @@ on:
       - 'events-frontend/src/assets/notices.json'
       - 'events-frontend/scripts/generate-notices.mjs'
       - 'gradle.properties'
+      - 'settings.gradle.kts'
       - 'build.gradle.kts'
       - '*/build.gradle.kts'
       - 'scripts/notices-parity.sh'
