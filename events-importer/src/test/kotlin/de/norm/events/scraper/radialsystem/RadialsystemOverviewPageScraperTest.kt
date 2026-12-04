@@ -159,6 +159,12 @@ class RadialsystemOverviewPageScraperTest {
     }
 
     @Test
+    fun `drops a series' tea and resting room, which performs nothing, as event 16870`() {
+        calendar(row("UNEXPECTED LESSONS 6: LA PALABRE Space", "Tea, Reading & Resting Room", "/de/veranstaltungen/la-palabre/", listOf("Lesung")))
+            .shouldBeEmpty()
+    }
+
+    @Test
     fun `reads a start the page prints from a clock on, as event 16877`() {
         val events =
             calendar(

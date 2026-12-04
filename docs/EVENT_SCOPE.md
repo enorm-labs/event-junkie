@@ -183,6 +183,7 @@ venue as a tour operator. Each venue that mixes these into its programme has one
 | Crack Bellmer       | `WORKSHOP_TITLE` (`CrackBellmerOverviewPageScraper.kt`)      | A title that names a `Workshop`. The lineup field of a workshop names the collectives on its panel                                                               |
 | Kulturhaus Insel    | `WORKSHOP` (`InselApiScraper.kt`)                            | A title that names a `Workshop`: the `My First Groove` drum workshop for children                                                                                |
 | Radialsystem        | `RadialsystemOverviewPageScraper.isOutOfScope`               | The `Workshop` tag alone, or beside another tag when the title or subtitle names a `Workshop` or an `Embodied Practice` session                                  |
+| Radialsystem        | `COMPANION_ROOM` (`RadialsystemOverviewPageScraper.kt`)      | A subtitle that names a `Resting Room`: a tea room and library beside a series, where nothing is performed                                                       |
 | Torhaus Berlin      | `FOOD_ROW` (`TorhausBerlinOverviewPageScraper.kt`)           | A title that names the `Küfa` community dinner, `Cooking` or `Baking`: a food row                                                                                |
 
 A market in a venue's feed stays out, a Christmas market too. Christmas markets get their own page, entered by hand
