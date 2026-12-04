@@ -131,6 +131,42 @@ class ShowfensterOverviewPageScraperTest {
     }
 
     @Test
+    fun `cuts a sold-out marker with the note after it, and marks the night sold out`() {
+        // Event 12315 (#5933): the note points at the next quiz, an event of its own.
+        val events =
+            scrapeTitles(
+                "Das Kneipenquiz AUSVERKAUFT - nächstes Quiz am 14.1.",
+                "Das Kneipenquiz ausverkauft – nächstes Quiz am 11.2.",
+                "Lina Lärche - Witz & Donner AUSVERKAUFT",
+                "Das Kneipenquiz"
+            )
+        assertSoftly {
+            events.map { it.title } shouldBe
+                listOf("Das Kneipenquiz", "Das Kneipenquiz", "Lina Lärche - Witz & Donner", "Das Kneipenquiz")
+            events.map { it.soldOut } shouldBe listOf(true, true, true, false)
+            events[0].eventType shouldBe "QUIZ"
+        }
+    }
+
+    @Test
+    fun `keeps a long title whole when its sold-out note follows it`() {
+        val head = "Das große Weihnachts-Kneipenquiz mit Glühwein, Wichteln und einer Extrarunde zur Geschichte des Theaters"
+        scrapeTitles("$head AUSVERKAUFT - nächstes Quiz am 14.1.").single().title shouldBe head
+    }
+
+    private fun scrapeTitles(vararg titles: String): List<ScrapedEvent> {
+        val events =
+            titles.mapIndexed { index, title ->
+                """{"id":"e$index","slug":"e$index","title":"$title",""" +
+                    """"scheduling":{"config":{"startDate":"2026-12-10T18:00:00.000Z","timeZoneId":"Europe/Berlin"}}}"""
+            }
+        val html =
+            """<script type="application/json" id="wix-warmup-data">{"appsWarmupData":{"140603ad-af8d-84a5-2c80-a0f60cb47351":""" +
+                """{"widget":{"events":{"events":[${events.joinToString(",")}]}}}}}</script>"""
+        return ShowfensterOverviewPageScraper().scrape(Jsoup.parse(html, BASE_URL), BASE_URL)
+    }
+
+    @Test
     fun `marks free entry from the description, but not a fairy tale told freely`() {
         val openStage = on("2026-10-15", "Offene Bühne")
         assertSoftly {
