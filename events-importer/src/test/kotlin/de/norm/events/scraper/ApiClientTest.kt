@@ -59,6 +59,14 @@ class ApiClientTest {
         }
 
     @Test
+    fun `fetchJson decodes a body sent as Content-Encoding br`() =
+        runTest {
+            server.enqueue(BrotliBody.JSON.response(contentType = "application/json"))
+
+            apiClient.fetchJson(baseUrl() + "/api") shouldBe BrotliBody.JSON.text
+        }
+
+    @Test
     fun `fetchJson sends the query string verbatim without re-encoding`() =
         runTest {
             server.enqueue(

@@ -75,8 +75,8 @@ private const val ROBOTS_MAX_HEADER_SIZE = 32 * 1024
  * the *same* host are politeness-throttled **together** rather than each keeping its own
  * independent timer (ADR-007 §"Per-Host Politeness Throttling").
  *
- * The client asks for and decodes a compressed body (`compress(true)`, #1542), sets a response timeout,
- * a transparent identifying `User-Agent` (ADR-007 best-practice #3), and the throttling filter.
+ * The client asks for and decodes a compressed body (`compress(true)`, #1542, and [ContentDecodingFilter] for Brotli, #5931),
+ * sets a response timeout, a transparent identifying `User-Agent` (ADR-007 best-practice #3), and the throttling filter.
  *
  * **Redirects are followed in the filter chain, not by Reactor Netty (#5417).** Some venues expose only
  * redirecting entry or detail URLs: Alte Kantine links each event as a `?p=<id>` permalink that
@@ -153,7 +153,8 @@ class ScraperHttpClientConfig {
             .build()
 
     /**
-     * Pool, connector, timeouts and `User-Agent` — everything both clients share — and a header limit only one of them raises.
+     * Pool, connector, timeouts, `User-Agent` and body decoding — everything both clients share — and a header limit only one
+     * of them raises.
      */
     private fun baseClient(
         webClientBuilder: WebClient.Builder,
@@ -169,10 +170,10 @@ class ScraperHttpClientConfig {
                         .let { client -> maxHeaderSize?.let { size -> client.httpResponseDecoder { it.maxHeaderSize(size) } } ?: client }
                         // Each client follows redirects in its RedirectFollowingFilter, where every hop is checked.
                         .followRedirect(false)
-                        // Sends `Accept-Encoding` and decodes what comes back. Reactor Netty does
-                        // neither by default, and Uber Arena answers `Content-Encoding: gzip` even
-                        // to a request that asked for `identity` — Jsoup then parsed 18 KB of gzip
-                        // bytes as HTML and found 0 rows on every run, reported as SUCCESS (#1542).
+                        // Sends `Accept-Encoding: gzip` and decodes gzip and deflate. Reactor Netty does
+                        // neither by default, and Uber Arena compresses even a body asked for as `identity`:
+                        // Jsoup then parsed the compressed bytes as HTML and found 0 rows, reported as SUCCESS
+                        // (#1542). Its `br` answer is ContentDecodingFilter's (#5931).
                         // A body that is not gzip under a gzip header fails to decode; HtmlFetcher retries it with `identity` (#3962).
                         .compress(true)
                         .responseTimeout(scraperProperties.responseTimeout)
@@ -180,6 +181,7 @@ class ScraperHttpClientConfig {
             ).defaultHeader("User-Agent", SCRAPER_USER_AGENT)
             .filter(hostResponseTimeoutFilter(scraperProperties.hostResponseTimeouts))
             .filter(hostUserAgentFilter(scraperProperties.plainUserAgentHosts))
+            .filter(ContentDecodingFilter())
 }
 
 /** Sends [PLAIN_SCRAPER_USER_AGENT] to a host in [hosts]; every other host keeps the default header. */
