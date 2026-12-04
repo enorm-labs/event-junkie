@@ -155,29 +155,30 @@ kotlin {
 // build records the highest version it was compiled against. `SchemaVersionHealthIndicator` keeps
 // readiness DOWN until the database has reached it (#3384).
 val migrationDirectory = rootProject.layout.projectDirectory.dir("events-importer/src/main/resources/db/migration")
-val generateExpectedSchemaVersion by tasks.registering {
-    val migrations = migrationDirectory
-    val output = layout.buildDirectory.dir("generated/schema-version")
-    inputs.dir(migrations).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("migrations")
-    outputs.dir(output).withPropertyName("output")
-    doLast {
-        val highest =
-            migrations.asFile
-                .listFiles()
-                .orEmpty()
-                .mapNotNull {
-                    Regex("""^V(\d+)__""")
-                        .find(it.name)
-                        ?.groupValues
-                        ?.get(1)
-                        ?.toInt()
-                }.maxOrNull() ?: error("No V<n>__ migration in ${migrations.asFile}")
-        output.get().file("META-INF/expected-schema-version").asFile.apply {
-            parentFile.mkdirs()
-            writeText("$highest\n")
+val generateExpectedSchemaVersion =
+    tasks.register("generateExpectedSchemaVersion") {
+        val migrations = migrationDirectory
+        val output = layout.buildDirectory.dir("generated/schema-version")
+        inputs.dir(migrations).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("migrations")
+        outputs.dir(output).withPropertyName("output")
+        doLast {
+            val highest =
+                migrations.asFile
+                    .listFiles()
+                    .orEmpty()
+                    .mapNotNull {
+                        Regex("""^V(\d+)__""")
+                            .find(it.name)
+                            ?.groupValues
+                            ?.get(1)
+                            ?.toInt()
+                    }.maxOrNull() ?: error("No V<n>__ migration in ${migrations.asFile}")
+            output.get().file("META-INF/expected-schema-version").asFile.apply {
+                parentFile.mkdirs()
+                writeText("$highest\n")
+            }
         }
     }
-}
 sourceSets.main {
     resources.srcDir(generateExpectedSchemaVersion)
 }
