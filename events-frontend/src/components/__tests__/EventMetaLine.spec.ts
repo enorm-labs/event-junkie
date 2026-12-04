@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
 
-import { mount, type VueWrapper } from '@vue/test-utils'
+import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import EventMetaLine from '@/components/EventMetaLine.vue'
 
 describe('EventMetaLine', () => {
@@ -71,6 +71,8 @@ describe('EventMetaLine', () => {
       expect(openNotes()).toEqual([])
 
       await button.trigger('click')
+      // reka-ui 2.12 mounts the popover's content a few microtasks after the click.
+      await flushPromises()
 
       expect(openNotes()).toEqual([note])
       expect(button.attributes('aria-expanded')).toBe('true')

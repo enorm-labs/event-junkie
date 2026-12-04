@@ -1,4 +1,4 @@
-import type { Locator, Page } from '@playwright/test'
+import { expect, type Locator, type Page } from '@playwright/test'
 
 /** Tailwind's `md`: below it the section links and GitHub sit in HeaderMenu's sheet (#2291). */
 const MD_PX = 768
@@ -30,6 +30,8 @@ export async function displaySetting(page: Page, group: string, option: string):
       .getByRole('navigation', { name: 'Main' })
       .getByRole('button', { name: 'Display settings', exact: true })
       .click()
+    // The content mounts a tick after the click; the next call must not read it as closed and click again.
+    await expect(popover).toBeVisible()
   }
   return popover.getByRole('group', { name: group, exact: true }).getByRole('button', { name: option, exact: true })
 }
