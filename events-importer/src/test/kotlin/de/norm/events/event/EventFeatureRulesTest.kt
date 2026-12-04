@@ -24,6 +24,17 @@ class EventFeatureRulesTest {
         detection.features shouldContainExactly listOf(EventFeatureMatch(feature, phrase))
     }
 
+    // #5857: a description may carry the Markdown subset; the phrase is the plain text's.
+    @ParameterizedTest(name = "{0}: {1}")
+    @MethodSource("crowdAndDressPositives", "policyAndTimePositives")
+    fun `a clear phrase in bold under a heading sets the same feature`(
+        feature: EventFeature,
+        text: String,
+        phrase: String
+    ) {
+        EventFeatureRules.detect("## Info\n\n**$text**").features shouldContainExactly listOf(EventFeatureMatch(feature, phrase))
+    }
+
     @ParameterizedTest(name = "{0}: {1}")
     @MethodSource("nearMisses")
     fun `a near-miss sets no feature`(

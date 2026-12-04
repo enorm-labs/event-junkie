@@ -1,5 +1,7 @@
 package de.norm.events.genretag
 
+import de.norm.events.common.stripMarkup
+
 /**
  * The canonical genres an event's [description] names, in order of first mention, at most [limit] (ADR-047).
  *
@@ -14,7 +16,7 @@ fun descriptionGenres(
     limit: Int = MAX_DESCRIPTION_GENRES
 ): List<String> {
     if (description.isNullOrBlank()) return emptyList()
-    return preNormalize(QUOTED_TITLE.replace(description, " "))
+    return preNormalize(QUOTED_TITLE.replace(stripMarkup(description), " "))
         .lines()
         .flatMap { line -> REFERENCE_LABEL.find(line)?.let { referenceListGenres(line.substring(it.range.last + 1)) } ?: proseGenres(line) }
         .distinct()

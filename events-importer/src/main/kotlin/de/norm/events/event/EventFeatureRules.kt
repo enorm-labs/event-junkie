@@ -1,5 +1,7 @@
 package de.norm.events.event
 
+import de.norm.events.common.stripMarkup
+
 /** One [feature] found in an event's text, and the [phrase] that states it as the text has it. */
 data class EventFeatureMatch(
     val feature: EventFeature,
@@ -245,7 +247,7 @@ object EventFeatureRules {
 
     /** The features [texts] state, and the cues they leave open. A blank or null text is skipped. */
     fun detect(vararg texts: String?): EventFeatureDetection {
-        val text = texts.filterNot { it.isNullOrBlank() }.joinToString("\n")
+        val text = texts.filterNot { it.isNullOrBlank() }.joinToString("\n").let(::stripMarkup)
         if (text.isEmpty()) return EventFeatureDetection(emptyList(), emptyList())
         val features = mutableListOf<EventFeatureMatch>()
         val uncertain = mutableListOf<EventFeatureMatch>()

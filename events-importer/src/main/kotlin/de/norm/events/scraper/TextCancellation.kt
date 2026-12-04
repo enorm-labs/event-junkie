@@ -1,5 +1,6 @@
 package de.norm.events.scraper
 
+import de.norm.events.common.stripMarkup
 import de.norm.events.event.EventStatus
 import java.time.LocalDate
 import java.time.MonthDay
@@ -23,7 +24,7 @@ fun parseTextCancellation(
     text: String?,
     eventDate: LocalDate
 ): String? {
-    val sentence = text?.let(::cancellationSentences)?.firstOrNull() ?: return null
+    val sentence = text?.let(::stripMarkup)?.let(::cancellationSentences)?.firstOrNull() ?: return null
     val dates = NOTICE_DATE.findAll(sentence).toList()
     val otherDate =
         dates.any { match ->

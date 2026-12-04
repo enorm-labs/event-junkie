@@ -10,6 +10,12 @@ class DescriptionGenresTest {
         descriptionGenres("Eine Nacht voller Techno und Drum & Bass, dazu etwas Jazz.") shouldBe listOf("Techno", "Drum & Bass", "Jazz")
     }
 
+    // #5857: a description may carry the Markdown subset.
+    @Test
+    fun `reads the words of a description with headings and emphasis`() {
+        descriptionGenres("## Line-up\n\nEine Nacht voller **Techno** und _Drum & Bass_.") shouldBe listOf("Techno", "Drum & Bass")
+    }
+
     @Test
     fun `a two-word genre is one genre`() {
         descriptionGenres("Classic hip hop and punk rock all night") shouldBe listOf("Hip Hop", "Punk")

@@ -185,9 +185,13 @@ fun Element.textLines(keepBlankLines: Boolean = false): List<String> {
  * The shape of a description, which the event page renders line by line, a blank line as a gap. A `div` ends
  * only a line, because page builders wrap single lines in one. [textLines] breaks only at a direct-child `<br>`,
  * and [paragraphText] not inside a paragraph (#4778).
+ *
+ * With [keepMarkup], the source's `<h2>`–`<h5>`, bold and italic stay as [de.norm.events.common.DescriptionMarkup]
+ * (#5857). Off by default: a scraper opts in, and every other description stays plain text.
  */
-fun Element.descriptionText(): String? {
+fun Element.descriptionText(keepMarkup: Boolean = false): String? {
     val copy = clone()
+    if (keepMarkup) copy.writeMarkup()
     val breaks = copy.select("br").associateWith { br -> if (br.previousSibling()?.let(::skipBlankBefore).isBreak()) PARAGRAPH_MARK else LINE_MARK }
     breaks.forEach { (br, mark) -> br.replaceWith(TextNode(mark)) }
     copy.select(":scope :is($PARAGRAPH_BLOCKS)").forEach { it.surroundWith(PARAGRAPH_MARK) }
@@ -226,7 +230,10 @@ private fun Element.surroundWith(mark: String) {
 }
 
 /** [descriptionText] of an HTML fragment, such as a WordPress `content.rendered` field. */
-fun descriptionTextOf(html: String): String? = Jsoup.parseBodyFragment(html).body().descriptionText()
+fun descriptionTextOf(
+    html: String,
+    keepMarkup: Boolean = false
+): String? = Jsoup.parseBodyFragment(html).body().descriptionText(keepMarkup)
 
 /** The elements that end a paragraph in [descriptionText]. */
 private const val PARAGRAPH_BLOCKS = "p, h1, h2, h3, h4, h5, h6, blockquote, section, article, ul, ol, table"

@@ -48,7 +48,7 @@ class DelphiProductionPageScraper {
         document.textAt(".single_event h2.title") ?: return null
 
         return DelphiProduction(
-            description = document.selectFirst(".productionText")?.descriptionText(),
+            description = document.selectFirst(".productionText")?.descriptionText(keepMarkup = true),
             imageUrl = document.imgSrcAt(".profile_img img")
         )
     }

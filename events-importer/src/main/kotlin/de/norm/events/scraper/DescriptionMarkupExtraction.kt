@@ -1,0 +1,77 @@
+package de.norm.events.scraper
+
+import de.norm.events.common.DescriptionMarkup
+import org.jsoup.nodes.Element
+import org.jsoup.nodes.Node
+import org.jsoup.nodes.TextNode
+
+/**
+ * Writes this element's headings and emphasis as [DescriptionMarkup] text nodes, in place, so [descriptionText] keeps
+ * them (#5857). Runs on [descriptionText]'s own copy, before the breaks are marked.
+ *
+ * An element is skipped, and its words stay plain, when the markers could not be read back: a heading or an emphasis
+ * that holds a break or a block, a blank one, an emphasis inside a word (`foo<b>bar</b>`), and one whose text starts or
+ * ends with its own marker character. Emphasis inside a heading is dropped, because the heading is already bold.
+ */
+internal fun Element.writeMarkup() {
+    selectWithSelf(HEADINGS).filter { it.isMarkable() }.forEach { heading ->
+        heading.select(EMPHASIS).forEach { it.unwrap() }
+        heading.trimEdges()
+        heading.prependChild(TextNode(DescriptionMarkup.HEADING))
+    }
+    select(":scope :is($EMPHASIS)").forEach { element ->
+        val marker = if (element.normalName() in BOLD_TAGS) DescriptionMarkup.BOLD else DescriptionMarkup.ITALIC
+        if (element.isInsideSame(marker) || !element.isMarkable() || !element.isAtWordEdge()) return@forEach
+        element.trimEdges()
+        val content = element.text()
+        if (content.startsWith(marker.first()) || content.endsWith(marker.last())) return@forEach
+        element.prependChild(TextNode(marker))
+        element.appendChild(TextNode(marker))
+    }
+}
+
+private fun Element.isMarkable(): Boolean = text().isNotBlank() && select(":scope :is(br, $BLOCKS)").isEmpty()
+
+/** Whether an ancestor already writes [marker], so `<b><strong>x</strong></b>` gives one pair, not `****x****`. */
+private fun Element.isInsideSame(marker: String): Boolean =
+    parents().any { parent ->
+        parent.normalName() in HEADING_TAGS ||
+            (parent.normalName() in EMPHASIS_TAGS && (parent.normalName() in BOLD_TAGS) == (marker == DescriptionMarkup.BOLD))
+    }
+
+/** Whether a letter or digit touches neither side. Whitespace at the element's own edge counts as a gap, as in `with<b> Name </b>`. */
+private fun Element.isAtWordEdge(): Boolean {
+    val own = wholeText()
+    val before = previousSibling()?.takeUnless { own.first().isWhitespace() }?.let(::textOf)?.lastOrNull()
+    val after = nextSibling()?.takeUnless { own.last().isWhitespace() }?.let(::textOf)?.firstOrNull()
+    return listOfNotNull(before, after).none { it.isLetterOrDigit() }
+}
+
+private fun textOf(node: Node): String =
+    when (node) {
+        is TextNode -> node.wholeText
+        is Element -> node.wholeText()
+        else -> ""
+    }
+
+/** Moves the whitespace at either edge of this element outside it, so `<b> Name </b>` reads ` **Name** `. */
+private fun Element.trimEdges() {
+    val texts = buildList { traverse { node, _ -> if (node is TextNode) add(node) } }
+    val first = texts.firstOrNull { it.wholeText.isNotBlank() } ?: return
+    val last = texts.last { it.wholeText.isNotBlank() }
+    texts.takeWhile { it !== first }.forEach { it.text("") }
+    texts.takeLastWhile { it !== last }.forEach { it.text("") }
+    if (first.wholeText.first().isWhitespace()) before(TextNode(" "))
+    if (last.wholeText.last().isWhitespace()) after(TextNode(" "))
+    first.text(first.wholeText.trimStart())
+    last.text(last.wholeText.trimEnd())
+}
+
+private val HEADING_TAGS = setOf("h2", "h3", "h4", "h5")
+private val BOLD_TAGS = setOf("strong", "b")
+private val EMPHASIS_TAGS = BOLD_TAGS + setOf("em", "i")
+private val HEADINGS = HEADING_TAGS.joinToString(", ")
+private val EMPHASIS = EMPHASIS_TAGS.joinToString(", ")
+
+/** The elements that end a line or a paragraph in [descriptionText]: an emphasis or heading that holds one is not marked. */
+private const val BLOCKS = "p, div, li, tr, h1, h2, h3, h4, h5, h6, blockquote, section, article, ul, ol, table"
