@@ -53,7 +53,7 @@ data class RadarEvent(
 }
 
 /** The rows of one response, and the `count` radar reports, which exceeds the rows when a page is cut short. */
-data class RadarListing(
+internal data class RadarListing(
     val events: List<RadarEvent>,
     val rowsRead: Int,
     val count: Int
