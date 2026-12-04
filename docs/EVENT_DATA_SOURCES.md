@@ -210,7 +210,7 @@ schema change.
 | TIPI am Kanzleramt               | https://www.tipi-am-kanzleramt.de/de/programm/kalender.html              | Theater      | Bar jeder Vernunft parser; per-date JSON-LD                         |
 | Torhaus Berlin                   | https://torhausberlin.de/de                                              | Other        | Next.js; cards paired with flight keys; no Küfa                     |
 | Tresor                           | https://tresorberlin.com/club/events/                                    | Techno Club  | WordPress; floor-grouped lineup; detail pages                       |
-| Uber Arena                       | https://www.uber-arena.de/events/all                                     | Arena        | AEG CMS; list + detail; no sport imported                           |
+| Uber Arena                       | https://www.uber-arena.de/events/all                                     | Arena        | AEG CMS; one list page per month + detail; no sport imported        |
 | Uber Eats Music Hall             | https://www.uber-eats-music-hall.de/events/all                           | Concert Hall | Shares the Uber Arena parsers; month names, no cats                 |
 | ufaFabrik                        | https://ufafabrik.de/spielplan.html                                      | Theater      | Drupal month pages; this month + next two; no kids' shows           |
 | UFO im Velodrom                  | https://www.velomax.de/events                                            | Concert Hall | Shares the VELOMAX listing                                          |

@@ -13,14 +13,20 @@ import de.norm.events.scraper.ScrapedField
 import de.norm.events.scraper.VenueLimitations
 import de.norm.events.scraper.buildArtistsForEventType
 import de.norm.events.scraper.isTributeShowTitle
+import org.jsoup.nodes.Document
 import org.springframework.stereotype.Component
 
 /**
  * Shared importer for the two Berlin AEG venues, one Carbonhouse tenant and so one listing
  * shape: [EventSource.UBER_ARENA] and [EventSource.UBER_EATS_MUSIC_HALL]. Each reads its own
- * `/events/all` page — server-rendered, unpaginated — keeps everything not filed as sport, then
+ * `/events/all` page — server-rendered — keeps everything not filed as sport, then
  * follows each row to its `/events/detail/<slug>/<YYYY-MM-DD-HHMM>` page for doors time,
  * description, ticket link and a package show's `Line Up:` list.
+ *
+ * The arena's listing is month-paged since its re-skin (#5928): `/events/all` lists only the
+ * current month, and [nextOverviewPage] walks the later `/events/month/<YYYY-MM>` pages its month
+ * filter links. A failed month page leaves the run incomplete, so the stale cleanup is skipped.
+ * The music hall's listing carries no `[data-month-page]` and stays one page.
  *
  * @see AegOverviewPageScraper for the listing (discovery, category, date, price).
  * @see AegDetailPageScraper for the detail pages (doors, description, ticket, line-up).
@@ -36,6 +42,27 @@ abstract class AbstractAegVenueImporter(
     ) {
     override val listsWholeProgramme: Boolean = true
     override val detailPageOwns: Set<ScrapedField> = setOf(ScrapedField.ARTISTS)
+
+    // The arena's filter links 16 months ahead (2026-12); the cap leaves room before it cuts a run short.
+    override val maxOverviewPages: Int = MAX_MONTH_PAGES
+
+    /**
+     * The month page after [document]'s on a month-paged listing: the first `data-month` filter
+     * link later than the active one. Null on the last month, and on a listing without
+     * `[data-month-page]`, which lists its whole programme on one page.
+     */
+    override fun nextOverviewPage(
+        document: Document,
+        url: String
+    ): String? {
+        if (document.selectFirst(MONTH_PAGED_LISTING) == null) return null
+        val active = document.selectFirst(ACTIVE_MONTH_LINK)?.attr("data-month")
+        return document
+            .select(MONTH_LINK)
+            .firstOrNull { active == null || it.attr("data-month") > active }
+            ?.absUrl("href")
+            ?.takeIf { it.isNotEmpty() }
+    }
 
     /**
      * Merges detail-page data ([primary]) with listing data ([fallback]). The **listing wins on
@@ -171,6 +198,11 @@ val UBER_ARENA_LIMITATIONS =
 
 val UBER_EATS_MUSIC_HALL_LIMITATIONS =
     VenueLimitations(sources = setOf(EventSource.UBER_EATS_MUSIC_HALL), limitations = AEG_SHARED_LIMITATIONS)
+
+private const val MONTH_PAGED_LISTING = ".event_filters[data-month-page]"
+private const val MONTH_LINK = "a.event_filter_item[data-month]"
+private const val ACTIVE_MONTH_LINK = "a.event_filter_item.is-active[data-month]"
+private const val MAX_MONTH_PAGES = 30
 
 // Stateless, so every importer in this file shares one of each.
 private val OVERVIEW_SCRAPER = AegOverviewPageScraper()

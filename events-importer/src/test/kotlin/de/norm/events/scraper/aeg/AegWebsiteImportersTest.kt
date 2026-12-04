@@ -13,6 +13,7 @@ import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldStartWith
 import io.kotest.matchers.types.shouldBeInstanceOf
 import io.mockk.coEvery
+import io.mockk.coVerify
 import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
 import org.jsoup.Jsoup
@@ -37,6 +38,7 @@ class AegWebsiteImportersTest {
     private val arenaUrl = "https://www.uber-arena.de/events/all"
     private val arenaDetailUrl = "https://www.uber-arena.de/events/detail/diljit-dosanjh/2026-08-21-2000"
     private val superShowDetailUrl = "https://www.uber-arena.de/events/detail/90s-super-show-2027/2027-02-20-1700"
+    private val arenaMonthUrl = "https://www.uber-arena.de/events/month"
     private val musicHallUrl = "https://www.uber-eats-music-hall.de/events/all"
     private val musicHallDetailUrl = "https://www.uber-eats-music-hall.de/events/detail/jony/2026-09-15-1900"
 
@@ -101,6 +103,51 @@ class AegWebsiteImportersTest {
             val result = arenaImporter.importEvents(arenaUrl)
             result.shouldBeInstanceOf<ImportResult.NotModified>()
         }
+
+    @Test
+    fun `reads every month page a month-paged arena listing links`() =
+        runTest {
+            stubMonthPagedArena()
+            stubFetcher(
+                "$arenaMonthUrl/2027-01" to "aeg/uberarena-month-2027-01.html",
+                "$arenaMonthUrl/2027-02" to "aeg/uberarena-month-2027-02.html",
+                fetcher = htmlFetcher
+            )
+
+            val result = arenaImporter.importEvents(arenaUrl)
+
+            result.shouldBeInstanceOf<ImportResult.Success>()
+            result.complete shouldBe true
+            result.events.map { it.eventDate.toString().take(7) }.toSet() shouldBe setOf("2026-12", "2027-01", "2027-02")
+            result.events shouldHaveSize MONTH_PAGED_EVENTS
+            result.events.map { it.sourceId }.toSet() shouldHaveSize MONTH_PAGED_EVENTS
+        }
+
+    @Test
+    fun `a failed month page leaves the arena run incomplete`() =
+        runTest {
+            stubMonthPagedArena()
+            stubFetcher("$arenaMonthUrl/2027-01" to "aeg/uberarena-month-2027-01.html", fetcher = htmlFetcher)
+
+            val result = arenaImporter.importEvents(arenaUrl)
+
+            result.shouldBeInstanceOf<ImportResult.Success>()
+            result.complete shouldBe false
+            result.events.map { it.eventDate.toString().take(7) }.toSet() shouldBe setOf("2026-12", "2027-01")
+        }
+
+    @Test
+    fun `the music hall's one-page listing fetches no further listing page`() =
+        runTest {
+            musicHallImporter.importEvents(musicHallUrl)
+
+            coVerify(exactly = 0) { htmlFetcher.fetchDocument(match { "/events/month/" in it }) }
+        }
+
+    private fun stubMonthPagedArena() {
+        coEvery { htmlFetcher.fetch(arenaUrl, any(), any()) } returns
+            FetchResult.Success(fixtureDocument("aeg/uberarena-overview-month-paged.html", arenaUrl), etag = null, lastModified = null)
+    }
 
     @Test
     fun `importEvents returns empty list for a page without rows`() =
@@ -213,4 +260,9 @@ class AegWebsiteImportersTest {
             sdp.title shouldBe "SDP & The Capital Dance Orchestra"
             sdp.ticketUrl shouldBe "https://queue-de.axs.com/?c=axsde&e=4231211618186210"
         }
+
+    private companion object {
+        /** The non-sport rows of December, January and February on the saved month pages. */
+        const val MONTH_PAGED_EVENTS = 34
+    }
 }
