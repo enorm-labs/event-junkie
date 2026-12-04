@@ -155,6 +155,7 @@ describe('BaseDetailView', () => {
   describe('description', () => {
     const text = (value: string, lang: ChosenDescription['lang'] = 'de'): ChosenDescription => ({
       text: value,
+      formatted: value,
       lang,
       machine: false,
       side: 'original',

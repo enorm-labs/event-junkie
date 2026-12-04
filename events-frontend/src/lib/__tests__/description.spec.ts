@@ -29,6 +29,7 @@ describe('descriptionFor', () => {
     })
     const translation = {
       text: 'The legendary band in your city',
+      formatted: 'The legendary band in your city',
       lang: 'en',
       machine: true,
       side: 'alt',
@@ -46,6 +47,7 @@ describe('descriptionFor', () => {
 
     expect(chosen).toEqual({
       text: 'Легендарная группа в твоём городе',
+      formatted: 'Легендарная группа в твоём городе',
       lang: null,
       machine: false,
       side: 'original',
@@ -76,6 +78,7 @@ describe('descriptionFor', () => {
 
     expect(chosen).toEqual({
       text: 'Ein Abend mit Aussicht',
+      formatted: 'Ein Abend mit Aussicht',
       lang: 'de',
       machine: false,
       side: 'original',
@@ -96,6 +99,7 @@ describe('descriptionFor', () => {
 
     expect(chosen).toEqual({
       text: 'An evening with a view',
+      formatted: 'An evening with a view',
       lang: 'en',
       machine: false,
       side: 'alt',
@@ -117,6 +121,7 @@ describe('descriptionFor', () => {
 
     expect(chosen).toEqual({
       text: 'An evening with a view',
+      formatted: 'An evening with a view',
       lang: 'en',
       machine: true,
       side: 'alt',
@@ -132,6 +137,7 @@ describe('descriptionFor', () => {
 
     expect(chosen).toEqual({
       text: 'Ein Abend mit Aussicht',
+      formatted: 'Ein Abend mit Aussicht',
       lang: 'de',
       machine: false,
       side: 'original',
@@ -142,7 +148,13 @@ describe('descriptionFor', () => {
   it('declares no language for an unclassified description', () => {
     const chosen = descriptionFor(event({ description: 'Doors 19:30' }), 'en')
 
-    expect(chosen).toEqual({ text: 'Doors 19:30', lang: null, machine: false, side: 'original' })
+    expect(chosen).toEqual({
+      text: 'Doors 19:30',
+      formatted: 'Doors 19:30',
+      lang: null,
+      machine: false,
+      side: 'original',
+    })
   })
 
   it('returns null when the event has no description', () => {
@@ -159,6 +171,7 @@ describe('descriptionFor', () => {
 
     expect(chosen).toEqual({
       text: 'Un dúo argentino',
+      formatted: 'Un dúo argentino',
       lang: null,
       machine: false,
       side: 'original',
@@ -177,6 +190,7 @@ describe('descriptionFor, on a venue', () => {
   it('gives the visitor the text in their own language', () => {
     expect(descriptionFor(venue, 'de')).toEqual({
       text: 'Ein früheres Kino am Kanal.',
+      formatted: 'Ein früheres Kino am Kanal.',
       lang: 'de',
       machine: false,
       side: 'alt',
@@ -192,9 +206,32 @@ describe('descriptionFor, on a venue', () => {
     const english = { description: 'Only English here.', descriptionLanguage: 'en' }
     expect(descriptionFor(english, 'de')).toEqual({
       text: 'Only English here.',
+      formatted: 'Only English here.',
       lang: 'en',
       machine: false,
       side: 'original',
+    })
+  })
+})
+
+describe('descriptionFor, formatted (#5857)', () => {
+  it('gives the formatted text of the side it shows, and the plain text beside it', () => {
+    const tresor = event({
+      description: 'Aquabahn\n\nElectro.',
+      descriptionFormatted: '## Aquabahn\n\nElectro.',
+      descriptionLanguage: 'en',
+      descriptionAlt: 'Aquabahn\n\nElektro.',
+      descriptionAltFormatted: '## Aquabahn\n\nElektro.',
+      descriptionAltLanguage: 'de',
+      descriptionAltOrigin: 'MACHINE',
+    } as Partial<EventDetail>)
+    expect(descriptionFor(tresor, 'en')).toMatchObject({
+      text: 'Aquabahn\n\nElectro.',
+      formatted: '## Aquabahn\n\nElectro.',
+    })
+    expect(descriptionFor(tresor, 'de')).toMatchObject({
+      text: 'Aquabahn\n\nElektro.',
+      formatted: '## Aquabahn\n\nElektro.',
     })
   })
 })

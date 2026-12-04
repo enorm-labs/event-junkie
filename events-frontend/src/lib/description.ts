@@ -8,8 +8,13 @@ import type { Locale } from '@/i18n/locales'
  * injector; `injector/__tests__/parity.spec.ts` asserts the two heads agree.
  */
 export interface ChosenDescription {
-  /** The text to render. */
+  /** The text as plain text: the page meta, the structured data and anything else that is not the page body. */
   text: string
+  /**
+   * The same text with the venue's headings and emphasis (#5857), for the page body only. Equals
+   * [text] when the API sends no formatted field.
+   */
+  formatted: string
   /** BCP 47 language for `lang` and `inLanguage`, or null when the language is unknown. */
   lang: Locale | null
   /** True when a machine produced this text, which the page must disclose. */
@@ -30,6 +35,9 @@ export interface Described {
   descriptionAlt?: string | null
   descriptionAltLanguage?: string | null
   descriptionAltOrigin?: string | null
+  /** The description with the Markdown subset of `lib/formattedDescription.ts`; only an event carries it. */
+  descriptionFormatted?: string | null
+  descriptionAltFormatted?: string | null
 }
 
 const isLocale = (value: string | null | undefined): value is Locale =>
@@ -50,13 +58,28 @@ export function descriptionFor(subject: Described, locale: Locale): ChosenDescri
   const alt = subject.descriptionAlt
   const altLang = isLocale(subject.descriptionAltLanguage) ? subject.descriptionAltLanguage : null
   const altIsMachine = subject.descriptionAltOrigin === 'MACHINE'
+  const originalFormatted = subject.descriptionFormatted || original || ''
+  const altFormatted = subject.descriptionAltFormatted || alt || ''
 
   if (original && originalLang === locale)
-    return { text: original, lang: locale, machine: false, side: 'original' }
+    return {
+      text: original,
+      formatted: originalFormatted,
+      lang: locale,
+      machine: false,
+      side: 'original',
+    }
   if (alt && altLang === locale)
-    return { text: alt, lang: locale, machine: altIsMachine, side: 'alt' }
+    return { text: alt, formatted: altFormatted, lang: locale, machine: altIsMachine, side: 'alt' }
   if (alt && altLang && subject.descriptionLanguage === UNDETERMINED)
-    return { text: alt, lang: altLang, machine: altIsMachine, side: 'alt' }
-  if (original) return { text: original, lang: originalLang, machine: false, side: 'original' }
+    return { text: alt, formatted: altFormatted, lang: altLang, machine: altIsMachine, side: 'alt' }
+  if (original)
+    return {
+      text: original,
+      formatted: originalFormatted,
+      lang: originalLang,
+      machine: false,
+      side: 'original',
+    }
   return null
 }

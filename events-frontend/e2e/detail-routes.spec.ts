@@ -1,4 +1,4 @@
-import { expect, type Page, type Route, test } from './test'
+import { expect, type Locator, type Page, type Route, test } from './test'
 import { outlastRetries } from './retry'
 
 /**
@@ -21,6 +21,9 @@ function collectPageErrors(page: Page): string[] {
 }
 
 /** Fulfill a matched request with a JSON body. */
+/** The nearest element at or above [locator] that declares a language: the description's wrapper, not its paragraph. */
+const langOf = (locator: Locator): Locator => locator.locator('xpath=ancestor-or-self::*[@lang][1]')
+
 function json(route: Route, body: unknown, status = 200): Promise<void> {
   return route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) })
 }
@@ -337,7 +340,26 @@ test.describe('a past event', () => {
 
     await page.goto('/en/events/mock-event')
 
-    await expect(page.getByText('Ein Abend mit Aussicht.')).toHaveAttribute('lang', 'de')
+    await expect(langOf(page.getByText('Ein Abend mit Aussicht.'))).toHaveAttribute('lang', 'de')
+  })
+
+  test('shows the venue headings, bold and italic of a formatted description', async ({ page }) => {
+    // #5857: the BFF sends the plain text and, beside it, the same text with the Markdown subset.
+    const formatted = {
+      ...eventBody,
+      description: 'Line-up\n\nWith Magna Pia and Soma.',
+      descriptionFormatted: '## Line-up\n\nWith **Magna Pia** and _Soma_.',
+    }
+    await page.route(/\/api\/events\/[^/?]+/, (route) => json(route, formatted))
+
+    await page.goto('/en/events/mock-event')
+
+    await expect(page.getByRole('heading', { name: 'Line-up', level: 2 })).toBeVisible()
+    await expect(page.locator('strong', { hasText: 'Magna Pia' })).toBeVisible()
+    await expect(page.locator('em', { hasText: 'Soma' })).toBeVisible()
+    await expect(page.getByText('**')).toHaveCount(0)
+    const size = (locator: Locator) => locator.evaluate((el) => getComputedStyle(el).fontSize)
+    expect(await size(page.getByRole('heading', { name: 'Line-up' }))).toBe(await size(page.locator('strong', { hasText: 'Magna Pia' })))
   })
 
   test('a long URL in the description does not widen the page at 320 px', async ({ page }) => {
@@ -374,7 +396,7 @@ test.describe('a past event', () => {
 
     await page.goto('/en/events/mock-event')
 
-    await expect(page.getByText('An evening with a view.')).toHaveAttribute('lang', 'en')
+    await expect(langOf(page.getByText('An evening with a view.'))).toHaveAttribute('lang', 'en')
     await expect(page.getByText('Machine-translated.', { exact: false })).toBeVisible()
     await expect(page.getByRole('link', { name: 'Original text' })).toHaveAttribute(
       'href',

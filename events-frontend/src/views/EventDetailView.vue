@@ -9,6 +9,7 @@ import DirectionsLink from '@/components/DirectionsLink.vue'
 import ErrorLine from '@/components/ErrorLine.vue'
 import NearbyStops from '@/components/NearbyStops.vue'
 import EventCard from '@/components/EventCard.vue'
+import FormattedDescription from '@/components/FormattedDescription.vue'
 import EventLineup from '@/components/EventLineup.vue'
 import EventMetaLine, { type MetaItem } from '@/components/EventMetaLine.vue'
 import EventRow from '@/components/EventRow.vue'
@@ -422,13 +423,11 @@ useStructuredData(() => (event.value ? eventPageJsonLd(event.value, locale.value
         `lang` marks the text, not the page, so a screen reader pronounces a German description on
         /en/ and a browser offers to translate it. Absent when the importer could not tell (ADR-026).
       -->
-      <p
+      <FormattedDescription
         v-if="description"
         :lang="description.lang ?? undefined"
-        class="text-prose wrap-anywhere whitespace-pre-line text-foreground/90"
-      >
-        {{ description.text }}
-      </p>
+        :text="description.formatted"
+      />
       <!-- Machine output is never presented as the venue's own words. -->
       <p v-if="description?.machine" class="text-body text-muted-foreground">
         {{ t('events.detail.machineTranslated') }}
