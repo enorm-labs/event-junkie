@@ -98,8 +98,7 @@ class RadialsystemOverviewPageScraper {
             return null
         }
         val festivalPage = isFestivalPage(page)
-        if (TRADE_PROGRAMME.containsMatchIn(title)) return null
-        if (!festivalPage && isOutOfScope(tags, title, subtitle)) return null
+        if (isDropped(tags, title, subtitle, festivalPage)) return null
         val start =
             parseTime(
                 row
@@ -140,6 +139,17 @@ class RadialsystemOverviewPageScraper {
             )
         return if (FAMILY_FORMAT in tags) event.forChildren(FAMILY_FORMAT_LABEL) else event.forChildrenIf(childrensShowPhrase(title, subtitle))
     }
+
+    /** A row out of scope: the Berlinale's talent programme, a series' resting room, or a workshop that is no festival page. */
+    private fun isDropped(
+        tags: List<String>,
+        title: String,
+        subtitle: String?,
+        festivalPage: Boolean
+    ): Boolean =
+        TRADE_PROGRAMME.containsMatchIn(title) ||
+            COMPANION_ROOM.containsMatchIn(subtitle.orEmpty()) ||
+            (!festivalPage && isOutOfScope(tags, title, subtitle))
 
     /** The visible date block: `<span class="mday">03</span> <span class="month">12</span> <span class="year">2026</span>`. */
     private fun date(block: Element): LocalDate? {
@@ -200,6 +210,9 @@ class RadialsystemOverviewPageScraper {
 
         /** The Berlinale's talent programme for film professionals: talks and workshops, a conference (EVENT_SCOPE.md §3.3, event 16894). */
         private val TRADE_PROGRAMME = Regex("""\bberlinale talents\b""", RegexOption.IGNORE_CASE)
+
+        /** A room open beside a series, for tea and rest, performs nothing (EVENT_SCOPE.md §3.2, `LA PALABRE Space`, event 16870). */
+        private val COMPANION_ROOM = Regex("""\bresting room\b""", RegexOption.IGNORE_CASE)
 
         /** A workshop or an embodied-practice session, taken part in rather than watched. */
         private val PARTICIPATION_TITLE = Regex("""workshop|embodied practice""", RegexOption.IGNORE_CASE)
