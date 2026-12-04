@@ -3,6 +3,8 @@ package de.norm.events.event
 import de.norm.events.slug.SlugGenerator
 import de.norm.events.venue.VenueEntity
 import org.springframework.web.server.ServerWebInputException
+import java.time.LocalDate
+import java.time.LocalTime
 
 /**
  * This update with the columns [EventRequest] does not carry taken from [existing]: the identity,
@@ -119,6 +121,27 @@ internal fun EventRequest.requireRelocationFitsStatus() {
 internal fun EventRequest.requireEndNotBeforeStart() {
     val end = endDate?.orElse(null) ?: return
     if (end.isBefore(eventDate)) throw ServerWebInputException("endDate $end is before eventDate $eventDate")
+}
+
+/**
+ * Whether a row ends on its start day at a time before its start. A venue that prints the end's date
+ * can print the start's date twice, as Kater's `Fr. 04.12 22:00 — Fr. 04.12 08:00` did.
+ */
+fun endsBeforeStartSameDay(
+    eventDate: LocalDate,
+    start: LocalTime?,
+    endDate: LocalDate?,
+    endTime: LocalTime?
+): Boolean = endDate == eventDate && start != null && endTime != null && endTime < start
+
+/**
+ * A row that ends on its start day before its start is a 400, not the database's refusal as a 500. A request
+ * carries no end time, so a new start can fall after the stored one; a new end date clears that time.
+ */
+internal fun EventEntity.requireEndTimeNotBeforeStart() {
+    if (endsBeforeStartSameDay(eventDate, startTime, endDate, endTime)) {
+        throw ServerWebInputException("startTime $startTime is after the stored endTime $endTime on $eventDate; set endDate to move the end")
+    }
 }
 
 /**

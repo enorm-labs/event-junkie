@@ -194,8 +194,10 @@ class EventChangeLogIntegrationTest : BaseControllerTest() {
             import(published())
             import(published(status = "CANCELLED"))
             databaseClient
-                .sql("UPDATE events.event SET event_date = :past, end_date = :past")
+                // The night ends the next morning, so its end stays a day after its start.
+                .sql("UPDATE events.event SET event_date = :past, end_date = :ended")
                 .bind("past", LocalDate.now(BERLIN).minusDays(2))
+                .bind("ended", LocalDate.now(BERLIN).minusDays(1))
                 .fetch()
                 .rowsUpdated()
                 .awaitFirstOrNull()

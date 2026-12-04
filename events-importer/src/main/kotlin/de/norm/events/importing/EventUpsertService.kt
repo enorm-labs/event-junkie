@@ -172,7 +172,7 @@ class EventUpsertService(
             val row = scraped.toEventEntity(venueId, venueSlug, eventSourceId, existing, discriminators[scraped.sourceId], licences)
             actTitles[scraped.sourceId]?.let { row.copy(title = it) } ?: row
         }
-        val keep = { row: EventEntity, existing: EventEntity? -> PinnedField.keepPinned(row, existing).keepEnriched(existing, enriched) }
+        val keep = { row: EventEntity, existing: EventEntity? -> PinnedField.keepPinned(row, existing).keepEnriched(existing, enriched).endingAfterStart() }
         val build = { scraped: ScrapedEvent, existing: EventEntity? -> keep(fromSource(scraped, existing), existing) }
         val sourceRows = scrapedEvents.map { scraped -> scraped to fromSource(scraped, existingBySourceId[scraped.sourceId]) }
         val columnPinsKept = logger.keptColumnPins(sourceRows, existingBySourceId)
