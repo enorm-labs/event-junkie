@@ -21,6 +21,7 @@ import de.norm.events.scraper.parseEnglishMonthAbbreviation
 import de.norm.events.scraper.parseEnglishWeekdayAbbreviation
 import de.norm.events.scraper.parseListing
 import de.norm.events.scraper.resolveUrl
+import de.norm.events.scraper.splitFurther
 import de.norm.events.slug.SlugGenerator
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.jsoup.Jsoup
@@ -42,11 +43,13 @@ import java.time.MonthDay
  * A weekday the page mistypes would put the night in the past year: the December 2026 page printed `Sat, 20th Dec`
  * for a Sunday. A date more than a month before today is therefore the next one on that month and day.
  * A workshop, the record fair and any other fair are out of scope (EVENT_SCOPE.md §3.2, §3.3). A night whose
- * format line names no format is a concert: the venue asks guests to treat every listening event as one.
+ * format line names no format is a concert: the venue asks guests to treat every listening event as one. It is a party
+ * only when its text says so, as the NYE night of 2026 did (event 16830).
  *
  * A shared night puts each act on its own line of the `<b>`: `Rikuto Fujimoto<br>Jongho & Fe` is three acts.
  * A first line that is the venue's own name is not part of the title: `PASTICHE<br>NYE` is `NYE`. A jam night
- * bills nobody, because the house band plays it.
+ * bills nobody, because the house band plays it. One title line is one act, `&` included, unless the text names each
+ * part on its own: `Mehmet Aslan & Hogir` is two when the text says "Developed alongside Hogir" (event 16827).
  */
 class PasticheProgrammePageScraper(
     private val clock: Clock = Clock.system(BERLIN)
@@ -102,9 +105,9 @@ class PasticheProgrammePageScraper(
         val details = row.unit(DETAILS_SLOT)
         val button = details?.selectFirst("a[href]:not([href^=#])")
         val pageUrl = button?.attr("href")?.blankToNull()?.let { resolveUrl(sourceUrl, it) }
-        val type = eventTypeOf(title, format)
         val lines = row.titleLines()
         val blurb = row.blurb()
+        val type = eventTypeOf(title, format) ?: partyOf(format, blurb)
         return ScrapedEvent(
             title = lines.joinToString(", "),
             subtitle = format,
@@ -185,6 +188,8 @@ class PasticheProgrammePageScraper(
         private val JAM = Regex("""\bjam (?:night|session)$""", RegexOption.IGNORE_CASE)
         private val DJ = Regex("""\bdj\b""", RegexOption.IGNORE_CASE)
         private val LISTENING = Regex("""\blistening\b""", RegexOption.IGNORE_CASE)
+        private val VINYL_OR_HYBRID = Regex("""\bvinyl\b|\bhybrid\b""", RegexOption.IGNORE_CASE)
+        private val PARTY = Regex("""\bdance event\b|\bparty\b""", RegexOption.IGNORE_CASE)
         private val FORMATS =
             listOf(
                 Regex("""\bquiz""", RegexOption.IGNORE_CASE) to EventType.QUIZ.name,
@@ -193,7 +198,21 @@ class PasticheProgrammePageScraper(
                 Regex("""\blive\b|\bdj\b|\blistening\b|\bconcert\b|\balbum\b""", RegexOption.IGNORE_CASE) to EventType.CONCERT.name
             )
 
-        /** The acts a `Live` or `DJ` format line bills under the title. A second title line means a shared night, so `&` splits only there. */
+        /**
+         * PARTY for a night whose format line names no format when its text calls it a `dance event` or a `party`, else null.
+         */
+        fun partyOf(
+            format: String?,
+            text: String?
+        ): String? =
+            EventType.PARTY.name.takeIf {
+                text != null && PARTY.containsMatchIn(text) && (format == null || billedRole(format, text) == null)
+            }
+
+        /**
+         * The acts a `Live`, `DJ`, `Vinyl` or `Hybrid` format line bills under the title. A second title line means a shared night,
+         * so `&` splits there always, and on one line only when [blurb] names the parts apart ([actsNamedApart]).
+         */
         private fun artistsOf(
             titleLines: List<String>,
             format: String?,
@@ -205,7 +224,7 @@ class PasticheProgrammePageScraper(
                 if (titleLines.size > 1) {
                     titleLines.flatMap { line -> headlinersFromTitle(line).map { SlotPart(it.name) } }
                 } else {
-                    titleLines.flatMap(::backToBackParts)
+                    titleLines.flatMap(::backToBackParts).flatMap { part -> part.splitFurther { actsNamedApart(it, blurb) } }
                 }
             return acts
                 .filterNot { isNonArtistName(it.text) }
@@ -214,7 +233,7 @@ class PasticheProgrammePageScraper(
         }
 
         /**
-         * The role of the act under the title, or null for a night that names nobody. A listening session names an act only
+         * The role of the act under the title, or null for a night that names nobody. A vinyl or hybrid set is a DJ's. A listening session names an act only
          * when its blurb calls the host a DJ: the title can also be an archive or a label, such as `Palestinian Sound Archive`.
          */
         private fun billedRole(
@@ -224,6 +243,7 @@ class PasticheProgrammePageScraper(
             when {
                 DJ.containsMatchIn(format) -> ArtistRole.DJ
                 LIVE.containsMatchIn(format) -> ArtistRole.HEADLINER
+                VINYL_OR_HYBRID.containsMatchIn(format) -> ArtistRole.DJ
                 LISTENING.containsMatchIn(format) && blurb != null && DJ.containsMatchIn(blurb) -> ArtistRole.DJ
                 else -> null
             }
@@ -268,6 +288,24 @@ class PasticheProgrammePageScraper(
                 .let { lines -> if (lines.size > 1 && lines.first().equals(VENUE_NAME, ignoreCase = true)) lines.drop(1) else lines }
     }
 }
+
+/**
+ * The parts of a one-line act joined by `&`, when [text] names each of them on its own as a whole word outside
+ * the act's full name. Otherwise the act whole: a duo's name keeps its `&`.
+ */
+internal fun actsNamedApart(
+    act: String,
+    text: String?
+): List<String> {
+    val parts = act.split(AMPERSAND).map { it.trim() }.filter { it.isNotBlank() }
+    if (parts.size < 2 || text == null) return listOf(act)
+    val rest = text.replace(act, " ", ignoreCase = true)
+    return if (parts.all { wholeWord(it).containsMatchIn(rest) }) parts else listOf(act)
+}
+
+private fun wholeWord(name: String) = Regex("""(?<![\p{L}\p{N}])${Regex.escape(name)}(?![\p{L}\p{N}])""", RegexOption.IGNORE_CASE)
+
+private val AMPERSAND = Regex("""\s*&\s*""")
 
 /** `21:00 - 23:00`, or a start alone. */
 internal val TIME_RANGE = Regex("""(\d{1,2}[:.]\d{2})\s*(?:[-–]\s*(\d{1,2}[:.]\d{2}))?""")
