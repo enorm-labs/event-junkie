@@ -7,6 +7,7 @@ import ch.qos.logback.core.read.ListAppender
 import de.norm.events.event.DescriptionLanguage
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
+import io.kotest.matchers.string.shouldNotContain
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
@@ -91,6 +92,52 @@ class AnthropicTranslationEngineTest {
             server.enqueue(textResponse(ENGLISH.replace("Klunkerkranich", "Clinking Crane")))
 
             engine().translate(request()) shouldBe TranslationResult.Rejected
+        }
+
+    // #5857: a description may carry the Markdown subset, and a lost marker would show on the page.
+    @Test
+    @DisplayName("an answer with the same headings, bold and italic is accepted, and the prompt asks for them")
+    fun `keeps the markup`() =
+        runTest {
+            server.enqueue(textResponse(MARKED_ENGLISH))
+
+            engine().translate(marked()) shouldBe TranslationResult.Translated(MARKED_ENGLISH)
+
+            server
+                .takeRequest()
+                .body
+                ?.utf8()
+                .orEmpty() shouldContain "every \\\"**\\\" and every \\\"_\\\" marker"
+        }
+
+    @Test
+    @DisplayName("an answer that lost a heading, a bold or an italic is rejected")
+    fun `rejects lost markup`() =
+        runTest {
+            listOf(
+                MARKED_ENGLISH.replace("## ", ""),
+                MARKED_ENGLISH.replace("**Elsa Shelelé**", "Elsa Shelelé**"),
+                MARKED_ENGLISH.replace("_view_", "view")
+            ).forEach { reply ->
+                server.enqueue(textResponse(reply))
+                engine().translate(marked()) shouldBe TranslationResult.Rejected
+                server.takeRequest()
+            }
+        }
+
+    @Test
+    @DisplayName("plain text gets no markup rule in the prompt")
+    fun `leaves the prompt for plain text alone`() =
+        runTest {
+            server.enqueue(textResponse(ENGLISH))
+
+            engine().translate(request())
+
+            server
+                .takeRequest()
+                .body
+                ?.utf8()
+                .orEmpty() shouldNotContain "marker"
         }
 
     @Test
@@ -261,6 +308,8 @@ class AnthropicTranslationEngineTest {
             protectedTerms = listOf("Klunkerkranich", "Elsa Shelelé")
         )
 
+    private fun marked() = request().copy(text = MARKED_GERMAN)
+
     private fun textResponse(text: String) = messageResponse(""""type":"text","text":${quote(text)}""", "end_turn")
 
     /**
@@ -293,6 +342,10 @@ class AnthropicTranslationEngineTest {
         const val HTTP_SERVER_ERROR = 500
         const val GERMAN =
             "Ein Abend mit Aussicht über die Dächer von Neukölln. Im Klunkerkranich spielen heute Elsa Shelelé und Gäste."
+        const val MARKED_GERMAN =
+            "## Heute\n\nEin Abend mit _Aussicht_ über die Dächer von Neukölln. Im Klunkerkranich spielen **Elsa Shelelé** und Gäste."
+        const val MARKED_ENGLISH =
+            "## Tonight\n\nAn evening with a _view_ over the roofs of Neukölln. The Klunkerkranich hosts **Elsa Shelelé** and guests."
         const val ENGLISH =
             "An evening with a view over the roofs of Neukölln. Tonight the Klunkerkranich hosts Elsa Shelelé and guests."
     }
