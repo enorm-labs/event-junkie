@@ -745,8 +745,8 @@ window.EJ_LINKS = {
         {
           "url": "https://kotlinlang.org",
           "label": "kotlinlang.org",
-          "what": "Kotlin 2.4",
-          "whatText": "Kotlin 2.4",
+          "what": "Kotlin 2.5",
+          "whatText": "Kotlin 2.5",
           "status": "",
           "statusText": ""
         },
