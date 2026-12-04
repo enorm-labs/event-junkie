@@ -1,5 +1,5 @@
 {
-  "componentCount": 380,
+  "componentCount": 381,
   "licenses": [
     {
       "license": "Apache-2.0",
@@ -1864,6 +1864,12 @@
           "version": "0.1.0",
           "url": "https://github.com/openapi-ts/openapi-typescript",
           "ecosystem": "frontend"
+        },
+        {
+          "name": "org.brotli:dec",
+          "version": "0.1.2",
+          "url": "http://brotli.org/dec",
+          "ecosystem": "backend"
         },
         {
           "name": "org.checkerframework:checker-qual",

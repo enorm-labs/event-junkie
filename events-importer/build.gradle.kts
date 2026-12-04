@@ -105,6 +105,9 @@ dependencies {
     // See: https://github.com/crawler-commons/crawler-commons
     implementation("com.github.crawler-commons:crawler-commons:${property("crawler-commons.version")}")
 
+    // Brotli decoder for ContentDecodingFilter: Reactor Netty decodes `br` only with the native brotli4j (#5931).
+    implementation("org.brotli:dec:${property("brotli-dec.version")}")
+
     // AWS SDK v2 S3 – writes cached venue images to Hetzner Object Storage, which is S3-compatible
     // (ADR-019). The async client, because every call here is made from a coroutine on a Netty
     // event loop and the blocking one would park it.

@@ -178,7 +178,7 @@ class HtmlFetcherTest {
             }
 
         @Test
-        fun `fetch asks for a compressed body, which is the polite request to make`() =
+        fun `fetch asks for gzip and nothing else, so no host sees a change from the Brotli decoder`() =
             runTest {
                 server.enqueue(
                     MockResponse
@@ -190,7 +190,131 @@ class HtmlFetcherTest {
 
                 fetcher.fetch(baseUrl() + "/events/all")
 
-                server.takeRequest().headers["Accept-Encoding"]!! shouldContain "gzip"
+                // Reactor Netty adds `br` only when the native brotli4j is on the classpath, and it is not (#5931).
+                server.takeRequest().headers["Accept-Encoding"] shouldBe "gzip"
+            }
+    }
+
+    /**
+     * Uber Arena answers `Content-Encoding: br` whatever `Accept-Encoding` says, `identity` included, and Reactor Netty
+     * does not decode Brotli. The importer parsed the compressed bytes as HTML and found 0 rows (#5931).
+     */
+    @Nested
+    inner class Brotli {
+        private lateinit var appender: ListAppender<ILoggingEvent>
+        private val filterLogger = LoggerFactory.getLogger(ContentDecodingFilter::class.java) as Logger
+
+        @BeforeEach
+        fun attachAppender() {
+            appender = ListAppender<ILoggingEvent>().apply { start() }
+            filterLogger.addAppender(appender)
+        }
+
+        @AfterEach
+        fun detachAppender() {
+            filterLogger.detachAppender(appender)
+            appender.stop()
+        }
+
+        private fun encoded(
+            encoding: String,
+            code: Int = 200
+        ): MockResponse =
+            MockResponse
+                .Builder()
+                .code(code)
+                .addHeader("Content-Type", "text/html; charset=UTF-8")
+                .addHeader("Content-Encoding", encoding)
+                .body(BrotliBody.PAGE.text)
+                .build()
+
+        @Test
+        fun `fetch decodes a br body the server sent unasked`() =
+            runTest {
+                server.enqueue(BrotliBody.PAGE.response())
+
+                val result = fetcher.fetch(baseUrl() + "/events/all").shouldBeInstanceOf<FetchResult.Success>()
+
+                result.document.select("div[data-category]").size shouldBe 1
+                result.document.text() shouldContain "Rammstein"
+            }
+
+        @Test
+        fun `fetch decodes a br body sent to its retry with Accept-Encoding identity`() =
+            runTest {
+                server.enqueue(encoded("gzip"))
+                server.enqueue(BrotliBody.PAGE.response())
+
+                val result = fetcher.fetch(baseUrl() + "/events/all").shouldBeInstanceOf<FetchResult.Success>()
+
+                result.document.select("div[data-category]").size shouldBe 1
+                server.takeRequest()
+                server.takeRequest().headers["Accept-Encoding"] shouldBe "identity"
+            }
+
+        @Test
+        fun `fetchDocument and fetchHtml decode a br body`() =
+            runTest {
+                repeat(2) { server.enqueue(BrotliBody.PAGE.response()) }
+
+                fetcher.fetchDocument(baseUrl() + "/event/1").text() shouldContain "Rammstein"
+                fetcher.fetchHtml(baseUrl() + "/event/1") shouldBe BrotliBody.PAGE.text
+            }
+
+        @Test
+        fun `a body that is not Brotli under a br header is retried with Accept-Encoding identity`() =
+            runTest {
+                server.enqueue(encoded("br"))
+                server.enqueue(
+                    MockResponse
+                        .Builder()
+                        .code(200)
+                        .addHeader("Content-Type", "text/html; charset=UTF-8")
+                        .body(BrotliBody.PAGE.text)
+                        .build()
+                )
+
+                fetcher.fetchDocument(baseUrl() + "/event/1").text() shouldContain "Rammstein"
+                server.takeRequest()
+                server.takeRequest().headers["Accept-Encoding"] shouldBe "identity"
+            }
+
+        @Test
+        fun `a 304 under a br header is not modified`() =
+            runTest {
+                server.enqueue(
+                    MockResponse
+                        .Builder()
+                        .code(304)
+                        .addHeader("Content-Encoding", "br")
+                        .build()
+                )
+
+                fetcher.fetch(baseUrl() + "/events/all", etag = "\"v1\"") shouldBe FetchResult.NotModified
+            }
+
+        @Test
+        fun `a body under an encoding the importer cannot decode fails the fetch with a WARN, and is not parsed`() =
+            runTest {
+                server.enqueue(encoded("zstd"))
+
+                val failure = shouldThrow<UnsupportedContentEncodingException> { fetcher.fetch(baseUrl() + "/events/all") }
+
+                failure.message!! shouldContain "zstd"
+                // Not retried with `identity`: Uber Arena ignored it, and the next scheduled run asks again.
+                server.requestCount shouldBe 1
+                val warning = appender.list.single { it.level == LogbackLevel.WARN }
+                warning.formattedMessage shouldContain "localhost"
+                warning.formattedMessage shouldContain "zstd"
+            }
+
+        @Test
+        fun `an HTTP error under an encoding the importer cannot decode is an HTTP error`() =
+            runTest {
+                server.enqueue(encoded("zstd", code = 503))
+
+                shouldThrow<HttpFetchException> { fetcher.fetchDocument(baseUrl() + "/event/1") }.statusCode shouldBe 503
+                appender.list.none { it.level == LogbackLevel.WARN } shouldBe true
             }
     }
 

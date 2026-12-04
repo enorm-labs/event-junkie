@@ -31,7 +31,7 @@ import java.nio.charset.Charset
  * `StringDecoder` falls back to UTF-8, turning every umlaut into a replacement character. Raw
  * bytes let Jsoup apply its detection chain (BOM, HTTP `charset`, `<meta charset>`, UTF-8).
  *
- * A body that is not gzip under `Content-Encoding: gzip` is fetched once more with `Accept-Encoding: identity`
+ * A body that does not decode as its `Content-Encoding` is fetched once more with `Accept-Encoding: identity`
  * ([withIdentityRetry], #3962).
  *
  * JSON/API sources use [ApiClient], which shares the same [WebClient] bean and so the same
@@ -158,9 +158,9 @@ class HtmlFetcher(
 
     /**
      * Runs [exchange] once with the client's `Accept-Encoding`, and once more with `identity` when the body
-     * under `Content-Encoding: gzip` would not decode. Zimmer 16's page cache sometimes serves a plain body
-     * under that header (#3962). Asking every host for `identity` instead would bring back #1542, where Uber
-     * Arena gzips whatever the request asks for. A second failure propagates.
+     * would not decode as its `Content-Encoding`, gzip or `br` ([ContentDecodingFilter]). Zimmer 16's page cache
+     * sometimes serves a plain body under a gzip header (#3962). Asking every host for `identity` instead would
+     * bring back #1542, where Uber Arena compresses whatever the request asks for. A second failure propagates.
      */
     private suspend fun <T> withIdentityRetry(
         url: String,

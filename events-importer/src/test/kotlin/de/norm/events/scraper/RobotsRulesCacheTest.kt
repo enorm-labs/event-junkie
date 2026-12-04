@@ -119,6 +119,17 @@ class RobotsRulesCacheTest {
             }
 
         @Test
+        fun `reads a robots txt sent as Content-Encoding br`() =
+            runTest {
+                // Uber Arena compresses its robots.txt as it does its pages; read undecoded, it was `allowAll=false` (#5931).
+                server.enqueue(BrotliBody.ROBOTS.response(contentType = "text/plain"))
+
+                val cache = cache()
+                cache.check(url("/private")).allowed shouldBe false
+                cache.check(url("/events")).allowed shouldBe true
+            }
+
+        @Test
         fun `permits a path outside the disallowed prefix`() =
             runTest {
                 enqueueRobots("User-agent: EventJunkie\nDisallow: /private\n")
