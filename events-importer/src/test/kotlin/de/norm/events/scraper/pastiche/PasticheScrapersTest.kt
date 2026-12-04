@@ -129,6 +129,72 @@ class PasticheScrapersTest {
     }
 
     @Test
+    fun `bills the title as DJ for a hybrid or vinyl night, as Gavsborg and Elena Colombi`() {
+        val december = december()
+
+        december.single { it.title == "Gavsborg" }.artists shouldContainExactly listOf(ScrapedArtist("Gavsborg", ArtistRole.DJ))
+        december.single { it.title == "Elena Colombi" }.artists shouldContainExactly listOf(ScrapedArtist("Elena Colombi", ArtistRole.DJ))
+        scrape(row("Sat, 24th Oct", "Someone", "Vinyl")).single().artists shouldContainExactly listOf(ScrapedArtist("Someone", ArtistRole.DJ))
+        scrape(row("Sat, 24th Oct", "Someone", "Hybridity")).single().artists.shouldBeEmpty()
+    }
+
+    @Test
+    fun `bills nobody for a hybrid jam night`() {
+        scrape(row("Sat, 24th Oct", "Ambient Jam Night", "Hybrid")).single().artists.shouldBeEmpty()
+    }
+
+    @Test
+    fun `splits a one-line duo whose blurb names each part, live over hybrid, as event 16827`() {
+        val night = december().single { it.title == "Mehmet Aslan & Hogir" }
+
+        night.subtitle shouldBe "Hybrid/Live"
+        night.artists shouldContainExactly listOf(ScrapedArtist("Mehmet Aslan", ArtistRole.HEADLINER), ScrapedArtist("Hogir", ArtistRole.HEADLINER))
+    }
+
+    @Test
+    fun `keeps a one-line duo whole when its blurb does not name the parts apart`() {
+        val named = scrape(row("Sat, 24th Oct", "Salt &amp; Pepper", "Live", blurb = "Salt &amp; Pepper return with a new album.")).single()
+        val half = scrape(row("Sat, 24th Oct", "Salt &amp; Pepper", "Live", blurb = "Pepper wrote the songs.")).single()
+
+        named.artists.map { it.name } shouldContainExactly listOf("Salt & Pepper")
+        half.artists.map { it.name } shouldContainExactly listOf("Salt & Pepper")
+    }
+
+    @Test
+    fun `splits a duo the event page names apart`() {
+        val duo = listing().copy(title = "Mehmet Aslan & Hogir", artists = listOf(ScrapedArtist("Mehmet Aslan & Hogir", ArtistRole.HEADLINER)))
+        val text = "Mehmet Aslan &amp; Hogir Göregen<br><br>Developed alongside Hogir, the project explores heritage. Mehmet Aslan is a Swiss-Turkish musician."
+
+        PasticheEventPageScraper().enrich(duo, eventPage("<h1>Sat, 12th December</h1>", text))?.artists?.map { it.name } shouldContainExactly
+            listOf("Mehmet Aslan", "Hogir")
+    }
+
+    @Test
+    fun `types a night without a format as a party when the event page calls it a dance event, as event 16830`() {
+        val nye = december().single { it.title == "NYE" }
+        val text = "This year we have decided to welcome you for our first ever dance event.<br><br>Join us for our first ever dance party at Pastiche!"
+        val enriched = PasticheEventPageScraper().enrich(nye, eventPage("<h1>Thu, 31st December<br>20:00 - 04:00</h1>", text)) ?: error("no enrichment")
+
+        nye.eventType shouldBe "CONCERT"
+        enriched.eventType shouldBe "PARTY"
+        enriched.typeIsFallback shouldBe false
+        enriched.artists.shouldBeEmpty()
+    }
+
+    @Test
+    fun `types a night as a party only when its format line names no format`() {
+        val party = scrape(row("Sat, 24th Oct", "Someone", null, blurb = "Our first dance party.")).single()
+        val hybrid = scrape(row("Sat, 24th Oct", "Someone", "Hybrid", blurb = "An album listening party.")).single()
+
+        party.eventType shouldBe "PARTY"
+        party.typeIsFallback shouldBe false
+        party.artists.shouldBeEmpty()
+        hybrid.eventType shouldBe "CONCERT"
+        hybrid.typeIsFallback shouldBe true
+        scrape(row("Sat, 24th Oct", "Someone", null, blurb = "Bring a partygoer.")).single().eventType shouldBe "CONCERT"
+    }
+
+    @Test
     fun `infers the year from the printed weekday across the turn of the year`() {
         val scraped = scrape(row("Fri, 1st Jan", "Someone", "Live"), at = "2026-12-20T10:00:00Z").single()
 
@@ -294,11 +360,13 @@ class PasticheScrapersTest {
 
     private fun listing() = events.first().copy(description = "short")
 
-    private fun eventPage(heading: String) =
-        Jsoup.parse(
-            """<div class="pages"><bodycopy>$heading<column-set><column-unit slot="1">Text.</column-unit></column-set></bodycopy></div>""",
-            ramziUrl
-        )
+    private fun eventPage(
+        heading: String,
+        text: String = "Text."
+    ) = Jsoup.parse(
+        """<div class="pages"><bodycopy>$heading<column-set><column-unit slot="1">$text</column-unit></column-set></bodycopy></div>""",
+        ramziUrl
+    )
 
     private fun row(
         date: String,
