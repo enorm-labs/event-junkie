@@ -26,7 +26,7 @@ pluginManagement {
         id("org.jetbrains.kotlinx.kover") version "0.9.11"
         id("org.jlleitschuh.gradle.ktlint") version "14.2.0"
         // check this compatibility table: https://detekt.dev/docs/introduction/compatibility/
-        id("dev.detekt") version "2.0.0-alpha.6"
+        id("dev.detekt") version "2.0.0-alpha.7"
         id("io.github.ben-manes.versions") version "0.67.0"
         id("org.owasp.dependencycheck") version "13.0.0"
         id("com.github.jk1.dependency-license-report") version "3.1.6"
