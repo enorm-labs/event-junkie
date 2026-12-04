@@ -151,6 +151,7 @@ next evaluation if its condition is true when the apply runs (#3445). `test_appl
 | `ej-source-emptied`            | one source holds zero future events after holding more than twenty this week ([#700](https://github.com/enorm-labs/event-junkie/issues/700))                                                                                                                                              | zero events        |
 | `ej-source-quiet`              | a source not known to be quiet has held zero future events for 30 days ([#1498](https://github.com/enorm-labs/event-junkie/issues/1498))                                                                                                                                                  | zero events        |
 | `ej-source-scrapes-nothing`    | a source has read no event for three days while it holds rows ahead ([#4540](https://github.com/enorm-labs/event-junkie/issues/4540))                                                                                                                                                     | zero events        |
+| `ej-source-collapsed`          | on two runs in a row, a source's stale cleanup would have deleted more than half of the 20 or more upcoming events it holds, so it waits for the third ([#5934](https://github.com/enorm-labs/event-junkie/issues/5934))                                                                  | zero events        |
 | `ej-data-quality-regression`   | a source's undeclared `QualityIssue` share is >10 points above its 7-day median ([#2604](https://github.com/enorm-labs/event-junkie/issues/2604)); `missingPrice` counts only the events that start in the next 30 days ([#4420](https://github.com/enorm-labs/event-junkie/issues/4420)) | —                  |
 | `ej-node-disk-filling`         | less than 15% of the node's filesystem is free                                                                                                                                                                                                                                            | disk filling       |
 | `ej-certificate-expiry`        | the soonest certificate is inside 14 days                                                                                                                                                                                                                                                 | certificate expiry |
@@ -209,6 +210,14 @@ That is over the 60 s `check_alerts.py` allows. Two days answer in about a secon
 against and will not be named. Only a source that collapses _after_ the deploy fires it. That is inherent to telling _broken_ from _legitimately empty_ — the
 distinction is entirely historical, so a rule with no history cannot make it — and it is a reason to check the per-source numbers by hand once, rather than a
 reason to widen the rule. `ej-source-never-succeeded` covers the other end: a source that has never worked at all needs no history.
+
+**A collapse is not zero, so `ej-source-emptied` cannot see it** ([#5934](https://github.com/enorm-labs/event-junkie/issues/5934)). A scrape whose stale
+cleanup would delete more than half of the 20 or more upcoming rows a source holds skips the cleanup, so the rows stay. The judgement counts what would be
+deleted, after re-keyed rows are set aside, so a parse that reads teasers as events under new ids is a collapse too, and so is a re-key that renames every
+title. The importer counts such runs in a row on `event_source.collapse_streak` and republishes it as `importer_source_collapse_streak`.
+`ej-source-collapsed` fires once, when the streak is exactly two. The third run accepts the lower count and deletes the rest, so the rule names the source
+one run before that. **A manual or forced import counts as a run, so the third one deletes.** An empty source's streak keeps rising, and
+`ej-source-scrapes-nothing` names it instead. Its WARN, `Skipped the stale cleanup`, names both counts.
 
 **36h, not 24h**, for the reason [#617](https://github.com/enorm-labs/event-junkie/issues/617) gives about the dashboard panel: the interval _is_ 24h, so a 24h
 threshold flags the whole catalogue every day as a matter of routine, and a rule that fires every day is a rule that gets muted.

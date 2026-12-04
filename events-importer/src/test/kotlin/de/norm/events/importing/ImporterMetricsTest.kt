@@ -379,6 +379,18 @@ class ImporterMetricsTest {
                 .value() shouldBe 365.0
         }
 
+        @Test
+        fun `a collapse counts once per run, per source`() {
+            metrics.recordCollapse("uber-arena")
+            metrics.recordCollapse("uber-arena")
+
+            registry
+                .find("importer.source.collapses")
+                .tag("source", "uber-arena")
+                .counter()!!
+                .count() shouldBe 2.0
+        }
+
         // The rule reads the zero, so a zero publishes like any other number (#4540).
         @Test
         fun `last_event_count is published per source, and a zero is published like any other number`() {

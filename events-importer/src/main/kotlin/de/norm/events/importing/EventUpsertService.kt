@@ -68,6 +68,7 @@ class EventUpsertService(
      * @param scrapedEvents the raw events from the scraper; may contain duplicates.
      * @param staleCleanup how far [StaleEventCleanup.removeStaleEvents] reaches, or whether it runs at all.
      * @param spared the `sourceId`s [StaleEventCleanup.removeStaleEvents] keeps although the scrape lacks them: rows whose own page failed (#4793).
+     * @param collapseStreak the source's collapsed runs in a row before this one, for [ScrapeCollapse] (#5934).
      * @return what the upsert did, split by operation. [UpsertOutcome.total] is what the source's
      * `lastEventCount` records.
      */
@@ -79,20 +80,22 @@ class EventUpsertService(
         eventSourceId: Long,
         licences: SourceLicences = SourceLicences.UNKNOWN_SOURCE,
         staleCleanup: StaleCleanup = StaleCleanup.WINDOWED,
-        spared: Set<String> = emptySet()
+        spared: Set<String> = emptySet(),
+        collapseStreak: Int = 0
     ): UpsertOutcome {
         // Before the stale cleanup, or the stored run is not in this scrape and is deleted.
         val foldedEvents = foldIntoStoredRuns(scrapedEvents, eventSourceId).map { it.withoutVenueAsPromoter(venueSlug) }
         val upcomingEvents = dropPastEvents(foldedEvents, eventSourceId)
         val uniqueEvents = deduplicateScrapedEvents(upcomingEvents)
         // Cleanup BEFORE the upsert; the order is load-bearing (KDoc).
-        val removed = staleSweep.removeStaleEvents(uniqueEvents, eventSourceId, staleCleanup, spared)
-        return upsertEvents(uniqueEvents, venueId, venueSlug, eventSourceId, licences, removed)
+        val sweep = staleSweep.removeStaleEvents(uniqueEvents, eventSourceId, staleCleanup, spared, collapseStreak)
+        return upsertEvents(uniqueEvents, venueId, venueSlug, eventSourceId, licences, sweep.removed)
             // Counted here rather than where they are dropped, because the tag needs the source slug and
             // this service holds only the numeric id (#982).
             .copy(
                 droppedPast = foldedEvents.size - upcomingEvents.size,
-                droppedDuplicate = upcomingEvents.size - uniqueEvents.size
+                droppedDuplicate = upcomingEvents.size - uniqueEvents.size,
+                collapse = sweep.collapse
             )
     }
 
@@ -348,7 +351,9 @@ data class UpsertOutcome(
      * The artist rows this run billed, created or found, for the MusicBrainz sweep that runs after
      * the commit over what the import touched (#1567).
      */
-    val touchedArtistIds: Set<Long> = emptySet()
+    val touchedArtistIds: Set<Long> = emptySet(),
+    /** The scrape's collapse against the rows held, or `null` when it is none (#5934). */
+    val collapse: ScrapeCollapse? = null
 ) {
     /**
      * Every event the run touched, what still reaches `event_source.last_event_count`.

@@ -17,6 +17,7 @@ it produces an alert that never fires rather than an error.
     a source that emptied out      -> ej-source-emptied           (#700)
     a source quiet for a month     -> ej-source-quiet             (#1498)
     a source that scrapes nothing  -> ej-source-scrapes-nothing   (#4540)
+    a source whose scrape collapsed -> ej-source-collapsed        (#5934)
     a data-quality share regressed -> ej-data-quality-regression  (#2604)
     metrics being dropped          -> ej-ingest-shedding          (#625)
     Kubernetes events not arriving -> ej-k8s-events-stalled       (#3198)
@@ -464,6 +465,33 @@ rule(
     stream_name="importer_source_last_event_count",
     period_minutes=15,
     frequency_minutes=60,
+    silence_minutes=24 * 60,
+)
+
+# A scrape whose stale cleanup would delete more than half of what the source holds skips the
+# cleanup (#5934), so the rows stay and `ej-source-emptied` never sees zero. The importer keeps
+# the run of collapses on `event_source.collapse_streak` and republishes it every tick, so "two
+# runs in a row" is one gauge and survives a deploy, which the `importer_source_collapses_total`
+# counter does not. Exactly two, because one collapse can be a page served once in a bad state,
+# and the third accepts the lower count and cleans: the rule fires once, before the delete. An
+# empty source's streak keeps rising, and `ej-source-scrapes-nothing` names it instead.
+rule(
+    "ej-source-collapsed",
+    "On two runs in a row, a source's stale cleanup would have deleted more than half of the 20 "
+    "or more upcoming events it holds, so the cleanup waits for the third run. That run accepts "
+    "the lower count and deletes the rest, and a re-listed event then returns under a new id "
+    "without its RSVPs. A manual or forced import counts as a run, so the third deletes. Look at "
+    "the venue's page before that run: a listing that lost a month, a body that parsed as "
+    "nothing or teasers read as events is a parser fix. An empty source is left to "
+    "ej-source-scrapes-nothing. Which source: "
+    "`scripts/o2-query.sh <env> promql 'max by (source) (importer_source_collapse_streak) == 2'`, "
+    "and its WARN `Skipped the stale cleanup` names both counts.",
+    "sum(max by (source) (importer_source_collapse_streak) == bool 2)",
+    ">",
+    0,
+    stream_name="importer_source_collapse_streak",
+    period_minutes=15,
+    frequency_minutes=30,
     silence_minutes=24 * 60,
 )
 

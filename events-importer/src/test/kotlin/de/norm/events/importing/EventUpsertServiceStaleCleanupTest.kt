@@ -489,10 +489,198 @@ class EventUpsertServiceStaleCleanupTest {
         @Test
         fun `an empty scrape deletes nothing, even for a whole programme`() =
             runTest {
-                service.upsertAndCleanup(emptyList(), venueId, venueSlug, eventSourceId, staleCleanup = StaleCleanup.OPEN_ENDED)
+                coEvery { eventRepository.findByEventSourceIdAndEventDateGreaterThanEqual(eventSourceId, tomorrow) } returns emptyFlow()
+
+                val outcome = service.upsertAndCleanup(emptyList(), venueId, venueSlug, eventSourceId, staleCleanup = StaleCleanup.OPEN_ENDED)
+
+                coVerify(exactly = 0) { eventRepository.deleteByIdIn(any()) }
+                outcome.collapse shouldBe null
+            }
+    }
+
+    /** A scrape whose cleanup would delete more than half of the 20+ rows held in its window skips it until its third run in a row (#5934). */
+    @Nested
+    inner class Collapse {
+        private val held = (1..105).map { existingEvent(id = it.toLong(), eventDate = today.plusDays(it.toLong()), sourceId = "src:$it") }
+
+        /** The first [count] held rows, as the scrape lists them. */
+        private fun listing(count: Int) = held.take(count).map { scrapedEvent(title = it.title, eventDate = it.eventDate, sourceId = it.sourceId) }
+
+        private fun holdAll(rows: List<EventEntity> = held) {
+            coEvery { eventRepository.findByEventSourceIdAndEventDateGreaterThanEqual(eventSourceId, tomorrow) } returns rows.asFlow()
+            coEvery { eventRepository.countByEventSourceIdAndEventDateGreaterThanEqual(eventSourceId, tomorrow) } returns rows.size.toLong()
+        }
+
+        private suspend fun importWholeProgramme(
+            scraped: List<ScrapedEvent>,
+            collapseStreak: Int,
+            staleCleanup: StaleCleanup = StaleCleanup.OPEN_ENDED
+        ) = service.upsertAndCleanup(scraped, venueId, venueSlug, eventSourceId, staleCleanup = staleCleanup, collapseStreak = collapseStreak)
+
+        @Test
+        fun `9 listed of 105 held skips the cleanup and still upserts the 9`() =
+            runTest {
+                holdAll()
+
+                val outcome = importWholeProgramme(listing(9), collapseStreak = 0)
+
+                coVerify(exactly = 0) { eventRepository.deleteByIdIn(any()) }
+                outcome.collapse shouldBe ScrapeCollapse(stale = 96, held = 105, streak = 1)
+                outcome.total shouldBe 9
+            }
+
+        @Test
+        fun `60 items under new source ids against 105 held is a collapse`() =
+            runTest {
+                holdAll()
+                // A parser that reads the page's teasers as events: each a new sourceId, none a held row's title.
+                val teasers = (1..60).map { scrapedEvent(title = "Teaser $it", eventDate = today.plusDays(it.toLong()), sourceId = "src:teaser-$it") }
+
+                val outcome = importWholeProgramme(teasers, collapseStreak = 0)
+
+                coVerify(exactly = 0) { eventRepository.deleteByIdIn(any()) }
+                outcome.collapse shouldBe ScrapeCollapse(stale = 105, held = 105, streak = 1)
+            }
+
+        @Test
+        fun `a re-key with unchanged titles is not a collapse`() =
+            runTest {
+                holdAll()
+                val rekeyed = held.map { scrapedEvent(title = it.title, eventDate = it.eventDate, sourceId = "src:new-${it.id}") }
+
+                val outcome = importWholeProgramme(rekeyed, collapseStreak = 0)
+
+                coVerify(exactly = 0) { eventRepository.deleteByIdIn(any()) }
+                outcome.collapse shouldBe null
+            }
+
+        @Test
+        fun `a re-key that renames every title is a collapse`() =
+            runTest {
+                holdAll()
+                val renamed = held.map { scrapedEvent(title = "Renamed ${it.id}", eventDate = it.eventDate, sourceId = "src:new-${it.id}") }
+
+                val outcome = importWholeProgramme(renamed, collapseStreak = 0)
+
+                coVerify(exactly = 0) { eventRepository.deleteByIdIn(any()) }
+                outcome.collapse shouldBe ScrapeCollapse(stale = 105, held = 105, streak = 1)
+            }
+
+        @Test
+        fun `the second collapse in a row still skips the cleanup`() =
+            runTest {
+                holdAll()
+
+                val outcome = importWholeProgramme(listing(9), collapseStreak = 1)
+
+                coVerify(exactly = 0) { eventRepository.deleteByIdIn(any()) }
+                outcome.collapse?.streak shouldBe 2
+                outcome.collapse?.accepted shouldBe false
+            }
+
+        @Test
+        fun `the third collapse in a row accepts the lower count and runs the cleanup`() =
+            runTest {
+                holdAll()
+
+                val outcome = importWholeProgramme(listing(9), collapseStreak = 2)
+
+                coVerify { eventRepository.deleteByIdIn(match { it.size == 96 && 1L !in it && 105L in it }) }
+                outcome.collapse?.streak shouldBe 3
+                outcome.collapse?.accepted shouldBe true
+            }
+
+        @Test
+        fun `a scrape listing half of the rows held is not a collapse`() =
+            runTest {
+                val rows = held.take(40)
+                holdAll(rows)
+
+                val outcome = importWholeProgramme(listing(20), collapseStreak = 2)
+
+                coVerify { eventRepository.deleteByIdIn(match { it.size == 20 }) }
+                outcome.collapse shouldBe null
+            }
+
+        @Test
+        fun `a source holding fewer than 20 rows never collapses`() =
+            runTest {
+                val rows = held.take(19)
+                holdAll(rows)
+
+                val outcome = importWholeProgramme(listing(1), collapseStreak = 0)
+
+                coVerify { eventRepository.deleteByIdIn(match { it.size == 18 }) }
+                outcome.collapse shouldBe null
+            }
+
+        @Test
+        fun `an empty scrape of a source holding 105 rows is a collapse and deletes nothing`() =
+            runTest {
+                holdAll()
+
+                val outcome = importWholeProgramme(emptyList(), collapseStreak = 5)
+
+                coVerify(exactly = 0) { eventRepository.deleteByIdIn(any()) }
+                coVerify(exactly = 0) { eventRepository.findByEventSourceIdAndEventDateGreaterThanEqual(any(), any()) }
+                outcome.collapse shouldBe ScrapeCollapse(stale = 105, held = 105, streak = 6, scrapedNothing = true)
+                outcome.collapse?.cleaned shouldBe false
+            }
+
+        @Test
+        fun `an incomplete scrape is never judged`() =
+            runTest {
+                holdAll()
+
+                val outcome = importWholeProgramme(listing(9), collapseStreak = 2, staleCleanup = StaleCleanup.SKIPPED)
 
                 coVerify(exactly = 0) { eventRepository.findByEventSourceIdAndEventDateGreaterThanEqual(any(), any()) }
                 coVerify(exactly = 0) { eventRepository.deleteByIdIn(any()) }
+                outcome.collapse shouldBe null
+            }
+
+        @Test
+        fun `an empty incomplete scrape is never judged`() =
+            runTest {
+                val outcome = importWholeProgramme(emptyList(), collapseStreak = 0, staleCleanup = StaleCleanup.SKIPPED)
+
+                coVerify(exactly = 0) { eventRepository.countByEventSourceIdAndEventDateGreaterThanEqual(any(), any()) }
+                outcome.collapse shouldBe null
+            }
+
+        @Test
+        fun `a windowed scrape is judged against the rows in its own date range`() =
+            runTest {
+                // The listing covers the first month; the rows beyond it are outside the cleanup's reach and the count.
+                val lastListed = held[29].eventDate
+                coEvery {
+                    eventRepository.findByEventSourceIdAndEventDateBetween(eventSourceId, tomorrow, lastListed)
+                } returns held.take(30).asFlow()
+
+                val outcome = importWholeProgramme(listing(30).filterIndexed { i, _ -> i % 2 == 0 || i == 29 }, 0, StaleCleanup.WINDOWED)
+
+                outcome.collapse shouldBe null
+            }
+
+        @Test
+        fun `rows spared because their own page failed are not stale`() =
+            runTest {
+                val rows = held.take(40)
+                holdAll(rows)
+                val spared = rows.drop(5).take(20).mapTo(mutableSetOf()) { it.sourceId }
+
+                val outcome =
+                    service.upsertAndCleanup(
+                        listing(5),
+                        venueId,
+                        venueSlug,
+                        eventSourceId,
+                        staleCleanup = StaleCleanup.OPEN_ENDED,
+                        spared = spared,
+                        collapseStreak = 0
+                    )
+
+                outcome.collapse shouldBe null
             }
     }
 

@@ -799,6 +799,8 @@ CREATE TABLE events.event_source (
     translation_licence text,
     last_failure_reason text,
     role text DEFAULT 'MAIN'::text NOT NULL,
+    collapse_streak integer,
+    CONSTRAINT event_source_collapse_streak_check CHECK ((collapse_streak >= 0)),
     CONSTRAINT event_source_description_licence_valid CHECK (((description_licence IS NULL) OR (description_licence = ANY (ARRAY['PERMITTED'::text, 'PROHIBITED'::text, 'UNCLEAR'::text])))),
     CONSTRAINT event_source_image_licence_valid CHECK (((image_licence IS NULL) OR (image_licence = ANY (ARRAY['PERMITTED'::text, 'PROHIBITED'::text, 'UNCLEAR'::text])))),
     CONSTRAINT event_source_role_check CHECK ((role = ANY (ARRAY['MAIN'::text, 'ENRICHMENT'::text]))),

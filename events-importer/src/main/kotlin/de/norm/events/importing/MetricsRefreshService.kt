@@ -132,6 +132,8 @@ class MetricsRefreshService(
                 metrics.publishFutureEvents(source.slug, row?.futureEvents ?: 0L)
                 // No count yet publishes nothing: a zero is a false reading for `ej-source-scrapes-nothing`.
                 source.lastEventCount?.let { metrics.publishLastEventCount(source.slug, it.toLong()) }
+                // A source no run has judged yet reads 0, the value the column's NULL means (#5934).
+                metrics.publishCollapseStreak(source.slug, (source.collapseStreak ?: 0).toLong())
                 val quietSince = row?.newestEventDate ?: source.createdAt?.atZone(clock.zone)?.toLocalDate() ?: today
                 metrics.publishDaysSinceFutureEvent(
                     source.slug,

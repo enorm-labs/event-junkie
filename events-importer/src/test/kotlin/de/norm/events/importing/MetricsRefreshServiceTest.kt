@@ -121,7 +121,8 @@ class MetricsRefreshServiceTest {
         lastSuccessAt: Instant? = null,
         id: Long = 1L,
         createdAt: Instant? = null,
-        lastEventCount: Int? = null
+        lastEventCount: Int? = null,
+        collapseStreak: Int? = null
     ) = EventSourceEntity(
         id = id,
         venueId = 1L,
@@ -133,7 +134,8 @@ class MetricsRefreshServiceTest {
         lastImportAt = lastImportAt,
         lastSuccessAt = lastSuccessAt,
         createdAt = createdAt,
-        lastEventCount = lastEventCount
+        lastEventCount = lastEventCount,
+        collapseStreak = collapseStreak
     )
 
     private fun daysSince(source: String): Double =
@@ -521,6 +523,29 @@ class MetricsRefreshServiceTest {
                 .gauge()
                 .shouldNotBeNull()
         }
+
+    // `ej-source-collapsed` reads the streak from the row, so a source no run has judged reads 0, not an absence (#5934).
+    @Test
+    fun `a source publishes its collapse streak, and one never judged publishes zero`() =
+        runTest {
+            coEvery { eventSourceRepository.findByEnabledTrue() } returns
+                listOf(
+                    source("collapsing", ImportStatus.SUCCESS, id = 1L, collapseStreak = 2),
+                    source("never-judged", ImportStatus.SUCCESS, id = 2L, collapseStreak = null)
+                ).asFlow()
+
+            service.refreshGauges()
+
+            collapseStreak("collapsing") shouldBe 2.0
+            collapseStreak("never-judged") shouldBe 0.0
+        }
+
+    private fun collapseStreak(source: String): Double =
+        registry
+            .find(ImporterMetrics.SOURCE_COLLAPSE_STREAK)
+            .tag("source", source)
+            .gauge()!!
+            .value()
 
     private fun lastEventCount(source: String): Double =
         registry

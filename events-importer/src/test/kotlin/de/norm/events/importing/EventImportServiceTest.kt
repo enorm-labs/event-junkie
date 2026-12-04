@@ -1,5 +1,9 @@
 package de.norm.events.importing
 
+import ch.qos.logback.classic.Level
+import ch.qos.logback.classic.Logger
+import ch.qos.logback.classic.spi.ILoggingEvent
+import ch.qos.logback.core.read.ListAppender
 import de.norm.events.artist.ArtistEntity
 import de.norm.events.artist.ArtistRepository
 import de.norm.events.event.ArtistRole
@@ -48,6 +52,7 @@ import kotlinx.coroutines.yield
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
+import org.slf4j.LoggerFactory
 import org.springframework.dao.OptimisticLockingFailureException
 import org.springframework.transaction.reactive.TransactionalOperator
 import reactor.core.publisher.Flux
@@ -147,6 +152,7 @@ class EventImportServiceTest {
         etag: String? = null,
         lastModified: String? = null,
         lastEventCount: Int? = null,
+        collapseStreak: Int? = null,
         // A persisted source always carries a version (NOT NULL DEFAULT 0), and the claim is gated on it.
         version: Long? = 0L
     ) = EventSourceEntity(
@@ -160,6 +166,7 @@ class EventImportServiceTest {
         etag = etag,
         lastModified = lastModified,
         lastEventCount = lastEventCount,
+        collapseStreak = collapseStreak,
         version = version
     )
 
@@ -1484,6 +1491,136 @@ class EventImportServiceTest {
                 maxObserved.get() shouldBeLessThanOrEqual maxConcurrency
                 // ...and the bound was actually reached, proving the two paths shared one permit pool.
                 maxObserved.get() shouldBe maxConcurrency
+            }
+    }
+
+    /** The collapse guard's streak, counter and log line (#5934); the judgement itself is [EventUpsertServiceStaleCleanupTest]'s. */
+    @Nested
+    inner class CollapseStreak {
+        private val today = LocalDate.of(2026, 6, 15)
+
+        /** 30 rows held in the window, of which the scrape lists [listed]. */
+        private fun scrapeListing(
+            src: EventSourceEntity,
+            listed: Int
+        ) {
+            val held =
+                (1..30).map {
+                    EventEntity(
+                        id = it.toLong(),
+                        venueId = 10L,
+                        title = "Held $it",
+                        slug = "held-$it",
+                        eventDate = today,
+                        sourceId = "cassiopeia:$it",
+                        eventSourceId = 1L
+                    )
+                }
+            coEvery { eventRepository.findByEventSourceIdAndEventDateBetween(any(), any(), any()) } returns held.asFlow()
+            coEvery { cassiopeiaImporter.importEvents(src.url, any(), any()) } returns
+                ImportResult.Success(
+                    events = held.take(listed).map { scrapedEvent(title = it.title, sourceId = it.sourceId) },
+                    etag = null,
+                    lastModified = null
+                )
+        }
+
+        private suspend fun captureLogs(block: suspend () -> Unit): List<ILoggingEvent> {
+            val log = LoggerFactory.getLogger(EventImportService::class.java) as Logger
+            val appender = ListAppender<ILoggingEvent>().apply { start() }
+            log.addAppender(appender)
+            try {
+                block()
+            } finally {
+                log.detachAppender(appender)
+                appender.stop()
+            }
+            return appender.list.toList()
+        }
+
+        private fun collapses(slug: String) =
+            registry
+                .find("importer.source.collapses")
+                .tag("source", slug)
+                .counter()
+                ?.count()
+
+        @Test
+        fun `a collapsed run keeps the rows, counts the collapse, writes the streak and logs a WARN with the slug and both counts`() =
+            runTest {
+                val src = source(slug = "uber-arena")
+                scrapeListing(src, listed = 9)
+
+                val logs = captureLogs { service.importFromSource(src) }
+
+                coVerify(exactly = 0) { eventRepository.deleteByIdIn(any()) }
+                coVerify { eventSourceRepository.save(match { it.status == ImportStatus.SUCCESS.name && it.collapseStreak == 1 }) }
+                collapses("uber-arena") shouldBe 1.0
+                val warn = logs.single { it.level == Level.WARN }
+                warn.formattedMessage shouldBe
+                    "Skipped the stale cleanup for 'uber-arena', collapse 1 in a row: 21 of the 30 upcoming event(s) held are no longer listed"
+            }
+
+        @Test
+        fun `the third collapse in a row runs the cleanup and logs the acceptance at INFO`() =
+            runTest {
+                val src = source(slug = "uber-arena", collapseStreak = 2)
+                scrapeListing(src, listed = 9)
+
+                val logs = captureLogs { service.importFromSource(src) }
+
+                coVerify { eventRepository.deleteByIdIn(match { it.size == 21 }) }
+                coVerify { eventSourceRepository.save(match { it.collapseStreak == 3 }) }
+                logs.none { it.level == Level.WARN } shouldBe true
+                logs.single { it.formattedMessage.startsWith("Accepted the collapse of 'uber-arena' after 3 runs in a row") }.level shouldBe Level.INFO
+            }
+
+        @Test
+        fun `a normal run resets the streak to 0 and counts nothing`() =
+            runTest {
+                val src = source(slug = "uber-arena", collapseStreak = 2)
+                scrapeListing(src, listed = 30)
+
+                service.importFromSource(src)
+
+                coVerify { eventSourceRepository.save(match { it.status == ImportStatus.SUCCESS.name && it.collapseStreak == 0 }) }
+                collapses("uber-arena") shouldBe null
+            }
+
+        @Test
+        fun `an incomplete scrape leaves the streak and deletes nothing`() =
+            runTest {
+                val src = source(slug = "uber-arena", collapseStreak = 2)
+                scrapeListing(src, listed = 9)
+                coEvery { cassiopeiaImporter.importEvents(src.url, any(), any()) } returns
+                    ImportResult.Success(events = listOf(scrapedEvent()), etag = null, lastModified = null, complete = false)
+
+                service.importFromSource(src)
+
+                coVerify(exactly = 0) { eventRepository.deleteByIdIn(any()) }
+                coVerify { eventSourceRepository.save(match { it.status == ImportStatus.SUCCESS.name && it.collapseStreak == 2 }) }
+            }
+
+        @Test
+        fun `a 304 carries the streak forward`() =
+            runTest {
+                val src = source(slug = "uber-arena", etag = "\"e\"", collapseStreak = 2)
+                coEvery { cassiopeiaImporter.importEvents(any(), any(), any()) } returns ImportResult.NotModified
+
+                service.importFromSource(src)
+
+                coVerify { eventSourceRepository.save(match { it.status == ImportStatus.SUCCESS.name && it.collapseStreak == 2 }) }
+            }
+
+        @Test
+        fun `a failed run leaves the streak`() =
+            runTest {
+                val src = source(slug = "uber-arena", collapseStreak = 1)
+                coEvery { cassiopeiaImporter.importEvents(any(), any(), any()) } throws HttpFetchException(503, src.url)
+
+                service.importFromSource(src)
+
+                coVerify { eventSourceRepository.save(match { it.status == ImportStatus.FAILED.name && it.collapseStreak == 1 }) }
             }
     }
 }
