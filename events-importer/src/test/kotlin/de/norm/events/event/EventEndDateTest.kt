@@ -4,7 +4,9 @@ import de.norm.events.BaseControllerTest
 import de.norm.events.venue.VenueRequestFixtures
 import de.norm.events.venue.VenueResponse
 import io.kotest.matchers.shouldBe
+import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Test
+import org.springframework.r2dbc.core.await
 import org.springframework.test.web.reactive.server.expectBody
 import tools.jackson.databind.node.ObjectNode
 import java.time.LocalDate
@@ -40,6 +42,30 @@ class EventEndDateTest : BaseControllerTest() {
             .exchange()
             .expectStatus()
             .isBadRequest
+    }
+
+    @Test
+    fun `PUT refuses a start after the stored end time on the same day, and a new end date moves the end`() {
+        val request = EventRequestFixtures.create(venueId = createVenue("Night Square").id, sourceId = "manual:night-square:night")
+        val night = request.asJsonObject().put("eventDate", "2027-11-23").put("startTime", "20:00")
+        val created = send("POST", "/api/admin/events", night.deepCopy().put("endDate", "2027-11-23"), expected = 201)
+        runBlocking {
+            databaseClient
+                .sql("UPDATE events.event SET end_time = TIME '23:00' WHERE id = :id")
+                .bind("id", created.id)
+                .await()
+        }
+
+        webTestClient
+            .put()
+            .uri("/api/admin/events/${created.id}")
+            .bodyValue(night.deepCopy().put("startTime", "23:30").toString())
+            .header("Content-Type", "application/json")
+            .exchange()
+            .expectStatus()
+            .isBadRequest
+        send("PUT", "/api/admin/events/${created.id}", night.deepCopy().put("startTime", "23:30").put("endDate", "2027-11-24")).endDate shouldBe
+            LocalDate.of(2027, 11, 24)
     }
 
     private fun createVenue(name: String): VenueResponse =

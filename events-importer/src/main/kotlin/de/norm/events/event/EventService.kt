@@ -207,6 +207,7 @@ class EventService(
                 .let { if (request.festivalId == null) it.copy(festivalId = existing.festivalId) else it }
                 .withRelocationFrom(request, storedStatus = existing.status)
                 .withEndFrom(request)
+        updated.requireEndTimeNotBeforeStart()
         val pinned = eventPinService.editedFields(id, existing, updated, request)
         val saved = eventRepository.save(updated.copy(pinnedFields = (existing.pinnedFields + pinned.map { it.key }).distinct()))
         // A hand edit moves the page as an import does, so the page says so either way (#2725).

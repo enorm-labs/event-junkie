@@ -191,6 +191,7 @@ CREATE TABLE events.event (
     CONSTRAINT event_description_alt_origin_valid CHECK (((description_alt_origin IS NULL) OR (description_alt_origin = ANY (ARRAY['PUBLISHER'::text, 'MACHINE'::text])))),
     CONSTRAINT event_description_language_valid CHECK (((description_language IS NULL) OR (description_language = ANY (ARRAY['de'::text, 'en'::text, 'und'::text])))),
     CONSTRAINT event_end_after_start CHECK (((end_date IS NULL) OR (end_date >= event_date))),
+    CONSTRAINT event_end_time_after_start CHECK (((end_date IS NULL) OR (end_date > event_date) OR (end_time IS NULL) OR (start_time IS NULL) OR (end_time >= start_time))),
     CONSTRAINT event_end_time_has_date CHECK (((end_time IS NULL) OR (end_date IS NOT NULL))),
     CONSTRAINT event_spoken_languages_valid CHECK (((spoken_languages IS NULL) OR ((cardinality(spoken_languages) > 0) AND (spoken_languages <@ ARRAY['de'::text, 'en'::text, 'fr'::text, 'es'::text, 'it'::text, 'tr'::text, 'ru'::text, 'pl'::text])))),
     CONSTRAINT event_subtitle_language_valid CHECK (((subtitle_language IS NULL) OR (subtitle_language = ANY (ARRAY['de'::text, 'en'::text, 'fr'::text, 'es'::text, 'it'::text, 'tr'::text, 'ru'::text, 'pl'::text]))))
