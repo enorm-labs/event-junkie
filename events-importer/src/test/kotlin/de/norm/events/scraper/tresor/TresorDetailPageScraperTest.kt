@@ -115,6 +115,28 @@ class TresorDetailPageScraperTest {
         klubnacht.description.shouldNotBeNull() shouldNotContain "self-service lockers"
     }
 
+    // #5972: most pages carry no underscore rule; the policy then starts at its own heading.
+    @Test
+    fun `cuts the policy at its heading when a page has no underscore rule`() {
+        val playhaus = scrape("tresor-detail-no-rule.html", "20261209-tresor-new-faces-hosted-by-playhaus").shouldNotBeNull()
+        playhaus.description.shouldNotBeNull() shouldStartWith "Tresor New Faces hosted by Playhaus\nPlayhaus is a quality-driven project"
+        playhaus.description.shouldNotBeNull() shouldNotContain "Ticket Policy"
+        playhaus.description.shouldNotBeNull() shouldNotContain "Guest Information"
+        playhaus.description.shouldNotBeNull() shouldNotContain "lockers"
+    }
+
+    // Event 16316: the page holds only the standing policy, so the night has no description of its own.
+    @Test
+    fun `stores no description when a page has only the policy`() {
+        scrape("tresor-detail-policy-only.html", "20270106-tresor-new-faces-hosted-by-tresor").shouldNotBeNull().description.shouldBeNull()
+    }
+
+    @Test
+    fun `still reads the RA ticket link from the policy it cuts`() {
+        scrape("tresor-detail-policy-only.html", "20270106-tresor-new-faces-hosted-by-tresor").shouldNotBeNull().ticketUrl shouldBe
+            "https://ra.co/events/2597847"
+    }
+
     @Test
     fun `reads a genuine event blurb`() {
         val aquabahn = scrape("tresor-detail-blurb.html", "20260807-tresor-aquabahn-x-mechatronica")

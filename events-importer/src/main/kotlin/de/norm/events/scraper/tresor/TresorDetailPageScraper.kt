@@ -19,6 +19,7 @@ import de.norm.events.scraper.textAt
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
+import org.jsoup.nodes.Node
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
@@ -153,13 +154,17 @@ class TresorDetailPageScraper {
             ?.let(::cleanEventTitle)
 
     /**
-     * The event's own blurb: the `.main-text` lines above the underscore rule. Everything below is
-     * the standing guest and ticket policy, identical on every night — storing it would put the
-     * same several screens of prose on all 30 events.
+     * The event's own blurb: the `.main-text` lines above the standing guest and ticket policy,
+     * which is identical on every night — storing it would put the same several screens of prose
+     * on all 30 events. The policy starts at an underscore rule or, on pages without one, at its
+     * own `Ticket Policy` or `Guest Information` heading. A page with only the policy has no blurb
+     * (#5972).
      */
     private fun parseDescription(content: Element): String? =
         content
             .selectFirst(".main-text")
+            ?.clone()
+            ?.apply { withoutPolicySections() }
             ?.wholeText()
             ?.split(POLICY_RULE)
             ?.firstOrNull()
@@ -168,6 +173,13 @@ class TresorDetailPageScraper {
             ?.filter { it.isNotBlank() }
             ?.joinToString("\n")
             ?.takeIf { it.isNotBlank() }
+
+    /** Removes the first policy heading and everything after it, at the level of [this] element's children. */
+    private fun Element.withoutPolicySections() {
+        val heading = select(":scope :is(h2, h3)").firstOrNull { POLICY_HEADING.matches(it.text().trim()) } ?: return
+        val top: Node = generateSequence(heading) { it.parent() }.first { it.parent() == this }
+        generateSequence(top) { it.nextSibling() }.toList().forEach { it.remove() }
+    }
 
     /**
      * The night's Resident Advisor event, linked as "Tickets via RA" in the policy text below the
@@ -201,6 +213,9 @@ class TresorDetailPageScraper {
 
         /** The underscore rule separating the event's blurb from the standing policy text. */
         val POLICY_RULE = Regex("""_{5,}""")
+
+        /** The headings the standing policy text opens with, where a page has no [POLICY_RULE]. */
+        val POLICY_HEADING = Regex("""(?:Ticket Policy|Guest Information):?""", RegexOption.IGNORE_CASE)
 
         /** A `.lineup-subtitle` that bills a live set: `LIVE`, `LIVE Hybrid`. */
         val LIVE_SUBTITLE = Regex("""live(?:\s+(?:set|hybrid))?""", RegexOption.IGNORE_CASE)
