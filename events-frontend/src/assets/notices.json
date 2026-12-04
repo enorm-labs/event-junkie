@@ -1501,7 +1501,7 @@
         },
         {
           "name": "@rolldown/pluginutils",
-          "version": "1.0.1",
+          "version": "1.1.1",
           "url": "https://github.com/rolldown/plugins",
           "ecosystem": "frontend"
         },
@@ -1825,7 +1825,7 @@
         },
         {
           "name": "muggle-string",
-          "version": "0.4.1",
+          "version": "1.0.6",
           "url": "https://github.com/johnsoncodehk/muggle-string",
           "ecosystem": "frontend"
         },
@@ -2047,7 +2047,7 @@
         },
         {
           "name": "vue-router",
-          "version": "5.5.1",
+          "version": "5.6.0",
           "url": "https://github.com/vuejs/router",
           "ecosystem": "frontend"
         },
