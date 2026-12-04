@@ -9,7 +9,7 @@ import SectionLabel from '@/components/SectionLabel.vue'
 import type { EventDetail } from '@/api/types'
 import { hasStarted, isPastEvent } from '@/lib/format'
 import { runningOrder, setStates, slotRows, type RunningOrderSet } from '@/lib/runningOrder'
-import { CARD_LIST_CLASS, cn, UNDERLINED_LINK_CLASS } from '@/lib/utils'
+import { CARD_LIST_CLASS, UNDERLINED_LINK_CLASS } from '@/lib/utils'
 import { useFormat } from '@/composables/useFormat'
 
 const props = defineProps<{ event: EventDetail }>()
@@ -28,6 +28,19 @@ const lineup = computed(() =>
  * all-DJ night keeps its tags: `DJ` says the acts play records, not live.
  */
 const showRoles = computed(() => lineup.value.some((entry) => entry.role !== 'HEADLINER'))
+
+/**
+ * The role label an act shows, or null. Two or more headliners are a co-bill, so their "Headliner" says nothing the
+ * list does not, and only the other roles keep a label (event 16917, #5975).
+ */
+const coBilled = computed(
+  () => lineup.value.filter((entry) => entry.role === 'HEADLINER').length > 1,
+)
+
+function shownRole(role: string | undefined): string | null {
+  if (!showRoles.value || !role || (role === 'HEADLINER' && coBilled.value)) return null
+  return enumLabel('events.role', role)
+}
 
 // Floors and set times where the venue published a running order (#2002); null for the rest.
 const floors = computed(() => runningOrder(lineup.value))
@@ -104,19 +117,6 @@ function setTimeLabel(set: RunningOrderSet): string {
 }
 
 /**
- * Whether the headliners print larger than the rest, as on a festival poster. Only a lineup that
- * mixes headliners with other roles has a billing to show; a co-bill or an all-DJ night stays level.
- */
-const billed = computed(
-  () => showRoles.value && lineup.value.some((entry) => entry.role === 'HEADLINER'),
-)
-
-function lineupNameClass(role: string | undefined): string {
-  if (!billed.value) return 'text-card-title'
-  return role === 'HEADLINER' ? 'text-lede' : 'text-body'
-}
-
-/**
  * A backend enum's label, falling back to the raw value: `ArtistRole` lives in `events-core` and
  * can gain a value in a release that ships first. `HEADLINER` is poor; `events.role.HEADLINER` is
  * a bug report.
@@ -159,8 +159,8 @@ function enumLabel(namespace: string, value: string): string {
           >
             <LineupActs :entries="set.entries" />
           </span>
-          <span v-if="showRoles && set.entry.role" class="shrink-0 text-meta text-muted-foreground">
-            {{ enumLabel('events.role', set.entry.role) }}
+          <span v-if="shownRole(set.entry.role)" class="shrink-0 text-meta text-muted-foreground">
+            {{ shownRole(set.entry.role) }}
           </span>
         </li>
       </ul>
@@ -175,14 +175,14 @@ function enumLabel(namespace: string, value: string): string {
         :key="row[0]!.artist?.slug ?? row[0]!.artist?.name"
         class="flex items-baseline justify-between gap-3 py-3"
       >
-        <span :class="cn(lineupNameClass(row[0]!.role), 'min-w-0 font-medium')">
+        <span class="min-w-0 text-card-title font-medium">
           <LineupActs :entries="row" />
         </span>
         <div class="flex shrink-0 items-center gap-2 text-meta text-muted-foreground">
           <span v-if="row[0]!.stage">{{ row[0]!.stage }}</span>
-          <span v-if="row[0]!.stage && showRoles && row[0]!.role" aria-hidden="true">·</span>
-          <span v-if="showRoles && row[0]!.role">
-            {{ enumLabel('events.role', row[0]!.role) }}
+          <span v-if="row[0]!.stage && shownRole(row[0]!.role)" aria-hidden="true">·</span>
+          <span v-if="shownRole(row[0]!.role)">
+            {{ shownRole(row[0]!.role) }}
           </span>
         </div>
       </li>

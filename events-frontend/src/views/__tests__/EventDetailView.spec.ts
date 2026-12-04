@@ -458,6 +458,38 @@ describe('EventDetailView', () => {
     })
   })
 
+  // #5975 — a co-bill's "Headliner" says nothing; the DJ beside it keeps its label (event 16917).
+  it('drops the Headliner label of a co-bill and keeps the DJ label beside it', async () => {
+    const view = await mountEvent({
+      ...night,
+      lineup: [
+        { artist: { name: 'Hotaru' }, role: 'HEADLINER', billingOrder: 0 },
+        { artist: { name: 'Mirco Magnani' }, role: 'HEADLINER', billingOrder: 1 },
+        { artist: { name: 'Jurassique Parque' }, role: 'DJ', billingOrder: 2 },
+      ],
+    })
+
+    const rows = view.findAll('li').filter((li) => /Hotaru|Magnani|Jurassique/.test(li.text()))
+    expect(rows.map((li) => li.text().includes('Headliner'))).toEqual([false, false, false])
+    expect(rows[2]!.text()).toContain('DJ')
+  })
+
+  it('keeps the Headliner label of a single headliner above its support', async () => {
+    const view = await mountEvent({
+      ...night,
+      lineup: [
+        { artist: { name: 'Main Act' }, role: 'HEADLINER', billingOrder: 0 },
+        { artist: { name: 'Opener Band' }, role: 'SUPPORT', billingOrder: 1 },
+      ],
+    })
+
+    const rows = view.findAll('li').filter((li) => /Main Act|Opener Band/.test(li.text()))
+    expect(rows[0]!.text()).toContain('Headliner')
+    expect(rows[1]!.text()).toContain('Support')
+    // Every act prints at one size, the headliner included.
+    expect(rows.map((li) => li.find('span').classes('text-card-title'))).toEqual([true, true])
+  })
+
   // #5745 — a b2b slot is one row, each DJ with its own link.
   it('prints the DJs of a b2b slot on one row in the plain lineup', async () => {
     const view = await mountEvent({
