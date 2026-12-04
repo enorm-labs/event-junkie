@@ -31,8 +31,9 @@ import java.time.format.DateTimeFormatter
  * Pure HTML parser for the `/events/all` listing both Berlin AEG venues render — Uber Arena and
  * the Uber Eats Music Hall, one Carbonhouse tenant.
  *
- * Each venue publishes its whole programme server-side and unpaginated as `div[data-category]`
- * rows; the month buttons filter client-side. A row carries the platform's category, a
+ * Each venue publishes its programme server-side as `div[data-category]` rows: the music hall all
+ * of it on one page, the arena one month per page ([AbstractAegVenueImporter.nextOverviewPage]).
+ * This parser reads one page either way. A row carries the platform's category, a
  * `.m-date__*` span group (day, month, year and an `HH:mm Uhr` start), a title heading, an
  * optional `ab NN,NN €` from-price, a thumbnail, and a detail link.
  *
