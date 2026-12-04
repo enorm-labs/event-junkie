@@ -1,5 +1,5 @@
 {
-  "componentCount": 381,
+  "componentCount": 380,
   "licenses": [
     {
       "license": "Apache-2.0",
@@ -1927,7 +1927,7 @@
         },
         {
           "name": "postcss",
-          "version": "8.5.32",
+          "version": "8.5.34",
           "url": "https://github.com/postcss/postcss",
           "ecosystem": "frontend"
         },
@@ -1963,7 +1963,7 @@
         },
         {
           "name": "reka-ui",
-          "version": "2.11.0",
+          "version": "2.12.0",
           "url": "https://github.com/unovue/reka-ui",
           "ecosystem": "frontend"
         },
@@ -1971,12 +1971,6 @@
           "name": "require-from-string",
           "version": "2.0.2",
           "url": "https://github.com/floatdrop/require-from-string",
-          "ecosystem": "frontend"
-        },
-        {
-          "name": "resolve-protobuf-schema",
-          "version": "2.1.0",
-          "url": "https://github.com/mafintosh/resolve-protobuf-schema",
           "ecosystem": "frontend"
         },
         {
@@ -1999,13 +1993,13 @@
         },
         {
           "name": "temporal-polyfill",
-          "version": "1.0.8",
+          "version": "1.0.9",
           "url": "https://github.com/fullcalendar/temporal-polyfill",
           "ecosystem": "frontend"
         },
         {
           "name": "temporal-utils",
-          "version": "1.0.4",
+          "version": "1.0.5",
           "url": "https://github.com/fullcalendar/temporal-polyfill",
           "ecosystem": "frontend"
         },
@@ -2107,7 +2101,7 @@
         },
         {
           "name": "maplibre-gl",
-          "version": "6.19.0",
+          "version": "6.20.0",
           "url": "https://github.com/maplibre/maplibre-gl-js",
           "ecosystem": "frontend"
         },
@@ -2131,7 +2125,7 @@
         },
         {
           "name": "pbf",
-          "version": "5.1.2",
+          "version": "5.2.1",
           "url": "https://github.com/mapbox/pbf",
           "ecosystem": "frontend"
         },
@@ -2155,7 +2149,7 @@
       "components": [
         {
           "name": "@lucide/vue",
-          "version": "1.81.0",
+          "version": "1.85.0",
           "url": "https://github.com/lucide-icons/lucide",
           "ecosystem": "frontend"
         },
@@ -2167,13 +2161,13 @@
         },
         {
           "name": "@maplibre/geojson-vt",
-          "version": "6.3.3",
+          "version": "7.0.1",
           "url": "https://github.com/maplibre/geojson-vt",
           "ecosystem": "frontend"
         },
         {
           "name": "@maplibre/maplibre-gl-style-spec",
-          "version": "26.8.0",
+          "version": "26.11.0",
           "url": "https://github.com/maplibre/maplibre-style-spec",
           "ecosystem": "frontend"
         },
@@ -2497,7 +2491,7 @@
         },
         {
           "name": "simple-icons",
-          "version": "16.38.1",
+          "version": "16.39.0",
           "url": "https://github.com/simple-icons/simple-icons",
           "ecosystem": "frontend"
         }
