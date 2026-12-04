@@ -72,10 +72,13 @@ private val KNOWN_SINGLE_ACTS: Set<String> =
         "frost, pisse & elend",
         // A Warsaw band Morphine Raum bills as `Mitch & Mitch con il loro Gruppo Etereofonico` (#3565).
         "mitch & mitch",
+        // A duo Morphine Raum bills as `Fat Cat and Drunk Mouse – Live Recording` (event 16783).
+        "fat cat & drunk mouse",
         // Duos BKA Theater bills as the act before the colon, beside two-act headings like `Tim Becker & Zauberer Umeno` (#3584).
         "simon & jan",
         "jacky & mahoni",
         "evers & eichhorn",
+        "kaiser & plain",
         // Jazz duos A-Trane bills by first names: Shuteen Erdenebaatar and Nils Kugelmann (event 12321), the brothers Zohar and Adam Cabo.
         "shuteen & nils",
         "zohar & adam",

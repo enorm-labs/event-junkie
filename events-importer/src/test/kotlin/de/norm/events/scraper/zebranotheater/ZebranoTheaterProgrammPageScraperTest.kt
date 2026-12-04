@@ -110,6 +110,23 @@ class ZebranoTheaterProgrammPageScraperTest {
     }
 
     @Test
+    fun `bills the cast a subtitle brackets over a series head, and the guest as support (event 16745)`() {
+        val billing =
+            """<span style="font-weight: bold;"><a href="programm/20270107.shtml">Geschmacksverst&auml;rker: Liederatur im Tetrapack</a></span><br>
+            Zwei Liederaten (Holger Saarmann, Andreas Albrecht)<br>Gast: <b>Stefan Ebert</b>"""
+
+        scrapeTable("Januar 2027", row("07.01.", "19:30 Uhr", billing)).single().artists shouldContainExactly
+            listOf(
+                ScrapedArtist(name = "Holger Saarmann"),
+                ScrapedArtist(name = "Andreas Albrecht"),
+                ScrapedArtist(name = "Stefan Ebert", role = ArtistRole.SUPPORT)
+            )
+        // One bracketed name is no cast: the head stays billed.
+        val oneName = """<b>Ahne: Ist das noch Jazz?</b><br>Ein Abend (Klavier)"""
+        scrapeTable("Januar 2027", row("08.01.", "19:30 Uhr", oneName)).single().artists.map { it.name } shouldContainExactly listOf("Ahne")
+    }
+
+    @Test
     fun `keeps an evening announced before its page on the listing`() {
         val announced = event("2027-01-17")
         announced.title shouldBe "Johannes Kirchberg: Im Leuchtturm durch die Zeit"

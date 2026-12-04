@@ -235,6 +235,21 @@ class MorphineDetailPageScraperTest {
     }
 
     @Test
+    fun `bills the duo Fat Cat and Drunk Mouse as one act`() {
+        // Event 16783, the page as read on 2026-12-04: billed as the two acts `Fat Cat` and `Drunk Mouse`.
+        val url = "http://www.morphinerecords.com/events/fat-cat-and-drunk-mouse"
+        val html =
+            """<section class="content overlay"><div class="title">Fat Cat and Drunk Mouse – Live Recording</div>
+<div class="block day">Wednesday, 23.12.26, door  20:00 <ul class="lineup"><li><span>20:30</span>
+<span>Fat Cat and Drunk Mouse - Live Recording</span></li></ul></div>
+<div class="block paragraph"><p>Fat Cat and Drunk Mouse</p><p>Masahiko Ueji - piano<br />Hui-Chun Lin - cello</p></div></section>"""
+
+        val event = scraper.scrape(Jsoup.parse(html, url), url).shouldNotBeNull()
+
+        event.artists.map { it.name to it.role } shouldBe listOf("Fat Cat and Drunk Mouse" to ArtistRole.HEADLINER)
+    }
+
+    @Test
     fun `credits the promoter a Presented by line names`() {
         val url = "http://www.morphinerecords.com/events/gibrana-cervantes-verdad-y-error-listening-session"
         val event = parse("morphine-detail-listening-session.html", url).shouldNotBeNull()

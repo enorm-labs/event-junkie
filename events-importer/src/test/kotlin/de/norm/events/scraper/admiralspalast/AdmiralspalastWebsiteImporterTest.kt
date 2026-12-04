@@ -83,6 +83,29 @@ class AdmiralspalastWebsiteImporterTest {
         }
 
     @Test
+    fun `types a production filed under Comedy and Konzert as a concert`() =
+        runTest {
+            // Event 16737, `Das große Berliner Weihnachts - Rudelsingen`, filed under comedy, konzert and kultur.
+            val categories = listOf("comedy" to "Comedy", "konzert" to "Konzert", "kultur" to "Kultur")
+            val links =
+                categories.joinToString("") { (slug, label) ->
+                    """<a href="/veranstaltungsuebersicht/eventkategorie/$slug.html#go" title="$label">$label</a>"""
+                }
+            val production = """<a href="/veranstaltung/bodo-wartke-antigone.html">Production</a>"""
+            coEvery { htmlFetcher.fetch(listingUrl, any(), any()) } returns
+                FetchResult.Success(Jsoup.parse("<html><body>$links$production</body></html>", listingUrl), etag = null, lastModified = null)
+            categories.forEach { (slug, _) ->
+                val categoryUrl = "$host/veranstaltungsuebersicht/eventkategorie/$slug.html"
+                coEvery { htmlFetcher.fetchDocument(categoryUrl) } returns Jsoup.parse("<html><body>$production</body></html>", categoryUrl)
+            }
+
+            val result = importer.importEvents(listingUrl)
+
+            result.shouldBeInstanceOf<ImportResult.Success>()
+            result.events.first { it.sourceUrl == antigoneUrl }.eventType shouldBe EventType.CONCERT.name
+        }
+
+    @Test
     fun `an unreachable production costs only its own events, and marks the scrape incomplete`() =
         runTest {
             coEvery { htmlFetcher.fetchDocument(abbaUrl) } throws RuntimeException("503")

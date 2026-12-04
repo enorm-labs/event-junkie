@@ -72,8 +72,9 @@ class AdmiralspalastWebsiteImporter(
      * Maps each production URL to the category the venue files it under. The category exists only
      * as a filtered copy of the listing, so each filter page is fetched and every production on it
      * takes that label. A production under several categories keeps the first — built in the
-     * venue's alphabetical order, so stable between imports. A failed filter page costs only its
-     * own category.
+     * venue's alphabetical order, so stable between imports — except that `Konzert` wins over `Comedy`:
+     * a sing-along filed under both is a concert (event 16737). A wider "music beats comedy" rule would
+     * turn Bodo Wartke's comedy into a concert. A failed filter page costs only its own category.
      */
     private suspend fun resolveGenres(
         listing: Document,
@@ -87,7 +88,7 @@ class AdmiralspalastWebsiteImporter(
             try {
                 val document = htmlFetcher.fetchDocument(genreUrl)
                 listingPageScraper.scrapeProductionUrls(document, genreUrl).forEach { productionUrl ->
-                    genres.putIfAbsent(productionUrl, label)
+                    genres.merge(productionUrl, label) { kept, offered -> if (concertOverComedy(kept, offered)) offered else kept }
                 }
             } catch (e: Exception) {
                 rethrowIfCancelled()
@@ -97,6 +98,16 @@ class AdmiralspalastWebsiteImporter(
 
         logger.info { "Resolved a category for ${genres.size} Admiralspalast production(s) from ${genreUrls.size} filter page(s)" }
         return genres
+    }
+
+    private fun concertOverComedy(
+        kept: String,
+        offered: String
+    ): Boolean = kept.equals(COMEDY_LABEL, ignoreCase = true) && offered.equals(CONCERT_LABEL, ignoreCase = true)
+
+    private companion object {
+        const val COMEDY_LABEL = "Comedy"
+        const val CONCERT_LABEL = "Konzert"
     }
 }
 

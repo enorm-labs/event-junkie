@@ -2,13 +2,14 @@ package de.norm.events.scraper.zku
 
 import de.norm.events.scraper.AbstractSinglePageWebsiteImporter
 import de.norm.events.scraper.AcceptedLimitation
+import de.norm.events.scraper.EventPageReader
 import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.LimitedAspect
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.ScrapedField
 import de.norm.events.scraper.VenueLimitations
-import org.jsoup.nodes.Document
+import io.github.oshai.kotlinlogging.KotlinLogging
 import org.springframework.stereotype.Component
 
 /**
@@ -19,7 +20,8 @@ import org.springframework.stereotype.Component
  *
  * The programme is mostly not a stage: markets, workshops, open studios and conferences share the
  * calendar with the talks, screenings, concerts and club nights, so the calendar scraper drops
- * them by name. The `/de/` pages are no second language: many fall back to the English text or
+ * them by name. A page whose blurb opens with such a format drops its row too: `Creating Art with Natural
+ * Materials` is "an afternoon workshop" only there (event 16678). The `/de/` pages are no second language: many fall back to the English text or
  * carry a `[Translate to Deutsch:]` placeholder.
  *
  * @see <a href="https://www.zku-berlin.org/">ZK/U homepage calendar</a>
@@ -32,10 +34,26 @@ class ZkuWebsiteImporter(
 
     private val eventPageScraper = ZkuEventPageScraper()
 
-    override val enrichFromEventPage: (ScrapedEvent, Document) -> ScrapedEvent? = eventPageScraper::enrich
+    override val eventPageReader = EventPageReader(eventPageScraper::enrich, ::unlessParticipation)
 
     /** The page has the full flyer and the line-up. The calendar has a crop and no acts. */
     override val eventPageOwns: Set<ScrapedField> = setOf(ScrapedField.IMAGE, ScrapedField.ARTISTS)
+}
+
+private val logger = KotlinLogging.logger {}
+
+/**
+ * The enriched row, or null when the blurb's first paragraph names a participation format the title and the
+ * subtitle do not ([isZkuParticipationFormat]).
+ */
+internal fun unlessParticipation(
+    listed: ScrapedEvent,
+    enriched: ScrapedEvent
+): ScrapedEvent? {
+    val opening = enriched.description?.substringBefore("\n\n")
+    if (opening == null || !isZkuParticipationFormat(listed.title, opening)) return enriched
+    logger.info { "Dropping ZK/U entry '${listed.title}': its page opens with a participation format" }
+    return null
 }
 
 val ZKU_LIMITATIONS =

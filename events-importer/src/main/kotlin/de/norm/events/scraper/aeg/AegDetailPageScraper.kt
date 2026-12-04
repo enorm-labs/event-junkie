@@ -83,20 +83,24 @@ class AegDetailPageScraper {
      * The 90s Super Show puts one act per `<br>` line; Die besten Comedians puts a comma list on the
      * label's own line. One line is one act, so `Masterboy & Beatrix Delgado` stays whole. The colon
      * is required: Die Schlagernacht des Jahres links its bill as `…finden Sie hier: <a>Line Up</a>`.
+     * A label alone in its paragraph heads one paragraph per act, as the 80s Super Show writes it (event 16609),
+     * read up to a blank paragraph or one that is no act's name ([isActParagraph]).
      */
     private fun parseLineUp(document: Document): List<ScrapedArtist> {
+        val paragraphs = document.select(DESCRIPTION_PARAGRAPHS).map { it.textLines().map(String::trim).filter(String::isNotEmpty) }
         val lines =
-            document
-                .select(DESCRIPTION_PARAGRAPHS)
-                .asSequence()
-                .map { it.textLines() }
-                .firstNotNullOfOrNull { lines ->
+            paragraphs
+                .withIndex()
+                .firstNotNullOfOrNull { (index, lines) ->
                     val labelAt = lines.indexOfFirst { LINE_UP_LABEL.containsMatchIn(it) }
                     if (labelAt < 0) {
                         null
                     } else {
                         val rest = LINE_UP_LABEL.split(lines[labelAt], limit = 2).last()
-                        (listOf(rest) + lines.drop(labelAt + 1)).map(String::trim).filter(String::isNotEmpty)
+                        (listOf(rest) + lines.drop(labelAt + 1))
+                            .map(String::trim)
+                            .filter(String::isNotEmpty)
+                            .ifEmpty { paragraphs.drop(index + 1).takeWhile(::isActParagraph).map { it.single() } }
                     }
                 }.orEmpty()
         val names = lines.singleOrNull()?.split(',') ?: lines
@@ -106,6 +110,10 @@ class AegDetailPageScraper {
             .filterNot(::isNonArtistName)
             .map { ScrapedArtist(name = it) }
     }
+
+    /** A paragraph of one short line that does not end a sentence: `Dieter Bohlen`, not a closing blurb. */
+    private fun isActParagraph(lines: List<String>): Boolean =
+        lines.singleOrNull()?.let { it.split(WHITESPACE_RUN).size <= MAX_ACT_WORDS && !SENTENCE_END.containsMatchIn(it) } ?: false
 
     /**
      * The acts of a line that opens with a support label, `Support Act: Blancmange` (event 14579), as support. Only a
@@ -153,6 +161,14 @@ class AegDetailPageScraper {
 
         /** The description's paragraphs: the music hall's `.event_body`, the arena's `.event_description`. */
         const val DESCRIPTION_PARAGRAPHS = ".event_body p, .event_description p"
+
+        /** The most words an act's own paragraph runs to; a longer one is prose. */
+        const val MAX_ACT_WORDS = 6
+
+        val WHITESPACE_RUN = Regex("""\s+""")
+
+        /** A sentence's or a label's last mark; a period after an initial (`Oli P.`) is a name's. */
+        val SENTENCE_END = Regex("""(?:\p{Ll}{2}\.|[!?:])$""")
 
         /** The `showing` parameter of an arena detail link, which names its date's ticket panel. */
         val SHOWING = Regex("""(?:^|&)showing=(\d+)""")

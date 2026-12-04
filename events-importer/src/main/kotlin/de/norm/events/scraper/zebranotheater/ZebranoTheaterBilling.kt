@@ -9,7 +9,9 @@ import de.norm.events.scraper.isNonArtistName
  * (`Ahne: Ist das noch Jazz?`), a host's own show `Sebastian Krämers Club Genie und Wahnsinn`, or a
  * plain duo (`Ulrich Zehfuß und Claudia Fink`). A subtitle line `mit A, B und C` names a reading
  * stage's cast; `(Gast: X)`, `Spezialgast: X` and the club show's `(Antragsteller: X)` name a guest.
- * A head that is not name-shaped (`Hörspiele zum Zugucken:`) is a series, not an act.
+ * A head that is not name-shaped (`Hörspiele zum Zugucken:`) is a series, not an act. A subtitle line
+ * `<words> (A, B)` that brackets two names or more is the cast, and the head is then a series name:
+ * `Geschmacksverstärker:` over `Zwei Liederaten (Holger Saarmann, Andreas Albrecht)` (event 16745).
  */
 internal object ZebranoTheaterBilling {
     fun artists(
@@ -18,7 +20,8 @@ internal object ZebranoTheaterBilling {
         isConcert: Boolean
     ): List<ScrapedArtist> {
         val (billed, featured) = headliners(title, isConcert).partition { !it.second }
-        val heads = billed.map { it.first } + subtitleLines.flatMap(::castOf)
+        val bracketCast = subtitleLines.firstNotNullOfOrNull(::bracketCastOf)
+        val heads = (bracketCast ?: billed.map { it.first }) + subtitleLines.flatMap(::castOf)
         val guests = featured.map { it.first } + subtitleLines.flatMap(::guestsOf)
         return (heads.map { ScrapedArtist(name = it) } + guests.map { ScrapedArtist(name = it, role = ArtistRole.SUPPORT) })
             .filterNot { isNonArtistName(it.name) }
@@ -50,6 +53,10 @@ internal object ZebranoTheaterBilling {
 
     private fun castOf(line: String): List<String> = CAST.matchEntire(line)?.let { split(it.groupValues[1]) }.orEmpty()
 
+    /** The names a `<words> (A, B)` line brackets, when there are two or more; one name may be a guest or a role. */
+    private fun bracketCastOf(line: String): List<String>? =
+        BRACKET_CAST.matchEntire(line.trim())?.let { split(it.groupValues[1]) }?.takeIf { it.size >= MIN_BRACKET_CAST }
+
     private fun guestsOf(line: String): List<String> = GUEST.find(line)?.let { split(it.groupValues[1]) }.orEmpty()
 
     /** Splits on commas and `und`, never on `&`, which joins a duo's own name (`Ulan & Bator`). */
@@ -74,6 +81,11 @@ internal object ZebranoTheaterBilling {
     private val HOST_SHOW = Regex("""^((?:$NAME_WORD\s+){1,2}\p{Lu}[\p{L}-]*?)s\s+\p{Lu}.*$""")
 
     private val CAST = Regex("""^mit\s+(.+)$""")
+
+    /** Words, then one bracket with no colon in it: a colon makes it a `(Gast: X)` note. */
+    private val BRACKET_CAST = Regex("""^[^():]+\(([^():]+)\)$""")
+
+    private const val MIN_BRACKET_CAST = 2
 
     private val GUEST = Regex("""(?:Spezialgast|Gast|Gästin|Gäste|Antragsteller(?:in)?)\s*:\s*([^)]+)""")
 }

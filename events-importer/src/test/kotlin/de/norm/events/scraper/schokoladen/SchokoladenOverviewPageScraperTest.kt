@@ -379,6 +379,37 @@ class SchokoladenOverviewPageScraperTest {
         }
 
         @Test
+        fun `parts two acts at a conjunction after a genre note, and bills a description line's aftershow DJs`() {
+            // Event 16741: billed as one act, `Spy & The Groovy Cellar`, and no DJs.
+            val event =
+                scraper
+                    .scrape(
+                        Jsoup.parse(
+                            """
+                            <div class="event"><h6 class="category">Musik</h6>
+                              <h2 class="fw-bold">Spy (60s Power Pop) &amp; The Groovy Cellar (Mod Pop)</h2>
+                              <h6 class="subtitle">Suzy Creamcheese (60's), Emily Jones aka Natalie Stardust (Indie) &amp; Smoke Turner (60's)</h6>
+                              <div class="event-info" id="e20270115" data-event-date="2027-01-15"><div class="event-description">
+                                <p>Spy wurden in den späten 90ern gegründet.</p>
+                                <p>Aftershow DJ's, Suzy Creamcheese (60's), Emily Jones aka Natalie Stardust (Indie) &amp; Smoke Turner (60's)</p>
+                              </div></div></div>
+                            """.trimIndent(),
+                            baseUrl
+                        ),
+                        baseUrl
+                    ).single()
+
+            event.artists.map { it.name to it.role } shouldContainExactly
+                listOf(
+                    "Spy" to ArtistRole.HEADLINER,
+                    "The Groovy Cellar" to ArtistRole.HEADLINER,
+                    "Suzy Creamcheese" to ArtistRole.DJ,
+                    "Emily Jones" to ArtistRole.DJ,
+                    "Smoke Turner" to ArtistRole.DJ
+                )
+        }
+
+        @Test
         fun `extracts no artist from an anniversary Hoffest title`() {
             val hoffest = scrape().first { it.sourceId == "schokoladen:e20260717" }
             hoffest.title shouldBe "36 Jahre Schokoladen - Hoffest"

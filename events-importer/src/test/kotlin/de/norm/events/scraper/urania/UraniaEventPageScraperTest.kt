@@ -60,6 +60,28 @@ class UraniaEventPageScraperTest {
     }
 
     @Test
+    fun `keeps the prose's paragraph breaks and still finds the admission line`() {
+        // Event 16599: six source paragraphs were stored as one.
+        val sourceUrl = "https://www.urania.de/event/dead-internet-lass-leben-gehen/"
+        val html =
+            """
+            <h1 class="c-event-article_content_title">Dead Internet? Lass leben gehen!</h1>
+            <h4 class="c-event-article_content_date-time">Fr, 22.01.2027 | 19:30 Uhr</h4>
+            <div class="c-text-box"><hr><p>In einem Alltag geprägt von Handysucht läuft etwas falsch.</p>
+            <p><strong>Silke Borgstedt</strong> ist Geschäftsführerin des SINUS-Instituts.</p>
+            <p><b>Eintritt</b>: 8 €, ermäßigt: 5 €, Mitglieder: 3 €</p></div>
+            """.trimIndent()
+
+        val event = scraper.scrape(Jsoup.parse(html, sourceUrl), sourceUrl)!!
+
+        event.description shouldBe
+            "In einem Alltag geprägt von Handysucht läuft etwas falsch.\n\nSilke Borgstedt ist Geschäftsführerin des SINUS-Instituts.\n\n" +
+            "Eintritt: 8 €, ermäßigt: 5 €, Mitglieder: 3 €"
+        event.priceNote shouldBe "Eintritt: 8 €, ermäßigt: 5 €, Mitglieder: 3 €"
+        event.pricePresale shouldBe BigDecimal("8")
+    }
+
+    @Test
     fun `reads the full price and keeps the concessions in the note`() {
         // "Eintritt: 8 €, ermäßigt: 5 €, Mitglieder: 3 €" — the first figure is the full price.
         opening.pricePresale shouldBe BigDecimal("8")

@@ -9,6 +9,7 @@ import de.norm.events.scraper.cleanEventTitle
 import de.norm.events.scraper.detectFree
 import de.norm.events.scraper.extractEventSlug
 import de.norm.events.scraper.hrefAt
+import de.norm.events.scraper.paragraphText
 import de.norm.events.scraper.parseGermanDate
 import de.norm.events.scraper.parseTime
 import de.norm.events.scraper.textAt
@@ -59,7 +60,8 @@ class UraniaEventPageScraper {
         // A school-class screening has no format label and names its audience in the billing line instead.
         val format = document.textAt("h6.c-event-article_content_format") ?: billing?.takeIf { isSchoolClassAudience(it) }
         val textBox = document.selectFirst(".c-text-box")
-        val body = textBox?.text()?.takeIf { it.isNotBlank() }
+        // One paragraph per `p` (event 16599); a box without any keeps its text as one.
+        val body = textBox?.select("p")?.paragraphText() ?: textBox?.text()?.takeIf { it.isNotBlank() }
         val admissionLine = admissionLineOf(body)
         val price = uraniaPrice(admissionLine)
         val eventType = uraniaEventType(format, title)

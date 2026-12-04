@@ -499,6 +499,7 @@ private val NON_GENRE_TOKENS: Set<String> =
         "buchpremiere",
         "buchpremieren",
         "comicperformance",
+        "comicshow",
         "communityevent",
         "deraco",
         "djs",
