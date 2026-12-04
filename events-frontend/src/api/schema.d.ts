@@ -2659,8 +2659,10 @@ export interface components {
             featured?: boolean;
             /** @description The weather forecast for the start hour (ADR-057). Only at an open-air venue, from 1 May to 30 September, for a start in the next seven days, and only while a current DWD forecast is held. Null otherwise. */
             weather?: components["schemas"]["WeatherForecastResponse"] | null;
-            /** @description Longer description or artist biography */
+            /** @description Longer description or artist biography, as plain text */
             description?: string | null;
+            /** @description `description` with the venue's own headings and emphasis, as a Markdown subset: a `## ` line start, `**bold**` and `_italic_`, nothing else and never HTML. Equals `description` when the venue marks up nothing, and is null exactly when `description` is (#5857). */
+            descriptionFormatted?: string | null;
             /**
              * @description Language of `description` as detected at import: `de` or `en`. Null when the text is too short or holds both languages, in which case the page claims no language for it (ADR-026).
              * @example de
@@ -2668,6 +2670,8 @@ export interface components {
             descriptionLanguage?: string | null;
             /** @description The description in the other locale, when there is one. Written by the publisher, or by a machine where the source's grant allows it. Null far more often than not. */
             descriptionAlt?: string | null;
+            /** @description `descriptionAlt` with the same Markdown subset as `descriptionFormatted`. Null exactly when `descriptionAlt` is. */
+            descriptionAltFormatted?: string | null;
             /**
              * @description Language of `descriptionAlt`: `de` or `en`. Null exactly when `descriptionAlt` is.
              * @example en

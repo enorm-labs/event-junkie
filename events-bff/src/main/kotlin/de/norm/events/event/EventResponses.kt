@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonUnwrapped
 import de.norm.events.artist.ArtistSummaryResponse
 import de.norm.events.common.AssumedStartTime
 import de.norm.events.common.PageResponse
+import de.norm.events.common.stripMarkup
 import de.norm.events.festival.FestivalSummaryResponse
 import de.norm.events.genretag.GenreTagOrigin
 import de.norm.events.image.INTRINSIC_HEIGHT_DESCRIPTION
@@ -220,8 +221,15 @@ data class EventListPage(
 data class EventDetailResponse(
     @get:JsonUnwrapped
     val core: EventCoreResponse,
-    @Schema(description = "Longer description or artist biography")
+    @Schema(description = "Longer description or artist biography, as plain text")
     val description: String?,
+    @Schema(
+        description =
+            "`description` with the venue's own headings and emphasis, as a Markdown subset: a `## ` line start, " +
+                "`**bold**` and `_italic_`, nothing else and never HTML. Equals `description` when the venue marks up " +
+                "nothing, and is null exactly when `description` is (#5857)."
+    )
+    val descriptionFormatted: String?,
     @Schema(
         description =
             "Language of `description` as detected at import: `de` or `en`. Null when the text is too short " +
@@ -235,6 +243,8 @@ data class EventDetailResponse(
                 "where the source's grant allows it. Null far more often than not."
     )
     val descriptionAlt: String?,
+    @Schema(description = "`descriptionAlt` with the same Markdown subset as `descriptionFormatted`. Null exactly when `descriptionAlt` is.")
+    val descriptionAltFormatted: String?,
     @Schema(description = "Language of `descriptionAlt`: `de` or `en`. Null exactly when `descriptionAlt` is.", example = "en")
     val descriptionAltLanguage: String?,
     @Schema(
@@ -337,9 +347,11 @@ data class EventDetailResponse(
         ): EventDetailResponse =
             EventDetailResponse(
                 core = EventCoreResponse.fromEntity(entity, venue, genreTags, image, imageWithheld, now, festival, movedTo, weather),
-                description = entity.description,
+                description = entity.description?.let(::stripMarkup),
+                descriptionFormatted = entity.description,
                 descriptionLanguage = entity.descriptionLanguage,
-                descriptionAlt = entity.descriptionAlt,
+                descriptionAlt = entity.descriptionAlt?.let(::stripMarkup),
+                descriptionAltFormatted = entity.descriptionAlt,
                 descriptionAltLanguage = entity.descriptionAltLanguage,
                 descriptionAltOrigin = entity.descriptionAltOrigin,
                 descriptionWithheld = descriptionWithheld,
