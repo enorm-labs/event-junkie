@@ -45,6 +45,20 @@ class RadialsystemProductionPageScraperTest {
     }
 
     @Test
+    fun `gives a performance without text of its own the production's text, as event 16876`() {
+        val html =
+            """<html><body><div x-data="datesTickets"></div>
+            <div class="inset bottom-border from-desktop"><p class="small">Programm</p><div class="richtext"><p>20 01 2027, 21 Uhr</p></div></div>
+            <div class="inset bottom-border from-desktop"><div class="richtext"><p>Unsere Gegenwart lässt sich nicht auf eine einzige Erzählung bringen.</p></div></div>
+            </body></html>"""
+        val production = scraper.scrape(Jsoup.parse(html, base))!!
+
+        production.applyTo(event(LocalDate.of(2027, 1, 22), LocalTime.of(20, 0))).description shouldBe
+            "Unsere Gegenwart lässt sich nicht auf eine einzige Erzählung bringen."
+        production.applyTo(event(LocalDate.of(2027, 1, 22), LocalTime.of(20, 0)).copy(description = "Own text")).description shouldBe "Own text"
+    }
+
+    @Test
     fun `reads nothing from a page without dates`() {
         scraper.scrape(Jsoup.parse("<html><body></body></html>", base)).shouldBeNull()
     }

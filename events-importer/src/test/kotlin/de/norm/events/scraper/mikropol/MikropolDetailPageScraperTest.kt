@@ -201,6 +201,43 @@ class MikropolDetailPageScraperTest {
     }
 
     @Test
+    fun `bills a festival's programme list, its feat guests and its DJs, as event 16865`() {
+        val url = "https://mikropol-berlin.de/event/2027-01-10-berlin-bowie-fest-2027/"
+        val html =
+            """<html><body><h1 class="entry-title">Berlin Bowie Fest 2027</h1>
+            <div class="event-details"><span class="eventdates">8.01.2027 - 10.01.2027</span></div>
+            <div class="eventnotes"><p>The festival brings together musicians from Krautrock and post-punk.</p>
+            <p><strong>The festival programme includes:</strong></p>
+            <p><b>Tangerine Dream</b><br />
+            <b>Hahn Solo &amp; Friends</b><br />
+            <b>I&#8217;m Waiting For You</b> feat Anika &amp; Avishag Cohen Rodrigues<br />
+            <b>Lust For Live<br />
+            </b>feat The Ringbahn Passengers<br />
+            <b>St. Monika</b></p>
+            <p><strong>DJs</strong><br />
+            <b>DJs Sonic Sisters Society</b><br />
+            <b>Art Decade</b></p>
+            <p><em>PLEASE NOTE THAT THE <strong>BERLIN BOWIE FEST</strong> IS TAKING PLACE ON TWO DAYS IN TWO VENUES</em></p>
+            </div></body></html>"""
+        val event = scraper.scrape(Jsoup.parse(html, url), url).shouldNotBeNull()
+
+        event.eventType shouldBe EventType.FESTIVAL.name
+        event.artists shouldBe
+            listOf(
+                ScrapedArtist("Tangerine Dream"),
+                ScrapedArtist("Hahn Solo"),
+                ScrapedArtist("I’m Waiting For You"),
+                ScrapedArtist("Anika", ArtistRole.GUEST),
+                ScrapedArtist("Avishag Cohen Rodrigues", ArtistRole.GUEST),
+                ScrapedArtist("Lust For Live"),
+                ScrapedArtist("The Ringbahn Passengers", ArtistRole.GUEST),
+                ScrapedArtist("St. Monika"),
+                ScrapedArtist("Sonic Sisters Society", ArtistRole.DJ),
+                ScrapedArtist("Art Decade", ArtistRole.DJ)
+            )
+    }
+
+    @Test
     fun `a one-day show keeps no end date and stays a concert`() {
         val event = parse("mikropol-detail-simple.html", "https://mikropol-berlin.de/event/2026-07-17-dueja/").shouldNotBeNull()
 

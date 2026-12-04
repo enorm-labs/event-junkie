@@ -98,17 +98,26 @@ class RadialsystemOverviewPageScraper {
             return null
         }
         val festivalPage = isFestivalPage(page)
+        if (TRADE_PROGRAMME.containsMatchIn(title)) return null
         if (!festivalPage && isOutOfScope(tags, title, subtitle)) return null
-        val start = parseTime(row.textAt(".the-date .to-desktop .special")?.replace(CLOCK_SUFFIX, "")?.trim())
+        val start =
+            parseTime(
+                row
+                    .textAt(".the-date .to-desktop .special")
+                    ?.replace(CLOCK_SUFFIX, "")
+                    ?.replace(CLOCK_PREFIX, "")
+                    ?.trim()
+            )
         val ticketLine = row.textAt(".the-ticket")
-        val type = if (festivalPage) EventType.FESTIVAL else eventType(tags)
+        val formatType = if (festivalPage) null else subtitleType(tags, subtitle)
+        val type = if (festivalPage) EventType.FESTIVAL else formatType ?: eventType(tags)
         val event =
             ScrapedEvent(
                 title = title,
                 subtitle = subtitle,
                 description = description(row),
                 eventType = type.name,
-                typeIsFallback = !festivalPage && tags.none { it in TYPED_TAGS },
+                typeIsFallback = !festivalPage && formatType == null && tags.none { it in TYPED_TAGS },
                 eventDate = date,
                 startTime = start,
                 room = row.textAt(".the-date .to-desktop .location"),
@@ -173,14 +182,24 @@ class RadialsystemOverviewPageScraper {
         private val BILL_BREAK = Regex("""\s+//\s+""")
         private val TICKET = Regex("""\btickets?\b|abendkasse""", RegexOption.IGNORE_CASE)
 
-        // The start as the German page prints it (`20:00 Uhr`) and the English one (`20:00 h`).
+        // The start as the German page prints it (`20:00 Uhr`, `ab 20:00 Uhr`) and the English one (`20:00 h`, `from 20:00 h`).
         private val CLOCK_SUFFIX = Regex("""\s*(?:Uhr|h)\s*$""", RegexOption.IGNORE_CASE)
+        private val CLOCK_PREFIX = Regex("""^\s*(?:ab|from)\s+""", RegexOption.IGNORE_CASE)
         private val SOLD_OUT = Regex("""ausverkauft""", RegexOption.IGNORE_CASE)
         private val STAGED = setOf("tanz", "performance", "performance / tanz", "musiktheater")
         private val MUSIC = setOf("konzert", "konzerte", "musik")
         private val TALK = setOf("lesung", "gespräch", "panel")
         private val EXHIBITION = setOf("ausstellung", "installation")
         private val TYPED_TAGS = STAGED + MUSIC + TALK + EXHIBITION + setOf("festival", "film", "party")
+
+        /** A lecture performance or a presentation is a talk (EVENT_SCOPE.md §2): `Lecture Performance mit …`, events 16897, 16881. */
+        private val TALK_SUBTITLE = Regex("""\blecture\b|\bpräsentationen?\b|\bvortr(?:ag|äge)\b""", RegexOption.IGNORE_CASE)
+
+        /** A listening session plays recordings, so no type fits (event 16901). */
+        private val LISTENING_SUBTITLE = Regex("""\blistening session\b""", RegexOption.IGNORE_CASE)
+
+        /** The Berlinale's talent programme for film professionals: talks and workshops, a conference (EVENT_SCOPE.md §3.3, event 16894). */
+        private val TRADE_PROGRAMME = Regex("""\bberlinale talents\b""", RegexOption.IGNORE_CASE)
 
         /** A workshop or an embodied-practice session, taken part in rather than watched. */
         private val PARTICIPATION_TITLE = Regex("""workshop|embodied practice""", RegexOption.IGNORE_CASE)
@@ -191,9 +210,13 @@ class RadialsystemOverviewPageScraper {
 
         private fun isFestivalPage(url: String): Boolean = "/festivals/" in url
 
-        /** A festival's name as its own events quote it: `CTM Festival 2026` is `ctm`, `Heroines of Sound 2026` is `heroines of sound`. */
+        /**
+         * A festival's name as its own events quote it: `CTM Festival 2026` is `ctm`, `Heroines of Sound 2026` is `heroines of sound`.
+         * A motto after a colon goes: `CTM Festival 2027: Process...ing` is `ctm` too (event 16880).
+         */
         fun festivalKey(title: String): String? =
             title
+                .substringBefore(':')
                 .replace(YEAR, " ")
                 .replace(FESTIVAL_WORD, " ")
                 .replace(SPACES, " ")
@@ -208,6 +231,21 @@ class RadialsystemOverviewPageScraper {
 
         /** The production page a performance link names, without its `?date=` query. */
         fun productionPage(url: String): String = url.substringBefore('?')
+
+        /**
+         * The type a subtitle names, which wins over the tags but not over an explicit `Konzert`: a lecture performance is
+         * tagged `Performance`, a listening session `Musik`.
+         */
+        fun subtitleType(
+            tags: List<String>,
+            subtitle: String?
+        ): EventType? =
+            when {
+                subtitle == null || tags.any { it == "konzert" || it == "konzerte" } -> null
+                LISTENING_SUBTITLE.containsMatchIn(subtitle) -> EventType.OTHER
+                TALK_SUBTITLE.containsMatchIn(subtitle) -> EventType.READING
+                else -> null
+            }
 
         /**
          * The venue's tags decide the type (EVENT_SCOPE.md §1). An explicit `Konzert` wins over a staged tag, since
