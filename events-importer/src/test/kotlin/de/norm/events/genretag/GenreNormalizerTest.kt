@@ -636,6 +636,11 @@ class GenreNormalizerTest {
         listOf(
             "Dreampop" to "Dream-Pop",
             "Electropop" to "Electro-Pop",
+            // KØPI, event 16922, and Privatclub, event 16944.
+            "HC-Punk" to "Hardcore Punk",
+            "Hardcore Punk" to "Hardcore",
+            "SonicWaveArtPop" to "Art Pop",
+            "Art Pop" to "Art-Pop",
             "Indie-Punk" to "IndiePunk",
             "Lofi" to "Lo Fi",
             "Power-Pop" to "Powerpop",

@@ -1,5 +1,6 @@
 package de.norm.events.scraper.zurklappe
 
+import de.norm.events.event.EventType
 import de.norm.events.scraper.AbstractSinglePageWebsiteImporter
 import de.norm.events.scraper.AcceptedLimitation
 import de.norm.events.scraper.EventSource
@@ -40,7 +41,11 @@ val ZUR_KLAPPE_LIMITATIONS =
         ),
         AcceptedLimitation(LimitedAspect.SUBTITLE, "the site states one title per night and no second line", verified = "2026-09-28"),
         AcceptedLimitation(LimitedAspect.DOORS_TIME, "the site publishes an opening time, not a separate doors time", verified = "2026-09-28"),
-        AcceptedLimitation(LimitedAspect.GENRE, "the site names no style per night", verified = "2026-10-27"),
+        AcceptedLimitation(
+            LimitedAspect.GENRE,
+            "the site names no style per night, so every club night takes the club's Techno, House default",
+            verified = "2026-12-04"
+        ),
         AcceptedLimitation(LimitedAspect.PRICE, "the site prints no price for a night", verified = "2026-09-28"),
         AcceptedLimitation(LimitedAspect.PROMOTERS, "the site credits no promoter beside the party name", verified = "2026-09-28"),
         AcceptedLimitation(LimitedAspect.SOLD_OUT, "the site states no ticket status", verified = "2026-09-28"),
@@ -49,5 +54,8 @@ val ZUR_KLAPPE_LIMITATIONS =
             LimitedAspect.IMAGE,
             "the venue sets no cover image; its only image is a generated title card for link previews",
             verified = "2026-09-30"
-        )
+        ),
+        houseGenre = "Techno, House",
+        // The club also hosts live performances and art events, which play no techno.
+        houseGenreTypes = setOf(EventType.PARTY)
     )

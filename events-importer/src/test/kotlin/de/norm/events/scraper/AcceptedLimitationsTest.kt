@@ -47,6 +47,9 @@ class AcceptedLimitationsTest {
         AcceptedLimitations.houseGenre(EventSource.HUMBOLDTHAIN, "QUIZ").shouldBeNull()
         AcceptedLimitations.houseGenre(EventSource.TRESOR, "CONCERT") shouldBe "Techno"
         AcceptedLimitations.houseGenre(EventSource.YAAM, "PARTY") shouldBe "Reggae, Dancehall"
+        // Klappnacht #11, event 16940.
+        AcceptedLimitations.houseGenre(EventSource.ZUR_KLAPPE, "PARTY") shouldBe "Techno, House"
+        AcceptedLimitations.houseGenre(EventSource.ZUR_KLAPPE, "CONCERT").shouldBeNull()
         AcceptedLimitations.houseGenre(EventSource.YAAM, "CONCERT").shouldBeNull()
         AcceptedLimitations.houseGenre(EventSource.JONNY_KNUPPEL, "PARTY") shouldBe "Techno, House"
     }
