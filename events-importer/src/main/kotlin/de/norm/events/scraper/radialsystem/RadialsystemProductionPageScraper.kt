@@ -1,6 +1,7 @@
 package de.norm.events.scraper.radialsystem
 
 import de.norm.events.scraper.ScrapedEvent
+import de.norm.events.scraper.blankToNull
 import de.norm.events.scraper.dateOrNull
 import de.norm.events.scraper.descriptionText
 import de.norm.events.scraper.euroAmounts
@@ -18,13 +19,15 @@ data class RadialsystemPrice(
     val note: String?
 )
 
-/** What one Radialsystem production page adds to its performances: a price per date and start. */
+/** What one Radialsystem production page adds to its performances: a price per date and start, and the text a calendar row can lack. */
 data class RadialsystemProduction(
-    val prices: Map<Pair<LocalDate, LocalTime?>, RadialsystemPrice>
+    val prices: Map<Pair<LocalDate, LocalTime?>, RadialsystemPrice>,
+    val description: String? = null
 ) {
     fun applyTo(event: ScrapedEvent): ScrapedEvent {
-        val price = prices[event.eventDate to event.startTime] ?: return event
-        return event.copy(pricePresale = price.presale ?: event.pricePresale, priceNote = price.note ?: event.priceNote)
+        val described = if (event.description.isNullOrBlank() && description != null) event.copy(description = description) else event
+        val price = prices[event.eventDate to event.startTime] ?: return described
+        return described.copy(pricePresale = price.presale ?: event.pricePresale, priceNote = price.note ?: event.priceNote)
     }
 }
 
@@ -32,6 +35,7 @@ data class RadialsystemProduction(
  * Pure parser for a Radialsystem production page (`/de/veranstaltungen/<slug>/`). Its `datesTickets` block lists the
  * dates as `a.dateselect`, and one `Ticketpreise` box per date shown by `x-show="isAppointmentSelected(<n>)"`. A box reads
  * `42 Euro ermäßigt 30 Euro` per category. The price is the lowest full price; a line `für` one group is a concession.
+ * The production's text is the `inset` box without a label; a festival's calendar rows leave their own text empty (event 16876).
  */
 class RadialsystemProductionPageScraper {
     fun scrape(document: Document): RadialsystemProduction? {
@@ -56,7 +60,8 @@ class RadialsystemProductionPageScraper {
                             .orEmpty()
                     slot.first?.let { (it to slot.second) to price(lines) }
                 }.toMap()
-        return RadialsystemProduction(prices)
+        val description = document.selectFirst("div.inset.from-desktop:not(:has(> p.small)) > div.richtext")?.descriptionText()
+        return RadialsystemProduction(prices, description.blankToNull())
     }
 
     private fun dateAndStart(link: Element): Pair<LocalDate?, LocalTime?> {

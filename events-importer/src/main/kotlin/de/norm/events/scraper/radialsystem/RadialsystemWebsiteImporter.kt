@@ -17,8 +17,8 @@ import org.springframework.stereotype.Component
  *
  * Each performance links one page per production, read once for the price of each date ([SharedPages]). The English
  * calendar under `/en/` translates each row's text, and is read once per run for the second language (#5836). Its language
- * switch carries no `hreflang`, so the URL is the German one with `/de/` swapped for `/en/`. Workshops drop
- * (EVENT_SCOPE.md §3.2), and the days of an exhibition fold into one run.
+ * switch carries no `hreflang`, so the URL is the German one with `/de/` swapped for `/en/`. Workshops and the Berlinale's
+ * talent programme drop (EVENT_SCOPE.md §3.2, §3.3), and the days of an exhibition fold into one run.
  *
  * @see RadialsystemOverviewPageScraper for the calendar.
  * @see RadialsystemProductionPageScraper for the production page.

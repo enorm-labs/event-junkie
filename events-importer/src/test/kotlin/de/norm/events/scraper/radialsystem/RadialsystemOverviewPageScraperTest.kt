@@ -122,6 +122,51 @@ class RadialsystemOverviewPageScraperTest {
     fun `names a festival by the words its events quote`() {
         RadialsystemOverviewPageScraper.festivalKey("CTM Festival 2026") shouldBe "ctm"
         RadialsystemOverviewPageScraper.festivalKey("Heroines of Sound 2026") shouldBe "heroines of sound"
+        RadialsystemOverviewPageScraper.festivalKey("CTM Festival 2027: Process...ing") shouldBe "ctm"
+        RadialsystemOverviewPageScraper.festivalKey("UNEXPECTED LESSONS 7: Knowledge Systems in Music") shouldBe "unexpected lessons 7"
+    }
+
+    @Test
+    fun `drops a festival pointer whose title carries a motto beside an event of the festival, as event 16880`() {
+        val events =
+            calendar(
+                row("CTM Festival 2027: Process...ing", "Festival for Adventurous Music & Art", "/de/festivals/ctm-festival-2027/", listOf("Konzerte")),
+                row("CTM 2027: The Time Between Us", "Stefan Schultze Distributed Ensemble", "/de/veranstaltungen/the-time-between-us/", listOf("Konzert"))
+            )
+
+        events.map { it.title } shouldBe listOf("CTM 2027: The Time Between Us")
+    }
+
+    @Test
+    fun `types a lecture performance and a presentation as a talk, and a listening session as no type`() {
+        val events =
+            calendar(
+                row("UNEXPECTED LESSONS 7: Cosmosonoridades", "Lecture Performance mit Dr. A und B", "/de/veranstaltungen/a/", listOf("Lesung", "Performance")),
+                row("CTM 2027: Open Process...ing", "Präsentationen & Performances", "/de/veranstaltungen/b/", listOf("Gespräch", "Performance", "Musik")),
+                row("UNEXPECTED LESSONS 7: Where Are Those Songs", "Listening Session mit C", "/de/veranstaltungen/c/", listOf("Musik")),
+                row("Album", "Album-Präsentation", "/de/veranstaltungen/d/", listOf("Konzert"))
+            )
+
+        events.map { it.eventType } shouldBe
+            listOf(EventType.READING.name, EventType.READING.name, EventType.OTHER.name, EventType.CONCERT.name)
+        events.none { it.typeIsFallback } shouldBe true
+    }
+
+    @Test
+    fun `drops the Berlinale's talent programme as a conference, as event 16894`() {
+        calendar(row("Berlinale Talents 2027", "Beyond Words", "/de/festivals/berlinale-talents-2027/", listOf("Gespräch", "Film", "Festival")))
+            .shouldBeEmpty()
+    }
+
+    @Test
+    fun `reads a start the page prints from a clock on, as event 16877`() {
+        val events =
+            calendar(
+                row("Ultraschall Berlin 2027", "Festival", "/de/veranstaltungen/ultraschall-berlin-2027/", listOf("Konzert"), "ab 20:00 Uhr"),
+                row("Ultraschall Berlin 2027", "Festival", "/de/veranstaltungen/ultraschall-berlin-2027/", listOf("Konzert"), "from 18:00 h")
+            )
+
+        events.map { it.startTime } shouldBe listOf(LocalTime.of(20, 0), LocalTime.of(18, 0))
     }
 
     @Test
@@ -133,6 +178,24 @@ class RadialsystemOverviewPageScraperTest {
         // On 2026-12-01 the venue had translated 4 of the 18 texts; the others repeat the German.
         upcoming.count { english[it.sourceId] != it.description } shouldBe 4
     }
+
+    private fun calendar(vararg rows: String) = scraper.scrape(Jsoup.parse("<html><body>${rows.joinToString("")}</body></html>", url), url)
+
+    /** One calendar row in the venue's markup, on 2027-01-27. */
+    private fun row(
+        title: String,
+        subtitle: String,
+        page: String,
+        tags: List<String>,
+        start: String = "19:00 Uhr"
+    ): String =
+        """<div class="wrapper"><div class="event-list-entry">
+        <div class="columns the-date"><a href="$page?date=1"><div class="to-desktop"><p class="dateblock">
+        <span class="mday">27</span> <span class="month">01</span> <span class="year">2027</span><br>
+        <span class="special">$start</span> <span class="location">Halle</span></p></div></a></div>
+        <div class="columns the-format"><p>${tags.joinToString("") { "<span class=\"tag\">$it</span>" }}</p></div>
+        <div class="columns the-name"><a href="$page?date=1"><h1>$title</h1><h6>$subtitle</h6></a></div>
+        </div></div>"""
 
     @Test
     fun `returns nothing for a page without a calendar`() {

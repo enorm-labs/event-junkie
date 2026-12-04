@@ -1,10 +1,13 @@
 package de.norm.events.scraper.mikropol
 
+import de.norm.events.event.ArtistRole
 import de.norm.events.event.EventType
 import de.norm.events.scraper.DOORS_LABELS
 import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.ISO_DATE_LENGTH
+import de.norm.events.scraper.LINE_UP_WORD
 import de.norm.events.scraper.START_LABELS
+import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.UNRESOLVED_EVENT_DATE
 import de.norm.events.scraper.buildArtistsForEventType
@@ -24,6 +27,7 @@ import de.norm.events.scraper.parseIsoDate
 import de.norm.events.scraper.parseLabelledPrices
 import de.norm.events.scraper.promoterFromCredit
 import de.norm.events.scraper.splitPromoterCredit
+import de.norm.events.scraper.stripFriendsTail
 import de.norm.events.scraper.stripRelocationPrefix
 import de.norm.events.scraper.textAt
 import io.github.oshai.kotlinlogging.KotlinLogging
@@ -41,7 +45,9 @@ import org.jsoup.nodes.Element
  * a "verlegt in den … –" note. No JSON-LD.
  *
  * A run over several days renders its `.eventdates` as a range (`8.01.2027 - 10.01.2027`), whose
- * second date is the end. A title with `Fest` is a festival (`Berlin Bowie Fest 2027`, event 14865).
+ * second date is the end. A title with `Fest` is a festival (`Berlin Bowie Fest 2027`, event 14865). A festival's notes
+ * can list its acts under a `The festival programme includes:` heading, one per line, and its DJs under `DJs`
+ * ([programmeActs], event 16865).
  *
  * The `Abendkasse` slot is empty on most pages, which stores no price. A free night prints
  * `<b>Abendkasse:</b> 0,00 €` there, and its notes say "Eintritt: Frei".
@@ -80,7 +86,8 @@ class MikropolDetailPageScraper {
         val support = content.textAt("h2.support")
         val details = content.textAt("div.event-details").orEmpty()
         val statusBadge = content.textAt("div.canceledsoldout").orEmpty()
-        val description = content.selectFirst("div.eventnotes")?.descriptionText()
+        val notes = content.selectFirst("div.eventnotes")
+        val description = notes?.descriptionText()
         val boxOffice = parseLabelledPrices(details).boxOffice
 
         val eventType = mikropolEventType(title)
@@ -110,7 +117,10 @@ class MikropolDetailPageScraper {
             soldOut = statusBadge.contains(SOLD_OUT_TEXT, ignoreCase = true) || cleanEventTitle(rawTitle).soldOut,
             status = parseEventStatus("$statusBadge $rawTitle"),
             statusNote = rawTitle,
-            artists = buildArtistsForEventType(withoutTrailingSupport(title, support), support, eventType),
+            artists =
+                notes?.let(::programmeActs).orEmpty().ifEmpty {
+                    buildArtistsForEventType(withoutTrailingSupport(title, support), support, eventType)
+                },
             promoters = parsePromoters(content)
         )
     }
@@ -156,3 +166,48 @@ internal fun mikropolEventType(title: String): String = inferConcertVenueType(ti
 
 /** `Festival` is a shared cue already. */
 private val FESTIVAL_KEYWORDS = mapOf("fest" to EventType.FESTIVAL.name)
+
+/**
+ * The acts a festival's notes list after a `The festival programme includes:` paragraph, one per line, and the DJs of a
+ * paragraph that opens on `DJs`, up to the first paragraph that does not open bold. A `feat` line or tail bills a guest of
+ * the act before it (`Dub Brut feat Eddie Argos`).
+ * Nothing without the heading.
+ */
+internal fun programmeActs(notes: Element): List<ScrapedArtist> {
+    val paragraphs = notes.select("p")
+    val heading = paragraphs.indexOfFirst { PROGRAMME_HEADING.matches(it.text().trim()) }
+    if (heading < 0) return emptyList()
+    return paragraphs
+        .drop(heading + 1)
+        .takeWhile { it.firstElementChild()?.normalName() in BOLD_TAGS }
+        .flatMap { paragraph ->
+            val lines =
+                paragraph
+                    .descriptionText()
+                    ?.lines()
+                    .orEmpty()
+                    .map { it.trim() }
+                    .filter { it.isNotEmpty() }
+            if (lines.firstOrNull().equals(DJS_HEADING, ignoreCase = true)) {
+                lines.drop(1).map { ScrapedArtist(it.replace(DJS_PREFIX, ""), ArtistRole.DJ) }
+            } else {
+                lines.flatMap(::programmeLine)
+            }
+        }
+}
+
+/** One programme line: an act and its `feat` guests, or a `feat` line that adds guests to the act above. */
+private fun programmeLine(line: String): List<ScrapedArtist> {
+    val feat = FEAT_WORD.find(line)
+    val act = (if (feat == null) line else line.substring(0, feat.range.first)).trim()
+    val guests = feat?.let { line.substring(it.range.last + 1).split(GUEST_BREAK) }.orEmpty()
+    return listOfNotNull(act.takeIf { it.isNotEmpty() }?.let { ScrapedArtist(stripFriendsTail(it)) }) +
+        guests.map { it.trim() }.filter { it.isNotEmpty() }.map { ScrapedArtist(it, ArtistRole.GUEST) }
+}
+
+private val PROGRAMME_HEADING = Regex("""(?:the\s+)?(?:festival\s+)?programm?e?\s+(?:includes|umfasst)\s*:|$LINE_UP_WORD\s*:""", RegexOption.IGNORE_CASE)
+private val BOLD_TAGS = setOf("b", "strong")
+private const val DJS_HEADING = "DJs"
+private val DJS_PREFIX = Regex("""^DJs\s+""")
+private val FEAT_WORD = Regex("""(?:^|\s)feat\.?\s""", RegexOption.IGNORE_CASE)
+private val GUEST_BREAK = Regex("""\s+&\s+|,\s+""")
