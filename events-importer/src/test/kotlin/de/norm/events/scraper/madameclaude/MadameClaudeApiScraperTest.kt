@@ -150,6 +150,53 @@ class MadameClaudeApiScraperTest {
     }
 
     @Test
+    fun `bills a party's DJs from the floors its description lists (event 16916)`() {
+        val description =
+            "<div>FLIP-FLAP is back for a Christmas Special edition!\\r\\n<h3>\\r\\nMain Room (house)</h3>\\r\\n" +
+                "___iwana___, VO227, doctor doms, Arthus and guaYarôn.\\r\\n\\r\\n</div>" +
+                "<div><img src=\\\"https://example.de/a.jpg\\\" /></div><div>Photo by A. Example</div>" +
+                "<div>\\r\\n<h3>Concert Room (electronic, melodic house)</h3>\\r\\n20:00 Folgewert (live)\\r\\n\\r\\n" +
+                "Then La Baronne, Rudy Zigliara b2b Luminick and Roots.\\r\\n\\r\\n</div>" +
+                "<div>Photo by A. Example</div><div><a href=\\\"https://ra.co/events/1\\\">https://ra.co/events/1</a></div>"
+
+        val party = partyNight("flip-flap-christmas-special", "FLIP-FLAP – Christmas Special", description)
+
+        party.artists.map { it.name } shouldContainExactly
+            listOf("___iwana___", "VO227", "doctor doms", "Arthus", "guaYarôn", "Folgewert", "La Baronne", "Rudy Zigliara", "Luminick", "Roots")
+        party.artists.single { it.name == "Folgewert" }.role shouldBe ArtistRole.LIVE
+        party.artists.single { it.name == "Luminick" }.b2bWithPrevious shouldBe true
+        party.artists
+            .filterNot { it.name == "Folgewert" }
+            .map { it.role }
+            .toSet() shouldBe setOf(ArtistRole.DJ)
+    }
+
+    @Test
+    fun `bills a party's DJs from a one-per-line list under a DJs or line-up heading`() {
+        val djSets =
+            "The night starts with warm, groovy house in the upside-down room, while the concert room dives into techno.\\r\\n" +
+                "<h4><strong>DJs sets from:</strong></h4>\\r\\n<h5>Holywanderer b2b Heshumi</h5>\\r\\n<h5>Dr. Sud</h5>\\r\\n<h5></h5>"
+        partyNight("flip-flap-by-pulse-friction", "FLIP-FLAP by Pulse Friction", djSets).artists.map { it.name } shouldContainExactly
+            listOf("Holywanderer", "Heshumi", "Dr. Sud")
+
+        val lineup =
+            "Pulse Friction returns for <em><strong>Flip-Flap III\\r\\n\\r\\nHere's the lineup:\\r\\n\\r\\n" +
+                "_\u200biwana\u200b_ b2b Vo227\\r\\nArthus\\r\\n</strong></em>\\r\\n\\r\\n<a href=\\\"https://example.de/\\\">https://example.de/</a>"
+        partyNight("flip-flap-3", "FLIP-FLAP III", lineup).artists.map { it.name } shouldContainExactly listOf("_iwana_", "Vo227", "Arthus")
+    }
+
+    private fun partyNight(
+        slug: String,
+        title: String,
+        description: String
+    ): ScrapedEvent =
+        scraper
+            .scrape(
+                """[{"id":1,"slug":"$slug","date":"2026-12-11T19:00:00","title":{"rendered":"$title"},""" +
+                    """"acf":{"event_type":"Party","event_description":"$description"}}]"""
+            ).single()
+
+    @Test
     fun `types a karaoke night as PARTY with no artists`() {
         event("madame_claude:madame-claudes-17th-birthday-celebration").eventType shouldBe "PARTY"
     }

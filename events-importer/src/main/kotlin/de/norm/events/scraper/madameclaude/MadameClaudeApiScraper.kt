@@ -5,6 +5,7 @@ import de.norm.events.event.ArtistRole
 import de.norm.events.event.EventStatus
 import de.norm.events.event.EventType
 import de.norm.events.scraper.EventSource
+import de.norm.events.scraper.LINE_UP_WORD
 import de.norm.events.scraper.SCRAPER_JSON_SNAKE_CASE
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
@@ -12,6 +13,8 @@ import de.norm.events.scraper.WpRestPage
 import de.norm.events.scraper.blankToNull
 import de.norm.events.scraper.cleanEventTitle
 import de.norm.events.scraper.detectFree
+import de.norm.events.scraper.endsAsSentence
+import de.norm.events.scraper.hasLiveMark
 import de.norm.events.scraper.headlinersFromTitle
 import de.norm.events.scraper.isNonArtistName
 import de.norm.events.scraper.isScreeningTitle
@@ -22,6 +25,8 @@ import de.norm.events.scraper.parseIsoDate
 import de.norm.events.scraper.parseListing
 import de.norm.events.scraper.parsePriceValue
 import de.norm.events.scraper.readTreeOrNull
+import de.norm.events.scraper.splitBackToBack
+import de.norm.events.scraper.splitDjList
 import de.norm.events.scraper.splitSegmentOnConjunctions
 import de.norm.events.scraper.stripArtistSuffix
 import io.github.oshai.kotlinlogging.KotlinLogging
@@ -123,6 +128,7 @@ class MadameClaudeApiScraper {
         val startTime = parseClockPrefix(postDate?.substringAfter('T', "")).takeIf { it != LocalTime.MIDNIGHT }
         val doorsTime = parseClockPrefix(acf?.eventDoorsTime.blankToNull())
 
+        val description = htmlToText(acf?.eventDescription)
         val entranceFee = acf?.eventEntranceFee.blankToNull()
         val free = detectFree(priceNote = entranceFee, title = title)
 
@@ -130,7 +136,7 @@ class MadameClaudeApiScraper {
             title = title,
             soldOut = cleanedTitle?.soldOut == true,
             subtitle = acf?.eventCardSubtitle.blankToNull(),
-            description = htmlToText(acf?.eventDescription),
+            description = description,
             eventType = eventType,
             eventDate = eventDate,
             doorsTime = doorsTime,
@@ -145,7 +151,7 @@ class MadameClaudeApiScraper {
             priceNote = if (free) null else entranceFee,
             free = free,
             status = mapStatus(acf?.eventStatus.blankToNull()),
-            artists = buildArtists(title, eventType)
+            artists = buildArtists(title, eventType, description)
         )
     }
 
@@ -166,8 +172,9 @@ class MadameClaudeApiScraper {
      * with `splitOnSlash = false` (the venue uses `/` *inside* a single act name — `Morimoto / Wong
      * duo` — so co-bills are delimited only by `+`). The act that closes the night is marked
      * "(DJ-Set)" or named `DJ …`; its marker is stripped and it is billed `DJ` ([concertArtists]).
-     * - **Parties** — only a "(DJ-Set)" night names its DJs ([djSetArtistsFromTitle], role `DJ`);
-     * a party titled as an event ("Summer Break Send-Off") mints none.
+     * - **Parties** — a "(DJ-Set)" night names its DJs in the title ([djSetArtistsFromTitle], role `DJ`);
+     * a party titled as an event ("FLIP-FLAP – Christmas Special") names them under a heading in the
+     * description ([partyArtistsFromDescription]), or mints none ("Summer Break Send-Off").
      * - **Everything else** (quiz, screening, festival) — the title names an event, no artists.
      *
      * A `<SERIES>: ` lead-in before a co-bill (`MUSIK SCOUT: Stirling Trig + Tontom`, event 14977) names the night, not an act,
@@ -175,12 +182,13 @@ class MadameClaudeApiScraper {
      */
     private fun buildArtists(
         title: String,
-        eventType: String?
+        eventType: String?,
+        description: String?
     ): List<ScrapedArtist> {
         val billing = withoutSeriesLeadIn(title)
         return when (eventType) {
             EventType.CONCERT.name -> concertArtists(billing)
-            EventType.PARTY.name -> if (isDjSetTitle(billing)) djSetArtistsFromTitle(billing) else emptyList()
+            EventType.PARTY.name -> if (isDjSetTitle(billing)) djSetArtistsFromTitle(billing) else partyArtistsFromDescription(description)
             else -> emptyList()
         }
     }
@@ -389,6 +397,65 @@ internal fun djSetArtistsFromTitle(title: String): List<ScrapedArtist> =
         .filterNot { it.isBlank() || isNonArtistName(it) }
         .distinct()
         .map { ScrapedArtist(name = it, role = ArtistRole.DJ) }
+
+/**
+ * A heading that opens a party's DJ list: `Here's the lineup:`, `DJs sets from:`, or a floor such as `Main Room (house)`
+ * or `Concert Room (electronic, melodic house)` (event 16916).
+ */
+private val LINEUP_HEADING =
+    Regex(
+        """^(?:(?:here['’]?s\s+the\s+)?$LINE_UP_WORD|djs?(?:\s+sets?)?(?:\s+from)?|[\p{L}-]+(?:\s+[\p{L}-]+)?\s+room(?:\s*\([^)]*\))?)\s*:?$""",
+        RegexOption.IGNORE_CASE
+    )
+
+/** A line that closes a DJ list: a link, or the photo credit under a floor's picture. */
+private val LIST_END = Regex("""^(?:https?://|photo\s+by\b)""", RegexOption.IGNORE_CASE)
+
+/** The set time before an act (`20:00 Folgewert (live)`) and the `Then` that opens the next line (`Then La Baronne, …`). */
+private val LINE_LEAD = Regex("""^(?:\d{1,2}[:.]\d{2}\s+|then\s+)""", RegexOption.IGNORE_CASE)
+
+/** The zero-width characters the venue's editor leaves inside a name (`_\u200Biwana\u200B_`). */
+private val ZERO_WIDTH = Regex("""[\u200B\u200C\u2060\uFEFF]""")
+
+/**
+ * The DJs a party [description] lists under a [LINEUP_HEADING], until a [LIST_END] or a sentence line. A line holds one
+ * act, or a list ([splitDjList]), and a `b2b` pair splits ([splitBackToBack]). An act marked `(live)` is billed `LIVE`,
+ * every other `DJ`. Empty when the description has no such heading.
+ */
+internal fun partyArtistsFromDescription(description: String?): List<ScrapedArtist> {
+    if (description == null) return emptyList()
+    val artists = mutableListOf<ScrapedArtist>()
+    var inList = false
+    for (raw in description.lines()) {
+        val line = raw.replace(ZERO_WIDTH, "").trim()
+        when {
+            LINEUP_HEADING.matches(line) -> inList = true
+            !inList || line.isEmpty() -> Unit
+            LIST_END.containsMatchIn(line) || isProse(line) -> inList = false
+            else -> artists += listedActs(line.replaceFirst(LINE_LEAD, "").removeSuffix("."))
+        }
+    }
+    return artists.distinctBy { it.name.lowercase() }
+}
+
+/** The acts of one line of a DJ list: each a `DJ`, or `LIVE` when marked so, with its own [ScrapedArtist.b2bWithPrevious]. */
+private fun listedActs(line: String): List<ScrapedArtist> =
+    splitDjList(line).flatMap { entry ->
+        val role = if (hasLiveMark(entry)) ArtistRole.LIVE else ArtistRole.DJ
+        splitBackToBack(entry).mapIndexedNotNull { index, part ->
+            stripArtistSuffix(part).trim().takeIf { it.isNotBlank() && !isNonArtistName(it) }?.let {
+                ScrapedArtist(name = it, role = role, b2bWithPrevious = index > 0)
+            }
+        }
+    }
+
+/**
+ * Whether [line] is a sentence, not a list that ends in a full stop: one of its list entries runs to [PROSE_WORDS] words.
+ * "The night starts with warm, groovy house …" is prose; "___iwana___, VO227, doctor doms, Arthus and guaYarôn." is not.
+ */
+private fun isProse(line: String): Boolean = endsAsSentence(line, minWords = PROSE_WORDS) && splitDjList(line).any { it.split(' ').size >= PROSE_WORDS }
+
+private const val PROSE_WORDS = 5
 
 /** One page of the `event` listing: its events, and how many posts the response held. */
 data class MadameClaudePage(

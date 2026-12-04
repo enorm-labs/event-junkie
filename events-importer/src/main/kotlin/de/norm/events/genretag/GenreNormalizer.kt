@@ -71,6 +71,9 @@ internal val GENRE_SYNONYMS: Map<String, String> =
         "queerpop" to "Pop",
         "avantgardepop" to "Pop",
         "avantpop" to "Pop",
+        "artpop" to "Art-Pop",
+        // Privatclub's Lucy Dreams name their own sound; it folds onto the subgenre it ends in (event 16944).
+        "sonicwaveartpop" to "Art-Pop",
         "hyperpop" to "Hyperpop",
         "poppunk" to "Punk",
         "synthpop" to "Synthpop",
@@ -90,6 +93,8 @@ internal val GENRE_SYNONYMS: Map<String, String> =
         "metalcore" to "Metalcore",
         "melodichardcore" to "Melodic-Hardcore",
         "hc" to "Hardcore",
+        "hcpunk" to "Hardcore",
+        "hardcorepunk" to "Hardcore",
         // Whole-token, so the three-word style passes the word-count gate; a bare `hardcore` key would split "Hardcore Techno".
         "straightedgehardcore" to "Hardcore",
         // Delimiter-less compound label some venues write concatenated (Wild at Heart)
