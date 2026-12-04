@@ -31,7 +31,8 @@ import tools.jackson.databind.JsonNode
  * filing (`/p/konzerte/jazz-blues/…`, `/p/theater-buehne/comedy-kabarett/…`). That path gives the type and a concert's
  * genre. Children's shows (`kinderveranstaltungen`, EVENT_SCOPE.md §3.5) are marked `for-children`, and the swing course
  * (`kurse-seminare`, §3.2) and a `geschlossene Gesellschaft` (a private party) are dropped. A cancellation or a sold-out
- * night is a note in the title, read and then cut from it.
+ * night is a note in the title, read and then cut from it. A note after the sold-out marker points at another date
+ * (`Das Kneipenquiz AUSVERKAUFT - nächstes Quiz am 14.1.`), so it is cut with the marker (#5933).
  */
 class ShowfensterOverviewPageScraper {
     private val logger = KotlinLogging.logger {}
@@ -60,7 +61,9 @@ class ShowfensterOverviewPageScraper {
         val ticketUrl = ticketUrlOf(node)
         val category = eventfrogCategory(ticketUrl)
         val cancellation = CANCELLATION_NOTE.find(rawTitle)
-        val title = stripSoldOutMarker(rawTitle.removeRange(cancellation?.range ?: IntRange.EMPTY)).replace(WHITESPACE, " ")
+        val uncancelled = rawTitle.removeRange(cancellation?.range ?: IntRange.EMPTY)
+        val soldOutNote = SOLD_OUT_NOTE.find(uncancelled)
+        val title = stripSoldOutMarker(uncancelled.removeRange(soldOutNote?.range ?: IntRange.EMPTY)).replace(WHITESPACE, " ")
         val eventType = eventTypeOf(category, title)
         val description = node.stringOrNull("description")
         val schedule = parseWixSchedule(node.path("scheduling").path("config"))
@@ -78,7 +81,7 @@ class ShowfensterOverviewPageScraper {
             sourceId = "${EventSource.SHOWFENSTER.sourceIdPrefix}$id",
             ticketUrl = ticketUrl,
             genre = CONCERT_GENRES[category?.sub]?.takeIf { eventType == EventType.CONCERT },
-            soldOut = hasSoldOutMarker(rawTitle),
+            soldOut = soldOutNote != null || hasSoldOutMarker(rawTitle),
             // The phrase only: the description is prose, where a bare "frei" is "frei nach dem Märchen".
             free = hasFreeEntryPhrase(description),
             status = statusOf(node, cancellation),
@@ -175,6 +178,12 @@ private val OPEN_STAGE = Regex("""offene\s+bühne""", RegexOption.IGNORE_CASE)
 private val QUIZ_WORD = Regex("""quiz""", RegexOption.IGNORE_CASE)
 
 private val SHOW_WORD = Regex("""\bshow\b""", RegexOption.IGNORE_CASE)
+
+/**
+ * `AUSVERKAUFT - nächstes Quiz am 14.1.` after the title: the shared marker shapes end at the marker, so this one is
+ * read here. The note names the next date, which is an event of its own.
+ */
+private val SOLD_OUT_NOTE = Regex("""(?<=\S)\s+ausverkauft\s+[-–]\s+\S.*$""", RegexOption.IGNORE_CASE)
 
 /** `(fällt aus, nächster Termin am 23.10.)`, `- (fällt leider aus)`, `- fällt leider aus wegen …`, always at the end. */
 private val CANCELLATION_NOTE = Regex("""\s*[-–]?\s*\(?\s*f(?:ä|ae)llt\s+(?:leider\s+)?aus\b[^()]*\)?\s*$""", RegexOption.IGNORE_CASE)
