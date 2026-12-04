@@ -290,8 +290,8 @@ class PasticheProgrammePageScraper(
 }
 
 /**
- * The parts of a one-line act joined by `&`, when [text] names each of them on its own as a whole word outside
- * the act's full name. Otherwise the act whole: a duo's name keeps its `&`.
+ * The parts of a one-line act joined by `&`, when [text] names each of them on its own as a whole word. A mention that joins
+ * the parts, such as `A and B`, `A, B` or the full name, does not count. Otherwise the act whole: a duo's name keeps its `&`.
  */
 internal fun actsNamedApart(
     act: String,
@@ -299,11 +299,19 @@ internal fun actsNamedApart(
 ): List<String> {
     val parts = act.split(AMPERSAND).map { it.trim() }.filter { it.isNotBlank() }
     if (parts.size < 2 || text == null) return listOf(act)
-    val rest = text.replace(act, " ", ignoreCase = true)
-    return if (parts.all { wholeWord(it).containsMatchIn(rest) }) parts else listOf(act)
+    val rest = text.replace(joinedSpan(parts), " ")
+    return if (parts.all { wholeWord(Regex.escape(it)).containsMatchIn(rest) }) parts else listOf(act)
 }
 
-private fun wholeWord(name: String) = Regex("""(?<![\p{L}\p{N}])${Regex.escape(name)}(?![\p{L}\p{N}])""", RegexOption.IGNORE_CASE)
+/** Two or more of [parts], in any order, joined by `and`, `und`, `&`, `+` or a comma. */
+private fun joinedSpan(parts: List<String>): Regex {
+    val part = parts.joinToString("|", "(?:", ")") { Regex.escape(it) }
+    return wholeWord("$part(?:$JOINER$part)+")
+}
+
+private fun wholeWord(pattern: String) = Regex("""(?<![\p{L}\p{N}])$pattern(?![\p{L}\p{N}])""", RegexOption.IGNORE_CASE)
+
+private const val JOINER = """(?:\s*(?:[,&+]|\b(?:and|und)\b)\s*)+"""
 
 private val AMPERSAND = Regex("""\s*&\s*""")
 
