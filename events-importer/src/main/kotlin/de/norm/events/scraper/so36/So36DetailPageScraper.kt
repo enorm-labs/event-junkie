@@ -292,7 +292,8 @@ class So36DetailPageScraper {
 
         val supportActs =
             parseSupportActs(subtitle).ifEmpty { descriptionSupport(document).map { ScrapedArtist(name = it, role = ArtistRole.SUPPORT) } }
-        return headlinersFromTitle(title.substringBefore(" | "), unpackWithFrame = true, description = description) + supportActs
+        val billing = QuotedWork.withoutTail(title.substringBefore(" | "), description)
+        return headlinersFromTitle(billing, unpackWithFrame = true, description = description) + supportActs
     }
 
     /**
@@ -371,7 +372,7 @@ private fun showNamedAct(
     val prose = description.replace(title, "", ignoreCase = true)
     val (show, act) = parts
     val namesAnAct = stripArtistSuffix(act) == act && !isNonArtistName(act)
-    return act.takeIf { namesAnAct && standsAlone(act, prose) && !standsAlone(show, prose) }
+    return act.takeIf { namesAnAct && standsAlone(act, prose) && !standsAlone(show, prose) && !QuotedWork.quotes(act, description) }
 }
 
 /** Whether [name] occurs in [text] as a whole phrase, ignoring case. */
@@ -382,6 +383,33 @@ private fun standsAlone(
 
 /** The one space-padded dash between a show's name and its act. */
 private val SPACED_DASH = Regex("""\s+[-–—]\s+""")
+
+/** A record the description quotes, `„Love and Energy"`, which a title may name after its act (event 16835). */
+private object QuotedWork {
+    /** A title split at its first spaced dash, into the act and the tail after it. */
+    private val DASHED_TAIL = Regex("""^(.+?)\s+[-–—]\s+(.+)$""")
+
+    /** A span in straight, German or curly quotes. */
+    private val QUOTED = Regex("""["„“”]([^"„“”]+)["“”]""")
+
+    /** Whether [description] quotes [name] as a work. */
+    fun quotes(
+        name: String,
+        description: String?
+    ): Boolean = QUOTED.findAll(description.orEmpty()).any { it.groupValues[1].trim().equals(name.trim(), ignoreCase = true) }
+
+    /**
+     * The title less a dashed tail the [description] quotes: `KY-MANI MARLEY – LOVE AND ENERGY` names the album, so the
+     * conjunction inside it is no co-bill.
+     */
+    fun withoutTail(
+        title: String,
+        description: String?
+    ): String {
+        val (head, tail) = DASHED_TAIL.matchEntire(title)?.destructured ?: return title
+        return if (quotes(tail, description)) head else title
+    }
+}
 
 /** The after-show lead-in before the DJ who plays it: `Aftershow mit DJ Teenage Depression`. */
 private val AFTERSHOW_LEAD_IN = Regex("""^after[ -]?(?:show|party)(?:[ -]party)?\s+(?:mit|with)\s*:?\s+(.+)$""", RegexOption.IGNORE_CASE)

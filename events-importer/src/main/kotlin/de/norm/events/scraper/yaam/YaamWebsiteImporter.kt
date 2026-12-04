@@ -35,7 +35,12 @@ val YAAM_LIMITATIONS =
         AcceptedLimitation(LimitedAspect.GENRE, "no event sets a category; the style is only in the prose", verified = "2026-10-15"),
         AcceptedLimitation(LimitedAspect.PRICE, "`cost` is empty on every event", verified = "2026-10-15"),
         AcceptedLimitation(LimitedAspect.TICKET_URL, "`website` is empty on every event", verified = "2026-10-15"),
-        AcceptedLimitation(LimitedAspect.ARTISTS, "a jam session names only its host series, and no act", verified = "2026-10-15"),
+        AcceptedLimitation(
+            LimitedAspect.ARTISTS,
+            "the API has no line-up field, so every event names its acts only in free prose or on the flyer, and a jam session " +
+                "names only its host series",
+            verified = "2026-12-04"
+        ),
         AcceptedLimitation(LimitedAspect.PROMOTERS, "every event names the venue itself as organizer", verified = "2026-10-15"),
         houseGenre = "Reggae, Dancehall",
         // A YAAM concert plays funk, jazz or soul as often as reggae, so only a club night takes it.

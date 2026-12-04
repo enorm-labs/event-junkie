@@ -94,7 +94,7 @@ class GenreNormalizerPropertyTest {
         val DELIMITERS = listOf(", ", ",", " / ", "/", " // ", " & ", " or ", " oder ", " vs ", " und ")
 
         /** Formats, times and fillers a genre field carries beside the genres. */
-        val NOISE = listOf("Open Air", "Release Party", "from 8pm", "etc.", "x", "Special", "Floor", "Twenty One Pilots Special")
+        val NOISE = listOf("Open Air", "Release Party", "from 8pm", "etc.", "x", "Special", "Floor", "Twenty One Pilots Special", "Comicshow")
 
         private val TOKEN: Arb<String> =
             Arb.choice(KNOWN, KNOWN.map(String::uppercase), Arb.element(NOISE), NameArbs.latinName)

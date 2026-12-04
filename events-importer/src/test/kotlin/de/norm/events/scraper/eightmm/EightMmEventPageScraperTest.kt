@@ -125,6 +125,22 @@ class EightMmEventPageScraperTest {
         billed("PLAYROOM LIVE - BLANCO TETA + 8MM All star Djs").map { it.name } shouldBe listOf("BLANCO TETA")
     }
 
+    // Events 16732 and 16729.
+    @Test
+    fun `bills the act between a pres colon or a dash and a title-final LIVE`() {
+        val act = billed("Jukebox baby pres: SUPERBESSE live").single()
+
+        canonicalArtistName(act.name) shouldBe "Superbesse"
+        act.role shouldBe ArtistRole.HEADLINER
+        act.titleDerived shouldBe true
+        billed("JukeBox Baby Night - X♡♡ LIVE").map { it.name } shouldBe listOf("X♡♡")
+        billed("Night pres: TBA LIVE").shouldBeEmpty()
+        // The other upcoming 8MM concert titles of 2026-12-04 keep billing nobody here.
+        billed("8MM Live: HOT COUTURE").shouldBeEmpty()
+        billed("8MM + Shameless Limitless pres: SPECTRES").shouldBeEmpty()
+        billed("8MM Live: Plainhead + Lola + Yves (Dj set)").shouldBeEmpty()
+    }
+
     @Test
     fun `a title in no LIVE shape bills nobody`() {
         billed("KOROWA — A Night of Live and Dark Sounds").shouldBeEmpty()

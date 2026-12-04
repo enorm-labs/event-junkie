@@ -1,5 +1,6 @@
 package de.norm.events.scraper.bkatheater
 
+import de.norm.events.genretag.normalizeGenre
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.fixtureDocument
@@ -170,6 +171,47 @@ class BkaTheaterSpielplanPageScraperTest {
         // The same heading shape bills two acts here (#1760).
         events.first { it.sourceId == "bka_theater:4206" }.artists.map { it.name } shouldContainExactly
             listOf("Tim Becker", "Zauberer Umeno")
+    }
+
+    // Events 16838, 16839 and 16840: the house calls the two "die beiden".
+    @Test
+    fun `keeps the duo Kaiser & Plain whole`() {
+        val show = inlineRow("Kaiser & Plain:", "Grenzüberschreitung – Ein Heimatabend", "Comedy", "Musikkabarett")
+
+        show.artists shouldContainExactly listOf(ScrapedArtist(name = "Kaiser & Plain", titleDerived = true))
+    }
+
+    // Event 16837.
+    @Test
+    fun `stores a Comicshow badge, which the genre normalizer drops`() {
+        val show = inlineRow("Ralf König:", "ROY & AL - AUF DEM HUND GEKOMMEN", "Comicshow")
+
+        show.genre shouldBe "Comicshow"
+        normalizeGenre(show.genre).shouldBeEmpty()
+    }
+
+    // Event 16692.
+    @Test
+    fun `drops a bare Musik part from a badge, and keeps a Musik compound`() {
+        inlineRow("C. Heiland:", "Wahre Schönheit kommt von außen", "Comedy", "Kabarett & Musik").genre shouldBe "Comedy, Kabarett"
+        inlineRow("Ensemble:", "Abend", "Musik").genre shouldBe null
+        inlineRow("Ensemble:", "Abend", "Neue Musik", "Musikkabarett & Lesung").genre shouldBe "Neue Musik, Musikkabarett & Lesung"
+    }
+
+    private fun inlineRow(
+        heading: String,
+        programme: String,
+        vararg badges: String
+    ): ScrapedEvent {
+        val badgeSpans = badges.joinToString("") { """<span class="badge bka-badge" data-badge="$it">$it</span>""" }
+        val html =
+            """
+            <div class="bka-spielplan-row event-wrapper" data-pid="1" data-tid="9001">
+            <span class="event-date" data-eventdate="20270505">05.05.</span><span class="event-time" data-eventtime="2000">20:00</span>
+            <a class="event-title" href="/prg/1?tid=9001"><h2>$heading</h2><h3>$programme</h3></a>$badgeSpans
+            </div>
+            """.trimIndent()
+        return scraper.scrape(Jsoup.parse(html, url), url).single()
     }
 
     @Test

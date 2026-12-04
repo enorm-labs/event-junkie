@@ -181,9 +181,9 @@ class ActSplittingTest {
 
     @Test
     fun `splitSegmentOnConjunctions keeps a pinned duo whole in both conjunction forms`() {
-        // BKA Theater (#3584) and Morphine Raum (#3565).
+        // BKA Theater (#3584, events 16838-16840) and Morphine Raum (#3565, event 16783).
         assertSoftly {
-            listOf("Simon & Jan", "Jacky & Mahoni", "Evers & Eichhorn", "Mitch & Mitch").forEach { duo ->
+            listOf("Simon & Jan", "Jacky & Mahoni", "Evers & Eichhorn", "Kaiser & Plain", "Mitch & Mitch", "Fat Cat & Drunk Mouse").forEach { duo ->
                 splitSegmentOnConjunctions(duo) shouldBe listOf(duo)
                 val und = duo.replace(" & ", " und ")
                 splitSegmentOnConjunctions(und) shouldBe listOf(und)

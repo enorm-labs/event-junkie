@@ -28,7 +28,8 @@ import org.jsoup.nodes.Element
  * festival days name their acts only there, slash-separated, ending in `+ MORE` (event 12287).
  *
  * With no such list either, a concert bills the act its title names beside `LIVE` (#5469): `<act> Live plus …`,
- * `… with <act> LIVE + …` or `… LIVE - <act>`. These shapes rank last because a list names the whole bill.
+ * `… with <act> LIVE + …`, `… LIVE - <act>`, or `… pres: <act> LIVE` and `… - <act> LIVE` (events 16732, 16729).
+ * These shapes rank last because a list names the whole bill.
  */
 class EightMmEventPageScraper {
     fun enrich(
@@ -89,7 +90,8 @@ class EightMmEventPageScraper {
             listOf(
                 Regex("""^(?<act>(?:(?!\swith\s|:|\s[-–—]\s).)+?)\s+LIVE\s+plus\b""", RegexOption.IGNORE_CASE),
                 Regex("""\swith\s+(?<act>.+?)\s+LIVE\s*\+""", RegexOption.IGNORE_CASE),
-                Regex("""^.+\sLIVE\s+[-–—]\s+(?<act>.+)$""", RegexOption.IGNORE_CASE)
+                Regex("""^.+\sLIVE\s+[-–—]\s+(?<act>.+)$""", RegexOption.IGNORE_CASE),
+                Regex("""^.+?(?:\bpres\.?:|\s[-–—])\s*(?<act>.+?)\s+LIVE\s*$""", RegexOption.IGNORE_CASE)
             )
 
         val HOUSE = Regex("""\b8MM\b""", RegexOption.IGNORE_CASE)

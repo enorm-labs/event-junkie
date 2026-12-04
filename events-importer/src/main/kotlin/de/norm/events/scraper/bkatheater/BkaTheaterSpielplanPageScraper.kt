@@ -96,7 +96,12 @@ class BkaTheaterSpielplanPageScraper {
             sourceUrl = row.selectFirst("a.event-title[href]")?.absUrl("href")?.substringBefore('?') ?: return null,
             sourceId = "${EventSource.BKA_THEATER.sourceIdPrefix}$tid",
             ticketUrl = ticketUrl,
-            genre = badges.filterNot { NON_GENRE_BADGE.matches(it) }.joinToString(", ").ifEmpty { null },
+            genre =
+                badges
+                    .filterNot { NON_GENRE_BADGE.matches(it) }
+                    .mapNotNull(::withoutMusik)
+                    .joinToString(", ")
+                    .ifEmpty { null },
             pricePresale = prices[priceKey(eventDate, startTime, title)] ?: ticketUrl?.let(::platypusPrice),
             soldOut = row.selectFirst(".bka-color-rot") != null,
             artists = bkaActs(act, programme, title, eventType)
@@ -130,6 +135,17 @@ class BkaTheaterSpielplanPageScraper {
 
     private fun parseCompactDate(value: String): LocalDate? = dateOrNull { LocalDate.parse(value, COMPACT_DATE) }
 
+    /**
+     * The badge less a bare `Musik` part: `Kabarett & Musik` is a Kabarett night with songs, not a music genre (event 16692).
+     * It stays here, not in the shared stop list, where a `musik` key would veto `Neue Musik` (V257).
+     */
+    private fun withoutMusik(badge: String): String? =
+        badge
+            .split(BADGE_PART)
+            .filterNot { it.equals("Musik", ignoreCase = true) }
+            .joinToString(" & ")
+            .blankToNull()
+
     private companion object {
         const val PLATYPUS_HOST = "platypus-theater.de"
 
@@ -138,6 +154,8 @@ class BkaTheaterSpielplanPageScraper {
 
         /** Badges that mark the performance or its broadcast, not the kind of show. */
         val NON_GENRE_BADGE = Regex("""(?:welt|berlin)?premiere|live & stream""", RegexOption.IGNORE_CASE)
+
+        val BADGE_PART = Regex("""\s*&\s*""")
     }
 }
 

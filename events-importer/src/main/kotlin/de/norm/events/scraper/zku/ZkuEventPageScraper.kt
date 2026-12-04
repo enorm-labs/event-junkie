@@ -115,7 +115,11 @@ class ZkuEventPageScraper {
     /** A set time, with the venue's `24:00` read as midnight. */
     private fun clockAt(text: String) = parseTime(text.padStart(CLOCK_LENGTH, '0').replace("24:", "00:"))
 
-    /** Who the page says hosts the night: the linked name, or the words after `hosted by`. */
+    /**
+     * Who the page says hosts the night: the linked name, or the words after `hosted by` up to the sentence's end.
+     * `hosted by Grüne Wege and Kiezwald e.V. Participation is free, …` names the association alone (event 16678),
+     * and keeps the period of its `e.V.`.
+     */
     private fun host(frame: Element): String? {
         val paragraph = frame.select("p").firstOrNull { HOSTED_BY.containsMatchIn(it.text()) } ?: return null
         val linked = paragraph.selectFirst("a")?.text().blankToNull()
@@ -123,7 +127,9 @@ class ZkuEventPageScraper {
             .find(paragraph.text())
             ?.groupValues
             ?.get(1)
-            ?.trimEnd('.')
+            ?.split(SENTENCE_END, limit = 2)
+            ?.first()
+            ?.let { if (DOTTED_ABBREVIATION_END.containsMatchIn(it)) it else it.trimEnd('.') }
             ?.blankToNull()
     }
 
@@ -149,6 +155,12 @@ class ZkuEventPageScraper {
         val SECRET_SLOT = Regex("""^secret\b""", RegexOption.IGNORE_CASE)
         val ENTRY_LINE = Regex("""^Entry\b""", RegexOption.IGNORE_CASE)
         val HOSTED_BY = Regex("""hosted by\s+(?:the\s+)?(.+)""", RegexOption.IGNORE_CASE)
+
+        /** The space after a sentence's period, before the next sentence's capital. */
+        val SENTENCE_END = Regex("""(?<=\.)\s+(?=\p{Lu})""")
+
+        /** A name that ends in a dotted abbreviation, `e.V.`, whose last period is its own. */
+        val DOTTED_ABBREVIATION_END = Regex("""\b\p{L}\.\s?\p{L}\.$""")
         val CLUB_NIGHT_WORDS = Regex("""\bDJs?\b|dance\s?floor""", RegexOption.IGNORE_CASE)
         val CONCERT_WORDS = Regex("""\bconcerts?\b|\bbands?\b|live music""", RegexOption.IGNORE_CASE)
         const val CLOCK_LENGTH = 5

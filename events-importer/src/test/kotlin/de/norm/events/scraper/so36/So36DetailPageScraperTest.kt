@@ -229,6 +229,32 @@ class So36DetailPageScraperTest {
     }
 
     @Test
+    fun `bills the act and not the record a dashed tail names, when the description quotes the record`() {
+        // Event 16835: billed as `Ky-Mani Marley – Love` and `Energy`.
+        fun acts(description: String) =
+            scraper
+                .scrape(
+                    Jsoup.parse(
+                        """
+                        <h1><span itemprop="name">KY-MANI MARLEY – LOVE AND ENERGY</span><small class="subtitle">Record Release Concert</small></h1>
+                        <small class="supertitle">Konzert</small>
+                        <div class="product_description"><p>$description</p></div>
+                        """.trimIndent(),
+                        concertUrl
+                    ),
+                    concertUrl
+                ).shouldNotBeNull()
+                .artists
+                .map { it.name }
+
+        acts("Ky-Mani Marley kommt. Im Mittelpunkt steht sein Album „Love and Energy\" als Record Release Konzert.") shouldBe
+            listOf("KY-MANI MARLEY")
+        acts("This night puts his album “Love and Energy” centre stage.") shouldBe listOf("KY-MANI MARLEY")
+        // Unquoted, the tail is no work, and the title's conjunction stays a co-bill.
+        acts("Ky-Mani Marley kommt mit Love and Energy.") shouldBe listOf("KY-MANI MARLEY – LOVE", "ENERGY")
+    }
+
+    @Test
     fun `reads a support line that opens with its label instead of a plus`() {
         // "PÖBEL & GESOCKS" with the subtitle "Support: GRENZER & BIERTOIFEL" (#1903).
         val url = "https://www.so36.com/produkte/99596-tickets-poebel-gesocks-so36-berlin-am-03-10-2026"

@@ -2,6 +2,7 @@ package de.norm.events.scraper.aeg
 
 import de.norm.events.event.ArtistRole
 import de.norm.events.scraper.EventSource
+import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.UNRESOLVED_EVENT_DATE
 import de.norm.events.scraper.fixtureDocument
@@ -160,6 +161,31 @@ class AegDetailPageScraperTest {
         val event = scraper.scrape(Jsoup.parse(html, arenaUrl), arenaUrl, EventSource.UBER_ARENA)!!
         // Two lines, so each is one act, the comma included.
         event.artists.map { it.name } shouldBe listOf("A, B", "C & D")
+    }
+
+    @Test
+    fun `reads one act per paragraph after a label alone in its paragraph, up to a blank or a sentence`() {
+        // Event 16609, the page as read on 2026-12-04: the title was billed.
+        val acts = listOf("Dieter Bohlen", "Sandra", "Nik Kershaw", "Samantha Fox", "ABC Bad", "Boys Blue", "Den Harrow", "Markus")
+
+        fun billed(tail: String): List<ScrapedArtist> {
+            val html =
+                """
+                <h1 class="summary">80s Super Show</h1>
+                <div class="event_description">
+                  <p>Die 80s Super Show bringt das Lebensgefühl eines ganzen Jahrzehnts auf die Bühne.</p>
+                  <p><strong>Premium Tickets sind jetzt erhältlich.</strong></p>
+                  <p>Line-up:</p>${acts.joinToString("") { "<p>$it</p>" }}$tail
+                </div>
+                """.trimIndent()
+            return scraper.scrape(Jsoup.parse(html, arenaUrl), arenaUrl, EventSource.UBER_ARENA)!!.artists
+        }
+
+        billed("").map { it.name } shouldBe acts
+        billed("").map { it.role }.toSet() shouldBe setOf(ArtistRole.HEADLINER)
+        billed("<p></p><p>Oli P.</p>").map { it.name } shouldBe acts
+        billed("<p>Tickets gibt es ab sofort an allen bekannten Vorverkaufsstellen.</p>").map { it.name } shouldBe acts
+        billed("<p>Oli P.</p>").map { it.name } shouldBe acts + "Oli P."
     }
 
     @Test

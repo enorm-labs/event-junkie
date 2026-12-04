@@ -245,7 +245,9 @@ class SchokoladenOverviewPageScraper {
      * names are cleaned. Non-concert events (readings, specials) yield no artists unless a
      * "Support:" line is present or the title bills a `+ DJ` act ([titleDjs]). A reading also bills
      * its title's name when the [description] repeats it, as `LSD - liebe statt drogen` does (#5722);
-     * the description reaches no other type. The subtitle's aftershow DJs follow, from [aftershowDjs].
+     * the description reaches no other type. The subtitle's aftershow DJs follow, from [aftershowDjs], and those of a
+     * description line that opens `Aftershow DJ's,` (event 16741). A conjunction straight after an act's `(genre)` note
+     * parts two acts: `Spy (60s Power Pop) & The Groovy Cellar (Mod Pop)` is no `& The …` band name.
      */
     private fun parseArtists(
         title: String,
@@ -257,6 +259,7 @@ class SchokoladenOverviewPageScraper {
         val artistTitle =
             title
                 .replace(QUOTED_SHOW_AFTER_ANNOTATION, " ")
+                .replace(CONJUNCTION_AFTER_NOTE, ") + ")
                 .replace(GENRE_PARENTHETICAL, " ")
                 .replace(TITLE_NOTE, " ")
                 .replace(WHITESPACE, " ")
@@ -270,7 +273,7 @@ class SchokoladenOverviewPageScraper {
         val readingDescription = description.takeIf { eventType == EventType.READING.name }
         return (
             buildArtistsForEventType(artistTitle, subtitle, eventType, readingDescription, unpackWithFrame = true) + titleDjs(title, eventType) +
-                aftershowDjs(subtitle)
+                aftershowDjs(subtitle) + description.orEmpty().lines().flatMap(::aftershowDjs)
         ).distinct()
     }
 
@@ -326,6 +329,9 @@ class SchokoladenOverviewPageScraper {
 
         /** Venue category labels the shared [mapEventType] table doesn't cover. "Musik" is live music → CONCERT. */
         private val CATEGORY_SYNONYMS = mapOf("musik" to "CONCERT")
+
+        /** A conjunction right after an act's closing note, which ends that act: `Spy (60s Power Pop) & The Groovy Cellar` (event 16741). */
+        private val CONJUNCTION_AFTER_NOTE = Regex("""\)\s+(?:&|and|und)\s+""", RegexOption.IGNORE_CASE)
 
         /** A "(genre, origin)" annotation appended to each act in a title, stripped before artist derivation and read for [parseGenre]. */
         private val GENRE_PARENTHETICAL = Regex("""\s*\(([^)]*)\)""")
@@ -558,9 +564,15 @@ private fun knownGenreLabels(pieces: List<String>): List<String> = pieces.map { 
 /** What parts the genres of a DJ's note: `,`, `/`, `&` or an ellipsis, `(gay / glam / punk / … / house ... vinyl)` (event 15461). */
 private val NOTE_GENRE_SEPARATOR = Regex("""\s*(?:[,/&]|\.{2,}|…)\s*""")
 
-/** The aftershow lead-in, capturing the lineup after it: `& after 22h:`, or a `+` straight before a `DJ` or `Gast DJ` label. */
+/**
+ * The aftershow lead-in, capturing the lineup after it: `& after 22h:`, a `+` straight before a `DJ` or `Gast DJ` label,
+ * or a description line's `Aftershow DJ's,` (event 16741).
+ */
 private val AFTERSHOW_LEAD_IN =
-    Regex("""^\W*(?:after\s+\d{1,2}(?::\d{2})?\s*h?\s*:|\+\s*(?=(?:gast[\s-]?)?djs?\s))\s*(.+)$""", RegexOption.IGNORE_CASE)
+    Regex(
+        """^\W*(?:after\s+\d{1,2}(?::\d{2})?\s*h?\s*:|\+\s*(?=(?:gast[\s-]?)?djs?\s)|aftershow\s+dj'?s?\s*[,:])\s*(.+)$""",
+        RegexOption.IGNORE_CASE
+    )
 
 /** A `(genre)` note after a DJ, closed or cut off by the subtitle's end. */
 private val DJ_NOTE = Regex("""\s*\([^)]*(?:\)|$)""")
