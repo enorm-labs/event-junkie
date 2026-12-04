@@ -22,7 +22,7 @@ abstract class MusicBrainzFlowBase : BaseControllerTest() {
     @BeforeEach
     fun resetMusicBrainz() {
         server.dispatcher = QueueDispatcher()
-        generateSequence { server.takeRequest(0, TimeUnit.SECONDS) }.count()
+        generateSequence { server.takeRequest(0, TimeUnit.SECONDS) }.forEach { }
         requestsBefore = server.requestCount
     }
 

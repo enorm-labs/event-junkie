@@ -46,7 +46,7 @@ class PushFlowTest : PushFlowBase() {
         runBlocking<Unit> {
             databaseClient.sql("TRUNCATE TABLE accounts.push_subscription, accounts.follow, accounts.session, accounts.account CASCADE").await()
             databaseClient.sql("UPDATE accounts.push_cursor SET sent_until = now() - interval '1 hour'").await()
-            generateSequence { server.takeRequest(0, TimeUnit.SECONDS) }.count() // Drains what an earlier test left.
+            generateSequence { server.takeRequest(0, TimeUnit.SECONDS) }.forEach { } // Drains what an earlier test left.
             session = sessionFor("fan@example.org", "de")
             csrf =
                 webTestClient
