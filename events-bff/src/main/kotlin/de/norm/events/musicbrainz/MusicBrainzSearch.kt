@@ -74,7 +74,7 @@ class MusicBrainzSearch(
     private val registry: MeterRegistry,
     @Value("\${app.musicbrainz.url}") baseUrl: String,
     @Value("\${app.musicbrainz.pace}") pace: Duration,
-    @Value("\${app.musicbrainz.timeout}") private val timeout: Duration,
+    @Value("\${app.musicbrainz.timeout}") timeout: Duration,
     @Value("\${app.musicbrainz.cache-for}") cacheFor: Duration
 ) {
     private val client =

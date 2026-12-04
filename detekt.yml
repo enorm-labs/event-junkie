@@ -19,10 +19,6 @@ potential-bugs:
     excludes: ['**/test/**']
 
   # Off in detekt's defaults. Quiet on this code today, so they only stop a regression.
-  CharArrayToStringCall:
-    active: true
-  DontDowncastCollectionTypes:
-    active: true
   ExitOutsideMain:
     active: true
   MissingSuperCall:
@@ -56,6 +52,10 @@ coroutines:
     active: true
 
 style:
+  StringShouldBeRawString:
+    # On by default since detekt 2.0.0-alpha.7, and 194 findings here: `\n` in test input and `\"`
+    # in `@Schema` examples, where the escape reads clearer than a multi-line raw string.
+    active: false
   UnusedImport:
     # Off in detekt's defaults, and ktlint dropped its own rule in 1.0, so nothing caught an import a
     # refactor left behind: #3533 shipped 19 before a hand check found them.
@@ -93,6 +93,11 @@ style:
   DoubleNegativeExpression:
     active: true
   RangeUntilInsteadOfRangeTo:
+    active: true
+
+standard-library:
+  # Off in detekt's defaults. Quiet on this code today, so they only stop a regression.
+  DontDowncastCollectionTypes:
     active: true
   UnnecessaryReversed:
     active: true
