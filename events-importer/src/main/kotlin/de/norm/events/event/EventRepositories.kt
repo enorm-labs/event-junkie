@@ -180,6 +180,12 @@ interface EventRepository : CoroutineCrudRepository<EventEntity, Long> {
         fromDate: LocalDate
     ): Flow<EventEntity>
 
+    /** How many events source [eventSourceId] holds dated [fromDate] or later: what an empty scrape is judged against (#5934). */
+    suspend fun countByEventSourceIdAndEventDateGreaterThanEqual(
+        eventSourceId: Long,
+        fromDate: LocalDate
+    ): Long
+
     /**
      * The events of venue [venueId] on any of [dates]: the main events an enrichment source's
      * events are matched against (ADR-043 rule 5).

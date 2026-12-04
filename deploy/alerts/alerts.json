@@ -300,6 +300,36 @@
     ]
   },
   {
+    "name": "ej-source-collapsed",
+    "org_id": "default",
+    "stream_type": "metrics",
+    "stream_name": "importer_source_collapse_streak",
+    "is_real_time": false,
+    "enabled": true,
+    "description": "On two runs in a row, a source's stale cleanup would have deleted more than half of the 20 or more upcoming events it holds, so the cleanup waits for the third run. That run accepts the lower count and deletes the rest, and a re-listed event then returns under a new id without its RSVPs. A manual or forced import counts as a run, so the third deletes. Look at the venue's page before that run: a listing that lost a month, a body that parsed as nothing or teasers read as events is a parser fix. An empty source is left to ej-source-scrapes-nothing. Which source: `scripts/o2-query.sh <env> promql 'max by (source) (importer_source_collapse_streak) == 2'`, and its WARN `Skipped the stale cleanup` names both counts.",
+    "query_condition": {
+      "type": "promql",
+      "promql": "sum(max by (source) (importer_source_collapse_streak) == bool 2)",
+      "promql_condition": {
+        "column": "value",
+        "operator": ">",
+        "value": 0
+      }
+    },
+    "trigger_condition": {
+      "period": 15,
+      "frequency": 30,
+      "frequency_type": "minutes",
+      "operator": ">=",
+      "threshold": 1,
+      "silence": 1440
+    },
+    "destinations": [
+      "record-only",
+      "email"
+    ]
+  },
+  {
     "name": "ej-translations-failing",
     "org_id": "default",
     "stream_type": "metrics",

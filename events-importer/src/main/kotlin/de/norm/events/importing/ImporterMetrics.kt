@@ -54,6 +54,9 @@ class ImporterMetrics(
     /** Events each source's last run read, backing the `last_event_count` gauge (#4540). */
     private val lastEventCounts = ConcurrentHashMap<String, AtomicLong>()
 
+    /** Each source's collapsed runs in a row, backing the `collapse_streak` gauge (#5934). */
+    private val collapseStreaks = ConcurrentHashMap<String, AtomicLong>()
+
     /** Days since each source last held a future event, backing the `days_since_future_event` gauge (#1498). */
     private val daysSinceFutureEvent = ConcurrentHashMap<String, AtomicLong>()
 
@@ -169,6 +172,14 @@ class ImporterMetrics(
     }
 
     /**
+     * `importer.source.collapses{source}`: one run whose stale cleanup would have deleted more than half of the rows
+     * held, so it waited (#5934). It says how often; the rule reads [publishCollapseStreak], which says how many in a row.
+     */
+    fun recordCollapse(sourceSlug: String) {
+        registry.counter(SOURCE_COLLAPSES, TAG_SOURCE, sourceSlug).increment()
+    }
+
+    /**
      * Records a scrape failure with its cause, because a 403 is not a parse failure: one is the
      * venue blocking us, the other its markup having moved.
      */
@@ -259,6 +270,18 @@ class ImporterMetrics(
         count: Long
     ) {
         lastEventCounts.publishPerSource(sourceSlug, SOURCE_LAST_EVENT_COUNT, count)
+    }
+
+    /**
+     * `importer.source.collapse_streak{source}`: how many runs in a row the source's scrape collapsed (#5934), from
+     * `event_source.collapse_streak`. A gauge from the row, not the counter, because `ej-source-collapsed` asks for
+     * two runs in a row, and a counter cannot say "in a row" or survive a deploy.
+     */
+    fun publishCollapseStreak(
+        sourceSlug: String,
+        streak: Long
+    ) {
+        collapseStreaks.publishPerSource(sourceSlug, SOURCE_COLLAPSE_STREAK, streak)
     }
 
     /**
@@ -448,6 +471,12 @@ class ImporterMetrics(
 
         /** `importer.source.last_event_count{source}` (#4540). See [publishLastEventCount]. */
         private const val SOURCE_LAST_EVENT_COUNT = "importer.source.last_event_count"
+
+        /** `importer.source.collapses{source}` (#5934). See [recordCollapse]. */
+        private const val SOURCE_COLLAPSES = "importer.source.collapses"
+
+        /** `importer.source.collapse_streak{source}` (#5934). See [publishCollapseStreak]. */
+        const val SOURCE_COLLAPSE_STREAK = "importer.source.collapse_streak"
 
         /**
          * `importer.source.days_since_future_event{source,known_quiet}` (#1498). See

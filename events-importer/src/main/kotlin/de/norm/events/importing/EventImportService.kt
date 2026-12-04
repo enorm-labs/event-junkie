@@ -267,15 +267,18 @@ class EventImportService(
             val kept = if (keepValidators) scraped else scraped.copy(etag = null, lastModified = null)
             return enrichFrom(runningSource, venue.slug, kept, licences) to ImporterMetrics.RunOutcome.SUCCESS
         }
-        val upsert = upsertInTransaction(runningSource, venue.slug, scraped, licences, staleCleanup(importer, scraped))
+        val staleCleanup = staleCleanup(importer, scraped)
+        val upsert = upsertInTransaction(runningSource, venue.slug, scraped, licences, staleCleanup)
 
         afterCommit(runningSource, venue.name, scraped, upsert, licences)
+        reportCollapse(runningSource, upsert.collapse)
 
         markSuccess(
             runningSource,
             upsert.total,
             result.etag.takeIf { keepValidators },
-            result.lastModified.takeIf { keepValidators }
+            result.lastModified.takeIf { keepValidators },
+            collapseStreak = if (staleCleanup == StaleCleanup.SKIPPED) runningSource.collapseStreak else upsert.collapse?.streak ?: 0
         )
         afterSuccess(upsert)
         return ImportResultResponse(sourceSlug = runningSource.slug, imported = true, eventCount = upsert.total) to
@@ -310,7 +313,16 @@ class EventImportService(
     ): UpsertOutcome =
         transactionalOperator.executeAndAwait {
             val sourceId = source.requiredId()
-            eventUpsertService.upsertAndCleanup(scraped.events, source.venueId, venueSlug, sourceId, licences, staleCleanup, scraped.spared)
+            eventUpsertService.upsertAndCleanup(
+                scraped.events,
+                source.venueId,
+                venueSlug,
+                sourceId,
+                licences,
+                staleCleanup,
+                scraped.spared,
+                source.collapseStreak ?: 0
+            )
         }
 
     /**
@@ -347,6 +359,24 @@ class EventImportService(
             importer.listsWholeProgramme -> StaleCleanup.OPEN_ENDED
             else -> StaleCleanup.WINDOWED
         }
+
+    /**
+     * Counts and logs a collapsed scrape (#5934), after the commit. A WARN while the stale cleanup waits, and an INFO
+     * on the run that accepts the lower count and cleans. An empty scrape never cleans, so it stays a WARN.
+     */
+    private fun reportCollapse(
+        source: EventSourceEntity,
+        collapse: ScrapeCollapse?
+    ) {
+        if (collapse == null) return
+        metrics.recordCollapse(source.slug)
+        val counts = "${collapse.stale} of the ${collapse.held} upcoming event(s) held are no longer listed"
+        if (collapse.cleaned) {
+            logger.info { "Accepted the collapse of '${source.slug}' after ${collapse.streak} runs in a row and ran the stale cleanup: $counts" }
+        } else {
+            logger.warn { "Skipped the stale cleanup for '${source.slug}', collapse ${collapse.streak} in a row: $counts" }
+        }
+    }
 
     /**
      * The streak in the log line, because one broken venue writes it once per attempt. Not "of
@@ -446,12 +476,15 @@ class EventImportService(
      * @param eventCount how many events the run read, or `null` for a 304, which carries the
      * previous count forward. `null` reaches the column only on a first attempt that is a 304,
      * impossible without an `etag` from an earlier one.
+     * @param collapseStreak the run's [ScrapeCollapse.streak], or 0 when it did not collapse. A 304, an
+     * enrichment run and an incomplete scrape carry the stored value forward (#5934).
      */
     private suspend fun markSuccess(
         source: EventSourceEntity,
         eventCount: Int?,
         newEtag: String? = source.etag,
-        newLastModified: String? = source.lastModified
+        newLastModified: String? = source.lastModified,
+        collapseStreak: Int? = source.collapseStreak
     ): EventSourceEntity {
         val robots = robotsRulesCache.check(source.url)
         return saveWithVersionConflictRetry(source) {
@@ -466,7 +499,8 @@ class EventImportService(
                     lastFailureReason = null,
                     etag = newEtag,
                     lastModified = newLastModified,
-                    retryCount = 0
+                    retryCount = 0,
+                    collapseStreak = collapseStreak
                 ).withRobots(robots)
         }
     }

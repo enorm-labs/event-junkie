@@ -84,6 +84,11 @@ data class EventSourceEntity(
      * on a successful run while the page had six events. The column an operator reaches for first.
      */
     val lastEventCount: Int? = null,
+    /**
+     * How many runs in a row the scrape collapsed against the rows held ([ScrapeCollapse], #5934), or `null` before
+     * the first judged run, read as 0. A failed run, a 304, an incomplete scrape and an enrichment run leave it.
+     */
+    val collapseStreak: Int? = null,
     /** Error message from the last failed import, `null` if the last run succeeded. */
     val lastError: String? = null,
     /**

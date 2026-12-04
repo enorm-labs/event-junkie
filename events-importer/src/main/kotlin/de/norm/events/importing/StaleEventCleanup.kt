@@ -47,20 +47,24 @@ internal class StaleEventCleanup(
      * `id` and so its RSVPs (#5434). A row whose date or title changed too is removed, and
      * [recordDateMoves] pairs a moved date with its insert.
      *
+     * A [ScrapeCollapse] deletes nothing before its [COLLAPSE_ACCEPTED_AFTER]th run in a row (#5934); an empty scrape is judged too.
+     *
      * @param scrapedEvents the current scrape, for the date range and the set of known sourceIds.
      * @param eventSourceId the owning [EventSourceEntity]'s id, to query by FK.
-     * @return the deleted rows.
+     * @return the deleted rows, and the collapse if this run is one.
      */
+    @Suppress("ReturnCount") // One early return per kind of scrape the cleanup does not reach.
     suspend fun removeStaleEvents(
         scrapedEvents: List<ScrapedEvent>,
         eventSourceId: Long,
         staleCleanup: StaleCleanup,
-        spared: Set<String>
-    ): List<EventEntity> {
-        if (scrapedEvents.isEmpty()) return emptyList()
+        spared: Set<String>,
+        collapseStreak: Int = 0
+    ): StaleSweep {
+        if (scrapedEvents.isEmpty()) return StaleSweep(emptyList(), judgeEmptyScrape(eventSourceId, staleCleanup, collapseStreak))
         if (staleCleanup == StaleCleanup.SKIPPED) {
             logger.info { "Skipped the stale cleanup for event source $eventSourceId: the scrape is incomplete" }
-            return emptyList()
+            return StaleSweep(emptyList())
         }
 
         val windowStart = staleWindowStart(scrapedEvents)
@@ -75,12 +79,15 @@ internal class StaleEventCleanup(
             }.toList()
 
         val (kept, unlisted) = existingEvents.filter { it.sourceId !in scrapedSourceIds }.partition { it.sourceId in spared }
-        if (kept.isNotEmpty()) {
-            logger.info { "Kept ${kept.size} event(s) on event source $eventSourceId out of the stale cleanup: their pages failed to load" }
-        }
         val storedSourceIds = existingEvents.mapTo(mutableSetOf()) { it.sourceId }
         val newlyKeyed = scrapedEvents.filter { it.sourceId !in storedSourceIds }
         val (rekeyed, staleEvents) = unlisted.partition { it.isRekeyedIn(newlyKeyed) }
+        val collapse = ScrapeCollapse.judge(stale = staleEvents.size, held = existingEvents.size, collapseStreak = collapseStreak)
+        if (collapse != null && !collapse.accepted) return StaleSweep(emptyList(), collapse)
+
+        if (kept.isNotEmpty()) {
+            logger.info { "Kept ${kept.size} event(s) on event source $eventSourceId out of the stale cleanup: their pages failed to load" }
+        }
         if (rekeyed.isNotEmpty()) {
             logger.info { "Kept ${rekeyed.size} event(s) on event source $eventSourceId for the slug match: listed under a new source id" }
         }
@@ -97,7 +104,7 @@ internal class StaleEventCleanup(
             val window = if (staleCleanup == StaleCleanup.OPEN_ENDED) "from $windowStart, open-ended" else "from $windowStart to $maxScrapedDate"
             logger.info { "Removed ${staleEvents.size} stale event(s) no longer listed on event source $eventSourceId ($window)" }
         }
-        return staleEvents
+        return StaleSweep(staleEvents, collapse)
     }
 
     /**
@@ -123,6 +130,18 @@ internal class StaleEventCleanup(
             pairs.associate { (old, new) -> new.requiredId() to old.requiredId() }
         )
         logger.info { "Logged ${pairs.size} date move(s) across a re-keyed source id on event source $eventSourceId" }
+    }
+
+    /** An empty scrape deletes nothing, but a complete one is still a collapse: every row held from tomorrow on would go. */
+    private suspend fun judgeEmptyScrape(
+        eventSourceId: Long,
+        staleCleanup: StaleCleanup,
+        collapseStreak: Int
+    ): ScrapeCollapse? {
+        if (staleCleanup == StaleCleanup.SKIPPED) return null
+        val tomorrow = LocalDate.now(clock).plusDays(1)
+        val held = eventRepository.countByEventSourceIdAndEventDateGreaterThanEqual(eventSourceId, tomorrow).toInt()
+        return ScrapeCollapse.judge(stale = held, held = held, collapseStreak = collapseStreak)?.copy(scrapedNothing = true)
     }
 
     /** The first day [removeStaleEvents] reaches: today before [GRACE_ENDS] when the scrape lists a today-event, else tomorrow (KDoc). */
@@ -173,6 +192,54 @@ internal fun datesMovedByRekey(
 private fun String.normalizedTitle(): String = trim().replace(WHITESPACE, " ").lowercase()
 
 private val WHITESPACE = Regex("\\s+")
+
+/** What one run's [StaleEventCleanup.removeStaleEvents] did: the rows it deleted, and the collapse if the run is one. */
+internal data class StaleSweep(
+    val removed: List<EventEntity>,
+    val collapse: ScrapeCollapse? = null
+)
+
+/**
+ * A complete scrape whose stale cleanup would delete more than half of the upcoming rows its source held in the cleanup's
+ * window (#5934): a listing that lost a month, a body that parsed as nothing, or a parse that read the page's teasers as
+ * events under new `sourceId`s is not the venue cancelling, so the cleanup waits. Judged on what would be deleted, after
+ * the re-keyed and spared rows are set aside, so a re-key with unchanged titles is not a collapse, but a re-key that
+ * renames every title is one. [accepted] on the [COLLAPSE_ACCEPTED_AFTER]th in a row, so a venue that really cut its
+ * programme is cleaned then. A [StaleCleanup.SKIPPED] scrape is never judged.
+ */
+data class ScrapeCollapse(
+    /** The rows the stale cleanup would delete: for an empty scrape, every row held. */
+    val stale: Int,
+    /** The source's rows in the window before the run. */
+    val held: Int,
+    /** The collapses in a row, this one included. */
+    val streak: Int,
+    /** An empty scrape, which never deletes, however long its streak. */
+    val scrapedNothing: Boolean = false
+) {
+    val accepted: Boolean get() = streak >= COLLAPSE_ACCEPTED_AFTER
+
+    /** Whether this run's stale cleanup ran. */
+    val cleaned: Boolean get() = accepted && !scrapedNothing
+
+    companion object {
+        /** The collapse deleting [stale] of [held] is, or `null` when it is none. */
+        fun judge(
+            stale: Int,
+            held: Int,
+            collapseStreak: Int
+        ): ScrapeCollapse? = if (held >= COLLAPSE_MIN_HELD && stale * COLLAPSE_SHARE_DIVISOR > held) ScrapeCollapse(stale, held, collapseStreak + 1) else null
+    }
+}
+
+/** Below twenty rows held, a few cancelled nights halve a small venue's listing, which is not a collapse. */
+const val COLLAPSE_MIN_HELD = 20
+
+/** More than half: a venue that drops a month off a long programme loses less than half of it. */
+const val COLLAPSE_SHARE_DIVISOR = 2
+
+/** The third collapse in a row is taken as the venue's real programme, so a cut one is cleaned within three runs. */
+const val COLLAPSE_ACCEPTED_AFTER = 3
 
 /** How far one run's stale cleanup reaches ([EventUpsertService.upsertAndCleanup]). */
 enum class StaleCleanup {
