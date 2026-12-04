@@ -144,11 +144,16 @@ class PasticheScrapersTest {
     }
 
     @Test
-    fun `splits a one-line duo whose blurb names each part, live over hybrid, as event 16827`() {
+    fun `splits a one-line duo the event page names apart, live over hybrid, as event 16827`() {
         val night = december().single { it.title == "Mehmet Aslan & Hogir" }
+        val text =
+            "Mehmet Aslan &amp; Hogir Göregen<br><br>Developed alongside Hogir, the project explores heritage." +
+                "<br><br>Hogir Göregen is a Berlin-based percussionist.<br><br>Mehmet Aslan is a Swiss-Turkish musician, DJ, producer."
+        val enriched = PasticheEventPageScraper().enrich(night, eventPage("<h1>Sat, 12th December</h1>", text)) ?: error("no enrichment")
 
         night.subtitle shouldBe "Hybrid/Live"
-        night.artists shouldContainExactly listOf(ScrapedArtist("Mehmet Aslan", ArtistRole.HEADLINER), ScrapedArtist("Hogir", ArtistRole.HEADLINER))
+        night.artists shouldContainExactly listOf(ScrapedArtist("Mehmet Aslan & Hogir", ArtistRole.HEADLINER))
+        enriched.artists shouldContainExactly listOf(ScrapedArtist("Mehmet Aslan", ArtistRole.HEADLINER), ScrapedArtist("Hogir", ArtistRole.HEADLINER))
     }
 
     @Test
@@ -161,12 +166,27 @@ class PasticheScrapersTest {
     }
 
     @Test
-    fun `splits a duo the event page names apart`() {
-        val duo = listing().copy(title = "Mehmet Aslan & Hogir", artists = listOf(ScrapedArtist("Mehmet Aslan & Hogir", ArtistRole.HEADLINER)))
-        val text = "Mehmet Aslan &amp; Hogir Göregen<br><br>Developed alongside Hogir, the project explores heritage. Mehmet Aslan is a Swiss-Turkish musician."
+    fun `keeps a one-line duo whole when its blurb names the parts only joined`() {
+        val joined = listOf("Salt and Pepper", "Salt und Pepper", "Salt + Pepper", "Salt, Pepper", "Pepper and Salt")
 
-        PasticheEventPageScraper().enrich(duo, eventPage("<h1>Sat, 12th December</h1>", text))?.artists?.map { it.name } shouldContainExactly
-            listOf("Mehmet Aslan", "Hogir")
+        joined.forEach { blurb ->
+            scrape(row("Sat, 24th Oct", "Salt &amp; Pepper", "Live", blurb = "$blurb bring their set.")).single().artists.map { it.name } shouldContainExactly
+                listOf("Salt & Pepper")
+        }
+    }
+
+    @Test
+    fun `keeps a one-line duo whole when its blurb names one part alone and the other only joined`() {
+        val night = scrape(row("Sat, 24th Oct", "Salt &amp; Pepper", "Live", blurb = "Salt and Pepper bring their set. Pepper wrote the songs.")).single()
+
+        night.artists.map { it.name } shouldContainExactly listOf("Salt & Pepper")
+    }
+
+    @Test
+    fun `splits a one-line duo whose blurb names each part alone`() {
+        val night = scrape(row("Sat, 24th Oct", "Salt &amp; Pepper", "Live", blurb = "Salt and Pepper meet. Salt sings, and Pepper plays.")).single()
+
+        night.artists.map { it.name } shouldContainExactly listOf("Salt", "Pepper")
     }
 
     @Test
