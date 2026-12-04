@@ -50,7 +50,7 @@ class PlanChangesFlowTest : PushFlowBase() {
                 .sql("TRUNCATE TABLE accounts.notification, accounts.rsvp, accounts.push_subscription, accounts.session, accounts.account CASCADE")
                 .await()
             databaseClient.sql("UPDATE accounts.push_cursor SET changes_until = now() - interval '1 hour'").await()
-            generateSequence { server.takeRequest(0, TimeUnit.SECONDS) }.count() // Drains what an earlier test left.
+            generateSequence { server.takeRequest(0, TimeUnit.SECONDS) }.forEach { } // Drains what an earlier test left.
             session = sessionFor("fan@example.org")
             csrf =
                 webTestClient

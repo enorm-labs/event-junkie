@@ -200,7 +200,7 @@ class EnrichmentSourceIntegrationTest : BaseControllerTest() {
             eventRepository.count() shouldBe 1
             stored().genre.shouldBeNull()
             lines.count { it.level == Level.INFO && it.formattedMessage.startsWith("Dropped enrichment event") } shouldBe 2
-            lines.single { it.level == Level.INFO && it.formattedMessage.contains("0 matched, 2 unmatched") }
+            lines.count { it.level == Level.INFO && it.formattedMessage.contains("0 matched, 2 unmatched") } shouldBe 1
         }
 
     @Test
