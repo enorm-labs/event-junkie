@@ -2,7 +2,7 @@
 """Asserts that seed-sources.py --enable leaves two kinds of disabled source off, and what --site counts.
 
 A closed venue's source stays off (#4410), and so does a source with an import history (#5062).
-A served venue that only holds Christmas markets is not drift for --site (#5070).
+A served venue that only holds Christmas markets is not drift for --site (#5070), nor one named in HAND_MADE (#5944).
 
 Usage:
     python3 scripts/test_seed_sources.py
@@ -104,6 +104,12 @@ def site_checks(module):
     code, out, _ = run_site(module, [square], events, seed)
     checks.append(("a seeded venue missing from the site is still drift", code == module.EXIT_DRIFT))
     checks.append(("it is named as missing", "MISSING FROM THE SITE  Open Club" in out))
+
+    module.HAND_MADE = {"Hall": "made by hand"}
+    code, out, swept = run_site(module, [club, square, hall], events, seed)
+    checks.append(("a hand-made venue is not drift", code == 0))
+    checks.append(("it is listed with its reason", "HAND-MADE              Hall: made by hand" in out))
+    checks.append(("a hand-made venue is never swept", swept == {"square"}))
     return checks
 
 

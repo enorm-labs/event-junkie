@@ -50,6 +50,10 @@ is created against its venue, and ROSA and Sisyphos were missing as pairs on bot
 on squares and parks no importer reads (#4972), so the file never carries them. `--site` lists them
 under `MARKET ONLY` and leaves them out of the exit code (#5070). A venue with no listed event counts
 too, because the markets leave the listing when they end. A venue with any other event is drift.
+
+**A served venue made by hand on purpose is not drift either.** `HAND_MADE` names each one with its
+reason; `--site` lists it under `HAND-MADE`, skips its event count and leaves it out of the exit code.
+Add a venue there only when it is out of the seed file's scope, and name the issue that decided it.
 """
 
 import argparse
@@ -72,6 +76,10 @@ EXIT_DRIFT = 1
 EXIT_CANNOT_CHECK = 2
 MAX_PAGES = 100
 MARKET_FEATURE = "christmas-market"
+# Served venues the seed file leaves out on purpose: {name: why}. Each is out of scope for #2766.
+HAND_MADE = {
+    "Markthalle Neun": "a food market hall; its Christmas markets and choir sets are entered by hand (#5944)",
+}
 # Two event counts per venue the file does not carry; paced so a sweep of 50 stays gentle.
 SWEEP_PAUSE_SECONDS = 0.2
 
@@ -235,7 +243,8 @@ def compare_site(args):
         served_open = fetch_all(site, "/api/venues")
         have_open = {v["name"] for v in served_open}
         have_closed = {v["name"] for v in fetch_all(site, "/api/venues", "closed=true")}
-        markets = market_only(site, [v for v in served_open if v["name"] not in want_open])
+        unseeded = [v for v in served_open if v["name"] not in want_open and v["name"] not in HAND_MADE]
+        markets = market_only(site, unseeded)
     except ListingError as e:
         print(f"{e}", file=sys.stderr)
         return EXIT_CANNOT_CHECK
@@ -244,7 +253,8 @@ def compare_site(args):
         return EXIT_CANNOT_CHECK
 
     missing = sorted((want_open - have_open) | (want_closed - have_closed))
-    extra = sorted(((have_open - want_open) | (have_closed - want_closed)) - markets)
+    extra = sorted(((have_open - want_open) | (have_closed - want_closed)) - markets - HAND_MADE.keys())
+    hand_made = sorted((have_open | have_closed) & HAND_MADE.keys())
     print(f"{args.seed}: {len(want_open)} open and {len(want_closed)} closed venues")
     print(f"{site} serves {len(have_open)} open and {len(have_closed)} closed venues\n")
     for n in missing:
@@ -253,8 +263,13 @@ def compare_site(args):
         print(f"  ONLY ON THE SITE       {n}")
     for n in sorted(markets):
         print(f"  MARKET ONLY            {n}")
+    for n in hand_made:
+        print(f"  HAND-MADE              {n}: {HAND_MADE[n]}")
     if not missing and not extra:
-        print(f"\n  No drift. Every venue in the seed file is served; {len(markets)} market-only venue(s) are not.")
+        print(
+            f"\n  No drift. Every venue in the seed file is served; {len(markets)} market-only and "
+            f"{len(hand_made)} hand-made venue(s) are not."
+        )
         return 0
     # A venue the file does not carry is drift to explain as well: it was created by hand, or the
     # file lost a row. Neither is removed here, by the same rule the admin dry run states.
