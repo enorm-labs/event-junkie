@@ -256,7 +256,7 @@ serve() {
     local port
     port="$(free_port)"
     (cd "$OUT" && exec node "$NODE_MODULES/vite/bin/vite.js" preview --config "$OUT/preview.config.mjs" \
-        --outDir "$1" --host 127.0.0.1 --port "$port" --strictPort >"$OUT/preview-$2.log" 2>&1) &
+        --outDir "$1" --host 127.0.0.1 --port "$port" --strictPort --bypass-lock >"$OUT/preview-$2.log" 2>&1) &
     PIDS+=("$!")
     for _ in $(seq 1 50); do
         curl -fsS -o /dev/null "http://127.0.0.1:$port/" 2>/dev/null && {
