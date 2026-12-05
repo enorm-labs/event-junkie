@@ -1,5 +1,6 @@
 package de.norm.events.scraper.eschschloraque
 
+import de.norm.events.common.stripMarkupOrNull
 import de.norm.events.event.ArtistRole
 import de.norm.events.event.EventType
 import de.norm.events.scraper.DOORS_LABELS
@@ -11,6 +12,7 @@ import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.attrAt
 import de.norm.events.scraper.blankToNull
 import de.norm.events.scraper.cleanEventTitle
+import de.norm.events.scraper.descriptionText
 import de.norm.events.scraper.hasFreeEntryPhrase
 import de.norm.events.scraper.inferUnmarkedTitleType
 import de.norm.events.scraper.isNonArtistName
@@ -50,11 +52,11 @@ import java.time.format.DateTimeParseException
  * a `Dj:` or "on the couch:" line, or prose that names a party or a dancefloor, makes a club night.
  * Without a billing line, a DJ's bio ([soloDj]) or a [titledDjs] shape bills the title's names.
  * "on the couch" is a DJ seat, and the venue calls those nights a "Partyreihe". Else `OTHER`.
- * Deliberately **not**
- * [inferConcertVenueType][de.norm.events.scraper.inferConcertVenueType]: defaulting a bar's DJ
- * nights to `CONCERT` would also mint each event name ("Hot Tunes for Cool Cats") as a
- * headliner. Free entry stated in prose is flagged via [hasFreeEntryPhrase]; every other night
- * keeps an unknown price rather than a guessed one.
+ * Deliberately **not** [inferConcertVenueType][de.norm.events.scraper.inferConcertVenueType]: defaulting a bar's DJ
+ * nights to `CONCERT` would also mint each event name ("Hot Tunes for Cool Cats") as a headliner. Free entry stated in
+ * prose is flagged via [hasFreeEntryPhrase]; every other night keeps an unknown price rather than a guessed one.
+ *
+ * The description keeps its bold (#6023), an act in the prose (`mit **MissVergnügen**`); every reader takes the plain copy.
  *
  * @see ESCHSCHLORAQUE_LIMITATIONS for what the venue does not publish.
  * @see EschschloraqueWebsiteImporter for the HTTP fetch orchestrator.
@@ -108,9 +110,10 @@ class EschschloraqueOverviewPageScraper {
 
         val billingParagraphs = findBillingParagraphs(node)
         val description = parseDescription(node, billingParagraphs)
+        val plainDescription = stripMarkupOrNull(description)
         val (doorsTime, startTime) = resolveTimes(startDateTime.second, node.select(PROSE_PARAGRAPHS).text())
         val presentedActs = presentedLiveActs(title)
-        val lineup = lineupOf(title, presentedActs, billingParagraphs, description, node)
+        val lineup = lineupOf(title, presentedActs, billingParagraphs, plainDescription, node)
 
         return ScrapedEvent(
             title = title,
@@ -128,7 +131,7 @@ class EschschloraqueOverviewPageScraper {
                         lineup,
                         billsDjs =
                             billingParagraphs.any { DJ_BILLING.containsMatchIn(it.text()) } || (billingParagraphs.isEmpty() && lineup.isNotEmpty()),
-                        description = description
+                        description = plainDescription
                     )
                 } else {
                     EventType.CONCERT.name
@@ -141,7 +144,7 @@ class EschschloraqueOverviewPageScraper {
             // URI.getPath() decodes the alias's percent escapes, so the id reads
             // "eschschloraque:20-jahre-missvergnügen-12082026" rather than "…missvergn%C3%BCgen…".
             sourceId = "${EventSource.ESCHSCHLORAQUE.sourceIdPrefix}${extractSlug(path)}",
-            free = hasFreeEntryPhrase(description),
+            free = hasFreeEntryPhrase(plainDescription),
             soldOut = cleanedTitle.soldOut,
             artists = lineup
         )
@@ -234,16 +237,21 @@ class EschschloraqueOverviewPageScraper {
      * stable *field-type* classes rather than name, so a new `field-body-4` is picked up without a
      * code change. Image-caption `blockquote`s are excluded for free: they live inside the image
      * fields, not text fields. The [billingParagraphs] are dropped: the first is already the
-     * subtitle, the rest only name an act billed by the lineup.
+     * subtitle, the rest only name an act billed by the lineup. With [keepMarkup] each paragraph carries its bold and italic,
+     * and stays one line, a `<br>` in it a space, as before #6023.
      */
-    private fun parseDescription(
+    internal fun parseDescription(
         node: Element,
-        billingParagraphs: List<Element>
-    ): String? =
-        node
-            .select(PROSE_PARAGRAPHS)
-            .filterNot { paragraph -> billingParagraphs.any { it === paragraph } }
-            .paragraphText()
+        billingParagraphs: List<Element>,
+        keepMarkup: Boolean = true
+    ): String? {
+        val paragraphs = node.select(PROSE_PARAGRAPHS).filterNot { paragraph -> billingParagraphs.any { it === paragraph } }
+        if (!keepMarkup) return paragraphs.paragraphText()
+        return paragraphs
+            .mapNotNull { it.descriptionText(keepMarkup = true)?.replace(LINE_BREAKS, " ") }
+            .joinToString("\n\n")
+            .ifBlank { null }
+    }
 
     /**
      * The lineup from the `.redsubtitle` spans of the [billingParagraphs], each act once. Each span
@@ -296,6 +304,8 @@ class EschschloraqueOverviewPageScraper {
             .filterNot { isNonArtistName(it) || readsAsTagline(it) }
 
     private companion object {
+        val LINE_BREAKS = Regex("""\s*\n\s*""")
+
         /**
          * The paragraphs of the Drupal text fields holding a node's prose, matched by *field type*
          * rather than name so the per-act `field-body-2`/`-3`/… series needs no enumeration.
