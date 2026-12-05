@@ -1,10 +1,12 @@
 package de.norm.events.scraper.admiralspalast
 
+import de.norm.events.common.stripMarkupOrNull
 import de.norm.events.event.ArtistRole
 import de.norm.events.event.EventStatus
 import de.norm.events.event.EventType
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.fixtureDocument
+import de.norm.events.scraper.paragraphText
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.collections.shouldNotBeEmpty
@@ -101,7 +103,7 @@ class AdmiralspalastDetailPageScraperTest {
         val events = scrape("admiralspalast-detail-matinee.html", "mamma-mia")
         val description =
             events
-                .map { it.description }
+                .map { stripMarkupOrNull(it.description) }
                 .distinct()
                 .single()
                 .shouldNotBeNull()
@@ -127,7 +129,7 @@ class AdmiralspalastDetailPageScraperTest {
     @Test
     fun `reads a blurb that opens with a heading`() {
         scrape("admiralspalast-detail-single.html", "bodo-wartke-antigone").single().description.shouldNotBeNull() shouldStartWith
-            "Antigone - das neue Theaterstück von Bodo Wartke!"
+            "## Antigone - das neue Theaterstück von Bodo Wartke!"
     }
 
     @Test
@@ -231,6 +233,16 @@ class AdmiralspalastDetailPageScraperTest {
     ): List<String> = scrapeTitle(title, category).artists.map { it.name }
 
     private companion object {
+        val SPACING = Regex("""\s+""")
+        val BLURB_FIXTURES =
+            listOf(
+                "admiralspalast-detail-abba.html",
+                "admiralspalast-detail-matinee.html",
+                "admiralspalast-detail-rescheduled.html",
+                "admiralspalast-detail-single.html",
+                "admiralspalast-detail-sold-out.html"
+            )
+
         /** Production pages whose admission notice sits above the blurb, and how the blurb opens. */
         @JvmStatic
         fun pagesWithAnAdmissionNotice(): List<Arguments> =
@@ -308,5 +320,23 @@ class AdmiralspalastDetailPageScraperTest {
 
         event.title shouldBe "Ben Becker liest: Eine Weihnachtsgeschichte von Charles Dickens"
         event.artists.map { it.name } shouldBe listOf("Ben Becker")
+    }
+
+    // The venue bolds the show where the prose names it, and the house's own headings (#6023).
+    @Test
+    fun `keeps the bold of the blurb`() {
+        scrape("admiralspalast-detail-matinee.html", "mamma-mia").first().description.shouldNotBeNull() shouldContain "**MAMMA MIA!**"
+        scrape("admiralspalast-detail-sold-out.html", "fixture").first().description.shouldNotBeNull() shouldContain "**ÜBER ÓLAFUR ARNALDS**"
+    }
+
+    // The act reading takes the plain copy, so every fixture reads the words it read before #6023. A `<br>` inside a
+    // paragraph is a line break now, where it was a space, so the comparison ignores how the words are spaced.
+    @Test
+    fun `strips the markup to the plain blurb stored before`() {
+        BLURB_FIXTURES.forEach { fixture ->
+            val document = fixtureDocument("admiralspalast/$fixture", "https://www.admiralspalast.theater/veranstaltung/x.html")
+            val before = document.select(".field.description .value .text > *").paragraphText()
+            stripMarkupOrNull(scraper.prose(document))?.replace(SPACING, " ") shouldBe before?.replace(SPACING, " ")
+        }
     }
 }
