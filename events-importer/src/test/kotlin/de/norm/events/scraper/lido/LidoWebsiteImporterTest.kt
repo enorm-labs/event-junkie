@@ -8,6 +8,7 @@ import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.fixtureDocument
 import de.norm.events.scraper.stubFetcher
+import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.nulls.shouldNotBeNull
@@ -28,7 +29,7 @@ import java.time.LocalDate
  *
  * Focuses on the overview ↔ detail merge behaviour: the detail page supplies
  * prices/description/ticket/image, while the overview keeps the date, status, sold-out flag, and
- * artist roster the detail header omits.
+ * artist roster the detail header omits. A night the event page types `PARTY` keeps no act.
  */
 class LidoWebsiteImporterTest {
     private val htmlFetcher: HtmlFetcher = mockk()
@@ -103,5 +104,56 @@ class LidoWebsiteImporterTest {
         runTest {
             val pangea = events(importer.importEvents(sourceUrl)).first { it.title == "TOGETHER PANGEA" }
             pangea.status shouldBe "CANCELLED"
+        }
+
+    /** A home page whose only event is in the `teaser__next-events` block, which has no type label, and that event's page. */
+    private suspend fun importTeased(
+        slug: String,
+        title: String,
+        typeLabel: String
+    ): ScrapedEvent {
+        val overview =
+            """
+            <html><body><div class="teaser__next-events__wrapper__event">
+              <div class="teaser__next-events__wrapper__event__date__time">19:00</div>
+              <div class="teaser__next-events__wrapper__event__title">
+                <a href="/events/$slug"><div class="boad-line board-line--0">$title </div></a>
+              </div>
+            </div></body></html>
+            """.trimIndent()
+        val detail =
+            """
+            <html><body><article class="event"><header class="event-ticket">
+              <div class="event-ticket__content"><h1 class="event-ticket__content__title"><a href="/events/$slug">$title</a></h1></div>
+              <div class="event-ticket__type"><div class="event-ticket__type__label">$typeLabel</div></div>
+            </header></article></body></html>
+            """.trimIndent()
+        val detailUrl = "$sourceUrl" + "events/$slug"
+        coEvery { htmlFetcher.fetch(sourceUrl, any(), any()) } returns
+            FetchResult.Success(document = Jsoup.parse(overview, sourceUrl), etag = null, lastModified = null)
+        coEvery { htmlFetcher.fetchDocument(detailUrl) } returns Jsoup.parse(detail, detailUrl)
+        return events(importer.importEvents(sourceUrl)).single()
+    }
+
+    // The 2026-12-04 home page carried the night only in the teaser, and its title has no party word (#6018).
+    @Test
+    fun `bills nobody at a night the teaser guesses a concert and the event page types a party`() =
+        runTest {
+            val night =
+                importTeased("2026-12-04-the-early-days---let-s-dance-to-joy-division", "THE EARLY DAYS • LET'S DANCE TO JOY DIVISION", "Party")
+
+            night.eventType shouldBe "PARTY"
+            night.artists.shouldBeEmpty()
+            night.eventDate shouldBe LocalDate.of(2026, 12, 4)
+        }
+
+    // The #1530 shape: a concert on its own day, which the article list leaves out.
+    @Test
+    fun `keeps the teaser's act at a night the event page types a concert`() =
+        runTest {
+            val concert = importTeased("2026-09-16-vtoroi-ka-", "VTOROI KA", "Konzert")
+
+            concert.eventType shouldBe "CONCERT"
+            concert.artists shouldContainExactly listOf(ScrapedArtist("VTOROI KA", ArtistRole.HEADLINER, titleDerived = true))
         }
 }
