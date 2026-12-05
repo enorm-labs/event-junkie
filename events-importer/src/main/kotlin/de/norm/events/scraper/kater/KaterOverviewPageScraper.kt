@@ -13,10 +13,12 @@ import de.norm.events.scraper.WHITESPACE
 import de.norm.events.scraper.cleanEventTitle
 import de.norm.events.scraper.endsAsSentence
 import de.norm.events.scraper.hasFreeEntryPhrase
+import de.norm.events.scraper.hasLiveMark
 import de.norm.events.scraper.hostedActsFromTitle
 import de.norm.events.scraper.hrefAt
 import de.norm.events.scraper.inferYearForWeekday
 import de.norm.events.scraper.isScreeningTitle
+import de.norm.events.scraper.knownBillingActs
 import de.norm.events.scraper.parseActSlot
 import de.norm.events.scraper.parseGermanWeekdayAbbreviation
 import de.norm.events.scraper.parseListing
@@ -152,7 +154,7 @@ class KaterOverviewPageScraper(
         var clock = schedule.floorClock()
         for (printed in body) {
             val slot = SLOT_TIME.find(printed)
-            val line = printed.replace(SLOT_TIME, "")
+            val line = printed.replace(SLOT_TIME, "").replace(GUEST_LEAD, "")
             when {
                 FLOOR_RULE.matches(line) -> {
                     expectFloorName = true
@@ -175,7 +177,7 @@ class KaterOverviewPageScraper(
                 // so the acts under it continue under the stage in hand (#1679).
                 stage != null && !NOTE_LINE.containsMatchIn(line) && !WEEKDAY_HEADING.containsMatchIn(line) -> {
                     val start = clock?.startOf(slot)
-                    artists += actsOf(line.replace(LIST_CONTINUATION, ""), stage).map { it.copy(setStart = start) }
+                    artists += billedActs(line.replace(LIST_CONTINUATION, ""), stage).map { it.copy(setStart = start) }
                 }
             }
         }
@@ -195,6 +197,19 @@ class KaterOverviewPageScraper(
     private fun describe(body: List<String>): String {
         val floorStart = body.indexOfFirst { FLOOR_RULE.matches(it) }
         return (if (floorStart < 0) body else body.take(floorStart)).filterNot(DATE_LINE::matches).joinToString("\n")
+    }
+
+    /**
+     * The acts of one floor line, which bills two DJs in one slot with a comma: `00:00 feelx, Wewerka` (event 7711). A live
+     * mark that ends the line covers every act on it. A [knownBillingActs] name keeps its comma, `Kitty, Daisy & Lewis`.
+     */
+    private fun billedActs(
+        line: String,
+        stage: String
+    ): List<ScrapedArtist> {
+        val slots = if (knownBillingActs(line) != null) listOf(line) else line.split(SLOT_COMMA)
+        val live = hasLiveMark(line)
+        return slots.flatMap { actsOf(it, stage) }.map { if (live) it.copy(role = ArtistRole.LIVE) else it }
     }
 
     /**
@@ -293,6 +308,15 @@ class KaterOverviewPageScraper(
          * named `And Also The Trees` keeps its first word.
          */
         val LIST_CONTINUATION = Regex("""^(?:with|and|&)\s+(?=\S)""")
+
+        /**
+         * What the venue prints before a late addition: `… with special guest Heimlich Knüller` (event 12687). The act is the
+         * name after it, so a bare `Special Guest` stays the placeholder it is.
+         */
+        val GUEST_LEAD = Regex("""^(?:(?:…|\.{3})\s*)?(?:(?:with\s+)?special\s+guests?\s*:?\s+(?=\S))?""", RegexOption.IGNORE_CASE)
+
+        /** The comma between two acts of one slot, outside a bracket: `Clark Kent (deep house, nyc disco)` is one act. */
+        val SLOT_COMMA = Regex(""",\s+(?![^()\[\]]*[)\]])""")
 
         /** The set time a line opens with, with or without its end: `02:30 Per Hammar`. */
         val SLOT_TIME = Regex("""^(\d{1,2}:\d{2})(?:\s*[-–—]\s*\d{1,2}:\d{2})?\s+(?=\S)""")

@@ -279,6 +279,87 @@ class KaterOverviewPageScraperTest {
         artists.map { it.name } shouldContainExactly listOf("And Also The Trees", "With Love")
     }
 
+    private fun floorNight(lines: String) =
+        Jsoup.parse(
+            """
+            <article class="post-1980 event type-event" id="event-1980">
+                <header class="entry-header"><h2 class="toggle-article">
+                    <span class="date-header">04.12.</span><span class="date-title">Kater x 30 Years of Moodmusic</span>
+                </h2></header>
+                <div class="entry-summary">
+                    <p>Fr. 04.12 23:00 — Sa. 05.12 10:00</p>
+                    <p>__________________<br />
+                    HOPPER</p>
+                    <p>$lines</p>
+                </div>
+            </article>
+            """.trimIndent(),
+            baseUrl
+        )
+
+    // Event 7711 billed the artist `feelx, Wewerka` (#5992); the homepage on 2026-12-04.
+    @Test
+    fun `bills each DJ of a comma-joined slot at the slot's time`() {
+        val artists = scraper.scrape(floorNight("00:00 feelx, Wewerka<br />02:00 Sasse"), baseUrl).single().artists
+
+        artists shouldContainExactly
+            listOf(
+                ScrapedArtist("feelx", ArtistRole.DJ, "HOPPER", setStart = Instant.parse("2026-12-04T23:00:00Z")),
+                ScrapedArtist("Wewerka", ArtistRole.DJ, "HOPPER", setStart = Instant.parse("2026-12-04T23:00:00Z")),
+                ScrapedArtist("Sasse", ArtistRole.DJ, "HOPPER", setStart = Instant.parse("2026-12-05T01:00:00Z"))
+            )
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        value = [
+            // A comma in a bracket is the act's own note, and a known act keeps its comma.
+            "Clark Kent (deep house, nyc disco) | Clark Kent",
+            "Kitty, Daisy & Lewis | Kitty, Daisy & Lewis",
+            // A live mark that ends the line covers the acts before the comma too.
+            "feelx, Wewerka [LIVE] | feelx;Wewerka",
+            "feelx b2b Jepe, Wewerka | feelx;Jepe;Wewerka"
+        ]
+    )
+    fun `splits a slot at a comma between two acts only`(
+        line: String,
+        expected: String
+    ) {
+        val artists = scraper.scrape(floorNight(line), baseUrl).single().artists
+
+        artists.map { it.name } shouldContainExactly expected.split(';')
+        artists.map { it.role }.distinct() shouldContainExactly listOf(if ("[LIVE]" in line) ArtistRole.LIVE else ArtistRole.DJ)
+    }
+
+    // Event 12687 billed the artist `… with special guest Heimlich Knüller` (#5992); the homepage on 2026-12-05.
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        value = [
+            "… with special guest <span class=\"tagify__tag-text\">Heimlich Knüller</span> | Heimlich Knüller",
+            "... with special guest Heimlich Knüller | Heimlich Knüller",
+            "Special Guests: Heimlich Knüller, Sasse | Heimlich Knüller;Sasse",
+            "special guest The Very Long Named Act Here | The Very Long Named Act Here",
+            "… and Heimlich Knüller | Heimlich Knüller"
+        ]
+    )
+    fun `bills the act after a special-guest lead`(
+        line: String,
+        expected: String
+    ) {
+        val artists = scraper.scrape(floorNight("DJ Taige<br />$line"), baseUrl).single().artists
+
+        artists.map { it.name } shouldContainExactly listOf("DJ Taige") + expected.split(';')
+    }
+
+    @Test
+    fun `bills nobody for a special guest the venue has not named`() {
+        val artists = scraper.scrape(floorNight("DJ Taige<br />… with special guest<br />Special Guest [LIVE]<br />Special Guest"), baseUrl).single().artists
+
+        artists.map { it.name } shouldContainExactly listOf("DJ Taige")
+    }
+
     @Test
     fun `ends a floor at the blurb printed under its DJ`() {
         // Event 11857 (Kater post 1987), from the homepage on 2026-10-29.
