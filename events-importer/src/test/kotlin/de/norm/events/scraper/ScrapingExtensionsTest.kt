@@ -448,6 +448,8 @@ class ScrapingExtensionsTest {
         @Test
         fun `moves the whitespace inside an emphasis outside it`() {
             marked("<p>with<b> Name </b>tonight</p>") shouldBe "with **Name** tonight"
+            // A space after a link inside the bold is a text node of its own (Heimathafen, #5983).
+            marked("<p><b><a href=\"#\">one.com</a> </b>/<b><a href=\"#\">two.nu</a></b></p>") shouldBe "**one.com** /**two.nu**"
         }
 
         @Test
