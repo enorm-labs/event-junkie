@@ -17,6 +17,9 @@ import org.jsoup.nodes.Document
  * presale price, and any other cell (`freier Eintritt`) is the price note. A page with no price cell can name free entry in its text
  * (`Eintritt frei, Spenden willkommen`). The listing's time span opens at the doors,
  * so a stated show time replaces its start.
+ *
+ * The text stays plain on purpose (#6023): its bold and italic is layout, labels (`**WANN** Samstag, …`, `**Bands**`),
+ * date and time figures (`**12. Dezember**, ab **18 Uhr**`) and a film's credit line set in italic.
  */
 class HausDerStatistikEventPageScraper {
     fun scrape(
