@@ -14,6 +14,9 @@ import org.jsoup.nodes.Document
  * - **The `Tickets` button links the venue's Eventim Light shop.**
  *
  * A page without an `article.eventitem` yields null, so the run keeps what the page stored last time.
+ *
+ * The blurb stays plain on purpose (#6023): its bold is layout, each act's name set in capitals above its bio
+ * (`**JONAKI**`).
  */
 class SpeakeazyEventPageScraper {
     fun enrich(
