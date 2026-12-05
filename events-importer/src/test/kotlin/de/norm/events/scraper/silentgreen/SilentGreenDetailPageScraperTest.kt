@@ -1,5 +1,6 @@
 package de.norm.events.scraper.silentgreen
 
+import de.norm.events.common.stripMarkupOrNull
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.alternateLanguageUrl
@@ -35,12 +36,12 @@ class SilentGreenDetailPageScraperTest {
     fun `reads the English version's blurb without its credit line`() {
         val path = "programm/detail/scribblemp3-pres-felisha-ledesma-angelo-harmsworth-francesco-corvi-nocturnerror"
         val german = parse("silentgreen-detail-ledesma-de.html").shouldNotBeNull()
-        german.description.shouldNotBeNull() shouldStartWith "Felisha Ledesma & Angelo Harmsworth"
+        german.description.shouldNotBeNull() shouldStartWith "**Felisha Ledesma & Angelo Harmsworth**"
 
         val englishUrl = "https://www.silent-green.net/en/programme/detail/${path.substringAfter("programm/detail/")}"
         fixtureDocument("silentgreen/silentgreen-detail-ledesma-de.html", "https://www.silent-green.net/$path").alternateLanguageUrl("en") shouldBe englishUrl
         val english = scraper.description(fixtureDocument("silentgreen/silentgreen-detail-ledesma-en.html", englishUrl)).shouldNotBeNull()
-        english shouldStartWith "Felisha Ledesma & Angelo Harmsworth"
+        english shouldStartWith "**Felisha Ledesma & Angelo Harmsworth**"
         english shouldContain "come together in a collaboration"
         english shouldNotContain "silent green presents"
     }
@@ -65,7 +66,8 @@ class SilentGreenDetailPageScraperTest {
         val details = parse("silentgreen-detail-konzert.html").shouldNotBeNull()
         val description = details.description.shouldNotBeNull()
 
-        description shouldStartWith "HTRK"
+        // The venue bolds each act over its bio (#6023).
+        description shouldStartWith "**HTRK** HTRK"
         description shouldContain "Loraine James"
         // "Berlin Atonal & silent green präsentieren" is already stored as the event's promoters.
         description shouldNotContain "präsentieren"
@@ -82,6 +84,8 @@ class SilentGreenDetailPageScraperTest {
         details.runEnd shouldBe LocalDate.of(2026, 8, 23)
         details.imageUrl shouldBe "https://www.silent-green.net/fileadmin/_processed_/0/d/csm_NEU_melhus_36e09c3bc3.png"
         details.description.shouldNotBeNull() shouldContain "Krisenmodus"
+        // The venue sets the work in italic where the prose names it (#6023).
+        details.description shouldContain "Einzelausstellung. _LOST IN FINITY_ entfaltet sich"
     }
 
     @Test
@@ -570,5 +574,41 @@ class SilentGreenDetailPageScraperTest {
         // A blurb without the line keeps the title's act.
         SilentGreenEventDetails(description = "Ein Abend mit dem Deutschen Filmorchester Babelsberg.").applyTo(row).artists shouldBe titleAct
         SilentGreenEventDetails().applyTo(row).artists shouldBe titleAct
+    }
+
+    // Every fixture strips to the words it stored before #6023, however the words are spaced.
+    @Test
+    fun `strips the markup to the plain blurb stored before`() {
+        DETAIL_FIXTURES.forEach { fixture ->
+            val document = fixtureDocument("silentgreen/$fixture", "https://www.silent-green.net/programm/detail/x")
+            val before =
+                document
+                    .select(".news-detail .ce-bodytext p")
+                    .map { it.text().trim() }
+                    .filter { it.isNotBlank() && silentGreenPresenters(it).isEmpty() && !ENGLISH_CREDIT.matches(it) }
+                    .joinToString("\n")
+                    .takeIf { it.isNotBlank() }
+            withClue(fixture) { stripMarkupOrNull(scraper.description(document))?.replace(SPACING, " ") shouldBe before?.replace(SPACING, " ") }
+        }
+    }
+
+    private companion object {
+        val SPACING = Regex("""\s+""")
+        val ENGLISH_CREDIT = Regex("""^.{2,80}?\s+presents?$""", RegexOption.IGNORE_CASE)
+        val DETAIL_FIXTURES =
+            listOf(
+                "silentgreen-detail-ausstellung.html",
+                "silentgreen-detail-fab-dimensional.html",
+                "silentgreen-detail-festival-hours.html",
+                "silentgreen-detail-festival.html",
+                "silentgreen-detail-frohes-festival.html",
+                "silentgreen-detail-kantine-musik.html",
+                "silentgreen-detail-konzert.html",
+                "silentgreen-detail-lake.html",
+                "silentgreen-detail-ledesma-de.html",
+                "silentgreen-detail-ledesma-en.html",
+                "silentgreen-detail-sonic-matters.html",
+                "silentgreen-detail-winterfest.html"
+            )
     }
 }
