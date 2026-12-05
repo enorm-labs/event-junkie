@@ -32,6 +32,9 @@ import java.time.LocalDate
  * An act comes from the head of the title only when the page's text names it too: `Wintertales - from around the world`
  * names a programme, and `Maggie Riley` misspells the Maggie Reilly the text describes. A festival title bills no act; the
  * import types it a festival. Its acts are the linked bold names after a `Das Programm:` label ([programmeActs]).
+ *
+ * The text stays plain on purpose (#6023): its bold is layout, each act's name on its own line (`**NORLAND WIND**`),
+ * labels (`**Konzertablauf:**`, `**Kartenvorverkauf:**`) and the date and clock lines (`**Einlass: 19.00 Uhr**`).
  */
 class PassionskircheEventPageScraper {
     fun scrape(
