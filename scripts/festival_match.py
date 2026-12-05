@@ -27,7 +27,6 @@ import csv
 import datetime
 import html
 import html.parser
-import json
 import pathlib
 import re
 import sys
@@ -37,7 +36,7 @@ import urllib.parse
 import urllib.request
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from admin_api import pages  # noqa: E402
+from admin_api import http_get, pages  # noqa: E402
 
 REPO = pathlib.Path(__file__).resolve().parent.parent
 PORTS = {"local": 8081, "staging": 18081, "production": 28081}
@@ -224,19 +223,13 @@ def write_tsv(rows: list, path: pathlib.Path) -> None:
         writer.writerows(rows)
 
 
-def get_json(url: str):
-    request = urllib.request.Request(url, headers={"Accept": "application/json"})
-    with urllib.request.urlopen(request, timeout=60) as response:
-        return json.load(response)
-
-
 def fetch_page(url: str) -> str:
     request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     with urllib.request.urlopen(request, timeout=60) as response:
         return response.read().decode(response.headers.get_content_charset() or "utf-8", errors="replace")
 
 
-def run(args, get=get_json, fetch=fetch_page) -> int:
+def run(args, get=http_get, fetch=fetch_page) -> int:
     importer = f"http://localhost:{PORTS[args.env]}"
     try:
         festivals = pages(get, f"{importer}/api/admin/festivals")

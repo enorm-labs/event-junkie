@@ -34,15 +34,14 @@ flushed as it is written and `--resume` skips the names already in the file.
 
 import argparse
 import csv
-import json
 import pathlib
 import sys
 import time
 import urllib.error
 import urllib.parse
-import urllib.request
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from admin_api import http_request  # noqa: E402
 from match_spike import CONTROL, done_names, fetch_artist_names, fold, head_of, write_rows  # noqa: E402
 
 MB_SEARCH = "https://musicbrainz.org/ws/2/artist/"
@@ -76,9 +75,7 @@ def lucene_phrase(name):
 
 
 def get_json(url):
-    request = urllib.request.Request(url, headers={"Accept": "application/json", "User-Agent": USER_AGENT})
-    with urllib.request.urlopen(request, timeout=30) as response:
-        return json.load(response)
+    return http_request(url, headers={"User-Agent": USER_AGENT})
 
 
 def search(name):

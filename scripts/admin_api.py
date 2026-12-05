@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The importer's admin API through the forward `scripts/ej.sh up <env>` opens: its URL, a GET, a call with a JSON
 body, every page of a list, the importer's URL for `local`, `staging` or `production`, and the refusal when a
-cluster's port holds another's forward.
+cluster's port holds another's forward. `http_request` is also the JSON GET a script sends to an outside API.
 
 Usage:
     import admin_api    # from a sibling script, after sys.path.insert(0, <scripts/>)
@@ -68,20 +68,20 @@ def importer_for(env: str) -> str:
     return importer_url(env)
 
 
-def http_get(url: str):
-    with urllib.request.urlopen(url, timeout=60) as response:
-        return json.load(response)
-
-
-def http_request(url: str, method: str = "GET", body=None):
-    """A call that may carry a JSON body, for the writes `http_get` cannot make; `{}` for an empty answer."""
+def http_request(url: str, method: str = "GET", body=None, *, headers: dict | None = None, timeout: int = 30):
+    """A JSON call, with a body for a write; `{}` for an empty answer. `headers` names the caller to an outside API."""
     data = json.dumps(body).encode() if body is not None else None
-    req = urllib.request.Request(url, data=data, method=method)
+    req = urllib.request.Request(url, data=data, method=method, headers=headers or {})
     req.add_header("Accept", "application/json")
     if data:
         req.add_header("Content-Type", "application/json")
-    with urllib.request.urlopen(req, timeout=30) as r:
+    with urllib.request.urlopen(req, timeout=timeout) as r:
         return json.loads(r.read().decode() or "{}")
+
+
+def http_get(url: str):
+    """A GET with twice the time, for a full page of a long listing."""
+    return http_request(url, timeout=60)
 
 
 class PartialListing(SystemExit):

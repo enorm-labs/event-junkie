@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Asserts that admin_api.pages() reads every page and refuses a partial listing (#810, #5642), and that the forward
-guard accepts only this environment's forward on its port, and the local importer with no forward at all.
+guard accepts only this environment's forward on its port, and the local importer with no forward at all, and
+what `http_request` and `http_get` put on the wire.
 
 Usage:
     python3 scripts/test_admin_api.py
@@ -43,6 +44,16 @@ def refusal(get, **kwargs):
 def ps(*lines):
     """A fake `ps -eo args` that lists [lines]."""
     return mock.patch.object(admin_api.subprocess, "run", return_value=mock.Mock(stdout="\n".join(lines)))
+
+
+def opened(calls, answer=b'{"a": 1}'):
+    """A fake `urlopen` that records each request with its timeout and answers [answer]."""
+
+    def urlopen(request, timeout):
+        calls.append((request, timeout))
+        return contextlib.closing(io.BytesIO(answer))
+
+    return mock.patch.object(admin_api.urllib.request, "urlopen", urlopen)
 
 
 def main() -> int:
@@ -110,6 +121,32 @@ def main() -> int:
         except SystemExit as exit_:
             code = exit_.code
     check(code == 2 and "scripts/ej.sh up staging" in err.getvalue(), f"a foreign forward exits {code}, not 2")
+
+    calls = []
+    with opened(calls):
+        got = admin_api.http_request("http://x/a", method="PUT", body={"b": 2}, headers={"User-Agent": "ej"})
+    sent, timeout = calls[0]
+    check(got == {"a": 1}, "the answer is the decoded body")
+    check(sent.get_method() == "PUT" and sent.data == b'{"b": 2}', "a write carries its method and its JSON body")
+    check(sent.get_header("Content-type") == "application/json", "a body names its content type")
+    check(sent.get_header("Accept") == "application/json", "every call asks for JSON")
+    check(sent.get_header("User-agent") == "ej", "a caller's header is sent")
+    check(timeout == 30, "a call waits 30 seconds")
+
+    calls = []
+    with opened(calls, answer=b""):
+        got = admin_api.http_request("http://x/a")
+    sent, _ = calls[0]
+    check(got == {}, "an empty answer is an empty object")
+    check(sent.get_method() == "GET" and sent.data is None, "a call without a body is a GET")
+    check(sent.get_header("Content-type") is None, "no body, no content type")
+
+    calls = []
+    with opened(calls):
+        admin_api.http_get("http://x/a")
+    sent, timeout = calls[0]
+    check(sent.get_method() == "GET" and timeout == 60, "http_get is a GET that waits 60 seconds")
+    check(sent.get_header("Accept") == "application/json", "http_get asks for JSON too")
 
     print(f"admin-api: {checks} checks passed")
     return 0
