@@ -4,13 +4,16 @@ import ch.qos.logback.classic.Level
 import ch.qos.logback.classic.Logger
 import ch.qos.logback.classic.spi.ILoggingEvent
 import ch.qos.logback.core.read.ListAppender
+import de.norm.events.common.stripMarkupOrNull
 import de.norm.events.event.EventStatus
 import de.norm.events.event.EventType
 import de.norm.events.genretag.descriptionGenres
+import de.norm.events.scraper.descriptionText
 import de.norm.events.scraper.fixtureDocument
 import de.norm.events.scraper.withWeekdayWarnings
 import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.collections.shouldHaveSize
+import io.kotest.matchers.ints.shouldBeGreaterThan
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
@@ -107,6 +110,39 @@ class BadehausDetailPageScraperTest {
             "The event is donation-based. We suggest a donation of 2–5 € at the door to help keep the Pub Quiz running."
         event.pricePresale shouldBe null
         event.free shouldBe false
+    }
+
+    // The venue bolds a notice, a support line or a recurring date (#5983); the notice and the price note stay plain.
+    @Test
+    fun `keeps the bold of the description and reads the notice from the plain copy`() {
+        val url = "https://badehaus-berlin.com/events/max-grimm-2/"
+        val event = scraper.scrape(fixtureDocument("badehaus/badehaus-detail-postponed.html", url), url).shouldNotBeNull()
+
+        event.description.shouldNotBeNull() shouldContain "**Das Konzert wurde auf den 27.02.2027 verschoben;"
+        event.statusNote shouldBe "Das Konzert wurde auf den 27.02.2027 verschoben;"
+    }
+
+    @Test
+    fun `reads a donation sentence the page sets in bold as a plain price note`() {
+        val url = "https://badehaus-berlin.com/events/quiz/"
+        val html =
+            """
+            <div class="em-event-single"><h3>Mi. 09.12.2026 | 19:00 UHR</h3><h1>Quiz</h1>
+            <p><b>The event is donation-based.</b> Bring friends.</p></div>
+            """.trimIndent()
+        val event = scraper.scrape(Jsoup.parse(html, url), url).shouldNotBeNull()
+
+        event.description shouldBe "**The event is donation-based.** Bring friends."
+        event.priceNote shouldBe "The event is donation-based."
+    }
+
+    // The notice and the donation rules read the plain copy, so every fixture reads the words it read before #5983.
+    @Test
+    fun `strips the markup to the plain text the readers read before`() {
+        val paragraphs =
+            FIXTURES.flatMap { fixtureDocument("badehaus/badehaus-detail-$it.html", "https://badehaus-berlin.com/").select(".em-event-single p") }
+        paragraphs.mapNotNull { it.descriptionText(keepMarkup = true) }.count { "**" in it } shouldBeGreaterThan 3
+        paragraphs.forEach { stripMarkupOrNull(it.descriptionText(keepMarkup = true)) shouldBe it.descriptionText() }
     }
 
     // The card's one VERLEGT class covers both changes; the opening notice says which (#1578).
@@ -291,5 +327,22 @@ class BadehausDetailPageScraperTest {
 
         event.shouldNotBeNull().eventDate shouldBe LocalDate.of(2026, 10, 3)
         warnings shouldHaveSize 1
+    }
+
+    private companion object {
+        val FIXTURES =
+            listOf(
+                "concert",
+                "concert-category",
+                "donation-quiz",
+                "english-labels",
+                "interactive",
+                "moved-here",
+                "party-twelve-hour",
+                "postponed",
+                "promoter",
+                "relocated",
+                "twelve-hour-no-space"
+            )
     }
 }
