@@ -7,6 +7,9 @@ import org.jsoup.nodes.Document
  * Pure HTML parser for a Tiffany Club `/event/<slug>/` page, which adds one thing to the listing:
  * the blurb. It is the first text widget of the `single-post` template. The guest-list note
  * beside it is boilerplate, and the popups outside the template hold forms.
+ *
+ * The blurb stays plain on purpose (#6023): its bold is layout, promo shouts (`**ALLE TICKETS KOSTEN NUR 1€!**`) and labels
+ * (`**LOCATION:** TIFFANY CLUB`, `**Was dich erwartet:**`).
  */
 class TiffanyClubDetailPageScraper {
     fun scrapeDescription(document: Document): String? =
