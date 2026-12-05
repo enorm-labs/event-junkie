@@ -1,10 +1,13 @@
 package de.norm.events.scraper.neuezukunft
 
+import de.norm.events.common.stripMarkupOrNull
 import de.norm.events.event.ArtistRole
+import de.norm.events.scraper.SCRAPER_JSON
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.fixtureText
 import de.norm.events.scraper.headlinersFromTitle
+import de.norm.events.scraper.htmlParagraphText
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.collections.shouldHaveSize
@@ -195,5 +198,35 @@ class NeueZukunftApiScraperTest {
         // The house's own fest is a party, and its name is not an act (#2271).
         herbstfest.eventType shouldBe "PARTY"
         herbstfest.artists.shouldBeEmpty()
+    }
+
+    // The venue bolds the acts, the date and the price where the text names them (#6023).
+    @Test
+    fun `keeps the bold of the description`() {
+        val description = event("neue_zukunft:5f68aab9-d858-4cf9-894a-79aa287f5159").description!!
+        description shouldContain "**"
+        stripMarkupOrNull(description) shouldBe description.replace("**", "")
+    }
+
+    // Every description strips to the words it stored before #6023. The old text kept a no-break space where the new
+    // one has a space, and a `<br>` can now end a line where a paragraph ended, so the comparison ignores spacing. The
+    // old text is stripped too: a handle in it, `@_h__c__s_`, already reads as an italic pair, in both texts alike.
+    @Test
+    fun `strips the markup to the plain description stored before`() {
+        val descriptions =
+            SCRAPER_JSON
+                .readTree(fixtureText("neuezukunft/neuezukunft-api.json"))
+                .findValues("description")
+                .filter { it.isString }
+                .map { it.asString() }
+        descriptions.size shouldBe 44
+        descriptions.forEach { html ->
+            stripMarkupOrNull(neueZukunftDescription(html))?.replace(SPACING, " ") shouldBe
+                stripMarkupOrNull(htmlParagraphText(html))?.replace(SPACING, " ")
+        }
+    }
+
+    private companion object {
+        val SPACING = Regex("""[\s\u00A0]+""")
     }
 }

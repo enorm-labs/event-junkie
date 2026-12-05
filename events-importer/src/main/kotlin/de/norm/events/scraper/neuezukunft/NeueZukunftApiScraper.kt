@@ -6,6 +6,7 @@ import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.SCRAPER_JSON
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.blankToNull
+import de.norm.events.scraper.descriptionTextOf
 import de.norm.events.scraper.elfsight.ElfsightEventNode
 import de.norm.events.scraper.elfsight.OCCURRENCE_HORIZON_WEEKS
 import de.norm.events.scraper.elfsight.elfsightActionUrl
@@ -47,13 +48,14 @@ private const val NEUE_ZUKUNFT_URL = "https://neue-zukunft.org/konzerte.html"
  * unambiguous festival title ([isFestivalTitle]) and to `PARTY` for the house's own seasonal
  * fest ([HOUSE_PARTY_TITLE]).
  *
- * The widget returns the **whole calendar**, past shows included; those are dropped centrally
- * at persistence (`EventUpsertService`), so every entry is returned as-is.
+ * The widget returns the **whole calendar**, past shows included; `EventUpsertService` drops those, so every entry is returned.
  *
  * **Recurring nights are expanded.** Jazz After Dark and Future Bash Reloaded are each two
  * entries with a monthly nth-Wednesday rule and a long-past start date. Each becomes one event per
  * occurrence over the rolling [OCCURRENCE_HORIZON_WEEKS] ([elfsightOccurrenceDates]), and only
  * those carry the date in their `sourceId`; a one-off entry keeps the plain widget id (#333).
+ *
+ * The description keeps its bold and italic (#6023): the venue stresses acts, dates and prices (`**Kino Motel _Symbolism_**`).
  *
  * @see NeueZukunftWebsiteImporter for the HTTP fetch orchestrator.
  * @see <a href="https://neue-zukunft.org/">Neue Zukunft</a>
@@ -117,7 +119,7 @@ class NeueZukunftApiScraper(
         return elfsightOccurrenceDates(node, seriesStart, LocalDate.now(clock), VENUE_NAME, id).map { eventDate ->
             ScrapedEvent(
                 title = title,
-                description = htmlParagraphText(node.description),
+                description = neueZukunftDescription(node.description),
                 eventType = eventType,
                 eventDate = eventDate,
                 startTime = startTime,
@@ -152,3 +154,9 @@ class NeueZukunftApiScraper(
  */
 private val HOUSE_PARTY_TITLE =
     Regex("""\b(?:herbst|sommer|winter|frühlings|fruehlings|haus|hof|kiez|jubiläums|jubilaeums)fest\b""", RegexOption.IGNORE_CASE)
+
+/** The widget's HTML description with its bold and italic; a description without tags keeps its blank lines as paragraphs. */
+internal fun neueZukunftDescription(html: String?): String? {
+    val raw = html.blankToNull() ?: return null
+    return if ('<' in raw) descriptionTextOf(raw, keepMarkup = true) else htmlParagraphText(raw)
+}
