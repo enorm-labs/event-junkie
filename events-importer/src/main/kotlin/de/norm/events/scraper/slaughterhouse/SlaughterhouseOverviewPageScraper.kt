@@ -1,5 +1,6 @@
 package de.norm.events.scraper.slaughterhouse
 
+import de.norm.events.common.stripMarkup
 import de.norm.events.event.ArtistRole
 import de.norm.events.event.EventType
 import de.norm.events.scraper.EventSource
@@ -15,6 +16,7 @@ import de.norm.events.scraper.parsePriceValue
 import de.norm.events.scraper.parseTime
 import de.norm.events.scraper.textLines
 import de.norm.events.scraper.withoutThumbnailSize
+import de.norm.events.scraper.writeMarkup
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
@@ -44,6 +46,9 @@ import java.nio.charset.StandardCharsets
  * `l.php` redirect is unwrapped to its target. A `Tickets:` link comes first. A newer entry prints a bare shop link
  * under its price line, so without a label the first link to a ticket shop is the ticket link, and that line leaves the
  * description.
+ *
+ * The description keeps its bold and italic (#6023): the venue bolds each band where its bio opens (`**funsover** ist eine
+ * Berliner Band`) and puts a record in italic (`its debut single _yeniden_`). A literal `***IMPORTANT***` it types stays as typed.
  */
 class SlaughterhouseOverviewPageScraper {
     private val logger = KotlinLogging.logger {}
@@ -164,13 +169,20 @@ class SlaughterhouseOverviewPageScraper {
             ?.get(1)
             ?.takeIf { CO_BILL.containsMatchIn(it) } ?: title
 
-    /** The body paragraphs less their field lines, a blank line between two, as the page spaces them; `<br><br>` is a gap too. */
-    private fun descriptionOf(paragraphs: List<Element>): String? =
+    /**
+     * The body paragraphs less their field lines, a blank line between two, as the page spaces them; `<br><br>` is a gap too.
+     * With [keepMarkup] the lines carry the paragraphs' bold and italic, and a field line is found by its plain copy.
+     */
+    internal fun descriptionOf(
+        paragraphs: List<Element>,
+        keepMarkup: Boolean = true
+    ): String? =
         paragraphs
             .map { paragraph ->
-                paragraph
+                val source = if (keepMarkup) paragraph.clone().also { it.writeMarkup() } else paragraph
+                source
                     .textLines(keepBlankLines = true)
-                    .filterNot(::isFieldLine)
+                    .filterNot { isFieldLine(if (keepMarkup) stripMarkup(it) else it) }
                     .joinToString("\n")
                     .replace(BLANK_RUN, "\n\n")
                     .trim()
