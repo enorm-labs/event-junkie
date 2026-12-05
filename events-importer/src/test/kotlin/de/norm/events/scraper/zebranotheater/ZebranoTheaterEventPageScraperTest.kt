@@ -1,5 +1,6 @@
 package de.norm.events.scraper.zebranotheater
 
+import de.norm.events.common.stripMarkup
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.fixtureDocument
 import io.kotest.matchers.nulls.shouldBeNull
@@ -48,5 +49,24 @@ class ZebranoTheaterEventPageScraperTest {
     fun `yields nothing for a page without the programme column`() {
         val (event, _) = page("20261004")
         scraper.scrape(event, Jsoup.parse("<html><body><p>Seite nicht gefunden</p></body></html>")).shouldBeNull()
+    }
+
+    // The venue bolds each performer where a bio opens (#6023).
+    @Test
+    fun `keeps the bold of the text`() {
+        val (event, document) = page("20261218")
+        val description = scraper.scrape(event, document)?.description.shouldNotBeNull()
+        description shouldContain "\n\n**Lukas Meister** ist Liedermacher"
+        description shouldContain "\n\n**Susanne M. Riedel** ist Autorin"
+        description shouldNotContain "Mehr über"
+    }
+
+    // Every fixture strips to the words it stored before #6023.
+    @Test
+    fun `strips the markup to the plain text stored before`() {
+        listOf("20261004", "20261125", "20261218").forEach { date ->
+            val column = page(date).second.selectFirst("#spal2").shouldNotBeNull()
+            scraper.paragraphs(column).map(::stripMarkup) shouldBe scraper.paragraphs(column, keepMarkup = false)
+        }
     }
 }
