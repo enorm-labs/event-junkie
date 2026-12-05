@@ -37,6 +37,9 @@ import java.time.LocalTime
  *   pages embedded the shop as an `iframe`, so that shape stays the fallback.
  * - **The DJs are a paragraph of their own**: a `🎶 LINE UP` or `🎶 CLUB – …` heading, or a `DJs:` line, names split at ` · `.
  *   A `Line-Up` that lists only styles (`Salsa · Bachata`) bills nobody.
+ *
+ * The blurb stays plain on purpose (#6023): its bold is layout, promo headlines and shouts (`**YOU ALREADY KNOW THE ENERGY.**`)
+ * and the date line (`**📅 12.12.2026 · 📍 Weekend Club Berlin**`).
  */
 class WeekendUpcomingPageScraper {
     private val logger = KotlinLogging.logger {}
