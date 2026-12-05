@@ -1,8 +1,10 @@
 package de.norm.events.scraper.zebranotheater
 
+import de.norm.events.common.stripMarkup
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.WHITESPACE
 import de.norm.events.scraper.blankToNull
+import de.norm.events.scraper.writeMarkup
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
 import org.jsoup.nodes.TextNode
@@ -11,6 +13,8 @@ import org.jsoup.nodes.TextNode
  * Parser for a Zebrano-Theater `programm/<yyyyMMdd>.shtml` page: the prose in `#spal2` as the
  * description and the `#bild` photo. The headings repeat the listing's billing, the `.tickets` box its
  * price, the `Mehr über … erfahren Sie hier.` lines link the performers' own sites, and `#back` the listing.
+ *
+ * The text keeps its bold and italic (#6023): the venue bolds each performer where a bio opens (`**Lukas Meister** ist Liedermacher`).
  */
 class ZebranoTheaterEventPageScraper {
     fun scrape(
@@ -24,10 +28,17 @@ class ZebranoTheaterEventPageScraper {
         return event.copy(description = description ?: event.description, imageUrl = imageUrl ?: event.imageUrl)
     }
 
-    /** The column's own text, a paragraph per blank line; a single `br` keeps the paragraph together. */
-    private fun paragraphs(column: Element): List<String> {
+    /**
+     * The column's own text, a paragraph per blank line; a single `br` keeps the paragraph together. With [keepMarkup] the
+     * text carries the column's bold and italic, and a `Mehr über` line is found by its plain copy.
+     */
+    internal fun paragraphs(
+        column: Element,
+        keepMarkup: Boolean = true
+    ): List<String> {
         val text = StringBuilder()
-        column.childNodes().forEach { node ->
+        val source = if (keepMarkup) column.clone().also { it.writeMarkup() } else column
+        source.childNodes().forEach { node ->
             when {
                 node is TextNode -> text.append(node.text())
 
@@ -46,7 +57,7 @@ class ZebranoTheaterEventPageScraper {
                 paragraph
                     .lines()
                     .map { it.trim() }
-                    .filterNot { MORE_ABOUT.containsMatchIn(it) }
+                    .filterNot { MORE_ABOUT.containsMatchIn(stripMarkup(it)) }
                     .joinToString(" ")
                     .replace(WHITESPACE, " ")
                     .trim()
