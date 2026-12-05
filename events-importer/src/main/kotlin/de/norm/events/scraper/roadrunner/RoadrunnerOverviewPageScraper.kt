@@ -38,30 +38,31 @@ import java.time.LocalTime
 /**
  * Pure HTML parser for Roadrunner's Paradise' retro `programm.html` event page.
  *
- * Hand-coded HTML from the early 2000s with **no semantic structure**: every event is a flat run
- * of `<p>` paragraphs, separated by paragraphs containing only a row of dots (". . . . ."). No
- * per-event URLs — the whole programme is one page.
+ * Hand-coded HTML from the early 2000s with **no semantic structure**: every event is a flat run of `<p>` paragraphs,
+ * separated by paragraphs containing only a row of dots (". . . . ."). No per-event URLs — the whole programme is one
+ * page.
  *
- * Parsing anchors on the one thing that carries meaning: the **German date line** ("Freitag,
- * 29. Mai:"). An event starts at a date line and runs until the next date line or a dotted
- * separator; the paragraphs between supply title, doors time, ticket link, flyer and description.
+ * Parsing anchors on the one thing that carries meaning: the **German date line** ("Freitag, 29. Mai:"). An event
+ * starts at a date line and runs until the next date line or a dotted separator; the paragraphs between supply title,
+ * doors time, ticket link, flyer and description.
  *
- * The line-up sits under hand-typed labels, each on its own paragraph or in front of its acts
- * (see [parseLineup]): `Live:` and `Featuring:` bill headliners, `Support:` support acts, and
- * `Record Hop:` the night's rock'n'roll DJ (#2332). A block with a headliner label is a named
- * night ("40 Jahre Louisiana Rebs Berlin"), so its title is that name, read from the line in
- * front of the first label. A block without one keeps the first `Stil11` line as its title (see
- * [billing] for its acts). A `LINEUP -` paragraph keeps the title (see [parseDashLineup]). A
- * block with no label at all bills no act, an accepted `ARTISTS` limitation (#2369). `Special
- * guests:` is not read: on the one page that used it, it named a video artist and a DJ in one line.
+ * The line-up sits under hand-typed labels, each on its own paragraph or in front of its acts (see [parseLineup]):
+ * `Live:` and `Featuring:` bill headliners, `Support:` support acts, and `Record Hop:` the night's rock'n'roll DJ
+ * (#2332). A block with a headliner label is a named night ("40 Jahre Louisiana Rebs Berlin"), so its title is that
+ * name, read from the line in front of the first label. A block without one keeps the first `Stil11` line as its title
+ * (see [billing] for its acts). A `LINEUP -` paragraph keeps the title (see [parseDashLineup]). A block with no label
+ * at all bills no act, an accepted `ARTISTS` limitation (#2369). `Special guests:` is not read: on the one page that
+ * used it, it named a video artist and a DJ in one line.
  *
  * The `sourceId` is the date plus the first `Stil11` line, which was the title before #2332. A
  * named night keeps the key it had when its act line was the title, so the change re-keys no row.
  *
- * Dates carry a weekday but **no year**, so the year comes from the weekday: among nearby
- * candidate years, the one whose 29 May falls on the stated Friday and lands closest to today
- * (see [inferYear]). Stale past events often stay listed; they are dropped centrally at
- * persistence (`EventUpsertService`), so this parser returns every dated block as-is.
+ * Dates carry a weekday but **no year**, so the year comes from the weekday: among nearby candidate years, the one
+ * whose 29 May falls on the stated Friday and lands closest to today (see [inferYear]). Stale past events often stay
+ * listed; they are dropped centrally at persistence (`EventUpsertService`), so this parser returns every dated block
+ * as-is.
+ *
+ * The text stays plain on purpose (#6023): the page sets each date, title, act and doors line in bold (`**Einlass: 19:00 Uhr**`), which is layout.
  *
  * @see RoadrunnerWebsiteImporter for the HTTP fetch orchestrator.
  * @see <a href="http://www.roadrunners-paradise.de/programm.html">Roadrunner's Paradise programme</a>
