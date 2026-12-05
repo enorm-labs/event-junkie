@@ -35,7 +35,10 @@ data class RadarEvent(
     val start: ZonedDateTime,
     /** `null` where radar repeats the start as the end, which is how it says "no end". */
     val end: ZonedDateTime?,
+    /** The body as plain text, which every reader of the row takes. */
     val description: String?,
+    /** The body with its bold, italic and headings, for a venue that stores them ([RadarGroupImporter.keepMarkup], #6023). */
+    val markedDescription: String?,
     /** The node's page, the back-link. */
     val url: String,
     /** Free text where set (`7-78€`), never a structured price. */
@@ -110,6 +113,7 @@ private fun parseRow(
         logger.warn { "$venue radar row $nodeId has no parseable start, skipping" }
         return null
     }
+    val body = row.path("body").path("value").asString("")
     return RadarEvent(
         nodeId = nodeId,
         title = title,
@@ -120,7 +124,8 @@ private fun parseRow(
                 ?.asString("")
                 .parseOffsetToBerlin()
                 ?.takeIf { it.isAfter(start) },
-        description = htmlParagraphText(row.path("body").path("value").asString("")),
+        description = htmlParagraphText(body),
+        markedDescription = htmlParagraphText(body, keepMarkup = true),
         url = url,
         price =
             row

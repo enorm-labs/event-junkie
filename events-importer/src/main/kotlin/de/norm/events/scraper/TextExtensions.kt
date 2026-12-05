@@ -53,11 +53,18 @@ const val HH_MM_LENGTH = 5
  * heading, list, table or quote, a `<br>` after another one or after a `</div>`, and in a body
  * with no tags a blank line. Every other `<br>`, `</div>` and newline ends a line. `null` for a
  * missing or empty body. For a JSON payload that carries its text as HTML (Elfsight, radar).
+ *
+ * With [keepMarkup], the body's headings, bold and italic stay as [de.norm.events.common.DescriptionMarkup], written by
+ * the same [writeMarkup] as [descriptionText]'s (#6023). Off by default.
  */
-fun htmlParagraphText(html: String?): String? {
+fun htmlParagraphText(
+    html: String?,
+    keepMarkup: Boolean = false
+): String? {
     val raw = html.blankToNull() ?: return null
     val plain = !ANY_TAG.containsMatchIn(raw)
-    val marked = raw.replace(PARAGRAPH_END_PATTERN, "\n$PARAGRAPH_END\n").replace(BLOCK_BREAK_PATTERN, "\n")
+    val source = if (keepMarkup && !plain) withMarkup(raw) else raw
+    val marked = source.replace(PARAGRAPH_END_PATTERN, "\n$PARAGRAPH_END\n").replace(BLOCK_BREAK_PATTERN, "\n")
     val out = StringBuilder()
     var gap = ""
     Jsoup.parse(marked).wholeText().lines().map { it.trim() }.forEach { line ->
@@ -70,6 +77,13 @@ fun htmlParagraphText(html: String?): String? {
         }
     }
     return out.toString().blankToNull()
+}
+
+/** [html] with its markup markers written in, serialised as it came: no pretty-printing, which would add line breaks. */
+private fun withMarkup(html: String): String {
+    val document = Jsoup.parseBodyFragment(html)
+    document.outputSettings().prettyPrint(false)
+    return document.body().also { it.writeMarkup() }.html()
 }
 
 /** A `<br>` that follows another one or a closing `</div>` renders as a blank line, as a closing paragraph-level block does. */
