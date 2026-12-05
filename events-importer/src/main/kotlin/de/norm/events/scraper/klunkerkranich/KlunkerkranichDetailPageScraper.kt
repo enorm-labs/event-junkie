@@ -14,11 +14,9 @@ import java.math.BigDecimal
  * The page restates the listing's fields — title, date, opening hours, thumbnail — and adds
  * three: the blurb, the entry price, the full-size poster. Those three, and the line-up block that
  * stands in for a title without a line-up marker ([scrapeLineup]), are all this class returns,
- * which is why [KlunkerkranichWebsiteImporter] implements `EventImporter` directly
- * rather than extending
- * [AbstractTwoPageWebsiteImporter][de.norm.events.scraper.AbstractTwoPageWebsiteImporter], whose
- * detail scraper is the primary source and must return a whole event (ADR-007 §"Shared Detail
- * Pages" makes the same split for Crack Bellmer and Bar jeder Vernunft).
+ * which is why [KlunkerkranichWebsiteImporter] implements `EventImporter` directly rather than extending
+ * [AbstractTwoPageWebsiteImporter][de.norm.events.scraper.AbstractTwoPageWebsiteImporter], whose detail scraper is the
+ * primary source and must return a whole event (ADR-007 §"Shared Detail Pages" makes the same split for Crack Bellmer and Bar jeder Vernunft).
  *
  * 1. **The blurb is bracketed by boilerplate.** Every page opens with a schedule preamble — the
  * date, then one line per room ("*Wohnzimmer ab 17 Uhr") — repeats the title in styled
@@ -33,6 +31,9 @@ import java.math.BigDecimal
  * The sidebar also restates date and opening hours in full ("Sa. 08 Aug. 2026", "16:00 —
  * 03:00"). Neither is read: the listing resolved both, its slug carrying the ISO date, so
  * parsing the German rendering again would only add a way to disagree.
+ *
+ * The blurb stays plain on purpose (#6023): its italic is the schedule preamble (`_Samstag 5. Dezember 2026, ab 18 Uhr_`)
+ * and its bold the title restated or a label (`**DJANGO LASSI are:**`), all layout.
  *
  * @see KlunkerkranichOverviewPageScraper for the listing parser, which supplies every other field.
  * @see <a href="https://klunkerkranich.org/events/2026-08-09-la-maison-x-klunkerkranich/">A Klunkerkranich event page</a>
