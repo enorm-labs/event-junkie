@@ -32,6 +32,9 @@ import java.time.MonthDay
  * and free text whose bold runs are the DJs. A line that is only a clock is the start, or the
  * doors when it reads `Tür`. A private party ("Geschlossene Gesellschaft") is skipped, and so is a
  * night the house is closed (`Heute mal geschlossen !`, #3964).
+ *
+ * The text stays plain on purpose (#6023): its bold is layout, the DJ runs this parser reads (`DJ **Lehmann**`), taglines
+ * (`**Punchy electro cuts and cosmic dance-rock tunes …**`) and clock lines (`**22.00 Uhr**`).
  */
 class LuxOverviewPageScraper(
     private val clock: Clock = Clock.system(BERLIN)
