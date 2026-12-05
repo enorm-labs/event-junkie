@@ -13,6 +13,9 @@ import org.springframework.stereotype.Component
  * KØPI's programme, from its radar.squat.net group (node 13). koepi137.net carries statements and
  * news only, so radar is where the venue publishes its concerts. The bill is read from each
  * description by [parseKoepiBill].
+ *
+ * The description stays plain on purpose (#6023): its only bold is the quoted act names of the bill line
+ * (`**"Strach"** (HC-Punk, Berlin)`), layout that [parseKoepiBill] reads from the plain text.
  */
 @Component
 class KoepiWebsiteImporter(
