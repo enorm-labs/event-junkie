@@ -1,5 +1,6 @@
 package de.norm.events.scraper.ufafabrik
 
+import de.norm.events.common.stripMarkupOrNull
 import de.norm.events.event.EventType
 import de.norm.events.scraper.AbstractTwoPageWebsiteImporter
 import de.norm.events.scraper.AcceptedLimitation
@@ -52,7 +53,7 @@ class UfaFabrikWebsiteImporter(
         val merged = fallback.withGapsFrom(primary)
         val type = merged.eventType
         if (merged.artists.isNotEmpty() || type == null || type == EventType.CONCERT.name) return merged
-        return merged.copy(artists = ufaFabrikArtists(merged.title, merged.subtitle, type, description = merged.description))
+        return merged.copy(artists = ufaFabrikArtists(merged.title, merged.subtitle, type, description = stripMarkupOrNull(merged.description)))
     }
 
     private companion object {
