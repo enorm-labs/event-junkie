@@ -128,6 +128,33 @@ class EventFestivalMatchTest : BaseControllerTest() {
     }
 
     @Test
+    fun `an event created or retitled by hand after the festival is linked by the save, and a festival set by hand stays`() {
+        val venue = createVenue("Hand Match Venue")
+        val ctm = createFestival("Hand Festival 2027", listOf("CTM"))
+        val other = createFestival("Other Hand Festival")
+        val created = createEvent(venue, "manual:hand:created", "CTM 2027: Modeselektor", firstDay.plusDays(2))
+        val chosen = createEvent(venue, "manual:hand:chosen", "CTM Afterparty", firstDay, festivalId = other.id)
+        val retitled = createEvent(venue, "manual:hand:retitled", "Klubnacht", firstDay.plusDays(3))
+        festivalOf(retitled) shouldBe null
+
+        webTestClient
+            .put()
+            .uri("/api/admin/events/$retitled")
+            .bodyValue(
+                EventRequestFixtures
+                    .create(venueId = venue.id, sourceId = "manual:hand:retitled", eventDate = firstDay.plusDays(3), title = "CTM Klubnacht")
+            ).exchange()
+            .expectStatus()
+            .isOk
+
+        assertSoftly {
+            festivalOf(created) shouldBe ctm.id
+            festivalOf(retitled) shouldBe ctm.id
+            festivalOf(chosen) shouldBe other.id
+        }
+    }
+
+    @Test
     fun `an import links only its own source's events, and an event over several days counts from its end`(): Unit =
         runBlocking {
             val venue = createVenue("Import Match Venue")
@@ -148,7 +175,7 @@ class EventFestivalMatchTest : BaseControllerTest() {
                 .bind("endDate", firstDay)
                 .bind("id", ours)
                 .await()
-            // A festival save after the events would link both; clear the one the save reached.
+            // Each admin save linked its event; clear both, so the import is what links.
             databaseClient
                 .sql("UPDATE events.event SET festival_id = NULL WHERE id IN (:ids)")
                 .bind("ids", listOf(ours, theirs))

@@ -35,6 +35,15 @@ class FestivalLinker(
             .rowsUpdated()
             .awaitSingle()
 
+    /** Links one event, if it has no festival and matches, after an admin save. Returns 1 or 0. */
+    suspend fun linkEvent(eventId: Long): Long =
+        databaseClient
+            .sql(linkSql("AND ev.id = :eventId"))
+            .bind("eventId", eventId)
+            .fetch()
+            .rowsUpdated()
+            .awaitSingle()
+
     // When two festivals match one event, the one with the lower id wins.
     private fun linkSql(narrowing: String) =
         """
