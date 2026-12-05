@@ -82,7 +82,7 @@ val COLOSSEUM_LIMITATIONS =
             "an event whose own page states no Einlass line keeps the listing's single time as the start, and gets no doors",
             verified = "2026-09-22"
         ),
-        AcceptedLimitation(LimitedAspect.GENRE, "the house names no musical style anywhere", verified = "2026-08-25"),
+        AcceptedLimitation(LimitedAspect.GENRE, "the house names no genre field; styles appear only in the prose", verified = "2026-12-05"),
         AcceptedLimitation(
             LimitedAspect.ARTISTS,
             "a title is as often an event name as a performer's, so only a special guest, a talk's guest and host, a LIVE MUSIK list " +

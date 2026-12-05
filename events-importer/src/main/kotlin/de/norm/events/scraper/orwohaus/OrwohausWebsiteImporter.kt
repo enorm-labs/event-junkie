@@ -43,6 +43,11 @@ val ORWOHAUS_LIMITATIONS =
         AcceptedLimitation(LimitedAspect.PRICE, "prices appear only in the prose, and a house night often names none", verified = "2026-10-16"),
         AcceptedLimitation(LimitedAspect.DOORS_TIME, "a doors time appears only in the prose of a few nights", verified = "2026-10-16"),
         AcceptedLimitation(
+            LimitedAspect.START_TIME,
+            "a multi-day festival is marked `Ganztägig` with no time; ordinary nights print one",
+            verified = "2026-12-05"
+        ),
+        AcceptedLimitation(
             LimitedAspect.TICKET_URL,
             "a night names no shop of its own; the page's ticket links belong to other nights",
             verified = "2026-11-07"
