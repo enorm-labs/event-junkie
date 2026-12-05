@@ -218,6 +218,15 @@ class ScrapedEventRelocatedOnTest {
         entity.relocatedOn shouldBe LocalDate.of(2027, 3, 17)
     }
 
+    @Test
+    fun `toEventEntity reads a move whose date the description sets in bold (#6023)`() {
+        val moved = scrapedEvent(status = "RELOCATED", description = "Das Konzert wird auf den **13.04.27** verlegt.", eventDate = LocalDate.of(2026, 10, 19))
+        moved.toEntity().status shouldBe "POSTPONED"
+        moved.toEntity().relocatedOn shouldBe LocalDate.of(2027, 4, 13)
+        val cancelled = scrapedEvent(status = "CANCELLED", description = "Verschoben auf den _31.05.2027_.", eventDate = LocalDate.of(2026, 10, 19))
+        cancelled.toEntity().status shouldBe "POSTPONED"
+    }
+
     private fun scrapedEvent(
         title: String = "Berliner Weisse",
         description: String? = null,
