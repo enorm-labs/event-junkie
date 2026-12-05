@@ -13,6 +13,8 @@ import io.kotest.matchers.string.shouldNotContain
 import io.kotest.matchers.string.shouldStartWith
 import org.jsoup.Jsoup
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.CsvSource
 import java.time.LocalDate
 import java.time.LocalTime
 
@@ -168,6 +170,43 @@ class ZBarOverviewPageScraperTest {
             .single()
             .startTime
             .shouldBeNull()
+    }
+
+    @Test
+    fun `a clock before noon with no meridiem is an evening clock on both nights of the line`() {
+        // The page on 2026-12-04: a Spanish host types a 12-hour clock and no `pm` (#5985).
+        val nights = scraper.scrape(page(dateLine("Viernes 04.12. + 11.12.2026, 07:30 hrs"), "<h6>Berlín en Español #28</h6>"), baseUrl)
+
+        nights.associate { it.eventDate to it.startTime } shouldBe
+            mapOf(LocalDate.of(2026, 12, 4) to LocalTime.of(19, 30), LocalDate.of(2026, 12, 11) to LocalTime.of(19, 30))
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        "'08:00 pm', 20:00",
+        "'08:30pm', 20:30",
+        "'19:30', 19:30",
+        "'19:30 hrs', 19:30",
+        "'12:30', 12:30",
+        "'12:30 pm', 12:30",
+        "'11:00 am', 11:00",
+        "'12:15 am', 00:15",
+        "'00:30', 00:30"
+    )
+    fun `a clock with a meridiem, a 24-hour clock and a clock at noon or midnight read as typed`(
+        clock: String,
+        expected: LocalTime
+    ) {
+        scraper.scrape(page(dateLine("Sa. 05.12.2026, $clock"), "<h6>Lesung</h6>"), baseUrl).single().startTime shouldBe expected
+    }
+
+    @ParameterizedTest
+    @CsvSource("'1:00', 13:00", "'11:59', 23:59")
+    fun `the evening rule covers every hour from 1 to 11`(
+        clock: String,
+        expected: LocalTime
+    ) {
+        scraper.scrape(page(dateLine("Sa. 05.12.2026, $clock"), "<h6>Lesung</h6>"), baseUrl).single().startTime shouldBe expected
     }
 
     @Test

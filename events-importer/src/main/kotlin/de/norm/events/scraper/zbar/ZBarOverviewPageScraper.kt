@@ -19,6 +19,7 @@ import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
 import java.time.DateTimeException
 import java.time.LocalDate
+import java.time.LocalTime
 
 /**
  * Pure parser for Z Bar's hand-typed WordPress page. Each night opens with a date line in the
@@ -27,7 +28,8 @@ import java.time.LocalDate
  * flyer and a ticket link. A month header or a "nach oben" link is highlighted in another colour.
  *
  * The date line is typed in the host's language (`Viernes, 13.11.2026, 19:30 hrs`), so only its
- * digits are read. One line can carry two nights (`Do. 29.10. + Do.26.11.2026`), and a date
+ * digits are read. The bar opens in the evening, so a clock before noon with no `am` or `pm` is an
+ * evening one ([eveningClock]). One line can carry two nights (`Do. 29.10. + Do.26.11.2026`), and a date
  * without a year takes the line's year. A line with no `dd.MM` date (`Every Sunday`, `30 Ekim
  * Cuma`) is skipped. A night with no heading takes its title from its Eventbrite event link, and
  * one with neither is skipped, since its name is only on the flyer. An Arabic line beside the
@@ -76,7 +78,7 @@ class ZBarOverviewPageScraper {
                 .map { it.text() }
                 .joinToString("\n\n")
                 .blankToNull()
-        val start = CLOCK.find(line)?.destructured?.let { (clock, meridiem) -> parseClock(clock, meridiem.ifEmpty { null }) }
+        val start = CLOCK.find(line)?.destructured?.let { (clock, meridiem) -> eveningClock(clock, meridiem) }
         val cancelled = cancelledDays(dateLine)
         return dates.map { date ->
             ScrapedEvent(
@@ -192,6 +194,17 @@ class ZBarOverviewPageScraper {
         val SCREENING_TITLE = Regex("""kurzfilm|\bfilm""", RegexOption.IGNORE_CASE)
     }
 }
+
+/** The host types `07:30 hrs` for an evening show, so an hour from 1 to 11 with no meridiem is p.m. (#5985). */
+private fun eveningClock(
+    clock: String,
+    meridiem: String
+): LocalTime? {
+    val time = parseClock(clock, meridiem.ifEmpty { null })
+    return if (meridiem.isEmpty() && time != null && time.hour in 1 until NOON) time.plusHours(NOON.toLong()) else time
+}
+
+private const val NOON = 12
 
 /** The day and month of each struck date on [dateLine], when the rest of the line says the night is off. */
 private fun cancelledDays(dateLine: Element): Set<Pair<Int, Int>> {
