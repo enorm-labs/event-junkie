@@ -354,6 +354,8 @@ private val NAME_CORRECTIONS: Map<String, String> =
         "fluxfm" to "FluxFM",
         // Frannz Club prints the station by its domain, "BYTE.FM"; it shares the key of "ByteFM" (#5701).
         "bytefm" to "ByteFM",
+        // Admiralspalast credits the company's German arm; it is the reviewed "AEG Presents" (#5995).
+        "aegpresentsgermany" to "AEG Presents",
         // The station spells itself in one lowercase word; one venue writes "Radio Eins".
         "radioeins" to "radioeins",
         // "tipBerlin", "tip Berlin" and Zitadelle's bare "Tip" are the city magazine; no other promoter

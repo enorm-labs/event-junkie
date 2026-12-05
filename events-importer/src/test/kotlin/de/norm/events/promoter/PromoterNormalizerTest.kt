@@ -49,6 +49,8 @@ class PromoterNormalizerTest {
             // #5701: Frannz Club bills ByteFM by its domain.
             canonicalPromoterName("BYTE.FM") shouldBe "ByteFM"
             canonicalPromoterName("ByteFM") shouldBe "ByteFM"
+            // #5995: Admiralspalast credits AEG Presents by its German arm.
+            canonicalPromoterName("AEG Presents Germany") shouldBe "AEG Presents"
         }
     }
 
