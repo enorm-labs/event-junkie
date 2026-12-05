@@ -34,6 +34,9 @@ data class DownstairsShow(
  * A page without the shop's info badges gives only its JSON-LD description: fienta prices a ticket
  * at 0.00, and a tour page dates another city's night. Without the text, the row kept the text it
  * stored before the redirect (#3969).
+ *
+ * The text stays plain on purpose (#6023): its bold is a tagline at its head (`**Stand-Up-Comedy trifft auf Live-Musik!**`)
+ * and its italic an age note (`_Wir empfehlen ein Mindestalter von 18 Jahren!_`), both layout.
  */
 class DownstairsTicketPageScraper {
     fun scrape(document: Document): DownstairsShow? {
