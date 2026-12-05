@@ -1,11 +1,13 @@
 package de.norm.events.scraper.distel
 
+import de.norm.events.common.stripMarkupOrNull
 import de.norm.events.scraper.fixtureDocument
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.ints.shouldBeGreaterThan
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldEndWith
 import io.kotest.matchers.string.shouldNotContain
 import io.kotest.matchers.string.shouldStartWith
@@ -52,5 +54,37 @@ class DistelShowPageScraperTest {
 
         show.description.shouldBeNull()
         show.imageUrl.shouldBeNull()
+    }
+
+    // The venue bolds a show's title or an author's name in the prose; this page bolds its cast and its link (#6023).
+    @Test
+    fun `keeps the bold of the show text`() {
+        val show =
+            scraper.scrape(
+                fixtureDocument("distel/distel-show-line-up.html", "https://distel-berlin.de/spielplan/event/schnack-stand-up-schnack-allstars-07-2026/")
+            )
+
+        show.description.shouldNotBeNull() shouldContain "**LINE UP**\n**Alex Stoldt, Roger G, Karo Bender, Falk Pyrczek & Yannick de la Peche**"
+        show.description shouldContain "Weitere Infos unter **www.schnackstandup.de**"
+    }
+
+    // Every fixture strips to the words it stored before #6023. A `<br>` inside a paragraph is a line break now, where
+    // it was a space, so the comparison ignores how the words are spaced.
+    @Test
+    fun `strips the markup to the plain text stored before`() {
+        listOf("distel-show.html", "distel-show-line-up.html").forEach { fixture ->
+            val reader = fixtureDocument("distel/$fixture", url).selectFirst(".mod_event_reader .event_full")!!
+            val before =
+                reader
+                    .select(".text .ce_text p, .text .times")
+                    .map { it.text().trim() }
+                    .filter { it.isNotEmpty() }
+                    .joinToString("\n\n")
+            stripMarkupOrNull(scraper.text(reader))?.replace(SPACING, " ") shouldBe before.replace(SPACING, " ")
+        }
+    }
+
+    private companion object {
+        val SPACING = Regex("""\s+""")
     }
 }
