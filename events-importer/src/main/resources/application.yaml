@@ -12,6 +12,9 @@ spring:
       max-in-memory-size: 8MB
   flyway:
     schemas: events
+    # Empty instead of Flyway's default `*:future`: a database that holds a migration this build does
+    # not know fails validation, and an older importer does not start on it (#5996).
+    ignore-migration-patterns: ""
   r2dbc:
     pool:
       # Above app.import.max-concurrency, so every in-flight import can hold a connection for its

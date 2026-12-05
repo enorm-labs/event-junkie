@@ -120,6 +120,8 @@ Everything that only touches files runs in parallel across as many worktrees as 
   `dev-env.sh` override such as `IMPORTER_HOST` only changes the URL it polls, not the port the JVM binds. A second
   importer cannot simply move to `8091`.
 - **`bootRun` does not hot-reload**: whichever worktree started the JVM is the code being smoke-tested. Restart after switching.
+- **A migration one worktree applies stops every older checkout.** The importer and the BFF refuse to start on a schema newer than their own
+  migrations (#5996). Rebase the older checkout onto a `main` that holds the migration, or start it against its own database.
 - **Never let two worktrees import at once.** `snapshot` / `diff-snapshot` count events per source across the whole database, so the other session's import
   lands in your regression diff as an unexplained delta.
 - Two concurrent Gradle builds mean two daemons at `-Xmx2g` each — two or three active worktrees is a sane ceiling on a laptop.

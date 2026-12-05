@@ -4,6 +4,7 @@ import ch.qos.logback.classic.Level
 import ch.qos.logback.classic.Logger
 import ch.qos.logback.classic.spi.ILoggingEvent
 import ch.qos.logback.core.read.ListAppender
+import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.assertions.withClue
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.reactor.awaitSingleOrNull
@@ -13,6 +14,7 @@ import org.flywaydb.core.api.MigrationVersion
 import org.junit.jupiter.api.Test
 import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.boot.DefaultApplicationArguments
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment
 import org.springframework.boot.test.web.server.LocalServerPort
@@ -42,6 +44,9 @@ class ReadinessBehindSchemaTest {
     @Autowired
     private lateinit var databaseClient: DatabaseClient
 
+    @Autowired
+    private lateinit var startupGuard: SchemaVersionStartupGuard
+
     private val rootClient: WebTestClient by lazy {
         WebTestClient
             .bindToServer()
@@ -51,7 +56,7 @@ class ReadinessBehindSchemaTest {
     }
 
     @Test
-    fun `readiness answers 503 one migration short, then 200 once the last one is applied`(): Unit =
+    fun `readiness answers 503 one migration short, then 200 once the last one is applied, and a newer schema refuses startup`(): Unit =
         runBlocking {
             val expected = SchemaVersionHealthIndicator.readExpectedVersion()
             val appender = ListAppender<ILoggingEvent>().apply { start() }
@@ -69,7 +74,7 @@ class ReadinessBehindSchemaTest {
 
             readinessIsOk()
 
-            // A database ahead of the build is what a rollback meets, and the old pods must still serve.
+            // A database ahead of the build: a pod that already serves stays Ready, and a new one does not start (#5996).
             databaseClient
                 .sql(
                     "INSERT INTO $EVENTS_SCHEMA.flyway_schema_history " +
@@ -81,6 +86,7 @@ class ReadinessBehindSchemaTest {
                 .awaitSingleOrNull()
 
             readinessIsOk()
+            shouldThrow<IllegalStateException> { startupGuard.run(DefaultApplicationArguments()) }
             indicatorLogger.detachAppender(appender)
 
             withClue("the probe runs every ten seconds, so only a change of state is logged") {

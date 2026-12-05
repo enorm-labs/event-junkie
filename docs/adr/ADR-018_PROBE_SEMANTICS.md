@@ -105,7 +105,8 @@ applies the migration. `eventsSchema` cannot see this, because `events.event` al
 build writes the highest `V<n>` from the importer's migration directory into the resource
 `META-INF/expected-schema-version`. `SchemaVersionHealthIndicator` reads the highest successful numeric version in
 `events.flyway_schema_history`. It reports `DOWN` while that version is lower than the build's version. A database
-that is ahead of the build reports `UP`, so the old pods continue to serve during a rollback. The indicator writes one
+that is ahead of the build reports `UP`, so the old pods continue to serve during a rollback. A new pod of a build older
+than the schema does not start, because `SchemaVersionStartupGuard` refuses it (#5996). The indicator writes one
 INFO line when it holds readiness and one when it releases it, not one line for each probe.
 
 **2. The BFF's liveness group is `livenessState`, and must stay that way.**

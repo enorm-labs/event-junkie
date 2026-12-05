@@ -233,6 +233,27 @@ SPA. A failure of either triggers remediation:
 Rollback is also `git revert` on the manifests, and drift from a manual `kubectl edit` is reported on staging (`driftDetection: warn`) and corrected on
 production (`enabled`).
 
+**A rollback cannot cross a migration.** An importer or a BFF that is older than the database schema does not start (#5996). The importer's Flyway
+refuses a migration it has no file for. The BFF compares the schema history with the newest migration it was built with. The BFF pods that serve
+already continue to serve, because the rolling update keeps them until a new pod is Ready. The importer uses `Recreate`, so it stops until a build that
+knows the schema runs again. After a release that added a migration, fix forward with a new release. Until that release runs, a BFF pod of the
+older build that restarts does not start again. Do not reboot a node in this state.
+
+### A downgrade
+
+A downgrade is a deployed version below one that the environment ran before. `deployment-status.yml` goes red once for each downgrade, and the
+deployment status starts with `Downgrade from <version>`. Later events of the same downgrade stay green. A version whose rollout failed does not
+count as one that ran. Thus the rollback after a failed upgrade is not a downgrade.
+
+Nothing in Flux refuses a lower version. The production range `>=0.1.0` accepts every release. An incomplete tag list from GHCR for one poll can cause a downgrade, see #5996.
+
+When the run goes red, do these steps:
+
+1. Read the revision of the `OCIRepository` and the history of the `HelmRelease` on the cluster. Use read-only commands only.
+2. If the next poll returned to the current release, read the importer and BFF logs of the lower version. A build with the schema guard does not
+   start on a newer schema. An older build may have started.
+3. If the cluster stays on the lower version, find out why the registry does not list the current release.
+
 ### Publishing is blocked
 
 The symptom is a red `release.yml` on `main`, failing at _Scan the images_ on every push. **The cause is usually not the change that landed.** Trivy gates
@@ -335,4 +356,6 @@ applies the issuer from `deploy/clusters/<env>/issuer/` and does not wait. `scri
   [#416](https://github.com/enorm-labs/event-junkie/issues/416) replaces both with SOPS.
 - **Production is public.** Its `database.host` is the real private address, and its `ingress` values are the chart's defaults. Going dark overrides them
   with a rehearsal hostname — [CLUSTER_BOOTSTRAP.md](CLUSTER_BOOTSTRAP.md) §12.
+- **The production range has no floor.** Each release must then raise the floor by hand, and nothing automates that. A downgrade is reported, not
+  refused — [A downgrade](#a-downgrade).
 - **GHCR package visibility** is a click, once per package, and every package is private on first publish regardless of repository visibility.

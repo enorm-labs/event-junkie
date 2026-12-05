@@ -1,8 +1,18 @@
 package de.norm.events
 
+import ch.qos.logback.classic.Level
+import ch.qos.logback.classic.Logger
+import ch.qos.logback.classic.spi.ILoggingEvent
+import ch.qos.logback.core.read.ListAppender
+import io.kotest.assertions.withClue
+import io.kotest.matchers.shouldBe
+import io.kotest.matchers.shouldNotBe
+import io.kotest.matchers.string.shouldStartWith
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Test
+import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.boot.DefaultApplicationArguments
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment
 import org.springframework.boot.test.context.TestConfiguration
@@ -57,6 +67,9 @@ class ReadinessWithoutSchemaTest {
     @Autowired
     private lateinit var context: ApplicationContext
 
+    @Autowired
+    private lateinit var startupGuard: SchemaVersionStartupGuard
+
     private val rootClient: WebTestClient by lazy {
         WebTestClient
             .bindToServer()
@@ -102,6 +115,23 @@ class ReadinessWithoutSchemaTest {
                 .jsonPath("$.status")
                 .isEqualTo("UP")
         }
+
+    @Test
+    fun `the startup guard starts anyway and warns when the schema version is unreadable`() {
+        val appender = ListAppender<ILoggingEvent>().apply { start() }
+        val guardLogger = LoggerFactory.getLogger(SchemaVersionStartupGuard::class.java) as Logger
+        guardLogger.addAppender(appender)
+
+        startupGuard.run(DefaultApplicationArguments())
+        guardLogger.detachAppender(appender)
+
+        val warning = appender.list.single()
+        warning.level shouldBe Level.WARN
+        warning.formattedMessage shouldStartWith "Schema version unreadable at startup"
+        withClue("the exception is the argument, so the cause reaches the log") {
+            warning.throwableProxy shouldNotBe null
+        }
+    }
 
     @Test
     fun `the application context still starts, because that is the point`(): Unit =
