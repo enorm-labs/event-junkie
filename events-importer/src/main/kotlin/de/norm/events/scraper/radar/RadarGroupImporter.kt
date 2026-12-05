@@ -29,6 +29,9 @@ abstract class RadarGroupImporter(
 
     override val listsWholeProgramme: Boolean = true
 
+    /** Whether the stored description keeps the body's bold, italic and headings (#6023); every reader still takes the plain one. */
+    protected open val keepMarkup: Boolean = false
+
     /** The venue's name in log lines and warnings. */
     protected abstract val venueName: String
 
@@ -72,7 +75,7 @@ abstract class RadarGroupImporter(
         val times = times(event)
         return ScrapedEvent(
             title = title(event, lineup),
-            description = event.description,
+            description = if (keepMarkup) event.markedDescription else event.description,
             eventType = eventType(event),
             eventDate = event.start.toLocalDate(),
             doorsTime = times.doors,

@@ -52,6 +52,9 @@ private val CONCERT_WITH_ACT = Regex(""" mit (?:(?:dem|der|den) )?(.+?)(?: zwisc
  * Radar has no performer field, and the acts are named in prose. A concert title that bills its act after ` mit ` is
  * the one exception, read by [CONCERT_WITH_ACT] (events 15179, 15185). `Roda de choro` and
  * `Konzert DUO AQUAMARINE AVE MARIS STELLA` bill no one.
+ *
+ * The description keeps its bold and italic (#6023): the pub bolds a play's title (`**Que te busquen en mi frente - Ein Lorca
+ * Abend**`). The lineup and the type read the plain copy.
  */
 @Component
 class BaizWebsiteImporter(
@@ -59,6 +62,7 @@ class BaizWebsiteImporter(
 ) : RadarGroupImporter(apiClient) {
     override val eventSource: EventSource = EventSource.BAIZ
     override val venueName: String = "Baiz"
+    override val keepMarkup: Boolean = true
 
     override fun isProgramme(event: RadarEvent): Boolean =
         isRadarProgramme(event) ||

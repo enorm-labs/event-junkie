@@ -10,6 +10,7 @@ import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldStartWith
 import io.kotest.matchers.types.shouldBeInstanceOf
 import io.mockk.coEvery
@@ -110,6 +111,15 @@ class BaizWebsiteImporterTest {
             karaoke.free shouldBe true
             karaoke.artists.shouldBeEmpty()
             importer.eventSource shouldBe EventSource.BAIZ
+        }
+
+    // The pub bolds a play's title (#6023).
+    @Test
+    fun `keeps the bold of the description`() =
+        runTest {
+            val play = importFixture().single { it.sourceId == "baiz:597743" }
+
+            play.description!! shouldContain "**Que te busquen en mi frente - Ein Lorca Abend**"
         }
 
     @Test

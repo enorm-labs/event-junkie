@@ -1,5 +1,6 @@
 package de.norm.events.scraper.radar
 
+import de.norm.events.common.stripMarkupOrNull
 import de.norm.events.scraper.fixtureText
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldHaveSize
@@ -67,4 +68,16 @@ class RadarEventsTest {
         listing.events.shouldBeEmpty()
         listing.rowsRead shouldBe 0
     }
+
+    // A venue that keeps the markup stores the marked body; every row of every group strips to the plain one (#6023).
+    @Test
+    fun `strips the marked description to the plain one`() {
+        listOf("abstand", "baiz", "drugstore", "erreichbar", "koepi").forEach { group ->
+            parseRadarEvents(fixtureText("radar/radar-group-$group.json"), group) { true }.events.forEach { event ->
+                stripMarkupOrNull(event.markedDescription)?.collapsed() shouldBe event.description?.collapsed()
+            }
+        }
+    }
+
+    private fun String.collapsed() = replace(Regex("""\s+"""), " ").trim()
 }
