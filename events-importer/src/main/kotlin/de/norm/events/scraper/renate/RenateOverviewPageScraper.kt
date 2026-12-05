@@ -39,29 +39,28 @@ import java.time.LocalTime
 /**
  * Pure HTML parser for Renate's homepage programme.
  *
- * Each night is a `.prog-row`: a `.prog-day` weekday, a year-less `.prog-date`, a
- * `.prog-title`, the spaces in use (`.cat-btn`), a Resident Advisor `.ticket-link`, and a
- * `.prog-text` block with the per-floor lineup. The trailing `.prog-row.blog-row` is a news
- * post, excluded by requiring a date. A dated row that announces a series (`OUR HOUSE IS YOUR
- * HOUSE: Free winter events`, event 11884) bills nobody and names no night, so it is skipped too.
+ * Each night is a `.prog-row`: a `.prog-day` weekday, a year-less `.prog-date`, a `.prog-title`, the spaces in use
+ * (`.cat-btn`), a Resident Advisor `.ticket-link`, and a `.prog-text` block with the per-floor lineup. The trailing
+ * `.prog-row.blog-row` is a news post, excluded by requiring a date. A dated row that announces a series (`OUR HOUSE IS
+ * YOUR HOUSE: Free winter events`, event 11884) bills nobody and names no night, so it is skipped too.
  *
- * **The lineup needs two guards, because the venue reuses `<strong>` for prose.** A `<strong>`
- * heading opens a floor only when it starts with one of the actual floor names
- * ([FLOOR_HEADING]) — `Garten für alle!` is a slogan, `hosted by Neer` a continuation of the
- * heading above, `House of Lunacy presents THE VILLAGE` a festival blurb, none a floor. And a
- * line beneath a floor is an act only when short enough to be a name ([MAX_ACT_WORDS]); the
- * venue mixes workshop schedules and multi-sentence policy text into the same block.
+ * **The lineup needs two guards, because the venue reuses `<strong>` for prose.** A `<strong>` heading opens a floor
+ * only when it starts with one of the actual floor names ([FLOOR_HEADING]) — `Garten für alle!` is a slogan, `hosted by
+ * Neer` a continuation of the heading above, `House of Lunacy presents THE VILLAGE` a festival blurb, none a floor. And
+ * a line beneath a floor is an act only when short enough to be a name ([MAX_ACT_WORDS]); the venue mixes workshop
+ * schedules and multi-sentence policy text into the same block.
  *
- * **A single-space night names no floor at all** — SENSUS lists eleven DJs under a bare `CLUB`
- * badge with no heading (#1582). Then the one `.cat-btn` is the stage, but only when every line
- * reads as a name: a night describing itself in prose under the same badge (House of Lunacy)
- * still yields nothing.
+ * **A single-space night names no floor at all** — SENSUS lists eleven DJs under a bare `CLUB` badge with no heading
+ * (#1582). Then the one `.cat-btn` is the stage, but only when every line reads as a name: a night describing itself in
+ * prose under the same badge (House of Lunacy) still yields nothing.
  *
- * **The start time is the earliest floor's.** A floor heading can carry its opening time —
- * `GARDEN (from 14:00, FREE until 20:00)`, `RED hosted by Fluid Vision (from 01:00)` (#2627),
- * `BLACK- OPENS @ 00:00` — and the night starts when its first floor opens. Most headings print
- * none, and then the row's own text decides ([fallbackStartTimeOf], #4818). A night that prints
- * no time anywhere, as a CLUB-only night, has no start time.
+ * **The start time is the earliest floor's.** A floor heading can carry its opening time — `GARDEN (from 14:00, FREE
+ * until 20:00)`, `RED hosted by Fluid Vision (from 01:00)` (#2627), `BLACK- OPENS @ 00:00` — and the night starts when
+ * its first floor opens. Most headings print none, and then the row's own text decides ([fallbackStartTimeOf], #4818).
+ * A night that prints no time anywhere, as a CLUB-only night, has no start time.
+ *
+ * The text stays plain on purpose (#6023): its bold is layout, the floor headings (`**RED (hosted by Loveshack)**`) and
+ * the day and time lines (`**SA** **16:00 - 22:00**`).
  *
  * @see RenateWebsiteImporter for the HTTP fetch orchestrator.
  * @see <a href="https://www.renate.cc/">Renate Berlin</a>
