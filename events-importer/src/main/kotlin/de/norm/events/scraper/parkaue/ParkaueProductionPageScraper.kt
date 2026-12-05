@@ -15,6 +15,9 @@ data class ParkaueProduction(
  * non-empty innermost `.richtext` in the section of the first one: a lead line and the body on some pages, after an empty
  * block on others. The section's anchor is spelled three ways, so it is not the key. The image is the gallery's first
  * photo, in `data-image-url` (the `src` is a placeholder).
+ *
+ * The text stays plain on purpose (#6023): its bold is layout, the labels of the content notes (`**Einsatz von Licht**`,
+ * `**Thematisierung von** Kindesaussetzung und Flucht.`).
  */
 class ParkaueProductionPageScraper {
     fun scrape(document: Document): ParkaueProduction =
