@@ -31,6 +31,9 @@ import java.time.LocalTime
  * The paragraph names one act per line, or a festival's acts on one line between
  * slashes (`ABIGAIL TOLL / ACTIVEMIRROR /CALVIN LOVE`). A heading can carry a qualifier, `Lineup (A-Z):`, and an act its
  * crew in brackets, `Hayaku [astral.lab]`: the name is billed without either.
+ *
+ * The text stays plain on purpose (#6023): its bold is layout, a date line (`**SUN 6.12, 17H ACUD Club**`) and the
+ * evening's name at the head of the text (`**Every story burns, like fire**. An evening of storytelling …`).
  */
 class AcudMachtNeuEventPageScraper {
     fun scrape(
