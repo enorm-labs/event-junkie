@@ -1,5 +1,6 @@
 package de.norm.events.scraper.mikropol
 
+import de.norm.events.common.stripMarkupOrNull
 import de.norm.events.event.ArtistRole
 import de.norm.events.event.EventType
 import de.norm.events.scraper.DOORS_LABELS
@@ -52,6 +53,9 @@ import org.jsoup.nodes.Element
  * The `Abendkasse` slot is empty on most pages, which stores no price. A free night prints
  * `<b>Abendkasse:</b> 0,00 €` there, and its notes say "Eintritt: Frei".
  *
+ * The notes keep their bold and italic (#5983): the venue bolds act names and a festival's programme. The free-entry
+ * rule reads the plain copy, [stripMarkupOrNull] of them; [programmeActs] reads the notes' elements, not the text.
+ *
  * Source for what the overview lacks — description, image, ticket URL, door price — and carries the shared
  * fields (date, times, status) too, so a successful fetch is a complete event; the overview
  * fills gaps (or stands in entirely when the fetch fails) via
@@ -87,7 +91,8 @@ class MikropolDetailPageScraper {
         val details = content.textAt("div.event-details").orEmpty()
         val statusBadge = content.textAt("div.canceledsoldout").orEmpty()
         val notes = content.selectFirst("div.eventnotes")
-        val description = notes?.descriptionText()
+        val description = notes?.descriptionText(keepMarkup = true)
+        val plainDescription = stripMarkupOrNull(description)
         val boxOffice = parseLabelledPrices(details).boxOffice
 
         val eventType = mikropolEventType(title)
@@ -112,7 +117,7 @@ class MikropolDetailPageScraper {
             sourceId = "${EventSource.MIKROPOL.sourceIdPrefix}$slug",
             ticketUrl = content.hrefAt("div.ticket-links a.ticket"),
             priceBoxOffice = boxOffice,
-            free = detectFree(priceBoxOffice = boxOffice) || hasFreeEntryPhrase(description),
+            free = detectFree(priceBoxOffice = boxOffice) || hasFreeEntryPhrase(plainDescription),
             // Sold-out and cancelled render in the `.canceledsoldout` badge; a relocation lives in the title.
             soldOut = statusBadge.contains(SOLD_OUT_TEXT, ignoreCase = true) || cleanEventTitle(rawTitle).soldOut,
             status = parseEventStatus("$statusBadge $rawTitle"),
