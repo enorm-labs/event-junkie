@@ -5,16 +5,15 @@ import de.norm.events.scraper.CalendarProperty
 import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
-import de.norm.events.scraper.SiteTime
 import de.norm.events.scraper.blankToNull
 import de.norm.events.scraper.calendarEvents
 import de.norm.events.scraper.decodeHtmlEntities
+import de.norm.events.scraper.endOf
 import de.norm.events.scraper.isNonArtistName
 import de.norm.events.scraper.parseListing
 import de.norm.events.scraper.siteTime
 import io.github.oshai.kotlinlogging.KotlinLogging
 import java.net.URI
-import java.time.LocalDateTime
 
 /**
  * Pure parser for the Café Köpenick's public calendar feed. The feed is the club's own diary: the
@@ -59,17 +58,6 @@ class CafeKoepenickCalendarScraper {
             artists = if (eventType == EventType.CONCERT.name) billedActs(title) else emptyList()
         )
     }
-
-    /** The end that says more than the start: a later time, or the last day of an all-day run, whose `DTEND` is the day after. */
-    private fun endOf(
-        start: SiteTime,
-        end: SiteTime
-    ): SiteTime? =
-        if (end.time == null) {
-            end.copy(date = end.date.minusDays(1)).takeIf { it.date > start.date }
-        } else {
-            end.takeIf { start.time != null && LocalDateTime.of(end.date, end.time) > LocalDateTime.of(start.date, start.time) }
-        }
 }
 
 /** A trip the club makes to another stage (`Cafe goes "Future is now" im Schlossplatztheater`): not a night at the club. */

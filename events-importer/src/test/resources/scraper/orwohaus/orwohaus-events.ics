@@ -388,6 +388,22 @@ DESCRIPTION:Alle 2 Wochen sonnabends ist jeder\, der sein musikalisches Kö
 CATEGORIES:ORWO Jam-Session
 END:VEVENT
 BEGIN:VEVENT
+UID:1827@orwohaus.de
+DTSTART;VALUE=DATE:20261204
+DTEND;VALUE=DATE:20261206
+DTSTAMP:20261029T124220Z
+URL:https://www.orwohaus.de/events/de-mortem-et-diabolum-xii/
+SUMMARY:De Mortem Et Diabolum XII
+DESCRIPTION:De Mortem Et Diabolum XII\nSupporting Black Arts since MMXV\n\n
+ Billing:\n\nBÖLZERSCHAMMASCH (German exclusive 'Triangle'-Show)DARVAZAPAN
+ ZERFAUSTTHE SPIRITHORNA FOREST OF STARSMERRIMACKSUMERIAN TOMBSWRANGDEATHLE
+ SS VOIDTHE GREAT SEANEXIONDETRESSENEMOROUSPHOSPHORUS
+ATTACH;FMTTYPE=image/jpeg:https://www.orwohaus.de/wp-content/uploads/2026/
+ 10/1783955162-De-Mortem-Et-Diabolum-2026.webp
+CATEGORIES:Auf Bildschirm unten anzeigen,Externe
+ Veranstaltungen,Konzert,Metal,OHA
+END:VEVENT
+BEGIN:VEVENT
 UID:1678@orwohaus.de
 DTSTART:20261205T200000Z
 DTEND:20261205T225900Z

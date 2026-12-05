@@ -88,4 +88,32 @@ class ZitaClubCalendarScraperTest {
         parsed[1].eventDate shouldBe LocalDate.of(2026, 11, 2)
         parsed[1].startTime.shouldBeNull()
     }
+
+    @Test
+    fun `an all-day run ends the day before its exclusive DTEND, and a one-day one has no end`() {
+        val calendar =
+            """
+            BEGIN:VCALENDAR
+            BEGIN:VEVENT
+            DTSTART;VALUE=DATE:20261204
+            DTEND;VALUE=DATE:20261206
+            URL:https://zita-club.de/events/weekender/
+            SUMMARY:Weekender
+            END:VEVENT
+            BEGIN:VEVENT
+            DTSTART;VALUE=DATE:20261102
+            DTEND;VALUE=DATE:20261103
+            URL:https://zita-club.de/events/all-day/
+            SUMMARY:Tag der offenen Tür
+            END:VEVENT
+            END:VCALENDAR
+            """.trimIndent()
+
+        val (weekender, oneDay) = scraper.scrape(calendar)
+
+        weekender.eventDate shouldBe LocalDate.of(2026, 12, 4)
+        weekender.endDate shouldBe LocalDate.of(2026, 12, 5)
+        weekender.endTime.shouldBeNull()
+        oneDay.endDate.shouldBeNull()
+    }
 }

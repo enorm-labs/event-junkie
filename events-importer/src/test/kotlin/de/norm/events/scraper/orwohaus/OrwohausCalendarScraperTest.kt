@@ -29,7 +29,7 @@ class OrwohausCalendarScraperTest {
 
     @Test
     fun `scrape reads every event within a year and skips the workshops`() {
-        events shouldHaveSize 34
+        events shouldHaveSize 35
         events.count { it.title == "Jamsession im ORWOhaus" } shouldBe 26
         events.none { it.title.startsWith("Workshop") } shouldBe true
         events.maxOf { it.eventDate } shouldBe LocalDate.of(2027, 10, 9)
@@ -46,6 +46,16 @@ class OrwohausCalendarScraperTest {
         festival.eventType shouldBe "FESTIVAL"
         festival.genre.shouldBeNull()
         festival.artists.shouldBeEmpty()
+    }
+
+    @Test
+    fun `an all-day run ends on its last day, the day before the feed's exclusive DTEND`() {
+        val festival = event("de-mortem-et-diabolum-xii")
+
+        festival.eventDate shouldBe LocalDate.of(2026, 12, 4)
+        festival.startTime.shouldBeNull()
+        festival.endDate shouldBe LocalDate.of(2026, 12, 5)
+        festival.endTime.shouldBeNull()
     }
 
     @Test
@@ -136,7 +146,7 @@ class OrwohausCalendarScraperTest {
     }
 
     @Test
-    fun `an entry without a URL is skipped and an all-day date carries no time`() {
+    fun `an entry without a URL is skipped and a one-day all-day date carries no time and no end`() {
         val calendar =
             """
             BEGIN:VCALENDAR
@@ -146,6 +156,7 @@ class OrwohausCalendarScraperTest {
             END:VEVENT
             BEGIN:VEVENT
             DTSTART;VALUE=DATE:20261102
+            DTEND;VALUE=DATE:20261103
             URL:https://www.orwohaus.de/events/all-day/
             SUMMARY:Tag der offenen Tür
             CATEGORIES:Eigene Veranstaltungen
@@ -158,6 +169,8 @@ class OrwohausCalendarScraperTest {
         parsed.title shouldBe "Tag der offenen Tür"
         parsed.eventDate shouldBe LocalDate.of(2026, 11, 2)
         parsed.startTime.shouldBeNull()
+        parsed.endDate.shouldBeNull()
+        parsed.endTime.shouldBeNull()
         parsed.eventType shouldBe "OTHER"
     }
 }
