@@ -1,10 +1,12 @@
 package de.norm.events.scraper.binuu
 
+import de.norm.events.common.stripMarkupOrNull
 import de.norm.events.event.ArtistRole
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.fixtureDocument
 import de.norm.events.scraper.fixtureText
+import de.norm.events.scraper.stringOrNull
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
@@ -227,5 +229,43 @@ class BinuuDetailPageScraperTest {
     fun `returns null when the page has no item payload`() {
         val url = "https://binuu.de/de/events/x"
         scraper.scrape(Jsoup.parse("<html><body></body></html>", url), url).shouldBeNull()
+    }
+
+    // The venue bolds each act's name where the blurb introduces it, and an ACHTUNG notice (#6023).
+    @Test
+    fun `keeps the bold of the blurb`() {
+        val shadowplay = parseFixture("binuu-detail-shadowplay.html", "https://binuu.de/de/events/x")
+        shadowplay.description!! shouldContain "**ACHTUNG**"
+        shadowplay.description shouldContain "**TICKETS**"
+    }
+
+    // The pair rule reads the plain copy, so every fixture reads the words it read before #6023. A `<br>` inside a
+    // paragraph is a line break now, where it was a space, so the comparison ignores how the words are spaced.
+    @Test
+    fun `strips the markup to the plain blurb stored before`() {
+        FIXTURES.forEach { fixture ->
+            val html =
+                BinuuSvelteKitPayload
+                    .dataNode(
+                        fixtureDocument("binuu/binuu-detail-$fixture.html", "https://binuu.de/"),
+                        "item",
+                        '{'
+                    )!!
+                    .stringOrNull("text")
+            stripMarkupOrNull(binuuDescription(html))?.replace(SPACING, " ") shouldBe plainBlurb(html)?.replace(SPACING, " ")
+        }
+    }
+
+    /** The blurb as the scraper stored it before #6023: each paragraph's text on its own line. */
+    private fun plainBlurb(html: String?): String? {
+        if (html.isNullOrBlank()) return null
+        val fragment = Jsoup.parseBodyFragment(html)
+        val paragraphs = fragment.select("p").map { it.text().trim() }.filter { it.isNotBlank() }
+        return (if (paragraphs.isNotEmpty()) paragraphs.joinToString("\n") else fragment.text().trim()).takeIf { it.isNotBlank() }
+    }
+
+    private companion object {
+        val SPACING = Regex("""\s+""")
+        val FIXTURES = listOf("arch-enemy", "bedo-patron", "cheers", "groovejet", "oidorno", "shadowplay", "this-will-destroy-you")
     }
 }

@@ -1,11 +1,13 @@
 package de.norm.events.scraper.binuu
 
+import de.norm.events.common.stripMarkupOrNull
 import de.norm.events.event.ArtistRole
 import de.norm.events.event.EventType
 import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.UNRESOLVED_EVENT_DATE
+import de.norm.events.scraper.descriptionText
 import de.norm.events.scraper.isNonArtistName
 import de.norm.events.scraper.splitSegmentOnConjunctions
 import de.norm.events.scraper.stringOrNull
@@ -23,6 +25,9 @@ import tools.jackson.databind.JsonNode
  * first is promoted. A party that lists its own name as its performer ("Cheers!", event 12478) bills nobody: the name is
  * the night's, not a DJ's. One performer `X & Y` is two acts when the blurb calls them a pair ("Die beiden …", #5086);
  * any other `&` is part of one act's name.
+ *
+ * The blurb keeps its bold and italic (#6023): the venue bolds each act's name where the blurb introduces it. The
+ * pair rule reads the plain copy, [stripMarkupOrNull] of the blurb.
  *
  * @see BinuuOverviewPageScraper for overview parsing (discovery, fallback).
  * @see BinuuWebsiteImporter for the HTTP fetch orchestrator.
@@ -60,7 +65,8 @@ class BinuuDetailPageScraper {
 
         val start = item.stringOrNull("start")
         val subtitle = item.stringOrNull("subtitle")
-        val description = parseDescription(item.stringOrNull("text"))
+        val description = binuuDescription(item.stringOrNull("text"))
+        val plainDescription = stripMarkupOrNull(description)
         val eventType = inferBinuuEventType(title, subtitle)
         return ScrapedEvent(
             title = title,
@@ -79,26 +85,10 @@ class BinuuDetailPageScraper {
             soldOut = item.path("soldout").asBoolean(),
             status = mapBinuuStatus(item.stringOrNull("eventStatus"), item.stringOrNull("startOld")),
             statusNote = binuuRelocationNote(item.stringOrNull("eventStatus"), item.stringOrNull("locationNew"), item.stringOrNull("locationArticle")),
-            artists = parseArtists(item, title, eventType, description),
+            artists = parseArtists(item, title, eventType, plainDescription),
             promoters = parsePromoters(item),
             promoterWebsites = parsePromoterWebsites(item)
         )
-    }
-
-    /**
-     * The HTML `text` blurb as plain text, paragraphs joined by newlines, falling back to flattened
-     * text without `<p>`. `null` when empty.
-     */
-    private fun parseDescription(html: String?): String? {
-        if (html.isNullOrBlank()) return null
-        val fragment = Jsoup.parseBodyFragment(html)
-        val paragraphs =
-            fragment
-                .select("p")
-                .map { it.text().trim() }
-                .filter { it.isNotBlank() }
-        val text = if (paragraphs.isNotEmpty()) paragraphs.joinToString("\n") else fragment.text().trim()
-        return text.takeIf { it.isNotBlank() }
     }
 
     /**
@@ -189,4 +179,16 @@ class BinuuDetailPageScraper {
         val PAIR_WORDING =
             Regex("""(?<!\p{L})(?:die beiden|the duo of)|(?<!\p{L})(?:beide|the two)(?!\p{L})""", RegexOption.IGNORE_CASE)
     }
+}
+
+/**
+ * The HTML `text` blurb with its bold and italic, one line per paragraph, falling back to the whole
+ * fragment without `<p>`. `null` when empty.
+ */
+internal fun binuuDescription(html: String?): String? {
+    if (html.isNullOrBlank()) return null
+    val fragment = Jsoup.parseBodyFragment(html)
+    val paragraphs = fragment.select("p").mapNotNull { it.descriptionText(keepMarkup = true) }
+    val text = if (paragraphs.isNotEmpty()) paragraphs.joinToString("\n") else fragment.body().descriptionText(keepMarkup = true)
+    return text?.takeIf { it.isNotBlank() }
 }
