@@ -155,6 +155,18 @@ class HouseOfMusicOverviewPageScraperTest {
     }
 
     @Test
+    fun `reads a guest marker the house writes with no space, and keeps the title as published`() {
+        val jam = retitled("The Sauce | Jam Session ft.Gene and the Council")
+
+        jam.title shouldBe "The Sauce | Jam Session ft.Gene and the Council"
+        jam.artists.map { it.name } shouldBe listOf("Gene and the Council")
+        retitled("The Sauce | Jam Session Feat.DAR!O").artists.map { it.name } shouldBe listOf("DAR!O")
+        retitled("K:noise RAW signal feat.In Your Pocket + White Forest").artists.map { it.name } shouldBe listOf("In Your Pocket", "White Forest")
+        // A lower-case letter after the dot is no marker: an act's own name keeps its dot.
+        retitled("Jonny Mahoro ft.works | Album Pre Event").artists.map { it.name } shouldBe listOf("Jonny Mahoro ft.works")
+    }
+
+    @Test
     fun `keeps a concert that names a film a concert`() {
         val html = fixtureText(overviewHtml).replace("JAZZTICK - Undertale Concert Determination", "JAZZTICK - Ghibli Film Concert")
         val concert = HouseOfMusicOverviewPageScraper().scrape(Jsoup.parse(html, baseUrl), baseUrl).first { it.title == "JAZZTICK - Ghibli Film Concert" }
