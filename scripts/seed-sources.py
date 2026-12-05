@@ -57,17 +57,16 @@ Add a venue there only when it is out of the seed file's scope, and name the iss
 """
 
 import argparse
-import json
 import pathlib
 import sys
 import time
 import urllib.error
 import urllib.parse
-import urllib.request
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import seed_venues  # noqa: E402  (the shared reader, beside this script)
 from admin_api import PartialListing, add_env_argument, importer_for, pages  # noqa: E402
+from admin_api import http_request as request  # noqa: E402
 
 SEED_DIR = str(seed_venues.SEED_DIR.relative_to(seed_venues.REPO))
 # `--site` only. 1 is an answer -- the file and the site disagree. Anything above it means no answer
@@ -100,16 +99,6 @@ def fetch_all(host, path, query=""):
     The listings carry `totalElements` since #810, so a partial read is detectable rather than
     indistinguishable from a small table."""
     return pages(request, f"{host}{path}?{query}{'&' if query else ''}sort=name,asc", max_pages=MAX_PAGES)
-
-
-def request(url, method="GET", body=None):
-    data = json.dumps(body).encode() if body is not None else None
-    req = urllib.request.Request(url, data=data, method=method)
-    req.add_header("Accept", "application/json")
-    if data:
-        req.add_header("Content-Type", "application/json")
-    with urllib.request.urlopen(req, timeout=30) as r:
-        return json.loads(r.read().decode() or "{}")
 
 
 def closed_sources(seed):
