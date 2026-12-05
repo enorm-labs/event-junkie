@@ -46,6 +46,20 @@ internal fun CalendarProperty.siteTime(zone: ZoneId = BERLIN): SiteTime {
 private const val COMPACT_DATE_LENGTH = 8
 
 /**
+ * The end that says more than the start: a later time, or the last day of an all-day run, whose `DTEND` is the day after
+ * (RFC 5545 §3.6.1). `null` for a one-day all-day entry, and for a timed end that is not after a timed start.
+ */
+internal fun endOf(
+    start: SiteTime,
+    end: SiteTime
+): SiteTime? =
+    if (end.time == null) {
+        end.copy(date = end.date.minusDays(1)).takeIf { it.date > start.date }
+    } else {
+        end.takeIf { start.time != null && it.dateTime > start.dateTime }
+    }
+
+/**
  * The `VEVENT` components of an iCalendar body, each as its properties by name; the first of a
  * repeated name wins. Folded lines are unfolded first (RFC 5545 §3.1).
  */

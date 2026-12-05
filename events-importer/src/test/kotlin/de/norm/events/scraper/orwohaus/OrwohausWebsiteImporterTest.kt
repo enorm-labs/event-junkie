@@ -38,7 +38,7 @@ class OrwohausWebsiteImporterTest {
 
             requestUrl.captured shouldBe "https://www.orwohaus.de/events.ics"
             result.shouldBeInstanceOf<ImportResult.Success>()
-            result.events shouldHaveSize 34
+            result.events shouldHaveSize 35
             result.events.all { it.sourceId.startsWith("orwohaus:") } shouldBe true
         }
 
