@@ -1,6 +1,7 @@
 package de.norm.events.scraper.heimathafen
 
 import de.norm.events.common.BERLIN
+import de.norm.events.common.stripMarkupOrNull
 import de.norm.events.event.ArtistRole
 import de.norm.events.event.EventStatus
 import de.norm.events.event.EventType
@@ -40,13 +41,16 @@ private const val READ_MORE_TOGGLE = "button.read-link"
 /**
  * A post's content as description text, without the "Mehr anzeigen" button a read-more plugin puts before a hidden
  * English half (event 10849). The button's label would otherwise open the English text.
+ *
+ * The text keeps its bold and italic (#5983): the venue bolds names, labels and programme lines. Whatever reads
+ * the description for its words reads the plain copy, [stripMarkupOrNull] of it, so no `**` reaches a name.
  */
 private fun contentText(html: String): String? =
     Jsoup
         .parseBodyFragment(html)
         .body()
         .apply { select(READ_MORE_TOGGLE).remove() }
-        .descriptionText()
+        .descriptionText(keepMarkup = true)
 
 /**
  * Pure parser for Heimathafen Neukölln's event data from its WordPress REST API
@@ -125,6 +129,7 @@ class HeimathafenApiScraper(
         val subtitle = post.wpRendered("excerpt")?.let(::htmlToText)
         val (presale, boxOffice, priceNote) = parsePrices(acf.path("event_prices"))
         val description = post.wpRendered("content")?.let(::contentText)
+        val plainDescription = stripMarkupOrNull(description)
 
         val shared =
             SharedPostFields(
@@ -139,7 +144,7 @@ class HeimathafenApiScraper(
                 priceBoxOffice = boxOffice,
                 priceNote = priceNote,
                 genre = genre,
-                artists = castActs(acf.path("event_cast").asString(""), title) ?: buildArtistsForEventType(title, subtitle, eventType, description),
+                artists = castActs(acf.path("event_cast").asString(""), title) ?: buildArtistsForEventType(title, subtitle, eventType, plainDescription),
                 promoters = parsePromoters(acf.path("event_organiser").asString(""))
             )
 

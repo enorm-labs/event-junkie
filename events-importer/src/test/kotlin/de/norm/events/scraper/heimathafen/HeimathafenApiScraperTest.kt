@@ -1,10 +1,14 @@
 package de.norm.events.scraper.heimathafen
 
+import de.norm.events.common.stripMarkupOrNull
 import de.norm.events.event.ArtistRole
+import de.norm.events.scraper.SCRAPER_JSON
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
+import de.norm.events.scraper.descriptionTextOf
 import de.norm.events.scraper.fixtureText
 import de.norm.events.scraper.splitBilingualDescription
+import de.norm.events.scraper.wpRendered
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.collections.shouldHaveSize
@@ -16,6 +20,7 @@ import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldNotContain
 import io.kotest.matchers.string.shouldStartWith
+import org.jsoup.Jsoup
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import java.math.BigDecimal
@@ -206,6 +211,55 @@ class HeimathafenApiScraperTest {
         // The page holds 100 posts spanning years of archive; only these performances are still to come.
         page.events shouldHaveSize 67
         page.events.none { it.eventDate.isBefore(LocalDate.of(2026, 8, 1)) } shouldBe true
+    }
+
+    // The venue bolds names, publishers and labels (#5983).
+    @Test
+    fun `keeps the bold of a post's content`() {
+        val emcke = event("30893-2026-12-03-2000")
+        emcke.description.shouldNotBeNull() shouldContain "**Carolin Emcke**"
+        emcke.description shouldContain "**S. Fischer Verlag**"
+    }
+
+    // The artist rules read the plain copy, so every post of both pages reads the words it read before #5983.
+    @Test
+    fun `strips the bold to the plain text the readers read before`() {
+        val contents =
+            listOf("heimathafen-events-page1.json", "heimathafen-events-page5.json")
+                .flatMap { file ->
+                    SCRAPER_JSON.readTree(fixtureText("heimathafen/$file")).mapNotNull { it.wpRendered("content") }
+                }.map {
+                    Jsoup
+                        .parseBodyFragment(it)
+                        .apply { select("button.read-link").remove() }
+                        .body()
+                        .html()
+                }
+        contents.mapNotNull { descriptionTextOf(it, keepMarkup = true) }.count { "**" in it } shouldBeGreaterThan 50
+        contents.forEach { html -> stripMarkupOrNull(descriptionTextOf(html, keepMarkup = true)) shouldBe descriptionTextOf(html) }
+    }
+
+    // A language heading the venue sets in italic still cuts the description in two (event 30242).
+    @Test
+    fun `cuts the description at a language heading set in italic`() {
+        val content =
+            "<p><strong>Hinweis:</strong> Die Veranstaltung findet auf Englisch statt. Wir freuen uns auf einen Abend mit ihr.</p>" +
+                "<p><em>ENG</em></p>" +
+                "<p><strong>Note:</strong> The event will be held in English. We look forward to an evening with her.</p>"
+        val event =
+            scraper
+                .scrape(
+                    """
+                    [{"id":96,"link":"https://heimathafen-neukoelln.de/events/w/","title":{"rendered":"GESPRÄCH"},
+                      "excerpt":{"rendered":""},"content":{"rendered":"$content"},"class_list":["events_cat-literatur"],
+                      "featured_images":{},"acf":{"event_performances":[{"performance_date_time":"11/04/2026 8:00 p.m."}]}}]
+                    """.trimIndent()
+                ).events
+                .single()
+
+        val split = splitBilingualDescription(event.description).shouldNotBeNull()
+        split.original shouldStartWith "**Hinweis:**"
+        split.alt shouldStartWith "**Note:**"
     }
 
     // The read-more plugin hides the English half behind a button whose label opened the English text (event 10849).

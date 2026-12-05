@@ -54,15 +54,19 @@ private fun textOf(node: Node): String =
         else -> ""
     }
 
-/** Moves the whitespace at either edge of this element outside it, so `<b> Name </b>` reads ` **Name** `. */
+/**
+ * Moves the whitespace at either edge of this element outside it, so `<b> Name </b>` reads ` **Name** `. A blank
+ * text node at the edge counts too, as in `<b><a>Name</a> </b>`.
+ */
 private fun Element.trimEdges() {
     val texts = buildList { traverse { node, _ -> if (node is TextNode) add(node) } }
     val first = texts.firstOrNull { it.wholeText.isNotBlank() } ?: return
     val last = texts.last { it.wholeText.isNotBlank() }
+    val own = wholeText()
     texts.takeWhile { it !== first }.forEach { it.text("") }
     texts.takeLastWhile { it !== last }.forEach { it.text("") }
-    if (first.wholeText.first().isWhitespace()) before(TextNode(" "))
-    if (last.wholeText.last().isWhitespace()) after(TextNode(" "))
+    if (own.first().isWhitespace()) before(TextNode(" "))
+    if (own.last().isWhitespace()) after(TextNode(" "))
     first.text(first.wholeText.trimStart())
     last.text(last.wholeText.trimEnd())
 }
