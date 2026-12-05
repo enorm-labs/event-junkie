@@ -1,5 +1,6 @@
 package de.norm.events.scraper.eschschloraque
 
+import de.norm.events.common.stripMarkupOrNull
 import de.norm.events.event.ArtistRole
 import de.norm.events.event.EventStatus
 import de.norm.events.event.EventType
@@ -456,5 +457,22 @@ class EschschloraqueOverviewPageScraperTest {
         plainNight("Geschlossen", "Ab 18Uhr Heute Geschlossen").shouldBeEmpty()
         plainNight("Geschlossene Gesellschaft der Herzen", "Ein Abend.").size shouldBe 1
         plainNight("Weihnachtsshow", "Euch erwarten weihnachtliche Drag-Performances.").single().eventType shouldBe EventType.SHOW.name
+    }
+
+    // The venue bolds an act or a night in the prose (#6023).
+    @Test
+    fun `keeps the bold of the description`() {
+        events.mapNotNull { it.description }.first { "Hot Tunes" in it } shouldContain "Mittwochabende mit **MissVergnügen** längst"
+    }
+
+    // The lineup, the type and the free-entry rule read the plain copy, so every node strips to the words it stored before #6023.
+    @Test
+    fun `strips the markup to the plain description stored before`() {
+        val scraper = EschschloraqueOverviewPageScraper()
+        listOf("eschschloraque-overview.html", "eschschloraque-overview-two-djs.html", "eschschloraque-overview-edge-cases.html").forEach { fixture ->
+            fixtureDocument("eschschloraque/$fixture", baseUrl).select(".node-veranstaltung").forEach { node ->
+                stripMarkupOrNull(scraper.parseDescription(node, emptyList())) shouldBe scraper.parseDescription(node, emptyList(), keepMarkup = false)
+            }
+        }
     }
 }
