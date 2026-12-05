@@ -34,6 +34,9 @@ data class HauProduction(
  * `Low capacity` line: the lowest full price, with the line as the note when it names more than one
  * figure; without one, a free-entry line is the note. A combi-ticket paragraph prices a festival
  * pass, not the production.
+ *
+ * The text keeps its bold and italic (#6023): the house bolds a production's lead paragraph and the names in its prose
+ * (`**Sophie von Redecker**`). Nothing in the scraper reads the text.
  */
 class HauProductionPageScraper {
     fun scrape(document: Document): HauProduction? {
@@ -54,8 +57,8 @@ class HauProductionPageScraper {
         )
     }
 
-    /** The production text; also read from the German page for the second language. */
-    fun description(document: Document): String? = htmlParagraphText(document.selectFirst("#prodDetail .realContent")?.html())
+    /** The production text with its bold and italic; also read from the German page for the second language. */
+    fun description(document: Document): String? = htmlParagraphText(document.selectFirst("#prodDetail .realContent")?.html(), keepMarkup = true)
 
     private fun lowestFullPrice(line: String): BigDecimal? = germanDecimals(line.substringBefore("reduced").substringBefore("ermäßigt")).minOrNull()
 

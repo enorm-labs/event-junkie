@@ -1,7 +1,9 @@
 package de.norm.events.scraper.hau
 
+import de.norm.events.common.stripMarkupOrNull
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.fixtureDocument
+import de.norm.events.scraper.htmlParagraphText
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
@@ -19,7 +21,7 @@ class HauProductionPageScraperTest {
     fun `reads the text, poster and a single price with its reduction as the note`() {
         val production = scraper.scrape(fixtureDocument("hau/hau-production-soapskin.html", pdetail("soapskin-konzert"))).shouldNotBeNull()
 
-        production.description.shouldNotBeNull() shouldStartWith "The Austrian Anja Plaschg, known as SOAP&SKIN"
+        production.description.shouldNotBeNull() shouldStartWith "**The Austrian Anja Plaschg, known as SOAP&SKIN"
         production.imageUrl.shouldNotBeNull() shouldStartWith "https://www.hebbel-am-ufer.de/fileadmin/_processed_/4/0/"
         production.pricePresale shouldBe BigDecimal("42")
         production.priceNote shouldBe "42 €, reduced 22 €"
@@ -86,6 +88,19 @@ class HauProductionPageScraperTest {
     fun `returns null for a page that is no production`() {
         scraper.scrape(Jsoup.parse("<html><body><main></main></body></html>")).shouldBeNull()
     }
+
+    // Every production page strips to the text stored before #6023, whitespace aside.
+    @Test
+    fun `strips the markup to the plain text stored before`() {
+        listOf("break-wau", "isabelle-schad", "seed-story", "she-she-pop", "soapskin").forEach { name ->
+            val document = fixtureDocument("hau/hau-production-$name.html", pdetail(name))
+            val plain = htmlParagraphText(document.selectFirst("#prodDetail .realContent")?.html())
+
+            stripMarkupOrNull(scraper.description(document))?.collapsed() shouldBe plain?.collapsed()
+        }
+    }
+
+    private fun String.collapsed() = replace(Regex("""\s+"""), " ").trim()
 
     private fun pdetail(slug: String) = "https://www.hebbel-am-ufer.de/en/programme/pdetail/$slug/"
 }
