@@ -213,4 +213,33 @@ class LidoWebsiteImporterTest {
             night.eventType shouldBe "PARTY"
             night.artists.shouldBeEmpty()
         }
+
+    // The teaser has no subtitle, so the event page's `Live:` line is the only place the acts stand (#6031).
+    @Test
+    fun `bills the Live line's acts at a teased night from the event page`() =
+        runTest {
+            val night =
+                importTeased(
+                    "2027-09-30-new-waves-day-club-edition",
+                    "NEW WAVES DAY CLUB EDITION",
+                    "Concert",
+                    subtitle = "Live: MOUTH ULCERS + THEN COMES SILENCE + THE DEPTHS"
+                )
+
+            night.artists shouldContainExactly
+                listOf(
+                    ScrapedArtist("MOUTH ULCERS", ArtistRole.HEADLINER),
+                    ScrapedArtist("THEN COMES SILENCE", ArtistRole.HEADLINER),
+                    ScrapedArtist("THE DEPTHS", ArtistRole.HEADLINER)
+                )
+        }
+
+    @Test
+    fun `bills nobody from a Live line at a teased party`() =
+        runTest {
+            val night =
+                importTeased("2027-09-30-new-waves-day-club-edition", "NEW WAVES DAY CLUB EDITION", "Party", subtitle = "Live: MOUTH ULCERS + THE DEPTHS")
+
+            night.artists.shouldBeEmpty()
+        }
 }

@@ -269,4 +269,78 @@ class LidoOverviewPageScraperTest {
     fun `drops a cancellation banner from the subtitle`() {
         event("Together Pangea").subtitle shouldBe "+ Support: JEFF CLARKE"
     }
+
+    private fun article(
+        title: String,
+        subtitle: String,
+        type: String = "Concert"
+    ): ScrapedEvent {
+        val html =
+            """
+            <html><body><article class="event-ticket" data-realdate="2027-09-30 19:00:00 +0200">
+              <div class="event-ticket__content__title"><a href="/events/2027-09-30-new-waves-day-club-edition">$title</a></div>
+              <div class="event-ticket__content__subtitle">$subtitle</div>
+              <div class="event-ticket__type"><div class="event-ticket__type__label">$type</div></div>
+            </article></body></html>
+            """.trimIndent()
+        return scraper.scrape(Jsoup.parse(html, baseUrl), baseUrl).single()
+    }
+
+    // The 2027-09-30 article on the 2026-12-05 home page (#6031).
+    @Test
+    fun `bills the acts of a Live line as headliners where the title is a night's name`() {
+        val newWaves = article("NEW WAVES DAY CLUB EDITION", "Live: MOUTH ULCERS + THEN COMES SILENCE + THE DEPTHS")
+
+        newWaves.eventType shouldBe "CONCERT"
+        newWaves.subtitle shouldBe "Live: MOUTH ULCERS + THEN COMES SILENCE + THE DEPTHS"
+        newWaves.artists shouldContainExactly
+            listOf(
+                ScrapedArtist("MOUTH ULCERS", ArtistRole.HEADLINER),
+                ScrapedArtist("THEN COMES SILENCE", ArtistRole.HEADLINER),
+                ScrapedArtist("THE DEPTHS", ArtistRole.HEADLINER)
+            )
+    }
+
+    @Test
+    fun `bills the Live line's acts before the support line's under a night's name`() {
+        article("NEW WAVES DAY CLUB EDITION", "Live: MOUTH ULCERS + THEN COMES SILENCE<br>+ Support: THE DEPTHS").artists shouldContainExactly
+            listOf(
+                ScrapedArtist("MOUTH ULCERS", ArtistRole.HEADLINER),
+                ScrapedArtist("THEN COMES SILENCE", ArtistRole.HEADLINER),
+                ScrapedArtist("THE DEPTHS", ArtistRole.SUPPORT)
+            )
+    }
+
+    @Test
+    fun `leaves a Live line alone under a title that bills an act`() {
+        article("XANDRIA", "Live: MOUTH ULCERS + THEN COMES SILENCE").artists shouldContainExactly
+            listOf(ScrapedArtist("XANDRIA", ArtistRole.HEADLINER, titleDerived = true))
+    }
+
+    @Test
+    fun `leaves a Live line alone under a title that bills an act with support`() {
+        article("XANDRIA", "Live: MOUTH ULCERS<br>+ Support: SECRET RULE").artists shouldContainExactly
+            listOf(
+                ScrapedArtist("XANDRIA", ArtistRole.HEADLINER, titleDerived = true),
+                ScrapedArtist("SECRET RULE", ArtistRole.SUPPORT)
+            )
+    }
+
+    @Test
+    fun `bills nobody from a Live line at a party`() {
+        article("NEW WAVES DAY CLUB EDITION", "Live: MOUTH ULCERS + THEN COMES SILENCE", type = "Party").artists.shouldBeEmpty()
+    }
+
+    @Test
+    fun `bills nobody from a Live line at a screening`() {
+        val viewing = article("WM 2026 PUBLIC VIEWING", "Live: DEUTSCHLAND + CURAÇAO", type = "Public Viewing")
+
+        viewing.eventType shouldBe "SCREENING"
+        viewing.artists.shouldBeEmpty()
+    }
+
+    @Test
+    fun `bills nobody from a Live line that names no act`() {
+        article("NEW WAVES DAY CLUB EDITION", "Live:<br>„Convergence Fest 2027\"").artists.shouldBeEmpty()
+    }
 }

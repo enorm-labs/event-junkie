@@ -1,5 +1,7 @@
 package de.norm.events.scraper.lido
 
+import de.norm.events.event.ArtistRole
+import de.norm.events.event.EventType
 import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.ISO_DATE_LENGTH
 import de.norm.events.scraper.ScrapedArtist
@@ -8,6 +10,7 @@ import de.norm.events.scraper.UNRESOLVED_EVENT_DATE
 import de.norm.events.scraper.blankToNull
 import de.norm.events.scraper.buildArtistsForEventType
 import de.norm.events.scraper.extractEventSlug
+import de.norm.events.scraper.isNonArtistName
 import de.norm.events.scraper.mapEventType
 import de.norm.events.scraper.parseEventStatus
 import de.norm.events.scraper.parseIsoDate
@@ -146,16 +149,31 @@ class LidoOverviewPageScraper {
  * Only a line with a `Support:` marker or a leading `+` bills an act, so a note on another `<br>`
  * line, such as a cancellation notice, is not taken for one. [LidoEventBlock.subtitle] joins the
  * lines, so they are read from [root] again.
+ *
+ * A concert whose title is a night's name bills no headliner, and there a `Live:` line lists the
+ * acts ([liveLineActs], #6031). Under a title that bills an act the line is not read: no such row
+ * shows whether it would name the support or a second bill.
  */
 internal fun lidoBlockArtists(
     root: Element,
     block: LidoEventBlock
-): List<ScrapedArtist> =
-    buildArtistsForEventType(
-        block.title,
-        supportSubtitleLines(root.textLinesAt(".event-ticket__content__subtitle")),
-        block.eventType
-    ).filterNot { CLUB_NIGHT.containsMatchIn(it.name) }
+): List<ScrapedArtist> {
+    val lines = root.textLinesAt(".event-ticket__content__subtitle")
+    val billed =
+        buildArtistsForEventType(block.title, supportSubtitleLines(lines), block.eventType)
+            .filterNot { CLUB_NIGHT.containsMatchIn(it.name) }
+    val titleBillsNobody = billed.none { it.role == ArtistRole.HEADLINER }
+    return if (block.eventType == EventType.CONCERT.name && titleBillsNobody) liveLineActs(lines) + billed else billed
+}
+
+/** The acts of each `Live: A + B + C` line as headliners, in the order printed. */
+private fun liveLineActs(lines: List<String>): List<ScrapedArtist> =
+    lines
+        .mapNotNull { line -> LIVE_LINE.find(line)?.groupValues?.get(1) }
+        .flatMap { acts -> acts.split(LIVE_ACT_SEPARATOR) }
+        .map { it.trim() }
+        .filterNot { it.isBlank() || isNonArtistName(it) }
+        .map { ScrapedArtist(name = it, role = ArtistRole.HEADLINER) }
 
 /**
  * Common fields from the `event-ticket__*` markup shared by overview articles
@@ -267,3 +285,9 @@ private fun parseLidoPresenterWebsites(root: Element): Map<String, String> =
 
 /** A club night named in brackets after its title: `P ▲ R ▲ N ● I ► (PARANOID CLUB)` bills no act. */
 private val CLUB_NIGHT = Regex("""\(\s*[^()]*\bclub\s*\)\s*$""", RegexOption.IGNORE_CASE)
+
+/** A subtitle line that opens with `Live:`, capturing the acts after it. */
+private val LIVE_LINE = Regex("""^\s*live\s*:\s*(.+)$""", RegexOption.IGNORE_CASE)
+
+/** The ` + ` between two acts; an act's own `+` has no space on both sides. */
+private val LIVE_ACT_SEPARATOR = Regex("""\s+\+\s+""")
