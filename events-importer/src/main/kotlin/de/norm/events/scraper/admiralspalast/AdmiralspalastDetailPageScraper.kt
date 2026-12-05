@@ -1,5 +1,6 @@
 package de.norm.events.scraper.admiralspalast
 
+import de.norm.events.common.stripMarkupOrNull
 import de.norm.events.event.ArtistRole
 import de.norm.events.event.EventStatus
 import de.norm.events.event.EventType
@@ -12,11 +13,11 @@ import de.norm.events.scraper.attrAt
 import de.norm.events.scraper.blankToNull
 import de.norm.events.scraper.buildArtistsForEventType
 import de.norm.events.scraper.cleanEventTitle
+import de.norm.events.scraper.descriptionText
 import de.norm.events.scraper.extractEventSlug
 import de.norm.events.scraper.hrefAt
 import de.norm.events.scraper.mapEventType
 import de.norm.events.scraper.mapSkippingFailures
-import de.norm.events.scraper.paragraphText
 import de.norm.events.scraper.parseEventStatus
 import de.norm.events.scraper.parseGermanMonthAbbreviation
 import de.norm.events.scraper.parseTime
@@ -48,11 +49,12 @@ import java.time.LocalDate
  * </div>
  * ```
  *
- * The date is split across two spans with a German month abbreviation, so it is assembled, not
- * parsed as one string; the weekday span carries the start time after the comma.
+ * The date is split across two spans with a German month abbreviation, so it is assembled; the weekday span carries the start time.
  *
  * [billedActs] reads the act from the title alone. Two show titles carry no cue and bill a wrong act:
  * `Kosmos & Orchester` (performers only in prose) and `Jahresausklang - Wo die Lerche singt` (#3150).
+ *
+ * The blurb keeps its bold and italic (#6023), as in `das **Crown Ballet®**`; the act reading takes [stripMarkupOrNull] of it.
  *
  * @see AdmiralspalastListingPageScraper for discovery and the genre categories.
  * @see AdmiralspalastWebsiteImporter for the HTTP fetch orchestrator.
@@ -86,14 +88,23 @@ class AdmiralspalastDetailPageScraper {
                     ?.blankToNull()
             )
         // The blurb is the production's too (#4032). Not `.field.apzusatz` above it: that is the house's admission notice.
-        val description = document.select("$DESCRIPTION > *").paragraphText()
+        val description = prose(document)
+        val plainDescription = stripMarkupOrNull(description)
 
         return rows.mapSkippingFailures(logger, "an Admiralspalast performance on $sourceUrl") { row ->
             parsePerformance(row, sourceUrl, slug, category, promoters)?.let { event ->
-                event.copy(description = description, artists = billedActs(event.title, event.eventType ?: EventType.SHOW.name, description))
+                event.copy(description = description, artists = billedActs(event.title, event.eventType ?: EventType.SHOW.name, plainDescription))
             }
         }
     }
+
+    /** The production's blurb with its bold and italic, a blank line between its block children; `null` when it has none. */
+    internal fun prose(document: Document): String? =
+        document
+            .select("$DESCRIPTION > *")
+            .mapNotNull { it.descriptionText(keepMarkup = true) }
+            .joinToString("\n\n")
+            .ifBlank { null }
 
     /**
      * Parses one `.item` performance row, or `null` without a title or usable date.
