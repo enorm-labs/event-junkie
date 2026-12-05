@@ -20,8 +20,7 @@ import java.time.format.DateTimeFormatter
  * Every page credits it once, in a `div.copy` below the share links: `Veranstalter <a
  * href=http://www.trinitymusic.de>Trinity Music GmbH</a>`. The link is the promoter's own site.
  * The blurb's "präsentiert von Radio Eins" names a media partner, not a promoter, so it is never
- * read (#2653). A few credits are stored double-encoded ("KonzertbÃ¼ro Augsburg"), so the name is
- * decoded once more where that yields valid UTF-8.
+ * read (#2653). A double-encoded credit ("KonzertbÃ¼ro Augsburg") is decoded once more where that yields valid UTF-8.
  *
  * A comedian billed by name alone is a fallback `CONCERT` in the listing. The page's Beschreibung
  * often says what the night is: "The iconic standup comedian Shaden …". A whole-word comedy cue
@@ -41,6 +40,8 @@ import java.time.format.DateTimeFormatter
  *
  * A run (Roncalli, Holiday on Ice) prints a date range and no clock in the JSON-LD, and its Beschreibung lists every show in a table,
  * `Do. | 17.12.2026 | 18:00 Uhr`. The row starts at the first show on its first day ([addScheduleStart], #4821).
+ *
+ * The Beschreibung stays plain on purpose (#6023): it bolds acts (`**Polyphia**`), but it is never stored, only read.
  *
  * @see TempodromOverviewPageScraper for the listing parser, which supplies every other field.
  * @see <a href="https://www.tempodrom.de/event/jill_scott_2026-10-06_20/">A Tempodrom event page</a>
