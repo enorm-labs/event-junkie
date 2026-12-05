@@ -4,6 +4,7 @@ import ch.qos.logback.classic.Level
 import ch.qos.logback.classic.Logger
 import ch.qos.logback.classic.spi.ILoggingEvent
 import ch.qos.logback.core.read.ListAppender
+import de.norm.events.common.stripMarkupOrNull
 import de.norm.events.event.ArtistRole
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
@@ -15,6 +16,7 @@ import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.collections.shouldNotContain
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldEndWith
 import io.kotest.matchers.string.shouldStartWith
 import org.jsoup.Jsoup
@@ -310,6 +312,30 @@ class PasticheScrapersTest {
         description shouldEndWith "Stasis, Mood Hut, RVNG Intl., 12th Isle, and Music From Memory."
         description.lines().size shouldBe 2
     }
+
+    // The venue bolds a word in the prose and puts a player's instruments in italic (#6023).
+    @Test
+    fun `keeps the bold and italic of the event page's text`() {
+        val url = "https://pasticheinternational.com/ambient-jam-night-i-15-12"
+        val enriched =
+            PasticheEventPageScraper().enrich(listing(), fixtureDocument("pastiche/pastiche-ambient-jam-night.html", url)) ?: error("no enrichment")
+
+        val description = enriched.description ?: error("no description")
+        description shouldContain "a free-form jam made for **anyone** interested"
+        description shouldContain "_Flute_"
+    }
+
+    // Every event page strips to the text stored before #6023, whitespace aside.
+    @Test
+    fun `strips the markup to the plain text stored before`() {
+        listOf("pastiche-ramzi.html", "pastiche-ambient-jam-night.html").forEach { fixture ->
+            val content = fixtureDocument("pastiche/$fixture", ramziUrl).selectFirst("div.pages bodycopy") ?: error("no content")
+            val column = content.selectFirst("column-set > column-unit[slot=1]") ?: error("no text")
+            stripMarkupOrNull(column.paragraphText(keepMarkup = true))?.collapsed() shouldBe column.paragraphText()?.collapsed()
+        }
+    }
+
+    private fun String.collapsed() = replace(Regex("""\s+"""), " ").trim()
 
     @Test
     fun `takes the start and end from the event page's heading, as event 13056`() {
