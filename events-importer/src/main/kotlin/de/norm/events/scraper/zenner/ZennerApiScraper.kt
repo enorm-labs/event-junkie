@@ -53,6 +53,9 @@ import java.time.Clock
  * stored, but read for the visibility filter and to disambiguate "Open Air", a DJ day party in
  * the Weingarten and ice skating in the Biergarten ([resolveEventType]).
  *
+ * The blurb stays plain on purpose (#6023). It is Sanity Portable Text, not HTML, so the shared extractor does not read it,
+ * and its `strong` marks are layout: headlines, labels (`**Wann:** 05.12. | Einlass ab 19:00 Uhr`) and times (`**11 – 18 Uhr**`).
+ *
  * @see ZENNER_LIMITATIONS for what the venue does not publish.
  * @see ZennerWebsiteImporter for the HTTP fetch orchestrator.
  */
