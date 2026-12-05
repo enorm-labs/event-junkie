@@ -300,7 +300,7 @@ private fun splitRunTogether(guests: String): List<String> {
     fun words(text: String) = text.trim().split(WORD_GAP).count { it.isNotEmpty() }
     val segments = guests.split(BARE_HYPHEN)
     val split = mutableListOf(segments.first())
-    segments.zipWithNext { before, after ->
+    for ((before, after) in segments.zipWithNext()) {
         if (words(before) >= 2 && words(after) >= 2) split += after else split[split.lastIndex] += "-$after"
     }
     return split.map { it.trim() }
