@@ -69,6 +69,9 @@ import java.util.Locale
  * drops the event. The other house is not imported here: a source imports for one venue only, and Hole 44 has its own.
  * A market is dropped the same way ([billsMarket], EVENT_SCOPE.md §3.2): the `NACHTFLOHMARKT` the house holds every few months.
  *
+ * The description stays plain on purpose (#6023): its bold and italic is mostly layout, headlines and warnings
+ * (`**ROLLER DISCO!**`), FAQ questions in bold and answers in italic and price lines (`**Abendkasse: 9€**`).
+ *
  * @see So36OverviewPageScraper for overview parsing (discovery, date/title fallback).
  * @see So36WebsiteImporter for the HTTP fetch orchestrator.
  */
