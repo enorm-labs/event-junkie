@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""The importer's admin API through the forward `scripts/ej.sh up <env>` opens: its URL, a GET, every page of a list,
-the importer's URL for `local`, `staging` or `production`, and the refusal when a cluster's port holds another's
-forward.
+"""The importer's admin API through the forward `scripts/ej.sh up <env>` opens: its URL, a GET, a call with a JSON
+body, every page of a list, the importer's URL for `local`, `staging` or `production`, and the refusal when a
+cluster's port holds another's forward.
 
 Usage:
     import admin_api    # from a sibling script, after sys.path.insert(0, <scripts/>)
@@ -71,6 +71,17 @@ def importer_for(env: str) -> str:
 def http_get(url: str):
     with urllib.request.urlopen(url, timeout=60) as response:
         return json.load(response)
+
+
+def http_request(url: str, method: str = "GET", body=None):
+    """A call that may carry a JSON body, for the writes `http_get` cannot make; `{}` for an empty answer."""
+    data = json.dumps(body).encode() if body is not None else None
+    req = urllib.request.Request(url, data=data, method=method)
+    req.add_header("Accept", "application/json")
+    if data:
+        req.add_header("Content-Type", "application/json")
+    with urllib.request.urlopen(req, timeout=30) as r:
+        return json.loads(r.read().decode() or "{}")
 
 
 class PartialListing(SystemExit):
