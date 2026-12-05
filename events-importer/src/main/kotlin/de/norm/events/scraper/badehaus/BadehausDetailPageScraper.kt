@@ -1,5 +1,7 @@
 package de.norm.events.scraper.badehaus
 
+import de.norm.events.common.stripMarkup
+import de.norm.events.common.stripMarkupOrNull
 import de.norm.events.event.EventStatus
 import de.norm.events.scraper.DOORS_LABELS
 import de.norm.events.scraper.EventSource
@@ -64,10 +66,11 @@ class BadehausDetailPageScraper {
 
         val metaText = event.text()
         val description = parseDescription(event)
+        val plainDescription = stripMarkupOrNull(description)
         // Detail pages carry the real date; sentinel when absent so the overview value is used via
         // BadehausWebsiteImporter.fillGapsFromOverview.
         val eventDate = parseDate(event) ?: UNRESOLVED_EVENT_DATE
-        val notice = description?.let(::parseNotice)
+        val notice = plainDescription?.let(::parseNotice)
         val status = notice?.let { noticeStatus(it, eventDate) } ?: EventStatus.SCHEDULED.name
 
         return ScrapedEvent(
@@ -79,7 +82,7 @@ class BadehausDetailPageScraper {
             eventType = parseEventType(document),
             doorsTime = labelledClock(metaText, DOORS_LABELS),
             startTime = labelledClock(metaText, START_LABELS),
-            priceNote = description?.let(::parseDonationNote),
+            priceNote = plainDescription?.let(::parseDonationNote),
             imageUrl = event.selectFirst(".single-event-image-wrap img")?.absUrl("src")?.takeIf { it.isNotBlank() },
             sourceUrl = sourceUrl,
             sourceId = "${EventSource.BADEHAUS.sourceIdPrefix}${badehausEventSlug(sourceUrl)}",
@@ -120,14 +123,18 @@ class BadehausDetailPageScraper {
      * and room) and social/blank lines. The meta paragraph goes whole, before its `<br>` lines are
      * split. A blank line sets the paragraphs apart, and every other `<br>` stays a line break, so
      * `Support: ZANDER HAWLEY` does not swallow the blurb's first sentence (#4776, #4778).
+     *
+     * The paragraphs keep their bold and italic (#5983): the venue bolds a notice, a support line or a recurring date.
+     * Two paragraphs that differ only in markup are one, as they were before. The notice and the donation note read
+     * the plain copy, [stripMarkupOrNull] of the description, so neither stores a `**`.
      */
     private fun parseDescription(event: Element): String? =
         event
             .select(".em-event-single-content p, .em-event-single > p, .single-event-content p")
             .ifEmpty { event.select("p") }
             .filter { paragraph -> paragraph.text().let { it.isNotBlank() && !DOORS_LINE.containsMatchIn(it) && !START_LINE.containsMatchIn(it) } }
-            .mapNotNull { it.descriptionText() }
-            .distinct()
+            .mapNotNull { it.descriptionText(keepMarkup = true) }
+            .distinctBy(::stripMarkup)
             .joinToString("\n\n")
             .takeIf { it.isNotBlank() }
 
