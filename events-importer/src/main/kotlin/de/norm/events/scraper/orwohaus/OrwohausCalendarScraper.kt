@@ -12,6 +12,7 @@ import de.norm.events.scraper.WHITESPACE
 import de.norm.events.scraper.blankToNull
 import de.norm.events.scraper.calendarEvents
 import de.norm.events.scraper.decodeHtmlEntities
+import de.norm.events.scraper.endOf
 import de.norm.events.scraper.extractEventSlug
 import de.norm.events.scraper.headlinersFromTitle
 import de.norm.events.scraper.htmlParagraphText
@@ -65,7 +66,7 @@ class OrwohausCalendarScraper(
                 .split(',')
                 .mapNotNull { it.blankToNull() }
         if (categories.any { normalize(it) == WORKSHOP }) return null
-        val end = entry["DTEND"]?.siteTime(SITE_OFFSET)?.takeIf { it > start }
+        val end = entry["DTEND"]?.siteTime(SITE_OFFSET)?.let { endOf(start, it) }
         val description = entry["DESCRIPTION"]?.text?.let(::htmlParagraphText)
         val eventType = eventType(title, categories)
         val (doors, startTime) =

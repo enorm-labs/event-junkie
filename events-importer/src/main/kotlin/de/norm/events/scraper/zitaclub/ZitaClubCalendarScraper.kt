@@ -7,6 +7,7 @@ import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.blankToNull
 import de.norm.events.scraper.calendarEvents
 import de.norm.events.scraper.decodeHtmlEntities
+import de.norm.events.scraper.endOf
 import de.norm.events.scraper.extractEventSlug
 import de.norm.events.scraper.inferUnmarkedTitleType
 import de.norm.events.scraper.parseListing
@@ -36,7 +37,7 @@ class ZitaClubCalendarScraper {
             return null
         }
         if (PRIVATE_HIRE.containsMatchIn(title)) return null
-        val end = entry["DTEND"]?.siteTime()?.takeIf { it > start }
+        val end = entry["DTEND"]?.siteTime()?.let { endOf(start, it) }
         return ScrapedEvent(
             title = title,
             description = entry["DESCRIPTION"]?.text?.let(::decodeHtmlEntities).blankToNull(),
