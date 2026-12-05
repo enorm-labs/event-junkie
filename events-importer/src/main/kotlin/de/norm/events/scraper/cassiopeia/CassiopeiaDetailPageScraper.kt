@@ -39,6 +39,8 @@ import java.time.LocalTime
  * headliner, a festival's acts are `**Name** —` heads after a `Line-up:` paragraph, and support
  * acts are description paragraphs prefixed `"Support: "`; a party's title is an event name.
  *
+ * The description stays plain on purpose (#6023): its bold is layout, each act's name set above its bio (`**Kontravoid**`).
+ *
  * @see CassiopeiaOverviewPageScraper for the listing and the fallback fields.
  * @see CassiopeiaWebsiteImporter for the HTTP fetch orchestrator and the merge.
  */
