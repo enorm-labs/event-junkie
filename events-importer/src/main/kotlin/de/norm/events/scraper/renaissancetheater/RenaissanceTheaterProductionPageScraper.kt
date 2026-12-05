@@ -14,6 +14,9 @@ data class RenaissanceTheaterProduction(
  * performance of the production shares. The text is the paragraphs of the `div` blocks in the
  * `.rt-main` column, the folded `#extended` part included; the accordion after them holds the
  * trailer, the running time and the dates.
+ *
+ * The text stays plain on purpose (#6023): its only bold is a whole quoted paragraph (`**„Es gibt ein Wort von Hölderlin, …**`),
+ * which is styling, not emphasis.
  */
 class RenaissanceTheaterProductionPageScraper {
     fun scrape(document: Document): RenaissanceTheaterProduction? {
