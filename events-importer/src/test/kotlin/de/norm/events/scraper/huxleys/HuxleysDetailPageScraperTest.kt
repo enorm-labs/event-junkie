@@ -10,6 +10,7 @@ import io.kotest.matchers.ints.shouldBeGreaterThan
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldStartWith
 import org.jsoup.Jsoup
 import org.junit.jupiter.api.Test
@@ -84,6 +85,8 @@ class HuxleysDetailPageScraperTest {
         rockLegends.promoters shouldContainExactly listOf("Manfred Hertlein Veranstaltungs GmbH")
         // This page carries no genre taxonomy at all.
         rockLegends.genre.shouldBeNull()
+        // The page sets its notice and its line-up in bold (#5983).
+        rockLegends.description.shouldNotBeNull() shouldContain "\n\n**Joe Lynn Turner (Ex-RAINBOW)**\nJoe Lynn Turner – die ehemalige Stimme"
     }
 
     @Test

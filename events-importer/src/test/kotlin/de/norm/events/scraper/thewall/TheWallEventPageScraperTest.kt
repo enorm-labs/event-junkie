@@ -5,6 +5,7 @@ import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.nulls.shouldNotBeNull
+import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldNotContain
 import io.kotest.matchers.string.shouldStartWith
 import org.jsoup.Jsoup
@@ -65,6 +66,15 @@ class TheWallEventPageScraperTest {
             .shouldNotBeNull()
             .comedians
             .shouldBeEmpty()
+    }
+
+    @Test
+    fun `keeps the page's bold in the description (#5983)`() {
+        val keeNews = "https://thewallcomedy.com/events/2026-12-05-the-kee-comedy-the-kee-news-news-based-comedy-show/"
+        val description = scraper.description(fixtureDocument("thewall/thewall-event-lineup.html", keeNews)).shouldNotBeNull()
+
+        description shouldContain "Join us on **December 5 at The Wall in Berlin** for **The Kee News** — a smart"
+        description shouldContain "\n\n**On stage:**\n\n**Dima Watermelon** — a Ukrainian comedian"
     }
 
     @Test

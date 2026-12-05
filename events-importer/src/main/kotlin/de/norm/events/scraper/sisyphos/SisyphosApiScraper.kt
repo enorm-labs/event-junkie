@@ -145,5 +145,8 @@ class SisyphosApiScraper {
 /**
  * A Sisyphos HTML blurb as description text ([descriptionTextOf]). The shop breaks lines with `<br>` and paragraphs with
  * `<br><br>` (event 5426), the calendar with paragraphs and headings.
+ *
+ * Plain text on purpose (#5983). The calendar sets its separator rules as headings (`<h2>---</h2>`) and types
+ * an act's format in literal asterisks (`<h3><strong>*Konzert*</strong></h3>`), so its headings are layout.
  */
 internal fun sisyphosHtmlToText(html: String?): String? = html?.let(::descriptionTextOf)?.replace('\u00A0', ' ')

@@ -37,6 +37,9 @@ import java.time.LocalTime
  * listing already assembled the date from its span group. Both are left to
  * [AbstractAegVenueImporter.fillGapsFromOverview].
  *
+ * The description stays plain text on purpose (#5983). Its only bold is the sale banner every page
+ * opens with, "**Tickets gibt es ab sofort.**", which is boilerplate, not the venue's emphasis.
+ *
  * @see AegOverviewPageScraper for the listing parser (title, date, category, price).
  * @see AbstractAegVenueImporter for the HTTP fetch orchestrator.
  */

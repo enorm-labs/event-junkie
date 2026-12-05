@@ -81,7 +81,7 @@ class VelomaxDetailPageScraper {
             soldOut = cleanedTitle.soldOut,
             subtitle = subtitle,
             // Scoped to the single-event block: the teaser strip carries other events' prose.
-            description = document.selectFirst(".eventSingle .event-content")?.withoutVideoCaptions()?.descriptionText(),
+            description = document.selectFirst(".eventSingle .event-content")?.withoutVideoCaptions()?.descriptionText(keepMarkup = true),
             eventType = eventType,
             // `datetime` is a machine-readable "yyyy-MM-dd HH:mm:ss"; the rendered text is only "20:00 Uhr".
             eventDate = startedAt?.let { parseIsoDate(it.substringBefore(' ')) } ?: UNRESOLVED_EVENT_DATE,

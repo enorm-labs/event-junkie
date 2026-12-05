@@ -93,7 +93,7 @@ class HuxleysDetailPageScraper {
         return ScrapedEvent(
             title = title,
             subtitle = subtitle,
-            description = article.selectFirst(".event-content")?.descriptionText(),
+            description = article.selectFirst(".event-content")?.descriptionText(keepMarkup = true),
             eventType = eventType,
             eventDate = parseIsoDate(slug.take(ISO_DATE_LENGTH)) ?: parseLabelledDate(details) ?: UNRESOLVED_EVENT_DATE,
             doorsTime = huxleysClock(details, DOORS_LABELS),

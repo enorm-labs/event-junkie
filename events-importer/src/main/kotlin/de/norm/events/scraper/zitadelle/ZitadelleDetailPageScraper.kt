@@ -81,7 +81,7 @@ class ZitadelleDetailPageScraper {
         return ScrapedEvent(
             title = heading,
             subtitle = subtitle,
-            description = joinChangeNoteAndDescription(changeNote, document.selectFirst(".eventnotes")?.descriptionText()),
+            description = joinChangeNoteAndDescription(changeNote, document.selectFirst(".eventnotes")?.descriptionText(keepMarkup = true)),
             eventType = eventType,
             // The listing owns the date; the sentinel lets it fill this in at the merge.
             eventDate = UNRESOLVED_EVENT_DATE,
