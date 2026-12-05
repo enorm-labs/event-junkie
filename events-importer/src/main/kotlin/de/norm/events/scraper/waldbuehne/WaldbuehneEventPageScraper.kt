@@ -23,6 +23,10 @@ import java.time.LocalTime
  * - The ticket button links the Eventim shop; a sold-out or not-yet-on-sale date shows a button with no link.
  * - `div.copy` credits the promoter, `Veranstalter <a href=…>Name</a>`, and links its site.
  * - The blurb is the region the "Beschreibung" button opens. The other regions are house rules and age limits.
+ *
+ * The blurb stays plain (#6023). Its bold is mostly layout: tour headlines (`**ANDREA BOCELLI - Romanza World Tour 2027**`),
+ * `**Veranstalter:**`, a press release's dateline and whole lead paragraphs, which would show as walls of bold. The few
+ * italic album and tour titles in the prose (`_This Life_`) do not outweigh that.
  */
 class WaldbuehneEventPageScraper {
     fun enrich(
