@@ -1,5 +1,6 @@
 package de.norm.events.scraper.monsterronsons
 
+import de.norm.events.common.stripMarkup
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.fixtureDocument
 import io.kotest.matchers.ints.shouldBeGreaterThan
@@ -187,4 +188,19 @@ class MonsterRonsonsDetailPageScraperTest {
             sourceUrl = "https://www.karaokemonster.de/posts/sing-with-scotty-technology-5",
             sourceId = "monster_ronsons:2026-10-18-sing-with-scotty-technology-5"
         )
+
+    // The venue bolds the host in the prose (#6023).
+    @Test
+    fun `keeps the bold of the description`() {
+        scrape("running-time")?.description.shouldNotBeNull() shouldContain "hosted by **Scotty Technology**!"
+    }
+
+    // Price and times read the plain paragraphs, and every fixture strips to the text stored before #6023.
+    @Test
+    fun `strips the markup to the plain description stored before`() {
+        listOf("banded", "closed", "hosted", "running-time").forEach { fixture ->
+            val document = fixtureDocument("monsterronsons/monsterronsons-detail-$fixture.html", "https://www.karaokemonster.de/posts/$fixture")
+            stripMarkup(scraper.descriptionOf(document)) shouldBe scraper.descriptionOf(document, keepMarkup = false)
+        }
+    }
 }
