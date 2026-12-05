@@ -232,9 +232,18 @@ scripts/o2-query.sh production sql "SELECT regexp_replace(body, '^.*\"([^\"]*)\"
   WHERE k8s_app_component = 'frontend' AND regexp_like(body, '^\[04/Nov/2026:13:03') GROUP BY agent ORDER BY n DESC LIMIT 5" --hours 6
 ```
 
+nginx writes UTC, and the mail's time is local, so subtract one hour in winter and two in summer. The paths and status codes of the same minute:
+
+```sh
+scripts/o2-query.sh production sql "SELECT regexp_replace(body, '^[^\"]*\"([A-Z]+ [^ ?]*)[^\"]*\" ([0-9]{3}).*\$', '\$1 \$2') AS req, COUNT(*) AS n FROM default \
+  WHERE k8s_app_component = 'frontend' AND regexp_like(body, '^\[04/Nov/2026:13:03') GROUP BY req ORDER BY n DESC LIMIT 25" --hours 6
+```
+
 **These lines hold only the requests the limit let through.** A 429 ends at Traefik, so the rejected requests are not in them. The sender can also write any name it likes.
 
 - **One scanner's name over many 403s and 404s** is the limit working. On 2026-11-04 that query returned 638 lines for `TLM-Audit-Scanner/2.0`, in eight seconds. Change nothing.
+- **Browser agents over probe paths** — `/.env`, `/wp-config`, `/aws-credentials` — are a scanner that rotates its agent, and the limit working too. On 2026-12-05
+  one rotated Chrome, Firefox and Safari agents over about 500 probes in four seconds. **The paths decide, not the agents.** Change nothing.
 - **Browser agents across ordinary pages** suggest a shared address, such as a carrier NAT. Only then is `ingress.rateLimit` worth weighing.
 
 ## The account rules, and what to do when one fires
