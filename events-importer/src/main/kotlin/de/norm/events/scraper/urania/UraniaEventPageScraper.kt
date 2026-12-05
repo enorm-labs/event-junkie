@@ -1,20 +1,22 @@
 package de.norm.events.scraper.urania
 
+import de.norm.events.common.stripMarkupOrNull
 import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.H_MM_CLOCK
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.UNRESOLVED_EVENT_DATE
 import de.norm.events.scraper.attrAt
 import de.norm.events.scraper.cleanEventTitle
+import de.norm.events.scraper.descriptionText
 import de.norm.events.scraper.detectFree
 import de.norm.events.scraper.extractEventSlug
 import de.norm.events.scraper.hrefAt
-import de.norm.events.scraper.paragraphText
 import de.norm.events.scraper.parseGermanDate
 import de.norm.events.scraper.parseTime
 import de.norm.events.scraper.textAt
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.jsoup.nodes.Document
+import org.jsoup.nodes.Element
 import java.time.LocalDate
 import java.time.LocalTime
 
@@ -32,6 +34,9 @@ import java.time.LocalTime
  * The poster is **lazy-loaded**, so its URL is in `data-src` and never `src`. The page opens
  * with an `h2` intro summarising the evening, not repeated in the body, so it is kept at the
  * head of the description rather than dropped.
+ *
+ * The prose keeps its bold and italic (#6023): the venue bolds each speaker's name where the prose
+ * introduces them. The admission line reads the plain copy, [stripMarkupOrNull] of the prose.
  *
  * @see UraniaCalendarPageScraper for the calendar (discovery, date, start time).
  * @see UraniaWebsiteImporter for the HTTP fetch orchestrator.
@@ -61,8 +66,8 @@ class UraniaEventPageScraper {
         val format = document.textAt("h6.c-event-article_content_format") ?: billing?.takeIf { isSchoolClassAudience(it) }
         val textBox = document.selectFirst(".c-text-box")
         // One paragraph per `p` (event 16599); a box without any keeps its text as one.
-        val body = textBox?.select("p")?.paragraphText() ?: textBox?.text()?.takeIf { it.isNotBlank() }
-        val admissionLine = admissionLineOf(body)
+        val body = textBox?.let(::uraniaProse)
+        val admissionLine = admissionLineOf(stripMarkupOrNull(body))
         val price = uraniaPrice(admissionLine)
         val eventType = uraniaEventType(format, title)
 
@@ -92,6 +97,14 @@ class UraniaEventPageScraper {
     /** The clock out of the same line. */
     private fun parseTimeLine(line: String?): LocalTime? = parseTime(H_MM_CLOCK.find(line.orEmpty())?.value)
 }
+
+/** The text box's paragraphs with their bold and italic, a blank line between each; its whole text when it has no `p`. */
+internal fun uraniaProse(textBox: Element): String? =
+    textBox
+        .select("p")
+        .mapNotNull { it.descriptionText(keepMarkup = true) }
+        .joinToString("\n\n")
+        .ifBlank { textBox.text().ifBlank { null } }
 
 /**
  * The admission line from the foot of the prose, matched on the `Eintritt` label rather than a

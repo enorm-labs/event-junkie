@@ -1,9 +1,11 @@
 package de.norm.events.scraper.urania
 
+import de.norm.events.common.stripMarkupOrNull
 import de.norm.events.event.ArtistRole
 import de.norm.events.event.EventType
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.fixtureDocument
+import de.norm.events.scraper.paragraphText
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
@@ -75,10 +77,27 @@ class UraniaEventPageScraperTest {
         val event = scraper.scrape(Jsoup.parse(html, sourceUrl), sourceUrl)!!
 
         event.description shouldBe
-            "In einem Alltag geprägt von Handysucht läuft etwas falsch.\n\nSilke Borgstedt ist Geschäftsführerin des SINUS-Instituts.\n\n" +
-            "Eintritt: 8 €, ermäßigt: 5 €, Mitglieder: 3 €"
+            "In einem Alltag geprägt von Handysucht läuft etwas falsch.\n\n**Silke Borgstedt** ist Geschäftsführerin des SINUS-Instituts.\n\n" +
+            "**Eintritt**: 8 €, ermäßigt: 5 €, Mitglieder: 3 €"
         event.priceNote shouldBe "Eintritt: 8 €, ermäßigt: 5 €, Mitglieder: 3 €"
         event.pricePresale shouldBe BigDecimal("8")
+    }
+
+    // The venue bolds each speaker's name where the prose introduces them (#6023).
+    @Test
+    fun `keeps the bold of the speakers' names`() {
+        opening.description!! shouldContain "**Andrea Römmele**"
+        pioneers.description!! shouldContain "**Thomas R. Hoffmann**"
+    }
+
+    // The admission line reads the plain copy, so every fixture stores the words it stored before #6023. A `<br>` inside a
+    // paragraph is a line break now, where it was a space, so the comparison ignores how the words are spaced.
+    @Test
+    fun `strips the markup to the plain prose stored before`() {
+        FIXTURES.forEach { fixture ->
+            val box = fixtureDocument("urania/urania-event-$fixture.html", "https://www.urania.de/").selectFirst(".c-text-box")!!
+            stripMarkupOrNull(uraniaProse(box))!!.replace(SPACING, " ") shouldBe (box.select("p").paragraphText() ?: box.text()).replace(SPACING, " ")
+        }
     }
 
     @Test
@@ -225,5 +244,10 @@ class UraniaEventPageScraperTest {
         val sourceUrl = "https://www.urania.de/event/demokratie-vor-der-wahl/"
         val document = Jsoup.parse("<html><body><main></main></body></html>", sourceUrl)
         scraper.scrape(document, sourceUrl).shouldBeNull()
+    }
+
+    private companion object {
+        val SPACING = Regex("""\s+""")
+        val FIXTURES = listOf("demokratie-vor-der-wahl", "die-pionierinnen", "how-context-modulates-memory", "victor-klemperer-tagebuch")
     }
 }
