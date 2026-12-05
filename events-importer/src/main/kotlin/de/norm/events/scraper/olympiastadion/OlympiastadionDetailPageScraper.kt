@@ -27,6 +27,9 @@ data class OlympiastadionDetail(
  * marks sport.
  * The ticket cards link the outside shop first and the stadium's own VIP shop after it. An `hreflang`
  * link names the English page, whose blurb [description] reads the same way.
+ *
+ * The blurb stays plain on purpose (#6023): its only italic is a whole lead paragraph (`_EVERYBODY! Für die Backstreet
+ * Boys hat in Europa alles begonnen …_`), which is styling, not emphasis.
  */
 class OlympiastadionDetailPageScraper {
     fun scrape(document: Document): OlympiastadionDetail {
