@@ -1,16 +1,20 @@
 package de.norm.events.scraper.zigzag
 
 import de.norm.events.artist.artistSlugFor
+import de.norm.events.common.stripMarkupOrNull
 import de.norm.events.event.ArtistRole
 import de.norm.events.scraper.fixtureDocument
+import de.norm.events.scraper.splitBilingualDescription
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldEndWith
 import io.kotest.matchers.string.shouldNotContain
 import io.kotest.matchers.string.shouldStartWith
 import org.jsoup.Jsoup
+import org.jsoup.nodes.Document
 import org.junit.jupiter.api.Test
 import java.math.BigDecimal
 import java.time.LocalTime
@@ -30,7 +34,7 @@ class ZigZagDetailPageScraperTest {
         detail.price shouldBe BigDecimal("25")
         detail.ticketUrl shouldBe "https://www.eventim-light.com/de/a/665710997ed5f05a0e32f0e9/e/6a9beca7de97322707c097a7"
         detail.elsewhere shouldBe false
-        detail.description!! shouldStartWith "Das Roland Satterwhite Quartet wurde 2025 gegründet"
+        stripMarkupOrNull(detail.description)!! shouldStartWith "Das Roland Satterwhite Quartet wurde 2025 gegründet"
         detail.description shouldNotContain "Tickets"
         detail.description shouldNotContain "scroll down"
     }
@@ -214,11 +218,11 @@ class ZigZagDetailPageScraperTest {
     fun `cuts the blurb where it turns English and drops the pointer`() {
         val detail = page("zigzag-detail.html")
 
-        val german = detail.description.shouldNotBeNull()
+        val german = stripMarkupOrNull(detail.description).shouldNotBeNull()
         german shouldStartWith "Das Roland Satterwhite Quartet wurde 2025 gegründet"
         german shouldNotContain "scroll down"
         german shouldNotContain "The Roland Satterwhite Quartet"
-        detail.descriptionAlt.shouldNotBeNull() shouldStartWith "The Roland Satterwhite Quartet was founded in 2025"
+        stripMarkupOrNull(detail.descriptionAlt).shouldNotBeNull() shouldStartWith "The Roland Satterwhite Quartet was founded in 2025"
     }
 
     // "Nicht verpassen!" and the first English line are too short to call; each goes with the language it leans to.
@@ -227,6 +231,62 @@ class ZigZagDetailPageScraperTest {
         val detail = page("zigzag-detail-jam.html")
 
         detail.description.shouldNotBeNull() shouldEndWith "Nicht verpassen!"
-        detail.descriptionAlt.shouldNotBeNull() shouldStartWith "Session Host: Uri Gincel\nHippest session in town!!\nLike every Tuesday"
+        stripMarkupOrNull(detail.descriptionAlt).shouldNotBeNull() shouldStartWith "Session Host: Uri Gincel\nHippest session in town!!\nLike every Tuesday"
+    }
+
+    // The venue bolds each band and musician where the blurb introduces them (#6023).
+    @Test
+    fun `keeps the bold and italic of the blurb`() {
+        val detail = page("zigzag-detail.html")
+
+        detail.description.shouldNotBeNull() shouldStartWith "Das **Roland Satterwhite Quartet** wurde 2025 gegründet"
+        detail.descriptionAlt.shouldNotBeNull() shouldContain "**Roland Satterwhite**"
+        page("zigzag-detail-jib.html").description.shouldNotBeNull() shouldContain "_Erste Band:_"
+    }
+
+    // With markup the pointer line is `**_(for English please scroll down)_**`; the split still finds it and drops it.
+    @Test
+    fun `cuts a blurb whose pointer line is bold and italic`() {
+        val detail = page("zigzag-detail-jam.html")
+
+        detail.description.shouldNotBeNull() shouldNotContain "scroll down"
+        detail.descriptionAlt.shouldNotBeNull() shouldNotContain "scroll down"
+    }
+
+    // Each half strips to the words it stored before #6023, so the split cuts where it cut before.
+    @Test
+    fun `strips the markup to the plain halves stored before`() {
+        FIXTURES.forEach { fixture ->
+            val document = fixtureDocument("zigzag/$fixture.html", "https://www.zigzag-jazzclub.berlin/program-mai/x")
+            val detail = scraper.scrape(document)
+            val (original, alt) = plainHalves(document)
+            stripMarkupOrNull(detail.description)?.replace(SPACING, " ") shouldBe original?.replace(SPACING, " ")
+            stripMarkupOrNull(detail.descriptionAlt)?.replace(SPACING, " ") shouldBe alt?.replace(SPACING, " ")
+        }
+    }
+
+    /** The halves as the scraper stored them before #6023: each paragraph's plain text on its own line. */
+    private fun plainHalves(document: Document): Pair<String?, String?> {
+        val paragraphs = document.select(".eventitem-column-content p")
+        val ticketsAt = paragraphs.indexOfFirst { Regex("""tickets\s*:""", RegexOption.IGNORE_CASE).matches(it.text().trim()) }
+        val lines = (if (ticketsAt >= 0) paragraphs.take(ticketsAt) else paragraphs.toList()).map { it.text().trim() }.filter { it.isNotEmpty() }
+        val split = splitBilingualDescription(lines.joinToString("\n"))
+        val pointer = Regex("""\(for english please scroll down\)""", RegexOption.IGNORE_CASE)
+        return (split?.original ?: lines.filterNot { pointer.matches(it) }.joinToString("\n").ifEmpty { null }) to split?.alt
+    }
+
+    private companion object {
+        val SPACING = Regex("""\s+""")
+        val FIXTURES =
+            listOf(
+                "zigzag-detail",
+                "zigzag-detail-club",
+                "zigzag-detail-elsewhere",
+                "zigzag-detail-jam",
+                "zigzag-detail-jib",
+                "zigzag-detail-tribute",
+                "zigzag-hall-detail",
+                "zigzag-hall-detail-address"
+            )
     }
 }

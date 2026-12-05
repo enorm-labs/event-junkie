@@ -1,9 +1,11 @@
 package de.norm.events.scraper.zigzag
 
+import de.norm.events.common.stripMarkup
 import de.norm.events.event.ArtistRole
 import de.norm.events.scraper.DOORS_LABELS
 import de.norm.events.scraper.START_LABELS
 import de.norm.events.scraper.ScrapedArtist
+import de.norm.events.scraper.descriptionText
 import de.norm.events.scraper.euroAmounts
 import de.norm.events.scraper.labelledClock
 import de.norm.events.scraper.splitBilingualDescription
@@ -44,6 +46,10 @@ data class ZigZagDetail(
  * can be an en dash or lack the space before it, and the country can be missing or lack its opening
  * bracket. A `Special Guest: Name (instrument)` line joins them. Each name is a headliner, because a band has no
  * support act; the instrument has no field to go to.
+ *
+ * The blurb keeps its bold and italic (#6023): the venue bolds each band and musician where the blurb introduces them.
+ * The pointer line is then `_(for English please scroll down)_`, which the split still finds, and the fallback drops
+ * it by its plain copy, [stripMarkup] of the line.
  */
 class ZigZagDetailPageScraper {
     fun scrape(document: Document): ZigZagDetail {
@@ -51,10 +57,11 @@ class ZigZagDetailPageScraper {
         val ticketsAt = paragraphs.indexOfFirst { TICKETS_HEADING.matches(it.text().trim()) }
         val blurb = if (ticketsAt >= 0) paragraphs.take(ticketsAt) else paragraphs.toList()
         val tickets = if (ticketsAt >= 0) paragraphs.drop(ticketsAt).joinToString(" ") { it.text() } else ""
+        val lines = blurb.mapNotNull(::blurbLine)
         // The pointer line stays in until the split, which needs it to know the text holds both languages.
-        val bilingual = splitBilingualDescription(blurb.map { it.text().trim() }.filter { it.isNotEmpty() }.joinToString("\n"))
+        val bilingual = splitBilingualDescription(lines.joinToString("\n"))
         return ZigZagDetail(
-            description = bilingual?.original ?: blurb.texts().joinToString("\n").ifEmpty { null },
+            description = bilingual?.original ?: lines.filterNot { ENGLISH_BELOW.matches(stripMarkup(it)) }.joinToString("\n").ifEmpty { null },
             descriptionAlt = bilingual?.alt,
             startTime = labelledClock(tickets, START_LABELS),
             doorsTime = labelledClock(tickets, DOORS_LABELS),
@@ -96,7 +103,8 @@ class ZigZagDetailPageScraper {
             .map { it.trim() }
             .filter { it.isNotEmpty() }
 
-    private fun List<Element>.texts(): List<String> = map { it.text().trim() }.filter { it.isNotEmpty() && !ENGLISH_BELOW.matches(it) }
+    /** One paragraph of the blurb with its bold and italic, on one line as the split reads it. */
+    private fun blurbLine(paragraph: Element): String? = paragraph.descriptionText(keepMarkup = true)?.replace(LINE_BREAKS, " ")
 
     private companion object {
         const val HOME_ADDRESS = "hauptstr"
@@ -105,6 +113,7 @@ class ZigZagDetailPageScraper {
         val HALL_ADDRESS = Regex("""gasometer|torgauer\s+str|\beuref\b""", RegexOption.IGNORE_CASE)
 
         val TICKETS_HEADING = Regex("""tickets\s*:""", RegexOption.IGNORE_CASE)
+        val LINE_BREAKS = Regex("""\s*\n\s*""")
         val ENGLISH_BELOW = Regex("""\(for english please scroll down\)""", RegexOption.IGNORE_CASE)
 
         /** The full admission, which the members' rate after it never precedes. */
