@@ -19,6 +19,9 @@ import org.jsoup.nodes.Document
  * The page's `tickets` carry each tier's own price, without the Wix fee the listing adds. A night sold only at the door
  * has no tickets and states its door price in the text (`TICKETS AT THE DOOR — €18`). The text is the rich-content
  * `longDescription`, of which the listing's teaser is the first paragraph.
+ *
+ * The text stays plain on purpose (#6023): its only bold is whole lines, an opening shout and the title restated
+ * (`**X-MAS BUT MAKE IT RAVE**`), which is layout.
  */
 class MarmorbarDetailPageScraper {
     fun scrape(
