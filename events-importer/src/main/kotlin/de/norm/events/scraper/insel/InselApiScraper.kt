@@ -77,6 +77,9 @@ import java.time.LocalTime
  * `CONCERT` default mints as artists (a club night, a themed programme, a city tail); none
  * carries a structural cue, so the default is kept.
  *
+ * The description stays plain on purpose (#6023): its bold is layout, a sold-out notice (`**DIE SHOW IST BEREITS
+ * AUSVERKAUFT!**`), an act's name on its own line (`**DEFIANCE (US)** — World Recognition Tour 2026`) and the ticket line.
+ *
  * @see INSEL_LIMITATIONS for what the venue does not publish.
  * @see InselWebsiteImporter for the HTTP fetch orchestrator and the artefact discovery.
  * @see <a href="https://www.inselberlin.de/">Kulturhaus Insel Berlin</a>
