@@ -90,7 +90,7 @@ class OrangerieOverviewPageScraper {
             genre = tags.filterNot(::namesAFormat).joinToString(", ").ifBlank { null },
             priceBoxOffice = price?.takeIf { it.signum() > 0 },
             free = price?.signum() == 0,
-            artists = artists(name, eventType),
+            artists = artists(name, eventType, node.stringOrNull("description")),
             promoters = listOfNotNull(name.takeIf { presentsTheNight(it, node.stringOrNull("description")) })
         )
     }
@@ -101,18 +101,39 @@ class OrangerieOverviewPageScraper {
      * `Aloo from Rome x Skyline Sun`). A lone `juan and only` keeps its `and`. An `& Friends` tail is the guests, not a band
      * ([stripFriendsTail]): `Bijon, Saulo & Friends` bills `Saulo`. A night without `w/`
      * names its crew or its series (`Gardens of Disco by Duma, The Collective`, `Nice Tries & Friends Vol. 6`), so nobody.
+     * The venue also writes `/w` (event 16776). A `<host> invites <guest>` night bills each side the description introduces as
+     * a DJ or a musician ([invitedActs]).
      */
     private fun artists(
         name: String,
-        eventType: EventType
+        eventType: EventType,
+        description: String?
     ): List<ScrapedArtist> {
         val role = if (eventType == EventType.CONCERT) ArtistRole.HEADLINER else ArtistRole.DJ
-        val acts = name.substringAfter(WITH, "")
+        val acts = WITH.split(name, limit = 2).getOrNull(1) ?: return invitedActs(name, description).map { ScrapedArtist(name = it, role = role) }
         return (commaListActs(acts) ?: acts.split(','))
             .flatMap { splitCrossBilled(it.trim()) }
             .map(::stripFriendsTail)
             .filter { it.isNotBlank() && !isNonArtistName(it) }
             .map { ScrapedArtist(name = it, role = role) }
+    }
+
+    /**
+     * Each side of `Evan Tail invites Robin Flux` that the description opens a paragraph on as a performer: `Evan Tail is a
+     * French DJ` (event 16947). A label or a collective is no act, so `La Casita Recordings invites Pulso:` bills nobody (event 16946).
+     */
+    private fun invitedActs(
+        name: String,
+        description: String?
+    ): List<String> {
+        val sides = INVITES.split(name, limit = 2).map { it.trim().trimEnd(':').trim() }
+        if (sides.size != 2 || description == null) return emptyList()
+        return sides.filter { side ->
+            side.isNotEmpty() &&
+                !isNonArtistName(side) &&
+                Regex("""(?m)^\s*${Regex.escape(side)}\s+is\s+an?\s+[^.\n]{0,40}?\b$PERFORMER_NOUNS\b""", RegexOption.IGNORE_CASE)
+                    .containsMatchIn(description)
+        }
     }
 
     /** Whether the description says `präsentiert von` the crew the night is named after: `DUCT TAPE` (event 15288). */
@@ -136,6 +157,10 @@ class OrangerieOverviewPageScraper {
         val EXHIBITION_TAG = Regex("""\bexhibition\b""", RegexOption.IGNORE_CASE)
         const val FOOD_TAG = "tag-food"
         const val LIVE_SERIES = "Parkside Sessions"
-        const val WITH = " w/ "
+        val WITH = Regex("""\s+(?:w/|/w)\s+""", RegexOption.IGNORE_CASE)
+        val INVITES = Regex("""\s+invites\s+""", RegexOption.IGNORE_CASE)
+
+        /** What a paragraph that introduces a performer calls the act. */
+        const val PERFORMER_NOUNS = """(?:dj|producer|musician|singer|band|duo|trio|artist)"""
     }
 }

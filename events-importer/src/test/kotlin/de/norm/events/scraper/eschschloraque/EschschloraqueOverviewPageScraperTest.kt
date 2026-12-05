@@ -407,6 +407,51 @@ class EschschloraqueOverviewPageScraperTest {
     }
 
     @Test
+    fun `bills the DJs a plain night names in its title when its prose confirms them (events 16951 to 16953)`() {
+        val patte = plainNight("DJ Patte + Guest (tba)", "Patte gehört zur neuen Riege Berliner DJs.").single()
+        patte.artists.map { it.name to it.role } shouldContainExactly listOf("Patte" to ArtistRole.DJ)
+        patte.eventType shouldBe EventType.PARTY.name
+
+        plainNight("Aussenborder Vinylsession", "Aussenborder schiebt mit seinen Platten durch die Nacht.").single().artists.map { it.name } shouldBe
+            listOf("Aussenborder")
+        plainNight("Aussenborder Vinylsession", "Platten durch die Nacht.").single().artists.shouldBeEmpty()
+
+        val pair = "Sofia, bekannt unter ihrem Künstlernamen Soffy O, ist Sängerin.</p><p>Eva Be – DJ, Musikproduzentin und Musikerin."
+        plainNight("Soffy O. &amp; Eva B", pair).single().artists.map { it.name } shouldBe listOf("Soffy O", "Eva Be")
+        // Every act of the title must appear in the prose, or the title bills nobody.
+        plainNight("Rock &amp; Roll Night", "Rock all night long.").single().artists.shouldBeEmpty()
+    }
+
+    @Test
+    fun `strips a colonless plural DJs label and bills no tagline (events 16949 and 16950, #5993)`() {
+        fun night(billing: String) =
+            EschschloraqueOverviewPageScraper()
+                .scrape(
+                    Jsoup.parse(
+                        """
+                        <div class="node-veranstaltung" about="/a-night-24122026">
+                          <h2 class="veranstaltung-title">A Night</h2>
+                          <span class="date-display-single" content="2026-12-24T22:00:00+01:00">Donnerstag, 24. Dezember 2026 ab 22Uhr</span>
+                          <div class="field-type-text-long"><p><span class="redsubtitle">$billing</span></p></div>
+                        </div>
+                        """.trimIndent(),
+                        baseUrl
+                    ),
+                    baseUrl
+                ).single()
+
+        val unholy = night("""<span style="color:#FFFFFF">DJs </span>VELA <span style="color:#FFFFFF">&amp;</span> BABE IN THE WOODS""")
+        unholy.artists.map { it.name to it.role } shouldContainExactly listOf("VELA" to ArtistRole.DJ, "BABE IN THE WOODS" to ArtistRole.DJ)
+        unholy.eventType shouldBe EventType.PARTY.name
+
+        val barnight = night("Favorite Songs from Your Favorite Bartenders")
+        barnight.artists.shouldBeEmpty()
+        barnight.subtitle shouldBe "Favorite Songs from Your Favorite Bartenders"
+        // A singular DJ stays on the name it prefixes.
+        night("DJ VELA").artists.map { it.name } shouldBe listOf("DJ VELA")
+    }
+
+    @Test
     fun `drops a closed day and types a show by its title (events 15421 and 15422)`() {
         plainNight("Geschlossen", "Ab 18Uhr Heute Geschlossen").shouldBeEmpty()
         plainNight("Geschlossene Gesellschaft der Herzen", "Ein Abend.").size shouldBe 1

@@ -243,6 +243,21 @@ class PrivatclubOverviewPageScraperTest {
         }
 
         @Test
+        fun `splits the opener the description names off the title's last ampersand (event 16942)`() {
+            val prose = "<p>Howe Gelb ist wieder unterwegs! Mit dabei: The DeSoto Caucus als eigenständiger Opening Act.</p>"
+            val event = scraper.scrape(Jsoup.parse(card("Konzert", "GIANT SAND &#038; THE DESOTO CAUCUS", prose), baseUrl), baseUrl).single()
+
+            event.artists.map { it.name.lowercase() to it.role } shouldBe
+                listOf("giant sand" to ArtistRole.HEADLINER, "the desoto caucus" to ArtistRole.SUPPORT)
+            // Without that sentence a `& Die` tail is the backing band.
+            scraper
+                .scrape(Jsoup.parse(card("Konzert", "Bernd Begemann &amp; Die Befreiung", "<p>Die Befreiung spielt mit.</p>"), baseUrl), baseUrl)
+                .single()
+                .artists
+                .map { it.name } shouldBe listOf("Bernd Begemann & Die Befreiung")
+        }
+
+        @Test
         fun `bills no act at an Emergenza contest night`() {
             // Event 12511: the title was billed as the act.
             val event = scraper.scrape(Jsoup.parse(card("Konzert", "EMERGENZA BERLIN"), baseUrl), baseUrl).single()

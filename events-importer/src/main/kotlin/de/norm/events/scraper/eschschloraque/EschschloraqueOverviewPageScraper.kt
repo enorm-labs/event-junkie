@@ -48,7 +48,7 @@ import java.time.format.DateTimeParseException
  * format decides. A `<host> presents <act> - live!` title is one: it bills a live act, so the night
  * is a `CONCERT`. Then the billing and the prose decide (#2992): a `Live:` line makes a concert, and
  * a `Dj:` or "on the couch:" line, or prose that names a party or a dancefloor, makes a club night.
- * Without a billing line, prose that opens with a DJ's bio bills the title's name ([soloDj]).
+ * Without a billing line, a DJ's bio ([soloDj]) or a [titledDjs] shape bills the title's names.
  * "on the couch" is a DJ seat, and the venue calls those nights a "Partyreihe". Else `OTHER`.
  * Deliberately **not**
  * [inferConcertVenueType][de.norm.events.scraper.inferConcertVenueType]: defaulting a bar's DJ
@@ -110,13 +110,7 @@ class EschschloraqueOverviewPageScraper {
         val description = parseDescription(node, billingParagraphs)
         val (doorsTime, startTime) = resolveTimes(startDateTime.second, node.select(PROSE_PARAGRAPHS).text())
         val presentedActs = presentedLiveActs(title)
-        val lineup =
-            (
-                presentedActs +
-                    parseLineup(billingParagraphs).filterNot {
-                        repeatsNightName(it.name, title)
-                    }
-            ).distinctBy { it.name.lowercase() }.ifEmpty { soloDj(title, description) }.ifEmpty { namedInBio(title, node) }
+        val lineup = lineupOf(title, presentedActs, billingParagraphs, description, node)
 
         return ScrapedEvent(
             title = title,
@@ -152,6 +146,20 @@ class EschschloraqueOverviewPageScraper {
             artists = lineup
         )
     }
+
+    /** The billed acts, else the acts that a night without a billing line names in its title and its prose. */
+    private fun lineupOf(
+        title: String,
+        presentedActs: List<ScrapedArtist>,
+        billingParagraphs: List<Element>,
+        description: String?,
+        node: Element
+    ): List<ScrapedArtist> =
+        (presentedActs + parseLineup(billingParagraphs).filterNot { repeatsNightName(it.name, title) })
+            .distinctBy { it.name.lowercase() }
+            .ifEmpty { soloDj(title, description) }
+            .ifEmpty { namedInBio(title, node) }
+            .ifEmpty { titledDjs(title, description) }
 
     /**
      * The doors and the start, from the one structured time and the prose (#318). The date field
@@ -277,7 +285,7 @@ class EschschloraqueOverviewPageScraper {
      * through the shared [splitSupportActs] for `, ` / `+` / `/` / `&`. An `a.k.a.` alias names
      * one performer twice ("Dinah Richten a.k.a. Seraphim"), so only the part before it is kept.
      * A [UNNAMED_GUEST] after the first act is a seat, not a name: `Jonas Poppe & Gast` (event 16288,
-     * #5842). A billing that is `Gast` alone stays, because a band has that name.
+     * #5842). A billing that is `Gast` alone stays, because a band has that name. A [readsAsTagline] line names no act.
      */
     private fun splitActs(line: String): List<String> =
         line
@@ -285,10 +293,7 @@ class EschschloraqueOverviewPageScraper {
             .flatMap { segment -> splitSupportActs(segment).filterIndexed { i, act -> i == 0 || !UNNAMED_GUEST.matches(act.trim()) } }
             .map { it.split(ALIAS_SEPARATOR).first().trim() }
             .filter { it.isNotBlank() }
-            .filterNot { isNonArtistName(it) }
-
-    /** The slug from a node path alias, percent escapes decoded: `/cool-tunes-hot-cats-19082026` → `cool-tunes-hot-cats-19082026`. */
-    private fun extractSlug(path: String): String = URI(path).path.trim('/')
+            .filterNot { isNonArtistName(it) || readsAsTagline(it) }
 
     private companion object {
         /**
@@ -309,9 +314,10 @@ class EschschloraqueOverviewPageScraper {
          * A leading role/format label on a billing line typed without its own span (see
          * [billingLabel]) — the slot, not the performer, stripped before the names are read. "on the couch" is the venue's phrase for the DJ seat in its
          * front room. Anchored and **colon-terminated**, so the unlabelled "DJ VELA & DJ Sky Deep"
-         * keeps the `DJ` that is part of each name. `djs` precedes `dj` so the longer label wins.
+         * keeps the `DJ` that is part of each name. `djs` precedes `dj` so the longer label wins. The plural
+         * needs no colon, because no name opens with it: `DJs VELA & BABE IN THE WOODS` (event 16949).
          */
-        val BILLING_LABEL = Regex("""^(?:live|djs|dj|on\s+the\s+couch)\s*:\s*""", RegexOption.IGNORE_CASE)
+        val BILLING_LABEL = Regex("""^(?:(?:live|djs|dj|on\s+the\s+couch)\s*:\s*|djs\s+)""", RegexOption.IGNORE_CASE)
 
         /** The doors as the prose labels them, in both of the venue's languages; `DJs ab 22 Uhr` opens the night before a show. */
         const val ESCHSCHLORAQUE_DOORS_LABELS = """$DOORS_LABELS|djs"""
@@ -322,8 +328,8 @@ class EschschloraqueOverviewPageScraper {
         /** The role a `Live:` billing line gives its acts. */
         val LIVE_ROLE = ArtistRole.LIVE
 
-        /** A labelled DJ billing line: `Dj:`, `Djs:`, `on the couch:`, `auf der Couch:`. */
-        val DJ_BILLING = Regex("""\bdjs?\s*:|couch\s*:""", RegexOption.IGNORE_CASE)
+        /** A labelled DJ billing line: `Dj:`, `Djs:`, a leading `DJs `, `on the couch:`, `auf der Couch:`. */
+        val DJ_BILLING = Regex("""\bdjs?\s*:|^djs\s|couch\s*:""", RegexOption.IGNORE_CASE)
 
         /** The house's bingo night, a game night (EVENT_SCOPE.md §2). */
         val BINGO = Regex("""\bbingo\b""", RegexOption.IGNORE_CASE)
@@ -456,7 +462,69 @@ private fun namedInBio(
     return if (leads && !isNonArtistName(name)) listOf(ScrapedArtist(name = name, role = ArtistRole.HEADLINER, titleDerived = true)) else emptyList()
 }
 
+/** The slug from a node path alias, percent escapes decoded: `/cool-tunes-hot-cats-19082026` → `cool-tunes-hot-cats-19082026`. */
+private fun extractSlug(path: String): String = URI(path).path.trim('/')
+
 private val MOTTO_DASH = Regex("""\s+[–—]\s+""")
+
+/**
+ * Whether a billing line is a tagline, not a name: five words or more with a lower-case `from`, `for` or `your`.
+ * `Favorite Songs from Your Favorite Bartenders` bills nobody (event 16950).
+ */
+private fun readsAsTagline(line: String): Boolean = line.trim().split(WHITESPACE_RUN).size >= TAGLINE_MIN_WORDS && TAGLINE_WORD.containsMatchIn(line)
+
+private const val TAGLINE_MIN_WORDS = 5
+
+private val WHITESPACE_RUN = Regex("""\s+""")
+
+/** A lower-case function word that a sentence has and a band name seldom has. Case-sensitive on purpose. */
+private val TAGLINE_WORD = Regex("""\s(?:from|for|your|von|für|eure[mnr]?)\s""")
+
+/**
+ * The DJs a night without a billing line names in its title. A title that opens with `DJ` bills its acts, and a guest is a seat:
+ * `DJ Patte + Guest (tba)` bills `Patte` (event 16953). The other two shapes bill an act only when the prose names it.
+ * `Aussenborder Vinylsession` bills `Aussenborder` (event 16952), and `Soffy O. & Eva B` bills `Soffy O` and `Eva Be` (event 16951).
+ */
+private fun titledDjs(
+    title: String,
+    description: String?
+): List<ScrapedArtist> {
+    val prose = description ?: return emptyList()
+    val dj = DJ_TITLE.find(title)?.groupValues?.get(1)
+    val vinyl = VINYL_SESSION.find(title)?.groupValues?.get(1)
+    val names =
+        when {
+            dj != null -> splitSupportActs(dj).filterIndexed { i, act -> i == 0 || !TITLE_GUEST.matches(act.trim()) }
+            vinyl != null -> listOfNotNull(spelledIn(prose, vinyl))
+            else -> splitSupportActs(title).takeIf { it.size >= 2 }?.map { spelledIn(prose, it.trim().trimEnd('.')) }.orEmpty()
+        }
+    if (null in names) return emptyList()
+    return names
+        .filterNotNull()
+        .map { it.trim() }
+        .filterNot { it.isBlank() || isNonArtistName(it) }
+        .map { ScrapedArtist(name = it, role = ArtistRole.DJ, titleDerived = true) }
+}
+
+/** How [prose] spells [name], which may lengthen its last word: `Eva B` is `Eva Be`. `null` when the prose lacks it. */
+private fun spelledIn(
+    prose: String,
+    name: String
+): String? =
+    name.takeIf { it.length >= MIN_TITLED_NAME }?.let {
+        Regex("""(?<![\p{L}\d])${Regex.escape(it)}\p{L}*""", RegexOption.IGNORE_CASE).find(prose)?.value
+    }
+
+private const val MIN_TITLED_NAME = 3
+
+/** A title that opens with the `DJ` it bills: `DJ Patte + Guest (tba)`. Group 1 the acts. */
+private val DJ_TITLE = Regex("""^DJ\s+(.+)$""", RegexOption.IGNORE_CASE)
+
+/** An unnamed guest seat in a title: `Guest (tba)`, `Gast`, `Guests`. */
+private val TITLE_GUEST = Regex("""(?:special\s+)?(?:guests?|gast|gäste)(?:\s*\(\s*tba\s*\))?""", RegexOption.IGNORE_CASE)
+
+/** A record night titled after its DJ: `Aussenborder Vinylsession`. Group 1 the DJ. */
+private val VINYL_SESSION = Regex("""^(.+?)\s+vinyl\s*-?\s*sessions?$""", RegexOption.IGNORE_CASE)
 
 /** An article, up to four words of description, and the word `DJ`. */
 private const val DJ_BIO = """(?:an?|eine?)\s+(?:[\p{L}-]+\s+){0,4}?DJ\b"""

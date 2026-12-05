@@ -6,6 +6,7 @@ import de.norm.events.event.EventType
 import de.norm.events.scraper.DOORS_LABELS
 import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.START_LABELS
+import de.norm.events.scraper.SUPPORT_LABELS
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.blankToNull
@@ -149,14 +150,14 @@ class PrivatclubOverviewPageScraper(
 
         val description = parseDescription(detail)
 
-        // Concerts: title is the headliner, support from the subtitle's "Support: <name>". A party bills the DJs of its
-        // `DJs:` paragraph, else the DJ its subtitle names. A contest night names no act. See buildArtistsForEventType.
+        // Concerts: title is the headliner, support from the subtitle's "Support: <name>" or the description ([splitOpeningAct]).
+        // A party bills the DJs of its `DJs:` paragraph, else the DJ its subtitle names. A contest night names no act.
         val partyDjs = subtitleDjs(subtitle).takeIf { eventType == EventType.PARTY.name }
         val artists =
             when {
                 eventTypeText.equals(SONG_SLAM, ignoreCase = true) || CONTEST_TITLE.containsMatchIn(title) -> emptyList()
                 eventType == EventType.PARTY.name -> parseDjs(detail).ifEmpty { partyDjs?.djs.orEmpty() }
-                else -> buildArtistsForEventType(title, subtitle, eventType)
+                else -> buildArtistsForEventType(title, subtitle, eventType).flatMap { splitOpeningAct(it, description) }
             }
 
         // "Örtlicher Veranstalter", else the collective a party's subtitle names. A band named as its own promoter is the act, and the
@@ -413,6 +414,31 @@ class PrivatclubOverviewPageScraper(
         private val DAY_NUMBER_PATTERN = Regex("""\d+""")
     }
 }
+
+/**
+ * A title act whose tail after its last `&` the description bills as the opener: `Giant Sand & The Desoto Caucus`, with
+ * `The DeSoto Caucus als eigenständiger Opening Act`, is `Giant Sand` and the support `The DeSoto Caucus` (event 16942).
+ * Without that sentence the `& The` tail stays a backing band: `Bernd Begemann & Die Befreiung`.
+ */
+private fun splitOpeningAct(
+    act: ScrapedArtist,
+    description: String?
+): List<ScrapedArtist> {
+    val cut = TITLE_ACT_JOIN.findAll(act.name).lastOrNull()
+    if (!act.titleDerived || cut == null || description == null) return listOf(act)
+    val tail = Regex.escape(act.name.substring(cut.range.last + 1).trim())
+    val opener =
+        Regex("""(?<![\p{L}\d])$tail(?=[^.]{0,$OPENER_REACH}\b(?:$SUPPORT_LABELS)\b)""", RegexOption.IGNORE_CASE)
+            .find(description)
+            ?.value ?: return listOf(act)
+    return listOf(act.copy(name = act.name.substring(0, cut.range.first).trim()), ScrapedArtist(name = opener, role = ArtistRole.SUPPORT))
+}
+
+/** A space-padded `&`, `and` or `und` between a title's two names. */
+private val TITLE_ACT_JOIN = Regex("""\s+(?:&|and|und)\s+""", RegexOption.IGNORE_CASE)
+
+/** How far after the opener's name the description may write its support label: `als eigenständiger Opening Act`. */
+private const val OPENER_REACH = 40
 
 /**
  * The DJs of a party's `DJs:` paragraph, one per dashed line (event 12512): `DJs:<br>– Palme (Factory)<br>– Rebel L
