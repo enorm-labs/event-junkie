@@ -20,6 +20,8 @@ data class BkaTheaterProduction(
  * elements. The ticket note under the dates says `Der Einlass beginnt 1 Stunde vor Veranstaltungsbeginn`,
  * and on a free production `Der Eintritt ist frei.` (#5237). Every note grants the companion of a
  * "B" pass holder free entry, so a paragraph about the `Begleitperson` is no free signal.
+ *
+ * The text stays plain on purpose (#6023): its only bold is layout, each name in a credit line (`**Sigrid Grajek** Gesang`).
  */
 class BkaTheaterProductionPageScraper {
     fun scrape(document: Document): BkaTheaterProduction {
