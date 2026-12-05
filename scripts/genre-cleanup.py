@@ -31,10 +31,9 @@ import re
 import sys
 import unicodedata
 import urllib.error
-import urllib.request
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from admin_api import PORTS, base_url, http_get, pages  # noqa: E402
+from admin_api import PORTS, base_url, http_get, http_request, pages  # noqa: E402
 
 REPO = pathlib.Path(__file__).resolve().parent.parent
 SAMPLE_EVENTS = 3
@@ -300,9 +299,7 @@ def wikidata_labels(items: list, get) -> dict:
 
 
 def wikidata_get(url: str):
-    request = urllib.request.Request(url, headers={"Accept": "application/json", "User-Agent": USER_AGENT})
-    with urllib.request.urlopen(request, timeout=60) as response:
-        return json.load(response)
+    return http_request(url, headers={"User-Agent": USER_AGENT}, timeout=60)
 
 
 def previous_wikidata_verdicts(env: str, out: pathlib.Path) -> dict:

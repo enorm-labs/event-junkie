@@ -58,7 +58,7 @@ import urllib.parse
 import urllib.request
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from admin_api import add_env_argument, importer_for, pages  # noqa: E402
+from admin_api import add_env_argument, http_request, importer_for, pages  # noqa: E402
 
 REVIEWED = "docs/venue-images/REVIEWED.tsv"
 COMMONS = "https://commons.wikimedia.org/w/api.php"
@@ -186,12 +186,6 @@ def image_size(url):
         return 0, f"the image itself answers {error.code}"
 
 
-def get_json(url, headers=None):
-    request = urllib.request.Request(url, headers={"Accept": "application/json", **(headers or {})})
-    with urllib.request.urlopen(request, timeout=30) as response:
-        return json.load(response)
-
-
 def read_reviewed(only=None):
     with open(REVIEWED, encoding="utf-8", newline="") as handle:
         rows = list(csv.DictReader(handle, delimiter="\t", quoting=csv.QUOTE_NONE))
@@ -203,7 +197,7 @@ def read_reviewed(only=None):
 
 def fetch_venues(host):
     """Every venue the target holds, keyed by name and by folded name."""
-    return pages(get_json, f"{host}/api/admin/venues?sort=name,asc", max_pages=MAX_PAGES)
+    return pages(http_request, f"{host}/api/admin/venues?sort=name,asc", max_pages=MAX_PAGES)
 
 
 def commons_file(row):
@@ -216,7 +210,7 @@ def commons_file(row):
         "iiurlwidth": THUMB_WIDTH,
         "format": "json",
     }
-    body = get_json(f"{COMMONS}?{urllib.parse.urlencode(params)}", {"User-Agent": AGENT})
+    body = http_request(f"{COMMONS}?{urllib.parse.urlencode(params)}", headers={"User-Agent": AGENT})
     page = next(iter(body.get("query", {}).get("pages", {}).values()), {})
     if "missing" in page:
         return None, "no such file on Commons"
@@ -247,7 +241,7 @@ def flickr_photo(row):
     """
     query = urllib.parse.urlencode({"format": "json", "url": row["file_page"]})
     try:
-        photo = get_json(f"{FLICKR_OEMBED}?{query}", {"User-Agent": AGENT})
+        photo = http_request(f"{FLICKR_OEMBED}?{query}", headers={"User-Agent": AGENT})
     except urllib.error.HTTPError as error:
         if error.code == HTTP_NOT_FOUND:
             return None, "the photo is gone from Flickr, so nothing states its licence now"
