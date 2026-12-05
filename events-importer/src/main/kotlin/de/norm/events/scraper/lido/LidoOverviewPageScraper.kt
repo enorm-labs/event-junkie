@@ -2,6 +2,7 @@ package de.norm.events.scraper.lido
 
 import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.ISO_DATE_LENGTH
+import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.UNRESOLVED_EVENT_DATE
 import de.norm.events.scraper.blankToNull
@@ -42,9 +43,10 @@ import java.time.LocalTime
  * `teaser__next-events` block above the list is read too, for the day's own event the list can
  * leave out ([parseTeaser], #1530).
  *
- * The overview is the source for event type, sold-out flag, status, date, and the artist roster
- * (which needs both subtitle and type). The detail page (the merge's primary side) adds
- * description, prices, ticket URL and image. [LidoWebsiteImporter] merges.
+ * The overview is the source for sold-out flag, status, date, and the artist roster (which needs
+ * both subtitle and type). The detail page (the merge's primary side) adds description, prices,
+ * ticket URL and image, and the roster of a teaser entry, which has no subtitle (#6022).
+ * [LidoWebsiteImporter] merges.
  *
  * @see LidoDetailPageScraper for the detail-page data source.
  * @see LidoWebsiteImporter for the HTTP fetch orchestrator.
@@ -134,17 +136,26 @@ class LidoOverviewPageScraper {
             statusNote = block.statusNote,
             promoters = block.promoters,
             promoterWebsites = block.promoterWebsites,
-            // Extract support only from the subtitle lines carrying a "Support:" marker, so a note on another
-            // <br> line (e.g. a cancellation notice) is not taken for a support act.
-            artists =
-                buildArtistsForEventType(
-                    block.title,
-                    supportSubtitleLines(article.textLinesAt(".event-ticket__content__subtitle")),
-                    block.eventType
-                ).filterNot { CLUB_NIGHT.containsMatchIn(it.name) }
+            artists = lidoBlockArtists(article, block)
         )
     }
 }
+
+/**
+ * The acts of one `event-ticket` block: the title, and the support from the subtitle's own lines.
+ * Only a line with a `Support:` marker or a leading `+` bills an act, so a note on another `<br>`
+ * line, such as a cancellation notice, is not taken for one. [LidoEventBlock.subtitle] joins the
+ * lines, so they are read from [root] again.
+ */
+internal fun lidoBlockArtists(
+    root: Element,
+    block: LidoEventBlock
+): List<ScrapedArtist> =
+    buildArtistsForEventType(
+        block.title,
+        supportSubtitleLines(root.textLinesAt(".event-ticket__content__subtitle")),
+        block.eventType
+    ).filterNot { CLUB_NIGHT.containsMatchIn(it.name) }
 
 /**
  * Common fields from the `event-ticket__*` markup shared by overview articles

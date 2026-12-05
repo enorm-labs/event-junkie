@@ -21,8 +21,10 @@ import org.jsoup.nodes.Element
  * classified by [parsePresaleAndBoxOfficePrices], the per-`.price` parser shared with Astra),
  * ticket shop URL (`.purchase-option__button`), event/artist image (`img.gig__preview`).
  *
- * The detail header carries no `data-realdate` and no status badge, so date, sold-out flag,
- * status and the artist roster come from the overview via [LidoWebsiteImporter.fillGapsFromOverview].
+ * The detail header carries no `data-realdate` and no status badge, so date, sold-out flag and
+ * status come from the overview via [LidoWebsiteImporter.fillGapsFromOverview]. The header's acts
+ * are read as on an article ([lidoBlockArtists]), and that merge takes them only for a teaser
+ * entry (#6022).
  *
  * @see LidoOverviewPageScraper for overview parsing (date, type, status, artists).
  * @see LidoWebsiteImporter for the HTTP fetch orchestrator.
@@ -69,7 +71,8 @@ class LidoDetailPageScraper {
             status = block.status,
             statusNote = block.statusNote,
             promoters = block.promoters,
-            promoterWebsites = block.promoterWebsites
+            promoterWebsites = block.promoterWebsites,
+            artists = lidoBlockArtists(content, block)
         )
     }
 
