@@ -1,10 +1,12 @@
 package de.norm.events.scraper.schokoladen
 
+import de.norm.events.common.stripMarkupOrNull
 import de.norm.events.event.ArtistRole
 import de.norm.events.genretag.normalizeGenre
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.fixtureDocument
+import de.norm.events.scraper.paragraphText
 import io.kotest.assertions.assertSoftly
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainAll
@@ -628,5 +630,40 @@ class SchokoladenOverviewPageScraperTest {
         footer("$body\nTremors (Punk, Osnabrück) Tickets: https://vvk.link/4okamnk") shouldBe
             "$body\nTremors (Punk, Osnabrück) Tickets: https://vvk.link/4okamnk"
         footer("$body\n---") shouldBe "$body\n---"
+    }
+
+    // The venue bolds each band where the text introduces it (#6023).
+    @Test
+    fun `keeps the bold of the description`() {
+        val descriptions = scrape().mapNotNull { it.description }
+
+        descriptions.single { "Ghosts of Berlin" in it } shouldContain "**Ghosts of Berlin**"
+    }
+
+    // The act reading and the footer cut take the plain copy, so every fixture strips to the words it stored before #6023.
+    @Test
+    fun `strips the markup to the plain description stored before`() {
+        FIXTURES.forEach { fixture ->
+            fixtureDocument("schokoladen/$fixture", baseUrl).select(".event-info").forEach { info ->
+                val before =
+                    info
+                        .selectFirst(".event-description")
+                        ?.select("p")
+                        ?.paragraphText()
+                        ?.let(SchokoladenOverviewPageScraper::withoutLinkFooter)
+                stripMarkupOrNull(scraper.parseDescription(info)) shouldBe before
+            }
+        }
+    }
+
+    private companion object {
+        val FIXTURES =
+            listOf(
+                "schokoladen-overview.html",
+                "schokoladen-overview-page-2.html",
+                "schokoladen-overview-page-last.html",
+                "schokoladen-overview-sold-out.html",
+                "schokoladen-overview-time-line.html"
+            )
     }
 }
