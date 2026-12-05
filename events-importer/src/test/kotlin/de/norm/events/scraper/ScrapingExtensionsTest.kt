@@ -450,6 +450,8 @@ class ScrapingExtensionsTest {
             marked("<p>with<b> Name </b>tonight</p>") shouldBe "with **Name** tonight"
             // A space after a link inside the bold is a text node of its own (Heimathafen, #5983).
             marked("<p><b><a href=\"#\">one.com</a> </b>/<b><a href=\"#\">two.nu</a></b></p>") shouldBe "**one.com** /**two.nu**"
+            // An image before the text writes a space of its own, so the marker goes beside the text (Weltwirtschaft, #5983).
+            marked("<p><b><img src=\"a.jpg\">Im Rahmen</b> der Reihe</p>") shouldBe "**Im Rahmen** der Reihe"
         }
 
         @Test
