@@ -134,6 +134,7 @@ histories) and `scripts/version-test.sh` (snapshot versions still order — a ve
 | any `.md`, `lychee.toml`                                                                                | lychee at `LYCHEE_VERSION` (`validate-links.yml`), from its Docker image, `--offline` over `git ls-files '*.md'`                        |
 | `events-admin/`                                                                                         | the frontend block from `events-admin/`, without e2e: there is no admin e2e suite                                                       |
 | `.github/workflows/`, `zizmor.yml`, `.github/actionlint.yaml`                                           | actionlint and zizmor at the versions in `validate-workflows.yml`, from their Docker images — the block below                           |
+| `.github/workflows/deployment-status.yml`, `scripts/deployment-status-test.mjs`                         | also `scripts/deployment-status-test.mjs` — no pull request runs that workflow, so this replay is the only run of its script (#6024)    |
 
 ```bash
 ACTIONLINT="rhysd/actionlint:$(sed -n 's/^  ACTIONLINT_VERSION: //p' .github/workflows/validate-workflows.yml)"
@@ -160,7 +161,7 @@ Docker cannot mount passes on an empty directory. The comparison of those counts
     Markdown: format ✓  ste-lint ✓                        (omit when no .md moved)
     Infra:    fmt ✓  validate ×3 ✓  shellcheck ✓  user_data ✓   (omit when infra/ untouched)
     Chart:    plugins ✓  lint ×2 ✓  unittest ✓  assertions ✓  uid ✓  schema ✓   (omit when deploy/ untouched)
-    Workflows: actionlint ✓  zizmor ✓                     (omit when no workflow moved)
+    Workflows: actionlint ✓  zizmor ✓  deployment-status ✓   (omit when no workflow moved; the third only for that workflow)
     ```
 
     On failure, ✗ on the failing step, the rest skipped, the first useful error line below.

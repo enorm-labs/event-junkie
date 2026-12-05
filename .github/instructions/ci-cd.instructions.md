@@ -41,7 +41,9 @@ is the map and the traps.
 - `validate-infra.yml` — `tofu fmt -check`, `init -backend=false` + `validate` per stack in a matrix, ShellCheck on cloud-init, `check_user_data.py`. **Never
   `plan`** — nothing outside the cluster holds a credential (PLATFORM_SETUP.md §4), so no drift detection.
 - `validate-workflows.yml` — actionlint, configured in `.github/actionlint.yaml`, and zizmor at `--min-severity medium`; suppressions in `zizmor.yml` or
-  inline `# zizmor: ignore[…]`, each with a reason and a date. `unpinned-uses: hash-pin` since #443.
+  inline `# zizmor: ignore[…]`, each with a reason and a date. `unpinned-uses: hash-pin` since #443. It also runs
+  `scripts/deployment-status-test.mjs`, the one run of the script in `deployment-status.yml` before a merge (#6024): a change to that script's rules
+  changes the test's cases with it.
 - `validate-docs.yml` — `scripts/format-markdown.sh check` over every `.md`, plus `skill-parity.sh` and `rules-parity.sh`. Checks, never writes (a push-back
   would need write access on fork PRs). Installs the frontend's lockfile for the **pinned** oxfmt; `package-lock.json` is in its filter because an oxfmt bump
   reformats every document.

@@ -17,6 +17,7 @@ on:
       - 'scripts/scan-coverage.sh'
       - 'scripts/scan-coverage-baseline.txt'
       - 'scripts/schedule-guard-parity.sh'
+      - 'scripts/deployment-status-test.mjs'
   pull_request:
     # No `paths:` here (#443): these checks are **required**, and a required check that never runs stays
     # Pending forever. Affordable because the whole workflow is seconds. The `push:` filter keeps its paths.
@@ -72,3 +73,8 @@ jobs:
       # A fork with Actions enabled runs every cron it copied, against production (#3090).
       - name: Scheduled jobs run only in this repository
         run: scripts/schedule-guard-parity.sh
+
+      # Only the cluster's `repository_dispatch` starts deployment-status.yml, so no pull request runs its
+      # script. This replays Flux events against it, with the runner's own Node (#6024).
+      - name: The deployment-status script decides each Flux event as expected
+        run: scripts/deployment-status-test.mjs
