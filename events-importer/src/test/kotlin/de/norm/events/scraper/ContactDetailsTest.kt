@@ -70,6 +70,12 @@ class ContactDetailsTest {
     }
 
     @Test
+    fun `a bold or italic address leaves the cut without its markers`() {
+        stripContactDetails("Mitmachen ist erwünscht. Kontakt: **mail@example.de**") shouldBe "Mitmachen ist erwünscht. Kontakt: […]"
+        stripContactDetails("Ruft an: _030 12345678_ oder kommt vorbei.") shouldBe "Ruft an: […] oder kommt vorbei."
+    }
+
+    @Test
     fun `a text that is only an address leaves nothing`() {
         stripContactDetails("  kontakt@example.org  ").shouldBeNull()
     }

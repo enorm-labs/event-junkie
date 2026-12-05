@@ -34,10 +34,14 @@ private const val CONTACT_CUT = "[…]"
 
 private val ADJACENT_CUTS = Regex("""\[…](?:[\s/,|;-]*\[…])+""")
 
+/** A bold or italic pair around nothing but a cut, `** […] **` from `**mail@example.de**`, whose stars would show (#6023). */
+private val EMPHASISED_CUT = Regex("""(\*\*|_)\s*\[…]\s*\1""")
+
 private fun withCuts(line: String): String =
     PHONE_NUMBER
         .replace(EMAIL_ADDRESS.replace(line, " $CONTACT_CUT ")) { if (isPhoneNumber(it)) " $CONTACT_CUT " else it.value }
         .replace(ADJACENT_CUTS, CONTACT_CUT)
+        .replace(EMPHASISED_CUT, CONTACT_CUT)
 
 /**
  * [text] without the e-mail addresses and phone numbers it holds. Both are personal data outside what the hosting
