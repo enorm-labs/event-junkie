@@ -18,6 +18,10 @@ import org.jsoup.nodes.Element
  * A concert night states `Doors open 19h | Concert+Talks 20h | Tickets (only at the door) from 10+ €`, and the listing's
  * one clock is then the doors time. The price is that `€` or "free entry" segment, kept as a note, because it is prose
  * (`from 10+ €`, `Donation suggestion: € 5,00 - € 20`). The date is the listing's.
+ *
+ * The text stays plain on purpose (#6023). A sweep of five upcoming pages found 14 bold spans, all layout: a label
+ * (`**Accessibility:**`), a time line (`**We start at 15:00 and end 19:00**`) and each act's name set above its bio as a
+ * heading (`**Chiseling Clouds**`), not words the venue stresses.
  */
 class AuslandEventPageScraper {
     fun scrape(
