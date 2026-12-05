@@ -1,14 +1,17 @@
 package de.norm.events.scraper.mikropol
 
+import de.norm.events.common.stripMarkupOrNull
 import de.norm.events.event.ArtistRole
 import de.norm.events.event.EventType
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
+import de.norm.events.scraper.descriptionText
 import de.norm.events.scraper.fixtureDocument
 import de.norm.events.scraper.fixtureText
 import io.kotest.matchers.ints.shouldBeGreaterThan
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldStartWith
 import org.jsoup.Jsoup
 import org.junit.jupiter.api.Test
@@ -163,6 +166,35 @@ class MikropolDetailPageScraperTest {
         event.free shouldBe true
     }
 
+    // The venue bolds act names and a lineup (#5983).
+    @Test
+    fun `keeps the bold of the notes`() {
+        val event = parse("mikropol-detail-free.html", "https://mikropol-berlin.de/event/2026-10-05-grosse-hip-hop-offensive-17/").shouldNotBeNull()
+
+        event.description.shouldNotBeNull() shouldContain "**Graf Fidi**"
+    }
+
+    @Test
+    fun `reads a free-entry phrase the notes set in bold`() {
+        val url = "https://mikropol-berlin.de/event/2026-10-06-x/"
+        val html =
+            """<html><body><h1 class="entry-title">X</h1>
+            <div class="eventnotes"><p>Eintritt: <b>frei</b></p></div>
+            </body></html>"""
+        val event = scraper.scrape(Jsoup.parse(html, url), url).shouldNotBeNull()
+
+        event.description shouldBe "Eintritt: **frei**"
+        event.free shouldBe true
+    }
+
+    // The free-entry rule reads the plain copy, so every fixture reads the words it read before #5983.
+    @Test
+    fun `strips the markup to the plain text the readers read before`() {
+        val notes = FIXTURES.mapNotNull { fixtureDocument("mikropol/mikropol-detail-$it.html", "https://mikropol-berlin.de/").selectFirst("div.eventnotes") }
+        notes.mapNotNull { it.descriptionText(keepMarkup = true) }.count { "**" in it } shouldBeGreaterThan 3
+        notes.forEach { stripMarkupOrNull(it.descriptionText(keepMarkup = true)) shouldBe it.descriptionText() }
+    }
+
     @Test
     fun `stores no price when the door price slot is empty`() {
         val event = parse("mikropol-detail-simple.html", "https://mikropol-berlin.de/event/2026-07-17-dueja/").shouldNotBeNull()
@@ -249,5 +281,9 @@ class MikropolDetailPageScraperTest {
     fun `returns null for a page without an event title`() {
         val url = "https://mikropol-berlin.de/event/missing/"
         scraper.scrape(Jsoup.parse("<html><body></body></html>", url), url) shouldBe null
+    }
+
+    private companion object {
+        val FIXTURES = listOf("cancelled", "free", "promoter", "relocated", "simple", "soldout", "support-in-title")
     }
 }
