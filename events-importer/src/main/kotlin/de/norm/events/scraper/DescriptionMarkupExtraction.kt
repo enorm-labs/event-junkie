@@ -4,6 +4,7 @@ import de.norm.events.common.DescriptionMarkup
 import org.jsoup.nodes.Element
 import org.jsoup.nodes.Node
 import org.jsoup.nodes.TextNode
+import java.util.IdentityHashMap
 
 /**
  * Writes this element's headings and emphasis as [DescriptionMarkup] text nodes, in place, so [descriptionText] keeps
@@ -18,16 +19,43 @@ internal fun Element.writeMarkup() {
         heading.select(EMPHASIS).forEach { it.unwrap() }
         heading.trimEdges()?.let { (first, _) -> heading.childHolding(first).before(TextNode(DescriptionMarkup.HEADING)) }
     }
+    val closers = IdentityHashMap<Node, String>()
     select(":scope :is($EMPHASIS)").forEach { element ->
         val marker = if (element.normalName() in BOLD_TAGS) DescriptionMarkup.BOLD else DescriptionMarkup.ITALIC
         if (element.isInsideSame(marker) || !element.isMarkable() || !element.isAtWordEdge()) return@forEach
         val (first, last) = element.trimEdges() ?: return@forEach
         val content = element.text()
         if (content.startsWith(marker.first()) || content.endsWith(marker.last())) return@forEach
-        element.childHolding(first).before(TextNode(marker))
-        element.childHolding(last).after(TextNode(marker))
+        // `<a><b>Matti Klein</b></a><b>.</b>` is one span, not `**Matti Klein****.**`, which reads back with the stars in it (#6023).
+        val joined = element.wordBefore(this)?.takeIf { closers[it] == marker }
+        if (joined != null) joined.remove() else element.childHolding(first).before(TextNode(marker))
+        val closer = TextNode(marker)
+        element.childHolding(last).after(closer)
+        closers[closer] = marker
     }
 }
+
+/**
+ * The last non-empty node right before this element inside [root] and its line, at any depth: where a marker written
+ * before it would touch. `null` at the start of a line, so a span never joins across a break or a block.
+ */
+private fun Element.wordBefore(root: Element): Node? {
+    var node: Node = this
+    while (true) {
+        var previous = node.previousSibling()
+        while (previous == null) {
+            node = node.parent()?.takeUnless { it === root || (it as? Element)?.isLineEnd() == true } ?: return null
+            previous = node.previousSibling()
+        }
+        var leaf: Node = previous
+        while (leaf is Element && !leaf.isLineEnd()) leaf = leaf.lastChild() ?: break
+        if (leaf is Element && leaf.isLineEnd()) return null
+        if (leaf !is TextNode || leaf.wholeText.isNotEmpty()) return leaf
+        node = leaf
+    }
+}
+
+private fun Element.isLineEnd(): Boolean = normalName() == "br" || normalName() in BLOCK_TAGS
 
 private fun Element.isMarkable(): Boolean = text().isNotBlank() && select(":scope :is(br, $BLOCKS)").isEmpty()
 
@@ -83,3 +111,4 @@ private val EMPHASIS = EMPHASIS_TAGS.joinToString(", ")
 
 /** The elements that end a line or a paragraph in [descriptionText]: an emphasis or heading that holds one is not marked. */
 private const val BLOCKS = "p, div, li, tr, h1, h2, h3, h4, h5, h6, blockquote, section, article, ul, ol, table"
+private val BLOCK_TAGS = BLOCKS.split(", ").toSet()
