@@ -30,6 +30,8 @@ import tools.jackson.databind.JsonNode
  *   or the prose says `<act> live` (`Erlebt SENIDAH live in Berlin`, event 14858).
  * - **The API time can be the doors**: when the prose prints `Einlass` at that time, the start is the `Start` or `Event` clock.
  * - **`website` is the promoter's ticket link**, copied from social media with `fbclid` and `utm_*` attached; those go.
+ * - **The description stays plain text on purpose** (#5983). Its bold marks the label of each fact line
+ *   (`📅 Wann 📅:`, `DATUM:`, `LOCATION:`, `Age:`), the date and place the event page already shows.
  */
 class TheCloudApiScraper {
     private val logger = KotlinLogging.logger {}
