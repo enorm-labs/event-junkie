@@ -31,6 +31,9 @@ import java.time.LocalDate
  * `Name – blurb` / `Name: blurb` items listed under any other line ending in `:` (see [blurbedAct]). Without a list, only a
  * title that frames its acts (`Soul Night mit Montigo Rim & Hiddit`) bills them: the house titles a night by its series
  * (`Resonanzen – internationale Klänge: Rock den Berg`) or its show (`FIREWORK! – Annabell Whitney`) as often.
+ *
+ * The text stays plain on purpose (#6023): its bold is mostly layout, the info labels (`**Einlass: 18:30 Uhr**`,
+ * `**Garderobe:**`), a heading over them and promo lines (`**Früh buchen lohnt sich:**`), and bolds a name in prose only now and then.
  */
 class PfefferbergHaus13DetailPageScraper {
     private val logger = KotlinLogging.logger {}
