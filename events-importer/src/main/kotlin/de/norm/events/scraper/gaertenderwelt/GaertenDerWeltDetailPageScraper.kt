@@ -36,6 +36,9 @@ import java.time.LocalTime
  * stays [UNRESOLVED_EVENT_DATE] and the merge takes the row's. `.venuesList` (the Arena, the
  * Saal der Empfänge, the Japanischer Garten) is left unread: an event has no room field.
  *
+ * The description stays plain on purpose (#6023): its bold is layout, the labels above (`**Wo:**`, `**Wann**:`), a day
+ * that opens a schedule line (`**Am Samstag** findet um 13 Uhr …`) and whole notice lines (`**Der Eintritt ist im Parkeintritt …**`).
+ *
  * @see GaertenDerWeltOverviewPageScraper for discovery, identity and the authoritative date.
  * @see GaertenDerWeltWebsiteImporter for the fetch orchestrator and the merge.
  */
