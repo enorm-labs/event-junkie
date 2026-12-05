@@ -1,5 +1,6 @@
 package de.norm.events.scraper.slaughterhouse
 
+import de.norm.events.common.stripMarkupOrNull
 import de.norm.events.event.ArtistRole
 import de.norm.events.event.EventType
 import de.norm.events.scraper.fixtureDocument
@@ -359,5 +360,46 @@ class SlaughterhouseOverviewPageScraperTest {
     @Test
     fun `yields nothing for a page without the post`() {
         SlaughterhouseOverviewPageScraper().scrape(Jsoup.parse("<html><body></body></html>", baseUrl), baseUrl).shouldBeEmpty()
+    }
+
+    // The venue bolds each band where its bio opens and puts a record in italic (#6023).
+    @Test
+    fun `keeps the bold and italic of the description`() {
+        val gig = november.single { it.description?.contains("funsover") == true }.description!!
+        gig shouldContain "**funsover** ist eine Berliner Band"
+        gig shouldContain "Die Berliner all-girl-Punkband **DIE KNÖPFE** wurde"
+        november.single { it.description?.contains("Lemur") == true }.description!! shouldContain "its debut single _yeniden_ (meaning"
+    }
+
+    // A literal `***IMPORTANT***` and `**NO REFUNDS**` are the venue's own characters: the paragraph is stored as before (#6023).
+    @Test
+    fun `keeps the literal star runs as the venue typed them`() {
+        FIXTURES.forEach { fixture ->
+            val paragraph = paragraphs(fixture).single { "***IMPORTANT***" in it.text() }
+            val description = scraper.descriptionOf(listOf(paragraph))
+            description shouldBe scraper.descriptionOf(listOf(paragraph), keepMarkup = false)
+            description!! shouldContain "***IMPORTANT***"
+            description shouldContain "**NO REFUNDS**"
+        }
+    }
+
+    // Every paragraph strips to the words it stored before #6023. The old text holds the venue's literal `**NO REFUNDS**`,
+    // which reads as bold, so both sides are stripped.
+    @Test
+    fun `strips the markup to the plain description stored before`() {
+        FIXTURES.forEach { fixture ->
+            paragraphs(fixture).forEach { paragraph ->
+                stripMarkupOrNull(scraper.descriptionOf(listOf(paragraph))) shouldBe
+                    stripMarkupOrNull(scraper.descriptionOf(listOf(paragraph), keepMarkup = false))
+            }
+        }
+    }
+
+    private val scraper = SlaughterhouseOverviewPageScraper()
+
+    private fun paragraphs(fixture: String) = fixtureDocument("slaughterhouse/$fixture", baseUrl).select("div.entry-content > p")
+
+    private companion object {
+        val FIXTURES = listOf("slaughterhouse-konzerte.html", "slaughterhouse-konzerte-2026-11.html")
     }
 }
