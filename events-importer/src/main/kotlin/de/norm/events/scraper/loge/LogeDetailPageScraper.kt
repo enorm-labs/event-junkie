@@ -26,6 +26,9 @@ import java.math.BigDecimal
  * genre and city (#5103). No artist roster is rendered, so `artists` are left to the overview
  * via [LogeWebsiteImporter.fillGapsFromOverview].
  *
+ * The description stays plain on purpose (#6023): its only bold is each act's name in the bill (`**MOMMY BOYS** (PostPunk /
+ * Berlin)`), which is layout.
+ *
  * @see LogeOverviewPageScraper for overview parsing (discovery, artists, fallback).
  * @see LogeWebsiteImporter for the HTTP fetch orchestrator.
  * @see <a href="https://www.loge-berlin.org/event-details/estamoe-daloy-furie">Example detail page</a>
