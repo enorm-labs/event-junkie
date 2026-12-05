@@ -30,7 +30,9 @@ import java.net.URI
  * The house writes `<act> | Album Pre Event`, `<act> - … Concert …`, `<label>: <act>; <act>`,
  * `<festival> | <act> + <act>` and `<series> w/ <act> + <act>`; any other title goes to the shared title reader. A
  * known series also takes `feat.` (`K:noise RAW signal feat. In Your Pocket + White Forest`). Only a series in
- * `SERIES` does, since `<act> feat. <guest>` bills the act and its guest. A title that only ends in "Concert" names
+ * `SERIES` does, since `<act> feat. <guest>` bills the act and its guest. The house also writes the marker with no
+ * space (`Jam Session ft.Gene and the Council`), so the acts are read from a copy with the space; the title stays as
+ * published. A title that only ends in "Concert" names
  * no act it can be cut from (`Ragde Lobo Medicine Music Concert`), so it bills none, and nor does a showcase
  * (`Listen To Berlin: Youth Showcase (Mw:m)`), which is a format. The three list shapes are a lineup, not a title
  * read as an act, so they are not title-derived: a festival title keeps them.
@@ -88,7 +90,7 @@ class HouseOfMusicOverviewPageScraper {
                     ?.takeIf { sellsTickets(it, baseUrl) },
             soldOut = cleanedTitle.soldOut,
             status = mapWixEventStatus(node.path("status")),
-            artists = actsOf(title, type)
+            artists = actsOf(title.replace(UNSPACED_FEAT, "$1. "), type)
         )
     }
 
@@ -128,6 +130,9 @@ class HouseOfMusicOverviewPageScraper {
     private companion object {
         /** The house's guitar conference, by its exact name; a broader `…Con` would catch a band. */
         val METAL_CON = Regex("""\bmetalcon\b""", RegexOption.IGNORE_CASE)
+
+        /** `ft.Gene`: the shared guest markers need the space the house leaves out. An inline flag, since `IGNORE_CASE` widens `\p{Lu}`. */
+        val UNSPACED_FEAT = Regex("""\b((?i:ft|feat))\.(?=\p{Lu})""")
         val SEPARATOR = Regex("""\s+[|\-–]\s+""")
         val LABEL_LIST = Regex("""^[^:;]+:\s*[^;]+(?:;[^;]+)+$""")
         val OCCASION = Regex("""\b(?:album|release|pre event|concert|konzert|showcase)\b""", RegexOption.IGNORE_CASE)
