@@ -11,7 +11,7 @@
 #       --platform linux/amd64,linux/arm64 --build-arg VERSION=… --build-arg REVISION=…
 #
 # Pinned by tag and digest; `26-alpine` because Node 26 is the engine `package.json` declares.
-# Verify the package, never the digest (#770): this pin has to satisfy `libssl3 >= 3.5.9-r2` and
+# Verify the package, never the digest (#770): this pin has to satisfy `libssl3 >= 3.5.10-r0` and
 # `busybox >= 1.37.0-r32`, checked with `docker run --rm --entrypoint sh <ref> -c 'apk list
 # --installed | grep -E "^(libssl3|busybox)-[0-9]"'` on `--platform linux/amd64`, the architecture
 # the gate scans. The `apk upgrade` layer below supplies those floors while the base lags them, and
@@ -30,21 +30,29 @@ LABEL org.opencontainers.image.source="https://github.com/enorm-labs/event-junki
 
 ENV NODE_ENV=production
 
-# Base-image CVE fixes that have not arrived upstream, both HIGH and both with an Alpine fix for
-# x86_64 and aarch64. `26-alpine` resolves to a *newer* digest that carries the same package
-# versions — the digest moved and the packages did not (#770) — so no digest bump is available, and
-# these are what make this one of the four images that fail `release.yml` at *Scan the images*.
+# Base-image CVE fixes that have not arrived upstream in the *pinned* digest, every one HIGH and
+# every one with an Alpine fix for x86_64 and aarch64. These are what make this one of the four
+# images that fail `release.yml` at *Scan the images*.
 #
+# - CVE-2026-107494, a denial of service through unbounded QUIC frame queueing in OpenSSL. Alpine
+#   fixes it in `openssl 3.5.10-r0`; the pinned base carries 3.5.9-r0.
 # - CVE-2026-124709, a denial of service through a memory leak in OpenSSL's QUIC stream handling.
-#   Alpine 3.24 ships the fix in `openssl 3.5.9-r2`; the pinned base carries 3.5.9-r0.
+#   Alpine 3.24 ships the fix in `openssl 3.5.9-r2`, which 3.5.10-r0 supersedes.
 # - CVE-2026-140044, an information disclosure through BusyBox's HTTP daemon, which serves the
 #   working directory when no document root is configured. Alpine 3.24 ships the fix in `busybox
 #   1.37.0-r32`; the pinned base carries 1.37.0-r31. `busybox-binsh` and `ssl_client` come from the
 #   same aport and carry the same finding, so all three are named.
 #
+# **The openssl threshold is the highest fixed version, not the one the oldest CVE names**: a base
+# shipping 3.5.9-r2 satisfies CVE-2026-124709 and still carries CVE-2026-107494.
+#
 # Delete each package from the upgrade half once the base ships its fixed version: an upgrade kept
 # past its purpose hides that the base has caught up. The check is the `apk list --installed` one
-# above, on the pinned digest. No `USER` line is needed, because the base runs as root.
+# above, on the pinned digest. **The `26-alpine` tag has already moved past this pin to an Alpine
+# 3.25 digest carrying `openssl 3.5.10-r0` and `busybox 1.38.0-r9`, so the digest bump that
+# Dependabot's weekly `docker` pull request proposes retires the upgrade half entirely** — take the
+# two together, and re-run the check rather than trusting these versions.
+# No `USER` line is needed, because the base runs as root.
 #
 # The second half is permanent. The base ships npm, and npm ships fixable HIGH advisories this
 # process never runs (`brace-expansion`, `ip-address`, `tar` under /usr/local/lib/node_modules/npm).
