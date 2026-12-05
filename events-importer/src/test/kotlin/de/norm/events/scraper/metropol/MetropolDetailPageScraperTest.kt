@@ -1,9 +1,11 @@
 package de.norm.events.scraper.metropol
 
+import de.norm.events.common.stripMarkupOrNull
 import de.norm.events.event.ArtistRole
 import de.norm.events.event.EventStatus
 import de.norm.events.event.EventType
 import de.norm.events.scraper.ScrapedEvent
+import de.norm.events.scraper.descriptionText
 import de.norm.events.scraper.fixtureDocument
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.ints.shouldBeGreaterThan
@@ -56,6 +58,22 @@ class MetropolDetailPageScraperTest {
         val description = scrape("berlin-bowie-fest", "2027-01-08-berlin-bowie-fest-2027").description!!
         description shouldContain "TANGERINE DREAM"
         description.lines().size shouldBeGreaterThan 1
+    }
+
+    // The venue sets album titles and quotes in italic, and act names in bold (#5983).
+    @Test
+    fun `keeps the bold and italic of the description`() {
+        scrape("zebrahead", "2026-12-10-zebrahead").description!! shouldContain "the _Yellow_ EP"
+        scrape("berlin-bowie-fest", "2027-01-08-berlin-bowie-fest-2027").description!! shouldContain "**TANGERINE DREAM**"
+    }
+
+    // The type and DJ rules read the plain copy, so every fixture reads the words it read before #5983.
+    @Test
+    fun `strips the markup to the plain text the readers read before`() {
+        val texts =
+            FIXTURES.mapNotNull { fixtureDocument("metropol/metropol-detail-$it.html", "https://metropol-berlin.de/").selectFirst(".ebody__text") }
+        texts.mapNotNull { it.descriptionText(keepMarkup = true) }.count { "**" in it || "_" in it } shouldBeGreaterThan 3
+        texts.forEach { stripMarkupOrNull(it.descriptionText(keepMarkup = true)) shouldBe it.descriptionText() }
     }
 
     @Test
@@ -165,6 +183,13 @@ class MetropolDetailPageScraperTest {
     }
 
     @Test
+    fun `bills DJs the text sets in bold by their plain names`() {
+        val event = page("NACKT-SCHLAGER-BALL", "<p>Mit den DJs <b>Stern von Avalon</b> und <b>ITZY</b></p>")
+
+        event.artists.map { it.name } shouldBe listOf("Stern von Avalon", "ITZY")
+    }
+
+    @Test
     fun `a night the blurb calls a party format is a party, whatever the overview's category, as #3415`() {
         page("PARTY101", "<p>Die Throwback-Party im Partyformat.</p>").eventType shouldBe EventType.PARTY.name
     }
@@ -184,5 +209,9 @@ class MetropolDetailPageScraperTest {
     fun `returns null for a page without a title`() {
         val sourceUrl = "https://metropol-berlin.de/event/2026-12-10-zebrahead/"
         scraper.scrape(Jsoup.parse("<html><body><article></article></body></html>", sourceUrl), sourceUrl).shouldBeNull()
+    }
+
+    private companion object {
+        val FIXTURES = listOf("adela", "berlin-bowie-fest", "kolja-goldstein", "kovacs", "nackt-schlager-ball", "spite-emmure", "zebrahead", "zsongo")
     }
 }
