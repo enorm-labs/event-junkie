@@ -1,5 +1,6 @@
 package de.norm.events.scraper.metropol
 
+import de.norm.events.common.stripMarkupOrNull
 import de.norm.events.event.ArtistRole
 import de.norm.events.event.EventType
 import de.norm.events.scraper.EventSource
@@ -35,6 +36,9 @@ import org.jsoup.nodes.Document
  * `.notice` that explains the badge, an `.einfo__actions a.btn` ticket link and the `.ebody__text`
  * description. The page's `Demnächst` list repeats overview rows, so every selector is scoped.
  *
+ * The description keeps its bold and italic (#5983): the venue sets album titles and quotes in italic, and act
+ * names in bold. The type and DJ rules read the plain copy, [stripMarkupOrNull] of it, so no marker reaches a name.
+ *
  * The page carries no category, so its type is a party only when the text says so (#3415, event
  * 14867); otherwise the overview's category fills the gap.
  *
@@ -68,9 +72,10 @@ class MetropolDetailPageScraper {
         }
         val slug = extractEventSlug(sourceUrl, "/event/")
         val times = parseTimes(document)
-        val description = document.selectFirst(".ebody__text")?.descriptionText()
+        val description = document.selectFirst(".ebody__text")?.descriptionText(keepMarkup = true)
+        val plainDescription = stripMarkupOrNull(description)
         val title = cleanEventTitle(stripRelocationPrefix(rawTitle)).text
-        val eventType = metropolDetailEventType(description)
+        val eventType = metropolDetailEventType(plainDescription)
 
         return ScrapedEvent(
             title = title,
@@ -91,7 +96,7 @@ class MetropolDetailPageScraper {
             status = parseEventStatus("${document.textAt(".ehero .ev__badge").orEmpty()} $rawTitle"),
             statusNote = document.textAt(".notice p") ?: rawTitle,
             promoters = promoterFromCredit(document.textAt(".ehero__promoter"))?.let(::splitPromoterCredit).orEmpty().filterNot(HOUSE_CREDIT::matches),
-            artists = if (eventType == EventType.PARTY.name) metropolDjs(description) else emptyList()
+            artists = if (eventType == EventType.PARTY.name) metropolDjs(plainDescription) else emptyList()
         )
     }
 
