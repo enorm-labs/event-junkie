@@ -45,6 +45,8 @@ import java.time.LocalTime
  * heading ([liveMusicActs]). The cloned `about` block stays out, for the reason in
  * [ColosseumWebsiteImporter]'s KDoc.
  *
+ * The text stays plain on purpose (#6023): its only bold is layout, `**Einlass: 19:00 Uhr**` and `**Beginn: 20:00 Uhr**`.
+ *
  * @see ColosseumWebsiteImporter for the fetch orchestration.
  */
 class ColosseumDetailPageScraper {
