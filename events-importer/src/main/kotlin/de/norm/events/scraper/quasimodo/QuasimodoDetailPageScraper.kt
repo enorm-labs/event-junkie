@@ -38,6 +38,9 @@ import org.jsoup.nodes.Document
  * `Achtung: Abgesagt!`. Only that alert sets the status. The description is not read, because a
  * postponed show's text can quote an old cancellation.
  *
+ * The description stays plain text on purpose (#5983). A sweep of five upcoming pages found one bold span, the
+ * title set again above the copy, "**We Love 80s**": a heading the page repeats, not the venue's emphasis.
+ *
  * @see QuasimodoOverviewPageScraper for the listing parser (discovery, date, genre, thumbnail).
  * @see QuasimodoWebsiteImporter for the HTTP fetch orchestrator.
  * @see <a href="https://quasimodo.club/events/otis-kane-7410">Example detail page</a>
