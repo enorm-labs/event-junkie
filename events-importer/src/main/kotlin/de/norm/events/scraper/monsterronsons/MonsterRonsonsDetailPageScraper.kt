@@ -3,6 +3,7 @@ package de.norm.events.scraper.monsterronsons
 import de.norm.events.scraper.DOORS_LABELS
 import de.norm.events.scraper.HH_MM_LENGTH
 import de.norm.events.scraper.ScrapedEvent
+import de.norm.events.scraper.descriptionText
 import de.norm.events.scraper.endOn
 import de.norm.events.scraper.euroAmounts
 import de.norm.events.scraper.hasVisibleWebflowFlag
@@ -12,6 +13,7 @@ import de.norm.events.scraper.parseTime
 import de.norm.events.scraper.resolveUrl
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.jsoup.nodes.Document
+import org.jsoup.nodes.Element
 import java.math.BigDecimal
 import java.time.LocalTime
 
@@ -23,10 +25,9 @@ import java.time.LocalTime
  * *enrichment* of the overview event, not a second source of truth: [scrape] returns only those
  * extra fields and the importer merges them onto the card.
  *
- * A partial model instead of a [de.norm.events.scraper.ScrapedEvent] is deliberate: the page's
- * date strip carries the same year-less `6 Aug` as the card, so re-parsing it would duplicate
- * the weekday inference, and a detail page that fails to load must never overwrite a date the
- * card already resolved.
+ * A partial model instead of a [de.norm.events.scraper.ScrapedEvent] is deliberate: the page's date strip carries the
+ * same year-less `6 Aug` as the card, so re-parsing it would duplicate the weekday inference, and a detail page that
+ * fails to load must never overwrite a date the card already resolved.
  *
  * 1. **Price lives in prose, often as a time-banded tariff.** No price field. A quiet night
  * states one amount (`€5`); a busy one prices by arrival — free before 19:00, `€5` until 20:00,
@@ -41,6 +42,8 @@ import java.time.LocalTime
  * 4. **The running time is a paragraph of its own**, `18:00 - 02:00`, and gives the end. Only a
  * paragraph that is exactly that counts: a tariff band reads `19:00 - 20:00 - €5`, and a host's
  * slot sits inside prose. A `Doors: 18:00` label before the card's time gives the doors (events 15399 and 15407).
+ *
+ * The description keeps its bold (#6023), the host in the prose (`hosted by **Scotty Technology**!`) and its time lines too.
  *
  * @see MonsterRonsonsOverviewPageScraper for the listing that supplies title, date, time and poster.
  */
@@ -61,11 +64,7 @@ class MonsterRonsonsDetailPageScraper {
         // Paragraph by paragraph, not the body's text(): Webflow emits each line as its own <p>, and
         // the container whole runs them together ("… - FREE19:00 - 20:00 - €5"), mangling the
         // description and letting a following time read as part of a price.
-        val paragraphs =
-            document
-                .select(PARAGRAPH_SELECTOR)
-                .map { it.text().trim() }
-                .filter { it.isNotBlank() }
+        val paragraphs = bodyParagraphs(document).map { it.text().trim() }
         if (paragraphs.isEmpty()) {
             logger.debug { "No rich-text body on $url" }
             return null
@@ -73,7 +72,7 @@ class MonsterRonsonsDetailPageScraper {
 
         val prices = paragraphs.flatMap(::parsePricesIn)
         return MonsterRonsonsNightDetail(
-            description = paragraphs.joinToString("\n"),
+            description = descriptionOf(document),
             // One amount is the door price. Several is a time-banded tariff (free before 19:00, €5, €10,
             // €5, free again) — no field can state that, so the bands stay verbatim as a note rather than
             // one of them posing as *the* price.
@@ -84,6 +83,20 @@ class MonsterRonsonsDetailPageScraper {
             ticketUrl = parseTicketUrl(document, url)
         )
     }
+
+    private fun bodyParagraphs(document: Document): List<Element> = document.select(PARAGRAPH_SELECTOR).filter { it.text().isNotBlank() }
+
+    /**
+     * The body's paragraphs, one per line. With [keepMarkup] each carries its bold and italic, a `<br>` in it a space, as the
+     * plain text has it.
+     */
+    internal fun descriptionOf(
+        document: Document,
+        keepMarkup: Boolean = true
+    ): String =
+        bodyParagraphs(document).joinToString("\n") { paragraph ->
+            if (keepMarkup) paragraph.descriptionText(keepMarkup = true).orEmpty().replace(LINE_BREAKS, " ") else paragraph.text().trim()
+        }
 
     /** Every distinct amount in one paragraph; both orders, `€5` and `5€`, sometimes share one list. */
     private fun parsePricesIn(text: String): List<BigDecimal> = euroAmounts(text).distinct()
@@ -105,6 +118,8 @@ class MonsterRonsonsDetailPageScraper {
     }
 
     companion object {
+        private val LINE_BREAKS = Regex("""\s*\n\s*""")
+
         /** One paragraph per line of the rich-text body: host blurb, running times, price bands. */
         private const val PARAGRAPH_SELECTOR = ".w-richtext p"
 
