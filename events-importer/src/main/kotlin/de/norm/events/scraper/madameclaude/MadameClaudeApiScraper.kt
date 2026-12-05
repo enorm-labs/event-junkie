@@ -56,6 +56,9 @@ import java.time.LocalTime
  * string (Jsoup only to unescape/flatten HTML in text fields), so it tests against a saved
  * API snapshot.
  *
+ * The description stays plain on purpose (#6023): its headings and bold are layout, each act's name set as a heading
+ * above its bio (`## Peter Cusack`) and a genre line.
+ *
  * @see MadameClaudeWebsiteImporter for the HTTP fetch orchestrator.
  * @see <a href="https://madameclaude.de/events/">Madame Claude Events</a>
  */
