@@ -19,7 +19,8 @@ import org.springframework.stereotype.Component
  * 1. [HtmlFetcher] fetches the overview (the homepage `/`) conditionally (ETag / Last-Modified).
  * 2. [LidoOverviewPageScraper] parses the articles — date, event type, sold-out flag, status,
  * presenters and artist roster.
- * 3. Each detail page via [LidoDetailPageScraper] — description, prices, ticket URL and image.
+ * 3. Each detail page via [LidoDetailPageScraper] — description, prices, ticket URL and image,
+ * and the roster of an event the listing shows without its subtitle.
  *
  * @see LidoOverviewPageScraper for overview parsing (date, type, status, artists).
  * @see LidoDetailPageScraper for detail parsing (description, prices, ticket, image).
@@ -39,13 +40,23 @@ class LidoWebsiteImporter(
      * The listing bills its acts under its own guess of the type, and a teaser entry has no type
      * label to guess from. A night the event page types `PARTY` bills nobody, so it keeps no act
      * the listing read from its title (#6018).
+     *
+     * The acts stay the listing's, except where the listing shows no subtitle and the event page
+     * has one. That is the day's own event in the teaser, whose support act only the event page
+     * names (#6022).
      */
     override fun fillGapsFromOverview(
         primary: ScrapedEvent,
         fallback: ScrapedEvent
     ): ScrapedEvent {
         val merged = primary.withGapsFrom(fallback)
-        return if (merged.eventType == EventType.PARTY.name) merged.copy(artists = emptyList()) else merged
+        val artists =
+            when {
+                merged.eventType == EventType.PARTY.name -> emptyList()
+                fallback.subtitle == null && primary.subtitle != null -> primary.artists
+                else -> fallback.artists
+            }
+        return merged.copy(artists = artists)
     }
 }
 

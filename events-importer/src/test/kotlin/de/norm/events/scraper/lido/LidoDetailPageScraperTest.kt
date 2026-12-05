@@ -1,9 +1,10 @@
 package de.norm.events.scraper.lido
 
+import de.norm.events.event.ArtistRole
+import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.UNRESOLVED_EVENT_DATE
 import de.norm.events.scraper.fixtureDocument
-import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.nulls.shouldNotBeNull
@@ -91,9 +92,14 @@ class LidoDetailPageScraperTest {
         sorry.description!! shouldContain "Who are Sorry"
     }
 
+    // The merge takes these only for a teaser entry, which has no subtitle of its own (#6022).
     @Test
-    fun `leaves the artist roster to the overview page`() {
-        sorry.artists.shouldBeEmpty()
+    fun `reads the acts from the header as the overview reads an article`() {
+        sorry.artists shouldContainExactly
+            listOf(
+                ScrapedArtist("SORRY", ArtistRole.HEADLINER, titleDerived = true),
+                ScrapedArtist("SNAKE ORANGE CAKE", ArtistRole.SUPPORT)
+            )
     }
 
     @Test

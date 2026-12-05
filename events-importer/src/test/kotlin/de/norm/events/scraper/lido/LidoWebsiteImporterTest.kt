@@ -29,7 +29,8 @@ import java.time.LocalDate
  *
  * Focuses on the overview ↔ detail merge behaviour: the detail page supplies
  * prices/description/ticket/image, while the overview keeps the date, status, sold-out flag, and
- * artist roster the detail header omits. A night the event page types `PARTY` keeps no act.
+ * artist roster. A night the event page types `PARTY` keeps no act, and a teaser entry, which
+ * has no subtitle, takes its acts from the event page's header.
  */
 class LidoWebsiteImporterTest {
     private val htmlFetcher: HtmlFetcher = mockk()
@@ -106,12 +107,17 @@ class LidoWebsiteImporterTest {
             pangea.status shouldBe "CANCELLED"
         }
 
-    /** A home page whose only event is in the `teaser__next-events` block, which has no type label, and that event's page. */
+    /**
+     * A home page whose only event is in the `teaser__next-events` block, which has no type label
+     * and no subtitle, and that event's page. [subtitle] is the inner HTML of the page's subtitle.
+     */
     private suspend fun importTeased(
         slug: String,
         title: String,
-        typeLabel: String
+        typeLabel: String,
+        subtitle: String? = null
     ): ScrapedEvent {
+        val subtitleBlock = subtitle?.let { "<div class=\"event-ticket__content__subtitle\">$it</div>" }.orEmpty()
         val overview =
             """
             <html><body><div class="teaser__next-events__wrapper__event">
@@ -124,7 +130,7 @@ class LidoWebsiteImporterTest {
         val detail =
             """
             <html><body><article class="event"><header class="event-ticket">
-              <div class="event-ticket__content"><h1 class="event-ticket__content__title"><a href="/events/$slug">$title</a></h1></div>
+              <div class="event-ticket__content"><h1 class="event-ticket__content__title"><a href="/events/$slug">$title</a></h1>$subtitleBlock</div>
               <div class="event-ticket__type"><div class="event-ticket__type__label">$typeLabel</div></div>
             </header></article></body></html>
             """.trimIndent()
@@ -155,5 +161,56 @@ class LidoWebsiteImporterTest {
 
             concert.eventType shouldBe "CONCERT"
             concert.artists shouldContainExactly listOf(ScrapedArtist("VTOROI KA", ArtistRole.HEADLINER, titleDerived = true))
+        }
+
+    // The 2026-12-05 home page carried the night only in the teaser, and only the event page names the support (#6022).
+    @Test
+    fun `bills the support act of a teased concert from the event page's subtitle`() =
+        runTest {
+            val concert = importTeased("2026-12-05-guana-batz", "GUANA BATZ", "Konzert", subtitle = "+LA MAFIA DEL BAILE")
+
+            concert.subtitle shouldBe "+LA MAFIA DEL BAILE"
+            concert.artists shouldContainExactly
+                listOf(
+                    ScrapedArtist("GUANA BATZ", ArtistRole.HEADLINER, titleDerived = true),
+                    ScrapedArtist("LA MAFIA DEL BAILE", ArtistRole.SUPPORT)
+                )
+        }
+
+    @Test
+    fun `bills every support line of a teased concert and no notice under them`() =
+        runTest {
+            val concert =
+                importTeased(
+                    "2026-12-05-guana-batz",
+                    "GUANA BATZ",
+                    "Konzert",
+                    subtitle = "„Back to the Jungle Tour 2026\"<br>Support: The Long Tall Texans<br>+ Bat<br><br>AUSVERKAUFT"
+                )
+
+            concert.artists.map { it.name to it.role } shouldContainExactly
+                listOf(
+                    "GUANA BATZ" to ArtistRole.HEADLINER,
+                    "The Long Tall Texans" to ArtistRole.SUPPORT,
+                    "Bat" to ArtistRole.SUPPORT
+                )
+            concert.statusNote shouldBe "AUSVERKAUFT"
+        }
+
+    @Test
+    fun `bills the headliner alone at a teased concert whose event page subtitle names no support`() =
+        runTest {
+            val concert = importTeased("2026-12-05-guana-batz", "GUANA BATZ", "Konzert", subtitle = "„Back to the Jungle Tour 2026\"")
+
+            concert.artists shouldContainExactly listOf(ScrapedArtist("GUANA BATZ", ArtistRole.HEADLINER, titleDerived = true))
+        }
+
+    @Test
+    fun `bills nobody at a teased party whose event page has a subtitle`() =
+        runTest {
+            val night = importTeased("2026-12-05-dancing-with-myself-", "DANCING WITH MYSELF", "Party", subtitle = "+LA MAFIA DEL BAILE")
+
+            night.eventType shouldBe "PARTY"
+            night.artists.shouldBeEmpty()
         }
 }
