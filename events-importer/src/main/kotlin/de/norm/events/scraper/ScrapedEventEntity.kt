@@ -1,5 +1,6 @@
 package de.norm.events.scraper
 
+import de.norm.events.common.stripMarkupOrNull
 import de.norm.events.event.DescriptionLanguage
 import de.norm.events.event.EventEntity
 import de.norm.events.event.EventStatus
@@ -29,8 +30,8 @@ internal fun ScrapedEvent.buildEventEntity(
     val (doors, start) = orderDoorsBeforeStart(doorsTime, startTime)
     val badgeStatus = statedStatus()
     // A "verlegt" badge sits on both ends of a move; which end this row is, only this boundary knows
-    // (#1551).
-    val notes = listOfNotNull(statusNote, title, subtitle, description, descriptionAlt)
+    // (#1551). A bold date (`auf den **5.12.26**`) would hide the move, so the texts are read plain (#6023).
+    val notes = listOfNotNull(statusNote, title, subtitle, stripMarkupOrNull(description), stripMarkupOrNull(descriptionAlt))
     val relocation = notes.firstNotNullOfOrNull(::parseRelocation)
     // A cancelled badge beside "verlegt auf <later date>" is a move of the date (#4268).
     val (relocatedStatus, relocatedTo) = resolveRelocation(resolveMovedCancellation(badgeStatus, notes, eventDate), relocation, venueSlug)
