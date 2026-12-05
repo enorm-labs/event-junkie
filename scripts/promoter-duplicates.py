@@ -40,17 +40,15 @@ Standard library only, and no key: the BFF is unauthenticated.
 
 import argparse
 import itertools
-import json
 import pathlib
 import re
 import sys
 import unicodedata
 import urllib.error
 import urllib.parse
-import urllib.request
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from admin_api import pages  # noqa: E402
+from admin_api import http_request, pages  # noqa: E402
 
 LOCAL_HOST = "http://localhost:18080"
 ADMIN_HOST = "http://localhost:18081"
@@ -119,9 +117,7 @@ def get_json(host, path, query):
 
 
 def get_url(url):
-    request = urllib.request.Request(url, headers={"Accept": "application/json", "User-Agent": AGENT})
-    with urllib.request.urlopen(request, timeout=30) as response:
-        return json.load(response)
+    return http_request(url, headers={"User-Agent": AGENT})
 
 
 def fetch_promoters(host, path="/api/promoters", query=None):

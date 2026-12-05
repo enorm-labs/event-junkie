@@ -30,7 +30,7 @@ import urllib.error
 import urllib.request
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from admin_api import add_env_argument, importer_for, pages  # noqa: E402
+from admin_api import add_env_argument, http_request, importer_for, pages  # noqa: E402
 
 HERE = pathlib.Path(__file__).resolve().parent
 IMAGES = HERE.parent / "docs/promoters/IMAGES.tsv"
@@ -136,7 +136,7 @@ def main(argv=None):
         return 1
     vi = venue_images()
     try:
-        promoters = fetch_promoters(args.host, lambda url: vi.get_json(url, {"Accept": "application/json"}))
+        promoters = fetch_promoters(args.host, http_request)
     except (urllib.error.URLError, OSError) as error:
         print(f"cannot reach {args.host}: {error}")
         return 1
