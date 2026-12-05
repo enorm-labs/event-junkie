@@ -20,6 +20,10 @@ data class PfefferbergTheaterProduction(
  * states its audience in one line of the text: `Märchen für ALLE – Zutritt ab 4 Jahren`, `Schulvorstellung ab 4
  * Jahren`, `Nur für Erwachsene – Zutritt ab 14 Jahren`. The words decide, not the age: an adults-only comical is
  * `Zutritt ab 12 Jahren`.
+ *
+ * The text stays plain until #6035 lands (#6023). Its prose has real emphasis (`Drehbuch von **Marion Brasch** nach ihrem
+ * gleichnamigen Roman`) beside layout (bold play titles as lines, an italic age notice), but [htmlParagraphText] keeps
+ * markup only with the `keepMarkup` flag of #6035. The audience reader then takes the plain copy.
  */
 class PfefferbergTheaterProductionPageScraper {
     fun scrape(document: Document): PfefferbergTheaterProduction {
