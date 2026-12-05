@@ -55,6 +55,8 @@ import java.time.LocalDate
  * The stable identity is the WordPress post id (`<article id="post-9874">`), used for the
  * `sourceId` and a `#post-<id>` deep-link `sourceUrl` back into the listing.
  *
+ * The text stays plain on purpose (#6023): the shared extractor reads it differently, as its emphasis is CMS Markdown printed as text (`_Mind Yourself_`).
+ *
  * @see FRANNZ_LIMITATIONS for what the venue does not publish.
  * @see FrannzWebsiteImporter for the HTTP fetch orchestrator.
  */
