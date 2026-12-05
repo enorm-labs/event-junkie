@@ -118,4 +118,25 @@ class LidoDetailPageScraperTest {
         sonsOfLegion.statusNote shouldBe "HOCHVERLEGT IN DAS COLUMBIA THEATER. BEREITS GEKAUFTE TICKETS BEHALTEN IHRE GÜLTIGKEIT!"
         sonsOfLegion.toEventEntity(venueId = 1, venueSlug = "lido", eventSourceId = 1).relocatedTo shouldBe "Columbia Theater"
     }
+
+    // The 2027-09-30 event page, read 2026-12-05: the header carries the article's title and subtitle (#6031).
+    @Test
+    fun `bills the acts of a Live line from the header as from the article`() {
+        val url = "https://www.lido-berlin.de/events/2027-09-30-new-waves-day-club-edition"
+        val html =
+            """
+            <html><body><main><header class="event-ticket">
+              <div class="event-ticket__content__title"><a href="/events/2027-09-30-new-waves-day-club-edition">NEW WAVES DAY CLUB EDITION</a></div>
+              <div class="event-ticket__content__subtitle">Live: MOUTH ULCERS + THEN COMES SILENCE + THE DEPTHS</div>
+              <div class="event-ticket__type"><div class="event-ticket__type__label">Concert</div></div>
+            </header></main></body></html>
+            """.trimIndent()
+
+        scraper.scrape(Jsoup.parse(html, url), url)!!.artists shouldContainExactly
+            listOf(
+                ScrapedArtist("MOUTH ULCERS", ArtistRole.HEADLINER),
+                ScrapedArtist("THEN COMES SILENCE", ArtistRole.HEADLINER),
+                ScrapedArtist("THE DEPTHS", ArtistRole.HEADLINER)
+            )
+    }
 }
