@@ -27,6 +27,9 @@ import java.time.LocalTime
  * one ticket button per performance, `Tickets 28.12.2026, 16:00 Uhr`. Only the button is read for
  * the date and time. A button whose text does not hold both is skipped with a warning, and the
  * prose is never searched for a date.
+ *
+ * The prose stays plain on purpose (#6023): its only bold is a whole notice or tagline, as `**Bereits erworbene Tickets
+ * behalten für den neuen Termin ihre Gültigkeit …**`.
  */
 class FriedrichstadtPalastGastspielePageScraper {
     private val logger = KotlinLogging.logger {}
