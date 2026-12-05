@@ -219,8 +219,10 @@ way. Two consequences belong here rather than there:
 column could start a BFF pod before the importer applied the migration, and that pod answered `500` until it did. The
 `schemaVersion` contributor compares the highest successful version in `events.flyway_schema_history` with the
 highest migration the BFF was built with, and keeps the pod un-Ready while the database is behind. The old pods keep
-serving meanwhile, and a database ahead of the build (a rollback) stays Ready. The pod logs `Readiness held` and
-`Readiness released` once each.
+serving meanwhile, and a pod that serves stays Ready when the database moves ahead of it. The pod logs `Readiness held` and
+`Readiness released` once each. **A new pod of a build older than the schema does not start** (#5996): the BFF refuses
+it at startup, and so does the importer's Flyway. So a rollback across a migration stops at the old pods, and the fix is
+a new release (docs/ops/RELEASING.md § When a deploy goes wrong).
 
 The design decision itself is unchanged: **no init container and no Helm hook** ordering the two, because
 a startup dependency has to stay correct forever and Kubernetes already retries. Readiness is what makes

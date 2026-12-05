@@ -14,7 +14,8 @@ private val logger = KotlinLogging.logger {}
 /**
  * Keeps readiness DOWN until the importer has applied every migration this build was compiled
  * against (#3384, ADR-018). Both Deployments roll at once, so without it a new pod serves queries
- * against columns that do not exist yet. A database ahead of the build is UP, so a rollback still serves.
+ * against columns that do not exist yet. A database ahead of the build stays UP here, so a pod that already
+ * serves keeps serving; [SchemaVersionStartupGuard] stops a new pod of an older build from starting (#5996).
  */
 @Component
 class SchemaVersionHealthIndicator(
@@ -30,12 +31,16 @@ class SchemaVersionHealthIndicator(
     // Logged on a change only: the probe runs every ten seconds.
     private val lastBehind = AtomicReference<Boolean?>(null)
 
-    override fun doHealthCheck(builder: Health.Builder): Mono<Health> =
+    /** The highest successful numeric version in the schema history, 0 for an empty one. */
+    fun appliedVersion(): Mono<Int> =
         databaseClient
             .sql(probeSql)
             .map { row -> (row.get("applied", Number::class.java)?.toInt() ?: 0) }
             .one()
             .defaultIfEmpty(0)
+
+    override fun doHealthCheck(builder: Health.Builder): Mono<Health> =
+        appliedVersion()
             .map { applied ->
                 val behind = applied < expectedVersion
                 logTransition(applied, behind)

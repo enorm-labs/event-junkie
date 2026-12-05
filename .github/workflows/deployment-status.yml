@@ -12,6 +12,9 @@
 #
 # A FAILED ROLLOUT GOES RED ONCE (#4499): a red run is the one shape GitHub mails anyone about, and one
 # outage sent 46 failures to a single deployment. Only the first since the last success fails the run.
+#
+# A DOWNGRADE GOES RED ONCE TOO (#5996): a version below one the environment already ran. Nothing in
+# Flux refuses one, and without this run nothing reports it.
 name: Deployment Status
 
 on:
@@ -197,13 +200,56 @@ jobs:
               .filter((status) => status.state === 'success' || status.state === 'failure')
               .sort((a, b) => b.id - a.id)[0]?.state;
 
+            // --- Is this a downgrade? (#5996) -------------------------------------------------------
+            // A version below one this environment already ran. Red once per downgrade: its statuses carry
+            // DOWNGRADE, and a newer status on the higher deployment means the cluster went back up, so a
+            // later downgrade is a new one.
+            //
+            // A higher version counts only while its last outcome is a success. helm-controller sends
+            // `RollbackSucceeded` with the version it rolled back TO, so the remediation of a failed upgrade
+            // arrives as a lower version, and it is not a downgrade.
+            const DOWNGRADE = 'Downgrade from ';
+            const versionKey = (text) => {
+              const match = /^(\d+)\.(\d+)\.(\d+)(?:-snapshot\.(\d{14})\.g[0-9a-f]{7})?$/.exec(text.split('+')[0]);
+              // A release ranks above every snapshot of its own version, as SemVer orders them.
+              return match && [Number(match[1]), Number(match[2]), Number(match[3]), match[4] ? 0 : 1, Number(match[4] ?? 0)];
+            };
+            const compareKeys = (a, b) => a.reduce((result, part, index) => result || part - b[index], 0);
+            const current = versionKey(version);
+            const recent = await github.rest.repos.listDeployments({ ...context.repo, environment, per_page: 100 });
+            const candidates = recent.data
+              .filter((deployment) => deployment.id !== deploymentId && typeof deployment.payload?.revision === 'string')
+              .map((deployment) => ({ deployment, revision: deployment.payload.revision, key: versionKey(deployment.payload.revision) }))
+              .filter((candidate) => candidate.key && compareKeys(candidate.key, current) > 0)
+              .sort((a, b) => compareKeys(b.key, a.key));
+            let downgradeFrom = null;
+            let downgradeLabel = null;
+            let downgradeIsNew = false;
+            for (const higher of candidates) {
+              const higherStatuses = await github.paginate(github.rest.repos.listDeploymentStatuses, {
+                ...context.repo, deployment_id: higher.deployment.id, per_page: 100,
+              });
+              const higherOutcome = higherStatuses
+                .filter((status) => status.state === 'success' || status.state === 'failure')
+                .sort((a, b) => b.id - a.id)[0]?.state;
+              if (higherOutcome !== 'success') continue;
+              downgradeFrom = higher.revision.split('+')[0];
+              // Without a snapshot's timestamp: the description has 140 characters, and the commit names the build.
+              downgradeLabel = downgradeFrom.replace(/-snapshot\.\d{14}\./, '-snapshot.');
+              const higherLatest = Math.max(0, ...higherStatuses.map((status) => status.id));
+              downgradeIsNew = !statuses.some(
+                (status) => status.id > higherLatest && (status.description ?? '').startsWith(DOWNGRADE));
+              core.warning(`${environment} runs ${version}, below ${downgradeFrom}, which it ran before.`);
+              break;
+            }
+
             await github.rest.repos.createDeploymentStatus({
               ...context.repo,
               deployment_id: deploymentId,
               state,
               environment,
               // 140 characters is the API's limit; a Flux message can exceed it and the call is rejected, not truncated.
-              description: `${reason}: ${event.message ?? ''}`.slice(0, 140),
+              description: `${downgradeLabel ? `${DOWNGRADE}${downgradeLabel}: ` : ''}${reason}: ${event.message ?? ''}`.slice(0, 140),
               log_url: `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`,
               // Omitted rather than null when there is no public address: an explicit empty string means "clear the
               // link", the same result by a route that reads like an accident.
@@ -235,7 +281,11 @@ jobs:
 
             // Last, so the failure is on the timeline before the run goes red. By the suffix rule above a
             // later success ends the streak, so a failure after it mails again.
-            if (state === 'failure' && lastOutcome !== 'failure') {
+            if (downgradeFrom && downgradeIsNew) {
+              core.setFailed(
+                `${environment} went down from ${downgradeFrom} to ${version}. Read which tag the OCIRepository ` +
+                `resolved: docs/ops/RELEASING.md § A downgrade. Later events of this downgrade stay green.`);
+            } else if (state === 'failure' && lastOutcome !== 'failure') {
               core.setFailed(`${environment}: ${reason}: ${event.message ?? ''}`);
             } else if (state === 'failure') {
               core.info(`${environment} at ${sha.slice(0, 7)} was already failing; this run stays green.`);
