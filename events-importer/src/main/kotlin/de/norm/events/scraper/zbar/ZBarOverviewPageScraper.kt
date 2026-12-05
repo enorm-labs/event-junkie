@@ -1,5 +1,6 @@
 package de.norm.events.scraper.zbar
 
+import de.norm.events.common.stripMarkupOrNull
 import de.norm.events.event.ArtistRole
 import de.norm.events.event.EventStatus
 import de.norm.events.event.EventType
@@ -14,6 +15,7 @@ import de.norm.events.scraper.parseClock
 import de.norm.events.scraper.parseEventStatus
 import de.norm.events.scraper.parseListing
 import de.norm.events.scraper.selectFirstOrSelf
+import de.norm.events.scraper.writeMarkup
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
@@ -38,8 +40,13 @@ import java.time.LocalTime
  * A title that ends `w/ <name>` bills that comedian ([performerIn]); every other night names its acts only in prose.
  * A struck (`<s>`) date beside `CANCELLED!`, `ABGESAGT` or `FÄLLT AUS` is a cancelled night; a date on the same line that is
  * not struck stays scheduled ([cancelledDays], #5084).
+ *
+ * The description keeps its bold and italic (#6023): a host bolds an act's name in the prose (`🎤 **MITTE BITTE** ist ein neues
+ * … Comedy Open Mic`) and sets a slam's blurb in italic. The free-entry check reads the plain copy.
  */
-class ZBarOverviewPageScraper {
+class ZBarOverviewPageScraper(
+    private val keepMarkup: Boolean = true
+) {
     private val logger = KotlinLogging.logger {}
 
     fun scrape(
@@ -75,9 +82,10 @@ class ZBarOverviewPageScraper {
         val description =
             blocks
                 .filter { it.isProse() }
-                .map { it.text() }
+                .map { if (keepMarkup) it.markedText() else it.text() }
                 .joinToString("\n\n")
                 .blankToNull()
+        val plainDescription = stripMarkupOrNull(description)
         val start = CLOCK.find(line)?.destructured?.let { (clock, meridiem) -> eveningClock(clock, meridiem) }
         val cancelled = cancelledDays(dateLine)
         return dates.map { date ->
@@ -91,7 +99,7 @@ class ZBarOverviewPageScraper {
                 sourceUrl = sourceUrl,
                 sourceId = EventSource.Z_BAR.dateTitleId(date, title),
                 ticketUrl = ticketUrl,
-                free = detectFree(priceNote = description),
+                free = detectFree(priceNote = plainDescription),
                 status = if ((date.dayOfMonth to date.monthValue) in cancelled) EventStatus.CANCELLED.name else EventStatus.SCHEDULED.name,
                 promoters = blocks.firstNotNullOfOrNull(::promotersIn).orEmpty(),
                 artists = performerIn(title)
@@ -205,6 +213,9 @@ private fun eveningClock(
 }
 
 private const val NOON = 12
+
+/** The element's text with its bold and italic. */
+private fun Element.markedText(): String = clone().also { it.writeMarkup() }.text()
 
 /** The day and month of each struck date on [dateLine], when the rest of the line says the night is off. */
 private fun cancelledDays(dateLine: Element): Set<Pair<Int, Int>> {

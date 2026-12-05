@@ -1,5 +1,6 @@
 package de.norm.events.scraper.zbar
 
+import de.norm.events.common.stripMarkupOrNull
 import de.norm.events.event.ArtistRole
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.fixtureDocument
@@ -237,6 +238,28 @@ class ZBarOverviewPageScraperTest {
 
         scraper.scrape(page(line, "<h6>Lesebühne</h6>"), baseUrl).map { it.status }.distinct() shouldContainExactly listOf("SCHEDULED")
     }
+
+    // A host bolds an act's name in the prose and sets a slam's blurb in italic (#6023).
+    @Test
+    fun `keeps the bold and italic of the description`() {
+        val descriptions = events.mapNotNull { it.description }
+
+        descriptions.any { "🎤 **MITTE BITTE** ist ein neues deutschsprachiges Comedy Open Mic" in it } shouldBe true
+        descriptions.any { "_Poetry Slam hat ein neues Zuhause unterm Dach der Z-Bar._" in it } shouldBe true
+    }
+
+    // Every night of both pages strips to the description stored before #6023, whitespace aside.
+    @Test
+    fun `strips the markup to the plain description stored before`() {
+        listOf("zbar-overview.html", "zbar-overview-cancelled.html").forEach { fixture ->
+            val document = fixtureDocument("zbar/$fixture", baseUrl)
+            val plain = ZBarOverviewPageScraper(keepMarkup = false).scrape(document, baseUrl).map { it.description?.collapsed() }
+
+            scraper.scrape(document, baseUrl).map { stripMarkupOrNull(it.description)?.collapsed() } shouldBe plain
+        }
+    }
+
+    private fun String.collapsed() = replace(Regex("""\s+"""), " ").trim()
 
     @Test
     fun `scrape returns no events for an empty page`() {
