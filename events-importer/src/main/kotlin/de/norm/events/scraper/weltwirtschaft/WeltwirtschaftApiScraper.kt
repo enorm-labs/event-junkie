@@ -1,5 +1,6 @@
 package de.norm.events.scraper.weltwirtschaft
 
+import de.norm.events.common.stripMarkupOrNull
 import de.norm.events.event.ArtistRole
 import de.norm.events.event.EventType
 import de.norm.events.scraper.EventSource
@@ -40,6 +41,8 @@ import java.time.temporal.ChronoUnit
  * - **A `<br>` splits the title** into title and subtitle. An all-day DJ night prints its start there (`ab 22:00`).
  * - **The DJs stand in the title** (`DJs Snow & Soundstream`, `DJ Set | Mo Lateef`). The resident is named only in the prose.
  * - **The image and the ticket link sit in the description**: the featured image is empty on every event.
+ * - **The description keeps its headings, bold and italic** (#5983). A DJ night opens with a headline and a lead line
+ *   (`Rundlauf unter Lametta`), and the venue bolds a call to reserve. The clock and the closure rules read the plain copy.
  */
 class WeltwirtschaftApiScraper {
     private val logger = KotlinLogging.logger {}
@@ -57,9 +60,9 @@ class WeltwirtschaftApiScraper {
         val lines = cleanedLines.mapNotNull { it.text.blankToNull() }
         val title = lines.firstOrNull() ?: return null
         val subtitle = lines.drop(1).joinToString(" – ").blankToNull()
-        val description = event.tecDescription()
-        // The flat text, as before the stored description kept its lines (#4778).
-        val flat = description?.replace('\n', ' ')
+        val description = event.tecDescription(keepMarkup = true)
+        // The flat plain text, as before the stored description kept its lines (#4778) and its markup (#5983).
+        val flat = stripMarkupOrNull(description)?.replace('\n', ' ')
         val clock = if (allDay) labelledClock(lines.joinToString(" "), FROM) ?: labelledClock(flat, FROM) else start.toLocalTime()
         (closure(event, slug, rawTitle, flat) ?: notANight(start, end, allDay, clock))?.let { reason ->
             logger.debug { "Skipping Weltwirtschaft entry '$slug': $reason" }

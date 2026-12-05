@@ -1,13 +1,18 @@
 package de.norm.events.scraper.cosmiccomedy
 
+import de.norm.events.common.stripMarkupOrNull
 import de.norm.events.event.EventType
+import de.norm.events.scraper.SCRAPER_JSON
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.TecPage
 import de.norm.events.scraper.UNRESOLVED_EVENT_DATE
 import de.norm.events.scraper.fixtureText
+import de.norm.events.scraper.tecDescription
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldHaveSize
+import io.kotest.matchers.ints.shouldBeGreaterThan
 import io.kotest.matchers.nulls.shouldBeNull
+import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldStartWith
@@ -280,6 +285,27 @@ class CosmicComedyApiScraperTest {
         val empty = scraper.scrapePage("""{"total":0,"total_pages":0}""")
         empty.events.shouldBeEmpty()
         empty.nextPageUrl.shouldBeNull()
+    }
+
+    // The club bolds the neighbourhood, the format and the door time (#5983).
+    @Test
+    fun `keeps the bold of a description`() {
+        val showcase = event("cosmic_comedy:comedy-pizza-and-shots-showcase-friday-24").description.shouldNotBeNull()
+        showcase shouldContain "**Berlin – Prenzlauer Berg**"
+        showcase shouldContain "**Doors open at 7 PM**"
+    }
+
+    // Every reader takes the plain copy, so each event of the fixtures reads the words it read before #5983.
+    @Test
+    fun `strips the markup to the plain text the readers read before`() {
+        val events =
+            listOf(
+                "cosmiccomedy/cosmiccomedy-events-page1.json",
+                "cosmiccomedy/cosmiccomedy-events-page2.json",
+                "cosmiccomedy/cosmiccomedy-events-showcase-special.json"
+            ).flatMap { SCRAPER_JSON.readTree(fixtureText(it)).path("events").toList() }
+        events.mapNotNull { it.tecDescription(keepMarkup = true) }.count { "**" in it } shouldBeGreaterThan 40
+        events.forEach { stripMarkupOrNull(it.tecDescription(keepMarkup = true)) shouldBe it.tecDescription() }
     }
 }
 

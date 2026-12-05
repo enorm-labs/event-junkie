@@ -1,14 +1,19 @@
 package de.norm.events.scraper.weltwirtschaft
 
+import de.norm.events.common.stripMarkupOrNull
 import de.norm.events.event.ArtistRole
 import de.norm.events.event.EventType
+import de.norm.events.scraper.SCRAPER_JSON
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.fixtureText
+import de.norm.events.scraper.tecDescription
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.collections.shouldNotContain
+import io.kotest.matchers.ints.shouldBeGreaterThan
 import io.kotest.matchers.nulls.shouldBeNull
+import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import org.junit.jupiter.api.Test
@@ -96,5 +101,33 @@ class WeltwirtschaftApiScraperTest {
         val dinner = event("noche-mexicana")
         dinner.eventType shouldBe EventType.OTHER.name
         dinner.typeIsFallback shouldBe true
+    }
+
+    // A DJ night opens with a headline and a lead line set as headings (#5983).
+    @Test
+    fun `keeps the headings and the bold of a description`() {
+        event("dance-the-oyster-into-the-summer").description.shouldNotBeNull() shouldContain "**Tischreservierungen sind ab 19:00 Uhr möglich.**"
+        val night =
+            scraper
+                .scrapePage(
+                    """{"events":[{"slug":"merry-go-round","url":"https://weltwirtschaft.berlin/event/merry-go-round/",""" +
+                        """"start_date":"2026-12-11 19:30:00","end_date":"2026-12-11 23:00:00","all_day":false,""" +
+                        """"title":"Merry Go Round","description":"<h2>Rundlauf unter Lametta</h2>""" +
+                        """<h5>DJ, Rundlauf und Steinofenpizza. Eintritt frei.</h5><p>Ab 19:30 Uhr legt der DJ auf.</p>"}]}"""
+                ).events
+                .single()
+        night.description shouldBe "## Rundlauf unter Lametta\n\n## DJ, Rundlauf und Steinofenpizza. Eintritt frei.\n\nAb 19:30 Uhr legt der DJ auf."
+    }
+
+    // Every reader takes the plain copy, so each event of the fixtures reads the words it read before #5983.
+    @Test
+    fun `strips the markup to the plain text the readers read before`() {
+        val events =
+            listOf(
+                "weltwirtschaft/weltwirtschaft-events.json",
+                "weltwirtschaft/weltwirtschaft-events-2026.json"
+            ).flatMap { SCRAPER_JSON.readTree(fixtureText(it)).path("events").toList() }
+        events.mapNotNull { it.tecDescription(keepMarkup = true) }.count { "**" in it } shouldBeGreaterThan 5
+        events.forEach { stripMarkupOrNull(it.tecDescription(keepMarkup = true)) shouldBe it.tecDescription() }
     }
 }

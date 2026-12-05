@@ -16,17 +16,16 @@ import org.jsoup.nodes.TextNode
 internal fun Element.writeMarkup() {
     selectWithSelf(HEADINGS).filter { it.isMarkable() }.forEach { heading ->
         heading.select(EMPHASIS).forEach { it.unwrap() }
-        heading.trimEdges()
-        heading.prependChild(TextNode(DescriptionMarkup.HEADING))
+        heading.trimEdges()?.let { (first, _) -> heading.childHolding(first).before(TextNode(DescriptionMarkup.HEADING)) }
     }
     select(":scope :is($EMPHASIS)").forEach { element ->
         val marker = if (element.normalName() in BOLD_TAGS) DescriptionMarkup.BOLD else DescriptionMarkup.ITALIC
         if (element.isInsideSame(marker) || !element.isMarkable() || !element.isAtWordEdge()) return@forEach
-        element.trimEdges()
+        val (first, last) = element.trimEdges() ?: return@forEach
         val content = element.text()
         if (content.startsWith(marker.first()) || content.endsWith(marker.last())) return@forEach
-        element.prependChild(TextNode(marker))
-        element.appendChild(TextNode(marker))
+        element.childHolding(first).before(TextNode(marker))
+        element.childHolding(last).after(TextNode(marker))
     }
 }
 
@@ -47,6 +46,9 @@ private fun Element.isAtWordEdge(): Boolean {
     return listOfNotNull(before, after).none { it.isLetterOrDigit() }
 }
 
+/** The child of this element that is or holds [node]: a marker beside it stays outside a nested emphasis, and after a leading image. */
+private fun Element.childHolding(node: Node): Node = generateSequence(node) { it.parent() }.first { it.parent() === this }
+
 private fun textOf(node: Node): String =
     when (node) {
         is TextNode -> node.wholeText
@@ -56,11 +58,12 @@ private fun textOf(node: Node): String =
 
 /**
  * Moves the whitespace at either edge of this element outside it, so `<b> Name </b>` reads ` **Name** `. A blank
- * text node at the edge counts too, as in `<b><a>Name</a> </b>`.
+ * text node at the edge counts too, as in `<b><a>Name</a> </b>`. Returns the first and the last text node with words, which
+ * the markers go beside: an image before the text writes a space of its own, so `<b><img>Name</b>` would read `** Name**`.
  */
-private fun Element.trimEdges() {
+private fun Element.trimEdges(): Pair<TextNode, TextNode>? {
     val texts = buildList { traverse { node, _ -> if (node is TextNode) add(node) } }
-    val first = texts.firstOrNull { it.wholeText.isNotBlank() } ?: return
+    val first = texts.firstOrNull { it.wholeText.isNotBlank() } ?: return null
     val last = texts.last { it.wholeText.isNotBlank() }
     val own = wholeText()
     texts.takeWhile { it !== first }.forEach { it.text("") }
@@ -69,6 +72,7 @@ private fun Element.trimEdges() {
     if (own.last().isWhitespace()) after(TextNode(" "))
     first.text(first.wholeText.trimStart())
     last.text(last.wholeText.trimEnd())
+    return first to last
 }
 
 private val HEADING_TAGS = setOf("h2", "h3", "h4", "h5")
