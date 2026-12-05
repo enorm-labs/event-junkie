@@ -138,6 +138,11 @@ class ZitadelleDetailPageScraperTest {
     }
 
     @Test
+    fun `keeps the prose's bold act names in the description (#5983)`() {
+        fallOutBoy.description!! shouldContain "\n\n**A Day To Remember** und **Neck Deep** werden bei allen Terminen"
+    }
+
+    @Test
     fun `splits a support line on and as well as on plus`() {
         // "+ Donavon Frankenreiter and G. Love"
         billing(jackJohnson) shouldBe

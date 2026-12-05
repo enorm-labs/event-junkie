@@ -7,6 +7,7 @@ import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldNotContain
 import io.kotest.matchers.string.shouldStartWith
 import org.jsoup.Jsoup
@@ -88,6 +89,20 @@ class VelomaxDetailPageScraperTest {
         show.startTime.shouldNotBeNull()
         // The button's href is a bare host, with no scheme.
         show.ticketUrl shouldBe "https://dienervigen.myticket.de"
+    }
+
+    @Test
+    fun `keeps the page's heading and italic in the description (#5983)`() {
+        val nimo =
+            scrape(
+                "velomax-detail-statement.html",
+                "https://www.velodrom.de/events/event/nimo-velodrom-2026-12-11",
+                VelomaxHall.VELODROM
+            ).shouldNotBeNull()
+        val description = nimo.description.shouldNotBeNull()
+
+        description shouldStartWith "## Statement von Nimo:\n\n_Liebe Fans,_\n\n_ich muss euch heute leider mitteilen,"
+        description shouldContain "_**Alle bereits gekauften Tickets behalten ihre Gültigkeit.** Sobald"
     }
 
     @Test

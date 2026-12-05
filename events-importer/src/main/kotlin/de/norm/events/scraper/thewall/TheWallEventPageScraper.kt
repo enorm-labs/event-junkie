@@ -15,7 +15,7 @@ import org.jsoup.nodes.Element
 class TheWallEventPageScraper {
     fun page(document: Document): TheWallEventPage? =
         document.selectFirst(DESCRIPTION)?.let { body ->
-            body.descriptionText()?.let { TheWallEventPage(it, comedians(body)) }
+            body.descriptionText(keepMarkup = true)?.let { TheWallEventPage(it, comedians(body)) }
         }
 
     fun description(document: Document): String? = page(document)?.description
