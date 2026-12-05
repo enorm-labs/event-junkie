@@ -64,7 +64,7 @@ import urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import seed_venues  # noqa: E402  (the shared reader, beside this script)
-from admin_api import pages  # noqa: E402
+from admin_api import http_request, pages  # noqa: E402
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SEED_DIR = os.path.join(REPO, "http", "importer", "seed", "venues")
@@ -174,13 +174,7 @@ def venues_from_host(host):
 
     The count is checked against the total the listing reports (#810), so reading part of the table
     fails here rather than producing a geocode run that quietly covers a fraction of the venues."""
-    return pages(get_json, f"{host}/api/admin/venues?sort=name,asc", max_pages=MAX_PAGES)
-
-
-def get_json(url):
-    req = urllib.request.Request(url, headers={"Accept": "application/json"})
-    with urllib.request.urlopen(req, timeout=30) as r:
-        return json.loads(r.read().decode() or "{}")
+    return pages(http_request, f"{host}/api/admin/venues?sort=name,asc", max_pages=MAX_PAGES)
 
 
 def query_for(venue):

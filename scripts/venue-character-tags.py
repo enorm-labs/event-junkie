@@ -20,14 +20,13 @@ Standard library only.
 
 import argparse
 import csv
-import json
 import pathlib
 import sys
 import urllib.error
-import urllib.request
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from admin_api import add_env_argument, importer_for, pages  # noqa: E402
+from admin_api import http_request as request  # noqa: E402
 
 PROPOSED = "docs/venue-character-tags/PROPOSED.tsv"
 TAGS = (
@@ -77,16 +76,6 @@ def plan(rows, venue_ids, current):
         else:
             writes.append((venue_id, row))
     return writes, unchanged, unmatched
-
-
-def request(url, method="GET", body=None):
-    data = json.dumps(body).encode() if body is not None else None
-    req = urllib.request.Request(url, data=data, method=method)
-    req.add_header("Accept", "application/json")
-    if data:
-        req.add_header("Content-Type", "application/json")
-    with urllib.request.urlopen(req, timeout=30) as r:
-        return json.loads(r.read().decode() or "null")
 
 
 def fetch_all_venues(host):

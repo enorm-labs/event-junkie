@@ -18,14 +18,12 @@ because a search already found nothing or only a doubtful site.
 
 import argparse
 import csv
-import json
 import pathlib
 import sys
 import urllib.error
-import urllib.request
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from admin_api import pages  # noqa: E402
+from admin_api import http_request, pages  # noqa: E402
 
 USER_AGENT = "event-junkie-spike/0.1 ( https://github.com/enorm-labs/event-junkie )"
 REVIEWED = "docs/promoters/REVIEWED.tsv"
@@ -38,9 +36,7 @@ NO_DESCRIPTION_KINDS = {"junk", "artist", "party", "unverified"}
 
 
 def get_json(url):
-    request = urllib.request.Request(url, headers={"Accept": "application/json", "User-Agent": USER_AGENT})
-    with urllib.request.urlopen(request, timeout=30) as response:
-        return json.load(response)
+    return http_request(url, headers={"User-Agent": USER_AGENT})
 
 
 def every_page(url):
