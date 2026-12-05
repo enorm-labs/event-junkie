@@ -1,5 +1,6 @@
 package de.norm.events.scraper.silentgreen
 
+import de.norm.events.common.stripMarkupOrNull
 import de.norm.events.event.EventType
 import de.norm.events.scraper.GERMAN_DECIMAL
 import de.norm.events.scraper.HH_MM_LENGTH
@@ -8,6 +9,7 @@ import de.norm.events.scraper.PADDED_GERMAN_DATE
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.dateOrNull
+import de.norm.events.scraper.descriptionText
 import de.norm.events.scraper.endOn
 import de.norm.events.scraper.euroAmounts
 import de.norm.events.scraper.hasFreeEntryPhrase
@@ -43,6 +45,9 @@ import java.time.LocalTime
  * after the month, so it does not match: it is one screening, not the opening.
  * The same bold block may name the price (`Tickets: 10€ vor Ort`), which [ticketPrice] reads. A festival's bold
  * `Line-up:` label opens a paragraph of one act per line, which [lineupBlock] reads.
+ *
+ * The blurb keeps its bold and italic (#6023): the venue bolds each act over its bio and sets a work in italic (`_LOST IN FINITY_`).
+ * A paragraph stays one line, and the blurb's readers take [stripMarkupOrNull] of it, so they read the lines they read before.
  *
  * @see SilentGreenWebsiteImporter for the HTTP fetch orchestrator.
  */
@@ -227,14 +232,15 @@ class SilentGreenDetailPageScraper {
     fun description(document: Document): String? =
         document
             .select(BODY_TEXT_SELECTOR)
-            .map { it.text().trim() }
-            .filter { it.isNotBlank() && silentGreenPresenters(it).isEmpty() && !ENGLISH_CREDIT_LINE.matches(it) }
+            .filter { paragraph -> paragraph.text().trim().let { it.isNotBlank() && silentGreenPresenters(it).isEmpty() && !ENGLISH_CREDIT_LINE.matches(it) } }
+            .mapNotNull { paragraph -> paragraph.descriptionText(keepMarkup = true)?.replace(LINE_BREAKS, " ") }
             .joinToString("\n")
             .takeIf { it.isNotBlank() }
 
     private companion object {
         val LINEUP_LABEL = Regex("""$LINE_UP_WORD:?""", RegexOption.IGNORE_CASE)
         val WHITESPACE_RUN = Regex("""\s+""")
+        val LINE_BREAKS = Regex("""\s*\n\s*""")
         val BIO_NAME_LENGTH = 2..60
 
         /** The detail article's prose, scoped so the page's navigation and footer stay out. */
@@ -423,7 +429,7 @@ data class SilentGreenEventDetails(
      */
     private fun performersOr(event: ScrapedEvent): List<ScrapedArtist> {
         if (lineup.isNotEmpty() && event.eventType in LINEUP_TYPES) return lineup.map { ScrapedArtist(name = it) }
-        val blurb = event.description ?: description
+        val blurb = stripMarkupOrNull(event.description ?: description)
         if (event.eventType in NAMED_GUEST_TYPES) return silentGreenPerformers(blurb).ifEmpty { event.artists }
         if (event.eventType != EventType.CONCERT.name) return event.artists
         return silentGreenPerformers(blurb)
@@ -445,7 +451,7 @@ data class SilentGreenEventDetails(
      * for one free screening.
      */
     private fun isFree(event: ScrapedEvent): Boolean {
-        val blurb = event.description ?: description
+        val blurb = stripMarkupOrNull(event.description ?: description)
         return event.free || (event.ticketUrl == null && hasFreeEntryPhrase(blurb) && euroAmounts(blurb).isEmpty())
     }
 
