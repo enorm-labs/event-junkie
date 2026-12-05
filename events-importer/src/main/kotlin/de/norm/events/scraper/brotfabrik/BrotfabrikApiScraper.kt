@@ -31,6 +31,9 @@ import java.net.URI
  * Those are marked `for-children` (EVENT_SCOPE.md §3.5); `ab 13 Jahren` stays unmarked.
  * - **A run's dates share one `slug`**, so the key is the URL path, which carries the date of each (`trotzdem/2026-10-19`).
  * - **Every event ends two hours after it starts**, the plugin's default, so the end is not read.
+ * - **The description stays plain text on purpose** (#5983). Its bold marks the date line every page opens with
+ * (`30.11. – 3.12. | 10 Uhr | 3 – 8 Jahre / Dauer ca. 40 Min.`) and the credit labels (`Regie:`, `Ausstattung:`),
+ * which the event page already shows or needs no emphasis for.
  */
 class BrotfabrikApiScraper {
     private val logger = KotlinLogging.logger {}
