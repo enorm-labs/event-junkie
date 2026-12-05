@@ -29,6 +29,9 @@ import java.time.Clock
  * fills the subtitle gap and stands in entirely when the fetch fails, via
  * [AlteKantineWebsiteImporter.fillGapsFromOverview].
  *
+ * The blurb stays plain on purpose (#6023): its only bold is whole notice lines, as
+ * `**Aufgrund der großen Nachfrage empfehlen wir euch Tische zu reservieren.**`.
+ *
  * @see AlteKantineOverviewPageScraper for overview parsing (discovery, date, fallback).
  * @see AlteKantineWebsiteImporter for the HTTP fetch orchestrator.
  * @see <a href="https://alte-kantine.eu/?p=12371">Example detail page</a>
