@@ -546,7 +546,8 @@ events per festival, and `GET /api/admin/events?festivalId=` lists them.
 
 `FestivalLinker` also links an event when the festival's `match_terms` find it. A term must occur as a whole word in the
 title, and case is ignored. The days of the event must meet the days of the festival. The linker runs after each
-successful import, for the events of that source. It also runs after each festival save, for all events. It links only an
+successful import, for the events of that source. It runs after each admin save of an event, for that event. It also runs
+after each festival save, for all events. It links only an
 event that has no festival, so a manual link stays. An import never clears a link. When an operator clears the link of an
 event that still matches, the next pass links it again. To keep such an event out, change the terms. When two festivals
 match one event, the festival with the lower `id` wins. A term holds only letters, digits, spaces, `&`, `'` and `-`, so
