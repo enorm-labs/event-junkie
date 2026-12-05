@@ -40,11 +40,9 @@ Standard library only, and no key: the admin API is unauthenticated inside the c
 import argparse
 import csv
 import datetime
-import json
 import pathlib
 import sys
 import urllib.error
-import urllib.request
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from admin_api import add_env_argument, http_request, importer_for, pages  # noqa: E402
@@ -62,14 +60,7 @@ def fetch_promoters(host):
 
 
 def put_promoter(host, promoter_id, body):
-    request = urllib.request.Request(
-        f"{host}/api/admin/promoters/{promoter_id}",
-        data=json.dumps(body).encode(),
-        headers={"Content-Type": "application/json"},
-        method="PUT",
-    )
-    with urllib.request.urlopen(request, timeout=30) as response:
-        return response.status
+    return http_request(f"{host}/api/admin/promoters/{promoter_id}", method="PUT", body=body)
 
 
 def read_reviewed(only=None):

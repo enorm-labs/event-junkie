@@ -22,12 +22,10 @@ The PUT carries every other field of the promoter back as the admin API returned
 import argparse
 import csv
 import importlib.util
-import json
 import pathlib
 import re
 import sys
 import urllib.error
-import urllib.request
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from admin_api import add_env_argument, http_request, importer_for, pages  # noqa: E402
@@ -111,14 +109,7 @@ def plan_one(row, promoter, vi):
 
 
 def put_promoter(host, promoter_id, body):
-    request = urllib.request.Request(
-        f"{host}/api/admin/promoters/{promoter_id}",
-        data=json.dumps(body).encode(),
-        headers={"Content-Type": "application/json"},
-        method="PUT",
-    )
-    with urllib.request.urlopen(request, timeout=30) as response:
-        return response.status
+    return http_request(f"{host}/api/admin/promoters/{promoter_id}", method="PUT", body=body)
 
 
 def main(argv=None):
