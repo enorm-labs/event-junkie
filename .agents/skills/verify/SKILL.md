@@ -133,6 +133,17 @@ histories) and `scripts/version-test.sh` (snapshot versions still order — a ve
 | an added migration under `events-importer/.../db/migration/`                                            | `uvx --from squawk-cli==<SQUAWK_VERSION> squawk <added files>`; the pin is in `validate-migrations.yml`                                 |
 | any `.md`, `lychee.toml`                                                                                | lychee at `LYCHEE_VERSION` (`validate-links.yml`), from its Docker image, `--offline` over `git ls-files '*.md'`                        |
 | `events-admin/`                                                                                         | the frontend block from `events-admin/`, without e2e: there is no admin e2e suite                                                       |
+| `.github/workflows/`, `zizmor.yml`, `.github/actionlint.yaml`                                           | actionlint and zizmor at the versions in `validate-workflows.yml`, from their Docker images — the block below                           |
+
+```bash
+ACTIONLINT="rhysd/actionlint:$(sed -n 's/^  ACTIONLINT_VERSION: //p' .github/workflows/validate-workflows.yml)"
+ZIZMOR="ghcr.io/zizmorcore/zizmor:$(sed -n 's/^  ZIZMOR_VERSION: //p' .github/workflows/validate-workflows.yml)"
+docker run --rm -v "$PWD:/repo" -w /repo "$ACTIONLINT" -ignore 'shellcheck reported issue'
+docker run --rm -v "$PWD:/src" -w /src "$ZIZMOR" --config zizmor.yml --min-severity medium --format plain .github/workflows/
+```
+
+These are CI's two commands with CI's flags (#6015). **Quote zizmor's last line in the report.** It counts what the run audited, and a checkout that
+Docker cannot mount passes on an empty directory. The comparison of those counts with `scripts/scan-coverage-baseline.txt` runs in CI only.
 
 ## How to run the skill
 
@@ -149,6 +160,7 @@ histories) and `scripts/version-test.sh` (snapshot versions still order — a ve
     Markdown: format ✓  ste-lint ✓                        (omit when no .md moved)
     Infra:    fmt ✓  validate ×3 ✓  shellcheck ✓  user_data ✓   (omit when infra/ untouched)
     Chart:    plugins ✓  lint ×2 ✓  unittest ✓  assertions ✓  uid ✓  schema ✓   (omit when deploy/ untouched)
+    Workflows: actionlint ✓  zizmor ✓                     (omit when no workflow moved)
     ```
 
     On failure, ✗ on the failing step, the rest skipped, the first useful error line below.
