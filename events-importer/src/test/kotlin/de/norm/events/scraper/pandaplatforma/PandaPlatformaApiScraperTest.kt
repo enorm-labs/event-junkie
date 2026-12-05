@@ -1,13 +1,21 @@
 package de.norm.events.scraper.pandaplatforma
 
+import de.norm.events.common.stripMarkup
+import de.norm.events.common.stripMarkupOrNull
+import de.norm.events.scraper.BilingualDescription
+import de.norm.events.scraper.SCRAPER_JSON
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.fixtureText
+import de.norm.events.scraper.splitBilingualDescription
+import de.norm.events.scraper.tecDescription
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.collections.shouldHaveSize
+import io.kotest.matchers.ints.shouldBeGreaterThan
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldNotContain
 import io.kotest.matchers.string.shouldStartWith
 import org.junit.jupiter.api.Test
@@ -183,9 +191,9 @@ class PandaPlatformaApiScraperTest {
     fun `stores the German half as the description and the English half as the venue's own second language`() {
         val sine = event("god-is-a-perfect-sine-d-arcangelo").toEventEntity(venueId = 1L, venueSlug = "panda-platforma", eventSourceId = 1L)
 
-        sine.description.shouldNotBeNull() shouldStartWith "God Is A Perfect Sine – das Duo"
+        sine.description.shouldNotBeNull() shouldStartWith "**God Is A Perfect Sine** – das Duo"
         sine.description.shouldNotBeNull() shouldNotContain "[EN]"
-        sine.descriptionAlt.shouldNotBeNull() shouldStartWith "God Is A Perfect Sine — the duo"
+        sine.descriptionAlt.shouldNotBeNull() shouldStartWith "**God Is A Perfect Sine** — the duo"
         sine.descriptionAltLanguage shouldBe "en"
     }
 
@@ -214,6 +222,33 @@ class PandaPlatformaApiScraperTest {
             pricePresale.shouldBeNull()
             priceNote shouldBe "€0 – €10"
             free shouldBe false
+        }
+    }
+
+    // The bold names the players of a credit list (#5983).
+    @Test
+    fun `keeps the bold of a credit list`() {
+        val ursonate = event("pandajazz-die-ursonate").description.shouldNotBeNull()
+        ursonate shouldContain "**Nikolaus Neuser**"
+        ursonate shouldContain "**Silke Eberhard**"
+    }
+
+    // No reader takes the description, so this proves only that the words stay: both sides are stripped, because
+    // the venue types its own `_afar and atide_` and `*…*`, which the plain text kept and the marked text now formats.
+    @Test
+    fun `keeps every word of a description beside its markup`() {
+        val events =
+            listOf(
+                "pandaplatforma/pandaplatforma-events.json"
+            ).flatMap { SCRAPER_JSON.readTree(fixtureText(it)).path("events").toList() }
+        events.mapNotNull { it.tecDescription(keepMarkup = true) }.count { "**" in it } shouldBeGreaterThan 10
+        events.forEach { stripMarkupOrNull(it.tecDescription(keepMarkup = true)) shouldBe stripMarkupOrNull(it.tecDescription()) }
+        // A bold `[EN]` still cuts the German half from the English one.
+        events.forEach { node ->
+            val marked = splitBilingualDescription(node.tecDescription(keepMarkup = true))
+            val plain = splitBilingualDescription(node.tecDescription())
+            marked?.let { BilingualDescription(stripMarkup(it.original), stripMarkup(it.alt)) } shouldBe
+                plain?.let { BilingualDescription(stripMarkup(it.original), stripMarkup(it.alt)) }
         }
     }
 }
