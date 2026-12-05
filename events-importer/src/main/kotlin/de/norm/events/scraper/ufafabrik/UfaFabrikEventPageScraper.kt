@@ -1,8 +1,10 @@
 package de.norm.events.scraper.ufafabrik
 
+import de.norm.events.common.stripMarkup
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.UNRESOLVED_EVENT_DATE
 import de.norm.events.scraper.textLines
+import de.norm.events.scraper.writeMarkup
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
 import org.jsoup.nodes.Node
@@ -18,8 +20,13 @@ import org.jsoup.nodes.TextNode
  * blurb instead of the month row's "Karten kaufen" banner (#2626). That URL becomes the ticket link,
  * and a line holding only label and URL leaves the blurb. The month row owns every other field, and
  * its own ticket link wins over this one.
+ *
+ * The blurb keeps its bold and italic (#6023): the house bolds a show's title in the prose (`„**SHOW DOWN – Wettstreit der
+ * Magier**“`) and sets a press quote in italic. The filters and the artist rule read the plain copy.
  */
-class UfaFabrikEventPageScraper {
+class UfaFabrikEventPageScraper(
+    private val keepMarkup: Boolean = true
+) {
     fun scrape(
         document: Document,
         url: String
@@ -40,10 +47,22 @@ class UfaFabrikEventPageScraper {
 
     private fun description(paragraphs: List<Element>): String? =
         paragraphs
-            .map { paragraph -> paragraph.textLines().filterNot { TICKET_LINE.containsMatchIn(it) }.joinToString("\n") }
-            .filterNot { it.isEmpty() || NOT_ABOUT_THE_SHOW.containsMatchIn(it) }
+            .map { paragraph -> lines(paragraph).filterNot { (plain, _) -> TICKET_LINE.containsMatchIn(plain) }.joinToString("\n") { it.second } }
+            .filterNot { it.isEmpty() || NOT_ABOUT_THE_SHOW.containsMatchIn(stripMarkup(it)) }
             .joinToString("\n")
             .ifEmpty { null }
+
+    /**
+     * The paragraph's lines, each as plain text and as stored: with its bold and italic where [keepMarkup]. A line whose
+     * markers would not read back to its plain words stays plain: [textLines] drops the space between two elements, so
+     * `<strong>Ticketlink:</strong><a> https://…</a>` would read `**Ticketlink:**https://…`.
+     */
+    private fun lines(paragraph: Element): List<Pair<String, String>> {
+        val plain = paragraph.textLines()
+        val marked = if (keepMarkup) paragraph.clone().also { it.writeMarkup() }.textLines() else plain
+        if (marked.size != plain.size) return plain.map { it to it }
+        return plain.zip(marked) { line, stored -> line to if (stripMarkup(stored) == line) stored else line }
+    }
 
     /** The anchor right after a ticket label, else a URL written as text after one. */
     private fun ticketUrl(paragraph: Element): String? =

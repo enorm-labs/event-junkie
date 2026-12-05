@@ -1,9 +1,11 @@
 package de.norm.events.scraper.ufafabrik
 
+import de.norm.events.common.stripMarkupOrNull
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.fixtureDocument
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldEndWith
 import io.kotest.matchers.string.shouldNotContain
 import io.kotest.matchers.string.shouldStartWith
@@ -59,7 +61,7 @@ class UfaFabrikEventPageScraperTest {
     fun `a move note set as a heading is read, and the link to the new date is not`() {
         val krumbiegel = "https://ufafabrik.de/veranstaltung/39793/sebastian-krumbiegel"
         val description = scraper.scrape(fixtureDocument("ufafabrik/ufafabrik-detail-krumbiegel.html", krumbiegel), krumbiegel)!!.description.orEmpty()
-        description shouldStartWith "Verlegt auf den 02.04.2027. Tickets behalten NICHT ihre Gültigkeit.\nSebastian Krumbiegel ist"
+        description shouldStartWith "## Verlegt auf den 02.04.2027. Tickets behalten NICHT ihre Gültigkeit.\nSebastian Krumbiegel ist"
         description shouldNotContain "Link zum neuen Termin"
     }
 
@@ -68,6 +70,25 @@ class UfaFabrikEventPageScraperTest {
         val event = scraper.scrape(fixtureDocument("ufafabrik/ufafabrik-detail-elsa.html", url), url)!!
         event.ticketUrl.shouldBeNull()
     }
+
+    // The house bolds a label in the blurb (#6023).
+    @Test
+    fun `keeps the bold of the blurb`() {
+        scraper.scrape(fixtureDocument("ufafabrik/ufafabrik-detail-elsa.html", url), url)!!.description.orEmpty() shouldContain "**ELSA besteht aus:**"
+    }
+
+    // Every show page strips to the blurb stored before #6023, whitespace aside.
+    @Test
+    fun `strips the markup to the plain blurb stored before`() {
+        listOf("ahmet-bozkus", "elsa", "krumbiegel").forEach { name ->
+            val document = fixtureDocument("ufafabrik/ufafabrik-detail-$name.html", url)
+            val plain = UfaFabrikEventPageScraper(keepMarkup = false).scrape(document, url)?.description
+
+            stripMarkupOrNull(scraper.scrape(document, url)?.description)?.collapsed() shouldBe plain?.collapsed()
+        }
+    }
+
+    private fun String.collapsed() = replace(Regex("""\s+"""), " ").trim()
 
     @Test
     fun `a page with neither blurb nor ticket line yields nothing`() {
