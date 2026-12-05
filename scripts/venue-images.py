@@ -46,7 +46,6 @@ import argparse
 import csv
 import hashlib
 import html
-import json
 import mimetypes
 import pathlib
 import re
@@ -355,14 +354,7 @@ def plan_one(row, venue):
 
 
 def put_venue(host, venue_id, body):
-    request = urllib.request.Request(
-        f"{host}/api/admin/venues/{venue_id}",
-        data=json.dumps(body).encode(),
-        headers={"Content-Type": "application/json"},
-        method="PUT",
-    )
-    with urllib.request.urlopen(request, timeout=30) as response:
-        return response.status
+    return http_request(f"{host}/api/admin/venues/{venue_id}", method="PUT", body=body)
 
 
 def main(argv=None):
