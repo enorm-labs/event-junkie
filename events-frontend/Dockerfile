@@ -57,14 +57,16 @@ LABEL org.opencontainers.image.source="https://github.com/enorm-labs/event-junki
       org.opencontainers.image.version="${VERSION}" \
       org.opencontainers.image.revision="${REVISION}"
 
-# Base-image CVE fixes that have not arrived upstream, both HIGH and both with an Alpine fix, so
-# both are fixed here rather than waived. A digest bump is not available for either — `1.31-alpine`
+# Base-image CVE fixes that have not arrived upstream, every one HIGH and every one with an Alpine
+# fix, so they are fixed here rather than waived. A digest bump is not available — `1.31-alpine`
 # already resolves to the digest above, so Dependabot has nothing to propose. Together they are
 # what blocks `release.yml` at *Scan the images*.
 #
-# - CVE-2026-124709, a denial of service through a memory leak in OpenSSL's QUIC stream handling.
-#   Alpine 3.24 ships the fix in `openssl 3.5.9-r2` for both x86_64 and aarch64; the base carries
+# - CVE-2026-107494, a denial of service through unbounded QUIC frame queueing in OpenSSL. Alpine
+#   3.24 ships the fix in `openssl 3.5.10-r0` for both x86_64 and aarch64; the base carries
 #   3.5.9-r1.
+# - CVE-2026-124709, a denial of service through a memory leak in OpenSSL's QUIC stream handling.
+#   Alpine 3.24 ships the fix in `openssl 3.5.9-r2`, which 3.5.10-r0 supersedes.
 # - CVE-2026-140044, an information disclosure through BusyBox's HTTP daemon, which serves the
 #   working directory when no document root is configured. Alpine 3.24 ships the fix in `busybox
 #   1.37.0-r32` for both architectures; the base carries 1.37.0-r31. `busybox-binsh` and
@@ -73,7 +75,10 @@ LABEL org.opencontainers.image.source="https://github.com/enorm-labs/event-junki
 # Delete each package once the base ships the fixed version: an upgrade kept past its purpose hides
 # that the base has caught up and quietly becomes the thing choosing the version. Check with
 # `docker run --rm --platform linux/amd64 --entrypoint sh <ref> -c 'apk list --installed |
-# grep -E "^(libssl3|busybox)-[0-9]"'` on the pinned digest, against 3.5.9-r2 and 1.37.0-r32.
+# grep -E "^(libssl3|busybox)-[0-9]"'` on the pinned digest, against 3.5.10-r0 and 1.37.0-r32.
+# **The openssl threshold is the highest fixed version, not the one the oldest CVE names**: a base
+# shipping 3.5.9-r2 satisfies CVE-2026-124709 and still carries CVE-2026-107494, so deleting the
+# package there would ship a HIGH. Re-read the fixed versions from a scan, not from this list.
 # `USER 0` (root) because apk needs write access; the final `USER` below is unaffected.
 USER 0
 RUN apk upgrade --no-cache libssl3 libcrypto3 busybox busybox-binsh ssl_client
