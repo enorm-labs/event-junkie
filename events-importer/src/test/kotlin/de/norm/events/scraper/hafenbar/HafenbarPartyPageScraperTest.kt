@@ -1,5 +1,6 @@
 package de.norm.events.scraper.hafenbar
 
+import de.norm.events.common.stripMarkupOrNull
 import de.norm.events.event.ArtistRole
 import de.norm.events.scraper.fixtureDocument
 import io.kotest.matchers.collections.shouldBeEmpty
@@ -58,6 +59,27 @@ class HafenbarPartyPageScraperTest {
         event.sourceId shouldBe "hafenbar:kaptains-club-party-berlin-2026-10-17"
         event.artists.map { it.name } shouldContainExactly listOf("DJ PUNYESH")
     }
+
+    // The paragraph bolds the night's DJs and date (#6023).
+    @Test
+    fun `scrape keeps the bold of the announcement`() {
+        scrape("hafenbar-samstag.html", saturdayUrl).single().description!! shouldContain
+            "am Samstag, den **17.10.26** ab 21:00 Uhr! Hinter den Turntables erwartet Euch dann die Berliner **DJ Legende DJ PUNYESH** mit"
+        scrape("hafenbar-freitag.html", fridayUrl).single().description!! shouldContain "**DJ Funkmaster Confetti und DJ Engel Bert!**"
+    }
+
+    // Each page strips to the text stored before #6023, whitespace aside.
+    @Test
+    fun `scrape strips the markup to the plain text stored before`() {
+        listOf("hafenbar-freitag.html" to fridayUrl, "hafenbar-samstag.html" to saturdayUrl).forEach { (fixture, url) ->
+            val document = fixtureDocument("hafenbar/$fixture", url)
+            val plain = HafenbarPartyPageScraper(keepMarkup = false).scrape(document, url).single().description
+
+            stripMarkupOrNull(scraper.scrape(document, url).single().description)?.collapsed() shouldBe plain?.collapsed()
+        }
+    }
+
+    private fun String.collapsed() = replace(Regex("""\s+"""), " ").trim()
 
     @Test
     fun `scrape falls back to the paragraph's two-digit year when the heading has no date`() {

@@ -11,6 +11,7 @@ import de.norm.events.scraper.knownGenresInStyleTail
 import de.norm.events.scraper.parseGermanDate
 import de.norm.events.scraper.parseGermanShortDate
 import de.norm.events.scraper.splitSegmentOnConjunctions
+import de.norm.events.scraper.writeMarkup
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
@@ -24,8 +25,13 @@ import java.time.LocalTime
  * `<strong>`, and `.<weekday>_ankuendigung3` the heading `Freitag, 16.10.2026` and a style line.
  * The date comes from the heading, else from the paragraph, which may print a two-digit year.
  * A page without the announcement yields nothing.
+ *
+ * The text keeps its bold (#6023): the paragraph bolds the night's DJs and its date in the prose (`Euch dann **DJ NICMÄN
+ * zusammen mit DJ FLOW**`, `am Samstag, den **5.12.26**`). The date, start and DJ readers read the page, not the text.
  */
-class HafenbarPartyPageScraper {
+class HafenbarPartyPageScraper(
+    private val keepMarkup: Boolean = true
+) {
     private val logger = KotlinLogging.logger {}
 
     fun scrape(
@@ -58,7 +64,7 @@ class HafenbarPartyPageScraper {
         return ScrapedEvent(
             title = title,
             subtitle = subtitle,
-            description = announcement.select("p").joinToString("\n\n") { it.text() }.blankToNull(),
+            description = announcement.select("p").joinToString("\n\n") { if (keepMarkup) it.markedText() else it.text() }.blankToNull(),
             eventType = EventType.PARTY.name,
             eventDate = date,
             startTime = texts.firstNotNullOfOrNull(::parseStart),
@@ -120,6 +126,9 @@ class HafenbarPartyPageScraper {
     }
 
     private fun Element.textAt(selector: String): String? = selectFirst(selector)?.text().blankToNull()
+
+    /** The element's text with its bold and italic. */
+    private fun Element.markedText(): String = clone().also { it.writeMarkup() }.text()
 
     private companion object {
         const val SCHLAGER = "Schlager"
