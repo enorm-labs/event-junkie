@@ -53,6 +53,9 @@ private const val GUEST_LINE_HORIZON_DAYS = 60L
  *
  * A page without the widget parses to null, so its performances keep what was stored. A dated guest line leaves the text
  * and goes to [WuehlmaeuseProduction.guests], so a performance shows only its own ([guestLineFor]).
+ *
+ * The text stays plain on purpose (#6023): its only bold is a label line (`**ALFONS’ Schulprojekt / Info für Lehrkräfte:**`),
+ * which is layout.
  */
 class WuehlmaeuseProductionPageScraper {
     private val logger = KotlinLogging.logger {}
