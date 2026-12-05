@@ -1,5 +1,6 @@
 package de.norm.events.scraper.pastiche
 
+import de.norm.events.common.stripMarkupOrNull
 import de.norm.events.scraper.LINE_BREAK_TAG
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.WHITESPACE
@@ -7,6 +8,7 @@ import de.norm.events.scraper.blankToNull
 import de.norm.events.scraper.endOn
 import de.norm.events.scraper.hasFreeEntryPhrase
 import de.norm.events.scraper.isNonArtistName
+import de.norm.events.scraper.writeMarkup
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
@@ -24,6 +26,9 @@ import java.net.URLEncoder
  *
  * The page's text is the full one, so the programme's rules run on it again: an act named apart splits, and a night without
  * a format is a party when the text calls it one ([actsNamedApart], [PasticheProgrammePageScraper.partyOf]).
+ *
+ * The text keeps its bold and italic (#6023): the venue bolds a word in the prose (`made for **anyone** interested`) and puts a
+ * player's instruments in italic (`Flute`). Both rules read the plain copy.
  */
 class PasticheEventPageScraper {
     fun enrich(
@@ -31,14 +36,14 @@ class PasticheEventPageScraper {
         document: Document
     ): ScrapedEvent? {
         val content = document.selectFirst("div.pages bodycopy") ?: return null
-        val text = content.selectFirst("column-set > column-unit[slot=1]")?.paragraphText()
+        val text = content.selectFirst("column-set > column-unit[slot=1]")?.paragraphText(keepMarkup = true)
         val poster = content.selectFirst("media-item[hash]")?.attr("hash")?.let { posterUrl(document, it) }
         val free = hasFreeEntryPhrase(content.text())
         if (text == null && poster == null && !free) return null
         return event
             .copy(description = text ?: event.description, imageUrl = poster ?: event.imageUrl, free = event.free || free)
             .withTimesOf(content)
-            .withTextOf(text)
+            .withTextOf(stripMarkupOrNull(text))
     }
 
     /** This event with its acts split and its fallback type replaced by what the page's [text] says, or unchanged without text. */
@@ -78,10 +83,11 @@ class PasticheEventPageScraper {
 
 /**
  * The element's text as paragraphs, one per line. Cargo wraps lines with a single `<br>`, which becomes a
- * space; two or more in a row end a paragraph.
+ * space; two or more in a row end a paragraph. With [keepMarkup] the text carries the element's bold and italic.
  */
-internal fun Element.paragraphText(): String? {
-    val marked = html().replace(PARAGRAPH_BREAK, PARAGRAPH_MARK).replace(LINE_BREAK_TAG, " ")
+internal fun Element.paragraphText(keepMarkup: Boolean = false): String? {
+    val source = if (keepMarkup) clone().also { it.writeMarkup() } else this
+    val marked = source.html().replace(PARAGRAPH_BREAK, PARAGRAPH_MARK).replace(LINE_BREAK_TAG, " ")
     return Jsoup
         .parse(marked)
         .text()
