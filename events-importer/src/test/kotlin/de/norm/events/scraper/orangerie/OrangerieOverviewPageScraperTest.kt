@@ -14,6 +14,7 @@ import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldStartWith
 import org.jsoup.Jsoup
 import org.junit.jupiter.api.Test
+import tools.jackson.databind.json.JsonMapper
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.LocalTime
@@ -182,6 +183,29 @@ class OrangerieOverviewPageScraperTest {
         bare.eventType shouldBe EventType.EXHIBITION.name
         bare.genre.shouldBeNull()
         styled.genre shouldBe "House"
+    }
+
+    @Test
+    fun `bills each side of an invites night that the description introduces as a performer (events 16946 and 16947)`() {
+        fun night(
+            name: String,
+            description: String
+        ): ScrapedEvent {
+            val item = mapOf("@type" to "Event", "name" to name, "startDate" to "2027-01-08T20:00:00+01:00", "description" to description)
+            val json = JsonMapper.builder().build().writeValueAsString(mapOf("@type" to "ItemList", "itemListElement" to listOf(item)))
+            val html = """<html><head><script type="application/ld+json">$json</script></head><body></body></html>"""
+            return scraper.scrape(Jsoup.parse(html, baseUrl), baseUrl).single()
+        }
+
+        night(
+            "Evan Tail invites Robin Flux",
+            "Evan Tail is a French DJ currently based in Berlin.\n\nRobin Flux is a multifaceted DJ/producer, dancer and curator."
+        ).artists.map { it.name to it.role } shouldContainExactly listOf("Evan Tail" to ArtistRole.DJ, "Robin Flux" to ArtistRole.DJ)
+        night(
+            "La Casita Recordings invites Pulso:",
+            "La Casita Recordings is an electronic music label and collective.\n\nPulso is a Berlin-based music collective."
+        ).artists.shouldBeEmpty()
+        night("Jazzmatazz /w X3NI4", "X3NI4 is an electro-acoustic fusion project.").artists.map { it.name } shouldBe listOf("X3NI4")
     }
 
     @Test
