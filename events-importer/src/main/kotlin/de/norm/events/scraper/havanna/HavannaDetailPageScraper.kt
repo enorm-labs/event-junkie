@@ -23,6 +23,9 @@ import java.time.LocalTime
  * captured so occurrences during the break are suppressed; the programme block is identified by
  * containing paragraphs, so notice text never affects which block is read.
  *
+ * The text stays plain on purpose (#6023): its bold, italic and headings are layout, the floor labels (`**1st floor 22:00**`),
+ * the tagline, the price line (`**Entrance for dance lesson: 9,00 €**`) and the free-entry note in italic.
+ *
  * @see HavannaWeeklyNight for the undated model this produces and its expansion into dated events.
  * @see <a href="https://www.havanna-berlin.de/friday">Havanna Friday</a>
  */
