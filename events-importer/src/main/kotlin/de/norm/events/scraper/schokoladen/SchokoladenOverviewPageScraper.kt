@@ -1,5 +1,7 @@
 package de.norm.events.scraper.schokoladen
 
+import de.norm.events.common.stripMarkup
+import de.norm.events.common.stripMarkupOrNull
 import de.norm.events.event.ArtistRole
 import de.norm.events.event.EventType
 import de.norm.events.genretag.isGenreLabel
@@ -11,11 +13,11 @@ import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.WHITESPACE
 import de.norm.events.scraper.attrAt
 import de.norm.events.scraper.buildArtistsForEventType
+import de.norm.events.scraper.descriptionText
 import de.norm.events.scraper.hasSoldOutMarker
 import de.norm.events.scraper.hrefAt
 import de.norm.events.scraper.isNonArtistName
 import de.norm.events.scraper.mapEventType
-import de.norm.events.scraper.paragraphText
 import de.norm.events.scraper.parseIsoDate
 import de.norm.events.scraper.parseListing
 import de.norm.events.scraper.resolveUrl
@@ -39,6 +41,9 @@ import java.time.LocalTime
  * `div.event-info` carries a machine-readable `data-event-date` (ISO 8601, `2026-07-11`) and a
  * matching `id` (`e<yyyymmdd>`) — the most stable targets: no year inference, and the fragment
  * id is a stable `sourceId`.
+ *
+ * The description keeps its bold and italic (#6023): the venue bolds each band where the text introduces it (`Seit 2006 bringen
+ * **THE MAGIC TOUCH** …`). The act reading and the footer cut read the plain copy, [stripMarkup] of it.
  *
  * @see SchokoladenWebsiteImporter for the HTTP fetch orchestrator.
  * @see <a href="https://www.schokoladen-mitte.de/">Schokoladen Mitte</a>
@@ -97,6 +102,7 @@ class SchokoladenOverviewPageScraper {
         val (promoters, ticketNotice) = parsePromoters(block)
 
         val description = parseDescription(info)
+        val plainDescription = stripMarkupOrNull(description)
 
         return ScrapedEvent(
             title = title,
@@ -114,7 +120,7 @@ class SchokoladenOverviewPageScraper {
             genre = parseGenre(title, subtitle),
             priceNote = ticketNotice,
             soldOut = soldOut,
-            artists = parseArtists(title, subtitle, eventType, description),
+            artists = parseArtists(title, subtitle, eventType, plainDescription),
             promoters = promoters
         )
     }
@@ -196,14 +202,17 @@ class SchokoladenOverviewPageScraper {
     }
 
     /**
-     * The paragraphs of `.event-description` joined newline-separated, or `null`, without the
-     * [withoutLinkFooter] the venue closes most nights with.
+     * The paragraphs of `.event-description` with their bold and italic, a blank line between each, or `null`, without the
+     * [withoutLinkFooter] the venue closes most nights with. Each paragraph stays one line, a `<br>` in it a space, so the
+     * footer cut and the aftershow line see the lines they saw before #6023.
      */
-    private fun parseDescription(info: Element?): String? {
+    internal fun parseDescription(info: Element?): String? {
         val description = info?.selectFirst(".event-description") ?: return null
         return description
             .select("p")
-            .paragraphText()
+            .mapNotNull { paragraph -> paragraph.descriptionText(keepMarkup = true)?.replace(LINE_BREAKS, " ") }
+            .joinToString("\n\n")
+            .ifBlank { null }
             ?.let(::withoutLinkFooter)
     }
 
@@ -303,14 +312,15 @@ class SchokoladenOverviewPageScraper {
          * [text] without its closing link lines: a ticket shortlink and the Facebook event, behind a rule
          * (`---` / `vvk.link/4qvl66o / fb.com/events/…`, event 13788), or a labelled `Tickets hier: https://vvk.link/…`.
          * The ticket link is the night's ticket URL already. A closing line that holds any other text or
-         * link (a band's Bandcamp page) ends the footer, and a text with no such line comes back unchanged.
+         * link (a band's Bandcamp page) ends the footer, and a text with no such line comes back unchanged. A line is read without
+         * its bold and italic, `**vvk.link/…**`.
          */
         internal fun withoutLinkFooter(text: String): String? {
             val lines = text.lines()
             var end = lines.size
             var footer = false
             while (end > 0) {
-                val line = lines[end - 1]
+                val line = stripMarkup(lines[end - 1])
                 val isLink = FOOTER_LINK.containsMatchIn(line) && FOOTER_REST.matches(line.replace(FOOTER_LINK, ""))
                 if (!isLink && !FOOTER_REST.matches(line)) break
                 footer = footer || isLink
@@ -321,6 +331,8 @@ class SchokoladenOverviewPageScraper {
         }
 
         /** A ticket shortlink or a Facebook event, with or without its scheme. */
+        private val LINE_BREAKS = Regex("""\s*\n\s*""")
+
         private val FOOTER_LINK =
             Regex("""(?:https?://)?(?:www\.)?(?:vvk\.link|(?:fb|facebook)\.com/events)/\S*""", RegexOption.IGNORE_CASE)
 
