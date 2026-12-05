@@ -33,7 +33,11 @@ val YAAM_LIMITATIONS =
         EventSource.YAAM,
         AcceptedLimitation(LimitedAspect.DOORS_TIME, "an event carries one start time only", verified = "2026-10-15"),
         AcceptedLimitation(LimitedAspect.GENRE, "no event sets a category; the style is only in the prose", verified = "2026-10-15"),
-        AcceptedLimitation(LimitedAspect.PRICE, "`cost` is empty on every event", verified = "2026-10-15"),
+        AcceptedLimitation(
+            LimitedAspect.PRICE,
+            "`cost` is empty on every event; an amount appears only in the description prose",
+            verified = "2026-12-05"
+        ),
         AcceptedLimitation(LimitedAspect.TICKET_URL, "`website` is empty on every event", verified = "2026-10-15"),
         AcceptedLimitation(
             LimitedAspect.ARTISTS,
