@@ -43,6 +43,8 @@ import java.net.URI
  * the text instead (`Tickets for …`, `ENTRADAS`), and that link is the fallback after the widget.
  * - **A house night bills its comedians in the description**, one per line under a
  * `★★★★★ THE ACTS ★★★★★` heading, each with a country code: `Ayla Merino (MEX)`.
+ * - **The description keeps its bold and italic** (#5983): the club bolds the neighbourhood, the format and the door
+ * time in its prose. The act list and the ticket link are read from the raw HTML, so no reader sees the markers.
  *
  * @see CosmicComedyWebsiteImporter for the HTTP fetch orchestrator.
  * @see de.norm.events.scraper.parseTecPage for the page shape and the field readers.
@@ -67,7 +69,7 @@ class CosmicComedyApiScraper {
 
         return ScrapedEvent(
             title = title,
-            description = event.tecDescription(),
+            description = event.tecDescription(keepMarkup = true),
             // The club programmes nothing but comedy.
             eventType = EventType.COMEDY.name,
             eventDate = start.toLocalDate(),

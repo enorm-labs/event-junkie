@@ -42,6 +42,8 @@ import java.math.BigDecimal
  * - **A concert without a credit line bills its title** (`Igr Titov (acoustic)`), unless the title
  * holds a colon: `Peyvand #3: Iran Ava – …` names a series night, and its players are only in the prose.
  * In `LLULL MACHINES PRESENT DEAR BOY` the act presents a work, so the work comes off.
+ * - **The description keeps its bold and italic** (#5983): the bold names the players of a credit list. The
+ * credit list is read from the raw HTML, so no reader sees the markers.
  * - **`cost_details` holds one value, two for a range, `0` for free.** A range stores its lower bound as the price and keeps the cost text as the note.
  */
 class PandaPlatformaApiScraper {
@@ -69,7 +71,7 @@ class PandaPlatformaApiScraper {
 
         return ScrapedEvent(
             title = title,
-            description = event.tecDescription(),
+            description = event.tecDescription(keepMarkup = true),
             eventType = eventType ?: titleType(title),
             typeIsFallback = eventType == null,
             eventDate = start.toLocalDate(),

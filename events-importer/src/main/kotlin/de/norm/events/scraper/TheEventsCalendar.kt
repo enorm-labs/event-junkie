@@ -169,15 +169,18 @@ fun JsonNode.tecText(field: String): String? = stringOrNull(field)?.let(::decode
 /**
  * The `description` HTML as text. Parsed, not stripped, so an embedded `<script>` widget leaves no code behind.
  * The block editor's event template embeds the plugin's own date, price, venue and calendar-export blocks, which go.
+ *
+ * With [keepMarkup] the text keeps its headings, bold and italic (#5983). Each venue opts in, because some bold only
+ * their date and label lines; a venue that does reads the description's words through `stripMarkupOrNull`.
  */
-fun JsonNode.tecDescription(): String? =
+fun JsonNode.tecDescription(keepMarkup: Boolean = false): String? =
     stringOrNull("description")
         ?.let { html ->
             Jsoup
                 .parseBodyFragment(html)
                 .body()
                 .apply { select(TEC_TEMPLATE_BLOCKS).remove() }
-                .descriptionText()
+                .descriptionText(keepMarkup)
         }
 
 /** The featured image's full-size URL. */
