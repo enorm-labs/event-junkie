@@ -37,6 +37,9 @@ import java.util.Locale
  * matinée and an evening show can share a date, so a night is keyed by date and title. The page
  * sometimes names the wrong weekday (`Saturday, 15 November 2026`, a Sunday): the day, month and
  * year win, and the mismatch is logged.
+ *
+ * The text stays plain on purpose (#6023): its only bold is the house notice, `**Doors open at 20:00, music starts at 20:30,
+ * unless** otherwise noted.`, which is layout.
  */
 class KuehlspotOverviewPageScraper {
     private val logger = KotlinLogging.logger {}
