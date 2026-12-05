@@ -57,6 +57,8 @@ import java.time.format.DateTimeFormatter
  * KONZERTBEGINN: 18.00 UHR`), a day-of seats notice (`EINLASS: 19.00 UR`) or a one-night special
  * time (`EINLASS : 21.00 UHR BEGINN : 22.00 UHR`). It is the doors time when it is before the start
  * and the start printed after it, if any, is the night's: a moved night keeps the winter notice (#3870).
+ *
+ * The blurb stays plain on purpose (#6023): its bold and italic is layout, `**FEAT**: …` and whole paragraphs as `_**…**_`.
  */
 class ATraneProgrammePageScraper {
     private val logger = KotlinLogging.logger {}
