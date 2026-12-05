@@ -461,6 +461,16 @@ class ScrapingExtensionsTest {
         }
 
         @Test
+        fun `joins two emphases of one kind that touch into one span`() {
+            // Orania and silent green split one bold over two elements (#6023).
+            marked("<p>with <strong>Matti Klein</strong><strong>.</strong></p>") shouldBe "with **Matti Klein.**"
+            marked("<p><strong>with </strong><a href=\"#\"><strong>Matti Klein</strong></a><strong>.&nbsp;</strong></p>") shouldBe "**with** **Matti Klein.**"
+            marked("<p>'<strong>Mo'ong &amp; Bilawa</strong><strong>'</strong> ist</p>") shouldBe "'**Mo'ong & Bilawa'** ist"
+            marked("<p><b>one</b> <b>two</b></p>") shouldBe "**one** **two**"
+            marked("<p><b>one</b><br><b>two</b></p><p><b>three</b></p>") shouldBe "**one**\n**two**\n\n**three**"
+        }
+
+        @Test
         fun `drops emphasis inside a heading, because the heading is already bold`() {
             marked("<h4>Line-up <strong>tonight</strong></h4>") shouldBe "## Line-up tonight"
         }
