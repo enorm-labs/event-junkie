@@ -485,6 +485,14 @@ class ScrapingExtensionsTest {
         }
 
         @Test
+        fun `leaves plain an emphasis whose word goes on past an empty element or a parent's edge`() {
+            // Pfefferberg-Theater's editor leaves both shapes (#6023).
+            marked("<p><b>Otoo</b><b><span></span></b><span>ist</span></p>") shouldBe "Otooist"
+            marked("<p><span><b>Echtzeit-</b></span><b>Ko</b><span><b>mposition</b>:</span></p>") shouldBe "Echtzeit-Komposition:"
+            marked("<p><span><b>Name</b></span>, more</p>") shouldBe "**Name**, more"
+        }
+
+        @Test
         fun `keeps h1 and h6 plain`() {
             marked("<h1>Title</h1><h6>Small</h6>") shouldBe "Title\n\nSmall"
         }

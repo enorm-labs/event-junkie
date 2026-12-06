@@ -22,7 +22,7 @@ internal fun Element.writeMarkup() {
     val closers = IdentityHashMap<Node, String>()
     select(":scope :is($EMPHASIS)").forEach { element ->
         val marker = if (element.normalName() in BOLD_TAGS) DescriptionMarkup.BOLD else DescriptionMarkup.ITALIC
-        if (element.isInsideSame(marker) || !element.isMarkable() || !element.isAtWordEdge()) return@forEach
+        if (element.isInsideSame(marker) || !element.isMarkable() || !element.isAtWordEdge(this)) return@forEach
         val (first, last) = element.trimEdges() ?: return@forEach
         val content = element.text()
         if (content.startsWith(marker.first()) || content.endsWith(marker.last())) return@forEach
@@ -67,11 +67,33 @@ private fun Element.isInsideSame(marker: String): Boolean =
     }
 
 /** Whether a letter or digit touches neither side. Whitespace at the element's own edge counts as a gap, as in `with<b> Name </b>`. */
-private fun Element.isAtWordEdge(): Boolean {
+private fun Element.isAtWordEdge(root: Element): Boolean {
     val own = wholeText()
-    val before = previousSibling()?.takeUnless { own.first().isWhitespace() }?.let(::textOf)?.lastOrNull()
-    val after = nextSibling()?.takeUnless { own.last().isWhitespace() }?.let(::textOf)?.firstOrNull()
+    val before = charBeside(root, forward = false).takeUnless { own.first().isWhitespace() }
+    val after = charBeside(root, forward = true).takeUnless { own.last().isWhitespace() }
     return listOfNotNull(before, after).none { it.isLetterOrDigit() }
+}
+
+/**
+ * The character that touches this element on one side inside [root] and its line, past empty elements and across a closing
+ * or opening parent: `<span><b>Echtzeit-</b></span><b>Ko</b>` and `<b>Otoo</b><b><span></span></b>ist` touch a letter (#6023).
+ */
+private fun Element.charBeside(
+    root: Element,
+    forward: Boolean
+): Char? {
+    var node: Node = this
+    while (true) {
+        var next = if (forward) node.nextSibling() else node.previousSibling()
+        while (next == null) {
+            node = node.parent()?.takeUnless { it === root || (it as? Element)?.isLineEnd() == true } ?: return null
+            next = if (forward) node.nextSibling() else node.previousSibling()
+        }
+        if (next is Element && next.isLineEnd()) return null
+        val text = textOf(next)
+        if (text.isNotEmpty()) return if (forward) text.first() else text.last()
+        node = next
+    }
 }
 
 /** The child of this element that is or holds [node]: a marker beside it stays outside a nested emphasis, and after a leading image. */
