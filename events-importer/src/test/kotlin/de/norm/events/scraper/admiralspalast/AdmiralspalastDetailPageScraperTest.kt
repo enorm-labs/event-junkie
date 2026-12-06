@@ -119,7 +119,7 @@ class AdmiralspalastDetailPageScraperTest {
         fixture: String,
         opening: String
     ) {
-        val description = scrape(fixture, "fixture").first().description.shouldNotBeNull()
+        val description = stripMarkupOrNull(scrape(fixture, "fixture").first().description).shouldNotBeNull()
         description shouldStartWith opening
         description shouldNotContain "Einlassbestimmungen"
         description shouldNotContain "--------"
@@ -327,6 +327,14 @@ class AdmiralspalastDetailPageScraperTest {
     fun `keeps the bold of the blurb`() {
         scrape("admiralspalast-detail-matinee.html", "mamma-mia").first().description.shouldNotBeNull() shouldContain "**MAMMA MIA!**"
         scrape("admiralspalast-detail-sold-out.html", "fixture").first().description.shouldNotBeNull() shouldContain "**ÜBER ÓLAFUR ARNALDS**"
+    }
+
+    // The editor ends each bold line inside the bold, `<strong>…Live!<br></strong>` (#6065).
+    @Test
+    fun `keeps a bold line that ends in a break`() {
+        scrape("admiralspalast-detail-matinee.html", "mamma-mia").first().description.shouldNotBeNull() shouldStartWith
+            "**Die Magie von MAMMA MIA! Live!**\n**Die Originalversion 2027 in Deutschland und** **Österreich auf Tour**\n" +
+            "**Der größte Musicalspaß aller Zeiten**\n\n"
     }
 
     // The act reading takes the plain copy, so every fixture reads the words it read before #6023. A `<br>` inside a

@@ -11,8 +11,9 @@ import java.util.IdentityHashMap
  * them (#5857). Runs on [descriptionText]'s own copy, before the breaks are marked.
  *
  * An element is skipped, and its words stay plain, when the markers could not be read back: a heading or an emphasis
- * that holds a break or a block, a blank one, an emphasis inside a word (`foo<b>bar</b>`), and one whose text starts or
- * ends with its own marker character. Emphasis inside a heading is dropped, because the heading is already bold.
+ * that holds a break or a block (a break at an emphasis's edge moves outside first), a blank one, an emphasis inside a
+ * word (`foo<b>bar</b>`), and one whose text starts or ends with its own marker character. Emphasis inside a heading is
+ * dropped, because the heading is already bold.
  */
 internal fun Element.writeMarkup() {
     selectWithSelf(HEADINGS).filter { it.isMarkable() }.forEach { heading ->
@@ -20,6 +21,7 @@ internal fun Element.writeMarkup() {
         heading.trimEdges()?.let { (first, _) -> heading.childHolding(first).before(TextNode(DescriptionMarkup.HEADING)) }
     }
     val closers = IdentityHashMap<Node, String>()
+    select(":scope :is($EMPHASIS)").forEach { it.moveEdgeBreaksOut() }
     select(":scope :is($EMPHASIS)").forEach { element ->
         val marker = if (element.normalName() in BOLD_TAGS) DescriptionMarkup.BOLD else DescriptionMarkup.ITALIC
         if (element.isInsideSame(marker) || !element.isMarkable() || !element.isAtWordEdge(this)) return@forEach
@@ -53,6 +55,31 @@ private fun Element.wordBefore(root: Element): Node? {
         if (leaf !is TextNode || leaf.wholeText.isNotEmpty()) return leaf
         node = leaf
     }
+}
+
+/**
+ * Moves each `<br>` at either edge of this emphasis outside it, at any depth and past blank text. Admiralspalast's editor
+ * ends a bold line inside the bold (`<b>Live!<br></b>`), and the break ends the line wherever it sits (#6065).
+ */
+private fun Element.moveEdgeBreaksOut() {
+    fun edgeBreak(
+        inward: (Node) -> Node?,
+        along: (Node) -> Node?
+    ): Element? {
+        var node: Node? = inward(this)
+        while (node != null) {
+            node =
+                when {
+                    node is TextNode && node.isBlank -> along(node)
+                    node is Element && node.normalName() == "br" -> return node
+                    node is Element && !node.isLineEnd() -> inward(node)
+                    else -> null
+                }
+        }
+        return null
+    }
+    generateSequence { edgeBreak(Node::lastChild, Node::previousSibling) }.forEach { after(it) }
+    generateSequence { edgeBreak(Node::firstChild, Node::nextSibling) }.forEach { before(it) }
 }
 
 private fun Element.isLineEnd(): Boolean = normalName() == "br" || normalName() in BLOCK_TAGS
