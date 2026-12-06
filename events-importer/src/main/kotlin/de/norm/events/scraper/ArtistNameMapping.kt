@@ -12,11 +12,14 @@ import de.norm.events.event.EventType
 /**
  * A leading series label: one ending in "#<n>:" ("OFF THE RAILS #5: …"), or a Berlin festival
  * named before a dash ("Jazzfest Berlin – Wendy Eisenberg", #1841), or a tribute's
- * "Celebrating <artist> –" frame, or the promoter series "Indie in Town –" (#2959); the acts follow. Non-greedy,
- * and a non-blank series name is required, so "9:3" or "H2:O" is untouched.
+ * "Celebrating <artist> –" frame, or the promoter series "Indie in Town –" (#2959), or Jaw Family's night
+ * "J.A.W with" (#6056); the acts follow. Non-greedy, and a non-blank series name is required, so "9:3" or "H2:O" is untouched.
  */
 private val SERIES_PREFIX_PATTERN =
-    Regex("""^.+?#\s*\d+\s*:\s*|^(?i:\p{L}+fest(?:ival)?\s+berlin\s+[-–—]\s+)|^(?i:celebrating\s+[^-–—]+?\s+[-–—]\s+)|^(?i:indie\s+in\s+town\s+[-–—]\s+)""")
+    Regex(
+        """^.+?#\s*\d+\s*:\s*|^(?i:\p{L}+fest(?:ival)?\s+berlin\s+[-–—]\s+)|^(?i:celebrating\s+[^-–—]+?\s+[-–—]\s+)""" +
+            """|^(?i:indie\s+in\s+town\s+[-–—]\s+)|^(?i:j\.?a\.?w\.?\s+with\s+)"""
+    )
 
 /**
  * Strips a leading "<series> #<n>:" label: `"OFF THE RAILS #5: Blake Harley & Superior Motive"`

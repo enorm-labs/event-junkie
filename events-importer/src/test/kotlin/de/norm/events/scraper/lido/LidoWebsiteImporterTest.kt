@@ -205,6 +205,15 @@ class LidoWebsiteImporterTest {
             concert.artists shouldContainExactly listOf(ScrapedArtist("GUANA BATZ", ArtistRole.HEADLINER, titleDerived = true))
         }
 
+    // `J.A.W` is the promoter's night, not an act (#6056).
+    @Test
+    fun `bills only the act after the J A W night label`() =
+        runTest {
+            val concert = importTeased("2026-12-12-j-a-w-with-the-womack-sisters-live-", "J.A.W with THE WOMACK SISTERS (live)", "Concert")
+
+            concert.artists shouldContainExactly listOf(ScrapedArtist("THE WOMACK SISTERS", ArtistRole.HEADLINER, titleDerived = true))
+        }
+
     @Test
     fun `bills nobody at a teased party whose event page has a subtitle`() =
         runTest {
