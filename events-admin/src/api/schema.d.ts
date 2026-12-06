@@ -1761,7 +1761,7 @@ export interface components {
              * @example Adios Amigos Tour 2026 + Support: MAID OF ACE
              */
             subtitle?: string | null;
-            /** @description Longer description or artist biography */
+            /** @description Longer description or artist biography. On an update, the stored text passes unchanged whatever its length */
             description?: string | null;
             /**
              * @description Kind of event

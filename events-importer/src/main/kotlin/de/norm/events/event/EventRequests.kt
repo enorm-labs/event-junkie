@@ -21,6 +21,9 @@ import java.util.Optional
  */
 private const val LINK_WITH_HOST = "^https?://[^\\s/?#].*$"
 
+/** The longest description a hand edit may set. The import has no limit. */
+internal const val DESCRIPTION_MAX_LENGTH = 10_000
+
 /**
  * Request body for creating or updating an event.
  *
@@ -41,8 +44,11 @@ data class EventRequest(
     @field:Size(max = 500, message = "Subtitle must not exceed 500 characters")
     @Schema(description = "Secondary line, often a tour name or support acts", example = "Adios Amigos Tour 2026 + Support: MAID OF ACE")
     val subtitle: String? = null,
-    @field:Size(max = 10000, message = "Description must not exceed 10000 characters")
-    @Schema(description = "Longer description or artist biography")
+    /** No `@Size`: [requireDescriptionFits] checks the length, because only the service knows the stored text (#6057). */
+    @Schema(
+        description = "Longer description or artist biography. On an update, the stored text passes unchanged whatever its length",
+        maxLength = DESCRIPTION_MAX_LENGTH
+    )
     val description: String? = null,
     @Schema(description = "Kind of event", example = "CONCERT")
     val eventType: EventType = EventType.CONCERT,

@@ -143,6 +143,7 @@ class EventService(
      */
     @Transactional
     suspend fun create(request: EventRequest): EventResponse {
+        request.requireDescriptionFits()
         val venue = venueRepository.findById(request.venueId) ?: throw VenueNotFoundException(request.venueId)
         festivalRepository.ensureFestivalOf(request)
         request.requireRelocationFitsStatus()
@@ -183,6 +184,7 @@ class EventService(
         request: EventRequest
     ): EventResponse {
         val existing = eventRepository.findById(id) ?: throw EventNotFoundException(id)
+        request.requireDescriptionFits(stored = existing.description)
         val venue = venueRepository.findById(request.venueId) ?: throw VenueNotFoundException(request.venueId)
         festivalRepository.ensureFestivalOf(request)
         request.requireRelocationFitsStatus()
