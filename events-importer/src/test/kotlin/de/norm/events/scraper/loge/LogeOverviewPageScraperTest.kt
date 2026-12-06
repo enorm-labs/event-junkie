@@ -6,6 +6,7 @@ import de.norm.events.scraper.AcceptedLimitations
 import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.fixtureDocument
+import de.norm.events.scraper.wixFitted
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.shouldBe
@@ -50,7 +51,7 @@ class LogeOverviewPageScraperTest {
         estamoe.endDate shouldBe LocalDate.of(2026, 7, 17)
         estamoe.endTime shouldBe LocalTime.of(22, 0)
         estamoe.sourceUrl shouldBe "https://www.loge-berlin.org/event-details/estamoe-daloy-furie"
-        estamoe.imageUrl shouldBe "https://static.wixstatic.com/media/c8299d_5471b0b2807a43cfbebf4583469519dc~mv2.jpg"
+        estamoe.imageUrl shouldBe wixFitted("c8299d_5471b0b2807a43cfbebf4583469519dc~mv2.jpg")
     }
 
     @Test

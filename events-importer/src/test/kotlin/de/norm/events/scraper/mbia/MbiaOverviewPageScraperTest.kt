@@ -4,6 +4,7 @@ import de.norm.events.event.ArtistRole
 import de.norm.events.event.EventType
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.fixtureDocument
+import de.norm.events.scraper.wixFitted
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
@@ -55,7 +56,7 @@ class MbiaOverviewPageScraperTest {
         night.sourceId shouldBe "m_bia:06b37d6c-b323-4902-8a99-e5cf415470aa"
         night.sourceUrl shouldBe "https://www.m-bia.de/events/efn-november-2026"
         night.genre shouldBe "Tekkno, Hardtekk, Hardtechno"
-        night.imageUrl shouldBe "https://static.wixstatic.com/media/f2ae2b_7a2dde53600044ad82832dd41c344a21~mv2.jpg"
+        night.imageUrl shouldBe wixFitted("f2ae2b_7a2dde53600044ad82832dd41c344a21~mv2.jpg")
         night.description.shouldBeNull()
     }
 
@@ -170,7 +171,7 @@ class MbiaOverviewPageScraperTest {
     @Test
     fun `reads a Wix media reference as its static URL`() {
         imageUrl("wix:image://v1/f2ae2b_ab~mv2.png/Flyer%201.png#originWidth=1080&originHeight=1350") shouldBe
-            "https://static.wixstatic.com/media/f2ae2b_ab~mv2.png"
+            wixFitted("f2ae2b_ab~mv2.png")
         imageUrl("wix:vector://v1/x.svg/y").shouldBeNull()
     }
 

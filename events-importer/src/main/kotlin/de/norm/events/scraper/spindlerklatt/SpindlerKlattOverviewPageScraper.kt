@@ -15,6 +15,7 @@ import de.norm.events.scraper.parseGermanWeekdayAbbreviation
 import de.norm.events.scraper.parseListing
 import de.norm.events.scraper.parseNumericDayMonth
 import de.norm.events.scraper.textLines
+import de.norm.events.scraper.wixFitImage
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
@@ -81,7 +82,7 @@ class SpindlerKlattOverviewPageScraper(
             startTime = start,
             endDate = end?.let { endOn(date, start, it) },
             endTime = end,
-            imageUrl = card.imgSrcAt("img.poster")?.substringBefore(WIX_TRANSFORM),
+            imageUrl = card.imgSrcAt("img.poster")?.substringBefore(WIX_TRANSFORM)?.let(::wixFitImage),
             sourceUrl = sourceUrl,
             sourceId = "${EventSource.SPINDLER_KLATT.sourceIdPrefix}$date",
             ticketUrl = card.takeIf { it.tagName() == "a" }?.absUrl("href").blankToNull()
@@ -110,7 +111,7 @@ class SpindlerKlattOverviewPageScraper(
         const val END_HOUR = 3
         const val END_MINUTE = 4
 
-        /** Wix appends a resize transform to the media URL; the part before it is the original file. */
+        /** Wix appends the card's resize transform to the media URL; the part before it is the original file, which [wixFitImage] resizes. */
         const val WIX_TRANSFORM = "/v1/"
     }
 }

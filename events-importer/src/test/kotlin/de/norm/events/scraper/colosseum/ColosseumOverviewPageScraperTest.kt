@@ -6,6 +6,7 @@ import de.norm.events.event.EventType
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.fixtureDocument
+import de.norm.events.scraper.wixFitted
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.nulls.shouldBeNull
@@ -122,7 +123,7 @@ class ColosseumOverviewPageScraperTest {
         funke.endDate shouldBe LocalDate.of(2026, 9, 13)
         funke.endTime shouldBe LocalTime.of(17, 0)
         funke.sourceUrl shouldBe "https://www.colosseumberlin.com/details-registrierung/cornelia-funke"
-        funke.imageUrl shouldBe "https://static.wixstatic.com/media/fb623f_be9dd581db1b41dd8cfbff934388e18f~mv2.jpg"
+        funke.imageUrl shouldBe wixFitted("fb623f_be9dd581db1b41dd8cfbff934388e18f~mv2.jpg")
         funke.pricePresale shouldBe BigDecimal("20.30")
         funke.priceNote.shouldBeNull()
         funke.ticketUrl shouldBe funke.sourceUrl

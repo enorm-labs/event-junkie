@@ -13,6 +13,7 @@ import de.norm.events.scraper.parseListing
 import de.norm.events.scraper.parseWixSchedule
 import de.norm.events.scraper.resolveUrl
 import de.norm.events.scraper.stringOrNull
+import de.norm.events.scraper.wixFitImage
 import de.norm.events.scraper.wixTicketing
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.jsoup.nodes.Document
@@ -59,7 +60,7 @@ class MarmorbarOverviewPageScraper {
             startTime = schedule.startTime,
             endDate = schedule.endDate,
             endTime = schedule.endTime,
-            imageUrl = node.path("mainImage").stringOrNull("url"),
+            imageUrl = node.path("mainImage").stringOrNull("url")?.let(::wixFitImage),
             sourceUrl = eventPage,
             // The slug is minted from the first title and a renamed night may get a new one; the id never changes.
             sourceId = "${EventSource.MARMORBAR.sourceIdPrefix}$id",

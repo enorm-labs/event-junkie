@@ -11,6 +11,7 @@ import de.norm.events.scraper.parseListing
 import de.norm.events.scraper.parseWixSchedule
 import de.norm.events.scraper.resolveUrl
 import de.norm.events.scraper.stringOrNull
+import de.norm.events.scraper.wixFitImage
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.jsoup.nodes.Document
 import tools.jackson.databind.JsonNode
@@ -80,7 +81,7 @@ class LogeOverviewPageScraper {
             startTime = schedule.startTime,
             endDate = schedule.endDate,
             endTime = schedule.endTime,
-            imageUrl = node.path("mainImage").stringOrNull("url"),
+            imageUrl = node.path("mainImage").stringOrNull("url")?.let(::wixFitImage),
             sourceUrl = resolveUrl(baseUrl, "/event-details/$slug"),
             sourceId = "${EventSource.LOGE.sourceIdPrefix}$slug",
             artists = parseArtists(title)
