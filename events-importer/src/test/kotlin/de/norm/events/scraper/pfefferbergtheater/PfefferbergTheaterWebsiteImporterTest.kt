@@ -84,7 +84,7 @@ class PfefferbergTheaterWebsiteImporterTest {
             result.shouldBeInstanceOf<ImportResult.Success>()
             result.etag shouldBe "\"pt\""
             val fil = result.events.single { it.sourceId == "pfefferberg_theater:29935" }
-            fil.description.shouldNotBeNull() shouldStartWith "Ausverkauft!"
+            fil.description.shouldNotBeNull() shouldStartWith "**Ausverkauft!"
             fil.imageUrl shouldBe "https://pfefferberg-theater.de/site/assets/files/29934/fil.800x600n.webp"
             fil.ticketUrl.shouldNotBeNull() shouldStartWith "https://pfefferberg.billeto.net/"
             fil.title shouldBe "Fil mit neuer Show – Winter 26/27"

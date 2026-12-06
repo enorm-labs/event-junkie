@@ -21,17 +21,18 @@ class PfefferbergTheaterProductionPageScraperTest {
 
     @Test
     fun `reads the whole text from the page, not the JSON-LD's cut`() {
-        val description = production.description.shouldNotBeNull()
+        val description = stripMarkupOrNull(production.description).shouldNotBeNull()
         description shouldStartWith "Ausverkauft! Zusatztermin am 16.12."
         description shouldContain "Fil wuchs im Märkischen Viertel auf"
         description shouldNotContain "Rollstuhlfahrer"
         description shouldContain "\n\n" // a gap between the paragraphs (event 13949)
     }
 
-    // The house bolds a quote and italicises a credit in its prose (#6023).
+    // The house bolds a quote and italicises a credit in its prose (#6023), and bolds two lead lines split by a break (#6073).
     @Test
     fun `keeps the bold and italic of the text`() {
         val description = production.description.shouldNotBeNull()
+        description shouldStartWith "**Ausverkauft! Zusatztermin am 16.12.**\n\n**Fil präsentiert seine brandneue Show und viel mehr ...**\n\n"
         description shouldContain "**«Er ist echt gut, obwohl er lustig ist.»** (Hamburger Morgenpost)"
         description shouldContain "_Eine Veranstaltung von Literatur LIVE in Kooperation mitder Thalia Buchhandlung_"
     }

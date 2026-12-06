@@ -10,10 +10,10 @@ import java.util.IdentityHashMap
  * Writes this element's headings and emphasis as [DescriptionMarkup] text nodes, in place, so [descriptionText] keeps
  * them (#5857). Runs on [descriptionText]'s own copy, before the breaks are marked.
  *
- * An element is skipped, and its words stay plain, when the markers could not be read back: a heading or an emphasis
- * that holds a break or a block (a break at an emphasis's edge moves outside first), a blank one, an emphasis inside a
- * word (`foo<b>bar</b>`), and one whose text starts or ends with its own marker character. Emphasis inside a heading is
- * dropped, because the heading is already bold.
+ * An element is skipped, and its words stay plain, when the markers could not be read back: a heading that holds a break
+ * or a block, an emphasis that holds a block, a blank one, an emphasis inside a word (`foo<b>bar</b>`), and one whose text
+ * starts or ends with its own marker character. An emphasis splits at each break first, and each line follows these rules
+ * on its own. Emphasis inside a heading is dropped, because the heading is already bold.
  */
 internal fun Element.writeMarkup() {
     selectWithSelf(HEADINGS).filter { it.isMarkable() }.forEach { heading ->
@@ -21,7 +21,7 @@ internal fun Element.writeMarkup() {
         heading.trimEdges()?.let { (first, _) -> heading.childHolding(first).before(TextNode(DescriptionMarkup.HEADING)) }
     }
     val closers = IdentityHashMap<Node, String>()
-    select(":scope :is($EMPHASIS)").forEach { it.moveEdgeBreaksOut() }
+    select(":scope :is($EMPHASIS)").forEach { it.splitAtBreaks() }
     select(":scope :is($EMPHASIS)").forEach { element ->
         val marker = if (element.normalName() in BOLD_TAGS) DescriptionMarkup.BOLD else DescriptionMarkup.ITALIC
         if (element.isInsideSame(marker) || !element.isMarkable() || !element.isAtWordEdge(this)) return@forEach
@@ -58,28 +58,24 @@ private fun Element.wordBefore(root: Element): Node? {
 }
 
 /**
- * Moves each `<br>` at either edge of this emphasis outside it, at any depth and past blank text. Admiralspalast's editor
- * ends a bold line inside the bold (`<b>Live!<br></b>`), and the break ends the line wherever it sits (#6065).
+ * Splits this emphasis at each `<br>` inside it, at any depth, into one copy per line: `<b>one<br>two</b>` becomes
+ * `<b>one</b><br><b>two</b>`, because a marker pair must not span a line (#6073). A blank copy is unwrapped, so a break
+ * at an edge ends up outside, as Admiralspalast's `<b>Live!<br></b>` (#6065), and `<br><br>` stays a paragraph break.
+ * An emphasis that holds a block stays whole.
  */
-private fun Element.moveEdgeBreaksOut() {
-    fun edgeBreak(
-        inward: (Node) -> Node?,
-        along: (Node) -> Node?
-    ): Element? {
-        var node: Node? = inward(this)
-        while (node != null) {
-            node =
-                when {
-                    node is TextNode && node.isBlank -> along(node)
-                    node is Element && node.normalName() == "br" -> return node
-                    node is Element && !node.isLineEnd() -> inward(node)
-                    else -> null
-                }
+private fun Element.splitAtBreaks() {
+    if (select(":scope :is($BLOCKS)").isNotEmpty()) return
+    val outside = parent() ?: return
+    select("br").forEach { br ->
+        while (true) {
+            val holder = br.parent()?.takeUnless { it === outside } ?: break
+            val rest = holder.shallowClone()
+            generateSequence(br.nextSibling(), Node::nextSibling).toList().forEach { rest.appendChild(it) }
+            holder.after(rest)
+            holder.after(br)
+            listOf(holder, rest).filter { it.wholeText().isBlank() }.forEach { it.unwrap() }
         }
-        return null
     }
-    generateSequence { edgeBreak(Node::lastChild, Node::previousSibling) }.forEach { after(it) }
-    generateSequence { edgeBreak(Node::firstChild, Node::nextSibling) }.forEach { before(it) }
 }
 
 private fun Element.isLineEnd(): Boolean = normalName() == "br" || normalName() in BLOCK_TAGS
