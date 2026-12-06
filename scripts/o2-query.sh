@@ -25,7 +25,8 @@
 #
 # The field names are not the ones the code writes: the message is `body`, fields are lower-case,
 # and a line that is not JSON (nginx, Flux, a helm test pod) has `severity = '0'`. OPENOBSERVE.md has
-# the streams. Exit code: 0 on an answer, 1 when OpenObserve refuses the query, 2 on bad arguments.
+# the streams. `traffic` fetches its rows in 48-hour chunks and joins them. Exit code: 0 on an answer,
+# 1 when OpenObserve refuses the query or a chunk fails, 2 on bad arguments.
 set -euo pipefail
 
 case "${1:-}" in
@@ -102,18 +103,52 @@ AUTH="$(secret ZO_ROOT_USER_EMAIL):$(secret ZO_ROOT_USER_PASSWORD)"
 END_S=$(date +%s)
 START_S=$((END_S - HOURS * 3600))
 
-# One search. Prints the hits as a JSON array, timestamps (microseconds) as ISO 8601.
+iso() { date -u -r "$1" +%FT%TZ 2>/dev/null || date -u -d "@$1" +%FT%TZ; }
+
+# One request for the window from $2 to $3, in seconds. Prints the answer as OpenObserve gives it.
+request() {
+    jq -n --arg sql "$1" --argjson s "$(($2 * 1000000))" --argjson e "$(($3 * 1000000))" \
+        '{query: {sql: $sql, start_time: $s, end_time: $e, size: 500}}' |
+        curl -s -u "$AUTH" -H 'Content-Type: application/json' "$BASE/api/default/_search" -d @-
+}
+
+# The hits as a JSON array, timestamps (microseconds) as ISO 8601.
+HITS='[.hits[] | with_entries(if (.key | test("^(_timestamp|first|last)$")) and (.value | type) == "number"
+    then .value |= (. / 1000000 | floor | todate) else . end)]'
+
+# One search over the whole window. Prints the hits.
 search() {
     local answer
-    answer=$(jq -n --arg sql "$1" --argjson s "$((START_S * 1000000))" --argjson e "$((END_S * 1000000))" \
-        '{query: {sql: $sql, start_time: $s, end_time: $e, size: 500}}' |
-        curl -s -u "$AUTH" -H 'Content-Type: application/json' "$BASE/api/default/_search" -d @-)
+    answer=$(request "$1" "$START_S" "$END_S")
     if ! jq -e '.hits' >/dev/null 2>&1 <<<"$answer"; then
         echo "o2-query: OpenObserve refused the query: $(jq -r '.message // .' <<<"$answer" 2>/dev/null | head -c 300)" >&2
         exit 1
     fi
-    jq '[.hits[] | with_entries(if (.key | test("^(_timestamp|first|last)$")) and (.value | type) == "number"
-        then .value |= (. / 1000000 | floor | todate) else . end)]' <<<"$answer"
+    jq "$HITS" <<<"$answer"
+}
+
+# A row search in chunks, joined. One answer for 14 days of rows ends part-way, and `curl -s` then
+# exits 18 with no message (#6050).
+CHUNK_S=$((48 * 3600))
+search_chunked() {
+    local from="$START_S" to status reason
+    while [ "$from" -lt "$END_S" ]; do
+        to=$((from + CHUNK_S))
+        [ "$to" -le "$END_S" ] || to="$END_S"
+        status=0 reason=
+        request "$1" "$from" "$to" >"$WORK/chunk.json" || status=$?
+        if [ "$status" -ne 0 ]; then
+            reason="curl exit $status"
+        elif ! jq -e '.hits' "$WORK/chunk.json" >/dev/null 2>&1; then
+            reason="OpenObserve refused the query: $(jq -r '.message // .' "$WORK/chunk.json" 2>/dev/null | head -c 300)"
+        fi
+        if [ -n "$reason" ]; then
+            echo "o2-query: the chunk from $(iso "$from") to $(iso "$to") failed: $reason" >&2
+            exit 1
+        fi
+        jq "$HITS" "$WORK/chunk.json"
+        from="$to"
+    done | jq -s 'add // []'
 }
 
 # User agents that are not a person: crawlers, our own monitors and tests, scanners, and a missing
@@ -154,7 +189,7 @@ case "$VERB" in
         K8S_MESSAGE="regexp_replace(substr(body_object_note, 1, 160), '[0-9]+', 'N', 'g')"
         jq -n \
             --arg environment "$ENVIRONMENT" --argjson hours "$HOURS" \
-            --arg from "$(date -u -r "$START_S" +%FT%TZ 2>/dev/null || date -u -d "@$START_S" +%FT%TZ)" \
+            --arg from "$(iso "$START_S")" \
             --argjson totals "$(search "SELECT k8s_app_component AS component, severity, COUNT(*) AS n FROM default GROUP BY component, severity ORDER BY n DESC")" \
             --argjson errors "$(search "SELECT $LOG_COLUMNS FROM default WHERE severity = 'ERROR' $LOG_GROUP")" \
             --argjson warnings "$(search "SELECT $LOG_COLUMNS FROM default WHERE severity = 'WARN' $LOG_GROUP")" \
@@ -201,16 +236,16 @@ case "$VERB" in
         # /api/meta as well, unnamed. So a call in the seconds
         # after a renderer's page load counts as the renderer's. A person's call in such a second is
         # lost too, so each hour's remainder is scaled up by the share of the hour left uncovered.
-        search "SELECT _timestamp, body FROM default WHERE k8s_app_component = 'frontend'
+        search_chunked "SELECT _timestamp, body FROM default WHERE k8s_app_component = 'frontend'
             AND regexp_like(body, '$RENDERER') AND regexp_like(body, '$PAGE_LOAD') LIMIT 1000000" >"$WORK/renders.json"
-        search "SELECT _timestamp FROM default WHERE k8s_app_component = 'bff'
+        search_chunked "SELECT _timestamp FROM default WHERE k8s_app_component = 'bff'
             AND logger = 'de.norm.events.RequestLoggingFilter' AND path = '/api/meta' AND $BY_BROWSER LIMIT 1000000" >"$WORK/meta.json"
         # Details leave out one call per detail page a renderer runs and one per detail page any
         # non-person agent fetches, for the injector. `night_sessions` covers 00:00-04:00 UTC: a
         # steady count there is a renderer that `renderers` has not found yet, not people.
         jq -n \
             --arg environment "$ENVIRONMENT" --argjson hours "$HOURS" --argjson burst "$BURST" \
-            --arg from "$(date -u -r "$START_S" +%FT%TZ 2>/dev/null || date -u -d "@$START_S" +%FT%TZ)" \
+            --arg from "$(iso "$START_S")" \
             --argjson fe "$FRONTEND" --argjson bff "$BFF" \
             --slurpfile renders "$WORK/renders.json" --slurpfile meta "$WORK/meta.json" \
             --argjson windows "$(printf '%s\n' "${RENDERERS[@]}" | jq -R 'split(":") | {(.[0]): (.[1:] | map(tonumber))}' | jq -s -c add)" '
