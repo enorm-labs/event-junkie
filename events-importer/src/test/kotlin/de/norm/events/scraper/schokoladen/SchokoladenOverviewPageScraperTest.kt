@@ -412,6 +412,34 @@ class SchokoladenOverviewPageScraperTest {
         }
 
         @Test
+        fun `parts two acts at a doubled conjunction after a genre note`() {
+            fun actsOf(title: String): List<String> =
+                scraper
+                    .scrape(
+                        Jsoup.parse(
+                            """
+                            <div class="event"><h6 class="category">Musik</h6><h2 class="fw-bold">$title</h2>
+                              <div class="event-info" id="e20270130" data-event-date="2027-01-30"></div></div>
+                            """.trimIndent(),
+                            baseUrl
+                        ),
+                        baseUrl
+                    ).single()
+                    .artists
+                    .map { it.name }
+
+            assertSoftly {
+                // 30 January 2027: the venue typed the `&` twice, and the second act was billed as `& Zigaretti` (#6048).
+                actsOf("Whippets (grunge-gaze / garage-post-punk, us) &amp; &amp; ZIGARETTI (dadaistic post-punk, bln)") shouldContainExactly
+                    listOf("Whippets", "ZIGARETTI")
+                actsOf("Whippets (grunge-gaze, us) und &amp; ZIGARETTI (post-punk, bln)") shouldContainExactly listOf("Whippets", "ZIGARETTI")
+                // A word after the conjunction opens the next act's name.
+                actsOf("Whippets (grunge-gaze, us) &amp; And Also The Trees (post-punk, uk)") shouldContainExactly
+                    listOf("Whippets", "And Also The Trees")
+            }
+        }
+
+        @Test
         fun `extracts no artist from an anniversary Hoffest title`() {
             val hoffest = scrape().first { it.sourceId == "schokoladen:e20260717" }
             hoffest.title shouldBe "36 Jahre Schokoladen - Hoffest"
