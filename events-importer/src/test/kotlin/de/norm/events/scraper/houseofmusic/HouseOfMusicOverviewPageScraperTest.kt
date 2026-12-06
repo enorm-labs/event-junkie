@@ -167,6 +167,33 @@ class HouseOfMusicOverviewPageScraperTest {
     }
 
     @Test
+    fun `bills the act of a concert titled act and album, as event 15201`() {
+        val concert = retitled("Baby of the Bunch | Ready for Love")
+
+        concert.eventType shouldBe EventType.CONCERT.name
+        concert.artists.map { it.name to it.titleDerived } shouldBe listOf("Baby of the Bunch" to true)
+        retitled("The Big Berlin Brass Collective and Friends | A Second Album That Takes Its Time").artists.map { it.name } shouldBe
+            listOf("The Big Berlin Brass Collective and Friends")
+        retitled("Baby of the Bunch | Ready for Love w/ Lia Hide").artists.map { it.name }.none { it == "Baby of the Bunch" } shouldBe true
+        retitled("Baby of the Bunch | Ready for Love with Lia Hide").artists.map { it.name }.none { it == "Baby of the Bunch" } shouldBe true
+    }
+
+    @Test
+    fun `keeps what the house's other pipe titles bill`() {
+        // The eight other ` | ` titles stored on production since 2026-01-01.
+        mapOf(
+            "Jonny Mahoro | Album Pre Event" to listOf("Jonny Mahoro"),
+            "The Sauce | Jam Session feat. DAR!O" to listOf("DAR!O"),
+            "The Sauce | Jam Session feat. Infinity Warlords" to listOf("Infinity Warlords"),
+            "The Sauce | Jam Session feat. ORBTOWN" to listOf("ORBTOWN"),
+            "The Sauce | Jam Session ft.Gene and the Council" to listOf("Gene and the Council"),
+            "Gris Festival | Grey River & The Smoky Mountain + Lia Hide" to listOf("Grey River & The Smoky Mountain", "Lia Hide"),
+            "343 Labs | Track Feedback Session – Ableton User Group Berlin" to emptyList(),
+            "Berlin Film Community | DrinkWatchTalk short movie evening" to emptyList()
+        ).forEach { (title, acts) -> retitled(title).artists.map { it.name } shouldBe acts }
+    }
+
+    @Test
     fun `keeps a concert that names a film a concert`() {
         val html = fixtureText(overviewHtml).replace("JAZZTICK - Undertale Concert Determination", "JAZZTICK - Ghibli Film Concert")
         val concert = HouseOfMusicOverviewPageScraper().scrape(Jsoup.parse(html, baseUrl), baseUrl).first { it.title == "JAZZTICK - Ghibli Film Concert" }
