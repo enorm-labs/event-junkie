@@ -28,7 +28,9 @@ import java.net.URI
  * Every event registers externally. Its link is the ticket link unless it points to Instagram or back to this site,
  * which sell nothing. The type and the acts come from the title, since the payload carries no category or lineup.
  * The house writes `<act> | Album Pre Event`, `<act> - … Concert …`, `<label>: <act>; <act>`,
- * `<festival> | <act> + <act>` and `<series> w/ <act> + <act>`; any other title goes to the shared title reader. A
+ * `<festival> | <act> + <act>` and `<series> w/ <act> + <act>`. A concert titled `<act> | <album>` (`Baby of the Bunch |
+ * Ready for Love`) bills its head when the tail has no occasion word and no performer marker; a `<series> | <theme>`
+ * concert would bill the series, so such a series goes into `SERIES`. Any other title goes to the shared title reader. A
  * known series also takes `feat.` (`K:noise RAW signal feat. In Your Pocket + White Forest`). Only a series in
  * `SERIES` does, since `<act> feat. <guest>` bills the act and its guest. The house also writes the marker with no
  * space (`Jam Session ft.Gene and the Council`), so the acts are read from a copy with the space; the title stays as
@@ -111,6 +113,7 @@ class HouseOfMusicOverviewPageScraper {
                 lineup != null -> lineup
                 tail.isNotEmpty() && OCCASION.containsMatchIn(tail) -> listOf(head)
                 OCCASION.containsMatchIn(title) -> emptyList()
+                billsPipeHead(title, head, tail, type) -> listOf(head)
                 else -> return buildArtistsForEventType(title, subtitle = null, eventType = type)
             }
         return names
@@ -118,6 +121,19 @@ class HouseOfMusicOverviewPageScraper {
             .filter { it.isNotEmpty() && !isNonArtistName(it) }
             .map { ScrapedArtist(name = it, role = ArtistRole.HEADLINER, titleDerived = lineup == null) }
     }
+
+    /** `<act> | <album>` at a concert (event 15201); a tail with a performer marker names a series' guest instead. */
+    private fun billsPipeHead(
+        title: String,
+        head: String,
+        tail: String,
+        type: String
+    ): Boolean =
+        type == EventType.CONCERT.name &&
+            SEPARATOR.find(title)?.value?.trim() == "|" &&
+            !isFestivalTitle(head) &&
+            SERIES.none { it.equals(head, ignoreCase = true) } &&
+            !PERFORMER_MARKER.containsMatchIn(tail)
 
     private fun sellsTickets(
         link: String,
@@ -136,6 +152,7 @@ class HouseOfMusicOverviewPageScraper {
         val SEPARATOR = Regex("""\s+[|\-–]\s+""")
         val LABEL_LIST = Regex("""^[^:;]+:\s*[^;]+(?:;[^;]+)+$""")
         val OCCASION = Regex("""\b(?:album|release|pre event|concert|konzert|showcase)\b""", RegexOption.IGNORE_CASE)
+        val PERFORMER_MARKER = Regex("""(?:\b(?:feat|ft)\.|\bw/|\bwith\b)""", RegexOption.IGNORE_CASE)
         val SERIES = listOf("K:noise RAW signal")
         val SERIES_LINEUP =
             Regex(
