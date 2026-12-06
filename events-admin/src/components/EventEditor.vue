@@ -63,18 +63,33 @@ const times = ref<Record<number, { start: string; end: string }>>({})
 const shownTimes = ref<Record<number, { start: string; end: string }>>({})
 /** Each act's stage as typed; '' is none. */
 const stages = ref<Record<number, string>>({})
+/** Each act's `b2b` slot as chosen, and as the editor showed it; null is a solo set (#6080). */
+const b2b = ref<Record<number, number | null>>({})
+const shownB2b = ref<Record<number, number | null>>({})
+
+/** The slot numbers to offer: enough for every act to have a partner, and every number chosen now. */
+const b2bNumbers = computed(() => {
+  const chosen = Object.values(b2b.value).filter((slot): slot is number => slot !== null)
+  const count = Math.max(1, Math.floor(lineup.value.length / 2), ...chosen)
+  return Array.from({ length: count }, (_, index) => index + 1)
+})
 
 /** The stages already on the lineup, offered while typing so one floor keeps one spelling. */
 const knownStages = computed(() =>
   [...new Set(Object.values(stages.value).map((stage) => stage.trim()))].filter(Boolean).sort(),
 )
 
-/** The lineup to save. An untouched stage goes back as stored, so it pins nothing; a typed one is trimmed, and blank is null. */
+/**
+ * The lineup to save. An untouched stage goes back as stored, so it pins nothing; a typed one is trimmed, and blank is null.
+ * A slot goes out only where the choice changed; left out, the importer keeps the stored one.
+ */
 function lineupToSave(): EventArtist[] {
   return lineup.value.map((artist) => {
     const typed = stages.value[artist.artistId] ?? ''
-    if (typed === (artist.stage ?? '')) return artist
-    return { ...artist, stage: typed.trim() === '' ? null : typed.trim() }
+    const stage = typed === (artist.stage ?? '') ? artist.stage : typed.trim() || null
+    const slot = b2b.value[artist.artistId] ?? null
+    const slotChanged = slot !== (shownB2b.value[artist.artistId] ?? null)
+    return { ...artist, stage, ...(slotChanged ? { slot } : {}) }
   })
 }
 const promoterIds = ref<number[]>([])
@@ -191,6 +206,10 @@ function show(loaded: AdminEvent) {
   stages.value = Object.fromEntries(
     loaded.artists.map((artist) => [artist.artistId, artist.stage ?? '']),
   )
+  shownB2b.value = Object.fromEntries(
+    loaded.artists.map((artist) => [artist.artistId, artist.slot ?? null]),
+  )
+  b2b.value = { ...shownB2b.value }
   shownTimes.value = loadedTimes
   promoterIds.value = [...loaded.promoterIds]
   festivalId.value = loaded.festivalId ?? null
@@ -217,6 +236,7 @@ function addArtist(row: NamedRow) {
   names.value.artists.set(row.id, row)
   times.value[row.id] ??= { start: '', end: '' }
   stages.value[row.id] ??= ''
+  b2b.value[row.id] ??= null
   const last = Math.max(-1, ...lineup.value.map((artist) => artist.billingOrder))
   lineup.value.push({
     artistId: row.id,
@@ -481,8 +501,9 @@ function unpin(field: string) {
             <h3 id="lineup-heading" class="text-sm font-medium">Lineup</h3>
             <p id="lineup-times-hint" class="text-xs text-muted-foreground">
               Set times are Berlin time. A start before the doors or start of the event is the next
-              day, and an end before its start is the day after. A changed stage or time pins
-              <code>lineup</code>.
+              day, and an end before its start is the day after. Acts with one b2b number play back
+              to back on one stage; a number with one act, or acts on two stages, is cleared on
+              save. A changed stage, time or b2b pins <code>lineup</code>.
             </p>
             <ol v-if="lineup.length" class="flex flex-col gap-1.5">
               <li
@@ -513,6 +534,18 @@ function unpin(field: string) {
                   class="h-7 rounded-lg border border-input bg-transparent px-2 text-xs focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
                 >
                   <option v-for="role in ARTIST_ROLES" :key="role" :value="role">{{ role }}</option>
+                </select>
+                <select
+                  v-model="b2b[artist.artistId]"
+                  :aria-label="`b2b slot of ${nameOf('artists', artist.artistId)}`"
+                  aria-describedby="lineup-times-hint"
+                  class="h-7 rounded-lg border border-input bg-transparent px-2 text-xs focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+                  data-testid="b2b"
+                >
+                  <option :value="null">Solo</option>
+                  <option v-for="slot in b2bNumbers" :key="slot" :value="slot">
+                    b2b {{ slot }}
+                  </option>
                 </select>
                 <span class="flex items-center gap-1">
                   <Input

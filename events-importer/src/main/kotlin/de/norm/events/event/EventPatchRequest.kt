@@ -63,8 +63,8 @@ data class EventPatchRequest(
     val relocatedOn: Optional<LocalDate>? = null
 ) {
     /**
-     * The full PUT body this patch makes of [stored]. The stored lineup goes back with the four values
-     * the importer compares, so an untouched lineup pins nothing. The pick, the festival and the move
+     * The full PUT body this patch makes of [stored]. The stored lineup goes back without its `b2b` slots,
+     * which keeps them, so an untouched lineup pins nothing. The pick, the festival and the move
      * pass through as sent, because [EventRequest] already reads a missing one as "keep".
      */
     fun mergedOnto(stored: EventResponse): EventRequest =

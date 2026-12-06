@@ -118,6 +118,21 @@ describe('toEventRequest', () => {
       { artistId: 3, role: 'HEADLINER', billingOrder: 0, stage: null },
     ])
   })
+
+  it('leaves the stored slot out, and sends a slot the edit names (#6080)', () => {
+    const event = adminEvent()
+    event.artists[0]!.slot = 1
+    const act = { artistId: 3, role: 'HEADLINER' as const, billingOrder: 0, stage: null }
+
+    expect(toEventRequest(event, { eventType: 'OTHER', genre: '' }).artists).toEqual([act])
+    expect(
+      toEventRequest(event, { eventType: 'OTHER', genre: '', artists: [act] }).artists,
+    ).toEqual([act])
+    expect(
+      toEventRequest(event, { eventType: 'OTHER', genre: '', artists: [{ ...act, slot: null }] })
+        .artists,
+    ).toEqual([{ ...act, slot: null }])
+  })
 })
 
 describe('toEventRequest with a status edit', () => {

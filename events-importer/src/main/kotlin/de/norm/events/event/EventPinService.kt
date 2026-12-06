@@ -45,13 +45,13 @@ class EventPinService(
         updated: EventEntity,
         request: EventRequest
     ): List<PinnedField> {
-        val storedLineup =
-            eventArtistRepository
-                .findByEventId(id)
-                .toList()
-                .map { listOf(it.artistId, it.role, it.billingOrder, it.stage) }
+        val storedRows = eventArtistRepository.findByEventId(id).toList()
+        val storedLineup = storedRows.map { listOf(it.artistId, it.role, it.billingOrder, it.stage, it.slot) }.toSet()
+        // The slots as the save stores them, so a slot left out, or one the save clears again, pins nothing.
+        val editedLineup =
+            pairedSlots(request.artists.map { it.toEventArtistEntity(id, storedRows) })
+                .map { listOf(it.artistId, it.role, it.billingOrder, it.stage, it.slot) }
                 .toSet()
-        val editedLineup = request.artists.map { listOf(it.artistId, it.role.name, it.billingOrder, it.stage) }.toSet()
         val storedPromoters =
             eventPromoterRepository
                 .findByEventId(id)
