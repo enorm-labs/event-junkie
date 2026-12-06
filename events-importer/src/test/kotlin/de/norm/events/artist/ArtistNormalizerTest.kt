@@ -74,8 +74,19 @@ class ArtistNormalizerTest {
     fun `Huxleys' Wilco takes a slug of its own and the DJ keeps wilco`() {
         assertSoftly {
             artistSlugFor("WILCO", "huxleys:2027-06-26-wilco") shouldBe "wilco-2"
+            artistSlugFor("Wilco", "tempodrom:wilco_2027-06-26_20") shouldBe "wilco-2"
             artistSlugFor("Wilco", "frannz:10100") shouldBe "wilco"
             artistSlugFor("Wilco") shouldBe "wilco"
+        }
+    }
+
+    @Test
+    fun `Crack Bellmer's Kiss is the DJ The Kiss and the band keeps kiss`() {
+        assertSoftly {
+            artistSlugFor("Kiss", "crack_bellmer:somewhere-to-belong-venus-x-korrupt-techno") shouldBe "the-kiss"
+            artistSlugFor("KISS", "uber_arena:2027-05-01-kiss") shouldBe "kiss"
+            artistSlugFor("Kiss") shouldBe "kiss"
+            canonicalArtistName("Kiss") shouldBe "Kiss"
         }
     }
 
@@ -477,6 +488,28 @@ class ArtistNormalizerTest {
             canonicalArtistName("Satysfyre") shouldBe "Satys Fyre"
             artistSlugFor("Satysfyre") shouldBe "satys-fyre"
             artistSlugFor("DJ Amuze") shouldBe "dj-amuze"
+        }
+    }
+
+    @Test
+    fun `folds the V322 merges onto the survivor and keeps an act with other letters apart`() {
+        assertSoftly {
+            artistSlugFor("21 Vibez") shouldBe "21vibez"
+            canonicalArtistName("21 Vibez") shouldBe "21Vibez"
+            artistSlugFor("2f4R gone") shouldBe "2f4rgone"
+            canonicalArtistName("2f4R gone") shouldBe "2F4RGONE"
+            artistSlugFor("Amok 77") shouldBe "dj-amok77"
+            artistSlugFor("DJ Amok77") shouldBe "dj-amok77"
+            artistSlugFor("Jay Kosy") shouldBe "jaykosy"
+            artistSlugFor("DJ Yum Yum") shouldBe "dj-yumyum"
+            artistSlugFor("Rabibti áTable") shouldBe "rabibti-a-table"
+            canonicalArtistName("Rabibti à table") shouldBe "Rabibti à table"
+            artistSlugFor("Eleptic") shouldBe "e-leptic"
+            canonicalArtistName("e.leptic") shouldBe "e.leptic"
+            // Real acts one letter away keep their own rows.
+            artistSlugFor("Amok") shouldBe "amok"
+            artistSlugFor("Yum Yum") shouldBe "yum-yum"
+            artistSlugFor("Epileptic") shouldBe "epileptic"
         }
     }
 

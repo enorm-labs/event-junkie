@@ -99,6 +99,8 @@ data class Bogen47Page(
  * three or more bullet lines (`- Sin Davis`), with only blank or punctuation lines between them,
  * are the concert's headliners in listed order, and the title, the night's name, bills no act.
  *
+ * **A release night prints a `Schedule:`** of `7:45 PM - Melvin Hein` lines, which is the bill ([scheduleLineup]).
+ *
  * **A party bills only what its description names as DJs** ([partyLineup]): a timetable of `23:00–02:00: A b2b B (label)` lines,
  * each act with its set and a `(live)` slot billed LIVE, a run of `<name> @handle` lines (#4394), or a `Joining us are A and B` sentence.
  * Its title names the night, unless the description names nobody and the title bills acts ([titleBill]).
@@ -111,7 +113,7 @@ data class Bogen47Page(
  * @param eventTypes the venue's `acf.event_type` vocabulary beyond the shared synonyms.
  * @see AbstractBogen47WebsiteImporter for the HTTP fetch orchestrator.
  */
-@Suppress("LongComment") // 32 lines: the theme writes the date, the status and the billing all into fields meant for something else.
+@Suppress("LongComment") // 34 lines: the theme writes the date, the status and the billing all into fields meant for something else.
 internal class Bogen47ApiScraper(
     private val eventSource: EventSource,
     private val eventsUrl: String,
@@ -232,7 +234,7 @@ internal class Bogen47ApiScraper(
                         ) {
                             partyLineup(title, description, startedAt.toLocalDate())
                         } else {
-                            artistsFrom(title, description, eventType)
+                            artistsFrom(title, description, eventType, startedAt.toLocalDate())
                         },
                     promoters = organizers(acf.stringOrNull("event_organizer"))
                 ).withCrewsOfFitzroy(),
@@ -261,15 +263,16 @@ internal class Bogen47ApiScraper(
      * not a performer, so it yields none (mirroring `buildArtistsForEventType`).
      *
      * A [bulletedLineup] in the description replaces the title's headliners; its support acts stay. A [VERSUS_NIGHT] title bills its two sides.
-     * A [labelledLineup] is the whole bill, so the title names the night.
+     * A [labelledLineup] or a [scheduleLineup] is the whole bill, so the title names the night.
      */
     private fun artistsFrom(
         title: String,
         description: String?,
-        eventType: String
+        eventType: String,
+        night: LocalDate
     ): List<ScrapedArtist> {
         if (eventType != EventType.CONCERT.name) return emptyList()
-        labelledLineup(description)?.let { return it }
+        (labelledLineup(description) ?: scheduleLineup(description, night))?.let { return it }
         val supportActs =
             SUPPORT_TAIL
                 .findAll(title)
@@ -294,6 +297,39 @@ internal class Bogen47ApiScraper(
                     .map { act.copy(name = it) }
             }
         return (headliners + supportActs).filterNot { it.name.isBlank() || isNonArtistName(it.name) }
+    }
+
+    /**
+     * The acts of a `Schedule:` block, or null with fewer than [MIN_LABELLED_ACTS]: the `7:45 PM - Melvin Hein` lines under the label,
+     * each with its set's start (event 16329, `a night and a day double ep release party`). The last act headlines and the ones before
+     * it support. A line that is no bare name bills nobody: `Doors Open`, or an item with a dash of its own, `DJ Set - James`.
+     */
+    private fun scheduleLineup(
+        description: String?,
+        night: LocalDate
+    ): List<ScrapedArtist>? {
+        val clock = RunningOrderClock(night)
+        val acts =
+            description
+                .orEmpty()
+                .lines()
+                .map { it.trim() }
+                .filter { it.isNotEmpty() }
+                .dropWhile { !SCHEDULE_LABEL.matches(it) }
+                .drop(1)
+                .map { SCHEDULE_LINE.matchEntire(it) }
+                .takeWhile { it != null }
+                .filterNotNull()
+                .mapNotNull { line ->
+                    val (hour, minute, half, name) = line.destructured
+                    val afternoon = if (half.equals("pm", ignoreCase = true)) HALF_DAY_HOURS else 0
+                    val start = clock.slot(LocalTime.of(hour.toInt() % HALF_DAY_HOURS + afternoon, minute.ifEmpty { "0" }.toInt())).first
+                    name.takeUnless { SCHEDULE_ITEM.containsMatchIn(it) || isNonArtistName(it) }?.let { it to start }
+                }
+        if (acts.size < MIN_LABELLED_ACTS) return null
+        val (headliner, headlinerStart) = acts.last()
+        return listOf(ScrapedArtist(name = headliner, role = ArtistRole.HEADLINER, setStart = headlinerStart)) +
+            acts.dropLast(1).map { (name, start) -> ScrapedArtist(name = name, role = ArtistRole.SUPPORT, setStart = start) }
     }
 
     /** Removes the in-title status markers (and any note parenthesised right after one). */
@@ -377,6 +413,17 @@ private fun labelledLineup(description: String?): List<ScrapedArtist>? {
             }
         }.takeIf { it.size >= MIN_LABELLED_ACTS }
 }
+
+/** `✩ Schedule:` on a line of its own, behind any ornament. */
+private val SCHEDULE_LABEL = Regex("""\W*schedule\s*:""", RegexOption.IGNORE_CASE)
+
+/** `⋆ 7:45 PM - Melvin Hein`: an ornament, a 12-hour time, a dash, then what happens. */
+private val SCHEDULE_LINE = Regex("""\W*(1[0-2]|0?[1-9])(?::([0-5]\d))?\s*([ap]m)\s*[-–—]\s*(\S.*)""", RegexOption.IGNORE_CASE)
+
+/** A schedule line that names no act: the doors, or a format before a dash. */
+private val SCHEDULE_ITEM = Regex("""^(?:doors|einlass)\b|\s[-–—]\s""", RegexOption.IGNORE_CASE)
+
+private const val HALF_DAY_HOURS = 12
 
 /** A `Live` or `DJs` label on a line of its own; LARK writes it in any case and without a colon. */
 private val LINEUP_LABEL_LINE = Regex("""(live|djs?)\s*:?""", RegexOption.IGNORE_CASE)

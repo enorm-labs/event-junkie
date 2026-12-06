@@ -166,6 +166,41 @@ class KitKatClubApiScraperTest {
         night.artists.filter { it.b2bWithPrevious }.map { it.name } shouldContainExactly listOf("Nibiru")
     }
 
+    // Event 394 billed the artists `Boudica I Gegen Floor`, `Skin Floor`, `Dragon Floor` and `Separé Floor`; the API on 2026-12-06.
+    @Test
+    fun `reads a floor heading as the room of the acts under it`() {
+        val night =
+            scrapeOne(
+                entry(
+                    lineup =
+                        "w/: BOUDICA LONDON & SKIN MADRID\r\n\r\n▪ BOUDICA I GEGEN FLOOR\r\n▫ BearoOo \r\n▫ Metaraph b2b Samantha Togni \r\n▫ OCD \r\n\r\n" +
+                            "▪ SKIN FLOOR\r\n▫ DJ TURBO \r\n▫ Marcus L \r\n\r\n▪ DRAGON FLOOR\r\n▫ ADAM MUNNINGS \r\n\r\n▪ SEPARÉ FLOOR \r\n▫ Gloria Viagra"
+                )
+            )
+
+        night.artists.map { it.stage to it.name } shouldContainExactly
+            listOf(
+                null to "BOUDICA LONDON",
+                null to "SKIN MADRID",
+                "Boudica I Gegen Floor" to "BearoOo",
+                "Boudica I Gegen Floor" to "Metaraph",
+                "Boudica I Gegen Floor" to "Samantha Togni",
+                "Boudica I Gegen Floor" to "OCD",
+                "Skin Floor" to "DJ TURBO",
+                "Skin Floor" to "Marcus L",
+                "Dragon Floor" to "ADAM MUNNINGS",
+                "Separé Floor" to "Gloria Viagra"
+            )
+        night.artists.filter { it.b2bWithPrevious }.map { it.name } shouldContainExactly listOf("Samantha Togni")
+    }
+
+    // `Floorplan` is Robert Hood's act: a name with `floor` in it is billed, and only a `▪` line is a heading.
+    @Test
+    fun `bills an act named for a floor on a line of its own`() {
+        scrapeOne(entry(lineup = "Floorplan\r\nSkin Floor\r\nGloria Viagra")).artists.map { it.name } shouldContainExactly
+            listOf("Floorplan", "Skin Floor", "Gloria Viagra")
+    }
+
     @Test
     fun `keeps a long title whole`() {
         val title = "Nacktfleisch - Queer Naked Party for All Genders (Monday is Public Holiday) with Guests from Near and Far and a Very Long Name"
