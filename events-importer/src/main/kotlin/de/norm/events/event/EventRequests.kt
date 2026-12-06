@@ -192,5 +192,20 @@ data class EventArtistRequest(
     @Schema(description = "Position in the lineup — lower numbers appear first (0 = headliner)", example = "0")
     val billingOrder: Int = 0,
     @Schema(description = "Room / stage the artist plays (multi-room venues)", example = "Panorama Bar")
-    val stage: String? = null
+    val stage: String? = null,
+    /**
+     * The `b2b` slot (#5745, #6080). Left out, the act keeps its stored slot; an explicit JSON `null` arrives as [Optional.empty]
+     * and clears it. [pairedSlots] clears a slot that pairs fewer than two acts or spans two stages.
+     */
+    @get:JsonInclude(JsonInclude.Include.NON_NULL)
+    @Schema(
+        description =
+            "The b2b slot the artist shares with the artists of the same number. On an update, leaving the field out keeps " +
+                "the current slot, and null clears it. A slot with one act, or with acts on two stages, is cleared, and the " +
+                "slots are numbered from 1 in billing order",
+        types = ["integer", "null"],
+        format = "int32",
+        example = "1"
+    )
+    val slot: Optional<Int>? = null
 )

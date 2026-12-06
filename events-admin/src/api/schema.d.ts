@@ -1742,6 +1742,12 @@ export interface components {
              * @example Panorama Bar
              */
             stage?: string | null;
+            /**
+             * Format: int32
+             * @description The b2b slot the artist shares with the artists of the same number. On an update, leaving the field out keeps the current slot, and null clears it. A slot with one act, or with acts on two stages, is cleared, and the slots are numbered from 1 in billing order
+             * @example 1
+             */
+            slot?: number | null;
         };
         /** @description Request body for creating or updating an event */
         EventRequest: {

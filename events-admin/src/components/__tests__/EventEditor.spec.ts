@@ -242,6 +242,67 @@ describe('EventEditor stage', () => {
   })
 })
 
+function b2bSelect(row: number): HTMLSelectElement {
+  return body().querySelectorAll<HTMLSelectElement>('select[data-testid="b2b"]')[row]!
+}
+
+/** Chooses the option labelled [label] in [select]. */
+async function choose(select: HTMLSelectElement, label: string) {
+  const option = [...select.options].find((candidate) => candidate.text === label)
+  if (!option) throw new Error(`No option "${label}"`)
+  select.selectedIndex = option.index
+  select.dispatchEvent(new Event('change'))
+  await flushPromises()
+}
+
+function savedLineup() {
+  const [, request] = api.updateEvent.mock.calls[0]!
+  return request.artists
+}
+
+describe('EventEditor b2b', () => {
+  it('pairs two acts into one slot (#6080)', async () => {
+    api.updateEvent.mockResolvedValue(night)
+    await mountEditor(night)
+
+    expect(b2bSelect(0).selectedOptions[0]!.text).toBe('Solo')
+    await choose(b2bSelect(0), 'b2b 1')
+    await choose(b2bSelect(1), 'b2b 1')
+    await submit()
+
+    expect(savedLineup().map((artist) => artist.slot)).toEqual([1, 1])
+  })
+
+  it('unpairs an act with an explicit null, and leaves the untouched one out', async () => {
+    const paired: AdminEvent = {
+      ...night,
+      artists: night.artists.map((artist) => ({ ...artist, slot: 1 })),
+    }
+    api.updateEvent.mockResolvedValue(night)
+    await mountEditor(paired)
+
+    expect(b2bSelect(1).selectedOptions[0]!.text).toBe('b2b 1')
+    await choose(b2bSelect(1), 'Solo')
+    await submit()
+
+    expect(savedLineup()[0]).not.toHaveProperty('slot')
+    expect(savedLineup()[1]).toHaveProperty('slot', null)
+  })
+
+  it('sends no slot when the pairing is untouched, so the lineup is not pinned', async () => {
+    const paired: AdminEvent = {
+      ...night,
+      artists: night.artists.map((artist) => ({ ...artist, slot: 1 })),
+    }
+    api.updateEvent.mockResolvedValue(paired)
+    await mountEditor(paired)
+
+    await submit()
+
+    savedLineup().forEach((artist) => expect(artist).not.toHaveProperty('slot'))
+  })
+})
+
 describe('EventEditor timetable', () => {
   it('shows the stored set times as Berlin clock times', async () => {
     await mountEditor(night)

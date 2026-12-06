@@ -7,6 +7,7 @@ import java.math.BigDecimal
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
+import java.util.Optional
 import kotlin.reflect.full.memberProperties
 import kotlin.reflect.full.primaryConstructor
 
@@ -136,7 +137,7 @@ class EventUpdateKeepsDerivedColumnsTest {
             )
     }
 
-    // #5745 — the admin app cannot edit a b2b slot, so a save must not clear it.
+    // #5745 — a save that leaves the b2b slot out must not clear it.
     @Test
     fun `a lineup row keeps its stored b2b slot, and a slot left with one act is cleared`() {
         val previous = listOf(EventArtistEntity(eventId = 7, artistId = 11, slot = 1), EventArtistEntity(eventId = 7, artistId = 12, slot = 1))
@@ -144,6 +145,15 @@ class EventUpdateKeepsDerivedColumnsTest {
 
         pairedSlots(both.map { it.toEventArtistEntity(7, previous) }).map { it.slot } shouldBe listOf(1, 1)
         pairedSlots(both.take(1).map { it.toEventArtistEntity(7, previous) }).map { it.slot } shouldBe listOf(null)
+    }
+
+    @Test
+    fun `a sent slot replaces the stored one, and an explicit null clears it`() {
+        val previous = listOf(EventArtistEntity(eventId = 7, artistId = 11, slot = 2))
+
+        EventArtistRequest(artistId = 11, slot = Optional.of(1)).toEventArtistEntity(7, previous).slot shouldBe 1
+        EventArtistRequest(artistId = 11, slot = Optional.empty()).toEventArtistEntity(7, previous).slot.shouldBeNull()
+        EventArtistRequest(artistId = 12, slot = Optional.of(1)).toEventArtistEntity(7, previous).slot shouldBe 1
     }
 
     @Test

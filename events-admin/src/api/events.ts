@@ -53,11 +53,13 @@ export function newActRole(eventType: EventType, index: number): ArtistRole {
 }
 
 /**
- * One act of a lineup, as the request sends it. `setStart`, `setEnd` and the `b2b` `slot` (#5745) are read
- * back only: a PUT never sends them, the server keeps the stored ones, and an act the editor adds has none.
+ * One act of a lineup, as the request sends it. `setStart` and `setEnd` are read back only: a PUT never
+ * sends them, and the server keeps the stored ones. The `b2b` `slot` (#5745) goes out only when the edit
+ * names it, a number or null for none; left out, the server keeps the stored one (#6080).
  */
-export type EventArtist = Required<Schema<'EventArtistRequest'>> &
-  Partial<Pick<Answer<'EventArtistResponse'>, 'setStart' | 'setEnd' | 'slot'>>
+export type EventArtist = Required<Omit<Schema<'EventArtistRequest'>, 'slot'>> &
+  Pick<Schema<'EventArtistRequest'>, 'slot'> &
+  Partial<Pick<Answer<'EventArtistResponse'>, 'setStart' | 'setEnd'>>
 
 /** `EventResponse`, as an edit reads it back. */
 export type AdminEvent = Answer<'EventResponse'>
@@ -94,8 +96,8 @@ export interface EventEdit {
 }
 
 /**
- * The full PUT body for [event] with [edit] applied. The lineup goes back with the four values
- * the importer compares, so an unchanged lineup pins nothing; a changed one pins `lineup`, and
+ * The full PUT body for [event] with [edit] applied. The lineup goes back with the values the request
+ * has, a slot only where the edit names one, so an unchanged lineup pins nothing; a changed one pins `lineup`, and
  * changed promoters pin `promoters` (ADR-042).
  */
 export function toEventRequest(event: AdminEvent, edit: EventEdit): EventRequest {
@@ -122,12 +124,20 @@ export function toEventRequest(event: AdminEvent, edit: EventEdit): EventRequest
     priceNote: event.priceNote,
     soldOut: event.soldOut,
     free: event.free,
-    artists: (edit.artists ?? event.artists).map(({ artistId, role, billingOrder, stage }) => ({
-      artistId,
-      role,
-      billingOrder,
-      stage,
-    })),
+    artists: edit.artists
+      ? edit.artists.map(({ artistId, role, billingOrder, stage, slot }) => ({
+          artistId,
+          role,
+          billingOrder,
+          stage,
+          ...(slot === undefined ? {} : { slot }),
+        }))
+      : event.artists.map(({ artistId, role, billingOrder, stage }) => ({
+          artistId,
+          role,
+          billingOrder,
+          stage,
+        })),
     promoterIds: edit.promoterIds ?? event.promoterIds,
     ...(edit.festivalId === undefined ? {} : { festivalId: edit.festivalId }),
     ...(edit.featuredUntil === undefined ? {} : { featuredUntil: edit.featuredUntil }),
