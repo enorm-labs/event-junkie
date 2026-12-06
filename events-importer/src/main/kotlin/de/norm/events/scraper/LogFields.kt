@@ -36,4 +36,7 @@ object LogFields {
     const val DATE_HEADING = "dateHeading"
     const val PARSED_DATE = "parsedDate"
     const val CORRECTED_DATE = "correctedDate"
+
+    /** How long a call out took, in milliseconds, as a **Long**. On a radar.squat.net call that timed out (#6049). */
+    const val ELAPSED_MS = "elapsedMs"
 }

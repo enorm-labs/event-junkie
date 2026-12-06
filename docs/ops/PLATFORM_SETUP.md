@@ -740,6 +740,7 @@ code writes — see the warning below the table:
 | `dateheading`                | `dateHeading`               | a date heading whose weekday disagrees with its date            |
 | `parseddate`                 | `parsedDate`                | the date read from that heading                                 |
 | `correcteddate`              | `correctedDate`             | the date stored for it: a neighbouring month, or the same date  |
+| `elapsedms`                  | `elapsedMs`                 | milliseconds a radar.squat.net call took before it timed out    |
 | `storagekey`                 | `storageKey`                | the object the BFF could not read — two lines only, see below   |
 
 **`eventid` never means "an event we wrote" (#984).** As a payload it is written on two lines. The
@@ -936,7 +937,7 @@ Free from the framework: JVM memory and GC, HTTP server request rate/latency/sta
 - **`robots_unreadable` deliberately has no rule.** That is a decision, not an omission. RFC 9309 §2.3.1.4 makes an unreadable `robots.txt` a complete
   disallow. So a venue whose host has a bad day refuses us exactly like one that forbade us, which is why #887 split the tags. But the case worth waking
   someone for is the persistent one. A source stuck there stops advancing `source.last_success` and lands in `ej-importer-stale` by construction — Zenner sat
-  three days, well past its 36 hours. A second rule would fire beside that one on the same condition, and be the one that gets muted.
+  three days, well past its 37 hours. A second rule would fire beside that one on the same condition, and be the one that gets muted.
 - **`field_coverage` must never be alerted on with a threshold.** A venue that never published a price sits at `0` forever without anything being wrong. The
   signal is a **drop against that source's own history**. That is why the flagging lives in the importer, where the history is, rather than in an alert rule.
   `event_source.flagged_at` is the alertable thing. Alerting on `field_coverage < 0.5` would page on half the corpus on day one. A field that the source

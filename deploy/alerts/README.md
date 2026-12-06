@@ -144,7 +144,7 @@ next evaluation if its condition is true when the apply runs (#3445). `test_appl
 | `ej-site-down`                 | an application Deployment has zero available replicas                                                                                                                                                                                                                                     | site down          |
 | `ej-scrape-target-down`        | an annotated pod was scraped for 20 of 30 minutes and never succeeded, which is what a scrape over `sample_limit` does ([#4326](https://github.com/enorm-labs/event-junkie/issues/4326))                                                                                                  | —                  |
 | `ej-scrape-near-limit`         | an annotated pod's scrape passes 80% of `sample_limit`, which `gen_alerts.py` reads from `deploy/clusters/base/collector.yaml` ([#4326](https://github.com/enorm-labs/event-junkie/issues/4326))                                                                                          | —                  |
-| `ej-importer-stale`            | the stalest source not known to be blocked passes 36h against a 24h interval                                                                                                                                                                                                              | importer failing   |
+| `ej-importer-stale`            | the stalest source not known to be blocked passes 37h against a 24h interval                                                                                                                                                                                                              | importer failing   |
 | `ej-importer-stale-blocked`    | a source known to be blocked has not succeeded for 8 days ([#2201](https://github.com/enorm-labs/event-junkie/issues/2201))                                                                                                                                                               | importer failing   |
 | `ej-source-never-succeeded`    | a source enabled for two hours has never once completed a run ([#618](https://github.com/enorm-labs/event-junkie/issues/618))                                                                                                                                                             | importer failing   |
 | `ej-catalogue-emptying`        | future events fall below 500, from a normal ~3,000                                                                                                                                                                                                                                        | zero events        |
@@ -219,8 +219,10 @@ title. The importer counts such runs in a row on `event_source.collapse_streak` 
 one run before that. **A manual or forced import counts as a run, so the third one deletes.** An empty source's streak keeps rising, and
 `ej-source-scrapes-nothing` names it instead. Its WARN, `Skipped the stale cleanup`, names both counts.
 
-**36h, not 24h**, for the reason [#617](https://github.com/enorm-labs/event-junkie/issues/617) gives about the dashboard panel: the interval _is_ 24h, so a 24h
-threshold flags the whole catalogue every day as a matter of routine, and a rule that fires every day is a rule that gets muted.
+**37h, not 24h**, for the reason [#617](https://github.com/enorm-labs/event-junkie/issues/617) gives about the dashboard panel: the interval _is_ 24h, so a 24h
+threshold flags the whole catalogue every day as a matter of routine, and a rule that fires every day is a rule that gets muted. **Not 36h either**: a
+failed source retries after 6 hours, so two failures in a row put the second retry at 24 + 6 + 6 = 36h, and a source that succeeded on it still mailed
+([#6049](https://github.com/enorm-labs/event-junkie/issues/6049)).
 
 ## `ej-rate-limit-storm`: who sent the requests
 

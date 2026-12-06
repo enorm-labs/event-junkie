@@ -96,14 +96,14 @@
     "stream_name": "importer_source_last_success",
     "is_real_time": false,
     "enabled": true,
-    "description": "The stalest source has not had a successful run in 36 hours, against a 24h import interval. One venue is a scraper to fix; all of them together is the importer or the database. `timestamp(x) - x` because OpenObserve freezes `time()` at the window start. Sources marked `known_blocked=\"true\"` from `KnownBlockedSource.kt` are left to `ej-importer-stale-blocked`.",
+    "description": "The stalest source has not had a successful run in 37 hours, against a 24h import interval. One venue is a scraper to fix; all of them together is the importer or the database. `timestamp(x) - x` because OpenObserve freezes `time()` at the window start. Sources marked `known_blocked=\"true\"` from `KnownBlockedSource.kt` are left to `ej-importer-stale-blocked`.",
     "query_condition": {
       "type": "promql",
       "promql": "max((timestamp(max by (source) (importer_source_last_success{known_blocked=\"false\"})) - max by (source) (importer_source_last_success{known_blocked=\"false\"})) / 3600)",
       "promql_condition": {
         "column": "value",
         "operator": ">",
-        "value": 36
+        "value": 37
       }
     },
     "trigger_condition": {

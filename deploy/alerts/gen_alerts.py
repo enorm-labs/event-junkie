@@ -302,13 +302,14 @@ rule(
 
 # --- The importer, which is what the project is for ---------------------------
 #
-# 36h rather than 24h for the reason #617 gives about the dashboard panel: the
-# interval IS 24h, so a 24h threshold flags the whole catalogue every day as a
-# matter of routine, and an alert that fires every day is an alert that gets
-# muted. 36h is "missed a whole cycle and half of the next".
+# Not 24h, for the reason #617 gives about the dashboard panel: the interval IS
+# 24h, so a 24h threshold flags the whole catalogue every day as a matter of
+# routine, and an alert that fires every day is an alert that gets muted. Not
+# 36h either: two failures put the second 6-hour retry at 24 + 6 + 6 = 36h, so a
+# source that succeeded on it still mailed (#6049). 37h leaves that retry an hour.
 rule(
     "ej-importer-stale",
-    "The stalest source has not had a successful run in 36 hours, against a 24h import "
+    "The stalest source has not had a successful run in 37 hours, against a 24h import "
     "interval. One venue is a scraper to fix; all of them together is the importer or the "
     "database. `timestamp(x) - x` because OpenObserve freezes `time()` at the window start. "
     'Sources marked `known_blocked="true"` from `KnownBlockedSource.kt` are left to '
@@ -316,7 +317,7 @@ rule(
     'max((timestamp(max by (source) (importer_source_last_success{known_blocked="false"})) '
     '- max by (source) (importer_source_last_success{known_blocked="false"})) / 3600)',
     ">",
-    36,
+    37,
     stream_name="importer_source_last_success",
     period_minutes=10,
     frequency_minutes=5,
