@@ -280,6 +280,7 @@ private fun filmOrchestra(subtitle: String): List<ScrapedArtist> =
  * A tribute line without `performed by` bills the title here, and the event page names the band ([TempodromDetailPageScraper.addTributeBand]).
  * A show of another artist's songs bills no act here, because its title is the show: "WAHNSINN!" / "Die Show 2027 - … - Mit den
  * Hits von Wolfgang Petry" names no band ([TRIBUTE_SHOW], #4341). The event page bills the band when its blurb names one.
+ * A tour line bills its support after ` + `: "WILCOWORLD TOUR + PRATT & MOODY | verlegt aus Huxleys" (event 16911).
  */
 private fun tempodromArtists(
     title: String,
@@ -292,9 +293,23 @@ private fun tempodromArtists(
         ?: when {
             subtitle != null && TRIBUTE_SHOW.containsMatchIn(subtitle) -> emptyList()
             eventType == EventType.COMEDY.name -> buildArtistsForEventType(acts, subtitle = null, eventType = EventType.CONCERT.name)
-            else -> buildArtistsForEventType(acts, subtitle, eventType)
+            else -> (buildArtistsForEventType(acts, subtitle, eventType) + tourSupport(subtitle)).distinctBy { it.name.lowercase() }
         }
 }
+
+/** The support a tour line names after ` + `, de-shouted and whole: `Pratt & Moody` is one act. */
+private fun tourSupport(subtitle: String?): List<ScrapedArtist> =
+    subtitle
+        ?.let(TOUR_SUPPORT::find)
+        ?.groupValues
+        ?.get(1)
+        ?.trim()
+        ?.takeUnless { isNonArtistName(it) }
+        ?.let { listOf(ScrapedArtist(deshout(it), ArtistRole.SUPPORT)) }
+        .orEmpty()
+
+/** `… TOUR + <act>`, up to a `|` note. A `+` after anything else joins two notes: "… aus der Zitadelle + Ersatztermin …". */
+private val TOUR_SUPPORT = Regex("""\btour(?:\s+\d{4})?\s+\+\s+([^|+]+)""", RegexOption.IGNORE_CASE)
 
 /** [title] without the ` - <show>` after a pair of acts joined by `&`; any other title unchanged. */
 internal fun tempodromActs(title: String): String = ACTS_THEN_SHOW.matchEntire(title.trim())?.groupValues?.get(1) ?: title

@@ -351,6 +351,12 @@ class HumboldtForumApiScraperTest {
     }
 
     @Test
+    fun `bills the orchestra of a Mikrokonzert, not the programme's name (event 14982)`() {
+        actsOf(EventType.CONCERT, "Macht hoch die Tür", "Mikrokonzert #19 des Rundfunk-Sinfonieorchesters Berlin").map { it.name } shouldBe
+            listOf("Rundfunk-Sinfonieorchester Berlin")
+    }
+
+    @Test
     fun `splits a comma list without a final conjunction into its names`() {
         actsOf(EventType.CONCERT, "Abend", "Mit FAYIM, OMAR KTD").map { it.name } shouldBe listOf("FAYIM", "OMAR KTD")
     }

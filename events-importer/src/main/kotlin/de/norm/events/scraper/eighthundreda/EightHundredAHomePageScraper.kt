@@ -27,6 +27,7 @@ import java.time.Duration
  *   `14:38 – 14:39`, and the event page shows it as given. Such a row keeps its date and has no time.
  * - A donation night is `is_free` and `is_donation_based` together, and is not free (#3011).
  * - `host_name` is the external collective only when `is_external_host` is set. Otherwise it repeats a performer.
+ * - `performers` is a comma list the editor types as a sentence: `…, Poppe, and Henry Mouat.` bills `Henry Mouat` (event 17011).
  * - The rows also carry the house's business fields, such as rent and expected revenue. The parser reads none of them.
  */
 class EightHundredAHomePageScraper {
@@ -125,8 +126,13 @@ class EightHundredAHomePageScraper {
         performers
             .orEmpty()
             .split(',')
-            .map { it.trim() }
-            .filter { it.isNotEmpty() && !isNonArtistName(it) }
+            .map {
+                it
+                    .trim()
+                    .replace(LIST_CONJUNCTION, "")
+                    .trimEnd('.')
+                    .trim()
+            }.filter { it.isNotEmpty() && !isNonArtistName(it) }
             .distinct()
             .map { ScrapedArtist(name = it) }
 
@@ -136,6 +142,9 @@ class EightHundredAHomePageScraper {
         const val EVENT_PAGE_BASE = "https://www.800aberlin.com/events/"
         const val IMAGE_BASE = "https://pkuixlkyxclroyymxkyf.supabase.co/storage/v1/object/public/event-images/"
         val PLACEHOLDER_SPAN: Duration = Duration.ofMinutes(1)
+
+        /** The `and` that opens the last name of a list written as a sentence. */
+        val LIST_CONJUNCTION = Regex("""^(?:and|und|&)\s+""", RegexOption.IGNORE_CASE)
 
         /** `special` is the house's one-off staged night, such as Stripper Stories. */
         val TYPES =

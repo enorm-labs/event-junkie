@@ -141,6 +141,34 @@ class ColosseumDetailPageScraperTest {
     }
 
     @Test
+    fun `joins the wrapped lines of a pasted text and keeps the real paragraphs (event 17014)`() {
+        val pasted =
+            listOf(
+                "Einlass: 19 Uhr",
+                "Beginn: 20 Uhr",
+                "",
+                "Koki Nakano is one of the most prominent composers thanks to his unique ability to explore uncharted territories both in the modern",
+                "classical and electronic music scenes. He is an avant gardist pianist surrounded by many renowned tastemakers in contemporary Art",
+                "(Kohei Nawa) fields. It also explains why dance is such a big part",
+                "of his work.",
+                "For his new tour, he brings Alter Day to life in concert",
+                "",
+                "and a line after an empty paragraph stays apart"
+            )
+
+        ColosseumDetailPageScraper.unwrapped(pasted) shouldBe
+            listOf(
+                "Einlass: 19 Uhr",
+                "Beginn: 20 Uhr",
+                "Koki Nakano is one of the most prominent composers thanks to his unique ability to explore uncharted territories both in the modern " +
+                    "classical and electronic music scenes. He is an avant gardist pianist surrounded by many renowned tastemakers in contemporary Art " +
+                    "(Kohei Nawa) fields. It also explains why dance is such a big part of his work.",
+                "For his new tour, he brings Alter Day to life in concert",
+                "and a line after an empty paragraph stays apart"
+            )
+    }
+
+    @Test
     fun `takes the ticket's own price, the figure the page labels Preis`() {
         // Investment: "Standard (15€ + 1,5€ Gebühr)", Preis 16,50 €; the listing's checkout total is 16,91 € (#1954).
         val event = scrape("colosseum-detail-ticket-price.html").shouldNotBeNull()

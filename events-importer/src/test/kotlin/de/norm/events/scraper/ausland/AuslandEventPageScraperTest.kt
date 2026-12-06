@@ -38,7 +38,7 @@ class AuslandEventPageScraperTest {
                 )?.description
                 .shouldNotBeNull()
 
-        description shouldStartWith "Lorena Izquierdo (voice)\nMizuki Ishikawa (electronics, objects)\nMatthias Koole (Guitar)\nDoors open 19h"
+        description shouldStartWith "Lorena Izquierdo (voice)\nMizuki Ishikawa (electronics, objects)\nMatthias Koole (Guitar)\n\nDoors open 19h"
         description shouldContain "The concert series Frictive Frequencies"
         description shouldNotContain "Accessibility"
         description shouldNotContain "Next and last date"
@@ -69,6 +69,15 @@ class AuslandEventPageScraperTest {
         val event = scraper.scrape(fixtureDocument("ausland/ausland-event-vinyl-hours.html", url), url).shouldNotBeNull()
 
         event.priceNote shouldBe "Donation suggestion: € 5,00 - € 20"
+    }
+
+    @Test
+    fun `sets paragraphs a blank line apart and keeps the lines of one together (event 8080)`() {
+        val url = "https://ausland.berlin/event/vinyl-hours-record-club"
+        val description = scraper.scrape(fixtureDocument("ausland/ausland-event-vinyl-hours.html", url), url)?.description.shouldNotBeNull()
+
+        description shouldContain
+            "The only request we make is simple:\npresent one side of a record, and listen to the entire side together.\n\nFind your corner."
     }
 
     @Test

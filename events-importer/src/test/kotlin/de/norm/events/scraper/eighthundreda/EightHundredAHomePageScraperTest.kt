@@ -97,6 +97,19 @@ class EightHundredAHomePageScraperTest {
     }
 
     @Test
+    fun `bills the last name of a performers line typed as a sentence (event 17011)`() {
+        val html =
+            fixtureText("eighthundreda/800a-home.html")
+                .replace("Alice La Douce, Harpy Fatale", "Alice La Douce, Poppe, and Harpy Fatale. ")
+        val show =
+            EightHundredAHomePageScraper()
+                .scrape(Jsoup.parse(html, baseUrl), baseUrl)
+                .single { it.sourceUrl.endsWith("/events/naughty-horror-show-Oct-25") }
+
+        show.artists.map { it.name } shouldContainExactly listOf("Alice La Douce", "Poppe", "Harpy Fatale")
+    }
+
+    @Test
     fun `answers nothing for a page without the island`() {
         EightHundredAHomePageScraper().scrape(Jsoup.parse("<html><body></body></html>", baseUrl), baseUrl).shouldBeEmpty()
     }

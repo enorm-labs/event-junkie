@@ -1,6 +1,7 @@
 package de.norm.events.scraper.speiches
 
 import de.norm.events.common.BERLIN
+import de.norm.events.event.EventType
 import de.norm.events.scraper.AbstractSinglePageWebsiteImporter
 import de.norm.events.scraper.AcceptedLimitation
 import de.norm.events.scraper.EventSource
@@ -38,5 +39,7 @@ val SPEICHES_LIMITATIONS =
         AcceptedLimitation(LimitedAspect.DOORS_TIME, "the table prints one time per night", verified = "2026-10-08"),
         AcceptedLimitation(LimitedAspect.ARTISTS, "the open stage and the radio broadcasts name no act in a form that can be read", verified = "2026-10-08"),
         AcceptedLimitation(LimitedAspect.PROMOTERS, "the venue presents every night itself", verified = "2026-10-13"),
-        houseGenre = "Blues"
+        houseGenre = "Blues",
+        // A night filed as `rockradio.de-live` is a talk on air, not music (event 17005).
+        houseGenreTypes = setOf(EventType.CONCERT)
     )

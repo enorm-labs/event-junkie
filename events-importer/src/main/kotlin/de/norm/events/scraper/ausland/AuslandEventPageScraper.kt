@@ -15,6 +15,7 @@ import org.jsoup.nodes.Element
  * Pure parser for one ausland event page, `article.event`: the event text, and the times and price the text states.
  *
  * The text is every paragraph of the right column below the line-up, up to the venue's standard accessibility notes.
+ * A `<p>` is a paragraph and a `<br>` a line in it, so paragraphs are a blank line apart (event 8080).
  * A concert night states `Doors open 19h | Concert+Talks 20h | Tickets (only at the door) from 10+ €`, and the listing's
  * one clock is then the doors time. The price is that `€` or "free entry" segment, kept as a note, because it is prose
  * (`from 10+ €`, `Donation suggestion: € 5,00 - € 20`). The date is the listing's.
@@ -31,7 +32,7 @@ class AuslandEventPageScraper {
         val column = document.selectFirst("article.event .col50.right") ?: return null
         val title = column.textAt("h2") ?: return null
         val lines = paragraphs(column)
-        val text = lines.joinToString("\n")
+        val text = lines.joinToString(PARAGRAPH_BREAK)
         return ScrapedEvent(
             title = title,
             description = text.blankToNull(),
@@ -49,7 +50,7 @@ class AuslandEventPageScraper {
         document
             .selectFirst("article.event .col50.right")
             ?.let { paragraphs(it) }
-            ?.joinToString("\n")
+            ?.joinToString(PARAGRAPH_BREAK)
             .blankToNull()
 
     private fun paragraphs(column: Element): List<String> =
@@ -61,6 +62,8 @@ class AuslandEventPageScraper {
             .filterNot { it.isBlank() || LINE_UP_CHANGE_NOTE.containsMatchIn(it) }
 
     private companion object {
+        const val PARAGRAPH_BREAK = "\n\n"
+
         /** "Concert+Talks 20h" and "Konzert+Gespräche 20 Uhr" are the start of a concert night. */
         const val START_LABELS_WITH_CONCERT = """$START_LABELS|(?:konzert|concert)(?:\s*\+\s*\p{L}+)?"""
 

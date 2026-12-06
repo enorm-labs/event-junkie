@@ -52,6 +52,9 @@ class AcceptedLimitationsTest {
         AcceptedLimitations.houseGenre(EventSource.ZUR_KLAPPE, "CONCERT").shouldBeNull()
         AcceptedLimitations.houseGenre(EventSource.YAAM, "CONCERT").shouldBeNull()
         AcceptedLimitations.houseGenre(EventSource.JONNY_KNUPPEL, "PARTY") shouldBe "Techno, House"
+        // A talk on air at the blues pub, event 17005.
+        AcceptedLimitations.houseGenre(EventSource.SPEICHES, "CONCERT") shouldBe "Blues"
+        AcceptedLimitations.houseGenre(EventSource.SPEICHES, "OTHER").shouldBeNull()
     }
 
     @Test
