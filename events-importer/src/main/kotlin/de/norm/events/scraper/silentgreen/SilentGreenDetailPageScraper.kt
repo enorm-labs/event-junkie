@@ -47,7 +47,8 @@ import java.time.LocalTime
  * `Line-up:` label opens a paragraph of one act per line, which [lineupBlock] reads.
  *
  * The blurb keeps its bold and italic (#6023): the venue bolds each act over its bio and sets a work in italic (`_LOST IN FINITY_`).
- * A paragraph stays one line, and the blurb's readers take [stripMarkupOrNull] of it, so they read the lines they read before.
+ * A blank line parts the paragraphs, as the page sets them (#6052). The blurb's readers take [stripMarkupOrNull] of it and read it
+ * line by line, so a blank line changes nothing they find.
  *
  * @see SilentGreenWebsiteImporter for the HTTP fetch orchestrator.
  */
@@ -225,7 +226,7 @@ class SilentGreenDetailPageScraper {
     }
 
     /**
-     * Joins the prose paragraphs into the description, dropping the `"… präsentiert"` credit line
+     * Joins the prose paragraphs into the description with a blank line between them, dropping the `"… präsentiert"` credit line
      * most bodies open with, since it is already the promoters. The English page words it
      * `"… presents"`.
      */
@@ -234,7 +235,7 @@ class SilentGreenDetailPageScraper {
             .select(BODY_TEXT_SELECTOR)
             .filter { paragraph -> paragraph.text().trim().let { it.isNotBlank() && silentGreenPresenters(it).isEmpty() && !ENGLISH_CREDIT_LINE.matches(it) } }
             .mapNotNull { paragraph -> paragraph.descriptionText(keepMarkup = true)?.replace(LINE_BREAKS, " ") }
-            .joinToString("\n")
+            .joinToString("\n\n")
             .takeIf { it.isNotBlank() }
 
     private companion object {
