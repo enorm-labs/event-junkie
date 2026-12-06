@@ -74,6 +74,17 @@ class SilentGreenDetailPageScraperTest {
     }
 
     @Test
+    fun `scrape parts the blurb's paragraphs with a blank line`() {
+        val description = parse("silentgreen-detail-winterfest.html").shouldNotBeNull().description.shouldNotBeNull()
+        val paragraphs = description.split("\n\n")
+
+        // Event 2326, the Winterfest 2026, showed its paragraphs with no gap (#6052).
+        paragraphs.first() shouldStartWith "Zum zweiten Adventswochenende"
+        paragraphs[1] shouldBe "**Freut euch auf:**"
+        paragraphs.forEach { withClue(it) { (it.isNotBlank() && '\n' !in it) shouldBe true } }
+    }
+
+    @Test
     fun `scrape reads an exhibition page that carries no times`() {
         val details = parse("silentgreen-detail-ausstellung.html").shouldNotBeNull()
 
