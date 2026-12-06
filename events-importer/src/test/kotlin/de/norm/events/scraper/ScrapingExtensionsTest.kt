@@ -476,9 +476,22 @@ class ScrapingExtensionsTest {
             marked("<p><strong>Live!<br></strong><strong>Auf Tour<br><br></strong>Text</p>") shouldBe "**Live!**\n**Auf Tour**\n\nText"
             marked("<p>Intro<b><br>Lead</b> text</p>") shouldBe "Intro\n**Lead** text"
             marked("<p><b><span>Name<br></span> </b>next</p>") shouldBe "**Name**\nnext"
-            marked("<p><b>one<br>two<br></b></p>") shouldBe "one\ntwo"
             // Hafenbar's date, split inside its words, stays plain.
             marked("<p>Freitag<strong>, den 16.10</strong><strong>.2026<br></strong></p>") shouldBe "Freitag, den 16.10.2026"
+        }
+
+        @Test
+        fun `marks each line of an emphasis that holds a break on its own`() {
+            // Wabe and Pastiche break a bold title inside the bold (#6073). Each line follows the rules on its own.
+            marked("<p><b>one<br>two</b></p>") shouldBe "**one**\n**two**"
+            marked("<p><b>one<br>two<br></b></p>") shouldBe "**one**\n**two**"
+            marked("<p><b>Foo<br>bar</b>baz</p>") shouldBe "**Foo**\nbarbaz"
+            marked("<p><b><i>one<br>two</i> three</b></p>") shouldBe "**_one_**\n**_two_ three**"
+            marked("<p><b><a href=\"#\">one<br>two</a></b></p>") shouldBe "**one**\n**two**"
+            marked("<p><b>one<br> <br>two</b></p>") shouldBe "**one**\n\n**two**"
+            marked("<p><b>*one<br>two</b></p>") shouldBe "*one\n**two**"
+            // An emphasis that holds a block stays plain.
+            marked("<b>one<br>two<p>three</p></b>") shouldBe "one\ntwo\n\nthree"
         }
 
         @Test
@@ -489,7 +502,6 @@ class ScrapingExtensionsTest {
         @Test
         fun `leaves plain what could not be read back`() {
             marked("<p>Foo<b>bar</b> baz</p>") shouldBe "Foobar baz"
-            marked("<p><b>one<br>two</b></p>") shouldBe "one\ntwo"
             marked("<p><i class=\"icon\"></i>Text <b> </b>end</p>") shouldBe "Text end"
             marked("<p><i>_already_</i></p>") shouldBe "_already_"
             marked("<h2> </h2><p>Text</p>") shouldBe "Text"
