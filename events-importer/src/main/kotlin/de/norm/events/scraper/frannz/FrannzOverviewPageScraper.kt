@@ -1,6 +1,8 @@
 package de.norm.events.scraper.frannz
 
 import de.norm.events.common.BERLIN
+import de.norm.events.common.DescriptionMarkup
+import de.norm.events.common.stripMarkup
 import de.norm.events.event.EventType
 import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.ScrapedArtist
@@ -55,7 +57,7 @@ import java.time.LocalDate
  * The stable identity is the WordPress post id (`<article id="post-9874">`), used for the
  * `sourceId` and a `#post-<id>` deep-link `sourceUrl` back into the listing.
  *
- * The text stays plain on purpose (#6023): the shared extractor reads it differently, as its emphasis is CMS Markdown printed as text (`_Mind Yourself_`).
+ * The CMS prints Markdown as text (`**DJ Pasi**`): the description keeps a pair that reads back cleanly ([markedDescriptionLine]), readers take the plain line.
  *
  * @see FRANNZ_LIMITATIONS for what the venue does not publish.
  * @see FrannzWebsiteImporter for the HTTP fetch orchestrator.
@@ -63,7 +65,9 @@ import java.time.LocalDate
 @Suppress("TooManyFunctions")
 class FrannzOverviewPageScraper(
     /** Clock for year-rollover date inference; override in tests. */
-    private val clock: Clock = Clock.system(BERLIN)
+    private val clock: Clock = Clock.system(BERLIN),
+    /** Off, the description is the plain text, as before #6074: the gate test compares the two. */
+    private val keepMarkup: Boolean = true
 ) {
     private val logger = KotlinLogging.logger {}
 
@@ -144,7 +148,7 @@ class FrannzOverviewPageScraper(
         return ScrapedEvent(
             title = title,
             subtitle = subtitle,
-            description = parseDescription(texts),
+            description = parseDescription(lines),
             eventType = eventType,
             eventDate = eventDate,
             doorsTime = doorsTime,
@@ -266,9 +270,10 @@ class FrannzOverviewPageScraper(
             ?: promoLines.firstOrNull { it.text.contains(EVENTIM_HOST, ignoreCase = true) }?.let { EVENTIM_URL }
     }
 
-    /** One `<br>`-delimited body line: its cleaned text and the raw `href`s of its anchors. */
+    /** One `<br>`-delimited body line: its cleaned plain text, the same with the venue's emphasis, and the raw `href`s of its anchors. */
     private data class DescriptionLine(
         val text: String,
+        val marked: String,
         val hrefs: List<String>
     )
 
@@ -282,7 +287,7 @@ class FrannzOverviewPageScraper(
     private fun descriptionLines(article: Element): List<DescriptionLine> {
         val content = article.selectFirst(".entry-content-wrap > .content") ?: return emptyList()
 
-        val lines = mutableListOf<DescriptionLine>()
+        val lines = mutableListOf<Pair<String, List<String>>>()
         val current = StringBuilder()
         val hrefs = mutableListOf<String>()
         for (node in content.childNodes()) {
@@ -293,7 +298,7 @@ class FrannzOverviewPageScraper(
                 }
 
                 node is Element && node.tagName().equals("br", ignoreCase = true) -> {
-                    lines.add(DescriptionLine(current.toString(), hrefs.toList()))
+                    lines.add(current.toString() to hrefs.toList())
                     current.clear()
                     hrefs.clear()
                 }
@@ -308,11 +313,13 @@ class FrannzOverviewPageScraper(
                 }
             }
         }
-        lines.add(DescriptionLine(current.toString(), hrefs.toList()))
+        lines.add(current.toString() to hrefs.toList())
 
         return lines
-            .map { it.copy(text = cleanDescriptionLine(it.text)) }
-            .filter { it.text.isNotBlank() && !BULLET_ONLY.matches(it.text) }
+            .map { (raw, lineHrefs) ->
+                val plain = cleanDescriptionLine(raw)
+                DescriptionLine(plain, markedDescriptionLine(raw, plain), lineHrefs)
+            }.filter { it.text.isNotBlank() && !BULLET_ONLY.matches(it.text) }
     }
 
     /**
@@ -320,11 +327,39 @@ class FrannzOverviewPageScraper(
      * promo line — a markdown-link artifact rendered raw, read for the ticket link by
      * [parseTicketUrl] before it goes. `null` when no prose remains.
      */
-    private fun parseDescription(lines: List<String>): String? =
+    private fun parseDescription(lines: List<DescriptionLine>): String? =
         lines
-            .filterNot { TICKET_PROMO_LINE.containsMatchIn(it) }
-            .joinToString("\n")
+            .filterNot { TICKET_PROMO_LINE.containsMatchIn(it.text) }
+            .joinToString("\n") { if (keepMarkup) it.marked else it.text }
             .takeIf { it.isNotBlank() }
+
+    /**
+     * [raw] cleaned like [plain], but a CMS emphasis pair that reads back cleanly stays, in the [DescriptionMarkup] form.
+     * A pair counts on one line, at a word edge, around text with a letter or digit: `**DJ Pasi**`, `_Mind Yourself_`,
+     * `**_…_**`. A run next to a URL or handle character stays text: the `_` of `@_h__c_`. The pairs become placeholders
+     * that the stray-run strip does not see. When [stripMarkup] of the result is not [plain], the line stays [plain].
+     */
+    private fun markedDescriptionLine(
+        raw: String,
+        plain: String
+    ): String {
+        val bolded = CMS_BOLD.replace(raw) { span -> placeholderSpan(span, BOLD_MARK) }
+        val marked =
+            cleanDescriptionLine(CMS_ITALIC.replace(bolded) { span -> placeholderSpan(span, ITALIC_MARK) })
+                .replace(BOLD_MARK.toString(), DescriptionMarkup.BOLD)
+                .replace(ITALIC_MARK.toString(), DescriptionMarkup.ITALIC)
+        return marked.takeIf { stripMarkup(it) == plain } ?: plain
+    }
+
+    /** [span] with its delimiters as [mark], or as it is when it holds no word or crosses a bold pair (`_a **b_ c**`). */
+    private fun placeholderSpan(
+        span: MatchResult,
+        mark: Char
+    ): String {
+        val content = span.groupValues[1]
+        val balanced = content.count { it == BOLD_MARK } % 2 == 0
+        return if (balanced && content.any(Char::isLetterOrDigit)) "$mark$content$mark" else span.value
+    }
 
     /**
      * Cleans one `<br>`-delimited line of the raw Markdown the copilot.events CMS emits. Frannz
@@ -437,6 +472,21 @@ class FrannzOverviewPageScraper(
 
         /** A run of Markdown emphasis delimiters; [stripMarkdownEmphasis] decides whether it is one. */
         private val EMPHASIS_RUN = Regex("""[*_]+""")
+
+        /** Stand for a kept pair's delimiters until the stray runs are gone: private-use characters no venue text holds. */
+        private const val BOLD_MARK = '\uE000'
+        private const val ITALIC_MARK = '\uE001'
+
+        /**
+         * A `**…**` pair at a word edge, no space inside its delimiters. A letter, digit, star or URL character
+         * (`@`, `/`, `=`, `#`, `&`, `?`, `%`, `~`, `+`) beside it makes it text.
+         */
+        private val CMS_BOLD =
+            Regex("""(?<![\p{L}\p{N}*@/\\=#&?%~+])\*\*([^\s\u00a0*](?:[^\n]*?[^\s\u00a0*])??)\*\*(?![\p{L}\p{N}*@/\\=#&?%~+])""")
+
+        /** A `_…_` pair, by the rule of [CMS_BOLD]. */
+        private val CMS_ITALIC =
+            Regex("""(?<![\p{L}\p{N}_@/\\=#&?%~+])_([^\s\u00a0_](?:[^\n]*?[^\s\u00a0_])??)_(?![\p{L}\p{N}_@/\\=#&?%~+])""")
 
         /** Inline Markdown link `[label](url)` — kept as its visible label, the URL dropped. */
         private val MARKDOWN_LINK = Regex("""\[([^\]]+)]\(([^)]*)\)""")
