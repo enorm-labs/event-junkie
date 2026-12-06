@@ -81,6 +81,14 @@ class AuslandEventPageScraperTest {
     }
 
     @Test
+    fun `keeps the spaces around a word in its own span (#6054)`() {
+        val url = "https://ausland.berlin/event/vinyl-hours-record-club"
+        val description = scraper.scrape(fixtureDocument("ausland/ausland-event-vinyl-hours.html", url), url)?.description.shouldNotBeNull()
+
+        description shouldContain "\nEach time, one Navigator is invited.\n"
+    }
+
+    @Test
     fun `returns null for a page without an event article`() {
         scraper.scrape(Jsoup.parse("<html><body><p>Not found</p></body></html>", frictiveUrl), frictiveUrl).shouldBeNull()
     }

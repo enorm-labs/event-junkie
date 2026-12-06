@@ -164,16 +164,18 @@ fun Element.textLines(keepBlankLines: Boolean = false): List<String> {
             }
 
             node is TextNode -> {
-                current.append(node.text())
+                current.append(node.wholeText)
             }
 
+            // Not `text()`, which trims: `<span>one </span><span>Navigator</span>` keeps its space (#6054).
             node is Element -> {
-                current.append(node.text())
+                current.append(node.wholeText())
             }
         }
     }
     lines.add(current.toString())
-    return lines.map { it.trim() }.filter { keepBlankLines || it.isNotBlank() }
+    // A TextNode's text() is jsoup's own whitespace collapse, the one text() applies.
+    return lines.map { TextNode(it).text().trim() }.filter { keepBlankLines || it.isNotBlank() }
 }
 
 /**
