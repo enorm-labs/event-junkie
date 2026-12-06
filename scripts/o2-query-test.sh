@@ -1,0 +1,141 @@
+#!/usr/bin/env bash
+#
+# o2-query-test.sh — assert how `o2-query.sh traffic` fetches its rows in chunks, against a fabricated
+# cluster and OpenObserve.
+#
+# The fake `curl` answers each search from the window in its request and writes the window to a log.
+# The aggregate searches get one busy hour per 48 hours. Each row search gets, for the first hour of
+# its window, one Googlebot page load and two `/api/meta` calls, one of them inside Googlebot's seconds.
+# So each chunk that reaches the join adds one session. FAKE_FAIL="<search> <n> <curl|refuse>" fails
+# the n-th request of a row search. The fake `kubectl` gives the credential.
+#
+# Usage: scripts/o2-query-test.sh — reaches no network, writes only under a temp dir it removes.
+
+set -euo pipefail
+
+case "${1:-}" in
+    -h | --help)
+        awk '/^# Usage:/ { p = 1 } p && !/^#./ { exit } p { sub(/^# ?/, ""); print }' "$0"
+        exit 0
+        ;;
+esac
+
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+SCRIPT="$REPO_ROOT/scripts/o2-query.sh"
+WORK="$(mktemp -d)"
+trap 'rm -rf "$WORK"' EXIT
+BIN="$WORK/bin"
+export FAKE="$WORK/state"
+mkdir -p "$BIN" "$FAKE"
+export PATH="$BIN:$PATH"
+
+cat >"$BIN/curl" <<'EOF'
+#!/usr/bin/env bash
+case "$*" in
+    */healthz*) exit 0 ;;
+    */api/default/_search*) ;;
+    *) exit 7 ;;
+esac
+body="$(cat)"
+sql="$(jq -r .query.sql <<<"$body")"
+case "$sql" in
+    "SELECT clientkind"*) kind=probe ;;
+    *"GROUP BY h"*"'frontend'"* | *"'frontend'"*"GROUP BY h"*) kind=frontend ;;
+    *"GROUP BY h"*) kind=bff ;;
+    "SELECT _timestamp, body"*) kind=renders ;;
+    "SELECT _timestamp FROM"*) kind=meta ;;
+    *) kind=other ;;
+esac
+s="$(jq -r '.query.start_time / 1000000' <<<"$body")"
+e="$(jq -r '.query.end_time / 1000000' <<<"$body")"
+echo "$kind $s $e" >>"$FAKE/curl.log"
+read -r fail_kind fail_n fail_how <<<"${FAKE_FAIL:-none 0 none}"
+if [ "$kind" = "$fail_kind" ] && [ "$(grep -c "^$kind " "$FAKE/curl.log")" = "$fail_n" ]; then
+    if [ "$fail_how" = curl ]; then
+        printf '{"hits":[{"_timestamp":1'
+        exit 18
+    fi
+    echo '{"message":"too many rows"}'
+    exit 0
+fi
+jq -n --arg kind "$kind" --argjson s "$s" --argjson e "$e" '
+    def first_hour: . + 3600 | . - . % 3600;
+    ($s | first_hour) as $h
+    | {hits: (if $kind == "bff" then
+            [$h, ($s + 172800 | first_hour) | select(. < $e)
+                | {h: (todate | .[0:19]), total: 2, meta: 2, named_meta: 0, lists: 0, details: 0, images: 0}]
+        elif $kind == "renders" then
+            [{_timestamp: (($h + 100) * 1000000), body: "[t] \"GET /de HTTP/1.1\" 200 1 \"-\" \"Googlebot\""}]
+        elif $kind == "meta" then
+            [{_timestamp: (($h + 5) * 1000000)}, {_timestamp: (($h + 105) * 1000000)}]
+        else [] end)}'
+EOF
+
+cat >"$BIN/kubectl" <<'EOF'
+#!/usr/bin/env bash
+echo "$*" >>"$FAKE/kubectl.log"
+case " $* " in
+    *" get secret openobserve-credentials "*) printf 'dXNlcg==' ;;
+esac
+EOF
+chmod +x "$BIN"/*
+
+FAILURES=0
+fail() {
+    echo "FAIL $*" >&2
+    FAILURES=$((FAILURES + 1))
+}
+
+# run <name> <expected exit> <args…>: a clean log, stdout in $OUT, stderr in $ERR.
+run() {
+    local name="$1" want="$2" got=0
+    shift 2
+    rm -f "$FAKE"/*.log
+    OUT="$("$SCRIPT" "$@" 2>"$WORK/err")" || got=$?
+    ERR="$(cat "$WORK/err")"
+    [ "$got" -eq "$want" ] || fail "$name: exit $got, expected $want. Stderr: $ERR"
+}
+# window <search> <n> <start|end>: one end of the n-th request of a search, in seconds.
+window() { awk -v k="$1" -v n="$2" -v f="$3" '$1 == k && ++i == n { print (f == "start" ? $2 : $3) }' "$FAKE/curl.log"; }
+requests() { grep -c "^$1 " "$FAKE/curl.log" || true; }
+iso() { jq -rn --argjson t "$1" '$t | todate'; }
+expect_err() { grep -qF -- "$2" <<<"$ERR" || fail "$1: no '$2' in: $ERR"; }
+
+# 1. 72 hours: each row search is a 48-hour chunk and a 24-hour chunk, end to start, and both reach the counts.
+run "two chunks" 0 production traffic --hours 72
+from="$(window bff 1 start)"
+to="$(window bff 1 end)"
+[ $((to - from)) -eq $((72 * 3600)) ] || fail "two chunks: the aggregate window is $((to - from)) s"
+for rows in renders meta; do
+    [ "$(requests "$rows")" = 2 ] || fail "two chunks: $(requests "$rows") $rows requests, expected 2"
+    [ "$(window "$rows" 1 start)" = "$from" ] || fail "two chunks: the first $rows chunk does not start the window"
+    [ "$(window "$rows" 1 end)" = $((from + 48 * 3600)) ] || fail "two chunks: the first $rows chunk is not 48 hours"
+    [ "$(window "$rows" 2 start)" = "$(window "$rows" 1 end)" ] || fail "two chunks: the second $rows chunk leaves a gap"
+    [ "$(window "$rows" 2 end)" = "$to" ] || fail "two chunks: the second $rows chunk does not end the window"
+done
+[ "$(jq -c '[(.days | length), .totals.sessions, .days[0].bff.sessions, .days[1].bff.sessions]' <<<"$OUT")" = "[2,2,1,1]" ] ||
+    fail "two chunks: days, sessions and each day's sessions are not [2,2,1,1]: $OUT"
+grep -q -- '--context event-junkie-production ' "$FAKE/kubectl.log" || fail "two chunks: wrong context"
+
+# 2. A window of one chunk is one request per row search.
+run "one chunk" 0 staging traffic --hours 24
+[ "$(requests renders) $(requests meta)" = "1 1" ] || fail "one chunk: $(requests renders) renders and $(requests meta) meta requests"
+[ "$(jq -c '[(.days | length), .totals.sessions]' <<<"$OUT")" = "[1,1]" ] || fail "one chunk: days and sessions are not [1,1]: $OUT"
+
+# 3. curl ends the second chunk part-way: exit 1, no answer, and the chunk named.
+FAKE_FAIL="renders 2 curl" run "curl fails" 1 production traffic --hours 72
+[ -z "$OUT" ] || fail "curl fails: printed an answer: $OUT"
+expect_err "curl fails" "the chunk from $(iso "$(window renders 2 start)") to $(iso "$(window renders 2 end)") failed: curl exit 18"
+[ "$(requests meta)" = 0 ] || fail "curl fails: went on to the meta rows"
+
+# 4. An answer with no hits, in the first chunk of the second row search.
+FAKE_FAIL="meta 1 refuse" run "refused" 1 production traffic --hours 72
+[ -z "$OUT" ] || fail "refused: printed an answer: $OUT"
+expect_err "refused" "the chunk from $(iso "$(window meta 1 start)") to $(iso "$(window meta 1 end)") failed: OpenObserve refused the query: too many rows"
+[ "$(requests meta)" = 1 ] || fail "refused: went on to the next chunk"
+
+if [ "$FAILURES" -gt 0 ]; then
+    echo "o2-query-test: $FAILURES failure(s)" >&2
+    exit 1
+fi
+echo "o2-query-test: all cases pass"
