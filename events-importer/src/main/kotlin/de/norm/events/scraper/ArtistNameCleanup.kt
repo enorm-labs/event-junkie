@@ -33,7 +33,7 @@ internal const val DASHED_QUOTED_SHOW = """\s+[-–—]\s+"[^"\s][^"]*\s[^"]*[^"
  * a `– Zusatzshow` dash tail, and a work title in German quotes (`KARAT „45 Jahre Der blaue
  * Planet“`); straight quotes stay, because `Voodoo Jürgens und die "Ansa Panier"` names the band.
  *
- * A tribute act's `– A tribute to <X>` or `Tribute Band` tail goes (#2882), as do `- Weihnachtskonzert`, `- … Live at <venue>`, `– Xmas Show`, `alias <name>`.
+ * A tribute act's `– A tribute to <X>` or `Tribute Band` tail goes (#2882), as do `- Weihnachtskonzert`, `- … Live at <venue>`, `– Xmas Show`, `alias <name>`, a handle's [OFFICIAL_MARKER].
  *
  * The boundaries keep real names intact: hyphen tails need `<space>-<space>` and a marker
  * ("BAD COMPANY LEGACY - Dave Colwell" is left alone); the year is anchored at the end ("Blink -
@@ -81,7 +81,8 @@ internal val ARTIST_SUFFIX_PATTERN =
             """|(?<=\S)\s+(?:$TOUR_ORDINAL)?(?:$TOUR_REGION[\s-]+tour|(?:$TOUR_REGION[\s-]+)?\p{L}*tournee)\s*$""" +
             """|(?<=\S)\s+tribute\s+band\s*$""" +
             """|\s+[-–—]\s+\p{L}*konzert\s*$""" +
-            """|\s+[-–—]\s+\S.*\blive\s+at\s+\S.*$""",
+            """|\s+[-–—]\s+\S.*\blive\s+at\s+\S.*$""" +
+            """|$OFFICIAL_MARKER""",
         RegexOption.IGNORE_CASE
     )
 
@@ -90,6 +91,12 @@ internal val ARTIST_SUFFIX_PATTERN =
  * the region, as a band can end in `Tour`. No city, so `Isolation Berlin Tour` keeps its act.
  */
 private const val TOUR_REGION = """(?:europa|europe|european|welt|world|deutschland|germany|uk|usa|us)"""
+
+/**
+ * A social handle's `official` marker set off from the act: `BioTec -official-`, `- official -`, `(official)`, `[official]` (#6047).
+ * The dash needs a space before it and the word stands alone, so `The Official` keeps its name.
+ */
+private const val OFFICIAL_MARKER = """(?:\s+[-–—]\s*official(?:\s*[-–—])?|(?<=\S)\s*(?:\(\s*official\s*\)|\[\s*official\s*]))\s*$"""
 
 /** The tour's number before the region, which goes with it: `1VERSE 2nd WORLD TOUR` (event 16693). */
 private const val TOUR_ORDINAL = """\d+(?:st|nd|rd|th|\.)\s+"""
