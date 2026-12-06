@@ -29,8 +29,9 @@ import java.time.format.DateTimeFormatter
  *
  * There is no category. The text under the title names the format: a beginners' class followed by a `Tanzabend` or a
  * `Milonga` is a dance night, so a party. A tango night, titled `Tango` or with a `Milonga`, has the genre Tango; the page
- * names no genre for the other nights. History talks, workshops, the wine dinner, the `Lesetreffen` reading meet-up and
- * the YesChoir! sing-along are out of scope. A children's concert is marked `for-children`.
+ * names no genre for the other nights. A talk names no format either: its text is only `mit <Name> & <Name>`, the two
+ * speakers, so that text makes it a reading. The `Vortrag` house tour, workshops, the wine dinner, the `Lesetreffen`
+ * reading meet-up and the YesChoir! sing-along are out of scope. A children's concert is marked `for-children`.
  */
 class ClaerchensBallhausCalendarScraper {
     private val logger = KotlinLogging.logger {}
@@ -107,6 +108,7 @@ class ClaerchensBallhausCalendarScraper {
             READING.containsMatchIn(words) -> EventType.READING.name
             CONCERT.containsMatchIn(words) -> EventType.CONCERT.name
             DANCE_NIGHT.containsMatchIn(words) -> EventType.PARTY.name
+            TALK_SPEAKERS.matches(text.orEmpty().trim()) -> EventType.READING.name
             COMEDY.containsMatchIn(words) -> EventType.COMEDY.name
             else -> EventType.OTHER.name
         }
@@ -130,6 +132,9 @@ private val SING_ALONG = Regex("""werdet Teil""", RegexOption.IGNORE_CASE)
 private val YES_CHOIR = Regex("""\bYes\s?Choir\b""", RegexOption.IGNORE_CASE)
 private val READING = Regex("""\bSlam\b|\bSalon\b|\bLesung\b""", RegexOption.IGNORE_CASE)
 private val CONCERT = Regex("""Konzert|Kammermusik|Soprano|Tenors|Choir""", RegexOption.IGNORE_CASE)
+
+/** A talk's whole text is its two speakers. Read before [COMEDY], so a talk with `Kabarett` in its title stays a talk (#6053). */
+private val TALK_SPEAKERS = Regex("""mit\s+[^&\n]+\s&\s[^&\n]+""", RegexOption.IGNORE_CASE)
 
 /** `ABBA – Musical Komödie`, `Showgirls – Kriminal Komödie` (events 15485–15487). Read after the other cues, so it types only what they leave. */
 private val COMEDY = Regex("""Komödie|Comedy|Kabarett""", RegexOption.IGNORE_CASE)
