@@ -699,4 +699,30 @@ class ArtistNameCleanupTest {
         stripArtistSuffix("Gwenan (Phase Space Live)") shouldBe "Gwenan (Phase Space Live)"
         stripArtistSuffix("Teo Clavero (Live Painting)") shouldBe "Teo Clavero (Live Painting)"
     }
+
+    // #6047 — a social handle's `official` marker is not part of the act.
+    @Test
+    fun `stripArtistSuffix drops an official marker set off from the act, in any case`() {
+        assertSoftly {
+            stripArtistSuffix("BioTec -official-") shouldBe "BioTec"
+            stripArtistSuffix("BioTec - official -") shouldBe "BioTec"
+            stripArtistSuffix("BioTec -OFFICIAL") shouldBe "BioTec"
+            stripArtistSuffix("BioTec – Official") shouldBe "BioTec"
+            stripArtistSuffix("BioTec (Official)") shouldBe "BioTec"
+            stripArtistSuffix("BioTec [OffiCial]") shouldBe "BioTec"
+            stripArtistSuffix("BioTec(official)") shouldBe "BioTec"
+        }
+    }
+
+    @Test
+    fun `stripArtistSuffix keeps a name that ends in the plain word official`() {
+        assertSoftly {
+            stripArtistSuffix("The Official") shouldBe "The Official"
+            stripArtistSuffix("Unofficial") shouldBe "Unofficial"
+            stripArtistSuffix("Foo-official") shouldBe "Foo-official"
+            stripArtistSuffix("Official Disco - Officially") shouldBe "Official Disco - Officially"
+            // A marker with no act before it stays.
+            stripArtistSuffix("(official)") shouldBe "(official)"
+        }
+    }
 }
