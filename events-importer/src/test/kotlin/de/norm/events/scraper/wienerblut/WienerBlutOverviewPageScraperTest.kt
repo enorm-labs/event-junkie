@@ -4,11 +4,11 @@ import de.norm.events.event.EventStatus
 import de.norm.events.event.EventType
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.fixtureDocument
+import de.norm.events.scraper.wixFitted
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
-import io.kotest.matchers.string.shouldEndWith
 import org.jsoup.Jsoup
 import org.junit.jupiter.api.Test
 import java.time.LocalDate
@@ -38,7 +38,7 @@ class WienerBlutOverviewPageScraperTest {
         gig.genre shouldBe "Post-Punk"
         gig.sourceUrl shouldBe "https://www.wienerblut.org/event-details/billy-zach"
         gig.sourceId shouldBe "wiener_blut:billy-zach"
-        gig.imageUrl!! shouldEndWith "e9edd4aefd1e46bbba293e9515de2c7f~mv2.png"
+        gig.imageUrl shouldBe wixFitted("f21573_e9edd4aefd1e46bbba293e9515de2c7f~mv2.png")
         gig.artists.map { it.name } shouldContainExactly listOf("BILLY ZACH")
     }
 

@@ -7,6 +7,7 @@ import de.norm.events.scraper.AcceptedLimitations
 import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.fixtureDocument
+import de.norm.events.scraper.wixFitted
 import io.kotest.assertions.withClue
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldHaveSize
@@ -61,7 +62,7 @@ class MaxximOverviewPageScraperTest {
         millenium.endDate shouldBe LocalDate.of(2026, 8, 2)
         millenium.endTime shouldBe LocalTime.of(5, 0)
         millenium.sourceUrl shouldBe "https://www.maxxim-berlin.de/event-details/millenium-memories-90s-2000er-4"
-        millenium.imageUrl shouldBe "https://static.wixstatic.com/media/8948df_f54d38631a5a4644bf9b6c0caa656be5~mv2.png"
+        millenium.imageUrl shouldBe wixFitted("8948df_f54d38631a5a4644bf9b6c0caa656be5~mv2.png")
         millenium.pricePresale shouldBe BigDecimal("12.00")
         millenium.soldOut shouldBe false
         millenium.status shouldBe EventStatus.SCHEDULED.name

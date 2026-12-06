@@ -4,6 +4,7 @@ import de.norm.events.event.EventStatus
 import de.norm.events.event.EventType
 import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.fixtureDocument
+import de.norm.events.scraper.wixFitted
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.nulls.shouldBeNull
@@ -37,7 +38,7 @@ class MarmorbarOverviewPageScraperTest {
         kylie.sourceId shouldBe "${EventSource.MARMORBAR.sourceIdPrefix}5be04042-923a-4891-bacd-fa876ff347b7"
         kylie.sourceUrl shouldBe "https://www.marmorbar.com/en/event-details/kylie-wears-berghaus"
         kylie.ticketUrl shouldBe kylie.sourceUrl
-        kylie.imageUrl shouldBe "https://static.wixstatic.com/media/94dd0f_cceb12f7130c47cbaed4ee6db39b56da~mv2.png"
+        kylie.imageUrl shouldBe wixFitted("94dd0f_cceb12f7130c47cbaed4ee6db39b56da~mv2.png")
         kylie.description shouldBe
             "After multiple sold out shows around the UK, act and party Kylie Wears Berghaus makes its European debut in Berlin this November at Marmorbar."
         kylie.status shouldBe EventStatus.SCHEDULED.name

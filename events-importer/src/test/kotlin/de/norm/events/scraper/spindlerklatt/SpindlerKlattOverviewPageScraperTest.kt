@@ -2,6 +2,7 @@ package de.norm.events.scraper.spindlerklatt
 
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.fixtureDocument
+import de.norm.events.scraper.wixFitted
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.collections.shouldHaveSize
@@ -70,7 +71,7 @@ class SpindlerKlattOverviewPageScraperTest {
         event.endTime.shouldBeNull()
         event.endDate.shouldBeNull()
         event.doorsTime.shouldBeNull()
-        event.imageUrl shouldBe "https://static.wixstatic.com/media/3f2613_81cd91bdb67a4824b83ec9ef713fcdf8~mv2.jpg"
+        event.imageUrl shouldBe wixFitted("3f2613_81cd91bdb67a4824b83ec9ef713fcdf8~mv2.jpg")
         event.ticketUrl shouldBe "http://www.ue30party-berlin.de/"
         event.sourceUrl shouldBe baseUrl
         event.sourceId shouldBe "spindler_klatt:2026-11-14"
@@ -89,7 +90,7 @@ class SpindlerKlattOverviewPageScraperTest {
         val event = night("2026-11-20")
 
         event.ticketUrl.shouldBeNull()
-        event.imageUrl shouldBe "https://static.wixstatic.com/media/3f2613_6bd89124a6a04127890f812b6eb752e2~mv2.png"
+        event.imageUrl shouldBe wixFitted("3f2613_6bd89124a6a04127890f812b6eb752e2~mv2.png")
     }
 
     @Test

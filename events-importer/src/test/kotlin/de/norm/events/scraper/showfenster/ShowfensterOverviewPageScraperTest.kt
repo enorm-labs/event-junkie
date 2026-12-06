@@ -3,6 +3,7 @@ package de.norm.events.scraper.showfenster
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.fixtureDocument
 import de.norm.events.scraper.isForChildren
+import de.norm.events.scraper.wixFitted
 import io.kotest.assertions.assertSoftly
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainAll
@@ -55,7 +56,7 @@ class ShowfensterOverviewPageScraperTest {
             sourceUrl shouldBe "https://www.showfenster-show.de/event-details/nadia-lafi-konzert"
             sourceId shouldBe "showfenster:$NADIA_LAFI_ID"
             ticketUrl shouldBe "https://eventfrog.de/de/p/konzerte/jazz-blues/nadia-lafi-konzert-7480216959897868472.html"
-            imageUrl?.startsWith("https://static.wixstatic.com/media/") shouldBe true
+            imageUrl shouldBe wixFitted("e0ac65_3f2ab75f2ed74ce29a52ddca9cf67d8e~mv2.jpg")
             status shouldBe "SCHEDULED"
             soldOut shouldBe false
             free shouldBe false

@@ -14,6 +14,9 @@ private fun fixtureStream(path: String): InputStream =
         "No fixture at scraper/$path"
     }
 
+/** The URL a Wix venue's scraper stores for the bare original [file]: Wix's copy that fits 1600 × 1600 (#6045). */
+fun wixFitted(file: String): String = "https://static.wixstatic.com/media/$file/v1/fit/w_1600,h_1600,q_90/$file"
+
 /** The test resource `scraper/[path]` as UTF-8 text. */
 fun fixtureText(path: String): String = fixtureStream(path).bufferedReader().use { it.readText() }
 

@@ -23,6 +23,7 @@ import de.norm.events.scraper.parseWixTicketPrice
 import de.norm.events.scraper.resolveUrl
 import de.norm.events.scraper.stringOrNull
 import de.norm.events.scraper.stripAcademicTitle
+import de.norm.events.scraper.wixFitImage
 import de.norm.events.scraper.wixPriceRangeNote
 import de.norm.events.scraper.wixTicketing
 import io.github.oshai.kotlinlogging.KotlinLogging
@@ -120,7 +121,7 @@ class ColosseumOverviewPageScraper {
             startTime = schedule.startTime,
             endDate = schedule.endDate,
             endTime = schedule.endTime,
-            imageUrl = node.path("mainImage").stringOrNull("url"),
+            imageUrl = node.path("mainImage").stringOrNull("url")?.let(::wixFitImage),
             sourceUrl = eventPage,
             sourceId = "${EventSource.COLOSSEUM.sourceIdPrefix}$slug",
             ticketUrl =

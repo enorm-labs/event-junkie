@@ -34,7 +34,7 @@ class LogeWebsiteImporter(
      * Merges detail-page data ([primary]) with overview data ([fallback]). The detail page
      * (schema.org JSON-LD) is authoritative for price and status. The overview is authoritative for
      * the artist roster (the detail page renders none) and the event type, and supplies the poster
-     * (its `mainImage.url` is the canonical original, versus the JSON-LD's resized variant).
+     * (its `mainImage.url` is the canonical original, resized only to bound its bytes, versus the JSON-LD's smaller variant).
      * Either page's date/start time backstops the other.
      */
     override fun fillGapsFromOverview(
@@ -42,7 +42,7 @@ class LogeWebsiteImporter(
         fallback: ScrapedEvent
     ): ScrapedEvent =
         primary.withGapsFrom(fallback).copy(
-            // Overview mainImage.url is the canonical original; prefer it over the JSON-LD resized variant.
+            // The overview's original, bounded by wixFitImage, over the JSON-LD's smaller variant.
             imageUrl = fallback.imageUrl ?: primary.imageUrl,
             // Event type and artists are derived on the overview only.
             eventType = fallback.eventType ?: primary.eventType
