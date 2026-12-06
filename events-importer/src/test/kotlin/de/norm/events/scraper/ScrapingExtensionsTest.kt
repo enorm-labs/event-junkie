@@ -471,6 +471,17 @@ class ScrapingExtensionsTest {
         }
 
         @Test
+        fun `moves a break at an emphasis's edge outside it`() {
+            // Admiralspalast's editor ends each bold line inside the bold (#6065).
+            marked("<p><strong>Live!<br></strong><strong>Auf Tour<br><br></strong>Text</p>") shouldBe "**Live!**\n**Auf Tour**\n\nText"
+            marked("<p>Intro<b><br>Lead</b> text</p>") shouldBe "Intro\n**Lead** text"
+            marked("<p><b><span>Name<br></span> </b>next</p>") shouldBe "**Name**\nnext"
+            marked("<p><b>one<br>two<br></b></p>") shouldBe "one\ntwo"
+            // Hafenbar's date, split inside its words, stays plain.
+            marked("<p>Freitag<strong>, den 16.10</strong><strong>.2026<br></strong></p>") shouldBe "Freitag, den 16.10.2026"
+        }
+
+        @Test
         fun `drops emphasis inside a heading, because the heading is already bold`() {
             marked("<h4>Line-up <strong>tonight</strong></h4>") shouldBe "## Line-up tonight"
         }
