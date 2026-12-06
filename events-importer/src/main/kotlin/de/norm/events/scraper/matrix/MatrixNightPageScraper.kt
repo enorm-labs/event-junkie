@@ -29,7 +29,8 @@ import java.time.LocalTime
  * The page is server-rendered, so every field is in the HTML:
  * - `h1.nd-name` — the format's name (`Social`), which is the title;
  * - the first `.eyebrow` holding a `DD.MM.YYYY` date (`Do., 08.10.2026`) — the event date;
- * - `p.nd-genre` — the `·`-separated genre list, rejoined with commas for `GenreNormalizer`;
+ * - `p.nd-genre` — the `·`-separated genre list, rejoined with commas for `GenreNormalizer`. A page can lack the line:
+ *   the night then has no genre of its own, and its tags derive from its DJs (event 17015);
  * - `.nd-djs .nd-dj b` — one line-up entry each, read as `DJ` (see [parseLineup]);
  * - `p.nd-deal` — an optional door offer (see [priceNote]);
  * - `Einlass ab 22 Uhr` in the side column — the start time. The page names no end, so a night that

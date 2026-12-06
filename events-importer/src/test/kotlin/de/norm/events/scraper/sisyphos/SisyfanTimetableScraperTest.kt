@@ -179,7 +179,7 @@ class SisyfanTimetableScraperTest {
 
     @Test
     fun `a slot named only by a marker bills no act`() {
-        actsOf(listOf("Madame Charlie", "*Secret", "*SECRET*", "Secret*", "*Konzert*", "*Hybrid", "Oort")) shouldContainExactly
+        actsOf(listOf("Madame Charlie", "*Secret", "*SECRET*", "Secret*", "*Konzert*", "*Hybrid", "*Chill Halle*", "*Chill Halle", "Oort")) shouldContainExactly
             listOf("Madame Charlie", "Oort")
     }
 

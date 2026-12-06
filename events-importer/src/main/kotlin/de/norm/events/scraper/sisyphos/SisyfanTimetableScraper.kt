@@ -103,7 +103,8 @@ class SisyfanTimetableScraper {
 
     /**
      * `An On Bast - Live`, `TAMADA (live)`, `Tasheeno *Konzert*` and `Christopher Coe *Hybrid` are the act. A slot
-     * named only `*Secret*` names no act and comes back empty.
+     * named only `*Secret*` names no act and comes back empty, and so does `*Chill Halle*`, the hall open with no act
+     * (event 5429).
      */
     private fun cleanName(text: String): String = if (LONE_MARKER.matches(text)) "" else text.replace(SET_MARKERS, "").trim()
 
@@ -137,6 +138,6 @@ class SisyfanTimetableScraper {
 
         /** Two or more bare formats joined by `&` or `und` that end the name. A single bare `Konzert` is not a list. */
         private val FORMAT_LIST = Regex("""(?<=\S)\s+(?:$FORMAT)(?:\s+(?:&|und)\s+(?:$FORMAT))+\s*$""", RegexOption.IGNORE_CASE)
-        private val LONE_MARKER = Regex("""\s*(?:\*\s*secret\s*\*?|secret\s*\*)\s*""", RegexOption.IGNORE_CASE)
+        private val LONE_MARKER = Regex("""\s*(?:\*\s*(?:secret|chill\s+halle)\s*\*?|(?:secret|chill\s+halle)\s*\*)\s*""", RegexOption.IGNORE_CASE)
     }
 }

@@ -30,8 +30,8 @@ import java.time.format.DateTimeFormatter
  * not read. A series is one entry whose `DTSTART` is its next date, with an `RRULE` (the monthly
  * quiz, slam and open mic) or an `RDATE` list (the jazz series). Each becomes one event per date
  * within [HORIZON_WEEKS], minus its `EXDATE`s, keyed by slug and date. Every occurrence takes the
- * series' own clock time: the jazz series' December `RDATE`s read `08:30`, a 12-hour slip for the
- * 20:30 every other date and the description name. The title's `KONZERT // ` style prefix repeats
+ * series' own clock time, the `DTSTART`'s, because an `RDATE` can carry a 12-hour slip: `08:30` for the
+ * jazz series' 20:30. The title's `KONZERT // ` style prefix repeats
  * the category and is dropped where the category maps to a type; a recurring concert names its
  * series, not an act, so only a one-off concert mints artists. A `MITSINGKONZERT //` night is filed
  * as `KONZERT` but names its sing-along series (`Montagsmucke am Freitag`), so it mints none either.

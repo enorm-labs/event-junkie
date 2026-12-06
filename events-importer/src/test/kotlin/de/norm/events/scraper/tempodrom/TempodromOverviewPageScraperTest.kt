@@ -285,6 +285,16 @@ class TempodromOverviewPageScraperTest {
     }
 
     @Test
+    fun `bills the support a tour line names after a plus (event 16911)`() {
+        scrapeOne("Wilco", "WILCOWORLD TOUR + PRATT & MOODY | verlegt aus Huxleys").artists shouldContainExactly
+            listOf(ScrapedArtist("Wilco", ArtistRole.HEADLINER, titleDerived = true), ScrapedArtist("Pratt & Moody", ArtistRole.SUPPORT))
+        // Event 16714: a plus between two notes names no act.
+        scrapeOne("Culcha Candela", "Ersatztermin vom 27.06.2026 aus der Zitadelle + Ersatztermin Tempodrom 23.03.2027")
+            .artists
+            .map { it.name } shouldContainExactly listOf("Culcha Candela")
+    }
+
+    @Test
     fun `keeps the act of a line that names its own greatest hits`() {
         scrapeOne("Roland Kaiser", "Mit den größten Hits aus 50 Jahren").artists.map { it.name } shouldContainExactly listOf("Roland Kaiser")
     }

@@ -128,8 +128,8 @@ val MATRIX_LIMITATIONS =
         AcceptedLimitation(LimitedAspect.DOORS_TIME, "the night states one `Einlass ab` time, which is taken as the start", verified = "2026-10-13"),
         AcceptedLimitation(
             LimitedAspect.GENRE,
-            "a night listed only by its weekday (`Matrix - Monday`) has no night page, so no genre",
-            verified = "2026-10-13"
+            "a night page can lack its genre line, and a night listed only by its weekday (`Matrix - Monday`) has no night page",
+            verified = "2026-12-06"
         ),
         AcceptedLimitation(
             LimitedAspect.PRICE,

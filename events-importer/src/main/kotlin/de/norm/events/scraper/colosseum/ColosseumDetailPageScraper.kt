@@ -41,9 +41,9 @@ import java.time.LocalTime
  *
  * **The event's own text also names its type**, where the listing gives none: a comedian, a
  * concert or a composer, or a podcast recorded live ([typeOf]). That text is also the description, `Einlass` and `Beginn` lines
- * included, as the venue wrote them (#4686). A festival's text bills its bands in a `>>>` list under each `LIVE MUSIK`
- * heading ([liveMusicActs]). The cloned `about` block stays out, for the reason in
- * [ColosseumWebsiteImporter]'s KDoc.
+ * included, as the venue wrote them (#4686), with a pasted text's wrapped lines joined again ([unwrapped]). A festival's
+ * text bills its bands in a `>>>` list under each `LIVE MUSIK` heading ([liveMusicActs]). The cloned `about` block stays
+ * out, for the reason in [ColosseumWebsiteImporter]'s KDoc.
  *
  * The text stays plain on purpose (#6023): its only bold is layout, `**Einlass: 19:00 Uhr**` and `**Beginn: 20:00 Uhr**`.
  *
@@ -76,7 +76,7 @@ class ColosseumDetailPageScraper {
         }
         return ScrapedEvent(
             title = event.stringOrNull("title").orEmpty(),
-            description = text.mapNotNull { it.blankToNull() }.joinToString("\n\n").blankToNull(),
+            description = unwrapped(text).joinToString("\n\n").blankToNull(),
             eventDate = schedule.date ?: UNRESOLVED_EVENT_DATE,
             eventType = typeOf(text),
             doorsTime = doors,
@@ -136,6 +136,26 @@ class ColosseumDetailPageScraper {
                 .map { if (it.any(Char::isLowerCase)) it else deshout(it) }
                 .distinctBy { it.lowercase() }
                 .map { ScrapedArtist(name = it, role = ArtistRole.HEADLINER) }
+
+        /**
+         * The paragraphs as the text reads. The house pastes some texts with every wrapped line as a paragraph of its own
+         * (event 17014). A line that ends mid-sentence joins the next one when that opens in lower case or with a bracket.
+         * An empty paragraph between two lines keeps them apart.
+         */
+        fun unwrapped(paragraphs: List<String>): List<String> =
+            paragraphs
+                .map { it.trim() }
+                .fold(emptyList<String>() to false) { (lines, open), paragraph ->
+                    val wrapped = open && !SENTENCE_END.containsMatchIn(lines.last()) && WRAPPED_START.containsMatchIn(paragraph)
+                    when {
+                        wrapped -> lines.dropLast(1) + "${lines.last()} $paragraph"
+                        paragraph.isEmpty() -> lines
+                        else -> lines + paragraph
+                    } to paragraph.isNotEmpty()
+                }.first
+
+        private val SENTENCE_END = Regex("""[.!?:…"“”»)\]*]$""")
+        private val WRAPPED_START = Regex("""^[\p{Ll}(]""")
 
         private const val LIST_MARK = ">>>"
 
