@@ -1,5 +1,6 @@
 package de.norm.events.scraper.pfefferbergtheater
 
+import de.norm.events.common.stripMarkupOrNull
 import de.norm.events.scraper.blankToNull
 import de.norm.events.scraper.htmlParagraphText
 import org.jsoup.nodes.Document
@@ -21,20 +22,21 @@ data class PfefferbergTheaterProduction(
  * Jahren`, `Nur für Erwachsene – Zutritt ab 14 Jahren`. The words decide, not the age: an adults-only comical is
  * `Zutritt ab 12 Jahren`.
  *
- * The text stays plain until #6035 lands (#6023). Its prose has real emphasis (`Drehbuch von **Marion Brasch** nach ihrem
- * gleichnamigen Roman`) beside layout (bold play titles as lines, an italic age notice), but [htmlParagraphText] keeps
- * markup only with the `keepMarkup` flag of #6035. The audience reader then takes the plain copy.
+ * The text keeps its bold and italic (#6023): its prose has real emphasis (`Drehbuch von **Marion Brasch** nach ihrem
+ * gleichnamigen Roman`), and the bold play titles and `Es spielen:` labels come with it. The audience reader takes the
+ * plain copy.
  */
 class PfefferbergTheaterProductionPageScraper {
     fun scrape(document: Document): PfefferbergTheaterProduction {
-        val description = htmlParagraphText(document.selectFirst("main .richtext")?.html())
+        val description = htmlParagraphText(document.selectFirst("main .richtext")?.html(), keepMarkup = true)
+        val plainDescription = stripMarkupOrNull(description)
         return PfefferbergTheaterProduction(
             description = description,
             imageUrl = document.selectFirst("main .slickgal img[data-lazy]")?.absUrl("data-lazy")?.blankToNull(),
             ticketUrl = document.selectFirst("main a.button[href*=billeto.net]")?.absUrl("href")?.blankToNull(),
             // The house sets a no-break space inside the line (`Schulvorstellung\u00a0ab 4 Jahren`).
             childrensAudience =
-                description
+                plainDescription
                     ?.lines()
                     ?.map { it.replace('\u00a0', ' ') }
                     ?.firstOrNull { AUDIENCE.containsMatchIn(it) }
