@@ -14,6 +14,7 @@ class EventPatchService(
     /**
      * Applies [patch] to the stored event and saves it through [EventService.update], so pins, slug and
      * change log follow the PUT's rules. The merged event is validated as a PUT body is: a blank title is a 400.
+     * A stored description over the limit passes, because [EventService.update] checks the length only of a changed one.
      *
      * @throws EventNotFoundException if no event with the given [id] exists.
      */

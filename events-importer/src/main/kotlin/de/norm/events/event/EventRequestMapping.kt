@@ -117,6 +117,17 @@ internal fun EventRequest.requireRelocationFitsStatus() {
     }
 }
 
+/**
+ * A description over [DESCRIPTION_MAX_LENGTH] characters is a 400, unless it is the [stored] one. An imported text can be
+ * longer, and an edit of another field sends it back (#6057).
+ */
+internal fun EventRequest.requireDescriptionFits(stored: String? = null) {
+    val text = description ?: return
+    if (text.length > DESCRIPTION_MAX_LENGTH && text != stored) {
+        throw ServerWebInputException("description: Description must not exceed $DESCRIPTION_MAX_LENGTH characters")
+    }
+}
+
 /** An end before the start is a 400, not the database's `event_end_after_start` refusal as a 500. */
 internal fun EventRequest.requireEndNotBeforeStart() {
     val end = endDate?.orElse(null) ?: return
