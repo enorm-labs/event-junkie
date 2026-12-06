@@ -144,6 +144,35 @@ class ClaerchensBallhausCalendarScraperTest {
         ClaerchensBallhausCalendarScraper().scrape(Jsoup.parse(page, BASE_URL), BASE_URL).single().eventType shouldBe EventType.CONCERT.name
     }
 
+    // Event 16995 was OTHER and event 16991 COMEDY: a talk's text is only its two speakers.
+    @Test
+    fun `types a text of two speakers as a reading, also under a Kabarett title, and keeps a concert or a dance night with mit`() {
+        val page =
+            """<script>var c = { eventSources: [[""" +
+                """{"title":"Mythen der Stadtgeschichte","start":"2027-01-20T19:30:00","details":"<p>mit Erika Beispiel &amp; Max von Muster</p>",""" +
+                """"permalink":"https://claerchensball.haus/mythen/"},""" +
+                """{"title":"Das echte Berliner Kabarett enthüllt","start":"2027-02-25T19:30:00","details":"<p>Mit Anna Probe &amp; Otto Test</p>",""" +
+                """"permalink":"https://claerchensball.haus/kabarett-talk/"},""" +
+                """{"title":"Duo Beispiel – Konzert","start":"2027-03-01T20:00:00","details":"<p>mit Erika Beispiel &amp; Max Muster</p>",""" +
+                """"permalink":"https://claerchensball.haus/duo-konzert/"},""" +
+                """{"title":"Swing","start":"2027-03-02T19:00:00","details":"<p>mit Anna Probe &amp; Otto Test</p><p>Tanzabend: 20:15 - 0:00</p>",""" +
+                """"permalink":"https://claerchensball.haus/swing-mit/"},""" +
+                """{"title":"Abend im Spiegelsaal","start":"2027-03-03T20:00:00","details":"<p>Ein Abend mit Musik &amp; Tanz für alle</p>",""" +
+                """"permalink":"https://claerchensball.haus/abend/"}""" +
+                """]] };</script>"""
+
+        val types = ClaerchensBallhausCalendarScraper().scrape(Jsoup.parse(page, BASE_URL), BASE_URL).associate { it.title to it.eventType }
+
+        types shouldBe
+            mapOf(
+                "Mythen der Stadtgeschichte" to EventType.READING.name,
+                "Das echte Berliner Kabarett enthüllt" to EventType.READING.name,
+                "Duo Beispiel" to EventType.CONCERT.name,
+                "Swing" to EventType.PARTY.name,
+                "Abend im Spiegelsaal" to EventType.OTHER.name
+            )
+    }
+
     // Events 15485–15487 were OTHER with no ticket link, and the Dinnershow of 2027-03-25 was dropped as a dinner.
     @Test
     fun `types a Komödie as comedy, reads an Eventim Light link and keeps a Dinnershow`() {
