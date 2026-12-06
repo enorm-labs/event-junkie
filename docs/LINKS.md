@@ -225,7 +225,7 @@ version. The links here are for people.
 | <https://docs.spring.io/spring-data/relational/reference/r2dbc/query-methods.html> | R2DBC query derivation — its limits are a recurring gotcha                            |
 | <https://spring.io/projects/spring-boot>                                           | Spring Boot 4                                                                         |
 | <https://github.com/spring-projects/spring-boot/wiki>                              | Spring Boot release notes, one wiki page per minor version                            |
-| <https://kotlinlang.org>                                                           | Kotlin 2.4                                                                            |
+| <https://kotlinlang.org>                                                           | Kotlin 2.5                                                                            |
 | <https://kotlinlang.org/docs/whatsnew24.html>                                      | What's new in Kotlin — `whatsnew<major><minor>.html`, move it with the version bump   |
 | <https://openjdk.org>                                                              | Java 25                                                                               |
 | <https://github.com/microsoft/TypeScript/releases>                                 | TypeScript release notes                                                              |
