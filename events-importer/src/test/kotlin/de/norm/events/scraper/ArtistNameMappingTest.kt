@@ -765,6 +765,28 @@ class ArtistNameMappingTest {
         stripSeriesPrefix("INDIE IN TOWN – Vence") shouldBe "Vence"
     }
 
+    // #6056 — `J.A.W` is Jaw Family's night at Lido and Festsaal Kreuzberg, not an act.
+    @Test
+    fun `the J A W night label bills only the act after with`() {
+        stripSeriesPrefix("J.A.W with THE WOMACK SISTERS (live)") shouldBe "THE WOMACK SISTERS (live)"
+        stripSeriesPrefix("jaw with The Womack Sisters") shouldBe "The Womack Sisters"
+        headlinersFromTitle("J.A.W with THE WOMACK SISTERS (live)").map { it.name } shouldContainExactly listOf("THE WOMACK SISTERS")
+        headlinersFromTitle("J.A.W with The Womack Sisters", unpackWithFrame = true).map { it.name } shouldContainExactly
+            listOf("The Womack Sisters")
+        buildArtistsForEventType("J.A.W with THE WOMACK SISTERS (live)", null, "CONCERT").map { it.name } shouldContainExactly
+            listOf("THE WOMACK SISTERS")
+    }
+
+    @Test
+    fun `a with in any other title is left to the rest of the reader`() {
+        stripSeriesPrefix("DANCING WITH MYSELF!") shouldBe "DANCING WITH MYSELF!"
+        stripSeriesPrefix("SING WITH FAUXPAS & MC UNCUT GEM!") shouldBe "SING WITH FAUXPAS & MC UNCUT GEM!"
+        stripSeriesPrefix("Jaws with Friends") shouldBe "Jaws with Friends"
+        buildArtistsForEventType("DANCING WITH MYSELF!", null, "PARTY").shouldBeEmpty()
+        // Pinned as it read before #6056, not endorsed: the new label must not reach it.
+        headlinersFromTitle("SING WITH FAUXPAS & MC UNCUT GEM!").map { it.name } shouldContainExactly listOf("SING WITH FAUXPAS", "MC UNCUT GEM!")
+    }
+
     @Test
     fun `stripSeriesPrefix leaves a title whose colon is not a series marker`() {
         stripSeriesPrefix("9:3") shouldBe "9:3"
