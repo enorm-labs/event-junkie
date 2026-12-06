@@ -8,6 +8,8 @@ import org.jsoup.nodes.Comment
 import org.jsoup.nodes.Element
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.CsvSource
 import java.time.LocalTime
 
 /**
@@ -369,6 +371,23 @@ class ScrapingExtensionsTest {
         fun `textLines appends nested inline text to the current line`() {
             val paragraph = html("<p><strong>Support:</strong> Jeff Clarke<br>ALIS.</p>").selectFirst("p")!!
             paragraph.textLines() shouldBe listOf("Support: Jeff Clarke", "ALIS.")
+        }
+
+        @ParameterizedTest
+        @CsvSource(
+            delimiter = '|',
+            value = [
+                "<span>a </span><span>b</span>|a b",
+                "<span>a</span><span> b</span>|a b",
+                "<span>a</span><span>b</span>|ab",
+                "<span>a </span> <span>b</span>|a b"
+            ]
+        )
+        fun `textLines keeps the space at the edge of an inline element, once (#6054)`(
+            inner: String,
+            expected: String
+        ) {
+            html("<p>$inner</p>").selectFirst("p")!!.textLines() shouldBe listOf(expected)
         }
     }
 
