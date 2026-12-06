@@ -44,7 +44,8 @@ import java.time.LocalTime
  * fallback. A programme highlight in the same blurb (`10. Oktober / 11 bis 18 Uhr`) has no colon
  * after the month, so it does not match: it is one screening, not the opening.
  * The same bold block may name the price (`Tickets: 10€ vor Ort`), which [ticketPrice] reads. A festival's bold
- * `Line-up:` label opens a paragraph of one act per line, which [lineupBlock] reads.
+ * `Line-up:` label opens a paragraph of one act per line, which [lineupBlock] reads. A house festival prints a timetable,
+ * one slot per paragraph under a day heading, and [silentGreenTimetable] reads its concerts and DJ sets (#6059).
  *
  * The blurb keeps its bold and italic (#6023): the venue bolds each act over its bio and sets a work in italic (`_LOST IN FINITY_`).
  * A blank line parts the paragraphs, as the page sets them (#6052). The blurb's readers take [stripMarkupOrNull] of it and read it
@@ -72,7 +73,8 @@ class SilentGreenDetailPageScraper {
                 description = description(document),
                 imageUrl = document.ogImageUrl(),
                 lineup = lineupBlock(document),
-                bioNames = bioNames(document)
+                bioNames = bioNames(document),
+                timetable = silentGreenTimetable(document.select(BODY_TEXT_SELECTOR).map { it.text() }, runStart)
             )
 
         if (details == SilentGreenEventDetails()) {
@@ -312,7 +314,7 @@ private fun admissionDailyHours(
         }.toMap()
 
 /** The [day] of [month] in the run's year, or the next year's for a month before the run's first. */
-private fun runDay(
+internal fun runDay(
     runStart: LocalDate,
     month: Int,
     day: Int
@@ -383,7 +385,9 @@ data class SilentGreenEventDetails(
     /** The acts of a `Line-up:` paragraph, one per line. */
     val lineup: List<String> = emptyList(),
     /** The bold names over the bios after the blurb's `<hr>`. */
-    val bioNames: List<String> = emptyList()
+    val bioNames: List<String> = emptyList(),
+    /** The acts of a house festival's timetable lines, each with its day. */
+    val timetable: List<SilentGreenTimetableAct> = emptyList()
 ) {
     /**
      * Returns [event] with the fields the calendar row could not supply filled from this page. An
@@ -405,7 +409,7 @@ data class SilentGreenEventDetails(
                 endTime = event.endTime ?: hours?.end,
                 description = event.description ?: description,
                 imageUrl = event.imageUrl ?: imageUrl,
-                artists = performersOr(event)
+                artists = performersOr(event).ifEmpty { timetableActs(event.eventDate) }
             )
         return withPrices(merged)
     }
@@ -438,6 +442,13 @@ data class SilentGreenEventDetails(
             .ifEmpty { if (billsOnlyItsTitle(event)) bioNames.map { ScrapedArtist(name = it) } else emptyList() }
             .ifEmpty { event.artists }
     }
+
+    /** The [timetable]'s acts on [day], once each, for a row no other reader billed: any event type (#6059). */
+    private fun timetableActs(day: LocalDate): List<ScrapedArtist> =
+        timetable
+            .filter { it.day == null || it.day == day }
+            .map { it.artist }
+            .distinctBy { it.name.lowercase() }
 
     /** Whether the row's one act is its title, as a format's night bills it: `LAKE [memory]`. */
     private fun billsOnlyItsTitle(event: ScrapedEvent): Boolean =

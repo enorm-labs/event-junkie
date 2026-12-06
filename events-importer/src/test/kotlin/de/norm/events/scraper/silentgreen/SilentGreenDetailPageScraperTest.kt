@@ -1,6 +1,7 @@
 package de.norm.events.scraper.silentgreen
 
 import de.norm.events.common.stripMarkupOrNull
+import de.norm.events.event.ArtistRole
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.alternateLanguageUrl
@@ -213,6 +214,62 @@ class SilentGreenDetailPageScraperTest {
 
         details.bioNames shouldBe emptyList()
         details.applyTo(row).artists.map { it.name } shouldContainExactly listOf("Moor Mother")
+    }
+
+    @Test
+    fun `bills a house festival's timetable acts on their own day, and keeps the type (event 2326)`() {
+        val details = parse("silentgreen-detail-winterfest-programm.html").shouldNotBeNull()
+        val saturday =
+            ScrapedEvent(
+                title = "silent green Winterfest 2026",
+                eventType = "OTHER",
+                eventDate = LocalDate.of(2026, 12, 5),
+                sourceUrl = "https://www.silent-green.net/programm/detail/open-house-with-winterfest-2026",
+                sourceId = "silent_green:2026-12-05-silent-green-winterfest-2026"
+            )
+        val sunday = saturday.copy(eventDate = LocalDate.of(2026, 12, 6), sourceId = "silent_green:2026-12-06-silent-green-winterfest-2026")
+
+        // The presenting host, the readings, the tours, the market and the Kino Arsenal films bill nobody (#6059).
+        details.applyTo(saturday).artists shouldContainExactly
+            listOf(
+                ScrapedArtist("Floris Ligtelijn", ArtistRole.DJ),
+                ScrapedArtist("Julian Brown"),
+                ScrapedArtist("Shimmer", ArtistRole.DJ),
+                ScrapedArtist("Oihane Roach")
+            )
+        val merged = details.applyTo(sunday)
+        merged.artists shouldContainExactly
+            listOf(
+                ScrapedArtist("Nugget", ArtistRole.DJ),
+                ScrapedArtist("Sonny Casey"),
+                ScrapedArtist("Karl Kobs", ArtistRole.DJ),
+                ScrapedArtist("Georgia York"),
+                ScrapedArtist("Singen3000")
+            )
+        merged.eventType shouldBe "OTHER"
+        // A row another reader billed keeps its acts.
+        val billed = listOf(ScrapedArtist(name = "Moor Mother"))
+        details.applyTo(sunday.copy(eventType = "CONCERT", artists = billed)).artists shouldBe billed
+    }
+
+    @Test
+    fun `reads a timetable line's concert, choir concert or DJ set, and nothing else`() {
+        val lines =
+            mapOf(
+                "12–16 Uhr | !K7 Music präsentiert: DJ-Set von Floris Ligtelijn | Betonhalle Appendix" to ScrapedArtist("Floris Ligtelijn", ArtistRole.DJ),
+                "12–15 Uhr | !K7 Music präsentiert DJ-Set von Nugget | Betonhalle Appendix" to ScrapedArtist("Nugget", ArtistRole.DJ),
+                "15:30 –16 Uhr | Musicboard Berlin präsentiert: Konzert Julian Brown | Kuppelhalle" to ScrapedArtist("Julian Brown"),
+                "17:30–18 Uhr | Chorkonzert Singen3000 | Kuppelhalle " to ScrapedArtist("Singen3000"),
+                "20 Uhr | Konzert The Kilimanjaro Darkjazz Ensemble & Friends of the Long Night | Kuppelhalle" to
+                    ScrapedArtist("The Kilimanjaro Darkjazz Ensemble & Friends of the Long Night"),
+                "12–20 Uhr | Markt, Basteln, Kulinarisches | Betonhalle, Ateliers, Wiese" to null,
+                "12:30 Uhr | Kinderlesung (ab 5 Jahren): Jessica Sy liest Als wir Jaguare wurden | Galerie" to null,
+                "12 Uhr | Historische Führung | Treffpunkt Wiese" to null,
+                "13 Uhr | Kino Arsenal | Distribution, präsentiert von Angelika Ramlow: Waterfall (Australien 1984)" to null,
+                "Konzerte von Julian Brown, Oihane Roach und Singen3000" to null
+            )
+
+        lines.forEach { (line, act) -> withClue(line) { silentGreenTimetableAct(line) shouldBe act } }
     }
 
     @Test
