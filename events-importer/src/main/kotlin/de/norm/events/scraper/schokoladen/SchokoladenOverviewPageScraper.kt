@@ -342,8 +342,11 @@ class SchokoladenOverviewPageScraper {
         /** Venue category labels the shared [mapEventType] table doesn't cover. "Musik" is live music → CONCERT. */
         private val CATEGORY_SYNONYMS = mapOf("musik" to "CONCERT")
 
-        /** A conjunction right after an act's closing note, which ends that act: `Spy (60s Power Pop) & The Groovy Cellar` (event 16741). */
-        private val CONJUNCTION_AFTER_NOTE = Regex("""\)\s+(?:&|and|und)\s+""", RegexOption.IGNORE_CASE)
+        /**
+         * A conjunction right after an act's closing note, which ends that act: `Spy (60s Power Pop) & The Groovy Cellar` (event 16741).
+         * The venue can type the `&` twice (#6048). Only the `&` repeats: a second word is the next act's, `… & And Also The Trees`.
+         */
+        private val CONJUNCTION_AFTER_NOTE = Regex("""\)\s+(?:&|and|und)\s+(?:&\s+)*""", RegexOption.IGNORE_CASE)
 
         /** A "(genre, origin)" annotation appended to each act in a title, stripped before artist derivation and read for [parseGenre]. */
         private val GENRE_PARENTHETICAL = Regex("""\s*\(([^)]*)\)""")
