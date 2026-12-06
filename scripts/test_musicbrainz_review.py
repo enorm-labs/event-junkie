@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Asserts that musicbrainz-review.py keeps billed AMBIGUOUS artists, keeps a row whose lookup failed, and writes
-only the MBID, by the narrow PUT.
+"""Asserts that musicbrainz-review.py keeps billed AMBIGUOUS artists, keeps a row whose lookup failed, never writes
+over a judged file unasked, and writes only the MBID, by the narrow PUT.
 
 Usage:
     python3 scripts/test_musicbrainz_review.py
@@ -59,12 +59,15 @@ class StubMatcher:
         return [{"id": f"mbid-{name.lower()}", "name": name}]
 
 
-def collect_with(review, events, artists, errors, out, watched=None):
+def collect_with(review, events, artists, errors, out, watched=None, force=False, requests=None):
     """Runs `collect` against stubbed forwards and a stubbed matcher; returns the exit code and stderr. Without
-    [watched], the importer answers 404 for the watched list, as one that predates it does."""
+    [watched], the importer answers 404 for the watched list, as one that predates it does. Each URL asked goes
+    into [requests]."""
     by_path = {"/api/events": events, "/api/admin/artists": artists}
 
     def http(method, url, body=None):
+        if requests is not None:
+            requests.append(url)
         path = "/" + url.split("//", 1)[1].split("/", 1)[1].split("?")[0]
         if path == "/api/admin/artists/watched":
             if watched is None:
@@ -75,7 +78,7 @@ def collect_with(review, events, artists, errors, out, watched=None):
     review.http, review.matcher = http, lambda: StubMatcher(errors)
     stderr = io.StringIO()
     with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(stderr):
-        code = review.collect(types.SimpleNamespace(env="staging", days=14, out=out))
+        code = review.collect(types.SimpleNamespace(env="staging", days=14, out=out, force=force))
     return code, stderr.getvalue()
 
 
@@ -180,15 +183,31 @@ def main() -> int:
         assert sorted(i for i, _ in review.proposals(out)) == [1, 3], "apply never takes a row whose lookup failed"
         checks += 1
 
-        assert collect_with(review, events, artists, {}, out)[0] == 0, "a run with no failed lookup exits 0"
-        checks += 1
+        # #6085: a judged file is not written over without --force, and the refusal asks nothing.
+        judged, judged_json, requests = out.read_text(), out.with_suffix(".json").read_text(), []
+        code, stderr = collect_with(review, events, artists, {}, out, requests=requests)
+        assert code == review.EXIT_CANNOT_RUN, "collect refuses to write over a judged TSV"
+        assert str(out) in stderr and "3 judged rows" in stderr and "--out" in stderr and "--force" in stderr, (
+            "the refusal names the file, the judged count and both ways on"
+        )
+        assert out.read_text() == judged and out.with_suffix(".json").read_text() == judged_json, "nothing is written"
+        assert requests == [], "a refused collect sends no request"
+        checks += 4
 
-        # #5214: the rows visitors wait for come first, an unbilled one too, with its count in the TSV.
+        code = collect_with(review, events, artists, {}, out, force=True)[0]
+        assert code == 0, "a run with no failed lookup exits 0"
+        assert review.judged_rows(out) == 0, "--force writes over a judged TSV, with empty decisions"
+        checks += 2
+
+        # #5214: the rows visitors wait for come first, an unbilled one too, with its count in the TSV. The file
+        # the forced run left has no decision, so it is written over without --force.
         watched = [
             {"id": 3, "name": "Cassius", "slug": "cassius", "watchers": 2},
             {"id": 7, "name": "Moderat", "slug": "moderat", "watchers": 1},
         ]
-        assert collect_with(review, events, artists, {}, out, watched)[0] == 0, "a run with watched rows exits 0"
+        assert collect_with(review, events, artists, {}, out, watched)[0] == 0, (
+            "a run with watched rows writes over an unjudged TSV and exits 0"
+        )
         with out.open(newline="") as f:
             tsv = list(csv.DictReader(f, delimiter="\t"))
         order = [(r["name"], r["watchers"]) for r in tsv]
