@@ -187,7 +187,7 @@
           "id": "p_stale_by_source",
           "type": "bar",
           "title": "Twenty stalest sources (hours)",
-          "description": "`topk` rather than `sort_desc`, which OpenObserve does not implement. Against a 24h interval, a flat band under 24 is health. One venue alone above it is a scraper to fix; all of them together is the importer or the database. **`known_blocked=\"true\"` is a source whose site refuses us by an accepted block** \u2014 `KnownBlockedSource.kt` names it, and `ej-importer-stale-blocked` gives it 8 days, not 36 hours.",
+          "description": "`topk` rather than `sort_desc`, which OpenObserve does not implement. Against a 24h interval, a flat band under 24 is health. One venue alone above it is a scraper to fix; all of them together is the importer or the database. **`known_blocked=\"true\"` is a source whose site refuses us by an accepted block** \u2014 `KnownBlockedSource.kt` names it, and `ej-importer-stale-blocked` gives it 8 days, not 37 hours.",
           "config": {
             "show_legends": true,
             "decimals": 1

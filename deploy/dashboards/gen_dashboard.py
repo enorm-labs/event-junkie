@@ -275,7 +275,7 @@ panels = [
         "`topk` rather than `sort_desc`, which OpenObserve does not implement. Against a 24h interval, a flat band "
         "under 24 is health. One venue alone above it is a scraper to fix; all of them together is the importer or "
         'the database. **`known_blocked="true"` is a source whose site refuses us by an accepted block** — '
-        "`KnownBlockedSource.kt` names it, and `ej-importer-stale-blocked` gives it 8 days, not 36 hours.",
+        "`KnownBlockedSource.kt` names it, and `ej-importer-stale-blocked` gives it 8 days, not 37 hours.",
         "bar",
         "topk(20, %s / 3600)" % AGE_MARKED,
         x=0,
