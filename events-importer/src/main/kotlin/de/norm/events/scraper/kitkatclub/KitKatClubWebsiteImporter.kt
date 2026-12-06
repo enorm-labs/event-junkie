@@ -68,8 +68,8 @@ val KITKATCLUB_LIMITATIONS =
         AcceptedLimitation(LimitedAspect.IMAGE, "the calendar carries no flyer", verified = "2026-12-01"),
         AcceptedLimitation(
             LimitedAspect.PROMOTERS,
-            "the calendar names each series but rarely the collective behind it; a title that marks its host is read",
-            verified = "2026-12-01",
+            "the calendar names each series but rarely the collective behind it; a title that marks its host is read, and so is a w/: line over the floors",
+            verified = "2026-12-06",
             issue = 5080
         ),
         AcceptedLimitation(LimitedAspect.TICKET_URL, "a night links tickets only where its notes carry a Resident Advisor URL", verified = "2026-12-01"),

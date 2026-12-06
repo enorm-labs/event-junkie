@@ -180,8 +180,6 @@ class KitKatClubApiScraperTest {
 
         night.artists.map { it.stage to it.name } shouldContainExactly
             listOf(
-                null to "BOUDICA LONDON",
-                null to "SKIN MADRID",
                 "Boudica I Gegen Floor" to "BearoOo",
                 "Boudica I Gegen Floor" to "Metaraph",
                 "Boudica I Gegen Floor" to "Samantha Togni",
@@ -192,6 +190,25 @@ class KitKatClubApiScraperTest {
                 "Separé Floor" to "Gloria Viagra"
             )
         night.artists.filter { it.b2bWithPrevious }.map { it.name } shouldContainExactly listOf("Samantha Togni")
+        night.promoters shouldContainExactly listOf("BOUDICA LONDON", "SKIN MADRID")
+    }
+
+    @Test
+    fun `keeps a host billed under a floor as an act`() {
+        val night =
+            scrapeOne(entry(lineup = "w/: Gegen, Mother Of Pearl\r\n▪ MAIN FLOOR\r\n▫ Mother Of Pearl\r\n▫ Reitze\r\n▪ DRAGON FLOOR\r\n▫ Ezekiel"))
+
+        night.artists.map { it.stage to it.name } shouldContainExactly
+            listOf("Main Floor" to "Mother Of Pearl", "Main Floor" to "Reitze", "Dragon Floor" to "Ezekiel")
+        night.promoters shouldContainExactly listOf("Gegen")
+    }
+
+    @Test
+    fun `bills the acts of a w-colon line without floors`() {
+        val night = scrapeOne(entry(lineup = "w/: Reitze & Ezekiel"))
+
+        night.artists.map { it.name } shouldContainExactly listOf("Reitze", "Ezekiel")
+        night.promoters.shouldBeEmpty()
     }
 
     // `Floorplan` is Robert Hood's act: a name with `floor` in it is billed, and only a `▪` line is a heading.
