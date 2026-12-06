@@ -1,5 +1,6 @@
 package de.norm.events.scraper.kitkatclub
 
+import de.norm.events.common.deshout
 import de.norm.events.event.ArtistRole
 import de.norm.events.event.EventType
 import de.norm.events.scraper.EventSource
@@ -34,6 +35,7 @@ import java.time.LocalTime
  * - **A line-up split across rooms labels each room**: `Main: A, B. Dragon: C. 4. Raum feat. JUNGLI ARTCAR: D`.
  * Once one label appears, only labelled sentences are read, because the unlabelled ones are prose
  * (`Disco Bizarre (ab ca. 1 Uhr) im 4. Raum, im Basement, mit …`). A line-up of one act per line is a list.
+ * - **A line-up with `▪` lines names a floor on each**, `▪ DRAGON FLOOR`, and bills the `▫` lines under it there (event 394).
  * - **The ticket link is a Resident Advisor URL inside `info`**, the only one the club prints.
  * - **`start` is when the doors open.** A weekend night's `info` adds a warm-up before the party, `Von 20 bis 22 Uhr` or
  * `Between 8 and 10 pm`; when it opens at `start`, its end is the party's start.
@@ -90,12 +92,7 @@ class KitKatClubApiScraper {
             sourceId = "${EventSource.KITKATCLUB.sourceIdPrefix}$id",
             ticketUrl = info.firstNotNullOfOrNull { RA_EVENT_URL.find(it)?.value },
             genre = genre(node.textLines("style")),
-            artists =
-                node
-                    .textLines("lineup")
-                    .takeIf { it.isNotEmpty() }
-                    ?.let { parseLineup(joinLines(it)) }
-                    .orEmpty()
+            artists = lineup(node.textLines("lineup"))
         ).withTitleCrews(KITKATCLUB_NAMES)
     }
 
@@ -152,6 +149,28 @@ class KitKatClubApiScraper {
         unit: String
     ): Int = hour.toInt() + if (unit.equals("pm", ignoreCase = true) && hour.toInt() < NOON) NOON else 0
 
+    /** The acts of a line-up: read floor by floor from its first [FLOOR_MARK] line on, and as one text before it. */
+    private fun lineup(lines: List<String>): List<ScrapedArtist> {
+        val firstFloor = lines.indexOfFirst { it.startsWith(FLOOR_MARK) }.takeIf { it >= 0 } ?: lines.size
+        var floor: String? = null
+        val onFloors =
+            lines.drop(firstFloor).flatMap { line ->
+                if (line.startsWith(FLOOR_MARK)) {
+                    floor = line.removePrefix(FLOOR_MARK).trim().let { if (it.any(Char::isLowerCase)) it else deshout(it) }
+                    emptyList()
+                } else {
+                    splitActs(line.removePrefix(ACT_MARK)).map { it.toArtist(floor) }
+                }
+            }
+        val lead =
+            lines
+                .take(firstFloor)
+                .takeIf { it.isNotEmpty() }
+                ?.let { parseLineup(joinLines(it)) }
+                .orEmpty()
+        return (lead + onFloors).distinctBy { it.name.lowercase() }
+    }
+
     /**
      * The acts, each on the room its label names. A sentence `<room>: <acts>` opens a room; a label too
      * long to be a room (`Ebenfalls bereits ab 20 Uhr separate Veranstaltung im Basement`) drops its sentence.
@@ -166,15 +185,13 @@ class KitKatClubApiScraper {
                 labelled.mapNotNull { (label, acts) -> roomOf(label)?.let { room -> room.ifEmpty { null } to acts } }
             }
         return segments
-            .flatMap { (room, acts) ->
-                splitActs(acts).map { ScrapedArtist(name = it.text, role = ArtistRole.DJ, stage = room, b2bWithPrevious = it.b2bWithPrevious) }
-            }
+            .flatMap { (room, acts) -> splitActs(acts).map { it.toArtist(room) } }
             // One act on two floors would be two rows for one (event, artist) pair; the first billing wins.
             .distinctBy { it.name.lowercase() }
     }
 
     /**
-     * The room a label names, `""` for a label that is only a time or a generic `Weitere Decks`, and `null`
+     * The room a label names, `""` for a label that is only a time, a generic `Weitere Decks` or a bare `w/`, and `null`
      * for a label that is prose. A curator after `feat.` and a time slot come off first.
      */
     private fun roomOf(label: String): String? {
@@ -245,7 +262,11 @@ class KitKatClubApiScraper {
         /** `20-22 Uhr`, `ab 22 Uhr`, `(ab ca. 1 Uhr)`. */
         val TIME_PHRASE = Regex("""\(?\b(?:ab\s+(?:ca\.\s*)?)?\d{1,2}(?:[:.]\d{2})?(?:\s*-\s*\d{1,2}(?:[:.]\d{2})?)?\s*Uhr\)?""", RegexOption.IGNORE_CASE)
 
-        val GENERIC_ROOM = Regex("""(?:weitere\s+)?decks?|$LINE_UP_WORD""", RegexOption.IGNORE_CASE)
+        val GENERIC_ROOM = Regex("""(?:weitere\s+)?decks?|$LINE_UP_WORD|w/""", RegexOption.IGNORE_CASE)
+
+        /** The square that opens a floor's heading line, and the hollow one that opens an act's line under it. */
+        const val FLOOR_MARK = "▪"
+        const val ACT_MARK = "▫"
 
         const val MAX_ROOM_WORDS = 3
 
@@ -260,6 +281,9 @@ class KitKatClubApiScraper {
 }
 
 private val KITKATCLUB_NAMES = setOf("KitKat", "KitKatClub", "KitKat Club")
+
+/** The DJ of one line-up part, on [room]. */
+private fun SlotPart.toArtist(room: String?) = ScrapedArtist(name = text, role = ArtistRole.DJ, stage = room, b2bWithPrevious = b2bWithPrevious)
 
 /** The non-blank lines of a free-text [field], each trimmed and without a list bullet. */
 private fun JsonNode.textLines(field: String): List<String> =

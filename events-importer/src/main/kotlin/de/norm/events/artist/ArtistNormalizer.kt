@@ -106,6 +106,9 @@ private val ARTIST_SLUG_OVERRIDES: Map<String, String> =
  * lower case. A scoped entry wins over an [ARTIST_SLUG_OVERRIDES] entry. The same rules apply as there: the act stored
  * first keeps the plain slug, the other takes a `-2` suffix, the comment names both acts' sources, and the entry ships
  * with a data migration that moves the stored links. A source that bills both acts cannot be told apart here.
+ *
+ * One entry goes the other way: it sends a source's short billing to the row of the act it means, where a
+ * [NAME_CORRECTIONS] entry would catch every act of that name at every venue.
  */
 private val SOURCE_ARTIST_SLUG_OVERRIDES: Map<String, Map<String, String>> =
     mapOf(
@@ -118,8 +121,13 @@ private val SOURCE_ARTIST_SLUG_OVERRIDES: Map<String, Map<String, String>> =
         // The hard-techno DJ `Vero_` at VOID Club (V255). The Berlin rapper Vero, billed at ÆDEN and Ritter Butzke, keeps
         // `vero`.
         "void_club:" to mapOf("vero_" to "vero-2"),
-        // The Chicago band Wilco at Huxleys (V280). The DJ Wilco, billed by Frannz Club and Der Weiße Hase, keeps `wilco`.
-        "huxleys:" to mapOf("wilco" to "wilco-2")
+        // The Chicago band Wilco at Huxleys (V280), whose concert moved to the Tempodrom (V322). The DJ Wilco, billed by
+        // Frannz Club and Der Weiße Hase, keeps `wilco`.
+        "huxleys:" to mapOf("wilco" to "wilco-2"),
+        "tempodrom:" to mapOf("wilco" to "wilco-2"),
+        // Crack Bellmer bills the DJ `The Kiss` of Der Weiße Hase as `Kiss`, beside the same two acts (V322). The band
+        // Kiss at any other venue keeps `kiss`.
+        "crack_bellmer:" to mapOf("kiss" to "the-kiss")
     )
 
 /**
@@ -241,6 +249,15 @@ private val NAME_CORRECTIONS: Map<String, String> =
         "jugoürgens" to "Jugo Ürdens",
         "bigbandkameleon" to "Bigband Kameleon",
         "satysfyre" to "Satys Fyre",
+        // The same, decided by the operator (V322): 808 and Bi Nuu, Der Weiße Hase alone and with Crack Bellmer, Soulcat and
+        // Konrad Tönz, two hand entries, and ÆDEN and migas each write one DJ two ways.
+        "21vibez" to "21Vibez",
+        "2f4rgone" to "2F4RGONE",
+        "amok77" to "DJ Amok77",
+        "jaykosy" to "JayKosy",
+        "djyumyum" to "DJ YumYum",
+        "rabibtiátable" to "Rabibti à table",
+        "eleptic" to "e.leptic",
         // Frannz bills `JULIAN TSF`, and the de-shouter would write the initials `Tsf` (#5299).
         "juliantsf" to "Julian TSF"
     )

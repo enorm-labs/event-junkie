@@ -195,6 +195,30 @@ class Bogen47ApiScraperTest {
         eventDescribed("La Regla", description, eventType = "Party").artists.map { it.name to it.role } shouldContainExactly expected
     }
 
+    // Event 16329 billed the artists `a night` and `a day double`, the title split at `and`; post 7842 on 2026-12-06.
+    @Test
+    fun `scrapePage bills the acts of a Schedule block, not the release the title names`() {
+        val description =
+            """⛧ Silver Omen ⛧ takes the stage of LARK on January 22nd joined by Melvin Hein and DJ James.\r\n\r\n✩ Schedule:\r\n""" +
+                """⋆ 7 PM - Doors Open\r\n⋆ 7:45 PM - Melvin Hein\r\n⋆ 8:30 PM - Silver Omen\r\n⋆ 9:30 PM - DJ Set - James\r\n\r\n""" +
+                """☆彡 About tickets & pricing:\r\n⋆ General admission and door tickets at 15 EUR"""
+        val artists = eventDescribed("a night and a day double ep release party", description, eventType = "").artists
+        val night = LocalDate.of(2026, 9, 28)
+
+        artists.map { it.name to it.role } shouldContainExactly listOf("Silver Omen" to ArtistRole.HEADLINER, "Melvin Hein" to ArtistRole.SUPPORT)
+        artists.map { it.setStart } shouldContainExactly
+            listOf(night.atTime(20, 30).atZone(BERLIN).toInstant(), night.atTime(19, 45).atZone(BERLIN).toInstant())
+    }
+
+    // `Florence and the Machine` is an act with `and` in its name: only a schedule of two acts replaces the title's billing.
+    @Test
+    fun `scrapePage keeps the title's act beside a schedule that names one act`() {
+        val description = """✩ Schedule:\r\n⋆ 7 PM - Doors Open\r\n⋆ 8 PM - Florence and the Machine"""
+
+        eventDescribed("Florence and the Machine", description, eventType = "").artists.map { it.name } shouldContainExactly
+            listOf("Florence and the Machine")
+    }
+
     @Test
     fun `scrapePage keeps the title's act when a Live label names one act only`() {
         eventDescribed("Ben Morgan", """<p>Live</p><p>Ben Morgan</p><p>Tickets an der Abendkasse und online erhältlich.</p>""")
