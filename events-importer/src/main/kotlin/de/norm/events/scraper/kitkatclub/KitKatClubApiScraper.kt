@@ -12,7 +12,9 @@ import de.norm.events.scraper.SlotPart
 import de.norm.events.scraper.WHITESPACE
 import de.norm.events.scraper.b2bParts
 import de.norm.events.scraper.cleanEventTitle
+import de.norm.events.scraper.crewNames
 import de.norm.events.scraper.firstUnpaired
+import de.norm.events.scraper.hostingCrewsFromTitle
 import de.norm.events.scraper.isNonArtistName
 import de.norm.events.scraper.mapText
 import de.norm.events.scraper.parseListing
@@ -36,6 +38,8 @@ import java.time.LocalTime
  * Once one label appears, only labelled sentences are read, because the unlabelled ones are prose
  * (`Disco Bizarre (ab ca. 1 Uhr) im 4. Raum, im Basement, mit …`). A line-up of one act per line is a list.
  * - **A line-up with `▪` lines names a floor on each**, `▪ DRAGON FLOOR`, and bills the `▫` lines under it there (event 394).
+ * A `w/:` line that opens such a line-up names the night's hosts, `w/: BOUDICA LONDON & SKIN MADRID`, whose floors follow:
+ * they are its promoters, and a host billed under a floor stays an act.
  * - **The ticket link is a Resident Advisor URL inside `info`**, the only one the club prints.
  * - **`start` is when the doors open.** A weekend night's `info` adds a warm-up before the party, `Von 20 bis 22 Uhr` or
  * `Between 8 and 10 pm`; when it opens at `start`, its end is the party's start.
@@ -77,6 +81,8 @@ class KitKatClubApiScraper {
         val opens = node.clockTime("start")
         val partyStart = opens?.let { warmUpEnd(info, it) }
         val end = node.clockTime("end")
+        val lines = node.textLines("lineup")
+        val hostText = hostLine(lines)
 
         return ScrapedEvent(
             title = title,
@@ -92,8 +98,8 @@ class KitKatClubApiScraper {
             sourceId = "${EventSource.KITKATCLUB.sourceIdPrefix}$id",
             ticketUrl = info.firstNotNullOfOrNull { RA_EVENT_URL.find(it)?.value },
             genre = genre(node.textLines("style")),
-            artists = lineup(node.textLines("lineup"))
-        ).withTitleCrews(KITKATCLUB_NAMES)
+            artists = lineup(if (hostText == null) lines else lines.drop(1))
+        ).withTitleCrews(KITKATCLUB_NAMES, hostText?.let(::hosts).orEmpty() + hostingCrewsFromTitle(title, KITKATCLUB_NAMES))
     }
 
     /** The motto, the notes without their bare links, then the dress code. */
@@ -264,10 +270,6 @@ class KitKatClubApiScraper {
 
         val GENERIC_ROOM = Regex("""(?:weitere\s+)?decks?|$LINE_UP_WORD|w/""", RegexOption.IGNORE_CASE)
 
-        /** The square that opens a floor's heading line, and the hollow one that opens an act's line under it. */
-        const val FLOOR_MARK = "▪"
-        const val ACT_MARK = "▫"
-
         const val MAX_ROOM_WORDS = 3
 
         const val MAX_ACT_WORDS = 5
@@ -296,3 +298,18 @@ private fun JsonNode.textLines(field: String): List<String> =
 private fun JsonNode.clockTime(field: String): LocalTime? = stringOrNull(field)?.let { runCatching { LocalTime.parse(it) }.getOrNull() }
 
 private const val BULLET = "•"
+
+/** The square that opens a floor's heading line, and the hollow one that opens an act's line under it. */
+private const val FLOOR_MARK = "▪"
+private const val ACT_MARK = "▫"
+
+private val HOST_LINE = Regex("""^w/:\s*(.+)$""", RegexOption.IGNORE_CASE)
+
+/** The names after a `w/:` line that opens [lines], when `▪` floors follow it; `null` otherwise. */
+private fun hostLine(lines: List<String>): String? =
+    lines
+        .firstOrNull()
+        ?.let { line -> HOST_LINE.find(line)?.groupValues?.get(1) }
+        ?.takeIf { lines.any { line -> line.startsWith(FLOOR_MARK) } }
+
+private fun hosts(names: String): List<String> = crewNames(names) { name -> KITKATCLUB_NAMES.any { it.equals(name.trim(), ignoreCase = true) } }

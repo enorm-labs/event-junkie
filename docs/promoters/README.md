@@ -3,7 +3,7 @@
 `REVIEWED.tsv` holds one row per promoter the site has (#328). The rows were read on staging on
 2026-09-11, after the merges in `V023__merge_duplicate_promoters.sql`. Each row records what a
 person decided about that promoter. A row whose `note` starts with `2026-11-08 scan` comes from a
-search over the promoters with upcoming events on production. A person confirmed each result. A row whose `note` starts with `2026-11-16 kinds` or `2026-11-30 kinds` has only a `kind`.
+search over the promoters with upcoming events on production. A person confirmed each result. A row whose `note` starts with `2026-11-16 kinds`, `2026-11-30 kinds` or `2026-12-06 kinds` has only a `kind`.
 That kind comes from the row's upcoming events, their titles, venues and lineups. Nobody searched for its site.
 
 | Column           | What it holds                                                                                                                                                                                                                                                                                                                                                                                                                     |
@@ -67,7 +67,7 @@ whether a row gets a description at all. Only `isNonPromoterName` refuses a cred
 media partner on its list (#2653).
 
 **Ten club sources credit the crew a title names** (#5080): `hosted by`, `presents`, `invites`, `meets`, and a few forms of one club
-only. Each crew arrives with no kind and no `reviewed_at`, so `promoter-duplicates.py --unreviewed` lists it. A person then gives it
+only. KitKatClub also credits the hosts of a `w/:` line over its floors (#6083). Each crew arrives with no kind and no `reviewed_at`, so `promoter-duplicates.py --unreviewed` lists it. A person then gives it
 a row here, usually as a `collective`.
 
 **A row that no event credits is deleted.** `OrphanPromoterSweep` deletes it each night once the row is a day old.
