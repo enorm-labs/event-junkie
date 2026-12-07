@@ -318,8 +318,12 @@ test('a pin opens its venue over the map, and closing returns to the pin', async
   const pin = page.getByRole('button', { name: 'Lido', exact: true })
   await skipWithoutWebGL(page, pin)
   await expect(page.getByText('Pick a pin to see the venue.')).toBeVisible()
+  // #6136: a dot is 16 px to look at, and its button 24 px to tap (WCAG 2.5.8).
+  expect(await pin.boundingBox()).toMatchObject({ width: 24, height: 24 })
+  expect(await pin.locator('span').boundingBox()).toMatchObject({ width: 16, height: 16 })
 
   await pin.click()
+  await expect.poll(async () => (await pin.locator('span').boundingBox())?.width).toBe(24)
   const panel = page.locator('section', { has: page.getByRole('heading', { name: 'Lido' }) })
   await expect(panel.getByRole('link', { name: 'Lido' })).toHaveAttribute('href', '/en/venues/lido')
   await expect(panel.getByText('Cuvrystraße 7 · Kreuzberg')).toBeVisible()
