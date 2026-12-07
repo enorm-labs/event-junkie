@@ -36,6 +36,12 @@
           "ecosystem": "frontend"
         },
         {
+          "name": "com.anthropic:anthropic-java-core",
+          "version": "3.8.0",
+          "url": "https://docs.anthropic.com/claude/reference/",
+          "ecosystem": "backend"
+        },
+        {
           "name": "com.fasterxml:classmate",
           "version": "1.8.0",
           "url": "https://github.com/FasterXML/java-classmate",
@@ -751,25 +757,25 @@
         },
         {
           "name": "org.springframework.ai:spring-ai-anthropic",
-          "version": "2.0.2",
+          "version": "2.1.0",
           "url": "https://github.com/spring-projects/spring-ai",
           "ecosystem": "backend"
         },
         {
           "name": "org.springframework.ai:spring-ai-commons",
-          "version": "2.0.2",
+          "version": "2.1.0",
           "url": "https://github.com/spring-projects/spring-ai",
           "ecosystem": "backend"
         },
         {
           "name": "org.springframework.ai:spring-ai-model",
-          "version": "2.0.2",
+          "version": "2.1.0",
           "url": "https://github.com/spring-projects/spring-ai",
           "ecosystem": "backend"
         },
         {
           "name": "org.springframework.ai:spring-ai-template-st",
-          "version": "2.0.2",
+          "version": "2.1.0",
           "url": "https://github.com/spring-projects/spring-ai",
           "ecosystem": "backend"
         },
@@ -1690,12 +1696,6 @@
           "version": "2.1.1",
           "url": "https://github.com/lukeed/clsx",
           "ecosystem": "frontend"
-        },
-        {
-          "name": "com.anthropic:anthropic-java-core",
-          "version": "2.72.0",
-          "url": "https://docs.anthropic.com/claude/reference/",
-          "ecosystem": "backend"
         },
         {
           "name": "com.knuddels:jtokkit",
