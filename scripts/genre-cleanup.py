@@ -178,12 +178,23 @@ def review_rows(tags: list, events: list, venues: list, today: datetime.date, pr
     return rows, unlinked
 
 
+def newest_earlier(pattern: str, out: pathlib.Path) -> pathlib.Path | None:
+    """The newest judged TSV by its dated name, from `temp/` or the shared `temp/review-verdicts/` (#6098).
+
+    `scripts/review-verdicts.sh pull` fills the shared folder. On the same date this machine's own file wins.
+    """
+    mine = [p for p in (REPO / "temp").glob(pattern) if p != out.with_suffix(".tsv")]
+    shared = list((REPO / "temp" / "review-verdicts").glob(pattern))
+    ranked = sorted([(p.name, 1, p) for p in mine] + [(p.name, 0, p) for p in shared])
+    return ranked[-1][2] if ranked else None
+
+
 def previous_verdicts(env: str, out: pathlib.Path) -> dict:
-    """`DECISION: reason` per slug from the newest earlier `temp/genre-cleanup-<env>-*.tsv`, or nothing."""
-    earlier = sorted(p for p in (REPO / "temp").glob(f"genre-cleanup-{env}-*.tsv") if p != out.with_suffix(".tsv"))
-    if not earlier:
+    """`DECISION: reason` per slug from the newest earlier `genre-cleanup-<env>-*.tsv`, or nothing."""
+    earlier = newest_earlier(f"genre-cleanup-{env}-*.tsv", out)
+    if earlier is None:
         return {}
-    with earlier[-1].open(newline="") as f:
+    with earlier.open(newline="") as f:
         return {
             r["slug"]: f"{r['decision']}: {r['reason']}" for r in csv.DictReader(f, delimiter="\t") if r.get("decision")
         }
@@ -303,13 +314,11 @@ def wikidata_get(url: str):
 
 
 def previous_wikidata_verdicts(env: str, out: pathlib.Path) -> dict:
-    """`DECISION: reason` per item from the newest earlier `temp/genre-cleanup-wikidata-<env>-*.tsv`, or nothing."""
-    earlier = sorted(
-        p for p in (REPO / "temp").glob(f"genre-cleanup-wikidata-{env}-*.tsv") if p != out.with_suffix(".tsv")
-    )
-    if not earlier:
+    """`DECISION: reason` per item from the newest earlier `genre-cleanup-wikidata-<env>-*.tsv`, or nothing."""
+    earlier = newest_earlier(f"genre-cleanup-wikidata-{env}-*.tsv", out)
+    if earlier is None:
         return {}
-    with earlier[-1].open(newline="") as f:
+    with earlier.open(newline="") as f:
         return {
             r["item"]: f"{r['decision']}: {r['reason']}" for r in csv.DictReader(f, delimiter="\t") if r.get("decision")
         }

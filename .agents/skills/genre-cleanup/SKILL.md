@@ -36,6 +36,7 @@ Then the same for the Wikidata genres that `WIKIDATA_GENRES` does not map yet ([
 
 ```sh
 scripts/ej.sh status
+scripts/review-verdicts.sh pull          # the verdicts other machines judged (#6098)
 python3 scripts/genre-cleanup.py collect <env> [--only <flags>]
 ```
 
@@ -143,4 +144,13 @@ Judge each row:
 ### Kept on purpose   ← the flagged tags that are genres, one line each, so the next run's reader skips them
 
 ### Wikidata genres   ← <U> unmapped items, <M> mapped, <N> NO_TAG; file: temp/genre-cleanup-wikidata-<env>-<date>.tsv
+```
+
+Then record the run, so every machine sees it (#6098). The collect takes the `previous` column from the newer of `temp/` and
+`temp/review-verdicts/`.
+
+```sh
+scripts/review-verdicts.sh push temp/genre-cleanup-<env>-<date>.tsv
+scripts/review-verdicts.sh push temp/genre-cleanup-wikidata-<env>-<date>.tsv
+scripts/maintenance-log.sh post genre-cleanup <env> -- "<F> flagged of <total>: <D> DROP, <O> FOLD, <A> FAMILY, <K> KEEP. PR #<n>"
 ```

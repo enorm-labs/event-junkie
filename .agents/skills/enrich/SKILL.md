@@ -104,7 +104,8 @@ The operator confirms them before the migration is written.
 
 ## Step 6 — The report
 
-Write `temp/enrich-<date>.md`, then `scripts/format-markdown.sh` on it by name.
+Write `temp/enrich-<date>.md`, then `scripts/format-markdown.sh` on it by name. Record the run for every machine (#6098):
+`scripts/maintenance-log.sh post enrich -- "Searched <N>: <H> high, <M> medium, <L> low. PR #<n>"`.
 
 ```markdown
 ## Enrich — <date>

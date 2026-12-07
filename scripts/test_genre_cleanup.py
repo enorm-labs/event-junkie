@@ -5,7 +5,7 @@ Usage:
     python3 scripts/test_genre_cleanup.py
 
 A plain script, not pytest: it counts its checks and exits non-zero on the first failed run.
-validate-python.yml runs it. Reaches no network and writes nothing.
+validate-python.yml runs it. Reaches no network, and writes only into a temporary directory it removes.
 """
 
 import argparse
@@ -13,6 +13,7 @@ import datetime
 import importlib.util
 import pathlib
 import sys
+import tempfile
 
 HERE = pathlib.Path(__file__).resolve().parent
 TODAY = datetime.date(2026, 11, 16)
@@ -159,6 +160,24 @@ def main() -> int:
         lambda url: {"entities": {"Q1344": {"labels": {"en": {"value": "opera"}}}, "Q3071": {"labels": {}}}},
     )
     check(labels == {"Q1344": "opera", "Q3071": ""}, "an item with no English label keeps an empty label")
+
+    with tempfile.TemporaryDirectory() as root:
+        cleanup.REPO = pathlib.Path(root)
+        mine, shared = cleanup.REPO / "temp", cleanup.REPO / "temp" / "review-verdicts"
+        shared.mkdir(parents=True)
+        out = mine / "genre-cleanup-production-2026-12-07.json"
+        pattern = "genre-cleanup-production-*.tsv"
+        check(cleanup.newest_earlier(pattern, out) is None, "no earlier file gives no verdicts")
+        (mine / "genre-cleanup-production-2026-11-01.tsv").touch()
+        (shared / "genre-cleanup-production-2026-12-01.tsv").touch()
+        check(cleanup.newest_earlier(pattern, out).parent == shared, "a newer shared file beats an older local one")
+        (mine / "genre-cleanup-production-2026-12-01.tsv").touch()
+        check(cleanup.newest_earlier(pattern, out).parent == mine, "on the same date the local file wins")
+        out.with_suffix(".tsv").touch()
+        check(
+            cleanup.newest_earlier(pattern, out).name.endswith("12-01.tsv"),
+            "the file this run writes is not its own earlier file",
+        )
 
     print(f"genre-cleanup: {checks} checks passed")
     return 0

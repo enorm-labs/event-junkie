@@ -119,8 +119,8 @@ useful — a problem concentrated at one venue usually points at that importer. 
 
 - `ARTISTS` / `PROMOTERS` — Names that are not acts or promoters: a format word, a catalogue number, two acts on one row, a date, a URL, a whole title, a
   near-duplicate. **[`/artist-cleanup`](../artist-cleanup/SKILL.md) owns these**: it flags, judges and fixes them weekly. Do not judge them again here. Report
-  the date and the count per flag of the newest `temp/artist-cleanup-<env>-*.json` and `temp/promoter-cleanup-<env>-*.json`. A file older than 7 days is
-  a finding: the weekly sweep has stopped.
+  the date `scripts/maintenance-log.sh last artist-cleanup <env>` and `last promoter-cleanup <env>` print, from any machine, and the count per flag
+  of the newest local file when there is one. A date older than 7 days is a finding: the weekly sweep has stopped.
 - `ARTISTS` — An artist with exactly one event whose `name` equals that event's `title`, case-insensitively — the series-as-artist signature every
   `NON_ARTIST_NAMES` entry so far has shared (#1110, #1135). A real act with one Berlin date also matches, so this ranks candidates rather than
   convicting them; the venue's page settles each one. The importer keeps this list itself since #1145: `event_artist.title_derived` says the name was
@@ -161,8 +161,8 @@ useful — a problem concentrated at one venue usually points at that importer. 
 
 - `—` — `event_type` / `status` / `event_artist.role` values outside the valid enum sets above.
 - `GENRE` — Tags that are not genres, spelling variants of another tag, and tags with no family. **[`/genre-cleanup`](../genre-cleanup/SKILL.md) owns
-  these**: it flags, judges and fixes them monthly. Do not judge them again here. Report the date and the count per flag of the newest
-  `temp/genre-cleanup-<env>-*.json`. A file older than 31 days is a finding: the monthly sweep has stopped.
+  these**: it flags, judges and fixes them monthly. Do not judge them again here. Report the date `scripts/maintenance-log.sh last genre-cleanup <env>`
+  prints. A date older than 31 days is a finding: the monthly sweep has stopped.
 - `GENRE` — Mismatch between raw `event.genre` text and the linked `event_genre_tag` rows (raw genre present but no tags extracted, or tags present that don't relate to
   the raw text).
 - `EVENT_TYPE` — Type heuristic sanity: titles containing `Quiz`/`Karaoke`/`Party` mapped to a surprising `event_type`, or festivals (multi-day, `Festival` in title) typed as
@@ -198,7 +198,8 @@ useful — a problem concentrated at one venue usually points at that importer. 
 
 ## Output
 
-Write the report to `temp/data-quality-<env>-<YYYY-MM-DD>.md`, then run `scripts/format-markdown.sh` on it by name. Never commit it. Structure it as:
+Write the report to `temp/data-quality-<env>-<YYYY-MM-DD>.md`, then run `scripts/format-markdown.sh` on it by name. Never commit it. Record the
+run for every machine (#6098): `scripts/maintenance-log.sh post data-quality <env> -- "<N> findings: <R> 🔴, <O> 🟠, <G> 🟢"`. Structure it as:
 
 1. **Summary** — total rows per table, and a one-line-per-category verdict (clean / N issues).
 2. **Findings**, grouped by category and ordered by severity:

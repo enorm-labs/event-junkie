@@ -128,6 +128,7 @@ Then write the outcome to the state file, `#<n> — afk-ok` or `#<n> — skipped
   an issue has one parent only), and write each number into its parent's refined block.
 - `scripts/issue-board.sh batch temp/refine-board-<date>.txt`, with the new issues in it.
 - Finish the state file with the counts, then `scripts/format-markdown.sh temp/refine-<scope>-<date>.md`. Delete `temp/refine-body-*.md`.
+- Record the run for every machine (#6098): `scripts/maintenance-log.sh post refine -- "<scope>: <N> refined, <A> afk-ok"`.
 - Report, in this order: the issues now `afk-ok` and their lanes, the ones proposed for closing or splitting, the ones left for a person, and the next
   command, `/afk`.
 
