@@ -16,11 +16,39 @@ object DescriptionMarkup {
     internal val BOLD_SPAN = Regex("""(?<![\p{L}\p{N}*])\*\*([^\s*](?:[^\n]*?[^\s*])??)\*\*(?![\p{L}\p{N}*])""")
     internal val ITALIC_SPAN = Regex("""(?<![\p{L}\p{N}_])_([^\s_](?:[^\n]*?[^\s_])??)_(?![\p{L}\p{N}_])""")
 
-    /** How many headings, bold spans and italic spans [text] holds: a translation must keep all three (#5966). */
+    private val SPAN_GAP = Regex("""\h+""")
+    private val STRAY_BOLD = Regex("""\*\*""")
+    private val STRAY_ITALIC = Regex("""(?<![\p{L}\p{N}])_|_(?![\p{L}\p{N}])""")
+
+    /**
+     * How many headings, bold spans and italic spans [text] holds: a translation must keep all three (#5966).
+     *
+     * **Spans of one kind that only spaces separate count as one** (#6096). `**a** **b**` and `**a b**` look the same, and a
+     * translation may write either. A line break is not such a gap: no span crosses one, so spans on two lines stay two.
+     */
     fun counts(text: String): Counts {
         val unbolded = BOLD_SPAN.replace(text, "$1")
-        return Counts(HEADING_LINE.findAll(text).count(), BOLD_SPAN.findAll(text).count(), ITALIC_SPAN.findAll(unbolded).count())
+        return Counts(HEADING_LINE.findAll(text).count(), runsOf(BOLD_SPAN, text), runsOf(ITALIC_SPAN, unbolded))
     }
+
+    /**
+     * How many markers [text] holds outside a span: a `**`, or a `_` at a word edge. A reply with more of them than its source
+     * lost one side of a pair, and the other would show on the page. `file_name` and a URL's underscore are not counted.
+     */
+    fun strayMarkers(text: String): Int {
+        val unbolded = BOLD_SPAN.replace(text, "$1")
+        return STRAY_BOLD.findAll(unbolded).count() + STRAY_ITALIC.findAll(ITALIC_SPAN.replace(unbolded, "$1")).count()
+    }
+
+    private fun runsOf(
+        span: Regex,
+        text: String
+    ): Int =
+        span
+            .findAll(text)
+            .zipWithNext()
+            .count { (previous, next) -> !SPAN_GAP.matches(text.substring(previous.range.last + 1, next.range.first)) } +
+            if (span.containsMatchIn(text)) 1 else 0
 
     data class Counts(
         val headings: Int,

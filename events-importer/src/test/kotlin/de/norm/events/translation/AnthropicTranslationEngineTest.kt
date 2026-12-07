@@ -125,6 +125,40 @@ class AnthropicTranslationEngineTest {
             }
         }
 
+    // #6096: Admiralspalast stores `**… und** **Österreich …**`, and a reply that joins the two is sound.
+    @Test
+    @DisplayName("an answer that joins spans only a space separates is accepted")
+    fun `accepts joined spans`() =
+        runTest {
+            listOf(
+                ADJACENT_GERMAN to "**On tour in Germany and Austria**",
+                "_Heute_ _Abend_ im Klunkerkranich" to "_Tonight_ at the Klunkerkranich",
+                "**Live** **in** **Berlin**" to "**Live in Berlin**",
+                "**Live in Berlin**" to "**Live** **in** **Berlin**"
+            ).forEach { (german, english) ->
+                server.enqueue(textResponse(english))
+                engine().translate(request().copy(text = german)) shouldBe TranslationResult.Translated(english)
+                server.takeRequest()
+            }
+        }
+
+    @Test
+    @DisplayName("an answer that lost one side of a pair, a heading or a span on another line is rejected")
+    fun `rejects broken markup after joining`() =
+        runTest {
+            listOf(
+                ADJACENT_GERMAN to "**On tour in Germany and** Austria**",
+                ADJACENT_GERMAN to "**On tour in Germany and Austria",
+                "## Heute\n**Live** **in Berlin**" to "Tonight\n**Live in Berlin**",
+                "**Live**\n**in Berlin**" to "**Live**\nin Berlin",
+                "**Live** in **Berlin**" to "**Live** in Berlin"
+            ).forEach { (german, english) ->
+                server.enqueue(textResponse(english))
+                engine().translate(request().copy(text = german)) shouldBe TranslationResult.Rejected
+                server.takeRequest()
+            }
+        }
+
     @Test
     @DisplayName("plain text gets no markup rule in the prompt")
     fun `leaves the prompt for plain text alone`() =
@@ -346,6 +380,7 @@ class AnthropicTranslationEngineTest {
             "## Heute\n\nEin Abend mit _Aussicht_ über die Dächer von Neukölln. Im Klunkerkranich spielen **Elsa Shelelé** und Gäste."
         const val MARKED_ENGLISH =
             "## Tonight\n\nAn evening with a _view_ over the roofs of Neukölln. The Klunkerkranich hosts **Elsa Shelelé** and guests."
+        const val ADJACENT_GERMAN = "**Auf Tour in Deutschland und** **Österreich**"
         const val ENGLISH =
             "An evening with a view over the roofs of Neukölln. Tonight the Klunkerkranich hosts Elsa Shelelé and guests."
     }
