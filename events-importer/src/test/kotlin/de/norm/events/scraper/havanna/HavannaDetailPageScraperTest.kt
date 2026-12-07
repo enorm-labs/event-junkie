@@ -89,6 +89,27 @@ class HavannaDetailPageScraperTest {
     private fun String.collapsed() = replace(Regex("""[\s\u00a0]+"""), " ").trim()
 
     @Test
+    fun `keeps a floor's genre per Saturday of the month apart from the fixed genres`() {
+        // #6129: the 4th floor plays another genre each Saturday of the month (event 17063).
+        val url = "https://www.havanna-berlin.de/saturday"
+        val html =
+            """
+            <div data-content-field="main-content"><div class="sqs-html-content">
+            <h2>Saturday</h2><p><strong>Party auf 3 Dancefloors!</strong></p><h2>Saturdays @ HAVANNA</h2>
+            <p><strong>1st floor 22:00</strong><br>Reggaeton, Latin-Pop</p>
+            <p><strong>4th floor 00:30</strong></p>
+            <p>1. Samstag 90er - 2010; 2. Samstag Disco House; 3. Samstag Charts; 4. Samstag Afro House</p>
+            <p>Entrance Fee: 15,00 €</p>
+            </div></div>
+            """.trimIndent()
+
+        val night = scraper.scrape(Jsoup.parse(html, url), url)!!
+
+        night.genre shouldBe "Reggaeton, Latin-Pop"
+        night.rotatingGenres shouldBe mapOf(1 to "90er - 2010", 2 to "Disco House", 3 to "Charts", 4 to "Afro House")
+    }
+
+    @Test
     fun `reads the genres off the dancefloor paragraphs, dropping brackets`() {
         friday.genre shouldBe "Latin Dance Party Reggaeton & Latin-Pop, HipHop & Charts, Salsa, Merengue & Bachata"
     }

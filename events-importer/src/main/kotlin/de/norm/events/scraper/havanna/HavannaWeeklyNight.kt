@@ -27,10 +27,15 @@ data class HavannaWeeklyNight(
     val title: String,
     /** The night's tagline, e.g. "Party auf 3 Dancefloors!". */
     val subtitle: String? = null,
-    /** Floor-by-floor programme, times, and pricing prose, one source paragraph per line. */
+    /** Floor-by-floor programme, times, and pricing prose, paragraph by paragraph with the venue's bold and italic. */
     val description: String? = null,
     /** Raw floor genres joined for the event's display genre, e.g. "Reggaeton, Latin-Pop, Hip Hop, RnB & Oldschool". */
     val genre: String? = null,
+    /**
+     * A floor's genre by the Saturday of the month it plays on, 1 to 4: `1 → "90er - 2010"`. Each occurrence adds its own to
+     * [genre]; a 5th Saturday adds none (#6129).
+     */
+    val rotatingGenres: Map<Int, String> = emptyMap(),
     /** When the party starts, from an explicit "Start:"/"Party:" line or the footer's opening hours. */
     val startTime: LocalTime? = null,
     /** Door price ("Entrance Fee: 14,00 €"); Havanna sells no presale tickets. */
@@ -78,7 +83,7 @@ data class HavannaWeeklyNight(
             imageUrl = imageUrl,
             sourceUrl = sourceUrl,
             sourceId = "${EventSource.HAVANNA.sourceIdPrefix}$date-$slug",
-            genre = genre,
+            genre = genreOn(date),
             // The door price is the only price the venue quotes — there is no presale.
             priceBoxOffice = priceBoxOffice
             // priceNote stays null: the only pricing aside is "(Ladies von 22:00 – 23:00 for free!)", and
@@ -86,7 +91,15 @@ data class HavannaWeeklyNight(
             // `description`.
         )
 
+    /** [genre] with the rotating genre of [date]'s week of the month, the first seven days being week 1. */
+    private fun genreOn(date: LocalDate): String? =
+        listOfNotNull(genre, rotatingGenres[(date.dayOfMonth - 1) / DAYS_PER_WEEK + 1])
+            .joinToString(", ")
+            .ifBlank { null }
+
     companion object {
+        private const val DAYS_PER_WEEK = 7
+
         /**
          * Weekly occurrences per night, ~2 months: deep enough for a month-ahead view, shallow enough
          * to stay a plausible assertion derived from a standing schedule.
