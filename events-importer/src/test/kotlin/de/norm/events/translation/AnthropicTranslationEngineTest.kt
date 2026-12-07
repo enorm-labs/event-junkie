@@ -111,13 +111,14 @@ class AnthropicTranslationEngineTest {
         }
 
     @Test
-    @DisplayName("an answer that lost a heading, a bold or an italic is rejected")
+    @DisplayName("an answer that lost a heading or one side of a bold pair, or added a span, is rejected")
     fun `rejects lost markup`() =
         runTest {
             listOf(
                 MARKED_ENGLISH.replace("## ", ""),
                 MARKED_ENGLISH.replace("**Elsa Shelelé**", "Elsa Shelelé**"),
-                MARKED_ENGLISH.replace("_view_", "view")
+                MARKED_ENGLISH.replace("Neukölln", "_Neukölln_"),
+                MARKED_ENGLISH.replace("Neukölln", "**Neukölln**")
             ).forEach { reply ->
                 server.enqueue(textResponse(reply))
                 engine().translate(marked()) shouldBe TranslationResult.Rejected
@@ -150,11 +151,27 @@ class AnthropicTranslationEngineTest {
                 ADJACENT_GERMAN to "**On tour in Germany and** Austria**",
                 ADJACENT_GERMAN to "**On tour in Germany and Austria",
                 "## Heute\n**Live** **in Berlin**" to "Tonight\n**Live in Berlin**",
-                "**Live**\n**in Berlin**" to "**Live**\nin Berlin",
-                "**Live** in **Berlin**" to "**Live** in Berlin"
+                "_Live_ in Berlin" to "_Live in Berlin"
             ).forEach { (german, english) ->
                 server.enqueue(textResponse(english))
                 engine().translate(request().copy(text = german)) shouldBe TranslationResult.Rejected
+                server.takeRequest()
+            }
+        }
+
+    // #6125: Epica's text at Admiralspalast has 24 italic runs, and a reply with 23 and no stray marker was refused.
+    @Test
+    @DisplayName("an answer with fewer bold or italic runs and no stray marker is accepted")
+    fun `accepts dropped emphasis`() =
+        runTest {
+            listOf(
+                MARKED_GERMAN to MARKED_ENGLISH.replace("_view_", "view"),
+                "**Live**\n**in Berlin**" to "**Live**\nin Berlin",
+                "**Live** in **Berlin**" to "**Live** in Berlin",
+                "_Hedi_ _Xandt_ (_Rammstein, Ghost_)" to "_Hedi Xandt (Rammstein, Ghost)_"
+            ).forEach { (german, english) ->
+                server.enqueue(textResponse(english))
+                engine().translate(request().copy(text = german)) shouldBe TranslationResult.Translated(english)
                 server.takeRequest()
             }
         }
