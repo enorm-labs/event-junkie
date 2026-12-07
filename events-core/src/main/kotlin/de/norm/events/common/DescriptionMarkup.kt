@@ -38,23 +38,36 @@ object DescriptionMarkup {
     /**
      * How many markers [text] holds outside a span: a `**`, or a `_` at a word edge. A reply with more of them than its source
      * lost one side of a pair, and the other would show on the page. `file_name` and a URL's underscore are not counted.
+     *
+     * It counts exactly what one pass of [withoutStrayMarkers] removes, on the same masked text (#6144). Counted another way,
+     * two overlapping spans (`_**_“**`) gave a count that no pass could bring to 0.
      */
     fun strayMarkers(text: String): Int {
-        val unbolded = BOLD_SPAN.replace(text, "$1")
-        return STRAY_BOLD.findAll(unbolded).count() + STRAY_ITALIC.findAll(ITALIC_SPAN.replace(unbolded, "$1")).count()
+        val masked = masked(text)
+        return STRAY_BOLD.findAll(masked).count() + STRAY_ITALIC.findAll(STRAY_BOLD.replace(masked, "")).count()
     }
 
     /**
      * [text] without the markers [strayMarkers] counts, so a translation that lost one side of a pair keeps its words (#6134).
      * Each span's own markers are masked first, so they stay; `file_name` and a URL's underscore are left alone too.
+     *
+     * **One pass is not enough** (#6144). Removing a `**` can break the span beside it: in `_live_**Epica` the span ends
+     * before a non-letter, and once the `**` goes, its `_` are stray. So the pass repeats until none is left. A pass removes
+     * every marker [strayMarkers] counts, so the count of `*` and `_` bounds the loop.
      */
-    fun withoutStrayMarkers(text: String): String {
-        val masked = mask(mask(text, BOLD_SPAN, BOLD.length, BOLD_MASK), ITALIC_SPAN, ITALIC.length, ITALIC_MASK)
-        return STRAY_ITALIC
-            .replace(STRAY_BOLD.replace(masked, ""), "")
+    fun withoutStrayMarkers(text: String): String =
+        generateSequence(text) { previous -> previous.takeIf { strayMarkers(it) > 0 }?.let(::withoutStrayMarkersOnce) }
+            .take(text.count { it == '*' || it == '_' } + 1)
+            .last()
+
+    private fun withoutStrayMarkersOnce(text: String): String =
+        STRAY_ITALIC
+            .replace(STRAY_BOLD.replace(masked(text), ""), "")
             .replace(BOLD_MASK, '*')
             .replace(ITALIC_MASK, '_')
-    }
+
+    /** [text] with each bold span's markers, then each italic span's, swapped for a mask, so only stray markers stay visible. */
+    private fun masked(text: String): String = mask(mask(text, BOLD_SPAN, BOLD.length, BOLD_MASK), ITALIC_SPAN, ITALIC.length, ITALIC_MASK)
 
     /** Swaps the [width] marker characters at both ends of each [span] match for [mask], which keeps every offset. */
     private fun mask(
