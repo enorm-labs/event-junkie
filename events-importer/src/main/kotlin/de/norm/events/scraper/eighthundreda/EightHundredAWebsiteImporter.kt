@@ -30,7 +30,6 @@ val EIGHT_HUNDRED_A_LIMITATIONS =
             "a donation night carries a suggested range and no single figure, so the range is kept as the note",
             verified = "2026-11-19"
         ),
-        AcceptedLimitation(LimitedAspect.PRICE_BOX_OFFICE, "a row has one price, the ticket price", verified = "2026-10-23"),
         AcceptedLimitation(
             LimitedAspect.PROMOTERS,
             "800A presents its own nights, and `host_name` names a promoter only for an external host",
