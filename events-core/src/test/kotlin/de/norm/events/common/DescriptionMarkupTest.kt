@@ -73,6 +73,20 @@ class DescriptionMarkupTest {
     }
 
     @Test
+    fun `removes the markers left outside a span and keeps every span`() {
+        DescriptionMarkup.withoutStrayMarkers("**a b") shouldBe "a b"
+        DescriptionMarkup.withoutStrayMarkers("**a** b**") shouldBe "**a** b"
+        DescriptionMarkup.withoutStrayMarkers("_a b") shouldBe "a b"
+        DescriptionMarkup.withoutStrayMarkers("2*3**4") shouldBe "2*34"
+        DescriptionMarkup.withoutStrayMarkers("**_EPICA_** und „_Aspiral“_ von _Hedi Xandt") shouldBe "**_EPICA_** und „_Aspiral“_ von Hedi Xandt"
+        val clean = "**a** _b_ file_name https://x.de/a_b"
+        DescriptionMarkup.withoutStrayMarkers(clean) shouldBe clean
+        listOf("**a b", "**a** b**", "_a b", "2*3**4", "_x_ y_ **z").forEach {
+            DescriptionMarkup.strayMarkers(DescriptionMarkup.withoutStrayMarkers(it)) shouldBe 0
+        }
+    }
+
+    @Test
     fun `a null description stays null`() {
         stripMarkupOrNull(null) shouldBe null
     }

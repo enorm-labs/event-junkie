@@ -111,12 +111,11 @@ class AnthropicTranslationEngineTest {
         }
 
     @Test
-    @DisplayName("an answer that lost a heading or one side of a bold pair, or added a span, is rejected")
+    @DisplayName("an answer that lost a heading or added a span is rejected")
     fun `rejects lost markup`() =
         runTest {
             listOf(
                 MARKED_ENGLISH.replace("## ", ""),
-                MARKED_ENGLISH.replace("**Elsa Shelelé**", "Elsa Shelelé**"),
                 MARKED_ENGLISH.replace("Neukölln", "_Neukölln_"),
                 MARKED_ENGLISH.replace("Neukölln", "**Neukölln**")
             ).forEach { reply ->
@@ -144,19 +143,45 @@ class AnthropicTranslationEngineTest {
         }
 
     @Test
-    @DisplayName("an answer that lost one side of a pair, a heading or a span on another line is rejected")
+    @DisplayName("an answer that lost a heading or added a span is rejected after joining")
     fun `rejects broken markup after joining`() =
         runTest {
             listOf(
-                ADJACENT_GERMAN to "**On tour in Germany and** Austria**",
-                ADJACENT_GERMAN to "**On tour in Germany and Austria",
                 "## Heute\n**Live** **in Berlin**" to "Tonight\n**Live in Berlin**",
-                "_Live_ in Berlin" to "_Live in Berlin"
+                "_Heute_ im Klunkerkranich" to "_Tonight_ at the _Klunkerkranich_"
             ).forEach { (german, english) ->
                 server.enqueue(textResponse(english))
                 engine().translate(request().copy(text = german)) shouldBe TranslationResult.Rejected
                 server.takeRequest()
             }
+        }
+
+    // #6134: Epica's reply lost one side of a pair, and the whole translation was refused for one marker.
+    @Test
+    @DisplayName("an answer that lost one side of a pair keeps its words, without the stray marker")
+    fun `removes a stray marker the answer added`() =
+        runTest {
+            listOf(
+                ADJACENT_GERMAN to ("**On tour in Germany and** Austria**" to "**On tour in Germany and** Austria"),
+                MARKED_GERMAN to (MARKED_ENGLISH.replace("**Elsa Shelelé**", "Elsa Shelelé**") to MARKED_ENGLISH.replace("**Elsa Shelelé**", "Elsa Shelelé")),
+                ADJACENT_GERMAN to ("**On tour in Germany and Austria" to "On tour in Germany and Austria"),
+                "_Live_ in Berlin" to ("_Live in Berlin" to "Live in Berlin"),
+                "Wir zeigen „_Aspiral“_ mit **_EPICA_**." to
+                    ("We show “_Aspiral”_ with **_EPICA_** and _Simone." to "We show “_Aspiral”_ with **_EPICA_** and Simone.")
+            ).forEach { (german, reply) ->
+                server.enqueue(textResponse(reply.first))
+                engine().translate(request().copy(text = german)) shouldBe TranslationResult.Translated(reply.second)
+                server.takeRequest()
+            }
+        }
+
+    @Test
+    @DisplayName("an answer that adds a stray marker to a source that has one is still rejected")
+    fun `keeps refusing new strays when the source has its own`() =
+        runTest {
+            server.enqueue(textResponse("Live** in Berlin**"))
+            engine().translate(request().copy(text = "Live** in Berlin")) shouldBe TranslationResult.Rejected
+            server.takeRequest()
         }
 
     // #6125: Epica's text at Admiralspalast has 24 italic runs, and a reply with 23 and no stray marker was refused.

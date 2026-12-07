@@ -82,7 +82,21 @@ class AnthropicTranslationEngine(
     private suspend fun call(request: TranslationRequest): String? {
         val reply = client.call(systemPrompt(request), request.text)
         if (reply.refused) logger.warn { "The model declined to translate a description" }
-        return reply.text?.let { QuotePairs.repair(it, request.to) }
+        return reply.text?.let { withoutNewStrays(request.text, QuotePairs.repair(it, request.to)) }
+    }
+
+    /**
+     * The reply without the stray markers it added, when its source has none (#6134). A stray marker is one side of a lost
+     * pair: the page would show it, and refusing the reply would lose every sentence for one lost italic.
+     */
+    private fun withoutNewStrays(
+        source: String,
+        reply: String
+    ): String {
+        val added = strayOf(reply)
+        if (added == 0 || strayOf(source) > 0) return reply
+        logger.warn { "Removed $added stray marker(s) from a translation" }
+        return DescriptionMarkup.withoutStrayMarkers(reply)
     }
 
     /**
@@ -131,7 +145,8 @@ class AnthropicTranslationEngine(
      * lines, no more bold or italic runs than the source, and no more stray markers. A lost marker would leave a stray
      * `**` on the page, and a run the source lacks is emphasis the model invented. A reply with fewer runs is accepted
      * (#6125): a name without its italics is a smaller defect than the German text on the English page. Two spans that
-     * only a space separates count as one, so a reply may join them (#6096).
+     * only a space separates count as one, so a reply may join them (#6096). A stray marker reaches this check only when
+     * the source has one too, because [withoutNewStrays] removes the reply's own.
      */
     private fun isPlausible(
         request: TranslationRequest,
