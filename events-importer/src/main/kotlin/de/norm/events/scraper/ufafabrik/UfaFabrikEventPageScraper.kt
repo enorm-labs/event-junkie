@@ -54,8 +54,7 @@ class UfaFabrikEventPageScraper(
 
     /**
      * The paragraph's lines, each as plain text and as stored: with its bold and italic where [keepMarkup]. A line whose
-     * markers would not read back to its plain words stays plain: [textLines] drops the space between two elements, so
-     * `<strong>Ticketlink:</strong><a> https://…</a>` would read `**Ticketlink:**https://…`.
+     * markers would not read back to its plain words stays plain, so a marker the venue misplaced never reaches the page.
      */
     private fun lines(paragraph: Element): List<Pair<String, String>> {
         val plain = paragraph.textLines()
