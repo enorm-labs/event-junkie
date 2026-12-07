@@ -133,6 +133,20 @@ svclb takes the ports, and the site stops answering. **So compare the chart befo
 after** — step 2 above. The part after `+up` is the upstream chart version, and k3s owns the part
 before it. The same upstream version either side means the values keys did not change.
 
+**Render the new chart when its `+up` major changes.** A major can rename values keys. A k3s patch can also move the major.
+v1.37.3 moved it from 41 to 42. Render the upstream chart with the values k3s packages
+and with `traefik-host-ports.yaml`. Then check that the Service is `ClusterIP`, the strategy is `Recreate`, and the container ports carry `hostPort` 80 and 443. The chart refuses an image newer than it supports. So render the target chart, not the old one.
+
+```sh
+T=v1.37.3+k3s1; C=42.4.1                                   # C: the part after +up
+curl -fsSL "https://raw.githubusercontent.com/k3s-io/k3s/${T//+/%2B}/manifests/traefik.yaml" \
+  | sed -n '/valuesContent: |-/,$p' | tail -n +2 | sed 's/^    //' > /tmp/k3s-values.yaml
+sed -n '/valuesContent: |-/,$p' deploy/clusters/production/traefik-host-ports.yaml | tail -n +2 | sed 's/^    //' > /tmp/ours.yaml
+helm repo add traefik https://traefik.github.io/charts && helm repo update traefik
+helm template traefik traefik/traefik --version "$C" -n kube-system -f /tmp/k3s-values.yaml -f /tmp/ours.yaml \
+  | grep -nE '  type: (ClusterIP|LoadBalancer|Recreate|RollingUpdate)|hostPort:'
+```
+
 **A `helm-install-traefik` pod in `Error` right after the restart is expected.** On both nodes in
 #2733 the first attempt failed seconds after the restart, probably before the API was ready. The job
 retried without help and upgraded the chart, and a new Traefik pod followed. Wait for that pod
@@ -147,7 +161,7 @@ An `Error` that is still there after these commands time out is a real failure. 
 
 ## Crossing a minor
 
-**A new minor changes the Kubernetes API server, so it needs three more checks before step 4.**
+**A new minor changes the Kubernetes API server, so it needs two more checks before step 4.**
 
 **1. Read the Kubernetes upgrade notes.** The k3s notes link `CHANGELOG-1.NN.md`. Read its _Urgent Upgrade Notes_ section, and check each
 `ACTION REQUIRED` item against the nodes. The nodes run Ubuntu without SELinux, the datastore is SQLite through kine, and no workload uses an alpha API.
@@ -157,20 +171,7 @@ curl -fsSL https://raw.githubusercontent.com/kubernetes/kubernetes/master/CHANGE
   | awk '/## Urgent Upgrade Notes/{f=1} f&&/^## Changes by Kind/{exit} f'
 ```
 
-**2. Render the new Traefik chart when its `+up` major changes.** A major can rename values keys. Render the upstream chart with the values k3s packages
-and with `traefik-host-ports.yaml`. Then check that the Service is `ClusterIP`, the strategy is `Recreate`, and the container ports carry `hostPort` 80 and 443. The chart refuses an image newer than it supports. So render the target chart, not the old one.
-
-```sh
-T=v1.37.2+k3s1; C=41.6.1                                   # C: the part after +up
-curl -fsSL "https://raw.githubusercontent.com/k3s-io/k3s/${T//+/%2B}/manifests/traefik.yaml" \
-  | sed -n '/valuesContent: |-/,$p' | tail -n +2 | sed 's/^    //' > /tmp/k3s-values.yaml
-sed -n '/valuesContent: |-/,$p' deploy/clusters/production/traefik-host-ports.yaml | tail -n +2 | sed 's/^    //' > /tmp/ours.yaml
-helm repo add traefik https://traefik.github.io/charts && helm repo update traefik
-helm template traefik traefik/traefik --version "$C" -n kube-system -f /tmp/k3s-values.yaml -f /tmp/ours.yaml \
-  | grep -nE '  type: (ClusterIP|LoadBalancer|Recreate|RollingUpdate)|hostPort:'
-```
-
-**3. Copy the datastore, then upgrade.** A downgrade across a minor is not likely to work. So copy the SQLite datastore before the installer runs.
+**2. Copy the datastore, then upgrade.** A downgrade across a minor is not likely to work. So copy the SQLite datastore before the installer runs.
 PostgreSQL is outside k3s, so this copy keeps the cluster objects only.
 
 The nodes have no `sqlite3`, and a copy of a live `state.db` and its WAL can be inconsistent. So stop k3s first, copy the directory, and run the
