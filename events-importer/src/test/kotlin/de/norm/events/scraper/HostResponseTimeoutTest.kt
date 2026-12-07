@@ -85,6 +85,14 @@ class HostResponseTimeoutTest {
         properties.responseTimeout shouldBe Duration.ofSeconds(30)
         properties.hostPoliteDelays shouldBe
             mapOf("upload.wikimedia.org" to Duration.ofSeconds(3), "thumb.wikimedia.org" to Duration.ofSeconds(3))
+        properties.hostThrottleGroups shouldBe
+            mapOf(
+                "velomax" to
+                    ScraperProperties.HostThrottleGroup(
+                        hosts = setOf("www.velomax.de", "www.velodrom.de", "www.max-schmeling-halle.de", "www.ufo-velodrom.de"),
+                        delay = Duration.ofSeconds(2)
+                    )
+            )
     }
 
     private fun client(hostTimeouts: Map<String, Duration>): WebClient {

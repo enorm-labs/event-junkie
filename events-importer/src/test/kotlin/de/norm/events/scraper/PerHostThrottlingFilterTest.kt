@@ -1,5 +1,6 @@
 package de.norm.events.scraper
 
+import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.shouldBe
 import io.mockk.every
@@ -304,6 +305,78 @@ class PerHostThrottlingFilterTest {
 
                 clock.waits.shouldContainExactly(politeDelay.milliseconds)
             }
+    }
+
+    @Nested
+    inner class ThrottleGroups {
+        private val groupFilter =
+            PerHostThrottlingFilter(
+                politeDelay,
+                clock,
+                throttleGroups = mapOf("velomax" to ThrottleGroup(setOf("www.velodrom.de", "www.max-schmeling-halle.de"), 2.seconds))
+            )
+
+        private fun fetchGrouped(
+            url: String,
+            crawlDelay: Duration? = null
+        ) {
+            val request =
+                crawlDelay?.let { ClientRequest.from(request(url)).attribute(CRAWL_DELAY_ATTRIBUTE, it).build() } ?: request(url)
+            groupFilter.filter(request, mockExchange).block()
+        }
+
+        @Test
+        fun `two hosts of one group wait for one another`() =
+            runTest {
+                fetchGrouped("https://www.velodrom.de/events/event/a")
+                fetchGrouped("https://www.max-schmeling-halle.de/events/event/b")
+                fetchGrouped("https://www.velodrom.de/events/event/c")
+
+                clock.waits.shouldContainExactly(2.seconds, 2.seconds)
+            }
+
+        @Test
+        fun `a group host matches regardless of case`() =
+            runTest {
+                fetchGrouped("https://WWW.VELODROM.DE/a")
+                fetchGrouped("https://www.max-schmeling-halle.de/b")
+
+                clock.waits.shouldContainExactly(2.seconds)
+            }
+
+        @Test
+        fun `a host outside the group keeps its own timer`() =
+            runTest {
+                fetchGrouped("https://www.velodrom.de/a")
+                fetchGrouped("https://example.com/1")
+                fetchGrouped("https://example.com/2")
+
+                clock.waits.shouldContainExactly(politeDelay.milliseconds)
+            }
+
+        @Test
+        fun `a longer crawl delay outweighs the group delay`() =
+            runTest {
+                fetchGrouped("https://www.velodrom.de/a")
+                fetchGrouped("https://www.max-schmeling-halle.de/b", 5.seconds)
+
+                clock.waits.shouldContainExactly(5.seconds)
+            }
+
+        @Test
+        fun `a host in two groups is refused`() {
+            shouldThrow<IllegalArgumentException> {
+                PerHostThrottlingFilter(
+                    politeDelay,
+                    clock,
+                    throttleGroups =
+                        mapOf(
+                            "a" to ThrottleGroup(setOf("www.velodrom.de"), 1.seconds),
+                            "b" to ThrottleGroup(setOf("WWW.velodrom.de"), 1.seconds)
+                        )
+                )
+            }
+        }
     }
 
     @Nested

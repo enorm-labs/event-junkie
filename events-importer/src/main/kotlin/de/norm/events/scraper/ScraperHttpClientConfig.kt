@@ -99,7 +99,11 @@ class ScraperHttpClientConfig {
     fun perHostThrottlingFilter(scraperProperties: ScraperProperties): PerHostThrottlingFilter =
         PerHostThrottlingFilter(
             politeDelayMillis = scraperProperties.politeDelayMillis,
-            hostDelays = scraperProperties.hostPoliteDelays.mapValues { it.value.toKotlinDuration() }
+            hostDelays = scraperProperties.hostPoliteDelays.mapValues { it.value.toKotlinDuration() },
+            throttleGroups =
+                scraperProperties.hostThrottleGroups.mapValues { (_, group) ->
+                    ThrottleGroup(group.hosts, group.delay.toKotlinDuration())
+                }
         )
 
     /**

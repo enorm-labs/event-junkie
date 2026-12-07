@@ -61,21 +61,28 @@ internal interface ThrottleClock {
  *   delay has elapsed.
  * @param hostDelays a longer gap for the hosts it names, where a host's own policy asks for one that
  *   `robots.txt` does not state. Wikimedia's media hosts cap a client's bandwidth (#3755).
+ * @param throttleGroups hosts that share one server, by group name. Every host of a group waits on one
+ *   timer, so parallel imports to sibling hosts add up to one host's rate, not to the sum (#5873).
  * @param clock where time comes from. Defaults to real monotonic time; tests substitute a virtual
  *   one so they assert what this filter *decided* rather than how long they happened to take.
  */
 class PerHostThrottlingFilter internal constructor(
     private val politeDelayMillis: Long,
     private val clock: ThrottleClock,
-    private val hostDelays: Map<String, Duration> = emptyMap()
+    private val hostDelays: Map<String, Duration> = emptyMap(),
+    throttleGroups: Map<String, ThrottleGroup> = emptyMap()
 ) : ExchangeFilterFunction {
     /** The production constructor. `ThrottleClock` is internal, so this is what callers outside the module see. */
     constructor(
         politeDelayMillis: Long,
-        hostDelays: Map<String, Duration> = emptyMap()
-    ) : this(politeDelayMillis, ThrottleClock.SYSTEM, hostDelays)
+        hostDelays: Map<String, Duration> = emptyMap(),
+        throttleGroups: Map<String, ThrottleGroup> = emptyMap()
+    ) : this(politeDelayMillis, ThrottleClock.SYSTEM, hostDelays, throttleGroups)
 
     private val logger = KotlinLogging.logger {}
+
+    /** Each grouped host, lower case, to its group's name and delay. */
+    private val groupByHost: Map<String, Pair<String, Duration>> = indexGroups(throttleGroups)
 
     /**
      * Per-host throttle state. Entries are created lazily on first access and
@@ -107,8 +114,16 @@ class PerHostThrottlingFilter internal constructor(
         host: String,
         crawlDelay: Duration?
     ) {
-        val throttle = hostThrottles.computeIfAbsent(host) { HostThrottle() }
-        val gap = maxOf(politeDelayMillis.milliseconds, crawlDelay ?: Duration.ZERO, hostDelays[host] ?: Duration.ZERO)
+        val group = groupByHost[host.lowercase()]
+        // A grouped host is keyed by its group's name, so every host of the group shares one throttle.
+        val throttle = hostThrottles.computeIfAbsent(group?.first?.let { "group:$it" } ?: host) { HostThrottle() }
+        val gap =
+            maxOf(
+                politeDelayMillis.milliseconds,
+                crawlDelay ?: Duration.ZERO,
+                hostDelays[host] ?: Duration.ZERO,
+                group?.second ?: Duration.ZERO
+            )
 
         throttle.mutex.withLock {
             throttle.lastRequestMark?.let { mark ->
@@ -123,6 +138,23 @@ class PerHostThrottlingFilter internal constructor(
             throttle.lastRequestMark = clock.markNow()
         }
     }
+}
+
+/** The hosts that share one server, and the gap between any two requests to them. */
+data class ThrottleGroup(
+    val hosts: Set<String>,
+    val delay: Duration
+)
+
+private fun indexGroups(groups: Map<String, ThrottleGroup>): Map<String, Pair<String, Duration>> {
+    val index = mutableMapOf<String, Pair<String, Duration>>()
+    groups.forEach { (name, group) ->
+        group.hosts.forEach { host ->
+            val previous = index.put(host.lowercase(), name to group.delay)
+            require(previous == null) { "Host '$host' is in throttle groups '${previous?.first}' and '$name'; a host belongs to one group" }
+        }
+    }
+    return index
 }
 
 /**

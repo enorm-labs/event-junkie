@@ -39,6 +39,13 @@ data class ScraperProperties(
      */
     val hostPoliteDelays: Map<String, Duration> = emptyMap(),
     /**
+     * Hosts that share one server, by group name, each group with one gap for all its hosts.
+     *
+     * [hostPoliteDelays] spaces requests per host name, so three importers reading three sibling hosts at once
+     * send three times the rate to one address. The Velomax halls drew HTTP 429 that way (#5873).
+     */
+    val hostThrottleGroups: Map<String, HostThrottleGroup> = emptyMap(),
+    /**
      * Whether a `robots.txt` disallow **blocks** the request, or only records it.
      *
      * `true`, so that honouring a venue's rules is the fail-safe: a deployment that configures
@@ -82,6 +89,12 @@ data class ScraperProperties(
     /** How often the pool closes idle connections in the background, not only when one is acquired. */
     val connectionEvictionInterval: Duration = Duration.ofSeconds(DEFAULT_CONNECTION_EVICTION_SECONDS)
 ) {
+    /** One entry of [hostThrottleGroups]. */
+    data class HostThrottleGroup(
+        val hosts: Set<String> = emptySet(),
+        val delay: Duration = Duration.ZERO
+    )
+
     companion object {
         private const val DEFAULT_RESPONSE_TIMEOUT_SECONDS = 30L
         private const val DEFAULT_POLITE_DELAY_MILLIS = 200L

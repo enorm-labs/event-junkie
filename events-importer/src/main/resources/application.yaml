@@ -82,6 +82,16 @@ app:
     host-polite-delays:
       "[upload.wikimedia.org]": 3s
       "[thumb.wikimedia.org]": 3s
+    # The four Velomax hosts are one server. Three halls importing in one minute drew HTTP 429 on their
+    # detail pages, so they share one throttle: about 90 s for the listings and every detail page (#5873).
+    host-throttle-groups:
+      velomax:
+        hosts:
+          - www.velomax.de
+          - www.velodrom.de
+          - www.max-schmeling-halle.de
+          - www.ufo-velodrom.de
+        delay: 2s
     # A full import found nothing disallowed, so this costs nothing and fails loudly the day a venue
     # adds a rule (#795).
     robots-enforced: true
