@@ -74,6 +74,15 @@ class ClashOverviewPageScraperTest {
     }
 
     @Test
+    fun `scrape puts a featured guest on its act's row`() {
+        val event = parseFixture().first { it.title.startsWith("25 Years Lucha Amada Festival - Day 2") }
+
+        // `… / Bad Sound System feat. Fermin Muguruza` (#6131).
+        event.artists.map { it.name to it.featuredWithPrevious }.takeLast(2) shouldContainExactly
+            listOf("Bad Sound System" to false, "Fermin Muguruza" to true)
+    }
+
+    @Test
     fun `scrape reads presale and door prices from the panel`() {
         val event = parseFixture().first { it.title == "POPPERKLOPPER (New Album Release Show)" }
 

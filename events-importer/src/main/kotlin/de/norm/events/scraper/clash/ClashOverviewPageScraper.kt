@@ -12,17 +12,19 @@ import de.norm.events.scraper.START_LABELS
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.billsMarket
+import de.norm.events.scraper.dropping
 import de.norm.events.scraper.euroAmounts
 import de.norm.events.scraper.hrefAt
 import de.norm.events.scraper.imgSrcAt
 import de.norm.events.scraper.inferConcertVenueType
 import de.norm.events.scraper.isNonArtistName
 import de.norm.events.scraper.labelledClock
+import de.norm.events.scraper.mapText
 import de.norm.events.scraper.parseGermanShortDate
 import de.norm.events.scraper.parseLabelledPrices
 import de.norm.events.scraper.parseListing
 import de.norm.events.scraper.resolveUrl
-import de.norm.events.scraper.splitSupportActs
+import de.norm.events.scraper.splitSupportParts
 import de.norm.events.scraper.stripArtistSuffix
 import de.norm.events.scraper.textAt
 import de.norm.events.scraper.textLines
@@ -191,11 +193,15 @@ class ClashOverviewPageScraper {
                 ?.replaceFirst(LINEUP_LABEL_PREFIX, "")
                 ?: return emptyList()
 
-        return splitSupportActs(lineup)
-            .map { stripArtistSuffix(it) }
-            .filterNot { isNonArtistName(it) }
-            .mapIndexed { index, name ->
-                ScrapedArtist(name = name, role = if (index == 0) ArtistRole.HEADLINER else ArtistRole.SUPPORT)
+        return splitSupportParts(lineup)
+            .map { part -> part.mapText(::stripArtistSuffix) }
+            .dropping { isNonArtistName(it.text) }
+            .mapIndexed { index, act ->
+                ScrapedArtist(
+                    name = act.text,
+                    role = if (index == 0) ArtistRole.HEADLINER else ArtistRole.SUPPORT,
+                    featuredWithPrevious = act.featuredWithPrevious
+                )
             }
     }
 

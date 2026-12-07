@@ -602,13 +602,15 @@ private val SUPPORT_HARD_SEPARATOR = Regex("""\s*[,+/]\s*""")
  * (#1678). The colon is what makes that safe — the band `Support Lesbiens` keeps its name.
  * Placeholder filtering stays the caller's.
  */
-fun splitSupportActs(text: String): List<String> =
+fun splitSupportActs(text: String): List<String> = splitSupportParts(text).map { it.text }
+
+/** [splitSupportActs] with each featured guest marked, by the rule of [featuring] (#6131). */
+internal fun splitSupportParts(text: String): List<SlotPart> =
     text
         .split(SUPPORT_HARD_SEPARATOR)
-        .flatMap { splitOnFeaturedGuest(it) }
-        .flatMap { splitSegmentOnConjunctions(it) }
-        .map { stripArtistPrefix(it.trim()) }
-        .filter { it.isNotBlank() }
+        .flatMap { segment -> featuring(splitOnFeaturedGuest(segment).map(::splitSegmentOnConjunctions)) }
+        .map { part -> part.mapText { stripArtistPrefix(it.trim()) } }
+        .dropping { it.text.isBlank() }
 
 /** A lineup segment cut at each [LINEUP_FEATURED_GUEST] outside a bracket; the segment alone when there is none. */
 internal fun splitOnFeaturedGuest(segment: String): List<String> {

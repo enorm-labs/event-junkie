@@ -14,6 +14,7 @@ import de.norm.events.scraper.blankToNull
 import de.norm.events.scraper.buildArtistsForEventType
 import de.norm.events.scraper.cleanEventTitle
 import de.norm.events.scraper.dateTitleId
+import de.norm.events.scraper.dropping
 import de.norm.events.scraper.endOn
 import de.norm.events.scraper.euroAmounts
 import de.norm.events.scraper.extractEventSlug
@@ -29,7 +30,7 @@ import de.norm.events.scraper.parseGermanShortDate
 import de.norm.events.scraper.parseTime
 import de.norm.events.scraper.resolveUrl
 import de.norm.events.scraper.splitOnEmoji
-import de.norm.events.scraper.splitSupportActs
+import de.norm.events.scraper.splitSupportParts
 import de.norm.events.scraper.textAt
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.jsoup.Jsoup
@@ -421,10 +422,10 @@ private fun parseLineupSentence(row: Element): List<ScrapedArtist> =
         .find(row.textAt(".body-content").orEmpty())
         ?.groupValues
         ?.get(1)
-        ?.let(::splitSupportActs)
+        ?.let(::splitSupportParts)
         .orEmpty()
-        .filterNot(::isNonArtistName)
-        .map { ScrapedArtist(name = it, role = ArtistRole.HEADLINER) }
+        .dropping { isNonArtistName(it.text) }
+        .map { ScrapedArtist(name = it.text, role = ArtistRole.HEADLINER, featuredWithPrevious = it.featuredWithPrevious) }
 
 /**
  * The acts under a `Live:` or `DJs:` heading line in the row's prose, up to the next blank line. Each line
@@ -454,9 +455,9 @@ private fun parseLineupSections(
                 role
                     ?.let { sectionRole ->
                         splitOnEmoji(line)
-                            .flatMap { splitSupportActs(it.replace(TRAILING_BRACKET, "")) }
-                            .filterNot(::isNonArtistName)
-                            .map { ScrapedArtist(name = it, role = sectionRole) }
+                            .flatMap { splitSupportParts(it.replace(TRAILING_BRACKET, "")) }
+                            .dropping { isNonArtistName(it.text) }
+                            .map { ScrapedArtist(name = it.text, role = sectionRole, featuredWithPrevious = it.featuredWithPrevious) }
                     }.orEmpty()
             }
         }

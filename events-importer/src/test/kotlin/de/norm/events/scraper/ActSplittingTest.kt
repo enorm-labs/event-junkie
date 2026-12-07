@@ -10,6 +10,25 @@ import org.junit.jupiter.api.Test
 // Focused tests for ActSplitting — one test per behaviour.
 class ActSplittingTest {
     @Test
+    fun `splitSupportParts marks the guests of a lone act and of no act behind two`() {
+        val marks = { text: String -> splitSupportParts(text).map { it.text to it.featuredWithPrevious } }
+
+        marks("The Salsa Punk Orkestra / Bad Sound System feat. Fermin Muguruza") shouldContainExactly
+            listOf("The Salsa Punk Orkestra" to false, "Bad Sound System" to false, "Fermin Muguruza" to true)
+        marks("Kraftklub feat. Tokio Hotel & Casper") shouldContainExactly
+            listOf("Kraftklub" to false, "Tokio Hotel" to true, "Casper" to true)
+        marks("High On Fire & Gnome feat. Cleo").map { it.second } shouldContainExactly listOf(false, false, false)
+        splitSupportActs("Bad Sound System feat. Fermin Muguruza") shouldContainExactly listOf("Bad Sound System", "Fermin Muguruza")
+    }
+
+    @Test
+    fun `dropping clears the marks of a part whose partner was dropped`() {
+        val parts = listOf(SlotPart("TBA"), SlotPart("Berta", featuredWithPrevious = true), SlotPart("Cleo"), SlotPart("Dora", b2bWithPrevious = true))
+
+        parts.dropping { it.text == "TBA" } shouldContainExactly listOf(SlotPart("Berta"), SlotPart("Cleo"), SlotPart("Dora", b2bWithPrevious = true))
+    }
+
+    @Test
     fun `splitSupportActs drops a role label from each act, and keeps a band named after one`() {
         // Metropol prints its support line as `Support: THE BAXBYS` (#1678).
         splitSupportActs("Support: THE BAXBYS") shouldContainExactly listOf("THE BAXBYS")
