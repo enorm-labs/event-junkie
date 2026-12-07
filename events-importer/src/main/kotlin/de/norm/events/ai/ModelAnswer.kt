@@ -67,7 +67,7 @@ object ModelAnswer {
     private val JSON_LITERAL = Regex("""(?:true|false|null)\b""")
 
     /** Enough of the shape on each side to show an unescaped quote and the key it sits in. */
-    const val SHAPE_RADIUS = 30
+    private const val SHAPE_RADIUS = 30
 
     /** A quote shorter than this proves nothing, and a longer one is no quote but a copy. */
     val EVIDENCE_LENGTH = 3..500

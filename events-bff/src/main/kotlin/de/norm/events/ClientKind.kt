@@ -8,7 +8,7 @@ package de.norm.events
  * values few on a line that fires per request.
  */
 object ClientKind {
-    const val BROWSER = "browser"
+    private const val BROWSER = "browser"
     const val NONE = "none"
     private const val MAX_LENGTH = 40
 

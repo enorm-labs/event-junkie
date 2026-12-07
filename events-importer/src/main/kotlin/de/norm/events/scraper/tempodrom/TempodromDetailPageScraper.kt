@@ -130,7 +130,7 @@ class TempodromDetailPageScraper {
     }
 
     /** [event] marked `RELOCATED` when the page shows the "verlegt" badge; unchanged otherwise. */
-    fun addRelocation(
+    private fun addRelocation(
         event: ScrapedEvent,
         document: Document
     ): ScrapedEvent = if (document.selectFirst(RELOCATED_BADGE) != null) event.copy(status = EventStatus.RELOCATED.name) else event
@@ -179,7 +179,7 @@ class TempodromDetailPageScraper {
     }
 
     /** [event] carrying the Beschreibung as [ScrapedEvent.genreText], so its style words give genres while the text stays unstored (#5790). */
-    fun addGenreText(
+    private fun addGenreText(
         event: ScrapedEvent,
         document: Document
     ): ScrapedEvent = description(document)?.let { event.copy(genreText = it) } ?: event

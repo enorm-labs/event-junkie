@@ -167,7 +167,7 @@ class AccountMetrics(
 }
 
 /** The two account counts `bff.accounts.count` publishes. Active is a sign-in or a renewed session in the last 30 days. */
-enum class AccountState(
+private enum class AccountState(
     val tag: String
 ) {
     ALL("all"),
