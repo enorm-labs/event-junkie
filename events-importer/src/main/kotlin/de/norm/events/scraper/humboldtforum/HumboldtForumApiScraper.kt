@@ -32,6 +32,8 @@ import java.time.format.DateTimeFormatter
  * - **Every other item gives one row per `acf.times` entry**: `start` is `yyyyMMdd HH:mm`, `end` only `HH:mm`. An end before
  *   the start crosses midnight only before 06:00; a later one is a typing slip and is dropped.
  * - The children's series `Bilderbuchkino` and `Geschichtentheater` are named only through `partof`, an id of another item.
+ * - **`acf.subline` is the subtitle**, also where [actsOf] reads the bill from it. One that repeats the title is not stored
+ *   ([ScrapedEvent.storedSubtitle]).
  * - A concert's or a DJ night's acts come from `acf.subline` or the title ([actsOf]).
  * - **The price is `acf.planning.price`.** When that is blank, a date's `times[].info` and then the item's `acf.tickettext`
  *   stand in, but only when they price the entry ([isEntryPrice]). Both also hold booking prose with the office's contact.
@@ -97,6 +99,7 @@ class HumboldtForumApiScraper {
         val place = item.path("place_details")
         return ScrapedEvent(
             title = title,
+            subtitle = subline,
             description = excerpt,
             eventType = type.name,
             eventDate = LocalDate.MIN, // each row sets its own date
