@@ -24,7 +24,7 @@ export interface Block {
 }
 
 const HEADING = /^## (?=\S)/
-const BOLD = /(?<![\p{L}\p{N}*])\*\*([^\s*](?:[^\n]*?[^\s*])??)\*\*(?![\p{L}\p{N}*])/gu
+const BOLD = /(?<![\p{L}\p{N}*])\*\*([^\s*](?:(?:(?!\*\*)[^\n])*?[^\s*])??)\*\*(?![\p{L}\p{N}*])/gu
 const ITALIC = /(?<![\p{L}\p{N}_])_([^\s_](?:[^\n]*?[^\s_])??)_(?![\p{L}\p{N}_])/gu
 
 type Marks = Omit<Span, 'text'>

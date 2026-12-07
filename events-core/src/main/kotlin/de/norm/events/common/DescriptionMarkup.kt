@@ -6,6 +6,8 @@ package de.norm.events.common
  *
  * A marker pair counts only at a word edge and around text that does not start or end with a space or the marker
  * itself. So `file_name`, `2*3**4` and a `_____` rule are text, and [stripMarkup] leaves them alone.
+ *
+ * A bold span never holds a `**`, so `**_EPICA_**s … **größer**` is two stray markers and one span, not one span of a whole sentence (#6155).
  */
 object DescriptionMarkup {
     const val HEADING = "## "
@@ -13,12 +15,13 @@ object DescriptionMarkup {
     const val ITALIC = "_"
 
     internal val HEADING_LINE = Regex("""(?m)^## (?=\S)""")
-    internal val BOLD_SPAN = Regex("""(?<![\p{L}\p{N}*])\*\*([^\s*](?:[^\n]*?[^\s*])??)\*\*(?![\p{L}\p{N}*])""")
+    internal val BOLD_SPAN = Regex("""(?<![\p{L}\p{N}*])\*\*([^\s*](?:(?:(?!\*\*)[^\n])*?[^\s*])??)\*\*(?![\p{L}\p{N}*])""")
     internal val ITALIC_SPAN = Regex("""(?<![\p{L}\p{N}_])_([^\s_](?:[^\n]*?[^\s_])??)_(?![\p{L}\p{N}_])""")
 
     private val SPAN_GAP = Regex("""\h+""")
     private val STRAY_BOLD = Regex("""\*\*""")
     private val STRAY_ITALIC = Regex("""(?<![\p{L}\p{N}])_|_(?![\p{L}\p{N}])""")
+    private val GLUED_SUFFIX = Regex("""(?<=[\p{L}\p{N}])(_?\*\*_?)(\p{Ll}{1,3})(?![\p{L}\p{N}*_])""")
 
     /** Private-use characters that stand in for a span's markers while the stray ones are removed. */
     private const val BOLD_MASK = '\uE000'
@@ -59,6 +62,13 @@ object DescriptionMarkup {
         generateSequence(text) { previous -> previous.takeIf { strayMarkers(it) > 0 }?.let(::withoutStrayMarkersOnce) }
             .take(text.count { it == '*' || it == '_' } + 1)
             .last()
+
+    /**
+     * [text] with a short ending glued after a bold span moved inside it, so `**_EPICA_**s` reads `**_EPICAs_**` (#6155).
+     * German writes a name's genitive without an apostrophe, and a closing marker before a letter closes nothing.
+     * Only one to three lower-case letters move, so `**A**B**` and `2*3**4` stay as they are.
+     */
+    fun withGluedSuffixesInside(text: String): String = GLUED_SUFFIX.replace(text, "$2$1")
 
     private fun withoutStrayMarkersOnce(text: String): String =
         STRAY_ITALIC

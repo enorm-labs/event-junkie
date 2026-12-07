@@ -93,6 +93,24 @@ class DescriptionMarkupTest {
         DescriptionMarkup.withoutStrayMarkers("_**_") shouldBe ""
     }
 
+    // A genitive glued to a span (`**_EPICA_**s`) closed nothing, and the next span's end closed it instead (#6155).
+    @Test
+    fun `a bold span never holds a bold marker`() {
+        val reply = "dies **_EPICA_**s Gruppendynamik, das **größer als seine Teile**, ließen"
+        DescriptionMarkup.counts(reply) shouldBe DescriptionMarkup.Counts(headings = 0, bold = 1, italic = 1)
+        DescriptionMarkup.strayMarkers(reply) shouldBe 2
+        stripMarkup("**a **b** c**") shouldBe "**a b c**"
+    }
+
+    @Test
+    fun `moves a short ending glued after a span inside it`() {
+        DescriptionMarkup.withGluedSuffixesInside("dies **_EPICA_**s Gruppe, **größer**") shouldBe "dies **_EPICAs_** Gruppe, **größer**"
+        DescriptionMarkup.withGluedSuffixesInside("die **Band**s und **Epica**es") shouldBe "die **Bands** und **Epicaes**"
+        listOf("**A POSTCARD**A Live**", "2*3**4", "Tickets**neu**", "**a** b", "**Bandname**sehr lang", "file_name").forEach {
+            DescriptionMarkup.withGluedSuffixesInside(it) shouldBe it
+        }
+    }
+
     @Test
     fun `a null description stays null`() {
         stripMarkupOrNull(null) shouldBe null

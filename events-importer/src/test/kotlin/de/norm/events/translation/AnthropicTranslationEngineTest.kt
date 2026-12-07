@@ -175,6 +175,17 @@ class AnthropicTranslationEngineTest {
             }
         }
 
+    // #6155: Epica's German reply wrote `**_EPICA_**s`, and the paragraph after it was published bold.
+    @Test
+    @DisplayName("an answer with an ending glued after a span gets the ending inside the span")
+    fun `moves a glued ending inside its span`() =
+        runTest {
+            server.enqueue(textResponse("Zeigt **_EPICA_**s Kraft, **mehr als die Summe**."))
+            engine().translate(request().copy(text = "Shows **_EPICA_**’s power, **more than the sum**.")) shouldBe
+                TranslationResult.Translated("Zeigt **_EPICAs_** Kraft, **mehr als die Summe**.")
+            server.takeRequest()
+        }
+
     @Test
     @DisplayName("an answer that adds a stray marker to a source that has one is still rejected")
     fun `keeps refusing new strays when the source has its own`() =

@@ -35,6 +35,17 @@ describe('parseLine', () => {
     }
   })
 
+  // #6155: a genitive glued to a span closed nothing, and the next span's end turned the sentence bold.
+  it('never reads a bold span across another bold marker', () => {
+    expect(parseLine('dies **_EPICA_**s Kraft, **mehr**.')).toEqual([
+      plain('dies **'),
+      italic('EPICA'),
+      plain('**s Kraft, '),
+      bold('mehr'),
+      plain('.'),
+    ])
+  })
+
   it('keeps markup-looking text as text, never as HTML', () => {
     expect(parseLine('<script>alert(1)</script> **<b>x</b>**')).toEqual([
       plain('<script>alert(1)</script> '),
