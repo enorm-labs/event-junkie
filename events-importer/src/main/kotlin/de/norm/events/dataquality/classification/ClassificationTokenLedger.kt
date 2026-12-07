@@ -1,6 +1,7 @@
 package de.norm.events.dataquality.classification
 
 import de.norm.events.EVENTS_SCHEMA
+import de.norm.events.common.rethrowIfCancelled
 import io.github.oshai.kotlinlogging.KotlinLogging
 import io.micrometer.core.instrument.MeterRegistry
 import kotlinx.coroutines.reactor.awaitSingle
@@ -10,6 +11,7 @@ import org.springframework.boot.ApplicationArguments
 import org.springframework.boot.ApplicationRunner
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
 import org.springframework.data.r2dbc.core.R2dbcEntityTemplate
+import org.springframework.scheduling.annotation.Scheduled
 import org.springframework.stereotype.Component
 import java.time.Clock
 import java.time.LocalDate
@@ -20,7 +22,7 @@ import java.util.concurrent.atomic.AtomicLong
  *
  * A table, not Spring AI's `gen_ai.client.token.usage` meter: the meter starts at zero on every
  * restart, and translation's calls to the same model add to it. The gauge mirrors the stored total
- * and is set on every read and write, never by a query at scrape time.
+ * and is set on every read, every write and every [refreshGauge], never by a query at scrape time.
  */
 @Component
 @ConditionalOnProperty(name = ["app.data-quality.classification.enabled"], havingValue = "true")
@@ -79,6 +81,21 @@ class ClassificationTokenLedger(
             runBlocking { monthTotal() }
         } catch (e: Exception) {
             logger.warn(e) { "Could not read this month's classification tokens at start; the gauge reads zero until the next run" }
+        }
+    }
+
+    /**
+     * Re-reads the total on the metrics refresh interval, so the gauge drops to the new month's total
+     * minutes after midnight UTC on the 1st, not at the first run of the month (#5807).
+     */
+    @Scheduled(fixedDelayString = $$"${app.metrics.refresh-interval-ms:60000}")
+    @Suppress("TooGenericExceptionCaught", "SuspendFunSwallowedCancellation") // Intentional: a measurement must not fail the scheduler
+    suspend fun refreshGauge() {
+        try {
+            monthTotal()
+        } catch (e: Exception) {
+            rethrowIfCancelled()
+            logger.warn(e) { "Could not refresh this month's classification tokens; the gauge keeps its previous value" }
         }
     }
 
