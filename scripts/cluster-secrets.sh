@@ -29,7 +29,8 @@
 #
 # EJ_KUBE_CONTEXT names another context, such as event-junkie-<env>-next for the second pair of
 # #4128. EJ_SKIP_SECRETS lists `<namespace>/<name>` Secrets to leave out, which rebuild-node.sh
-# uses so the second pair records no deployment before the cutover.
+# uses so the second pair records no deployment before the cutover. EJ_ONLY_SECRETS lists the only
+# ones to handle, which o2-ingestion-token.sh uses for the two collector Secrets.
 #
 # Requires: kubectl with the context event-junkie-<env>, jq, security (macOS), base64,
 # and ~/.config/sops/age/event-junkie.txt.
@@ -104,11 +105,12 @@ spec() {
         echo "$ns openobserve-credentials ZO_S3_ACCESS_KEY kc:event-junkie-o2-access-key"
         echo "$ns openobserve-credentials ZO_S3_SECRET_KEY kc:event-junkie-o2-secret-key"
     done
-    # The deploy/*/apply.sh scripts read the header from flux-system. Each collector reads its own
-    # namespace's one-key copy (#5316), and needs a restart to see a new value.
+    # The deploy/*/apply.sh scripts read the root header from flux-system. Each collector reads its own
+    # namespace's one-key copy (#5316): an ingestion token that cannot search or administer, which
+    # scripts/o2-ingestion-token.sh creates (#5484).
     echo "flux-system openobserve-credentials O2_BASIC_AUTH_HEADER derived:o2-header"
     for ns in observability observability-agent; do
-        echo "$ns openobserve-collector-auth authorization derived:o2-header"
+        echo "$ns openobserve-collector-auth authorization derived:o2-collector"
     done
     echo "observability openobserve-smtp ZO_SMTP_PASSWORD kc:event-junkie-alerts-smtp-password"
     echo "event-junkie event-junkie-mail username kc:event-junkie-scaleway-project-id"
@@ -162,6 +164,14 @@ resolve() {
             pw="$(kc "event-junkie-$ENV-o2-root-password")"
             printf 'Basic %s' "$(printf '%s:%s' "$O2_ROOT_EMAIL" "$pw" | b64)" | b64
             ;;
+        derived:o2-collector)
+            kc_exists "$CTX-o2-ingestion-token" || {
+                echo "$CTX-o2-ingestion-token" >&2
+                return 1
+            }
+            # The item holds <token name>:<token>, the Basic credential as it stands.
+            printf 'Basic %s' "$(kc "$CTX-o2-ingestion-token" | b64)" | b64
+            ;;
         *) die "unknown source '$source'" ;;
     esac
 }
@@ -177,7 +187,8 @@ cleanup() {
 }
 trap cleanup EXIT
 SPEC="$WORK/spec"
-spec | awk -v skip=" ${EJ_SKIP_SECRETS:-} " 'index(skip, " " $1 "/" $2 " ") == 0' >"$SPEC"
+spec | awk -v skip=" ${EJ_SKIP_SECRETS:-} " -v only=" ${EJ_ONLY_SECRETS:-} " \
+    'index(skip, " " $1 "/" $2 " ") == 0 && (only == "  " || index(only, " " $1 "/" $2 " ") > 0)' >"$SPEC"
 
 # A rotation narrows the spec to its one Secret, so the write below applies nothing else.
 if [ -n "$ROTATE" ]; then

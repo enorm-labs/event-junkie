@@ -708,7 +708,7 @@ The production rebuild in #4125 met each of these. Read them before the first co
 **After the apply, one command runs the steps below and checks each one:**
 
 ```sh
-scripts/rebuild-node.sh production                 # boot access database secrets backups flux ready alerts verify
+scripts/rebuild-node.sh production                 # boot access database secrets backups flux ready o2token alerts verify
 scripts/rebuild-node.sh production --from flux     # again from one step; every step is safe to repeat
 ```
 
@@ -723,11 +723,14 @@ The list stays as the explanation of each step:
    for that file name.
 6. Set the `metrics` and `bff` passwords to the values in git with `ALTER ROLE`. The roles survive on the volume.
 7. Run `kubectl create namespace flux-system`, then `scripts/cluster-secrets.sh <env>`. It creates the other namespaces and the hand-made
-   objects, and `--check` confirms them.
+   objects, and `--check` confirms them. The script leaves out the two `openobserve-collector-auth` Secrets, with `EJ_SKIP_SECRETS`. Their token
+   belongs to the old OpenObserve.
 8. Do not run `flux bootstrap`. The repository holds the cluster's `flux-system` already. Create the `flux-system` Secret with `flux create secret git`.
    Replace the cluster's deploy key with `gh repo deploy-key`. Then run `kubectl apply -k deploy/clusters/<env>/flux-system`. Nothing pushes to `main`,
    so the ruleset stays on.
-9. Push the alerts and the dashboards with `EJ_NODE`, as below.
+9. When every HelmRelease is ready, run `scripts/o2-ingestion-token.sh <env>`. OpenObserve generates the collectors' token, so it can exist only now.
+   Until then the collectors stay in `CreateContainerConfigError`.
+10. Push the alerts and the dashboards with `EJ_NODE`, as below.
 
 **Do not define a `k()` helper where `k` is an alias.** zsh expands the alias first. The function then gets the wrong name.
 
@@ -780,7 +783,7 @@ infra/apply.sh staging -var 'next_pair={k3s_server_type="cx33"}'                
 **Then build the new cluster while the running one serves:**
 
 ```sh
-scripts/rebuild-node.sh production --next          # boot tls access secrets flux ready verify tunnel
+scripts/rebuild-node.sh production --next          # boot tls access secrets flux ready o2token verify tunnel
 ```
 
 1. **It needs the running tunnel up.** The boot check and the new node's WireGuard key go through `ops@10.10.0.1` over the private network, so

@@ -375,11 +375,11 @@ The full inventory is [SECRETS.md](SECRETS.md). Two operational traps belong her
 **`openobserve-credentials` exists twice, in `flux-system` and `observability`**, with the same contents. `valuesFrom` resolves in the HelmRelease's namespace.
 The chart's `existingRootUserSecret` reads from the release's target namespace instead. Reaching for the wrong copy produces a flat 401 that reads like a wrong password.
 
-**The collector's header is derived, and goes stale silently.** The collectors send a `Basic` header, not a user and a password. They read it at start from
-`openobserve-collector-auth` in their own namespace. Rotate the root password without running `scripts/cluster-secrets.sh <env>` again, and the collector
-keeps posting with the old header while OpenObserve refuses. That looks like an ingestion outage, not a credential problem. The password itself lives in
-OpenObserve's database, so a rotation starts there. [SECRETS.md § Rotating the OpenObserve root password](SECRETS.md#rotating-the-openobserve-root-password)
-has the procedure.
+**The collectors ingest with a token, not with the root login.** They read a `Basic` header at start from `openobserve-collector-auth` in their own
+namespace. It holds an ingestion token (`o2oi_…`), which can post to the OTLP routes and nothing else (#5484). A root rotation does not touch it, and the
+collectors keep running. OpenObserve generates the token, so a new OpenObserve has none: an empty metadata DB makes the collectors' token invalid, and
+they post into `401`s. `scripts/o2-ingestion-token.sh <env>` creates a token and switches them.
+[SECRETS.md § openobserve-collector-auth](SECRETS.md#openobserve-collector-auth--the-collectors-ingestion-token) has the procedure.
 
 **The `record-only` alert destination stores the header too.** `deploy/alerts/apply.sh` writes the root header into the destination, and a restart does not
 change it. After a rotation, OpenObserve refuses the POST that writes a firing to `alert_history`. Run `apply.sh` for the cluster again after each rotation.
@@ -448,8 +448,8 @@ kubectl --context event-junkie-staging top pod -n observability
 | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Release failed, never started          | `openobserve-credentials` missing or malformed. Intended shape — a missing credential should stop the deploy, not produce a server nobody can log into |
 | `MemoryTableOverflowError`, 503s       | Stream count. **Not** the memory limit — see above                                                                                                     |
-| Collector 401s, OpenObserve fine       | Header not re-derived after a password change, or the collectors not restarted after it                                                                |
-| Collector `CreateContainerConfigError` | `openobserve-collector-auth` missing in that namespace. `scripts/cluster-secrets.sh <env>` writes it                                                   |
+| Collector 401s, OpenObserve fine       | The token is disabled, or this OpenObserve never created it (an emptied PVC). `scripts/o2-ingestion-token.sh <env> --dry-run` says which               |
+| Collector `CreateContainerConfigError` | `openobserve-collector-auth` missing in that namespace. `scripts/o2-ingestion-token.sh <env>` writes it                                                |
 | Console empty after a rebuild          | Expected. Metadata is on the PVC; re-import the dashboards                                                                                             |
 | Panels empty, no errors                | Either no data yet, or the query. `apply.sh --check` distinguishes them                                                                                |
 | Ingestion stopped, no errors anywhere  | Check the bucket. Objects written per data-hour tell you whether it is behind or refusing                                                              |

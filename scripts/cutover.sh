@@ -45,6 +45,7 @@ die() {
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 CLUSTER_ACCESS="${EJ_CLUSTER_ACCESS:-$REPO/scripts/cluster-access.sh}"
 REBUILD_NODE="${EJ_REBUILD_NODE:-$REPO/scripts/rebuild-node.sh}"
+O2_TOKEN="${EJ_O2_TOKEN:-$REPO/scripts/o2-ingestion-token.sh}"
 SSH_KEY="${EJ_SSH_KEY:-$HOME/.ssh/id_ed25519_hetzner}"
 WG_DIR="${EJ_WG_DIR:-$HOME/.wireguard}"
 API="${EJ_HCLOUD_API:-https://api.hetzner.cloud/v1}"
@@ -348,6 +349,8 @@ step_logs() {
     kn rollout status "statefulset/$O2_STS" -n observability --timeout=10m >/dev/null ||
         die "OpenObserve does not start on $NEXT_CTX: kubectl --context $NEXT_CTX -n observability get pods"
     log "OpenObserve on $NEXT_CTX writes under $new from an empty PVC; the old cluster keeps $old until it stops"
+    # The empty metadata DB lost the collectors' token (#5484).
+    EJ_KUBE_CONTEXT="$NEXT_CTX" EJ_O2_PORT=35080 EJ_SKIP_SECRETS="flux-system/github-dispatch" "$O2_TOKEN" "$ENV"
     tunnel_to "$ENV"
     log "next: git pull, then scripts/cutover.sh $ENV cutover"
 }

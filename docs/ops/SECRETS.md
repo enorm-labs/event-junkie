@@ -22,25 +22,25 @@ flux --context event-junkie-staging get helmreleases -A       # a missing creden
 
 ## The seventeen objects, and where each comes from
 
-| Secret                       | Namespace                                         | Holds                                                  | Created at                                                     |
-| ---------------------------- | ------------------------------------------------- | ------------------------------------------------------ | -------------------------------------------------------------- |
-| `events-db`                  | `event-junkie`                                    | the `events` role's password                           | [CLUSTER_BOOTSTRAP.md](CLUSTER_BOOTSTRAP.md) §8                |
-| `hetzner`                    | `cert-manager`                                    | an hcloud API token, **read+write** — staging only     | §8                                                             |
-| `openobserve-credentials`    | `flux-system` **and** `observability` — see below | the root login and an `-o2` S3 keypair                 | [SECRETS.md](SECRETS.md) §openobserve-credentials              |
-| `openobserve-collector-auth` | `observability` **and** `observability-agent`     | the root login as a `Basic` header, for the collectors | §openobserve-credentials, below                                |
-| `github-dispatch`            | `flux-system`                                     | a fine-grained PAT, **`contents: write`** on one repo  | [CLUSTER_BOOTSTRAP.md](CLUSTER_BOOTSTRAP.md) §8 — **after** §9 |
-| `postgres-exporter`          | `observability`                                   | the `metrics` role's DSN                               | git, encrypted — §postgres-exporter, below                     |
-| `event-junkie-anthropic`     | `event-junkie`                                    | the Claude API key for every Anthropic caller          | §event-junkie-anthropic, below                                 |
-| `event-junkie-discogs`       | `event-junkie`                                    | the Discogs application's consumer key and secret      | §event-junkie-discogs, below                                   |
-| `event-junkie-instagram`     | `event-junkie`                                    | the Meta Page token for the Instagram drafts           | §event-junkie-instagram, below                                 |
-| `sops-age`                   | `flux-system`                                     | the age key that decrypts the three database Secrets   | §3, below                                                      |
-| `event-junkie-images`        | `event-junkie`                                    | an S3 keypair for the cached image bucket **only**     | §event-junkie-images, below                                    |
-| `event-junkie-imgproxy`      | `event-junkie`                                    | the key and salt that sign imgproxy URLs               | §event-junkie-imgproxy, below                                  |
-| `openobserve-smtp`           | `observability`                                   | the `alerts@` mailbox password, for the alert mail     | §openobserve-smtp, below                                       |
-| `event-junkie-mail`          | `event-junkie`                                    | the Scaleway TEM login the BFF sends mail with         | §event-junkie-mail, below                                      |
-| `events-bff-db`              | `event-junkie`                                    | the `bff` role's password, the BFF's own login         | git, encrypted — §events-bff-db, below                         |
-| `event-junkie-push`          | `event-junkie`                                    | the VAPID key pair the BFF signs Web Push with         | §event-junkie-push, below                                      |
-| `event-junkie-mail-quota`    | `event-junkie`                                    | the read-only Scaleway key — production only           | §event-junkie-mail-quota, below                                |
+| Secret                       | Namespace                                         | Holds                                                      | Created at                                                     |
+| ---------------------------- | ------------------------------------------------- | ---------------------------------------------------------- | -------------------------------------------------------------- |
+| `events-db`                  | `event-junkie`                                    | the `events` role's password                               | [CLUSTER_BOOTSTRAP.md](CLUSTER_BOOTSTRAP.md) §8                |
+| `hetzner`                    | `cert-manager`                                    | an hcloud API token, **read+write** — staging only         | §8                                                             |
+| `openobserve-credentials`    | `flux-system` **and** `observability` — see below | the root login and an `-o2` S3 keypair                     | [SECRETS.md](SECRETS.md) §openobserve-credentials              |
+| `openobserve-collector-auth` | `observability` **and** `observability-agent`     | an ingestion token as a `Basic` header, for the collectors | §openobserve-collector-auth, below — after OpenObserve runs    |
+| `github-dispatch`            | `flux-system`                                     | a fine-grained PAT, **`contents: write`** on one repo      | [CLUSTER_BOOTSTRAP.md](CLUSTER_BOOTSTRAP.md) §8 — **after** §9 |
+| `postgres-exporter`          | `observability`                                   | the `metrics` role's DSN                                   | git, encrypted — §postgres-exporter, below                     |
+| `event-junkie-anthropic`     | `event-junkie`                                    | the Claude API key for every Anthropic caller              | §event-junkie-anthropic, below                                 |
+| `event-junkie-discogs`       | `event-junkie`                                    | the Discogs application's consumer key and secret          | §event-junkie-discogs, below                                   |
+| `event-junkie-instagram`     | `event-junkie`                                    | the Meta Page token for the Instagram drafts               | §event-junkie-instagram, below                                 |
+| `sops-age`                   | `flux-system`                                     | the age key that decrypts the three database Secrets       | §3, below                                                      |
+| `event-junkie-images`        | `event-junkie`                                    | an S3 keypair for the cached image bucket **only**         | §event-junkie-images, below                                    |
+| `event-junkie-imgproxy`      | `event-junkie`                                    | the key and salt that sign imgproxy URLs                   | §event-junkie-imgproxy, below                                  |
+| `openobserve-smtp`           | `observability`                                   | the `alerts@` mailbox password, for the alert mail         | §openobserve-smtp, below                                       |
+| `event-junkie-mail`          | `event-junkie`                                    | the Scaleway TEM login the BFF sends mail with             | §event-junkie-mail, below                                      |
+| `events-bff-db`              | `event-junkie`                                    | the `bff` role's password, the BFF's own login             | git, encrypted — §events-bff-db, below                         |
+| `event-junkie-push`          | `event-junkie`                                    | the VAPID key pair the BFF signs Web Push with             | §event-junkie-push, below                                      |
+| `event-junkie-mail-quota`    | `event-junkie`                                    | the read-only Scaleway key — production only               | §event-junkie-mail-quota, below                                |
 
 **`scripts/cluster-secrets.sh` carries the same list, with the Keychain item behind each key.** The sections below say why each Secret exists and how to make
 its value. A rebuild runs the script, not the commands below. Add a Secret to the table and to the script in the same change.
@@ -50,7 +50,7 @@ four, which is exactly the failure mode a summary exists to prevent. Add a row h
 
 **Every one of these is per cluster.** The table lists seventeen objects, not seventeen values. Staging and production each hold their own copy. Two of them hold
 _different_ values on purpose: `github-dispatch`, so revoking one does not take both clusters down, and `openobserve-credentials`, since
-[#880](https://github.com/enorm-labs/event-junkie/issues/880). `openobserve-collector-auth` follows it, because the script derives it from that root password.
+[#880](https://github.com/enorm-labs/event-junkie/issues/880). `openobserve-collector-auth` differs too, because each OpenObserve generates its own ingestion token.
 
 **Only `github-dispatch` cannot be regenerated.** `hetzner` is the Keychain's `HCLOUD_TOKEN`, `sops-age` is `~/.config/sops/age/event-junkie.txt`, and
 `postgres-exporter` is an `ALTER ROLE` away. OpenObserve's root password can be brand new, because its PVC is `local-path` on the node's disk. The metadata DB
@@ -149,7 +149,7 @@ secret.
 | `github-dispatch`            | Triggering `repository_dispatch` workflows on `main`. **Stronger than `hetzner` and `events-db`** — see below             | **No** — see below                          |
 | `hetzner`                    | **Read+write control of the Hetzner account** — servers, volumes, firewalls, the lot                                      | **Recommend not**                           |
 | `openobserve-credentials`    | Admin login to every log and metric, **and** Object Storage keys reaching all three buckets                               | **No** — see below                          |
-| `openobserve-collector-auth` | Admin login to every log and metric. The same root login as above, without the S3 keys                                    | **No** — as `openobserve-credentials`       |
+| `openobserve-collector-auth` | Writing logs and metrics into any stream. No search, no read, no administration (#5484)                                   | **No** — it can fill or pollute the streams |
 | `event-junkie-anthropic`     | Someone else spends against one Anthropic workspace, up to its cap. No data of ours, no infrastructure                    | **No** — see below                          |
 | `event-junkie-discogs`       | Someone else searches Discogs as our application, at 60 requests a minute. No data of ours, no infrastructure             | **No** — as the Anthropic key               |
 | `event-junkie-instagram`     | Someone else reads public business accounts as our Meta app, against its rate limit. No data of ours, no write permission | **No** — as the Anthropic key               |
@@ -232,11 +232,20 @@ kubectl --context event-junkie-staging create secret generic openobserve-credent
   --from-literal=ZO_S3_SECRET_KEY=<the -o2 secret key>
 ```
 
-**The root login as an HTTP header, in three places.** The collectors and the `deploy/*/apply.sh` scripts send
-`Basic <base64 of email:password>`, not a user and a password. `scripts/cluster-secrets.sh` derives the header from the root password. There is nothing
-extra to store in the password manager. It writes the header to three places:
+**The root login as an HTTP header, for the `apply.sh` scripts only.** The `deploy/*/apply.sh` scripts send `Basic <base64 of email:password>`, not a
+user and a password. `scripts/cluster-secrets.sh` derives the header from the root password and writes it to `O2_BASIC_AUTH_HEADER`, a fifth key in the
+`flux-system` copy of `openobserve-credentials`. There is nothing extra to store in the password manager.
 
-- `O2_BASIC_AUTH_HEADER`, a fifth key in the `flux-system` copy of `openobserve-credentials`. The `apply.sh` scripts read it.
+**Rotate the root password, and that header goes stale silently.** The next `apply.sh` run is refused. [§Rotating the OpenObserve root
+password](#rotating-the-openobserve-root-password) has the procedure.
+
+### `openobserve-collector-auth` — the collectors' ingestion token
+
+**The collectors do not use the root login.** They send an ingestion token (`o2oi_…`) as `Basic <base64 of name:token>` (#5484). The token can post to the
+OTLP ingest routes. It cannot search, read a log, or change a user or a stream. OpenObserve answers `401` to it on every other route.
+
+`scripts/cluster-secrets.sh` writes it to two places:
+
 - `openobserve-collector-auth`, key `authorization`, in `observability` for the gateway.
 - The same Secret in `observability-agent` for the agent DaemonSet. A `secretKeyRef` reads only from the pod's own namespace.
 
@@ -244,9 +253,32 @@ extra to store in the password manager. It writes the header to three places:
 rendered `OpenTelemetryCollector` resources or in the Helm release. **The Secret must exist before the collector starts.** If it does not, the pod stays in
 `CreateContainerConfigError`, and no log or metric reaches OpenObserve.
 
-**Rotate the root password, and all three copies go stale silently.** The collector keeps posting with the old header, and OpenObserve starts refusing. That
-looks like an ingestion outage, not a credential problem. [§Rotating the OpenObserve root password](#rotating-the-openobserve-root-password) has the
-procedure.
+**OpenObserve generates the token, so nothing can create it in advance.** It lives in OpenObserve's metadata DB, on the node's disk. The Keychain item
+`<kube context>-o2-ingestion-token` holds a copy as `<name>:<token>`, for example `event-junkie-staging-o2-ingestion-token`. Each cluster has its own
+token. One script creates it, switches the collectors and checks them:
+
+```sh
+scripts/o2-ingestion-token.sh staging --dry-run   # the forward, the root login, and whether the Keychain token is enabled
+scripts/o2-ingestion-token.sh staging             # keeps a token that still works, or creates one; then the Secrets, new collector pods, the checks
+scripts/o2-ingestion-token.sh staging --rotate    # a new token, then the old one disabled
+```
+
+The checks: new collector pods are Ready, their logs show no `Unauthorized`, and rows arrive in `default`. If a check after the switch fails, look at the
+collector logs first:
+`kubectl --context event-junkie-<env> -n observability logs statefulset/o2c-openobserve-collector-gateway-collector | grep -i unauthorized`.
+
+**OpenObserve 1.1.2 cannot delete or rotate a token.** It can only create, list, enable and disable one. So `--rotate` creates a token with a new name,
+`collectors-<UTC minute>`, and disables the old one after the checks pass. A disabled token stays in the list. Disable a token by hand in IAM > Ingestion
+Tokens.
+
+**A rebuild starts an empty OpenObserve, and the Keychain token is then invalid.** `scripts/rebuild-node.sh` leaves the two collector Secrets out of its
+`secrets` step and runs the script in its `o2token` step, after `ready`. Until then the collectors stay in `CreateContainerConfigError`.
+
+**The second pair of `rebuild-node.sh --next` has its own Keychain item**, `event-junkie-<env>-next-o2-ingestion-token`. So the running cluster's copy
+stays correct until the cutover. `cutover.sh prepare` empties the new OpenObserve, and then creates a token again. After the cutover, `follow-up` runs
+`rebuild-node.sh` in place, which creates the token under `event-junkie-<env>-o2-ingestion-token`. The `-next` item is then stale, and you can delete it.
+
+**Rotating the root password does not touch the token.** The collectors keep running through it.
 
 **`-n flux-system`, and then again in `observability`.** `valuesFrom` resolves Secrets in the HelmRelease's own namespace, which is `flux-system` like every
 other release here. The chart's `existingRootUserSecret` reads from the release's _target_ namespace instead. **So this Secret has to exist in both**: the same
@@ -685,13 +717,14 @@ scripts/rotate-o2-root.sh staging
 ```
 
 It changes the password through the API, and continues only when the new password logs in and the old one does not. Then it writes the Keychain, runs
-`scripts/cluster-secrets.sh`, restarts OpenObserve and both collectors, and checks the logs and the rows. Last, it runs `deploy/alerts/apply.sh` and
+`scripts/cluster-secrets.sh`, and restarts OpenObserve. The collectors keep running, because they use their own token. It checks that they are the same
+pods and Ready, that their logs show no `Unauthorized` since the restart, and that rows arrive. Last, it runs `deploy/alerts/apply.sh` and
 `--diff` for the cluster, because the `record-only` alert destination stores the root header. If it stops after the change, it prints the commands that
 finish the job. At the end it prints the line that copies the password to the password manager. The run takes about 3 minutes.
 
 **The steps below are the same procedure by hand**, for when the script cannot run. It takes about 15 minutes per cluster.
 
-**From step 1 to step 4, OpenObserve refuses the collectors.** Do the steps without a break. Logs from that gap can be lost.
+**From step 3 to step 4, the `flux-system` header is stale.** Do not run an `apply.sh` script in that gap. The collectors are not affected.
 
 1. Open the forward: `scripts/ej.sh up <env>`. OpenObserve is on port `5080` for staging and `25080` for production.
 
@@ -719,20 +752,18 @@ finish the job. At the end it prints the line that copies the password to the pa
 
     If `change` is not `200`, stop. The old password is still the valid one.
 
-4. Write the four Secret copies and the header, then restart OpenObserve and both collectors. A running pod keeps the old value:
+4. Write the two Secret copies and the header, then restart OpenObserve. A running pod keeps the old value:
 
     ```sh
     scripts/cluster-secrets.sh "$ENV" && scripts/cluster-secrets.sh "$ENV" --check
     kubectl --context "event-junkie-$ENV" -n observability rollout restart statefulset/openobserve-openobserve-standalone
     kubectl --context "event-junkie-$ENV" -n observability rollout status statefulset/openobserve-openobserve-standalone --timeout=5m
-    kubectl --context "event-junkie-$ENV" -n observability delete pod -l app.kubernetes.io/managed-by=opentelemetry-operator
-    kubectl --context "event-junkie-$ENV" -n observability-agent delete pod -l app.kubernetes.io/managed-by=opentelemetry-operator
     ```
 
-5. Check it. The collector logs show no `401`, and rows arrive again:
+5. Check it. The collector logs show no `401` since the restart, and rows arrive again:
 
     ```sh
-    kubectl --context "event-junkie-$ENV" -n observability logs statefulset/o2c-openobserve-collector-gateway-collector | grep -c -i unauthorized
+    kubectl --context "event-junkie-$ENV" -n observability logs statefulset/o2c-openobserve-collector-gateway-collector --since=10m | grep -c -i unauthorized
     scripts/o2-query.sh "$ENV" sql 'SELECT count(*) AS n, max(_timestamp) AS last FROM "default"' --hours 1
     ```
 

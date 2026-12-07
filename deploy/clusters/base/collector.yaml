@@ -121,11 +121,12 @@ spec:
     # on `opentelemetry.io/v1alpha1`, which a later operator stops serving and the upgrade then fails.
     autoinstrumentation:
       enabled: false
-    # **The root login's `Basic` header, read by the collector at start from `OO_AUTH`** (#5316). In
-    # `spec.values` it would be in a public repository (#598); through `valuesFrom` it was in the
-    # rendered `OpenTelemetryCollector` and the Helm release Secret. `extraEnv` below brings it from
-    # `openobserve-collector-auth`, which `scripts/cluster-secrets.sh` writes. Helm passes `${env:…}`
-    # through as text, and no Flux `postBuild` substitutes it.
+    # **An ingestion token's `Basic` header, read by the collector at start from `OO_AUTH`** (#5316,
+    # #5484): it can ingest, not search or administer. In `spec.values` it would be in a public
+    # repository (#598); through `valuesFrom` it was in the rendered `OpenTelemetryCollector` and the
+    # Helm release Secret. `extraEnv` below brings it from `openobserve-collector-auth`, which
+    # `scripts/o2-ingestion-token.sh` writes. Helm passes `${env:…}` through as text, and no Flux
+    # `postBuild` substitutes it.
     exporters:
       otlphttp/openobserve:
         # In-cluster, plain HTTP over the pod network; the ingress does not route OpenObserve, deliberately.

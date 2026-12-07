@@ -5,8 +5,8 @@
 # Usage:
 #   scripts/rebuild-node.sh <staging|production> [--next] [--from <step>]
 #
-#   in place   boot access database secrets backups flux ready alerts verify
-#   --next     boot tls access secrets flux ready verify tunnel
+#   in place   boot access database secrets backups flux ready o2token alerts verify
+#   --next     boot tls access secrets flux ready o2token verify tunnel
 #   --from     start at that step; every step is safe to run again, so a rerun from the top also works
 #
 # In place it follows a `-replace` of the nodes. With `--next` it builds the second pair of #4128
@@ -44,6 +44,7 @@ die() {
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 CLUSTER_ACCESS="${EJ_CLUSTER_ACCESS:-$REPO/scripts/cluster-access.sh}"
 CLUSTER_SECRETS="${EJ_CLUSTER_SECRETS:-$REPO/scripts/cluster-secrets.sh}"
+O2_TOKEN="${EJ_O2_TOKEN:-$REPO/scripts/o2-ingestion-token.sh}"
 ALERTS_APPLY="${EJ_ALERTS_APPLY:-$REPO/deploy/alerts/apply.sh}"
 DASHBOARDS_APPLY="${EJ_DASHBOARDS_APPLY:-$REPO/deploy/dashboards/apply.sh}"
 SSH_KEY="${EJ_SSH_KEY:-$HOME/.ssh/id_ed25519_hetzner}"
@@ -89,11 +90,11 @@ while [ $# -gt 0 ]; do
 done
 
 if [ "$NEXT" = 1 ]; then
-    STEPS="boot tls access secrets flux ready verify tunnel"
+    STEPS="boot tls access secrets flux ready o2token verify tunnel"
     CTX="event-junkie-$ENV-next"
     NEXT_KNOWN_HOSTS="$HOME/.ssh/known_hosts.$ENV-next"
 else
-    STEPS="boot access database secrets backups flux ready alerts verify"
+    STEPS="boot access database secrets backups flux ready o2token alerts verify"
     CTX="event-junkie-$ENV"
 fi
 if [ -n "$FROM" ] && [[ " $STEPS " != *" $FROM "* ]]; then
@@ -253,8 +254,9 @@ step_database() {
 
 step_secrets() {
     k create namespace flux-system --dry-run=client -o yaml | k apply -f - >/dev/null
-    local skip=""
-    [ "$NEXT" = 0 ] || skip="flux-system/github-dispatch"
+    # The Keychain token belongs to the old OpenObserve; `o2token` writes the new one after `ready`.
+    local skip="observability/openobserve-collector-auth observability-agent/openobserve-collector-auth"
+    [ "$NEXT" = 0 ] || skip="$skip flux-system/github-dispatch"
     EJ_KUBE_CONTEXT="$CTX" EJ_SKIP_SECRETS="$skip" "$CLUSTER_SECRETS" "$ENV"
     EJ_KUBE_CONTEXT="$CTX" EJ_SKIP_SECRETS="$skip" "$CLUSTER_SECRETS" "$ENV" --check
 }
@@ -346,6 +348,14 @@ step_ready() {
             die "$hr is not ready: flux --context $CTX get helmreleases -A"
         log "$hr: ready"
     done
+}
+
+# OpenObserve generates the collectors' token, so it exists only once OpenObserve runs (#5484).
+# The script writes Secrets through cluster-secrets.sh, so it gets the same skip as `secrets`.
+step_o2token() {
+    local skip=""
+    [ "$NEXT" = 0 ] || skip="flux-system/github-dispatch"
+    EJ_KUBE_CONTEXT="$CTX" EJ_O2_PORT=35080 EJ_SKIP_SECRETS="$skip" "$O2_TOKEN" "$ENV"
 }
 
 step_alerts() {

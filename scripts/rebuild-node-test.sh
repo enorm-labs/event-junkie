@@ -28,7 +28,7 @@ export FAKE="$WORK" HOME="$WORK/home"
 mkdir -p "$BIN" "$HOME/.wireguard" "$WORK/run"
 export PATH="$BIN:$PATH" EJ_WG_RUN_DIR="$WORK/run" EJ_WG_DIR="$HOME/.wireguard" EJ_BOOT_TRIES=2 EJ_BOOT_SLEEP=0 \
     EJ_CLUSTER_ACCESS="$BIN/cluster-access" EJ_CLUSTER_SECRETS="$BIN/cluster-secrets" \
-    EJ_ALERTS_APPLY="$BIN/alerts-apply" EJ_DASHBOARDS_APPLY="$BIN/dashboards-apply" EJ_AGE_KEY="$WORK/age.txt"
+    EJ_ALERTS_APPLY="$BIN/alerts-apply" EJ_DASHBOARDS_APPLY="$BIN/dashboards-apply" EJ_O2_TOKEN="$BIN/o2-token" EJ_AGE_KEY="$WORK/age.txt"
 printf '[Interface]\nPrivateKey = X=\n[Peer]\nPublicKey  = S=\nEndpoint   = 203.0.113.10:51820\n' >"$HOME/.wireguard/production.conf"
 printf '[Interface]\nPrivateKey = X=\n[Peer]\nPublicKey  = S=\nEndpoint   = 203.0.113.30:51820\n' >"$HOME/.wireguard/staging.conf"
 
@@ -108,6 +108,10 @@ EOF
 for tool in curl wg-quick cluster-access dashboards-apply; do
     printf '#!/usr/bin/env bash\nrecord %s "$@"\n' "$tool" >"$BIN/$tool"
 done
+cat >"$BIN/o2-token" <<'EOF'
+#!/usr/bin/env bash
+record o2-token "$@" "ctx=$EJ_KUBE_CONTEXT" "port=$EJ_O2_PORT" "skip=$EJ_SKIP_SECRETS"
+EOF
 cat >"$BIN/cluster-secrets" <<'EOF'
 #!/usr/bin/env bash
 record cluster-secrets "$@" "ctx=$EJ_KUBE_CONTEXT" "skip=$EJ_SKIP_SECRETS"
@@ -146,10 +150,11 @@ EJ_NEXT_PAIR_JSON="$NEXT_JSON" run "next" 0 production --next
 has next "-J ops@10.10.0.1 ops@10.0.1.11"
 has next "-J ops@10.10.0.1 ops@10.0.1.21"
 has next "cluster-access production --next --endpoint 203.0.113.20 --merge --db-node 10.0.1.21 --server-key NEXTSERVERKEY="
-has next "cluster-secrets production ctx=event-junkie-production-next skip=flux-system/github-dispatch"
-has next "cluster-secrets production --check ctx=event-junkie-production-next skip=flux-system/github-dispatch"
+has next "cluster-secrets production ctx=event-junkie-production-next skip=observability/openobserve-collector-auth observability-agent/openobserve-collector-auth flux-system/github-dispatch"
+has next "cluster-secrets production --check ctx=event-junkie-production-next skip=observability/openobserve-collector-auth observability-agent/openobserve-collector-auth flux-system/github-dispatch"
 has next "kubectl --context event-junkie-production get secret event-junkie-tls -n event-junkie -o json --ignore-not-found"
 has next "tls-applied event-junkie-production-next"
+has next "o2-token production ctx=event-junkie-production-next port=35080 skip=flux-system/github-dispatch"
 has next "--title flux-system-main-flux-system-./deploy/clusters/production (next)"
 lacks next "ALTER ROLE"
 lacks next "walg"
@@ -177,7 +182,10 @@ run "in place" 0 production
 has "in place" "-o StrictHostKeyChecking=accept-new ops@203.0.113.10"
 has "in place" "-J ops@203.0.113.10 ops@10.0.1.21"
 has "in place" "cluster-access production --merge"
-has "in place" "cluster-secrets production ctx=event-junkie-production skip="
+has "in place" "cluster-secrets production ctx=event-junkie-production skip=observability/openobserve-collector-auth observability-agent/openobserve-collector-auth"
+has "in place" "o2-token production ctx=event-junkie-production port=35080"
+[ "$(line_of "condition=Ready helmrelease")" -lt "$(line_of o2-token)" ] && [ "$(line_of o2-token)" -lt "$(line_of alerts-apply)" ] ||
+    fail "in place: o2-token does not run between ready and alerts"
 has "in place" "gh api -X DELETE repos/enorm-labs/event-junkie/keys/11"
 lacks "in place" "keys/12"
 has "in place" "alerts-apply"

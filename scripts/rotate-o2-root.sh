@@ -8,8 +8,9 @@
 #
 # The password lives in OpenObserve's own database. The Secret creates the root user at first boot
 # only, so the change starts at the API: PUT the new password, then require the new one to answer 200
-# and the old one 401. Only then the Keychain, `cluster-secrets.sh` for the four Secret copies and the
-# header, and a restart of OpenObserve and both collectors, which read the values at start. Last,
+# and the old one 401. Only then the Keychain, `cluster-secrets.sh` for the two Secret copies and the
+# header, and a restart of OpenObserve. The collectors ingest with their own token (#5484), so they
+# keep running, and the check requires the same pods, Ready, with no Unauthorized since. Last,
 # `deploy/alerts/apply.sh` for this cluster: the `record-only` alert destination stores the root
 # header itself, so no restart reaches it (#5425).
 # SECRETS.md § Rotating the OpenObserve root password has the same steps by hand.
@@ -80,6 +81,8 @@ WORK="$(mktemp -d)"
 FORWARD=""
 # What a stop leaves behind, set as the run passes each point of no return.
 STAGE=""
+# The only Secrets the root password reaches, so a Keychain without the other items can still run it.
+ONLY="flux-system/openobserve-credentials observability/openobserve-credentials"
 cleanup() {
     local code=$?
     [ -z "$FORWARD" ] || kill "$FORWARD" 2>/dev/null || true
@@ -88,10 +91,9 @@ cleanup() {
     case "$STAGE" in
         keychain)
             echo "rotate-o2-root: OpenObserve and the Keychain hold the new password; the cluster may not. Finish with:" >&2
+            echo "  export EJ_KUBE_CONTEXT=$CTX EJ_ONLY_SECRETS='$ONLY'" >&2
             echo "  scripts/cluster-secrets.sh $ENV && scripts/cluster-secrets.sh $ENV --check" >&2
             echo "  kubectl --context $CTX -n observability rollout restart statefulset/openobserve-openobserve-standalone" >&2
-            echo "  kubectl --context $CTX -n observability delete pod -l $COLLECTORS" >&2
-            echo "  kubectl --context $CTX -n observability-agent delete pod -l $COLLECTORS" >&2
             echo "  EJ_NODE=$NODE deploy/alerts/apply.sh && EJ_NODE=$NODE deploy/alerts/apply.sh --diff" >&2
             ;;
         restarted)
@@ -156,43 +158,41 @@ security add-generic-password -U -a "${USER:-$(id -un)}" -s "$ITEM" -w "$NEW"
 [ "$(security find-generic-password -s "$ITEM" -w | tr -d '\n')" = "$NEW" ] || die "the Keychain item $ITEM does not read back as written"
 echo "rotate-o2-root: the Keychain holds it"
 
-"$CLUSTER_SECRETS" "$ENV" >/dev/null
-"$CLUSTER_SECRETS" "$ENV" --check | tail -1
+EJ_KUBE_CONTEXT="$CTX" EJ_ONLY_SECRETS="$ONLY" "$CLUSTER_SECRETS" "$ENV" >/dev/null
+EJ_KUBE_CONTEXT="$CTX" EJ_ONLY_SECRETS="$ONLY" "$CLUSTER_SECRETS" "$ENV" --check | tail -1
 
-# Pod uids before the restart, so the wait below sees the replacements and not the pods it deleted.
+# Pod uids before the restart: the collectors hold no root value, so the same pods must stay up.
 uids() { k -n "$1" get pods -l "$COLLECTORS" -o jsonpath='{range .items[*]}{.metadata.uid}{"\n"}{end}'; }
 before="$(
     uids observability
     uids observability-agent
 )"
+restarted_at="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 
 k -n observability rollout restart statefulset/openobserve-openobserve-standalone >/dev/null
 k -n observability rollout status statefulset/openobserve-openobserve-standalone --timeout=5m >/dev/null
+STAGE=restarted
 echo "rotate-o2-root: OpenObserve restarted"
-for ns in observability observability-agent; do
-    k -n "$ns" delete pod -l "$COLLECTORS" --wait=false >/dev/null
-done
 
-# Ready means every collector pod is new, and every container in it reports ready.
+# Ready means the pods from before, and every container in them reports ready.
 collectors_ready() {
     local ns line
     for ns in observability observability-agent; do
         line="$(k -n "$ns" get pods -l "$COLLECTORS" -o jsonpath='{range .items[*]}{.metadata.uid}{" "}{.status.containerStatuses[*].ready}{"\n"}{end}')"
         [ -n "$line" ] || return 1
         while read -r uid ready; do
-            if grep -qxF "$uid" <<<"$before" || [ -z "$ready" ] || [[ "$ready" == *false* ]]; then
+            if ! grep -qxF "$uid" <<<"$before" || [ -z "$ready" ] || [[ "$ready" == *false* ]]; then
                 return 1
             fi
         done <<<"$line"
     done
 }
-for _ in $(seq 1 60); do
+for _ in $(seq 1 20); do
     collectors_ready && break
     sleep "$POLL"
 done
-collectors_ready || die "the collectors are not all new and Ready after the restart"
-STAGE=restarted
-echo "rotate-o2-root: both collectors restarted and Ready"
+collectors_ready || die "the collectors are not the same pods, Ready, after the OpenObserve restart"
+echo "rotate-o2-root: both collectors kept running"
 
 # The header copy the deploy/*/apply.sh scripts read.
 printf 'Authorization: %s\n' "$(k -n flux-system get secret openobserve-credentials -o 'jsonpath={.data.O2_BASIC_AUTH_HEADER}' | base64 -d)" >"$WORK/cluster"
@@ -205,7 +205,7 @@ sleep "$SETTLE"
 refused=0
 for ns in observability observability-agent; do
     for pod in $(k -n "$ns" get pods -l "$COLLECTORS" -o name); do
-        n="$(k -n "$ns" logs "$pod" 2>/dev/null | grep -c -i unauthorized || true)"
+        n="$(k -n "$ns" logs "$pod" --since-time="$restarted_at" 2>/dev/null | grep -c -i unauthorized || true)"
         refused=$((refused + n))
     done
 done
