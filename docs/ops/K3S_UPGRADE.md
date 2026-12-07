@@ -50,12 +50,18 @@ kubectl -n kube-system get svc traefik -o jsonpath='{.spec.type}'  # still Clust
 kubectl -n kube-system get pods | grep svclb                       # must return nothing
 kubectl get pods -A                                                # everything back, none restarting
 flux get all -A                                                    # everything Ready
+kubectl -n kube-system get jobs,pods | grep helm-install           # each job Complete, no new pods a minute later
 scripts/o2-query.sh <env> sql "SELECT max(_timestamp) FROM k8s_events" --hours 1     # newer than the restart
 ```
 
 **The last line checks the Kubernetes events.** The API-server restart can stop the collector's `k8sobjects` watches. If no record is newer than the
 restart, delete the gateway collector pod. [CLUSTER_BOOTSTRAP.md](CLUSTER_BOOTSTRAP.md#after-a-reboot-check-the-kubernetes-events) has the command
 ([#3198](https://github.com/enorm-labs/event-junkie/issues/3198)).
+
+**Check every packaged chart, not only Traefik.** k3s installs each one through a `helm-install-*` job.
+A failed job retries every few seconds. Each attempt writes a Helm release Secret into the datastore.
+v1.37.3 did this with `gateway-api-crd` on both nodes ([#6157](https://github.com/enorm-labs/event-junkie/issues/6157)).
+If a job is still new a minute later, read `helm -n kube-system history <chart>`.
 
 **The last check differs by environment, because staging has no public address.** Traefik binds the
 node's ports itself, so ask the node. **Send the Host header it routes on** — a bare `https://localhost/`

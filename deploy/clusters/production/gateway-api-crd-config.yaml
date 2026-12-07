@@ -1,0 +1,15 @@
+# Stops k3s v1.37.3's gateway-api-crd upgrade loop (#6157). helm-controller passes
+# `--force-conflicts` with `--server-side=false` for this chart, Helm refuses the pair, and k3s
+# retries every few seconds, writing a release Secret each time. Delete this file once a k3s
+# release carries k3s-io/klipper-helm#151.
+#
+# **`failurePolicy: retry` is not optional.** The CRD defaults it to `reinstall`, which overrides
+# the HelmChart's own `retry`, and a reinstall of this chart deletes the Gateway API CRDs.
+apiVersion: helm.cattle.io/v1
+kind: HelmChartConfig
+metadata:
+  name: gateway-api-crd
+  namespace: kube-system
+spec:
+  forceConflicts: false
+  failurePolicy: retry

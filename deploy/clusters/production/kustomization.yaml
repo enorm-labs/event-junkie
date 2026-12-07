@@ -27,6 +27,7 @@ resources:
   # place of staging's DNS01 self-check and Hetzner webhook.
   - cert-manager-netpol.yaml
   - traefik-host-ports.yaml
+  - gateway-api-crd-config.yaml
   # **One of staging's files is absent.** `signal-bridge.yaml`: alerts go by e-mail and the Signal route
   # is deferred (#1812). The bridge and the route into it arrive together or not at all.
   - issuer-kustomization.yaml
