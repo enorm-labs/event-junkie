@@ -42,8 +42,8 @@ warning and is not counted: give its fix, but it does not block Step 5. When not
    until the daemon runs.
    While it is stopped, `check` prints `!!  docker daemon not running`.
 3. For each `add to ~/.zshrc` line in the report, give the line. The operator adds it and opens a new terminal.
-4. The operator restarts `claude` in the repository and accepts the `fluxcd` marketplace and its plugin when Claude Code asks. `.claude/settings.json`
-   declares both.
+4. The operator restarts `claude` in the repository and accepts the `fluxcd` marketplace and the four plugins when Claude Code asks. `.claude/settings.json`
+   declares them ([DEVELOPMENT.md § Prerequisites](../../../docs/DEVELOPMENT.md#prerequisites)).
 5. `http/http-client.private.env.json` is a copy of the template. The Google Maps key in it is needed only for `scripts/geocode-venues.py` and `/add-venue`.
 
 ## Step 3 — The operator tier

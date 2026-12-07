@@ -76,6 +76,32 @@ checked in. Claude Code then asks each person to approve it once, on first use. 
 Adding one for yourself alone is `claude mcp add`, whose `--scope` **defaults to `local`**, meaning the directory you run it in and no other. Run it from your
 home directory and it applies to your home directory. `--scope project` is what writes `.mcp.json`, and that is a change to the repository.
 
+**Agents get four shared Claude Code plugins.** `enabledPlugins` in [`.claude/settings.json`](../.claude/settings.json) declares them:
+
+| Plugin                                   | What it gives an agent                                                                |
+| ---------------------------------------- | ------------------------------------------------------------------------------------- |
+| `context7@claude-plugins-official`       | Library documentation for the pinned versions. AGENTS.md tells agents to ask it first |
+| `gitops-skills@fluxcd`                   | Flux schemas and skills for `deploy/clusters/`                                        |
+| `kotlin-lsp@claude-plugins-official`     | Kotlin code navigation. The `Brewfile` installs its language server                   |
+| `typescript-lsp@claude-plugins-official` | TypeScript code navigation. The `Brewfile` installs its language server               |
+
+You do not install them by hand. Start `claude` in the repository and trust the folder. Claude Code then asks to add the `fluxcd` marketplace and to
+install each plugin. `extraKnownMarketplaces` in the same file declares `fluxcd`. The official marketplace needs no declaration.
+
+A plugin for yourself alone, such as a writing style, goes in at user scope: `claude plugin install <name>@<marketplace> --scope user`. Do not add it to
+`.claude/settings.json`. Every plugin there loads into every contributor's sessions.
+
+To update the plugins, refresh the marketplaces first, then update each plugin. Restart Claude Code after an update.
+
+```bash
+claude plugin marketplace update                                  # fetch the newest catalog of every marketplace
+claude plugin list                                                # each installed plugin, its version and its scope
+claude plugin update context7@claude-plugins-official --scope project   # one plugin; repeat for each, --scope user for your own
+```
+
+`claude plugin update` prints `already at the latest version` when there is nothing to do. `.claude/settings.json` pins no plugin version, so an update
+changes only the copy in `~/.claude/plugins/`, and the repository stays clean.
+
 Optional, for specific jobs: [`ijhttp`](https://www.jetbrains.com/help/idea/http-client-cli.html) to run `.http` files
 from the CLI, [`k6`](https://k6.io) for the performance tests, and [`tofu`](https://opentofu.org/) with `shellcheck`
 for anything under `infra/`. The pre-commit hooks below need both of the last two.
