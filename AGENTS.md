@@ -326,7 +326,7 @@ write to — is in [ci-cd.instructions.md](.github/instructions/ci-cd.instructio
 - **Screenshots go on the pull request through `gh`, not by hand.** `gh` 2.102 and later upload an image with `--attach` on `pr create`, `pr edit` and
   `pr comment`, and rewrite a `![alt](./file.png)` in the body to the uploaded URL. A change a visitor can see carries before and after, which
   `scripts/pr-screenshots.sh` takes. Outside a checkout, pass `-R enorm-labs/event-junkie`. The flags and limits are in the
-  [`gh` skill](.agents/skills/gh/SKILL.md) § Attaching images and videos.
+  [`gh` skill's attachments reference](.agents/skills/gh/references/attachments.md).
 - **`gh issue create` takes `--label`; `gh issue edit` takes `--add-label` / `--remove-label`**, and an update must reconcile both directions.
 - **Project view grouping and sorting cannot be set through the API** (`ProjectV2ViewConfigurationInput` exposes only `visibleFieldIds`). Manual UI step.
 - **gitleaks fires on `key:` with a high-entropy value.** Prefer `slug`, `id` or `name` for identifier fields; widening `.gitleaks.toml` costs coverage.

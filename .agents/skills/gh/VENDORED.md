@@ -3,8 +3,9 @@
 Upstream: <https://github.com/cli/cli/tree/trunk/skills/gh>, MIT, © GitHub Inc. — `LICENSE` is the
 one from the root of `cli/cli` and is kept verbatim beside this file.
 
-Vendored at `cli/cli` commit `b11a0fb4cf95369b4460010a9cf4bbcdf432ffc1` (2026-11-18), the last one
-to touch `skills/gh`. `SKILL.md` is the whole skill; upstream ships no reference files with it.
+Vendored at `cli/cli` commit `151cd6f54c6a4f81944b4dc71f6379ebea554c8e` (2026-12-06), the last one
+to touch `skills/gh`. `SKILL.md` holds the core rules and a table that points at the files under
+`references/`, which the agent reads on demand, one feature at a time.
 
 **The skill assumes `gh` is on `$PATH` and authenticated.** It documents how to drive the binary,
 not how to obtain it — `brew install gh && gh auth login`. Without the binary the skill is a page of
@@ -22,14 +23,25 @@ The scars specific to this repository — stale `mergeable_state`, secondary rat
 `--label` / `--add-label` split — stay in [AGENTS.md § Automating GitHub with `gh`](../../../AGENTS.md#automating-github-with-gh).
 Do not move repository-specific findings into this directory; the next update would erase them.
 
-**Updating** — re-fetch both files and record the new commit above. Nothing here is locally
-modified except this file, so the diff is upstream's alone:
+**Updating** — re-fetch every file at the newest commit and record that commit above. Nothing
+here is locally modified except this file, so the diff is upstream's alone. `references/` is
+emptied first and listed from upstream, so a file upstream adds or drops follows on its own:
 
 ```bash
-curl -fsSL -o .agents/skills/gh/SKILL.md https://raw.githubusercontent.com/cli/cli/trunk/skills/gh/SKILL.md
-curl -fsSL -o .agents/skills/gh/LICENSE https://raw.githubusercontent.com/cli/cli/trunk/LICENSE
-gh api 'repos/cli/cli/commits?path=skills/gh&sha=trunk&per_page=1' --jq '.[0].sha'
+c=$(gh api 'repos/cli/cli/commits?path=skills/gh&sha=trunk&per_page=1' --jq '.[0].sha')
+d=.agents/skills/gh
+raw=https://raw.githubusercontent.com/cli/cli/$c
+curl -fsSL -o $d/SKILL.md $raw/skills/gh/SKILL.md
+curl -fsSL -o $d/LICENSE $raw/LICENSE
+rm -rf $d/references && mkdir $d/references
+for f in $(gh api "repos/cli/cli/contents/skills/gh/references?ref=$c" --jq '.[].name'); do
+  curl -fsSL -o $d/references/$f $raw/skills/gh/references/$f
+done
+echo $c
 ```
+
+Read `gh api "repos/cli/cli/contents/skills/gh?ref=$c"` too: a new directory beside `references/`
+needs a line in the loop above.
 
 `.agents/skills/` is read directly by Codex, Copilot, Cursor, Gemini CLI and Junie, and by Claude
 Code through the `.claude/skills` directory symlink, so there is no second copy to keep in step.
