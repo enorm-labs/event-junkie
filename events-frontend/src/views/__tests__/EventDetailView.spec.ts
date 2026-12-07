@@ -4,6 +4,13 @@ import { createMemoryHistory, createRouter } from 'vue-router'
 import { defineComponent, h } from 'vue'
 import type { EventDetail, EventSummary } from '@/api/types'
 import { i18n } from '@/i18n'
+import {
+  artistSummary,
+  eventDetail,
+  eventSummary,
+  lineupEntry,
+  venueSummary,
+} from '@/test/fixtures'
 
 const { getMock } = vi.hoisted(() => ({ getMock: vi.fn<(path: string) => Promise<unknown>>() }))
 
@@ -19,23 +26,23 @@ const Page = defineComponent({ render: () => h('p') })
 
 const TAG = 'utm_source=event-junkie.de&utm_medium=referral'
 
-const night: EventDetail = {
+const night = eventDetail({
   slug: 'a-night',
   title: 'A Night',
   eventDate: '2099-06-12',
   ticketUrl: 'https://tickets.example/a-night',
   sourceUrl: 'https://katerblau.de/programm?id=7',
   lineup: [
-    {
-      artist: {
+    lineupEntry({
+      artist: artistSummary({
         slug: 'mock-artist',
         name: 'Mock Artist',
         bandcampUrl: 'https://mock-artist.bandcamp.com/',
-      },
+      }),
       role: 'HEADLINER',
-    },
+    }),
   ],
-}
+})
 
 let wrapper: VueWrapper | undefined
 
@@ -172,19 +179,19 @@ describe('EventDetailView', () => {
     expect(hero).toContain('Moved to Hole 44, 13 April 2100')
   })
 
-  const relocated: EventDetail = {
+  const relocated = eventDetail({
     ...night,
     status: 'RELOCATED',
     relocatedTo: 'huxleys',
-    venue: {
+    venue: venueSummary({
       slug: 'columbiahalle',
       name: 'Columbiahalle',
       address: 'Columbiadamm 13-21',
       city: 'Berlin',
       latitude: 52.4839,
       longitude: 13.3911,
-    },
-  }
+    }),
+  })
   const huxleys = {
     venueName: 'Huxleys Neue Welt',
     venueSlug: 'huxleys-neue-welt',
@@ -228,7 +235,7 @@ describe('EventDetailView', () => {
   it("lists the venue's nearest stations beside the route link", async () => {
     const view = await mountEvent({
       ...night,
-      venue: { slug: 'huxleys', name: 'Huxleys Neue Welt' },
+      venue: venueSummary({ slug: 'huxleys', name: 'Huxleys Neue Welt' }),
       nearbyStops: stops,
     })
 
@@ -310,7 +317,7 @@ describe('EventDetailView', () => {
     })
   }
 
-  const priced: EventDetail = { ...night, pricePresale: 18, priceCurrency: 'EUR' }
+  const priced = eventDetail({ ...night, pricePresale: 18, priceCurrency: 'EUR' })
 
   it('shows no price block for a cancelled night (#2916)', async () => {
     const view = await mountEvent({ ...priced, status: 'CANCELLED' })
@@ -372,10 +379,12 @@ describe('EventDetailView', () => {
   })
 
   it('folds a lineup over ten acts to the first eight until the visitor asks for all', async () => {
-    const lineup = Array.from({ length: 11 }, (_, index) => ({
-      artist: { name: `Act ${index + 1}` },
-      role: 'DJ' as const,
-    }))
+    const lineup = Array.from({ length: 11 }, (_, index) =>
+      lineupEntry({
+        artist: artistSummary({ name: `Act ${index + 1}` }),
+        role: 'DJ' as const,
+      }),
+    )
     const view = await mountEvent({ ...night, lineup })
 
     expect(view.text()).toContain('Act 8')
@@ -386,12 +395,14 @@ describe('EventDetailView', () => {
   })
 
   it('folds a running order across its floors in print order', async () => {
-    const lineup = Array.from({ length: 11 }, (_, index) => ({
-      artist: { name: `Act ${index + 1}` },
-      role: 'DJ' as const,
-      stage: index < 6 ? 'Main' : 'Garden',
-      setStart: `2099-06-12T${String(12 + index).padStart(2, '0')}:00:00+02:00`,
-    }))
+    const lineup = Array.from({ length: 11 }, (_, index) =>
+      lineupEntry({
+        artist: artistSummary({ name: `Act ${index + 1}` }),
+        role: 'DJ' as const,
+        stage: index < 6 ? 'Main' : 'Garden',
+        setStart: `2099-06-12T${String(12 + index).padStart(2, '0')}:00:00+02:00`,
+      }),
+    )
     const view = await mountEvent({ ...night, lineup })
 
     expect(view.text()).toContain('Garden')
@@ -402,16 +413,28 @@ describe('EventDetailView', () => {
   })
 
   describe('the set playing now', () => {
-    const tonight: EventDetail = {
+    const tonight = eventDetail({
       ...night,
       eventDate: '2026-10-09',
       startTime: '20:00',
       lineup: [
-        { artist: { name: 'Opener' }, role: 'DJ', setStart: '2026-10-09T20:00:00+02:00' },
-        { artist: { name: 'Peak' }, role: 'DJ', setStart: '2026-10-09T21:00:00+02:00' },
-        { artist: { name: 'Closer' }, role: 'DJ', setStart: '2026-10-09T22:00:00+02:00' },
+        lineupEntry({
+          artist: artistSummary({ name: 'Opener' }),
+          role: 'DJ',
+          setStart: '2026-10-09T20:00:00+02:00',
+        }),
+        lineupEntry({
+          artist: artistSummary({ name: 'Peak' }),
+          role: 'DJ',
+          setStart: '2026-10-09T21:00:00+02:00',
+        }),
+        lineupEntry({
+          artist: artistSummary({ name: 'Closer' }),
+          role: 'DJ',
+          setStart: '2026-10-09T22:00:00+02:00',
+        }),
       ],
-    }
+    })
 
     function row(view: VueWrapper, name: string) {
       return view.findAll('li').find((li) => li.text().includes(name))!
@@ -463,9 +486,21 @@ describe('EventDetailView', () => {
     const view = await mountEvent({
       ...night,
       lineup: [
-        { artist: { name: 'Hotaru' }, role: 'HEADLINER', billingOrder: 0 },
-        { artist: { name: 'Mirco Magnani' }, role: 'HEADLINER', billingOrder: 1 },
-        { artist: { name: 'Jurassique Parque' }, role: 'DJ', billingOrder: 2 },
+        lineupEntry({
+          artist: artistSummary({ name: 'Hotaru' }),
+          role: 'HEADLINER',
+          billingOrder: 0,
+        }),
+        lineupEntry({
+          artist: artistSummary({ name: 'Mirco Magnani' }),
+          role: 'HEADLINER',
+          billingOrder: 1,
+        }),
+        lineupEntry({
+          artist: artistSummary({ name: 'Jurassique Parque' }),
+          role: 'DJ',
+          billingOrder: 2,
+        }),
       ],
     })
 
@@ -478,8 +513,16 @@ describe('EventDetailView', () => {
     const view = await mountEvent({
       ...night,
       lineup: [
-        { artist: { name: 'Main Act' }, role: 'HEADLINER', billingOrder: 0 },
-        { artist: { name: 'Opener Band' }, role: 'SUPPORT', billingOrder: 1 },
+        lineupEntry({
+          artist: artistSummary({ name: 'Main Act' }),
+          role: 'HEADLINER',
+          billingOrder: 0,
+        }),
+        lineupEntry({
+          artist: artistSummary({ name: 'Opener Band' }),
+          role: 'SUPPORT',
+          billingOrder: 1,
+        }),
       ],
     })
 
@@ -495,9 +538,13 @@ describe('EventDetailView', () => {
     const view = await mountEvent({
       ...night,
       lineup: [
-        { artist: { name: 'Mira', slug: 'mira' }, role: 'DJ', slot: 1 },
-        { artist: { name: 'Mora Mora', slug: 'mora-mora' }, role: 'DJ', slot: 1 },
-        { artist: { name: 'Solo' }, role: 'DJ' },
+        lineupEntry({ artist: artistSummary({ name: 'Mira', slug: 'mira' }), role: 'DJ', slot: 1 }),
+        lineupEntry({
+          artist: artistSummary({ name: 'Mora Mora', slug: 'mora-mora' }),
+          role: 'DJ',
+          slot: 1,
+        }),
+        lineupEntry({ artist: artistSummary({ name: 'Solo' }), role: 'DJ' }),
       ],
     })
 
@@ -515,12 +562,16 @@ describe('EventDetailView', () => {
     const view = await mountEvent({
       ...night,
       lineup: [
-        { artist: { name: 'Mira', soundcloudUrl: 'https://example.de/mira' }, role: 'DJ', slot: 1 },
-        {
-          artist: { name: 'Mora Mora', bandcampUrl: 'https://example.de/mora' },
+        lineupEntry({
+          artist: artistSummary({ name: 'Mira', soundcloudUrl: 'https://example.de/mira' }),
           role: 'DJ',
           slot: 1,
-        },
+        }),
+        lineupEntry({
+          artist: artistSummary({ name: 'Mora Mora', bandcampUrl: 'https://example.de/mora' }),
+          role: 'DJ',
+          slot: 1,
+        }),
       ],
     })
 
@@ -538,14 +589,23 @@ describe('EventDetailView', () => {
     const view = await mountEvent({
       ...night,
       lineup: [
-        { artist: { name: 'Mira' }, role: 'DJ', slot: 1, setStart: '2099-06-12T23:00:00+02:00' },
-        {
-          artist: { name: 'Mora Mora' },
+        lineupEntry({
+          artist: artistSummary({ name: 'Mira' }),
           role: 'DJ',
           slot: 1,
           setStart: '2099-06-12T23:00:00+02:00',
-        },
-        { artist: { name: 'Closer' }, role: 'DJ', setStart: '2099-06-13T02:00:00+02:00' },
+        }),
+        lineupEntry({
+          artist: artistSummary({ name: 'Mora Mora' }),
+          role: 'DJ',
+          slot: 1,
+          setStart: '2099-06-12T23:00:00+02:00',
+        }),
+        lineupEntry({
+          artist: artistSummary({ name: 'Closer' }),
+          role: 'DJ',
+          setStart: '2099-06-13T02:00:00+02:00',
+        }),
       ],
     })
 
@@ -556,10 +616,12 @@ describe('EventDetailView', () => {
   })
 
   it('shows a lineup of ten in full, with no toggle', async () => {
-    const lineup = Array.from({ length: 10 }, (_, index) => ({
-      artist: { name: `Act ${index + 1}` },
-      role: 'DJ' as const,
-    }))
+    const lineup = Array.from({ length: 10 }, (_, index) =>
+      lineupEntry({
+        artist: artistSummary({ name: `Act ${index + 1}` }),
+        role: 'DJ' as const,
+      }),
+    )
     const view = await mountEvent({ ...night, lineup })
 
     expect(view.text()).toContain('Act 10')
@@ -684,9 +746,9 @@ describe('EventDetailView', () => {
   })
 
   describe('venue change (#2725)', () => {
-    const moved: EventDetail = {
+    const moved = eventDetail({
       ...night,
-      venue: { slug: 'festsaal-kreuzberg', name: 'Festsaal Kreuzberg' },
+      venue: venueSummary({ slug: 'festsaal-kreuzberg', name: 'Festsaal Kreuzberg' }),
       changes: [
         { field: 'START_TIME', from: '22:00', to: '23:00', seenAt: '2026-10-08T03:10:00+02:00' },
         {
@@ -696,7 +758,7 @@ describe('EventDetailView', () => {
           seenAt: '2026-10-01T03:10:00+02:00',
         },
       ],
-    }
+    })
 
     /** The fact block whose label is `label`, as text. */
     function block(view: VueWrapper, label: string): string {
@@ -722,9 +784,9 @@ describe('EventDetailView', () => {
   })
 
   describe('related events heading (#3337)', () => {
-    const festsaal = { slug: 'festsaal-kreuzberg', name: 'Festsaal Kreuzberg' }
-    const show: EventDetail = { ...night, venue: festsaal, genreTags: ['Indie'] }
-    const sameVenue: EventSummary = { slug: 'next-show', title: 'Next Show', venue: festsaal }
+    const festsaal = venueSummary({ slug: 'festsaal-kreuzberg', name: 'Festsaal Kreuzberg' })
+    const show = eventDetail({ ...night, venue: festsaal, genreTags: ['Indie'] })
+    const sameVenue = eventSummary({ slug: 'next-show', title: 'Next Show', venue: festsaal })
 
     function heading(view: VueWrapper): string {
       return view.find('[data-testid="related-events"] h2').text()
@@ -749,7 +811,7 @@ describe('EventDetailView', () => {
       ['shares an act', { ...sameVenue, slug: 'mock-night', artistNames: ['Mock Artist'] }],
       [
         'is at another venue',
-        { ...sameVenue, slug: 'elsewhere', venue: { slug: 'lido', name: 'Lido' } },
+        { ...sameVenue, slug: 'elsewhere', venue: venueSummary({ slug: 'lido', name: 'Lido' }) },
       ],
     ]
     for (const [match, other] of mixed) {
@@ -763,16 +825,17 @@ describe('EventDetailView', () => {
 })
 
 describe('EventDetailView set-times call (#4631)', () => {
-  const act = (slug: string, setStart?: string) => ({
-    artist: { slug, name: slug },
-    role: 'DJ' as const,
-    ...(setStart ? { setStart } : {}),
-  })
-  const party: EventDetail = {
+  const act = (slug: string, setStart?: string) =>
+    lineupEntry({
+      artist: artistSummary({ slug, name: slug }),
+      role: 'DJ' as const,
+      ...(setStart ? { setStart } : {}),
+    })
+  const party = eventDetail({
     ...night,
     eventType: 'PARTY',
     lineup: [act('rafon'), act('gnmr')],
-  }
+  })
   const call = (view: VueWrapper) => view.find('[data-testid="set-times-call"]')
 
   it('asks an upcoming party of two untimed acts for its set times, by a mail naming the event', async () => {

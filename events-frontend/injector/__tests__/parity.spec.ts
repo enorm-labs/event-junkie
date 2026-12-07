@@ -5,7 +5,6 @@ import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 import { defineComponent, h } from 'vue'
 
-import type { EventDetail, VenueDetail } from '@/api/types'
 import { applyPageMeta } from '@/composables/usePageMeta'
 import { useStructuredData } from '@/composables/useStructuredData'
 import { artistPageMeta, eventPageMeta, venuePageMeta } from '@/lib/pageMeta'
@@ -14,6 +13,7 @@ import { updateSeoTags } from '@/lib/seoTags'
 import { eventPageJsonLd, type JsonLd, venuePageJsonLd } from '@/lib/structuredData'
 import { weekPageMeta } from '@/lib/weekPage'
 import { rewriteHead } from '../rewrite.ts'
+import { artistDetail, eventDetail, venueDetail, venueSummary } from '@/test/fixtures'
 
 /**
  * **The test ADR-014 §Consequences asks for.** The head is a two-writer surface: the injector writes
@@ -28,7 +28,7 @@ import { rewriteHead } from '../rewrite.ts'
 // `process.cwd()` rather than `import.meta.url`: under jsdom the module URL is not a file URL.
 const shell = readFileSync(resolve(process.cwd(), 'index.html'), 'utf8')
 
-const event: EventDetail = {
+const event = eventDetail({
   slug: '2026-06-12-lido-test-act',
   title: 'Test Act',
   eventDate: '2026-06-12',
@@ -36,10 +36,10 @@ const event: EventDetail = {
   imageUrl: '/api/images/abc',
   intrinsicWidth: 800,
   intrinsicHeight: 450,
-  venue: { slug: 'lido', name: 'Lido', city: 'Berlin' },
-}
+  venue: venueSummary({ slug: 'lido', name: 'Lido', city: 'Berlin' }),
+})
 
-const venue: VenueDetail = { slug: 'lido', name: 'Lido', city: 'Berlin', address: 'Cuvrystraße 7' }
+const venue = venueDetail({ slug: 'lido', name: 'Lido', city: 'Berlin', address: 'Cuvrystraße 7' })
 
 /** Everything either writer touches, read back from the DOM the way a scraper or a test would. */
 function headState() {
@@ -116,7 +116,7 @@ describe('the injector and the client write the same head', () => {
   })
 
   it('for an artist in German with neither a description nor a picture', () => {
-    const meta = artistPageMeta({ slug: 'mia-kober', name: 'Mia Kober' })
+    const meta = artistPageMeta(artistDetail({ slug: 'mia-kober', name: 'Mia Kober' }))
     serve(rewriteHead(shell, { meta, locale: 'de', path: '/artists/mia-kober' }))
     const served = headState()
 
@@ -216,7 +216,7 @@ describe('the injector and the client publish the same structured data', () => {
   it('writes no block for a page without structured data', () => {
     serve(
       rewriteHead(shell, {
-        meta: artistPageMeta({ slug: 'a', name: 'A' }),
+        meta: artistPageMeta(artistDetail({ slug: 'a', name: 'A' })),
         locale: 'de',
         path: '/artists/a',
       }),

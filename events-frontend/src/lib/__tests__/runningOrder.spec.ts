@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import type { LineupEntry } from '@/api/types'
 import { runningOrder, setStates, slotRows } from '@/lib/runningOrder'
+import { artistSummary, lineupEntry } from '@/test/fixtures'
 
 function entry(
   name: string,
@@ -9,14 +10,14 @@ function entry(
   setStart?: string,
   setEnd?: string,
 ): LineupEntry {
-  return {
-    artist: { name, slug: name.toLowerCase() },
+  return lineupEntry({
+    artist: artistSummary({ name, slug: name.toLowerCase() }),
     role: 'DJ',
     billingOrder: 0,
     stage,
     setStart,
     setEnd,
-  }
+  })
 }
 
 describe('runningOrder', () => {

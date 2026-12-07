@@ -2,16 +2,16 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { mount } from '@vue/test-utils'
 import EventRow from '@/components/EventRow.vue'
-import type { EventSummary } from '@/api/types'
 import { todayIso } from '@/lib/format'
 import { i18n } from '@/i18n'
+import { eventSummary, venueSummary } from '@/test/fixtures'
 
 /**
  * The compact row carries the card's text and none of its picture. "None" is the assertion that
  * matters: a row that rendered a hidden image would still cost the visitor the bytes (#1371).
  */
 
-const event: EventSummary = {
+const event = eventSummary({
   slug: 'tonight-show',
   title: 'Tonight Show',
   eventDate: '2026-06-30',
@@ -23,8 +23,8 @@ const event: EventSummary = {
   genreTags: ['Punk'],
   imageUrl: '/api/images/abc/192.jpg',
   imageSources: [{ type: 'image/avif', srcset: '/api/images/abc/192.avif 192w' }],
-  venue: { slug: 'lido', name: 'Lido', city: 'Berlin' },
-}
+  venue: venueSummary({ slug: 'lido', name: 'Lido', city: 'Berlin' }),
+})
 
 const stubs = {
   RouterLink: { template: '<a :href="to"><slot /></a>', props: ['to'] },

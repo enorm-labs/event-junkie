@@ -3,15 +3,15 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { mount } from '@vue/test-utils'
 import AlsoRunning from '@/components/AlsoRunning.vue'
 import { useCompactView } from '@/composables/useCompactView'
-import type { EventSummary } from '@/api/types'
+import { eventSummary, venueSummary } from '@/test/fixtures'
 
-const exhibition: EventSummary = {
+const exhibition = eventSummary({
   slug: 'exhibition',
   title: 'Exhibition',
   eventDate: '2026-10-03',
   endDate: '2026-10-18',
-  venue: { slug: 'panorama-bar', name: 'Panorama Bar', city: 'Berlin' },
-}
+  venue: venueSummary({ slug: 'panorama-bar', name: 'Panorama Bar', city: 'Berlin' }),
+})
 
 const stubs = {
   EventCard: {

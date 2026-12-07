@@ -3,9 +3,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Position } from '@/lib/geo'
 import { useLocation } from '@/composables/useLocation'
 import { useOriginPicker } from '@/composables/useOriginPicker'
+import { venueSummary } from '@/test/fixtures'
 
 const CENTRE = { latitude: 52.52, longitude: 13.405 }
-const VENUE = { slug: 'v1', name: 'Hall', latitude: 52.5, longitude: 13.4 }
+const VENUE = venueSummary({ slug: 'v1', name: 'Hall', latitude: 52.5, longitude: 13.4 })
 
 const getCurrentPosition = vi.fn<Geolocation['getCurrentPosition']>()
 
@@ -61,7 +62,7 @@ describe('useOriginPicker', () => {
   it('ignores a venue it cannot place, and keeps picking', () => {
     const { picking, pickVenue } = picker()
     pickVenue('v1', undefined)
-    pickVenue('v2', { slug: 'v2', name: 'No pin' })
+    pickVenue('v2', venueSummary({ slug: 'v2', name: 'No pin' }))
     expect(useLocation().origin.value).toBeNull()
     expect(picking.value).toBe(true)
   })

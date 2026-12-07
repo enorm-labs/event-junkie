@@ -2,16 +2,16 @@ import { describe, expect, it } from 'vitest'
 
 import { mount } from '@vue/test-utils'
 import VenueCard from '@/components/VenueCard.vue'
-import type { VenueSummary } from '@/api/types'
+import { venueSummary } from '@/test/fixtures'
 
-const venue: VenueSummary = {
+const venue = venueSummary({
   slug: 'lido',
   name: 'Lido',
   city: 'Berlin',
   address: 'Cuvrystr. 7',
   district: 'kreuzberg',
   imageUrl: 'https://example.com/lido.jpg',
-}
+})
 
 // Stub RouterLink to a plain anchor so we can assert the target without a full router.
 const stubs = {
@@ -136,7 +136,7 @@ describe('VenueCard', () => {
 
   it('falls back to the city when address and district are missing', () => {
     const wrapper = mount(VenueCard, {
-      props: { venue: { slug: 'x', name: 'Somewhere', city: 'Berlin' } },
+      props: { venue: venueSummary({ slug: 'x', name: 'Somewhere', city: 'Berlin' }) },
       global: { stubs },
     })
     expect(wrapper.text()).toContain('Berlin')

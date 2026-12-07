@@ -2,18 +2,19 @@ import { describe, expect, it } from 'vitest'
 
 import { mount } from '@vue/test-utils'
 import ListenLinks from '@/components/ListenLinks.vue'
+import { artistSummary } from '@/test/fixtures'
 
 /**
  * The line-up's listen links (#2723). Plain anchors only: an embedded player would send the
  * visitor's IP to the service before any click, which the privacy notice does not cover.
  */
 describe('ListenLinks', () => {
-  const artist = {
+  const artist = artistSummary({
     slug: 'mock-artist',
     name: 'Mock Artist',
     bandcampUrl: 'https://mock-artist.bandcamp.com/',
     soundcloudUrl: 'https://soundcloud.com/mock-artist',
-  }
+  })
 
   it('links each service the artist has, named for the act', () => {
     const wrapper = mount(ListenLinks, { props: { artist } })
@@ -33,10 +34,11 @@ describe('ListenLinks', () => {
     youtubeUrl: 'https://www.youtube.com/@mockartist',
     spotifyUrl: 'https://open.spotify.com/artist/mock',
   }
-  const without = (...keys: (keyof typeof everywhere)[]) =>
-    Object.fromEntries(
-      Object.entries(everywhere).filter(([key]) => !keys.includes(key as keyof typeof everywhere)),
-    )
+  const without = (...keys: ('bandcampUrl' | 'soundcloudUrl' | 'youtubeUrl' | 'spotifyUrl')[]) => {
+    const act = { ...everywhere }
+    for (const key of keys) delete act[key]
+    return act
+  }
 
   it.each([
     ['a DJ', 'DJ', everywhere, ['SoundCloud', 'Bandcamp']],
@@ -63,7 +65,9 @@ describe('ListenLinks', () => {
   })
 
   it('renders nothing for an act with no link', () => {
-    const wrapper = mount(ListenLinks, { props: { artist: { slug: 'quiet', name: 'Quiet' } } })
+    const wrapper = mount(ListenLinks, {
+      props: { artist: artistSummary({ slug: 'quiet', name: 'Quiet' }) },
+    })
 
     expect(wrapper.find('a').exists()).toBe(false)
   })

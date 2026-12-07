@@ -7,6 +7,7 @@ import type { EventSummary, VenueSummary } from '@/api/types'
 import { i18n } from '@/i18n'
 import { todayIso } from '@/lib/format'
 import type { MapPin } from '@/lib/mapPins'
+import { eventSummary, venueSummary } from '@/test/fixtures'
 
 const { getMock } = vi.hoisted(() => ({ getMock: vi.fn<(path: string) => Promise<unknown>>() }))
 
@@ -38,18 +39,18 @@ const { default: MapView } = await import('@/views/MapView.vue')
 
 const Page = defineComponent({ render: () => h('p') })
 
-const kater: VenueSummary = {
+const kater = venueSummary({
   slug: 'kater',
   name: 'Kater Blau',
   latitude: 52.5118,
   longitude: 13.4253,
-}
-const berghain: VenueSummary = {
+})
+const berghain = venueSummary({
   slug: 'berghain',
   name: 'Berghain',
   latitude: 52.5111,
   longitude: 13.4433,
-}
+})
 
 let wrapper: VueWrapper | undefined
 
@@ -83,7 +84,7 @@ async function mountMap(
 }
 
 function night(slug: string, venue: VenueSummary): EventSummary {
-  return { slug, title: slug, eventDate: todayIso(), venue }
+  return eventSummary({ slug, title: slug, eventDate: todayIso(), venue })
 }
 
 describe('MapView', () => {
@@ -126,7 +127,7 @@ describe('MapView', () => {
   })
 
   it('draws no quiet pin for a focused venue without a coordinate', async () => {
-    const nowhere: VenueSummary = { slug: 'kater', name: 'Kater Blau' }
+    const nowhere = venueSummary({ slug: 'kater', name: 'Kater Blau' })
     getMock.mockImplementation((path: string) => {
       if (path === '/api/venues') return Promise.resolve({ content: [berghain], totalPages: 1 })
       if (path === '/api/venues/{slug}') return Promise.resolve(nowhere)
@@ -154,7 +155,7 @@ describe('MapView', () => {
   })
 
   it('keeps focus out of the link to the list', async () => {
-    const unpinned: VenueSummary = { slug: 'somewhere', name: 'Somewhere' }
+    const unpinned = venueSummary({ slug: 'somewhere', name: 'Somewhere' })
     await mountMap('/en/map?focus=kater&family=techno', [
       night('a', berghain),
       night('b', unpinned),

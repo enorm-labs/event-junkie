@@ -9,6 +9,7 @@ import {
   nearestFirst,
 } from '@/lib/christmasMarkets'
 import { todayIso } from '@/lib/format'
+import { eventSummary, venueSummary } from '@/test/fixtures'
 
 describe('inChristmasMarketSeason', () => {
   it.each([
@@ -124,11 +125,11 @@ describe('foldMarkets', () => {
 describe('nearestFirst', () => {
   const origin = { latitude: 52.52, longitude: 13.4 }
   function at(slug: string, latitude: number | null): EventSummary {
-    return {
+    return eventSummary({
       slug,
       title: slug,
-      venue: { slug, latitude, longitude: latitude === null ? null : 13.4 },
-    }
+      venue: venueSummary({ slug, latitude, longitude: latitude === null ? null : 13.4 }),
+    })
   }
 
   it('orders by the distance of each market, and the unplaced last in their order', () => {

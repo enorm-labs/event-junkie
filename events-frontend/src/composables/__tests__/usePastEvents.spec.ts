@@ -4,6 +4,7 @@ import { shallowRef } from 'vue'
 
 import type { EventPage, EventSummary } from '@/api/types'
 import { todayIso, yesterdayIso } from '@/lib/format'
+import { eventSummary, pageOf } from '@/test/fixtures'
 
 type Query = { page?: number; size?: number; venue?: string[] }
 
@@ -23,10 +24,12 @@ const { usePastEvents } = await import('@/composables/usePastEvents')
 function serve(total: number, { first = [] as EventSummary[], fail = [] as number[] } = {}) {
   const all: EventSummary[] = [
     ...first,
-    ...Array.from({ length: total - first.length }, (_, i) => ({
-      slug: `past-${i}`,
-      eventDate: '2026-09-01',
-    })),
+    ...Array.from({ length: total - first.length }, (_, i) =>
+      eventSummary({
+        slug: `past-${i}`,
+        eventDate: '2026-09-01',
+      }),
+    ),
   ]
   getMock.mockImplementation((_path, { params: { query } }) => {
     const page = query.page ?? 0
@@ -44,14 +47,14 @@ function serve(total: number, { first = [] as EventSummary[], fail = [] as numbe
 
 // Each test uses its own slug: the first page goes through useAsync's module-wide cache.
 let n = 0
-async function pager(upcoming: EventPage | null = { content: [] }) {
+async function pager(upcoming: EventPage | null = pageOf([])) {
   const { past, run } = usePastEvents(() => ({ venue: [`venue-${++n}`] }), shallowRef(upcoming))
   await run()
   await flushPromises()
   return past
 }
 
-const running: EventSummary = { slug: 'running', eventDate: '2026-09-20', endDate: todayIso() }
+const running = eventSummary({ slug: 'running', eventDate: '2026-09-20', endDate: todayIso() })
 
 describe('usePastEvents', () => {
   beforeEach(() => {
@@ -114,7 +117,7 @@ describe('usePastEvents', () => {
 
   it('leaves a running event out of the list and the count', async () => {
     serve(53, { first: [running] })
-    const past = await pager({ content: [running] })
+    const past = await pager(pageOf([running]))
 
     expect(past.events.map((e) => e.slug)).not.toContain('running')
     expect(past.events).toHaveLength(19)
@@ -123,9 +126,11 @@ describe('usePastEvents', () => {
   })
 
   it('passes later pages through withoutUpcoming too', async () => {
-    const onPage1: EventSummary[] = Array.from({ length: 20 }, (_, i) => ({ slug: `p0-${i}` }))
+    const onPage1: EventSummary[] = Array.from({ length: 20 }, (_, i) =>
+      eventSummary({ slug: `p0-${i}` }),
+    )
     serve(25, { first: [...onPage1, running] })
-    const past = await pager({ content: [running] })
+    const past = await pager(pageOf([running]))
     expect(past.count).toBe(25)
 
     await past.loadMore()

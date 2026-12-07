@@ -2,10 +2,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { mount } from '@vue/test-utils'
 import EventCard from '@/components/EventCard.vue'
-import type { EventSummary } from '@/api/types'
 import { todayIso } from '@/lib/format'
+import { eventSummary, lacking, venueSummary } from '@/test/fixtures'
 
-const event: EventSummary = {
+const event = eventSummary({
   slug: 'tonight-show',
   title: 'Tonight Show',
   subtitle: 'with support',
@@ -16,8 +16,8 @@ const event: EventSummary = {
   pricePresale: 25,
   eventType: 'PARTY',
   genreTags: ['Punk'],
-  venue: { slug: 'lido', name: 'Lido', city: 'Berlin' },
-}
+  venue: venueSummary({ slug: 'lido', name: 'Lido', city: 'Berlin' }),
+})
 
 // Stub RouterLink to a plain anchor so we can assert the target without a full router.
 const stubs = {
@@ -151,7 +151,7 @@ describe('EventCard', () => {
 
   it('falls back to the bare title when the event has no venue', () => {
     const wrapper = mount(EventCard, {
-      props: { event: { ...event, venue: undefined } },
+      props: { event: lacking(event, 'venue') },
       global: { stubs },
     })
     expect(wrapper.get('h3').attributes('title')).toBe('Tonight Show')

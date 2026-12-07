@@ -3,8 +3,9 @@ import { describe, expect, it } from 'vitest'
 import { mount } from '@vue/test-utils'
 import PromoterCard from '@/components/PromoterCard.vue'
 import type { PromoterListItem } from '@/api/types'
+import { promoterListItem } from '@/test/fixtures'
 
-const promoter: PromoterListItem = {
+const promoter = promoterListItem({
   slug: 'goodlive',
   name: 'Goodlive',
   description: 'Concerts and festivals.',
@@ -12,7 +13,7 @@ const promoter: PromoterListItem = {
   websiteUrl: 'https://www.goodlive.de/',
   upcomingEventCount: 220,
   upcomingNext30DaysCount: 12,
-}
+})
 
 const stubs = {
   RouterLink: { template: '<a :href="to"><slot /></a>', props: ['to'] },

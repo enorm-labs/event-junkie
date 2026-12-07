@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { EventDetail, VenueDetail } from '@/api/types'
+import type { EventDetail } from '@/api/types'
 import {
   breadcrumbJsonLd,
   eventJsonLd,
@@ -13,6 +13,7 @@ import {
   websiteJsonLd,
 } from '@/lib/structuredData'
 import { SITE_URL } from '@/lib/seo'
+import { artistSummary, eventDetail, lacking, venueDetail, venueSummary } from '@/test/fixtures'
 
 /**
  * Structured data fails silently and only in Google's index: a missing required property means
@@ -20,7 +21,7 @@ import { SITE_URL } from '@/lib/seo'
  * Results Test.
  */
 
-const event: EventDetail = {
+const event = eventDetail({
   slug: '2026-06-12-lido-test-act',
   title: 'Test Act',
   eventType: 'CONCERT',
@@ -35,10 +36,16 @@ const event: EventDetail = {
   priceCurrency: 'EUR',
   soldOut: false,
   free: false,
-  venue: { slug: 'lido', name: 'Lido', address: 'Cuvrystr. 7', city: 'Berlin' },
-  lineup: [{ artist: { slug: 'test-act', name: 'Test Act' }, role: 'HEADLINER', billingOrder: 0 }],
-  promoters: [{ slug: 'trinity', name: 'Trinity Music' }],
-}
+  venue: venueSummary({ slug: 'lido', name: 'Lido', address: 'Cuvrystr. 7', city: 'Berlin' }),
+  lineup: [
+    {
+      artist: artistSummary({ slug: 'test-act', name: 'Test Act' }),
+      role: 'HEADLINER',
+      billingOrder: 0,
+    },
+  ],
+  promoters: [{ id: 1, slug: 'trinity', name: 'Trinity Music', imageSources: [] }],
+})
 
 describe('eventStartDate', () => {
   it('carries the summer offset for a summer date', () => {
@@ -61,7 +68,7 @@ describe('eventStartDate', () => {
   })
 
   it('is undefined with no date at all', () => {
-    expect(eventStartDate({ ...event, eventDate: undefined })).toBeUndefined()
+    expect(eventStartDate(lacking(event, 'eventDate'))).toBeUndefined()
   })
 })
 
@@ -132,10 +139,10 @@ describe('eventJsonLd', () => {
 
   // Partial structured data is rejected outright, and it costs a crawl to discover that.
   const required: [string, EventDetail][] = [
-    ['a title', { ...event, title: undefined }],
-    ['a date', { ...event, eventDate: undefined }],
-    ['a venue', { ...event, venue: undefined }],
-    ['a venue name', { ...event, venue: { slug: 'lido' } }],
+    ['a title', lacking(event, 'title')],
+    ['a date', lacking(event, 'eventDate')],
+    ['a venue', lacking(event, 'venue')],
+    ['a venue name', { ...event, venue: lacking(venueSummary({ slug: 'lido' }), 'name') }],
   ]
 
   for (const [missing, incomplete] of required) {
@@ -259,7 +266,7 @@ describe('eventJsonLd', () => {
 })
 
 describe('venueJsonLd', () => {
-  const venue: VenueDetail = {
+  const venue = venueDetail({
     slug: 'lido',
     name: 'Lido',
     address: 'Cuvrystr. 7',
@@ -268,7 +275,7 @@ describe('venueJsonLd', () => {
     latitude: 52.4977,
     longitude: 13.4437,
     websiteUrl: 'https://lido.test',
-  }
+  })
 
   it('describes the venue as a MusicVenue with its full address', () => {
     expect(venueJsonLd(venue, 'en')).toMatchObject({
@@ -411,17 +418,17 @@ describe('the page documents the view and the injector publish', () => {
   })
 
   it('are only the trail when the event lacks a required field', () => {
-    const documents = eventPageJsonLd({ ...event, eventDate: undefined }, 'en')
+    const documents = eventPageJsonLd(lacking(event, 'eventDate'), 'en')
     expect(documents.map((document) => document['@type'])).toEqual(['BreadcrumbList'])
   })
 
   it('are nothing until the entity can be named', () => {
-    expect(eventPageJsonLd({ ...event, title: undefined }, 'en')).toEqual([])
-    expect(venuePageJsonLd({ slug: 'lido' }, 'en')).toEqual([])
+    expect(eventPageJsonLd(lacking(event, 'title'), 'en')).toEqual([])
+    expect(venuePageJsonLd(lacking(venueDetail({ slug: 'lido' }), 'name'), 'en')).toEqual([])
   })
 
   it('name the venue listing in the page locale', () => {
-    expect(names(venuePageJsonLd({ slug: 'lido', name: 'Lido' }, 'de'))).toEqual([
+    expect(names(venuePageJsonLd(venueDetail({ slug: 'lido', name: 'Lido' }), 'de'))).toEqual([
       'Event Junkie',
       'Locations',
       'Lido',

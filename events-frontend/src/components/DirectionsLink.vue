@@ -1,12 +1,12 @@
 <script lang="ts" setup>
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import type { VenueSummary } from '@/api/types'
+import type { Place } from '@/lib/mapPins'
 import { clientMapsPlatform, directionsUrl, type MapsPlatform } from '@/lib/directions'
 import { venuePosition } from '@/lib/mapPins'
 import { TEXT_LINK_CLASS } from '@/lib/utils'
 
-const props = defineProps<{ venue: VenueSummary | null | undefined }>()
+const props = defineProps<{ venue: Place | null | undefined }>()
 
 const { t } = useI18n()
 

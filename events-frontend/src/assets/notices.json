@@ -1,5 +1,5 @@
 {
-  "componentCount": 380,
+  "componentCount": 381,
   "licenses": [
     {
       "license": "Apache-2.0",
@@ -69,12 +69,6 @@
           "name": "com.fasterxml.jackson.core:jackson-databind",
           "version": "2.21.8",
           "url": "https://github.com/FasterXML/jackson",
-          "ecosystem": "backend"
-        },
-        {
-          "name": "com.fasterxml.jackson.dataformat:jackson-dataformat-yaml",
-          "version": "2.21.8",
-          "url": "https://github.com/FasterXML/jackson-dataformats-text",
           "ecosystem": "backend"
         },
         {
@@ -469,25 +463,25 @@
         },
         {
           "name": "io.swagger.core.v3:swagger-annotations",
-          "version": "2.2.50",
+          "version": "3.0.0",
           "url": "https://github.com/swagger-api/swagger-core/modules/swagger-annotations",
           "ecosystem": "backend"
         },
         {
           "name": "io.swagger.core.v3:swagger-annotations-jakarta",
-          "version": "2.2.55",
+          "version": "2.2.38",
           "url": "https://github.com/swagger-api/swagger-core/modules/swagger-annotations",
           "ecosystem": "backend"
         },
         {
-          "name": "io.swagger.core.v3:swagger-core-jakarta",
-          "version": "2.2.55",
+          "name": "io.swagger.core.v3:swagger-core",
+          "version": "3.0.0",
           "url": "https://github.com/swagger-api/swagger-core/modules/swagger-core",
           "ecosystem": "backend"
         },
         {
-          "name": "io.swagger.core.v3:swagger-models-jakarta",
-          "version": "2.2.55",
+          "name": "io.swagger.core.v3:swagger-models",
+          "version": "3.0.0",
           "url": "https://github.com/swagger-api/swagger-core/modules/swagger-models",
           "ecosystem": "backend"
         },
@@ -672,14 +666,20 @@
           "ecosystem": "backend"
         },
         {
+          "name": "org.snakeyaml:snakeyaml-engine",
+          "version": "3.0.1",
+          "url": "https://bitbucket.org/snakeyaml/snakeyaml-engine",
+          "ecosystem": "backend"
+        },
+        {
           "name": "org.springdoc:springdoc-openapi-starter-common",
-          "version": "3.2.0",
+          "version": "3.2.1",
           "url": null,
           "ecosystem": "backend"
         },
         {
           "name": "org.springdoc:springdoc-openapi-starter-webflux-api",
-          "version": "3.2.0",
+          "version": "3.2.1",
           "url": null,
           "ecosystem": "backend"
         },
@@ -1323,6 +1323,12 @@
           "name": "tools.jackson.dataformat:jackson-dataformat-cbor",
           "version": "3.1.8",
           "url": "https://github.com/FasterXML/jackson-dataformats-binary",
+          "ecosystem": "backend"
+        },
+        {
+          "name": "tools.jackson.dataformat:jackson-dataformat-yaml",
+          "version": "3.1.8",
+          "url": "https://github.com/FasterXML/jackson-dataformats-text",
           "ecosystem": "backend"
         },
         {

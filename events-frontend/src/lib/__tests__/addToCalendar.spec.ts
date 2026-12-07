@@ -17,15 +17,16 @@ import {
   type CalendarTexts,
 } from '@/lib/addToCalendar'
 import { DEFAULT_DURATION_HOURS } from '@/lib/eventDuration'
+import { eventDetail, lacking, venueSummary } from '@/test/fixtures'
 
-const event: EventDetail = {
+const event = eventDetail({
   slug: '2026-06-12-lido-test-act',
   title: 'Test Act',
   eventType: 'CONCERT',
   eventDate: '2026-06-12',
   startTime: '20:00',
-  venue: { slug: 'lido', name: 'Lido', address: 'Cuvrystr. 7', city: 'Berlin' },
-}
+  venue: venueSummary({ slug: 'lido', name: 'Lido', address: 'Cuvrystr. 7', city: 'Berlin' }),
+})
 
 const NOW = new Date('2026-06-01T10:00:00Z')
 const PAGE = 'https://event-junkie.de/en/events/2026-06-12-lido-test-act'
@@ -114,7 +115,7 @@ describe('eventCalendarSpan', () => {
   })
 
   it('falls back to three hours for a type it does not know', () => {
-    const span = eventCalendarSpan({ ...event, eventType: undefined })
+    const span = eventCalendarSpan(lacking(event, 'eventType'))
     expect(span).toMatchObject({ end: new Date('2026-06-12T21:00:00Z') })
   })
 
@@ -156,29 +157,29 @@ describe('eventCalendarSpan', () => {
   })
 
   it('is null without a date', () => {
-    expect(eventCalendarSpan({ ...event, eventDate: undefined })).toBeNull()
+    expect(eventCalendarSpan(lacking(event, 'eventDate'))).toBeNull()
   })
 })
 
 describe('eventLocation', () => {
   it('joins what is known of the venue and the room', () => {
     expect(eventLocation({ ...event, room: 'Saal' }, EN)).toBe('Lido, Saal, Cuvrystr. 7, Berlin')
-    expect(eventLocation({ ...event, venue: undefined }, EN)).toBeUndefined()
+    expect(eventLocation(lacking(event, 'venue'), EN)).toBeUndefined()
   })
 
   it('names the house a relocated event moved to, then the old one', () => {
-    const moved: EventDetail = {
+    const moved = eventDetail({
       ...event,
       room: 'Saal',
       status: 'RELOCATED',
       relocatedTo: 'Säälchen',
-    }
+    })
     expect(eventLocation(moved, EN)).toBe('Moved to Säälchen, was Lido')
     expect(eventLocation(moved, DE)).toBe('Verlegt: Säälchen, vorher Lido')
   })
 
   it('gives the address of the house it moved to when we list that house', () => {
-    const moved: EventDetail = {
+    const moved = eventDetail({
       ...event,
       status: 'RELOCATED',
       relocatedTo: 'astra',
@@ -189,7 +190,7 @@ describe('eventLocation', () => {
         address: 'Revaler Str. 99',
         city: 'Berlin',
       },
-    }
+    })
     expect(eventLocation(moved, EN)).toBe('Astra Kulturhaus, Revaler Str. 99, Berlin, was Lido')
   })
 
@@ -219,18 +220,18 @@ describe('eventCalendarEntry', () => {
   })
 
   it('is null without a date', () => {
-    expect(eventCalendarEntry({ ...event, eventDate: undefined }, PAGE, EN)).toBeNull()
+    expect(eventCalendarEntry(lacking(event, 'eventDate'), PAGE, EN)).toBeNull()
   })
 
   // The strings EventCalendarControllerTest asserts for the subscription feed's entry.
   it('sends a relocated event to the house it moved to, as the subscription feed does', () => {
-    const moved: EventDetail = {
+    const moved = eventDetail({
       ...event,
-      venue: { ...event.venue, name: 'Hole44' },
+      venue: venueSummary({ ...event.venue, name: 'Hole44' }),
       status: 'RELOCATED',
       relocatedTo: 'Säälchen',
       subtitle: 'Live',
-    }
+    })
     const ics = toIcs(entryOf(moved), NOW)
     expect(icsValue(ics, 'LOCATION')).toBe('Moved to Säälchen\\, was Hole44')
     expect(icsValue(ics, 'DESCRIPTION')).toMatch(/^Moved to Säälchen\.\\n\\nLive/)

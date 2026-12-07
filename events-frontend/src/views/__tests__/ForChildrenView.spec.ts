@@ -4,6 +4,7 @@ import { createMemoryHistory, createRouter } from 'vue-router'
 import { defineComponent, h } from 'vue'
 import type { EventSummary } from '@/api/types'
 import { setI18nLocale } from '@/i18n'
+import { eventSummary } from '@/test/fixtures'
 
 const { getMock } = vi.hoisted(() => ({
   getMock: vi.fn<(path: string, init: { params: { query: unknown } }) => Promise<unknown>>(),
@@ -39,7 +40,7 @@ async function mountAt(path: string) {
 }
 
 function show(slug: string): EventSummary {
-  return { slug, title: slug, eventDate: '2099-01-10', startTime: '10:30' }
+  return eventSummary({ slug, title: slug, eventDate: '2099-01-10', startTime: '10:30' })
 }
 
 function eventRequests() {

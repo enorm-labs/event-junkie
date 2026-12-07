@@ -10,18 +10,19 @@ import {
   radiusQuery,
   venuePin,
 } from '@/lib/mapPins'
+import { eventSummary, venueSummary } from '@/test/fixtures'
 
-const ASTRA: VenueSummary = {
+const ASTRA = venueSummary({
   slug: 'astra',
   name: 'Astra',
   latitude: 52.507242,
   longitude: 13.451803,
-}
-const LIDO: VenueSummary = { slug: 'lido', name: 'Lido', latitude: 52.499, longitude: 13.444 }
-const NOWHERE: VenueSummary = { slug: 'nowhere', name: 'Nowhere', latitude: null, longitude: null }
+})
+const LIDO = venueSummary({ slug: 'lido', name: 'Lido', latitude: 52.499, longitude: 13.444 })
+const NOWHERE = venueSummary({ slug: 'nowhere', name: 'Nowhere', latitude: null, longitude: null })
 
 function event(slug: string, venue: VenueSummary): EventSummary {
-  return { slug, title: slug, eventDate: '2026-10-01', venue }
+  return eventSummary({ slug, title: slug, eventDate: '2026-10-01', venue })
 }
 
 describe('groupByVenue', () => {
