@@ -10,7 +10,6 @@ import de.norm.events.scraper.TecPage
 import de.norm.events.scraper.parseTecPage
 import de.norm.events.scraper.stringOrNull
 import de.norm.events.scraper.tecDateTime
-import de.norm.events.scraper.tecSourceId
 import de.norm.events.scraper.tecTermNames
 import de.norm.events.scraper.tecText
 import tools.jackson.databind.JsonNode
@@ -32,7 +31,9 @@ import tools.jackson.databind.JsonNode
  * asterisks (`**60s **`). `FREE ENTRY` marks the night free. A `VINYL-SESSION` segment stays in the title and is no genre.
  * - **The bar also shows Werder Bremen matches**, filed under the `Fussball` category. Those are skipped.
  *
- * The `slug` identifies an event, with the date [tecSourceId] adds for a recurring one. Every night is a DJ night, so a [EventType.PARTY].
+ * The bar recycles its posts: once a night is past, it moves that post to a later night (post `…-vinyl-only-13` went
+ * from 23 November to 7 December, event 12193). So the `sourceId` is the start date and the `slug`
+ * (`soulcat:2026-12-07-<slug>`), and a recycled post is a new night, not a moved one. Every night is a DJ night, so a [EventType.PARTY].
  *
  * @see SoulcatWebsiteImporter for the HTTP fetch orchestrator.
  * @see de.norm.events.scraper.parseTecPage for the page shape and the field readers.
@@ -61,7 +62,7 @@ class SoulcatApiScraper {
             endDate = end?.toLocalDate(),
             endTime = end?.toLocalTime(),
             sourceUrl = event.path("url").asString(""),
-            sourceId = event.tecSourceId(EventSource.SOULCAT, slug),
+            sourceId = "${EventSource.SOULCAT.sourceIdPrefix}${start.toLocalDate()}-$slug",
             genre = genreOf(title, parts, djs != null),
             free = FREE_ENTRY.containsMatchIn(rawTitle),
             artists = djs?.split(NAME_SEPARATOR)?.map { ScrapedArtist(name = withAliasPrefix(it.trim()), role = ArtistRole.DJ) }.orEmpty()

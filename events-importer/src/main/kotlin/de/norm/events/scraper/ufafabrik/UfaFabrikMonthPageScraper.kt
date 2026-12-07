@@ -120,7 +120,9 @@ class UfaFabrikMonthPageScraper {
  * support, and the guest of `… – special guest: Dotschy Reinhardt` is support too. Local, because at most
  * venues `mit` opens a night's guests, which is why the shared `WITH_FRAME_PATTERN` is opt-in. `Lacrimosa mit Orchester` and `X mit seiner Band` stay one act.
  * A subtitle that bills `<Act> & Special Guest <Guest>` names the acts of a night the title only names
- * (`Balkan Christmas Night`), and a `Karaoke` label bills nobody (#3731). Nor does a show about someone, whose subtitle
+ * (`Balkan Christmas Night`), and a sing-along bills nobody (#3731): a `Karaoke` or `Mitsing-Abend` label, or a title
+ * that names the format (`Schalala - Das Mitsingding`, event 10730), whose hosts are named only in the blurb. The title
+ * counts too, because the show page's second read has no label. Nor does a show about someone, whose subtitle
  * reads `Ein musikalischer Abend über …` (events 12457, 12458): its title names the subject, and the house names the
  * performers only in the blurb. A title act ending in `Party`, `Show`, `Revue` or `Gala` is the show's name, not an act
  * (`Gretchens Christmas Party`, #4419); a subtitle's acts and a special guest still count. The show page's
@@ -133,7 +135,7 @@ internal fun ufaFabrikArtists(
     label: String? = null,
     description: String? = null
 ): List<ScrapedArtist> {
-    if (label?.contains(KARAOKE, ignoreCase = true) == true) return emptyList()
+    if (listOfNotNull(label, title).any { SING_ALONG.containsMatchIn(it) }) return emptyList()
     if (subtitle != null && SHOW_ABOUT.containsMatchIn(subtitle)) return emptyList()
     if (eventType != EventType.CONCERT.name) return buildArtistsForEventType(title, subtitle, eventType, description)
     if (subtitle != null && SPECIAL_GUEST.find(title) == null && (SPECIAL_GUEST.find(subtitle)?.range?.first ?: 0) > 0) {
@@ -166,7 +168,8 @@ private fun splitAtMit(artist: ScrapedArtist): List<ScrapedArtist> {
 private val SPECIAL_GUEST =
     Regex("""\s*(?:(?:[-–—&+,]|\bmit\b)\s*)?\bspecial\s+guests?\b\s*:?\s*""", RegexOption.IGNORE_CASE)
 
-private const val KARAOKE = "karaoke"
+/** A night where the audience sings: `Karaoke`, `Mitsing-Abend`, `Das Mitsingding`. */
+private val SING_ALONG = Regex("karaoke|mitsing", RegexOption.IGNORE_CASE)
 
 /** `Ein Abend über …`, `Ein musikalischer Abend für …`: a show about a person, not a billing. */
 private val SHOW_ABOUT = Regex("""^\s*ein(?:\s+\p{L}+)?\s+abend\s+(?:über|für)\b""", RegexOption.IGNORE_CASE)

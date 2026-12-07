@@ -48,12 +48,13 @@ fun hasLanguageMarker(text: String?): Boolean = !text.isNullOrBlank() && text.li
  * run of at least [MIN_TAIL_LINES] such lines is a shared tail: the line-up after the second half.
  * A single closing line stays with its half. Each half must detect as the language it is cut as,
  * and the two must differ. Anything less returns null, so the text is stored as published.
+ * A blank line is the venue's paragraph break, and each half keeps it (SO36's ROLLER DISCO, event 16834).
  */
 fun splitBilingualDescription(text: String?): BilingualDescription? {
     if (text.isNullOrBlank()) return null
     val raw = text.lines().map { it.trim() }
     val hasPointer = raw.any { POINTER.containsMatchIn(it) }
-    val lines = raw.mapNotNull { line -> if (POINTER.containsMatchIn(line)) stripPointer(line) else line.ifEmpty { null } }
+    val lines = raw.mapNotNull { line -> if (POINTER.containsMatchIn(line)) stripPointer(line) else line }
     val cut = byHeadings(lines) ?: if (hasPointer) byDetection(lines) else null
     return cut?.toBilingual()
 }
@@ -65,13 +66,13 @@ private data class Cut(
 ) {
     /** The two halves, or null unless exactly German and English are present and each reads as itself. */
     fun toBilingual(): BilingualDescription? {
-        val nonEmpty = sections.filter { it.second.isNotEmpty() }
+        val nonEmpty = sections.filter { (_, lines) -> lines.any { it.isNotBlank() } }
         val (body, tail) = splitTail(nonEmpty)
         val halves = body.groupBy({ it.first }, { it.second }).mapValues { (_, parts) -> parts.flatten() }
         val confirmed = halves.size == 2 && halves.all { (language, lines) -> detect(lines) == language }
         if (!confirmed) return null
         val (first, second) = halves.keys.toList()
-        val compose = { language: DescriptionLanguage -> trimEdgeRules((head + halves.getValue(language) + tail).joinToString("\n")) }
+        val compose = { language: DescriptionLanguage -> trimEdgeRules(paragraphs(head + halves.getValue(language) + tail)) }
         return BilingualDescription(original = compose(first), alt = compose(second))
     }
 
@@ -79,7 +80,8 @@ private data class Cut(
     private fun splitTail(sections: List<Pair<DescriptionLanguage, List<String>>>): Pair<List<Pair<DescriptionLanguage, List<String>>>, List<String>> {
         val last = sections.lastOrNull()
         val run = last?.second?.takeLastWhile { DescriptionLanguage.detect(it) == null }.orEmpty()
-        return if (last != null && run.size >= MIN_TAIL_LINES && run.size < last.second.size) {
+        val runLines = run.count { it.isNotBlank() }
+        return if (last != null && runLines >= MIN_TAIL_LINES && runLines < last.second.count { it.isNotBlank() }) {
             sections.dropLast(1) + (last.first to last.second.dropLast(run.size)) to run
         } else {
             sections to emptyList()
@@ -123,6 +125,13 @@ fun plainMathAlphanumerics(text: String): String {
 
 private val MATH_ALPHANUMERICS = 0x1D400..0x1D7FF
 
+/** [lines] joined, with one blank line for each run of them and none at either end. */
+private fun paragraphs(lines: List<String>): String =
+    lines
+        .filterIndexed { i, line -> line.isNotBlank() || (i > 0 && lines[i - 1].isNotBlank()) }
+        .joinToString("\n")
+        .trim('\n')
+
 /** The cut at headings and separators, or null when the text has none. */
 private fun byHeadings(lines: List<String>): Cut? {
     val headings = lines.indices.mapNotNull { i -> headingLanguage(lines[i])?.let { i to it } }
@@ -158,7 +167,7 @@ private fun byDetection(lines: List<String>): Cut? {
     if (firstLanguage == null || secondLanguage == null || lastOfFirst > switch) return null
     val rule = (lastOfFirst + 1 until switch).firstOrNull { RULE.matches(lines[it]) }
     if (rule != null) {
-        val ownHead = rule + 1 < switch
+        val ownHead = (rule + 1 until switch).any { lines[it].isNotBlank() }
         return Cut(
             head = if (ownHead) emptyList() else lines.subList(0, start),
             sections =

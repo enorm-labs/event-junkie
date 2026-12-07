@@ -99,6 +99,8 @@ internal val GENRE_SYNONYMS: Map<String, String> =
         "straightedgehardcore" to "Hardcore",
         // Delimiter-less compound label some venues write concatenated (Wild at Heart)
         "stonerpsychedelicmetal" to "Metal",
+        "stoner" to "Stoner-Rock",
+        "stonerrock" to "Stoner-Rock",
         // Drugstore's radar bills glue the words and add an adjective. The spaced forms already reach Metal word by word.
         "blackmetal" to "Metal",
         "deathmetal" to "Metal",
@@ -350,13 +352,16 @@ internal val GENRE_SYNONYMS: Map<String, String> =
         "garagepunkpsych" to "Garage-Punk",
         "eggpunk" to "Egg-Punk",
         "akustikpunk" to "Folk-Punk",
+        // Schokoladen's "Akustik JazzPunk" (event 17091).
+        "jazzpunk" to "Jazz-Punk",
+        "akustikjazzpunk" to "Jazz-Punk",
         "bewegungspunk" to "Punk",
         "solopunk" to "Punk",
         "solarpunk" to "Punk",
         "astropunk" to "Punk",
         "coldpunk" to "Punk",
         "powerpunk" to "Punk",
-        "noisyjazzpunk" to "Punk",
+        "noisyjazzpunk" to "Jazz-Punk",
         "rnrmetalpunk" to "Punk",
         "metalhcpunk" to "Punk",
         "postdigitalpunk" to "Post-Punk",
@@ -580,8 +585,11 @@ private val NON_GENRE_TOKENS: Set<String> =
         "social",
         "filth",
         "whacking",
-        // A band's own coinage beside its genres, Schokoladen's "Doom/Sludge/Post-Noir" (event 14988).
-        "postnoir"
+        // A band's own coinage beside its genres: Schokoladen's "Doom/Sludge/Post-Noir" (event 14988) and
+        // "Post-HC/Robocore/Stoner/Doppelcore/Math" (event 17090).
+        "postnoir",
+        "robocore",
+        "doppelcore"
     )
 
 /**

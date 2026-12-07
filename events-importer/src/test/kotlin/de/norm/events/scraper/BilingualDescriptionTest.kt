@@ -122,6 +122,25 @@ class BilingualDescriptionTest {
         ownHead.alt shouldBe "ROLLER SKATE DISCO!\n$ENGLISH"
     }
 
+    // SO36's ROLLER DISCO (event 16834) lost every paragraph break in both halves.
+    @Test
+    fun `each half keeps the paragraph breaks, one blank line for a run and none at the edges`() {
+        val split =
+            splitBilingualDescription("+++ English version see below +++\n\nRollers HiFi\n\n\n$GERMAN\n\n$GERMAN\n\n+++++++\n\n$ENGLISH\n\n$ENGLISH\n")
+                .shouldNotBeNull()
+
+        split.original shouldBe "Rollers HiFi\n\n$GERMAN\n\n$GERMAN"
+        split.alt shouldBe "Rollers HiFi\n\n$ENGLISH\n\n$ENGLISH"
+    }
+
+    @Test
+    fun `a blank line around a heading is no paragraph of either half`() {
+        val split = splitBilingualDescription("DE\n\n$GERMAN\n\nEN\n\n$ENGLISH\nSee you!").shouldNotBeNull()
+
+        split.original shouldBe GERMAN
+        split.alt shouldBe "$ENGLISH\nSee you!"
+    }
+
     @Test
     fun `trimEdgeRules drops rules at the edges and keeps one between paragraphs`() {
         trimEdgeRules("~~~~~~\n\n$ENGLISH\n\n=====\n***\n") shouldBe ENGLISH

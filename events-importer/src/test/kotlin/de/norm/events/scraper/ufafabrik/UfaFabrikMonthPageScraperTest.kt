@@ -150,10 +150,19 @@ class UfaFabrikMonthPageScraperTest {
     }
 
     @Test
+    fun `bills nobody from the title of a sing-along`() {
+        // Event 10730: "Schalala" is the show's name; the three hosts are named only in the blurb.
+        ufaFabrikArtists("Schalala - Das Mitsingding", null, EventType.SHOW.name, "Mitsing-Abend").shouldBeEmpty()
+        // The show page's second read passes no label.
+        ufaFabrikArtists("Schalala - Das Mitsingding", null, EventType.SHOW.name, description = "Schalala die Weihnachts-Mitsing-Show").shouldBeEmpty()
+        month("ufafabrik-program-202612.html").first { it.title == "Schalala - Das Mitsingding" }.artists.shouldBeEmpty()
+    }
+
+    @Test
     fun `leaves a mit in a show that is not a concert to the shared rules`() {
-        ufaFabrikArtists("Schalala - Das Mitsingding", null, EventType.SHOW.name) shouldBe
+        ufaFabrikArtists("Bridge Markland mit Faust", null, EventType.SHOW.name) shouldBe
             de.norm.events.scraper
-                .buildArtistsForEventType("Schalala - Das Mitsingding", null, EventType.SHOW.name)
+                .buildArtistsForEventType("Bridge Markland mit Faust", null, EventType.SHOW.name)
     }
 
     @Test

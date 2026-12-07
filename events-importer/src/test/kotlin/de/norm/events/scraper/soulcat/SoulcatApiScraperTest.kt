@@ -18,7 +18,7 @@ import java.time.LocalTime
 class SoulcatApiScraperTest {
     private val events = SoulcatApiScraper().scrapePage(fixtureText("soulcat/soulcat-events.json")).events
 
-    private fun event(slug: String) = events.single { it.sourceId == "soulcat:$slug" }
+    private fun event(slug: String) = events.single { it.sourceId.matches(Regex("""soulcat:\d{4}-\d{2}-\d{2}-$slug""")) }
 
     @Test
     fun `skips the football screenings`() {
@@ -164,6 +164,22 @@ class SoulcatApiScraperTest {
         val page = SoulcatApiScraper().scrapePage("""{ "events": [$recurring] }""")
 
         page.events.map { it.sourceId } shouldContainExactly
-            listOf("soulcat:dj-krawallisch-2026-10-20", "soulcat:dj-krawallisch-2026-10-27")
+            listOf("soulcat:2026-10-20-dj-krawallisch", "soulcat:2026-10-27-dj-krawallisch")
+    }
+
+    @Test
+    fun `keys a recycled post by its date, so a later night is a new event and not a move`() {
+        // Event 12193: the bar moved post `…-vinyl-only-13` from 23 November to 7 December once the first night was past.
+        fun keyOn(date: String) =
+            SoulcatApiScraper()
+                .scrapePage(
+                    """{ "events": [{ "slug": "bartenders-choice-13", "title": "60s RnB & Soul – Bartenders Choice",
+                         "start_date": "$date 18:30:00", "url": "https://soulcat-berlin.com/events/bartenders-choice-13/" }] }"""
+                ).events
+                .single()
+                .sourceId
+
+        keyOn("2026-11-23") shouldBe "soulcat:2026-11-23-bartenders-choice-13"
+        keyOn("2026-12-07") shouldBe "soulcat:2026-12-07-bartenders-choice-13"
     }
 }
