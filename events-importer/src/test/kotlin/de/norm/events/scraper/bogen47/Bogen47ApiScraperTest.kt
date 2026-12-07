@@ -236,6 +236,49 @@ class Bogen47ApiScraperTest {
             listOf("Chickenmilk dot com", "ANTHEM", "shyweek", "ghula", "dj stuart", "productmusic", "soumdcloud")
     }
 
+    // Post 7817 billed the night's title, `Mavka` and `The Witch And The Devils`, and missed two of the three acts (#6092).
+    @Test
+    fun `scrapePage bills the names under a PROGRAM label, not the night's title`() {
+        val description =
+            """PROGRAM:\r\npanna vmerla\r\nMavka\r\nZaraBudu\r\n+ Charity auction\r\n+ Charity raffle\r\n+ Jewellery for sale\r\n""" +
+                """♡ Hosted by: Jane Doe\r\n\r\nDRESS CODE: Optional! Feel free to transform yourself.\r\nENTRY: By donation."""
+        val artists = eventDescribed("MAVKA, THE WITCH AND THE DEVILS", description, eventType = "").artists
+
+        artists.map { it.name } shouldContainExactly listOf("panna vmerla", "Mavka", "ZaraBudu")
+        artists.map { it.role }.toSet() shouldBe setOf(ArtistRole.HEADLINER)
+    }
+
+    @Test
+    fun `scrapePage reads every spelling of the line-up label`() {
+        listOf("PROGRAM:", "Programme:", "Programm:", "LINE-UP:", "Line up:", "Lineup:").forEach { label ->
+            eventDescribed("Night Title", """$label\r\nSin Davis\r\nLilyth""").artists.map { it.name } shouldContainExactly
+                listOf("Sin Davis", "Lilyth")
+        }
+    }
+
+    @Test
+    fun `scrapePage ends a PROGRAM block at a blank line, a plus, a heart or a label`() {
+        listOf(
+            """PROGRAM:\r\nSin Davis\r\nLilyth\r\n\r\nt1m""",
+            """PROGRAM:\r\nSin Davis\r\nLilyth\r\n+ t1m""",
+            """PROGRAM:\r\nSin Davis\r\nLilyth\r\n♡ t1m""",
+            """PROGRAM:\r\nSin Davis\r\nLilyth\r\nDoors: 19:00\r\nt1m"""
+        ).forEach { description ->
+            eventDescribed("Night Title", description).artists.map { it.name } shouldContainExactly listOf("Sin Davis", "Lilyth")
+        }
+    }
+
+    // Posts 7137 and 7082 set a blank line under `Lineup:` and between the names; their titles bill the acts.
+    @Test
+    fun `scrapePage keeps the title's act when a PROGRAM block holds fewer than two names`() {
+        listOf(
+            """PROGRAM:\r\nSin Davis\r\n+ Charity auction""",
+            """Lineup:\r\n\r\nSin Davis\r\n\r\nLilyth\r\n\r\nt1m"""
+        ).forEach { description ->
+            eventDescribed("Ben Morgan", description).artists.map { it.name } shouldContainExactly listOf("Ben Morgan")
+        }
+    }
+
     // Event 15712: the acts after "With music from", without the secret one.
     @Test
     fun `scrapePage bills the acts after With music from`() {
