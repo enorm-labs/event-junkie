@@ -3,6 +3,7 @@ package de.norm.events.scraper.humboldtforum
 import de.norm.events.event.ArtistRole
 import de.norm.events.event.EventStatus
 import de.norm.events.event.EventType
+import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.fixtureText
 import de.norm.events.scraper.isForChildren
 import io.kotest.matchers.collections.shouldBeEmpty
@@ -360,6 +361,55 @@ class HumboldtForumApiScraperTest {
     fun `splits a comma list without a final conjunction into its names`() {
         actsOf(EventType.CONCERT, "Abend", "Mit FAYIM, OMAR KTD").map { it.name } shouldBe listOf("FAYIM", "OMAR KTD")
     }
+
+    @Test
+    fun `stores the subline as the subtitle, trimmed`() {
+        row("170175-202611131900").subtitle shouldBe "lautten compagney BERLIN trifft traditionelle mongolische Musik und Gegenwartspoesie"
+        row("173508-202611221300").subtitle shouldBe "Geschichten über Vielfalt und Freundschaft"
+        row("172891-202611272000").subtitle.shouldBeNull()
+    }
+
+    @Test
+    fun `stores a subline that bills the acts as the subtitle too`() {
+        val queerPop = row("173684-202612111930")
+
+        queerPop.subtitle shouldBe "Mit FAYIM, OMAR KTD und SXCL"
+        queerPop.artists.map { it.name } shouldBe listOf("FAYIM", "OMAR KTD", "SXCL")
+    }
+
+    @ParameterizedTest(name = "subline \"{0}\" is no subtitle")
+    @CsvSource("''", "'   '", "'\u00A0'")
+    fun `reads an empty or blank subline as no subtitle`(subline: String) {
+        talk(subline = subline).single().subtitle.shouldBeNull()
+    }
+
+    @ParameterizedTest(name = "subline \"{0}\" repeats the title")
+    @CsvSource("Ein Gespräch", "ein gespräch", "'  EIN   Gespräch '", "Ein&nbsp;Gespräch")
+    fun `stores no subline that repeats the title`(subline: String) {
+        val event = talk(subline = subline).single()
+
+        event.storedSubtitleOfEntity().shouldBeNull()
+    }
+
+    @Test
+    fun `stores a subline that differs from the title by punctuation, which the shared rule does not fold`() {
+        talk(subline = "Ein Gespräch!").single().storedSubtitleOfEntity() shouldBe "Ein Gespräch!"
+    }
+
+    @Test
+    fun `keeps a long subline whole`() {
+        val long = "Gesprächsreihe mit Gästen aus Wissenschaft, Bildung, Politik und Kultur, ".repeat(6).trim()
+
+        talk(subline = long).single().storedSubtitleOfEntity() shouldBe long
+    }
+
+    @Test
+    fun `decodes the entities and the no-break spaces of a subline`() {
+        talk(subline = "Tüfteln &amp; Designen mit&nbsp;Lasercutter\u00A0&#8211; Co.").single().subtitle shouldBe
+            "Tüfteln & Designen mit Lasercutter – Co."
+    }
+
+    private fun ScrapedEvent.storedSubtitleOfEntity() = toEventEntity(venueId = 1L, venueSlug = "humboldt-forum", eventSourceId = 1L).subtitle
 
     @Test
     fun `reads an empty list as no events`() {
