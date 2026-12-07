@@ -235,6 +235,21 @@ CREATE FUNCTION events.drop_artist_billed_only_by(artist_slug text, source_prefi
 END;
 
 --
+-- Name: set_event_source_enabled_at(); Type: FUNCTION; Schema: events; Owner: -
+--
+
+CREATE FUNCTION events.set_event_source_enabled_at() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+BEGIN
+    IF NEW.enabled AND NOT OLD.enabled THEN
+        NEW.enabled_at = now();
+    END IF;
+    RETURN NEW;
+END;
+$$;
+
+--
 -- Name: set_name_changed_at(); Type: FUNCTION; Schema: events; Owner: -
 --
 
@@ -801,6 +816,7 @@ CREATE TABLE events.event_source (
     last_failure_reason text,
     role text DEFAULT 'MAIN'::text NOT NULL,
     collapse_streak integer,
+    enabled_at timestamp with time zone,
     CONSTRAINT event_source_collapse_streak_check CHECK ((collapse_streak >= 0)),
     CONSTRAINT event_source_description_licence_valid CHECK (((description_licence IS NULL) OR (description_licence = ANY (ARRAY['PERMITTED'::text, 'PROHIBITED'::text, 'UNCLEAR'::text])))),
     CONSTRAINT event_source_image_licence_valid CHECK (((image_licence IS NULL) OR (image_licence = ANY (ARRAY['PERMITTED'::text, 'PROHIBITED'::text, 'UNCLEAR'::text])))),
@@ -1987,6 +2003,12 @@ CREATE TRIGGER trg_artist_name_changed_at BEFORE UPDATE OF name ON events.artist
 --
 
 CREATE TRIGGER trg_artist_updated_at BEFORE UPDATE ON events.artist FOR EACH ROW EXECUTE FUNCTION events.set_updated_at();
+
+--
+-- Name: event_source trg_event_source_enabled_at; Type: TRIGGER; Schema: events; Owner: -
+--
+
+CREATE TRIGGER trg_event_source_enabled_at BEFORE UPDATE OF enabled ON events.event_source FOR EACH ROW EXECUTE FUNCTION events.set_event_source_enabled_at();
 
 --
 -- Name: event_source trg_event_source_updated_at; Type: TRIGGER; Schema: events; Owner: -

@@ -113,6 +113,12 @@ data class EventSourceEntity(
     @ReadOnlyProperty
     val flagReason: String? = null,
     /**
+     * When [enabled] last went from false to true, or `null` if it has not since V327. A trigger writes it, so it is
+     * read-only to a save. The stale clock starts here for a source enabled again (#5806).
+     */
+    @ReadOnlyProperty
+    val enabledAt: Instant? = null,
+    /**
      * What this source does with its events, one of [SourceRole]'s names (ADR-043). `MAIN` for every
      * source until a reviewed enrichment source is added; text, as [status] is, and a CHECK keeps it
      * to the two values (V131).
