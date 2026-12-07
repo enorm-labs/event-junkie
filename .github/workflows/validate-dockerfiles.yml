@@ -27,7 +27,7 @@ permissions:
 
 env:
   # A string in YAML, so Renovate's `customManagers` watch it (ADR-024).
-  HADOLINT_VERSION: v2.15.1
+  HADOLINT_VERSION: v2.16.1
 
 jobs:
   hadolint:
