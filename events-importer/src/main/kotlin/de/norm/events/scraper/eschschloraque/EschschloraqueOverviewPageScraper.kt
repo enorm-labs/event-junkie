@@ -74,7 +74,13 @@ class EschschloraqueOverviewPageScraper {
         document: Document,
         baseUrl: String
     ): List<ScrapedEvent> {
-        val nodes = document.select(".node-veranstaltung").filterNot { CLOSED.matches(it.textAt(".veranstaltung-title").orEmpty()) }
+        val nodes =
+            document.select(".node-veranstaltung").filterNot { node ->
+                val closed = CLOSED.matches(node.textAt(".veranstaltung-title").orEmpty())
+                (closed || billsOnlyOpeningHours(node.select(PROSE_PARAGRAPHS).text())).also { skipped ->
+                    if (skipped && !closed) logger.info { "Skipping Eschschloraque node '${node.attr("about")}': opening hours only, out of scope" }
+                }
+            }
         return nodes.parseListing(logger, "Eschschloraque event node") { node ->
             parseNode(node, baseUrl)
         }
@@ -538,3 +544,18 @@ private val VINYL_SESSION = Regex("""^(.+?)\s+vinyl\s*-?\s*sessions?$""", RegexO
 
 /** An article, up to four words of description, and the word `DJ`. */
 private const val DJ_BIO = """(?:an?|eine?)\s+(?:[\p{L}-]+\s+){0,4}?DJ\b"""
+
+/**
+ * Whether every clause of a night's [prose] names opening hours: `ab 14 geöffnet, wir schließen heute um 20 Uhr` (event 17072).
+ * The bar is open, but nothing is on, like a night named only `Geschlossen`. One clause about anything else keeps the night.
+ */
+private fun billsOnlyOpeningHours(prose: String): Boolean {
+    val clauses = prose.split(CLAUSE_BREAK).map { it.trim() }.filter { it.isNotEmpty() }
+    return clauses.isNotEmpty() && clauses.all { OPENING_HOURS.containsMatchIn(it) }
+}
+
+/** A clause about when the bar opens or shuts. */
+private val OPENING_HOURS = Regex("""geöffnet|geschlossen|schließ|schliess|öffnungszeit""", RegexOption.IGNORE_CASE)
+
+/** A comma, semicolon or exclamation mark, or a full stop before a space: `20.30 Uhr` stays one clause. */
+private val CLAUSE_BREAK = Regex("""[,;!]|\.(?=\s|$)""")

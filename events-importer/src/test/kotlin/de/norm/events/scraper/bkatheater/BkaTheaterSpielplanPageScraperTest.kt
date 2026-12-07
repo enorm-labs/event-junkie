@@ -198,11 +198,24 @@ class BkaTheaterSpielplanPageScraperTest {
         inlineRow("Ensemble:", "Abend", "Neue Musik", "Musikkabarett & Lesung").genre shouldBe "Neue Musik, Musikkabarett & Lesung"
     }
 
+    @Test
+    fun `drops a row whose title or badge bills a market (event 17084)`() {
+        inlineRows("Last minute Weihnachtsmarkt", "", "Weihnachtsmarkt").shouldBeEmpty()
+        inlineRows("Geschenke für alle", "", "Weihnachtsmarkt").shouldBeEmpty()
+        inlineRows("Marktschreier:", "Ein Abend", "Comedy") shouldHaveSize 1
+    }
+
     private fun inlineRow(
         heading: String,
         programme: String,
         vararg badges: String
-    ): ScrapedEvent {
+    ): ScrapedEvent = inlineRows(heading, programme, *badges).single()
+
+    private fun inlineRows(
+        heading: String,
+        programme: String,
+        vararg badges: String
+    ): List<ScrapedEvent> {
         val badgeSpans = badges.joinToString("") { """<span class="badge bka-badge" data-badge="$it">$it</span>""" }
         val html =
             """
@@ -211,7 +224,7 @@ class BkaTheaterSpielplanPageScraperTest {
             <a class="event-title" href="/prg/1?tid=9001"><h2>$heading</h2><h3>$programme</h3></a>$badgeSpans
             </div>
             """.trimIndent()
-        return scraper.scrape(Jsoup.parse(html, url), url).single()
+        return scraper.scrape(Jsoup.parse(html, url), url)
     }
 
     @Test

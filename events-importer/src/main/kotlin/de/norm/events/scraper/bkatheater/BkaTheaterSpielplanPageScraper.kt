@@ -6,6 +6,7 @@ import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.FOUR_DIGIT_CLOCK
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
+import de.norm.events.scraper.billsMarket
 import de.norm.events.scraper.blankToNull
 import de.norm.events.scraper.childrensShowPhrase
 import de.norm.events.scraper.collapseWhitespace
@@ -46,7 +47,8 @@ import java.time.LocalTime
  *
  * The full date sits only in `data-eventdate`, as the row prints `16.10.`. `data-tid` is the
  * performance and keys it; `data-pid` is the production, whose page all its performances share. A
- * `bka-spielfrei` row marks a dark evening. The red status dot, `bka-color-rot`, is a sold-out night.
+ * `bka-spielfrei` row marks a dark evening. The red status dot, `bka-color-rot`, is a sold-out night. A row whose
+ * title or badge bills a market (`Weihnachtsmarkt`) is out of scope.
  *
  * The page's JSON-LD repeats the next 30 performances with the shop price, matched by date, clock and title. A Platypus
  * Theater performance links its own shop, whose link carries the single-ticket price as `price_single=10.00€`; it prices a
@@ -81,6 +83,11 @@ class BkaTheaterSpielplanPageScraper {
         val act = heading.removeSuffix(":").trim().takeIf { heading.endsWith(":") && programme != null }
         val title = if (act != null) "$act: $programme" else heading.removeSuffix(":").trim()
         val badges = badgesOf(row)
+        // A market is out of scope (EVENT_SCOPE.md §3.2): the `Last minute Weihnachtsmarkt` voucher and merch sale (event 17084).
+        if (billsMarket(title) || badges.any(::billsMarket)) {
+            logger.info { "Skipping BKA Theater performance $tid '$title': a market, out of scope" }
+            return null
+        }
         val note = row.textAt(".description")?.takeUnless { PREMIERE_MARKER.matches(it) }
         val startTime = row.selectFirst("[data-eventtime]")?.attr("data-eventtime")?.let { parseTime(it, FOUR_DIGIT_CLOCK) }
         val eventType = bkaEventType(badges)
