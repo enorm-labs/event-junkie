@@ -127,9 +127,11 @@ class AnthropicTranslationEngine(
      * **Names are compared in a normalised form**, so `D'Artagnan` keeps `D’Artagnan`. Five of the nine
      * descriptions production refused every night named an act with a typographic apostrophe (#1823).
      *
-     * **The venue's headings and emphasis must come back** (#5857): the same number of `## ` lines, bold
-     * spans and italic spans as the source, and no more stray markers. A lost marker would leave a stray `**`
-     * on the page. Two spans that only a space separates count as one, so a reply may join them (#6096).
+     * **The venue's headings must come back, and its emphasis must not grow** (#5857): the same number of `## `
+     * lines, no more bold or italic runs than the source, and no more stray markers. A lost marker would leave a stray
+     * `**` on the page, and a run the source lacks is emphasis the model invented. A reply with fewer runs is accepted
+     * (#6125): a name without its italics is a smaller defect than the German text on the English page. Two spans that
+     * only a space separates count as one, so a reply may join them (#6096).
      */
     private fun isPlausible(
         request: TranslationRequest,
@@ -138,6 +140,8 @@ class AnthropicTranslationEngine(
         val ratio = translated.length.toDouble() / request.text.length
         val source = normalise(request.text)
         val output = normalise(translated)
+        val sourceMarkup = markupOf(request.text)
+        val replyMarkup = markupOf(translated)
         val lost =
             request.protectedTerms.filter {
                 val term = normalise(it)
@@ -145,11 +149,25 @@ class AnthropicTranslationEngine(
             }
         val rejection =
             when {
-                ratio < MIN_LENGTH_RATIO || ratio > MAX_LENGTH_RATIO -> "its length ratio was $ratio"
-                lost.isNotEmpty() -> "it lost ${lost.size} protected name(s): ${lost.joinToString { "'$it'" }}"
-                markupOf(request.text) != markupOf(translated) -> "its markup differs: ${markupOf(request.text)} became ${markupOf(translated)}"
-                strayOf(translated) > strayOf(request.text) -> "its markup differs: ${strayOf(request.text)} stray marker(s) became ${strayOf(translated)}"
-                else -> null
+                ratio < MIN_LENGTH_RATIO || ratio > MAX_LENGTH_RATIO -> {
+                    "its length ratio was $ratio"
+                }
+
+                lost.isNotEmpty() -> {
+                    "it lost ${lost.size} protected name(s): ${lost.joinToString { "'$it'" }}"
+                }
+
+                replyMarkup.headings != sourceMarkup.headings || replyMarkup.bold > sourceMarkup.bold || replyMarkup.italic > sourceMarkup.italic -> {
+                    "its markup differs: $sourceMarkup became $replyMarkup"
+                }
+
+                strayOf(translated) > strayOf(request.text) -> {
+                    "its markup differs: ${strayOf(request.text)} stray marker(s) became ${strayOf(translated)}"
+                }
+
+                else -> {
+                    null
+                }
             }
         rejection?.let { logger.warn { "Rejected a translation because $it" } }
         return rejection == null
