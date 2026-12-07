@@ -83,12 +83,16 @@ event-junkie-alerts-smtp-password event-junkie-scaleway-project-id event-junkie-
 event-junkie-images-secret-key event-junkie-anthropic-api-key discogs-consumer-key discogs-consumer-secret instagram-token
 event-junkie-tem-read-key"
 for env in staging production; do
-    for suffix in github-dispatch o2-root-password tem-secret-key vapid-private-key \
+    for suffix in github-dispatch o2-root-password o2-ingestion-token tem-secret-key vapid-private-key \
         vapid-public-key imgproxy-key imgproxy-salt; do
         ITEMS="$ITEMS event-junkie-$env-$suffix"
     done
 done
 for item in $ITEMS; do printf 'zq9x-%s' "$item" >"$FAKE_KC/$item"; done
+# The token item holds <name>:<token>, one per kube context.
+for ctx in staging production staging-next; do
+    printf 'collectors-1:o2oi_zq9x-%s' "$ctx" >"$FAKE_KC/event-junkie-$ctx-o2-ingestion-token"
+done
 
 # run <name> <expected exit> <args…>: runs the script, keeps its output in $OUT.
 run() {
@@ -125,9 +129,10 @@ secret observability-postgres-exporter && fail "staging write: postgres-exporter
 secret event-junkie-events-bff-db && fail "staging write: events-bff-db is Flux's, from git"
 want_header="Basic $(printf '%s' 'hello@event-junkie.de:zq9x-event-junkie-staging-o2-root-password' | base64 | tr -d '\n')"
 [ "$(key_of flux-system-openobserve-credentials O2_BASIC_AUTH_HEADER)" = "$want_header" ] || fail "staging write: wrong header"
+want_token="Basic $(printf '%s' 'collectors-1:o2oi_zq9x-staging' | base64 | tr -d '\n')"
 for ns in observability observability-agent; do
-    [ "$(key_of "$ns-openobserve-collector-auth" authorization)" = "$want_header" ] ||
-        fail "staging write: wrong or no collector header in $ns"
+    [ "$(key_of "$ns-openobserve-collector-auth" authorization)" = "$want_token" ] ||
+        fail "staging write: the collector header in $ns is not the ingestion token"
 done
 grep -q zq9x "$FAKE_LOG" && fail "staging write: a value reached a kubectl argument"
 grep -q -- '--server-side' "$FAKE_LOG" || fail "staging write: not a server-side apply"
@@ -217,6 +222,17 @@ rm "$WORK/kc-before/event-junkie-staging-imgproxy-key" "$WORK/kc-before/event-ju
 cp "$FAKE_KC/event-junkie-staging-imgproxy-key" "$FAKE_KC/event-junkie-staging-imgproxy-salt" "$WORK/kc-before/"
 diff -r "$WORK/kc-before" "$FAKE_KC" >/dev/null || fail "rotate imgproxy: another Keychain item changed"
 run "rotate check" 0 staging --check
+
+# 11. EJ_ONLY_SECRETS: only the named Secrets, even with another item missing from the Keychain.
+rm -rf "${FAKE_CLUSTER:?}"/*
+mv "$FAKE_KC/event-junkie-staging-vapid-public-key" "$WORK/held"
+only="observability/openobserve-collector-auth observability-agent/openobserve-collector-auth"
+FAKE_FLUX=1 EJ_ONLY_SECRETS="$only" run "only write" 0 staging
+written="$(cd "$FAKE_CLUSTER" && printf '%s ' *)"
+[ "$written" = "observability-agent-openobserve-collector-auth.json observability-openobserve-collector-auth.json " ] ||
+    fail "only write: wrote $written"
+EJ_ONLY_SECRETS="$only" run "only check" 0 staging --check
+mv "$WORK/held" "$FAKE_KC/event-junkie-staging-vapid-public-key"
 
 if [ "$FAILURES" -gt 0 ]; then
     echo "cluster-secrets-test: $FAILURES failure(s)" >&2

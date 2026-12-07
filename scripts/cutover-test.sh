@@ -25,7 +25,7 @@ BIN="$WORK/bin"
 mkdir -p "$BIN"
 export FAKE="$WORK" HOME="$WORK/home" PATH="$BIN:$PATH" HCLOUD_TOKEN=zq9xtoken EJ_HCLOUD_API=https://api.test/v1 \
     EJ_WG_RUN_DIR="$WORK/run" EJ_WG_DIR="$WORK/home/.wireguard" EJ_CUTOVER_DIR="$WORK/cutover" EJ_TRIES=3 EJ_SLEEP=0 \
-    EJ_SWITCH_TRIES=3 EJ_SWITCH_SLEEP=0 EJ_CLUSTER_ACCESS="$BIN/cluster-access" EJ_REBUILD_NODE="$BIN/rebuild-node" \
+    EJ_SWITCH_TRIES=3 EJ_SWITCH_SLEEP=0 EJ_CLUSTER_ACCESS="$BIN/cluster-access" EJ_REBUILD_NODE="$BIN/rebuild-node" EJ_O2_TOKEN="$BIN/o2-token" \
     EJ_HELM_RELEASE="$WORK/helm-release.yaml" EJ_MAIN_TF="$WORK/main.tf"
 
 cat >"$BIN/record" <<'EOF'
@@ -166,6 +166,10 @@ EOF
 for tool in cluster-access rebuild-node; do
     printf '#!/usr/bin/env bash\nrecord %s "$@"\n' "$tool" >"$BIN/$tool"
 done
+cat >"$BIN/o2-token" <<'EOF'
+#!/usr/bin/env bash
+record o2-token "$@" "ctx=$EJ_KUBE_CONTEXT" "port=$EJ_O2_PORT" "skip=$EJ_SKIP_SECRETS"
+EOF
 chmod +x "$BIN"/*
 
 FAILURES=0
@@ -244,6 +248,8 @@ before "prepare" "kubectl --context event-junkie-production-next delete stateful
     "kubectl --context event-junkie-production-next delete pvc data-openobserve-openobserve-standalone-0"
 before "prepare" "kubectl --context event-junkie-production-next delete pvc data-openobserve-openobserve-standalone-0" \
     "flux --context event-junkie-production-next reconcile helmrelease openobserve -n flux-system --force"
+before "prepare" "flux --context event-junkie-production-next reconcile helmrelease openobserve -n flux-system --force" \
+    "o2-token production ctx=event-junkie-production-next port=35080 skip=flux-system/github-dispatch"
 ! grep -qF "kubectl --context event-junkie-production delete" "$WORK/events.log" || fail "prepare: deleted on the old cluster"
 : >"$WORK/events.log"
 run "prepare again" 0 "" production prepare --from logs

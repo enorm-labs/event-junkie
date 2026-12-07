@@ -234,6 +234,8 @@ proved what happens when something exists only in a place that gets destroyed.
 | `event-junkie-staging-o2-root-password`                | #8                 | `scripts/cluster-secrets.sh`, into `openobserve-credentials`                            |
 | `event-junkie-staging-metrics-password`                | the `metrics` role | by hand, and encrypted into git as `postgres-exporter`                                  |
 | `event-junkie-production-o2-root-password`             | #8                 | `scripts/cluster-secrets.sh`, into `openobserve-credentials`                            |
+| `event-junkie-<env>-o2-ingestion-token`                | #8                 | `scripts/o2-ingestion-token.sh`, into `openobserve-collector-auth`                      |
+| `event-junkie-<env>-next-o2-ingestion-token`           | #8                 | as above, for `rebuild-node.sh --next`; stale after the cutover                         |
 | `event-junkie-production-metrics-password`             | the `metrics` role | by hand, and encrypted into git as `postgres-exporter`                                  |
 | `event-junkie-production-bff-password`                 | the `bff` role     | by hand, and encrypted into git as `events-bff-db`                                      |
 | `event-junkie-anthropic-api-key`                       | #26                | the repository-root `.envrc`, and `scripts/cluster-secrets.sh`                          |

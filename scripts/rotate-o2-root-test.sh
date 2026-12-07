@@ -103,7 +103,7 @@ esac
 printf '%s' "${fmt//%\{http_code\}/$code}"
 EOF
 
-# Collector pods carry a uid that a delete replaces; the flux-system header follows the fake cluster-secrets.
+# Collector pods carry a uid that a delete or FAKE_REPLACED changes; the flux-system header follows the fake cluster-secrets.
 cat >"$BIN/kubectl" <<'EOF'
 #!/usr/bin/env bash
 echo "$*" >>"$FAKE/kubectl.log"
@@ -112,6 +112,8 @@ case "$args" in
     *" get pods "*"jsonpath="*"uid"*)
         ns="$(sed -E 's/.* -n ([^ ]+) .*/\1/' <<<"$args")"
         n="$(cat "$FAKE/gen-$ns" 2>/dev/null || echo 0)"
+        # FAKE_REPLACED=1: the pods after the restart are new ones.
+        [[ -z "${FAKE_REPLACED:-}" || "$args" != *ready* ]] || n=$((n + 1))
         if [[ "$args" == *ready* ]]; then printf '%s-%s true\n' "$ns" "$n"; else printf '%s-%s\n' "$ns" "$n"; fi
         ;;
     *" get pods "*"-o name"*) echo "pod/collector" ;;
@@ -127,7 +129,7 @@ EOF
 
 cat >"$BIN/cluster-secrets" <<'EOF'
 #!/usr/bin/env bash
-echo "$*" >>"$FAKE/cluster-secrets.log"
+echo "$*${EJ_ONLY_SECRETS:+ only=$EJ_ONLY_SECRETS}" >>"$FAKE/cluster-secrets.log"
 [ -z "${FAKE_CS_FAIL:-}" ] || exit 1
 pw="$(cat "$FAKE/kc/event-junkie-$1-o2-root-password")"
 printf 'Basic %s' "$(printf '%s:%s' hello@event-junkie.de "$pw" | base64 | tr -d '\n')" >"$FAKE/cluster-header"
@@ -224,11 +226,15 @@ new="$(kc $ITEM)"
 [ "$new" = "$(cat "$FAKE/o2-password")" ] || fail "rotate: the Keychain and OpenObserve disagree"
 [[ "$new" =~ [a-z] && "$new" =~ [A-Z] && "$new" =~ [0-9] && "$new" =~ [^A-Za-z0-9] ]] ||
     fail "rotate: the password lacks one of the four character classes"
-[ "$(cat "$FAKE/cluster-secrets.log")" = "staging
-staging --check" ] || fail "rotate: cluster-secrets ran as: $(cat "$FAKE/cluster-secrets.log")"
+only="only=flux-system/openobserve-credentials observability/openobserve-credentials"
+[ "$(cat "$FAKE/cluster-secrets.log")" = "staging $only
+staging --check $only" ] || fail "rotate: cluster-secrets ran as: $(cat "$FAKE/cluster-secrets.log")"
 [ "$(grep -c 'rollout restart statefulset/openobserve-openobserve-standalone' "$FAKE/kubectl.log")" = 1 ] ||
     fail "rotate: not one OpenObserve restart"
-[ "$(grep -c 'delete pod' "$FAKE/kubectl.log")" = 2 ] || fail "rotate: not two collector deletes"
+grep -q 'delete pod' "$FAKE/kubectl.log" && fail "rotate: deleted a collector pod"
+[ "$(grep -c ' logs pod/collector --since-time=' "$FAKE/kubectl.log")" = 2 ] ||
+    fail "rotate: the collector logs were not read from the restart on"
+expect_out "rotate" "both collectors kept running"
 grep -q -- '--context event-junkie-staging ' "$FAKE/kubectl.log" || fail "rotate: wrong context"
 expect_out "rotate" "7 row(s) since the restart"
 [ "$(cat "$FAKE/alerts.log")" = "ops@10.10.1.1
@@ -243,7 +249,11 @@ expect_out "cluster-secrets fails" "scripts/cluster-secrets.sh staging && script
 expect_out "cluster-secrets fails" "EJ_NODE=ops@10.10.1.1 deploy/alerts/apply.sh && EJ_NODE=ops@10.10.1.1 deploy/alerts/apply.sh --diff"
 [ "$(kc $ITEM)" = "$(cat "$FAKE/o2-password")" ] || fail "cluster-secrets fails: the Keychain lost the new password"
 
-# 7. The checks after the restart: Unauthorized lines, and no rows.
+# 7. The checks after the restart: a replaced collector, Unauthorized lines, and no rows.
+reset
+FAKE_REPLACED=1 run "collector replaced" 1 staging
+expect_out "collector replaced" "not the same pods"
+expect_out "collector replaced" "EJ_NODE=ops@10.10.1.1 deploy/alerts/apply.sh --diff"
 reset
 FAKE_REFUSED=1 run "refused after" 1 staging
 expect_out "refused after" "Unauthorized line(s)"
