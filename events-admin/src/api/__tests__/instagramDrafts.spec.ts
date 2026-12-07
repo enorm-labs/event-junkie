@@ -35,6 +35,7 @@ function draftedEvent(overrides: Partial<AdminEvent> = {}): AdminEvent {
         setStart: null,
         setEnd: null,
         slot: null,
+        slotJoin: null,
       },
     ],
     ...overrides,
@@ -140,7 +141,9 @@ describe('draftChanges and applyChanges', () => {
     expect(request.startTime).toBe('23:00:00')
     expect(request.genre).toBe('Techno')
     expect(request.artists).toEqual(
-      event.artists.map(({ setStart: _start, setEnd: _end, slot: _slot, ...act }) => act),
+      event.artists.map(
+        ({ setStart: _start, setEnd: _end, slot: _slot, slotJoin: _join, ...act }) => act,
+      ),
     )
   })
 })

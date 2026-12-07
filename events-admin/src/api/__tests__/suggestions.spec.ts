@@ -48,6 +48,7 @@ const stored: AdminEvent = {
       setStart: null,
       setEnd: null,
       slot: null,
+      slotJoin: null,
     },
   ],
   promoterIds: [5],
@@ -253,6 +254,7 @@ describe('applySuggestion', () => {
           setStart: null,
           setEnd: null,
           slot: null,
+          slotJoin: null,
         },
       ],
     })

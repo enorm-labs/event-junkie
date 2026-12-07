@@ -615,6 +615,78 @@ describe('EventDetailView', () => {
     expect(rows[1]!.text()).toContain('02:00Closer')
   })
 
+  // #5751 — a featured guest shares its act's row, each with its own link, and the row takes no role label of its own.
+  it('prints an act and its featured guests on one row in the plain lineup', async () => {
+    const view = await mountEvent({
+      ...night,
+      eventType: 'CONCERT',
+      lineup: [
+        lineupEntry({ artist: artistSummary({ name: 'Anna' }), slot: 1, slotJoin: 'FEAT' }),
+        lineupEntry({
+          artist: artistSummary({ name: 'Berta' }),
+          role: 'GUEST',
+          slot: 1,
+          slotJoin: 'FEAT',
+        }),
+        lineupEntry({
+          artist: artistSummary({ name: 'Cleo' }),
+          role: 'GUEST',
+          slot: 1,
+          slotJoin: 'FEAT',
+        }),
+      ],
+    })
+
+    const rows = view.findAll('li').filter((li) => li.text().includes('Anna'))
+    expect(rows).toHaveLength(1)
+    expect(rows[0]!.text()).toContain('Anna feat. Berta & Cleo')
+    expect(rows[0]!.text()).not.toContain('Headliner')
+    expect(rows[0]!.findAll('a').map((a) => a.attributes('href'))).toEqual([
+      '/en/artists/anna',
+      '/en/artists/berta',
+      '/en/artists/cleo',
+    ])
+  })
+
+  it('prints a featuring as one set of the running order', async () => {
+    const view = await mountEvent({
+      ...night,
+      lineup: [
+        lineupEntry({
+          artist: artistSummary({ name: 'Mira' }),
+          role: 'LIVE',
+          slot: 1,
+          slotJoin: 'FEAT',
+          setStart: '2099-06-12T23:00:00+02:00',
+        }),
+        lineupEntry({
+          artist: artistSummary({ name: 'Pam' }),
+          role: 'LIVE',
+          slot: 1,
+          slotJoin: 'FEAT',
+        }),
+        lineupEntry({
+          artist: artistSummary({ name: 'Closer' }),
+          role: 'DJ',
+          slot: 2,
+          slotJoin: 'B2B',
+          setStart: '2099-06-13T02:00:00+02:00',
+        }),
+        lineupEntry({
+          artist: artistSummary({ name: 'Opener' }),
+          role: 'DJ',
+          slot: 2,
+          slotJoin: 'B2B',
+        }),
+      ],
+    })
+
+    const rows = view.findAll('li').filter((li) => /Mira|Closer/.test(li.text()))
+    expect(rows).toHaveLength(2)
+    expect(rows[0]!.text()).toContain('23:00Mira feat. Pam')
+    expect(rows[1]!.text()).toContain('02:00Closer b2b Opener')
+  })
+
   it('shows a lineup of ten in full, with no toggle', async () => {
     const lineup = Array.from({ length: 10 }, (_, index) =>
       lineupEntry({

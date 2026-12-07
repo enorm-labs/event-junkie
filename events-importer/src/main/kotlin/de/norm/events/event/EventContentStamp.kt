@@ -92,7 +92,8 @@ class EventContentStamp(
          * after the import on its own schedule; the image, whose URL some sources rotate while the
          * picture stays; the source and Facebook links; the genre, which is a filter more than page text.
          * A changed field list changes every hash, so the migration that changes it sets `content_hash`
-         * to NULL (V120). A field that is null on most acts, as the `b2b` slot, goes in only where it is set, so the other hashes stay.
+         * to NULL (V120). A field that is null on most acts, as the slot, goes in only where it is set, so the other hashes stay.
+         * The join goes in only as `FEAT`, so the `B2B` that V328 wrote onto every stored slot changed no hash (#5751).
          */
         fun hash(
             event: EventEntity,
@@ -128,8 +129,10 @@ class EventContentStamp(
                 lineup
                     .sortedWith(compareBy({ it.billingOrder }, { it.artistId }))
                     .map { act ->
-                        (listOf(act.artistId, act.role, act.billingOrder, act.stage, act.setStart, act.setEnd) + listOfNotNull(act.slot))
-                            .joinToString("") { it.encoded() }
+                        (
+                            listOf(act.artistId, act.role, act.billingOrder, act.stage, act.setStart, act.setEnd) +
+                                listOfNotNull(act.slot, act.slotJoin?.takeIf { it == SlotJoin.FEAT.name })
+                        ).joinToString("") { it.encoded() }
                     }
             val text = (columns + acts + listOf(promoterIds.sorted())).joinToString("") { it.encoded() }
             return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(text.toByteArray(Charsets.UTF_8)))

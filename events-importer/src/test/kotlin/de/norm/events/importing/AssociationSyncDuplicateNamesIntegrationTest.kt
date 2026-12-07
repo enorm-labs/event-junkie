@@ -278,12 +278,33 @@ class AssociationSyncDuplicateNamesIntegrationTest : BaseControllerTest() {
 
             artistRepository.findBySlug("dosenstolz")?.name shouldBe "Dosenstolz"
             artistRepository.findBySlug("tancred")?.name shouldBe "Tancred"
+            // #5751: the guest shares the act's row, as one slot joined by `feat.`
             eventArtistRepository
                 .findByEventIdIn(listOf(requireNotNull(event.id)))
                 .toList()
-                .map { it.role }
-                .sorted() shouldBe
-                listOf("GUEST", "HEADLINER")
+                .sortedBy { it.billingOrder }
+                .map { Triple(it.role, it.slot, it.slotJoin) } shouldBe
+                listOf(Triple("HEADLINER", 1, "FEAT"), Triple("GUEST", 1, "FEAT"))
+        }
+    }
+
+    // #5751: a dropped guest leaves its act alone, with no slot.
+    @Test
+    fun `an act whose featured guest is a placeholder keeps no slot`() {
+        runBlocking {
+            val sourceId = "bracketed-guest:tba"
+            val event = persistEvent(sourceId)
+
+            associationSyncService.resolveAndSyncAssociations(
+                listOf(event),
+                listOf(scraped(sourceId, artists = listOf(ScrapedArtist(name = "Dosenstolz (feat. TBA)", role = ArtistRole.HEADLINER))))
+            )
+
+            eventArtistRepository
+                .findByEventIdIn(listOf(requireNotNull(event.id)))
+                .toList()
+                .map { Triple(it.role, it.slot, it.slotJoin) } shouldBe
+                listOf(Triple("HEADLINER", null, null))
         }
     }
 

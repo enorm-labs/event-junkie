@@ -388,7 +388,7 @@ class KaterOverviewPageScraperTest {
     }
 
     @Test
-    fun `keeps a floor whose b2b slot ends in a dotted name, and splits a featured guest`() {
+    fun `keeps a floor whose b2b slot ends in a dotted name, and marks a featured guest`() {
         // Event 12959 (Kater post 1993), from the homepage on 2026-11-25 (#5501).
         val html =
             """
@@ -434,7 +434,7 @@ class KaterOverviewPageScraperTest {
         val live = listOf("The Ralf", "Pam", "Aldarwish الدرويش", "Yukira")
         artists shouldContainExactly
             djs.mapIndexed { index, dj -> ScrapedArtist(dj, ArtistRole.DJ, "ACID BOGEN", b2bWithPrevious = index % 2 == 1) } +
-            live.map { ScrapedArtist(it, ArtistRole.LIVE, "ACID BOGEN") }
+            live.map { ScrapedArtist(it, ArtistRole.LIVE, "ACID BOGEN", featuredWithPrevious = it == "Pam") }
     }
 
     @Test

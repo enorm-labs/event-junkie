@@ -43,7 +43,7 @@ internal fun EventEntity.keepingDerivedFrom(existing: EventEntity): EventEntity 
 
 /**
  * This lineup row as an [EventArtistEntity] of event [eventId], with the importer-owned columns
- * (`title_derived`, `set_start`, `set_end`, and `slot` unless the request sends one) taken from the row of the same
+ * (`title_derived`, `set_start`, `set_end`, and `slot` and `slot_join` unless the request sends a slot) taken from the row of the same
  * artist in [previousLineup] (#3026). An artist listed twice there is matched on its role as well; one not
  * in it gets the column defaults.
  */
@@ -62,7 +62,9 @@ internal fun EventArtistRequest.toEventArtistEntity(
         titleDerived = previous?.titleDerived ?: false,
         setStart = previous?.setStart,
         setEnd = previous?.setEnd,
-        slot = if (slot == null) previous?.slot else slot.orElse(null)
+        slot = if (slot == null) previous?.slot else slot.orElse(null),
+        // A slot the request names keeps its stored join only where it is the stored slot; [pairedSlots] makes the rest `B2B`.
+        slotJoin = previous?.slotJoin.takeIf { slot == null || slot.orElse(null) == previous?.slot }
     )
 }
 

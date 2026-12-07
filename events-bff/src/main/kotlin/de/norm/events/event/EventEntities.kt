@@ -90,8 +90,10 @@ data class EventArtistEntity(
     val setStart: Instant? = null,
     /** When the act's set ends. */
     val setEnd: Instant? = null,
-    /** The `b2b` slot the act shares with the acts of the same number, or null for a solo set (#5745). */
-    val slot: Int? = null
+    /** The slot the act shares with the acts of the same number, or null for a solo set (#5745). */
+    val slot: Int? = null,
+    /** How the acts of [slot] share their set, a `SlotJoin` name; null where [slot] is (#5751). */
+    val slotJoin: String? = null
 )
 
 /**

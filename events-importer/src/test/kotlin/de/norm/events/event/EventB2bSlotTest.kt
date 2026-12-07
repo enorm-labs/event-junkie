@@ -12,7 +12,7 @@ import org.springframework.r2dbc.core.await
 import org.springframework.test.web.reactive.server.WebTestClient
 import org.springframework.test.web.reactive.server.expectBody
 
-/** A hand edit sets, keeps and clears an act's `b2b` slot (#6080). */
+/** A hand edit sets, keeps and clears an act's `b2b` slot (#6080), and keeps a featuring's join (#5751). */
 class EventB2bSlotTest : BaseControllerTest() {
     @Test
     fun `PATCH pairs both acts of a night into slot 1 and pins the lineup`() {
@@ -28,7 +28,23 @@ class EventB2bSlotTest : BaseControllerTest() {
 
         answer.slots() shouldBe mapOf(first to 1, second to 1)
         getEvent(event.id).slots() shouldBe mapOf(first to 1, second to 1)
+        getEvent(event.id).joins() shouldBe mapOf(first to SlotJoin.B2B, second to SlotJoin.B2B)
         getEvent(event.id).pinnedFields shouldBe listOf("lineup")
+    }
+
+    @Test
+    fun `a save that leaves the slot out keeps a featuring, and one that sends it keeps it too`() {
+        val (event, first, second) = nightOfTwo("test:feat-keep")
+        storeSlot(event.id, 1, SlotJoin.FEAT)
+
+        send("PUT", event.id, putBody(event, "${act(first, 0)},${act(second, 1)}")).expectStatus().isOk
+        getEvent(event.id).joins() shouldBe mapOf(first to SlotJoin.FEAT, second to SlotJoin.FEAT)
+
+        send("PATCH", event.id, """{"artists":[${act(first, 0, slot = "1")},${act(second, 1, slot = "1")}]}""").expectStatus().isOk
+        getEvent(event.id).also {
+            it.joins() shouldBe mapOf(first to SlotJoin.FEAT, second to SlotJoin.FEAT)
+            it.pinnedFields shouldBe emptyList()
+        }
     }
 
     @Test
@@ -111,14 +127,18 @@ class EventB2bSlotTest : BaseControllerTest() {
 
     private fun EventResponse.slots(): Map<Long, Int?> = artists.associate { it.artistId to it.slot }
 
-    /** Sets [slot] on every act of event [eventId], as the import stores a `b2b` (#5745). */
+    private fun EventResponse.joins(): Map<Long, SlotJoin?> = artists.associate { it.artistId to it.slotJoin }
+
+    /** Sets [slot] and its [join] on every act of event [eventId], as the import stores a `b2b` (#5745) or a featuring (#5751). */
     private fun storeSlot(
         eventId: Long,
-        slot: Int
+        slot: Int,
+        join: SlotJoin = SlotJoin.B2B
     ) = runBlocking {
         databaseClient
-            .sql("UPDATE events.event_artist SET slot = :slot WHERE event_id = :event")
+            .sql("UPDATE events.event_artist SET slot = :slot, slot_join = :join WHERE event_id = :event")
             .bind("slot", slot)
+            .bind("join", join.name)
             .bind("event", eventId)
             .await()
     }

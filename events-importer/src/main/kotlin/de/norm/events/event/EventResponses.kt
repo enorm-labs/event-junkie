@@ -154,8 +154,10 @@ data class EventArtistResponse(
     val setStart: Instant? = null,
     @Schema(description = "When the set ends, or null", example = "2026-09-27T02:30:00Z")
     val setEnd: Instant? = null,
-    @Schema(description = "The b2b slot the artist shares with the artists of the same number, or null for a solo set", example = "1")
-    val slot: Int? = null
+    @Schema(description = "The slot the artist shares with the artists of the same number, or null for a solo set", example = "1")
+    val slot: Int? = null,
+    @Schema(description = "How the artists of the slot share their set: B2B, or FEAT for an act and its featured guest. Null where slot is")
+    val slotJoin: SlotJoin? = null
 ) {
     companion object {
         fun fromEntity(entity: EventArtistEntity): EventArtistResponse =
@@ -166,7 +168,8 @@ data class EventArtistResponse(
                 stage = entity.stage,
                 setStart = entity.setStart,
                 setEnd = entity.setEnd,
-                slot = entity.slot
+                slot = entity.slot,
+                slotJoin = entity.slotJoin?.let(SlotJoin::valueOf)
             )
     }
 }

@@ -573,15 +573,20 @@ Links events to artists with role and billing order to model the lineup. Each ap
 | `title_derived` | `BOOLEAN`     | No       | The importer read the name from the event title, not from a lineup element (#1145) | `false`               |
 | `set_start`     | `TIMESTAMPTZ` | Yes      | Start of the set, from the venue's running order (#2002) or the timetable PUT      | `2026-09-26 23:59+02` |
 | `set_end`       | `TIMESTAMPTZ` | Yes      | End of the set. Null when the running order gives only the start                   | `2026-09-27 04:30+02` |
-| `slot`          | `INTEGER`     | Yes      | The `b2b` slot, from 1. The rows of one number play one set on one stage (#5745)   | `1`                   |
+| `slot`          | `INTEGER`     | Yes      | The slot, from 1. The rows of one number play one set on one stage (#5745)         | `1`                   |
+| `slot_join`     | `TEXT`        | Yes      | How the acts of the slot share the set: `B2B` or `FEAT`. Null where `slot` is      | `FEAT`                |
 
 Unique constraint on `(event_id, artist_id)` prevents duplicate artist-event associations. Thus one row holds one set, and an
 artist with two sets at one event keeps the first.
 
-A `b2b` slot is two or more rows with one `slot` number. The import sets it where the venue bills `A b2b B`. A slot that
-keeps one act after the import drops a name is null, and so is a slot across two stages. The event PUT keeps the stored
-slots, and the admin app cannot change them. The BFF returns `slot` on each `lineup` entry, and the event page prints a
-slot on one row.
+A slot is two or more rows with one `slot` number and one `slot_join`. The import sets `B2B` where the venue bills
+`A b2b B`, and `FEAT` where it bills `A feat. B` (#5751). A featured guest keeps the role `GUEST`. An added act, `A (+ B)`,
+gets no slot. A slot that keeps one act after the import drops a name is null, and so is a slot across two stages. One slot
+has one join, so in `A b2b B feat. C` the act C plays alone.
+
+An event save that leaves `slot` out keeps the stored slot and its join. The admin app pairs acts into a slot, and a slot it
+makes is `B2B`. The BFF returns `slot` and `slotJoin` on each `lineup` entry. The event page prints a slot on one row,
+joined by `b2b` or by `feat.`, with the label of the slot's first act.
 
 The set times are instants, not local times. A club night crosses midnight, so the event date does not tell the day of a
 04:30 set. Most venues publish no running order, and these rows keep both columns null.

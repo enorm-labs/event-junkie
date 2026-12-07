@@ -220,7 +220,9 @@ fun splitBackToBack(line: String): List<String> {
  * plays [ScrapedArtist.b2bWithPrevious].
  */
 fun splitBackToBack(artist: ScrapedArtist): List<ScrapedArtist> =
-    splitBackToBack(artist.name).mapIndexed { index, name -> artist.copy(name = name, b2bWithPrevious = artist.b2bWithPrevious || index > 0) }
+    splitBackToBack(artist.name).mapIndexed { index, name ->
+        artist.copy(name = name, b2bWithPrevious = artist.b2bWithPrevious || index > 0, featuredWithPrevious = artist.featuredWithPrevious && index == 0)
+    }
 
 /** [splitBackToBack] with each part after the first marked as joined to the part before it. */
 internal fun backToBackParts(line: String): List<SlotPart> = splitBackToBack(line).mapIndexed { index, part -> SlotPart(part, b2bWithPrevious = index > 0) }
@@ -240,9 +242,11 @@ fun splitOnEmoji(line: String): List<String> =
         .filter { it.isNotBlank() }
         .ifEmpty { listOf(line) }
 
-/** [splitOnEmoji] on one billing: each act keeps the slot's role, stage and set times. Only the first keeps a `b2b` mark. */
+/** [splitOnEmoji] on one billing: each act keeps the slot's role, stage and set times. Only the first keeps a `b2b` or `feat.` mark. */
 fun splitOnEmoji(artist: ScrapedArtist): List<ScrapedArtist> =
-    splitOnEmoji(artist.name).mapIndexed { index, name -> artist.copy(name = name, b2bWithPrevious = artist.b2bWithPrevious && index == 0) }
+    splitOnEmoji(artist.name).mapIndexed { index, name ->
+        artist.copy(name = name, b2bWithPrevious = artist.b2bWithPrevious && index == 0, featuredWithPrevious = artist.featuredWithPrevious && index == 0)
+    }
 
 /** [line] with every character inside a round bracket replaced, so a match in it is outside any. */
 private fun maskBracketed(line: String): String {

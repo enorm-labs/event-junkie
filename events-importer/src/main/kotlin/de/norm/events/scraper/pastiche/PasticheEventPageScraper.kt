@@ -53,7 +53,13 @@ class PasticheEventPageScraper {
             artists.flatMap { artist ->
                 actsNamedApart(artist.name, text)
                     .filterNot { it != artist.name && isNonArtistName(it) }
-                    .mapIndexed { index, name -> artist.copy(name = name, b2bWithPrevious = artist.b2bWithPrevious && index == 0) }
+                    .mapIndexed { index, name ->
+                        artist.copy(
+                            name = name,
+                            b2bWithPrevious = artist.b2bWithPrevious && index == 0,
+                            featuredWithPrevious = artist.featuredWithPrevious && index == 0
+                        )
+                    }
             }
         val party = PasticheProgrammePageScraper.partyOf(subtitle, text).takeIf { typeIsFallback }
         return copy(artists = acts, eventType = party ?: eventType, typeIsFallback = typeIsFallback && party == null)

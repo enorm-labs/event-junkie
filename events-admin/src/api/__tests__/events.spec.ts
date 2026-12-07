@@ -57,6 +57,7 @@ function adminEvent(overrides: Partial<AdminEvent> = {}): AdminEvent {
         setStart: null,
         setEnd: null,
         slot: null,
+        slotJoin: null,
       },
     ],
     promoterIds: [9],

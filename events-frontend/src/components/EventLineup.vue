@@ -23,18 +23,24 @@ const lineup = computed(() =>
 )
 
 /**
+ * The entry whose role each row shows: the first of a slot. A featured guest shares its act's row and
+ * label, so `Anna feat. Berta` alone is one headliner (#5751).
+ */
+const rowLeads = computed(() => slotRows(lineup.value).map((row) => row[0]!))
+
+/**
  * Whether the lineup's role labels carry information: a co-bill like `Alibi + Onyon + Tense`
  * bills every act `HEADLINER`, and three "Headliner" tags say nothing the list does not. An
  * all-DJ night keeps its tags: `DJ` says the acts play records, not live.
  */
-const showRoles = computed(() => lineup.value.some((entry) => entry.role !== 'HEADLINER'))
+const showRoles = computed(() => rowLeads.value.some((entry) => entry.role !== 'HEADLINER'))
 
 /**
  * The role label an act shows, or null. Two or more headliners are a co-bill, so their "Headliner" says nothing the
  * list does not, and only the other roles keep a label (event 16917, #5975).
  */
 const coBilled = computed(
-  () => lineup.value.filter((entry) => entry.role === 'HEADLINER').length > 1,
+  () => rowLeads.value.filter((entry) => entry.role === 'HEADLINER').length > 1,
 )
 
 function shownRole(role: string | undefined): string | null {
