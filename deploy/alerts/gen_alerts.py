@@ -981,6 +981,10 @@ rule(
 # two need different responses: that one is our data being wrong, this one is the
 # bucket being unreachable while the data is fine. Conflating them is the mistake
 # #618 records for `last_success` and `has_succeeded`.
+#
+# **Two failed reads in 15 minutes, not one.** A lone 503 after four SDK attempts
+# fired it with nothing wrong (#6090). One failure reads 0.0011, two read 0.0022.
+# The smallest real outage had 4 in 18 minutes (OPENOBSERVE.md).
 rule(
     "ej-image-store-unreachable",
     "The BFF cannot read Object Storage, so every image that is not already in memory is a "
@@ -988,7 +992,7 @@ rule(
     "this hard to notice from the outside.",
     'sum(rate(bff_images_served_total{outcome="unavailable"}[15m]))',
     ">",
-    0,
+    0.0015,
     stream_name="bff_images_served_total",
     period_minutes=15,
     frequency_minutes=5,
