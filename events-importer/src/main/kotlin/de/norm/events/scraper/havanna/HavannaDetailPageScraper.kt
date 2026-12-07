@@ -90,6 +90,7 @@ class HavannaDetailPageScraper {
             // the ladies' free-entry window.
             description = prose.descriptionText(keepMarkup = true),
             genre = parseGenre(body),
+            rotatingGenres = parseRotation(body),
             startTime = parseStartTime(body, dayOfWeek, document),
             priceBoxOffice = parseDoorPrice(body),
             imageUrl = main.imgSrcAt("img"),
@@ -112,20 +113,33 @@ class HavannaDetailPageScraper {
      * floor 00:30" then "Charts, Top40, Discotunes") that one is used, unless it is another floor
      * or a price/time line, which is how a floor with no genres ("2nd floor") yields nothing.
      * Parentheses are dropped because the normalizer would leave a stray ")" welded to the last tag
-     * of "(Reggaeton & Latin-Pop)".
+     * of "(Reggaeton & Latin-Pop)". A floor whose genre changes by the Saturday of the month is left
+     * to [parseRotation], so a night carries only its own Saturday's genre (#6129).
      */
-    private fun parseGenre(body: List<String>): String? {
-        val genres =
-            body.mapIndexedNotNull { index, line ->
-                val label = FLOOR_LABEL_PATTERN.find(line) ?: return@mapIndexedNotNull null
-                val inline = line.substring(label.range.last + 1).trim()
-                inline.ifBlank { body.getOrNull(index + 1)?.takeUnless { isFloorOrLabelLine(it) }.orEmpty() }
-            }
-        return genres
+    private fun parseGenre(body: List<String>): String? =
+        floorGenres(body)
+            .filterNot { ROTATION_PATTERN.containsMatchIn(it) }
             .filter { it.isNotBlank() }
             .joinToString(", ") { it.replace(BRACKET_PATTERN, "").trim() }
             .takeIf { it.isNotBlank() }
-    }
+
+    /**
+     * The genre a floor plays on each Saturday of the month, by its number: `1. Samstag 90er - 2010; 2. Samstag Disco
+     * House; 3. Samstag Charts; 4. Samstag Afro House` (#6129). A 5th Saturday is named by none.
+     */
+    private fun parseRotation(body: List<String>): Map<Int, String> =
+        floorGenres(body)
+            .filter { ROTATION_PATTERN.containsMatchIn(it) }
+            .flatMap { line -> ROTATION_ENTRY.findAll(line).map { it.groupValues[1].toInt() to it.groupValues[2].trim() }.toList() }
+            .toMap()
+
+    /** Each floor's genre text, from its own line or the paragraph after it. */
+    private fun floorGenres(body: List<String>): List<String> =
+        body.mapIndexedNotNull { index, line ->
+            val label = FLOOR_LABEL_PATTERN.find(line) ?: return@mapIndexedNotNull null
+            val inline = line.substring(label.range.last + 1).trim()
+            inline.ifBlank { body.getOrNull(index + 1)?.takeUnless { isFloorOrLabelLine(it) }.orEmpty() }
+        }
 
     /** Whether a paragraph is another floor heading or a price/time line, rather than a floor's genres. */
     private fun isFloorOrLabelLine(line: String): Boolean =
@@ -242,5 +256,11 @@ class HavannaDetailPageScraper {
 
         /** Brackets around a floor's genres, dropped so they don't leak into a genre tag. */
         val BRACKET_PATTERN = Regex("""[()\[\]]""")
+
+        /** A floor's genre paragraph that names a genre per Saturday of the month: `1. Samstag 90er - 2010; …`. */
+        val ROTATION_PATTERN = Regex("""^\s*\d\.\s*Samstag\b""", RegexOption.IGNORE_CASE)
+
+        /** One entry of that list: the Saturday's number and its genre, up to the next `;`. */
+        val ROTATION_ENTRY = Regex("""(\d)\.\s*Samstag\s+([^;]+)""", RegexOption.IGNORE_CASE)
     }
 }

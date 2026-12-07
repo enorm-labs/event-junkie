@@ -42,6 +42,33 @@ class HavannaWeeklyNightTest {
     )
 
     @Test
+    fun `adds each Saturday's own rotating genre, and none on a fifth Saturday`() {
+        // #6129: January 2027 has five Saturdays, the 2nd, 9th, 16th, 23rd and 30th.
+        val saturday =
+            night(DayOfWeek.SATURDAY, "saturday").copy(
+                genre = "Reggaeton, Latin-Pop",
+                rotatingGenres = mapOf(1 to "90er - 2010", 2 to "Disco House", 3 to "Charts", 4 to "Afro House")
+            )
+
+        val genres = saturday.toScrapedEvents(Clock.fixed(Instant.parse("2027-01-01T10:00:00Z"), ZoneOffset.UTC)).map { it.eventDate to it.genre }
+
+        genres.take(6) shouldContainExactly
+            listOf(
+                LocalDate.of(2027, 1, 2) to "Reggaeton, Latin-Pop, 90er - 2010",
+                LocalDate.of(2027, 1, 9) to "Reggaeton, Latin-Pop, Disco House",
+                LocalDate.of(2027, 1, 16) to "Reggaeton, Latin-Pop, Charts",
+                LocalDate.of(2027, 1, 23) to "Reggaeton, Latin-Pop, Afro House",
+                LocalDate.of(2027, 1, 30) to "Reggaeton, Latin-Pop",
+                LocalDate.of(2027, 2, 6) to "Reggaeton, Latin-Pop, 90er - 2010"
+            )
+    }
+
+    @Test
+    fun `a night with no rotating genres keeps its genre on every date`() {
+        night().toScrapedEvents(clock).map { it.genre }.distinct() shouldContainExactly listOf("Reggaeton, Latin-Pop")
+    }
+
+    @Test
     fun `generates one occurrence per week over the rolling horizon`() {
         val events = night().toScrapedEvents(clock)
 
