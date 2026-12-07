@@ -389,12 +389,15 @@ class So36DetailPageScraperTest {
         event.artists.map { it.name to it.role } shouldBe listOf("Rollers HiFi" to ArtistRole.DJ)
         val german = event.description.shouldNotBeNull()
         val english = event.descriptionAlt.shouldNotBeNull()
-        german shouldStartWith "ROLLER DISCO!\nEinlass ab 18:00"
+        german shouldStartWith "ROLLER DISCO!\n\nEinlass ab 18:00\nRoller Dance Lessons ab 20:30"
+        // Event 16834: each `<p>` stays a paragraph in both halves.
+        german shouldContain "Line up: Rollers HiFi\n\nAbendkasse"
         german shouldContain "KÖNNEN KINDER & JUGENDLICHE AUCH LÄNGER BLEIBEN."
         german shouldNotContain "doors open"
         german shouldNotContain "+++"
         german shouldNotContain "English version"
         english shouldStartWith "ROLLER SKATE DISCO!\ndoors open 6:00pm"
+        english shouldContain "line up: Rollers HiFi\n\nbox office"
         english shouldContain "ACCOMPANIED BY A GUARDIAN."
         english shouldNotContain "Einlass"
     }

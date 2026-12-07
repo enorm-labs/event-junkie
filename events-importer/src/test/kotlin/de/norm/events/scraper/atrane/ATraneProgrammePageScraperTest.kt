@@ -464,8 +464,8 @@ class ATraneProgrammePageScraperTest {
 
         val german = kera.description.shouldNotBeNull()
         val english = kera.descriptionAlt.shouldNotBeNull()
-        german shouldStartWith "MFA KERA AND BLACK HERITAGE\nFEAT: Mike RUSSELL\n«THE AFROSOUL JOURNEY»\nSeid mit dabei"
-        english shouldStartWith "MFA KERA AND BLACK HERITAGE\nFEAT: Mike RUSSELL\n«THE AFROSOUL JOURNEY»\nJoin the group"
+        german shouldStartWith "MFA KERA AND BLACK HERITAGE\nFEAT: Mike RUSSELL\n«THE AFROSOUL JOURNEY»\n\nSeid mit dabei"
+        english shouldStartWith "MFA KERA AND BLACK HERITAGE\nFEAT: Mike RUSSELL\n«THE AFROSOUL JOURNEY»\n\nJoin the group"
         german shouldEndWith "Charles Sammons – Bass\nFoto Kera©Bernd Leideritz"
         english shouldEndWith "Charles Sammons – Bass\nFoto Kera©Bernd Leideritz"
         german shouldNotContain "Join the group"

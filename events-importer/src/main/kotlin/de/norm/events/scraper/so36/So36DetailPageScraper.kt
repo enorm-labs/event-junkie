@@ -206,7 +206,7 @@ class So36DetailPageScraper {
         document
             .select(".product_description p")
             .mapNotNull { htmlParagraphText(it.html()) }
-            .joinToString("\n")
+            .joinToString("\n\n")
             .ifEmpty { null }
 
     /**
