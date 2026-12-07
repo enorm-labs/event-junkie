@@ -69,6 +69,11 @@ val VOLKSBUEHNE_LIMITATIONS =
                 AcceptedLimitation(LimitedAspect.IMAGE, "many performance pages show no picture", verified = "2026-10-18"),
                 AcceptedLimitation(LimitedAspect.GENRE, "the venue names a format such as concert or dance, never a style", verified = "2026-10-18"),
                 AcceptedLimitation(LimitedAspect.PRICE, "neither the programme nor the performance page prints a price", verified = "2026-10-18"),
+                AcceptedLimitation(
+                    LimitedAspect.TICKET_URL,
+                    "a sold-out date prints its tickets button with no link, and the page links only `/ticketinfos/`",
+                    verified = "2026-12-07"
+                ),
                 AcceptedLimitation(LimitedAspect.PROMOTERS, "the venue produces or presents every performance itself", verified = "2026-10-18")
             )
     )

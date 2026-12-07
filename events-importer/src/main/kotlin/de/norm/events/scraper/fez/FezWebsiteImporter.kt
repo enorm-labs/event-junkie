@@ -64,6 +64,7 @@ val FEZ_LIMITATIONS =
         EventSource.FEZ,
         AcceptedLimitation(LimitedAspect.DESCRIPTION, "the listing has no text, and fez has no event page of its own", verified = "2026-11-15"),
         AcceptedLimitation(LimitedAspect.PRICE, "the listing states no price; the ticket shop holds it", verified = "2026-11-15"),
+        AcceptedLimitation(LimitedAspect.PER_EVENT_PAGE, "each stage has one programme page, and a performance has none of its own", verified = "2026-12-07"),
         AcceptedLimitation(LimitedAspect.DOORS_TIME, "the site publishes only the start time", verified = "2026-11-15"),
         AcceptedLimitation(LimitedAspect.END_TIME, "the site publishes only the start time", verified = "2026-11-15"),
         AcceptedLimitation(LimitedAspect.GENRE, "the categories name a format, such as figurentheater, not a music genre", verified = "2026-11-15"),

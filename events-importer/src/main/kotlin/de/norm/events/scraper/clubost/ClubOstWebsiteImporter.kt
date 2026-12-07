@@ -37,6 +37,11 @@ val CLUB_OST_LIMITATIONS =
         ),
         AcceptedLimitation(LimitedAspect.GENRE, "the programme data has no genre; every night takes the club's Techno default", verified = "2026-11-25"),
         AcceptedLimitation(LimitedAspect.PRICE, "the programme data has no price; tickets are sold on Resident Advisor", verified = "2026-11-25"),
+        AcceptedLimitation(
+            LimitedAspect.PER_EVENT_PAGE,
+            "the programme is one anchor on the homepage, and its data has no page per night",
+            verified = "2026-12-07"
+        ),
         AcceptedLimitation(LimitedAspect.DOORS_TIME, "the programme data has a start and an end per night and no doors time", verified = "2026-11-25"),
         AcceptedLimitation(LimitedAspect.PROMOTERS, "the venue presents every night itself", verified = "2026-11-25"),
         houseGenre = "Techno"
