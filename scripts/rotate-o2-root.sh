@@ -115,7 +115,8 @@ status() {
 }
 
 if ! curl -s -o /dev/null --max-time 3 "$BASE/healthz"; then
-    k -n observability port-forward svc/openobserve-openobserve-standalone "$PORT:5080" >/dev/null 2>&1 &
+    # kubectl itself, not the k function: a backgrounded function is a subshell, and `kill $FORWARD` would leave its kubectl running.
+    kubectl --context "$CTX" -n observability port-forward svc/openobserve-openobserve-standalone "$PORT:5080" >/dev/null 2>&1 &
     FORWARD=$!
     for _ in 1 2 3 4 5 6 7 8 9 10; do
         curl -s -o /dev/null --max-time 2 "$BASE/healthz" && break
