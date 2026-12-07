@@ -240,6 +240,17 @@ class StudioIiiiOverviewPageScraperTest {
     }
 
     @Test
+    fun `an act invited and credited under another spacing bills once`() {
+        // Event 17069: the title invites LE TIZI, the credit line spells LETIZI.
+        val event =
+            scrapeOne(
+                cover("SAT 12 DECEMBER 9PM", title = "STUDIO NIGHT<br>INVITES LE TIZI", descr = "DJ SETS BY LETIZI B2B OLIVER BARDUHN, GOME")
+            )
+
+        event.artists.map { it.name } shouldContainExactly listOf("LE TIZI B2B OLIVER BARDUHN", "GOME")
+    }
+
+    @Test
     fun `invites inside a title line or a credit line bills nobody new`() {
         scrapeOne(cover("SAT 7 NOVEMBER 9PM", title = "STUDIO INVITES JAXX", descr = "CURATED BY ANA, WHO INVITES BEN")).artists.shouldBeEmpty()
     }

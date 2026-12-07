@@ -179,7 +179,8 @@ internal fun bkaEventType(badges: List<String>): String? {
  * The acts a row bills. The heading names them before its colon (`Rachel Intervention & Yvonne
  * Nightstand:`), except for a house series, whose programme line names the act. A heading with no
  * colon names a production, and bills nobody unless the night is a concert. A `präsentiert` names
- * the presenting act, and `& Friends` or `und Band` its unnamed company.
+ * the presenting act, `& Friends` or `und Band` its unnamed company, and a `liebt …` tail the act's
+ * series: `Schwester Cordula liebt Groschenromane` bills Schwester Cordula (event 17056).
  */
 internal fun bkaActs(
     act: String?,
@@ -197,6 +198,7 @@ internal fun bkaActs(
     return names
         .replace(PRESENTS, "")
         .replace(UNNAMED_COMPANY, "")
+        .replace(SERIES_TAIL, "")
         .split(VERSUS)
         .flatMap(::splitSegmentOnConjunctions)
         .mapNotNull { it.blankToNull() }
@@ -209,6 +211,7 @@ private val HOUSE_SERIES = setOf("unerhörte musik", "intervention berlin")
 
 private val PRESENTS = Regex("""\s+präsentiert$""", RegexOption.IGNORE_CASE)
 private val UNNAMED_COMPANY = Regex("""\s+(?:&|und)\s+(?:friends|band)$""", RegexOption.IGNORE_CASE)
+private val SERIES_TAIL = Regex("""\s+liebt\s+\S.*$""", RegexOption.IGNORE_CASE)
 private val VERSUS = Regex("""\s+(?:versus|vs\.?)\s+""", RegexOption.IGNORE_CASE)
 
 private val COMEDY_STEMS = listOf("comedy", "komedy", "kabarett", "kasperett", "impro", "stand-up", "satir")

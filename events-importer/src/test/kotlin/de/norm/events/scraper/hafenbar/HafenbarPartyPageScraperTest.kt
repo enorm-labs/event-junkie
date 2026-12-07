@@ -98,6 +98,21 @@ class HafenbarPartyPageScraperTest {
     }
 
     @Test
+    fun `scrape drops the home town after a DJ's name`() {
+        // Event 17061: the venue's other nights bill the same act as plain `DJ Nachtpilot`.
+        val html =
+            """
+            <div class="post-content"><h1>Schlagerparty am Freitag</h1></div>
+            <div class="freitag_ankuendigung2"><p>Am Freitag, den <strong>11.12.26</strong> ab 21 Uhr! Hinter den Turntables erwartet Euch dann <strong>DJ Nachtpilot aus Hamburg!</strong></p></div>
+            <div class="freitag_ankuendigung3"><h2>Freitag</h2><div class="wpb_text_column">Schlager</div></div>
+            """.trimIndent()
+
+        val event = scraper.scrape(Jsoup.parse(html, fridayUrl), fridayUrl).single()
+
+        event.artists.map { it.name } shouldContainExactly listOf("DJ Nachtpilot")
+    }
+
+    @Test
     fun `scrape skips an announcement without a date`() {
         val html =
             """

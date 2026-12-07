@@ -38,7 +38,7 @@ import java.time.MonthDay
  * the night: all become the description.
  * A credit line still bills the names after `DJ SETS BY`, `LIVE SETS BY`, `LIVE PERFORMANCES BY`, `DJ PERFORMANCES WITH`
  * or `MUSIC BY`, up to the end of that sentence, and the names between `JOINED BY` and `ON THE DECKS`. A line that opens
- * with `AND` or `&` goes on with the line before it. A title line `INVITES <act>` bills that act first. A night with
+ * with `AND` or `&` goes on with the line before it. A title line `INVITES <act>` bills that act first, and once, however the credits space it. A night with
  * only credits is an exhibition. A note the page's editor forgot in the line-up bills nobody.
  *
  * Accepted limitation: `and` always splits a set list, so an act named with one (`Sun and Moon`)
@@ -92,7 +92,7 @@ class StudioIiiiOverviewPageScraper(
         val (notes, lineup) =
             text.partition { CREDIT.containsMatchIn(it) || NOTICE.containsMatchIn(it) || PROGRAMME.containsMatchIn(it) || it in introduction }
         val invited = lineupActs(titleLines.mapNotNull { INVITES.matchEntire(it.trim())?.groupValues?.get(1) })
-        val djs = (invited + lineupActs(lineup.map(::afterProse)) + notes.flatMap(::setActs)).distinctBy { it.name.lowercase() }
+        val djs = withInvited(invited, lineupActs(lineup.map(::afterProse)) + notes.flatMap(::setActs))
         val cuedType = cuedType(title, notes, djs)
         return ScrapedEvent(
             title = title,
@@ -273,3 +273,34 @@ class StudioIiiiOverviewPageScraper(
         val PROGRAMME = Regex("""\bPRESENTS\b.*(?:„[^“”]+[“”]|"[^"]+")""", RegexOption.IGNORE_CASE)
     }
 }
+
+/**
+ * The invited acts, then [others], each act once, however its spaces fall: the venue spells an invited act again in its
+ * credits, `INVITES LE TIZI`, then `LETIZI B2B OLIVER BARDUHN` (event 17069). A credit that plays the invited act `b2b`
+ * takes the title's spelling and bills the act in its slot.
+ */
+private fun withInvited(
+    invited: List<ScrapedArtist>,
+    others: List<ScrapedArtist>
+): List<ScrapedArtist> {
+    val spelling = invited.associate { foldedName(it.name) to it.name }
+    val credited =
+        others.map { act ->
+            act.name
+                .split(BACK_TO_BACK)
+                .filter { foldedName(it) in spelling }
+                .fold(act) { renamed, part -> renamed.copy(name = renamed.name.replace(part, spelling.getValue(foldedName(part)))) }
+        }
+    val playingBackToBack =
+        credited
+            .map { it.name.split(BACK_TO_BACK) }
+            .filter { it.size > 1 }
+            .flatten()
+            .map(::foldedName)
+            .toSet()
+    return (invited.filterNot { foldedName(it.name) in playingBackToBack } + credited).distinctBy { foldedName(it.name) }
+}
+
+private fun foldedName(name: String) = name.lowercase().filter { it.isLetterOrDigit() }
+
+private val BACK_TO_BACK = Regex("""\s+b2b\s+""", RegexOption.IGNORE_CASE)
