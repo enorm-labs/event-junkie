@@ -55,7 +55,7 @@ dependencies {
 
 kotlin {
     compilerOptions {
-        freeCompilerArgs.addAll("-Xjsr305=strict")
+        freeCompilerArgs.addAll("-Xjsr305=strict", "-Xstrict-equality-for-structural-classes")
     }
     jvmToolchain(property("java.version").toString().toInt())
 }
