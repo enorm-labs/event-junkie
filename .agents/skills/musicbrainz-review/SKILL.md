@@ -39,12 +39,13 @@ of proposals to check. **It writes nothing to a cluster on its own.** `scripts/m
 
 ```sh
 scripts/ej.sh status
-ls -t temp/artist-cleanup-<env>-*.json 2>/dev/null | head -1      # the last artist cleanup
+scripts/maintenance-log.sh last artist-cleanup <env>              # the last artist cleanup, on any machine
+scripts/review-verdicts.sh pull                                     # the verdicts other machines judged
 python3 scripts/musicbrainz-review.py collect <env> --days <N>
 ```
 
-**If no artist-cleanup file is from the last 7 days**, stop before the collect. Say "Run `/artist-cleanup <env>` first: its newest file is from
-<date>, or there is none." Go on only when the operator says so, and say in the report that the names were not cleaned first.
+**If the last artist cleanup is older than 7 days**, stop before the collect. Say "Run `/artist-cleanup <env>` first: it last ran on
+<date>, or never." Go on only when the operator says so, and say in the report that the names were not cleaned first.
 [`/admin-review`](../admin-review/SKILL.md) Step 5 does not stop: it collects, and puts the same sentence in its action list.
 
 It writes `temp/musicbrainz-review-<env>-<date>.tsv`, with empty `decision` and `mbid` columns, and a `.json` with the same rows unflattened. It takes about
@@ -64,8 +65,9 @@ no candidates to judge, and `apply` never writes it. Run `collect` again later f
 
 ## Step 2 — Judge each row
 
-**Reuse the earlier verdicts first.** The script does not: every collect writes empty `decision` and `mbid` columns. Read the newest earlier file
-(`ls -t temp/musicbrainz-review-<env>-*.tsv`) and match its rows by `artist_id`. A row whose `candidates` and `events` columns are unchanged keeps its
+**Reuse the earlier verdicts first.** The script does not: every collect writes empty `decision` and `mbid` columns. Read the newest earlier file by
+its dated name, from `temp/` or `temp/review-verdicts/` (`ls temp/musicbrainz-review-<env>-*.tsv temp/review-verdicts/musicbrainz-review-<env>-*.tsv`),
+and match its rows by `artist_id`. A row whose `candidates` and `events` columns are unchanged keeps its
 decision, `mbid` and reason. Judge only the new rows and the changed ones. Most rows repeat from one run to the next. An earlier `PROPOSE` still listed
 was not applied or was refused: ask before you propose it again. [`/admin-review`](../admin-review/SKILL.md) Step 5 carries the decisions the same way.
 
@@ -107,6 +109,9 @@ When the operator asks you to apply, run the dry run first and show it. Then run
 `skipped <id>: no longer AMBIGUOUS (<match>)` for a row someone settled since the file was written; a skip does not fail the run. For each other row,
 `--apply` sends one `PUT /api/admin/artists/{id}/musicbrainz-id`, which stores the MBID as the EXACT match and changes no other field. A `NOT stored` line
 is a row the importer refused (404: no such artist, 400: not a lowercase UUID) or did not store. Report each skipped and each `NOT stored` row.
+
+**Share the verdicts** once they are final, applied or not: `scripts/review-verdicts.sh push temp/musicbrainz-review-<env>-<date>.tsv`. The next run
+on any machine carries them (#6098). The push goes to the `review-verdicts` branch only, which no pull request and no workflow reads.
 
 A wrong EXACT match is not in this queue. `DELETE /api/admin/artists/{id}/musicbrainz-id` rejects it: the importer clears what the enrichment copied,
 sets AMBIGUOUS and never picks that MBID for the row again. Send it only on the operator's word. A `PUT` of the same MBID later lifts the rejection.

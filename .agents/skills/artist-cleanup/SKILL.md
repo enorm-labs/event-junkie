@@ -37,6 +37,7 @@ yours, and the fix is a pull request: a parser change plus a `V` migration.
 
 ```sh
 scripts/ej.sh status
+scripts/review-verdicts.sh pull          # the verdicts other machines judged (#6098)
 python3 scripts/artist-cleanup.py collect <env> [--kind <kind>] [--only <flags>]
 ```
 
@@ -48,7 +49,8 @@ artist, a description or an image for a promoter — is flagged `unbilled-kept`,
 Then read what is already known, so a row is not fixed twice: `docs/data-quality/ACCEPTED_LIMITATIONS.md` and
 `gh issue list --label importer --state open --limit 200`.
 
-**Reuse the earlier verdicts.** Read the newest earlier `temp/<artist|promoter>-cleanup-<env>-*.tsv`. Most rows come back unchanged: one run repeated 171
+**Reuse the earlier verdicts.** Read the newest earlier `<artist|promoter>-cleanup-<env>-*.tsv` by its dated name, from `temp/` or
+`temp/review-verdicts/`. Most rows come back unchanged: one run repeated 171
 of 218. A row whose name, flags and billing are unchanged keeps its `KEEP` and its reason. Judge only the rows that are new or changed. An earlier
 `MERGE`, `DROP`, `RENAME` or `SPLIT` that is still listed did not land: it was not applied, or the operator refused it. Find out which before you
 propose it again.
@@ -142,6 +144,13 @@ Keep a pull request reviewable: one family of fixes, or up to about ten sources.
 ### Drafts   ← only when there are any
 
 ### Kept on purpose   ← the flagged names that are acts, one line each, so the next run's reader skips them
+```
+
+Then record the run, so every machine sees it (#6098):
+
+```sh
+scripts/review-verdicts.sh push temp/<artist|promoter>-cleanup-<env>-<date>.tsv
+scripts/maintenance-log.sh post <artist|promoter>-cleanup <env> -- "<N> flagged of <total>: <D> DROP, <R> RENAME, <S> SPLIT, <M> MERGE, <K> KEEP. PR #<n>"
 ```
 
 For `--kind artists`, end with the next step: `/musicbrainz-review <env>`, which matches the names this run cleaned. It runs after the cleanup,

@@ -108,10 +108,11 @@ event at the venue on that date (paged, Step 1). Give each night one verdict, nu
 ## Step 5 — Artists to review
 
 The AMBIGUOUS MusicBrainz matches of the artists billed in the next 14 days. Run the collect of [`/musicbrainz-review`](../musicbrainz-review/SKILL.md)
-and judge the rows as it says. **Carry the decisions of the newest earlier file** (`ls -t temp/musicbrainz-review-<env>-*.tsv`) for each artist whose
-candidates did not change, and judge only the rest. Number the `PROPOSE` rows `A1`, `A2`, …. A `KEEP` row gets no number, only the count.
+and judge the rows as it says. First `scripts/review-verdicts.sh pull`. **Carry the decisions of the newest earlier file**, from `temp/` or `temp/review-verdicts/`, for each
+artist whose candidates did not change, and judge only the rest. Number the `PROPOSE` rows `A1`, `A2`, …. A `KEEP` row gets no number, only the count.
 If the collect exits 2 because the file of the day already holds decisions, judge into that file, or collect with `--out` into a new one. Never pass
-`--force` before its verdicts are carried over.
+`--force` before its verdicts are carried over. Once Step 8 has applied the `A` numbers, or the operator named none, share the file:
+`scripts/review-verdicts.sh push temp/musicbrainz-review-<env>-<date>.tsv` (#6098).
 
 ## Step 6 — Venues to review
 

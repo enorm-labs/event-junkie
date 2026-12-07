@@ -40,8 +40,8 @@ run. The steps are the existing commands; this command only joins them.
 scripts/daily-check.sh --hours 24 > temp/maintain-state.json     # read-only; every key below comes from it
 scripts/ej.sh status                                             # tunnels and clusters
 ls -t temp/daily-check-*.md temp/worklist-*.md temp/admin-review-*.md temp/afk-handover-*.md 2>/dev/null | head -6
-ls -t temp/artist-cleanup-production-*.json temp/promoter-cleanup-production-*.json \
-  temp/enrich-*.md temp/genre-cleanup-production-*.json temp/data-quality-production-*.md 2>/dev/null   # the dated steps: when each last ran
+for c in artist-cleanup promoter-cleanup genre-cleanup data-quality; do scripts/maintenance-log.sh last $c production; done
+scripts/maintenance-log.sh last enrich; scripts/maintenance-log.sh last refine   # the dated steps: when each last ran, on any machine
 gh issue list --label afk-ok --state open --json number,title,assignees --jq 'length'
 gh pr list --state merged --search 'in:title "re-date accepted limitations"' --json number,mergedAt --limit 1   # stage 13
 git fetch -q --tags origin
@@ -50,6 +50,10 @@ gh pr list --state open --search 'in:title "drop the migration tests production 
 ```
 
 A key that answers `{"error": …}` is not checked. Say so, and decide the stage from the rest.
+
+**A dated step's date** is what `scripts/maintenance-log.sh last` prints: the later of the [`Maintenance log`](https://github.com/enorm-labs/event-junkie/issues/6099), where every machine posts its runs,
+and this machine's `temp/` (#6098). A run on another machine counts, and `none` is overdue. Exit 3 means the log was unreadable and the date is this machine's only:
+say so with the stage.
 
 ## Step 2 — The stage
 
@@ -64,14 +68,14 @@ The first row that holds decides. Each row names its evidence; report it with th
 | 5   | An open `afk-ok` issue no session holds, and no handover from today                                                          | `/afk`                                            | runs         |
 | 6   | `release.commits` holds a `feat`, `fix` or `perf` subject                                                                    | The cut, as two commands for the operator         | proposes     |
 | 7   | `after_deploy` has a released step whose `due` has come (below)                                                              | `/post-release`                                   | runs         |
-| 8   | No `temp/artist-cleanup-production-*.json` from the last 7 days, and the tunnel is up                                        | `/artist-cleanup production`                      | runs         |
-| 9   | No `temp/promoter-cleanup-production-*.json` from the last 7 days, and the tunnel is up                                      | `/artist-cleanup production --kind promoters`     | runs         |
-| 10  | No `temp/enrich-*.md` from the last 7 days                                                                                   | `/enrich`                                         | runs         |
-| 11  | No `temp/genre-cleanup-production-*.json` from the last 30 days, and the tunnel is up                                        | `/genre-cleanup production`                       | runs         |
-| 12  | No `temp/data-quality-production-*.md` from the last 30 days, and the tunnel is up                                           | `/data-quality-audit production`                  | runs         |
+| 8   | `last artist-cleanup production` is older than 7 days, and the tunnel is up                                                  | `/artist-cleanup production`                      | runs         |
+| 9   | `last promoter-cleanup production` is older than 7 days, and the tunnel is up                                                | `/artist-cleanup production --kind promoters`     | runs         |
+| 10  | `last enrich` is older than 7 days                                                                                           | `/enrich`                                         | runs         |
+| 11  | `last genre-cleanup production` is older than 30 days, and the tunnel is up                                                  | `/genre-cleanup production`                       | runs         |
+| 12  | `last data-quality production` is older than 30 days, and the tunnel is up                                                   | `/data-quality-audit production`                  | runs         |
 | 13  | No `re-date accepted limitations` PR merged in the last 30 days, and the newest nightly-reports issue has STILL SILENT lines | Re-date the STILL SILENT rows (below)             | runs         |
 | 14  | Five or more RETIRE lines, production settled, and no open pull request that drops them                                      | Retire the migration tests (below)                | runs         |
-| 15  | No open `afk-ok` issue, and no `temp/refine-*.md` from the last 7 days                                                       | `/refine-issues` on the next milestone            | proposes     |
+| 15  | No open `afk-ok` issue, and `last refine` is older than 7 days                                                               | `/refine-issues` on the next milestone            | proposes     |
 | 16  | A 🔨 Ready venue in `docs/EVENT_DATA_SOURCES.md`, and no open `importer` pull request                                        | `/next-importer`                                  | proposes     |
 | 17  | None of the above                                                                                                            | "Nothing due", and the next date anything is due  | reports      |
 
