@@ -249,7 +249,7 @@ class RadialsystemOverviewPageScraper {
          * The type a subtitle names, which wins over the tags but not over an explicit `Konzert`: a lecture performance is
          * tagged `Performance`, a listening session `Musik`.
          */
-        fun subtitleType(
+        private fun subtitleType(
             tags: List<String>,
             subtitle: String?
         ): EventType? =

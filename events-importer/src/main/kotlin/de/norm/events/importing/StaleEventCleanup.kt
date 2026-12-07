@@ -233,13 +233,13 @@ data class ScrapeCollapse(
 }
 
 /** Below twenty rows held, a few cancelled nights halve a small venue's listing, which is not a collapse. */
-const val COLLAPSE_MIN_HELD = 20
+private const val COLLAPSE_MIN_HELD = 20
 
 /** More than half: a venue that drops a month off a long programme loses less than half of it. */
-const val COLLAPSE_SHARE_DIVISOR = 2
+private const val COLLAPSE_SHARE_DIVISOR = 2
 
 /** The third collapse in a row is taken as the venue's real programme, so a cut one is cleaned within three runs. */
-const val COLLAPSE_ACCEPTED_AFTER = 3
+private const val COLLAPSE_ACCEPTED_AFTER = 3
 
 /** How far one run's stale cleanup reaches ([EventUpsertService.upsertAndCleanup]). */
 enum class StaleCleanup {

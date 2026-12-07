@@ -63,7 +63,7 @@ object FlyerAnswerValidator {
     const val MAX_FLYER_TEXT = 3000
 
     /** More acts than this is a festival poster, and a lineup that long needs a person, not a suggestion. */
-    const val MAX_ACTS = 20
+    private const val MAX_ACTS = 20
 
     private const val MIN_ACT_LENGTH = 2
 

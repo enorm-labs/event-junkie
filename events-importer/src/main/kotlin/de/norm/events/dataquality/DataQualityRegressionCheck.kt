@@ -36,16 +36,16 @@ import java.time.LocalDate
  */
 object DataQualityRegressionCheck {
     /** How far back the baseline reaches, today excluded. */
-    const val BASELINE_DAYS = 7L
+    private const val BASELINE_DAYS = 7L
 
     /** The least number of days with a row that makes a median a baseline. */
-    const val MIN_BASELINE_DAYS = 3
+    private const val MIN_BASELINE_DAYS = 3
 
     /** The least number of events today for a source to be judged at all. */
     const val MIN_EVENTS = 10L
 
     /** A rise of more than this many percentage points over the baseline is a regression. */
-    const val MAX_WORSENING_POINTS = 10.0
+    private const val MAX_WORSENING_POINTS = 10.0
 
     /**
      * The least number of affected events above what the median share implies for today's event count.
