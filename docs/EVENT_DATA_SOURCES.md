@@ -25,7 +25,7 @@ repairing live in the [issue tracker](https://github.com/enorm-labs/event-junkie
 | ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   198 |
 | 🔨 [Ready](#-ready-to-implement)    | Website analyzed, listings are scrapable — these are the next importers to build     |     4 |
 | ⛔ [Blocked](#-blocked--deferred)   | Website analyzed, but no usable listings (no programme page, JS-only, or too sparse) |   135 |
-| 📣 [Promoters](#-promoters)         | Cross-venue listings; enrich the venues' own events, never add events (ADR-043)      |    11 |
+| 📣 [Promoters](#-promoters)         | Cross-venue listings; enrich the venues' own events, never add events (ADR-043)      |    13 |
 | ❓ [Unanalyzed](#-not-analyzed-yet) | URL recorded, but the website still needs a first look                               |     5 |
 
 A count is the number of rows in its table. `scripts/sources-parity.sh` checks each count, in CI and in the
@@ -813,7 +813,8 @@ and a start time within one hour. Most promoter shows are at such venues: about 
 keeps only that venue's shows and has its own `sourceId` prefix (#2557). Zig Zag and the Velomax halls use the same
 pattern.
 
-Neither role exists in the importer yet. The rows below stay here until it does.
+The importer has both roles, `MAIN` and `ENRICHMENT` (#2593). A promoter still needs a licence review and its permission
+before it runs (ADR-043 rule 6). Puschen is the first (#3002). The rows below stay here until their source runs.
 
 **Tag der Clubkultur** runs only once a year. The Clubcommission festival week in October 2026 listed 130 events at
 about 80 places. About half of these places are already imported. Many events are panels, workshops, exhibitions or
@@ -824,10 +825,18 @@ imported. The Tuesday show is at Al Hamra in Prenzlauer Berg, which has no row y
 Tempelhofer Feld ended its season on 2026-09-30. The site is a React SPA. Its show dates are hard-coded in the
 JavaScript bundle, and tickets sell through Universe.
 
+**Säälchen** rents its room to touring promoters, and the Holzmarkt calendar does not list those shows. On 2026-12-07,
+Eventim sold 11 Säälchen shows and the importer stored 4 of them. Trinity Music promotes 6 of the 7 missing shows, and
+its page `/locations/saeaelchen` lists all 6. TingelTangel promotes the seventh. A Greyzone Concerts show at Säälchen is
+cancelled. Säälchen has its own importer, so ADR-043 makes Trinity Music an enrichment source there. It adds no event,
+and these shows stay missing (#5908, #6138).
+
 | Name                   | URL                                            | Blocker                                           | Unblocked by       |
 | ---------------------- | ---------------------------------------------- | ------------------------------------------------- | ------------------ |
 | Loft                   | https://loft.de/                               | Cross-venue (see note)                            | Enrichment sources |
 | Greyzone Tickets       | https://www.greyzone-tickets.de/               | Contact info only; ticket service, not a listing  | —                  |
+| Greyzone Concerts      | https://www.greyzone-concerts.de/              | Cross-venue; 91 shows at 24 venues, venue per row | Enrichment sources |
+| TingelTangel           | https://tingeltangel.berlin/                   | Cross-venue, cross-city; venue only in free text  | Enrichment sources |
 | Landstreicher Booking  | https://landstreicher-booking.de/              | Cross-venue (see note)                            | Enrichment sources |
 | Landstreicher Konzerte | https://landstreicher-konzerte.de/             | Cross-venue, cross-city; also has `/venue/` pages | Enrichment sources |
 | Puschen                | https://puschen.net/berlin/                    | Cross-venue (see note)                            | Enrichment sources |
