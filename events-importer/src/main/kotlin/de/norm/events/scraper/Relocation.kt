@@ -26,16 +26,22 @@ data class Relocation(
  * vom Huxleys ins Hole44 verlegt" — so this reads the two names and leaves the direction to
  * [resolveRelocation], which knows the row's own venue (#1551). A name runs to the next
  * delimiter, and a leading article is dropped: "in den Festsaal Kreuzberg" names `Festsaal
- * Kreuzberg`. The names are read only in a sentence that carries the relocation word.
+ * Kreuzberg`. The names are read only in a sentence that carries the relocation word, or that
+ * moves the house with "verschoben" ([movesHouse]).
  */
 fun parseRelocation(text: String): Relocation? {
     // A tour name in quotes is not a house: "„Soul to SØL World Tour 2026“ HOCHVERLEGT IN DAS COLUMBIA THEATER".
     val unquoted = text.replace(QUOTED, " ")
-    if (!RELOCATION_WORD.containsMatchIn(unquoted)) {
+    if (!RELOCATION_WORD.containsMatchIn(unquoted) && !movesHouse(unquoted)) {
         return MOVED_HERE_INSTEAD.find(unquoted)?.let { Relocation(from = null, to = venueName(it.groupValues[1])) }
     }
-    // Only the sentences with the word: a biography's "kommt nach Europa!" names no house (#5550).
-    val moves = SENTENCE_BREAK.split(unquoted).filter { RELOCATION_WORD.containsMatchIn(it) }.joinToString("\n")
+    // Only the sentences with the word: a biography's "kommt nach Europa!" names no house (#5550). A
+    // house move written with "verschoben" counts too (#6091).
+    val moves =
+        SENTENCE_BREAK
+            .split(unquoted)
+            .filter { RELOCATION_WORD.containsMatchIn(it) || movesHouse(it) }
+            .joinToString("\n")
     val to = RELOCATION_TO.find(moves) ?: RELOCATION_TO_BARE.find(moves)
     return Relocation(
         from = RELOCATION_FROM.find(moves)?.let { venueName(it.groupValues[1]) },
@@ -135,7 +141,7 @@ fun resolvePostponedMove(
 private val MOVE_VERB = Regex("""(?<!vor)verlegt\b|\breloc|\bmoved\b""", RegexOption.IGNORE_CASE)
 
 /** The end of a sentence: punctuation before a space, or a line break. "29.10.26" stays whole. */
-private val SENTENCE_BREAK = Regex("""(?<=[.!?])\s+|\n""")
+internal val SENTENCE_BREAK = Regex("""(?<=[.!?])\s+|\n""")
 
 /**
  * Decides whether a `RELOCATED` row that names no destination moved its date instead: Kesselhaus

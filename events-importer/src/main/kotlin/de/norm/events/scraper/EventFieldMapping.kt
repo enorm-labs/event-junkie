@@ -20,6 +20,7 @@ fun parseEventStatus(statusText: String): String {
     val text = statusText.lowercase()
     return when {
         CANCELLED_TEXT.containsMatchIn(text) -> EventStatus.CANCELLED.name
+        movesHouse(statusText) -> EventStatus.RELOCATED.name
         POSTPONED_TEXT.containsMatchIn(text) || VERLEGT_AUF_DATUM.containsMatchIn(text) -> EventStatus.POSTPONED.name
         MOVED_TEXT.containsMatchIn(text) -> EventStatus.RELOCATED.name
         else -> EventStatus.SCHEDULED.name
