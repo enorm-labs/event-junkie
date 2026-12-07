@@ -459,6 +459,14 @@ class EschschloraqueOverviewPageScraperTest {
         plainNight("Weihnachtsshow", "Euch erwarten weihnachtliche Drag-Performances.").single().eventType shouldBe EventType.SHOW.name
     }
 
+    @Test
+    fun `drops a night whose prose names only its opening hours (event 17072)`() {
+        val notice = """<span class="redsubtitle">ab 14 geöffnet, wir schließen heute um 20 Uhr</span>"""
+        plainNight("Silvester", notice).shouldBeEmpty()
+        plainNight("Silvester", "Wir schließen um 20.30 Uhr.").shouldBeEmpty()
+        plainNight("Silvester", "Ab 21 Uhr geöffnet, DJ Vela legt auf.").size shouldBe 1
+    }
+
     // The venue bolds an act or a night in the prose (#6023).
     @Test
     fun `keeps the bold of the description`() {
