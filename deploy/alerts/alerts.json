@@ -913,7 +913,7 @@
       "promql_condition": {
         "column": "value",
         "operator": ">",
-        "value": 0
+        "value": 0.0015
       }
     },
     "trigger_condition": {
