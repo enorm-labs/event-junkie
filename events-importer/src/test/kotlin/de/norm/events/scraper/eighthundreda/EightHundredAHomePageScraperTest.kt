@@ -1,7 +1,9 @@
 package de.norm.events.scraper.eighthundreda
 
 import de.norm.events.event.EventType
+import de.norm.events.scraper.SCRAPER_JSON
 import de.norm.events.scraper.ScrapedArtist
+import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.fixtureDocument
 import de.norm.events.scraper.fixtureText
 import io.kotest.matchers.collections.shouldBeEmpty
@@ -107,6 +109,79 @@ class EightHundredAHomePageScraperTest {
                 .single { it.sourceUrl.endsWith("/events/naughty-horror-show-Oct-25") }
 
         show.artists.map { it.name } shouldContainExactly listOf("Alice La Douce", "Poppe", "Harpy Fatale")
+    }
+
+    @Test
+    fun `reads each published second tier into the presale, the door or the note (#6093)`() {
+        event("multilingual-impro-jam-Nov-22").let { Triple(it.pricePresale, it.priceBoxOffice, it.priceNote) } shouldBe
+            Triple(BigDecimal("10"), BigDecimal("12"), null)
+        event("comedy-shorts-Nov-13").let { Triple(it.pricePresale, it.priceBoxOffice, it.priceNote) } shouldBe
+            Triple(BigDecimal("12"), BigDecimal("14"), null)
+        event("house-of-spice-cabaret-Dec-12").let { Triple(it.pricePresale, it.priceBoxOffice, it.priceNote) } shouldBe
+            Triple(BigDecimal("25.8"), null, "Early bird 20 €")
+        event("drunk-classics-Oct-24-1").let { Triple(it.pricePresale, it.priceBoxOffice, it.priceNote) } shouldBe
+            Triple(BigDecimal("14"), null, "reduced 10 €")
+    }
+
+    @Test
+    fun `keeps a concession tier with a comma in its label as the note (#6093)`() {
+        val event = scrapeRow(""""price_euros":15,"price_label":"regular","price_secondary_euros":10,"price_secondary_label":"Student, Unemployed"""")
+
+        event.pricePresale shouldBe BigDecimal("15")
+        event.priceBoxOffice.shouldBeNull()
+        event.priceNote shouldBe "Student, Unemployed 10 €"
+    }
+
+    @Test
+    fun `reads a door or presale label in any case and spacing (#6093)`() {
+        scrapeRow(""""price_euros":12,"price_label":" PRE-SALES ","price_secondary_euros":14,"price_secondary_label":"  On The  DOOR """")
+            .let { Triple(it.pricePresale, it.priceBoxOffice, it.priceNote) } shouldBe Triple(BigDecimal("12"), BigDecimal("14"), null)
+        scrapeRow(""""price_euros":12,"price_label":"Door","price_secondary_euros":10,"price_secondary_label":"Online"""")
+            .let { Triple(it.pricePresale, it.priceBoxOffice, it.priceNote) } shouldBe Triple(BigDecimal("10"), BigDecimal("12"), null)
+    }
+
+    @Test
+    fun `moves a regular first tier to the door when the second tier sells online (#6093)`() {
+        scrapeRow(""""price_euros":15,"price_label":"regular","price_secondary_euros":12,"price_secondary_label":"online"""")
+            .let { Triple(it.pricePresale, it.priceBoxOffice, it.priceNote) } shouldBe Triple(BigDecimal("12"), BigDecimal("15"), null)
+    }
+
+    @Test
+    fun `keeps a second tier of the first tier's kind, or with no label, as the note (#6093)`() {
+        scrapeRow(""""price_euros":12,"price_label":"Presale","price_secondary_euros":10,"price_secondary_label":"online"""")
+            .let { Triple(it.pricePresale, it.priceBoxOffice, it.priceNote) } shouldBe Triple(BigDecimal("12"), null, "online 10 €")
+        scrapeRow(""""price_euros":15,"price_label":"regular","price_secondary_euros":12.5,"price_secondary_label":null""")
+            .let { Triple(it.pricePresale, it.priceBoxOffice, it.priceNote) } shouldBe Triple(BigDecimal("15"), null, "12.50 €")
+    }
+
+    @Test
+    fun `reads a one-tier row as the presale, or the door when its label says so (#6093)`() {
+        event("naughty-horror-show-Oct-25").let { Triple(it.pricePresale, it.priceBoxOffice, it.priceNote) } shouldBe
+            Triple(BigDecimal("17.56"), null, null)
+        scrapeRow(""""price_euros":12,"price_label":"on the door","price_secondary_euros":null,"price_secondary_label":null""")
+            .let { Triple(it.pricePresale, it.priceBoxOffice, it.priceNote) } shouldBe Triple(null, BigDecimal("12"), null)
+    }
+
+    @Test
+    fun `keeps a donation row's note and adds a concession tier after it (#6093)`() {
+        event("duck-duck-laugh-mar-25").let { Triple(it.pricePresale, it.priceBoxOffice, it.priceNote) } shouldBe
+            Triple(BigDecimal("10"), null, "Donation")
+        scrapeRow(
+            """"is_donation_based":true,"price_euros":15,"price_label":"regular","price_secondary_euros":10,""" +
+                """"price_secondary_label":"Student, Unemployed""""
+        ).let { Triple(it.pricePresale, it.priceBoxOffice, it.priceNote) } shouldBe
+            Triple(BigDecimal("15"), null, "Donation; Student, Unemployed 10 €")
+    }
+
+    /** One published comedy row with [priceFields] spliced in, behind the island the page carries. */
+    private fun scrapeRow(priceFields: String): ScrapedEvent {
+        val row =
+            """{"id":"r1","status":"published","title_en":"Row","starts_at":"2026-12-20T19:00:00+00:00","share_slug":"row",""" +
+                """"category":{"slug":"comedy"},$priceFields}"""
+        val props = SCRAPER_JSON.writeValueAsString(mapOf("calendarEvents" to listOf(0, "[$row]")))
+        val island = Jsoup.parse("<astro-island component-url=\"/EventsSection.js\"></astro-island>", baseUrl)
+        island.selectFirst("astro-island")!!.attr("props", props)
+        return EightHundredAHomePageScraper().scrape(island, baseUrl).single()
     }
 
     @Test

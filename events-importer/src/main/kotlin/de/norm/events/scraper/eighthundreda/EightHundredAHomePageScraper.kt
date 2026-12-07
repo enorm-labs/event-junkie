@@ -7,6 +7,7 @@ import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.blankToNull
 import de.norm.events.scraper.collapseBlankLines
+import de.norm.events.scraper.isBoxOfficeLabel
 import de.norm.events.scraper.isNonArtistName
 import de.norm.events.scraper.mapSkippingFailures
 import de.norm.events.scraper.parseOffsetToBerlin
@@ -26,6 +27,7 @@ import java.time.Duration
  * - **A start whose end follows within a minute is a placeholder.** The editor saves a date with the time of entry, as
  *   `14:38 – 14:39`, and the event page shows it as given. Such a row keeps its date and has no time.
  * - A donation night is `is_free` and `is_donation_based` together, and is not free (#3011).
+ * - A row prices up to two tiers, each with a free-text label such as `on the door`, `online` or `reduced` (#6093).
  * - `host_name` is the external collective only when `is_external_host` is set. Otherwise it repeats a performer.
  * - `performers` is a comma list the editor types as a sentence: `…, Poppe, and Henry Mouat.` bills `Henry Mouat` (event 17011).
  * - The rows also carry the house's business fields, such as rent and expected revenue. The parser reads none of them.
@@ -75,6 +77,7 @@ class EightHundredAHomePageScraper {
         val slug = row.stringOrNull("share_slug") ?: return null
         // The editor stores a paragraph break as a run of empty lines (event 15888); both languages are cut alike before they compare.
         val description = row.stringOrNull("description_en")?.collapseBlankLines()?.blankToNull()
+        val prices = tierPrices(row)
         return ScrapedEvent(
             title = title,
             subtitle = row.stringOrNull("subtitle_en")?.takeUnless { it.equals(title, ignoreCase = true) },
@@ -96,13 +99,9 @@ class EightHundredAHomePageScraper {
             sourceUrl = "$EVENT_PAGE_BASE$slug",
             sourceId = "${EventSource.EIGHT_HUNDRED_A.sourceIdPrefix}${row.stringOrNull("id") ?: return null}",
             ticketUrl = row.stringOrNull("ticket_url"),
-            pricePresale =
-                row
-                    .path("price_euros")
-                    .takeIf { it.isNumber }
-                    ?.decimalValue()
-                    ?.takeIf { it > BigDecimal.ZERO },
-            priceNote = if (donation) donationNote(row) else null,
+            pricePresale = prices.presale,
+            priceBoxOffice = prices.boxOffice,
+            priceNote = listOfNotNull(donationNote(row).takeIf { donation }, prices.note).joinToString("; ").blankToNull(),
             free = row.path("is_free").asBoolean(false) && !donation,
             artists = artistsOf(row.stringOrNull("performers")),
             promoters = listOfNotNull(row.stringOrNull("host_name")?.takeIf { row.path("is_external_host").asBoolean(false) })
@@ -111,6 +110,59 @@ class EightHundredAHomePageScraper {
 
     private fun isPublic(row: JsonNode): Boolean =
         row.stringOrNull("status") == PUBLISHED && !row.path("is_private").asBoolean(false) && !row.path("is_paused").asBoolean(false)
+
+    /**
+     * The first tier is the presale price, or the door price when its label names the door. A second tier labelled for the door
+     * or for presale takes that slot, and a presale second tier moves a first tier labelled otherwise to the door. Any other
+     * second tier, such as `reduced` or `Early bird`, is kept in the note as its label and amount.
+     */
+    private fun tierPrices(row: JsonNode): TierPrices {
+        val first = row.amountOrNull("price_euros")
+        val second = row.amountOrNull("price_secondary_euros")
+        val secondLabel =
+            row
+                .stringOrNull("price_secondary_label")
+                ?.replace(WHITESPACE, " ")
+                ?.trim()
+                ?.blankToNull()
+        val firstKind = tierKind(row.stringOrNull("price_label"))
+        val secondKind = second?.let { tierKind(secondLabel) }
+        val firstSlot =
+            when {
+                first == null -> null
+                firstKind == TierKind.DOOR || (secondKind == TierKind.PRESALE && firstKind != TierKind.PRESALE) -> TierKind.DOOR
+                else -> TierKind.PRESALE
+            }
+        val secondSlot = secondKind?.takeIf { it != TierKind.OTHER && it != firstSlot }
+
+        fun amountIn(slot: TierKind) = first.takeIf { firstSlot == slot } ?: second.takeIf { secondSlot == slot }
+        return TierPrices(
+            presale = amountIn(TierKind.PRESALE),
+            boxOffice = amountIn(TierKind.DOOR),
+            note = second?.takeIf { secondSlot == null }?.let { listOfNotNull(secondLabel, "${it.toNoteAmount()} €").joinToString(" ") }
+        )
+    }
+
+    private fun tierKind(label: String?): TierKind =
+        when {
+            label == null -> TierKind.OTHER
+            isBoxOfficeLabel(label) || DOOR_LABEL.containsMatchIn(label) -> TierKind.DOOR
+            PRESALE_LABEL.containsMatchIn(label) -> TierKind.PRESALE
+            else -> TierKind.OTHER
+        }
+
+    private fun JsonNode.amountOrNull(field: String): BigDecimal? = path(field).takeIf { it.isNumber }?.decimalValue()?.takeIf { it > BigDecimal.ZERO }
+
+    /** `10`, or `12.50` for an amount with cents. */
+    private fun BigDecimal.toNoteAmount(): String = stripTrailingZeros().let { if (it.scale() <= 0) it.toPlainString() else it.setScale(2).toPlainString() }
+
+    private enum class TierKind { DOOR, PRESALE, OTHER }
+
+    private data class TierPrices(
+        val presale: BigDecimal?,
+        val boxOffice: BigDecimal?,
+        val note: String?
+    )
 
     private fun donationNote(row: JsonNode): String {
         val min = row.path("donation_min").asInt(0)
@@ -145,6 +197,11 @@ class EightHundredAHomePageScraper {
 
         /** The `and` that opens the last name of a list written as a sentence. */
         val LIST_CONJUNCTION = Regex("""^(?:and|und|&)\s+""", RegexOption.IGNORE_CASE)
+
+        /** `Door` and `on the door`; the shared box-office words leave a bare `door` out, but a tier label names no time. */
+        val DOOR_LABEL = Regex("""(?<!\p{L})door(?!\p{L})""", RegexOption.IGNORE_CASE)
+        val PRESALE_LABEL = Regex("""(?<!\p{L})(?:online|pre-?sales?|vorverkauf|vvk|advance)(?!\p{L})""", RegexOption.IGNORE_CASE)
+        val WHITESPACE = Regex("""\s+""")
 
         /** `special` is the house's one-off staged night, such as Stripper Stories. */
         val TYPES =
