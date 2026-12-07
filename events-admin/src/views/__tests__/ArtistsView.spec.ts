@@ -38,6 +38,7 @@ function event(overrides: Partial<AdminEvent>): AdminEvent {
         setStart: null,
         setEnd: null,
         slot: null,
+        slotJoin: null,
       },
     ],
     ...overrides,
@@ -228,6 +229,7 @@ describe('ArtistsView', () => {
             setStart: null,
             setEnd: null,
             slot: null,
+            slotJoin: null,
           },
           {
             artistId: 9,
@@ -237,6 +239,7 @@ describe('ArtistsView', () => {
             setStart: null,
             setEnd: null,
             slot: null,
+            slotJoin: null,
           },
         ],
       }),

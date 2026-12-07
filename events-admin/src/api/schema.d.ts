@@ -1938,10 +1938,15 @@ export interface components {
             setEnd?: string | null;
             /**
              * Format: int32
-             * @description The b2b slot the artist shares with the artists of the same number, or null for a solo set
+             * @description The slot the artist shares with the artists of the same number, or null for a solo set
              * @example 1
              */
             slot?: number | null;
+            /**
+             * @description How the artists of the slot share their set: B2B, or FEAT for an act and its featured guest. Null where slot is
+             * @enum {string|null}
+             */
+            slotJoin?: "B2B" | "FEAT" | null;
         };
         /** @description Response DTO for an event with resolved associations */
         EventResponse: {

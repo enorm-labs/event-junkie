@@ -212,6 +212,9 @@ CREATE TABLE events.event_artist (
     set_start timestamp with time zone,
     set_end timestamp with time zone,
     slot integer,
+    slot_join text,
+    CONSTRAINT event_artist_slot_join_kind CHECK ((slot_join = ANY (ARRAY['B2B'::text, 'FEAT'::text]))),
+    CONSTRAINT event_artist_slot_join_with_slot CHECK (((slot IS NULL) = (slot_join IS NULL))),
     CONSTRAINT event_artist_slot_positive CHECK ((slot > 0))
 );
 

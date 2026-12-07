@@ -70,6 +70,7 @@ export async function mockBff(page: Page): Promise<void> {
           stage: 'Main Floor',
           setStart: '2026-08-15T23:00:00+02:00',
           slot: 1,
+          slotJoin: 'B2B',
         },
         {
           artist: { slug: 'mock-dj-b', name: 'Mock DJ B' },
@@ -78,6 +79,25 @@ export async function mockBff(page: Page): Promise<void> {
           stage: 'Main Floor',
           setStart: '2026-08-15T23:00:00+02:00',
           slot: 1,
+          slotJoin: 'B2B',
+        },
+        // A featuring, so the sweep reaches the row that joins an act and its guest with `feat.` (#5751).
+        {
+          artist: { slug: 'mock-act', name: 'Mock Act' },
+          role: 'LIVE',
+          billingOrder: 4,
+          stage: 'Main Floor',
+          setStart: '2026-08-16T01:00:00+02:00',
+          slot: 2,
+          slotJoin: 'FEAT',
+        },
+        {
+          artist: { slug: 'mock-guest', name: 'Mock Guest' },
+          role: 'GUEST',
+          billingOrder: 5,
+          stage: 'Main Floor',
+          slot: 2,
+          slotJoin: 'FEAT',
         },
       ],
       promoters: [{ slug: 'mock-promoter', name: 'Mock Promoter' }],

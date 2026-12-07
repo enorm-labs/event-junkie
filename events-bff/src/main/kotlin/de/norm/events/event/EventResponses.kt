@@ -455,10 +455,16 @@ data class LineupEntryResponse(
     @Schema(description = "End of the set in Berlin time, or null", example = "2026-09-27T04:30:00+02:00")
     val setEnd: OffsetDateTime? = null,
     @Schema(
-        description = "The b2b slot the artist plays back to back in: the entries of one number are one set, on one stage. Null for a solo set",
+        description = "The slot the artist plays in with others: the entries of one number are one set, on one stage. Null for a solo set",
         example = "1"
     )
-    val slot: Int? = null
+    val slot: Int? = null,
+    @Schema(
+        description =
+            "How the entries of the slot share their set: B2B for DJs back to back, FEAT for an act and the guest it features. " +
+                "The same on every entry of one slot. Null where slot is"
+    )
+    val slotJoin: SlotJoin? = null
 )
 
 /** Whether an operator features the event at [now]: its window ends after [now] (#1262). */

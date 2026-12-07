@@ -100,6 +100,14 @@ class EventContentStampTest {
     }
 
     @Test
+    fun `a featuring moves the hash, and the b2b join V328 wrote onto every slot does not`() {
+        val paired = lineup.map { it.copy(slot = 1) }
+
+        hash(acts = paired.map { it.copy(slotJoin = "B2B") }) shouldBe hash(acts = paired)
+        hash(acts = paired.map { it.copy(slotJoin = "FEAT") }) shouldNotBe hash(acts = paired)
+    }
+
+    @Test
     fun `the venue's own second-language text moves the hash, a machine translation does not`() {
         val publisher = event.copy(descriptionAlt = "A night until morning.", descriptionAltLanguage = "en", descriptionAltOrigin = PUBLISHER_ORIGIN)
         val machine = publisher.copy(descriptionAltOrigin = "MACHINE", descriptionAltEngine = "deepl")

@@ -109,6 +109,8 @@
     "notFoundBody": "This one's gone, like last call. Plenty more nights out there.",
     "lineup": "Lineup",
     "b2b": "b2b",
+    "feat": "feat.",
+    "featAnd": "&",
     "runningOrder": "Running order",
     "playingNow": "Playing now",
     "lineupShowAll": "Show all {count} artists",

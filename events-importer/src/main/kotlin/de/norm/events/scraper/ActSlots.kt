@@ -24,7 +24,13 @@ fun parseActSlot(
                 .takeIf { it.isNotBlank() && !isNonArtistName(it) }
                 ?.let { name ->
                     val role = if (slotIsLive || hasLiveMark(part.text)) ArtistRole.LIVE else ArtistRole.DJ
-                    ScrapedArtist(name = name, role = role, stage = stage, b2bWithPrevious = part.b2bWithPrevious)
+                    ScrapedArtist(
+                        name = name,
+                        role = role,
+                        stage = stage,
+                        b2bWithPrevious = part.b2bWithPrevious,
+                        featuredWithPrevious = part.featuredWithPrevious
+                    )
                 }
         }.firstUnpaired()
 }

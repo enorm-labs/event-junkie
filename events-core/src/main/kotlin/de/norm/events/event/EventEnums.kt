@@ -84,3 +84,12 @@ enum class ArtistRole {
                 ?: HEADLINER.also { logger.warn { "Unknown ArtistRole '$value', defaulting to HEADLINER" } }
     }
 }
+
+/** How the acts of one line-up slot share their set (#5745, #5751). One slot has one kind. */
+enum class SlotJoin {
+    /** DJs who play back to back: `Anna b2b Berta`. */
+    B2B,
+
+    /** An act and the guest it features: `Anna feat. Berta`. The guest keeps [ArtistRole.GUEST]. */
+    FEAT
+}

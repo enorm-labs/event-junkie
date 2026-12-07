@@ -73,6 +73,21 @@ class ActSlotsTest {
     }
 
     @Test
+    fun `marks a featured guest on the row of a lone act`() {
+        val marks = { slot: String ->
+            parseActSlot(slot, SlotJoins.B2B_AND_CONJUNCTIONS, clean = { it }).map { Triple(it.name, it.b2bWithPrevious, it.featuredWithPrevious) }
+        }
+
+        marks("Anna feat. Berta & Cleo") shouldContainExactly
+            listOf(Triple("Anna", false, false), Triple("Berta", false, true), Triple("Cleo", false, true))
+        marks("Anna b2b Berta feat. Cleo") shouldContainExactly
+            listOf(Triple("Anna", false, false), Triple("Berta", true, false), Triple("Cleo", false, true))
+        // Two acts before the marker: the line does not say whom the guest joins.
+        marks("Anna & Bob feat. Cleo").map { it.third } shouldContainExactly listOf(false, false, false)
+        marks("Anna feat. TBA") shouldContainExactly listOf(Triple("Anna", false, false))
+    }
+
+    @Test
     fun `marks a b2b only between the acts that stay`() {
         val marks = { slot: String -> parseActSlot(slot, SlotJoins.B2B, clean = { it }).map { it.name to it.b2bWithPrevious } }
 

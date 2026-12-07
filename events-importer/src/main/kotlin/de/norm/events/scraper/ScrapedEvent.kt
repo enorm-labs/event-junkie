@@ -6,6 +6,7 @@ import de.norm.events.event.EventEntity
 import de.norm.events.event.EventFeatureMatch
 import de.norm.events.event.EventStatus
 import de.norm.events.event.EventType
+import de.norm.events.event.SlotJoin
 import de.norm.events.event.SpokenLanguage
 import de.norm.events.licence.SourceLicences
 import java.math.BigDecimal
@@ -320,11 +321,27 @@ data class ScrapedArtist(
      */
     val b2bWithPrevious: Boolean = false,
     /**
-     * The `b2b` slot the act shares with its partners, numbered from 1 in billing order. The import boundary sets it from
-     * [b2bWithPrevious], so a scraper leaves it null.
+     * The act is the guest the act billed before it features: `Anna feat. Berta` (#5751). [b2bWithPrevious] wins where both are set.
+     * The import boundary sets it for a bracketed guest, and [headlinersFromTitle] for a title's.
      */
-    val slot: Int? = null
+    val featuredWithPrevious: Boolean = false,
+    /**
+     * The slot the act shares with its partners, numbered from 1 in billing order. The import boundary sets it from
+     * [b2bWithPrevious] and [featuredWithPrevious], so a scraper leaves it null.
+     */
+    val slot: Int? = null,
+    /** How the acts of [slot] share their set. Set with [slot], and null where it is. */
+    val slotJoin: SlotJoin? = null
 ) {
+    /** How this act joins the act billed before it, or null for none. */
+    val joinWithPrevious: SlotJoin?
+        get() =
+            when {
+                b2bWithPrevious -> SlotJoin.B2B
+                featuredWithPrevious -> SlotJoin.FEAT
+                else -> null
+            }
+
     /**
      * Converts this scraped artist into an [EventArtistEntity].
      *
@@ -344,7 +361,8 @@ data class ScrapedArtist(
             titleDerived = titleDerived,
             setStart = setStart,
             setEnd = setEnd,
-            slot = slot
+            slot = slot,
+            slotJoin = slotJoin?.name
         )
 }
 

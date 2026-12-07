@@ -174,6 +174,7 @@ const night: AdminEvent = {
       setStart: '2026-11-07T22:00:00Z',
       setEnd: '2026-11-08T01:00:00Z',
       slot: null,
+      slotJoin: null,
     },
     {
       artistId: 12,
@@ -183,6 +184,7 @@ const night: AdminEvent = {
       setStart: null,
       setEnd: null,
       slot: null,
+      slotJoin: null,
     },
   ],
 }
@@ -501,6 +503,7 @@ describe('EventEditor', () => {
           setStart: null,
           setEnd: null,
           slot: null,
+          slotJoin: null,
         },
       ],
       promoterIds: [9],
@@ -553,6 +556,7 @@ describe('EventEditor', () => {
           setStart: null,
           setEnd: null,
           slot: null,
+          slotJoin: null,
         })),
         promoterIds: request.promoterIds,
       }))

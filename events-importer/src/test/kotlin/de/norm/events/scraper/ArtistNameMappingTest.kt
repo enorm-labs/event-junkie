@@ -891,6 +891,15 @@ class ArtistNameMappingTest {
             listOf("Kraftklub" to ArtistRole.HEADLINER, "Tokio Hotel" to ArtistRole.GUEST, "Casper" to ArtistRole.GUEST)
     }
 
+    // #5751 — the guests of a lone act share its line-up row; behind two acts the title does not say whom they join.
+    @Test
+    fun `headlinersFromTitle marks the guests of a lone act as featured`() {
+        headlinersFromTitle("Kraftklub feat. Tokio Hotel & Casper").map { it.featuredWithPrevious } shouldBe listOf(false, true, true)
+        headlinersFromTitle("Alibi + Onyon feat. Tense").map { it.name to it.featuredWithPrevious } shouldBe
+            listOf("Alibi" to false, "Onyon" to false, "Tense" to false)
+        headlinersFromTitle("Jazz Night ft. Wonder Marino 4 & Silke Eberhard").map { it.featuredWithPrevious } shouldBe listOf(false, false)
+    }
+
     // #3160 — production titles: a night or series name is no act.
     @Test
     fun `headlinersFromTitle reads a gala night and a numbered series as no act`() {

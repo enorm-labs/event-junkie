@@ -335,19 +335,37 @@ private fun cleanedBillings(event: ScrapedEvent): List<Pair<String, ScrapedArtis
         .map { it.name to it.copy(name = stripArtistSuffix(it.name, fromTitle = it.titleDerived)) }
 
 /**
- * [artists] with each `b2b` slot numbered from 1 in billing order: an act marked [ScrapedArtist.b2bWithPrevious] takes the slot of
- * the act before it (#5745). It runs before any name is dropped, so a dropped act between two slots cannot join them.
- * An unchanged night takes the same numbers at every import.
+ * [artists] with each slot numbered from 1 in billing order: an act with a [ScrapedArtist.joinWithPrevious] takes the slot of the
+ * act before it (#5745), and the slot takes that join (#5751). One slot has one join, so an act whose join differs from its
+ * slot's plays alone: in `Anna b2b Berta feat. Carla`, Carla. It runs before any name is dropped, so a dropped act between
+ * two slots cannot join them. An unchanged night takes the same numbers at every import.
  */
-private fun numberedSlots(artists: List<ScrapedArtist>): List<ScrapedArtist> {
+internal fun numberedSlots(artists: List<ScrapedArtist>): List<ScrapedArtist> {
+    val numbered = mutableListOf<ScrapedArtist>()
     var slot = 0
-    return artists.mapIndexed { index, artist ->
+    artists.forEach { artist ->
+        val join = artist.joinWithPrevious
+        val previous = numbered.lastOrNull()
         when {
-            index > 0 && artist.b2bWithPrevious -> artist.copy(slot = slot)
-            artists.getOrNull(index + 1)?.b2bWithPrevious == true -> artist.copy(slot = ++slot)
-            else -> artist.copy(slot = null)
+            previous == null || join == null -> {
+                numbered += artist.copy(slot = null, slotJoin = null)
+            }
+
+            previous.slotJoin == join -> {
+                numbered += artist.copy(slot = previous.slot, slotJoin = join)
+            }
+
+            previous.slotJoin == null -> {
+                numbered[numbered.lastIndex] = previous.copy(slot = ++slot, slotJoin = join)
+                numbered += artist.copy(slot = slot, slotJoin = join)
+            }
+
+            else -> {
+                numbered += artist.copy(slot = null, slotJoin = null)
+            }
         }
     }
+    return numbered
 }
 
 /**
@@ -362,14 +380,21 @@ private fun artistRefusal(artist: ScrapedArtist): QualityFlagKind? =
     }
 
 /**
- * [splitBracketedGuest] on one billing. A headliner's featured guest is [ArtistRole.GUEST], as a `feat.` title bills it (#5359).
- * An added act, `(+ Corrode)`, is support. Any other role passes to the guest unchanged.
+ * [splitBracketedGuest] on one billing. A headliner's featured guest is [ArtistRole.GUEST], as a `feat.` title bills it (#5359),
+ * and shares the act's row ([ScrapedArtist.featuredWithPrevious], #5751). An added act, `(+ Corrode)`, is support on a row of its
+ * own. Any other role passes to the guest unchanged.
  */
 internal fun splitGuest(artist: ScrapedArtist): List<ScrapedArtist> {
-    val guestRole = if (bracketAddsAct(artist.name)) ArtistRole.SUPPORT else ArtistRole.GUEST
+    val addsAct = bracketAddsAct(artist.name)
+    val guestRole = if (addsAct) ArtistRole.SUPPORT else ArtistRole.GUEST
     return splitBracketedGuest(artist.name).mapIndexed { index, name ->
         val role = if (index > 0 && artist.role == ArtistRole.HEADLINER) guestRole else artist.role
-        artist.copy(name = name, role = role, b2bWithPrevious = artist.b2bWithPrevious && index == 0)
+        artist.copy(
+            name = name,
+            role = role,
+            b2bWithPrevious = artist.b2bWithPrevious && index == 0,
+            featuredWithPrevious = if (index == 0) artist.featuredWithPrevious else !addsAct
+        )
     }
 }
 

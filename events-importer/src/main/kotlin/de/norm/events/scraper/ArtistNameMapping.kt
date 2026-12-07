@@ -111,8 +111,8 @@ fun headlinersFromTitle(
     // The quoted show goes before the split, which would cut `"HARMONY + ECSTASY"` at the `+` (#3622).
     val (billing, guests) =
         splitFeaturedGuests(title.replace(DASHED_QUOTED_SHOW_TAIL, "").replace(VORPROGRAMM_MARKER, " + Support: "))
-    presentsFrameActs(billing)?.let { return it + guests }
-    coPresentedNightActs(billing)?.let { return it + guests }
+    presentsFrameActs(billing)?.let { return featuring(it, guests) }
+    coPresentedNightActs(billing)?.let { return featuring(it, guests) }
     val heads =
         cutConjoinedTail(stripSeriesPrefix(billedSideOfPres(billing, splitOnSlash)))
             .flatMap { splitHeadlinerTitle(it, splitOnSlash, description) }
@@ -124,8 +124,17 @@ fun headlinersFromTitle(
             }.filterNot { (name, _) -> isNonArtistName(name) }
             .map { (name, role) -> ScrapedArtist(name = name, role = role, titleDerived = true) }
     // `Jazz Night ft. Flow Rea`: with the night's name dropped, the guests are the whole bill (#3160).
-    return if (heads.isEmpty()) guests.map { it.copy(role = ArtistRole.HEADLINER) } else heads + guests
+    return if (heads.isEmpty()) guests.map { it.copy(role = ArtistRole.HEADLINER) } else featuring(heads, guests)
 }
+
+/**
+ * [heads] and then [guests], each guest on the row of a lone head ([ScrapedArtist.featuredWithPrevious], #5751). Behind two heads
+ * the title does not say whom the guests join, so each keeps a row of its own.
+ */
+private fun featuring(
+    heads: List<ScrapedArtist>,
+    guests: List<ScrapedArtist>
+): List<ScrapedArtist> = heads + guests.map { it.copy(featuredWithPrevious = heads.size == 1) }
 
 /**
  * The act an anniversary title quotes, or `null` when the title has no such frame (#1905). In `10 Jahre
