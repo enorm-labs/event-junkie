@@ -53,13 +53,29 @@ private fun b2bSides(slot: String): List<SlotPart> = slot.split(B2B_SEPARATOR).m
  * This part cut at each `feat.`, then at each conjunction. A guest is marked [SlotPart.featuredWithPrevious] only where one act
  * stands before the first `feat.`: `Anna & Bob feat. Carla` does not say whom Carla joins (#5751).
  */
-private fun SlotPart.splitGuestsAndConjunctions(): List<SlotPart> {
-    val segments = splitOnFeaturedGuest(text).map(::splitSegmentOnConjunctions)
-    val featuring = segments.size > 1 && segments.first().size == 1
-    return segments
-        .withIndex()
-        .flatMap { (segment, acts) -> acts.map { SlotPart(it, featuredWithPrevious = featuring && segment > 0) } }
+private fun SlotPart.splitGuestsAndConjunctions(): List<SlotPart> =
+    featuring(splitOnFeaturedGuest(text).map(::splitSegmentOnConjunctions))
         .mapIndexed { index, part -> if (index == 0) part.copy(b2bWithPrevious = b2bWithPrevious) else part }
+
+/**
+ * The acts of one billing cut at each `feat.`: [groups] holds the acts before the first marker, then the acts after each one.
+ * Every guest is [SlotPart.featuredWithPrevious] where one act stands before the first marker, and none is behind two, as
+ * `Anna & Bob feat. Cleo` does not say whom Cleo joins (#5751, #6131).
+ */
+internal fun featuring(groups: List<List<String>>): List<SlotPart> {
+    val featured = groups.size > 1 && groups.first().size == 1
+    return groups.withIndex().flatMap { (group, acts) -> acts.map { SlotPart(it, featuredWithPrevious = featured && group > 0) } }
+}
+
+/** These parts without the ones [drop] matches. A part after a dropped one loses its marks: the act it joined is gone (#6131). */
+internal fun List<SlotPart>.dropping(drop: (SlotPart) -> Boolean): List<SlotPart> {
+    var afterDropped = false
+    return mapNotNull { part ->
+        val dropped = drop(part)
+        val kept = if (afterDropped) part.copy(b2bWithPrevious = false, featuredWithPrevious = false) else part
+        afterDropped = dropped
+        kept.takeUnless { dropped }
+    }
 }
 
 /** [transform] applied to the text of this part, its mark kept. */

@@ -15,6 +15,8 @@ import de.norm.events.scraper.WHITESPACE
 import de.norm.events.scraper.blankToNull
 import de.norm.events.scraper.collapseWhitespace
 import de.norm.events.scraper.dateCheckedAgainstWeekday
+import de.norm.events.scraper.dropping
+import de.norm.events.scraper.featuring
 import de.norm.events.scraper.germanDecimalOrNull
 import de.norm.events.scraper.gretchen.GretchenOverviewPageScraper.Companion.COLLAB_SEPARATOR
 import de.norm.events.scraper.gretchen.GretchenOverviewPageScraper.Companion.DROP_LINE_PATTERN
@@ -306,20 +308,28 @@ class GretchenOverviewPageScraper {
                 // An opening-set or support line keeps its prefix here, so the step after the `ft.` cut splits its `A & B` (#3579, #3747).
                 .map { if (LIST_CREDIT_PREFIX.containsMatchIn(it)) it else stripCreditPrefix(it).replaceFirst(ROOM_LABEL, "") }
                 .flatMap { it.split(PADDED_PLUS) }
-                .flatMap { splitFeaturedActs(it) }
-                .flatMap(::splitSoundsystemCrew)
-                .map(::cleanArtistName)
-                // A credit after `ft.` (`Àbáse ft. special guests: A & B`) is only exposed by the cut above.
-                .flatMap { if (CREDIT_PREFIX_PATTERN.containsMatchIn(it)) splitCreditList(it) else listOf(it) }
-                .flatMap(::splitCrossBilled)
-                .map(::stripArtistSuffix)
-                .filter { it.isNotBlank() && !isNonArtistBilledName(it) && !isProseNote(it) }
-                .distinct()
+                // The guests of a lone act share its row (#6131): the act counts as one only after every split below.
+                .flatMap { line -> featuring(splitFeaturedActs(line).map(::actsOf)) }
+                .dropping { it.text.isBlank() || isNonArtistBilledName(it.text) || isProseNote(it.text) }
+                .let { parts -> mutableSetOf<String>().let { seen -> parts.dropping { !seen.add(it.text) } } }
 
-        return names.mapIndexed { index, name ->
-            ScrapedArtist(name = name, role = if (index == 0) ArtistRole.HEADLINER else ArtistRole.SUPPORT)
+        return names.mapIndexed { index, act ->
+            ScrapedArtist(
+                name = act.text,
+                role = if (index == 0) ArtistRole.HEADLINER else ArtistRole.SUPPORT,
+                featuredWithPrevious = act.featuredWithPrevious
+            )
         }
     }
+
+    /** The acts one piece of a line names, once a sound system's jobs, the decorations, a credit list and a ` x ` co-bill are off it. */
+    private fun actsOf(piece: String): List<String> =
+        splitSoundsystemCrew(piece)
+            .map(::cleanArtistName)
+            // A credit after `ft.` (`Àbáse ft. special guests: A & B`) is only exposed by the cut above.
+            .flatMap { if (CREDIT_PREFIX_PATTERN.containsMatchIn(it)) splitCreditList(it) else listOf(it) }
+            .flatMap(::splitCrossBilled)
+            .map(::stripArtistSuffix)
 
     /**
      * The `.lineup` blocks' lines, trimmed, without a block that is a cancellation notice

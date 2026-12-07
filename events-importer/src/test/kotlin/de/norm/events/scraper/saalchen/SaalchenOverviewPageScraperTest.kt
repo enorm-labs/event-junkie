@@ -135,6 +135,8 @@ class SaalchenOverviewPageScraperTest {
                 "Don Eule" to ArtistRole.DJ,
                 "Dr. Calavera" to ArtistRole.DJ
             )
+        // `iLLBiLLY HiTEC ft. Longfingah` is one row (#6131); the emoji bullets and the commas start rows of their own.
+        cumbia.artists.filter { it.featuredWithPrevious }.map { it.name } shouldContainExactly listOf("Longfingah")
     }
 
     @Test

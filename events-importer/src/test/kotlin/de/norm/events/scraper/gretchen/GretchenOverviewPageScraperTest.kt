@@ -301,18 +301,26 @@ class GretchenOverviewPageScraperTest {
         }
 
         @Test
-        fun `splits an inline feat credit into separate acts`() {
-            // "Mop Mop ft. Anthony Joseph" → the main act plus its featured guest.
+        fun `splits an inline feat credit into separate acts, the guest on its act's row`() {
+            // "Mop Mop ft. Anthony Joseph" → the main act plus its featured guest, who shares its row (#6131).
             eventWithId("3518").artists shouldContainExactly
                 listOf(
                     ScrapedArtist("Mop Mop", ArtistRole.HEADLINER),
-                    ScrapedArtist("Anthony Joseph", ArtistRole.SUPPORT),
+                    ScrapedArtist("Anthony Joseph", ArtistRole.SUPPORT, featuredWithPrevious = true),
                     ScrapedArtist("Phat Fred", ArtistRole.SUPPORT)
                 )
             // A feat credit on a mid-lineup line splits too ("The Bug ft. Dis Fig"), and the
             // "w/" collaboration shorthand splits as well ("Tikiman w/Scion" → "Tikiman" + "Scion").
-            eventWithId("3519").artists.map { it.name } shouldContainExactly
-                listOf("Tikiman", "Scion", "JK Flesh", "The Bug", "Dis Fig", "Ghost Dubs", "Gorgonn")
+            eventWithId("3519").artists.map { it.name to it.featuredWithPrevious } shouldContainExactly
+                listOf(
+                    "Tikiman" to false,
+                    "Scion" to true,
+                    "JK Flesh" to false,
+                    "The Bug" to false,
+                    "Dis Fig" to true,
+                    "Ghost Dubs" to false,
+                    "Gorgonn" to false
+                )
         }
 
         @Test
