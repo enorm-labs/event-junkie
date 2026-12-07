@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.toList
 import org.springframework.scheduling.annotation.Scheduled
 import org.springframework.stereotype.Service
 import java.time.Clock
+import java.time.Instant
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 
@@ -122,7 +123,7 @@ class MetricsRefreshService(
                 val succeeded = source.lastSuccessAt
                 if (succeeded != null) {
                     // Also sets has_succeeded = 1, so the two gauges cannot disagree about this source.
-                    metrics.publishLastSuccess(source.slug, succeeded.epochSecond)
+                    metrics.publishLastSuccess(source.slug, staleClockStart(succeeded, source.enabledAt).epochSecond)
                 } else {
                     metrics.publishHasSucceeded(source.slug, succeeded = false)
                 }
@@ -142,6 +143,16 @@ class MetricsRefreshService(
                 )
             }
     }
+
+    /**
+     * The later of the last success and the last enable (#5806). A source enabled again keeps a success from before it
+     * was disabled, and the stale rule would fire before its first run. Only for a source that has succeeded: an
+     * enable is not a success, so it never turns `has_succeeded` to 1.
+     */
+    private fun staleClockStart(
+        succeeded: Instant,
+        enabledAt: Instant?
+    ): Instant = if (enabledAt != null && enabledAt.isAfter(succeeded)) enabledAt else succeeded
 
     /**
      * Publishes `importer.sources.failed{reason}` for **every** reason the classifier can produce,

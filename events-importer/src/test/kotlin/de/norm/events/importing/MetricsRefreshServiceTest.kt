@@ -122,7 +122,8 @@ class MetricsRefreshServiceTest {
         id: Long = 1L,
         createdAt: Instant? = null,
         lastEventCount: Int? = null,
-        collapseStreak: Int? = null
+        collapseStreak: Int? = null,
+        enabledAt: Instant? = null
     ) = EventSourceEntity(
         id = id,
         venueId = 1L,
@@ -135,7 +136,8 @@ class MetricsRefreshServiceTest {
         lastSuccessAt = lastSuccessAt,
         createdAt = createdAt,
         lastEventCount = lastEventCount,
-        collapseStreak = collapseStreak
+        collapseStreak = collapseStreak,
+        enabledAt = enabledAt
     )
 
     private fun daysSince(source: String): Double =
@@ -207,6 +209,48 @@ class MetricsRefreshServiceTest {
             // every rule written on this gauge, which is worse than an absent series.
             registry.find("importer.source.last_success").tag("source", "never-run").gauge() shouldBe null
         }
+
+    /** #5806: a source enabled again starts its stale clock at the enable, not at a success from before it was disabled. */
+    @Test
+    fun `last_success is the enable time for a source enabled after its last success`() =
+        runTest {
+            val succeeded = Instant.parse("2026-05-15T04:00:00Z")
+            val enabled = Instant.parse("2026-06-14T23:00:00Z")
+            coEvery { eventSourceRepository.findByEnabledTrue() } returns
+                listOf(
+                    source("re-enabled", ImportStatus.SUCCESS, lastSuccessAt = succeeded, enabledAt = enabled),
+                    source("ran-since", ImportStatus.SUCCESS, lastSuccessAt = enabled, enabledAt = succeeded)
+                ).asFlow()
+
+            service.refreshGauges()
+
+            lastSuccess("re-enabled") shouldBe enabled.epochSecond.toDouble()
+            lastSuccess("ran-since") shouldBe enabled.epochSecond.toDouble()
+        }
+
+    /** An enable is not a success: a source that never succeeded keeps no last_success and has_succeeded 0. */
+    @Test
+    fun `an enable gives a never-succeeded source no last_success`() =
+        runTest {
+            coEvery { eventSourceRepository.findByEnabledTrue() } returns
+                listOf(source("new", ImportStatus.IDLE, enabledAt = Instant.parse("2026-06-14T23:00:00Z"))).asFlow()
+
+            service.refreshGauges()
+
+            registry.find("importer.source.last_success").tag("source", "new").gauge() shouldBe null
+            registry
+                .find("importer.source.has_succeeded")
+                .tag("source", "new")
+                .gauge()!!
+                .value() shouldBe 0.0
+        }
+
+    private fun lastSuccess(source: String): Double =
+        registry
+            .find("importer.source.last_success")
+            .tag("source", source)
+            .gauge()!!
+            .value()
 
     /**
      * #618: `last_success` appears only on a source's first success, so a never-run venue has no series.
