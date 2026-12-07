@@ -38,6 +38,11 @@ class LogContextPropagationTest {
         root.addAppender(appender)
     }
 
+    // The appender hears the root logger, so a line from another thread can land beside the filter's own (PR #6107's
+    // build). The exchange's request id picks the filter's line, as the error body quotes it.
+    private fun accessLineOf(exchange: MockServerWebExchange) =
+        appender.list.single { it.mdcPropertyMap[LogContextConfiguration.REQUEST_ID] == exchange.request.id }
+
     @AfterEach
     fun tearDown() {
         root.detachAppender(appender)
@@ -129,7 +134,7 @@ class LogContextPropagationTest {
                 Mono.empty()
             }.block()
 
-        val event = appender.list.single()
+        val event = accessLineOf(exchange)
         event.field(LogContextConfiguration.HTTP_METHOD) shouldBe "GET"
         event.field(LogContextConfiguration.PATH) shouldBe "/venues"
         // An Int, not "200": OpenObserve types a column from its first row.
@@ -145,7 +150,7 @@ class LogContextPropagationTest {
 
         RequestLoggingFilter("/actuator").filter(exchange) { Mono.empty() }.block()
 
-        val event = appender.list.single()
+        val event = accessLineOf(exchange)
         // `q=astra` is user-typed input and stays in the message: making it a filterable column widens
         // what request data is collected (LEGAL.md §7.5). Asserted so a later tidy-up has to choose it.
         event.formattedMessage.contains("?q=astra") shouldBe true
