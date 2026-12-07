@@ -70,6 +70,12 @@ val KESSELHAUS_LIMITATIONS =
                     verified = "2026-10-08"
                 ),
                 AcceptedLimitation(LimitedAspect.PRICE_BOX_OFFICE, "most events list an online price and no box-office price", verified = "2026-10-13"),
+                AcceptedLimitation(
+                    LimitedAspect.PRICE,
+                    "a ticket entry can carry no amount: a sold-out show drops it, and a show booked by a registration form " +
+                        "or sold at outside outlets names none",
+                    verified = "2026-12-07"
+                ),
                 AcceptedLimitation(LimitedAspect.PROMOTERS, "the venue presents every night itself", verified = "2026-10-13")
             )
     )

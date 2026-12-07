@@ -72,6 +72,7 @@ val CRACK_BELLMER_LIMITATIONS =
             verified = "2026-08-25"
         ),
         AcceptedLimitation(LimitedAspect.PRICE, "the site prints no entry price", verified = "2026-10-27"),
+        AcceptedLimitation(LimitedAspect.DESCRIPTION, "most event pages are a genre line and an act line, with no text", verified = "2026-12-07"),
         AcceptedLimitation(LimitedAspect.TICKET_URL, "the venue links no ticket shop", verified = "2026-10-13"),
         AcceptedLimitation(LimitedAspect.IMAGE, "a night without a CMS poster renders the Webflow placeholder, so it has no image", verified = "2026-10-13"),
         AcceptedLimitation(LimitedAspect.PROMOTERS, "the venue presents every night itself", verified = "2026-10-13")

@@ -35,5 +35,10 @@ val SUPAMOLLY_LIMITATIONS =
         EventSource.SUPAMOLLY,
         AcceptedLimitation(LimitedAspect.PRICE, "the site prints no entry price", verified = "2026-10-27"),
         AcceptedLimitation(LimitedAspect.TICKET_URL, "the venue runs no ticket shop", verified = "2026-10-13"),
+        AcceptedLimitation(
+            LimitedAspect.GENRE,
+            "the programme line is a date, a time and the acts with their own links, and names no style",
+            verified = "2026-12-07"
+        ),
         AcceptedLimitation(LimitedAspect.PROMOTERS, "the venue presents every night itself", verified = "2026-10-13")
     )

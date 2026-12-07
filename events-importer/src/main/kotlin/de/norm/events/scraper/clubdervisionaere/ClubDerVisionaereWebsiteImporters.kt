@@ -154,6 +154,7 @@ val CLUB_DER_VISIONAERE_LIMITATIONS =
                 AcceptedLimitation(LimitedAspect.PER_EVENT_PAGE, "the programme page is the source for every night", verified = "2026-09-30"),
                 AcceptedLimitation(LimitedAspect.PRICE, "the programme lists times and the line-up only, never an admission price", verified = "2026-09-30"),
                 AcceptedLimitation(LimitedAspect.IMAGE, "the programme is text only; the site's only images are its logos", verified = "2026-10-13"),
+                AcceptedLimitation(LimitedAspect.TICKET_URL, "the programme links the acts' pages and no ticket shop", verified = "2026-12-07"),
                 AcceptedLimitation(LimitedAspect.PROMOTERS, "the venue presents every night itself", verified = "2026-10-13")
             )
     )
