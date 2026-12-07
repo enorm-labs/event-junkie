@@ -301,23 +301,24 @@ numbers exist somewhere durable before anyone has to remember to update a docume
 
 ### Recorded runs
 
-**2026-11-07 — staging — passed, both halves.** Run for [#4574](https://github.com/enorm-labs/event-junkie/issues/4574), after
-[`1675dd6`](https://github.com/enorm-labs/event-junkie/commit/1675dd601075) changed `backups.sh` and `postgres.sh`.
+**2026-12-07 — staging — passed, both halves.** Run for [#5878](https://github.com/enorm-labs/event-junkie/issues/5878), after
+[`3e7d852`](https://github.com/enorm-labs/event-junkie/commit/3e7d85285918) changed `backups.sh` and `restore-drill.sh`. The same run is the 2026 Q4
+drill, [#2263](https://github.com/enorm-labs/event-junkie/issues/2263).
 
-A base backup was restored from the bucket alone into a scratch cluster and replayed forward. 12,463 events, 11,049 artists and 278 venues came back exactly.
-**The restored copy included a marker row written 15 seconds after the base backup started.** That marker proves WAL archiving, not only a file copy.
+A base backup was restored from the bucket alone into a scratch cluster and replayed forward. 15,485 events, 13,331 artists and 332 venues came back exactly.
+**The restored copy included a marker row written 18 seconds after the base backup started.** That marker proves WAL archiving, not only a file copy.
 Then the drill dropped `public.restore_drill` on the live database. PITR recovered the table to a timestamp before the drop. The log said `recovery stopping
-before commit of transaction 1071405`. The live database stayed without the table. The live counts were the same before and after the run.
+before commit of transaction 1337623`. The live database stayed without the table. The live counts were the same before and after the run.
 
-**The archiver shows 4 failures, and none of them is recent.** The last failed segment is still `000000010000001900000053`. The archiver counts 10,409
-archived segments, up to `000000010000002800000080`, which the drill itself forced.
+**The archiver shows 4 failures, and none of them is recent.** The last failed segment is still `000000010000001900000053`. The archiver counts 17,600
+archived segments, up to `000000010000004400000077`, which the drill itself forced.
 
 | Step                               | Time                           |
 | ---------------------------------- | ------------------------------ |
-| Base backup                        | 15 s                           |
+| Base backup                        | 18 s                           |
 | `backup-fetch`                     | 12 s                           |
 | Replay and promote                 | 1 s                            |
-| **Restore to serving, end to end** | **≈ 13 s** on a 160 MB cluster |
+| **Restore to serving, end to end** | **≈ 13 s** on a 217 MB cluster |
 
 **The run found no error in the runbook.**
 
