@@ -19,7 +19,7 @@
         },
         {
           "name": "@maplibre/mlt",
-          "version": "1.3.0",
+          "version": "1.4.0",
           "url": "https://github.com/maplibre/maplibre-tile-spec",
           "ecosystem": "frontend"
         },
@@ -157,13 +157,13 @@
         },
         {
           "name": "com.tngtech.archunit:archunit",
-          "version": "1.4.2",
+          "version": "1.5.1",
           "url": "https://github.com/TNG/ArchUnit",
           "ecosystem": "backend"
         },
         {
           "name": "com.webauthn4j:webauthn4j-core",
-          "version": "0.32.0.RELEASE",
+          "version": "0.32.1.RELEASE",
           "url": "https://github.com/webauthn4j/webauthn4j",
           "ecosystem": "backend"
         },
@@ -1051,31 +1051,31 @@
         },
         {
           "name": "org.springframework.modulith:spring-modulith-api",
-          "version": "2.1.2",
+          "version": "2.2.0",
           "url": "https://spring.io/projects/spring-modulith/spring-modulith-api",
           "ecosystem": "backend"
         },
         {
           "name": "org.springframework.modulith:spring-modulith-apt",
-          "version": "2.1.2",
+          "version": "2.2.0",
           "url": "https://spring.io/projects/spring-modulith/spring-modulith-apt",
           "ecosystem": "backend"
         },
         {
           "name": "org.springframework.modulith:spring-modulith-core",
-          "version": "2.1.2",
+          "version": "2.2.0",
           "url": "https://spring.io/projects/spring-modulith/spring-modulith-core",
           "ecosystem": "backend"
         },
         {
           "name": "org.springframework.modulith:spring-modulith-moments",
-          "version": "2.1.2",
+          "version": "2.2.0",
           "url": "https://spring.io/projects/spring-modulith/spring-modulith-moments",
           "ecosystem": "backend"
         },
         {
           "name": "org.springframework.modulith:spring-modulith-starter-core",
-          "version": "2.1.2",
+          "version": "2.2.0",
           "url": "https://spring.io/projects/spring-modulith/spring-modulith-starters/spring-modulith-starter-core",
           "ecosystem": "backend"
         },
@@ -1111,187 +1111,187 @@
         },
         {
           "name": "software.amazon.awssdk:annotations",
-          "version": "2.57.13",
+          "version": "2.60.0",
           "url": null,
           "ecosystem": "backend"
         },
         {
           "name": "software.amazon.awssdk:apache5-client",
-          "version": "2.57.13",
+          "version": "2.60.0",
           "url": null,
           "ecosystem": "backend"
         },
         {
           "name": "software.amazon.awssdk:arns",
-          "version": "2.57.13",
+          "version": "2.60.0",
           "url": "https://aws.amazon.com/sdkforjava",
           "ecosystem": "backend"
         },
         {
           "name": "software.amazon.awssdk:auth",
-          "version": "2.57.13",
+          "version": "2.60.0",
           "url": "https://aws.amazon.com/sdkforjava",
           "ecosystem": "backend"
         },
         {
           "name": "software.amazon.awssdk:aws-core",
-          "version": "2.57.13",
+          "version": "2.60.0",
           "url": "https://aws.amazon.com/sdkforjava",
           "ecosystem": "backend"
         },
         {
           "name": "software.amazon.awssdk:aws-query-protocol",
-          "version": "2.57.13",
+          "version": "2.60.0",
           "url": "https://aws.amazon.com/sdkforjava",
           "ecosystem": "backend"
         },
         {
           "name": "software.amazon.awssdk:aws-xml-protocol",
-          "version": "2.57.13",
+          "version": "2.60.0",
           "url": "https://aws.amazon.com/sdkforjava",
           "ecosystem": "backend"
         },
         {
           "name": "software.amazon.awssdk:checksums",
-          "version": "2.57.13",
+          "version": "2.60.0",
           "url": "https://aws.amazon.com/sdkforjava",
           "ecosystem": "backend"
         },
         {
           "name": "software.amazon.awssdk:checksums-spi",
-          "version": "2.57.13",
+          "version": "2.60.0",
           "url": "https://aws.amazon.com/sdkforjava",
           "ecosystem": "backend"
         },
         {
           "name": "software.amazon.awssdk:crt-core",
-          "version": "2.57.13",
+          "version": "2.60.0",
           "url": "https://aws.amazon.com/sdkforjava",
           "ecosystem": "backend"
         },
         {
           "name": "software.amazon.awssdk:endpoints-spi",
-          "version": "2.57.13",
+          "version": "2.60.0",
           "url": null,
           "ecosystem": "backend"
         },
         {
           "name": "software.amazon.awssdk:eventstream",
-          "version": "2.57.13",
+          "version": "2.60.0",
           "url": "https://aws.amazon.com/sdkforjava",
           "ecosystem": "backend"
         },
         {
           "name": "software.amazon.awssdk:http-auth",
-          "version": "2.57.13",
+          "version": "2.60.0",
           "url": "https://aws.amazon.com/sdkforjava",
           "ecosystem": "backend"
         },
         {
           "name": "software.amazon.awssdk:http-auth-aws",
-          "version": "2.57.13",
+          "version": "2.60.0",
           "url": "https://aws.amazon.com/sdkforjava",
           "ecosystem": "backend"
         },
         {
           "name": "software.amazon.awssdk:http-auth-aws-eventstream",
-          "version": "2.57.13",
+          "version": "2.60.0",
           "url": "https://aws.amazon.com/sdkforjava",
           "ecosystem": "backend"
         },
         {
           "name": "software.amazon.awssdk:http-auth-spi",
-          "version": "2.57.13",
+          "version": "2.60.0",
           "url": "https://aws.amazon.com/sdkforjava",
           "ecosystem": "backend"
         },
         {
           "name": "software.amazon.awssdk:http-client-spi",
-          "version": "2.57.13",
+          "version": "2.60.0",
           "url": null,
           "ecosystem": "backend"
         },
         {
           "name": "software.amazon.awssdk:identity-spi",
-          "version": "2.57.13",
+          "version": "2.60.0",
           "url": "https://aws.amazon.com/sdkforjava",
           "ecosystem": "backend"
         },
         {
           "name": "software.amazon.awssdk:json-utils",
-          "version": "2.57.13",
+          "version": "2.60.0",
           "url": "https://aws.amazon.com/sdkforjava",
           "ecosystem": "backend"
         },
         {
           "name": "software.amazon.awssdk:metrics-spi",
-          "version": "2.57.13",
+          "version": "2.60.0",
           "url": null,
           "ecosystem": "backend"
         },
         {
           "name": "software.amazon.awssdk:netty-nio-client",
-          "version": "2.57.13",
+          "version": "2.60.0",
           "url": null,
           "ecosystem": "backend"
         },
         {
           "name": "software.amazon.awssdk:profiles",
-          "version": "2.57.13",
+          "version": "2.60.0",
           "url": "https://aws.amazon.com/sdkforjava",
           "ecosystem": "backend"
         },
         {
           "name": "software.amazon.awssdk:protocol-core",
-          "version": "2.57.13",
+          "version": "2.60.0",
           "url": "https://aws.amazon.com/sdkforjava",
           "ecosystem": "backend"
         },
         {
           "name": "software.amazon.awssdk:regions",
-          "version": "2.57.13",
+          "version": "2.60.0",
           "url": null,
           "ecosystem": "backend"
         },
         {
           "name": "software.amazon.awssdk:retries",
-          "version": "2.57.13",
+          "version": "2.60.0",
           "url": null,
           "ecosystem": "backend"
         },
         {
           "name": "software.amazon.awssdk:retries-spi",
-          "version": "2.57.13",
+          "version": "2.60.0",
           "url": null,
           "ecosystem": "backend"
         },
         {
           "name": "software.amazon.awssdk:s3",
-          "version": "2.57.13",
+          "version": "2.60.0",
           "url": "https://aws.amazon.com/sdkforjava",
           "ecosystem": "backend"
         },
         {
           "name": "software.amazon.awssdk:sdk-core",
-          "version": "2.57.13",
+          "version": "2.60.0",
           "url": "https://aws.amazon.com/sdkforjava",
           "ecosystem": "backend"
         },
         {
           "name": "software.amazon.awssdk:third-party-jackson-core",
-          "version": "2.57.13",
+          "version": "2.60.0",
           "url": "https://aws.amazon.com/sdkforjava",
           "ecosystem": "backend"
         },
         {
           "name": "software.amazon.awssdk:utils",
-          "version": "2.57.13",
+          "version": "2.60.0",
           "url": null,
           "ecosystem": "backend"
         },
         {
           "name": "software.amazon.awssdk:utils-lite",
-          "version": "2.57.13",
+          "version": "2.60.0",
           "url": "https://aws.amazon.com/sdkforjava",
           "ecosystem": "backend"
         },
@@ -1429,25 +1429,25 @@
         },
         {
           "name": "@intlify/core-base",
-          "version": "11.4.24",
+          "version": "11.4.26",
           "url": "https://github.com/intlify/vue-i18n",
           "ecosystem": "frontend"
         },
         {
           "name": "@intlify/devtools-types",
-          "version": "11.4.24",
+          "version": "11.4.26",
           "url": "https://github.com/intlify/vue-i18n",
           "ecosystem": "frontend"
         },
         {
           "name": "@intlify/message-compiler",
-          "version": "11.4.24",
+          "version": "11.4.26",
           "url": "https://github.com/intlify/vue-i18n",
           "ecosystem": "frontend"
         },
         {
           "name": "@intlify/shared",
-          "version": "11.4.24",
+          "version": "11.4.26",
           "url": "https://github.com/intlify/vue-i18n",
           "ecosystem": "frontend"
         },
@@ -1489,7 +1489,7 @@
         },
         {
           "name": "@maplibre/mlt",
-          "version": "1.3.0",
+          "version": "1.4.0",
           "url": "https://github.com/maplibre/maplibre-tile-spec",
           "ecosystem": "frontend"
         },
@@ -1549,25 +1549,25 @@
         },
         {
           "name": "@vue/compiler-core",
-          "version": "3.5.46",
+          "version": "3.5.47",
           "url": "https://github.com/vuejs/core",
           "ecosystem": "frontend"
         },
         {
           "name": "@vue/compiler-dom",
-          "version": "3.5.46",
+          "version": "3.5.47",
           "url": "https://github.com/vuejs/core",
           "ecosystem": "frontend"
         },
         {
           "name": "@vue/compiler-sfc",
-          "version": "3.5.46",
+          "version": "3.5.47",
           "url": "https://github.com/vuejs/core",
           "ecosystem": "frontend"
         },
         {
           "name": "@vue/compiler-ssr",
-          "version": "3.5.46",
+          "version": "3.5.47",
           "url": "https://github.com/vuejs/core",
           "ecosystem": "frontend"
         },
@@ -1597,31 +1597,31 @@
         },
         {
           "name": "@vue/reactivity",
-          "version": "3.5.46",
+          "version": "3.5.47",
           "url": "https://github.com/vuejs/core",
           "ecosystem": "frontend"
         },
         {
           "name": "@vue/runtime-core",
-          "version": "3.5.46",
+          "version": "3.5.47",
           "url": "https://github.com/vuejs/core",
           "ecosystem": "frontend"
         },
         {
           "name": "@vue/runtime-dom",
-          "version": "3.5.46",
+          "version": "3.5.47",
           "url": "https://github.com/vuejs/core",
           "ecosystem": "frontend"
         },
         {
           "name": "@vue/server-renderer",
-          "version": "3.5.46",
+          "version": "3.5.47",
           "url": "https://github.com/vuejs/core",
           "ecosystem": "frontend"
         },
         {
           "name": "@vue/shared",
-          "version": "3.5.46",
+          "version": "3.5.47",
           "url": "https://github.com/vuejs/core",
           "ecosystem": "frontend"
         },
@@ -1981,7 +1981,7 @@
         },
         {
           "name": "tailwind-merge",
-          "version": "3.7.2",
+          "version": "3.7.3",
           "url": "https://github.com/dcastil/tailwind-merge",
           "ecosystem": "frontend"
         },
@@ -2029,19 +2029,19 @@
         },
         {
           "name": "vue",
-          "version": "3.5.46",
+          "version": "3.5.47",
           "url": "https://github.com/vuejs/core",
           "ecosystem": "frontend"
         },
         {
           "name": "vue-i18n",
-          "version": "11.4.24",
+          "version": "11.4.26",
           "url": "https://github.com/intlify/vue-i18n",
           "ecosystem": "frontend"
         },
         {
           "name": "vue-router",
-          "version": "5.6.0",
+          "version": "5.6.1",
           "url": "https://github.com/vuejs/router",
           "ecosystem": "frontend"
         },
@@ -2077,7 +2077,7 @@
         },
         {
           "name": "com.tngtech.archunit:archunit",
-          "version": "1.4.2",
+          "version": "1.5.1",
           "url": "https://github.com/TNG/ArchUnit",
           "ecosystem": "backend"
         },
@@ -2101,7 +2101,7 @@
         },
         {
           "name": "maplibre-gl",
-          "version": "6.20.0",
+          "version": "6.21.0",
           "url": "https://github.com/maplibre/maplibre-gl-js",
           "ecosystem": "frontend"
         },
@@ -2137,7 +2137,7 @@
         },
         {
           "name": "source-map-js",
-          "version": "1.2.4",
+          "version": "1.3.0",
           "url": "https://github.com/7rulnik/source-map-js",
           "ecosystem": "frontend"
         }
@@ -2149,7 +2149,7 @@
       "components": [
         {
           "name": "@lucide/vue",
-          "version": "1.85.0",
+          "version": "1.88.0",
           "url": "https://github.com/lucide-icons/lucide",
           "ecosystem": "frontend"
         },
@@ -2167,7 +2167,7 @@
         },
         {
           "name": "@maplibre/maplibre-gl-style-spec",
-          "version": "26.11.0",
+          "version": "27.1.0",
           "url": "https://github.com/maplibre/maplibre-style-spec",
           "ecosystem": "frontend"
         },
@@ -2461,19 +2461,19 @@
       "components": [
         {
           "name": "@fontsource-variable/geist",
-          "version": "5.3.0",
+          "version": "5.3.1",
           "url": "https://github.com/fontsource/font-files",
           "ecosystem": "frontend"
         },
         {
           "name": "@fontsource-variable/geist-mono",
-          "version": "5.3.0",
+          "version": "5.3.1",
           "url": "https://github.com/fontsource/font-files",
           "ecosystem": "frontend"
         },
         {
           "name": "@fontsource-variable/rubik",
-          "version": "5.3.0",
+          "version": "5.3.1",
           "url": "https://github.com/fontsource/font-files",
           "ecosystem": "frontend"
         }
@@ -2491,7 +2491,7 @@
         },
         {
           "name": "simple-icons",
-          "version": "16.39.0",
+          "version": "16.40.0",
           "url": "https://github.com/simple-icons/simple-icons",
           "ecosystem": "frontend"
         }
