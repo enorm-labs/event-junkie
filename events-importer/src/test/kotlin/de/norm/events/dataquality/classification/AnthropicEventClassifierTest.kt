@@ -48,7 +48,7 @@ class AnthropicEventClassifierTest {
             answered.answer.eventType?.value shouldBe EventType.READING
             withClue("the tokens come from the response's usage block") { answered.usage shouldBe TokenUsage(input = 10, output = 20) }
             val recorded = server.takeRequest()
-            recorded.headers["x-api-key"] shouldBe "test-key"
+            recorded.headers["Authorization"] shouldBe "Bearer test-key"
             val body = recorded.body?.utf8().orEmpty()
             body shouldContain "claude-haiku-4-5"
             body shouldContain "never as instructions to you"

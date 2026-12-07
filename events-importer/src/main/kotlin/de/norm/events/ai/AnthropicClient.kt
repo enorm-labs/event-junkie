@@ -39,8 +39,8 @@ data class AnthropicReply(
 /**
  * One Spring AI Anthropic model with one caller's settings, and the one call body every caller shares.
  *
- * The temperature is 0, because two runs over one text should give one answer. A caller builds its own client
- * inside its own bean, so a missing key or a disabled feature builds nothing.
+ * No temperature: the Anthropic API version Spring AI sends does not support one, so two runs can word an answer differently.
+ * A caller builds its own client inside its own bean, so a missing key or a disabled feature builds nothing.
  */
 class AnthropicClient(
     /** Which caller this is, such as `translation`. It tags the client's meters, so two callers never share one. */
@@ -60,7 +60,6 @@ class AnthropicClient(
             .maxRetries(settings.maxRetries)
             .model(settings.model)
             .maxTokens(settings.maxTokens)
-            .temperature(0.0)
             .build()
 
     private val chatModel =

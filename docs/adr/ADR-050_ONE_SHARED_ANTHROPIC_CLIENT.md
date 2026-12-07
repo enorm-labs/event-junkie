@@ -49,7 +49,7 @@ The constraints:
   client.
 - `call` runs on the IO dispatcher, because Spring AI blocks (ADR-001). It takes the system prompt, the user text and optional media. It returns the trimmed
   text, or null for a refusal or an empty answer. It also returns the prompt and completion token counts, and a flag for a refusal.
-- The temperature is 0 for every caller.
+- No caller sets a temperature. Anthropic API version 2026-10-21 does not support one. Two runs over one text can word the answer differently.
 - The caller logs a refusal in its own words, and it decides what a failed call means.
 
 **The reason that settled it** is that the call shape now changes in one place, and a fourth caller gets it without a copy.
@@ -61,7 +61,6 @@ The constraints:
   caller fails its test.
 - Each caller still builds its own `AnthropicChatModel`. Each model registers its own OkHttp pool gauges. A `client.role` tag with the caller's role
   keeps the gauges of two callers apart ([#3316](https://github.com/enorm-labs/event-junkie/issues/3316)).
-- A caller that needs a different temperature needs a new field in `AnthropicSettings`.
 
 ## References
 

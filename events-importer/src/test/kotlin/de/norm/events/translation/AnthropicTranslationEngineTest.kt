@@ -50,8 +50,8 @@ class AnthropicTranslationEngineTest {
             engine().translate(request()) shouldBe TranslationResult.Translated(ENGLISH)
 
             val recorded = server.takeRequest()
-            recorded.headers["x-api-key"] shouldBe "test-key"
-            recorded.headers["anthropic-version"] shouldBe "2023-06-01"
+            recorded.headers["Authorization"] shouldBe "Bearer test-key"
+            recorded.headers["anthropic-version"] shouldBe "2026-10-21"
             val body = recorded.body?.utf8().orEmpty()
             body shouldContain "claude-haiku-4-5"
             body shouldContain "Klunkerkranich"
