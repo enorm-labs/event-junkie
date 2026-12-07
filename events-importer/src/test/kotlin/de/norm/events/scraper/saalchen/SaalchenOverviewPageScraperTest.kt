@@ -10,6 +10,7 @@ import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.fixtureDocument
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactly
+import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.ints.shouldBeGreaterThan
 import io.kotest.matchers.nulls.shouldBeNull
@@ -58,6 +59,23 @@ class SaalchenOverviewPageScraperTest {
               <span class="location">Säälchen</span>
               <var class="atc_date_start">$atcDateStart</var>
               <var class="atc_description">$escaped</var>
+            </article></div>
+            """.trimIndent()
+        return scraper.scrape(Jsoup.parse(html, baseUrl), baseUrl).singleOrNull()
+    }
+
+    /** One synthetic Säälchen row whose title links [href], or has no `href` at all when it is `null`. */
+    private fun rowLinking(
+        href: String?,
+        title: String
+    ): ScrapedEvent? {
+        val anchor = href?.let { "<a href=\"$it\">" } ?: "<a>"
+        val html =
+            """
+            <div class="views-row"><article class="node-event">
+              <h2>$anchor<span>$title</span></a></h2>
+              <span class="location">Säälchen</span>
+              <var class="atc_date_start">2026-11-14 19:00:00</var>
             </article></div>
             """.trimIndent()
         return scraper.scrape(Jsoup.parse(html, baseUrl), baseUrl).singleOrNull()
@@ -330,6 +348,60 @@ class SaalchenOverviewPageScraperTest {
             .ticketUrl
             .shouldBeNull()
         rowWithNotice("<p>Einlass: 19:00<br>Tickets: <a href=\"/shop\">Shop</a></p>").shouldNotBeNull().ticketUrl.shouldBeNull()
+    }
+
+    @Test
+    fun `keys every fixture row on its event page slug`() {
+        events.map { it.sourceId } shouldContainExactlyInAnyOrder
+            listOf(
+                "saalchen:opening-party-4-floor-2026-whacking-festival",
+                "saalchen:main-event-4-floor-2026-whacking-festival",
+                "saalchen:stegreif-orchester-freeeroica-1",
+                "saalchen:stegreif-orchester-freeeroica-2",
+                "saalchen:10-jahre-big-brassers-jubilaeumskonzert-party",
+                "saalchen:jimmy-sax",
+                "saalchen:voodoo-juergens-und-die-ansa-panier-live",
+                "saalchen:frytz-tour-2026",
+                "saalchen:girli",
+                "saalchen:lyapis-trubetskoy-best-new-songs",
+                "saalchen:k-indie-festival-2026-no-borders-just-rocklag"
+            )
+        events.forEach { it.sourceUrl shouldBe "https://www.holzmarkt.com/veranstaltung/${it.sourceId.removePrefix("saalchen:")}" }
+    }
+
+    @Test
+    fun `keeps the calendar as the link of a row that links a programme PDF and keys it on date and title`() {
+        val a7s = rowLinking("/sites/default/files/2026-11/heissa_holzmarkt26_programm-komprimiert.pdf", "A7S").shouldNotBeNull()
+
+        a7s.sourceUrl shouldBe baseUrl
+        a7s.sourceId shouldBe "saalchen:2026-11-14-a7s"
+    }
+
+    @Test
+    fun `treats a link to another site as no event page, even under a veranstaltung path`() {
+        rowLinking("https://tickets.example.de/veranstaltung/a7s", "A7S").shouldNotBeNull().apply {
+            sourceUrl shouldBe baseUrl
+            sourceId shouldBe "saalchen:2026-11-14-a7s"
+        }
+        rowLinking("https://holzmarkt.com/veranstaltung/a7s", "A7S").shouldNotBeNull().sourceId shouldBe "saalchen:a7s"
+    }
+
+    @Test
+    fun `slugs an off-site row's umlauts and punctuation into its key`() {
+        rowLinking("/sites/default/files/heissa.pdf", "Heißa! Holzmarkt – Jürgens & Ölfass (Ü30)").shouldNotBeNull().sourceId shouldBe
+            "saalchen:2026-11-14-heissa-holzmarkt-jurgens-olfass-u30"
+    }
+
+    @Test
+    fun `keeps two off-site rows on one day apart by their titles`() {
+        val ids = listOf("A7S", "Heissa Warm-up").map { rowLinking("/sites/default/files/heissa.pdf", it).shouldNotBeNull().sourceId }
+
+        ids shouldContainExactly listOf("saalchen:2026-11-14-a7s", "saalchen:2026-11-14-heissa-warm-up")
+    }
+
+    @Test
+    fun `skips a row whose title links nothing`() {
+        rowLinking(href = null, title = "A7S").shouldBeNull()
     }
 
     @Test

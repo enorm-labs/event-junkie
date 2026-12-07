@@ -13,6 +13,7 @@ import de.norm.events.scraper.attrAt
 import de.norm.events.scraper.blankToNull
 import de.norm.events.scraper.buildArtistsForEventType
 import de.norm.events.scraper.cleanEventTitle
+import de.norm.events.scraper.dateTitleId
 import de.norm.events.scraper.endOn
 import de.norm.events.scraper.euroAmounts
 import de.norm.events.scraper.extractEventSlug
@@ -35,6 +36,7 @@ import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
 import java.math.BigDecimal
+import java.net.URI
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
@@ -61,7 +63,8 @@ import java.time.format.DateTimeParseException
  * sentence ending `mit: <acts>.` (`Das diesjährige Line-up verspricht musikalische Vielfalt
  * mit: Catch The Young, Bongjeingan, kimseungjoo und Chang Kiha.`), read as the line-up (#1584). A party
  * lists its acts under `Live:` and `DJs:` heading lines instead, one emoji bullet each. An emoji frame
- * around the title goes.
+ * around the title goes. A row whose title links no `/veranstaltung/` page, such as a programme PDF, keeps the calendar as its
+ * link and is keyed on its date and title (#6095).
  *
  * @see SaalchenWebsiteImporter for the HTTP fetch orchestrator.
  * @see <a href="https://www.holzmarkt.com/kalender">Holzmarkt calendar</a>
@@ -73,7 +76,7 @@ class SaalchenOverviewPageScraper {
      * Parses every Säälchen row from the shared calendar, one [ScrapedEvent] per row.
      *
      * @param baseUrl the URL the document was fetched from, for the `/veranstaltung/<slug>` links
-     * and the relative poster paths.
+     * and the relative poster paths, and the source link of a row that links no event page.
      */
     fun scrape(
         document: Document,
@@ -95,22 +98,24 @@ class SaalchenOverviewPageScraper {
     ): ScrapedEvent? {
         val href = row.hrefAt("h2 a") ?: row.selectFirst("h2 a[href]")?.attr("abs:href")
         if (href.isNullOrBlank()) return null
-        val sourceUrl = resolveUrl(baseUrl, href)
-        val slug = extractEventSlug(sourceUrl, "/veranstaltung/")
+        val linkedUrl = resolveUrl(baseUrl, href)
+        val slug = eventPageSlug(linkedUrl, baseUrl)
+        val rowLabel = slug ?: linkedUrl
 
         val cleanedTitle = row.textAt("h2 a span")?.let { cleanEventTitle(it) }
         // `🖤 ☠️ 🌼 CUMBIA FEST BERLIN - DÍA DE LOS MUERTOS 🌼 ☠️ 🖤`: the emoji frame decorates the name.
         val title = cleanedTitle?.text?.replace(EMOJI_FRAME, "")?.ifBlank { cleanedTitle.text }
         if (title.isNullOrBlank()) {
-            logger.warn { "Säälchen row '$slug' has no title, skipping" }
+            logger.warn { "Säälchen row '$rowLabel' has no title, skipping" }
             return null
         }
         val notice = parseNotice(row)
-        val eventDate = resolveDate(slug, parseUtcStartDate(row.textAt("var.atc_date_start")), parseLabelledDate(notice[DATE_LABEL]))
+        val eventDate = resolveDate(rowLabel, parseUtcStartDate(row.textAt("var.atc_date_start")), parseLabelledDate(notice[DATE_LABEL]))
         if (eventDate == null) {
-            logger.warn { "Säälchen row '$slug' has no parseable start date, skipping" }
+            logger.warn { "Säälchen row '$rowLabel' has no parseable start date, skipping" }
             return null
         }
+        val (sourceUrl, sourceId) = rowLink(slug, linkedUrl, baseUrl, eventDate, title)
 
         val category = row.textAt(".event-category")
         val eventType = mapEventType(category) ?: inferConcertVenueType(title)
@@ -133,7 +138,7 @@ class SaalchenOverviewPageScraper {
             // Drupal serves the poster as a site-relative path, which imgSrcAt rejects as non-absolute.
             imageUrl = row.imgSrcAt(".image img") ?: row.attrAt(".image img", "src")?.let { resolveUrl(baseUrl, it) },
             sourceUrl = sourceUrl,
-            sourceId = "${EventSource.SAALCHEN.sourceIdPrefix}$slug",
+            sourceId = sourceId,
             // Rows without the ticket button link the shop from the notice block instead (#2792).
             ticketUrl = row.hrefAt("a.link-ticket") ?: noticeTicketUrl(row),
             // `.event-category` names a staging format (`Konzert`, `Kultur`, `Kunst`), not a style, so it
@@ -151,6 +156,23 @@ class SaalchenOverviewPageScraper {
                         parseLineupSections(row, eventType)
                 ).distinctBy { it.name.lowercase() }
         )
+    }
+
+    /**
+     * The row's `sourceUrl` and `sourceId`: its event page and [slug], or, for a row that links no event page such as a
+     * programme PDF (#6095), the calendar and its date and title, because the calendar is then the only page that shows it.
+     */
+    private fun rowLink(
+        slug: String?,
+        linkedUrl: String,
+        calendarUrl: String,
+        eventDate: LocalDate,
+        title: String
+    ): Pair<String, String> {
+        if (slug != null) return linkedUrl to "${EventSource.SAALCHEN.sourceIdPrefix}$slug"
+        val sourceId = EventSource.SAALCHEN.dateTitleId(eventDate, title)
+        logger.info { "Säälchen row '$title' on $eventDate links $linkedUrl, not an event page; keyed as '$sourceId'" }
+        return calendarUrl to sourceId
     }
 
     /** The labelled `Datum` when it parses, else the widget's date; a disagreement is logged. */
@@ -315,6 +337,22 @@ private val CONCESSION = Regex("""(?<!\p{L})(?:$CONCESSION_LABELS|f(?:ö|oe)rder
 
 /** The `.location` value identifying this venue among the Holzmarkt site's shared calendar rows. */
 private const val VENUE_LOCATION = "Säälchen"
+
+/**
+ * The `<slug>` of [url] when it is a `/veranstaltung/<slug>` page on [calendarUrl]'s host, `www.` ignored.
+ * `null` for any other link, such as a programme PDF under `/sites/default/files/` or another site.
+ */
+private fun eventPageSlug(
+    url: String,
+    calendarUrl: String
+): String? {
+    val uri = runCatching { URI(url) }.getOrNull() ?: return null
+    val sameHost = uri.host?.lowercase()?.removePrefix("www.") == URI(calendarUrl).host?.lowercase()?.removePrefix("www.")
+    if (!sameHost || uri.path?.startsWith(EVENT_PAGE_PATH) != true) return null
+    return extractEventSlug(url, EVENT_PAGE_PATH).ifBlank { null }
+}
+
+private const val EVENT_PAGE_PATH = "/veranstaltung/"
 
 /**
  * The notice's `Datum` value as a date, in either dotted spelling: `23.11.2026` or `10.03.27`.
