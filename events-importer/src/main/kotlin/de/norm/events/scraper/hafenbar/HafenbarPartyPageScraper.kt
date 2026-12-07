@@ -93,7 +93,8 @@ class HafenbarPartyPageScraper(
 
     /**
      * The acts in the paragraph's bold runs that name a DJ. A billing like `DJ Legende DJ PUNYESH`
-     * keeps the last `DJ` name, since the words before it praise the act.
+     * keeps the last `DJ` name, since the words before it praise the act. An origin after the name,
+     * `DJ Nachtpilot aus Hamburg` (event 17061), is dropped: the venue's other nights bill `DJ Nachtpilot`.
      */
     private fun djs(announcement: Element): List<String> =
         announcement
@@ -109,6 +110,7 @@ class HafenbarPartyPageScraper(
                             .last()
                             .range.first
                     ).trim(' ', '!', '.', ',')
+                    .replace(ORIGIN_TAIL, "")
                     .blankToNull()
             }.filterNot(::isNonArtistName)
             .distinct()
@@ -141,5 +143,8 @@ class HafenbarPartyPageScraper(
         val WEEKDAY_TAIL = Regex("""\s+am\s+\p{L}+$""")
         val SPACE_BEFORE_COMMA = Regex("""\s+,""")
         val DJ = Regex("""\bDJs?\b""")
+
+        /** A home town after the name. The place is one capitalised word. */
+        val ORIGIN_TAIL = Regex("""(?<=\S)\s+aus\s+\p{Lu}[\p{L}-]+$""")
     }
 }

@@ -1,6 +1,7 @@
 package de.norm.events.scraper.havanna
 
 import de.norm.events.scraper.blankToNull
+import de.norm.events.scraper.descriptionText
 import de.norm.events.scraper.imgSrcAt
 import de.norm.events.scraper.parseGermanDate
 import de.norm.events.scraper.parsePriceValue
@@ -23,8 +24,8 @@ import java.time.LocalTime
  * captured so occurrences during the break are suppressed; the programme block is identified by
  * containing paragraphs, so notice text never affects which block is read.
  *
- * The text stays plain on purpose (#6023): its bold, italic and headings are layout, the floor labels (`**1st floor 22:00**`),
- * the tagline, the price line (`**Entrance for dance lesson: 9,00 €**`) and the free-entry note in italic.
+ * The description keeps the page's paragraphs, line breaks, bold and italic (event 17063, #6023): the floor labels
+ * (`**1st floor 22:00**`), the dance-lesson lines and the free-entry note in italic. Genre, start and price read the plain text.
  *
  * @see HavannaWeeklyNight for the undated model this produces and its expansion into dated events.
  * @see <a href="https://www.havanna-berlin.de/friday">Havanna Friday</a>
@@ -78,15 +79,16 @@ class HavannaDetailPageScraper {
             }
 
         val body = children.drop(titleIndex + 1).map { it.text().trim() }.filter { it.isNotBlank() }
+        val prose = programme.clone().also { copy -> copy.children().take(titleIndex + 1).forEach { it.remove() } }
 
         return HavannaWeeklyNight(
             dayOfWeek = dayOfWeek,
             slug = havannaNightSlug(url),
             title = title,
             subtitle = parseSubtitle(children.take(titleIndex)),
-            // The venue's own prose, one source paragraph per line: the floor breakdown, the dance-lesson
-            // note, the ladies' free-entry window.
-            description = body.joinToString("\n").takeIf { it.isNotBlank() },
+            // The venue's own prose, paragraph by paragraph: the floor breakdown, the dance-lesson note,
+            // the ladies' free-entry window.
+            description = prose.descriptionText(keepMarkup = true),
             genre = parseGenre(body),
             startTime = parseStartTime(body, dayOfWeek, document),
             priceBoxOffice = parseDoorPrice(body),

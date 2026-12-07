@@ -260,6 +260,13 @@ class BkaTheaterSpielplanPageScraperTest {
     }
 
     @Test
+    fun `drops the series an act names after itself`() {
+        // Event 17056: the heading bills the act's third programme series, the page credits Schwester Cordula.
+        bkaActs("Schwester Cordula liebt Groschenromane", "Der Heimatroman", "", "COMEDY").map { it.name } shouldContainExactly
+            listOf("Schwester Cordula")
+    }
+
+    @Test
     fun `splits a versus bill into both acts`() {
         bkaActs("Chaos Royal versus Die Gorillas", "Das theatrale Osterduell", "", "COMEDY").map { it.name } shouldContainExactly
             listOf("Chaos Royal", "Die Gorillas")

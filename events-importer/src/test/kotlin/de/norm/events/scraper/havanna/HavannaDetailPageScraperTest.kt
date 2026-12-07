@@ -1,6 +1,8 @@
 package de.norm.events.scraper.havanna
 
+import de.norm.events.common.stripMarkupOrNull
 import de.norm.events.scraper.fixtureDocument
+import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
@@ -48,14 +50,43 @@ class HavannaDetailPageScraperTest {
     }
 
     @Test
-    fun `keeps the venue's prose as the description, one source paragraph per line`() {
-        val lines = friday.description!!.lines()
-        lines.first() shouldBe "1st floor Latin Dance Party (Reggaeton & Latin-Pop)"
+    fun `keeps the venue's prose as the description, with its paragraphs and line breaks`() {
+        // Event 17063: a floor label and its genres are one paragraph split by a line break, and a blank line parts the paragraphs.
+        val paragraphs = saturday.description!!.split("\n\n")
+        paragraphs.first() shouldBe "**1st floor 22:00**\nReggaeton, Latin-Pop"
+        paragraphs shouldContain "**3rd floor 23:00**\nHip Hop, RnB & Oldschool"
         // The ladies' free-entry window stays in the description rather than the price note, where
         // `detectFree` would read its standalone "free" and flag the whole night as free entry.
         friday.description!! shouldContain "(Ladies von 22:00 – 23:00 for free!)"
         friday.description!! shouldContain "Salsa & Bachata dance lessons one hour prior to regular opening!"
     }
+
+    @Test
+    fun `keeps the bold floor labels and the italic free-entry note`() {
+        saturday.description!! shouldContain "**Entrance for dance lesson: 7,00 €**"
+        saturday.description!! shouldContain "_(Ladies von 22:00 – 23:00 for"
+    }
+
+    @Test
+    fun `strips the marked text to the plain programme on every night page`() {
+        listOf("wednesday", "friday", "saturday").forEach { day ->
+            val url = "https://www.havanna-berlin.de/$day"
+            val programme =
+                fixtureDocument("havanna/havanna-detail-$day.html", url)
+                    .select(".sqs-html-content")
+                    .first { it.selectFirst("p") != null }
+            val plain =
+                programme
+                    .children()
+                    .dropWhile { it.text() != night(day).title }
+                    .drop(1)
+                    .joinToString(" ") { it.text() }
+            stripMarkupOrNull(night(day).description)?.collapsed() shouldBe plain.collapsed()
+        }
+    }
+
+    // The venue sets no-break spaces, and a marked span can end on one that the plain text kept.
+    private fun String.collapsed() = replace(Regex("""[\s\u00a0]+"""), " ").trim()
 
     @Test
     fun `reads the genres off the dancefloor paragraphs, dropping brackets`() {
