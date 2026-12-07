@@ -4,10 +4,11 @@ import { mount } from '@vue/test-utils'
 import EventWhen from '@/components/EventWhen.vue'
 import type { EventDetail } from '@/api/types'
 import { i18n } from '@/i18n'
+import { eventDetail } from '@/test/fixtures'
 
 /** The event page's When block: one line per time the event has, and none for a time it lacks (#2565). */
 
-const base: EventDetail = { slug: 'a-night', title: 'A Night', eventDate: '2026-06-12' }
+const base = eventDetail({ slug: 'a-night', title: 'A Night', eventDate: '2026-06-12' })
 
 function lines(event: EventDetail): string[] {
   return mount(EventWhen, { props: { event } })
@@ -121,13 +122,13 @@ describe('EventWhen', () => {
 
   describe('a postponed show (#3093)', () => {
     const stubs = { RouterLink: { template: '<a :href="to"><slot /></a>', props: ['to'] } }
-    const postponed: EventDetail = {
+    const postponed = eventDetail({
       ...base,
       status: 'POSTPONED',
       doorsTime: '19:00:00',
       startTime: '20:00:00',
       postponedTo: { slug: '2027-05-08-lido-alex-mofa-gang', eventDate: '2027-05-08' },
-    }
+    })
 
     function mountWhen(event: EventDetail) {
       return mount(EventWhen, { props: { event }, global: { stubs } })
@@ -156,7 +157,7 @@ describe('EventWhen', () => {
     })
 
     it('names the date the note gave when no row links it, in English and German (#4334)', () => {
-      const noted: EventDetail = { ...postponed, postponedTo: undefined, relocatedOn: '2027-04-02' }
+      const noted = eventDetail({ ...postponed, postponedTo: undefined, relocatedOn: '2027-04-02' })
 
       const when = mountWhen(noted)
       expect(when.find('del').text()).toBe('Fri, 12 Jun 2026')
@@ -237,7 +238,7 @@ describe('EventWhen', () => {
     })
 
     it('leaves the venue change to the venue block and shows no list when it is the only change', () => {
-      const event: EventDetail = {
+      const event = eventDetail({
         ...base,
         changes: [
           {
@@ -247,7 +248,7 @@ describe('EventWhen', () => {
             seenAt: '2026-10-01T03:10:00+02:00',
           },
         ],
-      }
+      })
 
       expect(mount(EventWhen, { props: { event } }).find('ul').exists()).toBe(false)
     })

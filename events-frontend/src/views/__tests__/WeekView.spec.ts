@@ -4,6 +4,7 @@ import { createMemoryHistory, createRouter } from 'vue-router'
 import { defineComponent, h } from 'vue'
 import type { EventSummary } from '@/api/types'
 import { setI18nLocale } from '@/i18n'
+import { eventSummary } from '@/test/fixtures'
 
 const { getMock } = vi.hoisted(() => ({
   getMock: vi.fn<(path: string, init: { params: { query: unknown } }) => Promise<unknown>>(),
@@ -25,16 +26,18 @@ const stubs = {
 }
 
 /** A busy Friday, a quiet Tuesday, and a long title that must not be cut. */
-const friday: EventSummary[] = Array.from({ length: 40 }, (_, index) => ({
-  slug: `friday-${index}`,
-  eventDate: '2026-10-09',
-}))
-const tuesday: EventSummary = {
+const friday: EventSummary[] = Array.from({ length: 40 }, (_, index) =>
+  eventSummary({
+    slug: `friday-${index}`,
+    eventDate: '2026-10-09',
+  }),
+)
+const tuesday = eventSummary({
   slug: 'tuesday',
   eventDate: '2026-10-06',
   title: 'A very long title '.repeat(12),
   status: 'CANCELLED',
-}
+})
 
 let wrapper: VueWrapper | undefined
 

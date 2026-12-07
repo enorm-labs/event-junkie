@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
-import type { EventSummary } from '@/api/types'
+import { eventSummary } from '@/test/fixtures'
 
 vi.mock('@/api/account', () => ({
   fetchSession: vi.fn<() => Promise<null>>(() => Promise.resolve(null)),
@@ -11,7 +11,7 @@ const { default: EventCard } = await import('@/components/EventCard.vue')
 const { default: EventRow } = await import('@/components/EventRow.vue')
 const { useRsvps } = await import('@/composables/useRsvps')
 
-const event: EventSummary = { slug: 'tonight', title: 'Tonight', eventDate: '2026-10-30' }
+const event = eventSummary({ slug: 'tonight', title: 'Tonight', eventDate: '2026-10-30' })
 const stubs = { RouterLink: { template: '<a :href="to"><slot /></a>', props: ['to'] } }
 
 describe('the RSVP mark on a card and a row (#3892)', () => {

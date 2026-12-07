@@ -5,6 +5,7 @@ import { defineComponent, h } from 'vue'
 import type { VenueDetail } from '@/api/types'
 import { i18n } from '@/i18n'
 import ReportProblem from '@/components/ReportProblem.vue'
+import { venueDetail } from '@/test/fixtures'
 
 const { getMock } = vi.hoisted(() => ({ getMock: vi.fn<(path: string) => Promise<unknown>>() }))
 
@@ -18,7 +19,7 @@ const { default: VenueDetailView } = await import('@/views/VenueDetailView.vue')
 
 const Page = defineComponent({ render: () => h('p') })
 
-const kater: VenueDetail = {
+const kater = venueDetail({
   slug: 'kater',
   name: 'Kater Blau',
   address: 'Holzmarktstr. 25',
@@ -30,7 +31,7 @@ const kater: VenueDetail = {
   websiteUrl: 'https://katerblau.de',
   venueTypes: ['club', 'open-air'],
   capacity: 1700,
-}
+})
 
 let wrapper: VueWrapper | undefined
 

@@ -5,6 +5,7 @@ import BaseDetailView from '@/components/BaseDetailView.vue'
 import type { EventPage, EventSummary } from '@/api/types'
 import type { PastEvents } from '@/composables/usePastEvents'
 import type { ChosenDescription } from '@/lib/description'
+import { eventSummary, pageOf } from '@/test/fixtures'
 
 const stubs = {
   RouterLink: { template: '<a :href="to"><slot /></a>', props: ['to'] },
@@ -14,7 +15,7 @@ const stubs = {
 }
 
 function page(...content: EventSummary[]): EventPage {
-  return { content }
+  return pageOf(content)
 }
 
 function pager(events: EventSummary[], more: Partial<PastEvents> = {}): PastEvents {
@@ -71,7 +72,7 @@ describe('BaseDetailView', () => {
   })
 
   it('keeps past events collapsed under a heading with their count', () => {
-    const over: EventSummary = { slug: 'last-week', eventDate: '2026-09-27' }
+    const over = eventSummary({ slug: 'last-week', eventDate: '2026-09-27' })
 
     const wrapper = mountWith(page(), pager([over], { count: 53 }))
 
@@ -82,7 +83,7 @@ describe('BaseDetailView', () => {
   })
 
   it('offers Show more while more past events exist, and loads them on click', async () => {
-    const past = pager([{ slug: 'last-week' }], { hasMore: true })
+    const past = pager([eventSummary({ slug: 'last-week' })], { hasMore: true })
     const wrapper = mountWith(page(), past)
 
     const button = wrapper.get('[data-testid="past-show-more"]')
@@ -93,7 +94,10 @@ describe('BaseDetailView', () => {
   })
 
   it('disables Show more while a page loads', () => {
-    const wrapper = mountWith(page(), pager([{ slug: 'a' }], { hasMore: true, loadingMore: true }))
+    const wrapper = mountWith(
+      page(),
+      pager([eventSummary({ slug: 'a' })], { hasMore: true, loadingMore: true }),
+    )
 
     expect(wrapper.get('[data-testid="past-show-more"]').attributes('disabled')).toBeDefined()
   })
@@ -101,7 +105,7 @@ describe('BaseDetailView', () => {
   it('keeps Show more beside the error after a failed page', () => {
     const wrapper = mountWith(
       page(),
-      pager([{ slug: 'a' }], { hasMore: true, error: "Couldn't load past events." }),
+      pager([eventSummary({ slug: 'a' })], { hasMore: true, error: "Couldn't load past events." }),
     )
 
     expect(wrapper.get('details').text()).toContain("Couldn't load past events.")
@@ -109,14 +113,17 @@ describe('BaseDetailView', () => {
   })
 
   it('drops Show more after the last page', () => {
-    const wrapper = mountWith(page(), pager([{ slug: 'a' }]))
+    const wrapper = mountWith(page(), pager([eventSummary({ slug: 'a' })]))
 
     expect(wrapper.find('[data-testid="past-show-more"]').exists()).toBe(false)
   })
 
   // The page starts where the header does; the profile keeps the reading measure (#2828).
   it('takes the listings width and keeps the profile at the reading measure, left-aligned', () => {
-    const wrapper = mountWith(page({ slug: 'wanda', eventDate: '2027-04-14' }), pager([]))
+    const wrapper = mountWith(
+      page(eventSummary({ slug: 'wanda', eventDate: '2027-04-14' })),
+      pager([]),
+    )
 
     expect(wrapper.get('main').classes()).toEqual(expect.arrayContaining(['mx-auto', 'max-w-5xl']))
     const profile = wrapper.get('[data-testid="detail-profile"]')
@@ -126,7 +133,7 @@ describe('BaseDetailView', () => {
   })
 
   it('hides the past section when no past event is left to show', () => {
-    const wrapper = mountWith(page({ slug: 'heidegluhen-35' }), pager([]))
+    const wrapper = mountWith(page(eventSummary({ slug: 'heidegluhen-35' })), pager([]))
 
     expect(wrapper.find('details').exists()).toBe(false)
   })

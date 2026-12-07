@@ -4,7 +4,7 @@ import { createMemoryHistory, createRouter, type Router } from 'vue-router'
 import { defineComponent, h, nextTick } from 'vue'
 
 import { ApiError } from '@/api/client'
-import type { EventDetail } from '@/api/types'
+import { eventDetail } from '@/test/fixtures'
 
 const { getMock } = vi.hoisted(() => ({
   getMock: vi.fn<(path: string, init?: unknown) => Promise<unknown>>(),
@@ -20,11 +20,11 @@ const { default: EventDetailView } = await import('@/views/EventDetailView.vue')
 
 const Page = defineComponent({ render: () => h('p') })
 
-const RETITLED: EventDetail = {
+const RETITLED = eventDetail({
   slug: '2099-11-25-uber-arena-konstantinos-argiros',
   title: 'Konstantinos Argiros',
   eventDate: '2099-11-25',
-}
+})
 const FORMER = '2099-11-25-uber-arena-wird'
 
 function eventSlugs(): string[] {

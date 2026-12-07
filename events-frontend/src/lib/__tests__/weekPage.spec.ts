@@ -12,15 +12,18 @@ import {
   weekPageMeta,
   weekRange,
 } from '@/lib/weekPage'
+import { eventSummary } from '@/test/fixtures'
 
 const WEEK = { year: 2026, week: 41 }
 
 function events(date: string, count: number, extra: Partial<EventSummary> = {}): EventSummary[] {
-  return Array.from({ length: count }, (_, index) => ({
-    slug: `${date}-${index}`,
-    eventDate: date,
-    ...extra,
-  }))
+  return Array.from({ length: count }, (_, index) =>
+    eventSummary({
+      slug: `${date}-${index}`,
+      eventDate: date,
+      ...extra,
+    }),
+  )
 }
 
 describe('weekDays', () => {

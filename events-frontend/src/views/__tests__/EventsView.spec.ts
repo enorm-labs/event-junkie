@@ -4,6 +4,7 @@ import { createMemoryHistory, createRouter } from 'vue-router'
 import { defineComponent, h } from 'vue'
 import type { EventSummary } from '@/api/types'
 import { useCompactView } from '@/composables/useCompactView'
+import { eventSummary } from '@/test/fixtures'
 
 const { getMock } = vi.hoisted(() => ({
   getMock: vi.fn<(path: string, init: { params: { query: unknown } }) => Promise<unknown>>(),
@@ -23,21 +24,21 @@ const Page = defineComponent({ render: () => h('p') })
 const NOW = '2026-10-07T18:00:00Z'
 const TODAY = '2026-10-07'
 
-const started: EventSummary = { slug: 'started', eventDate: TODAY, startTime: '19:00' }
-const later: EventSummary = { slug: 'later', eventDate: TODAY, startTime: '23:00' }
+const started = eventSummary({ slug: 'started', eventDate: TODAY, startTime: '19:00' })
+const later = eventSummary({ slug: 'later', eventDate: TODAY, startTime: '23:00' })
 // Its assumed end was at 11:30 (#5510).
-const morning: EventSummary = {
+const morning = eventSummary({
   slug: 'morning',
   eventDate: TODAY,
   startTime: '09:30',
   eventType: 'SHOW',
-}
-const lastNight: EventSummary = {
+})
+const lastNight = eventSummary({
   slug: 'weekender',
   eventDate: '2026-10-06',
   endDate: '2026-10-08',
   startTime: '22:00',
-}
+})
 
 const stubs = {
   EventCard: {
@@ -110,12 +111,12 @@ describe('EventsView with On now', () => {
   })
 
   it('folds a run of weeks into Also running between its opening and its last days', async () => {
-    const exhibition: EventSummary = {
+    const exhibition = eventSummary({
       slug: 'exhibition',
       title: 'Exhibition',
       eventDate: '2026-10-03',
       endDate: '2026-10-18',
-    }
+    })
     getMock.mockImplementation(() => Promise.resolve([exhibition, lastNight, started]))
 
     await mountAt('/en/events?now=1')
@@ -143,7 +144,7 @@ describe('EventsView with On now', () => {
 })
 
 describe('EventsView growing by Show more events', () => {
-  const event = (n: number): EventSummary => ({ slug: `e${n}`, eventDate: TODAY })
+  const event = (n: number): EventSummary => eventSummary({ slug: `e${n}`, eventDate: TODAY })
   const pageRequests = () =>
     getMock.mock.calls
       .filter(([path]) => path === '/api/events')
@@ -274,24 +275,24 @@ describe('EventsView with a date range', () => {
   })
 
   it('folds a run of weeks that opened before today out of the list with no range (#4656)', async () => {
-    const exhibition: EventSummary = {
+    const exhibition = eventSummary({
       slug: 'exhibition',
       title: 'Exhibition',
       eventDate: '2026-04-30',
       endDate: '2026-12-06',
-    }
-    const closing: EventSummary = {
+    })
+    const closing = eventSummary({
       slug: 'closing',
       title: 'Closing',
       eventDate: '2026-09-01',
       endDate: '2026-10-08',
-    }
-    const opening: EventSummary = {
+    })
+    const opening = eventSummary({
       slug: 'opening',
       title: 'Opening',
       eventDate: TODAY,
       endDate: '2026-11-30',
-    }
+    })
     getMock.mockResolvedValue({
       content: [exhibition, closing, opening, started],
       page: 0,
@@ -307,11 +308,11 @@ describe('EventsView with a date range', () => {
   })
 
   it('does not fold a list that reads back through the years', async () => {
-    const exhibition: EventSummary = {
+    const exhibition = eventSummary({
       slug: 'exhibition',
       eventDate: '2026-04-30',
       endDate: '2026-12-06',
-    }
+    })
     getMock.mockResolvedValue({ content: [exhibition], page: 0, totalPages: 1, totalElements: 1 })
 
     await mountAt('/en/events?to=2026-10-10')
@@ -321,17 +322,17 @@ describe('EventsView with a date range', () => {
   })
 
   it('folds a run of weeks that opened before the range into Also running', async () => {
-    const exhibition: EventSummary = {
+    const exhibition = eventSummary({
       slug: 'exhibition',
       title: 'Exhibition',
       eventDate: '2026-10-03',
       endDate: '2026-10-25',
-    }
-    const weekender: EventSummary = {
+    })
+    const weekender = eventSummary({
       slug: 'weekender',
       eventDate: '2026-10-09',
       endDate: '2026-10-12',
-    }
+    })
     getMock.mockResolvedValue({
       content: [exhibition, weekender],
       page: 0,
@@ -376,7 +377,7 @@ describe('EventsView lead', () => {
   })
 
   it('leads with a pick from a later page as well', async () => {
-    const pick: EventSummary = { slug: 'pick', eventDate: '2026-10-20' }
+    const pick = eventSummary({ slug: 'pick', eventDate: '2026-10-20' })
     getMock.mockResolvedValue({
       content: [started, later],
       page: 0,

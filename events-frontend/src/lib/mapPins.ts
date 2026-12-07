@@ -27,15 +27,23 @@ export interface MapPin {
   note?: string
 }
 
+/**
+ * Where an event happens: its venue, or the house a relocated show moved to. A moved-to house carries only what the event's
+ * `movedTo` names, so it is not a whole `VenueSummary`.
+ */
+export type Place = Pick<VenueSummary, 'slug' | 'name' | 'address' | 'latitude' | 'longitude'> & {
+  city?: string
+}
+
 /** A venue together with the events it has in the requested range. */
 export interface VenueEvents {
-  venue: VenueSummary
+  venue: Place
   events: EventSummary[]
 }
 
 /** A venue's coordinate, or null when it has none: such a venue cannot be pinned. */
 export function venuePosition(
-  venue: VenueSummary | undefined,
+  venue: Pick<VenueSummary, 'latitude' | 'longitude'> | undefined,
 ): { latitude: number; longitude: number } | null {
   const latitude = venue?.latitude
   const longitude = venue?.longitude
@@ -50,7 +58,7 @@ export function venuePosition(
  */
 export function eventPlace(
   event: Pick<EventSummary, 'status' | 'venue' | 'movedTo'>,
-): VenueSummary | undefined {
+): Place | undefined {
   if (event.status !== 'RELOCATED') return event.venue
   const movedTo = event.movedTo
   if (!movedTo?.venueSlug) return undefined
@@ -110,7 +118,7 @@ export function overlapGroups(
 
 /** A pin for a venue, or null when the venue has no coordinate. */
 export function venuePin(
-  venue: VenueSummary,
+  venue: Place,
   label: string,
   badge?: string,
   extra: Pick<MapPin, 'live' | 'dimmed' | 'quiet' | 'weight' | 'note'> = {},
@@ -142,7 +150,7 @@ export function radiusQuery(radius: number): string | undefined {
  * The items within `radiusKm` of `origin`, nearest first. An item whose venue has no coordinate
  * drops out; the view counts those itself.
  */
-export function nearby<T extends { venue: VenueSummary }>(
+export function nearby<T extends { venue: Place }>(
   items: readonly T[],
   origin: Position,
   radiusKm: number,

@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import type { MapsPlatform } from '@/lib/directions'
 import type { VenueSummary } from '@/api/types'
+import { venueSummary } from '@/test/fixtures'
 
 const platform = vi.hoisted(() => ({ value: 'web' as MapsPlatform }))
 
@@ -12,12 +13,12 @@ vi.mock('@/lib/directions', async (importOriginal) => ({
 
 const { default: DirectionsLink } = await import('@/components/DirectionsLink.vue')
 
-const kater: VenueSummary = {
+const kater = venueSummary({
   slug: 'kater',
   name: 'Kater Blau',
   latitude: 52.5118,
   longitude: 13.4253,
-}
+})
 
 /** The platform's link replaces the web one after mount, so the render after it is the one to read. */
 async function mountLink(venue: VenueSummary) {

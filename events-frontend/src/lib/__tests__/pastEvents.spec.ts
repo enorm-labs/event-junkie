@@ -1,15 +1,15 @@
 import { describe, expect, it } from 'vitest'
 
-import type { EventSummary } from '@/api/types'
 import { withoutUpcoming } from '@/lib/pastEvents'
+import { eventSummary } from '@/test/fixtures'
 
-const running: EventSummary = {
+const running = eventSummary({
   slug: 'heidegluhen-35',
   eventDate: '2026-10-03',
   endDate: '2026-10-04',
-}
-const over: EventSummary = { slug: 'last-week', eventDate: '2026-09-27' }
-const next: EventSummary = { slug: 'next-week', eventDate: '2026-10-11' }
+})
+const over = eventSummary({ slug: 'last-week', eventDate: '2026-09-27' })
+const next = eventSummary({ slug: 'next-week', eventDate: '2026-10-11' })
 
 describe('withoutUpcoming', () => {
   it('drops a past event the upcoming list also holds', () => {

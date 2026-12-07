@@ -2,16 +2,16 @@ import { describe, expect, it } from 'vitest'
 
 import { mount } from '@vue/test-utils'
 import VenueRow from '@/components/VenueRow.vue'
-import type { VenueSummary } from '@/api/types'
+import { venueSummary } from '@/test/fixtures'
 
-const venue: VenueSummary = {
+const venue = venueSummary({
   slug: 'lido',
   name: 'Lido',
   address: 'Cuvrystr. 7',
   city: 'Berlin',
   district: 'kreuzberg',
   imageUrl: 'https://example.com/lido.jpg',
-}
+})
 
 const stubs = {
   RouterLink: { template: '<a :href="to"><slot /></a>', props: ['to'] },

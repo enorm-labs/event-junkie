@@ -4,6 +4,7 @@ import { createMemoryHistory, createRouter } from 'vue-router'
 import { defineComponent, h, ref } from 'vue'
 import type { EventSummary } from '@/api/types'
 import { setI18nLocale } from '@/i18n'
+import { eventSummary } from '@/test/fixtures'
 
 /** One upcoming event, so the Upcoming section renders its links; Today stays empty. */
 function loaded(data: EventSummary[]) {
@@ -17,7 +18,7 @@ function loaded(data: EventSummary[]) {
 
 vi.mock('@/composables/useEvents', () => ({
   useTodayEvents: () => loaded([]),
-  useUpcomingEvents: () => loaded([{ slug: 'next', eventDate: '2026-10-10' }]),
+  useUpcomingEvents: () => loaded([eventSummary({ slug: 'next', eventDate: '2026-10-10' })]),
 }))
 
 const { default: HomeView } = await import('@/views/HomeView.vue')

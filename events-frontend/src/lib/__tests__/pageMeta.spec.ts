@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest'
 
-import type { ArtistDetail, PromoterDetail, EventDetail, VenueDetail } from '@/api/types'
 import {
   APP_NAME,
   artistPageMeta,
@@ -13,6 +12,14 @@ import {
   staticPageMeta,
   venuePageMeta,
 } from '@/lib/pageMeta'
+import {
+  artistDetail,
+  eventDetail,
+  lacking,
+  promoterDetail,
+  venueDetail,
+  venueSummary,
+} from '@/test/fixtures'
 
 /**
  * These values will eventually be produced twice — here for the client, and again server-side by
@@ -20,14 +27,14 @@ import {
  * absence of crashes: when the injector is built, this file is the specification it has to match.
  */
 
-const event: EventDetail = {
+const event = eventDetail({
   slug: '2026-06-12-lido-test-act',
   title: 'Test Act',
   eventDate: '2026-06-12',
   startTime: '20:00',
   imageUrl: 'https://example.test/poster.jpg',
-  venue: { slug: 'lido', name: 'Lido', city: 'Berlin' },
-}
+  venue: venueSummary({ slug: 'lido', name: 'Lido', city: 'Berlin' }),
+})
 
 describe('eventPageMeta', () => {
   it('leads the description with when and where', () => {
@@ -49,12 +56,12 @@ describe('eventPageMeta', () => {
 
   it('drops the parts it does not have instead of leaving empty separators', () => {
     // `· ` or ` — ` with nothing on one side reads as a rendering bug in a preview card.
-    const bare = { ...event, eventDate: undefined, venue: undefined, description: 'Just this.' }
+    const bare = { ...lacking(lacking(event, 'eventDate'), 'venue'), description: 'Just this.' }
     expect(eventPageMeta(bare, 'en').description).toBe('Just this.')
   })
 
   it('has no description at all when there is nothing true to say', () => {
-    const empty = { ...event, eventDate: undefined, venue: undefined }
+    const empty = lacking(lacking(event, 'eventDate'), 'venue')
     expect(eventPageMeta(empty, 'en').description).toBeUndefined()
   })
 
@@ -104,14 +111,14 @@ describe('description length', () => {
 })
 
 describe('venuePageMeta', () => {
-  const venue: VenueDetail = {
+  const venue = venueDetail({
     slug: 'lido',
     name: 'Lido',
     address: 'Cuvrystr. 7',
     postalCode: '10997',
     city: 'Berlin',
     imageUrl: 'https://example.test/lido.jpg',
-  }
+  })
 
   it('falls back to the address when the venue has no description', () => {
     expect(venuePageMeta(venue, 'en').description).toBe('Cuvrystr. 7, 10997 Berlin')
@@ -138,25 +145,29 @@ describe('venuePageMeta', () => {
   })
 
   it('omits the description when there is neither', () => {
-    expect(venuePageMeta({ slug: 'x', name: 'X' }, 'en').description).toBeUndefined()
+    expect(
+      venuePageMeta(lacking(venueDetail({ slug: 'x', name: 'X' }), 'city'), 'en').description,
+    ).toBeUndefined()
   })
 })
 
 describe('artistPageMeta and promoterPageMeta', () => {
   it('describes an artist we know something about', () => {
-    const artist: ArtistDetail = { slug: 'a', name: 'A', description: 'Berlin duo.' }
+    const artist = artistDetail({ slug: 'a', name: 'A', description: 'Berlin duo.' })
     expect(artistPageMeta(artist).description).toBe('Berlin duo.')
   })
 
   it('says nothing rather than padding a name into a sentence', () => {
     // Same rule as the structured data: omit rather than invent. The site-level description is a
     // better answer than a generated one that says nothing.
-    expect(artistPageMeta({ slug: 'a', name: 'A' }).description).toBeUndefined()
-    expect(promoterPageMeta({ slug: 'p', name: 'P' }, 'en').description).toBeUndefined()
+    expect(artistPageMeta(artistDetail({ slug: 'a', name: 'A' })).description).toBeUndefined()
+    expect(
+      promoterPageMeta(promoterDetail({ slug: 'p', name: 'P' }), 'en').description,
+    ).toBeUndefined()
   })
 
   it("previews a promoter in the visitor's language, and the original where that is all there is", () => {
-    const promoter: PromoterDetail = {
+    const promoter = promoterDetail({
       slug: 'p',
       name: 'P',
       description: 'Books indie in Kreuzberg.',
@@ -164,7 +175,7 @@ describe('artistPageMeta and promoterPageMeta', () => {
       descriptionAlt: 'Bucht Indie in Kreuzberg.',
       descriptionAltLanguage: 'de',
       imageUrl: 'https://example.test/p.jpg',
-    }
+    })
     expect(promoterPageMeta(promoter, 'de').description).toBe('Bucht Indie in Kreuzberg.')
     expect(promoterPageMeta(promoter, 'en').description).toBe('Books indie in Kreuzberg.')
     expect(

@@ -1094,123 +1094,123 @@ export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
         WatchOutcome: {
-            kind?: string;
+            kind: string;
             slug?: string | null;
         };
         RsvpRequest: {
-            status?: string;
+            status: string;
         };
         ReportRequest: {
-            problems?: string[];
+            problems: string[];
             note?: string | null;
         };
         PushKeys: {
-            p256dh?: string;
-            auth?: string;
+            p256dh: string;
+            auth: string;
         };
         PushSubscriptionRequest: {
-            endpoint?: string;
-            keys?: components["schemas"]["PushKeys"];
+            endpoint: string;
+            keys: components["schemas"]["PushKeys"];
         };
         ChangePushRequest: {
-            enabled?: boolean;
+            enabled: boolean;
         };
         NotifyRequest: {
-            notify?: string;
+            notify: string;
         };
         NotifyCount: {
             /** Format: int64 */
-            changed?: number;
+            changed: number;
         };
         SavedSearchRequest: {
-            name?: string;
-            query?: string;
+            name: string;
+            query: string;
         };
         SavedSearchResponse: {
             /** Format: uuid */
-            id?: string;
-            name?: string;
-            query?: string;
+            id: string;
+            name: string;
+            query: string;
             /** Format: date-time */
-            savedAt?: string;
+            savedAt: string;
         };
         PushUnsubscribeRequest: {
-            endpoint?: string;
+            endpoint: string;
         };
         PasskeyRegistration: {
             name?: string | null;
-            credential?: {
+            credential: {
                 [key: string]: unknown;
             };
         };
         AuthenticatorSelection: {
-            residentKey?: string;
-            requireResidentKey?: boolean;
-            userVerification?: string;
+            residentKey: string;
+            requireResidentKey: boolean;
+            userVerification: string;
         };
         CreationOptions: {
-            rp?: components["schemas"]["RelyingParty"];
-            user?: components["schemas"]["PasskeyUser"];
-            challenge?: string;
-            excludeCredentials?: components["schemas"]["CredentialDescriptor"][];
-            pubKeyCredParams?: components["schemas"]["CredentialParameter"][];
+            rp: components["schemas"]["RelyingParty"];
+            user: components["schemas"]["PasskeyUser"];
+            challenge: string;
+            excludeCredentials: components["schemas"]["CredentialDescriptor"][];
+            pubKeyCredParams: components["schemas"]["CredentialParameter"][];
             /** Format: int64 */
-            timeout?: number;
-            authenticatorSelection?: components["schemas"]["AuthenticatorSelection"];
-            attestation?: string;
+            timeout: number;
+            authenticatorSelection: components["schemas"]["AuthenticatorSelection"];
+            attestation: string;
         };
         CredentialDescriptor: {
-            id?: string;
-            type?: string;
+            id: string;
+            type: string;
         };
         CredentialParameter: {
             /** Format: int32 */
-            alg?: number;
-            type?: string;
+            alg: number;
+            type: string;
         };
         PasskeyUser: {
-            id?: string;
-            name?: string;
-            displayName?: string;
+            id: string;
+            name: string;
+            displayName: string;
         };
         RelyingParty: {
-            id?: string;
-            name?: string;
+            id: string;
+            name: string;
         };
         SignInRequest: {
-            token?: string;
+            token: string;
         };
         AccountResponse: {
-            email?: string;
-            locale?: string;
+            email: string;
+            locale: string;
             /** Format: date-time */
-            createdAt?: string;
-            changePush?: boolean;
-            reminderPush?: boolean;
-            canReport?: boolean;
+            createdAt: string;
+            changePush: boolean;
+            reminderPush: boolean;
+            canReport: boolean;
         };
         PasskeySignIn: {
-            credential?: {
+            credential: {
                 [key: string]: unknown;
             };
         };
         RequestOptions: {
-            challenge?: string;
-            rpId?: string;
+            challenge: string;
+            rpId: string;
             /** Format: int64 */
-            timeout?: number;
-            userVerification?: string;
+            timeout: number;
+            userVerification: string;
         };
         LinkRequest: {
-            email?: string;
-            locale?: string;
+            email: string;
+            locale: string;
             next?: string | null;
         };
         SavedSearchRename: {
-            name?: string;
+            name: string;
         };
         PasskeyRename: {
-            name?: string;
+            name: string;
         };
         /** @description One format of a cached image, for a <source> element inside <picture> */
         ImageSourceResponse: {
@@ -1218,41 +1218,41 @@ export interface components {
              * @description Media type for the `type` attribute
              * @example image/avif
              */
-            type?: string;
+            type: string;
             /**
              * @description Candidate URLs and their widths, for the `srcset` attribute
              * @example /api/images/0f4b…/192.avif 192w, /api/images/0f4b…/288.avif 288w
              */
-            srcset?: string;
+            srcset: string;
         };
         /** @description A page of results with pagination metadata */
         PageResponseVenueListItemResponse: {
             /** @description The items on this page */
-            content?: components["schemas"]["VenueListItemResponse"][];
+            content: components["schemas"]["VenueListItemResponse"][];
             /**
              * Format: int32
              * @description Zero-based index of this page
              * @example 0
              */
-            page?: number;
+            page: number;
             /**
              * Format: int32
              * @description Requested page size
              * @example 20
              */
-            size?: number;
+            size: number;
             /**
              * Format: int64
              * @description Total number of matching items across all pages
              * @example 137
              */
-            totalElements?: number;
+            totalElements: number;
             /**
              * Format: int32
              * @description Total number of pages
              * @example 7
              */
-            totalPages?: number;
+            totalPages: number;
         };
         /** @description Venue on the venue list */
         VenueListItemResponse: {
@@ -1261,22 +1261,22 @@ export interface components {
              * @description Database primary key
              * @example 42
              */
-            id?: number;
+            id: number;
             /**
              * @description URL-friendly identifier
              * @example astra-kulturhaus
              */
-            slug?: string;
+            slug: string;
             /**
              * @description Display name of the venue
              * @example Astra Kulturhaus
              */
-            name?: string;
+            name: string;
             /**
              * @description City where the venue is located
              * @example Berlin
              */
-            city?: string;
+            city: string;
             /**
              * @description Street address of the venue
              * @example Revaler Str. 99
@@ -1315,7 +1315,7 @@ export interface components {
              */
             imageSourceUrl?: string | null;
             /** @description Alternative formats of the same image, best first, for a <picture> element. Empty when the image is not cached, in which case `imageUrl` is all there is. */
-            imageSources?: components["schemas"]["ImageSourceResponse"][];
+            imageSources: components["schemas"]["ImageSourceResponse"][];
             /**
              * Format: int32
              * @description Pixel width of the original image, for the `width` attribute. Null together with `intrinsicHeight` when the dimensions are unknown.
@@ -1339,13 +1339,13 @@ export interface components {
              * @description Events from today on at this venue
              * @example 220
              */
-            upcomingEventCount?: number;
+            upcomingEventCount: number;
             /**
              * Format: int32
              * @description Events at this venue that start within the next 30 days, Berlin time. The list's `upcomingEvents` sort orders by this count.
              * @example 12
              */
-            upcomingNext30DaysCount?: number;
+            upcomingNext30DaysCount: number;
             /**
              * @description What kind of place this is, as venue type slugs, curated by hand. Empty until curated.
              * @example [
@@ -1353,7 +1353,7 @@ export interface components {
              *       "club"
              *     ]
              */
-            venueTypes?: string[];
+            venueTypes: string[];
             /**
              * @description Genre family slugs the venue mostly programmes, most frequent first, derived from its events of the last year and ahead.
              * @example [
@@ -1361,7 +1361,7 @@ export interface components {
              *       "punk"
              *     ]
              */
-            programmeFamilies?: string[];
+            programmeFamilies: string[];
             /**
              * @description Event types the venue hosts, most frequent first, derived from its events like `programmeFamilies`.
              * @example [
@@ -1369,7 +1369,7 @@ export interface components {
              *       "PARTY"
              *     ]
              */
-            programmeEventTypes?: string[];
+            programmeEventTypes: string[];
             /**
              * @description What the venue says about itself (its kind of space, its door, its access), as character tag slugs, ordered by slug. Set only where the venue's own page states it.
              * @example [
@@ -1377,12 +1377,12 @@ export interface components {
              *       "awareness-team"
              *     ]
              */
-            characterTags?: string[];
+            characterTags: string[];
             /**
              * @description Whether we show this venue's events: an importer reads it, or it has an event from today on. False for a venue we know but do not import yet: it has no upcoming events here, and its page links to its programme.
              * @example true
              */
-            imported?: boolean;
+            imported: boolean;
             /**
              * Format: date
              * @description The last day the venue was open, when it closed for good or will close on a date it announced. Null while no closure is known. The venue lists leave a venue out from the day after.
@@ -1397,22 +1397,22 @@ export interface components {
              * @description Database primary key
              * @example 42
              */
-            id?: number;
+            id: number;
             /**
              * @description URL-friendly identifier
              * @example astra-kulturhaus
              */
-            slug?: string;
+            slug: string;
             /**
              * @description Display name of the venue
              * @example Astra Kulturhaus
              */
-            name?: string;
+            name: string;
             /**
              * @description City where the venue is located
              * @example Berlin
              */
-            city?: string;
+            city: string;
             /**
              * @description Street address of the venue
              * @example Revaler Str. 99
@@ -1451,7 +1451,7 @@ export interface components {
              */
             imageSourceUrl?: string | null;
             /** @description Alternative formats of the same image, best first, for a <picture> element. Empty when the image is not cached, in which case `imageUrl` is all there is. */
-            imageSources?: components["schemas"]["ImageSourceResponse"][];
+            imageSources: components["schemas"]["ImageSourceResponse"][];
             /**
              * Format: int32
              * @description Pixel width of the original image, for the `width` attribute. Null together with `intrinsicHeight` when the dimensions are unknown.
@@ -1477,7 +1477,7 @@ export interface components {
              * @description The station's name as VBB publishes it, less a trailing "(Berlin)"
              * @example S+U Warschauer Str.
              */
-            name?: string;
+            name: string;
             /**
              * @description The S-Bahn, U-Bahn and tram lines that stop here, in that order
              * @example [
@@ -1487,13 +1487,13 @@ export interface components {
              *       "M10"
              *     ]
              */
-            lines?: string[];
+            lines: string[];
             /**
              * Format: int32
              * @description About how far it is to walk, in metres: the straight line times 1.3, rounded to 10. Not a route.
              * @example 350
              */
-            walkingMetres?: number;
+            walkingMetres: number;
         };
         /** @description A character tag and the venue's own page that states it */
         VenueCharacterTagResponse: {
@@ -1502,12 +1502,12 @@ export interface components {
              * @example queer
              * @enum {string}
              */
-            tag?: "queer" | "sex-positive" | "diy-collective" | "awareness-team" | "safer-space-policy" | "quiet-room" | "all-gender-toilets" | "free-water" | "smoke-free" | "dress-code" | "fetish-dress-code" | "no-photo-policy" | "cash-only" | "wheelchair-accessible";
+            tag: "queer" | "sex-positive" | "diy-collective" | "awareness-team" | "safer-space-policy" | "quiet-room" | "all-gender-toilets" | "free-water" | "smoke-free" | "dress-code" | "fetish-dress-code" | "no-photo-policy" | "cash-only" | "wheelchair-accessible";
             /**
              * @description URL of the venue's own page that states the tag
              * @example https://www.so36.com/about
              */
-            sourceUrl?: string;
+            sourceUrl: string;
         };
         /** @description Full venue detail */
         VenueDetailResponse: {
@@ -1516,22 +1516,22 @@ export interface components {
              * @description Database primary key
              * @example 42
              */
-            id?: number;
+            id: number;
             /**
              * @description URL-friendly identifier
              * @example astra-kulturhaus
              */
-            slug?: string;
+            slug: string;
             /**
              * @description Display name of the venue
              * @example Astra Kulturhaus
              */
-            name?: string;
+            name: string;
             /**
              * @description City where the venue is located
              * @example Berlin
              */
-            city?: string;
+            city: string;
             /**
              * @description Street address of the venue
              * @example Revaler Str. 99
@@ -1570,7 +1570,7 @@ export interface components {
              */
             imageSourceUrl?: string | null;
             /** @description Alternative formats of the same image, best first, for a <picture> element. Empty when the image is not cached, in which case `imageUrl` is all there is. */
-            imageSources?: components["schemas"]["ImageSourceResponse"][];
+            imageSources: components["schemas"]["ImageSourceResponse"][];
             /**
              * Format: int32
              * @description Pixel width of the original image, for the `width` attribute. Null together with `intrinsicHeight` when the dimensions are unknown.
@@ -1630,7 +1630,7 @@ export interface components {
              *       "club"
              *     ]
              */
-            venueTypes?: string[];
+            venueTypes: string[];
             /**
              * @description Genre family slugs the venue mostly programmes, most frequent first, derived from its events of the last year and ahead.
              * @example [
@@ -1638,7 +1638,7 @@ export interface components {
              *       "punk"
              *     ]
              */
-            programmeFamilies?: string[];
+            programmeFamilies: string[];
             /**
              * @description Event types the venue hosts, most frequent first, derived from its events like `programmeFamilies`.
              * @example [
@@ -1646,14 +1646,14 @@ export interface components {
              *       "PARTY"
              *     ]
              */
-            programmeEventTypes?: string[];
+            programmeEventTypes: string[];
             /** @description What the venue says about itself (its kind of space, its door, its access), as character tag slugs, ordered by slug. Set only where the venue's own page states it. Each carries the URL of the venue's own page that states it. */
-            characterTags?: components["schemas"]["VenueCharacterTagResponse"][];
+            characterTags: components["schemas"]["VenueCharacterTagResponse"][];
             /**
              * @description Whether we show this venue's events: an importer reads it, or it has an event from today on. False for a venue we know but do not import yet: it has no upcoming events here, and its page links to its programme.
              * @example false
              */
-            imported?: boolean;
+            imported: boolean;
             /**
              * @description Where the venue publishes its programme, for a venue whose events we do not import: its own page, else its Resident Advisor page, else a ticket platform. A plain outbound link. Null for an imported venue, and for one with no programme online.
              * @example https://www.example-club.de/programm
@@ -1666,7 +1666,7 @@ export interface components {
              */
             closedOn?: string | null;
             /** @description Up to three U-Bahn, S-Bahn or tram stations within about 1.5 km on foot, nearest first. Empty when the venue has no coordinates or no station is that near. Stop data: VBB Verkehrsverbund Berlin-Brandenburg GmbH, CC BY 4.0, extract. */
-            nearbyStops?: components["schemas"]["NearbyStopResponse"][];
+            nearbyStops: components["schemas"]["NearbyStopResponse"][];
         };
         /** @description Compact artist summary */
         ArtistSummaryResponse: {
@@ -1675,17 +1675,17 @@ export interface components {
              * @description Database primary key
              * @example 7
              */
-            id?: number;
+            id: number;
             /**
              * @description URL-friendly identifier
              * @example the-adicts
              */
-            slug?: string;
+            slug: string;
             /**
              * @description Stage name or band name
              * @example The Adicts
              */
-            name?: string;
+            name: string;
             /** @description URL of the artist's photo or band logo */
             imageUrl?: string | null;
             /**
@@ -1704,7 +1704,7 @@ export interface components {
              */
             imageSourceUrl?: string | null;
             /** @description Alternative formats of the same image, best first, for a <picture> element. Empty when the image is not cached, in which case `imageUrl` is all there is. */
-            imageSources?: components["schemas"]["ImageSourceResponse"][];
+            imageSources: components["schemas"]["ImageSourceResponse"][];
             /**
              * Format: int32
              * @description Pixel width of the original image, for the `width` attribute. Null together with `intrinsicHeight` when the dimensions are unknown.
@@ -1733,17 +1733,17 @@ export interface components {
              * @description Database primary key
              * @example 101
              */
-            id?: number;
+            id: number;
             /**
              * @description URL-friendly identifier (format: {date}-{venue}-{title})
              * @example 2026-06-18-lido-sam-prekop-john-mcentire
              */
-            slug?: string;
+            slug: string;
             /**
              * @description Main headline or name of the event
              * @example THE ADICTS
              */
-            title?: string;
+            title: string;
             /** @description Secondary line, often a tour name or support acts */
             subtitle?: string | null;
             /**
@@ -1751,13 +1751,13 @@ export interface components {
              * @example CONCERT
              * @enum {string}
              */
-            eventType?: "CONCERT" | "FESTIVAL" | "PARTY" | "QUIZ" | "SHOW" | "COMEDY" | "SCREENING" | "EXHIBITION" | "READING" | "OTHER";
+            eventType: "CONCERT" | "FESTIVAL" | "PARTY" | "QUIZ" | "SHOW" | "COMEDY" | "SCREENING" | "EXHIBITION" | "READING" | "OTHER";
             /**
              * @description Scheduling status of the event
              * @example SCHEDULED
              * @enum {string}
              */
-            status?: "SCHEDULED" | "RELOCATED" | "CANCELLED" | "POSTPONED";
+            status: "SCHEDULED" | "RELOCATED" | "CANCELLED" | "POSTPONED";
             /**
              * @description Where a RELOCATED event moved to, as the venue's own note names the house; absent on every other status
              * @example Hole44
@@ -1786,7 +1786,7 @@ export interface components {
              * @description Calendar date of the event
              * @example 2026-06-12
              */
-            eventDate?: string;
+            eventDate: string;
             /**
              * Format: time-local
              * @description Time when doors open to the public
@@ -1820,7 +1820,7 @@ export interface components {
             /** @description Where the poster is fetched from. A path on this origin once the environment serves cached images, and the venue's own URL until then (ADR-019). */
             imageUrl?: string | null;
             /** @description Better formats of the same poster, best first, for a <picture> element. Empty when the image is not cached, in which case `imageUrl` is all there is. */
-            imageSources?: components["schemas"]["ImageSourceResponse"][];
+            imageSources: components["schemas"]["ImageSourceResponse"][];
             /**
              * Format: int32
              * @description Pixel width of the original image, for the `width` attribute. Null together with `intrinsicHeight` when the dimensions are unknown.
@@ -1837,7 +1837,7 @@ export interface components {
              * @description True when a licence prohibition removed the image. False both when the venue published none and when one is shown — a placeholder renders either way.
              * @example false
              */
-            imageWithheld?: boolean;
+            imageWithheld: boolean;
             /**
              * @description Presale ticket price (Vorverkauf)
              * @example 38
@@ -1852,28 +1852,28 @@ export interface components {
              * @description ISO 4217 currency code for prices
              * @example EUR
              */
-            priceCurrency?: string;
+            priceCurrency: string;
             /** @description Free-form pricing note for non-standard pricing */
             priceNote?: string | null;
             /**
              * @description Whether all tickets for this event are sold out
              * @example false
              */
-            soldOut?: boolean;
+            soldOut: boolean;
             /**
              * @description Whether the event is free to attend (free entry)
              * @example false
              */
-            free?: boolean;
+            free: boolean;
             /** @description The venue where this event takes place */
-            venue?: components["schemas"]["VenueSummaryResponse"];
+            venue: components["schemas"]["VenueSummaryResponse"];
             /**
              * @description Normalized genre tags
              * @example [
              *       "Punk"
              *     ]
              */
-            genreTags?: string[];
+            genreTags: string[];
             /** @description For a RELOCATED event, the house it moved to: the one SCHEDULED event that night at another venue with the same act or title, else the venue the note names. Null for every other status, and when neither is certain. */
             movedTo?: components["schemas"]["MovedToResponse"] | null;
             /** @description The festival an operator linked the event to, or null. Its slug is the events list's `festival` filter */
@@ -1882,7 +1882,7 @@ export interface components {
              * @description True while an operator features the event as a pick. The page marks it as one. The value is cached like the rest of the response.
              * @example false
              */
-            featured?: boolean;
+            featured: boolean;
             /** @description The weather forecast for the start hour (ADR-057). Only at an open-air venue, from 1 May to 30 September, for a start in the next seven days, and only while a current DWD forecast is held. Null otherwise. */
             weather?: components["schemas"]["WeatherForecastResponse"] | null;
             /**
@@ -1892,7 +1892,7 @@ export interface components {
              *       "Maid Of Ace"
              *     ]
              */
-            artistNames?: string[];
+            artistNames: string[];
         };
         /** @description The festival an event belongs to */
         FestivalSummaryResponse: {
@@ -1900,12 +1900,12 @@ export interface components {
              * @description URL-friendly identifier, the value of the events list's `festival` filter
              * @example fete-de-la-musique-2027
              */
-            slug?: string;
+            slug: string;
             /**
              * @description Display name of the festival
              * @example Fête de la Musique 2027
              */
-            name?: string;
+            name: string;
         };
         /** @description Where a relocated event moved to */
         MovedToResponse: {
@@ -1913,12 +1913,12 @@ export interface components {
              * @description The new venue's name
              * @example Huxleys Neue Welt
              */
-            venueName?: string;
+            venueName: string;
             /**
              * @description The new venue's slug
              * @example huxleys-neue-welt
              */
-            venueSlug?: string;
+            venueSlug: string;
             /**
              * @description The slug of the same night at the new venue. Null when that venue does not list it.
              * @example 2026-11-02-huxleys-neue-welt-gentleman
@@ -1952,17 +1952,17 @@ export interface components {
              * @description Database primary key
              * @example 3
              */
-            id?: number;
+            id: number;
             /**
              * @description URL-friendly identifier
              * @example 36-concerts
              */
-            slug?: string;
+            slug: string;
             /**
              * @description Display name of the promoter
              * @example 36 Concerts
              */
-            name?: string;
+            name: string;
             /** @description URL of the promoter's website or social page */
             websiteUrl?: string | null;
             /** @description Short prose description of the promoter */
@@ -1984,13 +1984,13 @@ export interface components {
              * @description Events from today on that credit this promoter
              * @example 220
              */
-            upcomingEventCount?: number;
+            upcomingEventCount: number;
             /**
              * Format: int32
              * @description Events crediting this promoter that start within the next 30 days, Berlin time. The list's `upcomingEvents` sort orders by this count.
              * @example 12
              */
-            upcomingNext30DaysCount?: number;
+            upcomingNext30DaysCount: number;
             /**
              * @description What the promoter is, as on the detail. Null where nobody decided (#5080).
              * @example collective
@@ -2001,67 +2001,67 @@ export interface components {
         /** @description The first matches of one kind, and how many there are in all */
         SearchGroupArtistSummaryResponse: {
             /** @description At most `limit` items */
-            items?: components["schemas"]["ArtistSummaryResponse"][];
+            items: components["schemas"]["ArtistSummaryResponse"][];
             /**
              * Format: int64
              * @description Total number of matches of this kind, at most 100
              * @example 12
              */
-            total?: number;
+            total: number;
             /** @description True when there are more than `total` matches */
-            totalCapped?: boolean;
+            totalCapped: boolean;
         };
         /** @description The first matches of one kind, and how many there are in all */
         SearchGroupEventSummaryResponse: {
             /** @description At most `limit` items */
-            items?: components["schemas"]["EventSummaryResponse"][];
+            items: components["schemas"]["EventSummaryResponse"][];
             /**
              * Format: int64
              * @description Total number of matches of this kind, at most 100
              * @example 12
              */
-            total?: number;
+            total: number;
             /** @description True when there are more than `total` matches */
-            totalCapped?: boolean;
+            totalCapped: boolean;
         };
         /** @description The first matches of one kind, and how many there are in all */
         SearchGroupPromoterListItemResponse: {
             /** @description At most `limit` items */
-            items?: components["schemas"]["PromoterListItemResponse"][];
+            items: components["schemas"]["PromoterListItemResponse"][];
             /**
              * Format: int64
              * @description Total number of matches of this kind, at most 100
              * @example 12
              */
-            total?: number;
+            total: number;
             /** @description True when there are more than `total` matches */
-            totalCapped?: boolean;
+            totalCapped: boolean;
         };
         /** @description The first matches of one kind, and how many there are in all */
         SearchGroupVenueListItemResponse: {
             /** @description At most `limit` items */
-            items?: components["schemas"]["VenueListItemResponse"][];
+            items: components["schemas"]["VenueListItemResponse"][];
             /**
              * Format: int64
              * @description Total number of matches of this kind, at most 100
              * @example 12
              */
-            total?: number;
+            total: number;
             /** @description True when there are more than `total` matches */
-            totalCapped?: boolean;
+            totalCapped: boolean;
         };
         /** @description The first matches of each kind, for the header search */
         SearchResponse: {
             /** @description Upcoming events, by date */
-            events?: components["schemas"]["SearchGroupEventSummaryResponse"];
+            events: components["schemas"]["SearchGroupEventSummaryResponse"];
             /** @description Venues, best match first */
-            venues?: components["schemas"]["SearchGroupVenueListItemResponse"];
+            venues: components["schemas"]["SearchGroupVenueListItemResponse"];
             /** @description Artists, best match first */
-            artists?: components["schemas"]["SearchGroupArtistSummaryResponse"];
+            artists: components["schemas"]["SearchGroupArtistSummaryResponse"];
             /** @description Promoters, best match first */
-            promoters?: components["schemas"]["SearchGroupPromoterListItemResponse"];
+            promoters: components["schemas"]["SearchGroupPromoterListItemResponse"];
             /** @description Events that are over, latest first. Empty unless the request says `past=true` */
-            past?: components["schemas"]["SearchGroupEventSummaryResponse"];
+            past: components["schemas"]["SearchGroupEventSummaryResponse"];
         };
         /** @description The DWD MOSMIX forecast for the hour the event starts, at station 10384 (Berlin-Tempelhof) */
         WeatherForecastResponse: {
@@ -2070,13 +2070,13 @@ export interface components {
              * @example PARTLY_CLOUDY
              * @enum {string}
              */
-            condition?: "CLEAR" | "PARTLY_CLOUDY" | "CLOUDY" | "FOG" | "RAIN" | "SNOW" | "THUNDERSTORM";
+            condition: "CLEAR" | "PARTLY_CLOUDY" | "CLOUDY" | "FOG" | "RAIN" | "SNOW" | "THUNDERSTORM";
             /**
              * Format: int32
              * @description The temperature at the start, in whole degrees Celsius
              * @example 22
              */
-            temperatureCelsius?: number;
+            temperatureCelsius: number;
             /**
              * Format: int32
              * @description The probability of more than 0.1 mm of rain in the start hour, in percent. Null when the forecast leaves it out
@@ -2087,31 +2087,31 @@ export interface components {
         /** @description A page of results with pagination metadata */
         PageResponsePromoterListItemResponse: {
             /** @description The items on this page */
-            content?: components["schemas"]["PromoterListItemResponse"][];
+            content: components["schemas"]["PromoterListItemResponse"][];
             /**
              * Format: int32
              * @description Zero-based index of this page
              * @example 0
              */
-            page?: number;
+            page: number;
             /**
              * Format: int32
              * @description Requested page size
              * @example 20
              */
-            size?: number;
+            size: number;
             /**
              * Format: int64
              * @description Total number of matching items across all pages
              * @example 137
              */
-            totalElements?: number;
+            totalElements: number;
             /**
              * Format: int32
              * @description Total number of pages
              * @example 7
              */
-            totalPages?: number;
+            totalPages: number;
         };
         /** @description Full promoter detail */
         PromoterDetailResponse: {
@@ -2120,17 +2120,17 @@ export interface components {
              * @description Database primary key
              * @example 3
              */
-            id?: number;
+            id: number;
             /**
              * @description URL-friendly identifier
              * @example 36-concerts
              */
-            slug?: string;
+            slug: string;
             /**
              * @description Display name of the promoter
              * @example 36 Concerts
              */
-            name?: string;
+            name: string;
             /** @description URL of the promoter's website or social page */
             websiteUrl?: string | null;
             /**
@@ -2156,7 +2156,7 @@ export interface components {
              */
             imageSourceUrl?: string | null;
             /** @description Alternative formats of the same image, best first, for a <picture> element. Empty when the image is not cached, in which case `imageUrl` is all there is. */
-            imageSources?: components["schemas"]["ImageSourceResponse"][];
+            imageSources: components["schemas"]["ImageSourceResponse"][];
             /**
              * Format: int32
              * @description Pixel width of the original image, for the `width` attribute. Null together with `intrinsicHeight` when the dimensions are unknown.
@@ -2199,7 +2199,7 @@ export interface components {
              * @description Application version. `dev` when the build did not stamp one — i.e. running from the IDE or `bootRun`.
              * @example 0.1.0
              */
-            version?: string;
+            version: string;
             /**
              * @description Full commit SHA the running artifact was built from; null when unavailable.
              * @example 9f1a2b3c4d5e6f708192a3b4c5d6e7f809a1b2c3
@@ -2217,85 +2217,85 @@ export interface components {
             buildTime?: string | null;
         };
         WatchResponse: {
-            mbid?: string;
-            name?: string;
-            notify?: string;
+            mbid: string;
+            name: string;
+            notify: string;
             /** Format: date-time */
-            watchedAt?: string;
+            watchedAt: string;
         };
         /** @description A page of results with pagination metadata */
         PageResponseEventSummaryResponse: {
             /** @description The items on this page */
-            content?: components["schemas"]["EventSummaryResponse"][];
+            content: components["schemas"]["EventSummaryResponse"][];
             /**
              * Format: int32
              * @description Zero-based index of this page
              * @example 0
              */
-            page?: number;
+            page: number;
             /**
              * Format: int32
              * @description Requested page size
              * @example 20
              */
-            size?: number;
+            size: number;
             /**
              * Format: int64
              * @description Total number of matching items across all pages
              * @example 137
              */
-            totalElements?: number;
+            totalElements: number;
             /**
              * Format: int32
              * @description Total number of pages
              * @example 7
              */
-            totalPages?: number;
+            totalPages: number;
         };
         ReportResponse: {
             /**
              * @description The subject's kind, as its page's path names it
              * @enum {string}
              */
-            kind?: "events" | "artists" | "promoters" | "venues";
-            slug?: string;
+            kind: "events" | "artists" | "promoters" | "venues";
+            slug: string;
             /** @description The event's title, or the act's, promoter's or venue's name */
-            title?: string;
-            problems?: string[];
+            title: string;
+            problems: string[];
             note?: string | null;
             /** Format: date-time */
-            updatedAt?: string;
+            updatedAt: string;
         };
         PushSettings: {
             publicKey?: string | null;
         };
         PasskeyInfo: {
             /** Format: uuid */
-            id?: string;
-            name?: string;
+            id: string;
+            name: string;
             /** Format: date-time */
-            createdAt?: string;
+            createdAt: string;
             /** Format: date-time */
             lastUsedAt?: string | null;
         };
         AcceptedPasskeys: {
-            rpId?: string;
-            userId?: string;
-            allAcceptedCredentialIds?: string[];
+            rpId: string;
+            userId: string;
+            allAcceptedCredentialIds: string[];
         };
         NotificationResponse: {
             /** Format: uuid */
-            id?: string;
-            kind?: string;
+            id: string;
+            kind: string;
             event?: string | null;
-            title?: string;
+            title: string;
             /** Format: date */
             date?: string | null;
-            aboutKind?: string;
-            aboutName?: string;
+            aboutKind: string;
+            aboutName: string;
             change?: string | null;
             /** Format: date-time */
-            createdAt?: string;
+            createdAt: string;
             /** Format: date-time */
             readAt?: string | null;
             subjectKind?: string | null;
@@ -2305,70 +2305,70 @@ export interface components {
         };
         UnreadCountResponse: {
             /** Format: int64 */
-            count?: number;
+            count: number;
         };
         MusicBrainzCandidateResponse: {
-            mbid?: string;
-            name?: string;
+            mbid: string;
+            name: string;
             type?: string | null;
             country?: string | null;
             disambiguation?: string | null;
             followSlug?: string | null;
         };
         FollowResponse: {
-            kind?: string;
-            slug?: string;
-            name?: string;
-            notify?: string;
+            kind: string;
+            slug: string;
+            name: string;
+            notify: string;
             /** Format: date-time */
-            followedAt?: string;
+            followedAt: string;
         };
         FollowState: {
-            following?: boolean;
+            following: boolean;
             notify?: string | null;
         };
         AccountExport: {
             /** Format: date-time */
-            exportedAt?: string;
-            email?: string;
-            locale?: string;
+            exportedAt: string;
+            email: string;
+            locale: string;
             /** Format: date-time */
-            createdAt?: string;
+            createdAt: string;
             /** Format: date-time */
-            lastSignInAt?: string;
-            changePush?: boolean;
-            reminderPush?: boolean;
-            sessions?: components["schemas"]["SessionInfo"][];
-            follows?: components["schemas"]["FollowResponse"][];
-            searches?: components["schemas"]["SavedSearchResponse"][];
-            watches?: components["schemas"]["WatchResponse"][];
-            rsvps?: components["schemas"]["RsvpResponse"][];
-            notifications?: components["schemas"]["NotificationResponse"][];
-            pushSubscriptions?: components["schemas"]["PushSubscriptionInfo"][];
-            passkeys?: components["schemas"]["PasskeyInfo"][];
-            reports?: components["schemas"]["ReportResponse"][];
+            lastSignInAt: string;
+            changePush: boolean;
+            reminderPush: boolean;
+            sessions: components["schemas"]["SessionInfo"][];
+            follows: components["schemas"]["FollowResponse"][];
+            searches: components["schemas"]["SavedSearchResponse"][];
+            watches: components["schemas"]["WatchResponse"][];
+            rsvps: components["schemas"]["RsvpResponse"][];
+            notifications: components["schemas"]["NotificationResponse"][];
+            pushSubscriptions: components["schemas"]["PushSubscriptionInfo"][];
+            passkeys: components["schemas"]["PasskeyInfo"][];
+            reports: components["schemas"]["ReportResponse"][];
         };
         PushSubscriptionInfo: {
-            pushService?: string;
+            pushService: string;
             /** Format: date-time */
-            createdAt?: string;
+            createdAt: string;
             /** Format: date-time */
             lastSentAt?: string | null;
         };
         RsvpResponse: {
-            event?: string;
-            title?: string;
-            status?: string;
+            event: string;
+            title: string;
+            status: string;
             /** Format: date-time */
-            updatedAt?: string;
+            updatedAt: string;
         };
         SessionInfo: {
             /** Format: date-time */
-            createdAt?: string;
+            createdAt: string;
             /** Format: date-time */
-            lastSeenAt?: string;
+            lastSeenAt: string;
             /** Format: date-time */
-            expiresAt?: string;
+            expiresAt: string;
         };
         /** @description A normalized genre tag */
         GenreTagResponse: {
@@ -2377,17 +2377,17 @@ export interface components {
              * @description Database primary key
              * @example 1
              */
-            id?: number;
+            id: number;
             /**
              * @description URL-friendly identifier
              * @example hip-hop
              */
-            slug?: string;
+            slug: string;
             /**
              * @description Canonical display name
              * @example Hip Hop
              */
-            name?: string;
+            name: string;
             /**
              * @description Slug of the filter family the tag belongs to; null means the tag is offered in neither select
              * @example hip-hop
@@ -2400,62 +2400,62 @@ export interface components {
              * @description URL-friendly identifier, derived from the name
              * @example fete-de-la-musique-2027
              */
-            slug?: string;
+            slug: string;
             /**
              * @description Display name of the festival
              * @example Fête de la Musique 2027
              */
-            name?: string;
+            name: string;
             /**
              * @description The festival's own programme page
              * @example https://www.fetedelamusique.de/
              */
-            url?: string;
+            url: string;
             /**
              * Format: date
              * @description First day, Berlin date
              * @example 2027-06-21
              */
-            firstDay?: string;
+            firstDay: string;
             /**
              * Format: date
              * @description Last day, Berlin date; equal to `firstDay` for a one-day festival
              * @example 2027-06-21
              */
-            lastDay?: string;
+            lastDay: string;
             /** @description One or two sentences for the home page, in German */
-            noticeDe?: string;
+            noticeDe: string;
             /** @description One or two sentences for the home page, in English */
-            noticeEn?: string;
+            noticeEn: string;
         };
         /** @description A page of the events list, with the curated pick that leads its first page */
         EventListPage: {
             /** @description The items on this page */
-            content?: components["schemas"]["EventSummaryResponse"][];
+            content: components["schemas"]["EventSummaryResponse"][];
             /**
              * Format: int32
              * @description Zero-based index of this page
              * @example 0
              */
-            page?: number;
+            page: number;
             /**
              * Format: int32
              * @description Requested page size
              * @example 20
              */
-            size?: number;
+            size: number;
             /**
              * Format: int64
              * @description Total number of matching items across all pages
              * @example 137
              */
-            totalElements?: number;
+            totalElements: number;
             /**
              * Format: int32
              * @description Total number of pages
              * @example 7
              */
-            totalPages?: number;
+            totalPages: number;
             /** @description On the first page only: of the events matching the filters that an operator features, the earliest-starting. It may also be in `content`, or on a later page. Null when no matching event is featured. */
             lead?: components["schemas"]["EventSummaryResponse"] | null;
         };
@@ -2465,7 +2465,7 @@ export interface components {
              * @description The page the fields were read from
              * @example https://puschen.net/events/alpha-band
              */
-            sourceUrl?: string;
+            sourceUrl: string;
             /**
              * @description The fields it filled, by their admin API names: `lineup`, `promoters`, `genres` or a column such as `genre` or `doorsTime`
              * @example [
@@ -2473,7 +2473,7 @@ export interface components {
              *       "lineup"
              *     ]
              */
-            fields?: string[];
+            fields: string[];
         };
         /** @description A change to when or where an event happens, or to whether it does */
         EventChangeResponse: {
@@ -2482,23 +2482,23 @@ export interface components {
              * @example START_TIME
              * @enum {string}
              */
-            field?: "EVENT_DATE" | "START_TIME" | "END_DATE" | "END_TIME" | "STATUS" | "VENUE";
+            field: "EVENT_DATE" | "START_TIME" | "END_DATE" | "END_TIME" | "STATUS" | "VENUE";
             /**
              * @description The value before: an ISO date, an `HH:mm` time, an `EventStatus` name, or the venue's name for `VENUE`
              * @example 22:00
              */
-            from?: string;
+            from: string;
             /**
              * @description The value after, in the same form as `from`
              * @example 23:00
              */
-            to?: string;
+            to: string;
             /**
              * Format: date-time
              * @description When the change was seen, in Berlin time
              * @example 2026-10-07T03:12:00+02:00
              */
-            seenAt?: string;
+            seenAt: string;
         };
         /** @description Full event detail with embedded associations */
         EventDetailResponse: {
@@ -2507,17 +2507,17 @@ export interface components {
              * @description Database primary key
              * @example 101
              */
-            id?: number;
+            id: number;
             /**
              * @description URL-friendly identifier (format: {date}-{venue}-{title})
              * @example 2026-06-18-lido-sam-prekop-john-mcentire
              */
-            slug?: string;
+            slug: string;
             /**
              * @description Main headline or name of the event
              * @example THE ADICTS
              */
-            title?: string;
+            title: string;
             /** @description Secondary line, often a tour name or support acts */
             subtitle?: string | null;
             /**
@@ -2525,13 +2525,13 @@ export interface components {
              * @example CONCERT
              * @enum {string}
              */
-            eventType?: "CONCERT" | "FESTIVAL" | "PARTY" | "QUIZ" | "SHOW" | "COMEDY" | "SCREENING" | "EXHIBITION" | "READING" | "OTHER";
+            eventType: "CONCERT" | "FESTIVAL" | "PARTY" | "QUIZ" | "SHOW" | "COMEDY" | "SCREENING" | "EXHIBITION" | "READING" | "OTHER";
             /**
              * @description Scheduling status of the event
              * @example SCHEDULED
              * @enum {string}
              */
-            status?: "SCHEDULED" | "RELOCATED" | "CANCELLED" | "POSTPONED";
+            status: "SCHEDULED" | "RELOCATED" | "CANCELLED" | "POSTPONED";
             /**
              * @description Where a RELOCATED event moved to, as the venue's own note names the house; absent on every other status
              * @example Hole44
@@ -2560,7 +2560,7 @@ export interface components {
              * @description Calendar date of the event
              * @example 2026-06-12
              */
-            eventDate?: string;
+            eventDate: string;
             /**
              * Format: time-local
              * @description Time when doors open to the public
@@ -2594,7 +2594,7 @@ export interface components {
             /** @description Where the poster is fetched from. A path on this origin once the environment serves cached images, and the venue's own URL until then (ADR-019). */
             imageUrl?: string | null;
             /** @description Better formats of the same poster, best first, for a <picture> element. Empty when the image is not cached, in which case `imageUrl` is all there is. */
-            imageSources?: components["schemas"]["ImageSourceResponse"][];
+            imageSources: components["schemas"]["ImageSourceResponse"][];
             /**
              * Format: int32
              * @description Pixel width of the original image, for the `width` attribute. Null together with `intrinsicHeight` when the dimensions are unknown.
@@ -2611,7 +2611,7 @@ export interface components {
              * @description True when a licence prohibition removed the image. False both when the venue published none and when one is shown — a placeholder renders either way.
              * @example false
              */
-            imageWithheld?: boolean;
+            imageWithheld: boolean;
             /**
              * @description Presale ticket price (Vorverkauf)
              * @example 38
@@ -2626,28 +2626,28 @@ export interface components {
              * @description ISO 4217 currency code for prices
              * @example EUR
              */
-            priceCurrency?: string;
+            priceCurrency: string;
             /** @description Free-form pricing note for non-standard pricing */
             priceNote?: string | null;
             /**
              * @description Whether all tickets for this event are sold out
              * @example false
              */
-            soldOut?: boolean;
+            soldOut: boolean;
             /**
              * @description Whether the event is free to attend (free entry)
              * @example false
              */
-            free?: boolean;
+            free: boolean;
             /** @description The venue where this event takes place */
-            venue?: components["schemas"]["VenueSummaryResponse"];
+            venue: components["schemas"]["VenueSummaryResponse"];
             /**
              * @description Normalized genre tags
              * @example [
              *       "Punk"
              *     ]
              */
-            genreTags?: string[];
+            genreTags: string[];
             /** @description For a RELOCATED event, the house it moved to: the one SCHEDULED event that night at another venue with the same act or title, else the venue the note names. Null for every other status, and when neither is certain. */
             movedTo?: components["schemas"]["MovedToResponse"] | null;
             /** @description The festival an operator linked the event to, or null. Its slug is the events list's `festival` filter */
@@ -2656,7 +2656,7 @@ export interface components {
              * @description True while an operator features the event as a pick. The page marks it as one. The value is cached like the rest of the response.
              * @example false
              */
-            featured?: boolean;
+            featured: boolean;
             /** @description The weather forecast for the start hour (ADR-057). Only at an open-air venue, from 1 May to 30 September, for a start in the next seven days, and only while a current DWD forecast is held. Null otherwise. */
             weather?: components["schemas"]["WeatherForecastResponse"] | null;
             /** @description Longer description or artist biography, as plain text */
@@ -2686,7 +2686,7 @@ export interface components {
              * @description True when a licence prohibition removed the description. False when the venue simply wrote none, which is far more common and needs no explanation.
              * @example false
              */
-            descriptionWithheld?: boolean;
+            descriptionWithheld: boolean;
             /** @description Original URL on the source venue's website */
             sourceUrl?: string | null;
             /**
@@ -2709,45 +2709,45 @@ export interface components {
              */
             room?: string | null;
             /** @description Lineup in billing order (headliner first) */
-            lineup?: components["schemas"]["LineupEntryResponse"][];
+            lineup: components["schemas"]["LineupEntryResponse"][];
             /** @description Promoters or presenters responsible for this event */
-            promoters?: components["schemas"]["PromoterSummaryResponse"][];
+            promoters: components["schemas"]["PromoterSummaryResponse"][];
             /**
              * @description The tags of genreTags the source did not publish, by name, with where each comes from (ADR-047): ARTIST from the billed acts' other events, DESCRIPTION from the event's description. A tag missing here is the source's own.
              * @example {
              *       "Punk": "ARTIST"
              *     }
              */
-            derivedGenreTags?: {
+            derivedGenreTags: {
                 [key: string]: "SOURCE" | "ARTIST" | "DESCRIPTION" | "WIKIDATA";
             };
             /** @description The other sources that filled empty fields of this event, such as a promoter's page (ADR-043). The page must link each one (ADR-036). Empty for almost every event. */
-            enrichmentSources?: components["schemas"]["EnrichmentSourceResponse"][];
+            enrichmentSources: components["schemas"]["EnrichmentSourceResponse"][];
             /** @description What kind of night it is, as event feature slugs ordered by slug. Set only where the event's own title or description, or for for-children its venue's page, states it. christmas-market and a market's christmas-market-<kind> are set by hand. The venue's character tags never fill it. */
-            features?: ("flinta-only" | "queer" | "sex-positive" | "dress-code" | "fetish-dress-code" | "no-photo-policy" | "open-end" | "day-party" | "open-stage" | "for-children" | "christmas-market" | "christmas-market-traditional" | "christmas-market-historic" | "christmas-market-craft" | "christmas-market-funfair" | "christmas-market-kiez" | "christmas-market-alternative")[];
+            features: ("flinta-only" | "queer" | "sex-positive" | "dress-code" | "fetish-dress-code" | "no-photo-policy" | "open-end" | "day-party" | "open-stage" | "for-children" | "christmas-market" | "christmas-market-traditional" | "christmas-market-historic" | "christmas-market-craft" | "christmas-market-funfair" | "christmas-market-kiez" | "christmas-market-alternative")[];
             /** @description What moved on the event in the last 14 days, newest first: its date, start, end, status or venue. Empty for a new event and for one that has not moved. */
-            changes?: components["schemas"]["EventChangeResponse"][];
+            changes: components["schemas"]["EventChangeResponse"][];
             /** @description For a POSTPONED event, the one later SCHEDULED event at the same venue with the same act or title. Null for every other status, and when no event or more than one matches. */
             postponedTo?: components["schemas"]["PostponedToResponse"] | null;
             /** @description Up to three U-Bahn, S-Bahn or tram stations within about 1.5 km on foot, nearest first. Empty when the venue has no coordinates or no station is that near. Stop data: VBB Verkehrsverbund Berlin-Brandenburg GmbH, CC BY 4.0, extract. */
-            nearbyStops?: components["schemas"]["NearbyStopResponse"][];
+            nearbyStops: components["schemas"]["NearbyStopResponse"][];
         };
         /** @description An artist's participation in an event lineup */
         LineupEntryResponse: {
             /** @description The performing artist */
-            artist?: components["schemas"]["ArtistSummaryResponse"];
+            artist: components["schemas"]["ArtistSummaryResponse"];
             /**
              * @description The artist's role in the lineup
              * @example HEADLINER
              * @enum {string}
              */
-            role?: "HEADLINER" | "SUPPORT" | "GUEST" | "DJ" | "LIVE";
+            role: "HEADLINER" | "SUPPORT" | "GUEST" | "DJ" | "LIVE";
             /**
              * Format: int32
              * @description Position in the lineup — lower numbers appear first
              * @example 0
              */
-            billingOrder?: number;
+            billingOrder: number;
             /**
              * @description The room or floor the act plays when the lineup is split across rooms, or null
              * @example Panorama Bar
@@ -2778,13 +2778,13 @@ export interface components {
              * @description The new date's event slug
              * @example 2027-05-08-lido-alex-mofa-gang
              */
-            slug?: string;
+            slug: string;
             /**
              * Format: date
              * @description The new date
              * @example 2027-05-08
              */
-            eventDate?: string;
+            eventDate: string;
         };
         /** @description Compact promoter summary */
         PromoterSummaryResponse: {
@@ -2793,17 +2793,17 @@ export interface components {
              * @description Database primary key
              * @example 3
              */
-            id?: number;
+            id: number;
             /**
              * @description URL-friendly identifier
              * @example 36-concerts
              */
-            slug?: string;
+            slug: string;
             /**
              * @description Display name of the promoter
              * @example 36 Concerts
              */
-            name?: string;
+            name: string;
             /** @description URL of the promoter's website or social page */
             websiteUrl?: string | null;
             /** @description URL of the promoter's logo image */
@@ -2824,7 +2824,7 @@ export interface components {
              */
             imageSourceUrl?: string | null;
             /** @description Alternative formats of the same image, best first, for a <picture> element. Empty when the image is not cached, in which case `imageUrl` is all there is. */
-            imageSources?: components["schemas"]["ImageSourceResponse"][];
+            imageSources: components["schemas"]["ImageSourceResponse"][];
             /**
              * Format: int32
              * @description Pixel width of the original image, for the `width` attribute. Null together with `intrinsicHeight` when the dimensions are unknown.
@@ -2840,36 +2840,36 @@ export interface components {
         };
         SessionResponse: {
             account?: components["schemas"]["AccountResponse"] | null;
-            signUpOpen?: boolean;
+            signUpOpen: boolean;
         };
         /** @description A page of results with pagination metadata */
         PageResponseArtistSummaryResponse: {
             /** @description The items on this page */
-            content?: components["schemas"]["ArtistSummaryResponse"][];
+            content: components["schemas"]["ArtistSummaryResponse"][];
             /**
              * Format: int32
              * @description Zero-based index of this page
              * @example 0
              */
-            page?: number;
+            page: number;
             /**
              * Format: int32
              * @description Requested page size
              * @example 20
              */
-            size?: number;
+            size: number;
             /**
              * Format: int64
              * @description Total number of matching items across all pages
              * @example 137
              */
-            totalElements?: number;
+            totalElements: number;
             /**
              * Format: int32
              * @description Total number of pages
              * @example 7
              */
-            totalPages?: number;
+            totalPages: number;
         };
         /** @description Full artist detail */
         ArtistDetailResponse: {
@@ -2878,17 +2878,17 @@ export interface components {
              * @description Database primary key
              * @example 7
              */
-            id?: number;
+            id: number;
             /**
              * @description URL-friendly identifier
              * @example the-adicts
              */
-            slug?: string;
+            slug: string;
             /**
              * @description Stage name or band name
              * @example The Adicts
              */
-            name?: string;
+            name: string;
             /** @description Biography or description text */
             description?: string | null;
             /**
@@ -2954,7 +2954,7 @@ export interface components {
              */
             imageSourceUrl?: string | null;
             /** @description Alternative formats of the same image, best first, for a <picture> element. Empty when the image is not cached, in which case `imageUrl` is all there is. */
-            imageSources?: components["schemas"]["ImageSourceResponse"][];
+            imageSources: components["schemas"]["ImageSourceResponse"][];
             /**
              * Format: int32
              * @description Pixel width of the original image, for the `width` attribute. Null together with `intrinsicHeight` when the dimensions are unknown.
@@ -3006,7 +3006,7 @@ export interface components {
              * @example EXACT
              * @enum {string}
              */
-            musicbrainzMatch?: "EXACT" | "AMBIGUOUS" | "NONE" | "UNCHECKED";
+            musicbrainzMatch: "EXACT" | "AMBIGUOUS" | "NONE" | "UNCHECKED";
             /**
              * Format: date-time
              * @description When that verdict was reached
@@ -3017,7 +3017,7 @@ export interface components {
              * @example EXACT
              * @enum {string}
              */
-            discogsMatch?: "EXACT" | "AMBIGUOUS" | "NONE" | "UNCHECKED";
+            discogsMatch: "EXACT" | "AMBIGUOUS" | "NONE" | "UNCHECKED";
         };
     };
     responses: never;
