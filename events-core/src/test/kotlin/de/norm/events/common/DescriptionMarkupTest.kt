@@ -86,6 +86,13 @@ class DescriptionMarkupTest {
         }
     }
 
+    // Removing a `**` breaks the span beside it, so one pass left a stray `_` behind (#6144).
+    @Test
+    fun `removes the markers a removed marker leaves stray`() {
+        DescriptionMarkup.withoutStrayMarkers("Epica _live_**Epica") shouldBe "Epica live_Epica"
+        DescriptionMarkup.withoutStrayMarkers("_**_") shouldBe ""
+    }
+
     @Test
     fun `a null description stays null`() {
         stripMarkupOrNull(null) shouldBe null
