@@ -20,6 +20,10 @@ object DescriptionMarkup {
     private val STRAY_BOLD = Regex("""\*\*""")
     private val STRAY_ITALIC = Regex("""(?<![\p{L}\p{N}])_|_(?![\p{L}\p{N}])""")
 
+    /** Private-use characters that stand in for a span's markers while the stray ones are removed. */
+    private const val BOLD_MASK = '\uE000'
+    private const val ITALIC_MASK = '\uE001'
+
     /**
      * How many headings, bold spans and italic spans [text] holds: a translation must keep all three (#5966).
      *
@@ -39,6 +43,29 @@ object DescriptionMarkup {
         val unbolded = BOLD_SPAN.replace(text, "$1")
         return STRAY_BOLD.findAll(unbolded).count() + STRAY_ITALIC.findAll(ITALIC_SPAN.replace(unbolded, "$1")).count()
     }
+
+    /**
+     * [text] without the markers [strayMarkers] counts, so a translation that lost one side of a pair keeps its words (#6134).
+     * Each span's own markers are masked first, so they stay; `file_name` and a URL's underscore are left alone too.
+     */
+    fun withoutStrayMarkers(text: String): String {
+        val masked = mask(mask(text, BOLD_SPAN, BOLD.length, BOLD_MASK), ITALIC_SPAN, ITALIC.length, ITALIC_MASK)
+        return STRAY_ITALIC
+            .replace(STRAY_BOLD.replace(masked, ""), "")
+            .replace(BOLD_MASK, '*')
+            .replace(ITALIC_MASK, '_')
+    }
+
+    /** Swaps the [width] marker characters at both ends of each [span] match for [mask], which keeps every offset. */
+    private fun mask(
+        text: String,
+        span: Regex,
+        width: Int,
+        mask: Char
+    ): String =
+        span.replace(text) { match ->
+            mask.toString().repeat(width) + match.groupValues[1] + mask.toString().repeat(width)
+        }
 
     private fun runsOf(
         span: Regex,
