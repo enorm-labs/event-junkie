@@ -72,6 +72,8 @@ const map = shallowRef<MapLibreMap | null>(null)
 interface Placed {
   marker: Marker
   element: HTMLButtonElement
+  /** What carries the size and the colour: the button, or the dot inside a dot pin's button. */
+  visual: HTMLElement
   pins: MapPin[]
 }
 /** By the slugs a marker holds, so a regroup on zoom keeps the markers that did not change. */
@@ -117,8 +119,11 @@ function style(): StyleSpecification {
 
 // Focus is an outline: a `ring-*` is a box-shadow, which a live pin's pulse overrides (#2664).
 // `outline-solid` is needed because `outline-none` leaves `outline-2` reading a `none` style.
-const MARKER_CLASS =
-  'flex cursor-pointer items-center justify-center border-2 border-background font-semibold outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid'
+const TARGET_CLASS =
+  'flex cursor-pointer items-center justify-center outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid'
+const DRAWN_CLASS = 'flex items-center justify-center border-2 border-background font-semibold'
+/** A dot is 16 px to look at; its button is 24 px to tap (WCAG 2.5.8, #6136). */
+const DOT_TARGET_CLASS = 'size-6 rounded-full'
 /**
  * A pin with a count needs room for it; an empty badge is a plain disc still large enough to tap;
  * a pin without a badge is a dot, so hundreds of venues do not bury the map. The selected pin grows a step,
@@ -161,7 +166,7 @@ function isActive({ pins }: Placed): boolean {
 
 // classList, never className: MapLibre positions a marker through classes of its own on the element.
 function styleMarker(entry: Placed) {
-  const { element, pins } = entry
+  const { element, visual, pins } = entry
   const isSelected = isActive(entry)
   const badge = pins[0]?.badge
   const size =
@@ -169,11 +174,11 @@ function styleMarker(entry: Placed) {
   const colour = pins.every((pin) => pin.quiet)
     ? QUIET_CLASSES
     : { selected: SELECTED_CLASSES, rest: UNSELECTED_CLASSES }
-  element.classList.remove(
+  visual.classList.remove(
     ...(isSelected ? colour.rest : colour.selected),
     ...(isSelected ? size.rest : size.selected),
   )
-  element.classList.add(
+  visual.classList.add(
     ...(isSelected ? colour.selected : colour.rest),
     ...(isSelected ? size.selected : size.rest),
   )
@@ -207,10 +212,20 @@ function place(instance: MapLibreMap, pins: MapPin[]): Placed {
   const isGroup = pins.length > 1
   const element = document.createElement('button')
   element.type = 'button'
-  element.className = MARKER_CLASS
-  element.classList.add(isGroup ? SHAPE_CLASSES.group : SHAPE_CLASSES.single)
-  if (pins.every((pin) => pin.dimmed)) element.classList.add(DIMMED_CLASS)
-  if (pins.some((pin) => pin.live)) element.classList.add(LIVE_CLASS)
+  element.className = TARGET_CLASS
+  const isDot = !isGroup && first?.badge === undefined
+  const visual = isDot ? document.createElement('span') : element
+  if (isDot) {
+    element.classList.add(...DOT_TARGET_CLASS.split(' '))
+    visual.setAttribute('aria-hidden', 'true')
+    element.append(visual)
+  }
+  visual.classList.add(
+    ...DRAWN_CLASS.split(' '),
+    isGroup ? SHAPE_CLASSES.group : SHAPE_CLASSES.single,
+  )
+  if (pins.every((pin) => pin.dimmed)) visual.classList.add(DIMMED_CLASS)
+  if (pins.some((pin) => pin.live)) visual.classList.add(LIVE_CLASS)
   const total = pins.reduce((sum, pin) => sum + (pin.weight ?? 1), 0)
   const venues = pins.map((pin) => pin.label).join('; ')
   // The name opens with the number the marker shows (WCAG 2.5.3 Label in Name).
@@ -221,11 +236,11 @@ function place(instance: MapLibreMap, pins: MapPin[]): Placed {
       : t('map.groupEventsLabel', { total, count: pins.length, venues })
   element.title = label
   element.setAttribute('aria-label', label)
-  element.textContent = isGroup ? String(total) : (first?.badge ?? '')
+  if (!isDot) element.textContent = isGroup ? String(total) : (first?.badge ?? '')
   const longitude = pins.reduce((sum, pin) => sum + pin.longitude, 0) / pins.length
   const latitude = pins.reduce((sum, pin) => sum + pin.latitude, 0) / pins.length
   const marker = new Marker({ element }).setLngLat([longitude, latitude]).addTo(instance)
-  const entry = { marker, element, pins }
+  const entry = { marker, element, visual, pins }
   element.addEventListener('click', (event) => {
     event.stopPropagation()
     if (isGroup) {
