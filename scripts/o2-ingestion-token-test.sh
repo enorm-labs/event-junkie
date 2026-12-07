@@ -130,7 +130,8 @@ case "$args" in
         echo $(($(cat "$FAKE/gen-$ns" 2>/dev/null || echo 0) + 1)) >"$FAKE/gen-$ns"
         ;;
     *" logs "*) [ -z "${FAKE_REFUSED:-}" ] || echo "Exporting failed: 401 Unauthorized" ;;
-    *" port-forward "*) last="${*: -1}"; touch "$FAKE/forward-${last%%:*}" ;;
+    # A forward runs until it is killed, as a real one does; its pid shows whether the script stopped it.
+    *" port-forward "*) last="${*: -1}"; touch "$FAKE/forward-${last%%:*}"; echo $$ >"$FAKE/forward-pid"; exec sleep 30 ;;
 esac
 exit 0
 EOF
@@ -289,6 +290,11 @@ grep -q -- '--context event-junkie-staging-next .*port-forward .* 35080:5080' "$
     fail "next: no forward to the next context on 35080"
 grep -q -- '--context event-junkie-staging ' "$FAKE/kubectl.log" && fail "next: reached the running cluster"
 grep -v -q -- 'localhost:35080' "$FAKE/curl.log" && fail "next: called OpenObserve on another port"
+sleep 0.2
+if kill -0 "$(cat "$FAKE/forward-pid")" 2>/dev/null; then
+    kill "$(cat "$FAKE/forward-pid")"
+    fail "next: the forward outlived the script"
+fi
 
 # 13. Arguments.
 run "no env" 1

@@ -573,7 +573,8 @@ cmd_import() {
         source_url="https://www.club-amt.berlin/events"
     fi
     log "Seeding one source and running a real import (one small venue, once — ADR-007)"
-    k port-forward "svc/${RELEASE}-importer" 18081:8081 >/dev/null 2>&1 &
+    # kubectl itself, not k: a backgrounded function is a subshell, and `kill $pf` would leave its kubectl running.
+    kubectl --context "$CONTEXT" port-forward "svc/${RELEASE}-importer" 18081:8081 >/dev/null 2>&1 &
     local pf=$!
     # shellcheck disable=SC2064  # expand $pf now
     trap "kill $pf 2>/dev/null || true" RETURN
