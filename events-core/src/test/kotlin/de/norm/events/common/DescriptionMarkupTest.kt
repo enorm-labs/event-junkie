@@ -40,8 +40,36 @@ class DescriptionMarkupTest {
 
     @Test
     fun `counts headings, bold and italic spans`() {
-        DescriptionMarkup.counts("## A\n**b** _c_ **_d_**\n## E") shouldBe DescriptionMarkup.Counts(headings = 2, bold = 2, italic = 2)
+        DescriptionMarkup.counts("## A\n**b** _c_, **_d_**\n## E") shouldBe DescriptionMarkup.Counts(headings = 2, bold = 2, italic = 2)
         DescriptionMarkup.counts("plain text, file_name") shouldBe DescriptionMarkup.Counts(0, 0, 0)
+    }
+
+    // #6096: a translation may join `**a** **b**` into `**a b**`, which reads the same.
+    @Test
+    fun `counts spans of one kind that only spaces separate as one`() {
+        listOf("**a** **b**", "**a b**", "**a**  **b** **c**", "**a**\t**b**").forEach {
+            DescriptionMarkup.counts(it) shouldBe DescriptionMarkup.Counts(0, 1, 0)
+        }
+        listOf("_a_ _b_", "_a b_", "**_a_ _b_**").forEach {
+            DescriptionMarkup.counts(it).italic shouldBe 1
+        }
+    }
+
+    @Test
+    fun `keeps spans apart that a word, a mark or a line break separates`() {
+        DescriptionMarkup.counts("**a** and **b**").bold shouldBe 2
+        DescriptionMarkup.counts("**a**, **b**").bold shouldBe 2
+        DescriptionMarkup.counts("**a**\n**b**").bold shouldBe 2
+        DescriptionMarkup.counts("_a_ **b** _c_").italic shouldBe 2
+    }
+
+    @Test
+    fun `counts the markers left outside a span`() {
+        DescriptionMarkup.strayMarkers("**a** _b_ file_name https://x.de/a_b") shouldBe 0
+        DescriptionMarkup.strayMarkers("**a b") shouldBe 1
+        DescriptionMarkup.strayMarkers("**a** b**") shouldBe 1
+        DescriptionMarkup.strayMarkers("_a b") shouldBe 1
+        DescriptionMarkup.strayMarkers("2*3**4") shouldBe 1
     }
 
     @Test

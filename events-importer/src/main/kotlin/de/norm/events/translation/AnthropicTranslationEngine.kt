@@ -128,7 +128,8 @@ class AnthropicTranslationEngine(
      * descriptions production refused every night named an act with a typographic apostrophe (#1823).
      *
      * **The venue's headings and emphasis must come back** (#5857): the same number of `## ` lines, bold
-     * spans and italic spans as the source. A lost marker would leave a stray `**` on the page.
+     * spans and italic spans as the source, and no more stray markers. A lost marker would leave a stray `**`
+     * on the page. Two spans that only a space separates count as one, so a reply may join them (#6096).
      */
     private fun isPlausible(
         request: TranslationRequest,
@@ -147,6 +148,7 @@ class AnthropicTranslationEngine(
                 ratio < MIN_LENGTH_RATIO || ratio > MAX_LENGTH_RATIO -> "its length ratio was $ratio"
                 lost.isNotEmpty() -> "it lost ${lost.size} protected name(s): ${lost.joinToString { "'$it'" }}"
                 markupOf(request.text) != markupOf(translated) -> "its markup differs: ${markupOf(request.text)} became ${markupOf(translated)}"
+                strayOf(translated) > strayOf(request.text) -> "its markup differs: ${strayOf(request.text)} stray marker(s) became ${strayOf(translated)}"
                 else -> null
             }
         rejection?.let { logger.warn { "Rejected a translation because $it" } }
@@ -167,6 +169,8 @@ class AnthropicTranslationEngine(
         private val NO_MARKUP = DescriptionMarkup.Counts(0, 0, 0)
 
         fun markupOf(text: String): DescriptionMarkup.Counts = DescriptionMarkup.counts(text)
+
+        fun strayOf(text: String): Int = DescriptionMarkup.strayMarkers(text)
 
         private val APOSTROPHES = Regex("[\u2018\u2019\u201B\u02BC\u00B4`]")
         private val QUOTES = Regex("[\u201C\u201D\u201E\u201F\u00AB\u00BB]")
