@@ -5,6 +5,7 @@ import de.norm.events.event.ArtistRole
 import de.norm.events.event.EventStatus
 import de.norm.events.event.EventType
 import de.norm.events.scraper.EventSource
+import de.norm.events.scraper.LINE_UP_WORD
 import de.norm.events.scraper.NIGHT_ENDS
 import de.norm.events.scraper.RunningOrderClock
 import de.norm.events.scraper.SCRAPER_JSON
@@ -97,7 +98,8 @@ data class Bogen47Page(
  *
  * **A showcase night bills its line-up in the description** (`KULTURSCHOCKTHERAPIE`, #3293):
  * three or more bullet lines (`- Sin Davis`), with only blank or punctuation lines between them,
- * are the concert's headliners in listed order, and the title, the night's name, bills no act.
+ * are the concert's headliners in listed order, and the title, the night's name, bills no act. So are the one-name lines
+ * under a `PROGRAM:` or `LINE-UP:` label (#6092), up to a blank line, a `+ Charity auction` or `♡ Hosted by:` line, or a `Label:`.
  *
  * **A release night prints a `Schedule:`** of `7:45 PM - Melvin Hein` lines, which is the bill ([scheduleLineup]).
  *
@@ -113,7 +115,7 @@ data class Bogen47Page(
  * @param eventTypes the venue's `acf.event_type` vocabulary beyond the shared synonyms.
  * @see AbstractBogen47WebsiteImporter for the HTTP fetch orchestrator.
  */
-@Suppress("LongComment") // 34 lines: the theme writes the date, the status and the billing all into fields meant for something else.
+@Suppress("LongComment") // 35 lines: the theme writes the date, the status and the billing all into fields meant for something else.
 internal class Bogen47ApiScraper(
     private val eventSource: EventSource,
     private val eventsUrl: String,
@@ -608,8 +610,10 @@ private fun bulletedLineup(description: String?): List<String>? {
 }
 
 /**
- * The acts of a description with no bullets: only short name lines, at least [MIN_LINEUP_BULLETS] of them (event 15713), or a
- * `With music from A, B and a secret act` sentence, without the unnamed act (event 15712). A line of prose bills nothing here.
+ * The acts of a description with no bullets: the name lines under the first [PROGRAM_LABEL], at least [MIN_LABELLED_ACTS] of them
+ * (post 7817), only short name lines, at least [MIN_LINEUP_BULLETS] of them (event 15713), or a `With music from A, B and a secret
+ * act` sentence, without the unnamed act (event 15712). A blank line, a line opening with `+` or `♡` (`+ Charity auction`), or any
+ * line that is no name, such as a `Hosted by:` label, ends the labelled block. A line of prose bills nothing here.
  */
 private fun unbulletedLineup(description: String?): List<String>? {
     val lines =
@@ -617,11 +621,14 @@ private fun unbulletedLineup(description: String?): List<String>? {
             .orEmpty()
             .lines()
             .map { it.trim() }
-            .filter { it.isNotEmpty() }
+    val programBlock =
+        lines
+            .dropWhile { !PROGRAM_LABEL.matches(it) }
+            .drop(1)
+            .takeWhile { it.isNotEmpty() && it.first() !in PROGRAM_END_MARKS && NAME_LINE.matches(it) }
+            .takeIf { it.size >= MIN_LABELLED_ACTS }
     val nameLines =
-        lines.takeIf { all ->
-            all.size >= MIN_LINEUP_BULLETS && all.all { NAME_LINE.matches(it) && it.split(WHITESPACE).size <= MAX_LABELLED_NAME_WORDS }
-        }
+        programBlock ?: lines.filter { it.isNotEmpty() }.takeIf { all -> all.size >= MIN_LINEUP_BULLETS && all.all(NAME_LINE::matches) }
     val names =
         nameLines ?: MUSIC_FROM
             .find(description.orEmpty())
@@ -634,8 +641,17 @@ private fun unbulletedLineup(description: String?): List<String>? {
         .ifEmpty { null }
 }
 
-/** A line of one name and at most a trailing note in brackets, with no bullet, sentence mark, colon or handle. */
-private val NAME_LINE = Regex("""(?![-–•])[^@:.!?()]*[\p{L}\p{N}][^@:.!?()]*(?:\([^)]*\))?""")
+/** `PROGRAM:`, `Programm:`, `LINE-UP:`, `Line up:` or `Lineup:` on a line of its own. */
+private val PROGRAM_LABEL = Regex("""(?:program(?:me|m)?|$LINE_UP_WORD)\s*:""", RegexOption.IGNORE_CASE)
+
+/** The marks that open an extra after the acts: `+ Charity raffle`, `♡ Hosted by: …`. */
+private const val PROGRAM_END_MARKS = "+♡"
+
+/**
+ * A trimmed line of one name of at most [MAX_LABELLED_NAME_WORDS] words and at most a trailing note in brackets, with no bullet,
+ * sentence mark, colon or handle.
+ */
+private val NAME_LINE = Regex("""(?![-–•])(?!(?:\S+\s+){$MAX_LABELLED_NAME_WORDS}\S)[^@:.!?()]*[\p{L}\p{N}][^@:.!?()]*(?:\([^)]*\))?""")
 
 private val MUSIC_FROM = Regex("""\bwith music (?:from|by)\s+([^.\n]+?)(?:[.\n]|$)""", RegexOption.IGNORE_CASE)
 
