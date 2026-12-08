@@ -2,7 +2,7 @@
 #
 # maintenance-log.sh — when each scheduled maintenance command last ran, on any machine (#6098).
 #
-# `temp/` holds only this machine's runs. The `Maintenance log` issue holds one comment per run, from every machine, and its first line is
+# `temp/` holds only this machine's runs. The pinned `Maintenance log` issue holds one comment per run, from every machine, and its first line is
 # `maintenance-log: <command> [<env>] <YYYY-MM-DD>`. `last` reads both and prints the later date, so a run from before the log still counts.
 #
 # Usage:
@@ -31,9 +31,23 @@ usage() {
     exit 2
 }
 
+# The log is a pinned issue, so it is read from the pinned list, not from search: a search hiccup read as "no issue" lost two runs.
+# Prints the number. Exits 1 with gh's own error when the lookup fails, and 4 when no open pinned issue has the title.
 log_issue() {
-    gh issue list -R "$REPO" --state open --search "in:title \"$TITLE\"" --json number,title \
-        --jq "map(select(.title == \"$TITLE\")) | .[0].number // empty"
+    local n
+    # shellcheck disable=SC2016 # $owner and $name are GraphQL variables
+    n=$(gh api graphql -f owner="${REPO%/*}" -f name="${REPO#*/}" -f query='
+        query($owner: String!, $name: String!) {
+          repository(owner: $owner, name: $name) { pinnedIssues(first: 3) { nodes { issue { number title state } } } }
+        }' --jq ".data.repository.pinnedIssues.nodes[].issue | select(.title == \"$TITLE\" and .state == \"OPEN\") | .number") || {
+        echo "cannot read the pinned issues of $REPO (see the gh error above)" >&2
+        return 1
+    }
+    [ -n "$n" ] || {
+        echo "no open pinned issue titled '$TITLE' in $REPO" >&2
+        return 4
+    }
+    echo "${n%%$'\n'*}"
 }
 
 verb=${1:-}
@@ -54,7 +68,7 @@ case "$verb" in
             sed -nE "s#.*/$command-${env:+$env-}([^/]*-)?([0-9]{4}-[0-9]{2}-[0-9]{2})[^/]*\$#\\2#p" | sort | tail -1 || true)
         status=0
         log_date=
-        if n=$(log_issue) && [ -n "$n" ]; then
+        if n=$(log_issue); then
             pattern="^maintenance-log: $command ${env:+$env }([0-9]{4}-[0-9]{2}-[0-9]{2})\$"
             log_date=$(gh api --paginate "repos/$REPO/issues/$n/comments" --jq '.[].body | split("\n")[0]' |
                 sed -nE "s/$pattern/\\1/p" | sort | tail -1) || {
@@ -62,7 +76,7 @@ case "$verb" in
                     status=3
                 }
         else
-            echo "no open issue titled '$TITLE': read temp/ only" >&2
+            echo "read temp/ only" >&2
             status=3
         fi
         if [ -z "$local_date$log_date" ]; then
@@ -78,10 +92,7 @@ case "$verb" in
         [ "${1:-}" = "--" ] || usage
         shift
         [ $# -gt 0 ] || usage
-        n=$(log_issue)
-        [ -n "$n" ] || {
-            echo "no open issue titled '$TITLE'" >&2; exit 1
-        }
+        n=$(log_issue) || exit 1
         body=$(printf 'maintenance-log: %s %s%s\n%s\n' "$command" "${env:+$env }" "$(TZ=Europe/Berlin date +%F)" "$*")
         gh issue comment "$n" -R "$REPO" --body "$body"
         ;;
