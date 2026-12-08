@@ -508,5 +508,9 @@ private val NAME_CORRECTIONS: Map<String, String> =
         // Waldbühne credits the opera house with the foundation that runs it (#5673).
         "staatsoperunterdenlindenstiftungoperinberlin" to "Staatsoper Unter den Linden",
         // Festsaal's presenter drops one "Label" from the battle-rap league's name.
-        "dontletthelabelyou" to "Don't Let The Label Label You!"
+        "dontletthelabelyou" to "Don't Let The Label Label You!",
+        // Beate Uwe joins the collective to its EQUAL series; the crew is the promoter.
+        "44hertzequal" to "44 Hertz",
+        // Admiralspalast credits the organiser's person before the company; the company's own site is eventblu.de.
+        "ülkücanözeventblu" to "Eventblu"
     )
