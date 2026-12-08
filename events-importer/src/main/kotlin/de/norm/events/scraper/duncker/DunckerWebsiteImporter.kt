@@ -39,5 +39,6 @@ val DUNCKER_LIMITATIONS =
             verified = "2026-10-01"
         ),
         AcceptedLimitation(LimitedAspect.PRICE, "the listing gives a night, a genre string and an hour range, never a figure", verified = "2026-10-27"),
-        AcceptedLimitation(LimitedAspect.DESCRIPTION, "the listing gives a night, a genre string and the DJ, never prose", verified = "2026-10-27")
+        AcceptedLimitation(LimitedAspect.DESCRIPTION, "the listing gives a night, a genre string and the DJ, never prose", verified = "2026-10-27"),
+        AcceptedLimitation(LimitedAspect.TICKET_URL, "the programme links each night's Facebook event and no ticket shop", verified = "2026-12-08")
     )

@@ -40,6 +40,12 @@ class DunckerOverviewPageScraperTest {
     }
 
     @Test
+    fun `stores no row's Facebook event as its ticket link`() {
+        // Every row links its Facebook event, and the page links no ticket shop (#6168).
+        events.mapNotNull { it.ticketUrl }.shouldBeEmpty()
+    }
+
+    @Test
     fun `extracts all fields of a representative party night`() {
         val event = events.first { it.eventDate == LocalDate.of(2026, 7, 3) }
 
@@ -57,7 +63,7 @@ class DunckerOverviewPageScraperTest {
         event.imageUrl shouldBe "https://www.dunckerclub.de/bilder/2026-07-03.jpg"
         // No per-event pages on this single-page site.
         event.sourceUrl shouldBe baseUrl
-        event.ticketUrl shouldBe "https://www.facebook.com/events/2032485484004951"
+        event.ticketUrl shouldBe null
         // The Facebook event id is the stable canonical identity.
         event.sourceId shouldBe "duncker:2032485484004951"
         event.artists shouldContainExactly listOf(ScrapedArtist(name = "WhamPee", role = ArtistRole.DJ))
