@@ -1,0 +1,37 @@
+decision	reason	id	slug	name	flags	sources	events	upcoming	sample
+KEEP	a real promoter, DEAG; reviewed	109	concert-concept	Concert Concept	format	admiralspalast,columbiahalle,festsaal,frannz,heimathafen,hole44,huxleys,kantine_am_berghain,max_schmeling_halle,mikropol,peter_edel,privatclub,tempodrom,ufo_im_velodrom,urban_spree,velodrom,waldbuehne	28	17	2027-10-24 Hole 44: Declan J Donovan
+KEEP	ballet tour producer; reviewed as promoter	337	grand-festival	Grand Festival	format	admiralspalast	11	11	2027-12-19 Admiralspalast: Der Nussknacker - Imperial Ballet & Live Orchestra - Musik: Peter I. Tschaikowsky
+KEEP	the friends' association presents shows at Heimathafen; reviewed	632	freunde-des-heimathafen-neukolln	Freunde des Heimathafen Neukölln	venue-name	heimathafen	8	8	2027-02-21 Heimathafen Neukölln: GOSSIP CITY
+KEEP	Festsaal's booking credited at Bi Nuu and SO36, not its own night	41	festsaal-kreuzberg	Festsaal Kreuzberg	venue-name	binuu,so36	12	6	2027-11-05 Bi Nuu: BSMG
+KEEP	the festival as promoter of its Berghain nights; reviewed	433	ctm-festival	CTM Festival	format	berghain	7	5	2027-01-29 Berghain / Panorama Bar: CTM 2027: Spatial Radiants
+KEEP	the quiz company running its pub quiz; reviewed	240	simply-quiz	Simply Quiz	format	badehaus	25	5	2027-01-27 Badehaus: Pubquiz with Simply Quiz
+KEEP	the label's own name has the plus; reviewed	229	aufnahme-wiedergabe	aufnahme + wiedergabe	separator	cassiopeia,kantine_am_berghain,urban_spree	9	4	2027-05-29 Cassiopeia: Klangstabil + Bakterielle Infektion
+KEEP	Gretchen presents at Huxleys, not its own night	605	gretchen	Gretchen	venue-name	huxleys	3	3	2027-10-05 Huxleys Neue Welt: Leo Middea
+KEEP	AEG Presents is the company name	173	aeg-presents	AEG Presents	format	admiralspalast,badehaus,heimathafen	3	2	2027-07-05 Admiralspalast: Christopher Cross - European Summer Tour 2027
+KEEP	a real promoter; reviewed	116	mawi-concert	MAWI Concert	format	admiralspalast,badehaus,lido,privatclub	8	2	2027-04-19 Admiralspalast: Celebrating Meat Loaf' - The Neverland Express with Andrew Polec
+KEEP	party series, kind party	643	berlin-rap-night	Berlin Rap Night	format	badehaus	1	1	2027-01-29 Badehaus: Berlin Rap Night & Friends
+KEEP	concert promoter at Tempodrom; reviewed	464	euro-klassik	Euro Klassik	date-or-price	tempodrom	2	1	2027-11-28 Tempodrom: Die Nacht der Filmmusik 2027
+KEEP	label presenting its acts at Gretchen	524	gondwana-records	Gondwana Records	format	gretchen	1	1	2027-03-29 Gretchen: Gondwana Records Presents: JACK WYLLIE + PHI-PSONICS
+KEEP	festival credit, kind party	720	jvnup-festival	Jvnup Festival	format	gretchen	1	1	2027-03-07 Gretchen: JENSEITS VON NELKEN UND PRALINEN Festival 2027
+KEEP	books bands at Cassiopeia; reviewed	512	rosa	Rosa	venue-name	cassiopeia	1	1	2027-02-11 Cassiopeia: BSK.
+KEEP	SO36 presents at Hole 44, not its own night	508	so36	SO36	venue-name	hole44	1	1	2027-04-02 Hole 44: Deadline
+KEEP	one credit, Privatclub cumbia party; nothing shows Eventos is not part of the credit's name	112	spanisch-in-berlin-eventos	Spanisch in Berlin - Eventos	separator	privatclub	2	1	2026-12-11 Privatclub: Psychedelic Cumbia Party
+KEEP	books bands at Festsaal; reviewed	499	spirit-festival	Spirit Festival	format	festsaal	1	1	2027-12-18 Festsaal Kreuzberg: Perkele
+KEEP	one boxing credit at Columbiahalle; the second name is unread, so no split; kind unverified	795	troja-boxing-pfb	Troja Boxing / Pfb	separator	columbiahalle	1	1	2027-10-02 Columbiahalle: Catch the Rookies #Vol.10
+RENAME	a person before the company; eventblu.de says Blu.Events; to Eventblu, V334	797	ulkucan-oz-eventblu	Ülkücan Öz - Eventblu	separator	admiralspalast	1	1	2026-12-29 Admiralspalast: Mehmet Yıldız
+KEEP	XFEST presents a tour at Gretchen; one credit, kind unverified	782	x-fest	X Fest	format	gretchen	1	1	2027-01-20 Gretchen: XFEST presents: AUTUMN! — Midnight Club Tour 2027
+KEEP	renamed by V300 already	717	don-t-let-the-label-label-you	Don't Let The Label Label You!	format,long	festsaal	1	0	2026-12-05 Festsaal Kreuzberg: DLTLLY
+KEEP	unbilled-kept by its description; a venue row a person wrote	206	silent-green	silent green	venue-name,unbilled-kept		0	0	
+KEEP	AL.Berlin is the collective's own spelling; reviewed	616	al-berlin	AL.Berlin	url	astra	1	0	2026-12-06 Astra Kulturhaus: SHABJDEED & AL NATHER
+KEEP	a real promoter; reviewed	24	auf-die-gute-tour	Auf die gute Tour	format	astra	1	0	2026-10-09 Astra Kulturhaus: FABIAN RÖMER
+KEEP	the portal's name is its domain; kind media	388	berlinmusiker-de	Berlinmusiker.de	url	so36	1	0	2026-11-27 SO36: Die Wallerts
+KEEP	ballet tour producer; reviewed	331	concert-productions-dresden	Concert Productions Dresden	format	admiralspalast	1	0	2026-12-05 Admiralspalast: Crown Ballet - Schwanensee mit Orchester
+KEEP	the collective writes D@W; reviewed	700	d-w	D@W	url	void_club	1	0	2026-11-21 VOID Club: D@W x RUTA
+KEEP	Renate floor host; spelling recorded in the normalizer	687	else	Else	venue-name	renate	1	0	2026-11-21 Renate: Renate Klubnacht w/ HOUSE OF HIGHLIFE & ELSE X SOUL EXPRESS
+KEEP	collective hosting at Fitzroy and OHM	680	last-resort	Last Resort	venue-name	fitzroy,ohm	2	0	2026-12-03 Fitzroy: Last Resort x Radical Sounds Latin America: Siete Catorce/Viiaan/lloydfears/Orieta Chrem/Popon
+KEEP	party series at SO36	381	pansy-presents	Pansy Presents	format	so36	2	0	2026-11-20 SO36: MX. KOTTI PAGEANT
+KEEP	party series at Metropol, kind party	791	pyramid-party	Pyramid Party	format	metropol	1	0	2026-12-06 Metropol: PYRAMID PARTY - JUPITER
+KEEP	one festival credit, Insel	421	reverberation-festival	Reverberation Festival	format	insel	1	0	2026-09-30 Kulturhaus Insel Berlin: Glue Trip + Mermaid Man + Bhukhurah
+KEEP	the Sahra party series, Badehaus	729	sahra-party	Sahra Party	format	badehaus	1	0	2026-12-05 Badehaus: Sahra PARTY ٣٢
+KEEP	one past credit, Roadrunner's Paradise	490	the-david-watts-foundation	The David Watts Foundation	venue-name	roadrunner	1	0	2026-10-09 Roadrunner's Paradise: BOWIE 10
+KEEP	the queer sports club presents a party at SO36	380	vorspiel-queerer-sportverein-berlin	Vorspiel – Queerer Sportverein Berlin	separator	so36	1	0	2026-10-24 SO36: SWEAT & SPARKLE
