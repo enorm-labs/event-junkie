@@ -111,6 +111,32 @@ class DescriptionMarkupTest {
         }
     }
 
+    // German wrote Metallica's genitive as `_METALLICA_s`, and the page showed the underscore (#6206).
+    @Test
+    fun `moves a short ending glued after an italic span inside it`() {
+        DescriptionMarkup.withGluedSuffixesInside("von _METALLICA_s M72 Welttournee") shouldBe "von _METALLICAs_ M72 Welttournee"
+        DescriptionMarkup.withGluedSuffixesInside("_Epica_s und _Band 2_es.") shouldBe "_Epicas_ und _Band 2es_."
+        DescriptionMarkup.withGluedSuffixesInside("_x_s") shouldBe "_xs_"
+    }
+
+    @Test
+    fun `leaves an underscore that closes no italic span`() {
+        listOf(
+            "die Künstler_innen der Nacht",
+            "_Die_ Künstler_innen",
+            "my_var_ab und snake_case_ab",
+            "_METALLICA_S Tour",
+            "_METALLICA_2 Tour",
+            "_METALLICA_ s Tour",
+            "_abc und _de",
+            "_ METALLICA_s",
+            "_METALLICA _s",
+            "_Foo_bar_",
+            "_a_\ns",
+            "_METALLICA_sehr"
+        ).forEach { DescriptionMarkup.withGluedSuffixesInside(it) shouldBe it }
+    }
+
     @Test
     fun `a null description stays null`() {
         stripMarkupOrNull(null) shouldBe null
