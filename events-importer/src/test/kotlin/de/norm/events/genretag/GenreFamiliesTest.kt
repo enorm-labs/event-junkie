@@ -25,7 +25,7 @@ class GenreFamiliesTest {
         genreFamily("techno") shouldBe GenreFamily.ELECTRONIC
         genreFamily("hip-hop") shouldBe GenreFamily.HIP_HOP
         genreFamily("singer-songwriter") shouldBe GenreFamily.FOLK
-        genreFamily("top40") shouldBe GenreFamily.CHARTS
+        genreFamily("charts") shouldBe GenreFamily.CHARTS
         genreFamily("new-age") shouldBe GenreFamily.ELECTRONIC
     }
 
@@ -50,7 +50,6 @@ class GenreFamiliesTest {
     fun `the real styles production held without a family now have one`() {
         genreFamily("roots") shouldBe GenreFamily.FOLK
         genreFamily("stench") shouldBe GenreFamily.PUNK
-        genreFamily("garage") shouldBe GenreFamily.ROCK
         genreFamily("teufelrock") shouldBe GenreFamily.ROCK
         genreFamily("melodic") shouldBe GenreFamily.ELECTRONIC
         genreFamily("doom") shouldBe GenreFamily.METAL

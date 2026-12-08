@@ -139,7 +139,7 @@ class CassiopeiaOverviewPageScraper(
             doorsTime = doorsTime,
             startTime = startTime,
             eventType = eventType,
-            genre = cassiopeiaGenre(genreSlot),
+            genre = cassiopeiaGenre(genreSlot, title),
             promoters = listOfNotNull(presenterInCredit(genreSlot)),
             imageUrl = imageUrl,
             sourceUrl = eventUrl,
