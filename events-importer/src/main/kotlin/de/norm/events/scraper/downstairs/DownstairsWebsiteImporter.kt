@@ -99,13 +99,23 @@ val DOWNSTAIRS_LIMITATIONS =
         EventSource.DOWNSTAIRS,
         AcceptedLimitation(
             LimitedAspect.PRICE,
-            "a show the club sells through another ticket shop links there, and that shop's page gives only the text, so the night keeps no price",
-            verified = "2026-10-26"
+            "a show another seller sells (rausgegangen, eventim, biletkartina) gives at most that seller's text, so the night keeps no price",
+            verified = "2026-12-08"
         ),
         AcceptedLimitation(
             LimitedAspect.DESCRIPTION,
-            "a show the club sells through rausgegangen redirects there, and that shop bars crawlers and answers 403, so the night has no text, image or doors",
-            verified = "2026-11-22"
+            "a show another seller sells (rausgegangen, eventim, biletkartina) gives at most that seller's text, so the night can have no text",
+            verified = "2026-12-08"
+        ),
+        AcceptedLimitation(
+            LimitedAspect.IMAGE,
+            "a show another seller sells (rausgegangen, eventim, biletkartina) gives at most that seller's text, so the night has no image",
+            verified = "2026-12-08"
+        ),
+        AcceptedLimitation(
+            LimitedAspect.DOORS_TIME,
+            "a show another seller sells (rausgegangen, eventim, biletkartina) gives at most that seller's text, so the night has no doors",
+            verified = "2026-12-08"
         ),
         AcceptedLimitation(LimitedAspect.END_TIME, "the shop gives every performance the same 6 a.m. end", verified = "2026-10-03"),
         AcceptedLimitation(LimitedAspect.ARTISTS, "the club's own nights bill a format, and the comedians appear only in prose", verified = "2026-10-03"),
