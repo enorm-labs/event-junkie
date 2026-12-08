@@ -122,11 +122,11 @@ class DunckerOverviewPageScraper(
             // No per-event pages on this single-page site — the programme page is the source.
             sourceUrl = baseUrl,
             // The Facebook event id is the stable identity; fall back to date + title when absent.
+            // The link itself is no ticket shop, and the page links none (#6168).
             sourceId =
                 fbEventId
                     ?.let { "${EventSource.DUNCKER.sourceIdPrefix}$it" }
                     ?: EventSource.DUNCKER.dateTitleId(eventDate, title),
-            ticketUrl = fbEventUrl,
             artists = listOfNotNull(concertAct?.let { ScrapedArtist(name = it, role = ArtistRole.HEADLINER) }) + parseDjs(cell),
             promoters = parsePromoters(cell)
         )
