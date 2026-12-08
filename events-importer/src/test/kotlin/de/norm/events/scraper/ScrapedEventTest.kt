@@ -56,7 +56,8 @@ class ScrapedEventTest {
             statusNote = "Abgesagt",
             artists = listOf(ScrapedArtist(name = "Listing Act", role = ArtistRole.HEADLINER)),
             promoters = listOf("Listing Promoter"),
-            promoterWebsites = mapOf("Listing Promoter" to "https://promoter.example.org")
+            promoterWebsites = mapOf("Listing Promoter" to "https://promoter.example.org"),
+            promoterLinks = listOf("https://local-promoter.example.org/show")
         )
 
     @Test

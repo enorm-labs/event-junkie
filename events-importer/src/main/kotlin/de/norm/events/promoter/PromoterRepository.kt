@@ -13,6 +13,9 @@ interface PromoterRepository : CoroutineCrudRepository<PromoterEntity, Long> {
     /** Batch-fetches promoters by their slugs. Used by the import pipeline to avoid N+1 queries. */
     fun findBySlugIn(slugs: Collection<String>): Flow<PromoterEntity>
 
+    /** The promoters with a stored website, for naming a credit a venue gives only as a link. */
+    fun findAllByWebsiteUrlIsNotNull(): Flow<PromoterEntity>
+
     /** Finds all promoters with pagination and sorting applied via [pageable]. */
     fun findAllBy(pageable: Pageable): Flow<PromoterEntity>
 

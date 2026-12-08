@@ -93,7 +93,8 @@ class ColumbiaTheaterDetailPageScraper {
             // A relocation notice names the new house: "Das Konzert wurde ins METROPOL verlegt."
             statusNote = statusNotice,
             artists = columbiaTheaterArtists(title, supportRows, eventType),
-            promoters = parseColumbiaTheaterPresenters(content)
+            promoters = parseColumbiaTheaterPresenters(content),
+            promoterLinks = listOfNotNull(parseColumbiaTheaterLocalPromoterLink(document))
         )
     }
 }

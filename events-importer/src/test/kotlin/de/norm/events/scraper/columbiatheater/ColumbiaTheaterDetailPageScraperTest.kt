@@ -94,6 +94,17 @@ class ColumbiaTheaterDetailPageScraperTest {
     }
 
     @Test
+    fun `reads the link of the local promoter button`() {
+        scrape("columbiatheater-detail-concert.html", "20260803-soulfly").shouldNotBeNull().promoterLinks shouldBe listOf("https://trinitymusic.de")
+        scrape("columbiatheater-detail-postponed.html", "20270325-kmfdm").shouldNotBeNull().promoterLinks shouldBe listOf("https://berlinkonzerte.de")
+    }
+
+    @Test
+    fun `reads no promoter link from a page without the button`() {
+        scrape("columbiatheater-detail-sold-out.html", "20270116-dice-actors-live-on-stage").shouldNotBeNull().promoterLinks shouldBe emptyList()
+    }
+
+    @Test
     fun `reads the media presenters from the praesentiert-von credit`() {
         val temples = scrape("columbiatheater-detail-presenters.html", "20261029-temples")
         temples.shouldNotBeNull()
