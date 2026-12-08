@@ -21,6 +21,7 @@ everything below — someone with a WireGuard tunnel open, not someone writing a
 | [ops/HEALTHCHECKS.md](ops/HEALTHCHECKS.md)           | The dead-man's switches: what alerts from outside the cluster, how to wire a node to one, and how to prove it fires |
 | [ops/SECRETS.md](ops/SECRETS.md)                     | The eight cluster secrets: which is encrypted into git, which stay hand-made, and how to recreate each              |
 | [ops/DAILY_COMMANDS.md](ops/DAILY_COMMANDS.md)       | The commands you actually type, with the reasoning stripped out and linked instead                                  |
+| [ops/REMOTE_CONTROL.md](ops/REMOTE_CONTROL.md)       | Driving this machine's Claude Code sessions from another computer, when that one cannot reach the clusters          |
 | [ops/OPENOBSERVE.md](ops/OPENOBSERVE.md)             | Operating the logs, metrics and dashboards — including the trap that silently stops ingestion                       |
 | [ops/EMAIL.md](ops/EMAIL.md)                         | The role mailboxes, and the DNS that lets exactly one machine send as the domain                                    |
 | [ops/COSTS.md](ops/COSTS.md)                         | Every recurring charge, where each number comes from, and which ones are still guesses                              |
