@@ -991,6 +991,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/counters/daily": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Counts with no event per day and kind, latest day first, for the last `days` days */
+        get: operations["daily"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/artists/{id}/musicbrainz-candidates": {
         parameters: {
             query?: never;
@@ -3945,6 +3962,26 @@ export interface components {
              */
             clicks: number;
         };
+        /** @description One count with no event in one day */
+        DailyCountResponse: {
+            /**
+             * Format: date
+             * @description The day, in Berlin.
+             * @example 2026-12-08
+             */
+            day: string;
+            /**
+             * @description What is counted: SEARCH_NO_RESULT, SHARE, ADD_TO_CALENDAR, CALENDAR_SUBSCRIBE or LISTEN_LINK.
+             * @example SHARE
+             */
+            kind: string;
+            /**
+             * Format: int64
+             * @description How often, by visitors in a browser.
+             * @example 7
+             */
+            count: number;
+        };
         /** @description A page of results with pagination metadata */
         PageResponseArtistResponse: {
             /** @description The items on this page */
@@ -6231,6 +6268,32 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ShopClicksResponse"][];
+                };
+            };
+        };
+    };
+    daily: {
+        parameters: {
+            query?: {
+                /**
+                 * @description How many days back, today included: 1 to 90.
+                 * @example 30
+                 */
+                days?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["DailyCountResponse"][];
                 };
             };
         };
