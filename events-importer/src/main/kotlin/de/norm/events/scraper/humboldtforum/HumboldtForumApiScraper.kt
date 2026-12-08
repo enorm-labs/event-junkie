@@ -31,6 +31,8 @@ import java.time.format.DateTimeFormatter
  *   permanent display, and is dropped.
  * - **Every other item gives one row per `acf.times` entry**: `start` is `yyyyMMdd HH:mm`, `end` only `HH:mm`. An end before
  *   the start crosses midnight only before 06:00; a later one is a typing slip and is dropped.
+ * - **A show for children is marked so by its audience**: `Kinder und Familien` as the only target group, or a `Kinder (…)`
+ *   age label ([childrensAudience]). A family film that also targets adults stays unmarked.
  * - The children's series `Bilderbuchkino` and `Geschichtentheater` are named only through `partof`, an id of another item.
  * - **`acf.subline` is the subtitle**, also where [actsOf] reads the bill from it. One that repeats the title is not stored
  *   ([ScrapedEvent.storedSubtitle]).
@@ -108,7 +110,7 @@ class HumboldtForumApiScraper {
             sourceUrl = item.stringOrNull("permalink") ?: return null,
             sourceId = "${EventSource.HUMBOLDT_FORUM.sourceIdPrefix}${item.path("postId").asLong()}",
             artists = actsOf(type, title, subline)
-        ).forChildrenIf(childrensPhrase(title, excerpt, series))
+        ).forChildrenIf(childrensAudience(item) ?: childrensPhrase(title, excerpt, series))
     }
 
     private fun run(
@@ -188,6 +190,17 @@ private fun isParticipationSubline(item: JsonNode): Boolean =
 /** The first type its categories name, in this order; null when none does. */
 internal fun typeOf(categories: List<String>): EventType? = TYPE_ORDER.firstOrNull { (names, _) -> categories.any { it in names } }?.second
 
+/** The audience label that bills the item for children, or null when an adult audience is named or none is. */
+private fun childrensAudience(item: JsonNode): String? {
+    val groups = item.path("targetgroup_details").toList().mapNotNull { it.stringOrNull("text") }
+    return item
+        .path("age_details")
+        .toList()
+        .mapNotNull { it.stringOrNull("text") }
+        .firstOrNull { it.startsWith(CHILDREN_AGE) }
+        ?: groups.singleOrNull()?.takeIf { it == CHILDREN_AND_FAMILIES }
+}
+
 private fun childrensPhrase(
     title: String,
     excerpt: String?,
@@ -211,8 +224,8 @@ private const val DATE_DIGITS = 8
 
 private val NOT_EVENTS = setOf("event-digital", "event-publication", "event-permanent")
 
-/** EVENT_SCOPE.md §3.2: things a visitor takes part in. */
-private val PARTICIPATION = setOf("Führung", "Workshop", "Drop-In", "Fortbildung", "Meetup")
+/** EVENT_SCOPE.md §3.2: things a visitor takes part in, and a `Vorführung`, a craft demonstration in the galleries. */
+private val PARTICIPATION = setOf("Führung", "Workshop", "Drop-In", "Fortbildung", "Meetup", "Vorführung")
 
 /**
  * EVENT_SCOPE.md §3.2: a `World Café` is a table discussion that visitors join, an `Ausstellungsgespräch` a talk in the
@@ -224,11 +237,14 @@ private val TYPE_ORDER =
     listOf(
         setOf("Konzert") to EventType.CONCERT,
         setOf("DJ Set") to EventType.PARTY,
-        setOf("Tanz", "Schauspiel", "Vorführung", "Performance") to EventType.SHOW,
+        setOf("Tanz", "Schauspiel", "Performance") to EventType.SHOW,
         setOf("Film/Video") to EventType.SCREENING,
         setOf("Lesung", "Literatur", "Poetry", "Gespräch", "Diskurs", "Wissenschaft") to EventType.READING,
         setOf("Ausstellung") to EventType.EXHIBITION
     )
+
+private const val CHILDREN_AND_FAMILIES = "Kinder und Familien"
+private const val CHILDREN_AGE = "Kinder ("
 
 private val CHILDRENS_SERIES = setOf("Bilderbuchkino", "Geschichtentheater")
 private val CHILDRENS_TITLE = Regex("""\bBilderbuch\w*""", RegexOption.IGNORE_CASE)

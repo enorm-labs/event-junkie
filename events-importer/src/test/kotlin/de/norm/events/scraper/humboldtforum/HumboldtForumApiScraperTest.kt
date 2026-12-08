@@ -28,7 +28,7 @@ class HumboldtForumApiScraperTest {
 
     @Test
     fun `keeps one row per date of the stage, talk and screening programme and one per exhibition run`() {
-        events shouldHaveSize 69
+        events shouldHaveSize 53
         events.map { it.sourceId }.toSet().size shouldBe events.size
     }
 
@@ -93,12 +93,16 @@ class HumboldtForumApiScraperTest {
 
     @Test
     fun `marks a cancelled date and keeps the others`() {
-        val teaWay = rows(33291)
+        val dates =
+            item(
+                times =
+                    """{"start":"20261201 19:00","status":"BUY"},{"start":"20261202 19:00","status":"CANCELED"},
+                    {"start":"20261203 19:00","status":"BUY"}"""
+            )
 
-        teaWay shouldHaveSize 16
-        teaWay.filter { it.status == EventStatus.CANCELLED.name }.map { it.sourceId } shouldContainExactlyInAnyOrder
-            listOf("humboldt_forum:33291-202611221300", "humboldt_forum:33291-202611221500")
-        teaWay.first().eventType shouldBe EventType.SHOW.name
+        dates shouldHaveSize 3
+        dates.filter { it.status == EventStatus.CANCELLED.name }.map { it.sourceId } shouldContainExactlyInAnyOrder
+            listOf("humboldt_forum:1-202612021900")
     }
 
     @Test
@@ -116,9 +120,9 @@ class HumboldtForumApiScraperTest {
         row("172395-202611251700").free shouldBe true
         talk(subline = "Gespräch mit Gästen", price = "Freier Eintritt").single().free shouldBe true
 
-        val teaWay = row("33291-202610251300")
-        teaWay.free shouldBe false
-        teaWay.priceNote shouldBe "kostenfrei zzgl. Ausstellungsticket"
+        val withTicket = talk(price = "kostenfrei zzgl. Ausstellungsticket").single()
+        withTicket.free shouldBe false
+        withTicket.priceNote shouldBe "kostenfrei zzgl. Ausstellungsticket"
     }
 
     @Test
@@ -209,6 +213,30 @@ class HumboldtForumApiScraperTest {
     }
 
     @Test
+    fun `marks a show billed to children and families alone, or to a children's age, for children`() {
+        rows(40501)
+            .first()
+            .features
+            .single()
+            .phrase shouldBe "Kinder (3-6 Jahre)"
+        rows(35163)
+            .first()
+            .features
+            .single()
+            .phrase shouldBe "Kinder und Familien"
+        item(groups = listOf("Kinder und Familien")).single().isForChildren shouldBe true
+        item(ages = listOf("Kinder (6-12 Jahre)")).single().isForChildren shouldBe true
+    }
+
+    @Test
+    fun `leaves a show billed to adults too, or to teenagers, unmarked`() {
+        rows(126145).map { it.isForChildren }.toSet() shouldBe setOf(false)
+        rows(173490).map { it.isForChildren }.toSet() shouldBe setOf(false)
+        item(groups = listOf("Erwachsene", "Kinder und Familien")).single().isForChildren shouldBe false
+        item(ages = listOf("ab 12 Jahre")).single().isForChildren shouldBe false
+    }
+
+    @Test
     fun `reads a series that has no dates of its own as no event`() {
         rows(31647).shouldBeEmpty()
         rows(33827).shouldBeEmpty()
@@ -222,7 +250,7 @@ class HumboldtForumApiScraperTest {
 
     @Test
     fun `drops tours, workshops and every item filed under one beside a kept category`() {
-        listOf(29663L, 171171L, 107832L, 173510L, 30247L).flatMap(::rows).shouldBeEmpty()
+        listOf(29663L, 171171L, 107832L, 173510L, 30247L, 33291L).flatMap(::rows).shouldBeEmpty()
     }
 
     @Test
@@ -242,7 +270,6 @@ class HumboldtForumApiScraperTest {
         "Wissenschaft, READING",
         "Tanz, SHOW",
         "Schauspiel, SHOW",
-        "Vorführung, SHOW",
         "Performance, SHOW",
         "Film/Video, SCREENING",
         "Ausstellung, EXHIBITION"
@@ -428,6 +455,23 @@ class HumboldtForumApiScraperTest {
         """.trimIndent(),
         SOURCE_URL
     )
+
+    /** One `Schauspiel` item with these target groups and age labels. */
+    private fun item(
+        groups: List<String> = emptyList(),
+        ages: List<String> = emptyList(),
+        times: String = """{"start":"20261201 19:00","status":"BUY"}"""
+    ) = HumboldtForumApiScraper().scrape(
+        """
+        {"events":[{"postId":1,"title":"Ein Stück","type":"event","permalink":"https://www.humboldtforum.org/de/programm/termin/1/",
+          "genre_details":[{"text":"Schauspiel"}],
+          "targetgroup_details":${labels(groups)},"age_details":${labels(ages)},
+          "acf":{"times":[$times]}}]}
+        """.trimIndent(),
+        SOURCE_URL
+    )
+
+    private fun labels(texts: List<String>) = texts.joinToString(",", "[", "]") { "{\"text\":\"$it\"}" }
 
     private companion object {
         const val SOURCE_URL = "https://www.humboldtforum.org/wp-json/humboldt/v1/event/items?lang=de"
