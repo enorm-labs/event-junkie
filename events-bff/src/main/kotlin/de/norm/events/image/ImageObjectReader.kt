@@ -7,9 +7,11 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.future.await
 import org.springframework.stereotype.Component
 import software.amazon.awssdk.core.async.AsyncResponseTransformer
+import software.amazon.awssdk.http.HttpStatusCode
 import software.amazon.awssdk.services.s3.S3AsyncClient
 import software.amazon.awssdk.services.s3.model.GetObjectRequest
 import software.amazon.awssdk.services.s3.model.NoSuchKeyException
+import software.amazon.awssdk.services.s3.model.S3Exception
 
 /**
  * Reads one derivative out of the bucket. Whole bytes rather than a streamed body, safe because a
@@ -37,17 +39,7 @@ class ImageObjectReader(
         val s3 = client ?: return ImageObject.Unavailable
 
         return try {
-            val response =
-                s3
-                    .getObject(
-                        GetObjectRequest
-                            .builder()
-                            .bucket(properties.storage.bucket)
-                            .key(storageKey)
-                            .build(),
-                        AsyncResponseTransformer.toBytes()
-                    ).await()
-            ImageObject.Found(response.asByteArray())
+            ImageObject.Found(retryingRefusalOnce(s3, storageKey))
         } catch (e: CancellationException) {
             // The visitor went away mid-read, which is no fault of the store. Caught below it became
             // an `unavailable` outcome and a false ej-image-store-unreachable (#1807).
@@ -75,6 +67,42 @@ class ImageObjectReader(
             ImageObject.Unavailable
         }
     }
+
+    /**
+     * [get], and once more after a 403. The bucket has no policy, so a 403 is the store briefly
+     * refusing a signed request, and the SDK does not retry it (#6174). Any other failure, a
+     * `NoSuchKey` among them, is thrown as it came.
+     */
+    private suspend fun retryingRefusalOnce(
+        s3: S3AsyncClient,
+        storageKey: String
+    ): ByteArray =
+        try {
+            get(s3, storageKey)
+        } catch (e: S3Exception) {
+            if (e.statusCode() != HttpStatusCode.FORBIDDEN) throw e
+            logger.at(Level.WARN) {
+                message = "Object store refused the read, retrying once"
+                cause = e
+                payload = mapOf(LogContextConfiguration.STORAGE_KEY to storageKey)
+            }
+            get(s3, storageKey)
+        }
+
+    private suspend fun get(
+        s3: S3AsyncClient,
+        storageKey: String
+    ): ByteArray =
+        s3
+            .getObject(
+                GetObjectRequest
+                    .builder()
+                    .bucket(properties.storage.bucket)
+                    .key(storageKey)
+                    .build(),
+                AsyncResponseTransformer.toBytes()
+            ).await()
+            .asByteArray()
 }
 
 /**
