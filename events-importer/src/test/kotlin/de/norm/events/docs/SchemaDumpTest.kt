@@ -10,7 +10,7 @@ import org.testcontainers.postgresql.PostgreSQLContainer
 import java.io.File
 
 /**
- * `docs/architecture/schema.sql` is the schema a fresh database has after every migration (#2477): `events` and `accounts`.
+ * `docs/architecture/schema.sql` is the schema a fresh database has after every migration (#2477): `events`, `accounts` and `counters`.
  *
  * It gives the one-file view a Flyway baseline would give, without changing how a cluster migrates (ADR-005 § Baseline).
  * A plain container and Flyway, not a Spring context, so the test adds no cached context.
@@ -55,6 +55,8 @@ class SchemaDumpTest {
                     "--schema=$EVENTS_SCHEMA",
                     // The visitor accounts live in a schema of their own (V193, ADR-053).
                     "--schema=accounts",
+                    // The aggregate counts the BFF writes (V335, #482).
+                    "--schema=counters",
                     "--extension=*",
                     "--exclude-table=$EVENTS_SCHEMA.flyway_schema_history",
                     "--no-owner",

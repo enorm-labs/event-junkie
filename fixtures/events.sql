@@ -402,3 +402,15 @@ UPDATE events.event SET featured_until = now() + INTERVAL '14 days' WHERE source
 -- and any value stands in for that here.
 UPDATE events.event SET content_hash = 'fixture', content_changed_at = now() - INTERVAL '2 days'
 WHERE source_id LIKE 'fixture-%' OR source_id LIKE 'dast-%';
+
+-- Aggregate counts (#482): a view and a ticket click on one event, a search with no result, and the month's shop total.
+-- `ON CONFLICT`: a suite loads this file more than once into one database, and these keys hold no event id.
+INSERT INTO counters.event_daily (event_id, day, kind, shop_host, n)
+SELECT e.id, timezone('Europe/Berlin', now())::date, k.kind, k.host, k.n
+FROM events.event e,
+     (VALUES ('VIEW', '', 12), ('TICKET_CLICK', 'eventim.de', 3)) AS k(kind, host, n)
+WHERE e.source_id = 'fixture-translated'
+ON CONFLICT DO NOTHING;
+INSERT INTO counters.daily (day, kind, n) VALUES (timezone('Europe/Berlin', now())::date, 'SEARCH_NO_RESULT', 2) ON CONFLICT DO NOTHING;
+INSERT INTO counters.shop_monthly (month, shop_host, n)
+VALUES (date_trunc('month', timezone('Europe/Berlin', now()))::date, 'eventim.de', 3) ON CONFLICT DO NOTHING;

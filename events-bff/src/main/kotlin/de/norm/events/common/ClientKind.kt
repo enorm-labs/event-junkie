@@ -1,4 +1,4 @@
-package de.norm.events
+package de.norm.events.common
 
 /**
  * The kind of client behind a `User-Agent`, for the access line (#4783): `browser`, `none`, or the agent's own name
@@ -8,7 +8,7 @@ package de.norm.events
  * values few on a line that fires per request.
  */
 object ClientKind {
-    private const val BROWSER = "browser"
+    const val BROWSER = "browser"
     const val NONE = "none"
     private const val MAX_LENGTH = 40
 

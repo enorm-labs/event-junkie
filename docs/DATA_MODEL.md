@@ -13,7 +13,9 @@ source cost one 304. It also holds the licence status that decides whether an ev
 **Everything lives in the `events` schema, never `public`.** The name comes from the `EVENTS_SCHEMA` constant in
 `events-core`, not from a YAML property. See [ADR-004](adr/ADR-004_DEDICATED_DATABASE_SCHEMA.md) and
 [.github/instructions/architecture.instructions.md](../.github/instructions/architecture.instructions.md). Migrations
-are owned by the importer ([ADR-005](adr/ADR-005_MIGRATIONS_OWNED_BY_IMPORTER.md)).
+are owned by the importer ([ADR-005](adr/ADR-005_MIGRATIONS_OWNED_BY_IMPORTER.md)). Two more schemas hold what the BFF
+writes: `accounts`, the visitor accounts ([ADR-053](adr/ADR-053_VISITORS_SIGN_IN_BY_EMAIL_LINK_IN_THE_BFF.md)), and
+`counters`, the aggregate views and clicks (#482). This document describes `events` only.
 
 ## Class Diagram
 

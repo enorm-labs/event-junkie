@@ -11,6 +11,7 @@ flowchart TD
     account["account"]
     artist["artist"]
     common["common «open»"]
+    counter["counter"]
     event["event"]
     feed["feed"]
     festival["festival"]
@@ -35,8 +36,10 @@ flowchart TD
     account --> push
     artist --> common
     artist --> image
+    counter --> common
     event --> artist
     event --> common
+    event --> counter
     event --> festival
     event --> genretag
     event --> image
@@ -55,6 +58,7 @@ flowchart TD
     promoter --> image
     search --> artist
     search --> common
+    search --> counter
     search --> event
     search --> promoter
     search --> venue

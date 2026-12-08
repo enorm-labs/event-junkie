@@ -150,8 +150,8 @@ both header and footer, `hreflang`, `og:locale` and structured data.
 ### 7.1 What actually applies
 
 A German controller running a public site with optional accounts, and no analytics, no advertising and no third-party
-embeds. The processing that exists is server logs (Art. 6 (1) (f)), three `localStorage` keys for settings the visitor
-chose, and publicly announced event data (§7.3). A visitor who opens the sign-in page adds a cookie, and one who signs in adds an account
+embeds. The processing that exists is server logs (Art. 6 (1) (f)), aggregate counts with no visitor in them (§7.3a),
+three `localStorage` keys for settings the visitor chose, and publicly announced event data (§7.3). A visitor who opens the sign-in page adds a cookie, and one who signs in adds an account
 (Art. 6 (1) (b)) and a second cookie (§7.4). The account is optional, and nothing on the site needs one.
 
 **The account's deletion route is the account page** (#3887). The visitor deletes the account there, and the deletion
@@ -173,7 +173,7 @@ without a list, so a test enforces it. `views/legal/__tests__/legalViews.spec.ts
 language separately**, because a section missing from one version is invisible from the other.
 
 The notice deliberately does **not** describe processing that does not happen: no cookie table, no consent withdrawal,
-no analytics section. A notice describing imaginary processing is as inaccurate as one omitting real processing, and
+no analytics section. The aggregate counts are a paragraph of §2 in the notice, because they are not analytics (§7.3a). A notice describing imaginary processing is as inaccurate as one omitting real processing, and
 generators produce exactly that (§7.8).
 
 **The checklist is Art. 13, and most personal data here is Art. 14.** Art. 13 governs data collected from the person
@@ -263,6 +263,26 @@ signed-in account can report (#5604). The operator can withdraw it from an accou
 `accounts.report` holds one row per account and page. A row holds the kind of page, the ticked problems, an optional note of at most 500 characters, and two dates. The operator reads the reports through the importer's admin API. The site shows them only to their holder, on the account page (#5308), and no processor receives them. Resolving a report deletes it and leaves the reporter a note under the bell with the outcome and the optional reply. A report that nobody resolves is deleted 60 days
 after its last change. The basis is Art. 6 (1) (f): the interest in correct listings, which the reporter shares. The note
 is free text, so the form asks only about the page.
+
+**The BFF counts views and outbound clicks per event, and searches with no result, with no visitor in them** (#482).
+The counts answer two questions: which events people want, and whether a ticket shop's affiliate programme pays (#480).
+
+- **What is stored:** `counters.event_daily` holds one number per event, day and kind. A ticket or source click also
+  holds the shop's host, for example `eventim.de`. `counters.daily` holds the searches with no result per day, without
+  the term. `counters.shop_monthly` holds the clicks per host and month, with no event.
+- **What is not stored:** no IP address, no `User-Agent`, no cookie, no session, no account and no search term.
+  `CountersTest` checks the columns of the schema and the log line. So two counts cannot be traced to one person.
+- **How a click arrives:** the page sends `POST /api/events/{slug}/outbound?link=TICKET` as a beacon. The link itself
+  goes straight to the shop. The BFF reads the host from the stored link, never from the request.
+- **Crawlers do not count.** The BFF reads the `User-Agent` once, in memory, and counts only a browser (`ClientKind`).
+- **The access log shows the beacon** like any request, under the log data row below. Its query string holds only the
+  link's kind.
+- **Retention:** the BFF deletes the daily rows after 90 days, at 04:40 every day. The monthly totals per host stay,
+  because they name no event and no person.
+
+The counts are not personal data, so the categories in the table below do not change. They are still processing that
+reads a request, so §2 of the notice describes them, with Art. 6 (1) (f) as the basis. If a count ever needs to know
+that two views came from one person, this paragraph is wrong. Then it is analytics, and it must be decided again.
 
 **MusicBrainz is a source, not a processor, and this is where that is decided so it is not asked again** (ADR-031,
 [#1567](https://github.com/enorm-labs/event-junkie/issues/1567)). On a scheduled tick the importer sends every billed

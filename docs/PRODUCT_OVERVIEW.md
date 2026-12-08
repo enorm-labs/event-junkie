@@ -164,6 +164,7 @@ the first column. It fails in two cases:
 | `/api/events`                          | Event search with the full filter set, paged and sorted                                                 |
 | `/api/events/{slug}`                   | One event                                                                                               |
 | `/api/events/{slug}/related`           | Upcoming events like this one                                                                           |
+| `/api/events/{slug}/outbound`          | A click on the ticket or source link, counted with no visitor in it (#482)                              |
 | `/api/events/today`                    | Today's events                                                                                          |
 | `/api/events/calendar`                 | Events in a date range, for the calendar and the map                                                    |
 | `/api/events/feed`                     | The RSS feed behind `/feed.xml`                                                                         |

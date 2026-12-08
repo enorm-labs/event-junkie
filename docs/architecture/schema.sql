@@ -8,6 +8,12 @@
 CREATE SCHEMA accounts;
 
 --
+-- Name: counters; Type: SCHEMA; Schema: -; Owner: -
+--
+
+CREATE SCHEMA counters;
+
+--
 -- Name: events; Type: SCHEMA; Schema: -; Owner: -
 --
 
@@ -470,6 +476,44 @@ CREATE TABLE accounts.sign_up (
     open boolean DEFAULT true NOT NULL,
     changed_at timestamp with time zone DEFAULT now() NOT NULL,
     CONSTRAINT sign_up_id_check CHECK (id)
+);
+
+--
+-- Name: daily; Type: TABLE; Schema: counters; Owner: -
+--
+
+CREATE TABLE counters.daily (
+    day date NOT NULL,
+    kind text NOT NULL,
+    n bigint NOT NULL,
+    CONSTRAINT daily_kind_check CHECK ((kind = 'SEARCH_NO_RESULT'::text)),
+    CONSTRAINT daily_n_check CHECK ((n > 0))
+);
+
+--
+-- Name: event_daily; Type: TABLE; Schema: counters; Owner: -
+--
+
+CREATE TABLE counters.event_daily (
+    event_id bigint NOT NULL,
+    day date NOT NULL,
+    kind text NOT NULL,
+    shop_host text DEFAULT ''::text NOT NULL,
+    n bigint NOT NULL,
+    CONSTRAINT event_daily_kind_check CHECK ((kind = ANY (ARRAY['VIEW'::text, 'TICKET_CLICK'::text, 'SOURCE_CLICK'::text]))),
+    CONSTRAINT event_daily_n_check CHECK ((n > 0))
+);
+
+--
+-- Name: shop_monthly; Type: TABLE; Schema: counters; Owner: -
+--
+
+CREATE TABLE counters.shop_monthly (
+    month date NOT NULL,
+    shop_host text NOT NULL,
+    n bigint NOT NULL,
+    CONSTRAINT shop_monthly_month_check CHECK ((EXTRACT(day FROM month) = (1)::numeric)),
+    CONSTRAINT shop_monthly_n_check CHECK ((n > 0))
 );
 
 --
@@ -1294,6 +1338,27 @@ ALTER TABLE ONLY accounts.sign_up
     ADD CONSTRAINT sign_up_pkey PRIMARY KEY (id);
 
 --
+-- Name: daily daily_pkey; Type: CONSTRAINT; Schema: counters; Owner: -
+--
+
+ALTER TABLE ONLY counters.daily
+    ADD CONSTRAINT daily_pkey PRIMARY KEY (day, kind);
+
+--
+-- Name: event_daily event_daily_pkey; Type: CONSTRAINT; Schema: counters; Owner: -
+--
+
+ALTER TABLE ONLY counters.event_daily
+    ADD CONSTRAINT event_daily_pkey PRIMARY KEY (event_id, day, kind, shop_host);
+
+--
+-- Name: shop_monthly shop_monthly_pkey; Type: CONSTRAINT; Schema: counters; Owner: -
+--
+
+ALTER TABLE ONLY counters.shop_monthly
+    ADD CONSTRAINT shop_monthly_pkey PRIMARY KEY (month, shop_host);
+
+--
 -- Name: artist_musicbrainz_rejection artist_musicbrainz_rejection_pkey; Type: CONSTRAINT; Schema: events; Owner: -
 --
 
@@ -1736,6 +1801,12 @@ CREATE INDEX session_account_idx ON accounts.session USING btree (account_id);
 --
 
 CREATE INDEX session_expires_idx ON accounts.session USING btree (expires_at);
+
+--
+-- Name: event_daily_day_idx; Type: INDEX; Schema: counters; Owner: -
+--
+
+CREATE INDEX event_daily_day_idx ON counters.event_daily USING btree (day);
 
 --
 -- Name: artist_discogs_unchecked_idx; Type: INDEX; Schema: events; Owner: -

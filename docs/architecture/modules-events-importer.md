@@ -12,6 +12,7 @@ flowchart TD
     ai["ai"]
     artist["artist"]
     common["common «open»"]
+    counter["counter"]
     dataquality["dataquality"]
     discogs["discogs"]
     enrichment["enrichment"]
@@ -35,6 +36,7 @@ flowchart TD
     account --> common
     artist --> common
     artist --> slug
+    counter --> common
     dataquality --> ai
     dataquality --> common
     dataquality --> event
