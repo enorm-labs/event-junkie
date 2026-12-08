@@ -145,7 +145,7 @@ class HeimathafenApiScraper(
                 priceNote = priceNote,
                 genre = genre,
                 artists = castActs(acf.path("event_cast").asString(""), title) ?: buildArtistsForEventType(title, subtitle, eventType, plainDescription),
-                promoters = parsePromoters(acf.path("event_organiser").asString(""))
+                promoters = htmlToText(acf.path("event_organiser").asString(""))?.let(::organiserPromoters).orEmpty()
             )
 
         return acf
@@ -254,41 +254,6 @@ class HeimathafenApiScraper(
             note.takeIf { entries.size > 1 || FEE_NOTE.containsMatchIn(it) }
         )
     }
-
-    /**
-     * The promoters named by the ACF `event_organiser` blurb, or none. Only the unambiguous
-     * `"Eine Veranstaltung von <name>"` phrasing is read. The field is free prose whose other
-     * shapes name no promoter: `"Eine Veranstaltung des Heimathafen Neukölln in Kooperation mit …"`
-     * credits the venue, `"Heimathafen Neukölln mit Sophia Keßen und Margret Schütz"` names
-     * *performers*, some entries are only a sponsor logo. Guessing would mint performers and
-     * partners as promoters, so they are skipped.
-     *
-     * A `von` credit can go on `in Kooperation mit` or `in Zusammenarbeit mit` its partners (#5672).
-     * Each partner is a promoter too, split on `, ` and ` und `, less its article. The venue itself
-     * is no promoter of its own night, so a partner that names it is dropped.
-     */
-    private fun parsePromoters(organiserHtml: String): List<String> {
-        val text = htmlToText(organiserHtml) ?: return emptyList()
-        val credit =
-            ORGANISER_INTRO
-                .find(text)
-                ?.let { text.substring(it.range.last + 1) }
-                ?.substringBefore('/')
-                ?: return emptyList()
-        val parts = credit.split(COOPERATION, limit = 2)
-        val partners = parts.getOrNull(1)?.split(PARTNER_SEPARATOR).orEmpty()
-        return (listOf(parts.first()) + partners)
-            .mapNotNull(::cleanPromoterPart)
-            .filterNot { VENUE_SELF.matches(it) }
-            .distinct()
-    }
-
-    private fun cleanPromoterPart(part: String): String? =
-        part
-            .trim()
-            .replace(LEADING_ARTICLE, "")
-            .trimEnd(',', '.', '&', ' ')
-            .blankToNull()
 
     /**
      * The genres among the venue's `events_tag-*` slugs, which `class_list` inlines beside the
@@ -463,21 +428,6 @@ class HeimathafenApiScraper(
 
         /** A cast naming one act corroborates nothing the title does not already say. */
         const val MIN_CAST_ACTS = 2
-
-        /** The one organiser phrasing that unambiguously names a promoter. */
-        val ORGANISER_INTRO = Regex("""^\s*eine\s+veranstaltung\s+von\s+""", RegexOption.IGNORE_CASE)
-
-        /** Joins a `von` credit to its partners: `Altneuland Press in Kooperation mit der Heinrich-Böll-Stiftung`. */
-        val COOPERATION = Regex("""\s+in\s+(?:kooperation|zusammenarbeit)\s+mit\s+""", RegexOption.IGNORE_CASE)
-
-        /** Separates the partners after [COOPERATION]: `Literatur LIVE, dem Heimathafen Neukölln und der Thalia Buchhandlung`. */
-        val PARTNER_SEPARATOR = Regex(""",\s+|\s+und\s+""")
-
-        /** Lower case only: a capital `Der` starts a name. */
-        val LEADING_ARTICLE = Regex("""^(?:der|dem|den|des)\s+""")
-
-        /** The venue named as its own partner. */
-        val VENUE_SELF = Regex("""heimathafen(?:\s+neuk(?:ö|oe)lln)?""", RegexOption.IGNORE_CASE)
 
         /** Maps a `performance_status` onto an [EventStatus] name, defaulting to `SCHEDULED`. */
         fun mapPerformanceStatus(status: String): String = STATUS_TYPES[status] ?: EventStatus.SCHEDULED.name
