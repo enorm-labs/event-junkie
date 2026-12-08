@@ -118,15 +118,35 @@ class CountersTest : BaseControllerTest() {
             search("zzqqx&past=true", CRAWLER)
             counters.flush()
 
-            databaseClient
-                .sql("SELECT day, kind, n FROM counters.daily")
-                .map {
-                    row,
-                    _
-                    ->
-                    Triple(row.get("day", LocalDate::class.java)!!, row.get("kind", String::class.java)!!, row.get("n", Long::class.javaObjectType)!!)
-                }.flow()
-                .toList() shouldContainExactly listOf(Triple(today, "SEARCH_NO_RESULT", 1L))
+            dailyRows() shouldContainExactly listOf(Triple(today, "SEARCH_NO_RESULT", 1L))
+        }
+
+    @Test
+    fun `a feature beacon counts once per use, a crawler's not at all`(): Unit =
+        runBlocking {
+            repeat(2) { feature("SHARE", BROWSER).expectStatus().isNoContent }
+            feature("LISTEN_LINK", BROWSER).expectStatus().isNoContent
+            feature("SHARE", CRAWLER).expectStatus().isNoContent
+            counters.flush()
+
+            dailyRows() shouldContainExactlyInAnyOrder listOf(Triple(today, "SHARE", 2L), Triple(today, "LISTEN_LINK", 1L))
+        }
+
+    @Test
+    fun `the beacon takes only the four features, so it cannot fake an empty search`(): Unit =
+        runBlocking {
+            feature("SEARCH_NO_RESULT", BROWSER).expectStatus().isBadRequest
+            feature("MAP", BROWSER).expectStatus().isBadRequest
+            webTestClient
+                .post()
+                .uri("/counters/features?feature=SHARE&q=term")
+                .header("User-Agent", BROWSER)
+                .exchange()
+                .expectStatus()
+                .isBadRequest
+            counters.flush()
+
+            dailyRows().shouldBeEmpty()
         }
 
     @Test
@@ -252,6 +272,26 @@ class CountersTest : BaseControllerTest() {
         .exchange()
         .expectStatus()
         .isOk
+
+    private fun feature(
+        name: String,
+        userAgent: String
+    ) = webTestClient
+        .post()
+        .uri("/counters/features?feature=$name")
+        .header("User-Agent", userAgent)
+        .exchange()
+
+    private suspend fun dailyRows() =
+        databaseClient
+            .sql("SELECT day, kind, n FROM counters.daily")
+            .map {
+                row,
+                _
+                ->
+                Triple(row.get("day", LocalDate::class.java)!!, row.get("kind", String::class.java)!!, row.get("n", Long::class.javaObjectType)!!)
+            }.flow()
+            .toList()
 
     private suspend fun eventRows(): List<Row> =
         databaseClient

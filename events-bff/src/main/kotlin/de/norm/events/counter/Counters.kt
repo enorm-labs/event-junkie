@@ -17,11 +17,21 @@ private val logger = KotlinLogging.logger {}
 /** What a count on an event counts. The names are V335's CHECK. */
 enum class EventCount { VIEW, TICKET_CLICK, SOURCE_CLICK }
 
-/** What a count with no event counts. The names are V335's CHECK. */
-enum class SiteCount { SEARCH_NO_RESULT }
+/** What a count with no event counts. The names are V337's CHECK. */
+enum class SiteCount { SEARCH_NO_RESULT, SHARE, ADD_TO_CALENDAR, CALENDAR_SUBSCRIBE, LISTEN_LINK }
+
+/** A feature the site reports in use (#6196): only what never reaches the request log. */
+enum class Feature(
+    val count: SiteCount
+) {
+    SHARE(SiteCount.SHARE),
+    ADD_TO_CALENDAR(SiteCount.ADD_TO_CALENDAR),
+    CALENDAR_SUBSCRIBE(SiteCount.CALENDAR_SUBSCRIBE),
+    LISTEN_LINK(SiteCount.LISTEN_LINK)
+}
 
 /**
- * Sums the counts of this replica in memory and adds them to `counters` once a minute (#482), so a view costs no write.
+ * Sums the counts of this replica in memory and adds them to `counters` once a minute (#482, #6196), so a view costs no write.
  *
  * Only a browser counts ([ClientKind]): a crawler would rank what it crawls. Nothing about the visitor is kept, not
  * even here: a key is an event, a day, a kind and a host. A replica that stops loses at most the last minute.
@@ -53,9 +63,12 @@ class Counters(
         if (counts(userAgent)) add(EventKey(eventId, today(), kind, host))
     }
 
-    fun searchWithoutResult(userAgent: String?) {
-        if (counts(userAgent)) site.computeIfAbsent(SiteKey(today(), SiteCount.SEARCH_NO_RESULT)) { LongAdder() }.increment()
-    }
+    fun searchWithoutResult(userAgent: String?) = addSite(SiteCount.SEARCH_NO_RESULT, userAgent)
+
+    fun feature(
+        feature: Feature,
+        userAgent: String?
+    ) = addSite(feature.count, userAgent)
 
     // A failed write is logged and the job runs again; `rethrowIfCancelled` keeps a cancellation a cancellation.
     @Suppress("TooGenericExceptionCaught", "SuspendFunSwallowedCancellation")
@@ -76,6 +89,13 @@ class Counters(
     }
 
     private fun add(key: EventKey) = events.computeIfAbsent(key) { LongAdder() }.increment()
+
+    private fun addSite(
+        kind: SiteCount,
+        userAgent: String?
+    ) {
+        if (counts(userAgent)) site.computeIfAbsent(SiteKey(today(), kind)) { LongAdder() }.increment()
+    }
 
     private fun today(): LocalDate = LocalDate.now(clock.withZone(BERLIN))
 

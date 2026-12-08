@@ -13,6 +13,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
+import { countFeature } from '@/lib/outbound'
 import { canShareNatively, copyLink, shareLink, type ShareOutcome } from '@/lib/share'
 
 const props = defineProps<{ title?: string | null; url: string }>()
@@ -31,10 +32,12 @@ function announce(outcome: ShareOutcome): void {
 }
 
 async function share(): Promise<void> {
+  countFeature('SHARE')
   announce(await shareLink({ title: props.title ?? undefined, url: props.url }))
 }
 
 async function copy(): Promise<void> {
+  countFeature('SHARE')
   announce(await copyLink(props.url))
 }
 </script>

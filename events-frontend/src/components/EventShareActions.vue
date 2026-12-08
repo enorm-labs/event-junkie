@@ -18,6 +18,7 @@ import {
   type CalendarTexts,
 } from '@/lib/addToCalendar'
 import { isPastEvent } from '@/lib/format'
+import { countFeature } from '@/lib/outbound'
 import { canonicalUrl } from '@/lib/seo'
 import type { Locale } from '@/i18n/locales'
 
@@ -57,6 +58,7 @@ const googleUrl = computed(() =>
 function downloadIcs(): void {
   const entry = calendarEntry.value
   if (!entry) return
+  countFeature('ADD_TO_CALENDAR')
   const blob = new Blob([toIcs(entry)], { type: 'text/calendar;charset=utf-8' })
   const href = URL.createObjectURL(blob)
   const anchor = document.createElement('a')
@@ -79,7 +81,7 @@ function downloadIcs(): void {
             <CalendarPlus aria-hidden="true" />
             {{ t('events.detail.share.ics') }}
           </DropdownMenuItem>
-          <DropdownMenuItem v-if="googleUrl" as-child>
+          <DropdownMenuItem v-if="googleUrl" as-child @select="countFeature('ADD_TO_CALENDAR')">
             <a :href="googleUrl" rel="noopener noreferrer" target="_blank">
               <ExternalLink aria-hidden="true" />
               {{ t('events.detail.share.google') }}

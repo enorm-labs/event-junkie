@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { mount } from '@vue/test-utils'
 import ListenLinks from '@/components/ListenLinks.vue'
@@ -28,6 +28,19 @@ describe('ListenLinks', () => {
     expect(links[0]!.attributes('aria-label')).toBe('Listen to Mock Artist on Bandcamp')
     expect(links[0]!.attributes('rel')).toBe('noopener noreferrer')
   })
+
+  it('counts a click as one listen link, and the link stays plain (#6196)', async () => {
+    const sendBeacon = vi.fn<(url: string) => boolean>(() => true)
+    vi.stubGlobal('navigator', { sendBeacon })
+    const link = mount(ListenLinks, { props: { artist } }).find('a')
+
+    await link.trigger('click')
+
+    expect(sendBeacon).toHaveBeenCalledExactlyOnceWith('/api/counters/features?feature=LISTEN_LINK')
+    expect(link.attributes('href')).toBe('https://mock-artist.bandcamp.com/')
+  })
+
+  afterEach(() => vi.unstubAllGlobals())
 
   const everywhere = {
     ...artist,

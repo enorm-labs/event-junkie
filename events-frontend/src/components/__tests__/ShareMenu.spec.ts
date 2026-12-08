@@ -62,6 +62,16 @@ describe('ShareMenu', () => {
     expect(lastStatus(wrapper)).toEqual(['Link copied.'])
   })
 
+  it('counts a copy as one share, with no beacon of the link (#6196)', async () => {
+    const sendBeacon = vi.fn<(url: string) => boolean>(() => true)
+    const writeText = vi.fn<(text: string) => Promise<void>>().mockResolvedValue(undefined)
+    vi.stubGlobal('navigator', { clipboard: { writeText }, sendBeacon })
+
+    await item(mountMenu(), 'Copy link').trigger('click')
+
+    expect(sendBeacon).toHaveBeenCalledExactlyOnceWith('/api/counters/features?feature=SHARE')
+  })
+
   it('shows the link when it cannot copy it', async () => {
     vi.stubGlobal('navigator', {})
     const wrapper = mountMenu()

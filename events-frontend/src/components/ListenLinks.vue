@@ -4,6 +4,7 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { ArtistSummary } from '@/api/types'
+import { countFeature } from '@/lib/outbound'
 
 // `label` names the act before its links, where one row lists the links of several acts (#5745).
 const props = defineProps<{
@@ -41,6 +42,8 @@ const links = computed(() => {
       class="text-muted-foreground underline underline-offset-2 hover:text-primary"
       rel="noopener noreferrer"
       target="_blank"
+      @click="countFeature('LISTEN_LINK')"
+      @auxclick="countFeature('LISTEN_LINK')"
     >
       {{ link.service }}
     </a>

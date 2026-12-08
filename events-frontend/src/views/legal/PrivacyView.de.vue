@@ -107,13 +107,15 @@ const { t } = useI18n()
       <h3>Zählungen ohne Bezug zu dir</h3>
       <p>
         Event Junkie zählt, wie oft eine Veranstaltung aufgerufen wird, wie oft ihr Ticket-Link oder
-        der Link zur Seite der Veranstaltung geklickt wird und wie oft eine Suche nichts findet.
-        Gespeichert wird je Veranstaltung, Tag und Art nur eine Zahl, bei einem Klick dazu der Name
-        des Ticket-Shops, etwa eventim.de. Für einen Klick sendet dein Browser eine kurze Meldung an
-        Event Junkie. Der Link selbst führt unverändert direkt zum Shop. Gespeichert werden weder
-        deine IP-Adresse noch dein Browser, ein Cookie, ein Konto oder dein Suchbegriff. Zwei
-        Aufrufe lassen sich deshalb nicht derselben Person zuordnen. Anfragen von Suchmaschinen und
-        anderen Crawlern zählen nicht.
+        der Link zur Seite der Veranstaltung geklickt wird und wie oft eine Suche nichts findet. Je
+        Tag zählt es außerdem, wie oft jemand eine Seite teilt, eine Veranstaltung in einen Kalender
+        einträgt, den Kalender abonniert oder einen Link zum Anhören einer Band öffnet. Gespeichert
+        wird je Veranstaltung, Tag und Art nur eine Zahl, bei einem Klick dazu der Name des
+        Ticket-Shops, etwa eventim.de. Für einen Klick sendet dein Browser eine kurze Meldung an
+        Event Junkie, die nur die Art der Nutzung nennt. Der Link selbst führt unverändert direkt
+        zum Shop. Gespeichert werden weder deine IP-Adresse noch dein Browser, ein Cookie, ein Konto
+        oder dein Suchbegriff. Zwei Aufrufe lassen sich deshalb nicht derselben Person zuordnen.
+        Anfragen von Suchmaschinen und anderen Crawlern zählen nicht.
       </p>
       <p>
         <strong>Zweck:</strong> zu erkennen, welche Veranstaltungen und welche Ticket-Shops gefragt
