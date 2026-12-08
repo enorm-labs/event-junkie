@@ -211,6 +211,13 @@ internal val GENRE_SYNONYMS: Map<String, String> =
         "ndw" to "NDW",
         "neuedeutschewelle" to "NDW",
         "neuedeutschehrte" to "Neue Deutsche Härte",
+        "ndh" to "Neue Deutsche Härte",
+        // One-off chart-party compounds: Quasimodo's "Alltime Favorites", VOID's "Anime & Cartoon Hits", Cassiopeia's "Movie Anthems".
+        "alltimefavorites" to "Charts",
+        "cartoonhits" to "Charts",
+        "movieanthems" to "Charts",
+        // Schokoladen's "alt-indie".
+        "altindie" to "Indie",
         // Tango
         "tango" to "Tango",
         // South West Asian and North African, as Badehaus bills a night "Swana FLINTA Edition"; the family map places it already.
@@ -270,7 +277,7 @@ internal val GENRE_SYNONYMS: Map<String, String> =
         "lofi" to "Lofi",
         "powerpop" to "Power-Pop",
         "streetpunk" to "Streetpunk",
-        "top40" to "Top40",
+        "top40" to "Charts",
         // Whole-token, so the `music` veto below keeps this one.
         "brazilianmusic" to "Brazilian Music",
         // Wild at Heart's "50`s Psycho"; [lookupKey] drops the backtick.
@@ -595,7 +602,15 @@ private val NON_GENRE_TOKENS: Set<String> =
         // "Post-HC/Robocore/Stoner/Doppelcore/Math" (event 17090).
         "postnoir",
         "robocore",
-        "doppelcore"
+        "doppelcore",
+        // Cassiopeia's Fandom Night puts the stars it plays in the genre field: "Lady Gaga, Pitbull & Ariana Grande".
+        "ladygaga",
+        "pitbull",
+        "arianagrande",
+        // A place (Schokoladen's "punkrock, Potsdam"), a line-up format and a mood (Liquidrom's "Mixed Chill").
+        "potsdam",
+        "pianotrio",
+        "mixedchill"
     )
 
 /**
@@ -680,7 +695,7 @@ private val NOISE_SUFFIXES = listOf("disco floor", "floor")
  * normalizeGenre(null)                                           → []
  * ```
  */
-fun normalizeGenre(rawGenre: String?): List<String> = genreTokens(rawGenre).flatMap { token -> resolveGenre(token) }.distinct()
+fun normalizeGenre(rawGenre: String?): List<String> = splitMixedGenres(genreTokens(rawGenre).flatMap { token -> resolveGenre(token) }.distinct())
 
 /**
  * The tokens of [rawGenre] that [normalizeGenre] drops because they name no genre ([looksLikeGenre]),

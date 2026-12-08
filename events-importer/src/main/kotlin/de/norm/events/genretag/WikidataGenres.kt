@@ -439,7 +439,19 @@ val WIKIDATA_GENRES: Map<String, String> =
         "Q179465" to "Classical", // polyphony
         "Q1326777" to "Experimental", // electroacoustic music
         "Q1045756" to "Experimental", // microtonal music
-        "Q2332751" to "Experimental" // avant-garde music
+        "Q2332751" to "Experimental", // avant-garde music
+        "Q310871" to "Experimental", // lowercase
+        "Q592060" to "Experimental", // free improvisation
+        "Q7306376" to "Experimental", // reductionism
+        "Q7205507" to "Experimental", // plunderphonics
+        "Q7410145" to "Experimental", // sampledelia
+        "Q446241" to "Folk", // neo-medieval music
+        "Q106621114" to "Folk", // dark folk
+        "Q5464464" to "Jazz", // folk jazz
+        "Q744417" to "Italo", // Italo disco
+        "Q848852" to "Euro Dance", // Eurobeat
+        "Q2064873" to "Metal", // math metal
+        "Q28401124" to "Rock" // yacht rock
     )
 
 /**
@@ -449,6 +461,8 @@ val WIKIDATA_GENRES: Map<String, String> =
 val WIKIDATA_NO_TAG: Set<String> =
     setOf(
         "Q846784", // music of Sweden
+        "Q203209", // conceptual art
+        "Q28856774", // wind music
         "Q1075799", // music of Albania
         "Q2389651", // children's music
         "Q1062702", // video game music

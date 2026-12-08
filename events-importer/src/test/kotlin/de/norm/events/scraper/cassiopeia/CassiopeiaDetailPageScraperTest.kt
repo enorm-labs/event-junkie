@@ -442,13 +442,19 @@ class CassiopeiaDetailPageScraperTest {
         ]
     )
     fun `keeps a genre slot that names a known style, as written`(slot: String) {
-        cassiopeiaGenre(slot) shouldBe slot
+        cassiopeiaGenre(slot, title = "Konzert") shouldBe slot
     }
 
     @ParameterizedTest
     // A pub quiz is a format, not a style (#4924).
     @ValueSource(strings = ["Crunch Fest Berlin", "presented by ATOK Berlin", "Kneipenquiz", ""])
     fun `drops a genre slot that names no style`(slot: String) {
-        cassiopeiaGenre(slot).shouldBeNull()
+        cassiopeiaGenre(slot, title = "Konzert").shouldBeNull()
+    }
+
+    @Test
+    fun `drops a Fandom Night's slot, which names the stars it plays (event 15908)`() {
+        cassiopeiaGenre("Lady Gaga, Pitbull & Ariana Grande", title = "Fandom Night w/ Lady Gaga, Pitbull & Ariana Grande").shouldBeNull()
+        cassiopeiaGenre("Pop", title = "Pop Fandom Nightmare").shouldNotBeNull()
     }
 }

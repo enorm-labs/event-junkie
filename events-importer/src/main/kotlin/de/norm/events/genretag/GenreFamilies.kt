@@ -158,7 +158,6 @@ private val GENRE_FAMILIES: Map<String, GenreFamily> =
         // One word, so the trailing-word rule cannot find `rock` in it.
         "teufelrock" to ROCK,
         // The bare word bills garage rock ("BluesRock, Garage"). A synonym would turn "UK Garage" into rock word by word.
-        "garage" to ROCK,
         "krautrock" to ROCK,
         "deutschrock" to ROCK,
         "mittelalterrock" to ROCK,
@@ -182,6 +181,7 @@ private val GENRE_FAMILIES: Map<String, GenreFamily> =
         "mod" to ROCK,
         "surf" to ROCK,
         "rockabilly" to ROCK,
+        "rockchanson" to ROCK,
         "rock-n-roll" to ROCK,
         "motorbilly" to ROCK,
         "trashabilly" to ROCK,
@@ -223,7 +223,6 @@ private val GENRE_FAMILIES: Map<String, GenreFamily> =
         "blackened-doom" to METAL,
         "deathdoom" to METAL,
         "grindcore" to METAL,
-        "ndh" to METAL,
         "sludge" to METAL,
         "doom" to METAL,
         "metalcore" to METAL,
@@ -314,7 +313,6 @@ private val GENRE_FAMILIES: Map<String, GenreFamily> =
         "classical" to CLASSICAL,
         "kammermusik" to CLASSICAL,
         // Charts & Decades — chart hits and decade floors, the labels a party night bills itself with
-        "top40" to CHARTS,
         "charts" to CHARTS,
         "hits" to CHARTS,
         "classics" to CHARTS,
@@ -361,3 +359,23 @@ private val NON_SLUG = Regex("""[^a-z0-9]+""")
 
 /** The slugger keeps an underscore, so `Indie_Punk` is `indie_punk`. */
 private val WORD_JOINER = Regex("""[-_]""")
+
+/**
+ * `Garage` and `Crossover` each name two styles, so the tags beside them decide. Garage beside an electronic tag is
+ * UK garage, otherwise garage rock. Crossover beside a jazz tag says no more than Jazz does; alone it is crossover thrash.
+ */
+internal fun splitMixedGenres(tags: List<String>): List<String> {
+    if (GARAGE !in tags && CROSSOVER !in tags) return tags
+    val families = (tags - setOf(GARAGE, CROSSOVER)).mapNotNull { genreFamily(slugOfCanonical(it)) }.toSet()
+    return tags
+        .mapNotNull { tag ->
+            when (tag) {
+                GARAGE -> if (GenreFamily.ELECTRONIC in families) "UK Garage" else "Garage-Rock"
+                CROSSOVER -> tag.takeUnless { GenreFamily.JAZZ_BLUES in families }
+                else -> tag
+            }
+        }.distinct()
+}
+
+private const val GARAGE = "Garage"
+private const val CROSSOVER = "Crossover"

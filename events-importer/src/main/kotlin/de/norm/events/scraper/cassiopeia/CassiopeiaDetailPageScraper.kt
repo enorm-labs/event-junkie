@@ -91,7 +91,7 @@ class CassiopeiaDetailPageScraper {
             doorsTime = parseTimeByLabel(content, DOORS_LABEL),
             startTime = parseTimeByLabel(content, START_LABEL),
             eventType = eventType,
-            genre = cassiopeiaGenre(genreSlot),
+            genre = cassiopeiaGenre(genreSlot, title),
             promoters = (listOfNotNull(presenterInCredit(genreSlot)) + parseBodyPresenters(content)).distinct(),
             imageUrl = content.imgSrcAt("img.eventpage-image"),
             sourceUrl = sourceUrl,
@@ -308,10 +308,16 @@ internal fun presenterInCredit(text: String?): String? =
  * The genre a slot holds as written, or `null` when it holds a promoter credit or nothing
  * [normalizeGenre] would tag. The venue sometimes writes a festival's name there ("Crunch Fest
  * Berlin", #3102). The test is the tag gate, not the known vocabulary, because that vocabulary
- * lacks styles the venue writes alone ("Hardcore", "Noise"). Both pages' genre slots pass through
- * here, so the merge cannot refill the slot.
+ * lacks styles the venue writes alone ("Hardcore", "Noise"). A Fandom Night's slot names the stars it plays ("Lady Gaga,
+ * Pitbull & Ariana Grande", event 15908), so its title drops the slot. Both pages' genre slots pass through here, so the merge
+ * cannot refill the slot.
  */
-internal fun cassiopeiaGenre(slot: String?): String? = slot?.takeIf { presenterInCredit(it) == null && normalizeGenre(it).isNotEmpty() }
+internal fun cassiopeiaGenre(
+    slot: String?,
+    title: String
+): String? = slot?.takeIf { !FANDOM_NIGHT.containsMatchIn(title) && presenterInCredit(it) == null && normalizeGenre(it).isNotEmpty() }
+
+private val FANDOM_NIGHT = Regex("""^\s*Fandom\s+Night\b""", RegexOption.IGNORE_CASE)
 
 /**
  * The type a [category] maps to, with the catch-all `Sonstiges` (OTHER) reclassified by the
