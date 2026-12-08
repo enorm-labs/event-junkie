@@ -34,7 +34,7 @@ environments). Both tunnels can be up at once, so the context is the only thing 
 
 |              |                                                                                                                                                             |
 | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Chart        | `openobserve-standalone`, pinned at **1.0.1** on both clusters. A major goes to staging first and holds a night there                                       |
+| Chart        | `openobserve-standalone`, pinned to one version on both clusters. A major goes to staging first and holds a night there                                     |
 | Mode         | `ZO_LOCAL_MODE=true` — **single-node, not single-disk**. The flag chooses standalone-vs-cluster; storage is the line below it                               |
 | Storage      | `ZO_LOCAL_MODE_STORAGE=s3` → `event-junkie-o2` in `fsn1`. The corpus is in the bucket                                                                       |
 | Key prefix   | `ZO_S3_BUCKET_PREFIX` — `production-2/` and `staging/`. A new instance takes the next generation. **Changing it needs the PVC wiped**, §Changing the prefix |
@@ -395,22 +395,23 @@ kubectl --context event-junkie-staging -n observability rollout restart stateful
 
 ## Keeping it up to date
 
-**Renovate watches all of these** (#384, ADR-024). Dependabot has no Helm ecosystem, so a `version:` inside a Flux `HelmRelease` belongs to none of its six.
+**Renovate watches every chart and image version under `deploy/clusters/`** (#384, ADR-024). Dependabot has no Helm ecosystem, so a `version:` inside a Flux `HelmRelease` belongs to none of its six.
 That is why `.github/renovate.json5` exists, and why it enables the `flux` and `kubernetes` managers. An upstream release opens a pull request the same day.
-**Nobody needs to check this list by hand.** A hand check only produces a second proposal for the same bump.
+**Nobody needs to check the versions by hand.** A hand check only produces a second proposal for the same bump.
 
-What still needs a person is the review, because a bump here changes what is running in the cluster:
+What still needs a person is the review, because a bump here changes what is running in the cluster. The pins in those files are the only record
+of the versions.
 
-| Component                                    | Pinned at      |
-| -------------------------------------------- | -------------- |
-| `openobserve-standalone`                     | 1.0.1          |
-| `openobserve-collector`                      | 0.4.6          |
-| `opentelemetry-operator`                     | 0.123.0        |
-| `cert-manager`                               | v1.21.2        |
-| `cert-manager-webhook-hetzner`               | 0.9.0          |
-| `signal-cli-rest-api` (image, digest-pinned) | 0.100-rootless |
-| `postgres-exporter` (image, digest-pinned)   | v0.20.1        |
-| `busybox` (initContainer image)              | 1.38.0         |
+**Render a collector bump with our values before you merge it.** Helm merges maps and replaces lists. A pipeline the chart adds to its values arrives in our
+collectors with no change in this repository. A change to a list that `collector.yaml` restates is lost without an error. Only a render shows either.
+
+```sh
+scripts/collector-chart-diff.sh          # on the Renovate branch: origin/main's pin against the branch's pin
+```
+
+It prints the rendered diff of the `o2c` and `o2c-agent` collectors. Then it runs `otelcol validate` on each new config, in the image the chart renders.
+A nonzero exit means a collector would refuse to start. Every pin is in `base/` or in both overlays, so that stops logs and metrics on both clusters at once.
+Renovate puts this step into the body of the observability pull request.
 
 A major OpenObserve release goes to staging first and holds a night there, with a copy of the data volume taken before each
 cluster moves. The application migrates its metadata sqlite forward on start, and a rollback across that is untested.

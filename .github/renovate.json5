@@ -379,6 +379,10 @@
         'opentelemetry-operator',
       ],
       groupName: 'observability stack',
+      prBodyNotes: [
+        '⚠️ **Render our values against the new collector chart before merging.** Run `scripts/collector-chart-diff.sh` on this branch. It prints what the bump changes in the `o2c` and `o2c-agent` collectors, and fails when `otelcol validate` refuses the new config. Helm merges maps and replaces lists, so a pipeline the chart adds arrives without a change here, and a change to a list we restate is lost without an error. All pins are in `base/` or in both overlays: the merge reaches staging and production in one reconcile.',
+        'Read the chart changelog for `ZO_*` default changes, and re-check OpenObserve\'s memory after the deploy. The checklist is `docs/ops/OPENOBSERVE.md` § Keeping it up to date.',
+      ],
     },
 
     // --- Everything else stays alone -------------------------------------------------------------
