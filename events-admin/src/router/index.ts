@@ -35,6 +35,12 @@ const router = createRouter({
       meta: { title: 'Problem reports' },
     },
     {
+      path: '/counters',
+      name: 'counters',
+      component: () => import('@/views/CountersView.vue'),
+      meta: { title: 'Counters' },
+    },
+    {
       path: '/suggestions',
       name: 'suggestions',
       component: () => import('@/views/SuggestionsView.vue'),
