@@ -1,0 +1,15 @@
+decision	reason	previous	item	label	reach	acts	sample_acts
+NO_TAG	an art form, not a music style		Q203209	conceptual art	1	1	Tommy Dollar
+Experimental	ambient microsound		Q310871	lowercase	1	1	Axel Dörner
+Experimental	free improvisation		Q592060	free improvisation	1	1	Axel Dörner
+Experimental	reductionist improvisation		Q7306376	reductionism	1	1	Axel Dörner
+Folk	medieval-revival folk		Q446241	neo-medieval music	0	1	Sava
+Italo	as Italo dance		Q744417	Italo disco	0	1	Den Harrow
+Euro Dance	as Eurodance		Q848852	Eurobeat	0	1	Samantha Fox
+Metal	a metal subgenre folds onto Metal		Q2064873	math metal	0	1	Textures
+Jazz	jazz first, as free jazz		Q5464464	folk jazz	0	1	Leléka
+Experimental	sample collage		Q7205507	plunderphonics	0	1	The Avalanches
+Experimental	sample collage		Q7410145	sampledelia	0	1	The Avalanches
+Rock	as soft rock		Q28401124	yacht rock	0	1	Christopher Cross
+NO_TAG	a medium (wind band), not a style		Q28856774	wind music	0	1	MEUTE
+Folk	dark folk, as neofolk		Q106621114	dark folk	0	1	Mütterlein
