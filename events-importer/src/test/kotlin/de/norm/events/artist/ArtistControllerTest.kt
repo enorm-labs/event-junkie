@@ -249,6 +249,24 @@ class ArtistControllerTest : BaseControllerTest() {
     }
 
     @Test
+    fun `POST artist stores a decomposed name composed, and PUT of the same name does not pin it (#6175)`() {
+        val created = createArtist(ArtistRequestFixtures.create(name = "Núria"))
+
+        created.name shouldBe "Núria"
+        created.slug shouldBe "nuria"
+        webTestClient
+            .put()
+            .uri("/api/admin/artists/${created.id}")
+            .bodyValue(ArtistRequestFixtures.create(name = "Núria"))
+            .exchange()
+            .expectStatus()
+            .isOk
+        runBlocking { artistRepository.findById(created.id) }?.namePinned shouldBe false
+
+        deleteArtist(created.id)
+    }
+
+    @Test
     fun `a source-scoped homonym keeps its suffixed slug when its name is recased`() {
         val dj = createArtist(ArtistRequestFixtures.create(name = "Maschine"))
         val singer = runBlocking { artistRepository.save(ArtistEntity(name = "Maschine", slug = "maschine-2")) }

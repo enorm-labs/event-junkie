@@ -5,6 +5,7 @@ import de.norm.events.common.foldTypedApostrophes
 import de.norm.events.common.isCapitals
 import de.norm.events.common.isMixedCase
 import de.norm.events.common.isStyledInitialism
+import de.norm.events.common.toNfc
 import de.norm.events.common.withoutInvisibleFormatChars
 import de.norm.events.slug.SlugGenerator
 
@@ -16,7 +17,7 @@ import de.norm.events.slug.SlugGenerator
 // [canonicalArtistName] de-shouts the name to a stable display form before it is persisted.
 //
 // Unlike promoters, the transform is casing-only, beside one apostrophe fold
-// ([foldTypedApostrophes]): no word is ever stripped, because every word in a
+// ([foldTypedApostrophes]) and the NFC composition (#6175): no word is ever stripped, because every word in a
 // band name can be load-bearing ("The The", "Wolf Alice", "Arcade Fire Concerts"). Each shouted
 // ALL-CAPS word is title-cased by [deshoutWord], which `common` shares with the promoter
 // normalizer and which documents the tokens it leaves alone. Two rules read the whole name rather
@@ -31,13 +32,19 @@ import de.norm.events.slug.SlugGenerator
 //     stores "Ton Steine Scherben". A token without letters ("&") does not separate them.
 
 /**
- * Returns the de-shouted display form of an artist [raw] name (see file header),
+ * Returns the de-shouted display form of an artist [raw] name (see file header), composed to NFC
+ * so `Núria` with a combining accent is stored as the one written with `ú` (#6175),
  * then applies any curated [NAME_CORRECTIONS] entry. Algorithmically casing-only:
  * no words are added or removed except by an explicit correction. Falls back to the
  * trimmed input when normalization would leave nothing.
  */
 fun canonicalArtistName(raw: String): String {
-    val trimmed = raw.withoutInvisibleFormatChars().trim().foldTypedApostrophes()
+    val trimmed =
+        raw
+            .toNfc()
+            .withoutInvisibleFormatChars()
+            .trim()
+            .foldTypedApostrophes()
     val tokens = trimmed.split(WHITESPACE_REGEX).filter { it.isNotBlank() }
     val canonical =
         if (tokens.size == 1 && tokens[0].isStyledInitialism()) {

@@ -124,6 +124,32 @@ class AssociationSyncArtistSlugOverrideIntegrationTest : BaseControllerTest() {
         }
     }
 
+    @Test
+    fun `a composed billing reaches the decomposed stored name without an accent warning (#6175)`() {
+        runBlocking {
+            val stored = artistRepository.save(ArtistEntity(name = "Núria", slug = "nuria"))
+            val event = persistEvent("nfc:1")
+
+            warningsDuring {
+                associationSyncService.resolveAndSyncAssociations(listOf(event), listOf(scraped(event, "Núria")))
+            }.shouldBeEmpty()
+
+            billedSlugs(event) shouldContainExactly listOf("nuria")
+            artistRepository.findBySlug("nuria")?.id shouldBe stored.id
+        }
+    }
+
+    @Test
+    fun `a decomposed billing is stored composed and keeps its slug override (#6175)`() {
+        runBlocking {
+            val event = persistEvent("monarch:nfd")
+            associationSyncService.resolveAndSyncAssociations(listOf(event), listOf(scraped(event, "Göre")))
+
+            billedSlugs(event) shouldContainExactly listOf("goere")
+            artistRepository.findBySlug("goere")?.name shouldBe "Göre"
+        }
+    }
+
     private suspend fun warningsDuring(block: suspend () -> Unit): List<String> {
         val logger = LoggerFactory.getLogger(ArtistAssociationSync::class.java) as Logger
         val appender = ListAppender<ILoggingEvent>().apply { start() }

@@ -520,8 +520,8 @@ class ArtistNormalizerTest {
             canonicalArtistName("τέσemfνπ") shouldBe "τέσemfνπ"
             canonicalArtistName("чwhatч") shouldBe "чwhatч"
             canonicalArtistName("Wħat") shouldBe "Wħat"
-            // A combining accent is part of the letter it sits on.
-            canonicalArtistName("Wha\u0301t") shouldBe "Wha\u0301t"
+            // A combining accent is part of the letter it sits on, and is composed with it (#6175).
+            canonicalArtistName("Wha\u0301t") shouldBe "Wh\u00E1t"
             // Punctuation and spacing still fold away.
             canonicalArtistName("E.M.F.") shouldBe "EMF"
             canonicalArtistName("Rø Ry") shouldBe "RØRY"

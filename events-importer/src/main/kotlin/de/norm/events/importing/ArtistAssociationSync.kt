@@ -6,6 +6,7 @@ import de.norm.events.artist.ArtistSlugAliasStore
 import de.norm.events.artist.MusicBrainzMatch
 import de.norm.events.artist.artistSlugFor
 import de.norm.events.artist.canonicalArtistName
+import de.norm.events.common.toNfc
 import de.norm.events.common.withoutMarks
 import de.norm.events.event.ArtistRole
 import de.norm.events.event.EventArtistEntity
@@ -435,8 +436,11 @@ private fun EventArtistEntity.onRowOf(
         copy(id = current.id)
     }
 
-/** Whether [a] and [b] are the same letters in any case once accents are removed, and differ with them kept. */
+/**
+ * Whether [a] and [b] are the same letters in any case once accents are removed, and differ with them kept. Both are composed
+ * first, so one accent written as one character or as two is the same accent (#6175).
+ */
 private fun differsOnlyByAccents(
     a: String,
     b: String
-): Boolean = !a.equals(b, ignoreCase = true) && a.withoutMarks().equals(b.withoutMarks(), ignoreCase = true)
+): Boolean = !a.toNfc().equals(b.toNfc(), ignoreCase = true) && a.withoutMarks().equals(b.withoutMarks(), ignoreCase = true)
