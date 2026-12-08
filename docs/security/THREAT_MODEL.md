@@ -4,7 +4,7 @@ What an attacker can reach, what can go wrong at each boundary, and what stops i
 [OWASP Threat Modeling Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Threat_Modeling_Cheat_Sheet.html) and uses STRIDE to name each threat.
 Every _mitigated_ row names the file that does the work. A reader can check each row against the tree.
 
-**Last reviewed: 2026-09-14.** §4 says when the model must be read again.
+**Last reviewed: 2026-12-01.** §4 says when the model must be read again.
 
 ## The short version
 
