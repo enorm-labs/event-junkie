@@ -11,6 +11,7 @@ import de.norm.events.common.IMAGE_LICENCE_ID_MAX_LENGTH
 import de.norm.events.common.IMAGE_SOURCE_URL_DESCRIPTION
 import de.norm.events.common.IMAGE_SOURCE_URL_EXAMPLE
 import de.norm.events.common.URL_MAX_LENGTH
+import de.norm.events.common.toNfc
 import io.swagger.v3.oas.annotations.media.Schema
 import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.Pattern
@@ -90,14 +91,15 @@ data class ArtistRequest(
 ) : AttributableImage {
     /**
      * Copies every field of this request onto [base] under [slug]: the one mapping `create` and `update` share (#3409).
-     * [musicbrainzId] is not among them, because the service stores it as a separate write.
+     * [musicbrainzId] is not among them, because the service stores it as a separate write. The name is composed to NFC, as
+     * the import stores it (#6175).
      */
     fun applyTo(
         base: Artist,
         slug: String
     ): Artist =
         base.copy(
-            name = name,
+            name = name.toNfc(),
             slug = slug,
             description = description,
             imageUrl = imageUrl,

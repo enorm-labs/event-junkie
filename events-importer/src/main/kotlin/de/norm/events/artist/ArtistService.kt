@@ -4,6 +4,7 @@ import de.norm.events.common.BERLIN
 import de.norm.events.common.PageResponse
 import de.norm.events.common.pageByName
 import de.norm.events.common.pageMatching
+import de.norm.events.common.toNfc
 import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlinx.coroutines.flow.toList
 import org.springframework.data.domain.Pageable
@@ -124,7 +125,7 @@ class ArtistService(
             ensureSlugAvailable(request.name, slug, renamedId = id)
         }
 
-        val pinsName = request.name != existing.name
+        val pinsName = request.name.toNfc() != existing.name
         // A licensed text keeps its language, credit and other-language lead only while it is unchanged; an edited text is the editor's own.
         val keepsDescription = request.description == existing.description
         val mapped = request.applyTo(existing.toDomain(), slug)

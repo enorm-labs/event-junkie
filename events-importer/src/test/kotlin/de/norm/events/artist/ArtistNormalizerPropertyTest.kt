@@ -2,6 +2,7 @@ package de.norm.events.artist
 
 import de.norm.events.common.NameArbs
 import de.norm.events.common.foldTypedApostrophes
+import de.norm.events.common.toNfc
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldNotBeBlank
 import io.kotest.property.arbitrary.filterNot
@@ -21,12 +22,13 @@ class ArtistNormalizerPropertyTest {
         }
 
     @Test
-    fun `normalizing changes only letter case and spacing`() =
+    fun `normalizing changes only letter case, spacing and composition`() =
         runTest {
             // A correction rewrites the letters on purpose; `e-mf` is `EMF`.
             checkAll(NameArbs.anyName.filterNot(::hasArtistNameCorrection)) { raw ->
                 val expected =
                     raw
+                        .toNfc()
                         .trim()
                         .foldTypedApostrophes()
                         .split(WHITESPACE)
