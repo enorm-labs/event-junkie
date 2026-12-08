@@ -139,6 +139,20 @@ class HeimathafenPromoterTest {
     }
 
     @Test
+    fun `reads an organiser credited with des or der`() {
+        promotersOf("<p>Eine Veranstaltung des Vokalhelden e.V.</p>") shouldContainExactly listOf("Vokalhelden e.V")
+        promotersOf("<p>Eine Veranstaltung des Chorwerk e.V. in Kooperation mit der Klangbau GbR</p>") shouldContainExactly
+            listOf("Chorwerk e.V", "Klangbau GbR")
+    }
+
+    @Test
+    fun `reads no promoter from a joined des or der organiser or from the house`() {
+        promotersOf("<p>Eine Veranstaltung der Robert Bosch Academy und Holtzbrinck Berlin</p>").shouldBeEmpty()
+        promotersOf("<p>Eine Veranstaltung des Heimathafen Neukölln</p>").shouldBeEmpty()
+        promotersOf("<p>Eine Veranstaltung der Saalbau Neukölln Kultur &amp; Veranstaltungs GmbH</p>").shouldBeEmpty()
+    }
+
+    @Test
     fun `canonicalizes the cooperation partners to their names`() {
         listOf(
             "Die Gorillas Show GbR",
@@ -148,7 +162,8 @@ class HeimathafenPromoterTest {
             "Buchbox Entertainment u.G",
             "Com Chor Berlin e.V",
             "Rundfunkchor Berlin, Rundfunk Orchester und der Chöre gGmbH Berlin",
-            "Literatur LIVE"
+            "Literatur LIVE",
+            "Vokalhelden e.V"
         ).map(::canonicalPromoterName) shouldContainExactly
             listOf(
                 "Die Gorillas Show",
@@ -158,7 +173,8 @@ class HeimathafenPromoterTest {
                 "Buchbox",
                 "Com Chor Berlin",
                 "Rundfunk-Orchester und -Chöre",
-                "Literatur LIVE"
+                "Literatur LIVE",
+                "Vokalhelden"
             )
     }
 }

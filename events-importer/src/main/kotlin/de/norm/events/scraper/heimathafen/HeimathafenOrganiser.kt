@@ -3,21 +3,18 @@ package de.norm.events.scraper.heimathafen
 import de.norm.events.scraper.blankToNull
 
 /**
- * The promoters named by the ACF `event_organiser` [text], or none. `"Eine Veranstaltung von <name>"` credits the name and each
- * partner after `in Kooperation mit` (#5672). Other prose names performers or only a sponsor logo, so it is skipped.
+ * The promoters named by the ACF `event_organiser` [text], or none. `"Eine Veranstaltung von <name>"` (or `vom`, `des`, `der`)
+ * credits the name and each partner after `in Kooperation mit` (#5672). Other prose names performers or only a sponsor logo.
  *
  * When the house credits itself or its operator Saalbau Neukölln, the partners follow `mit`, and these can be the
  * performers. So such a partner counts only with a [COMPANY_MARKER] or on [KNOWN_PARTNERS], and the house never does.
  */
 internal fun organiserPromoters(text: String): List<String> {
     HOUSE_COOPERATION.find(text)?.let { return houseCooperationPartners(text.substring(it.range.last + 1)) }
-    val credit =
-        ORGANISER_INTRO
-            .find(text)
-            ?.let { text.substring(it.range.last + 1) }
-            ?.substringBefore('/')
-            ?: return emptyList()
+    val intro = ORGANISER_INTRO.find(text) ?: return emptyList()
+    val credit = text.substring(intro.range.last + 1).substringBefore('/')
     val parts = credit.split(COOPERATION, limit = 2)
+    if (intro.isGenitive() && AND.containsMatchIn(parts.first())) return emptyList()
     val partners = parts.getOrNull(1)?.split(PARTNER_SEPARATOR).orEmpty()
     return (listOf(parts.first()) + partners)
         .mapNotNull(::cleanPromoterPart)
@@ -59,8 +56,14 @@ private fun cleanPromoterPart(part: String): String? =
         .trimEnd(',', '.', '&', ' ')
         .blankToNull()
 
-/** The one organiser phrasing that unambiguously names a promoter, with `von` or `vom`. */
-private val ORGANISER_INTRO = Regex("""^\s*eine\s+veranstaltung\s+vo[nm]\s+""", RegexOption.IGNORE_CASE)
+/** The one organiser phrasing that unambiguously names a promoter, with `von`, `vom`, `des` or `der`. */
+private val ORGANISER_INTRO = Regex("""^\s*eine\s+veranstaltung\s+(?:vo[nm]|des|der)\s+""", RegexOption.IGNORE_CASE)
+
+/**
+ * True for a `des` or `der` credit. Its organiser can hold a joined pair, `der Robert Bosch Academy und Holtzbrinck Berlin`,
+ * which no rule tells from a name with `und` in it, so such a credit names nobody.
+ */
+private fun MatchResult.isGenitive(): Boolean = value.trimEnd().lowercase().let { it.endsWith(" des") || it.endsWith(" der") }
 
 /**
  * The house or its operator crediting itself with partners: `Eine Veranstaltung des Heimathafen Neukölln in Kooperation
