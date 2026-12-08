@@ -23,11 +23,13 @@ import org.slf4j.LoggerFactory
 import org.springframework.boot.logging.logback.StructuredLogEncoder
 import org.springframework.core.env.Environment
 import org.springframework.mock.env.MockEnvironment
+import software.amazon.awssdk.core.ResponseBytes
 import software.amazon.awssdk.core.async.AsyncResponseTransformer
 import software.amazon.awssdk.services.s3.S3AsyncClient
 import software.amazon.awssdk.services.s3.model.GetObjectRequest
 import software.amazon.awssdk.services.s3.model.GetObjectResponse
 import software.amazon.awssdk.services.s3.model.NoSuchKeyException
+import software.amazon.awssdk.services.s3.model.S3Exception
 import tools.jackson.databind.json.JsonMapper
 import java.io.IOException
 import java.lang.reflect.Proxy
@@ -99,6 +101,58 @@ class ImageObjectReaderTest {
 
             val error = loggedJson().get("error").shouldNotBeNull()
             error.get("type").stringValue() shouldBe IOException::class.java.name
+        }
+
+    /** Two 403s in 15 minutes fired ej-image-store-unreachable while both objects existed (#6174). */
+    @Test
+    fun `a 403 followed by bytes is found, and the retry leaves a line naming the key`() =
+        runTest {
+            val client = ScriptedS3Client(statusError(403), BYTES)
+
+            val outcome = readerOn(client).read(KEY)
+
+            outcome.shouldBeInstanceOf<ImageObject.Found>().bytes shouldBe BYTES
+            client.calls shouldBe 2
+            appender.list.single().formattedMessage shouldBe "Object store refused the read, retrying once"
+            val json = loggedJson()
+            json.get(LogContextConfiguration.STORAGE_KEY).stringValue() shouldBe KEY
+            json.get("error").get("type").stringValue() shouldBe S3Exception::class.java.name
+        }
+
+    @Test
+    fun `a second 403 is unavailable, after exactly one retry`() =
+        runTest {
+            val client = ScriptedS3Client(statusError(403), statusError(403))
+
+            val outcome = readerOn(client).read(KEY)
+
+            outcome.shouldBeInstanceOf<ImageObject.Unavailable>()
+            client.calls shouldBe 2
+            appender.list.map { it.formattedMessage } shouldBe
+                listOf("Object store refused the read, retrying once", "Could not read the object")
+        }
+
+    @Test
+    fun `a missing object is not retried`() =
+        runTest {
+            val client = ScriptedS3Client(NoSuchKeyException.builder().statusCode(404).build())
+
+            val outcome = readerOn(client).read(KEY)
+
+            outcome.shouldBeInstanceOf<ImageObject.Missing>()
+            client.calls shouldBe 1
+        }
+
+    /** A 5xx has already had the SDK's own retries; a 403 is the only status retried here. */
+    @Test
+    fun `any other status is not retried here`() =
+        runTest {
+            val client = ScriptedS3Client(statusError(503), BYTES)
+
+            val outcome = readerOn(client).read(KEY)
+
+            outcome.shouldBeInstanceOf<ImageObject.Unavailable>()
+            client.calls shouldBe 1
         }
 
     /** A browser that aborts an image mid-read cancels the coroutine; that is no fault of the store (#1807). */
@@ -188,6 +242,45 @@ class ImageObjectReaderTest {
         ): CompletableFuture<ReturnT> = CompletableFuture.failedFuture(failure)
     }
 
+    /**
+     * Answers each read with the next of [answers], a `ByteArray` as the object's bytes and an
+     * exception as a failed read, and counts the reads.
+     */
+    private class ScriptedS3Client(
+        vararg answers: Any
+    ) : S3AsyncClient {
+        private val remaining = ArrayDeque(answers.toList())
+        var calls = 0
+            private set
+
+        override fun serviceName(): String = "s3"
+
+        override fun close() = Unit
+
+        @Suppress("UNCHECKED_CAST")
+        override fun <ReturnT : Any?> getObject(
+            getObjectRequest: GetObjectRequest,
+            asyncResponseTransformer: AsyncResponseTransformer<GetObjectResponse, ReturnT>
+        ): CompletableFuture<ReturnT> {
+            calls++
+            return when (val answer = remaining.removeFirst()) {
+                is Exception -> {
+                    CompletableFuture.failedFuture(answer)
+                }
+
+                is ByteArray -> {
+                    CompletableFuture.completedFuture(
+                        ResponseBytes.fromByteArray(GetObjectResponse.builder().build(), answer) as ReturnT
+                    )
+                }
+
+                else -> {
+                    error("unexpected answer $answer")
+                }
+            }
+        }
+    }
+
     /** Never answers, like a read still in flight; [called] says the request went out. */
     private class HangingS3Client(
         private val called: CompletableDeferred<Unit>
@@ -203,6 +296,15 @@ class ImageObjectReaderTest {
     }
 
     private companion object {
+        val BYTES = byteArrayOf(1, 2, 3)
+
+        fun statusError(status: Int): S3Exception =
+            S3Exception
+                .builder()
+                .statusCode(status)
+                .message("status $status")
+                .build() as S3Exception
+
         const val HASH = "0f4b0f4b0f4b0f4b0f4b0f4b0f4b0f4b0f4b0f4b0f4b0f4b0f4b0f4b0f4b0f4b"
         const val KEY = "images/derived/0f4b/288.jpg"
     }
