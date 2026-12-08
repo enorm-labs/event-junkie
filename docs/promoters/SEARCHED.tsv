@@ -1,4 +1,5 @@
 slug	name	searched	result	kind	candidate	note
+012	012	2026-12-08	nothing	label		012 Label Night, OHM; no site or listing names the label
 23xi	23XI	2026-11-16	nothing	collective		Renate floor host; listings only
 925	925	2026-11-16	nothing	collective		house collective of DJs with day jobs, NIGHTSHIFT series at Beate Uwe; listings only
 adam-shor	Adam Shor	2026-11-08	medium	not-a-promoter		Stand-up comedian, one half of Berlin duo Two Jews (Tablet, Berliner Zeitung); event is his own show at Z Bar
@@ -19,10 +20,12 @@ b-come	B-Come	2026-11-08	medium	promoter	https://bcome-agentur.de/	Berlin event 
 ballkan-world-music-management	Ballkan World Music Management	2026-11-08	nothing	promoter		Artist management (Albania), not a Berlin promoter
 bandu	Bandu	2026-11-08	nothing	unknown		nothing found
 beatz-aus-der-kurve	Beatz aus der Kurve	2026-11-08	nothing	unknown		Possibly an event title; Leipzig label Boundless Beatz is not linked
+beav-boloney	beav boloney	2026-12-08	nothing	promoter		books garage-punk at Schokoladen with Little League Shows and Wild Wax; listings only
 bedroomdisco	Bedroomdisco	2026-11-08	medium	media	https://www.bedroomdisco.de/	Media partner credit, not the Berlin promoter. Fetched homepage also carried unrelated online-casino paragraphs (possible spam injection); check before linking
 bergson	Bergson	2026-11-08	medium	promoter	https://bergson.com/	Munich venue/producer touring its house band; not Berlin-based
 berlin-shake	Berlin Shake	2026-11-08	nothing	promoter		Name of a rock'n'roll weekender event series (#5 at Festsaal Kreuzberg 2027), not a separate organiser
 berliner-opportune	Berliner Opportune	2026-11-08	nothing	unknown		Name may be misspelt in the source
+beyond-booking	Beyond Booking	2026-12-08	nothing	promoter		Grin, Kantine am Berghain; the search returned travel agencies
 black-is	Black.Is	2026-11-16	nothing	collective		Renate floor host; listings only
 bookable	Bookable	2026-11-08	nothing	promoter		presents Tyler Hilton shows in DE; ticket page only
 bruits	Bruits	2026-11-16	nothing	collective		numbered night series (Fitzroy, Ohm); listings only; bruits.berlin does not resolve
@@ -43,6 +46,7 @@ concert-productions-dresden	Concert Productions Dresden	2026-11-08	nothing	promo
 contra	Contra	2026-11-08	nothing	promoter		Likely Contra Promotion GmbH Bochum; Frida Gold link not confirmed
 cornershop	Cornershop	2026-11-08	medium	promoter	https://thecomedycornershop.com/	UK comedy tour promoter
 cosmo	Cosmo	2026-11-08	nothing	promoter		Probably WDR COSMO (radio), not a classic promoter
+cova	Cova	2026-12-08	nothing	unverified		one credit, Deniz Tekin at SO36; one search found nothing
 d-w	D@W	2026-11-16	nothing	collective		nothing found
 dan-jensai	Dan & Jensai	2026-11-08	nothing	unknown		Likely DJ/host duo; nothing found
 dark-nights	Dark Nights	2026-11-08	nothing	not-a-promoter		festival name (Berlin Dark Nights, Festsaal Kreuzberg); presented by Synthpop Eventmanagement (synthpop-eventmanagement.de)
@@ -97,6 +101,7 @@ juter-winter	juter winter	2026-11-16	nothing	promoter		juterwinter.de shows one 
 kante	Kante	2026-11-08	medium	promoter	https://www.kante.live/	booking agency; site says new website coming soon
 kidnap	Kidnap	2026-11-08	nothing	unknown		No 'Kidnap' party/crew at Cassiopeia found.
 kollektiv-moabeat	Kollektiv Moabeat	2026-11-16	nothing	collective		techno collective since 2021; listings only; moabeat.de answers 502
+korowa-bar	Korowa Bar	2026-12-08	nothing	promoter		KOROWA nights of post-punk and coldwave, Urban Spree and 8MM; listings only
 koterhai	Köterhai	2026-11-08	medium	promoter	https://www.koeterhai.de/	Booking agency; site content did not render
 kreuzgut-disko	kreuzgut.disko	2026-11-08	nothing	unknown		Looks like an Instagram-style handle; nothing found
 l-oreille-en-friche	L'Oreille en friche	2026-11-08	nothing	promoter		'L'Oreille en friche presents: MARTHE X PILANI BUBU' at Gretchen
@@ -112,6 +117,7 @@ magic-united	Magic United	2026-11-08	nothing	unknown		Probably the duo's managem
 malespace	malespace	2026-11-08	nothing	promoter		Probably the crew behind TESTOSTERONE; unconfirmed
 mb-konzerte	MB Konzerte	2026-11-08	nothing	promoter		Concert promoter (Karat, Suzi Quatro); retry mb-konzerte.de
 metzgertherapie	Metzgertherapie	2026-11-08	medium	label		Berlin experimental/noise label and event series (12 years in 2026). No own site found; Eventbrite organiser page only
+milchmadchen-musikkultur	Milchmädchen Musikkultur	2026-12-08	nothing	promoter		Boppin' B, Privatclub; one search found nothing
 mind-enterprises	Mind Enterprises	2026-11-08	medium	performer		Mind Enterprises is an electronic act; 'MIND Enterprises GmbH presents' is most likely the act's own company. Not a promoter
 moca2gether	moca2gether	2026-11-08	nothing	unknown		No trace
 musix	MusiX	2026-11-08	medium	not-a-promoter	https://www.musix.de/	Magazine acting as media presenter
@@ -127,14 +133,21 @@ ox-livegigs	Ox Livegigs	2026-11-08	medium	promoter	https://www.ox-fanzine.de/	Ox
 p-promotion	P-Promotion	2026-11-08	medium	promoter	https://p-promotion.info/	Sister company of S-Promotion
 pansy-presents	Pansy Presents	2026-11-08	nothing	performer		Pansy = Berlin drag queen Parker Tilghman; all her shows run as 'Pansy Presents' (SO36, Siegessaeule, iHeartBerlin). No official website found.
 papke-luhr	Papke Luhr	2026-11-08	nothing	agency		Kind guessed from the touring tribute show; unconfirmed
+playhaus	Playhaus	2026-12-08	nothing	collective		Tresor New Faces host with nights in Amsterdam and Cologne; playhaus.club is a 'launching soon' page
+pleasure-seekers-club	Pleasure Seekers Club	2026-12-08	nothing	promoter		co-presents sixties garage with Ready Steady Go, Schokoladen; pleasureseekersclub.com is parked
 psychberg	psychberg	2026-11-08	medium	collective		Identity clear (Berlin psych/post-punk party and festival collective, Psychberg Affairs), but no own website found
+q-u	Q:u	2026-12-08	nothing	promoter		NEWBEAT, Hole 44; name too short to search
 radio-berlin	Radio Berlin	2026-11-08	medium	not-a-promoter	https://www.rbb888.de/	Radio station, media-partner credit
 rc-waves	rc waves	2026-11-08	nothing	unknown		Nothing found
+ready-steady-go	Ready Steady Go	2026-12-08	nothing	promoter		books sixties beat and mod bands with Pleasure Seekers Club, Schokoladen; listings only
 rockitsessions	Rockitsessions	2026-11-08	nothing	promoter		Domain guessed and name matches; link to the Little Miss Nasty show not confirmed
 rola	Rola	2026-11-08	nothing	unknown		Three searches: no Berlin promoter called Rola. Kulturhaus Insel is run by kulturALARM e.V. Unrelated hits: Rola Music (booking agency for US artists, location unknown), Rola Studios (a Berlin venue on shotgun), singer Rola. None verified as the credited presenter.
 root-company	Root Company	2026-11-08	nothing	unknown		Possibly a K-pop/K-hip-hop Europe tour promoter; unverified (search budget ran out)
+sada	Sada	2026-12-08	nothing	collective		SADA – صدى NYE night, Panke; listings only
+scheissmukke	Scheißmukke	2026-12-08	nothing	collective		Tresor New Faces host; listings only
 sekko-soziale	Sekko Soziale	2026-11-08	nothing	unknown		Nothing found
 seoultherapy	Seoultherapy	2026-11-08	medium	promoter		Real European promoter of Korean hip-hop/R&B tours; own site not found (search budget exhausted)
+seven-inch-soldiers	Seven Inch Soldiers	2026-12-08	nothing	collective		Quasimodo; one search found nothing
 seven-one-adfactory	Seven.One AdFactory	2026-11-08	nothing	promoter		ProSiebenSat.1 brand/ad unit; page on the group site, not a standalone domain
 sinnbus	Sinnbus	2026-11-08	medium	promoter	https://www.sinnbus.de/	Label; event is its artist UNS
 sonic-boom	Sonic Boom	2026-11-08	nothing	unknown		No 'Sonic Boom' promoter at Schokoladen found; name collides with the musician Sonic Boom and other things.
@@ -144,6 +157,7 @@ starfm	StarFm	2026-11-08	medium	not-a-promoter	https://www.starfm.de/	Radio stat
 starving-artist	Starving Artist	2026-11-08	medium	promoter		Starving Artist LLC, organiser of the fan-run Crush 40 world tour; only a ticket-shop page (https://www.tickettailor.com/events/starvingartistllc)
 stronger-bookings	Stronger Bookings	2026-11-08	nothing	promoter		Booking agency name; nothing verified
 subculture-fight-stories	Subculture Fight Stories	2026-11-08	nothing	promoter		A real Berlin punk/Oi! and dark-wave promoter at SO36 (runs Grossstadtwahnsinn), but no own site found. Third search failed because the budget ran out.
+sumpfkruge	Sumpfkrüge	2026-12-08	nothing	label		label and collective behind KRUG Records, Klunkerkranich nights; SoundCloud only
 super-nice	süper!nice!	2026-11-08	nothing	promoter		Show at Schokoladen
 swing-base	Swing Base	2026-11-08	medium	promoter	https://www.swingbase.de/	Domain guessed; Berlin Winter Hop not named on homepage
 t-g-c-the-glow-collective	T.g.c. The Glow Collective	2026-11-08	nothing	promoter		Organiser of Zübi's 'Bedtime Stories Uncut' live show; identity confirmed, no own site found (search budget ran out)
@@ -153,6 +167,7 @@ the-kee-comedy	The Kee Comedy	2026-11-08	medium	promoter	https://thekeecomedy.co
 thirsty-miserable	thirsty & miserable	2026-11-08	nothing	promoter		Real recurring punk/indie booking series at Schokoladen; identity confirmed, own site not
 tiny-giant	tiny giant	2026-11-08	nothing	unknown		No trace
 tirnanog	Tirnanog	2026-11-08	nothing	not-a-promoter		Event 'Tir Nan Og - Born to Folk' suggests the band/act name, not a promoter
+topline-berlin	Topline Berlin	2026-12-08	nothing	promoter		dancehall and soca nights, Badehaus; listings only
 tranenpalast	Tränenpalast	2026-11-08	medium	promoter	http://www.traenenpalast.de	agency behind 'Missverstehen Sie mich richtig'; show IG missverstehensiemichrichtig
 transsylvanians	Transsylvanians	2026-11-08	nothing	not-a-promoter		Artist name parsed as promoter
 trippleslashdot	Trippleslashdot	2026-11-08	nothing	unknown		Nothing found
