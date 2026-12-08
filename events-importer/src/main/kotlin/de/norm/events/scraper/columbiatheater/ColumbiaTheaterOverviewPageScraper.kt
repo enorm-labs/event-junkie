@@ -240,3 +240,16 @@ internal fun parseColumbiaTheaterPresenters(content: Element): List<String> {
     val names = PRESENTER_INTRO.find(line)?.let { line.substring(it.range.last + 1) } ?: return emptyList()
     return splitSupportActs(names)
 }
+
+/**
+ * The link of the page's "Örtlicher Veranstalter" button. The button names no promoter, only its site,
+ * so the import credits the stored promoter with that site.
+ */
+internal fun parseColumbiaTheaterLocalPromoterLink(document: Element): String? =
+    document
+        .select("a[href]")
+        .firstOrNull { it.text().trim().equals(LOCAL_PROMOTER_LABEL, ignoreCase = true) }
+        ?.absUrl("href")
+        ?.takeIf { it.startsWith("http") }
+
+private const val LOCAL_PROMOTER_LABEL = "Örtlicher Veranstalter"

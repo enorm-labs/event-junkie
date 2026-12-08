@@ -107,6 +107,11 @@ data class ScrapedEvent(
      */
     val promoterWebsites: Map<String, String> = emptyMap(),
     /**
+     * Links a venue gives for a promoter it does not name. Each credits the stored promoter whose own
+     * site has the link's host.
+     */
+    val promoterLinks: List<String> = emptyList(),
+    /**
      * The event's detail page yielded nothing this run, so this row holds the listing's fields alone.
      * Never stored: the upsert keeps what the stored row holds where this row has nothing (#2421).
      */
@@ -193,6 +198,7 @@ data class ScrapedEvent(
             artists = artists.ifEmpty { fallback.artists },
             promoters = promoters.ifEmpty { fallback.promoters },
             promoterWebsites = promoterWebsites.ifEmpty { fallback.promoterWebsites },
+            promoterLinks = promoterLinks.ifEmpty { fallback.promoterLinks },
             features = features.ifEmpty { fallback.features }
         )
 

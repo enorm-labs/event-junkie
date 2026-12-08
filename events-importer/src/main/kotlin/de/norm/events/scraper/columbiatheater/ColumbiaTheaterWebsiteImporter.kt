@@ -50,10 +50,5 @@ val COLUMBIA_THEATER_LIMITATIONS =
             "most pages print no figure and sell through an Eventim link; a few print one price line in the blurb",
             verified = "2026-11-13"
         ),
-        AcceptedLimitation(LimitedAspect.GENRE, "the venue publishes no genre or category; style appears only in the description", verified = "2026-10-13"),
-        AcceptedLimitation(
-            LimitedAspect.PROMOTERS,
-            "the local promoter is an unnamed link, \"Örtlicher Veranstalter\"; only media presenters are named",
-            verified = "2026-10-13"
-        )
+        AcceptedLimitation(LimitedAspect.GENRE, "the venue publishes no genre or category; style appears only in the description", verified = "2026-10-13")
     )

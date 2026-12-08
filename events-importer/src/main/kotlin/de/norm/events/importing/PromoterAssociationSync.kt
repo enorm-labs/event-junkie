@@ -52,6 +52,38 @@ class PromoterAssociationSync(
     }
 
     /**
+     * [events] with each [ScrapedEvent.promoterLinks] entry credited as the stored promoter whose own site has the link's host.
+     * Only a website with no path counts, so a shared host such as a social profile names nobody.
+     * A host two promoters share, or none has, names nobody either.
+     */
+    suspend fun nameLinkedPromoters(events: List<ScrapedEvent>): List<ScrapedEvent> {
+        if (events.none { it.promoterLinks.isNotEmpty() }) return events
+        val nameByHost =
+            promoterRepository
+                .findAllByWebsiteUrlIsNotNull()
+                .toList()
+                .filter { it.websiteUrl?.isSiteRoot() == true && SlugGenerator.slugify(canonicalPromoterName(it.name)) == it.slug }
+                .groupBy { it.websiteUrl?.hostOrNull() }
+                .mapNotNull { (host, rows) -> host?.let { rows.singleOrNull()?.let { row -> host to row.name } } }
+                .toMap()
+        val unmatched = sortedSetOf<String>()
+        var credited = 0
+        val named =
+            events.map { event ->
+                val names =
+                    event.promoterLinks
+                        .mapNotNull { it.hostOrNull() }
+                        .filterNot { it == event.sourceUrl.hostOrNull() }
+                        .mapNotNull { host -> nameByHost[host].also { if (it == null) unmatched += host } }
+                if (names.isEmpty()) return@map event
+                credited++
+                event.copy(promoters = (event.promoters + names).distinct())
+            }
+        logger.info { "Credited $credited events with a promoter from its link; no stored promoter has the site of ${unmatched.size} hosts: $unmatched" }
+        return named
+    }
+
+    /**
      * Batch-fetches known promoters by slug and auto-creates the rest.
      *
      * @return promoter slug to persisted [PromoterEntity].
@@ -198,3 +230,13 @@ internal fun ScrapedEvent.promoterSlugs(): Set<String> =
 
 /** The host of a URL, lower-cased and without a `www.` prefix; null where the string is not a URL. */
 private fun String.hostOrNull(): String? = runCatching { URI(this).host?.lowercase()?.removePrefix("www.") }.getOrNull()
+
+/** True for a URL with no path beyond `/`: a site of its own, not a profile on a shared host. */
+private fun String.isSiteRoot(): Boolean =
+    runCatching {
+        URI(this)
+            .path
+            .orEmpty()
+            .trimEnd('/')
+            .isEmpty()
+    }.getOrDefault(false)

@@ -50,7 +50,7 @@ class AssociationSyncService(
         scrapedEvents: List<ScrapedEvent>,
         keepStored: Map<String, Set<PinnedField>> = emptyMap()
     ): AssociationOutcome {
-        val events = promoterSync.splitCoBillings(withOwnedLineupsKept(savedEvents, scrapedEvents))
+        val events = promoterSync.splitCoBillings(promoterSync.nameLinkedPromoters(withOwnedLineupsKept(savedEvents, scrapedEvents)))
         val (allBilled, heldBack) = artistSync.billedArtists(events)
         val detailless = events.filter { it.detailUnavailable }.mapTo(mutableSetOf()) { it.sourceId }
         val pins = AssociationPins(savedEvents, detailless)
@@ -99,7 +99,7 @@ class AssociationSyncService(
         enriching: List<Pair<EventEntity, ScrapedEvent>>,
         genreFilled: Set<Long>
     ): AssociationFill {
-        val events = enriching.map { it.first }.zip(promoterSync.splitCoBillings(enriching.map { it.second }))
+        val events = enriching.map { it.first }.zip(promoterSync.splitCoBillings(promoterSync.nameLinkedPromoters(enriching.map { it.second })))
         val ids = events.mapNotNull { it.first.id }
         if (ids.isEmpty()) return AssociationFill(emptyMap(), emptySet())
         val withLineup = artistSync.eventIdsWithLineup(ids)
