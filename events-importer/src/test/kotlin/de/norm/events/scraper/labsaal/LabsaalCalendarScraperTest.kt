@@ -207,6 +207,19 @@ class LabsaalCalendarScraperTest {
     }
 
     @Test
+    fun `types an opera as a show and bills nobody, and leaves a Kooperation a concert (events 17141 to 17143)`() {
+        val opera =
+            night(
+                "Opernklasse der Musikschule Reinickendorf im Labsaal Lübars: Die Fee Urgèle von Ignaz Pleyel",
+                "In der heiteren Märchenoper singt die Klasse."
+            )
+
+        opera.eventType shouldBe "SHOW"
+        opera.artists.shouldBeEmpty()
+        night("Kooperation mit der Musikschule Reinickendorf").eventType shouldBe "CONCERT"
+    }
+
+    @Test
     fun `types a disco as a party and bills nobody (event 15339)`() {
         val disco = night("Dorfdisco im LabSaal", "Am Plattentellern sorgt ein DJ für beste Stimmung und erfüllt eure Musikwünsche.")
 

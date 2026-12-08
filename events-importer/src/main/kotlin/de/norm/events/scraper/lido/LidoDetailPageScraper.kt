@@ -3,10 +3,10 @@ package de.norm.events.scraper.lido
 import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.UNRESOLVED_EVENT_DATE
+import de.norm.events.scraper.descriptionText
 import de.norm.events.scraper.extractEventSlug
 import de.norm.events.scraper.hrefAt
 import de.norm.events.scraper.imgSrcAt
-import de.norm.events.scraper.paragraphText
 import de.norm.events.scraper.parsePresaleAndBoxOfficePrices
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.jsoup.nodes.Document
@@ -78,10 +78,24 @@ class LidoDetailPageScraper {
 
     /**
      * The description from `.gig__description` (per-artist bios) and `.event-description__text`
-     * (event blurb), deduplicated in order. `null` without prose.
+     * (event blurb), deduplicated in order, a `<br>` in a paragraph a line break. A line that is only
+     * a rule of underscores or dashes (event 17152) is layout and goes. `null` without prose.
      */
     private fun parseDescription(content: Element): String? =
         content
             .select(".gig__description p, .event-description__text p")
-            .paragraphText(distinct = true)
+            .mapNotNull { paragraph ->
+                paragraph
+                    .descriptionText()
+                    ?.lines()
+                    ?.filterNot { RULE_LINE.matches(it) }
+                    ?.joinToString("\n")
+                    ?.ifBlank { null }
+            }.distinct()
+            .joinToString("\n\n")
+            .ifBlank { null }
+
+    private companion object {
+        val RULE_LINE = Regex("""[_\-–—=\s]{3,}""")
+    }
 }

@@ -137,6 +137,25 @@ class GalilaeakircheOverviewPageScraperTest {
     }
 
     @Test
+    fun `types a Sonstiges row by its title, and reads the run of a combined date cell (event 17217)`() {
+        val html =
+            """
+            <div id="event-4648" class="vsel-content sonstiges vsel-upcoming vsel-future"><h3 class="vsel-meta-title">
+              <a href="https://galilaea-kirche.de/event/ausstellung-aus-erinnerung-waechst-verantwortung/">Ausstellung: Aus Erinnerung wächst Verantwortung</a></h3>
+              <div class="vsel-meta-date vsel-meta-combined-date"><span>Sa. 19.12.26</span> - <span>So. 20.12.26</span></div>
+              <div class="vsel-meta-time"><span>Öffnungszeiten: Samstag von 17:00 bis 22:00 Uhr &amp; Sonntag von 15:00 bis 18:00 Uhr</span></div>
+              <div class="vsel-meta-cats"><span><a href="https://galilaea-kirche.de/event_cat/sonstiges/">Sonstiges</a></span></div></div>
+            """.trimIndent()
+
+        val exhibition = scrape(page(html)).single()
+
+        exhibition.eventType shouldBe EventType.EXHIBITION.name
+        exhibition.eventDate shouldBe LocalDate.of(2026, 12, 19)
+        exhibition.endDate shouldBe LocalDate.of(2026, 12, 20)
+        exhibition.startTime shouldBe LocalTime.of(17, 0)
+    }
+
+    @Test
     fun `returns nothing for a page without events`() {
         scrape("<html><body><p class=\"vsel-no-events\">Es wurden keine Ereignisse gefunden.</p></body></html>").shouldBeEmpty()
     }

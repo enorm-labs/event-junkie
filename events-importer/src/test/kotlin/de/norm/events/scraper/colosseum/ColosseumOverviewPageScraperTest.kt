@@ -276,6 +276,13 @@ class ColosseumOverviewPageScraperTest {
     }
 
     @Test
+    fun `bills the title as the act when the subtitle names a tour (event 17147)`() {
+        scrapeOne(mapOf("title" to "Das Paradies", "description" to "TOUR - „Der Spuk, der uns verbindet“"))
+            .artists shouldBe listOf(ScrapedArtist("Das Paradies", ArtistRole.HEADLINER, titleDerived = true))
+        scrapeOne(mapOf("title" to "Das Paradies", "description" to "Touristen willkommen")).artists.shouldBeEmpty()
+    }
+
+    @Test
     fun `bills both halves of a title that names its own special guest`() {
         // Event 12025.
         val event = scrapeOne(mapOf("title" to "Peter Broderick & The Winterage Men with special guest Marlais"))

@@ -451,6 +451,36 @@ class FrannzOverviewPageScraperTest {
             event.description shouldNotContain "Ort: Club"
         }
 
+        @Test
+        fun `keeps a blank line in the body as a paragraph break (event 17145)`() {
+            val html =
+                """
+                <article id="post-1" class="events event_typ-konzert">
+                    <h2 class="event-title">Point North</h2>
+                    <div class="event-day">9</div>
+                    <div class="event-month">Juni</div>
+                    <div class="entry-content">
+                        <div class="entry-content-wrap">
+                            <div class="content">
+                                <div class="sidebar"><span class="sidebar-val">Ort: Club</span></div>
+                                Tickets im VVK bei [<a href="https://www.eventim.de">www.eventim.de</a>](<a href="https://www.eventim.de">www.eventim.de</a>)<br />
+                                <br />
+                                &nbsp;<br />
+                                <br />
+                                Seit Beginn ihrer Karriere machen Point North auf sich aufmerksam.<br />
+                                <br />
+                                Point North gründeten sich 2017 in Los Angeles.<br />
+                                Sie touren 2027.
+                            </div>
+                        </div>
+                    </div>
+                </article>
+                """.trimIndent()
+
+            scraper.scrape(Jsoup.parse(html, baseUrl), baseUrl).single().description shouldBe
+                "Seit Beginn ihrer Karriere machen Point North auf sich aufmerksam.\n\nPoint North gründeten sich 2017 in Los Angeles.\nSie touren 2027."
+        }
+
         // Lines taken from the live page.
         private val emphasisHtml =
             """
@@ -492,6 +522,8 @@ class FrannzOverviewPageScraperTest {
                     "Ihr Album Pull Like A Dog, erscheint 2026.",
                     "Die Energie, die beim Singen entsteht.",
                     "Für Schüler*innen und Hörer*innen, per utm_medium.",
+                    // The rule of underscores before it opens a paragraph.
+                    "",
                     "LINKS"
                 ).joinToString("\n")
         }
@@ -510,6 +542,8 @@ class FrannzOverviewPageScraperTest {
                     "Ihr Album _Pull Like A Dog,_ erscheint 2026.",
                     "Die Energie, die beim Singen entsteht.",
                     "Für Schüler*innen und Hörer*innen, per utm_medium.",
+                    // The rule of underscores before it opens a paragraph.
+                    "",
                     "**LINKS**"
                 ).joinToString("\n")
         }

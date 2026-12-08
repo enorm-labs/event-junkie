@@ -31,7 +31,7 @@ import java.time.MonthDay
  * (`Do<br>15.10.`, no year, so the weekday picks it), the party name in `h2`, a tagline in `h3`
  * and free text whose bold runs are the DJs. A line that is only a clock is the start, or the
  * doors when it reads `Tür`. A private party ("Geschlossene Gesellschaft") is skipped, and so is a
- * night the house is closed (`Heute mal geschlossen !`, #3964).
+ * night the house is closed (`Heute mal geschlossen !`, #3964) or on its season break (`Winterpause in der L.U.X`).
  *
  * The text stays plain on purpose (#6023): its bold is layout, the DJ runs this parser reads (`DJ **Lehmann**`), taglines
  * (`**Punchy electro cuts and cosmic dance-rock tunes …**`) and clock lines (`**22.00 Uhr**`).
@@ -74,7 +74,7 @@ class LuxOverviewPageScraper(
             logger.debug { "L.U.X night on $date is a private party ('$title'), skipping" }
             return null
         }
-        if (CLOSED.containsMatchIn("$title $subtitle")) {
+        if (CLOSED.containsMatchIn("$title $subtitle") || BREAK.containsMatchIn(title)) {
             logger.debug { "L.U.X night on $date is a closure ('$title'), skipping" }
             return null
         }
@@ -167,5 +167,8 @@ class LuxOverviewPageScraper(
 
         /** The whole word only, so `Geschlossene Gesellschaft` stays with [PRIVATE_PARTY]. */
         val CLOSED = Regex("""\b(?:geschlossen|closed)\b""", RegexOption.IGNORE_CASE)
+
+        /** The house's season break, `Winterpause in der L.U.X` (event 17219): a notice, not a night. */
+        val BREAK = Regex("""\b(?:winter|sommer|weihnachts)pause\b""", RegexOption.IGNORE_CASE)
     }
 }

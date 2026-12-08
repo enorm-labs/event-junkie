@@ -102,7 +102,8 @@ class SchokoladenOverviewPageScraper {
         val (promoters, ticketNotice) = parsePromoters(block)
 
         val description = parseDescription(info)
-        val plainDescription = stripMarkupOrNull(description)
+        // The act reading sees each paragraph as one line, as it did before the description kept its line breaks.
+        val plainDescription = stripMarkupOrNull(description)?.replace(LINE_BREAK_IN_PARAGRAPH, " ")
 
         return ScrapedEvent(
             title = title,
@@ -203,14 +204,14 @@ class SchokoladenOverviewPageScraper {
 
     /**
      * The paragraphs of `.event-description` with their bold and italic, a blank line between each, or `null`, without the
-     * [withoutLinkFooter] the venue closes most nights with. Each paragraph stays one line, a `<br>` in it a space, so the
-     * footer cut and the aftershow line see the lines they saw before #6023.
+     * [withoutLinkFooter] the venue closes most nights with. A `<br>` stays a line break and a `<br><br>` a blank line: the
+     * venue often writes the whole text as one `<p>` (event 17090).
      */
     internal fun parseDescription(info: Element?): String? {
         val description = info?.selectFirst(".event-description") ?: return null
         return description
             .select("p")
-            .mapNotNull { paragraph -> paragraph.descriptionText(keepMarkup = true)?.replace(LINE_BREAKS, " ") }
+            .mapNotNull { paragraph -> paragraph.descriptionText(keepMarkup = true) }
             .joinToString("\n\n")
             .ifBlank { null }
             ?.let(::withoutLinkFooter)
@@ -330,9 +331,10 @@ class SchokoladenOverviewPageScraper {
             return lines.subList(0, end).joinToString("\n").ifBlank { null }
         }
 
-        /** A ticket shortlink or a Facebook event, with or without its scheme. */
-        private val LINE_BREAKS = Regex("""\s*\n\s*""")
+        /** A single line break, not the blank line between two paragraphs. */
+        private val LINE_BREAK_IN_PARAGRAPH = Regex("""(?<!\n)[ \t]*\n[ \t]*(?!\n)""")
 
+        /** A ticket shortlink or a Facebook event, with or without its scheme. */
         private val FOOTER_LINK =
             Regex("""(?:https?://)?(?:www\.)?(?:vvk\.link|(?:fb|facebook)\.com/events)/\S*""", RegexOption.IGNORE_CASE)
 

@@ -6,6 +6,7 @@ import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.UNRESOLVED_EVENT_DATE
+import de.norm.events.scraper.billsMarket
 import de.norm.events.scraper.blankToNull
 import de.norm.events.scraper.buildArtistsForEventType
 import de.norm.events.scraper.extractEventSlug
@@ -42,7 +43,7 @@ import java.time.LocalTime
  * the festival-day normalization ([normalizeFestivalDays]), so its type wins in the merge. The
  * detail page is primary for everything else (promoter, prices, ticket URL, description). The
  * `sold out` badge may render on either page; the merge ORs the flag. Merging is
- * [AstraWebsiteImporter]'s job.
+ * [AstraWebsiteImporter]'s job. A market is dropped ([billsMarket], EVENT_SCOPE.md §3.2): `THE BIG QUEER MARKET`.
  *
  * Most fields come from the `.event__*` markup shared with the detail page
  * ([parseAstraEventBlock]); artists are extracted here because that needs both the subtitle
@@ -112,6 +113,10 @@ class AstraOverviewPageScraper {
         baseUrl: String
     ): ScrapedEvent? {
         val block = parseAstraEventBlock(article, baseUrl) ?: return null
+        if (billsMarket(block.title)) {
+            logger.info { "Astra: '${block.title}' is a market, skipping" }
+            return null
+        }
 
         // Astra omits `kind` for some events and dumps others in its generic "Other"; refine both from
         // the title here (not in the shared block parser) so the authoritative overview type is set

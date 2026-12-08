@@ -32,6 +32,11 @@ class UfaFabrikMonthPageScraperTest {
     }
 
     @Test
+    fun `skips the market its subtitle names, which EVENT_SCOPE keeps out (events 17139, 17140)`() {
+        month("ufafabrik-program-202612.html").filter { it.title == "Winterzauber unterm Zelt" }.shouldBeEmpty()
+    }
+
+    @Test
     fun `parses a concert row in full`() {
         val event = october.single { it.sourceId == "ufa_fabrik:40154-2026-10-01-2000" }
         event.title shouldBe "ELSA"

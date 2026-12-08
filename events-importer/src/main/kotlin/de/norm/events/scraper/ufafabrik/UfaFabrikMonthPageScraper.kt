@@ -10,6 +10,7 @@ import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.ISO_DATE_LENGTH
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
+import de.norm.events.scraper.billsMarket
 import de.norm.events.scraper.buildArtistsForEventType
 import de.norm.events.scraper.forChildrenIf
 import de.norm.events.scraper.headlinersFromTitle
@@ -34,6 +35,7 @@ private val logger = KotlinLogging.logger {}
  * `li.calendar-view-day__row` in it one show: time, room, labelled prices, teaser image, the
  * house's genre label, title and subtitle, and a banner for "Karten kaufen", "Ausverkauft" or
  * "Fällt aus". Padding days from the months either side are skipped, since their own page lists them.
+ * A market is skipped too ([billsMarket], EVENT_SCOPE.md §3.2): the title or the subtitle names it, `der Wintermarkt in der ufaFabrik`.
  *
  * One node serves every date of a run, so the `sourceId` is the node plus date and time.
  */
@@ -71,6 +73,10 @@ class UfaFabrikMonthPageScraper {
         val named = namedTiers(tiers).takeIf { admission == null && prices.labelled(PRESALE_LABEL) == null && prices.labelled(BOX_OFFICE_LABEL) == null }
         val time = parseTime(row.textAt(".views-field-field-time"))
         val subtitle = row.textAt(".views-field-field-subtitle")
+        if (billsMarket("$title\n${subtitle.orEmpty()}")) {
+            logger.info { "ufaFabrik: '$title' on $date is a market, skipping" }
+            return null
+        }
         val label = row.textAt(".views-field-field-genre")
         val eventType = genreType(label)
         // The label names a format ("Theater", "Mitsing-Abend") more often than a style (#3107)
