@@ -116,6 +116,9 @@ than avoid it:
   use it.
 - **Metropol** — a boxing night plays here, filed under the `Boxing` category. `MetropolOverviewPageScraper.isSport`
   drops a row whose category is `Boxing`, `Boxen` or `Sport`.
+- **Columbiahalle** — a boxing night plays here. The venue publishes no category. The scraper drops a row when its title,
+  a subtitle line or the teaser names `Boxen`, `Boxing` or `Boxkampf`. It does not read the description, because
+  `Boxen` also means loudspeakers.
 
 The consequence is worth stating plainly. **An arena's imported event count is well below what its own programme page
 shows**, and that is correct rather than a bug.

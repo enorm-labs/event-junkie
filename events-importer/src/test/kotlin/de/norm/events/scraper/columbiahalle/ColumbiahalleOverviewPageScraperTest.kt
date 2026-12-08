@@ -227,6 +227,14 @@ class ColumbiahalleOverviewPageScraperTest {
     }
 
     @Test
+    fun `skips a boxing night and keeps the concerts beside it`() {
+        // The first three October 2027 cards from the live listing on 2026-12-08 (#6179).
+        val kept = scraper.scrape(fixtureDocument("columbiahalle/columbiahalle-overview-boxing.html", baseUrl), baseUrl)
+
+        kept.map { it.title } shouldContainExactly listOf("Kruder & Dorfmeister", "Frank Turner & The Sleeping Souls")
+    }
+
+    @Test
     fun `stores the destination a relocation sticker names`() {
         // The Betontod card from the live listing on 2026-09-30.
         val betontod = scraper.scrape(fixtureDocument("columbiahalle/columbiahalle-overview-relocated.html", baseUrl), baseUrl).single()

@@ -51,6 +51,9 @@ import java.util.Locale
  * The listing has no category. A blurb that calls the act comedians types the night COMEDY, and
  * a `Live mit <names>` line then bills those names, not the show's title (`Bratwurst & Baklava`, #3767).
  *
+ * **Boxing is dropped** (`docs/EVENT_SCOPE.md` §3.1): a boxing night would default to `CONCERT`. The title, an `h3` line or
+ * the teaser naming the sport is the cue ([BOXING], #6179). The blurb is not read, because "Boxen" also means loudspeakers.
+ *
  * @see ColumbiahalleWebsiteImporter for the HTTP fetch orchestrator.
  * @see <a href="https://www.columbiahalle.berlin/veranstaltungen.html">Columbiahalle programme</a>
  */
@@ -101,7 +104,7 @@ class ColumbiahalleOverviewPageScraper {
 
     /**
      * Parses one `.eventlist_event` card into a [ScrapedEvent], or `null` without the Contao event
-     * id, a title, or a resolvable date.
+     * id, a title, or a resolvable date, or for a boxing night.
      */
     private fun parseCard(
         card: Element,
@@ -125,6 +128,11 @@ class ColumbiahalleOverviewPageScraper {
         // The tour name is the subtitle; the artists read every line, so a support line in the second
         // `h3` is billed (#1953).
         val subtitleLines = card.select("h3").map { it.text().trim() }.filter { it.isNotBlank() }
+        val teaser = card.textAt("p.teaser")
+        if ((listOf(title) + subtitleLines + listOfNotNull(teaser)).any { BOXING.containsMatchIn(it) }) {
+            logger.info { "Skipping boxing night '$title' (event $eventId)" }
+            return null
+        }
         val subtitle = subtitleLines.firstOrNull()
         val times = card.textAt(".zeit").orEmpty()
         val sticker = card.textAt(".stoerer").orEmpty()
@@ -132,7 +140,6 @@ class ColumbiahalleOverviewPageScraper {
         val titleType = inferConcertVenueType(title)
         val eventType = if (titleType == EventType.CONCERT.name && description.orEmpty().contains(COMEDIAN_CUE)) EventType.COMEDY.name else titleType
         val (presale, boxOffice, priceNote) = parsePrices(card)
-        val teaser = card.textAt("p.teaser")
 
         return ScrapedEvent(
             title = title,
@@ -289,6 +296,9 @@ class ColumbiahalleOverviewPageScraper {
     private companion object {
         /** The blurb's word for a comedy act: "Die beiden Comedians und Freunde …". */
         val COMEDIAN_CUE = Regex("""\bcomedian(?:s|in|innen)?\b""", RegexOption.IGNORE_CASE)
+
+        /** Boxing as a word, out of scope like every sport: "Profi und AMA Boxen in einer Mixfightshow". */
+        val BOXING = Regex("""\b(?:boxen|boxing|boxkampf)\b""", RegexOption.IGNORE_CASE)
 
         /** Two or more names in a comma list, with no label, date or figure among them. */
         val BARE_BILL = Regex("""[^:\d,]+(?:,[^:\d,]+)+""")
