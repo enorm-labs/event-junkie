@@ -22,6 +22,7 @@ object DescriptionMarkup {
     private val STRAY_BOLD = Regex("""\*\*""")
     private val STRAY_ITALIC = Regex("""(?<![\p{L}\p{N}])_|_(?![\p{L}\p{N}])""")
     private val GLUED_SUFFIX = Regex("""(?<=[\p{L}\p{N}])(_?\*\*_?)(\p{Ll}{1,3})(?![\p{L}\p{N}*_])""")
+    private val GLUED_ITALIC_SUFFIX = Regex("""(?<![\p{L}\p{N}_])_((?:[^\s_][^\n_]*?)?[\p{L}\p{N}])_(\p{Ll}{1,3})(?![\p{L}\p{N}*_])""")
 
     /** Private-use characters that stand in for a span's markers while the stray ones are removed. */
     private const val BOLD_MASK = '\uE000'
@@ -64,11 +65,14 @@ object DescriptionMarkup {
             .last()
 
     /**
-     * [text] with a short ending glued after a bold span moved inside it, so `**_EPICA_**s` reads `**_EPICAs_**` (#6155).
-     * German writes a name's genitive without an apostrophe, and a closing marker before a letter closes nothing.
-     * Only one to three lower-case letters move, so `**A**B**` and `2*3**4` stay as they are.
+     * [text] with a short ending glued after a span moved inside it, so `**_EPICA_**s` reads `**_EPICAs_**` (#6155) and
+     * `_METALLICA_s` reads `_METALLICAs_` (#6206). German writes a name's genitive without an apostrophe, and a closing
+     * marker before a letter closes nothing. Only one to three lower-case letters move, so `**A**B**` and `2*3**4` stay.
+     *
+     * A lone `_` moves an ending only when it closes a span that opens at a word edge, with no `_` between. So the gender
+     * form `Künstler_innen` and `file_name` stay as they are.
      */
-    fun withGluedSuffixesInside(text: String): String = GLUED_SUFFIX.replace(text, "$2$1")
+    fun withGluedSuffixesInside(text: String): String = GLUED_ITALIC_SUFFIX.replace(GLUED_SUFFIX.replace(text, "$2$1"), "_$1$2_")
 
     private fun withoutStrayMarkersOnce(text: String): String =
         STRAY_ITALIC

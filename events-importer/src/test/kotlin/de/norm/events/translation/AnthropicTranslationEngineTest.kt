@@ -186,6 +186,17 @@ class AnthropicTranslationEngineTest {
             server.takeRequest()
         }
 
+    // #6206: Epica's German reply wrote `_METALLICA_s`, and the page showed the underscore.
+    @Test
+    @DisplayName("an answer with an ending glued after an italic span gets the ending inside the span")
+    fun `moves a glued ending inside its italic span`() =
+        runTest {
+            server.enqueue(textResponse("Auf der Bühne von _METALLICA_s M72 Welttournee."))
+            engine().translate(request().copy(text = "On _METALLICA_’s M72 world tour stage.")) shouldBe
+                TranslationResult.Translated("Auf der Bühne von _METALLICAs_ M72 Welttournee.")
+            server.takeRequest()
+        }
+
     @Test
     @DisplayName("an answer that adds a stray marker to a source that has one is still rejected")
     fun `keeps refusing new strays when the source has its own`() =
