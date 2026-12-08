@@ -206,6 +206,8 @@ private val LEGAL_FORMS: Set<String> =
         "ggmbh",
         "mbh",
         "ug",
+        // The non-profit UG.
+        "gug",
         "gbr",
         "kg",
         "ohg",
@@ -333,6 +335,10 @@ private val NAME_CORRECTIONS: Map<String, String> =
         "reset" to "Reset Production",
         // The orchestras' company: the trailing "Berlin" shields its legal form from the strip (#3996).
         "rundfunkorchesterundchöreggmbhberlin" to "Rundfunk-Orchester und -Chöre",
+        // Heimathafen names the choir before the company: "vom Rundfunkchor Berlin, Rundfunk Orchester und der Chöre gGmbH Berlin".
+        "rundfunkchorberlinrundfunkorchesterundderchöreggmbhberlin" to "Rundfunk-Orchester und -Chöre",
+        // "Live" is a strip word, so Heimathafen's reading series "Literatur LIVE" would store as "Literatur".
+        "literatur" to "Literatur LIVE",
         // The initialism guard keeps "NXP Veranstaltungsbetriebs" whole; a mixed-case credit strips to "Nxp" (#3996).
         "nxp" to "NXP Veranstaltungsbetriebs",
         // What the strip leaves of a company credit, restored to the promoter's name (/artist-cleanup): "MB – Konzerte
