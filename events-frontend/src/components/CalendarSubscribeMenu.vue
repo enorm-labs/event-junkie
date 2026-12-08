@@ -13,6 +13,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { calendarSubscription } from '@/lib/calendarSubscription'
+import { countFeature } from '@/lib/outbound'
 import { copyLink } from '@/lib/share'
 import { TEXT_LINK_CLASS } from '@/lib/utils'
 
@@ -32,6 +33,7 @@ const links = computed(() => calendarSubscription(window.location.origin, props.
 const status = ref('')
 
 async function copy(): Promise<void> {
+  countFeature('CALENDAR_SUBSCRIBE')
   status.value =
     (await copyLink(links.value.https)) === 'copied'
       ? t('events.calendar.copied')
@@ -56,19 +58,19 @@ async function copy(): Promise<void> {
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start">
-        <DropdownMenuItem as-child>
+        <DropdownMenuItem as-child @select="countFeature('CALENDAR_SUBSCRIBE')">
           <a :href="links.google" rel="noopener noreferrer" target="_blank">
             <ExternalLink aria-hidden="true" />
             {{ t('events.calendar.google') }}
           </a>
         </DropdownMenuItem>
-        <DropdownMenuItem as-child>
+        <DropdownMenuItem as-child @select="countFeature('CALENDAR_SUBSCRIBE')">
           <a :href="links.webcal">
             <CalendarPlus aria-hidden="true" />
             {{ t('events.calendar.app') }}
           </a>
         </DropdownMenuItem>
-        <DropdownMenuItem as-child>
+        <DropdownMenuItem as-child @select="countFeature('CALENDAR_SUBSCRIBE')">
           <a :href="links.outlook" rel="noopener noreferrer" target="_blank">
             <ExternalLink aria-hidden="true" />
             {{ t('events.calendar.outlook') }}

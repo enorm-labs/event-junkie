@@ -486,7 +486,7 @@ CREATE TABLE counters.daily (
     day date NOT NULL,
     kind text NOT NULL,
     n bigint NOT NULL,
-    CONSTRAINT daily_kind_check CHECK ((kind = 'SEARCH_NO_RESULT'::text)),
+    CONSTRAINT daily_kind_check CHECK ((kind = ANY (ARRAY['SEARCH_NO_RESULT'::text, 'SHARE'::text, 'ADD_TO_CALENDAR'::text, 'CALENDAR_SUBSCRIBE'::text, 'LISTEN_LINK'::text]))),
     CONSTRAINT daily_n_check CHECK ((n > 0))
 );
 

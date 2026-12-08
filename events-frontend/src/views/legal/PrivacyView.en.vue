@@ -98,12 +98,14 @@ const { t } = useI18n()
       <h3>Counts that say nothing about you</h3>
       <p>
         Event Junkie counts how often an event is viewed, how often its ticket link or the link to
-        the event's own page is clicked, and how often a search finds nothing. It stores one number
-        per event, day and kind, and for a click the name of the ticket shop, such as eventim.de.
-        For a click, your browser sends a short message to Event Junkie. The link itself still goes
-        straight to the shop. Neither your IP address nor your browser, a cookie, an account or your
-        search term is stored. So two views can never be traced to the same person. Requests from
-        search engines and other crawlers are not counted.
+        the event's own page is clicked, and how often a search finds nothing. Per day, it also
+        counts how often someone shares a page, adds an event to a calendar, subscribes to the
+        calendar or opens a link to listen to an act. It stores one number per event, day and kind,
+        and for a click the name of the ticket shop, such as eventim.de. For a click, your browser
+        sends a short message to Event Junkie that names only the kind of use. The link itself still
+        goes straight to the shop. Neither your IP address nor your browser, a cookie, an account or
+        your search term is stored. So two views can never be traced to the same person. Requests
+        from search engines and other crawlers are not counted.
       </p>
       <p>
         <strong>Purpose:</strong> to see which events and which ticket shops people want.

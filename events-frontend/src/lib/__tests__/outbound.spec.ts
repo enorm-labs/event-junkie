@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { countOutbound } from '@/lib/outbound'
+import { countFeature, countOutbound } from '@/lib/outbound'
 
 describe('countOutbound', () => {
   afterEach(() => vi.unstubAllGlobals())
@@ -26,5 +26,16 @@ describe('countOutbound', () => {
       },
     })
     expect(() => countOutbound('x', 'SOURCE')).not.toThrow()
+  })
+
+  it('counts a feature by its name alone', () => {
+    const sendBeacon = vi.fn<(url: string) => boolean>(() => true)
+    vi.stubGlobal('navigator', { sendBeacon })
+
+    countFeature('CALENDAR_SUBSCRIBE')
+
+    expect(sendBeacon).toHaveBeenCalledExactlyOnceWith(
+      '/api/counters/features?feature=CALENDAR_SUBSCRIBE',
+    )
   })
 })

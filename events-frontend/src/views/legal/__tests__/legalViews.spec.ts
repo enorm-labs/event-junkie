@@ -192,6 +192,12 @@ const PRIVACY_ELEMENTS: Element[] = [
   // `backup_retention_days` in infra/modules/environment and `backup_retention_backstop_days` in
   // infra/bootstrap; these assertions couple them to the notice.
   // The counters keep no visitor, but they are processing, and the period is what the job deletes at (#482).
+  // Feature use is counted too (#6196), so the notice names it rather than only the event counts.
+  {
+    what: 'count of feature use',
+    en: /how often someone shares a page/i,
+    de: /wie oft jemand eine Seite teilt/i,
+  },
   {
     what: 'retention of the aggregate counts, as a number',
     en: /numbers per day are deleted after\s+90 days/i,

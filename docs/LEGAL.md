@@ -268,12 +268,12 @@ is free text, so the form asks only about the page.
 The counts answer two questions: which events people want, and whether a ticket shop's affiliate programme pays (#480).
 
 - **What is stored:** `counters.event_daily` holds one number per event, day and kind. A ticket or source click also
-  holds the shop's host, for example `eventim.de`. `counters.daily` holds the searches with no result per day, without
-  the term. `counters.shop_monthly` holds the clicks per host and month, with no event.
+  holds the shop's host, for example `eventim.de`. `counters.daily` holds the searches with no result per day, without the term. It also holds the uses of four features per day: share, add to calendar, calendar subscribe and listen links (#6196). `counters.shop_monthly` holds the clicks per host and month, with no event.
 - **What is not stored:** no IP address, no `User-Agent`, no cookie, no session, no account and no search term.
   `CountersTest` checks the columns of the schema and the log line. So two counts cannot be traced to one person.
 - **How a click arrives:** the page sends `POST /api/events/{slug}/outbound?link=TICKET` as a beacon. The link itself
-  goes straight to the shop. The BFF reads the host from the stored link, never from the request.
+  goes straight to the shop. The BFF reads the host from the stored link, never from the request. A feature use
+  arrives as `POST /api/counters/features?feature=SHARE`, which accepts only the four names.
 - **Crawlers do not count.** The BFF reads the `User-Agent` once, in memory, and counts only a browser (`ClientKind`).
 - **The access log shows the beacon** like any request, under the log data row below. Its query string holds only the
   link's kind.

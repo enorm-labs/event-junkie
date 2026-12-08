@@ -333,6 +333,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/counters/features": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Count one use of a feature
+         * @description The site sends it as a beacon when a visitor shares a page, adds an event to a calendar, subscribes to the calendar feed or follows a listen link. Adds one to a count per day and feature, and stores nothing about the visitor.
+         */
+        post: operations["feature"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/auth/sign-in": {
         parameters: {
             query?: never;
@@ -3601,6 +3621,27 @@ export interface operations {
                  */
                 slug: string;
             };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    feature: {
+        parameters: {
+            query: {
+                /** @description The feature used. */
+                feature: "SHARE" | "ADD_TO_CALENDAR" | "CALENDAR_SUBSCRIBE" | "LISTEN_LINK";
+            };
+            header?: never;
+            path?: never;
             cookie?: never;
         };
         requestBody?: never;
