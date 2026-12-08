@@ -77,7 +77,8 @@ const { t } = useI18n()
       <p>
         Eine Webseite auszuliefern bedeutet zwangsläufig, dass dein Browser eine Anfrage sendet und
         die beteiligten Server sie protokollieren. Dabei können verarbeitet werden: Datum und
-        Uhrzeit der Anfrage, die angeforderte Seite oder Datei, der HTTP-Status und die übertragene
+        Uhrzeit der Anfrage, die angeforderte Seite oder Datei mit den Angaben in ihrer Adresse,
+        etwa einem Suchbegriff oder gewählten Filtern, der HTTP-Status und die übertragene
         Datenmenge, die zuvor besuchte Seite sowie Angaben zu Browser und Betriebssystem. Deine
         IP-Adresse gehört nicht dazu: Der Webserver verwendet ein Log-Format, das sie auslässt,
         sodass gar keine Adresse geschrieben wird.
