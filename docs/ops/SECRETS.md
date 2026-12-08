@@ -451,8 +451,8 @@ destination in the UI.
 
 ### `events-bff-db` — the BFF's own database login
 
-The BFF faces the internet, so it does not use the `events` role (ADR-053). Its role `bff` reads the `events` schema and writes only `accounts`, where
-visitor accounts and sessions live. Migration V193 grants exactly that. **It fails if `bff` is missing**, because `events` cannot create roles, and then the
+The BFF faces the internet, so it does not use the `events` role (ADR-053). Its role `bff` reads the `events` schema. It writes `accounts`, where
+visitor accounts and sessions live, and `counters`, the aggregate counts (#482). Migrations V193 and V335 grant exactly that. **It fails if `bff` is missing**, because `events` cannot create roles, and then the
 importer does not start. So the role comes first, on both clusters, **before the release that carries V193**.
 
 On each database node, as in §postgres-exporter:

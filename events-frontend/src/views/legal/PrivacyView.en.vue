@@ -34,12 +34,13 @@ const { t } = useI18n()
       <p>
         Event Junkie runs no analytics and embeds no third-party fonts, maps, social widgets or
         advertising. It sets no cookie until you open the sign-in page, and nothing on this site
-        needs an account. Nothing you do here is tracked or profiled. What remains is the
-        unavoidable minimum: a web server records requests so the site can be delivered and
-        defended, and your browser remembers which language, colour scheme and list view you chose.
-        If you ask a map what is near you, your position stays in your browser. If you create an
-        account, I keep your e-mail address until you delete it (section 6). If you turn on
-        notifications, they pass through your browser maker's push service, encrypted (section 6).
+        needs an account. Nothing you do here is tracked or profiled. The site counts views and
+        ticket clicks per event, without knowing whose (section 2). What remains is the unavoidable
+        minimum: a web server records requests so the site can be delivered and defended, and your
+        browser remembers which language, colour scheme and list view you chose. If you ask a map
+        what is near you, your position stays in your browser. If you create an account, I keep your
+        e-mail address until you delete it (section 6). If you turn on notifications, they pass
+        through your browser maker's push service, encrypted (section 6).
       </p>
       <p>
         <strong>Images come from Event Junkie too.</strong> Event Junkie downloads them once and
@@ -93,6 +94,26 @@ const { t } = useI18n()
         overwritten. A line often disappears sooner that way. The log store deletes everything older
         than 14 days regardless. Entries are kept longer where a specific security incident requires
         it. This page always states the period actually configured.
+      </p>
+      <h3>Counts that say nothing about you</h3>
+      <p>
+        Event Junkie counts how often an event is viewed, how often its ticket link or the link to
+        the event's own page is clicked, and how often a search finds nothing. It stores one number
+        per event, day and kind, and for a click the name of the ticket shop, such as eventim.de.
+        For a click, your browser sends a short message to Event Junkie. The link itself still goes
+        straight to the shop. Neither your IP address nor your browser, a cookie, an account or your
+        search term is stored. So two views can never be traced to the same person. Requests from
+        search engines and other crawlers are not counted.
+      </p>
+      <p>
+        <strong>Purpose:</strong> to see which events and which ticket shops people want.
+        <strong>Legal basis:</strong> Art. 6 (1) (f) GDPR. My legitimate interest is shaping the
+        site around what visitors actually use. The message sent on a click appears in the server
+        log, like any request.
+      </p>
+      <p>
+        <strong>Retention:</strong> the numbers per day are deleted after <strong>90 days</strong>.
+        The total of clicks per ticket shop and month is kept. It names no event.
       </p>
       <p>
         <strong>Backups:</strong> the database is backed up. Those backups are normally kept for

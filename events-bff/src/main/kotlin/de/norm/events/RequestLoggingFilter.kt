@@ -1,6 +1,7 @@
 package de.norm.events
 
 import de.norm.events.LogContextConfiguration.Companion.REQUEST_ID
+import de.norm.events.common.ClientKind
 import io.github.oshai.kotlinlogging.KotlinLogging
 import io.github.oshai.kotlinlogging.Level
 import org.springframework.beans.factory.annotation.Value

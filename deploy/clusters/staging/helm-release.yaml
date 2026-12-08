@@ -100,7 +100,7 @@ spec:
     # Measured at 51% of memory, ~300 MB of it Flux.
     bff:
       replicaCount: 1
-      # Its own `bff` role: DML on `accounts`, SELECT on `events` (ADR-053). Out of band, like `events-db`.
+      # Its own `bff` role: DML on `accounts` and `counters`, SELECT on `events` (ADR-053). Out of band, like `events-db`.
       database:
         existingSecret: "events-bff-db"
       # One replica at rest, a second under load (#1774). Production's values follow its release.

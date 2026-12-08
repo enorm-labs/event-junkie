@@ -191,6 +191,12 @@ const PRIVACY_ELEMENTS: Element[] = [
   // Backup retention is a separate period from log retention (#277). The numbers are
   // `backup_retention_days` in infra/modules/environment and `backup_retention_backstop_days` in
   // infra/bootstrap; these assertions couple them to the notice.
+  // The counters keep no visitor, but they are processing, and the period is what the job deletes at (#482).
+  {
+    what: 'retention of the aggregate counts, as a number',
+    en: /numbers per day are deleted after\s+90 days/i,
+    de: /Zahlen je Tag werden nach\s+90 Tagen/i,
+  },
   {
     what: 'backup retention period, as a number',
     en: /normally kept for\s+30 days/i,

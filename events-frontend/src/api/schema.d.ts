@@ -313,6 +313,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/events/{slug}/outbound": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Count a click on an event's ticket or source link
+         * @description The site sends it as a beacon when a visitor follows the link; the link itself goes straight to the shop. Adds one to a count per event, day and shop host, and stores nothing about the visitor (#482). The host is read from the stored link, never from the request. 404 when the slug is unknown.
+         */
+        post: operations["outbound"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/auth/sign-in": {
         parameters: {
             query?: never;
@@ -3560,6 +3580,33 @@ export interface operations {
         responses: {
             /** @description OK */
             200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    outbound: {
+        parameters: {
+            query: {
+                /** @description Which link was followed: `TICKET` or `SOURCE`. */
+                link: "TICKET" | "SOURCE";
+            };
+            header?: never;
+            path: {
+                /**
+                 * @description Slug of the event.
+                 * @example 2026-06-18-lido-sam-prekop-john-mcentire
+                 */
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };

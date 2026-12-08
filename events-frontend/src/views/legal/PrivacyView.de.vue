@@ -37,7 +37,8 @@ const { t } = useI18n()
         Event Junkie betreibt keine Analyse-Tools und bindet keine Schriften, Karten,
         Social-Media-Widgets oder Werbung von Dritten ein. Cookies setzt es erst, wenn du die
         Anmeldeseite öffnest, und ein Konto brauchst du für nichts auf dieser Seite. Nichts von dem,
-        was du hier tust, wird getrackt oder zu einem Profil verarbeitet. Übrig bleibt das
+        was du hier tust, wird getrackt oder zu einem Profil verarbeitet. Die Seite zählt Aufrufe
+        und Ticket-Klicks je Veranstaltung, ohne zu wissen, von wem (Abschnitt 2). Übrig bleibt das
         unvermeidbare Minimum: Ein Webserver protokolliert Anfragen, damit die Seite ausgeliefert
         und geschützt werden kann, und dein Browser merkt sich, welche Sprache, welches Farbschema
         und welche Ansicht du gewählt hast. Fragst du eine Karte, was in deiner Nähe läuft, bleibt
@@ -102,6 +103,28 @@ const { t } = useI18n()
         älter als 14 Tage ist. Ausgenommen sind Einträge, die wegen eines konkreten
         Sicherheitsvorfalls länger aufbewahrt werden müssen. Genannt wird hier immer die tatsächlich
         konfigurierte Frist.
+      </p>
+      <h3>Zählungen ohne Bezug zu dir</h3>
+      <p>
+        Event Junkie zählt, wie oft eine Veranstaltung aufgerufen wird, wie oft ihr Ticket-Link oder
+        der Link zur Seite der Veranstaltung geklickt wird und wie oft eine Suche nichts findet.
+        Gespeichert wird je Veranstaltung, Tag und Art nur eine Zahl, bei einem Klick dazu der Name
+        des Ticket-Shops, etwa eventim.de. Für einen Klick sendet dein Browser eine kurze Meldung an
+        Event Junkie. Der Link selbst führt unverändert direkt zum Shop. Gespeichert werden weder
+        deine IP-Adresse noch dein Browser, ein Cookie, ein Konto oder dein Suchbegriff. Zwei
+        Aufrufe lassen sich deshalb nicht derselben Person zuordnen. Anfragen von Suchmaschinen und
+        anderen Crawlern zählen nicht.
+      </p>
+      <p>
+        <strong>Zweck:</strong> zu erkennen, welche Veranstaltungen und welche Ticket-Shops gefragt
+        sind. <strong>Rechtsgrundlage:</strong> Art. 6 Abs. 1 lit. f DSGVO. Mein berechtigtes
+        Interesse ist, die Seite nach dem auszurichten, was Besucher*innen tatsächlich nutzen. Die
+        Meldung beim Klick steht wie jede Anfrage im Server-Log.
+      </p>
+      <p>
+        <strong>Speicherdauer:</strong> Die Zahlen je Tag werden nach <strong>90 Tagen</strong>
+        gelöscht. Die Summe der Klicks je Ticket-Shop und Monat bleibt erhalten. Sie nennt keine
+        Veranstaltung.
       </p>
       <p>
         <strong>Sicherungskopien:</strong> Die Datenbank wird gesichert. Diese Sicherungen werden im

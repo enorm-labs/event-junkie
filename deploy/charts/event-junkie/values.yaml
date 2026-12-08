@@ -48,8 +48,8 @@ bff:
   # Ignored while bff.autoscaling is on.
   replicaCount: 2
   # bff.database.existingSecret names a Secret with the `bff` role's login, the same key names as
-  # `database.secretKeys`. That role reads `events` and writes only `accounts` (ADR-053). Empty means
-  # the BFF shares `database.existingSecret` with the importer, as before.
+  # `database.secretKeys`. That role reads `events` and writes only `accounts` and `counters`
+  # (ADR-053, #482). Empty means the BFF shares `database.existingSecret` with the importer, as before.
   database:
     existingSecret: ""
   # bff.autoscaling renders an HPA on CPU (#1774). Off by default, so k3d keeps a fixed count. A new

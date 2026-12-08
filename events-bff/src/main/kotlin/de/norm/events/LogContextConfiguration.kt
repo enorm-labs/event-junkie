@@ -1,5 +1,6 @@
 package de.norm.events
 
+import de.norm.events.common.ClientKind
 import io.micrometer.context.ContextRegistry
 import jakarta.annotation.PostConstruct
 import org.slf4j.MDC

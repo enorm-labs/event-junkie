@@ -2,6 +2,8 @@ package de.norm.events.event
 
 import de.norm.events.common.QueryParameters
 import de.norm.events.common.ResponseCache
+import de.norm.events.counter.Counters
+import de.norm.events.counter.EventCount
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.Parameter
 import io.swagger.v3.oas.annotations.tags.Tag
@@ -9,10 +11,15 @@ import org.springdoc.core.annotations.ParameterObject
 import org.springframework.data.domain.Pageable
 import org.springframework.data.web.PageableDefault
 import org.springframework.format.annotation.DateTimeFormat
+import org.springframework.http.HttpHeaders
+import org.springframework.http.HttpStatus
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
+import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.RequestHeader
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RequestParam
+import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.web.bind.annotation.RestController
 import org.springframework.web.server.ServerWebExchange
 import java.time.Clock
@@ -31,6 +38,8 @@ class EventController(
     /** `bff.events.served` (#415). Counts events handed out, not requests — see [BffMetrics]. */
     private val metrics: BffMetrics,
     private val cache: ResponseCache,
+    /** Views and outbound clicks, with no visitor in them (#482). Outside the cache, like [metrics]. */
+    private val counters: Counters,
     private val clock: Clock
 ) {
     @GetMapping
@@ -98,11 +107,42 @@ class EventController(
     @Operation(summary = "Get a single event by slug")
     suspend fun findBySlug(
         @Parameter(description = "Unique event slug (format: {date}-{venue}-{title}).", example = "2026-06-18-lido-sam-prekop-john-mcentire", required = true)
-        @PathVariable slug: String
+        @PathVariable slug: String,
+        @Parameter(hidden = true)
+        @RequestHeader(HttpHeaders.USER_AGENT, required = false)
+        userAgent: String?
     ): EventDetailResponse =
-        cache
-            .get(DetailKey(slug)) { eventService.findBySlug(slug) }
-            .also { metrics.recordServed(BffMetrics.ENDPOINT_DETAIL, 1) }
+        detail(slug).also {
+            metrics.recordServed(BffMetrics.ENDPOINT_DETAIL, 1)
+            counters.view(it.core.id, userAgent)
+        }
+
+    @PostMapping("/{slug}/outbound")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Operation(
+        summary = "Count a click on an event's ticket or source link",
+        description =
+            "The site sends it as a beacon when a visitor follows the link; the link itself goes straight to the shop. " +
+                "Adds one to a count per event, day and shop host, and stores nothing about the visitor (#482). " +
+                "The host is read from the stored link, never from the request. 404 when the slug is unknown."
+    )
+    suspend fun outbound(
+        @Parameter(description = "Slug of the event.", example = "2026-06-18-lido-sam-prekop-john-mcentire", required = true)
+        @PathVariable slug: String,
+        @Parameter(description = "Which link was followed: `TICKET` or `SOURCE`.", required = true)
+        @RequestParam link: OutboundLink,
+        @Parameter(hidden = true)
+        @RequestHeader(HttpHeaders.USER_AGENT, required = false)
+        userAgent: String?,
+        exchange: ServerWebExchange
+    ) {
+        OUTBOUND_PARAMS.rejectUnknownIn(exchange)
+        val event = detail(slug)
+        val url = (if (link == OutboundLink.TICKET) event.ticketUrl else event.sourceUrl) ?: return
+        counters.click(event.core.id, link.count, url, userAgent)
+    }
+
+    private suspend fun detail(slug: String): EventDetailResponse = cache.get(DetailKey(slug)) { eventService.findBySlug(slug) }
 
     @GetMapping("/{slug}/related")
     @Operation(
@@ -141,7 +181,17 @@ class EventController(
 
         /** `/today` and `/{slug}/related` take no parameters at all, so any is a mistake worth reporting. */
         val NO_PARAMS = QueryParameters.accepting()
+
+        val OUTBOUND_PARAMS = QueryParameters.accepting(QueryParameters.named("link"))
     }
+}
+
+/** The two links of an event a visitor can follow out of the site, and what a click on each counts as. */
+enum class OutboundLink(
+    val count: EventCount
+) {
+    TICKET(EventCount.TICKET_CLICK),
+    SOURCE(EventCount.SOURCE_CLICK)
 }
 
 /**

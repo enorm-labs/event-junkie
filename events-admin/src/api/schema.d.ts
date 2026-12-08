@@ -974,6 +974,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/counters/shops": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Clicks per shop host and month, latest month first, most clicks first */
+        get: operations["shops"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/artists/{id}/musicbrainz-candidates": {
         parameters: {
             query?: never;
@@ -3908,6 +3925,26 @@ export interface components {
              */
             totalPages: number;
         };
+        /** @description The clicks on ticket and source links to one shop host in one month */
+        ShopClicksResponse: {
+            /**
+             * Format: date
+             * @description The month, as its first day in Berlin.
+             * @example 2026-12-01
+             */
+            month: string;
+            /**
+             * @description The host of the links, without `www.`.
+             * @example eventim.de
+             */
+            shopHost: string;
+            /**
+             * Format: int64
+             * @description Clicks by visitors in a browser. Crawlers are not counted.
+             * @example 42
+             */
+            clicks: number;
+        };
         /** @description A page of results with pagination metadata */
         PageResponseArtistResponse: {
             /** @description The items on this page */
@@ -6174,6 +6211,26 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["PageResponseEventSuggestionResponse"];
+                };
+            };
+        };
+    };
+    shops: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ShopClicksResponse"][];
                 };
             };
         };

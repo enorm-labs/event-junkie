@@ -111,7 +111,7 @@ spec:
     # repeating them here would be a second place to look with nothing to say. The HPA's bounds are
     # defaults too, and only its switch is here (#1774).
     bff:
-      # Its own `bff` role: DML on `accounts`, SELECT on `events` (ADR-053). Out of band, like `events-db`.
+      # Its own `bff` role: DML on `accounts` and `counters`, SELECT on `events` (ADR-053). Out of band, like `events-db`.
       database:
         existingSecret: "events-bff-db"
       autoscaling:

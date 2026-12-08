@@ -1,0 +1,16 @@
+### ============================================================
+### Admin: Counters — clicks per ticket shop and month (#482)
+###
+### The BFF counts outbound clicks with no visitor in them. This
+### is the number the affiliate question in #480 needs.
+### ============================================================
+
+### Clicks per shop host, latest month first
+GET {{importer-host}}/api/admin/counters/shops
+Accept: application/json
+
+> {%
+    client.test("status is 200", function () {
+        client.assert(response.status === 200, "Expected 200 but got " + response.status);
+    });
+%}

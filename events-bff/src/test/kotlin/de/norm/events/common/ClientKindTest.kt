@@ -1,4 +1,4 @@
-package de.norm.events
+package de.norm.events.common
 
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test

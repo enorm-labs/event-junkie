@@ -26,6 +26,7 @@ import { useRelatedEvents } from '@/composables/useRelatedEvents'
 import { descriptionFor } from '@/lib/description'
 import { CHRISTMAS_MARKET } from '@/lib/christmasMarkets'
 import { FOR_CHILDREN, inFeatureOrder, MARKET_KIND_PREFIX } from '@/lib/eventFeatures'
+import { countOutbound } from '@/lib/outbound'
 import { withReferral } from '@/lib/referral'
 import { usePageMeta } from '@/composables/usePageMeta'
 import { eventPageMeta, notFoundPageMeta, placeholderPageMeta } from '@/lib/pageMeta'
@@ -367,13 +368,25 @@ useStructuredData(() => (event.value ? eventPageJsonLd(event.value, locale.value
               "
               as-child
             >
-              <a :href="withReferral(event.ticketUrl)" rel="noopener noreferrer" target="_blank">
+              <a
+                :href="withReferral(event.ticketUrl)"
+                rel="noopener noreferrer"
+                target="_blank"
+                @click="countOutbound(event.slug, 'TICKET')"
+                @auxclick="countOutbound(event.slug, 'TICKET')"
+              >
                 <Ticket aria-hidden="true" />
                 {{ t('events.detail.buyTickets') }}
               </a>
             </Button>
             <Button v-if="event.sourceUrl" as-child variant="outline">
-              <a :href="withReferral(event.sourceUrl)" rel="noopener noreferrer" target="_blank">
+              <a
+                :href="withReferral(event.sourceUrl)"
+                rel="noopener noreferrer"
+                target="_blank"
+                @click="countOutbound(event.slug, 'SOURCE')"
+                @auxclick="countOutbound(event.slug, 'SOURCE')"
+              >
                 <ExternalLink aria-hidden="true" />
                 {{ t('events.detail.eventPage') }}
               </a>
@@ -437,6 +450,8 @@ useStructuredData(() => (event.value ? eventPageJsonLd(event.value, locale.value
           :class="UNDERLINED_LINK_CLASS"
           rel="noopener noreferrer"
           target="_blank"
+          @click="countOutbound(event.slug, 'SOURCE')"
+          @auxclick="countOutbound(event.slug, 'SOURCE')"
           >{{ t('events.detail.originalText') }}</a
         >
       </p>
