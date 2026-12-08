@@ -72,9 +72,10 @@ const { t } = useI18n()
       <p>
         Delivering a web page necessarily means your browser sends a request, and the servers
         involved record it. The following may be processed: date and time of the request, the page
-        or file requested, the HTTP status and amount of data transferred, the referring page, and
-        your browser and operating system identification. Your IP address is not among them: the web
-        server uses a log format that omits it, so no address is written in the first place.
+        or file requested with what its address carries, such as a search term or the filters you
+        chose, the HTTP status and amount of data transferred, the referring page, and your browser
+        and operating system identification. Your IP address is not among them: the web server uses
+        a log format that omits it, so no address is written in the first place.
       </p>
       <p>
         <strong>Purpose:</strong> delivering the site, keeping it available and secure, defending
