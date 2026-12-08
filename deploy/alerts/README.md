@@ -215,9 +215,11 @@ reason to widen the rule. `ej-source-never-succeeded` covers the other end: a so
 cleanup would delete more than half of the 20 or more upcoming rows a source holds skips the cleanup, so the rows stay. The judgement counts what would be
 deleted, after re-keyed rows are set aside, so a parse that reads teasers as events under new ids is a collapse too, and so is a re-key that renames every
 title. The importer counts such runs in a row on `event_source.collapse_streak` and republishes it as `importer_source_collapse_streak`.
-`ej-source-collapsed` fires once, when the streak is exactly two. The third run accepts the lower count and deletes the rest, so the rule names the source
-one run before that. **A manual or forced import counts as a run, so the third one deletes.** An empty source's streak keeps rising, and
-`ej-source-scrapes-nothing` names it instead. Its WARN, `Skipped the stale cleanup`, names both counts.
+`ej-source-collapsed` fires when the streak is two or more, at most once a day. The third run accepts the lower count and deletes the rest, so the rule
+names the source one run before that. **A manual or forced import counts as a run, so the third one can follow within minutes.** Two imports inside one
+30-minute evaluation move the streak from 1 to 3 unseen, so the rule matches two or more, not exactly two: the mail then arrives after the delete, but it
+arrives ([#6166](https://github.com/enorm-labs/event-junkie/issues/6166)). An empty source deletes nothing and its streak keeps rising, so the rule names it
+once a day beside `ej-source-scrapes-nothing`. Its WARN, `Skipped the stale cleanup`, names both counts.
 
 **37h, not 24h**, for the reason [#617](https://github.com/enorm-labs/event-junkie/issues/617) gives about the dashboard panel: the interval _is_ 24h, so a 24h
 threshold flags the whole catalogue every day as a matter of routine, and a rule that fires every day is a rule that gets muted. **Not 36h either**: a

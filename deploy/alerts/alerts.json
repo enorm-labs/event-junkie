@@ -306,10 +306,10 @@
     "stream_name": "importer_source_collapse_streak",
     "is_real_time": false,
     "enabled": true,
-    "description": "On two runs in a row, a source's stale cleanup would have deleted more than half of the 20 or more upcoming events it holds, so the cleanup waits for the third run. That run accepts the lower count and deletes the rest, and a re-listed event then returns under a new id without its RSVPs. A manual or forced import counts as a run, so the third deletes. Look at the venue's page before that run: a listing that lost a month, a body that parsed as nothing or teasers read as events is a parser fix. An empty source is left to ej-source-scrapes-nothing. Which source: `scripts/o2-query.sh <env> promql 'max by (source) (importer_source_collapse_streak) == 2'`, and its WARN `Skipped the stale cleanup` names both counts.",
+    "description": "On two runs in a row, a source's stale cleanup would have deleted more than half of the 20 or more upcoming events it holds, so the cleanup waits for the third run. That run accepts the lower count and deletes the rest, and a re-listed event then returns under a new id without its RSVPs. A manual or forced import counts as a run, so the third can follow within minutes, and this mail can then arrive after the delete. Look at the venue's page before the next run: a listing that lost a month, a body that parsed as nothing or teasers read as events is a parser fix. An empty source keeps a rising streak and deletes nothing; ej-source-scrapes-nothing names it too. Which source: `scripts/o2-query.sh <env> promql 'max by (source) (importer_source_collapse_streak) >= 2'`, and its WARN `Skipped the stale cleanup` names both counts.",
     "query_condition": {
       "type": "promql",
-      "promql": "sum(max by (source) (importer_source_collapse_streak) == bool 2)",
+      "promql": "sum(max by (source) (importer_source_collapse_streak) >= bool 2)",
       "promql_condition": {
         "column": "value",
         "operator": ">",

@@ -473,21 +473,22 @@ rule(
 # cleanup (#5934), so the rows stay and `ej-source-emptied` never sees zero. The importer keeps
 # the run of collapses on `event_source.collapse_streak` and republishes it every tick, so "two
 # runs in a row" is one gauge and survives a deploy, which the `importer_source_collapses_total`
-# counter does not. Exactly two, because one collapse can be a page served once in a bad state,
-# and the third accepts the lower count and cleans: the rule fires once, before the delete. An
-# empty source's streak keeps rising, and `ej-source-scrapes-nothing` names it instead.
+# counter does not. Two, because one collapse can be a page served once in a bad state, and the
+# third accepts the lower count and cleans. Two or more, not exactly two: two imports inside one
+# evaluation interval move the streak past 2 unseen (#6166), and the silence keeps it to one mail.
 rule(
     "ej-source-collapsed",
     "On two runs in a row, a source's stale cleanup would have deleted more than half of the 20 "
     "or more upcoming events it holds, so the cleanup waits for the third run. That run accepts "
     "the lower count and deletes the rest, and a re-listed event then returns under a new id "
-    "without its RSVPs. A manual or forced import counts as a run, so the third deletes. Look at "
-    "the venue's page before that run: a listing that lost a month, a body that parsed as "
-    "nothing or teasers read as events is a parser fix. An empty source is left to "
-    "ej-source-scrapes-nothing. Which source: "
-    "`scripts/o2-query.sh <env> promql 'max by (source) (importer_source_collapse_streak) == 2'`, "
+    "without its RSVPs. A manual or forced import counts as a run, so the third can follow within "
+    "minutes, and this mail can then arrive after the delete. Look at the venue's page before "
+    "the next run: a listing that lost a month, a body that parsed as nothing or teasers read as "
+    "events is a parser fix. An empty source keeps a rising streak and deletes nothing; "
+    "ej-source-scrapes-nothing names it too. Which source: "
+    "`scripts/o2-query.sh <env> promql 'max by (source) (importer_source_collapse_streak) >= 2'`, "
     "and its WARN `Skipped the stale cleanup` names both counts.",
-    "sum(max by (source) (importer_source_collapse_streak) == bool 2)",
+    "sum(max by (source) (importer_source_collapse_streak) >= bool 2)",
     ">",
     0,
     stream_name="importer_source_collapse_streak",
