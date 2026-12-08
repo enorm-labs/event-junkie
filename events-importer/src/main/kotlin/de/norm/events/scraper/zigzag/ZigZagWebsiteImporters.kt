@@ -85,16 +85,19 @@ abstract class AbstractZigZagWebsiteImporter(
     /**
      * The title's act, unless the title opens with a programme name: then the page's acts that the title names after it.
      * `A Soulful Christmas - Keith Tynes & Band` bills Keith Tynes (event 16025). A page act inside the title's act keeps
-     * the title's act, so `Uri Gincel Quintet` stays the band.
+     * the title's act, so `Uri Gincel Quintet` stays the band. A title that names two or more page acts bills them in its
+     * order: `Jeff Aug - Murat Parlak Quintet` is a co-bill, not a programme.
      */
     private fun billed(
         event: ScrapedEvent,
         pageActs: List<ScrapedArtist>
     ): List<ScrapedArtist> {
         if (event.artists.isEmpty()) return pageActs
+        val named = pageActs.filter { event.title.contains(it.name, ignoreCase = true) }
+        if (named.size >= 2) return named.sortedBy { event.title.indexOf(it.name, ignoreCase = true) }
         val titleActOnPage = event.artists.any { titleAct -> pageActs.any { titleAct.name.contains(it.name, ignoreCase = true) } }
         if (titleActOnPage) return event.artists
-        return pageActs.filter { event.title.contains(it.name, ignoreCase = true) }.ifEmpty { event.artists }
+        return named.ifEmpty { event.artists }
     }
 }
 

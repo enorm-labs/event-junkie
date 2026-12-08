@@ -239,6 +239,39 @@ class BinuuDetailPageScraperTest {
         shadowplay.description shouldContain "**TICKETS**"
     }
 
+    // Event 17273: one paragraph per `<p>`, with a blank line between them.
+    @Test
+    fun `separates the paragraphs of the blurb with a blank line`() {
+        binuuDescription("<p>The fan night.</p><p>&nbsp;</p><p><strong>Minimum age:</strong> 18</p>") shouldBe
+            "The fan night.\n\n**Minimum age:** 18"
+    }
+
+    // Event 17273 has no promoters[]; its blurb credits the organiser in German and again in English.
+    @Test
+    fun `reads the organiser from a credit paragraph when the payload names no promoter`() {
+        val html = fixtureText("binuu/binuu-detail-arch-enemy.html")
+        val url = "https://binuu.de/de/events/inzpqdgvi1eab2q"
+        val credited =
+            html
+                .replace("promoters: [{", "sponsors: [{")
+                .replace(
+                    "text: \"\\u003Cp>ARCH ENEMY",
+                    "text: \"\\u003Cp>Veranstalter: Fandom Night\\u003C/p>\\u003Cp>Organizer: Fandom Night\\u003C/p>\\u003Cp>ARCH ENEMY"
+                )
+        scraper.scrape(Jsoup.parse(credited, url), url)!!.promoters shouldContainExactly listOf("Fandom Night")
+        // The payload's own promoters win.
+        archEnemy.promoters shouldContainExactly listOf("Cobra Agency", "Festsaal Kreuzberg Booking")
+    }
+
+    @Test
+    fun `reads an organiser credit that ends a line of fields, and none from prose`() {
+        binuuOrganisers("Datum: Dienstag, 9. Februar 2027 Konzertbeginn: 20:00 Uhr Veranstalter: NIPPONGAKU") shouldContainExactly
+            listOf("NIPPONGAKU")
+        binuuOrganisers("Veranstalter*in: Fandom Night.") shouldContainExactly listOf("Fandom Night")
+        binuuOrganisers("RAZZZAR ist initiiert vom Party Arty-Veranstalter und Rapper Yaneq.") shouldBe emptyList()
+        binuuOrganisers(null) shouldBe emptyList()
+    }
+
     // The pair rule reads the plain copy, so every fixture reads the words it read before #6023. A `<br>` inside a
     // paragraph is a line break now, where it was a space, so the comparison ignores how the words are spaced.
     @Test

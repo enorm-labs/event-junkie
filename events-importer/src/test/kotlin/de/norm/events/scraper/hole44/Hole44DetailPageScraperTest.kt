@@ -9,6 +9,9 @@ import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.string.shouldContain
+import io.kotest.matchers.string.shouldEndWith
+import io.kotest.matchers.string.shouldNotContain
 import io.kotest.matchers.string.shouldStartWith
 import org.jsoup.Jsoup
 import org.junit.jupiter.api.Test
@@ -98,6 +101,21 @@ class Hole44DetailPageScraperTest {
         event.title shouldBe "Modern English"
         event.ticketUrl.shouldNotBeNull() shouldStartWith "https://www.eventim.de/noapp/event/modern-english-hole-44-21500096/"
         event.status shouldBe "RELOCATED"
+    }
+
+    @Test
+    fun `reads the full description with its paragraphs, not the excerpt of the first JSON-LD block`() {
+        // Events 17229 and 17230: an `em-event-schema` block whose description is an excerpt cut with `…` comes first.
+        val url = "https://hole-berlin.de/event/2027-06-16-3oh3/"
+        val event = parse("hole44-detail-excerpt-schema.html", url).shouldNotBeNull()
+
+        val description = event.description.shouldNotBeNull()
+        description shouldStartWith "Es ist fast zwanzig Jahre her, dass 3OH!3"
+        description shouldContain "ins Berliner Hole44 führt.\n\n3OH!3 gründeten sich als DIY-Projekt"
+        description shouldEndWith "auf ironische Art und Weise respektlos."
+        description shouldNotContain "…"
+        event.eventDate shouldBe LocalDate.of(2027, 6, 16)
+        event.imageUrl shouldBe "https://hole-berlin.de/wp-content/uploads/2026/12/3oh3-berlin.webp"
     }
 
     @Test

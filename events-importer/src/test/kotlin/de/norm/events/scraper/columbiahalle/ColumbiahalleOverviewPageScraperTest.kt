@@ -232,6 +232,8 @@ class ColumbiahalleOverviewPageScraperTest {
         val kept = scraper.scrape(fixtureDocument("columbiahalle/columbiahalle-overview-boxing.html", baseUrl), baseUrl)
 
         kept.map { it.title } shouldContainExactly listOf("Kruder & Dorfmeister", "Frank Turner & The Sleeping Souls")
+        // Event 17224: a duo, not two acts.
+        kept.first { it.sourceId == "columbiahalle:9813" }.artists.map { it.name } shouldContainExactly listOf("Kruder & Dorfmeister")
     }
 
     @Test

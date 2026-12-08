@@ -402,6 +402,10 @@ class ActSplittingTest {
         headlinersFromTitle("HAUTE & FREDDY").map { it.name } shouldContainExactly listOf("HAUTE & FREDDY")
         // Monarch bills the duo as its whole title (#2952).
         headlinersFromTitle("FERRIS & SYLVESTER").map { it.name } shouldContainExactly listOf("FERRIS & SYLVESTER")
+        // Columbiahalle bills the duo as its whole title (event 17224), and Zig Zag the quartet (event 17242).
+        headlinersFromTitle("Kruder & Dorfmeister").map { it.name } shouldContainExactly listOf("Kruder & Dorfmeister")
+        headlinersFromTitle("Faces & Places").map { it.name } shouldContainExactly listOf("Faces & Places")
+        headlinersFromTitle("Faces & Places Quartet").map { it.name } shouldContainExactly listOf("Faces & Places Quartet")
         // Neue Zukunft bills the band as the support after a `+` (#2958).
         headlinersFromTitle("Dazzling Killmen + Prophet & Flesh").map { it.name } shouldContainExactly
             listOf("Dazzling Killmen", "Prophet & Flesh")

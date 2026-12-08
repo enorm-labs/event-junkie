@@ -4,6 +4,7 @@ import de.norm.events.common.stripMarkupOrNull
 import de.norm.events.event.ArtistRole
 import de.norm.events.event.EventStatus
 import de.norm.events.event.EventType
+import de.norm.events.scraper.CONJUNCTION_TAIL_MARKERS
 import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.FOUR_DIGIT_CLOCK
 import de.norm.events.scraper.ScrapedArtist
@@ -172,7 +173,7 @@ class AdmiralspalastDetailPageScraper {
      *
      * A concert title bills its act before the dash, without the house's act tails, and a tribute
      * or score frame bills none but an ensemble named after it. A programme part that ends `mit der <ensemble>` bills only the
-     * ensemble. A ballet names its work before the
+     * ensemble. An act part `<headliner> with <guest>` bills the guest as a guest. A ballet names its work before the
      * dash and bills only a company named after it: `Der Nussknacker - Imperial Ballet & Live Orchestra`.
      * These rules stay here and out of the shared lists, which other venues read (#3150).
      */
@@ -196,7 +197,21 @@ class AdmiralspalastDetailPageScraper {
                 .first()
                 .replace(ACT_TAIL, "")
                 .trim()
-        return if (act == title) asWritten else buildArtistsForEventType(act, subtitle = null, eventType = eventType)
+        return actWithGuest(act) ?: if (act == title) asWritten else buildArtistsForEventType(act, subtitle = null, eventType = eventType)
+    }
+
+    /**
+     * The headliner and the guest of `Nick Cave with Colin Greenwood` (events 17268, 17269). The guest plays in the
+     * headliner's set, so it is a guest, not a support (#5359). `with the Band` or `with Orchestra` names no act.
+     */
+    private fun actWithGuest(act: String): List<ScrapedArtist>? {
+        val (headliner, guest) = WITH_GUEST.matchEntire(act)?.destructured ?: return null
+        val firstWord = guest.substringBefore(' ').lowercase()
+        if (firstWord in CONJUNCTION_TAIL_MARKERS || ENSEMBLE.containsMatchIn(guest)) return null
+        return listOf(
+            ScrapedArtist(name = headliner.trim(), role = ArtistRole.HEADLINER, titleDerived = true),
+            ScrapedArtist(name = guest.trim(), role = ArtistRole.GUEST, titleDerived = true)
+        )
     }
 
     /** The company a ballet's title names after its work, before any `&` or `mit`; `Ballett mit Orchester` names none. */
@@ -324,6 +339,9 @@ class AdmiralspalastDetailPageScraper {
 
         /** The house's act tails: `Helmut Lotti goes Classic`, `Alexander Eder Unplugged`, `Karat 50+1`. */
         val ACT_TAIL = Regex("""\s+(?:goes\s+classic|unplugged|\d+\+\d+)\s*$""", RegexOption.IGNORE_CASE)
+
+        /** `<headliner> with <guest>`: the act part of a concert title. */
+        val WITH_GUEST = Regex("""^(.+?)\s+with\s+(.+)$""", RegexOption.IGNORE_CASE)
 
         /** A frame whose acts follow the dash, which the shared builder already reads: `Celebrating Meat Loaf' - …`. */
         val LEADING_FRAME = Regex("""^celebrating\s""", RegexOption.IGNORE_CASE)

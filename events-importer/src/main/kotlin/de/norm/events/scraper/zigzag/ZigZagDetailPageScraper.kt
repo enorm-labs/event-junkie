@@ -44,9 +44,10 @@ data class ZigZagDetail(
  * The line-up comes before the "(for English please scroll down)" line, one musician a line:
  * `Name - instrument (country)` in `h3` or `p` elements, or in one `h3` broken by `<br>`. The dash
  * can be an en dash or lack the space before it, and the country can be missing or lack its opening
- * bracket. A `Special Guest: Name (instrument)` line joins them. Each name is a headliner, because a band has no
+ * bracket, or name two countries (`(DE/IE)`). A `Special Guest: Name (instrument)` line joins them. Each name is a headliner, because a band has no
  * support act; the instrument has no field to go to.
  *
+ * The blurb's paragraphs are a blank line apart, and a run of line-up lines stays one paragraph.
  * The blurb keeps its bold and italic (#6023): the venue bolds each band and musician where the blurb introduces them.
  * The pointer line is then `_(for English please scroll down)_`, which the split still finds, and the fallback drops
  * it by its plain copy, [stripMarkup] of the line.
@@ -59,9 +60,9 @@ class ZigZagDetailPageScraper {
         val tickets = if (ticketsAt >= 0) paragraphs.drop(ticketsAt).joinToString(" ") { it.text() } else ""
         val lines = blurb.mapNotNull(::blurbLine)
         // The pointer line stays in until the split, which needs it to know the text holds both languages.
-        val bilingual = splitBilingualDescription(lines.joinToString("\n"))
+        val bilingual = splitBilingualDescription(paragraphs(lines))
         return ZigZagDetail(
-            description = bilingual?.original ?: lines.filterNot { ENGLISH_BELOW.matches(stripMarkup(it)) }.joinToString("\n").ifEmpty { null },
+            description = bilingual?.original ?: paragraphs(lines.filterNot { ENGLISH_BELOW.matches(stripMarkup(it)) }).ifEmpty { null },
             descriptionAlt = bilingual?.alt,
             startTime = labelledClock(tickets, START_LABELS),
             doorsTime = labelledClock(tickets, DOORS_LABELS),
@@ -103,6 +104,14 @@ class ZigZagDetailPageScraper {
             .map { it.trim() }
             .filter { it.isNotEmpty() }
 
+    /** The blurb's paragraphs a blank line apart, a run of line-up lines kept together as one. */
+    private fun paragraphs(lines: List<String>): String =
+        lines.zipWithNext().fold(lines.firstOrNull().orEmpty()) { text, (previous, line) ->
+            text + (if (isLineupLine(previous) && isLineupLine(line)) "\n" else "\n\n") + line
+        }
+
+    private fun isLineupLine(line: String): Boolean = LINEUP_LINE.matches(stripMarkup(line))
+
     /** One paragraph of the blurb with its bold and italic, on one line as the split reads it. */
     private fun blurbLine(paragraph: Element): String? = paragraph.descriptionText(keepMarkup = true)?.replace(LINE_BREAKS, " ")
 
@@ -121,10 +130,10 @@ class ZigZagDetailPageScraper {
         val LOCATION = Regex("""location[^:]*:.{0,120}""", RegexOption.IGNORE_CASE)
 
         /**
-         * `Mette Nadja Hansen - Vocals (DK)`, `JOHANN GIESECKE- Trombone`, `Kelvin Sholar - piano USA)`;
+         * `Mette Nadja Hansen - Vocals (DK)`, `JOHANN GIESECKE- Trombone`, `Kelvin Sholar - piano USA)`, `Jeff Aug - Guitar (USA/DE)`;
          * a comma in the name or a full stop means a blurb line.
          */
-        val LINEUP_LINE = Regex("""(\p{L}[^,.!?:;()]{1,60}?)\s*[-–]\s+\p{L}[^.!?:;()]{0,40}?(?:\s*\(?\p{L}{2,3}\))?""")
+        val LINEUP_LINE = Regex("""(\p{L}[^,.!?:;()]{1,60}?)\s*[-–]\s+\p{L}[^.!?:;()]{0,40}?(?:\s*\(?\p{L}{2,3}(?:\s*/\s*\p{L}{2,3})*\))?""")
 
         /** `Special Guest: MFA Kera (vocals)`, the last line of event 13835's band. */
         val GUEST_LINE = Regex("""special guests?\s*:\s*(\p{L}[^,.!?:;()]{1,60}?)(?:\s*\([^()]*\))?""", RegexOption.IGNORE_CASE)

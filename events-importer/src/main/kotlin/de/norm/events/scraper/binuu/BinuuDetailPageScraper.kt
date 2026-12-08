@@ -26,6 +26,9 @@ import tools.jackson.databind.JsonNode
  * the night's, not a DJ's. One performer `X & Y` is two acts when the blurb calls them a pair ("Die beiden …", #5086);
  * any other `&` is part of one act's name.
  *
+ * Promoters come from `promoters[]`; a page without one may credit its organiser in a paragraph of the blurb,
+ * `Veranstalter: Fandom Night` (event 17273), read by [binuuOrganisers].
+ *
  * The blurb keeps its bold and italic (#6023): the venue bolds each act's name where the blurb introduces it. The
  * pair rule reads the plain copy, [stripMarkupOrNull] of the blurb.
  *
@@ -86,7 +89,7 @@ class BinuuDetailPageScraper {
             status = mapBinuuStatus(item.stringOrNull("eventStatus"), item.stringOrNull("startOld")),
             statusNote = binuuRelocationNote(item.stringOrNull("eventStatus"), item.stringOrNull("locationNew"), item.stringOrNull("locationArticle")),
             artists = parseArtists(item, title, eventType, plainDescription),
-            promoters = parsePromoters(item),
+            promoters = parsePromoters(item).ifEmpty { binuuOrganisers(plainDescription) },
             promoterWebsites = parsePromoterWebsites(item)
         )
     }
@@ -182,13 +185,33 @@ class BinuuDetailPageScraper {
 }
 
 /**
- * The HTML `text` blurb with its bold and italic, one line per paragraph, falling back to the whole
+ * The HTML `text` blurb with its bold and italic, a blank line between paragraphs, falling back to the whole
  * fragment without `<p>`. `null` when empty.
  */
 internal fun binuuDescription(html: String?): String? {
     if (html.isNullOrBlank()) return null
     val fragment = Jsoup.parseBodyFragment(html)
     val paragraphs = fragment.select("p").mapNotNull { it.descriptionText(keepMarkup = true) }
-    val text = if (paragraphs.isNotEmpty()) paragraphs.joinToString("\n") else fragment.body().descriptionText(keepMarkup = true)
+    val text = if (paragraphs.isNotEmpty()) paragraphs.joinToString("\n\n") else fragment.body().descriptionText(keepMarkup = true)
     return text?.takeIf { it.isNotBlank() }
 }
+
+/**
+ * The organisers a plain [description] credits at the end of a line, `Veranstalter: Fandom Night` or, in the English half,
+ * `Organizer: Fandom Night`, once each. The label needs its colon and the credit ends the line, so prose that names a
+ * `Party Arty-Veranstalter` names nobody. The venue can run the credit on from other fields,
+ * `… Konzertbeginn: 20:00 Uhr Veranstalter: NIPPONGAKU`.
+ */
+internal fun binuuOrganisers(description: String?): List<String> =
+    description
+        ?.lines()
+        .orEmpty()
+        .mapNotNull {
+            ORGANISER_CREDIT
+                .find(it)
+                ?.groupValues
+                ?.get(1)
+                ?.trimEnd('.')
+        }.distinct()
+
+private val ORGANISER_CREDIT = Regex("""(?:^|\s)(?:Veranstalter(?:\*in)?|Organi[sz]er)\s*:\s*([^:]{1,60}?)\s*$""", RegexOption.IGNORE_CASE)

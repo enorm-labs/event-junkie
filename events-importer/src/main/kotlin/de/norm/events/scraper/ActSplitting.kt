@@ -92,7 +92,12 @@ private val KNOWN_SINGLE_ACTS: Set<String> =
         // A folk and chanson duo ART Stalker bills as its whole title with a padded `+` (event 15507).
         "diotima + david",
         // A Brazilian rap duo of twin sisters MAAYA bills as `Tasha and Tracie` (#4175).
-        "tasha & tracie"
+        "tasha & tracie",
+        // A jazz quartet Zig Zag bills by its name, with or without the word quartet (event 17242).
+        "faces & places",
+        "faces & places quartet",
+        // The Viennese duo Columbiahalle bills as its whole title (event 17224).
+        "kruder & dorfmeister"
     )
 
 /**

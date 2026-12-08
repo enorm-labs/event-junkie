@@ -742,6 +742,12 @@ class ArtistNameMappingTest {
     }
 
     @Test
+    fun `headlinersFromTitle strips a series edition marked with a spaced dash`() {
+        headlinersFromTitle("GADOGADO #1 - ĀNJÍ + BAERK. + Leng Seong").map { it.name } shouldContainExactly
+            listOf("ĀNJÍ", "BAERK.", "Leng Seong")
+    }
+
+    @Test
     fun `headlinersFromTitle drops the Indie in Town series lead before the comma split`() {
         // Urban Spree's title fused the series onto the first act as `Indie in Town - Vence` (#2959).
         headlinersFromTitle("Indie in Town - Vence, M. Lucky, Mirrors For Princes, Yunni").map { it.name } shouldContainExactly
@@ -763,6 +769,15 @@ class ArtistNameMappingTest {
         stripSeriesPrefix("Off the Rails #4: Some Act") shouldBe "Some Act"
         stripSeriesPrefix("Series # 12 : Act") shouldBe "Act"
         stripSeriesPrefix("INDIE IN TOWN – Vence") shouldBe "Vence"
+        // Neue Zukunft's event 17290 marks the edition with a spaced dash.
+        stripSeriesPrefix("GADOGADO #1 - ĀNJÍ + BAERK. + Leng Seong") shouldBe "ĀNJÍ + BAERK. + Leng Seong"
+        stripSeriesPrefix("Night #2 – Act") shouldBe "Act"
+    }
+
+    @Test
+    fun `stripSeriesPrefix keeps a hyphen after an edition mark that has no spaces`() {
+        stripSeriesPrefix("Band #1-Hit") shouldBe "Band #1-Hit"
+        stripSeriesPrefix("Band #1 -Hit") shouldBe "Band #1 -Hit"
     }
 
     // #6056 — `J.A.W` is Jaw Family's night at Lido and Festsaal Kreuzberg, not an act.

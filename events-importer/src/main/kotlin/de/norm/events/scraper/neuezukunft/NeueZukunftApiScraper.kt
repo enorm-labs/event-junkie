@@ -1,12 +1,14 @@
 package de.norm.events.scraper.neuezukunft
 
 import de.norm.events.common.BERLIN
+import de.norm.events.common.stripMarkupOrNull
 import de.norm.events.event.EventType
 import de.norm.events.scraper.EventSource
+import de.norm.events.scraper.PRESENTED_BY_WORDS
+import de.norm.events.scraper.PRESENTS_VERBS
 import de.norm.events.scraper.SCRAPER_JSON
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.blankToNull
-import de.norm.events.scraper.descriptionTextOf
 import de.norm.events.scraper.elfsight.ElfsightEventNode
 import de.norm.events.scraper.elfsight.OCCURRENCE_HORIZON_WEEKS
 import de.norm.events.scraper.elfsight.elfsightActionUrl
@@ -19,6 +21,8 @@ import de.norm.events.scraper.headlinersFromTitle
 import de.norm.events.scraper.htmlParagraphText
 import de.norm.events.scraper.isFestivalTitle
 import de.norm.events.scraper.parseTime
+import de.norm.events.scraper.promoterFromCredit
+import de.norm.events.scraper.splitPromoterCredit
 import io.github.oshai.kotlinlogging.KotlinLogging
 import java.time.Clock
 import java.time.LocalDate
@@ -34,11 +38,8 @@ private const val NEUE_ZUKUNFT_URL = "https://neue-zukunft.org/konzerte.html"
  * Elfsight "Event Calendar" widget on its landing page
  * (`core.service.elfsight.com/p/boot/?w=<widgetId>`).
  *
- * The public page (`neue-zukunft.org`) is a static landing page: the programme is otherwise
- * published only as an image-based monthly PDF poster, and the widget renders client-side, so
- * neither is scrapeable as HTML. The boot API returns every event as clean JSON — the most
- * stable source possible (ADR-007 §"Selector Strategy" priority 1).
- * [NeueZukunftWebsiteImporter] fetches the body; this class parses it.
+ * The site is a static landing page, and the programme is otherwise only a monthly PDF poster. The widget renders
+ * client-side, so the boot API's JSON is the source (ADR-007). [NeueZukunftWebsiteImporter] fetches the body.
  *
  * The payload shape and readers are shared with the other Elfsight venue — see
  * [de.norm.events.scraper.elfsight.ElfsightEventNode]. Each event carries an `id`, `name`, a
@@ -56,6 +57,9 @@ private const val NEUE_ZUKUNFT_URL = "https://neue-zukunft.org/konzerte.html"
  * those carry the date in their `sourceId`; a one-off entry keeps the plain widget id (#333).
  *
  * The description keeps its bold and italic (#6023): the venue stresses acts, dates and prices (`**Kino Motel _Symbolism_**`).
+ *
+ * **Promoters come from a credit line in the description** ([neueZukunftPromoters]): a line of its own that opens
+ * `Presented by …` or ends `… presents:`. A night without one names no promoter. The line stays in the description.
  *
  * @see NeueZukunftWebsiteImporter for the HTTP fetch orchestrator.
  * @see <a href="https://neue-zukunft.org/">Neue Zukunft</a>
@@ -115,11 +119,13 @@ class NeueZukunftApiScraper(
                 else -> EventType.CONCERT.name
             }
 
+        val description = neueZukunftDescription(node.description)
+        val promoters = neueZukunftPromoters(description)
         val recurring = node.repeats()
         return elfsightOccurrenceDates(node, seriesStart, LocalDate.now(clock), VENUE_NAME, id).map { eventDate ->
             ScrapedEvent(
                 title = title,
-                description = neueZukunftDescription(node.description),
+                description = description,
                 eventType = eventType,
                 eventDate = eventDate,
                 startTime = startTime,
@@ -134,7 +140,8 @@ class NeueZukunftApiScraper(
                 priceNote = node.actions.firstNotNullOfOrNull { action -> action.text.blankToNull()?.takeIf { ENTRY_NOTE.containsMatchIn(it) } },
                 soldOut = node.actions.any { it.text.blankToNull()?.contains("sold out", ignoreCase = true) == true },
                 // A festival or house-party title names an event, not a performer; only concerts mint headliners from the title.
-                artists = if (festival || houseParty) emptyList() else headlinersFromTitle(title)
+                artists = if (festival || houseParty) emptyList() else headlinersFromTitle(title),
+                promoters = promoters
             )
         }
     }
@@ -155,8 +162,36 @@ class NeueZukunftApiScraper(
 private val HOUSE_PARTY_TITLE =
     Regex("""\b(?:herbst|sommer|winter|frühlings|fruehlings|haus|hof|kiez|jubiläums|jubilaeums)fest\b""", RegexOption.IGNORE_CASE)
 
-/** The widget's HTML description with its bold and italic; a description without tags keeps its blank lines as paragraphs. */
-internal fun neueZukunftDescription(html: String?): String? {
-    val raw = html.blankToNull() ?: return null
-    return if ('<' in raw) descriptionTextOf(raw, keepMarkup = true) else htmlParagraphText(raw)
+/**
+ * The widget's HTML description with its bold and italic. A `</div><br><div>` ends a paragraph, and a description without
+ * tags keeps its blank lines as paragraphs.
+ */
+internal fun neueZukunftDescription(html: String?): String? = htmlParagraphText(html, keepMarkup = true)
+
+/**
+ * The promoters a [description]'s credit lines name: `Presented by ByteFM, Bedroomdisco & Picky Magazine` (event 17296),
+ * `Unlimited Sonic Use presents:`. Only a whole line counts, so prose that presents an album names nobody. A bare
+ * `Presented by` takes the next line. The house itself (`New Future`) is no promoter.
+ */
+internal fun neueZukunftPromoters(description: String?): List<String> {
+    val lines = stripMarkupOrNull(description)?.lines()?.map { it.trim() }.orEmpty()
+    return lines
+        .mapIndexedNotNull { index, line ->
+            when {
+                BARE_PRESENTED_BY.matches(line) -> lines.getOrNull(index + 1)
+                PRESENTED_BY_LINE.matches(line) || PRESENTS_LINE.matches(line) -> promoterFromCredit(line.trimEnd('.', '!'))
+                else -> null
+            }
+        }.flatMap(::splitPromoterCredit)
+        .filterNot { HOUSE_NAME.matches(it) }
+        .distinct()
 }
+
+private val PRESENTED_BY_LINE = Regex("""(?:$PRESENTED_BY_WORDS)\s*:?\s+\S.*""", RegexOption.IGNORE_CASE)
+
+private val BARE_PRESENTED_BY = Regex("""(?:$PRESENTED_BY_WORDS)\s*:?""", RegexOption.IGNORE_CASE)
+
+/** `<X> presents:`, and the plural `present:` of two co-promoters; the colon is what marks a credit. */
+private val PRESENTS_LINE = Regex(""".+\s(?:$PRESENTS_VERBS|present)\s*:""", RegexOption.IGNORE_CASE)
+
+private val HOUSE_NAME = Regex("""neue\s+zukunft|new\s+future""", RegexOption.IGNORE_CASE)

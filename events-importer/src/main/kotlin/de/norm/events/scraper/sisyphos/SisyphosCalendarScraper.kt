@@ -26,7 +26,8 @@ import java.time.LocalDate
  * The feed keeps past entries; the upsert drops them. The calendar has no entry id, so the
  * `sourceId` is keyed on the Berlin opening date, the key the shop and sisy.fan share.
  *
- * Every night is stored as a party, the market and the open day included (#2302).
+ * Every night is stored as a party, the market and the open day included (#2302). An entry whose title or
+ * subtitle says the club is closed (`CLOSED THIS WEEKEND`, `Dieses Wochenende geschlossen`) is a notice, not a night, and is dropped.
  */
 class SisyphosCalendarScraper {
     private val logger = KotlinLogging.logger {}
@@ -73,6 +74,10 @@ class SisyphosCalendarScraper {
         }
         val end = node.stringOrNull("endRaw")?.let { Instant.parse(it).atZone(BERLIN) }
         val subtitle = node.stringOrNull("subtitle")
+        if (CLOSED.containsMatchIn("$rawTitle ${subtitle.orEmpty()}")) {
+            logger.info { "Sisyphos calendar entry '$rawTitle' is a closure notice, skipping" }
+            return null
+        }
         val eventDate: LocalDate = start.toLocalDate()
         val cleanedTitle = cleanEventTitle(rawTitle)
         return ScrapedEvent(
@@ -104,5 +109,6 @@ class SisyphosCalendarScraper {
 
         private const val CLUB_DOMAIN = "sisyphos-berlin.net"
         private const val PARTY_SUBTITLE = "Party"
+        private val CLOSED = Regex("""\b(?:geschlossen|closed)\b""", RegexOption.IGNORE_CASE)
     }
 }

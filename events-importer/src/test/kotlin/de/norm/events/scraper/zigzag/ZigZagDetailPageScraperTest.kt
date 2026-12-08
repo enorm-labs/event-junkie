@@ -174,6 +174,47 @@ class ZigZagDetailPageScraperTest {
         detail.artists.map { it.name } shouldBe listOf("Mike Russell", "Rudi Redl", "DiCarlo", "MFA Kera")
     }
 
+    // Events 17243 and 17244: each blurb paragraph is a paragraph of the description, the line-up one paragraph.
+    @Test
+    fun `separates the blurb's paragraphs by a blank line and keeps the line-up together`() {
+        val detail =
+            scraper.scrape(
+                Jsoup.parse(
+                    """
+                    <div class="eventitem-column-content">
+                      <p>Lisa Bassenge – Vocals (DE)</p>
+                      <p>Anna Example – Piano (DE)</p>
+                      <p>Die Sängerin singt Lieder über die Liebe.</p>
+                      <p>Ein Abend voller Melodien.</p>
+                      <p>Tickets:</p>
+                    </div>
+                    """.trimIndent()
+                )
+            )
+
+        detail.description shouldBe
+            "Lisa Bassenge – Vocals (DE)\nAnna Example – Piano (DE)\n\nDie Sängerin singt Lieder über die Liebe.\n\nEin Abend voller Melodien."
+    }
+
+    // Events 17245 and 17247: a musician with two countries.
+    @Test
+    fun `reads a line-up line that names two countries`() {
+        val detail =
+            scraper.scrape(
+                Jsoup.parse(
+                    """
+                    <div class="eventitem-column-content">
+                      <p>Jeff Aug - Guitar (USA/DE)</p>
+                      <p>Torsten Goods – Guitar, Vocals (DE/IE)</p>
+                      <p>Murat Parlak – Piano (TR)</p>
+                    </div>
+                    """.trimIndent()
+                )
+            )
+
+        detail.artists.map { it.name } shouldBe listOf("Jeff Aug", "Torsten Goods", "Murat Parlak")
+    }
+
     // Event 12837's page, verbatim: the venue dropped the opening bracket of Kelvin Sholar's country.
     @Test
     fun `reads a country that lost its opening bracket`() {
@@ -231,7 +272,7 @@ class ZigZagDetailPageScraperTest {
         val detail = page("zigzag-detail-jam.html")
 
         detail.description.shouldNotBeNull() shouldEndWith "Nicht verpassen!"
-        stripMarkupOrNull(detail.descriptionAlt).shouldNotBeNull() shouldStartWith "Session Host: Uri Gincel\nHippest session in town!!\nLike every Tuesday"
+        stripMarkupOrNull(detail.descriptionAlt).shouldNotBeNull() shouldStartWith "Session Host: Uri Gincel\n\nHippest session in town!!\n\nLike every Tuesday"
     }
 
     // The venue bolds each band and musician where the blurb introduces them (#6023).
@@ -265,14 +306,14 @@ class ZigZagDetailPageScraperTest {
         }
     }
 
-    /** The halves as the scraper stored them before #6023: each paragraph's plain text on its own line. */
+    /** The halves as the scraper stored them before #6023, each paragraph's plain text a blank line apart. */
     private fun plainHalves(document: Document): Pair<String?, String?> {
         val paragraphs = document.select(".eventitem-column-content p")
         val ticketsAt = paragraphs.indexOfFirst { Regex("""tickets\s*:""", RegexOption.IGNORE_CASE).matches(it.text().trim()) }
         val lines = (if (ticketsAt >= 0) paragraphs.take(ticketsAt) else paragraphs.toList()).map { it.text().trim() }.filter { it.isNotEmpty() }
-        val split = splitBilingualDescription(lines.joinToString("\n"))
+        val split = splitBilingualDescription(lines.joinToString("\n\n"))
         val pointer = Regex("""\(for english please scroll down\)""", RegexOption.IGNORE_CASE)
-        return (split?.original ?: lines.filterNot { pointer.matches(it) }.joinToString("\n").ifEmpty { null }) to split?.alt
+        return (split?.original ?: lines.filterNot { pointer.matches(it) }.joinToString("\n\n").ifEmpty { null }) to split?.alt
     }
 
     private companion object {
