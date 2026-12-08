@@ -131,11 +131,14 @@ class LabsaalCalendarScraper {
 
         private val MARKET = Regex("""markt\b""", RegexOption.IGNORE_CASE)
 
-        /** The house's own words in a title, checked before the shared cues. */
+        /**
+         * The house's own words in a title, checked before the shared cues. An opera is staged, so a `SHOW`, as at Waldbühne:
+         * `Opernklasse der Musikschule Reinickendorf …: Die Fee Urgèle` (event 17143). `Kooperation` is no opera.
+         */
         private val TITLE_FORMATS =
             linkedMapOf(
                 MARKET to EventType.OTHER.name,
-                Regex("""theater|pantomim""", RegexOption.IGNORE_CASE) to EventType.SHOW.name,
+                Regex("""theater|pantomim|\boper(?:n\p{L}*|ette)?\b""", RegexOption.IGNORE_CASE) to EventType.SHOW.name,
                 Regex("""disco\b|silvester|\btanz(?:t|abend|nacht)\b""", RegexOption.IGNORE_CASE) to EventType.PARTY.name
             )
 

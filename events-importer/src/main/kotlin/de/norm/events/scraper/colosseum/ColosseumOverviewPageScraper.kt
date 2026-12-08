@@ -49,7 +49,7 @@ import tools.jackson.databind.JsonNode
  *
  * [buildArtistList] bills a title only when it names a `with special guest` (event 12025): a Colosseum title is as often an event
  * name ("Investment", "Das Betreute Singen September") as a performer's, so minting every title would create artists that are not
- * people. A subtitle that opens with the title uses it as a name, so that title bills one act ([subtitleAct]).
+ * people. A subtitle that opens with the title, or names a tour, makes that title one act ([subtitleAct], [tourAct]).
  *
  * Typing: [VENUE_FORMATS] first, then a sing-along named in the title ([SING_ALONG_TITLE]), then
  * [inferUnmarkedTitleType] over title and subtitle with [CINEMA_AS_PLACE] removed, else `OTHER` —
@@ -134,8 +134,19 @@ class ColosseumOverviewPageScraper {
             artists =
                 hostedTalkBill(title, subtitle)
                     ?: titleGuestBill(title)?.let { (acts, guest) -> buildArtistList(acts, listOf(guest)) }
-                    ?: buildArtistList(title, extractSupportFromSubtitle(subtitle)).ifEmpty { subtitleAct(title, subtitle) }
+                    ?: buildArtistList(title, extractSupportFromSubtitle(subtitle))
+                        .ifEmpty { subtitleAct(title, subtitle) }
+                        .ifEmpty { tourAct(title, subtitle) }
         )
+    }
+
+    /** The title as the act when the subtitle names a tour, `TOUR - „Der Spuk, der uns verbindet“` under `Das Paradies` (event 17147). */
+    private fun tourAct(
+        title: String,
+        subtitle: String?
+    ): List<ScrapedArtist> {
+        val name = title.trim().takeIf { subtitle != null && TOUR.containsMatchIn(subtitle) && !isNonArtistName(it) } ?: return emptyList()
+        return listOf(ScrapedArtist(name = name, role = ArtistRole.HEADLINER, titleDerived = true))
     }
 
     /**
@@ -187,6 +198,9 @@ class ColosseumOverviewPageScraper {
     }
 
     private companion object {
+        /** A tour named in a subtitle: `TOUR - …`, `World Tour 2027`. */
+        private val TOUR = Regex("""\btour\b""", RegexOption.IGNORE_CASE)
+
         /** The title's own support billing, `Peter Broderick & The Winterage Men with special guest Marlais`. */
         private val SPECIAL_GUEST_MARKER = Regex("""\s+(?:with|mit)\s+special\s+guests?:?\s+""", RegexOption.IGNORE_CASE)
 

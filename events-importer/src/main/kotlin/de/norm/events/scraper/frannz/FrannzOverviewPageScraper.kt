@@ -270,11 +270,15 @@ class FrannzOverviewPageScraper(
             ?: promoLines.firstOrNull { it.text.contains(EVENTIM_HOST, ignoreCase = true) }?.let { EVENTIM_URL }
     }
 
-    /** One `<br>`-delimited body line: its cleaned plain text, the same with the venue's emphasis, and the raw `href`s of its anchors. */
+    /**
+     * One `<br>`-delimited body line: its cleaned plain text, the same with the venue's emphasis, the raw `href`s of its anchors,
+     * and whether a blank line comes before it, which opens a paragraph.
+     */
     private data class DescriptionLine(
         val text: String,
         val marked: String,
-        val hrefs: List<String>
+        val hrefs: List<String>,
+        val opensParagraph: Boolean = false
     )
 
     /**
@@ -315,22 +319,37 @@ class FrannzOverviewPageScraper(
         }
         lines.add(current.toString() to hrefs.toList())
 
-        return lines
-            .map { (raw, lineHrefs) ->
-                val plain = cleanDescriptionLine(raw)
-                DescriptionLine(plain, markedDescriptionLine(raw, plain), lineHrefs)
-            }.filter { it.text.isNotBlank() && !BULLET_ONLY.matches(it.text) }
+        var blankBefore = false
+        return lines.mapNotNull { (raw, lineHrefs) ->
+            val plain = cleanDescriptionLine(raw)
+            if (plain.isBlank() || BULLET_ONLY.matches(plain)) {
+                blankBefore = true
+                return@mapNotNull null
+            }
+            DescriptionLine(plain, markedDescriptionLine(raw, plain), lineHrefs, opensParagraph = blankBefore).also { blankBefore = false }
+        }
     }
 
     /**
      * The description: the [lines][descriptionLines] minus the "Tickets im VVK gibt es bei …"
      * promo line — a markdown-link artifact rendered raw, read for the ticket link by
-     * [parseTicketUrl] before it goes. `null` when no prose remains.
+     * [parseTicketUrl] before it goes. A blank line in the body stays a paragraph break (event 17145).
+     * `null` when no prose remains.
      */
     private fun parseDescription(lines: List<DescriptionLine>): String? =
         lines
             .filterNot { TICKET_PROMO_LINE.containsMatchIn(it.text) }
-            .joinToString("\n") { if (keepMarkup) it.marked else it.text }
+            .mapIndexed { index, line ->
+                val gap =
+                    if (index == 0) {
+                        ""
+                    } else if (line.opensParagraph) {
+                        "\n\n"
+                    } else {
+                        "\n"
+                    }
+                gap + if (keepMarkup) line.marked else line.text
+            }.joinToString("")
             .takeIf { it.isNotBlank() }
 
     /**

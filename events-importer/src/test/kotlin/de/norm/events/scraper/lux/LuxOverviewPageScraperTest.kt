@@ -108,6 +108,19 @@ class LuxOverviewPageScraperTest {
     }
 
     @Test
+    fun `the season break notice is skipped (event 17219)`() {
+        parse(
+            """
+            <section><div class="when">So<br>20.12.</div>
+            <div class="details"><h2>Winterpause in der L.U.X</h2><h3>Frohes Fest und guten Rutsch wünschen wir</h3>
+            <p>Wir brauchen mal ne kleine Pause.</p></div></section>
+            <section><div class="when">Fr<br>18.12.</div>
+            <div class="details"><h2>CLUB OPTIMAL</h2><p><strong>TOBI3000</strong></p></div></section>
+            """.trimIndent()
+        ).map { it.title } shouldContainExactly listOf("CLUB OPTIMAL")
+    }
+
+    @Test
     fun `a genre note under a DJ bills no act`() {
         parse(
             """

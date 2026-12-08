@@ -156,6 +156,8 @@ class GenreNormalizerTest {
             .shouldContainExactlyInAnyOrder("Afrobeats", "Amapiano", "Dancehall", "Hip Hop", "Soca")
         normalizeGenre("UK Garage").shouldContainExactly("UK Garage")
         normalizeGenre("Funk").shouldContainExactly("Funk")
+        // Event 17214.
+        normalizeGenre("Pop Anthems, Y2k, Brat Energy").shouldContainExactlyInAnyOrder("Pop", "2000s")
     }
 
     @Test

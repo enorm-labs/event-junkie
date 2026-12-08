@@ -459,6 +459,8 @@ private val NON_GENRE_TOKENS: Set<String> =
         "nightdrive",
         "funkyvocals",
         "uksounds",
+        // A mood Cassiopeia lists beside its styles ("Pop Anthems, Y2k, Brat Energy", event 17214).
+        "brat",
         // Audience / theme / series labels Gretchen pushes into the genre field. [lookupKey] strips
         // non-ASCII letters: "Männerparty" is "mnnerparty", "FLINTA*" is "flinta".
         "flinta",

@@ -660,6 +660,23 @@ class SchokoladenOverviewPageScraperTest {
         footer("$body\n---") shouldBe "$body\n---"
     }
 
+    @Test
+    fun `keeps the line breaks and blank lines of a one-paragraph description (event 17090)`() {
+        val info =
+            Jsoup
+                .parse(
+                    """
+                    <div class="event-info" id="e20270113" data-event-date="2027-01-13"><div class="event-description">
+                    <p><strong>Kolosser</strong> (Noiserock, Berlin)<br /><a href="https://kolosser.bandcamp.com">https://kolosser.bandcamp.com</a><br /><br />doors 19:00 - show 20:00<br /><br /><br /><strong>Kolosser</strong> is a noise rock band.</p>
+                    </div></div>
+                    """.trimIndent(),
+                    baseUrl
+                ).selectFirst(".event-info")
+
+        scraper.parseDescription(info) shouldBe
+            "**Kolosser** (Noiserock, Berlin)\nhttps://kolosser.bandcamp.com\n\ndoors 19:00 - show 20:00\n\n**Kolosser** is a noise rock band."
+    }
+
     // The venue bolds each band where the text introduces it (#6023).
     @Test
     fun `keeps the bold of the description`() {
@@ -668,7 +685,7 @@ class SchokoladenOverviewPageScraperTest {
         descriptions.single { "Ghosts of Berlin" in it } shouldContain "**Ghosts of Berlin**"
     }
 
-    // The act reading and the footer cut take the plain copy, so every fixture strips to the words it stored before #6023.
+    // Every fixture strips to the words it stored before #6023, whitespace aside: the description now keeps the venue's line breaks.
     @Test
     fun `strips the markup to the plain description stored before`() {
         FIXTURES.forEach { fixture ->
@@ -679,10 +696,12 @@ class SchokoladenOverviewPageScraperTest {
                         ?.select("p")
                         ?.paragraphText()
                         ?.let(SchokoladenOverviewPageScraper::withoutLinkFooter)
-                stripMarkupOrNull(scraper.parseDescription(info)) shouldBe before
+                stripMarkupOrNull(scraper.parseDescription(info))?.collapsed() shouldBe before?.collapsed()
             }
         }
     }
+
+    private fun String.collapsed() = replace(Regex("""\s+"""), " ").trim()
 
     private companion object {
         val FIXTURES =

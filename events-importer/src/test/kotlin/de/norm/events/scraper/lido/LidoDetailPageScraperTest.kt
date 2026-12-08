@@ -94,6 +94,20 @@ class LidoDetailPageScraperTest {
 
     // The merge takes these only for a teaser entry, which has no subtitle of its own (#6022).
     @Test
+    fun `keeps a br in a paragraph as a line break, and drops a rule of underscores (event 17152)`() {
+        val url = "https://www.lido-berlin.de/events/2027-04-30-x"
+        val html =
+            """
+            <html><body><div class="event-ticket__content__title"><a href="/events/2027-04-30-x">X</a></div>
+            <div class="event-description__text"><p>Die Party!</p>
+            <p>________________________________<br>Rap Über Hass - Party<br>________________________________<br>Hinweise:<br>Eintritt 18+</p></div>
+            </body></html>
+            """.trimIndent()
+
+        scraper.scrape(Jsoup.parse(html, url), url)!!.description shouldBe "Die Party!\n\nRap Über Hass - Party\nHinweise:\nEintritt 18+"
+    }
+
+    @Test
     fun `reads the acts from the header as the overview reads an article`() {
         sorry.artists shouldContainExactly
             listOf(

@@ -220,12 +220,12 @@ class BerghainDetailPageScraper {
         return Tickets(ticketUrl = ticketUrl, presale = presale, boxOffice = boxOffice.takeUnless { doorUnset }, soldOut = soldOut)
     }
 
-    /** The `.rich-text` description blocks, each with its own lines, or `null`. */
+    /** The `.rich-text` description blocks, each with its own lines and a blank line after it (event 17182), or `null`. */
     private fun parseDescription(content: Element): String? =
         content
             .select(".rich-text")
             .mapNotNull { it.descriptionText(keepMarkup = true) }
-            .joinToString("\n")
+            .joinToString("\n\n")
             .ifEmpty { null }
 
     /** Parsed contents of the "Tickets" block. */

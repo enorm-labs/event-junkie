@@ -36,6 +36,7 @@ import java.time.LocalTime
  * - **The ticket link is an Xceed anchor** in the blurb (`a.wknd-xceed-link`), whose `<p>` blocks are its paragraphs. The older
  *   pages embedded the shop as an `iframe`, so that shape stays the fallback.
  * - **The DJs are a paragraph of their own**: a `🎶 LINE UP` or `🎶 CLUB – …` heading, or a `DJs:` line, names split at ` · `.
+ *   A `Line-Up:` line can follow other lines of its paragraph (`Genres: …`), and each name after it can open with `🎧`.
  *   A `Line-Up` that lists only styles (`Salsa · Bachata`) bills nobody.
  *
  * The blurb stays plain on purpose (#6023): its bold is layout, promo headlines and shouts (`**YOU ALREADY KNOW THE ENERGY.**`)
@@ -116,12 +117,15 @@ class WeekendUpcomingPageScraper {
     private fun lineupNames(lines: List<String>): List<SlotPart> {
         val first = lines.firstOrNull() ?: return emptyList()
         val inline = INLINE_DJS.find(first)
+        val heading = lines.indexOfFirst { LINEUP_HEADING.matches(it) }
         val names =
             when {
                 inline != null -> listOf(inline.groupValues[1])
-                first.startsWith(LINEUP_EMOJI) || LINEUP_HEADING.matches(first) -> lines.drop(1).filterNot { it.endsWith(":") }
+                first.startsWith(LINEUP_EMOJI) -> lines.drop(1).filterNot { it.endsWith(":") }
+                heading >= 0 -> lines.drop(heading + 1).filterNot { it.endsWith(":") }
                 else -> return emptyList()
-            }.flatMap { it.split(NAME_SEPARATOR) }
+            }.map { it.removePrefix(HEADPHONES).trim() }
+                .flatMap { it.split(NAME_SEPARATOR) }
                 .flatMap { actsOf(it).filterNot { act -> isNonArtistName(act.text) }.firstUnpaired() }
         return if (names.any { isStyle(it.text) }) emptyList() else names
     }
@@ -139,6 +143,9 @@ class WeekendUpcomingPageScraper {
         val CLOCK = Regex("""(\d{1,2}:\d{2})[\s  ]*([AP]M)?""", RegexOption.IGNORE_CASE)
 
         const val LINEUP_EMOJI = "🎶"
+
+        /** `🎧 Rokit`: the mark before each name of a `Line-Up:` list. */
+        const val HEADPHONES = "🎧"
 
         val LINEUP_HEADING = Regex("""(?:DJ\s+)?$LINE_UP_WORD:?""", RegexOption.IGNORE_CASE)
 

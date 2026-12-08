@@ -33,7 +33,7 @@ class UfaFabrikEventPageScraperTest {
     fun `the anchor after the label wins over its text, which stays in the blurb`() {
         val event = scrapeBody("""<p>Ein Abend.</p><p>Ticketlink: <a href="https://shop.example/tickets/1">hier</a></p>""")!!
         event.ticketUrl shouldBe "https://shop.example/tickets/1"
-        event.description shouldBe "Ein Abend.\nTicketlink: hier"
+        event.description shouldBe "Ein Abend.\n\nTicketlink: hier"
     }
 
     @Test
@@ -61,8 +61,17 @@ class UfaFabrikEventPageScraperTest {
     fun `a move note set as a heading is read, and the link to the new date is not`() {
         val krumbiegel = "https://ufafabrik.de/veranstaltung/39793/sebastian-krumbiegel"
         val description = scraper.scrape(fixtureDocument("ufafabrik/ufafabrik-detail-krumbiegel.html", krumbiegel), krumbiegel)!!.description.orEmpty()
-        description shouldStartWith "## Verlegt auf den 02.04.2027. Tickets behalten NICHT ihre Gültigkeit.\nSebastian Krumbiegel ist"
+        description shouldStartWith "## Verlegt auf den 02.04.2027. Tickets behalten NICHT ihre Gültigkeit.\n\nSebastian Krumbiegel ist"
         description shouldNotContain "Link zum neuen Termin"
+    }
+
+    @Test
+    fun `keeps a blank line between paragraphs, and a br in one as a line break (event 17140)`() {
+        val event =
+            scrapeBody(
+                "<p>Am 12. und 13. Dezember laden wir ein.</p><p><strong>Wintergenuss für alle</strong><br>Glühwein und Waffeln.</p>"
+            )!!
+        event.description shouldBe "Am 12. und 13. Dezember laden wir ein.\n\n**Wintergenuss für alle**\nGlühwein und Waffeln."
     }
 
     @Test

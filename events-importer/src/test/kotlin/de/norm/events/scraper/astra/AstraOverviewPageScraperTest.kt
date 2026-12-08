@@ -10,6 +10,7 @@ import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.shouldBe
+import org.jsoup.Jsoup
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import java.time.LocalDate
@@ -37,6 +38,22 @@ class AstraOverviewPageScraperTest {
     @Test
     fun `extracts all articles from the fixture`() {
         events shouldHaveSize 10
+    }
+
+    @Test
+    fun `drops a market, which EVENT_SCOPE keeps out (event 17164)`() {
+        val html =
+            """
+            <article class="event" data-realdate="2026-12-12 12:00:00 +0100">
+              <div class="event__date event__date--full">12.12.26</div>
+              <div class="event__middle-col">
+                <h1 class="event__title"><a class="event__title-link" href="/events/2026-12-12-the-big-queer-market">THE BIG QUEER MARKET</a></h1>
+                <div class="event__subtitle">CHRISTMAS EDITION BERLIN</div>
+              </div>
+            </article>
+            """.trimIndent()
+
+        scraper.scrape(Jsoup.parse(html, baseUrl), baseUrl).shouldBeEmpty()
     }
 
     @Test

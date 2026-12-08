@@ -184,6 +184,24 @@ class BerghainDetailPageScraperTest {
         """.trimIndent()
 
     @Test
+    fun `sets a blank line between the description blocks (event 17182)`() {
+        val url = "https://www.berghain.berlin/de/event/82218/"
+        val html =
+            """
+            <html><body><main>
+              <h1>CTM 2027: Spatial Radiants</h1>
+              <p><span class="font-bold">29.01.2027</span> Beginn 21:00</p>
+              <div class="rich-text"><p>Die Nacht bringt Raumklang auf die Anlage.</p></div>
+              <div class="rich-text"><p>Einlass ab 18 Jahren | Bitte respektiert das Foto- und Videoverbot</p></div>
+              <div class="rich-text"><p>Eine Veranstaltung von <a href="https://www.ctm-festival.de">CTM</a>.</p></div>
+            </main></body></html>
+            """.trimIndent()
+
+        scraper.scrape(Jsoup.parse(html, url), url)!!.description shouldBe
+            "Die Nacht bringt Raumklang auf die Anlage.\n\nEinlass ab 18 Jahren | Bitte respektiert das Foto- und Videoverbot\n\nEine Veranstaltung von CTM."
+    }
+
+    @Test
     fun `returns null for a page without the main container`() {
         val url = "https://www.berghain.berlin/de/event/1/"
         scraper.scrape(Jsoup.parse("<html><body><p>no main</p></body></html>", url), url).shouldBeNull()

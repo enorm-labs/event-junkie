@@ -7,6 +7,7 @@ import de.norm.events.scraper.START_LABELS
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.blankToNull
+import de.norm.events.scraper.classifyByTitleKeyword
 import de.norm.events.scraper.headlinersFromTitle
 import de.norm.events.scraper.inferConcertVenueType
 import de.norm.events.scraper.labelledClock
@@ -54,7 +55,7 @@ class GalilaeakircheOverviewPageScraper {
             return null
         }
         val url = resolveUrl(baseUrl, link.attr("href"))
-        val dates = item.select(".vsel-meta-date").mapNotNull { parseListingDate(it.text()) }
+        val dates = item.select(".vsel-meta-date").flatMap { parseListingDates(it.text()) }
         val date = dates.firstOrNull()
         if (date == null) {
             logger.warn { "Galiläakirche event '$title' has no readable date, skipping" }
@@ -63,9 +64,15 @@ class GalilaeakircheOverviewPageScraper {
         val timeLine = item.textAt(".vsel-meta-time")
         val categories = item.select(".vsel-meta-cats a").mapNotNull { mapEventType(it.text(), CATEGORIES) }.distinct()
         val category = categories.firstOrNull()
-        // An event filed under two types (`Konzert` and `Lesung`) is the one its title names.
+        // An event filed under two types (`Konzert` and `Lesung`) is the one its title names, and so is one filed under `Sonstiges`
+        // whose title names a format (`Ausstellung: …`, event 17217).
         val titleType = inferConcertVenueType(title)
-        val eventType = if (category == null || titleType in categories) titleType else category
+        val eventType =
+            when {
+                category == null || titleType in categories -> titleType
+                category == EventType.OTHER.name -> classifyByTitleKeyword(title) ?: category
+                else -> category
+            }
         return ScrapedEvent(
             title = title,
             eventType = eventType,
@@ -112,8 +119,12 @@ class GalilaeakircheOverviewPageScraper {
 
         val CLOCK = Regex("""(?<!\d)(\d{1,2}):(\d{2})(?!\d)""")
 
-        fun parseListingDate(text: String): LocalDate? =
-            DATE.find(text)?.value?.let { if (it.substringAfterLast('.').length == 2) parseGermanShortDate(it) else parseGermanDate(it) }
+        /** Every date of a date cell: one, or a run's first and last day, `Sa. 19.12.26 - So. 20.12.26`. */
+        fun parseListingDates(text: String): List<LocalDate> =
+            DATE
+                .findAll(text)
+                .mapNotNull { match -> match.value.let { if (it.substringAfterLast('.').length == 2) parseGermanShortDate(it) else parseGermanDate(it) } }
+                .toList()
 
         /** The labelled start, else the line's first clock (`12:00 bis 18:00 Uhr`). */
         fun startTime(line: String?): LocalTime? =

@@ -12,7 +12,7 @@ import org.jsoup.nodes.TextNode
 
 /**
  * Pure parser for one show page, `/veranstaltung/<node>/<slug>`: the blurb in the article's
- * `field--name-body`, one paragraph or heading per line. A move is set as a heading — "Verlegt auf den
+ * `field--name-body`, a blank line after each paragraph or heading, a `<br>` in one a line break. A move is set as a heading — "Verlegt auf den
  * 02.04.2027." — and `toEventEntity` reads the new date from it (#4268). A bare link, a photo credit,
  * the link to the new date's page and the house's line on which vouchers it does not take are dropped;
  * they are not about the show. A guest production that
@@ -49,7 +49,7 @@ class UfaFabrikEventPageScraper(
         paragraphs
             .map { paragraph -> lines(paragraph).filterNot { (plain, _) -> TICKET_LINE.containsMatchIn(plain) }.joinToString("\n") { it.second } }
             .filterNot { it.isEmpty() || NOT_ABOUT_THE_SHOW.containsMatchIn(stripMarkup(it)) }
-            .joinToString("\n")
+            .joinToString("\n\n")
             .ifEmpty { null }
 
     /**
