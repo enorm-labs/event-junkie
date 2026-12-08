@@ -91,6 +91,15 @@ class ZigZagOverviewPageScraperTest {
     }
 
     @Test
+    fun `names the act before an en dash, and keeps a quartet whose name holds an ampersand whole`() {
+        // Event 17244: the programme name comes first, and the importer bills the page's act the title names.
+        singleNight("Love Songs – Lisa Bassenge & Band").artists.map { it.name } shouldBe listOf("Love Songs")
+        // Event 17242: the venue titles it `Faces & Places`.
+        singleNight("Faces & Places").artists.map { it.name } shouldBe listOf("Faces & Places")
+        singleNight("Faces & Places Quartet").artists.map { it.name } shouldBe listOf("Faces & Places Quartet")
+    }
+
+    @Test
     fun `keeps the act of a title that ends in a word ending in and, then Beyond`() {
         singleNight("Thousand Beyond").artists.map { it.name } shouldBe listOf("Thousand Beyond")
     }

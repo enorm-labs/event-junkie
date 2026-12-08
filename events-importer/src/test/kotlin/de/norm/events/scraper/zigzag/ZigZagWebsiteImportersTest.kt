@@ -302,6 +302,47 @@ class ZigZagWebsiteImportersTest {
         }
 
     @Test
+    fun `bills the page's act after an en dash, and every page act a co-billed title names in its order`() =
+        runTest {
+            val listing =
+                """
+                <div class="summary-item summary-item-record-type-event">
+                  <a href="/program-mai/17244" class="summary-title-link">Love Songs – Lisa Bassenge &amp; Band</a>
+                  <time class="summary-metadata-item summary-metadata-item--date">December 12, 2026</time>
+                </div>
+                <div class="summary-item summary-item-record-type-event">
+                  <a href="/program-mai/17245" class="summary-title-link">Jeff Aug - Murat Parlak Quintet</a>
+                  <time class="summary-metadata-item summary-metadata-item--date">December 13, 2026</time>
+                </div>
+                <div class="summary-item summary-item-record-type-event">
+                  <a href="/program-mai/17247" class="summary-title-link">Torsten Goods - Dennis Chambers - Brian Charette / State of Mind</a>
+                  <time class="summary-metadata-item summary-metadata-item--date">December 14, 2026</time>
+                </div>
+                """.trimIndent()
+            val pages =
+                mapOf(
+                    "17244" to "<p>Lisa Bassenge – Vocals (DE)</p><p>Anna Example – Piano (DE)</p>",
+                    "17245" to "<p>Murat Parlak – Piano (TR)</p><p>Jeff Aug - Guitar (USA/DE)</p><p>Ben Example – Bass (DE)</p>",
+                    "17247" to
+                        "<p>Brian Charette – Organ (USA)</p><p>Torsten Goods – Guitar, Vocals (DE/IE)</p><p>Dennis Chambers – Drums (USA)</p>"
+                )
+            coEvery { htmlFetcher.fetch(listingUrl, any(), any()) } returns
+                FetchResult.Success(document = Jsoup.parse(listing, listingUrl), etag = null, lastModified = null)
+            coEvery { htmlFetcher.fetchDocument(any()) } answers {
+                val url = firstArg<String>()
+                Jsoup.parse("""<div class="eventitem-column-content">${pages.getValue(url.substringAfterLast('/'))}</div>""", url)
+            }
+
+            val result = importer.importEvents(listingUrl)
+
+            result.shouldBeInstanceOf<ImportResult.Success>()
+            val byUrl = result.events.associateBy { it.sourceUrl.substringAfterLast('/') }
+            byUrl.getValue("17244").artists.map { it.name } shouldBe listOf("Lisa Bassenge")
+            byUrl.getValue("17245").artists.map { it.name } shouldBe listOf("Jeff Aug", "Murat Parlak")
+            byUrl.getValue("17247").artists.map { it.name } shouldBe listOf("Torsten Goods", "Dennis Chambers", "Brian Charette")
+        }
+
+    @Test
     fun `prices a box-office-only night at the door`() =
         runTest {
             stubListing()

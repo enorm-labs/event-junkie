@@ -82,6 +82,18 @@ private fun sentenceGenres(
                 .map { clause to it }
         }
     val words = keyed.map { it.second }
+
+    /**
+     * A decade key counts only when the next word of its clause is a genre: `2000er Pop`, `y2k pop`, `90s Hip Hop`.
+     * Anywhere else it is prose: "since the 80s", "in the 90s she moved".
+     */
+    fun decadeBeforeGenre(index: Int): String? {
+        val (clause, key) = keyed[index]
+        if (!DECADE.matches(key) && key != "y2k") return null
+        val next = keyed.getOrNull(index + 1)?.takeIf { it.first == clause } ?: return null
+        return GENRE_SYNONYMS[key]?.takeIf { vocabularyGenre(next.second) != null }
+    }
+
     val genres = mutableListOf<String>()
     var i = 0
     while (i < words.size) {
@@ -95,9 +107,11 @@ private fun sentenceGenres(
             genres += pair
             i += 2
         } else {
-            vocabularyGenre(words[i])
-                ?.takeIf { genreList || words[i] !in GENRE_ONLY_IN_MUSIC_CONTEXT || inMusicContext(words, i) }
-                ?.let { genres += it }
+            (
+                vocabularyGenre(words[i])
+                    ?.takeIf { genreList || words[i] !in GENRE_ONLY_IN_MUSIC_CONTEXT || inMusicContext(words, i) }
+                    ?: decadeBeforeGenre(i)
+            )?.let { genres += it }
             i++
         }
     }

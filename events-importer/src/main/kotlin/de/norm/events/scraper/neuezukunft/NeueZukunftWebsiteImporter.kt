@@ -66,5 +66,9 @@ val NEUE_ZUKUNFT_LIMITATIONS =
             verified = "2026-10-17"
         ),
         AcceptedLimitation(LimitedAspect.IMAGE, "the calendar widget sets no cover image on upcoming shows", verified = "2026-10-02"),
-        AcceptedLimitation(LimitedAspect.PROMOTERS, "the venue presents every night itself", verified = "2026-11-02")
+        AcceptedLimitation(
+            LimitedAspect.PROMOTERS,
+            "a promoter is read only from a credit line of its own in the text, `Presented by …` or `… presents:`; a night without one names none",
+            verified = "2026-12-08"
+        )
     )

@@ -126,6 +126,16 @@ class DescriptionGenresTest {
     }
 
     @Test
+    fun `a decade right before a genre is a genre, a decade in prose is not`() {
+        // Bi Nuu, event 17273.
+        descriptionGenres("y2k pop & queer anthems. Die besten 2000er Pop- und Queer-Hymnen. All night long 2000s pop") shouldBe listOf("2000s", "Pop")
+        descriptionGenres("Eine Nacht mit 90s Hip Hop") shouldBe listOf("90s", "Hip Hop")
+        descriptionGenres("Played in bands since the 80s").shouldBeEmpty()
+        descriptionGenres("In the 90s she moved to Berlin").shouldBeEmpty()
+        descriptionGenres("The 80s, pop and rock") shouldBe listOf("Pop", "Rock")
+    }
+
+    @Test
     fun `a genre word inside a quoted title is skipped`() {
         descriptionGenres("Kingstar präsentiert: \"Whiskey Tango Foxtrot”, zurück zum Punk") shouldBe listOf("Punk")
         descriptionGenres("Ihr Album „Soul Kitchen“ ist Rock") shouldBe listOf("Rock")

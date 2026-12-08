@@ -99,7 +99,7 @@ class ZigZagOverviewPageScraper(
 
         /** A paragraph of its own, or one the blurb runs straight on from: `(Jazz)Tradition trifft …`. */
         val STYLE = Regex("""^\(([^()]+)\)""")
-        val PROGRAMME_SEPARATOR = Regex("""\s+-\s+|:\s+|\s+(?:plays|celebrates?)\s+""", RegexOption.IGNORE_CASE)
+        val PROGRAMME_SEPARATOR = Regex("""\s+[-–]\s+|:\s+|\s+(?:plays|celebrates?)\s+""", RegexOption.IGNORE_CASE)
 
         /**
          * The weekly jam, the monthly `The JIB Sessions` and the tribute nights name a format or an honoree, not the band on stage:

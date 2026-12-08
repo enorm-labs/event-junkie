@@ -21,6 +21,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.Arguments
 import org.junit.jupiter.params.provider.MethodSource
+import org.junit.jupiter.params.provider.ValueSource
 import java.time.LocalDate
 import java.time.LocalTime
 
@@ -208,6 +209,20 @@ class AdmiralspalastDetailPageScraperTest {
     fun `bills a guest the title names after a support label as support`() {
         val event = scrapeTitle("Chelsea Wolfe + Support: A.A. Williams - THE DARK World Tour", "Konzert")
         event.artists.map { it.name to it.role } shouldBe listOf("Chelsea Wolfe" to ArtistRole.HEADLINER, "A.A. Williams" to ArtistRole.SUPPORT)
+    }
+
+    @Test
+    fun `bills the act after with as the headliner's guest (events 17268, 17269)`() {
+        val event = scrapeTitle("Nick Cave with Colin Greenwood – UK and Europe 2027", "Konzert")
+        event.artists.map { it.name to it.role } shouldBe
+            listOf("Nick Cave" to ArtistRole.HEADLINER, "Colin Greenwood" to ArtistRole.GUEST)
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @ValueSource(strings = ["Jane Doe with the Night Band - Tour 2027", "Jane Doe with Babelsberg Film Orchestra - Tour 2027", "Jane Doe with Friends"])
+    fun `keeps a with that names no act on the headliner`(title: String) {
+        val event = scrapeTitle(title, "Konzert")
+        event.artists.none { it.role == ArtistRole.GUEST } shouldBe true
     }
 
     /** One performance row with [title] as its `<h2>`, in the markup the production page uses. */

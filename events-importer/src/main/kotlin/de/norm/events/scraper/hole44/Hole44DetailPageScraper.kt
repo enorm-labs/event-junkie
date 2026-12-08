@@ -4,6 +4,7 @@ import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.ISO_DATE_LENGTH
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.UNRESOLVED_EVENT_DATE
+import de.norm.events.scraper.descriptionText
 import de.norm.events.scraper.extractEventSlug
 import de.norm.events.scraper.hrefAt
 import de.norm.events.scraper.inferConcertVenueType
@@ -21,12 +22,16 @@ import de.norm.events.scraper.textAt
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
+import tools.jackson.databind.JsonNode
 
 /**
  * Pure HTML parser for Hole 44 Berlin event detail pages (`/event/<date-slug>/`).
  *
  * Each page carries a `<script type="application/ld+json">` schema.org `Event` block — the most
- * stable source (ADR-007 §"Selector Strategy" priority 1) — used for description and image. The
+ * stable source (ADR-007 §"Selector Strategy" priority 1) — used for date and image. An Events Manager
+ * block (`script.em-event-schema`) comes before it, its `description` an excerpt cut with `…`, so
+ * [fullTextEvent] picks the block with the whole text. The description is the visible
+ * `.single_event_notes` with its paragraphs, that block's text only the fallback. The
  * `single_event_header` markup adds what the overview lacks: promoter (`.event-promoter`),
  * doors time (`Einlass` in the `.details` list), support line (`.single-event-support`), the
  * ticket-shop button and the on-page image.
@@ -52,7 +57,7 @@ class Hole44DetailPageScraper {
         sourceUrl: String
     ): ScrapedEvent? {
         val content = document.body()
-        val jsonLd = document.jsonLdEvents().firstOrNull()
+        val jsonLd = fullTextEvent(document.jsonLdEvents())
 
         val title = content.textAt("h4.single-event-title") ?: jsonLd?.schemaName()
         if (title == null) {
@@ -65,7 +70,9 @@ class Hole44DetailPageScraper {
         val eventType = inferConcertVenueType(title)
         // The blurb names the acts in full where the title abbreviates them — `Myki, Darlene & Nini`
         // is billed by `Myki Meeks, Darlene Mitchell, and Nini Coco` (#1832).
-        val description = jsonLd?.stringOrNull("description")
+        val description =
+            content.selectFirst(".single_event_notes")?.descriptionText()
+                ?: jsonLd?.stringOrNull("description")
         return ScrapedEvent(
             title = title,
             subtitle = support,
@@ -92,6 +99,11 @@ class Hole44DetailPageScraper {
         )
     }
 }
+
+/** The Event block whose `description` is not an excerpt cut with `…`, else the one with the longest. */
+private fun fullTextEvent(events: List<JsonNode>): JsonNode? =
+    events.firstOrNull { it.stringOrNull("description")?.trimEnd()?.endsWith('…') == false }
+        ?: events.maxByOrNull { it.stringOrNull("description")?.length ?: 0 }
 
 /**
  * The `<span>` value of the `.details` row whose label contains [label] (`"Einlass"` →

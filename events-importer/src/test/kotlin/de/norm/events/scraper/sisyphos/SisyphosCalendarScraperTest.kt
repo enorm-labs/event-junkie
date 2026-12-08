@@ -103,6 +103,17 @@ class SisyphosCalendarScraperTest {
     }
 
     @Test
+    fun `a closure notice is not a night`() {
+        // Event 17221: the weekend the club is shut is published as an entry of its own.
+        val json =
+            """[{"title": "CLOSED THIS WEEKEND", "subtitle": "Dieses Wochenende geschlossen",
+                 "startRaw": "2026-12-18T22:00:00.000Z", "endRaw": "2026-12-21T08:00:00.000Z"},
+               {"title": "Schöne Nacht", "subtitle": "Party", "startRaw": "2026-12-25T22:00:00.000Z"},
+               {"title": "REOPENING 2027", "startRaw": "2027-01-01T22:00:00.000Z"}]"""
+        scraper.scrape(json).map { it.title } shouldBe listOf("Schöne Nacht", "REOPENING 2027")
+    }
+
+    @Test
     fun `two entries opening on one day keep the first`() {
         val json =
             """[{"title": "First", "startRaw": "2026-10-16T20:00:00.000Z"},

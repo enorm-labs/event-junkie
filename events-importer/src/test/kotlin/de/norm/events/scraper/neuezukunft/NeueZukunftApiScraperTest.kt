@@ -226,6 +226,51 @@ class NeueZukunftApiScraperTest {
         }
     }
 
+    // Event 17309 (Fauna): the widget separates its paragraphs with `</div><br><div>`.
+    @Test
+    fun `ends a paragraph at a div followed by a br`() {
+        neueZukunftDescription("<div>The <strong>Gothenburg</strong> collective.</div><br><div>Combining beats.</div>") shouldBe
+            "The **Gothenburg** collective.\n\nCombining beats."
+        neueZukunftDescription("<div>One line<br>and the next</div>") shouldBe "One line\nand the next"
+        neueZukunftDescription("Plain text\n\nwithout tags") shouldBe "Plain text\n\nwithout tags"
+    }
+
+    @Test
+    fun `reads the promoter from an opening presents credit in the fixture`() {
+        event("neue_zukunft:5f68aab9-d858-4cf9-894a-79aa287f5159").promoters shouldContainExactly listOf("Unlimited Sonic Use")
+    }
+
+    // Event 17296 (Donkey Kid): the credit closes the text, and it stays in the description.
+    @Test
+    fun `reads the co-promoters of a closing presented-by line`() {
+        val description = neueZukunftDescription("<div>Er bricht mit alten Mustern.</div><br><div>Presented by ByteFM, Bedroomdisco &amp; Picky Magazine</div>")
+        neueZukunftPromoters(description) shouldContainExactly listOf("ByteFM", "Bedroomdisco", "Picky Magazine")
+        description shouldContain "Presented by ByteFM"
+        neueZukunftPromoters("Text.\n\npresented by Swamp Conspiracy") shouldContainExactly listOf("Swamp Conspiracy")
+    }
+
+    @Test
+    fun `reads the promoters of a presents line, bold or plural`() {
+        neueZukunftPromoters("**DUSTOWN** presents:\n\nHEAVY PSYCH SOUNDS Fest") shouldContainExactly listOf("DUSTOWN")
+        neueZukunftPromoters("Crunch Tapes & Positive Transmitter present:\n\nGlimmer") shouldContainExactly
+            listOf("Crunch Tapes", "Positive Transmitter")
+    }
+
+    @Test
+    fun `a bare presented-by line takes the next line, and the house is no promoter`() {
+        neueZukunftPromoters("Doors 19:30 h\n\nPresented by\nDOOM IN BLOOM") shouldContainExactly listOf("DOOM IN BLOOM")
+        neueZukunftPromoters("Presented by\nNew Future").shouldBeEmpty()
+    }
+
+    @Test
+    fun `prose that presents an album or a show names no promoter`() {
+        neueZukunftPromoters("Teresa Riemann presents her new solo album 'Can I stare at you publicly?'").shouldBeEmpty()
+        neueZukunftPromoters("Das Wiener Kollektiv TAKESHI'S CASHEW präsentiert am 30.10.2026 ihr neues Album.").shouldBeEmpty()
+        neueZukunftPromoters("Die Show wird präsentiert von Rausgegangen, Picky Magazine & ByteFM.").shouldBeEmpty()
+        neueZukunftPromoters("Greyzone presents - Sold Out!").shouldBeEmpty()
+        neueZukunftPromoters(null).shouldBeEmpty()
+    }
+
     private companion object {
         val SPACING = Regex("""[\s\u00A0]+""")
     }
