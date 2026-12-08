@@ -32,8 +32,9 @@
 #
 # Verify the package, never the digest: #770 was triaged against a digest that had moved while
 # still shipping the vulnerable openssl. This pin must also satisfy
-# `libssl3` / `libcrypto3 >= 3.5.9-r2` (#770, CVE-2026-124709), `libexpat >= 2.10.0-r0`
-# (#1802, #3537, #4417), `libuuid >= 2.42.3-r1` (#1117), `pcre2 >= 10.49-r0` (#2298),
+# `libssl3` / `libcrypto3 >= 3.5.10-r0` (#770, CVE-2026-124709, CVE-2026-107494),
+# `libexpat >= 2.10.0-r0` (#1802, #3537, #4417), `libuuid >= 2.42.3-r1` (#1117),
+# `pcre2 >= 10.49-r0` (#2298),
 # `tiff >= 4.7.2-r0` (#2883), `libx11 >= 1.8.14-r0` (CVE-2026-88806),
 # `brotli-libs >= 1.2.1-r0` (CVE-2026-111497), `curl`/`libcurl >= 8.23.0-r0` (CVE-2026-92392),
 # `zlib >= 1.3.2-r1` (CVE-2026-85091), `musl`/`musl-utils >= 1.2.6-r3` (CVE-2026-107891) and
@@ -45,7 +46,7 @@
 # and `trivy image <ref> --severity CRITICAL,HIGH --ignore-unfixed --ignorefile /dev/null`, both
 # on `--platform linux/amd64`: Alpine builds each architecture separately, which is how #1118
 # verified clean and changed nothing.
-FROM ghcr.io/nginx/nginx-unprivileged:1.31-alpine@sha256:2f67b750ab262c5821e067286dd0dc1adaee0ee8418fbe4956e751ac614b668a
+FROM ghcr.io/nginx/nginx-unprivileged:1.31-alpine@sha256:0b6e0a5899ea3f5f9cb08ffa346501ffce05bc2e7b88f45e1289386667eaaf97
 
 ARG VERSION=unspecified
 ARG REVISION=unknown
@@ -57,16 +58,9 @@ LABEL org.opencontainers.image.source="https://github.com/enorm-labs/event-junki
       org.opencontainers.image.version="${VERSION}" \
       org.opencontainers.image.revision="${REVISION}"
 
-# Base-image CVE fixes that have not arrived upstream, every one HIGH and every one with an Alpine
-# fix, so they are fixed here rather than waived. A digest bump is not available — `1.31-alpine`
-# already resolves to the digest above, so Dependabot has nothing to propose. Together they are
-# what blocks `release.yml` at *Scan the images*.
+# A base-image CVE fix that has not arrived upstream, HIGH and with an Alpine fix, so it is fixed
+# here rather than waived. It is what blocks `release.yml` at *Scan the images*.
 #
-# - CVE-2026-107494, a denial of service through unbounded QUIC frame queueing in OpenSSL. Alpine
-#   3.24 ships the fix in `openssl 3.5.10-r0` for both x86_64 and aarch64; the base carries
-#   3.5.9-r1.
-# - CVE-2026-124709, a denial of service through a memory leak in OpenSSL's QUIC stream handling.
-#   Alpine 3.24 ships the fix in `openssl 3.5.9-r2`, which 3.5.10-r0 supersedes.
 # - CVE-2026-140044, an information disclosure through BusyBox's HTTP daemon, which serves the
 #   working directory when no document root is configured. Alpine 3.24 ships the fix in `busybox
 #   1.37.0-r32` for both architectures; the base carries 1.37.0-r31. `busybox-binsh` and
@@ -75,13 +69,13 @@ LABEL org.opencontainers.image.source="https://github.com/enorm-labs/event-junki
 # Delete each package once the base ships the fixed version: an upgrade kept past its purpose hides
 # that the base has caught up and quietly becomes the thing choosing the version. Check with
 # `docker run --rm --platform linux/amd64 --entrypoint sh <ref> -c 'apk list --installed |
-# grep -E "^(libssl3|busybox)-[0-9]"'` on the pinned digest, against 3.5.10-r0 and 1.37.0-r32.
-# **The openssl threshold is the highest fixed version, not the one the oldest CVE names**: a base
-# shipping 3.5.9-r2 satisfies CVE-2026-124709 and still carries CVE-2026-107494, so deleting the
-# package there would ship a HIGH. Re-read the fixed versions from a scan, not from this list.
+# grep -E "^busybox-[0-9]"'` on the pinned digest, against 1.37.0-r32. Re-read the fixed version
+# from a scan, not from this list. `libssl3` and `libcrypto3` were named here for CVE-2026-107494
+# and CVE-2026-124709 until the digest above caught up at `openssl 3.5.10-r0`; the threshold moved
+# into the `FROM` comment's list, where the pin now carries it alone.
 # `USER 0` (root) because apk needs write access; the final `USER` below is unaffected.
 USER 0
-RUN apk upgrade --no-cache libssl3 libcrypto3 busybox busybox-binsh ssl_client
+RUN apk upgrade --no-cache busybox busybox-binsh ssl_client
 
 # Config first, bundle second, so the config layer stays cached.
 COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
