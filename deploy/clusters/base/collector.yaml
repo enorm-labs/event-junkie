@@ -101,7 +101,7 @@ spec:
   chart:
     spec:
       chart: openobserve-collector
-      version: "0.10.0"
+      version: "0.10.1"
       # The shared source, not a second object at the same URL (#1080).
       sourceRef:
         kind: HelmRepository
@@ -403,7 +403,7 @@ spec:
   chart:
     spec:
       chart: openobserve-collector
-      version: "0.10.0"
+      version: "0.10.1"
       sourceRef:
         kind: HelmRepository
         name: openobserve
