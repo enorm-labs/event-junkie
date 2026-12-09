@@ -343,6 +343,9 @@ private val PRESENTER_CREDIT_PATTERN =
  */
 private val PRESENTER_MARKER_IN_TITLE = Regex("""\b(?:$PRESENTS_VERBS)\b""", RegexOption.IGNORE_CASE)
 
+/** The legal forms that end a business name, the part of [PRESENTER_DESCRIPTOR_TAIL] that says nothing of the trade. */
+private const val LEGAL_FORM_WORDS = """gmbh|ug|ltd\.?|inc\.?|e\.\s?v\."""
+
 /**
  * Trailing words that say what a presenter is, not what it is called: a label, an agency, a
  * legal form. A venue writes the full business name in the credit and the short name in the
@@ -351,9 +354,17 @@ private val PRESENTER_MARKER_IN_TITLE = Regex("""\b(?:$PRESENTS_VERBS)\b""", Reg
 private val PRESENTER_DESCRIPTOR_TAIL =
     Regex(
         """(?:\s+(?:records?|recordings?|rec\.?|music|musik|entertainment|productions?|bookings?""" +
-            """|agency|promotions?|events?|concerts?|konzerte|gmbh|ug|ltd\.?|inc\.?|e\.\s?v\.))+\s*$""",
+            """|agency|promotions?|events?|concerts?|konzerte|$LEGAL_FORM_WORDS))+\s*$""",
         RegexOption.IGNORE_CASE
     )
+
+private val LEGAL_FORM_TAIL = Regex("""(?:\s+(?:$LEGAL_FORM_WORDS))+\s*$""", RegexOption.IGNORE_CASE)
+
+/**
+ * [name] without a trailing legal form: `Paves 16 GmbH` is `Paves 16`. A trade word stays, because `Paves 16 Music` is
+ * a label and a promoter in its own right (#6212).
+ */
+internal fun withoutLegalForm(name: String): String = name.replace(LEGAL_FORM_TAIL, "")
 
 /** The separators a venue stacks independent subtitle lines with, split before matching a credit. */
 internal val SUBTITLE_LINE_SEPARATOR = Regex("""\s*[\n|]\s*""")
