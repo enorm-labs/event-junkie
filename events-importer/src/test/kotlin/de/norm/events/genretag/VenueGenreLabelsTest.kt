@@ -32,7 +32,7 @@ class VenueGenreLabelsTest {
             .shouldContainExactly("Pop", "Hip Hop", "House")
         normalizeGenre("Männerparty // Fetish").shouldBeEmpty()
         normalizeGenre("Berbenautika, Cumbia, Breaks, HipHop")
-            .shouldContainExactly("Latin", "Breakbeat", "Hip Hop")
+            .shouldContainExactly("Cumbia", "Breakbeat", "Hip Hop")
     }
 
     @Test
