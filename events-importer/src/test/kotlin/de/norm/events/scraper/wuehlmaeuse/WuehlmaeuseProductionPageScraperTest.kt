@@ -28,7 +28,20 @@ class WuehlmaeuseProductionPageScraperTest {
             "David Rauterberg und Martin Hunger präsentieren die schönsten Lieder zum Mitsingen – Schlager, Evergreens, Pop und Rock. " +
             "Das Einstimmen ist dabei ausdrücklich erwünscht: "
         description.lines().last() shouldBe "Hinweis: „Im Stehen singt es sich am besten!“ (David Rauterberg)"
-        description.lines().size shouldBe 3
+        description.lines().size shouldBe 4
+    }
+
+    @Test
+    fun `keeps a blank line where a double break ends a paragraph`() {
+        // Event 17366: `Eine Weihnachtsgeschichte nach Charles Dickens` ran its cast list into the play's text.
+        val html =
+            """<div class="elementor-widget-heading"><div class="elementor-widget-container"><p class="elementor-heading-title">""" +
+                """<h5 class="elementor-heading-title"></h5>Ein interaktives Theaterstück<br /> <br /> Die Geschichte beginnt.<br /> """ +
+                """Sie geht weiter.<br /> <br /> Besetzung:<br /> Lorenz Christian Köhler als Ebenezer Scrooge<br /><br />""" +
+                """<div class="elementor">Box</div></div></div>"""
+
+        scraper.scrape(Jsoup.parse(html))?.description shouldBe
+            "Ein interaktives Theaterstück\n\nDie Geschichte beginnt.\nSie geht weiter.\n\nBesetzung:\nLorenz Christian Köhler als Ebenezer Scrooge"
     }
 
     @Test

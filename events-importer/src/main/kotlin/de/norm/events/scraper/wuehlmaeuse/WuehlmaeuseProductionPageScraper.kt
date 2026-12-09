@@ -48,8 +48,8 @@ private const val GUEST_LINE_HORIZON_DAYS = 60L
  * The show text sits in an Elementor heading widget, after an empty `<h5>`:
  * `<p class="elementor-heading-title"><h5 class="elementor-heading-title"></h5>David Rauterberg … <br /> …`.
  * Jsoup closes the `<p>` at the `<h5>`, so the text is loose nodes beside it, up to the next
- * Elementor section. Lines break at `<br>`; a line that is only a link (`Homepage Rudelsingen`)
- * is dropped. A production not yet described says `Infos folgen…`, which is no text.
+ * Elementor section. Lines break at `<br>`, and a `<br><br>` ends a paragraph (event 17366); a line that is only a link
+ * (`Homepage Rudelsingen`) is dropped. A production not yet described says `Infos folgen…`, which is no text.
  *
  * A page without the widget parses to null, so its performances keep what was stored. A dated guest line leaves the text
  * and goes to [WuehlmaeuseProduction.guests], so a performance shows only its own ([guestLineFor]).
@@ -67,7 +67,7 @@ class WuehlmaeuseProductionPageScraper {
             return null
         }
         val (guestLines, prose) = textLinesAfter(heading).partition { GUEST_LINE.matches(it) }
-        val text = prose.joinToString("\n").takeUnless { it.isBlank() || PLACEHOLDER.matches(it) }
+        val text = paragraphs(prose).takeUnless { it.isBlank() || PLACEHOLDER.matches(it) }
         return WuehlmaeuseProduction(text, guestLines.mapNotNull(::guestLine))
     }
 
@@ -78,14 +78,24 @@ class WuehlmaeuseProductionPageScraper {
         return GuestLine(day.toInt(), month.toInt(), split, line)
     }
 
-    /** The `<br>`-split lines of the inline nodes after [heading], up to the first block element. */
+    /** [lines] joined, a blank one as the gap between two paragraphs: none at either end, and never two in a row. */
+    private fun paragraphs(lines: List<String>): String =
+        lines
+            .filterIndexed { index, line -> line.isNotEmpty() || lines.getOrNull(index - 1)?.isNotEmpty() == true }
+            .joinToString("\n")
+            .trim()
+
+    /** The `<br>`-split lines of the inline nodes after [heading], up to the first block element; an empty one for a `<br><br>`. */
     private fun textLinesAfter(heading: Element): List<String> {
         val lines = mutableListOf<String>()
         val current = StringBuilder()
         var onlyLinks = true
         val flush = {
             val line = current.toString().trim()
-            if (line.isNotEmpty() && !onlyLinks) lines.add(line)
+            when {
+                line.isEmpty() -> lines.add("")
+                !onlyLinks -> lines.add(line)
+            }
             current.clear()
             onlyLinks = true
         }

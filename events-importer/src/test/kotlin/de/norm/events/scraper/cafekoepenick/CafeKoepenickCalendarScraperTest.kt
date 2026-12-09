@@ -86,6 +86,26 @@ class CafeKoepenickCalendarScraperTest {
     }
 
     @Test
+    fun `bills an act the club writes in brackets without them`() {
+        // Event 17388: `( Infusion)` was stored as the act's name.
+        val calendar =
+            listOf(
+                "BEGIN:VCALENDAR",
+                "VERSION:2.0",
+                "BEGIN:VEVENT",
+                "UID:KDIG1",
+                "DTSTART;VALUE=DATE:20270226",
+                "DTEND;VALUE=DATE:20270227",
+                "SUMMARY:17:24 +WR51 +( Infusion)",
+                "END:VEVENT",
+                "END:VCALENDAR"
+            ).joinToString("\r\n")
+
+        CafeKoepenickCalendarScraper().scrape(calendar, feedUrl).single().artists shouldContainExactly
+            listOf(ScrapedArtist("17:24"), ScrapedArtist("WR51"), ScrapedArtist("Infusion"))
+    }
+
+    @Test
     fun `classifies titles outside the fixture`() {
         programmeType("July15th + Scavenger + Becoming Wind", null) shouldBe "CONCERT"
         programmeType("Antisemitismus im Punk Lesung", null) shouldBe "READING"
