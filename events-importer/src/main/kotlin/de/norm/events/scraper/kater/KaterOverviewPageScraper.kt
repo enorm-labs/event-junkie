@@ -174,8 +174,11 @@ class KaterOverviewPageScraper(
                 // Two kinds of line inside a floor block that bill nobody: `+ Darkroom` and
                 // `+ Daytime Market`, what else the floor offers (#1564); and `Saturday by Muting
                 // The Noise`, a second floor's own heading printed without the floor rule above it,
-                // so the acts under it continue under the stage in hand (#1679).
-                stage != null && !NOTE_LINE.containsMatchIn(line) && !WEEKDAY_HEADING.containsMatchIn(line) -> {
+                // so the acts under it continue under the stage in hand (#1679). A [FLOOR_NOTE] bills nobody either (#6209).
+                stage != null &&
+                    !NOTE_LINE.containsMatchIn(line) &&
+                    !FLOOR_NOTE.containsMatchIn(line) &&
+                    !WEEKDAY_HEADING.containsMatchIn(line) -> {
                     val start = clock?.startOf(slot)
                     artists += billedActs(line.replace(LIST_CONTINUATION, ""), stage).map { it.copy(setStart = start) }
                 }
@@ -292,6 +295,14 @@ class KaterOverviewPageScraper(
          * that names the venue is its own programme (`GYMie Kater + Rave Olympiad`, #1843).
          */
         val NOTE_LINE = Regex("""^\+\s|^by\s+\S|\bkater\b""", RegexOption.IGNORE_CASE)
+
+        /**
+         * Two lower-case lines under a floor name that bill nobody, and after which the floor continues (event 11760): the floor's
+         * tagline, `a winter evening dance series`, which opens with `a` or `an` and has three words or more; and the previous act's
+         * programme, `presents „Alles Vinyl oder was?“`. Case-sensitive, unlike [NOTE_LINE], so an act named `A Guy Called Gerald`
+         * or `Presents Of Mind` stays billed.
+         */
+        val FLOOR_NOTE = Regex("""^(?:pres(?:ents|\.)\s|an?(?:\s+\p{Ll}[\p{Ll}'’-]*){2,}$)""")
 
         /**
          * `Saturday by Muting The Noise`, `Sunday by 257`: a weekday and the collective hosting that

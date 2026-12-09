@@ -388,6 +388,53 @@ class KaterOverviewPageScraperTest {
     }
 
     @Test
+    fun `bills nobody for a floor's tagline or an act's presents line, and keeps the floor`() {
+        // Event 11760 (Kater post 1983), from the homepage on 2026-12-08 (#6209).
+        val html =
+            """
+            <article class="post-1983 event type-event" id="event-1983">
+                <header class="entry-header"><h2 class="toggle-article">
+                    <span class="date-header">18.12.</span><span class="date-title">Kater x Multinotes</span>
+                </h2></header>
+                <div class="entry-summary">
+                    <p>Fr. 18.12 17:00 — Fr. 18.12 22:00</p>
+                    <p>__________________<br />
+                    HOT MESS (17:00-22:00, 3€ entry)<br />
+                    a winter evening dance series<br />
+                    Ruede Hagelstein<br />
+                    presents „Alles Vinyl oder was?“ (Musik &amp; Vinylmarkt)</p>
+                </div>
+            </article>
+            """.trimIndent()
+
+        val artists = scraper.scrape(Jsoup.parse(html, baseUrl), baseUrl).single().artists
+
+        artists shouldContainExactly listOf(ScrapedArtist("Ruede Hagelstein", ArtistRole.DJ, "HOT MESS (17:00-22:00, 3€ entry)"))
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        value = [
+            // Lower case only: a capitalised article or verb opens an act's name.
+            "A Guy Called Gerald | A Guy Called Gerald",
+            "Presents Of Mind | Presents Of Mind",
+            // Fewer than three words is a lower-case act, as `feelx` is.
+            "a dj | a dj",
+            "an evening of acid house | ",
+            "pres. Vinyl Only | "
+        ]
+    )
+    fun `reads a floor note in lower case only, and only from three words`(
+        line: String,
+        expected: String?
+    ) {
+        val artists = scraper.scrape(floorNight("DJ Taige<br />$line<br />Sasse"), baseUrl).single().artists
+
+        artists.map { it.name } shouldContainExactly listOf("DJ Taige") + listOfNotNull(expected) + "Sasse"
+    }
+
+    @Test
     fun `keeps a floor whose b2b slot ends in a dotted name, and marks a featured guest`() {
         // Event 12959 (Kater post 1993), from the homepage on 2026-11-25 (#5501).
         val html =
