@@ -11,6 +11,16 @@ import kotlin.time.measureTimedValue
 // Focused tests for NonArtistNames — one test per behaviour.
 class NonArtistNamesTest {
     @Test
+    fun `withoutLegalForm drops a trailing legal form only`() {
+        withoutLegalForm("Paves 16 GmbH") shouldBe "Paves 16"
+        withoutLegalForm("Some Band Ltd.") shouldBe "Some Band"
+        withoutLegalForm("Kulturverein e.V.") shouldBe "Kulturverein"
+        withoutLegalForm("Paves 16 Music") shouldBe "Paves 16 Music"
+        withoutLegalForm("GmbH") shouldBe "GmbH"
+        withoutLegalForm("Ugly Kid Joe") shouldBe "Ugly Kid Joe"
+    }
+
+    @Test
     fun `a Christmas party's name is no act`() {
         // Frannz Club, event 12600.
         isNonArtistName("Rocking Round The Xmas Tree") shouldBe true

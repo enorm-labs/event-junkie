@@ -37,6 +37,7 @@ import de.norm.events.scraper.splitSupportActs
 import de.norm.events.scraper.stringOrNull
 import de.norm.events.scraper.stripArtistSuffix
 import de.norm.events.scraper.textAt
+import de.norm.events.scraper.withoutLegalForm
 import io.github.oshai.kotlinlogging.KotlinLogging
 import io.github.oshai.kotlinlogging.Level
 import org.jsoup.nodes.Document
@@ -55,7 +56,7 @@ import java.util.Locale
  * - free admission (the ticket tab's `Eintritt frei / Admission free!` notice)
  * - promoter (the `Anbieter/Veranstalter` field, `.product_merchant`; on a night it credits to SO36,
  *   the credit on the page itself, see [houseNightCredits]). A band that sells its own tickets is
- *   its own merchant, and that credit is dropped: it only repeats the line-up (#4043).
+ *   its own merchant, and that credit is dropped: it only repeats the line-up (#4043). Its company too: `Paves 16 GmbH` (#6212).
  *
  * Only two fields come from the schema.org `Event` JSON-LD block, having no reliable HTML
  * rendering: the ISO `startDate` (four-digit, time-zoned) and the `eventStatus` (scheduled /
@@ -415,11 +416,14 @@ private object QuotedWork {
 /** The after-show lead-in before the DJ who plays it: `Aftershow mit DJ Teenage Depression`. */
 private val AFTERSHOW_LEAD_IN = Regex("""^after[ -]?(?:show|party)(?:[ -]party)?\s+(?:mit|with)\s*:?\s+(.+)$""", RegexOption.IGNORE_CASE)
 
-/** Whether [name] is one of [artists], ignoring case and runs of whitespace. */
+/** Whether [name], less its legal form, is one of [artists], ignoring case and runs of whitespace. */
 private fun billsAct(
     artists: List<ScrapedArtist>,
     name: String
-): Boolean = artists.any { it.name.collapseWhitespace().equals(name.collapseWhitespace(), ignoreCase = true) }
+): Boolean {
+    val act = withoutLegalForm(name).collapseWhitespace()
+    return artists.any { it.name.collapseWhitespace().equals(act, ignoreCase = true) }
+}
 
 /** A subtitle that opens with a [PRESENTED_BY_WORDS] intro. */
 private val SUBTITLE_CREDIT = Regex("""^\s*(?:$PRESENTED_BY_WORDS)\b""", RegexOption.IGNORE_CASE)
