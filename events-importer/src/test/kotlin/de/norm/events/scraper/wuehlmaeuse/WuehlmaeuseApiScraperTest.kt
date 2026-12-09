@@ -126,6 +126,35 @@ class WuehlmaeuseApiScraperTest {
     }
 
     @Test
+    fun `bills no act for a play its programme line names a staging format (#6208)`() {
+        val product =
+            """[{"name": "Eine Weihnachtsgeschichte nach Charles Dickens &#8211; Reihe 1-10<br />Ein interaktives Theaterstück für die ganze Familie<br />""" +
+                """Berlin Die Wühlmäuse<br />Freitag, 25.12.2026 um 11:00 Uhr<br />",""" +
+                """"permalink": "https://wuehlmaeuse.de/veranstaltung/weihnachtsgeschichte/ticket/1", "prices": {"price": "1800"}}]"""
+        val play = scraper.toEvents(scraper.scrapePage(product).tickets).single()
+
+        play.title shouldBe "Eine Weihnachtsgeschichte nach Charles Dickens"
+        play.artists.shouldBeEmpty()
+    }
+
+    @Test
+    fun `reads a staging format only as a whole word in the programme line`() {
+        fun billed(programme: String) =
+            scraper
+                .toEvents(listOf(ticket("Florian Schroeder", programme)))
+                .single()
+                .artists
+                .map { it.name }
+
+        assertSoftly {
+            listOf("Das Musical", "Ein Märchen für Erwachsene", "Theater zum Mitmachen", "Ein Theaterstück")
+                .forEach { withClue(it) { billed(it).shouldBeEmpty() } }
+            listOf("Solo-Theater-Comedy mit Nebenwirkungen", "Die größten Musicalhits", "Märchenhaft", "Endlich glücklich")
+                .forEach { withClue(it) { billed(it) shouldContainExactly listOf("Florian Schroeder") } }
+        }
+    }
+
+    @Test
     fun `degrades a body that is not JSON to an empty last page`() {
         val broken = scraper.scrapePage("not json")
 
