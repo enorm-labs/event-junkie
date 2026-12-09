@@ -53,5 +53,10 @@ val MORPHINE_LIMITATIONS =
             LimitedAspect.PRICE,
             "nearly every night is priced as a sliding scale or donation range, which the model has no field for, so the wording is kept verbatim as the note",
             verified = "2026-08-25"
+        ),
+        AcceptedLimitation(
+            LimitedAspect.IMAGE,
+            "the venue uploads print-size PNG posters; one over 8 MiB is refused by the image fetch",
+            verified = "2026-12-09"
         )
     )
