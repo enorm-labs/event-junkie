@@ -197,6 +197,17 @@ class VelomaxDetailPageScraperTest {
     }
 
     @Test
+    fun `stores a rescheduled show whose note moves it to another house as relocated there (#6215)`() {
+        val url = "https://www.velodrom.de/events/event/phoebe-bridgers-velodrom-2026-12-09"
+        val event = scrape("velomax-detail-relocated.html", url, VelomaxHall.VELODROM).shouldNotBeNull()
+        event.status shouldBe "POSTPONED"
+        val stored = event.toEventEntity(venueId = 1, venueSlug = "velodrom", eventSourceId = 1)
+        stored.status shouldBe "RELOCATED"
+        stored.relocatedTo shouldBe "Uber Arena"
+        stored.relocatedOn shouldBe LocalDate.of(2026, 12, 10)
+    }
+
+    @Test
     fun `returns null for a page without a schema-org Event block`() {
         val url = "https://www.velodrom.de/events/event/joji-velodrom-2026-08-29"
         scraper.scrape(Jsoup.parse("<html><body><main></main></body></html>", url), url, VelomaxHall.VELODROM).shouldBeNull()

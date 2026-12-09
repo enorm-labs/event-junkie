@@ -105,6 +105,9 @@ fun resolvePostponement(
  * sentence, not the whole text, because a biography's "in den letzten 12 Monaten" is no house. The
  * word alone does not count, because "verlegt auf <date>" moves only the date (#3576, #4332).
  *
+ * A note with neither falls back to [MOVED_HERE_INSTEAD]: Velodrom's "findet nun am 10.12.2026 in der
+ * Uber Arena statt" beside a rescheduled badge names the house without a verb (#6215).
+ *
  * Applied after [resolvePostponement], so the row on the new date is already `SCHEDULED` and never
  * read as a move.
  */
@@ -125,7 +128,12 @@ fun resolvePostponedMove(
             ?.filter { MOVE_VERB.containsMatchIn(it) }
             ?.mapNotNull(::parseRelocation)
             ?.firstOrNull { it.to != null || it.from != null }
-    val to = (datedHouse ?: moved?.to)?.takeUnless { namesSameHouse(compactName(it), here) }
+    val instead =
+        notes
+            .takeIf { datedHouse == null && moved?.to == null }
+            ?.firstNotNullOfOrNull { MOVED_HERE_INSTEAD.find(it.replace(QUOTED, " ")) }
+            ?.let { venueName(it.groupValues[1]) }
+    val to = (datedHouse ?: moved?.to ?: instead)?.takeUnless { namesSameHouse(compactName(it), here) }
     val leftHere = moved != null && moved.to == null && moved.from?.let { namesSameHouse(compactName(it), here) } == true
     return when {
         to != null -> EventStatus.RELOCATED.name to to
@@ -166,8 +174,9 @@ fun resolveDatedRelocation(
  *
  * A note that names [eventDate] before the new date pairs the two, and wins: Die Wühlmäuse lists
  * "Der 06.11.2026, 20 Uhr verschiebt sich auf den 05.11.2027" for each night of a run. Otherwise the
- * first new date counts, after [eventDate] on a `POSTPONED` row. Null on any other status, and for a
- * note that names no such date.
+ * first new date counts, after [eventDate] on a `POSTPONED` row. A note with no "auf <date>" falls back
+ * to Velodrom's "findet nun am 10.12.2026 in der Uber Arena statt" (#6215). Null on any other status,
+ * and for a note that names no such date.
  */
 fun relocatedOn(
     status: String,
@@ -191,6 +200,7 @@ fun relocatedOn(
             }
         }
     return paired ?: notes.firstNotNullOfOrNull { note -> POSTPONED_TO_DATE.findAll(note).mapNotNull(::targetDate).firstOrNull(moved) }
+        ?: notes.firstNotNullOfOrNull { note -> TAKES_PLACE_ON.findAll(note).mapNotNull(::targetDate).firstOrNull(moved) }
 }
 
 /** Any date written as digits: "06.11.2026", "29.10.26". */
@@ -198,6 +208,16 @@ private val ANY_DATE = Regex("""(?<!\d)(\d{1,2})\.(\d{1,2})\.(\d{4}|\d{2})(?!\d)
 
 /** The new date of a move: "auf den 01.10.2026", "auf 04.11.2026", "auf den 08.10.26", and Columbiahalle's "auf dem 24.10.27". */
 internal val POSTPONED_TO_DATE = Regex("""\bauf\s+(?:de[nm]\s+)?(\d{1,2})\.(\d{1,2})\.(\d{4}|\d{2})(?!\d)""", RegexOption.IGNORE_CASE)
+
+/**
+ * The new date of a show that "findet nun am <date> … statt". The `nun` / `jetzt` / `stattdessen` is
+ * required for the reason [MOVED_HERE_INSTEAD] gives, and so is the closing "statt".
+ */
+private val TAKES_PLACE_ON =
+    Regex(
+        """\bfindet\s+(?:nun|jetzt|stattdessen)\s+am\s+(\d{1,2})\.(\d{1,2})\.(\d{4}|\d{2})(?!\d)[^!?\n]{0,80}?\sstatt\b""",
+        RegexOption.IGNORE_CASE
+    )
 
 /**
  * The house named right after the new date: "auf den 18.03.27 im Säälchen", "auf 04.11.2026 ins
@@ -262,7 +282,8 @@ private val QUOTED = Regex("""[„“"][^„“”"\n]*[“”"]""")
  * A move written without a relocation word: "…, das am 30. September in der Uber Eats Music Hall
  * stattfinden sollte, findet nun am 17. Februar 2027 im Huxleys Neue Welt statt." The `nun` /
  * `jetzt` / `stattdessen` is required, because prose says "findet im … statt" everywhere. It
- * only counts on a row whose badge already says `RELOCATED` ([resolveRelocation]).
+ * only counts on a row whose badge already says `RELOCATED` ([resolveRelocation]), or a `POSTPONED`
+ * one whose note names no other house ([resolvePostponedMove]).
  */
 private val MOVED_HERE_INSTEAD =
     Regex(
