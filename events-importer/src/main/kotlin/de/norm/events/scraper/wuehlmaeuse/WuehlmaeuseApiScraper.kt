@@ -72,9 +72,10 @@ data class WuehlmaeuseTicket(
  *
  * **The act line is the act**, because the shop files every show under its performer: `Alfons`,
  * `Tiere streicheln Menschen`, `Heißmann & Rassau`. The shared person-shaped rule reads a name of two
- * to four capitalised words first; [actLineBill] bills the rest. A production names no performer
- * ([PRODUCTION]); a series names its host (`Lach-Stoff: Tan Caglar & Gäste`), and an interview night
- * both guests (`Ingmar Stadelmann trifft Ricarda Lang`).
+ * to four capitalised words first; [actLineBill] bills the rest. A production names no performer:
+ * its title is on [PRODUCTION], or its programme line names a staging format ([STAGING_FORMAT],
+ * `Ein interaktives Theaterstück für die ganze Familie`, #6208). A series names its host
+ * (`Lach-Stoff: Tan Caglar & Gäste`), and an interview night both guests (`Ingmar Stadelmann trifft Ricarda Lang`).
  */
 class WuehlmaeuseApiScraper {
     private val logger = KotlinLogging.logger {}
@@ -115,9 +116,16 @@ class WuehlmaeuseApiScraper {
                     ticketUrl = cheapest.ticketUrl,
                     pricePresale = cheapest.price,
                     status = if (categories.any { it.cancelled }) EventStatus.CANCELLED.name else EventStatus.SCHEDULED.name,
-                    artists = buildArtistsForEventType(bill, null, EventType.COMEDY.name).ifEmpty { actLineBill(ticket.act) }
+                    artists =
+                        if (isStaged(ticket)) {
+                            emptyList()
+                        } else {
+                            buildArtistsForEventType(bill, null, EventType.COMEDY.name).ifEmpty { actLineBill(ticket.act) }
+                        }
                 ).forChildrenIf(childrens)
             }.sortedWith(compareBy({ it.eventDate }, { it.startTime }))
+
+    private fun isStaged(ticket: WuehlmaeuseTicket): Boolean = ticket.programme?.let(STAGING_FORMAT::containsMatchIn) == true
 
     /**
      * The performers an act line names, when it is not a production. A presenter (`Marc Weide präsentiert: …`),
@@ -199,6 +207,9 @@ class WuehlmaeuseApiScraper {
                     """candlelight|mad monkey room""",
                 RegexOption.IGNORE_CASE
             )
+
+        /** A programme line that names a staging format, as a whole word: a compound such as `Solo-Theater-Comedy` is a comedy tagline. */
+        val STAGING_FORMAT = Regex("""(?<![\p{L}-])(?:theaterstück|theater|musical|märchen)(?![\p{L}-])""", RegexOption.IGNORE_CASE)
         val SERIES_HOST = Regex("""^Lach-Stoff:\s*(.+?)\s*&\s*Gäste$""", RegexOption.IGNORE_CASE)
         val INTERVIEW = Regex("""\s+trifft\s+""")
         val MEMBERS = Regex("""\(([^)]+)\)\s*$""")
