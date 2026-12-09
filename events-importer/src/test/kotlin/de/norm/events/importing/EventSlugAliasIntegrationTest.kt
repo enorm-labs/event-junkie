@@ -2,11 +2,11 @@ package de.norm.events.importing
 
 import de.norm.events.BaseControllerTest
 import de.norm.events.common.BERLIN
-import de.norm.events.event.EventArtistRequest
 import de.norm.events.event.EventEntity
 import de.norm.events.event.EventRepository
-import de.norm.events.event.EventRequest
-import de.norm.events.event.EventResponse
+import de.norm.events.event.getAdminEvent
+import de.norm.events.event.putAdminEvent
+import de.norm.events.event.toRequest
 import de.norm.events.scraper.ScrapedEvent
 import io.kotest.matchers.maps.shouldBeEmpty
 import io.kotest.matchers.shouldBe
@@ -16,7 +16,6 @@ import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
-import org.springframework.test.web.reactive.server.expectBody
 import java.time.LocalDate
 
 /**
@@ -135,7 +134,7 @@ class EventSlugAliasIntegrationTest : BaseControllerTest() {
             importAll(scraped("Wird"))
             val before = stored()
             val id = requireNotNull(before.id)
-            val edited = put(id, get(id).toRequest().copy(title = "Konstantinos Argiros"))
+            val edited = webTestClient.putAdminEvent(id, webTestClient.getAdminEvent(id).toRequest().copy(title = "Konstantinos Argiros"))
 
             edited.slug shouldBe "$date-$venueSlug-konstantinos-argiros"
             aliases() shouldBe mapOf(before.slug to id)
@@ -147,64 +146,10 @@ class EventSlugAliasIntegrationTest : BaseControllerTest() {
             importAll(scraped("Wird"))
             val before = stored()
             val id = requireNotNull(before.id)
-            put(id, get(id).toRequest().copy(title = "Konstantinos Argiros"))
-            val back = put(id, get(id).toRequest().copy(title = "Wird"))
+            webTestClient.putAdminEvent(id, webTestClient.getAdminEvent(id).toRequest().copy(title = "Konstantinos Argiros"))
+            val back = webTestClient.putAdminEvent(id, webTestClient.getAdminEvent(id).toRequest().copy(title = "Wird"))
 
             back.slug shouldBe before.slug
             aliases() shouldBe mapOf("$date-$venueSlug-konstantinos-argiros" to id)
         }
-
-    private fun get(id: Long): EventResponse =
-        webTestClient
-            .get()
-            .uri("/api/admin/events/$id")
-            .exchange()
-            .expectStatus()
-            .isOk
-            .expectBody<EventResponse>()
-            .returnResult()
-            .responseBody!!
-
-    private fun put(
-        id: Long,
-        request: EventRequest
-    ): EventResponse =
-        webTestClient
-            .put()
-            .uri("/api/admin/events/$id")
-            .bodyValue(request)
-            .exchange()
-            .expectStatus()
-            .isOk
-            .expectBody<EventResponse>()
-            .returnResult()
-            .responseBody!!
-
-    /** The request that sends every editable value back unchanged. */
-    private fun EventResponse.toRequest() =
-        EventRequest(
-            venueId = venueId,
-            title = title,
-            subtitle = subtitle,
-            description = description,
-            eventType = eventType,
-            status = status,
-            eventDate = eventDate,
-            doorsTime = doorsTime,
-            startTime = startTime,
-            imageUrl = imageUrl,
-            sourceUrl = sourceUrl,
-            sourceId = sourceId,
-            ticketUrl = ticketUrl,
-            facebookEventUrl = facebookEventUrl,
-            genre = genre,
-            pricePresale = pricePresale,
-            priceBoxOffice = priceBoxOffice,
-            priceCurrency = priceCurrency,
-            priceNote = priceNote,
-            soldOut = soldOut,
-            free = free,
-            artists = artists.map { EventArtistRequest(it.artistId, it.role, it.billingOrder, it.stage) },
-            promoterIds = promoterIds
-        )
 }

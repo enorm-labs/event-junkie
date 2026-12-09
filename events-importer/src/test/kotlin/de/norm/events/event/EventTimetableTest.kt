@@ -33,7 +33,7 @@ class EventTimetableTest : BaseControllerTest() {
             """.trimIndent()
         ).expectStatus().isOk
 
-        val stored = getEvent(event.id)
+        val stored = webTestClient.getAdminEvent(event.id)
         val times = stored.artists.associate { it.artistId to (it.setStart to it.setEnd) }
         times[opener] shouldBe (Instant.parse("2026-11-07T22:00:00Z") to Instant.parse("2026-11-08T01:00:00Z"))
         times[closer] shouldBe (Instant.parse("2026-11-08T06:00:00Z") to null)
@@ -48,7 +48,7 @@ class EventTimetableTest : BaseControllerTest() {
 
         put(event.id, """{"slots":[]}""").expectStatus().isOk
 
-        getEvent(event.id).pinnedFields shouldBe emptyList()
+        webTestClient.getAdminEvent(event.id).pinnedFields shouldBe emptyList()
     }
 
     @Test
@@ -62,7 +62,7 @@ class EventTimetableTest : BaseControllerTest() {
             .isBadRequest
         put(event.id, """{"slots":[{"artistId":${acts[0]}}]}""").expectStatus().isBadRequest
 
-        getEvent(event.id).also {
+        webTestClient.getAdminEvent(event.id).also {
             it.pinnedFields shouldBe emptyList()
             it.artists.single().setStart shouldBe null
         }
@@ -135,15 +135,4 @@ class EventTimetableTest : BaseControllerTest() {
             .bodyValue(body)
             .header("Content-Type", "application/json")
             .exchange()
-
-    private fun getEvent(id: Long): EventResponse =
-        webTestClient
-            .get()
-            .uri("/api/admin/events/$id")
-            .exchange()
-            .expectStatus()
-            .isOk
-            .expectBody<EventResponse>()
-            .returnResult()
-            .responseBody!!
 }

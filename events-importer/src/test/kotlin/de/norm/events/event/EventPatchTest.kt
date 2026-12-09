@@ -17,7 +17,7 @@ class EventPatchTest : BaseControllerTest() {
 
         patch(created.id, """{"eventType":"OTHER"}""").expectStatus().isOk
 
-        getEvent(created.id).also {
+        webTestClient.getAdminEvent(created.id).also {
             it.eventType shouldBe EventType.OTHER
             it.pinnedFields shouldBe listOf("eventType")
             it.title shouldBe created.title
@@ -34,7 +34,7 @@ class EventPatchTest : BaseControllerTest() {
 
         patch(created.id, """{"pricePresale":null}""").expectStatus().isOk
 
-        getEvent(created.id).also {
+        webTestClient.getAdminEvent(created.id).also {
             it.pricePresale shouldBe null
             it.pinnedFields shouldBe listOf("pricePresale")
         }
@@ -46,7 +46,7 @@ class EventPatchTest : BaseControllerTest() {
 
         patch(created.id, """{"status":"RELOCATED","relocatedTo":"Huxleys"}""").expectStatus().isOk
 
-        getEvent(created.id).also {
+        webTestClient.getAdminEvent(created.id).also {
             it.status shouldBe EventStatus.RELOCATED
             it.relocatedTo shouldBe "Huxleys"
             it.pinnedFields shouldBe listOf("status")
@@ -60,7 +60,7 @@ class EventPatchTest : BaseControllerTest() {
         patch(created.id, """{"sourceId":"manual:other"}""").expectStatus().isBadRequest
         patch(created.id, """{"setStart":"2026-06-12T20:00:00Z"}""").expectStatus().isBadRequest
         patch(created.id, """{"title":""}""").expectStatus().isBadRequest
-        getEvent(created.id).pinnedFields shouldBe emptyList()
+        webTestClient.getAdminEvent(created.id).pinnedFields shouldBe emptyList()
     }
 
     @Test
@@ -102,15 +102,4 @@ class EventPatchTest : BaseControllerTest() {
             .returnResult()
             .responseBody!!
     }
-
-    private fun getEvent(id: Long): EventResponse =
-        webTestClient
-            .get()
-            .uri("/api/admin/events/$id")
-            .exchange()
-            .expectStatus()
-            .isOk
-            .expectBody<EventResponse>()
-            .returnResult()
-            .responseBody!!
 }

@@ -17,20 +17,20 @@ class EventRelocationTest : BaseControllerTest() {
         val created = createEvent(request.asJsonObject())
         val moved = request.asJsonObject().put("status", "RELOCATED")
 
-        putEvent(created.id, moved.deepCopy().put("relocatedTo", " Huxleys ").put("relocatedOn", "2027-03-12")).also {
+        webTestClient.putAdminEvent(created.id, moved.deepCopy().put("relocatedTo", " Huxleys ").put("relocatedOn", "2027-03-12")).also {
             it.relocatedTo shouldBe "Huxleys"
             it.relocatedOn shouldBe LocalDate.of(2027, 3, 12)
             it.pinnedFields shouldBe listOf("status")
         }
 
         // A form that does not know the fields, or a script, keeps the destination.
-        putEvent(created.id, moved.deepCopy().put("title", "Edited")).relocatedTo shouldBe "Huxleys"
-        putEvent(created.id, moved.deepCopy().putNull("relocatedOn")).also {
+        webTestClient.putAdminEvent(created.id, moved.deepCopy().put("title", "Edited")).relocatedTo shouldBe "Huxleys"
+        webTestClient.putAdminEvent(created.id, moved.deepCopy().putNull("relocatedOn")).also {
             it.relocatedTo shouldBe "Huxleys"
             it.relocatedOn shouldBe null
         }
 
-        putEvent(created.id, request.asJsonObject().put("title", "Edited")).also {
+        webTestClient.putAdminEvent(created.id, request.asJsonObject().put("title", "Edited")).also {
             it.status shouldBe EventStatus.SCHEDULED
             it.relocatedTo shouldBe null
         }
@@ -72,22 +72,6 @@ class EventRelocationTest : BaseControllerTest() {
             .exchange()
             .expectStatus()
             .isCreated
-            .expectBody<EventResponse>()
-            .returnResult()
-            .responseBody!!
-
-    private fun putEvent(
-        id: Long,
-        body: ObjectNode
-    ): EventResponse =
-        webTestClient
-            .put()
-            .uri("/api/admin/events/$id")
-            .bodyValue(body.toString())
-            .header("Content-Type", "application/json")
-            .exchange()
-            .expectStatus()
-            .isOk
             .expectBody<EventResponse>()
             .returnResult()
             .responseBody!!
