@@ -129,6 +129,9 @@ fun isEventSegmentLabel(name: String): Boolean {
  *
  * A night that ends on `invites` or `invite` names its hosts, not an act (#3214): `Not Stereo
  * Invites`. The verb must end the name: a mid-name `invites` splits host and guest ([splitOnInvites]).
+ *
+ * A benefit night names its performers by kind and its cause (#6216): SO36 bills `Choirs For Kältehilfe` and the choirs in
+ * its subtitle. Only these plural nouns lead it, so a band name with `for` in it (`Fit For Rivals`) stays an act.
  */
 private val NON_ARTIST_EVENT_PATTERN =
     Regex(
@@ -140,7 +143,8 @@ private val NON_ARTIST_EVENT_PATTERN =
             """|(?:\d+\.?\s+(?:jahre|jahr|years)|1\.?\s+year)\b.*""" +
             """|(?:eine\s+veranstaltung|in\s+kooperation\s+mit|in\s+zusammenarbeit\s+mit)\b.*""" +
             """|(?:die\s+)?(?:lange\s+)?nacht\s+der\s+\S.*|(?:die\s+)?\S*nacht\s+des\s+jahres\b.*""" +
-            """|.*\binvites?""",
+            """|.*\binvites?""" +
+            """|(?:choirs|chöre|choere|bands|songs|lieder|artists|musicians)\s+(?:for|für|fuer)\s+\S.*""",
         RegexOption.IGNORE_CASE
     )
 
