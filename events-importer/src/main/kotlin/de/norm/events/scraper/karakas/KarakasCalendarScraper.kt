@@ -74,7 +74,13 @@ class KarakasCalendarScraper {
         val ticketLine = lines.firstOrNull { it.ticketUrl() != null }
         return ScrapedEvent(
             title = title,
-            description = lines.filterNot { it == ticketLine }.joinToString("\n") { it.text }.ifBlank { null },
+            description =
+                lines
+                    .filterNot { it == ticketLine }
+                    .joinToString("\n") { it.text }
+                    .replace(BLANK_LINES, "\n\n")
+                    .trim()
+                    .ifBlank { null },
             eventType = eventType.name,
             eventDate = date,
             startTime = start,
@@ -87,7 +93,10 @@ class KarakasCalendarScraper {
         )
     }
 
-    /** The trimmed non-blank lines of a Draft.js document, each with the links whose range overlaps it. */
+    /**
+     * The trimmed non-blank lines of a Draft.js document, each with the links whose range overlaps it. An empty block is the
+     * editor's paragraph break, and stays as an empty line (event 11938).
+     */
     private fun draftLines(desc: String?): List<DraftLine> {
         val doc = desc?.let { SCRAPER_JSON.readTree(it) } ?: return emptyList()
         val entityMap = doc.path("entityMap")
@@ -104,6 +113,7 @@ class KarakasCalendarScraper {
         entityMap: JsonNode
     ): List<DraftLine> {
         val text = block.path("text").asString("")
+        if (text.isBlank()) return listOf(DraftLine("", emptyList()))
         val links = block.path("entityRanges").mapNotNull { linkRange(it, entityMap) }
         return LINE
             .findAll(text)
@@ -155,6 +165,8 @@ class KarakasCalendarScraper {
         val TICKET_LINE = Regex("""^\s*tickets?\b[^\p{L}\d]*(https?://\S+)\s*$""", RegexOption.IGNORE_CASE)
         val TICKET_WORD = Regex("""^\s*(tickets?)\b""", RegexOption.IGNORE_CASE)
         val LINE = Regex("""[^\n]+""")
+
+        val BLANK_LINES = Regex("""\n{3,}""")
 
         // One entry reads `http:// https://…`; a whole-word split leaves a URL in a query parameter intact.
         fun lastUrl(url: String): String = url.trim().split(WHITESPACE).last()

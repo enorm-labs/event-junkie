@@ -518,12 +518,25 @@ private val ANNOTATION_PIECE_SEPARATOR = Regex("""\s+&\s+|/|\s+-\s+""")
 /** A country or city code inside an annotation — "uk", "bln", "aus", "bln/tlv". */
 private val ORIGIN_CODE = Regex("""[a-z]{2,3}(?:\s*/\s*[a-z]{2,3})*""", RegexOption.IGNORE_CASE)
 
-/** Genres of two or three letters, which [ORIGIN_CODE] would take for a code: `(Beat/Mod)`, `(Ska)`. */
-private val SHORT_GENRES = setOf("mod", "ska", "emo", "pop", "dub", "rap")
+/** Genres of two or three letters, which [ORIGIN_CODE] would take for a code: `(Beat/Mod)`, `(Ska)`, `(HC/ Potsdam)`. */
+private val SHORT_GENRES = setOf("mod", "ska", "emo", "pop", "dub", "rap", "hc")
 
 /** The places the venue spells out instead of coding, as met in its titles. */
 private val ORIGIN_PLACES =
-    setOf("berlin", "hamburg", "bernau", "aachen", "leipzig", "dresden", "neuruppin", "oberbillig", "warsaw", "basque country", "ho chi minh city")
+    setOf(
+        "berlin",
+        "potsdam",
+        "hamburg",
+        "bernau",
+        "aachen",
+        "leipzig",
+        "dresden",
+        "neuruppin",
+        "oberbillig",
+        "warsaw",
+        "basque country",
+        "ho chi minh city"
+    )
 
 /**
  * The DJs a subtitle bills after the show (#2327): `& after 22h: DJ Mietze Fiebels (post-punk /

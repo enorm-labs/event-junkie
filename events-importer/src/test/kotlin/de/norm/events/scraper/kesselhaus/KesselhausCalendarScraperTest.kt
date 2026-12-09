@@ -3,6 +3,7 @@ package de.norm.events.scraper.kesselhaus
 import de.norm.events.event.ArtistRole
 import de.norm.events.event.EventStatus
 import de.norm.events.event.EventType
+import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.buildArtistsForEventType
 import de.norm.events.scraper.fixtureDocument
 import de.norm.events.scraper.fixtureText
@@ -288,6 +289,26 @@ class KesselhausCalendarScraperTest {
 
         enriched.description.shouldNotBeNull() shouldStartWith "Dota ist wieder da, mit neuen Songs"
         enriched.imageUrl.shouldNotBeNull() shouldStartWith "https://firebasestorage.googleapis.com/"
+    }
+
+    @Test
+    fun `reads the promoter a Website link names, and not an act's own site`() {
+        // Event 7077: the page links "Website Landstreicher Konzerte", the promoter's site.
+        val event =
+            kesselhaus.scrape(calendar, url).first().copy(
+                sourceUrl = "https://www.kesselhaus.net/de/calendar/-Ors0wnvA9pHewc90PM4",
+                artists = listOf(ScrapedArtist(name = "Motörblast", role = ArtistRole.HEADLINER))
+            )
+
+        fun promotersFor(linkTitle: String) =
+            kesselhaus
+                .enrich(event, Jsoup.parse(fixtureText(dotaHtml).replace("&q;title&q;:&q;Facebook Event&q;", "&q;title&q;:&q;$linkTitle&q;"), url))
+                .shouldNotBeNull()
+                .promoters
+
+        promotersFor("Website Landstreicher Konzerte") shouldBe event.promoters + "Landstreicher Konzerte"
+        promotersFor("Website Motoerblast") shouldBe event.promoters
+        promotersFor("Facebook Event") shouldBe event.promoters
     }
 
     @Test

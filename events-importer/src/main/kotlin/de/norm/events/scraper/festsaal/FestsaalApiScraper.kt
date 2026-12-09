@@ -11,6 +11,7 @@ import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.blankToNull
 import de.norm.events.scraper.dateOrNull
+import de.norm.events.scraper.descriptionText
 import de.norm.events.scraper.germanDecimalOrNull
 import de.norm.events.scraper.headlinersFromTitle
 import de.norm.events.scraper.inferConcertVenueType
@@ -27,6 +28,7 @@ import de.norm.events.scraper.splitSupportActs
 import io.github.oshai.kotlinlogging.KotlinLogging
 import io.github.oshai.kotlinlogging.Level
 import org.jsoup.Jsoup
+import org.jsoup.nodes.Element
 import tools.jackson.databind.JsonNode
 import java.math.BigDecimal
 import java.time.LocalDate
@@ -158,15 +160,22 @@ class FestsaalApiScraper {
     }
 
     /**
-     * The description from the page's text blocks, one line per paragraph or heading. A presenter
-     * block is dropped: the bare `präsentiert von` heading above a partner logo, and the
-     * `präsentiert von <name>` credit line, which [promoters] reads.
+     * The description from the page's text blocks, a blank line between paragraphs and headings and between the halves of a
+     * `<br><br>` inside one (event 1589). List items stay one to a line. A presenter block is dropped: the bare
+     * `präsentiert von` heading above a partner logo, and the `präsentiert von <name>` credit line, which [promoters] reads.
      */
-    private fun parseDescription(layouts: JsonNode?): String? =
-        textBlocks(layouts)
-            .filterNot { PRESENTER_BLOCK.matches(it) }
-            .joinToString("\n")
-            .blankToNull()
+    private fun parseDescription(layouts: JsonNode?): String? {
+        val out = StringBuilder()
+        var lastTag: String? = null
+        textElements(layouts).forEach { element ->
+            val text = element.descriptionText()?.replace('\u00A0', ' ')?.takeUnless { PRESENTER_BLOCK.matches(it) } ?: return@forEach
+            val tag = element.tagName()
+            if (out.isNotEmpty()) out.append(if (tag == LIST_ITEM && lastTag == LIST_ITEM) "\n" else "\n\n")
+            out.append(text)
+            lastTag = tag
+        }
+        return out.toString().blankToNull()
+    }
 
     /**
      * The structured `presenters`, then the companies a `präsentiert von <name>` text block credits,
@@ -448,6 +457,12 @@ private fun creditedPromoters(block: String): List<String> {
 
 /** The page's `item_text` blocks (`layouts[].value.items[]`) as text, one entry per paragraph, heading or list item. */
 private fun textBlocks(layouts: JsonNode?): List<String> =
+    textElements(layouts)
+        .map { it.text().replace('\u00A0', ' ').trim() }
+        .filter { it.isNotBlank() }
+
+/** The paragraphs, headings and list items of the page's `item_text` blocks, in page order. */
+private fun textElements(layouts: JsonNode?): List<Element> =
     layouts
         ?.flatMap { layout -> layout.path("value").path("items") }
         ?.filter { it.path("type").asString("") == TEXT_ITEM }
@@ -455,6 +470,6 @@ private fun textBlocks(layouts: JsonNode?): List<String> =
             Jsoup
                 .parseBodyFragment(item.path("value").path("text").asString(""))
                 .select("p, h1, h2, h3, h4, h5, h6, li")
-                .map { it.text().replace('\u00A0', ' ').trim() }
         }.orEmpty()
-        .filter { it.isNotBlank() }
+
+private const val LIST_ITEM = "li"

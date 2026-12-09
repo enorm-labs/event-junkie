@@ -6,6 +6,7 @@ import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldEndWith
 import io.kotest.matchers.string.shouldNotContain
 import io.kotest.matchers.string.shouldStartWith
@@ -74,6 +75,15 @@ class KarakasCalendarScraperTest {
 
         event.ticketUrl!! shouldStartWith "https://rausgegangen.de/en/events/sweetspot-comedy-14/"
         event.description!! shouldEndWith "\nDie Gastgeber sind Kawus Kalantar und Sinan Kutscher."
+    }
+
+    @Test
+    fun `scrape reads an empty Draft-js block as a paragraph break`() {
+        // Event 11938: an empty block stands between each paragraph.
+        val event = linkedTicketsEvent(LocalDate.of(2026, 11, 25), "Sweetspot Comedy")
+
+        event.description!! shouldContain "Feinschliff nötig ist.\n\nGenau das macht"
+        event.description shouldEndWith "wird.\n\nDie Gastgeber sind Kawus Kalantar und Sinan Kutscher."
     }
 
     @Test

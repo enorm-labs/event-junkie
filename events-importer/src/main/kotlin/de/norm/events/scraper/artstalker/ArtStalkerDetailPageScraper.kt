@@ -34,7 +34,7 @@ class ArtStalkerDetailPageScraper {
         val dateTime = document.selectFirst("time.c-event-date[datetime]")?.attr("datetime").orEmpty()
         val date = parseIsoDate(dateTime)
         if (id == null || rawTitle == null || date == null) return null
-        val lines = document.selectFirst(".c-compact-info__event-text .c-text__paragraph")?.textLines().orEmpty()
+        val lines = document.selectFirst(".c-compact-info__event-text .c-text__paragraph")?.textLines(keepBlankLines = true).orEmpty()
         val practicalAt = lines.indexOfFirst { PRACTICAL_LINE.containsMatchIn(it) }
         val blurb = if (practicalAt >= 0) lines.take(practicalAt) else lines
         val practical = if (practicalAt >= 0) lines.drop(practicalAt).joinToString("\n") else ""
@@ -48,10 +48,12 @@ class ArtStalkerDetailPageScraper {
             title = title,
             subtitle = subtitle,
             genre = knownGenresInStyleTail(subtitle),
+            // A blank line is the venue's paragraph break, `<br><br>` (event 12736).
             description =
                 blurb
                     .filterNot { CREDIT_OR_LINK.matches(it) }
                     .joinToString("\n")
+                    .replace(BLANK_LINES, "\n\n")
                     .trim()
                     .ifEmpty { null },
             eventDate = date,
@@ -70,6 +72,8 @@ class ArtStalkerDetailPageScraper {
     }
 
     private companion object {
+        val BLANK_LINES = Regex("""\n{3,}""")
+
         /** The first line of the practical block: a weekday date, or a time label at the start of the line. */
         val PRACTICAL_LINE =
             Regex(
