@@ -1,6 +1,7 @@
 package de.norm.events.scraper.crackbellmer
 
 import de.norm.events.scraper.labelledClock
+import de.norm.events.scraper.mathAlphanumericsAsMarkup
 import org.jsoup.nodes.Document
 import java.time.LocalTime
 
@@ -21,11 +22,24 @@ import java.time.LocalTime
 class CrackBellmerDetailPageScraper {
     /**
      * The event's blurb, or `null`. Scoped to `.event-content-wrapper` so the `.hidden-event-list`
-     * below — Webflow's previous/next navigation links — stays out. Paragraphs holding only a
-     * zero-width joiner are dropped: that is how the Webflow rich-text editor stores a blank spacer
-     * line, and it is not whitespace, so `isNotBlank()` alone would keep it.
+     * below — Webflow's previous/next navigation links — stays out. A paragraph holding only a
+     * zero-width joiner is how the Webflow rich-text editor stores a blank spacer line, so it becomes
+     * the blank line between two paragraphs; paragraphs with no spacer between them are lines (event
+     * 15834). The fake bold and italic letters the venue pastes become markup ([mathAlphanumericsAsMarkup]).
      */
-    fun scrapeDescription(document: Document): String? = blurbParagraphs(document).joinToString("\n").takeIf { it.isNotBlank() }
+    fun scrapeDescription(document: Document): String? =
+        document
+            .select(BLURB_PARAGRAPH)
+            .joinToString("\n") { paragraph ->
+                paragraph
+                    .text()
+                    .trim()
+                    .takeIf(::hasText)
+                    .orEmpty()
+            }.replace(BLANK_LINES, "\n\n")
+            .trim()
+            .takeIf { it.isNotBlank() }
+            ?.let(::mathAlphanumericsAsMarkup)
 
     /**
      * The doors time from the first blurb paragraph that prints one (`Door opens at 19:00`,
@@ -39,9 +53,12 @@ class CrackBellmerDetailPageScraper {
 
     private fun blurbParagraphs(document: Document): List<String> =
         document
-            .select(".event-content-wrapper .w-richtext p")
+            .select(BLURB_PARAGRAPH)
             .map { it.text().trim() }
-            .filter { paragraph -> paragraph.any(Char::isLetterOrDigit) }
+            .filter(::hasText)
+
+    /** Whether [paragraph] holds a letter or a digit, a fake bold one too: `𝗙𝗔𝗤𝘀` is two chars a letter (event 15834). */
+    private fun hasText(paragraph: String): Boolean = paragraph.codePoints().anyMatch(Character::isLetterOrDigit)
 
     /** A blurb's doors line: the [time] and the [freeEntryNote] beside it (`Free entry until 22:00`). */
     data class DoorsLine(
@@ -50,6 +67,10 @@ class CrackBellmerDetailPageScraper {
     )
 
     private companion object {
+        const val BLURB_PARAGRAPH = ".event-content-wrapper .w-richtext p"
+
+        val BLANK_LINES = Regex("""\n{3,}""")
+
         /**
          * "Door", "Doors", "Door opens", "Doors open". Not after "the": `Tickets at the door from
          * 10pm` says when the ticket sale starts, not when the doors open.

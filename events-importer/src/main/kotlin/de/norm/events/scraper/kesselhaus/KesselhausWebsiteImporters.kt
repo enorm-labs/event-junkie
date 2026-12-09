@@ -76,6 +76,10 @@ val KESSELHAUS_LIMITATIONS =
                         "or sold at outside outlets names none",
                     verified = "2026-12-07"
                 ),
-                AcceptedLimitation(LimitedAspect.PROMOTERS, "the venue presents every night itself", verified = "2026-10-13")
+                AcceptedLimitation(
+                    LimitedAspect.PROMOTERS,
+                    "a promoter is named only by a `Website <promoter>` link on the event page, and most nights carry none",
+                    verified = "2026-12-09"
+                )
             )
     )

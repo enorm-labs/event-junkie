@@ -23,17 +23,25 @@ class CrackBellmerDetailPageScraperTest {
     private val pageUrl = "https://www.crackbellmer.de/events/bad-dad-yr8lk"
 
     @Test
-    fun `joins the blurb's paragraphs and drops the spacer lines`() {
+    fun `reads each spacer line as the blank line between two paragraphs`() {
         val description = scraper.scrapeDescription(fixtureDocument("crackbellmer/crackbellmer-detail-blurb.html", pageUrl))
 
         description shouldBe
             "We're standing at the peak of summer and if not now, when? Join us on our terrace, in our garden or " +
             "preferably; on our dance floor! The night is neither young nor old, all that matters is our time here " +
-            "together. Let's celebrate!\n" +
-            "Crack Bellmer opens at 19:00, free entry until 22:00 when the DJs start.\n" +
+            "together. Let's celebrate!\n\n" +
+            "Crack Bellmer opens at 19:00, free entry until 22:00 when the DJs start.\n\n" +
             "Come early, stay late, tip the bar!"
         // The spacer paragraphs hold a zero-width joiner, which is not whitespace.
         description!!.shouldNotContain("‍")
+    }
+
+    @Test
+    fun `keeps paragraphs with no spacer between them as lines, and writes the fake bold letters as bold`() {
+        // Event 15834: the venue stresses words in Unicode bold and italic letters.
+        val description = scraper.scrapeDescription(blurb("Play your music - 𝗲𝘃𝗲𝗿𝘆 𝗪𝗲𝗱𝗻𝗲𝘀𝗱𝗮𝘆 𝗳𝗿𝗼𝗺 𝟳𝗣𝗠", "‍", "𝗙𝗔𝗤𝘀", "Free entry"))
+
+        description shouldBe "Play your music - **every Wednesday from 7PM**\n\n**FAQs**\nFree entry"
     }
 
     @Test

@@ -1,6 +1,7 @@
 package de.norm.events.scraper.donau115
 
 import de.norm.events.common.BERLIN
+import de.norm.events.common.DescriptionMarkup
 import de.norm.events.event.EventType
 import de.norm.events.scraper.DOORS_LABELS
 import de.norm.events.scraper.EventSource
@@ -68,7 +69,8 @@ class Donau115ApiScraper(
             if (acts.size == 1) {
                 acts.single().description
             } else {
-                acts.joinToString("\n\n") { listOfNotNull(it.name, it.description).joinToString("\n") }
+                // Each act's name heads its text in bold, as the site sets it apart (event 11670).
+                acts.joinToString("\n\n") { listOfNotNull(boldName(it.name), it.description).joinToString("\n") }
             }
         return ScrapedEvent(
             title = acts.joinToString(" + ") { it.name },
@@ -111,6 +113,12 @@ class Donau115ApiScraper(
                 ?.let { artist.copy(name = it) }
         }
     }
+
+    /** [name] as a bold line, unless a marker at its edge would keep the span from closing. */
+    private fun boldName(name: String): String =
+        if (name.first().isMarkupEdge() || name.last().isMarkupEdge()) name else "${DescriptionMarkup.BOLD}$name${DescriptionMarkup.BOLD}"
+
+    private fun Char.isMarkupEdge(): Boolean = isWhitespace() || this == '*' || this == '_'
 
     private class Act(
         val rawName: String,

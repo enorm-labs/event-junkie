@@ -59,8 +59,9 @@ class Donau115ApiScraperTest {
         night.title shouldBe "Abura Kadabura + JaMichael"
         night.artists.map { it.name } shouldContainExactly listOf("Abura Kadabura", "JaMichael")
         val description = night.description.orEmpty()
-        description shouldStartWith "Abura Kadabura\n"
-        description shouldContain "\n\nJaMichael\n"
+        // Event 11670: each act's name heads its text in bold.
+        description shouldStartWith "**Abura Kadabura**\n"
+        description shouldContain "\n\n**JaMichael**\n"
     }
 
     @Test

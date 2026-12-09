@@ -20,6 +20,7 @@ import de.norm.events.scraper.flatMapSkippingFailures
 import de.norm.events.scraper.headlinersFromTitle
 import de.norm.events.scraper.htmlParagraphText
 import de.norm.events.scraper.isFestivalTitle
+import de.norm.events.scraper.mathAlphanumericsAsMarkup
 import de.norm.events.scraper.parseTime
 import de.norm.events.scraper.promoterFromCredit
 import de.norm.events.scraper.splitPromoterCredit
@@ -164,9 +165,9 @@ private val HOUSE_PARTY_TITLE =
 
 /**
  * The widget's HTML description with its bold and italic. A `</div><br><div>` ends a paragraph, and a description without
- * tags keeps its blank lines as paragraphs.
+ * tags keeps its blank lines as paragraphs. The fake bold and italic letters the venue pastes become markup too (event 5123).
  */
-internal fun neueZukunftDescription(html: String?): String? = htmlParagraphText(html, keepMarkup = true)
+internal fun neueZukunftDescription(html: String?): String? = htmlParagraphText(html, keepMarkup = true)?.let(::mathAlphanumericsAsMarkup)
 
 /**
  * The promoters a [description]'s credit lines name: `Presented by ByteFM, Bedroomdisco & Picky Magazine` (event 17296),

@@ -14,6 +14,7 @@ import de.norm.events.scraper.isFestivalTitle
 import de.norm.events.scraper.isNonArtistName
 import de.norm.events.scraper.mapWixEventStatus
 import de.norm.events.scraper.parseListing
+import de.norm.events.scraper.parsePriceValue
 import de.norm.events.scraper.parseWixSchedule
 import de.norm.events.scraper.stringOrNull
 import io.github.oshai.kotlinlogging.KotlinLogging
@@ -24,6 +25,8 @@ import java.net.URI
 /**
  * Pure parser for the House of Music home page, whose Wix Events widget lists the whole programme. Every field comes
  * from the `wix-warmup-data` JSON ([WixEventsWarmupData]); the venue hides each event's own page, so none is read.
+ *
+ * A quiz's text names its door price, `3 € per person, paid on the night`; no other event names a price.
  *
  * Every event registers externally. Its link is the ticket link unless it points to Instagram or back to this site,
  * which sell nothing. The type and the acts come from the title, since the payload carries no category or lineup.
@@ -74,9 +77,11 @@ class HouseOfMusicOverviewPageScraper {
         val schedule = parseWixSchedule(node.path("scheduling").path("config"))
         val date = requireNotNull(schedule.date) { "House of Music event '$slug' has no start date" }
         val type = if (OCCASION.containsMatchIn(title)) inferConcertVenueType(title) else inferConcertVenueType(title, null, VENUE_KEYWORDS)
+        val description = node.stringOrNull("description")
         return ScrapedEvent(
             title = title,
-            description = node.stringOrNull("description"),
+            description = description,
+            priceBoxOffice = DOOR_PRICE.find(description.orEmpty())?.let { parsePriceValue(it.value) },
             eventType = type,
             eventDate = date,
             startTime = schedule.startTime,
@@ -167,6 +172,10 @@ class HouseOfMusicOverviewPageScraper {
                 "movie" to EventType.SCREENING.name,
                 "film" to EventType.SCREENING.name
             )
+
+        /** The door price a quiz's text names: `3 € per person, paid on the night` (event 14514). */
+        val DOOR_PRICE = Regex("""\d+(?:[.,]\d{1,2})?\s*(?:€|euro)\s+per\s+person,\s+paid\s+on\s+the\s+night""", RegexOption.IGNORE_CASE)
+
         val ACTLESS_TYPES = setOf(EventType.QUIZ.name, EventType.OTHER.name, EventType.SCREENING.name)
     }
 }

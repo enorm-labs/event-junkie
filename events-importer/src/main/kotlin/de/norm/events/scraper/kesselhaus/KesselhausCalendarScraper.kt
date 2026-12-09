@@ -39,6 +39,7 @@ import org.jsoup.nodes.Element
 import tools.jackson.core.JacksonException
 import tools.jackson.databind.JsonNode
 import java.math.BigDecimal
+import java.text.Normalizer
 import java.time.Clock
 import java.time.Instant
 import java.time.LocalDate
@@ -50,7 +51,8 @@ import java.time.YearMonth
  * `/de/calendar?part=2026-10` shows August to December. Each card is a `div.item[data-id]` with the
  * category label and the cover. Everything else is in the page's `serverApp-state` transfer state, one
  * `meta:base` (room, start in UTC, tickets, notes, topics) and one `meta:de` (title, pretitle, subtitle)
- * document per event. The event's own page adds the text, as `text` blocks in its `body:de` document.
+ * document per event. The event's own page adds the text, as `text` blocks in its `body:de` document, and the promoter a
+ * `Website <promoter>` link names.
  * Past cards are dropped here, sparing their event pages, and so is a night closed to the public.
  */
 class KesselhausCalendarScraper(
@@ -100,21 +102,19 @@ class KesselhausCalendarScraper(
         document: Document
     ): ScrapedEvent? {
         val id = event.sourceUrl.substringAfterLast('/')
-        val texts =
-            TransferState
-                .of(document)
-                ?.bodyTexts(id)
-                .orEmpty()
-                .mapNotNull(::plainText)
+        val state = TransferState.of(document)
+        val texts = state?.bodyTexts(id).orEmpty().mapNotNull(::plainText)
+        val promoters = state?.linkTitles(id).orEmpty().mapNotNull { creditedPromoter(it, event) }
         val image = document.jsonLdEvents().firstNotNullOfOrNull { it.schemaImageUrl() }
-        if (texts.isEmpty() && image == null) return null
+        if (texts.isEmpty() && image == null && promoters.isEmpty()) return null
         val text = texts.joinToString("\n\n").ifBlank { null }
         val doors = labelledClock(text, DOORS_LABELS)?.takeIf { start -> event.startTime?.let { start < it } == true }
         return event.copy(
             description = text ?: event.description,
             eventType = if (event.eventType == EventType.OTHER.name && PARTY_PROSE.containsMatchIn(text.orEmpty())) EventType.PARTY.name else event.eventType,
             imageUrl = image ?: event.imageUrl,
-            doorsTime = doors ?: event.doorsTime
+            doorsTime = doors ?: event.doorsTime,
+            promoters = (event.promoters + promoters).distinct()
         )
     }
 
@@ -312,6 +312,12 @@ class KesselhausCalendarScraper(
             part: String
         ): JsonNode? = documents.entries.firstOrNull { (key, _) -> key.contains("/events//$id/meta:$part/") }?.value
 
+        /** The titles of the links on the event's page, such as `Website Landstreicher Konzerte` or `Facebook Event`. */
+        fun linkTitles(id: String): List<String> =
+            documents.entries
+                .filter { (key, _) -> key.contains("/events//$id//links//") && key.contains("/meta:de/") }
+                .mapNotNull { (_, meta) -> meta.stringOrNull("title") }
+
         fun bodyTexts(id: String): List<String> =
             documents.entries
                 .filter { (key, _) -> key.contains("/events//$id/body:de/") }
@@ -465,3 +471,31 @@ private val GENRE_TOPICS =
         "metal" to "Metal",
         "jazz" to "Jazz"
     )
+
+/**
+ * The promoter a `Website <name>` link names, when the name is no billed act of [event]: the page of a night a promoter books
+ * links its site, `Website Landstreicher Konzerte` (event 7077), while `Website Nitrogods` is an act's.
+ */
+private fun creditedPromoter(
+    linkTitle: String,
+    event: ScrapedEvent
+): String? {
+    val name =
+        WEBSITE_LINK
+            .matchEntire(linkTitle.trim())
+            ?.groupValues
+            ?.get(1)
+            ?.trim() ?: return null
+    return name.takeUnless { candidate -> event.artists.any { actKey(it.name) == actKey(candidate) } }
+}
+
+/** A name folded for comparison: no case, accents or punctuation, and `oe` read as `o`, so `Motoerblast` is `Motörblast`. */
+private fun actKey(name: String): String =
+    Normalizer
+        .normalize(name.lowercase(), Normalizer.Form.NFD)
+        .replace(UMLAUT_SPELLING, "$1")
+        .filter(Char::isLetterOrDigit)
+
+private val WEBSITE_LINK = Regex("""(?i)website\s+(\S.*)""")
+
+private val UMLAUT_SPELLING = Regex("""([aou])e""")

@@ -90,6 +90,21 @@ class FestsaalApiScraperTest {
     }
 
     @Test
+    fun `parts the description's paragraphs with a blank line, a double line break too, and keeps list items one to a line`() {
+        // Event 1589: two <p> blocks, the first split by <br/><br/>, were joined with single line breaks.
+        val parsed =
+            scraper.scrape(
+                apiWithText(
+                    "<p>Zwei Erkenntnisse:<br/><br/>1.) Ein Wunder<br/>2.) Freundschaft und Chaos.</p>" +
+                        "<p>Danach wird Stille einkehren.</p><ul><li>Berlin</li><li>Köln</li></ul>"
+                )
+            )
+
+        parsed.single().description shouldBe
+            "Zwei Erkenntnisse:\n\n1.) Ein Wunder\n2.) Freundschaft und Chaos.\n\nDanach wird Stille einkehren.\n\nBerlin\nKöln"
+    }
+
+    @Test
     fun `keeps a description paragraph that only mentions a presentation`() {
         val parsed = scraper.scrape(apiWithText("<p>Ende des Jahres präsentiert Monchi sein Buch auf einer Lesetour.</p>"))
 

@@ -8,6 +8,7 @@ import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.fixtureText
 import de.norm.events.scraper.headlinersFromTitle
 import de.norm.events.scraper.htmlParagraphText
+import de.norm.events.scraper.plainMathAlphanumerics
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.collections.shouldHaveSize
@@ -222,7 +223,7 @@ class NeueZukunftApiScraperTest {
         descriptions.size shouldBe 44
         descriptions.forEach { html ->
             stripMarkupOrNull(neueZukunftDescription(html))?.replace(SPACING, " ") shouldBe
-                stripMarkupOrNull(htmlParagraphText(html))?.replace(SPACING, " ")
+                stripMarkupOrNull(htmlParagraphText(html)?.let(::plainMathAlphanumerics))?.replace(SPACING, " ")
         }
     }
 
@@ -233,6 +234,15 @@ class NeueZukunftApiScraperTest {
             "The **Gothenburg** collective.\n\nCombining beats."
         neueZukunftDescription("<div>One line<br>and the next</div>") shouldBe "One line\nand the next"
         neueZukunftDescription("Plain text\n\nwithout tags") shouldBe "Plain text\n\nwithout tags"
+    }
+
+    // Event 5123 (Lemongrab): the widget stresses the acts in Unicode bold italic letters.
+    @Test
+    fun `writes the fake bold italic letters as markup`() {
+        neueZukunftDescription(
+            "<div><span>Lemongrab and MILK ME present.<br><br>𝙇𝙚𝙢𝙤𝙣𝙜𝙧𝙖𝙗<br>Lemongrab is a garage punk 4-piece.</span></div>"
+        ) shouldBe
+            "Lemongrab and MILK ME present.\n\n**_Lemongrab_**\nLemongrab is a garage punk 4-piece."
     }
 
     @Test

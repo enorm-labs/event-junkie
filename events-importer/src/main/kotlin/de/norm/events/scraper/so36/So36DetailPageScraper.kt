@@ -27,7 +27,6 @@ import de.norm.events.scraper.jsonLdEvents
 import de.norm.events.scraper.labelledClock
 import de.norm.events.scraper.mapEventType
 import de.norm.events.scraper.ogImageUrl
-import de.norm.events.scraper.paragraphText
 import de.norm.events.scraper.performersBilledWith
 import de.norm.events.scraper.promoterFromCredit
 import de.norm.events.scraper.refineConcertVenueType
@@ -132,7 +131,7 @@ class So36DetailPageScraper {
         val (doorsTime, startTime) = parseTimes(document)
         val (presale, boxOffice, priceNote) = parsePrices(document)
         val description = parseDescription(document)
-        val bilingual = splitBilingualDescription(description?.takeIf(::hasLanguageMarker)?.let { lineBrokenDescription(document) })
+        val bilingual = splitBilingualDescription(description?.takeIf(::hasLanguageMarker))
         val eventDate = jsonLd?.schemaDate("startDate")
         val artists =
             if (eventType == EventType.FESTIVAL.name) {
@@ -195,14 +194,11 @@ class So36DetailPageScraper {
     /** The poster image from the Open Graph `og:image` meta tag. */
     private fun parseImageUrl(document: Document): String? = document.ogImageUrl()
 
-    /** The paragraphs of `.product_description` joined into the event description. */
+    /**
+     * The paragraphs of `.product_description`, each `<br>` kept. A `<br><br>` inside one `<p>` is a paragraph of its own
+     * (event 11759), and a text in both languages is one `<p>`, broken where the halves meet (#330).
+     */
     private fun parseDescription(document: Document): String? =
-        document
-            .select(".product_description p")
-            .paragraphText()
-
-    /** [parseDescription] with each `<br>` kept: a text in both languages is one `<p>`, broken where the halves meet (#330). */
-    private fun lineBrokenDescription(document: Document): String? =
         document
             .select(".product_description p")
             .mapNotNull { htmlParagraphText(it.html()) }

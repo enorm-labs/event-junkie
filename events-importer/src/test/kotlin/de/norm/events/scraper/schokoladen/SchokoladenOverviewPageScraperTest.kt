@@ -232,6 +232,8 @@ class SchokoladenOverviewPageScraperTest {
             // Event 14564 stored both towns as genres.
             genreOf("Dosenstolz (Punk/Dresden) + Eddie (Punk/Neuruppin)") shouldBe "Punk"
             genreOf("DORFTERROR (Punkrock/Oberbillig) + special guest") shouldBe "Punkrock"
+            // Event 4489 stored the town and dropped the genre: HC is hardcore, not a code.
+            genreOf("ANTILLECTUAL (punkrock, NL) + unease (HC/ Potsdam)") shouldBe "punkrock, HC"
         }
 
         @Test

@@ -54,6 +54,13 @@ class ArtStalkerDetailPageScraperTest {
     }
 
     @Test
+    fun `keeps the blank lines between the blurb's paragraphs`() {
+        // Event 12736: the venue writes one block and parts its paragraphs with <br><br>.
+        scrape("session", "2560217").shouldNotBeNull().description shouldStartWith
+            "Die Session im ART Stalker bringt dir jede Woche neue Musik.\n\nDas Publikum erlebt jeden Dienstag"
+    }
+
+    @Test
     fun `an unlabelled ticket price is both prices, and free entry for players is not a free night`() {
         val event = scrape("session", "2560217").shouldNotBeNull()
         event.doorsTime shouldBe LocalTime.of(18, 30)

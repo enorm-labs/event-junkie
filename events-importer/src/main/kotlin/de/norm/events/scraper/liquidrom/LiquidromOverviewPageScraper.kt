@@ -10,13 +10,13 @@ import de.norm.events.scraper.H_MM_CLOCK
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.blankToNull
 import de.norm.events.scraper.cleanEventTitle
+import de.norm.events.scraper.descriptionText
 import de.norm.events.scraper.dropPastEvents
 import de.norm.events.scraper.endOn
 import de.norm.events.scraper.headlinersFromTitle
 import de.norm.events.scraper.inferYearForWeekday
 import de.norm.events.scraper.mapSkippingFailures
 import de.norm.events.scraper.parseTime
-import de.norm.events.scraper.textLines
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
@@ -148,12 +148,8 @@ class LiquidromOverviewPageScraper(
             ScrapedEvent(
                 title = title,
                 soldOut = cleanedTitle?.soldOut == true,
-                description =
-                    paragraphs
-                        .firstOrNull()
-                        ?.textLines()
-                        ?.joinToString("\n")
-                        .blankToNull(),
+                // A <br><br> parts the paragraphs (event 11631).
+                description = paragraphs.firstOrNull()?.descriptionText(),
                 eventType = EventType.SHOW.name,
                 eventDate = date,
                 startTime = time,

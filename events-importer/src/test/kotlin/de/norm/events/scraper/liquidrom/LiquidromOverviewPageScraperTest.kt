@@ -8,6 +8,7 @@ import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldStartWith
 import org.jsoup.Jsoup
 import org.junit.jupiter.api.Test
@@ -83,6 +84,9 @@ class LiquidromOverviewPageScraperTest {
         illumina.map { it.startTime } shouldContainExactly listOf(LocalTime.of(19, 30), LocalTime.of(20, 30), LocalTime.of(21, 30))
         illumina.first().eventDate shouldBe LocalDate.of(2026, 12, 9)
         illumina.first().promoters shouldContainExactly listOf("Loooop")
+        // Event 11631: a <br><br> parts the paragraphs.
+        illumina.first().description!! shouldStartWith "Am 9. Dezember wird das LIQUIDROM zur Bühne"
+        illumina.first().description!! shouldContain "LED-Tools.\n\nMit fließenden Bewegungen"
     }
 
     @Test

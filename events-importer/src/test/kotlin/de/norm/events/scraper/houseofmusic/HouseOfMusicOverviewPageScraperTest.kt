@@ -8,6 +8,7 @@ import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.shouldBe
 import org.jsoup.Jsoup
 import org.junit.jupiter.api.Test
+import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.LocalTime
 
@@ -55,6 +56,28 @@ class HouseOfMusicOverviewPageScraperTest {
             it.artists.shouldBeEmpty()
             it.ticketUrl shouldBe null
         }
+    }
+
+    @Test
+    fun `reads the door price a quiz's text names`() {
+        // Event 14514: "3 € per person, paid on the night." was only in the description.
+        val text = "Music trivia night for teams of 2–5. 3 € per person, paid on the night. One registration per team."
+        val quiz =
+            HouseOfMusicOverviewPageScraper()
+                .scrape(
+                    Jsoup.parse(
+                        fixtureText(overviewHtml).replace(
+                            "\"description\": \"\", \"about\": \"\", \"slug\": \"house-of-music-quiz-44\"",
+                            "\"description\": \"$text\", \"about\": \"\", \"slug\": \"house-of-music-quiz-44\""
+                        ),
+                        baseUrl
+                    ),
+                    baseUrl
+                ).first { it.sourceId == "house_of_music:house-of-music-quiz-44" }
+
+        quiz.priceBoxOffice shouldBe BigDecimal("3")
+        quiz.pricePresale shouldBe null
+        titled("Ragde Lobo Medicine Music Concert").priceBoxOffice shouldBe null
     }
 
     @Test
