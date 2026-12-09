@@ -198,6 +198,20 @@ class NonArtistNamesTest {
     }
 
     @Test
+    fun `isNonArtistEvent drops a benefit night named by its performers and its cause, and keeps a band with for in its name`() {
+        // #6216: SO36 bills the night, and its subtitle the choirs.
+        isNonArtistEvent("CHOIRS FOR KÄLTEHILFE") shouldBe true
+        isNonArtistEvent("Chöre für die Kältehilfe") shouldBe true
+        isNonArtistEvent("Bands for Ukraine") shouldBe true
+        isNonArtistName("Choirs For Kältehilfe") shouldBe true
+
+        isNonArtistName("Songs: Ohia") shouldBe false
+        isNonArtistName("Fit For Rivals") shouldBe false
+        isNonArtistName("For Against") shouldBe false
+        isNonArtistName("Choirs") shouldBe false
+    }
+
+    @Test
     fun `isNonArtistEvent returns true for a Hoffest and a leading anniversary phrase`() {
         isNonArtistEvent("36 Jahre Schokoladen - Hoffest") shouldBe true
         isNonArtistEvent("Hoffest") shouldBe true

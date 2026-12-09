@@ -273,6 +273,8 @@ class So36DetailPageScraper {
      *
      * The [description] decides a title's single comma, as at every venue that passes one (#1832):
      * `DENIZ TEKIN, SOFT ANALOG` is two acts because the blurb names both (#5371).
+     *
+     * A title that bills nobody gives way to a `+`-joined subtitle ([subtitleCoBill]).
      */
     private fun parseArtists(
         document: Document,
@@ -292,7 +294,7 @@ class So36DetailPageScraper {
         val supportActs =
             parseSupportActs(subtitle).ifEmpty { descriptionSupport(document).map { ScrapedArtist(name = it, role = ArtistRole.SUPPORT) } }
         val billing = QuotedWork.withoutTail(title.substringBefore(" | "), description)
-        return headlinersFromTitle(billing, unpackWithFrame = true, description = description) + supportActs
+        return headlinersFromTitle(billing, unpackWithFrame = true, description = description).ifEmpty { subtitleCoBill(subtitle) } + supportActs
     }
 
     /**
@@ -494,7 +496,7 @@ private fun refineBySubtitle(
 }
 
 /** Whether a subtitle is a support line: it opens with a joiner or a support label. */
-private fun isSupportLine(line: String): Boolean = line.firstOrNull() in SUPPORT_JOINERS || SUPPORT_ROLE_PREFIX.containsMatchIn(line)
+internal fun isSupportLine(line: String): Boolean = line.firstOrNull() in SUPPORT_JOINERS || SUPPORT_ROLE_PREFIX.containsMatchIn(line)
 
 /** A comedian's evening, billed with the bare subtitle `Soloprogramm`: the title is the comedian. */
 private val SOLO_PROGRAMME = Regex("""soloprogramm""", RegexOption.IGNORE_CASE)
