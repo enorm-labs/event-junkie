@@ -8,6 +8,7 @@ import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
+import org.jsoup.Jsoup
 import org.junit.jupiter.api.Test
 import java.time.LocalDate
 
@@ -85,6 +86,42 @@ class SilentGreenArtistsTest {
         silentGreenPerformers("Mit: Batool Abu Akleen, Maha El Hissy & Husam Maarouf. Mit Musik von Cham Saloum.").map { it.name } shouldContainExactly
             listOf("Batool Abu Akleen", "Maha El Hissy", "Husam Maarouf")
         silentGreenPerformers("Mit: Audrey Chen und C. Spencer Yeh.").map { it.name } shouldContainExactly listOf("Audrey Chen", "C. Spencer Yeh")
+    }
+
+    @Test
+    fun `bills the names under a bare Mit label, without their role, and not the title (event 17348)`() {
+        val title = "WiegenKlang – Nachtlieder (Elternzeitkonzert)"
+        val details =
+            SilentGreenDetailPageScraper()
+                .scrape(
+                    Jsoup.parse(
+                        """<div class="news-detail"><div class="ce-bodytext">""" +
+                            """<p><strong>WiegenKlang Elternzeitkonzert: Nachtlieder – Chopin Nocturnes und Lieder</strong><br /><br />""" +
+                            """<strong>Mit:</strong><br />Franziska Buchners | Gesang und Moderation<br />Lion Hinnrichs | Klavier</p>""" +
+                            """<p>Die Mezzosopranistin Franziska Buchner und der Pianist Lion Hinnrichs spielen Nocturnes.</p></div></div>"""
+                    )
+                ).shouldNotBeNull()
+        val row =
+            ScrapedEvent(
+                title = title,
+                eventType = "CONCERT",
+                eventDate = LocalDate.of(2027, 1, 12),
+                sourceUrl = "https://www.silent-green.net/programm/detail/wiegenklang-nachtlieder-elternzeitkonzert",
+                sourceId = "silent_green:2027-01-12-wiegenklang-nachtlieder-elternzeitkonzert",
+                artists = listOf(ScrapedArtist(name = title, role = ArtistRole.HEADLINER))
+            )
+
+        val artists = details.applyTo(row).artists
+
+        artists.map { it.name } shouldContainExactly listOf("Franziska Buchners", "Lion Hinnrichs")
+        artists.map { it.role }.distinct() shouldContainExactly listOf(ArtistRole.HEADLINER)
+    }
+
+    @Test
+    fun `ends a bare Mit list at its paragraph, and reads a Mit dabei label the same way`() {
+        silentGreenPerformers("Mit dabei:\nAnna Holm (Cello)\nBen Kurz | Klavier\n\nDer Abend beginnt um acht.").map { it.name } shouldContainExactly
+            listOf("Anna Holm", "Ben Kurz")
+        silentGreenPerformers("Mit:\n\nDer Abend beginnt um acht.").shouldBeEmpty()
     }
 
     private fun concert(title: String) =

@@ -71,6 +71,7 @@ class SilentGreenDetailPageScraper {
                 runEnd = parseBlockDate(document, ".event-detail-date-end"),
                 dailyHours = runStart?.let { dailyHours(document, it) }.orEmpty(),
                 description = description(document),
+                performerText = proseParagraphs(document).mapNotNull { it.descriptionText() }.joinToString("\n\n").takeIf { it.isNotBlank() },
                 imageUrl = document.ogImageUrl(),
                 lineup = lineupBlock(document),
                 bioNames = bioNames(document),
@@ -233,14 +234,20 @@ class SilentGreenDetailPageScraper {
      * `"… presents"`.
      */
     fun description(document: Document): String? =
-        document
-            .select(BODY_TEXT_SELECTOR)
-            .filter { paragraph -> paragraph.text().trim().let { it.isNotBlank() && silentGreenPresenters(it).isEmpty() && !ENGLISH_CREDIT_LINE.matches(it) } }
+        proseParagraphs(document)
             .mapNotNull { paragraph -> paragraph.descriptionText(keepMarkup = true)?.replace(LINE_BREAKS, " ") }
             .joinToString("\n\n")
             .takeIf { it.isNotBlank() }
 
     private companion object {
+        /** The body's paragraphs, less blank ones and the credit line. */
+        fun proseParagraphs(document: Document): List<Element> =
+            document
+                .select(BODY_TEXT_SELECTOR)
+                .filter { paragraph ->
+                    paragraph.text().trim().let { it.isNotBlank() && silentGreenPresenters(it).isEmpty() && !ENGLISH_CREDIT_LINE.matches(it) }
+                }
+
         val LINEUP_LABEL = Regex("""$LINE_UP_WORD:?""", RegexOption.IGNORE_CASE)
         val WHITESPACE_RUN = Regex("""\s+""")
         val LINE_BREAKS = Regex("""\s*\n\s*""")
@@ -374,6 +381,8 @@ data class SilentGreenEventDetails(
     val dailyHours: Map<LocalDate, SilentGreenOpeningHours> = emptyMap(),
     /** The full blurb, minus its leading credit line. */
     val description: String? = null,
+    /** The blurb as plain text with each `<br>` kept as a line break, which a `Mit:` list over several lines needs (#6211). */
+    val performerText: String? = null,
     /** The event's poster, from the page's `og:image`. */
     val imageUrl: String? = null,
     /** The single amount on a `Tickets:` line without a door label. */
@@ -435,9 +444,10 @@ data class SilentGreenEventDetails(
     private fun performersOr(event: ScrapedEvent): List<ScrapedArtist> {
         if (lineup.isNotEmpty() && event.eventType in LINEUP_TYPES) return lineup.map { ScrapedArtist(name = it) }
         val blurb = stripMarkupOrNull(event.description ?: description)
-        if (event.eventType in NAMED_GUEST_TYPES) return silentGreenPerformers(blurb).ifEmpty { event.artists }
+        val performers = silentGreenPerformers(performerText ?: blurb)
+        if (event.eventType in NAMED_GUEST_TYPES) return performers.ifEmpty { event.artists }
         if (event.eventType != EventType.CONCERT.name) return event.artists
-        return silentGreenPerformers(blurb)
+        return performers
             .ifEmpty { silentGreenAlbumHost(event.title, blurb, event.subtitle) }
             .ifEmpty { if (billsOnlyItsTitle(event)) bioNames.map { ScrapedArtist(name = it) } else emptyList() }
             .ifEmpty { event.artists }
