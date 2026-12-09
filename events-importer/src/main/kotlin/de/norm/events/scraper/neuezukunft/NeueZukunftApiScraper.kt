@@ -1,6 +1,7 @@
 package de.norm.events.scraper.neuezukunft
 
 import de.norm.events.common.BERLIN
+import de.norm.events.common.stripMarkup
 import de.norm.events.common.stripMarkupOrNull
 import de.norm.events.event.EventType
 import de.norm.events.scraper.EventSource
@@ -58,6 +59,7 @@ private const val NEUE_ZUKUNFT_URL = "https://neue-zukunft.org/konzerte.html"
  * those carry the date in their `sourceId`; a one-off entry keeps the plain widget id (#333).
  *
  * The description keeps its bold and italic (#6023): the venue stresses acts, dates and prices (`**Kino Motel _Symbolism_**`).
+ * A ticket table the venue pastes from a ticket shop is dropped ([withoutTicketShopPaste]).
  *
  * **Promoters come from a credit line in the description** ([neueZukunftPromoters]): a line of its own that opens
  * `Presented by …` or ends `… presents:`. A night without one names no promoter. The line stays in the description.
@@ -120,7 +122,7 @@ class NeueZukunftApiScraper(
                 else -> EventType.CONCERT.name
             }
 
-        val description = neueZukunftDescription(node.description)
+        val description = withoutTicketShopPaste(neueZukunftDescription(node.description))
         val promoters = neueZukunftPromoters(description)
         val recurring = node.repeats()
         return elfsightOccurrenceDates(node, seriesStart, LocalDate.now(clock), VENUE_NAME, id).map { eventDate ->
@@ -196,3 +198,26 @@ private val BARE_PRESENTED_BY = Regex("""(?:$PRESENTED_BY_WORDS)\s*:?""", RegexO
 private val PRESENTS_LINE = Regex(""".+\s(?:$PRESENTS_VERBS|present)\s*:""", RegexOption.IGNORE_CASE)
 
 private val HOUSE_NAME = Regex("""neue\s+zukunft|new\s+future""", RegexOption.IGNORE_CASE)
+
+/**
+ * [description] without the ticket table the venue pasted from a ticket shop (event 17304): the `Tickets – <act>` heading,
+ * the row that runs `PreiskategoriePreisAnzahl Stehplatz22,40 €12345678910` together, and the `Informationen` heading after it.
+ */
+internal fun withoutTicketShopPaste(description: String?): String? {
+    val paragraphs = description?.split("\n\n") ?: return null
+    val table = paragraphs.indexOfFirst { TICKET_TABLE.containsMatchIn(stripMarkup(it)) }
+    if (table < 0) return description
+    val dropped =
+        setOfNotNull(
+            table,
+            (table - 1).takeIf { TICKET_HEADING.matches(stripMarkup(paragraphs.getOrNull(it).orEmpty())) },
+            (table + 1).takeIf { INFO_HEADING.matches(stripMarkup(paragraphs.getOrNull(it).orEmpty())) }
+        )
+    return paragraphs.filterIndexed { index, _ -> index !in dropped }.joinToString("\n\n").blankToNull()
+}
+
+private val TICKET_TABLE = Regex("""^\s*Preiskategorie\s*Preis\s*Anzahl""", RegexOption.IGNORE_CASE)
+
+private val TICKET_HEADING = Regex("""\s*Tickets\s+[–-]\s+.+""", RegexOption.IGNORE_CASE)
+
+private val INFO_HEADING = Regex("""\s*Informationen\s*:?\s*""", RegexOption.IGNORE_CASE)

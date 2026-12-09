@@ -100,14 +100,17 @@ internal fun programmeType(
         }
 }
 
-/** The acts of a `+` or `/` bill, without the bare `Band` that stands for an act not named yet. */
+/**
+ * The acts of a `+` or `/` bill, without the bare `Band` that stands for an act not named yet. An act the club writes in
+ * brackets (`+( Infusion)`, event 17388) loses them.
+ */
 private fun billedActs(title: String): List<ScrapedArtist> =
     if (OPEN_STAGE.containsMatchIn(title)) {
         emptyList()
     } else {
         title
             .split('+', '/')
-            .mapNotNull { it.blankToNull() }
+            .mapNotNull { act -> act.trim().removeSurrounding("(", ")").blankToNull() }
             .filterNot { BANDS.matches(it) || isNonArtistName(it) }
             .takeIf { title.contains('+') || title.contains('/') }
             .orEmpty()

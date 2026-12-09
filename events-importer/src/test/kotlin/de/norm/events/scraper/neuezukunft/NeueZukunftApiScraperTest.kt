@@ -229,6 +229,17 @@ class NeueZukunftApiScraperTest {
 
     // Event 17309 (Fauna): the widget separates its paragraphs with `</div><br><div>`.
     @Test
+    fun `drops a ticket table pasted from a ticket shop`() {
+        // Event 17304: the shop's table ran together as one line above the band's text.
+        val html =
+            "<div><strong>Tickets – THEO VANDENHOFF</strong></div><br><div>PreiskategoriePreisAnzahl&nbsp;<span>Stehplatz</span>22,40 €12345678910</div>" +
+                "<br><div><strong>Informationen</strong></div><br><div>The sullen yet danceable post-punk of Theo Vandenhoff.</div>"
+
+        withoutTicketShopPaste(neueZukunftDescription(html)) shouldBe "The sullen yet danceable post-punk of Theo Vandenhoff."
+        withoutTicketShopPaste("Tickets – bald\n\nInformationen") shouldBe "Tickets – bald\n\nInformationen"
+    }
+
+    @Test
     fun `ends a paragraph at a div followed by a br`() {
         neueZukunftDescription("<div>The <strong>Gothenburg</strong> collective.</div><br><div>Combining beats.</div>") shouldBe
             "The **Gothenburg** collective.\n\nCombining beats."
