@@ -510,6 +510,37 @@ class EventFieldMappingTest {
     }
 
     @Test
+    fun `resolvePostponedMove reads a findet-nun sentence with no move verb, and relocatedOn its date (#6215)`() {
+        val note =
+            "Das ursprünglich für den 9.12.2026 im Velodrom geplante Konzert von Phoebe Bridgers findet nun am 10.12.2026 in der Uber Arena statt. " +
+                "Die Änderung des Veranstaltungsorts ermöglicht es Phoebe, die Show mit ihrer vollen Produktion auf die Bühne zu bringen."
+        val day = LocalDate.of(2026, 12, 9)
+        resolvePostponedMove("POSTPONED", listOf(note), "velodrom") shouldBe ("RELOCATED" to "Uber Arena")
+        relocatedOn("RELOCATED", listOf(note), day) shouldBe LocalDate.of(2026, 12, 10)
+        // The same note at the destination: the show arrives here.
+        resolvePostponedMove("POSTPONED", listOf(note), "uber-arena") shouldBe ("POSTPONED" to null)
+        relocatedOn("POSTPONED", listOf(note), day) shouldBe LocalDate.of(2026, 12, 10)
+        // A house after the new date, or in a move-verb sentence, still wins over the sentence.
+        resolvePostponedMove("POSTPONED", listOf("Verschoben auf den 18.03.27 im Säälchen.", note), "velodrom") shouldBe ("RELOCATED" to "Säälchen")
+        resolvePostponedMove("POSTPONED", listOf("Die Show wird vom Velodrom ins Tempodrom verlegt.", note), "velodrom") shouldBe
+            ("RELOCATED" to "Tempodrom")
+        // An "auf <date>" in the notes wins over the sentence's date.
+        relocatedOn("RELOCATED", listOf("verlegt auf den 11.12.2026", note), day) shouldBe LocalDate.of(2026, 12, 11)
+        // Without "nun", or without "statt", a sentence is prose and names nothing.
+        val prose = "Das Konzert findet am 10.12.2026 in der Uber Arena statt."
+        resolvePostponedMove("POSTPONED", listOf(prose), "velodrom") shouldBe ("POSTPONED" to null)
+        relocatedOn("RELOCATED", listOf(prose), day).shouldBeNull()
+        relocatedOn("RELOCATED", listOf("Die Show findet nun am 10.12.2026 mit Gästen."), day).shouldBeNull()
+        // The row's own date is no new date, and other statuses read none.
+        relocatedOn("RELOCATED", listOf("Die Show findet nun am 09.12.2026 in der Uber Arena statt."), day).shouldBeNull()
+        EventStatus.entries.filter { it != EventStatus.POSTPONED }.forEach {
+            resolvePostponedMove(it.name, listOf(note), "velodrom") shouldBe (it.name to null)
+        }
+        relocatedOn("SCHEDULED", listOf(note), day).shouldBeNull()
+        relocatedOn("CANCELLED", listOf(note), day).shouldBeNull()
+    }
+
+    @Test
     fun `resolvePostponedMove keeps a postponed row postponed when the note moves it here, elsewhere from, or only in time`() {
         fun move(
             note: String,
