@@ -455,8 +455,18 @@ class EschschloraqueOverviewPageScraperTest {
     @Test
     fun `drops a closed day and types a show by its title (events 15421 and 15422)`() {
         plainNight("Geschlossen", "Ab 18Uhr Heute Geschlossen").shouldBeEmpty()
+        plainNight("Heute geschlossen!", "Ein Abend.").shouldBeEmpty()
+        plainNight("Heute Geschlossene Gesellschaft", "Ein Abend.").size shouldBe 1
         plainNight("Geschlossene Gesellschaft der Herzen", "Ein Abend.").size shouldBe 1
         plainNight("Weihnachtsshow", "Euch erwarten weihnachtliche Drag-Performances.").single().eventType shouldBe EventType.SHOW.name
+    }
+
+    // The Christmas-week listing bills three closed days as `Heute Geschlossen` with no prose (events 17336 to 17338, #6214).
+    @Test
+    fun `drops a day titled Heute Geschlossen and keeps the nights beside it`() {
+        val christmas = scrape("eschschloraque-overview-christmas.html")
+        christmas.map { it.title }.filter { "geschlossen" in it.lowercase() }.shouldBeEmpty()
+        christmas.map { it.eventDate.dayOfMonth } shouldContainExactly listOf(9, 11, 12, 16, 17, 18, 19, 24, 25, 26, 27, 28)
     }
 
     @Test
@@ -477,7 +487,12 @@ class EschschloraqueOverviewPageScraperTest {
     @Test
     fun `strips the markup to the plain description stored before`() {
         val scraper = EschschloraqueOverviewPageScraper()
-        listOf("eschschloraque-overview.html", "eschschloraque-overview-two-djs.html", "eschschloraque-overview-edge-cases.html").forEach { fixture ->
+        listOf(
+            "eschschloraque-overview.html",
+            "eschschloraque-overview-two-djs.html",
+            "eschschloraque-overview-edge-cases.html",
+            "eschschloraque-overview-christmas.html"
+        ).forEach { fixture ->
             fixtureDocument("eschschloraque/$fixture", baseUrl).select(".node-veranstaltung").forEach { node ->
                 stripMarkupOrNull(scraper.parseDescription(node, emptyList())) shouldBe scraper.parseDescription(node, emptyList(), keepMarkup = false)
             }
