@@ -480,6 +480,7 @@ private val TOUR_PROMOTER_LINE = Regex("""^tourveranstalter\s*:\s*(.+)$""", Rege
  * A title that names a festival ([isFestivalTitle]) is one here already, so its roster is read (#2829).
  * A subtitle that bills one night of a run (`TAG 1 MIT …`, [dayLineup]) makes the night a festival too.
  * A bingo night (`KIEZBINGO`, [BINGO_WORD]) is a hosted show, and its title is no act. A `Soloprogramm` subtitle is a comedian's.
+ * A neighbourhood assembly or a plenum ([ASSEMBLY_WORD]) is a meeting, filed under `Event`, and no act is on stage (#6230).
  */
 private fun refineBySubtitle(
     eventType: String,
@@ -494,7 +495,7 @@ private fun refineBySubtitle(
         FESTIVAL_WORD.containsMatchIn(line) || DAY_LINEUP.containsMatchIn(line) -> EventType.FESTIVAL.name
         PODCAST_WORD.containsMatchIn(line) || BINGO_WORD.containsMatchIn(title) -> EventType.SHOW.name
         SOLO_PROGRAMME.matches(line.trim()) -> EventType.COMEDY.name
-        CONVENTION_WORD.containsMatchIn(line) || PANEL_PREFIX.containsMatchIn(title) -> EventType.OTHER.name
+        CONVENTION_WORD.containsMatchIn(line) || PANEL_PREFIX.containsMatchIn(title) || ASSEMBLY_WORD.containsMatchIn(title) -> EventType.OTHER.name
         else -> eventType
     }
 }
@@ -537,6 +538,9 @@ private val CONVENTION_WORD = Regex("""\bconvention\b""", RegexOption.IGNORE_CAS
 
 /** A panel named as the title's prefix: `PANEL: ¡MASH-IT-UP! WE WERE ALWAYS THERE!`. */
 private val PANEL_PREFIX = Regex("""^\s*panel\s*:""", RegexOption.IGNORE_CASE)
+
+/** An assembly, alone or as a compound's head: `KIEZVERSAMMLUNG KREUZBERG 2027`, `Mieterversammlung`, `Plenum`. */
+private val ASSEMBLY_WORD = Regex("""versammlung|plenum\b""", RegexOption.IGNORE_CASE)
 
 /** The characters that join a subtitle's acts to the headliner when they open it. */
 private val SUPPORT_JOINERS = setOf('+', '&')
