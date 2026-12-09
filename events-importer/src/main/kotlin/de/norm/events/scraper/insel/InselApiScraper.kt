@@ -432,8 +432,8 @@ private val SOLD_OUT_LINE_PATTERN = Regex("""\bausverkauft\b""", RegexOption.IGN
  */
 private val SUPPORT_PATTERN = Regex("""\+?\s*(?:$SUPPORT_LABELS)\s*:\s*(.+)$""", RegexOption.IGNORE_CASE)
 
-/** Separators inside a support billing. */
-private val SUPPORT_SEPARATOR = Regex("""\s*[,+&]\s*|\s+und\s+""", RegexOption.IGNORE_CASE)
+/** Separators inside a support billing, the middle dot among them: `Support: Don't Drop The Sword · Solar System` (event 17392). */
+private val SUPPORT_SEPARATOR = Regex("""\s*[,+&·]\s*|\s+und\s+""", RegexOption.IGNORE_CASE)
 
 /**
  * The promoter credit opening a description: `ATOK prs.`, `All Rooms prs.`, `Kunst&Krawall

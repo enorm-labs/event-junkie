@@ -291,6 +291,24 @@ class InselApiScraperTest {
     }
 
     @Test
+    fun `splits a support billing on the middle dot`() {
+        // Event 17392: two support acts joined by `·`, once stored as one fused act.
+        val json =
+            """
+            {"data":{"allDatoCmsEvent":{"edges":[{"node":{"slug":"x","name":"Crystallion","time":"2026-12-12T19:00:00+01:00",
+              "description":"<p>Support: Don't Drop The Sword · Solar System</p>"}}]}}}
+            """.trimIndent()
+        val event = scraper.scrape(json, sourceUrl).shouldNotBeNull().single()
+        event.subtitle shouldBe "Support: Don't Drop The Sword · Solar System"
+        event.artists shouldContainExactly
+            listOf(
+                ScrapedArtist("Crystallion", ArtistRole.HEADLINER, titleDerived = true),
+                ScrapedArtist("Don't Drop The Sword", ArtistRole.SUPPORT),
+                ScrapedArtist("Solar System", ArtistRole.SUPPORT)
+            )
+    }
+
+    @Test
     fun `types a poetry slam as a reading and bills no artist for it`() {
         val slam = events.single { it.title == "Insel Slam" }
         slam.eventType shouldBe "READING"

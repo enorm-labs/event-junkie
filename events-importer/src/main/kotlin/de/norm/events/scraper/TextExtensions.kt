@@ -86,13 +86,16 @@ private fun withMarkup(html: String): String {
     return document.body().also { it.writeMarkup() }.html()
 }
 
-/** A `<br>` that follows another one or a closing `</div>` renders as a blank line, as a closing paragraph-level block does. */
+/**
+ * A `<br>` that follows another one or a closing `</div>` renders as a blank line, as a closing paragraph-level block does.
+ * A `<br>` may carry attributes: SO36's editor writes `<br style="…">` (event 11759).
+ */
 private val PARAGRAPH_END_PATTERN =
-    Regex("""(?i)</(?:p|h[1-6]|blockquote|ul|ol|table|section|article)>|(?:<br\s*/?>|</div>)\s*<br\s*/?>""")
+    Regex("""(?i)</(?:p|h[1-6]|blockquote|ul|ol|table|section|article)>|(?:<br\b[^>]*>|</div>)\s*<br\b[^>]*>""")
 
 private val ANY_TAG = Regex("""<[a-zA-Z/][^>]*>""")
 
 /** A private-use character, so the paragraph mark survives the tag stripping. */
 private const val PARAGRAPH_END = "\uE002"
 
-private val BLOCK_BREAK_PATTERN = Regex("""(?i)<br\s*/?>|</(?:div|li|tr)>""")
+private val BLOCK_BREAK_PATTERN = Regex("""(?i)<br\b[^>]*>|</(?:div|li|tr)>""")

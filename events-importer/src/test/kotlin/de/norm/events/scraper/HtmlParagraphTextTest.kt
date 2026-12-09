@@ -29,6 +29,13 @@ class HtmlParagraphTextTest {
                 Arguments.of("heading and list end a paragraph", "<h3>Head</h3><ul><li>a</li><li>b</li></ul>After", "Head\n\na\nb\n\nAfter"),
                 Arguments.of("formatting newlines in HTML are lines, not gaps", "<p>One\n\nstill one</p>", "One\nstill one"),
                 Arguments.of("a blank line in plain text is a paragraph", "One\nline two\n\nTwo", "One\nline two\n\nTwo"),
+                Arguments.of(
+                    "br with attributes after another is a paragraph (SO36 11759)",
+                    "One<br fr-original-style=\"\" style=\"box-sizing: border-box;\"><br fr-original-style=\"\" style=\"box-sizing: border-box;\">Two",
+                    "One\n\nTwo"
+                ),
+                Arguments.of("a single br with attributes is a line", "One<br class=\"html-br\">Two<br/>Three", "One\nTwo\nThree"),
+                Arguments.of("a tag that only starts with br is no break", "One<brx>Two</brx>", "OneTwo"),
                 Arguments.of("text opens and ends with no break", "<br><p></p><p>One</p><br><br>", "One"),
                 Arguments.of("empty body is null", "<p> </p>", null),
                 Arguments.of("null is null", null, null)
