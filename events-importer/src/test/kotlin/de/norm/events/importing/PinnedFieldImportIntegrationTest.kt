@@ -9,8 +9,10 @@ import de.norm.events.common.BERLIN
 import de.norm.events.event.ArtistRole
 import de.norm.events.event.EventArtistRequest
 import de.norm.events.event.EventRepository
-import de.norm.events.event.EventRequest
 import de.norm.events.event.EventResponse
+import de.norm.events.event.getAdminEvent
+import de.norm.events.event.putAdminEvent
+import de.norm.events.event.toRequest
 import de.norm.events.festival.FestivalRequest
 import de.norm.events.festival.FestivalResponse
 import de.norm.events.scraper.LogFields
@@ -96,13 +98,13 @@ class PinnedFieldImportIntegrationTest : BaseControllerTest() {
         runBlocking {
             import(published())
             val id = storedId()
-            val before = get(id)
+            val before = webTestClient.getAdminEvent(id)
             val headliner = before.artists.single { it.billingOrder == 0 }
 
             val edited =
-                put(
+                webTestClient.putAdminEvent(
                     id,
-                    before.toRequest().copy(
+                    before.toFullRequest().copy(
                         title = "The Adicts (live)",
                         genre = "Ska",
                         artists = listOf(EventArtistRequest(headliner.artistId, headliner.role, 0, headliner.stage))
@@ -118,7 +120,7 @@ class PinnedFieldImportIntegrationTest : BaseControllerTest() {
                 listOf("title", "genre", "lineup", "genres")
             kept.forEach { line -> line.keyValuePairs.single { it.key == LogFields.EVENT_ID }.value shouldBe id }
             lines.single { it.level == Level.INFO && it.formattedMessage.startsWith("Kept 4 pinned field(s)") }
-            val stored = get(id)
+            val stored = webTestClient.getAdminEvent(id)
             stored.title shouldBe "The Adicts (live)"
             stored.slug shouldBe edited.slug
             stored.genre shouldBe "Ska"
@@ -130,10 +132,10 @@ class PinnedFieldImportIntegrationTest : BaseControllerTest() {
 
             unpin(id, "title")
             unpin(id, "lineup")
-            get(id).pinnedFields shouldContainExactlyInAnyOrder listOf("genre", "genres")
+            webTestClient.getAdminEvent(id).pinnedFields shouldContainExactlyInAnyOrder listOf("genre", "genres")
 
             import(published(priceNote = "Box office only")).pinsKept shouldBe 2
-            val released = get(id)
+            val released = webTestClient.getAdminEvent(id)
             released.title shouldBe "The Adicts"
             released.artists.size shouldBe 2
             released.genre shouldBe "Ska"
@@ -145,7 +147,7 @@ class PinnedFieldImportIntegrationTest : BaseControllerTest() {
             import(published())
             val id = storedId()
 
-            put(id, get(id).toRequest()).pinnedFields shouldBe emptyList()
+            webTestClient.putAdminEvent(id, webTestClient.getAdminEvent(id).toFullRequest()).pinnedFields shouldBe emptyList()
 
             webTestClient
                 .delete()
@@ -163,15 +165,19 @@ class PinnedFieldImportIntegrationTest : BaseControllerTest() {
             val tagged = published(genre = "Punk").copy(title = "The Adicts II", sourceId = "astra:the-adicts-2", eventDate = date.plusDays(1))
             eventUpsertService.upsertAndCleanup(listOf(published(genre = null), tagged), venueId, venueSlug, eventSourceId)
             val id = storedId()
-            val before = get(id)
+            val before = webTestClient.getAdminEvent(id)
             before.genreTags shouldBe listOf("Punk")
             val headliner = before.artists.single { it.billingOrder == 0 }
 
-            val edited = put(id, before.toRequest().copy(artists = listOf(EventArtistRequest(headliner.artistId, headliner.role, 0, headliner.stage))))
+            val edited =
+                webTestClient.putAdminEvent(
+                    id,
+                    before.toFullRequest().copy(artists = listOf(EventArtistRequest(headliner.artistId, headliner.role, 0, headliner.stage)))
+                )
 
             edited.pinnedFields shouldBe listOf("lineup")
             edited.genreTags shouldBe listOf("Punk")
-            get(id).genreTags shouldBe listOf("Punk")
+            webTestClient.getAdminEvent(id).genreTags shouldBe listOf("Punk")
         }
 
     @Test
@@ -181,10 +187,11 @@ class PinnedFieldImportIntegrationTest : BaseControllerTest() {
             val id = storedId()
             val until = Instant.parse("2099-12-31T22:00:00Z")
 
-            put(id, get(id).toRequest().copy(featuredUntil = Optional.of(until))).pinnedFields shouldBe emptyList()
+            webTestClient.putAdminEvent(id, webTestClient.getAdminEvent(id).toFullRequest().copy(featuredUntil = Optional.of(until))).pinnedFields shouldBe
+                emptyList()
             import(published(priceNote = "Box office only"))
 
-            val stored = get(id)
+            val stored = webTestClient.getAdminEvent(id)
             stored.priceNote shouldBe "Box office only"
             stored.featuredUntil shouldBe until
         }
@@ -196,10 +203,11 @@ class PinnedFieldImportIntegrationTest : BaseControllerTest() {
             val id = storedId()
             val festivalId = createFestival()
 
-            put(id, get(id).toRequest().copy(festivalId = Optional.of(festivalId))).pinnedFields shouldBe emptyList()
+            webTestClient.putAdminEvent(id, webTestClient.getAdminEvent(id).toFullRequest().copy(festivalId = Optional.of(festivalId))).pinnedFields shouldBe
+                emptyList()
             import(published(priceNote = "Box office only"))
 
-            val stored = get(id)
+            val stored = webTestClient.getAdminEvent(id)
             stored.priceNote shouldBe "Box office only"
             stored.festivalId shouldBe festivalId
         }
@@ -244,32 +252,6 @@ class PinnedFieldImportIntegrationTest : BaseControllerTest() {
         }
     }
 
-    private fun get(id: Long): EventResponse =
-        webTestClient
-            .get()
-            .uri("/api/admin/events/$id")
-            .exchange()
-            .expectStatus()
-            .isOk
-            .expectBody<EventResponse>()
-            .returnResult()
-            .responseBody!!
-
-    private fun put(
-        id: Long,
-        request: EventRequest
-    ): EventResponse =
-        webTestClient
-            .put()
-            .uri("/api/admin/events/$id")
-            .bodyValue(request)
-            .exchange()
-            .expectStatus()
-            .isOk
-            .expectBody<EventResponse>()
-            .returnResult()
-            .responseBody!!
-
     private fun unpin(
         id: Long,
         field: String
@@ -282,33 +264,7 @@ class PinnedFieldImportIntegrationTest : BaseControllerTest() {
             .isNoContent
     }
 
-    /** The request that sends every editable value back unchanged. */
-    private fun EventResponse.toRequest() =
-        EventRequest(
-            venueId = venueId,
-            title = title,
-            subtitle = subtitle,
-            description = description,
-            eventType = eventType,
-            status = status,
-            eventDate = eventDate,
-            doorsTime = doorsTime,
-            startTime = startTime,
-            imageUrl = imageUrl,
-            sourceUrl = sourceUrl,
-            sourceId = sourceId,
-            ticketUrl = ticketUrl,
-            facebookEventUrl = facebookEventUrl,
-            genre = genre,
-            pricePresale = pricePresale,
-            priceBoxOffice = priceBoxOffice,
-            priceCurrency = priceCurrency,
-            priceNote = priceNote,
-            soldOut = soldOut,
-            free = free,
-            artists = artists.map { EventArtistRequest(it.artistId, it.role, it.billingOrder, it.stage) },
-            promoterIds = promoterIds,
-            featuredUntil = Optional.ofNullable(featuredUntil),
-            festivalId = Optional.ofNullable(festivalId)
-        )
+    /** [toRequest] with the featured date and the festival, so the PUT sends both back as they are. */
+    private fun EventResponse.toFullRequest() =
+        toRequest().copy(featuredUntil = Optional.ofNullable(featuredUntil), festivalId = Optional.ofNullable(festivalId))
 }

@@ -2,11 +2,11 @@ package de.norm.events.importing
 
 import de.norm.events.BaseControllerTest
 import de.norm.events.common.BERLIN
-import de.norm.events.event.EventArtistRequest
 import de.norm.events.event.EventRepository
-import de.norm.events.event.EventRequest
-import de.norm.events.event.EventResponse
 import de.norm.events.event.EventStatus
+import de.norm.events.event.getAdminEvent
+import de.norm.events.event.putAdminEvent
+import de.norm.events.event.toRequest
 import de.norm.events.scraper.ScrapedEvent
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
@@ -17,7 +17,6 @@ import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
-import org.springframework.test.web.reactive.server.expectBody
 import java.time.LocalDate
 import java.time.LocalTime
 
@@ -167,7 +166,11 @@ class EventChangeLogIntegrationTest : BaseControllerTest() {
             import(published())
             val id = storedId()
 
-            val edited = put(id, get(id).toRequest().copy(startTime = LocalTime.of(21, 30), status = EventStatus.CANCELLED))
+            val edited =
+                webTestClient.putAdminEvent(
+                    id,
+                    webTestClient.getAdminEvent(id).toRequest().copy(startTime = LocalTime.of(21, 30), status = EventStatus.CANCELLED)
+                )
             edited.pinnedFields shouldContainExactlyInAnyOrder listOf("startTime", "status")
             changes() shouldContainExactlyInAnyOrder
                 listOf(Triple("START_TIME", "22:00", "21:30"), Triple("STATUS", "SCHEDULED", "CANCELLED"))
@@ -255,58 +258,4 @@ class EventChangeLogIntegrationTest : BaseControllerTest() {
 
             changes().shouldBeEmpty()
         }
-
-    private fun get(id: Long): EventResponse =
-        webTestClient
-            .get()
-            .uri("/api/admin/events/$id")
-            .exchange()
-            .expectStatus()
-            .isOk
-            .expectBody<EventResponse>()
-            .returnResult()
-            .responseBody!!
-
-    private fun put(
-        id: Long,
-        request: EventRequest
-    ): EventResponse =
-        webTestClient
-            .put()
-            .uri("/api/admin/events/$id")
-            .bodyValue(request)
-            .exchange()
-            .expectStatus()
-            .isOk
-            .expectBody<EventResponse>()
-            .returnResult()
-            .responseBody!!
-
-    /** The request that sends every editable value back unchanged. */
-    private fun EventResponse.toRequest() =
-        EventRequest(
-            venueId = venueId,
-            title = title,
-            subtitle = subtitle,
-            description = description,
-            eventType = eventType,
-            status = status,
-            eventDate = eventDate,
-            doorsTime = doorsTime,
-            startTime = startTime,
-            imageUrl = imageUrl,
-            sourceUrl = sourceUrl,
-            sourceId = sourceId,
-            ticketUrl = ticketUrl,
-            facebookEventUrl = facebookEventUrl,
-            genre = genre,
-            pricePresale = pricePresale,
-            priceBoxOffice = priceBoxOffice,
-            priceCurrency = priceCurrency,
-            priceNote = priceNote,
-            soldOut = soldOut,
-            free = free,
-            artists = artists.map { EventArtistRequest(it.artistId, it.role, it.billingOrder, it.stage) },
-            promoterIds = promoterIds
-        )
 }

@@ -65,33 +65,6 @@ class EventFestivalTest : BaseControllerTest() {
             .returnResult()
             .responseBody!!
 
-    private fun putEvent(
-        id: Long,
-        body: ObjectNode
-    ): EventResponse =
-        webTestClient
-            .put()
-            .uri("/api/admin/events/$id")
-            .bodyValue(body.toString())
-            .header("Content-Type", "application/json")
-            .exchange()
-            .expectStatus()
-            .isOk
-            .expectBody<EventResponse>()
-            .returnResult()
-            .responseBody!!
-
-    private fun getEvent(id: Long): EventResponse =
-        webTestClient
-            .get()
-            .uri("/api/admin/events/$id")
-            .exchange()
-            .expectStatus()
-            .isOk
-            .expectBody<EventResponse>()
-            .returnResult()
-            .responseBody!!
-
     private fun idsWhere(query: String): Pair<List<Long>, Long> {
         val page =
             webTestClient
@@ -126,17 +99,17 @@ class EventFestivalTest : BaseControllerTest() {
         val created = createEvent(request.asJsonObject())
         created.festivalId shouldBe null
 
-        putEvent(created.id, request.asJsonObject().put("festivalId", festival.id)).also {
+        webTestClient.putAdminEvent(created.id, request.asJsonObject().put("festivalId", festival.id)).also {
             it.festivalId shouldBe festival.id
             // A link is no correction of the source's data, so it pins nothing.
             it.pinnedFields shouldBe emptyList()
         }
 
-        putEvent(created.id, request.asJsonObject().apply { remove("festivalId") }.put("title", "Edited")).festivalId shouldBe festival.id
-        getEvent(created.id).festivalId shouldBe festival.id
+        webTestClient.putAdminEvent(created.id, request.asJsonObject().apply { remove("festivalId") }.put("title", "Edited")).festivalId shouldBe festival.id
+        webTestClient.getAdminEvent(created.id).festivalId shouldBe festival.id
 
-        putEvent(created.id, request.asJsonObject().putNull("festivalId")).festivalId shouldBe null
-        getEvent(created.id).festivalId shouldBe null
+        webTestClient.putAdminEvent(created.id, request.asJsonObject().putNull("festivalId")).festivalId shouldBe null
+        webTestClient.getAdminEvent(created.id).festivalId shouldBe null
     }
 
     @Test
@@ -167,7 +140,7 @@ class EventFestivalTest : BaseControllerTest() {
             .exchange()
             .expectStatus()
             .isNotFound
-        getEvent(created.id).title shouldBe request.title
+        webTestClient.getAdminEvent(created.id).title shouldBe request.title
     }
 
     @Test
@@ -226,6 +199,6 @@ class EventFestivalTest : BaseControllerTest() {
             .expectStatus()
             .isNoContent
 
-        getEvent(created.id).festivalId shouldBe null
+        webTestClient.getAdminEvent(created.id).festivalId shouldBe null
     }
 }

@@ -70,10 +70,10 @@ class EventUrlValidationTest : BaseControllerTest() {
                     .responseBody!! shouldContain field
             }
         }
-        getEvent(created.id).pinnedFields shouldBe emptyList()
+        webTestClient.getAdminEvent(created.id).pinnedFields shouldBe emptyList()
         valid.forEach { url ->
             patch(created.id, mapOf("ticketUrl" to url, "facebookEventUrl" to url)).expectStatus().isOk
-            getEvent(created.id).ticketUrl shouldBe url
+            webTestClient.getAdminEvent(created.id).ticketUrl shouldBe url
         }
     }
 
@@ -122,15 +122,4 @@ class EventUrlValidationTest : BaseControllerTest() {
         .header("Content-Type", "application/json")
         .bodyValue(jsonBody(fields))
         .exchange()
-
-    private fun getEvent(id: Long): EventResponse =
-        webTestClient
-            .get()
-            .uri("/api/admin/events/$id")
-            .exchange()
-            .expectStatus()
-            .isOk
-            .expectBody<EventResponse>()
-            .returnResult()
-            .responseBody!!
 }

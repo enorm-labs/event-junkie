@@ -24,7 +24,7 @@ class EventDescriptionLengthTest : BaseControllerTest() {
 
         patch(created.id, """{"artists":[{"artistId":${artist.id}}]}""").expectStatus().isOk
 
-        getEvent(created.id).also {
+        webTestClient.getAdminEvent(created.id).also {
             it.artists.map { billed -> billed.artistId } shouldBe listOf(artist.id)
             it.pinnedFields shouldBe listOf("lineup")
             it.description shouldBe imported
@@ -37,7 +37,7 @@ class EventDescriptionLengthTest : BaseControllerTest() {
 
         put(created.id, request(created).copy(description = imported, eventType = EventType.OTHER)).expectStatus().isOk
 
-        getEvent(created.id).also {
+        webTestClient.getAdminEvent(created.id).also {
             it.eventType shouldBe EventType.OTHER
             it.pinnedFields shouldBe listOf("eventType")
             it.description shouldBe imported
@@ -61,7 +61,7 @@ class EventDescriptionLengthTest : BaseControllerTest() {
             // One character less than the stored text is a new text, and it is still over the limit.
             patch(event.id, """{"description":"${imported.dropLast(1)}"}""").expectStatus().isBadRequest
         }
-        getEvent(long.id).also {
+        webTestClient.getAdminEvent(long.id).also {
             it.description shouldBe imported
             it.pinnedFields shouldBe emptyList()
         }
@@ -73,16 +73,16 @@ class EventDescriptionLengthTest : BaseControllerTest() {
         val atLimit = "z".repeat(DESCRIPTION_MAX_LENGTH)
 
         patch(created.id, """{"description":"A short text."}""").expectStatus().isOk
-        getEvent(created.id).also {
+        webTestClient.getAdminEvent(created.id).also {
             it.description shouldBe "A short text."
             it.pinnedFields shouldBe listOf("description")
         }
 
         put(created.id, request(created).copy(description = atLimit)).expectStatus().isOk
-        getEvent(created.id).description shouldBe atLimit
+        webTestClient.getAdminEvent(created.id).description shouldBe atLimit
 
         patch(created.id, """{"description":null}""").expectStatus().isOk
-        getEvent(created.id).description shouldBe null
+        webTestClient.getAdminEvent(created.id).description shouldBe null
     }
 
     @Test
@@ -92,7 +92,7 @@ class EventDescriptionLengthTest : BaseControllerTest() {
         patch(created.id, """{"eventType":"OTHER"}""").expectStatus().isOk
         put(created.id, request(created).copy(description = "A first text.")).expectStatus().isOk
 
-        getEvent(created.id).description shouldBe "A first text."
+        webTestClient.getAdminEvent(created.id).description shouldBe "A first text."
     }
 
     @Test
@@ -129,7 +129,7 @@ class EventDescriptionLengthTest : BaseControllerTest() {
                     .await()
             }
         }
-        return getEvent(created.id).also { it.description shouldBe stored }
+        return webTestClient.getAdminEvent(created.id).also { it.description shouldBe stored }
     }
 
     private fun createVenue(name: String): VenueResponse =
@@ -183,15 +183,4 @@ class EventDescriptionLengthTest : BaseControllerTest() {
             .bodyValue(body)
             .header("Content-Type", "application/json")
             .exchange()
-
-    private fun getEvent(id: Long): EventResponse =
-        webTestClient
-            .get()
-            .uri("/api/admin/events/$id")
-            .exchange()
-            .expectStatus()
-            .isOk
-            .expectBody<EventResponse>()
-            .returnResult()
-            .responseBody!!
 }

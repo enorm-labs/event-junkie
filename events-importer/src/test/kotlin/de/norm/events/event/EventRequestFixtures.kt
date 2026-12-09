@@ -118,6 +118,37 @@ object EventRequestFixtures {
 }
 
 /**
+ * The request that sends every editable value back unchanged. It leaves `featuredUntil` and
+ * `festivalId` out, which the PUT reads as "keep".
+ */
+fun EventResponse.toRequest() =
+    EventRequest(
+        venueId = venueId,
+        title = title,
+        subtitle = subtitle,
+        description = description,
+        eventType = eventType,
+        status = status,
+        eventDate = eventDate,
+        doorsTime = doorsTime,
+        startTime = startTime,
+        imageUrl = imageUrl,
+        sourceUrl = sourceUrl,
+        sourceId = sourceId,
+        ticketUrl = ticketUrl,
+        facebookEventUrl = facebookEventUrl,
+        genre = genre,
+        pricePresale = pricePresale,
+        priceBoxOffice = priceBoxOffice,
+        priceCurrency = priceCurrency,
+        priceNote = priceNote,
+        soldOut = soldOut,
+        free = free,
+        artists = artists.map { EventArtistRequest(it.artistId, it.role, it.billingOrder, it.stage) },
+        promoterIds = promoterIds
+    )
+
+/**
  * The request as the wire carries it, so a test can tell a missing field from an explicit null.
  *
  * `put`, `putNull` and `remove` on the result send a field the DTO would not let a test leave out,

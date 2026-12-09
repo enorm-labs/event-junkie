@@ -27,9 +27,9 @@ class EventB2bSlotTest : BaseControllerTest() {
                 .responseBody!!
 
         answer.slots() shouldBe mapOf(first to 1, second to 1)
-        getEvent(event.id).slots() shouldBe mapOf(first to 1, second to 1)
-        getEvent(event.id).joins() shouldBe mapOf(first to SlotJoin.B2B, second to SlotJoin.B2B)
-        getEvent(event.id).pinnedFields shouldBe listOf("lineup")
+        webTestClient.getAdminEvent(event.id).slots() shouldBe mapOf(first to 1, second to 1)
+        webTestClient.getAdminEvent(event.id).joins() shouldBe mapOf(first to SlotJoin.B2B, second to SlotJoin.B2B)
+        webTestClient.getAdminEvent(event.id).pinnedFields shouldBe listOf("lineup")
     }
 
     @Test
@@ -38,10 +38,10 @@ class EventB2bSlotTest : BaseControllerTest() {
         storeSlot(event.id, 1, SlotJoin.FEAT)
 
         send("PUT", event.id, putBody(event, "${act(first, 0)},${act(second, 1)}")).expectStatus().isOk
-        getEvent(event.id).joins() shouldBe mapOf(first to SlotJoin.FEAT, second to SlotJoin.FEAT)
+        webTestClient.getAdminEvent(event.id).joins() shouldBe mapOf(first to SlotJoin.FEAT, second to SlotJoin.FEAT)
 
         send("PATCH", event.id, """{"artists":[${act(first, 0, slot = "1")},${act(second, 1, slot = "1")}]}""").expectStatus().isOk
-        getEvent(event.id).also {
+        webTestClient.getAdminEvent(event.id).also {
             it.joins() shouldBe mapOf(first to SlotJoin.FEAT, second to SlotJoin.FEAT)
             it.pinnedFields shouldBe emptyList()
         }
@@ -54,7 +54,7 @@ class EventB2bSlotTest : BaseControllerTest() {
 
         send("PUT", event.id, putBody(event, "${act(first, 0)},${act(second, 1)}")).expectStatus().isOk
 
-        getEvent(event.id).also {
+        webTestClient.getAdminEvent(event.id).also {
             it.slots() shouldBe mapOf(first to 1, second to 1)
             it.pinnedFields shouldBe emptyList()
         }
@@ -67,7 +67,7 @@ class EventB2bSlotTest : BaseControllerTest() {
 
         send("PATCH", event.id, """{"artists":[${act(first, 0, slot = "null")},${act(second, 1)}]}""").expectStatus().isOk
 
-        getEvent(event.id).also {
+        webTestClient.getAdminEvent(event.id).also {
             it.slots() shouldBe mapOf(first to null, second to null)
             it.pinnedFields shouldBe listOf("lineup")
         }
@@ -78,10 +78,10 @@ class EventB2bSlotTest : BaseControllerTest() {
         val (event, first, second) = nightOfTwo("test:b2b-one")
 
         send("PATCH", event.id, """{"artists":[${act(first, 0, slot = "3")},${act(second, 1)}]}""").expectStatus().isOk
-        getEvent(event.id).slots() shouldBe mapOf(first to null, second to null)
+        webTestClient.getAdminEvent(event.id).slots() shouldBe mapOf(first to null, second to null)
 
         send("PATCH", event.id, """{"artists":[${act(first, 0, slot = "4")},${act(second, 1, slot = "4")}]}""").expectStatus().isOk
-        getEvent(event.id).slots() shouldBe mapOf(first to 1, second to 1)
+        webTestClient.getAdminEvent(event.id).slots() shouldBe mapOf(first to 1, second to 1)
     }
 
     @Test
@@ -94,7 +94,7 @@ class EventB2bSlotTest : BaseControllerTest() {
             """{"artists":[${act(first, 0, slot = "1", stage = "Saal")},${act(second, 1, slot = "1", stage = "Garten")}]}"""
         ).expectStatus().isOk
 
-        getEvent(event.id).slots() shouldBe mapOf(first to null, second to null)
+        webTestClient.getAdminEvent(event.id).slots() shouldBe mapOf(first to null, second to null)
     }
 
     @Test
@@ -104,7 +104,7 @@ class EventB2bSlotTest : BaseControllerTest() {
 
         send("PATCH", event.id, """{"artists":[${act(first, 0, slot = "1")},${act(second, 1, slot = "1")}]}""").expectStatus().isOk
 
-        getEvent(event.id).pinnedFields shouldBe emptyList()
+        webTestClient.getAdminEvent(event.id).pinnedFields shouldBe emptyList()
     }
 
     private fun act(
@@ -204,15 +204,4 @@ class EventB2bSlotTest : BaseControllerTest() {
             .returnResult()
             .responseBody!!
             .id
-
-    private fun getEvent(id: Long): EventResponse =
-        webTestClient
-            .get()
-            .uri("/api/admin/events/$id")
-            .exchange()
-            .expectStatus()
-            .isOk
-            .expectBody<EventResponse>()
-            .returnResult()
-            .responseBody!!
 }
