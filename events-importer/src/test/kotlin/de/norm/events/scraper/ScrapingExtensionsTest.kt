@@ -412,9 +412,22 @@ class ScrapingExtensionsTest {
                     "Act One",
                     "Act Two",
                     "",
-                    "Einlass 19:00",
-                    "Beginn 20:00"
+                    "- Einlass 19:00",
+                    "- Beginn 20:00"
                 ).joinToString("\n")
+        }
+
+        @Test
+        fun `a list item opens with a dash, once, and its first text decides`() {
+            html("<ul><li><p>Einlass <b>19:00</b></p></li><li> <a href=\"#\">Tickets</a></li><li><img></li></ul>").descriptionText() shouldBe
+                "- Einlass 19:00\n\n- Tickets"
+            html("<ul><li>Outer<ul><li>Inner</li></ul></li></ul>").descriptionText() shouldBe "- Outer\n\n- Inner"
+            html("<ol><li>• typed</li><li>– typed too</li></ol>").descriptionText() shouldBe "• typed\n– typed too"
+        }
+
+        @Test
+        fun `a list item keeps its emphasis after the dash`() {
+            html("<ul><li><strong>Act</strong> live</li></ul>").descriptionText(keepMarkup = true) shouldBe "- **Act** live"
         }
 
         @Test

@@ -28,4 +28,13 @@ describe('FormattedDescription', () => {
     expect(wrapper.find('h2').exists()).toBe(false)
     expect(wrapper.findAll('p').map((p) => p.text())).toEqual(['One', 'Two'])
   })
+
+  it('renders a list as a ul, its items without the bullet', () => {
+    const wrapper = mount(FormattedDescription, {
+      props: { text: 'Es spielen:\n- Anna\n- **Ben**\n- Cleo' },
+    })
+    expect(wrapper.get('p').text()).toBe('Es spielen:')
+    expect(wrapper.findAll('ul > li').map((li) => li.text())).toEqual(['Anna', 'Ben', 'Cleo'])
+    expect(wrapper.get('li strong').text()).toBe('Ben')
+  })
 })

@@ -188,12 +188,16 @@ fun Element.textLines(keepBlankLines: Boolean = false): List<String> {
  * only a line, because page builders wrap single lines in one. [textLines] breaks only at a direct-child `<br>`,
  * and [paragraphText] not inside a paragraph (#4778).
  *
+ * A list item's line opens with [LIST_ITEM], so the event page renders the venue's list as one (#6185). It is plain
+ * text, not markup: a venue that types its own `- ` stores the same, and an item that opens with a typed bullet gets none.
+ *
  * With [keepMarkup], the source's `<h2>`–`<h5>`, bold and italic stay as [de.norm.events.common.DescriptionMarkup]
  * (#5857). Off by default: a scraper opts in, and every other description stays plain text.
  */
 fun Element.descriptionText(keepMarkup: Boolean = false): String? {
     val copy = clone()
     if (keepMarkup) copy.writeMarkup()
+    copy.select(":scope li").forEach { it.markListItem() }
     val breaks = copy.select("br").associateWith { br -> if (br.previousSibling()?.let(::skipBlankBefore).isBreak()) PARAGRAPH_MARK else LINE_MARK }
     breaks.forEach { (br, mark) -> br.replaceWith(TextNode(mark)) }
     copy.select(":scope :is($PARAGRAPH_BLOCKS)").forEach { it.surroundWith(PARAGRAPH_MARK) }
@@ -226,6 +230,16 @@ private fun Node?.isBreak(): Boolean = this is Element && tagName().equals("br",
 /** The node before [node] that is not blank text, so a `<br> <br>` counts as two breaks in a row. */
 private fun skipBlankBefore(node: Node): Node? = if (node is TextNode && node.isBlank) node.previousSibling()?.let(::skipBlankBefore) else node
 
+/** Writes [LIST_ITEM] before this item's first text, unless that text opens with a bullet. A nested item's text is its own. */
+private fun Element.markListItem() {
+    val first =
+        nodeStream(TextNode::class.java)
+            .filter { !it.isBlank && it.parent()?.closest("li") === this }
+            .findFirst()
+            .orElse(null) ?: return
+    if (!TYPED_BULLET.containsMatchIn(first.wholeText)) first.before(TextNode(LIST_ITEM))
+}
+
 private fun Element.surroundWith(mark: String) {
     before(TextNode(mark))
     after(TextNode(mark))
@@ -242,6 +256,12 @@ private const val PARAGRAPH_BLOCKS = "p, h1, h2, h3, h4, h5, h6, blockquote, sec
 
 /** The elements that end a line in [descriptionText]. */
 private const val LINE_BLOCKS = "div, li, tr"
+
+/** What [descriptionText] writes before a list item's line. */
+const val LIST_ITEM = "- "
+
+/** A line that already opens with a bullet the venue typed. */
+private val TYPED_BULLET = Regex("""^\s*[-–—•·▪*]\s""")
 
 /** Private-use characters, so the whitespace collapsing in `text()` keeps them. */
 private const val LINE_MARK = "\uE000"

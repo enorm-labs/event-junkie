@@ -75,6 +75,15 @@ class UfaFabrikEventPageScraperTest {
     }
 
     @Test
+    fun `a list's items are lines after a dash, in a paragraph of their own`() {
+        val event =
+            scrapeBody(
+                "<p>Es spielen:</p><ul><li><strong>Anna</strong> – Gesang</li><li>Ben – Bass</li></ul><ul><li>Nur einer</li></ul><p>Danach Tanz.</p>"
+            )!!
+        event.description shouldBe "Es spielen:\n\n- **Anna** – Gesang\n- Ben – Bass\n\n- Nur einer\n\nDanach Tanz."
+    }
+
+    @Test
     fun `a show without the line has no ticket link`() {
         val event = scraper.scrape(fixtureDocument("ufafabrik/ufafabrik-detail-elsa.html", url), url)!!
         event.ticketUrl.shouldBeNull()

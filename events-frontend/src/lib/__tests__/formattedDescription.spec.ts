@@ -83,4 +83,61 @@ describe('parseDescription', () => {
       { heading: [plain('Last')], lines: [] },
     ])
   })
+
+  it('reads three lines with the same bullet as one list, under the line before them', () => {
+    expect(parseDescription('Es spielen:\n- Anna\n- **Ben**\n- Cleo\nDanach Tanz.')).toEqual([
+      {
+        heading: null,
+        lines: [[plain('Es spielen:')]],
+        items: [[plain('Anna')], [bold('Ben')], [plain('Cleo')]],
+      },
+      { heading: null, lines: [[plain('Danach Tanz.')]] },
+    ])
+  })
+
+  it('reads a bullet the venue typed as a list too', () => {
+    expect(parseDescription('• Einlass 19:00\n• Beginn 20:00')).toEqual([
+      { heading: null, lines: [], items: [[plain('Einlass 19:00')], [plain('Beginn 20:00')]] },
+    ])
+  })
+
+  it('keeps a single bullet line, and lines with different bullets, as prose', () => {
+    expect(parseDescription('Ein Abend\n- mit Gast\nund mehr.')).toEqual([
+      { heading: null, lines: [[plain('Ein Abend')], [plain('- mit Gast')], [plain('und mehr.')]] },
+    ])
+    expect(parseDescription('- eins\n• zwei')).toEqual([
+      { heading: null, lines: [[plain('- eins')], [plain('• zwei')]] },
+    ])
+  })
+
+  it('puts a heading alone in its paragraph above the list after it', () => {
+    expect(parseDescription('## Line-up\n\n- Anna\n- Ben')).toEqual([
+      { heading: [plain('Line-up')], lines: [], items: [[plain('Anna')], [plain('Ben')]] },
+    ])
+  })
+
+  it('never reads a hyphen with no space after it as a bullet', () => {
+    expect(parseDescription('-20 % heute\n-20 % morgen')).toEqual([
+      { heading: null, lines: [[plain('-20 % heute')], [plain('-20 % morgen')]] },
+    ])
+  })
+
+  it('joins items with blank lines between them into one list', () => {
+    expect(parseDescription('Zum Ablauf:\n- eins\n\n- zwei\n- drei\n\n- vier\n\nDanach.')).toEqual([
+      {
+        heading: null,
+        lines: [[plain('Zum Ablauf:')]],
+        items: [[plain('eins')], [plain('zwei')], [plain('drei')], [plain('vier')]],
+      },
+      { heading: null, lines: [[plain('Danach.')]] },
+    ])
+  })
+
+  it('keeps a lone bullet paragraph between prose as prose', () => {
+    expect(parseDescription('Vorher.\n\n- nur einer\n\nNachher.')).toEqual([
+      { heading: null, lines: [[plain('Vorher.')]] },
+      { heading: null, lines: [[plain('- nur einer')]] },
+      { heading: null, lines: [[plain('Nachher.')]] },
+    ])
+  })
 })
