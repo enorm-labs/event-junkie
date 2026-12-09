@@ -83,8 +83,8 @@ fun stripArtistPrefix(name: String): String {
  * [isNonArtistName]. Billing order is title order; the caller appends support acts.
  *
  * @param splitOnSlash forwarded to [splitHeadlinerTitle] (false for Madame Claude).
- * @param unpackWithFrame reads a `"<night> w/ <acts>"` or `"<night> mit <acts>"` title as its
- * acts only; [withFrameActs] has why this is opt-in.
+ * @param unpackWithFrame reads a `"<night> w/ <acts>"`, `"<night> mit <acts>"` or `"<night>
+ * night with <acts>"` title as its acts only; [withFrameActs] has why this is opt-in.
  * @param subtitle used only for the label-showcase check ([isPresenterOwnEventTitle]).
  */
 @Suppress("ReturnCount") // Three guard clauses (label-led title, presenter credit, w/ frame) read better than nesting
@@ -339,9 +339,12 @@ private fun billedSideOfPres(
 }
 
 /**
- * A `"<night> w/ <acts>"` or `"<night> mit <acts>"` frame, up to and including the marker.
- * `mit` is the German spelling: SO36 bills `SADTEMBER mit TAHA, JOHNBOY M.IKARUS` (#1132), and
- * needs whitespace both sides so Mitski and Submit are untouched.
+ * A `"<night> w/ <acts>"`, `"<night> mit <acts>"` or `"<night> night with <acts>"` frame, up to
+ * and including the marker. `mit` is the German spelling: SO36 bills `SADTEMBER mit TAHA,
+ * JOHNBOY M.IKARUS` (#1132), and needs whitespace both sides so Mitski and Submit are untouched.
+ * `night with` / `evening with` is the English frame mid-title: Festsaal bills `Music of the
+ * Mystics: Sufi Qawwali night with Fanna-Fi-Allah` (event 17396). A bare `with` is no frame,
+ * because `<act> with <band>` names one act; `Abend mit` / `Nacht mit` already match `mit`.
  *
  * Not a co-bill separator: across the seed every title carrying it names a night, series or
  * label on the left (`RIPPLES W/ AMINE K`, `House of Rave w/ Maceo Plex, …`), and keeping both
@@ -355,7 +358,7 @@ private fun billedSideOfPres(
  * goes to [ROLE_LABEL_PREFIX]; a tail opening with a [CONJUNCTION_TAIL_MARKERS] word is the
  * act's own backing (`Lacrimosa mit Orchester`). Both return `null`.
  */
-private val WITH_FRAME_PATTERN = Regex("""^.+?(?:\bw/\s*|\smit\s+)""", RegexOption.IGNORE_CASE)
+private val WITH_FRAME_PATTERN = Regex("""^.+?(?:\bw/\s*|\smit\s+|\b(?:night|evening)\s+with\s+)""", RegexOption.IGNORE_CASE)
 
 /** The acts a [WITH_FRAME_PATTERN] title bills, or `null` when the title carries no such frame. */
 fun withFrameActs(title: String): List<ScrapedArtist>? {

@@ -538,6 +538,24 @@ class ArtistNameMappingTest {
     }
 
     @Test
+    fun `headlinersFromTitle reads a mid-title night with or evening with as the frame when asked`() {
+        // Festsaal's event 17396: the night's name on the left, the act on the right.
+        headlinersFromTitle("Music of the Mystics: Sufi Qawwali night with Fanna-Fi-Allah", unpackWithFrame = true) shouldContainExactly
+            listOf(ScrapedArtist(name = "Fanna-Fi-Allah", role = ArtistRole.HEADLINER, titleDerived = true))
+        headlinersFromTitle("Soul Session: An EVENING WITH Ana Lua, Kofi Bell", unpackWithFrame = true).map { it.name } shouldContainExactly
+            listOf("Ana Lua", "Kofi Bell")
+        // A leading frame still bills the act alone, and a bare `with` is no frame: the act stays, not its band.
+        headlinersFromTitle("A night with GULVØSS II", unpackWithFrame = true).map { it.name } shouldContainExactly listOf("GULVØSS II")
+        headlinersFromTitle("Ezra Collective with Band", unpackWithFrame = true).map { it.name } shouldContainExactly
+            listOf("Ezra Collective")
+        // The word must stand alone, and the frame stays off by default.
+        headlinersFromTitle("Fortnight with Kofi Bell", unpackWithFrame = true).map { it.name } shouldContainExactly
+            listOf("Fortnight with Kofi Bell")
+        headlinersFromTitle("Sufi Qawwali night with Fanna-Fi-Allah").map { it.name } shouldContainExactly
+            listOf("Sufi Qawwali night with Fanna-Fi-Allah")
+    }
+
+    @Test
     fun `headlinersFromTitle keeps an act billed with its own backing whole`() {
         // "mit Orchester" / "mit Band" is the act's backing, not a guest list; the act stays the
         // headliner, and the backing comes off the name so it lands on the act's own row (#1580).

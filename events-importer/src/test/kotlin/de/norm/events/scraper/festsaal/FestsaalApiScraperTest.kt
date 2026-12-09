@@ -430,6 +430,13 @@ class FestsaalApiScraperTest {
             .map { it.name } shouldContainExactly listOf("STOPPOK")
     }
 
+    // Event 17396 billed its whole title as the act.
+    @Test
+    fun `bills the act after a mid-title night with`() {
+        scraper.scrape(apiWithGenre("Music of the Mystics: Sufi Qawwali night with Fanna-Fi-Allah", "Qawwali")).single().artists shouldContainExactly
+            listOf(ScrapedArtist("Fanna-Fi-Allah", ArtistRole.HEADLINER, titleDerived = true))
+    }
+
     // `ANNA – Lass es Liebe sein` minted `Anna` (/artist-cleanup): the cast is a musical actress the title does not name.
     @Test
     fun `bills no headliner for a show of another act's songs`() {
