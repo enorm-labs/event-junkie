@@ -285,6 +285,8 @@ private val GENRE_FAMILIES: Map<String, GenreFamily> =
         "country-trash" to FOLK,
         // Latin, Reggae & World
         "latin" to LATIN_WORLD,
+        "cumbia" to LATIN_WORLD,
+        "salsa" to LATIN_WORLD,
         "afrobeats" to LATIN_WORLD,
         "reggae" to LATIN_WORLD,
         "afrocuban" to LATIN_WORLD,

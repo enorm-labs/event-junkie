@@ -99,7 +99,7 @@ class GenreNormalizerTest {
     @Test
     fun `latin genres are normalized`() {
         normalizeGenre("Cumbia, Salsa, Latin Roots")
-            .shouldContainExactly("Latin")
+            .shouldContainExactly("Cumbia", "Salsa", "Latin")
     }
 
     @Test

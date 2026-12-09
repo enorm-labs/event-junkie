@@ -407,9 +407,9 @@ val WIKIDATA_GENRES: Map<String, String> =
         "Q1046768" to "MPB", // música popular brasileira
         "Q11403" to "Latin", // samba
         "Q547137" to "Latin", // Latin pop
-        "Q723418" to "Latin", // cumbia
-        "Q7171184" to "Latin", // Peruvian cumbia
-        "Q208239" to "Latin", // salsa
+        "Q723418" to "Cumbia", // cumbia
+        "Q7171184" to "Cumbia", // Peruvian cumbia
+        "Q208239" to "Salsa", // salsa
         "Q333002" to "Latin", // mambo
         "Q371745" to "Latin", // timba
         "Q4428744" to "Latin", // son cubano

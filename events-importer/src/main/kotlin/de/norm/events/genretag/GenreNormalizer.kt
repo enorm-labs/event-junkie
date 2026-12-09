@@ -12,7 +12,7 @@ private val logger = KotlinLogging.logger {}
  * Synonym mapping from a normalized lookup key to canonical tag names. Keys go through
  * [lookupKey], lowercased with every separator stripped, so `"hiphop"` matches "Hip Hop",
  * "hip-hop" and "HIPHOP"; keep new keys normalized. The map encodes only semantic merges string
- * normalization cannot derive ("rap"/"urban" to Hip Hop, "boogaloo" to Funk, "cumbia"/"salsa"
+ * normalization cannot derive ("rap"/"urban" to Hip Hop, "boogaloo" to Funk, "bachata"/"reggaeton"
  * to Latin). Canonical names are title case.
  */
 internal val GENRE_SYNONYMS: Map<String, String> =
@@ -223,9 +223,10 @@ internal val GENRE_SYNONYMS: Map<String, String> =
         // South West Asian and North African, as Badehaus bills a night "Swana FLINTA Edition"; the family map places it already.
         "swana" to "SWANA",
         // Latin family — the Latin-dance styles a club bills per floor (Havanna: "Salsa, Merengue &
-        // Bachata", "Reggaeton, Latin-Pop") all fold onto the one Latin tag, following salsa/cumbia.
-        "cumbia" to "Latin",
-        "salsa" to "Latin",
+        // Bachata", "Reggaeton, Latin-Pop") fold onto the one Latin tag. Cumbia and Salsa bill enough
+        // nights of their own to keep a subgenre tag each, in the Latin family (#6219).
+        "cumbia" to "Cumbia",
+        "salsa" to "Salsa",
         "latin" to "Latin",
         "latinroots" to "Latin",
         "latinpop" to "Latin",
