@@ -149,6 +149,42 @@ class SchokoladenOverviewPageScraperTest {
         }
 
         @Test
+        fun `bills nobody from a title's after-show tail`() {
+            fun artistsOf(
+                title: String,
+                subtitle: String = ""
+            ): List<String> =
+                scraper
+                    .scrape(
+                        Jsoup.parse(
+                            """
+                            <div class="event"><h6 class="category">Musik</h6><h2 class="fw-bold">$title</h2>
+                              <h6 class="subtitle">$subtitle</h6>
+                              <div class="event-info" id="e20270123" data-event-date="2027-01-23"></div></div>
+                            """.trimIndent(),
+                            baseUrl
+                        ),
+                        baseUrl
+                    ).single()
+                    .artists
+                    .map { it.name }
+
+            assertSoftly {
+                // 23 January 2027, as printed (#6210).
+                artistsOf("[sold out] Sudden Infant + Eure Wunden -&gt; ab 22uhr Contravolta DJ Chaos") shouldContainExactly
+                    listOf("Sudden Infant", "Eure Wunden")
+                artistsOf("Sudden Infant (noise, ch) + Eure Wunden --&gt; after 22h: DJ Chaos") shouldContainExactly listOf("Sudden Infant", "Eure Wunden")
+                artistsOf("Sudden Infant + Eure Wunden → ab 22 Uhr Party") shouldContainExactly listOf("Sudden Infant", "Eure Wunden")
+                artistsOf("Sudden Infant + Eure Wunden – ab 22:00 Disko") shouldContainExactly listOf("Sudden Infant", "Eure Wunden")
+                // The subtitle's after-show DJs still bill.
+                artistsOf("Eure Wunden -&gt; ab 22uhr Contravolta DJ Chaos", "&amp; after 22h: DJ Mietze Fiebels") shouldContainExactly
+                    listOf("Eure Wunden", "Mietze Fiebels")
+                // No clock, no tail: a dash before a word that starts with "ab" is part of the bill.
+                artistsOf("Sudden Infant + Abba - Abbey Road") shouldContainExactly listOf("Sudden Infant", "Abba - Abbey Road")
+            }
+        }
+
+        @Test
         fun `bills the acts of a night title, not the night, its album or a placeholder for more`() {
             fun artistsOf(title: String): List<String> =
                 scraper
