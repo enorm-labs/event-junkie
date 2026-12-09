@@ -1,6 +1,7 @@
 package de.norm.events.scraper.ufafabrik
 
 import de.norm.events.common.stripMarkup
+import de.norm.events.scraper.LIST_ITEM
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.UNRESOLVED_EVENT_DATE
 import de.norm.events.scraper.textLines
@@ -23,6 +24,8 @@ import org.jsoup.nodes.TextNode
  *
  * The blurb keeps its bold and italic (#6023): the house bolds a show's title in the prose (`„**SHOW DOWN – Wettstreit der
  * Magier**“`) and sets a press quote in italic. The filters and the artist rule read the plain copy.
+ *
+ * A list item is a line that opens with [LIST_ITEM], and one list's items share a paragraph (#6185).
  */
 class UfaFabrikEventPageScraper(
     private val keepMarkup: Boolean = true
@@ -31,7 +34,10 @@ class UfaFabrikEventPageScraper(
         document: Document,
         url: String
     ): ScrapedEvent? {
-        val paragraphs = document.select("article .field--name-body p, article .field--name-body h2")
+        val paragraphs =
+            document
+                .select("article .field--name-body :is(p, h2, li)")
+                .filter { it.normalName() == "li" || it.closest("li") == null }
         val description = description(paragraphs)
         val ticketUrl = paragraphs.firstNotNullOfOrNull(::ticketUrl)
         if (description == null && ticketUrl == null) return null
@@ -47,10 +53,23 @@ class UfaFabrikEventPageScraper(
 
     private fun description(paragraphs: List<Element>): String? =
         paragraphs
-            .map { paragraph -> lines(paragraph).filterNot { (plain, _) -> TICKET_LINE.containsMatchIn(plain) }.joinToString("\n") { it.second } }
-            .filterNot { it.isEmpty() || NOT_ABOUT_THE_SHOW.containsMatchIn(stripMarkup(it)) }
-            .joinToString("\n\n")
-            .ifEmpty { null }
+            .map { paragraph -> paragraph to blockText(paragraph) }
+            .filterNot { (_, text) -> text.isEmpty() || NOT_ABOUT_THE_SHOW.containsMatchIn(stripMarkup(text)) }
+            .fold(null as Pair<Element, String>?) { joined, (element, text) ->
+                val (previous, sofar) = joined ?: return@fold element to text
+                element to sofar + (if (isSameList(previous, element)) "\n" else "\n\n") + text
+            }?.second
+
+    private fun isSameList(
+        previous: Element,
+        next: Element
+    ): Boolean = previous.normalName() == "li" && next.normalName() == "li" && previous.parent() === next.parent()
+
+    /** The element's kept lines, a list item's first one after [LIST_ITEM]. */
+    private fun blockText(paragraph: Element): String {
+        val text = lines(paragraph).filterNot { (plain, _) -> TICKET_LINE.containsMatchIn(plain) }.joinToString("\n") { it.second }
+        return if (paragraph.normalName() == "li" && text.isNotEmpty()) LIST_ITEM + text else text
+    }
 
     /**
      * The paragraph's lines, each as plain text and as stored: with its bold and italic where [keepMarkup]. A line whose

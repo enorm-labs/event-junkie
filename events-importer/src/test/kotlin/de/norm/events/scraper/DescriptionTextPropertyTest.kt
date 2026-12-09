@@ -21,7 +21,11 @@ class DescriptionTextPropertyTest {
         runTest {
             checkAll(HTML) { html ->
                 val body = Jsoup.parseBodyFragment(html).body()
-                body.descriptionText()?.replace(BREAKS, " ").orEmpty() shouldBe body.text()
+                body
+                    .descriptionText()
+                    ?.replace(LIST_ITEMS, "")
+                    ?.replace(BREAKS, " ")
+                    .orEmpty() shouldBe body.text()
             }
         }
 
@@ -61,6 +65,8 @@ class DescriptionTextPropertyTest {
             )
 
         val BREAKS = Regex("""\n+""")
+
+        val LIST_ITEMS = Regex("""(?m)^- """)
 
         val HTML: Arb<String> = Arb.list(PIECE, 0..12).map { it.joinToString("") }
     }

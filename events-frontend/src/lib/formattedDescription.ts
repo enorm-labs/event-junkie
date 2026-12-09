@@ -3,6 +3,10 @@
  * renders: a `## ` heading line, `**bold**` and `_italic_`. Nothing else is markup, and nothing is
  * ever HTML: every piece of text ends up as a text node, so a `<script>` in a description is text.
  *
+ * Two or more lines in a row that open with the same bullet are a list (#6185). The importer writes `- `
+ * for a venue's `<li>`, and venues type `-`, `–`, `•`, `·` or `▪` themselves. One such line stays text.
+ * Items with blank lines between them are still one list, because some venues space them that way.
+ *
  * The marker rules match `DescriptionMarkup` in events-core: a pair counts only at a word edge,
  * around text that neither starts nor ends with a space or the marker, and never across a line.
  * Whatever does not parse stays as the characters it is.
@@ -17,13 +21,30 @@ export interface Span {
 /** One line of a paragraph: its spans, in order. */
 export type Line = Span[]
 
-/** A paragraph's lines, optionally under a venue heading that sits right above it. */
+/** A paragraph's lines, optionally under a venue heading that sits right above it, and a list after them. */
 export interface Block {
   heading: Line | null
   lines: Line[]
+  items?: Line[]
 }
 
 const HEADING = /^## (?=\S)/
+const BULLET = /^([-–•·▪])\s+(?=\S)/
+const SPACED_ITEM = /^([ \t]*([-–•·▪])[ \t]+\S.*)\n\s*\n(?=[ \t]*\2[ \t]+\S)/gm
+
+/** The bullet [line] opens with, or null. */
+function bulletOf(line: string): string | null {
+  return BULLET.exec(line)?.[1] ?? null
+}
+
+/** How many lines from [start] open with the same bullet as [lines] at [start]. */
+function bulletRun(lines: string[], start: number): number {
+  const bullet = bulletOf(lines[start]!)
+  if (!bullet) return 0
+  let end = start
+  while (end < lines.length && bulletOf(lines[end]!) === bullet) end++
+  return end - start
+}
 const BOLD = /(?<![\p{L}\p{N}*])\*\*([^\s*](?:(?:(?!\*\*)[^\n])*?[^\s*])??)\*\*(?![\p{L}\p{N}*])/gu
 const ITALIC = /(?<![\p{L}\p{N}_])_([^\s_](?:[^\n]*?[^\s_])??)_(?![\p{L}\p{N}_])/gu
 
@@ -67,17 +88,29 @@ export function parseLine(line: string, marks: Marks = { bold: false, italic: fa
 /** [text]'s paragraphs, split at blank lines. A heading line opens a block of its own, with the lines after it. */
 export function parseDescription(text: string): Block[] {
   const blocks: Block[] = []
-  for (const paragraph of text.split(/\n\s*\n/)) {
+  for (const paragraph of text.replace(SPACED_ITEM, '$1\n').split(/\n\s*\n/)) {
+    const lines = paragraph
+      .split('\n')
+      .map((raw) => raw.trim())
+      .filter(Boolean)
     let block: Block | null = null
-    for (const raw of paragraph.split('\n')) {
-      const line = raw.trim()
-      if (!line) continue
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i]!
+      const run = bulletRun(lines, i)
       if (HEADING.test(line)) {
         if (block) blocks.push(block)
         block = { heading: parseLine(line.replace(HEADING, '')), lines: [] }
-      } else if (block) {
+      } else if (run >= 2) {
+        if (!block || block.items) {
+          if (block) blocks.push(block)
+          block = { heading: null, lines: [] }
+        }
+        block.items = lines.slice(i, i + run).map((item) => parseLine(item.replace(BULLET, '')))
+        i += run - 1
+      } else if (block && !block.items) {
         block.lines.push(parseLine(line))
       } else {
+        if (block) blocks.push(block)
         block = { heading: null, lines: [parseLine(line)] }
       }
     }
@@ -92,8 +125,8 @@ function mergeHeadingWithNext(blocks: Block[]): Block[] {
   for (let i = 0; i < blocks.length; i++) {
     const block = blocks[i]!
     const next = blocks[i + 1]
-    if (block.heading && block.lines.length === 0 && next && !next.heading) {
-      merged.push({ heading: block.heading, lines: next.lines })
+    if (block.heading && block.lines.length === 0 && !block.items && next && !next.heading) {
+      merged.push({ ...next, heading: block.heading })
       i++
     } else {
       merged.push(block)
