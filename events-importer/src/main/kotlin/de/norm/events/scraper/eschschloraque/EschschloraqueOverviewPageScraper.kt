@@ -353,8 +353,8 @@ class EschschloraqueOverviewPageScraper {
         /** A title whose last word is a show, compounds included: `Weihnachtsshow`. */
         val SHOW_TITLE = Regex("""show\s*$""", RegexOption.IGNORE_CASE)
 
-        /** The whole title of a day the bar stays shut. */
-        val CLOSED = Regex("""geschlossen\s*!*""", RegexOption.IGNORE_CASE)
+        /** The whole title of a day the bar stays shut: `Geschlossen`, `Heute Geschlossen!` (event 17336). */
+        val CLOSED = Regex("""(?:heute\s+)?geschlossen\s*!*""", RegexOption.IGNORE_CASE)
 
         /** Prose that names a club night: a party, dancing, a dancefloor, or a resident DJ's set. */
         val CLUB_NIGHT_PROSE = Regex("""party|dancing|dancefloor|tanzfläche|resident\s+dj|\bdjing\b""", RegexOption.IGNORE_CASE)
