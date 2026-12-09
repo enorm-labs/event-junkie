@@ -134,19 +134,24 @@ private fun namesAgain(
  * Lukas Akintaya … & Adam Pultz Melbye.`), each a headliner; empty without one (#3216). Only a line
  * that opens with the label counts, so `… mit dem Deutschen Filmorchester` in prose stays prose. The list ends at its
  * first sentence or its first `u.v.m.`, and a festival's `A · B · C u.v.m.` splits at each dot.
+ * A label alone on its line takes the lines below it, up to the paragraph's end, one name each, less a `| Klavier` role (#6211).
  */
-internal fun silentGreenPerformers(blurb: String?): List<ScrapedArtist> =
-    blurb
-        ?.lineSequence()
-        ?.firstNotNullOfOrNull { PERFORMER_LINE.find(it.trim())?.groupValues?.get(1) }
-        ?.replace(BRACKETED, "")
-        ?.replace(AND_MORE, "")
-        ?.split(MIDDLE_DOT)
-        ?.flatMap(::splitSupportActs)
-        ?.filterNot { isNonArtistName(it) }
-        ?.distinctBy { it.lowercase() }
-        ?.map { ScrapedArtist(name = it) }
-        .orEmpty()
+internal fun silentGreenPerformers(blurb: String?): List<ScrapedArtist> {
+    val lines = blurb?.lines().orEmpty()
+    val start = lines.indexOfFirst { PERFORMER_LINE.matches(it.trim()) || PERFORMER_LABEL.matches(it.trim()) }
+    if (start < 0) return emptyList()
+    val list =
+        PERFORMER_LINE.find(lines[start].trim())?.groupValues?.get(1)
+            ?: lines.drop(start + 1).takeWhile { it.isNotBlank() }.joinToString(" · ") { it.replace(ROLE_TAIL, "").trim() }
+    return list
+        .replace(BRACKETED, "")
+        .replace(AND_MORE, "")
+        .split(MIDDLE_DOT)
+        .flatMap(::splitSupportActs)
+        .filterNot { isNonArtistName(it) }
+        .distinctBy { it.lowercase() }
+        .map { ScrapedArtist(name = it) }
+}
 
 /**
  * The acts of a `<head> presents <album>` concert: the blurb's `Album <tail>` shows the head is the act and the tail its
@@ -176,6 +181,12 @@ private val HEAD_PRESENTS_TAIL = Regex("""(.{2,60}?)\s+(?:$PRESENTS_VERBS)\s+(.+
 
 /** The sub-line under a title that names the guests: `guests: Aude Langlois & Felipe Vareschi`. */
 private val GUESTS_LINE = Regex("""guests?\s*:\s*(.+)""", RegexOption.IGNORE_CASE)
+
+/** A blurb line that is the label alone, `Mit:` or `Mit dabei:`, over one name per line. */
+private val PERFORMER_LABEL = Regex("""Mit(?: dabei)?:""")
+
+/** A ` | Gesang und Moderation` role after a name on a `Mit:` list. */
+private val ROLE_TAIL = Regex("""\s*\|.*$""")
 
 /** A blurb line that opens `Mit:` or `Mit dabei:`, capturing the names up to the first full stop before a new sentence. */
 private val PERFORMER_LINE = Regex("""^Mit(?: dabei)?:\s*(.+?)(?:(?<=\p{L}{2})\.\s+\p{Lu}.*|\.?)$""")
