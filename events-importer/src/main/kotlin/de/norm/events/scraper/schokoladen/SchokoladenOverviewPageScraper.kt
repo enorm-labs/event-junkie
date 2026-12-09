@@ -249,7 +249,7 @@ class SchokoladenOverviewPageScraper {
      * before the shared [buildArtistsForEventType][de.norm.events.scraper.buildArtistsForEventType]
      * co-bill splitter runs, so headliners come out clean (`MOLOCH`, `PINK WONDER`). A bracketed
      * note ("[ausverkauft]") is the venue's, not the act's, and goes the same way, as does a
-     * trailing "& more" or "& more live acts". A `"<night> mit <acts>"` / `"<night> mit: <acts>"` /
+     * trailing "& more" or "& more live acts", or an after-show tail (`-> ab 22uhr …`). A `"<night> mit <acts>"` / `"<night> mit: <acts>"` /
      * `"<night> w/ <acts>"` title bills the acts only (`15 Jahre Gut Drauf – … mit mOck & Petula`,
      * `Weihnachtstrinken mit: Klinge Komplex`, #4183). The title is stored verbatim — only the derived
      * names are cleaned. Non-concert events (readings, specials) yield no artists unless a
@@ -268,6 +268,7 @@ class SchokoladenOverviewPageScraper {
         LEADING_BRACKETED_ACT.find(stripTitleStatusMarker(title))?.let { return buildArtistsForEventType(it.groupValues[1], subtitle, eventType) }
         val artistTitle =
             title
+                .replace(AFTERSHOW_TITLE_TAIL, "")
                 .replace(QUOTED_SHOW_AFTER_ANNOTATION, " ")
                 .replace(CONJUNCTION_AFTER_NOTE, ") + ")
                 .replace(GENRE_PARENTHETICAL, " ")
@@ -367,6 +368,16 @@ class SchokoladenOverviewPageScraper {
          * also a band's name, or "more live acts" (#4183).
          */
         private val MORE_ACTS_TAIL = Regex("""\s*[&+]\s*more(?:\s+(?:live\s+)?acts?)?\s*$""", RegexOption.IGNORE_CASE)
+
+        /**
+         * A title's after-show tail, `Sudden Infant + Eure Wunden -> ab 22uhr Contravolta DJ Chaos` (#6210): an arrow or a spaced dash, `ab` or
+         * `after`, a clock, and the rest. It bills nobody, because the name after the clock does not say which part is the DJ.
+         */
+        private val AFTERSHOW_TITLE_TAIL =
+            Regex(
+                """(?:\s*(?:-+>|→)|\s+[-–—])\s*(?:ab|after)\s*\d{1,2}(?:[:.]\d{2}\s*(?:uhr|h)?|\s*(?:uhr|h))(?!\w).*$""",
+                RegexOption.IGNORE_CASE
+            )
 
         /** The colon after a night's `mit`, which the shared with-frame reads only bare: `Weihnachtstrinken mit: Klinge Komplex` (#4183). */
         private val MIT_COLON = Regex("""\s+mit:\s+""", RegexOption.IGNORE_CASE)
