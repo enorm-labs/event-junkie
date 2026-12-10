@@ -31,6 +31,8 @@ data class MosmixForecast(
 
         private val ELEMENTS = setOf("TTT", "ww", "R101")
 
+        private val WHITESPACE_RUN = Regex("\\s+")
+
         /** Reads a `MOSMIX_L_LATEST_<station>.kmz`: a ZIP that holds one KML file. */
         fun fromKmz(kmz: InputStream): MosmixForecast =
             ZipInputStream(kmz).use { zip ->
@@ -76,7 +78,7 @@ data class MosmixForecast(
 
                     "value" -> {
                         element?.takeIf { it in ELEMENTS }?.let { name ->
-                            series[name] = reader.elementText.trim().split(Regex("\\s+"))
+                            series[name] = reader.elementText.trim().split(WHITESPACE_RUN)
                         }
                     }
                 }

@@ -96,6 +96,8 @@ object EventFeatureRules {
     private val DOOR_CLAUSE =
         listOf("$B(?:einlass|eintritt|entry|entrance|admission|doors?|tür)$E", "$B$NIGHT$E", "${B}events?$E", "${B}veranstaltung(?:en)?$E")
 
+    private val WHITESPACE_RUN = Regex("\\s+")
+
     private class Rule(
         val feature: EventFeature,
         clear: List<String>,
@@ -305,5 +307,5 @@ object EventFeatureRules {
         return prefix + text.substring(start, end).squeezed() + suffix
     }
 
-    private fun String.squeezed() = trim().replace(Regex("\\s+"), " ")
+    private fun String.squeezed() = trim().replace(WHITESPACE_RUN, " ")
 }
