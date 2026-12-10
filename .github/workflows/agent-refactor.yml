@@ -64,6 +64,18 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
 
+      # The agent's builds peaked at 14.1 of 16 GB with two importer test JVMs beside the daemons, and
+      # two runs died of it (#6188). The user-home file outranks the project's gradle.properties. The
+      # Kotlin daemon keeps 2g: only CodeQL's extractor needs 3g (#4853), and it does not run here.
+      - name: Size Gradle for the agent's runner
+        run: |
+          set -euo pipefail
+          mkdir -p ~/.gradle
+          {
+            echo 'kotlin.daemon.jvmargs=-Xmx2g -XX:+HeapDumpOnOutOfMemoryError'
+            echo 'importerTestForks=1'
+          } >> ~/.gradle/gradle.properties
+
       # A runner that dies takes its log with it (#6188). Shielding the runner from the OOM killer turns a
       # starved runner into a failed step, and the samples show what filled memory or disk.
       - name: Start the resource sampler
