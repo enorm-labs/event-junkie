@@ -8,8 +8,9 @@ import de.norm.events.scraper.splitSupportActs
 
 /**
  * Abstand's bill, read from a radar description. Each band is a name with a bracket after it, in a list after
- * `mit`, one per `- ` line, or alone on its line: `Konzert mit Accion Mutante (Crust legends Stuttgart), Necromorph (…) und Iron
- * Kindl Pest (…)`, `Riot Chaos (Anarchopunk aus Tschechien)`. **The bracket is what makes a name a band**: prose of any other
+ * `mit`, one per `- ` line, alone on its line, or in a list that is the whole line: `Konzert mit Accion Mutante (Crust legends
+ * Stuttgart), Necromorph (…) und Iron Kindl Pest (…)`, `Riot Chaos (Anarchopunk aus Tschechien)`, `The Erections (japan), Reality
+ * Kills (bln)`. **The bracket is what makes a name a band**: prose of any other
  * shape bills no one. The bracket mixes genre and home town, so no genre is read. A `mit DJs A, B und C` list bills the DJs.
  */
 internal fun parseAbstandBill(description: String?): Lineup {
@@ -30,11 +31,16 @@ internal fun parseAbstandBill(description: String?): Lineup {
     return Lineup(artists = artists.distinctBy { it.name.lowercase() })
 }
 
-private fun bandsAloneOnALine(text: String): Sequence<String> =
-    BAND_LINE
-        .findAll(text)
-        .map { it.groupValues[1].replace(LIST_JOINER, "").trim() }
-        .filter { it.split(' ').size <= MAX_BAND_LINE_WORDS && !MIT.containsMatchIn(it) }
+private fun bandsAloneOnALine(text: String): Sequence<String> {
+    val single = BAND_LINE.findAll(text).map { it.range.first to listOf(it.groupValues[1]) }
+    val lists = BAND_LIST_LINE.findAll(text).map { line -> line.range.first to BRACKETED_NAME.findAll(line.value).map { it.groupValues[1] }.toList() }
+    return (single + lists)
+        .sortedBy { it.first }
+        .map { (_, names) -> names.map { it.replace(LIST_JOINER, "").trim() } }
+        // One name that reads as a sentence makes the whole line prose.
+        .filter { names -> names.all { it.split(' ').size <= MAX_BAND_LINE_WORDS && !MIT.containsMatchIn(it) } }
+        .flatten()
+}
 
 /** A run of `<name> (<bracket>)` items after `mit` or a `- ` line start, joined by `,`, `/` or `und`. */
 private val ACT_LIST =
@@ -49,6 +55,13 @@ private val BRACKETED_NAME = Regex("""([^,()/\n]+?)\s*\([^()\n]*\)""")
  */
 private val BAND_LINE =
     Regex("""^\s*([^()\n]+?)\s*\([^()\n]*(?:\([^()\n]*\)[^()\n]*)?\)?\s*$""", RegexOption.MULTILINE)
+
+/** A line that is only a list of two or more [BRACKETED_NAME] items joined by `,`, `/` or `und`, as in event 17419. */
+private val BAND_LIST_LINE =
+    Regex(
+        """^\s*[^,()/\n]+?\s*\([^()\n]*\)(?:\s*(?:,|/|\bund\b)\s*[^,()/\n]+?\s*\([^()\n]*\))+\s*$""",
+        setOf(RegexOption.IGNORE_CASE, RegexOption.MULTILINE)
+    )
 
 /** A `mit` before the bracket makes the line an [ACT_LIST], which bills its bands already. */
 private val MIT = Regex("""\bmit\b""", RegexOption.IGNORE_CASE)

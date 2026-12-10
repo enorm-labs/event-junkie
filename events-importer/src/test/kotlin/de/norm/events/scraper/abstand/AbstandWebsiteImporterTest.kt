@@ -70,4 +70,20 @@ class AbstandWebsiteImporterTest {
         parseAbstandBill("Heute spielen ganz viele tolle Bands (siehe Plakat)").artists.shouldBeEmpty()
         parseAbstandBill("Konzert mit Diapers (Synthpunk)").artists.map { it.name } shouldBe listOf("Diapers")
     }
+
+    @Test
+    fun `bills a line that is only a list of bracketed bands, and keeps a sentence with two brackets out`() {
+        // Event 17419, as radar publishes it: four bands on one line, no `mit` before them.
+        parseAbstandBill("The Erections (japan), Reality Kills (bln), Negdeks (bln), Sid Dig Digger (bln)").artists.map { it.name to it.role } shouldBe
+            listOf(
+                "The Erections" to ArtistRole.HEADLINER,
+                "Reality Kills" to ArtistRole.SUPPORT,
+                "Negdeks" to ArtistRole.SUPPORT,
+                "Sid Dig Digger" to ArtistRole.SUPPORT
+            )
+        parseAbstandBill("Punk am Abend:\nDiapers (Synthpunk) / Veto (Punkrock) und Necromorph (Crust)").artists.map { it.name } shouldBe
+            listOf("Diapers", "Veto", "Necromorph")
+        parseAbstandBill("Danach legen wir Platten auf (Punk, Oi), und es gibt Getränke (kalt)").artists.shouldBeEmpty()
+        parseAbstandBill("Einlass (20 Uhr), danach spielen alle Bands (siehe Plakat).").artists.shouldBeEmpty()
+    }
 }
