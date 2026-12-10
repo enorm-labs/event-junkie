@@ -168,7 +168,7 @@ class KesselhausCalendarScraper(
                 } else {
                     (
                         tributeBand(title, eventType)
-                            ?: buildArtistsForEventType(stripFriendsTail(title), subtitle, eventType).ifEmpty { subtitleBill(title, subtitle, eventType) }
+                            ?: titleBill(title, subtitle, eventType).ifEmpty { subtitleBill(title, subtitle, eventType) }
                     ) + plusSupport(subtitle, eventType)
                 }
         ).forChildrenIf(category?.takeIf { it.equals(CHILDRENS_CATEGORY, ignoreCase = true) })
@@ -442,6 +442,18 @@ private fun tributeBand(
 
 /** `<act> - <band>`, one word before the dash and an `&` after it, which [tributeBand] bills unsplit. */
 private val TRIBUTE_BAND_TITLE = Regex("""^\S+\s[-–]\s([^-–+,]+\s&\s[^-–+,]+)$""")
+
+/**
+ * The acts the title bills. A `Tribute to <act>` title names the act paid tribute to, not one on stage, so it bills none, and
+ * the subtitle `mit Motörblast & Nitrogods` bills them (#6245).
+ */
+private fun titleBill(
+    title: String,
+    subtitle: String?,
+    eventType: String
+): List<ScrapedArtist> = if (TRIBUTE_TO_TITLE.containsMatchIn(title)) emptyList() else buildArtistsForEventType(stripFriendsTail(title), subtitle, eventType)
+
+private val TRIBUTE_TO_TITLE = Regex("""^\s*tribute\s+to\s+\S""", RegexOption.IGNORE_CASE)
 
 /**
  * The styles a concert's or a festival's topics name. The venue tags other formats loosely: a book premiere carries
