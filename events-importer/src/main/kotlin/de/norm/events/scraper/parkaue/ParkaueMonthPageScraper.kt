@@ -10,6 +10,7 @@ import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.WHITESPACE
 import de.norm.events.scraper.blankToNull
 import de.norm.events.scraper.childrensShowPhrase
+import de.norm.events.scraper.decodeHtmlEntities
 import de.norm.events.scraper.forChildrenIf
 import de.norm.events.scraper.hrefAt
 import de.norm.events.scraper.parseListing
@@ -18,7 +19,6 @@ import de.norm.events.scraper.textAt
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
-import org.jsoup.parser.Parser
 import java.time.LocalDateTime
 
 /**
@@ -100,7 +100,7 @@ class ParkaueMonthPageScraper {
         author
             .html()
             .split(LINE_BREAK_TAG)
-            .mapNotNull { cleanText(Parser.unescapeEntities(it.replace(TAG, ""), false)) }
+            .mapNotNull { cleanText(decodeHtmlEntities(it.replace(TAG, ""))) }
             .joinToString(", ")
             .blankToNull()
 

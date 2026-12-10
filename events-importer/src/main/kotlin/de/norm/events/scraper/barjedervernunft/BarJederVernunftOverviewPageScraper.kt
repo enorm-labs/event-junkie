@@ -2,6 +2,7 @@ package de.norm.events.scraper.barjedervernunft
 
 import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.ScrapedEvent
+import de.norm.events.scraper.decodeHtmlEntities
 import de.norm.events.scraper.hrefAt
 import de.norm.events.scraper.jsonLdEvents
 import de.norm.events.scraper.parseListing
@@ -16,7 +17,6 @@ import de.norm.events.scraper.withQueryParameter
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
-import org.jsoup.parser.Parser
 import tools.jackson.databind.JsonNode
 import java.net.URI
 
@@ -130,7 +130,7 @@ class BarJederVernunftOverviewPageScraper(
             // Truncated teaser — the show page supplies the full text and overwrites this. The CMS stores
             // the blurb HTML-escaped and script content is raw text (no entity decoding by Jsoup), so
             // "&amp;" survives into the JSON string.
-            description = eventNode.stringOrNull("description")?.let { Parser.unescapeEntities(it, false) },
+            description = eventNode.stringOrNull("description")?.let(::decodeHtmlEntities),
             eventDate = eventDate,
             startTime = eventNode.schemaTime("startDate"),
             imageUrl = eventNode.schemaImageUrl(),

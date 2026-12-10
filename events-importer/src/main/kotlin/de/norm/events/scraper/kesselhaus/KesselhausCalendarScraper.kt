@@ -14,7 +14,9 @@ import de.norm.events.scraper.buildArtistsForEventType
 import de.norm.events.scraper.cssUrlValue
 import de.norm.events.scraper.dateOrNull
 import de.norm.events.scraper.decodeHtmlEntities
+import de.norm.events.scraper.descriptionTextOf
 import de.norm.events.scraper.forChildrenIf
+import de.norm.events.scraper.htmlParagraphText
 import de.norm.events.scraper.isClosedToPublic
 import de.norm.events.scraper.isFestivalTitle
 import de.norm.events.scraper.isNonArtistName
@@ -245,7 +247,8 @@ class KesselhausCalendarScraper(
     /**
      * One text block as plain text. The CMS writes Markdown with a few HTML tags, and a block often ends in a
      * `#### Präsentiert von` heading over the sponsors' logos, which says nothing without them. Only the tags
-     * it uses are removed, because a title such as `<Art of BLUE BLOOD>` is text in angle brackets.
+     * it uses are removed, because a title such as `<Art of BLUE BLOOD>` is text in angle brackets. Not [htmlParagraphText] or
+     * [descriptionTextOf]: they keep the `#### Präsentiert von` heading or join the Markdown's single line breaks into one line.
      */
     private fun plainText(raw: String): String? =
         decodeHtmlEntities(raw.replace(LINE_BREAK_TAG, "\n").replace(MARKUP_TAG, "").replace(BOLD, ""))

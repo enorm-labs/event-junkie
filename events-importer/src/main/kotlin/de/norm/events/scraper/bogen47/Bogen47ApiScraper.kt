@@ -22,10 +22,12 @@ import de.norm.events.scraper.collapseBlankLines
 import de.norm.events.scraper.crewPairFromTitle
 import de.norm.events.scraper.dateOrNull
 import de.norm.events.scraper.decodeHtmlEntities
+import de.norm.events.scraper.descriptionTextOf
 import de.norm.events.scraper.firstUnpaired
 import de.norm.events.scraper.hasSoldOutMarker
 import de.norm.events.scraper.headlinersFromTitle
 import de.norm.events.scraper.hostingCrewsFromTitle
+import de.norm.events.scraper.htmlParagraphText
 import de.norm.events.scraper.isNonArtistName
 import de.norm.events.scraper.mapEventType
 import de.norm.events.scraper.mapSkippingFailures
@@ -574,7 +576,8 @@ private val PROSE_LIST_SEPARATOR = Regex(""",\s*|\s+and\s+""", RegexOption.IGNOR
  * event's whole description is a single anchor. Stored raw those tags reached the frontend, so
  * only the visible text is kept: `<br>` and `<p>` become line breaks, an anchor collapses to
  * its label (URL dropped, the same call Frannz makes for its Markdown links), and entities
- * decode as a side effect of reading text out of the parse tree.
+ * decode as a side effect of reading text out of the parse tree. Not [htmlParagraphText] or [descriptionTextOf]: both break
+ * lines elsewhere (`PROGRAM:\nSin Davis\nLilyth` becomes one line), and [bulletedLineup] reads the lines as they come.
  */
 private fun htmlToPlainText(raw: String): String {
     val fragment = Jsoup.parseBodyFragment(raw)
