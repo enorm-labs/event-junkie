@@ -614,7 +614,6 @@ private fun nameTitleActs(
 }
 
 /** The one or two names a [NAME_TITLE] title opens with, or `null` when its head is not name-shaped. */
-@Suppress("ReturnCount") // Each guard rejects one shape; nesting them hides which.
 private fun namesOfTitle(title: String): List<String>? {
     val text = stripTitleStatusMarker(title).trim()
     val match = NAME_TITLE.find(text) ?: return null
