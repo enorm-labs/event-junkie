@@ -34,7 +34,7 @@ class GlobalExceptionHandler {
         PromoterNotFoundException::class
     )
     fun handleNotFound(ex: RuntimeException): ProblemDetail {
-        logger.debug { "Resource not found: ${ex.message}" }
+        logger.debug(ex) { "Resource not found" }
         return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.message ?: "Resource not found")
     }
 
@@ -45,7 +45,7 @@ class GlobalExceptionHandler {
      */
     @ExceptionHandler(UnknownQueryParameterException::class)
     fun handleUnknownQueryParameter(ex: UnknownQueryParameterException): ProblemDetail {
-        logger.debug { "Rejected request: ${ex.message}" }
+        logger.debug(ex) { "Rejected request" }
         return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.message ?: "Unknown query parameter").apply {
             title = "Unknown query parameter"
             setProperty("unknown", ex.unknown)

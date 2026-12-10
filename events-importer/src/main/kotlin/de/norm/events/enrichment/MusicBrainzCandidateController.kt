@@ -61,7 +61,7 @@ class MusicBrainzCandidateController(
     /** MusicBrainz did not answer, after the client's retries: its outage, not the request's fault. */
     @ExceptionHandler(MusicBrainzUnavailableException::class)
     fun handleUnavailable(ex: MusicBrainzUnavailableException): ProblemDetail {
-        logger.warn { "MusicBrainz candidates unavailable: ${ex.message}" }
+        logger.warn(ex) { "MusicBrainz candidates unavailable" }
         return ProblemDetail.forStatusAndDetail(HttpStatus.SERVICE_UNAVAILABLE, "MusicBrainz did not answer. Try again in a minute.")
     }
 }

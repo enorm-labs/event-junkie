@@ -111,7 +111,7 @@ class MusicBrainzLookupService(
                 client.search(head)
             } catch (e: MusicBrainzUnavailableException) {
                 metrics.recordMusicBrainzHead(STATE_ERROR)
-                logger.info { "Head '$head' of '$name' not looked up: ${e.message}" }
+                logger.info(e) { "Head '$head' of '$name' not looked up" }
                 return
             }
         val verdict = MusicBrainzMatcher.decide(head, candidates)

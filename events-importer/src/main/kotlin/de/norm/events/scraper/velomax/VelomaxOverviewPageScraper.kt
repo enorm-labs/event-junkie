@@ -149,7 +149,7 @@ class VelomaxOverviewPageScraper {
         val year = entry.textAt(".year")?.trim('\'', ' ')?.toIntOrNull() ?: return null
         val date =
             runCatching { LocalDate.of(TWENTY_FIRST_CENTURY + year, month, day) }
-                .onFailure { logger.warn { "Unparseable Velomax listing date '$day $month $year'" } }
+                .onFailure { logger.warn(it) { "Unparseable Velomax listing date '$day $month $year'" } }
                 .getOrNull() ?: return null
         val weekdayText = entry.textAt(".weekday")?.trim(',', '.', ' ')
         val weekday = parseGermanWeekday(weekdayText) ?: parseGermanWeekdayAbbreviation(weekdayText)
