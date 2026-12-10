@@ -227,6 +227,17 @@ class ArtistNormalizerTest {
         }
     }
 
+    // The Door bills `LINEUP: ABF, NOVCØ` in capitals, and the same duo as `ABF Brothers`.
+    @Test
+    fun `keeps ABF in capitals, alone or beside a word`() {
+        assertSoftly {
+            canonicalArtistName("ABF") shouldBe "ABF"
+            canonicalArtistName("ABF BROTHERS") shouldBe "ABF Brothers"
+            canonicalArtistName("ABF Brothers") shouldBe "ABF Brothers"
+            artistSlugFor("ABF") shouldBe "abf"
+        }
+    }
+
     // silent green bills `Andrea Pensado + HMOT + bela`, Schokoladen `… + D'CO (…)` and `… + LVFT (…)`; each act is split off alone (#3641).
     @Test
     fun `keeps HMOT, D'CO and LVFT in capitals, alone or in a shouted billing`() {

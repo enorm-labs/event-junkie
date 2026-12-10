@@ -197,7 +197,9 @@ private val ACRONYMS: Set<String> =
         // The Berlin chamber of commerce in a promoter credit, `IHK Berlin` (#5000).
         "IHK",
         // Hole 44's tour promoter `Root PGR GmbH` (#5399).
-        "PGR"
+        "PGR",
+        // The Door bills its DJ duo shouted, `LINEUP: ABF, NOVCØ`, and writes `ABF Brothers` elsewhere.
+        "ABF"
     )
 
 /**
