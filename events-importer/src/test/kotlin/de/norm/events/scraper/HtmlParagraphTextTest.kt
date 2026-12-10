@@ -2,6 +2,7 @@ package de.norm.events.scraper
 
 import io.kotest.assertions.withClue
 import io.kotest.matchers.shouldBe
+import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.Arguments
 import org.junit.jupiter.params.provider.MethodSource
@@ -17,6 +18,11 @@ class HtmlParagraphTextTest {
         withClue(case) { htmlParagraphText(html) shouldBe expected }
     }
 
+    @Test
+    fun `an item keeps its markup after the dash`() {
+        htmlParagraphText("<p>Es spielen:</p><ul><li><strong>Act</strong> live</li></ul>", keepMarkup = true) shouldBe "Es spielen:\n\n- **Act** live"
+    }
+
     companion object {
         @JvmStatic
         fun cases() =
@@ -26,7 +32,9 @@ class HtmlParagraphTextTest {
                 Arguments.of("br after br is a paragraph (Sisyphos shape)", "One<br><br>Two<br>Three", "One\n\nTwo\nThree"),
                 Arguments.of("br after a div is a paragraph (Humboldthain 13946)", "<div>One</div><br><div>Two</div><div>Three</div>", "One\n\nTwo\nThree"),
                 Arguments.of("blank divs between br collapse to one gap (Humboldthain 13944)", "<div>One</div><br><div></div><br><div>Two</div>", "One\n\nTwo"),
-                Arguments.of("heading and list end a paragraph", "<h3>Head</h3><ul><li>a</li><li>b</li></ul>After", "Head\n\na\nb\n\nAfter"),
+                Arguments.of("heading and list end a paragraph", "<h3>Head</h3><ul><li>a</li><li>b</li></ul>After", "Head\n\n- a\n- b\n\nAfter"),
+                Arguments.of("a typed bullet in an item is kept as it is", "<ul><li>• a</li><li>– b</li></ul>", "• a\n– b"),
+                Arguments.of("an item with no text gets no dash", "<ul><li><img src=\"x.png\"></li><li>a &amp; b</li></ul>", "- a & b"),
                 Arguments.of("formatting newlines in HTML are lines, not gaps", "<p>One\n\nstill one</p>", "One\nstill one"),
                 Arguments.of("a blank line in plain text is a paragraph", "One\nline two\n\nTwo", "One\nline two\n\nTwo"),
                 Arguments.of(
