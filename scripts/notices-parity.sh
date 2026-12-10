@@ -50,6 +50,12 @@ esac
     exit 1
 }
 
+# Without it the npm generator lists no packages and succeeds, so the diff below would read as stale (#6318).
+[[ -d events-frontend/node_modules ]] || {
+    printf 'notices-parity.sh: events-frontend/node_modules is missing — run "npm ci" in events-frontend first. This is not a staleness result.\n' >&2
+    exit 2
+}
+
 # The licence-report plugin is not configuration-cache compatible; passing the flag here is what makes
 # this runnable from a clean checkout.
 regenerate() {
