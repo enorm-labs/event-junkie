@@ -43,7 +43,11 @@ val KUEHLSPOT_LIMITATIONS =
         AcceptedLimitation(LimitedAspect.PRICE_BOX_OFFICE, "admission is a sliding-scale donation, kept as a price note", verified = "2026-10-16"),
         AcceptedLimitation(LimitedAspect.PROMOTERS, "a night names its host only when a guest association runs it", verified = "2026-10-19"),
         AcceptedLimitation(LimitedAspect.SOLD_OUT, "the site states no ticket status", verified = "2026-10-16"),
-        AcceptedLimitation(LimitedAspect.CANCELLATION, "the site has no status field, so a cancelled night can only disappear", verified = "2026-10-16"),
+        AcceptedLimitation(
+            LimitedAspect.CANCELLATION,
+            "the site has no status field; a postponed or cancelled night is marked only by a word in its date heading, which is read",
+            verified = "2026-12-10"
+        ),
         AcceptedLimitation(
             LimitedAspect.PER_EVENT_PAGE,
             "the site publishes no page per night, so every night points at the home page",

@@ -1,10 +1,12 @@
 package de.norm.events.scraper.kuehlspot
 
+import de.norm.events.event.EventStatus
 import de.norm.events.scraper.DOORS_LABELS
 import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.START_LABELS
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
+import de.norm.events.scraper.TITLE_STATUS_PATTERN
 import de.norm.events.scraper.blankToNull
 import de.norm.events.scraper.collapseWhitespace
 import de.norm.events.scraper.dateCheckedAgainstWeekday
@@ -16,6 +18,7 @@ import de.norm.events.scraper.labelledClock
 import de.norm.events.scraper.parseEnglishWeekday
 import de.norm.events.scraper.parseListing
 import de.norm.events.scraper.parseTime
+import de.norm.events.scraper.parseTitleStatus
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
@@ -36,7 +39,9 @@ import java.util.Locale
  * may override: a labelled `doors:`/`start:` clock, or a bare `(14:30)` that is the start. A
  * matinée and an evening show can share a date, so a night is keyed by date and title. The page
  * sometimes names the wrong weekday (`Saturday, 15 November 2026`, a Sunday): the day, month and
- * year win, and the mismatch is logged.
+ * year win, and the mismatch is logged. The site has no status field: a postponed or cancelled night carries the word in its date
+ * heading (`Thursday, 10 December 2026 : CONCERT POSTPONED`), and a notice heading can stand before the title. The title is the first
+ * heading after the date that names no status (#6250).
  *
  * The text stays plain on purpose (#6023): its only bold is the house notice, `**Doors open at 20:00, music starts at 20:30,
  * unless** otherwise noted.`, which is layout.
@@ -75,7 +80,7 @@ class KuehlspotOverviewPageScraper {
                 return null
             }
         val date = parseDate(dateLine)
-        val title = headings.getOrNull(1)
+        val title = title(headings)
         if (date == null || title.isNullOrBlank()) {
             logger.debug { "Kühlspot block '$dateLine' names no single night, skipping" }
             return null
@@ -94,6 +99,7 @@ class KuehlspotOverviewPageScraper {
         return ScrapedEvent(
             title = title,
             description = description,
+            status = status(dateLine),
             eventType = inferConcertVenueType(title),
             typeIsFallback = true,
             eventDate = date,
@@ -211,3 +217,9 @@ class KuehlspotOverviewPageScraper {
         val HOUSE_ADMISSION = Regex("""Admission:\s*(.+?)\s+or as otherwise noted""", RegexOption.IGNORE_CASE)
     }
 }
+
+/** The first heading after the date line that is no status notice (#6250), or the second heading when every one is. */
+private fun title(headings: List<String>): String? = headings.drop(1).firstOrNull { !TITLE_STATUS_PATTERN.containsMatchIn(it) } ?: headings.getOrNull(1)
+
+/** `Thursday, 10 December 2026 : CONCERT POSTPONED`: the site's only status mark is a word in the date heading. */
+private fun status(dateLine: String): String = parseTitleStatus(dateLine) ?: EventStatus.SCHEDULED.name

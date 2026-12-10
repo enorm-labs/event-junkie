@@ -4,6 +4,7 @@ import ch.qos.logback.classic.Level
 import ch.qos.logback.classic.Logger
 import ch.qos.logback.classic.spi.ILoggingEvent
 import ch.qos.logback.core.read.ListAppender
+import de.norm.events.event.EventStatus
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.fixtureDocument
 import de.norm.events.scraper.withWeekdayWarnings
@@ -304,6 +305,54 @@ class KuehlspotOverviewPageScraperTest {
         logs.filter { it.level == Level.WARN }.shouldBeEmpty()
     }
 
+    // Event 15521: the date heading marks the night postponed, and a notice heading stands before the title.
+    @Test
+    fun `a status word in the date heading sets the status and the notice heading is neither title nor description`() {
+        val (postponed, moved) = scraper.scrape(Jsoup.parse(postponedNight, baseUrl), baseUrl)
+
+        postponed.eventDate shouldBe LocalDate.of(2026, 12, 10)
+        postponed.status shouldBe EventStatus.POSTPONED.name
+        postponed.title shouldBe "IMPROVISATION AND THE REIMAGINING OF CLASSICAL TRADITIONS"
+        postponed.sourceId shouldBe "kuehlspot:2026-12-10-improvisation-and-the-reimagining-of-classical-traditions"
+        postponed.description.orEmpty() shouldNotContain "NOTICE"
+        postponed.artists.map { it.name } shouldContainExactly listOf("Isabel Anders", "Julia Biłat")
+
+        moved.eventDate shouldBe LocalDate.of(2026, 12, 28)
+        moved.status shouldBe EventStatus.SCHEDULED.name
+        moved.title shouldBe postponed.title
+    }
+
+    @Test
+    fun `a cancelled night is read from its date heading`() {
+        val night = scraper.scrape(Jsoup.parse(oneNight("Sunday, 15 November 2026 – CANCELLED"), baseUrl), baseUrl).single()
+
+        night.status shouldBe EventStatus.CANCELLED.name
+        night.title shouldBe "KAFFEE UND KUCHEN"
+    }
+
+    @Test
+    fun `a date heading with no status word leaves the night scheduled and titled from the second heading`() {
+        val night = scraper.scrape(Jsoup.parse(oneNight("Sunday, 15 November 2026"), baseUrl), baseUrl).single()
+
+        night.status shouldBe EventStatus.SCHEDULED.name
+        night.title shouldBe "KAFFEE UND KUCHEN"
+    }
+
+    @Test
+    fun `a title that is itself a status notice is still the title when no other heading follows`() {
+        val page =
+            """
+            <div id="events">
+              <div class="e-con e-child">
+                <h2 class="elementor-heading-title">Sunday, 15 November 2026</h2>
+                <h2 class="elementor-heading-title">KAFFEE UND KUCHEN – ABGESAGT</h2>
+              </div>
+            </div>
+            """.trimIndent()
+
+        scraper.scrape(Jsoup.parse(page, baseUrl), baseUrl).single().title shouldBe "KAFFEE UND KUCHEN – ABGESAGT"
+    }
+
     @Test
     fun `a page without an events section yields nothing`() {
         scraper.scrape(Jsoup.parse("<html><body><p>Closed</p></body></html>", baseUrl), baseUrl).shouldBeEmpty()
@@ -334,6 +383,28 @@ class KuehlspotOverviewPageScraperTest {
                   <p>Featuring artist Rachel D Clarke &amp; artist Christoph Kühl<br>Includes live music, storytelling, live collage, spoken word, and dance</p>
                 </div>
               </div>
+            </div>
+          </div>
+        </div>
+        """.trimIndent()
+
+    /** The 10 December 2026 container and its new date (#6250), as the page published them. */
+    private val postponedNight =
+        """
+        <div id="events">
+          <div class="e-con e-child">
+            <div class="e-con-inner">
+              <h2 class="elementor-heading-title">Thursday, 10 December 2026 : CONCERT POSTPONED</h2>
+              <h2 class="elementor-heading-title">IMPORTANT NOTICE – CONCERT POSTPONED: The concert originally scheduled for Thursday, 10 December 2026, has been postponed to Monday, 28 December 2026. The programme remains unchanged.</h2>
+              <h2 class="elementor-heading-title">IMPROVISATION AND THE REIMAGINING OF CLASSICAL TRADITIONS</h2>
+              <div class="elementor-widget-text-editor"><p>Set 1: Isabel Anders – Piano Solo: „24 IMPROVISED PRÉLUDES“<br>Inspired by the music of Alexander Scriabin</p><p>Set 2: Julia Biłat – Cello Solo: Absolutely disgraceful, XXX<br>Inspired by the music of Benjamin Britten, Krzysztof Penderecki and Kaija Saariaho</p></div>
+            </div>
+          </div>
+          <div class="e-con e-child">
+            <div class="e-con-inner">
+              <h2 class="elementor-heading-title">Monday, 28 December 2026</h2>
+              <h2 class="elementor-heading-title">IMPROVISATION AND THE REIMAGINING OF CLASSICAL TRADITIONS</h2>
+              <div class="elementor-widget-text-editor"><p>Set 1: Isabel Anders – Piano Solo: „24 IMPROVISED PRÉLUDES“</p></div>
             </div>
           </div>
         </div>
