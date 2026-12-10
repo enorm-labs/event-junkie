@@ -64,6 +64,7 @@ class LogeDetailPageScraperTest {
 
         event.status shouldBe "CANCELLED"
         event.pricePresale.shouldBeNull()
+        event.ticketUrl.shouldBeNull()
         event.eventDate shouldBe LocalDate.of(2026, 8, 14)
     }
 
@@ -71,5 +72,15 @@ class LogeDetailPageScraperTest {
     fun `returns null when the page has no JSON-LD event`() {
         val document = Jsoup.parse("<html><body><p>no data</p></body></html>", "https://www.loge-berlin.org/event-details/x")
         scraper.scrape(document, "https://www.loge-berlin.org/event-details/x").shouldBeNull()
+    }
+
+    // #6312: the offer's URL is the event page, where Wix sells the ticket.
+    @Test
+    fun `takes the ticket link from the offers`() {
+        val url = "https://www.loge-berlin.org/event-details/loser-youth-mommy-boys"
+        val event = scrape("loge-detail-loser-youth.html", url)!!
+
+        event.ticketUrl shouldBe url
+        event.pricePresale shouldBe BigDecimal("12.30")
     }
 }

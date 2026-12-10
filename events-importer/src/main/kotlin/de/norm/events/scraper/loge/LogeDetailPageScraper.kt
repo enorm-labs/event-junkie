@@ -21,9 +21,10 @@ import java.math.BigDecimal
  *
  * Each page carries a `<script type="application/ld+json">` schema.org `Event` block — the most
  * stable source on the page (ADR-007 §"Selector Strategy" priority 1). **Primary** for the
- * ticket price (`offers`); confirms title, Berlin-local date/start time (from the offset-aware
- * `startDate`) and status. The About section's paragraphs are the description, the bill with each act's
- * genre and city (#5103). No artist roster is rendered, so `artists` are left to the overview
+ * ticket price and the ticket link (`offers`, whose `url` is the event page with its Wix checkout, #6312);
+ * confirms title, Berlin-local date/start time (from the offset-aware `startDate`) and status. The About
+ * section's paragraphs are the description, the bill with each act's genre and city (#5103). No artist roster is
+ * rendered, so `artists` are left to the overview
  * via [LogeWebsiteImporter.fillGapsFromOverview].
  *
  * The description stays plain on purpose (#6023): its only bold is each act's name in the bill (`**MOMMY BOYS** (PostPunk /
@@ -66,6 +67,7 @@ class LogeDetailPageScraper {
             sourceUrl = sourceUrl,
             sourceId = "${EventSource.LOGE.sourceIdPrefix}${extractEventSlug(sourceUrl, "/event-details/")}",
             pricePresale = parsePresalePrice(event.path("offers")),
+            ticketUrl = event.path("offers").stringOrNull("url")?.takeIf { it.startsWith("https://") },
             status = event.schemaStatus(),
             description = aboutText(document)
         )

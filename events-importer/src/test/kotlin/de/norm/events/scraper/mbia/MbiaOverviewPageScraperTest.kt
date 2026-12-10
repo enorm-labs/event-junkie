@@ -77,6 +77,19 @@ class MbiaOverviewPageScraperTest {
         events.getValue("Rave Cage w/ Blondee & Bassmassage").ticketUrl.shouldBeNull()
     }
 
+    private val december by lazy { scrape("mbia-veranstaltungen-2026-12.html").associateBy { it.sourceId.removePrefix("m_bia:") } }
+
+    // #6312: a night sold on Eventim Light carries only the embed URL; an RA promoter page still sells none.
+    @Test
+    fun `takes the Eventim Light shop from the embed URL when the ticket link is missing or sells no night`() {
+        december.getValue("4485b8bb-9da2-4ffd-9a43-2ea483580cdb").ticketUrl shouldBe
+            "https://www.eventim-light.com/de/a/645cd56ac31d9b21e43c5631/e/6b0e92be0babea4acabff857"
+        december.getValue("5f6dee97-dfce-45cb-bec1-554598354864").ticketUrl shouldBe
+            "https://www.eventim-light.com/de/a/645cd56ac31d9b21e43c5631/e/6ae087cf26d33ed7b3d41e04?lang=en"
+        december.getValue("26e4ab61-4c92-4e24-8a3f-cc9bedbec541").ticketUrl shouldBe "https://de.ra.co/events/2510316"
+        december.getValue("e891e43c-c486-4722-b1ae-d38eff4c1ebc").ticketUrl.shouldBeNull()
+    }
+
     @Test
     fun `names the floor of each act when both floors have acts, without the style line`() {
         events.getValue("Nyctophilia Halloween SPCL").artists shouldContainExactly

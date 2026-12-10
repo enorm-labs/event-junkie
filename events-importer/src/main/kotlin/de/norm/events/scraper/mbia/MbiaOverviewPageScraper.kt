@@ -80,11 +80,23 @@ class MbiaOverviewPageScraper {
             imageUrl = record.stringOrNull("image_fld")?.let(::imageUrl),
             sourceUrl = path?.let { "$SITE_URL$it" } ?: baseUrl,
             sourceId = "${EventSource.M_BIA.sourceIdPrefix}$id",
-            ticketUrl = record.stringOrNull("ticketUrl")?.trim()?.takeIf { url -> EVENT_TICKET.any { it.containsMatchIn(url) } },
+            ticketUrl = ticketUrl(record),
             genre = mbiaGenre(record.path("musicStyle").mapNotNull { it.asString("").trim().blankToNull() }, title),
             artists = lineup(record).ifEmpty { actsFromTitle(title) }
         )
     }
+
+    /**
+     * The record's ticket link when it sells one night, else its Eventim Light shop without `/iframe` (#6312): a night sold
+     * there carries only the embed URL.
+     */
+    private fun ticketUrl(record: JsonNode): String? =
+        record.stringOrNull("ticketUrl")?.trim()?.takeIf { url -> EVENT_TICKET.any { it.containsMatchIn(url) } }
+            ?: record
+                .stringOrNull("eventimEmbedUrl")
+                ?.trim()
+                ?.takeIf { EVENTIM_EMBED.containsMatchIn(it) }
+                ?.replaceFirst("/iframe/", "/")
 
     /** Both floors' acts. A floor is named only when both have acts; one floor is the whole night. */
     private fun lineup(record: JsonNode): List<ScrapedArtist> {
@@ -128,6 +140,8 @@ class MbiaOverviewPageScraper {
                 Regex("""^https://www\.eventbrite\.[a-z.]+/e/"""),
                 Regex("""^https://[a-z0-9-]+\.ticket\.io/""")
             )
+
+        val EVENTIM_EMBED = Regex("""^https://www\.eventim-light\.com/[a-z]{2}/a/[0-9a-f]+/iframe/e/[0-9a-f]+""")
 
         /** Emoji and flags before a name, stars around a slot; a name may end in `.`, `!` or `)`. */
         val EDGE_SYMBOLS = Regex("""^[^\p{L}\p{N}]+|[^\p{L}\p{N}.!)]+$""")

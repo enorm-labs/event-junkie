@@ -40,7 +40,11 @@ val M_BIA_LIMITATIONS =
             verified = "2026-10-30"
         ),
         AcceptedLimitation(LimitedAspect.END_TIME, "the site prints no end time", verified = "2026-10-17"),
-        AcceptedLimitation(LimitedAspect.PRICE, "the site prints no entry price; tickets link to RA, Eventbrite or ticket.io", verified = "2026-10-29"),
+        AcceptedLimitation(
+            LimitedAspect.PRICE,
+            "the site prints no entry price; tickets link to RA, Eventbrite, ticket.io or Eventim Light",
+            verified = "2026-12-10"
+        ),
         AcceptedLimitation(LimitedAspect.PROMOTERS, "the site credits no promoter beside the night's name", verified = "2026-10-17"),
         AcceptedLimitation(LimitedAspect.SOLD_OUT, "the site states no ticket status", verified = "2026-10-17"),
         AcceptedLimitation(LimitedAspect.CANCELLATION, "the collection has no status field, so a cancelled night can only disappear", verified = "2026-10-29")

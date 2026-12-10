@@ -22,10 +22,12 @@ private const val EVENTS_KEY = "events"
 /** What the page renders in place of the list when the venue has no dates; the payload then has no [EVENTS_KEY]. */
 private const val EMPTY_STATE_TEXT = "No upcoming events."
 
+private val RA_EVENT = Regex("""^https://(?:[a-z]{2}\.)?ra\.co/events/\d+""")
+
 /**
  * Pure parser for Zur Klappe's programme, read from the Next.js flight payload of `/events`. The
  * cards print `SAT, 03 OCT` with no year, while the payload holds `date` as `DD.MM.YYYY`, the
- * times, the DJs and the RA link — so the payload is the source (ADR-007 §"Prefer a JSON / API
+ * times, the DJs and the links, among them RA's — so the payload is the source (ADR-007 §"Prefer a JSON / API
  * Source"). The first `events` array is the upcoming list; the past list renders from other props.
  */
 class ZurKlappeOverviewPageScraper {
@@ -70,10 +72,21 @@ class ZurKlappeOverviewPageScraper {
             imageUrl = node.flightStringOrNull("coverImage")?.takeIf { it.startsWith("http") },
             sourceUrl = resolveUrl(baseUrl, "/events/$slug"),
             sourceId = "${EventSource.ZUR_KLAPPE.sourceIdPrefix}$slug",
-            ticketUrl = node.flightStringOrNull("raLink")?.takeIf { it.startsWith("http") },
+            ticketUrl = raLink(node),
             artists = node.path("djs").mapNotNull { dj -> dj.stringOrNull("name")?.let { ScrapedArtist(it) } }
         )
     }
+
+    /**
+     * The first RA event URL of the night's `links`, each a URL or an object holding one under `url`, else the older
+     * `raLink` field (#6312).
+     */
+    private fun raLink(node: JsonNode): String? =
+        node
+            .path("links")
+            .mapNotNull { link -> (if (link.isString) link.asString() else link.stringOrNull("url"))?.trim() }
+            .firstOrNull { RA_EVENT.containsMatchIn(it) }
+            ?: node.flightStringOrNull("raLink")?.takeIf { it.startsWith("http") }
 
     private fun skip(
         slug: String,

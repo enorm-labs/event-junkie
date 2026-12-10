@@ -120,7 +120,11 @@ val PASTICHE_LIMITATIONS =
             "the price sits in a shop widget the page renders with JavaScript; a free-entry phrase in the page body is read",
             verified = "2026-10-18"
         ),
-        AcceptedLimitation(LimitedAspect.SOLD_OUT, "the ticket status sits in the same shop widget", verified = "2026-10-18"),
+        AcceptedLimitation(
+            LimitedAspect.SOLD_OUT,
+            "the ticket status sits in the same shop widget; only a programme button that reads SOLD OUT is read",
+            verified = "2026-12-10"
+        ),
         AcceptedLimitation(LimitedAspect.CANCELLATION, "the site has no status field, so a cancelled event can only disappear", verified = "2026-10-18"),
         AcceptedLimitation(LimitedAspect.PROMOTERS, "the venue presents every night itself", verified = "2026-10-18")
     )

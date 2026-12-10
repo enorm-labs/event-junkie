@@ -105,6 +105,7 @@ class PasticheProgrammePageScraper(
         val details = row.unit(DETAILS_SLOT)
         val button = details?.selectFirst("a[href]:not([href^=#])")
         val pageUrl = button?.attr("href")?.blankToNull()?.let { resolveUrl(sourceUrl, it) }
+        val buttonText = button?.text()?.collapseWhitespace()?.uppercase()
         val lines = row.titleLines()
         val blurb = row.blurb()
         val type = eventTypeOf(title, format) ?: partyOf(format, blurb)
@@ -120,8 +121,9 @@ class PasticheProgrammePageScraper(
             endTime = end,
             sourceUrl = pageUrl ?: sourceUrl,
             sourceId = EventSource.PASTICHE.sourceIdPrefix + (pageUrl?.let(::pageSlug) ?: "$date-${SlugGenerator.slugify(title)}"),
-            ticketUrl = pageUrl?.takeIf { button.text().collapseWhitespace().equals(TICKETS, ignoreCase = true) },
-            free = button?.text()?.collapseWhitespace().equals(FREE, ignoreCase = true),
+            ticketUrl = pageUrl?.takeIf { buttonText in TICKET_BUTTONS },
+            soldOut = buttonText == SOLD_OUT,
+            free = buttonText in FREE_BUTTONS,
             artists = artistsOf(lines, format, blurb)
         )
     }
@@ -177,8 +179,11 @@ class PasticheProgrammePageScraper(
         private const val DAY_OF_MONTH = 2
         private const val MONTH = 3
         private const val MONTH_PREFIX = 3
-        private const val TICKETS = "Tickets"
-        private const val FREE = "Free"
+        private const val SOLD_OUT = "SOLD OUT"
+
+        /** A sold-out night's button still links its shop page (#6312). `RSVP!` links nothing to buy. */
+        private val TICKET_BUTTONS = setOf("TICKETS", SOLD_OUT)
+        private val FREE_BUTTONS = setOf("FREE", "FREE ENTRY")
         private const val PAST_TOLERANCE_DAYS = 31L
         private const val VENUE_NAME = "Pastiche"
         private val DAY = Regex("""^(\p{L}+)\.?,?\s+(\d{1,2})(?:st|nd|rd|th)?\.?\s+(\p{L}+)""", RegexOption.IGNORE_CASE)

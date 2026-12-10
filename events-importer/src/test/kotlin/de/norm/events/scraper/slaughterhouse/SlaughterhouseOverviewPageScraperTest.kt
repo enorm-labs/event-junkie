@@ -402,4 +402,35 @@ class SlaughterhouseOverviewPageScraperTest {
     private companion object {
         val FIXTURES = listOf("slaughterhouse-konzerte.html", "slaughterhouse-konzerte-2026-11.html")
     }
+
+    private val december =
+        SlaughterhouseOverviewPageScraper().scrape(fixtureDocument("slaughterhouse/slaughterhouse-konzerte-2026-12.html", baseUrl), baseUrl)
+
+    private fun decemberBilling(day: Int) = december.single { it.eventDate == LocalDate.of(2026, 12, day) }.artists.map { it.name to it.role }
+
+    // #6312: an emoji-prefixed `LINE-UP` header, its list ending at the `⸻` separator, each DJ without the city.
+    @Test
+    fun `reads the DJs under a LINE-UP header up to the separator`() {
+        decemberBilling(19) shouldBe listOf("Schmolli", "Toddy", "Final Serg").map { it to ArtistRole.DJ }
+    }
+
+    @Test
+    fun `reads the DJs under an Als DJs line, without the bracketed night and the trailing placeholder`() {
+        decemberBilling(31) shouldBe
+            listOf(
+                "Ecate Styx",
+                "Alina und GrinserCat",
+                "Marko König",
+                "Rebel L",
+                "Schneon",
+                "Uwe Marx",
+                "Philipp Strobel",
+                "Jakob"
+            ).map { it to ArtistRole.DJ }
+    }
+
+    @Test
+    fun `bills nobody for a bare Factory DJs line`() {
+        decemberBilling(26).shouldBeEmpty()
+    }
 }
