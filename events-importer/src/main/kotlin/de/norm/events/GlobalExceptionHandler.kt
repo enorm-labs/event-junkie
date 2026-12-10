@@ -62,13 +62,13 @@ class GlobalExceptionHandler {
         WorklistDismissalNotFoundException::class
     )
     fun handleNotFound(ex: RuntimeException): ProblemDetail {
-        logger.debug { "Entity not found: ${ex.message}" }
+        logger.debug(ex) { "Entity not found" }
         return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.message ?: "Entity not found")
     }
 
     @ExceptionHandler(DataIntegrityViolationException::class)
     fun handleDataIntegrityViolation(ex: DataIntegrityViolationException): ProblemDetail {
-        logger.warn { "Data integrity violation: ${ex.message}" }
+        logger.warn(ex) { "Data integrity violation" }
         val detail = extractConstraintDetail(ex)
         return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, detail)
     }
@@ -94,7 +94,7 @@ class GlobalExceptionHandler {
         StaleWorklistRowException::class
     )
     fun handleConflict(ex: RuntimeException): ProblemDetail {
-        logger.debug { "Conflict with the stored state: ${ex.message}" }
+        logger.debug(ex) { "Conflict with the stored state" }
         return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.message ?: "The request conflicts with the stored state.")
     }
 
@@ -145,7 +145,7 @@ class GlobalExceptionHandler {
      */
     @ExceptionHandler(ReservedSlugException::class, InvalidFestivalDaysException::class, InvalidFestivalMatchTermException::class)
     fun handleInvalidRequest(ex: RuntimeException): ProblemDetail {
-        logger.debug { "Invalid request: ${ex.message}" }
+        logger.debug(ex) { "Invalid request" }
         return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.message ?: "Invalid request")
     }
 
@@ -156,7 +156,7 @@ class GlobalExceptionHandler {
      */
     @ExceptionHandler(InvalidSourceTypeException::class, UnknownPinnedFieldException::class, UnknownEventFeatureException::class)
     fun handleUnknownName(ex: RuntimeException): ProblemDetail {
-        logger.debug { "Unknown name: ${ex.message}" }
+        logger.debug(ex) { "Unknown name" }
         return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.message ?: "Unknown name")
     }
 
@@ -180,7 +180,7 @@ class GlobalExceptionHandler {
      */
     @ExceptionHandler(ServerWebInputException::class)
     fun handleInvalidInput(ex: ServerWebInputException): ProblemDetail {
-        logger.debug { "Invalid request input: ${ex.message}" }
+        logger.debug(ex) { "Invalid request input" }
         return ProblemDetail.forStatusAndDetail(ex.statusCode, describeInvalidInput(ex))
     }
 
