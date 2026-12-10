@@ -1,9 +1,9 @@
 import { flushPromises, mount, RouterLinkStub } from '@vue/test-utils'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import type { Festival } from '@/api/festivals'
 import FestivalsView from '@/views/FestivalsView.vue'
-import { json } from '@/lib/__tests__/jsonResponse'
+import { json, stubFetch } from '@/test/fixtures'
 
 function festival(id: number, name: string, firstDay: string, lastDay = firstDay): Festival {
   return {
@@ -23,7 +23,7 @@ function festival(id: number, name: string, firstDay: string, lastDay = firstDay
 }
 
 let stored: Festival[] = []
-const fetchMock = vi.fn<typeof fetch>()
+const fetchMock = stubFetch()
 
 beforeEach(() => {
   stored = [
@@ -53,13 +53,10 @@ beforeEach(() => {
     if (method === 'DELETE' && id) return new Response(null, { status: 204 })
     return json({ detail: `unexpected ${method} ${url.pathname}` }, 404)
   })
-  vi.stubGlobal('fetch', fetchMock)
 })
 
 afterEach(() => {
   document.body.innerHTML = ''
-  vi.unstubAllGlobals()
-  fetchMock.mockReset()
 })
 
 async function mountView() {

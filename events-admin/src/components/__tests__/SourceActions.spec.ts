@@ -3,8 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { EventSource } from '@/api/eventSources'
 import SourceActions from '@/components/SourceActions.vue'
-import { json } from '@/lib/__tests__/jsonResponse'
-import { eventSource } from '@/lib/__tests__/eventSource'
+import { eventSource, json } from '@/test/fixtures'
 
 function source(overrides: Partial<EventSource> = {}): EventSource {
   return eventSource({ lastImportAt: BEFORE, ...overrides })

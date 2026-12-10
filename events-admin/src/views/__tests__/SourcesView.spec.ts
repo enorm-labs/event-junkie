@@ -2,7 +2,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 
 import type { EventSource } from '@/api/eventSources'
-import { eventSource } from '@/lib/__tests__/eventSource'
+import { eventSource } from '@/test/fixtures'
 import SourcesView from '@/views/SourcesView.vue'
 
 function source(overrides: Partial<EventSource>): EventSource {

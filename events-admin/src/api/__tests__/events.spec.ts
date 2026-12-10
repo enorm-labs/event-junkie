@@ -20,7 +20,7 @@ import {
   unpinField,
   updateEvent,
 } from '../events'
-import { unchangedRequest } from '@/lib/__tests__/adminEvent'
+import { unchangedRequest } from '@/test/fixtures'
 
 function adminEvent(overrides: Partial<AdminEvent> = {}): AdminEvent {
   return {

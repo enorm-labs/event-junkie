@@ -1,11 +1,9 @@
-import { flushPromises, mount } from '@vue/test-utils'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { createMemoryHistory, createRouter } from 'vue-router'
+import { flushPromises } from '@vue/test-utils'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import type { Suggestion } from '@/api/suggestions'
 import SuggestionsView from '@/views/SuggestionsView.vue'
-import { adminEvent } from '@/lib/__tests__/adminEvent'
-import { json } from '@/lib/__tests__/jsonResponse'
+import { adminEvent, button, json, mountRouted, stubFetch } from '@/test/fixtures'
 
 function suggestion(overrides: Partial<Suggestion>): Suggestion {
   return {
@@ -42,7 +40,7 @@ const event = adminEvent({
 
 let listed: Suggestion[] = []
 let acceptStatus = 200
-const fetchMock = vi.fn<typeof fetch>()
+const fetchMock = stubFetch()
 
 beforeEach(() => {
   listed = []
@@ -69,33 +67,14 @@ beforeEach(() => {
     }
     return json({ detail: `unexpected ${method} ${url}` }, 404)
   })
-  vi.stubGlobal('fetch', fetchMock)
 })
 
 afterEach(() => {
   document.body.innerHTML = ''
-  vi.unstubAllGlobals()
-  fetchMock.mockReset()
 })
 
 async function mountView(path = '/suggestions') {
-  const router = createRouter({
-    history: createMemoryHistory(),
-    routes: [{ path: '/suggestions', component: SuggestionsView }],
-  })
-  await router.push(path)
-  await router.isReady()
-  const wrapper = mount(SuggestionsView, { attachTo: document.body, global: { plugins: [router] } })
-  await flushPromises()
-  return wrapper
-}
-
-type Wrapper = Awaited<ReturnType<typeof mountView>>
-
-function button(wrapper: Wrapper, label: string) {
-  const found = wrapper.find(`button[aria-label="${label}"]`)
-  expect(found.exists(), `no button "${label}"`).toBe(true)
-  return found
+  return (await mountRouted(SuggestionsView, '/suggestions', path)).wrapper
 }
 
 function methods() {

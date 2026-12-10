@@ -18,7 +18,7 @@ import { EVENT_FEATURES } from '@/api/events'
 import type { Festival, fetchFestivals } from '@/api/festivals'
 import type { fetchNames, NamedRow, searchByName } from '@/api/names'
 import EventEditor from '@/components/EventEditor.vue'
-import { adminEvent } from '@/lib/__tests__/adminEvent'
+import { adminEvent } from '@/test/fixtures'
 
 const stored = adminEvent({
   id: 418,

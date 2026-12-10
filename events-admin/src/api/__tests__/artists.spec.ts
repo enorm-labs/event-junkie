@@ -11,7 +11,7 @@ import {
   searchMatchedArtists,
   setMusicBrainzId,
 } from '../artists'
-import { json } from '@/lib/__tests__/jsonResponse'
+import { json } from '@/test/fixtures'
 
 function candidate(overrides: Partial<MusicBrainzCandidate> = {}): MusicBrainzCandidate {
   return {

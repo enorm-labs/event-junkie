@@ -9,8 +9,7 @@ import {
   triggerImport,
   updateSource,
 } from '../eventSources'
-import { json } from '@/lib/__tests__/jsonResponse'
-import { eventSource } from '@/lib/__tests__/eventSource'
+import { eventSource, json } from '@/test/fixtures'
 
 function source(n: number): EventSource {
   return eventSource({

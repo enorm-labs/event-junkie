@@ -10,8 +10,7 @@ import {
   type Suggestion,
   suggestionsUrl,
 } from '../suggestions'
-import { unchangedRequest } from '@/lib/__tests__/adminEvent'
-import { json } from '@/lib/__tests__/jsonResponse'
+import { json, unchangedRequest } from '@/test/fixtures'
 
 // Every field the PUT carries holds a value, so a field the round trip drops fails a test.
 const stored: AdminEvent = {
