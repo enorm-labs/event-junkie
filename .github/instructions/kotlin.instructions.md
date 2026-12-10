@@ -55,6 +55,8 @@ How code here is written, and where its versions and thresholds live. Comments h
       else needs all three.
     - **Floors are floors, not targets, and the gap is deliberate.** A floor pinned to today's number fails on one uncovered line and teaches people to lower
       it. Do not raise a floor in the PR that pushes the number up. **If `koverVerify` fails, write the test**; lowering is argued in the PR description.
+    - **A `$Companion` holding only `val` / `const val` reads 0% though its tests read every constant**, because the lines count against the companion
+      and never run there; `/improve-test-coverage` skips such a companion, and `*$Companion` stays in the report since many companions hold real logic (#6328).
     - **`-x test` implies `-x koverVerify`** — no execution data, every module 0%. `build-backend.yml` passes both and runs `koverVerify` after `test`.
     - **The aggregate report merges a class both Boot modules declare under one name.** About 40 do: `EventService`, every shared `*Controller`, the
       entities. The aggregate keeps one entry for each, with both modules' line hits merged, so its per-class figure measures neither class.

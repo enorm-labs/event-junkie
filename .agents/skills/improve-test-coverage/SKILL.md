@@ -14,6 +14,10 @@ Read the coverage reports, find the under-tested code that matters, and write th
    → edge cases (null, empty, validation failure, exception paths) → scraper parsers against their fixtures. Skip configuration classes, entry points,
    `*Module.kt` markers and logic-free accessors — Kover already excludes most of them. **A pure parser or normalizer without a `*PropertyTest` is a
    gap Kover does not show**: the slug, act-splitting and price bugs that property tests found were all in lines example tests already covered.
+   **Skip a constants-only `$Companion`**, which Kover shows as a gap that is not one: a `…$Companion` entry with 0 covered lines whose
+   `companion object` block in the source declares only `val` / `const val` properties — no `fun`, no `init`. The outer class's tests read those
+   constants, yet the companion's own lines never count as executed; about 150 scraper companions sit at the top of a list sorted by missed lines this
+   way (#6328). A companion with a function in it is not skipped: its 0 is a real gap.
 3. **Read the module's existing tests first**: what is covered, the style, the `*RequestFixtures` available. New tests look like their neighbours;
    [testing.instructions.md](../../../.github/instructions/testing.instructions.md) loads with them and is the convention — `BaseControllerTest` for integration,
    `WebTestClient` for the full cycle, MockK for isolation, Kotest assertions, backtick names, `runTest` for coroutines, a fixture factory per entity (create
@@ -35,5 +39,6 @@ next to the code and verify with `npm run type-check`, `npm run lint` and `npm r
 
 ## Output
 
-Before and after per module; the tests added and what each covers; the gaps deliberately left, with the reason. **Coverage floors are floors, not targets**
+Before and after per module; the tests added and what each covers; the gaps deliberately left, with the reason — the constants-only companions
+skipped as one line, with their count and missed lines. **Coverage floors are floors, not targets**
 (kotlin.instructions.md): do not raise `koverVerificationFloor` in this change.
