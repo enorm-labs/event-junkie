@@ -7,6 +7,7 @@ import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.TecPage
+import de.norm.events.scraper.isClosureNotice
 import de.norm.events.scraper.parseTecPage
 import de.norm.events.scraper.stringOrNull
 import de.norm.events.scraper.tecDateTime
@@ -30,6 +31,7 @@ import tools.jackson.databind.JsonNode
  * - **The tail markers** `VINYL ONLY!`, `FREE ENTRY!` and `Dancers Welcome :)` are cut from the title, and so is a run of
  * asterisks (`**60s **`). `FREE ENTRY` marks the night free. A `VINYL-SESSION` segment stays in the title and is no genre.
  * - **The bar also shows Werder Bremen matches**, filed under the `Fussball` category. Those are skipped.
+ * - **A closed day is an event of its own**, titled `closed` or `closed for Christmas` ([isClosureNotice]). It is skipped too.
  *
  * The bar recycles its posts: once a night is past, it moves that post to a later night (post `…-vinyl-only-13` went
  * from 23 November to 7 December, event 12193). So the `sourceId` is the start date and the `slug`
@@ -42,12 +44,12 @@ class SoulcatApiScraper {
     /** Parses one page of the events endpoint; [parseTecPage] says how a malformed page or event degrades. */
     fun scrapePage(json: String): TecPage = parseTecPage(json, EventSource.SOULCAT, ::toScrapedEvent)
 
-    /** Maps one API event, or `null` for a football match or an event without the slug, start or title that identify it. */
+    /** Maps one API event, or `null` for a football match, a closed day or an event without the slug, start or title that identify it. */
     private fun toScrapedEvent(event: JsonNode): ScrapedEvent? {
         val football = event.tecTermNames("categories").any { it.equals(FOOTBALL_CATEGORY, ignoreCase = true) }
         val slug = event.stringOrNull("slug")?.takeUnless { football }
         val start = event.tecDateTime("start_date")
-        val rawTitle = event.tecText("title")
+        val rawTitle = event.tecText("title")?.takeUnless(::isClosureNotice)
         if (slug == null || start == null || rawTitle == null) return null
         val title = withoutMarkers(rawTitle)
         val parts = title.split(SEGMENT_DASH)

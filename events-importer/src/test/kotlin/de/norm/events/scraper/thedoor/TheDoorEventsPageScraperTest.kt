@@ -6,6 +6,7 @@ import de.norm.events.scraper.fixtureDocument
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.collections.shouldHaveSize
+import io.kotest.matchers.collections.shouldNotContain
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
 import org.jsoup.Jsoup
@@ -89,6 +90,21 @@ class TheDoorEventsPageScraperTest {
     @Test
     fun `a German weekday placeholder with TBA is skipped`() {
         scrapeCard("Freitag", "TBA").shouldBeEmpty()
+    }
+
+    // Event 17410: the grid shows Christmas Day as a card titled WE ARE CLOSED, with CLOSED for its time and `-` for its lineup.
+    @Test
+    fun `a closed day is skipped and the nights beside it are kept`() {
+        val nights = scraper.scrape(fixtureDocument("thedoor/thedoor-events-closed-day.html", baseUrl), baseUrl)
+
+        nights.map { it.eventDate.dayOfMonth } shouldContainExactly listOf(11, 12, 18, 19, 26, 31)
+        nights.map { it.title } shouldNotContain "WE ARE CLOSED"
+    }
+
+    @Test
+    fun `a title that only mentions a closure is a night`() {
+        scrapeCard("Die Tür bleibt geschlossen – Live", "Lia").map { it.title } shouldContainExactly listOf("Die Tür bleibt geschlossen – Live")
+        scrapeCard("Closed Captions", "Lia").map { it.title } shouldContainExactly listOf("Closed Captions")
     }
 
     @Test

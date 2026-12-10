@@ -10,6 +10,7 @@ import de.norm.events.scraper.blankToNull
 import de.norm.events.scraper.cleanEventTitle
 import de.norm.events.scraper.imgSrcAt
 import de.norm.events.scraper.inferUnmarkedTitleType
+import de.norm.events.scraper.isClosureNotice
 import de.norm.events.scraper.isNonArtistName
 import de.norm.events.scraper.mapSkippingFailures
 import de.norm.events.scraper.parseGermanDate
@@ -30,6 +31,8 @@ import java.util.Locale
  * the lineup `Coming Soon` and a generic cover. A night whose title is a bare weekday name and whose lineup names no act
  * once placeholders are dropped is such a slot. A weekday title with a real lineup, or a real title with `Coming Soon`,
  * is a night.
+ *
+ * **A closed day is skipped too**: the grid shows a holiday as a card titled `WE ARE CLOSED` with the lineup `-` ([isClosureNotice]).
  */
 class TheDoorEventsPageScraper {
     private val logger = KotlinLogging.logger {}
@@ -38,8 +41,9 @@ class TheDoorEventsPageScraper {
         document: Document,
         sourceUrl: String
     ): List<ScrapedEvent> {
-        val (placeholders, cards) = document.select(".card-repeater-event").partition(::isPlaceholder)
-        logger.info { "Found ${cards.size} night(s) on The Door's events page, skipped ${placeholders.size} placeholder(s)" }
+        val (placeholders, cards) =
+            document.select(".card-repeater-event").partition { isPlaceholder(it) || isClosureNotice(it.textAt("h2")) }
+        logger.info { "Found ${cards.size} night(s) on The Door's events page, skipped ${placeholders.size} placeholder(s) or closed day(s)" }
         return cards.mapSkippingFailures(logger, "a The Door night") { parseCard(it, sourceUrl) }
     }
 

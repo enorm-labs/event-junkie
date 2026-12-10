@@ -27,4 +27,30 @@ class ClosedEventTest {
             "Privatclub Records Labelnight"
         ).map(::isClosedToPublic).distinct() shouldBe listOf(false)
     }
+
+    @Test
+    fun `names a title that is only a closure notice`() {
+        listOf(
+            "closed",
+            "WE ARE CLOSED",
+            "We're closed!",
+            "closed for Christmas",
+            "Closed for the holidays.",
+            "geschlossen",
+            "Heute geschlossen!"
+        ).map(::isClosureNotice).distinct() shouldBe listOf(true)
+    }
+
+    @Test
+    fun `keeps a title that only contains the word`() {
+        listOf(
+            null,
+            "",
+            "Closed Captions",
+            "Die Tür bleibt geschlossen – Live",
+            "Closed for Christmas – DJ Lobotomy",
+            "Geschlossene Gesellschaft",
+            "We Are Closed Tour 2027 – Live in Berlin"
+        ).map(::isClosureNotice).distinct() shouldBe listOf(false)
+    }
 }
