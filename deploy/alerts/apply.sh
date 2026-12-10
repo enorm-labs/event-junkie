@@ -8,15 +8,16 @@
 # restores these after a node rebuild unless this is run. CLUSTER_BOOTSTRAP.md is
 # what has to remember.
 #
-# It reaches the cluster over the WireGuard tunnel via the node, like the rest of
-# docs/ops/CLUSTER_ACCESS.md. There is no ingress route to OpenObserve.
+# It reaches OpenObserve through the forward `scripts/ej.sh up` holds (5080 staging, 25080 production),
+# or starts one through the kube context when none answers (`scripts/o2-forward.sh`). The Python
+# helpers run here, against that port. Nothing goes to the node and no mode opens SSH (#6265).
 #
-#   ./apply.sh                # create or update each rule in alerts.json that differs, on staging
-#   ./apply.sh --check        # evaluate each rule's query, change nothing
-#   ./apply.sh --diff         # compare the cluster's rules to alerts.json, change nothing
-#   EJ_NODE=ops@10.10.0.1 ./apply.sh   # any of the three, against production
+# Usage:
+#   ./apply.sh [--env staging|production]             # create or update each rule in alerts.json that differs
+#   ./apply.sh [--env staging|production] --check     # evaluate each rule's query, change nothing
+#   ./apply.sh [--env staging|production] --diff      # compare the cluster's rules to alerts.json, change nothing
 #
-# `--check` is the one to run after editing `gen_alerts.py`, and it answers a
+# `--env` defaults to staging. `--check` is the one to run after editing `gen_alerts.py`, and it answers a
 # question the UI does not: whether the query returns anything at all. A rule
 # whose PromQL matches no series never fires and looks exactly like health.
 #
@@ -27,37 +28,40 @@
 # (#702). Run it after a deploy, and whenever an alert's behaviour surprises you.
 set -euo pipefail
 
-readonly NODE="${EJ_NODE:-ops@10.10.1.1}"
-readonly SSH_KEY="${EJ_SSH_KEY:-$HOME/.ssh/id_ed25519_hetzner}"
-readonly ORG="${EJ_O2_ORG:-default}"
-
-# **Which cluster this writes to is `EJ_NODE` and nothing else** (#880). Both environments run an
-# OpenObserve now, the rules are one file applied to each, and the default is staging — so a
-# production run that forgets the variable succeeds against staging and says nothing. The context is
-# derived here only to print an accurate hint at the end; the tunnel address is what selects.
-case "$NODE" in
-    *10.10.0.1*) readonly CONTEXT="event-junkie-production" ;;
-    *) readonly CONTEXT="event-junkie-staging" ;;
+case "${1:-}" in
+    -h | --help)
+        awk '/^# Usage:/ { p = 1 } p && !/^#./ { exit } p { sub(/^# ?/, ""); print }' "$0"
+        exit 0
+        ;;
 esac
 
-# The same answer without the `event-junkie-` prefix, for the template's `environment`
-# field (#928). OpenObserve has no substitution for it, so it is baked into the body at
-# apply time — and it is the only field in a firing that says which cluster is broken.
-readonly ENVIRONMENT="${CONTEXT#event-junkie-}"
+# `EJ_NODE` selected the cluster before #6265. A caller that still sets it may mean production, and
+# the default here is staging: refuse rather than write to the wrong cluster (#880).
+if [ -n "${EJ_NODE:-}" ]; then
+    echo "apply.sh: EJ_NODE no longer selects the cluster; unset it and pass --env staging or --env production" >&2
+    exit 2
+fi
 
-cd "$(dirname "$0")"
+readonly ORG="${EJ_O2_ORG:-default}"
 
+environment=staging
 check_only=false
 diff_only=false
-for arg in "$@"; do
-    case "$arg" in
+while [ $# -gt 0 ]; do
+    case "$1" in
         --check) check_only=true ;;
         --diff) diff_only=true ;;
+        --env)
+            environment="${2:-}"
+            shift
+            ;;
+        --env=*) environment="${1#--env=}" ;;
         *)
-            echo "unknown argument: $arg" >&2
+            echo "unknown argument: $1" >&2
             exit 2
             ;;
     esac
+    shift
 done
 
 if $check_only && $diff_only; then
@@ -65,60 +69,57 @@ if $check_only && $diff_only; then
     exit 2
 fi
 
+cd "$(dirname "$0")"
+# shellcheck source=scripts/o2-forward.sh
+source ../../scripts/o2-forward.sh
+o2_port "$environment" >/dev/null || {
+    echo "apply.sh: --env takes staging or production, got '$environment'" >&2
+    exit 2
+}
+
+WORK="$(mktemp -d)"
+trap 'rm -rf "$WORK"; o2_forward_stop' EXIT
+
 # Generated, never hand-edited — the same rule the dashboards keep. Regenerating
 # here means `--check` can never validate a file that differs from the generator.
 python3 gen_alerts.py >alerts.json
 echo "rules: $(python3 -c 'import json;print(len(json.load(open("alerts.json"))))') (from gen_alerts.py)"
-echo "cluster: $CONTEXT ($NODE)"
 
-ssh_node() { ssh -o ConnectTimeout=10 -o BatchMode=yes -i "$SSH_KEY" "$NODE" "$@"; }
-
-ssh_node 'cat > /tmp/ej-alerts.json' <alerts.json
+o2_forward "$environment"
+echo "cluster: $O2_CONTEXT ($O2_BASE)"
 
 # The credentials live in the flux-system copy of the Secret, NOT the observability
-# one — the observability copy holds only the four keys the chart itself reads.
-# Reaching for the wrong one produces a flat 401 that reads like a wrong password.
-# `alert_objects.py` goes with it: both scripts import the template and destination
-# from there, because two copies of the same expected object is the bug this whole
-# check exists to catch. Plain name, not the `ej-` prefix the other files use — it
-# has to be importable, and a module name cannot carry a dash.
+# one. This header is the exact value the `record-only` destination stores, so
+# `--diff` compares like with like. Reaching for the wrong copy produces a flat 401
+# that reads like a wrong password. Read into a variable, never printed or written.
+AUTH="$(kubectl --context "$O2_CONTEXT" -n flux-system get secret openobserve-credentials \
+    -o jsonpath='{.data.O2_BASIC_AUTH_HEADER}' | base64 -d)" || AUTH=""
+if [ -z "$AUTH" ]; then
+    echo "apply.sh: could not read flux-system/openobserve-credentials through $O2_CONTEXT" >&2
+    exit 1
+fi
+
+# `alert_objects.py` holds the template and destination both scripts import, because two
+# copies of the same expected object is the bug this whole check exists to catch.
 if $diff_only; then
-    ssh_node 'cat > /tmp/alert_objects.py' <alert_objects.py
-    ssh_node 'cat > /tmp/ej-diff-alerts.py' <diff_alerts.py
-    ssh_node "
-        AUTH=\$(sudo k3s kubectl -n flux-system get secret openobserve-credentials -o jsonpath='{.data.O2_BASIC_AUTH_HEADER}' | base64 -d)
-        SVC=\$(sudo k3s kubectl -n observability get svc openobserve-openobserve-standalone -o jsonpath='{.spec.clusterIP}')
-        python3 /tmp/ej-diff-alerts.py \"\$AUTH\" \"\$SVC\" '$ORG' /tmp/ej-alerts.json '$ENVIRONMENT'
-    "
-    exit $?
+    python3 diff_alerts.py "$AUTH" "$O2_BASE" "$ORG" alerts.json "$environment"
+    exit 0
 fi
 
 if $check_only; then
-    ssh_node 'cat > /tmp/ej-check-alerts.py' <check_alerts.py
-    python3 gen_alerts.py --failure-only | ssh_node 'cat > /tmp/ej-failure-only.txt'
-    ssh_node "
-        AUTH=\$(sudo k3s kubectl -n flux-system get secret openobserve-credentials -o jsonpath='{.data.O2_BASIC_AUTH_HEADER}' | base64 -d)
-        SVC=\$(sudo k3s kubectl -n observability get svc openobserve-openobserve-standalone -o jsonpath='{.spec.clusterIP}')
-        python3 /tmp/ej-check-alerts.py \"\$AUTH\" \"\$SVC\" /tmp/ej-alerts.json /tmp/ej-failure-only.txt
-    "
-    exit $?
+    python3 gen_alerts.py --failure-only >"$WORK/failure-only.txt"
+    python3 check_alerts.py "$AUTH" "$O2_BASE" alerts.json "$WORK/failure-only.txt"
+    exit 0
 fi
 
-# `diff_alerts.py` goes too, under its importable name: the apply reuses its comparison to skip
-# a rule that already matches, because a PUT restarts the rule's silence window (#3445).
-ssh_node 'cat > /tmp/alert_objects.py' <alert_objects.py
-ssh_node 'cat > /tmp/diff_alerts.py' <diff_alerts.py
-ssh_node 'cat > /tmp/ej-apply-alerts.py' <apply_alerts.py
-ssh_node "
-    AUTH=\$(sudo k3s kubectl -n flux-system get secret openobserve-credentials -o jsonpath='{.data.O2_BASIC_AUTH_HEADER}' | base64 -d)
-    SVC=\$(sudo k3s kubectl -n observability get svc openobserve-openobserve-standalone -o jsonpath='{.spec.clusterIP}')
-    python3 /tmp/ej-apply-alerts.py \"\$AUTH\" \"\$SVC\" '$ORG' /tmp/ej-alerts.json '$ENVIRONMENT'
-"
+# The apply reuses `diff_alerts.py`'s comparison to skip a rule that already matches,
+# because a PUT restarts the rule's silence window (#3445).
+python3 apply_alerts.py "$AUTH" "$O2_BASE" "$ORG" alerts.json "$environment"
 
 cat <<EOF
 
-Each firing mails alerts@event-junkie.de and lands as a row in the \`alert_history\` stream:
-  kubectl --context $CONTEXT -n observability port-forward svc/openobserve-openobserve-standalone 5080:5080
-  http://localhost:5080/web/alerts        — the rules
-  http://localhost:5080/web/logs          — stream \`alert_history\`, one row per firing
+Each firing mails alerts@event-junkie.de and lands as a row in the \`alert_history\` stream.
+With \`scripts/ej.sh up $environment\` running:
+  $O2_BASE/web/alerts        — the rules
+  $O2_BASE/web/logs          — stream \`alert_history\`, one row per firing
 EOF

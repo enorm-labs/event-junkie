@@ -103,7 +103,7 @@ EOF
 cat >"$BIN/alerts-apply" <<'EOF'
 #!/usr/bin/env bash
 record alerts-apply "$@"
-[ "$#" -gt 0 ] || exit "${FAKE_ALERTS_EXIT:-0}"
+[ "${3:-}" = --check ] || exit "${FAKE_ALERTS_EXIT:-0}"
 EOF
 for tool in curl wg-quick cluster-access dashboards-apply; do
     printf '#!/usr/bin/env bash\nrecord %s "$@"\n' "$tool" >"$BIN/$tool"

@@ -12,9 +12,9 @@ firings of a rule the repository had already replaced.
 statement about the file, not about the deployment. Throughout those 26 hours it
 would have said `ej-site-down ok`, because the query in the file was fine.
 
-    python3 diff_alerts.py "$AUTH" "$SVC" default /tmp/ej-alerts.json
+    python3 diff_alerts.py "$AUTH" http://127.0.0.1:5080 default alerts.json staging
 
-Invoked by `apply.sh --diff`; runs on the node, because OpenObserve has no
+Invoked by `apply.sh --diff`, against the `ej.sh` forward: OpenObserve has no
 ingress route.
 
 ## Why this compares a SUBSET rather than the whole object
@@ -88,16 +88,16 @@ from alert_objects import (
 # Tolerant of being imported with no arguments, so the comparison functions can be
 # exercised without a cluster — which is how the "a header value is never printed"
 # property is tested rather than asserted.
-auth, svc, org = (sys.argv + ["", "", ""])[1:4]
-path = sys.argv[4] if len(sys.argv) > 4 else "/tmp/ej-alerts.json"
+auth, server, org = (sys.argv + ["", "", ""])[1:4]
+path = sys.argv[4] if len(sys.argv) > 4 else "alerts.json"
 # Must match what `apply_alerts.py` pushed, or the template reports as drifted on
 # whichever cluster it was not generated for — a false positive in the one check
 # that exists to find real drift (#928).
 environment = sys.argv[5] if len(sys.argv) > 5 else "staging"
 
-BASE = "http://%s:5080/api/v2/%s/alerts" % (svc, org)
+BASE = "%s/api/v2/%s/alerts" % (server, org)
 # The template and destination endpoints are v1: there is no v2 for them.
-V1 = "http://%s:5080/api/%s/alerts" % (svc, org)
+V1 = "%s/api/%s/alerts" % (server, org)
 
 # Anything under this key is a header value, and header values are credentials
 # until proven otherwise. Compared by fingerprint, never printed.
@@ -195,7 +195,7 @@ def recipient_missing():
     **The listing carries every account's API token**, so only the `email` field is
     read and nothing from the response is ever printed.
     """
-    listing = get("http://%s:5080/api/%s/service_accounts" % (svc, org))
+    listing = get("%s/api/%s/service_accounts" % (server, org))
     rows = listing.get("data", []) if isinstance(listing, dict) else []
     return not any(isinstance(row, dict) and row.get("email") == ALERT_RECIPIENT for row in rows)
 

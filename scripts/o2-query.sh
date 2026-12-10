@@ -10,9 +10,9 @@
 #   scripts/o2-query.sh <staging|production> sql '<SQL>' [--hours N]     # one search; prints the hits
 #   scripts/o2-query.sh <staging|production> promql '<expr>' [--hours N] [--step S]
 #
-# Needs the WireGuard tunnel up and a kubeconfig context named event-junkie-<environment>. Reuses the
-# forward `scripts/ej.sh up` starts (5080 staging, 25080 production); starts its own on that port when
-# none answers, and stops it on exit. Reads only. The root credential comes from the
+# Needs the WireGuard tunnel up and a kubeconfig context named event-junkie-<environment>. Reaches
+# OpenObserve through o2-forward.sh: the forward `scripts/ej.sh up` starts, or one of its own that it
+# stops on exit. Reads only. The root credential comes from the
 # observability/openobserve-credentials Secret into a variable and is never printed or written.
 #
 # --hours defaults to 24. The window ends now. `sweep` groups what a person reads first: ERROR and
@@ -45,11 +45,9 @@ die() {
 ENVIRONMENT="$1"
 VERB="$2"
 shift 2
-case "$ENVIRONMENT" in
-    staging) PORT=5080 ;;
-    production) PORT=25080 ;;
-    *) die "unknown environment '$ENVIRONMENT'" ;;
-esac
+# shellcheck source=scripts/o2-forward.sh
+source "$(dirname "${BASH_SOURCE[0]}")/o2-forward.sh"
+o2_port "$ENVIRONMENT" >/dev/null || die "unknown environment '$ENVIRONMENT'"
 
 QUERY=
 case "$VERB" in
@@ -81,19 +79,11 @@ done
 [[ "$HOURS" =~ ^[0-9]+$ ]] || die "--hours needs a whole number"
 [[ "$STEP" =~ ^[0-9]+$ ]] || die "--step needs a whole number of seconds"
 
-CONTEXT="event-junkie-${ENVIRONMENT}"
-BASE="http://127.0.0.1:${PORT}"
-
 WORK=$(mktemp -d)
-trap 'rm -rf "$WORK"; [ -z "${FORWARD:-}" ] || kill "$FORWARD" 2>/dev/null || true' EXIT
-if ! curl -s -o /dev/null --max-time 3 "$BASE/healthz"; then
-    kubectl --context "$CONTEXT" -n observability port-forward svc/openobserve-openobserve-standalone "${PORT}:5080" >/dev/null 2>&1 &
-    FORWARD=$!
-    for _ in 1 2 3 4 5 6 7 8 9 10; do
-        curl -s -o /dev/null --max-time 2 "$BASE/healthz" && break
-        sleep 1
-    done
-fi
+trap 'rm -rf "$WORK"; o2_forward_stop' EXIT
+o2_forward "$ENVIRONMENT"
+CONTEXT="$O2_CONTEXT"
+BASE="$O2_BASE"
 
 secret() {
     kubectl --context "$CONTEXT" -n observability get secret openobserve-credentials -o "jsonpath={.data.$1}" | base64 -d

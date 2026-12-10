@@ -27,8 +27,8 @@
 # three scripts it calls, and EJ_SETTLE_SECONDS (60) and EJ_POLL_SECONDS (3) the waits, for
 # rotate-o2-root-test.sh.
 #
-# Requires: the WireGuard tunnel, kubectl, jq, curl, openssl, base64, security (macOS), and ssh and
-# python3 for apply.sh.
+# Requires: the WireGuard tunnel, kubectl, jq, curl, openssl, base64, security (macOS), and python3
+# for apply.sh.
 
 set -euo pipefail
 
@@ -46,8 +46,8 @@ die() {
 
 ENV="${1:-}"
 case "$ENV" in
-    staging) PORT=5080 NODE=ops@10.10.1.1 ;;
-    production) PORT=25080 NODE=ops@10.10.0.1 ;;
+    staging) PORT=5080 ;;
+    production) PORT=25080 ;;
     *) die "expected staging or production, got '${ENV}'" ;;
 esac
 DRY_RUN=""
@@ -58,7 +58,7 @@ case "${2:-}" in
 esac
 [ $# -le 2 ] || die "too many arguments"
 
-for tool in kubectl jq curl openssl base64 security ssh python3; do
+for tool in kubectl jq curl openssl base64 security python3; do
     command -v "$tool" >/dev/null || die "needs $tool"
 done
 
@@ -94,12 +94,12 @@ cleanup() {
             echo "  export EJ_KUBE_CONTEXT=$CTX EJ_ONLY_SECRETS='$ONLY'" >&2
             echo "  scripts/cluster-secrets.sh $ENV && scripts/cluster-secrets.sh $ENV --check" >&2
             echo "  kubectl --context $CTX -n observability rollout restart statefulset/openobserve-openobserve-standalone" >&2
-            echo "  EJ_NODE=$NODE deploy/alerts/apply.sh && EJ_NODE=$NODE deploy/alerts/apply.sh --diff" >&2
+            echo "  deploy/alerts/apply.sh --env $ENV && deploy/alerts/apply.sh --env $ENV --diff" >&2
             ;;
         restarted)
             echo "rotate-o2-root: the rotation is through; a check after it failed. SECRETS.md § Rotating has the checks." >&2
             echo "rotate-o2-root: the record-only alert destination can still hold the old password. Finish with:" >&2
-            echo "  EJ_NODE=$NODE deploy/alerts/apply.sh && EJ_NODE=$NODE deploy/alerts/apply.sh --diff" >&2
+            echo "  deploy/alerts/apply.sh --env $ENV && deploy/alerts/apply.sh --env $ENV --diff" >&2
             ;;
     esac
 }
@@ -217,11 +217,11 @@ rows="$("$O2_QUERY" "$ENV" sql "SELECT count(*) AS n FROM \"default\" WHERE _tim
 echo "rotate-o2-root: no Unauthorized in the collector logs, $rows row(s) since the restart"
 
 # --diff fails on any drift, so only the record-only line decides. It prints header values as hashes.
-EJ_NODE="$NODE" "$ALERTS_APPLY" >/dev/null
-drift="$(EJ_NODE="$NODE" "$ALERTS_APPLY" --diff 2>&1)" || true
+"$ALERTS_APPLY" --env "$ENV" >/dev/null
+drift="$("$ALERTS_APPLY" --env "$ENV" --diff 2>&1)" || true
 if ! grep -qE '^record-only \(destination\) +in sync$' <<<"$drift"; then
     printf '%s\n' "$drift" >&2
-    die "deploy/alerts/apply.sh --diff does not report record-only in sync on $NODE"
+    die "deploy/alerts/apply.sh --diff does not report record-only in sync on $ENV"
 fi
 STAGE=""
 echo "rotate-o2-root: the alerts are re-applied, and record-only is in sync"

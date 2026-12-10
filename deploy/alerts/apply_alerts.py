@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Push the alert recipient, templates, destinations and rules into OpenObserve.
 
-Runs on the node (see apply.sh). Idempotent: every object is matched by name, and
+Run by apply.sh, through the `ej.sh` forward. Idempotent: every object is matched by name, and
 an existing one is updated in place rather than duplicated — the same property
 `../dashboards/import_dashboard.py` has, and for the same reason. Re-running this
 after editing `gen_alerts.py` is the normal workflow.
 
-    python3 apply_alerts.py "$AUTH" "$SVC" default /tmp/ej-alerts.json
+    python3 apply_alerts.py "$AUTH" http://127.0.0.1:5080 default alerts.json staging
 
 ## What it creates, in dependency order
 
@@ -59,11 +59,11 @@ from diff_alerts import differences
 
 # Tolerant of being imported with no arguments, like `diff_alerts.py`, so
 # `test_apply_alerts.py` can stub `call()` and run the rule loop without a cluster.
-auth, svc, org, path = (sys.argv + ["", "", "", ""])[1:5]
+auth, server, org, path = (sys.argv + ["", "", "", ""])[1:5]
 # The cluster this is being applied to, for the template's `environment` field (#928).
-# `apply.sh` derives it from `EJ_NODE`; the default keeps a hand-run against staging working.
+# `apply.sh` passes its `--env`; the default keeps a hand-run against staging working.
 environment = sys.argv[5] if len(sys.argv) > 5 else "staging"
-base = "http://%s:5080/api/%s" % (svc, org)
+base = "%s/api/%s" % (server, org)
 
 
 def call(method, url, payload=None):
@@ -108,7 +108,7 @@ def ensure_recipient():
 
 
 def existing_alerts():
-    code, body = call("GET", "http://%s:5080/api/v2/%s/alerts" % (svc, org))
+    code, body = call("GET", "%s/api/v2/%s/alerts" % (server, org))
     if code != 200:
         return {}
     try:
@@ -123,7 +123,7 @@ def existing_alerts():
 
 def stored_alert(alert_id):
     """An existing alert as the server holds it, or None if it cannot be read."""
-    code, body = call("GET", "http://%s:5080/api/v2/%s/alerts/%s" % (svc, org, alert_id))
+    code, body = call("GET", "%s/api/v2/%s/alerts/%s" % (server, org, alert_id))
     if code != 200:
         return None
     try:
@@ -162,17 +162,17 @@ def apply_rules(alerts):
                 alert.get("stream_type"),
                 alert.get("stream_name"),
             ):
-                call("DELETE", "http://%s:5080/api/v2/%s/alerts/%s" % (svc, org, known[name]))
-                code, body = call("POST", "http://%s:5080/api/v2/%s/alerts" % (svc, org), alert)
+                call("DELETE", "%s/api/v2/%s/alerts/%s" % (server, org, known[name]))
+                code, body = call("POST", "%s/api/v2/%s/alerts" % (server, org), alert)
                 verb = "recreated"
             elif stored is not None and not differences(alert, stored):
                 print("%-30s unchanged" % name)
                 continue
             else:
-                code, body = call("PUT", "http://%s:5080/api/v2/%s/alerts/%s" % (svc, org, known[name]), alert)
+                code, body = call("PUT", "%s/api/v2/%s/alerts/%s" % (server, org, known[name]), alert)
                 verb = "updated"
         else:
-            code, body = call("POST", "http://%s:5080/api/v2/%s/alerts" % (svc, org), alert)
+            code, body = call("POST", "%s/api/v2/%s/alerts" % (server, org), alert)
             verb = "created"
         ok = 200 <= code < 300
         if missing_stream(code, body):

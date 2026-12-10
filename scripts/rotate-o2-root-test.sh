@@ -143,8 +143,8 @@ EOF
 # FAKE_DRIFT=1 leaves record-only on the old password, as before #5425. Another rule's drift must not matter.
 cat >"$BIN/alerts-apply" <<'EOF'
 #!/usr/bin/env bash
-echo "$EJ_NODE${*:+ $*}" >>"$FAKE/alerts.log"
-[ "${1:-}" = --diff ] || exit 0
+echo "${EJ_NODE:-}$*" >>"$FAKE/alerts.log"
+[ "${3:-}" = --diff ] || exit 0
 if [ -n "${FAKE_DRIFT:-}" ]; then
     printf '%-30s DIFFERS     1 field\n    headers.Authorization\n' "record-only (destination)"
 else
@@ -237,8 +237,8 @@ grep -q 'delete pod' "$FAKE/kubectl.log" && fail "rotate: deleted a collector po
 expect_out "rotate" "both collectors kept running"
 grep -q -- '--context event-junkie-staging ' "$FAKE/kubectl.log" || fail "rotate: wrong context"
 expect_out "rotate" "7 row(s) since the restart"
-[ "$(cat "$FAKE/alerts.log")" = "ops@10.10.1.1
-ops@10.10.1.1 --diff" ] || fail "rotate: apply.sh ran as: $(cat "$FAKE/alerts.log")"
+[ "$(cat "$FAKE/alerts.log")" = "--env staging
+--env staging --diff" ] || fail "rotate: apply.sh ran as: $(cat "$FAKE/alerts.log")"
 expect_out "rotate" "record-only is in sync"
 
 # 6. A stop after the Keychain write names the commands that finish it.
@@ -246,14 +246,14 @@ reset
 FAKE_CS_FAIL=1 run "cluster-secrets fails" 1 staging
 expect_out "cluster-secrets fails" "OpenObserve and the Keychain hold the new password"
 expect_out "cluster-secrets fails" "scripts/cluster-secrets.sh staging && scripts/cluster-secrets.sh staging --check"
-expect_out "cluster-secrets fails" "EJ_NODE=ops@10.10.1.1 deploy/alerts/apply.sh && EJ_NODE=ops@10.10.1.1 deploy/alerts/apply.sh --diff"
+expect_out "cluster-secrets fails" "deploy/alerts/apply.sh --env staging && deploy/alerts/apply.sh --env staging --diff"
 [ "$(kc $ITEM)" = "$(cat "$FAKE/o2-password")" ] || fail "cluster-secrets fails: the Keychain lost the new password"
 
 # 7. The checks after the restart: a replaced collector, Unauthorized lines, and no rows.
 reset
 FAKE_REPLACED=1 run "collector replaced" 1 staging
 expect_out "collector replaced" "not the same pods"
-expect_out "collector replaced" "EJ_NODE=ops@10.10.1.1 deploy/alerts/apply.sh --diff"
+expect_out "collector replaced" "deploy/alerts/apply.sh --env staging --diff"
 reset
 FAKE_REFUSED=1 run "refused after" 1 staging
 expect_out "refused after" "Unauthorized line(s)"
@@ -263,13 +263,13 @@ expect_out "no rows" "no rows in"
 reset
 FAKE_ROWS='refused' run "query refused" 1 staging
 expect_out "query refused" "gave no row count"
-expect_out "query refused" "EJ_NODE=ops@10.10.1.1 deploy/alerts/apply.sh --diff"
+expect_out "query refused" "deploy/alerts/apply.sh --env staging --diff"
 
 # 8. apply.sh leaves the alert destination on the old password: stop, and name the commands.
 reset
 FAKE_DRIFT=1 run "destination drifted" 1 staging
-expect_out "destination drifted" "does not report record-only in sync on ops@10.10.1.1"
-expect_out "destination drifted" "EJ_NODE=ops@10.10.1.1 deploy/alerts/apply.sh --diff"
+expect_out "destination drifted" "does not report record-only in sync on staging"
+expect_out "destination drifted" "deploy/alerts/apply.sh --env staging --diff"
 
 # 9. Arguments.
 run "no env" 1

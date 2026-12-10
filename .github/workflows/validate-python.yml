@@ -23,6 +23,9 @@ on:
       - 'events-frontend/Dockerfile'
       # test_festival_match.py reads the saved programme page.
       - 'scripts/festival-match-fixture.html'
+      # test_apply_alerts.py runs apply.sh, which sources o2-forward.sh.
+      - 'deploy/alerts/apply.sh'
+      - 'scripts/o2-forward.sh'
       - 'events-importer/src/test/resources/scraper/**'
       - 'events-*/src/**.kt'
   pull_request:
@@ -42,6 +45,9 @@ on:
       - 'events-frontend/Dockerfile'
       # test_festival_match.py reads the saved programme page.
       - 'scripts/festival-match-fixture.html'
+      # test_apply_alerts.py runs apply.sh, which sources o2-forward.sh.
+      - 'deploy/alerts/apply.sh'
+      - 'scripts/o2-forward.sh'
       - 'events-importer/src/test/resources/scraper/**'
       - 'events-*/src/**.kt'
   workflow_dispatch:

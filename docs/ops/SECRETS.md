@@ -767,12 +767,12 @@ finish the job. At the end it prints the line that copies the password to the pa
     scripts/o2-query.sh "$ENV" sql 'SELECT count(*) AS n, max(_timestamp) AS last FROM "default"' --hours 1
     ```
 
-6. Apply the alerts again. The `record-only` destination stores the root header, and the restart does not change it. `EJ_NODE` selects the cluster:
-   `ops@10.10.1.1` for staging, `ops@10.10.0.1` for production. The `--diff` line for `record-only (destination)` must say `in sync`:
+6. Apply the alerts again. The `record-only` destination stores the root header, and the restart does not change it. `--env` selects the cluster.
+   The `--diff` line for `record-only (destination)` must say `in sync`:
 
     ```sh
-    EJ_NODE=ops@10.10.1.1 deploy/alerts/apply.sh
-    EJ_NODE=ops@10.10.1.1 deploy/alerts/apply.sh --diff
+    deploy/alerts/apply.sh --env "$ENV"
+    deploy/alerts/apply.sh --env "$ENV" --diff
     ```
 
 7. Copy the password to the password manager from the Keychain, not from the shell history:

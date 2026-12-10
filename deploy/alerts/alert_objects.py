@@ -6,7 +6,7 @@
 been fixing all week** (#702, #704): a definition that is edited in one place and
 silently not in the other. So the payloads live here and both scripts import them.
 
-Copied to the node next to whichever script needs it — see `apply.sh`.
+`apply.sh` runs both locally, from this directory.
 """
 
 import json
