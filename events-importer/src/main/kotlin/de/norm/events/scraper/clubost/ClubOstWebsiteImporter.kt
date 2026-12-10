@@ -44,5 +44,6 @@ val CLUB_OST_LIMITATIONS =
         ),
         AcceptedLimitation(LimitedAspect.DOORS_TIME, "the programme data has a start and an end per night and no doors time", verified = "2026-11-25"),
         AcceptedLimitation(LimitedAspect.PROMOTERS, "the venue presents every night itself", verified = "2026-11-25"),
+        AcceptedLimitation(LimitedAspect.ARTISTS, "a night booked months ahead names no act until its line-up is announced", verified = "2026-12-10"),
         houseGenre = "Techno"
     )

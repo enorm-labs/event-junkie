@@ -59,6 +59,7 @@ val HUMBOLDTHAIN_LIMITATIONS =
             verified = "2026-11-25"
         ),
         AcceptedLimitation(LimitedAspect.PROMOTERS, "the collective of a night is named only in its title", verified = "2026-10-13"),
+        AcceptedLimitation(LimitedAspect.TICKET_URL, "most nights link no ticket shop, and entry is paid at the door", verified = "2026-12-10"),
         houseGenre = "Techno, House",
         // A `CONCERT:` night plays hip hop or jazz as often as techno (event 14743), so only a club night takes it.
         houseGenreTypes = setOf(EventType.PARTY)

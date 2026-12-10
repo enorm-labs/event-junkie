@@ -47,5 +47,10 @@ val WALDBUEHNE_LIMITATIONS =
             verified = "2026-11-02"
         ),
         AcceptedLimitation(LimitedAspect.PRICE, "a date not yet on sale or sold out has a JSON-LD offer with no price", verified = "2026-11-02"),
-        AcceptedLimitation(LimitedAspect.GENRE, "the JSON-LD and the event pages carry no genre field", verified = "2026-11-02")
+        AcceptedLimitation(LimitedAspect.GENRE, "the JSON-LD and the event pages carry no genre field", verified = "2026-11-02"),
+        AcceptedLimitation(
+            LimitedAspect.EVENT_TYPE,
+            "the programme files every date as a MusicEvent and names no kind, so every date is typed as a concert",
+            verified = "2026-12-10"
+        )
     )

@@ -53,5 +53,6 @@ val DER_WEISSE_HASE_LIMITATIONS =
         AcceptedLimitation(LimitedAspect.PER_EVENT_PAGE, "the club sells through Resident Advisor and the listing links off-site", verified = "2026-08-25"),
         AcceptedLimitation(LimitedAspect.CANCELLATION, "a cancelled night is taken off the page rather than labelled", verified = "2026-09-30"),
         AcceptedLimitation(LimitedAspect.PROMOTERS, "the venue presents every night itself", verified = "2026-10-13"),
+        AcceptedLimitation(LimitedAspect.TICKET_URL, "a night whose Resident Advisor page is not up yet links a bare `#`", verified = "2026-12-10"),
         houseGenre = "Techno"
     )

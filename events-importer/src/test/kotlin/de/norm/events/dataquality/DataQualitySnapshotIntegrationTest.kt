@@ -162,7 +162,7 @@ class DataQualitySnapshotIntegrationTest : BaseControllerTest() {
         databaseClient
             .sql(
                 "INSERT INTO events.event_source (venue_id, name, slug, url, source_type) " +
-                    "VALUES ($venueId, 'alpha', 'alpha', 'https://a.example', 'CASSIOPEIA')"
+                    "VALUES ($venueId, 'alpha', 'alpha', 'https://a.example', 'DRUGSTORE')"
             ).await()
         databaseClient
             .sql(
@@ -204,7 +204,7 @@ class DataQualitySnapshotIntegrationTest : BaseControllerTest() {
                 .value() shouldBe 1.0
         }
 
-    /** CASSIOPEIA declares `PRICE` and nothing that excuses a concert without an artist (#5002). */
+    /** DRUGSTORE declares `PRICE` and nothing that excuses a concert without an artist (#5002). */
     @Test
     fun `the unexplained gauge is 0 for a metric the source declares and the count for one it does not`(): Unit =
         runBlocking {
@@ -269,7 +269,7 @@ class DataQualitySnapshotIntegrationTest : BaseControllerTest() {
                 ).await()
             // Three earlier days at 0 % without a genre or a price: the least history that makes a baseline.
             // The gate judges the price on the next 30 days' series, where all ten events fall (#4420).
-            // CASSIOPEIA declares PRICE, so its price share is measured but never a regression (#3195).
+            // DRUGSTORE declares PRICE, so its price share is measured but never a regression (#3195).
             snapshots
                 .saveAll(
                     listOf(QualityIssue.MISSING_GENRE.key, priceUpcoming).flatMap { metric ->
@@ -312,7 +312,7 @@ class DataQualitySnapshotIntegrationTest : BaseControllerTest() {
         runBlocking {
             seedOneImperfectEvent()
             // Three earlier days at 0 %, then today at 100 %: missingGenre regressed, and missingPrice
-            // got worse on a limitation CASSIOPEIA declares (#3195).
+            // got worse on a limitation DRUGSTORE declares (#3195).
             val series = listOf(QualityIssue.MISSING_GENRE.key, priceUpcoming)
             snapshots
                 .saveAll(series.flatMap { metric -> (1L..3L).map { row(it, metric, 0) } + row(0, metric, 10) })

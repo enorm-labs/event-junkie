@@ -45,5 +45,10 @@ val CLASH_LIMITATIONS =
             "the site has no category field; the type is inferred from the title, defaulting to a concert",
             verified = "2026-10-02"
         ),
+        AcceptedLimitation(
+            LimitedAspect.TICKET_URL,
+            "most nights sell at the door only, and only a ticketed show links its Stager shop page",
+            verified = "2026-12-10"
+        ),
         houseGenre = "Punk"
     )

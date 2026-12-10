@@ -60,5 +60,6 @@ val ORWOHAUS_LIMITATIONS =
         AcceptedLimitation(LimitedAspect.GENRE, "the feed files most nights by room or series and names a style on few", verified = "2026-10-19"),
         AcceptedLimitation(LimitedAspect.PROMOTERS, "an outside promoter is named only in the prose", verified = "2026-10-16"),
         AcceptedLimitation(LimitedAspect.SOLD_OUT, "the feed marks no night sold out", verified = "2026-10-16"),
-        AcceptedLimitation(LimitedAspect.CANCELLATION, "the feed marks no night cancelled or moved", verified = "2026-10-16")
+        AcceptedLimitation(LimitedAspect.CANCELLATION, "the feed marks no night cancelled or moved", verified = "2026-10-16"),
+        AcceptedLimitation(LimitedAspect.IMAGE, "the venue attaches a poster to few nights; most event pages carry none", verified = "2026-12-10")
     )

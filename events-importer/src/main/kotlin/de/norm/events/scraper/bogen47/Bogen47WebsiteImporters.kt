@@ -160,6 +160,11 @@ val LARK_LIMITATIONS =
             LimitedAspect.GENRE,
             "the venue leaves its genre fields empty on every event; style appears only in the description",
             verified = "2026-09-30"
+        ),
+        AcceptedLimitation(
+            LimitedAspect.PROMOTERS,
+            "the organiser field is filled only where an outside promoter books the night; the house's own shows leave it empty",
+            verified = "2026-12-10"
         )
     )
 

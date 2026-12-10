@@ -72,5 +72,10 @@ val LABSAAL_LIMITATIONS =
         ),
         AcceptedLimitation(LimitedAspect.PROMOTERS, "an outside organiser is named only in the prose", verified = "2026-10-17"),
         AcceptedLimitation(LimitedAspect.SOLD_OUT, "the feed marks no night sold out", verified = "2026-10-17"),
-        AcceptedLimitation(LimitedAspect.CANCELLATION, "the feed marks no night cancelled or moved", verified = "2026-10-17")
+        AcceptedLimitation(LimitedAspect.CANCELLATION, "the feed marks no night cancelled or moved", verified = "2026-10-17"),
+        AcceptedLimitation(
+            LimitedAspect.TICKET_URL,
+            "most nights link a band's site, a video or nothing; only some name a ticket shop in the text",
+            verified = "2026-12-10"
+        )
     )

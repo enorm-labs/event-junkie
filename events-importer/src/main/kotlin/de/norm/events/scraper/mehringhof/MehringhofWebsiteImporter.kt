@@ -100,5 +100,6 @@ val MEHRINGHOF_LIMITATIONS =
             "a show linking the theatre's own page, not the shop, points at the programme: robots.txt closes it",
             verified = "2026-10-13"
         ),
+        AcceptedLimitation(LimitedAspect.ARTISTS, "an ensemble show is billed by its title, and the cast appears only in the prose", verified = "2026-12-10"),
         houseLanguage = SpokenLanguage.GERMAN
     )

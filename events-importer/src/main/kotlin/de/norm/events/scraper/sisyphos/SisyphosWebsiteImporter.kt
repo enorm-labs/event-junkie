@@ -254,5 +254,10 @@ val SISYPHOS_LIMITATIONS =
         ),
         AcceptedLimitation(LimitedAspect.CANCELLATION, "neither the calendar nor the shop marks a cancelled night", verified = "2026-10-01"),
         AcceptedLimitation(LimitedAspect.PROMOTERS, "the venue presents every night itself", verified = "2026-10-13"),
+        AcceptedLimitation(
+            LimitedAspect.DESCRIPTION,
+            "the calendar announces nights months ahead with an empty text and writes it shortly before the weekend",
+            verified = "2026-12-10"
+        ),
         houseGenre = "Techno, House"
     )

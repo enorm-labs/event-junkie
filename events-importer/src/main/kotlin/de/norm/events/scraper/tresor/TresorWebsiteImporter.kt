@@ -84,5 +84,10 @@ val TRESOR_LIMITATIONS =
             verified = "2026-11-15",
             issue = 5080
         ),
+        AcceptedLimitation(
+            LimitedAspect.DESCRIPTION,
+            "most nights carry only the club's standing guest and ticket policy, with no text of their own",
+            verified = "2026-12-10"
+        ),
         houseGenre = "Techno"
     )

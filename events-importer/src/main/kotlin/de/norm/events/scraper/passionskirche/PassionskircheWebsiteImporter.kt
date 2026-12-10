@@ -71,5 +71,6 @@ val PASSIONSKIRCHE_LIMITATIONS =
         AcceptedLimitation(LimitedAspect.PRICE, "the event pages name a price only rarely, as prose", verified = "2026-10-17"),
         AcceptedLimitation(LimitedAspect.PROMOTERS, "the site credits no promoter", verified = "2026-10-17"),
         AcceptedLimitation(LimitedAspect.SOLD_OUT, "the site states no ticket status", verified = "2026-10-17"),
-        AcceptedLimitation(LimitedAspect.CANCELLATION, "the site has no status field, so a cancelled concert can only disappear", verified = "2026-10-17")
+        AcceptedLimitation(LimitedAspect.CANCELLATION, "the site has no status field, so a cancelled concert can only disappear", verified = "2026-10-17"),
+        AcceptedLimitation(LimitedAspect.EVENT_TYPE, "the site files no category; every event it lists is a concert in the church", verified = "2026-12-10")
     )

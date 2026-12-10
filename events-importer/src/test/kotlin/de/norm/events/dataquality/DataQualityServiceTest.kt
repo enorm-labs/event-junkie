@@ -205,21 +205,21 @@ class DataQualityServiceTest {
         }
 
     /**
-     * CASSIOPEIA declares `PRICE`, so its unpriced events are explained. WUEHLMAEUSE declares the
+     * DRUGSTORE declares `PRICE`, so its unpriced events are explained. WUEHLMAEUSE declares the
      * box-office price alone, which does not excuse an event with no price at all (#5002).
      */
     @Test
     fun `a declared aspect excuses its metric on that source alone`() =
         runTest {
             coEvery { sources.findAll() } returns
-                listOf(source(1L, "alpha"), source(2L, "beta", sourceType = "WUEHLMAEUSE")).asFlow()
+                listOf(source(1L, "alpha", sourceType = "DRUGSTORE"), source(2L, "beta", sourceType = "WUEHLMAEUSE")).asFlow()
             coEvery { repository.aggregatePerSource() } returns
                 listOf(row(1L, total = 10, price = 8, startTime = 2), row(2L, total = 10, price = 3)).asFlow()
 
             val bySource = service.report().perSource.associateBy { it.source }
 
             bySource.getValue("alpha").let {
-                it.limitationAccepted shouldBe listOf(QualityIssue.MISSING_PRICE.key)
+                it.limitationAccepted shouldBe listOf(QualityIssue.MISSING_PROMOTER.key, QualityIssue.MISSING_PRICE.key)
                 it.missingPrice shouldBe 8L
                 it.missingPriceUnexplained shouldBe 0L
                 it.missingPriceUnexplainedPct shouldBe 0.0

@@ -39,5 +39,6 @@ val LIQUIDROM_LIMITATIONS =
         AcceptedLimitation(LimitedAspect.IMAGE, "a Sound Session row has no image", verified = "2026-10-26"),
         AcceptedLimitation(LimitedAspect.ARTISTS, "a special names its show, not its performers", verified = "2026-10-26"),
         AcceptedLimitation(LimitedAspect.SOLD_OUT, "the page marks no night sold out", verified = "2026-10-26"),
-        AcceptedLimitation(LimitedAspect.CANCELLATION, "a cancelled night leaves the page instead of being marked", verified = "2026-10-26")
+        AcceptedLimitation(LimitedAspect.CANCELLATION, "a cancelled night leaves the page instead of being marked", verified = "2026-10-26"),
+        AcceptedLimitation(LimitedAspect.PROMOTERS, "the bath programmes every Sound Session itself", verified = "2026-12-10")
     )

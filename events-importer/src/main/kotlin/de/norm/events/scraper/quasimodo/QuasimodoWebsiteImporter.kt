@@ -64,5 +64,10 @@ val QUASIMODO_LIMITATIONS =
             LimitedAspect.ARTISTS,
             "the theme parties name a decade or a season, and the DJs go unnamed",
             verified = "2026-11-15"
+        ),
+        AcceptedLimitation(
+            LimitedAspect.PROMOTERS,
+            "the club presents most nights itself; only a booked-in show carries a `… präsentiert:` line",
+            verified = "2026-12-10"
         )
     )

@@ -35,5 +35,15 @@ val HOUSE_OF_MUSIC_LIMITATIONS =
         AcceptedLimitation(LimitedAspect.DESCRIPTION, "only the quizzes carry a text", verified = "2026-12-09"),
         AcceptedLimitation(LimitedAspect.GENRE, "the payload carries no category, and the titles name no style", verified = "2026-10-08"),
         AcceptedLimitation(LimitedAspect.PER_EVENT_PAGE, "the venue hides each event's own page", verified = "2026-10-13"),
-        AcceptedLimitation(LimitedAspect.PROMOTERS, "the venue presents every night itself", verified = "2026-10-13")
+        AcceptedLimitation(LimitedAspect.PROMOTERS, "the venue presents every night itself", verified = "2026-10-13"),
+        AcceptedLimitation(
+            LimitedAspect.ARTISTS,
+            "the payload carries no line-up; a quiz bills no act, and a concert is named only by its title",
+            verified = "2026-12-10"
+        ),
+        AcceptedLimitation(
+            LimitedAspect.TICKET_URL,
+            "a quiz takes a free team sign-up on the venue's own site and sells no ticket; entry is paid on the night",
+            verified = "2026-12-10"
+        )
     )

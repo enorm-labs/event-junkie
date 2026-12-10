@@ -73,5 +73,16 @@ val KITKATCLUB_LIMITATIONS =
             issue = 5080
         ),
         AcceptedLimitation(LimitedAspect.TICKET_URL, "a night links tickets only where its notes carry a Resident Advisor URL", verified = "2026-12-01"),
+        AcceptedLimitation(
+            LimitedAspect.ARTISTS,
+            "the calendar lists each weekly series a year ahead with only its title and hours; the line-up is added a few weeks before, " +
+                "and the tango night bills none",
+            verified = "2026-12-10"
+        ),
+        AcceptedLimitation(
+            LimitedAspect.DESCRIPTION,
+            "a night listed ahead carries no notes, motto or dress code until the series fills them in",
+            verified = "2026-12-10"
+        ),
         houseGenre = "Techno, House"
     )
