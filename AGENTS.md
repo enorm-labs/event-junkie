@@ -78,7 +78,8 @@ local `CLAUDE.md` holding just `@AGENTS.md`.
 - **Write a plan to `temp/`** (gitignored), as Markdown, named `temp/<issue>-<slug>.md` or `temp/<topic>.md`. The same for an audit or a draft anyone will read.
   A plan in the tree becomes documentation nobody updates; a plan only in the terminal is gone at the next compaction. Format it by name —
   `scripts/format-markdown.sh temp/<file>.md` — because nothing else reaches `temp/`, and a plan pasted unformatted into an issue is the usual tell.
-  **Delete it when the work lands.**
+  An agreed issue plan also goes on the issue as a `plan` artifact, which is public; [`/start-issue`](.agents/skills/start-issue/SKILL.md) has the commands.
+  **Delete the file when the work lands.**
 - **An agent changes files only in a worktree of its own, never in the main checkout.** Sessions run side by side, and one that switches the main
   checkout's branch carries every uncommitted file onto its own branch. Start with `EnterWorktree` (then `git branch -m <type>/<slug>`) or
   `git worktree add ../event-junkie-<slug> -b <type>/<slug> origin/main`. In the main checkout an agent reads and runs gates, and never switches the

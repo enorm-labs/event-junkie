@@ -78,11 +78,22 @@ Usage: `/start-issue 313`
 
 ## After the plan is approved
 
+- **Attach the agreed plan to the issue as an artifact**, so it outlives the worktree and the session. Format it first, then:
+
+    ```sh
+    gh issue artifact create <n> 'temp/<n>-<slug>.md#Plan' --type plan          # prints the artifact number
+    gh issue artifact edit <n> <artifact-number> --body-file temp/<n>-<slug>.md  # after the plan changes; keeps the edit history
+    ```
+
+    **The repository is public, and so is every artifact.** The rule in [AGENTS.md](../../../AGENTS.md) § Privacy & GDPR applies: name an event by its id and
+    mask a contact (`w***@…`, digits as `#`). `scripts/mask-fixture-contacts.py` reads fixtures only, so check the plan by eye. The
+    [`gh` skill](../gh/references/issue-artifacts.md) has the other subcommands.
+
 - Implement, then [`/verify`](../verify/SKILL.md) — or the relevant subset.
 - For an importer change, [`/importer-smoke`](../importer-smoke/SKILL.md) is the runtime check: seed, import, inspect the rows, diff against a snapshot.
 - Ship with [`/open-pr`](../open-pr/SKILL.md), which puts **`Closes #<n>`** in the PR body.
-- **Delete `temp/<n>-<slug>.md` once the PR merges.** A finished plan is spent, and its decisions now live in the code, the docs or an issue. Keep it while
-  the branch is open, because it is the one record of the reasoning that survives a compaction.
+- **Delete `temp/<n>-<slug>.md` once the PR merges.** The artifact on the closed issue is the record. Update the artifact before you delete the file if the
+  plan changed during the work.
 - Move the board on as you go: `scripts/issue-board.sh status <n> 'In review'` once the PR is open. Merging the PR closes the issue and the board follows,
   via the project's `Item closed` workflow — see [`/open-pr`](../open-pr/SKILL.md) for why that is worth remembering rather than trusting.
 - **Setting a card to `Done` now closes its issue**, because `Auto-close issue` is enabled too. The two workflows are inverses and agree, so either end works
