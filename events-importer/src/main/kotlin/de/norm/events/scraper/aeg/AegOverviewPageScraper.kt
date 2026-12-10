@@ -1,6 +1,7 @@
 package de.norm.events.scraper.aeg
 
 import de.norm.events.scraper.EventSource
+import de.norm.events.scraper.FOUR_DIGIT_CLOCK
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.UNRESOLVED_EVENT_DATE
 import de.norm.events.scraper.attrAt
@@ -25,7 +26,6 @@ import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
 import java.time.LocalDate
 import java.time.LocalTime
-import java.time.format.DateTimeFormatter
 
 /**
  * Pure HTML parser for the `/events/all` listing both Berlin AEG venues render — Uber Arena and
@@ -145,7 +145,7 @@ class AegOverviewPageScraper {
         if (eventDate == null || PERFORMANCE_SEGMENT.containsMatchIn(slug)) {
             slug
         } else {
-            "$slug/$eventDate-${(startTime ?: LocalTime.MIDNIGHT).format(SEGMENT_TIME)}"
+            "$slug/$eventDate-${(startTime ?: LocalTime.MIDNIGHT).format(FOUR_DIGIT_CLOCK)}"
         }
 
     /**
@@ -202,8 +202,6 @@ private const val TITLE_LINK = "h3.event-title a[href], h3.title a[href]"
 
 /** A link's trailing `/YYYY-MM-DD-HHMM` performance segment. */
 private val PERFORMANCE_SEGMENT = Regex("""/\d{4}-\d{2}-\d{2}-\d{4}$""")
-
-private val SEGMENT_TIME: DateTimeFormatter = DateTimeFormatter.ofPattern("HHmm")
 
 /** The trailing `Uhr` the venues append to their start time. */
 private const val CLOCK_SUFFIX = "Uhr"

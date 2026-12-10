@@ -50,6 +50,9 @@ val GERMAN_LONG_DATE: DateTimeFormatter = DateTimeFormatter.ofPattern("d. MMMM y
 /** `October 17, 2026`, as WordPress themes in English print a date. */
 val ENGLISH_LONG_DATE: DateTimeFormatter = DateTimeFormatter.ofPattern("MMMM d, yyyy", Locale.ENGLISH)
 
+/** `17 October 2026`, the English month spelled out after the day. */
+val ENGLISH_DAY_MONTH_YEAR: DateTimeFormatter = DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.ENGLISH)
+
 /** German dotted date format with a four-digit year (d.M.yyyy); accepts single- and double-digit day/month. */
 private val GERMAN_DATE_FORMATTER: DateTimeFormatter = DateTimeFormatter.ofPattern("d.M.yyyy")
 

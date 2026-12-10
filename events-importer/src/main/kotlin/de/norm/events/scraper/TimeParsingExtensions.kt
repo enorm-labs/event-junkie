@@ -60,7 +60,7 @@ fun parseTime(
 }
 
 /** A clock with a one- or two-digit hour, as the 12-hour form prints it (`9:30`, `11:30`). */
-private val H_MM_FORMATTER: DateTimeFormatter = DateTimeFormatter.ofPattern("H:mm")
+val H_MM_FORMATTER: DateTimeFormatter = DateTimeFormatter.ofPattern("H:mm")
 
 private const val HOURS_PER_HALF_DAY = 12L
 

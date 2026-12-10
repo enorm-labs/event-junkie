@@ -1,5 +1,6 @@
 package de.norm.events.account
 
+import de.norm.events.common.required
 import io.r2dbc.spi.Readable
 import kotlinx.coroutines.flow.toList
 import org.springframework.r2dbc.core.DatabaseClient
@@ -180,12 +181,6 @@ data class AccountCounts(
 )
 
 internal const val ACCOUNT_COLUMNS = "id, email, locale, created_at, last_sign_in_at, change_push, reminder_push, can_report, report_cap_exempt"
-
-/** A column the schema declares NOT NULL. A null is a schema change this code has not caught up with. */
-internal fun <T : Any> Readable.required(
-    name: String,
-    type: Class<T>
-): T = requireNotNull(get(name, type)) { "accounts column $name is null" }
 
 internal fun toAccount(row: Readable) =
     Account(

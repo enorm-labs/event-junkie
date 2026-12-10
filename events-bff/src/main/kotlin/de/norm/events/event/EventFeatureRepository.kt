@@ -1,6 +1,7 @@
 package de.norm.events.event
 
 import de.norm.events.EVENTS_SCHEMA
+import de.norm.events.common.required
 import io.r2dbc.spi.Readable
 import kotlinx.coroutines.reactive.awaitSingle
 import org.springframework.r2dbc.core.DatabaseClient
@@ -19,7 +20,7 @@ class EventFeatureRepository(
         databaseClient
             .sql("SELECT feature FROM $EVENTS_SCHEMA.event_feature WHERE event_id = :eventId ORDER BY feature")
             .bind("eventId", eventId)
-            .map { row: Readable -> requireNotNull(row.get("feature", String::class.java)) { "event_feature.feature is NOT NULL" } }
+            .map { row: Readable -> row.required("feature", String::class.java) }
             .all()
             .collectList()
             .awaitSingle()

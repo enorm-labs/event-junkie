@@ -1,6 +1,7 @@
 package de.norm.events.venue
 
 import de.norm.events.EVENTS_SCHEMA
+import de.norm.events.common.required
 import io.swagger.v3.oas.annotations.media.Schema
 import kotlinx.coroutines.flow.toList
 import org.springframework.r2dbc.core.DatabaseClient
@@ -70,9 +71,9 @@ class NearbyStopRepository(
             .bind("maxStraight", maxStraight)
             .map { row, _ ->
                 NearbyStopResponse(
-                    name = requireNotNull(row.get("name", String::class.java)) { "transit_stop.name is NOT NULL" },
-                    lines = requireNotNull(row.get("lines", Array<String>::class.java)) { "transit_stop.lines is NOT NULL" }.toList(),
-                    walkingMetres = walkingMetres(requireNotNull(row.get("metres", Number::class.java)).toDouble())
+                    name = row.required("name", String::class.java),
+                    lines = row.required("lines", Array<String>::class.java).toList(),
+                    walkingMetres = walkingMetres(row.required("metres", Number::class.java).toDouble())
                 )
             }.flow()
             .toList()
