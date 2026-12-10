@@ -317,6 +317,31 @@ class InselApiScraperTest {
     }
 
     @Test
+    fun `types an event by its CMS category, and by its title where the category holds the event's name`() {
+        val json =
+            """
+            {"data":{"allDatoCmsEvent":{"edges":[
+              {"node":{"slug":"a","name":"Fliegende Haie","time":"2026-09-01T20:00:00+02:00","eventType":{"eventType":"Konzert"}}},
+              {"node":{"slug":"b","name":"Abend der Worte","time":"2026-09-02T20:00:00+02:00","eventType":{"eventType":"Lesung"}}},
+              {"node":{"slug":"c","name":"Night Teacher","time":"2026-09-03T20:00:00+02:00","eventType":{"eventType":"Night Teacher"}}},
+              {"node":{"slug":"d","name":"Insel Slam","time":"2026-09-04T20:00:00+02:00","eventType":{"eventType":"Insel Slam"}}},
+              {"node":{"slug":"e","name":"Rock for Cure","time":"2026-09-05T20:00:00+02:00","eventType":{"eventType":"Benefiz-Konzert"}}},
+              {"node":{"slug":"f","name":"Firmen-Event","time":"2026-09-06T20:00:00+02:00","eventType":{"eventType":"Party"}}}
+            ]}}}
+            """.trimIndent()
+        val types = scraper.scrape(json, sourceUrl).shouldNotBeNull().associate { it.title to it.eventType }
+        types shouldBe
+            mapOf(
+                "Fliegende Haie" to "CONCERT",
+                "Abend der Worte" to "READING",
+                "Night Teacher" to "CONCERT",
+                "Insel Slam" to "READING",
+                "Rock for Cure" to "CONCERT",
+                "Firmen-Event" to "OTHER"
+            )
+    }
+
+    @Test
     fun `reads the ticket link by its anchor text, not its host`() {
         // Every shop is a different host; the emoji-wrapped call to action is found the same way.
         val aoxo = events.first { it.title == "AoxoToxoA (CH)" }

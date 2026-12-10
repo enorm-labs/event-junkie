@@ -79,5 +79,10 @@ val ASTRA_LIMITATIONS =
             verified = "2026-10-19"
         ),
         AcceptedLimitation(LimitedAspect.GENRE, "the event page carries no genre field", verified = "2026-10-08"),
-        AcceptedLimitation(LimitedAspect.PRICE, "some nights print no figure and only link the promoter's outside ticket shop", verified = "2026-10-08")
+        AcceptedLimitation(LimitedAspect.PRICE, "some nights print no figure and only link the promoter's outside ticket shop", verified = "2026-10-08"),
+        AcceptedLimitation(
+            LimitedAspect.ARTISTS,
+            "an Unreleased night bills a secret line-up on purpose (`Secret Lineup`), so it has no acts",
+            verified = "2026-12-10"
+        )
     )

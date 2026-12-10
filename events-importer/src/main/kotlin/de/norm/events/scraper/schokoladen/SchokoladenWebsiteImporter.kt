@@ -56,5 +56,10 @@ val SCHOKOLADEN_LIMITATIONS =
             LimitedAspect.PER_EVENT_PAGE,
             "the programme is one paged listing that addresses each night only by a fragment anchor (`#e<yyyymmdd>`)",
             verified = "2026-11-19"
+        ),
+        AcceptedLimitation(
+            LimitedAspect.IMAGE,
+            "a night without a CMS poster has no image; its panel holds only the separator line",
+            verified = "2026-12-10"
         )
     )

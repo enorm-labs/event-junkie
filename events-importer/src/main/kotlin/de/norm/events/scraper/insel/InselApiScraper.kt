@@ -24,6 +24,7 @@ import de.norm.events.scraper.inferConcertVenueType
 import de.norm.events.scraper.isNonArtistName
 import de.norm.events.scraper.labelledClock
 import de.norm.events.scraper.labelledClockPattern
+import de.norm.events.scraper.mapEventType
 import de.norm.events.scraper.parseListing
 import de.norm.events.scraper.parseOffsetToBerlin
 import de.norm.events.scraper.readTreeOrNull
@@ -44,9 +45,9 @@ import java.time.LocalTime
  * Each node carries a `name`, an offset-stamped `time`, a `wholeDay` flag, a `slug` and a DatoCMS
  * `coverImage`. The HTML `description` is on the event's own page (#5849): [InselWebsiteImporter]
  * reads it there and merges it in with [InselEventNode.withPage]. Three properties shape the parsing: the artefact holds the whole archive,
- * so past dates are dropped here; the CMS `eventType` field is not a category (every current
- * event has its own name copied into it), so it is read only for the closed-function marker
- * ([isClosedFunction]); and `time` is the first time of the evening, the doors time where the
+ * so past dates are dropped here; the CMS `eventType` field holds the venue's category (`Konzert`,
+ * `Workshop`) on most events but the event's own name on the rest, so it types the event only when
+ * it is a category word ([resolveEventType]); and `time` is the first time of the evening, the doors time where the
  * description bills both, so `Einlass:` / `Beginn:` win and `time` supplies the start only when
  * neither is written ([parseTimes]).
  *
@@ -270,11 +271,16 @@ class InselApiScraper(
             .filterNot { isNonArtistName(it.name) }
             .distinctBy { it.name.lowercase() }
 
-    /** The event type — `CONCERT` for this concert house, unless the entry is a closed private function. */
+    /** A closed function first, then the CMS category, then the title: a name copied into the category field maps to nothing. */
     private fun resolveEventType(
         title: String,
         cmsType: String?
-    ): String = if (isClosedFunction(title, cmsType)) EventType.OTHER.name else inferConcertVenueType(title)
+    ): String =
+        if (isClosedFunction(title, cmsType)) {
+            EventType.OTHER.name
+        } else {
+            mapEventType(cmsType) ?: inferConcertVenueType(title)
+        }
 
     private companion object {
         /** The DatoCMS GraphQL collection holding the programme. */
@@ -517,7 +523,7 @@ internal data class InselEventNode(
     val wholeDay: Boolean = false,
     /** HTML blurb pasted from the venue's own announcement; the data sheet this parser mines. */
     val description: String? = null,
-    /** Once the venue's category field, now filled with the event's own name; read only for the closed-function marker. */
+    /** The venue's category, such as `Konzert`; on some events the event's own name instead. */
     val eventType: InselEventTypeNode? = null,
     val image: InselImage? = null,
     /** The listing's poster, which replaced `image` there. */

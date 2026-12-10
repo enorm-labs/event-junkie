@@ -171,11 +171,6 @@ val INSEL_LIMITATIONS =
         ),
         AcceptedLimitation(LimitedAspect.CANCELLATION, "a dropped show is removed from the CMS rather than flagged", verified = "2026-08-25"),
         AcceptedLimitation(
-            LimitedAspect.EVENT_TYPE,
-            "the venue publishes no category, so a title that is an event name rather than an act is minted as a concert",
-            verified = "2026-08-25"
-        ),
-        AcceptedLimitation(
             LimitedAspect.ARTISTS,
             "a support act billed without a colon reads as prose, so only a colon or a line-leading support marker is followed",
             verified = "2026-08-25"
