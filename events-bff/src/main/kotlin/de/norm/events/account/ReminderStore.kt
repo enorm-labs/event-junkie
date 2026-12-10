@@ -1,6 +1,7 @@
 package de.norm.events.account
 
 import de.norm.events.EVENTS_SCHEMA
+import de.norm.events.common.required
 import de.norm.events.event.EventRepository
 import de.norm.events.event.EventStatus
 import de.norm.events.event.RelocationRepository

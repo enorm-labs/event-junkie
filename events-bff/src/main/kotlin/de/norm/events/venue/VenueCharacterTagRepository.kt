@@ -1,6 +1,7 @@
 package de.norm.events.venue
 
 import de.norm.events.EVENTS_SCHEMA
+import de.norm.events.common.required
 import io.r2dbc.spi.Readable
 import kotlinx.coroutines.reactive.awaitSingle
 import org.springframework.r2dbc.core.DatabaseClient
@@ -31,9 +32,9 @@ class VenueCharacterTagRepository(
             ).bind("venueIds", venueIds)
             .map { row: Readable ->
                 VenueCharacterTagRow(
-                    venueId = requireNotNull(row.get("venue_id", Long::class.javaObjectType)) { "venue_character_tag.venue_id is NOT NULL" },
-                    tag = requireNotNull(row.get("tag", String::class.java)) { "venue_character_tag.tag is NOT NULL" },
-                    sourceUrl = requireNotNull(row.get("source_url", String::class.java)) { "venue_character_tag.source_url is NOT NULL" }
+                    venueId = row.required("venue_id", Long::class.javaObjectType),
+                    tag = row.required("tag", String::class.java),
+                    sourceUrl = row.required("source_url", String::class.java)
                 )
             }.all()
             .collectList()

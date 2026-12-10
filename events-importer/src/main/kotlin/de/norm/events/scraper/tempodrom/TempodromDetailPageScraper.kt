@@ -4,6 +4,7 @@ import de.norm.events.common.deshout
 import de.norm.events.event.ArtistRole
 import de.norm.events.event.EventStatus
 import de.norm.events.event.EventType
+import de.norm.events.scraper.H_MM_FORMATTER
 import de.norm.events.scraper.PADDED_GERMAN_DATE
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
@@ -11,7 +12,6 @@ import de.norm.events.scraper.disclosurePanel
 import de.norm.events.scraper.isNonArtistName
 import org.jsoup.nodes.Document
 import java.time.LocalTime
-import java.time.format.DateTimeFormatter
 
 /**
  * Pure HTML parser for a Tempodrom `/event/<slug>/` page, read for what the listing's JSON-LD
@@ -77,7 +77,7 @@ class TempodromDetailPageScraper {
                 ?.get("clock")
                 ?.value
                 ?: return event
-        return event.copy(startTime = LocalTime.parse(clock, CLOCK))
+        return event.copy(startTime = LocalTime.parse(clock, H_MM_FORMATTER))
     }
 
     /**
@@ -247,9 +247,6 @@ class TempodromDetailPageScraper {
 
         /** What a tagline features that is no act: "Featuring Special Guests". */
         val NOT_A_FEATURED_ACT = setOf("special guests", "special guest", "guests")
-
-        /** A schedule clock: `18:00`, `9:30`. */
-        val CLOCK: DateTimeFormatter = DateTimeFormatter.ofPattern("H:mm")
 
         /**
          * A schedule day and its first clock, as a table row reads in text: `Do. 17.12.2026 18:00 Uhr`, `Freitag 26.02.2027 16:00 Uhr + 19:30 Uhr`.

@@ -6,6 +6,7 @@ import de.norm.events.common.NextThirtyDays
 import de.norm.events.common.TextSearch
 import de.norm.events.common.bindAll
 import de.norm.events.common.countQuery
+import de.norm.events.common.required
 import io.r2dbc.spi.Readable
 import kotlinx.coroutines.reactive.awaitSingle
 import org.springframework.data.domain.Pageable
@@ -186,7 +187,7 @@ class VenueSearchRepository(
                 .bind("offset", pageable.offset)
                 .map { row: Readable ->
                     VenueListRow(
-                        id = requireNotNull(row.get("id", Long::class.javaObjectType)) { "Venue id projection returned a null id" },
+                        id = row.required("id", Long::class.javaObjectType),
                         upcomingEventCount = row.get("upcoming", Long::class.javaObjectType)?.toInt() ?: 0,
                         upcomingNext30DaysCount = row.get("next30", Long::class.javaObjectType)?.toInt() ?: 0,
                         imported = row.get("imported", Boolean::class.javaObjectType) ?: true

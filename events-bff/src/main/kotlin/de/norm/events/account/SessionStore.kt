@@ -1,5 +1,6 @@
 package de.norm.events.account
 
+import de.norm.events.common.required
 import kotlinx.coroutines.flow.toList
 import org.springframework.r2dbc.core.DatabaseClient
 import org.springframework.r2dbc.core.await

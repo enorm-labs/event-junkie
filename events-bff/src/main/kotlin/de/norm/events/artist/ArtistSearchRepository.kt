@@ -4,6 +4,7 @@ import de.norm.events.EVENTS_SCHEMA
 import de.norm.events.common.NameListOrder
 import de.norm.events.common.TextSearch
 import de.norm.events.common.countQuery
+import de.norm.events.common.required
 import io.r2dbc.spi.Readable
 import kotlinx.coroutines.reactive.awaitSingle
 import org.springframework.data.domain.Pageable
@@ -56,7 +57,7 @@ class ArtistSearchRepository(
                 .bindTerm(term, bySimilarity)
                 .bind("limit", pageable.pageSize)
                 .bind("offset", pageable.offset)
-                .map { row: Readable -> requireNotNull(row.get("id", Long::class.javaObjectType)) { "Artist id projection returned a null id" } }
+                .map { row: Readable -> row.required("id", Long::class.javaObjectType) }
                 .all()
                 .collectList()
                 .awaitSingle()

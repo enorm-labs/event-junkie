@@ -2,6 +2,7 @@ package de.norm.events.scraper.surprise
 
 import de.norm.events.event.ArtistRole
 import de.norm.events.event.EventType
+import de.norm.events.scraper.ENGLISH_DAY_MONTH_YEAR
 import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
@@ -18,8 +19,6 @@ import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
 import org.jsoup.nodes.TextNode
 import java.time.LocalDate
-import java.time.format.DateTimeFormatter
-import java.util.Locale
 
 /**
  * Pure parser for Surprise Club's hand-built `events-programs.php`. Each night is a
@@ -73,7 +72,7 @@ class SurpriseOverviewPageScraper {
         val day = row.textAt(".events-displayed-show-day h3")
         val month = row.textAt(".events-displayed-month-yrs h6")
         val year = row.textAt(".events-displayed-month-yrs p")
-        return dateOrNull { LocalDate.parse("$day $month $year", DATE_FORMAT) }
+        return dateOrNull { LocalDate.parse("$day $month $year", ENGLISH_DAY_MONTH_YEAR) }
     }
 
     /** `Gate for Ladies` → `10,- € (incl. 1 Drink)`, each heading paired with the paragraph after it. */
@@ -101,7 +100,6 @@ class SurpriseOverviewPageScraper {
     }
 
     private companion object {
-        val DATE_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern("d MMMM uuuu", Locale.ENGLISH)
         val DJ_PREFIX = Regex("""^dj\s+""", RegexOption.IGNORE_CASE)
         const val SEPARATOR = "|"
     }

@@ -1,6 +1,7 @@
 package de.norm.events.sitemap
 
 import de.norm.events.EVENTS_SCHEMA
+import de.norm.events.common.required
 import kotlinx.coroutines.reactive.awaitSingle
 import org.springframework.r2dbc.core.DatabaseClient
 import org.springframework.stereotype.Repository
@@ -43,7 +44,7 @@ class SitemapRepository(
         return (if (kind == SitemapKind.VENUES) spec else spec.bind("today", LocalDate.now(clock)))
             .map { row ->
                 SitemapEntry(
-                    slug = requireNotNull(row.get("slug", String::class.java)) { "A $kind slug came back null" },
+                    slug = row.required("slug", String::class.java),
                     lastmod = if (kind == SitemapKind.EVENTS) row.get("lastmod", Instant::class.java) else null
                 )
             }.all()

@@ -4,6 +4,7 @@ import de.norm.events.common.BERLIN
 import de.norm.events.common.deshout
 import de.norm.events.event.ArtistRole
 import de.norm.events.event.EventType
+import de.norm.events.scraper.ENGLISH_LONG_DATE
 import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
@@ -21,8 +22,6 @@ import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
 import java.time.Clock
 import java.time.LocalDate
-import java.time.format.DateTimeFormatter
-import java.util.Locale
 
 /**
  * Parser for the `<noscript>` list under 8MM's Squarespace calendar on `/program`: one `li` per event of the month
@@ -89,7 +88,7 @@ class EightMmProgramPageScraper(
         )
     }
 
-    private fun parseDate(text: String): LocalDate? = dateOrNull { LocalDate.parse(text, DATE_FORMAT) }
+    private fun parseDate(text: String): LocalDate? = dateOrNull { LocalDate.parse(text, ENGLISH_LONG_DATE) }
 
     private fun eventTypeOf(title: String): String =
         when {
@@ -126,8 +125,6 @@ class EightMmProgramPageScraper(
     private companion object {
         /** Squarespace puts U+202F before the meridiem, which `\s` does not match. */
         val DATE_LINE = Regex("""(?<date>\p{L}+ \d{1,2}, \d{4}),\s*(?<clock>\d{1,2}:\d{2})[\s\u202F\u00A0]*(?<meridiem>[AP]M)?""", RegexOption.IGNORE_CASE)
-
-        val DATE_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern("MMMM d, uuuu", Locale.ENGLISH)
 
         val LIVE = Regex("""\bLIVE\b""", RegexOption.IGNORE_CASE)
 

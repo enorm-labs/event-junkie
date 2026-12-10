@@ -2,6 +2,7 @@ package de.norm.events.scraper.kuehlspot
 
 import de.norm.events.event.EventStatus
 import de.norm.events.scraper.DOORS_LABELS
+import de.norm.events.scraper.ENGLISH_DAY_MONTH_YEAR
 import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.START_LABELS
 import de.norm.events.scraper.ScrapedArtist
@@ -25,8 +26,6 @@ import org.jsoup.nodes.Element
 import org.jsoup.nodes.TextNode
 import java.time.LocalDate
 import java.time.LocalTime
-import java.time.format.DateTimeFormatter
-import java.util.Locale
 
 /**
  * Pure parser for the events section of Kühlspot's one-page Elementor site. Each night is a child
@@ -159,7 +158,7 @@ class KuehlspotOverviewPageScraper {
     /** The printed day, month and year; a weekday that disagrees is logged, never used to move the date. */
     private fun parseDate(dateLine: String): LocalDate? {
         val match = DATE.find(dateLine) ?: return null
-        val date = dateOrNull { LocalDate.parse(match.groupValues[2], DATE_FORMATTER) } ?: return null
+        val date = dateOrNull { LocalDate.parse(match.groupValues[2], ENGLISH_DAY_MONTH_YEAR) } ?: return null
         return dateCheckedAgainstWeekday(date, parseEnglishWeekday(match.groupValues[1]), dateLine, plausible = { false })
     }
 
@@ -177,7 +176,6 @@ class KuehlspotOverviewPageScraper {
 
         /** `Saturday, 14 November 2026 (14:30)`: a clock alone in brackets, with no `doors`/`start` label. */
         val BARE_CLOCK = Regex("""\(\s*(\d{1,2}:\d{2})\s*\)""")
-        val DATE_FORMATTER: DateTimeFormatter = DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.ENGLISH)
 
         /** `Ingebrigt Håker Flaten – double bass`, `Nicola Hein -guitar`; the dash inside `Hui-Chun` has no space beside it. */
         val MUSICIAN = Regex("""^(.+?)(?:\s[–-]|[–-]\s)\s*\p{Ll}.*$""")

@@ -1,6 +1,7 @@
 package de.norm.events.event
 
 import de.norm.events.EVENTS_SCHEMA
+import de.norm.events.common.required
 import io.r2dbc.spi.Readable
 import kotlinx.coroutines.reactive.awaitSingle
 import org.springframework.r2dbc.core.DatabaseClient
@@ -24,8 +25,8 @@ class EventEnrichmentRepository(
             ).bind("eventId", eventId)
             .map { row: Readable ->
                 EnrichmentSourceResponse(
-                    sourceUrl = requireNotNull(row.get("source_url", String::class.java)) { "event_enrichment.source_url is NOT NULL" },
-                    fields = requireNotNull(row.get("fields", Array<String>::class.java)) { "event_enrichment.fields is NOT NULL" }.sorted()
+                    sourceUrl = row.required("source_url", String::class.java),
+                    fields = row.required("fields", Array<String>::class.java).sorted()
                 )
             }.all()
             .collectList()
