@@ -500,3 +500,58 @@ variable "walg_checksums" {
     error_message = "Both amd64 and arm64 checksums are required; the node picks one at boot and neither environment may be the odd one out."
   }
 }
+
+# --- the off-provider copy (#6298) ----------------------------------------------------------------
+
+variable "offsite_copy" {
+  description = <<-EOT
+    Copy this environment's backups and the OpenTofu state, encrypted, to `offsite_bucket` every
+    night (`offsite.sh`). Production only: staging is rebuilt by a `--full` re-seed.
+  EOT
+  type        = bool
+  default     = false
+  nullable    = false
+}
+
+variable "offsite_bucket" {
+  description = "Scaleway bucket the copy goes to. Must match `offsite_bucket` in `bootstrap/`, which declares it."
+  type        = string
+  default     = "event-junkie-offsite"
+  nullable    = false
+}
+
+variable "offsite_region" {
+  description = "Scaleway region of `offsite_bucket`."
+  type        = string
+  default     = "fr-par"
+  nullable    = false
+}
+
+variable "tfstate_bucket" {
+  description = "The hand-made state bucket (`backend.tf`), copied whole by `offsite.sh`."
+  type        = string
+  default     = "event-junkie-tfstate"
+  nullable    = false
+}
+
+variable "rclone_version" {
+  description = "rclone release tag for `offsite.sh`. Moves together with `rclone_checksums`, as `walg_version` does."
+  type        = string
+  default     = "v1.76.0"
+  nullable    = false
+}
+
+variable "rclone_checksums" {
+  description = "SHA-256 of the `rclone-<version>-linux-<arch>.deb` release assets, keyed by dpkg architecture, as `walg_checksums`."
+  type        = map(string)
+  default = {
+    amd64 = "9db7ee9b725bce7cdd195b9183449a4c6fb93cad3e6578e70b87c0bc7f6062e9"
+    arm64 = "c486d404ecbc4bb3d54052a0efaf9e652cf0d2c645e4523f7a2aefa112fe029c"
+  }
+  nullable = false
+
+  validation {
+    condition     = alltrue([for arch in ["amd64", "arm64"] : can(var.rclone_checksums[arch])])
+    error_message = "Both amd64 and arm64 checksums are required, as for walg_checksums."
+  }
+}

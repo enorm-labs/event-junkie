@@ -56,6 +56,15 @@ SAMPLE_ENV = {
     "BACKUP_REGION": "fsn1",
     "BACKUP_RETENTION_DAYS": "30",
 }
+# Production only: `offsite_copy` renders these into its env and ships offsite.sh (#6298).
+OFFSITE_ENV = {
+    "RCLONE_VERSION": "v1.76.0",
+    "RCLONE_SHA256_AMD64": "c" * 64,
+    "RCLONE_SHA256_ARM64": "d" * 64,
+    "OFFSITE_BUCKET": "event-junkie-offsite",
+    "OFFSITE_REGION": "fr-par",
+    "TFSTATE_BUCKET": "event-junkie-tfstate",
+}
 SSH_KEYS = [f"ssh-ed25519 {'A' * 68} key{i}" for i in range(2)]
 PEERS = "".join(f"[Peer]\n# peer{i}\nPublicKey = {'x' * 43}=\nAllowedIPs = 10.10.1.{i + 2}/32\n\n" for i in range(3))
 APT_CONF = 'DPkg::Lock::Timeout "600";\nAcquire::Retries "3";\n'
@@ -65,8 +74,9 @@ def script(name):
     return (f"/opt/event-junkie/{name}.sh", "0700", (CLOUD_INIT / f"{name}.sh").read_text())
 
 
-def env_file(keys):
-    return ("/etc/event-junkie/bootstrap.env", "0640", "".join(f"{k}={SAMPLE_ENV[k]}\n" for k in keys))
+def env_file(keys, extra=None):
+    env = SAMPLE_ENV | (extra or {})
+    return ("/etc/event-junkie/bootstrap.env", "0640", "".join(f"{k}={env[k]}\n" for k in [*keys, *(extra or {})]))
 
 
 # cloudinit.tf, `k3s_user_data` with the co-located database (staging) and `postgres_user_data`
@@ -89,10 +99,11 @@ ROLES = {
         ("/etc/apt/apt.conf.d/99-event-junkie", "0644", APT_CONF),
         script("private-net"),
         script("step"),
-        env_file([k for k in SAMPLE_ENV if not k.startswith(("WIREGUARD", "K3S"))]),
+        env_file([k for k in SAMPLE_ENV if not k.startswith(("WIREGUARD", "K3S"))], OFFSITE_ENV),
         script("harden"),
         script("postgres"),
         script("backups"),
+        script("offsite"),
     ],
 }
 RUNCMD = [
@@ -102,6 +113,7 @@ RUNCMD = [
     "/opt/event-junkie/step.sh wireguard",
     "/opt/event-junkie/step.sh postgres",
     "/opt/event-junkie/step.sh backups",
+    "/opt/event-junkie/step.sh offsite",
     "/opt/event-junkie/step.sh k3s",
     "/opt/event-junkie/step.sh --result",
 ]

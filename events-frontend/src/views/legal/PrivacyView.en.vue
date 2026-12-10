@@ -125,7 +125,10 @@ const { t } = useI18n()
         need it to remain restorable, and a rule on the storage service, which applies regardless,
         including while the server is down. This period is separate from the one above: data already
         deleted from the live system can still exist in a backup for up to 35 days. Backups are used
-        solely to recover from a failure. They are not searched and not analysed.
+        solely to recover from a failure. They are not searched and not analysed. An encrypted copy
+        of the backups is also kept by a second provider (Scaleway, see section 5). It protects the
+        data if the hosting provider fails. The copy, too, is deleted
+        <strong>within 35 days</strong>.
       </p>
     </section>
 
@@ -318,8 +321,9 @@ const { t } = useI18n()
         <li>
           <strong>Sending e-mail:</strong> Scaleway SAS, Paris, France. When you ask for a sign-in
           link, Scaleway delivers the mail to your address. For that, Scaleway receives your e-mail
-          address and the text of the mail. Servers are located in the EU; no transfer outside the
-          EU is involved.
+          address and the text of the mail. Scaleway also stores the encrypted copy of the backups.
+          Scaleway does not hold the key. Servers are located in the EU; no transfer outside the EU
+          is involved.
         </li>
         <li>
           <strong>Machine translation and checking event data:</strong> Anthropic PBC, San

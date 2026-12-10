@@ -139,6 +139,9 @@ const { t } = useI18n()
         oben genannten unabhängig: Daten, die im laufenden Betrieb bereits gelöscht wurden, können
         in einer Sicherung noch bis zu 35 Tage fortbestehen. Sicherungen dienen ausschließlich der
         Wiederherstellung nach einem Ausfall. Sie werden nicht durchsucht und nicht ausgewertet.
+        Eine verschlüsselte Kopie der Sicherungen liegt zusätzlich bei einem zweiten Anbieter
+        (Scaleway, siehe Abschnitt 5). Sie schützt die Daten, falls der Hosting-Anbieter ausfällt.
+        Auch die Kopie wird <strong>spätestens nach 35 Tagen</strong> gelöscht.
       </p>
     </section>
 
@@ -347,8 +350,9 @@ const { t } = useI18n()
         <li>
           <strong>Versand von E-Mails:</strong> Scaleway SAS, Paris, Frankreich. Forderst du einen
           Anmeldelink an, verschickt Scaleway die Mail an deine Adresse. Dafür erhält Scaleway deine
-          E-Mail-Adresse und den Text der Mail. Die Server stehen in der EU; eine Übermittlung
-          außerhalb der EU findet dabei nicht statt.
+          E-Mail-Adresse und den Text der Mail. Außerdem speichert Scaleway die verschlüsselte Kopie
+          der Datensicherungen. Den Schlüssel hat Scaleway nicht. Die Server stehen in der EU; eine
+          Übermittlung außerhalb der EU findet dabei nicht statt.
         </li>
         <li>
           <strong>Maschinelle Übersetzung und Prüfung der Veranstaltungsdaten:</strong> Anthropic

@@ -18,11 +18,25 @@ locals {
     k3s         = file("${local.cloud_init_dir}/k3s.sh")
     postgres    = file("${local.cloud_init_dir}/postgres.sh")
     backups     = file("${local.cloud_init_dir}/backups.sh")
+    offsite     = file("${local.cloud_init_dir}/offsite.sh")
   }
 
   # Derived rather than a variable so the two environments can never share a prefix: a retention
   # sweep run under production's prefix from staging would delete real backups (#270).
   backup_prefix = var.environment
+
+  # Empty where the copy does not run, so that node renders the same `user_data` as without it.
+  offsite_env = (var.offsite_copy ? <<-EOT
+    RCLONE_VERSION=${var.rclone_version}
+    RCLONE_SHA256_AMD64=${var.rclone_checksums.amd64}
+    RCLONE_SHA256_ARM64=${var.rclone_checksums.arm64}
+    OFFSITE_BUCKET=${var.offsite_bucket}
+    OFFSITE_REGION=${var.offsite_region}
+    TFSTATE_BUCKET=${var.tfstate_bucket}
+  EOT
+  : "")
+  offsite_files  = var.offsite_copy ? [local.script_file.offsite] : []
+  offsite_runcmd = var.offsite_copy ? ["/opt/event-junkie/step.sh offsite"] : []
 
   # k3s's default `--cluster-cidr`. Not a variable, because k3s.sh does not override the flag.
   pod_cidr = "10.42.0.0/16"
@@ -118,7 +132,7 @@ locals {
     )
   }
 
-  k3s_env = { for name, node in local.k3s_nodes : name => <<-EOT
+  k3s_env = { for name, node in local.k3s_nodes : name => join("", [<<-EOT
     PUBLIC_IPV4=${hcloud_primary_ip.k3s_ipv4.ip_address}
     PRIVATE_IPV4=${node.private_ip}
     PRIVATE_SUBNET=${var.subnet_ip_range}
@@ -139,7 +153,7 @@ locals {
     BACKUP_REGION=${var.backup_region}
     BACKUP_RETENTION_DAYS=${var.backup_retention_days}
   EOT
-  }
+  , node.ships_postgres ? local.offsite_env : ""]) }
 
   # Only shipped where the database is on the k3s node: `user_data` is capped at 32 KiB, these two
   # are more than half of what this node renders, and the co-located node is where the cap binds.
@@ -165,14 +179,14 @@ locals {
       local.script_file.harden,
       local.script_file.wireguard,
       local.script_file.k3s,
-    ], node.ships_postgres ? local.colocated_postgres_files : [])
+    ], node.ships_postgres ? concat(local.colocated_postgres_files, local.offsite_files) : [])
     runcmd = concat(
       local.base_runcmd,
       # WireGuard before k3s: it is how you get back in if anything after it fails.
       ["/opt/event-junkie/step.sh wireguard"],
       # backups.sh immediately after postgres.sh, only where PostgreSQL runs: it turns on
       # `archive_mode`, which needs a restart, so the cluster has to exist first.
-      node.boot_postgres ? ["/opt/event-junkie/step.sh postgres", "/opt/event-junkie/step.sh backups"] : [],
+      node.boot_postgres ? concat(["/opt/event-junkie/step.sh postgres", "/opt/event-junkie/step.sh backups"], local.offsite_runcmd) : [],
       ["/opt/event-junkie/step.sh k3s"],
       local.final_runcmd,
     )
@@ -192,7 +206,7 @@ locals {
     local.next_postgres ? { next = { private_ip = local.next_postgres_private_ip, boot_postgres = false } } : {},
   )
 
-  postgres_env = { for name, node in local.postgres_nodes : name => <<-EOT
+  postgres_env = { for name, node in local.postgres_nodes : name => join("", [<<-EOT
     PUBLIC_IPV4=
     PRIVATE_IPV4=${node.private_ip}
     PRIVATE_SUBNET=${var.subnet_ip_range}
@@ -209,7 +223,7 @@ locals {
     BACKUP_REGION=${var.backup_region}
     BACKUP_RETENTION_DAYS=${var.backup_retention_days}
   EOT
-  }
+  , local.offsite_env]) }
 
   # No WireGuard: no public IPv4 to run an endpoint on, and it is reached over the private network
   # from the k3s node, which is behind the tunnel.
@@ -225,11 +239,11 @@ locals {
       local.script_file.harden,
       local.script_file.postgres,
       local.script_file.backups,
-    ])
-    runcmd = concat(local.base_runcmd, node.boot_postgres ? [
+    ], local.offsite_files)
+    runcmd = concat(local.base_runcmd, node.boot_postgres ? concat([
       "/opt/event-junkie/step.sh postgres",
       "/opt/event-junkie/step.sh backups",
-    ] : [], local.final_runcmd)
+    ], local.offsite_runcmd) : [], local.final_runcmd)
   }) }
 
   postgres_user_data = local.postgres_user_data_by_node.current

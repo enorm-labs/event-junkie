@@ -14,7 +14,7 @@ sudo -u postgres /usr/local/bin/walg check     # on the node: pings on success, 
 sudo grep -c '^HEALTHCHECK_URL=' /etc/wal-g/credentials.env   # expect exactly 1, never 2
 ```
 
-- **Two healthchecks.io checks per environment**, `walg-<environment>` and `site-<environment>`. One account, one project, one channel.
+- **Two healthchecks.io checks per environment**, `walg-<environment>` and `site-<environment>`, and `offsite-production` on production. One account, one project, one channel.
 - **One Better Stack monitor per public environment**, `site-<environment>`. It polls every three minutes and alerts in about six.
 - **The node pings out on success.** Silence is the alarm, so the alerting survives the thing it watches.
 - **A ping URL is a credential.** It lives on the node and nowhere else.
@@ -47,6 +47,7 @@ exception to configuration, and does not add a second place to look.
 | Check                | Watches                                                 | Pinged by                                                      | Issue |
 | -------------------- | ------------------------------------------------------- | -------------------------------------------------------------- | ----- |
 | `walg-<environment>` | PostgreSQL backups are healthy                          | `walg check`, hourly via `walg-check.timer`, on success        | #518  |
+| `offsite-production` | The copy at Scaleway holds a base backup under 26h old  | `offsite check`, hourly via `offsite-check.timer`, on success  | #6298 |
 | `site-<environment>` | DNS, TLS, the ingress and the application, from outside | `.github/workflows/site-probe.yml`, **daily**, on success only | #889  |
 | `mail-hello`         | `hello@` still receives mail                            | `.github/workflows/mail-probe.yml`, **daily**, on delivery     | #637  |
 | `mail-security`      | `security@` still receives mail                         | the same workflow, its second mailbox                          | #637  |

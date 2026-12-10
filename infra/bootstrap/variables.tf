@@ -221,3 +221,49 @@ variable "object_storage_bucket_o2" {
     error_message = "Bucket names are lower-case letters, digits and hyphens, 3-63 characters, not starting or ending with a hyphen."
   }
 }
+
+# --- the off-provider copy (#6298) ----------------------------------------------------------------
+
+variable "offsite_bucket" {
+  description = "Scaleway bucket for the encrypted copy. Must match `offsite_bucket` in `modules/environment`."
+  type        = string
+  default     = "event-junkie-offsite"
+  nullable    = false
+}
+
+variable "offsite_region" {
+  description = "Scaleway region of the copy. In the EU, which is what lets the notice name no transfer mechanism."
+  type        = string
+  default     = "fr-par"
+  nullable    = false
+
+  validation {
+    condition     = contains(["fr-par", "nl-ams", "pl-waw"], var.offsite_region)
+    error_message = "The copy stays in a Scaleway EU region: fr-par, nl-ams or pl-waw."
+  }
+}
+
+variable "offsite_retention_days" {
+  description = <<-EOT
+    The ceiling on how long a copied backup survives at Scaleway. **The privacy notice states it**,
+    and it is the same 35 as `backup_retention_backstop_days`, so the notice keeps one figure.
+  EOT
+  type        = number
+  default     = 35
+  nullable    = false
+}
+
+variable "offsite_lock_days" {
+  description = <<-EOT
+    COMPLIANCE lock on every copied object: nothing deletes it earlier, a stolen key included.
+    Shorter than `offsite_retention_days`, or the lifecycle rule could not expire what it must.
+  EOT
+  type        = number
+  default     = 30
+  nullable    = false
+
+  validation {
+    condition     = var.offsite_lock_days >= 1 && var.offsite_lock_days < var.offsite_retention_days
+    error_message = "The lock must be at least one day and shorter than offsite_retention_days."
+  }
+}

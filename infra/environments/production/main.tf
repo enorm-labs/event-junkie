@@ -53,6 +53,9 @@ module "environment" {
   enable_backups                    = true
   public_web                        = true
 
+  # The copy outside Hetzner, for the day the account is locked (#6298, BACKUPS.md).
+  offsite_copy = true
+
   ssh_key_ids     = var.ssh_key_ids
   ssh_public_keys = var.ssh_public_keys
   admin_cidrs     = var.admin_cidrs

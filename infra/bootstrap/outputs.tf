@@ -20,3 +20,13 @@ output "authoritative_nameservers" {
   EOT
   value       = { for name, zone in hcloud_zone.main : name => zone.authoritative_nameservers }
 }
+
+output "offsite_application_id" {
+  description = "IAM application the node's Scaleway key belongs to (CLUSTER_BOOTSTRAP.md §8c)."
+  value       = scaleway_iam_application.offsite.id
+}
+
+output "offsite_project_id" {
+  description = "Scaleway project of the copy bucket; the node's key takes it as its default project."
+  value       = scaleway_account_project.offsite.id
+}

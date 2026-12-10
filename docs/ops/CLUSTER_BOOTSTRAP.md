@@ -33,6 +33,7 @@ ssh … sudo cat /etc/rancher/k3s/k3s.yaml | sed 's|127.0.0.1|10.10.1.1|' > ~/.k
 # 8    the role, the database, then the secrets nothing in the repo creates
 scripts/cluster-secrets.sh staging                              # again after §9, for flux-system
 # 8b   /etc/wal-g/credentials.env — until this exists the node backs up nothing
+# 8c   production: the Scaleway key and /etc/offsite/credentials.env — the off-provider copy
 
 # 9-11 Flux, then verify: reconciliation, the GitHub deployment record, the certificate
 flux bootstrap github --owner=enorm-labs --repository=event-junkie --branch=main --path=deploy/clusters/staging
@@ -345,6 +346,65 @@ cd infra && direnv exec . aws s3api put-bucket-lifecycle-configuration \
 
 **35 rather than 30, and no versioning on this bucket.** Both are deliberate and both have a failure mode attached — BACKUPS.md §3 and §4 before changing
 either.
+
+## 8c · The off-provider copy — _production only_
+
+`offsite.sh` installed rclone and two timers on production's PostgreSQL node, `10.0.1.21`. Like §8b, they fail until you write the credential. The design is
+[BACKUPS.md](BACKUPS.md) §3a, and [ADR-062](../adr/ADR-062_AN_ENCRYPTED_COPY_OF_THE_BACKUPS_LIVES_AT_SCALEWAY.md) has the reasoning. A node rebuild undoes this
+step too.
+
+**First, the Scaleway side exists.** `infra/apply.sh bootstrap` creates the project, the locked bucket, the IAM application and its policy. Then make the
+node's API key by hand, because a key declared in OpenTofu puts its secret into state:
+
+```sh
+cd infra/bootstrap
+scw iam api-key create application-id="$(tofu output -raw offsite_application_id)" \
+  default-project-id="$(tofu output -raw offsite_project_id)" description="production PostgreSQL node, offsite copy"
+# The secret key is shown once. It goes into the file below and nowhere else.
+```
+
+**Then the crypt password and salt.** Generate them on the node, where rclone now is. **Store both lines in the password manager before anything else.** They
+are the only way to read the copy. There is no reset.
+
+```sh
+ssh -J ops@10.10.0.1 ops@10.0.1.21 'for i in 1 2; do rclone obscure "$(openssl rand -base64 32)"; done'
+```
+
+Create the healthchecks.io check `offsite-production` (period 26h, grace 2h, [HEALTHCHECKS.md](HEALTHCHECKS.md)). Then write the file:
+
+```sh
+ssh -J ops@10.10.0.1 ops@10.0.1.21 'sudo tee /etc/offsite/credentials.env >/dev/null && \
+  sudo chmod 0640 /etc/offsite/credentials.env && sudo chgrp postgres /etc/offsite/credentials.env' <<'EOF'
+RCLONE_CONFIG_SCALEWAY_ACCESS_KEY_ID=...
+RCLONE_CONFIG_SCALEWAY_SECRET_ACCESS_KEY=...
+RCLONE_CONFIG_CRYPT_PASSWORD=...
+RCLONE_CONFIG_CRYPT_PASSWORD2=...
+OFFSITE_HEALTHCHECK_URL=https://hc-ping.com/...
+EOF
+```
+
+The Hetzner key is not in it: `offsite` reads `/etc/wal-g/credentials.env`, so §8b comes first.
+
+Copy once by hand, then prove the two claims the design rests on. The copy is readable, and the node's key cannot delete:
+
+```sh
+ssh -J ops@10.10.0.1 ops@10.0.1.21 'sudo systemctl start offsite-copy && sudo -u postgres offsite check'
+# expect: ok: N base backup files younger than 26h
+
+ssh -J ops@10.10.0.1 ops@10.0.1.21 'sudo -u postgres bash -c "set -a; . /etc/offsite/credentials.env; set +a
+  export RCLONE_CONFIG=/etc/offsite/rclone.conf
+  rclone copyto /etc/hostname scaleway:event-junkie-offsite/backups/probe/hostname
+  rclone deletefile scaleway:event-junkie-offsite/backups/probe/hostname"'
+# expect: AccessDenied. The probe expires with the backups.
+```
+
+**On a node that booted before `offsite.sh` existed**, install it by hand, as in § Applying a `cloud-init` fix without rebuilding. Append the six
+`offsite_env` lines of `cloudinit.tf` to `/etc/event-junkie/bootstrap.env`, with the values from `variables.tf`. Then copy the script and run it:
+
+```sh
+scp -J ops@10.10.0.1 infra/modules/environment/cloud-init/offsite.sh ops@10.0.1.21:/tmp/offsite.sh
+ssh -J ops@10.10.0.1 ops@10.0.1.21 'sudo install -m 0700 /tmp/offsite.sh /opt/event-junkie/offsite.sh && sudo /opt/event-junkie/step.sh offsite'
+```
 
 ## 9 · Flux
 
