@@ -15,6 +15,7 @@ and the single highest-risk item the decision creates**. Everything here exists 
 | **What**        | PostgreSQL only — WAL streamed continuously, plus a base backup nightly at 02:30                                            |
 | **With**        | [`wal-g`](https://wal-g.readthedocs.io/PostgreSQL/) v3.0.10, installed by `infra/modules/environment/cloud-init/backups.sh` |
 | **Where**       | `s3://event-junkie-backups/<environment>/`, Hetzner Object Storage, `fsn1`                                                  |
+| **Copy**        | Production, nightly at 04:00, encrypted, to Scaleway `fr-par` — §3a                                                         |
 | **Window**      | 30 days of point-in-time recovery                                                                                           |
 | **RPO**         | ≤ 5 minutes (`archive_timeout = 300`), lower under load                                                                     |
 | **RTO**         | ~12 s measured on a 40 MB cluster — see §9, and do not trust that number as it grows                                        |
@@ -34,7 +35,7 @@ from it. A backup of something reproducible is a second source of truth to keep 
 | Flux's own state                      | It is a mirror of this repository                                                                                             | `flux bootstrap`                             |
 | The `events-db` and `hetzner` Secrets | Hand-made, deliberately outside state ([#416](https://github.com/enorm-labs/event-junkie/issues/416) replaces them with SOPS) | Re-created by hand — CLUSTER_BOOTSTRAP.md §8 |
 | `/etc/wal-g/credentials.env`          | Same reason, and see §5 — this one bites                                                                                      | Re-created by hand — §8b                     |
-| The OpenTofu state bucket             | Versioned instead, 90-day non-current expiry                                                                                  | `infra/README.md`                            |
+| The OpenTofu state bucket             | Versioned instead, 90-day non-current expiry. The off-provider copy (§3a) takes it too                                        | `infra/README.md`                            |
 | Scraped source pages                  | Re-scrapable by definition; the importers exist to do exactly this                                                            | An import run                                |
 
 **The last row is worth pausing on.** Losing the database is not losing the data permanently — the importers can rebuild most of it from the venues' own sites.
@@ -45,14 +46,15 @@ and the record of what was true when. That is the loss backups are actually prev
 
 They fail differently, and none of them substitutes for another. This is the table to read before assuming you are covered.
 
-| Failure                                                     | PGDATA volume                                 | `wal-g` → Object Storage      | Hetzner server snapshots       |
-| ----------------------------------------------------------- | --------------------------------------------- | ----------------------------- | ------------------------------ |
-| The node dies or is replaced                                | ✅ survives, adopted on next boot             | ✅                            | ✅                             |
-| `DROP TABLE`, a bad migration, an importer bug that deletes | ❌ faithfully preserves the damage            | ✅ **point-in-time recovery** | 🟡 to the last daily snapshot  |
-| Filesystem or disk corruption                               | ❌                                            | ✅                            | 🟡 if the snapshot predates it |
-| `tofu destroy` on the environment                           | ❌ `delete_protection` does not stop OpenTofu | ✅ off-server entirely        | ❌ taken with the server       |
-| Loss of the Hetzner project or account                      | ❌                                            | ❌ same provider              | ❌                             |
-| The whole OS, not just the database                         | ❌                                            | ❌ database only              | ✅ this is what they are for   |
+| Failure                                                     | PGDATA volume                                 | `wal-g` → Object Storage      | Copy at Scaleway (§3a)        | Hetzner server snapshots       |
+| ----------------------------------------------------------- | --------------------------------------------- | ----------------------------- | ----------------------------- | ------------------------------ |
+| The node dies or is replaced                                | ✅ survives, adopted on next boot             | ✅                            | ✅                            | ✅                             |
+| `DROP TABLE`, a bad migration, an importer bug that deletes | ❌ faithfully preserves the damage            | ✅ **point-in-time recovery** | ✅ up to the last nightly run | 🟡 to the last daily snapshot  |
+| Filesystem or disk corruption                               | ❌                                            | ✅                            | ✅                            | 🟡 if the snapshot predates it |
+| `tofu destroy` on the environment                           | ❌ `delete_protection` does not stop OpenTofu | ✅ off-server entirely        | ✅                            | ❌ taken with the server       |
+| Loss of the Hetzner project or account                      | ❌                                            | ❌ same provider              | ✅ **this is its purpose**    | ❌                             |
+| A stolen key deletes the backups                            | ❌                                            | ❌ any project key can        | ✅ locked for 30 days         | ❌                             |
+| The whole OS, not just the database                         | ❌                                            | ❌ database only              | ❌ database only              | ✅ this is what they are for   |
 
 **A volume is not a backup, and a backup is not a volume.** The volume ([#460](https://github.com/enorm-labs/event-junkie/issues/460)) means a node rebuild is
 routine. It means nothing at all about a `DROP TABLE`.
@@ -61,8 +63,8 @@ routine. It means nothing at all about a `DROP TABLE`.
 `infra/environments/production/main.tf`, and `false` in staging. Production is applied, so the column above describes what runs rather than what is intended.
 Staging stays off because it is the environment whose whole job is to be destroyed and rebuilt.
 
-**Nothing survives losing the Hetzner account**, and that is an accepted risk, not an unnoticed one. Off-provider replication is not in ADR-012's budget and
-would bring its own key management. If it ever becomes justified, it is a new decision, not a config change.
+**Only the copy at Scaleway survives losing the Hetzner account**, and only for production ([ADR-062](../adr/ADR-062_AN_ENCRYPTED_COPY_OF_THE_BACKUPS_LIVES_AT_SCALEWAY.md)).
+It saves the data, not the running system: the infrastructure code is Hetzner's alone.
 
 ## 3. Where it goes
 
@@ -87,6 +89,32 @@ assuming the backup bucket is isolated.
 **The backups are compressed, not encrypted.** `backups.sh` sets no `WALG_LIBSODIUM_KEY` and no `WALG_PGP_KEY`. Whoever holds an S3 key of the project can
 read every base backup and WAL segment. This is an accepted risk, and the [threat model](../security/THREAT_MODEL.md#accepted) records it. A copy of a backup or
 a dump is not encrypted either.
+
+## 3a. The off-provider copy
+
+```
+event-junkie-offsite/          Scaleway, fr-par, project event-junkie-offsite, Object Lock
+├── backups/production/        ← event-junkie-backups/production/, names and contents encrypted
+│   ├── basebackups_005/
+│   └── wal_005/
+└── tfstate/                   ← event-junkie-tfstate, the whole bucket
+```
+
+**`offsite.sh` installs it on the production PostgreSQL node** (`offsite_copy = true`). It pins rclone like wal-g, writes `/etc/offsite/rclone.conf` and
+two timers: `offsite-copy` at 04:00, after the base backup, and `offsite-check` hourly. `/usr/local/bin/offsite copy | check` is the dispatcher.
+
+**Encrypted on the node, with `rclone crypt`.** The password lives in `/etc/offsite/credentials.env` and in the operator's password manager. **Without it
+the copy is unreadable, to Scaleway and to us.** Directory names stay plain, so the bucket's rules can tell `backups/` from `tfstate/`.
+
+**The node's Scaleway key can list, read and write, and cannot delete.** The bucket has a COMPLIANCE lock of 30 days, so an overwrite keeps the locked
+version. No key shortens it, the operator's included. The key is made by hand (CLUSTER_BOOTSTRAP.md §8c) and never enters state.
+
+**Retention:** a copied backup expires after 34 days and its version is gone a day later: 35, the ceiling the notice states. The current state copy stays. Its replaced versions expire after 35 days. All of it is in `infra/bootstrap/offsite.tf`.
+
+**`offsite check`** passes when the copy holds a base-backup file younger than 26 hours. The copy keeps the source's time, so it proves both that wal-g made
+a backup and that it arrived. It pings `offsite-production` on healthchecks.io.
+
+**The restore from the copy alone** is RESTORE_RUNBOOK.md § Restoring from the off-provider copy.
 
 ## 4. Retention — 30 days, enforced twice
 
@@ -166,6 +194,7 @@ ssh ops@<tunnel-address> "sudo -u postgres psql -x -c 'select archived_count, fa
 | Actual usage             | 12.2 MiB for staging on 2026-08-18: two base backups and 8 WAL segments, brotli-compressed                                                         |
 | Hetzner server snapshots | 20% of server price, production only                                                                                                               |
 | PGDATA volume            | ~€0.44/month, 10 GB                                                                                                                                |
+| Scaleway copy            | Billed per GB stored, a few euros a month at most at this size. A locked version is billed until it expires                                        |
 
 **Storage is not the constraint here and will not become one soon.** The constraint is the 10 GB volume, which is what `walg check`'s 85% assertion watches.
 `pg_wal` filling up is a far more likely failure than the bucket filling up.
@@ -335,7 +364,7 @@ reflects the database's current size, rather than the day it was first small.
 - **The cloud-init delivery path is proven, on production.** The node booted with `backups.sh` in `user_data` and takes nightly backups nobody installed.
   Staging's copy reached the node by hand, so production is the proof.
 - **Nobody ever performed a full in-place restore**, only restores into a scratch cluster. RESTORE_RUNBOOK.md §6 says so at the point where it matters.
-- **Nothing survives losing the Hetzner account.** §2.
+- **The off-provider copy covers production only, and saves the data, not the system.** §2, §3a.
 
 ---
 

@@ -60,8 +60,8 @@ Their values live in the cluster and in the Keychain, and nowhere in this reposi
 rebuild silently loses them, and everything comes back looking healthy. The failure is a `CrashLoopBackOff` at best, and a certificate that quietly stops
 renewing at worst.
 
-`/etc/wal-g/credentials.env` is deliberately **not** in this list. It lives on the node rather than in the cluster, so SOPS does not reach it — see
-[HEALTHCHECKS.md](HEALTHCHECKS.md) and §8b.
+`/etc/wal-g/credentials.env` and `/etc/offsite/credentials.env` are deliberately **not** in this list. They live on the node rather than in the cluster,
+so SOPS does not reach them — see [HEALTHCHECKS.md](HEALTHCHECKS.md), CLUSTER_BOOTSTRAP.md §8b and §8c.
 
 ### `event-junkie-images` — and the one place a shared keypair must not be used
 
@@ -784,7 +784,7 @@ uses. `scripts/cluster-secrets.sh <env> --check` shows whether the cluster still
 ## What this does not solve
 
 - **A leaked private key exposes everything, retroactively.** That is the trade against Sealed Secrets, taken deliberately.
-- **The node's own credentials are out of scope.** `/etc/wal-g/credentials.env` and the `events` role password on the PostgreSQL side are written by hand,
+- **The node's own credentials are out of scope.** `/etc/wal-g/credentials.env`, `/etc/offsite/credentials.env` and the `events` role password on the PostgreSQL side are written by hand,
   because `user_data` is state. SOPS covers what the cluster holds, not what the machine holds.
 - **It is not a secrets manager.** No dynamic credentials, no leases, no audit trail beyond `git log`. For one operator and three secrets that is the right
   size. It stops being so the moment a second person should be able to deploy without being able to decrypt.

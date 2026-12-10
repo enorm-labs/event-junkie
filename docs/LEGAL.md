@@ -238,6 +238,10 @@ through Scaleway Transactional Email, so Scaleway receives the recipient's addre
   database at Hetzner. The table below lists it under contractual master data. The Hetzner AVV declares it since its amendment of 2026-10-24.
 - **The client's IP address counts sign-in requests in memory only.** The BFF holds it per pod, for an hour at most,
   to limit links to 20 an hour from one client. It is written nowhere. The connection data row below covers it.
+- **Scaleway also stores the encrypted copy of the backups** (#6298, ADR-062). It holds every category in the table
+  below, because it is the whole database. Scaleway cannot read it: the node encrypts it before upload, and the key
+  is on the node and with the operator. The bucket is in `fr-par`, under the same DPA, so there is still no
+  third-country transfer.
 
 **The browsers' push services receive data when a visitor turns notifications on** (ADR-055, #3894). The BFF sends
 each notification to the push service the visitor's browser chose: Google, Mozilla, Apple or Microsoft. All four are US
@@ -470,8 +474,7 @@ browser could not make.
 event they belong to. What removes one is an objection, a venue opting out, or the sweep finding that nothing
 references it.
 
-**Two places this has to stay in step.** The backups in Hetzner Object Storage hold the same database, so they carry
-the same categories rather than being a separate question. And a processor's sub-processor annex is worth reading
+**Two places this has to stay in step.** The backups in Hetzner Object Storage hold the same database. So does their encrypted copy at Scaleway. Both carry the same categories rather than being a separate question. And a processor's sub-processor annex is worth reading
 against §5. If any of them sits outside the EU for a service in use, the notice's "no third-country transfer" sentence
 stops being true.
 
@@ -481,7 +484,9 @@ gap is not slack. The sweep uses `delete before FIND_FULL`, which deliberately k
 whenever the rest of the window depends on it. A bucket rule set at exactly 30 would therefore break the restore chain
 rather than enforce the promise. Before #586 only the sweep existed, which meant the stated period held only while the
 node did. That is the defect §7.5 names for log retention, one system over. **If either number moves, both notices
-state them and both must move with it.**
+state them and both must move with it.** The copy at Scaleway has no sweep. Its own bucket rules delete a copied backup
+at **35** days, and a compliance lock keeps it for the first 30 (`infra/bootstrap/offsite.tf`). The notice states the
+35 for the copy too.
 
 ### 7.4 Device storage — `localStorage`, not just cookies
 
@@ -911,24 +916,24 @@ editing a `.vue` file loads.
 
 Settled questions, so they are not re-litigated. The reasoning is in the section named.
 
-| #   | Question               | Decision                                                                                                                                                                                                            | Where                |
-| --- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- |
-| 1   | Imprint address        | A rented _ladungsfähige Anschrift_ from Postflex, €39.90/yr. `c/o` is its own field                                                                                                                                 | §8.3                 |
-| 2   | Legal-page language    | English and German, German authoritative                                                                                                                                                                            | §6.1                 |
-| 3   | Version scheme         | Computed from the release tags and commits, and no file carries it. Only a released `X.Y.Z` links                                                                                                                   | §4.7                 |
-| 4   | `package.json` version | A `0.0.0` placeholder. The site reads `GET /meta`                                                                                                                                                                   | §4.6                 |
-| 5   | Actuator               | `/actuator/info` internally **and** `GET /meta` publicly — same bean, different consumers                                                                                                                           | §4.4                 |
-| 6   | Code of Conduct        | Contributor Covenant **3.0** (not GitHub's built-in 2.1 template)                                                                                                                                                   | `CODE_OF_CONDUCT.md` |
-| 7   | Donations              | Possible later. `FUNDING.yml` first; on the site link out, never embed                                                                                                                                              | §8.4                 |
-| 8   | Localisation           | English + German — [ADR-013](adr/ADR-013_LOCALISATION.md)                                                                                                                                                           | §6.2                 |
-| 9   | Accessibility          | Target **WCAG 2.1 AA**, with linting, an axe sweep, keyboard flows and a Lighthouse gate enforcing it                                                                                                               | §12                  |
-| 10  | Licence tooling        | Not ORT: generated notices plus two allow-list gates and a PR deny-list                                                                                                                                             | §9.1                 |
-| 11  | Version source         | Build-stamped from the release tags and commits, never the GitHub API                                                                                                                                               | §4.1                 |
-| 12  | Role mailboxes         | Hetzner Webhosting S, **not** a mail specialist — the account-level AVV already covers it, so no second processor                                                                                                   | `ops/EMAIL.md`       |
-| 13  | Art. 28 contracts      | Three: Hetzner's AVV, Anthropic's DPA and Scaleway's DPA for the sign-in mail (#3887). Anthropic, for translation, the data check and the Instagram drafts, is the one third-country transfer — #1233, #3242, #3366 | §7.3a                |
-| 14  | Event-data retention   | Kept while the calendar operates, no deletion by age; erased on Art. 21 objection — #362                                                                                                                            | §7.3a                |
-| 15  | Terms of Use           | None, confirmed with push (2026-10-27). Free, no user content, push only after two opt-ins and without advertising, so the §7.6 disclaimer is still the whole answer — #478. The triggers are in §7.6               | §7.6                 |
-| 16  | Notice review          | Our own, article by article — #279. A qualified opinion is deferred with its triggers — #788                                                                                                                        | `legal-review/`      |
+| #   | Question               | Decision                                                                                                                                                                                                                                       | Where                |
+| --- | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- |
+| 1   | Imprint address        | A rented _ladungsfähige Anschrift_ from Postflex, €39.90/yr. `c/o` is its own field                                                                                                                                                            | §8.3                 |
+| 2   | Legal-page language    | English and German, German authoritative                                                                                                                                                                                                       | §6.1                 |
+| 3   | Version scheme         | Computed from the release tags and commits, and no file carries it. Only a released `X.Y.Z` links                                                                                                                                              | §4.7                 |
+| 4   | `package.json` version | A `0.0.0` placeholder. The site reads `GET /meta`                                                                                                                                                                                              | §4.6                 |
+| 5   | Actuator               | `/actuator/info` internally **and** `GET /meta` publicly — same bean, different consumers                                                                                                                                                      | §4.4                 |
+| 6   | Code of Conduct        | Contributor Covenant **3.0** (not GitHub's built-in 2.1 template)                                                                                                                                                                              | `CODE_OF_CONDUCT.md` |
+| 7   | Donations              | Possible later. `FUNDING.yml` first; on the site link out, never embed                                                                                                                                                                         | §8.4                 |
+| 8   | Localisation           | English + German — [ADR-013](adr/ADR-013_LOCALISATION.md)                                                                                                                                                                                      | §6.2                 |
+| 9   | Accessibility          | Target **WCAG 2.1 AA**, with linting, an axe sweep, keyboard flows and a Lighthouse gate enforcing it                                                                                                                                          | §12                  |
+| 10  | Licence tooling        | Not ORT: generated notices plus two allow-list gates and a PR deny-list                                                                                                                                                                        | §9.1                 |
+| 11  | Version source         | Build-stamped from the release tags and commits, never the GitHub API                                                                                                                                                                          | §4.1                 |
+| 12  | Role mailboxes         | Hetzner Webhosting S, **not** a mail specialist — the account-level AVV already covers it, so no second processor                                                                                                                              | `ops/EMAIL.md`       |
+| 13  | Art. 28 contracts      | Three: Hetzner's AVV, Anthropic's DPA and Scaleway's DPA for the sign-in mail and the backup copy (#3887, #6298). Anthropic, for translation, the data check and the Instagram drafts, is the one third-country transfer — #1233, #3242, #3366 | §7.3a                |
+| 14  | Event-data retention   | Kept while the calendar operates, no deletion by age; erased on Art. 21 objection — #362                                                                                                                                                       | §7.3a                |
+| 15  | Terms of Use           | None, confirmed with push (2026-10-27). Free, no user content, push only after two opt-ins and without advertising, so the §7.6 disclaimer is still the whole answer — #478. The triggers are in §7.6                                          | §7.6                 |
+| 16  | Notice review          | Our own, article by article — #279. A qualified opinion is deferred with its triggers — #788                                                                                                                                                   | `legal-review/`      |
 
 ## 14. Open items
 

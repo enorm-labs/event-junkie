@@ -145,7 +145,7 @@ Every namespace under the chart starts from default deny. Each arrow below is a 
 | frontend     | The BFF service port                                                                                                               | `allow-frontend-to-bff`, for the injector sidecar                                                                                                                                     |
 | cert-manager | Let's Encrypt, the Hetzner API on staging                                                                                          | `cert-manager-netpol.yaml` per cluster                                                                                                                                                |
 | flux-system  | GHCR, `github.com`                                                                                                                 | Flux's own namespace, outside the chart                                                                                                                                               |
-| The node     | healthchecks.io, Object Storage for backups                                                                                        | `backups.sh`. Ping URLs live only on the node                                                                                                                                         |
+| The node     | healthchecks.io, Object Storage for backups, and on production Scaleway Object Storage for the encrypted copy                      | `backups.sh`, `offsite.sh`. Ping URLs and the Scaleway key live only on the node                                                                                                      |
 
 ## 2 · What can go wrong
 
@@ -183,13 +183,15 @@ Likelihood and impact are each `low`, `medium` or `high`, judged for this system
 
 ### B3 · BFF and importer → PostgreSQL
 
-| Threat                                            | STRIDE | Likelihood | Impact | Status                                                                                                                                      |
-| ------------------------------------------------- | ------ | ---------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| SQL injection through a query parameter           | T, I   | low        | high   | Mitigated. R2DBC binds every parameter. `EventSearchRepository.kt` whitelists sort columns. #1421's API scan fuzzes each parameter          |
-| The database answers on a public address          | I, E   | low        | high   | Mitigated. `listen_addresses` is `localhost` and the private address. `pg_hba.conf` allows the subnet and the pod CIDR                      |
-| The `events` password leaks from git              | I      | low        | low    | Accepted. SOPS with age. SECRETS.md records that the password is useless without network access                                             |
-| A backup is lost or restored wrong                | T, D   | low        | high   | Mitigated. wal-g to Object Storage, a quarterly restore drill (`restore-drill-reminder.yml`), [BACKUPS.md](../ops/BACKUPS.md)               |
-| A backup is read by a key that reaches its bucket | I      | low        | high   | Accepted. wal-g compresses the base backups and the WAL and does not encrypt them (`backups.sh`). Any key of the project can read them, B10 |
+| Threat                                            | STRIDE | Likelihood | Impact | Status                                                                                                                                                                                           |
+| ------------------------------------------------- | ------ | ---------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| SQL injection through a query parameter           | T, I   | low        | high   | Mitigated. R2DBC binds every parameter. `EventSearchRepository.kt` whitelists sort columns. #1421's API scan fuzzes each parameter                                                               |
+| The database answers on a public address          | I, E   | low        | high   | Mitigated. `listen_addresses` is `localhost` and the private address. `pg_hba.conf` allows the subnet and the pod CIDR                                                                           |
+| The `events` password leaks from git              | I      | low        | low    | Accepted. SOPS with age. SECRETS.md records that the password is useless without network access                                                                                                  |
+| A backup is lost or restored wrong                | T, D   | low        | high   | Mitigated. wal-g to Object Storage, a quarterly restore drill (`restore-drill-reminder.yml`), [BACKUPS.md](../ops/BACKUPS.md). An encrypted copy at Scaleway, locked for 30 days (ADR-062)       |
+| The Hetzner account is locked or lost             | D      | low        | high   | Mitigated for the data, on production. `offsite.sh` copies the backups and the state to Scaleway nightly (ADR-062). The running system is not: a rebuild elsewhere needs new infrastructure code |
+| The node's Scaleway key leaks                     | T, I   | low        | low    | Mitigated. It cannot delete, the bucket has a 30-day COMPLIANCE lock, and the contents are encrypted on the node. Hand-made, never in state (CLUSTER_BOOTSTRAP.md §8c)                           |
+| A backup is read by a key that reaches its bucket | I      | low        | high   | Accepted. wal-g compresses the base backups and the WAL and does not encrypt them (`backups.sh`). Any key of the project can read them, B10. The copy at Scaleway is encrypted                   |
 
 ### B4 · Importer → venue, promoter and fan websites
 
@@ -389,7 +391,7 @@ Each of these is a choice. A reviewer who disagrees with one changes the row and
 - `github-dispatch` holds `contents: write`. `repository_dispatch` needs that scope, and the ruleset still requires a pull request.
 - The images key can read and write every bucket of the project, the backups and the OpenTofu state included. A Hetzner key has that reach until a
   bucket policy narrows it, and this repository applies none.
-- The database backups are not encrypted. Whoever holds a key of the project can read them.
+- The database backups at Hetzner are not encrypted. Whoever holds a key of the project can read them. The copy at Scaleway is encrypted.
 - Venue text can steer the model. A translation is text, rendered escaped. A suggestion or an Instagram draft waits for a person (B5, B11).
 - The map-assets image has no signature. The frontend image copies it by digest, and the signature on the frontend image covers the copied files.
 - The map tiles are not checked against a digest, because Protomaps publishes none. TLS to `build.protomaps.com` and the review of the pull request

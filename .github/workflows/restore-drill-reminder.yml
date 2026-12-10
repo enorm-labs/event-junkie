@@ -5,8 +5,8 @@
 # reach BACKUPS.md §9.
 #
 # **Two triggers, two obligations** (#519): **time** — quarterly, to prove the procedure and the
-# numbers still hold — and **change** — a push to `backups.sh` or `postgres.sh` invalidates the last
-# run's evidence. **A PostgreSQL major bump is deliberately not wired up**: `var.postgres_version`
+# numbers still hold — and **change** — a push to `backups.sh`, `postgres.sh` or `offsite.sh`
+# invalidates the last run's evidence. **A PostgreSQL major bump is deliberately not wired up**: `var.postgres_version`
 # lives in a file that moves for a dozen unrelated reasons, and a gate that cries wolf is worse than
 # the note in `infra/AGENTS.md`.
 #
@@ -25,6 +25,7 @@ on:
     paths:
       - 'infra/modules/environment/cloud-init/backups.sh'
       - 'infra/modules/environment/cloud-init/postgres.sh'
+      - 'infra/modules/environment/cloud-init/offsite.sh'
   # Also the only way to produce the first issue: the button exists once the file is on the default branch.
   workflow_dispatch:
 
@@ -93,7 +94,7 @@ jobs:
 
             const why = changeTriggered
               ? `[\`${sha}\`](${context.payload.compare ?? `https://github.com/${owner}/${repo}/commit/${context.sha}`}) changed ` +
-                '`backups.sh` or `postgres.sh`. The last drill proved the *previous* version of those scripts, ' +
+                '`backups.sh`, `postgres.sh` or `offsite.sh`. The last drill proved the *previous* version of those scripts, ' +
                 'so its evidence no longer covers what runs now.'
               : `The quarterly drill for **${year} Q${quarter}**. Nothing is known to be wrong — that is the point. ` +
                 'This proves the procedure still works and that the recorded numbers are still true.';

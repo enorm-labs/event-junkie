@@ -18,6 +18,11 @@ terraform {
       source  = "aminueza/minio"
       version = "~> 3.0"
     }
+    # The off-provider copy (#6298).
+    scaleway = {
+      source  = "scaleway/scaleway"
+      version = "~> 2.94"
+    }
   }
 }
 
@@ -40,4 +45,10 @@ provider "minio" {
   minio_region   = var.object_storage_region
   minio_ssl      = true
   s3_compat_mode = true
+}
+
+provider "scaleway" {
+  # From SCW_ACCESS_KEY / SCW_SECRET_KEY / SCW_DEFAULT_ORGANIZATION_ID, out of the Keychain like the
+  # Hetzner token (.envrc.example). Every resource names its own region and project.
+  region = var.offsite_region
 }

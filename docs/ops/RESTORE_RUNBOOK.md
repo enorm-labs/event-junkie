@@ -36,6 +36,7 @@ Then read §1 for which restore you need, and take the sections in order.
 | The database is gone, corrupt, or the volume is lost                               | §6                                                            | replaced           |
 | The node is gone but the volume is intact                                          | **Not a restore.** CLUSTER_BOOTSTRAP.md § _Rebuilding a node_ | adopted            |
 | `tofu destroy` took the environment                                                | §6, after re-applying the infrastructure                      | rebuilt            |
+| The Hetzner account is locked or gone, or the Hetzner backups are deleted          | §9                                                            | out of reach       |
 
 **The middle two are the common ones**, and both start the same way: restore beside the live database, then decide.
 
@@ -307,7 +308,53 @@ The last one is the most valuable. The first real run of this procedure found th
 | **`rm -rf` on the scratch directory: `Directory not empty`** | The postmaster, or the `wal-g wal-fetch` that `restore_command` started, outlived `pg_ctl -w stop` and is still writing `pg_wal`. Wait for the processes rather than the PID file, §7                                                                                                                                                                                                                                    |
 | **`pgrep -f` or `pkill -f` on the data directory path**      | The pattern matches the command line running it, so over `ssh host '…'` a `pkill` kills its own shell before the cleanup runs. Write it as `[p]ostgres -D …`                                                                                                                                                                                                                                                             |
 | **`recovery stopping` later than the target**                | The target fell inside a transaction; PostgreSQL stops at the next boundary. Correct behaviour                                                                                                                                                                                                                                                                                                                           |
+| **`crypt`: `failed to authenticate decrypted block`**        | The crypt password or salt is wrong. Both come from the password manager, as `rclone obscure` output. There is no other copy. §9                                                                                                                                                                                                                                                                                         |
 | **The tunnel stops working mid-incident**                    | If the node was replaced, its WireGuard server key changed. Update `PublicKey =`. CLUSTER_BOOTSTRAP.md § _Rebuilding a node_                                                                                                                                                                                                                                                                                             |
+
+## 9. Restoring from the off-provider copy
+
+For when Hetzner is out of reach, or its backups are gone. The copy at Scaleway is production's only (BACKUPS.md §3a). It is as fresh as the last nightly
+run, so a restore from it loses up to a day. **It needs the crypt password and salt from the password manager. Without them the copy cannot be read, by
+anyone.**
+
+Any Linux machine with PostgreSQL 18, wal-g and rclone at the versions in `infra/modules/environment/variables.tf` does. A Scaleway key that can read the
+bucket is enough: the node's, or a new one for the `event-junkie-offsite` project.
+
+```sh
+sudo install -d -o "$USER" /srv/offsite && cat > /srv/offsite/rclone.conf <<'EOF'
+[scaleway]
+type = s3
+provider = Scaleway
+region = fr-par
+endpoint = s3.fr-par.scw.cloud
+no_check_bucket = true
+
+[crypt]
+type = crypt
+remote = scaleway:event-junkie-offsite
+filename_encryption = standard
+directory_name_encryption = false
+EOF
+export RCLONE_CONFIG=/srv/offsite/rclone.conf
+read -rs RCLONE_CONFIG_SCALEWAY_ACCESS_KEY_ID; read -rs RCLONE_CONFIG_SCALEWAY_SECRET_ACCESS_KEY
+read -rs RCLONE_CONFIG_CRYPT_PASSWORD; read -rs RCLONE_CONFIG_CRYPT_PASSWORD2    # both as stored: rclone obscure output
+export RCLONE_CONFIG_SCALEWAY_ACCESS_KEY_ID RCLONE_CONFIG_SCALEWAY_SECRET_ACCESS_KEY RCLONE_CONFIG_CRYPT_PASSWORD RCLONE_CONFIG_CRYPT_PASSWORD2
+
+rclone lsf crypt:backups/production/basebackups_005 | tail -3     # readable names mean the password is right
+rclone copy crypt:backups/production /srv/offsite/production --progress
+rclone copy crypt:tfstate /srv/offsite/tfstate                        # the OpenTofu state, for rebuilding elsewhere
+```
+
+Then wal-g reads the local directory instead of a bucket. §4 applies from there, with `WALG_FILE_PREFIX` in place of the two env files:
+
+```sh
+sudo chown -R postgres: /srv/offsite/production
+sudo -u postgres env WALG_FILE_PREFIX=/srv/offsite/production wal-g backup-list
+sudo -u postgres env WALG_FILE_PREFIX=/srv/offsite/production wal-g backup-fetch /var/lib/postgresql/drill LATEST
+```
+
+In §4.2 the `restore_command` becomes `WALG_FILE_PREFIX=/srv/offsite/production wal-g wal-fetch %f %p`. §5's point-in-time recovery works the same, within
+the copy's window.
 
 ---
 

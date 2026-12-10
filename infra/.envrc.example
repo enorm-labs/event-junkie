@@ -11,6 +11,9 @@
 #   security add-generic-password -a "$USER" -s event-junkie-hcloud-token  -w
 #   security add-generic-password -a "$USER" -s event-junkie-s3-access-key -w
 #   security add-generic-password -a "$USER" -s event-junkie-s3-secret-key -w
+#   security add-generic-password -a "$USER" -s event-junkie-scw-access-key -w
+#   security add-generic-password -a "$USER" -s event-junkie-scw-secret-key -w
+#   security add-generic-password -a "$USER" -s event-junkie-scw-organization-id -w
 #
 # direnv evaluates this with bash regardless of your login shell; keep it bash-compatible.
 
@@ -36,6 +39,12 @@ export MINIO_ENDPOINT=fsn1.your-objectstorage.com
 export MINIO_USER="$AWS_ACCESS_KEY_ID"
 export MINIO_PASSWORD="$AWS_SECRET_ACCESS_KEY"
 
+# Scaleway, for the off-provider copy in `bootstrap/offsite.tf` (#6298). An admin key of the
+# operator's, not the node's key: the node's can only write into the copy.
+export SCW_ACCESS_KEY="$(keychain event-junkie-scw-access-key)"
+export SCW_SECRET_KEY="$(keychain event-junkie-scw-secret-key)"
+export SCW_DEFAULT_ORGANIZATION_ID="$(keychain event-junkie-scw-organization-id)"
+
 # Behind a TLS-intercepting proxy the AWS CLI fails every call with
 # `CERTIFICATE_VERIFY_FAILED … self-signed certificate in certificate chain`: it ships its own CA
 # bundle and never consults the macOS keychain, while `curl` and OpenTofu trust the system store.
@@ -48,7 +57,7 @@ fi
 # broken backend config. The MINIO_* names were added after their absence cost an apply (#271):
 # `.envrc` is personal and gitignored, so the provider signed anonymously and Hetzner answered
 # `AccessDenied`, which reads as a wrong key. If you add a variable above, add it here too.
-for _var in HCLOUD_TOKEN AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY MINIO_ENDPOINT MINIO_USER MINIO_PASSWORD; do
+for _var in HCLOUD_TOKEN AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY MINIO_ENDPOINT MINIO_USER MINIO_PASSWORD SCW_ACCESS_KEY SCW_SECRET_KEY SCW_DEFAULT_ORGANIZATION_ID; do
     if [ -z "${!_var}" ]; then
         echo "envrc: ${_var} is empty — is it in the Keychain under the name above?" >&2
     fi
