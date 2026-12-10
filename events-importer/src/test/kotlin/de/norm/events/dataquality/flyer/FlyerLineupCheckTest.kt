@@ -324,7 +324,6 @@ class FlyerLineupCheckTest : BaseControllerTest() {
             ).await()
     }
 
-    @Suppress("LongParameterList") // One flag per way a night leaves the candidates.
     private suspend fun insertEvent(
         title: String,
         hash: String,

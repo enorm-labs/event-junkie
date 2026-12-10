@@ -183,7 +183,6 @@ class CassiopeiaOverviewPageScraperTest {
      * Creates a single `.event-item` HTML block matching the Webflow CMS structure.
      * Includes only the minimal elements the scraper needs for parsing and deduplication.
      */
-    @Suppress("LongParameterList") // Test fixture builder — clarity over parameter count
     private fun eventItem(
         title: String,
         date: String,

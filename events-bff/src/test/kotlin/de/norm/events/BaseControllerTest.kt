@@ -202,7 +202,6 @@ abstract class BaseControllerTest {
             .bindOrNull("family", family)
             .mapId()
 
-    @Suppress("LongParameterList")
     protected suspend fun insertEvent(
         venueId: Long,
         title: String,

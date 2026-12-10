@@ -255,7 +255,6 @@ class DataQualityReportIntegrationTest : BaseControllerTest() {
             .map { row, _ -> row.get("id", Number::class.java)!!.toLong() }
             .awaitSingle()
 
-    @Suppress("LongParameterList")
     private suspend fun insertEvent(
         sourceId: Long?,
         venueId: Long,

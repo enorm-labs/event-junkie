@@ -238,7 +238,6 @@ class SourceLicenceGateIntegrationTest : BaseControllerTest() {
             .map { row -> row.get("id", Long::class.javaObjectType)!! }
             .awaitSingle()
 
-    @Suppress("LongParameterList") // One parameter per column a case varies.
     private suspend fun insertGatedEvent(
         venueId: Long,
         sourceId: Long?,
