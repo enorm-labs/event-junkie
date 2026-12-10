@@ -6,10 +6,10 @@ API objects, Flux cannot reconcile them, and until now nothing could answer "is
 what is running what this repository says". `--check` validates that the panel
 queries return data — a statement about the file, not about the deployment.
 
-    python3 diff_dashboard.py "$AUTH" "$SVC" default /tmp/ej-dashboard.json
+    python3 diff_dashboard.py "$AUTH" http://127.0.0.1:5080 default is-it-healthy.json
 
-Invoked by `apply.sh --diff`; runs on the node, because OpenObserve has no ingress
-route.
+Invoked by `apply.sh --diff`, against the forward `scripts/o2-forward.sh` reaches,
+because OpenObserve has no ingress route.
 
 **A subset comparison, for the reason the alerts one gives at length**: the stored
 object carries fields this repository does not set. Every field the file *does*
@@ -25,20 +25,17 @@ simply omits the key; a null in the file is not an assertion that the field is
 absent. Both are skipped, which leaves the output saying only what changed about
 the dashboard itself.
 
-`differences()` is duplicated from `../alerts/diff_alerts.py` rather than shared.
-Each of these scripts is copied to the node on its own and has to run there with
-nothing beside it, which is what makes a shared module the more expensive option
-for fifteen lines. If a third one appears, that trade changes.
+`differences()` is duplicated from `../alerts/diff_alerts.py` rather than shared:
+fifteen lines, across two directories that otherwise import nothing from each other.
 """
 
 import json
 import subprocess
 import sys
 
-auth, svc, org = sys.argv[1], sys.argv[2], sys.argv[3]
-path = sys.argv[4] if len(sys.argv) > 4 else "/tmp/ej-dashboard.json"
+auth, o2_base, org, path = sys.argv[1], sys.argv[2].rstrip("/"), sys.argv[3], sys.argv[4]
 
-BASE = "http://%s:5080/api/%s/dashboards" % (svc, org)
+BASE = "%s/api/%s/dashboards" % (o2_base, org)
 
 
 def get(url):

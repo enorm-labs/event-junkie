@@ -5,9 +5,10 @@
 the nine panels here were wrong on the first attempt and every one of them failed silently — a
 blank panel and a negative number, not an error. This exists so "it renders" is a checked claim.
 
-Invoked by apply.sh --check; it runs on the node, because OpenObserve has no ingress route.
+Invoked by apply.sh --check, against the forward `scripts/o2-forward.sh` reaches, because OpenObserve
+has no ingress route.
 
-    python3 check_panels.py "$AUTH" "$SVC" /tmp/ej-dashboard.json
+    python3 check_panels.py "$AUTH" http://127.0.0.1:5080 is-it-healthy.json
 
 **Dashboard variables are resolved against the instance first, not substituted from the file.** A
 `query_values` variable stores an empty `value`, so sending the query text verbatim asks for
@@ -24,8 +25,7 @@ import sys
 import time
 import urllib.parse
 
-auth, svc = sys.argv[1], sys.argv[2]
-path = sys.argv[3] if len(sys.argv) > 3 else "/tmp/ej-dashboard.json"
+auth, o2_base, path = sys.argv[1], sys.argv[2].rstrip("/"), sys.argv[3]
 
 end = int(time.time())
 start = end - 6 * 3600
@@ -56,8 +56,8 @@ def resolve_variables():
         stream, field = data.get("stream"), data.get("field")
         if not (name and stream and field):
             continue
-        url = "http://%s:5080/api/default/%s/_values?%s" % (
-            svc,
+        url = "%s/api/default/%s/_values?%s" % (
+            o2_base,
             stream,
             urllib.parse.urlencode(
                 {
@@ -131,7 +131,7 @@ def run_sql(query, stream_type):
             "Content-Type: application/json",
             "-X",
             "POST",
-            "http://%s:5080/api/default/_search?type=%s" % (svc, stream_type or "logs"),
+            "%s/api/default/_search?type=%s" % (o2_base, stream_type or "logs"),
             "--data-binary",
             body,
         ],
@@ -168,8 +168,8 @@ for p in panels:
             if not rows:
                 failures.append(label)
             continue
-        url = "http://%s:5080/api/default/prometheus/api/v1/query_range?%s" % (
-            svc,
+        url = "%s/api/default/prometheus/api/v1/query_range?%s" % (
+            o2_base,
             urllib.parse.urlencode({"query": q, "start": start, "end": end, "step": 300}),
         )
         out = get(url)

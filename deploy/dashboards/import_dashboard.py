@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Replace a dashboard in OpenObserve, matching on title.
 
-Runs on the k3s node, because OpenObserve has no ingress route — see apply.sh, which ships this
-here and invokes it.
+apply.sh runs this against the forward `scripts/o2-forward.sh` reaches, because OpenObserve has no
+ingress route.
 
 **Replace rather than update, and matched on title rather than ID.** OpenObserve's create endpoint
 mints a fresh `dashboardId` on every POST and the repo has no place to record one, so importing
@@ -10,15 +10,15 @@ twice would otherwise leave two near-identical dashboards and no way to tell whi
 Deleting by title first makes the operation idempotent at the cost of a new ID each time, which
 nothing depends on.
 
-    python3 import_dashboard.py "$AUTH" "$SVC" default /tmp/ej-dashboard.json
+    python3 import_dashboard.py "$AUTH" http://127.0.0.1:5080 default is-it-healthy.json
 """
 
 import json
 import subprocess
 import sys
 
-auth, svc, org, path = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4]
-base = "http://%s:5080/api/%s/dashboards" % (svc, org)
+auth, o2_base, org, path = sys.argv[1], sys.argv[2].rstrip("/"), sys.argv[3], sys.argv[4]
+base = "%s/api/%s/dashboards" % (o2_base, org)
 
 
 def curl(*args):
