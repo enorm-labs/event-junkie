@@ -33,6 +33,7 @@ import java.time.LocalDate
  * only its `(support: …)` act. [Zimmer16EventPageScraper] bills the headliner from the event page's text
  * ([billedFromPage]). An improv night is comedy and a night that calls itself a `show` is a show. Another format's
  * card, a reading, a revue or a children's show, bills a bare name or a `+` co-bill, and nobody for a tagline or an `&`.
+ * The event page then bills a card that billed nobody from its text.
  */
 class Zimmer16OverviewPageScraper {
     private val logger = KotlinLogging.logger {}

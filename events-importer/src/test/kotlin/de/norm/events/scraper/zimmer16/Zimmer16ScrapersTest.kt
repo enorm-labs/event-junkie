@@ -86,11 +86,96 @@ class Zimmer16ScrapersTest {
         val enriched = eventPage.enrich(card, Jsoup.parse(yesticketPage("<p>$text</p>"), baseUrl)).shouldNotBeNull()
 
         card.eventType shouldBe EventType.CONCERT.name
+        card.artists.shouldBeEmpty()
         enriched.eventType shouldBe EventType.SHOW.name
+        enriched.artists.map { it.name to it.role } shouldBe listOf("Cora Chilcott" to ArtistRole.HEADLINER)
         eventPage
             .enrich(card, Jsoup.parse(yesticketPage("<p>Cora Chilcott singt Chansons.</p>"), baseUrl))
             .shouldNotBeNull()
             .eventType shouldBe EventType.CONCERT.name
+    }
+
+    @Test
+    fun `keeps the support act a show card billed and reads no headliner from the text`() {
+        val card = scrapeCards(listOf("Cora Chilcott: Marlene Dietrich (support: Hartmut Behrsing)")).single()
+        val text = "Musikalisch-literarische Soirée mit der Schauspielerin und Sängerin Cora Chilcott."
+
+        val enriched = eventPage.enrich(card, Jsoup.parse(yesticketPage("<p>$text</p>"), baseUrl)).shouldNotBeNull()
+
+        enriched.eventType shouldBe EventType.SHOW.name
+        enriched.artists.map { it.name to it.role } shouldBe listOf("Hartmut Behrsing" to ArtistRole.SUPPORT)
+    }
+
+    @Test
+    fun `types a night whose text opens on a Kabarettist as comedy and bills nobody from a poet's title`() {
+        // Event 17433: the title opens with the poet, and the performer sits in its tail.
+        val card = scrapeCards(listOf("Joachim Ringelnatz lebt: H. D. Kühn bringt den großen Dichter auf die Bühne")).single()
+        val text =
+            "Der Berliner Kabarettist H. D. Kühn präsentiert in seiner Rolle als literarische Dame ausgewählte Texte des " +
+                "Schriftstellers, Kabarettisten und Malers Joachim Ringelnatz."
+
+        val enriched = eventPage.enrich(card, Jsoup.parse(yesticketPage("<p>$text</p>"), baseUrl)).shouldNotBeNull()
+
+        card.eventType shouldBe EventType.CONCERT.name
+        enriched.eventType shouldBe EventType.COMEDY.name
+        enriched.artists.shouldBeEmpty()
+    }
+
+    @Test
+    fun `bills the Kabarettistin a comedy night's text introduces`() {
+        val card = scrapeCards(listOf("Anna Muster: Alles halb so wild")).single()
+        val text = "Die Kabarettistin Anna Muster kommt mit ihrem neuen Programm. Anna Muster singt auch."
+
+        val enriched = eventPage.enrich(card, Jsoup.parse(yesticketPage("<p>$text</p>"), baseUrl)).shouldNotBeNull()
+
+        enriched.eventType shouldBe EventType.COMEDY.name
+        enriched.artists.map { it.name } shouldBe listOf("Anna Muster")
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("cabaretInPassing")
+    fun `keeps a concert whose text names cabaret only after its first sentence`(
+        title: String,
+        text: String
+    ) {
+        val card = scrapeCards(listOf(title)).single()
+
+        eventPage
+            .enrich(card, Jsoup.parse(yesticketPage(text), baseUrl))
+            .shouldNotBeNull()
+            .eventType shouldBe EventType.CONCERT.name
+    }
+
+    @Test
+    fun `bills a reading's name title the text repeats, and nobody on an open stage`() {
+        val reading = scrapeCards(listOf("Jakob Muster – Lesebühne am Garbaty")).single()
+        val openStage = scrapeCards(listOf("So noch nie – Die offene Lesebühne in Pankow")).single()
+        val page = yesticketPage("<p>Jakob Muster liest aus seinem neuen Buch. Die offene Lesebühne lädt ein.</p>")
+
+        reading.eventType shouldBe EventType.READING.name
+        reading.artists.shouldBeEmpty()
+        eventPage
+            .enrich(reading, Jsoup.parse(page, baseUrl))
+            .shouldNotBeNull()
+            .artists
+            .map { it.name } shouldBe listOf("Jakob Muster")
+        eventPage
+            .enrich(openStage, Jsoup.parse(page, baseUrl))
+            .shouldNotBeNull()
+            .artists
+            .shouldBeEmpty()
+    }
+
+    @Test
+    fun `bills no theatre format that heads a comedy title`() {
+        // Event 17422.
+        val card = scrapeCards(listOf("Improtheater – Im Freien Fall")).single()
+        val page = yesticketPage("<p>Improtheater ist Theater ohne Drehbuch.</p>")
+
+        val enriched = eventPage.enrich(card, Jsoup.parse(page, baseUrl)).shouldNotBeNull()
+
+        enriched.eventType shouldBe EventType.COMEDY.name
+        enriched.artists.shouldBeEmpty()
     }
 
     @ParameterizedTest(name = "{0}: {1}")
@@ -222,6 +307,17 @@ class Zimmer16ScrapersTest {
     }
 
     private companion object {
+        /** Event 13395, and a concert whose second sentence introduces a Kabarettist. */
+        @JvmStatic
+        fun cabaretInPassing(): List<Arguments> =
+            listOf(
+                Arguments.of(
+                    "Friederike Ziegler, Zieh Dich aus Petronella",
+                    "<p>Friederike Ziegler singt Lieder der Zwanziger.</p><p>Sie erzählt von den Cabarets und dem Cabaret-Zirkus.</p>"
+                ),
+                Arguments.of("Steffen Jung", "<p>Steffen Jung spielt Gitarre. Der Kabarettist Max Muster liest dazu.</p>")
+            )
+
         val TYPED_TITLES =
             listOf(
                 "Improtheater – Im Freien Fall",
