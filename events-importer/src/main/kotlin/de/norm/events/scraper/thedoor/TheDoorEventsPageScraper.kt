@@ -15,6 +15,7 @@ import de.norm.events.scraper.isNonArtistName
 import de.norm.events.scraper.mapSkippingFailures
 import de.norm.events.scraper.parseGermanDate
 import de.norm.events.scraper.parseTime
+import de.norm.events.scraper.splitCrossBilled
 import de.norm.events.scraper.textAt
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.jsoup.nodes.Document
@@ -33,6 +34,10 @@ import java.util.Locale
  * is a night.
  *
  * **A closed day is skipped too**: the grid shows a holiday as a card titled `WE ARE CLOSED` with the lineup `-` ([isClosureNotice]).
+ *
+ * **A spaced, upper-case ` X ` in a lineup entry is a back-to-back** (`Niklas Beuscher X MELENDEZ`, #6246): it bills two DJs,
+ * the second marked [ScrapedArtist.b2bWithPrevious]. A lower-case ` x ` stays in the name. The night title (`Fleur X The Door`)
+ * is not read for acts.
  */
 class TheDoorEventsPageScraper {
     private val logger = KotlinLogging.logger {}
@@ -71,7 +76,10 @@ class TheDoorEventsPageScraper {
             imageUrl = card.imgSrcAt("img"),
             sourceUrl = sourceUrl,
             sourceId = "${EventSource.THE_DOOR.sourceIdPrefix}$date",
-            artists = lineup.map { ScrapedArtist(name = it, role = ArtistRole.DJ) }
+            artists =
+                lineup.flatMap { entry ->
+                    backToBackDjs(entry).mapIndexed { index, name -> ScrapedArtist(name = name, role = ArtistRole.DJ, b2bWithPrevious = index > 0) }
+                }
         )
     }
 
@@ -87,7 +95,11 @@ class TheDoorEventsPageScraper {
             .filterNot { it.lowercase() in COMING_SOON || isNonArtistName(it) }
     }
 
+    /** [entry] cut at its ` X ` joins, a [splitCrossBilled] known duo kept whole; an entry without an upper-case ` X ` is one DJ. */
+    private fun backToBackDjs(entry: String): List<String> = if (UPPER_CASE_X.containsMatchIn(entry)) splitCrossBilled(entry) else listOf(entry)
+
     private companion object {
+        val UPPER_CASE_X = Regex("""\sX\s""")
         val DATE = Regex("""\d{1,2}\.\d{1,2}\.\d{4}""")
         const val LINEUP_LABEL = "LINEUP:"
         val COMING_SOON = setOf("coming soon", "soon", "announced soon", "tba soon")

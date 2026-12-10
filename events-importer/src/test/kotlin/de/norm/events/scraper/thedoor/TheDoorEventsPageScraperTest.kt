@@ -107,6 +107,36 @@ class TheDoorEventsPageScraperTest {
         scrapeCard("Closed Captions", "Lia").map { it.title } shouldContainExactly listOf("Closed Captions")
     }
 
+    // #6246: `Fleur X The Door` bills `Niklas Beuscher X MELENDEZ`, a back-to-back of two DJs.
+    @Test
+    fun `an upper-case X in a lineup entry bills two DJs back to back and leaves the title whole`() {
+        val night = scraper.scrape(fixtureDocument("thedoor/thedoor-events-closed-day.html", baseUrl), baseUrl).single { it.eventDate.dayOfMonth == 12 }
+
+        night.title shouldBe "Fleur X The Door"
+        night.artists.map { it.name } shouldContainExactly listOf("Niklas Beuscher", "MELENDEZ")
+        night.artists.map { it.b2bWithPrevious } shouldContainExactly listOf(false, true)
+        night.artists.map { it.role }.distinct() shouldContainExactly listOf(ArtistRole.DJ)
+    }
+
+    @Test
+    fun `an X join splits inside a comma list and marks only the DJ after it`() {
+        val artists = scrapeCard("Night", "ABF, Lia X Mo, NOVCØ").single().artists
+
+        artists.map { it.name } shouldContainExactly listOf("ABF", "Lia", "Mo", "NOVCØ")
+        artists.map { it.b2bWithPrevious } shouldContainExactly listOf(false, false, true, false)
+    }
+
+    @Test
+    fun `an x inside a word or a lower-case x keeps the name whole`() {
+        scrapeCard("Night", "Xenia Alexx, DJ Maxx").single().artists.map { it.name } shouldContainExactly listOf("Xenia Alexx", "DJ Maxx")
+        scrapeCard("Night", "Lia x Mo").single().artists.map { it.name } shouldContainExactly listOf("Lia x Mo")
+    }
+
+    @Test
+    fun `a known duo billed with an X stays one act`() {
+        scrapeCard("Night", "Noah X Petter").single().artists.map { it.name } shouldContainExactly listOf("Noah X Petter")
+    }
+
     @Test
     fun `a page without a grid yields nothing`() {
         scraper.scrape(Jsoup.parse("<html><body><p>Closed</p></body></html>", baseUrl), baseUrl).shouldBeEmpty()
