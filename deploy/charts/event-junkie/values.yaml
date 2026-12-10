@@ -438,8 +438,8 @@ images:
       # carrying 94 fixable findings (#1273).
       # **Scan the candidate too, not just the newest tag.** v4.0.19 moved the base to ubuntu:26.04 and
       # brought in a second Go binary, `usr/bin/pebble`, with three HIGH findings; v4.0.20 dropped it again.
-      # v4.0.24, Go stdlib 1.27.4: no fixable finding on either architecture, and one Go binary.
-      digest: "sha256:5f3546e097bde5d2c568bf5110c4e3fb4af9bbe2cc5da6390067fda034a88db3"
+      # v4.0.27, glibc 2.43-2ubuntu2.8 and Go stdlib 1.27.5: no fixable finding on either architecture, and one Go binary.
+      digest: "sha256:16085e1d720e75f90df61eb4beaadb02726f32204a827419d38ccdf4d79301c4"
       pullPolicy: IfNotPresent
     # A Secret holding IMGPROXY_KEY and IMGPROXY_SALT, both hex.
     existingSecret: "event-junkie-imgproxy"
