@@ -55,6 +55,11 @@ val ZUR_KLAPPE_LIMITATIONS =
             "the venue sets no cover image; its only image is a generated title card for link previews",
             verified = "2026-09-30"
         ),
+        AcceptedLimitation(
+            LimitedAspect.TICKET_URL,
+            "the site links no ticket shop for a night, only the club's Resident Advisor profile",
+            verified = "2026-12-10"
+        ),
         houseGenre = "Techno, House",
         // The club also hosts live performances and art events, which play no techno.
         houseGenreTypes = setOf(EventType.PARTY)

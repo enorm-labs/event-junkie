@@ -52,5 +52,6 @@ val KUEHLSPOT_LIMITATIONS =
             LimitedAspect.PER_EVENT_PAGE,
             "the site publishes no page per night, so every night points at the home page",
             verified = "2026-10-16"
-        )
+        ),
+        AcceptedLimitation(LimitedAspect.EVENT_TYPE, "the site files no kind per night, so every night is typed as a concert", verified = "2026-12-10")
     )

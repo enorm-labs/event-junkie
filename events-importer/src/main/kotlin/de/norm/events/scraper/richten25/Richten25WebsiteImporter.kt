@@ -31,5 +31,6 @@ val RICHTEN25_LIMITATIONS =
         AcceptedLimitation(LimitedAspect.DESCRIPTION, "each night is one lineup line, with no text", verified = "2026-10-08"),
         AcceptedLimitation(LimitedAspect.GENRE, "the space is for experimental music, and no night names a style", verified = "2026-10-08"),
         AcceptedLimitation(LimitedAspect.PER_EVENT_PAGE, "a night has no page of its own", verified = "2026-10-13"),
-        AcceptedLimitation(LimitedAspect.PROMOTERS, "the venue presents every night itself", verified = "2026-10-13")
+        AcceptedLimitation(LimitedAspect.PROMOTERS, "the venue presents every night itself", verified = "2026-10-13"),
+        AcceptedLimitation(LimitedAspect.TICKET_URL, "the programme is a text list that links no ticket shop", verified = "2026-12-10")
     )

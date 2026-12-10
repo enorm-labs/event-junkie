@@ -48,5 +48,6 @@ val KATER_LIMITATIONS =
             verified = "2026-09-30"
         ),
         AcceptedLimitation(LimitedAspect.PROMOTERS, "the venue presents every night itself", verified = "2026-10-13"),
+        AcceptedLimitation(LimitedAspect.DESCRIPTION, "most nights print only their floors and running order, with no blurb", verified = "2026-12-10"),
         houseGenre = "Techno, House"
     )

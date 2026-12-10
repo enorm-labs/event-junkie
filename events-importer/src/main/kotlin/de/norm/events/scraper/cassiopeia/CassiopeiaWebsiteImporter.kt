@@ -65,5 +65,11 @@ class CassiopeiaWebsiteImporter(
 val CASSIOPEIA_LIMITATIONS =
     VenueLimitations(
         EventSource.CASSIOPEIA,
-        AcceptedLimitation(LimitedAspect.PRICE, "the venue prints no figure on its listing or its event pages", verified = "2026-09-30")
+        AcceptedLimitation(LimitedAspect.PRICE, "the venue prints no figure on its listing or its event pages", verified = "2026-09-30"),
+        AcceptedLimitation(LimitedAspect.ARTISTS, "a party is billed by its name, and its DJs go unnamed", verified = "2026-12-10"),
+        AcceptedLimitation(
+            LimitedAspect.PROMOTERS,
+            "a promoter is named only where a description line credits one, and most nights carry none",
+            verified = "2026-12-10"
+        )
     )

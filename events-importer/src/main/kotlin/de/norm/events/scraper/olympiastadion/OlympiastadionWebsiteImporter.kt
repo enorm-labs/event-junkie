@@ -79,5 +79,7 @@ val OLYMPIASTADION_LIMITATIONS =
         ),
         AcceptedLimitation(LimitedAspect.PROMOTERS, "the page names the ticket shop, not the promoter", verified = "2026-11-02"),
         AcceptedLimitation(LimitedAspect.SOLD_OUT, "the page states no ticket status", verified = "2026-11-02"),
-        AcceptedLimitation(LimitedAspect.END_TIME, "the page gives no end time", verified = "2026-11-02")
+        AcceptedLimitation(LimitedAspect.END_TIME, "the page gives no end time", verified = "2026-11-02"),
+        AcceptedLimitation(LimitedAspect.EVENT_TYPE, "the stadium files every show as an event and names no kind for a concert", verified = "2026-12-10"),
+        AcceptedLimitation(LimitedAspect.START_TIME, "the stadium prints the start as `folgt` until the tour announces it", verified = "2026-12-10")
     )

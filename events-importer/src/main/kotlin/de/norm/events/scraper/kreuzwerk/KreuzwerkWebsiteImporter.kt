@@ -50,5 +50,7 @@ val KREUZWERK_LIMITATIONS =
             verified = "2026-10-17"
         ),
         AcceptedLimitation(LimitedAspect.PROMOTERS, "the listing names no collective apart from the night's title", verified = "2026-10-17"),
+        AcceptedLimitation(LimitedAspect.ARTISTS, "a night far ahead bills its line-up as `TBA` until it is announced", verified = "2026-12-10"),
+        AcceptedLimitation(LimitedAspect.DESCRIPTION, "a night far ahead has no text until its line-up is announced", verified = "2026-12-10"),
         houseGenre = "Techno, House"
     )

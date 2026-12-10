@@ -40,5 +40,10 @@ val BINUU_LIMITATIONS =
             "the payload carries no price field and the pages print no figure; tickets are sold through outside shops",
             verified = "2026-09-30"
         ),
-        AcceptedLimitation(LimitedAspect.GENRE, "the payload and JSON-LD carry no genre; style appears only in the description", verified = "2026-09-30")
+        AcceptedLimitation(LimitedAspect.GENRE, "the payload and JSON-LD carry no genre; style appears only in the description", verified = "2026-09-30"),
+        AcceptedLimitation(
+            LimitedAspect.PROMOTERS,
+            "a night without a `promoters[]` entry names its host only in the title or the prose",
+            verified = "2026-12-10"
+        )
     )

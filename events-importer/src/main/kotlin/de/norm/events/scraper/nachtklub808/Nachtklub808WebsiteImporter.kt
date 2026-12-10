@@ -35,5 +35,10 @@ val NACHTKLUB_808_LIMITATIONS =
             "a collective is named only in the title, and read only where the title marks its host: hosted by, presents, invites, meets",
             verified = "2026-11-15",
             issue = 5080
+        ),
+        AcceptedLimitation(
+            LimitedAspect.TICKET_URL,
+            "the club sells no tickets online: entry is at the door, through a table reservation or the guest list",
+            verified = "2026-12-10"
         )
     )

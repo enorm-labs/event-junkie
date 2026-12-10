@@ -101,5 +101,10 @@ val GRETCHEN_LIMITATIONS =
             LimitedAspect.IMAGE,
             "where the venue uploads no flyer, the gig shows only the house template `vorlage website.jpg`, and its detail page has no image",
             verified = "2026-12-04"
+        ),
+        AcceptedLimitation(
+            LimitedAspect.PROMOTERS,
+            "the club presents most nights itself, credited `Veranstalter*in: Gretchen`; only an outside promoter is named",
+            verified = "2026-12-10"
         )
     )

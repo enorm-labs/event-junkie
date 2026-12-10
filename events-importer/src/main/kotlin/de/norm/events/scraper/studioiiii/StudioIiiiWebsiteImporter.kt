@@ -40,5 +40,10 @@ val STUDIO_IIII_LIMITATIONS =
         AcceptedLimitation(LimitedAspect.PROMOTERS, "the site credits no promoter beside the night's name", verified = "2026-10-17"),
         AcceptedLimitation(LimitedAspect.SOLD_OUT, "the site states no ticket status", verified = "2026-10-17"),
         AcceptedLimitation(LimitedAspect.CANCELLATION, "the site has no status field, so a cancelled night can only disappear", verified = "2026-10-17"),
-        AcceptedLimitation(LimitedAspect.PER_EVENT_PAGE, "the site publishes no page per night, so every night points at the homepage", verified = "2026-10-17")
+        AcceptedLimitation(
+            LimitedAspect.PER_EVENT_PAGE,
+            "the site publishes no page per night, so every night points at the homepage",
+            verified = "2026-10-17"
+        ),
+        AcceptedLimitation(LimitedAspect.DESCRIPTION, "most nights carry only a date line, a title and a line-up, with no text", verified = "2026-12-10")
     )
