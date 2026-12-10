@@ -39,7 +39,7 @@ class ImageMetricsRefreshService(
      * this line says why it froze.
      */
     @Scheduled(fixedDelayString = $$"${app.metrics.refresh-interval-ms:60000}")
-    @Suppress("TooGenericExceptionCaught", "SuspendFunSwallowedCancellation") // Intentional: monitoring must not be able to fail the application
+    @Suppress("TooGenericExceptionCaught") // Intentional: monitoring must not be able to fail the application
     suspend fun refreshGauges() {
         try {
             metrics.updateUrlStates(repository.countUrlStates())

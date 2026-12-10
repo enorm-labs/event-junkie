@@ -42,7 +42,6 @@ class EventEnrichmentService(
      * @param eventSourceId the enrichment source; its own id never owns an event.
      * @param licences the enrichment source's, applied to what it fills as to any source's row.
      */
-    @Suppress("LongParameterList") // The same facts about the source as EventUpsertService.upsertAndCleanup.
     suspend fun enrich(
         scrapedEvents: List<ScrapedEvent>,
         venueId: Long,

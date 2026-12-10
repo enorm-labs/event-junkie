@@ -14,7 +14,6 @@ import java.time.LocalDate
  * A name that is not here is a `400` (#815); the endpoints derive their accepted set from this
  * class ([de.norm.events.common.QueryParameters]).
  */
-@Suppress("LongParameterList")
 data class EventFilterParams(
     @field:Parameter(
         description = "Event type filter, e.g. CONCERT (case-insensitive). Repeatable: an event of any given type matches. An unknown type matches nothing."
