@@ -10,6 +10,7 @@ import io.kotest.matchers.string.shouldNotContain
 import io.kotest.matchers.string.shouldStartWith
 import org.jsoup.Jsoup
 import org.junit.jupiter.api.Test
+import java.math.BigDecimal
 import java.time.LocalTime
 
 class AuslandEventPageScraperTest {
@@ -25,6 +26,7 @@ class AuslandEventPageScraperTest {
         event.doorsTime shouldBe LocalTime.of(19, 0)
         event.startTime shouldBe LocalTime.of(20, 0)
         event.priceNote shouldBe "Tickets (only at the door) from 10+ €"
+        event.priceBoxOffice shouldBe BigDecimal("10")
         event.sourceId shouldBe "ausland:lorena-izquierdo-mizuki-ishikawa-matthias-koole-frictive-frequencies"
     }
 
@@ -60,6 +62,7 @@ class AuslandEventPageScraperTest {
         val event = scraper.scrape(fixtureDocument("ausland/ausland-event-eclat-crew.html", url), url).shouldNotBeNull()
 
         event.priceNote shouldBe "Free entry, registration required."
+        event.priceBoxOffice.shouldBeNull()
         event.doorsTime.shouldBeNull()
     }
 
@@ -69,6 +72,7 @@ class AuslandEventPageScraperTest {
         val event = scraper.scrape(fixtureDocument("ausland/ausland-event-vinyl-hours.html", url), url).shouldNotBeNull()
 
         event.priceNote shouldBe "Donation suggestion: € 5,00 - € 20"
+        event.priceBoxOffice.shouldBeNull()
     }
 
     @Test
@@ -102,6 +106,43 @@ class AuslandEventPageScraperTest {
 
         event.doorsTime.shouldBeNull()
         event.startTime shouldBe LocalTime.of(20, 0)
+    }
+
+    @Test
+    fun `stores the one euro figure of a price line as the box-office price and keeps the line as the note (#6308)`() {
+        val lines =
+            mapOf(
+                // Events 17577, 11698 and 11920.
+                "Tickets: 12€ at door only" to "Tickets: 12€ at door only",
+                "Start 20:30<br>Ticket only at the door €12.-" to "Start 20:30\nTicket only at the door €12.-",
+                "doors 19:30m, music/content 20h<br>12+ € (at the door)" to "doors 19:30m, music/content 20h\n12+ € (at the door)",
+                "Tickets 8,50 €" to "Tickets 8,50 €"
+            )
+
+        lines.forEach { (paragraph, note) ->
+            val event = scraper.scrape(eventPage(paragraph), frictiveUrl).shouldNotBeNull()
+
+            event.priceNote shouldBe note
+            event.priceBoxOffice shouldBe if (note.contains("8,50")) BigDecimal("8.50") else BigDecimal("12")
+        }
+    }
+
+    @Test
+    fun `keeps two figures, a range, a donation or a presale figure as a note only (#6308)`() {
+        listOf(
+            "Tickets 10€ / 12€ reduced",
+            "Presale 10€ | Door 12€",
+            "Tickets 10-15 €",
+            "Tickets 10 – 15 €",
+            "Spende 10€",
+            "Sliding scale, 10€ suggested",
+            "Pay by donation, from 5€"
+        ).forEach { line ->
+            val event = scraper.scrape(eventPage(line), frictiveUrl).shouldNotBeNull()
+
+            event.priceBoxOffice.shouldBeNull()
+            event.priceNote.shouldNotBeNull()
+        }
     }
 
     @Test

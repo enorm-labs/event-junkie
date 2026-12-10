@@ -71,14 +71,15 @@ class KlunkerkranichWebsiteImporter(
         event: ScrapedEvent,
         document: Document
     ): ScrapedEvent {
-        val (priceBoxOffice, priceNote) = detailPageScraper.scrapePrice(document)
+        val price = detailPageScraper.scrapePrice(document)
         val description = detailPageScraper.scrapeDescription(document, event.title)
         return event
             .copy(
                 description = description,
                 imageUrl = detailPageScraper.scrapeImageUrl(document) ?: event.imageUrl,
-                priceBoxOffice = priceBoxOffice,
-                priceNote = priceNote,
+                pricePresale = price.presale,
+                priceBoxOffice = price.boxOffice,
+                priceNote = price.note,
                 artists = event.artists.ifEmpty { pageLineup(document, event.title) },
                 detailUnavailable = description == null
             )

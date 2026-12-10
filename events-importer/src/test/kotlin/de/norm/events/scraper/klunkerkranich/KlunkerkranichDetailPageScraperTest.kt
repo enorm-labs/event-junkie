@@ -1,6 +1,7 @@
 package de.norm.events.scraper.klunkerkranich
 
 import de.norm.events.scraper.fixtureDocument
+import de.norm.events.scraper.klunkerkranich.KlunkerkranichDetailPageScraper.EntryPrice
 import de.norm.events.scraper.splitBilingualDescription
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.nulls.shouldBeNull
@@ -17,7 +18,7 @@ import java.math.BigDecimal
  * Unit tests for [KlunkerkranichDetailPageScraper].
  *
  * The event page contributes a blurb, an entry charge and the full-size poster, so these cover the
- * two price shapes the venue writes — a range charged by arrival time, and a lone figure — and the
+ * price shapes the venue writes — a range charged by arrival time, a lone figure, a presale-only figure — and the
  * boilerplate the blurb has to be cut out of.
  *
  * Both fixtures had their `<script>` elements removed when they were captured: the pages inline
@@ -67,23 +68,44 @@ class KlunkerkranichDetailPageScraperTest {
 
     @Test
     fun `stores a lone figure as the box-office price`() {
-        scraper.scrapePrice(singlePage()) shouldBe (BigDecimal("3") to null)
+        scraper.scrapePrice(singlePage()) shouldBe EntryPrice(boxOffice = BigDecimal("3"))
+    }
+
+    /** A sidebar whose "Wieviel" block reads [text]. */
+    private fun priceBlock(text: String): Document = Jsoup.parse("""<aside class="c-article__sidebar"><h2>Wieviel</h2><p>$text</p></aside>""", pageUrl)
+
+    @Test
+    fun `reads a from price as the box-office price`() {
+        scraper.scrapePrice(priceBlock("ab 12€")) shouldBe EntryPrice(boxOffice = BigDecimal("12"))
+        scraper.scrapePrice(priceBlock("from 8,50 €")) shouldBe EntryPrice(boxOffice = BigDecimal("8.50"))
+    }
+
+    @Test
+    fun `stores the figure of a night without a door sale as the presale price and keeps the block as the note (event 13138)`() {
+        val text = "ab 45€ + Gebühren / from 45€ + fees – Keine Abendkasse: Tickets NUR im Vorverkauf / Pre-Sale Only!"
+
+        scraper.scrapePrice(priceBlock(text)) shouldBe EntryPrice(presale = BigDecimal("45"), note = text)
+    }
+
+    @Test
+    fun `keeps a from range as the note, even on a night without a door sale`() {
+        scraper.scrapePrice(priceBlock("ab 5-9€ Pre-Sale Only")) shouldBe EntryPrice(note = "ab 5-9€")
     }
 
     @Test
     fun `stores an arrival-time range as a price note, without the standing notice`() {
-        scraper.scrapePrice(rangePage()) shouldBe (null to "5-9€")
+        scraper.scrapePrice(rangePage()) shouldBe EntryPrice(note = "5-9€")
     }
 
     @Test
     fun `keeps a figure-less entry charge verbatim so a free night is still recognisable`() {
-        val document =
-            Jsoup.parse(
-                """<aside class="c-article__sidebar"><h2>Wieviel</h2><p>Eintritt frei</p></aside>""",
-                "https://klunkerkranich.org/events/x/"
-            )
+        scraper.scrapePrice(priceBlock("Eintritt frei")) shouldBe EntryPrice(note = "Eintritt frei")
+    }
 
-        scraper.scrapePrice(document) shouldBe (null to "Eintritt frei")
+    @Test
+    fun `reads a price behind the Eintritt label the live sidebar prints`() {
+        scraper.scrapePrice(priceBlock("Eintritt: 12€")) shouldBe EntryPrice(boxOffice = BigDecimal("12"))
+        scraper.scrapePrice(priceBlock("Eintritt: 5-9€ Please note: the entrance is not a sliding scale")) shouldBe EntryPrice(note = "5-9€")
     }
 
     @Test
@@ -108,7 +130,7 @@ class KlunkerkranichDetailPageScraperTest {
         val empty = Jsoup.parse("<html><body><main></main></body></html>", "https://klunkerkranich.org/events/x/")
 
         scraper.scrapeDescription(empty, singleTitle).shouldBeNull()
-        scraper.scrapePrice(empty) shouldBe (null to null)
+        scraper.scrapePrice(empty) shouldBe EntryPrice()
         scraper.scrapeImageUrl(empty).shouldBeNull()
     }
 

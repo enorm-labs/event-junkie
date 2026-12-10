@@ -59,8 +59,8 @@ val AUSLAND_LIMITATIONS =
         AcceptedLimitation(LimitedAspect.END_TIME, "the listing gives one clock per event, and an end only appears in some texts", verified = "2026-10-16"),
         AcceptedLimitation(
             LimitedAspect.PRICE,
-            "a price appears only as prose in some event texts, kept as a note; the rest state none",
-            verified = "2026-10-16"
+            "a price appears only as prose in some event texts, kept as a note; a lone figure is also stored as the box-office price, and the rest state none",
+            verified = "2026-12-10"
         ),
         AcceptedLimitation(
             LimitedAspect.TICKET_URL,
