@@ -25,7 +25,6 @@ dependencyManagement {
 }
 
 dependencies {
-    // Shared domain model and utilities from the events-core library module
     implementation(project(":events-core"))
 
     // The fixtures carry `ModuleDiagram`, which ModularityTests uses here and in the importer. Each
@@ -85,7 +84,6 @@ dependencies {
     // Object Storage is Ceph on spinning disks, so a miss is a seek per image per first visitor.
     implementation("com.github.ben-manes.caffeine:caffeine")
 
-    // Logging — idiomatic SLF4J wrapper (see: https://github.com/oshai/kotlin-logging)
     implementation("io.github.oshai:kotlin-logging-jvm:${property("kotlin-logging.version")}")
 
     // Visitor sign-in: sessions, CSRF and /api/me (ADR-053)
@@ -120,12 +118,9 @@ dependencies {
     testImplementation("org.jetbrains.kotlin:kotlin-test-junit5")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 
-    // Kotest assertions – expressive matchers for readable test assertions
-    // See: https://kotest.io/docs/assertions/assertions.html
     testImplementation("io.kotest:kotest-assertions-core:${property("kotest.version")}")
 
-    // Kotest property testing – generated inputs for the calendar feed and the notification cursor. Runs under JUnit 5 through `checkAll`.
-    // See: https://kotest.io/docs/proptest/property-based-testing.html
+    // Property tests for the calendar feed and the notification cursor, under JUnit 5 through `checkAll`.
     testImplementation("io.kotest:kotest-property:${property("kotest.version")}")
 
     // Testcontainers

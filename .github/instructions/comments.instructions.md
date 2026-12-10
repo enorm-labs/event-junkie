@@ -49,10 +49,11 @@ Lint enforces the mechanical half of this; the rest is review.
       stops every session's build (#5140).
     - **TS and Vue**: `event-junkie/max-comment-lines` (15, measured from this tree), `comment-density` and `comment-smell` in `events-frontend/eslint-rules/`,
       the same semantics; `// eslint-disable-next-line` with a reason.
-    - **Terraform, shell, YAML, Python**: `scripts/comment-lint.sh check` fails on **any** violation, no baseline. Density is **55% for the declarative
-      formats, 70% for code**, floor 21 lines rather than 25 (#721) — in HCL and YAML one comment explains one assignment, and 70 was measured to flag two
-      files where 55 flags seventeen. `# comment-lint: allow <reason>` on the line above a block, `# comment-lint: allow-file <reason>` for density; a bare
-      directive is itself a violation.
+    - **Terraform, shell, YAML, Python and the Gradle `*.kts` scripts**: `scripts/comment-lint.sh check` fails on **any** violation, no baseline. It
+      reads `#` comments, and `//` and `/* */` in a `.kts` file, which detekt does not analyse. Density is **55%, and 70% for `.kts`**, the cap
+      `CommentDensity` gives Kotlin; floor 21 lines rather than 25 (#721) — in HCL and YAML one comment explains one assignment, and 70 was measured to
+      flag two files where 55 flags seventeen. `# comment-lint: allow <reason>` (`//` in a `.kts` file) on the line above a block,
+      `# comment-lint: allow-file <reason>` for density; a bare directive is itself a violation.
     - **A block's length is its lines that carry something**: blank `*` and `#` separators do not count (#741, #750), so paragraphing is never penalised.
       Density counts a blank comment line in both halves of the ratio, deliberately, so paragraphing does not move it.
 - **Length is welcome in one place — venue scraper KDoc**, which carries the shape of a hand-authored source: the markup sample, the trap, the counterexample.

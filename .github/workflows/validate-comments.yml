@@ -25,7 +25,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Check comment rules for Terraform, shell, YAML and Python
+      - name: Check comment rules for Terraform, shell, YAML, Python and Gradle scripts
         run: scripts/comment-lint.sh check
 
       # After the check, so a real violation is first in the log. This asserts what the linter counts — a
@@ -43,7 +43,7 @@ jobs:
           {
             echo "## Comment rules"
             echo
-            echo "A comment broke one of the rules for .tf, .sh, .yaml or .py. The fix is to"
+            echo "A comment broke one of the rules for .tf, .sh, .yaml, .py or .kts. The fix is to"
             echo "compress or delete it, or to say why it has to stay:"
             echo
             echo '```bash'

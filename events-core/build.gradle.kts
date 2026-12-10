@@ -7,8 +7,6 @@ plugins {
     `java-test-fixtures`
 }
 
-// Use the same Java toolchain as events-bff and events-importer so the
-// compiled library bytecode is compatible with its consumers.
 java {
     toolchain {
         languageVersion = JavaLanguageVersion.of(property("java.version").toString().toInt())
@@ -20,16 +18,9 @@ repositories {
     mavenCentral()
 }
 
-// This module applies `io.spring.dependency-management` but NOT the Spring Boot plugin (it is a
-// library, not an app), so no Boot BOM reaches it and Modulith's transitives choose the versions.
-// That gap is easy to miss: events-bff and events-importer resolve what Boot pins while this
-// module quietly keeps the older artifact, and the CVE scan reads every module.
-//
-// Importing the Boot BOM here is NOT the fix. Without the Boot plugin nothing aligns the BOM's
-// `kotlin.version` with the Kotlin plugin's, so the BOM forces its own Kotlin onto the
-// compiler-plugin classpath and `compileKotlin` dies with a null plugin classpath. To lift a
-// Spring Framework CVE here, import `org.springframework:spring-framework-bom` instead: it manages
-// `org.springframework:spring-*` and nothing else.
+// No Boot plugin here, so no Boot BOM: Modulith's transitives choose versions, and the CVE scan reads them too.
+// Importing the Boot BOM forces its Kotlin onto the compiler-plugin classpath, and `compileKotlin` fails.
+// To lift a Spring Framework CVE, import `org.springframework:spring-framework-bom`, which manages `spring-*` only.
 dependencyManagement {
     imports {
         mavenBom("org.springframework.modulith:spring-modulith-bom:${property("spring-modulith.version")}")
@@ -41,32 +32,24 @@ dependencies {
     api("org.springframework.modulith:spring-modulith-starter-core")
     testImplementation("org.springframework.modulith:spring-modulith-starter-test")
 
-    // `ModuleDiagram` in the fixtures reads `ApplicationModules`, which lives in
-    // `spring-modulith-core` — a dependency of `spring-modulith-starter-test`, not of
-    // `starter-core`, so neither the `api()` above nor the fixtures' implicit dependency on the
-    // main source set brings it. Declared by name, versioned by the Modulith BOM.
+    // `ModuleDiagram` in the fixtures reads `ApplicationModules` from `spring-modulith-core`, which only
+    // `starter-test` brings, and the fixtures do not see test dependencies.
     testFixturesImplementation("org.springframework.modulith:spring-modulith-core")
 
     // `@JsonValue` on the slug enums, so the importer's API and the BFF's OpenAPI document carry the slug.
     compileOnly("com.fasterxml.jackson.core:jackson-annotations:${property("jackson-annotations.version")}")
 
-    // Kotlin Logging — idiomatic SLF4J wrapper for Kotlin
-    // See: https://github.com/oshai/kotlin-logging
     implementation("io.github.oshai:kotlin-logging-jvm:${property("kotlin-logging.version")}")
 
     testImplementation(kotlin("test"))
 
-    // DomainClassDiagramTest reads the domain classes' primary constructors to generate the diagram
-    // in docs/DATA_MODEL.md. Declared at the Kotlin plugin's version: it arrives transitively too,
-    // at an older one, and reflection against a newer stdlib is not a gamble worth taking.
+    // DomainClassDiagramTest reflects on the domain classes. Declared at the Kotlin plugin's version,
+    // because the transitive one is older than the stdlib it would reflect on.
     testImplementation(kotlin("reflect"))
 
-    // Kotest assertions – expressive matchers for readable test assertions
-    // See: https://kotest.io/docs/assertions/assertions.html
     testImplementation("io.kotest:kotest-assertions-core:${property("kotest.version")}")
 
-    // Kotest property testing – generated inputs for the money scale. Runs under JUnit 5 through `checkAll`.
-    // See: https://kotest.io/docs/proptest/property-based-testing.html
+    // Property tests for the money scale, under JUnit 5 through `checkAll`.
     testImplementation("io.kotest:kotest-property:${property("kotest.version")}")
 }
 
@@ -80,14 +63,8 @@ kotlin {
 tasks.test {
     useJUnitPlatform()
 
-    // SchemaConfigurationTest defends a repo-wide invariant — that no hand-written statement in
-    // either application names the schema literally — so it reads the sibling modules' sources at
-    // runtime. Those files are not otherwise inputs to this task, which means Gradle would report it
-    // UP-TO-DATE after a change in events-bff or events-importer and the guard would never run on the
-    // change it exists to catch. Verified: without these lines an injected `events.` literal did not
-    // fail the build, because the test simply did not re-execute.
-    //
-    // `withPropertyName` + PathSensitivity.RELATIVE keeps the build cache usable across machines.
+    // SchemaConfigurationTest reads the sibling modules' sources, so they are inputs: otherwise a change there leaves
+    // this task UP-TO-DATE and the guard never runs on it. RELATIVE keeps the build cache usable across machines.
     listOf("events-bff", "events-importer").forEach { module ->
         inputs
             .files(fileTree(rootProject.layout.projectDirectory.dir("$module/src/main")))
@@ -135,23 +112,13 @@ tasks.register<Test>("updateDataModelDiagram") {
     outputs.upToDateWhen { false }
 }
 
-// events-core is a pure domain library: almost every class is a plain data class, a Spring
-// Modulith marker, or a test-fixture factory with no executable logic, so Kover counts their
-// synthetic/unused members as "uncovered" and drives the module coverage down to a meaningless
-// number (~11%). Exclude those so the metric reflects the code that actually carries logic — the
-// enum `parseOrDefault` companions (EventType/EventStatus/ArtistRole) and MoneyExtensions, both of
-// which remain measured and tested.
-//
-// The `*Module` / `*Fixtures` patterns are NOT repeated here: they apply to every module and are
-// configured once in the root build's `subprojects` block. What is left is the part specific to
-// this module — the domain data classes, listed by exact name so the BFF/importer `*Entity`
-// persistence classes are not caught by a pattern and stay measured.
+// The plain domain data classes carry no logic, only synthetic members Kover counts as uncovered. Listed by exact
+// name, so the `*Entity` persistence classes stay measured; the shared patterns are in the root `subprojects` block.
 kover {
     reports {
         filters {
             excludes {
                 classes(
-                    // Plain domain data classes — no logic, only synthetic members.
                     "de.norm.events.artist.Artist",
                     "de.norm.events.genretag.GenreTag",
                     "de.norm.events.promoter.Promoter",
