@@ -13,6 +13,7 @@ import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.WHITESPACE
 import de.norm.events.scraper.blankToNull
 import de.norm.events.scraper.dateTitleId
+import de.norm.events.scraper.descriptionText
 import de.norm.events.scraper.headlinersFromTitle
 import de.norm.events.scraper.inferConcertVenueType
 import de.norm.events.scraper.inferYearForWeekday
@@ -343,6 +344,7 @@ class RoadrunnerOverviewPageScraper(
     /**
      * The block's prose paragraphs joined into the description, minus the structural lines (date,
      * title, the line-up, "Einlass…", the ticket-link line, dot separators) and image-only paragraphs.
+     * Each `<p>` is a paragraph and each `<br>` a line, so a band's name stays above its bio (event 17481).
      */
     private fun parseDescription(
         block: List<Element>,
@@ -357,11 +359,9 @@ class RoadrunnerOverviewPageScraper(
             .filter { titleElement(it) == null } // title line
             .filter { it.selectFirst("img") == null } // flyer-only line
             .filter { it.selectFirst("a[href^=http]") == null } // ticket-link line
-            .map { it.text().trim() }
-            .filter { it.isNotBlank() && !isDotsOnly(it) }
-            .filterNot { DOORS_LINE.containsMatchIn(it) }
-            .filterNot { it == title }
-            .joinToString("\n")
+            .filter { p -> p.text().trim().let { it.isNotBlank() && !isDotsOnly(it) && !DOORS_LINE.containsMatchIn(it) && it != title } }
+            .mapNotNull { it.descriptionText() }
+            .joinToString("\n\n")
             .takeIf { it.isNotBlank() }
 
     // -- Date parsing & year inference ------------------------------------

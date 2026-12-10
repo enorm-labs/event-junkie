@@ -82,6 +82,8 @@ class EventFieldMappingTest {
         // Frannz writes both orders: "-verlegt ins Gretchen-" and "-ins Lido verlegt-" (#1840).
         stripTitleStatusMarker("Georgia Cavallo -ins Lido verlegt-") shouldBe "Georgia Cavallo"
         stripTitleStatusMarker("MAD TSAI -verlegt ins Gretchen-") shouldBe "MAD TSAI"
+        // Event 17444: a show moved into the house names it after "in den".
+        stripTitleStatusMarker("Girl In The Year Above -verlegt in den Frannz-") shouldBe "Girl In The Year Above"
         // Without a leading dash the words are the title, not a note.
         stripTitleStatusMarker("Alles ins Blaue verlegt") shouldBe "Alles ins Blaue verlegt"
         // A marker is a whole word, so a title that starts with the adjective keeps it.

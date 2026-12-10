@@ -1055,6 +1055,9 @@ class ArtistNameMappingTest {
         buildArtistsForEventType("Till Reiners", null, "COMEDY", description = copy).map { it.name } shouldBe listOf("Till Reiners")
         buildArtistsForEventType("TILL REINERS", null, "COMEDY", description = copy).map { it.name } shouldBe listOf("Till Reiners")
         buildArtistsForEventType("Till Reiners", null, "COMEDY").shouldBeEmpty()
+        // Event 17488: an illusionist, introduced in capitals, keeps the title's spelling.
+        val magic = "Der international bekannte Illusionist FAB FOX hatte seinen Durchbruch bei einer Castingshow."
+        buildArtistsForEventType("Fab Fox", null, "SHOW", description = magic).map { it.name } shouldBe listOf("Fab Fox")
         buildArtistsForEventType("Der Kirschgarten", null, "SHOW", description = "Tschechows Der Kirschgarten in neuer Regie.").shouldBeEmpty()
     }
 

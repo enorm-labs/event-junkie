@@ -7,7 +7,7 @@ import de.norm.events.scraper.TecPage
 import de.norm.events.scraper.childrensShowPhrase
 import de.norm.events.scraper.cleanEventTitle
 import de.norm.events.scraper.forChildrenIf
-import de.norm.events.scraper.inferUnmarkedTitleType
+import de.norm.events.scraper.inferVenueFormatType
 import de.norm.events.scraper.parseTecPage
 import de.norm.events.scraper.stringOrNull
 import de.norm.events.scraper.tecCostAmounts
@@ -74,7 +74,10 @@ class BrotfabrikApiScraper {
         ).forChildrenIf(childrensPhrase(title, description?.replace('\n', ' ')))
     }
 
-    /** A reading is a reading wherever it sits; a stage night is theatre unless its title names another format. */
+    /**
+     * A reading is a reading wherever it sits. A stage night is theatre unless its title names another format: the house's
+     * own concert words ([STAGE_FORMATS]) first, then the shared cues. The category is `Bühne` for a concert too.
+     */
     private fun typeOf(
         title: String,
         categories: List<String>
@@ -82,13 +85,19 @@ class BrotfabrikApiScraper {
         if (LITERATURE in categories) {
             EventType.READING.name
         } else {
-            inferUnmarkedTitleType(title).takeUnless { it == EventType.OTHER.name } ?: EventType.SHOW.name
+            inferVenueFormatType(title, null, STAGE_FORMATS).takeUnless { it == EventType.OTHER.name } ?: EventType.SHOW.name
         }
 
     private companion object {
         const val STAGE = "Bühne"
         const val LITERATURE = "Literatur"
         const val EVENT_PATH = "/veranstaltung/"
+
+        /**
+         * The concerts the stage bills in its own words: the `Jazz am Helmholzplatz` series and a `…konzert` title
+         * (`Neujahreskonzert der Band Komponistenviertel`, event 17494).
+         */
+        val STAGE_FORMATS = linkedMapOf("jazz am helmholzplatz" to EventType.CONCERT.name, "konzert" to EventType.CONCERT.name)
 
         /** A morning show for small children: an age range up to twelve, a `Kindershow` or a show for a Kita group. */
         val CHILDRENS_SHOW_CUE = Regex("""\b[1-9]\s*[–-]\s*(?:[1-9]|1[0-2])\s+jahren?\b|kindershow|kitavorstellung""", RegexOption.IGNORE_CASE)

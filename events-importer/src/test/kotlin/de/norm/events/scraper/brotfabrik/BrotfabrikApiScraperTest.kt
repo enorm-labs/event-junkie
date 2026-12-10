@@ -132,6 +132,14 @@ class BrotfabrikApiScraperTest {
         glanzAs("Bühne", "Poetry Slam im Herbst").single().eventType shouldBe "READING"
     }
 
+    // Events 17494 and 17495: the house files its concerts under `Bühne` too.
+    @Test
+    fun `types a stage night as a concert by the house's concert words`() {
+        glanzAs("Bühne", "Groundcontrol to Major Tom // Neujahreskonzert der Band Komponistenviertel").single().eventType shouldBe "CONCERT"
+        glanzAs("Bühne", "ANNA MARGOLINA TRIO präsentiert vom Jazz am Helmholzplatz").single().eventType shouldBe "CONCERT"
+        glanzAs("Bühne", "Jazz am Helmholzplatz: Das Lustige Komponistinnen Quartett").single().eventType shouldBe "CONCERT"
+    }
+
     @Test
     fun `stores the lowest tier as a from price and keeps the tiers as the note`() {
         pricedAs("€15", "15").run {
