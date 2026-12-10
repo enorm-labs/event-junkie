@@ -8,6 +8,7 @@ import de.norm.events.scraper.fixtureDocument
 import de.norm.events.scraper.fixtureText
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldHaveSize
+import io.kotest.matchers.collections.shouldNotBeEmpty
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldStartWith
@@ -102,6 +103,27 @@ class ZurKlappeOverviewPageScraperTest {
         event.artists.map { it.name } shouldBe listOf("The Jakob Sister", "RaverPik")
         event.ticketUrl shouldBe "https://ra.co/events/1"
         event.imageUrl shouldBe "https://example.org/flyer.jpg"
+    }
+
+    // #6312: the payload renamed `raLink` to a `links` array.
+    @Test
+    fun `scrape reads the first RA event link of the links array`() {
+        val events =
+            scrapePayload(
+                """[{"slug":"a","title":"A","date":"10.10.2026","links":["https://www.instagram.com/x","https://ra.co/events/2"]},
+                {"slug":"b","title":"B","date":"11.10.2026","links":[{"label":"RA","url":"https://de.ra.co/events/3"}]},
+                {"slug":"c","title":"C","date":"12.10.2026","links":["https://ra.co/promoters/4"]}]"""
+            )
+
+        events.map { it.ticketUrl } shouldBe listOf("https://ra.co/events/2", "https://de.ra.co/events/3", null)
+    }
+
+    @Test
+    fun `scrape reads the December 2026 page, whose links arrays are empty`() {
+        val events = scraper.scrape(fixtureDocument("zurklappe/zurklappe-overview-2026-12.html", baseUrl), baseUrl)
+
+        events.shouldNotBeEmpty()
+        events.mapNotNull { it.ticketUrl }.shouldBeEmpty()
     }
 
     @Test

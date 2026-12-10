@@ -402,6 +402,30 @@ class PasticheScrapersTest {
         PasticheEventPageScraper().enrich(listing(), Jsoup.parse("<html><body></body></html>", ramziUrl)).shouldBeNull()
     }
 
+    // #6312: a SOLD OUT button still links the shop page, FREE ENTRY marks the night free, and RSVP! sells nothing.
+    @Test
+    fun `keeps a sold-out night's shop link, and reads RSVP as no ticket`() {
+        val nights = scrape(fixtureText("pastiche/pastiche-programme-december-2026-12-10.html"), at = "2026-12-10T10:00:00Z")
+
+        val kWata = nights.single { it.eventDate == LocalDate.of(2026, 12, 10) }
+        kWata.ticketUrl shouldBe "https://pasticheinternational.com/k-wata-i-10-12"
+        kWata.soldOut shouldBe true
+        kWata.free shouldBe false
+        nights.single { it.eventDate == LocalDate.of(2026, 12, 12) }.soldOut shouldBe false
+        nights.single { it.eventDate == LocalDate.of(2026, 12, 15) }.ticketUrl.shouldBeNull()
+    }
+
+    @Test
+    fun `marks a night free by its FREE ENTRY button`() {
+        val html =
+            fixtureText("pastiche/pastiche-programme-december-2026-12-10.html")
+                .replace(">SOLD OUT<", ">FREE ENTRY<")
+        val kWata = scrape(html, at = "2026-12-10T10:00:00Z").single { it.eventDate == LocalDate.of(2026, 12, 10) }
+
+        kWata.free shouldBe true
+        kWata.ticketUrl.shouldBeNull()
+    }
+
     private fun december() = scrape(fixtureText("pastiche/pastiche-programme-december.html"), at = "2026-12-03T10:00:00Z")
 
     private fun listing() = events.first().copy(description = "short")

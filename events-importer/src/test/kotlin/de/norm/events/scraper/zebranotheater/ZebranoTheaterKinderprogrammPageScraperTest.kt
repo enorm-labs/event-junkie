@@ -4,6 +4,7 @@ import de.norm.events.common.BERLIN
 import de.norm.events.event.EventType
 import de.norm.events.scraper.fixtureDocument
 import de.norm.events.scraper.forChildrenPhrase
+import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
 import java.math.BigDecimal
@@ -45,5 +46,21 @@ class ZebranoTheaterKinderprogrammPageScraperTest {
         show.sourceUrl shouldBe "https://www.zebrano-theater.de/kinderprogramm/silflay-die_schildkroete_und_der_wunschfelsen.shtml"
         show.sourceId shouldBe "zebrano_theater:kinder-20261011-1600"
         show.forChildrenPhrase shouldBe "ab 3 Jahren"
+    }
+
+    // The December 2026 page splits the year's rows from 2027's under a year heading (#6312).
+    @Test
+    fun `reads every year's table and bills the company`() {
+        val clock = Clock.fixed(Instant.parse("2026-12-10T10:00:00Z"), BERLIN)
+        val events =
+            ZebranoTheaterKinderprogrammPageScraper(clock).scrape(
+                fixtureDocument("zebranotheater/zebranotheater-kinderprogramm-2026-12.html", url),
+                url
+            )
+
+        events.first().eventDate shouldBe LocalDate.of(2026, 12, 13)
+        events.drop(1).map { it.eventDate.year }.distinct() shouldBe listOf(2027)
+        events.first().artists.map { it.name } shouldBe listOf("Kindertheater Silflay")
+        events.flatMap { it.artists }.map { it.name }.distinct() shouldContainExactlyInAnyOrder events.mapNotNull { it.subtitle }.distinct()
     }
 }

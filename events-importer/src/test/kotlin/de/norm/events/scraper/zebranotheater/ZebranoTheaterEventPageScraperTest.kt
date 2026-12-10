@@ -1,8 +1,10 @@
 package de.norm.events.scraper.zebranotheater
 
 import de.norm.events.common.stripMarkup
+import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.fixtureDocument
+import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
@@ -68,5 +70,24 @@ class ZebranoTheaterEventPageScraperTest {
             val column = page(date).second.selectFirst("#spal2").shouldNotBeNull()
             scraper.paragraphs(column).map(::stripMarkup) shouldBe scraper.paragraphs(column, keepMarkup = false)
         }
+    }
+
+    // A reading stage lists its cast as `Name: role` lines under `Mit:` (#6312).
+    @Test
+    fun `bills the cast under a Mit line after the listing's acts`() {
+        val (event, document) = page("20261219")
+        val listed = event.copy(artists = listOf(ScrapedArtist(name = "Teo Vadersen")))
+        val enriched = scraper.scrape(listed, document).shouldNotBeNull()
+        enriched.artists.map { it.name } shouldBe listOf("Teo Vadersen", "Christine Marx", "Klaus Nothnagel", "Ortrun Dreyer")
+    }
+
+    @Test
+    fun `bills nobody from a page without a Mit line`() {
+        val (event, document) = page("20261125")
+        scraper
+            .scrape(event, document)
+            ?.artists
+            .shouldNotBeNull()
+            .shouldBeEmpty()
     }
 }
