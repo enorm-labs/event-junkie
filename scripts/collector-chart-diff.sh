@@ -48,7 +48,9 @@ for tool in helm yq git docker openssl; do
     }
 done
 
-WORK="$(mktemp -d)"
+# Under the checkout: Colima shares only $HOME with Docker, and macOS mktemp puts a bare -d under /var/folders.
+mkdir -p "$REPO_ROOT/build/tmp"
+WORK="$(mktemp -d "$REPO_ROOT/build/tmp/collector-chart-diff.XXXXXX")"
 trap 'rm -rf "$WORK"' EXIT
 
 git -C "$REPO_ROOT" show "origin/main:$FILE" >"$WORK/old-file.yaml"
