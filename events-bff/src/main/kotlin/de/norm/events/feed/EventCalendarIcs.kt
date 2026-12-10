@@ -26,6 +26,8 @@ object EventCalendarIcs {
 
     private const val MAX_LINE_OCTETS = 75
 
+    private val LINE_BREAK = Regex("\r\n|\r|\n")
+
     /** Hours an event lasts when the venue stated no end. Mirrors `DEFAULT_DURATION_HOURS` in `eventDuration.ts`. */
     private val DEFAULT_DURATION_HOURS: Map<EventType, Long> =
         mapOf(
@@ -237,7 +239,7 @@ object EventCalendarIcs {
             .replace("\\", "\\\\")
             .replace(";", "\\;")
             .replace(",", "\\,")
-            .replace(Regex("\r\n|\r|\n"), "\\\\n")
+            .replace(LINE_BREAK, "\\\\n")
             .filterNot { it.isISOControl() && it != '\t' }
 
     /**

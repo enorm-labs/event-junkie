@@ -623,12 +623,13 @@ private val NON_GENRE_TOKENS: Set<String> =
 fun isGenreLabel(label: String): Boolean = lookupKey(label) in GENRE_SYNONYMS || label.split(WHITESPACE_RUN).any { lookupKey(it) in GENRE_SYNONYMS }
 
 private val WHITESPACE_RUN = Regex("""\s+""")
+private val NOT_LOOKUP_KEY_CHAR = Regex("[^a-z0-9&]")
 
 /**
  * Normalizes a raw token to a [GENRE_SYNONYMS] key: lowercased, everything but `a-z`, `0-9` and
  * `&` stripped ("Hip Hop", "hip-hop", "HIPHOP" to "hiphop"). `&` stays so "R&B"/"rnb" differ.
  */
-internal fun lookupKey(raw: String): String = raw.lowercase().replace(Regex("[^a-z0-9&]"), "")
+internal fun lookupKey(raw: String): String = raw.lowercase().replace(NOT_LOOKUP_KEY_CHAR, "")
 
 /**
  * Delimiters splitting a raw genre string: `, ` ("Pop, Rock, Indie"); `/`, spaced or not
@@ -666,6 +667,9 @@ private val HIP_HOP_REGEX = Regex("""\bhip\s+hop\b""", RegexOption.IGNORE_CASE)
 private val TRIP_HOP_REGEX = Regex("""\btrip[\s-]+hop\b""", RegexOption.IGNORE_CASE)
 private val DIGICORE_REGEX = Regex("""\bdigi[\s-]+core\b""", RegexOption.IGNORE_CASE)
 private val DOWNTEMPO_REGEX = Regex("""\bdown[\s-]+tempo\b""", RegexOption.IGNORE_CASE)
+
+private val TRAILING_ETC = Regex("""\s+etc\.?$""", RegexOption.IGNORE_CASE)
+private val SPACED_UND = Regex("""\s+und\s+""", RegexOption.IGNORE_CASE)
 
 /** Collapses delimiter-embedding genre names to a split-safe spelling before tokenization. */
 internal fun preNormalize(rawGenre: String): String =
@@ -731,8 +735,8 @@ private fun genreTokens(rawGenre: String?): List<String> {
 private fun stripNoise(token: String): String {
     var cleaned =
         token
-            .replace(Regex("""\s+etc\.?$""", RegexOption.IGNORE_CASE), "")
-            .replace(Regex("""\s+und\s+""", RegexOption.IGNORE_CASE), ", ")
+            .replace(TRAILING_ETC, "")
+            .replace(SPACED_UND, ", ")
             .trim()
 
     for (suffix in NOISE_SUFFIXES) {
@@ -774,7 +778,7 @@ private fun resolveGenreOrNull(token: String): List<String>? {
 
     GENRE_SYNONYMS[lookupKey(lower)]?.let { return listOf(it) }
 
-    val words = lower.split(Regex("""\s+"""))
+    val words = lower.split(WHITESPACE_RUN)
     val matched = words.mapNotNull { GENRE_SYNONYMS[lookupKey(it)] }.distinct()
     if (matched.isNotEmpty()) return matched
 

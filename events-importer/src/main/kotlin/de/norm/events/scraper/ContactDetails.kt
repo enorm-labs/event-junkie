@@ -37,6 +37,10 @@ private val ADJACENT_CUTS = Regex("""\[…](?:[\s/,|;-]*\[…])+""")
 /** A bold or italic pair around nothing but a cut, `** […] **` from `**mail@example.de**`, whose stars would show (#6023). */
 private val EMPHASISED_CUT = Regex("""(\*\*|_)\s*\[…]\s*\1""")
 
+private val MULTIPLE_WHITESPACE = Regex("""\s{2,}""")
+private val SPACE_BEFORE_PUNCTUATION = Regex("""\s+([.,;:)])""")
+private val BLANK_LINE_RUN = Regex("""\n{3,}""")
+
 private fun withCuts(line: String): String =
     PHONE_NUMBER
         .replace(EMAIL_ADDRESS.replace(line, " $CONTACT_CUT ")) { if (isPhoneNumber(it)) " $CONTACT_CUT " else it.value }
@@ -59,11 +63,11 @@ fun stripContactDetails(text: String): String? {
             if (CONTACT_LABEL.matches(cut.replace(CONTACT_CUT, ""))) {
                 null
             } else {
-                val closed = cut.replace(Regex("""\s{2,}"""), " ").replace(Regex("""\s+([.,;:)])"""), "$1").trimEnd()
+                val closed = cut.replace(MULTIPLE_WHITESPACE, " ").replace(SPACE_BEFORE_PUNCTUATION, "$1").trimEnd()
                 if (line.first().isWhitespace()) closed else closed.trimStart()
             }
         }.joinToString("\n")
-        .replace(Regex("""\n{3,}"""), "\n\n")
+        .replace(BLANK_LINE_RUN, "\n\n")
         .trim()
         .ifEmpty { null }
 }
