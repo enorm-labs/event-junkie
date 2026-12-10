@@ -179,8 +179,8 @@ fun stripRelocationPrefix(title: String): String {
 /**
  * A scheduling note a venue appends to a title: a "Nachholtermin vom <date>" / "(verschoben aus
  * <year>)" / "wird verschoben" / "Hochverlegung" note, or a "-verlegt ins <venue>-" / "-ins
- * <venue> verlegt-" / "-in den <venue> verschoben-" suffix (Frannz's spellings of Metropol's
- * prefix, #4762), anchored on "ins"/"nach" after the word or on a leading dash before "ins"/"in".
+ * <venue> verlegt-" / "-in den <venue> verschoben-" / "-verlegt in den <venue>-" suffix (Frannz's spellings of
+ * Metropol's prefix, #4762, event 17444), anchored on "ins"/"nach"/"in den"/"in die"/"in das" after the word or on a leading dash before "ins"/"in".
  * The word may open a bracket: Kulturhaus Peter Edel's "[VERSCHOBEN!]". A bracketed "verlegt"
  * alone is a note too: Badehaus's "Jugo Ürgens (VERLEGT)" (#5870).
  * It carries the row's status, so only
@@ -189,7 +189,7 @@ fun stripRelocationPrefix(title: String): String {
  */
 private val TITLE_STATUS_TAIL =
     Regex(
-        """\s+[-–—(\[]*\s*(?:nachholtermin|hochverlegung|(?:wird\s+)?verschoben|verlegt\s+(?:ins|nach))\b.*$""" +
+        """\s+[-–—(\[]*\s*(?:nachholtermin|hochverlegung|(?:wird\s+)?verschoben|verlegt\s+(?:ins|nach|in\s+d(?:en|em|ie|as)))\b.*$""" +
             """|\s+[-–—(]+\s*ins?\s+\S.*?\s+(?:verlegt|verschoben)!?\s*[-–—)]*\s*$""" +
             """|\s*[(\[]\s*verlegt!?\s*[)\]]\s*$""",
         RegexOption.IGNORE_CASE

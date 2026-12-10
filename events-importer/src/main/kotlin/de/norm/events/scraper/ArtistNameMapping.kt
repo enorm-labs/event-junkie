@@ -491,13 +491,14 @@ fun performersListed(list: String): List<ScrapedArtist> {
 }
 
 /** A performer noun before a name, as an arena's copy introduces its act: `kommt der Comedian Till Reiners`. */
-private const val PERFORMER_NOUN = """(?:Comedian|Komiker|Kabarettist|Entertainer|Zauberer|Magier)(?:in)?"""
+private const val PERFORMER_NOUN = """(?:Comedian|Komiker|Kabarettist|Entertainer|Zauberer|Magier|Illusionist)(?:in)?"""
 
 /**
  * The solo act a bare-name show title bills when the description introduces that very name as a
  * performer: Uber Arena's `Till Reiners`, whose copy says `kommt der Comedian Till Reiners`.
  * The title alone decides nothing — `Der Kirschgarten` is person-shaped too — so the noun is the
- * evidence. The description's spelling wins over a shouted title.
+ * evidence. The description's spelling wins over a shouted title, and the title's over a shouted description:
+ * Uber Eats Music Hall's `Fab Fox` is `der international bekannte Illusionist FAB FOX` (event 17488).
  */
 private fun soloActNamedInDescription(
     title: String,
@@ -509,6 +510,7 @@ private fun soloActNamedInDescription(
         .find(description)
         ?.groupValues
         ?.get(1)
+        ?.let { spelled -> if (spelled.none { it.isLowerCase() }) name else spelled }
         ?.takeIf { isPersonShaped(it) && !isNonArtistName(it) }
         ?.let { listOf(ScrapedArtist(name = it, role = ArtistRole.HEADLINER, titleDerived = true)) }
         .orEmpty()

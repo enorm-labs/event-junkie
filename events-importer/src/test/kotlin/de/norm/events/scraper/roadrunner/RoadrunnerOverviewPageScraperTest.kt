@@ -224,6 +224,27 @@ class RoadrunnerOverviewPageScraperTest {
     }
 
     @Test
+    fun `keeps each paragraph and each line break of the prose`() {
+        // Event 17481: a bio paragraph opens with the band's name and a break, and each band has its own paragraph.
+        val html =
+            """
+            <html><body>
+              <p class="Stil62"><strong>Samstag,  9. Januar: </strong></p>
+              <p class="Stil11"><strong>15. THE MEMPHIS FLASH B-DAY BASH</strong></p>
+              <p class="Stil62"><strong>Einlass: 20:00 Uhr</strong></p>
+              <p>The Explosion Rockets (NL)<br>
+                Die Anfänge reichen bis ins Jahr 1959 zurück.</p>
+              <p>Obwohl The Explosion Rockets nie eine Mainstream-Popgruppe waren.</p>
+            </body></html>
+            """.trimIndent()
+
+        val event = scraper.scrape(Jsoup.parse(html, baseUrl), baseUrl).single()
+
+        event.description shouldBe
+            "The Explosion Rockets (NL)\nDie Anfänge reichen bis ins Jahr 1959 zurück.\n\nObwohl The Explosion Rockets nie eine Mainstream-Popgruppe waren."
+    }
+
+    @Test
     fun `bills an act that shares its paragraph with the doors line, after a label and after a plus`() {
         val html =
             """

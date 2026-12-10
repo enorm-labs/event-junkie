@@ -371,6 +371,26 @@ class FrannzOverviewPageScraperTest {
             event.toEventEntity(venueId = 1L, venueSlug = "frannz-club", eventSourceId = 1L).relocatedTo shouldBe "Lido"
         }
 
+        // Event 17444: a show moved *into* the house says so in the title. It plays here, and the note is neither title nor act.
+        @Test
+        fun `keeps a show moved in by its title SCHEDULED, with the note out of the title and the act`() {
+            val html =
+                """
+                <article id="post-10155" class="events event_typ-konzert">
+                    <h2 class="event-title">Girl In The Year Above -verlegt in den Frannz-</h2>
+                    <div class="event-day">3</div>
+                    <div class="event-month">März</div>
+                </article>
+                """.trimIndent()
+
+            val event = scraper.scrape(Jsoup.parse(html, baseUrl), baseUrl).single()
+            val entity = event.toEventEntity(venueId = 1L, venueSlug = "frannz-club", eventSourceId = 1L)
+
+            event.storedTitle() shouldBe "Girl In The Year Above"
+            event.artists.map { it.name } shouldContainExactly listOf("Girl In The Year Above")
+            entity.status shouldBe "SCHEDULED"
+        }
+
         // The mirror case, and the reason the status is read from the title and never the subtitle:
         // every "verlegt" in the fixture belongs to a show that moved *into* Frannz and is stated
         // in the sub-title ("Die Show wird aus dem Prachtwerk ins Frannz verlegt!"). Those do take
