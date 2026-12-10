@@ -18,6 +18,7 @@ import de.norm.events.scraper.buildArtistsForEventType
 import de.norm.events.scraper.cleanEventTitle
 import de.norm.events.scraper.dateOrNull
 import de.norm.events.scraper.descriptionText
+import de.norm.events.scraper.descriptionTextOf
 import de.norm.events.scraper.flatMapSkippingFailures
 import de.norm.events.scraper.isBoxOfficeLabel
 import de.norm.events.scraper.labelledClock
@@ -303,7 +304,10 @@ class HeimathafenApiScraper(
         return if (type == EventType.OTHER.name && talk) EventType.READING.name else type
     }
 
-    /** Flattens an HTML fragment to plain text, or `null` when it holds none. */
+    /**
+     * Flattens an HTML fragment to one line of plain text, or `null` when it holds none. Not [descriptionTextOf], which keeps
+     * the fragment's paragraphs: a title set over two lines, `RAUBTIER-` and `KAPUTTALISMUS`, would store a blank line.
+     */
     private fun htmlToText(html: String): String? =
         Jsoup
             .parse(html)

@@ -12,10 +12,13 @@ import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.WpRestPage
 import de.norm.events.scraper.blankToNull
 import de.norm.events.scraper.cleanEventTitle
+import de.norm.events.scraper.collapseBlankLines
+import de.norm.events.scraper.decodeHtmlEntities
 import de.norm.events.scraper.detectFree
 import de.norm.events.scraper.endsAsSentence
 import de.norm.events.scraper.hasLiveMark
 import de.norm.events.scraper.headlinersFromTitle
+import de.norm.events.scraper.htmlParagraphText
 import de.norm.events.scraper.isNonArtistName
 import de.norm.events.scraper.isScreeningTitle
 import de.norm.events.scraper.mapEventType
@@ -31,7 +34,6 @@ import de.norm.events.scraper.splitSegmentOnConjunctions
 import de.norm.events.scraper.stripArtistSuffix
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.jsoup.Jsoup
-import org.jsoup.parser.Parser
 import tools.jackson.databind.JsonNode
 import java.time.LocalDate
 import java.time.LocalTime
@@ -107,7 +109,7 @@ class MadameClaudeApiScraper {
             node.title
                 ?.rendered
                 .blankToNull()
-                ?.let { Parser.unescapeEntities(it, false) }
+                ?.let(::decodeHtmlEntities)
                 // The editor leaves a stray double space in some titles ("Adventurous Juan  (DJ-Set)"); the
                 // shared cleanup collapses whitespace runs and strips the trailing notes every other scraper
                 // routes its title through.
@@ -237,7 +239,8 @@ class MadameClaudeApiScraper {
     /**
      * Flattens a WordPress HTML blob (`event_description`) to plain text: Jsoup strips tags while
      * the source's line breaks stay, `&nbsp;` becomes a space, lines are trimmed, blank-line runs
-     * collapse. Null when absent or empty.
+     * collapse. Null when absent or empty. Not [htmlParagraphText], which reads every `</p>` as a blank line where the
+     * editor's own line breaks give one (`DJ-Set / Berlin\nDisco, Italo` becomes two paragraphs).
      */
     private fun htmlToText(html: String?): String? {
         if (html.isNullOrBlank()) return null
@@ -247,14 +250,11 @@ class MadameClaudeApiScraper {
             .replace('\u00A0', ' ') // normalise &nbsp; to a regular space
             .lines()
             .joinToString("\n") { it.trim() }
-            .replace(BLANK_LINE_RUN, "\n\n")
+            .collapseBlankLines()
             .blankToNull()
     }
 
     private companion object {
-        /** Collapses three-or-more consecutive newlines down to a single blank line. */
-        val BLANK_LINE_RUN = Regex("\n{3,}")
-
         /**
          * ACF `event_type` labels mapped to [EventType]. `Live` and `Open Mic` are live-music formats
          * (→ `CONCERT`); `DJ`, `Party` and `Karaoke` are club nights (→ `PARTY`); `Film Night` is a `SCREENING`.

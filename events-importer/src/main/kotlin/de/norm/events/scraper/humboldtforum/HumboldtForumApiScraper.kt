@@ -7,7 +7,7 @@ import de.norm.events.scraper.SCRAPER_JSON
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.childrensShowPhrase
 import de.norm.events.scraper.collapseWhitespace
-import de.norm.events.scraper.decodeHtmlEntities
+import de.norm.events.scraper.descriptionTextOf
 import de.norm.events.scraper.forChildrenIf
 import de.norm.events.scraper.mapSkippingFailures
 import de.norm.events.scraper.parsePriceValue
@@ -96,7 +96,6 @@ class HumboldtForumApiScraper {
                 .path("acf")
                 .stringOrNull("subline")
                 ?.let(::plainText)
-                ?.takeIf { it.isNotEmpty() }
         val series = item.path("partof").toList().mapNotNull { seriesTitles[it.asString("")] }
         val place = item.path("place_details")
         return ScrapedEvent(
@@ -210,8 +209,8 @@ private fun childrensPhrase(
         ?: CHILDRENS_TITLE.find(title)?.value
         ?: childrensShowPhrase(title, excerpt)
 
-/** The API keeps the editors' no-break spaces, which [collapseWhitespace] does not count. */
-private fun plainText(raw: String): String = decodeHtmlEntities(raw).replace('\u00A0', ' ').collapseWhitespace()
+/** A one-line field's text: the shared extractor's, its line breaks flattened. `null` when none is left. */
+private fun plainText(raw: String): String? = descriptionTextOf(raw)?.collapseWhitespace()
 
 private fun periodDate(value: String?): LocalDate? = value?.takeIf { it.length >= DATE_DIGITS }?.let { LocalDate.parse(it.take(DATE_DIGITS), PERIOD_DATE) }
 
