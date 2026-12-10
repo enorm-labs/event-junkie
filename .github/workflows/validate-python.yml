@@ -123,6 +123,9 @@ jobs:
       - name: venue-images rewrites every venue field it does not set
         run: python3 scripts/test_venue_images.py
 
+      - name: timetable-parse reads the slots and warns about a 1 read as a 7
+        run: python3 scripts/test_timetable_parse.py
+
       - name: promoter-images keeps every promoter field and credits a logo
         run: python3 scripts/test_promoter_images.py
 
