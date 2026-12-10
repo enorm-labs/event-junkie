@@ -364,6 +364,8 @@ private val NAME_CORRECTIONS: Map<String, String> =
         "starfm" to "Star FM",
         // Admiralspalast credits the company's German arm; it is the reviewed "AEG Presents" (#5995).
         "aegpresentsgermany" to "AEG Presents",
+        // Frannz Club writes the promoter "Thepick" on one night and "The Pick" on another (#6247).
+        "thepick" to "The Pick",
         // The station spells itself in one lowercase word; one venue writes "Radio Eins".
         "radioeins" to "radioeins",
         // "tipBerlin", "tip Berlin" and Zitadelle's bare "Tip" are the city magazine; no other promoter

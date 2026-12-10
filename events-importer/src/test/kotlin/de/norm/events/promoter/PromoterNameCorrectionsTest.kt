@@ -132,4 +132,14 @@ class PromoterNameCorrectionsTest {
             canonicalPromoterName("CTM FESTIVAL") shouldBe "CTM Festival"
         }
     }
+
+    // Frannz Club credits the promoter as "Thepick" and as "The Pick" (#6247).
+    @Test
+    fun `folds both spellings of The Pick onto one promoter`() {
+        assertSoftly {
+            canonicalPromoterName("Thepick") shouldBe "The Pick"
+            canonicalPromoterName("The Pick") shouldBe "The Pick"
+            canonicalPromoterName("THE PICK") shouldBe "The Pick"
+        }
+    }
 }
