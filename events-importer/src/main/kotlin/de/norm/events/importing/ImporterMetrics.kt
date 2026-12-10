@@ -305,6 +305,43 @@ class ImporterMetrics(
     }
 
     /**
+     * Removes every per-source gauge of a source not in [enabledSlugs], so a disable silences its alerts on the next
+     * refresh, not at the next restart (#6282). A gauge holds its last value until removed, and the stale rule kept
+     * reading it. An enable registers the gauges again on the next publish.
+     */
+    fun retainSources(enabledSlugs: Set<String>) {
+        perSourceGauges.forEach { (meterName, holders) ->
+            holders.keys.filterNot { it in enabledSlugs }.forEach { slug ->
+                holders.remove(slug)
+                registry
+                    .find(meterName)
+                    .tag(TAG_SOURCE, slug)
+                    .meters()
+                    .forEach(registry::remove)
+            }
+        }
+        fieldCoverage.keys.filterNot { (slug, _) -> slug in enabledSlugs }.forEach { key ->
+            fieldCoverage.remove(key)
+            registry
+                .find(FIELD_COVERAGE)
+                .tags(TAG_SOURCE, key.first, TAG_FIELD, key.second)
+                .meters()
+                .forEach(registry::remove)
+        }
+    }
+
+    /** Each per-source gauge's meter name and holder map, for [retainSources]. */
+    private val perSourceGauges: List<Pair<String, ConcurrentHashMap<String, AtomicLong>>> =
+        listOf(
+            SOURCE_LAST_SUCCESS to lastSuccessEpochSeconds,
+            SOURCE_HAS_SUCCEEDED to hasSucceeded,
+            SOURCE_EVENTS_FUTURE to futureEvents,
+            SOURCE_LAST_EVENT_COUNT to lastEventCounts,
+            SOURCE_COLLAPSE_STREAK to collapseStreaks,
+            SOURCE_DAYS_SINCE_FUTURE_EVENT to daysSinceFutureEvent
+        )
+
+    /**
      * Sets [value] on this map's holder for [sourceSlug], registering [meterName] the first time the
      * source is seen; [tags] reach the registry at that first registration only.
      */

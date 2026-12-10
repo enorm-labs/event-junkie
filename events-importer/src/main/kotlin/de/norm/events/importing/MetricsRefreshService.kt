@@ -116,9 +116,9 @@ class MetricsRefreshService(
         val today = LocalDate.now(clock)
         val rowsBySourceId = eventRepository.countFuturePerSource(today).toList().associateBy { it.eventSourceId }
 
-        eventSourceRepository
-            .findByEnabledTrue()
-            .toList()
+        val enabled = eventSourceRepository.findByEnabledTrue().toList()
+        metrics.retainSources(enabled.map { it.slug }.toSet())
+        enabled
             .forEach { source ->
                 val succeeded = source.lastSuccessAt
                 if (succeeded != null) {
