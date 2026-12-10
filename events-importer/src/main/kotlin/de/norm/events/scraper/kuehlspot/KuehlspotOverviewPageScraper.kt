@@ -86,15 +86,15 @@ class KuehlspotOverviewPageScraper {
             return null
         }
         val ownStart = labelledClock(dateLine, START_LABELS) ?: parseTime(BARE_CLOCK.find(dateLine)?.groupValues?.get(1))
-        val lines = block.ownSelect(".elementor-widget-text-editor p").flatMap(::lines)
+        val paragraphs = block.ownSelect(".elementor-widget-text-editor p").map(::lines)
+        val lines = paragraphs.flatten()
         val musicians = lines.mapNotNull(::billedPlayer) + lines.flatMap(::featured)
         val promoter = lines.firstNotNullOfOrNull { PROMOTER.find(it)?.groupValues?.get(1) }
         val description =
-            lines
-                .filterNot {
-                    musician(it) != null || FEATURING.matches(it) || PROMOTER.containsMatchIn(it) || LINK_POINTER.matches(it) || UNNAMED_ACT.matches(it) ||
-                        it.endsWith(':')
-                }.joinToString("\n")
+            paragraphs
+                .map { paragraph -> paragraph.filterNot(::isBillingLine).joinToString("\n") }
+                .filter { it.isNotBlank() }
+                .joinToString("\n\n")
                 .blankToNull()
         return ScrapedEvent(
             title = title,
@@ -118,6 +118,11 @@ class KuehlspotOverviewPageScraper {
      * and 13822), and a plain select would read its title and text as this night's.
      */
     private fun Element.ownSelect(query: String): List<Element> = select(query).filter { it.closest(NIGHT) == this }
+
+    /** A line the billing or the promoter reads, so not part of the description. */
+    private fun isBillingLine(line: String): Boolean =
+        musician(line) != null || FEATURING.matches(line) || PROMOTER.containsMatchIn(line) || LINK_POINTER.matches(line) ||
+            UNNAMED_ACT.matches(line) || line.endsWith(':')
 
     /** The acts of a `Featuring artist A & artist B` line, or none. */
     private fun featured(line: String): List<String> =

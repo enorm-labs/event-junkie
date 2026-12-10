@@ -388,6 +388,34 @@ class KaterOverviewPageScraperTest {
     }
 
     @Test
+    fun `bills the performer behind a performance credit and nobody for a vocals credit`() {
+        // Event 17572 (Kater post 2016), from the homepage on 2026-12-10.
+        val html =
+            """
+            <article class="post-2016 event type-event" id="event-2016">
+                <header class="entry-header"><h2 class="toggle-article">
+                    <span class="date-header">11.12.</span><span class="date-title">Hot Mess with Kimono  LuLu</span>
+                </h2></header>
+                <div class="entry-summary">
+                    <p>Fr. 11.12 17:00 — Fr. 11.12 22:00</p>
+                    <p>11|12<br />
+                    __________________<br />
+                    ACID BOGEN</p>
+                    <p>GregOrMarvel ft. Live Vocals &amp; Performance by Boy Sim<br />
+                    TheoGM [DJ &amp; Live Rap]<br />
+                    TIASZ</p>
+                    <p>Die LuLu-Family bringt noch mal ein bisschen Sommer in den Dezember:<br />
+                    &#8230; im gute LauneLuluStyle reisen wir durch groovigen HouseTracks und einige Überraschungen</p>
+                </div>
+            </article>
+            """.trimIndent()
+
+        val artists = scraper.scrape(Jsoup.parse(html, baseUrl), baseUrl).single().artists
+
+        artists.map { it.name } shouldContainExactly listOf("GregOrMarvel", "Boy Sim", "TheoGM", "TIASZ")
+    }
+
+    @Test
     fun `bills nobody for a floor's tagline or an act's presents line, and keeps the floor`() {
         // Event 11760 (Kater post 1983), from the homepage on 2026-12-08 (#6209).
         val html =
