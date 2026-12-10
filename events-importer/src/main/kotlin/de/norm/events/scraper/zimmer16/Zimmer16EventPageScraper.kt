@@ -1,9 +1,11 @@
 package de.norm.events.scraper.zimmer16
 
+import de.norm.events.common.stripMarkupOrNull
 import de.norm.events.event.EventType
 import de.norm.events.scraper.PAY_WHAT_YOU_WANT
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.endOn
+import de.norm.events.scraper.htmlParagraphText
 import de.norm.events.scraper.jsonLdEvents
 import de.norm.events.scraper.schemaOfferPrices
 import de.norm.events.scraper.schemaSoldOut
@@ -14,8 +16,10 @@ import org.jsoup.nodes.Document
 
 /**
  * Pure parser for one event's YesTicket page, which the homepage card links: a schema.org `Event` with the
- * start, the end, the price and the status, and the full text in the first `div.spacer--C`. The JSON-LD text
- * is cut at about 300 characters. Tickets are reserved there and paid at the door, so the price is the box office's.
+ * start, the end, the price and the status, and the full text in the first `div.spacer--C`, with its paragraphs,
+ * line breaks and emphasis kept: an act's name can head its paragraph in italics (event 17428). The JSON-LD text
+ * is cut at about 300 characters. The billing and the price note read the text without its markup.
+ * Tickets are reserved there and paid at the door, so the price is the box office's.
  * A €0 night whose text says "Eintritt frei, pay what you want" is not free ([PAY_WHAT_YOU_WANT]), and that
  * sentence becomes the price note. The €0 is not stored, because the site would show it as a price of 0 €.
  * Its `image` is not read: `cdn.yesticket.org/robots.txt` disallows the picture script it points to (#2905).
@@ -30,16 +34,11 @@ class Zimmer16EventPageScraper {
         val start = node.schemaTime("startDate")
         val end = node.schemaTime("endDate")
         val price = node.schemaOfferPrices().firstOrNull()
-        val text =
-            document
-                .selectFirst("div.spacer--C")
-                ?.select("p")
-                ?.map { it.text().trim() }
-                ?.filter { it.isNotBlank() }
-                ?.joinToString("\n")
-                ?.ifBlank { null }
+        document.outputSettings().prettyPrint(false)
+        val text = htmlParagraphText(document.selectFirst("div.spacer--C")?.html(), keepMarkup = true)
         val description = text ?: node.stringOrNull("description") ?: event.description
-        val payWhatYouWant = description?.takeIf { price?.signum() == 0 }?.let(::payWhatYouWantSentence)
+        val plain = stripMarkupOrNull(description)
+        val payWhatYouWant = plain?.takeIf { price?.signum() == 0 }?.let(::payWhatYouWantSentence)
         return event.copy(
             description = description,
             startTime = start ?: event.startTime,
@@ -50,7 +49,7 @@ class Zimmer16EventPageScraper {
             free = price?.signum() == 0 && payWhatYouWant == null,
             soldOut = node.schemaSoldOut(),
             status = node.schemaStatus(),
-            artists = if (event.eventType == EventType.CONCERT.name) billedFromPage(event.title, description) + event.artists else event.artists
+            artists = if (event.eventType == EventType.CONCERT.name) billedFromPage(event.title, plain) + event.artists else event.artists
         )
     }
 }

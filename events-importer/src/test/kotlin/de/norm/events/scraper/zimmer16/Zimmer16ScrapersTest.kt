@@ -78,7 +78,7 @@ class Zimmer16ScrapersTest {
     }
 
     @ParameterizedTest(name = "{0}: {1}")
-    @MethodSource("reportedConcerts", "earlierConcerts")
+    @MethodSource("reportedConcerts", "earlierConcerts", "laterConcerts")
     fun `bills only the act the event page's text repeats`(
         event: String,
         title: String,
@@ -113,6 +113,21 @@ class Zimmer16ScrapersTest {
         text shouldStartWith "Es ist nicht einfach"
         text shouldContain "spanischer Gitarre."
         text shouldNotContain "Hinweis"
+    }
+
+    @Test
+    fun `keeps the paragraphs, an act's own line and its emphasis, and bills from the plain text`() {
+        val card = scrapeCards(listOf("Thomas MacMillan – Folk")).single()
+        // Event 17428: the act heads its paragraph in italics, on a line of its own.
+        val paragraphs =
+            "<p>Ein Doppelkonzert.</p>\n<p><em>Thomas MacMillan</em>\nDer aus Nordengland stammende Songwriter.</p>\n" +
+                "<p><em>Francesca &amp; Francesco</em>\nItalian Classics.</p>"
+
+        val enriched = eventPage.enrich(card, Jsoup.parse(yesticketPage(paragraphs), baseUrl)).shouldNotBeNull()
+
+        enriched.description shouldBe
+            "Ein Doppelkonzert.\n\n_Thomas MacMillan_\nDer aus Nordengland stammende Songwriter.\n\n_Francesca & Francesco_\nItalian Classics."
+        enriched.artists.map { it.name } shouldBe listOf("Thomas MacMillan")
     }
 
     @Test
@@ -247,6 +262,42 @@ class Zimmer16ScrapersTest {
                     "13404",
                     "A CHRISTMAS CAROL – eine literarisch-musikalische Spook Show, Maria Jamborsky",
                     "Der Abend zitiert das historische Genre der \"Spook Show\".",
+                    emptyList<String>()
+                )
+            )
+
+        /** The reported titles of #6267: a shouted one-word act, and a programme name the text repeats beside the act. */
+        @JvmStatic
+        fun laterConcerts(): List<Arguments> =
+            listOf(
+                Arguments.of(
+                    "17425",
+                    "DILIAN – THE VOICE OF LOVE",
+                    "DILIAN präsentiert sein Konzertprogramm mit ausschließlich eigenen Songs.",
+                    listOf("DILIAN")
+                ),
+                Arguments.of(
+                    "17426",
+                    "Variations of me - Angelika Laitenberger",
+                    "Angelika Laitenberger ist musikalisch vielseitig. Variations of me vereint die unterschiedlichen Facetten.",
+                    listOf("Angelika Laitenberger")
+                ),
+                Arguments.of(
+                    "a shouted act the text does not repeat",
+                    "DILIAN – THE VOICE OF LOVE",
+                    "Dilian präsentiert sein Konzertprogramm.",
+                    emptyList<String>()
+                ),
+                Arguments.of(
+                    "a shouted act after a comma",
+                    "Liederabend, DILIAN",
+                    "DILIAN singt.",
+                    emptyList<String>()
+                ),
+                Arguments.of(
+                    "two capitalised sides the text repeats",
+                    "Anna Berg - Lukas Stein",
+                    "Anna Berg und Lukas Stein spielen.",
                     emptyList<String>()
                 )
             )
