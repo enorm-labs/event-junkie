@@ -280,9 +280,10 @@ const { t } = useI18n()
       </p>
       <p>
         <strong>Translations:</strong> descriptions are machine translated, so that the site can
-        show them in both languages. The text is sent to a service provider for that, named in
-        section 5. A machine-translated description says so on the event page, and the original
-        stays authoritative.
+        show them in both languages. This includes a band's description from Wikipedia where it
+        exists in only one of the two languages. The text is sent to a service provider for that,
+        named in section 5. A machine-translated description says so on the event or artist page,
+        and the original stays authoritative.
       </p>
       <p>
         <strong>Checking event data:</strong> an event's title, subtitle and description are checked
@@ -322,14 +323,16 @@ const { t } = useI18n()
         </li>
         <li>
           <strong>Machine translation and checking event data:</strong> Anthropic PBC, San
-          Francisco, USA. An event's description is sent there so that it can be translated. For the
-          check (section 4), its title and subtitle go as well. Where these texts name performing
-          artists, those names go with them, and the names of the line-up and the venue are sent
-          explicitly as well, so that the translation leaves them unchanged. For the check, an
-          event's flyer image can go as well, with its title and date. For events from Instagram
-          posts (section 4), the post's text and images go there, with the venue's name and the
-          post's date. Where a post names people, their names go with it, and an image can show a
-          person. Nothing else reaches this service: no log data, and nothing about you.
+          Francisco, USA. An event's description is sent there so that it can be translated. So is a
+          band's description from Wikipedia, where it exists in only one language. Where it names
+          the band's members, their names go with it. For the check (section 4), its title and
+          subtitle go as well. Where these texts name performing artists, those names go with them,
+          and the names of the line-up and the venue are sent explicitly as well, so that the
+          translation leaves them unchanged. For the check, an event's flyer image can go as well,
+          with its title and date. For events from Instagram posts (section 4), the post's text and
+          images go there, with the venue's name and the post's date. Where a post names people,
+          their names go with it, and an image can show a person. Nothing else reaches this service:
+          no log data, and nothing about you.
         </li>
       </ul>
       <p>

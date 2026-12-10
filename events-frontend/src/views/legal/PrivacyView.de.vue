@@ -306,9 +306,11 @@ const { t } = useI18n()
       </p>
       <p>
         <strong>Übersetzungen:</strong> Beschreibungen werden maschinell übersetzt, damit die Seite
-        sie in beiden Sprachen zeigen kann. Dafür wird der Text an einen Dienstleister übermittelt,
-        den Abschnitt 5 nennt. Eine maschinell übersetzte Beschreibung ist auf der
-        Veranstaltungsseite als solche gekennzeichnet, und der Originaltext bleibt maßgeblich.
+        sie in beiden Sprachen zeigen kann. Das gilt auch für die Beschreibung einer Band aus
+        Wikipedia, wenn es sie nur in einer der beiden Sprachen gibt. Dafür wird der Text an einen
+        Dienstleister übermittelt, den Abschnitt 5 nennt. Eine maschinell übersetzte Beschreibung
+        ist auf der Veranstaltungs- oder Künstlerseite als solche gekennzeichnet, und der
+        Originaltext bleibt maßgeblich.
       </p>
       <p>
         <strong>Prüfung der Veranstaltungsdaten:</strong> Titel, Untertitel und Beschreibung einer
@@ -351,11 +353,13 @@ const { t } = useI18n()
         <li>
           <strong>Maschinelle Übersetzung und Prüfung der Veranstaltungsdaten:</strong> Anthropic
           PBC, San Francisco, USA. Dorthin wird der Beschreibungstext einer Veranstaltung
-          übermittelt, damit er übersetzt werden kann. Für die Prüfung (Abschnitt 4) gehen
-          zusätzlich Titel und Untertitel mit. Nennen diese Texte Künstler*innen, werden diese Namen
-          mit übermittelt; die Namen des Line-ups und der Location werden zusätzlich ausdrücklich
-          mitgesendet, damit die Übersetzung sie unverändert lässt. Für die Prüfung kann auch das
-          Flyerbild einer Veranstaltung mitgehen, mit ihrem Titel und Datum. Für Veranstaltungen aus
+          übermittelt, damit er übersetzt werden kann. Ebenso geht die Beschreibung einer Band aus
+          Wikipedia dorthin, wenn es sie nur in einer Sprache gibt. Nennt sie die Mitglieder der
+          Band, gehen deren Namen mit. Für die Prüfung (Abschnitt 4) gehen zusätzlich Titel und
+          Untertitel mit. Nennen diese Texte Künstler*innen, werden diese Namen mit übermittelt; die
+          Namen des Line-ups und der Location werden zusätzlich ausdrücklich mitgesendet, damit die
+          Übersetzung sie unverändert lässt. Für die Prüfung kann auch das Flyerbild einer
+          Veranstaltung mitgehen, mit ihrem Titel und Datum. Für Veranstaltungen aus
           Instagram-Beiträgen (Abschnitt 4) gehen Text und Bilder des Beitrags dorthin, mit dem
           Namen der Location und dem Datum des Beitrags. Nennt ein Beitrag Personen, gehen ihre
           Namen mit, und ein Bild kann eine Person zeigen. Andere Daten erreichen diesen Dienst

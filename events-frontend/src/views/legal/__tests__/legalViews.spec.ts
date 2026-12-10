@@ -108,6 +108,12 @@ const PRIVACY_ELEMENTS: Element[] = [
   // is what #1233 found.
   { what: 'recipients', en: /Hetzner/, de: /Hetzner/ },
   { what: 'the translation processor', en: /Anthropic/, de: /Anthropic/ },
+  // An ensemble's Wikipedia lead, translated where only one wiki has it (#1861), is a payload of its own (#3001).
+  {
+    what: 'the artist lead sent to the translation processor',
+    en: /Anthropic.*band's\s+description\s+from\s+Wikipedia/s,
+    de: /Anthropic.*Beschreibung\s+einer\s+Band\s+aus\s+Wikipedia/s,
+  },
   // The same processor's second purpose since #3241; the notice names it, its fields and its basis (#3242).
   {
     what: 'the data-quality check sent to the translation processor',
