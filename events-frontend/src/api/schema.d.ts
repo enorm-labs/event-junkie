@@ -2173,11 +2173,6 @@ export interface components {
             name: string;
             /** @description URL of the promoter's website or social page */
             websiteUrl?: string | null;
-            /**
-             * @description URL of the promoter's Instagram profile. A plain outbound link: nothing is embedded and nothing reaches Instagram before a click.
-             * @example https://www.instagram.com/36concerts/
-             */
-            instagramUrl?: string | null;
             /** @description URL of the promoter's logo image */
             imageUrl?: string | null;
             /**
@@ -2209,6 +2204,11 @@ export interface components {
              * @example 630
              */
             intrinsicHeight?: number | null;
+            /**
+             * @description URL of the promoter's Instagram profile. A plain outbound link: nothing is embedded and nothing reaches Instagram before a click.
+             * @example https://www.instagram.com/36concerts/
+             */
+            instagramUrl?: string | null;
             /** @description Short prose description of the promoter */
             description?: string | null;
             /**
@@ -2232,6 +2232,58 @@ export interface components {
              * @enum {string|null}
              */
             kind?: "promoter" | "collective" | "label" | "party" | "media" | "artist" | "sponsor" | "venue" | null;
+        };
+        /** @description Compact promoter summary */
+        PromoterSummaryResponse: {
+            /**
+             * Format: int64
+             * @description Database primary key
+             * @example 3
+             */
+            id: number;
+            /**
+             * @description URL-friendly identifier
+             * @example 36-concerts
+             */
+            slug: string;
+            /**
+             * @description Display name of the promoter
+             * @example 36 Concerts
+             */
+            name: string;
+            /** @description URL of the promoter's website or social page */
+            websiteUrl?: string | null;
+            /** @description URL of the promoter's logo image */
+            imageUrl?: string | null;
+            /**
+             * @description Who to credit for `imageUrl`, worded as the archive publishes it. Present whenever `imageUrl` is, and it must be shown beside the image.
+             * @example Photographer Name, via Wikimedia Commons
+             */
+            imageAttribution?: string | null;
+            /**
+             * @description SPDX identifier of the licence `imageUrl` is published under, or `PD` where no identifier applies. Example values: `CC0-1.0`, `CC-BY-4.0`, `CC-BY-SA-4.0`.
+             * @example CC-BY-SA-4.0
+             */
+            imageLicenceId?: string | null;
+            /**
+             * @description The image's description page, which the rendered credit links to
+             * @example https://commons.wikimedia.org/wiki/File:Example.jpg
+             */
+            imageSourceUrl?: string | null;
+            /** @description Alternative formats of the same image, best first, for a <picture> element. Empty when the image is not cached, in which case `imageUrl` is all there is. */
+            imageSources: components["schemas"]["ImageSourceResponse"][];
+            /**
+             * Format: int32
+             * @description Pixel width of the original image, for the `width` attribute. Null together with `intrinsicHeight` when the dimensions are unknown.
+             * @example 1200
+             */
+            intrinsicWidth?: number | null;
+            /**
+             * Format: int32
+             * @description Pixel height of the original image, for the `height` attribute
+             * @example 630
+             */
+            intrinsicHeight?: number | null;
         };
         /** @description Version and commit of the running backend, for the frontend footer */
         MetaResponse: {
@@ -2831,58 +2883,6 @@ export interface components {
              */
             eventDate: string;
         };
-        /** @description Compact promoter summary */
-        PromoterSummaryResponse: {
-            /**
-             * Format: int64
-             * @description Database primary key
-             * @example 3
-             */
-            id: number;
-            /**
-             * @description URL-friendly identifier
-             * @example 36-concerts
-             */
-            slug: string;
-            /**
-             * @description Display name of the promoter
-             * @example 36 Concerts
-             */
-            name: string;
-            /** @description URL of the promoter's website or social page */
-            websiteUrl?: string | null;
-            /** @description URL of the promoter's logo image */
-            imageUrl?: string | null;
-            /**
-             * @description Who to credit for `imageUrl`, worded as the archive publishes it. Present whenever `imageUrl` is, and it must be shown beside the image.
-             * @example Photographer Name, via Wikimedia Commons
-             */
-            imageAttribution?: string | null;
-            /**
-             * @description SPDX identifier of the licence `imageUrl` is published under, or `PD` where no identifier applies. Example values: `CC0-1.0`, `CC-BY-4.0`, `CC-BY-SA-4.0`.
-             * @example CC-BY-SA-4.0
-             */
-            imageLicenceId?: string | null;
-            /**
-             * @description The image's description page, which the rendered credit links to
-             * @example https://commons.wikimedia.org/wiki/File:Example.jpg
-             */
-            imageSourceUrl?: string | null;
-            /** @description Alternative formats of the same image, best first, for a <picture> element. Empty when the image is not cached, in which case `imageUrl` is all there is. */
-            imageSources: components["schemas"]["ImageSourceResponse"][];
-            /**
-             * Format: int32
-             * @description Pixel width of the original image, for the `width` attribute. Null together with `intrinsicHeight` when the dimensions are unknown.
-             * @example 1200
-             */
-            intrinsicWidth?: number | null;
-            /**
-             * Format: int32
-             * @description Pixel height of the original image, for the `height` attribute
-             * @example 630
-             */
-            intrinsicHeight?: number | null;
-        };
         SessionResponse: {
             account?: components["schemas"]["AccountResponse"] | null;
             signUpOpen: boolean;
@@ -2934,6 +2934,45 @@ export interface components {
              * @example The Adicts
              */
             name: string;
+            /** @description URL of the artist's photo or band logo */
+            imageUrl?: string | null;
+            /**
+             * @description Who to credit for `imageUrl`, worded as the archive publishes it. Present whenever `imageUrl` is, and it must be shown beside the image.
+             * @example Photographer Name, via Wikimedia Commons
+             */
+            imageAttribution?: string | null;
+            /**
+             * @description SPDX identifier of the licence `imageUrl` is published under, or `PD` where no identifier applies. Example values: `CC0-1.0`, `CC-BY-4.0`, `CC-BY-SA-4.0`.
+             * @example CC-BY-SA-4.0
+             */
+            imageLicenceId?: string | null;
+            /**
+             * @description The image's description page, which the rendered credit links to
+             * @example https://commons.wikimedia.org/wiki/File:Example.jpg
+             */
+            imageSourceUrl?: string | null;
+            /** @description Alternative formats of the same image, best first, for a <picture> element. Empty when the image is not cached, in which case `imageUrl` is all there is. */
+            imageSources: components["schemas"]["ImageSourceResponse"][];
+            /**
+             * Format: int32
+             * @description Pixel width of the original image, for the `width` attribute. Null together with `intrinsicHeight` when the dimensions are unknown.
+             * @example 1200
+             */
+            intrinsicWidth?: number | null;
+            /**
+             * Format: int32
+             * @description Pixel height of the original image, for the `height` attribute
+             * @example 630
+             */
+            intrinsicHeight?: number | null;
+            /** @description URL of the artist's Bandcamp page, which the event page's lineup links to */
+            bandcampUrl?: string | null;
+            /** @description URL of the artist's SoundCloud profile, which the event page's lineup links to */
+            soundcloudUrl?: string | null;
+            /** @description URL of the artist's YouTube channel, which the event page's lineup links to */
+            youtubeUrl?: string | null;
+            /** @description URL of the artist's Spotify page, which the event page's lineup links to */
+            spotifyUrl?: string | null;
             /** @description Biography or description text */
             description?: string | null;
             /**
@@ -2986,55 +3025,16 @@ export interface components {
              * @example WIKIPEDIA
              */
             descriptionAltOrigin?: string | null;
-            /** @description URL of the artist's photo or band logo */
-            imageUrl?: string | null;
-            /**
-             * @description Who to credit for `imageUrl`, worded as the archive publishes it. Present whenever `imageUrl` is, and it must be shown beside the image.
-             * @example Photographer Name, via Wikimedia Commons
-             */
-            imageAttribution?: string | null;
-            /**
-             * @description SPDX identifier of the licence `imageUrl` is published under, or `PD` where no identifier applies. Example values: `CC0-1.0`, `CC-BY-4.0`, `CC-BY-SA-4.0`.
-             * @example CC-BY-SA-4.0
-             */
-            imageLicenceId?: string | null;
-            /**
-             * @description The image's description page, which the rendered credit links to
-             * @example https://commons.wikimedia.org/wiki/File:Example.jpg
-             */
-            imageSourceUrl?: string | null;
-            /** @description Alternative formats of the same image, best first, for a <picture> element. Empty when the image is not cached, in which case `imageUrl` is all there is. */
-            imageSources: components["schemas"]["ImageSourceResponse"][];
-            /**
-             * Format: int32
-             * @description Pixel width of the original image, for the `width` attribute. Null together with `intrinsicHeight` when the dimensions are unknown.
-             * @example 1200
-             */
-            intrinsicWidth?: number | null;
-            /**
-             * Format: int32
-             * @description Pixel height of the original image, for the `height` attribute
-             * @example 630
-             */
-            intrinsicHeight?: number | null;
             /** @description URL of the artist's official homepage */
             websiteUrl?: string | null;
             /** @description URL of the artist's Facebook page */
             facebookUrl?: string | null;
             /** @description URL of the artist's Instagram profile */
             instagramUrl?: string | null;
-            /** @description URL of the artist's YouTube channel */
-            youtubeUrl?: string | null;
-            /** @description URL of the artist's Bandcamp page */
-            bandcampUrl?: string | null;
-            /** @description URL of the artist's SoundCloud profile */
-            soundcloudUrl?: string | null;
             /** @description URL of the artist's Discogs page */
             discogsUrl?: string | null;
             /** @description URL of the artist's Resident Advisor page */
             residentAdvisorUrl?: string | null;
-            /** @description URL of the artist's Spotify page */
-            spotifyUrl?: string | null;
             /**
              * @description The artist's MusicBrainz page, the correction path for a wrong match; set exactly when `musicbrainzMatch` is `EXACT`
              * @example https://musicbrainz.org/artist/41f4d85a-0bd7-4602-a3e3-8c47f36efb0a

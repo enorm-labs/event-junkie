@@ -1,5 +1,6 @@
 package de.norm.events.artist
 
+import com.fasterxml.jackson.annotation.JsonUnwrapped
 import de.norm.events.common.IMAGE_ATTRIBUTION_DESCRIPTION
 import de.norm.events.common.IMAGE_ATTRIBUTION_EXAMPLE
 import de.norm.events.common.IMAGE_LICENCE_ID_DESCRIPTION
@@ -15,7 +16,8 @@ import io.swagger.v3.oas.annotations.media.Schema
 import java.time.Instant
 
 /**
- * Compact artist representation embedded in event lineups and returned by the artist list.
+ * Compact artist representation embedded in event lineups and returned by the artist list. The artist detail holds one and
+ * flattens it on the wire, so a field added here reaches both (ADR-061).
  */
 @Schema(description = "Compact artist summary")
 data class ArtistSummaryResponse(
@@ -80,12 +82,8 @@ data class ArtistSummaryResponse(
  */
 @Schema(description = "Full artist detail")
 data class ArtistDetailResponse(
-    @Schema(description = ID_DESCRIPTION, example = "7")
-    val id: Long,
-    @Schema(description = SLUG_DESCRIPTION, example = "the-adicts")
-    val slug: String,
-    @Schema(description = NAME_DESCRIPTION, example = "The Adicts")
-    val name: String,
+    @get:JsonUnwrapped
+    val summary: ArtistSummaryResponse,
     @Schema(description = "Biography or description text")
     val description: String?,
     @Schema(description = "Language of `description`: `de` or `en`. Null when the language is unknown.", example = "en")
@@ -123,38 +121,16 @@ data class ArtistDetailResponse(
         example = "WIKIPEDIA"
     )
     val descriptionAltOrigin: String?,
-    @Schema(description = IMAGE_URL_DESCRIPTION)
-    val imageUrl: String?,
-    @Schema(description = IMAGE_ATTRIBUTION_DESCRIPTION, example = IMAGE_ATTRIBUTION_EXAMPLE)
-    val imageAttribution: String?,
-    @Schema(description = IMAGE_LICENCE_ID_DESCRIPTION, example = IMAGE_LICENCE_ID_EXAMPLE)
-    val imageLicenceId: String?,
-    @Schema(description = IMAGE_SOURCE_URL_DESCRIPTION, example = IMAGE_SOURCE_URL_EXAMPLE)
-    val imageSourceUrl: String?,
-    @Schema(description = IMAGE_SOURCES_DESCRIPTION)
-    val imageSources: List<ImageSourceResponse>,
-    @Schema(description = INTRINSIC_WIDTH_DESCRIPTION, example = "1200")
-    val intrinsicWidth: Int?,
-    @Schema(description = INTRINSIC_HEIGHT_DESCRIPTION, example = "630")
-    val intrinsicHeight: Int?,
     @Schema(description = "URL of the artist's official homepage")
     val websiteUrl: String?,
     @Schema(description = "URL of the artist's Facebook page")
     val facebookUrl: String?,
     @Schema(description = "URL of the artist's Instagram profile")
     val instagramUrl: String?,
-    @Schema(description = "URL of the artist's YouTube channel")
-    val youtubeUrl: String?,
-    @Schema(description = "URL of the artist's Bandcamp page")
-    val bandcampUrl: String?,
-    @Schema(description = "URL of the artist's SoundCloud profile")
-    val soundcloudUrl: String?,
     @Schema(description = "URL of the artist's Discogs page")
     val discogsUrl: String?,
     @Schema(description = "URL of the artist's Resident Advisor page")
     val residentAdvisorUrl: String?,
-    @Schema(description = "URL of the artist's Spotify page")
-    val spotifyUrl: String?,
     @Schema(
         description = "The artist's MusicBrainz page, the correction path for a wrong match; set exactly when `musicbrainzMatch` is `EXACT`",
         example = "https://musicbrainz.org/artist/41f4d85a-0bd7-4602-a3e3-8c47f36efb0a"
@@ -182,9 +158,7 @@ data class ArtistDetailResponse(
             image: ServedImage
         ): ArtistDetailResponse =
             ArtistDetailResponse(
-                id = entity.requiredId(),
-                slug = entity.slug,
-                name = entity.name,
+                summary = ArtistSummaryResponse.fromEntity(entity, image),
                 description = entity.description,
                 descriptionLanguage = entity.descriptionLanguage,
                 descriptionAttribution = entity.descriptionAttribution,
@@ -196,22 +170,11 @@ data class ArtistDetailResponse(
                 descriptionAltLicenceId = entity.descriptionAltLicenceId,
                 descriptionAltSourceUrl = entity.descriptionAltSourceUrl,
                 descriptionAltOrigin = entity.descriptionAltOrigin,
-                imageUrl = image.url,
-                imageAttribution = entity.imageAttribution,
-                imageLicenceId = entity.imageLicenceId,
-                imageSourceUrl = entity.imageSourceUrl,
-                imageSources = image.sources,
-                intrinsicWidth = image.intrinsicWidth,
-                intrinsicHeight = image.intrinsicHeight,
                 websiteUrl = entity.websiteUrl,
                 facebookUrl = entity.facebookUrl,
                 instagramUrl = entity.instagramUrl,
-                youtubeUrl = entity.youtubeUrl,
-                bandcampUrl = entity.bandcampUrl,
-                soundcloudUrl = entity.soundcloudUrl,
                 discogsUrl = entity.discogsUrl,
                 residentAdvisorUrl = entity.residentAdvisorUrl,
-                spotifyUrl = entity.spotifyUrl,
                 musicbrainzUrl = entity.musicbrainzId?.let { "$MUSICBRAINZ_ARTIST_PAGE$it" },
                 artistType = entity.artistType?.let { ArtistType.valueOf(it) },
                 musicbrainzId = entity.musicbrainzId,
