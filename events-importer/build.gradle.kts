@@ -189,8 +189,11 @@ tasks.withType<Test> {
 
 // Two test JVMs: this suite is the backend's critical path, and each Testcontainers test owns its database.
 // The CI runner has four vCPUs; `updateSchemaDump` runs one class, so a second fork there starts nothing.
+// `-PimporterTestForks=1` trades that speed for up to 3g of memory: agent-refactor.yml sets it (#6188).
+val importerTestForks = providers.gradleProperty("importerTestForks").map(String::toInt).getOrElse(2)
+
 tasks.test {
-    maxParallelForks = 2
+    maxParallelForks = importerTestForks
     // `OpenApiDocumentTest` writes it and `scripts/api-schema-parity.sh importer` reads it (#5730). An
     // output, so a build-cache hit restores the file instead of skipping the test that writes it.
     val openApiDocument = layout.buildDirectory.file("openapi/api-docs.json")
@@ -217,7 +220,7 @@ val webQueryModeTest =
             excludeTestsMatching("de.norm.events.scraper.HostResponseTimeoutTest")
         }
         systemProperty("jsoup.queryMode", "web")
-        maxParallelForks = 2
+        maxParallelForks = importerTestForks
         mustRunAfter(tasks.test)
     }
 
