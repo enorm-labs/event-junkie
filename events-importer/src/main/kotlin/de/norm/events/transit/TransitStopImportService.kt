@@ -2,6 +2,7 @@ package de.norm.events.transit
 
 import de.norm.events.common.ApiUserAgent
 import de.norm.events.common.rethrowIfCancelled
+import de.norm.events.common.seedFrom
 import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.future.await
@@ -79,21 +80,7 @@ class TransitStopImportService(
     }
 
     /** Starts the gauge from the newest stored import, so a restart does not hide the age until the next one. */
-    @Suppress("TooGenericExceptionCaught", "SuspendFunSwallowedCancellation") // A start must not fail on a gauge; the gauge stays at 0 and the line says why.
-    suspend fun seedLastSuccess() {
-        try {
-            val newest = store.newestImportedAt()
-            if (newest == null) {
-                logger.info { "Transit stop import gauge not seeded: no import has stored a station yet" }
-                return
-            }
-            metrics.seed(newest)
-            logger.info { "Transit stop import gauge seeded from the import at $newest" }
-        } catch (e: Exception) {
-            rethrowIfCancelled()
-            logger.warn(e) { "Transit stop import gauge not seeded" }
-        }
-    }
+    suspend fun seedLastSuccess() = metrics.seedFrom("Transit stop import") { store.newestImportedAt() }
 
     private suspend fun pass(): TransitImportSummary {
         logger.info { "Transit stop import started from ${properties.gtfsUrl}" }

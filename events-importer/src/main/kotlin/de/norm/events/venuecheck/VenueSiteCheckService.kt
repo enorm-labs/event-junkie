@@ -1,6 +1,7 @@
 package de.norm.events.venuecheck
 
 import de.norm.events.common.rethrowIfCancelled
+import de.norm.events.common.seedFrom
 import de.norm.events.scraper.LogFields
 import io.github.oshai.kotlinlogging.KotlinLogging
 import io.github.oshai.kotlinlogging.Level
@@ -61,21 +62,7 @@ class VenueSiteCheckService(
     }
 
     /** Starts the gauge from the newest stored check, so a restart does not hide the age until the next pass. */
-    @Suppress("TooGenericExceptionCaught", "SuspendFunSwallowedCancellation") // A start must not fail on a gauge; the gauge stays at 0 and the line says why.
-    suspend fun seedLastSuccess() {
-        try {
-            val newest = store.newestCheckedAt()
-            if (newest == null) {
-                logger.info { "Venue site check gauge not seeded: no venue was checked yet" }
-                return
-            }
-            metrics.seed(newest)
-            logger.info { "Venue site check gauge seeded from the newest check at $newest" }
-        } catch (e: Exception) {
-            rethrowIfCancelled()
-            logger.warn(e) { "Venue site check gauge not seeded" }
-        }
-    }
+    suspend fun seedLastSuccess() = metrics.seedFrom("Venue site check") { store.newestCheckedAt() }
 
     /** The "needs review" list: a run of [REVIEW_THRESHOLD] failures that nobody reviewed since it began. */
     suspend fun needsReview(): List<NeedsReviewRow> = store.findNeedsReview(REVIEW_THRESHOLD)
