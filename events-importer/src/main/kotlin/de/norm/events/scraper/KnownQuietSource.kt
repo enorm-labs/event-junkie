@@ -26,6 +26,11 @@ val KNOWN_QUIET_SOURCES: Map<String, KnownQuietSource> =
                 LocalDate.of(2026, 10, 16),
                 "the open-air season closed on 7 October; the winter programme runs on MS Hoppetosse and in the Sonnenraum (#3418)"
             ),
+        "drugstore" to
+            KnownQuietSource(
+                LocalDate.of(2026, 12, 10),
+                "radar has listed nothing since 8 November; the site announces no break or closure and points only to Facebook (#6213)"
+            ),
         "gart-n" to
             KnownQuietSource(
                 LocalDate.of(2026, 9, 30),
