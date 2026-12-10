@@ -1,5 +1,6 @@
 package de.norm.events.scraper
 
+import de.norm.events.common.withoutControlChars
 import de.norm.events.event.ArtistRole
 import de.norm.events.event.EventArtistEntity
 import de.norm.events.event.EventEntity
@@ -257,13 +258,13 @@ data class ScrapedEvent(
         slugDiscriminator: String? = null,
         licences: SourceLicences = SourceLicences.UNKNOWN_SOURCE
     ): EventEntity =
-        // Fake bold letters become plain ones first, so the language detection reads words. Every source's
-        // description is cut before its language is detected, so the venue's own second language wins over a
-        // machine translation (#2986). A rule left at either edge goes (#3062), and so does an e-mail address
+        // A pasted control character goes (#6338), and fake bold letters become plain ones, so the language detection reads
+        // words. Every source's description is cut before its language is detected, so the venue's own second language wins
+        // over a machine translation (#2986). A rule left at either edge goes (#3062), and so does an e-mail address
         // (LEGAL.md §7.3a).
         copy(
-            description = description?.let(::plainMathAlphanumerics),
-            descriptionAlt = descriptionAlt?.let(::plainMathAlphanumerics)
+            description = description?.withoutControlChars()?.let(::plainMathAlphanumerics),
+            descriptionAlt = descriptionAlt?.withoutControlChars()?.let(::plainMathAlphanumerics)
         ).withBilingualDescriptionSplit()
             .let {
                 it.copy(
