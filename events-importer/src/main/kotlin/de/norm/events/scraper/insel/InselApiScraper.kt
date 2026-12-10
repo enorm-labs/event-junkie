@@ -476,10 +476,18 @@ private fun isClosedFunction(
     cmsType: String?
 ): Boolean = CLOSED_FUNCTION_PATTERN.containsMatchIn(title) || cmsType?.let { CLOSED_FUNCTION_PATTERN.containsMatchIn(it) } == true
 
+/** `13.04.2027`, `Di., 13.04.27`, `Dienstag 13.04.`: an optional weekday, then the date, and nothing after it. */
+private val BARE_DATE_LINE =
+    Regex(
+        """^(?:(?:Mo|Di|Mi|Do|Fr|Sa|So|Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag|Sonntag)\.?,?\s*)?\d{1,2}\.\d{1,2}\.(?:\d{4}|\d{2})?$""",
+        RegexOption.IGNORE_CASE
+    )
+
 /**
  * Description lines stored in a dedicated field: the promoter credit, the doors and start times,
  * the free-entry notice, the support billing, the ticket call to action, and the German
- * weekday-and-date line, which is occasionally stale by months.
+ * weekday-and-date line, which is occasionally stale by months. A line that is a date and nothing
+ * else goes too (#6269); a tour-date line names a place after the date and stays.
  */
 private val METADATA_LINE_PATTERNS =
     listOf(
@@ -489,7 +497,8 @@ private val METADATA_LINE_PATTERNS =
         FREE_ENTRY_PHRASE,
         SUPPORT_PATTERN,
         Regex("""\bticket""", RegexOption.IGNORE_CASE),
-        Regex("""^(?:Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag|Sonntag)\s+\d""", RegexOption.IGNORE_CASE)
+        Regex("""^(?:Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag|Sonntag)\s+\d""", RegexOption.IGNORE_CASE),
+        BARE_DATE_LINE
     )
 
 /**

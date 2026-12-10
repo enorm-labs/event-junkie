@@ -92,6 +92,24 @@ class InselApiScraperTest {
     }
 
     @Test
+    fun `drops a line that is a bare date and keeps a tour-date line that names a place`() {
+        // Event 17403's first paragraph; the tour dates are events 11157 and 14884.
+        val json =
+            """
+            {"data":{"allDatoCmsEvent":{"edges":[{"node":{"slug":"x","name":"Noah Derksen","time":"2027-04-13T19:00:00+02:00",
+              "description":"<p><strong>Wildfire Music prs.<strong><br></strong>Noah Derksen (CAN)<br>13.04.2027<br>Einlass 19.00 Uhr<br>Beginn 20.00 Uhr</strong></p><p>Noah Derksen zählt zu den markantesten Stimmen Kanadas.</p><p>Di., 13.04.27<br>Dienstag 13.04.<br>19.05.2027 DE-Berlin, Kulturhaus Insel<br>01.02. - Eschweiler, Rio</p>"}}]}}}
+            """.trimIndent()
+        val description =
+            scraper
+                .scrape(json, sourceUrl)
+                .shouldNotBeNull()
+                .single()
+                .description
+                .shouldNotBeNull()
+        description shouldBe "Noah Derksen zählt zu den markantesten Stimmen Kanadas.\n19.05.2027 DE-Berlin, Kulturhaus Insel\n01.02. - Eschweiler, Rio"
+    }
+
+    @Test
     fun `takes the date only from the node instant, never from the stale prose`() {
         // Both descriptions print a date months away from the event's real one.
         events.single { it.title == "Insel Slam" }.eventDate shouldBe LocalDate.of(2026, 8, 26)
