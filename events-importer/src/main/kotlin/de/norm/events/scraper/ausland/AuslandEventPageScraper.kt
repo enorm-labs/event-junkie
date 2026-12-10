@@ -37,7 +37,7 @@ class AuslandEventPageScraper {
             title = title,
             description = text.blankToNull(),
             eventDate = UNRESOLVED_EVENT_DATE,
-            doorsTime = labelledClock(text, DOORS_LABELS),
+            doorsTime = labelledClock(text, DOORS_LABELS_WITH_OPEN),
             startTime = labelledClock(text, START_LABELS_WITH_CONCERT),
             priceNote = lines.flatMap { it.split(" | ") }.map(String::trim).firstOrNull { it.length <= MAX_PRICE_NOTE && PRICE_CUE.containsMatchIn(it) },
             sourceUrl = sourceUrl,
@@ -66,6 +66,12 @@ class AuslandEventPageScraper {
 
         /** "Concert+Talks 20h" and "Konzert+Gespräche 20 Uhr" are the start of a concert night. */
         const val START_LABELS_WITH_CONCERT = """$START_LABELS|(?:konzert|concert)(?:\s*\+\s*\p{L}+)?"""
+
+        /**
+         * "Open : 20:00 / Start : 20:30" is a doors time (#6249). Local, because in the shared [DOORS_LABELS] a bare "open" would
+         * reach every source where "Open Air" or "Open Stage" sits near a clock.
+         */
+        const val DOORS_LABELS_WITH_OPEN = """$DOORS_LABELS|open"""
 
         /** Pasted texts nest their paragraphs in `div`s; these blocks around them are the page's own furniture. */
         const val NOT_TEXT = ".supportedby, .sharebuttons, .news-list-category"
