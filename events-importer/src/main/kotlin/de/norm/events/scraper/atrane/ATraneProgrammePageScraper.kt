@@ -82,7 +82,8 @@ class ATraneProgrammePageScraper {
 
         val billing = billing(lines) ?: error("No act found in '${lines.joinToString(" / ")}'")
         val (title, subtitle, guests) = billing
-        val act = actName(billing.act)
+        val description = htmlParagraphText(event.stringOrNull("description"))
+        val act = actName(billing.act, description)
         val start =
             parseStart(event.stringOrNull("startDate")) ?: return null.also {
                 logger.warn { "No parseable start for A-Trane event '$title', skipping" }
@@ -93,7 +94,7 @@ class ATraneProgrammePageScraper {
         return ScrapedEvent(
             title = title,
             subtitle = subtitle,
-            description = htmlParagraphText(event.stringOrNull("description")),
+            description = description,
             eventType = EventType.CONCERT.name,
             eventDate = start.toLocalDate(),
             startTime = start.toLocalTime(),
@@ -196,18 +197,24 @@ class ATraneProgrammePageScraper {
      * cast of a weekly session goes too: `ANDREAS SCHMIDT & FRIENDS` bills the pianist who hosts it, and so does
      * `DAVID HAYNES AND FRIENDS NEW YEAR SOUL SPECIAL` with the programme after it (event 14963). A slash with
      * a space on one side only (`Esther Kaiser/ Alexander Wienand`) is spaced, so the co-bill splits. An act that is
-     * only a quoted name loses the quotes.
+     * only a quoted name loses the quotes. A programme tail (`MIKE RUSSELL BLACK HISTORY MONTH SPECIAL`, event 17490)
+     * goes only when the [blurb] names the act before it (#6268), because a name that ends in `SPECIAL` reads as a night.
      */
-    private fun actName(title: String): String =
-        title
-            .replace(WORK_TITLE, "")
-            .replace(VENUE_TAIL, "")
-            .replace(TOUR_TAIL, "")
-            .replace(RESIDENCY_LABEL, "")
-            .replace(FRIENDS_TAIL, "")
-            .replace(LOPSIDED_SLASH, " / ")
-            .trim()
-            .ifEmpty { title.trim { it in QUOTES } }
+    private fun actName(
+        title: String,
+        blurb: String?
+    ): String =
+        withoutProgrammeTail(
+            title
+                .replace(WORK_TITLE, "")
+                .replace(VENUE_TAIL, "")
+                .replace(TOUR_TAIL, "")
+                .replace(RESIDENCY_LABEL, "")
+                .replace(FRIENDS_TAIL, "")
+                .replace(LOPSIDED_SLASH, " / ")
+                .trim(),
+            blurb
+        ).ifEmpty { title.trim { it in QUOTES } }
 
     /** The wall-clock start of an unpadded `startDate`; the offset is ignored. */
     private fun parseStart(value: String?): LocalDateTime? =
@@ -307,3 +314,33 @@ private fun splitRunTogether(guests: String): List<String> {
     }
     return split.map { it.trim() }
 }
+
+private val SPECIAL_TAIL = Regex("""\s+(?:\S+\s+){1,3}SPECIAL$""")
+private const val MAX_PROGRAMME_WORDS = 3
+
+/**
+ * [act] without one to three words and `SPECIAL` at its end, when the [blurb] names what is left on its own. The
+ * blurb opens with the title lines, so a head followed by the next word of the act there does not count. The shortest
+ * such tail goes, so `JOHN DOE BAND XMAS SPECIAL` keeps the band when the blurb names the band.
+ */
+private fun withoutProgrammeTail(
+    act: String,
+    blurb: String?
+): String {
+    if (blurb == null || !SPECIAL_TAIL.containsMatchIn(act)) return act
+    val words = act.split(WORD_GAP)
+    return (2..MAX_PROGRAMME_WORDS + 1)
+        .filter { it < words.size }
+        .map { words.dropLast(it) }
+        .firstOrNull { head -> namedAlone(head, words[head.size]).containsMatchIn(blurb) }
+        ?.joinToString(" ") ?: act
+}
+
+/** [head] as whole words, ignoring case and spacing, where [next] does not follow it. */
+private fun namedAlone(
+    head: List<String>,
+    next: String
+) = Regex(
+    head.joinToString("""\s+""", """(?<![\p{L}\d])""", """(?![\p{L}\d])(?!\s+${Regex.escape(next)}(?![\p{L}\d]))""") { Regex.escape(it) },
+    RegexOption.IGNORE_CASE
+)

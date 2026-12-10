@@ -94,18 +94,22 @@ class ATraneProgrammePageScraperTest {
     /** The guests a weekly session's [line] bills. */
     private fun guests(line: String): List<String> = session("ANDREAS SCHMIDT & FRIENDS", line).artists.filter { it.role == ArtistRole.SUPPORT }.map { it.name }
 
-    /** One card whose JSON-LD name is [lines], `<br>`-separated, starting at [start] with [subtitle] in its markup. */
+    /**
+     * One card whose JSON-LD name is [lines], `<br>`-separated, starting at [start] with [subtitle] in its markup and
+     * [description] as its JSON-LD blurb.
+     */
     private fun card(
         lines: List<String>,
         start: String = "21:00",
-        subtitle: String = ""
+        subtitle: String = "",
+        description: String = ""
     ): ScrapedEvent {
         val name = lines.joinToString("&lt;br&gt;") { it.replace("&", "&amp;") }
         val html =
             """
             <div class="eventon_list_event" data-event_id="1">
               <script type="application/ld+json">
-                {"@context": "http://schema.org", "@type": "Event", "name": "$name",
+                {"@context": "http://schema.org", "@type": "Event", "name": "$name", "description": "$description",
                  "url": "https://a-trane.de/Events-Directory/andreas-schmidt/", "startDate": "2026-10-5T$start+2:00"}
               </script>
               <span class="evcal_event_subtitle">$subtitle</span>
@@ -381,6 +385,44 @@ class ATraneProgrammePageScraperTest {
 
         night.title shouldBe "DAVID HAYNES AND FRIENDS NEW YEAR SOUL SPECIAL"
         night.artists.map { it.name to it.role } shouldBe listOf("DAVID HAYNES" to ArtistRole.HEADLINER, "WILL JACOBS" to ArtistRole.SUPPORT)
+    }
+
+    @Test
+    fun `bills the act before a programme tail the blurb names, and no sideman`() {
+        // Events 17490 and 17491 (#6268): the act ending in SPECIAL read as a night, so only the special guest was billed.
+        // The blurb opens with the title lines, as the club writes it.
+        val night =
+            card(
+                listOf(
+                    "A-TRANE PRÄSENTIERT DAY1:",
+                    "MIKE RUSSELL BLACK HISTORY MONTH SPECIAL",
+                    "REMEMBERING THE MUSIC OF CURTIS MAYFIELD & MACEO PARKER",
+                    "«FUNKY SOUL KITCHEN»",
+                    "FEAT: CHARLES SAMMONS-DICARLO-RUDY REDL",
+                    "SPECIAL GUEST: WILLIE POLLACK"
+                ),
+                description = "MIKE RUSSELL BLACK HISTORY MONTH SPECIAL: SPECIAL GUEST: WILLIE POLLACK Mike Russell wurde 1952 in Washington D.C. geboren."
+            )
+
+        night.title shouldBe "MIKE RUSSELL BLACK HISTORY MONTH SPECIAL"
+        night.artists.map { it.name to it.role } shouldBe listOf("MIKE RUSSELL" to ArtistRole.HEADLINER, "WILLIE POLLACK" to ArtistRole.SUPPORT)
+    }
+
+    @Test
+    fun `keeps the longest head of a programme tail the blurb names`() {
+        val night = card(listOf("JOHN DOE BAND XMAS SPECIAL"), description = "JOHN DOE BAND XMAS SPECIAL Die John Doe Band spielt.")
+
+        night.artists.map { it.name } shouldBe listOf("JOHN DOE BAND")
+    }
+
+    @Test
+    fun `bills no headliner for a programme tail whose head the blurb does not name`() {
+        card(listOf("GOSPEL CHRISTMAS SPECIAL"), description = "GOSPEL CHRISTMAS SPECIAL Ein Abend mit Liedern zum Fest.").artists.shouldBeEmpty()
+        card(listOf("MIKE RUSSELL BLACK HISTORY MONTH SPECIAL")).artists.shouldBeEmpty()
+        // The blurb opens with the title, which names every head followed by the rest of the act.
+        card(listOf("MIKE RUSSELL BLACK HISTORY MONTH SPECIAL"), description = "MIKE RUSSELL BLACK HISTORY MONTH SPECIAL: Funk und Soul.")
+            .artists
+            .shouldBeEmpty()
     }
 
     @Test
