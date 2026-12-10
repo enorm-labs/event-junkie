@@ -26,6 +26,19 @@ class SoulcatApiScraperTest {
         events.map { it.title } shouldNotContain "BL: BVB – Werder"
     }
 
+    // Events 16090 and 16095: the bar posts its closed days as events of their own.
+    @Test
+    fun `skips a closed day and keeps the nights beside it`() {
+        val nights = SoulcatApiScraper().scrapePage(fixtureText("soulcat/soulcat-closed-days.json")).events
+
+        nights.map { it.eventDate.toString() } shouldContainExactly listOf("2026-12-22", "2026-12-28", "2026-12-30", "2026-12-31")
+    }
+
+    @Test
+    fun `keeps a night whose title only mentions a closure`() {
+        scrapeTitles("closed", "Closed Captions &#8211; Soul &#038; Funk").map { it.title } shouldContainExactly listOf("Closed Captions – Soul & Funk")
+    }
+
     @Test
     fun `reads the DJs before the dash and the genre after it`() {
         val night = event("dj-krawallisch-60s-rnb-soul-blues")
