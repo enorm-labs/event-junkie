@@ -1203,21 +1203,32 @@ rule(
 # first scrape: a staging drill put all 949 rejections in one sample and read 0. A
 # second drill read 2445. `offset … or vector(0)` would count the first sample, but
 # OpenObserve returns nothing for `or vector(0)`.
+#
+# A probe scanner the limit stops is one burst of 250-300 rejections inside one
+# 30-second scrape, sometimes two a few minutes apart. A total over 15 minutes mailed
+# for six of them in seven days (#6252). So the rule asks for more than 20 in EVERY
+# 5-minute window across 15 minutes. Over eight days of production its maximum was 0.
+# A 10-minute range would have fired once, on two bursts 5 minutes apart, so 15 is
+# the shortest safe range. The period is 20: the 15-minute range plus the 5-minute
+# window of its first step.
 rule(
     "ej-rate-limit-storm",
-    "Traefik's rate limits rejected more than 100 requests in 15 minutes: 50/s per source, or "
-    "100 in flight per host, which answer the same bare 429. Production rejected none in the "
-    "week before this rule, and one first visit spends about 30 of a 250-request burst. Either "
-    "a client is being stopped, which is the limit working, or a shared carrier-NAT address is "
-    "over it and visitors get half-loaded pages. No log holds the address. Read the user agents "
-    "of the frontend's access lines in the minute it fired. One scanner's name over many 403s "
-    "and 404s is the limit working. Browser agents across ordinary pages suggest a shared "
-    "address, and only then is `ingress.rateLimit` worth weighing.",
-    'sum(increase(traefik_entrypoint_requests_total{code="429"}[15m]))',
+    "Traefik's rate limits rejected more than 20 requests in every 5-minute window for 15 "
+    "minutes: 50/s per source, or 100 in flight per host, which answer the same bare 429. "
+    "This is a storm that lasts, not a scanner's burst: the limit stops a probe scanner "
+    "in seconds, and one burst does not fire this rule. Production rejected none in the "
+    "week before this rule, and one first visit spends about 30 of a 250-request burst. "
+    "Either a client keeps coming back to the limit, or a shared carrier-NAT address is "
+    "over it and visitors get half-loaded pages. No log holds the address. Read the user "
+    "agents of the frontend's access lines in the 20 minutes before it fired. One "
+    "scanner's name over many 403s and 404s is the limit working. Browser agents across "
+    "ordinary pages suggest a shared address, and only then is `ingress.rateLimit` worth "
+    "weighing.",
+    'min_over_time(sum(increase(traefik_entrypoint_requests_total{code="429"}[5m]))[15m:1m])',
     ">",
-    100,
+    20,
     stream_name="traefik_entrypoint_requests_total",
-    period_minutes=15,
+    period_minutes=20,
     frequency_minutes=5,
     silence_minutes=6 * 60,
     failure_only=True,
