@@ -245,6 +245,40 @@ class MetricsRefreshServiceTest {
                 .value() shouldBe 0.0
         }
 
+    /** #6282: a disable silences the source on the next tick, without a restart, and an enable brings it back. */
+    @Test
+    fun `a disabled source loses its per-source gauges on the next tick, and an enable publishes them again`() =
+        runTest {
+            val succeeded = Instant.parse("2026-05-15T04:00:00Z")
+            val broken = source("broken", ImportStatus.FAILED, lastSuccessAt = succeeded, lastEventCount = 3, collapseStreak = 0)
+            val healthy = source("healthy", ImportStatus.SUCCESS, lastSuccessAt = succeeded, id = 2L)
+            coEvery { eventSourceRepository.findByEnabledTrue() } returns listOf(broken, healthy).asFlow()
+            service.refreshGauges()
+            metrics.publishFieldCoverage("broken", "price", 0.5)
+            registry.find("importer.source.last_success").tag("source", "broken").gauge() shouldNotBe null
+
+            coEvery { eventSourceRepository.findByEnabledTrue() } returns listOf(healthy).asFlow()
+            service.refreshGauges()
+
+            registry.find("importer.source.last_success").tag("source", "broken").meters() shouldBe emptyList()
+            registry
+                .meters
+                .filter { it.id.name.startsWith("importer.source.") && it.id.getTag("source") == "broken" }
+                .map { it.id.name } shouldBe emptyList()
+            lastSuccess("healthy") shouldBe succeeded.epochSecond.toDouble()
+
+            val enabled = Instant.parse("2026-06-14T23:00:00Z")
+            coEvery { eventSourceRepository.findByEnabledTrue() } returns listOf(broken.copy(enabledAt = enabled), healthy).asFlow()
+            service.refreshGauges()
+
+            lastSuccess("broken") shouldBe enabled.epochSecond.toDouble()
+            registry
+                .find("importer.source.has_succeeded")
+                .tag("source", "broken")
+                .gauge()!!
+                .value() shouldBe 1.0
+        }
+
     private fun lastSuccess(source: String): Double =
         registry
             .find("importer.source.last_success")

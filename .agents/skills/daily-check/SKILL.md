@@ -238,8 +238,8 @@ Fetch each `url` once with `curl -4`, with the `USER_AGENT` of `scripts/musicbra
 have no IPv6 address, so only the IPv4 answer says what the importer gets. A Mac often reaches a site over IPv6: `giri` answered 200 over IPv6
 while its IPv4 host refused the TLS handshake (#5366). Then one verdict per source:
 
-- **Enabled, more than 4 days since its last success, and the site is still down**: ACT, "disable `<slug>` on both clusters and restart each
-  importer", as #4175 did. `ej-importer-stale` fires on it every day until then. Name the source's issue, or draft one in the form of #4751.
+- **Enabled, more than 4 days since its last success, and the site is still down**: ACT, "disable `<slug>` on both clusters", as #4175 did. The
+  next metrics refresh drops its gauges, so no restart is needed (#6282). `ej-importer-stale` fires on it every day until then. Name the source's issue, or draft one in the form of #4751.
 - **Enabled, and the site answers**: the parser is the cause, not the site. DRAFTED, a 🔍 Importer / data defect. A source in
   `KnownBlockedSource.kt` is KNOWN: `ej-importer-stale-blocked` covers it.
 - **Enabled, 4 days or fewer**: KNOWN, naming its issue. It can still recover on its own.
