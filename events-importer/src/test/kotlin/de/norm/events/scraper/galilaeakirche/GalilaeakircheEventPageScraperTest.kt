@@ -28,7 +28,7 @@ class GalilaeakircheEventPageScraperTest {
         event.pricePresale.shouldBeNull()
         event.priceNote.shouldBeNull()
         event.ticketUrl.shouldBeNull()
-        event.description!! shouldStartWith "ZEA / ZE4\n\nArnold de Boer (Niederlande): Gitarre, Gesang"
+        event.description!! shouldStartWith "ZEA / ZE4\n\n- Arnold de Boer (Niederlande): Gitarre, Gesang\n- Xavier Charles: Klarinette"
         event.description shouldContain "Zea greift die Zeit"
     }
 

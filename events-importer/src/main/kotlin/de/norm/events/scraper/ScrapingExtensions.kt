@@ -231,7 +231,7 @@ private fun Node?.isBreak(): Boolean = this is Element && tagName().equals("br",
 private fun skipBlankBefore(node: Node): Node? = if (node is TextNode && node.isBlank) node.previousSibling()?.let(::skipBlankBefore) else node
 
 /** Writes [LIST_ITEM] before this item's first text, unless that text opens with a bullet. A nested item's text is its own. */
-private fun Element.markListItem() {
+internal fun Element.markListItem() {
     val first =
         nodeStream(TextNode::class.java)
             .filter { !it.isBlank && it.parent()?.closest("li") === this }

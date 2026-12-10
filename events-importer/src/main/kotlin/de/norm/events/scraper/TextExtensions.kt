@@ -53,6 +53,7 @@ const val HH_MM_LENGTH = 5
  * heading, list, table or quote, a `<br>` after another one or after a `</div>`, and in a body
  * with no tags a blank line. Every other `<br>`, `</div>` and newline ends a line. `null` for a
  * missing or empty body. For a JSON payload that carries its text as HTML (Elfsight, radar).
+ * A list item's line opens with [LIST_ITEM], as in [descriptionText] (#6243).
  *
  * With [keepMarkup], the body's headings, bold and italic stay as [de.norm.events.common.DescriptionMarkup], written by
  * the same [writeMarkup] as [descriptionText]'s (#6023). Off by default.
@@ -63,7 +64,7 @@ fun htmlParagraphText(
 ): String? {
     val raw = html.blankToNull() ?: return null
     val plain = !ANY_TAG.containsMatchIn(raw)
-    val source = if (keepMarkup && !plain) withMarkup(raw) else raw
+    val source = if (!plain && (keepMarkup || LIST_ITEM_TAG.containsMatchIn(raw))) prepared(raw, keepMarkup) else raw
     val marked = source.replace(PARAGRAPH_END_PATTERN, "\n$PARAGRAPH_END\n").replace(BLOCK_BREAK_PATTERN, "\n")
     val out = StringBuilder()
     var gap = ""
@@ -79,12 +80,23 @@ fun htmlParagraphText(
     return out.toString().blankToNull()
 }
 
-/** [html] with its markup markers written in, serialised as it came: no pretty-printing, which would add line breaks. */
-private fun withMarkup(html: String): String {
+/**
+ * [html] with its list markers, and with [keepMarkup] its markup markers, written in. Serialised as it came: no pretty-printing,
+ * which would add line breaks.
+ */
+private fun prepared(
+    html: String,
+    keepMarkup: Boolean
+): String {
     val document = Jsoup.parseBodyFragment(html)
     document.outputSettings().prettyPrint(false)
-    return document.body().also { it.writeMarkup() }.html()
+    val body = document.body()
+    if (keepMarkup) body.writeMarkup()
+    body.select("li").forEach { it.markListItem() }
+    return body.html()
 }
+
+private val LIST_ITEM_TAG = Regex("""(?i)<li[\s>]""")
 
 /**
  * A `<br>` that follows another one or a closing `</div>` renders as a blank line, as a closing paragraph-level block does.
