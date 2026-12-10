@@ -97,7 +97,7 @@ class CrackBellmerWebsiteImporterTest {
         }
 
     @Test
-    fun `leaves the doors time empty when the blurb has no doors line`() =
+    fun `leaves the doors time empty and takes the blurb's free-entry line as the note when the blurb has no doors line`() =
         runTest {
             stubListing()
             stubEventPages()
@@ -107,8 +107,26 @@ class CrackBellmerWebsiteImporterTest {
             result.shouldBeInstanceOf<ImportResult.Success>()
             result.events.forAll {
                 it.doorsTime.shouldBeNull()
-                it.priceNote.shouldBeNull()
+                it.priceNote shouldBe "Crack Bellmer opens at 19:00, free entry until 22:00 when the DJs start."
+                // Free only until 22:00, so the night is not free.
+                detectFree(it.pricePresale, it.priceBoxOffice, it.priceNote, it.title) shouldBe false
             }
+        }
+
+    @Test
+    fun `keeps a free-entry line against a donation as the note of a night that is not free`() =
+        runTest {
+            stubListing()
+            stubEventPages("crackbellmer-detail-free-entry.html")
+
+            val result = importer.importEvents(listingUrl)
+
+            result.shouldBeInstanceOf<ImportResult.Success>()
+            val event = result.events.first()
+            event.doorsTime.shouldBeNull()
+            event.priceNote shouldBe "Free entry with a 2 € donation on the first drink to support this cute concept"
+            // #3011: entry against a donation is not free.
+            detectFree(event.pricePresale, event.priceBoxOffice, event.priceNote, event.title) shouldBe false
         }
 
     @Test
