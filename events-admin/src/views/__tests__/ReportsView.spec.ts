@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { ReportedSubject } from '@/api/reports'
 import ReportsView from '@/views/ReportsView.vue'
-import { json } from '@/lib/__tests__/jsonResponse'
+import { json } from '@/test/fixtures'
 
 const tonight: ReportedSubject = {
   kind: 'events',

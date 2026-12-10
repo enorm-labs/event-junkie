@@ -1,10 +1,9 @@
-import { flushPromises, mount } from '@vue/test-utils'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { createMemoryHistory, createRouter } from 'vue-router'
+import { flushPromises } from '@vue/test-utils'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import type { WorklistDismissal, WorklistEntry } from '@/api/dataQuality'
 import WorklistView from '@/views/WorklistView.vue'
-import { json } from '@/lib/__tests__/jsonResponse'
+import { button, json, mountRouted, stubFetch } from '@/test/fixtures'
 
 function entry(overrides: Partial<WorklistEntry> = {}): WorklistEntry {
   return {
@@ -37,7 +36,7 @@ const dismissal: WorklistDismissal = {
 let entries: WorklistEntry[] = []
 let dismissed = 0
 let dismissStatus = 201
-const fetchMock = vi.fn<typeof fetch>()
+const fetchMock = stubFetch()
 
 beforeEach(() => {
   entries = [entry()]
@@ -71,33 +70,14 @@ beforeEach(() => {
     }
     return json({ detail: `unexpected ${method} ${url}` }, 404)
   })
-  vi.stubGlobal('fetch', fetchMock)
 })
 
 afterEach(() => {
   document.body.innerHTML = ''
-  vi.unstubAllGlobals()
-  fetchMock.mockReset()
 })
 
 async function mountView(path = '/worklist?issue=missingGenre') {
-  const router = createRouter({
-    history: createMemoryHistory(),
-    routes: [{ path: '/worklist', component: WorklistView }],
-  })
-  await router.push(path)
-  await router.isReady()
-  const wrapper = mount(WorklistView, { attachTo: document.body, global: { plugins: [router] } })
-  await flushPromises()
-  return wrapper
-}
-
-type Wrapper = Awaited<ReturnType<typeof mountView>>
-
-function button(wrapper: Wrapper, label: string) {
-  const found = wrapper.find(`button[aria-label="${label}"]`)
-  expect(found.exists(), `no button "${label}"`).toBe(true)
-  return found
+  return (await mountRouted(WorklistView, '/worklist', path)).wrapper
 }
 
 describe('WorklistView dismissals', () => {

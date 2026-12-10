@@ -2,8 +2,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import SourceEditForm from '@/components/SourceEditForm.vue'
-import { json } from '@/lib/__tests__/jsonResponse'
-import { eventSource } from '@/lib/__tests__/eventSource'
+import { eventSource, json } from '@/test/fixtures'
 
 const source = eventSource
 

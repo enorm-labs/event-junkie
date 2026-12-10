@@ -1,10 +1,9 @@
 import { flushPromises, mount, RouterLinkStub } from '@vue/test-utils'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import type { AdminEvent } from '@/api/events'
 import PicksView from '@/views/PicksView.vue'
-import { adminEvent } from '@/lib/__tests__/adminEvent'
-import { json } from '@/lib/__tests__/jsonResponse'
+import { adminEvent, json, stubFetch } from '@/test/fixtures'
 
 function event(id: number, title: string, eventDate: string, featuredUntil: string | null) {
   return adminEvent({
@@ -20,7 +19,7 @@ function event(id: number, title: string, eventDate: string, featuredUntil: stri
 }
 
 let picks: AdminEvent[] = []
-const fetchMock = vi.fn<typeof fetch>()
+const fetchMock = stubFetch()
 
 beforeEach(() => {
   picks = [
@@ -43,13 +42,10 @@ beforeEach(() => {
     }
     return json({ detail: `unexpected ${method} ${url.pathname}` }, 404)
   })
-  vi.stubGlobal('fetch', fetchMock)
 })
 
 afterEach(() => {
   document.body.innerHTML = ''
-  vi.unstubAllGlobals()
-  fetchMock.mockReset()
 })
 
 async function mountView() {

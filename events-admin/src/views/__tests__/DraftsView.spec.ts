@@ -1,11 +1,10 @@
 import { flushPromises, mount } from '@vue/test-utils'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 
 import type { InstagramDraft } from '@/api/instagramDrafts'
 import DraftsView from '@/views/DraftsView.vue'
-import { adminEvent } from '@/lib/__tests__/adminEvent'
-import { json } from '@/lib/__tests__/jsonResponse'
+import { adminEvent, json, stubFetch } from '@/test/fixtures'
 
 function draft(overrides: Partial<InstagramDraft>): InstagramDraft {
   return {
@@ -46,7 +45,7 @@ const approvedEvent = adminEvent({
   startTime: '23:00:00',
   sourceId: 'manual:rso-berlin:2026-10-17-xtrude',
 })
-const fetchMock = vi.fn<typeof fetch>()
+const fetchMock = stubFetch()
 
 beforeEach(() => {
   listed = [
@@ -81,13 +80,10 @@ beforeEach(() => {
     }
     return json({ detail: `unexpected ${method} ${url}` }, 404)
   })
-  vi.stubGlobal('fetch', fetchMock)
 })
 
 afterEach(() => {
   document.body.innerHTML = ''
-  vi.unstubAllGlobals()
-  fetchMock.mockReset()
 })
 
 async function mountView() {

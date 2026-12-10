@@ -10,8 +10,7 @@ import {
   type InstagramDraft,
   switchVenueOff,
 } from '@/api/instagramDrafts'
-import { adminEvent } from '@/lib/__tests__/adminEvent'
-import { json } from '@/lib/__tests__/jsonResponse'
+import { adminEvent, json } from '@/test/fixtures'
 
 function draftedEvent(overrides: Partial<AdminEvent> = {}): AdminEvent {
   return adminEvent({

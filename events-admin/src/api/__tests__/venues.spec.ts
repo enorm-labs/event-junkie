@@ -11,7 +11,7 @@ import {
   setCharacterTag,
   VENUE_CHARACTER_TAGS,
 } from '../venues'
-import { json } from '@/lib/__tests__/jsonResponse'
+import { json } from '@/test/fixtures'
 
 function venue(n: number) {
   return {

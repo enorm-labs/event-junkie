@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { NeedsReviewVenue, VenueDetail } from '@/api/venues'
 import VenueReviewView from '@/views/VenueReviewView.vue'
-import { json } from '@/lib/__tests__/jsonResponse'
+import { bodyButton as button, json, stubFetch } from '@/test/fixtures'
 
 function row(overrides: Partial<NeedsReviewVenue>): NeedsReviewVenue {
   return {
@@ -70,7 +70,7 @@ const {
 } = stored
 
 let listed: NeedsReviewVenue[] = []
-const fetchMock = vi.fn<typeof fetch>()
+const fetchMock = stubFetch()
 
 beforeEach(() => {
   fetchMock.mockImplementation(async (input, init) => {
@@ -86,14 +86,11 @@ beforeEach(() => {
     }
     return json({ detail: `unexpected ${method} ${url}` }, 404)
   })
-  vi.stubGlobal('fetch', fetchMock)
 })
 
 afterEach(() => {
   document.body.innerHTML = ''
-  vi.unstubAllGlobals()
   vi.useRealTimers()
-  fetchMock.mockReset()
 })
 
 async function mountView() {
@@ -104,12 +101,6 @@ async function mountView() {
 
 const cells = (wrapper: Awaited<ReturnType<typeof mountView>>) =>
   wrapper.findAll('[data-testid="review-row"]').map((tr) => tr.findAll('td').map((td) => td.text()))
-
-function button(label: string) {
-  const found = document.body.querySelector<HTMLButtonElement>(`button[aria-label="${label}"]`)
-  if (!found) throw new Error(`No button "${label}"`)
-  return found
-}
 
 /** The body of the one PUT the page sent. */
 function putBody() {

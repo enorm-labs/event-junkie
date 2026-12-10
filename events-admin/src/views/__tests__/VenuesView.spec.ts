@@ -1,24 +1,17 @@
 import { flushPromises, mount } from '@vue/test-utils'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import type { AdminVenue, CharacterTag } from '@/api/venues'
 import VenuesView from '@/views/VenuesView.vue'
-import { json } from '@/lib/__tests__/jsonResponse'
+import { adminVenue, bodyButton as button, json, stubFetch } from '@/test/fixtures'
 
-function venue(id: number, name: string, closedOn: string | null = null): AdminVenue {
-  return {
-    id,
-    name,
-    slug: name.toLowerCase().replace(/\W+/g, '-'),
-    closedOn,
-    programmeFamilies: [],
-  }
-}
+const venue = (id: number, name: string, closedOn: string | null = null) =>
+  adminVenue({ id, name, closedOn })
 
 /** 148 open venues, then two the importer sorts among them by name, one of them closed. */
 let all: AdminVenue[] = []
 let tags: CharacterTag[] = []
-const fetchMock = vi.fn<typeof fetch>()
+const fetchMock = stubFetch()
 
 beforeEach(() => {
   all = [
@@ -42,13 +35,10 @@ beforeEach(() => {
     if (method === 'DELETE' && tag) return new Response(null, { status: 204 })
     return json({ detail: `unexpected ${method} ${url.pathname}` }, 404)
   })
-  vi.stubGlobal('fetch', fetchMock)
 })
 
 afterEach(() => {
   document.body.innerHTML = ''
-  vi.unstubAllGlobals()
-  fetchMock.mockReset()
 })
 
 async function mountView() {
@@ -59,12 +49,6 @@ async function mountView() {
 
 const names = (wrapper: Awaited<ReturnType<typeof mountView>>) =>
   wrapper.findAll('[data-testid="venue-row"]').map((tr) => tr.find('td').text())
-
-function button(label: string) {
-  const found = document.body.querySelector<HTMLButtonElement>(`button[aria-label="${label}"]`)
-  if (!found) throw new Error(`No button "${label}"`)
-  return found
-}
 
 function field(slug: string) {
   return document.body.querySelector<HTMLInputElement>(`#tag-${slug}`)!

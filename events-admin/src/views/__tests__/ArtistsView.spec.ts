@@ -1,25 +1,15 @@
-import { flushPromises, mount } from '@vue/test-utils'
+import { flushPromises } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { createMemoryHistory, createRouter } from 'vue-router'
 
 import type { MusicBrainzCandidate, ReviewArtist } from '@/api/artists'
 import type { AdminEvent } from '@/api/events'
 import ArtistsView from '@/views/ArtistsView.vue'
-import { adminEvent } from '@/lib/__tests__/adminEvent'
-import { json } from '@/lib/__tests__/jsonResponse'
+import { adminEvent, button, json, mountRouted, reviewArtist, stubFetch } from '@/test/fixtures'
 
 const LONG_NAME =
   'The Extraordinarily Long-Named Gentlemen of the Late-Night Neukölln Brass and String Collective'
 
-function artist(id: number, name: string): ReviewArtist {
-  return {
-    id,
-    name,
-    slug: name.toLowerCase().replace(/\W+/g, '-'),
-    musicbrainzId: null,
-    musicbrainzMatch: 'AMBIGUOUS',
-  }
-}
+const artist = (id: number, name: string) => reviewArtist({ id, name })
 
 function event(overrides: Partial<AdminEvent>): AdminEvent {
   return adminEvent({
@@ -70,7 +60,7 @@ let candidateStatus = 200
 let watchedRows: ReviewArtist[] = []
 let matchedRows: ReviewArtist[] = []
 let rejectStatus = 200
-const fetchMock = vi.fn<typeof fetch>()
+const fetchMock = stubFetch()
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] })
@@ -129,35 +119,16 @@ beforeEach(() => {
     }
     return json({ detail: `unexpected ${method} ${url}` }, 404)
   })
-  vi.stubGlobal('fetch', fetchMock)
 })
 
 afterEach(() => {
   document.body.innerHTML = ''
-  vi.unstubAllGlobals()
   vi.useRealTimers()
-  fetchMock.mockReset()
 })
 
-async function mountView(path = '/artists') {
-  const router = createRouter({
-    history: createMemoryHistory(),
-    routes: [{ path: '/artists', component: ArtistsView }],
-  })
-  await router.push(path)
-  await router.isReady()
-  const wrapper = mount(ArtistsView, { attachTo: document.body, global: { plugins: [router] } })
-  await flushPromises()
-  return { wrapper, router }
-}
+const mountView = (path = '/artists') => mountRouted(ArtistsView, '/artists', path)
 
 type Wrapper = Awaited<ReturnType<typeof mountView>>['wrapper']
-
-function button(wrapper: Wrapper, label: string) {
-  const found = wrapper.find(`button[aria-label="${label}"]`)
-  expect(found.exists(), `no button "${label}"`).toBe(true)
-  return found
-}
 
 function calls() {
   return fetchMock.mock.calls.map(([input, init]) => `${init?.method ?? 'GET'} ${String(input)}`)

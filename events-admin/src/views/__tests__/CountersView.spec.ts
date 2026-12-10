@@ -1,10 +1,10 @@
 import { flushPromises, mount } from '@vue/test-utils'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 
 import CountersView from '@/views/CountersView.vue'
-import { json } from '@/lib/__tests__/jsonResponse'
+import { json, stubFetch } from '@/test/fixtures'
 
-const fetchMock = vi.fn<typeof fetch>()
+const fetchMock = stubFetch()
 let shops: unknown[] = []
 let daily: unknown[] = []
 
@@ -24,12 +24,6 @@ beforeEach(() => {
     if (url.pathname === '/api/admin/counters/daily') return json(daily)
     return json({ detail: `unexpected ${url.pathname}` }, 404)
   })
-  vi.stubGlobal('fetch', fetchMock)
-})
-
-afterEach(() => {
-  vi.unstubAllGlobals()
-  fetchMock.mockReset()
 })
 
 async function mountView() {

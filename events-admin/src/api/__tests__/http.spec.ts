@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 
 import { fetchAllPages, failOnError, getJson, PAGE_SIZE } from '../http'
-import { json } from '@/lib/__tests__/jsonResponse'
+import { json } from '@/test/fixtures'
 
 interface Row {
   id: number

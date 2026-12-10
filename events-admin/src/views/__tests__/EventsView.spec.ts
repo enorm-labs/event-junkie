@@ -1,12 +1,10 @@
-import { flushPromises, mount } from '@vue/test-utils'
+import { flushPromises } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { createMemoryHistory, createRouter } from 'vue-router'
 
 import type { AdminEvent } from '@/api/events'
 import EventEditor from '@/components/EventEditor.vue'
 import EventsView from '@/views/EventsView.vue'
-import { adminEvent } from '@/lib/__tests__/adminEvent'
-import { json } from '@/lib/__tests__/jsonResponse'
+import { adminEvent, json, mountRouted, stubFetch } from '@/test/fixtures'
 
 const LONG_TITLE =
   'An Extraordinarily Long Evening of Improvised Jazz, Spoken Word and Open Decks Until the Sun Comes Up Over the Spree'
@@ -26,7 +24,7 @@ function event(overrides: Partial<AdminEvent>): AdminEvent {
 
 let found: AdminEvent[] = []
 let totalPages = 1
-const fetchMock = vi.fn<typeof fetch>()
+const fetchMock = stubFetch()
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] })
@@ -55,30 +53,15 @@ beforeEach(() => {
     }
     return json({ detail: `unexpected ${url}` }, 404)
   })
-  vi.stubGlobal('fetch', fetchMock)
 })
 
 afterEach(() => {
   document.body.innerHTML = ''
-  vi.unstubAllGlobals()
   vi.useRealTimers()
-  fetchMock.mockReset()
 })
 
-async function mountView(path = '/events') {
-  const router = createRouter({
-    history: createMemoryHistory(),
-    routes: [{ path: '/events', component: EventsView }],
-  })
-  await router.push(path)
-  await router.isReady()
-  const wrapper = mount(EventsView, {
-    attachTo: document.body,
-    global: { plugins: [router], stubs: { EventEditor: true } },
-  })
-  await flushPromises()
-  return { wrapper, router }
-}
+const mountView = (path = '/events') =>
+  mountRouted(EventsView, '/events', path, { EventEditor: true })
 
 /** The query parameters of the last event search, in order. */
 function lastSearch() {
