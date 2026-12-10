@@ -3,7 +3,9 @@ package de.norm.events.scraper.zimmer16
 import de.norm.events.common.stripMarkupOrNull
 import de.norm.events.event.EventType
 import de.norm.events.scraper.PAY_WHAT_YOU_WANT
+import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
+import de.norm.events.scraper.buildArtistsForEventType
 import de.norm.events.scraper.endOn
 import de.norm.events.scraper.htmlParagraphText
 import de.norm.events.scraper.jsonLdEvents
@@ -24,7 +26,10 @@ import org.jsoup.nodes.Document
  * sentence becomes the price note. The €0 is not stored, because the site would show it as a price of 0 €.
  * Its `image` is not read: `cdn.yesticket.org/robots.txt` disallows the picture script it points to (#2905).
  * A concert's headliner is the act this text names ([billedFromPage]), ahead of the card's support act. A concert
- * card whose text calls it a literary-musical evening is a show ([LITERARY_MUSICAL]).
+ * card whose text calls it a literary-musical evening is a show ([LITERARY_MUSICAL]). Else a concert card whose text's
+ * first sentence names a Kabarettist is comedy ([KABARETTIST]): Kabarett is comedy at every venue. A show, comedy
+ * or reading whose card billed nobody bills from its title and this text ([buildArtistsForEventType]), because a
+ * card has no text to read (event 17538). A one-word theatre format that heads the title is no act ([THEATRE_FORMAT]).
  */
 class Zimmer16EventPageScraper {
     fun enrich(
@@ -40,8 +45,7 @@ class Zimmer16EventPageScraper {
         val description = text ?: node.stringOrNull("description") ?: event.description
         val plain = stripMarkupOrNull(description)
         val payWhatYouWant = plain?.takeIf { price?.signum() == 0 }?.let(::payWhatYouWantSentence)
-        val show = event.eventType == EventType.CONCERT.name && plain?.let(LITERARY_MUSICAL::containsMatchIn) == true
-        val eventType = if (show) EventType.SHOW.name else event.eventType
+        val eventType = typeFromText(event.eventType, plain)
         return event.copy(
             eventType = eventType,
             description = description,
@@ -53,13 +57,56 @@ class Zimmer16EventPageScraper {
             free = price?.signum() == 0 && payWhatYouWant == null,
             soldOut = node.schemaSoldOut(),
             status = node.schemaStatus(),
-            artists = if (eventType == EventType.CONCERT.name) billedFromPage(event.title, plain) + event.artists else event.artists
+            artists = artistsFromText(event, eventType, plain)
         )
     }
 }
 
+/** The card's acts, or the acts [text] names: a concert's headliner, or the act of a show, comedy or reading whose card billed nobody. */
+private fun artistsFromText(
+    event: ScrapedEvent,
+    eventType: String?,
+    text: String?
+): List<ScrapedArtist> =
+    when {
+        eventType == EventType.CONCERT.name -> {
+            billedFromPage(event.title, text) + event.artists
+        }
+
+        eventType in TEXT_BILLED_TYPES && event.artists.isEmpty() -> {
+            buildArtistsForEventType(event.title, event.subtitle, eventType, description = text).filterNot { THEATRE_FORMAT.matches(it.name) }
+        }
+
+        else -> {
+            event.artists
+        }
+    }
+
+/** The card's [cardType], or the format the [text] names when the card took it for a concert. */
+private fun typeFromText(
+    cardType: String?,
+    text: String?
+): String? =
+    when {
+        cardType != EventType.CONCERT.name || text == null -> cardType
+        LITERARY_MUSICAL.containsMatchIn(text) -> EventType.SHOW.name
+        KABARETTIST.containsMatchIn(text.trim().split(SENTENCE_BREAK).first()) -> EventType.COMEDY.name
+        else -> cardType
+    }
+
 /** A card the title types as a concert is a show when its text calls it a literary-musical evening (event 17538). */
 private val LITERARY_MUSICAL = Regex("""musikalisch-literarisch|literarisch-musikalisch""", RegexOption.IGNORE_CASE)
+
+/**
+ * A concert card is comedy when its text's first sentence introduces a Kabarettist (event 17433). Only the first
+ * sentence counts: a band's text can name a cabaret in passing (event 13395).
+ */
+private val KABARETTIST = Regex("""\bKabarettist(?:in)?\b""")
+
+/** A one-word theatre format heads a title as a person's name would: `Improtheater – Im Freien Fall` (event 17422). */
+private val THEATRE_FORMAT = Regex("""\p{L}+theater""", RegexOption.IGNORE_CASE)
+
+private val TEXT_BILLED_TYPES = setOf(EventType.SHOW.name, EventType.COMEDY.name, EventType.READING.name)
 
 private val SENTENCE_BREAK = Regex("""\n|(?<=[.!?])\s+""")
 
