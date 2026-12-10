@@ -16,7 +16,8 @@ import java.time.LocalTime
  *
  * The event page contributes a blurb, in two shapes: filled, with the Webflow rich-text editor's
  * zero-width-joiner spacer paragraphs between the real ones, and empty, which is what a bar night or
- * a closed day renders. Some blurbs carry a doors line, read with its free-entry clause.
+ * a closed day renders. Some blurbs carry a doors line, read with its free-entry clause, and some a
+ * free-entry line of its own.
  */
 class CrackBellmerDetailPageScraperTest {
     private val scraper = CrackBellmerDetailPageScraper()
@@ -107,6 +108,45 @@ class CrackBellmerDetailPageScraperTest {
         val doors = scraper.scrapeDoors(blurb("FREE ENTRY UNTIL 10 PM", "Doors 19:00, slam at 20:00"))
 
         doors shouldBe CrackBellmerDetailPageScraper.DoorsLine(LocalTime.of(19, 0), null)
+    }
+
+    @Test
+    fun `reads a free-entry line that is not on a doors line as the note`() {
+        // Event 15834: the line stands in a paragraph of its own, after the FAQ.
+        val document = fixtureDocument("crackbellmer/crackbellmer-detail-free-entry.html", pageUrl)
+
+        scraper.scrapeDoors(document).shouldBeNull()
+        scraper.scrapeFreeEntryNote(document) shouldBe "Free entry with a 2 € donation on the first drink to support this cute concept"
+    }
+
+    @Test
+    fun `takes the free-entry sentence, not the whole paragraph, as the note`() {
+        // MIT DIR, 2026-12-27: the whole blurb is one paragraph.
+        val note = scraper.scrapeFreeEntryNote(blurb("The holiday season is approaching. bar from 7. djs from 10. doors: free entry until 10pm"))
+
+        note shouldBe "doors: free entry until 10pm"
+    }
+
+    @Test
+    fun `takes the first free-entry paragraph as the note`() {
+        scraper.scrapeFreeEntryNote(blurb("Doors 19:00", "Free entry!", "Free admission for members")) shouldBe "Free entry!"
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = [
+            "Doors open at 3 pm. Four artists",
+            "Freestyle battle, entry 5 €",
+            "Eintritt freiwillig"
+        ]
+    )
+    fun `reads no free-entry note from a blurb that states no free entry`(line: String) {
+        scraper.scrapeFreeEntryNote(blurb(line)).shouldBeNull()
+    }
+
+    @Test
+    fun `reads no free-entry note from a page without a blurb`() {
+        scraper.scrapeFreeEntryNote(fixtureDocument("crackbellmer/crackbellmer-detail-no-blurb.html", pageUrl)).shouldBeNull()
     }
 
     private fun blurb(vararg paragraphs: String) =

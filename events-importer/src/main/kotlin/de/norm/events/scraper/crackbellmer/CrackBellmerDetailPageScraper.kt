@@ -1,5 +1,7 @@
 package de.norm.events.scraper.crackbellmer
 
+import de.norm.events.scraper.FREE_ENTRY_PHRASE
+import de.norm.events.scraper.SENTENCE_BREAK
 import de.norm.events.scraper.labelledClock
 import de.norm.events.scraper.mathAlphanumericsAsMarkup
 import org.jsoup.nodes.Document
@@ -10,7 +12,7 @@ import java.time.LocalTime
  *
  * The page renders the same `.event-detail-wrapper` card as the listing — title, time, genre,
  * lineup, poster — plus one thing the listing omits: a rich-text blurb. It spells the date
- * without a year, so it is no date source. It contributes the **blurb and the doors line in it**,
+ * without a year, so it is no date source. It contributes the **blurb, the doors line in it and its free-entry line**,
  * which is why [CrackBellmerWebsiteImporter] implements `EventImporter` directly rather than
  * extending [AbstractTwoPageWebsiteImporter][de.norm.events.scraper.AbstractTwoPageWebsiteImporter],
  * whose detail scraper is the primary source and must return a whole event (ADR-007 §"Shared
@@ -50,6 +52,19 @@ class CrackBellmerDetailPageScraper {
         blurbParagraphs(document).firstNotNullOfOrNull { paragraph ->
             labelledClock(paragraph, DOORS_LABEL)?.let { DoorsLine(it, FREE_ENTRY_CLAUSE.find(paragraph)?.value) }
         }
+
+    /**
+     * The first blurb sentence that states free entry ([FREE_ENTRY_PHRASE]), or `null`. It is the
+     * price note of a night whose doors line carries none: `Free entry with a 2 € donation on the
+     * first drink` stands in a paragraph of its own (#6248). A sentence, not the paragraph, because
+     * some nights put the whole blurb in one paragraph. Whether the night is free stays with
+     * `detectFree`, which reads a donation as not free.
+     */
+    fun scrapeFreeEntryNote(document: Document): String? =
+        blurbParagraphs(document)
+            .flatMap { it.split(SENTENCE_BREAK) }
+            .map(String::trim)
+            .firstOrNull(FREE_ENTRY_PHRASE::containsMatchIn)
 
     private fun blurbParagraphs(document: Document): List<String> =
         document

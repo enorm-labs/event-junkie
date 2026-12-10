@@ -48,7 +48,10 @@ class CrackBellmerWebsiteImporter(
 
     override val enrichFromEventPage: (ScrapedEvent, Document) -> ScrapedEvent? = ::addEventPageFields
 
-    /** The blurb, and the doors time and free-entry note of its doors line (#4930). */
+    /**
+     * The blurb, and the doors time and free-entry note of its doors line (#4930). A doors line
+     * without a note leaves the note to the blurb's first free-entry sentence (#6248).
+     */
     private fun addEventPageFields(
         event: ScrapedEvent,
         document: Document
@@ -58,7 +61,7 @@ class CrackBellmerWebsiteImporter(
         return event.copy(
             description = description,
             doorsTime = doors?.time ?: event.doorsTime,
-            priceNote = doors?.freeEntryNote ?: event.priceNote
+            priceNote = doors?.freeEntryNote ?: detailPageScraper.scrapeFreeEntryNote(document) ?: event.priceNote
         )
     }
 }
@@ -71,7 +74,11 @@ val CRACK_BELLMER_LIMITATIONS =
             "the venue emits no category at all; the type is read from the title and then the genre line",
             verified = "2026-08-25"
         ),
-        AcceptedLimitation(LimitedAspect.PRICE, "the site prints no entry price", verified = "2026-10-27"),
+        AcceptedLimitation(
+            LimitedAspect.PRICE,
+            "most nights print no entry price; a free-entry line in the blurb is kept as the note",
+            verified = "2026-12-10"
+        ),
         AcceptedLimitation(LimitedAspect.DESCRIPTION, "most event pages are a genre line and an act line, with no text", verified = "2026-12-07"),
         AcceptedLimitation(LimitedAspect.TICKET_URL, "the venue links no ticket shop", verified = "2026-10-13"),
         AcceptedLimitation(LimitedAspect.IMAGE, "a night without a CMS poster renders the Webflow placeholder, so it has no image", verified = "2026-10-13"),
