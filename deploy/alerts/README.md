@@ -6,13 +6,19 @@ The rules [#271](https://github.com/enorm-labs/event-junkie/issues/271) requires
 ./apply.sh                          # create or update every rule, on staging
 ./apply.sh --check                  # evaluate each rule's query against live data, change nothing
 ./apply.sh --diff                   # compare the cluster's rules to alerts.json, change nothing
-EJ_NODE=ops@10.10.0.1 ./apply.sh    # any of the three, against production
+./apply.sh --env production         # any of the three, against production
 ```
 
-**`EJ_NODE` selects the cluster and defaults to staging.** Both environments run an OpenObserve since
+**`--env` selects the cluster and defaults to staging.** Both environments run an OpenObserve since
 [#880](https://github.com/enorm-labs/event-junkie/issues/880), and this is one file applied to each — nothing reconciles them, so the two can differ.
-Forget the variable on a production run and the command succeeds, reports what it pushed, and writes to staging again. Each run prints the cluster it
-resolved before it does anything.
+Forget `--env production` on a production run and the command succeeds, reports what it pushed, and writes to staging again. Each run prints the cluster
+it resolved, `cluster: event-junkie-<env> (http://127.0.0.1:<port>)`, before it reads the credential.
+
+**It reaches OpenObserve through the forward `scripts/ej.sh up` holds**: 5080 for staging, 25080 for production. When nothing answers there, it starts
+its own `kubectl port-forward` through the context `event-junkie-<env>` and stops it on exit (`scripts/o2-forward.sh`). It reads the root header from
+`flux-system/openobserve-credentials` through the same context, into a variable that is never printed or written. The Python helpers run on your machine;
+no mode opens SSH or copies a file to the node, so an agent can run all three (#6265). An `EJ_NODE` left in the environment from the old way of selecting
+the cluster makes it refuse, with a line that names `--env`.
 
 **Edit `gen_alerts.py`, not `alerts.json`.** The JSON is generated, `apply.sh` regenerates it before doing anything, and the same argument the dashboards make
 applies here: forty lines of scaffolding per rule, and a typo in one copy is invisible.

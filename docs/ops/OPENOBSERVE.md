@@ -275,8 +275,8 @@ cd deploy/dashboards
 EJ_NODE=ops@10.10.0.1 ./apply.sh            # the same, against production
 ```
 
-**`EJ_NODE` is what selects the cluster, and it defaults to staging.** Both scripts reach the API over the node's SSH tunnel rather than through an
-ingress, because nothing routes OpenObserve. Forget the variable and the command pushes staging's copy to staging again, with no sign that you meant
+**`EJ_NODE` is what selects the cluster, and it defaults to staging.** The dashboards and the streams scripts reach the API over the node's SSH tunnel
+rather than through an ingress, because nothing routes OpenObserve. Forget the variable and the command pushes staging's copy to staging again, with no sign that you meant
 production.
 
 `is-it-healthy.json` is **generated** by `gen_dashboard.py` — edit the generator, never the JSON. The README there records the PromQL limitations that cost the
@@ -311,8 +311,12 @@ cd deploy/alerts
 ./apply.sh                                  # create or update every rule in alerts.json, on staging
 ./apply.sh --check                          # evaluate each rule's query against live data, change nothing
 ./apply.sh --diff                           # compare the cluster's rules to alerts.json
-EJ_NODE=ops@10.10.0.1 ./apply.sh            # the same, against production
+./apply.sh --env production                 # the same, against production
 ```
+
+**`--env` selects the cluster, and it defaults to staging.** The alerts script reaches the API through the forward of `scripts/ej.sh up`: 5080 for staging,
+25080 for production. If no forward answers, it starts one through the kube context and stops it on exit. It reads the root header through the same
+context and does not print it. It opens no SSH, so an agent can run it. A set `EJ_NODE` makes it stop with a message that names `--env`.
 
 **The rules are one file applied twice, so both clusters run the same set.** Nothing reconciles them: a rule edited here reaches a cluster when somebody
 runs this, and `--diff` is the only thing that reports the gap ([#702](https://github.com/enorm-labs/event-junkie/issues/702)). Run it against both.

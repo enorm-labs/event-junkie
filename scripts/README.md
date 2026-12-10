@@ -11,9 +11,10 @@ file that does not exist, when anything in the tree references a `scripts/<name>
   block is the lines from `# Usage:` to the next blank comment line, so it holds what a caller types and nothing else. Reasoning goes above it. The idiom is one
   `case` arm, the same in every file; `dev-env.sh` is the shortest example. The exception is `shell-aliases.sh`, which is sourced and defines functions.
 - **A header is the documentation.** Name, one-line purpose, `Usage:`, then what it requires and what it reaches. The rows below quote those headers.
-- **Python is standard library only, with `argparse`.** `ste_lint.py` and the `deploy/dashboards/`, `deploy/alerts/` and `deploy/streams/` scripts are copied to a node and run
-  there, where nothing is installed. `outline_text.py` and `build_stickers.py` are the exceptions. They run only on a contributor's machine, and each
-  one's wrapper builds the venv it needs. ruff at a pinned version is the gate, in the commit hook and in `validate-python.yml`, from the root `ruff.toml`.
+- **Python is standard library only, with `argparse`.** `ste_lint.py` and the `deploy/dashboards/` and `deploy/streams/` scripts are copied to a node and
+  run there, where nothing is installed. The `deploy/alerts/` scripts run locally through the `ej.sh` forward, under the same rule. `outline_text.py` and
+  `build_stickers.py` are the exceptions. They run only on a contributor's machine, and each one's wrapper builds the venv it needs. ruff at a pinned
+  version is the gate, in the commit hook and in `validate-python.yml`, from the root `ruff.toml`.
 
 ## What was decided against
 
@@ -168,6 +169,7 @@ look. None of them wraps `tofu`, `helm upgrade`, or anything that writes to prod
 | `enrichment-coverage.py`                  | Count the promoters and venues with upcoming events that have a website, an Instagram link and a description; `--next N` lists the next promoters to research; read-only                                                               | `.agents/skills/enrich/SKILL.md`                                       |
 | `mail-probe.py`                           | Send to a role mailbox, wait for it to arrive over IMAP, then ping healthchecks.io; run daily by `mail-probe.yml` (#637)                                                                                                               | `docs/ops/EMAIL.md` §7a                                                |
 | `o2-query.sh`                             | Read an environment's logs, events, alerts and metrics out of OpenObserve; `sweep` feeds `/log-check`, `traffic`, `renderers`, `accounts` feed `/traffic`                                                                              | `.agents/skills/log-check/SKILL.md`, `.agents/skills/traffic/SKILL.md` |
+| `o2-forward.sh`                           | Sourced: reaches an environment's OpenObserve through the `ej.sh` forward, or starts one; run alone, prints the URL                                                                                                                    | `o2-query.sh`, `deploy/alerts/apply.sh`                                |
 | `o2-query-test.sh`                        | Asserts that `o2-query.sh traffic` fetches its rows in 48-hour chunks, joins them and names a failed chunk, against a fabricated cluster and OpenObserve                                                                               | `validate-scripts.yml`                                                 |
 | `cluster-access.sh`                       | Bring this Mac's tunnel server key, host keys and kubeconfig up to date with a cluster after a rebuild; writes only on this Mac (#4146)                                                                                                | `docs/ops/CLUSTER_ACCESS.md` §2, `docs/ops/CLUSTER_BOOTSTRAP.md`       |
 | `cluster-access-test.sh`                  | Asserts what `cluster-access.sh` replaces after a rebuild and that a second run changes nothing, against a fabricated node                                                                                                             | `validate-scripts.yml`                                                 |

@@ -361,11 +361,11 @@ step_o2token() {
 step_alerts() {
     local status=0
     # Exit 3: every rule is applied but those whose stream has no first point yet, which is normal on a new OpenObserve.
-    EJ_NODE="ops@$TUNNEL_IP" "$ALERTS_APPLY" || status=$?
+    "$ALERTS_APPLY" --env "$ENV" || status=$?
     [ "$status" = 0 ] || [ "$status" = 3 ] || die "the alerts apply failed with exit $status"
     EJ_NODE="ops@$TUNNEL_IP" "$DASHBOARDS_APPLY"
     # Report only: a rule over a stream that has no data yet reads NO DATA on a fresh cluster (#4130).
-    EJ_NODE="ops@$TUNNEL_IP" "$ALERTS_APPLY" --check || log "alerts --check reported rules that cannot fire yet"
+    "$ALERTS_APPLY" --env "$ENV" --check || log "alerts --check reported rules that cannot fire yet"
     [ "$status" = 0 ] || log "some rules wait for their streams: after the first import cycle, run deploy/alerts/apply.sh again"
 }
 

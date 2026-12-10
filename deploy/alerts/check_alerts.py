@@ -22,10 +22,10 @@ in a metric name looks exactly like a counter that has not incremented yet.
 `would fire` is not necessarily wrong. On staging today `ej-importer-stale` is
 one of them, because a source really has not succeeded in 70 hours.
 
-Invoked by apply.sh --check; it runs on the node, because OpenObserve has no
+Invoked by apply.sh --check, against the `ej.sh` forward: OpenObserve has no
 ingress route.
 
-    python3 check_alerts.py "$AUTH" "$SVC" /tmp/ej-alerts.json /tmp/ej-failure-only.txt
+    python3 check_alerts.py "$AUTH" http://127.0.0.1:5080 alerts.json failure-only.txt
 """
 
 import json
@@ -34,8 +34,8 @@ import sys
 import time
 import urllib.parse
 
-auth, svc = sys.argv[1], sys.argv[2]
-path = sys.argv[3] if len(sys.argv) > 3 else "/tmp/ej-alerts.json"
+auth, server = sys.argv[1], sys.argv[2]
+path = sys.argv[3] if len(sys.argv) > 3 else "alerts.json"
 failure_only_path = sys.argv[4] if len(sys.argv) > 4 else None
 
 with open(path) as f:
@@ -68,7 +68,7 @@ def stream_exists(metric):
                 "60",
                 "-H",
                 "Authorization: " + auth,
-                "http://%s:5080/api/default/streams?type=metrics" % svc,
+                "%s/api/default/streams?type=metrics" % server,
             ],
             capture_output=True,
             text=True,
@@ -98,8 +98,8 @@ for alert in alerts:
     # never runs, which is how the first version of these rules passed a check
     # and then fired on nothing.
     evaluated = "(%s) %s %s" % (query, "==" if operator == "=" else operator, threshold)
-    url = "http://%s:5080/api/default/prometheus/api/v1/query_range?%s" % (
-        svc,
+    url = "%s/api/default/prometheus/api/v1/query_range?%s" % (
+        server,
         urllib.parse.urlencode({"query": evaluated, "start": start, "end": end, "step": 60}),
     )
     out = subprocess.run(
@@ -134,8 +134,8 @@ for alert in alerts:
     # "quiet because the query matches nothing and never will", which look
     # identical from the alert's side and are the failure this whole file exists
     # to catch.
-    bare = "http://%s:5080/api/default/prometheus/api/v1/query_range?%s" % (
-        svc,
+    bare = "%s/api/default/prometheus/api/v1/query_range?%s" % (
+        server,
         urllib.parse.urlencode({"query": query, "start": start, "end": end, "step": 60}),
     )
     probe = subprocess.run(
