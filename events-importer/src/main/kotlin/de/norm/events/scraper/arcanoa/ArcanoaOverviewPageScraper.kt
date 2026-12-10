@@ -12,19 +12,15 @@ import de.norm.events.scraper.dateTitleId
 import de.norm.events.scraper.endOn
 import de.norm.events.scraper.headlinersFromTitle
 import de.norm.events.scraper.inferConcertVenueType
-import de.norm.events.scraper.inferYearForWeekday
 import de.norm.events.scraper.knownGenresInStyleTail
 import de.norm.events.scraper.mapSkippingFailures
-import de.norm.events.scraper.parseGermanWeekdayAbbreviation
+import de.norm.events.scraper.weekdayDayMonth
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
 import java.time.Clock
-import java.time.DateTimeException
-import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime
-import java.time.MonthDay
 
 /**
  * Pure HTML parser for Arcanoa Berlin's 1990s `veranst.htm` programme page.
@@ -50,7 +46,7 @@ import java.time.MonthDay
  * the "Mittelaltertreffen immer Mittwoch" recap below it, repeating Wednesdays already listed.
  *
  * Dates carry a German weekday but no year, so the year comes from the weekday via
- * [inferYearForWeekday]. Passed events stay on the page; they are dropped centrally at
+ * [weekdayDayMonth]. Passed events stay on the page; they are dropped centrally at
  * persistence (`EventUpsertService`), so this parser returns every dated entry as-is.
  *
  * @see ArcanoaWebsiteImporter for the HTTP fetch orchestrator.
@@ -110,7 +106,7 @@ class ArcanoaOverviewPageScraper(
             val bodyEnd = markers.getOrNull(index + 1)?.range?.first ?: text.length
             val (weekday, day, month) = marker.destructured
             ProgrammeEntry(
-                weekday = parseGermanWeekdayAbbreviation(weekday),
+                weekday = weekday,
                 day = day.toInt(),
                 month = month.toInt(),
                 body = text.substring(marker.range.last + 1, bodyEnd).trim()
@@ -215,7 +211,7 @@ class ArcanoaOverviewPageScraper(
 
     /** One dated line of a month's programme, before its body is mapped onto event fields. */
     private inner class ProgrammeEntry(
-        val weekday: DayOfWeek?,
+        val weekday: String,
         val day: Int,
         val month: Int,
         val body: String
@@ -245,15 +241,7 @@ class ArcanoaOverviewPageScraper(
         ): LocalDate? = end?.let { endOn(eventDate, start, it) }
 
         /** The entry's date, year inferred from its weekday; `null` when day/month are invalid. */
-        fun toEventDate(): LocalDate? {
-            val monthDay =
-                try {
-                    MonthDay.of(month, day)
-                } catch (_: DateTimeException) {
-                    return null
-                }
-            return inferYearForWeekday(monthDay, weekday, clock)
-        }
+        fun toEventDate(): LocalDate? = weekdayDayMonth(weekday, day, month, clock)
     }
 
     companion object {

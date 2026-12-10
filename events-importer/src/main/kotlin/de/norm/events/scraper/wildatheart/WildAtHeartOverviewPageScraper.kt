@@ -14,16 +14,15 @@ import de.norm.events.scraper.inferConcertVenueType
 import de.norm.events.scraper.inferYearForWeekday
 import de.norm.events.scraper.isNonArtistName
 import de.norm.events.scraper.labelledClock
-import de.norm.events.scraper.parseGermanWeekdayAbbreviation
 import de.norm.events.scraper.parseListing
 import de.norm.events.scraper.textAt
+import de.norm.events.scraper.weekdayDayMonth
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
 import java.time.Clock
 import java.time.LocalDate
 import java.time.LocalTime
-import java.time.MonthDay
 
 /**
  * Pure HTML parser for Wild at Heart's retro `concerts.php` programme page.
@@ -150,16 +149,14 @@ class WildAtHeartOverviewPageScraper(
 
     /**
      * Parses a `.datum` cell like "Mi 15.07." into a [LocalDate]: weekday abbreviation and
-     * `DD.MM.` from the text, year [inferred][inferYearForWeekday] from the weekday. `null`
+     * `DD.MM.` from the text, year [inferred][weekdayDayMonth] from the weekday. `null`
      * without a parseable date.
      */
     private fun parseDatum(text: String?): LocalDate? {
         if (text == null) return null
         val match = DATUM_PATTERN.find(text) ?: return null
-        val (weekdayAbbrev, day, month) = match.destructured
-        val weekday = parseGermanWeekdayAbbreviation(weekdayAbbrev)
-        val monthDay = runCatching { MonthDay.of(month.toInt(), day.toInt()) }.getOrNull() ?: return null
-        return inferYearForWeekday(monthDay, weekday, clock)
+        val (weekday, day, month) = match.destructured
+        return weekdayDayMonth(weekday, day.toInt(), month.toInt(), clock)
     }
 
     /**

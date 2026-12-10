@@ -37,6 +37,24 @@ fun inferYearForWeekday(
 }
 
 /**
+ * The date a year-less `Sa 08.08.` heading names, from the parts the venue's own regex read: the
+ * German [weekday] abbreviation ([parseGermanWeekdayAbbreviation]), the [day] and the [month].
+ * The year comes from [inferYearForWeekday]. `null` for an impossible day (`31.02.`) or a
+ * [weekday] that is no German abbreviation. A venue whose regex can capture another word, or
+ * none, keeps its own pipeline, because there an unknown weekday still means the nearest year.
+ */
+fun weekdayDayMonth(
+    weekday: String,
+    day: Int,
+    month: Int,
+    clock: Clock
+): LocalDate? {
+    val dayOfWeek = parseGermanWeekdayAbbreviation(weekday) ?: return null
+    val monthDay = runCatching { MonthDay.of(month, day) }.getOrNull() ?: return null
+    return inferYearForWeekday(monthDay, dayOfWeek, clock)
+}
+
+/**
  * The same day of the month as [date], one month earlier or later, that falls on the published
  * [weekday]. A page that prints the weekday beside a full date can still mistype the month: Golden
  * Gate printed "Sa. 03. September 2026" for Saturday 3 October (#2349). Returns `null` when no
