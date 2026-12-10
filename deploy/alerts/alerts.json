@@ -1176,18 +1176,18 @@
     "stream_name": "traefik_entrypoint_requests_total",
     "is_real_time": false,
     "enabled": true,
-    "description": "Traefik's rate limits rejected more than 100 requests in 15 minutes: 50/s per source, or 100 in flight per host, which answer the same bare 429. Production rejected none in the week before this rule, and one first visit spends about 30 of a 250-request burst. Either a client is being stopped, which is the limit working, or a shared carrier-NAT address is over it and visitors get half-loaded pages. No log holds the address. Read the user agents of the frontend's access lines in the minute it fired. One scanner's name over many 403s and 404s is the limit working. Browser agents across ordinary pages suggest a shared address, and only then is `ingress.rateLimit` worth weighing.",
+    "description": "Traefik's rate limits rejected more than 20 requests in every 5-minute window for 15 minutes: 50/s per source, or 100 in flight per host, which answer the same bare 429. This is a storm that lasts, not a scanner's burst: the limit stops a probe scanner in seconds, and one burst does not fire this rule. Production rejected none in the week before this rule, and one first visit spends about 30 of a 250-request burst. Either a client keeps coming back to the limit, or a shared carrier-NAT address is over it and visitors get half-loaded pages. No log holds the address. Read the user agents of the frontend's access lines in the 20 minutes before it fired. One scanner's name over many 403s and 404s is the limit working. Browser agents across ordinary pages suggest a shared address, and only then is `ingress.rateLimit` worth weighing.",
     "query_condition": {
       "type": "promql",
-      "promql": "sum(increase(traefik_entrypoint_requests_total{code=\"429\"}[15m]))",
+      "promql": "min_over_time(sum(increase(traefik_entrypoint_requests_total{code=\"429\"}[5m]))[15m:1m])",
       "promql_condition": {
         "column": "value",
         "operator": ">",
-        "value": 100
+        "value": 20
       }
     },
     "trigger_condition": {
-      "period": 15,
+      "period": 20,
       "frequency": 5,
       "frequency_type": "minutes",
       "operator": ">=",

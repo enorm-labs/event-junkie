@@ -176,7 +176,7 @@ next evaluation if its condition is true when the apply runs (#3445). `test_appl
 | `ej-watch-conversion-stale`    | the watch conversion has not held a run in an hour ([#5456](https://github.com/enorm-labs/event-junkie/issues/5456))                                                                                                                                                                      | —                  |
 | `ej-mail-quota-high`           | the Scaleway project has sent 80 % of the month's mail quota ([#4017](https://github.com/enorm-labs/event-junkie/issues/4017))                                                                                                                                                            | —                  |
 | `ej-mail-quota-stale`          | the BFF has not read the Scaleway mail count in 26 hours ([#4017](https://github.com/enorm-labs/event-junkie/issues/4017))                                                                                                                                                                | —                  |
-| `ej-rate-limit-storm`          | Traefik's rate limits rejected more than 100 requests in 15 minutes ([#1455](https://github.com/enorm-labs/event-junkie/issues/1455))                                                                                                                                                     | —                  |
+| `ej-rate-limit-storm`          | Traefik's rate limits rejected more than 20 requests in every 5-minute window for 15 minutes, a storm that lasts and not a scanner's burst ([#1455](https://github.com/enorm-labs/event-junkie/issues/1455), [#6252](https://github.com/enorm-labs/event-junkie/issues/6252))             | —                  |
 | `ej-4xx-flood`                 | client errors other than 429 and 499 average more than 5 a second for 30 minutes ([#1455](https://github.com/enorm-labs/event-junkie/issues/1455))                                                                                                                                        | —                  |
 
 **The zero-events failure is two rules, and keeping both is deliberate.** ADR-015's criterion 1 is per-source — a venue whose scraper still returns 200 while
@@ -228,8 +228,13 @@ failed source retries after 6 hours, so two failures in a row put the second ret
 
 ## `ej-rate-limit-storm`: who sent the requests
 
+**A firing is a storm that lasts.** The rule fires when every 5-minute window across 15 minutes holds more than 20 rejections, with a period of 20 minutes.
+The limit stops a probe scanner in one burst of 250 to 300 rejections inside one scrape, sometimes two a few minutes apart. Such a burst does not fire the
+rule: a 15-minute total of the same counter mailed for six of them in seven days, and this form stayed at 0 over the same eight days (#6252). A shared
+address of real visitors mails about 15 to 20 minutes after its storm starts. A scanner that keeps coming back for 15 minutes mails too.
+
 No log holds a client's address. Traefik logs nothing, and nginx writes `ej_no_ip` ([LEGAL.md](../../docs/LEGAL.md) §7). The user agent is what is left, in the frontend's access lines.
-Put the minute the rule fired into the `regexp_like`, in nginx's format:
+The storm started up to 20 minutes before the mail. Put those minutes into the `regexp_like`, in nginx's format; a prefix such as `13:0` matches ten of them at once:
 
 ```sh
 scripts/o2-query.sh production sql "SELECT regexp_replace(body, '^.*\"([^\"]*)\"\$', '\$1') AS agent, COUNT(*) AS n FROM default \
@@ -408,7 +413,7 @@ All eight were established by running things against the live instance, and ever
 8. **`increase` misses the first sample of a counter that appears on failure, and `or vector(0)` cannot fill it.** Traefik exports its 429 counter at the
    first rejection. A staging drill put all 949 rejections into that first sample, and `increase(…[15m])` read 0. The usual fix,
    `x - (x offset 15m or vector(0))`, returns an empty result here: OpenObserve answers any `or vector(0)` with nothing, although `vector(0)` alone works.
-   `ej-rate-limit-storm` therefore misses a burst shorter than one scrape, and counts every later storm in full (#1455).
+   `ej-rate-limit-storm` therefore misses a burst shorter than one scrape, and counts every later 5-minute window in full (#1455).
 
 **What a working firing looks like**, from `alert_history` on 2026-08-23:
 
