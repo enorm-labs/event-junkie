@@ -89,7 +89,30 @@ class AuslandEventPageScraperTest {
     }
 
     @Test
+    fun `reads a doors time labelled Open (#6249)`() {
+        val event = scraper.scrape(eventPage("Open : 20:00 / Start : 20:30", "Ticket only at the Door €12.-"), frictiveUrl).shouldNotBeNull()
+
+        event.doorsTime shouldBe LocalTime.of(20, 0)
+        event.startTime shouldBe LocalTime.of(20, 30)
+    }
+
+    @Test
+    fun `reads no doors time from an Open Stage`() {
+        val event = scraper.scrape(eventPage("Open Stage 19:00", "Start 20:00"), frictiveUrl).shouldNotBeNull()
+
+        event.doorsTime.shouldBeNull()
+        event.startTime shouldBe LocalTime.of(20, 0)
+    }
+
+    @Test
     fun `returns null for a page without an event article`() {
         scraper.scrape(Jsoup.parse("<html><body><p>Not found</p></body></html>", frictiveUrl), frictiveUrl).shouldBeNull()
     }
+
+    private fun eventPage(vararg paragraphs: String) =
+        Jsoup.parse(
+            """<article class="event"><div class="col50 right"><h2>Caroline / Cecilia Tallone / Chiseling Clouds</h2>""" +
+                paragraphs.joinToString("") { "<p>$it</p>" } + "</div></article>",
+            frictiveUrl
+        )
 }

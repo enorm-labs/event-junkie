@@ -50,7 +50,7 @@ val AUSLAND_LIMITATIONS =
             verified = "2026-10-16"
         ),
         AcceptedLimitation(LimitedAspect.GENRE, "the site names no style per night", verified = "2026-10-27"),
-        AcceptedLimitation(LimitedAspect.DOORS_TIME, "only concert nights state a doors time; the other formats give one clock", verified = "2026-10-16"),
+        AcceptedLimitation(LimitedAspect.DOORS_TIME, "only concert nights state a doors time; the other formats give one clock", verified = "2026-12-10"),
         AcceptedLimitation(
             LimitedAspect.END_DATE,
             "a residency, workshop or installation over several days is listed once, on its first day",
