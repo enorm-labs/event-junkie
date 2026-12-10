@@ -175,7 +175,6 @@ class EventCalendarIcsPropertyTest {
                 Triple(locale, events, name)
             }
 
-        @Suppress("LongParameterList")
         private fun summary(
             slug: String,
             title: String,

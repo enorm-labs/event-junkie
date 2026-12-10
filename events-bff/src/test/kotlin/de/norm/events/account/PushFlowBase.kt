@@ -9,7 +9,6 @@ import org.springframework.test.context.DynamicPropertySource
  * The push settings the push flow tests share, so the three run in one cached context. Each subclass keeps its own
  * `MockWebServer` as the push service: its URL goes into a subscription, not into a property.
  */
-@Suppress("AbstractClassCanBeConcreteClass") // The shared context of the classes below it; alone it tests nothing.
 abstract class PushFlowBase : BaseControllerTest() {
     companion object {
         /** RFC 8291's example: the application server's P-256 pair is ours, the user agent's point the browser's. */
