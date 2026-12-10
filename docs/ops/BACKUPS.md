@@ -297,11 +297,13 @@ and the moment you find out is the moment you are already restoring. Re-read thi
 **A backup nobody ever restored is a belief about a backup.** The procedure is [RESTORE_RUNBOOK.md](RESTORE_RUNBOOK.md). Running it against a scratch cluster
 on a schedule is what keeps it true.
 
-**Owner: @enorm. Quarterly**, and additionally whenever `backups.sh`, `postgres.sh` or the PostgreSQL major version changes.
+**Owner: @enorm. Quarterly**, and additionally whenever `backups.sh`, `postgres.sh`, `offsite.sh` or the PostgreSQL major version changes. There are two
+drills: the Hetzner bucket (RESTORE_RUNBOOK.md §4 and §5) and the copy at Scaleway (§9). The quarterly issue asks for both.
 
 **What nags you: [`.github/workflows/restore-drill-reminder.yml`](../../.github/workflows/restore-drill-reminder.yml)** ([#519](https://github.com/enorm-labs/event-junkie/issues/519)).
-It opens the drill as an assigned issue on the first of January, April, July and October. It opens one again on any push to `main` that touches `backups.sh`
-or `postgres.sh`. A change to either means the last run proved a version that no longer runs. A skipped quarter is therefore an open issue on the board rather
+It opens the drill as an assigned issue on the first of January, April, July and October. It opens one again on any push to `main` that touches `backups.sh`,
+`postgres.sh` or `offsite.sh`. A change to one of them means the last run proved a version that no longer runs. A change to `offsite.sh` asks for the §9 drill
+only, and a change to the other two asks for §4 and §5 only. A skipped quarter is therefore an open issue on the board rather
 than nothing at all. That is why it is an issue and not a calendar entry. It is idempotent. A dispatch, a re-run and a late schedule all converge on
 one issue, and a _closed_ one is never reopened.
 
@@ -324,6 +326,9 @@ a dozen unrelated reasons. A path filter there would open a drill issue on every
 **[`scripts/restore-drill.sh`](../../scripts/restore-drill.sh) is the run.** It follows RESTORE_RUNBOOK.md §4, §5 and §7 in order, asserts what each phase
 claims, and prints the timings this section records. The runbook stays the procedure a human reads during an incident. The script is the rehearsal of it. It
 refuses to run anywhere but staging without `--force`. §5 needs a destructive statement against a live database, which is the reason for that door.
+
+**[`scripts/offsite-drill.sh`](../../scripts/offsite-drill.sh) is the run for the copy.** It runs on the operator's Mac and calls `restore-drill.sh --offsite` on
+staging. That mode reads only Scaleway and the crypt password, writes nothing to a live database, and removes everything it installed or downloaded.
 
 **Each run records its timings in its own issue first**, in the table the workflow puts there, and then overwrites the table below. That ordering matters: the
 numbers exist somewhere durable before anyone has to remember to update a document.
@@ -350,6 +355,18 @@ archived segments, up to `000000010000004400000077`, which the drill itself forc
 | **Restore to serving, end to end** | **≈ 13 s** on a 217 MB cluster |
 
 **The run found no error in the runbook.**
+
+**2026-12-10 — staging — the copy at Scaleway, passed.** `scripts/offsite-drill.sh`, run for [#6302](https://github.com/enorm-labs/event-junkie/issues/6302).
+It read only Scaleway and the crypt password, through a key that the run created and deleted. 16,377 events, 14,190 artists and 332 venues came back. **The
+copy held 94 imports from after the 02:48 base backup**, and its newest write was 18:02, when the copy job started. That proves WAL replay from the copy. The
+OpenTofu state came back too, 3 files. The run left no file, package or key behind.
+
+| Step                               | Time                             |
+| ---------------------------------- | -------------------------------- |
+| Download and decrypt (2.2 GB)      | 104 s                            |
+| `backup-fetch`                     | 11 s                             |
+| Replay and promote                 | 19 s                             |
+| **Restore to serving, end to end** | **≈ 134 s** on a 234 MB database |
 
 **None of this extrapolates linearly, and an RTO measured on a smaller database is not an RTO.** Re-measure every run and overwrite the table above. The recorded figure then always
 reflects the database's current size, rather than the day it was first small.
