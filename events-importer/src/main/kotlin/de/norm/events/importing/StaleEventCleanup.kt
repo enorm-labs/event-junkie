@@ -53,7 +53,6 @@ internal class StaleEventCleanup(
      * @param eventSourceId the owning [EventSourceEntity]'s id, to query by FK.
      * @return the deleted rows, and the collapse if this run is one.
      */
-    @Suppress("ReturnCount") // One early return per kind of scrape the cleanup does not reach.
     suspend fun removeStaleEvents(
         scrapedEvents: List<ScrapedEvent>,
         eventSourceId: Long,

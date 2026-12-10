@@ -154,7 +154,6 @@ class VenueSearchRepository(
         return "WHERE ${conditions.joinToString(" AND ")}" to params
     }
 
-    @Suppress("LongParameterList") // The public search's four, plus the pass.
     private suspend fun search(
         filter: VenueFilter,
         bySimilarity: Boolean,
