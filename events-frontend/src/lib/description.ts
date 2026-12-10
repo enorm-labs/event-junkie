@@ -25,9 +25,9 @@ export interface ChosenDescription {
 
 /**
  * Anything that carries a description in up to two languages: an event, a venue, a promoter and an
- * artist, one rule, so this is structural. `descriptionAltOrigin` is optional because only event text can
- * be machine-made; a venue or promoter description is our own prose in both languages (#1210,
- * #328).
+ * artist, one rule, so this is structural. `descriptionAltOrigin` is optional because only event text and
+ * an artist's Wikipedia lead can be machine-made (#1861); a venue or promoter description is our own prose
+ * in both languages (#1210, #328).
  */
 export interface Described {
   description?: string | null

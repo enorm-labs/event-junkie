@@ -30,6 +30,7 @@ import kotlin.time.TimeMark
 class ArtistLookupSweepTest {
     private val musicBrainzLookupService: MusicBrainzLookupService = mockk()
     private val musicBrainzEnrichmentService: MusicBrainzEnrichmentService = mockk()
+    private val leadTranslationService: ArtistLeadTranslationService = mockk()
     private val discogsLookupService: DiscogsLookupService = mockk()
     private val artistOccupationService: ArtistOccupationService = mockk()
     private val artistGenreService: ArtistGenreService = mockk()
@@ -43,6 +44,7 @@ class ArtistLookupSweepTest {
     fun setUp() {
         coEvery { musicBrainzLookupService.sweep(any(), any()) } returns LookupPass(owed = 0, stored = 0)
         coEvery { musicBrainzEnrichmentService.sweep(any(), any()) } returns LookupPass(owed = 0, stored = 0)
+        coEvery { leadTranslationService.sweep(any()) } returns LookupPass(owed = 0, stored = 0)
         coEvery { discogsLookupService.sweep(any(), any()) } returns LookupPass(owed = 0, stored = 0)
         coEvery { artistOccupationService.sweep(any()) } returns LookupPass(owed = 0, stored = 0)
         coEvery { artistGenreService.sweep(any()) } returns LookupPass(owed = 0, stored = 0)
@@ -63,6 +65,7 @@ class ArtistLookupSweepTest {
         ArtistLookupSweep(
             musicBrainzLookupService,
             musicBrainzEnrichmentService,
+            leadTranslationService,
             discogsLookupService,
             artistOccupationService,
             artistGenreService,
@@ -87,7 +90,8 @@ class ArtistLookupSweepTest {
 
             tickLines().map { it.formattedMessage } shouldBe
                 listOf(
-                    "Artist lookup tick: 0 touched · MusicBrainz 0 of 0 · enrichment 0 of 0 · Discogs 0 of 0 · occupations 0 of 0 · retyped 0 · genres 0 of 0"
+                    "Artist lookup tick: 0 touched · MusicBrainz 0 of 0 · enrichment 0 of 0 · leads translated 0 of 0 · Discogs 0 of 0 · " +
+                        "occupations 0 of 0 · retyped 0 · genres 0 of 0"
                 )
             lastSuccess().shouldNotBeNull() shouldBeGreaterThan 0.0
         }
@@ -97,6 +101,7 @@ class ArtistLookupSweepTest {
         runTest {
             coEvery { musicBrainzLookupService.sweep(any(), any()) } returns LookupPass(owed = 3, stored = 2)
             coEvery { musicBrainzEnrichmentService.sweep(any(), any()) } throws IllegalStateException("boom")
+            coEvery { leadTranslationService.sweep(any()) } returns LookupPass.OFF
             coEvery { discogsLookupService.sweep(any(), any()) } returns LookupPass.OFF
             coEvery { artistOccupationService.sweep(any()) } returns LookupPass(owed = 5, stored = 5)
             coEvery { artistGenreService.sweep(any()) } returns LookupPass(owed = 4, stored = 3)
@@ -107,7 +112,8 @@ class ArtistLookupSweepTest {
             sweep.tick()
 
             tickLines().single().formattedMessage shouldBe
-                "Artist lookup tick: 3 touched · MusicBrainz 2 of 3 · enrichment failed · Discogs off · occupations 5 of 5 · retyped 2 · genres 3 of 4"
+                "Artist lookup tick: 3 touched · MusicBrainz 2 of 3 · enrichment failed · leads translated off · Discogs off · " +
+                "occupations 5 of 5 · retyped 2 · genres 3 of 4"
             lastSuccess().shouldNotBeNull() shouldBeGreaterThan 0.0
         }
 
@@ -123,7 +129,7 @@ class ArtistLookupSweepTest {
         }
 
     @Test
-    fun `a tick runs the lookup, the enrichment and Discogs with the queued artists, then the occupations, the retype and the genres`() =
+    fun `a tick runs the lookup, the enrichment, the lead translation and Discogs, then the occupations, the retype and the genres`() =
         runTest {
             val sweep = sweep()
             sweep.queue(setOf(1L, 2L))
@@ -134,6 +140,7 @@ class ArtistLookupSweepTest {
             coVerifyOrder {
                 musicBrainzLookupService.sweep(setOf(1L, 2L, 3L), any())
                 musicBrainzEnrichmentService.sweep(setOf(1L, 2L, 3L), any())
+                leadTranslationService.sweep(any())
                 discogsLookupService.sweep(setOf(1L, 2L, 3L), any())
                 artistOccupationService.sweep(any())
                 performerTyping.retypeStored()

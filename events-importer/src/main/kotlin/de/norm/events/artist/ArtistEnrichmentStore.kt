@@ -76,7 +76,8 @@ class ArtistEnrichmentStore(
                 "description_alt_language",
                 "description_alt_attribution",
                 "description_alt_licence_id",
-                "description_alt_source_url"
+                "description_alt_source_url",
+                "description_alt_origin"
             )
     }
 }

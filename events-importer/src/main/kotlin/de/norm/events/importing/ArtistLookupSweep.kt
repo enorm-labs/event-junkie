@@ -11,14 +11,15 @@ import org.springframework.scheduling.annotation.Scheduled
 import org.springframework.stereotype.Service
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.TimeMark
 import kotlin.time.TimeSource
 import kotlin.time.toKotlinDuration
 
 /**
  * Runs the artist lookups on their own tick: the MusicBrainz lookup, then its enrichment, then the
- * Discogs lookup (#2051). Then the Wikidata occupations, and the comedy retype they feed (ADR-039), and the
- * Wikidata genres (ADR-060).
+ * translation of the Wikipedia leads it stored (#1861), then the Discogs lookup (#2051). Then the
+ * Wikidata occupations, and the comedy retype they feed (ADR-039), and the Wikidata genres (ADR-060).
  *
  * **Separate from the import on purpose.** Run after each import, the three passes turned a
  * one-second scrape into minutes, concurrent imports raced for the backfill, and a rollout killed
@@ -31,7 +32,8 @@ import kotlin.time.toKotlinDuration
  *
  * **Each pass has a time budget**, counted from its own start (#2896). A MusicBrainz brownout
  * answers some requests, so no pass stops on failures alone; the budget ends it, and the rows it
- * owes wait for the next tick. The two Wikidata reads share one budget, so four budgets and the delay stay under
+ * owes wait for the next tick. The lead translation has a short budget of its own, because its backlog drains in a few
+ * ticks and then owes a lead or two. The two Wikidata reads share one budget, so four budgets, the short one and the delay stay under
  * the stale alert's hour.
  */
 @Service
@@ -39,6 +41,7 @@ import kotlin.time.toKotlinDuration
 class ArtistLookupSweep(
     private val musicBrainzLookupService: MusicBrainzLookupService,
     private val musicBrainzEnrichmentService: MusicBrainzEnrichmentService,
+    private val leadTranslationService: ArtistLeadTranslationService,
     private val discogsLookupService: DiscogsLookupService,
     private val artistOccupationService: ArtistOccupationService,
     private val artistGenreService: ArtistGenreService,
@@ -79,13 +82,15 @@ class ArtistLookupSweep(
         val ids = takeQueued()
         val lookup = pass("MusicBrainz lookup") { musicBrainzLookupService.sweep(ids, it) }
         val enrichment = pass("MusicBrainz enrichment") { musicBrainzEnrichmentService.sweep(ids, it) }
+        val translated = pass("Lead translation", timeSource.markNow() + LEAD_TRANSLATION_BUDGET) { leadTranslationService.sweep(it) }
         val discogs = pass("Discogs lookup") { discogsLookupService.sweep(ids, it) }
         val wikidataDeadline = timeSource.markNow() + passBudget
         val occupations = pass("Occupation read", wikidataDeadline) { artistOccupationService.sweep(it) }
         val retyped = pass("Comedy retype") { performerTyping.retypeStored() }
         val genres = pass("Genre read", wikidataDeadline) { artistGenreService.sweep(it) }
         logger.info {
-            "Artist lookup tick: ${ids.size} touched · MusicBrainz $lookup · enrichment $enrichment · Discogs $discogs · " +
+            "Artist lookup tick: ${ids.size} touched · MusicBrainz $lookup · enrichment $enrichment · leads translated $translated · " +
+                "Discogs $discogs · " +
                 "occupations $occupations · retyped $retyped · genres $genres"
         }
         metrics.markArtistLookupTickSucceeded()
@@ -106,5 +111,6 @@ class ArtistLookupSweep(
     private companion object {
         const val FAILED = "failed"
         val DEFAULT_PASS_BUDGET: java.time.Duration = java.time.Duration.ofMinutes(12)
+        val LEAD_TRANSLATION_BUDGET = 3.minutes
     }
 }

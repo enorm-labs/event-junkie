@@ -2380,6 +2380,11 @@ export interface components {
              */
             descriptionAltSourceUrl?: string | null;
             /**
+             * @description Where `descriptionAlt` came from: `WIKIPEDIA` for the other wiki's own article, `MACHINE` for a translation. Null exactly when `descriptionAlt` is.
+             * @example WIKIPEDIA
+             */
+            descriptionAltOrigin?: string | null;
+            /**
              * @description URL of the artist's photo or band logo
              * @example https://example.com/adicts.jpg
              */

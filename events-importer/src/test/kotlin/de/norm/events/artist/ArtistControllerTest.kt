@@ -315,6 +315,7 @@ class ArtistControllerTest : BaseControllerTest() {
                     "description_source_url" to "https://en.wikipedia.org/wiki/The_Adicts",
                     "description_alt" to "The Adicts sind eine englische Punkband aus Ipswich, die 1975 gegründet wurde.",
                     "description_alt_language" to "de",
+                    "description_alt_origin" to "MACHINE",
                     "description_alt_attribution" to "Wikipedia",
                     "description_alt_licence_id" to "CC-BY-SA-4.0",
                     "description_alt_source_url" to "https://de.wikipedia.org/wiki/The_Adicts"
@@ -340,6 +341,7 @@ class ArtistControllerTest : BaseControllerTest() {
         unchanged.descriptionSourceUrl shouldBe "https://en.wikipedia.org/wiki/The_Adicts"
         unchanged.descriptionAltLanguage shouldBe "de"
         unchanged.descriptionAltSourceUrl shouldBe "https://de.wikipedia.org/wiki/The_Adicts"
+        unchanged.descriptionAltOrigin shouldBe "MACHINE"
 
         val edited = put("Punk aus Ipswich, seit 1975.")
         edited.description shouldBe "Punk aus Ipswich, seit 1975."
@@ -352,6 +354,7 @@ class ArtistControllerTest : BaseControllerTest() {
         edited.descriptionAltAttribution shouldBe null
         edited.descriptionAltLicenceId shouldBe null
         edited.descriptionAltSourceUrl shouldBe null
+        edited.descriptionAltOrigin shouldBe null
 
         deleteArtist(created.id)
     }

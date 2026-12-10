@@ -14,6 +14,11 @@ this is a separate document rather than an edit.
 `translation_licence` column, and the same admin `PATCH` writes it. What changed is the value an operator sets on 84
 sources, and the position behind it.
 
+**Amended (2026-12-10, [#1861](https://github.com/enorm-labs/event-junkie/issues/1861)): an ensemble's Wikipedia lead is
+translated too**, where the other wiki has no article. The lead is CC BY-SA 4.0, so the translation is an adaptation
+under the same licence, and its credit says "machine translation of" the original. The other wiki's own article
+replaces a translation.
+
 ## Context
 
 ADR-026 decided this on the same day, and its reasoning still stands. What changed is the weight of a consistency

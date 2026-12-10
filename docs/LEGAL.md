@@ -337,7 +337,9 @@ the comedian sentence.
 with an exact match and no description. The importer asks Wikidata for the item's German and English article titles. It then asks
 Wikipedia for the lead of each article. What leaves the stack is a Wikidata id and the article titles. The leads are stored
 in `description` and `description_alt`, each with its credit and licence (CC BY-SA 4.0). Both are the `description`
-that the row below already lists. A person gets no lead,
+that the row below already lists. Where only one wiki has an article, the importer machine-translates that lead into
+`description_alt` (#1861). The translation is an adaptation under CC BY-SA 4.0, so its credit names the original and
+says that a machine translated it. A person gets no lead,
 because the first sentence of a person's article is a birth date and a birthplace. A lead that contains birth data is
 refused on an ensemble too. A lead often names the members of the band. Those names are published stage credits, and
 the removal route in §7.3 covers them with the description. The third sentence of the notice paragraph names the source.

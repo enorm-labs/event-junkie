@@ -2981,6 +2981,11 @@ export interface components {
              * @example https://de.wikipedia.org/wiki/Buffalo_Tom
              */
             descriptionAltSourceUrl?: string | null;
+            /**
+             * @description Where `descriptionAlt` came from: `WIKIPEDIA` for the other wiki's own article, `MACHINE` for a machine translation of `description`, which the page must say. Null exactly when `descriptionAlt` is.
+             * @example WIKIPEDIA
+             */
+            descriptionAltOrigin?: string | null;
             /** @description URL of the artist's photo or band logo */
             imageUrl?: string | null;
             /**
