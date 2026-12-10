@@ -6,12 +6,13 @@
 #   scripts/comment-lint.sh report [--top N]   # list every violation
 #   scripts/comment-lint.sh check              # fail if there is any violation at all
 #
-# Covers .tf, .tfvars, .sh, .py, .yaml, .yml. Kotlin is detekt's LongComment; TS and Vue are
+# Covers .tf, .tfvars, .sh, .py, .yaml, .yml, and the Gradle .kts scripts detekt does not analyse
+# (`//` and `/* */` comments). Kotlin sources are detekt's LongComment; TS and Vue are
 # event-junkie/max-comment-lines. See .github/instructions/comments.instructions.md and #713.
 #
 # Silence one block with `# comment-lint: allow <reason>` on the line above it, or a whole file's
-# density with `# comment-lint: allow-file <reason>`. The reason is not optional either way, and a
-# bare directive is itself a violation.
+# density with `# comment-lint: allow-file <reason>` (`//` in a .kts file). The reason is not
+# optional either way, and a bare directive is itself a violation.
 
 set -euo pipefail
 
@@ -36,6 +37,8 @@ HEADER_STARTS_BY=3
 # The floor stays at 21 comment lines (`c > 20` below) rather than moving to the 25 its counterparts
 # use, for the same reason: it would retire three findings by redefinition.
 MAX_DENSITY="${COMMENT_LINT_MAX_DENSITY:-55}"
+# A build script is code, so it takes the cap `CommentDensity` gives Kotlin.
+MAX_CODE_DENSITY="${COMMENT_LINT_MAX_CODE_DENSITY:-70}"
 EXCLUDE='node_modules/|/build/|/dist/|/coverage/'
 # Files where a date is the policy rather than a smell. A suppression carries one so its staleness
 # is visible — "a suppression that outlives its issue is a gate that has been quietly switched off"
@@ -49,7 +52,7 @@ usage() {
 
 files() {
     cd "$REPO_ROOT"
-    git ls-files '*.tf' '*.tfvars' '*.sh' '*.py' '*.yaml' '*.yml' | grep -vE "$EXCLUDE" | awk 'NF'
+    git ls-files '*.tf' '*.tfvars' '*.sh' '*.py' '*.yaml' '*.yml' '*.kts' | grep -vE "$EXCLUDE" | awk 'NF'
 }
 
 # "<area>\t<file>:<line>\t<type>\t<detail>"
@@ -57,7 +60,7 @@ scan() {
     cd "$REPO_ROOT"
     # shellcheck disable=SC2016  # $0 and $1 are awk fields, not shell expansions.
     files | tr '\n' '\0' | xargs -0 awk -v maxblock="$MAX_BLOCK" -v maxheader="$MAX_HEADER_BLOCK" \
-        -v headerby="$HEADER_STARTS_BY" -v maxdens="$MAX_DENSITY" \
+        -v headerby="$HEADER_STARTS_BY" -v maxdens="$MAX_DENSITY" -v maxcodedens="$MAX_CODE_DENSITY" \
         -v datepolicy="$DATE_IS_POLICY" '
         function area(f,   a) {
             split(f, a, "/")
@@ -75,21 +78,40 @@ scan() {
         }
         FNR == 1 {
             if (file != "") { endblock(); density() }
-            file = FILENAME; c = 0; k = 0; blocklen = 0; allow = 0; fileallow = 0
+            file = FILENAME; c = 0; k = 0; blocklen = 0; allow = 0; fileallow = 0; inblock = 0
+            slash = (file ~ /\.kts$/)
         }
-        function density() {
-            if (c + k > 0 && 100 * c / (c + k) > maxdens && c > 20 && !fileallow)
-                emit(file, 1, "dense-file", sprintf("%.0f%% comments, cap is %d%%", 100 * c / (c + k), maxdens))
+        function density(   cap) {
+            cap = slash ? maxcodedens : maxdens
+            if (c + k > 0 && 100 * c / (c + k) > cap && c > 20 && !fileallow)
+                emit(file, 1, "dense-file", sprintf("%.0f%% comments, cap is %d%%", 100 * c / (c + k), cap))
         }
         {
             line = $0
             sub(/^[ \t]+/, "", line)
-            if (line == "") { endblock(); next }
-            if (FNR == 1 && line ~ /^#!/) { k++; next }
-            if (line !~ /^#/) { endblock(); k++; next }
-
-            rest = line
-            sub(/^#+[ \t]?/, "", rest)
+            # `rest` is the comment text without its delimiters: `#`, `//`, `/*`, a leading `*`, `*/`.
+            if (slash && inblock) {
+                rest = line
+                if (rest ~ /\*\//) { inblock = 0; sub(/[ \t]*\*+\/.*$/, "", rest) }
+                sub(/^\*+[ \t]?/, "", rest)
+            } else if (line == "") {
+                endblock(); next
+            } else if (slash) {
+                if (line ~ /^\/\//) {
+                    rest = line
+                    sub(/^\/\/+[ \t]?/, "", rest)
+                } else if (line ~ /^\/\*/) {
+                    rest = line
+                    sub(/^\/\*+[ \t]?/, "", rest)
+                    if (rest ~ /\*\//) sub(/[ \t]*\*+\/.*$/, "", rest)
+                    else inblock = 1
+                } else { endblock(); k++; next }
+            } else {
+                if (FNR == 1 && line ~ /^#!/) { k++; next }
+                if (line !~ /^#/) { endblock(); k++; next }
+                rest = line
+                sub(/^#+[ \t]?/, "", rest)
+            }
 
             # Tested before the block directive, which is a prefix of it. It does not count toward the
             # ratio either: a suppression should not be able to push the thing it suppresses over.

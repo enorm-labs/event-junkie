@@ -39,12 +39,12 @@ pass() {
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 
-# findings <file-content> — the rule names the linter reports for one fixture, one per line.
+# findings <file-content> [<name>] — the rule names the linter reports for one fixture, one per line.
 #
 # The fixture is a git repository of its own: `comment-lint.sh` enumerates files with `git ls-files`,
 # so an untracked fixture is a file it never opens — a test that would pass whatever the awk did.
 findings() {
-    local body="$1" dir="$WORK/case"
+    local body="$1" name="${2:-fixture.yaml}" dir="$WORK/case"
 
     rm -rf "$dir"
     mkdir -p "$dir/scripts"
@@ -52,7 +52,7 @@ findings() {
     git -C "$dir" config user.email t@example.invalid
     git -C "$dir" config user.name t
 
-    printf '%s' "$body" >"$dir/fixture.yaml"
+    printf '%s' "$body" >"$dir/$name"
     git -C "$dir" add -A
     cp "$LINT" "$dir/scripts/comment-lint.sh"
 
@@ -60,10 +60,10 @@ findings() {
         awk 'NF >= 3 && $1 ~ /:[0-9]+$/ { print $2 }'
 }
 
-# assert_findings <description> <expected, space-separated or "none"> <file-content>
+# assert_findings <description> <expected, space-separated or "none"> <file-content> [<name>]
 assert_findings() {
     local description="$1" expected="$2" body="$3" actual
-    actual="$(findings "$body" | sort -u | tr '\n' ' ')"
+    actual="$(findings "$body" "${4:-fixture.yaml}" | sort -u | tr '\n' ' ')"
     actual="${actual% }"
     [[ -z "$actual" ]] && actual=none
 
@@ -150,6 +150,46 @@ assert_findings 'density still counts a blank comment line' \
         paragraphed 5
         printf 'key%d: value\n' "$i"
     done)"
+
+# Gradle build scripts: `//` and `/* */` comments, and the code density cap of 70 rather than 55.
+kts_code() {
+    local n="$1" i
+    for ((i = 1; i <= n; i++)); do printf 'val v%d = 1\n' "$i"; done
+}
+
+assert_findings 'a // block in a .kts file is measured' \
+    long-block "$(kts_code 30)
+$(block 30 | sed 's|^#|//|')" build.gradle.kts
+
+# Twenty-four lines of content between `/**` and `*/`: the delimiters carry nothing.
+assert_findings 'a /** */ block counts its content, not its delimiters' \
+    none "$(kts_code 30)
+/**
+$(block 24 | sed 's|^#| *|')
+ */" build.gradle.kts
+
+assert_findings 'a /* */ block over the cap is measured' \
+    long-block "$(kts_code 30)
+/*
+$(block 30 | sed 's|^#| *|')
+ */" build.gradle.kts
+
+assert_findings 'a // comment narrating history is a smell' \
+    history "$(kts_code 30)
+// It used to read the flat path." build.gradle.kts
+
+# 60% comment: over the declarative cap, under the code cap.
+assert_findings 'a .kts file takes the code density cap' \
+    none "$(for i in 1 2 3 4 5 6; do
+        block 6 | sed 's|^#|//|'
+        kts_code 4
+    done)" build.gradle.kts
+
+assert_findings 'a .kts file over the code density cap is dense' \
+    dense-file "$(for i in 1 2 3 4 5 6; do
+        block 8 | sed 's|^#|//|'
+        kts_code 2
+    done)" build.gradle.kts
 
 if ((failures != 0)); then
     printf '\n%s\n%s\n' \
