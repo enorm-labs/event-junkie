@@ -70,7 +70,7 @@ class KuehlspotOverviewPageScraperTest {
     fun `the set headings stay in the description and the musicians of both sets are billed`() {
         val event = night("2026-10-05")
 
-        event.description shouldBe "Set 1: THE CLIFFHANGER TRIO\nSet 2: KERBAJ / MAYAS / CORSANO"
+        event.description shouldBe "Set 1: THE CLIFFHANGER TRIO\n\nSet 2: KERBAJ / MAYAS / CORSANO"
         acts("2026-10-05") shouldContainExactly
             listOf("Ignaz Schick", "Ingebrigt Håker Flaten", "Oliver Steidle", "Mazen Kerbaj", "Magda Mayas", "Chris Corsano")
     }
@@ -119,6 +119,31 @@ class KuehlspotOverviewPageScraperTest {
 
         event.description.shouldBeNull()
         event.artists.map { it.name } shouldContainExactly listOf("Rob Burke", "Dag Magnus Narvesen")
+    }
+
+    // Event 17531, from the home page on 2026-12-10.
+    @Test
+    fun `each paragraph of the text stays a paragraph of the description`() {
+        val page =
+            """
+            <div id="events">
+              <div class="e-con e-child">
+                <h2 class="elementor-heading-title">Monday, 28 December 2026</h2>
+                <h2 class="elementor-heading-title">IMPROVISATION AND THE REIMAGINING OF CLASSICAL TRADITIONS</h2>
+                <div class="elementor-widget-text-editor">
+                  <div><p>Set 1: Isabel Anders &#8211; Piano Solo: „24 IMPROVISED PRÉLUDES&#8220;<br />Inspired by the music of Alexander Scriabin</p><p>Set 2: Julia Biłat &#8211; Cello Solo: Absolutely disgraceful, XXX <br />Inspired by the music of Benjamin Britten</p><p>This concert is kindly supported by the GEMA Stiftung</p></div>
+                </div>
+              </div>
+            </div>
+            """.trimIndent()
+
+        val event = scraper.scrape(Jsoup.parse(page, baseUrl), baseUrl).single()
+
+        event.description shouldBe
+            "Set 1: Isabel Anders – Piano Solo: „24 IMPROVISED PRÉLUDES“\nInspired by the music of Alexander Scriabin\n\n" +
+            "Set 2: Julia Biłat – Cello Solo: Absolutely disgraceful, XXX\nInspired by the music of Benjamin Britten\n\n" +
+            "This concert is kindly supported by the GEMA Stiftung"
+        event.artists.map { it.name } shouldContainExactly listOf("Isabel Anders", "Julia Biłat")
     }
 
     @Test

@@ -42,7 +42,8 @@ import java.time.MonthDay
  * The page prints no year, so the year is the one nearest today on the printed weekday ([inferYearForWeekday]).
  * A weekday the page mistypes would put the night in the past year: the December 2026 page printed `Sat, 20th Dec`
  * for a Sunday. A date more than a month before today is therefore the next one on that month and day.
- * A workshop, the record fair and any other fair are out of scope (EVENT_SCOPE.md §3.2, §3.3). A night whose
+ * A workshop, the record fair and any other fair are out of scope (EVENT_SCOPE.md §3.2, §3.3), named in the title, the
+ * format line or the name of the event's own page. A night whose
  * format line names no format is a concert: the venue asks guests to treat every listening event as one. It is a party
  * only when its text says so, as the NYE night of 2026 did (event 16830).
  *
@@ -75,7 +76,8 @@ class PasticheProgrammePageScraper(
                 ?.text()
                 ?.collapseWhitespace()
                 ?.let { formatLine(it, title) }
-        if (isOutOfScope(title, format, row.blurb())) {
+        // The event page's own name counts too: the venue renamed its fair's row and kept the page `christmas-fair-i-13-12` (event 17516).
+        if (isOutOfScope(title, format, row.blurb()) || row.pageHref()?.let(OUT_OF_SCOPE::containsMatchIn) == true) {
             logger.debug { "Pastiche '$title' is a workshop or a fair, skipping" }
             return null
         }
@@ -102,10 +104,13 @@ class PasticheProgrammePageScraper(
                 ?.get(2)
                 ?.blankToNull()
                 ?.let(::readClock)
-        val details = row.unit(DETAILS_SLOT)
-        val button = details?.selectFirst("a[href]:not([href^=#])")
-        val pageUrl = button?.attr("href")?.blankToNull()?.let { resolveUrl(sourceUrl, it) }
-        val buttonText = button?.text()?.collapseWhitespace()?.uppercase()
+        val pageUrl = row.pageHref()?.let { resolveUrl(sourceUrl, it) }
+        val buttonText =
+            row
+                .pageButton()
+                ?.text()
+                ?.collapseWhitespace()
+                ?.uppercase()
         val lines = row.titleLines()
         val blurb = row.blurb()
         val type = eventTypeOf(title, format) ?: partyOf(format, blurb)
@@ -326,6 +331,11 @@ internal val TIME_RANGE = Regex("""(\d{1,2}[:.]\d{2})\s*(?:[-–]\s*(\d{1,2}[:.]
 internal fun readClock(text: String): LocalTime? = parseClock(text.replace('.', ':'))
 
 private fun pageSlug(url: String): String = URI(url).path.trim('/')
+
+/** The button to the event's own page, in a programme row's third column. */
+private fun Element.pageButton(): Element? = selectFirst("> column-unit[slot=2] a[href]:not([href^=#])")
+
+private fun Element.pageHref(): String? = pageButton()?.attr("href")?.blankToNull()
 
 private fun cleanTitle(text: String): String? =
     text

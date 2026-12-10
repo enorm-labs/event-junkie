@@ -77,6 +77,22 @@ class Zimmer16ScrapersTest {
         types["Le Tomboy Release Tour, The Murk Prince"] shouldBe EventType.CONCERT.name
     }
 
+    @Test
+    fun `types a night whose text calls it a literary-musical evening as a show`() {
+        // Event 17538.
+        val card = scrapeCards(listOf("Cora Chilcott: Marlene Dietrich - Die leidenschaftliche Diva")).single()
+        val text = "Musikalisch-literarische Soirée mit der Schauspielerin und Sängerin: Cora Chilcott, am Piano: Hartmut Behrsing"
+
+        val enriched = eventPage.enrich(card, Jsoup.parse(yesticketPage("<p>$text</p>"), baseUrl)).shouldNotBeNull()
+
+        card.eventType shouldBe EventType.CONCERT.name
+        enriched.eventType shouldBe EventType.SHOW.name
+        eventPage
+            .enrich(card, Jsoup.parse(yesticketPage("<p>Cora Chilcott singt Chansons.</p>"), baseUrl))
+            .shouldNotBeNull()
+            .eventType shouldBe EventType.CONCERT.name
+    }
+
     @ParameterizedTest(name = "{0}: {1}")
     @MethodSource("reportedConcerts", "earlierConcerts", "laterConcerts")
     fun `bills only the act the event page's text repeats`(

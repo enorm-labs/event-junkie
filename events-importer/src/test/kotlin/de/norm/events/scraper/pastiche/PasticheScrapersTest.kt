@@ -110,6 +110,24 @@ class PasticheScrapersTest {
         PasticheProgrammePageScraper.isOutOfScope("Fairground Attraction", null) shouldBe false
     }
 
+    // Event 17516: the venue renamed the fair `Pastiche Christmas Hang + Records`, and its page kept the name.
+    @Test
+    fun `drops a row whose own page names a fair, whatever the title says`() {
+        val hang =
+            row(
+                "Sun, 13th Dec",
+                "Pastiche Christmas Hang<br> + </b>Records<b>",
+                null,
+                button = """<a href="christmas-fair-i-13-12"><b>FREE ENTRY</b></a>""",
+                blurb = "Our very own little christmas market with lots of goodies, mulled wine and DJ sets all day."
+            )
+
+        scrape(hang, at = "2026-12-10T10:00:00Z").shouldBeEmpty()
+        scrape(row("Sun, 13th Dec", "Someone", "Live", button = """<a href="someone-i-13-12">TICKETS</a>"""), at = "2026-12-10T10:00:00Z")
+            .single()
+            .title shouldBe "Someone"
+    }
+
     @Test
     fun `drops the venue's name from the first title line, as Pastiche NYE`() {
         val nye = december().single { it.eventDate == LocalDate.of(2026, 12, 31) }

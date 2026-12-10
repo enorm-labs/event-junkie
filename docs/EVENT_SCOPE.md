@@ -156,7 +156,7 @@ venue as a tour operator. Each venue that mixes these into its programme has one
 | Café Köpenick       | `programmeType` in `CafeKoepenickCalendarScraper.kt`                       | A title with no band bill, open stage or format word, such as `Küfa` or `Beratung`                                                                               |
 | ZK/U                | `isZkuParticipationFormat` (`ZkuCalendarScraper.kt`)                       | A market, `Workshop`, `OPENHAUS` open studios, a meeting, a reading group or a course, in the title, the subtitle or the event page's first paragraph            |
 | Passionskirche      | `isOutOfScope` (`PassionskircheOverviewPageScraper.kt`)                    | A caption or teaser that names a `Pop-up-Chor`, a `Gottesdienst` or an `Andacht`                                                                                 |
-| Pastiche            | `PasticheProgrammePageScraper.isOutOfScope`                                | A title, format line or programme blurb that names a `Workshop`                                                                                                  |
+| Pastiche            | `PasticheProgrammePageScraper.isOutOfScope`                                | A title, format line, programme blurb or event page name that names a `Workshop`                                                                                 |
 | Volksbühne          | `VolksbuehneSpielplanScraper.isOutOfScope`                                 | A `Workshop` format label, or a title that opens with `Theaterführung`                                                                                           |
 | Renaissance-Theater | `RenaissanceTheaterSpielplanPageScraper.isOutOfScope`                      | A title that names a `Führung`: the tour of the house                                                                                                            |
 | Clärchens Ballhaus  | `ClaerchensBallhausCalendarScraper.isOutOfScope`                           | The `Vortrag` house tour, a `Workshop`, a `Dinner` or the `Weinmahl` dinner, a `Lesetreffen`, or the `YesChoir!` by title or `werdet Teil`. A `Dinnershow` stays |
@@ -222,7 +222,7 @@ Nine imported venues mix one into their programme. Each drops it on the words it
 | silent green          | `SilentGreenEventFields.isSilentGreenConference`         | `Konferenz` the only category label, or the same words           |
 | Alte Münze            | `AlteMuenzeApiScraper.isProgramme`                       | The `Tagung` category, or the same words in the title            |
 | ZK/U                  | `billsTradeFairOrConference`                             | The same words in the title or the subtitle                      |
-| Pastiche              | `PasticheProgrammePageScraper.isOutOfScope`              | A `Record Fair` in the title or format line                      |
+| Pastiche              | `PasticheProgrammePageScraper.isOutOfScope`              | A `Fair` in the title, the format line or the event page name    |
 | Humboldt Forum        | `typeOf` (`HumboldtForumApiScraper.kt`)                  | The `Konferenz/Symposium` category, which gives no type          |
 | House of Music Berlin | `HouseOfMusicOverviewPageScraper.isConference`           | The same words in the title, or the name `MetalCon`              |
 | Radialsystem          | `TRADE_PROGRAMME` (`RadialsystemOverviewPageScraper.kt`) | The name `Berlinale Talents`, a programme for film professionals |

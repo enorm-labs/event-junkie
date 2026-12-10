@@ -23,7 +23,8 @@ import org.jsoup.nodes.Document
  * A €0 night whose text says "Eintritt frei, pay what you want" is not free ([PAY_WHAT_YOU_WANT]), and that
  * sentence becomes the price note. The €0 is not stored, because the site would show it as a price of 0 €.
  * Its `image` is not read: `cdn.yesticket.org/robots.txt` disallows the picture script it points to (#2905).
- * A concert's headliner is the act this text names ([billedFromPage]), ahead of the card's support act.
+ * A concert's headliner is the act this text names ([billedFromPage]), ahead of the card's support act. A concert
+ * card whose text calls it a literary-musical evening is a show ([LITERARY_MUSICAL]).
  */
 class Zimmer16EventPageScraper {
     fun enrich(
@@ -39,7 +40,10 @@ class Zimmer16EventPageScraper {
         val description = text ?: node.stringOrNull("description") ?: event.description
         val plain = stripMarkupOrNull(description)
         val payWhatYouWant = plain?.takeIf { price?.signum() == 0 }?.let(::payWhatYouWantSentence)
+        val show = event.eventType == EventType.CONCERT.name && plain?.let(LITERARY_MUSICAL::containsMatchIn) == true
+        val eventType = if (show) EventType.SHOW.name else event.eventType
         return event.copy(
+            eventType = eventType,
             description = description,
             startTime = start ?: event.startTime,
             endDate = end?.let { endOn(event.eventDate, start, it) } ?: event.endDate,
@@ -49,10 +53,13 @@ class Zimmer16EventPageScraper {
             free = price?.signum() == 0 && payWhatYouWant == null,
             soldOut = node.schemaSoldOut(),
             status = node.schemaStatus(),
-            artists = if (event.eventType == EventType.CONCERT.name) billedFromPage(event.title, plain) + event.artists else event.artists
+            artists = if (eventType == EventType.CONCERT.name) billedFromPage(event.title, plain) + event.artists else event.artists
         )
     }
 }
+
+/** A card the title types as a concert is a show when its text calls it a literary-musical evening (event 17538). */
+private val LITERARY_MUSICAL = Regex("""musikalisch-literarisch|literarisch-musikalisch""", RegexOption.IGNORE_CASE)
 
 private val SENTENCE_BREAK = Regex("""\n|(?<=[.!?])\s+""")
 

@@ -218,12 +218,18 @@ class KaterOverviewPageScraper(
     /**
      * The acts of one line. A trailing `[LIVE]` marker sets the role and comes off the name, as does any tail
      * [stripArtistSuffix] recognises. A duo billed with its members, `Double Penetration (FLOWWW b2b Joe Cleen)`, is one act.
+     * A guest credit names a performer or nobody: `ft. Live Vocals & Performance by Boy Sim` bills Boy Sim (event 17572).
      */
     private fun actsOf(
         line: String,
         stage: String? = null
     ): List<ScrapedArtist> =
-        parseActSlot(line, SlotJoins.B2B_AND_CONJUNCTIONS, stage) { stripArtistSuffix(stripLineupBracket(it.replace(FORMAT_MARKER, "").trim())) }
+        parseActSlot(line, SlotJoins.B2B_AND_CONJUNCTIONS, stage) { part ->
+            stripArtistSuffix(stripLineupBracket(part.replace(FORMAT_MARKER, "").trim()))
+                .replace(PERFORMANCE_LEAD, "")
+                .takeUnless { PERFORMANCE_CREDIT.matches(it) }
+                .orEmpty()
+        }
 
     /** A night's span, once each half's year has been inferred. */
     private data class Schedule(
@@ -337,6 +343,12 @@ class KaterOverviewPageScraper(
 
         /** Fewest words in a line ending in a full stop before it reads as a sentence. */
         const val MIN_SENTENCE_WORDS = 4
+
+        /** The lead of a guest's credit, `Performance by Boy Sim`: the performer is the name after it. */
+        val PERFORMANCE_LEAD = Regex("""^performance\s+by\s+(?=\S)""", RegexOption.IGNORE_CASE)
+
+        /** A guest credit that names a format and nobody: `Live Vocals`, `Live Rap`. */
+        val PERFORMANCE_CREDIT = Regex("""(?:live\s+)?(?:vocals?|rap|percussion|sax(?:ophone)?)""", RegexOption.IGNORE_CASE)
 
         /** A bracketed performance-format marker appended to an act ("Vovolectr0 [LIVE]"). */
         val FORMAT_MARKER = Regex("""\s*\[[^\]]*]\s*$""")
