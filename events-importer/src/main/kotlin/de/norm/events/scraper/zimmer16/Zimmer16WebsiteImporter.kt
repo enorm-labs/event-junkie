@@ -58,7 +58,7 @@ val ZIMMER_16_LIMITATIONS =
             LimitedAspect.ARTISTS,
             "the site has no line-up field; a concert bills only a name from its title that the event page's text repeats verbatim, " +
                 "so an act the text names differently or not at all is billed as nobody",
-            verified = "2026-11-10"
+            verified = "2026-12-10"
         ),
         AcceptedLimitation(LimitedAspect.GENRE, "nothing on the cards or the event pages names a style", verified = "2026-10-08"),
         AcceptedLimitation(LimitedAspect.DOORS_TIME, "each event states its start and end, no doors time", verified = "2026-10-08"),

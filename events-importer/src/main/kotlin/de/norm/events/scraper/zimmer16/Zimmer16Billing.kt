@@ -13,9 +13,10 @@ import de.norm.events.scraper.isNonArtistName
  * co-billed acts when the text repeats each (`Lea Willms and MUD/O`), else itself, else its longest leading or
  * trailing run of capitalised words (`Tobias Panwitz Folksong-Reisen`, `… Kompromisse Julia Alsheimer`). A run
  * beside an `und` is half a co-bill and counts for nothing. The act is the candidate the text repeats verbatim, not
- * all capitals, not led by a stop word and not ending in a format word (`Spook Show`). Exactly one side must offer
- * one, or nobody is billed. A one-word side counts only before a dash (`saxyarpa – …`), never after a comma
- * (`…, Landmusik`). A hommage, an open stage and a `<record> Release Tour` name nobody who plays.
+ * all capitals, not led by a stop word and not ending in a format word (`Spook Show`). When more than one side offers,
+ * only a side whose acts capitalise every word stays (`Variations of me - Angelika Laitenberger`). Exactly one side must
+ * offer, or nobody is billed. A one-word side counts only before a dash, where it may be all capitals (`saxyarpa – …`,
+ * `DILIAN – …`), never after a comma (`…, Landmusik`). A hommage, an open stage and a `<record> Release Tour` name nobody who plays.
  */
 internal fun billedFromPage(
     title: String,
@@ -27,7 +28,8 @@ internal fun billedFromPage(
         if (isNamed(whole) && repeats(description, whole)) {
             listOf(whole)
         } else {
-            sidesOf(whole).mapNotNull { side -> actsOfSide(side, description) }.singleOrNull().orEmpty()
+            val offers = sidesOf(whole).mapNotNull { side -> actsOfSide(side, description) }
+            offers.singleOrNull() ?: offers.singleOrNull { acts -> acts.all(::isCapitalised) }.orEmpty()
         }
     return names.filterNot(::isNonArtistName).map { ScrapedArtist(name = it) }
 }
@@ -55,7 +57,9 @@ private fun actsOfSide(
 ): List<String>? {
     val words = side.text.split(WHITESPACE)
     if (words.size == 1) {
-        return listOf(side.text).takeIf { side.first && side.beforeDash && isActShaped(side.text) && repeats(description, side.text) }
+        return listOf(side.text).takeIf {
+            side.first && side.beforeDash && isActShaped(side.text, shouted = true) && repeats(description, side.text)
+        }
     }
     coBilled(words, description)?.let { return it }
     val runs =
@@ -82,10 +86,19 @@ private fun coBilled(
     }
 }
 
-private fun isActShaped(name: String): Boolean = name.split(WHITESPACE).none { it.lowercase() in CO_BILL_WORDS } && isNamed(name)
+/** With [shouted], the name may be all capitals: a one-word act before a dash (`DILIAN – THE VOICE OF LOVE`). */
+private fun isActShaped(
+    name: String,
+    shouted: Boolean = false
+): Boolean = name.split(WHITESPACE).none { it.lowercase() in CO_BILL_WORDS } && isNamed(name, shouted)
 
-/** Not all capitals, not led by a stop word and not ending in a format word. */
-private fun isNamed(name: String): Boolean = !isAllCaps(name) && !isStopWordLed(name) && !endsInFormatWord(name)
+/** Not all capitals unless [shouted], not led by a stop word and not ending in a format word. */
+private fun isNamed(
+    name: String,
+    shouted: Boolean = false
+): Boolean = (shouted || !isAllCaps(name)) && !isStopWordLed(name) && !endsInFormatWord(name)
+
+private fun isCapitalised(name: String): Boolean = name.split(WHITESPACE).all { it.firstOrNull()?.isUpperCase() == true }
 
 private fun endsInFormatWord(name: String): Boolean = name.substringAfterLast(' ').lowercase() in FORMAT_WORDS
 
