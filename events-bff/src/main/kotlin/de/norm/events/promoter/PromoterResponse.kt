@@ -1,5 +1,6 @@
 package de.norm.events.promoter
 
+import com.fasterxml.jackson.annotation.JsonUnwrapped
 import de.norm.events.common.IMAGE_ATTRIBUTION_DESCRIPTION
 import de.norm.events.common.IMAGE_ATTRIBUTION_EXAMPLE
 import de.norm.events.common.IMAGE_LICENCE_ID_DESCRIPTION
@@ -14,7 +15,8 @@ import de.norm.events.image.ServedImage
 import io.swagger.v3.oas.annotations.media.Schema
 
 /**
- * Compact promoter representation embedded in event detail responses.
+ * Compact promoter representation embedded in event detail responses. The promoter detail holds one and flattens it on the
+ * wire, so a field added here reaches both (ADR-061).
  */
 @Schema(description = "Compact promoter summary")
 data class PromoterSummaryResponse(
@@ -70,33 +72,13 @@ data class PromoterSummaryResponse(
  */
 @Schema(description = "Full promoter detail")
 data class PromoterDetailResponse(
-    @Schema(description = ID_DESCRIPTION, example = "3")
-    val id: Long,
-    @Schema(description = SLUG_DESCRIPTION, example = "36-concerts")
-    val slug: String,
-    @Schema(description = NAME_DESCRIPTION, example = "36 Concerts")
-    val name: String,
-    @Schema(description = WEBSITE_URL_DESCRIPTION)
-    val websiteUrl: String?,
+    @get:JsonUnwrapped
+    val summary: PromoterSummaryResponse,
     @Schema(
         description = "URL of the promoter's Instagram profile. A plain outbound link: nothing is embedded and nothing reaches Instagram before a click.",
         example = "https://www.instagram.com/36concerts/"
     )
     val instagramUrl: String?,
-    @Schema(description = IMAGE_URL_DESCRIPTION)
-    val imageUrl: String?,
-    @Schema(description = IMAGE_ATTRIBUTION_DESCRIPTION, example = IMAGE_ATTRIBUTION_EXAMPLE)
-    val imageAttribution: String?,
-    @Schema(description = IMAGE_LICENCE_ID_DESCRIPTION, example = IMAGE_LICENCE_ID_EXAMPLE)
-    val imageLicenceId: String?,
-    @Schema(description = IMAGE_SOURCE_URL_DESCRIPTION, example = IMAGE_SOURCE_URL_EXAMPLE)
-    val imageSourceUrl: String?,
-    @Schema(description = IMAGE_SOURCES_DESCRIPTION)
-    val imageSources: List<ImageSourceResponse>,
-    @Schema(description = INTRINSIC_WIDTH_DESCRIPTION, example = "1200")
-    val intrinsicWidth: Int?,
-    @Schema(description = INTRINSIC_HEIGHT_DESCRIPTION, example = "630")
-    val intrinsicHeight: Int?,
     @Schema(description = DESCRIPTION_DESCRIPTION)
     val description: String?,
     @Schema(description = DESCRIPTION_LANGUAGE_DESCRIPTION, example = "en")
@@ -123,18 +105,8 @@ data class PromoterDetailResponse(
             image: ServedImage
         ): PromoterDetailResponse =
             PromoterDetailResponse(
-                id = entity.requiredId(),
-                slug = entity.slug,
-                name = entity.name,
-                websiteUrl = entity.websiteUrl,
+                summary = PromoterSummaryResponse.fromEntity(entity, image),
                 instagramUrl = entity.instagramUrl,
-                imageUrl = image.url,
-                imageAttribution = entity.imageAttribution,
-                imageLicenceId = entity.imageLicenceId,
-                imageSourceUrl = entity.imageSourceUrl,
-                imageSources = image.sources,
-                intrinsicWidth = image.intrinsicWidth,
-                intrinsicHeight = image.intrinsicHeight,
                 description = entity.description,
                 descriptionLanguage = entity.descriptionLanguage,
                 descriptionAlt = entity.descriptionAlt,
@@ -147,7 +119,8 @@ data class PromoterDetailResponse(
 /**
  * One row of the promoter list page (#1349): what a card shows, how many of the promoter's events
  * are still to come, and how many start in the next 30 days (#2694). No image: the list draws none. The description fields are the detail
- * response's, so the card picks a language the same way the page does.
+ * response's, so the card picks a language the same way the page does. It repeats its fields instead of holding a
+ * [PromoterSummaryResponse], because it carries none of the summary's image fields (ADR-061).
  */
 @Schema(description = "Promoter list row")
 data class PromoterListItemResponse(
