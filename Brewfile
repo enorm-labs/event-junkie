@@ -60,5 +60,6 @@ if ENV["EJ_OPERATOR"] == "1"
   brew "k9s"
   brew "sops"
   brew "age"
+  brew "scw"
   cask "keepassxc" unless File.exist?("/Applications/KeePassXC.app")
 end

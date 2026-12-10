@@ -115,6 +115,10 @@ network. Cross-references point at `docs/ops/PLATFORM_SETUP.md` sections and ADR
 - **Never read, print or `cat` `.envrc`, `.env` or `terraform.tfvars`**; the `.example` files carry the shape. **Never echo a credential variable, not even to
   check it is set** — `${VAR:+set}${VAR:-EMPTY}` prints the value, and this cost a rotation of the Hetzner token and both S3 keys. The safe forms:
   `direnv exec infra bash -c 'echo "HCLOUD_TOKEN: ${HCLOUD_TOKEN:+set}"'` or `${#VAR}`. To check a value is _correct_, pass it to a command; do not display it.
+- **Never export `AWS_ENDPOINT_URL_S3` in a shell that runs `tofu`.** The `scaleway` provider and `scw` honour it and send their S3 calls to
+  Hetzner. Hetzner answers `InvalidAccessKeyId … does not exist in our records`, with a 32-hex request ID and no HostID. Scaleway's own refusal is
+  `Forbidden` with a `txg…` ID. `env -u` does not help, because `apply.sh` reloads `.envrc` for every `tofu` call. The backend and MinIO name
+  their own endpoint.
 - **`admin_cidrs` is a bootstrap value**, steady state `[]` (PLATFORM_SETUP.md §8a). **Staging has no DNS records on purpose** — unreachable, not
   password-protected, which is why its TLS needs DNS-01; an `A` record would undo that.
 - **`.tftpl` is not HCL**; `tofu fmt` rejects it and the pre-commit hook excludes it.

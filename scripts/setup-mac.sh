@@ -50,6 +50,9 @@ KEYCHAIN_ITEMS=(
     "event-junkie-hcloud-token #9"
     "event-junkie-s3-access-key #10"
     "event-junkie-s3-secret-key #10"
+    "event-junkie-scw-access-key #29d"
+    "event-junkie-scw-secret-key #29d"
+    "event-junkie-scw-organization-id #29d"
     "event-junkie-o2-access-key #10a"
     "event-junkie-o2-secret-key #10a"
     "event-junkie-staging-github-dispatch #15"
@@ -122,7 +125,7 @@ check_tools() {
     fi
     if command -v colima >/dev/null; then check_colima_plugins; fi
     if [ "${1:-}" = operator ]; then
-        for tool in wg-quick kubectl kubectx k9s sops age; do
+        for tool in wg-quick kubectl kubectx k9s sops age scw; do
             if command -v "$tool" >/dev/null; then ok "$tool"; else miss "$tool"; fi
         done
     fi

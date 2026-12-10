@@ -353,7 +353,9 @@ either.
 [BACKUPS.md](BACKUPS.md) §3a, and [ADR-062](../adr/ADR-062_AN_ENCRYPTED_COPY_OF_THE_BACKUPS_LIVES_AT_SCALEWAY.md) has the reasoning. A node rebuild undoes this
 step too.
 
-**First, the Scaleway side exists.** `infra/apply.sh bootstrap` creates the project, the locked bucket, the IAM application and its policy. Then make the
+**First, the Scaleway side exists.** A new Scaleway organisation must activate Object Storage before the apply. Create one bucket in the console with
+**Activate 90-day free trial** ticked, then delete it. Until then every S3 call answers `403 Forbidden`, and the change takes about a minute to
+reach the API. `infra/apply.sh bootstrap` creates the project, the locked bucket, the IAM application and its policy. Then make the
 node's API key by hand, because a key declared in OpenTofu puts its secret into state:
 
 ```sh

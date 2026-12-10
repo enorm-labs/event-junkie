@@ -27,14 +27,13 @@ export HCLOUD_TOKEN="$(keychain event-junkie-hcloud-token)"
 export AWS_ACCESS_KEY_ID="$(keychain event-junkie-s3-access-key)"
 export AWS_SECRET_ACCESS_KEY="$(keychain event-junkie-s3-secret-key)"
 
-# Hetzner's S3 is not AWS: the "region" is the location and the endpoint has to be stated. These
-# let `aws s3api …` work without `--endpoint-url`. Change both together if you move location.
-export AWS_DEFAULT_REGION=fsn1
-export AWS_ENDPOINT_URL_S3=https://fsn1.your-objectstorage.com
+# No AWS_ENDPOINT_URL_S3 and no AWS_DEFAULT_REGION here. The Scaleway provider and `scw` honour a
+# global endpoint and send their S3 calls to Hetzner, which answers `InvalidAccessKeyId`. Pass
+# `--endpoint-url` to `aws` per command, as README.md does.
 
 # The MinIO provider manages the `-o2` bucket (#271) and reads MINIO_*, so these are the SAME
-# credential under its names, nothing new in the Keychain. The endpoint has NO scheme here, unlike
-# AWS_ENDPOINT_URL_S3: the provider takes `host[:port]`, and the URL form fails at connect time.
+# credential under its names, nothing new in the Keychain. The endpoint has NO scheme: the provider
+# takes `host[:port]`, and the URL form fails at connect time.
 export MINIO_ENDPOINT=fsn1.your-objectstorage.com
 export MINIO_USER="$AWS_ACCESS_KEY_ID"
 export MINIO_PASSWORD="$AWS_SECRET_ACCESS_KEY"

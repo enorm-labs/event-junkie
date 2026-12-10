@@ -63,9 +63,9 @@ variable "object_storage_endpoint" {
   description = <<-EOT
     Object Storage endpoint the MinIO provider talks to.
 
-    **Host and optional port, with no scheme** — the provider takes `host[:port]` while
-    `AWS_ENDPOINT_URL_S3` in `.envrc.example` carries `https://`. Passing the URL form here fails
-    with a connection error rather than a validation one, which is the slower way to find out.
+    **Host and optional port, with no scheme** — the provider takes `host[:port]`, unlike the
+    `https://` form `backend.tf` uses. Passing the URL form here fails with a connection error
+    rather than a validation one, which is the slower way to find out.
 
     Matches the region below and the S3 backend in `backend.tf`; traffic inside the `eu-central`
     network zone is free.
