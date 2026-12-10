@@ -11,22 +11,20 @@ import de.norm.events.scraper.b2bParts
 import de.norm.events.scraper.cleanEventTitle
 import de.norm.events.scraper.dateTitleId
 import de.norm.events.scraper.firstUnpaired
-import de.norm.events.scraper.inferYearForWeekday
 import de.norm.events.scraper.isNonArtistName
-import de.norm.events.scraper.parseGermanWeekdayAbbreviation
 import de.norm.events.scraper.parseListing
 import de.norm.events.scraper.parseTime
 import de.norm.events.scraper.resolveUrl
 import de.norm.events.scraper.splitSupportActs
 import de.norm.events.scraper.stripArtistSuffix
 import de.norm.events.scraper.textLines
+import de.norm.events.scraper.weekdayDayMonth
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
 import org.jsoup.nodes.TextNode
 import java.time.Clock
 import java.time.LocalDate
-import java.time.MonthDay
 
 /**
  * Pure HTML parser for gART.n's single-page Carrd programme.
@@ -44,7 +42,7 @@ import java.time.MonthDay
  * ```
  *
  * The date states a German weekday but no year, so the year comes from it
- * ([inferYearForWeekday]), correct across the turn of the year. Carrd's wrappers carry no
+ * ([weekdayDayMonth]), correct across the turn of the year. Carrd's wrappers carry no
  * classes, so paragraphs are told apart by content, not position (ADR-007): the one that is
  * *nothing but* a time range is the opening hours, the one beside the ticket button the ticket
  * note, the rest the lineup.
@@ -145,9 +143,7 @@ class GartnOverviewPageScraper(
      */
     private fun parseBlockDate(block: Element): LocalDate? {
         val (weekday, day, month) = (DATE_HEADING.find(dateHeading(block)) ?: return null).destructured
-        return runCatching { MonthDay.of(month.toInt(), day.toInt()) }
-            .getOrNull()
-            ?.let { inferYearForWeekday(it, parseGermanWeekdayAbbreviation(weekday), clock) }
+        return weekdayDayMonth(weekday, day.toInt(), month.toInt(), clock)
     }
 
     /** A block's `h2` heading text — a `SA 08.08.` date on every event block and nothing else. */
