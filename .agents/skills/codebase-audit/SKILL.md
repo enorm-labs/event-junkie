@@ -68,6 +68,9 @@ implement the overview→detail pattern. Check whether shared logic actually liv
 artist-splitting inline. Grep for repeated literals, near-identical helper functions, and copy-pasted blocks across venue sub-packages. Also check test code for
 boilerplate that a fixture or base class (`BaseControllerTest`, `*RequestFixtures`) already solves.
 
+**Dead suppressions** — a `@Suppress` that nothing fires on, which neither detekt nor the compiler reports. Measure them with
+`python3 scripts/stale-suppressions.py > temp/stale-suppressions.tsv`, about ten minutes of Gradle in a throwaway worktree; each stale line is a delete candidate.
+
 ## What to assess
 
 Work through these dimensions. For each, gather evidence, then judge impact before writing anything down.
