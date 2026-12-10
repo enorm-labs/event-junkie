@@ -312,6 +312,25 @@ class KesselhausCalendarScraperTest {
     }
 
     @Test
+    fun `bills a Tribute to night's acts from its subtitle, and credits no promoter for their own sites`() {
+        // Event 7086 on production: the page links "Website Nitrogods" and "Website Motoerblast", the billed acts' sites (#6245).
+        val tribute =
+            scrapeOne(title = "Tribute to Motörhead ", subtitle = "mit Motörblast & Nitrogods")
+                .copy(sourceUrl = "https://www.kesselhaus.net/de/calendar/-Ors0wnvA9pHewc90PM4")
+
+        tribute.artists.map { it.name to it.role } shouldBe listOf("Motörblast" to ArtistRole.HEADLINER, "Nitrogods" to ArtistRole.HEADLINER)
+        listOf("Website Nitrogods", "Website Motoerblast").forEach { link ->
+            val page = Jsoup.parse(fixtureText(dotaHtml).replace("&q;title&q;:&q;Facebook Event&q;", "&q;title&q;:&q;$link&q;"), url)
+            kesselhaus
+                .enrich(tribute, page)
+                .shouldNotBeNull()
+                .promoters
+                .shouldBeEmpty()
+        }
+        scrapeOne(title = "Tribute to Motörhead", subtitle = "").artists.shouldBeEmpty()
+    }
+
+    @Test
     fun `types an untyped night a party when its own text names one`() {
         val event = kesselhaus.scrape(calendar, url).first()
         val html = fixtureText(dotaHtml).replace("Dota ist wieder da, mit neuen Songs", "Die erste Daytime Workout Party in Berlin")
