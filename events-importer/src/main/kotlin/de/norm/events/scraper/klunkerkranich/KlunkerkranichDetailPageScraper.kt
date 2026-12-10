@@ -23,10 +23,9 @@ import java.math.BigDecimal
  * paragraphs, and closes with a `_*_` rule followed by the price, the standing "Please note …"
  * notice and the venue's URL. [scrapeDescription] cuts at the rule, drops the preamble and
  * title restatements, keeps the prose between.
- * 2. **The sidebar's price is a range, not a ticket price.** "5-9€" is what the door charges
- * by arrival time, as the page spells out, so a range is a
- * [priceNote][de.norm.events.scraper.ScrapedEvent.priceNote] and only a lone figure ("3€") a
- * box-office price. The standing notice after it is identical on every event and dropped.
+ * 2. **The sidebar's price is a range, not a ticket price.** "5-9€" is what the door charges by arrival time, so a
+ * range is a [priceNote][de.norm.events.scraper.ScrapedEvent.priceNote] and only a lone figure ("3€", "ab 45€") a price
+ * ([scrapePrice]). The standing notice after it is identical on every event and dropped.
  *
  * The sidebar also restates date and opening hours in full ("Sa. 08 Aug. 2026", "16:00 —
  * 03:00"). Neither is read: the listing resolved both, its slug carrying the ISO date, so
@@ -64,22 +63,31 @@ class KlunkerkranichDetailPageScraper {
             .takeIf { it.isNotBlank() }
 
     /**
-     * The sidebar's "Wieviel" entry charge as (box-office price, price note).
+     * The sidebar's "Wieviel" entry charge.
      *
-     * A lone figure ("3€") is a box-office price. A range ("5-9€") is not — the venue charges by
-     * arrival time — and is kept verbatim as the note. Text with no figure ("Eintritt frei")
-     * becomes the note as-is, which lets [detectFree][de.norm.events.scraper.detectFree] recognise
-     * a free night. Either half may be `null`; both are without a "Wieviel" block.
+     * A lone figure ("3€", "ab 45€") is a box-office price. On a night that sells no tickets at the door ("Keine Abendkasse:
+     * Tickets NUR im Vorverkauf") it is the presale price instead, and the block stays the note, since it names the fees and
+     * the missing door sale (#6308). A range ("5-9€") is not a price — the venue charges by arrival time — and is kept
+     * verbatim as the note. Text with no figure ("Eintritt frei") becomes the note as-is, which lets
+     * [detectFree][de.norm.events.scraper.detectFree] recognise a free night. All three are `null` without a "Wieviel" block.
      */
-    fun scrapePrice(document: Document): Pair<BigDecimal?, String?> {
-        val text = document.textAt(PRICE_BLOCK) ?: return null to null
+    fun scrapePrice(document: Document): EntryPrice {
+        val text = document.textAt(PRICE_BLOCK)?.replaceFirst(ENTRY_LABEL, "") ?: return EntryPrice()
         val match = ENTRY_PRICE.find(text)
         return when {
-            match == null -> null to text
-            match.groupValues[RANGE_TOP_GROUP].isBlank() -> parseAmount(match.groupValues[AMOUNT_GROUP]) to null
-            else -> null to match.value.trim()
+            match == null -> EntryPrice(note = text)
+            match.groupValues[RANGE_TOP_GROUP].isNotBlank() -> EntryPrice(note = match.value.trim())
+            PRESALE_ONLY.containsMatchIn(text) -> EntryPrice(presale = parseAmount(match.groupValues[AMOUNT_GROUP]), note = text)
+            else -> EntryPrice(boxOffice = parseAmount(match.groupValues[AMOUNT_GROUP]))
         }
     }
+
+    /** The "Wieviel" block read as prices: [presale] only on a night without a door sale. */
+    data class EntryPrice(
+        val presale: BigDecimal? = null,
+        val boxOffice: BigDecimal? = null,
+        val note: String? = null
+    )
 
     /** The full-size poster the header image links to, falling back to the rendered crop. */
     fun scrapeImageUrl(document: Document): String? = document.hrefAt("$HEADER_MEDIA a[href]") ?: document.imgSrcAt("$HEADER_MEDIA img")
@@ -184,11 +192,17 @@ class KlunkerkranichDetailPageScraper {
         val SCHEDULE_LINE = Regex("""\bab\s+\d{1,2}(?:[:.]\d{2})?\s*Uhr\b""", RegexOption.IGNORE_CASE)
 
         /**
-         * The entry charge opening the "Wieviel" text: an amount, optionally the upper end of a range
-         * ("3€", "5-9€"). Anchored at the start so the "Please note …" notice after it stays out of
+         * The entry charge opening the "Wieviel" text: an amount after an optional "ab" / "from", optionally the upper end
+         * of a range ("3€", "ab 45€", "5-9€"). Anchored at the start so the "Please note …" notice after it stays out of
          * value and note.
          */
-        val ENTRY_PRICE = Regex("""^(\d+(?:[.,]\d{1,2})?)(?:\s*[-–—]\s*(\d+(?:[.,]\d{1,2})?))?\s*€""")
+        val ENTRY_PRICE = Regex("""^(?:(?:ab|from)\s+)?(\d+(?:[.,]\d{1,2})?)(?:\s*[-–—]\s*(\d+(?:[.,]\d{1,2})?))?\s*€""", RegexOption.IGNORE_CASE)
+
+        /** The "Eintritt:" label the sidebar has put before the figure since December 2026; "Eintritt frei" keeps its words. */
+        val ENTRY_LABEL = Regex("""^eintritt\s*:\s*(?=(?:(?:ab|from)\s+)?\d)""", RegexOption.IGNORE_CASE)
+
+        /** The venue's words for a night that sells no tickets at the door. */
+        val PRESALE_ONLY = Regex("""\bkeine\s+abendkasse\b|\bnur\s+im\s+vorverkauf\b|\bpre-?sale\s+only\b""", RegexOption.IGNORE_CASE)
 
         /** [ENTRY_PRICE]'s amount group. */
         const val AMOUNT_GROUP = 1
