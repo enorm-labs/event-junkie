@@ -13,8 +13,9 @@
 #
 # A gap is at least 5 upcoming events of one source, at least half of them without the field, and no row for that source
 # and aspect in docs/data-quality/ACCEPTED_LIMITATIONS.md. The source is `event_source.source_type`, the table's key.
-# A PRICE gap is also excused by a PRICE_PRESALE or PRICE_NOTE row. Each gap is a parser defect or a missing declaration,
-# and the venue's page decides which: /data-quality-audit § 1 has the verdicts.
+# A PRICE gap is also excused by a PRICE_PRESALE or PRICE_NOTE row. An IMAGE or DESCRIPTION is not counted where the event
+# withheld it or the source's licence for it is PROHIBITED: the licence is the record (#6311). Each gap is a parser defect
+# or a missing declaration, and the venue's page decides which: /data-quality-audit § 1 has the verdicts.
 #
 # The field-coverage alarm cannot see these: a field a source never filled has a baseline of zero (#472).
 # Needs the WireGuard tunnel up (scripts/ej.sh up <environment>). Reads only, over SSH as postgres, as scripts/new-artists.sh.
@@ -56,7 +57,7 @@ PSQL="LC_ALL=C.UTF-8 sudo -u postgres psql -tAX -v ON_ERROR_STOP=1 -F '	' -d eve
 GAPS="$(
     "${DB_SSH[@]}" "$PSQL" <<'SQL'
 WITH e AS (
-    SELECT e.*, s.source_type AS src
+    SELECT e.*, s.source_type AS src, s.image_licence, s.description_licence
     FROM events.event e
     JOIN events.event_source s ON s.id = e.event_source_id
     WHERE e.event_date >= current_date
@@ -66,8 +67,9 @@ WITH e AS (
         count(*) FILTER (WHERE e.genre IS NULL AND NOT EXISTS (SELECT 1 FROM events.event_genre_tag x WHERE x.event_id = e.id)) AS genre,
         count(*) FILTER (WHERE e.start_time IS NULL) AS start_time,
         count(*) FILTER (WHERE e.price_presale IS NULL AND e.price_box_office IS NULL AND NOT e.free AND e.price_note IS NULL) AS price,
-        count(*) FILTER (WHERE e.image_url IS NULL) AS image,
-        count(*) FILTER (WHERE coalesce(e.description, '') = '' AND NOT coalesce(e.description_withheld, false)) AS description,
+        count(*) FILTER (WHERE e.image_url IS NULL AND NOT e.image_withheld AND e.image_licence IS DISTINCT FROM 'PROHIBITED') AS image,
+        count(*) FILTER (WHERE coalesce(e.description, '') = '' AND NOT coalesce(e.description_withheld, false)
+            AND e.description_licence IS DISTINCT FROM 'PROHIBITED') AS description,
         count(*) FILTER (WHERE e.ticket_url IS NULL) AS ticket_url,
         count(*) FILTER (WHERE NOT EXISTS (SELECT 1 FROM events.event_promoter x WHERE x.event_id = e.id)) AS promoters,
         count(*) FILTER (WHERE e.type_is_fallback) AS event_type
