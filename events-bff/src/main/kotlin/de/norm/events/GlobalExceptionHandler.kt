@@ -7,6 +7,7 @@ import de.norm.events.promoter.PromoterNotFoundException
 import de.norm.events.venue.VenueNotFoundException
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.springframework.beans.TypeMismatchException
+import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.http.HttpStatus
 import org.springframework.http.ProblemDetail
 import org.springframework.web.bind.annotation.ExceptionHandler
@@ -19,9 +20,9 @@ import java.math.BigDecimal
 import java.time.LocalDate
 
 /**
- * Global exception handler translating the BFF's read-only domain exceptions into
- * RFC 9457 Problem Details. The public API only performs lookups, so the failure modes are
- * "resource not found" (404) and a request this API cannot honour as written (400).
+ * Global exception handler translating the BFF's domain exceptions into RFC 9457 Problem Details:
+ * "resource not found" (404), a request this API cannot honour as written (400), and a write
+ * that conflicts with a stored account row (409).
  */
 @RestControllerAdvice
 class GlobalExceptionHandler {
@@ -36,6 +37,22 @@ class GlobalExceptionHandler {
     fun handleNotFound(ex: RuntimeException): ProblemDetail {
         logger.debug(ex) { "Resource not found" }
         return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.message ?: "Resource not found")
+    }
+
+    /**
+     * A unique-key race on an account write, such as two follow requests at once (#6324). The
+     * constraint text names the column and the value, and an account row holds an e-mail address,
+     * so the body says only that the request conflicts.
+     */
+    @ExceptionHandler(DataIntegrityViolationException::class)
+    fun handleDataIntegrityViolation(
+        ex: DataIntegrityViolationException,
+        exchange: ServerWebExchange
+    ): ProblemDetail {
+        logger.warn(ex) { "Write conflicts with stored state" }
+        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, CONFLICT_DETAIL).apply {
+            setProperty(LogContextConfiguration.REQUEST_ID, exchange.request.id)
+        }
     }
 
     /**
@@ -114,11 +131,13 @@ class GlobalExceptionHandler {
         val requiredType: Class<*>?
     )
 
-    private companion object {
-        /** Long enough to recognise the value, short enough that a probe is not echoed whole. */
-        const val SHOWN_VALUE_LENGTH = 40
+    companion object {
+        const val CONFLICT_DETAIL = "The request conflicts with stored data. Reload and try again."
 
-        fun shown(value: Any?): String {
+        /** Long enough to recognise the value, short enough that a probe is not echoed whole. */
+        private const val SHOWN_VALUE_LENGTH = 40
+
+        private fun shown(value: Any?): String {
             val text =
                 when (value) {
                     is Array<*> -> value.joinToString(",")
@@ -129,7 +148,7 @@ class GlobalExceptionHandler {
         }
 
         /** In words, because a class name is what this handler exists to keep out of the body. */
-        fun expectation(type: Class<*>?): String =
+        private fun expectation(type: Class<*>?): String =
             when (type) {
                 LocalDate::class.java -> "a date as YYYY-MM-DD"
                 Boolean::class.javaPrimitiveType, Boolean::class.javaObjectType -> "true or false"
