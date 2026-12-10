@@ -2,6 +2,7 @@ package de.norm.events.enrichment
 
 import de.norm.events.artist.ArtistEntity
 import de.norm.events.artist.ArtistType
+import de.norm.events.artist.LeadOrigin
 import de.norm.events.musicbrainz.MusicBrainzArtist
 import de.norm.events.musicbrainz.MusicBrainzUrlRelation
 import de.norm.events.wikimedia.CommonsCredit
@@ -56,7 +57,8 @@ object ArtistEnrichment {
 
     /**
      * Whether the row may take the other wiki's lead beside its own (#1849): an ensemble whose
-     * description is a Wikipedia lead, with no alt yet. A venue's or a person's text takes none.
+     * description is a Wikipedia lead, with no alt yet or only a machine translation (#1861). The
+     * other wiki's own article replaces a translation. A venue's or a person's text takes none.
      */
     fun wantsDescriptionAlt(
         artist: ArtistEntity,
@@ -64,7 +66,7 @@ object ArtistEnrichment {
     ): Boolean =
         artist.descriptionAttribution != null &&
             artist.descriptionLanguage != null &&
-            artist.descriptionAlt == null &&
+            (artist.descriptionAlt == null || artist.descriptionAltOrigin == LeadOrigin.MACHINE) &&
             typeOf(artist, entity)?.isEnsemble == true &&
             wikidataIdOf(entity) != null
 
@@ -148,6 +150,7 @@ object ArtistEnrichment {
         columns["${prefix}_attribution"] = WikipediaLead.ATTRIBUTION
         columns["${prefix}_licence_id"] = WikipediaLead.LICENCE_ID
         columns["${prefix}_source_url"] = extract.pageUrl
+        if (prefix == "description_alt") columns["description_alt_origin"] = LeadOrigin.WIKIPEDIA
         fields += prefix
     }
 

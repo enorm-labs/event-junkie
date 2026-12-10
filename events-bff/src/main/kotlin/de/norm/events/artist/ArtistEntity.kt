@@ -24,6 +24,7 @@ data class ArtistEntity(
     val descriptionAltAttribution: String? = null,
     val descriptionAltLicenceId: String? = null,
     val descriptionAltSourceUrl: String? = null,
+    val descriptionAltOrigin: String? = null,
     val imageUrl: String? = null,
     val imageAttribution: String? = null,
     val imageLicenceId: String? = null,

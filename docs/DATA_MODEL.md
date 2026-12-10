@@ -75,6 +75,7 @@ classDiagram
         String? descriptionAltAttribution
         String? descriptionAltLicenceId
         String? descriptionAltSourceUrl
+        String? descriptionAltOrigin
         String? imageUrl
         String? imageAttribution
         String? imageLicenceId

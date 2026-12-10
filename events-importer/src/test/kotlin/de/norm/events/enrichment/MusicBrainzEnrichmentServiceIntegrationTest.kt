@@ -549,6 +549,7 @@ class MusicBrainzEnrichmentServiceIntegrationTest : BaseControllerTest() {
             val alt =
                 mapOf(
                     "description_alt" to "A text in English.",
+                    "description_alt_origin" to "WIKIPEDIA",
                     "description_alt_attribution" to "Wikipedia",
                     "description_alt_licence_id" to "CC-BY-SA-4.0",
                     "description_alt_source_url" to "https://en.wikipedia.org/wiki/X"

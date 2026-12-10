@@ -415,6 +415,19 @@ class ArtistEnrichmentTest {
         filled.columns shouldNotContainKey "description"
         filled.columns["description_alt"] shouldBe neubautenLeadEn
         filled.columns["description_alt_language"] shouldBe "en"
+        filled.columns["description_alt_origin"] shouldBe "WIKIPEDIA"
+    }
+
+    @Test
+    fun `the other wiki's own lead replaces a machine translation`() {
+        val translated =
+            storedLead.copy(descriptionAlt = "[en] a translation", descriptionAltLanguage = "en", descriptionAltOrigin = "MACHINE")
+
+        ArtistEnrichment.wantsDescriptionAlt(translated, entity("neubauten")) shouldBe true
+        val filled = ArtistEnrichment.fill(translated, entity("neubauten"), null, maxBytes, listOf(wikipedia(text = neubautenLeadEn, language = "en")))
+
+        filled.columns["description_alt"] shouldBe neubautenLeadEn
+        filled.columns["description_alt_origin"] shouldBe "WIKIPEDIA"
     }
 
     @Test
@@ -435,7 +448,7 @@ class ArtistEnrichmentTest {
 
     @Test
     fun `a row with both leads is offered neither`() {
-        val both = storedLead.copy(descriptionAlt = neubautenLeadEn, descriptionAltLanguage = "en")
+        val both = storedLead.copy(descriptionAlt = neubautenLeadEn, descriptionAltLanguage = "en", descriptionAltOrigin = "WIKIPEDIA")
 
         ArtistEnrichment.wantsDescriptionAlt(both, entity("neubauten")) shouldBe false
     }

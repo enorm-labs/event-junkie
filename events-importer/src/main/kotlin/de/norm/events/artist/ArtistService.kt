@@ -130,9 +130,10 @@ class ArtistService(
         val keepsDescription = request.description == existing.description
         val mapped = request.applyTo(existing.toDomain(), slug)
         val updated =
-            ArtistEntity.fromDomain(
-                (if (keepsDescription) mapped else mapped.withoutDescriptionProvenance()).copy(namePinned = existing.namePinned || pinsName)
-            )
+            ArtistEntity
+                .fromDomain(
+                    (if (keepsDescription) mapped else mapped.withoutDescriptionProvenance()).copy(namePinned = existing.namePinned || pinsName)
+                ).copy(descriptionAltRefusedHash = existing.descriptionAltRefusedHash.takeIf { keepsDescription })
         val saved = artistRepository.save(updated)
         logger.info { "Updated artist '${saved.name}' (id=${saved.id})" }
         if (slug != existing.slug) keepOldSlug(id, existing.slug, slug)
@@ -247,5 +248,6 @@ private fun Artist.withoutDescriptionProvenance(): Artist =
         descriptionAltLanguage = null,
         descriptionAltAttribution = null,
         descriptionAltLicenceId = null,
-        descriptionAltSourceUrl = null
+        descriptionAltSourceUrl = null,
+        descriptionAltOrigin = null
     )

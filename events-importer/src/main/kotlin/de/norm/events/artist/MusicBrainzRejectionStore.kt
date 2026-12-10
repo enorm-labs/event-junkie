@@ -83,6 +83,8 @@ class MusicBrainzRejectionStore(
                     description_alt_attribution = NULL,
                     description_alt_licence_id = NULL,
                     description_alt_source_url = NULL,
+                    description_alt_origin = NULL,
+                    description_alt_refused_hash = NULL,
                     image_url = CASE WHEN $FROM_COMMONS THEN NULL ELSE image_url END,
                     image_attribution = CASE WHEN $FROM_COMMONS THEN NULL ELSE image_attribution END,
                     image_licence_id = CASE WHEN $FROM_COMMONS THEN NULL ELSE image_licence_id END,

@@ -7,7 +7,7 @@ import { UNDERLINED_LINK_CLASS } from '@/lib/utils'
  * The credit for a licensed picture (#1275) or a licensed description (#1837).
  *
  * CC BY and CC BY-SA are usable only with the author named, the licence named and the original
- * linked, so this is part of the licence rather than a courtesy.
+ * linked, so this is part of the licence. `machine` indicates a translation as CC BY-SA asks (#1861).
  *
  * **A picture's credit sits beside `CachedImage`, not inside it.** That component renders a
  * `display: contents` <picture> with no box of its own, so a caption within it would have nothing
@@ -19,9 +19,15 @@ import { UNDERLINED_LINK_CLASS } from '@/lib/utils'
  * device has none. design.instructions.md §2 names it as the one gradient and the one raw colour.
  */
 withDefaults(
-  defineProps<{ credit: ImageCredit; kind: 'photo' | 'logo' | 'text'; overlay?: boolean }>(),
+  defineProps<{
+    credit: ImageCredit
+    kind: 'photo' | 'logo' | 'text'
+    overlay?: boolean
+    machine?: boolean
+  }>(),
   {
     overlay: false,
+    machine: false,
   },
 )
 
@@ -36,7 +42,13 @@ const { t } = useI18n()
         : 'text-meta text-muted-foreground'
     "
   >
-    {{ kind === 'text' ? t('common.textCredit.text') : t(`common.imageCredit.${kind}`) }}
+    {{
+      kind !== 'text'
+        ? t(`common.imageCredit.${kind}`)
+        : machine
+          ? t('common.textCredit.machine')
+          : t('common.textCredit.text')
+    }}
     <a :href="credit.sourceUrl" :class="UNDERLINED_LINK_CLASS" rel="noopener" target="_blank">
       {{ credit.attribution }}
     </a>

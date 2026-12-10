@@ -49,6 +49,13 @@ data class ArtistResponse(
     val descriptionAltLicenceId: String?,
     @Schema(description = "The page `descriptionAlt` was taken from", example = "https://de.wikipedia.org/wiki/Buffalo_Tom")
     val descriptionAltSourceUrl: String?,
+    @Schema(
+        description =
+            "Where `descriptionAlt` came from: `WIKIPEDIA` for the other wiki's own article, `MACHINE` for a translation. " +
+                "Null exactly when `descriptionAlt` is.",
+        example = "WIKIPEDIA"
+    )
+    val descriptionAltOrigin: String?,
     @Schema(description = "URL of the artist's photo or band logo", example = "https://example.com/adicts.jpg")
     val imageUrl: String?,
     @Schema(description = IMAGE_ATTRIBUTION_DESCRIPTION, example = IMAGE_ATTRIBUTION_EXAMPLE)
@@ -122,6 +129,7 @@ data class ArtistResponse(
                 descriptionAltAttribution = artist.descriptionAltAttribution,
                 descriptionAltLicenceId = artist.descriptionAltLicenceId,
                 descriptionAltSourceUrl = artist.descriptionAltSourceUrl,
+                descriptionAltOrigin = artist.descriptionAltOrigin,
                 imageUrl = artist.imageUrl,
                 imageAttribution = artist.imageAttribution,
                 imageLicenceId = artist.imageLicenceId,

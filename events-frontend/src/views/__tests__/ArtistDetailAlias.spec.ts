@@ -156,3 +156,43 @@ describe('the artist page links', () => {
     }
   })
 })
+
+describe('the artist lead', () => {
+  const lead = {
+    description: 'Testbild ist eine Band aus Berlin.',
+    descriptionLanguage: 'de',
+    descriptionAttribution: 'Wikipedia',
+    descriptionLicenceId: 'CC-BY-SA-4.0',
+    descriptionSourceUrl: 'https://de.wikipedia.org/wiki/Testbild',
+    descriptionAlt: 'Testbild is a band from Berlin.',
+    descriptionAltLanguage: 'en',
+    descriptionAltAttribution: 'Wikipedia',
+    descriptionAltLicenceId: 'CC-BY-SA-4.0',
+    descriptionAltSourceUrl: 'https://de.wikipedia.org/wiki/Testbild',
+  }
+
+  async function openWith(origin: string) {
+    Object.assign(SURVIVOR, lead, { descriptionAltOrigin: origin })
+    try {
+      return await open('/en/artists/testbild')
+    } finally {
+      ;[...Object.keys(lead), 'descriptionAltOrigin'].forEach((field) =>
+        Reflect.deleteProperty(SURVIVOR, field),
+      )
+    }
+  }
+
+  it('credits a machine-translated lead as a machine translation of the original (#1861)', async () => {
+    const page = await openWith('MACHINE')
+
+    expect(page.text()).toContain('Testbild is a band from Berlin.')
+    expect(page.text()).toMatch(/Machine translation of\s+Wikipedia/)
+  })
+
+  it("credits the other wiki's own lead as text", async () => {
+    const page = await openWith('WIKIPEDIA')
+
+    expect(page.text()).toMatch(/Text:\s+Wikipedia/)
+    expect(page.text()).not.toContain('Machine translation')
+  })
+})

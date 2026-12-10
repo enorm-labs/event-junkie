@@ -79,7 +79,8 @@
     "logo": "Logo:"
   },
   "textCredit": {
-    "text": "Text:"
+    "text": "Text:",
+    "machine": "Maschinelle Übersetzung von"
   },
   "share": {
     "share": "Teilen",

@@ -62,6 +62,20 @@ describe('CreditLine', () => {
     expect(hrefs(wrapper)).toEqual([lead.sourceUrl, lead.licenceUrl])
   })
 
+  it('credits a machine translation of a lead as one, linking the original (#1861)', () => {
+    const lead = {
+      attribution: 'Wikipedia',
+      sourceUrl: 'https://de.wikipedia.org/wiki/Giant_Rooks',
+      licenceLabel: 'CC BY-SA 4.0',
+      licenceUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
+    }
+    const wrapper = mount(CreditLine, { props: { credit: lead, kind: 'text', machine: true } })
+
+    expect(wrapper.text()).toMatch(/^Machine translation of\s+Wikipedia/)
+    expect(wrapper.text()).not.toContain('Text:')
+    expect(hrefs(wrapper)).toEqual([lead.sourceUrl, lead.licenceUrl])
+  })
+
   it('still names a licence that has no deed to link', () => {
     const wrapper = mount(CreditLine, {
       props: {

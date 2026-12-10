@@ -82,7 +82,12 @@ const descriptionCredit = computed(() =>
     </template>
 
     <template #description-credit>
-      <CreditLine v-if="descriptionCredit" :credit="descriptionCredit" kind="text" />
+      <CreditLine
+        v-if="descriptionCredit"
+        :credit="descriptionCredit"
+        kind="text"
+        :machine="description?.machine"
+      />
     </template>
   </BaseDetailView>
 </template>

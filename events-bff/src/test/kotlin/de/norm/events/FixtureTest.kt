@@ -365,7 +365,8 @@ class FixtureTest : BaseControllerTest() {
                 "artist.image_url" to IMAGES,
                 "artist.image_attribution" to IMAGES,
                 "artist.image_licence_id" to IMAGES,
-                "artist.image_source_url" to IMAGES
+                "artist.image_source_url" to IMAGES,
+                "artist.description_alt_refused_hash" to "the importer's own marker for a refused translation; the BFF never reads it"
             )
 
         // V020 requires the attribution triple beside any image_url, and an image nobody serves would
