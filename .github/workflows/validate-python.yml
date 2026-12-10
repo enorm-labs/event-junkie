@@ -23,8 +23,10 @@ on:
       - 'events-frontend/Dockerfile'
       # test_festival_match.py reads the saved programme page.
       - 'scripts/festival-match-fixture.html'
-      # test_apply_alerts.py runs apply.sh, which sources o2-forward.sh.
+      # Each test_apply_*.py runs its apply.sh, which sources o2-forward.sh.
       - 'deploy/alerts/apply.sh'
+      - 'deploy/dashboards/apply.sh'
+      - 'deploy/streams/apply.sh'
       - 'scripts/o2-forward.sh'
       - 'events-importer/src/test/resources/scraper/**'
       - 'events-*/src/**.kt'
@@ -45,8 +47,10 @@ on:
       - 'events-frontend/Dockerfile'
       # test_festival_match.py reads the saved programme page.
       - 'scripts/festival-match-fixture.html'
-      # test_apply_alerts.py runs apply.sh, which sources o2-forward.sh.
+      # Each test_apply_*.py runs its apply.sh, which sources o2-forward.sh.
       - 'deploy/alerts/apply.sh'
+      - 'deploy/dashboards/apply.sh'
+      - 'deploy/streams/apply.sh'
       - 'scripts/o2-forward.sh'
       - 'events-importer/src/test/resources/scraper/**'
       - 'events-*/src/**.kt'
@@ -92,6 +96,11 @@ jobs:
 
       - name: The dashboard linter rejects what it claims to
         run: python3 deploy/dashboards/test_lint_dashboard.py
+
+      - name: The dashboards and streams apply reach the forward of their --env
+        run: |
+          python3 deploy/dashboards/test_apply_dashboards.py
+          python3 deploy/streams/test_apply_streams.py
 
       - name: The licence review derives the ADR-027 translation licence
         run: python3 scripts/test_apply_licence_review.py

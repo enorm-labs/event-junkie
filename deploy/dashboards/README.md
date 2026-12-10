@@ -17,7 +17,7 @@ until now nothing read it. A probe failing repeatedly appears there as `Unhealth
 ./apply.sh --check                  # run every panel's query against live data, change nothing
 ./apply.sh --diff                   # compare the cluster's copies to these files, change nothing
 ./apply.sh is-it-healthy.json       # just one of them, for iterating
-EJ_NODE=ops@10.10.0.1 ./apply.sh    # any of the above, against production
+./apply.sh --env production         # any of the above, against production
 
 python3 lint_dashboard.py is-it-healthy.json    # can OpenObserve draw this? offline, no cluster
 python3 test_lint_dashboard.py                  # the linter's own checks; validate-python.yml runs it too
@@ -30,10 +30,14 @@ somewhere to hide.
 **`lint_dashboard.py` runs on every `apply.sh` invocation, before anything touches the network** —
 there is no way to reach a cluster without it, including `--check` and `--diff`.
 
-**`EJ_NODE` selects the cluster and defaults to staging.** Both environments run an OpenObserve since
+**`--env` selects the cluster and defaults to staging.** Both environments run an OpenObserve since
 [#880](https://github.com/enorm-labs/event-junkie/issues/880), and these are files applied to each — nothing reconciles them, so the two can differ.
-Forget the variable on a production run and the command succeeds, reports what it pushed, and writes to staging again. Each run prints the cluster it
-resolved before it does anything.
+Forget the flag on a production run and the command succeeds, reports what it pushed, and writes to staging again. Each run prints the cluster it
+resolved, `cluster: event-junkie-<env> (http://127.0.0.1:<port>)`, before it reads the credential.
+
+**It reaches OpenObserve through the forward `scripts/ej.sh up` holds**, as `../alerts/apply.sh` does: 5080 for staging, 25080 for production. When nothing
+answers there, it starts its own forward through the context `event-junkie-<env>` and stops it on exit (`scripts/o2-forward.sh`). The Python helpers run
+on your machine and no mode opens SSH, so an agent can run all three (#6288). A set `EJ_NODE` makes it refuse, with a line that names `--env`.
 
 **`--check` validates this file, `--diff` validates the deployment, and `lint_dashboard.py` validates that OpenObserve can draw either.** The first two read
 alike and the third answers a question neither asks — see below. The first `--diff` run found the cluster serving **9 panels against this file's 12** — "Sources that have never succeeded" ([#618](https://github.com/enorm-labs/event-junkie/issues/618)) and both OpenObserve ingest panels
@@ -41,13 +45,8 @@ alike and the third answers a question neither asks — see below. The first `--
 checks are the ones in the file. See [#702](https://github.com/enorm-labs/event-junkie/issues/702) and `../alerts/README.md`, where the same gap cost 17 false
 alert firings.
 
-Then, because OpenObserve is deliberately not routed through the ingress:
-
-```sh
-kubectl --context event-junkie-staging -n observability \
-  port-forward svc/openobserve-openobserve-standalone 5080:5080
-# http://localhost:5080/web/dashboards
-```
+Then, because OpenObserve is deliberately not routed through the ingress, open them through the forward: `scripts/ej.sh up staging`, then
+<http://localhost:5080/web/dashboards> (25080 for production).
 
 ## Neither JSON file is edited by hand
 

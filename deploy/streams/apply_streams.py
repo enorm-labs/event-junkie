@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Set, or check, each stream's settings from streams.json.
 
-Runs on the k3s node, because OpenObserve has no ingress route; apply.sh ships this and invokes it.
+apply.sh runs this against the forward `scripts/o2-forward.sh` reaches, because OpenObserve has no ingress route.
 
-    python3 apply_streams.py "$AUTH" "$SVC" default /tmp/ej-streams.json apply|check
+    python3 apply_streams.py "$AUTH" http://127.0.0.1:5080 default streams.json apply|check
 """
 
 import argparse
@@ -36,13 +36,13 @@ def current(auth, base, name, kind):
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("auth")
-    parser.add_argument("svc")
+    parser.add_argument("base", help="the OpenObserve URL, e.g. http://127.0.0.1:5080")
     parser.add_argument("org")
     parser.add_argument("path")
     parser.add_argument("mode", choices=["apply", "check"])
     args = parser.parse_args()
 
-    base = "http://%s:5080/api/%s/streams" % (args.svc, args.org)
+    base = "%s/api/%s/streams" % (args.base.rstrip("/"), args.org)
     with open(args.path) as f:
         wanted = json.load(f)
 

@@ -7,14 +7,18 @@
 # what pushes it. Re-running replaces rather than duplicates — see import_dashboard.py for why that
 # is matched on title.
 #
-# It reaches the cluster over the WireGuard tunnel via the node, like the rest of
-# docs/ops/CLUSTER_ACCESS.md. There is no ingress route to OpenObserve, deliberately.
+# It reaches OpenObserve through the forward `scripts/ej.sh up` holds (5080 staging, 25080 production),
+# or starts one through the kube context when none answers (`scripts/o2-forward.sh`). There is no
+# ingress route to OpenObserve, deliberately. The Python helpers run here, against that port, and no
+# mode opens SSH (#6288), as ../alerts/apply.sh.
 #
-#   ./apply.sh                       # import every *.json here, on staging
-#   ./apply.sh --check               # validate every panel query returns data, change nothing
-#   ./apply.sh --diff                # compare the cluster's copies to these files, change nothing
-#   ./apply.sh other.json            # just one of them, for iterating
-#   EJ_NODE=ops@10.10.0.1 ./apply.sh # any of the above, against production
+# Usage:
+#   ./apply.sh [--env staging|production]               # import every *.json here
+#   ./apply.sh [--env staging|production] --check       # validate every panel query returns data, change nothing
+#   ./apply.sh [--env staging|production] --diff        # compare the cluster's copies to these files, change nothing
+#   ./apply.sh [--env staging|production] other.json    # just one of them, for iterating
+#
+# `--env` defaults to staging.
 #
 # Three checks, three questions, and no two of them substitute for each other. `--check` asks
 # whether the panels in THIS FILE would return data, `--diff` asks whether the cluster is running
@@ -22,46 +26,59 @@
 # OpenObserve can DRAW what the other two are validating. The alerts directory grew the first pair
 # for the same reason; see ../alerts/diff_alerts.py and #702. The third is #969, where every query
 # returned data and five panels still rendered nothing.
-#
-# The real work happens in Python files that are copied to the node and run there. That is
-# deliberate: an earlier version inlined it as a remote shell script and the nested quoting was
-# three levels deep and unreadable.
 set -euo pipefail
 
-readonly NODE="${EJ_NODE:-ops@10.10.1.1}"
-readonly SSH_KEY="${EJ_SSH_KEY:-$HOME/.ssh/id_ed25519_hetzner}"
-readonly ORG="${EJ_O2_ORG:-default}"
-
-# **Which cluster this writes to is `EJ_NODE` and nothing else** (#880). Both environments run an
-# OpenObserve now, this dashboard is one file imported into each, and the default is staging — so a
-# production run that forgets the variable succeeds against staging and says nothing. The context is
-# derived here only to print an accurate hint at the end; the tunnel address is what selects.
-case "$NODE" in
-    *10.10.0.1*) readonly CONTEXT="event-junkie-production" ;;
-    *) readonly CONTEXT="event-junkie-staging" ;;
+case "${1:-}" in
+    -h | --help)
+        awk '/^# Usage:/ { p = 1 } p && !/^#./ { exit } p { sub(/^# ?/, ""); print }' "$0"
+        exit 0
+        ;;
 esac
 
-cd "$(dirname "$0")"
+# `EJ_NODE` selected the cluster before #6288. Both environments run an OpenObserve and the default
+# is staging, so a caller that still sets it may mean production: refuse rather than write to the
+# wrong cluster (#880).
+if [ -n "${EJ_NODE:-}" ]; then
+    echo "apply.sh: EJ_NODE no longer selects the cluster; unset it and pass --env staging or --env production" >&2
+    exit 2
+fi
 
+readonly ORG="${EJ_O2_ORG:-default}"
+
+environment=staging
 check_only=false
 diff_only=false
 named=""
-for arg in "$@"; do
-    case "$arg" in
+while [ $# -gt 0 ]; do
+    case "$1" in
         --check) check_only=true ;;
         --diff) diff_only=true ;;
-        *.json) named="$arg" ;;
+        --env)
+            environment="${2:-}"
+            shift
+            ;;
+        --env=*) environment="${1#--env=}" ;;
+        *.json) named="$1" ;;
         *)
-            echo "unknown argument: $arg" >&2
+            echo "unknown argument: $1" >&2
             exit 2
             ;;
     esac
+    shift
 done
 
 if $check_only && $diff_only; then
     echo "--check and --diff answer different questions; run them one at a time" >&2
     exit 2
 fi
+
+cd "$(dirname "$0")"
+# shellcheck source=scripts/o2-forward.sh
+source ../../scripts/o2-forward.sh
+o2_port "$environment" >/dev/null || {
+    echo "apply.sh: --env takes staging or production, got '$environment'" >&2
+    exit 2
+}
 
 # **Every dashboard in this directory, unless one is named.** With a second dashboard the file that
 # is not named is the one that drifts, which is the failure `--diff` exists to catch reintroduced by
@@ -90,50 +107,40 @@ for file in "${files[@]}"; do
     python3 lint_dashboard.py "$file" || exit $?
 done
 
-ssh_node() { ssh -o ConnectTimeout=10 -o BatchMode=yes -i "$SSH_KEY" "$NODE" "$@"; }
+trap 'o2_forward_stop' EXIT
+o2_forward "$environment"
+echo "cluster: $O2_CONTEXT ($O2_BASE)"
 
 # The header lives in the flux-system copy of openobserve-credentials, NOT the observability one,
 # which holds only the four keys the chart itself reads. Reaching for the observability copy
-# produces a flat 401 that reads like a wrong password.
-run_on_node() {
-    ssh_node "
-        AUTH=\$(sudo k3s kubectl -n flux-system get secret openobserve-credentials -o jsonpath='{.data.O2_BASIC_AUTH_HEADER}' | base64 -d)
-        SVC=\$(sudo k3s kubectl -n observability get svc openobserve-openobserve-standalone -o jsonpath='{.spec.clusterIP}')
-        python3 $1
-    "
-}
-
-echo "cluster: $CONTEXT ($NODE)"
-
-if $diff_only; then
-    helper=diff_dashboard.py
-elif $check_only; then
-    helper=check_panels.py
-else
-    helper=import_dashboard.py
+# produces a flat 401 that reads like a wrong password. Read into a variable, never printed or written.
+AUTH="$(kubectl --context "$O2_CONTEXT" -n flux-system get secret openobserve-credentials \
+    -o jsonpath='{.data.O2_BASIC_AUTH_HEADER}' | base64 -d)" || AUTH=""
+if [ -z "$AUTH" ]; then
+    echo "apply.sh: could not read flux-system/openobserve-credentials through $O2_CONTEXT" >&2
+    exit 1
 fi
-ssh_node 'cat > /tmp/ej-helper.py' <"$helper"
 
 status=0
 for file in "${files[@]}"; do
     echo
     echo "dashboard: $(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["title"])' "$file")  (from $file)"
-    ssh_node 'cat > /tmp/ej-dashboard.json' <"$file"
-    if $check_only; then
+    if $diff_only; then
+        python3 diff_dashboard.py "$AUTH" "$O2_BASE" "$ORG" "$file" || status=1
+    elif $check_only; then
         # check_panels.py takes no org: it queries Prometheus endpoints, which are org-scoped in the
         # URL the script builds for itself.
-        run_on_node "/tmp/ej-helper.py \"\$AUTH\" \"\$SVC\" /tmp/ej-dashboard.json" || status=1
+        python3 check_panels.py "$AUTH" "$O2_BASE" "$file" || status=1
     else
-        run_on_node "/tmp/ej-helper.py \"\$AUTH\" \"\$SVC\" '$ORG' /tmp/ej-dashboard.json" || status=1
+        python3 import_dashboard.py "$AUTH" "$O2_BASE" "$ORG" "$file" || status=1
     fi
 done
 
 if ! $check_only && ! $diff_only; then
     cat <<EOF
 
-Open them — OpenObserve is not routed through the ingress, so port-forward:
-  kubectl --context $CONTEXT -n observability port-forward svc/openobserve-openobserve-standalone 5080:5080
-  http://localhost:5080/web/dashboards
+With \`scripts/ej.sh up $environment\` running:
+  $O2_BASE/web/dashboards
 EOF
 fi
 

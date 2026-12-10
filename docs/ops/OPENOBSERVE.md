@@ -270,14 +270,14 @@ pods. A `sum` counts each account once per replica.
 
 ```sh
 cd deploy/dashboards
-./apply.sh                                  # import (or replace) is-it-healthy.json, on staging
+./apply.sh                                  # import (or replace) every dashboard, on staging
 ./apply.sh --check                          # run every panel query against live data, change nothing
-EJ_NODE=ops@10.10.0.1 ./apply.sh            # the same, against production
+./apply.sh --diff                           # compare the cluster's dashboards to the files
+./apply.sh --env production                 # the same, against production
 ```
 
-**`EJ_NODE` is what selects the cluster, and it defaults to staging.** The dashboards and the streams scripts reach the API over the node's SSH tunnel
-rather than through an ingress, because nothing routes OpenObserve. Forget the variable and the command pushes staging's copy to staging again, with no sign that you meant
-production.
+**`--env` selects the cluster, and it defaults to staging.** The dashboards, streams and alerts scripts reach the API the same way, described under the
+alert rules below. Forget the flag and the command pushes to staging again, with no sign that you meant production.
 
 `is-it-healthy.json` is **generated** by `gen_dashboard.py` — edit the generator, never the JSON. The README there records the PromQL limitations that cost the
 most time. `time()` is frozen at the window start, `sort_desc` is unimplemented, and `or vector(0)` does not backfill a missing series.
@@ -292,7 +292,7 @@ most time. `time()` is frozen at the window start, `sort_desc` is unimplemented,
 cd deploy/streams
 ./apply.sh                                  # set every stream in streams.json, on staging
 ./apply.sh --check                          # compare the cluster's settings to streams.json, change nothing
-EJ_NODE=ops@10.10.0.1 ./apply.sh            # the same, against production
+./apply.sh --env production                 # the same, against production
 ```
 
 **One stream has a retention of its own: `smoke_test`, 60 days** (#2393). The agent collector sends the smoke hook's rows there on both clusters
@@ -314,7 +314,7 @@ cd deploy/alerts
 ./apply.sh --env production                 # the same, against production
 ```
 
-**`--env` selects the cluster, and it defaults to staging.** The alerts script reaches the API through the forward of `scripts/ej.sh up`: 5080 for staging,
+**`--env` selects the cluster, and it defaults to staging.** Each of the three scripts reaches the API through the forward of `scripts/ej.sh up`: 5080 for staging,
 25080 for production. If no forward answers, it starts one through the kube context and stops it on exit. It reads the root header through the same
 context and does not print it. It opens no SSH, so an agent can run it. A set `EJ_NODE` makes it stop with a message that names `--env`.
 

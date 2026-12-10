@@ -730,7 +730,7 @@ The list stays as the explanation of each step:
    so the ruleset stays on.
 9. When every HelmRelease is ready, run `scripts/o2-ingestion-token.sh <env>`. OpenObserve generates the collectors' token, so it can exist only now.
    Until then the collectors stay in `CreateContainerConfigError`.
-10. Push the dashboards with `EJ_NODE` and the alerts with `--env`, as below.
+10. Push the dashboards and the alerts with `--env`, as below.
 
 **Do not define a `k()` helper where `k` is an alias.** zsh expands the alias first. The function then gets the wrong name.
 
@@ -1221,10 +1221,9 @@ cd deploy/dashboards && ./apply.sh --diff                  # and prove the push 
 cd deploy/alerts     && ./apply.sh --diff
 ```
 
-**Both scripts default to staging, so a production rebuild needs a flag on each of the four.** The dashboards script needs `EJ_NODE=ops@10.10.0.1` in
-front of it. The alerts script needs `--env production` after it, and it refuses a set `EJ_NODE`. Without the flag every command succeeds, reports that
-the push landed, and writes to the cluster you were not rebuilding. The alerts script reaches OpenObserve through the kube context, so the context
-`event-junkie-<env>` must reach the new cluster first.
+**Both scripts default to staging, so a production rebuild needs `--env production` on each of the four.** Both refuse a set `EJ_NODE`. Without the
+flag every command succeeds, reports that the push landed, and writes to the cluster you were not rebuilding. Both reach OpenObserve through the kube
+context, so the context `event-junkie-<env>` must reach the new cluster first.
 
 **On a new OpenObserve, the alerts `apply.sh` skips some rules and exits 3.** `rebuild-node.sh` continues on that exit code. A rule cannot be created before its stream has a first point. On
 production that was `importer_translations_total`, which appears with the first translation. The script lists the skipped rules. Run it again after
