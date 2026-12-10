@@ -67,8 +67,16 @@ jobs:
             const changeTriggered = context.eventName === 'push';
             const sha = context.sha.slice(0, 7);
 
+            // Which drill the change invalidates: `offsite.sh` is the copy at Scaleway (§9), the other two
+            // are the Hetzner bucket (§4/§5). A push payload without file lists asks for both.
+            const changed = (context.payload.commits ?? []).flatMap((c) => [...(c.added ?? []), ...(c.modified ?? []), ...(c.removed ?? [])]);
+            const touched = (name) => changed.some((path) => path.endsWith(`/cloud-init/${name}`));
+            const known = changed.length > 0;
+            const askBucket = !changeTriggered || !known || touched('backups.sh') || touched('postgres.sh');
+            const askOffsite = !changeTriggered || !known || touched('offsite.sh');
+
             const title = changeTriggered
-              ? `Restore drill — after a backup/postgres script change (${sha})`
+              ? `Restore drill — after a backup script change (${sha})`
               : `Restore drill — ${year} Q${quarter}`;
 
             // Idempotency through listing, deliberately **not** search: the search index is eventually consistent,
@@ -102,13 +110,8 @@ jobs:
             // Absolute URLs: a relative link in an issue body resolves against the rendered page.
             const blob = `https://github.com/${owner}/${repo}/blob/main`;
 
-            const body = [
-              `> Opened automatically by [\`restore-drill-reminder.yml\`](${blob}/.github/workflows/restore-drill-reminder.yml) ` +
-                '([#519](https://github.com/enorm-labs/event-junkie/issues/519)). A backup nobody has restored is a belief about a backup.',
-              '',
-              why,
-              '',
-              '## Run it',
+            const bucketRun = [
+              '## Run it: the Hetzner bucket',
               '',
               `The procedure is [\`docs/ops/RESTORE_RUNBOOK.md\`](${blob}/docs/ops/RESTORE_RUNBOOK.md) §4 and §5 — full replay, then ` +
                 'point-in-time recovery past a destructive statement. It restores into a **scratch cluster on port 5433** and never into live `PGDATA`.',
@@ -130,12 +133,40 @@ jobs:
               '',
               '**Database size at the time of the run:**',
               '',
+            ];
+            const offsiteRun = [
+              '## Run it: the copy at Scaleway',
+              '',
+              `[\`docs/ops/RESTORE_RUNBOOK.md\`](${blob}/docs/ops/RESTORE_RUNBOOK.md) §9 restores production's encrypted copy on the **staging** ` +
+                'node, from Scaleway alone. ' +
+                `Run [\`scripts/offsite-drill.sh\`](${blob}/scripts/offsite-drill.sh) on your Mac, in a terminal of your own: it asks for the crypt ` +
+                'lines from the password manager, uses a Scaleway key that expires after a day, and cleans up after itself. Copy its table over ' +
+                'the off-provider copy\'s table in `BACKUPS.md` §9.',
+              '',
+            ];
+            const done = [
               '## Done when',
               '',
-              '- [ ] §4 passed — a full replay from the bucket alone, including a row written **after** the base backup was taken',
-              '- [ ] §5 passed — PITR recovered something dropped after the backup, and the live database is unchanged',
-              '- [ ] The table above is filled in and copied over `BACKUPS.md` §9, with the new database size',
+              ...(askBucket
+                ? [
+                    '- [ ] §4 passed — a full replay from the bucket alone, including a row written **after** the base backup was taken',
+                    '- [ ] §5 passed — PITR recovered something dropped after the backup, and the live database is unchanged',
+                    '- [ ] The table above is filled in and copied over `BACKUPS.md` §9, with the new database size',
+                  ]
+                : []),
+              ...(askOffsite ? ['- [ ] §9 passed — `scripts/offsite-drill.sh` restored the copy, and its table is copied over `BACKUPS.md` §9'] : []),
               '- [ ] Anything the runbook got wrong is fixed in the runbook, in the same pass',
+            ];
+
+            const body = [
+              `> Opened automatically by [\`restore-drill-reminder.yml\`](${blob}/.github/workflows/restore-drill-reminder.yml) ` +
+                '([#519](https://github.com/enorm-labs/event-junkie/issues/519)). A backup nobody has restored is a belief about a backup.',
+              '',
+              why,
+              '',
+              ...(askBucket ? bucketRun : []),
+              ...(askOffsite ? offsiteRun : []),
+              ...done,
             ].join('\n');
 
             const { data: issue } = await github.rest.issues.create({

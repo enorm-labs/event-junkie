@@ -116,7 +116,7 @@ port = 5433
 listen_addresses = 'localhost'
 unix_socket_directories = '/tmp'
 archive_mode = off
-restore_command = '/usr/local/bin/walg fetch %f %p'
+restore_command = '${DRILL_RESTORE_COMMAND:-/usr/local/bin/walg fetch %f %p}'
 CONF
 
 if [[ -n "$TARGET" ]]; then
@@ -313,6 +313,10 @@ The last one is the most valuable. The first real run of this procedure found th
 
 ## 9. Restoring from the off-provider copy
 
+**For a drill, run `scripts/offsite-drill.sh` on your Mac, in a terminal of your own.** It restores the copy on the staging node, never on production. It
+creates a Scaleway key that expires after a day and asks for the crypt lines. Then it runs `restore-drill.sh --offsite` on staging and deletes the key, the
+download, rclone and the scratch cluster again. The steps below are the same restore by hand, for an incident.
+
 For when Hetzner is out of reach, or its backups are gone. The copy at Scaleway is production's only (BACKUPS.md §3a). It is as fresh as the last nightly
 run, so a restore from it loses up to a day. **It needs the crypt password and salt from the password manager. Without them the copy cannot be read, by
 anyone.**
@@ -353,7 +357,7 @@ sudo -u postgres env WALG_FILE_PREFIX=/srv/offsite/production wal-g backup-list
 sudo -u postgres env WALG_FILE_PREFIX=/srv/offsite/production wal-g backup-fetch /var/lib/postgresql/drill LATEST
 ```
 
-In §4.2 the `restore_command` becomes `WALG_FILE_PREFIX=/srv/offsite/production wal-g wal-fetch %f %p`. §5's point-in-time recovery works the same, within
+In §4.2 the `restore_command` becomes `WALG_FILE_PREFIX=/srv/offsite/production wal-g wal-fetch %f %p`. Pass it as `DRILL_RESTORE_COMMAND` to `drill-start.sh`. §5's point-in-time recovery works the same, within
 the copy's window.
 
 ---
