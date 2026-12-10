@@ -15,6 +15,7 @@ and confidently.
 | **Postflex** — the imprint address                                | €3.33             | **€39.90**  | Contracted        |
 | healthchecks.io                                                   | €0.00 (free tier) | €0.00       | Free tier         |
 | Scaleway TEM — transactional mail                                 | €0.00 (free tier) | €0.00       | Free tier         |
+| Scaleway Object Storage — the off-provider backup copy (ADR-062)  | ~€0.05            | ~€0.60      | Price list        |
 | Hetzner Object Storage                                            | _to confirm_      |             | —                 |
 | Domains (`event-junkie.de`, `event-junkie.com`, `eventjunkie.de`) | €1.16             | **€13.95**  | Contracted        |
 | **Known total**                                                   | **€40.36**        | **€484.32** |                   |
@@ -74,6 +75,10 @@ quietly promote them to "measured".
 
 **Transactional mail is billed per mail, by Scaleway** ([ADR-054](../adr/ADR-054_TRANSACTIONAL_MAIL_THROUGH_SCALEWAY_TEM.md)). The first 300 mails a month
 are free. From 2027-01-01, each further 1,000 mails cost €0.40 net, up from €0.25. `scripts/tem-quota.sh` prints the month's count against both limits.
+
+**The backup copy is billed per stored GB, by Scaleway** ([ADR-062](../adr/ADR-062_AN_ENCRYPTED_COPY_OF_THE_BACKUPS_LIVES_AT_SCALEWAY.md)). Standard
+Multi-AZ in `fr-par` costs €0.01606 net per GB and month. Requests and uploads are free, and the first 75 GB of downloads a month are free. The copy holds
+about 34 days of backups, so it is a little larger than the Hetzner backups: 2.5 GB on 2026-12-10. The row says _Price list_ until an invoice confirms it.
 
 **Take the Object Storage number off an invoice rather than a price list.** It is not guessed here, on purpose. A costs page whose figures were plausible-but-invented is worse
 than one with a gap, because nobody knows which rows to trust.
