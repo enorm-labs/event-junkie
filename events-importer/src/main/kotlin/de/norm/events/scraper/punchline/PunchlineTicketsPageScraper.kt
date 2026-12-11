@@ -24,7 +24,7 @@ import java.time.Instant
  * flight payload carries the whole date list as `formattedShowDates`: per date an ISO instant, the
  * show's name, its acts (`artistNames`), its text, a note that can name the doors (`Einlass: 19:00
  * Uhr`) and the show page. No format is given, so a show or act that names a band, an orchestra
- * or an unplugged set is a concert and the rest is comedy.
+ * or an unplugged set is a concert, a show that names a podcast is a reading (EVENT_SCOPE.md §2, event 17575), and the rest is comedy.
  *
  * A show's later dates refer to its first date's show-page link instead of repeating it
  * (`"$1f:props:formattedShowDates:0:linkDetailpage"`); the reference is resolved by its index.
@@ -58,7 +58,12 @@ class PunchlineTicketsPageScraper {
             title = show,
             subtitle = acts,
             description = date.flightStringOrNull("showDescription"),
-            eventType = if (MUSIC.containsMatchIn("$show ${acts.orEmpty()}")) EventType.CONCERT.name else EventType.COMEDY.name,
+            eventType =
+                when {
+                    MUSIC.containsMatchIn("$show ${acts.orEmpty()}") -> EventType.CONCERT.name
+                    PODCAST.containsMatchIn(show) -> EventType.READING.name
+                    else -> EventType.COMEDY.name
+                },
             eventDate = start.toLocalDate(),
             doorsTime = labelledClock(date.flightStringOrNull("description"), DOORS_LABELS),
             startTime = start.toLocalTime(),
@@ -94,5 +99,8 @@ class PunchlineTicketsPageScraper {
 
         /** The words that mark one of the concerts the club books between its comedy dates. */
         val MUSIC = Regex("""\b(?:unplugged|band|orchestra|orchester|konzert|concert)\b""", RegexOption.IGNORE_CASE)
+
+        /** A live podcast recording: `POLITIK MIT ANNE WILL PODCAST LIVE 2027`. */
+        val PODCAST = Regex("""(?<!\p{L})podcast(?!\p{L})""", RegexOption.IGNORE_CASE)
     }
 }

@@ -393,6 +393,21 @@ class SupamollyOverviewPageScraperTest {
         }
 
         @Test
+        fun `keeps an evening's name in the title only, and bills the acts after it`() {
+            // Event 17594.
+            val event = billing("Klavier Punk Abend", "Leonore Lilia", "The B-Sides Gang", "Niki Smirnoff")
+
+            event.title shouldBe "Klavier Punk Abend, Leonore Lilia, The B-Sides Gang, Niki Smirnoff"
+            event.eventType shouldBe "CONCERT"
+            event.artists shouldContainExactly
+                listOf(
+                    ScrapedArtist("Leonore Lilia", ArtistRole.HEADLINER),
+                    ScrapedArtist("The B-Sides Gang", ArtistRole.SUPPORT),
+                    ScrapedArtist("Niki Smirnoff", ArtistRole.SUPPORT)
+                )
+        }
+
+        @Test
         fun `recognises a hyphenated soli party and a DJ list without a comma`() {
             billing("Soli-Party für den Kiezladen", "DJ's Anna & Bo").artists shouldContainExactly
                 listOf(ScrapedArtist("Anna", ArtistRole.DJ), ScrapedArtist("Bo", ArtistRole.DJ))

@@ -91,21 +91,23 @@ class RitterButzkeDetailPageScraperTest {
             listOf(ScrapedArtist("LEXY & K-PAUL", ArtistRole.LIVE), ScrapedArtist("MATCHY", ArtistRole.DJ))
     }
 
-    // 211126-AlanFitzpatrick billed the floor's takeover.
+    // 211126-AlanFitzpatrick billed the floor's takeover, and event 17607 the floor `SECOND FLOOR BY DISCOFORBREAKFAST`.
     @Test
-    fun `drops a floor takeover from the performers and from the rendered rows`() {
+    fun `drops a floor credit from the performers and from the rendered rows`() {
         val sourceUrl = "https://club.ritterbutzke.com/event/211126-AlanFitzpatrick"
-        val jsonLd =
-            """
-            <script type="application/ld+json">[{"@type": "MusicEvent", "name": "Night", "performer":
-            [{"@type": "MusicGroup", "name": "Solvane"}, {"@type": "MusicGroup", "name": "Huettenbar Takeover"}]}]</script>
-            """.trimIndent()
-        val rows =
-            """<h1>Night</h1><div><p>Line Up:</p><div style="padding-left: 1rem">Solvane</div>
-            <div style="padding-left: 1rem">Huettenbar Takeover</div></div>"""
-        listOf(jsonLd, "").forEach { head ->
-            val document = Jsoup.parse("<html><head>$head</head><body>$rows</body></html>", sourceUrl)
-            scraper.scrape(document, sourceUrl)!!.artists.map { it.name } shouldBe listOf("Solvane")
+        for (floor in listOf("Huettenbar Takeover", "SECOND FLOOR BY DISCOFORBREAKFAST")) {
+            val jsonLd =
+                """
+                <script type="application/ld+json">[{"@type": "MusicEvent", "name": "Night", "performer":
+                [{"@type": "MusicGroup", "name": "Solvane"}, {"@type": "MusicGroup", "name": "$floor"}]}]</script>
+                """.trimIndent()
+            val rows =
+                """<h1>Night</h1><div><p>Line Up:</p><div style="padding-left: 1rem">Solvane</div>
+                <div style="padding-left: 1rem">$floor</div></div>"""
+            listOf(jsonLd, "").forEach { head ->
+                val document = Jsoup.parse("<html><head>$head</head><body>$rows</body></html>", sourceUrl)
+                scraper.scrape(document, sourceUrl)!!.artists.map { it.name } shouldBe listOf("Solvane")
+            }
         }
     }
 

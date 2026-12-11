@@ -146,7 +146,7 @@ class RitterButzkeDetailPageScraper(
     private fun parseLineup(document: Document): List<ScrapedArtist> =
         lineupRows(document)
             .distinct()
-            .filterNot { FLOOR_TAKEOVER.containsMatchIn(it) }
+            .filterNot { FLOOR_CREDIT.containsMatchIn(it) }
             .flatMap { row -> parseActSlot(row, SlotJoins.NONE) { it } }
 
     private fun lineupRows(document: Document): List<String> {
@@ -170,7 +170,7 @@ class RitterButzkeDetailPageScraper(
             .orEmpty()
             .mapNotNull { it.schemaName() }
             .distinct()
-            .filterNot { isNonArtistName(it) || FLOOR_TAKEOVER.containsMatchIn(it) }
+            .filterNot { isNonArtistName(it) || FLOOR_CREDIT.containsMatchIn(it) }
             .map { name -> ScrapedArtist(name = name, role = if (rows.any { isLiveRowOf(name, it) }) ArtistRole.LIVE else ArtistRole.DJ) }
     }
 
@@ -222,8 +222,8 @@ private val START_TIME_PATTERN = Regex("""ab\s+(\d{1,2}:\d{2})""", RegexOption.I
  */
 private const val LINEUP_ROW_SELECTOR = "div[style*=padding-left]"
 
-/** A floor's takeover, which heads the DJs it brings: `Huettenbar Takeover`. */
-private val FLOOR_TAKEOVER = Regex("""\stakeover$""", RegexOption.IGNORE_CASE)
+/** A floor's credit, which heads the DJs it brings: `Huettenbar Takeover`, `SECOND FLOOR BY DISCOFORBREAKFAST` (event 17607). */
+private val FLOOR_CREDIT = Regex("""\stakeover$|^(?:\S+\s+)?floor\s+by\s""", RegexOption.IGNORE_CASE)
 
 /** The label introducing the DJ roster. */
 private val LINEUP_LABEL = Regex("""^\s*$LINE_UP_WORD\s*:""", RegexOption.IGNORE_CASE)

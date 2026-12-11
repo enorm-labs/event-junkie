@@ -80,6 +80,15 @@ class SpeichesOverviewPageScraperTest {
     }
 
     @Test
+    fun `cuts a leading mit off the title and the act`() {
+        // Event 17578.
+        val row = concertRow("mit Roman J Koschuth")
+
+        row.title shouldBe "Roman J Koschuth"
+        row.artists.map { it.name } shouldContainExactly listOf("Roman J Koschuth")
+    }
+
+    @Test
     fun `a Lesung label makes a Konzert row a reading that bills its authors`() {
         // Event 12519.
         val reading = concertRow("Lesung: Martin Puttke, Bastienne Voss - Vater und Tochter lesen aus ihren Debüts -Vier Irre - auf verschlungenen Wegen-")
