@@ -1,5 +1,6 @@
 package de.norm.events.counter
 
+import de.norm.events.EVENTS_SCHEMA
 import de.norm.events.common.BERLIN
 import de.norm.events.common.required
 import io.github.oshai.kotlinlogging.KotlinLogging
@@ -39,6 +40,26 @@ data class DailyCountResponse(
     val kind: String,
     @Schema(description = "How often, by visitors in a browser.", example = "7")
     val count: Long
+)
+
+@Schema(description = "The views and outbound clicks of one event, summed over a window of days")
+data class EventCountsResponse(
+    @Schema(description = "The event's id.", example = "4711")
+    val eventId: Long,
+    @Schema(description = "The event's slug, or null when the event is gone.", example = "2026-12-12-band-at-lido")
+    val slug: String?,
+    @Schema(description = "The event's title, or null when the event is gone.", example = "Band")
+    val title: String?,
+    @Schema(description = "The event's date, or null when the event is gone.", example = "2026-12-12")
+    val eventDate: LocalDate?,
+    @Schema(description = "The venue's name, or null when the event is gone.", example = "Lido")
+    val venue: String?,
+    @Schema(description = "Detail reads by visitors in a browser.", example = "120")
+    val views: Long,
+    @Schema(description = "Clicks on the ticket link.", example = "14")
+    val ticketClicks: Long,
+    @Schema(description = "Clicks on the source link.", example = "3")
+    val sourceClicks: Long
 )
 
 /**
@@ -95,8 +116,59 @@ class ShopClickController(
         return rows
     }
 
+    /** The events with the most views and clicks in `counters.event_daily`, for `/traffic` (#482). */
+    @GetMapping("/events")
+    @Operation(summary = "The events with the most views, then clicks, summed over the last `days` days")
+    suspend fun events(
+        @Parameter(description = "How many days back, today included: 1 to 90.", example = "7")
+        @RequestParam(defaultValue = "7") days: Int,
+        @Parameter(description = "How many events: 1 to 100.", example = "20")
+        @RequestParam(defaultValue = "20") limit: Int
+    ): List<EventCountsResponse> {
+        if (days !in 1..MAX_DAYS) throw ResponseStatusException(HttpStatus.BAD_REQUEST, "'days' must be between 1 and $MAX_DAYS")
+        if (limit !in 1..MAX_LIMIT) throw ResponseStatusException(HttpStatus.BAD_REQUEST, "'limit' must be between 1 and $MAX_LIMIT")
+        val since = LocalDate.now(clock.withZone(BERLIN)).minusDays(days - 1L)
+        val rows =
+            databaseClient
+                .sql(
+                    """
+                    SELECT c.event_id, e.slug, e.title, e.event_date, v.name AS venue, c.views, c.ticket_clicks, c.source_clicks
+                    FROM (
+                        SELECT event_id,
+                               COALESCE(SUM(n) FILTER (WHERE kind = 'VIEW'), 0)::BIGINT         AS views,
+                               COALESCE(SUM(n) FILTER (WHERE kind = 'TICKET_CLICK'), 0)::BIGINT AS ticket_clicks,
+                               COALESCE(SUM(n) FILTER (WHERE kind = 'SOURCE_CLICK'), 0)::BIGINT AS source_clicks
+                        FROM counters.event_daily
+                        WHERE day >= :since
+                        GROUP BY event_id
+                    ) c
+                    LEFT JOIN $EVENTS_SCHEMA.event e ON e.id = c.event_id
+                    LEFT JOIN $EVENTS_SCHEMA.venue v ON v.id = e.venue_id
+                    ORDER BY c.views DESC, c.ticket_clicks + c.source_clicks DESC, c.event_id
+                    LIMIT :limit
+                    """.trimIndent()
+                ).bind("since", since)
+                .bind("limit", limit)
+                .map { row, _ ->
+                    EventCountsResponse(
+                        eventId = row.required("event_id", Long::class.javaObjectType),
+                        slug = row.get("slug", String::class.java),
+                        title = row.get("title", String::class.java),
+                        eventDate = row.get("event_date", LocalDate::class.java),
+                        venue = row.get("venue", String::class.java),
+                        views = row.required("views", Long::class.javaObjectType),
+                        ticketClicks = row.required("ticket_clicks", Long::class.javaObjectType),
+                        sourceClicks = row.required("source_clicks", Long::class.javaObjectType)
+                    )
+                }.flow()
+                .toList()
+        logger.info { "Listed ${rows.size} event count row(s) since $since" }
+        return rows
+    }
+
     private companion object {
         /** The retention of the daily rows in the BFF (`CounterRetention`). */
         const val MAX_DAYS = 90
+        const val MAX_LIMIT = 100
     }
 }
