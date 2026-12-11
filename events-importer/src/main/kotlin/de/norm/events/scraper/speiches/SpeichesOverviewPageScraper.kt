@@ -39,6 +39,7 @@ import kotlin.math.abs
  * - **`=` joins a band and its line-up in either order.** `The Shallaras = Angela Cory + Mauro Pandolfino` opens on the band.
  * `Pad Schneider u. Wille Borchert = Brother Loui (Pad Schneider & Wille Borchert) Rhythm&Blues` opens on the line-up, repeats it in brackets,
  * and glues its style on with no dash (event 12888).
+ * - **A night can open on `mit`** (`mit Roman J Koschuth`, event 17578), which goes: the title and the act are the name after it.
  * - **A `Lesung:` label** opens a reading the table files as `Konzert` (event 12519). It is a [EventType.READING],
  * and the names after the label are its authors.
  * - **`rockradio.de-live`** is the radio's own broadcast from the pub, a talk as often as a band. It is a
@@ -66,7 +67,7 @@ class SpeichesOverviewPageScraper(
     ): ScrapedEvent? {
         val cells = row.select("> td")
         val (id, segments, date) = listingAtPub(row, cells) ?: return null
-        val title = segments.first()
+        val title = segments.first().replaceFirst(LEADING_WITH, "")
         val subtitle = segments.drop(1).joinToString(" – ").ifBlank { null }
         val eventType =
             when {
@@ -205,6 +206,9 @@ class SpeichesOverviewPageScraper(
         const val HOUSE_PLACE = "Speiche"
         const val CONCERT_KIND = "Konzert"
         val READING_LABEL = Regex("""^Lesung\s*:""", RegexOption.IGNORE_CASE)
+
+        /** A `mit` before a capitalised name that opens the text; `im Gespräch mit` does not open it. */
+        val LEADING_WITH = Regex("""^mit\s+(?=\p{Lu})""")
         val TALK = Regex("""\bim\s+gespräch\b|\binterview\b""", RegexOption.IGNORE_CASE)
 
         /** The table prints `20.00`. */

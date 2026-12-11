@@ -49,7 +49,7 @@ import java.time.LocalTime
  * - **Service notes sit in an act slot.** The weekly "Kuchen & Kaffee" social is billed like an act, its time only in
  * `td.date .uhr`. A programme note ([isProgrammeNote]) stays the title but is never an artist, so [inferUnmarkedTitleType]
  * types the night instead of defaulting to a concert. It is the social's name, any name with an inline `HH:MM Uhr`, which no
- * performer states, or a party's name ([PARTY_NIGHT_PATTERN]).
+ * performer states, a party's name ([PARTY_NIGHT_PATTERN]) or an evening's name ([EVENING_NAME_PATTERN], `Klavier Punk Abend`, event 17594).
  * - **A block can frame its act** in a role label (`Lieve:`, `Vorprogram:`, `Aftershow Djs …`), an origin or a festival ([billedActs]).
  * - **A night's name can fill an act slot, its DJ in the note.** [nightDj] bills `DjTerror Wave …` as `DJ Terror Wave` (#3564).
  * - **An act's note is sometimes its style.** `.beschr` holds `Punk Rock` as often as
@@ -243,12 +243,14 @@ class SupamollyOverviewPageScraper {
 
     /**
      * True when an act name is a programme note: the café social's name ([CAFE_SOCIAL_PATTERN]), an
-     * inline `HH:MM Uhr` schedule or a party's name ([PARTY_NIGHT_PATTERN]). It keeps them out of the artist table.
+     * inline `HH:MM Uhr` schedule, a party's name ([PARTY_NIGHT_PATTERN]) or an evening's name ([EVENING_NAME_PATTERN]).
+     * It keeps them out of the artist table.
      */
     private fun isProgrammeNote(name: String): Boolean =
         CAFE_SOCIAL_PATTERN.matches(name.trim()) ||
             SCHEDULE_NOTE_PATTERN.containsMatchIn(name) ||
-            PARTY_NIGHT_PATTERN.containsMatchIn(name.trim())
+            PARTY_NIGHT_PATTERN.containsMatchIn(name.trim()) ||
+            EVENING_NAME_PATTERN.containsMatchIn(name.trim())
 
     /** One act of a block, with the role its label states, or `null` when the billing order decides. */
     private data class BilledAct(
@@ -315,6 +317,9 @@ class SupamollyOverviewPageScraper {
          */
         private val PARTY_NIGHT_PATTERN =
             Regex("""^soli[- ]?party\b|soli-?party$|^[^:]+:.*\bparty$""", RegexOption.IGNORE_CASE)
+
+        /** An evening's name that ends on a separate `Abend`: `Klavier Punk Abend`. */
+        private val EVENING_NAME_PATTERN = Regex("""\sabend$""", RegexOption.IGNORE_CASE)
 
         /** A `Live:` label, also as the venue's `Lieve:` typo. The act it labels is billed `LIVE`. */
         private val LIVE_LABEL = Regex("""^(?:live|lieve)\s*:\s*""", RegexOption.IGNORE_CASE)

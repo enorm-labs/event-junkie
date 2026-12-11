@@ -1,5 +1,6 @@
 package de.norm.events.scraper.punchline
 
+import de.norm.events.scraper.SCRAPER_JSON
 import de.norm.events.scraper.fixtureDocument
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactly
@@ -54,6 +55,21 @@ class PunchlineTicketsPageScraperTest {
     fun `types a band or an unplugged set as a concert`() {
         events.filter { it.eventType == "CONCERT" }.map { it.subtitle }.distinct() shouldContainExactly
             listOf("Andreas Gabalier", "The Capital Dance Orchestra feat. Sharon Brauner & Meta Hüper", "Gregor Meyle & Band")
+    }
+
+    @Test
+    fun `types a live podcast as a reading`() {
+        // Event 17575.
+        val date =
+            """{"formattedShowDates":[{"isoDate":"2027-11-02T19:00:00.000Z","showName":"POLITIK MIT ANNE WILL PODCAST LIVE 2027",""" +
+                """"artistNames":"Anne Will","linkDetailpage":{"url":"/shows/anne-will"}}]}"""
+        val script = "self.__next_f.push([1,${SCRAPER_JSON.writeValueAsString(date)}])"
+        val document = Jsoup.parse("<html><body><script>$script</script></body></html>", url)
+
+        val show = scraper.scrape(document, url).single()
+
+        show.eventType shouldBe "READING"
+        show.artists.map { it.name } shouldContainExactly listOf("Anne Will")
     }
 
     @Test
