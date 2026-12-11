@@ -14,7 +14,7 @@ import de.norm.events.scraper.parseWixSchedule
 import de.norm.events.scraper.resolveUrl
 import de.norm.events.scraper.stringOrNull
 import de.norm.events.scraper.wixFitImage
-import de.norm.events.scraper.wixTicketing
+import de.norm.events.scraper.wixSoldOut
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.jsoup.nodes.Document
 import tools.jackson.databind.JsonNode
@@ -67,7 +67,7 @@ class MarmorbarOverviewPageScraper {
             ticketUrl =
                 registration.path("external").stringOrNull("registration")
                     ?: eventPage.takeIf { registration.isWixCheckoutOpen() },
-            soldOut = registration.wixTicketing()?.path("soldOut")?.asBoolean(false) == true || cleanedTitle.soldOut,
+            soldOut = registration.wixSoldOut() || cleanedTitle.soldOut,
             status = mapWixEventStatus(node.path("status"))
         )
     }

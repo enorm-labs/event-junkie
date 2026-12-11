@@ -67,4 +67,17 @@ class WixEventsWarmupDataTest {
         registration("""{"type": $WIX_REGISTRATION_TICKETS, "status": 6}""").isWixCheckoutOpen() shouldBe false
         registration("""{"type": 3, "status": $WIX_REGISTRATION_OPEN_TICKETS}""").isWixCheckoutOpen() shouldBe false
     }
+
+    @Test
+    fun `wixSoldOut needs a Wix sale that kept its ticket prices`() {
+        val price = """"lowestTicketPrice": {"amount": "10.00", "currency": "EUR"}"""
+        // Sold out for real: the ticket definitions, and so the prices, stay.
+        registration("""{"type": $WIX_REGISTRATION_TICKETS, "ticketing": {$price, "soldOut": true}}""").wixSoldOut() shouldBe true
+        registration("""{"type": $WIX_REGISTRATION_TICKETS, "ticketing": {$price, "soldOut": false}}""").wixSoldOut() shouldBe false
+        // Never ticketed: no definitions, no price, and Wix still says sold out (#6366).
+        registration("""{"type": $WIX_REGISTRATION_TICKETS, "status": 1, "ticketing": {"soldOut": true}}""").wixSoldOut() shouldBe false
+        // Sold elsewhere: the block is not read at all.
+        registration("""{"type": 3, "ticketing": {$price, "soldOut": true}}""").wixSoldOut() shouldBe false
+        registration("""{"type": $WIX_REGISTRATION_TICKETS}""").wixSoldOut() shouldBe false
+    }
 }

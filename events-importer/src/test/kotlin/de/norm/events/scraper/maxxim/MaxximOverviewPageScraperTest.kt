@@ -25,7 +25,7 @@ import java.time.LocalTime
  * Parses a static snapshot of MAXXIM's `/partys` page (whose events live in the
  * embedded `wix-warmup-data` JSON) for deterministic, offline-safe testing
  * without HTTP fetching. The states the live programme did not happen to show —
- * cancellation, sold out, tiered prices, missing slug/date — come from the
+ * cancellation, sold out, tiered prices, a never-ticketed night, missing slug/date — come from the
  * hand-crafted `maxxim-overview-edge-cases.html` variant.
  */
 class MaxximOverviewPageScraperTest {
@@ -157,6 +157,18 @@ class MaxximOverviewPageScraperTest {
     }
 
     @Test
+    fun `reads a night the club never ticketed as on sale at the door, with no price`() {
+        val surface = edgeCaseEvent("maxxim:surface-club-finest-oldschool-music-1")
+        surface.soldOut shouldBe false
+        surface.pricePresale.shouldBeNull()
+        surface.priceNote.shouldBeNull()
+        surface.eventDate shouldBe LocalDate.of(2026, 12, 11)
+        surface.endDate shouldBe LocalDate.of(2026, 12, 12)
+        surface.endTime shouldBe LocalTime.of(5, 0)
+        surface.status shouldBe EventStatus.SCHEDULED.name
+    }
+
+    @Test
     fun `keeps a zero-price night at zero so free entry is derived downstream`() {
         edgeCaseEvent("maxxim:open-house").pricePresale shouldBe BigDecimal("0.00")
     }
@@ -164,7 +176,12 @@ class MaxximOverviewPageScraperTest {
     @Test
     fun `skips entries without a slug or a resolvable date`() {
         edgeCaseEvents.map { it.title } shouldBe
-            listOf("SUMMER CLOSING - ABGESAGT", "MAXXIM BIRTHDAY - EARLY BIRD & LATE ENTRY", "OPEN HOUSE")
+            listOf(
+                "SUMMER CLOSING - ABGESAGT",
+                "MAXXIM BIRTHDAY - EARLY BIRD & LATE ENTRY",
+                "OPEN HOUSE",
+                "Surface Club – Finest Oldschool Music"
+            )
     }
 
     @Test

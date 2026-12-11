@@ -38,6 +38,11 @@ val MAXXIM_LIMITATIONS =
         AcceptedLimitation(LimitedAspect.EVENT_TYPE, "the club publishes no categories; every night is a DJ dance party", verified = "2026-09-30"),
         AcceptedLimitation(LimitedAspect.PROMOTERS, "the venue presents every night itself", verified = "2026-10-13"),
         AcceptedLimitation(
+            LimitedAspect.PRICE,
+            "a night the club does not ticket shows no figure; a ticketed night's price is the Wix checkout total",
+            verified = "2026-12-11"
+        ),
+        AcceptedLimitation(
             LimitedAspect.TICKET_URL,
             "the site sells tickets in a Wix in-page checkout with no link of its own (the shape `A_TRANE` uses)",
             verified = "2026-10-22"
