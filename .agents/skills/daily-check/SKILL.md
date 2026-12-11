@@ -141,9 +141,9 @@ Unless `--no-logs`, or the tunnel is down: run [`/log-check`](../log-check/SKILL
 report is its own file. Carry its verdict lines and its NEW items into this report, and link the file. It reads the same `alert_history` against the logs:
 where its alert rows give a cause Step 3 did not, its answer replaces Step 3's line.
 
-Then run [`/traffic production`](../traffic/SKILL.md) Steps 1 to 3 with its default window: the week-on-week change needs the 14 days. Carry four
+Then run [`/traffic production`](../traffic/SKILL.md) Steps 1 to 4 with its default window: the week-on-week change needs the 14 days. Carry five
 lines into the report: yesterday's sessions and page loads (a full day, never today), the week-on-week change, the accounts total and active now with
-yesterday's sign-ins and follows, and anything its Step 2 or Step 3 flags. A crawler counted as sessions, a `mail_unavailable`, a `mail_failed` or a
+yesterday's sign-ins and follows, yesterday's top event by views with its clicks and the window's feature use per kind, and anything its Step 2 or Step 3 flags. A crawler counted as sessions, a `mail_unavailable`, a `mail_failed` or a
 cleanup `failed` is ACT. Everything else is a State line.
 
 ## Step 5 — The data: new artists and promoters, the admin review pages, the manual venues and the failed sources

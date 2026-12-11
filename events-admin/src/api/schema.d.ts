@@ -991,6 +991,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/counters/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The events with the most views, then clicks, summed over the last `days` days */
+        get: operations["events"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/counters/daily": {
         parameters: {
             query?: never;
@@ -3967,6 +3984,54 @@ export interface components {
              */
             clicks: number;
         };
+        /** @description The views and outbound clicks of one event, summed over a window of days */
+        EventCountsResponse: {
+            /**
+             * Format: int64
+             * @description The event's id.
+             * @example 4711
+             */
+            eventId: number;
+            /**
+             * @description The event's slug, or null when the event is gone.
+             * @example 2026-12-12-band-at-lido
+             */
+            slug?: string | null;
+            /**
+             * @description The event's title, or null when the event is gone.
+             * @example Band
+             */
+            title?: string | null;
+            /**
+             * Format: date
+             * @description The event's date, or null when the event is gone.
+             * @example 2026-12-12
+             */
+            eventDate?: string | null;
+            /**
+             * @description The venue's name, or null when the event is gone.
+             * @example Lido
+             */
+            venue?: string | null;
+            /**
+             * Format: int64
+             * @description Detail reads by visitors in a browser.
+             * @example 120
+             */
+            views: number;
+            /**
+             * Format: int64
+             * @description Clicks on the ticket link.
+             * @example 14
+             */
+            ticketClicks: number;
+            /**
+             * Format: int64
+             * @description Clicks on the source link.
+             * @example 3
+             */
+            sourceClicks: number;
+        };
         /** @description One count with no event in one day */
         DailyCountResponse: {
             /**
@@ -6273,6 +6338,37 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ShopClicksResponse"][];
+                };
+            };
+        };
+    };
+    events: {
+        parameters: {
+            query?: {
+                /**
+                 * @description How many days back, today included: 1 to 90.
+                 * @example 7
+                 */
+                days?: number;
+                /**
+                 * @description How many events: 1 to 100.
+                 * @example 20
+                 */
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["EventCountsResponse"][];
                 };
             };
         };

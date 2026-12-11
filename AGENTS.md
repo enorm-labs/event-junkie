@@ -287,7 +287,7 @@ bullet here. The ones that act on a lot carry `disable-model-invocation: true`, 
 - `/set-times <file> [<event>] [<env>]` — a running order from a flyer screenshot or a text file, onto the event: acts matched or created, floors, the lineup and set times; a numbered proposal, written only on the operator's word
 - `/setup-machine` — a new Mac to a working checkout: `scripts/setup-mac.sh` and the `Brewfile`, contributor or operator tier; hands over every step that installs, prompts or needs `sudo`
 - `/squash-commit-message` — a squash commit message for the current branch
-- `/traffic [production|staging] [--hours N]` — sessions and page loads per day for the 14 days kept, less the crawlers that run the SPA; finds a new one by its night-time sessions; adds the account counts; `/daily-check` runs it
+- `/traffic [production|staging] [--hours N]` — sessions and page loads per day for the 14 days kept, less the crawlers that run the SPA; finds a new one by its night-time sessions; adds the account counts and the aggregate counters (top events, feature use, shop clicks); `/daily-check` runs it
 - `/ui-check` — every public page at four widths, both locales and both themes, probed against the design rules; drafts issues, files none
 - `/update-dependencies` — bump backend and frontend dependencies safely
 - `/update-docs` — find documentation that stopped being true; correct, delete or leave it, with the proving check

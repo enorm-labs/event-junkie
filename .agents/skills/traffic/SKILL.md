@@ -1,20 +1,20 @@
 ---
 name: traffic
-description: "Sessions and page loads per day for the 14 days kept, less the crawlers that run the SPA; finds a new one by its night-time sessions; adds the account counts; `/daily-check` runs it"
+description: "Sessions and page loads per day for the 14 days kept, less the crawlers that run the SPA; finds a new one by its night-time sessions; adds the account counts and the aggregate counters (top events, feature use, shop clicks); `/daily-check` runs it"
 argument-hint: "[production|staging] [--hours N]"
 ---
 
 # Traffic
 
-How many people used the public site over the days OpenObserve keeps, whether a crawler is posing as them, and how the accounts grow. **Read-only**: the logs are the input,
+How many people used the public site over the days OpenObserve keeps, whether a crawler is posing as them, how the accounts grow, and what visitors open and click. **Read-only**: the logs are the input,
 a short answer in the terminal is the deliverable, and the only change it may propose is a new entry in `RENDERERS` in `scripts/o2-query.sh`.
-[`/daily-check`](../daily-check/SKILL.md) runs Steps 1 to 3 in its Step 4. It also runs alone.
+[`/daily-check`](../daily-check/SKILL.md) runs Steps 1 to 4 in its Step 4. It also runs alone.
 
 ## Important
 
 - **Needs the WireGuard tunnel and the production kubeconfig context.** `scripts/ej.sh status` says whether the tunnel is up. If it is down, say so and
-  stop. Bringing it up takes `sudo`, which the operator runs.
-- **Every traffic number is an estimate, never a visitor count.** No log carries an IP or any other visitor key. The account counts in Step 3 are exact. Say "about 250 sessions", never "250
+  stop. Bringing it up takes `sudo`, which the operator runs. Step 4 also needs the importer forward that `scripts/ej.sh up production` opens.
+- **Every traffic number is an estimate, never a visitor count.** No log carries an IP or any other visitor key. The account counts in Step 3 and the counters in Step 4 are exact. Say "about 250 sessions", never "250
   visitors".
 - **Do not propose counting unique visitors, and do not propose storing daily totals.** The first is new processing under
   [Privacy & GDPR](../../../AGENTS.md#privacy--gdpr--re-check-when-infrastructure-or-features-change). The operator decided against the second: 14 days
@@ -93,7 +93,25 @@ jq -r '.days[] | [.day, .accounts.all, .accounts.active, .links.sent, .sign_ins.
 - **Any `mail_unavailable`, `mail_failed` or cleanup `failed`** is a defect, not traffic. Name it, and point to `/log-check`.
 - Never print or look up an address. The metrics have none, and this step needs none.
 
-## Step 4 — The answer
+## Step 4 — The counters
+
+```sh
+scripts/counters.sh <env> --days 14 > temp/counters-<env>.json
+jq -r '.events[:10][] | [.views, .ticketClicks, .sourceClicks, .eventDate, .venue, .title] | @tsv' temp/counters-<env>.json
+jq -r '.daily | group_by(.kind)[] | [.[0].kind, (map(.count) | add)] | @tsv' temp/counters-<env>.json
+jq -r --arg m "$(date +%Y-%m-01)" '.shops[] | select(.month == $m) | [.shopHost, .clicks] | @tsv' temp/counters-<env>.json
+```
+
+The BFF counts views and clicks per event, feature use and searches with no result per day, and clicks per ticket shop and month (#482). It counts
+browsers only, and stores no visitor. These counts are exact: say "15 views", not "about 15".
+
+- **Compare weeks only where both have counts.** The oldest day in `daily` shows when counting began. A window with fewer than two whole weeks of counts has no trend.
+- **An event with `title: null` is gone.** Its counts stay until they age out. Report it by its `eventId` only.
+- **A top event is not a finding.** Report the top three by views, with their clicks. Report a ticket shop only by its host and its clicks.
+- **Clicks per shop answer #480, and nothing else.** Never propose to rank, order or show events by which shop gets clicks.
+- **The script prints no search term.** The empty-search count has none. Do not look the terms up in the request log for this report.
+
+## Step 5 — The answer
 
 In the terminal, in this order. Write no file other than the JSON in `temp/`.
 
@@ -102,5 +120,6 @@ In the terminal, in this order. Write no file other than the JSON in `temp/`.
 3. The week-on-week change, from whole weeks only.
 4. Accounts: the total and active now, live sessions, follows per kind, and the days' links sent, sign-ins and follows. A day table only when a day has
    a value above zero.
-5. Anything that distorts the numbers: a burst day (`in_burst`, usually the Sunday DAST run), a renderer found in Step 2, a deployment gap.
-6. One next action, or "nothing to do".
+5. Counters: the top three events by views with their clicks, feature use and empty searches for the window per kind, and this month's clicks per shop.
+6. Anything that distorts the numbers: a burst day (`in_burst`, usually the Sunday DAST run), a renderer found in Step 2, a deployment gap.
+7. One next action, or "nothing to do".

@@ -1115,6 +1115,10 @@ window.EJ_LINKS = {
         {
           "command": "scripts/o2-query.sh production traffic --hours 336 | jq -r '.days[] | [.day, .frontend.page_loads, .bff.sessions, .bff.night_sessions] | @tsv'",
           "note": "sessions per day"
+        },
+        {
+          "command": "scripts/counters.sh production | jq -r '.events[:3][] | [.views, .ticketClicks, .title] | @tsv'",
+          "note": "the most-viewed events of the last 14 days, with their ticket clicks"
         }
       ]
     },

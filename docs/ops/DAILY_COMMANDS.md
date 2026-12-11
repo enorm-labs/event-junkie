@@ -43,6 +43,7 @@ curl -s 'http://localhost:28081/api/admin/data-quality/suggestions?status=OPEN&s
 curl -s 'http://localhost:28081/api/admin/venues/manual' | jq -r 'sort_by(.programmeCheckedAt // "", .name) | .[:8][] | [.name, (.programmeUrl // "-")] | @tsv'  # the 8 manual venues most due: read each programme, enter its events on the "Manual venues" page, press Checked
 scripts/instagram-posts.sh <handle>                # an Instagram-only venue's recent posts, through Business Discovery
 scripts/o2-query.sh production traffic --hours 336 | jq -r '.days[] | [.day, .frontend.page_loads, .bff.sessions, .bff.night_sessions] | @tsv'  # sessions per day
+scripts/counters.sh production | jq -r '.events[:3][] | [.views, .ticketClicks, .title] | @tsv'  # the most-viewed events of the last 14 days, with their ticket clicks
 ```
 
 `/daily-check` does all of this and more, and writes one report with an action list. Without an agent, check these in this order:
@@ -61,7 +62,7 @@ scripts/o2-query.sh production traffic --hours 336 | jq -r '.days[] | [.day, .fr
 6. **Bot pull requests.** Read each diff. Merge the green ones with `gh pr merge <n> --rebase`. A `claude[bot]` pull request needs your approval first.
 7. **Logs.** `/log-check` sorts both clusters' logs and alerts into noise, known, explained and new.
    **Traffic.** Compare yesterday's sessions with the same day last week. Night sessions above about 60 on two nights can be a crawler that runs the SPA.
-   `/traffic` checks for one and adds the account counts.
+   `/traffic` checks for one. It also adds the account counts and the counters: top events, feature use and clicks per ticket shop.
 8. **The data.** Read each flagged row of `new-artists.sh`, for artists and for promoters. Then read the worklist summary, one row per issue and venue. `/worklist` gives each row a
    verdict, writes issue drafts and proposes hand fixes. It changes nothing until you name the fixes to apply.
    Then work the admin app's review pages: "Suggested fixes", "Instagram drafts", "Artists to review" and "Venues to review". `/admin-review` gives

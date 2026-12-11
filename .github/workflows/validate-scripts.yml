@@ -141,6 +141,10 @@ jobs:
       - name: Assert how o2-query.sh traffic chunks its rows and names a failed chunk
         run: scripts/o2-query-test.sh
 
+      # `/traffic` reads the counts through it; a wrong port or window reads the wrong environment (#482).
+      - name: Assert what counters.sh asks for, prints and refuses
+        run: scripts/counters-test.sh
+
       # The key is a credential: it must reach curl on stdin, never in an argument (#4016).
       - name: Assert what tem-quota.sh prints and exits with
         run: scripts/tem-quota-test.sh
