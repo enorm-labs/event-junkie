@@ -6,8 +6,9 @@
     <!--
         Hand-crafted variant of maxxim-overview.html, kept to the same Wix Events payload shape but
         carrying the states the live programme did not happen to show on the day it was captured:
-        a cancelled night, a sold-out night with several ticket tiers, a free night, an entry with
-        no slug, and an entry whose schedule is still to be decided.
+        a cancelled night, a sold-out night with several ticket tiers, a free night, a night the club
+        never ticketed (live on 2026-12-11: Wix reports it sold out, with no price block), an entry
+        with no slug, and an entry whose schedule is still to be decided.
     -->
     <script id="wix-warmup-data" type="application/json">{
         "appsWarmupData": {
@@ -174,6 +175,48 @@
                                         "highestTicketPriceFormatted": "€0",
                                         "soldOut": false
                                     },
+                                    "initialType": 2
+                                }
+                            },
+                            {
+                                "id": "66666666-6666-6666-6666-666666666666",
+                                "location": {
+                                    "name": "MAXXIM Club Berlin",
+                                    "type": 0,
+                                    "tbd": true
+                                },
+                                "scheduling": {
+                                    "config": {
+                                        "scheduleTbd": false,
+                                        "startDate": "2026-12-11T20:00:00.000Z",
+                                        "endDate": "2026-12-12T04:00:00.000Z",
+                                        "timeZoneId": "Europe/Berlin",
+                                        "endDateHidden": false,
+                                        "showTimeZone": false
+                                    },
+                                    "formatted": "11. Dezember 2026 um 21:00 – 12. Dezember 2026 um 05:00",
+                                    "startDateFormatted": "11. Dezember 2026",
+                                    "startTimeFormatted": "21:00"
+                                },
+                                "title": "Surface Club – Finest Oldschool Music",
+                                "description": "Berlins erfolgreichste Oldschool-Party zu Gast im MAXXIM. Einlass ab 21:00 Uhr.",
+                                "about": "",
+                                "slug": "surface-club-finest-oldschool-music-1",
+                                "language": "de",
+                                "status": 0,
+                                "registration": {
+                                    "type": 2,
+                                    "status": 1,
+                                    "ticketing": {
+                                        "config": {
+                                            "guestAssignedTickets": false,
+                                            "ticketLimitPerOrder": 50,
+                                            "checkoutType": 1,
+                                            "additionalFees": []
+                                        },
+                                        "soldOut": true
+                                    },
+                                    "restrictedTo": 0,
                                     "initialType": 2
                                 }
                             },

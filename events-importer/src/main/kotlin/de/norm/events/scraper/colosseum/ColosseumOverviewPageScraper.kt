@@ -25,6 +25,7 @@ import de.norm.events.scraper.stringOrNull
 import de.norm.events.scraper.stripAcademicTitle
 import de.norm.events.scraper.wixFitImage
 import de.norm.events.scraper.wixPriceRangeNote
+import de.norm.events.scraper.wixSoldOut
 import de.norm.events.scraper.wixTicketing
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.jsoup.nodes.Document
@@ -129,7 +130,7 @@ class ColosseumOverviewPageScraper {
                     ?: eventPage.takeIf { registration.isWixCheckoutOpen() },
             pricePresale = ticketing?.let { parseWixTicketPrice(it.path("lowestTicketPrice")) },
             priceNote = ticketing?.let { wixPriceRangeNote(it) },
-            soldOut = ticketing?.path("soldOut")?.asBoolean(false) == true || cleanedTitle.soldOut,
+            soldOut = registration.wixSoldOut() || cleanedTitle.soldOut,
             status = mapWixEventStatus(node.path("status")),
             artists =
                 hostedTalkBill(title, subtitle)
