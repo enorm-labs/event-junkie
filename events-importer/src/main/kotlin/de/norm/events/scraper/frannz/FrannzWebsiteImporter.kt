@@ -36,5 +36,6 @@ val FRANNZ_LIMITATIONS =
             "most nights name the ticket seller instead of a figure; only the venue's own party nights carry a structured Abendkasse item, which is read",
             verified = "2026-09-23"
         ),
-        AcceptedLimitation(LimitedAspect.GENRE, "the venue tags each event only with a type (Konzert, Party, Lesung), never a genre", verified = "2026-09-30")
+        AcceptedLimitation(LimitedAspect.GENRE, "the venue tags each event only with a type (Konzert, Party, Lesung), never a genre", verified = "2026-09-30"),
+        AcceptedLimitation(LimitedAspect.ARTISTS, "a communal format such as the SingAlong bills no act", verified = "2026-12-10")
     )
