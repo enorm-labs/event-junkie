@@ -17,6 +17,8 @@ import org.jsoup.Jsoup
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.ValueSource
 import java.math.BigDecimal
 import java.time.Clock
 import java.time.LocalDate
@@ -715,6 +717,36 @@ class FrannzOverviewPageScraperTest {
             event.title shouldBe "THE DELINES"
             event.ticketUrl shouldBe "https://www.greyzone-tickets.de/produkte/1240"
             event.description!! shouldNotContain "Tickets im VVK"
+        }
+
+        // The SingAlong nights on frannz.eu on 2026-12-10, in both of their wordings (#6369).
+        @ParameterizedTest
+        @ValueSource(strings = ["Tickets und Informationen zu dem Event gibt es bei", "Tickets und Infos gibt es bei"])
+        fun `reads the seller's anchor from a Tickets und Info line and drops the line`(opening: String) {
+            val singAlong = "https://bezahlung.singalong.de/bezahlung/755"
+            val event =
+                scraper
+                    .scrape(
+                        Jsoup.parse(
+                            article("""$opening [<a href="$singAlong">bezahlung.singalong.de</a>](<a href="$singAlong">bezahlung.singalong.de</a>)"""),
+                            baseUrl
+                        ),
+                        baseUrl
+                    ).single()
+
+            event.ticketUrl shouldBe singAlong
+            event.description shouldBe "Die große neue Hoffnung des britischen Indie."
+        }
+
+        @Test
+        fun `keeps a Tickets line that says the old date's tickets stay valid`() {
+            val event =
+                scraper
+                    .scrape(Jsoup.parse(article("Tickets für den 01.01. behalten ihre Gültigkeit und Infos gibt es bei uns."), baseUrl), baseUrl)
+                    .single()
+
+            event.ticketUrl.shouldBeNull()
+            event.description!! shouldContain "Tickets für den 01.01. behalten ihre Gültigkeit"
         }
 
         @Test

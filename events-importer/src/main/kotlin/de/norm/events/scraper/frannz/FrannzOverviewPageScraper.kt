@@ -455,11 +455,13 @@ class FrannzOverviewPageScraper(
         /**
          * A ticket-shop promo line, read for the seller and then dropped. The connector varies ("… gibt
          * es bei / unter / hier: <shop>"), so the match keys only on the stable opening — "Tickets"
-         * immediately followed by "im VVK" or "gibt es". That keeps a genuine sentence mentioning
-         * tickets ("Tickets **für den** … behalten ihre Gültigkeit, …"), whose second word is neither.
+         * followed by "im VVK" or "gibt es", or by "und Info…" and words up to "gibt es", as the
+         * SingAlong nights write it ("Tickets und Informationen zu dem Event gibt es bei", #6369). That
+         * keeps a genuine sentence mentioning tickets ("Tickets **für den** … behalten ihre
+         * Gültigkeit, …"), whose second word is none of them.
          */
         private val TICKET_PROMO_LINE =
-            Regex("""^Tickets\s+(?:im\s+VVK|gibt\s+es)\b""", RegexOption.IGNORE_CASE)
+            Regex("""^Tickets\s+(?:im\s+VVK|(?:und\s+Info\w*\b[^.]*?\s+)?gibt\s+es)\b""", RegexOption.IGNORE_CASE)
 
         /**
          * A labelled seller line, `Tickets: <shop>` or `Tickets online: <shop>`, read for its anchor.
