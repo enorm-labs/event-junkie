@@ -14,9 +14,11 @@
 # Verify the package, never the digest (#770): this pin has to satisfy `libssl3 >= 3.5.10-r0` and
 # `busybox >= 1.37.0-r32`, checked with `docker run --rm --entrypoint sh <ref> -c 'apk list
 # --installed | grep -E "^(libssl3|busybox)-[0-9]"'` on `--platform linux/amd64`, the architecture
-# the gate scans. The `apk upgrade` layer below supplies those floors while the base lags them, and
-# each package goes the moment the base carries it.
-FROM node:26-alpine@sha256:0b8e30cad39525bc7475b098af04fae90f37a981945a51bc129288087ec9129f
+# the gate scans. This digest is Alpine 3.25 and carries both floors itself (`openssl 3.5.10-r0`,
+# `busybox 1.38.0-r9`), so no `apk upgrade` layer stands between the base and what ships. A digest
+# bump re-runs that check: a pin below either floor needs the upgrade layer back, because the
+# findings the floors answer are HIGH and fail `release.yml` at *Scan the images*.
+FROM node:26-alpine@sha256:86e5f875d14818ce8131f24a3e8936c20694140045b8f03b645e60534852424e
 
 ARG VERSION=unspecified
 ARG REVISION=unknown
@@ -30,36 +32,12 @@ LABEL org.opencontainers.image.source="https://github.com/enorm-labs/event-junki
 
 ENV NODE_ENV=production
 
-# Base-image CVE fixes that have not arrived upstream in the *pinned* digest, every one HIGH and
-# every one with an Alpine fix for x86_64 and aarch64. These are what make this one of the four
-# images that fail `release.yml` at *Scan the images*.
-#
-# - CVE-2026-107494, a denial of service through unbounded QUIC frame queueing in OpenSSL. Alpine
-#   fixes it in `openssl 3.5.10-r0`; the pinned base carries 3.5.9-r0.
-# - CVE-2026-124709, a denial of service through a memory leak in OpenSSL's QUIC stream handling.
-#   Alpine 3.24 ships the fix in `openssl 3.5.9-r2`, which 3.5.10-r0 supersedes.
-# - CVE-2026-140044, an information disclosure through BusyBox's HTTP daemon, which serves the
-#   working directory when no document root is configured. Alpine 3.24 ships the fix in `busybox
-#   1.37.0-r32`; the pinned base carries 1.37.0-r31. `busybox-binsh` and `ssl_client` come from the
-#   same aport and carry the same finding, so all three are named.
-#
-# **The openssl threshold is the highest fixed version, not the one the oldest CVE names**: a base
-# shipping 3.5.9-r2 satisfies CVE-2026-124709 and still carries CVE-2026-107494.
-#
-# Delete each package from the upgrade half once the base ships its fixed version: an upgrade kept
-# past its purpose hides that the base has caught up. The check is the `apk list --installed` one
-# above, on the pinned digest. **The `26-alpine` tag has already moved past this pin to an Alpine
-# 3.25 digest carrying `openssl 3.5.10-r0` and `busybox 1.38.0-r9`, so the digest bump that
-# Dependabot's weekly `docker` pull request proposes retires the upgrade half entirely** — take the
-# two together, and re-run the check rather than trusting these versions.
+# The base ships npm, and npm ships fixable HIGH advisories this process never runs
+# (`brace-expansion`, `ip-address`, `tar` under /usr/local/lib/node_modules/npm). Removing npm, npx,
+# corepack and yarn deletes the findings rather than waiving them, and ~30 MB of surface. The
+# injector is one bundled file and spawns nothing, so none of the four is reachable at runtime.
 # No `USER` line is needed, because the base runs as root.
-#
-# The second half is permanent. The base ships npm, and npm ships fixable HIGH advisories this
-# process never runs (`brace-expansion`, `ip-address`, `tar` under /usr/local/lib/node_modules/npm).
-# Removing npm, npx, corepack and yarn deletes the findings rather than waiving them, and ~30 MB of
-# surface. The two share one `RUN` because hadolint's DL3059 refuses consecutive ones.
-RUN apk upgrade --no-cache libssl3 libcrypto3 busybox busybox-binsh ssl_client \
-    && rm -rf /usr/local/lib/node_modules /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack /opt/yarn*
+RUN rm -rf /usr/local/lib/node_modules /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack /opt/yarn*
 
 WORKDIR /app
 COPY dist-injector/injector.mjs /app/injector.mjs
