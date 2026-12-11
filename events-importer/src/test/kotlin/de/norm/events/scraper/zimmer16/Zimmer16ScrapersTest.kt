@@ -179,7 +179,7 @@ class Zimmer16ScrapersTest {
     }
 
     @ParameterizedTest(name = "{0}: {1}")
-    @MethodSource("reportedConcerts", "earlierConcerts", "laterConcerts")
+    @MethodSource("reportedConcerts", "earlierConcerts", "laterConcerts", "issue6365Concerts")
     fun `bills only the act the event page's text repeats`(
         event: String,
         title: String,
@@ -195,6 +195,22 @@ class Zimmer16ScrapersTest {
                 .artists
                 .map { it.name } shouldBe expected
         }
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("issue6365Pages")
+    fun `bills the acts of the event pages a genre title, a shouted band and a plus bill came from`(
+        title: String,
+        fixture: String,
+        expected: List<String>
+    ) {
+        val card = scrapeCards(listOf(title)).single()
+
+        eventPage
+            .enrich(card, fixtureDocument("zimmer16/$fixture", card.sourceUrl))
+            .shouldNotBeNull()
+            .artists
+            .map { it.name } shouldBe expected
     }
 
     @Test
@@ -378,6 +394,43 @@ class Zimmer16ScrapersTest {
                 )
             )
 
+        /** Events 17536, 17427 and 17428 (#6365), each with its saved YesTicket page. */
+        @JvmStatic
+        fun issue6365Pages(): List<Arguments> =
+            listOf(
+                Arguments.of("Bluegrass", "yesticket-bluegrass.html", emptyList<String>()),
+                Arguments.of("WEDDING KLEZMER", "yesticket-wedding-klezmer.html", listOf("WEDDING KLEZMER")),
+                Arguments.of(
+                    "\"concert double\" Thomas MacMillan + Francesca & Francesco",
+                    "yesticket-concert-double.html",
+                    listOf("Thomas MacMillan", "Francesca & Francesco")
+                )
+            )
+
+        /** The guards beside #6365: a one-word title inside a longer name, a genre, a shouted band and a plus bill. */
+        @JvmStatic
+        fun issue6365Concerts(): List<Arguments> =
+            listOf(
+                Arguments.of(
+                    "7167",
+                    "\"concert double\" lowladder + Closed Captions",
+                    "„concert double“ präsentiert: lowladder spielt zuerst, danach Closed Captions.",
+                    listOf("lowladder", "Closed Captions")
+                ),
+                Arguments.of(
+                    "a plus bill whose text names one side",
+                    "Anna Berg + Lukas Stein",
+                    "Anna Berg spielt.",
+                    emptyList<String>()
+                ),
+                Arguments.of(
+                    "a plus bill whose duo the text names only by its members",
+                    "Thomas MacMillan + Francesca & Francesco",
+                    "Thomas MacMillan spielt. Francesca singt, Francesco spielt Gitarre.",
+                    listOf("Thomas MacMillan", "Francesca", "Francesco")
+                )
+            )
+
         /** The reported titles of #6267: a shouted one-word act, and a programme name the text repeats beside the act. */
         @JvmStatic
         fun laterConcerts(): List<Arguments> =
@@ -404,6 +457,19 @@ class Zimmer16ScrapersTest {
                     "a shouted act after a comma",
                     "Liederabend, DILIAN",
                     "DILIAN singt.",
+                    emptyList<String>()
+                ),
+                Arguments.of(
+                    "a one-word title the text names only inside a longer band name",
+                    "Rotlicht",
+                    "Heute spielen „Rotlicht Express“ aus Leipzig.",
+                    emptyList<String>()
+                ),
+                Arguments.of("a one-word genre title the text repeats", "Bluegrass", "Bluegrass ist Ausgangspunkt für Neues.", emptyList<String>()),
+                Arguments.of(
+                    "a shouted two-word band the text repeats only in lower case",
+                    "WEDDING KLEZMER",
+                    "Dieser Musik widmet sich Wedding Klezmer mit Leidenschaft.",
                     emptyList<String>()
                 ),
                 Arguments.of(

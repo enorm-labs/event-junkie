@@ -1,5 +1,6 @@
 package de.norm.events.scraper.zimmer16
 
+import de.norm.events.genretag.isGenreLabel
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.WHITESPACE
 import de.norm.events.scraper.isNonArtistName
@@ -9,7 +10,10 @@ import de.norm.events.scraper.isNonArtistName
  *
  * A title here is a programme name and an act, joined by `, `, ` – `, ` - `, `: `, `? ` or nothing, so its shape
  * does not say which part is the act. The whole title is billed unsplit when the text repeats it
- * (`between the trees and me`, `Stolzmann & friends`). Otherwise the title splits into sides. A side offers its
+ * (`between the trees and me`, `Stolzmann & friends`, `WEDDING KLEZMER`); a one-word title only where no capitalised
+ * word follows it (not `Bluegrass` in `Bluegrass Breakdown`), and never a one-word genre. A leading quoted series name
+ * is dropped, and a title with ` + ` bills every part when the text repeats each whole (`Francesca & Francesco`).
+ * Otherwise the title splits into sides. A side offers its
  * co-billed acts when the text repeats each (`Lea Willms and MUD/O`), else itself, else its longest leading or
  * trailing run of capitalised words (`Tobias Panwitz Folksong-Reisen`, `… Kompromisse Julia Alsheimer`). A run
  * beside an `und` is half a co-bill and counts for nothing. The act is the candidate the text repeats verbatim, not
@@ -24,14 +28,37 @@ internal fun billedFromPage(
 ): List<ScrapedArtist> {
     if (description.isNullOrBlank() || NOBODY_BILLED.containsMatchIn(title)) return emptyList()
     val whole = title.replace(TRAILING_SOLO, "").trim()
+    val unseries = whole.replace(LEADING_SERIES, "")
+    val parts = unseries.split(PLUS)
     val names =
-        if (isNamed(whole) && repeats(description, whole)) {
-            listOf(whole)
-        } else {
-            val offers = sidesOf(whole).mapNotNull { side -> actsOfSide(side, description) }
-            offers.singleOrNull() ?: offers.singleOrNull { acts -> acts.all(::isCapitalised) }.orEmpty()
+        when {
+            isRepeatedName(whole, description) -> {
+                listOf(whole)
+            }
+
+            parts.size > 1 && parts.all { isRepeatedName(it, description) } -> {
+                parts
+            }
+
+            else -> {
+                val offers = sidesOf(unseries).mapNotNull { side -> actsOfSide(side, description) }
+                offers.singleOrNull() ?: offers.singleOrNull { acts -> acts.all(::isCapitalised) }.orEmpty()
+            }
         }
     return names.filterNot(::isNonArtistName).map { ScrapedArtist(name = it) }
+}
+
+/**
+ * A name the text repeats whole. With more than one word it may be all capitals (`WEDDING KLEZMER`, event 17427).
+ * One word counts only where no capitalised word follows it (not `Bluegrass` in `Bluegrass Breakdown`), and never
+ * when it is a genre (`Bluegrass`, event 17536).
+ */
+private fun isRepeatedName(
+    name: String,
+    description: String
+): Boolean {
+    val oneWord = !name.contains(WHITESPACE)
+    return !(oneWord && isGenreLabel(name)) && isNamed(name, shouted = !oneWord) && repeats(description, name, alone = oneWord)
 }
 
 /** A side of a title, and whether the separator after it is a dash. */
@@ -96,22 +123,29 @@ private fun isActShaped(
 private fun isNamed(
     name: String,
     shouted: Boolean = false
-): Boolean = (shouted || !isAllCaps(name)) && !isStopWordLed(name) && !endsInFormatWord(name)
+): Boolean = (shouted || name.any { it.isLowerCase() }) && !isStopWordLed(name) && !endsInFormatWord(name)
 
 private fun isCapitalised(name: String): Boolean = name.split(WHITESPACE).all { it.firstOrNull()?.isUpperCase() == true }
 
 private fun endsInFormatWord(name: String): Boolean = name.substringAfterLast(' ').lowercase() in FORMAT_WORDS
 
-private fun isAllCaps(name: String): Boolean = name.none { it.isLowerCase() }
-
 private fun isStopWordLed(name: String): Boolean = name.substringBefore(' ').lowercase() in STOP_WORDS
 
+/** With [alone], an occurrence that a capitalised word follows is the start of a longer name and does not count. */
 private fun repeats(
     description: String,
-    name: String
-): Boolean = name.isNotBlank() && Regex("""(?<![\p{L}\p{N}])${Regex.escape(name)}(?![\p{L}\p{N}])""").containsMatchIn(description)
+    name: String,
+    alone: Boolean = false
+): Boolean =
+    name.isNotBlank() &&
+        Regex("""(?<![\p{L}\p{N}])${Regex.escape(name)}(?![\p{L}\p{N}])""" + if (alone) NO_LONGER_NAME else "").containsMatchIn(description)
 
 private val SEPARATOR = Regex(""", | [–—-] |: |\? """)
+private val PLUS = Regex(""" \+ """)
+private const val NO_LONGER_NAME = """(?![\p{Pi}\p{Pf}"']?\s+\p{Lu})"""
+
+/** A series name in quotes ahead of the acts: `"concert double" Thomas MacMillan + …` (event 17428). */
+private val LEADING_SERIES = Regex("""^["„“”‚‘'][^"„“”‚‘’']+["“”‘’']\s+""")
 private val DASHES = setOf("–", "—", "-")
 private val TRAILING_SOLO = Regex("""\s+Solo$""")
 private val RELEASE_TOUR = Regex("""\sRelease[- ]Tour$""", RegexOption.IGNORE_CASE)
