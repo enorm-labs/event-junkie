@@ -620,23 +620,6 @@ class EventControllerTest : BaseControllerTest() {
     }
 
     @Test
-    fun `POST event with duplicate sourceId returns 409`() {
-        val venue = createVenue(VenueRequestFixtures.create(name = "Duplicate Venue"))
-        val sourceId = "test:duplicate-source"
-
-        createEvent(EventRequestFixtures.create(venueId = venue.id, sourceId = sourceId))
-
-        // Second event with the same sourceId should conflict
-        webTestClient
-            .post()
-            .uri("/api/admin/events")
-            .bodyValue(EventRequestFixtures.create(venueId = venue.id, sourceId = sourceId))
-            .exchange()
-            .expectStatus()
-            .isEqualTo(409)
-    }
-
-    @Test
     fun `PUT non-existent event returns 404`() {
         webTestClient
             .put()

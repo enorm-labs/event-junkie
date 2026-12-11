@@ -135,11 +135,12 @@ class EventService(
 
     /**
      * Creates a new event with its associations, validating that the venue, artists and promoters
-     * exist. Slug auto-generated from date and title if not provided.
+     * exist. The slug is built from date, venue and title.
      *
      * @throws VenueNotFoundException if the referenced venue does not exist.
      * @throws ArtistNotFoundException if any referenced artist does not exist.
      * @throws PromoterNotFoundException if any referenced promoter does not exist.
+     * @throws DuplicateEventSlugException if an event of the same date, venue and title is stored.
      */
     @Transactional
     suspend fun create(request: EventRequest): EventResponse {
@@ -149,7 +150,11 @@ class EventService(
         request.requireRelocationFitsStatus()
         request.requireEndNotBeforeStart()
 
-        val saved = eventRepository.save(request.toEventEntity(request.slugAt(venue)).withEndFrom(request))
+        val slug = request.slugAt(venue)
+        // A clear 409 before the save; `event_slug_key` stays the backstop for a race.
+        eventRepository.findBySlug(slug)?.let { throw DuplicateEventSlugException(slug, it.requiredId()) }
+
+        val saved = eventRepository.save(request.toEventEntity(slug).withEndFrom(request))
         val eventId = saved.requiredId()
         // A live slug wins over an alias another event left behind (#5560).
         slugAliases.keep(listOf(saved), emptyMap())

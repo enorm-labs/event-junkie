@@ -9,6 +9,7 @@ import de.norm.events.dataquality.EventSuggestionAlreadyDismissedException
 import de.norm.events.dataquality.EventSuggestionNotFoundException
 import de.norm.events.dataquality.StaleWorklistRowException
 import de.norm.events.dataquality.WorklistDismissalNotFoundException
+import de.norm.events.event.DuplicateEventSlugException
 import de.norm.events.event.EventNotFoundException
 import de.norm.events.event.UnknownPinnedFieldException
 import de.norm.events.festival.DuplicateFestivalSlugException
@@ -84,6 +85,7 @@ class GlobalExceptionHandler {
         DuplicateVenueSlugException::class,
         DuplicatePromoterSlugException::class,
         DuplicateFestivalSlugException::class,
+        DuplicateEventSlugException::class,
         EventSuggestionAlreadyAcceptedException::class,
         EventSuggestionAlreadyDismissedException::class,
         EventClassificationDisabledException::class,

@@ -23,6 +23,9 @@ interface EventRepository : CoroutineCrudRepository<EventEntity, Long> {
      */
     fun findBySlugIn(slugs: Collection<String>): Flow<EventEntity>
 
+    /** The admin create's look-up, so a taken slug answers with the stored event's id. */
+    suspend fun findBySlug(slug: String): EventEntity?
+
     /**
      * Types `COMEDY` every night not over by [today] whose type is a scraper default and whose
      * headliner Wikidata names a comedian (ADR-039). The import applies the same rule as it writes,
