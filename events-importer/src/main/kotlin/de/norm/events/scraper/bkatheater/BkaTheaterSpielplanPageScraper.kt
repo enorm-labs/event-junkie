@@ -4,6 +4,7 @@ import de.norm.events.event.EventType
 import de.norm.events.scraper.COMPACT_DATE
 import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.FOUR_DIGIT_CLOCK
+import de.norm.events.scraper.H_MM_CLOCK
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.billsMarket
@@ -15,6 +16,7 @@ import de.norm.events.scraper.encodedUrl
 import de.norm.events.scraper.forChildrenIf
 import de.norm.events.scraper.isNonArtistName
 import de.norm.events.scraper.jsonLdEvents
+import de.norm.events.scraper.parseClock
 import de.norm.events.scraper.parseListing
 import de.norm.events.scraper.parsePriceValue
 import de.norm.events.scraper.parseTime
@@ -89,7 +91,7 @@ class BkaTheaterSpielplanPageScraper {
             return null
         }
         val note = row.textAt(".description")?.takeUnless { PREMIERE_MARKER.matches(it) }
-        val startTime = row.selectFirst("[data-eventtime]")?.attr("data-eventtime")?.let { parseTime(it, FOUR_DIGIT_CLOCK) }
+        val startTime = clockOf(row)
         val eventType = bkaEventType(badges)
         val ticketUrl = row.selectFirst("a.bka-spielplan-btn[title^=Tickets][href]")?.absUrl("href")?.encodedUrl()
         return ScrapedEvent(
@@ -114,6 +116,14 @@ class BkaTheaterSpielplanPageScraper {
             artists = bkaActs(act, programme, title, eventType)
         ).forChildrenIf(childrensPhrase(row))
     }
+
+    /**
+     * The performance's clock: `data-eventtime` inside the shop link, or the plain `17:30` a row prints
+     * once the shop link has gone, as it does on the day presale closes (#6367).
+     */
+    private fun clockOf(row: Element): LocalTime? =
+        row.selectFirst("[data-eventtime]")?.attr("data-eventtime")?.let { parseTime(it, FOUR_DIGIT_CLOCK) }
+            ?: row.textAt(".bka-spielplan-zeit")?.let { H_MM_CLOCK.find(it)?.value }?.let(::parseClock)
 
     /** The JSON-LD offer price of each performance it lists, keyed like [priceKey]. */
     private fun shopPrices(document: Document): Map<String, BigDecimal> =

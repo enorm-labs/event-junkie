@@ -257,9 +257,40 @@ class BkaTheaterSpielplanPageScraperTest {
     fun `falls back to a show when no badge names the format`() {
         val slam = events.first { it.sourceId == "bka_theater:4455" }
 
-        slam.startTime shouldBe null
         slam.typeIsFallback shouldBe true
         slam.eventType shouldBe "SHOW"
+    }
+
+    @Test
+    fun `reads the clock a row prints without a shop link`() {
+        val slam = events.first { it.sourceId == "bka_theater:4455" }
+
+        slam.startTime shouldBe LocalTime.of(18, 0)
+        slam.ticketUrl shouldBe null
+        events.filter { it.startTime == null }.shouldBeEmpty()
+    }
+
+    @Test
+    fun `prices a performance whose clock is plain text from the JSON-LD`() {
+        // The day presale closes (tid 4764): the shop link leaves the row, the JSON-LD still lists the performance.
+        val page =
+            """
+            <script type="application/ld+json">
+            [{"@type":"Event","name":"Die Ades Zabel Company: Wenn Ediths Glocken läuten Vol. 23",
+              "startDate":"2026-12-19T17:30:00+01:00","offers":{"@type":"Offer","price":"33.00"}}]
+            </script>
+            <div class="row bka-spielplan-row event-wrapper" data-pid="300" data-tid="4764">
+              <div class="bka-spielplan-zeit"><span class="m-0 text-nowrap">Sa</span><span class="h5 m-0 text-nowrap event-date"
+                data-eventdate="20261219">19.12.</span><span class="h6 text-nowrap">17:30</span></div>
+              <a class="event-title" href="/prg/300?tid=4764"><h2>Die Ades Zabel Company:</h2><h3>Wenn Ediths Glocken läuten Vol. 23</h3></a>
+            </div>
+            """.trimIndent()
+
+        val show = scraper.scrape(Jsoup.parse(page, url), url).single()
+
+        show.startTime shouldBe LocalTime.of(17, 30)
+        show.pricePresale shouldBe BigDecimal("33.00")
+        show.ticketUrl shouldBe null
     }
 
     @Test
