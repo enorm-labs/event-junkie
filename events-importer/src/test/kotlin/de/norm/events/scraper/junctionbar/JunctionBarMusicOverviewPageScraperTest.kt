@@ -27,6 +27,7 @@ class JunctionBarMusicOverviewPageScraperTest {
 
     private val julyHtml = "junctionbar/junctionbar-music-07_2026.html"
     private val octoberHtml = "junctionbar/junctionbar-music-10_2026.html"
+    private val novemberUrl = "https://www.junction-bar.de/program/11_2026/11_26.html"
 
     private val events by lazy { scraper.scrape(fixtureDocument(julyHtml, baseUrl), baseUrl) }
 
@@ -192,4 +193,59 @@ class JunctionBarMusicOverviewPageScraperTest {
         nights[0].title shouldBe "KARL RICH & special guests"
         nights.map { it.artists.single().name } shouldContainExactly listOf("KARL RICH", "Mia", "The Guests")
     }
+
+    @Test
+    fun `gives the SHOWTIMES doors to a weekday default night only`() {
+        val nights = scraper.scrape(novemberWithWeekendBandsAndOwnClock(), novemberUrl).associateBy { it.eventDate }
+
+        // The header reads `doors open 20:30 showtime 21:00` (#6370).
+        nights.getValue(LocalDate.of(2026, 11, 19)).let {
+            it.startTime shouldBe LocalTime.of(21, 0)
+            it.doorsTime shouldBe LocalTime.of(20, 30)
+        }
+        // A weekday with a clock of its own, and a Friday with one: the page prints no doors for them.
+        nights.getValue(LocalDate.of(2026, 11, 26)).let {
+            it.startTime shouldBe LocalTime.of(22, 0)
+            it.doorsTime.shouldBeNull()
+        }
+        nights.getValue(LocalDate.of(2026, 11, 13)).doorsTime.shouldBeNull()
+        // The Friday and Saturday defaults: 22:00, and no doors.
+        listOf(LocalDate.of(2026, 11, 27), LocalDate.of(2026, 11, 28)).forEach { date ->
+            nights.getValue(date).startTime shouldBe LocalTime.of(22, 0)
+            nights.getValue(date).doorsTime.shouldBeNull()
+        }
+    }
+
+    @Test
+    fun `keeps the default showtimes and gives no doors without a SHOWTIMES header`() {
+        val page = novemberWithWeekendBandsAndOwnClock().also { it.selectFirst("div:containsOwn(SHOWTIMES)")!!.remove() }
+        val nights = scraper.scrape(page, novemberUrl).associateBy { it.eventDate }
+
+        nights.getValue(LocalDate.of(2026, 11, 19)).startTime shouldBe LocalTime.of(21, 0)
+        nights.getValue(LocalDate.of(2026, 11, 27)).startTime shouldBe LocalTime.of(22, 0)
+        nights.values.map { it.doorsTime }.distinct() shouldContainExactly listOf(null)
+    }
+
+    @Test
+    fun `gives no doors when the SHOWTIMES header names another showtime or none`() {
+        // July's header reads `SUN-THU 21:00 FRI & SAT 22:00`, with no doors.
+        events.map { it.doorsTime }.distinct() shouldContainExactly listOf(null)
+
+        val page = novemberWithWeekendBandsAndOwnClock()
+        page.selectFirst("div:containsOwn(SHOWTIMES)")!!.html("SHOWTIMES<br>doors open 19:30<br>showtime 20:00")
+        scraper.scrape(page, novemberUrl).map { it.doorsTime }.distinct() shouldContainExactly listOf(null)
+    }
+
+    /**
+     * The November page, with a band on the Friday 27.11 and the Saturday 28.11 in place of their private parties, and a clock of
+     * its own on the Thursday 26.11: the saved page has no billed weekend default and no weekday with its own clock.
+     */
+    private fun novemberWithWeekendBandsAndOwnClock() =
+        fixtureDocument("junctionbar/junctionbar-music-11_2026.html", novemberUrl).also { page ->
+            fun dateBar(date: String) = page.select("strong.datum").first { it.ownText().trim().startsWith(date) }.closest("div")!!
+            listOf("27.11." to "Friday Band", "28.11." to "Saturday Band").forEach { (date, band) ->
+                dateBar(date).nextElementSibling()!!.html("""<p class="Stil1222">$band</p>""")
+            }
+            dateBar("26.11.").selectFirst("td")!!.append("""<strong class="datum">---- 22:00 ----</strong>""")
+        }
 }

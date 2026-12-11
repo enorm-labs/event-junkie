@@ -37,7 +37,10 @@ import java.time.LocalTime
  *
  * Dates render year-less, but the four-digit year comes from the URL's month folder
  * (`.../07_2026/...`), so no weekday inference. Default show times follow the venue's SHOWTIMES
- * rule (Fri & Sat 22:00, otherwise 21:00) unless the date bar carries an explicit `HH:mm`.
+ * rule (Fri & Sat 22:00, otherwise 21:00) unless the date bar carries an explicit `HH:mm`. The
+ * page's `SHOWTIMES` block can print `doors open 20:30 showtime 21:00`: those doors go to a
+ * weekday night that takes the default showtime, and to no other night, because the page prints
+ * no doors for a weekend night or a night with a clock of its own (#6370).
  * Recently-passed nights stay on the page and are dropped centrally at persistence
  * (`EventUpsertService`), so this parser returns every dated night as-is.
  *
@@ -69,11 +72,23 @@ class JunctionBarMusicOverviewPageScraper {
                     return emptyList()
                 }
         val container = document.selectFirst("div.gridContainer") ?: document.body()
+        val weekdayDoors = parseWeekdayDoors(document)
 
         val groups = segmentIntoNights(container, ::isDateBar)
         return groups.parseListing(logger, "Junction Bar night", url = baseUrl) { group ->
-            parseNight(group, year, baseUrl)
+            parseNight(group, year, baseUrl, weekdayDoors)
         }
+    }
+
+    /**
+     * The doors time of a weekday default night, from the `SHOWTIMES` block: `doors open 20:30`, when its `showtime` is the
+     * weekday default. Null when the block is missing or prints no doors, or its showtime is another clock.
+     */
+    private fun parseWeekdayDoors(document: Document): LocalTime? {
+        val showtimes = document.selectFirst("div:containsOwn(SHOWTIMES)")?.text() ?: return null
+        val showtime = HEADER_SHOWTIME.find(showtimes)?.let { clockOf(it) }
+        if (showtime != WEEKDAY_SHOWTIME) return null
+        return HEADER_DOORS.find(showtimes)?.let { clockOf(it) }?.takeIf { it < WEEKDAY_SHOWTIME }
     }
 
     /** A date-bar child carries a `strong.datum` whose text holds a `DD.MM.` date. */
@@ -82,9 +97,11 @@ class JunctionBarMusicOverviewPageScraper {
     private fun parseNight(
         night: Night,
         year: Int,
-        baseUrl: String
+        baseUrl: String,
+        weekdayDoors: LocalTime?
     ): ScrapedEvent? {
         val eventDate = parseDate(night.dateBar, year) ?: return null
+        val ownClock = explicitShowtime(night.dateBar)
 
         val bands = parseBands(night.content)
         if (bands.isEmpty()) return null // "PRIVAT PARTY" or an empty night — nothing to import.
@@ -102,7 +119,8 @@ class JunctionBarMusicOverviewPageScraper {
             description = parseDescription(night.content),
             eventType = EventType.CONCERT.name,
             eventDate = eventDate,
-            startTime = parseStartTime(night.dateBar, eventDate),
+            startTime = ownClock ?: defaultShowtime(eventDate),
+            doorsTime = weekdayDoors.takeIf { ownClock == null && !isWeekendNight(eventDate) },
             imageUrl = parseImageUrl(night.content, baseUrl),
             sourceUrl = baseUrl,
             sourceId = buildSourceId(ticketUrl, eventDate, title),
@@ -192,22 +210,18 @@ class JunctionBarMusicOverviewPageScraper {
             .joinToString("\n\n")
             .takeIf { it.isNotBlank() }
 
-    /**
-     * The show time: an explicit `HH:mm` in the date bar wins; otherwise the venue's default (Fri
-     * & Sat 22:00, every other day 21:00) from the resolved date's weekday.
-     */
-    private fun parseStartTime(
-        dateBar: Element,
-        eventDate: LocalDate
-    ): LocalTime {
-        val explicit =
-            H_MM_CLOCK.find(dateBar.text())?.let { m ->
-                val (h, min) = m.destructured
-                runCatching { LocalTime.of(h.toInt(), min.toInt()) }.getOrNull()
-            }
-        if (explicit != null) return explicit
-        val isWeekendNight = eventDate.dayOfWeek == DayOfWeek.FRIDAY || eventDate.dayOfWeek == DayOfWeek.SATURDAY
-        return if (isWeekendNight) WEEKEND_SHOWTIME else WEEKDAY_SHOWTIME
+    /** The explicit `HH:mm` a date bar can carry (`---- 21:00 ----`), which wins over the default showtime. */
+    private fun explicitShowtime(dateBar: Element): LocalTime? = H_MM_CLOCK.find(dateBar.text())?.let { clockOf(it) }
+
+    /** The venue's default showtime: Fri & Sat 22:00, every other day 21:00. */
+    private fun defaultShowtime(eventDate: LocalDate): LocalTime = if (isWeekendNight(eventDate)) WEEKEND_SHOWTIME else WEEKDAY_SHOWTIME
+
+    private fun isWeekendNight(eventDate: LocalDate): Boolean = eventDate.dayOfWeek == DayOfWeek.FRIDAY || eventDate.dayOfWeek == DayOfWeek.SATURDAY
+
+    /** The clock of an `H:mm` match, or null for an impossible one such as `25:00`. */
+    private fun clockOf(match: MatchResult): LocalTime? {
+        val (h, min) = match.destructured
+        return runCatching { LocalTime.of(h.toInt(), min.toInt()) }.getOrNull()
     }
 
     /** The first real band photo (excluding logos, decorative bars, and the ticket button), absolute. */
@@ -272,6 +286,10 @@ class JunctionBarMusicOverviewPageScraper {
 
         /** Any letter of the Latin script, accented ones included. */
         private val LATIN_LETTER = Regex("""\p{IsLatin}""")
+
+        /** `doors open 20:30` and `showtime 21:00` in the page's `SHOWTIMES` block. */
+        private val HEADER_DOORS = Regex("""doors\s+open\s+(\d{1,2}):(\d{2})""", RegexOption.IGNORE_CASE)
+        private val HEADER_SHOWTIME = Regex("""showtime\s+(\d{1,2}):(\d{2})""", RegexOption.IGNORE_CASE)
 
         private const val PRIVAT_PARTY = "PRIVAT PARTY"
         private const val TITLE_SEPARATOR = " + "
