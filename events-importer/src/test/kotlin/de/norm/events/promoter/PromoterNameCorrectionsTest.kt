@@ -142,4 +142,15 @@ class PromoterNameCorrectionsTest {
             canonicalPromoterName("THE PICK") shouldBe "The Pick"
         }
     }
+
+    // Privatclub credits the promoter as "Nowandever"; Berghain and Columbiahalle as "Now And Ever Music".
+    @Test
+    fun `folds Nowandever onto Now And Ever`() {
+        assertSoftly {
+            canonicalPromoterName("Nowandever") shouldBe "Now And Ever"
+            canonicalPromoterName("Now And Ever") shouldBe "Now And Ever"
+            canonicalPromoterName("Now And Ever Music") shouldBe "Now And Ever"
+            canonicalPromoterName("NOWANDEVER") shouldBe "Now And Ever"
+        }
+    }
 }

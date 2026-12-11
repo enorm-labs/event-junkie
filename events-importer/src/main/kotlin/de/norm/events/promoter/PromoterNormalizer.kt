@@ -366,6 +366,8 @@ private val NAME_CORRECTIONS: Map<String, String> =
         "aegpresentsgermany" to "AEG Presents",
         // Frannz Club writes the promoter "Thepick" on one night and "The Pick" on another (#6247).
         "thepick" to "The Pick",
+        // Privatclub credits "Nowandever" in one word; it is the reviewed "Now And Ever" (/artist-cleanup).
+        "nowandever" to "Now And Ever",
         // The station spells itself in one lowercase word; one venue writes "Radio Eins".
         "radioeins" to "radioeins",
         // "tipBerlin", "tip Berlin" and Zitadelle's bare "Tip" are the city magazine; no other promoter
