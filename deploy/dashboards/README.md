@@ -23,6 +23,9 @@ python3 lint_dashboard.py is-it-healthy.json    # can OpenObserve draw this? off
 python3 test_lint_dashboard.py                  # the linter's own checks; validate-python.yml runs it too
 ```
 
+**A merged change reaches a cluster only through a `/post-release` step.** A pull request that changes a `*.json` here carries
+`- [ ] both: apply-dashboards <file>` under `## After deploy`, and `label-pr.yml` fails it without one (#6359).
+
 **No argument means every dashboard in this directory, deliberately.** With more than one file, the
 one that is not named is the one that drifts — which is the failure `--diff` exists to catch, given
 somewhere to hide.

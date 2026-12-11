@@ -24,6 +24,10 @@
 # `/post-release` ticks steps by editing the body, and the last tick must drop the label, not keep it.
 # A section with no `- [ ]` step at all fails this check, because `/post-release` could tick nothing.
 #
+# A dashboard or an alert rule is an OpenObserve object that Flux does not reconcile, so a change to one
+# reaches a cluster only through `/post-release`. A PR that changes `deploy/dashboards/*.json` fails without
+# an `apply-dashboards` step, and one that changes `deploy/alerts/alerts.json` without `apply-alerts` (#6359).
+#
 # **`feat` is reserved for what a visitor can see, and this check goes red on any other.** A `feat`
 # is a minor (`scripts/version.sh deserved`) and opens the release notes; `feat(ci)` once made
 # v0.17.0 a minor for five scanners. A CI capability is `ci`, a chart change `chore(deploy)` or
@@ -97,6 +101,12 @@ jobs:
             // A versioned Flyway migration. A changed one is never this label's case: Flyway refuses a changed checksum.
             const MIGRATION = /^events-importer\/src\/main\/resources\/db\/migration\/V\d+__[^/]+\.sql$/;
 
+            // OpenObserve objects that only a `/post-release` step applies, with the verb that step names.
+            const APPLIED_BY_STEP = [
+              { path: /^deploy\/dashboards\/[^/]+\.json$/, verb: 'apply-dashboards', example: 'both: apply-dashboards is-it-healthy.json' },
+              { path: /^deploy\/alerts\/alerts\.json$/, verb: 'apply-alerts', example: 'both: apply-alerts <rule>' },
+            ];
+
             // The live pull request, not the payload: a run that started before a title edit can finish after it.
             const { data: pr } = await github.rest.pulls.get({
               owner: context.repo.owner, repo: context.repo.repo, pull_number: context.payload.pull_request.number,
@@ -139,6 +149,16 @@ jobs:
             });
             const addsImporter = files.some((file) => file.status === 'added' && IMPORTER_CLASS.test(file.filename));
             const addsMigration = files.some((file) => file.status === 'added' && MIGRATION.test(file.filename));
+
+            // A ticked step counts: `/post-release` ticks it, and the check must stay green afterwards.
+            for (const { path, verb, example } of APPLIED_BY_STEP) {
+              const changed = files.filter((file) => path.test(file.filename)).map((file) => file.filename);
+              const hasStep = new RegExp(`^\\s*- \\[[ xX]\\] [^\\n]*\\b${verb}\\b`, 'm').test(afterDeploy ?? '');
+              if (changed.length > 0 && !hasStep) {
+                core.setFailed(`${changed.join(', ')} changed, and Flux does not apply it. Add a step under \`## After deploy\`, ` +
+                               `for example \`- [ ] ${example}\`, so \`/post-release\` applies it; the check re-runs on the edit.`);
+              }
+            }
 
             const wanted = new Set();
             if (TYPES.has(type)) wanted.add(type);

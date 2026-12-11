@@ -20,6 +20,8 @@ work and every other session can be closed once its pull request merges.
 - **`apply-alerts` runs `deploy/alerts/apply.sh --env <env>`**: `--diff`, then the apply, then `--check`, through the `ej.sh` forward. `--diff` and
   `--check` are reads. The apply writes, so it waits for the operator's `/permissions` approval of that call. The commands come from
   [Alert rules](#alert-rules), never from the pull request's body.
+- **`apply-dashboards` runs `deploy/dashboards/apply.sh --env <env>`** on each named file: `--diff`, then the apply, then `--diff` again. The apply
+  writes and waits for the same approval. The commands come from [Dashboards](#dashboards).
 - **Run every `run` step from a worktree of the version the cluster runs**, never by switching the main checkout:
   `git worktree add --detach ../event-junkie-release-v<X.Y.Z> v<X.Y.Z>` for production, the snapshot's commit for staging. `git worktree remove` it
   afterwards. The scripts read their data from the tree (`http/importer/seed/venues/`, `docs/licence-review/`, `docs/venue-images/`). An older checkout
@@ -47,17 +49,19 @@ work and every other session can be closed once its pull request merges.
 - [ ] production: check V073 applied, and the `ctm` promoter row is gone
 - [ ] production: run scripts/promoter-websites.py --env production --apply
 - [ ] both: apply-alerts ej-transit-stops-stale
+- [ ] both: apply-dashboards is-it-healthy.json
 ```
 
 One step per line: `<env>: <verb> <arguments>`, or `<env> (<when>): <verb> <arguments>` for a step that is not due at the deployment. The verbs are:
 
-| Verb                                   | Does                                                                                                                                                                                              |
-| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `force-import <slug>[, <slug>…]`/`all` | Fetches those sources without the validators, so a parser fix reaches the rows already stored. A source type (`eight_mm`) that one source carries also works                                      |
-| `check <what to confirm>`              | A read only: logs, the admin or public API, a read-only database query. The text says what passes                                                                                                 |
-| `run <scripts/… command>`              | A script under `scripts/`, exactly as written                                                                                                                                                     |
-| `resolve-reports <id>[, <id>…]`        | Production only. Resolves the open problem reports (#4399) on those event ids, or on `<kind>/<id>` for an act, promoter or venue (#5603), as fixed, once the fix is live. `/fix-events` writes it |
-| `apply-alerts <rule>[, <rule>…]`       | Compares `deploy/alerts` with the deployed commit, then diffs, applies and checks the rules ([Alert rules](#alert-rules)). Names every rule the pull request adds, changes or removes             |
+| Verb                                   | Does                                                                                                                                                                                                 |
+| -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `force-import <slug>[, <slug>…]`/`all` | Fetches those sources without the validators, so a parser fix reaches the rows already stored. A source type (`eight_mm`) that one source carries also works                                         |
+| `check <what to confirm>`              | A read only: logs, the admin or public API, a read-only database query. The text says what passes                                                                                                    |
+| `run <scripts/… command>`              | A script under `scripts/`, exactly as written                                                                                                                                                        |
+| `resolve-reports <id>[, <id>…]`        | Production only. Resolves the open problem reports (#4399) on those event ids, or on `<kind>/<id>` for an act, promoter or venue (#5603), as fixed, once the fix is live. `/fix-events` writes it    |
+| `apply-alerts <rule>[, <rule>…]`       | Compares `deploy/alerts` with the deployed commit, then diffs, applies and checks the rules ([Alert rules](#alert-rules)). Names every rule the pull request adds, changes or removes                |
+| `apply-dashboards <file>[, <file>…]`   | Diffs, applies and diffs again the dashboards in `deploy/dashboards/` ([Dashboards](#dashboards)). Names every file the pull request changes. An apply gives each one a new id, so a bookmark breaks |
 
 **A new venue** takes this block per environment, in this order, with the venues' names. `--allow-unreviewed` is not optional: Uber Eats Music Hall
 stays unreviewed on purpose (`docs/licence-review/README.md` §6), and `--enable` refuses without it.
@@ -163,7 +167,8 @@ environments in the arguments that are due (see [When a step is due](#the-format
    ([A new venue](#the-format-a-pull-request-writes)). Then run the held `--enable` lines. The rows it lists and the ones the operator deleted go in the
    report.
 
-7. **Alert rules**, last, by [Alert rules](#alert-rules). Merge every `apply-alerts` step of the environment into one run.
+7. **Alert rules and dashboards**, last, by [Alert rules](#alert-rules) and [Dashboards](#dashboards). Merge every `apply-alerts` step of the
+   environment into one run, and every `apply-dashboards` step into another.
 
 ### Alert rules
 
@@ -199,6 +204,32 @@ An alert rule is an API object that Flux does not reconcile ([deploy/alerts/READ
    deletes it in the UI, and a second `--diff` proves it. `--check` exits 1 for any rule with `NO DATA`, so read the step's rules and
    report the others. Then tick and comment (Step 4). A `both:` box needs both environments. Without the operator's approval for the apply, the box stays
    unticked and the commands go in the report. Remove the worktree once the output is in.
+
+### Dashboards
+
+A dashboard is an API object that Flux does not reconcile either. `label-pr.yml` fails a pull request that changes `deploy/dashboards/*.json`
+without this step (#6359).
+
+1. **Diff each named file**, staging first, from the worktree of the deployed commit. It is a read:
+
+    ```sh
+    cd <worktree>/deploy/dashboards
+    ./apply.sh --env staging --diff <file>     # then --env production
+    ```
+
+    A file that already matches needs no apply. **Apply only when every field `--diff` reports is one the pull request changed.** Any other field is
+    drift, such as a panel edited in the UI, and an apply would lose it: apply nothing, and report the field.
+
+2. **Apply, then diff again**, one file at a time. The apply is a write: the operator's `/permissions` approval first.
+
+    ```sh
+    ./apply.sh --env staging <file>
+    ./apply.sh --env staging --diff <file>     # exits 0
+    ```
+
+3. **Read the output.** It passes when `cluster:` names the right environment and the second `--diff` exits 0. The apply replaces the dashboard under a
+   new id, so say so in the comment. A removed file has nothing to diff: the operator deletes the dashboard in the UI, and the box stays open until then.
+   Tick and comment (Step 4). A `both:` box needs both environments. Remove the worktree once the output is in.
 
 ## Step 4 — Record it on the pull request
 
