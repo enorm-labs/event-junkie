@@ -25,8 +25,9 @@ import java.time.LocalTime
 /**
  * Pure parser for one ACUD event page. The header line names the room and one time, `ACUD CLUB 20h → Concert`. The
  * text below repeats the facts in free form: a labelled `Start:` there wins over the header's time, which is sometimes
- * the doors time. `Doors:`, `Entrance:`, `Tickets: 16E` and `FREE ENTRY` lines, a ticket link after `Presale:`,
- * `Ticketing` or `presale link:`, or one that reads `PRESALE ONLY`, and a `Line up` or `// dj:` paragraph are read where present.
+ * the doors time. `Doors:`, `Entrance:`, `Tickets: 16E`, `Club tickets:` and `FREE ENTRY` lines, also after a `•` bullet, a ticket
+ * link after `Presale:`, `Ticketing` or `presale link:`, or one that reads `PRESALE ONLY`, a plain-text URL after `Presale:`, and a
+ * `Line up` or `// dj:` paragraph are read where present. A price line with two amounts is kept as the note.
  * `PRESALE ONLY` makes the entrance amount a presale price, and the amount lines below it the note.
  * The paragraph names one act per line, or a festival's acts on one line between
  * slashes (`ABIGAIL TOLL / ACTIVEMIRROR /CALVIN LOVE`). A heading can carry a qualifier, `Lineup (A-Z):`, and an act its
@@ -52,7 +53,7 @@ class AcudMachtNeuEventPageScraper {
             )
         val content = article.selectFirst(".event-article__content")
         val text = content?.let { htmlParagraphText(it.html()) }
-        val lines = text?.lines().orEmpty()
+        val lines = text?.lines().orEmpty().map { it.replaceFirst(BULLET, "") }
         val startTime = lines.firstNotNullOfOrNull { labelledClock(it, START_LABELS) } ?: header?.let(::headerTime)
         val entranceLine = lines.indexOfFirst { labelledPrice(it) != null }
         val entrance = lines.getOrNull(entranceLine)?.let(::labelledPrice) ?: lines.firstOrNull { FREE_ENTRY.containsMatchIn(it) }?.trim()
@@ -66,7 +67,7 @@ class AcudMachtNeuEventPageScraper {
             doorsTime = lines.firstNotNullOfOrNull { labelledClock(it, DOORS_LABELS) }?.takeIf { it != startTime },
             room = header?.groupValues?.get(1)?.let(::roomName),
             imageUrl = article.selectFirst(".event-article__figure img[src]")?.absUrl("src").blankToNull(),
-            ticketUrl = content?.let(::ticketUrl),
+            ticketUrl = content?.let { ticketUrl(it, lines) },
             priceBoxOffice = amount.takeUnless { presaleOnly },
             pricePresale = amount.takeIf { presaleOnly },
             priceNote = if (amount == null) entrance else lowerTiers(lines, entranceLine).takeIf { presaleOnly },
@@ -130,13 +131,23 @@ class AcudMachtNeuEventPageScraper {
     /**
      * The first link whose label just before it names a presale or tickets: `Presale: <a>`, `Ticketing<br><a>`,
      * `Resident Advisor ticket link: <a>`. Failing that, the first link that is itself the label: `<a>PRESALE ONLY</a>`.
+     * Failing that, a URL the page writes as plain text after such a label, `Presale: https://luma.com/…` (#6368). The
+     * line-up's plain URLs follow an act's name, not a label, so they stay out.
      */
-    private fun ticketUrl(content: Element): String? {
+    private fun ticketUrl(
+        content: Element,
+        lines: List<String>
+    ): String? {
         val links = content.select("a[href]")
         val link =
             links.firstOrNull { link -> textBefore(link)?.let { TICKET_LABEL.containsMatchIn(it) } == true }
                 ?: links.firstOrNull { TICKET_LINK_TEXT.matches(it.text().trim()) }
-        return link?.absUrl("href").blankToNull()
+        return link?.absUrl("href").blankToNull() ?: lines.firstNotNullOfOrNull(::plainTicketUrl)
+    }
+
+    private fun plainTicketUrl(line: String): String? {
+        val url = PLAIN_URL.find(line) ?: return null
+        return url.value.takeIf { TICKET_LABEL.containsMatchIn(line.substring(0, url.range.first)) }
     }
 
     private fun textBefore(link: Element): String? {
@@ -188,7 +199,18 @@ class AcudMachtNeuEventPageScraper {
 
         val ENTRANCE = Regex("""^\s*(?:entrance(?:\s+fee)?|eintritt)\s*:\s*(.*)$""", RegexOption.IGNORE_CASE)
 
-        val DOOR_PRICE = Regex("""^\s*(?:tickets?\s*:|price at the door(?:\s+(?:will be|is))?\s*:?)\s*(.*)$""", RegexOption.IGNORE_CASE)
+        /** `Tickets:`, or one word before it that is not a presale's (`Club tickets:`), or `Price at the door`. */
+        val DOOR_PRICE =
+            Regex(
+                """^\s*(?:(?:(?!presale|vorverkauf|vvk)\p{L}+\s+)?tickets?\s*:|price at the door(?:\s+(?:will be|is))?\s*:?)\s*(.*)$""",
+                RegexOption.IGNORE_CASE
+            )
+
+        /** A list bullet before a line's label, `• Club tickets:`; a hyphen or star only with a space after it. */
+        val BULLET = Regex("""^\s*(?:•\s*|[-*–]\s+)""")
+
+        /** A URL up to the next space, without a sentence's closing `.`, `,`, `;` or `)`. */
+        val PLAIN_URL = Regex("""https?://\S*[^\s.,;)]""")
 
         /** An amount, or a sliding scale, just before `at the door`. */
         val AMOUNT_AT_THE_DOOR =

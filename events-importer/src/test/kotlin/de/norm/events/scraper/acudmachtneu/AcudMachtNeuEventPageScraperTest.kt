@@ -226,6 +226,33 @@ class AcudMachtNeuEventPageScraperTest {
     }
 
     @Test
+    fun `reads a presale URL written as plain text, a bulleted price line with two tiers as the note, and no line-up URL as the ticket`() {
+        // Event 2401 (#6368).
+        val event = scrape("acudmachtneu-event-construct-deconstruct.html", "https://acudmachtneu.de/events/2401/construct-deconstruct/")
+
+        event.ticketUrl shouldBe "https://luma.com/xetas51a"
+        event.priceNote shouldBe "early bird €13, standard €17"
+        event.priceBoxOffice.shouldBeNull()
+        event.pricePresale.shouldBeNull()
+        event.startTime shouldBe LocalTime.of(16, 0)
+        event.artists.map { it.name } shouldContainExactly listOf("HK_A.S.", "AIRSHPD", "Tina von Kugler", "KÜRÜF", "Eric Oder")
+    }
+
+    @Test
+    fun `reads no plain line-up URL as the ticket, a bulleted club tickets amount as the door price, and no presale tickets as a door price`() {
+        val lineUpOnly = scrapeContent("Line-up:<br />Anna – https://soundcloud.com/anna<br />Bert – https://example.de/bert")
+        val punctuated = scrapeContent("Tickets: https://example.de/shop.")
+        val club = scrapeContent("• Club tickets: 12 €<br />- Doors: 21:00")
+        val presale = scrapeContent("Presale tickets: 12 €")
+
+        lineUpOnly.ticketUrl.shouldBeNull()
+        punctuated.ticketUrl shouldBe "https://example.de/shop"
+        club.priceBoxOffice?.toPlainString() shouldBe "12"
+        club.doorsTime shouldBe LocalTime.of(21, 0)
+        presale.priceBoxOffice.shouldBeNull()
+    }
+
+    @Test
     fun `reads the gallery as the room of an exhibition`() {
         val event = scrape("acudmachtneu-event-orbital-decay.html", "https://acudmachtneu.de/events/2379/orbital-decay")
 
