@@ -33,6 +33,7 @@ val LUX_LIMITATIONS =
         AcceptedLimitation(LimitedAspect.EVENT_TYPE, "the site names no category; every night is a DJ night", verified = "2026-10-17"),
         AcceptedLimitation(LimitedAspect.DOORS_TIME, "the site prints one time per night, marked as doors only on some nights", verified = "2026-10-17"),
         AcceptedLimitation(LimitedAspect.END_TIME, "the site prints no end time beyond an open-ended late", verified = "2026-10-17"),
+        AcceptedLimitation(LimitedAspect.IMAGE, "the programme carries a picture for some nights only", verified = "2026-12-10"),
         AcceptedLimitation(LimitedAspect.TICKET_URL, "the bar sells no tickets and links no ticket shop", verified = "2026-10-17"),
         AcceptedLimitation(LimitedAspect.GENRE, "the site names no style beyond a free-text tagline", verified = "2026-10-17"),
         AcceptedLimitation(LimitedAspect.PRICE_PRESALE, "entry is free or a donation, and there is no presale", verified = "2026-10-17"),
