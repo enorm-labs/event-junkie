@@ -78,7 +78,7 @@ jobs:
       # The skill is `.agents/skills/`, reached through the `.claude/skills` symlink, so the checkout is what resolves it.
       - name: Run /security-triage
         id: claude
-        uses: anthropics/claude-code-action@b316733c35db57a22f891345e735bf74e2ed4ac8 # v1
+        uses: anthropics/claude-code-action@d305b0f28abc435c6c13fb5a49abec683fbfc74f # v1
         env:
           # The Actions token, under a name the action does not overwrite. Read-only.
           ACTIONS_GITHUB_TOKEN: ${{ github.token }}

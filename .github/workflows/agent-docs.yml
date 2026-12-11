@@ -57,7 +57,7 @@ jobs:
 
       # `format-markdown.sh` needs the pinned oxfmt from the frontend's lockfile, not one on PATH.
       - name: Set up Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '26' # should match the version specified in .nvmrc
           cache: 'npm'
@@ -69,7 +69,7 @@ jobs:
 
       - name: Run /update-docs
         id: claude
-        uses: anthropics/claude-code-action@b316733c35db57a22f891345e735bf74e2ed4ac8 # v1
+        uses: anthropics/claude-code-action@d305b0f28abc435c6c13fb5a49abec683fbfc74f # v1
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           display_report: true
