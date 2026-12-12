@@ -119,7 +119,7 @@ class PinnedFieldImportIntegrationTest : BaseControllerTest() {
             kept.map { it.formattedMessage.substringAfter("pinned ").substringBefore(" of") } shouldContainExactlyInAnyOrder
                 listOf("title", "genre", "lineup", "genres")
             kept.forEach { line -> line.keyValuePairs.single { it.key == LogFields.EVENT_ID }.value shouldBe id }
-            lines.single { it.level == Level.INFO && it.formattedMessage.startsWith("Kept 4 pinned field(s)") }
+            lines.count { it.level == Level.INFO && it.formattedMessage.startsWith("Kept 4 pinned field(s)") } shouldBe 1
             val stored = webTestClient.getAdminEvent(id)
             stored.title shouldBe "The Adicts (live)"
             stored.slug shouldBe edited.slug

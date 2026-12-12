@@ -79,7 +79,7 @@ class ImageCacheServiceIntegrationTest : BaseControllerTest() {
             val properties =
                 ImageStorageProperties(bucket = "images", prefix = "staging", endpoint = minio.s3URL, accessKey = minio.userName, secretKey = minio.password)
             val client = ImageStorageConfig().s3AsyncClient(properties)!!
-            runCatching { client.createBucket(CreateBucketRequest.builder().bucket("images").build()).await() }
+            val _ = runCatching { client.createBucket(CreateBucketRequest.builder().bucket("images").build()).await() }
             ImageStorage(client, properties)
         }
 
