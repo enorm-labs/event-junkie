@@ -225,6 +225,44 @@ class InselApiScraperTest {
     }
 
     @Test
+    fun `drops the series of the credited promoter in front of the act`() {
+        // Event 17633.
+        val event = credited("All Rooms SOMMERINSEL: Olli Schulz & Band", "All Rooms prs.")
+        event.artists shouldContainExactly listOf(ScrapedArtist("Olli Schulz", ArtistRole.HEADLINER, titleDerived = true))
+        event.promoters shouldContainExactly listOf("All Rooms")
+        event.title shouldBe "All Rooms SOMMERINSEL: Olli Schulz & Band"
+    }
+
+    @Test
+    fun `matches the credited promoter in any case and spelling of the credit`() {
+        credited("ALL ROOMS Sommerinsel: Olli Schulz", "All Rooms präsentiert:").artists.map { it.name } shouldContainExactly listOf("Olli Schulz")
+        credited("All Rooms prs. SOMMERINSEL: Olli Schulz", "ALL ROOMS presents").artists.map { it.name } shouldContainExactly listOf("Olli Schulz")
+        credited("All Rooms: Olli Schulz", "All Rooms prs.").artists.map { it.name } shouldContainExactly listOf("Olli Schulz")
+    }
+
+    @Test
+    fun `keeps a colon title whole when no promoter is credited or the credit is another`() {
+        single("SOMMERINSEL: Olli Schulz").artists.map { it.name } shouldContainExactly listOf("SOMMERINSEL: Olli Schulz")
+        credited("All Rooms SOMMERINSEL: Olli Schulz", "ATOK prs.").artists.map { it.name } shouldContainExactly listOf("All Rooms SOMMERINSEL: Olli Schulz")
+        // The credited name has to end where a word ends: `All` is not the start of `Allstars`.
+        credited("Allstars Night: Olli Schulz", "All prs.").artists.map { it.name } shouldContainExactly listOf("Allstars Night: Olli Schulz")
+    }
+
+    @Test
+    fun `drops only the series up to the first colon when the act has its own`() {
+        credited("All Rooms SOMMERINSEL: Bilderbuch: Gelb", "All Rooms prs.").artists.map { it.name } shouldContainExactly listOf("Bilderbuch: Gelb")
+    }
+
+    private fun credited(
+        name: String,
+        credit: String
+    ): ScrapedEvent {
+        val json =
+            """{"data":{"allDatoCmsEvent":{"edges":[{"node":{"slug":"x","name":"$name","time":"2026-10-12T20:00:00+02:00","description":"<p>$credit</p>"}}]}}}"""
+        return scraper.scrape(json, sourceUrl).shouldNotBeNull().single()
+    }
+
+    @Test
     fun `drops a workshop, a participation format`() {
         // Event 16041.
         val json =
