@@ -293,7 +293,7 @@ class GretchenOverviewPageScraper {
      * `<em>`, and `<b>` floor headers (`AFRO FLOOR`, `RECYCLE NEOSIGNAL`), which the source renders
      * flush against the first act with no `<br>`. Each line is then dropped if a credit or note
      * ([isCreditOrNoteLine]: "Hosted by …", "Live Visuals by …", "Ersatztermin vom …", "VVK ab 30.10.", an
-     * instrument-credited member list, a bare "+ guests" or "+ more"); stripped of a role prefix
+     * instrument-credited member list, a bare "+ guests" or "+ more", a `DANCE PERFORMANCE:` heading); stripped of a role prefix
      * ([stripCreditPrefix]: "Support:", "+ Show:", "Opening DJ-Set by"; a support or opening-set remainder
      * `A & B` is two acts, [splitCreditList]); split on `feat.`/`ft.`
      * ([splitFeaturedActs]: "Mop Mop ft. Anthony Joseph"); freed of a sound system's jobs ([splitSoundsystemCrew]); cleaned of country/`*live*`/`+tag`
@@ -426,9 +426,11 @@ class GretchenOverviewPageScraper {
      * ("VVK ab 30.10."), an instrument-credited member list ("… (Bass), … (Drums)"), a bare
      * "+ (special) guests", a "+ more" continuation ([isPlaceholderName]) —
      * read before [cleanArtistName] strips the `+` and leaves "more", which is also a band's name.
+     * A line that ends in `:` heads the acts below it (`DANCE PERFORMANCE:`, #6404); `Support: X` goes on to [stripCreditPrefix].
      */
     private fun isCreditOrNoteLine(line: String): Boolean =
-        isPlaceholderName(line) ||
+        line.endsWith(':') ||
+            isPlaceholderName(line) ||
             DROP_LINE_PATTERN.containsMatchIn(line) ||
             INSTRUMENT_CREDIT_PATTERN.containsMatchIn(line) ||
             SCHEDULE_NOTE_PATTERN.containsMatchIn(line) ||
