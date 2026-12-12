@@ -59,10 +59,10 @@ class KoepiBillScraperTest {
                 "Dj Diosa" to ArtistRole.DJ,
                 "F4gelicious" to ArtistRole.DJ,
                 "Zongeh" to ArtistRole.DJ,
-                "SPACEWIFE NOVA SLUTURA" to ArtistRole.GUEST,
-                "Noélie" to ArtistRole.GUEST,
-                "Venus Hearttrap" to ArtistRole.GUEST,
-                "Skid Marx" to ArtistRole.GUEST
+                "SPACEWIFE NOVA SLUTURA" to ArtistRole.SUPPORT,
+                "Noélie" to ArtistRole.SUPPORT,
+                "Venus Hearttrap" to ArtistRole.SUPPORT,
+                "Skid Marx" to ArtistRole.SUPPORT
             )
         bill.genre.shouldBeNull()
     }
