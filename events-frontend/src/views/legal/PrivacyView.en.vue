@@ -367,6 +367,18 @@ const { t } = useI18n()
         operated by a US company; choosing to write there rather than by email is yours.
       </p>
       <p>
+        <strong>Donations.</strong> The About page links to Event Junkie's page on Ko-fi. Nothing is
+        loaded from Ko-fi: your browser contacts Ko-fi only when you follow that link. Ko-fi is run
+        by Ko-fi Labs Limited, London, United Kingdom, and the payment is handled by Stripe or
+        PayPal. Each of them is responsible for its own processing, under its own privacy notice. If
+        you donate, I receive from Ko-fi and the payment provider the name you give, your e-mail
+        address, the amount and your message, by e-mail and in their dashboards. I never receive
+        your full card or bank details. I use these data to process the donation and to keep the
+        records tax law requires (Art. 6 (1) (b) and (c) GDPR). I keep them as long as tax law
+        requires, at most ten years after the end of the year of the donation, and then delete them.
+        Donating is optional, and nothing on this site depends on it.
+      </p>
+      <p>
         <strong>Retention:</strong> I keep an email until your request is dealt with, and delete it
         <strong>one year after that at the latest</strong>. The year covers follow-up questions
         about the same request.

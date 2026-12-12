@@ -16,7 +16,7 @@ describe('About page table of contents', () => {
     const source = page(locale)
 
     expect(tocTargets(source)).toEqual(sectionIds(source))
-    expect(sectionIds(source)).toHaveLength(7)
+    expect(sectionIds(source)).toHaveLength(8)
   })
 
   it('uses the same anchors in both languages, so a link works whichever locale opens it', () => {

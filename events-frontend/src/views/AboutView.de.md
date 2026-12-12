@@ -14,6 +14,7 @@ import ProsePage from '@/components/ProsePage.vue'
 import { useLocalePath } from '@/composables/useLocalePath'
 import { feedbackMailto } from '@/lib/feedback'
 import { CONTROLLER } from '@/lib/legal'
+import { KOFI_URL } from '@/lib/links'
 
 const localePath = useLocalePath()
 </script>
@@ -36,6 +37,7 @@ Stöbere durch alles und plan im Kalender deine Woche. So findest du die Abende,
     <li><RouterLink :to="{ hash: '#ai' }">Mit KI-Agenten gebaut</RouterLink></li>
     <li><RouterLink :to="{ hash: '#install' }">Als App installieren</RouterLink></li>
     <li><RouterLink :to="{ hash: '#help' }">Mithelfen</RouterLink></li>
+    <li><RouterLink :to="{ hash: '#support' }">Laufende Kosten</RouterLink></li>
     <li><RouterLink :to="{ hash: '#beta' }">Warum da beta steht</RouterLink></li>
   </ul>
 </nav>
@@ -131,6 +133,17 @@ Was ein Foto braucht:
 - **Keine Menschen, die man erkennen kann.**
 - **Dein eigenes Foto.** Kein Flyer, kein Screenshot und kein Bild von der Website der Location.
 - **Querformat, mindestens 1600 Pixel breit**, scharf, ohne Wasserzeichen und ohne Text.
+
+</section>
+
+<!-- „Event Junkie unterstützen“ im Footer verlinkt hierher (#480). Die id ist in beiden Sprachfassungen dieselbe. -->
+<section id="support" class="scroll-mt-8">
+
+## Laufende Kosten
+
+Der Betrieb von Event Junkie kostet rund 50 € im Monat: die Server, die Domains und die Postanschrift, die das Impressum verlangt. Ich bezahle das selbst.
+
+Wenn dir die Seite etwas wert ist, kannst du bei <a :href="KOFI_URL">Ko-fi</a> etwas beitragen. Jede Spende fließt in diese Kosten. Eine Gegenleistung gibt es nicht: Alles auf Event Junkie bleibt für alle kostenlos, ohne Werbung und ohne bezahlte Platzierungen. Spenden sind nicht steuerlich absetzbar, denn Event Junkie ist nicht gemeinnützig.
 
 </section>
 
