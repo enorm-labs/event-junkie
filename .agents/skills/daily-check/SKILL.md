@@ -334,8 +334,8 @@ runs says "only on the operator's number", auto mode is that number. Work throug
 
 **Guardrails:**
 
-- **At most 100 cluster writes per run.** At the 101st, stop. List what is left under **Not applied** and ask the operator. Each API call that
-  writes counts once: a new event with three new acts is four. A normal day needs about 70.
+- **At most 200 cluster writes per run.** At the 201st, stop. List what is left under **Not applied** and ask the operator. Each API call that
+  writes counts once: a new event with three new acts is four. A normal day needs about 70, a heavy one over 100.
 - **Re-read before each write.** An item someone judged since the report is skipped, with the reason.
 - **Stop a page at its first refused write.** A 4xx or 5xx ends that page's writes. The rest of the page stays as proposals, and the next page goes on.
 - **Keep an undo.** Write `temp/daily-check-<YYYY-MM-DD>-applied.md` as you go: one line per write with its number, the id, the value before and
