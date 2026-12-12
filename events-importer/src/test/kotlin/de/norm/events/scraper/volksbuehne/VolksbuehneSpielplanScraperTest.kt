@@ -126,6 +126,32 @@ class VolksbuehneSpielplanScraperTest {
     @CsvSource(
         delimiter = '|',
         value = [
+            "Live Transmission Three mit Sophia Eisenhut, Isabel Lewis, Mira Mann, Jules Reidy, Ingo Reulecke | " +
+                "Sophia Eisenhut;Isabel Lewis;Mira Mann;Jules Reidy;Ingo Reulecke",
+            "Live Transmission Two mit Afonso Arrepia Ferreira, Isabel Lewis, Mira Mann, Juno Meinecke, Shade Théret, Felix Leon Westner | " +
+                "Afonso Arrepia Ferreira;Isabel Lewis;Mira Mann;Juno Meinecke;Shade Théret;Felix Leon Westner",
+            "mit Dirk Bell, Isabel Lewis und Mira Mann | Dirk Bell;Isabel Lewis;Mira Mann",
+            "Mit Mitski und Smith | Mitski;Smith",
+            "Live Transmission mit Mitski | Mitski",
+            "Konzertabend mit DJ-Sets von Mitski und Smith | Mitski;Smith",
+            "Mitski & Smith | Mitski;Smith",
+            "Ein Abend mit den schönsten Liedern aus vier Jahrzehnten Pop | ''",
+            "Ein Abend mit Musik nach Brecht | ''",
+            "Eins Zwei Drei Vier Fünf Sechs mit Sophia Eisenhut, Isabel Lewis | ''",
+            "Live, Transmission mit Sophia Eisenhut, Isabel Lewis | Live;Transmission mit Sophia Eisenhut;Isabel Lewis"
+        ]
+    )
+    fun `drops a part's name of up to five words before a concert line's mit, and reads any other line as before (#6402)`(
+        line: String,
+        names: String
+    ) {
+        VolksbuehneSpielplanScraper.concertNames(line) shouldBe names.split(';').filter { it.isNotBlank() }
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        value = [
             "Konzert | Olan Monk, Nick Klein | Olan Monk;Nick Klein",
             "Konzert | CTM 2027: Klara Lewis presents „Opening“, Radie Peat | Klara Lewis;Radie Peat",
             "Konzert | CTM 2027: Dumama presents „This Moment is Also Fleeting“, Marina Herlop presents „Dja Dja“ | Dumama;Marina Herlop",
