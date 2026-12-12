@@ -362,20 +362,31 @@ private fun subtitleCredit(subtitle: String): String? =
 
 /**
  * The act of a `<show> - <act>` title, when the description names the act on its own and never
- * the show: `HERE WE ARE - BRIGADE LOCO` celebrates "10 years of Brigade Loco" (event 12027). Null
- * for any other title. A tour name is never the act, so `DOMINIUM - NIGHT IS CALLING TOUR 2026` keeps Dominium.
+ * the show: `HERE WE ARE - BRIGADE LOCO` celebrates "10 years of Brigade Loco" (event 12027). A tour name is never the act,
+ * so `DOMINIUM - NIGHT IS CALLING TOUR 2026` keeps Dominium. Also the act of a `<n> JAHRE <act>` title, when the description
+ * names it outside the title: `30 JAHRE TIEFENRAUSCH` tells how "Tiefenrausch" was founded (event 17646). The shared rule
+ * leaves such a title unbilled, because the name can be a club's own birthday, so SO36's own stays unbilled here too.
+ * Null for any other title.
  */
 private fun showNamedAct(
     title: String,
     description: String?
 ): String? {
-    val parts = title.split(SPACED_DASH).map { it.trim() }
-    if (parts.size != 2 || parts.any { it.isBlank() } || description == null) return null
+    if (description == null) return null
     val prose = description.replace(title, "", ignoreCase = true)
+    ANNIVERSARY_TITLE.matchEntire(title.trim())?.let { match ->
+        val act = match.groupValues[1].trim()
+        return act.takeIf { !it.equals(VENUE_NAME, ignoreCase = true) && !isNonArtistName(it) && standsAlone(it, prose) }
+    }
+    val parts = title.split(SPACED_DASH).map { it.trim() }
+    if (parts.size != 2 || parts.any { it.isBlank() }) return null
     val (show, act) = parts
     val namesAnAct = stripArtistSuffix(act) == act && !isNonArtistName(act)
     return act.takeIf { namesAnAct && standsAlone(act, prose) && !standsAlone(show, prose) && !QuotedWork.quotes(act, description) }
 }
+
+/** A title that is only an anniversary and a name: `30 JAHRE TIEFENRAUSCH`, `25 Years of Skeptic`. */
+private val ANNIVERSARY_TITLE = Regex("""\d+\.?\s+(?:jahre|years)(?:\s+of)?\s+(\p{L}[\p{L}\d'’ .&-]*)""", RegexOption.IGNORE_CASE)
 
 /** Whether [name] occurs in [text] as a whole phrase, ignoring case. */
 private fun standsAlone(

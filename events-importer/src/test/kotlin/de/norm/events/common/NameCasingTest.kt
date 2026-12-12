@@ -79,6 +79,7 @@ class NameCasingTest {
         assertSoftly {
             deshout("  TC THE 3RD ") shouldBe "TC The 3RD"
             deshout("DJ KOZE") shouldBe "DJ Koze"
+            deshout("ZZ TOP") shouldBe "ZZ Top"
             deshout("Max MUSTERMANN") shouldBe "Max Mustermann"
             deshout("A  B") shouldBe "A  B"
         }

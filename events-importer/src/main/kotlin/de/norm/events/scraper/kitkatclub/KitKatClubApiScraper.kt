@@ -40,6 +40,7 @@ import java.time.LocalTime
  * - **A line-up with `▪` lines names a floor on each**, `▪ DRAGON FLOOR`, and bills the `▫` lines under it there (event 394).
  * A `w/:` line that opens such a line-up names the night's hosts, `w/: BOUDICA LONDON & SKIN MADRID`, whose floors follow:
  * they are its promoters, and a host billed under a floor stays an act.
+ * - **A night is a party**, except a title `<act> - Live Concert`, which is a concert billing its act (event 17682).
  * - **The ticket link is a Resident Advisor URL inside `info`**, the only one the club prints.
  * - **`start` is when the doors open.** A weekend night's `info` adds a warm-up before the party, `Von 20 bis 22 Uhr` or
  * `Between 8 and 10 pm`; when it opens at `start`, its end is the party's start.
@@ -83,12 +84,13 @@ class KitKatClubApiScraper {
         val end = node.clockTime("end")
         val lines = node.textLines("lineup")
         val hostText = hostLine(lines)
+        val concertAct = LIVE_CONCERT_TITLE.matchEntire(title)?.groupValues?.get(1)
 
         return ScrapedEvent(
             title = title,
             soldOut = cleanedTitle.soldOut,
             description = description(node, info),
-            eventType = EventType.PARTY.name,
+            eventType = if (concertAct != null) EventType.CONCERT.name else EventType.PARTY.name,
             eventDate = eventDate,
             doorsTime = opens.takeIf { partyStart != null },
             startTime = partyStart ?: opens,
@@ -98,7 +100,9 @@ class KitKatClubApiScraper {
             sourceId = "${EventSource.KITKATCLUB.sourceIdPrefix}$id",
             ticketUrl = info.firstNotNullOfOrNull { RA_EVENT_URL.find(it)?.value },
             genre = genre(node.textLines("style")),
-            artists = lineup(if (hostText == null) lines else lines.drop(1))
+            artists =
+                lineup(if (hostText == null) lines else lines.drop(1))
+                    .ifEmpty { listOfNotNull(concertAct?.let { ScrapedArtist(name = it, role = ArtistRole.HEADLINER) }) }
         ).withTitleCrews(KITKATCLUB_NAMES, hostText?.let(::hosts).orEmpty() + hostingCrewsFromTitle(title, KITKATCLUB_NAMES))
     }
 
@@ -248,6 +252,9 @@ class KitKatClubApiScraper {
         const val NOON = 12
 
         const val HOURS_PER_DAY = 24
+
+        /** A concert the club rents out, named `<act> - Live Concert` (event 17682); every other night is a party. */
+        val LIVE_CONCERT_TITLE = Regex("""^(.+?)\s+[-–—]\s+live[\s-]*(?:concert|konzert)$""", RegexOption.IGNORE_CASE)
 
         val RA_EVENT_URL = Regex("""https://(?:[a-z]{2}\.)?ra\.co/events/\d+""")
 
