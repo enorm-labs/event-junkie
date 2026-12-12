@@ -42,4 +42,60 @@ class KoepiBillScraperTest {
         bill.genre.shouldBeNull()
         parseKoepiBill(null).artists.shouldBeEmpty()
     }
+
+    @Test
+    fun `reads labelled lists when no act is quoted, live acts first, then DJs and performers`() {
+        val bill =
+            parseKoepiBill(
+                "Live music: The Gutter, Gio, Vaz La Calva - Djs: Lithium, Dj Diosa, F4gelicious, Zongeh - " +
+                    "Performers: SPACEWIFE NOVA SLUTURA, Noélie, Venus Hearttrap, Skid Marx"
+            )
+        bill.artists.map { it.name to it.role } shouldBe
+            listOf(
+                "The Gutter" to ArtistRole.HEADLINER,
+                "Gio" to ArtistRole.SUPPORT,
+                "Vaz La Calva" to ArtistRole.SUPPORT,
+                "Lithium" to ArtistRole.DJ,
+                "Dj Diosa" to ArtistRole.DJ,
+                "F4gelicious" to ArtistRole.DJ,
+                "Zongeh" to ArtistRole.DJ,
+                "SPACEWIFE NOVA SLUTURA" to ArtistRole.GUEST,
+                "Noélie" to ArtistRole.GUEST,
+                "Venus Hearttrap" to ArtistRole.GUEST,
+                "Skid Marx" to ArtistRole.GUEST
+            )
+        bill.genre.shouldBeNull()
+    }
+
+    @Test
+    fun `parts a labelled list at a conjunction between names, but keeps a band-name tail`() {
+        val bill = parseKoepiBill("Bands: Gio & Vaz La Calva und Lithium\nDJ: Zongeh & The Gutters")
+        bill.artists.map { it.name to it.role } shouldBe
+            listOf(
+                "Gio" to ArtistRole.HEADLINER,
+                "Vaz La Calva" to ArtistRole.SUPPORT,
+                "Lithium" to ArtistRole.SUPPORT,
+                "Zongeh & The Gutters" to ArtistRole.DJ
+            )
+    }
+
+    @Test
+    fun `ends a labelled list at a line end and a sentence end, and reads a label in lower case`() {
+        val bill = parseKoepiBill("Soliparty im K\nlive: The Gutter, Gio. Doors at eight, bring friends\ndjs: Lithium.\nKein Bier für Nazis")
+        bill.artists.map { it.name to it.role } shouldBe
+            listOf("The Gutter" to ArtistRole.HEADLINER, "Gio" to ArtistRole.SUPPORT, "Lithium" to ArtistRole.DJ)
+    }
+
+    @Test
+    fun `bills nothing for a label with no names, a placeholder, or prose that only mentions live music`() {
+        parseKoepiBill("DJs: tba").artists.shouldBeEmpty()
+        parseKoepiBill("Live music:\nPerformers: - DJs: TBA").artists.shouldBeEmpty()
+        parseKoepiBill("Wir spielen alles, was live: klingt").artists.shouldBeEmpty()
+    }
+
+    @Test
+    fun `bills only the quoted acts when a description has both shapes`() {
+        val bill = parseKoepiBill("\"Krime\" (Hardcore Punk, Netherlands) - \"Sense\" (Punk, Bremen)\nDJs: Lithium, Zongeh")
+        bill.artists.map { it.name to it.role } shouldBe listOf("Krime" to ArtistRole.HEADLINER, "Sense" to ArtistRole.SUPPORT)
+    }
 }
