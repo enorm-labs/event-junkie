@@ -527,8 +527,8 @@ window.EJ_LINKS = {
           "label": "www.postflex.de/",
           "what": "Rented <em>ladungsfähige Anschrift</em> for the § 5 DDG imprint",
           "whatText": "Rented ladungsfähige Anschrift for the § 5 DDG imprint",
-          "status": "<strong>Rented 2026-08-21</strong> — €39.90/yr, in the imprint",
-          "statusText": "Rented 2026-08-21 — €39.90/yr, in the imprint"
+          "status": "<strong>Rented 2026-08-21</strong> — €47.48/yr, in the imprint",
+          "statusText": "Rented 2026-08-21 — €47.48/yr, in the imprint"
         },
         {
           "url": "https://datenschutz-generator.de/",

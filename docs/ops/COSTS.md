@@ -12,18 +12,17 @@ and confidently.
 | ----------------------------------------------------------------- | ----------------- | ----------- | ------------------------------------- |
 | **Hetzner Cloud** — servers, backups, volumes, addresses          | **€33.21**        | €398.55     | Measured, the API                     |
 | **Hetzner Webhosting S** + external domain — role mailboxes       | €2.67             | €31.99      | Invoice, 2026-10                      |
-| **Postflex** — the imprint address                                | €3.33             | **€39.90**  | Contracted                            |
+| **Postflex** — the imprint address                                | €3.96             | **€47.48**  | Invoice, 2026-08                      |
 | healthchecks.io                                                   | €0.00 (free tier) | €0.00       | Free tier                             |
 | Scaleway TEM — transactional mail                                 | €0.00 (free tier) | €0.00       | Free tier                             |
 | Scaleway Object Storage — the off-provider backup copy (ADR-062)  | ~€0.05            | ~€0.60      | Price list                            |
 | **Hetzner Object Storage** — logs, backups, images, state         | **€7.72**         | €92.68      | Invoice, 2026-10                      |
-| Domains (`event-junkie.de`, `event-junkie.com`, `eventjunkie.de`) | €1.16             | **€13.95**  | Contracted                            |
+| Domains (`event-junkie.de`, `event-junkie.com`, `eventjunkie.de`) | €2.86             | **€34.30**  | Invoice, 2026-08 and 2026-10          |
 | Anthropic API — translation, data check, Instagram drafts         | ~€1.70            | ~€20.40     | Measured for translation only (#1301) |
-| **Known total**                                                   | **€49.84**        | **€598.07** |                                       |
+| **Known total**                                                   | **€52.17**        | **€626.00** |                                       |
 
-**The `Source` column is the point of this page.** _Measured_ means re-derivable from the API by the script at the bottom. _Invoice_ means read off a Hetzner invoice, net plus 19%.
-_Contracted_ means a price agreed when the thing was ordered. It is a fact, but one that lives on an order confirmation rather than in any system this
-repository can query. Re-check it against an invoice once.
+**The `Source` column is the point of this page.** _Measured_ means re-derivable from the API by the script at the bottom. _Invoice_ means read off the
+provider's last invoice, VAT included. An invoice is a fact, but it lives in the operator's records rather than in any system this repository can query.
 
 **The Anthropic row is a floor, not a ceiling.** About $2 a month is the measured translation spend (#1301), converted to euros. The data check and the
 Instagram drafts use the same workspace and are not measured. The workspace limit of $20 a month ([ADR-041](../adr/ADR-041_AI_ASSISTED_DATA_QUALITY.md))
@@ -31,7 +30,7 @@ caps all three, so the worst month adds about €15 to the total.
 
 **Postflex and the domains are billed annually and the monthly figures are derived**, which is why their year is bold. Postflex is also the only line here that
 buys a legal capability rather than compute. It is a _ladungsfähige Anschrift_ for § 5 DDG, without which the site cannot lawfully be published at all
-([LEGAL.md](../LEGAL.md) §8.3, [#273](https://github.com/enorm-labs/event-junkie/issues/273)). At €39.90 it is 7% of the annual bill and the cheapest go-live
+([LEGAL.md](../LEGAL.md) §8.3, [#273](https://github.com/enorm-labs/event-junkie/issues/273)). At €47.48 it is 8% of the annual bill and the cheapest go-live
 blocker to clear — no engineering, no dependency, just an order.
 
 ## Hetzner Cloud, line by line
@@ -71,12 +70,12 @@ reaching a bucket in `fsn1` costs nothing, and why the buckets pin no server any
 Comfortably inside the included tier, so this is a flat line rather than a growing one — **for now**. The object count is the number to watch, not the size.
 94,791 objects accumulated in about nine hours of observability, which is what #625 is about.
 
-**Domains are at INWX, not Hetzner**, so they are invisible to everything else in this repository. Each of the three renews annually at €4.65.
+**Domains are at INWX, not Hetzner**, so they are invisible to everything else in this repository. Their invoices put each `.de` domain at €5.97 a year and `event-junkie.com` at €22.36, VAT included.
 
 **The mailboxes and the imprint address are contracts, not resources.** Neither appears in any API. Webhosting S is €1.90/month, plus €0.76 for
-`event-junkie.de` as an external domain. That domain is registered at INWX, so Hetzner charges to host mail for it ([EMAIL.md](EMAIL.md) §2). Postflex is
-€39.90/year, billed annually. The 2026-10 invoice confirms the webhosting at €1.60 and €0.64 net. Postflex
-still comes from the order. Correct it the first time a real invoice disagrees, and do not quietly promote it to "measured".
+`event-junkie.de` as an external domain. That domain is registered at INWX, so Hetzner charges to host mail for it ([EMAIL.md](EMAIL.md) §2). Postflex
+is €39.90 net a year, €47.48 with VAT, billed annually. Its first invoice also held a one-time item of €19.99 net, which the table leaves out. The
+2026-10 invoice confirms the webhosting at €1.60 and €0.64 net.
 
 **Transactional mail is billed per mail, by Scaleway** ([ADR-054](../adr/ADR-054_TRANSACTIONAL_MAIL_THROUGH_SCALEWAY_TEM.md)). The first 300 mails a month
 are free. From 2027-01-01, each further 1,000 mails cost €0.40 net, up from €0.25. `scripts/tem-quota.sh` prints the month's count against both limits.
@@ -103,7 +102,7 @@ to read.
 
 ## Re-deriving these numbers
 
-Do not trust this page. Regenerate it. Hetzner Cloud comes from the API. Object Storage and the webhosting come from an invoice, and the domains, Postflex and the Anthropic spend from their own accounts:
+Do not trust this page. Regenerate it. Hetzner Cloud comes from the API. Object Storage and the webhosting come from an invoice, and the domains, Postflex and the Anthropic spend from their invoices:
 
 ```sh
 cd infra && direnv exec . python3 - <<'PY'
