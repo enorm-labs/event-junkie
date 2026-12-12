@@ -803,7 +803,7 @@ is #5350.
 ### 8.3 The address
 
 § 5 DDG requires a _ladungsfähige Anschrift_, and a private individual has no company address to use. The decision was to **rent one from
-[Postflex](https://www.postflex.de/)** — done on **2026-08-21**, €39.90/year ([ops/COSTS.md](ops/COSTS.md)). It is in `CONTROLLER` in `lib/legal.ts` and
+[Postflex](https://www.postflex.de/)** — done on **2026-08-21**, €47.48/year ([ops/COSTS.md](ops/COSTS.md)). It is in `CONTROLLER` in `lib/legal.ts` and
 renders on all four legal pages.
 
 There is no way around this by omitting the imprint — Art. 13 GDPR requires the controller's identity and contact details in the privacy notice regardless.
@@ -928,7 +928,7 @@ Settled questions, so they are not re-litigated. The reasoning is in the section
 
 | #   | Question               | Decision                                                                                                                                                                                                                                       | Where                |
 | --- | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- |
-| 1   | Imprint address        | A rented _ladungsfähige Anschrift_ from Postflex, €39.90/yr. `c/o` is its own field                                                                                                                                                            | §8.3                 |
+| 1   | Imprint address        | A rented _ladungsfähige Anschrift_ from Postflex, €47.48/yr. `c/o` is its own field                                                                                                                                                            | §8.3                 |
 | 2   | Legal-page language    | English and German, German authoritative                                                                                                                                                                                                       | §6.1                 |
 | 3   | Version scheme         | Computed from the release tags and commits, and no file carries it. Only a released `X.Y.Z` links                                                                                                                                              | §4.7                 |
 | 4   | `package.json` version | A `0.0.0` placeholder. The site reads `GET /meta`                                                                                                                                                                                              | §4.6                 |
