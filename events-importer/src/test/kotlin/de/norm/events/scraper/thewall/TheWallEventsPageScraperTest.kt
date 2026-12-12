@@ -9,6 +9,7 @@ import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldStartWith
 import org.jsoup.Jsoup
 import org.junit.jupiter.api.Test
+import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.LocalTime
 
@@ -53,6 +54,34 @@ class TheWallEventsPageScraperTest {
         scraper.scrape(Jsoup.parse(html, url), url).single().imageUrl shouldBe
             "https://spotagig.eu/media/user_3ad6d03b/1790690908.227793/event_image.jpg"
     }
+
+    @Test
+    fun `reads the Eventbrite ticket page and its price from the offers (event 17749)`() {
+        val show = scraper.scrape(Jsoup.parse(offerEvent(15), url), url).single()
+
+        show.ticketUrl shouldBe "https://www.eventbrite.com/e/2006495305472"
+        show.pricePresale shouldBe BigDecimal(15)
+        show.free shouldBe false
+    }
+
+    @Test
+    fun `reads a 0 EUR offer as a reservation, with no price and not free (event 17748)`() {
+        val show = scraper.scrape(Jsoup.parse(offerEvent(0), url), url).single()
+
+        show.ticketUrl shouldBe "https://www.eventbrite.com/e/2006495305472"
+        show.pricePresale shouldBe null
+        show.free shouldBe false
+    }
+
+    private fun offerEvent(price: Int) =
+        """
+        <script type="application/ld+json">
+        {"@context": "https://schema.org", "@type": "Event", "name": "Comedy Therapy",
+         "url": "https://spotagig.eu/events/2026-12-25-lena-stolby-comedy-therapy/", "startDate": "2026-12-25T20:45:00",
+         "offers": [{"@type": "Offer", "name": "Eventbrite", "url": "https://www.eventbrite.com/e/2006495305472",
+                     "price": $price, "priceCurrency": "EUR", "availability": "https://schema.org/InStock"}]}
+        </script>
+        """.trimIndent()
 
     @Test
     fun `reads the clock as Berlin time, ignoring the +00 00 offset`() {
