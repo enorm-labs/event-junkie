@@ -14,6 +14,7 @@ import ProsePage from '@/components/ProsePage.vue'
 import { useLocalePath } from '@/composables/useLocalePath'
 import { feedbackMailto } from '@/lib/feedback'
 import { CONTROLLER } from '@/lib/legal'
+import { KOFI_URL } from '@/lib/links'
 
 const localePath = useLocalePath()
 </script>
@@ -36,6 +37,7 @@ Browse everything at a glance and open the calendar to plan your week, so you ca
     <li><RouterLink :to="{ hash: '#ai' }">Built with AI agents</RouterLink></li>
     <li><RouterLink :to="{ hash: '#install' }">Install as app</RouterLink></li>
     <li><RouterLink :to="{ hash: '#help' }">Help out</RouterLink></li>
+    <li><RouterLink :to="{ hash: '#support' }">Running costs</RouterLink></li>
     <li><RouterLink :to="{ hash: '#beta' }">Why it says beta</RouterLink></li>
   </ul>
 </nav>
@@ -131,6 +133,17 @@ What a photo needs:
 - **No people you can recognise.**
 - **Your own photo.** Not a flyer, a screenshot or a picture from the venue's website.
 - **Landscape, at least 1600 pixels wide**, sharp, with no watermark and no text on it.
+
+</section>
+
+<!-- The footer's "Support Event Junkie" links here (#480). The id is the same in both languages. -->
+<section id="support" class="scroll-mt-8">
+
+## Running costs
+
+Event Junkie costs about €50 a month to run: the servers, the domains, and the postal address the imprint requires. I pay for it myself.
+
+If the site is worth something to you, you can chip in on <a :href="KOFI_URL">Ko-fi</a>. Every donation goes to those costs. There is nothing extra in return: everything on Event Junkie stays free for everyone, with no ads and no paid placement. Donations are not tax-deductible, because Event Junkie is not a registered charity.
 
 </section>
 

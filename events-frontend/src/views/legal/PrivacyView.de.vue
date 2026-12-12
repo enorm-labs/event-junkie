@@ -400,6 +400,20 @@ const { t } = useI18n()
         E-Mail schreibst, entscheidest du.
       </p>
       <p>
+        <strong>Spenden.</strong> Die Seite „Über das Projekt“ verlinkt die Seite von Event Junkie
+        bei Ko-fi. Von Ko-fi wird nichts geladen: Dein Browser kontaktiert Ko-fi erst, wenn du dem
+        Link folgst. Ko-fi wird von der Ko-fi Labs Limited, London, Vereinigtes Königreich,
+        betrieben, die Zahlung wickeln Stripe oder PayPal ab. Jeder von ihnen ist für seine eigene
+        Verarbeitung verantwortlich, nach seiner eigenen Datenschutzerklärung. Wenn du spendest,
+        erhalte ich von Ko-fi und vom Zahlungsanbieter den Namen, den du angibst, deine
+        E-Mail-Adresse, den Betrag und deine Nachricht, per E-Mail und in deren Kontoübersicht.
+        Deine vollständigen Karten- oder Kontodaten erhalte ich nie. Ich verwende diese Daten, um
+        die Spende abzuwickeln und die Unterlagen aufzubewahren, die das Steuerrecht verlangt (Art.
+        6 Abs. 1 lit. b und c DSGVO). Ich bewahre sie auf, solange das Steuerrecht es verlangt,
+        höchstens zehn Jahre nach Ende des Jahres der Spende, und lösche sie dann. Spenden ist
+        freiwillig, und nichts auf dieser Seite hängt davon ab.
+      </p>
+      <p>
         <strong>Speicherdauer:</strong> Ich bewahre eine E-Mail auf, bis dein Anliegen erledigt ist,
         und lösche sie <strong>spätestens ein Jahr danach</strong>. Das Jahr deckt Rückfragen zum
         selben Anliegen ab.

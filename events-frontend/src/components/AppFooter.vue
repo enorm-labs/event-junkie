@@ -151,6 +151,15 @@ function onInstallClick(event: MouseEvent) {
                 {{ t('footer.changelog') }}
               </a>
             </li>
+            <!-- To the About section that says what the money is for; only that section links out (§8.4). -->
+            <li>
+              <RouterLink
+                :class="linkClass"
+                :to="`${localePath('/about')}#support`"
+                data-testid="footer-support"
+                >{{ t('footer.support') }}</RouterLink
+              >
+            </li>
           </ul>
         </nav>
 

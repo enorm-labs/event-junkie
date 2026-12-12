@@ -79,6 +79,13 @@ describe('AppFooter', () => {
     expect(link.text()).toBe('For children')
   })
 
+  it('links support to the About section that explains it, not to Ko-fi directly (#480)', () => {
+    const link = mount_().get('[data-testid="footer-support"]')
+    expect(link.attributes('href')).toBe('/en/about#support')
+    expect(link.text()).toBe('Support Event Junkie')
+    expect(link.attributes('target')).toBeUndefined()
+  })
+
   it('offers feedback by mail, which needs no GitHub account', () => {
     const wrapper = mount_()
     const mail = wrapper.get(`a[href^="mailto:${CONTROLLER.email}"]`)
