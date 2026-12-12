@@ -371,10 +371,11 @@ const { t } = useI18n()
         loaded from Ko-fi: your browser contacts Ko-fi only when you follow that link. Ko-fi is run
         by Ko-fi Labs Limited, London, United Kingdom, and the payment is handled by Stripe or
         PayPal. Each of them is responsible for its own processing, under its own privacy notice. If
-        you donate, I receive from Ko-fi and the payment provider the name you give, your e-mail
-        address, the amount and your message, by e-mail and in their dashboards. I never receive
-        your full card or bank details. I use these data to process the donation and to keep the
-        records tax law requires (Art. 6 (1) (b) and (c) GDPR). I keep them as long as tax law
+        you donate, I see the name you give, your e-mail address, the amount and your message in the
+        dashboards of Ko-fi and the payment provider. Ko-fi and the payment provider notify me of a
+        donation by e-mail. These e-mails can contain your e-mail address and the amount. I never
+        receive your full card or bank details. I use these data to process the donation and to keep
+        the records tax law requires (Art. 6 (1) (b) and (c) GDPR). I keep them as long as tax law
         requires, at most ten years after the end of the year of the donation, and then delete them.
         Donating is optional, and nothing on this site depends on it.
       </p>

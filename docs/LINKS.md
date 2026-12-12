@@ -53,19 +53,19 @@ oci://ghcr.io/enorm-labs/charts/event-junkie:<version>
 
 ADR-012, as amended on 2026-08-10, leaves exactly one infrastructure provider. Everything below is the same account.
 
-| Link                                                                                               | What it is                                                                       | Status                           |
-| -------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- | -------------------------------- |
-| <https://console.hetzner.com>                                                                      | Cloud Console — projects, servers, volumes, firewalls, DNS zones, Object Storage | In use                           |
-| <https://konsoleh.hetzner.com>                                                                     | **konsoleH** — Webhosting S, where the role mailboxes live. A separate login     | In use since 2026-08-21          |
-| <https://webmail.your-server.de>                                                                   | Webmail for `hello@` and `security@`. IMAP/SMTP: `mail.your-server.de`, 993/465  | In use since 2026-08-21          |
-| <https://accounts.hetzner.com/account/dpa>                                                         | The **AVV** (Art. 28 DPA), self-service                                          | Concluded 2026-08-19             |
-| <https://fsn1.your-objectstorage.com>                                                              | S3 endpoint, Falkenstein. Buckets `event-junkie-tfstate`, `-o2`, `-backups`      | `-tfstate` and `-backups` in use |
-| <https://api.hetzner.cloud/v1>                                                                     | Cloud API — token-authenticated, not browsable                                   | In use                           |
-| <https://docs.hetzner.com>                                                                         | Product documentation                                                            | Reference                        |
-| <https://community.hetzner.com>                                                                    | Tutorials — the k3s and hardening guides came from here                          | Reference                        |
-| <https://status.hetzner.com>                                                                       | Status page _(added)_                                                            | Reference                        |
-| <https://registry.terraform.io/providers/hetznercloud/hcloud/latest/docs/guides/s3-object-storage> | The S3 guide the OpenTofu backend is built against                               | Reference                        |
-| <https://registry.terraform.io/providers/hetznercloud/hcloud/latest/docs>                          | `hcloud` provider reference                                                      | Reference                        |
+| Link                                                                                               | What it is                                                                       | Status                                                  |
+| -------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| <https://console.hetzner.com>                                                                      | Cloud Console — projects, servers, volumes, firewalls, DNS zones, Object Storage | In use                                                  |
+| <https://konsoleh.hetzner.com>                                                                     | **konsoleH** — Webhosting S, where the role mailboxes live. A separate login     | In use since 2026-08-21                                 |
+| <https://webmail.your-server.de>                                                                   | Webmail for `hello@` and `security@`. IMAP/SMTP: `mail.your-server.de`, 993/465  | In use since 2026-08-21                                 |
+| <https://accounts.hetzner.com/account/dpa>                                                         | The **AVV** (Art. 28 DPA), self-service                                          | Concluded 2026-08-19, amended 2026-10-24 and 2026-12-12 |
+| <https://fsn1.your-objectstorage.com>                                                              | S3 endpoint, Falkenstein. Buckets `event-junkie-tfstate`, `-o2`, `-backups`      | `-tfstate` and `-backups` in use                        |
+| <https://api.hetzner.cloud/v1>                                                                     | Cloud API — token-authenticated, not browsable                                   | In use                                                  |
+| <https://docs.hetzner.com>                                                                         | Product documentation                                                            | Reference                                               |
+| <https://community.hetzner.com>                                                                    | Tutorials — the k3s and hardening guides came from here                          | Reference                                               |
+| <https://status.hetzner.com>                                                                       | Status page _(added)_                                                            | Reference                                               |
+| <https://registry.terraform.io/providers/hetznercloud/hcloud/latest/docs/guides/s3-object-storage> | The S3 guide the OpenTofu backend is built against                               | Reference                                               |
+| <https://registry.terraform.io/providers/hetznercloud/hcloud/latest/docs>                          | `hcloud` provider reference                                                      | Reference                                               |
 
 **The buckets and what they hold** — one subscription, €4.99/month, 1 TB included, buckets free:
 
@@ -150,13 +150,17 @@ Two layers, and the second is not optional: an alerting path that runs on the no
 
 ## 6. Legal and business
 
-| Link                                        | What it is                                                           | Status                                                |
-| ------------------------------------------- | -------------------------------------------------------------------- | ----------------------------------------------------- |
-| <https://accounts.hetzner.com/account/dpa>  | The Hetzner **AVV** — the project's only Art. 28 contract            | Concluded 2026-08-19. **File the countersigned copy** |
-| <https://www.postflex.de/>                  | Rented _ladungsfähige Anschrift_ for the § 5 DDG imprint             | **Rented 2026-08-21** — €47.48/yr, in the imprint     |
-| <https://datenschutz-generator.de/>         | Second-opinion cross-check on the German privacy notice (§7.8)       | Not done                                              |
-| <https://www.contributor-covenant.org>      | Contributor Covenant 3.0 — the Code of Conduct's source              | Adopted                                               |
-| <https://github.com/oss-review-toolkit/ort> | ORT — evaluated and **rejected** as disproportionate (LEGAL.md §9.1) | Not used                                              |
+| Link                                           | What it is                                                                            | Status                                                  |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| <https://accounts.hetzner.com/account/dpa>     | The Hetzner **AVV**, an Art. 28 contract (LEGAL.md §7.3a)                             | Concluded 2026-08-19, amended 2026-10-24 and 2026-12-12 |
+| <https://www.postflex.de/>                     | Rented _ladungsfähige Anschrift_ for the § 5 DDG imprint                              | **Rented 2026-08-21** — €47.48/yr, in the imprint       |
+| <https://ko-fi.com/eventjunkie>                | The **donation page**, linked from About `#support` and `FUNDING.yml` (LEGAL.md §8.4) | Live since 2026-12-12                                   |
+| <https://ko-fi.com/home> _(added)_             | Ko-fi dashboard: supporters, messages, page settings, CSV export for `/books`         | In use                                                  |
+| <https://dashboard.stripe.com> _(added)_       | Stripe, the card payments behind Ko-fi. Fees, payouts, the donor's e-mail address     | In use since 2026-12-12                                 |
+| <https://www.paypal.com/businesshub> _(added)_ | PayPal Business, the PayPal payments behind Ko-fi                                     | In use since 2026-12-12                                 |
+| <https://datenschutz-generator.de/>            | Second-opinion cross-check on the German privacy notice (§7.8)                        | Not done                                                |
+| <https://www.contributor-covenant.org>         | Contributor Covenant 3.0 — the Code of Conduct's source                               | Adopted                                                 |
+| <https://github.com/oss-review-toolkit/ort>    | ORT — evaluated and **rejected** as disproportionate (LEGAL.md §9.1)                  | Not used                                                |
 
 The site's own legal pages, once deployed, are `/legal/privacy`, `/legal/imprint` and `/legal/notices` under whichever origin is serving.
 

@@ -172,8 +172,8 @@ window.EJ_LINKS = {
           "label": "accounts.hetzner.com/account/dpa",
           "what": "The <strong>AVV</strong> (Art. 28 DPA), self-service",
           "whatText": "The AVV (Art. 28 DPA), self-service",
-          "status": "Concluded 2026-08-19",
-          "statusText": "Concluded 2026-08-19"
+          "status": "Concluded 2026-08-19, amended 2026-10-24 and 2026-12-12",
+          "statusText": "Concluded 2026-08-19, amended 2026-10-24 and 2026-12-12"
         },
         {
           "url": "https://fsn1.your-objectstorage.com",
@@ -517,10 +517,10 @@ window.EJ_LINKS = {
         {
           "url": "https://accounts.hetzner.com/account/dpa",
           "label": "accounts.hetzner.com/account/dpa",
-          "what": "The Hetzner <strong>AVV</strong> — the project's only Art. 28 contract",
-          "whatText": "The Hetzner AVV — the project's only Art. 28 contract",
-          "status": "Concluded 2026-08-19. <strong>File the countersigned copy</strong>",
-          "statusText": "Concluded 2026-08-19. File the countersigned copy"
+          "what": "The Hetzner <strong>AVV</strong>, an Art. 28 contract (LEGAL.md §7.3a)",
+          "whatText": "The Hetzner AVV, an Art. 28 contract (LEGAL.md §7.3a)",
+          "status": "Concluded 2026-08-19, amended 2026-10-24 and 2026-12-12",
+          "statusText": "Concluded 2026-08-19, amended 2026-10-24 and 2026-12-12"
         },
         {
           "url": "https://www.postflex.de/",
@@ -529,6 +529,38 @@ window.EJ_LINKS = {
           "whatText": "Rented ladungsfähige Anschrift for the § 5 DDG imprint",
           "status": "<strong>Rented 2026-08-21</strong> — €47.48/yr, in the imprint",
           "statusText": "Rented 2026-08-21 — €47.48/yr, in the imprint"
+        },
+        {
+          "url": "https://ko-fi.com/eventjunkie",
+          "label": "ko-fi.com/eventjunkie",
+          "what": "The <strong>donation page</strong>, linked from About <code>#support</code> and <code>FUNDING.yml</code> (LEGAL.md §8.4)",
+          "whatText": "The donation page, linked from About #support and FUNDING.yml (LEGAL.md §8.4)",
+          "status": "Live since 2026-12-12",
+          "statusText": "Live since 2026-12-12"
+        },
+        {
+          "url": "https://ko-fi.com/home",
+          "label": "ko-fi.com/home",
+          "what": "Ko-fi dashboard: supporters, messages, page settings, CSV export for <code>/books</code>",
+          "whatText": "Ko-fi dashboard: supporters, messages, page settings, CSV export for /books",
+          "status": "In use",
+          "statusText": "In use"
+        },
+        {
+          "url": "https://dashboard.stripe.com",
+          "label": "dashboard.stripe.com",
+          "what": "Stripe, the card payments behind Ko-fi. Fees, payouts, the donor's e-mail address",
+          "whatText": "Stripe, the card payments behind Ko-fi. Fees, payouts, the donor's e-mail address",
+          "status": "In use since 2026-12-12",
+          "statusText": "In use since 2026-12-12"
+        },
+        {
+          "url": "https://www.paypal.com/businesshub",
+          "label": "www.paypal.com/businesshub",
+          "what": "PayPal Business, the PayPal payments behind Ko-fi",
+          "whatText": "PayPal Business, the PayPal payments behind Ko-fi",
+          "status": "In use since 2026-12-12",
+          "statusText": "In use since 2026-12-12"
         },
         {
           "url": "https://datenschutz-generator.de/",

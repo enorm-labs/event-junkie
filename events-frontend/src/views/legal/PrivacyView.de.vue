@@ -405,13 +405,15 @@ const { t } = useI18n()
         Link folgst. Ko-fi wird von der Ko-fi Labs Limited, London, Vereinigtes Königreich,
         betrieben, die Zahlung wickeln Stripe oder PayPal ab. Jeder von ihnen ist für seine eigene
         Verarbeitung verantwortlich, nach seiner eigenen Datenschutzerklärung. Wenn du spendest,
-        erhalte ich von Ko-fi und vom Zahlungsanbieter den Namen, den du angibst, deine
-        E-Mail-Adresse, den Betrag und deine Nachricht, per E-Mail und in deren Kontoübersicht.
-        Deine vollständigen Karten- oder Kontodaten erhalte ich nie. Ich verwende diese Daten, um
-        die Spende abzuwickeln und die Unterlagen aufzubewahren, die das Steuerrecht verlangt (Art.
-        6 Abs. 1 lit. b und c DSGVO). Ich bewahre sie auf, solange das Steuerrecht es verlangt,
-        höchstens zehn Jahre nach Ende des Jahres der Spende, und lösche sie dann. Spenden ist
-        freiwillig, und nichts auf dieser Seite hängt davon ab.
+        sehe ich in der Kontoübersicht von Ko-fi und des Zahlungsanbieters den Namen, den du
+        angibst, deine E-Mail-Adresse, den Betrag und deine Nachricht. Ko-fi und der
+        Zahlungsanbieter benachrichtigen mich per E-Mail über eine Spende. Diese E-Mails können
+        deine E-Mail-Adresse und den Betrag enthalten. Deine vollständigen Karten- oder Kontodaten
+        erhalte ich nie. Ich verwende diese Daten, um die Spende abzuwickeln und die Unterlagen
+        aufzubewahren, die das Steuerrecht verlangt (Art. 6 Abs. 1 lit. b und c DSGVO). Ich bewahre
+        sie auf, solange das Steuerrecht es verlangt, höchstens zehn Jahre nach Ende des Jahres der
+        Spende, und lösche sie dann. Spenden ist freiwillig, und nichts auf dieser Seite hängt davon
+        ab.
       </p>
       <p>
         <strong>Speicherdauer:</strong> Ich bewahre eine E-Mail auf, bis dein Anliegen erledigt ist,
