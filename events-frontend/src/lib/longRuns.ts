@@ -5,10 +5,10 @@
 import { daysBetween, isOnNow, type EventSpan } from './format'
 
 /** A run longer than this many calendar days, `eventDate` to `endDate` inclusive, is a long run. */
-export const LONG_RUN_DAYS = 7
+const LONG_RUN_DAYS = 7
 
 /** A long run is a card again on this many last days, with "Closes <weekday>". */
-export const CLOSING_DAYS = 3
+const CLOSING_DAYS = 3
 
 type Run = { eventDate?: string | null; endDate?: string | null }
 

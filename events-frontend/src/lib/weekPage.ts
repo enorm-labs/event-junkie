@@ -16,7 +16,7 @@ import { type PageMeta, staticPageMeta } from '@/lib/pageMeta'
 export const DAY_CAP = 12
 
 /** How many weeks the weeks sitemap lists: this one and the next four. */
-export const SITEMAP_WEEKS = 5
+const SITEMAP_WEEKS = 5
 
 /** The locale-relative path of a week, `/week/2026-41`. */
 export function weekPath(week: IsoWeek): string {

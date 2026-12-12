@@ -19,7 +19,7 @@ import { absoluteImageUrl } from '@/lib/seo'
 export const APP_NAME = 'Event Junkie'
 
 /** Homepage tagline — the descriptor best practice recommends over a bare brand name. */
-export const TAGLINE = "Can't get enough of Berlin"
+const TAGLINE = "Can't get enough of Berlin"
 
 /** The root/home title: brand plus tagline. Interior views use `<page> · Event Junkie`. */
 export const HOME_TITLE = `${APP_NAME} — ${TAGLINE}`

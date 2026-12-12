@@ -10,7 +10,7 @@ import { type EventSearchParams, searchEvents, useEventSearch } from './useEvent
 /** The one filter a detail page narrows its past events by. */
 export type PastEventsFilter = Pick<EventSearchParams, 'venue' | 'artist' | 'promoter'>
 
-export const PAST_PAGE_SIZE = 20
+const PAST_PAGE_SIZE = 20
 
 /** What `BaseDetailView` reads from {@link usePastEvents}: plain values, refs unwrapped. */
 export interface PastEvents {

@@ -44,7 +44,7 @@ const LocaleShell = { render: () => h(RouterView) }
 const ANCHOR_WAIT_MS = 3000
 
 /** The locale of the route being navigated to. Always present on `/:locale/*` routes. */
-export function localeOf(route: RouteLocationNormalized): Locale {
+function localeOf(route: RouteLocationNormalized): Locale {
   const value = route.params.locale
   return isLocale(value) ? value : resolveLocale()
 }
