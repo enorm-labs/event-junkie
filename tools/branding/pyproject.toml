@@ -1,0 +1,19 @@
+# The pinned packages scripts/outline-text.sh and scripts/build-stickers.sh run with, and nothing else.
+# A dependency list, not a package: `uv run --frozen --project tools/branding` reads uv.lock, hashes included.
+# Exact pins on purpose. A release that rounds or converts curves differently silently redraws committed
+# artwork, so a bump means re-rendering docs/branding/ and comparing (docs/BRANDING.md).
+[project]
+name = "event-junkie-branding"
+version = "0"
+requires-python = ">=3.12"
+dependencies = [
+    "brotli==1.2.1",
+    "fonttools==4.63.0",
+    "pikepdf==10.16.0",
+    "pillow==13.0.0",
+    "segno==1.6.6",
+    "zxing-cpp==3.1.1",
+]
+
+[tool.uv]
+package = false

@@ -13,7 +13,8 @@ file that does not exist, when anything in the tree references a `scripts/<name>
 - **A header is the documentation.** Name, one-line purpose, `Usage:`, then what it requires and what it reaches. The rows below quote those headers.
 - **Python is standard library only, with `argparse`.** `ste_lint.py` and the `deploy/dashboards/` and `deploy/streams/` scripts are copied to a node and
   run there, where nothing is installed. The `deploy/alerts/` scripts run locally through the `ej.sh` forward, under the same rule. `outline_text.py` and
-  `build_stickers.py` are the exceptions. They run only on a contributor's machine, and each one's wrapper builds the venv it needs. ruff at a pinned
+  `build_stickers.py` are the exceptions. They run only on a contributor's machine, through `uv run --frozen` on `tools/branding/uv.lock`, which
+  pins every package with its hash and which Dependabot bumps. ruff at a pinned
   version is the gate, in the commit hook and in `validate-python.yml`, from the root `ruff.toml`.
 
 ## What was decided against

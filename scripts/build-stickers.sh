@@ -8,10 +8,10 @@
 #   scripts/build-stickers.sh --help
 #
 # Needs rsvg-convert (`brew install librsvg`, or `apt install librsvg2-bin`) and the frontend's node_modules, which hold
-# the Geist font (`npm ci` in events-frontend/). The Python packages are PINNED into a throwaway venv in
-# .venv-stickers/ (gitignored), for the reason outline-text.sh pins fontTools: this emits coordinates and colour values,
-# and a version that writes them differently would silently change committed print files. fontTools and brotli take
-# their pins from outline-text.sh, so the two scripts cannot outline the same string differently.
+# the Geist font (`npm ci` in events-frontend/), and uv (`brew install uv`). The Python packages are PINNED, with their
+# hashes, in tools/branding/uv.lock, for the reason outline-text.sh pins fontTools: this emits coordinates and colour
+# values, and a version that writes them differently would silently change committed print files. Both scripts run from
+# that one lockfile, so they cannot outline the same string differently.
 set -euo pipefail
 
 case "${1:-}" in
@@ -22,28 +22,13 @@ case "${1:-}" in
 esac
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-eval "$(grep -E '^readonly (FONTTOOLS|BROTLI)_VERSION=' "${repo_root}/scripts/outline-text.sh")"
-readonly SEGNO_VERSION='1.6.6'
-readonly PIKEPDF_VERSION='10.16.0'
-readonly ZXING_VERSION='3.1.1'
-readonly PILLOW_VERSION='12.3.0'
-
 command -v rsvg-convert >/dev/null || {
     echo "build-stickers: no rsvg-convert — brew install librsvg" >&2
     exit 1
 }
+command -v uv >/dev/null || {
+    echo "build-stickers: no uv — brew install uv" >&2
+    exit 1
+}
 
-venv="${repo_root}/.venv-stickers"
-stamp="${venv}/.pinned-${FONTTOOLS_VERSION}-${BROTLI_VERSION}-${SEGNO_VERSION}-${PIKEPDF_VERSION}-${ZXING_VERSION}-${PILLOW_VERSION}"
-
-if [[ ! -f "${stamp}" ]]; then
-    echo "build-stickers: building ${venv}…" >&2
-    rm -rf "${venv}"
-    python3 -m venv "${venv}"
-    "${venv}/bin/pip" install --quiet --disable-pip-version-check \
-        "fonttools==${FONTTOOLS_VERSION}" "brotli==${BROTLI_VERSION}" "segno==${SEGNO_VERSION}" \
-        "pikepdf==${PIKEPDF_VERSION}" "zxing-cpp==${ZXING_VERSION}" "pillow==${PILLOW_VERSION}"
-    touch "${stamp}"
-fi
-
-exec "${venv}/bin/python" "${repo_root}/scripts/build_stickers.py" "$@"
+exec uv run --quiet --frozen --project "${repo_root}/tools/branding" python "${repo_root}/scripts/build_stickers.py" "$@"

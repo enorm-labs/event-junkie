@@ -266,7 +266,7 @@ no `dry_run` because every run is one, no `issues: write` on the agent's job, AD
 
 ## Dependency updates
 
-Three mechanisms, and they must not overlap (#384, ADR-024): **Dependabot** owns the six ecosystems declared in `dependabot.yml`; **Renovate** owns what
+Three mechanisms, and they must not overlap (#384, ADR-024): **Dependabot** owns the seven ecosystems declared in `dependabot.yml`; **Renovate** owns what
 belongs to no ecosystem — Flux and the charts it installs, images in plain manifests, the CI tool pins in `.github/workflows/`, `.pre-commit-config.yaml`, the
 Gradle wrapper; **`/update-dependencies`** is the deliberate sweep that knows which Gradle versions are BOM-managed and must not be pinned.
 
