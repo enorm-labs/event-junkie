@@ -64,7 +64,8 @@ fun parsePriceValue(text: String?): BigDecimal? = euroAmounts(text).firstOrNull(
 
 /**
  * Every euro amount in [text], in reading order. The sign may lead (`€15`) or trail (`15 €`,
- * `15,90€`, `15,- €`), and a trailing currency may be spelled out (`13,00 EUR`, `32 Euro`). A
+ * `15,90€`, `15,- €`), and a trailing currency may be spelled out (`13,00 EUR`, `32 Euro`). The code `EUR` may also lead
+ * (`EUR 20,00`), a spelled-out `Euro` may not. A
  * regular, non-breaking, narrow no-break or thin space may separate sign and amount. An amount that runs straight into a
  * digit or a colon is refused, since that is how a clock time looks once markup is flattened
  * (`€5` + `20:00`).
@@ -156,12 +157,12 @@ private val PRICE_SEGMENT_MARKER =
     )
 
 /**
- * A fee added to a price: `zzgl. 2,50 € Gebühr`, `+0,45 € Ticket-Servicegebühr`, `plus 1,50 € fee`. The fee word is
+ * A fee added to a price: `zzgl. 2,50 € Gebühr`, `+0,45 € Ticket-Servicegebühr`, `plus 1,50 € fee`, `zzgl. EUR 2,50 Gebühr`. The fee word is
  * required, so `12 € + 15 €` stays two tiers.
  */
 private val FEE_CLAUSE =
     Regex(
-        """(?:zzgl\.?|plus|\+)\s*(?:ca\.\s*)?(?:€\s*)?\d+(?:[.,]\d{1,2}|,-)?\s*(?:€|eur(?:o|os)?)?\s*[\p{L}-]*(?:geb(?:ü|ue)hr|fee|charge)\p{L}*""",
+        """(?:zzgl\.?|plus|\+)\s*(?:ca\.\s*)?(?:(?:€|eur)\s*)?\d+(?:[.,]\d{1,2}|,-)?\s*(?:€|eur(?:o|os)?)?\s*[\p{L}-]*(?:geb(?:ü|ue)hr|fee|charge)\p{L}*""",
         RegexOption.IGNORE_CASE
     )
 
@@ -171,9 +172,14 @@ private val FROM_PRICE = Regex("""(?<!\p{L})ab\s*:?\s*(?:€\s*)?\d""", RegexOpt
 /** A space between sign and amount: `\s` misses the no-break (U+00A0), narrow no-break (U+202F) and thin (U+2009) ones. */
 private const val AMOUNT_SPACE = """[\s\u00a0\u202f\u2009]"""
 
-/** One amount: `€`-led, or trailed by `€`, `EUR` or `Euro`; German `15,-` included. */
+/**
+ * One amount: `€`-led, trailed by `€`, `EUR` or `Euro`, or led by the code `EUR`; German `15,-` included. A leading `Euro`
+ * is no price, since `Euro 2028` names a tournament.
+ */
 private val EURO_AMOUNT =
     Regex(
-        """€$AMOUNT_SPACE*(\d+(?:[.,]\d{1,2})?)(?![\d:]|[.,]\d)|(?<![\d.,])(\d+(?:[.,]\d{1,2}|,-)?)$AMOUNT_SPACE*(?:€|eur(?:o|os)?(?!\p{L}))""",
+        """€$AMOUNT_SPACE*(\d+(?:[.,]\d{1,2})?)(?![\d:]|[.,]\d)""" +
+            """|(?<![\d.,])(\d+(?:[.,]\d{1,2}|,-)?)$AMOUNT_SPACE*(?:€|eur(?:o|os)?(?!\p{L}))""" +
+            """|(?<!\p{L})eur$AMOUNT_SPACE*(\d+(?:[.,]\d{1,2}|,-)?)(?![\d:]|[.,]\d)""",
         RegexOption.IGNORE_CASE
     )

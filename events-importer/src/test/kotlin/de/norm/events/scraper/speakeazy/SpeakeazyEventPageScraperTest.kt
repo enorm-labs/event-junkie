@@ -78,6 +78,25 @@ class SpeakeazyEventPageScraperTest {
         event.ticketUrl.shouldBeNull()
     }
 
+    // The jonaki-friends page, 12 Dec 2026 (#6400).
+    @Test
+    fun `reads a door price led by the code EUR`() {
+        val event =
+            scraper.enrich(
+                listed("jonaki-friends"),
+                page(
+                    """
+                    <article class="eventitem">
+                      <div class="sqs-html-content"><p>Abendkasse: EUR 20,00</p></div>
+                    </article>
+                    """.trimIndent()
+                )
+            )!!
+
+        event.priceBoxOffice shouldBe BigDecimal("20.00")
+        event.description.shouldBeNull()
+    }
+
     @Test
     fun `keeps a blurb that mentions the box office in a long sentence`() {
         val blurb = "Karten gibt es an der Abendkasse, und wer früh kommt, bekommt einen der wenigen Plätze direkt vor der Bühne."

@@ -140,6 +140,21 @@ class PriceParsingExtensionsTest {
         euroAmounts("€\u202f20:00 Einlass").shouldBeEmpty()
     }
 
+    // Speakeazy prints `Abendkasse: EUR 20,00` (#6400).
+    @Test
+    fun `euroAmounts reads a leading EUR code, but no leading Euro and no clock time`() {
+        parsePriceValue("EUR 20,00") shouldBe BigDecimal("20.00")
+        parsePriceValue("EUR 15,-") shouldBe BigDecimal("15")
+        parsePriceValue("eur\u00a012.50") shouldBe BigDecimal("12.50")
+        euroAmounts("EUR 12 / EUR 15,50 / 18 EUR") shouldBe listOf(BigDecimal("12"), BigDecimal("15.50"), BigDecimal("18"))
+        euroAmounts("Euro 2028 Public Viewing").shouldBeEmpty()
+        euroAmounts("EUR 5 20:00") shouldBe listOf(BigDecimal("5"))
+        euroAmounts("EUR 520:00 Einlass").shouldBeEmpty()
+        euroAmounts("FLEUR 20").shouldBeEmpty()
+        parseLabelledPrices("Abendkasse: EUR 20,00") shouldBe LabelledPrices(boxOffice = BigDecimal("20.00"))
+        parseLabelledPrices("VVK: EUR 28 zzgl. EUR 2,50 Gebühr / AK: EUR 32") shouldBe LabelledPrices(BigDecimal("28"), BigDecimal("32"))
+    }
+
     @Test
     fun `parseLabelledPrices assigns each amount to the label before it`() {
         parseLabelledPrices("VVK: 28 € (zzgl. Gebühr) / AK: 32 €") shouldBe LabelledPrices(BigDecimal("28"), BigDecimal("32"))
