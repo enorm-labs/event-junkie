@@ -1,7 +1,7 @@
 ---
 name: maintain
-description: "The maintenance loop in one command: reads the state, names the next of `/daily-check`, filing, `/afk`, `/afk merge`, a cut, `/post-release`, the weekly `/artist-cleanup`, the monthly `/genre-cleanup` and `/data-quality-audit`, and runs the safe ones"
-argument-hint: "[--dry-run]"
+description: "The maintenance loop in one command: reads the state, names the next of `/daily-check`, filing, `/afk`, `/afk merge`, a cut, `/post-release`, the weekly `/artist-cleanup`, the monthly `/genre-cleanup` and `/data-quality-audit`, and runs the safe ones; `--auto` runs every step that needs no person, one after another"
+argument-hint: "[--dry-run] [--auto]"
 disable-model-invocation: true
 ---
 
@@ -20,19 +20,24 @@ run. The steps are the existing commands; this command only joins them.
 - **Invoking this command is permission to run the steps marked _runs_ below**, each under its own prompt's rules and nothing more. `/daily-check` merges
   the bot pull requests its Step 6 allows and runs `/worklist` (which applies no fix), `/afk` opens draft pull requests, `/post-release` runs the due
   steps it finds.
-- **Never, from here:** pass `--auto` to `/daily-check`, approve or merge a pull request, arm auto-merge, cut a release, dispatch `cut-release.yml`, add or remove `afk-ok`, file an issue
-  the operator has not named, or write to a cluster outside `/post-release`. Each of these is a person's decision; this command prepares it and stops.
-- **One step per invocation.** Run it, then re-read the state and name the next. A question for the operator ends the turn.
+- **Never, from here, without `--auto`:** run `/daily-check` without `--no-auto`, file an issue the operator has not named, or write to a cluster
+  outside `/post-release`.
+- **Never, even with `--auto`:** approve or merge a pull request, arm auto-merge, cut a release, dispatch `cut-release.yml`, or add or remove `afk-ok`.
+  Each of these is a person's decision; this command prepares it and stops.
+- **One step per invocation, without `--auto`.** Run it, then re-read the state and name the next. A question for the operator ends the turn.
+  [Auto mode](#auto-mode) goes on to the next step.
 - **The state lives on GitHub and in `temp/`**, never in this conversation. Any session can pick the loop up, and a summary loses nothing.
 - `git --no-pager`, `gh` non-interactive.
 
 ## Arguments
 
 ```text
-/maintain [--dry-run]
+/maintain [--dry-run] [--auto]
 ```
 
-`--dry-run` names the stage and the next step, and runs nothing.
+- **`--dry-run`** names the stage and the next step, and runs nothing. It wins over `--auto`.
+- **`--auto`** runs every stage that needs no person, one after another ([Auto mode](#auto-mode)). Only the operator passes it. It is opt-in, because
+  `/loop /maintain` runs unattended.
 
 ## Step 1 — Read the state
 
@@ -62,7 +67,7 @@ The first row that holds decides. Each row names its evidence; report it with th
 | #   | Holds when                                                                                                                   | Next step                                         | This command |
 | --- | ---------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- | ------------ |
 | 1   | `release_main` is red, or `ej.sh status` shows a cluster or pod not Ready                                                    | The blocker, with the failed step                 | reports      |
-| 2   | No `temp/daily-check-<today>.md`                                                                                             | `/daily-check`                                    | runs         |
+| 2   | No `temp/daily-check-<today>.md`                                                                                             | `/daily-check --no-auto`; `/daily-check` (auto)   | runs         |
 | 3   | Today's `daily-check`, `worklist` or `admin-review` report has a draft heading ending `(unfiled)`                            | "File which?", with each draft's `afk-ok` verdict | asks         |
 | 4   | The newest `temp/afk-handover-*.md` has a pull request in **Merge order** still open                                         | `/afk merge`                                      | runs         |
 | 5   | An open `afk-ok` issue no session holds, and no handover from today                                                          | `/afk`                                            | runs         |
@@ -118,8 +123,23 @@ The first row that holds decides. Each row names its evidence; report it with th
 
 ## Step 3 — Run or hand over
 
-Run the step when the stage says _runs_, under its prompt. Then go back to Step 1 once, and end with the stage that is now next. Do not run a second step
-in the same invocation: the operator reads each result before the next one starts.
+Run the step when the stage says _runs_, under its prompt. Then go back to Step 1 once, and end with the stage that is now next. Without `--auto`, do
+not run a second step in the same invocation: the operator reads each result before the next one starts.
+
+### Auto mode
+
+With `--auto`, the operator's word is given in advance for these changes, and for nothing on the never-list in [Important](#important):
+
+- **Stage 2** runs `/daily-check` in its auto mode: every verdict but `UNSURE` applied, with its undo file and its 100-write cap. The stage holds only
+  while today's report is missing, so this happens at most once a day.
+- **Stage 3** files every `(unfiled)` draft through [`/new-issue`](../new-issue/SKILL.md), without the `afk-ok` label. The verdict stays as a line in
+  the body for the operator.
+- **Stage 16** runs [`/next-importer`](../next-importer/SKILL.md). It opens a pull request and writes nothing to a cluster.
+- **After each step, go back to Step 1 and run the next stage.** Stop at the first stage that only reports, asks or proposes: 1, 6, 15 or 17. Stop
+  too at a step that failed, or at one that waits on CI or a rollout. Under `/loop`, that wait ends the turn with a wakeup, as above.
+
+Stages 6 and 15 stay as they are: a cut and `/refine-issues` need the operator. A promoter MERGE and an `UNSURE` verdict stay on the action list.
+The Step 4 report then lists every stage that ran, one line each, before the stage it stopped at.
 
 Under `/loop /maintain`, a step that waits on something outside the session — CI, a rollout, a release window — ends the turn with a wakeup matched to it,
 not a poll. Stages 3, 6, 15 and 16 end the loop's turn with the question, and stage 17 sleeps until the next due date or the next morning, whichever comes first.

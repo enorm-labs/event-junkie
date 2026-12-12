@@ -15,7 +15,7 @@ operator names. [`/daily-check`](../daily-check/SKILL.md) runs this in its Step 
 
 - **Invoking this command is permission to read, nothing more.** No event, artist, venue, draft or suggestion is written until the operator names its
   number. "ok" to a list of verdicts names every number on it. The auto-mode guard asks for a `/permissions` approval for the first write to production.
-  **Under `/daily-check --auto`** every number that is not `UNSURE` counts as named, by [its Step 8](../daily-check/SKILL.md#step-8--auto-mode-act-on-every-verdict).
+  **Under `/daily-check`** (auto mode, the default) every number that is not `UNSURE` counts as named, by [its Step 8](../daily-check/SKILL.md#step-8--auto-mode-act-on-every-verdict).
   Run alone, this command never assumes it.
 - **An item is a lead, not evidence.** Re-read the source before you recommend: the venue's own page, the Instagram post, the event on the public site.
   A verdict without a checked source is `UNSURE`.
