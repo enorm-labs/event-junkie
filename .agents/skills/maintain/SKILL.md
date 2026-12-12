@@ -130,7 +130,7 @@ not run a second step in the same invocation: the operator reads each result bef
 
 With `--auto`, the operator's word is given in advance for these changes, and for nothing on the never-list in [Important](#important):
 
-- **Stage 2** runs `/daily-check` in its auto mode: every verdict but `UNSURE` applied, with its undo file and its 100-write cap. The stage holds only
+- **Stage 2** runs `/daily-check` in its auto mode: every verdict but `UNSURE` applied, with its undo file and its 200-write cap. The stage holds only
   while today's report is missing, so this happens at most once a day.
 - **Stage 3** files every `(unfiled)` draft through [`/new-issue`](../new-issue/SKILL.md), without the `afk-ok` label. The verdict stays as a line in
   the body for the operator.
