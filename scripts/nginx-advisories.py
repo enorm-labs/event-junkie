@@ -19,7 +19,9 @@ import pathlib
 import re
 import subprocess
 import sys
-import urllib.request
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from admin_api import http_text  # noqa: E402
 
 ADVISORIES_URL = "https://nginx.org/en/security_advisories.html"
 DOCKERFILE = pathlib.Path(__file__).resolve().parent.parent / "events-frontend" / "Dockerfile"
@@ -131,9 +133,7 @@ def image_version(image):
 
 
 def fetch(url):
-    request = urllib.request.Request(url, headers={"User-Agent": "event-junkie-nginx-advisories"})
-    with urllib.request.urlopen(request, timeout=30) as response:
-        return response.read().decode("utf-8")
+    return http_text(url, headers={"User-Agent": "event-junkie-nginx-advisories"})
 
 
 def check(args):

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Asserts that admin_api.pages() reads every page and refuses a partial listing (#810, #5642), and that the forward
 guard accepts only this environment's forward on its port, and the local importer with no forward at all, and
-what `http_request` and `http_get` put on the wire.
+what `http_request`, `http_get` and `http_text` put on the wire and read back.
 
 Usage:
     python3 scripts/test_admin_api.py
@@ -12,6 +12,7 @@ validate-python.yml runs it. Reaches no network.
 
 import argparse
 import contextlib
+import email.message
 import io
 import pathlib
 import sys
@@ -52,6 +53,19 @@ def opened(calls, answer=b'{"a": 1}'):
     def urlopen(request, timeout):
         calls.append((request, timeout))
         return contextlib.closing(io.BytesIO(answer))
+
+    return mock.patch.object(admin_api.urllib.request, "urlopen", urlopen)
+
+
+def served(body: bytes, content_type: str, calls):
+    """A fake `urlopen` that answers [body] under [content_type] and records each request with its timeout."""
+
+    def urlopen(request, timeout):
+        calls.append((request, timeout))
+        answer = io.BytesIO(body)
+        answer.headers = email.message.Message()
+        answer.headers["Content-Type"] = content_type
+        return answer
 
     return mock.patch.object(admin_api.urllib.request, "urlopen", urlopen)
 
@@ -147,6 +161,15 @@ def main() -> int:
     sent, timeout = calls[0]
     check(sent.get_method() == "GET" and timeout == 60, "http_get is a GET that waits 60 seconds")
     check(sent.get_header("Accept") == "application/json", "http_get asks for JSON too")
+
+    calls = []
+    with served("Größe".encode("latin-1"), "text/html; charset=iso-8859-1", calls):
+        text = admin_api.http_text("http://x/page", headers={"User-Agent": "event-junkie-test"})
+    sent, timeout = calls[0]
+    check(text == "Größe", "http_text decodes in the charset the answer declares")
+    check(sent.get_header("User-agent") == "event-junkie-test" and timeout == 30, "http_text sends headers, 30 s")
+    with served("Größe".encode(), "text/html", []):
+        check(admin_api.http_text("http://x/page") == "Größe", "http_text reads UTF-8 when no charset is declared")
 
     print(f"admin-api: {checks} checks passed")
     return 0

@@ -37,10 +37,10 @@ import sys
 import time
 import urllib.error
 import urllib.parse
-import urllib.request
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import seed_venues  # noqa: E402  (the shared reader, beside this script)
+from admin_api import http_request  # noqa: E402
 
 REPO = pathlib.Path(__file__).resolve().parent.parent
 SEED_DIR = seed_venues.SEED_DIR
@@ -78,6 +78,12 @@ def metres(lat1, lon1, lat2, lon2):
     return 2 * r * math.asin(math.sqrt(a))
 
 
+def nominatim(query):
+    """One search, after the pause Nominatim's usage policy asks for."""
+    time.sleep(DELAY_SECONDS)
+    return http_request(f"{ENDPOINT}?{query}", headers={"User-Agent": AGENT, "Accept-Language": "de"})
+
+
 def lookup(street, postal, cache, offline=False):
     key = f"{street}|{postal}"
     if key in cache:
@@ -95,12 +101,8 @@ def lookup(street, postal, cache, offline=False):
             "limit": 1,
         }
     )
-    request = urllib.request.Request(f"{ENDPOINT}?{query}", headers={"User-Agent": AGENT, "Accept-Language": "de"})
-    time.sleep(DELAY_SECONDS)
-    with urllib.request.urlopen(request, timeout=30) as response:
-        result = json.loads(response.read().decode("utf-8"))
-    cache[key] = result
-    return result
+    cache[key] = nominatim(query)
+    return cache[key]
 
 
 def host(url):
@@ -119,12 +121,8 @@ def lookup_name(name, cache, offline=False):
     query = urllib.parse.urlencode(
         {"q": f"{name}, Berlin", "countrycodes": "de", "format": "jsonv2", "extratags": 1, "limit": 5}
     )
-    request = urllib.request.Request(f"{ENDPOINT}?{query}", headers={"User-Agent": AGENT, "Accept-Language": "de"})
-    time.sleep(DELAY_SECONDS)
-    with urllib.request.urlopen(request, timeout=30) as response:
-        result = json.loads(response.read().decode("utf-8"))
-    cache[key] = result
-    return result
+    cache[key] = nominatim(query)
+    return cache[key]
 
 
 def by_identity(venue, results):

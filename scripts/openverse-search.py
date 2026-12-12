@@ -23,13 +23,16 @@ minute and 200 a day, which is why the pause below is not tunable.
 import argparse
 import csv
 import json
+import pathlib
 import re
 import sys
 import time
 import unicodedata
 import urllib.error
 import urllib.parse
-import urllib.request
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from admin_api import http_request  # noqa: E402
 
 REVIEWED = "docs/venue-images/REVIEWED.tsv"
 API = "https://api.openverse.org/v1/images/"
@@ -66,9 +69,7 @@ def identifying_words(name):
 
 def search(query):
     url = API + "?" + urllib.parse.urlencode({"q": query, "license": LICENCES, "page_size": PAGE_SIZE})
-    request = urllib.request.Request(url, headers={"User-Agent": AGENT})
-    with urllib.request.urlopen(request, timeout=30) as response:
-        return json.load(response)
+    return http_request(url, headers={"User-Agent": AGENT})
 
 
 def probe(name):
