@@ -27,7 +27,7 @@
 # normal week, a bump that drops the count by 2.5% is one to read before merging.
 flux-clusters-files	44
 flux-clusters-resources	181
-zizmor-ignored	18
+zizmor-ignored	17
 zizmor-suppressed	89
 zap-k3d-api-rules	120
 zap-k3d-api-urls	40
