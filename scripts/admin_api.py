@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """The importer's admin API through the forward `scripts/ej.sh up <env>` opens: its URL, a GET, a call with a JSON
 body, every page of a list, the importer's URL for `local`, `staging` or `production`, and the refusal when a
-cluster's port holds another's forward. `http_request` is also the JSON GET a script sends to an outside API.
+cluster's port holds another's forward. `http_request` is also the JSON call a script sends to an outside API, and
+`http_text` the GET that reads a page as text.
 
 Usage:
     import admin_api    # from a sibling script, after sys.path.insert(0, <scripts/>)
@@ -77,6 +78,12 @@ def http_request(url: str, method: str = "GET", body=None, *, headers: dict | No
         req.add_header("Content-Type", "application/json")
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return json.loads(r.read().decode() or "{}")
+
+
+def http_text(url: str, *, headers: dict | None = None, timeout: int = 30) -> str:
+    """A GET that reads the answer as text, in the charset it declares, UTF-8 when it declares none."""
+    with urllib.request.urlopen(urllib.request.Request(url, headers=headers or {}), timeout=timeout) as r:
+        return r.read().decode(r.headers.get_content_charset() or "utf-8", errors="replace")
 
 
 def http_get(url: str):

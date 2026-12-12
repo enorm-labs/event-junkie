@@ -26,16 +26,14 @@ Exit 0 when no row needs a decision, 1 when a row is SLUG, TITLE or NIGHT, 2 whe
 
 import argparse
 import datetime
-import json
 import pathlib
 import sys
 import urllib.error
 import urllib.parse
-import urllib.request
 import zoneinfo
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from admin_api import PORTS, forward_refusal, pages  # noqa: E402
+from admin_api import PORTS, forward_refusal, http_request, pages  # noqa: E402
 
 REFERENCE = "staging"
 MANUAL_PREFIX = "manual:"
@@ -56,8 +54,7 @@ def parse_args() -> argparse.Namespace:
 
 def call(base: str, path: str):
     try:
-        with urllib.request.urlopen(base + path, timeout=30) as response:
-            return json.load(response)
+        return http_request(base + path)
     except (urllib.error.URLError, ConnectionError, TimeoutError) as error:
         raise SystemExit(f"GET {base}{path}: {error}") from error
 

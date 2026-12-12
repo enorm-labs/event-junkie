@@ -38,10 +38,9 @@ import json
 import pathlib
 import sys
 import urllib.error
-import urllib.request
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from admin_api import PORTS, forward_refusal, pages  # noqa: E402
+from admin_api import PORTS, forward_refusal, http_request, pages  # noqa: E402
 
 REPO = pathlib.Path(__file__).resolve().parent.parent
 BFF_PORTS = {"staging": 18080, "production": 28080}
@@ -75,10 +74,7 @@ def matcher():
 
 
 def http(method: str, url: str, body=None):
-    data = json.dumps(body).encode() if body is not None else None
-    request = urllib.request.Request(url, method=method, data=data, headers={"Content-Type": "application/json"})
-    with urllib.request.urlopen(request, timeout=60) as response:
-        return json.load(response)
+    return http_request(url, method, body, timeout=60)
 
 
 def billed_ambiguous(events: list, artists: list) -> list:

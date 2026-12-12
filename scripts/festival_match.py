@@ -33,10 +33,9 @@ import sys
 import unicodedata
 import urllib.error
 import urllib.parse
-import urllib.request
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from admin_api import http_get, pages  # noqa: E402
+from admin_api import http_get, http_text, pages  # noqa: E402
 
 REPO = pathlib.Path(__file__).resolve().parent.parent
 PORTS = {"local": 8081, "staging": 18081, "production": 28081}
@@ -224,9 +223,7 @@ def write_tsv(rows: list, path: pathlib.Path) -> None:
 
 
 def fetch_page(url: str) -> str:
-    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-    with urllib.request.urlopen(request, timeout=60) as response:
-        return response.read().decode(response.headers.get_content_charset() or "utf-8", errors="replace")
+    return http_text(url, headers={"User-Agent": USER_AGENT}, timeout=60)
 
 
 def run(args, get=http_get, fetch=fetch_page) -> int:
