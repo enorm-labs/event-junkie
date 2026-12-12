@@ -539,10 +539,10 @@ window.EJ_LINKS = {
           "statusText": "Live since 2026-12-12"
         },
         {
-          "url": "https://ko-fi.com/home",
-          "label": "ko-fi.com/home",
-          "what": "Ko-fi dashboard: supporters, messages, page settings, CSV export for <code>/books</code>",
-          "whatText": "Ko-fi dashboard: supporters, messages, page settings, CSV export for /books",
+          "url": "https://ko-fi.com/manage/supportreceived",
+          "label": "ko-fi.com/manage/supportreceived",
+          "what": "Ko-fi \"Payments and orders\": each donation, its message, the CSV export for <code>/books</code>",
+          "whatText": "Ko-fi \"Payments and orders\": each donation, its message, the CSV export for /books",
           "status": "In use",
           "statusText": "In use"
         },
@@ -555,8 +555,8 @@ window.EJ_LINKS = {
           "statusText": "In use since 2026-12-12"
         },
         {
-          "url": "https://www.paypal.com/businesshub",
-          "label": "www.paypal.com/businesshub",
+          "url": "https://www.paypal.com/mep/dashboard",
+          "label": "www.paypal.com/mep/dashboard",
           "what": "PayPal Business, the PayPal payments behind Ko-fi",
           "whatText": "PayPal Business, the PayPal payments behind Ko-fi",
           "status": "In use since 2026-12-12",

@@ -150,17 +150,17 @@ Two layers, and the second is not optional: an alerting path that runs on the no
 
 ## 6. Legal and business
 
-| Link                                           | What it is                                                                            | Status                                                  |
-| ---------------------------------------------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------- |
-| <https://accounts.hetzner.com/account/dpa>     | The Hetzner **AVV**, an Art. 28 contract (LEGAL.md §7.3a)                             | Concluded 2026-08-19, amended 2026-10-24 and 2026-12-12 |
-| <https://www.postflex.de/>                     | Rented _ladungsfähige Anschrift_ for the § 5 DDG imprint                              | **Rented 2026-08-21** — €47.48/yr, in the imprint       |
-| <https://ko-fi.com/eventjunkie>                | The **donation page**, linked from About `#support` and `FUNDING.yml` (LEGAL.md §8.4) | Live since 2026-12-12                                   |
-| <https://ko-fi.com/home> _(added)_             | Ko-fi dashboard: supporters, messages, page settings, CSV export for `/books`         | In use                                                  |
-| <https://dashboard.stripe.com> _(added)_       | Stripe, the card payments behind Ko-fi. Fees, payouts, the donor's e-mail address     | In use since 2026-12-12                                 |
-| <https://www.paypal.com/businesshub> _(added)_ | PayPal Business, the PayPal payments behind Ko-fi                                     | In use since 2026-12-12                                 |
-| <https://datenschutz-generator.de/>            | Second-opinion cross-check on the German privacy notice (§7.8)                        | Not done                                                |
-| <https://www.contributor-covenant.org>         | Contributor Covenant 3.0 — the Code of Conduct's source                               | Adopted                                                 |
-| <https://github.com/oss-review-toolkit/ort>    | ORT — evaluated and **rejected** as disproportionate (LEGAL.md §9.1)                  | Not used                                                |
+| Link                                                 | What it is                                                                            | Status                                                  |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| <https://accounts.hetzner.com/account/dpa>           | The Hetzner **AVV**, an Art. 28 contract (LEGAL.md §7.3a)                             | Concluded 2026-08-19, amended 2026-10-24 and 2026-12-12 |
+| <https://www.postflex.de/>                           | Rented _ladungsfähige Anschrift_ for the § 5 DDG imprint                              | **Rented 2026-08-21** — €47.48/yr, in the imprint       |
+| <https://ko-fi.com/eventjunkie>                      | The **donation page**, linked from About `#support` and `FUNDING.yml` (LEGAL.md §8.4) | Live since 2026-12-12                                   |
+| <https://ko-fi.com/manage/supportreceived> _(added)_ | Ko-fi "Payments and orders": each donation, its message, the CSV export for `/books`  | In use                                                  |
+| <https://dashboard.stripe.com> _(added)_             | Stripe, the card payments behind Ko-fi. Fees, payouts, the donor's e-mail address     | In use since 2026-12-12                                 |
+| <https://www.paypal.com/mep/dashboard> _(added)_     | PayPal Business, the PayPal payments behind Ko-fi                                     | In use since 2026-12-12                                 |
+| <https://datenschutz-generator.de/>                  | Second-opinion cross-check on the German privacy notice (§7.8)                        | Not done                                                |
+| <https://www.contributor-covenant.org>               | Contributor Covenant 3.0 — the Code of Conduct's source                               | Adopted                                                 |
+| <https://github.com/oss-review-toolkit/ort>          | ORT — evaluated and **rejected** as disproportionate (LEGAL.md §9.1)                  | Not used                                                |
 
 The site's own legal pages, once deployed, are `/legal/privacy`, `/legal/imprint` and `/legal/notices` under whichever origin is serving.
 
