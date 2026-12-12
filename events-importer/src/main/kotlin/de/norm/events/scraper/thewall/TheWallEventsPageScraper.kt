@@ -34,6 +34,9 @@ import java.net.URI
  * `spotagig.eu`, so the parser puts that host back.
  * - `offers` names the Eventbrite page and its price (events 17748, 17749). A price of `0` is a free
  * reservation for a show paid after it, so it is no price and does not make the show free.
+ * - Such a show's text can suggest what to pay: "we recommend 12-15 EUR", "Recommended donation
+ * 7-10€". That clause is the price note (event 17748). It starts at the verb, because the words
+ * before it can hold "free", which would mark the show as free.
  */
 class TheWallEventsPageScraper {
     private val logger = KotlinLogging.logger {}
@@ -58,10 +61,12 @@ class TheWallEventsPageScraper {
                 ?.let { URI(it).path.trimEnd('/').substringAfterLast('/') }
                 ?.takeIf { it.isNotBlank() } ?: return null
         val endDate = event.schemaDate("endDate")
+        val price = event.schemaOfferPrices().firstOrNull()
+        val description = event.stringOrNull("description")
         return ScrapedEvent(
             title = title,
             soldOut = cleanedTitle.soldOut,
-            description = event.stringOrNull("description"),
+            description = description,
             eventType = EventType.COMEDY.name,
             eventDate = eventDate,
             startTime = event.schemaTime("startDate"),
@@ -72,7 +77,8 @@ class TheWallEventsPageScraper {
             sourceId = "${EventSource.THE_WALL.sourceIdPrefix}$slug",
             status = event.schemaStatus(),
             ticketUrl = event.schemaOffers().firstNotNullOfOrNull { offer -> offer.stringOrNull("url")?.takeIf { it.startsWith("http") } },
-            pricePresale = event.schemaOfferPrices().firstOrNull()?.takeIf { it.signum() > 0 },
+            pricePresale = price?.takeIf { it.signum() > 0 },
+            priceNote = description?.takeIf { price?.signum() == 0 }?.let(::suggestedPayment),
             promoters = listOfNotNull(event.path("organizer").stringOrNull("name")?.takeUnless { it.startsWith(HOUSE_ORGANIZER) })
         )
     }
@@ -83,7 +89,15 @@ class TheWallEventsPageScraper {
         return if (uri.host == "localhost") PLATFORM + uri.rawPath + uri.rawQuery?.let { "?$it" }.orEmpty() else url
     }
 
+    /** The clause of [text] that suggests an amount to pay after the show, from its verb to its last amount. */
+    private fun suggestedPayment(text: String): String? = SUGGESTED_PAYMENT.find(text)?.value?.replaceFirstChar(Char::uppercaseChar)
+
     private companion object {
+        const val AMOUNT = """(?:€\s*\d+(?:[.,]\d+)?|\d+(?:[.,]\d+)?\s*(?:[-–]\s*\d+(?:[.,]\d+)?\s*)?(?:€|eur\b|euro\b))"""
+
+        val SUGGESTED_PAYMENT =
+            Regex("""(?:\bwe\s+)?\b(?:recommend|suggest)(?:ed)?\b[^.!?]*?$AMOUNT(?:[^.!?]*?$AMOUNT)*""", RegexOption.IGNORE_CASE)
+
         const val SITE = "https://thewallcomedy.com"
         const val PLATFORM = "https://spotagig.eu"
         const val HOUSE_ORGANIZER = "The Wall Comedy"
