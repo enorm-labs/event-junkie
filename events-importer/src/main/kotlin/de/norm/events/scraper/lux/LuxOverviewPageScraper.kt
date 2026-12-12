@@ -24,14 +24,16 @@ import org.jsoup.nodes.TextNode
 import java.time.Clock
 import java.time.DateTimeException
 import java.time.LocalDate
+import java.time.LocalTime
 import java.time.MonthDay
 
 /**
  * Pure parser for the L.U.X home page. Each night is a `main.dates > section`: a `.when` cell
  * (`Do<br>15.10.`, no year, so the weekday picks it), the party name in `h2`, a tagline in `h3`
  * and free text whose bold runs are the DJs. A line that is only a clock is the start, or the
- * doors when it reads `Tür`. A private party ("Geschlossene Gesellschaft") is skipped, and so is a
- * night the house is closed (`Heute mal geschlossen !`, #3964) or on its season break (`Winterpause in der L.U.X`).
+ * doors when it reads `Tür`. With no such line, a line of labelled clocks (`Einlass 18.30 Uhr Beginn 19.30 Uhr DJ 22.00 Uhr`)
+ * gives the doors and the start, and stays in the text with its DJ clock (#6401). A private party ("Geschlossene Gesellschaft")
+ * is skipped, and so is a night the house is closed (`Heute mal geschlossen !`, #3964) or on its season break (`Winterpause in der L.U.X`).
  *
  * The text stays plain on purpose (#6023): its bold is layout, the DJ runs this parser reads (`DJ **Lehmann**`), taglines
  * (`**Punchy electro cuts and cosmic dance-rock tunes …**`) and clock lines (`**22.00 Uhr**`).
@@ -86,17 +88,15 @@ class LuxOverviewPageScraper(
                 ?.collapseWhitespace()
                 .blankToNull()
         val lines = paragraphs.filterNot { it.text().collapseWhitespace() == priceNote }.flatMap { it.brLines() }
-        val clock = lines.firstNotNullOfOrNull { TIME_LINE.matchEntire(it) }
-        val time = clock?.let { parseTime("${it.groupValues[HOUR_GROUP].padStart(2, '0')}:${it.groupValues[MINUTE_GROUP]}") }
-        val isDoors = !clock?.groupValues?.get(DOORS_GROUP).isNullOrEmpty()
+        val (doorsTime, startTime) = nightClocks(lines)
         return ScrapedEvent(
             title = title,
             subtitle = subtitle,
             description = lines.filterNot { TIME_LINE.matches(it) }.joinToString("\n").blankToNull(),
             eventType = inferUnmarkedTitleType(title).takeUnless { it == EventType.OTHER.name } ?: EventType.PARTY.name,
             eventDate = date,
-            doorsTime = time.takeIf { isDoors },
-            startTime = time.takeUnless { isDoors },
+            doorsTime = doorsTime,
+            startTime = startTime,
             imageUrl = night.selectFirst(".bild a.ltbx[href]")?.absUrl("href").blankToNull(),
             sourceUrl = sourceUrl,
             sourceId = "${EventSource.LUX.sourceIdPrefix}$date",
@@ -105,6 +105,21 @@ class LuxOverviewPageScraper(
             artists = djs(night).map { ScrapedArtist(name = it, role = ArtistRole.DJ) }
         )
     }
+
+    /** The doors and the start: from the first clock-only line, else from the first line with labelled clocks. */
+    private fun nightClocks(lines: List<String>): Pair<LocalTime?, LocalTime?> {
+        val clock = lines.firstNotNullOfOrNull { TIME_LINE.matchEntire(it) }
+        if (clock != null) {
+            val time = clockTime(clock)
+            val isDoors = clock.groupValues[DOORS_GROUP].isNotEmpty()
+            return time.takeIf { isDoors } to time.takeUnless { isDoors }
+        }
+        val labelled = lines.firstOrNull { LABELLED_CLOCK.containsMatchIn(it) } ?: return null to null
+        val (starts, doors) = LABELLED_CLOCK.findAll(labelled).partition { it.groupValues[LABEL_GROUP].lowercase() == START_LABEL }
+        return doors.firstOrNull()?.let(::clockTime) to starts.firstOrNull()?.let(::clockTime)
+    }
+
+    private fun clockTime(match: MatchResult) = parseTime("${match.groupValues[HOUR_GROUP].padStart(2, '0')}:${match.groupValues[MINUTE_GROUP]}")
 
     private fun parseDate(heading: String): LocalDate? {
         val (weekday, day, month) = DATE_CELL.matchEntire(heading)?.destructured ?: return null
@@ -143,6 +158,12 @@ class LuxOverviewPageScraper(
         /** `21.00 Uhr`, `Tür 21.00 Uhr`, `21.00 - Late`: a line that holds only the night's clock. */
         val TIME_LINE = Regex("""^(?:(tür|einlass)\s*:?\s*)?(?:ab\s+)?(\d{1,2})[.:](\d{2})(?:\s*uhr)?(?:\s*[-–].*)?$""", RegexOption.IGNORE_CASE)
 
+        /**
+         * `Einlass 18.30 Uhr`, `Beginn 19.30 Uhr`: one labelled clock inside a longer line. Its groups line up with
+         * [TIME_LINE]'s, and the lookbehind keeps `Konzertbeginn` out.
+         */
+        val LABELLED_CLOCK = Regex("""(?<!\p{L})(tür|einlass|beginn)\s*:?\s*(?:ab\s+)?(\d{1,2})[.:](\d{2})(?:\s*uhr)?""", RegexOption.IGNORE_CASE)
+
         /** A line of lower-case genre words joined by dashes under a DJ: `electropop - weird tunes`. */
         val GENRE_NOTE = Regex("""\p{Ll}[\p{Ll}\s]*(?:\s-\s\p{Ll}[\p{Ll}\s]*)+""")
 
@@ -156,6 +177,8 @@ class LuxOverviewPageScraper(
         const val MIN_SENTENCE_WORDS = 5
 
         const val DOORS_GROUP = 1
+        const val LABEL_GROUP = 1
+        const val START_LABEL = "beginn"
         const val HOUR_GROUP = 2
         const val MINUTE_GROUP = 3
 

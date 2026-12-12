@@ -785,6 +785,9 @@ lux:2026-11-05 |  | ANITA DRINK | DJ
 lux:2026-11-05 |  | BLEACH | DJ
 lux:2026-11-05 |  | PLASTIC PENNY | DJ
 lux:2026-11-05 |  | VISTA VISIONS | DJ
+lux:2026-12-12 |  | NEVIS | DJ
+lux:2026-12-12 |  | Oktober | DJ
+lux:2026-12-12 |  | DJ ENGELHEART | DJ
 
 # privatclub/privatclub-overview.html
 privatclub:sean-rowe-2 |  | Sean Rowe | HEADLINER

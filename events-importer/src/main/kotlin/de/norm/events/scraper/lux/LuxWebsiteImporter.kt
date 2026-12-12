@@ -31,7 +31,11 @@ val LUX_LIMITATIONS =
     VenueLimitations(
         EventSource.LUX,
         AcceptedLimitation(LimitedAspect.EVENT_TYPE, "the site names no category; every night is a DJ night", verified = "2026-10-17"),
-        AcceptedLimitation(LimitedAspect.DOORS_TIME, "the site prints one time per night, marked as doors only on some nights", verified = "2026-10-17"),
+        AcceptedLimitation(
+            LimitedAspect.DOORS_TIME,
+            "most nights print one clock, the start; only some mark the doors with Tür or Einlass",
+            verified = "2026-12-12"
+        ),
         AcceptedLimitation(LimitedAspect.END_TIME, "the site prints no end time beyond an open-ended late", verified = "2026-10-17"),
         AcceptedLimitation(LimitedAspect.IMAGE, "the programme carries a picture for some nights only", verified = "2026-12-10"),
         AcceptedLimitation(LimitedAspect.TICKET_URL, "the bar sells no tickets and links no ticket shop", verified = "2026-10-17"),

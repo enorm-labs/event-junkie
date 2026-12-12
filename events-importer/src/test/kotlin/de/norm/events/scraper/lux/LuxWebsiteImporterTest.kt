@@ -41,7 +41,7 @@ class LuxWebsiteImporterTest {
             val result = importer.importEvents(sourceUrl)
 
             result.shouldBeInstanceOf<ImportResult.Success>()
-            result.events shouldHaveSize 4
+            result.events shouldHaveSize 5
             result.complete shouldBe true
         }
 

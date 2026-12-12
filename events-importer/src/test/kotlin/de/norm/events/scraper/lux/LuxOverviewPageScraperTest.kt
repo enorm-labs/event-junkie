@@ -32,7 +32,7 @@ class LuxOverviewPageScraperTest {
     @Test
     fun `scrape reads every public night and skips the private parties`() {
         events.map { it.eventDate } shouldContainExactly
-            listOf("2026-10-15", "2026-10-16", "2026-10-22", "2026-11-05").map(LocalDate::parse)
+            listOf("2026-10-15", "2026-10-16", "2026-10-22", "2026-11-05", "2026-12-12").map(LocalDate::parse)
     }
 
     @Test
@@ -83,6 +83,48 @@ class LuxOverviewPageScraperTest {
         event.startTime shouldBe LocalTime.of(21, 0)
         djs("2026-11-05") shouldContainExactly listOf("ANITA DRINK", "BLEACH", "PLASTIC PENNY", "VISTA VISIONS")
         event.description shouldBe "Vista Vision and Sheena Is presents:\nDJs\nANITA DRINK\nBLEACH\nPLASTIC PENNY\nVISTA VISIONS"
+    }
+
+    @Test
+    fun `a line of labelled clocks gives the doors and the start and stays in the text (#6401)`() {
+        val event = night("2026-12-12")
+
+        event.doorsTime shouldBe LocalTime.of(18, 30)
+        event.startTime shouldBe LocalTime.of(19, 30)
+        event.description!!.lines().first() shouldBe "Einlass 18.30 Uhr Beginn 19.30 Uhr DJ 22.00 Uhr"
+        event.priceNote shouldBe "Ab 22.00 Uhr Künstlerspende 1,- € beim ersten Getränk ... der Künstler (DJ) dankt"
+    }
+
+    @Test
+    fun `a labelled line with one label fills only its own field`() {
+        val nights =
+            parse(
+                """
+                <section><div class="when">Fr<br>23.10.</div>
+                <div class="details"><h2>ONLY START</h2><p>Beginn: 20:00 Uhr, danach DJ 23.00 Uhr</p></div></section>
+                <section><div class="when">Sa<br>24.10.</div>
+                <div class="details"><h2>ONLY DOORS</h2><p>Tür ab 9.30 Uhr und Beginn später</p></div></section>
+                """.trimIndent()
+            )
+
+        nights.map { it.doorsTime to it.startTime } shouldContainExactly
+            listOf(null to LocalTime.of(20, 0), LocalTime.of(9, 30) to null)
+    }
+
+    @Test
+    fun `a clock-only line wins over a labelled line, and a label inside a word is no label`() {
+        val nights =
+            parse(
+                """
+                <section><div class="when">Fr<br>23.10.</div>
+                <div class="details"><h2>BOTH</h2><p>Einlass 18.30 Uhr Beginn 19.30 Uhr</p><p>22.00 Uhr</p></div></section>
+                <section><div class="when">Sa<br>24.10.</div>
+                <div class="details"><h2>WORD</h2><p>Konzertbeginn 19.30 Uhr, DJ 22.00 Uhr</p></div></section>
+                """.trimIndent()
+            )
+
+        nights.map { it.doorsTime to it.startTime } shouldContainExactly
+            listOf(null to LocalTime.of(22, 0), null to null)
     }
 
     @Test
