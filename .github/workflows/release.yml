@@ -151,17 +151,23 @@ jobs:
 
       # `-Pversion=` reaches `bootBuildInfo`, so `/actuator/info` reports exactly the string the image is
       # tagged with. A cold Gradle home fails now and then on "Plugin org.jetbrains.kotlin.jvm was not
-      # found" within 20 s, and Gradle's own retry does not fire for it; the next attempt passes. The
-      # retries log at `--info`, so the next failure records its cause.
+      # found" within 20 s, and Gradle's own retry does not fire for it; the next attempt passes (#6423).
+      # Gradle hides the HTTP status behind "not found", so a failed attempt asks both plugin repositories
+      # for the marker POM itself, and the retries log at `--info`.
       - name: Extract the layered jars
         env:
           VERSION: ${{ steps.version.outputs.value }}
         run: |
+          kotlin=$(sed -n 's/.*kotlin("jvm") version "\(.*\)"/\1/p' settings.gradle.kts)
+          marker="org/jetbrains/kotlin/jvm/org.jetbrains.kotlin.jvm.gradle.plugin/${kotlin}/org.jetbrains.kotlin.jvm.gradle.plugin-${kotlin}.pom"
           for attempt in 1 2 3; do
             flags=()
             if [[ "$attempt" -gt 1 ]]; then flags=(--info); fi
             ./gradlew -Pversion="$VERSION" "${flags[@]}" :events-bff:bootJarLayers :events-importer:bootJarLayers && exit 0
-            echo "::warning::Gradle failed on attempt ${attempt} of 3"
+            for repo in https://repo.maven.apache.org/maven2 https://plugins.gradle.org/m2; do
+              status=$(curl -sS -L -o /dev/null --max-time 20 -w '%{http_code} after %{num_redirects} redirects' "${repo}/${marker}" 2>&1 | tr "\n" " " || true)
+              echo "::warning::Gradle failed on attempt ${attempt} of 3; ${repo} answers ${status} for the Kotlin plugin marker"
+            done
             if [[ "$attempt" -lt 3 ]]; then sleep 30; fi
           done
           exit 1
