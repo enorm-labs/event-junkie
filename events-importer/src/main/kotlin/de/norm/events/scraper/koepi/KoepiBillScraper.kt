@@ -59,7 +59,7 @@ private val DJ_SLOT = Regex("""(?i)(?:[\p{L} ]+\s)?djs?""")
  * [sentence end][LIST_SENTENCE_END]. Commas part the names, and each part is cut at its conjunctions by
  * [splitSegmentOnConjunctions], so `Gio & Vaz` is two acts and `X & The Ys` stays one. A name is kept as printed,
  * `Dj Diosa` included. A live list bills its first act headliner and the rest support, as the quoted shape does, a DJ
- * list bills DJs, and a performer list guests. The lists carry no genre.
+ * list bills DJs, and a performer list support acts. The lists carry no genre.
  */
 private fun labelledBill(description: String): Lineup {
     val labels = BILL_LABEL.findAll(description).toList()
@@ -72,7 +72,7 @@ private fun labelledBill(description: String): Lineup {
             val role =
                 when {
                     kind.startsWith("dj") -> ArtistRole.DJ
-                    kind.startsWith("perform") -> ArtistRole.GUEST
+                    kind.startsWith("perform") -> ArtistRole.SUPPORT
                     artists.none { it.role == ArtistRole.HEADLINER } -> ArtistRole.HEADLINER
                     else -> ArtistRole.SUPPORT
                 }
