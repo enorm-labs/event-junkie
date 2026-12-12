@@ -151,6 +151,17 @@ class VolksbuehneEventPageScraperTest {
     }
 
     @Test
+    fun `bills a concert page's second title line after its part's name, and not the part (#6402)`() {
+        val document = fixtureDocument("volksbuehne/volksbuehne-event-low-signal.html", baseUri)
+        document.selectFirst("p.production__title_addition_2")!!.text(
+            "Live Transmission Three mit Sophia Eisenhut, Isabel Lewis, Mira Mann, Jules Reidy, Ingo Reulecke"
+        )
+
+        scraper.scrape(document).shouldNotBeNull().cast shouldContainExactly
+            listOf("Sophia Eisenhut", "Isabel Lewis", "Mira Mann", "Jules Reidy", "Ingo Reulecke")
+    }
+
+    @Test
     fun `bills a concert page's second title line that names the acts bare`() {
         val page = scraper.scrape(fixtureDocument("volksbuehne/volksbuehne-event-low-signal-bare.html", baseUri)).shouldNotBeNull()
 

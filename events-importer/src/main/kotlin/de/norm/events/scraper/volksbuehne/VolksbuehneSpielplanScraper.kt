@@ -130,6 +130,9 @@ class VolksbuehneSpielplanScraper(
 
         /** `mit A, B und C`, or `mit DJ-Sets und Performances von A, B und C`: the names after the last `von`. */
         private val WITH_LINE = Regex("""^mit\s+(?:.*\bvon\s+)?(.+)$""", RegexOption.IGNORE_CASE)
+
+        /** A part's name of up to five words before the first `mit`, `Live Transmission Three mit A, B`; the group is the `mit` line (#6402). */
+        private val LABELLED_WITH_LINE = Regex("""^(?:(?!mit\s)[^,\s]+\s+){1,5}(mit\s+.+)$""", RegexOption.IGNORE_CASE)
         private val LIVE_TAIL = Regex("""\s+[-–]\s+live$""", RegexOption.IGNORE_CASE)
         private val LIST_SEPARATOR = Regex(""",\s*|\s+(?:und|&)\s+""")
 
@@ -197,13 +200,19 @@ class VolksbuehneSpielplanScraper(
             return production == "${SlugGenerator.slugify(title)}-${SlugGenerator.slugify(first)}"
         }
 
-        /** The names of a `mit …` line, or null for a line that does not open with `mit`. */
-        private fun withLineNames(line: String): List<String>? =
-            WITH_LINE
-                .find(line)
+        /**
+         * The names of a `mit …` line, or null for a line that does not open with `mit`. A line may open with a part's name
+         * instead, which bills nobody; then the names must read as a list ([listNames]), or the line is no `mit` line.
+         */
+        private fun withLineNames(line: String): List<String>? {
+            WITH_LINE.find(line)?.let { return splitNames(it.groupValues[1]) }
+            val withLine = LABELLED_WITH_LINE.find(line)?.groupValues?.get(1) ?: return null
+            return WITH_LINE
+                .find(withLine)
                 ?.groupValues
                 ?.get(1)
-                ?.let(::splitNames)
+                ?.let(::listNames)
+        }
 
         /** The acts a concert's line names, after `mit` or bare. Also reads a concert page's second title line ([VolksbuehneEventPage]). */
         fun concertNames(line: String): List<String> = withLineNames(line) ?: bareNames(line)
@@ -229,15 +238,14 @@ class VolksbuehneSpielplanScraper(
             return if (',' in bill) bareNames(bill) else emptyList()
         }
 
-        /**
-         * The acts a concert's addition names without `mit`: the segment after its last `·`, or the whole addition. A segment
-         * that reads as a sentence or a credit, or holds a name of more than six words, is a subtitle and bills nobody (#4438).
-         */
-        private fun bareNames(addition: String): List<String> {
-            val segment = addition.substringAfterLast('·').trim()
-            if (SENTENCE_CUE.containsMatchIn(segment)) return emptyList()
+        /** The acts a concert's addition names without `mit`: the segment after its last `·`, or the whole addition. */
+        private fun bareNames(addition: String): List<String> = listNames(addition.substringAfterLast('·').trim()).orEmpty()
+
+        /** The names of a list, or null for one that reads as a sentence or a credit, or holds a name of more than six words: a subtitle (#4438). */
+        private fun listNames(segment: String): List<String>? {
+            if (SENTENCE_CUE.containsMatchIn(segment)) return null
             val names = splitNames(segment)
-            return if (names.any { it.split(' ').size > MAX_NAME_WORDS }) emptyList() else names
+            return names.takeUnless { list -> list.any { it.split(' ').size > MAX_NAME_WORDS } }
         }
     }
 }
