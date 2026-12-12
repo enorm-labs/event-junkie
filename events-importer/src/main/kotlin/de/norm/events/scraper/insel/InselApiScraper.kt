@@ -187,6 +187,7 @@ class InselApiScraper(
         val eventDate = start.toLocalDate()
         val (doors, startTime) = parseTimes(lines, start.toLocalTime(), node.wholeDay)
         val styleCityTail = styleCityTail(title)
+        val promoter = promoter(lines)
 
         return ScrapedEvent(
             title = title,
@@ -211,8 +212,15 @@ class InselApiScraper(
                 SOLD_OUT_PREFIX.containsMatchIn(rawName) ||
                     cleanedTitle.soldOut ||
                     lines.any { SOLD_OUT_LINE_PATTERN.containsMatchIn(it) },
-            promoters = listOfNotNull(promoter(lines)),
-            artists = buildArtists(styleCityTail?.first ?: title, performers(lines), lineupActs(lines, title), supportNames, eventType)
+            promoters = listOfNotNull(promoter),
+            artists =
+                buildArtists(
+                    withoutPromoterSeries(styleCityTail?.first ?: title, promoter),
+                    performers(lines),
+                    lineupActs(lines, title),
+                    supportNames,
+                    eventType
+                )
         )
     }
 
@@ -296,6 +304,20 @@ class InselApiScraper(
 
         /** A title that names a workshop: `My First Groove - Schlagzeug Workshop für Kinder` (event 16041), EVENT_SCOPE.md §3.2. */
         val WORKSHOP = Regex("""workshop""", RegexOption.IGNORE_CASE)
+
+        /**
+         * [title] after its first `: ` when it opens with the credited [promoter]: `All Rooms SOMMERINSEL: Olli Schulz & Band`
+         * under `All Rooms prs.` bills `Olli Schulz` (#6403). Any other title is returned whole, so an uncredited series
+         * prefix stays in the act.
+         */
+        fun withoutPromoterSeries(
+            title: String,
+            promoter: String?
+        ): String {
+            if (promoter == null) return title
+            val series = Regex("""^${Regex.escape(promoter.trim())}(?![\p{L}\p{N}]).*?:\s+""", RegexOption.IGNORE_CASE)
+            return title.replaceFirst(series, "").ifBlank { title }
+        }
     }
 }
 
