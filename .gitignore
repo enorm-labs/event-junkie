@@ -17,10 +17,8 @@ CLAUDE.local.md
 !.env.example
 !.envrc.example
 
-# Throwaway venv for scripts/outline-text.sh — rebuilt on demand, never shared.
-.venv-fonts/
-# Throwaway venv for scripts/build-stickers.sh — rebuilt on demand, never shared.
-.venv-stickers/
+# The venv `uv run` builds from tools/branding/uv.lock for outline-text.sh and build-stickers.sh.
+tools/branding/.venv/
 
 # Python bytecode from the OpenObserve helper scripts in deploy/alerts and deploy/dashboards.
 # Eight of these were tracked until 2026-08-24; every local run of the scripts re-dirtied the tree.

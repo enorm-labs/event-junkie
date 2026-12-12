@@ -7,7 +7,7 @@
 // ## The boundary, in one paragraph
 //
 // Two mechanisms watch versions here and they must not overlap — two bots proposing the same bump is
-// worse than either alone (#384). **Dependabot** owns its six ecosystems: gradle, npm,
+// worse than either alone (#384). **Dependabot** owns its seven ecosystems: gradle, npm, uv,
 // github-actions, opentofu, docker and docker-compose, because each is declared in a manifest it
 // understands. **Renovate owns everything else**: Flux and the charts it installs, the container
 // images pinned in plain Kubernetes manifests, one image in the chart's values, the CI tool versions
