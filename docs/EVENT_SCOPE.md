@@ -325,6 +325,8 @@ an evening on a stage, so no list shows it. But visitors look for the markets in
   aggregators pull hard in that direction. Punk, jazz, indie, metal, cabaret and singer-songwriter nights are as in
   scope as a Berghain listing.
 - **Not just ticketed events.** Free events are detected and badged at import.
+- **Wrestling is a show, not sport.** A wrestling night is staged and scripted, so it is in scope as a `SHOW`, like burlesque and circus. Boxing is
+  a real contest, so it stays out ([§3.1](#31-sport)). `EventTypeMapping.SHOW_TITLE_KEYWORDS` types a wrestling title as a `SHOW` (#3158).
 - **Venue categories imported today**: clubs (52), bars (35), techno clubs (31), concert halls (30), open-air spaces (13), arenas (3), theatres (2), comedy
   clubs (1).
 
