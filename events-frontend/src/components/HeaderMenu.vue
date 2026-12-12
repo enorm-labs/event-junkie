@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 /**
- * The header's section links on a phone (#2291), and a GitHub link: a burger and a side sheet. Rendered
+ * The header's section links on a phone (#2291), and the Ko-fi and GitHub links: a burger and a side sheet. Rendered
  * without a portal, so the sheet stays inside the header's navigation landmark and its links are
  * still "Main" navigation to assistive tech and to the e2e selectors.
  */
@@ -15,13 +15,13 @@ import {
   DialogTitle,
   DialogTrigger,
 } from 'reka-ui'
-import { Menu, X } from '@lucide/vue'
+import { Heart, Menu, X } from '@lucide/vue'
 import { Button } from '@/components/ui/button'
 import BaseBadge from '@/components/BaseBadge.vue'
 import DisplaySettingsGroups from '@/components/DisplaySettingsGroups.vue'
 import GitHubMark from '@/components/GitHubMark.vue'
 import { useLocalePath } from '@/composables/useLocalePath'
-import { REPOSITORY_URL } from '@/lib/links'
+import { KOFI_URL, REPOSITORY_URL } from '@/lib/links'
 import { DIALOG_OVERLAY_CLASS } from '@/lib/utils'
 
 // `displaySettings`: signed in, the bell takes the settings button's place below `sm` (#4078).
@@ -100,12 +100,22 @@ watch(
         <section v-if="displaySettings" class="border-t border-border pt-4 sm:hidden">
           <DisplaySettingsGroups />
         </section>
-        <!-- Only here: on desktop the footer's link is enough, and an outbound icon among the header's
+        <!-- Only here: on desktop the footer's links are enough, and an outbound icon among the header's
              controls read as one more setting. -->
+        <a
+          :href="KOFI_URL"
+          class="flex items-center gap-2 border-t border-border pt-4 text-body text-muted-foreground hover:text-foreground"
+          data-testid="menu-kofi"
+          rel="noopener"
+          target="_blank"
+        >
+          <Heart aria-hidden="true" class="size-4 shrink-0 fill-current" />
+          {{ t('common.nav.supportOnKofi') }}
+        </a>
         <a
           :href="REPOSITORY_URL"
           :title="t('common.nav.sourceOnGitHub')"
-          class="flex items-center gap-2 border-t border-border pt-4 text-body text-muted-foreground hover:text-foreground"
+          class="flex items-center gap-2 text-body text-muted-foreground hover:text-foreground"
           rel="noopener"
           target="_blank"
         >
