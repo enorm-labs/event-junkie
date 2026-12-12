@@ -186,7 +186,8 @@ class PriceParsingPropertyTest {
                 { "€${euros(it)}" },
                 { "€ ${dotted(it)}" },
                 { "${euros(it)} EUR" },
-                { "${euros(it)} Euro" }
+                { "${euros(it)} Euro" },
+                { "EUR ${euros(it)}" }
             )
 
         fun spellings(cents: Int): List<String> =
