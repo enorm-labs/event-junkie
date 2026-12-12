@@ -591,6 +591,60 @@ class GretchenOverviewPageScraperTest {
 
             event.artists.map { it.name } shouldContainExactly listOf("Sessa", "Tontom")
         }
+
+        // detail.php?id=3651 (#6404): `DANCE PERFORMANCE: ` heads the second box and was billed as an act.
+        @Test
+        fun `drops a heading line that ends in a colon and bills the acts below it`() {
+            val html =
+                """
+                <div class="gig">
+                    <div class="gig_top">
+                        <span class="date">So. <strong>07.03.2027</strong><br> Doors: 19.00</span>
+                    </div>
+                    <div class="gig_main"><div class="scroll nano"><div class="text nano-content">
+                        <span class="title">HipHop, Rap<h2><a href="detail.php?id=3651">JENSEITS VON NELKEN UND PRALINEN Festival 2027</a></h2></span>
+                        <span class="box"></span><span class="lineup"><p>Adriana   (INRI Records / Metatron/IT) *live*<br />Alwa  (Alwa Music, Tiluchi Records/BO) *live*<br />Aunty Rayzor  ( Nyege Nyege Tapes, Hakuna Kulala/NG) *live*<br />Magui  (SN) *live*<br /></p></span>
+                        <span class="box"></span><span class="lineup">DANCE PERFORMANCE: <br /><br />Brujas Collective (D)<br />Jolgorio (ES)<br />La Caramelita (CA/US/FR)<em><br /><br />*Vorverkauf ab 21 € zzgl. Gebühren * Abendkasse tba.*</em></span>
+                    </div></div></div>
+                </div>
+                """.trimIndent()
+
+            val event = scraper.scrape(Jsoup.parse(html, baseUrl), baseUrl).single()
+
+            event.artists.map { it.name } shouldContainExactly
+                listOf("Adriana", "Alwa", "Aunty Rayzor", "Magui", "Brujas Collective", "Jolgorio", "La Caramelita")
+        }
+
+        @Test
+        fun `reads a colon line as a heading only when nothing follows the colon`() {
+            fun namesOf(lineup: String) =
+                scraper
+                    .scrape(
+                        Jsoup.parse(
+                            """
+                            <div class="gig">
+                                <div class="gig_top"><span class="date">Fr. <strong>05.03.2027</strong><br> Doors: 19.00</span></div>
+                                <div class="gig_main"><div class="scroll nano"><div class="text nano-content">
+                                    <span class="title">Pop<h2><a href="detail.php?id=9001">Test Night</a></h2></span>
+                                    <span class="box"></span><span class="lineup">$lineup</span>
+                                </div></div></div>
+                            </div>
+                            """.trimIndent(),
+                            baseUrl
+                        ),
+                        baseUrl
+                    ).single()
+                    .artists
+                    .map { it.name }
+
+            assertSoftly {
+                namesOf("Headliner<br />Live Acts:&nbsp;<br />Act One") shouldContainExactly listOf("Headliner", "Act One")
+                namesOf("Headliner<br />DJs :  <br />Act One") shouldContainExactly listOf("Headliner", "Act One")
+                namesOf("Headliner<br />Support: Act One") shouldContainExactly listOf("Headliner", "Act One")
+                namesOf("Headliner<br />Wham: The Band + Act One") shouldContainExactly listOf("Headliner", "Wham: The Band", "Act One")
+                namesOf("Headliner<br /><b>DANCE PERFORMANCE:</b>Act One") shouldContainExactly listOf("Headliner", "Act One")
+            }
+        }
     }
 
     @Nested
