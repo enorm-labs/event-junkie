@@ -267,6 +267,7 @@ bullet here. The ones that act on a lot carry `disable-model-invocation: true`, 
 - `/maintain [--dry-run] [--auto]` — the maintenance loop in one command: reads the state, names the next of `/daily-check`, filing, `/afk`, `/afk merge`, a cut, `/post-release`, the weekly `/artist-cleanup`, the monthly `/genre-cleanup` and `/data-quality-audit`, and runs the safe ones; `--auto` runs every step that needs no person, one after another
 - `/k3d-rehearsal` — the chart and all three images on a local k3d cluster, end to end, then torn down
 - `/improve-test-coverage` — find and fill coverage gaps
+- `/merge-prs [<pr>…]` — every open PR, drafts included, that is green and not held: review, fix what a reviewer would send back, mark ready, merge in an order that keeps `main` green
 - `/milestone-plan` — a milestone from a list of open issues to an ordered plan
 - `/musicbrainz-review [<env>]` — the AMBIGUOUS MusicBrainz matches of the next two weeks' artists, judged from the billing into a file of proposals; writes only on the operator's word. `/admin-review` runs it daily
 - `/new-issue` — file an issue: duplicate check, the right form, labels, milestone, board fields
