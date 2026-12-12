@@ -65,11 +65,10 @@ val THE_WALL_LIMITATIONS =
             "each producer states one time per show, doors for some and the start for others",
             verified = "2026-10-03"
         ),
-        AcceptedLimitation(LimitedAspect.PRICE, "most shows are pay-what-you-want, and a fixed price appears only in the prose", verified = "2026-10-03"),
         AcceptedLimitation(
-            LimitedAspect.TICKET_URL,
-            "reservations run through the club's own Spotagig pages, which the event page is",
-            verified = "2026-10-03"
+            LimitedAspect.PRICE,
+            "a show paid after it offers a free Eventbrite reservation, and the door price appears only in the prose",
+            verified = "2026-12-12"
         ),
         AcceptedLimitation(
             LimitedAspect.ARTISTS,

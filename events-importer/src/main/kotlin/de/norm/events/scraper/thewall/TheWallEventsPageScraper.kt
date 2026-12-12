@@ -9,6 +9,8 @@ import de.norm.events.scraper.parseListing
 import de.norm.events.scraper.schemaDate
 import de.norm.events.scraper.schemaImageUrl
 import de.norm.events.scraper.schemaName
+import de.norm.events.scraper.schemaOfferPrices
+import de.norm.events.scraper.schemaOffers
 import de.norm.events.scraper.schemaStatus
 import de.norm.events.scraper.schemaTime
 import de.norm.events.scraper.stringOrNull
@@ -30,6 +32,8 @@ import java.net.URI
  * - The club's own productions name it as organizer, and only a guest producer is kept as promoter.
  * - The platform can name `localhost` as the `image` host (#3132). The same path is served from
  * `spotagig.eu`, so the parser puts that host back.
+ * - `offers` names the Eventbrite page and its price (events 17748, 17749). A price of `0` is a free
+ * reservation for a show paid after it, so it is no price and does not make the show free.
  */
 class TheWallEventsPageScraper {
     private val logger = KotlinLogging.logger {}
@@ -67,6 +71,8 @@ class TheWallEventsPageScraper {
             sourceUrl = "$SITE/events/$slug/",
             sourceId = "${EventSource.THE_WALL.sourceIdPrefix}$slug",
             status = event.schemaStatus(),
+            ticketUrl = event.schemaOffers().firstNotNullOfOrNull { offer -> offer.stringOrNull("url")?.takeIf { it.startsWith("http") } },
+            pricePresale = event.schemaOfferPrices().firstOrNull()?.takeIf { it.signum() > 0 },
             promoters = listOfNotNull(event.path("organizer").stringOrNull("name")?.takeUnless { it.startsWith(HOUSE_ORGANIZER) })
         )
     }
