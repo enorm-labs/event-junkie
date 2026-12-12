@@ -194,6 +194,14 @@ test.describe('on a phone', () => {
     await expect(link).toHaveAttribute('href', 'https://github.com/enorm-labs/event-junkie')
     await expect(link).toHaveAttribute('title', 'Source code on GitHub')
   })
+
+  test('the menu sheet links to the Ko-fi page', async ({ page }) => {
+    await page.goto('/about')
+
+    const link = await sectionLink(page, 'Support on Ko-fi')
+    await expect(link).toBeVisible()
+    await expect(link).toHaveAttribute('href', 'https://ko-fi.com/eventjunkie')
+  })
 })
 
 test.describe('on desktop', () => {
@@ -201,13 +209,14 @@ test.describe('on desktop', () => {
 
   // An outbound icon among the header's controls read as one more setting; the footer's link
   // is the one there (footer.spec.ts).
-  test('the header carries no GitHub link', async ({ page }) => {
+  test('the header carries no GitHub or Ko-fi link', async ({ page }) => {
     await page.goto('/about')
 
     const nav = page.getByRole('navigation', { name: 'Main' })
     // Rendered first, so the zero below is not a count taken before the header mounted.
     await expect(nav.getByRole('link', { name: 'About', exact: true })).toBeVisible()
     await expect(nav.getByRole('link', { name: 'Source code on GitHub' })).toHaveCount(0)
+    await expect(nav.getByRole('link', { name: 'Support on Ko-fi' })).toHaveCount(0)
   })
 })
 
