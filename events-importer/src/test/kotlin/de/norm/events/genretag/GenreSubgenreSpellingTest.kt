@@ -16,4 +16,11 @@ class GenreSubgenreSpellingTest {
         normalizeGenre("Soul").shouldContainExactly("Soul")
         normalizeGenre("Jazz").shouldContainExactly("Jazz")
     }
+
+    @Test
+    fun `a venue's one-off compound folds onto the genre it names`() {
+        // Event 17685: `twist-twee-pop / jangle-indie` and `kraut-wave` were three tags of their own.
+        normalizeGenre("twist-twee-pop / jangle-indie").shouldContainExactly("Indie")
+        normalizeGenre("kraut-wave").shouldContainExactly("Wave")
+    }
 }

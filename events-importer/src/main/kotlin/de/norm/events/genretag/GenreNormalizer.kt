@@ -311,6 +311,10 @@ internal val GENRE_SYNONYMS: Map<String, String> =
         "lofiindiepop" to "Indie",
         "indiemusik" to "Indie",
         "collegerock" to "Indie",
+        // Schokoladen's one-off compounds for event 17685.
+        "jangleindie" to "Indie",
+        "twisttweepop" to "Indie",
+        "krautwave" to "Wave",
         "grungegaze" to "Shoegaze",
         "grungerock" to "Grunge",
         "psychedelia" to "Psychedelic",

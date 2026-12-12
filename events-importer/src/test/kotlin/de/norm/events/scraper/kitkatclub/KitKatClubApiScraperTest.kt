@@ -89,6 +89,16 @@ class KitKatClubApiScraperTest {
     }
 
     @Test
+    fun `reads a live concert title as a concert by its act`() {
+        // Event 17682: `GRAUSAME TÖCHTER - Live Concert` with no line-up was a party with nobody billed.
+        val concert = scrapeOne(entry(title = "GRAUSAME TÖCHTER - Live Concert"))
+
+        concert.eventType shouldBe "CONCERT"
+        concert.artists.map { it.name to it.role } shouldContainExactly listOf("GRAUSAME TÖCHTER" to ArtistRole.HEADLINER)
+        scrapeOne(entry(title = "Live Concert Bizarre")).eventType shouldBe "PARTY"
+    }
+
+    @Test
     fun `reads a list of acts, one per line, with the ticket link and the motto`() {
         val monday = night(36)
 

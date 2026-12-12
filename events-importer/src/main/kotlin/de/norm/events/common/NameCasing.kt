@@ -199,7 +199,9 @@ private val ACRONYMS: Set<String> =
         // Hole 44's tour promoter `Root PGR GmbH` (#5399).
         "PGR",
         // The Door bills its DJ duo shouted, `LINEUP: ABF, NOVCØ`, and writes `ABF Brothers` elsewhere.
-        "ABF"
+        "ABF",
+        // The Zitadelle bills `ZZ TOP`, which the title took as `Zz Top` before MusicBrainz named the band (event 17732).
+        "ZZ"
     )
 
 /**
