@@ -133,7 +133,7 @@ export const MAP_KEYS = ['radius', 'focus'] as const
 
 /** The radii "near" offers, in kilometres: a walk, a short ride, across a district. */
 export const RADII = [1, 2, 5] as const
-export const DEFAULT_RADIUS = 2
+const DEFAULT_RADIUS = 2
 
 /** The `radius` query value when it is one of `RADII`, otherwise the default. */
 export function radiusFromQuery(value: string): number {

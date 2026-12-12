@@ -285,7 +285,7 @@ export async function withdrawRsvp(slug: string): Promise<void> {
 export type ReportKind = 'events' | 'artists' | 'promoters' | 'venues'
 
 /** The event boxes of "Report a problem" (#4399), in the order the form shows them. */
-export const REPORT_PROBLEMS = [
+const REPORT_PROBLEMS = [
   'ARTISTS',
   'PROMOTER',
   'GENRE',
@@ -299,16 +299,9 @@ export const REPORT_PROBLEMS = [
 ] as const
 
 /** The boxes of an act, a promoter and a venue (#5603). The BFF refuses a box another kind owns. */
-export const ARTIST_REPORT_PROBLEMS = [
-  'NAME',
-  'WRONG_ACT',
-  'GENRE',
-  'LINKS',
-  'TEXT',
-  'IMAGE',
-] as const
-export const PROMOTER_REPORT_PROBLEMS = ['NAME', 'LINKS', 'TEXT', 'NOT_A_PROMOTER'] as const
-export const VENUE_REPORT_PROBLEMS = ['NAME', 'ADDRESS', 'LINKS', 'TEXT', 'CLOSED'] as const
+const ARTIST_REPORT_PROBLEMS = ['NAME', 'WRONG_ACT', 'GENRE', 'LINKS', 'TEXT', 'IMAGE'] as const
+const PROMOTER_REPORT_PROBLEMS = ['NAME', 'LINKS', 'TEXT', 'NOT_A_PROMOTER'] as const
+const VENUE_REPORT_PROBLEMS = ['NAME', 'ADDRESS', 'LINKS', 'TEXT', 'CLOSED'] as const
 
 /** A hint, not a problem, set apart below an event's boxes: the details are on the event's image. */
 export const REPORT_HINT = 'ON_IMAGE'
@@ -317,7 +310,7 @@ export const REPORT_HINT = 'ON_IMAGE'
  * Names of earlier event forms. A stored report can hold them, and an edit keeps them; the form
  * shows no box for them. `OTHER` is also what the BFF stores for a note with no box.
  */
-export const OLD_REPORT_PROBLEMS = [
+const OLD_REPORT_PROBLEMS = [
   'TITLE',
   'DESCRIPTION',
   'TYPE_GENRE',
@@ -403,7 +396,7 @@ export async function fetchRsvpCalendar(from: string, to: string): Promise<Event
 export type Passkey = { id: string; name: string; createdAt: string; lastUsedAt?: string }
 
 /** The ids the password manager may keep for this account, or null for an account that never made a passkey (a 204). */
-export async function fetchAcceptedPasskeys(): Promise<AcceptedPasskeys | null> {
+async function fetchAcceptedPasskeys(): Promise<AcceptedPasskeys | null> {
   const accepted = await unwrap(api.GET('/api/me/passkeys/accepted'))
   return accepted?.rpId && accepted.userId
     ? {

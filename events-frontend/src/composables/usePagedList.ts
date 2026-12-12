@@ -8,7 +8,7 @@ interface PagedResponse {
 }
 
 /** `query` at page `target`, keeping every filter. Page 0 stays out of the URL. */
-export function pageQuery(query: LocationQuery, target: number): LocationQueryRaw {
+function pageQuery(query: LocationQuery, target: number): LocationQueryRaw {
   const next: LocationQueryRaw = { ...query, page: String(target) }
   if (target <= 0) delete next.page
   return next

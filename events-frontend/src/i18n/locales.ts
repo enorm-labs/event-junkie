@@ -20,7 +20,7 @@ export const DEFAULT_LOCALE: Locale = 'en'
  * URL being the source of truth (ADR-013 §2). A preference the visitor set themselves is strictly
  * necessary under § 25 (2) 2 TDDDG, so no consent banner; do not store anything else here.
  */
-export const LOCALE_STORAGE_KEY = 'locale'
+const LOCALE_STORAGE_KEY = 'locale'
 
 /**
  * The BCP-47 tag each UI locale formats with. Bare `en` resolves to US conventions in `Intl`
