@@ -1,5 +1,6 @@
 package de.norm.events.scraper.thewall
 
+import de.norm.events.scraper.detectFree
 import de.norm.events.scraper.fixtureDocument
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactly
@@ -9,6 +10,8 @@ import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldStartWith
 import org.jsoup.Jsoup
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.CsvSource
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.LocalTime
@@ -73,10 +76,37 @@ class TheWallEventsPageScraperTest {
         show.free shouldBe false
     }
 
-    private fun offerEvent(price: Int) =
-        """
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        textBlock = """
+        Space is limited! You pay for the show after the event, we recommend 12-15 EUR                         | We recommend 12-15 EUR
+        Recommended donation 7-10€ cash/card Entry is free so you can leave if nothing's making you happy.      | Recommended donation 7-10€
+        It's Pay What You Want. Free Entry + Donation based. We suggest a donation of 10€-20€. Students 5€-7€. | We suggest a donation of 10€-20€
+        to keep this world a drama free place we suggest a contribution of €12 for students and €15 for all!  | We suggest a contribution of €12 for students and €15
+        Der Eintritt zur Show ist frei, wir freuen uns am Ende über eine Spende.                               |"""
+    )
+    fun `reads the amount a show paid after it suggests as the price note (event 17748)`(
+        text: String,
+        note: String?
+    ) {
+        val show = scraper.scrape(Jsoup.parse(offerEvent(0, text), url), url).single()
+
+        show.priceNote shouldBe note
+        detectFree(show.pricePresale, priceNote = show.priceNote) shouldBe false
+    }
+
+    @Test
+    fun `reads no price note beside a positive price`() {
+        scraper.scrape(Jsoup.parse(offerEvent(15, "We recommend 12-15 EUR"), url), url).single().priceNote shouldBe null
+    }
+
+    private fun offerEvent(
+        price: Int,
+        description: String = ""
+    ) = """
         <script type="application/ld+json">
-        {"@context": "https://schema.org", "@type": "Event", "name": "Comedy Therapy",
+        {"@context": "https://schema.org", "@type": "Event", "name": "Comedy Therapy", "description": "$description",
          "url": "https://spotagig.eu/events/2026-12-25-lena-stolby-comedy-therapy/", "startDate": "2026-12-25T20:45:00",
          "offers": [{"@type": "Offer", "name": "Eventbrite", "url": "https://www.eventbrite.com/e/2006495305472",
                      "price": $price, "priceCurrency": "EUR", "availability": "https://schema.org/InStock"}]}

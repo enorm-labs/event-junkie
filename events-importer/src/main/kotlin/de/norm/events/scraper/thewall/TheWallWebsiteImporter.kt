@@ -67,7 +67,7 @@ val THE_WALL_LIMITATIONS =
         ),
         AcceptedLimitation(
             LimitedAspect.PRICE,
-            "a show paid after it offers a free Eventbrite reservation, and the door price appears only in the prose",
+            "a show paid after it offers a free Eventbrite reservation and has a price note only where its text suggests an amount",
             verified = "2026-12-12"
         ),
         AcceptedLimitation(
