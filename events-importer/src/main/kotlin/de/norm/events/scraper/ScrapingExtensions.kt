@@ -297,10 +297,12 @@ fun resolveUrl(
 }
 
 /**
- * The URL inside a CSS `url(…)` value, with or without quotes. Without a [property] the first `url(…)` in [style] answers,
- * whichever declaration carries it — a `background-image`, a `--bg` custom property. With one, only that property's value
- * does, so a `--bg-mobil: url(…)` beside the `background-image` is never read whatever the order. `null` when [style] is
- * absent, carries no such `url(…)`, or renders an empty `url()`.
+ * The URL inside a CSS `url(…)` value, with or without quotes, trimmed. Without a [property] the first `url(…)` in [style]
+ * answers, whichever declaration carries it — a `background-image`, a `--bg` custom property. With one, only that property's
+ * value does, so a `--bg-mobil: url(…)` beside the `background-image` is never read whatever the order. `null` when [style]
+ * is absent, carries no such `url(…)`, or its value is no address a caller can resolve against the page: an empty `url()`,
+ * a fragment or an unrendered template token (`#_CUSTOMEVENTIMAGETHUMB`, `{{image}}`), or a scheme other than `http(s)`
+ * such as `data:` (#6425). A relative path stays, because Orangerie's `url(images/…)` is resolved by its caller.
  */
 fun cssUrlValue(
     style: String?,
@@ -308,10 +310,25 @@ fun cssUrlValue(
 ): String? {
     val pattern =
         property?.let { Regex("""${Regex.escape(it)}\s*:\s*${CSS_URL_VALUE.pattern}""", RegexOption.IGNORE_CASE) } ?: CSS_URL_VALUE
-    return pattern.find(style.orEmpty())?.groupValues?.get(1)
+    return pattern
+        .find(style.orEmpty())
+        ?.groupValues
+        ?.get(1)
+        ?.trim()
+        ?.takeIf { it.isNotEmpty() && !it.startsWith("#") && TEMPLATE_MARK !in it && it.hasHttpSchemeOrNone() }
 }
 
 private val CSS_URL_VALUE = Regex("""url\(\s*['"]?([^'")]+)['"]?\s*\)""")
+
+/** Characters a template placeholder carries and an address never does unencoded: `{{image}}`, `${thumb}`, `<%= img %>`. */
+private val TEMPLATE_MARK = Regex("""[{}<>]""")
+
+private val URL_SCHEME = Regex("""^[a-z][a-z0-9+.-]*:""", RegexOption.IGNORE_CASE)
+
+private fun String.hasHttpSchemeOrNone(): Boolean {
+    val scheme = URL_SCHEME.find(this)?.value ?: return true
+    return scheme.equals("http:", ignoreCase = true) || scheme.equals("https:", ignoreCase = true)
+}
 
 /**
  * Extracts the event slug from a Kulturhäuser-platform detail URL by stripping
