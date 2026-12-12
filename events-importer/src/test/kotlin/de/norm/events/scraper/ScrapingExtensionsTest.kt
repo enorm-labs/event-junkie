@@ -635,6 +635,42 @@ class ScrapingExtensionsTest {
             cssUrlValue("Background-Image: URL('/e.jpg')", "background-image") shouldBe "/e.jpg"
             cssUrlValue("--bg: url(/f.jpg)", "background-image") shouldBe null
         }
+
+        @Test
+        fun `returns null for a value that is no address, the template token Zitadelle rendered included`() {
+            cssUrlValue("--bg: url(#_CUSTOMEVENTIMAGETHUMB)") shouldBe null
+            cssUrlValue("--bg: url('#_CUSTOMEVENTIMAGETHUMB')") shouldBe null
+            cssUrlValue("background-image: url(data:image/png;base64,iVBORw0KGgo=)") shouldBe null
+            cssUrlValue("""background-image: url("DATA:image/gif;base64,R0lGOD=")""") shouldBe null
+            cssUrlValue("background-image: url('')") shouldBe null
+            cssUrlValue("background-image: url(   )") shouldBe null
+            cssUrlValue("--bg: url({{image}})") shouldBe null
+            cssUrlValue("--bg: url('<%= thumb %>')") shouldBe null
+            cssUrlValue("--bg: url(javascript:alert)") shouldBe null
+        }
+
+        @Test
+        fun `keeps an absolute, protocol-relative, root-relative or relative address`() {
+            cssUrlValue("--bg: url('https://x.test/a.jpg')") shouldBe "https://x.test/a.jpg"
+            cssUrlValue("--bg: url(HTTPS://X.test/a.jpg)") shouldBe "HTTPS://X.test/a.jpg"
+            cssUrlValue("--bg: url(http://x.test/a.jpg)") shouldBe "http://x.test/a.jpg"
+            cssUrlValue("--bg: url(//cdn.x.test/a.jpg)") shouldBe "//cdn.x.test/a.jpg"
+            cssUrlValue("background-image: url(/img/a.jpg)") shouldBe "/img/a.jpg"
+            cssUrlValue("background-image: url(images/events/a.jpg)") shouldBe "images/events/a.jpg"
+        }
+
+        @Test
+        fun `trims the whitespace around the address, inside quotes or out`() {
+            cssUrlValue("--bg: url(  https://x.test/a.jpg  )") shouldBe "https://x.test/a.jpg"
+            cssUrlValue("""--bg: url( " https://x.test/b.jpg " )""") shouldBe "https://x.test/b.jpg"
+            cssUrlValue("--bg: url( '/c.jpg' )") shouldBe "/c.jpg"
+        }
+
+        @Test
+        fun `keeps a hash inside a real address's query or fragment`() {
+            cssUrlValue("--bg: url('https://x.test/a.jpg?v=2#crop')") shouldBe "https://x.test/a.jpg?v=2#crop"
+            cssUrlValue("background-image: url(/a.jpg#x)") shouldBe "/a.jpg#x"
+        }
     }
 
     @Test

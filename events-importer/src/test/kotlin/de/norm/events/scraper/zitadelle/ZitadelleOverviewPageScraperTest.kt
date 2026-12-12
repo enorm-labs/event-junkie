@@ -56,6 +56,28 @@ class ZitadelleOverviewPageScraperTest {
     }
 
     @Test
+    fun `stores no image for a card whose poster is an unrendered template token`() {
+        // ZZ Top's card (#6425) carried `--bg: url(#_CUSTOMEVENTIMAGETHUMB)`, the plugin's placeholder, not an address.
+        val html =
+            """
+            <article class="cmf-card" data-status="" role="listitem">
+              <a class="cmf-link" href="https://citadel-music-festival.de/event/2027-07-15-zz-top">
+                <div class="cmf-media" style="--bg: url(#_CUSTOMEVENTIMAGETHUMB)"></div>
+                <div class="cmf-content">
+                  <h3 class="cmf-title">ZZ Top</h3>
+                  <p class="cmf-meta"><time datetime="2027-07-15">15. Juli 2027</time> · <span class="cmf-time">18:00</span></p>
+                </div>
+              </a>
+            </article>
+            """.trimIndent()
+
+        val zzTop = scraper.scrape(Jsoup.parse(html, baseUrl), baseUrl).single()
+
+        zzTop.title shouldBe "ZZ Top"
+        zzTop.imageUrl.shouldBeNull()
+    }
+
+    @Test
     fun `takes the sold-out flag from data-status, never from the aria-label`() {
         // Every card's aria-label ends "– Ausverkauft" regardless of the actual state.
         events.filter { it.soldOut }.map { it.title } shouldBe
