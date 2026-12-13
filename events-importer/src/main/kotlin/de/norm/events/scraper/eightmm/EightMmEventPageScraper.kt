@@ -29,6 +29,7 @@ import org.jsoup.nodes.Element
  *
  * With no such list either, a concert bills the act its title names beside `LIVE` (#5469): `<act> Live plus …`,
  * `… with <act> LIVE + …`, `… LIVE - <act>`, or `… pres: <act> LIVE` and `… - <act> LIVE` (events 16732, 16729).
+ * Last, it bills the act of a running-order line that ends in `LIVE`: `20.30 Avishag Cohen Rodrigues- LIVE` (event 17766).
  * These shapes rank last because a list names the whole bill.
  */
 class EightMmEventPageScraper {
@@ -46,7 +47,11 @@ class EightMmEventPageScraper {
             ticketUrl = ticketUrl,
             doorsTime = labelledClock(description, DOORS_LABELS),
             startTime = labelledClock(description, START_LABELS) ?: event.startTime,
-            artists = event.artists.ifEmpty { lineUp(description) }.ifEmpty { liveTitleActs(event) }
+            artists =
+                event.artists
+                    .ifEmpty { lineUp(description) }
+                    .ifEmpty { liveTitleActs(event) }
+                    .ifEmpty { liveSlotActs(event, description) }
         )
     }
 
@@ -80,6 +85,25 @@ class EightMmEventPageScraper {
             .filterNot { HOUSE.containsMatchIn(it.name) }
     }
 
+    /** The acts of a concert's [LIVE_SLOT] lines; none for any other night. */
+    private fun liveSlotActs(
+        event: ScrapedEvent,
+        description: String
+    ): List<ScrapedArtist> {
+        if (event.eventType != EventType.CONCERT.name) return emptyList()
+        return description
+            .lines()
+            .mapNotNull {
+                LIVE_SLOT
+                    .matchEntire(it.trim())
+                    ?.groups
+                    ?.get("act")
+                    ?.value
+                    ?.trim()
+            }.filterNot { it.isEmpty() || isNonArtistName(it) || HOUSE.containsMatchIn(it) }
+            .map { ScrapedArtist(name = it, role = ArtistRole.HEADLINER) }
+    }
+
     private companion object {
         val TICKET_SHOPS = setOf("eventim-light.com", "reservix.de", "tixforgigs.com")
 
@@ -95,6 +119,9 @@ class EightMmEventPageScraper {
             )
 
         val HOUSE = Regex("""\b8MM\b""", RegexOption.IGNORE_CASE)
+
+        /** A running-order line: a clock, the act, a dash and `LIVE`, the dash spaced or not. */
+        val LIVE_SLOT = Regex("""\d{1,2}[.:]\d{2}\s+(?<act>.+?)\s*[-–]\s*LIVE""", RegexOption.IGNORE_CASE)
 
         val AND_MORE = Regex("""\s*\+\s*more\s*$""", RegexOption.IGNORE_CASE)
     }

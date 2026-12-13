@@ -52,8 +52,9 @@ val EIGHT_MM_LIMITATIONS =
         AcceptedLimitation(
             LimitedAspect.ARTISTS,
             "a DJ night bills only a Name (Band) … DJ Residency or a Name DJ Set; a concert the house frame, else a blurb's " +
-                "`Line up -` list, else `<act> Live plus`, `with <act> LIVE +`, `LIVE - <act>`, `pres: <act> LIVE` or `- <act> LIVE`",
-            verified = "2026-12-04"
+                "`Line up -` list, else `<act> Live plus`, `with <act> LIVE +`, `LIVE - <act>`, `pres: <act> LIVE` or `- <act> LIVE`, " +
+                "else a blurb's `20.30 <act> - LIVE` running-order line",
+            verified = "2026-12-13"
         ),
         AcceptedLimitation(LimitedAspect.PRICE, "the site states no price; bands keep the door money", verified = "2026-10-18"),
         AcceptedLimitation(

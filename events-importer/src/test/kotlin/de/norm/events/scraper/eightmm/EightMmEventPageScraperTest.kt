@@ -142,6 +142,15 @@ class EightMmEventPageScraperTest {
     }
 
     @Test
+    fun `bills the act of a running-order line that ends in LIVE (event 17766)`() {
+        val blurb = "<p>30.12.2026<br>@8mmbar</p><p>19.00 Doors<br>20.30 Avishag Cohen Rodrigues- LIVE<br>22.00 DJ set by @maddievil_ &amp; @danejoe_baby</p>"
+
+        billed("JukeBox Baby pres: Avishag Cohen Rodrigues", blurb = blurb).map { it.name to it.role } shouldBe
+            listOf("Avishag Cohen Rodrigues" to ArtistRole.HEADLINER)
+        billed("JukeBox Baby pres: Avishag Cohen Rodrigues", blurb = blurb, eventType = EventType.PARTY).shouldBeEmpty()
+    }
+
+    @Test
     fun `a title in no LIVE shape bills nobody`() {
         billed("KOROWA — A Night of Live and Dark Sounds").shouldBeEmpty()
         billed("Romantic Fiction and Reformation Club present: Equinoxious live at 8MM.").shouldBeEmpty()

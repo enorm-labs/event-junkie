@@ -134,11 +134,13 @@ private class SchlossparkBilling private constructor(
     /**
      * The acts the heading bills: the first line before a quoted programme, or before any programme
      * when the night is a concert. An `Einführungsmatinée` is the house's talk, so it bills nobody.
+     * A colon before a quoted programme still ends a name: `Max Moor & Miriam Stein:` (event 17778).
      */
     fun acts(eventType: String?): List<ScrapedArtist> {
-        val billsAct = programme != null && !punctuated && !MATINEE.containsMatchIn(first)
+        val namedBeforeColon = quoted && first.endsWith(':')
+        val billsAct = programme != null && (!punctuated || namedBeforeColon) && !MATINEE.containsMatchIn(first)
         if (!billsAct || !(quoted || eventType == EventType.CONCERT.name)) return emptyList()
-        return splitSegmentOnConjunctions(first.replace(UNNAMED_COMPANY, ""))
+        return splitSegmentOnConjunctions(first.removeSuffix(":").trim().replace(UNNAMED_COMPANY, ""))
             .mapNotNull { it.blankToNull() }
             .filterNot(::isNonArtistName)
             .map { ScrapedArtist(name = it, titleDerived = true) }

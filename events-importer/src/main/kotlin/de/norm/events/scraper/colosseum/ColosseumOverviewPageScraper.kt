@@ -210,8 +210,11 @@ class ColosseumOverviewPageScraper {
 
         private const val GYSI = "Gregor Gysi"
 
-        /** `Hanns Zischler zu Gast bei Gregor Gysi`, the strapline of `MISSVERSTEHEN SIE MICH RICHTIG`. */
-        private val GUEST_OF_HOST = Regex("""(\S.*?)\s+zu\s+Gast\s+bei\s+(\S.*)""", RegexOption.IGNORE_CASE)
+        /**
+         * `Hanns Zischler zu Gast bei Gregor Gysi`, the strapline of `MISSVERSTEHEN SIE MICH RICHTIG`. A topic after a bar
+         * is not the host's name: `… zu Gast bei Gregor Gysi | Antifaschistische Wirtschaftspolitik` (event 17780).
+         */
+        private val GUEST_OF_HOST = Regex("""(\S.*?)\s+zu\s+Gast\s+bei\s+(\S.*?)(?:\s+\|.*)?""", RegexOption.IGNORE_CASE)
 
         /** Path prefix of a Colosseum event's own page, e.g. `/details-registrierung/irvine-welsh-live`. */
         private const val DETAILS_PATH = "/details-registrierung/"
