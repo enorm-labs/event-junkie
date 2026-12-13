@@ -15,4 +15,10 @@ class ReportedGenreTagsTest {
         normalizeGenre("Stoner Duo").shouldContainExactly("Stoner-Rock")
         nonGenreTokens("Robocore, Doppelcore").shouldBeEmpty()
     }
+
+    @Test
+    fun `Privatclub's anime openings are no style (event 17799)`() {
+        normalizeGenre("J-Pop, K-Pop, Anime-Intros, J-Rave").shouldContainExactly("J-Pop", "K-Pop", "J-Rave")
+        nonGenreTokens("Anime-Intros").shouldBeEmpty()
+    }
 }

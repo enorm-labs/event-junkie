@@ -503,8 +503,9 @@ private val NON_GENRE_TOKENS: Set<String> =
         // A season is a theme, not a style; "Christmas Jazz" still resolves to Jazz.
         "christmas",
         "xmas",
-        // A medium whose soundtrack spans every style.
+        // A medium whose soundtrack spans every style, and a night's anime openings (Privatclub, event 17799).
         "anime",
+        "animeintros",
         // Formats that reached genre_tag on staging (#1309). Whole-token keys: "Jam Session" is
         // `jamsession`, and "Metalcore" resolves via the synonym map before `core` could veto it.
         "pingpong",

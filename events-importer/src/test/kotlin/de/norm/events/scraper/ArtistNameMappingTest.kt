@@ -1114,6 +1114,15 @@ class ArtistNameMappingTest {
     }
 
     @Test
+    fun `a name the description writes only in the genitive bills the name without its s (events 17934 and 17883)`() {
+        billed("Yorick Thiede", "COMEDY", "Mit Yorick Thiedes zweitem Programm geht es ums Ganze.") shouldBe listOf("Yorick Thiede")
+        billed("Wladimir Kaminer", "READING", "In Wladimir Kaminers eigene Familie führt der Abend.") shouldBe listOf("Wladimir Kaminer")
+        billed("Hinnerk Köhn", "COMEDY", "Hinnerk Köhn’s neues Programm ist da.") shouldBe listOf("Hinnerk Köhn")
+        // Only an `s` ends the name: another letter makes it a different word.
+        billed("Yorick Thiede", "COMEDY", "Mit Yorick Thiedeman geht es ums Ganze.").shouldBeEmpty()
+    }
+
+    @Test
     fun `one shouted word before a reading's programme bills a Lesebühne the description repeats (#5722)`() {
         val copy = "Seit zwei Jahrzehnten blicken die BRAUSEBOYS zum Jahreswechsel zurück."
         billed("BRAUSEBOYS: AUF NIMMERWIEDERSEHEN 2026", "READING", copy) shouldBe listOf("BRAUSEBOYS")

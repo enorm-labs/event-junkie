@@ -566,8 +566,9 @@ private fun isNameSpelling(
 
 /**
  * The first spelling of [name] in [description] that [isNameSpelling] accepts, matched without case;
- * `&` matches `und`. A [shoutedWord] spelling counts only when no other does. None when the description
- * quotes the name anywhere.
+ * `&` matches `und`. A German genitive `s` after the name counts, and stays out of the spelling:
+ * `Yorick Thiedes zweitem Programm` spells `Yorick Thiede`. A [shoutedWord] spelling counts only when
+ * no other does. None when the description quotes the name anywhere.
  */
 private fun nameSpelledIn(
     name: String,
@@ -575,10 +576,10 @@ private fun nameSpelledIn(
     shoutedWord: Boolean
 ): String? {
     val pattern = name.split(NAME_JOIN).joinToString(NAME_JOIN.pattern) { side -> side.split(WHITESPACE).joinToString("""\s+""") { Regex.escape(it) } }
-    val found = Regex("""(?<![\p{L}\p{N}])$pattern(?![\p{L}\p{N}])""", RegexOption.IGNORE_CASE).findAll(description).toList()
+    val found = Regex("""(?<![\p{L}\p{N}])($pattern)(?:s|['’]s)?(?![\p{L}\p{N}])""", RegexOption.IGNORE_CASE).findAll(description).toList()
     if (found.any { description.getOrNull(it.range.first - 1) in OPENING_QUOTE }) return null
     val lowerCaseBrand = name.none { it.isUpperCase() }
-    val spellings = found.map { it.value.replace(WHITESPACE, " ") }
+    val spellings = found.map { it.groupValues[1].replace(WHITESPACE, " ") }
     // A spelling with case in it wins over a shouted one, wherever each stands: `Jarnoth`, not `JARNOTH`.
     return spellings.firstOrNull { isNameSpelling(it, lowerCaseBrand, shoutedWord = false) }
         ?: spellings.firstOrNull { isNameSpelling(it, lowerCaseBrand, shoutedWord) }
