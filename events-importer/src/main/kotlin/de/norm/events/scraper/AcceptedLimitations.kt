@@ -25,6 +25,7 @@ import de.norm.events.scraper.ballhauswedding.BALLHAUS_WEDDING_LIMITATIONS
 import de.norm.events.scraper.barjedervernunft.BAR_JEDER_VERNUNFT_LIMITATIONS
 import de.norm.events.scraper.beateuwe.BEATE_UWE_LIMITATIONS
 import de.norm.events.scraper.berghain.BERGHAIN_LIMITATIONS
+import de.norm.events.scraper.bergwerk.BERGWERK_LIMITATIONS
 import de.norm.events.scraper.bigfeeling.BIGFEELING_LIMITATIONS
 import de.norm.events.scraper.binuu.BINUU_LIMITATIONS
 import de.norm.events.scraper.bkatheater.BKA_THEATER_LIMITATIONS
@@ -232,6 +233,7 @@ object AcceptedLimitations {
             BAR_JEDER_VERNUNFT_LIMITATIONS,
             BEATE_UWE_LIMITATIONS,
             BERGHAIN_LIMITATIONS,
+            BERGWERK_LIMITATIONS,
             BIGFEELING_LIMITATIONS,
             BKA_THEATER_LIMITATIONS,
             CAFE_KOEPENICK_LIMITATIONS,

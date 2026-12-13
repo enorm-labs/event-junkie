@@ -1,0 +1,28 @@
+{
+    "venue": {
+        "name": "Bergwerk-Club",
+        "address": "Hegelallee 5",
+        "city": "Potsdam",
+        "postalCode": "14467",
+        "district": "potsdam",
+        "latitude": 52.4034856,
+        "longitude": 13.0560342,
+        "websiteUrl": "https://www.bergwerk-club.de/",
+        "description": "A club in the brick-vaulted cellar of a listed town villa in central Potsdam, where changing DJs play charts, house and 80s and 90s hits at the weekend, with an after-work party and a children's disco once a month.",
+        "descriptionLanguage": "en",
+        "descriptionAlt": "Ein Club im Gewölbekeller einer denkmalgeschützten Stadtvilla in der Potsdamer Mitte, in dem wechselnde DJs am Wochenende Charts, House und Hits der 80er und 90er auflegen, mit einer AfterWork-Party und einer Kinderdisco einmal im Monat.",
+        "descriptionAltLanguage": "de",
+        "venueTypes": ["club"],
+        "reviewedAt": "2026-12-13T18:00:00Z"
+    },
+    "sources": [
+        {
+            "name": "Bergwerk-Club",
+            "url": "https://www.bergwerk-club.de/veranstaltungen/",
+            "sourceType": "BERGWERK",
+            "enabled": true,
+            "importIntervalMinutes": 1440,
+            "maxRetries": 3
+        }
+    ]
+}
