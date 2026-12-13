@@ -31,7 +31,8 @@ import tools.jackson.databind.JsonNode
  * A schema.org `ItemList` of `Event`s carries the name, the dated start and the price, so it decides the rows.
  * Each `div.card` with the same `h3.card-title` adds the cover, the style tags and the Rausgegangen ticket link.
  * A `tag-food` tag names a food pop-up and a `Musikbingo` tag a game night, not a style, so neither reaches the genre.
- * An `Exhibition Presentation` tag types the night an exhibition and is no style either.
+ * An `Exhibition Presentation` tag types the night an exhibition and is no style either, and so does a `Vernissage` or a
+ * `Finissage` in the name, which the venue also spells `Finnisage` (event 17795).
  */
 class OrangerieOverviewPageScraper {
     private val logger = KotlinLogging.logger {}
@@ -66,7 +67,7 @@ class OrangerieOverviewPageScraper {
         val eventType =
             when {
                 tags.any(BINGO_TAG::containsMatchIn) -> EventType.QUIZ
-                tags.any(EXHIBITION_TAG::containsMatchIn) -> EventType.EXHIBITION
+                tags.any(EXHIBITION_TAG::containsMatchIn) || EXHIBITION_TITLE.containsMatchIn(name) -> EventType.EXHIBITION
                 tags.any { it.equals(CONCERT_TAG, ignoreCase = true) } || name.startsWith(LIVE_SERIES) -> EventType.CONCERT
                 tags.isEmpty() && foodTags.isNotEmpty() -> EventType.OTHER
                 else -> EventType.PARTY
@@ -155,6 +156,7 @@ class OrangerieOverviewPageScraper {
         /** `Musikbingo mit verschiedenen Musikgenres`: a game night (EVENT_SCOPE.md §2). */
         val BINGO_TAG = Regex("""bingo\b""", RegexOption.IGNORE_CASE)
         val EXHIBITION_TAG = Regex("""\bexhibition\b""", RegexOption.IGNORE_CASE)
+        val EXHIBITION_TITLE = Regex("""\b(?:Vernissage|Finn?iss?age)\b""", RegexOption.IGNORE_CASE)
         const val FOOD_TAG = "tag-food"
         const val LIVE_SERIES = "Parkside Sessions"
         val WITH = Regex("""\s+(?:w/|/w)\s+""", RegexOption.IGNORE_CASE)

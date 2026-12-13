@@ -68,7 +68,11 @@ val WASCHHAUS_LIMITATIONS =
             verified = "2026-12-13"
         ),
         AcceptedLimitation(LimitedAspect.GENRE, "the categories name formats, not styles", verified = "2026-12-13"),
-        AcceptedLimitation(LimitedAspect.PROMOTERS, "an outside organiser is named only in the prose", verified = "2026-12-13"),
+        AcceptedLimitation(
+            LimitedAspect.PROMOTERS,
+            "an outside organiser is named only in the prose, except Wunderlich Music, whose logo the presenter credit links",
+            verified = "2026-12-13"
+        ),
         AcceptedLimitation(
             LimitedAspect.ARTISTS,
             "a party names its DJs only in the prose, and a family or interactive format often names no act",

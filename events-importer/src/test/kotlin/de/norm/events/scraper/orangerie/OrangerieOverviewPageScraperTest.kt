@@ -186,6 +186,14 @@ class OrangerieOverviewPageScraperTest {
     }
 
     @Test
+    fun `types an opening or a closing night an exhibition by its name (event 17795)`() {
+        val music = """<span class="event-tag">House</span>"""
+        val nights = scrapeCards("Finnisage - at the afters we are briefly gorgeous" to music, "Vernissage: Neue Bilder" to "", "Finissage" to music)
+
+        nights.map { it.eventType } shouldContainExactly List(3) { EventType.EXHIBITION.name }
+    }
+
+    @Test
     fun `bills each side of an invites night that the description introduces as a performer (events 16946 and 16947)`() {
         fun night(
             name: String,
