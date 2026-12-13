@@ -97,7 +97,7 @@ object DataQualityRegressionCheck {
     val PRICE_PARTS: Set<LimitedAspect> = setOf(LimitedAspect.PRICE_BOX_OFFICE, LimitedAspect.PRICE_PRESALE)
 
     /** The metrics no declaration can excuse: each counts work of ours or a gate's verdict, not a field the venue publishes. */
-    val ALWAYS_JUDGED: Set<QualityIssue> =
+    internal val ALWAYS_JUDGED: Set<QualityIssue> =
         setOf(
             QualityIssue.UNREVIEWED_LICENCE,
             QualityIssue.FLAGGED_AT_IMPORT
