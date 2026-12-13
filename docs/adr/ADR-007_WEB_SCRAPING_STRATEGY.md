@@ -4,6 +4,9 @@
 
 Accepted — WebClient fetches, Jsoup parses, and a structured JSON source wins over HTML whenever the venue has one.
 
+The class diagram under Decision shows the classes as they stood when this ADR was accepted. The code is the current shape. For example, #6457 removed
+`EventImportService.importBySlug`, which the diagram still draws.
+
 ## Context
 
 The application imports music event data from Berlin venue and promoter websites — every source and its status is in
