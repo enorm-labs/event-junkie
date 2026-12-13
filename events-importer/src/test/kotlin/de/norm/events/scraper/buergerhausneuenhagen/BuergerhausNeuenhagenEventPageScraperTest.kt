@@ -117,6 +117,51 @@ class BuergerhausNeuenhagenEventPageScraperTest {
             .map { it.name } shouldBe listOf(act)
     }
 
+    @ParameterizedTest(name = "{1} bills nobody")
+    @CsvSource(
+        delimiter = '|',
+        value = [
+            "abba|ABBA - The Concert",
+            "tina|TINA - The Rock Legend",
+            "k-pop|K-Pop Live! - Die Hits. Die Moves. Die Show."
+        ]
+    )
+    fun `a tribute named after its idol, or a genre for a name, bills nobody (#6503)`(
+        fixture: String,
+        title: String
+    ) {
+        read(fixture, title).artists.shouldBeEmpty()
+    }
+
+    @Test
+    fun `a tribute band with a name of its own keeps its act`() {
+        read("mirage", "MIRAGE – Visions Of Fleetwood Mac").artists.map { it.name } shouldBe listOf("MIRAGE")
+    }
+
+    @Test
+    fun `a band whose text names the idol, not the band, keeps its act`() {
+        val page =
+            Jsoup.parse(
+                """<div id=single-view-1><div id=modern-view-image></div><div>Johnny Cash ist wieder da! Eine Tribute-Show der Extraklasse.</div></div>""",
+                BASE
+            )
+
+        scraper
+            .enrich(row("The Cashbags - The Johnny Cash Show"), page)
+            .shouldNotBeNull()
+            .artists
+            .map { it.name } shouldBe listOf("The Cashbags")
+    }
+
+    @Test
+    fun `a production named for a genre and a word more keeps its act`() {
+        scraper
+            .enrich(row("SCHLAGER TOTAL - Die große deutsche Hitparade"), Jsoup.parse("<div id=single-view-1></div>", BASE))
+            .shouldNotBeNull()
+            .artists
+            .map { it.name } shouldBe listOf("SCHLAGER TOTAL")
+    }
+
     @Test
     fun `the house's own jam night bills nobody`() {
         val event = scraper.enrich(row("Jazz und Jam im Bürgerhaus - Swing und Latin Jazz vom Feinsten"), Jsoup.parse("<div id=single-view-1></div>", BASE))

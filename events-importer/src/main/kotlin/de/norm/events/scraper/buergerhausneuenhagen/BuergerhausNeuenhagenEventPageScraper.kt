@@ -1,6 +1,8 @@
 package de.norm.events.scraper.buergerhausneuenhagen
 
 import de.norm.events.event.EventType
+import de.norm.events.genretag.GENRE_SYNONYMS
+import de.norm.events.genretag.lookupKey
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.blankToNull
@@ -50,7 +52,8 @@ class BuergerhausNeuenhagenEventPageScraper {
     /**
      * A concert bills `ACT - tour name` or `ACT: programme`, so the act is cut off at the first dash or colon. A tribute
      * names its band last (`FOREVER QUEEN - performed by Queen Alive`, `Die Udo Lindenberg Tribute Show - Panik Power Band`),
-     * and a night of the house itself bills nobody.
+     * and a night of the house itself bills nobody. So does a head that is a genre (`K-Pop Live!`), or the idol a tribute
+     * text honours: `ABBA - The Concert` ("ABBA-Tribute-Shows"), `TINA - The Rock Legend` ("Tina Turner"), #6503.
      */
     private fun artistsOf(
         event: ScrapedEvent,
@@ -67,7 +70,19 @@ class BuergerhausNeuenhagenEventPageScraper {
         val band = parts.getOrNull(1)?.trim()?.takeIf { TRIBUTE_HEAD.containsMatchIn(parts[0]) }
         val act = band ?: parts[0].trim()
         if (HOUSE.containsMatchIn(act)) return emptyList()
-        return buildArtistsForEventType(act, if (band == null) parts.getOrNull(1)?.trim() else null, event.eventType, description)
+        val artists = buildArtistsForEventType(act, if (band == null) parts.getOrNull(1)?.trim() else null, event.eventType, description)
+        val genreForName = artists.any { lookupKey(it.name) in GENRE_SYNONYMS }
+        return if (genreForName || honoursIdol(act, description)) emptyList() else artists
+    }
+
+    /** A tribute text that writes [head] as part of the honoured artist's name: `ABBA-Tribute-Shows`, `Tina Turner`. */
+    private fun honoursIdol(
+        head: String,
+        description: String?
+    ): Boolean {
+        if (description == null || !TRIBUTE_TEXT.containsMatchIn(description)) return false
+        val name = Regex.escape(head)
+        return Regex("""(?i:$name)-Tribute|(?i:$name)\s+\p{Lu}\p{Ll}+""").containsMatchIn(description)
     }
 
     private fun ticketUrlOf(content: Element): String? =
@@ -106,6 +121,9 @@ class BuergerhausNeuenhagenEventPageScraper {
         /** A Kasper show bills itself `für Groß und Klein`, which names no age; the puppet theatre plays for children. */
         val PUPPET_SHOW = Regex("""\bPuppentheater\b""", RegexOption.IGNORE_CASE)
         val KITA = Regex("""\bKita-\s+und\s+Vorschulkinder\b|\bKitakinder\b""", RegexOption.IGNORE_CASE)
+
+        /** The words with which a text calls the night a tribute: `Tribute-Show`, `Tribute Show`, `Tribute-Event`. */
+        val TRIBUTE_TEXT = Regex("""\bTribute[\s-](?:Show|Event)""", RegexOption.IGNORE_CASE)
 
         /** A head that names the show, not the band: `Die Udo Lindenberg Tribute Show` (event 17999). */
         val TRIBUTE_HEAD = Regex("""\bTribute\b""", RegexOption.IGNORE_CASE)
