@@ -50,7 +50,8 @@ scripts/tem-quota.sh                                 # 1d: the month's product m
 
 A pod not Ready, a Flux object not reconciled, or staging behind the newest snapshot is a finding. `scripts/cluster-state.sh <env>` is the full picture of
 one environment — nodes, Flux, secrets, certificates, row counts, backups. Run it for an environment that Step 1 shows unwell. **Step 1c runs even with
-`--no-logs`**: every firing was already mailed to `alerts@`, so the report accounts for each one whether or not the logs are read.
+`--no-logs`**: every firing was already mailed to `alerts@`, so the report accounts for each one whether or not the logs are read. Note the UTC time
+Step 1c runs (`date -u +%FT%TZ`). It goes on a State line of the report, and Steps 7 and 8 read the alerts again from that time.
 
 **Step 1d's line goes under State.** Exit 3 means 80 % or more of the month's quota is used, and is an ACT: ask Scaleway to raise the quota
 ([ADR-054](../../../docs/adr/ADR-054_TRANSACTIONAL_MAIL_THROUGH_SCALEWAY_TEM.md)), or pause sign-up if the mail is not from real visitors
@@ -284,6 +285,11 @@ For each open pull request by `dependabot[bot]`, `renovate[bot]` or `claude[bot]
 
 ## Step 7 — The report
 
+**Read the alerts again first.** A run takes one to two hours, and an alert that fires after Step 1c is mail the report does not account for. Run the
+Step 1c query again for both clusters, with `--hours` the hours since the Step 1c time, rounded up. Leave out each row whose `_timestamp` is before
+the Step 1c time, and each row the report already has. Every row left gets a line under State and a verdict by the Step 3 rule. A row with the rule
+and cluster of a line already there adds its time to that line, raises its count and takes its value as the newest.
+
 Write `temp/daily-check-<YYYY-MM-DD>.md`, then `scripts/format-markdown.sh temp/daily-check-<YYYY-MM-DD>.md`. Use this shape:
 
 1. **Action list**, most urgent first: every BLOCKER and ACT, one line each, with the link and the one thing to do.
@@ -342,5 +348,6 @@ runs says "only on the operator's number", auto mode is that number. Work throug
   after, and the command that reverses it. Take the "before" from the re-read. Format it with `scripts/format-markdown.sh`.
 - The auto-mode guard asks for a `/permissions` approval at the first write to production. That approval is one per session, not one per item.
 
-Then rewrite the report. The **Action list** keeps only what is left for the operator: the never-list items, the `UNSURE` verdicts and **Not
-applied**. A new section **Applied** under it links the undo file and counts the writes per step. Print the action list, and stop.
+Then read the alerts again as Step 7 does, because auto mode runs for another hour, and rewrite the report. The **Action list** keeps only what is
+left for the operator: the never-list items, the `UNSURE` verdicts and **Not applied**. A new section **Applied** under it links the undo file and
+counts the writes per step. Print the action list, and stop.
