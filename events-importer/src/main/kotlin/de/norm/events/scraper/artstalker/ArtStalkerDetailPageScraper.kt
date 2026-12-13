@@ -2,6 +2,7 @@ package de.norm.events.scraper.artstalker
 
 import de.norm.events.scraper.DOORS_LABELS
 import de.norm.events.scraper.EventSource
+import de.norm.events.scraper.RESERVIX_EVENT_ID
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.euroAmounts
 import de.norm.events.scraper.hasFreeEntryPhrase
@@ -29,7 +30,7 @@ class ArtStalkerDetailPageScraper {
         document: Document,
         url: String
     ): ScrapedEvent? {
-        val id = SHOP_EVENT_ID.find(url)?.groupValues?.get(1)
+        val id = RESERVIX_EVENT_ID.find(url)?.groupValues?.get(1)
         val rawTitle = document.textAt("h1")
         val dateTime = document.selectFirst("time.c-event-date[datetime]")?.attr("datetime").orEmpty()
         val date = parseIsoDate(dateTime)

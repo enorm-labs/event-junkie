@@ -3,6 +3,8 @@ package de.norm.events.scraper.artstalker
 import de.norm.events.event.ArtistRole
 import de.norm.events.event.EventType
 import de.norm.events.scraper.EventSource
+import de.norm.events.scraper.RESERVIX_EVENT_ID
+import de.norm.events.scraper.RESERVIX_VENUE_CARDS
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.blankToNull
@@ -13,7 +15,8 @@ import de.norm.events.scraper.isNonArtistName
 import de.norm.events.scraper.knownGenresInStyleTail
 import de.norm.events.scraper.mapSkippingFailures
 import de.norm.events.scraper.parseGermanDate
-import de.norm.events.scraper.parseGermanMonthAbbreviation
+import de.norm.events.scraper.reservixCardClock
+import de.norm.events.scraper.reservixCardDate
 import de.norm.events.scraper.splitDjList
 import de.norm.events.scraper.stripFriendsTail
 import de.norm.events.scraper.textAt
@@ -21,7 +24,6 @@ import io.github.oshai.kotlinlogging.KotlinLogging
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
 import java.time.LocalDate
-import java.time.LocalTime
 
 private val logger = KotlinLogging.logger {}
 
@@ -35,15 +37,15 @@ private val logger = KotlinLogging.logger {}
 class ArtStalkerOverviewPageScraper {
     fun scrape(document: Document): List<ScrapedEvent> =
         document
-            .select(".p-venue__event-list a[data-sync-id]")
+            .select(RESERVIX_VENUE_CARDS)
             .mapSkippingFailures(logger, { card -> "an ART Stalker card: ${card.attr("href")}" }) { parseCard(it) }
 
     private fun parseCard(card: Element): ScrapedEvent? {
         val url = card.absUrl("href")
-        val id = SHOP_EVENT_ID.find(url)?.groupValues?.get(1)
+        val id = RESERVIX_EVENT_ID.find(url)?.groupValues?.get(1)
         val rawTitle = card.textAt("h3")
         val times = card.select("time").joinToString(" ") { it.text() }
-        val date = cardDate(times)
+        val date = reservixCardDate(times)
         if (id == null || rawTitle.isNullOrBlank() || date == null) {
             logger.warn { "Skipping an ART Stalker card without an id, a title or a date: $url" }
             return null
@@ -59,7 +61,7 @@ class ArtStalkerOverviewPageScraper {
             eventType = eventType,
             eventDate = date,
             endDate = endDate,
-            startTime = CARD_CLOCK.find(times)?.let { LocalTime.of(it.groupValues[1].toInt(), it.groupValues[2].toInt()) },
+            startTime = reservixCardClock(times),
             imageUrl = card.imgSrcAt("img"),
             sourceUrl = url,
             sourceId = "${EventSource.ART_STALKER.sourceIdPrefix}$id",
@@ -71,13 +73,6 @@ class ArtStalkerOverviewPageScraper {
                     else -> buildArtistsForEventType(billedActs(title), subtitle, eventType)
                 }
         )
-    }
-
-    private fun cardDate(times: String): LocalDate? {
-        val (day, month, year) = CARD_DATE.find(times)?.destructured ?: return null
-        // The long forms `Juni`, `Juli` and `Sept.` share their first three letters with the abbreviation.
-        val monthOfYear = parseGermanMonthAbbreviation(month.take(MONTH_LETTERS)) ?: return null
-        return runCatching { LocalDate.of(year.toInt(), monthOfYear, day.toInt()) }.getOrNull()
     }
 
     /** The DJs a party's tagline names: `Mit DJ Louie Prima`. */
@@ -93,10 +88,6 @@ class ArtStalkerOverviewPageScraper {
             .map { ScrapedArtist(name = it, role = ArtistRole.DJ) }
 
     private companion object {
-        val CARD_DATE = Regex("""(\d{1,2})\.\s*(\p{L}+)\.?\s+(\d{4})""")
-        val CARD_CLOCK = Regex("""\b([01]?\d|2[0-3]):([0-5]\d)\b""")
-        const val MONTH_LETTERS = 3
-
         /** A tagline that only names the night's DJs. */
         val TAGLINE_DJS = Regex("""^mit\s+(DJs?\s+.+)$""", RegexOption.IGNORE_CASE)
 
@@ -171,9 +162,6 @@ internal fun billedActs(title: String): String {
         .replaceFirst(BAND_TAIL, "")
         .ifBlank { acts }
 }
-
-/** The shop's event number, the last path segment: `…-am-3-10-2026/e2535642`. */
-internal val SHOP_EVENT_ID = Regex("""/e(\d+)$""")
 
 private val TAGLINE_SEPARATOR = Regex("""\s-\s""")
 private val TRAILING_RUN = Regex("""\s-\s(\d{1,2}\.\d{1,2}\.\d{4})\s-\s(\d{1,2}\.\d{1,2}\.\d{4})$""")

@@ -252,6 +252,9 @@ enum class EventSource {
      */
     JUNCTION_BAR,
 
+    /** Kabarett Obelisk Potsdam – the city's political cabaret, since 1997 in the baroque Charlottenstraße, with its own ensemble and guests. */
+    KABARETT_OBELISK,
+
     /** Kallasch& Berlin – a Moabit programme pub grown out of the Musique Maudite festival, with free concerts, a jazz series, quizzes and a poetry slam. */
     KALLASCH,
 
