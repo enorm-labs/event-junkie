@@ -235,4 +235,19 @@ class DescriptionGenresTest {
         val long = "x ".repeat(5000) + "Rock, Pop, Jazz, Blues and Funk"
         descriptionGenres(long) shouldBe listOf("Rock", "Pop", "Jazz")
     }
+
+    @Test
+    fun `a billed act's name is masked before the words are read (#6493)`() {
+        descriptionGenres(withoutActNames("mit DJ Dog Rock", listOf("Dog Rock"))).shouldBeEmpty()
+        descriptionGenres(withoutActNames("House & Rock mit DJ dog rock", listOf("Dog Rock"))) shouldBe listOf("Rock")
+    }
+
+    @Test
+    fun `the mask takes whole words, the longest name first, and leaves a two-letter name`() {
+        withoutActNames("Rocker Rock", listOf("Rock")) shouldBe "Rocker  "
+        withoutActNames("Frozen Soul und Soul", listOf("Soul", "Frozen Soul")) shouldBe "  und  "
+        withoutActNames("Mädchen Rock", listOf("MÄDCHEN ROCK")) shouldBe " "
+        withoutActNames("MC Soul", listOf("MC")) shouldBe "MC Soul"
+        withoutActNames(null, listOf("Rock")) shouldBe null
+    }
 }

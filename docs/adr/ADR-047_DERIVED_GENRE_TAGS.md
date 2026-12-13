@@ -48,7 +48,7 @@ The rules:
    tag never feeds another derivation. A house genre does not count. It is the venue's word for its programme, not for the act (see #5387). The three most
    frequent tags stay.
 4. **`DESCRIPTION`: the vocabulary words of the description, only when rule 3 gives nothing.** A word or two adjacent words must be a key of
-   `GENRE_SYNONYMS`, so the text never creates a new genre. A support or guest marker ends the part of a sentence that counts. The markers
+   `GENRE_SYNONYMS`, so the text never creates a new genre. The names of the billed acts are removed from the text first. Thus "mit DJ Dog Rock" gives no Rock (#6493). A support or guest marker ends the part of a sentence that counts. The markers
    are "support", "Support von", "special guest", "plus" and "+". It also ignores a key that prose uses in another sense, such as "house", "world" or
    "swing". Some keys are also adjectives, such as "industrial". Such a key counts only near a genre word or a music word. Thus
    "industrial techno" gives Industrial, but "the city's industrial ghosts" gives nothing (#5089). It ignores a short quoted span. Such a span is
