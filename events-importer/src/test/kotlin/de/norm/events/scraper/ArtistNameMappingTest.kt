@@ -1114,6 +1114,14 @@ class ArtistNameMappingTest {
     }
 
     @Test
+    fun `a press quote that opens with the name still bills it, a name the quotes enclose does not (#6479)`() {
+        billed("Max Goldt liest", "READING", "Max Goldt liest neue Texte. »Max Goldt ist ein Meister der Form.« (Die Zeit)") shouldBe listOf("Max Goldt")
+        billed("Carolin Emcke", "READING", "Carolin Emcke liest. „Carolin Emcke schreibt klar“, sagt die Kritik.") shouldBe listOf("Carolin Emcke")
+        billed("HAMLET - Eine Lesung", "READING", "Wir lesen »HAMLET«. HAMLET ist zurück.").shouldBeEmpty()
+        billed("Hip Hop Lebt", "SHOW", "Die Show „Hip Hop Lebt“ kommt. Hip Hop Lebt ist zurück.").shouldBeEmpty()
+    }
+
+    @Test
     fun `a name the description writes only in the genitive bills the name without its s (events 17934 and 17883)`() {
         billed("Yorick Thiede", "COMEDY", "Mit Yorick Thiedes zweitem Programm geht es ums Ganze.") shouldBe listOf("Yorick Thiede")
         billed("Wladimir Kaminer", "READING", "In Wladimir Kaminers eigene Familie führt der Abend.") shouldBe listOf("Wladimir Kaminer")

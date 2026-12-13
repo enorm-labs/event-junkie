@@ -534,6 +534,9 @@ private val FORMAT_WORD_END = Regex("""(?:slam|show|podcast|lesung|gala|award|ab
 /** A name in quotes is a work's title: `»Hip Hop Lebt«`, `»the spark«`. */
 private val OPENING_QUOTE = setOf('»', '«', '„', '“', '"', '‚', '‘')
 
+/** The marks that close a quote opened by an [OPENING_QUOTE]: `»HAMLET«`, `„Hamlet“`. */
+private val CLOSING_QUOTE = setOf('«', '»', '“', '”', '"', '‘', '’')
+
 private val NAME_JOIN = Regex("""\s+(?:&|und)\s+""", RegexOption.IGNORE_CASE)
 
 /** Lower-case words inside a person's name: `Ursula von der Leyen`, `Leonardo da Vinci`. */
@@ -568,7 +571,7 @@ private fun isNameSpelling(
  * The first spelling of [name] in [description] that [isNameSpelling] accepts, matched without case;
  * `&` matches `und`. A German genitive `s` after the name counts, and stays out of the spelling:
  * `Yorick Thiedes zweitem Programm` spells `Yorick Thiede`. A [shoutedWord] spelling counts only when
- * no other does. None when the description quotes the name anywhere.
+ * no other does. None when the description quotes the name whole anywhere.
  */
 private fun nameSpelledIn(
     name: String,
@@ -577,7 +580,9 @@ private fun nameSpelledIn(
 ): String? {
     val pattern = name.split(NAME_JOIN).joinToString(NAME_JOIN.pattern) { side -> side.split(WHITESPACE).joinToString("""\s+""") { Regex.escape(it) } }
     val found = Regex("""(?<![\p{L}\p{N}])($pattern)(?:s|['’]s)?(?![\p{L}\p{N}])""", RegexOption.IGNORE_CASE).findAll(description).toList()
-    if (found.any { description.getOrNull(it.range.first - 1) in OPENING_QUOTE }) return null
+    // A press quote that opens with the name (`»Max Goldt ist …«`, #6479) still bills; only a name the quotes enclose is a work.
+    val quoted = { m: MatchResult -> description.getOrNull(m.range.first - 1) in OPENING_QUOTE && description.getOrNull(m.range.last + 1) in CLOSING_QUOTE }
+    if (found.any(quoted)) return null
     val lowerCaseBrand = name.none { it.isUpperCase() }
     val spellings = found.map { it.groupValues[1].replace(WHITESPACE, " ") }
     // A spelling with case in it wins over a shouted one, wherever each stands: `Jarnoth`, not `JARNOTH`.
