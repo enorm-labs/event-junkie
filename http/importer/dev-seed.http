@@ -4077,6 +4077,68 @@ Accept: application/json
 %}
 
 # ————————————————————————————————————————————————————————————
+# freiLand Potsdam
+# ————————————————————————————————————————————————————————————
+
+### --- Create freiLand Potsdam venue ---
+POST {{importer-host}}/api/admin/venues
+Content-Type: application/json
+
+{
+    "name": "freiLand Potsdam",
+    "address": "Friedrich-Engels-Straße 22",
+    "city": "Potsdam",
+    "postalCode": "14473",
+    "district": "potsdam",
+    "latitude": 52.3895297,
+    "longitude": 13.0778299,
+    "websiteUrl": "https://www.freiland-potsdam.de/",
+    "description": "A self-organised youth and arts centre since 2010 on a former factory site, with Brandenburg's largest legal graffiti walls. Its Spartacus club and the hausZwei hold club nights, open decks, concerts, readings and theatre.",
+    "descriptionLanguage": "en",
+    "descriptionAlt": "Ein selbstorganisiertes Jugend- und Soziokulturzentrum seit 2010 auf einem ehemaligen Fabrikgelände, mit der größten legalen Graffitifläche Brandenburgs. Sein Club Spartacus und das hausZwei bieten Partys, Open Decks, Konzerte, Lesungen und Theater.",
+    "descriptionAltLanguage": "de",
+    "venueTypes": ["cultural-centre", "club"],
+    "reviewedAt": "2026-12-13T21:00:00Z"
+}
+
+> {%
+    client.global.set("venue_id_freiland_potsdam", response.body.id);
+    client.test("freiLand Potsdam venue created", function () {
+        client.assert(response.status === 201, "Expected 201 but got " + response.status);
+    });
+%}
+
+### --- Create freiLand Potsdam event source ---
+POST {{importer-host}}/api/admin/event-sources
+Content-Type: application/json
+
+{
+    "venueId": {{venue_id_freiland_potsdam}},
+    "name": "freiLand Potsdam",
+    "url": "https://www.freiland-potsdam.de/de/events",
+    "sourceType": "FREILAND",
+    "enabled": true,
+    "importIntervalMinutes": 1440,
+    "maxRetries": 3
+}
+
+> {%
+    client.test("freiLand Potsdam event source created", function () {
+        client.assert(response.status === 201, "Expected 201 but got " + response.status);
+    });
+%}
+
+### --- Trigger initial freiLand Potsdam import ---
+POST {{importer-host}}/api/admin/event-sources/freiland-potsdam/import
+Accept: application/json
+
+> {%
+    client.test("freiLand Potsdam import triggered", function () {
+        client.assert(response.status === 202, "Expected 202 but got " + response.status);
+    });
+%}
+
+# ————————————————————————————————————————————————————————————
 # Friedrichstadt-Palast
 # ————————————————————————————————————————————————————————————
 

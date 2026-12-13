@@ -213,6 +213,7 @@ venue as a tour operator. Each venue that mixes these into its programme has one
 | Torhaus Berlin        | `FOOD_ROW` (`TorhausBerlinOverviewPageScraper.kt`)                         | A title that names the `Küfa` community dinner, `Cooking` or `Baking`: a food row                                                                                |
 | Lindenpark            | `LindenparkEventPageScraper.outOfScope`                                    | Only a course, camp or market category (`Flohmarkt`, `Kurs`, `Camps`), or a competition with a `Startgebühr`                                                     |
 | Bürgerhaus Neuenhagen | `BuergerhausNeuenhagenListingPageScraper.inScope`                          | The title: a `MITMACH` dance, the `Senioren-Universität` lectures, a `Flohmarkt`, a `Blutspende` or a `Chorprobe`                                                |
+| freiLand Potsdam      | `inScope` (`FreilandListingPageScraper.kt`)                                | A `Beratung`, `Bildung`, `Workshop`, `Werkstatt` or `Jugendarbeit` category, or categories with no stage one: the `Tresen` bar nights                            |
 
 A market in a venue's feed stays out, a Christmas market too. Christmas markets get their own page, entered by hand
 (§3.7). The predicates above do not change for it.
