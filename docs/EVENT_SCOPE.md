@@ -21,8 +21,19 @@ Scope is decided by **format**, not by genre. A venue's evening programme is in.
 are not a programme are out.
 
 **The area is the VBB Berlin ABC fare zone.** Zone C includes Potsdam, so the Waschhaus in Potsdam is in scope (#6460).
-A venue outside zone C is out, also when a listing files it under Berlin. A Potsdam venue has `city = "Potsdam"` and the
-district `potsdam`. The tagline "Can't get enough of Berlin" names the scene, so the area does not change it.
+A venue outside zone C is out, also when a listing files it under Berlin. The tagline "Can't get enough of Berlin" names
+the scene, so the area does not change it.
+
+**A town in zone C is one district.** A visitor filters on the town (#6468):
+
+- A venue outside Berlin has its town as `city` and one `District` value for the town. The value is the town's name in
+  lowercase ASCII. Write an umlaut as `ae`, `oe` or `ue`, and join words with `-`: `bernau`, `neuenhagen`, `potsdam`,
+  `koenigs-wusterhausen`.
+- The first importer of a town adds the value. It adds the `District` enum entry, a migration that widens
+  `venue_district_valid` and an entry in `events-frontend/src/lib/districts.ts`. V347 did this for `potsdam`.
+- A source that covers several venues in one town gives all of them the value of that town. The three BigFeeling halls
+  are all in `bernau`.
+- Do not give a part of a town its own district. Do not use one shared `brandenburg` value.
 
 That rule has one deliberate corollary, and it is the most useful thing in this document:
 
