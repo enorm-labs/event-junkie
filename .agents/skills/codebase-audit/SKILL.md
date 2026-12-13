@@ -60,7 +60,9 @@ For the frontend and the admin app, `npm run lint` and `npm run type-check` in `
 oversized file.
 
 **Duplication** — the highest-value thing to hunt for in this codebase. Start from `scripts/duplication.sh report --top 30`, and `--tests` for the test half.
-It lists exact copies by file pair, so it misses a copy with renamed variables. The scraper package is where duplication tends to accumulate: many venue importers
+It lists exact copies by file pair, so it misses a copy with renamed variables. In the test half, sort the clones by what they repeat, not by file pair: a
+rule restated once per implementation (a venue's listing flags, an empty page, a 304) is one finding, and its fix is one contract test over every
+implementation (`ImporterContractTest`, #6461). The scraper package is where duplication tends to accumulate: many venue importers
 implement the overview→detail pattern. Check whether shared logic actually lives in the shared extension files (`ScrapingExtensions.kt`,
 `DateParsingExtensions.kt`, `EventTypeMapping.kt`,
 `ArtistNameMapping.kt`, `EventFieldMapping.kt`) and `AbstractTwoPageWebsiteImporter`, or whether individual
@@ -133,6 +135,12 @@ Coverage gaps on important classes (services, controllers, scrapers, normalizers
 a module's floor; brittle or over-mocked tests; missing integration coverage for
 cross-module flows; test files that are large because of boilerplate rather than cases. Note where the safety net is thin enough that refactoring would be
 risky.
+
+**Production code that only tests reach.** Neither knip nor detekt reports it, because a test's import counts as a use. In each frontend app, run
+`npx knip --production --include exports,types` and keep only the hits that no production file reads, their own file included: an export that its own file
+uses and a test also calls is the normal pattern. In Kotlin, list the `src/main` declarations whose name no main source or resource holds and a test does.
+Leave out `private`, `override`, properties, and anything Spring or Jackson calls through an annotation. A hook named for its use (`resetAppMetaForTests`) is
+deliberate. A name that also occurs as a word in test names or strings gives false hits, so read each one. #6457 deleted two functions found this way.
 
 ### 8. Build, dependencies & hygiene
 
