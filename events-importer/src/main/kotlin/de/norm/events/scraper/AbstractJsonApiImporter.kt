@@ -10,10 +10,11 @@ import org.jsoup.nodes.Document
  * the change detection. The JSON counterpart of [AbstractSinglePageWebsiteImporter].
  *
  * [scrape] takes the body and the configured URL. [venueName] is how the log line names the source.
- * A venue whose feed links a page per event reads it through [eventPages].
+ * A venue whose feed links a page per event reads it through [eventPages]. A feed paged over several
+ * responses, or one answered only to a POST, overrides [fetchBodies]; [scrape] reads each body.
  */
 abstract class AbstractJsonApiImporter(
-    private val apiClient: ApiClient,
+    protected val apiClient: ApiClient,
     private val venueName: String,
     private val scrape: (String, String) -> List<ScrapedEvent>
 ) : EventImporter {
@@ -22,6 +23,9 @@ abstract class AbstractJsonApiImporter(
 
     /** The request for the configured [url]: the URL itself, or a query built on it. */
     protected open fun requestUrl(url: String): String = url
+
+    /** The feed's response bodies for the configured [url]: one GET of [requestUrl] by default. */
+    protected open suspend fun fetchBodies(url: String): List<String> = listOf(apiClient.fetchJson(requestUrl(url)))
 
     /** Each event's own page, read into the event after the feed; null for a venue whose feed is the whole record. */
     protected open val eventPages: JsonEventPages? = null
@@ -34,7 +38,7 @@ abstract class AbstractJsonApiImporter(
         etag: String?,
         lastModified: String?
     ): ImportResult {
-        val listing = scrape(apiClient.fetchJson(requestUrl(url)), url)
+        val listing = fetchBodies(url).flatMap { body -> scrape(body, url) }
         val events = eventPages?.let { withEventPages(it.fetch, listing, it.owns, enrich = it.enrich) } ?: listing
         logger.info { "Scraped ${events.size} event(s) from $venueName" }
         return ImportResult.Success(events = events, etag = null, lastModified = null)

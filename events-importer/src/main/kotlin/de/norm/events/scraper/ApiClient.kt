@@ -2,6 +2,7 @@ package de.norm.events.scraper
 
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.springframework.beans.factory.annotation.Qualifier
+import org.springframework.http.MediaType
 import org.springframework.stereotype.Component
 import org.springframework.web.reactive.function.client.WebClient
 import org.springframework.web.reactive.function.client.awaitBody
@@ -49,6 +50,28 @@ class ApiClient(
             .uri(URI.create(url))
             .awaitExchange { response ->
                 // Fail fast on HTTP errors to avoid returning error pages as valid data.
+                if (response.statusCode().isError) {
+                    throw HttpFetchException(response.statusCode().value(), url)
+                }
+                response.awaitBody<String>()
+            }
+    }
+
+    /**
+     * POSTs the JSON [body] to [url] and returns the response body verbatim, for an endpoint that answers only a POST
+     * (an Odoo JSON-RPC route). Fails like [fetchJson].
+     */
+    suspend fun postJson(
+        url: String,
+        body: String
+    ): String {
+        logger.debug { "Posting JSON body: $url" }
+        return webClient
+            .post()
+            .uri(URI.create(url))
+            .contentType(MediaType.APPLICATION_JSON)
+            .bodyValue(body)
+            .awaitExchange { response ->
                 if (response.statusCode().isError) {
                     throw HttpFetchException(response.statusCode().value(), url)
                 }

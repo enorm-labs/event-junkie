@@ -12,8 +12,8 @@ class DistrictTest {
     }
 
     @Test
-    fun `all 23 pre-2001 districts are present`() {
-        District.entries.size shouldBe 23
+    fun `all 23 pre-2001 districts and Potsdam are present`() {
+        District.entries.size shouldBe 24
     }
 
     @Nested

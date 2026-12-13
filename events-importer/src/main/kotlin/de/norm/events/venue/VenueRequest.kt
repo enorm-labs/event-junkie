@@ -51,11 +51,11 @@ data class VenueRequest(
     // Typed, so an Ortsteil or a typo is a 400 rather than a venue that quietly stops matching its own
     // district filter (#329). The entity keeps a String, the same split SourceLicence uses.
     @Schema(
-        description = "Berlin district as a canonical slug. One of the 23 pre-2001 districts, never a borough or an Ortsteil",
+        description = "District as a canonical slug. One of Berlin's 23 pre-2001 districts, never a borough or an Ortsteil, or `potsdam`",
         example = "kreuzberg"
     )
     val district: District? = null,
-    // Bounded to Berlin and a little beyond it (#329). **This would have caught none of the 32 wrong
+    // Bounded to Berlin and a little beyond it, which holds Potsdam (#329, #6460). **This would have caught none of the 32 wrong
     // coordinates the geo audit found** -- every one of them was already inside the city, wrong by
     // 207 m to 1810 m. It catches a different class, and a cheaper one to make: a decimal point in
     // the wrong place, a latitude and longitude swapped (13.4 is not a Berlin latitude), or a zero
@@ -63,12 +63,12 @@ data class VenueRequest(
     //
     // Only external comparison finds a plausible-but-wrong coordinate, which is why the audit had to
     // be done and why #357 re-checks it when the map makes an error visible.
-    @field:DecimalMin(value = "52.30", message = "Latitude is outside Berlin")
-    @field:DecimalMax(value = "52.70", message = "Latitude is outside Berlin")
+    @field:DecimalMin(value = "52.30", message = "Latitude is outside the Berlin area")
+    @field:DecimalMax(value = "52.70", message = "Latitude is outside the Berlin area")
     @Schema(description = "Geographic latitude for map display", example = "52.507242")
     val latitude: BigDecimal? = null,
-    @field:DecimalMin(value = "13.05", message = "Longitude is outside Berlin")
-    @field:DecimalMax(value = "13.80", message = "Longitude is outside Berlin")
+    @field:DecimalMin(value = "13.05", message = "Longitude is outside the Berlin area")
+    @field:DecimalMax(value = "13.80", message = "Longitude is outside the Berlin area")
     @Schema(description = "Geographic longitude for map display", example = "13.451803")
     val longitude: BigDecimal? = null,
     @field:Size(max = URL_MAX_LENGTH, message = "Website URL must not exceed 2048 characters")

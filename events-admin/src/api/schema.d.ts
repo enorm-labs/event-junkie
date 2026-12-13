@@ -1197,11 +1197,11 @@ export interface components {
              */
             postalCode?: string | null;
             /**
-             * @description Berlin district as a canonical slug. One of the 23 pre-2001 districts, never a borough or an Ortsteil
+             * @description District as a canonical slug. One of Berlin's 23 pre-2001 districts, never a borough or an Ortsteil, or `potsdam`
              * @example kreuzberg
              * @enum {string|null}
              */
-            district?: "charlottenburg" | "friedrichshain" | "hellersdorf" | "hohenschoenhausen" | "koepenick" | "kreuzberg" | "lichtenberg" | "marzahn" | "mitte" | "neukoelln" | "pankow" | "prenzlauer-berg" | "reinickendorf" | "schoeneberg" | "spandau" | "steglitz" | "tempelhof" | "tiergarten" | "treptow" | "wedding" | "weissensee" | "wilmersdorf" | "zehlendorf" | null;
+            district?: "charlottenburg" | "friedrichshain" | "hellersdorf" | "hohenschoenhausen" | "koepenick" | "kreuzberg" | "lichtenberg" | "marzahn" | "mitte" | "neukoelln" | "pankow" | "potsdam" | "prenzlauer-berg" | "reinickendorf" | "schoeneberg" | "spandau" | "steglitz" | "tempelhof" | "tiergarten" | "treptow" | "wedding" | "weissensee" | "wilmersdorf" | "zehlendorf" | null;
             /**
              * @description Geographic latitude for map display
              * @example 52.507242
@@ -1333,11 +1333,11 @@ export interface components {
              */
             postalCode?: string | null;
             /**
-             * @description Berlin district (one of the 23 pre-2001 Bezirke) as a canonical slug
+             * @description District as a canonical slug: one of the 23 pre-2001 Berlin Bezirke, or potsdam
              * @example kreuzberg
              * @enum {string|null}
              */
-            district?: "charlottenburg" | "friedrichshain" | "hellersdorf" | "hohenschoenhausen" | "koepenick" | "kreuzberg" | "lichtenberg" | "marzahn" | "mitte" | "neukoelln" | "pankow" | "prenzlauer-berg" | "reinickendorf" | "schoeneberg" | "spandau" | "steglitz" | "tempelhof" | "tiergarten" | "treptow" | "wedding" | "weissensee" | "wilmersdorf" | "zehlendorf" | null;
+            district?: "charlottenburg" | "friedrichshain" | "hellersdorf" | "hohenschoenhausen" | "koepenick" | "kreuzberg" | "lichtenberg" | "marzahn" | "mitte" | "neukoelln" | "pankow" | "potsdam" | "prenzlauer-berg" | "reinickendorf" | "schoeneberg" | "spandau" | "steglitz" | "tempelhof" | "tiergarten" | "treptow" | "wedding" | "weissensee" | "wilmersdorf" | "zehlendorf" | null;
             /**
              * @description Geographic latitude for map display
              * @example 52.507242
