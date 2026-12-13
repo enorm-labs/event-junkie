@@ -32,7 +32,7 @@ Event Junkie is an **event discovery site for Berlin**, live at <https://event-j
 events automatically from venue and promoter websites into one filterable feed. Each event links back to its source for
 tickets and details.
 
-Scope rule: **if a Berlin venue puts it on a stage in the evening, it is in scope.** [EVENT_SCOPE.md](EVENT_SCOPE.md)
+Scope rule: **if a venue in Berlin or its surroundings puts it on a stage in the evening, it is in scope.** The surroundings are the VBB Berlin ABC fare zone. [EVENT_SCOPE.md](EVENT_SCOPE.md)
 lists what that includes and what it excludes.
 
 ## What a visitor can do

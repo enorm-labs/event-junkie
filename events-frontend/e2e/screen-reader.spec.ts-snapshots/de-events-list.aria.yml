@@ -1,6 +1,6 @@
 - main:
   - heading "Events" [level=1]
-  - paragraph: Kommende Musikveranstaltungen in Berlin durchstöbern und filtern.
+  - paragraph: Kommende Musikveranstaltungen in Berlin und Umgebung durchstöbern und filtern.
   - search:
     - searchbox "Events durchsuchen …"
   - button "Mehr Filter"

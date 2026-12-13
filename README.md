@@ -17,7 +17,7 @@
 [![Java](https://img.shields.io/badge/Java-25-ED8B00.svg?logo=openjdk&logoColor=white)](https://openjdk.org)
 [![Vue.js](https://img.shields.io/badge/Vue.js-3-4FC08D.svg?logo=vuedotjs&logoColor=white)](https://vuejs.org)
 
-One filterable feed of what is on across Berlin's venues, collected automatically from their own websites. Live at <https://event-junkie.de>.
+One filterable feed of what is on in and around Berlin, collected automatically from their own websites. Live at <https://event-junkie.de>.
 
 > **The event app Berlin deserves.**
 
@@ -105,7 +105,7 @@ people in a small room they had never heard of, it has done its job.
 
 Does it help? Does anyone need it? I don't know. I want to try.
 
-The scope rule, in one line: **if a Berlin venue puts it on a stage in the evening, it is in scope.** What that includes, what is deliberately excluded and
+The scope rule, in one line: **if a venue in or around Berlin (the VBB ABC fare zone) puts it on a stage in the evening, it is in scope.** What that includes, what is deliberately excluded and
 which coverage questions are still open is in
 [EVENT_SCOPE.md](./docs/EVENT_SCOPE.md). What the product is and does today is in
 [PRODUCT_OVERVIEW.md](./docs/PRODUCT_OVERVIEW.md); where it is headed is in
