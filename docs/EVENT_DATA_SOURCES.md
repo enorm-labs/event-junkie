@@ -22,9 +22,9 @@ repairing live in the [issue tracker](https://github.com/enorm-labs/event-junkie
 
 | Status                              | Meaning                                                                              | Count |
 | ----------------------------------- | ------------------------------------------------------------------------------------ | ----: |
-| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   207 |
+| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   208 |
 | 🔨 [Ready](#-ready-to-implement)    | Website analyzed, listings are scrapable — these are the next importers to build     |    18 |
-| ⛔ [Blocked](#-blocked--deferred)   | Website analyzed, but no usable listings (no programme page, JS-only, or too sparse) |   150 |
+| ⛔ [Blocked](#-blocked--deferred)   | Website analyzed, but no usable listings (no programme page, JS-only, or too sparse) |   149 |
 | 📣 [Promoters](#-promoters)         | Cross-venue listings; enrich the venues' own events, never add events (ADR-043)      |    13 |
 | ❓ [Unanalyzed](#-not-analyzed-yet) | URL recorded, but the website still needs a first look                               |     5 |
 
@@ -65,6 +65,7 @@ schema change.
 | Bar Tausend                      | https://tausendberlin.com/                                               | Bar          | Divi JSON-LD graph; full and EN text from blocks                        |
 | Beate Uwe                        | https://beate-uwe.de/                                                    | Club         | Elementor homepage list; date is the ID; RA links                       |
 | Berghain / Panorama Bar          | https://www.berghain.berlin/de/program/                                  | Techno Club  | Server-rendered; list + detail                                          |
+| Bergwerk-Club                    | https://www.bergwerk-club.de/veranstaltungen/                            | Club         | Potsdam; Jimdo month pages; painting nights, off-site nights out        |
 | Bi Nuu                           | https://binuu.de/                                                        | Club         | No genre or prices on site; only via ticket link                        |
 | BKA Theater                      | https://www.bka-theater.de/spielplan/                                    | Theater      | PHP list a year out; JSON-LD prices for next 30                         |
 | Brotfabrik                       | https://brotfabrik-berlin.de/veranstaltungen/                            | Other        | The Events Calendar API; `Bühne`, `Literatur` only                      |
@@ -248,7 +249,7 @@ schema change.
 | Zosch                            | https://www.zosch-berlin.de/                                             | Bar          | Laravel start page; year from the body id                               |
 | Zur Klappe                       | https://zurklappe.org/events                                             | Techno Club  | Next.js flight payload; no genre or prices                              |
 
-207 importer classes cover 207 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
+208 importer classes cover 208 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
 `EventSource` entries, the sources against the rows above. The two numbers are equal by chance. Kantine am Berghain is the
 only source without a class of its own. It shares the Berghain importer, and its rows have their own `sourceId` prefix,
 `kantine_am_berghain:`. Ballhaus Berlin is the opposite case. Its class exists, but it has no source, because its
@@ -336,6 +337,7 @@ the upsert stores none.
 | Bar Tausend                      | Yes             | Separate page, `hreflang` on the link                | Translated         | https://tausendberlin.com/en/lineup/                                                                                               |
 | Beate Uwe                        | No              | —                                                    | —                  |                                                                                                                                    |
 | Berghain / Panorama Bar          | Yes             | `/en/` path, `hreflang`                              | Not on the listing | https://www.berghain.berlin/en/program/                                                                                            |
+| Bergwerk-Club                    | No              | —                                                    | —                  |                                                                                                                                    |
 | Bi Nuu                           | Yes             | `/en` path, `hreflang`                               | Not on the listing | https://binuu.de/en                                                                                                                |
 | BKA Theater                      | No              | —                                                    | —                  |                                                                                                                                    |
 | Brotfabrik                       | No              | —                                                    | —                  |                                                                                                                                    |
@@ -834,7 +836,6 @@ each is cheap to recognise before spending time on a candidate:
 | Nikolaisaal Potsdam               | https://www.nikolaisaal.de/programm/gesamtprogramm.html          | Concert Hall | Mostly classical; robots `/*.html?` hides every later month             | Scope decision             |
 | Kabarett Obelisk                  | https://www.kabarett-potsdam.de/                                 | Comedy Club  | Wix; dates only in the Reservix shop; Club Charlotte is its 2nd stage   | Site change                |
 | Club Charlotte                    | https://www.kabarett-potsdam.de/clubcharlotte                    | Club         | Potsdam; Obelisk's 2nd stage; nights on Instagram, read by ADR-048      | Site change / manual entry |
-| Club Bergwerk                     | https://www.bergwerk-club.de/veranstaltungen/                    | Club         | Potsdam; Cloudflare 403 to curl, not yet tried with the JDK client      | Re-check with JDK client   |
 | Archiv Potsdam                    | https://archiv-potsdam.de/event-kalendar/                        | Club         | 3 events; robots blocks `/wp-json/`                                     | More events                |
 | Rechenzentrum Potsdam             | https://rz-potsdam.de/termine/                                   | Other        | 82 dates, nearly all courses and exhibitions                            | More events                |
 | KuZe Potsdam                      | https://www.kuze-potsdam.de/                                     | Other        | Jimdo; no programme page                                                | Site change                |

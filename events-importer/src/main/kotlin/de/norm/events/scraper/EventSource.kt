@@ -67,6 +67,9 @@ enum class EventSource {
      */
     BERGHAIN,
 
+    /** Bergwerk-Club Potsdam – a club in the vaulted cellar of a listed villa on Hegelallee, with DJ nights at the weekend. */
+    BERGWERK,
+
     /** Badehaus Berlin – an intimate live-music venue and club on the RAW-Gelände. */
     BADEHAUS,
 
