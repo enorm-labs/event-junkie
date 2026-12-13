@@ -31,7 +31,7 @@ data class AcceptedLimitation(
      */
     val verified: String
 ) {
-    val verifiedOn: LocalDate = LocalDate.parse(verified)
+    internal val verifiedOn: LocalDate = LocalDate.parse(verified)
 }
 
 /**
