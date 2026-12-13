@@ -454,7 +454,7 @@ export async function fetchEventsOn(
 }
 
 /** The Events page shows 20 events a page. */
-export const SEARCH_PAGE_SIZE = 20
+const SEARCH_PAGE_SIZE = 20
 
 /** What the Events page searches for. A blank title, a null venue or a null `from` does not narrow. */
 export interface EventSearch {
@@ -501,7 +501,7 @@ export async function searchEvents(
 }
 
 /** The Picks page reads one page; the public list shows one pick at a time, so a few are the norm. */
-export const PICKS_PAGE_SIZE = 100
+const PICKS_PAGE_SIZE = 100
 
 /** The current picks, `featuredUntil` still ahead, the earliest start first. */
 export async function fetchPicks(fetchFn: typeof fetch = fetch): Promise<EventSearchPage> {

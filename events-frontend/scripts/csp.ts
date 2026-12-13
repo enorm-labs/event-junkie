@@ -8,7 +8,7 @@
  * `img-src` is absent because neither side can state it alone: the chart derives it from
  * `images.serving.enabled`, since while serving is off `'self'` would blank every image.
  */
-export const CSP_DIRECTIVES = [
+const CSP_DIRECTIVES = [
   "default-src 'self'",
   // A relative URL must keep meaning what it says, and nothing here is meant to be embedded;
   // `frame-ancestors` repeats the middleware's `frameDeny` for browsers that stopped reading

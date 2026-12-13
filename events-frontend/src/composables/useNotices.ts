@@ -17,7 +17,7 @@ export interface Component {
   ecosystem: string
 }
 
-export interface LicenseGroup {
+interface LicenseGroup {
   license: string
   url: string | null
   components: Component[]

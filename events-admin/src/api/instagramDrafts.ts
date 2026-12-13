@@ -28,7 +28,7 @@ export interface DraftNight {
 /** `handle` is null when the venue's Instagram URL names no profile. */
 export type InstagramVenue = Answer<'InstagramVenueResponse'>
 
-export const DRAFT_PAGE_SIZE = 50
+const DRAFT_PAGE_SIZE = 50
 
 const JSON_HEADERS = { Accept: 'application/json', 'Content-Type': 'application/json' }
 
@@ -105,7 +105,7 @@ const UPDATABLE = {
   priceBoxOffice: 'Box office',
 } as const
 
-export type UpdatableField = keyof typeof UPDATABLE
+type UpdatableField = keyof typeof UPDATABLE
 
 export interface DraftChange {
   field: UpdatableField

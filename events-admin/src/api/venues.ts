@@ -55,7 +55,7 @@ export const PROGRAMME_CHECK_DAYS = 14
 const DAY_MS = 24 * 60 * 60 * 1000
 
 /** When [venue] is due: at once when nobody checked it, else [PROGRAMME_CHECK_DAYS] after the check. */
-export function dueAt(venue: ManualVenue): number {
+function dueAt(venue: ManualVenue): number {
   return venue.programmeCheckedAt === null
     ? -Infinity
     : Date.parse(venue.programmeCheckedAt) + PROGRAMME_CHECK_DAYS * DAY_MS
@@ -96,7 +96,7 @@ export async function markProgrammeChecked(
  * so a field left out resets to its default.
  */
 /** `reviewedAt` is an ISO instant, `closedOn` an ISO date: the last day the venue was open. */
-export type VenueRequest = Required<Schema<'VenueRequest'>>
+type VenueRequest = Required<Schema<'VenueRequest'>>
 
 /** `programmeFamilies` and `programmeEventTypes` come from the venue's events and are not part of a PUT. */
 export type VenueDetail = Answer<'VenueResponse'>
@@ -105,7 +105,7 @@ export type VenueDetail = Answer<'VenueResponse'>
 export type VenueReview = Pick<VenueRequest, 'reviewedAt'> | Pick<VenueRequest, 'closedOn'>
 
 /** The PUT body that sends [venue] back as read, with only [review]'s field changed. */
-export function toVenueRequest(venue: VenueDetail, review: VenueReview): VenueRequest {
+function toVenueRequest(venue: VenueDetail, review: VenueReview): VenueRequest {
   return {
     name: venue.name,
     address: venue.address,

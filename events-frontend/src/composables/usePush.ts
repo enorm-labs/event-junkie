@@ -15,14 +15,7 @@ import {
  * - `unsupported`: the browser has no Web Push.
  * - `denied`: the visitor blocked notifications for this site in the browser.
  */
-export type PushState =
-  | 'loading'
-  | 'unsupported'
-  | 'homeScreen'
-  | 'unavailable'
-  | 'denied'
-  | 'off'
-  | 'on'
+type PushState = 'loading' | 'unsupported' | 'homeScreen' | 'unavailable' | 'denied' | 'off' | 'on'
 
 const WORKER = '/push-sw.js'
 /** Below every page, so the worker controls none and cannot touch a page load (ADR-055 rule 2). */

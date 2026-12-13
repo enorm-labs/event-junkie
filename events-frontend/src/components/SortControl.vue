@@ -4,7 +4,7 @@ import { useId } from 'vue'
 import { useI18n } from 'vue-i18n'
 import ToggleButton from '@/components/ToggleButton.vue'
 
-export interface SortDirection {
+interface SortDirection {
   /** The `sort` query value, or `''` for an order that is the API's default. */
   value: string
   ascending: boolean

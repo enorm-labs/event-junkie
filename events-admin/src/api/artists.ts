@@ -17,7 +17,7 @@ export type ReviewArtist = Pick<
 export type ReviewPage = Page<ReviewArtist>
 
 /** The importer caps a page at 100. Twenty keeps the MusicBrainz look-ups of one page short. */
-export const REVIEW_PAGE_SIZE = 20
+const REVIEW_PAGE_SIZE = 20
 
 /** The days ahead an artist must be billed to be reviewed: the two weeks `/musicbrainz-review` covers. */
 export const REVIEW_DAYS = 14
@@ -25,7 +25,7 @@ export const REVIEW_DAYS = 14
 /** A person's dates are always null (the privacy notice). `watchers` is 0 when nobody waits for the MBID. */
 export type MusicBrainzCandidate = Answer<'MusicBrainzCandidateResponse'>
 
-export function reviewUrl(page: number): string {
+function reviewUrl(page: number): string {
   const params = new URLSearchParams({
     musicbrainzMatch: 'AMBIGUOUS',
     upcomingWithinDays: String(REVIEW_DAYS),
@@ -88,7 +88,7 @@ export async function setMusicBrainzId(
 }
 
 /** How many matched artists a name search lists. A search narrows; it never pages. */
-export const MATCHED_SEARCH_SIZE = 20
+const MATCHED_SEARCH_SIZE = 20
 
 export function matchedSearchUrl(term: string): string {
   const params = new URLSearchParams({

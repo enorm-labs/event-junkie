@@ -37,7 +37,7 @@ export interface WorklistQuery {
   limit?: number
 }
 
-export function worklistUrl({ issue, source, offset = 0, limit = WORKLIST_LIMIT }: WorklistQuery) {
+function worklistUrl({ issue, source, offset = 0, limit = WORKLIST_LIMIT }: WorklistQuery) {
   const params = new URLSearchParams({ issue, limit: String(limit), offset: String(offset) })
   if (source) params.set('source', source)
   return `/api/admin/data-quality/worklist?${params}`

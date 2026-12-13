@@ -5,7 +5,7 @@ export function json(route: Route, body: unknown): Promise<void> {
   return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) })
 }
 
-export const eventSummaries = [
+const eventSummaries = [
   {
     slug: 'tonight-show',
     title: 'Tonight Show',
