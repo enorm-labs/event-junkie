@@ -10,6 +10,7 @@ import de.norm.events.genretag.descriptionGenres
 import de.norm.events.genretag.genreFamily
 import de.norm.events.genretag.titleCompoundGenres
 import de.norm.events.genretag.titleDecadeGenres
+import de.norm.events.genretag.withoutActNames
 import de.norm.events.slug.SlugGenerator
 import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlinx.coroutines.flow.toList
@@ -26,7 +27,8 @@ import org.springframework.stereotype.Service
  * concert that bills a live act, because the concert's tags describe the band, not its after-show DJ (#5797).
  * A house genre does not count either: it is the venue's word for its programme, not for the act (#5387).
  * An event still untagged takes the decades its title bills as a party ([titleDecadeGenres]), the genre of a hyphenated format word in
- * its title ([titleCompoundGenres]), and the genre words of its subtitle and then of its description ([descriptionGenres]).
+ * its title ([titleCompoundGenres]), and the genre words of its subtitle and then of its description ([descriptionGenres]), with
+ * its billed acts' names masked, so `DJ Dog Rock` gives no Rock ([withoutActNames], #6493).
  * An event still untagged takes the mapped Wikidata genres of its acts ([WIKIDATA_GENRES], ADR-060).
  * A derived tag never feeds another derivation.
  */
@@ -70,9 +72,10 @@ class GenreDerivationService(
 
         val byArtist = artistTagIds(music)
         val textCandidates = untagged.filter { it.id in music && byArtist[it.id].isNullOrEmpty() }
+        val actNames = billedNames(textCandidates.mapNotNull { it.id }.toSet())
         val descriptionNames =
             textCandidates
-                .mapNotNull { event -> textGenres(event).takeIf { it.isNotEmpty() }?.let { event.requiredId() to it } }
+                .mapNotNull { event -> textGenres(event, actNames[event.id].orEmpty()).takeIf { it.isNotEmpty() }?.let { event.requiredId() to it } }
                 .toMap()
         val wikidataNames = wikidataGenres(music - byArtist.keys - descriptionNames.keys)
         val lastResort = textCandidates.filter { it.id !in descriptionNames && it.id !in wikidataNames }
@@ -81,7 +84,7 @@ class GenreDerivationService(
                 .mapNotNull { event ->
                     unstoredText
                         ?.get(event.id)
-                        ?.let { descriptionGenres(it).take(MAX_TEXT_GENRES) }
+                        ?.let { descriptionGenres(withoutActNames(it, actNames[event.id].orEmpty())).take(MAX_TEXT_GENRES) }
                         ?.takeIf { it.isNotEmpty() }
                         ?.let { event.requiredId() to it }
                 }.toMap()
@@ -127,15 +130,31 @@ class GenreDerivationService(
     /**
      * The genres the event's own text names: decades its title bills as a party, the genre of a hyphenated format word in its title
      * (`Jazz-Nacht`), then the subtitle's genre words, then the description's. A subtitle is short and often a genre line, so it ranks
-     * before the description (#5388).
+     * before the description (#5388). The subtitle and the description are read without the billed acts' [actNames] (#6493).
      */
-    private fun textGenres(event: EventEntity): List<String> =
+    private fun textGenres(
+        event: EventEntity,
+        actNames: List<String>
+    ): List<String> =
         (
             titleDecadeGenres(event.title, event.subtitle) +
                 titleCompoundGenres(event.title, event.subtitle) +
-                descriptionGenres(event.subtitle) +
-                descriptionGenres(event.description)
+                descriptionGenres(withoutActNames(event.subtitle, actNames)) +
+                descriptionGenres(withoutActNames(event.description, actNames))
         ).distinct().take(MAX_TEXT_GENRES)
+
+    /** The names of every act each event bills, in any role, which its text reader masks (#6493). */
+    private suspend fun billedNames(eventIds: Set<Long>): Map<Long, List<String>> {
+        if (eventIds.isEmpty()) return emptyMap()
+        return databaseClient
+            .sql(BILLED_NAMES)
+            .bind("ids", eventIds.toTypedArray())
+            .map { row, _ -> row.long("event_id") to requireNotNull(row.get("name", String::class.java)) { "name is NOT NULL" } }
+            .all()
+            .collectList()
+            .awaitSingle()
+            .groupBy({ it.first }, { it.second })
+    }
 
     /**
      * The stored description tags of each [candidates] event, which nothing else tags, for a run that cannot read unstored text.
@@ -220,6 +239,14 @@ class GenreDerivationService(
         const val MAX_TEXT_GENRES = 3
         const val MAX_WIKIDATA_GENRES = 3
         const val HOUSE_KEY_SEPARATOR = "|"
+
+        val BILLED_NAMES =
+            """
+            SELECT ea.event_id, a.name
+            FROM $EVENTS_SCHEMA.event_artist ea
+            JOIN $EVENTS_SCHEMA.artist a ON a.id = ea.artist_id
+            WHERE ea.event_id = ANY(:ids)
+            """.trimIndent()
 
         val WIKIDATA_ACT_GENRES =
             """

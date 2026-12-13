@@ -383,4 +383,30 @@ class GenreDerivationIntegrationTest : BaseControllerTest() {
             }
         }
     }
+
+    @Test
+    fun `a billed act's name gives no genre, in the subtitle or the description (#6493)`() {
+        runBlocking {
+            val night =
+                persistEvent(
+                    "parkdeck:dog-rock",
+                    eventType = "PARTY",
+                    subtitle = "Eintritt frei/Happy Hour bis 22 Uhr mit DJ Dog Rock",
+                    description = "DJ Dog Rock bringt euch die größten Partyhits auf die Tanzfläche."
+                )
+            sync(night, listOf("Dog Rock" to ArtistRole.DJ))
+
+            tagsOf(night) shouldBe emptyMap()
+        }
+    }
+
+    @Test
+    fun `a genre the text names outside the act's name still counts (#6493)`() {
+        runBlocking {
+            val night = persistEvent("parkdeck:date-night", eventType = "PARTY", description = "Main Floor: Black Music, House & Rock mit DJ Dog Rock")
+            sync(night, listOf("Dog Rock" to ArtistRole.DJ))
+
+            tagsOf(night) shouldBe mapOf("Rock" to GenreTagOrigin.DESCRIPTION.name)
+        }
+    }
 }
