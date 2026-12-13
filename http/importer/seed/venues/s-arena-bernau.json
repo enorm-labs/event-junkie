@@ -1,0 +1,28 @@
+{
+    "venue": {
+        "name": "S Arena Bernau",
+        "address": "Ladeburger Chaussee 2",
+        "city": "Bernau bei Berlin",
+        "postalCode": "16321",
+        "district": "bernau",
+        "latitude": 52.6822446,
+        "longitude": 13.584908,
+        "websiteUrl": "https://arena-bernau.de/",
+        "description": "Bernau's sports hall and the home court of the LOK Bernau basketball team. Between the games it hosts concerts, club nights, comedy and family shows on ice, booked by the BigFeeling agency.",
+        "descriptionLanguage": "en",
+        "descriptionAlt": "Die Sporthalle von Bernau und Heimspielstätte der Basketballer von LOK Bernau. Zwischen den Spielen gibt es Konzerte, Partys, Comedy und Familienshows auf Eis, gebucht über die Agentur BigFeeling.",
+        "descriptionAltLanguage": "de",
+        "venueTypes": ["arena"],
+        "reviewedAt": "2026-12-13T20:00:00Z"
+    },
+    "sources": [
+        {
+            "name": "S Arena Bernau",
+            "url": "https://www.bigfeeling-events.de/de/veranstaltungen",
+            "sourceType": "S_ARENA_BERNAU",
+            "enabled": true,
+            "importIntervalMinutes": 1440,
+            "maxRetries": 3
+        }
+    ]
+}

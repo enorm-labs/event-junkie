@@ -22,8 +22,8 @@ repairing live in the [issue tracker](https://github.com/enorm-labs/event-junkie
 
 | Status                              | Meaning                                                                              | Count |
 | ----------------------------------- | ------------------------------------------------------------------------------------ | ----: |
-| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   201 |
-| 🔨 [Ready](#-ready-to-implement)    | Website analyzed, listings are scrapable — these are the next importers to build     |    22 |
+| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   204 |
+| 🔨 [Ready](#-ready-to-implement)    | Website analyzed, listings are scrapable — these are the next importers to build     |    21 |
 | ⛔ [Blocked](#-blocked--deferred)   | Website analyzed, but no usable listings (no programme page, JS-only, or too sparse) |   147 |
 | 📣 [Promoters](#-promoters)         | Cross-venue listings; enrich the venues' own events, never add events (ADR-043)      |    13 |
 | ❓ [Unanalyzed](#-not-analyzed-yet) | URL recorded, but the website still needs a first look                               |     5 |
@@ -46,6 +46,9 @@ schema change.
 | A-Trane                          | https://a-trane.de/                                                      | Club         | EventON cards: JSON-LD, style tags, ticket prices                       |
 | Abstand                          | https://radar.squat.net/en/node/1608                                     | Bar          | radar group API; bands only in prose                                    |
 | ACUD MACHT NEU                   | https://acudmachtneu.de/programm/                                        | Club         | WordPress; this and next month + event pages                            |
+| Ofenhaus am Gaswerk              | https://www.bigfeeling-events.de/de/veranstaltungen                      | Concert Hall | BigFeeling Drupal list, its own cards + event pages                     |
+| S Arena Bernau                   | https://www.bigfeeling-events.de/de/veranstaltungen                      | Concert Hall | BigFeeling Drupal list, its own cards + event pages; Sport out          |
+| Stadthalle am Steintor           | https://www.bigfeeling-events.de/de/veranstaltungen                      | Concert Hall | BigFeeling Drupal list, its own cards + event pages                     |
 | ÆDEN                             | https://aedenberlin.com/                                                 | Techno Club  | WordPress; /events → month pages; no prices                             |
 | Admiralspalast                   | https://www.admiralspalast.theater/                                      | Theater      | Contao; one event per performance row; no prices                        |
 | Alte Kantine Kulturbrauerei      | https://alte-kantine.eu/                                                 | Concert Hall |                                                                         |
@@ -242,7 +245,7 @@ schema change.
 | Zosch                            | https://www.zosch-berlin.de/                                             | Bar          | Laravel start page; year from the body id                               |
 | Zur Klappe                       | https://zurklappe.org/events                                             | Techno Club  | Next.js flight payload; no genre or prices                              |
 
-201 importer classes cover 201 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
+204 importer classes cover 204 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
 `EventSource` entries, the sources against the rows above. The two numbers are equal by chance. Kantine am Berghain is the
 only source without a class of its own. It shares the Berghain importer, and its rows have their own `sourceId` prefix,
 `kantine_am_berghain:`. Ballhaus Berlin is the opposite case. Its class exists, but it has no source, because its
@@ -311,6 +314,9 @@ the upsert stores none.
 | A-Trane                          | Yes             | One field: German, then `English`                    | One field          | https://a-trane.de/                                                                                                                |
 | Abstand                          | Unknown         | radar.squat.net sent a bot challenge                 | —                  |                                                                                                                                    |
 | ACUD MACHT NEU                   | No              | —                                                    | —                  |                                                                                                                                    |
+| Ofenhaus am Gaswerk              | No              | —                                                    | —                  |                                                                                                                                    |
+| S Arena Bernau                   | No              | —                                                    | —                  |                                                                                                                                    |
+| Stadthalle am Steintor           | No              | —                                                    | —                  |                                                                                                                                    |
 | ÆDEN                             | No              | —                                                    | —                  |                                                                                                                                    |
 | Admiralspalast                   | No              | —                                                    | —                  |                                                                                                                                    |
 | Alte Kantine Kulturbrauerei      | No              | —                                                    | —                  |                                                                                                                                    |
@@ -527,7 +533,6 @@ least as heavily as an RA count when the next batch is prioritised.
 | KuBiZ                       | https://www.kubiz-wallenberg.de/                                        | Other        | Low      | WordPress posts; date in the title; jazz about monthly             |
 | Villa Kuriosum              | https://www.villakuriosum.net/veranstaltungen/                          | Other        | Low      | TEC REST API; 37 events in 2026, mostly workshops                  |
 | Backsteinboot               | https://backsteinboot.org/program-(landing-page)-1                      | Club         | Low      | Cargo; month in HTML; mostly workshops and talks                   |
-| BigFeeling (Bernau)         | https://www.bigfeeling-events.de/de/veranstaltungen                     | Concert Hall | High     | Bernau; Drupal list for Stadthalle, Ofenhaus, S Arena; drop Sport  |
 | Hans Otto Theater           | https://www.hansottotheater.de/spielplan/monatsplan/                    | Theater      | Medium   | Potsdam; microdata Event; drop tours and guest shows elsewhere     |
 | fabrik Potsdam              | https://www.fabrikpotsdam.de/spielplan                                  | Theater      | Medium   | Potsdam; HTML, 10 pages, categories; social dance is participation |
 | T-Werk                      | https://www.t-werk.de/                                                  | Theater      | Medium   | Potsdam; HTML; children's theatre; Winterzirkus is Waschhaus's     |

@@ -53,11 +53,11 @@ data class VenueRequest(
     @Schema(
         description =
             "District as a canonical slug. One of Berlin's 23 pre-2001 districts, never a borough or an Ortsteil, " +
-                "or a zone-C town (`neuenhagen`, `potsdam`)",
+                "or a zone-C town (`bernau`, `neuenhagen`, `potsdam`)",
         example = "kreuzberg"
     )
     val district: District? = null,
-    // Bounded to Berlin and a little beyond it, which holds Potsdam and Neuenhagen (#329, #6460). **This would have caught none of the 32 wrong
+    // Bounded to Berlin and a little beyond it, which holds Potsdam, Neuenhagen and Bernau (#329, #6460). **This would have caught none of the 32 wrong
     // coordinates the geo audit found** -- every one of them was already inside the city, wrong by
     // 207 m to 1810 m. It catches a different class, and a cheaper one to make: a decimal point in
     // the wrong place, a latitude and longitude swapped (13.4 is not a Berlin latitude), or a zero

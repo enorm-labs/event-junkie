@@ -363,6 +363,9 @@ enum class EventSource {
     /** Neue Zukunft Berlin – a cultural venue and club on the Stralau peninsula, blending concerts, club nights and arts events. */
     NEUE_ZUKUNFT,
 
+    /** Ofenhaus am Gaswerk – a hall at the old gasworks in Bernau, run by the BigFeeling agency, for a few concerts a year. */
+    OFENHAUS_AM_GASWERK,
+
     /** OHM Berlin – a small bass and techno club inside the Tresor power-station complex. */
     OHM,
 
@@ -489,6 +492,9 @@ enum class EventSource {
     /** Spindler & Klatt Berlin – an event location on the Spree at the former East-West border, whose club hosts themed party nights. */
     SPINDLER_KLATT,
 
+    /** Stadthalle am Steintor – Bernau's town hall for concerts, tribute and variety shows, comedy and Ü50 parties, run by BigFeeling. */
+    STADTHALLE_AM_STEINTOR,
+
     /** Studio IIII – an art and social club on Potsdamer Straße with a residency for moving-image artists, installations and DJ nights. */
     STUDIO_IIII,
 
@@ -497,6 +503,9 @@ enum class EventSource {
 
     /** Surprise Club – a Potsdamer Straße nightclub for Black music, with weekend parties for Afrobeats, hip hop, RnB, dancehall and salsa. */
     SURPRISE,
+
+    /** S Arena Bernau – the town's basketball hall, which BigFeeling also books for concerts, club nights, comedy and ice shows. */
+    S_ARENA_BERNAU,
 
     /** Bar Tausend Berlin – the cocktail bar behind an unmarked steel door under the S-Bahn arches at Friedrichstraße, with house DJs and live nights. */
     TAUSEND,
