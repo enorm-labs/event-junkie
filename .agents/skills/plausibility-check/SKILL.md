@@ -5,9 +5,10 @@ description: "The next days' events on the public site against the venues' pages
 
 # Plausibility Check
 
-Read the events the public site publishes for the next days, check each row for what cannot be right, compare a sample against the venue's own page, and
-write a report. **Read-only, outside-in, and it files nothing**: the API is the input, the venue's page is the reference, the report is the deliverable, and a
-person decides what becomes an issue. The sibling of [`/data-quality-audit`](../data-quality-audit/SKILL.md), which reads the database from inside.
+Read the events the public site publishes for the next days and the events it imported last, check each row for what cannot be right, compare a sample
+against the venue's own page, and write a report. **Read-only, outside-in, and it files nothing**: the API is the input, the venue's page is the reference,
+the report is the deliverable, and a person decides what becomes an issue. The sibling of [`/data-quality-audit`](../data-quality-audit/SKILL.md), which
+reads the database from inside.
 
 ## Important
 
@@ -85,6 +86,39 @@ curl -fsS "$ORIGIN/api/events?venue=$slug&size=1" | jq .totalElements  # 0 is th
 
 An unknown slug also answers `totalElements` 0. So a slug that is not in `temp/pc-venues.json` is "not served", never "zero rows".
 
+### The second window — the new imports
+
+Problem reports come from the events imported in the last day, and those are dated anywhere up to months ahead. So Step 2 also reads the newest imports,
+newest first, up to 200 rows. `createdAt` is on the sort allowlist (`EventSearchRepository.kt`). The response has no `createdAt` field, but ids only grow,
+so the id range is the window.
+
+```sh
+: > temp/pc-new.jsonl
+for page in 0 1; do                                                   # 2 pages of 100: the cap, not every page
+  curl -fsS "$ORIGIN/api/events?sort=createdAt,desc&from=$FROM&size=100&page=$page" | jq -c '.content[]' >> temp/pc-new.jsonl
+done
+jq -s . temp/pc-new.jsonl > temp/pc-new.json
+```
+
+**Leave out what the previous report checked.** Read the last comment on this month's rolling issue with an unauthenticated `curl` of the public API, and
+take its `Newest id checked`:
+
+```sh
+MONTH="$(date -u +%Y-%m)"
+ISSUE=$(curl -fsS 'https://api.github.com/repos/enorm-labs/event-junkie/issues?state=open&labels=area:agents&per_page=100' |
+  jq -r --arg t "Plausibility check — nightly reports — $MONTH" '.[] | select(.title == $t) | .number')
+LAST_ID=$(curl -fsS "https://api.github.com/repos/enorm-labs/event-junkie/issues/$ISSUE/comments?per_page=100" |
+  jq -r 'last.body // ""' | grep -oE 'Newest id checked[^0-9]*[0-9]+' | grep -oE '[0-9]+$')
+jq --argjson last "${LAST_ID:-0}" 'map(select(.id > $last))' temp/pc-new.json > temp/pc-new-unseen.json
+```
+
+When any step of that fails — no issue yet on the first of the month, a rate limit, no `Newest id checked` line — `LAST_ID` stays empty and all 200 rows
+are checked. Say which case it was. Then `GET /api/events/{slug}` per row that is not already in the date window, and save the detail rows as one array in
+`temp/pc-new-details.json`. **A row in both windows is checked once**, and its findings are reported under the date window.
+
+The report prints `Newest id checked` and `Oldest id checked`: the highest and the lowest id of `temp/pc-new-unseen.json`. The next run reads the first.
+When no row is new, print `LAST_ID` as the newest, so the next run keeps the mark.
+
 ## Step 3 — Plausibility checks on the rows alone
 
 Run every check below over the saved JSON with `jq`, and for each one report the count, the command, and up to five slugs with their site URL
@@ -98,36 +132,82 @@ aspect column has no limitation that can excuse it. The bracketed number is the 
 - A `PRICE` hit is KNOWN when the source declares both `PRICE_PRESALE` and `PRICE_BOX_OFFICE` — no price at all is then the declared state (Sisyphos). The
   two rows stay apart, because their reasons differ.
 
-| Aspect                               | Check                                                                                                                                                                      | What it usually means                                                                                                            |
-| ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `START_TIME` / `DOORS_TIME`          | No `startTime` **and** no `doorsTime` [5]                                                                                                                                  | The page publishes a time the parser did not read                                                                                |
-| `DOORS_TIME`                         | `doorsTime` later than `startTime` [5]                                                                                                                                     | The two fields swapped, or a time parsed from the wrong label                                                                    |
-| `PRICE`                              | No price, `free` false, no `priceNote` [1]                                                                                                                                 | A price the page shows in prose, or in an image                                                                                  |
-| `PRICE_NOTE`                         | A `priceNote` holding an amount (`12 €`, `AK 15`) and no `pricePresale` or `priceBoxOffice` [5]                                                                            | The note caught what the price fields should                                                                                     |
-| `PRICE_PRESALE` / `PRICE_BOX_OFFICE` | `pricePresale` higher than `priceBoxOffice`, or one of the two present where the page shows both [5]                                                                       | The two labels swapped, or one price read into the wrong column                                                                  |
-| `SUBTITLE`                           | `subtitle` equal to the title, or holding a date, a time, a price or a line-up [1]                                                                                         | The subtitle selector caught a neighbouring element                                                                              |
-| `ARTISTS`                            | `eventType` is `CONCERT` with an empty `lineup` [1]                                                                                                                        | A title the artist parser could not split                                                                                        |
-| `ARTISTS`                            | A `lineup` name that is not a performer — a series, a campaign, a format word (`Quiz`, `Karaoke`, `Open Mic`), a whole title, the venue [3]                                | `headlinersFromTitle` minted the billing as an act; the name belongs in `NON_ARTIST_NAMES`. #1110 is the worked example          |
-| `ARTISTS`                            | A `lineup` name equal to the event title, or the title equal to the name plus the subtitle, after lowercasing and stripping punctuation [3]                                | The whole billing minted as the act. Every series-as-artist case so far — #1110, #1135, SO36, Morphine Raum — had this signature |
-| `ARTISTS`                            | A headliner with exactly one event in the whole catalogue whose title is its name: `GET /api/events?artist=<slug>&from=2020-01-01&to=<today + 1 year>` returns one row [3] | The name is the night, not the act. A touring act also has one gig here, so read it with the row above and the page, never alone |
-| `ARTISTS`                            | A `lineup` name that still carries a join — `+`, `&`, `w/`, `vs`, `feat.`, `presents`, `b2b` [3]                                                                           | One row where the page names two or more acts                                                                                    |
-| `ARTISTS`                            | A `lineup` name in ALL CAPS, or with `&amp;`, `Ã¤`, `â€™` or doubled spaces [3]                                                                                            | De-shouting is casing-only and `ACRONYMS` is curated, so a new stylised name gets through until it is added                      |
-| `PROMOTERS`                          | A promoter named after the venue, or a generic label (`Presents`, `Konzert`, `Live`) [3]                                                                                   | The promoter selector caught a heading                                                                                           |
-| `PROMOTERS`                          | A promoter whose page (`/promoters/<slug>`) names it differently from the venue's credit, or whose website link does not open [3]                                          | A pin in `PromoterNormalizer` or a row in `docs/promoters/REVIEWED.tsv` went stale; open one promoter page per sample            |
-| `EVENT_TYPE`                         | `OTHER` with a keyword title (`Quiz`, `Karaoke`, `Lesung`, `Kino`, `Party`), or a `READING` / `SCREENING` that reads as a gig [4]                                          | The venue's parser runs no title classifier, or a keyword matched inside a name                                                  |
-| `GENRE`                              | No `genre` and no `genreTags` on a `CONCERT` [1]                                                                                                                           | A `GENRE` row, or `GenreNormalizer` dropped every token                                                                          |
-| `TICKET_URL`                         | No `ticketUrl`, and `free` false [1]                                                                                                                                       | A `TICKET_URL` row, or the ticket link moved                                                                                     |
-| `IMAGE`                              | `imageUrl` null and `imageWithheld` false [1]                                                                                                                              | An `IMAGE` row, or the image selector drifted                                                                                    |
-| `DESCRIPTION`                        | `description` that reads as boilerplate — cookie, newsletter, Impressum [1]                                                                                                | The description selector drifted to the page chrome                                                                              |
-| `PER_EVENT_PAGE`                     | `sourceUrl` is the programme page rather than a page per event; **no `sourceUrl` at all is always a defect** [6]                                                           | Declared for the listing-only venues; anywhere else the link selector broke                                                      |
-| `EVENT_DATE`                         | `eventDate` outside `[FROM, TO]`, or a venue whose dates the table declares derived [5]                                                                                    | An API defect, or a generated date that Step 4 must confirm against the page                                                     |
-| `CANCELLATION`                       | `status` is `CANCELLED`, `POSTPONED`, or `RELOCATED` — an origin row, not a concert here (#1551) [5]                                                                       | Not a defect — list them, because Step 4 confirms the page still says so                                                         |
-| `SOLD_OUT`                           | `soldOut` true at a venue with a `SOLD_OUT` row [5]                                                                                                                        | A flag no parser sets was set                                                                                                    |
-| `PAGINATION`                         | A venue with rows today and none tomorrow, when its programme runs past [1]                                                                                                | First page only — confirm against the programme page in Step 4                                                                   |
-| —                                    | Title empty, a placeholder (`TBA`, `TBC`, `-`), the venue's own name, or ALL CAPS while it is a billed act's name (the import title-cases those, #4425) [1]                | A listing scraped as an event, or a title taken from the wrong element                                                           |
-| —                                    | Two rows at one venue with one date and near-identical titles [2]; a `RELOCATED` row is skipped — it is the show's trace at the house it left                              | Cross-source duplicates, or a listing and its detail page both imported                                                          |
-| —                                    | Every row of one venue sharing one `startTime` [5]                                                                                                                         | The parser collapsed to a default                                                                                                |
-| —                                    | A default-listing row dated before today that is over: `endDate` past, or today with `endTime` behind the Berlin clock, or no end and outside the #299 grace               | The site says _Running since_ about a night that is over: the BFF window or `isPastEvent`, not a scraper                         |
+| Aspect                               | Check                                                                                                                                                                                                                           | What it usually means                                                                                                            |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `START_TIME` / `DOORS_TIME`          | No `startTime` **and** no `doorsTime` [5]                                                                                                                                                                                       | The page publishes a time the parser did not read                                                                                |
+| `DOORS_TIME`                         | `doorsTime` later than `startTime` [5]                                                                                                                                                                                          | The two fields swapped, or a time parsed from the wrong label                                                                    |
+| `PRICE`                              | No price, `free` false, no `priceNote` [1]                                                                                                                                                                                      | A price the page shows in prose, or in an image                                                                                  |
+| `PRICE_NOTE`                         | A `priceNote` holding an amount (`12 €`, `AK 15`) and no `pricePresale` or `priceBoxOffice` [5]                                                                                                                                 | The note caught what the price fields should                                                                                     |
+| `PRICE_PRESALE` / `PRICE_BOX_OFFICE` | `pricePresale` higher than `priceBoxOffice`, or one of the two present where the page shows both [5]                                                                                                                            | The two labels swapped, or one price read into the wrong column                                                                  |
+| `SUBTITLE`                           | `subtitle` equal to the title, or holding a date, a time, a price or a line-up [1]                                                                                                                                              | The subtitle selector caught a neighbouring element                                                                              |
+| `ARTISTS`                            | `eventType` is `CONCERT` with an empty `lineup` [1]                                                                                                                                                                             | A title the artist parser could not split                                                                                        |
+| `ARTISTS`                            | A `PARTY`, `COMEDY`, `SHOW` or `CONCERT` with an empty `lineup` whose subtitle or description has an act shape: `DJ`, `LIVE`, `Line up` / `Lineup`, `w/`, `feat.`, or a clock before a capitalised name (`20.30 Avishag …`) [1] | The acts are in the text or on the flyer, and the parser read only the title. The flyer step below says which                    |
+| `ARTISTS`                            | A `lineup` name that is not a performer — a series, a campaign, a format word (`Quiz`, `Karaoke`, `Open Mic`), a whole title, the venue [3]                                                                                     | `headlinersFromTitle` minted the billing as an act; the name belongs in `NON_ARTIST_NAMES`. #1110 is the worked example          |
+| `ARTISTS`                            | A `lineup` name equal to the event title, or the title equal to the name plus the subtitle, after lowercasing and stripping punctuation [3]                                                                                     | The whole billing minted as the act. Every series-as-artist case so far — #1110, #1135, SO36, Morphine Raum — had this signature |
+| `ARTISTS`                            | A headliner with exactly one event in the whole catalogue whose title is its name: `GET /api/events?artist=<slug>&from=2020-01-01&to=<today + 1 year>` returns one row [3]                                                      | The name is the night, not the act. A touring act also has one gig here, so read it with the row above and the page, never alone |
+| `ARTISTS`                            | A `lineup` name that still carries a join — `+`, `&`, `w/`, `vs`, `feat.`, `presents`, `b2b` [3]                                                                                                                                | One row where the page names two or more acts                                                                                    |
+| `ARTISTS`                            | A `lineup` name in ALL CAPS, or with `&amp;`, `Ã¤`, `â€™` or doubled spaces [3]                                                                                                                                                 | De-shouting is casing-only and `ACRONYMS` is curated, so a new stylised name gets through until it is added                      |
+| `PROMOTERS`                          | A promoter named after the venue, or a generic label (`Presents`, `Konzert`, `Live`) [3]                                                                                                                                        | The promoter selector caught a heading                                                                                           |
+| `PROMOTERS`                          | A promoter whose page (`/promoters/<slug>`) names it differently from the venue's credit, or whose website link does not open [3]                                                                                               | A pin in `PromoterNormalizer` or a row in `docs/promoters/REVIEWED.tsv` went stale; open one promoter page per sample            |
+| `EVENT_TYPE`                         | `OTHER` with a keyword title (`Quiz`, `Karaoke`, `Lesung`, `Kino`, `Party`), or a `READING` / `SCREENING` that reads as a gig [4]                                                                                               | The venue's parser runs no title classifier, or a keyword matched inside a name                                                  |
+| `EVENT_TYPE`                         | A `PARTY` whose text says `Konzert`, `concert`, `live band` or `Tour`, or a `COMEDY` whose title starts `LIVE:` [4]                                                                                                             | The venue's category or the classifier chose the night, not the act on stage                                                     |
+| `GENRE`                              | No `genre` and no `genreTags` on a `CONCERT` [1]                                                                                                                                                                                | A `GENRE` row, or `GenreNormalizer` dropped every token                                                                          |
+| `TICKET_URL`                         | No `ticketUrl`, and `free` false [1]                                                                                                                                                                                            | A `TICKET_URL` row, or the ticket link moved                                                                                     |
+| `IMAGE`                              | `imageUrl` null and `imageWithheld` false [1]                                                                                                                                                                                   | An `IMAGE` row, or the image selector drifted                                                                                    |
+| `DESCRIPTION`                        | `description` that reads as boilerplate — cookie, newsletter, Impressum [1]                                                                                                                                                     | The description selector drifted to the page chrome                                                                              |
+| `DESCRIPTION`                        | A `description` over 600 characters with no blank line [1]. Step 4 confirms it against the source page when the row is in the sample                                                                                            | The parser joined the page's paragraphs, or read the text from an element that has no breaks                                     |
+| `DESCRIPTION`                        | A date run into a time (`31.12.202621:00`), or `&amp;`, `Ã¤`, `â€™` in the title, subtitle or description [1]                                                                                                                   | Two elements joined with no separator, an entity decoded twice or never, or a page read in the wrong charset                     |
+| `DESCRIPTION`                        | A `descriptionLanguage` that differs from the language most of the text is in [1]                                                                                                                                               | The language detector read a short German or English opening, or the venue mixes the two                                         |
+| `PER_EVENT_PAGE`                     | `sourceUrl` is the programme page rather than a page per event; **no `sourceUrl` at all is always a defect** [6]                                                                                                                | Declared for the listing-only venues; anywhere else the link selector broke                                                      |
+| `EVENT_DATE`                         | `eventDate` outside `[FROM, TO]`, or a venue whose dates the table declares derived [5]                                                                                                                                         | An API defect, or a generated date that Step 4 must confirm against the page                                                     |
+| `CANCELLATION`                       | `status` is `CANCELLED`, `POSTPONED`, or `RELOCATED` — an origin row, not a concert here (#1551) [5]                                                                                                                            | Not a defect — list them, because Step 4 confirms the page still says so                                                         |
+| `SOLD_OUT`                           | `soldOut` true at a venue with a `SOLD_OUT` row [5]                                                                                                                                                                             | A flag no parser sets was set                                                                                                    |
+| `PAGINATION`                         | A venue with rows today and none tomorrow, when its programme runs past [1]                                                                                                                                                     | First page only — confirm against the programme page in Step 4                                                                   |
+| —                                    | Title empty, a placeholder (`TBA`, `TBC`, `-`), the venue's own name, or ALL CAPS while it is a billed act's name (the import title-cases those, #4425) [1]                                                                     | A listing scraped as an event, or a title taken from the wrong element                                                           |
+| —                                    | Two rows at one venue with one date and near-identical titles [2]; a `RELOCATED` row is skipped — it is the show's trace at the house it left                                                                                   | Cross-source duplicates, or a listing and its detail page both imported                                                          |
+| —                                    | Every row of one venue sharing one `startTime` [5]                                                                                                                                                                              | The parser collapsed to a default                                                                                                |
+| —                                    | A default-listing row dated before today that is over: `endDate` past, or today with `endTime` behind the Berlin clock, or no end and outside the #299 grace                                                                    | The site says _Running since_ about a night that is over: the BFF window or `isPastEvent`, not a scraper                         |
+
+**Every check runs on both windows**: the date window and the new-import rows of `temp/pc-new-unseen.json`. The five text checks above read
+`description`, `subtitle` and `lineup`, which only `GET /api/events/{slug}` returns, so they run on the detail rows of each window, one JSON array per window.
+These filters were tested against production on 2026-12-13. The language check is a word count, so read every hit before you report it:
+
+```sh
+cat > temp/pc-text.jq <<'EOF'
+def text: [.title, .subtitle, .description] | map(. // "") | join("\n");
+def act_shape: test("\\b(DJ|LIVE)\\b") or test("\\bline ?up\\b|\\bw/|\\bfeat\\."; "i")
+  or test("\\b[0-2]?\\d[.:][0-5]\\d\\s+(?!(Doors|Einlass|Beginn|Start|Ende|End|Uhr)\\b)\\p{Lu}\\p{Ll}");
+def words($re): [scan($re; "i")] | length;
+{
+  artists: [.[] | select((.eventType | IN("PARTY", "COMEDY", "SHOW", "CONCERT")) and ((.lineup // []) | length) == 0
+                         and ([.subtitle, .description] | map(. // "") | join("\n") | act_shape))],
+  event_type: [.[] | select((.eventType == "PARTY" and (text | test("\\bkonzert|\\bconcert|\\blive band|\\btour\\b"; "i")))
+                            or (.eventType == "COMEDY" and (.title | test("^LIVE:"))))],
+  no_breaks: [.[] | select((.description // "" | length) > 600 and (.description | test("\\n[ \\t]*\\n") | not))],
+  mangled: [.[] | select(text | test("\\d{4}\\d{1,2}:\\d{2}|&amp;|Ã¤|â€™"))],
+  language: [.[] | select(.description != null and .descriptionLanguage != null)
+                 | (.description | words("\\b(der|die|das|und|ist|nicht|mit|für|auf|wir|eine?|sich|auch)\\b")) as $de
+                 | (.description | words("\\b(the|and|is|with|for|of|to|we|this|you|are|our)\\b")) as $en
+                 | select($de + $en >= 10 and ((.descriptionLanguage == "de" and $en > 2 * $de)
+                                               or (.descriptionLanguage == "en" and $de > 2 * $en)))]
+} | map_values(map({id, slug, venue: .venue.name}))
+EOF
+jq -f temp/pc-text.jq temp/pc-new-details.json    # and once more on the date window's detail rows
+```
+
+`\bkonzert` starts at a word, so _Wunschkonzert_ is no hit. A clock before `Doors` or `Einlass` is a door time, not an act.
+
+### Read the flyer of a flagged new import
+
+For a new-import row with an `ARTISTS` or `EVENT_TYPE` hit, read its `imageUrl` as an image, and say what the flyer names: the acts, the running order, the
+kind of night. The image is on our own storage (`/api/images/…`), so it costs the venue nothing and does not count against `--sample`. **At most 20 images a
+run**, the newest rows first.
+
+```sh
+curl -fsS -o "temp/flyer-<id>.jpg" "$ORIGIN<imageUrl>"     # then Read the file
+```
+
+A row with `imageUrl` null has no flyer to read. Say so in the finding.
 
 Referential integrity (audit category 6) is invisible from the API. A row wrong in a way the table does not name is still a finding — show it.
 
@@ -258,9 +338,17 @@ Site version `<version>` (`<commitShort>`), checked <timestamp UTC>.
 
 ## Shape
 
-| Rows | Venues with rows | Venues with none | Source pages fetched | MATCH | DIFFERS | NOT COMPARABLE | SOURCE GONE |
+| Rows | New imports | Venues with rows | Venues with none | Source pages fetched | MATCH | DIFFERS | NOT COMPARABLE | SOURCE GONE |
 
 Venues with no rows in the window: <list, with whether that is usual for the weekday>.
+
+## New imports
+
+Newest id checked: `<id>`
+Oldest id checked: `<id>`
+
+<Rows read, rows left out as checked by the previous report (and how LAST_ID was found, or why it was not), rows flagged, flyers read.>
+<Then each finding in the 🔴 / 🟠 / 🟢 shape below, with what the flyer names when it was read.>
 
 ## 🔴 Wrong on the site
 <Per finding: event title, site URL, source URL, what the site says, what the page says (quoted), KNOWN/NEW with the issue or limitation row.>

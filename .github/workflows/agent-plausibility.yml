@@ -1,7 +1,8 @@
-# Claude driven by /plausibility-check: reads the public site's API for the next days, checks each
-# row, compares a sample against the venues' pages, writes a report. Opens, files and edits nothing,
-# which is the safety argument and why there is no `dry_run` — every run is one. A second job comments
-# the report on a monthly issue so it is read (#1499). ci-cd.instructions.md has the shared shape.
+# Claude driven by /plausibility-check: reads the public site's API for the next days and the newest
+# imports, checks each row, compares a sample against the venues' pages, writes a report. Opens, files
+# and edits nothing, which is the safety argument and why there is no `dry_run` — every run is one.
+# A second job comments the report on a monthly issue so it is read (#1499). ci-cd.instructions.md
+# has the shared shape.
 #
 # **It scrapes venue websites from a runner**: the prompt carries ADR-007's politeness rules, and
 # `sample` is the ceiling on the venues' side. **`SITE_URL` is site-probe.yml's variable with the
@@ -57,8 +58,8 @@ jobs:
     # The fetches are rationed and throttled, so the wall clock is the comparison. `--max-turns` is the
     # cost ceiling, set from what finished runs cost: three in a row took 62, 74 and 64 turns, and a
     # cap of 100 then stopped one twelve minutes in, before it could post (#1748). The timeout is the
-    # bound that should bite first.
-    timeout-minutes: 45
+    # bound that should bite first. The second window of up to 200 new imports raised both (#6452).
+    timeout-minutes: 60
     env:
       SITE_URL: ${{ inputs.site || vars.SITE_URL || 'https://event-junkie.de' }}
 
@@ -79,7 +80,7 @@ jobs:
           prompt: /plausibility-check --days ${{ inputs.days || '2' }} --sample ${{ inputs.sample || '20' }} --unattended
           claude_args: |
             --model ${{ inputs.model || 'claude-opus-5' }}
-            --max-turns 160
+            --max-turns 220
             --tools "Bash,Read,Glob,Grep,Write,TodoWrite"
             --allowedTools "Bash,Read,Glob,Grep,Write,TodoWrite"
 
