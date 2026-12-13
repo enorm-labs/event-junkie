@@ -101,7 +101,9 @@ class BuergerhausNeuenhagenEventPageScraperTest {
             "Frauentag-Spezial mit den MEDLZ: A cappella mit Power und Nostalgie!|MEDLZ",
             "Die große Schlager Hitparade präsentiert von Maximilian Arland|Maximilian Arland",
             "Die Hommage an UDO JÜRGENS - \"Das Konzert mit ALEX PARKER\"|ALEX PARKER",
-            "Patricia Kelly – „Blessed Christmas“ – Songs & Stories|Patricia Kelly"
+            "Patricia Kelly – „Blessed Christmas“ – Songs & Stories|Patricia Kelly",
+            "Die Udo Lindenberg Tribute Show - Panik Power Band|Panik Power Band",
+            "We Salute You - World's biggest Tribute to AC/DC|We Salute You"
         ]
     )
     fun `a concert bills the act before the tour name, or the band named last`(

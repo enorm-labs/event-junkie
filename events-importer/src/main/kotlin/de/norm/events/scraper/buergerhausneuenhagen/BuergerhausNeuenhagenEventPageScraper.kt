@@ -49,7 +49,8 @@ class BuergerhausNeuenhagenEventPageScraper {
 
     /**
      * A concert bills `ACT - tour name` or `ACT: programme`, so the act is cut off at the first dash or colon. A tribute
-     * names its band last (`FOREVER QUEEN - performed by Queen Alive`), and a night of the house itself bills nobody.
+     * names its band last (`FOREVER QUEEN - performed by Queen Alive`, `Die Udo Lindenberg Tribute Show - Panik Power Band`),
+     * and a night of the house itself bills nobody.
      */
     private fun artistsOf(
         event: ScrapedEvent,
@@ -63,9 +64,10 @@ class BuergerhausNeuenhagenEventPageScraper {
                 ?.get(1)
                 ?.trim()
         val parts = (named ?: event.title.replace(CONCERT_SUFFIX, "")).split(ACT_SEPARATOR, limit = 2)
-        val act = parts[0].trim()
+        val band = parts.getOrNull(1)?.trim()?.takeIf { TRIBUTE_HEAD.containsMatchIn(parts[0]) }
+        val act = band ?: parts[0].trim()
         if (HOUSE.containsMatchIn(act)) return emptyList()
-        return buildArtistsForEventType(act, parts.getOrNull(1)?.trim(), event.eventType, description)
+        return buildArtistsForEventType(act, if (band == null) parts.getOrNull(1)?.trim() else null, event.eventType, description)
     }
 
     private fun ticketUrlOf(content: Element): String? =
@@ -104,6 +106,9 @@ class BuergerhausNeuenhagenEventPageScraper {
         /** A Kasper show bills itself `für Groß und Klein`, which names no age; the puppet theatre plays for children. */
         val PUPPET_SHOW = Regex("""\bPuppentheater\b""", RegexOption.IGNORE_CASE)
         val KITA = Regex("""\bKita-\s+und\s+Vorschulkinder\b|\bKitakinder\b""", RegexOption.IGNORE_CASE)
+
+        /** A head that names the show, not the band: `Die Udo Lindenberg Tribute Show` (event 17999). */
+        val TRIBUTE_HEAD = Regex("""\bTribute\b""", RegexOption.IGNORE_CASE)
         val CONCERT_SUFFIX = Regex("""\s+[-–]\s+Konzert$""", RegexOption.IGNORE_CASE)
         val ACT_SEPARATOR = Regex("""\s+[-–]\s+|:\s+""")
         val NAMED_ACT = Regex("""(?:performed by|präsentiert von|Konzert mit|Spezial mit(?: den| der| dem)?)\s+([^"“”„]+)""", RegexOption.IGNORE_CASE)
