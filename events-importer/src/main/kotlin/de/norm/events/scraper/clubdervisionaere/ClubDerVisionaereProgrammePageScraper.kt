@@ -9,6 +9,7 @@ import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.SlotPart
 import de.norm.events.scraper.b2bParts
+import de.norm.events.scraper.blankToNull
 import de.norm.events.scraper.cleanEventTitle
 import de.norm.events.scraper.clubdervisionaere.ClubDerVisionaereProgrammePageScraper.Companion.FLOOR_LABEL_PATTERN
 import de.norm.events.scraper.firstUnpaired
@@ -21,7 +22,6 @@ import de.norm.events.scraper.parseTime
 import de.norm.events.scraper.splitSegmentOnConjunctions
 import de.norm.events.scraper.stripArtistSuffix
 import de.norm.events.scraper.stripLineupBracket
-import de.norm.events.scraper.textAt
 import de.norm.events.slug.SlugGenerator
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.jsoup.nodes.Document
@@ -36,12 +36,12 @@ import java.time.MonthDay
  * Pure HTML parser for the Club der Visionäre programme page, shared by all three rooms it
  * lists (see [ClubDerVisionaereRoom]).
  *
- * One chronological run of `div#programmC > div[id^=post-]` blocks, each with a `div.headerTxt`
- * date cell, a `p.headerTxt.<room>` title whose colour class names the room, and a flat
- * sequence of `<p>` lineup lines. [scrape] walks **every** block — the date carry-forward spans
+ * One chronological run of `div[id^=post-]` blocks in `div#programmC`, each with a
+ * `div.headerTxt` date cell, a `p.headerTxt.<room>` title whose colour class names the room, and
+ * a sequence of `<p>` lineup lines. [scrape] walks **every** block — the date carry-forward spans
  * rooms — but returns only the requested room's.
  *
- * Three quirks:
+ * Four quirks:
  *
  * 1. **Year-less dates.** The cell reads `Fr. 31.7.`, sometimes without the dot after the
  * weekday; the German weekday disambiguates the year via [inferYearForWeekday].
@@ -53,6 +53,8 @@ import java.time.MonthDay
  * `DJ Sets:`). A trailing `LIVE` marker or `from HH:mm` set time may ride on the act line; the
  * set time is that act's set start (#2002), with no end. The night's start is not printed here —
  * the homepage prints it, and the importer joins it on (see [ClubDerVisionaereHomePageScraper]).
+ * 4. **Lineups pasted from Resident Advisor** sit in `<div>`/`<span>` wrappers below the content
+ * box (#6439). A block owns every match inside it that no nested block owns, and is found at any depth, once per post id.
  *
  * Parenthesised names stay whole — `Los Refrescos (Dandy Jack & Argenis Brito)` is one act
  * billed with its members, `Naima (2)` a Resident Advisor disambiguator.
@@ -78,7 +80,7 @@ class ClubDerVisionaereProgrammePageScraper(
         sourceUrl: String,
         room: ClubDerVisionaereRoom
     ): List<ScrapedEvent> {
-        val blocks = document.select(EVENT_BLOCK_SELECTOR)
+        val blocks = document.select(EVENT_BLOCK_SELECTOR).distinctBy { it.id() }
         logger.info { "Found ${blocks.size} programme block(s) on the Club der Visionäre page" }
 
         val events =
@@ -106,7 +108,7 @@ class ClubDerVisionaereProgrammePageScraper(
 
     /** The room from the title's colour class; null when the title is missing or unknown. */
     private fun roomOf(block: Element): ClubDerVisionaereRoom? {
-        val title = block.selectFirst(TITLE_SELECTOR) ?: return null
+        val title = block.ownMatches(TITLE_SELECTOR).firstOrNull() ?: return null
         return ClubDerVisionaereRoom.entries.firstOrNull { title.hasClass(it.titleClass) }
     }
 
@@ -117,7 +119,7 @@ class ClubDerVisionaereProgrammePageScraper(
         room: ClubDerVisionaereRoom
     ): ScrapedEvent? {
         val cleanedTitle =
-            block.textAt(TITLE_SELECTOR)?.let(::cleanEventTitle) ?: run {
+            block.ownText(TITLE_SELECTOR)?.let(::cleanEventTitle) ?: run {
                 logger.warn { "Club der Visionäre block ${block.id()} has no title, skipping" }
                 return null
             }
@@ -160,7 +162,7 @@ class ClubDerVisionaereProgrammePageScraper(
      */
     private fun earliestSlotTime(block: Element): LocalTime? =
         block
-            .select(LINEUP_LINE_SELECTOR)
+            .ownMatches(LINEUP_LINE_SELECTOR)
             .mapNotNull { SET_TIME_TAIL_PATTERN.find(it.text().replace(NON_BREAKING_SPACE, ' ').trim())?.groupValues?.get(1) }
             .mapNotNull(::parseTime)
             .minOrNull()
@@ -170,7 +172,7 @@ class ClubDerVisionaereProgrammePageScraper(
      * (the shared-date case) or an unparseable one.
      */
     private fun parseDate(block: Element): LocalDate? {
-        val dateText = block.textAt(DATE_SELECTOR) ?: return null
+        val dateText = block.ownText(DATE_SELECTOR) ?: return null
         val match = DATE_PATTERN.find(dateText) ?: return null
         val (weekdayText, day, month) = match.destructured
         val monthDay =
@@ -201,7 +203,7 @@ class ClubDerVisionaereProgrammePageScraper(
         var sectionIsLive = false
         val artists = mutableListOf<ScrapedArtist>()
 
-        for (paragraph in block.select(LINEUP_LINE_SELECTOR)) {
+        for (paragraph in block.ownMatches(LINEUP_LINE_SELECTOR)) {
             val line = paragraph.text().replace(NON_BREAKING_SPACE, ' ').trim()
             when {
                 line.isBlank() -> {
@@ -272,8 +274,8 @@ class ClubDerVisionaereProgrammePageScraper(
     private fun isUnannouncedAct(name: String): Boolean = isNonArtistName(name) || isNonArtistName(name.replaceFirst(MORE_PREFIX, ""))
 
     companion object {
-        /** Programme blocks: the WordPress post wrappers inside the programme column. */
-        private const val EVENT_BLOCK_SELECTOR = "div#programmC > div[id^=post-]"
+        /** Programme blocks at any depth of the programme column: pasted markup can nest one in another (quirk 4). */
+        private const val EVENT_BLOCK_SELECTOR = "div#programmC $BLOCK_SELECTOR"
 
         /** The block's date cell — a `headerTxt` div, as opposed to the title's `headerTxt` paragraph. */
         private const val DATE_SELECTOR = "div.headerTxt"
@@ -281,8 +283,8 @@ class ClubDerVisionaereProgrammePageScraper(
         /** The block's title paragraph; its colour class names the room. */
         private const val TITLE_SELECTOR = "p.headerTxt"
 
-        /** Lineup and section paragraphs: the content box's paragraphs other than the title. */
-        private const val LINEUP_LINE_SELECTOR = "div.programmCContentBox > p:not(.headerTxt)"
+        /** Lineup and section paragraphs: the content box's paragraphs other than the title, at any depth (quirk 4). */
+        private const val LINEUP_LINE_SELECTOR = "div.programmCContentBox p:not(.headerTxt)"
 
         /** Prefix on the block's `id` attribute (`post-41724`). */
         private const val POST_ID_PREFIX = "post-"
@@ -321,3 +323,12 @@ class ClubDerVisionaereProgrammePageScraper(
         private val MORE_PREFIX = Regex("""^more\s+""", RegexOption.IGNORE_CASE)
     }
 }
+
+/** A WordPress post wrapper, one programme block. */
+private const val BLOCK_SELECTOR = "div[id^=post-]"
+
+/** The elements inside this block that match [cssQuery] and belong to no block nested in it (quirk 4). */
+private fun Element.ownMatches(cssQuery: String): List<Element> = select(cssQuery).filter { it.closest(BLOCK_SELECTOR) === this }
+
+/** The text of this block's own first [cssQuery] match, `null` when it has none or it is blank. */
+private fun Element.ownText(cssQuery: String): String? = ownMatches(cssQuery).firstOrNull()?.text().blankToNull()
