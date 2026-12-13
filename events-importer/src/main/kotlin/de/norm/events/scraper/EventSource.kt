@@ -79,6 +79,9 @@ enum class EventSource {
     /** Brotfabrik Berlin – an 1890 bakery in Weißensee, an arts centre since 1990 with a cinema, a gallery and a stage for theatre and readings. */
     BROTFABRIK,
 
+    /** Bürgerhaus Neuenhagen – the municipality's house beside the station, a village inn of 1867 with a stage, for concerts, shows and comedy. */
+    BUERGERHAUS_NEUENHAGEN,
+
     /** Café Köpenick – an antifascist youth club on Seelenbinderstraße with punk and band nights, parties and a weekly open jam. */
     CAFE_KOEPENICK,
 

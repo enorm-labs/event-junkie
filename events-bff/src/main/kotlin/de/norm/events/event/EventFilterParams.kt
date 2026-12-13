@@ -24,7 +24,9 @@ data class EventFilterParams(
     )
     val venue: List<String>? = null,
     @field:Parameter(
-        description = "Pre-2001 Berlin district slug, or potsdam (e.g. kreuzberg). Repeatable: an event at a venue in any given district matches."
+        description =
+            "Pre-2001 Berlin district slug, or a zone-C town (e.g. kreuzberg, potsdam). " +
+                "Repeatable: an event at a venue in any given district matches."
     )
     val district: List<String>? = null,
     @field:Parameter(

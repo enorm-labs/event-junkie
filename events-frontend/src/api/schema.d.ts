@@ -1323,7 +1323,7 @@ export interface components {
              */
             address?: string | null;
             /**
-             * @description District as a canonical slug: one of the 23 pre-2001 Berlin Bezirke, or potsdam
+             * @description District as a canonical slug: one of the 23 pre-2001 Berlin Bezirke, or a zone-C town (neuenhagen, potsdam)
              * @example kreuzberg
              */
             district?: string | null;
@@ -1459,7 +1459,7 @@ export interface components {
              */
             address?: string | null;
             /**
-             * @description District as a canonical slug: one of the 23 pre-2001 Berlin Bezirke, or potsdam
+             * @description District as a canonical slug: one of the 23 pre-2001 Berlin Bezirke, or a zone-C town (neuenhagen, potsdam)
              * @example kreuzberg
              */
             district?: string | null;
@@ -1578,7 +1578,7 @@ export interface components {
              */
             address?: string | null;
             /**
-             * @description District as a canonical slug: one of the 23 pre-2001 Berlin Bezirke, or potsdam
+             * @description District as a canonical slug: one of the 23 pre-2001 Berlin Bezirke, or a zone-C town (neuenhagen, potsdam)
              * @example kreuzberg
              */
             district?: string | null;
@@ -3845,7 +3845,7 @@ export interface operations {
             query?: {
                 /** @description Search on the venue name: ignores case, accents and spaces, and forgives small typos. Omitted/blank returns all venues. */
                 q?: string;
-                /** @description District filter, one of the 23 pre-2001 Berlin districts or potsdam (e.g. kreuzberg). Repeatable: a venue in any given district matches. */
+                /** @description District filter, one of the 23 pre-2001 Berlin districts or a zone-C town (e.g. kreuzberg, potsdam). Repeatable: a venue in any given district matches. */
                 district?: string[];
                 /** @description Venue type slug (e.g. club). Repeatable: a venue of any given type matches. An unknown type matches nothing. */
                 type?: string[];
@@ -3914,7 +3914,7 @@ export interface operations {
             query?: {
                 /** @description Search on the venue name: ignores case, accents and spaces, and forgives small typos. Omitted/blank returns all venues. */
                 q?: string;
-                /** @description District filter, one of the 23 pre-2001 Berlin districts or potsdam (e.g. kreuzberg). Repeatable: a venue in any given district matches. */
+                /** @description District filter, one of the 23 pre-2001 Berlin districts or a zone-C town (e.g. kreuzberg, potsdam). Repeatable: a venue in any given district matches. */
                 district?: string[];
                 /** @description Venue type slug (e.g. club). Repeatable: a venue of any given type matches. An unknown type matches nothing. */
                 type?: string[];
@@ -4376,7 +4376,7 @@ export interface operations {
                 eventType?: string[];
                 /** @description Venue slug filter. Repeatable: an event at any given venue matches. An unknown slug matches nothing. */
                 venue?: string[];
-                /** @description Pre-2001 Berlin district slug, or potsdam (e.g. kreuzberg). Repeatable: an event at a venue in any given district matches. */
+                /** @description Pre-2001 Berlin district slug, or a zone-C town (e.g. kreuzberg, potsdam). Repeatable: an event at a venue in any given district matches. */
                 district?: string[];
                 /** @description Venue type slug (e.g. club). Repeatable: an event at a venue of any given type matches. An unknown type matches nothing. */
                 venueType?: string[];
@@ -4551,7 +4551,7 @@ export interface operations {
                 eventType?: string[];
                 /** @description Venue slug filter. Repeatable: an event at any given venue matches. An unknown slug matches nothing. */
                 venue?: string[];
-                /** @description Pre-2001 Berlin district slug, or potsdam (e.g. kreuzberg). Repeatable: an event at a venue in any given district matches. */
+                /** @description Pre-2001 Berlin district slug, or a zone-C town (e.g. kreuzberg, potsdam). Repeatable: an event at a venue in any given district matches. */
                 district?: string[];
                 /** @description Venue type slug (e.g. club). Repeatable: an event at a venue of any given type matches. An unknown type matches nothing. */
                 venueType?: string[];
@@ -4689,7 +4689,7 @@ export interface operations {
                 eventType?: string[];
                 /** @description Venue slug filter. Repeatable: an event at any given venue matches. An unknown slug matches nothing. */
                 venue?: string[];
-                /** @description Pre-2001 Berlin district slug, or potsdam (e.g. kreuzberg). Repeatable: an event at a venue in any given district matches. */
+                /** @description Pre-2001 Berlin district slug, or a zone-C town (e.g. kreuzberg, potsdam). Repeatable: an event at a venue in any given district matches. */
                 district?: string[];
                 /** @description Venue type slug (e.g. club). Repeatable: an event at a venue of any given type matches. An unknown type matches nothing. */
                 venueType?: string[];
@@ -4748,7 +4748,7 @@ export interface operations {
                 eventType?: string[];
                 /** @description Venue slug filter. Repeatable: an event at any given venue matches. An unknown slug matches nothing. */
                 venue?: string[];
-                /** @description Pre-2001 Berlin district slug, or potsdam (e.g. kreuzberg). Repeatable: an event at a venue in any given district matches. */
+                /** @description Pre-2001 Berlin district slug, or a zone-C town (e.g. kreuzberg, potsdam). Repeatable: an event at a venue in any given district matches. */
                 district?: string[];
                 /** @description Venue type slug (e.g. club). Repeatable: an event at a venue of any given type matches. An unknown type matches nothing. */
                 venueType?: string[];
@@ -4813,7 +4813,7 @@ export interface operations {
                 eventType?: string[];
                 /** @description Venue slug filter. Repeatable: an event at any given venue matches. An unknown slug matches nothing. */
                 venue?: string[];
-                /** @description Pre-2001 Berlin district slug, or potsdam (e.g. kreuzberg). Repeatable: an event at a venue in any given district matches. */
+                /** @description Pre-2001 Berlin district slug, or a zone-C town (e.g. kreuzberg, potsdam). Repeatable: an event at a venue in any given district matches. */
                 district?: string[];
                 /** @description Venue type slug (e.g. club). Repeatable: an event at a venue of any given type matches. An unknown type matches nothing. */
                 venueType?: string[];

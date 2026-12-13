@@ -4,11 +4,12 @@ import com.fasterxml.jackson.annotation.JsonCreator
 import com.fasterxml.jackson.annotation.JsonValue
 
 /**
- * One of Berlin's 23 districts as they stood from 1986 to 2000, or [POTSDAM], which is the only thing
- * `venue.district` may hold.
+ * One of Berlin's 23 districts as they stood from 1986 to 2000, or a town in fare zone C ([NEUENHAGEN],
+ * [POTSDAM]), which is the only thing `venue.district` may hold.
  *
- * **Potsdam is one value, not its own districts** (#6460). The scope reaches the VBB Berlin ABC fare zone
- * (EVENT_SCOPE.md §1), and a town of one or two venues needs no finer level.
+ * **A town is one value, not its own districts** (#6460, #6468). The scope reaches the VBB Berlin ABC fare zone
+ * (EVENT_SCOPE.md §1), and a town of one or two venues needs no finer level. The value is the town's name in
+ * lowercase ASCII; the town's first importer adds it.
  *
  * **The 23 pre-2001 districts, not the 12 boroughs that replaced them** (#1307). The 2001 reform
  * merged Friedrichshain with Kreuzberg and Prenzlauer Berg into Pankow, and nobody in Berlin says
@@ -23,13 +24,13 @@ import com.fasterxml.jackson.annotation.JsonValue
  * Ortsteil: `moabit` is `tiergarten`, `gesundbrunnen` is `wedding`, `oberschoeneweide` is `koepenick`.
  *
  * **The wire form is the kebab-case name**, because that is what the database holds and what the
- * frontend sends. `V347` carries the matching CHECK constraint, so a hand-edited row cannot introduce
+ * frontend sends. `V348` carries the matching CHECK constraint, so a hand-edited row cannot introduce
  * another value either.
  *
  * **Here rather than in `events-core` beside `SourceLicence`, and that is not an oversight.** The
  * kebab-case wire form needs Jackson's `@JsonValue` to survive a round trip, and `events-core`
  * carries no Jackson. Only the importer writes a venue, so only the importer needs to parse one. The
- * BFF still filters on the raw column, which is why `V347` carries the constraint as well.
+ * BFF still filters on the raw column, which is why `V348` carries the constraint as well.
  */
 enum class District(
     @get:JsonValue val value: String
@@ -43,6 +44,7 @@ enum class District(
     LICHTENBERG("lichtenberg"),
     MARZAHN("marzahn"),
     MITTE("mitte"),
+    NEUENHAGEN("neuenhagen"),
     NEUKOELLN("neukoelln"),
     PANKOW("pankow"),
     POTSDAM("potsdam"),

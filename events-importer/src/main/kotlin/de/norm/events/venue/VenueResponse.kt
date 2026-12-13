@@ -34,7 +34,7 @@ data class VenueResponse(
     val postalCode: String?,
     // A String like the domain's; the document names the values, so the admin app's types do (#5750).
     @Schema(
-        description = "District as a canonical slug: one of the 23 pre-2001 Berlin Bezirke, or potsdam",
+        description = "District as a canonical slug: one of the 23 pre-2001 Berlin Bezirke, or a zone-C town (neuenhagen, potsdam)",
         implementation = District::class,
         nullable = true,
         example = "kreuzberg"
