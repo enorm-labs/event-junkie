@@ -1,0 +1,30 @@
+{
+    "venue": {
+        "name": "Kabarett Obelisk",
+        "address": "Charlottenstraße 31",
+        "city": "Potsdam",
+        "postalCode": "14467",
+        "district": "potsdam",
+        "latitude": 52.399353,
+        "longitude": 13.055475,
+        "websiteUrl": "https://www.kabarett-potsdam.de/",
+        "instagramUrl": "https://www.instagram.com/kabarett_obelisk/",
+        "facebookUrl": "https://www.facebook.com/PotsdamerKabarettObelisk/",
+        "description": "Potsdam's political cabaret, named after the obelisk at the gates of Sanssouci where it began in 1978 and since 1997 in a baroque house on the Charlottenstraße, with its own ensemble, guest cabaret and a monthly comedy night.",
+        "descriptionLanguage": "en",
+        "descriptionAlt": "Das politische Kabarett Potsdams, benannt nach dem Obelisken vor den Toren von Sanssouci, wo es 1978 begann, und seit 1997 in einem barocken Haus in der Charlottenstraße: mit eigenem Ensemble, Gastkabarett und einem monatlichen Comedy-Abend.",
+        "descriptionAltLanguage": "de",
+        "venueTypes": ["theatre"],
+        "reviewedAt": "2026-12-13T21:30:00Z"
+    },
+    "sources": [
+        {
+            "name": "Kabarett Obelisk",
+            "url": "https://www.reservix.de/potsdam/venue/kabarett-obelisk-potsdam/v16677",
+            "sourceType": "KABARETT_OBELISK",
+            "enabled": true,
+            "importIntervalMinutes": 1440,
+            "maxRetries": 3
+        }
+    ]
+}

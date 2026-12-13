@@ -1,0 +1,86 @@
+package de.norm.events.scraper.kabarettobelisk
+
+import de.norm.events.event.ArtistRole
+import de.norm.events.event.EventType
+import de.norm.events.scraper.fixtureDocument
+import io.kotest.matchers.collections.shouldBeEmpty
+import io.kotest.matchers.collections.shouldHaveSize
+import io.kotest.matchers.nulls.shouldBeNull
+import io.kotest.matchers.shouldBe
+import org.junit.jupiter.api.Test
+import java.time.LocalDate
+import java.time.LocalTime
+
+class KabarettObeliskOverviewPageScraperTest {
+    private val baseUrl = "https://www.reservix.de/potsdam/venue/kabarett-obelisk-potsdam/v16677"
+    private val events = listOf("1", "2", "5").flatMap { page(it) }
+
+    private fun page(number: String) =
+        KabarettObeliskOverviewPageScraper().scrape(fixtureDocument("kabarettobelisk/kabarettobelisk-venue-$number.html", baseUrl))
+
+    private fun bySourceId(id: String) = events.single { it.sourceId == "kabarett_obelisk:$id" }
+
+    @Test
+    fun `reads every card of a page`() {
+        page("1") shouldHaveSize 8
+        page("2") shouldHaveSize 8
+        page("5") shouldHaveSize 8
+        events.map { it.sourceId }.toSet() shouldHaveSize 24
+    }
+
+    @Test
+    fun `parses a card in full`() {
+        val event = bySourceId("2610536")
+        event.title shouldBe "Wir schenken uns nichts"
+        event.subtitle.shouldBeNull()
+        event.eventType shouldBe EventType.COMEDY.name
+        event.eventDate shouldBe LocalDate.of(2026, 12, 15)
+        event.startTime shouldBe LocalTime.of(19, 30)
+        event.imageUrl shouldBe "https://cdn.reservix.com/core/img/event/detailEvent_2610537.jpg"
+        event.ticketUrl shouldBe event.sourceUrl
+        event.artists.map { it.name } shouldBe listOf("Michael Ranz", "Edgar May")
+        event.artists.map { it.role }.toSet() shouldBe setOf(ArtistRole.HEADLINER)
+    }
+
+    @Test
+    fun `takes the performers from the subtitle when the card has one`() {
+        val event = bySourceId("2610438")
+        event.title shouldBe "Das Dschungelcamp in Sanssouci"
+        event.artists.map { it.name } shouldBe listOf("Bella Liere", "Andreas Zieger", "Lutz Andres")
+    }
+
+    @Test
+    fun `keeps a three-part title whole and bills the last part`() {
+        val event = bySourceId("2610507")
+        event.title shouldBe "KI sucht WG - sex 1/2 Wochen mietfrei"
+        event.artists.map { it.name } shouldBe listOf("Bella Liere", "Andreas Zieger")
+    }
+
+    @Test
+    fun `drops the quotes around a title`() {
+        bySourceId("2575046").title shouldBe "Die Jahrespresseschau"
+    }
+
+    @Test
+    fun `a title with no hyphen bills nobody`() {
+        val event = bySourceId("2608152")
+        event.title shouldBe "Die Comedy-Wundertüte am Dienstag"
+        event.artists.shouldBeEmpty()
+    }
+
+    @Test
+    fun `a premiere is the subtitle, not a performer`() {
+        val event = bySourceId("2648082")
+        event.title shouldBe "Das ist ja wohl das Letzte!"
+        event.subtitle shouldBe "Premiere"
+        event.artists.map { it.name } shouldBe listOf("Michael Ranz", "Edgar May")
+        bySourceId("2648067").subtitle shouldBe "1. Voraufführung"
+    }
+
+    @Test
+    fun `a format before the performer is no part of the name`() {
+        val event = bySourceId("2636181")
+        event.subtitle shouldBe "BUCHPREMIERE"
+        event.artists.map { it.name } shouldBe listOf("Tatjana Meissner")
+    }
+}

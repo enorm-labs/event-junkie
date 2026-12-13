@@ -22,9 +22,9 @@ repairing live in the [issue tracker](https://github.com/enorm-labs/event-junkie
 
 | Status                              | Meaning                                                                              | Count |
 | ----------------------------------- | ------------------------------------------------------------------------------------ | ----: |
-| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   208 |
+| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   209 |
 | 🔨 [Ready](#-ready-to-implement)    | Website analyzed, listings are scrapable — these are the next importers to build     |    18 |
-| ⛔ [Blocked](#-blocked--deferred)   | Website analyzed, but no usable listings (no programme page, JS-only, or too sparse) |   149 |
+| ⛔ [Blocked](#-blocked--deferred)   | Website analyzed, but no usable listings (no programme page, JS-only, or too sparse) |   148 |
 | 📣 [Promoters](#-promoters)         | Cross-venue listings; enrich the venues' own events, never add events (ADR-043)      |    13 |
 | ❓ [Unanalyzed](#-not-analyzed-yet) | URL recorded, but the website still needs a first look                               |     5 |
 
@@ -122,6 +122,7 @@ schema change.
 | Jugendclub Café Köpenick         | https://hdjk.de/veranstaltungen-events/                                  | Club         | kalender.digital iCal feed; programme by title                          |
 | Junction Bar                     | https://www.junction-bar.de/                                             | Bar          | Static monthly pages; show times vary by weekday                        |
 | Kabarett-Theater DISTEL          | https://distel-berlin.de/spielplan/kalender/                             | Theater      | Contao month calendar; ~7 MB pages of inline SVG                        |
+| Kabarett Obelisk                 | https://www.reservix.de/potsdam/venue/kabarett-obelisk-potsdam/v16677    | Comedy Club  | Reservix venue page, paged; robots bars the shop's list; Potsdam        |
 | Kallasch&                        | https://kallasch.berlin/programm/                                        | Bar          | MEC iCal feed; RRULE/RDATE series expanded                              |
 | Kantine am Berghain              | https://www.berghain.berlin/de/program/kantine-am-berghain/              | Concert Hall | Shares BERGHAIN importer                                                |
 | KAOS Berlin                      | https://kaosberlin.de/veranstaltungen/                                   | Techno Club  | TEC REST API; title markers type concerts                               |
@@ -249,7 +250,7 @@ schema change.
 | Zosch                            | https://www.zosch-berlin.de/                                             | Bar          | Laravel start page; year from the body id                               |
 | Zur Klappe                       | https://zurklappe.org/events                                             | Techno Club  | Next.js flight payload; no genre or prices                              |
 
-208 importer classes cover 208 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
+209 importer classes cover 209 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
 `EventSource` entries, the sources against the rows above. The two numbers are equal by chance. Kantine am Berghain is the
 only source without a class of its own. It shares the Berghain importer, and its rows have their own `sourceId` prefix,
 `kantine_am_berghain:`. Ballhaus Berlin is the opposite case. Its class exists, but it has no source, because its
@@ -392,6 +393,7 @@ the upsert stores none.
 | Jugendclub Café Köpenick         | No              | —                                                    | —                  |                                                                                                                                    |
 | Junction Bar                     | No              | —                                                    | —                  |                                                                                                                                    |
 | Kabarett-Theater DISTEL          | No              | —                                                    | —                  |                                                                                                                                    |
+| Kabarett Obelisk                 | Yes             | `?_locale=en` on the Reservix pages                  | Not translated     | https://www.reservix.de/potsdam/venue/kabarett-obelisk-potsdam/v16677?_locale=en                                                   |
 | Kallasch&                        | No              | —                                                    | —                  |                                                                                                                                    |
 | Kantine am Berghain              | Yes             | `/en/` path, `hreflang`                              | Not on the listing | https://www.berghain.berlin/en/program/kantine-am-berghain/                                                                        |
 | KAOS Berlin                      | No              | —                                                    | —                  |                                                                                                                                    |
@@ -834,7 +836,6 @@ each is cheap to recognise before spending time on a candidate:
 | Göttin der Weisheit               | https://goettinderweisheit.com/                                  | Bar          | Shopify site with reservations only; events on Instagram                | Site change / manual entry |
 | Kollektiv Bar Kleinod             | —                                                                | Bar          | No own site; monthly programme on Instagram                             | Site change / manual entry |
 | Nikolaisaal Potsdam               | https://www.nikolaisaal.de/programm/gesamtprogramm.html          | Concert Hall | Mostly classical; robots `/*.html?` hides every later month             | Scope decision             |
-| Kabarett Obelisk                  | https://www.kabarett-potsdam.de/                                 | Comedy Club  | Wix; dates only in the Reservix shop; Club Charlotte is its 2nd stage   | Site change                |
 | Club Charlotte                    | https://www.kabarett-potsdam.de/clubcharlotte                    | Club         | Potsdam; Obelisk's 2nd stage; nights on Instagram, read by ADR-048      | Site change / manual entry |
 | Archiv Potsdam                    | https://archiv-potsdam.de/event-kalendar/                        | Club         | 3 events; robots blocks `/wp-json/`                                     | More events                |
 | Rechenzentrum Potsdam             | https://rz-potsdam.de/termine/                                   | Other        | 82 dates, nearly all courses and exhibitions                            | More events                |

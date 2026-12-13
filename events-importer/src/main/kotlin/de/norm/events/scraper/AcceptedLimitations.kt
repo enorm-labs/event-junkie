@@ -85,6 +85,7 @@ import de.norm.events.scraper.insel.INSEL_LIMITATIONS
 import de.norm.events.scraper.interkosmos.INTERKOSMOS_LIMITATIONS
 import de.norm.events.scraper.jonnyknuppel.JONNY_KNUPPEL_LIMITATIONS
 import de.norm.events.scraper.junctionbar.JUNCTION_BAR_LIMITATIONS
+import de.norm.events.scraper.kabarettobelisk.KABARETT_OBELISK_LIMITATIONS
 import de.norm.events.scraper.kallasch.KALLASCH_LIMITATIONS
 import de.norm.events.scraper.kaosberlin.KAOS_BERLIN_LIMITATIONS
 import de.norm.events.scraper.karakas.KARAKAS_LIMITATIONS
@@ -291,6 +292,7 @@ object AcceptedLimitations {
             INTERKOSMOS_LIMITATIONS,
             JONNY_KNUPPEL_LIMITATIONS,
             JUNCTION_BAR_LIMITATIONS,
+            KABARETT_OBELISK_LIMITATIONS,
             KALLASCH_LIMITATIONS,
             KAOS_BERLIN_LIMITATIONS,
             KARAKAS_LIMITATIONS,

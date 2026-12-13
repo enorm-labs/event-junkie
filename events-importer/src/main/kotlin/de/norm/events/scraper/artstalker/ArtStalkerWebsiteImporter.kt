@@ -6,7 +6,7 @@ import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.LimitedAspect
 import de.norm.events.scraper.VenueLimitations
-import de.norm.events.scraper.nextPageUrl
+import de.norm.events.scraper.nextReservixVenuePage
 import org.jsoup.nodes.Document
 import org.springframework.stereotype.Component
 
@@ -31,23 +31,10 @@ class ArtStalkerWebsiteImporter(
     ) {
     override val eventSource: EventSource = EventSource.ART_STALKER
 
-    /** The last page still links a next one, disabled, which serves the last page again. */
     override fun nextOverviewPage(
         document: Document,
         url: String
-    ): String? = document.nextPageUrl(".button-navigation-icon:not(.button--disabled)[href$=/${pageNumber(url) + 1}]")
-
-    private fun pageNumber(url: String): Int =
-        PAGE_NUMBER
-            .find(url)
-            ?.groupValues
-            ?.get(1)
-            ?.toInt() ?: 1
-
-    private companion object {
-        /** The page after the venue's number: `/berlin/venue/art-stalker/v41370/2`; the first page has none. */
-        val PAGE_NUMBER = Regex("""/v\d+/(\d+)$""")
-    }
+    ): String? = document.nextReservixVenuePage(url)
 }
 
 val ART_STALKER_LIMITATIONS =

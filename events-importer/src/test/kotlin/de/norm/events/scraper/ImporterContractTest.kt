@@ -319,6 +319,7 @@ private val FETCHES_BEYOND_ENTRY_PAGE: Set<EventSource> =
         EventSource.HOLE44,
         EventSource.HUXLEYS,
         EventSource.INSEL,
+        EventSource.KABARETT_OBELISK,
         EventSource.KARAKAS,
         EventSource.KESSELHAUS,
         EventSource.KLUNKERKRANICH,
