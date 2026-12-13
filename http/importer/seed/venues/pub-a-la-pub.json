@@ -1,0 +1,19 @@
+{
+    "venue": {
+        "name": "Pub à la Pub",
+        "address": "Breite Straße 1",
+        "city": "Potsdam",
+        "postalCode": "14467",
+        "district": "potsdam",
+        "latitude": 52.39527,
+        "longitude": 13.055993,
+        "instagramUrl": "https://www.instagram.com/pubalapubpotsdam/",
+        "description": "A student pub at Breite Straße 1, run by the volunteers of Studentisches Leben e.V. since 1994, with Time Warp parties through seven decades of hits and trance, house and metal nights.",
+        "descriptionLanguage": "en",
+        "descriptionAlt": "Eine Studentenkneipe in der Breiten Straße 1, seit 1994 ehrenamtlich vom Studentisches Leben e.V. betrieben: mit Time-Warp-Partys durch sieben Jahrzehnte Hits und Trance-, House- und Metal-Abenden.",
+        "descriptionAltLanguage": "de",
+        "venueTypes": ["bar"],
+        "reviewedAt": "2026-12-13T20:34:43Z"
+    },
+    "sources": []
+}
