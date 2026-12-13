@@ -1103,6 +1103,17 @@ class ArtistNameMappingTest {
     }
 
     @Test
+    fun `a reading titled with its reader and the verb bills the reader the description repeats (#6471)`() {
+        val copy = "Dass Max Goldts Werk sehr komisch ist, weiß jeder. Max Goldt gehört gelesen."
+        billed("Max Goldt liest", "READING", copy) shouldBe listOf("Max Goldt")
+        billed("Max Goldt liest: Aber?", "READING", copy) shouldBe listOf("Max Goldt")
+        billed("Ewald Arenz liest aus: Fünf, Sechs, Sieben, Acht", "READING", "Ewald Arenz stellt seinen Roman vor.") shouldBe listOf("Ewald Arenz")
+        // The description must still repeat the name, and a bare one-word reader is still far more often a production.
+        billed("Max Goldt liest", "READING", "Ein Abend mit neuen Texten.").shouldBeEmpty()
+        billed("Hamlet liest", "READING", "Hamlet ist der Prinz von Dänemark.").shouldBeEmpty()
+    }
+
+    @Test
     fun `one shouted word before a reading's programme bills a Lesebühne the description repeats (#5722)`() {
         val copy = "Seit zwei Jahrzehnten blicken die BRAUSEBOYS zum Jahreswechsel zurück."
         billed("BRAUSEBOYS: AUF NIMMERWIEDERSEHEN 2026", "READING", copy) shouldBe listOf("BRAUSEBOYS")
