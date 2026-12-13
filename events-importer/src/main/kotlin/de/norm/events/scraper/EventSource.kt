@@ -393,6 +393,9 @@ enum class EventSource {
     /** Theater an der Parkaue – Berlin's state theatre for young audiences in Lichtenberg, playing for children and teenagers on three stages. */
     PARKAUE,
 
+    /** Parkdeck Eventlocation – a party hall in Potsdam-Babelsberg with Schlager, 80s and 90s and Ü30 to Ü60 nights and a children's disco. */
+    PARKDECK,
+
     /** PAS – Petersburg Art Space, a non-profit art space and artist residency on the Spree in Moabit, for free improvisation and experimental music. */
     PAS,
 

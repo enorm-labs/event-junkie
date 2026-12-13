@@ -127,6 +127,7 @@ import de.norm.events.scraper.paloma.PALOMA_LIMITATIONS
 import de.norm.events.scraper.pandaplatforma.PANDA_PLATFORMA_LIMITATIONS
 import de.norm.events.scraper.panke.PANKE_LIMITATIONS
 import de.norm.events.scraper.parkaue.PARKAUE_LIMITATIONS
+import de.norm.events.scraper.parkdeck.PARKDECK_LIMITATIONS
 import de.norm.events.scraper.pas.PAS_LIMITATIONS
 import de.norm.events.scraper.passionskirche.PASSIONSKIRCHE_LIMITATIONS
 import de.norm.events.scraper.pastiche.PASTICHE_LIMITATIONS
@@ -330,6 +331,7 @@ object AcceptedLimitations {
             PANDA_PLATFORMA_LIMITATIONS,
             PANKE_LIMITATIONS,
             PARKAUE_LIMITATIONS,
+            PARKDECK_LIMITATIONS,
             PAS_LIMITATIONS,
             PASSIONSKIRCHE_LIMITATIONS,
             PASTICHE_LIMITATIONS,

@@ -221,6 +221,7 @@ private val LISTS_WHOLE_PROGRAMME: Set<EventSource> =
         EventSource.PALOMA,
         EventSource.PANDA_PLATFORMA,
         EventSource.PANKE,
+        EventSource.PARKDECK,
         EventSource.PAS,
         EventSource.PASSIONSKIRCHE,
         EventSource.PETER_EDEL,

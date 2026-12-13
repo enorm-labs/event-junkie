@@ -1,0 +1,81 @@
+package de.norm.events.scraper.parkdeck
+
+import de.norm.events.event.ArtistRole
+import de.norm.events.event.EventType
+import de.norm.events.scraper.EventSource
+import de.norm.events.scraper.SCRAPER_JSON
+import de.norm.events.scraper.ScrapedArtist
+import de.norm.events.scraper.ScrapedEvent
+import de.norm.events.scraper.childrensShowPhrase
+import de.norm.events.scraper.cleanEventTitle
+import de.norm.events.scraper.dateTitleId
+import de.norm.events.scraper.forChildrenIf
+import de.norm.events.scraper.htmlParagraphText
+import de.norm.events.scraper.parseGermanDate
+import de.norm.events.scraper.parseListing
+import de.norm.events.scraper.parseTime
+import de.norm.events.scraper.readTreeOrNull
+import de.norm.events.scraper.stringOrNull
+import io.github.oshai.kotlinlogging.KotlinLogging
+import tools.jackson.databind.JsonNode
+
+/**
+ * Pure parser for Parkdeck's `/api/events/` feed: `{"data": [{date, time, title, subtitle, desc, ticket, …}]}`.
+ *
+ * A row has no id and no page of its own, so the `sourceId` is the date and the title ([dateTitleId]) and every row
+ * links the `/events/` page. Every night is a DJ party. The DJs are read from the subtitle's `mit DJ …` tail
+ * ([PARTY_DJ]), and the `Kinderdisco` afternoons are marked for children through [childrensShowPhrase].
+ */
+class ParkdeckApiScraper {
+    private val logger = KotlinLogging.logger {}
+
+    fun scrape(json: String): List<ScrapedEvent> {
+        val root = SCRAPER_JSON.readTreeOrNull(json, logger) { "Failed to parse Parkdeck events response" } ?: return emptyList()
+        val rows = root.path("data")
+        if (!rows.isArray) {
+            logger.warn { "Parkdeck events response has no 'data' array" }
+            return emptyList()
+        }
+        return rows.toList().parseListing(logger, "Parkdeck event", url = EVENTS_PAGE_URL, parse = ::toScrapedEvent)
+    }
+
+    private fun toScrapedEvent(row: JsonNode): ScrapedEvent? {
+        val title = row.stringOrNull("title")?.let { cleanEventTitle(it).text }
+        val date = parseGermanDate(row.stringOrNull("date"))
+        if (title == null || date == null) {
+            logger.warn { "Parkdeck event '${row.stringOrNull("title")}' has no title or no date, skipping" }
+            return null
+        }
+        val subtitle = row.stringOrNull("subtitle")
+        return ScrapedEvent(
+            title = title,
+            subtitle = subtitle,
+            description = htmlParagraphText(row.stringOrNull("desc")),
+            eventType = EventType.PARTY.name,
+            eventDate = date,
+            startTime = parseTime(row.stringOrNull("time")),
+            sourceUrl = EVENTS_PAGE_URL,
+            sourceId = EventSource.PARKDECK.dateTitleId(date, title),
+            ticketUrl = row.stringOrNull("ticket"),
+            artists = partyDjs(subtitle)
+        ).forChildrenIf(childrensShowPhrase(title, subtitle))
+    }
+}
+
+/** The page every row links: the feed has no page per event. */
+internal const val EVENTS_PAGE_URL = "https://www.parkdeck-potsdam.de/events/"
+
+/** The DJs a subtitle names after `mit DJ` or `und DJ`, to its end: `Eintritt frei/Happy Hour bis 22 Uhr mit DJ Dog Rock`. */
+internal fun partyDjs(subtitle: String?): List<ScrapedArtist> {
+    val names = PARTY_DJ.find(subtitle.orEmpty())?.groupValues?.get(1) ?: return emptyList()
+    return names
+        .split(NEXT_DJ)
+        .map { it.trim() }
+        .filter { it.isNotEmpty() }
+        .map { ScrapedArtist(name = it, role = ArtistRole.DJ) }
+}
+
+private val PARTY_DJ = Regex("""\b(?:mit|und)\s+DJ\s+(.+)$""")
+
+/** A second DJ in the same tail: `mit DJ A & DJ B`. */
+private val NEXT_DJ = Regex("""\s+(?:&|und)\s+DJ\s+""")
