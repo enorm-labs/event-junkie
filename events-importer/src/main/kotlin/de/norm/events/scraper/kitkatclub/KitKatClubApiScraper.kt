@@ -222,7 +222,7 @@ class KitKatClubApiScraper {
                 .replace(WHITESPACE, " ")
                 .trim()
         return when {
-            room.split(' ').size > MAX_ROOM_WORDS || isProgrammeHeading(room) -> null
+            room.split(' ').count { it !in DASHES } > MAX_ROOM_WORDS || isProgrammeHeading(room) -> null
             room.isEmpty() || GENERIC_ROOM.matches(room) -> ""
             else -> room
         }
@@ -279,15 +279,23 @@ class KitKatClubApiScraper {
          */
         val SENTENCE_BREAK = Regex("""(?<![Ff]eat|ca|Mr|Dr|St)(?<=\p{L}{2}|[)“"])\.\s+""")
 
-        /** `<room>: <acts>`, the room before the first colon. */
-        val ROOM_LABEL = Regex("""^([^:]{1,60}):\s+(.+)$""")
+        /** `<room>: <acts>`, the room before the first colon that is not inside a clock: `Afterhour from [9:00]: …` (#6456). */
+        val ROOM_LABEL = Regex("""^((?:[^:]|(?<=\d):(?=\d)){1,60}):\s+(.+)$""")
 
-        /** `20-22 Uhr`, `ab 22 Uhr`, `(ab ca. 1 Uhr)`. */
-        val TIME_PHRASE = Regex("""\(?\b(?:ab\s+(?:ca\.\s*)?)?\d{1,2}(?:[:.]\d{2})?(?:\s*-\s*\d{1,2}(?:[:.]\d{2})?)?\s*Uhr\)?""", RegexOption.IGNORE_CASE)
+        /** `20-22 Uhr`, `ab 22 Uhr`, `(ab ca. 1 Uhr)`, and a clock without `Uhr`: `from [9:00]`, `from 9:00`, `(9:00)`. */
+        val TIME_PHRASE =
+            Regex(
+                """\(?\b(?:ab\s+(?:ca\.\s*)?)?\d{1,2}(?:[:.]\d{2})?(?:\s*-\s*\d{1,2}(?:[:.]\d{2})?)?\s*Uhr\)?""" +
+                    """|(?:\b(?:from|ab)\s+)?[\[(]\d{1,2}:\d{2}[\])]|\b(?:from|ab)\s+\d{1,2}:\d{2}\b""",
+                RegexOption.IGNORE_CASE
+            )
 
         val GENERIC_ROOM = Regex("""(?:weitere\s+)?decks?|$LINE_UP_WORD|w/""", RegexOption.IGNORE_CASE)
 
         const val MAX_ROOM_WORDS = 3
+
+        /** A lone dash between two parts of a room, `Prisma Bar - Afterhour`, is not a word of it. */
+        val DASHES = setOf("-", "–", "—")
 
         const val MAX_ACT_WORDS = 5
 
