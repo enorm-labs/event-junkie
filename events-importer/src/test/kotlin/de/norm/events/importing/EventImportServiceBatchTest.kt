@@ -3,7 +3,6 @@ package de.norm.events.importing
 import de.norm.events.scraper.EventImporter
 import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.ImportResult
-import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.matchers.ints.shouldBeLessThanOrEqual
 import io.kotest.matchers.shouldBe
 import io.mockk.coEvery
@@ -17,7 +16,7 @@ import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 import java.util.concurrent.atomic.AtomicInteger
 
-/** Importing several sources at once, by slug, and under the global concurrency bound. */
+/** Importing several sources at once, and under the global concurrency bound. */
 class EventImportServiceBatchTest : EventImportServiceTestBase() {
     @Nested
     inner class ImportConcurrently {
@@ -98,33 +97,6 @@ class EventImportServiceBatchTest : EventImportServiceTestBase() {
                 val results = service.importAll()
 
                 results.size shouldBe 0
-            }
-    }
-
-    @Nested
-    inner class ImportBySlug {
-        @Test
-        fun `importBySlug delegates to importFromSource`() =
-            runTest {
-                val src = source(slug = "my-source")
-                coEvery { eventSourceRepository.findBySlug("my-source") } returns src
-                coEvery { cassiopeiaImporter.importEvents(any(), any(), any()) } returns
-                    ImportResult.NotModified
-
-                val result = service.importBySlug("my-source")
-
-                result.sourceSlug shouldBe "my-source"
-                result.imported shouldBe false
-            }
-
-        @Test
-        fun `importBySlug throws EventSourceNotFoundException for unknown slug`() =
-            runTest {
-                coEvery { eventSourceRepository.findBySlug("unknown") } returns null
-
-                shouldThrow<EventSourceNotFoundException> {
-                    service.importBySlug("unknown")
-                }
             }
     }
 

@@ -8,8 +8,8 @@ import java.util.UUID
  * The context every log line emitted inside an import run carries (#380).
  *
  * **Set once, at the one funnel every import path goes through**, rather than passed at call sites.
- * `EventImportService.importFromSource` is that funnel — the scheduler's `importConcurrently`,
- * `importBySlug` and both of `ImportJobLauncher`'s fire-and-forget triggers all reach it — so a
+ * `EventImportService.importFromSource` is that funnel — the scheduler's `importConcurrently`
+ * and both of `ImportJobLauncher`'s fire-and-forget triggers all reach it — so a
  * single [forImportRun] there puts these fields on the output of all forty-odd scrapers without one
  * of them knowing this exists.
  *

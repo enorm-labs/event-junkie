@@ -109,16 +109,6 @@ class EventImportService(
     }
 
     /**
-     * Imports events from a single event source identified by [slug].
-     *
-     * @throws EventSourceNotFoundException if no source with the given slug exists.
-     */
-    suspend fun importBySlug(slug: String): ImportResultResponse {
-        val source = eventSourceRepository.findBySlug(slug) ?: throw EventSourceNotFoundException(slug)
-        return importFromSource(source)
-    }
-
-    /**
      * Imports multiple sources concurrently, bounded by the shared [importSemaphore] inside
      * [importFromSource]. Safe because the artist cache in [EventUpsertService] is per call,
      * concurrent artist creation falls back on [DataIntegrityViolationException], per-host politeness
