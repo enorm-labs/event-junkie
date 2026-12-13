@@ -29,7 +29,8 @@ enum class BigFeelingVenue(
  * start with its UTC offset, the categories, the title, the hall, the poster and the link to the event's page on the hall's
  * own site. Only the [venue]'s cards are kept.
  *
- * The categories type the night: `Konzerte` and `Comedy` decide it, the others leave it to the title. `Für Kinder` marks a
+ * The categories type the night: `Konzerte` and `Comedy` decide it, the others leave it to the title. A title word
+ * ([VENUE_KEYWORDS]) beats them. A recurring night's date tail (`Ü50 Party 01/2027 - 29.01.2027`) is cut from the title. `Für Kinder` marks a
  * show for children (EVENT_SCOPE.md §3.5), and filed under it alone the night is a show. A card filed under `Sport` is
  * dropped, which drops the fight nights too (§3.1).
  */
@@ -54,7 +55,7 @@ class BigFeelingListingPageScraper {
     ): ScrapedEvent? {
         val link = card.selectFirst(TITLE_LINK) ?: return null
         val url = link.absUrl("href").takeIf { it.startsWith("http") } ?: return null
-        val cleaned = cleanEventTitle(withoutPostponement(link.text()))
+        val cleaned = cleanEventTitle(withoutDateTail(withoutPostponement(link.text())))
         val title = cleaned.text.blankToNull() ?: return null
         val start =
             card
@@ -75,7 +76,7 @@ class BigFeelingListingPageScraper {
                             it
                         }
                     },
-                typeIsFallback = categories.none { it in TYPE_BY_CATEGORY },
+                typeIsFallback = categories.none { it in TYPE_BY_CATEGORY } && venueKeywordType(title) == null,
                 eventDate = start.toLocalDate(),
                 startTime = start.toLocalTime(),
                 imageUrl = card.selectFirst(POSTER)?.absUrl("src")?.takeIf { it.startsWith("http") },
@@ -101,15 +102,31 @@ class BigFeelingListingPageScraper {
 
         val TYPE_BY_CATEGORY: Map<String, String> = mapOf("Konzerte" to EventType.CONCERT.name, "Comedy" to EventType.COMEDY.name)
 
-        /** The halls' own title words, beside the shared ones ([inferConcertVenueType]). */
+        /**
+         * The halls' own title words. They beat the categories, which file a party show (`VENGA VENGA`, event 18057) and a
+         * travesty revue (event 18075) under `Comedy`.
+         */
         val VENUE_KEYWORDS: Map<String, String> =
-            mapOf("TECHNOARENA" to EventType.PARTY.name, "Varieté" to EventType.SHOW.name, "Musical" to EventType.SHOW.name)
+            mapOf(
+                "TECHNOARENA" to EventType.PARTY.name,
+                "VENGA VENGA" to EventType.PARTY.name,
+                "Tanzmusik" to EventType.PARTY.name,
+                "Varieté" to EventType.SHOW.name,
+                "Travestie" to EventType.SHOW.name,
+                "Musical" to EventType.SHOW.name
+            )
+
+        private val VENUE_KEYWORD_PATTERNS: List<Pair<Regex, String>> =
+            VENUE_KEYWORDS.map { (keyword, type) -> Regex("""(?<!\p{L})${Regex.escape(keyword)}(?!\p{L})""", RegexOption.IGNORE_CASE) to type }
+
+        fun venueKeywordType(title: String): String? = VENUE_KEYWORD_PATTERNS.firstOrNull { (pattern, _) -> pattern.containsMatchIn(title) }?.second
 
         fun typeOf(
             categories: List<String>,
             title: String
         ): String =
-            categories.firstNotNullOfOrNull { TYPE_BY_CATEGORY[it] }
-                ?: inferConcertVenueType(title, null, VENUE_KEYWORDS)
+            venueKeywordType(title)
+                ?: categories.firstNotNullOfOrNull { TYPE_BY_CATEGORY[it] }
+                ?: inferConcertVenueType(title)
     }
 }

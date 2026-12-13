@@ -193,7 +193,7 @@ class WaschhausEventPageScraperTest {
     }
 
     @Test
-    fun `a comedy night subtitled with its programme in quotes bills the title (events 17844, 17889, 17871 and 17807)`() {
+    fun `a comedy night subtitled with its programme in quotes bills the title (events 17844, 17889, 17871, 17807 and 17932)`() {
         fun billed(
             title: String,
             subtitle: String
@@ -203,9 +203,11 @@ class WaschhausEventPageScraperTest {
         billed("Hinnerk Köhn", "\"NOIR\"") shouldBe listOf("Hinnerk Köhn")
         billed("Schwarze Grütze", "„Elegant im Porzellanladen“") shouldBe listOf("Schwarze Grütze")
         billed("Der Physiopath", "„Machen Sie sich bitte frei!“") shouldBe listOf("Der Physiopath")
+        // A bracketed note after the quotation is still the programme (event 17932).
+        billed("Ahne", "„Bananen sind aus“ (aktuelle Texte, mutige Schlager, Bier)") shouldBe listOf("Ahne")
         // A format's title bills nobody, nor a subtitle that is not wholly a quotation.
         billed("Comedyflash", "\"Die Mixshow\"").shouldBeEmpty()
         billed("QUATSCH COMEDY CLUB", "\"Live\"").shouldBeEmpty()
-        billed("Ahne", "„Bananen sind aus“ (aktuelle Texte)").shouldBeEmpty()
+        billed("Ahne", "Ahne liest „Bananen sind aus“").shouldBeEmpty()
     }
 }

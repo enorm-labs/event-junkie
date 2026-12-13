@@ -30,7 +30,8 @@ import java.time.format.DateTimeFormatter
  * that the `/veranstaltungen` page calls. Each event carries its Odoo `id`, the times in **UTC** (`date_begin`,
  * `admission_time`), the room (`location`), the house's own category (`event_type.name`), a sold-out flag and the shop.
  *
- * The category decides the type ([typeOf]). A `Workshop` or `Markt` row, and a `Turnier`, is a participation format
+ * The category decides the type ([typeOf]), and a `Konzert` or `Party` row titled as a festival is one.
+ * A `Workshop` or `Markt` row, and a `Turnier`, is a participation format
  * (EVENT_SCOPE.md §3.2) and is dropped. A `Familienprogramm` row and a `Schulvorstellung` are marked for children.
  * A row at T-Werk or the fabrik is dropped: both are other houses on the Schiffbauergasse, which the list also shows.
  * Odoo fills an end for every night and the page shows none, so only a run of a day or more keeps its end.
@@ -109,7 +110,7 @@ class WaschhausApiScraper {
     ): String =
         when (category) {
             "Konzert" -> if (isFestivalTitle(title)) EventType.FESTIVAL.name else EventType.CONCERT.name
-            "Party" -> EventType.PARTY.name
+            "Party" -> if (isFestivalTitle(title)) EventType.FESTIVAL.name else EventType.PARTY.name
             "Wort+" -> if (readsAloud(title, subtitle)) EventType.READING.name else EventType.COMEDY.name
             "Literatur & Diskurs" -> EventType.READING.name
             "Tanz" -> EventType.SHOW.name

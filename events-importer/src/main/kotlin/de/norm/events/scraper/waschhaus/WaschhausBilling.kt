@@ -65,5 +65,5 @@ private val LIST_CLOSER = Regex("""\h*(?:u\.\h?v\.\h?m\.?|und viele mehr)$""", R
 /** A format word anywhere in a comedy title: `Comedyflash`, `NightWash Live`. */
 private val FORMAT_TITLE = Regex("""comedy|nightwash|slam|show|mixed""", RegexOption.IGNORE_CASE)
 
-/** A subtitle that is wholly one quotation. */
-private val QUOTED = Regex("""^[„“"»][^„“”"»«]+[“”"«]$""")
+/** A subtitle that is wholly one quotation, with an optional bracketed note after it: `„Bananen sind aus“ (aktuelle Texte, Bier)`. */
+private val QUOTED = Regex("""^[„“"»][^„“”"»«]+[“”"«](?:\h*\([^()]+\))?$""")

@@ -121,6 +121,58 @@ class LindenparkEventPageScraperTest {
     }
 
     @Test
+    fun `a video's consent box does not reach the text`() {
+        read("castle-rat", "CASTLE RAT – ‚Summon The Beasts‘ European Tour 2027").event.description.shouldNotBeNull() shouldNotContain "YouTube"
+    }
+
+    @Test
+    fun `the text keeps the venue's bold, and the billing reads it plain (event 18051)`() {
+        val event =
+            scraper
+                .read(
+                    row("APFELTRAUM & ENGERLING"),
+                    inlinePage("Konzert", "<p>DAS Doppelkonzert!</p><p><strong>Engerling</strong></p>")
+                ).shouldNotBeNull()
+                .event
+
+        event.description shouldBe "DAS Doppelkonzert!\n\n**Engerling**"
+        event.artists.map { it.name } shouldBe listOf("APFELTRAUM", "ENGERLING")
+    }
+
+    @Test
+    fun `a comedy night bills the act its title opens with (event 18053)`() {
+        val page = inlinePage("Comedy", "<p>SERAPHINA KALZE · JETZT FETZT!</p><p>Im Pflegealltag geht es humorvoll zu, erklärt Seraphina.</p>")
+
+        scraper
+            .read(row("SERAPHINA KALZE – JETZT FETZT!"), page)
+            .shouldNotBeNull()
+            .event.artists
+            .map { it.name } shouldBe listOf("SERAPHINA KALZE")
+        val docs = inlinePage("Comedy", "<p>Die Pubertäts-Docs Jan Muster und Max Muster.</p>")
+        scraper
+            .read(row("DIE PUBERTÄTS-DOCS – „Chill mal!“"), docs)
+            .shouldNotBeNull()
+            .event.artists
+            .shouldBeEmpty()
+    }
+
+    private fun inlinePage(
+        category: String,
+        description: String
+    ) = Jsoup.parse(
+        """
+        <div class="mec-wrap"><div class="mec-single-event">
+          <div class="mec-single-event-category"><a rel="tag">$category</a></div>
+          <div class="mec-single-event-description">$description
+            <div class="fusion-video"><div class="fusion-privacy-placeholder"><div class="fusion-privacy-label">Aus datenschutzrechtlichen Gründen
+            benötigt YouTube Ihre Einwilligung um geladen zu werden.</div><button>Akzeptieren</button></div></div>
+          </div>
+        </div></div>
+        """.trimIndent(),
+        "https://lindenpark.de/events/x/"
+    )
+
+    @Test
     fun `a bracketed special guest is billed as support`() {
         read("kyles-tolone", "Kyles Tolone – Youth Revisited Tour 2026/27 (+ Special Guest: Paul Holland)").event.artists.map { it.name } shouldBe
             listOf("Kyles Tolone", "Paul Holland")

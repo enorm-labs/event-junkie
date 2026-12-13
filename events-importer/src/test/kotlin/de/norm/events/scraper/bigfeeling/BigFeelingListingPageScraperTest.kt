@@ -60,7 +60,9 @@ class BigFeelingListingPageScraperTest {
             "Lisa Eckhart - Ich war mal wer|COMEDY",
             "TECHNOARENA Bernau|PARTY",
             "Eiskönigin 1 & 2 - Musik-Show auf Eis|SHOW",
-            "Die Schlümpfe - Das Musical|SHOW"
+            "Die Schlümpfe - Das Musical|SHOW",
+            // A hall's title word beats a Comedy category (events 18057 and 18075).
+            "VENGA VENGA Bernau|PARTY"
         ]
     )
     fun `the category or the title types the night`(
@@ -68,6 +70,15 @@ class BigFeelingListingPageScraperTest {
         type: EventType
     ) {
         rows(BigFeelingVenue.S_ARENA).single { it.title == title }.eventType shouldBe type.name
+    }
+
+    @Test
+    fun `the Stadthalle's party nights and revue are typed by their title words, with no date in the title (events 18072, 18075, 18081)`() {
+        val rows = rows(BigFeelingVenue.STADTHALLE)
+
+        rows.single { it.title.startsWith("Täuschungsmanöver") }.eventType shouldBe EventType.SHOW.name
+        rows.single { it.title == "100% Tanzmusik" }.eventType shouldBe EventType.PARTY.name
+        rows.filter { it.title.startsWith("Ü50") }.map { it.title } shouldBe listOf("Ü50 Party", "Ü50 Party")
     }
 
     private companion object {

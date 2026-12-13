@@ -17,6 +17,9 @@ import java.time.LocalTime
  * - A page that sells its own tickets lists them on itself, and the row's ticket link is the page. Any other page links an
  *   outside shop (`Tickets & Infos (extern)`).
  *
+ * - The acts are the ones the text lists, one per line ([listedActs]), a party's DJs too. Else the title bills them,
+ *   unless it names a production ([namesAProduction]).
+ *
  * The page's JSON-LD repeats the card's date and text, so it is not read. Null when the page holds no event.
  */
 class BigFeelingEventPageScraper {
@@ -40,8 +43,17 @@ class BigFeelingEventPageScraper {
             pricePresale = price ?: event.pricePresale,
             priceNote = price?.let { "ab ${content.selectFirst(PRICE)?.text()?.trim()}" } ?: event.priceNote,
             ticketUrl = ticketUrlOf(content, event) ?: event.ticketUrl,
-            artists = buildArtistsForEventType(bigFeelingBilling(event.title), subtitle, event.eventType, description)
+            artists = artistsOf(event, subtitle, description)
         )
+    }
+
+    /** The acts the text lists, or the title's; a production's title bills nobody ([namesAProduction]). */
+    private fun artistsOf(
+        event: ScrapedEvent,
+        subtitle: String?,
+        description: String?
+    ) = listedActs(description).ifEmpty {
+        if (namesAProduction(event.title)) emptyList() else buildArtistsForEventType(bigFeelingBilling(event.title), subtitle, event.eventType, description)
     }
 
     private fun ticketUrlOf(
