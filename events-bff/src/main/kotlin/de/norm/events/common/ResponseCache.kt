@@ -109,13 +109,13 @@ class ResponseCache(
      * Entries currently held, for the tests. Caffeine evicts on its own schedule, so this settles
      * that work first.
      */
-    fun size(): Long {
+    internal fun size(): Long {
         cache.cleanUp()
         return cache.estimatedSize()
     }
 
     /** Drops everything, for the tests. Nothing in production invalidates by hand. */
-    fun clear() = cache.invalidateAll()
+    internal fun clear() = cache.invalidateAll()
 
     private companion object {
         const val NAME = "responses"
