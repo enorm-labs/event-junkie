@@ -1,0 +1,1829 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Veranstaltungen - Bürgerhaus Neuenhagen</title>    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" >
+<meta name="format-detection" content="telephone=no" >    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<link href="/js/cookieplugin/consent.css?v=13" rel="preload" as="style" onload="this.rel='stylesheet'" >
+<link href="https://layout.verwaltungsportal.de" rel="preconnect" >
+<link href="https://fotos.verwaltungsportal.de" rel="preconnect" >
+<link href="https://fonts.verwaltungsportal.de" rel="preconnect" >
+<link href="https://vorschau.verwaltungsportal.de" rel="preconnect" >
+<link href="https://layout.verwaltungsportal.de/global/css/framework.min.css?v=1796823038" rel="stylesheet"  >
+<link href="https://layout.verwaltungsportal.de/3987/css/layout.css?t=1790600382" id="layout-link" rel="stylesheet"  >
+<link href="https://layout.verwaltungsportal.de/global/css/print.min.css?v=6" media="print" rel="stylesheet" >
+<link href="https://layout.verwaltungsportal.de/global/css/mdl/material-icons.css?v=10" media="screen" rel="preload" as="style" onload="this.rel='stylesheet'" >
+<link href="/js/slick/1.8.1/slick.min.css?v=1" rel="preload" as="style" onload="this.rel='stylesheet'" >
+<link href="https://fonts.verwaltungsportal.de/imported-fonts.css?v=1797040826" rel="preload" as="style" onload="this.rel='stylesheet'" >
+<link href="https://layout.verwaltungsportal.de/global/css/effect.min.css?v=1" rel="preload" as="style" onload="this.rel='stylesheet'" >
+<link href="/css/mobile/portuna-fancybox.css?v=1752580345" rel="preload" as="style" onload="this.rel='stylesheet'" >
+<link href="https://layout.verwaltungsportal.de/global/css/modern_views.min.css?v=1784188221" media="screen" rel="stylesheet"  >
+<link href="https://layout.verwaltungsportal.de/global/css/module/event/tile6.min.css?v=1773156034" media="screen" rel="stylesheet"  >
+<link href="/js/jquery-ui/1.14.1/jquery-ui.min.css?v=2" media="screen" rel="stylesheet"  >
+<link href="/css/jquery-ui-contrast.css" media="screen" rel="stylesheet"  >
+<noscript><link rel="stylesheet" href=" /js/cookieplugin/consent.css?v=13"></noscript>
+<noscript><link rel="stylesheet" href=" https://layout.verwaltungsportal.de/global/css/mdl/material-icons.css?v=10"></noscript>
+<noscript><link rel="stylesheet" href=" /js/slick/1.8.1/slick.min.css?v=1"></noscript>
+<noscript><link rel="stylesheet" href=" https://fonts.verwaltungsportal.de/imported-fonts.css?v=1797040826"></noscript>
+<noscript><link rel="stylesheet" href=" https://layout.verwaltungsportal.de/global/css/effect.min.css?v=1"></noscript>
+<noscript><link rel="stylesheet" href=" /css/mobile/portuna-fancybox.css?v=1752580345"></noscript>
+<link rel="stylesheet" href="https://layout.verwaltungsportal.de/global/js/nivo-slider/nivo-slider.css?v=3"  >
+<link rel="stylesheet" href="https://layout.verwaltungsportal.de/global/js/nivo-slider/themes/default/default.css?v=2" >
+<style >
+                @media (max-width: 991px) {
+                    .secondandthird-wrapper{
+                        display: none;
+                    }
+                }
+                
+                @media (min-width: 991px) {
+                    .toplevel-only > li > ul{
+                        display: none !important;
+                    }
+                }
+            </style>
+<style>.newstickerSeperator::after{content: "+++"}</style>
+<style>@media (max-width: 575px)  {.dualpicker-wrapper {text-align: center;}}</style>
+    <script src="/js/min/portal.min.js?v=1796629545&amp;c=veranstaltungen&amp;lang=de_"></script>
+<script defer="defer" src="/js/min/nonCritical.min.js?v=1796629545&amp;lang=de_"></script>
+<script>
+    //<!--
+                    jQuery(document).ready(function() {
+                    jQuery('.beginn').val('');
+                    jQuery('.ende').val('');
+                    if(jQuery('#pickerInputStart.beginn').val() != '' && jQuery('#pickerInputEnd.ende').val() != '')
+                    {
+                        jQuery('#delete-filter').show();
+                    }
+                    
+                    jQuery('#pickerInputStart.beginn').on('change', function(){
+                        var selectedDate = jQuery('#pickerInputStart.beginn').val();
+                            
+                        jQuery('#value-beginn').text(selectedDate);
+                        if (jQuery('#pickerInputEnd.ende').val() == '')
+                        {
+                            jQuery('#pickerInputEnd.ende').attr({'aria-describedby': 'calenderErrorEnd', 'aria-invalid': 'true'});
+                            
+                            if($('#calenderErrorEnd').length === 0) {
+                                jQuery('#pickerInputEnd.ende').parent('.input-wrapper').after('<div id="calenderErrorEnd" role="alert">Bitte w&auml;hlen Sie ein Enddatum.</div>');
+                            }
+                	    }
+                        else  
+                        {
+                            jQuery('#delete-filter').show();
+                             jQuery('#pickerInputEnd.ende')
+                                .removeAttr('aria-describedby')
+                                .removeAttr('aria-invalid');
+                            jQuery('#calenderErrorStart').remove();
+                        }
+                    })
+                    jQuery('#pickerInputEnd.ende').on('change', function(){
+                        var selectedDate = jQuery('#pickerInputEnd.ende').val();
+                        
+                        jQuery('#value-ende').text(selectedDate);
+                        if (jQuery('#pickerInputStart.beginn').val() == '')
+                        {
+                            jQuery('#pickerInputStart.beginn').attr({'aria-describedby': 'calenderErrorStart', 'aria-invalid': 'true'});
+                            
+                            if($('#calenderErrorStart').length === 0) {
+                                jQuery('#pickerInputStart.beginn').parent('.input-wrapper').after('<div id="calenderErrorStart" role="alert">Bitte w&auml;hlen Sie ein Startdatum.</div>');
+                            }
+                	    }
+                        else
+                        {
+                            jQuery('#delete-filter').show();
+                            jQuery('#pickerInputEnd.beginn')
+                                .removeAttr('aria-describedby')
+                                .removeAttr('aria-invalid');
+                            jQuery('#calenderErrorEnd').remove();
+                        }
+                    })
+                    jQuery('#delete-filter').on('click', function() {
+                        jQuery('#value-beginn').text('');
+                        jQuery('#value-ende').text('');
+                        jQuery('.beginn').val('');
+                        jQuery('.ende').val('');
+                        jQuery(this).hide();
+                    })
+                });    //-->
+</script>
+<script>
+    //<!--
+                jQuery(document).ready(function() {
+                jQuery(document).on('input', '.beginn', function(){
+                    $(this).trigger('keyup');
+                });
+                jQuery(document).on('input', '.ende', function(){
+                    $(this).trigger('keyup');
+                });
+                
+            });        //-->
+</script>
+<script src="/js/jquery-ui/1.14.1/jquery-ui.min.js"></script>    <script src="/js/min/dynnav3987_de.min.js?v=1797053418"></script>
+                          <script >$(document).ready(function(){activetopBootstrap('toplevel2_7126'); activesecondBootstrap('secondlevel4_7126', true); menueBootstrap('m2_7126'); bsInitialized = true;menue_readBootstrap();});</script></head>
+
+<body id="scroll-to-page-top" ><a class="skip-link" id="main_menu_skip" href="#content">Navigation überspringen und zum Inhaltsbereich</a>
+    <header>
+        <div class="row">
+            <div class="col-xs-12">
+                <div id="logoRow">
+                    <div class="row align-items-lg-end align-content-lg-end">
+                        <div class="col-xs-12 col-lg-10">
+                            <a href="/" onclick="javascript:clearmenue();" id="logo" class="sm-flex-inline align-items-sm-end align-content-sm-end">
+                                <img src="https://layout.verwaltungsportal.de/3987/img/logo.png" alt="Bürgerhaus Neuenhagen">
+                                <span>DAS Veranstaltungszentrum <span>am östlichen Stadtrand von Berlin</span></span>
+                            </a>
+                        </div>
+                        <div class="col-xs-12 col-lg-2 hidden-xs hidden-sm hidden-md lg-text-right" id="style">
+                            <button id="font_decr" title="Schrift verkleinern">A-</button><button id="font_std" title="normale Schrift einschalten">A</button><button id="font_add" title="Schrift vergrößern">A+</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div id="headerBG">
+            <div class="row">
+                <div class="col-xs-12">
+                    
+                    
+                    
+                
+				<div class="slider-wrapper theme-default" role="region" aria-roledescription="Bildkarussell" aria-label="Bildkarussell">
+			    <div class="slider-mask">&nbsp;</div>
+				<div id="slider" class="nivoSlider" data-initial-height="370">
+			<a class="link-onebanner" href="/" target="_self"><img class="placeholder-image" src="https://layout.verwaltungsportal.de/global/img/blank.gif" alt="Bannerbild">  </a><div id="slider-onebanner" style="background: url('https://daten.verwaltungsportal.de/dateien/menuAdministration/9/8/6/6/2/2015_6379.jpg'); background-position: center top;height: 370px;background-repeat: no-repeat;" data-thumb="https://daten.verwaltungsportal.de/dateien/menuAdministration/9/8/6/6/2/2015_6379.jpg"> </div><script >var sliderOneBanner = document.getElementById("slider-onebanner"); if(sliderOneBanner) {sliderOneBanner.style.display = "block";}</script></div><noscript><a href="/" target="_self"><div style="background: url('https://daten.verwaltungsportal.de/dateien/menuAdministration/9/8/6/6/2/2015_6379.jpg'); background-position: center top;height: 370px;background-repeat: no-repeat;" data-thumb="https://daten.verwaltungsportal.de/dateien/menuAdministration/9/8/6/6/2/2015_6379.jpg" id="slider-noscript" > <img class="placeholder-image" src="https://layout.verwaltungsportal.de/global/img/blank.gif" alt="Bannerbild"> </div></a></noscript></div>
+                    <script >
+                        $(document).ready(function() {
+                            afterLoad();
+                        });
+                    </script>
+                                </div>
+            </div>
+            <nav class="horizontally">
+                <div class="navbar navbar-default" role="navigation">
+                    <div class="navbar-header hidden-lg hidden-xl">
+                        <div id="burgerButton" class="navbar-toggle" data-toggle="collapse" data-target="#myNavbar">
+                            <div id="burgerButtonInner">Navigation</div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="collapse navbar-collapse col-xs-12" id="myNavbar">
+                            <ul class="menue_list_toplevel_7126 nav navbar-nav">  <li class="menue_point_toplevel_7126" id="toplevel1_7126"><a class="navpoint_toplevel_7126 dropdown-toggle"  data-toggle="dropdown-toggle" href="/index.php" onkeyup=" javascript: activetopBootstrap('toplevel1_7126'); menueBootstrap('m1_7126'); menue2Bootstrap('m0');return true; " onclick=" javascript: activetopBootstrap('toplevel1_7126'); menueBootstrap('m1_7126'); menue2Bootstrap('m0');return true; " aria-controls="m1_7126" aria-expanded="false">Willkommen</a><div class="dropdown-toggle-button-wrapper"><div role="button" class="dropdown-toggle-button" tabindex='0' data-focusable='true' aria-label="Untermenü von Willkommen" onclick=" javascript:  activetopBootstrap('toplevel1_7126'); menueBootstrap('m1_7126'); menue2Bootstrap('m0');return true;  " onkeyup =" javascript:  activetopBootstrap('toplevel1_7126'); menueBootstrap('m1_7126'); menue2Bootstrap('m0');return true;  " aria-controls="m1_7126" aria-expanded="false"></div></div><ul class="menue_group_7126 dropdown-menu" id="m1_7126"><li class="menue_group_7126_start">&nbsp;</li>
+<li class="menue_point_secondlevel_7126 secondlevel1_7126" id="secondlevel1_7126"><a class="navpoint_secondlevel_7126"  href="/seite/116745/vereinszentrum.html" onclick="  javascript: activetopBootstrap('toplevel1_7126'); menueBootstrap('m1_7126'); activesecondBootstrap('secondlevel1_7126'); menue2Bootstrap('m0'); return true; " onkeyup ="  javascript: activetopBootstrap('toplevel1_7126'); menueBootstrap('m1_7126'); activesecondBootstrap('secondlevel1_7126'); menue2Bootstrap('m0'); return true; ">Vereinszentrum</a></li><li class="menue_point_secondlevel_7126 secondlevel2_7126" id="secondlevel2_7126"><a class="navpoint_secondlevel_7126"  href="/seite/116766/geschichte.html" onclick="  javascript: activetopBootstrap('toplevel1_7126'); menueBootstrap('m1_7126'); activesecondBootstrap('secondlevel2_7126'); menue2Bootstrap('m0'); return true; " onkeyup ="  javascript: activetopBootstrap('toplevel1_7126'); menueBootstrap('m1_7126'); activesecondBootstrap('secondlevel2_7126'); menue2Bootstrap('m0'); return true; ">Geschichte</a></li><li class="menue_point_secondlevel_7126 secondlevel3_7126" id="secondlevel3_7126"><a class="navpoint_secondlevel_7126"  href="/seite/517453/archiv-kuriosa.html" onclick="  javascript: activetopBootstrap('toplevel1_7126'); menueBootstrap('m1_7126'); activesecondBootstrap('secondlevel3_7126'); menue2Bootstrap('m0'); return true; " onkeyup ="  javascript: activetopBootstrap('toplevel1_7126'); menueBootstrap('m1_7126'); activesecondBootstrap('secondlevel3_7126'); menue2Bootstrap('m0'); return true; ">Archiv-Kuriosa</a></li><li class="menue_group_7126_end">&nbsp;</li>
+</ul></li>  <li class="menue_point_toplevel_7126" id="toplevel2_7126"><a class="navpoint_toplevel_7126 dropdown-toggle"  data-toggle="dropdown" href="/" onkeyup=" javascript: activetopBootstrap('toplevel2_7126'); menueBootstrap('m2_7126'); menue2Bootstrap('m0');return false; " onclick=" javascript: activetopBootstrap('toplevel2_7126'); menueBootstrap('m2_7126'); menue2Bootstrap('m0');return false; " aria-controls="m2_7126" aria-expanded="false">Veranstaltungen</a><div class="dropdown-toggle-button-wrapper"><div role="button" class="dropdown-toggle-button" tabindex='0' data-focusable='true' aria-label="Untermenü von Veranstaltungen" onclick=" javascript:  activetopBootstrap('toplevel2_7126'); menueBootstrap('m2_7126'); menue2Bootstrap('m0');return false;  " onkeyup =" javascript:  activetopBootstrap('toplevel2_7126'); menueBootstrap('m2_7126'); menue2Bootstrap('m0');return false;  " aria-controls="m2_7126" aria-expanded="false"></div></div><ul class="menue_group_7126 dropdown-menu" id="m2_7126"><li class="menue_group_7126_start">&nbsp;</li>
+<li class="menue_point_secondlevel_7126 secondlevel4_7126" id="secondlevel4_7126"><a class="navpoint_secondlevel_7126"  href="/veranstaltungen/index.php" onclick="  javascript: activetopBootstrap('toplevel2_7126'); menueBootstrap('m2_7126'); activesecondBootstrap('secondlevel4_7126'); menue2Bootstrap('m0'); return true; " onkeyup ="  javascript: activetopBootstrap('toplevel2_7126'); menueBootstrap('m2_7126'); activesecondBootstrap('secondlevel4_7126'); menue2Bootstrap('m0'); return true; ">&Uuml;bersicht Veranstaltungen</a></li><li class="menue_point_secondlevel_7126 secondlevel5_7126" id="secondlevel5_7126"><a class="navpoint_secondlevel_7126"  href="/seite/116767/eintrittskarten.html" onclick="  javascript: activetopBootstrap('toplevel2_7126'); menueBootstrap('m2_7126'); activesecondBootstrap('secondlevel5_7126'); menue2Bootstrap('m0'); return true; " onkeyup ="  javascript: activetopBootstrap('toplevel2_7126'); menueBootstrap('m2_7126'); activesecondBootstrap('secondlevel5_7126'); menue2Bootstrap('m0'); return true; ">Eintrittskarten</a></li><li class="menue_point_secondlevel_7126 secondlevel6_7126" id="secondlevel6_7126"><a class="navpoint_secondlevel_7126"  href="/seite/431878/garderobe-taschen.html" onclick="  javascript: activetopBootstrap('toplevel2_7126'); menueBootstrap('m2_7126'); activesecondBootstrap('secondlevel6_7126'); menue2Bootstrap('m0'); return true; " onkeyup ="  javascript: activetopBootstrap('toplevel2_7126'); menueBootstrap('m2_7126'); activesecondBootstrap('secondlevel6_7126'); menue2Bootstrap('m0'); return true; ">Garderobe / Taschen</a></li><li class="menue_point_secondlevel_7126 secondlevel7_7126" id="secondlevel7_7126"><a class="navpoint_secondlevel_7126"  href="/schnappschuesse.html" onclick="  javascript: activetopBootstrap('toplevel2_7126'); menueBootstrap('m2_7126'); activesecondBootstrap('secondlevel7_7126'); menue2Bootstrap('m0'); return true; " onkeyup ="  javascript: activetopBootstrap('toplevel2_7126'); menueBootstrap('m2_7126'); activesecondBootstrap('secondlevel7_7126'); menue2Bootstrap('m0'); return true; ">Fotoarchiv</a></li><li class="menue_point_secondlevel_7126 secondlevel8_7126" id="secondlevel8_7126"><a class="navpoint_secondlevel_7126"  href="/seite/150244/veranstaltungsflyer.html" onclick="  javascript: activetopBootstrap('toplevel2_7126'); menueBootstrap('m2_7126'); activesecondBootstrap('secondlevel8_7126'); menue2Bootstrap('m0'); return true; " onkeyup ="  javascript: activetopBootstrap('toplevel2_7126'); menueBootstrap('m2_7126'); activesecondBootstrap('secondlevel8_7126'); menue2Bootstrap('m0'); return true; ">Veranstaltungsflyer</a></li><li class="menue_point_secondlevel_7126 secondlevel9_7126" id="secondlevel9_7126"><a class="navpoint_secondlevel_7126"  href="/formulare/index.php?form_id=10029530" onclick="  javascript: activetopBootstrap('toplevel2_7126'); menueBootstrap('m2_7126'); activesecondBootstrap('secondlevel9_7126'); menue2Bootstrap('m0'); return true; " onkeyup ="  javascript: activetopBootstrap('toplevel2_7126'); menueBootstrap('m2_7126'); activesecondBootstrap('secondlevel9_7126'); menue2Bootstrap('m0'); return true; ">Newsletter</a></li><li class="menue_group_7126_end">&nbsp;</li>
+</ul></li>  <li class="menue_point_toplevel_7126" id="toplevel3_7126"><a class="navpoint_toplevel_7126 dropdown-toggle"  data-toggle="dropdown-toggle" href="/seite/357040/lage-kontakt.html" onkeyup=" javascript: activetopBootstrap('toplevel3_7126'); menueBootstrap('m3_7126'); menue2Bootstrap('m0');return true; " onclick=" javascript: activetopBootstrap('toplevel3_7126'); menueBootstrap('m3_7126'); menue2Bootstrap('m0');return true; " aria-controls="m3_7126" aria-expanded="false">Lage / Kontakt</a><div class="dropdown-toggle-button-wrapper"><div role="button" class="dropdown-toggle-button" tabindex='0' data-focusable='true' aria-label="Untermenü von Lage / Kontakt" onclick=" javascript:  activetopBootstrap('toplevel3_7126'); menueBootstrap('m3_7126'); menue2Bootstrap('m0');return true;  " onkeyup =" javascript:  activetopBootstrap('toplevel3_7126'); menueBootstrap('m3_7126'); menue2Bootstrap('m0');return true;  " aria-controls="m3_7126" aria-expanded="false"></div></div><ul class="menue_group_7126 dropdown-menu" id="m3_7126"><li class="menue_group_7126_start">&nbsp;</li>
+<li class="menue_point_secondlevel_7126 secondlevel10_7126" id="secondlevel10_7126"><a class="navpoint_secondlevel_7126"  href="/seite/121398/lage.html" onclick="  javascript: activetopBootstrap('toplevel3_7126'); menueBootstrap('m3_7126'); activesecondBootstrap('secondlevel10_7126'); menue2Bootstrap('m0'); return true; " onkeyup ="  javascript: activetopBootstrap('toplevel3_7126'); menueBootstrap('m3_7126'); activesecondBootstrap('secondlevel10_7126'); menue2Bootstrap('m0'); return true; ">Lage</a></li><li class="menue_point_secondlevel_7126 secondlevel11_7126" id="secondlevel11_7126"><a class="navpoint_secondlevel_7126"  href="/seite/357040/kontakt.html" onclick="  javascript: activetopBootstrap('toplevel3_7126'); menueBootstrap('m3_7126'); activesecondBootstrap('secondlevel11_7126'); menue2Bootstrap('m0'); return true; " onkeyup ="  javascript: activetopBootstrap('toplevel3_7126'); menueBootstrap('m3_7126'); activesecondBootstrap('secondlevel11_7126'); menue2Bootstrap('m0'); return true; ">Kontakt</a></li><li class="menue_group_7126_end">&nbsp;</li>
+</ul></li>  <li class="menue_point_toplevel_7126" id="toplevel4_7126"><a class="navpoint_toplevel_7126 dropdown-toggle"  data-toggle="dropdown-toggle" href="/seite/116796/vermietung.html" onkeyup=" javascript: activetopBootstrap('toplevel4_7126'); menueBootstrap('m4_7126'); menue2Bootstrap('m0');return true; " onclick=" javascript: activetopBootstrap('toplevel4_7126'); menueBootstrap('m4_7126'); menue2Bootstrap('m0');return true; " aria-controls="m4_7126" aria-expanded="false">Vermietung</a><div class="dropdown-toggle-button-wrapper"><div role="button" class="dropdown-toggle-button" tabindex='0' data-focusable='true' aria-label="Untermenü von Vermietung" onclick=" javascript:  activetopBootstrap('toplevel4_7126'); menueBootstrap('m4_7126'); menue2Bootstrap('m0');return true;  " onkeyup =" javascript:  activetopBootstrap('toplevel4_7126'); menueBootstrap('m4_7126'); menue2Bootstrap('m0');return true;  " aria-controls="m4_7126" aria-expanded="false"></div></div><ul class="menue_group_7126 dropdown-menu" id="m4_7126"><li class="menue_group_7126_start">&nbsp;</li>
+<li class="menue_point_secondlevel_7126 secondlevel12_7126" id="secondlevel12_7126"><a class="navpoint_secondlevel_7126"  href="/seite/121391/saal.html" onclick="  javascript: activetopBootstrap('toplevel4_7126'); menueBootstrap('m4_7126'); activesecondBootstrap('secondlevel12_7126'); menue2Bootstrap('m0'); return true; " onkeyup ="  javascript: activetopBootstrap('toplevel4_7126'); menueBootstrap('m4_7126'); activesecondBootstrap('secondlevel12_7126'); menue2Bootstrap('m0'); return true; ">Saal</a></li><li class="menue_point_secondlevel_7126 secondlevel13_7126" id="secondlevel13_7126"><a class="navpoint_secondlevel_7126"  href="/seite/121396/saal-ausstattung.html" onclick="  javascript: activetopBootstrap('toplevel4_7126'); menueBootstrap('m4_7126'); activesecondBootstrap('secondlevel13_7126'); menue2Bootstrap('m0'); return true; " onkeyup ="  javascript: activetopBootstrap('toplevel4_7126'); menueBootstrap('m4_7126'); activesecondBootstrap('secondlevel13_7126'); menue2Bootstrap('m0'); return true; ">Saal-Ausstattung</a></li><li class="menue_point_secondlevel_7126 secondlevel14_7126" id="secondlevel14_7126"><a class="navpoint_secondlevel_7126"  href="/seite/121392/tagungsraum-1.html" onclick="  javascript: activetopBootstrap('toplevel4_7126'); menueBootstrap('m4_7126'); activesecondBootstrap('secondlevel14_7126'); menue2Bootstrap('m0'); return true; " onkeyup ="  javascript: activetopBootstrap('toplevel4_7126'); menueBootstrap('m4_7126'); activesecondBootstrap('secondlevel14_7126'); menue2Bootstrap('m0'); return true; ">Tagungsraum 1</a></li><li class="menue_point_secondlevel_7126 secondlevel15_7126" id="secondlevel15_7126"><a class="navpoint_secondlevel_7126"  href="/seite/121393/tagungsraum-2.html" onclick="  javascript: activetopBootstrap('toplevel4_7126'); menueBootstrap('m4_7126'); activesecondBootstrap('secondlevel15_7126'); menue2Bootstrap('m0'); return true; " onkeyup ="  javascript: activetopBootstrap('toplevel4_7126'); menueBootstrap('m4_7126'); activesecondBootstrap('secondlevel15_7126'); menue2Bootstrap('m0'); return true; ">Tagungsraum 2</a></li><li class="menue_point_secondlevel_7126 secondlevel16_7126" id="secondlevel16_7126"><a class="navpoint_secondlevel_7126"  href="/seite/121394/tagungsraum-3.html" onclick="  javascript: activetopBootstrap('toplevel4_7126'); menueBootstrap('m4_7126'); activesecondBootstrap('secondlevel16_7126'); menue2Bootstrap('m0'); return true; " onkeyup ="  javascript: activetopBootstrap('toplevel4_7126'); menueBootstrap('m4_7126'); activesecondBootstrap('secondlevel16_7126'); menue2Bootstrap('m0'); return true; ">Tagungsraum 3</a></li><li class="menue_point_secondlevel_7126 secondlevel17_7126" id="secondlevel17_7126"><a class="navpoint_secondlevel_7126"  href="/seite/121395/tagungsraum-4.html" onclick="  javascript: activetopBootstrap('toplevel4_7126'); menueBootstrap('m4_7126'); activesecondBootstrap('secondlevel17_7126'); menue2Bootstrap('m0'); return true; " onkeyup ="  javascript: activetopBootstrap('toplevel4_7126'); menueBootstrap('m4_7126'); activesecondBootstrap('secondlevel17_7126'); menue2Bootstrap('m0'); return true; ">Tagungsraum 4</a></li><li class="menue_point_secondlevel_7126 secondlevel18_7126" id="secondlevel18_7126"><a class="navpoint_secondlevel_7126"  href="/seite/508686/benutzungssatzungen.html" onclick="  javascript: activetopBootstrap('toplevel4_7126'); menueBootstrap('m4_7126'); activesecondBootstrap('secondlevel18_7126'); menue2Bootstrap('m0'); return true; " onkeyup ="  javascript: activetopBootstrap('toplevel4_7126'); menueBootstrap('m4_7126'); activesecondBootstrap('secondlevel18_7126'); menue2Bootstrap('m0'); return true; ">Benutzungssatzungen</a></li><li class="menue_group_7126_end">&nbsp;</li>
+</ul></li>  <li class="menue_point_toplevel_7126" id="toplevel5_7126"><a class="navpoint_toplevel_7126 dropdown-toggle"  data-toggle="dropdown-toggle" href="/seite/116765/bibliothek.html" onkeyup=" javascript: activetopBootstrap('toplevel5_7126'); menueBootstrap('m5_7126'); menue2Bootstrap('m0');return true; " onclick=" javascript: activetopBootstrap('toplevel5_7126'); menueBootstrap('m5_7126'); menue2Bootstrap('m0');return true; " aria-controls="m5_7126" aria-expanded="false">Bibliothek</a><div class="dropdown-toggle-button-wrapper"><div role="button" class="dropdown-toggle-button" tabindex='0' data-focusable='true' aria-label="Untermenü von Bibliothek" onclick=" javascript:  activetopBootstrap('toplevel5_7126'); menueBootstrap('m5_7126'); menue2Bootstrap('m0');return true;  " onkeyup =" javascript:  activetopBootstrap('toplevel5_7126'); menueBootstrap('m5_7126'); menue2Bootstrap('m0');return true;  " aria-controls="m5_7126" aria-expanded="false"></div></div><ul class="menue_group_7126 dropdown-menu" id="m5_7126"><li class="menue_group_7126_start">&nbsp;</li>
+<li class="menue_point_secondlevel_7126 secondlevel19_7126" id="secondlevel19_7126"><a class="navpoint_secondlevel_7126"  href="/seite/574129/veranstaltungen.html" onclick="  javascript: activetopBootstrap('toplevel5_7126'); menueBootstrap('m5_7126'); activesecondBootstrap('secondlevel19_7126'); menue2Bootstrap('m0'); return true; " onkeyup ="  javascript: activetopBootstrap('toplevel5_7126'); menueBootstrap('m5_7126'); activesecondBootstrap('secondlevel19_7126'); menue2Bootstrap('m0'); return true; ">Veranstaltungen</a></li><li class="menue_group_7126_end">&nbsp;</li>
+</ul></li>  <li class="menue_point_toplevel_7126" id="toplevel6_7126"><a class="navpoint_toplevel_7126" href="/seite/121390/restaurant.html" onclick=" javascript: activetopBootstrap('toplevel6_7126'); menueBootstrap('m0'); menue2Bootstrap('m0');return true; " onkeyup=" javascript: activetopBootstrap('toplevel6_7126'); menueBootstrap('m0'); menue2Bootstrap('m0');return true; ">Restaurant</a></li>  <li class="menue_point_toplevel_7126" id="toplevel7_7126"><a class="navpoint_toplevel_7126" href="/seite/116773/kegelbahn.html" onclick=" javascript: activetopBootstrap('toplevel7_7126'); menueBootstrap('m0'); menue2Bootstrap('m0');return true; " onkeyup=" javascript: activetopBootstrap('toplevel7_7126'); menueBootstrap('m0'); menue2Bootstrap('m0');return true; ">Kegelbahn</a></li></ul><script >              var event = navigator.userAgent.match( /iPod|iPhone|iPad/ ) ? 'touchend click' : 'click keyup mouseenter mouseleave';
+
+              $(document).ready( function() 
+              {
+                  var TopLevel    = $( '.menue_list_toplevel_7126 > li' ),
+                      SecondLevel = $( '.menue_point_secondlevel_7126 a' );
+                      
+                      TopLevel.each(function() {
+                        checkVisibilityTopLevel(this);
+                      });
+                     SecondLevel.each(function() {
+                        checkVisibilitySecondLevel(this);
+                      });
+                      
+                    TopLevel.on( event, function(){
+                        checkVisibilityTopLevel(this);
+                    } );
+                    
+                    SecondLevel.on( event, function(){
+                      checkVisibilitySecondLevel(this);
+                    } );
+                });</script>                        </div>
+                    </div>
+                </div>
+            </nav>
+        </div>
+    </header>
+    <main>
+        <div id="content">
+            <div class="row">
+                <div class="col-xs-12">
+                    <div id="aboveContent">
+                        <script src="/js/jquery-marquee/jquery.marquee.min.js?v=2"></script><script >
+                    $(document).ready(function () {
+                        window.fade = false;
+                        //avoid wrapping the newsticker into a second ul
+                        $('ul.newsticker.no-list-style').replaceWith(function() {
+                            return $('<div/>', {
+                                class: 'newsticker',
+                                html: $(this).html()
+                            });
+                        });
+                        
+                        const $newsticker = $(".newsticker");
+                        $('.newstickerNewsDiv').css('display','block').addClass('no-print');
+                            $newsticker.marquee({
+                         //speed in milliseconds of the marquee
+                        //gap in pixels between the tickers
+                        gap: 0,
+                        //time in milliseconds before the marquee will start animating
+                        delayBeforeStart: 0,
+                        //'left' or 'right'
+                        direction: 'left',
+                        //true or false - should the marquee be duplicated to show an effect of continues flow
+                        duplicated: true,
+                        pauseOnHover: false,
+                        duration: 20467,
+                    })
+                    .on("mouseenter", () => $newsticker.marquee("pause"))
+                    .on("mouseleave", () => $newsticker.marquee((window.tickerActive === undefined || window.tickerActive === true) ? "resume": "pause"));
+                    window.toggleTicker = active => $newsticker.marquee(active ? "resume": "pause");
+                    
+                    //when newsticker is initialized, the parent must become an ul
+                    $('div.js-marquee').replaceWith(function() {
+                        return $('<ul/>', {
+                            class: 'js-marquee no-list-style',
+                            html: $(this).html()
+                        });
+                    });
+                    //when newsticker is initialized, add no-screenreader class to the duplicated
+                    $('ul.js-marquee:not(:first-child)').addClass('no-screenreader');
+                    });
+                    </script><script>
+                    $(document).ready(() => {
+                        window.tickerActive = true;
+                        const tglTicker = () => {
+                            window.tickerActive = !window.tickerActive;
+                            if($newsletterToggleButton)
+                            {
+                                $newsletterToggleButton.toggleClass("stop start").attr("title", window.tickerActive ? "Ticker-Animation stoppen" : "Ticker-Animation starten").attr("aria-label", window.tickerActive ? "Animation stoppen" : "Animation starten");
+                            }
+                            if($previousButton && $nextButton && window.fade) {
+                                $previousButton.add($nextButton).attr("disabled", window.tickerActive);
+                            }
+                            if (window.toggleTicker) {
+                                window.toggleTicker(window.tickerActive);
+                            }
+                        };
+                        const previousTicker = (e) => 
+                        {
+                            if (window.nextPrevTicker) {
+                                window.nextPrevTicker($(e.target).siblings("ul.newsticker").first(), "previous");
+                            }
+                        };
+                        const nextTicker = (e) => 
+                        {
+                            if (window.nextPrevTicker) {
+                                window.nextPrevTicker($(e.target).siblings("ul.newsticker").first(), "next");
+                            }
+                        };
+                        $(document).on("keyup",function(e) {
+                           if(e.keyCode === portunaHelper.keycodes.escape){
+                               tglTicker();
+                          }
+                        });
+                        let $newsletterToggleButton;
+                        $newsletterToggleButton = $("<button>", {id: "newsticker-toggle-button", title: "Ticker-Animation stoppen", "aria-label": "Ticker-Animation stoppen", class: "stop",}).on("click", tglTicker);
+                        
+                         let $previousButton = $("<button>", {id: "newsticker-previous-button", title: "Ticker vorheriger Eintrag", "aria-label": "Ticker vorheriger Eintrag", class: "previous", disabled: true,}).on("click", previousTicker);
+                        
+                        let $nextButton = $("<button>", {id: "newsticker-next-button", title: "Ticker nächster Eintrag", "aria-label": "Ticker nächster Eintrag", class: "next", disabled: true,}).on("click", nextTicker);
+                        
+                        let showNewsTickerToggleButtonLeft = true;
+                        let $newstickerPosition = $(".newsticker-position .newsticker");
+                        
+                        if (window.fade)
+                        {
+                            if (showNewsTickerToggleButtonLeft) {
+                                $newstickerPosition.before($newsletterToggleButton, $previousButton, $nextButton);
+                            } else {
+                                $newstickerPosition.after($newsletterToggleButton, $previousButton, $nextButton);
+                            }
+                        }
+                        else 
+                        {
+                            if (showNewsTickerToggleButtonLeft) {
+                                $newstickerPosition.before($newsletterToggleButton);
+                            } else {
+                                $newstickerPosition.after($newsletterToggleButton);
+                            }
+                        } 
+                    });
+                </script><article class="newsticker-position"><h2>Veranstaltungs-Ticker</h2><ul class="newsticker no-list-style"><li class="newstickerNewsDiv newstickerNews1"><span class="newstickerGap"></span><span class="newstickerSeperator" aria-hidden="true"></span><span class="newstickerGapInner"></span><span class="newstickerNews">
+<a href="/veranstaltungen/2918132/2026/12/13/viva-musica-macht-musik-e.-v.-galakonzert-the-sound-of-movie-2" title="Link zu: Viva&#x20;Musica&#x20;macht&#x20;Musik&#x20;e.&#x20;V.&#x3A;&#x20;&#x20;Galakonzert&#x20;&amp;quot&#x3B;The&#x20;Sound&#x20;of&#x20;Movie&#x20;2&amp;quot&#x3B;">13.&#8203;12.&#8203;2026   Viva Musica macht Musik e. V.:  Galakonzert &quot;The Sound of Movie 2&quot;</a></span><span class="newstickerGapInner"></span><span class="newstickerSeperator" aria-hidden="true"></span><span class="newstickerGap"></span></li><li class="newstickerNewsDiv newstickerNews2"><span class="newstickerGap"></span><span class="newstickerSeperator" aria-hidden="true"></span><span class="newstickerGapInner"></span><span class="newstickerNews">
+<a href="/veranstaltungen/2886843/2026/12/14/traenkler-s-puppentheater--kasper-und-der-verzauberte-weihnachtsmann" title="Link zu: Tr&amp;auml&#x3B;nkler&amp;&#x23;039&#x3B;s&#x20;Puppentheater&#x20;&amp;ndash&#x3B;&#x20;Kasper&#x20;und&#x20;der&#x20;verzauberte&#x20;Weihnachtsmann">14.&#8203;12.&#8203;2026   Tr&auml;nkler&#039;s Puppentheater &ndash; Kasper und der verzauberte Weihnachtsmann</a></span><span class="newstickerGapInner"></span><span class="newstickerSeperator" aria-hidden="true"></span><span class="newstickerGap"></span></li><li class="newstickerNewsDiv newstickerNews3"><span class="newstickerGap"></span><span class="newstickerSeperator" aria-hidden="true"></span><span class="newstickerGapInner"></span><span class="newstickerNews">
+<a href="/veranstaltungen/2781382/2026/12/15/kurzfilmtag-film-ab" title="Link zu: Kurzfilmtag&#x20;-&#x20;Film&#x20;ab&#x21;">15.&#8203;12.&#8203;2026   Kurzfilmtag - Film ab!</a></span><span class="newstickerGapInner"></span><span class="newstickerSeperator" aria-hidden="true"></span><span class="newstickerGap"></span></li><li class="newstickerNewsDiv newstickerNews4"><span class="newstickerGap"></span><span class="newstickerSeperator" aria-hidden="true"></span><span class="newstickerGapInner"></span><span class="newstickerNews">
+<a href="/veranstaltungen/2886861/2026/12/17/familienmusical-tarzan" title="Link zu: Familienmusical&#x20;&amp;bdquo&#x3B;Tarzan&amp;ldquo&#x3B;">17.&#8203;12.&#8203;2026   Familienmusical &bdquo;Tarzan&ldquo;</a></span><span class="newstickerGapInner"></span><span class="newstickerSeperator" aria-hidden="true"></span><span class="newstickerGap"></span></li><li class="newstickerNewsDiv newstickerNews5"><span class="newstickerGap"></span><span class="newstickerSeperator" aria-hidden="true"></span><span class="newstickerGapInner"></span><span class="newstickerNews">
+<a href="/veranstaltungen/2776905/2026/12/18/one-violin-orchestra" title="Link zu: ONE&#x20;VIOLIN&#x20;ORCHESTRA">18.&#8203;12.&#8203;2026   ONE VIOLIN ORCHESTRA</a></span><span class="newstickerGapInner"></span><span class="newstickerSeperator" aria-hidden="true"></span><span class="newstickerGap"></span></li><li class="newstickerNewsDiv newstickerNews6 no-screenreader"><span class="newstickerGap"></span><span class="newstickerSeperator" aria-hidden="true"></span><span class="newstickerGapInner"></span><span class="newstickerNews">
+<a href="/veranstaltungen/2918132/2026/12/13/viva-musica-macht-musik-e.-v.-galakonzert-the-sound-of-movie-2" title="Link zu: Viva&#x20;Musica&#x20;macht&#x20;Musik&#x20;e.&#x20;V.&#x3A;&#x20;&#x20;Galakonzert&#x20;&amp;quot&#x3B;The&#x20;Sound&#x20;of&#x20;Movie&#x20;2&amp;quot&#x3B;">13.&#8203;12.&#8203;2026   Viva Musica macht Musik e. V.:  Galakonzert &quot;The Sound of Movie 2&quot;</a></span><span class="newstickerGapInner"></span><span class="newstickerSeperator" aria-hidden="true"></span><span class="newstickerGap"></span></li><li class="newstickerNewsDiv newstickerNews7 no-screenreader"><span class="newstickerGap"></span><span class="newstickerSeperator" aria-hidden="true"></span><span class="newstickerGapInner"></span><span class="newstickerNews">
+<a href="/veranstaltungen/2886843/2026/12/14/traenkler-s-puppentheater--kasper-und-der-verzauberte-weihnachtsmann" title="Link zu: Tr&amp;auml&#x3B;nkler&amp;&#x23;039&#x3B;s&#x20;Puppentheater&#x20;&amp;ndash&#x3B;&#x20;Kasper&#x20;und&#x20;der&#x20;verzauberte&#x20;Weihnachtsmann">14.&#8203;12.&#8203;2026   Tr&auml;nkler&#039;s Puppentheater &ndash; Kasper und der verzauberte Weihnachtsmann</a></span><span class="newstickerGapInner"></span><span class="newstickerSeperator" aria-hidden="true"></span><span class="newstickerGap"></span></li><li class="newstickerNewsDiv newstickerNews8 no-screenreader"><span class="newstickerGap"></span><span class="newstickerSeperator" aria-hidden="true"></span><span class="newstickerGapInner"></span><span class="newstickerNews">
+<a href="/veranstaltungen/2781382/2026/12/15/kurzfilmtag-film-ab" title="Link zu: Kurzfilmtag&#x20;-&#x20;Film&#x20;ab&#x21;">15.&#8203;12.&#8203;2026   Kurzfilmtag - Film ab!</a></span><span class="newstickerGapInner"></span><span class="newstickerSeperator" aria-hidden="true"></span><span class="newstickerGap"></span></li><li class="newstickerNewsDiv newstickerNews9 no-screenreader"><span class="newstickerGap"></span><span class="newstickerSeperator" aria-hidden="true"></span><span class="newstickerGapInner"></span><span class="newstickerNews">
+<a href="/veranstaltungen/2886861/2026/12/17/familienmusical-tarzan" title="Link zu: Familienmusical&#x20;&amp;bdquo&#x3B;Tarzan&amp;ldquo&#x3B;">17.&#8203;12.&#8203;2026   Familienmusical &bdquo;Tarzan&ldquo;</a></span><span class="newstickerGapInner"></span><span class="newstickerSeperator" aria-hidden="true"></span><span class="newstickerGap"></span></li><li class="newstickerNewsDiv newstickerNews10 no-screenreader"><span class="newstickerGap"></span><span class="newstickerSeperator" aria-hidden="true"></span><span class="newstickerGapInner"></span><span class="newstickerNews">
+<a href="/veranstaltungen/2776905/2026/12/18/one-violin-orchestra" title="Link zu: ONE&#x20;VIOLIN&#x20;ORCHESTRA">18.&#8203;12.&#8203;2026   ONE VIOLIN ORCHESTRA</a></span><span class="newstickerGapInner"></span><span class="newstickerSeperator" aria-hidden="true"></span><span class="newstickerGap"></span></li></ul></article>                    </div>
+                    
+                    <h1>Veranstaltungen</h1>
+    
+                <div class="filter row views_19 events_20">
+            <div class="col-xs-12">
+                <form class="dateHead" action="/veranstaltungen/rubrik.php" name="form"
+                    method="get">
+                                            <!--<div style="width: 225px;">-->
+                        <fieldset class="event-entries-new-form-select-wrapper">
+                            <legend class="event-entries-new-form-headline">Zeitraum</legend>
+                            <div class="event-entries-new-form-select datepicker-wrapper">
+                                <div style="" class="datepicker dualpicker-wrapper"><div class="startpicker-wrapper"><span>Zeitraum von </span><label class="sr-only" for="pickerInputStart">Zeitraum von</label><div class="input-wrapper"><input class="beginn img_in_input" name="beginn" id ="pickerInputStart"type="date" ></div></div><div class="endpicker-wrapper"><span style="margin-left: 5px;">bis </span><label for="pickerInputEnd" class="sr-only">bis</label><div class="input-wrapper"><input class="ende img_in_input" name="ende" id ="pickerInputEnd" type="date" ></div></div><div style="display: none; cursor: pointer;" id="delete-filter"><input type="image" onclick="void(0);" src="https://layout.verwaltungsportal.de/global/interaktiv/general/cancel.png" alt="Datumsfilter entfernen"><span class="remove-message" aria-hidden="true">Datumsfilter entfernen</span></div></div>                            </div>
+                        </fieldset>
+                        
+        <div class="event-entries-new-form-select-wrapper">
+        	<label for="events-modern-select-0" class="event-entries-new-form-headline">
+        		Monat
+        	</label>
+        	<select id="events-modern-select-0" name="monat" class="event-entries-new-form-select"><option value="0" selected="selected">Alle Monate</option><option value="2026-12">Dezember 2026</option><option value="2027-01">Januar 2027</option><option value="2027-02">Februar 2027</option><option value="2027-03">März 2027</option><option value="2027-04">April 2027</option><option value="2027-05">Mai 2027</option><option value="2027-06">Juni 2027</option><option value="2027-07">Juli 2027</option><option value="2027-08">August 2027</option><option value="2027-09">September 2027</option><option value="2027-10">Oktober 2027</option><option value="2027-11">November 2027</option><option value="2027-12">Dezember 2027</option>
+            </select>
+        </div>
+                            <div style="clear:both; height: 1px; line-height: 1px; font-size: 1px;">&nbsp;</div>
+                    <input id="filter" type="submit" value="Filtern">
+                </form>
+            </div>
+        </div>
+    
+            <div class="row views_19 event-entries-new-1">
+                    <div class="col-xs-12 col-md-6 col-lg-3 event-entry-new-1">
+                    <div
+                        class="event-entry-new-1-image active"  style="background-image: url(https://fotos.verwaltungsportal.de/events/2/9/1/8/1/3/2/Orchesterfoto_Vivaccordia_2024.webp);" >
+                         <a href="/veranstaltungen/2918132/2026/12/13/viva-musica-macht-musik-e.-v.-galakonzert-the-sound-of-movie-2" class="event-entry-new-1-image-link"><img alt="Veranstaltung: Viva Musica macht Musik e. V.:  Galakonzert &quot;The Sound of Movie 2&quot;"
+                                src="https://layout.verwaltungsportal.de/global/img/blank.gif"></a>                     </div>
+                    <div class="event-entry-new-1-content">
+                        <div class="event-entry-new-1-time">
+                            So, <time datetime="2026-12-13">13. Dez 2026</time>                        </div>
+                        <div class="event-entry-new-1-daytime">
+                            <time>16:00</time> – <time>18:30</time> Uhr&nbsp;
+                        </div>
+                        <div class="event-entry-new-1-headline">
+                                                            <h2 class="legacy_h6"><a href="/veranstaltungen/2918132/2026/12/13/viva-musica-macht-musik-e.-v.-galakonzert-the-sound-of-movie-2" aria-label="Veranstaltung: Viva Musica macht Musik e. V.:  Galakonzert &quot;The Sound of Movie 2&quot;">Viva Musica macht Musik e. V.:  Galakonzert &quot;The Sound of Movie 2&quot;</a></h2>
+                                                        </div>
+                        <div class="event-entry-new-1-location">
+                                                    </div>
+                                            </div>
+                </div>
+                            <div class="col-xs-12 col-md-6 col-lg-3 event-entry-new-1">
+                    <div
+                        class="event-entry-new-1-image active"  style="background-image: url(https://fotos.verwaltungsportal.de/events/2/8/8/6/8/4/3/Traenklers_Puppenbuehne_Puppenfoto.jpg);" >
+                         <a href="/veranstaltungen/2886843/2026/12/14/traenkler-s-puppentheater--kasper-und-der-verzauberte-weihnachtsmann" class="event-entry-new-1-image-link"><img alt="Veranstaltung: Tr&auml;nkler&#039;s Puppentheater &ndash; Kasper und der verzauberte Weihnachtsmann"
+                                src="https://layout.verwaltungsportal.de/global/img/blank.gif"></a>                     </div>
+                    <div class="event-entry-new-1-content">
+                        <div class="event-entry-new-1-time">
+                            Mo, <time datetime="2026-12-14">14. Dez 2026</time>                        </div>
+                        <div class="event-entry-new-1-daytime">
+                            <time>16:30</time> – <time>17:15</time> Uhr&nbsp;
+                        </div>
+                        <div class="event-entry-new-1-headline">
+                                                            <h2 class="legacy_h6"><a href="/veranstaltungen/2886843/2026/12/14/traenkler-s-puppentheater--kasper-und-der-verzauberte-weihnachtsmann" aria-label="Veranstaltung: Tr&auml;nkler&#039;s Puppentheater &ndash; Kasper und der verzauberte Weihnachtsmann">Tr&auml;nkler&#039;s Puppentheater &ndash; Kasper und der verzauberte Weihnachtsmann</a></h2>
+                                                        </div>
+                        <div class="event-entry-new-1-location">
+                                                    </div>
+                                            </div>
+                </div>
+                            <div class="col-xs-12 col-md-6 col-lg-3 event-entry-new-1">
+                    <div
+                        class="event-entry-new-1-image active"  style="background-image: url(https://fotos.verwaltungsportal.de/events/2/7/8/1/3/8/2/10497-FB_link.webp);" >
+                         <a href="/veranstaltungen/2781382/2026/12/15/kurzfilmtag-film-ab" class="event-entry-new-1-image-link"><img alt="Veranstaltung: Kurzfilmtag - Film ab!"
+                                src="https://layout.verwaltungsportal.de/global/img/blank.gif"></a>                     </div>
+                    <div class="event-entry-new-1-content">
+                        <div class="event-entry-new-1-time">
+                            Di, <time datetime="2026-12-15">15. Dez 2026</time>                        </div>
+                        <div class="event-entry-new-1-daytime">
+                            <time>09:30</time> – <time>17:00</time> Uhr&nbsp;
+                        </div>
+                        <div class="event-entry-new-1-headline">
+                                                            <h2 class="legacy_h6"><a href="/veranstaltungen/2781382/2026/12/15/kurzfilmtag-film-ab" aria-label="Veranstaltung: Kurzfilmtag - Film ab!">Kurzfilmtag - Film ab!</a></h2>
+                                                        </div>
+                        <div class="event-entry-new-1-location">
+                                                    </div>
+                                            </div>
+                </div>
+                            <div class="col-xs-12 col-md-6 col-lg-3 event-entry-new-1">
+                    <div
+                        class="event-entry-new-1-image active"  style="background-image: url(https://fotos.verwaltungsportal.de/events/2/8/8/6/8/6/1/tarzan-musical-plakat-quer-1920x1080px-theater-lib.webp);" >
+                         <a href="/veranstaltungen/2886861/2026/12/17/familienmusical-tarzan" class="event-entry-new-1-image-link"><img alt="Veranstaltung: Familienmusical &bdquo;Tarzan&ldquo;"
+                                src="https://layout.verwaltungsportal.de/global/img/blank.gif"></a>                     </div>
+                    <div class="event-entry-new-1-content">
+                        <div class="event-entry-new-1-time">
+                            Do, <time datetime="2026-12-17">17. Dez 2026</time>                        </div>
+                        <div class="event-entry-new-1-daytime">
+                            <time>16:00</time> – <time>18:00</time> Uhr&nbsp;
+                        </div>
+                        <div class="event-entry-new-1-headline">
+                                                            <h2 class="legacy_h6"><a href="/veranstaltungen/2886861/2026/12/17/familienmusical-tarzan" aria-label="Veranstaltung: Familienmusical &bdquo;Tarzan&ldquo;">Familienmusical &bdquo;Tarzan&ldquo;</a></h2>
+                                                        </div>
+                        <div class="event-entry-new-1-location">
+                                                    </div>
+                                            </div>
+                </div>
+                            <div class="col-xs-12 col-md-6 col-lg-3 event-entry-new-1">
+                    <div
+                        class="event-entry-new-1-image active"  style="background-image: url(https://fotos.verwaltungsportal.de/events/2/7/7/6/9/0/5/OVO_Christmas_quer.webp);" >
+                         <a href="/veranstaltungen/2776905/2026/12/18/one-violin-orchestra" class="event-entry-new-1-image-link"><img alt="Veranstaltung: ONE VIOLIN ORCHESTRA"
+                                src="https://layout.verwaltungsportal.de/global/img/blank.gif"></a>                     </div>
+                    <div class="event-entry-new-1-content">
+                        <div class="event-entry-new-1-time">
+                            Fr, <time datetime="2026-12-18">18. Dez 2026</time>                        </div>
+                        <div class="event-entry-new-1-daytime">
+                            <time>20:00</time> Uhr&nbsp;
+                        </div>
+                        <div class="event-entry-new-1-headline">
+                                                            <h2 class="legacy_h6"><a href="/veranstaltungen/2776905/2026/12/18/one-violin-orchestra" aria-label="Veranstaltung: ONE VIOLIN ORCHESTRA">ONE VIOLIN ORCHESTRA</a></h2>
+                                                        </div>
+                        <div class="event-entry-new-1-location">
+                                                    </div>
+                                            </div>
+                </div>
+                            <div class="col-xs-12 col-md-6 col-lg-3 event-entry-new-1">
+                    <div
+                        class="event-entry-new-1-image active"  style="background-image: url(https://fotos.verwaltungsportal.de/events/2/9/2/2/7/6/3/4._Konzert.webp);" >
+                         <a href="/veranstaltungen/2922763/2026/12/19/kammerkonzerte-neuenhagen-il-concertino-virtuoso" class="event-entry-new-1-image-link"><img alt="Veranstaltung: Kammerkonzerte Neuenhagen: Il Concertino Virtuoso"
+                                src="https://layout.verwaltungsportal.de/global/img/blank.gif"></a>                     </div>
+                    <div class="event-entry-new-1-content">
+                        <div class="event-entry-new-1-time">
+                            Sa, <time datetime="2026-12-19">19. Dez 2026</time>                        </div>
+                        <div class="event-entry-new-1-daytime">
+                            <time>19:00</time> Uhr&nbsp;
+                        </div>
+                        <div class="event-entry-new-1-headline">
+                                                            <h2 class="legacy_h6"><a href="/veranstaltungen/2922763/2026/12/19/kammerkonzerte-neuenhagen-il-concertino-virtuoso" aria-label="Veranstaltung: Kammerkonzerte Neuenhagen: Il Concertino Virtuoso">Kammerkonzerte Neuenhagen: Il Concertino Virtuoso</a></h2>
+                                                        </div>
+                        <div class="event-entry-new-1-location">
+                                                    </div>
+                                            </div>
+                </div>
+                            <div class="col-xs-12 col-md-6 col-lg-3 event-entry-new-1">
+                    <div
+                        class="event-entry-new-1-image active"  style="background-image: url(https://fotos.verwaltungsportal.de/events/2/8/5/9/1/9/5/250701-Heinz-Rudolf-Kunze-Creator-Rene-Gaens.webp);" >
+                         <a href="/veranstaltungen/2859195/2026/12/20/heinz-rudolf-kunze-konzert" class="event-entry-new-1-image-link"><img alt="Veranstaltung: Heinz Rudolf Kunze - Konzert"
+                                src="https://layout.verwaltungsportal.de/global/img/blank.gif"></a>                     </div>
+                    <div class="event-entry-new-1-content">
+                        <div class="event-entry-new-1-time">
+                            So, <time datetime="2026-12-20">20. Dez 2026</time>                        </div>
+                        <div class="event-entry-new-1-daytime">
+                            <time>18:00</time> – <time>20:30</time> Uhr&nbsp;
+                        </div>
+                        <div class="event-entry-new-1-headline">
+                                                            <h2 class="legacy_h6"><a href="/veranstaltungen/2859195/2026/12/20/heinz-rudolf-kunze-konzert" aria-label="Veranstaltung: Heinz Rudolf Kunze - Konzert">Heinz Rudolf Kunze - Konzert</a></h2>
+                                                        </div>
+                        <div class="event-entry-new-1-location">
+                                                    </div>
+                                            </div>
+                </div>
+                            <div class="col-xs-12 col-md-6 col-lg-3 event-entry-new-1">
+                    <div
+                        class="event-entry-new-1-image active"  style="background-image: url(https://fotos.verwaltungsportal.de/events/2/8/5/7/2/2/6/Der_Traumzauberbaum_-_Herr_Kellerstaub_rettet_Weih.webp);" >
+                         <a href="/veranstaltungen/2857226/2026/12/21/der-traumzauberbaum-herr-kellerstaub-rettet-weihnachten" class="event-entry-new-1-image-link"><img alt="Veranstaltung: Der Traumzauberbaum - Herr Kellerstaub rettet Weihnachten"
+                                src="https://layout.verwaltungsportal.de/global/img/blank.gif"></a>                     </div>
+                    <div class="event-entry-new-1-content">
+                        <div class="event-entry-new-1-time">
+                            Mo, <time datetime="2026-12-21">21. Dez 2026</time>                        </div>
+                        <div class="event-entry-new-1-daytime">
+                            <time>16:00</time> – <time>17:30</time> Uhr&nbsp;
+                        </div>
+                        <div class="event-entry-new-1-headline">
+                                                            <h2 class="legacy_h6"><a href="/veranstaltungen/2857226/2026/12/21/der-traumzauberbaum-herr-kellerstaub-rettet-weihnachten" aria-label="Veranstaltung: Der Traumzauberbaum - Herr Kellerstaub rettet Weihnachten">Der Traumzauberbaum - Herr Kellerstaub rettet Weihnachten</a></h2>
+                                                        </div>
+                        <div class="event-entry-new-1-location">
+                                                    </div>
+                                            </div>
+                </div>
+                            <div class="col-xs-12 col-md-6 col-lg-3 event-entry-new-1">
+                    <div
+                        class="event-entry-new-1-image active"  style="background-image: url(https://fotos.verwaltungsportal.de/events/2/9/3/7/6/6/2/Grafik_TeamLebensretter.jpg);" >
+                         <a href="/veranstaltungen/2937662/2026/12/28/blutspende-aktionstag" class="event-entry-new-1-image-link"><img alt="Veranstaltung: Blutspende-Aktionstag"
+                                src="https://layout.verwaltungsportal.de/global/img/blank.gif"></a>                     </div>
+                    <div class="event-entry-new-1-content">
+                        <div class="event-entry-new-1-time">
+                            Mo, <time datetime="2026-12-28">28. Dez 2026</time>                        </div>
+                        <div class="event-entry-new-1-daytime">
+                            <time>15:00</time> – <time>19:00</time> Uhr&nbsp;
+                        </div>
+                        <div class="event-entry-new-1-headline">
+                                                            <h2 class="legacy_h6"><a href="/veranstaltungen/2937662/2026/12/28/blutspende-aktionstag" aria-label="Veranstaltung: Blutspende-Aktionstag">Blutspende-Aktionstag</a></h2>
+                                                        </div>
+                        <div class="event-entry-new-1-location">
+                                                    </div>
+                                            </div>
+                </div>
+                            <div class="col-xs-12 col-md-6 col-lg-3 event-entry-new-1">
+                    <div
+                        class="event-entry-new-1-image active"  style="background-image: url(https://fotos.verwaltungsportal.de/events/2/8/7/0/9/9/7/Tourplakat_SCM_2026_kleiner.webp);" >
+                         <a href="/veranstaltungen/2870997/2026/12/29/stern-combo-meissen" class="event-entry-new-1-image-link"><img alt="Veranstaltung: Stern-Combo Meissen"
+                                src="https://layout.verwaltungsportal.de/global/img/blank.gif"></a>                     </div>
+                    <div class="event-entry-new-1-content">
+                        <div class="event-entry-new-1-time">
+                            Di, <time datetime="2026-12-29">29. Dez 2026</time>                        </div>
+                        <div class="event-entry-new-1-daytime">
+                            <time>19:00</time> Uhr&nbsp;
+                        </div>
+                        <div class="event-entry-new-1-headline">
+                                                            <h2 class="legacy_h6"><a href="/veranstaltungen/2870997/2026/12/29/stern-combo-meissen" aria-label="Veranstaltung: Stern-Combo Meissen">Stern-Combo Meissen</a></h2>
+                                                        </div>
+                        <div class="event-entry-new-1-location">
+                                                    </div>
+                                            </div>
+                </div>
+                            <div class="col-xs-12 col-md-6 col-lg-3 event-entry-new-1">
+                    <div
+                        class="event-entry-new-1-image active"  style="background-image: url(https://fotos.verwaltungsportal.de/events/2/9/1/3/5/2/9/Collage_23sws.webp);" >
+                         <a href="/veranstaltungen/2913529/2026/12/31/silvester-mit-der-partyshowband-sowieso" class="event-entry-new-1-image-link"><img alt="Veranstaltung: Silvester mit der Partyshowband SOWIESO"
+                                src="https://layout.verwaltungsportal.de/global/img/blank.gif"></a>                     </div>
+                    <div class="event-entry-new-1-content">
+                        <div class="event-entry-new-1-time">
+                            Do, <time datetime="2026-12-31">31. Dez 2026</time>                        </div>
+                        <div class="event-entry-new-1-daytime">
+                            <time>16:00</time> – <time>19:00</time> Uhr&nbsp;
+                        </div>
+                        <div class="event-entry-new-1-headline">
+                                                            <h2 class="legacy_h6"><a href="/veranstaltungen/2913529/2026/12/31/silvester-mit-der-partyshowband-sowieso" aria-label="Veranstaltung: Silvester mit der Partyshowband SOWIESO">Silvester mit der Partyshowband SOWIESO</a></h2>
+                                                        </div>
+                        <div class="event-entry-new-1-location">
+                                                    </div>
+                                            </div>
+                </div>
+                            <div class="col-xs-12 col-md-6 col-lg-3 event-entry-new-1">
+                    <div
+                        class="event-entry-new-1-image active"  style="background-image: url(https://fotos.verwaltungsportal.de/events/3/0/0/6/8/8/2/oeffentliche-chorprobe-frauenchor.webp);" >
+                         <a href="/veranstaltungen/3006882/2027/01/04/oeffentliche-chorprobe-frauenchor-neuenhagen" class="event-entry-new-1-image-link"><img alt="Veranstaltung: &Ouml;ffentliche Chorprobe Frauenchor Neuenhagen"
+                                src="https://layout.verwaltungsportal.de/global/img/blank.gif"></a>                     </div>
+                    <div class="event-entry-new-1-content">
+                        <div class="event-entry-new-1-time">
+                            Mo, <time datetime="2027-01-04">04. Jan 2027</time>                        </div>
+                        <div class="event-entry-new-1-daytime">
+                            <time>19:00</time> Uhr&nbsp;
+                        </div>
+                        <div class="event-entry-new-1-headline">
+                                                            <h2 class="legacy_h6"><a href="/veranstaltungen/3006882/2027/01/04/oeffentliche-chorprobe-frauenchor-neuenhagen" aria-label="Veranstaltung: &Ouml;ffentliche Chorprobe Frauenchor Neuenhagen">&Ouml;ffentliche Chorprobe Frauenchor Neuenhagen</a></h2>
+                                                        </div>
+                        <div class="event-entry-new-1-location">
+                                                    </div>
+                                            </div>
+                </div>
+                            <div class="col-xs-12 col-md-6 col-lg-3 event-entry-new-1">
+                    <div
+                        class="event-entry-new-1-image active"  style="background-image: url(https://fotos.verwaltungsportal.de/events/2/8/9/1/3/3/7/Best_of_Black_Gospel_Pressebild_JanSadler.webp);" >
+                         <a href="/veranstaltungen/2891337/2027/01/05/the-best-of-black-gospel--joy-to-the-world-tour" class="event-entry-new-1-image-link"><img alt="Veranstaltung: The BEST of Black Gospel &ndash; Joy to the World Tour"
+                                src="https://layout.verwaltungsportal.de/global/img/blank.gif"></a>                     </div>
+                    <div class="event-entry-new-1-content">
+                        <div class="event-entry-new-1-time">
+                            Di, <time datetime="2027-01-05">05. Jan 2027</time>                        </div>
+                        <div class="event-entry-new-1-daytime">
+                            <time>19:30</time> – <time>22:00</time> Uhr&nbsp;
+                        </div>
+                        <div class="event-entry-new-1-headline">
+                                                            <h2 class="legacy_h6"><a href="/veranstaltungen/2891337/2027/01/05/the-best-of-black-gospel--joy-to-the-world-tour" aria-label="Veranstaltung: The BEST of Black Gospel &ndash; Joy to the World Tour">The BEST of Black Gospel &ndash; Joy to the World Tour</a></h2>
+                                                        </div>
+                        <div class="event-entry-new-1-location">
+                                                    </div>
+                                            </div>
+                </div>
+                            <div class="col-xs-12 col-md-6 col-lg-3 event-entry-new-1">
+                    <div
+                        class="event-entry-new-1-image active"  style="background-image: url(https://fotos.verwaltungsportal.de/events/2/9/2/1/4/2/7/3-P_1498835-2000.jpg);" >
+                         <a href="/veranstaltungen/2921427/2027/01/10/neujahrskonzert-mit-dem-brandenburgischen-staatsorchester-frankfurt" class="event-entry-new-1-image-link"><img alt="Veranstaltung: Neujahrskonzert mit dem  Brandenburgischen Staatsorchester Frankfurt"
+                                src="https://layout.verwaltungsportal.de/global/img/blank.gif"></a>                     </div>
+                    <div class="event-entry-new-1-content">
+                        <div class="event-entry-new-1-time">
+                            So, <time datetime="2027-01-10">10. Jan 2027</time>                        </div>
+                        <div class="event-entry-new-1-daytime">
+                            <time>16:00</time> – <time>18:00</time> Uhr&nbsp;
+                        </div>
+                        <div class="event-entry-new-1-headline">
+                                                            <h2 class="legacy_h6"><a href="/veranstaltungen/2921427/2027/01/10/neujahrskonzert-mit-dem-brandenburgischen-staatsorchester-frankfurt" aria-label="Veranstaltung: Neujahrskonzert mit dem  Brandenburgischen Staatsorchester Frankfurt">Neujahrskonzert mit dem  Brandenburgischen Staatsorchester Frankfurt</a></h2>
+                                                        </div>
+                        <div class="event-entry-new-1-location">
+                                                    </div>
+                                            </div>
+                </div>
+                            <div class="col-xs-12 col-md-6 col-lg-3 event-entry-new-1">
+                    <div
+                        class="event-entry-new-1-image active"  style="background-image: url(https://fotos.verwaltungsportal.de/events/2/9/9/4/2/6/2/Stiftung_DDR-Veranstaltung_A1_A3.webp);" >
+                         <a href="/veranstaltungen/2994262/2027/01/13/nah-dran-der-talk-im-buergerhaus-mit-egon-krenz" class="event-entry-new-1-image-link"><img alt="Veranstaltung: Nah dran - Der Talk im B&uuml;rgerhaus mit Egon Krenz"
+                                src="https://layout.verwaltungsportal.de/global/img/blank.gif"></a>                     </div>
+                    <div class="event-entry-new-1-content">
+                        <div class="event-entry-new-1-time">
+                            Mi, <time datetime="2027-01-13">13. Jan 2027</time>                        </div>
+                        <div class="event-entry-new-1-daytime">
+                            <time>19:00</time> – <time>21:00</time> Uhr&nbsp;
+                        </div>
+                        <div class="event-entry-new-1-headline">
+                                                            <h2 class="legacy_h6"><a href="/veranstaltungen/2994262/2027/01/13/nah-dran-der-talk-im-buergerhaus-mit-egon-krenz" aria-label="Veranstaltung: Nah dran - Der Talk im B&uuml;rgerhaus mit Egon Krenz">Nah dran - Der Talk im B&uuml;rgerhaus mit Egon Krenz</a></h2>
+                                                        </div>
+                        <div class="event-entry-new-1-location">
+                                                    </div>
+                                            </div>
+                </div>
+                            <div class="col-xs-12 col-md-6 col-lg-3 event-entry-new-1">
+                    <div
+                        class="event-entry-new-1-image active"  style="background-image: url(https://fotos.verwaltungsportal.de/events/2/8/8/0/9/2/4/Pfeffermuehle-_Urlaub_vom_Gehirn.webp);" >
+                         <a href="/veranstaltungen/2880924/2027/01/16/leipziger-pfeffermuehle-urlaub-vom-gehirn" class="event-entry-new-1-image-link"><img alt="Veranstaltung: Leipziger Pfefferm&uuml;hle: &bdquo;Urlaub vom Gehirn&ldquo;"
+                                src="https://layout.verwaltungsportal.de/global/img/blank.gif"></a>                     </div>
+                    <div class="event-entry-new-1-content">
+                        <div class="event-entry-new-1-time">
+                            Sa, <time datetime="2027-01-16">16. Jan 2027</time>                        </div>
+                        <div class="event-entry-new-1-daytime">
+                            <time>20:00</time> – <time>22:00</time> Uhr&nbsp;
+                        </div>
+                        <div class="event-entry-new-1-headline">
+                                                            <h2 class="legacy_h6"><a href="/veranstaltungen/2880924/2027/01/16/leipziger-pfeffermuehle-urlaub-vom-gehirn" aria-label="Veranstaltung: Leipziger Pfefferm&uuml;hle: &bdquo;Urlaub vom Gehirn&ldquo;">Leipziger Pfefferm&uuml;hle: &bdquo;Urlaub vom Gehirn&ldquo;</a></h2>
+                                                        </div>
+                        <div class="event-entry-new-1-location">
+                                                    </div>
+                                            </div>
+                </div>
+                            <div class="col-xs-12 col-md-6 col-lg-3 event-entry-new-1">
+                    <div
+                        class="event-entry-new-1-image active"  style="background-image: url(https://fotos.verwaltungsportal.de/events/2/9/3/1/5/2/2/Sen-Uni_KI_Foto_Frau_Koehler.jpg);" >
+                         <a href="/veranstaltungen/2931522/2027/01/20/senioren-universitaet" class="event-entry-new-1-image-link"><img alt="Veranstaltung: Senioren-Universit&auml;t"
+                                src="https://layout.verwaltungsportal.de/global/img/blank.gif"></a>                     </div>
+                    <div class="event-entry-new-1-content">
+                        <div class="event-entry-new-1-time">
+                            Mi, <time datetime="2027-01-20">20. Jan 2027</time>                        </div>
+                        <div class="event-entry-new-1-daytime">
+                            <time>14:30</time> – <time>15:30</time> Uhr&nbsp;
+                        </div>
+                        <div class="event-entry-new-1-headline">
+                                                            <h2 class="legacy_h6"><a href="/veranstaltungen/2931522/2027/01/20/senioren-universitaet" aria-label="Veranstaltung: Senioren-Universit&auml;t">Senioren-Universit&auml;t</a></h2>
+                                                        </div>
+                        <div class="event-entry-new-1-location">
+                                                    </div>
+                                            </div>
+                </div>
+                            <div class="col-xs-12 col-md-6 col-lg-3 event-entry-new-1">
+                    <div
+                        class="event-entry-new-1-image active"  style="background-image: url(https://fotos.verwaltungsportal.de/events/3/0/2/7/9/4/9/jass_2.webp);" >
+                         <a href="/veranstaltungen/3027949/2027/01/21/jazz-und-jam-im-buergerhaus-swing-und-latin-jazz-vom-feinsten" class="event-entry-new-1-image-link"><img alt="Veranstaltung: Jazz und Jam im B&uuml;rgerhaus - Swing und Latin Jazz vom Feinsten"
+                                src="https://layout.verwaltungsportal.de/global/img/blank.gif"></a>                     </div>
+                    <div class="event-entry-new-1-content">
+                        <div class="event-entry-new-1-time">
+                            Do, <time datetime="2027-01-21">21. Jan 2027</time>                        </div>
+                        <div class="event-entry-new-1-daytime">
+                            <time>19:00</time> – <time>22:00</time> Uhr&nbsp;
+                        </div>
+                        <div class="event-entry-new-1-headline">
+                                                            <h2 class="legacy_h6"><a href="/veranstaltungen/3027949/2027/01/21/jazz-und-jam-im-buergerhaus-swing-und-latin-jazz-vom-feinsten" aria-label="Veranstaltung: Jazz und Jam im B&uuml;rgerhaus - Swing und Latin Jazz vom Feinsten">Jazz und Jam im B&uuml;rgerhaus - Swing und Latin Jazz vom Feinsten</a></h2>
+                                                        </div>
+                        <div class="event-entry-new-1-location">
+                                                    </div>
+                                            </div>
+                </div>
+                            <div class="col-xs-12 col-md-6 col-lg-3 event-entry-new-1">
+                    <div
+                        class="event-entry-new-1-image active"  style="background-image: url(https://fotos.verwaltungsportal.de/events/2/9/8/6/6/1/7/JTH_Logo_2026.webp);" >
+                         <a href="/veranstaltungen/2986617/2027/01/22/jams-tanzhaus-mitmach-folk-tanzparty" class="event-entry-new-1-image-link"><img alt="Veranstaltung: JAMS&lsquo; Tanzhaus - MITMACH-FOLK-TANZPARTY"
+                                src="https://layout.verwaltungsportal.de/global/img/blank.gif"></a>                     </div>
+                    <div class="event-entry-new-1-content">
+                        <div class="event-entry-new-1-time">
+                            Fr, <time datetime="2027-01-22">22. Jan 2027</time>                        </div>
+                        <div class="event-entry-new-1-daytime">
+                            <time>19:30</time> – <time>22:00</time> Uhr&nbsp;
+                        </div>
+                        <div class="event-entry-new-1-headline">
+                                                            <h2 class="legacy_h6"><a href="/veranstaltungen/2986617/2027/01/22/jams-tanzhaus-mitmach-folk-tanzparty" aria-label="Veranstaltung: JAMS&lsquo; Tanzhaus - MITMACH-FOLK-TANZPARTY">JAMS&lsquo; Tanzhaus - MITMACH-FOLK-TANZPARTY</a></h2>
+                                                        </div>
+                        <div class="event-entry-new-1-location">
+                                                    </div>
+                                            </div>
+                </div>
+                            <div class="col-xs-12 col-md-6 col-lg-3 event-entry-new-1">
+                    <div
+                        class="event-entry-new-1-image active"  style="background-image: url(https://fotos.verwaltungsportal.de/events/2/9/8/6/9/2/1/IMG-20261019-WA0003.webp);" >
+                         <a href="/veranstaltungen/2986921/2027/01/24/6.-neuenhagener-hochzeitsmesse" class="event-entry-new-1-image-link"><img alt="Veranstaltung: 6. Neuenhagener Hochzeitsmesse"
+                                src="https://layout.verwaltungsportal.de/global/img/blank.gif"></a>                     </div>
+                    <div class="event-entry-new-1-content">
+                        <div class="event-entry-new-1-time">
+                            So, <time datetime="2027-01-24">24. Jan 2027</time>                        </div>
+                        <div class="event-entry-new-1-daytime">
+                            <time>12:00</time> – <time>17:00</time> Uhr&nbsp;
+                        </div>
+                        <div class="event-entry-new-1-headline">
+                                                            <h2 class="legacy_h6"><a href="/veranstaltungen/2986921/2027/01/24/6.-neuenhagener-hochzeitsmesse" aria-label="Veranstaltung: 6. Neuenhagener Hochzeitsmesse">6. Neuenhagener Hochzeitsmesse</a></h2>
+                                                        </div>
+                        <div class="event-entry-new-1-location">
+                                                    </div>
+                                            </div>
+                </div>
+                            <div class="col-xs-12 col-md-6 col-lg-3 event-entry-new-1">
+                    <div
+                        class="event-entry-new-1-image active"  style="background-image: url(https://fotos.verwaltungsportal.de/events/2/8/9/1/3/5/3/PeterOrloff_Abschiedskonzert_quad.webp);" >
+                         <a href="/veranstaltungen/2891353/2027/01/25/peter-orloff-der-schwarzmeer-kosaken-chor" class="event-entry-new-1-image-link"><img alt="Veranstaltung: Peter Orloff &amp; der Schwarzmeer Kosaken-Chor"
+                                src="https://layout.verwaltungsportal.de/global/img/blank.gif"></a>                     </div>
+                    <div class="event-entry-new-1-content">
+                        <div class="event-entry-new-1-time">
+                            Mo, <time datetime="2027-01-25">25. Jan 2027</time>                        </div>
+                        <div class="event-entry-new-1-daytime">
+                            <time>18:00</time> – <time>20:30</time> Uhr&nbsp;
+                        </div>
+                        <div class="event-entry-new-1-headline">
+                                                            <h2 class="legacy_h6"><a href="/veranstaltungen/2891353/2027/01/25/peter-orloff-der-schwarzmeer-kosaken-chor" aria-label="Veranstaltung: Peter Orloff &amp; der Schwarzmeer Kosaken-Chor">Peter Orloff &amp; der Schwarzmeer Kosaken-Chor</a></h2>
+                                                        </div>
+                        <div class="event-entry-new-1-location">
+                                                    </div>
+                                            </div>
+                </div>
+                            <div class="col-xs-12 col-md-6 col-lg-3 event-entry-new-1">
+                    <div
+                        class="event-entry-new-1-image active"  style="background-image: url(https://fotos.verwaltungsportal.de/events/3/0/2/5/8/7/9/IMG-20261209-WA0007.webp);" >
+                         <a href="/veranstaltungen/3025879/2027/02/05/vicente-patíz" class="event-entry-new-1-image-link"><img alt="Veranstaltung: Vicente Pat&iacute;z"
+                                src="https://layout.verwaltungsportal.de/global/img/blank.gif"></a>                     </div>
+                    <div class="event-entry-new-1-content">
+                        <div class="event-entry-new-1-time">
+                            Fr, <time datetime="2027-02-05">05. Feb 2027</time>                        </div>
+                        <div class="event-entry-new-1-daytime">
+                            <time>19:30</time> Uhr&nbsp;
+                        </div>
+                        <div class="event-entry-new-1-headline">
+                                                            <h2 class="legacy_h6"><a href="/veranstaltungen/3025879/2027/02/05/vicente-patíz" aria-label="Veranstaltung: Vicente Pat&iacute;z">Vicente Pat&iacute;z</a></h2>
+                                                        </div>
+                        <div class="event-entry-new-1-location">
+                                                    </div>
+                                            </div>
+                </div>
+                            <div class="col-xs-12 col-md-6 col-lg-3 event-entry-new-1">
+                    <div
+                        class="event-entry-new-1-image active"  style="background-image: url(https://fotos.verwaltungsportal.de/events/2/9/0/6/7/1/8/Screenshot_2026-05-22_111705.webp);" >
+                         <a href="/veranstaltungen/2906718/2027/02/06/professor-bummbastic-neugier-ist-deine-superkraft" class="event-entry-new-1-image-link"><img alt="Veranstaltung: Professor Bummbastic - Neugier ist deine Superkraft"
+                                src="https://layout.verwaltungsportal.de/global/img/blank.gif"></a>                     </div>
+                    <div class="event-entry-new-1-content">
+                        <div class="event-entry-new-1-time">
+                            Sa, <time datetime="2027-02-06">06. Feb 2027</time>                        </div>
+                        <div class="event-entry-new-1-daytime">
+                            <time>16:30</time> – <time>18:00</time> Uhr&nbsp;
+                        </div>
+                        <div class="event-entry-new-1-headline">
+                                                            <h2 class="legacy_h6"><a href="/veranstaltungen/2906718/2027/02/06/professor-bummbastic-neugier-ist-deine-superkraft" aria-label="Veranstaltung: Professor Bummbastic - Neugier ist deine Superkraft">Professor Bummbastic - Neugier ist deine Superkraft</a></h2>
+                                                        </div>
+                        <div class="event-entry-new-1-location">
+                                                    </div>
+                                            </div>
+                </div>
+                            <div class="col-xs-12 col-md-6 col-lg-3 event-entry-new-1">
+                    <div
+                        class="event-entry-new-1-image active"  style="background-image: url(https://fotos.verwaltungsportal.de/events/2/8/8/1/9/6/0/detailGroup_293108.webp);" >
+                         <a href="/veranstaltungen/2881960/2027/02/12/tina-the-rock-legend" class="event-entry-new-1-image-link"><img alt="Veranstaltung: TINA - The Rock Legend"
+                                src="https://layout.verwaltungsportal.de/global/img/blank.gif"></a>                     </div>
+                    <div class="event-entry-new-1-content">
+                        <div class="event-entry-new-1-time">
+                            Fr, <time datetime="2027-02-12">12. Feb 2027</time>                        </div>
+                        <div class="event-entry-new-1-daytime">
+                            <time>20:00</time> – <time>22:30</time> Uhr&nbsp;
+                        </div>
+                        <div class="event-entry-new-1-headline">
+                                                            <h2 class="legacy_h6"><a href="/veranstaltungen/2881960/2027/02/12/tina-the-rock-legend" aria-label="Veranstaltung: TINA - The Rock Legend">TINA - The Rock Legend</a></h2>
+                                                        </div>
+                        <div class="event-entry-new-1-location">
+                                                    </div>
+                                            </div>
+                </div>
+                            <div class="col-xs-12 col-md-6 col-lg-3 event-entry-new-1">
+                    <div
+                        class="event-entry-new-1-image active"  style="background-image: url(https://fotos.verwaltungsportal.de/events/2/9/4/1/1/9/4/Pitiplatsch_Uebergangsfoto.webp);" >
+                         <a href="/veranstaltungen/2941194/2027/02/13/pittiplatsch-im-zauberwald" class="event-entry-new-1-image-link"><img alt="Veranstaltung: Pittiplatsch im Zauberwald"
+                                src="https://layout.verwaltungsportal.de/global/img/blank.gif"></a>                     </div>
+                    <div class="event-entry-new-1-content">
+                        <div class="event-entry-new-1-time">
+                            Sa, <time datetime="2027-02-13">13. Feb 2027</time>                        </div>
+                        <div class="event-entry-new-1-daytime">
+                            <time>16:00</time> – <time>17:00</time> Uhr&nbsp;
+                        </div>
+                        <div class="event-entry-new-1-headline">
+                                                            <h2 class="legacy_h6"><a href="/veranstaltungen/2941194/2027/02/13/pittiplatsch-im-zauberwald" aria-label="Veranstaltung: Pittiplatsch im Zauberwald">Pittiplatsch im Zauberwald</a></h2>
+                                                        </div>
+                        <div class="event-entry-new-1-location">
+                                                    </div>
+                                            </div>
+                </div>
+                            <div class="col-xs-12 col-md-6 col-lg-3 event-entry-new-1">
+                    <div
+                        class="event-entry-new-1-image active"  style="background-image: url(https://fotos.verwaltungsportal.de/events/2/9/9/6/7/9/1/Dance_Deluxe_insta.webp);" >
+                         <a href="/veranstaltungen/2996791/2027/02/14/flohmarkt-fuer-kindersachen" class="event-entry-new-1-image-link"><img alt="Veranstaltung: Flohmarkt f&uuml;r Kindersachen"
+                                src="https://layout.verwaltungsportal.de/global/img/blank.gif"></a>                     </div>
+                    <div class="event-entry-new-1-content">
+                        <div class="event-entry-new-1-time">
+                            So, <time datetime="2027-02-14">14. Feb 2027</time>                        </div>
+                        <div class="event-entry-new-1-daytime">
+                            <time>14:00</time> – <time>17:00</time> Uhr&nbsp;
+                        </div>
+                        <div class="event-entry-new-1-headline">
+                                                            <h2 class="legacy_h6"><a href="/veranstaltungen/2996791/2027/02/14/flohmarkt-fuer-kindersachen" aria-label="Veranstaltung: Flohmarkt f&uuml;r Kindersachen">Flohmarkt f&uuml;r Kindersachen</a></h2>
+                                                        </div>
+                        <div class="event-entry-new-1-location">
+                                                    </div>
+                                            </div>
+                </div>
+                            <div class="col-xs-12 col-md-6 col-lg-3 event-entry-new-1">
+                    <div
+                        class="event-entry-new-1-image active"  style="background-image: url(https://fotos.verwaltungsportal.de/events/2/9/3/1/5/2/4/Sen-Uni_KI_Foto_Frau_Koehler.jpg);" >
+                         <a href="/veranstaltungen/2931524/2027/02/17/senioren-universitaet" class="event-entry-new-1-image-link"><img alt="Veranstaltung: Senioren-Universit&auml;t"
+                                src="https://layout.verwaltungsportal.de/global/img/blank.gif"></a>                     </div>
+                    <div class="event-entry-new-1-content">
+                        <div class="event-entry-new-1-time">
+                            Mi, <time datetime="2027-02-17">17. Feb 2027</time>                        </div>
+                        <div class="event-entry-new-1-daytime">
+                            <time>14:30</time> – <time>15:30</time> Uhr&nbsp;
+                        </div>
+                        <div class="event-entry-new-1-headline">
+                                                            <h2 class="legacy_h6"><a href="/veranstaltungen/2931524/2027/02/17/senioren-universitaet" aria-label="Veranstaltung: Senioren-Universit&auml;t">Senioren-Universit&auml;t</a></h2>
+                                                        </div>
+                        <div class="event-entry-new-1-location">
+                                                    </div>
+                                            </div>
+                </div>
+                            <div class="col-xs-12 col-md-6 col-lg-3 event-entry-new-1">
+                    <div
+                        class="event-entry-new-1-image active"  style="background-image: url(https://fotos.verwaltungsportal.de/events/2/9/8/9/0/0/8/Norwegen-605587f3.webp);" >
+                         <a href="/veranstaltungen/2989008/2027/02/18/multivisionsshow-norwegen-hurtigruten" class="event-entry-new-1-image-link"><img alt="Veranstaltung: Multivisionsshow Norwegen Hurtigruten"
+                                src="https://layout.verwaltungsportal.de/global/img/blank.gif"></a>                     </div>
+                    <div class="event-entry-new-1-content">
+                        <div class="event-entry-new-1-time">
+                            Do, <time datetime="2027-02-18">18. Feb 2027</time>                        </div>
+                        <div class="event-entry-new-1-daytime">
+                            <time>16:00</time> – <time>18:00</time> Uhr&nbsp;
+                        </div>
+                        <div class="event-entry-new-1-headline">
+                                                            <h2 class="legacy_h6"><a href="/veranstaltungen/2989008/2027/02/18/multivisionsshow-norwegen-hurtigruten" aria-label="Veranstaltung: Multivisionsshow Norwegen Hurtigruten">Multivisionsshow Norwegen Hurtigruten</a></h2>
+                                                        </div>
+                        <div class="event-entry-new-1-location">
+                                                    </div>
+                                            </div>
+                </div>
+                            <div class="col-xs-12 col-md-6 col-lg-3 event-entry-new-1">
+                    <div
+                        class="event-entry-new-1-image active"  style="background-image: url(https://fotos.verwaltungsportal.de/events/2/9/8/9/0/1/0/Japan-4cea6baf.webp);" >
+                         <a href="/veranstaltungen/2989010/2027/02/18/multivisionsshow-japan" class="event-entry-new-1-image-link"><img alt="Veranstaltung: Multivisionsshow - Japan"
+                                src="https://layout.verwaltungsportal.de/global/img/blank.gif"></a>                     </div>
+                    <div class="event-entry-new-1-content">
+                        <div class="event-entry-new-1-time">
+                            Do, <time datetime="2027-02-18">18. Feb 2027</time>                        </div>
+                        <div class="event-entry-new-1-daytime">
+                            <time>19:00</time> – <time>21:00</time> Uhr&nbsp;
+                        </div>
+                        <div class="event-entry-new-1-headline">
+                                                            <h2 class="legacy_h6"><a href="/veranstaltungen/2989010/2027/02/18/multivisionsshow-japan" aria-label="Veranstaltung: Multivisionsshow - Japan">Multivisionsshow - Japan</a></h2>
+                                                        </div>
+                        <div class="event-entry-new-1-location">
+                                                    </div>
+                                            </div>
+                </div>
+                            <div class="col-xs-12 col-md-6 col-lg-3 event-entry-new-1">
+                    <div
+                        class="event-entry-new-1-image active"  style="background-image: url(https://fotos.verwaltungsportal.de/events/2/9/5/1/6/7/3/llavier_Sihoo_Kim_2019.webp);" >
+                         <a href="/veranstaltungen/2951673/2027/02/20/kammerkonzerte-neuenhagen-klavier-rezital-mit-anna-khomichko" class="event-entry-new-1-image-link"><img alt="Veranstaltung: Kammerkonzerte Neuenhagen: Klavier-Rezital mit Anna Khomichko"
+                                src="https://layout.verwaltungsportal.de/global/img/blank.gif"></a>                     </div>
+                    <div class="event-entry-new-1-content">
+                        <div class="event-entry-new-1-time">
+                            Sa, <time datetime="2027-02-20">20. Feb 2027</time>                        </div>
+                        <div class="event-entry-new-1-daytime">
+                            <time>19:00</time> Uhr&nbsp;
+                        </div>
+                        <div class="event-entry-new-1-headline">
+                                                            <h2 class="legacy_h6"><a href="/veranstaltungen/2951673/2027/02/20/kammerkonzerte-neuenhagen-klavier-rezital-mit-anna-khomichko" aria-label="Veranstaltung: Kammerkonzerte Neuenhagen: Klavier-Rezital mit Anna Khomichko">Kammerkonzerte Neuenhagen: Klavier-Rezital mit Anna Khomichko</a></h2>
+                                                        </div>
+                        <div class="event-entry-new-1-location">
+                                                    </div>
+                                            </div>
+                </div>
+                            <div class="col-xs-12 col-md-6 col-lg-3 event-entry-new-1">
+                    <div
+                        class="event-entry-new-1-image active"  style="background-image: url(https://fotos.verwaltungsportal.de/events/2/8/8/1/9/6/9/detailGroup_106247.jpg);" >
+                         <a href="/veranstaltungen/2881969/2027/02/24/dance-masters-best-of-irish-dance" class="event-entry-new-1-image-link"><img alt="Veranstaltung: DANCE MASTERS - Best Of Irish Dance"
+                                src="https://layout.verwaltungsportal.de/global/img/blank.gif"></a>                     </div>
+                    <div class="event-entry-new-1-content">
+                        <div class="event-entry-new-1-time">
+                            Mi, <time datetime="2027-02-24">24. Feb 2027</time>                        </div>
+                        <div class="event-entry-new-1-daytime">
+                            <time>19:30</time> – <time>22:00</time> Uhr&nbsp;
+                        </div>
+                        <div class="event-entry-new-1-headline">
+                                                            <h2 class="legacy_h6"><a href="/veranstaltungen/2881969/2027/02/24/dance-masters-best-of-irish-dance" aria-label="Veranstaltung: DANCE MASTERS - Best Of Irish Dance">DANCE MASTERS - Best Of Irish Dance</a></h2>
+                                                        </div>
+                        <div class="event-entry-new-1-location">
+                                                    </div>
+                                            </div>
+                </div>
+                            <div class="col-xs-12 col-md-6 col-lg-3 event-entry-new-1">
+                    <div
+                        class="event-entry-new-1-image active"  style="background-image: url(https://fotos.verwaltungsportal.de/events/2/8/8/1/9/8/1/QUEEN_ALIVE.jpg);" >
+                         <a href="/veranstaltungen/2881981/2027/02/25/forever-queen-performed-by-queen-alive" class="event-entry-new-1-image-link"><img alt="Veranstaltung: FOREVER QUEEN - performed by Queen Alive"
+                                src="https://layout.verwaltungsportal.de/global/img/blank.gif"></a>                     </div>
+                    <div class="event-entry-new-1-content">
+                        <div class="event-entry-new-1-time">
+                            Do, <time datetime="2027-02-25">25. Feb 2027</time>                        </div>
+                        <div class="event-entry-new-1-daytime">
+                            <time>19:30</time> – <time>22:00</time> Uhr&nbsp;
+                        </div>
+                        <div class="event-entry-new-1-headline">
+                                                            <h2 class="legacy_h6"><a href="/veranstaltungen/2881981/2027/02/25/forever-queen-performed-by-queen-alive" aria-label="Veranstaltung: FOREVER QUEEN - performed by Queen Alive">FOREVER QUEEN - performed by Queen Alive</a></h2>
+                                                        </div>
+                        <div class="event-entry-new-1-location">
+                                                    </div>
+                                            </div>
+                </div>
+                            <div class="col-xs-12 col-md-6 col-lg-3 event-entry-new-1">
+                    <div
+                        class="event-entry-new-1-image active"  style="background-image: url(https://fotos.verwaltungsportal.de/events/2/8/0/4/4/9/3/Uebergangsfoto.webp);" >
+                         <a href="/veranstaltungen/2804493/2027/02/26/ludger-k.-sondervermoegen" class="event-entry-new-1-image-link"><img alt="Veranstaltung: Ludger K. - Sonderverm&ouml;gen!"
+                                src="https://layout.verwaltungsportal.de/global/img/blank.gif"></a>                     </div>
+                    <div class="event-entry-new-1-content">
+                        <div class="event-entry-new-1-time">
+                            Fr, <time datetime="2027-02-26">26. Feb 2027</time>                        </div>
+                        <div class="event-entry-new-1-daytime">
+                            <time>20:00</time> – <time>22:00</time> Uhr&nbsp;
+                        </div>
+                        <div class="event-entry-new-1-headline">
+                                                            <h2 class="legacy_h6"><a href="/veranstaltungen/2804493/2027/02/26/ludger-k.-sondervermoegen" aria-label="Veranstaltung: Ludger K. - Sonderverm&ouml;gen!">Ludger K. - Sonderverm&ouml;gen!</a></h2>
+                                                        </div>
+                        <div class="event-entry-new-1-location">
+                                                    </div>
+                                            </div>
+                </div>
+                            <div class="col-xs-12 col-md-6 col-lg-3 event-entry-new-1">
+                    <div
+                        class="event-entry-new-1-image active"  style="background-image: url(https://fotos.verwaltungsportal.de/events/2/8/6/6/5/5/2/WSY_1080x1080px_Feed.jpg);" >
+                         <a href="/veranstaltungen/2866552/2027/02/27/we-salute-you-world-s-biggest-tribute-to-ac-dc" class="event-entry-new-1-image-link"><img alt="Veranstaltung: We Salute You - World&#039;s biggest Tribute to AC/DC"
+                                src="https://layout.verwaltungsportal.de/global/img/blank.gif"></a>                     </div>
+                    <div class="event-entry-new-1-content">
+                        <div class="event-entry-new-1-time">
+                            Sa, <time datetime="2027-02-27">27. Feb 2027</time>                        </div>
+                        <div class="event-entry-new-1-daytime">
+                            <time>20:00</time> – <time>22:15</time> Uhr&nbsp;
+                        </div>
+                        <div class="event-entry-new-1-headline">
+                                                            <h2 class="legacy_h6"><a href="/veranstaltungen/2866552/2027/02/27/we-salute-you-world-s-biggest-tribute-to-ac-dc" aria-label="Veranstaltung: We Salute You - World&#039;s biggest Tribute to AC/DC">We Salute You - World&#039;s biggest Tribute to AC/DC</a></h2>
+                                                        </div>
+                        <div class="event-entry-new-1-location">
+                                                    </div>
+                                            </div>
+                </div>
+                            <div class="col-xs-12 col-md-6 col-lg-3 event-entry-new-1">
+                    <div
+                        class="event-entry-new-1-image active"  style="background-image: url(https://fotos.verwaltungsportal.de/events/2/8/5/5/5/4/7/Fire.jpg);" >
+                         <a href="/veranstaltungen/2855547/2027/02/28/the-cashbags-the-johnny-cash-show" class="event-entry-new-1-image-link"><img alt="Veranstaltung: The Cashbags - The Johnny Cash Show"
+                                src="https://layout.verwaltungsportal.de/global/img/blank.gif"></a>                     </div>
+                    <div class="event-entry-new-1-content">
+                        <div class="event-entry-new-1-time">
+                            So, <time datetime="2027-02-28">28. Feb 2027</time>                        </div>
+                        <div class="event-entry-new-1-daytime">
+                            <time>19:00</time> – <time>21:30</time> Uhr&nbsp;
+                        </div>
+                        <div class="event-entry-new-1-headline">
+                                                            <h2 class="legacy_h6"><a href="/veranstaltungen/2855547/2027/02/28/the-cashbags-the-johnny-cash-show" aria-label="Veranstaltung: The Cashbags - The Johnny Cash Show">The Cashbags - The Johnny Cash Show</a></h2>
+                                                        </div>
+                        <div class="event-entry-new-1-location">
+                                                    </div>
+                                            </div>
+                </div>
+                            <div class="col-xs-12 col-md-6 col-lg-3 event-entry-new-1">
+                    <div
+                        class="event-entry-new-1-image active"  style="background-image: url(https://fotos.verwaltungsportal.de/events/2/9/2/2/6/5/9/Cover-Bild_screenshot.webp);" >
+                         <a href="/veranstaltungen/2922659/2027/03/04/the-whitney-houston-story" class="event-entry-new-1-image-link"><img alt="Veranstaltung: The Whitney Houston Story"
+                                src="https://layout.verwaltungsportal.de/global/img/blank.gif"></a>                     </div>
+                    <div class="event-entry-new-1-content">
+                        <div class="event-entry-new-1-time">
+                            Do, <time datetime="2027-03-04">04. M&auml;rz 2027</time>                        </div>
+                        <div class="event-entry-new-1-daytime">
+                            <time>19:30</time> – <time>22:00</time> Uhr&nbsp;
+                        </div>
+                        <div class="event-entry-new-1-headline">
+                                                            <h2 class="legacy_h6"><a href="/veranstaltungen/2922659/2027/03/04/the-whitney-houston-story" aria-label="Veranstaltung: The Whitney Houston Story">The Whitney Houston Story</a></h2>
+                                                        </div>
+                        <div class="event-entry-new-1-location">
+                                                    </div>
+                                            </div>
+                </div>
+                            <div class="col-xs-12 col-md-6 col-lg-3 event-entry-new-1">
+                    <div
+                        class="event-entry-new-1-image active"  style="background-image: url(https://fotos.verwaltungsportal.de/events/3/0/2/1/8/1/3/Dance_Deluxe_insta.webp);" >
+                         <a href="/veranstaltungen/3021813/2027/03/05/dance-deluxe-mit-dj-thomas-lizzara" class="event-entry-new-1-image-link"><img alt="Veranstaltung: DANCE DELUXE mit DJ Thomas Lizzara"
+                                src="https://layout.verwaltungsportal.de/global/img/blank.gif"></a>                     </div>
+                    <div class="event-entry-new-1-content">
+                        <div class="event-entry-new-1-time">
+                            Fr, <time datetime="2027-03-05">05. M&auml;rz 2027</time>                        </div>
+                        <div class="event-entry-new-1-daytime">
+                            <time>20:00</time> Uhr&nbsp;
+                        </div>
+                        <div class="event-entry-new-1-headline">
+                                                            <h2 class="legacy_h6"><a href="/veranstaltungen/3021813/2027/03/05/dance-deluxe-mit-dj-thomas-lizzara" aria-label="Veranstaltung: DANCE DELUXE mit DJ Thomas Lizzara">DANCE DELUXE mit DJ Thomas Lizzara</a></h2>
+                                                        </div>
+                        <div class="event-entry-new-1-location">
+                                                    </div>
+                                            </div>
+                </div>
+                            <div class="col-xs-12 col-md-6 col-lg-3 event-entry-new-1">
+                    <div
+                        class="event-entry-new-1-image active"  style="background-image: url(https://fotos.verwaltungsportal.de/events/2/8/8/1/8/1/5/Plakat_Atemlos_c_Genius_Concerts.webp);" >
+                         <a href="/veranstaltungen/2881815/2027/03/07/atemlos--deutsche-hits-in-sand-gemalt" class="event-entry-new-1-image-link"><img alt="Veranstaltung: ATEMLOS &ndash; deutsche Hits in Sand gemalt"
+                                src="https://layout.verwaltungsportal.de/global/img/blank.gif"></a>                     </div>
+                    <div class="event-entry-new-1-content">
+                        <div class="event-entry-new-1-time">
+                            So, <time datetime="2027-03-07">07. M&auml;rz 2027</time>                        </div>
+                        <div class="event-entry-new-1-daytime">
+                            <time>16:00</time> – <time>18:00</time> Uhr&nbsp;
+                        </div>
+                        <div class="event-entry-new-1-headline">
+                                                            <h2 class="legacy_h6"><a href="/veranstaltungen/2881815/2027/03/07/atemlos--deutsche-hits-in-sand-gemalt" aria-label="Veranstaltung: ATEMLOS &ndash; deutsche Hits in Sand gemalt">ATEMLOS &ndash; deutsche Hits in Sand gemalt</a></h2>
+                                                        </div>
+                        <div class="event-entry-new-1-location">
+                                                    </div>
+                                            </div>
+                </div>
+                            <div class="col-xs-12 col-md-6 col-lg-3 event-entry-new-1">
+                    <div
+                        class="event-entry-new-1-image active"  style="background-image: url(https://fotos.verwaltungsportal.de/events/2/9/2/2/6/4/5/K-POP-LIVE-Plakat_kurz.webp);" >
+                         <a href="/veranstaltungen/2922645/2027/03/11/k-pop-live-die-hits.-die-moves.-die-show" class="event-entry-new-1-image-link"><img alt="Veranstaltung: K-Pop Live! - Die Hits. Die Moves. Die Show."
+                                src="https://layout.verwaltungsportal.de/global/img/blank.gif"></a>                     </div>
+                    <div class="event-entry-new-1-content">
+                        <div class="event-entry-new-1-time">
+                            Do, <time datetime="2027-03-11">11. M&auml;rz 2027</time>                        </div>
+                        <div class="event-entry-new-1-daytime">
+                            <time>18:00</time> – <time>20:30</time> Uhr&nbsp;
+                        </div>
+                        <div class="event-entry-new-1-headline">
+                                                            <h2 class="legacy_h6"><a href="/veranstaltungen/2922645/2027/03/11/k-pop-live-die-hits.-die-moves.-die-show" aria-label="Veranstaltung: K-Pop Live! - Die Hits. Die Moves. Die Show.">K-Pop Live! - Die Hits. Die Moves. Die Show.</a></h2>
+                                                        </div>
+                        <div class="event-entry-new-1-location">
+                                                    </div>
+                                            </div>
+                </div>
+                            <div class="col-xs-12 col-md-6 col-lg-3 event-entry-new-1">
+                    <div
+                        class="event-entry-new-1-image active"  style="background-image: url(https://fotos.verwaltungsportal.de/events/3/0/0/7/5/9/9/MEDLZ_final_online.webp);" >
+                         <a href="/veranstaltungen/3007599/2027/03/12/frauentag-spezial-mit-den-medlz-a-cappella-mit-power-und-nostalgie" class="event-entry-new-1-image-link"><img alt="Veranstaltung: Frauentag-Spezial mit den MEDLZ: A cappella mit Power und Nostalgie!"
+                                src="https://layout.verwaltungsportal.de/global/img/blank.gif"></a>                     </div>
+                    <div class="event-entry-new-1-content">
+                        <div class="event-entry-new-1-time">
+                            Fr, <time datetime="2027-03-12">12. M&auml;rz 2027</time>                        </div>
+                        <div class="event-entry-new-1-daytime">
+                            <time>19:30</time> Uhr&nbsp;
+                        </div>
+                        <div class="event-entry-new-1-headline">
+                                                            <h2 class="legacy_h6"><a href="/veranstaltungen/3007599/2027/03/12/frauentag-spezial-mit-den-medlz-a-cappella-mit-power-und-nostalgie" aria-label="Veranstaltung: Frauentag-Spezial mit den MEDLZ: A cappella mit Power und Nostalgie!">Frauentag-Spezial mit den MEDLZ: A cappella mit Power und Nostalgie!</a></h2>
+                                                        </div>
+                        <div class="event-entry-new-1-location">
+                                                    </div>
+                                            </div>
+                </div>
+                            <div class="col-xs-12 col-md-6 col-lg-3 event-entry-new-1">
+                    <div
+                        class="event-entry-new-1-image active"  style="background-image: url(https://fotos.verwaltungsportal.de/events/2/9/5/1/6/8/3/String_Quartet_Sander_Stuart.webp);" >
+                         <a href="/veranstaltungen/2951683/2027/03/13/kammerkonzerte-neuenhagen-vision-string-quartet" class="event-entry-new-1-image-link"><img alt="Veranstaltung: Kammerkonzerte Neuenhagen: vision string quartet"
+                                src="https://layout.verwaltungsportal.de/global/img/blank.gif"></a>                     </div>
+                    <div class="event-entry-new-1-content">
+                        <div class="event-entry-new-1-time">
+                            Sa, <time datetime="2027-03-13">13. M&auml;rz 2027</time>                        </div>
+                        <div class="event-entry-new-1-daytime">
+                            <time>19:00</time> Uhr&nbsp;
+                        </div>
+                        <div class="event-entry-new-1-headline">
+                                                            <h2 class="legacy_h6"><a href="/veranstaltungen/2951683/2027/03/13/kammerkonzerte-neuenhagen-vision-string-quartet" aria-label="Veranstaltung: Kammerkonzerte Neuenhagen: vision string quartet">Kammerkonzerte Neuenhagen: vision string quartet</a></h2>
+                                                        </div>
+                        <div class="event-entry-new-1-location">
+                                                    </div>
+                                            </div>
+                </div>
+                            <div class="col-xs-12 col-md-6 col-lg-3 event-entry-new-1">
+                    <div
+                        class="event-entry-new-1-image active"  style="background-image: url(https://fotos.verwaltungsportal.de/events/3/0/2/7/9/5/8/clapton.webp);" >
+                         <a href="/veranstaltungen/3027958/2027/03/14/mtvs-magic-live-again-eric-clapton-unplugged-performed-by-24-nights" class="event-entry-new-1-image-link"><img alt="Veranstaltung: MTV&acute;s Magic - Live Again! ERIC CLAPTON Unplugged - performed by 24 nights"
+                                src="https://layout.verwaltungsportal.de/global/img/blank.gif"></a>                     </div>
+                    <div class="event-entry-new-1-content">
+                        <div class="event-entry-new-1-time">
+                            So, <time datetime="2027-03-14">14. M&auml;rz 2027</time>                        </div>
+                        <div class="event-entry-new-1-daytime">
+                            <time>19:00</time> Uhr&nbsp;
+                        </div>
+                        <div class="event-entry-new-1-headline">
+                                                            <h2 class="legacy_h6"><a href="/veranstaltungen/3027958/2027/03/14/mtvs-magic-live-again-eric-clapton-unplugged-performed-by-24-nights" aria-label="Veranstaltung: MTV&acute;s Magic - Live Again! ERIC CLAPTON Unplugged - performed by 24 nights">MTV&acute;s Magic - Live Again! ERIC CLAPTON Unplugged - performed by 24 nights</a></h2>
+                                                        </div>
+                        <div class="event-entry-new-1-location">
+                                                    </div>
+                                            </div>
+                </div>
+                            <div class="col-xs-12 col-md-6 col-lg-3 event-entry-new-1">
+                    <div
+                        class="event-entry-new-1-image active"  style="background-image: url(https://fotos.verwaltungsportal.de/events/2/9/3/1/5/2/6/Sen-Uni_KI_Foto_Frau_Koehler.jpg);" >
+                         <a href="/veranstaltungen/2931526/2027/03/17/senioren-universitaet" class="event-entry-new-1-image-link"><img alt="Veranstaltung: Senioren-Universit&auml;t"
+                                src="https://layout.verwaltungsportal.de/global/img/blank.gif"></a>                     </div>
+                    <div class="event-entry-new-1-content">
+                        <div class="event-entry-new-1-time">
+                            Mi, <time datetime="2027-03-17">17. M&auml;rz 2027</time>                        </div>
+                        <div class="event-entry-new-1-daytime">
+                            <time>14:30</time> – <time>15:30</time> Uhr&nbsp;
+                        </div>
+                        <div class="event-entry-new-1-headline">
+                                                            <h2 class="legacy_h6"><a href="/veranstaltungen/2931526/2027/03/17/senioren-universitaet" aria-label="Veranstaltung: Senioren-Universit&auml;t">Senioren-Universit&auml;t</a></h2>
+                                                        </div>
+                        <div class="event-entry-new-1-location">
+                                                    </div>
+                                            </div>
+                </div>
+                            <div class="col-xs-12 col-md-6 col-lg-3 event-entry-new-1">
+                    <div
+                        class="event-entry-new-1-image active"  style="background-image: url(https://fotos.verwaltungsportal.de/events/2/8/8/1/9/7/5/uebergangsfoto.webp);" >
+                         <a href="/veranstaltungen/2881975/2027/03/19/ein-abend-mit-angelika-milster" class="event-entry-new-1-image-link"><img alt="Veranstaltung: Ein Abend mit Angelika Milster"
+                                src="https://layout.verwaltungsportal.de/global/img/blank.gif"></a>                     </div>
+                    <div class="event-entry-new-1-content">
+                        <div class="event-entry-new-1-time">
+                            Fr, <time datetime="2027-03-19">19. M&auml;rz 2027</time>                        </div>
+                        <div class="event-entry-new-1-daytime">
+                            <time>19:00</time> – <time>21:00</time> Uhr&nbsp;
+                        </div>
+                        <div class="event-entry-new-1-headline">
+                                                            <h2 class="legacy_h6"><a href="/veranstaltungen/2881975/2027/03/19/ein-abend-mit-angelika-milster" aria-label="Veranstaltung: Ein Abend mit Angelika Milster">Ein Abend mit Angelika Milster</a></h2>
+                                                        </div>
+                        <div class="event-entry-new-1-location">
+                                                    </div>
+                                            </div>
+                </div>
+                            <div class="col-xs-12 col-md-6 col-lg-3 event-entry-new-1">
+                    <div
+                        class="event-entry-new-1-image active"  style="background-image: url(https://fotos.verwaltungsportal.de/events/2/9/7/7/7/9/3/uebergngsfoto_reservix.webp);" >
+                         <a href="/veranstaltungen/2977793/2027/03/20/traummelodien-der-operette" class="event-entry-new-1-image-link"><img alt="Veranstaltung: Traummelodien der Operette"
+                                src="https://layout.verwaltungsportal.de/global/img/blank.gif"></a>                     </div>
+                    <div class="event-entry-new-1-content">
+                        <div class="event-entry-new-1-time">
+                            Sa, <time datetime="2027-03-20">20. M&auml;rz 2027</time>                        </div>
+                        <div class="event-entry-new-1-daytime">
+                            <time>15:30</time> – <time>18:00</time> Uhr&nbsp;
+                        </div>
+                        <div class="event-entry-new-1-headline">
+                                                            <h2 class="legacy_h6"><a href="/veranstaltungen/2977793/2027/03/20/traummelodien-der-operette" aria-label="Veranstaltung: Traummelodien der Operette">Traummelodien der Operette</a></h2>
+                                                        </div>
+                        <div class="event-entry-new-1-location">
+                                                    </div>
+                                            </div>
+                </div>
+                            <div class="col-xs-12 col-md-6 col-lg-3 event-entry-new-1">
+                    <div
+                        class="event-entry-new-1-image active"  style="background-image: url(https://fotos.verwaltungsportal.de/events/2/8/1/5/5/2/8/Reservix_Foto.jpg);" >
+                         <a href="/veranstaltungen/2815528/2027/03/21/abba-the-concert" class="event-entry-new-1-image-link"><img alt="Veranstaltung: ABBA - The Concert"
+                                src="https://layout.verwaltungsportal.de/global/img/blank.gif"></a>                     </div>
+                    <div class="event-entry-new-1-content">
+                        <div class="event-entry-new-1-time">
+                            So, <time datetime="2027-03-21">21. M&auml;rz 2027</time>                        </div>
+                        <div class="event-entry-new-1-daytime">
+                            <time>19:00</time> – <time>21:30</time> Uhr&nbsp;
+                        </div>
+                        <div class="event-entry-new-1-headline">
+                                                            <h2 class="legacy_h6"><a href="/veranstaltungen/2815528/2027/03/21/abba-the-concert" aria-label="Veranstaltung: ABBA - The Concert">ABBA - The Concert</a></h2>
+                                                        </div>
+                        <div class="event-entry-new-1-location">
+                                                    </div>
+                                            </div>
+                </div>
+                            <div class="col-xs-12 col-md-6 col-lg-3 event-entry-new-1">
+                    <div
+                        class="event-entry-new-1-image active"  style="background-image: url(https://fotos.verwaltungsportal.de/events/2/8/8/1/9/7/1/MDT-Gruppe-004_quadr.webp);" >
+                         <a href="/veranstaltungen/2881971/2027/04/02/magie-der-travestie-die-nacht-der-ikonen" class="event-entry-new-1-image-link"><img alt="Veranstaltung: Magie der Travestie - Die Nacht der Ikonen"
+                                src="https://layout.verwaltungsportal.de/global/img/blank.gif"></a>                     </div>
+                    <div class="event-entry-new-1-content">
+                        <div class="event-entry-new-1-time">
+                            Fr, <time datetime="2027-04-02">02. Apr 2027</time>                        </div>
+                        <div class="event-entry-new-1-daytime">
+                            <time>20:00</time> – <time>22:30</time> Uhr&nbsp;
+                        </div>
+                        <div class="event-entry-new-1-headline">
+                                                            <h2 class="legacy_h6"><a href="/veranstaltungen/2881971/2027/04/02/magie-der-travestie-die-nacht-der-ikonen" aria-label="Veranstaltung: Magie der Travestie - Die Nacht der Ikonen">Magie der Travestie - Die Nacht der Ikonen</a></h2>
+                                                        </div>
+                        <div class="event-entry-new-1-location">
+                                                    </div>
+                                            </div>
+                </div>
+                            <div class="col-xs-12 col-md-6 col-lg-3 event-entry-new-1">
+                    <div
+                        class="event-entry-new-1-image active"  style="background-image: url(https://fotos.verwaltungsportal.de/events/2/8/9/1/3/4/2/Uebergangsfoto.webp);" >
+                         <a href="/veranstaltungen/2891342/2027/04/09/die-grosse-schlager-hitparade-praesentiert-von-maximilian-arland" class="event-entry-new-1-image-link"><img alt="Veranstaltung: Die gro&szlig;e Schlager Hitparade pr&auml;sentiert von Maximilian Arland"
+                                src="https://layout.verwaltungsportal.de/global/img/blank.gif"></a>                     </div>
+                    <div class="event-entry-new-1-content">
+                        <div class="event-entry-new-1-time">
+                            Fr, <time datetime="2027-04-09">09. Apr 2027</time>                        </div>
+                        <div class="event-entry-new-1-daytime">
+                            <time>16:00</time> – <time>19:00</time> Uhr&nbsp;
+                        </div>
+                        <div class="event-entry-new-1-headline">
+                                                            <h2 class="legacy_h6"><a href="/veranstaltungen/2891342/2027/04/09/die-grosse-schlager-hitparade-praesentiert-von-maximilian-arland" aria-label="Veranstaltung: Die gro&szlig;e Schlager Hitparade pr&auml;sentiert von Maximilian Arland">Die gro&szlig;e Schlager Hitparade pr&auml;sentiert von Maximilian Arland</a></h2>
+                                                        </div>
+                        <div class="event-entry-new-1-location">
+                                                    </div>
+                                            </div>
+                </div>
+                            <div class="col-xs-12 col-md-6 col-lg-3 event-entry-new-1">
+                    <div
+                        class="event-entry-new-1-image active"  style="background-image: url(https://fotos.verwaltungsportal.de/events/2/8/8/1/9/6/6/Uebergangsfoto.webp);" >
+                         <a href="/veranstaltungen/2881966/2027/04/11/the-firebirds-burlesque-show" class="event-entry-new-1-image-link"><img alt="Veranstaltung: The Firebirds Burlesque Show"
+                                src="https://layout.verwaltungsportal.de/global/img/blank.gif"></a>                     </div>
+                    <div class="event-entry-new-1-content">
+                        <div class="event-entry-new-1-time">
+                            So, <time datetime="2027-04-11">11. Apr 2027</time>                        </div>
+                        <div class="event-entry-new-1-daytime">
+                            <time>18:00</time> – <time>20:30</time> Uhr&nbsp;
+                        </div>
+                        <div class="event-entry-new-1-headline">
+                                                            <h2 class="legacy_h6"><a href="/veranstaltungen/2881966/2027/04/11/the-firebirds-burlesque-show" aria-label="Veranstaltung: The Firebirds Burlesque Show">The Firebirds Burlesque Show</a></h2>
+                                                        </div>
+                        <div class="event-entry-new-1-location">
+                                                    </div>
+                                            </div>
+                </div>
+                            <div class="col-xs-12 col-md-6 col-lg-3 event-entry-new-1">
+                    <div
+                        class="event-entry-new-1-image active"  style="background-image: url(https://fotos.verwaltungsportal.de/events/2/9/5/1/7/0/9/olon_trio.webp);" >
+                         <a href="/veranstaltungen/2951709/2027/04/17/kammerkonzerte-neuenhagen-olon-trio" class="event-entry-new-1-image-link"><img alt="Veranstaltung: Kammerkonzerte Neuenhagen: Olon Trio"
+                                src="https://layout.verwaltungsportal.de/global/img/blank.gif"></a>                     </div>
+                    <div class="event-entry-new-1-content">
+                        <div class="event-entry-new-1-time">
+                            Sa, <time datetime="2027-04-17">17. Apr 2027</time>                        </div>
+                        <div class="event-entry-new-1-daytime">
+                            <time>19:00</time> Uhr&nbsp;
+                        </div>
+                        <div class="event-entry-new-1-headline">
+                                                            <h2 class="legacy_h6"><a href="/veranstaltungen/2951709/2027/04/17/kammerkonzerte-neuenhagen-olon-trio" aria-label="Veranstaltung: Kammerkonzerte Neuenhagen: Olon Trio">Kammerkonzerte Neuenhagen: Olon Trio</a></h2>
+                                                        </div>
+                        <div class="event-entry-new-1-location">
+                                                    </div>
+                                            </div>
+                </div>
+                            <div class="col-xs-12 col-md-6 col-lg-3 event-entry-new-1">
+                    <div
+                        class="event-entry-new-1-image active"  style="background-image: url(https://fotos.verwaltungsportal.de/events/2/9/3/1/5/8/7/Sen-Uni_KI_Foto_Frau_Koehler.jpg);" >
+                         <a href="/veranstaltungen/2931587/2027/04/21/senioren-universitaet" class="event-entry-new-1-image-link"><img alt="Veranstaltung: Senioren-Universit&auml;t"
+                                src="https://layout.verwaltungsportal.de/global/img/blank.gif"></a>                     </div>
+                    <div class="event-entry-new-1-content">
+                        <div class="event-entry-new-1-time">
+                            Mi, <time datetime="2027-04-21">21. Apr 2027</time>                        </div>
+                        <div class="event-entry-new-1-daytime">
+                            <time>14:30</time> – <time>15:30</time> Uhr&nbsp;
+                        </div>
+                        <div class="event-entry-new-1-headline">
+                                                            <h2 class="legacy_h6"><a href="/veranstaltungen/2931587/2027/04/21/senioren-universitaet" aria-label="Veranstaltung: Senioren-Universit&auml;t">Senioren-Universit&auml;t</a></h2>
+                                                        </div>
+                        <div class="event-entry-new-1-location">
+                                                    </div>
+                                            </div>
+                </div>
+                            <div class="col-xs-12 col-md-6 col-lg-3 event-entry-new-1">
+                    <div
+                        class="event-entry-new-1-image active"  style="background-image: url(https://fotos.verwaltungsportal.de/events/2/8/9/1/3/2/6/Plakat_Tabaluga_Neunenhagen_1x1_mit_Datum_und_ort.webp);" >
+                         <a href="/veranstaltungen/2891326/2027/04/22/tabaluga-und-lilli-das-drachenstarke-musical-fuer-die-ganze-familie" class="event-entry-new-1-image-link"><img alt="Veranstaltung: Tabaluga und Lilli - Das drachenstarke Musical f&uuml;r die ganze Familie"
+                                src="https://layout.verwaltungsportal.de/global/img/blank.gif"></a>                     </div>
+                    <div class="event-entry-new-1-content">
+                        <div class="event-entry-new-1-time">
+                            Do, <time datetime="2027-04-22">22. Apr 2027</time>                        </div>
+                        <div class="event-entry-new-1-daytime">
+                            <time>16:30</time> – <time>18:30</time> Uhr&nbsp;
+                        </div>
+                        <div class="event-entry-new-1-headline">
+                                                            <h2 class="legacy_h6"><a href="/veranstaltungen/2891326/2027/04/22/tabaluga-und-lilli-das-drachenstarke-musical-fuer-die-ganze-familie" aria-label="Veranstaltung: Tabaluga und Lilli - Das drachenstarke Musical f&uuml;r die ganze Familie">Tabaluga und Lilli - Das drachenstarke Musical f&uuml;r die ganze Familie</a></h2>
+                                                        </div>
+                        <div class="event-entry-new-1-location">
+                                                    </div>
+                                            </div>
+                </div>
+                            <div class="col-xs-12 col-md-6 col-lg-3 event-entry-new-1">
+                    <div
+                        class="event-entry-new-1-image active"  style="background-image: url(https://fotos.verwaltungsportal.de/events/2/9/0/6/6/8/1/Profil_1200x800.webp);" >
+                         <a href="/veranstaltungen/2906681/2027/04/25/golden-ace--die-magier" class="event-entry-new-1-image-link"><img alt="Veranstaltung: Golden Ace &ndash; Die Magier"
+                                src="https://layout.verwaltungsportal.de/global/img/blank.gif"></a>                     </div>
+                    <div class="event-entry-new-1-content">
+                        <div class="event-entry-new-1-time">
+                            So, <time datetime="2027-04-25">25. Apr 2027</time>                        </div>
+                        <div class="event-entry-new-1-daytime">
+                            <time>19:00</time> – <time>22:00</time> Uhr&nbsp;
+                        </div>
+                        <div class="event-entry-new-1-headline">
+                                                            <h2 class="legacy_h6"><a href="/veranstaltungen/2906681/2027/04/25/golden-ace--die-magier" aria-label="Veranstaltung: Golden Ace &ndash; Die Magier">Golden Ace &ndash; Die Magier</a></h2>
+                                                        </div>
+                        <div class="event-entry-new-1-location">
+                                                    </div>
+                                            </div>
+                </div>
+                            <div class="col-xs-12 col-md-6 col-lg-3 event-entry-new-1">
+                    <div
+                        class="event-entry-new-1-image active"  style="background-image: url(https://fotos.verwaltungsportal.de/events/2/9/3/4/3/8/8/Uebergangsfoto.webp);" >
+                         <a href="/veranstaltungen/2934388/2027/04/29/nuvole-bianche-the-einaudi-experience-original-tribute-from-italy" class="event-entry-new-1-image-link"><img alt="Veranstaltung: Nuvole Bianche - The Einaudi Experience - Original Tribute from Italy"
+                                src="https://layout.verwaltungsportal.de/global/img/blank.gif"></a>                     </div>
+                    <div class="event-entry-new-1-content">
+                        <div class="event-entry-new-1-time">
+                            Do, <time datetime="2027-04-29">29. Apr 2027</time>                        </div>
+                        <div class="event-entry-new-1-daytime">
+                            <time>19:30</time> – <time>22:00</time> Uhr&nbsp;
+                        </div>
+                        <div class="event-entry-new-1-headline">
+                                                            <h2 class="legacy_h6"><a href="/veranstaltungen/2934388/2027/04/29/nuvole-bianche-the-einaudi-experience-original-tribute-from-italy" aria-label="Veranstaltung: Nuvole Bianche - The Einaudi Experience - Original Tribute from Italy">Nuvole Bianche - The Einaudi Experience - Original Tribute from Italy</a></h2>
+                                                        </div>
+                        <div class="event-entry-new-1-location">
+                                                    </div>
+                                            </div>
+                </div>
+                            <div class="col-xs-12 col-md-6 col-lg-3 event-entry-new-1">
+                    <div
+                        class="event-entry-new-1-image active"  style="background-image: url(https://fotos.verwaltungsportal.de/events/2/9/9/6/8/0/4/Dance_Deluxe_insta.webp);" >
+                         <a href="/veranstaltungen/2996804/2027/05/02/flohmarkt-fuer-kindersachen" class="event-entry-new-1-image-link"><img alt="Veranstaltung: Flohmarkt f&uuml;r Kindersachen"
+                                src="https://layout.verwaltungsportal.de/global/img/blank.gif"></a>                     </div>
+                    <div class="event-entry-new-1-content">
+                        <div class="event-entry-new-1-time">
+                            So, <time datetime="2027-05-02">02. Mai 2027</time>                        </div>
+                        <div class="event-entry-new-1-daytime">
+                            <time>14:00</time> – <time>17:00</time> Uhr&nbsp;
+                        </div>
+                        <div class="event-entry-new-1-headline">
+                                                            <h2 class="legacy_h6"><a href="/veranstaltungen/2996804/2027/05/02/flohmarkt-fuer-kindersachen" aria-label="Veranstaltung: Flohmarkt f&uuml;r Kindersachen">Flohmarkt f&uuml;r Kindersachen</a></h2>
+                                                        </div>
+                        <div class="event-entry-new-1-location">
+                                                    </div>
+                                            </div>
+                </div>
+                            <div class="col-xs-12 col-md-6 col-lg-3 event-entry-new-1">
+                    <div
+                        class="event-entry-new-1-image active"  style="background-image: url(https://fotos.verwaltungsportal.de/events/2/9/6/3/1/2/2/2026_Udo-Juergens-Das-Konzert_Plakatmotiv_0626_108.webp);" >
+                         <a href="/veranstaltungen/2963122/2027/05/07/die-hommage-an-udo-juergens-das-konzert-mit-alex-parker" class="event-entry-new-1-image-link"><img alt="Veranstaltung: Die Hommage an UDO J&Uuml;RGENS - &quot;Das Konzert mit ALEX PARKER&quot;"
+                                src="https://layout.verwaltungsportal.de/global/img/blank.gif"></a>                     </div>
+                    <div class="event-entry-new-1-content">
+                        <div class="event-entry-new-1-time">
+                            Fr, <time datetime="2027-05-07">07. Mai 2027</time>                        </div>
+                        <div class="event-entry-new-1-daytime">
+                            <time>19:30</time> Uhr&nbsp;
+                        </div>
+                        <div class="event-entry-new-1-headline">
+                                                            <h2 class="legacy_h6"><a href="/veranstaltungen/2963122/2027/05/07/die-hommage-an-udo-juergens-das-konzert-mit-alex-parker" aria-label="Veranstaltung: Die Hommage an UDO J&Uuml;RGENS - &quot;Das Konzert mit ALEX PARKER&quot;">Die Hommage an UDO J&Uuml;RGENS - &quot;Das Konzert mit ALEX PARKER&quot;</a></h2>
+                                                        </div>
+                        <div class="event-entry-new-1-location">
+                                                    </div>
+                                            </div>
+                </div>
+                            <div class="col-xs-12 col-md-6 col-lg-3 event-entry-new-1">
+                    <div
+                        class="event-entry-new-1-image active"  style="background-image: url(https://fotos.verwaltungsportal.de/events/2/9/7/7/7/9/6/Poster_Die_Cowboys_2026_small_1.webp);" >
+                         <a href="/veranstaltungen/2977796/2027/05/17/die-cowboys-der-wilde-wilde-westen" class="event-entry-new-1-image-link"><img alt="Veranstaltung: Die Cowboys - DER WILDE, WILDE WESTEN"
+                                src="https://layout.verwaltungsportal.de/global/img/blank.gif"></a>                     </div>
+                    <div class="event-entry-new-1-content">
+                        <div class="event-entry-new-1-time">
+                            Mo, <time datetime="2027-05-17">17. Mai 2027</time>                        </div>
+                        <div class="event-entry-new-1-daytime">
+                            <time>20:00</time> Uhr&nbsp;
+                        </div>
+                        <div class="event-entry-new-1-headline">
+                                                            <h2 class="legacy_h6"><a href="/veranstaltungen/2977796/2027/05/17/die-cowboys-der-wilde-wilde-westen" aria-label="Veranstaltung: Die Cowboys - DER WILDE, WILDE WESTEN">Die Cowboys - DER WILDE, WILDE WESTEN</a></h2>
+                                                        </div>
+                        <div class="event-entry-new-1-location">
+                                                    </div>
+                                            </div>
+                </div>
+                            <div class="col-xs-12 col-md-6 col-lg-3 event-entry-new-1">
+                    <div
+                        class="event-entry-new-1-image active"  style="background-image: url(https://fotos.verwaltungsportal.de/events/2/9/6/3/1/0/6/schlager_toal.webp);" >
+                         <a href="/veranstaltungen/2963106/2027/05/21/schlager-total-die-grosse-deutsche-hitparade" class="event-entry-new-1-image-link"><img alt="Veranstaltung: SCHLAGER TOTAL - Die gro&szlig;e deutsche Hitparade"
+                                src="https://layout.verwaltungsportal.de/global/img/blank.gif"></a>                     </div>
+                    <div class="event-entry-new-1-content">
+                        <div class="event-entry-new-1-time">
+                            Fr, <time datetime="2027-05-21">21. Mai 2027</time>                        </div>
+                        <div class="event-entry-new-1-daytime">
+                            <time>18:00</time> Uhr&nbsp;
+                        </div>
+                        <div class="event-entry-new-1-headline">
+                                                            <h2 class="legacy_h6"><a href="/veranstaltungen/2963106/2027/05/21/schlager-total-die-grosse-deutsche-hitparade" aria-label="Veranstaltung: SCHLAGER TOTAL - Die gro&szlig;e deutsche Hitparade">SCHLAGER TOTAL - Die gro&szlig;e deutsche Hitparade</a></h2>
+                                                        </div>
+                        <div class="event-entry-new-1-location">
+                                                    </div>
+                                            </div>
+                </div>
+                            <div class="col-xs-12 col-md-6 col-lg-3 event-entry-new-1">
+                    <div
+                        class="event-entry-new-1-image active"  style="background-image: url(https://fotos.verwaltungsportal.de/events/2/9/5/1/7/4/2/SPARK_by_Gregor_Hohenberg_kleiner.webp);" >
+                         <a href="/veranstaltungen/2951742/2027/05/22/kammerkonzerte-neuenhagen-spark-die-klassische-band" class="event-entry-new-1-image-link"><img alt="Veranstaltung: Kammerkonzerte Neuenhagen: SPARK - Die klassische Band"
+                                src="https://layout.verwaltungsportal.de/global/img/blank.gif"></a>                     </div>
+                    <div class="event-entry-new-1-content">
+                        <div class="event-entry-new-1-time">
+                            Sa, <time datetime="2027-05-22">22. Mai 2027</time>                        </div>
+                        <div class="event-entry-new-1-daytime">
+                            <time>19:00</time> Uhr&nbsp;
+                        </div>
+                        <div class="event-entry-new-1-headline">
+                                                            <h2 class="legacy_h6"><a href="/veranstaltungen/2951742/2027/05/22/kammerkonzerte-neuenhagen-spark-die-klassische-band" aria-label="Veranstaltung: Kammerkonzerte Neuenhagen: SPARK - Die klassische Band">Kammerkonzerte Neuenhagen: SPARK - Die klassische Band</a></h2>
+                                                        </div>
+                        <div class="event-entry-new-1-location">
+                                                    </div>
+                                            </div>
+                </div>
+                            <div class="col-xs-12 col-md-6 col-lg-3 event-entry-new-1">
+                    <div
+                        class="event-entry-new-1-image active"  style="background-image: url(https://fotos.verwaltungsportal.de/events/2/9/9/6/7/9/9/Dance_Deluxe_insta.webp);" >
+                         <a href="/veranstaltungen/2996799/2027/05/23/flohmarkt-fuer-kindersachen" class="event-entry-new-1-image-link"><img alt="Veranstaltung: Flohmarkt f&uuml;r Kindersachen"
+                                src="https://layout.verwaltungsportal.de/global/img/blank.gif"></a>                     </div>
+                    <div class="event-entry-new-1-content">
+                        <div class="event-entry-new-1-time">
+                            So, <time datetime="2027-05-23">23. Mai 2027</time>                        </div>
+                        <div class="event-entry-new-1-daytime">
+                            <time>14:00</time> – <time>17:00</time> Uhr&nbsp;
+                        </div>
+                        <div class="event-entry-new-1-headline">
+                                                            <h2 class="legacy_h6"><a href="/veranstaltungen/2996799/2027/05/23/flohmarkt-fuer-kindersachen" aria-label="Veranstaltung: Flohmarkt f&uuml;r Kindersachen">Flohmarkt f&uuml;r Kindersachen</a></h2>
+                                                        </div>
+                        <div class="event-entry-new-1-location">
+                                                    </div>
+                                            </div>
+                </div>
+                            <div class="col-xs-12 col-md-6 col-lg-3 event-entry-new-1">
+                    <div
+                        class="event-entry-new-1-image active"  style="background-image: url(https://fotos.verwaltungsportal.de/events/2/9/6/3/1/3/2/Frida.webp);" >
+                         <a href="/veranstaltungen/2963132/2027/06/17/viva-frida--eine-musikalische-hommage" class="event-entry-new-1-image-link"><img alt="Veranstaltung: Viva Frida &ndash; Eine musikalische Hommage"
+                                src="https://layout.verwaltungsportal.de/global/img/blank.gif"></a>                     </div>
+                    <div class="event-entry-new-1-content">
+                        <div class="event-entry-new-1-time">
+                            Do, <time datetime="2027-06-17">17. Jun 2027</time>                        </div>
+                        <div class="event-entry-new-1-daytime">
+                            <time>19:30</time> Uhr&nbsp;
+                        </div>
+                        <div class="event-entry-new-1-headline">
+                                                            <h2 class="legacy_h6"><a href="/veranstaltungen/2963132/2027/06/17/viva-frida--eine-musikalische-hommage" aria-label="Veranstaltung: Viva Frida &ndash; Eine musikalische Hommage">Viva Frida &ndash; Eine musikalische Hommage</a></h2>
+                                                        </div>
+                        <div class="event-entry-new-1-location">
+                                                    </div>
+                                            </div>
+                </div>
+                            <div class="col-xs-12 col-md-6 col-lg-3 event-entry-new-1">
+                    <div
+                        class="event-entry-new-1-image active"  style="background-image: url(https://fotos.verwaltungsportal.de/events/2/8/9/8/8/6/2/Dr.Pop.webp);" >
+                         <a href="/veranstaltungen/2898862/2027/09/06/dr.-pop-hitverdaechtig-die-musik-comedy-stand-up-show" class="event-entry-new-1-image-link"><img alt="Veranstaltung: Dr. Pop &bdquo;Hitverd&auml;chtig&quot; - Die Musik-Comedy-Stand-Up-Show"
+                                src="https://layout.verwaltungsportal.de/global/img/blank.gif"></a>                     </div>
+                    <div class="event-entry-new-1-content">
+                        <div class="event-entry-new-1-time">
+                            Mo, <time datetime="2027-09-06">06. Sep 2027</time>                        </div>
+                        <div class="event-entry-new-1-daytime">
+                            <time>20:00</time> Uhr&nbsp;
+                        </div>
+                        <div class="event-entry-new-1-headline">
+                                                            <h2 class="legacy_h6"><a href="/veranstaltungen/2898862/2027/09/06/dr.-pop-hitverdaechtig-die-musik-comedy-stand-up-show" aria-label="Veranstaltung: Dr. Pop &bdquo;Hitverd&auml;chtig&quot; - Die Musik-Comedy-Stand-Up-Show">Dr. Pop &bdquo;Hitverd&auml;chtig&quot; - Die Musik-Comedy-Stand-Up-Show</a></h2>
+                                                        </div>
+                        <div class="event-entry-new-1-location">
+                                                    </div>
+                                            </div>
+                </div>
+                            <div class="col-xs-12 col-md-6 col-lg-3 event-entry-new-1">
+                    <div
+                        class="event-entry-new-1-image active"  style="background-image: url(https://fotos.verwaltungsportal.de/events/2/9/9/6/7/9/5/Dance_Deluxe_insta.webp);" >
+                         <a href="/veranstaltungen/2996795/2027/09/19/flohmarkt-fuer-kindersachen" class="event-entry-new-1-image-link"><img alt="Veranstaltung: Flohmarkt f&uuml;r Kindersachen"
+                                src="https://layout.verwaltungsportal.de/global/img/blank.gif"></a>                     </div>
+                    <div class="event-entry-new-1-content">
+                        <div class="event-entry-new-1-time">
+                            So, <time datetime="2027-09-19">19. Sep 2027</time>                        </div>
+                        <div class="event-entry-new-1-daytime">
+                            <time>14:00</time> – <time>17:00</time> Uhr&nbsp;
+                        </div>
+                        <div class="event-entry-new-1-headline">
+                                                            <h2 class="legacy_h6"><a href="/veranstaltungen/2996795/2027/09/19/flohmarkt-fuer-kindersachen" aria-label="Veranstaltung: Flohmarkt f&uuml;r Kindersachen">Flohmarkt f&uuml;r Kindersachen</a></h2>
+                                                        </div>
+                        <div class="event-entry-new-1-location">
+                                                    </div>
+                                            </div>
+                </div>
+                            <div class="col-xs-12 col-md-6 col-lg-3 event-entry-new-1">
+                    <div
+                        class="event-entry-new-1-image active"  style="background-image: url(https://fotos.verwaltungsportal.de/events/3/0/1/9/4/8/0/Philipp-Moeller-Website.webp);" >
+                         <a href="/veranstaltungen/3019480/2027/10/08/wahre-verbrechen-und-absurde-faelle-rechtsmediziner-philipp-moeller-live" class="event-entry-new-1-image-link"><img alt="Veranstaltung: Wahre Verbrechen und absurde F&auml;lle - Rechtsmediziner Philipp M&ouml;ller live"
+                                src="https://layout.verwaltungsportal.de/global/img/blank.gif"></a>                     </div>
+                    <div class="event-entry-new-1-content">
+                        <div class="event-entry-new-1-time">
+                            Fr, <time datetime="2027-10-08">08. Okt 2027</time>                        </div>
+                        <div class="event-entry-new-1-daytime">
+                            <time>19:30</time> Uhr&nbsp;
+                        </div>
+                        <div class="event-entry-new-1-headline">
+                                                            <h2 class="legacy_h6"><a href="/veranstaltungen/3019480/2027/10/08/wahre-verbrechen-und-absurde-faelle-rechtsmediziner-philipp-moeller-live" aria-label="Veranstaltung: Wahre Verbrechen und absurde F&auml;lle - Rechtsmediziner Philipp M&ouml;ller live">Wahre Verbrechen und absurde F&auml;lle - Rechtsmediziner Philipp M&ouml;ller live</a></h2>
+                                                        </div>
+                        <div class="event-entry-new-1-location">
+                                                    </div>
+                                            </div>
+                </div>
+                            <div class="col-xs-12 col-md-6 col-lg-3 event-entry-new-1">
+                    <div
+                        class="event-entry-new-1-image active"  style="background-image: url(https://fotos.verwaltungsportal.de/events/3/0/2/7/8/4/8/Scheer.Fischer.webp);" >
+                         <a href="/veranstaltungen/3027848/2027/10/09/alexander-scheer-das-guenther-fischer-quintett" class="event-entry-new-1-image-link"><img alt="Veranstaltung: Alexander Scheer &amp; das G&uuml;nther Fischer Quintett"
+                                src="https://layout.verwaltungsportal.de/global/img/blank.gif"></a>                     </div>
+                    <div class="event-entry-new-1-content">
+                        <div class="event-entry-new-1-time">
+                            Sa, <time datetime="2027-10-09">09. Okt 2027</time>                        </div>
+                        <div class="event-entry-new-1-daytime">
+                            <time>19:30</time> Uhr&nbsp;
+                        </div>
+                        <div class="event-entry-new-1-headline">
+                                                            <h2 class="legacy_h6"><a href="/veranstaltungen/3027848/2027/10/09/alexander-scheer-das-guenther-fischer-quintett" aria-label="Veranstaltung: Alexander Scheer &amp; das G&uuml;nther Fischer Quintett">Alexander Scheer &amp; das G&uuml;nther Fischer Quintett</a></h2>
+                                                        </div>
+                        <div class="event-entry-new-1-location">
+                                                    </div>
+                                            </div>
+                </div>
+                            <div class="col-xs-12 col-md-6 col-lg-3 event-entry-new-1">
+                    <div
+                        class="event-entry-new-1-image active"  style="background-image: url(https://fotos.verwaltungsportal.de/events/2/7/3/6/8/5/1/WRF_6523_Kings_of_Floyd_Foto_webrock.de.jpg);" >
+                         <a href="/veranstaltungen/2736851/2027/10/14/kings-of-floyd" class="event-entry-new-1-image-link"><img alt="Veranstaltung: Kings of Floyd"
+                                src="https://layout.verwaltungsportal.de/global/img/blank.gif"></a>                     </div>
+                    <div class="event-entry-new-1-content">
+                        <div class="event-entry-new-1-time">
+                            Do, <time datetime="2027-10-14">14. Okt 2027</time>                        </div>
+                        <div class="event-entry-new-1-daytime">
+                            <time>19:00</time> Uhr&nbsp;
+                        </div>
+                        <div class="event-entry-new-1-headline">
+                                                            <h2 class="legacy_h6"><a href="/veranstaltungen/2736851/2027/10/14/kings-of-floyd" aria-label="Veranstaltung: Kings of Floyd">Kings of Floyd</a></h2>
+                                                        </div>
+                        <div class="event-entry-new-1-location">
+                                                    </div>
+                                            </div>
+                </div>
+                            <div class="col-xs-12 col-md-6 col-lg-3 event-entry-new-1">
+                    <div
+                        class="event-entry-new-1-image active"  style="background-image: url(https://fotos.verwaltungsportal.de/events/2/9/6/8/6/5/8/Foto_Udo_Band_web.jpg);" >
+                         <a href="/veranstaltungen/2968658/2027/10/16/die-udo-lindenberg-tribute-show-panik-power-band" class="event-entry-new-1-image-link"><img alt="Veranstaltung: Die Udo Lindenberg Tribute Show - Panik Power Band"
+                                src="https://layout.verwaltungsportal.de/global/img/blank.gif"></a>                     </div>
+                    <div class="event-entry-new-1-content">
+                        <div class="event-entry-new-1-time">
+                            Sa, <time datetime="2027-10-16">16. Okt 2027</time>                        </div>
+                        <div class="event-entry-new-1-daytime">
+                            <time>20:00</time> – <time>22:15</time> Uhr&nbsp;
+                        </div>
+                        <div class="event-entry-new-1-headline">
+                                                            <h2 class="legacy_h6"><a href="/veranstaltungen/2968658/2027/10/16/die-udo-lindenberg-tribute-show-panik-power-band" aria-label="Veranstaltung: Die Udo Lindenberg Tribute Show - Panik Power Band">Die Udo Lindenberg Tribute Show - Panik Power Band</a></h2>
+                                                        </div>
+                        <div class="event-entry-new-1-location">
+                                                    </div>
+                                            </div>
+                </div>
+                            <div class="col-xs-12 col-md-6 col-lg-3 event-entry-new-1">
+                    <div
+                        class="event-entry-new-1-image active"  style="background-image: url(https://fotos.verwaltungsportal.de/events/2/9/1/5/6/0/8/Uebergangsfoto.webp);" >
+                         <a href="/veranstaltungen/2915608/2027/10/22/roy-reinker-irre-zeiten-wenn-puppen-am-zeiger-drehen" class="event-entry-new-1-image-link"><img alt="Veranstaltung: Roy Reinker - Irre Zeiten - Wenn Puppen am Zeiger drehen"
+                                src="https://layout.verwaltungsportal.de/global/img/blank.gif"></a>                     </div>
+                    <div class="event-entry-new-1-content">
+                        <div class="event-entry-new-1-time">
+                            Fr, <time datetime="2027-10-22">22. Okt 2027</time>                        </div>
+                        <div class="event-entry-new-1-daytime">
+                            <time>19:30</time> Uhr&nbsp;
+                        </div>
+                        <div class="event-entry-new-1-headline">
+                                                            <h2 class="legacy_h6"><a href="/veranstaltungen/2915608/2027/10/22/roy-reinker-irre-zeiten-wenn-puppen-am-zeiger-drehen" aria-label="Veranstaltung: Roy Reinker - Irre Zeiten - Wenn Puppen am Zeiger drehen">Roy Reinker - Irre Zeiten - Wenn Puppen am Zeiger drehen</a></h2>
+                                                        </div>
+                        <div class="event-entry-new-1-location">
+                                                    </div>
+                                            </div>
+                </div>
+                            <div class="col-xs-12 col-md-6 col-lg-3 event-entry-new-1">
+                    <div
+                        class="event-entry-new-1-image active"  style="background-image: url(https://fotos.verwaltungsportal.de/events/2/9/8/4/6/7/3/Screenshot_2025-10-22_131033.webp);" >
+                         <a href="/veranstaltungen/2984673/2027/11/04/mirage--visions-of-fleetwood-mac" class="event-entry-new-1-image-link"><img alt="Veranstaltung: MIRAGE &ndash; Visions Of Fleetwood Mac"
+                                src="https://layout.verwaltungsportal.de/global/img/blank.gif"></a>                     </div>
+                    <div class="event-entry-new-1-content">
+                        <div class="event-entry-new-1-time">
+                            Do, <time datetime="2027-11-04">04. Nov 2027</time>                        </div>
+                        <div class="event-entry-new-1-daytime">
+                            <time>19:30</time> Uhr&nbsp;
+                        </div>
+                        <div class="event-entry-new-1-headline">
+                                                            <h2 class="legacy_h6"><a href="/veranstaltungen/2984673/2027/11/04/mirage--visions-of-fleetwood-mac" aria-label="Veranstaltung: MIRAGE &ndash; Visions Of Fleetwood Mac">MIRAGE &ndash; Visions Of Fleetwood Mac</a></h2>
+                                                        </div>
+                        <div class="event-entry-new-1-location">
+                                                    </div>
+                                            </div>
+                </div>
+                            <div class="col-xs-12 col-md-6 col-lg-3 event-entry-new-1">
+                    <div
+                        class="event-entry-new-1-image active"  style="background-image: url(https://fotos.verwaltungsportal.de/events/2/9/4/1/2/0/5/Screenshot_2026-08-05_092148.webp);" >
+                         <a href="/veranstaltungen/2941205/2027/11/05/musical-night-in-concert" class="event-entry-new-1-image-link"><img alt="Veranstaltung: Musical Night in Concert"
+                                src="https://layout.verwaltungsportal.de/global/img/blank.gif"></a>                     </div>
+                    <div class="event-entry-new-1-content">
+                        <div class="event-entry-new-1-time">
+                            Fr, <time datetime="2027-11-05">05. Nov 2027</time>                        </div>
+                        <div class="event-entry-new-1-daytime">
+                            <time>19:30</time> Uhr&nbsp;
+                        </div>
+                        <div class="event-entry-new-1-headline">
+                                                            <h2 class="legacy_h6"><a href="/veranstaltungen/2941205/2027/11/05/musical-night-in-concert" aria-label="Veranstaltung: Musical Night in Concert">Musical Night in Concert</a></h2>
+                                                        </div>
+                        <div class="event-entry-new-1-location">
+                                                    </div>
+                                            </div>
+                </div>
+                            <div class="col-xs-12 col-md-6 col-lg-3 event-entry-new-1">
+                    <div
+                        class="event-entry-new-1-image active"  style="background-image: url(https://fotos.verwaltungsportal.de/events/2/9/9/6/0/3/4/Ruehmann_Lebensreise_Bandportraet_Barbara_Braun.webp);" >
+                         <a href="/veranstaltungen/2996034/2027/11/14/thomas-ruehmann-band-lebensreise" class="event-entry-new-1-image-link"><img alt="Veranstaltung: Thomas R&uuml;hmann &amp; Band Lebensreise"
+                                src="https://layout.verwaltungsportal.de/global/img/blank.gif"></a>                     </div>
+                    <div class="event-entry-new-1-content">
+                        <div class="event-entry-new-1-time">
+                            So, <time datetime="2027-11-14">14. Nov 2027</time>                        </div>
+                        <div class="event-entry-new-1-daytime">
+                            <time>19:00</time> Uhr&nbsp;
+                        </div>
+                        <div class="event-entry-new-1-headline">
+                                                            <h2 class="legacy_h6"><a href="/veranstaltungen/2996034/2027/11/14/thomas-ruehmann-band-lebensreise" aria-label="Veranstaltung: Thomas R&uuml;hmann &amp; Band Lebensreise">Thomas R&uuml;hmann &amp; Band Lebensreise</a></h2>
+                                                        </div>
+                        <div class="event-entry-new-1-location">
+                                                    </div>
+                                            </div>
+                </div>
+                            <div class="col-xs-12 col-md-6 col-lg-3 event-entry-new-1">
+                    <div
+                        class="event-entry-new-1-image active"  style="background-image: url(https://fotos.verwaltungsportal.de/events/2/9/8/9/8/0/5/heino_2.0.webp);" >
+                         <a href="/veranstaltungen/2989805/2027/11/26/heino-made-in-germany-volume-2" class="event-entry-new-1-image-link"><img alt="Veranstaltung: Heino - Made in Germany Volume 2"
+                                src="https://layout.verwaltungsportal.de/global/img/blank.gif"></a>                     </div>
+                    <div class="event-entry-new-1-content">
+                        <div class="event-entry-new-1-time">
+                            Fr, <time datetime="2027-11-26">26. Nov 2027</time>                        </div>
+                        <div class="event-entry-new-1-daytime">
+                            <time>20:00</time> Uhr&nbsp;
+                        </div>
+                        <div class="event-entry-new-1-headline">
+                                                            <h2 class="legacy_h6"><a href="/veranstaltungen/2989805/2027/11/26/heino-made-in-germany-volume-2" aria-label="Veranstaltung: Heino - Made in Germany Volume 2">Heino - Made in Germany Volume 2</a></h2>
+                                                        </div>
+                        <div class="event-entry-new-1-location">
+                                                    </div>
+                                            </div>
+                </div>
+                            <div class="col-xs-12 col-md-6 col-lg-3 event-entry-new-1">
+                    <div
+                        class="event-entry-new-1-image active"  style="background-image: url(https://fotos.verwaltungsportal.de/events/2/9/8/9/8/4/2/FrankSchoebel_by_MarkusNass.webp);" >
+                         <a href="/veranstaltungen/2989842/2027/12/03/frank-schoebel-die-jubilaeums-gala-zur-weihnachtszeit" class="event-entry-new-1-image-link"><img alt="Veranstaltung: Frank Sch&ouml;bel - Die Jubil&auml;ums-Gala zur Weihnachtszeit"
+                                src="https://layout.verwaltungsportal.de/global/img/blank.gif"></a>                     </div>
+                    <div class="event-entry-new-1-content">
+                        <div class="event-entry-new-1-time">
+                            Fr, <time datetime="2027-12-03">03. Dez 2027</time>                        </div>
+                        <div class="event-entry-new-1-daytime">
+                            <time>16:00</time> – <time>18:30</time> Uhr&nbsp;
+                        </div>
+                        <div class="event-entry-new-1-headline">
+                                                            <h2 class="legacy_h6"><a href="/veranstaltungen/2989842/2027/12/03/frank-schoebel-die-jubilaeums-gala-zur-weihnachtszeit" aria-label="Veranstaltung: Frank Sch&ouml;bel - Die Jubil&auml;ums-Gala zur Weihnachtszeit">Frank Sch&ouml;bel - Die Jubil&auml;ums-Gala zur Weihnachtszeit</a></h2>
+                                                        </div>
+                        <div class="event-entry-new-1-location">
+                                                    </div>
+                                            </div>
+                </div>
+                            <div class="col-xs-12 col-md-6 col-lg-3 event-entry-new-1">
+                    <div
+                        class="event-entry-new-1-image active"  style="background-image: url(https://fotos.verwaltungsportal.de/events/3/0/0/0/4/4/3/Michaelis_2027.webp);" >
+                         <a href="/veranstaltungen/3000443/2027/12/05/dirk-michaelis-weihnachtstournee-2027" class="event-entry-new-1-image-link"><img alt="Veranstaltung: Dirk Michaelis - Weihnachtstournee 2027"
+                                src="https://layout.verwaltungsportal.de/global/img/blank.gif"></a>                     </div>
+                    <div class="event-entry-new-1-content">
+                        <div class="event-entry-new-1-time">
+                            So, <time datetime="2027-12-05">05. Dez 2027</time>                        </div>
+                        <div class="event-entry-new-1-daytime">
+                            <time>18:00</time> Uhr&nbsp;
+                        </div>
+                        <div class="event-entry-new-1-headline">
+                                                            <h2 class="legacy_h6"><a href="/veranstaltungen/3000443/2027/12/05/dirk-michaelis-weihnachtstournee-2027" aria-label="Veranstaltung: Dirk Michaelis - Weihnachtstournee 2027">Dirk Michaelis - Weihnachtstournee 2027</a></h2>
+                                                        </div>
+                        <div class="event-entry-new-1-location">
+                                                    </div>
+                                            </div>
+                </div>
+                            <div class="col-xs-12 col-md-6 col-lg-3 event-entry-new-1">
+                    <div
+                        class="event-entry-new-1-image active"  style="background-image: url(https://fotos.verwaltungsportal.de/events/3/0/2/7/8/6/1/Magic_Gregorian_Voices.jpg);" >
+                         <a href="/veranstaltungen/3027861/2027/12/08/magic-gregorian-night" class="event-entry-new-1-image-link"><img alt="Veranstaltung: Magic Gregorian Night"
+                                src="https://layout.verwaltungsportal.de/global/img/blank.gif"></a>                     </div>
+                    <div class="event-entry-new-1-content">
+                        <div class="event-entry-new-1-time">
+                            Mi, <time datetime="2027-12-08">08. Dez 2027</time>                        </div>
+                        <div class="event-entry-new-1-daytime">
+                            <time>20:00</time> – <time>22:30</time> Uhr&nbsp;
+                        </div>
+                        <div class="event-entry-new-1-headline">
+                                                            <h2 class="legacy_h6"><a href="/veranstaltungen/3027861/2027/12/08/magic-gregorian-night" aria-label="Veranstaltung: Magic Gregorian Night">Magic Gregorian Night</a></h2>
+                                                        </div>
+                        <div class="event-entry-new-1-location">
+                                                    </div>
+                                            </div>
+                </div>
+                            <div class="col-xs-12 col-md-6 col-lg-3 event-entry-new-1">
+                    <div
+                        class="event-entry-new-1-image active"  style="background-image: url(https://fotos.verwaltungsportal.de/events/3/0/2/6/0/4/5/250_PAK_Blessed_Christmas_Konzerte_Visual_3000x300.webp);" >
+                         <a href="/veranstaltungen/3026045/2027/12/09/patricia-kelly--blessed-christmas--songs-stories" class="event-entry-new-1-image-link"><img alt="Veranstaltung: Patricia Kelly &ndash; &bdquo;Blessed Christmas&ldquo; &ndash; Songs &amp; Stories"
+                                src="https://layout.verwaltungsportal.de/global/img/blank.gif"></a>                     </div>
+                    <div class="event-entry-new-1-content">
+                        <div class="event-entry-new-1-time">
+                            Do, <time datetime="2027-12-09">09. Dez 2027</time>                        </div>
+                        <div class="event-entry-new-1-daytime">
+                            <time>20:00</time> Uhr&nbsp;
+                        </div>
+                        <div class="event-entry-new-1-headline">
+                                                            <h2 class="legacy_h6"><a href="/veranstaltungen/3026045/2027/12/09/patricia-kelly--blessed-christmas--songs-stories" aria-label="Veranstaltung: Patricia Kelly &ndash; &bdquo;Blessed Christmas&ldquo; &ndash; Songs &amp; Stories">Patricia Kelly &ndash; &bdquo;Blessed Christmas&ldquo; &ndash; Songs &amp; Stories</a></h2>
+                                                        </div>
+                        <div class="event-entry-new-1-location">
+                                                    </div>
+                                            </div>
+                </div>
+            
+        <div id="events-hr">&nbsp;</div>
+    </div>
+            <script >
+        $(document).ready(
+            function()
+            {
+                eventRequest(
+                    '0',
+                    '2027',
+                    '12',
+                    '14',
+                    '12',
+                    '0',
+                    '0',
+                    '0',
+                    '0',
+                    '0',
+                    '',
+                    '',
+                    'Weitere Ergebnisse laden?'
+                );
+            });
+    </script>
+<div id="content_footer" style="margin-top:0;" class="no-print" role="region" aria-label="allgemeine Hilfsfunktionen unterhalb des Inhaltsbereiches"><div id="contentbottom_left" class="tinyback"><a href="javascript:clearmenue();history.go(-1)" aria-label="zur&uuml;ck zur letzen Seite">zur&uuml;ck</a></div><div class="cleaner">&nbsp;</div></div><aside data-nosnippet><ul id="content_buttons_div"  class="no-print bw_no_bg wb_no_bg no-margin no-list-style"><li><a class="skip-link" id="share_button_skip" href="#content_skipped" data-nosnippet>Links auf zusätzliche Funktionen und Kontaktinformationen überspringen</a></li><li style="background-color: #FFFFFF" class="content_button content_button_facebook share_button_wrapper_0" aria-expanded="false"><a class="shareButtonLink" style="color:#000000" href="http://www.facebook.com/sharer.php?u=https%3A%2F%2Fwww.buergerhaus-neuenhagen.de%2Fveranstaltungen%2Findex.php" rel="nofollow" onclick="target='_blank'"><span>Teilen auf Facebook</span></a></li><li style="background-color: #FFFFFF" class="content_button content_button_twitter share_button_wrapper_1" aria-expanded="false"><a class="shareButtonLink" style="color:#000000" rel="nofollow" target="_blank" href="https://x.com/intent/tweet?url=https%3A%2F%2Fwww.buergerhaus-neuenhagen.de%2Fveranstaltungen%2Findex.php"><span>Teilen auf Twitter</span></a></li><li style="background-color: #FFFFFF" class="content_button custom_button custom_button_hover share_button_wrapper_2" aria-expanded="false">
+                                        <a class="shareButtonLink" style="color:#000000" href="/" rel="sidebar" onclick="addBookmark(); return false;">
+                                             <div class="share_button_icon_wrapper"  style=" border-color: #f8bf28;">
+                                                <span translate="no" aria-hidden="true" class="material-icons share_button_icon" style="color:#595959;" role="img">bookmark</span>
+                                            </div>
+                                        <span>Als Favorit hinzuf&uuml;gen</span>
+                                        </a>
+                                     </li><li style="background-color: #FFFFFF" class="content_button custom_button custom_button_hover share_button_wrapper_3" aria-expanded="false">
+                                        <a class="shareButtonLink" style="color:#000000" href="/contact/index/link/?referrer=https://www.buergerhaus-neuenhagen.de/veranstaltungen/index.php" rel="nofollow">
+                                            <div class="share_button_icon_wrapper" style=" border-color: #ec6e29;">
+                                                <span translate="no" aria-hidden="true" class="material-icons share_button_icon" style="color:#595959;" role="img">mail</span>
+                                            </div>
+                                        <span>Link verschicken</span>
+                                        </a>
+                                        </li><li style="background-color: #FFFFFF" class="content_button custom_button custom_button_hover share_button_wrapper_4" aria-expanded="false">
+                                        <a class="shareButtonLink" style="color:#000000" href="/veranstaltungen/index.php?modus=drucken" rel="nofollow" onclick="portunaHelper.print(); return false;">
+                                          <div class="share_button_icon_wrapper" style=" border-color: #222222;">
+                                            <span translate="no" aria-hidden="true" class="material-icons share_button_icon" style="color:#595959;" role="img">print</span>
+                                          </div>
+                                        <span>Druckansicht &ouml;ffnen</span>
+                                        </a>
+                                        </li><li tabindex="0" style="background-color: #FFFFFF; color:#000000" class="content_button custom_button custom_button_hover share_button_wrapper_5" aria-expanded="false">
+                                            <div class="share_button_icon_wrapper" style=" border-color: #00c853;">
+                                                <span translate="no" aria-label="Telefon" class="material-icons share_button_icon" style="color:#595959;" role="img">contact_phone</span>
+                                            </div>
+                                        <span>(030) 12345678</span></li><li class="content_button custom_button custom_button_hover share_button_wrapper_6" style="background-color: #FFFFFF">
+                                         <div class="share_button_icon_wrapper" style=" border-color: #d50000;color:#000000;">
+                                             <span translate="no" aria-label="E-Mail" class="material-icons share_button_icon" style="color:#595959;" role="img">contact_mail</span>
+                                        </div>
+                                        <div class="email_anchor_wrapper"><script data-placeholder="%_MAIL_PLACEHOLDER_%">emaillink('kontakt','buergerhaus-neuenhagen','de','<span style=\"color: #000000;\">%_MAIL_PLACEHOLDER_%</span>','','');</script><object type="multipart/example" style="display: inline;"><noscript>w-masked(at)example.de</noscript></object>
+                                        </div>
+                                    </li></ul><div id="content_skipped"></div></aside>                </div>
+            </div>
+        </div>
+    </main>
+    <footer>
+        <div id="contact">
+            <div class="row">
+                                    <div class="col-xs-12 col-sm-6 col-lg-5">
+                        <p class="tabHeadline">Kontakt / Lage / Anreise</p>
+                        <script >$( document ).ready( function(){ portunaHelper.attachFancybox('template_page') });</script><div class="template-page"><div class="row"><div class="col-xs-12 col-sm-12 col-md-12"><p class="tiny_p" style="margin-bottom:11px;"><span style="font-size:14px;"><strong>Bürgerhaus Neuenhagen,&nbsp;Hauptstraße&nbsp;2,&nbsp;15366 Neuenhagen bei Berlin</strong></span><br><span style="font-size:14px;"><strong>telefonisch&nbsp;erreichbar Mo–Fr 10–16&nbsp;Uhr: (030) 12345678</strong></span><br><span style="font-size:14px;"><strong>E-Mail:&nbsp; </strong></span><script data-placeholder="%_MAIL_PLACEHOLDER_%">emaillink('kontakt','buergerhaus-neuenhagen','de','<span style=\"font-size:14px;\"><strong>%_MAIL_PLACEHOLDER_%</strong></span>','','');</script><object type="multipart/example" style="display: inline;"><noscript>w-masked(at)example.de</noscript></object><span style="font-size:14px;"><strong>&nbsp;</strong></span><br><span style="font-size:14px;">Leitung: M. Muster / Leitungsassistenz: E. Muster</span><br><span style="font-size:14px;">Veranstaltungstechnik: T. Muster</span><br><span style="font-size:14px;">Haustechnik: H. Muster</span><br><strong style="font-size:14px;">ÖPNV:</strong><span style="font-size:14px;"> S 5 Richtung Strausberg (ca. 37 min. ab S-Bahnhof Alexanderplatz) bis S-Bahnhof Neuenhagen bei Berlin, 5 min. Fußweg</span><br><strong style="font-size:14px;">Auto:</strong><span style="font-size:14px;"> A 10 Nördlicher Berliner Ring, B 1/5 oder Landsberger Allee, kostenfreie Parkplätze hinter dem Bürgerhaus (Einfahrt links vom Restaurant)</span></p></div></div></div><div class="cleaner"></div>                    </div>
+                                                    <div class="col-xs-12 col-sm-6 col-lg-7">
+                        <script >$( document ).ready( function(){ portunaHelper.attachFancybox('template_page') });</script><div class="template-page"><div class="row"><div class="col-xs-12 col-sm-12 col-md-12"><p class="tiny_p" style="text-align:center"><iframe height="300" src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2427.6746287201545!2d13.70253911612613!3d52.52122717981438!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x47a835cfa39b3f61%3A0x99d2d8c39b4742b1!2sHauptstra%C3%9Fe+2%2C+15366+Neuenhagen+bei+Berlin!5e0!3m2!1sde!2sde!4v1537184261493" width="100%"></iframe></p>
+</div></div></div><div class="cleaner"></div>                    </div>
+                            </div>
+        </div>
+        <div id="footer">
+            <div class="row align-items-lg-center align-content-lg-center">
+                <div class="col-xs-12 col-lg-8 col-xl-6 xs-text-center lg-text-left sm-flex flex-sm-wrap align-items-sm-center align-content-sm-center justify-content-sm-center justify-content-lg-start" id="innerfooter">
+                                    <div id="wappen">
+                            <script >$( document ).ready( function(){ portunaHelper.attachFancybox('template_page') });</script><div class="template-page"><div class="row"><div class="col-xs-12 col-sm-12 col-md-12"><p class="tiny_p"><a href="https://www.neuenhagen-bei-berlin.de/startseite-de/" title="/"><img alt="Wappen Neuenhagen" src="https://fotos.verwaltungsportal.de/seitengenerator/3694e9a381c77e7d55f5d8baa4d1a2a093429/gross/wappen.png" title="Wappen" /></a></p>
+</div></div></div><div class="cleaner"></div>                    </div>
+                    
+                    <a class="navpoint_toplevel_7127" href="/" onclick="clearmenue(); cookieHelper.createCookie('activetop', 'toplevel1_7127');">Startseite</a><a class="navpoint_toplevel_7127" href="http://admin.verwaltungsportal.de/" onclick="clearmenue(); cookieHelper.createCookie('activetop', 'toplevel2_7127');">Login</a><a class="navpoint_toplevel_7127" href="/impressum/index.php" onclick="clearmenue(); cookieHelper.createCookie('activetop', 'toplevel3_7127');">Impressum</a><a class="navpoint_toplevel_7127" href="/datenschutz/index.php" onclick="clearmenue(); cookieHelper.createCookie('activetop', 'toplevel4_7127');">Datenschutz</a><a class="navpoint_toplevel_7127" href="/formulare/index.php?form_id=10029811" onclick="clearmenue(); cookieHelper.createCookie('activetop', 'toplevel5_7127');">Barrierefreiheit</a>                </div>
+                <div class="col-xs-12 col-lg-4 col-xl-3">
+                    <div id="counter">Besucher: 176018</div>
+                </div>
+                <div class="col-xs-12 col-xl-3">
+                    <a href="http://www.brandenburg-vernetzt.de" title="Brandenburg vernetzt" target="_blank" id="vernetzt" class="xs-flex align-items-xs-center align-content-xs-center justify-content-xs-center justify-content-lg-end">
+                        <span>Diese Webseite wird <span>gefördert durch die Initiative</span> „Brandenburg vernetzt“</span>
+                        <img src="https://layout.verwaltungsportal.de/3987/img/vernetzt.png" alt="Brandenburg vernetzt">
+                    </a>
+                </div>
+            </div>
+        </div>
+    </footer>
+</body>
+
+</html>

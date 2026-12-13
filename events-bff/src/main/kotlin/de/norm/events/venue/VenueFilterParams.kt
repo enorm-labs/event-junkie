@@ -12,7 +12,7 @@ data class VenueFilterParams(
     val q: String? = null,
     @field:Parameter(
         description =
-            "District filter, one of the 23 pre-2001 Berlin districts or potsdam (e.g. kreuzberg). " +
+            "District filter, one of the 23 pre-2001 Berlin districts or a zone-C town (e.g. kreuzberg, potsdam). " +
                 "Repeatable: a venue in any given district matches."
     )
     val district: List<String>? = null,
