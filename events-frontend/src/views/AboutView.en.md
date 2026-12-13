@@ -23,7 +23,7 @@ const localePath = useLocalePath()
 
 # About
 
-Event Junkie is your guide to what's on across Berlin's venues: one feed of live events of every kind, on big stages and in small back rooms.
+Event Junkie is your guide to what's on in and around Berlin: one feed of live events of every kind, on big stages and in small back rooms.
 
 Browse everything at a glance and open the calendar to plan your week, so you catch the nights worth showing up for.
 
@@ -46,7 +46,7 @@ Browse everything at a glance and open the calendar to plan your week, so you ca
 
 ## What you'll find here
 
-The rule is simple: **if a Berlin venue puts it on a stage in the evening, it belongs here.** Not just live music, and definitely not just techno. Concerts and club nights make up most of it, and stand-up and Kabarett come next. Alongside them: festivals, staged shows, readings and spoken word, screenings and open-air cinema, exhibitions from opening to closing day, and the occasional pub quiz.
+The rule is simple: **if a venue in or around Berlin puts it on a stage in the evening, it belongs here.** Around means the VBB Berlin ABC fare zone, so Potsdam counts. Not just live music, and definitely not just techno. Concerts and club nights make up most of it, and stand-up and Kabarett come next. Alongside them: festivals, staged shows, readings and spoken word, screenings and open-air cinema, exhibitions from opening to closing day, and the occasional pub quiz.
 
 Where a venue says what kind of night it is, Event Junkie takes its word for it. Punk, jazz, indie, metal, classical crossover, drag and singer-songwriter nights sit in the same feed as the club listings.
 

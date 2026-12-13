@@ -12,7 +12,7 @@
 | **Identifier form**  | **`event-junkie`** (repository, config, infrastructure — one name everywhere, see the naming rule below)                                                 |
 | **Tagline**          | _Can't get enough of Berlin_ · DE: _Von Berlin kriegst du nie genug_ — the German line is **signed off**; see [§8](#8-localisation--the-german-register) |
 | **Positioning line** | _The event app Berlin deserves_ — **not the tagline**; see below                                                                                         |
-| **One-liner**        | Your always-fresh feed of what's on across Berlin's venues — concerts, club nights, festivals, and the odd quiz night.                                   |
+| **One-liner**        | Your always-fresh feed of what's on in and around Berlin — concerts, club nights, festivals, and the odd quiz night.                                     |
 | **Scope**            | All music, every genre and room size — not just techno. Berlin-only for now. Which _kinds_ of event: [EVENT_SCOPE.md](EVENT_SCOPE.md)                    |
 
 ### Tagline vs. positioning line
@@ -698,7 +698,7 @@ _simple_ and as _checking_ events, and spent a third of its length on a parenthe
 
 | Field              | Value                                                                                                                                                                                                                                                                                                   |
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Description**    | `Event Junkie — your always-fresh feed of what's on across Berlin's venues. Concerts, club nights, festivals, and the odd quiz night.`                                                                                                                                                                  |
+| **Description**    | `Event Junkie — your always-fresh feed of what's on in and around Berlin. Concerts, club nights, festivals, and the odd quiz night.`                                                                                                                                                                    |
 | **Homepage**       | `https://event-junkie.de` — **set ahead of the domain, deliberately (2026-08-23)**. It does not resolve yet and will not until go-live (§7), so the link fails in the meantime. Kept anyway: the repository page is not a launch surface, and setting it once is one fewer thing to remember on the day |
 | **Topics**         | `berlin` `events` `concerts` `nightlife` `kotlin` `spring-boot` `webflux` `vue` `typescript` `kubernetes` `web-scraping` `gitops` `helm` `flux`                                                                                                                                                         |
 | **Social preview** | ✅ **Uploaded 2026-08-23.** `docs/branding/social-preview.png` — 1280×640, the English tagline stamp on ink. Verified by the repo page serving it from `repository-images.githubusercontent.com`, which is the custom-upload host rather than GitHub's generated one                                    |

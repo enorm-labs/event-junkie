@@ -266,7 +266,7 @@ strongest signal on this page.
 
 Two corrections to the framing it arrived with, before the ideas themselves:
 
-- **"Music hunter" is narrower than the product.** The scope rule is _if a Berlin venue puts it on a stage in the evening, it is in scope_ —
+- **"Music hunter" is narrower than the product.** The scope rule is _if a venue in or around Berlin puts it on a stage in the evening, it is in scope_ —
   [EVENT_SCOPE.md](EVENT_SCOPE.md) — which includes the comedy and the quiz night. A mark that commits to music narrows what the importers actually cover.
 - **"Hunter" sells the opposite of the proposition.** The value of an aggregator is that you _stop_ hunting; somebody already did it, on a schedule, across
   every source. §2 is explicit that the app is the source, not the search box.

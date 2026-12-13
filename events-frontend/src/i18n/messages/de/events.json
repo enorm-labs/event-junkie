@@ -1,6 +1,6 @@
 {
   "title": "Events",
-  "subtitle": "Kommende Musikveranstaltungen in Berlin durchstöbern und filtern.",
+  "subtitle": "Kommende Musikveranstaltungen in Berlin und Umgebung durchstöbern und filtern.",
   "empty": "Zu diesen Filtern gibt es nichts. Lockere sie ein bisschen und versuch es noch mal.",
   "resultCount": "{count} Event gefunden | {count} Events gefunden",
   "filters": {

@@ -1,6 +1,6 @@
 - main:
   - heading "Events" [level=1]
-  - paragraph: Browse and filter upcoming music events across Berlin.
+  - paragraph: Browse and filter upcoming music events in and around Berlin.
   - search:
     - searchbox "Search events…"
   - button "More filters"
