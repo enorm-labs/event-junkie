@@ -21,12 +21,14 @@ import java.time.ZoneOffset
 /**
  * Unit tests for [ClubDerVisionaereProgrammePageScraper].
  *
- * Two snapshots of the same page are used, because the programme is seasonal and each
+ * Three snapshots of the same page are used, because the programme is seasonal and each
  * half of the year exercises different rooms:
  * - **summer** (`clubdervisionaere-programm.html`) — the open-air club (`.cdvRed`) plus
  *   Sonnenraum nights, including the shared-date block whose date cell is empty;
  * - **winter** (`clubdervisionaere-programm-winter.html`) — the boat (`.hoppetosseYellow`)
- *   plus Sonnenraum, with dates that roll over into the next year.
+ *   plus Sonnenraum, with dates that roll over into the next year;
+ * - **December 2026** (`clubdervisionaere-programm-2026-12-13.html`) — the boat and Sonnenraum
+ *   again, with lineups pasted from Resident Advisor (#6439).
  *
  * Each fixture is read with a clock pinned before its earliest date so the year inferred
  * from the year-less `Wd. D.M.` cells stays deterministic.
@@ -48,6 +50,15 @@ class ClubDerVisionaereProgrammePageScraperTest {
 
     private fun winter(room: ClubDerVisionaereRoom) =
         winterScraper.scrape(fixtureDocument("clubdervisionaere/clubdervisionaere-programm-winter.html", sourceUrl), sourceUrl, room)
+
+    // Pinned before the December snapshot's earliest date (12.12.).
+    private val decemberScraper =
+        ClubDerVisionaereProgrammePageScraper(Clock.fixed(Instant.parse("2026-12-10T10:00:00Z"), ZoneOffset.UTC))
+
+    private fun december(room: ClubDerVisionaereRoom) =
+        decemberScraper.scrape(fixtureDocument("clubdervisionaere/clubdervisionaere-programm-2026-12-13.html", sourceUrl), sourceUrl, room)
+
+    private fun synthetic(html: String) = summerScraper.scrape(Jsoup.parse(html.trimIndent(), sourceUrl), sourceUrl, ClubDerVisionaereRoom.CLUB)
 
     private val clubEvents by lazy { summer(ClubDerVisionaereRoom.CLUB) }
     private val sonnenraumEvents by lazy { summer(ClubDerVisionaereRoom.SONNENRAUM) }
@@ -227,6 +238,113 @@ class ClubDerVisionaereProgrammePageScraperTest {
         winterSonnenraum.last().eventDate shouldBe LocalDate.of(2026, 2, 28)
         // A lineup that is nothing but "// TBA" yields no artists rather than a placeholder one.
         winterSonnenraum.first { it.sourceId == "sonnenraum:41418" }.artists.shouldBeEmpty()
+    }
+
+    @Test
+    fun `reads all eight December blocks into six boat and two Sonnenraum nights`() {
+        val boat = december(ClubDerVisionaereRoom.MS_HOPPETOSSE)
+
+        boat.map { it.sourceId to it.eventDate } shouldContainExactly
+            listOf(
+                "ms_hoppetosse:7255" to LocalDate.of(2026, 12, 12),
+                "ms_hoppetosse:7258" to LocalDate.of(2026, 12, 13),
+                "ms_hoppetosse:7259" to LocalDate.of(2026, 12, 18),
+                "ms_hoppetosse:7257" to LocalDate.of(2026, 12, 19),
+                "ms_hoppetosse:7260" to LocalDate.of(2026, 12, 24),
+                "ms_hoppetosse:7261" to LocalDate.of(2026, 12, 31)
+            )
+        december(ClubDerVisionaereRoom.SONNENRAUM).map { it.sourceId to it.eventDate } shouldContainExactly
+            listOf("sonnenraum:41945" to LocalDate.of(2026, 12, 14), "sonnenraum:41946" to LocalDate.of(2026, 12, 21))
+        december(ClubDerVisionaereRoom.CLUB).shouldBeEmpty()
+    }
+
+    @Test
+    fun `reads a lineup pasted from Resident Advisor below the content box, and nothing of the next block`() {
+        val boat = december(ClubDerVisionaereRoom.MS_HOPPETOSSE)
+
+        // The RA wrapper `<div><div><span>` holds every paragraph of this lineup, none sits
+        // directly in the content box. "ROOM 1:" is bare text in the span, so no floor is read,
+        // and "// + SECRET GUEST" names no act.
+        boat.first { it.sourceId == "ms_hoppetosse:7258" }.artistNames() shouldContainExactly
+            listOf(
+                "Alva Noto",
+                "ASIA",
+                "Detroit In Effect",
+                "DJ Fart in the Club",
+                "DJ Stingray 313",
+                "Dream Sequence",
+                "Helena Hauff",
+                "PLO Man",
+                "Bell Towers",
+                "Benji DF",
+                "FFAN",
+                "Luca Averna",
+                "Richii",
+                "Sound Metaphors Djs",
+                "Yuzo Iwata"
+            )
+        boat.first { it.sourceId == "ms_hoppetosse:7259" }.artistNames() shouldContainExactly
+            listOf("Vera", "Manfredas", "Adi", "Felipe Valenzuela", "Baldo")
+    }
+
+    @Test
+    fun `reads a block nested in another as its own night, each with only its own lineup`() {
+        val nights =
+            synthetic(
+                """
+                <div id="programmC"><div id="post-1">
+                  <div class="headerTxt">Fr. 2.10.</div>
+                  <div class="programmCContentBox">
+                    <p class="headerTxt cdvRed">Outer</p>
+                    <div><span><p>// Outer Act</p></span>
+                    <div id="post-2">
+                      <div class="headerTxt">Sa. 3.10.</div>
+                      <div class="programmCContentBox">
+                        <p class="headerTxt cdvRed">Inner</p>
+                        <p>// Inner Act</p>
+                      </div>
+                    </div></div>
+                  </div>
+                </div></div>
+                """
+            )
+
+        nights.map { Triple(it.sourceId, it.eventDate, it.artistNames()) } shouldContainExactly
+            listOf(
+                Triple("club_der_visionaere:1", LocalDate.of(2026, 10, 2), listOf("Outer Act")),
+                Triple("club_der_visionaere:2", LocalDate.of(2026, 10, 3), listOf("Inner Act"))
+            )
+    }
+
+    @Test
+    fun `reads a post id that appears twice once, the first time`() {
+        val nights =
+            synthetic(
+                """
+                <div id="programmC">
+                  <div id="post-1"><div class="headerTxt">Fr. 2.10.</div>
+                    <div class="programmCContentBox"><p class="headerTxt cdvRed">First</p><p>// First Act</p></div></div>
+                  <div id="post-1"><div class="headerTxt">Fr. 2.10.</div>
+                    <div class="programmCContentBox"><p class="headerTxt cdvRed">Copy</p><p>// Copy Act</p></div></div>
+                </div>
+                """
+            )
+
+        nights.map { it.title to it.artistNames() } shouldContainExactly listOf("First" to listOf("First Act"))
+    }
+
+    @Test
+    fun `keeps a night whose block carries a title and no lineup`() {
+        val night =
+            synthetic(
+                """
+                <div id="programmC"><div id="post-1"><div class="headerTxt">Fr. 2.10.</div>
+                  <div class="programmCContentBox"><p class="headerTxt cdvRed">Closing</p></div></div></div>
+                """
+            ).single()
+
+        night.title shouldBe "Closing"
+        night.artists.shouldBeEmpty()
     }
 
     @Test
