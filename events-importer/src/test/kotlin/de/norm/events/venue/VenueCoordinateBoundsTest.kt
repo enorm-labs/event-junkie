@@ -68,4 +68,12 @@ class VenueCoordinateBoundsTest {
         rejected("52.54103", "13.21274") shouldBe emptyList()
         rejected("52.46234", "13.54540") shouldBe emptyList()
     }
+
+    @Test
+    fun `a zone-C town at the edge of the ABC fare zone is inside the bound`() {
+        rejected("52.401688", "13.013156") shouldBe emptyList() // Nil, Neues Palais campus, Potsdam
+        rejected("52.7545", "13.2369") shouldBe emptyList() // Oranienburg
+        rejected("52.3015", "13.6329") shouldBe emptyList() // Königs Wusterhausen
+        rejected("52.3770", "12.9347") shouldBe emptyList() // Werder (Havel)
+    }
 }

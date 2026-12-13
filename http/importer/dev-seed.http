@@ -9080,6 +9080,39 @@ Accept: application/json
 %}
 
 # ————————————————————————————————————————————————————————————
+# Nil StudentInnenkeller — not imported
+# ————————————————————————————————————————————————————————————
+
+### --- Create Nil StudentInnenkeller venue ---
+POST {{importer-host}}/api/admin/venues
+Content-Type: application/json
+
+{
+    "name": "Nil StudentInnenkeller",
+    "address": "Am Neuen Palais 10",
+    "city": "Potsdam",
+    "postalCode": "14469",
+    "district": "potsdam",
+    "latitude": 52.401688,
+    "longitude": 13.013156,
+    "websiteUrl": "https://nilklub.net/",
+    "instagramUrl": "https://www.instagram.com/nilkellerpotsdam/",
+    "facebookUrl": "https://www.facebook.com/nilklub",
+    "description": "A vaulted student cellar in house 11 of the university's Neues Palais campus, run by the volunteers of Nil e.V. and reopened in 2022 after a rebuild, with the weekly Donilstag party, Ü25 and 80s nights, house DJs and karaoke.",
+    "descriptionLanguage": "en",
+    "descriptionAlt": "Ein Gewölbekeller der Studierenden in Haus 11 am Uni-Campus Neues Palais, betrieben von den Ehrenamtlichen des Nil e.V. und nach dem Umbau 2022 wiedereröffnet: mit der wöchentlichen Party Donilstag, Ü25- und 80er-Partys, House-DJs und Karaoke.",
+    "descriptionAltLanguage": "de",
+    "venueTypes": ["club", "bar"],
+    "reviewedAt": "2026-12-13T20:17:13Z"
+}
+
+> {%
+    client.test("Nil StudentInnenkeller venue created", function () {
+        client.assert(response.status === 201, "Expected 201 but got " + response.status);
+    });
+%}
+
+# ————————————————————————————————————————————————————————————
 # Œlgarten — not imported
 # ————————————————————————————————————————————————————————————
 
