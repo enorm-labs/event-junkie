@@ -1,0 +1,29 @@
+{
+    "venue": {
+        "name": "Gutenberg100",
+        "address": "Kurfürstenstraße 52",
+        "city": "Potsdam",
+        "postalCode": "14467",
+        "district": "potsdam",
+        "latitude": 52.404146,
+        "longitude": 13.0604634,
+        "websiteUrl": "https://www.gutenberg100.de/",
+        "instagramUrl": "https://www.instagram.com/gutenberg100/",
+        "description": "A bar with a stage in Potsdam's old town, open Thursday to Saturday, whose karaoke nights are a local institution; DJs play 80s and 90s hits and club music, and party bands play for free.",
+        "descriptionLanguage": "en",
+        "descriptionAlt": "Bar mit Bühne in der Potsdamer Innenstadt, donnerstags bis samstags geöffnet und bekannt für ihr Karaoke; DJs spielen Hits der 80er und 90er und Clubmusik, Partybands spielen bei freiem Eintritt.",
+        "descriptionAltLanguage": "de",
+        "venueTypes": ["bar", "live-venue"],
+        "reviewedAt": "2026-12-13T20:00:00Z"
+    },
+    "sources": [
+        {
+            "name": "Gutenberg100",
+            "url": "https://www.gutenberg100.de/",
+            "sourceType": "GUTENBERG100",
+            "enabled": true,
+            "importIntervalMinutes": 1440,
+            "maxRetries": 3
+        }
+    ]
+}

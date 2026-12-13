@@ -187,6 +187,9 @@ enum class EventSource {
     /** Gretchen Berlin – a club in the vaulted former stables of a 19th-century Kreuzberg barracks, known for bass-driven electronic nights. */
     GRETCHEN,
 
+    /** Gutenberg100 – a bar with a stage on Potsdam's Kurfürstenstraße, open Thursday to Saturday for karaoke, DJ dance nights and party bands, mostly free. */
+    GUTENBERG100,
+
     /** HAU1 – the main house of HAU Hebbel am Ufer, the Hebbel-Theater on Stresemannstraße, for international theatre, dance, performance and concerts. */
     HAU1,
 
