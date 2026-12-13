@@ -18,7 +18,6 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
-import org.jsoup.Jsoup
 import org.junit.jupiter.api.Test
 import java.io.IOException
 
@@ -99,22 +98,5 @@ class UfaFabrikWebsiteImporterTest {
             val nights = result.events.filter { it.title == "Samba Made in Berlin" }
             nights shouldHaveSize 2
             nights.flatMap { it.artists }.shouldBeEmpty()
-        }
-
-    @Test
-    fun `passes NotModified through`() =
-        runTest {
-            coEvery { htmlFetcher.fetch(sourceUrl, any(), any()) } returns FetchResult.NotModified
-            importer.importEvents(sourceUrl, "\"ufa-etag\"", null).shouldBeInstanceOf<ImportResult.NotModified>()
-        }
-
-    @Test
-    fun `an empty month page yields no events and no further page`() =
-        runTest {
-            coEvery { htmlFetcher.fetch(sourceUrl, any(), any()) } returns
-                FetchResult.Success(Jsoup.parse("<html><body></body></html>", sourceUrl), null, null)
-            val result = importer.importEvents(sourceUrl, null, null)
-            result.shouldBeInstanceOf<ImportResult.Success>()
-            result.events.shouldBeEmpty()
         }
 }

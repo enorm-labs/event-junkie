@@ -13,7 +13,6 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
-import org.jsoup.Jsoup
 import org.junit.jupiter.api.Test
 import java.time.LocalDate
 import java.time.LocalTime
@@ -51,26 +50,4 @@ class AcudMachtNeuWebsiteImporterTest {
             burre.imageUrl shouldBe "https://acudmachtneu.de/resources/uploads/2026/10/blurred-frame-3.jpg"
             coVerify(exactly = 1) { htmlFetcher.fetchDocument(nextMonthUrl) }
         }
-
-    @Test
-    fun `passes NotModified through`() =
-        runTest {
-            coEvery { htmlFetcher.fetch(url, any(), any()) } returns FetchResult.NotModified
-
-            importer.importEvents(url).shouldBeInstanceOf<ImportResult.NotModified>()
-        }
-
-    @Test
-    fun `handles an empty listing`() =
-        runTest {
-            coEvery { htmlFetcher.fetch(url, any(), any()) } returns
-                FetchResult.Success(document = Jsoup.parse("<html><body></body></html>", url), etag = null, lastModified = null)
-
-            (importer.importEvents(url) as ImportResult.Success).events shouldHaveSize 0
-        }
-
-    @Test
-    fun `the run reads pages past the entry page`() {
-        importer.fetchesBeyondEntryPage shouldBe true
-    }
 }

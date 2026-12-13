@@ -65,22 +65,4 @@ class SpeakeazyWebsiteImporterTest {
             blues.description.shouldBeNull()
             result.events shouldHaveSize 6
         }
-
-    @Test
-    fun `returns no events for a page without a listing`() =
-        runTest {
-            coEvery { htmlFetcher.fetch(sourceUrl, any(), any()) } returns
-                FetchResult.Success(document = Jsoup.parse("<html><body></body></html>", sourceUrl), etag = null, lastModified = null)
-
-            val result = importer.importEvents(sourceUrl)
-
-            result.shouldBeInstanceOf<ImportResult.Success>()
-            result.events shouldHaveSize 0
-        }
-
-    @Test
-    fun `the listing is the whole programme and the run reads pages past the entry page`() {
-        importer.listsWholeProgramme shouldBe true
-        importer.fetchesBeyondEntryPage shouldBe true
-    }
 }

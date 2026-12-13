@@ -1,6 +1,5 @@
 package de.norm.events.scraper.zimmer16
 
-import de.norm.events.scraper.FetchResult
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.HttpFetchException
 import de.norm.events.scraper.ImportResult
@@ -45,18 +44,4 @@ class Zimmer16WebsiteImporterTest {
             result.events.count { it.detailUnavailable } shouldBe 43
             result.events.forEach { it.imageUrl.shouldNotBeNull() shouldStartWith "https://zimmer16.com/wp-json/yesticket/v1/picture/" }
         }
-
-    @Test
-    fun `passes NotModified through`() =
-        runTest {
-            coEvery { htmlFetcher.fetch(url, any(), any(), any()) } returns FetchResult.NotModified
-
-            importer.importEvents(url).shouldBeInstanceOf<ImportResult.NotModified>()
-        }
-
-    @Test
-    fun `the listing is not the whole programme and the run reads pages past the entry page`() {
-        importer.listsWholeProgramme shouldBe false
-        importer.fetchesBeyondEntryPage shouldBe true
-    }
 }

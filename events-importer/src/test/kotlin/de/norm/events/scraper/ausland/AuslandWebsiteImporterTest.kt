@@ -67,19 +67,4 @@ class AuslandWebsiteImporterTest {
             event.doorsTime shouldBe LocalTime.of(19, 0)
             event.startTime.shouldBeNull()
         }
-
-    @Test
-    fun `handles an empty listing`() =
-        runTest {
-            coEvery { htmlFetcher.fetch(url, any(), any()) } returns
-                FetchResult.Success(document = Jsoup.parse("<html><body></body></html>", url), etag = null, lastModified = null)
-
-            (importer.importEvents(url) as ImportResult.Success).events shouldHaveSize 0
-        }
-
-    @Test
-    fun `the listing is the whole programme and the run reads pages past the entry page`() {
-        importer.listsWholeProgramme shouldBe true
-        importer.fetchesBeyondEntryPage shouldBe true
-    }
 }

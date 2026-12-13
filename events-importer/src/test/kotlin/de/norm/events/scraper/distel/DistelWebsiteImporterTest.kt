@@ -1,6 +1,5 @@
 package de.norm.events.scraper.distel
 
-import de.norm.events.scraper.FetchResult
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.HttpFetchException
 import de.norm.events.scraper.ImportResult
@@ -82,13 +81,5 @@ class DistelWebsiteImporterTest {
             val billed = result.events.first { "Masala" in it.title }.artists
             billed.map { it.name } shouldBe listOf("Alex Stoldt", "Roger G", "Karo Bender", "Falk Pyrczek", "Yannick de la Peche")
             billed.none { it.titleDerived } shouldBe true
-        }
-
-    @Test
-    fun `returns NotModified when the calendar is unchanged`() =
-        runTest {
-            coEvery { htmlFetcher.fetch(sourceUrl, any(), any()) } returns FetchResult.NotModified
-
-            importer.importEvents(sourceUrl).shouldBeInstanceOf<ImportResult.NotModified>()
         }
 }

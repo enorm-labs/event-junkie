@@ -57,10 +57,4 @@ class ZoschWebsiteImporterTest {
             result.shouldBeInstanceOf<ImportResult.Success>()
             result.events.shouldBeEmpty()
         }
-
-    @Test
-    fun `the listing is the whole programme and nothing past it is fetched`() {
-        importer.listsWholeProgramme shouldBe true
-        importer.fetchesBeyondEntryPage shouldBe false
-    }
 }

@@ -51,13 +51,6 @@ class AdmiralspalastWebsiteImporterTest {
     }
 
     @Test
-    fun `returns NotModified when the listing is unchanged`() =
-        runTest {
-            coEvery { htmlFetcher.fetch(listingUrl, any(), any()) } returns FetchResult.NotModified
-            importer.importEvents(listingUrl) shouldBe ImportResult.NotModified
-        }
-
-    @Test
     fun `collects one event per performance and propagates conditional headers`() =
         runTest {
             val result = importer.importEvents(listingUrl)

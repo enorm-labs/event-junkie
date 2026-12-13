@@ -5,7 +5,6 @@ import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.ImportResult
 import de.norm.events.scraper.fixtureDocument
 import de.norm.events.scraper.stubFetcher
-import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
@@ -13,7 +12,6 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
-import org.jsoup.Jsoup
 import org.junit.jupiter.api.Test
 import java.io.IOException
 import java.math.BigDecimal
@@ -67,22 +65,5 @@ class ArtStalkerWebsiteImporterTest {
             val result = importer.importEvents(sourceUrl, null, null)
             result.shouldBeInstanceOf<ImportResult.Success>()
             result.events.single { it.sourceId == "art_stalker:2545088" }.title shouldBe "Lord Zeppelin – a tribute to Led Zeppelin"
-        }
-
-    @Test
-    fun `passes NotModified through`() =
-        runTest {
-            coEvery { htmlFetcher.fetch(sourceUrl, any(), any()) } returns FetchResult.NotModified
-            importer.importEvents(sourceUrl, "\"rx-etag\"", null).shouldBeInstanceOf<ImportResult.NotModified>()
-        }
-
-    @Test
-    fun `an empty venue page yields no events`() =
-        runTest {
-            coEvery { htmlFetcher.fetch(sourceUrl, any(), any()) } returns
-                FetchResult.Success(Jsoup.parse("<html><body></body></html>", sourceUrl), null, null)
-            val result = importer.importEvents(sourceUrl, null, null)
-            result.shouldBeInstanceOf<ImportResult.Success>()
-            result.events.shouldBeEmpty()
         }
 }

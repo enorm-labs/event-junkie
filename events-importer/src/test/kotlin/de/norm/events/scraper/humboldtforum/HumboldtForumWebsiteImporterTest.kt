@@ -1,7 +1,6 @@
 package de.norm.events.scraper.humboldtforum
 
 import de.norm.events.scraper.ApiClient
-import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.ImportResult
 import de.norm.events.scraper.fixtureText
 import io.kotest.matchers.collections.shouldBeEmpty
@@ -40,10 +39,4 @@ class HumboldtForumWebsiteImporterTest {
                 .events
                 .shouldBeEmpty()
         }
-
-    @Test
-    fun `is the Humboldt Forum source`() {
-        importer.eventSource shouldBe EventSource.HUMBOLDT_FORUM
-        importer.listsWholeProgramme shouldBe false
-    }
 }

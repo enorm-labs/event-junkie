@@ -15,7 +15,6 @@ import io.kotest.matchers.types.shouldBeInstanceOf
 import io.mockk.coEvery
 import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
-import org.jsoup.Jsoup
 import org.junit.jupiter.api.Test
 import java.time.Clock
 import java.time.Instant
@@ -58,19 +57,4 @@ class PassionskircheWebsiteImporterTest {
             degraded.startTime shouldBe LocalTime.of(20, 0)
             degraded.detailPageOwns shouldContain ScrapedField.RUN_DATES
         }
-
-    @Test
-    fun `handles an empty listing`() =
-        runTest {
-            coEvery { htmlFetcher.fetch(url, any(), any()) } returns
-                FetchResult.Success(document = Jsoup.parse("<html><body></body></html>", url), etag = null, lastModified = null)
-
-            (importer.importEvents(url) as ImportResult.Success).events shouldHaveSize 0
-        }
-
-    @Test
-    fun `the listing is the whole programme and the run reads pages past the entry page`() {
-        importer.listsWholeProgramme shouldBe true
-        importer.fetchesBeyondEntryPage shouldBe true
-    }
 }

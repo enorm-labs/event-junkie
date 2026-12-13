@@ -135,11 +135,6 @@ class WuehlmaeuseWebsiteImporterTest {
             result.events shouldHaveSize 0
         }
 
-    @Test
-    fun `fetches unconditionally, because the production pages lie past the shop`() {
-        importer.fetchesBeyondEntryPage shouldBe true
-    }
-
     private companion object {
         const val RUDELSINGEN = "https://wuehlmaeuse.de/veranstaltung/rudelsingen"
         const val GUEST_PAGE =

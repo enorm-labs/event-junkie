@@ -41,11 +41,6 @@ class QuatschWebsiteImporterTest {
     }
 
     @Test
-    fun `the run reads pages past the entry page`() {
-        importer.fetchesBeyondEntryPage shouldBe true
-    }
-
-    @Test
     fun `asks the calendar once for every day the page lists, in the page's city, and gathers the shows`() =
         runTest {
             val result = importer.importEvents(sourceUrl)

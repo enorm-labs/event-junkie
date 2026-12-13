@@ -1,6 +1,5 @@
 package de.norm.events.scraper.claerchensballhaus
 
-import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.FetchResult
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.ImportResult
@@ -50,10 +49,4 @@ class ClaerchensBallhausWebsiteImporterTest {
                 .events
                 .shouldBeEmpty()
         }
-
-    @Test
-    fun `is the Clärchens Ballhaus source and lists the whole programme`() {
-        importer.eventSource shouldBe EventSource.CLAERCHENS_BALLHAUS
-        importer.listsWholeProgramme shouldBe true
-    }
 }

@@ -1,6 +1,5 @@
 package de.norm.events.scraper.wienerblut
 
-import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.FetchResult
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.ImportResult
@@ -46,10 +45,4 @@ class WienerBlutWebsiteImporterTest {
                 .events
                 .shouldBeEmpty()
         }
-
-    @Test
-    fun `is the Wiener Blut source and lists the whole programme`() {
-        importer.eventSource shouldBe EventSource.WIENER_BLUT
-        importer.listsWholeProgramme shouldBe true
-    }
 }

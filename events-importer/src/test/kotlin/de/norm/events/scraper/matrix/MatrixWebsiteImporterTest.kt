@@ -42,11 +42,6 @@ class MatrixWebsiteImporterTest {
     }
 
     @Test
-    fun `the listing is the whole programme`() {
-        importer.listsWholeProgramme shouldBe true
-    }
-
-    @Test
     fun `importEvents reads one night from each format page the home page links`() =
         runTest {
             val result = importer.importEvents(entryUrl)

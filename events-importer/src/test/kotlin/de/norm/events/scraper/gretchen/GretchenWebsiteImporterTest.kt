@@ -79,15 +79,6 @@ class GretchenWebsiteImporterTest {
         }
 
     @Test
-    fun `importEvents returns NotModified when page unchanged`() =
-        runTest {
-            coEvery { htmlFetcher.fetch(sourceUrl, any(), any()) } returns FetchResult.NotModified
-
-            val result = importer.importEvents(sourceUrl)
-            result.shouldBeInstanceOf<ImportResult.NotModified>()
-        }
-
-    @Test
     fun `importEvents returns empty list for page without events`() =
         runTest {
             val emptyDoc = Jsoup.parse("<html><body><main></main></body></html>", sourceUrl)

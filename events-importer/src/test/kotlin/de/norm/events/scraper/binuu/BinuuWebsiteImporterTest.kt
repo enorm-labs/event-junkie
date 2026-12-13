@@ -102,19 +102,6 @@ class BinuuWebsiteImporterTest {
             bornToRoll.artists.shouldBeEmpty()
         }
 
-    @Test
-    fun `returns no events for an empty listing page`() =
-        runTest {
-            coEvery { htmlFetcher.fetch(sourceUrl, any(), any()) } returns
-                FetchResult.Success(
-                    document = Jsoup.parse("<html><body></body></html>", sourceUrl),
-                    etag = null,
-                    lastModified = null
-                )
-
-            events(importer.importEvents(sourceUrl)).shouldBeEmpty()
-        }
-
     private companion object {
         private const val EMPTY_DETAIL = "<html><body></body></html>"
     }

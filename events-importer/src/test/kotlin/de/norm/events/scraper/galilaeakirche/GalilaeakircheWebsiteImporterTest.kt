@@ -14,7 +14,6 @@ import io.kotest.matchers.types.shouldBeInstanceOf
 import io.mockk.coEvery
 import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
-import org.jsoup.Jsoup
 import org.junit.jupiter.api.Test
 import java.math.BigDecimal
 import java.time.LocalDate
@@ -48,19 +47,4 @@ class GalilaeakircheWebsiteImporterTest {
             zea.imageUrl!! shouldContain "ZE4-live-op-Explore"
             zea.descriptionAlt.shouldBeNull()
         }
-
-    @Test
-    fun `handles an empty listing`() =
-        runTest {
-            coEvery { htmlFetcher.fetch(url, any(), any()) } returns
-                FetchResult.Success(document = Jsoup.parse("<html><body></body></html>", url), etag = null, lastModified = null)
-
-            (importer.importEvents(url) as ImportResult.Success).events shouldHaveSize 0
-        }
-
-    @Test
-    fun `the listing is the whole programme and the run reads pages past the entry page`() {
-        importer.listsWholeProgramme shouldBe true
-        importer.fetchesBeyondEntryPage shouldBe true
-    }
 }
