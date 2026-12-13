@@ -22,8 +22,8 @@ repairing live in the [issue tracker](https://github.com/enorm-labs/event-junkie
 
 | Status                              | Meaning                                                                              | Count |
 | ----------------------------------- | ------------------------------------------------------------------------------------ | ----: |
-| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   199 |
-| 🔨 [Ready](#-ready-to-implement)    | Website analyzed, listings are scrapable — these are the next importers to build     |    24 |
+| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   200 |
+| 🔨 [Ready](#-ready-to-implement)    | Website analyzed, listings are scrapable — these are the next importers to build     |    23 |
 | ⛔ [Blocked](#-blocked--deferred)   | Website analyzed, but no usable listings (no programme page, JS-only, or too sparse) |   147 |
 | 📣 [Promoters](#-promoters)         | Cross-venue listings; enrich the venues' own events, never add events (ADR-043)      |    13 |
 | ❓ [Unanalyzed](#-not-analyzed-yet) | URL recorded, but the website still needs a first look                               |     5 |
@@ -133,6 +133,7 @@ schema change.
 | LabSaal                          | https://labsaal.de/events/                                               | Other        | MEC iCal + event pages; no groups, courses or workshops             |
 | LARK                             | https://larkberlin.com/events/                                           | Club         | WP REST + ACF; post date is the event date                          |
 | Lido                             | https://www.lido-berlin.de/                                              | Concert Hall | Clean slugs; doors + start; "Ausverkauft" badge                     |
+| Lindenpark Potsdam               | https://lindenpark.de/veranstaltungen/                                   | Concert Hall | MEC list + event pages; markets, starter-fee battles dropped        |
 | Liquidrom                        | https://www.liquidrom-berlin.de/de/events.php                            | Other        | DJ Sound Sessions + DOME 36 specials; one per show                  |
 | Loge                             | https://www.loge-berlin.org/                                             | Club         | Wix; tickets on-site; support via "+" in title                      |
 | L.U.X                            | https://www.lux-berlin.net/                                              | Bar          | Static home page; year from weekday; date is the ID                 |
@@ -240,7 +241,7 @@ schema change.
 | Zosch                            | https://www.zosch-berlin.de/                                             | Bar          | Laravel start page; year from the body id                           |
 | Zur Klappe                       | https://zurklappe.org/events                                             | Techno Club  | Next.js flight payload; no genre or prices                          |
 
-199 importer classes cover 199 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
+200 importer classes cover 200 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
 `EventSource` entries, the sources against the rows above. The two numbers are equal by chance. Kantine am Berghain is the
 only source without a class of its own. It shares the Berghain importer, and its rows have their own `sourceId` prefix,
 `kantine_am_berghain:`. Ballhaus Berlin is the opposite case. Its class exists, but it has no source, because its
@@ -393,6 +394,7 @@ the upsert stores none.
 | LabSaal                          | No              | —                                                    | —                  |                                                                                                                                    |
 | LARK                             | No              | —                                                    | —                  |                                                                                                                                    |
 | Lido                             | No              | —                                                    | —                  |                                                                                                                                    |
+| Lindenpark Potsdam               | No              | —                                                    | —                  |                                                                                                                                    |
 | Liquidrom                        | Yes             | `/en/` path                                          | Translated         | https://www.liquidrom-berlin.de/en/events.php                                                                                      |
 | Loge                             | Yes             | `/en` path, `hreflang`                               | Unknown            | https://www.loge-berlin.org/en                                                                                                     |
 | L.U.X                            | No              | —                                                    | —                  |                                                                                                                                    |
@@ -523,7 +525,6 @@ least as heavily as an RA count when the next batch is prioritised.
 | KuBiZ                       | https://www.kubiz-wallenberg.de/                                        | Other        | Low      | WordPress posts; date in the title; jazz about monthly             |
 | Villa Kuriosum              | https://www.villakuriosum.net/veranstaltungen/                          | Other        | Low      | TEC REST API; 37 events in 2026, mostly workshops                  |
 | Backsteinboot               | https://backsteinboot.org/program-(landing-page)-1                      | Club         | Low      | Cargo; month in HTML; mostly workshops and talks                   |
-| Lindenpark                  | https://lindenpark.de/                                                  | Concert Hall | High     | Potsdam; JSON-LD on the homepage, times 2 h late, read the HTML    |
 | Bürgerhaus Neuenhagen       | https://www.buergerhaus-neuenhagen.de/veranstaltungen/index.php         | Other        | High     | Neuenhagen; municipal CMS, 76 events; classical and markets out    |
 | BigFeeling (Bernau)         | https://www.bigfeeling-events.de/de/veranstaltungen                     | Concert Hall | High     | Bernau; Drupal list for Stadthalle, Ofenhaus, S Arena; drop Sport  |
 | Hans Otto Theater           | https://www.hansottotheater.de/spielplan/monatsplan/                    | Theater      | Medium   | Potsdam; microdata Event; drop tours and guest shows elsewhere     |

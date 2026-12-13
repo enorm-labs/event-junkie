@@ -1,0 +1,133 @@
+package de.norm.events.scraper.lindenpark
+
+import de.norm.events.event.EventFeature
+import de.norm.events.event.EventType
+import de.norm.events.scraper.ScrapedEvent
+import de.norm.events.scraper.fixtureDocument
+import io.kotest.matchers.collections.shouldBeEmpty
+import io.kotest.matchers.nulls.shouldBeNull
+import io.kotest.matchers.nulls.shouldNotBeNull
+import io.kotest.matchers.shouldBe
+import io.kotest.matchers.string.shouldContain
+import io.kotest.matchers.string.shouldNotContain
+import io.kotest.matchers.string.shouldStartWith
+import org.jsoup.Jsoup
+import org.junit.jupiter.api.Test
+import java.math.BigDecimal
+import java.time.LocalDate
+import java.time.LocalTime
+
+/** Unit tests for [LindenparkEventPageScraper], against saved event pages. */
+class LindenparkEventPageScraperTest {
+    private val scraper = LindenparkEventPageScraper()
+
+    private fun row(title: String) =
+        ScrapedEvent(
+            title = title,
+            eventType = EventType.CONCERT.name,
+            typeIsFallback = true,
+            eventDate = LocalDate.of(2027, 6, 11),
+            sourceUrl = "https://lindenpark.de/events/x/",
+            sourceId = "lindenpark:x"
+        )
+
+    private fun read(
+        name: String,
+        title: String
+    ) = scraper.read(row(title), fixtureDocument("lindenpark/lindenpark-$name.html", "https://lindenpark.de/events/$name/")).shouldNotBeNull()
+
+    @Test
+    fun `a concert takes its clocks, prices and ticket shop from the page`() {
+        val page = read("castle-rat", "CASTLE RAT – ‚Summon The Beasts‘ European Tour 2027")
+        val event = page.event
+
+        page.outOfScope.shouldBeNull()
+        event.startTime shouldBe LocalTime.of(20, 0)
+        event.doorsTime shouldBe LocalTime.of(19, 0)
+        event.pricePresale shouldBe BigDecimal("28.00")
+        event.priceBoxOffice shouldBe BigDecimal("34.00")
+        event.ticketUrl shouldBe "https://lindenpark-ticketshop.reservix.de/p/reservix/group/559805"
+        event.eventType shouldBe EventType.CONCERT.name
+        event.typeIsFallback shouldBe false
+        event.imageUrl.shouldNotBeNull() shouldStartWith "https://lindenpark.de/wp-content/uploads/"
+        event.description.shouldNotBeNull() shouldStartWith "Castle Rat is a Medieval Fantasy Metal band"
+        event.artists.map { it.name } shouldBe listOf("CASTLE RAT")
+    }
+
+    @Test
+    fun `a party takes its type and an outside promoter from the page`() {
+        val event = read("x-mas-party", "POTSDAMS GROßE X-MAS PARTY").event
+
+        event.eventType shouldBe EventType.PARTY.name
+        event.startTime shouldBe LocalTime.of(22, 0)
+        event.pricePresale shouldBe BigDecimal("9.00")
+        event.priceBoxOffice shouldBe BigDecimal("20.00")
+        event.promoters shouldBe listOf("After Hours")
+        event.promoterWebsites shouldBe mapOf("After Hours" to "https://after-hours.events/")
+        event.artists.shouldBeEmpty()
+    }
+
+    @Test
+    fun `a comedy night is typed by its category`() {
+        val event = read("caveman", "CAVEMAN – „Du sammeln. Ich jagen!“").event
+
+        event.eventType shouldBe EventType.COMEDY.name
+        event.promoters shouldBe listOf("d2m Berlin")
+    }
+
+    @Test
+    fun `the main organiser is the promoter, and the house is none`() {
+        read("kinderfasching", "LKC FASCHING – 48. Faschingssession – KINDERFASCHING").event.promoters shouldBe listOf("LKC Babelsberg")
+
+        val house =
+            Jsoup.parse(
+                """<div class="mec-wrap"><article class="mec-single-event"><div class="mec-single-event-organizer">
+                  <dd class="mec-organizer"><h6>Lindenpark Potsdam</h6></dd></div></article></div>"""
+            )
+        scraper
+            .read(row("X"), house)
+            .shouldNotBeNull()
+            .event.promoters
+            .shouldBeEmpty()
+    }
+
+    @Test
+    fun `the Kinder category marks a show for children`() {
+        val sukini = read("sukini", "SUKINI").event
+        sukini.eventType shouldBe EventType.CONCERT.name
+        sukini.features.map { it.feature } shouldBe listOf(EventFeature.FOR_CHILDREN)
+
+        read("kinderfasching", "LKC FASCHING – 48. Faschingssession – KINDERFASCHING").event.features.map { it.feature } shouldBe
+            listOf(EventFeature.FOR_CHILDREN)
+    }
+
+    @Test
+    fun `a sold-out label marks the night sold out`() {
+        val event = read("weihnachtszaubershow", "WEIHNACHTSZAUBERSHOW MIT FELIX WOHLFARTH").event
+
+        event.soldOut shouldBe true
+        event.eventType shouldBe EventType.SHOW.name
+    }
+
+    @Test
+    fun `a market and a competition with a starter fee are out of scope`() {
+        read("flohmarkt", "FAMILIENFLOHMARKT").outOfScope.shouldNotBeNull() shouldContain "Flohmarkt"
+        read("xmas-battle", "Crossover X-MAS Battle 2026").outOfScope.shouldNotBeNull() shouldContain "starter"
+    }
+
+    @Test
+    fun `builder shortcodes do not reach the text`() {
+        read("xmas-battle", "Crossover X-MAS Battle 2026").event.description.shouldNotBeNull() shouldNotContain "fusion_"
+    }
+
+    @Test
+    fun `a bracketed special guest is billed as support`() {
+        read("kyles-tolone", "Kyles Tolone – Youth Revisited Tour 2026/27 (+ Special Guest: Paul Holland)").event.artists.map { it.name } shouldBe
+            listOf("Kyles Tolone", "Paul Holland")
+    }
+
+    @Test
+    fun `a page without a calendar event gives nothing`() {
+        scraper.read(row("X"), Jsoup.parse("<main></main>")).shouldBeNull()
+    }
+}

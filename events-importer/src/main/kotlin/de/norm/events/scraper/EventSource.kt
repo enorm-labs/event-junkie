@@ -285,6 +285,9 @@ enum class EventSource {
     /** Lido Berlin – a former 1950s cinema on the Spree staging touring indie, rock and electronic acts as well as club nights. */
     LIDO,
 
+    /** Lindenpark Potsdam – a Babelsberg house of 1896 and a home of East Germany's punk scene in the 1980s, now with concerts, comedy and club nights. */
+    LINDENPARK,
+
     /** Liquidrom – a saltwater bath under the dome of the Tempodrom, with DJ nights and light and dance performances above and under the water. */
     LIQUIDROM,
 
