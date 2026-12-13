@@ -1,0 +1,21 @@
+{
+    "venue": {
+        "name": "Club Charlotte",
+        "address": "Charlottenstraße 31",
+        "city": "Potsdam",
+        "postalCode": "14467",
+        "district": "potsdam",
+        "latitude": 52.39933,
+        "longitude": 13.055429,
+        "websiteUrl": "https://www.kabarett-potsdam.de/clubcharlotte",
+        "instagramUrl": "https://www.instagram.com/koschuweit.im.kabarett/",
+        "description": "The club room of the Kabarett Obelisk building at Charlottenstraße 31, run by the Koschuweit cabaret pub, with rock, blues and metal concerts, tribute nights for Pink Floyd and Rio Reiser, 80s discos and ska nighters.",
+        "descriptionLanguage": "en",
+        "descriptionAlt": "Der Clubraum im Haus des Kabarett Obelisk in der Charlottenstraße 31, betrieben von der Kabarett-Kneipe Koschuweit: mit Rock-, Blues- und Metal-Konzerten, Tribute-Abenden zu Pink Floyd und Rio Reiser, 80er-Discos und Ska-Nightern.",
+        "descriptionAltLanguage": "de",
+        "venueTypes": ["club", "bar", "live-venue"],
+        "programmeUrl": "https://www.kabarett-potsdam.de/clubcharlotte",
+        "reviewedAt": "2026-12-13T20:48:40Z"
+    },
+    "sources": []
+}
