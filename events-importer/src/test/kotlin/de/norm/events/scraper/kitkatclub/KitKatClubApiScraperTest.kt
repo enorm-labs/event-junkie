@@ -203,6 +203,59 @@ class KitKatClubApiScraperTest {
         night.promoters shouldContainExactly listOf("BOUDICA LONDON", "SKIN MADRID")
     }
 
+    // #6440: Four Play billed its 13 shows, stations and workshops as DJs; the API on 2026-12-13.
+    @Test
+    fun `bills only the DJs of a night whose other rooms list shows`() {
+        val fourPlay = night(59)
+
+        fourPlay.artists.map { it.name } shouldContainExactly
+            listOf(
+                "vom Feisten",
+                "Karim Alkhayat",
+                "DJ Artin",
+                "MEEMA",
+                "Jaycap",
+                "Momentum",
+                "Annie O",
+                "Multifuse",
+                "DJ Trust.The.Girl",
+                "Fixie Fate",
+                "Kacy",
+                "Paula Hilton",
+                "Listorio"
+            )
+        fourPlay.artists.all { it.stage == "DJs" && it.role == ArtistRole.DJ } shouldBe true
+    }
+
+    @Test
+    fun `skips the lines under a programme floor heading`() {
+        val night =
+            scrapeOne(
+                entry(
+                    lineup =
+                        "▪ DJS\r\n▫ Kacy\r\n▪ PERFORMANCES\r\n▫ Burlesque Show\r\n▫ Aerial Hoop\r\n▪ Interactive Stations\r\n▫ Kinky Booth\r\n" +
+                            "▪ Workshop at 8pm\r\n▫ What Turns You On\r\n▪ PERFORMANCE FLOOR\r\n▫ Annie O"
+                )
+            )
+
+        night.artists.map { it.stage to it.name } shouldContainExactly listOf("Djs" to "Kacy", "Performance Floor" to "Annie O")
+    }
+
+    @Test
+    fun `drops a programme room label in any case and keeps a floor named with the word`() {
+        val night =
+            scrapeOne(
+                entry(
+                    lineup =
+                        "Main: Kacy. PERFORMANCES: Burlesque Show. Workshops ab 20 Uhr: Kinky Booth. " +
+                            "Performance Floor: Paula Hilton. Workshop Lounge: Jaycap"
+                )
+            )
+
+        night.artists.map { it.stage to it.name } shouldContainExactly
+            listOf("Main" to "Kacy", "Performance Floor" to "Paula Hilton", "Workshop Lounge" to "Jaycap")
+    }
+
     @Test
     fun `keeps a host billed under a floor as an act`() {
         val night =

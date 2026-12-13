@@ -21,6 +21,16 @@ fun splitDjList(list: String): List<String> =
 
 private val DJ_JOIN = Regex("""\s+(?:und|and)\s+|\s+[&+]\s*|\s*[&+]\s+""", RegexOption.IGNORE_CASE)
 
+/**
+ * Whether a room [heading] names a programme item, not a music floor: `Performances`, `Interactive Stations`,
+ * `Workshop at 8pm`. The names under it are shows, not acts (#6440). A floor that only contains such a word,
+ * `Performance Floor`, is a music floor.
+ */
+fun isProgrammeHeading(heading: String): Boolean = PROGRAMME_HEADING.matches(heading.trim())
+
+private val PROGRAMME_HEADING =
+    Regex("""(?:performances?|interactive\s+stations?|workshops?(?:\s+(?:at|from|ab|um)\s+.+)?)""", RegexOption.IGNORE_CASE)
+
 /** Whether [line] closes as a sentence and has [minWords] words; a shorter one can be a name: `arkadiusz.`, `Bleach!`. */
 fun endsAsSentence(
     line: String,
