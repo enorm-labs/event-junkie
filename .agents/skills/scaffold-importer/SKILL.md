@@ -30,8 +30,11 @@ and the importers already there.
 3. **Save the real listing** (and one or two detail pages for list+detail, including an edge case — cancelled, sold out, free, missing date) as the fixture:
    `curl -sSL -A 'EventJunkie/1.0 (+https://github.com/enorm-labs/event-junkie)' '<url>' -o events-importer/src/test/resources/scraper/<venue>/<venue>-overview.html`.
    Then run `scripts/mask-fixture-contacts.py`: a saved page carries the venue's e-mail addresses, and a fixture never does (AGENTS.md § Privacy).
-   **A 403 from `curl` is not a blocked source.** Cloudflare refuses curl by its fingerprint, whatever the User-Agent, and still serves the importer's JDK
-   client. Fetch once with `java.net.http.HttpClient` and the same User-Agent before calling a source blocked.
+   **A 403 from `curl` is not a blocked source.** Cloudflare refuses curl by its fingerprint, whatever the User-Agent, and can still serve the importer's
+   client, Reactor Netty's `WebClient`. Club Bergwerk did (#6496). Before calling a source blocked, fetch it once from a throwaway JUnit test under
+   `events-importer/src/test/`: a `WebClient` on `ReactorClientHttpConnector(HttpClient.create().compress(true))` with the importer's User-Agent
+   (`SCRAPER_USER_AGENT` is private, so copy the string). Run it with `--tests`, then delete it. A 200 from `java.net.http.HttpClient` proves nothing for
+   Netty, whose TLS fingerprint differs.
 4. **Classify**: JSON / API → `ApiClient.fetchJson` + a pure JSON scraper; JSON-LD → `HtmlFetcher`, read with `jsonLdEvents()` and the `schema*` readers;
    server-rendered HTML → Jsoup; **JS-rendered with no API → stop and flag** (Playwright is not in the project, ADR-007 §3, and adding it is a separate decision).
 5. **Page pattern**: single page, list+detail or paginated. **First page only** (ADR-007 § Pagination); a venue that truly needs more loops inside
