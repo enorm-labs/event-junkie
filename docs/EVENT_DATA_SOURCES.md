@@ -22,8 +22,8 @@ repairing live in the [issue tracker](https://github.com/enorm-labs/event-junkie
 
 | Status                              | Meaning                                                                              | Count |
 | ----------------------------------- | ------------------------------------------------------------------------------------ | ----: |
-| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   204 |
-| 🔨 [Ready](#-ready-to-implement)    | Website analyzed, listings are scrapable — these are the next importers to build     |    21 |
+| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   205 |
+| 🔨 [Ready](#-ready-to-implement)    | Website analyzed, listings are scrapable — these are the next importers to build     |    20 |
 | ⛔ [Blocked](#-blocked--deferred)   | Website analyzed, but no usable listings (no programme page, JS-only, or too sparse) |   149 |
 | 📣 [Promoters](#-promoters)         | Cross-venue listings; enrich the venues' own events, never add events (ADR-043)      |    13 |
 | ❓ [Unanalyzed](#-not-analyzed-yet) | URL recorded, but the website still needs a first look                               |     5 |
@@ -170,6 +170,7 @@ schema change.
 | PANDA platforma                  | https://panda-platforma.berlin/veranstaltungen-in-berlin/                | Other        | TEC REST API; series type the night; credits, else title                |
 | Panke Culture                    | https://www.pankeculture.com/programme/                                  | Club         | WordPress/Divi; upcoming list only; no event pages                      |
 | Parkbühne Wuhlheide              | https://www.wuhlheide.de/programm                                        | Open Air     | October CMS; ISO date in URL; seasonal, sold-out                        |
+| Parkdeck Eventlocation           | https://www.parkdeck-potsdam.de/api/events/                              | Club         | Astro; JSON feed, no id or page per event; DJs from the subtitle        |
 | PAS                              | https://pas-berlin.org/programme/                                        | Other        | TEC REST API; skips nights held elsewhere                               |
 | Passionskirche                   | https://www.halle-luja.berlin/kommende-events                            | Concert Hall | IONOS gallery captions; event page owns the date                        |
 | Pastiche                         | https://pasticheinternational.com/                                       | Bar          | Cargo; homepage links the month; no year; drops workshops, fairs        |
@@ -245,7 +246,7 @@ schema change.
 | Zosch                            | https://www.zosch-berlin.de/                                             | Bar          | Laravel start page; year from the body id                               |
 | Zur Klappe                       | https://zurklappe.org/events                                             | Techno Club  | Next.js flight payload; no genre or prices                              |
 
-204 importer classes cover 204 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
+205 importer classes cover 205 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
 `EventSource` entries, the sources against the rows above. The two numbers are equal by chance. Kantine am Berghain is the
 only source without a class of its own. It shares the Berghain importer, and its rows have their own `sourceId` prefix,
 `kantine_am_berghain:`. Ballhaus Berlin is the opposite case. Its class exists, but it has no source, because its
@@ -435,6 +436,7 @@ the upsert stores none.
 | PANDA platforma                  | Yes             | One field: Russian, `[EN]`, English                  | One field          | [captured page](../events-importer/src/test/resources/scraper/pandaplatforma/pandaplatforma-events.json)                           |
 | Panke Culture                    | No              | —                                                    | —                  |                                                                                                                                    |
 | Parkbühne Wuhlheide              | No              | —                                                    | —                  |                                                                                                                                    |
+| Parkdeck Eventlocation           | No              | —                                                    | —                  |                                                                                                                                    |
 | PAS                              | Yes             | German About page, `/pas-de/`                        | Not on the listing | https://pas-berlin.org/pas-de/                                                                                                     |
 | Passionskirche                   | No              | IONOS website translator, machine translation only   | —                  |                                                                                                                                    |
 | Pastiche                         | No              | —                                                    | —                  |                                                                                                                                    |
@@ -536,7 +538,6 @@ least as heavily as an RA count when the next batch is prioritised.
 | Hans Otto Theater           | https://www.hansottotheater.de/spielplan/monatsplan/                    | Theater      | Medium   | Potsdam; microdata Event; drop tours and guest shows elsewhere     |
 | fabrik Potsdam              | https://www.fabrikpotsdam.de/spielplan                                  | Theater      | Medium   | Potsdam; HTML, 10 pages, categories; social dance is participation |
 | T-Werk                      | https://www.t-werk.de/                                                  | Theater      | Medium   | Potsdam; HTML; children's theatre; Winterzirkus is Waschhaus's     |
-| Parkdeck Eventlocation      | https://www.parkdeck-potsdam.de/events/                                 | Club         | Medium   | Potsdam (former Clärchens); JSON `/api/events/`; party nights      |
 | Neue Kammerspiele           | https://neuekammerspiele.de/                                            | Theater      | Medium   | Kleinmachnow; TEC REST API; films and karaoke out by category      |
 | Klubhaus Ludwigsfelde       | https://www.klubhaus-ludwigsfelde.de/programmuebersicht                 | Other        | Medium   | Ludwigsfelde; Wix list in the static HTML; wrestling, Klassik out  |
 | Kulturgießerei              | https://kulturgiesserei.de/veranstaltungen                              | Other        | Medium   | Schöneiche; PHP list with category; drop Treffen and Aktion        |

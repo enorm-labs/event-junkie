@@ -1,0 +1,29 @@
+{
+    "venue": {
+        "name": "Parkdeck Eventlocation",
+        "address": "Großbeerenstraße 125-135",
+        "city": "Potsdam",
+        "postalCode": "14482",
+        "district": "potsdam",
+        "latitude": 52.3857456,
+        "longitude": 13.1089325,
+        "websiteUrl": "https://www.parkdeck-potsdam.de/",
+        "instagramUrl": "https://www.instagram.com/parkdeck.potsdam/",
+        "description": "A party hall in Babelsberg, run by the Clärchens KG, for Schlager, 80s and 90s and chart nights, Ü30 to Ü60 dances, theme parties and an afternoon disco for children.",
+        "descriptionLanguage": "en",
+        "descriptionAlt": "Eine Partylocation in Babelsberg, betrieben von der Clärchens KG, mit Schlager-, 80er-, 90er- und Charts-Nächten, Ü30- bis Ü60-Tanzabenden, Mottopartys und einer Kinderdisco am Nachmittag.",
+        "descriptionAltLanguage": "de",
+        "venueTypes": ["club"],
+        "reviewedAt": "2026-12-13T21:00:00Z"
+    },
+    "sources": [
+        {
+            "name": "Parkdeck Eventlocation",
+            "url": "https://www.parkdeck-potsdam.de/api/events/",
+            "sourceType": "PARKDECK",
+            "enabled": true,
+            "importIntervalMinutes": 1440,
+            "maxRetries": 3
+        }
+    ]
+}
