@@ -327,6 +327,9 @@ an evening on a stage, so no list shows it. But visitors look for the markets in
 - **Not just ticketed events.** Free events are detected and badged at import.
 - **Wrestling is a show, not sport.** A wrestling night is staged and scripted, so it is in scope as a `SHOW`, like burlesque and circus. Boxing is
   a real contest, so it stays out ([§3.1](#31-sport)). `EventTypeMapping.SHOW_TITLE_KEYWORDS` types a wrestling title as a `SHOW` (#3158).
+- **A listening session is in scope.** A venue that plays an album or a curated set on its sound system runs a night of its programme, even with
+  nobody on stage. Unkompress and silent green run such nights. Type it `OTHER`. Bill the album's artist only when the artist attends, and bill the
+  host who presents the music.
 - **Venue categories imported today**: clubs (52), bars (35), techno clubs (31), concert halls (30), open-air spaces (13), arenas (3), theatres (2), comedy
   clubs (1).
 
