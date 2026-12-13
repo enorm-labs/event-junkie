@@ -9114,6 +9114,68 @@ Content-Type: application/json
 %}
 
 # ————————————————————————————————————————————————————————————
+# Ofenhaus am Gaswerk
+# ————————————————————————————————————————————————————————————
+
+### --- Create Ofenhaus am Gaswerk venue ---
+POST {{importer-host}}/api/admin/venues
+Content-Type: application/json
+
+{
+    "name": "Ofenhaus am Gaswerk",
+    "address": "Weinbergstraße 3",
+    "city": "Bernau bei Berlin",
+    "postalCode": "16321",
+    "district": "bernau",
+    "latitude": 52.6767513,
+    "longitude": 13.5819368,
+    "websiteUrl": "https://ofenhaus-bernau.de/",
+    "description": "A listed building of Bernau's old gasworks, now an event hall for up to 400 guests. Besides private parties it hosts a few public concerts a year, booked by the BigFeeling agency.",
+    "descriptionLanguage": "en",
+    "descriptionAlt": "Ein denkmalgeschütztes Gebäude des einstigen Gaswerks in Bernau, heute ein Veranstaltungssaal für bis zu 400 Gäste. Neben privaten Feiern gibt es einige öffentliche Konzerte im Jahr, gebucht über die Agentur BigFeeling.",
+    "descriptionAltLanguage": "de",
+    "venueTypes": ["live-venue"],
+    "reviewedAt": "2026-12-13T20:00:00Z"
+}
+
+> {%
+    client.global.set("venue_id_ofenhaus_am_gaswerk", response.body.id);
+    client.test("Ofenhaus am Gaswerk venue created", function () {
+        client.assert(response.status === 201, "Expected 201 but got " + response.status);
+    });
+%}
+
+### --- Create Ofenhaus am Gaswerk event source ---
+POST {{importer-host}}/api/admin/event-sources
+Content-Type: application/json
+
+{
+    "venueId": {{venue_id_ofenhaus_am_gaswerk}},
+    "name": "Ofenhaus am Gaswerk",
+    "url": "https://www.bigfeeling-events.de/de/veranstaltungen",
+    "sourceType": "OFENHAUS_AM_GASWERK",
+    "enabled": true,
+    "importIntervalMinutes": 1440,
+    "maxRetries": 3
+}
+
+> {%
+    client.test("Ofenhaus am Gaswerk event source created", function () {
+        client.assert(response.status === 201, "Expected 201 but got " + response.status);
+    });
+%}
+
+### --- Trigger initial Ofenhaus am Gaswerk import ---
+POST {{importer-host}}/api/admin/event-sources/ofenhaus-am-gaswerk/import
+Accept: application/json
+
+> {%
+    client.test("Ofenhaus am Gaswerk import triggered", function () {
+        client.assert(response.status === 202, "Expected 202 but got " + response.status);
+    });
+%}
+
+# ————————————————————————————————————————————————————————————
 # OHM
 # ————————————————————————————————————————————————————————————
 
@@ -11099,6 +11161,68 @@ Content-Type: application/json
 %}
 
 # ————————————————————————————————————————————————————————————
+# S Arena Bernau
+# ————————————————————————————————————————————————————————————
+
+### --- Create S Arena Bernau venue ---
+POST {{importer-host}}/api/admin/venues
+Content-Type: application/json
+
+{
+    "name": "S Arena Bernau",
+    "address": "Ladeburger Chaussee 2",
+    "city": "Bernau bei Berlin",
+    "postalCode": "16321",
+    "district": "bernau",
+    "latitude": 52.6822446,
+    "longitude": 13.584908,
+    "websiteUrl": "https://arena-bernau.de/",
+    "description": "Bernau's sports hall and the home court of the LOK Bernau basketball team. Between the games it hosts concerts, club nights, comedy and family shows on ice, booked by the BigFeeling agency.",
+    "descriptionLanguage": "en",
+    "descriptionAlt": "Die Sporthalle von Bernau und Heimspielstätte der Basketballer von LOK Bernau. Zwischen den Spielen gibt es Konzerte, Partys, Comedy und Familienshows auf Eis, gebucht über die Agentur BigFeeling.",
+    "descriptionAltLanguage": "de",
+    "venueTypes": ["arena"],
+    "reviewedAt": "2026-12-13T20:00:00Z"
+}
+
+> {%
+    client.global.set("venue_id_s_arena_bernau", response.body.id);
+    client.test("S Arena Bernau venue created", function () {
+        client.assert(response.status === 201, "Expected 201 but got " + response.status);
+    });
+%}
+
+### --- Create S Arena Bernau event source ---
+POST {{importer-host}}/api/admin/event-sources
+Content-Type: application/json
+
+{
+    "venueId": {{venue_id_s_arena_bernau}},
+    "name": "S Arena Bernau",
+    "url": "https://www.bigfeeling-events.de/de/veranstaltungen",
+    "sourceType": "S_ARENA_BERNAU",
+    "enabled": true,
+    "importIntervalMinutes": 1440,
+    "maxRetries": 3
+}
+
+> {%
+    client.test("S Arena Bernau event source created", function () {
+        client.assert(response.status === 201, "Expected 201 but got " + response.status);
+    });
+%}
+
+### --- Trigger initial S Arena Bernau import ---
+POST {{importer-host}}/api/admin/event-sources/s-arena-bernau/import
+Accept: application/json
+
+> {%
+    client.test("S Arena Bernau import triggered", function () {
+        client.assert(response.status === 202, "Expected 202 but got " + response.status);
+    });
+%}
+
+# ————————————————————————————————————————————————————————————
 # Säälchen
 # ————————————————————————————————————————————————————————————
 
@@ -12288,6 +12412,68 @@ Content-Type: application/json
 > {%
     client.test("Splitter Bar venue created", function () {
         client.assert(response.status === 201, "Expected 201 but got " + response.status);
+    });
+%}
+
+# ————————————————————————————————————————————————————————————
+# Stadthalle am Steintor
+# ————————————————————————————————————————————————————————————
+
+### --- Create Stadthalle am Steintor venue ---
+POST {{importer-host}}/api/admin/venues
+Content-Type: application/json
+
+{
+    "name": "Stadthalle am Steintor",
+    "address": "Hussitenstraße 1",
+    "city": "Bernau bei Berlin",
+    "postalCode": "16321",
+    "district": "bernau",
+    "latitude": 52.6789716,
+    "longitude": 13.5918747,
+    "websiteUrl": "https://www.stadthalle-am-steintor.de/",
+    "description": "Bernau's town hall beside the Steintor, the medieval gate of the old town. It holds up to 400 people for concerts, tribute and variety shows, comedy and Ü50 parties, booked by the BigFeeling agency.",
+    "descriptionLanguage": "en",
+    "descriptionAlt": "Die Stadthalle von Bernau am Steintor, dem mittelalterlichen Tor der Altstadt. Sie fasst bis zu 400 Gäste für Konzerte, Tribute- und Varietéshows, Comedy und Ü50-Partys, gebucht über die Agentur BigFeeling.",
+    "descriptionAltLanguage": "de",
+    "venueTypes": ["live-venue"],
+    "reviewedAt": "2026-12-13T20:00:00Z"
+}
+
+> {%
+    client.global.set("venue_id_stadthalle_am_steintor", response.body.id);
+    client.test("Stadthalle am Steintor venue created", function () {
+        client.assert(response.status === 201, "Expected 201 but got " + response.status);
+    });
+%}
+
+### --- Create Stadthalle am Steintor event source ---
+POST {{importer-host}}/api/admin/event-sources
+Content-Type: application/json
+
+{
+    "venueId": {{venue_id_stadthalle_am_steintor}},
+    "name": "Stadthalle am Steintor",
+    "url": "https://www.bigfeeling-events.de/de/veranstaltungen",
+    "sourceType": "STADTHALLE_AM_STEINTOR",
+    "enabled": true,
+    "importIntervalMinutes": 1440,
+    "maxRetries": 3
+}
+
+> {%
+    client.test("Stadthalle am Steintor event source created", function () {
+        client.assert(response.status === 201, "Expected 201 but got " + response.status);
+    });
+%}
+
+### --- Trigger initial Stadthalle am Steintor import ---
+POST {{importer-host}}/api/admin/event-sources/stadthalle-am-steintor/import
+Accept: application/json
+
+> {%
+    client.test("Stadthalle am Steintor import triggered", function () {
+        client.assert(response.status === 202, "Expected 202 but got " + response.status);
     });
 %}
 

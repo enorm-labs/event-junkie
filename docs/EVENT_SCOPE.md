@@ -124,6 +124,8 @@ than avoid it:
 - **Columbiahalle** — a boxing night plays here. The venue publishes no category. The scraper drops a row when its title,
   a subtitle line or the teaser names `Boxen`, `Boxing` or `Boxkampf`. It does not read the description, because
   `Boxen` also means loudspeakers.
+- **S Arena Bernau** — the LOK Bernau basketball games, a youth tournament and a fight night. BigFeeling files each under
+  `Sport`, and `BigFeelingListingPageScraper` drops a card filed under `Sport`.
 
 The consequence is worth stating plainly. **An arena's imported event count is well below what its own programme page
 shows**, and that is correct rather than a bug.
@@ -248,7 +250,8 @@ An orchestra that accompanies a staged show does not make the show a classical c
 Deutsches Symphonie-Orchester Berlin` is a circus gala, so it stays as a `SHOW` and bills no artist.
 
 A house that mixes classical nights into a varied programme drops them by title. Bürgerhaus Neuenhagen drops its
-`Kammerkonzerte Neuenhagen` series and the concerts of a `Staatsorchester`.
+`Kammerkonzerte Neuenhagen` series and the concerts of a `Staatsorchester`. The Stadthalle am Steintor drops a night
+whose page text bills a `Konzertorchester`, `Sinfonieorchester`, `Staatsorchester`, `Kammerorchester` or a `Philharmonie`.
 
 **RBB Sendesaal is the live example.** Its scraping is solved. The ROC calendar is server-rendered and attributes each
 concert to a venue, so `.ConcertListItem-location` is the only filter needed. It sits in _Blocked_ on **scope, not on
@@ -287,6 +290,7 @@ marks a show for small children, and adults go to these concerts too.
 | Theater an der Parkaue                                                                      | `ParkaueMonthPageScraper`                                                             | An age under 10 (`(6+)`); without an age, `childrensShowPhrase` on the subtitle (`Familienkonzert`). A 10+ play stays unmarked                                                                                |
 | Lindenpark                                                                                  | `LindenparkEventPageScraper`                                                          | The `Kinder` category, a `Kinderkonzert` label, `childrensShowPhrase` on title + labels, or a `KINDERFASCHING` title                                                                                          |
 | Bürgerhaus Neuenhagen                                                                       | `BuergerhausNeuenhagenEventPageScraper`                                               | `childrensShowPhrase` on title + text (`empfohlen für Kinder ab 3`), `Kita- und Vorschulkinder` in the text, or `Puppentheater` in the title                                                                  |
+| Stadthalle am Steintor, S Arena Bernau, Ofenhaus am Gaswerk                                 | `BigFeelingListingPageScraper`                                                        | The `Für Kinder` category; filed under it alone, the night is a `SHOW`                                                                                                                                        |
 
 `childrensShowPhrase` leaves a band named after children (`Muttis Kinder`) and a show for ten and up (`ab 12 Jahren`)
 unmarked. A new venue with children's shows calls it when its page uses these words, or gets its own signal. Record it

@@ -1,0 +1,28 @@
+{
+    "venue": {
+        "name": "Ofenhaus am Gaswerk",
+        "address": "Weinbergstraße 3",
+        "city": "Bernau bei Berlin",
+        "postalCode": "16321",
+        "district": "bernau",
+        "latitude": 52.6767513,
+        "longitude": 13.5819368,
+        "websiteUrl": "https://ofenhaus-bernau.de/",
+        "description": "A listed building of Bernau's old gasworks, now an event hall for up to 400 guests. Besides private parties it hosts a few public concerts a year, booked by the BigFeeling agency.",
+        "descriptionLanguage": "en",
+        "descriptionAlt": "Ein denkmalgeschütztes Gebäude des einstigen Gaswerks in Bernau, heute ein Veranstaltungssaal für bis zu 400 Gäste. Neben privaten Feiern gibt es einige öffentliche Konzerte im Jahr, gebucht über die Agentur BigFeeling.",
+        "descriptionAltLanguage": "de",
+        "venueTypes": ["live-venue"],
+        "reviewedAt": "2026-12-13T20:00:00Z"
+    },
+    "sources": [
+        {
+            "name": "Ofenhaus am Gaswerk",
+            "url": "https://www.bigfeeling-events.de/de/veranstaltungen",
+            "sourceType": "OFENHAUS_AM_GASWERK",
+            "enabled": true,
+            "importIntervalMinutes": 1440,
+            "maxRetries": 3
+        }
+    ]
+}

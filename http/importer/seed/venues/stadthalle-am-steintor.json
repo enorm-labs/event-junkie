@@ -1,0 +1,28 @@
+{
+    "venue": {
+        "name": "Stadthalle am Steintor",
+        "address": "Hussitenstraße 1",
+        "city": "Bernau bei Berlin",
+        "postalCode": "16321",
+        "district": "bernau",
+        "latitude": 52.6789716,
+        "longitude": 13.5918747,
+        "websiteUrl": "https://www.stadthalle-am-steintor.de/",
+        "description": "Bernau's town hall beside the Steintor, the medieval gate of the old town. It holds up to 400 people for concerts, tribute and variety shows, comedy and Ü50 parties, booked by the BigFeeling agency.",
+        "descriptionLanguage": "en",
+        "descriptionAlt": "Die Stadthalle von Bernau am Steintor, dem mittelalterlichen Tor der Altstadt. Sie fasst bis zu 400 Gäste für Konzerte, Tribute- und Varietéshows, Comedy und Ü50-Partys, gebucht über die Agentur BigFeeling.",
+        "descriptionAltLanguage": "de",
+        "venueTypes": ["live-venue"],
+        "reviewedAt": "2026-12-13T20:00:00Z"
+    },
+    "sources": [
+        {
+            "name": "Stadthalle am Steintor",
+            "url": "https://www.bigfeeling-events.de/de/veranstaltungen",
+            "sourceType": "STADTHALLE_AM_STEINTOR",
+            "enabled": true,
+            "importIntervalMinutes": 1440,
+            "maxRetries": 3
+        }
+    ]
+}
