@@ -525,6 +525,9 @@ private val NAME_TITLE = Regex("""^(.+?)(?:(?:\s+[-–—]|:)\s+(\S.*)|\s+präse
 /** One to four words of a name, without digits or a dangling hyphen: `JEAN-PHILIPPE KINDLER`, `die feisten`; not `KACK-`. */
 private val NAME_WORDS = Regex("""^[\p{L}'’.]+(?:-[\p{L}'’.]+)*(?:\s+[\p{L}'’.]+(?:-[\p{L}'’.]+)*){0,3}$""")
 
+/** The verb after a reader's name: `Max Goldt liest`, `Ewald Arenz liest aus: …` (#6471). */
+private val READS_TAIL = Regex("""\s+liest(?:\s+(?:aus|vor))?$""", RegexOption.IGNORE_CASE)
+
 /** A format a name never ends a word with: `Songslam Neukölln`, `Liederabend`. */
 private val FORMAT_WORD_END = Regex("""(?:slam|show|podcast|lesung|gala|award|abend|quiz)(?!\p{L})""", RegexOption.IGNORE_CASE)
 
@@ -617,12 +620,12 @@ private fun nameTitleActs(
 private fun namesOfTitle(title: String): List<String>? {
     val text = stripTitleStatusMarker(title).trim()
     val match = NAME_TITLE.find(text) ?: return null
-    val head = match.groupValues[1].trim()
+    val head = match.groupValues[1].trim().replace(READS_TAIL, "")
     if (STAGING_FORMAT.containsMatchIn(match.groupValues[2])) return null
     val sides = head.split(NAME_JOIN)
     if (sides.size > 2 || !sides.all { NAME_WORDS.matches(it) }) return null
     val oneWordSides = sides.none { it.contains(WHITESPACE) }
-    if (sides.size == 1 && oneWordSides && head == text) return null
+    if (sides.size == 1 && oneWordSides && head == text.replace(READS_TAIL, "")) return null
     return if (oneWordSides) listOf(head) else sides
 }
 
