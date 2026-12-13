@@ -108,7 +108,7 @@ scripts/format-markdown.sh check
 scripts/ste-lint.sh check          # docs/adr is its own baseline area, and it is at zero
 ```
 
-Then [`/open-pr`](../open-pr/SKILL.md). An ADR lands on its own, not inside the change that implements it — the document is reviewed for whether the reasoning
+Then open the pull request by [`.agents/skills/open-pr/SKILL.md`](../open-pr/SKILL.md), read and followed. An ADR lands on its own, not inside the change that implements it — the document is reviewed for whether the reasoning
 holds, and a diff full of code buries that.
 
 ## Output

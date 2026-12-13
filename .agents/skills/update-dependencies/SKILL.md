@@ -129,7 +129,7 @@ not bump the wrapper.
 
 ## Step 8: Ship it
 
-**An edit that is not committed did not happen.** Run whichever verification the diff touched, then [`/open-pr`](../open-pr/SKILL.md) with the summary as the
+**An edit that is not committed did not happen.** Run whichever verification the diff touched, then open the pull request by [`.agents/skills/open-pr/SKILL.md`](../open-pr/SKILL.md), read and followed, with the summary as the
 body. **One pull request per sweep. Nothing under `.github/workflows/`. If nothing moved, ship nothing and say so** — an empty sweep is the normal outcome.
 
 ## Output Summary

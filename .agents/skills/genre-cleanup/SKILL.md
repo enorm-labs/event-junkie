@@ -98,7 +98,7 @@ One pull request for the batch:
    follows V233. Copy the header comment the other data fixes carry. A migration that does more than delete ships with a migration test:
    it plants rows on a database migrated to the version before. The test goes once production has run it;
    `git log --all -- '**/FoldDecadeAndSwingGenreTagsMigrationTest.kt'` finds V242's.
-4. **The gate.** `./gradlew ktlintFormat`, then `./gradlew clean build detektMain detektTest`, then [`/open-pr`](../open-pr/SKILL.md). The normalizer
+4. **The gate.** `./gradlew ktlintFormat`, then `./gradlew clean build detektMain detektTest`, then open the pull request by [`.agents/skills/open-pr/SKILL.md`](../open-pr/SKILL.md), read and followed. The normalizer
    half reaches new rows at the next import after the release. The migration half reaches the stored rows at the deploy.
 
 A row that needs a product decision becomes a ⚖️ Decision draft instead. Never file it unasked.

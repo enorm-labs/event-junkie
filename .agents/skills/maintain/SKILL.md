@@ -106,7 +106,7 @@ The first row that holds decides. Each row names its evidence; report it with th
   and the one before it, each with the date of the report that saw it. Write them as `SOURCE/ASPECT YYYY-MM-DD` to `temp/limitation-redate-<today>.txt`,
   then run `python3 scripts/limitation-verified.py temp/limitation-redate-<today>.txt` and, when nothing is refused, again with `--apply`. Regenerate
   `docs/data-quality/ACCEPTED_LIMITATIONS.md` with the `cp` that `AcceptedLimitationsTest` prints, run `scripts/format-markdown.sh`, and open the pull
-  request with [`/open-pr`](../open-pr/SKILL.md), titled `chore(importer): re-date accepted limitations`, listing the rows and linking the report comments.
+  request by [`.agents/skills/open-pr/SKILL.md`](../open-pr/SKILL.md), read and followed, titled `chore(importer): re-date accepted limitations`, listing the rows and linking the report comments.
   A NOW PUBLISHED row is not re-dated: it is a defect draft, and `/daily-check` Step 7 files it. A refused pair is a report row that names no declaration;
   quote it in the pull request and leave it out.
 - **Stage 14**: a data fix's migration test goes once production has run it (#4671,
@@ -114,8 +114,8 @@ The first row that holds decides. Each row names its evidence; report it with th
   `scripts/ej.sh versions` names as _running_, never the _resolvable_ one. With the tunnel down the stage does not hold. In a worktree cut from
   `origin/main`, run the script again and delete every RETIRE file, and nothing else: the `V` files, `MigrationTestSupport.kt`, `MigrationSlugTest`
   and `SplitMigrationBillingOrderTest` stay. Grep the tree for each deleted class name, and correct a document or prompt that names it as a live
-  model: point it at `git log --all -- '**/<Name>.kt'`. Run `./gradlew clean build detektMain detektTest`. Open the pull request with
-  [`/open-pr`](../open-pr/SKILL.md), titled `test(importer): drop the migration tests production has run`, with the production version and its
+  model: point it at `git log --all -- '**/<Name>.kt'`. Run `./gradlew clean build detektMain detektTest`. Open the pull request by
+  [`.agents/skills/open-pr/SKILL.md`](../open-pr/SKILL.md), read and followed, titled `test(importer): drop the migration tests production has run`, with the production version and its
   highest migration. An UNREADABLE line is quoted in the pull request and left.
 - **Stages 15 and 16**: each asks something of the operator or takes an hour or more, so this command names it and does not run it.
 - **The dated stages read the newest file in `temp/`.** Deleting a report makes its step due again, which is the safe way round.

@@ -102,7 +102,7 @@ re-seed: the JUnit count per class, before and after, proves it (#4279).
    not fall. **A green `./gradlew build` can still fail CI.** CI also runs `detektMain` and `detektTest`, which resolve types, and compiles with
    `-PwarningsAsErrors`. A refactor that leaves an unused extension import is the classic case: the compiler and the plain `detekt` task pass it, and
    `detektMain`'s `UnusedImport` fails it.
-6. **Ship** with [`/open-pr`](../open-pr/SKILL.md), and say in the body what the shape was before.
+6. **Ship** by [`.agents/skills/open-pr/SKILL.md`](../open-pr/SKILL.md), read and followed, and say in the body what the shape was before.
 
 ## Running unattended
 

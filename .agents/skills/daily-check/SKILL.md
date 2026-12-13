@@ -328,8 +328,8 @@ runs says "only on the operator's number", auto mode is that number. Work throug
 4. **The manual venues.** Create each `M` proposal, then mark the venue checked. Mark each NOTHING MISSING venue checked. Read the RA pages in the
    operator's Chrome when `claude-in-chrome` is connected. Otherwise those venues stay MANUAL ONLY.
 5. **The failed sources.** Disable or re-enable each source by its verdict, with the commands from its issue or as #4175 did, then force the import.
-6. **The problem reports.** Run [`/fix-events`](../fix-events/SKILL.md) with no argument. A parser fix goes out as a **draft** pull request through
-   [`/open-pr`](../open-pr/SKILL.md), without asking. Apply each hand fix, then each `R` resolve with the reply as written.
+6. **The problem reports.** Run [`/fix-events`](../fix-events/SKILL.md) with no argument. A parser fix goes out as a **draft** pull request by
+   [`.agents/skills/open-pr/SKILL.md`](../open-pr/SKILL.md), read and followed, with `--draft`, without asking. The Skill tool refuses `/open-pr`, so do not invoke it. Apply each hand fix, then each `R` resolve with the reply as written.
 7. **After deploy.** When an `after_deploy` step is due, run [`/post-release`](../post-release/SKILL.md).
 
 **Guardrails:**

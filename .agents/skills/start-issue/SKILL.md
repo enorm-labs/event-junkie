@@ -80,7 +80,7 @@ Usage: `/start-issue 313`
 
 - Implement, then [`/verify`](../verify/SKILL.md) — or the relevant subset.
 - For an importer change, [`/importer-smoke`](../importer-smoke/SKILL.md) is the runtime check: seed, import, inspect the rows, diff against a snapshot.
-- Ship with [`/open-pr`](../open-pr/SKILL.md), which puts **`Closes #<n>`** in the PR body.
+- Ship by [`.agents/skills/open-pr/SKILL.md`](../open-pr/SKILL.md), read and followed, which puts **`Closes #<n>`** in the PR body.
 - **Delete `temp/<n>-<slug>.md` once the PR merges.** A finished plan is spent, and its decisions now live in the code, the docs or an issue. Keep it while
   the branch is open, because it is the one record of the reasoning that survives a compaction.
 - Move the board on as you go: `scripts/issue-board.sh status <n> 'In review'` once the PR is open. Merging the PR closes the issue and the board follows,

@@ -144,7 +144,7 @@ rather than shipping the count.
 
 ### 7. Ship it
 
-**An edit that is not committed did not happen** — on a runner the job ends and still reports success. [`/open-pr`](../open-pr/SKILL.md) with the bucket
+**An edit that is not committed did not happen** — on a runner the job ends and still reports success. Open the pull request by [`.agents/skills/open-pr/SKILL.md`](../open-pr/SKILL.md), read and followed, with the bucket
 table as the body. **If nothing was applied, ship nothing and say so**; a sweep that found only RELOCATE and KEEP has done its job by reporting them.
 
 ## Output

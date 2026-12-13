@@ -102,8 +102,8 @@ Group the `DROP`, `RENAME` and `SPLIT` rows by source. For each source:
 A row that needs a product decision, or a fix larger than its source's other fixes, becomes a 🔍 Importer / data defect draft instead. Never file it unasked.
 
 Keep a pull request reviewable: one family of fixes, or up to about ten sources. Run `./gradlew ktlintFormat`, then
-`./gradlew clean build detektMain detektTest`, then
-[`/open-pr`](../open-pr/SKILL.md). The parser half reaches the stored rows at the next import after the release, and the migration half at the deploy.
+`./gradlew clean build detektMain detektTest`, then open the pull request by
+[`.agents/skills/open-pr/SKILL.md`](../open-pr/SKILL.md), read and followed. The parser half reaches the stored rows at the next import after the release, and the migration half at the deploy.
 
 ## Promoters
 
