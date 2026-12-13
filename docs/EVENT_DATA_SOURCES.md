@@ -24,7 +24,7 @@ repairing live in the [issue tracker](https://github.com/enorm-labs/event-junkie
 | ----------------------------------- | ------------------------------------------------------------------------------------ | ----: |
 | ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   204 |
 | 🔨 [Ready](#-ready-to-implement)    | Website analyzed, listings are scrapable — these are the next importers to build     |    21 |
-| ⛔ [Blocked](#-blocked--deferred)   | Website analyzed, but no usable listings (no programme page, JS-only, or too sparse) |   148 |
+| ⛔ [Blocked](#-blocked--deferred)   | Website analyzed, but no usable listings (no programme page, JS-only, or too sparse) |   149 |
 | 📣 [Promoters](#-promoters)         | Cross-venue listings; enrich the venues' own events, never add events (ADR-043)      |    13 |
 | ❓ [Unanalyzed](#-not-analyzed-yet) | URL recorded, but the website still needs a first look                               |     5 |
 
@@ -835,6 +835,7 @@ each is cheap to recognise before spending time on a candidate:
 | Rechenzentrum Potsdam             | https://rz-potsdam.de/termine/                                   | Other        | 82 dates, nearly all courses and exhibitions                            | More events                |
 | KuZe Potsdam                      | https://www.kuze-potsdam.de/                                     | Other        | Jimdo; no programme page                                                | Site change                |
 | Nil StudentInnenkeller            | https://nilklub.net/                                             | Club         | Potsdam; no programme page; nights on Instagram, read by ADR-048        | Site change / manual entry |
+| Pub à la Pub                      | —                                                                | Bar          | Potsdam; no own site; nights on Instagram, read by ADR-048              | Site change / manual entry |
 | Metropolis Halle                  | https://www.filmpark-babelsberg.de/events/metropolis-halle/      | Arena        | Filmpark Babelsberg; rentals and attractions only                       | More events                |
 | Kulturhaus J. R. Becher           | http://www.fv-kulturhaus-jrbecher.de/veranstaltungen/index.php   | Other        | Falkensee; about 2 stage events a quarter; Neuenhagen's CMS             | More events                |
 | Volkshaus Dallgow                 | —                                                                | Other        | Dallgow-Döberitz; no own site, ticket portals only                      | Site change / manual entry |
