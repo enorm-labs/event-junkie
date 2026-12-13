@@ -217,7 +217,7 @@ def geocode(address, key, cache, use_cache=True):
     return body, False
 
 
-def geocode_by_name(name, key, cache, use_cache=True):
+def geocode_by_name(name, city, key, cache, use_cache=True):
     """Ask for the venue by name rather than by address, which is a different question.
 
     An address resolves to a building and a name resolves to the business, so a venue carrying
@@ -228,7 +228,7 @@ def geocode_by_name(name, key, cache, use_cache=True):
     This is the v4 endpoint, which takes an unstructured string. It reports a refusal as an HTTP
     error with a JSON body, where v3 answers 200 and a `status` field.
     """
-    query = f"{name}, Berlin"
+    query = f"{name}, {city or 'Berlin'}"
     slot = json.dumps({"v4-name": query, "languageCode": "de"}, sort_keys=True, ensure_ascii=False)
     hit = cache.get(slot)
     if use_cache and hit and time.time() - hit["fetched"] < CACHE_SECONDS:
@@ -367,7 +367,8 @@ def audit(venues, key, cache, args):
             "status": response.get("status"),
         }
         if args.by_name:
-            name_response, name_cached = geocode_by_name(venue["name"], key, cache, not args.no_cache)
+            city = venue.get("city")
+            name_response, name_cached = geocode_by_name(venue["name"], city, key, cache, not args.no_cache)
             billed, lookups = billed + (0 if name_cached else 1), lookups + 1
             row["byname"] = best_v4(name_response)
             if row["byname"] and stored[0] is not None and stored[1] is not None:

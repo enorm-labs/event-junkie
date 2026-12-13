@@ -84,8 +84,13 @@ def nominatim(query):
     return http_request(f"{ENDPOINT}?{query}", headers={"User-Agent": AGENT, "Accept-Language": "de"})
 
 
-def lookup(street, postal, cache, offline=False):
-    key = f"{street}|{postal}"
+def place(venue):
+    """The city a lookup names: the venue's own, or Berlin for a file that carries none."""
+    return venue.get("city") or "Berlin"
+
+
+def lookup(street, postal, city, cache, offline=False):
+    key = f"{street}|{postal}|{city}"
     if key in cache:
         return cache[key]
     if offline:
@@ -94,7 +99,7 @@ def lookup(street, postal, cache, offline=False):
         {
             "street": street,
             "postalcode": postal,
-            "city": "Berlin",
+            "city": city,
             "countrycodes": "de",
             "format": "jsonv2",
             "addressdetails": 1,
@@ -112,14 +117,14 @@ def host(url):
         return None
 
 
-def lookup_name(name, cache, offline=False):
-    key = f"name|{name}"
+def lookup_name(name, city, cache, offline=False):
+    key = f"name|{name}|{city}"
     if key in cache:
         return cache[key]
     if offline:
         return None
     query = urllib.parse.urlencode(
-        {"q": f"{name}, Berlin", "countrycodes": "de", "format": "jsonv2", "extratags": 1, "limit": 5}
+        {"q": f"{name}, {city}", "countrycodes": "de", "format": "jsonv2", "extratags": 1, "limit": 5}
     )
     cache[key] = nominatim(query)
     return cache[key]
@@ -206,13 +211,13 @@ def main():
         for name, body, path in venues:
             street = street_query(body.get("address", ""))
             try:
-                result = lookup(street, body.get("postalCode", ""), cache, args.offline)
+                result = lookup(street, body.get("postalCode", ""), place(body), cache, args.offline)
             except (urllib.error.URLError, OSError) as e:
                 rows.append((name, body.get("address", ""), "error", None, None, str(e)))
                 continue
             verdict, point, distance, note = judge(body, result, args.threshold)
             if verdict != "ok":
-                identity = by_identity(body, lookup_name(name, cache, args.offline))
+                identity = by_identity(body, lookup_name(name, place(body), cache, args.offline))
                 if identity:
                     stored = body.get("latitude"), body.get("longitude")
                     distance = metres(float(stored[0]), float(stored[1]), *identity) if stored[0] else None
