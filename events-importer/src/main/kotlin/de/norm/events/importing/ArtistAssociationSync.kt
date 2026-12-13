@@ -341,7 +341,7 @@ private fun cleanedBillings(event: ScrapedEvent): List<Pair<String, ScrapedArtis
  * slot's plays alone: in `Anna b2b Berta feat. Carla`, Carla. It runs before any name is dropped, so a dropped act between
  * two slots cannot join them. An unchanged night takes the same numbers at every import.
  */
-internal fun numberedSlots(artists: List<ScrapedArtist>): List<ScrapedArtist> {
+private fun numberedSlots(artists: List<ScrapedArtist>): List<ScrapedArtist> {
     val numbered = mutableListOf<ScrapedArtist>()
     var slot = 0
     artists.forEach { artist ->
