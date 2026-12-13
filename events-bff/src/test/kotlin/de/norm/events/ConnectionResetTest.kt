@@ -7,6 +7,8 @@ import io.kotest.assertions.withClue
 import io.kotest.matchers.collections.shouldContainOnly
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.extension.RegisterExtension
+import org.junit.jupiter.api.extension.TestExecutionExceptionHandler
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment
 import org.springframework.boot.test.web.server.LocalServerPort
@@ -101,6 +103,28 @@ class ConnectionResetTest {
     /** As many concurrent requests as the pool has connections, a few times over, so every connection is open. */
     private fun warmUp() = repeat(WARM_UP_ROUNDS) { (1..POOL_SIZE).toList().parallelStream().forEach { _ -> getVenues().expectStatus().isOk } }
 
+    /**
+     * Under load, one run in 35 failed before any outage: Toxiproxy could not reach PostgreSQL for the whole run (#6504).
+     * Toxiproxy's log names the dial error, so every failure carries it and the containers' network settings.
+     */
+    @JvmField
+    @RegisterExtension
+    final val harnessStateOnFailure = TestExecutionExceptionHandler { _, failure -> throw AssertionError(harnessState(), failure) }
+
+    private fun harnessState(): String {
+        val docker = DockerClientFactory.instance().client()
+        val networks =
+            listOf(postgres, toxiproxy).joinToString("; ") { container ->
+                val endpoints =
+                    docker
+                        .inspectContainerCmd(container.containerId)
+                        .exec()
+                        .networkSettings.networks.values
+                "${container.dockerImageName} at " + endpoints.joinToString { "${it.ipAddress} ${it.aliases}" }
+            }
+        return "Test harness state: $networks\nToxiproxy log:\n${toxiproxy.logs.takeLast(TOXIPROXY_LOG_CHARS)}"
+    }
+
     private fun statusesOf(requests: Int): List<Int> = (1..requests).map { getVenues().returnResult(String::class.java).status.value() }
 
     private fun getVenues() = client.get().uri("/venues").exchange()
@@ -117,6 +141,7 @@ class ConnectionResetTest {
         private const val WARM_UP_ROUNDS = 3
         private const val OUTAGE_REQUESTS = 3
         private const val PROXY_PORT = 8666
+        private const val TOXIPROXY_LOG_CHARS = 4000
         private const val POSTGRES_ALIAS = "postgres"
         private const val TERMINATE_CLIENT_BACKENDS =
             "SELECT count(pg_terminate_backend(pid)) FROM pg_stat_activity WHERE backend_type = 'client backend' AND pid <> pg_backend_pid()"
