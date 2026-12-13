@@ -176,6 +176,49 @@ class KitKatClubApiScraperTest {
         night.artists.filter { it.b2bWithPrevious }.map { it.name } shouldContainExactly listOf("Nibiru")
     }
 
+    // #6456: Four Play (event 59) billed nobody in its afterhour; the API on 2026-12-13.
+    @Test
+    fun `reads a room label with a clock in it`() {
+        val night =
+            scrapeOne(
+                entry(lineup = "DJs: Kacy, Listorio. Prisma Bar - Afterhour from [9:00]: Ron Squirt, Alina Matini, Kalimanda")
+            )
+
+        night.artists.map { it.stage to it.name } shouldContainExactly
+            listOf(
+                "DJs" to "Kacy",
+                "DJs" to "Listorio",
+                "Prisma Bar - Afterhour" to "Ron Squirt",
+                "Prisma Bar - Afterhour" to "Alina Matini",
+                "Prisma Bar - Afterhour" to "Kalimanda"
+            )
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        value = [
+            "Pool from 9:00: Ron Squirt | Pool",
+            "Pool (9:00): Ron Squirt | Pool",
+            "Pool ab [9:00]: Ron Squirt | Pool",
+            "Garden – Chill Out: Ron Squirt | Garden – Chill Out",
+            "Dragon ab 22 Uhr: Ron Squirt | Dragon"
+        ]
+    )
+    fun `takes the clock off a room label`(
+        lineup: String,
+        room: String
+    ) {
+        scrapeOne(entry(lineup = "Main: Kacy. $lineup")).artists.map { it.stage to it.name } shouldContainExactly
+            listOf("Main" to "Kacy", room to "Ron Squirt")
+    }
+
+    @Test
+    fun `drops the sentence of a label with four words besides a dash`() {
+        scrapeOne(entry(lineup = "Main: Kacy. Pool Bar - Late Night Lounge: Ron Squirt")).artists.map { it.name } shouldContainExactly
+            listOf("Kacy")
+    }
+
     // Event 394 billed the artists `Boudica I Gegen Floor`, `Skin Floor`, `Dragon Floor` and `Separé Floor`; the API on 2026-12-06.
     @Test
     fun `reads a floor heading as the room of the acts under it`() {
@@ -203,10 +246,11 @@ class KitKatClubApiScraperTest {
         night.promoters shouldContainExactly listOf("BOUDICA LONDON", "SKIN MADRID")
     }
 
-    // #6440: Four Play billed its 13 shows, stations and workshops as DJs; the API on 2026-12-13.
+    // #6440: Four Play billed its 13 shows, stations and workshops as DJs; the API on 2026-12-13. #6456: its afterhour billed nobody.
     @Test
     fun `bills only the DJs of a night whose other rooms list shows`() {
         val fourPlay = night(59)
+        val afterhour = listOf("Ron Squirt", "Alina Matini", "Kalimanda")
 
         fourPlay.artists.map { it.name } shouldContainExactly
             listOf(
@@ -223,8 +267,10 @@ class KitKatClubApiScraperTest {
                 "Kacy",
                 "Paula Hilton",
                 "Listorio"
-            )
-        fourPlay.artists.all { it.stage == "DJs" && it.role == ArtistRole.DJ } shouldBe true
+            ) + afterhour
+        fourPlay.artists.filter { it.name in afterhour }.all { it.stage == "Prisma Bar - Afterhour" } shouldBe true
+        fourPlay.artists.filterNot { it.name in afterhour }.all { it.stage == "DJs" } shouldBe true
+        fourPlay.artists.all { it.role == ArtistRole.DJ } shouldBe true
     }
 
     @Test
