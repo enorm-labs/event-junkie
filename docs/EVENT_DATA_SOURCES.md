@@ -24,7 +24,7 @@ repairing live in the [issue tracker](https://github.com/enorm-labs/event-junkie
 | ----------------------------------- | ------------------------------------------------------------------------------------ | ----: |
 | ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   204 |
 | 🔨 [Ready](#-ready-to-implement)    | Website analyzed, listings are scrapable — these are the next importers to build     |    21 |
-| ⛔ [Blocked](#-blocked--deferred)   | Website analyzed, but no usable listings (no programme page, JS-only, or too sparse) |   148 |
+| ⛔ [Blocked](#-blocked--deferred)   | Website analyzed, but no usable listings (no programme page, JS-only, or too sparse) |   149 |
 | 📣 [Promoters](#-promoters)         | Cross-venue listings; enrich the venues' own events, never add events (ADR-043)      |    13 |
 | ❓ [Unanalyzed](#-not-analyzed-yet) | URL recorded, but the website still needs a first look                               |     5 |
 
@@ -830,6 +830,7 @@ each is cheap to recognise before spending time on a candidate:
 | Kollektiv Bar Kleinod             | —                                                                | Bar          | No own site; monthly programme on Instagram                             | Site change / manual entry |
 | Nikolaisaal Potsdam               | https://www.nikolaisaal.de/programm/gesamtprogramm.html          | Concert Hall | Mostly classical; robots `/*.html?` hides every later month             | Scope decision             |
 | Kabarett Obelisk                  | https://www.kabarett-potsdam.de/                                 | Comedy Club  | Wix; dates only in the Reservix shop; Club Charlotte is its 2nd stage   | Site change                |
+| Club Charlotte                    | https://www.kabarett-potsdam.de/clubcharlotte                    | Club         | Potsdam; Obelisk's 2nd stage; nights on Instagram, read by ADR-048      | Site change / manual entry |
 | Club Bergwerk                     | https://www.bergwerk-club.de/veranstaltungen/                    | Club         | Potsdam; Cloudflare 403 to curl, not yet tried with the JDK client      | Re-check with JDK client   |
 | Archiv Potsdam                    | https://archiv-potsdam.de/event-kalendar/                        | Club         | 3 events; robots blocks `/wp-json/`                                     | More events                |
 | Rechenzentrum Potsdam             | https://rz-potsdam.de/termine/                                   | Other        | 82 dates, nearly all courses and exhibitions                            | More events                |
