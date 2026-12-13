@@ -2,7 +2,8 @@
 
 ## The short version
 
-**If a Berlin venue puts it on a stage in the evening, it is in scope.** Scope is decided by **format**, not by genre,
+**If a venue in the Berlin area puts it on a stage in the evening, it is in scope.** The Berlin area is the VBB Berlin ABC
+fare zone (§1). Scope is decided by **format**, not by genre,
 and **the venue decides what kind of night it is** (§1). What is deliberately left out, and which questions are still
 open, is §3 and §5.
 
@@ -18,6 +19,10 @@ This document is the standing reference for that question. Related, and delibera
 
 Scope is decided by **format**, not by genre. A venue's evening programme is in. Things listed on the same page that
 are not a programme are out.
+
+**The area is the VBB Berlin ABC fare zone.** Zone C includes Potsdam, so the Waschhaus in Potsdam is in scope (#6460).
+A venue outside zone C is out, also when a listing files it under Berlin. A Potsdam venue has `city = "Potsdam"` and the
+district `potsdam`. The tagline "Can't get enough of Berlin" names the scene, so the area does not change it.
 
 That rule has one deliberate corollary, and it is the most useful thing in this document:
 

@@ -22,7 +22,7 @@ repairing live in the [issue tracker](https://github.com/enorm-labs/event-junkie
 
 | Status                              | Meaning                                                                              | Count |
 | ----------------------------------- | ------------------------------------------------------------------------------------ | ----: |
-| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   198 |
+| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   199 |
 | 🔨 [Ready](#-ready-to-implement)    | Website analyzed, listings are scrapable — these are the next importers to build     |     4 |
 | ⛔ [Blocked](#-blocked--deferred)   | Website analyzed, but no usable listings (no programme page, JS-only, or too sparse) |   135 |
 | 📣 [Promoters](#-promoters)         | Cross-venue listings; enrich the venues' own events, never add events (ADR-043)      |    13 |
@@ -222,6 +222,7 @@ schema change.
 | Volksbühne Prater                | https://www.volksbuehne-berlin.de/                                       | Theater      | Volksbühne parser; Prater stages only                               |
 | WABE                             | https://www.wabe-berlin.info/                                            | Concert Hall | Jimdo month pages + event pages; dates in a grid                    |
 | Waldbühne                        | https://www.waldbuehne-berlin.de/programm-und-tickets/                   | Open Air     | JSON-LD listing; support, times, promoter per event page            |
+| Waschhaus Potsdam                | https://www.waschhaus.de/veranstaltungen                                 | Other        | Odoo JSON-RPC, paged by POST + event pages; T-Werk rows dropped     |
 | Weekend                          | https://www.weekendclub.berlin/upcoming                                  | Club         | Squarespace list; Xceed tickets; DJs from blurb                     |
 | Weltwirtschaft                   | https://weltwirtschaft.berlin/                                           | Bar          | TEC REST API; closure notices dropped                               |
 | Wiener Blut                      | https://www.wienerblut.org/event-list                                    | Bar          | Wix Events warmup JSON; gigs only, not the DJ nights                |
@@ -239,7 +240,7 @@ schema change.
 | Zosch                            | https://www.zosch-berlin.de/                                             | Bar          | Laravel start page; year from the body id                           |
 | Zur Klappe                       | https://zurklappe.org/events                                             | Techno Club  | Next.js flight payload; no genre or prices                          |
 
-198 importer classes cover 198 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
+199 importer classes cover 199 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
 `EventSource` entries, the sources against the rows above. The two numbers are equal by chance. Kantine am Berghain is the
 only source without a class of its own. It shares the Berghain importer, and its rows have their own `sourceId` prefix,
 `kantine_am_berghain:`. Ballhaus Berlin is the opposite case. Its class exists, but it has no source, because its
@@ -481,6 +482,7 @@ the upsert stores none.
 | Volksbühne Prater                | Yes             | `/en/` path, `hreflang`                              | Translated         | https://www.volksbuehne-berlin.de/en/                                                                                              |
 | WABE                             | No              | —                                                    | —                  |                                                                                                                                    |
 | Waldbühne                        | Yes             | `/en/` path, `hreflang`                              | Not on the listing | https://www.waldbuehne-berlin.de/en/events-and-tickets/                                                                            |
+| Waschhaus Potsdam                | No              | —                                                    | —                  |                                                                                                                                    |
 | Weekend                          | No              | —                                                    | —                  |                                                                                                                                    |
 | Weltwirtschaft                   | Yes             | `/en/` site pages; events in German only             | Not on the listing | https://weltwirtschaft.berlin/en/restaurant-2/                                                                                     |
 | Wild at Heart                    | No              | —                                                    | —                  |                                                                                                                                    |
@@ -896,8 +898,8 @@ Where candidates come from, and what is deliberately left out:
 - **tipBerlin** (<https://www.tip-berlin.de/ausgehen/konzerteclubs/>), the city magazine's calendar. It is a
   WordPress site, and `/wp-json/wp/v2/event` returns every event with a `location-<slug>` class. Cloudflare Turnstile
   answers curl with 403, so the sweep ran in a browser. It held 6209 events at 363 locations with a music category.
-  Classical halls and churches were left out, and so was Potsdam. tipBerlin itself is not a source, because its texts
-  are editorial.
+  Classical halls and churches were left out, and so was Potsdam. Potsdam is in scope now, so a later sweep can read its
+  venues. tipBerlin itself is not a source, because its texts are editorial.
 - **XCEED** (<https://xceed.me/de/berlin/events>), a nightlife ticket marketplace. Its open API
   `event-b2c.xceed.me/v2/events?cities[0]=berlin` held 31 events at 11 venues on 2026-09-30. Every venue with a
   programme was already recorded, so XCEED added nothing.
@@ -938,8 +940,9 @@ Where candidates come from, and what is deliberately left out:
 unless a promoter listed it too. A one-off booking is not evidence of a programme, and the
 [Sisyphos rule](#-blocked--deferred) applies. Also every `TBA …` pseudo-venue — about 60 events at secret locations,
 Telegram-only addresses and boat terminals. Also bare addresses and landmarks used as festival grounds:
-`Straße des 17. Juni`, `Brandenburger Tor`, `Tempelhof Airport`. Also hotels and hostels, and venues outside Berlin
-that RA files under the Berlin area anyway — Waschhaus in Potsdam, Völklingen Ironworks in Saarland.
+`Straße des 17. Juni`, `Brandenburger Tor`, `Tempelhof Airport`. Also hotels and hostels. Also venues outside the VBB Berlin ABC fare zone that RA files under Berlin, such as Völklingen
+Ironworks in Saarland. A venue in
+zone C, such as Waschhaus in Potsdam, is in scope ([EVENT_SCOPE.md §1](EVENT_SCOPE.md#1-the-rule)).
 
 Two source lists were worked through completely and are no longer reproduced here:
 

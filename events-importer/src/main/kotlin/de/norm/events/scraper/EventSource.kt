@@ -558,6 +558,9 @@ enum class EventSource {
     /** Waldbühne Berlin – the 22,290-place open-air amphitheatre in a wooded hollow beside the Olympiastadion, for summer concerts by touring stars. */
     WALDBUEHNE,
 
+    /** Waschhaus Potsdam – a squat of the early 1990s at the Schiffbauergasse, now a non-profit house for concerts, club nights, comedy, readings and dance. */
+    WASCHHAUS,
+
     /** Weekend – a club on the 15th floor of the former Haus des Reisens at Alexanderplatz, with a rooftop facing the TV tower. */
     WEEKEND,
 

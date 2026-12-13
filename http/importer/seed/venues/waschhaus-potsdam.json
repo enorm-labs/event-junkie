@@ -1,0 +1,28 @@
+{
+    "venue": {
+        "name": "Waschhaus Potsdam",
+        "address": "Schiffbauergasse 6",
+        "city": "Potsdam",
+        "postalCode": "14467",
+        "district": "potsdam",
+        "latitude": 52.403312,
+        "longitude": 13.073294,
+        "websiteUrl": "https://www.waschhaus.de/",
+        "description": "A former laundry at the Schiffbauergasse, squatted in the early 1990s and run as a non-profit cultural centre since 1993, with concerts, club nights, comedy, readings, dance from its own Oxymoron company and the Kunstraum gallery.",
+        "descriptionLanguage": "en",
+        "descriptionAlt": "Ein ehemaliges Waschhaus an der Schiffbauergasse, Anfang der 1990er besetzt und seit 1993 ein gemeinnütziges Kulturzentrum: mit Konzerten, Clubnächten, Comedy, Lesungen, Tanz der eigenen Oxymoron-Kompanie und der Galerie Kunstraum.",
+        "descriptionAltLanguage": "de",
+        "venueTypes": ["cultural-centre", "live-venue", "club"],
+        "reviewedAt": "2026-12-13T11:07:45Z"
+    },
+    "sources": [
+        {
+            "name": "Waschhaus Potsdam",
+            "url": "https://www.waschhaus.de/veranstaltungen",
+            "sourceType": "WASCHHAUS",
+            "enabled": true,
+            "importIntervalMinutes": 1440,
+            "maxRetries": 3
+        }
+    ]
+}
