@@ -425,7 +425,7 @@ private val ZERO_WIDTH = Regex("""[\u200B\u200C\u2060\uFEFF]""")
  * act, or a list ([splitDjList]), and a `b2b` pair splits ([splitBackToBack]). An act marked `(live)` is billed `LIVE`,
  * every other `DJ`. Empty when the description has no such heading.
  */
-internal fun partyArtistsFromDescription(description: String?): List<ScrapedArtist> {
+private fun partyArtistsFromDescription(description: String?): List<ScrapedArtist> {
     if (description == null) return emptyList()
     val artists = mutableListOf<ScrapedArtist>()
     var inList = false
