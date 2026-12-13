@@ -94,6 +94,7 @@ import de.norm.events.scraper.kuehlspot.KUEHLSPOT_LIMITATIONS
 import de.norm.events.scraper.kulturhausspandau.KULTURHAUS_SPANDAU_LIMITATIONS
 import de.norm.events.scraper.labsaal.LABSAAL_LIMITATIONS
 import de.norm.events.scraper.lido.LIDO_LIMITATIONS
+import de.norm.events.scraper.lindenpark.LINDENPARK_LIMITATIONS
 import de.norm.events.scraper.liquidrom.LIQUIDROM_LIMITATIONS
 import de.norm.events.scraper.loge.LOGE_LIMITATIONS
 import de.norm.events.scraper.lux.LUX_LIMITATIONS
@@ -294,6 +295,7 @@ object AcceptedLimitations {
             LARK_LIMITATIONS,
             LABSAAL_LIMITATIONS,
             LIDO_LIMITATIONS,
+            LINDENPARK_LIMITATIONS,
             LIQUIDROM_LIMITATIONS,
             LOGE_LIMITATIONS,
             LUX_LIMITATIONS,
