@@ -11,6 +11,7 @@ import importlib.util
 import json
 import pathlib
 import sys
+import urllib.parse
 
 HERE = pathlib.Path(__file__).resolve().parent
 spec = importlib.util.spec_from_file_location("osm", HERE / "osm-venue-coordinates.py")
@@ -100,7 +101,27 @@ def main():
     last_venue = json.loads(osm.apply_point(last_file, 0, len(last_file), 52.5055, 13.3388))["venue"]
     check("district as the last key still loads", list(last_venue)[-2:], ["latitude", "longitude"])
 
-    total = 22
+    sent = []
+
+    def recording(query):
+        sent.append(urllib.parse.parse_qs(query))
+        return []
+
+    real, osm.nominatim = osm.nominatim, recording
+    try:
+        cache = {}
+        potsdam = {"name": "Nil StudentInnenkeller", "city": "Potsdam"}
+        osm.lookup("1 Breite Straße", "14467", osm.place(potsdam), cache)
+        osm.lookup("1 Breite Straße", "14467", osm.place({}), cache)
+        osm.lookup_name(potsdam["name"], osm.place(potsdam), cache)
+    finally:
+        osm.nominatim = real
+    check("a Potsdam venue asks for Potsdam", sent[0]["city"], ["Potsdam"])
+    check("a venue without a city asks for Berlin", sent[1]["city"], ["Berlin"])
+    check("another city is another cache entry", len(cache), 3)
+    check("the name search names the city", sent[2]["q"], ["Nil StudentInnenkeller, Potsdam"])
+
+    total = 26
     for f in failures:
         print(f"FAIL {f}")
     print(f"{total - len(failures)} of {total} checks passed")
