@@ -67,6 +67,7 @@ import de.norm.events.scraper.gartn.GARTN_LIMITATIONS
 import de.norm.events.scraper.giri.GIRI_LIMITATIONS
 import de.norm.events.scraper.goldengate.GOLDEN_GATE_LIMITATIONS
 import de.norm.events.scraper.gretchen.GRETCHEN_LIMITATIONS
+import de.norm.events.scraper.gutenberg100.GUTENBERG100_LIMITATIONS
 import de.norm.events.scraper.hafenbar.HAFENBAR_LIMITATIONS
 import de.norm.events.scraper.hau.HAU_LIMITATIONS
 import de.norm.events.scraper.hausderstatistik.HAUS_DER_STATISTIK_LIMITATIONS
@@ -270,6 +271,7 @@ object AcceptedLimitations {
             GIRI_LIMITATIONS,
             GOLDEN_GATE_LIMITATIONS,
             GRETCHEN_LIMITATIONS,
+            GUTENBERG100_LIMITATIONS,
             HAU_LIMITATIONS,
             HAUS_DER_STATISTIK_LIMITATIONS,
             HAFENBAR_LIMITATIONS,

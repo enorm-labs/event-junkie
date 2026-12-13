@@ -22,9 +22,9 @@ repairing live in the [issue tracker](https://github.com/enorm-labs/event-junkie
 
 | Status                              | Meaning                                                                              | Count |
 | ----------------------------------- | ------------------------------------------------------------------------------------ | ----: |
-| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   205 |
-| 🔨 [Ready](#-ready-to-implement)    | Website analyzed, listings are scrapable — these are the next importers to build     |    20 |
-| ⛔ [Blocked](#-blocked--deferred)   | Website analyzed, but no usable listings (no programme page, JS-only, or too sparse) |   149 |
+| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   206 |
+| 🔨 [Ready](#-ready-to-implement)    | Website analyzed, listings are scrapable — these are the next importers to build     |    19 |
+| ⛔ [Blocked](#-blocked--deferred)   | Website analyzed, but no usable listings (no programme page, JS-only, or too sparse) |   150 |
 | 📣 [Promoters](#-promoters)         | Cross-venue listings; enrich the venues' own events, never add events (ADR-043)      |    13 |
 | ❓ [Unanalyzed](#-not-analyzed-yet) | URL recorded, but the website still needs a first look                               |     5 |
 
@@ -101,6 +101,7 @@ schema change.
 | Giri                             | https://giri.berlin/programme/                                           | Bar          | WordPress month pages; date from the calendar                           |
 | Golden Gate                      | https://goldengate-berlin.de/                                            | Techno Club  | Elementor; current Thu–Sat block only; door-only                        |
 | Gretchen                         | https://www.gretchen-club.de/                                            | Club         |                                                                         |
+| Gutenberg100                     | https://www.gutenberg100.de/                                             | Bar          | IONOS home page; flyer captions; date is the ID; Tockify API disallowed |
 | Hafenbar                         | https://www.hafenbar-berlin.de/                                          | Bar          | WordPress; two weekly pages, next night of each                         |
 | HAU1 Hebbel am Ufer              | https://www.hebbel-am-ufer.de/en/programme/schedule-tickets/             | Theater      | TYPO3 month pages; one page per production                              |
 | HAU2 Hebbel am Ufer              | https://www.hebbel-am-ufer.de/en/programme/schedule-tickets/             | Theater      | HAU1 parser; stage filter, WAU as a room                                |
@@ -246,7 +247,7 @@ schema change.
 | Zosch                            | https://www.zosch-berlin.de/                                             | Bar          | Laravel start page; year from the body id                               |
 | Zur Klappe                       | https://zurklappe.org/events                                             | Techno Club  | Next.js flight payload; no genre or prices                              |
 
-205 importer classes cover 205 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
+206 importer classes cover 206 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
 `EventSource` entries, the sources against the rows above. The two numbers are equal by chance. Kantine am Berghain is the
 only source without a class of its own. It shares the Berghain importer, and its rows have their own `sourceId` prefix,
 `kantine_am_berghain:`. Ballhaus Berlin is the opposite case. Its class exists, but it has no source, because its
@@ -369,6 +370,7 @@ the upsert stores none.
 | Giri                             | Yes             | `?lang=de` on the link                               | Not on the listing | https://giri.berlin/programme/?lang=de                                                                                             |
 | Golden Gate                      | No              | —                                                    | —                  |                                                                                                                                    |
 | Gretchen                         | Yes             | `/en/` path                                          | Not on the listing | https://www.gretchen-club.de/en/                                                                                                   |
+| Gutenberg100                     | No              | —                                                    | —                  |                                                                                                                                    |
 | Hafenbar                         | No              | —                                                    | —                  |                                                                                                                                    |
 | HAU1 Hebbel am Ufer              | Yes             | `hreflang`, German page at `/programm/`              | Translated         | https://www.hebbel-am-ufer.de/programm/spielplan-tickets/                                                                          |
 | HAU2 Hebbel am Ufer              | Yes             | `hreflang`, German page at `/programm/`              | Translated         | https://www.hebbel-am-ufer.de/programm/spielplan-tickets/                                                                          |
@@ -545,7 +547,6 @@ least as heavily as an RA count when the next batch is prioritised.
 | Kulturhaus Babelsberg       | https://kulturhausbabelsberg.de/de/veranstaltungen/                     | Other        | Low      | Potsdam; Contao, 2 pages; jazz series, improv, puppet shows        |
 | Theaterschiff Potsdam       | https://www.theaterschiff-potsdam.de/spielplan-tickets/                 | Theater      | Low      | Potsdam; WordPress, 3 pages; no year; some rows at a church        |
 | freiLand (Spartacus)        | https://www.freiland-potsdam.de/de/events                               | Club         | Low      | Potsdam; ICS feed; keep Spartacus and hausZwei; mostly workshops   |
-| Gutenberg100                | https://www.gutenberg100.de/                                            | Bar          | Low      | Potsdam; IONOS homepage, `dd.mm.yyyy Title` lines; karaoke, DJs    |
 | Pirschheide Eventlocation   | https://www.pirschheide.com/pages/events                                | Club         | Low      | Potsdam; Shopify, events are products; 8 parties                   |
 | Orangerie Oranienburg       | https://www.oranienburg-erleben.de/orangerie/                           | Other        | Low      | Oranienburg; WordPress HTML list; 10 events; classical out         |
 | Stadtklubhaus Hennigsdorf   | https://www.hennigsdorf.de/Stadtleben/Veranstaltungen/                  | Other        | Low      | Hennigsdorf; city calendar by venue, latin-1; about 10 events      |
