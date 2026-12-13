@@ -23,8 +23,8 @@ repairing live in the [issue tracker](https://github.com/enorm-labs/event-junkie
 | Status                              | Meaning                                                                              | Count |
 | ----------------------------------- | ------------------------------------------------------------------------------------ | ----: |
 | ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   210 |
-| 🔨 [Ready](#-ready-to-implement)    | Website analyzed, listings are scrapable — these are the next importers to build     |    17 |
-| ⛔ [Blocked](#-blocked--deferred)   | Website analyzed, but no usable listings (no programme page, JS-only, or too sparse) |   148 |
+| 🔨 [Ready](#-ready-to-implement)    | Website analyzed, listings are scrapable — these are the next importers to build     |    18 |
+| ⛔ [Blocked](#-blocked--deferred)   | Website analyzed, but no usable listings (no programme page, JS-only, or too sparse) |   147 |
 | 📣 [Promoters](#-promoters)         | Cross-venue listings; enrich the venues' own events, never add events (ADR-043)      |    13 |
 | ❓ [Unanalyzed](#-not-analyzed-yet) | URL recorded, but the website still needs a first look                               |     5 |
 
@@ -539,25 +539,26 @@ Colosseum and Gärten der Welt. They reached this document only through Loft, Pu
 the other direction, DNA. CLUB's 23 RA events appear nowhere in the venue's own calendar. Weight a promoter mention at
 least as heavily as an RA count when the next batch is prioritised.
 
-| Name                        | URL                                                                     | Type         | Priority | Comment                                                            |
-| --------------------------- | ----------------------------------------------------------------------- | ------------ | -------- | ------------------------------------------------------------------ |
-| Little Stage Bar            | https://littlestageclubneukoelln.wordpress.com/                         | Bar          | Low      | WordPress.com posts; date and time only in the prose               |
-| KuBiZ                       | https://www.kubiz-wallenberg.de/                                        | Other        | Low      | WordPress posts; date in the title; jazz about monthly             |
-| Villa Kuriosum              | https://www.villakuriosum.net/veranstaltungen/                          | Other        | Low      | TEC REST API; 37 events in 2026, mostly workshops                  |
-| Backsteinboot               | https://backsteinboot.org/program-(landing-page)-1                      | Club         | Low      | Cargo; month in HTML; mostly workshops and talks                   |
-| Hans Otto Theater           | https://www.hansottotheater.de/spielplan/monatsplan/                    | Theater      | Medium   | Potsdam; microdata Event; drop tours and guest shows elsewhere     |
-| fabrik Potsdam              | https://www.fabrikpotsdam.de/spielplan                                  | Theater      | Medium   | Potsdam; HTML, 10 pages, categories; social dance is participation |
-| T-Werk                      | https://www.t-werk.de/                                                  | Theater      | Medium   | Potsdam; HTML; children's theatre; Winterzirkus is Waschhaus's     |
-| Neue Kammerspiele           | https://neuekammerspiele.de/                                            | Theater      | Medium   | Kleinmachnow; TEC REST API; films and karaoke out by category      |
-| Klubhaus Ludwigsfelde       | https://www.klubhaus-ludwigsfelde.de/programmuebersicht                 | Other        | Medium   | Ludwigsfelde; Wix list in the static HTML; wrestling, Klassik out  |
-| Kulturgießerei              | https://kulturgiesserei.de/veranstaltungen                              | Other        | Medium   | Schöneiche; PHP list with category; drop Treffen and Aktion        |
-| Stadthalle Falkensee        | https://stadthalle-falkensee.de/veranstaltungen/                        | Concert Hall | Medium   | Falkensee; TYPO3 page; touring shows; `Verschoben auf` rows        |
-| Kulturhaus Babelsberg       | https://kulturhausbabelsberg.de/de/veranstaltungen/                     | Other        | Low      | Potsdam; Contao, 2 pages; jazz series, improv, puppet shows        |
-| Theaterschiff Potsdam       | https://www.theaterschiff-potsdam.de/spielplan-tickets/                 | Theater      | Low      | Potsdam; WordPress, 3 pages; no year; some rows at a church        |
-| Orangerie Oranienburg       | https://www.oranienburg-erleben.de/orangerie/                           | Other        | Low      | Oranienburg; WordPress HTML list; 10 events; classical out         |
-| Stadtklubhaus Hennigsdorf   | https://www.hennigsdorf.de/Stadtleben/Veranstaltungen/                  | Other        | Low      | Hennigsdorf; city calendar by venue, latin-1; about 10 events      |
-| CAPITOL Königs Wusterhausen | https://www.capitol-kw.de/reihe/S2/Kulturb%26uuml%3Bhne                 | Other        | Low      | Königs Wusterhausen; cinema CMS JSON; Kulturbühne series only      |
-| Kulturhaus Alte Schule      | https://www.alte-schule-woltersdorf.de/events/category/veranstaltungen/ | Other        | Low      | Woltersdorf; WordPress events; courses out; 3 stage events         |
+| Name                        | URL                                                                     | Type         | Priority | Comment                                                                                                                               |
+| --------------------------- | ----------------------------------------------------------------------- | ------------ | -------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| Little Stage Bar            | https://littlestageclubneukoelln.wordpress.com/                         | Bar          | Low      | WordPress.com posts; date and time only in the prose                                                                                  |
+| KuBiZ                       | https://www.kubiz-wallenberg.de/                                        | Other        | Low      | WordPress posts; date in the title; jazz about monthly                                                                                |
+| Mein Freund Harvey          | https://www.meinfreundharvey.com/programm/                              | Bar          | Low      | Static page since the Jimdo site went; undated weekly nights (stand-up Wed, Fri, Sat; jazz piano Thu), occurrences derived as Havanna |
+| Villa Kuriosum              | https://www.villakuriosum.net/veranstaltungen/                          | Other        | Low      | TEC REST API; 37 events in 2026, mostly workshops                                                                                     |
+| Backsteinboot               | https://backsteinboot.org/program-(landing-page)-1                      | Club         | Low      | Cargo; month in HTML; mostly workshops and talks                                                                                      |
+| Hans Otto Theater           | https://www.hansottotheater.de/spielplan/monatsplan/                    | Theater      | Medium   | Potsdam; microdata Event; drop tours and guest shows elsewhere                                                                        |
+| fabrik Potsdam              | https://www.fabrikpotsdam.de/spielplan                                  | Theater      | Medium   | Potsdam; HTML, 10 pages, categories; social dance is participation                                                                    |
+| T-Werk                      | https://www.t-werk.de/                                                  | Theater      | Medium   | Potsdam; HTML; children's theatre; Winterzirkus is Waschhaus's                                                                        |
+| Neue Kammerspiele           | https://neuekammerspiele.de/                                            | Theater      | Medium   | Kleinmachnow; TEC REST API; films and karaoke out by category                                                                         |
+| Klubhaus Ludwigsfelde       | https://www.klubhaus-ludwigsfelde.de/programmuebersicht                 | Other        | Medium   | Ludwigsfelde; Wix list in the static HTML; wrestling, Klassik out                                                                     |
+| Kulturgießerei              | https://kulturgiesserei.de/veranstaltungen                              | Other        | Medium   | Schöneiche; PHP list with category; drop Treffen and Aktion                                                                           |
+| Stadthalle Falkensee        | https://stadthalle-falkensee.de/veranstaltungen/                        | Concert Hall | Medium   | Falkensee; TYPO3 page; touring shows; `Verschoben auf` rows                                                                           |
+| Kulturhaus Babelsberg       | https://kulturhausbabelsberg.de/de/veranstaltungen/                     | Other        | Low      | Potsdam; Contao, 2 pages; jazz series, improv, puppet shows                                                                           |
+| Theaterschiff Potsdam       | https://www.theaterschiff-potsdam.de/spielplan-tickets/                 | Theater      | Low      | Potsdam; WordPress, 3 pages; no year; some rows at a church                                                                           |
+| Orangerie Oranienburg       | https://www.oranienburg-erleben.de/orangerie/                           | Other        | Low      | Oranienburg; WordPress HTML list; 10 events; classical out                                                                            |
+| Stadtklubhaus Hennigsdorf   | https://www.hennigsdorf.de/Stadtleben/Veranstaltungen/                  | Other        | Low      | Hennigsdorf; city calendar by venue, latin-1; about 10 events                                                                         |
+| CAPITOL Königs Wusterhausen | https://www.capitol-kw.de/reihe/S2/Kulturb%26uuml%3Bhne                 | Other        | Low      | Königs Wusterhausen; cinema CMS JSON; Kulturbühne series only                                                                         |
+| Kulturhaus Alte Schule      | https://www.alte-schule-woltersdorf.de/events/category/veranstaltungen/ | Other        | Low      | Woltersdorf; WordPress events; courses out; 3 stage events                                                                            |
 
 **The [Clubcommission member list](https://www.clubcommission.de/members/) was read on 2026-10-03.** Its 187 members gave
 seven rows here, which are all imported now, and 26 rows in [Blocked](#-blocked--deferred). The rest are party collectives,
@@ -821,7 +822,6 @@ each is cheap to recognise before spending time on a candidate:
 | Blackmore's – Berlins Musikzimmer | https://www.blackmores-musikzimmer.de/de/programm                | Concert Hall | Scrapable Contao list, but classical recitals                           | Scope decision             |
 | Sama32                            | https://radar.squat.net/en/node/1614                             | Bar          | radar group; nights for association members only                        | Scope decision             |
 | Revier Südost                     | https://www.reviersuedost.de/programm                            | Open Air     | Wix Events; 2 upcoming, the open-air season is over                     | Next season                |
-| Mein Freund Harvey                | https://www.meinfreundharvey.com/                                | Bar          | Jimdo behind Cloudflare; 403 to every script                            | Request headers            |
 | Block1                            | https://block1berlin.com/                                        | Other        | SPA; events hard-coded in the bundle, last 2026-10-15                   | More events / re-check     |
 | Salon Wellenmaschine              | https://www.diewellenmaschine.com/                               | Other        | Event-agency site; a music series, no dated programme                   | Site change                |
 | diskoBabel                        | https://diskobabel.de/                                           | Club         | Association site; lists its collectives, no programme                   | Site change / manual entry |
