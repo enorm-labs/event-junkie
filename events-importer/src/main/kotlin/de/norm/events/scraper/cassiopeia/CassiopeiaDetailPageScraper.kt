@@ -149,7 +149,8 @@ class CassiopeiaDetailPageScraper {
     }
 
     /**
-     * The description: the `.paragraph.events` divs inside `.paragraph-wrapper`, joined by newlines.
+     * The description: the `.paragraph.events` divs inside `.paragraph-wrapper`, one paragraph each, so a blank line
+     * separates them (events 17781, 17782).
      */
     private fun parseDescription(content: Element): String? {
         val paragraphs =
@@ -157,7 +158,7 @@ class CassiopeiaDetailPageScraper {
                 .select(".paragraph-wrapper .paragraph.events")
                 .map { it.text().trim() }
                 .filter { it.isNotBlank() }
-        return paragraphs.joinToString("\n").takeIf { it.isNotBlank() }
+        return paragraphs.joinToString("\n\n").takeIf { it.isNotBlank() }
     }
 
     /**
@@ -171,8 +172,9 @@ class CassiopeiaDetailPageScraper {
         content
             .select(".paragraph-wrapper .paragraph.events")
             .flatMap { it.wholeText().lines() }
-            .mapNotNull { line -> presenterInCredit(line) ?: ORGANISER_CREDIT.find(line)?.groupValues?.get(1) }
-            .flatMap { it.split(CO_PRESENTER_SEPARATOR) }
+            .mapNotNull { line ->
+                presenterInCredit(line) ?: ORGANISER_CREDIT.find(line)?.groupValues?.get(1) ?: PRESENTS_LINE.matchEntire(line.trim())?.groupValues?.get(1)
+            }.flatMap { it.split(CO_PRESENTER_SEPARATOR) }
             .map { it.trim() }
             .filter { it.isNotBlank() && !VENUE_NAME.matches(it) }
 
@@ -276,6 +278,9 @@ class CassiopeiaDetailPageScraper {
 
         /** The organiser label Cassiopeia writes before a credit, `Veranstalter: Trinity Music`; the colon is required. */
         private val ORGANISER_CREDIT = Regex("""^\s*Veranstalter\s*:\s*(.+)$""", RegexOption.IGNORE_CASE)
+
+        /** A line that is only a credit, `aufnahme + wiedergabe presents:` (event 17781); the act follows on the next line. */
+        private val PRESENTS_LINE = Regex("""(.+?)\s+(?:presents|präsentiert)\s*:""", RegexOption.IGNORE_CASE)
 
         /** The venue's own name in a credit list, `Veranstalter: cassiopeia & King Kong Kicks`. */
         private val VENUE_NAME = Regex("""cassiopeia(?:\s+berlin)?""", RegexOption.IGNORE_CASE)

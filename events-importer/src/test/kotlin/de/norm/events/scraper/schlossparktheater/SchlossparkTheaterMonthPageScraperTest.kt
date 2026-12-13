@@ -135,6 +135,25 @@ class SchlossparkTheaterMonthPageScraperTest {
     }
 
     @Test
+    fun `a heading that ends in a colon before a quoted programme bills its names (event 17778)`() {
+        val html =
+            """
+            <div id="spielplan"><div class="hoverBox" data-content="./produktionen/max-moor-miriam-stein.html?ID_Vorstellung=4339&amp;m=1">
+              <div class="dayBox col"><span class="weekday">Samstag</span><span class="day">17.</span><span class="month">April</span><span class="year">2027</span></div>
+              <div class="timeBox col">16<sup>00</sup></div>
+              <div class="detailBox col">
+                <h2 class="headline_2">Max Moor &amp; Miriam Stein: <br>„Schwestern. Trotz allem“</h2>
+                <div><p>Drei Schwestern - drei Leben</p><p><p>Lesung</p></p></div>
+              </div>
+            </div></div>
+            """.trimIndent()
+        val reading = scraper.scrape(Jsoup.parse(html, "https://www.schlossparktheater.de/"), "https://www.schlossparktheater.de/spielplan/april-2027.html")
+
+        reading.single().title shouldBe "Max Moor & Miriam Stein: Schwestern. Trotz allem"
+        reading.single().artists.map { it.name } shouldContainExactly listOf("Max Moor", "Miriam Stein")
+    }
+
+    @Test
     fun `an empty page yields no events`() {
         scraper.scrape(Jsoup.parse("<html><body><div id=spielplan></div></body></html>"), "https://example.org").shouldBeEmpty()
     }

@@ -255,6 +255,16 @@ class ColosseumOverviewPageScraperTest {
     }
 
     @Test
+    fun `ends the host's name at a bar that opens the talk's topic (event 17780)`() {
+        scrapeOne(
+            mapOf(
+                "title" to "MISSVERSTEHEN SIE MICH RICHTIG",
+                "description" to "Prof. Isabella M. Weber zu Gast bei Gregor Gysi | Antifaschistische Wirtschaftspolitik"
+            )
+        ).artists.map { it.name } shouldBe listOf("Isabella M. Weber", "Gregor Gysi")
+    }
+
+    @Test
     fun `strips the academic title from a talk's guest (event 15809)`() {
         scrapeOne(
             mapOf("title" to "MISSVERSTEHEN SIE MICH RICHTIG", "description" to "Prof. Dr. Frauke Brosius-Gersdorf zu Gast bei Kevin Kühnert")

@@ -254,6 +254,22 @@ class CassiopeiaDetailPageScraperTest {
     }
 
     @Test
+    fun `reads a line that only credits a presenter as the promoter, and keeps a blank line between paragraphs (event 17781)`() {
+        val paragraphs =
+            listOf(
+                "aufnahme + wiedergabe presents:",
+                "Arcane Death Rituals Tour // Brighter Death Now // Trepaneringsritualen // Arcana",
+                "Created by Roger Karmanik in the late 1980s."
+            )
+        val html = buildDetailHtml("Brighter Death Now", descriptionParagraphs = paragraphs)
+        val url = "https://cassiopeia-berlin.de/event/brighter-death-now-111696289"
+        val event = scraper.scrape(Jsoup.parse(html, url), url).shouldNotBeNull()
+
+        event.promoters shouldContainExactly listOf("aufnahme + wiedergabe")
+        event.description shouldBe paragraphs.joinToString("\n\n")
+    }
+
+    @Test
     fun `reads no promoter from a credit word inside a line, or a Veranstalter without a colon`() {
         val paragraphs =
             listOf(

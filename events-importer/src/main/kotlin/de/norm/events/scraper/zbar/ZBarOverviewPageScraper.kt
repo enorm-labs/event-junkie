@@ -37,7 +37,8 @@ import java.time.LocalTime
  * one with neither is skipped, since its name is only on the flyer. An Arabic line beside the
  * Latin one repeats the date and has no Latin letter, so it opens no night. A night whose heading opens
  * with `Private Veranstaltung` or `Geschlossene Gesellschaft` is a private booking, and is skipped.
- * A title that ends `w/ <name>` bills that comedian ([performerIn]); every other night names its acts only in prose.
+ * A title that ends `w/ <name>` bills that comedian ([performerIn]), and a `LIVE: <name>` title is that act's concert
+ * ([liveActIn]); every other night names its acts only in prose.
  * A struck (`<s>`) date beside `CANCELLED!`, `ABGESAGT` or `FÄLLT AUS` is a cancelled night; a date on the same line that is
  * not struck stays scheduled ([cancelledDays], #5084).
  *
@@ -102,7 +103,7 @@ class ZBarOverviewPageScraper(
                 free = detectFree(priceNote = plainDescription),
                 status = if ((date.dayOfMonth to date.monthValue) in cancelled) EventStatus.CANCELLED.name else EventStatus.SCHEDULED.name,
                 promoters = blocks.firstNotNullOfOrNull(::promotersIn).orEmpty(),
-                artists = performerIn(title)
+                artists = liveActIn(title) ?: performerIn(title)
             )
         }
     }
@@ -169,6 +170,7 @@ class ZBarOverviewPageScraper(
 
     private fun eventType(title: String): String =
         when {
+            LIVE_TITLE.matches(title.trim()) -> EventType.CONCERT
             READING_TITLE.containsMatchIn(title) -> EventType.READING
             SCREENING_TITLE.containsMatchIn(title) -> EventType.SCREENING
             else -> EventType.COMEDY
@@ -202,6 +204,21 @@ class ZBarOverviewPageScraper(
         val SCREENING_TITLE = Regex("""kurzfilm|\bfilm""", RegexOption.IGNORE_CASE)
     }
 }
+
+/** `LIVE: June Kater & friends` bills June Kater (event 17772); null for any other title. */
+private fun liveActIn(title: String): List<ScrapedArtist>? =
+    LIVE_TITLE
+        .matchEntire(title.trim())
+        ?.groupValues
+        ?.get(1)
+        ?.replace(AND_FRIENDS, "")
+        ?.trim()
+        ?.takeUnless { it.isBlank() || isNonArtistName(it) }
+        ?.let { listOf(ScrapedArtist(name = it, role = ArtistRole.HEADLINER)) }
+
+private val LIVE_TITLE = Regex("""LIVE:\s*(\S.*)""")
+
+private val AND_FRIENDS = Regex("""\s+(?:&|und|and)\s+(?:friends|freunde|gäste)$""", RegexOption.IGNORE_CASE)
 
 /** The host types `07:30 hrs` for an evening show, so an hour from 1 to 11 with no meridiem is p.m. (#5985). */
 private fun eveningClock(

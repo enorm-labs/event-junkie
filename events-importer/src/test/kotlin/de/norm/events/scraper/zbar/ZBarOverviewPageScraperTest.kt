@@ -2,6 +2,7 @@ package de.norm.events.scraper.zbar
 
 import de.norm.events.common.stripMarkupOrNull
 import de.norm.events.event.ArtistRole
+import de.norm.events.event.EventType
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.fixtureDocument
 import io.kotest.matchers.collections.shouldBeEmpty
@@ -146,6 +147,14 @@ class ZBarOverviewPageScraperTest {
 
         scraper.scrape(page, baseUrl).map { event -> event.artists.map { it.name to it.role } } shouldContainExactly
             listOf(listOf("Žana Fejzić" to ArtistRole.HEADLINER), emptyList())
+    }
+
+    @Test
+    fun `a LIVE title is a concert by the act it names, without its friends (event 17772)`() {
+        val night = scraper.scrape(page(dateLine("Sa. 19.12.2026, 20:00 Uhr"), "<h6>LIVE:  June Kater &amp; friends</h6>"), baseUrl).single()
+
+        night.eventType shouldBe EventType.CONCERT.name
+        night.artists.map { it.name to it.role } shouldContainExactly listOf("June Kater" to ArtistRole.HEADLINER)
     }
 
     @Test
