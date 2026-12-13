@@ -1,17 +1,22 @@
 package de.norm.events.scraper.lindenpark
 
+import de.norm.events.common.stripMarkupOrNull
+import de.norm.events.event.ArtistRole
 import de.norm.events.event.EventStatus
 import de.norm.events.event.EventType
 import de.norm.events.scraper.DOORS_LABELS
 import de.norm.events.scraper.START_LABELS
+import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.blankToNull
 import de.norm.events.scraper.buildArtistsForEventType
 import de.norm.events.scraper.childrensShowPhrase
+import de.norm.events.scraper.classifyByTitleKeyword
 import de.norm.events.scraper.descriptionText
 import de.norm.events.scraper.forChildren
 import de.norm.events.scraper.forChildrenIf
 import de.norm.events.scraper.hasFreeEntryPhrase
+import de.norm.events.scraper.isNonArtistName
 import de.norm.events.scraper.labelledClock
 import de.norm.events.scraper.parseLabelledPrices
 import org.jsoup.nodes.Document
@@ -34,6 +39,7 @@ data class LindenparkEventPage(
  * - A night filed only under a course, camp or market category is out, and so is a competition that
  * charges each starter (`Startgebühr`).
  * - The `Achtung` labels carry `Ausverkauft` and the age limits; `NEU` and `Ersatztermin` mean nothing here.
+ * - The text keeps its bold and headings. A video's consent box is no part of it.
  *
  * Null when the page holds no Modern Events Calendar event.
  */
@@ -53,9 +59,12 @@ class LindenparkEventPageScraper {
         val description =
             content
                 .selectFirst(DESCRIPTION)
-                ?.descriptionText()
+                ?.clone()
+                ?.apply { select(CONSENT_PLACEHOLDER).remove() }
+                ?.descriptionText(keepMarkup = true)
                 ?.let(::withoutShortcodes)
                 .blankToNull()
+        val plainDescription = stripMarkupOrNull(description)
         val eventType = typeOf(categories) ?: event.eventType
         val times = content.selectFirst(TIMES)?.text()
         val prices = pricesOf(content)
@@ -77,20 +86,36 @@ class LindenparkEventPageScraper {
                 status = if (labels.any { CANCELLED.matches(it) }) EventStatus.CANCELLED.name else event.status,
                 promoters = listOfNotNull(promoter?.first),
                 promoterWebsites = promoter?.second?.let { mapOf(promoter.first to it) }.orEmpty(),
-                artists = artistsOf(event, eventType, description)
+                artists = artistsOf(event, eventType, plainDescription)
             )
-        return LindenparkEventPage(markedForChildren(enriched, categories, labels), outOfScope(categories, description))
+        return LindenparkEventPage(markedForChildren(enriched, categories, labels), outOfScope(categories, plainDescription))
     }
 
-    /** A concert bills `ACT – tour name` ([lindenparkBilling]); a comedy or show title reads better whole, through the shared billing. */
+    /**
+     * A concert bills `ACT – tour name` ([lindenparkBilling]); a comedy or show title reads better whole, through the shared
+     * billing. When that bills nobody, a comedy night bills the name before the dash if the text repeats it:
+     * `SERAPHINA KALZE – JETZT FETZT!` (event 18053). One word (`CAVEWOMAN`) or an article (`DIE PUBERTÄTS-DOCS`) names a show.
+     */
     private fun artistsOf(
         event: ScrapedEvent,
         eventType: String?,
         description: String?
-    ) = if (eventType == EventType.CONCERT.name) {
-        lindenparkBilling(event.title).let { buildArtistsForEventType(it.act, it.rest, eventType, description) }
-    } else {
-        buildArtistsForEventType(event.title, event.subtitle, eventType, description)
+    ): List<ScrapedArtist> {
+        if (eventType == EventType.CONCERT.name) {
+            return lindenparkBilling(event.title).let { buildArtistsForEventType(it.act, it.rest, eventType, description) }
+        }
+        val shared = buildArtistsForEventType(event.title, event.subtitle, eventType, description)
+        if (shared.isNotEmpty() || eventType != EventType.COMEDY.name) return shared
+        val act = lindenparkBilling(event.title).act
+        val repeated = description?.contains(act, ignoreCase = true) == true
+        val format = isNonArtistName(act) || classifyByTitleKeyword(act) != null || FORMAT_WORD.containsMatchIn(act)
+        return if (COMEDIAN_NAME.matches(act) && repeated &&
+            !format
+        ) {
+            listOf(ScrapedArtist(name = act, role = ArtistRole.HEADLINER, titleDerived = true))
+        } else {
+            emptyList()
+        }
     }
 
     private fun markedForChildren(
@@ -166,6 +191,9 @@ class LindenparkEventPageScraper {
         const val CATEGORY = ".mec-single-event-category a[rel=tag]"
         const val LABEL = ".mec-single-event-label dd"
         const val DESCRIPTION = ".mec-single-event-description"
+
+        /** Avada's stand-in for a video until the visitor consents: `Aus datenschutzrechtlichen Gründen benötigt YouTube …`. */
+        const val CONSENT_PLACEHOLDER = ".fusion-privacy-placeholder"
         const val TIMES = ".mec-single-event-time"
         const val PRICE = ".mec-event-cost dd.mec-events-event-cost"
         const val TICKET = ".mec-event-cost a[href]:has(img.ticket-link-border)"
@@ -199,6 +227,8 @@ class LindenparkEventPageScraper {
         val CANCELLED = Regex("""abgesagt|entfällt|fällt aus""", RegexOption.IGNORE_CASE)
         val KINDERFASCHING = Regex("""\bkinderfasching\b""", RegexOption.IGNORE_CASE)
         val STARTER_FEE = Regex("""\bstartgeb(?:ü|ue)hr""", RegexOption.IGNORE_CASE)
+        val COMEDIAN_NAME = Regex("""^(?!(?:die|der|das|the)\s)\p{L}[\p{L}'’.-]*(?:\s+\p{L}[\p{L}'’.-]*){1,2}$""", RegexOption.IGNORE_CASE)
+        val FORMAT_WORD = Regex("""fasching|karneval|weihnacht|comedy|kabarett|show""", RegexOption.IGNORE_CASE)
         val SHORTCODE = Regex("""\[/?fusion_[^\]]*]""")
         val BLANK_LINES = Regex("""\n{3,}""")
     }

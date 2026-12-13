@@ -3,6 +3,7 @@ package de.norm.events.scraper.bigfeeling
 import de.norm.events.event.EventType
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.fixtureDocument
+import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
@@ -106,6 +107,68 @@ class BigFeelingEventPageScraperTest {
         orchestra: Boolean
     ) {
         billsAnOrchestra(description) shouldBe orchestra
+    }
+
+    @ParameterizedTest(name = "{0} names a production: {1}")
+    @CsvSource(
+        delimiter = '|',
+        value = [
+            "Magic Gregorian Night|true",
+            "Wiener Operetten Weihnacht|true",
+            "Bridgerton Musik bei Kerzenschein|true",
+            "Viva Frida – Eine musikalische Hommage|true",
+            "The Magic of Hans Zimmer - The Concert|true",
+            "ATEMLOS – deutsche Hits in Sand gemalt|true",
+            "Das große Hitfeuerwerk – Die neue Tournee 2027|true",
+            "Lieder Vom Wolgastrand|true",
+            "Michael Jackson Tribute Live Experience|true",
+            "Weihnachtsmarkt mit der Familie OXO 86|false",
+            "Schlagernacht Bernau mit Marianne Rosenberg, Claudia Jung, Marie Reim u.w.|false",
+            "Tina Tandler & Band|false",
+            "NO ANGELS „Christmas In Your Eyes - Live 2027“|false",
+            "Lisa Eckhart - Ich war mal wer|false"
+        ]
+    )
+    fun `a production's title bills no act (events 18069, 18070, 18073, 18086, 18064, 18077, 18080, 18087)`(
+        title: String,
+        production: Boolean
+    ) {
+        namesAProduction(title) shouldBe production
+    }
+
+    @Test
+    fun `the text's list of acts is the lineup, a party's DJs too (events 18060, 18058 and 18087)`() {
+        fun acts(text: String) = listedActs(text).map { it.name }
+
+        acts("Seid dabei!\n\n● MARIANNE ROSENBERG\n● CLAUDIA JUNG\n● MARIE REIM\n● JOSHVILLE\n● JULIAN DAVID\n\nAlle Sitzplätze") shouldBe
+            listOf("MARIANNE ROSENBERG", "CLAUDIA JUNG", "MARIE REIM", "JOSHVILLE", "JULIAN DAVID")
+        acts("Vier Acts.\n\n🎧 Felix Kröcher\n🎧 Thomas Schumacher\n🎧 Martin Books\n🎧 Spyke\n\n📅 27. Dezember 2026") shouldBe
+            listOf("Felix Kröcher", "Thomas Schumacher", "Martin Books", "Spyke")
+        acts("Lieder vom Wolgastrand – Erinnerungen an Ivan Rebroff\nMit Ronny Weiland\n\nEin besonderes Erlebnis.") shouldBe listOf("Ronny Weiland")
+        // The hits a party plays are not its acts, and a sentence opening with Mit is no billing.
+        acts("mit den größten Hits von:\nCulture Beat ● Scooter ● Snap").shouldBeEmpty()
+        acts("Mit seiner außergewöhnlichen Stimme nimmt er sein Publikum mit.").shouldBeEmpty()
+    }
+
+    @Test
+    fun `a party page bills the DJs its text lists`() {
+        val html =
+            """
+            <article class="bf-event-detail"><div class="bf-event-detail__description"><div class="bf-event__body">
+              <p>Vier Acts.</p><p>🎧 <strong>Felix Kröcher</strong><br>🎧 <strong>Spyke</strong></p>
+            </div></div></article>
+            """.trimIndent()
+        val url = "https://arena-bernau.de/de/event/technoarena-bernau"
+        val event = scraper.enrich(row("TECHNOARENA Bernau", url, EventType.PARTY), Jsoup.parse(html, url)).shouldNotBeNull()
+
+        event.artists.map { it.name } shouldBe listOf("Felix Kröcher", "Spyke")
+    }
+
+    @Test
+    fun `a recurring night's date tail is cut from the title (events 18072 and 18078)`() {
+        withoutDateTail("Ü50 Party 01/2027 - 29.01.2027") shouldBe "Ü50 Party"
+        withoutDateTail("Ü50 Party 03/2027 12.03.2027") shouldBe "Ü50 Party"
+        withoutDateTail("Bernauer FightNight 2027") shouldBe "Bernauer FightNight 2027"
     }
 
     @Test

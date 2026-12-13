@@ -95,6 +95,15 @@ class WaschhausApiScraperTest {
     }
 
     @Test
+    fun `a party row titled as a festival is a festival (events 17915 and 17916)`() {
+        val renamed = fixtureText("waschhaus/waschhaus-events.json").replace("ROAD TO HAVELBEATS", "Havelbeats Festival 2027")
+        val festival = WaschhausApiScraper().scrape(renamed).single { it.sourceId == "waschhaus:6624" }
+
+        festival.eventType shouldBe EventType.FESTIVAL.name
+        event(6626).eventType shouldBe EventType.PARTY.name
+    }
+
+    @Test
     fun `an interactive night takes its type from its words, or stays other`() {
         event(6529).eventType shouldBe EventType.QUIZ.name
         event(6567).eventType shouldBe EventType.OTHER.name
