@@ -462,12 +462,6 @@ object AcceptedLimitations {
 
     private val NON_MUSIC_TYPES = setOf(EventType.SCREENING, EventType.EXHIBITION, EventType.READING, EventType.QUIZ, EventType.COMEDY).map { it.name }
 
-    /** Whether [source] declares [aspect] — the lookup the audit runs per finding. */
-    fun declares(
-        source: EventSource,
-        aspect: LimitedAspect
-    ): Boolean = forSource(source).any { it.aspect == aspect }
-
     /**
      * The aspects a stored source declares, by its `event_source.source_type`. Empty for a type no
      * [EventSource] names. The data-quality gate (#3195) and the field-coverage check (#4797) skip these.
