@@ -59,6 +59,10 @@ cohesive responsibility is finished, and splitting it produces churn and a worse
 `scripts/duplication.sh` finds exact copies only: a copy with renamed variables is not on its list. Before a deduplication, grep for the constant or string the
 copies share. A scan reports pairs, and the map panel it reported twice had a third copy (#4275).
 
+**"Unreferenced" counts what the compiler cannot see.** A script can match a declaration's text: `csp-parity.sh` read `export const CSP_DIRECTIVES` with a
+regex. A `.md` view can import an export (`KOFI_URL`). Before you delete or narrow a name, `git grep` it across the whole tree, scripts and Markdown included.
+Code that only tests call is dead too: delete it with its tests once the live path's own tests cover the same cases.
+
 A shared helper moves every caller's module onto the helper's module. Run `git grep allowedDependencies` first: a module that declares `[]` fails
 `ModularityTests`, and widening it is a decision for the PR body, not a side effect (#5422).
 
@@ -101,8 +105,21 @@ re-seed: the JUnit count per class, before and after, proves it (#4279).
 5. **Verify.** [`/verify`](../verify/SKILL.md) in full — this touches code, so the backend gate, the frontend gate and the comment checks all apply. Coverage must
    not fall. **A green `./gradlew build` can still fail CI.** CI also runs `detektMain` and `detektTest`, which resolve types, and compiles with
    `-PwarningsAsErrors`. A refactor that leaves an unused extension import is the classic case: the compiler and the plain `detekt` task pass it, and
-   `detektMain`'s `UnusedImport` fails it.
+   `detektMain`'s `UnusedImport` fails it. **`ktlintFormat` removes no unused import here**: delete the lines that `UnusedImport` names. Narrowing changes
+   formatting too: oxfmt rewraps a line that `export` no longer pushes past the limit, so the frontend gate's `check:format` and `check:knip` are part of the
+   proof. For a move or a split, compare the old and new files as multisets of lines, and the JUnit XML test count before and after.
 6. **Ship** by [`.agents/skills/open-pr/SKILL.md`](../open-pr/SKILL.md), read and followed, and say in the body what the shape was before.
+
+## Many tests that restate one rule
+
+A rule that every implementation follows, tested once per implementation, becomes one test over all of them. `ImporterContractTest` (#6461) is the example.
+
+1. **Probe first.** A throwaway test builds every implementation and records what each one does. The contract's tables and exceptions are that output, never a
+   guess.
+2. **Check each exception** against the code and against its own test before you list it.
+3. **Break one implementation on purpose** and see the contract fail. A contract that cannot fail tests nothing.
+4. **Delete a per-implementation test only when every statement in it is one the contract proves.** A test that checks one thing more stays, or the contract
+   grows to check it for all.
 
 ## Running unattended
 
