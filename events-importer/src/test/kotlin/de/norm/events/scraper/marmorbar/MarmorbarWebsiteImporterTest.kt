@@ -15,7 +15,6 @@ import io.kotest.matchers.types.shouldBeInstanceOf
 import io.mockk.coEvery
 import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
-import org.jsoup.Jsoup
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import java.math.BigDecimal
@@ -64,16 +63,5 @@ class MarmorbarWebsiteImporterTest {
             hauswerks.pricePresale.shouldBeNull()
             hauswerks.detailUnavailable shouldBe true
             hauswerks.detailPageOwns shouldBe setOf(ScrapedField.DESCRIPTION, ScrapedField.PRICES)
-        }
-
-    @Test
-    fun `an empty page yields no events`() =
-        runTest {
-            coEvery { htmlFetcher.fetch(sourceUrl, any(), any()) } returns
-                FetchResult.Success(document = Jsoup.parse("<html><body></body></html>", sourceUrl), etag = null, lastModified = null)
-
-            val result = importer.importEvents(sourceUrl)
-            result.shouldBeInstanceOf<ImportResult.Success>()
-            result.events shouldHaveSize 0
         }
 }

@@ -4,7 +4,6 @@ import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.ImportResult
 import de.norm.events.scraper.stubFetcher
 import io.kotest.matchers.collections.shouldHaveSize
-import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
 import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
@@ -26,9 +25,4 @@ class ClubOstWebsiteImporterTest {
             result.events shouldHaveSize 13
             result.events.first().artists shouldHaveSize 3
         }
-
-    @Test
-    fun `the listing is the whole programme`() {
-        importer.listsWholeProgramme shouldBe true
-    }
 }

@@ -7,7 +7,6 @@ import de.norm.events.scraper.ImportResult
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.fixtureDocument
 import de.norm.events.scraper.stubFetcher
-import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
@@ -106,19 +105,6 @@ class LogeWebsiteImporterTest {
             moriBlau.detailUnavailable shouldBe true
             // The listing's image is the canonical original, so it does not yield to a stored one (#2465).
             moriBlau.detailPageOwns shouldBe emptySet()
-        }
-
-    @Test
-    fun `returns no events for an empty listing page`() =
-        runTest {
-            coEvery { htmlFetcher.fetch(sourceUrl, any(), any()) } returns
-                FetchResult.Success(
-                    document = Jsoup.parse("<html><body></body></html>", sourceUrl),
-                    etag = null,
-                    lastModified = null
-                )
-
-            events(importer.importEvents(sourceUrl)).shouldBeEmpty()
         }
 
     private companion object {

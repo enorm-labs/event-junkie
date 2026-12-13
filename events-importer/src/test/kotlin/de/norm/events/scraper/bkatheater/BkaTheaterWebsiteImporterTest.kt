@@ -5,7 +5,6 @@ import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.HttpFetchException
 import de.norm.events.scraper.ImportResult
 import de.norm.events.scraper.fixtureDocument
-import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldNotBeEmpty
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.nulls.shouldNotBeNull
@@ -17,7 +16,6 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
-import org.jsoup.Jsoup
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import java.time.LocalTime
@@ -82,17 +80,5 @@ class BkaTheaterWebsiteImporterTest {
             val show = result.events.first { it.sourceUrl == page }
             show.description.shouldBeNull()
             show.detailUnavailable shouldBe true
-        }
-
-    @Test
-    fun `returns no events for a page without performances`() =
-        runTest {
-            coEvery { htmlFetcher.fetch(sourceUrl, any(), any(), any()) } returns
-                FetchResult.Success(document = Jsoup.parse("<html><body></body></html>", sourceUrl), etag = null, lastModified = null)
-
-            val result = importer.importEvents(sourceUrl)
-
-            result.shouldBeInstanceOf<ImportResult.Success>()
-            result.events.shouldBeEmpty()
         }
 }

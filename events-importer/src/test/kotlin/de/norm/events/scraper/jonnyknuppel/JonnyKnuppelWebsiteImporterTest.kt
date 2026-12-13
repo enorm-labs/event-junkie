@@ -46,9 +46,4 @@ class JonnyKnuppelWebsiteImporterTest {
             result.shouldBeInstanceOf<ImportResult.Success>()
             result.events shouldHaveSize 0
         }
-
-    @Test
-    fun `the listing is the whole programme`() {
-        importer.listsWholeProgramme shouldBe true
-    }
 }

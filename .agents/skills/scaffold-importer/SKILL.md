@@ -108,10 +108,12 @@ malformed event does not abort the import; never a hand-written count line or tr
 
 Under `src/test/kotlin/de/norm/events/scraper/<venue>/`: **`<Venue>OverviewPageScraperTest`** (and `DetailPageScraperTest`) parse the fixture
 (`Jsoup.parse(html, baseUrl)`, or the raw string) and assert the count, one fully populated event, and the edge cases. **`<Venue>WebsiteImporterTest`** mocks
-`ApiClient` or `HtmlFetcher` with MockK (`coEvery { … }`) and asserts `ImportResult.Success` with the right events and an empty page handled. Do not
-restate what is tested once: the base class's tests cover propagated validators and a `NotModified` pass-through, and `EventImporterRegistryTest` checks
-that every `EventSource` has exactly one importer. Test those two here only when the importer overrides its fetch path (`importEvents`, `requestUrl`, a
-next-page hook) or implements `EventImporter` directly. Template: `PrivatclubWebsiteImporterTest`. JUnit 5 + Kotest + MockK; a fixed `Clock` where the
+`ApiClient` or `HtmlFetcher` with MockK (`coEvery { … }`) and asserts `ImportResult.Success` with the right events. Do not restate what is tested once:
+`ImporterContractTest` builds every importer and checks that an empty page is an empty success and a 304 is `NotModified` with nothing else fetched,
+the base class's tests cover propagated validators, and `EventImporterRegistryTest` checks that every `EventSource` has exactly one importer.
+**`ImporterContractTest`'s tables name a new importer** when it sets `listsWholeProgramme` or `fetchesBeyondEntryPage`, refuses a page without its
+programme's marker, or reads its entry page without validators; the test fails until they do. An `ApiClient` importer still tests its empty payload
+here, because an empty payload has a shape per API. Template: `PrivatclubWebsiteImporterTest`. JUnit 5 + Kotest + MockK; a fixed `Clock` where the
 scraper infers the year.
 
 ## 6. Register the source
@@ -173,7 +175,7 @@ Then `/verify`, then [`/importer-smoke`](../importer-smoke/SKILL.md) against the
 - [ ] `<venue>/` package: scraper(s) + `@Component` importer; shared helpers reused; semantic selectors
 - [ ] `sourceId` stable and prefixed; events validated before return
 - [ ] `<VENUE>_LIMITATIONS` at the foot of the importer, registered in `AcceptedLimitations.declarations`; `ACCEPTED_LIMITATIONS.md` regenerated
-- [ ] Fixtures under `src/test/resources/scraper/<venue>/`, masked (`scripts/mask-fixture-contacts.py check` is clean); scraper + importer tests cover happy path, edge cases, empty page, and NotModified only for an importer that owns its fetch path
+- [ ] Fixtures under `src/test/resources/scraper/<venue>/`, masked (`scripts/mask-fixture-contacts.py check` is clean); scraper + importer tests cover happy path and edge cases, an `ApiClient` importer its empty payload; `ImporterContractTest`'s tables name the importer where a flag or a guard applies
 - [ ] The venue file under `http/importer/seed/venues/` holds the source; `scripts/dev-seed-parity.sh` run; a `docs/licence-review/RESULTS.tsv` row under the same name
 - [ ] Venue description read against the venue's own About page; opens with what sets it apart, no "the odd …" tail
 - [ ] `venueTypes` from the venue's own site, one or more; `capacity` only from a figure the venue or its operator publishes

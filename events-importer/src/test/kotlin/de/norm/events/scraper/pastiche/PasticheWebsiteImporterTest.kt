@@ -100,12 +100,6 @@ class PasticheWebsiteImporterTest {
         }
 
     @Test
-    fun `the listing is not the whole programme and the run reads pages past the entry page`() {
-        importer.listsWholeProgramme shouldBe false
-        importer.fetchesBeyondEntryPage shouldBe true
-    }
-
-    @Test
     fun `follows the homepage's first programme link that answers, past a dead one`() =
         runTest {
             stubHomepage()

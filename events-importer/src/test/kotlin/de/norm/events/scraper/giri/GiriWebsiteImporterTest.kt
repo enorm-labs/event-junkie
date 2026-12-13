@@ -104,9 +104,4 @@ class GiriWebsiteImporterTest {
             result.etag shouldBe "\"giri-1\""
             result.lastModified shouldBe "Fri, 16 Oct 2026 18:00:00 GMT"
         }
-
-    @Test
-    fun `the later months make the run fetch beyond the entry page`() {
-        importer.fetchesBeyondEntryPage shouldBe true
-    }
 }

@@ -5,7 +5,6 @@ import de.norm.events.scraper.ApiClient
 import de.norm.events.scraper.ImportResult
 import de.norm.events.scraper.fixtureText
 import io.kotest.matchers.collections.shouldHaveSize
-import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
 import io.mockk.coEvery
 import io.mockk.mockk
@@ -33,9 +32,4 @@ class InterkosmosWebsiteImporterTest {
             result.shouldBeInstanceOf<ImportResult.Success>()
             result.events shouldHaveSize 19
         }
-
-    @Test
-    fun `the listing is not the whole programme`() {
-        importer.listsWholeProgramme shouldBe false
-    }
 }

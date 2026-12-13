@@ -16,7 +16,6 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
-import org.jsoup.Jsoup
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import java.time.LocalDate
@@ -135,25 +134,5 @@ class OraniaWebsiteImporterTest {
             result.shouldBeInstanceOf<ImportResult.Success>()
             result.etag shouldBe "\"orania1\""
             result.lastModified shouldBe "Sat, 03 Oct 2026 08:00:00 GMT"
-        }
-
-    @Test
-    fun `returns NotModified when the listing is unchanged`() =
-        runTest {
-            coEvery { htmlFetcher.fetch(sourceUrl, any(), any()) } returns FetchResult.NotModified
-
-            importer.importEvents(sourceUrl).shouldBeInstanceOf<ImportResult.NotModified>()
-        }
-
-    @Test
-    fun `returns no events for a page without a listing`() =
-        runTest {
-            coEvery { htmlFetcher.fetch(sourceUrl, any(), any()) } returns
-                FetchResult.Success(document = Jsoup.parse("<html><body></body></html>", sourceUrl), etag = null, lastModified = null)
-
-            val result = importer.importEvents(sourceUrl)
-
-            result.shouldBeInstanceOf<ImportResult.Success>()
-            result.events shouldHaveSize 0
         }
 }

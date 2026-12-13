@@ -47,10 +47,4 @@ class MadMonkeyRoomWebsiteImporterTest {
                 .events
                 .shouldBeEmpty()
         }
-
-    @Test
-    fun `the listing is the whole programme and nothing past the entry page is fetched`() {
-        importer.listsWholeProgramme shouldBe true
-        importer.fetchesBeyondEntryPage shouldBe false
-    }
 }

@@ -129,15 +129,6 @@ class MonsterRonsonsWebsiteImporterTest {
         }
 
     @Test
-    fun `returns NotModified when the listing is unchanged`() =
-        runTest {
-            coEvery { htmlFetcher.fetch(sourceUrl, any(), any()) } returns FetchResult.NotModified
-
-            importer.importEvents(sourceUrl, "\"events-1\"", null).shouldBeInstanceOf<ImportResult.NotModified>()
-            coVerify(exactly = 0) { htmlFetcher.fetchDocument(any()) }
-        }
-
-    @Test
     fun `returns no events for an empty listing`() =
         runTest {
             coEvery { htmlFetcher.fetch(sourceUrl, any(), any()) } returns

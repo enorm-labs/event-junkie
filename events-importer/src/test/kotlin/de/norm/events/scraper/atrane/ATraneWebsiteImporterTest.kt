@@ -4,14 +4,12 @@ import de.norm.events.scraper.FetchResult
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.ImportResult
 import de.norm.events.scraper.fixtureDocument
-import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
 import io.mockk.coEvery
 import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
-import org.jsoup.Jsoup
 import org.junit.jupiter.api.Test
 
 /** Unit tests for [ATraneWebsiteImporter]: one conditional fetch of the programme page. */
@@ -36,17 +34,5 @@ class ATraneWebsiteImporterTest {
             result.events shouldHaveSize 55
             result.etag shouldBe "\"atrane-etag\""
             result.lastModified shouldBe "Thu, 01 Oct 2026 08:00:00 GMT"
-        }
-
-    @Test
-    fun `returns no events for a page without a programme`() =
-        runTest {
-            coEvery { htmlFetcher.fetch(programmeUrl, any(), any()) } returns
-                FetchResult.Success(document = Jsoup.parse("<html><body></body></html>", programmeUrl), etag = null, lastModified = null)
-
-            val result = importer.importEvents(programmeUrl)
-
-            result.shouldBeInstanceOf<ImportResult.Success>()
-            result.events.shouldBeEmpty()
         }
 }

@@ -2,7 +2,6 @@ package de.norm.events.scraper.kulturhausspandau
 
 import de.norm.events.common.BERLIN
 import de.norm.events.scraper.ApiClient
-import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.ImportResult
 import de.norm.events.scraper.fixtureText
 import io.kotest.assertions.throwables.shouldThrow
@@ -78,10 +77,4 @@ class KulturhausSpandauWebsiteImporterTest {
 
             shouldThrow<IllegalStateException> { importer.importEvents(sourceUrl) }
         }
-
-    @Test
-    fun `is the Kulturhaus Spandau source and does not claim the whole programme`() {
-        importer.eventSource shouldBe EventSource.KULTURHAUS_SPANDAU
-        importer.listsWholeProgramme shouldBe false
-    }
 }

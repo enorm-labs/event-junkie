@@ -255,15 +255,6 @@ class CassiopeiaWebsiteImporterTest {
             doll.sourceUrl shouldBe "https://cassiopeia-berlin.de/event/doell-111601080"
         }
 
-    @Test
-    fun `importEvents returns NotModified when page unchanged`() =
-        runTest {
-            coEvery { htmlFetcher.fetch(sourceUrl, any(), any()) } returns FetchResult.NotModified
-
-            val result = importer.importEvents(sourceUrl)
-            result.shouldBeInstanceOf<ImportResult.NotModified>()
-        }
-
     private val page2Url = "https://cassiopeia-berlin.de/club?f74de34a_page=2"
     private val page3Url = "https://cassiopeia-berlin.de/club?f74de34a_page=3"
 

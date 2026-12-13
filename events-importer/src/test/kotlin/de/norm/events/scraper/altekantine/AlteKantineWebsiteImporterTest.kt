@@ -95,13 +95,6 @@ class AlteKantineWebsiteImporterTest {
         }
 
     @Test
-    fun `returns NotModified when the overview is unchanged`() =
-        runTest {
-            coEvery { htmlFetcher.fetch(overviewUrl, any(), any()) } returns FetchResult.NotModified
-            importer.importEvents(overviewUrl) shouldBe ImportResult.NotModified
-        }
-
-    @Test
     fun `imports all events and propagates conditional headers`() =
         runTest {
             val result = importer.importEvents(overviewUrl)
@@ -137,17 +130,5 @@ class AlteKantineWebsiteImporterTest {
             hungryMonday.title shouldBe "Hungry Monday"
             hungryMonday.eventDate shouldBe LocalDate.of(2026, 7, 13)
             hungryMonday.startTime shouldBe LocalTime.of(22, 0)
-        }
-
-    @Test
-    fun `returns no events for an empty overview page`() =
-        runTest {
-            coEvery { htmlFetcher.fetch(overviewUrl, any(), any()) } returns
-                FetchResult.Success(
-                    document = Jsoup.parse("<html><body></body></html>", overviewUrl),
-                    etag = null,
-                    lastModified = null
-                )
-            events(importer.importEvents(overviewUrl)).shouldHaveSize(0)
         }
 }

@@ -5,7 +5,6 @@ import de.norm.events.scraper.HttpFetchException
 import de.norm.events.scraper.ImportResult
 import de.norm.events.scraper.fixtureText
 import de.norm.events.scraper.stubFetcher
-import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
@@ -102,16 +101,5 @@ class MigasWebsiteImporterTest {
 
             coVerify(exactly = 1) { htmlFetcher.fetchDocument(sourceUrl) }
             coVerify(exactly = 0) { htmlFetcher.fetch(any(), any(), any()) }
-        }
-
-    @Test
-    fun `importEvents returns an empty success for a page with no programme`() =
-        runTest {
-            coEvery { htmlFetcher.fetchDocument(sourceUrl) } returns Jsoup.parse("<html><body></body></html>", sourceUrl)
-
-            val result = importer.importEvents(sourceUrl)
-
-            result.shouldBeInstanceOf<ImportResult.Success>()
-            result.events.shouldBeEmpty()
         }
 }

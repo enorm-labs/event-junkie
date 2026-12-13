@@ -131,16 +131,4 @@ class SodaWebsiteImporterTest {
             sodalicious.imageUrl.shouldNotBeNull()
             sodalicious.startTime.shouldBeNull()
         }
-
-    @Test
-    fun `returns an empty list for a page with no event snippets`() =
-        runTest {
-            coEvery { htmlFetcher.fetch(overviewUrl, any(), any()) } returns
-                FetchResult.Success(
-                    document = Jsoup.parse("<html><body></body></html>", overviewUrl),
-                    etag = null,
-                    lastModified = null
-                )
-            events(importer.importEvents(overviewUrl)).shouldHaveSize(0)
-        }
 }

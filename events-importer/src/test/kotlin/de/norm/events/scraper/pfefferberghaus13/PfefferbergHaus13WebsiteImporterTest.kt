@@ -74,17 +74,4 @@ class PfefferbergHaus13WebsiteImporterTest {
             salsa.doorsTime shouldBe LocalTime.of(19, 30)
             salsa.startTime shouldBe LocalTime.of(20, 0)
         }
-
-    @Test
-    fun `passes NotModified through`() =
-        runTest {
-            coEvery { htmlFetcher.fetch(listingUrl, any(), any(), any()) } returns FetchResult.NotModified
-
-            importer.importEvents(listingUrl).shouldBeInstanceOf<ImportResult.NotModified>()
-        }
-
-    @Test
-    fun `the run reads pages past the entry page`() {
-        importer.fetchesBeyondEntryPage shouldBe true
-    }
 }

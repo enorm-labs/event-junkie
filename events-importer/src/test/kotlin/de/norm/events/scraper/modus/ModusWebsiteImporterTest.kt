@@ -72,15 +72,6 @@ class ModusWebsiteImporterTest {
         }
 
     @Test
-    fun `importEvents returns NotModified when page unchanged`() =
-        runTest {
-            coEvery { htmlFetcher.fetch(sourceUrl, any(), any()) } returns FetchResult.NotModified
-
-            val result = importer.importEvents(sourceUrl)
-            result.shouldBeInstanceOf<ImportResult.NotModified>()
-        }
-
-    @Test
     fun `importEvents returns empty list for a page without event tiles`() =
         runTest {
             val emptyDoc = Jsoup.parse("<html><body><main class='container'></main></body></html>", sourceUrl)

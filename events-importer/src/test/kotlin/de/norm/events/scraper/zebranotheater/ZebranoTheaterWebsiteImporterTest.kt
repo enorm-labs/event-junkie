@@ -6,7 +6,6 @@ import de.norm.events.scraper.ImportResult
 import de.norm.events.scraper.fixtureDocument
 import de.norm.events.scraper.isForChildren
 import de.norm.events.scraper.stubFetcher
-import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
@@ -16,7 +15,6 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
-import org.jsoup.Jsoup
 import org.junit.jupiter.api.Test
 
 /** Unit tests for [ZebranoTheaterWebsiteImporter]: one listing fetch, then the page of each evening that links one. */
@@ -34,19 +32,6 @@ class ZebranoTheaterWebsiteImporterTest {
                 lastModified = "Wed, 14 Oct 2026 09:53:17 GMT"
             )
     }
-
-    @Test
-    fun `the listing is the whole programme and the run reads pages past the entry page`() {
-        importer.listsWholeProgramme shouldBe true
-        importer.fetchesBeyondEntryPage shouldBe true
-    }
-
-    @Test
-    fun `returns NotModified when the listing is unchanged`() =
-        runTest {
-            coEvery { htmlFetcher.fetch(listingUrl, any(), any(), any()) } returns FetchResult.NotModified
-            importer.importEvents(listingUrl) shouldBe ImportResult.NotModified
-        }
 
     @Test
     fun `reads the page of each evening that links one, then the children's programme, and propagates conditional headers`() =
@@ -83,17 +68,5 @@ class ZebranoTheaterWebsiteImporterTest {
             result.events shouldHaveSize 36
             result.events.first().detailUnavailable shouldBe true
             result.events.first().title shouldBe "Susanne M. Riedel und Andreas Scheffler: Tollste Texte, liebste Lieder - Vol. 3"
-        }
-
-    @Test
-    fun `returns no events for a page without a programme`() =
-        runTest {
-            coEvery { htmlFetcher.fetch(listingUrl, any(), any(), any()) } returns
-                FetchResult.Success(document = Jsoup.parse("<html><body></body></html>", listingUrl), etag = null, lastModified = null)
-
-            val result = importer.importEvents(listingUrl)
-
-            result.shouldBeInstanceOf<ImportResult.Success>()
-            result.events.shouldBeEmpty()
         }
 }

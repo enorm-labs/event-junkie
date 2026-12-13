@@ -111,10 +111,4 @@ class KarakasWebsiteImporterTest {
             result.events.shouldBeEmpty()
             result.complete shouldBe true
         }
-
-    @Test
-    fun `the two pages are the whole programme and are fetched unconditionally`() {
-        importer.listsWholeProgramme shouldBe true
-        importer.fetchesBeyondEntryPage shouldBe true
-    }
 }

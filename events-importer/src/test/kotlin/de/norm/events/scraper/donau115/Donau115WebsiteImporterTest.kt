@@ -62,9 +62,4 @@ class Donau115WebsiteImporterTest {
             result.shouldBeInstanceOf<ImportResult.Success>()
             result.events.shouldBeEmpty()
         }
-
-    @Test
-    fun `the listing is the whole programme`() {
-        importer.listsWholeProgramme shouldBe true
-    }
 }

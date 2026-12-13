@@ -60,16 +60,6 @@ class HeidegluehenWebsiteImporterTest {
         }
 
     @Test
-    fun `importEvents returns NotModified without touching the week page`() =
-        runTest {
-            coEvery { htmlFetcher.fetch(monthUrl, any(), any()) } returns FetchResult.NotModified
-
-            val result = importer.importEvents(monthUrl)
-            result.shouldBeInstanceOf<ImportResult.NotModified>()
-            coVerify(exactly = 0) { htmlFetcher.fetchDocument(any()) }
-        }
-
-    @Test
     fun `importEvents returns empty list for a page without a programme`() =
         runTest {
             val emptyDoc = Jsoup.parse("<html><body><div class='fl-rich-text'><p>~~~</p></div></body></html>", monthUrl)

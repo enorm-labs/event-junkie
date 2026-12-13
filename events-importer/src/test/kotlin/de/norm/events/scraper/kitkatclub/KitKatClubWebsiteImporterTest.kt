@@ -43,9 +43,4 @@ class KitKatClubWebsiteImporterTest {
 
             shouldThrow<IllegalStateException> { importer.importEvents(url) }
         }
-
-    @Test
-    fun `the listing is not the whole programme`() {
-        importer.listsWholeProgramme shouldBe false
-    }
 }

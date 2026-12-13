@@ -10,7 +10,6 @@ import io.kotest.matchers.types.shouldBeInstanceOf
 import io.mockk.coEvery
 import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
-import org.jsoup.Jsoup
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import java.time.Clock
@@ -54,21 +53,5 @@ class ArcanoaWebsiteImporterTest {
             result.events.first().title shouldBe "Mittelalter-Irish Folk"
             result.etag shouldBe etag
             result.lastModified shouldBe lastModified
-        }
-
-    @Test
-    fun `importEvents returns no events for a page without a programme`() =
-        runTest {
-            coEvery { htmlFetcher.fetch(sourceUrl, any(), any()) } returns
-                FetchResult.Success(
-                    document = Jsoup.parse("<html><body></body></html>", sourceUrl),
-                    etag = null,
-                    lastModified = null
-                )
-
-            val result = importer.importEvents(sourceUrl)
-
-            result.shouldBeInstanceOf<ImportResult.Success>()
-            result.events shouldHaveSize 0
         }
 }

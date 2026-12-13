@@ -34,10 +34,4 @@ class SlaughterhouseWebsiteImporterTest {
             result.etag shouldBe "\"slaughterhouse\""
             result.lastModified shouldBe "Thu, 08 Oct 2026 06:00:00 GMT"
         }
-
-    @Test
-    fun `the listing is the whole programme and nothing past the entry page is fetched`() {
-        importer.listsWholeProgramme shouldBe true
-        importer.fetchesBeyondEntryPage shouldBe false
-    }
 }

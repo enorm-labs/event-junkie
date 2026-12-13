@@ -1,7 +1,6 @@
 package de.norm.events.scraper.labsaal
 
 import de.norm.events.scraper.ApiClient
-import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.ImportResult
 import de.norm.events.scraper.fixtureText
@@ -93,13 +92,6 @@ class LabsaalWebsiteImporterTest {
             result.shouldBeInstanceOf<ImportResult.Success>()
             result.events.shouldBeEmpty()
         }
-
-    @Test
-    fun `importer reads the whole programme under its own source`() {
-        importer.eventSource shouldBe EventSource.LABSAAL
-        importer.listsWholeProgramme shouldBe true
-        importer.fetchesBeyondEntryPage shouldBe true
-    }
 
     private companion object {
         const val MARKET = "https://labsaal.de/events/luebarser-weihnachtsmarkt-2025/"

@@ -1,7 +1,6 @@
 package de.norm.events.scraper.koepi
 
 import de.norm.events.scraper.ApiClient
-import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.ImportResult
 import de.norm.events.scraper.fixtureText
 import io.kotest.matchers.collections.shouldHaveSize
@@ -63,10 +62,4 @@ class KoepiWebsiteImporterTest {
             result.shouldBeInstanceOf<ImportResult.Success>()
             result.events shouldHaveSize 0
         }
-
-    @Test
-    fun `lists the whole programme and names its source`() {
-        importer.eventSource shouldBe EventSource.KOEPI
-        importer.listsWholeProgramme shouldBe true
-    }
 }

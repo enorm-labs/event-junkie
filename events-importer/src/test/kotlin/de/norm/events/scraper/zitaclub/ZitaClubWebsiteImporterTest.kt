@@ -68,12 +68,6 @@ class ZitaClubWebsiteImporterTest {
             result.events.shouldBeEmpty()
         }
 
-    @Test
-    fun `the listing is the whole programme and the run reads pages past the entry page`() {
-        importer.listsWholeProgramme shouldBe true
-        importer.fetchesBeyondEntryPage shouldBe true
-    }
-
     private companion object {
         const val HOME = "https://zita-club.de/"
         const val FEED = "https://zita-club.de/events.ics?scope=future"

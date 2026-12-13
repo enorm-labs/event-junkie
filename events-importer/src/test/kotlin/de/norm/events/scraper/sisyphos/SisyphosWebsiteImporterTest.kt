@@ -227,11 +227,6 @@ class SisyphosWebsiteImporterTest {
         }
 
     @Test
-    fun `the stale cleanup stays windowed, so a complete run without the shop spares the shop-only nights`() {
-        importer.listsWholeProgramme shouldBe false
-    }
-
-    @Test
     fun `a shop failure joins the shop nights of the last run`() =
         runTest {
             importer.run()

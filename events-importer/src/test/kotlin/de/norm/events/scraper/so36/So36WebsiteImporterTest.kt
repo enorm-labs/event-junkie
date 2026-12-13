@@ -141,13 +141,6 @@ class So36WebsiteImporterTest {
             events(importer.importEvents(sourceUrl)).map { it.sourceId } shouldBe listOf("so36:95201")
         }
 
-    @Test
-    fun `returns NotModified when the overview page is unchanged`() =
-        runTest {
-            coEvery { htmlFetcher.fetch(sourceUrl, any(), any()) } returns FetchResult.NotModified
-            importer.importEvents(sourceUrl).shouldBeInstanceOf<ImportResult.NotModified>()
-        }
-
     private companion object {
         private const val EMPTY_DETAIL = "<html><body><div>empty</div></body></html>"
     }

@@ -78,13 +78,6 @@ class ColumbiaTheaterWebsiteImporterTest {
     ): ScrapedEvent = events(result).first { it.sourceId == "columbia_theater:$sourceIdSuffix" }
 
     @Test
-    fun `returns NotModified when the overview is unchanged`() =
-        runTest {
-            coEvery { htmlFetcher.fetch(overviewUrl, any(), any()) } returns FetchResult.NotModified
-            importer.importEvents(overviewUrl) shouldBe ImportResult.NotModified
-        }
-
-    @Test
     fun `imports all events and propagates conditional headers`() =
         runTest {
             val result = importer.importEvents(overviewUrl)
