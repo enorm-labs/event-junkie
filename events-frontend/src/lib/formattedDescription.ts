@@ -12,7 +12,7 @@
  * Whatever does not parse stays as the characters it is.
  */
 
-export interface Span {
+interface Span {
   text: string
   bold: boolean
   italic: boolean

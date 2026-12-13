@@ -124,7 +124,7 @@ export type GrownEventPage = EventPage & { firstPage: number; query: string }
  * shows the whole list the visitor had, so the scroll position is restored. A crawler's
  * `?page=300` starts the list at that page instead of sending 300 requests.
  */
-export const GROW_RELOAD_PAGES = 10
+const GROW_RELOAD_PAGES = 10
 
 /**
  * The next state of a growing events list. When `previous` is the same search one page shorter,

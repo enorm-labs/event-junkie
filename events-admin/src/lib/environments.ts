@@ -2,14 +2,14 @@
  * The importer forward `scripts/ej.sh up <env>` opens, per cluster. Keep the ports in step with
  * `forward_spec` there. Imported by `vite.config.ts`, so nothing here may touch a browser global.
  */
-export const IMPORTER_PORTS = {
+const IMPORTER_PORTS = {
   staging: 18081,
   production: 28081,
 } as const
 
-export type Environment = keyof typeof IMPORTER_PORTS
+type Environment = keyof typeof IMPORTER_PORTS
 
-export function isEnvironment(mode: string): mode is Environment {
+function isEnvironment(mode: string): mode is Environment {
   return mode === 'staging' || mode === 'production'
 }
 

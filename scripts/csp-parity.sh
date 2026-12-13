@@ -77,9 +77,9 @@ import re
 import sys
 
 source = open(sys.argv[1], encoding="utf-8").read()
-match = re.search(r"export const CSP_DIRECTIVES = \[(.*?)\n\]", source, re.S)
+match = re.search(r"(?:export )?const CSP_DIRECTIVES = \[(.*?)\n\]", source, re.S)
 if not match:
-    sys.exit("could not find `export const CSP_DIRECTIVES = [ ... ]`")
+    sys.exit("could not find `const CSP_DIRECTIVES = [ ... ]`")
 # Whole-line comments only: a base64 hash can hold `//`.
 body = re.sub(r"^\s*//[^\n]*", "", match.group(1), flags=re.M)
 # A directive with no quote in it is single-quoted, as the formatter writes it; one with a `'self'` is double-quoted.

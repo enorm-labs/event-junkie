@@ -113,7 +113,7 @@ export function eventCalendarSpan(event: EventDetail): CalendarSpan | null {
 }
 
 /** The house a relocated event moved to: the venue we list under its own name, else the note's text. */
-export function relocatedTo(event: EventDetail): string | undefined {
+function relocatedTo(event: EventDetail): string | undefined {
   if (event.status !== 'RELOCATED') return undefined
   return (event.movedTo?.venueName ?? event.relocatedTo)?.trim() || undefined
 }

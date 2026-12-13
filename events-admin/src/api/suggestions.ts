@@ -44,7 +44,7 @@ export type SuggestionPage = Page<Suggestion>
 /** The checks that write suggestions, for the filter. */
 export const SUGGESTION_CHECKS = ['event-classification', 'flyer-lineup'] as const
 
-export const SUGGESTION_PAGE_SIZE = 20
+const SUGGESTION_PAGE_SIZE = 20
 
 /** The pin each field this app applies sets. The lineup is a join table, so `artists` pins `lineup`. */
 const PINS: Record<string, string> = {
@@ -111,7 +111,7 @@ async function setStatus(
 }
 
 /** Marks [id] accepted. It writes no event field: [applySuggestion] does that first. */
-export function acceptSuggestion(id: number, fetchFn: typeof fetch = fetch) {
+function acceptSuggestion(id: number, fetchFn: typeof fetch = fetch) {
   return setStatus(id, 'accept', fetchFn)
 }
 
