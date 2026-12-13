@@ -22,8 +22,8 @@ repairing live in the [issue tracker](https://github.com/enorm-labs/event-junkie
 
 | Status                              | Meaning                                                                              | Count |
 | ----------------------------------- | ------------------------------------------------------------------------------------ | ----: |
-| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   209 |
-| 🔨 [Ready](#-ready-to-implement)    | Website analyzed, listings are scrapable — these are the next importers to build     |    18 |
+| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   210 |
+| 🔨 [Ready](#-ready-to-implement)    | Website analyzed, listings are scrapable — these are the next importers to build     |    17 |
 | ⛔ [Blocked](#-blocked--deferred)   | Website analyzed, but no usable listings (no programme page, JS-only, or too sparse) |   148 |
 | 📣 [Promoters](#-promoters)         | Cross-venue listings; enrich the venues' own events, never add events (ADR-043)      |    13 |
 | ❓ [Unanalyzed](#-not-analyzed-yet) | URL recorded, but the website still needs a first look                               |     5 |
@@ -180,6 +180,7 @@ schema change.
 | Pastiche                         | https://pasticheinternational.com/                                       | Bar          | Cargo; homepage links the month; no year; drops workshops, fairs        |
 | Pfefferberg Haus 13              | https://haus13.pfefferwerk.de/                                           | Concert Hall | Event Organiser; 2 listing pages + event pages                          |
 | Pfefferberg Theater              | https://pfefferberg-theater.de/spielplan/kalender/                       | Theater      | ProcessWire calendar + Märchen page via menu; not Haus 13               |
+| Pirschheide                      | https://www.pirschheide.com/pages/events                                 | Club         | Shopify cards + products.json; outside-shop nights take that link       |
 | PKH Warehouse                    | https://www.pkh.events/                                                  | Club         | Hand-written HTML; month headings; year by weekday                      |
 | Privatclub                       | https://privatclub-berlin.de/                                            | Club         | Rich detail pages; genre, presale + AK prices                           |
 | PUNCH L!NE Club                  | https://punchlineberlin.com/de/tickets                                   | Comedy Club  | Next.js flight payload; all dates on one page                           |
@@ -250,7 +251,7 @@ schema change.
 | Zosch                            | https://www.zosch-berlin.de/                                             | Bar          | Laravel start page; year from the body id                               |
 | Zur Klappe                       | https://zurklappe.org/events                                             | Techno Club  | Next.js flight payload; no genre or prices                              |
 
-209 importer classes cover 209 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
+210 importer classes cover 210 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
 `EventSource` entries, the sources against the rows above. The two numbers are equal by chance. Kantine am Berghain is the
 only source without a class of its own. It shares the Berghain importer, and its rows have their own `sourceId` prefix,
 `kantine_am_berghain:`. Ballhaus Berlin is the opposite case. Its class exists, but it has no source, because its
@@ -450,6 +451,7 @@ the upsert stores none.
 | Pastiche                         | No              | —                                                    | —                  |                                                                                                                                    |
 | Pfefferberg Haus 13              | No              | —                                                    | —                  |                                                                                                                                    |
 | Pfefferberg Theater              | Yes             | One field: `ENGLISH VERSION`                         | One field          | https://pfefferberg-theater.de/spielplan/kalender/barbaren-barbies/                                                                |
+| Pirschheide                      | No              | —                                                    | —                  |                                                                                                                                    |
 | PKH Warehouse                    | No              | —                                                    | —                  |                                                                                                                                    |
 | Privatclub                       | Yes             | One field: `— english version —`                     | One field          | https://privatclub-berlin.de/                                                                                                      |
 | PUNCH L!NE Club                  | Yes             | `/en/` path                                          | Not on the listing | https://punchlineberlin.com/en/tickets                                                                                             |
@@ -552,7 +554,6 @@ least as heavily as an RA count when the next batch is prioritised.
 | Stadthalle Falkensee        | https://stadthalle-falkensee.de/veranstaltungen/                        | Concert Hall | Medium   | Falkensee; TYPO3 page; touring shows; `Verschoben auf` rows        |
 | Kulturhaus Babelsberg       | https://kulturhausbabelsberg.de/de/veranstaltungen/                     | Other        | Low      | Potsdam; Contao, 2 pages; jazz series, improv, puppet shows        |
 | Theaterschiff Potsdam       | https://www.theaterschiff-potsdam.de/spielplan-tickets/                 | Theater      | Low      | Potsdam; WordPress, 3 pages; no year; some rows at a church        |
-| Pirschheide Eventlocation   | https://www.pirschheide.com/pages/events                                | Club         | Low      | Potsdam; Shopify, events are products; 8 parties                   |
 | Orangerie Oranienburg       | https://www.oranienburg-erleben.de/orangerie/                           | Other        | Low      | Oranienburg; WordPress HTML list; 10 events; classical out         |
 | Stadtklubhaus Hennigsdorf   | https://www.hennigsdorf.de/Stadtleben/Veranstaltungen/                  | Other        | Low      | Hennigsdorf; city calendar by venue, latin-1; about 10 events      |
 | CAPITOL Königs Wusterhausen | https://www.capitol-kw.de/reihe/S2/Kulturb%26uuml%3Bhne                 | Other        | Low      | Königs Wusterhausen; cinema CMS JSON; Kulturbühne series only      |

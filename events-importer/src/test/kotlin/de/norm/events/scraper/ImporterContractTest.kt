@@ -227,6 +227,7 @@ private val LISTS_WHOLE_PROGRAMME: Set<EventSource> =
         EventSource.PAS,
         EventSource.PASSIONSKIRCHE,
         EventSource.PETER_EDEL,
+        EventSource.PIRSCHHEIDE,
         EventSource.PKH_WAREHOUSE,
         EventSource.PRIVATCLUB,
         EventSource.QUASIMODO,
