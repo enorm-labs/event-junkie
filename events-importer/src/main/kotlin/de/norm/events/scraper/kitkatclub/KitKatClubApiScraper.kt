@@ -16,6 +16,7 @@ import de.norm.events.scraper.crewNames
 import de.norm.events.scraper.firstUnpaired
 import de.norm.events.scraper.hostingCrewsFromTitle
 import de.norm.events.scraper.isNonArtistName
+import de.norm.events.scraper.isProgrammeHeading
 import de.norm.events.scraper.mapText
 import de.norm.events.scraper.parseListing
 import de.norm.events.scraper.splitSegmentOnConjunctions
@@ -40,6 +41,8 @@ import java.time.LocalTime
  * - **A line-up with `▪` lines names a floor on each**, `▪ DRAGON FLOOR`, and bills the `▫` lines under it there (event 394).
  * A `w/:` line that opens such a line-up names the night's hosts, `w/: BOUDICA LONDON & SKIN MADRID`, whose floors follow:
  * they are its promoters, and a host billed under a floor stays an act.
+ * - **A room or floor named for a programme item bills nobody**: `Performances: Burlesque Show, Aerial Hoop`,
+ * `Interactive Stations`, `Workshop at 8pm` list shows, not acts (event 59).
  * - **A night is a party**, except a title `<act> - Live Concert`, which is a concert billing its act (event 17682).
  * - **The ticket link is a Resident Advisor URL inside `info`**, the only one the club prints.
  * - **`start` is when the doors open.** A weekend night's `info` adds a warm-up before the party, `Von 20 bis 22 Uhr` or
@@ -159,14 +162,21 @@ class KitKatClubApiScraper {
         unit: String
     ): Int = hour.toInt() + if (unit.equals("pm", ignoreCase = true) && hour.toInt() < NOON) NOON else 0
 
-    /** The acts of a line-up: read floor by floor from its first [FLOOR_MARK] line on, and as one text before it. */
+    /**
+     * The acts of a line-up: read floor by floor from its first [FLOOR_MARK] line on, and as one text before it.
+     * A programme floor's lines are skipped.
+     */
     private fun lineup(lines: List<String>): List<ScrapedArtist> {
         val firstFloor = lines.indexOfFirst { it.startsWith(FLOOR_MARK) }.takeIf { it >= 0 } ?: lines.size
         var floor: String? = null
+        var programme = false
         val onFloors =
             lines.drop(firstFloor).flatMap { line ->
                 if (line.startsWith(FLOOR_MARK)) {
                     floor = line.removePrefix(FLOOR_MARK).trim().let { if (it.any(Char::isLowerCase)) it else deshout(it) }
+                    programme = isProgrammeHeading(line.removePrefix(FLOOR_MARK))
+                    emptyList()
+                } else if (programme) {
                     emptyList()
                 } else {
                     splitActs(line.removePrefix(ACT_MARK)).map { it.toArtist(floor) }
@@ -202,7 +212,7 @@ class KitKatClubApiScraper {
 
     /**
      * The room a label names, `""` for a label that is only a time, a generic `Weitere Decks` or a bare `w/`, and `null`
-     * for a label that is prose. A curator after `feat.` and a time slot come off first.
+     * for a label that is prose or a programme item. A curator after `feat.` and a time slot come off first.
      */
     private fun roomOf(label: String): String? {
         val room =
@@ -212,7 +222,7 @@ class KitKatClubApiScraper {
                 .replace(WHITESPACE, " ")
                 .trim()
         return when {
-            room.split(' ').size > MAX_ROOM_WORDS -> null
+            room.split(' ').size > MAX_ROOM_WORDS || isProgrammeHeading(room) -> null
             room.isEmpty() || GENERIC_ROOM.matches(room) -> ""
             else -> room
         }

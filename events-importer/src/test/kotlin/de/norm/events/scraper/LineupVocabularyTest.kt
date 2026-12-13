@@ -25,6 +25,14 @@ class LineupVocabularyTest {
     }
 
     @Test
+    fun `tells a programme heading from a music floor`() {
+        listOf("Performances", "PERFORMANCES", "Interactive Stations", "Workshop at 8pm", "Workshops ab 20 Uhr", " Workshop ")
+            .all(::isProgrammeHeading) shouldBe true
+        listOf("DJs", "Performance Floor", "Workshop Lounge", "Main Floor", "Live Performances by Annie O")
+            .none(::isProgrammeHeading) shouldBe true
+    }
+
+    @Test
     fun `a sentence ends in a mark and has the words of one`() {
         endsAsSentence("It is the last night.", minWords = 4) shouldBe true
         endsAsSentence("arkadiusz.", minWords = 4) shouldBe false
