@@ -29,7 +29,8 @@ import de.norm.events.slug.SlugGenerator
 //   - a name with a mixed-case word ([isMixedCase]) is not shouted, so a lone all-caps word in it
 //     is an initialism and stays as written ("HB&P Soundsystem", "ABF & Friends", #3507). Two
 //     all-caps words side by side are still a shouted name: "Kai & Funky von TON STEINE SCHERBEN"
-//     stores "Ton Steine Scherben". A token without letters ("&") does not separate them.
+//     stores "Ton Steine Scherben". A token without letters ("&") does not separate them. A mixed-case
+//     token keeps its styling beside any neighbour: "DJ BOW-tanic" stays as written (#6506).
 
 /**
  * Returns the de-shouted display form of an artist [raw] name (see file header), composed to NFC
@@ -55,14 +56,15 @@ fun canonicalArtistName(raw: String): String {
     return NAME_CORRECTIONS[canonical.normalizedKey()] ?: canonical
 }
 
-/** The tokens of a billing, de-shouted except for a lone all-caps word in a mixed-case billing (file header). */
+/** The tokens of a billing, de-shouted except for a lone all-caps word or a mixed-case word in a mixed-case billing (file header). */
 private fun List<String>.deshoutBilling(): List<String> {
     if (none { it.isMixedCase() }) return map { it.deshoutWord() }
     val worded = indices.filter { index -> this[index].any(Char::isLetter) }
     return mapIndexed { index, token ->
         val position = worded.indexOf(index)
         val neighbours = listOfNotNull(worded.getOrNull(position - 1), worded.getOrNull(position + 1))
-        if (position >= 0 && neighbours.any { this[it].isCapitals() }) token.deshoutWord() else token
+        val shoutedRun = position >= 0 && !token.isMixedCase() && neighbours.any { this[it].isCapitals() }
+        if (shoutedRun) token.deshoutWord() else token
     }
 }
 

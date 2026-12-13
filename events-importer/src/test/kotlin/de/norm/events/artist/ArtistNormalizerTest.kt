@@ -280,6 +280,9 @@ class ArtistNormalizerTest {
             // Two all-caps words side by side are a shouted name, also across a `&` (SO36, V089).
             canonicalArtistName("Kai & Funky von TON STEINE SCHERBEN") shouldBe "Kai & Funky von Ton Steine Scherben"
             canonicalArtistName("PÖBEL & GESOCKS Live") shouldBe "Pöbel & Gesocks Live"
+            // A mixed-case word keeps its styling, even beside an acronym (Bergwerk-Club, #6506).
+            canonicalArtistName("DJ BOW-tanic") shouldBe "DJ BOW-tanic"
+            canonicalArtistName("BOW-tanic") shouldBe "BOW-tanic"
             // A long billing: each lone initialism stays, each shouted run de-shouts.
             canonicalArtistName("THE ORB & Friends Featuring KLF And MGMT With Special Guests DJ KOZE") shouldBe
                 "The Orb & Friends Featuring KLF And MGMT With Special Guests DJ Koze"
