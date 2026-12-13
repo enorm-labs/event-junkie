@@ -166,6 +166,9 @@ enum class EventSource {
     /** Frannz Club Berlin – a club and concert venue in the Kulturbrauerei, across pop, indie, hip-hop and electronic music. */
     FRANNZ,
 
+    /** freiLand Potsdam – a self-organised youth and arts centre on a former factory site, with the Spartacus club and the hausZwei. */
+    FREILAND,
+
     /** Friedrichstadt-Palast – the revue theatre on Friedrichstraße, home of the Grand Show, which also hosts concerts and guest shows. */
     FRIEDRICHSTADTPALAST,
 

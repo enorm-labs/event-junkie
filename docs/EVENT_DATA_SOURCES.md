@@ -22,8 +22,8 @@ repairing live in the [issue tracker](https://github.com/enorm-labs/event-junkie
 
 | Status                              | Meaning                                                                              | Count |
 | ----------------------------------- | ------------------------------------------------------------------------------------ | ----: |
-| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   206 |
-| 🔨 [Ready](#-ready-to-implement)    | Website analyzed, listings are scrapable — these are the next importers to build     |    19 |
+| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   207 |
+| 🔨 [Ready](#-ready-to-implement)    | Website analyzed, listings are scrapable — these are the next importers to build     |    18 |
 | ⛔ [Blocked](#-blocked--deferred)   | Website analyzed, but no usable listings (no programme page, JS-only, or too sparse) |   150 |
 | 📣 [Promoters](#-promoters)         | Cross-venue listings; enrich the venues' own events, never add events (ADR-043)      |    13 |
 | ❓ [Unanalyzed](#-not-analyzed-yet) | URL recorded, but the website still needs a first look                               |     5 |
@@ -94,6 +94,7 @@ schema change.
 | Fitzroy                          | https://fitzroy-berlin.de/events/                                        | Club         | Shares the LARK parser; every event typed `Party`                       |
 | Frachtkante                      | https://frachtkante.de/de/                                               | Open Air     | ProcessWire one-pager; no event pages; typed by title                   |
 | Frannz Club                      | https://frannz.eu/                                                       | Club         |                                                                         |
+| freiLand Potsdam                 | https://www.freiland-potsdam.de/de/events                                | Club         | Inertia payload; one page per series; counselling, bar nights out       |
 | Friedrichstadt-Palast            | https://www.palast.berlin/gastspiele/                                    | Theater      | WordPress; one row per ticket button; no revue                          |
 | Galiläakirche                    | https://galilaea-kirche.de/programm/                                     | Other        | Very Simple Event List + event pages; prices as prose                   |
 | gART.n                           | https://www.gartn.xyz/                                                   | Techno Club  | Carrd one-pager; year from weekday; no prices                           |
@@ -247,7 +248,7 @@ schema change.
 | Zosch                            | https://www.zosch-berlin.de/                                             | Bar          | Laravel start page; year from the body id                               |
 | Zur Klappe                       | https://zurklappe.org/events                                             | Techno Club  | Next.js flight payload; no genre or prices                              |
 
-206 importer classes cover 206 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
+207 importer classes cover 207 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
 `EventSource` entries, the sources against the rows above. The two numbers are equal by chance. Kantine am Berghain is the
 only source without a class of its own. It shares the Berghain importer, and its rows have their own `sourceId` prefix,
 `kantine_am_berghain:`. Ballhaus Berlin is the opposite case. Its class exists, but it has no source, because its
@@ -363,6 +364,7 @@ the upsert stores none.
 | Fitzroy                          | No              | —                                                    | —                  |                                                                                                                                    |
 | Frachtkante                      | No              | —                                                    | —                  |                                                                                                                                    |
 | Frannz Club                      | No              | —                                                    | —                  |                                                                                                                                    |
+| freiLand Potsdam                 | Yes             | `/en/` path                                          | Not translated     | https://www.freiland-potsdam.de/en/events                                                                                          |
 | Friedrichstadt-Palast            | No              | —                                                    | —                  |                                                                                                                                    |
 | Galiläakirche                    | No              | TranslatePress `/en/` path, machine translation only | —                  |                                                                                                                                    |
 | gART.n                           | No              | —                                                    | —                  |                                                                                                                                    |
@@ -546,7 +548,6 @@ least as heavily as an RA count when the next batch is prioritised.
 | Stadthalle Falkensee        | https://stadthalle-falkensee.de/veranstaltungen/                        | Concert Hall | Medium   | Falkensee; TYPO3 page; touring shows; `Verschoben auf` rows        |
 | Kulturhaus Babelsberg       | https://kulturhausbabelsberg.de/de/veranstaltungen/                     | Other        | Low      | Potsdam; Contao, 2 pages; jazz series, improv, puppet shows        |
 | Theaterschiff Potsdam       | https://www.theaterschiff-potsdam.de/spielplan-tickets/                 | Theater      | Low      | Potsdam; WordPress, 3 pages; no year; some rows at a church        |
-| freiLand (Spartacus)        | https://www.freiland-potsdam.de/de/events                               | Club         | Low      | Potsdam; ICS feed; keep Spartacus and hausZwei; mostly workshops   |
 | Pirschheide Eventlocation   | https://www.pirschheide.com/pages/events                                | Club         | Low      | Potsdam; Shopify, events are products; 8 parties                   |
 | Orangerie Oranienburg       | https://www.oranienburg-erleben.de/orangerie/                           | Other        | Low      | Oranienburg; WordPress HTML list; 10 events; classical out         |
 | Stadtklubhaus Hennigsdorf   | https://www.hennigsdorf.de/Stadtleben/Veranstaltungen/                  | Other        | Low      | Hennigsdorf; city calendar by venue, latin-1; about 10 events      |
