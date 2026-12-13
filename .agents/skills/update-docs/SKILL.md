@@ -84,7 +84,7 @@ Where a script already checks a pair, run the script. A check that exists and wa
    qualifier or number moved.
 5. **Verify.** `scripts/format-markdown.sh check`, `scripts/ste-lint.sh check`, and `scripts/rules-parity.sh` plus `scripts/skill-parity.sh` when the change
    touches the rules or skills lists. A `.md`-only change does not need the backend gate.
-6. **Ship** with [`/open-pr`](../open-pr/SKILL.md).
+6. **Ship** by [`.agents/skills/open-pr/SKILL.md`](../open-pr/SKILL.md), read and followed.
 
 ## Running unattended
 

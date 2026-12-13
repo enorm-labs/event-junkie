@@ -7,8 +7,8 @@ argument-hint: "[<url> [\"<note>\"]…]"
 # Fix Events
 
 Take events the operator reports from the public site, find why each one is wrong, and fix the cause in the parser. The input is one or more event URLs,
-each with an optional note on what looks wrong, or with no argument the "Report a problem" queue (#4399). The output is one verdict per URL and, when a parser changes, one pull request through
-[`/open-pr`](../open-pr/SKILL.md). [`/worklist`](../worklist/SKILL.md) works from what the importer flagged; this command works from what a person saw.
+each with an optional note on what looks wrong, or with no argument the "Report a problem" queue (#4399). The output is one verdict per URL and, when a parser changes, one pull request by
+[`.agents/skills/open-pr/SKILL.md`](../open-pr/SKILL.md), read and followed. [`/worklist`](../worklist/SKILL.md) works from what the importer flagged; this command works from what a person saw.
 
 ## Important
 
@@ -216,7 +216,7 @@ R2. resolve 11731 Berlin Grindfest 2026 (orwohaus) · fixed · after 1
 
 Then stop, and offer the PR.
 
-When the operator says so, run [`/open-pr`](../open-pr/SKILL.md). The PR body names each event by id with its cause and fix, and its `## After deploy`
+When the operator says so, open the pull request by [`.agents/skills/open-pr/SKILL.md`](../open-pr/SKILL.md), read and followed. The PR body names each event by id with its cause and fix, and its `## After deploy`
 section holds one step that force-imports every source the PR changed:
 
 ```text

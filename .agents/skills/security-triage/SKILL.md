@@ -264,7 +264,7 @@ not fixed here. Duplicate check first; a cross-cutting CVE is filed once.
 
 ## Step 6 — Verify and ship
 
-The relevant subset of [`/verify`](../verify/SKILL.md), then [`/open-pr`](../open-pr/SKILL.md). Dismissals take effect immediately and are not part of the PR —
+The relevant subset of [`/verify`](../verify/SKILL.md), then open the pull request by [`.agents/skills/open-pr/SKILL.md`](../open-pr/SKILL.md), read and followed. Dismissals take effect immediately and are not part of the PR —
 say so.
 
 ## Output

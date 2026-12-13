@@ -92,7 +92,7 @@ A `note` starts with `<date> scan:` and says what decided the row. Then parse th
 
 ## Step 5 — The pull request
 
-Under [`/open-pr`](../open-pr/SKILL.md), `fix(promoters): …`. List the high rows in a table in the body, with the medium ones below it. Write `## After deploy`
+Open the pull request by [`.agents/skills/open-pr/SKILL.md`](../open-pr/SKILL.md), read and followed: `fix(promoters): …`. List the high rows in a table in the body, with the medium ones below it. Write `## After deploy`
 as [#4727](https://github.com/enorm-labs/event-junkie/pull/4727) did: a dry run and `--apply` on each environment, and `--force` only when a row replaces
 or clears a stored link.
 

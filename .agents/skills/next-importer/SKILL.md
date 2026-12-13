@@ -17,7 +17,7 @@ fresh context every time.
 ## Important
 
 - Run git commands with the pager disabled (`git --no-pager …`) — see AGENTS.md.
-- This skill commits and pushes via [`/open-pr`](../open-pr/SKILL.md), which carries the user's explicit permission for that. Nothing here merges a PR — review
+- This skill commits and pushes by [`.agents/skills/open-pr/SKILL.md`](../open-pr/SKILL.md), read and followed, which carries the user's explicit permission for that. Nothing here merges a PR — review
   stays with the user.
 - **Stop after one venue.** Do not start the next one in the same run, even if everything went smoothly.
 - **Never ship an importer you haven't seen produce correct data.** If the gate in step 5 doesn't pass, open no PR and stop the loop — a red or hallucinated
@@ -98,7 +98,7 @@ In `docs/EVENT_DATA_SOURCES.md`:
 
 ### 7. Ship, or stop
 
-**PASS** → run [`/open-pr`](../open-pr/SKILL.md). Conventional Commits scope `importer` or `scraper`; the `## Checks` section must state the smoke-test numbers (event
+**PASS** → open the pull request by [`.agents/skills/open-pr/SKILL.md`](../open-pr/SKILL.md), read and followed. Conventional Commits scope `importer` or `scraper`; the `## Checks` section must state the smoke-test numbers (event
 count, date range, what you compared against the live site). Then report the PR URL and stop.
 
 **Blocked** (site unscrapable) → move the row to **⛔ Blocked / deferred** with the reason and what it would need (e.g. "Headless browser"), update the counts,

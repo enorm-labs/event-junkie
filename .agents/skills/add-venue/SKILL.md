@@ -112,7 +112,7 @@ A borderline case is a question for the operator, not a call to make.
    `scripts/dev-env.sh psql "SELECT slug, programme_url, instagram_url, latitude FROM events.venue WHERE slug = '<slug>'"`. `GET /api/venues/<slug>`
    and its `"imported"` field are the BFF's, and the admin venue list has no search. Tear the database down afterwards.
 
-9. **Open the pull request** with [`/open-pr`](../open-pr/SKILL.md). `Part of #2766` until the last batch, then `Closes #2766`. Its `## After deploy` carries:
+9. **Open the pull request** by [`.agents/skills/open-pr/SKILL.md`](../open-pr/SKILL.md), read and followed. `Part of #2766` until the last batch, then `Closes #2766`. Its `## After deploy` carries:
 
     ```markdown
     - [ ] both: run `scripts/seed-sources.py --env <env> --apply --yes` and check the new venues answer `"imported": false`
