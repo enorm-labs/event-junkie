@@ -150,8 +150,9 @@ class MbiaOverviewPageScraper {
         val ORIGIN = Regex("""\s+from\s+\p{Lu}\p{L}+$""")
         val LIVE_SUFFIX = Regex("""\s+live$""", RegexOption.IGNORE_CASE)
 
-        /** A placeholder or a note on the floor, not an act. */
-        val NOT_AN_ACT = Regex("""tba|tbc|all night long.*|contest winner|.*\bb(?:irth)?-?day bash\b.*""", RegexOption.IGNORE_CASE)
+        /** A placeholder, a note on the floor or a floor's heading (`Psy Floor`), not an act. */
+        val NOT_AN_ACT =
+            Regex("""tba|tbc|all night long.*|contest winner|.*\bb(?:irth)?-?day bash\b.*|.*\bfloor""", RegexOption.IGNORE_CASE)
     }
 }
 

@@ -130,6 +130,20 @@ class MbiaOverviewPageScraperTest {
         night.artists.take(2).map { it.name } shouldContainExactly listOf("NYXEA", "SON!CA")
     }
 
+    // `Nebula x Inception` (2026-12-26) billed both floors' headings (#6441).
+    @Test
+    fun `drops a floor heading above the acts and keeps the fixed floor names`() {
+        val html =
+            fixtureDocument("mbia/mbia-veranstaltungen.html", baseUrl)
+                .outerHtml()
+                .replace(">Vansessy<", ">🌀 <strong>PSY FLOOR</strong></p><p>Vansessy<")
+                .replace(">Alica Røugh<", ">⚡ <strong>Techno &amp; Bounce Floor</strong></p><p>Alica Røugh<")
+
+        val night = scraper.scrape(Jsoup.parse(html, baseUrl), baseUrl).single { it.title == "Nyctophilia Halloween SPCL" }
+
+        night.artists shouldContainExactly events.getValue("Nyctophilia Halloween SPCL").artists
+    }
+
     @Test
     fun `reads a trailing LIVE as a live set`() {
         val acts = events.getValue("9Y TEKKNOLOGIE").artists
