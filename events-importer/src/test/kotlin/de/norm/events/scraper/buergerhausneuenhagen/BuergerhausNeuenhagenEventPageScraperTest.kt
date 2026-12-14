@@ -14,6 +14,7 @@ import org.jsoup.Jsoup
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
+import org.junit.jupiter.params.provider.ValueSource
 import java.time.LocalDate
 
 /** Unit tests for [BuergerhausNeuenhagenEventPageScraper], against saved event pages. */
@@ -154,13 +155,82 @@ class BuergerhausNeuenhagenEventPageScraperTest {
             .map { it.name } shouldBe listOf("The Cashbags")
     }
 
-    @Test
-    fun `a production named for a genre and a word more keeps its act`() {
+    @ParameterizedTest(name = "{0} bills nobody")
+    @ValueSource(
+        strings = [
+            "Magic Gregorian Night",
+            "The Whitney Houston Story",
+            "Viva Frida – Eine musikalische Hommage",
+            "SCHLAGER TOTAL - Die große deutsche Hitparade",
+            "Nuvole Bianche - The Einaudi Experience - Original Tribute from Italy"
+        ]
+    )
+    fun `a touring production bills no act (#6527)`(title: String) {
         scraper
-            .enrich(row("SCHLAGER TOTAL - Die große deutsche Hitparade"), Jsoup.parse("<div id=single-view-1></div>", BASE))
+            .enrich(row(title), Jsoup.parse("<div id=single-view-1></div>", BASE))
             .shouldNotBeNull()
             .artists
-            .map { it.name } shouldBe listOf("SCHLAGER TOTAL")
+            .shouldBeEmpty()
+    }
+
+    @ParameterizedTest(name = "{0} bills {2}")
+    @CsvSource(
+        delimiter = '|',
+        value = [
+            "Die Cowboys - DER WILDE, WILDE WESTEN|CONCERT|Die Cowboys",
+            "Kings of Floyd|CONCERT|Kings of Floyd",
+            "Golden Ace – Die Magier|SHOW|Golden Ace"
+        ]
+    )
+    fun `an act before a dash keeps its billing (#6527)`(
+        title: String,
+        type: EventType,
+        act: String
+    ) {
+        scraper
+            .enrich(row(title, type), Jsoup.parse("<div id=single-view-1></div>", BASE))
+            .shouldNotBeNull()
+            .artists
+            .map { it.name } shouldBe listOf(act)
+    }
+
+    @Test
+    fun `a production whose text names its ensemble bills the ensemble (#6527)`() {
+        val page =
+            Jsoup.parse(
+                """<div id=single-view-1><div id=modern-view-image></div><div>Weihnachten wird es wieder.
+                |Ein Familienmusical von MONIKA EHRHARDT und REINHARD LAKOMY mit dem REINHARD LAKOMY-Ensemble</div></div>
+                """.trimMargin(),
+                BASE
+            )
+
+        scraper
+            .enrich(row("Der Traumzauberbaum - Herr Kellerstaub rettet Weihnachten", EventType.SHOW), page)
+            .shouldNotBeNull()
+            .artists
+            .map { it.name to it.role } shouldBe listOf("Reinhard Lakomy-Ensemble" to ArtistRole.HEADLINER)
+    }
+
+    @Test
+    fun `a children's concert played by puppets bills no act (#6527)`() {
+        read("pittiplatsch", "Pittiplatsch im Zauberwald").artists.shouldBeEmpty()
+    }
+
+    @Test
+    fun `a ventriloquist's show for adults keeps its act`() {
+        val page =
+            Jsoup.parse(
+                """<div id=single-view-1><div id=modern-view-image></div><div>Wenn Bauchredner Roy Reinker die Bühne betritt, geraten nicht
+                |nur seine Puppen außer Kontrolle. Ein rasender Mix aus Comedy, Puppenspiel und Technik.</div></div>
+                """.trimMargin(),
+                BASE
+            )
+
+        scraper
+            .enrich(row("Roy Reinker - Irre Zeiten - Wenn Puppen am Zeiger drehen"), page)
+            .shouldNotBeNull()
+            .artists
+            .map { it.name } shouldBe listOf("Roy Reinker")
     }
 
     @Test
