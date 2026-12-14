@@ -21,7 +21,7 @@
     "generate:api": "npx -y openapi-typescript@7.13.0 http://localhost:8081/v3/api-docs -o src/api/schema.d.ts"
   },
   "dependencies": {
-    "@lucide/vue": "1.89.0",
+    "@lucide/vue": "1.90.0",
     "@tanstack/vue-table": "9.3.1",
     "@vueuse/core": "15.1.0",
     "class-variance-authority": "0.7.1",
@@ -30,13 +30,13 @@
     "tailwind-merge": "3.7.3",
     "tailwindcss": "4.3.5",
     "vue": "3.5.47",
-    "vue-router": "5.6.1"
+    "vue-router": "5.7.1"
   },
   "devDependencies": {
     "@tailwindcss/vite": "4.3.5",
     "@tsconfig/node26": "26.0.2",
     "@types/jsdom": "30.0.0",
-    "@types/node": "26.6.11",
+    "@types/node": "26.6.12",
     "@vitejs/plugin-vue": "6.1.1",
     "@vitest/eslint-plugin": "1.6.28",
     "@vue/eslint-config-typescript": "14.9.0",
@@ -48,8 +48,8 @@
     "eslint-plugin-vue": "10.13.0",
     "eslint-plugin-vuejs-accessibility": "2.6.3",
     "jiti": "2.7.0",
-    "jsdom": "31.0.1",
-    "knip": "6.54.0",
+    "jsdom": "31.2.0",
+    "knip": "6.55.0",
     "npm-run-all2": "9.1.0",
     "oxfmt": "0.82.0",
     "oxlint": "1.97.0",
