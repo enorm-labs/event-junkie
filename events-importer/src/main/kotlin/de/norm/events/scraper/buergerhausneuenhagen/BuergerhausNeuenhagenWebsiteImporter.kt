@@ -39,5 +39,10 @@ val BUERGERHAUS_NEUENHAGEN_LIMITATIONS =
         AcceptedLimitation(LimitedAspect.EVENT_TYPE, "the site files no category, so the title types the night", verified = "2026-12-13"),
         AcceptedLimitation(LimitedAspect.PRICE, "the pages print no price field, only now and then a line in the text", verified = "2026-12-13"),
         AcceptedLimitation(LimitedAspect.DOORS_TIME, "the pages print a start and an end, never a doors time", verified = "2026-12-13"),
-        AcceptedLimitation(LimitedAspect.GENRE, "the site names no genre", verified = "2026-12-13")
+        AcceptedLimitation(LimitedAspect.GENRE, "the site names no genre", verified = "2026-12-13"),
+        AcceptedLimitation(
+            LimitedAspect.PROMOTERS,
+            "the house runs many nights itself: `Veranstalter Gemeinde Neuenhagen bei Berlin/Bürgerhaus`",
+            verified = "2026-12-14"
+        )
     )

@@ -80,6 +80,16 @@ val BIGFEELING_LIMITATIONS =
             listOf(
                 AcceptedLimitation(LimitedAspect.GENRE, "the categories name formats, not styles", verified = "2026-12-13"),
                 AcceptedLimitation(LimitedAspect.END_TIME, "the pages print a start and a doors time, never an end", verified = "2026-12-13"),
-                AcceptedLimitation(LimitedAspect.PRICE_BOX_OFFICE, "the pages print one price, the cheapest tier", verified = "2026-12-13")
+                AcceptedLimitation(LimitedAspect.PRICE_BOX_OFFICE, "the pages print one price, the cheapest tier", verified = "2026-12-13"),
+                AcceptedLimitation(
+                    LimitedAspect.PRICE,
+                    "a night sold by an outside shop prints no price, only a `Tickets & Infos (extern)` link",
+                    verified = "2026-12-14"
+                ),
+                AcceptedLimitation(
+                    LimitedAspect.PROMOTERS,
+                    "the pages name no organiser, but for a rare line in the text (`als Hauptveranstalter`)",
+                    verified = "2026-12-14"
+                )
             )
     )

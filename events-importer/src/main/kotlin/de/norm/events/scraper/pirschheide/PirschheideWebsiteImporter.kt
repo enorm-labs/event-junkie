@@ -82,5 +82,10 @@ val PIRSCHHEIDE_LIMITATIONS =
             LimitedAspect.DESCRIPTION,
             "a night sold by an outside shop has no text in the house's shop, only a redirect",
             verified = "2026-12-13"
+        ),
+        AcceptedLimitation(
+            LimitedAspect.PROMOTERS,
+            "the shop names the house as the vendor of every night: `Pirschheide Eventlocation`",
+            verified = "2026-12-14"
         )
     )
