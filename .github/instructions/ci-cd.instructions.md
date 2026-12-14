@@ -95,6 +95,10 @@ is the map and the traps.
   copies registry to registry, so both architectures survive, and the job fails when a copy's per-platform manifests differ from the source's. **Its
   `source` annotation names this repository**, because GHCR links a package through it, and the link makes a new copy public like the repository: CI and
   forks pull it anonymously (checked on the first run, #1859); MinIO's source (AGPL-3.0) is in `url` and the description.
+- `ghcr-prune.yml` (#6595) — deletes old snapshot versions from the five packages `release.yml` publishes, with `scripts/ghcr-prune.py`. Keeps every
+  release, the newest 100 snapshots and what a cluster resolves. **A snapshot goes with its untagged children and its `sha256-…` referrer tag**, and
+  an untagged version that a kept one references stays. **Daily, one API call every four seconds and at most 5,000 a run**, because the
+  `GITHUB_TOKEN` gets 1,000 an hour; a run that stops at its budget is green, and the next continues. A dispatch is a dry run by default.
 - `publish-map-assets.yml` (#357, ADR-037) — cuts Berlin out of a Protomaps daily build with `scripts/map-assets.sh build` and pushes the tiles, fonts and
   sprites as a `FROM scratch` image, both platforms, because a multi-platform `COPY --from` resolves its source per platform. **By hand**: Protomaps keeps a
   build for a week, so `events-frontend/Dockerfile` pins the image by digest, and the summary prints the line to paste. Its `source` index annotation links the package to this repository.

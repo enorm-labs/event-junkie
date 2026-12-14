@@ -1,0 +1,81 @@
+# Deletes old snapshot versions from the five GHCR packages release.yml publishes on every merge
+# (#6595). Keeps every release, the newest 100 snapshots and what each cluster resolves, with
+# everything those reference; scripts/ghcr-prune.py has the rule and why a snapshot goes with its
+# children and its referrer tag.
+#
+# **Daily, paced to the GITHUB_TOKEN's 1,000 API calls an hour per repository**: one call every
+# four seconds, at most 5,000 a run. The first backlog (about 80,000 versions, #6595) clears over
+# two to three weeks; a day's merges then take one run. A run that stops at its budget or at a
+# rate limit is a success: the next run continues from the oldest snapshot left.
+#
+# **A dispatch is a dry run unless `dry_run` is false**, and the schedule is live: `inputs` is empty
+# on a cron, so the dry-run flag is gated on `workflow_dispatch` (ci-cd.instructions.md).
+name: Prune old GHCR snapshots
+
+on:
+  # Late evening, so a six-hour run ends before the nightly scans read the tag lists (04:41).
+  schedule:
+    - cron: '7 22 * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: List what would be deleted, and delete nothing
+        type: boolean
+        default: true
+      max_snapshots:
+        description: Delete at most this many snapshots (0 for no limit)
+        type: string
+        default: '0'
+      packages:
+        description: Packages, space-separated (empty for all five)
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ghcr-prune
+  cancel-in-progress: false
+
+env:
+  HELM_VERSION: 4.3.3
+
+jobs:
+  prune:
+    name: Prune old snapshots
+    if: github.event_name != 'schedule' || github.repository == 'enorm-labs/event-junkie'
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    permissions:
+      contents: read
+      # Deleting a package version. The repository holds Admin on each package it published.
+      packages: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # deployed-versions.sh makes Flux's selection with Helm's own solver.
+      - name: Set up Helm
+        uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5.1.0
+        with:
+          version: ${{ env.HELM_VERSION }}
+
+      - name: Prune
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+          MAX_SNAPSHOTS: ${{ inputs.max_snapshots || '0' }}
+          PACKAGES: ${{ inputs.packages }}
+        run: |
+          set -euo pipefail
+          [[ "$MAX_SNAPSHOTS" =~ ^[0-9]+$ ]] || { echo "::error::max_snapshots must be a number"; exit 1; }
+          args=(--max-calls 5000 --pace 4 --max-snapshots "$MAX_SNAPSHOTS")
+          [[ "$DRY_RUN" == true ]] || args+=(--apply)
+          # Word splitting is the point: a space-separated list of package names, each checked by the script.
+          # shellcheck disable=SC2086
+          python3 scripts/ghcr-prune.py "${args[@]}" $PACKAGES | tee prune.log
+          { echo '```'; cat prune.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
