@@ -612,4 +612,16 @@ class PromoterNormalizerTest {
             canonicalPromoterName("FLIGHT MODE") shouldBe "Flight Mode"
         }
     }
+
+    // #6521: Bürgerhaus Neuenhagen credits the company behind Admiralspalast's "Why Not" by its trading name.
+    @Test
+    fun `folds Why Not's trading name onto Why Not`() {
+        assertSoftly {
+            canonicalPromoterName("Why Not - Events und Kommunikation UG") shouldBe "Why Not"
+            canonicalPromoterName("Why Not - Events und Kommunikation") shouldBe "Why Not"
+            canonicalPromoterName("WHY NOT - EVENTS UND KOMMUNIKATION UG") shouldBe "Why Not"
+            canonicalPromoterName("Why Not") shouldBe "Why Not"
+            SlugGenerator.slugify(canonicalPromoterName("Why Not - Events und Kommunikation UG")) shouldBe "why-not"
+        }
+    }
 }
