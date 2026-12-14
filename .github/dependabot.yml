@@ -178,6 +178,14 @@ updates:
       interval: "weekly"
     versioning-strategy: "increase"
 
+  # The pinned Skillland validator that `validate-docs.yml` runs against `.agents/skills`. Pre-1.0, and its
+  # scoring may move between minors, so a bump is a PR to read: a new rule can fail a skill nobody changed.
+  - package-ecosystem: "npm"
+    directory: "/tools/skillland"
+    schedule:
+      interval: "weekly"
+    versioning-strategy: "increase"
+
   # The Python packages `scripts/outline-text.sh` and `scripts/build-stickers.sh` run with, locked with their hashes
   # in `tools/branding/uv.lock`. Every other Python script is standard library only. **A bump redraws artwork**: merge
   # one only after `scripts/build-stickers.sh --out <dir>` matches `docs/branding/stickers/`, or after re-rendering it.

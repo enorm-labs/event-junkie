@@ -44,7 +44,7 @@ is the map and the traps.
   inline `# zizmor: ignore[…]`, each with a reason and a date. `unpinned-uses: hash-pin` since #443. It also runs
   `scripts/deployment-status-test.mjs`, the one run of the script in `deployment-status.yml` before a merge (#6024): a change to that script's rules
   changes the test's cases with it.
-- `validate-docs.yml` — `scripts/format-markdown.sh check` over every `.md`, plus `skill-parity.sh` and `rules-parity.sh`. Checks, never writes (a push-back
+- `validate-docs.yml` — `scripts/format-markdown.sh check` over every `.md`, plus `skill-parity.sh`, `rules-parity.sh` and the Skillland validator that `tools/skillland` pins, which fails only on a skill error. Checks, never writes (a push-back
   would need write access on fork PRs). Installs the frontend's lockfile for the **pinned** oxfmt; `package-lock.json` is in its filter because an oxfmt bump
   reformats every document.
 - `validate-notices.yml` — `scripts/notices-parity.sh check`. Its own workflow because regenerating needs a JDK and Node in one job. **Required, so no
