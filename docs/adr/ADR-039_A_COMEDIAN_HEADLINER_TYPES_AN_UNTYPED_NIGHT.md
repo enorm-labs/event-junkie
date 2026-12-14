@@ -7,6 +7,9 @@ comedian or a cabaret performer types the night `COMEDY`. A cue from the venue a
 
 **Implemented in [#2314](https://github.com/enorm-labs/event-junkie/issues/2314).** The operator made both decisions in that issue on 2026-10-03.
 
+**Amended by [ADR-063](ADR-063_AN_UNMATCHED_ACT_TAKES_ITS_COMEDIAN_FLAG_FROM_WIKIDATA_BY_NAME.md) (2026-12-14).** An act without an `EXACT` match that
+headlines a fallback night takes its flag from a Wikidata search by name.
+
 **Builds on [ADR-031](ADR-031_ARTIST_IDENTITY_HUB.md) and supersedes nothing.** ADR-031 put an `EXACT` MusicBrainz match before any enrichment. This
 decision reads one more fact through the same Wikidata link. ADR-031 did not decide whether an artist fact can change an event. This decision does.
 
