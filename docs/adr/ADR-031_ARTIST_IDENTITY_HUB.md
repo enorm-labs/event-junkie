@@ -6,6 +6,9 @@
 MusicBrainz id are stored. The name is never rewritten from it, except for its letter case on an `EXACT` row (#2317).
 Enrichment from the id is a second step, and it runs only for a row with an `EXACT` verdict.**
 
+**Amended by [ADR-063](ADR-063_AN_UNMATCHED_ACT_TAKES_ITS_COMEDIAN_FLAG_FROM_WIKIDATA_BY_NAME.md) (2026-12-14)** for one flag. An act without an
+`EXACT` match can take `comedian` from a Wikidata search by name. Nothing else is enriched without an `EXACT` match.
+
 **Steps B, C and C+ implemented.** Step B is [#1567](https://github.com/enorm-labs/event-junkie/issues/1567). Step C is
 [#1568](https://github.com/enorm-labs/event-junkie/issues/1568). Step C+ is
 [#1837](https://github.com/enorm-labs/event-junkie/issues/1837), decided in
