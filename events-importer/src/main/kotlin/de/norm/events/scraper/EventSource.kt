@@ -31,6 +31,9 @@ enum class EventSource {
     /** Alte Münze – a cultural quarter in Berlin's former state mint on the Spree, with exhibitions, festivals, performances and opera days. */
     ALTE_MUENZE,
 
+    /** Apostel-Paulus-Kirche – Franz Schwechten's 1894 parish church in Schöneberg, which hosts gospel tours, Candlelight nights and jazz. */
+    APOSTEL_PAULUS_KIRCHE,
+
     /** Arcanoa Berlin – a tiny Kreuzberg bar running since 1988: independent live acts at the weekend, open stages and jam sessions midweek. */
     ARCANOA,
 

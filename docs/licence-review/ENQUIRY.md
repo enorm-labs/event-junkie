@@ -174,6 +174,7 @@ That is why they are `PROHIBITED` rather than `UNCLEAR`.
 | Waldbühne                               | PROHIBITED   | UNCLEAR    | Imprint    | Its texts and images may not be used without permission. A person confirmed the texts only           |
 | Renaissance-Theater                     | PROHIBITED   | PROHIBITED | Imprint    | Its graphics, photos and contributions are for use outside the site only with its written permission |
 | Volksbühne Berlin and Volksbühne Prater | PROHIBITED   | PROHIBITED | Imprint    | Texts, graphics and images need prior consent to copy, distribute or store in databases              |
+| Apostel-Paulus-Kirche                   | PROHIBITED   | PROHIBITED | Imprint    | A further use of its texts and images is not possible, or only after consultation                    |
 | ZK/U                                    | UNCLEAR      | PROHIBITED | Press page | The visual material of the website is for press coverage about ZK/U only                             |
 
 **The two Volksbühne sources get one mail.** They share one site, one imprint and one operator. The
@@ -224,6 +225,11 @@ mail then says "Ihr Impressum verlangt Ihre vorherige Zustimmung, bevor Texte, G
 vervielfältigt, verbreitet oder in Datenbanken gespeichert werden." The English mail says "Your
 imprint requires your prior consent before texts, graphics and images are copied, distributed or
 stored in databases."
+
+**For the Apostel-Paulus-Kirche, change the same sentence.** Its imprint allows a further use only
+after consultation. The German mail then says "Ihr Impressum erlaubt eine weitere Verwendung Ihrer
+Texte und Bilder nur nach Rücksprache." The English mail says "Your imprint allows a further use of
+your texts and images only after consultation with you."
 
 **For Surprise Club, change two sentences.** Its imprint asks for no approval. It forbids the
 reproduction outright, and it does not name texts and images.

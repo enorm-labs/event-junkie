@@ -13,6 +13,7 @@ import de.norm.events.scraper.aeg.UBER_EATS_MUSIC_HALL_LIMITATIONS
 import de.norm.events.scraper.altekantine.ALTE_KANTINE_LIMITATIONS
 import de.norm.events.scraper.altemuenze.ALTE_MUENZE_LIMITATIONS
 import de.norm.events.scraper.amt.AMT_LIMITATIONS
+import de.norm.events.scraper.apostelpaulus.APOSTEL_PAULUS_KIRCHE_LIMITATIONS
 import de.norm.events.scraper.arcanoa.ARCANOA_LIMITATIONS
 import de.norm.events.scraper.artstalker.ART_STALKER_LIMITATIONS
 import de.norm.events.scraper.astra.ASTRA_LIMITATIONS
@@ -226,6 +227,7 @@ object AcceptedLimitations {
             ALTE_KANTINE_LIMITATIONS,
             ALTE_MUENZE_LIMITATIONS,
             AMT_LIMITATIONS,
+            APOSTEL_PAULUS_KIRCHE_LIMITATIONS,
             ARCANOA_LIMITATIONS,
             ART_STALKER_LIMITATIONS,
             ASTRA_LIMITATIONS,

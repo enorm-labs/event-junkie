@@ -218,6 +218,7 @@ venue as a tour operator. Each venue that mixes these into its programme has one
 | Waschhaus Potsdam     | `WaschhausApiScraper.inScope`                                              | The `Workshop` and `Markt` categories, a `Turnier`, and the `drum klub`: the audience plays the drums. The `JugendFEIER`: a coming-of-age ceremony is not a show |
 | fabrik Potsdam        | `isOutOfScope` (`FabrikPotsdamSpielplanScraper.kt`)                        | A title that opens `Swingtee` or `Tango Café`, practice sessions that teachers lead, or names `Cooking`; a room not named `fabrik…`                              |
 | Hans Otto Theater     | `HansOttoTheaterSpielplanScraper.isOutOfScope`                             | A stage line that is not one of the house's (`zu Gast im Brandenburger Theater`), or a title that names a `Führung`                                              |
+| Apostel-Paulus-Kirche | `isOutOfScope` (`ApostelPaulusKircheWidgetScraper.kt`)                     | A `Gottesdienst` category, or a title that names a service, a `Christmette`, an `Andacht` or a `Segen`: the weekly `Marktmusik mit Segen`                        |
 
 A market in a venue's feed stays out, a Christmas market too. Christmas markets get their own page, entered by hand
 (§3.7). The predicates above do not change for it.
@@ -268,6 +269,8 @@ Deutsches Symphonie-Orchester Berlin` is a circus gala, so it stays as a `SHOW` 
 A house that mixes classical nights into a varied programme drops them by title. Bürgerhaus Neuenhagen drops its
 `Kammerkonzerte Neuenhagen` series and the concerts of a `Staatsorchester`. The Stadthalle am Steintor drops a night
 whose page text bills a `Konzertorchester`, `Sinfonieorchester`, `Staatsorchester`, `Kammerorchester` or a `Philharmonie`.
+The Apostel-Paulus-Kirche drops a night that bills an orchestra, or whose title names a period or a canon composer
+(`Barock`, `Händel`, `Beethoven`). Its Candlelight nights stay in.
 
 **RBB Sendesaal is the live example.** Its scraping is solved. The ROC calendar is server-rendered and attributes each
 concert to a venue, so `.ConcertListItem-location` is the only filter needed. It sits in _Blocked_ on **scope, not on
