@@ -1,6 +1,6 @@
 ---
 name: scaffold-importer
-description: "A new venue importer end to end"
+description: "A new venue importer end to end: reconnaissance of the venue's site, enum value, parser and importer classes, saved fixtures, tests and seed file, per ADR-007. Use when asked to add an importer for a named venue and URL."
 ---
 
 # Scaffold a New Importer

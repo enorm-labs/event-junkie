@@ -1,6 +1,6 @@
 ---
 name: commit-message
-description: "A commit message from the staged changes"
+description: "A Conventional Commits message from the staged changes, with the type, scope and body this repository's release labelling expects. Use when the user asks for a commit message or is about to commit."
 ---
 
 # Commit Message Generator

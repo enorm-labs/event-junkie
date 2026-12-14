@@ -1,6 +1,6 @@
 ---
 name: squash-commit-message
-description: "A squash commit message for the current branch"
+description: "A single Conventional Commits message for squashing every commit on the current branch against origin/main, keeping any breaking-change marker. Use when a branch with several commits must land as one."
 ---
 
 # Squash Commit Message Generator

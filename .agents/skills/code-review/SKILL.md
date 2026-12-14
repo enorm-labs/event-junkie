@@ -1,6 +1,6 @@
 ---
 name: code-review
-description: "Review the current diff"
+description: "Review the current diff or pull request for correctness, missing tests, comment and document drift, and this repository's conventions; reports findings, changes nothing. Use when asked to review a PR, a branch or uncommitted changes."
 ---
 
 # Code Review

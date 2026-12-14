@@ -1,6 +1,6 @@
 ---
 name: next-issue
-description: "What to work on next, and why"
+description: "What to work on next, and why: one recommended open issue with two or three runners-up, weighed by unblocking value, milestone and priority; reads only, assigns nothing. Use when the user asks what to pick up next."
 ---
 
 # Next Issue

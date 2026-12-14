@@ -1,6 +1,6 @@
 ---
 name: milestone-plan
-description: "A milestone from a list of open issues to an ordered plan"
+description: "A milestone from a list of open issues to an ordered plan: correct stale issues, decide what belongs, and sequence the rest in a temp/ file; proposes board changes before applying them. Use when asked to plan or order a milestone."
 ---
 
 # Milestone Plan
