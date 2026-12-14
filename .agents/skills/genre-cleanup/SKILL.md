@@ -92,13 +92,13 @@ One pull request for the batch:
 2. **The tests.** A `GenreNormalizerTest` case with the stored raw text as input, and beside it a real genre the rule must keep.
    `GenreFamiliesTest` asserts that every canonical name a synonym produces has a family; a new `FAMILY` row gets its own case there.
    `GenreNormalizerPropertyTest` must stay green.
-3. **The migration.** One file, the next free number from `origin/main` (`git ls-files events-importer/src/main/resources/db/migration | sort -V | tail -1`
+3. **The migration.** One file, the next free number from `origin/main` (`git ls-tree --name-only origin/main events-importer/src/main/resources/db/migration/ | sort -V | tail -1`
    after `git fetch`). `DROP` rows are a `DELETE FROM genre_tag WHERE slug IN (…)`, as V141. `FOLD` rows are a temporary fold table, a rename when no
    survivor exists, an `INSERT … ON CONFLICT DO NOTHING` of the links and a delete, as V242. A `FOLD` that also rewrites the stored `genre` text
    follows V233. Copy the header comment the other data fixes carry. A migration that does more than delete ships with a migration test:
    it plants rows on a database migrated to the version before. The test goes once production has run it;
    `git log --all -- '**/FoldDecadeAndSwingGenreTagsMigrationTest.kt'` finds V242's.
-4. **The gate.** `./gradlew ktlintFormat`, then `./gradlew clean build detektMain detektTest`, then open the pull request by [`.agents/skills/open-pr/SKILL.md`](../open-pr/SKILL.md), read and followed. The normalizer
+4. **The gate.** `./gradlew ktlintFormat`, then `./gradlew clean build detektMain detektTest -PwarningsAsErrors`, then open the pull request by [`.agents/skills/open-pr/SKILL.md`](../open-pr/SKILL.md), read and followed. The normalizer
    half reaches new rows at the next import after the release. The migration half reaches the stored rows at the deploy.
 
 A row that needs a product decision becomes a ⚖️ Decision draft instead. Never file it unasked.

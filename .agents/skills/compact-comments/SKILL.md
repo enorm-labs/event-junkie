@@ -47,10 +47,9 @@ drop the run claims, and a comment-only change that turns a test red went furthe
 report once the checks finish"_ is the whole deliverable, and the job still reports success. Finish the work, then write the Output section as your last
 message.
 
-**Every count in the report carries the command that produced it, and a zero needs its evidence like every other number.** A run that proved each of its
-zeros and left its one non-zero count unproved reported three candidates where the tree held fifty-seven; two runs minutes apart once disagreed about whether
-a pattern existed, both confident, one wrong. A number without a command behind it is a guess, and a guess in a section headed _"reported for a human"_ is
-the one a human acts on.
+**Every count in the report carries the command that produced it, zeros and non-zeros alike** — a `git grep -c`, a script's summary line,
+a test name — so a reviewer or the next run can re-run it and get the same number. A number not produced by a command is a guess, and a
+human acts on the guesses in a section headed _reported for a human_.
 
 ## Usage
 
@@ -71,7 +70,7 @@ scripts/comment-lint.sh report                 # every rule violation, by type
 ./gradlew detekt --console=plain -q            # LongComment / CommentDensity / CommentSmell
 ```
 
-Default to the current diff (`git --no-pager diff --stat main...HEAD`). With `--worst N`, rank by comment lines × ratio rather than by ratio alone: a 90% file
+Default to the current diff (`git --no-pager diff --stat origin/main...HEAD`). With `--worst N`, rank by comment lines × ratio rather than by ratio alone: a 90% file
 with 20 comment lines is a declaration with its rationale attached, and there is nothing to win there.
 
 **`--worst N` and `--all` find different things**: ranking by lines × ratio selects the files that are dense _deliberately_, where the least is removable;

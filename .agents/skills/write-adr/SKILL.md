@@ -13,7 +13,7 @@ all, and what the number is.
 
 - **An ADR records a decision, it does not make one.** If the choice is still open, the artefact is a `needs-decision` issue, not a document in `docs/adr/`.
   Writing the ADR first turns an argument into an accepted-looking record, which is the one failure this format cannot survive.
-- **This is deliberately not an agentic workflow, and that is the point.** Every other judgement-heavy prompt here has one; this one must not. An agent can
+- **This is deliberately not an agentic workflow.** An agent can
   draft the Context and the Comparison from evidence it gathered, but the Decision line is a human's, and a scheduled job that writes Decision lines is a
   scheduled job that invents them.
 - **The number is claimed by writing the file, never by planning one.** A document saying _"needs ADR-0NN"_ is a reservation the numbering scheme does not
@@ -95,7 +95,7 @@ A Consequences section listing only benefits is a sales document. Name the new o
 
 ## Step 4 — Register it
 
-- **No row in `AGENTS.md` by default.** Its Key Files table lists a file only when it carries a rule or a trap, and names ADR-032 alone. Add a
+- **No row in `AGENTS.md` by default.** Its Key Files table lists a file only when it carries a rule or a trap, and its prose names ADR-032 as the one ADR to know unprompted. Add a
   row only when the new ADR is one an agent must know unprompted.
 - **Close or update the `needs-decision` issue**, and say the ADR is where the answer now lives.
 - **Any document that referred to the decision by title** now refers to it by number. Grep for the title before you finish.

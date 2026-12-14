@@ -20,7 +20,7 @@ or that a future reader would otherwise "fix" back.
 - **Latest stable API versions** — `apps/v1`, `v1`, `networking.k8s.io/v1`. One exception, and it is not a stale pin: `traefik.io/v1alpha1` is what Traefik
   publishes for `Middleware`; there is no v1. Alpha APIs carry no deprecation guarantee, so if Traefik moves it, the redirect middleware is the single object
   affected — and it is already gated on `ingress.redirectHosts` being non-empty.
-- **No redundant defaults.** `protocol: TCP` was stated on all ten ports and is the API default; it is gone. Do not put it back.
+- **No redundant defaults.** Container and Service ports state no `protocol: TCP`; it is the API default. The NetworkPolicy ports keep theirs.
 - **`kubernetes.io/description` on every object a human might have to reason about.** This one is worth understanding rather than copying: the Go-template
   comments in `templates/` are extensive and **all of them vanish at render time**. An operator running `kubectl describe` on a live Deployment at 23:00 sees
   none of it. The annotation persists into the API, which is the only place that reader is looking.

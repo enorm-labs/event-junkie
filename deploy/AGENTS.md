@@ -1,7 +1,7 @@
 # AGENTS.md — `deploy/`
 
-The Helm chart for the Hetzner platform and the Flux resources that deploy it. The nearest `AGENTS.md` wins, so this file overrides the repository root's for
-anything under `deploy/`. [`charts/event-junkie/README.md`](charts/event-junkie/README.md) is written for a human deciding how to install the chart; this one
+The Helm chart for the Hetzner platform and the Flux resources that deploy it. Where this file and the root `AGENTS.md` disagree about a
+file under `deploy/`, this file wins; every other root rule still applies. [`charts/event-junkie/README.md`](charts/event-junkie/README.md) is written for a human deciding how to install the chart; this one
 is for an agent about to change it. `infra/AGENTS.md` is the sibling, and its hazards are the opposite of these.
 
 ## The one rule that matters

@@ -52,7 +52,7 @@ The two should move together. Neither is a floor or a ceiling for the other.
 
 ## Step 2 — Is a crawler posing as people?
 
-Read `night_sessions`: 00:00 to 04:00 UTC is 02:00 to 06:00 in Berlin. Before 2026-10-16 it ran at about 10 to 40 a night. Run Step 2 when one of these
+Read `night_sessions`: 00:00 to 04:00 UTC is 01:00 to 05:00 in Berlin in winter and 02:00 to 06:00 in summer. A normal night runs at about 10 to 40. Run Step 2 when one of these
 holds:
 
 - `night_sessions` is above about 60 on two nights in a row.

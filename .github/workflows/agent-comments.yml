@@ -4,8 +4,8 @@
 # **The dangerous workload, and the model choice is part of the answer.** Comments here carry
 # reasoning, and every one reads as removable to something optimising for brevity: `--unattended`
 # limits the run to DELETE, RENAME and EXTRACT; RELOCATE and KEEP are reported, never applied. **The
-# default model is Opus 4.8**, measurably less verbose at comment work than Opus 5; the input exists
-# so the two can be compared on one prompt. **No `github_token:`** (agent-security.yml).
+# default model is Opus 5.5**; the input keeps Opus 5 and 4.8 so the models can be compared on one
+# prompt. **No `github_token:`** (agent-security.yml).
 # **`display_report: true`, never `show_full_output`.** **The `inputs` context is empty on a
 # schedule**, so every input carries a fallback or a scheduled run goes live by accident.
 name: Agent — Compact Comments
@@ -22,11 +22,11 @@ on:
       model:
         description: Model to run the sweep with
         type: choice
-        default: claude-opus-4-8
+        default: claude-opus-5-5
         options:
-          - claude-opus-4-8
-          - claude-opus-4-6
+          - claude-opus-5-5
           - claude-opus-5
+          - claude-opus-4-8
       dry_run:
         description: Report only — read, reason, and open no pull request
         type: boolean
@@ -81,7 +81,7 @@ jobs:
           display_report: true
           prompt: /compact-comments ${{ inputs.scope || '--all' }} --unattended${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && ' --dry-run' || '' }}
           claude_args: |
-            --model ${{ inputs.model || 'claude-opus-4-8' }}
+            --model ${{ inputs.model || 'claude-opus-5-5' }}
             --max-turns 80
             --tools "Bash,Read,Glob,Grep,Edit,Write,TodoWrite"
             --allowedTools "Bash,Read,Glob,Grep,Edit,Write,TodoWrite"

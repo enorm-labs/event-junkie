@@ -145,22 +145,12 @@ section.
 **Your final message is the report, and there is no second turn.** The run ends the moment you stop calling tools, so a closing line like _"I'll compile the
 report once the checks finish"_ ends it with that sentence as the whole deliverable — and the job still reports success. There is nobody to hand off to and
 nothing to wait for: no reviewer reads the transcript, no follow-up prompt arrives, and any work you plan but do not do in this turn is simply lost. Finish the
-work, then write the Output section below as your last message. It has happened four
-times, each on a run that handed work to helper agents and ended its turn waiting for them. The workflow leaves out the subagent tool, so do the work
-yourself, one part after another (#2102).
+work, then write the Output section below as your last message. The workflow leaves out
+the subagent tool, so do the work yourself, one part after another (#2102).
 
-**Every count in the report carries the command that produced it.** A bucket line reading `DELETE 0` with nothing behind it is an assertion, and an assertion is
-exactly what cannot be checked after the fact. Show the command and its output — a `git grep -c`, a script's summary line, a test name — so a reviewer, or the
-next run, can re-run it and get the same number. This is the rule [`/codebase-audit`](../codebase-audit/SKILL.md) already applies: every claim backed by a
-concrete file, count or command output.
-
-**A zero needs its evidence, and so does every other number.** "Nothing to do here" is the finding nobody checks and the one that ends the run early. But the
-rule is not "prove the zeros" — a run that carried a command for each of its zeros and none for its one non-zero count reported three candidates where the tree
-held fifty-seven, and the count with no command behind it was the only one that was wrong. **A number you did not produce with a command is a guess, whatever
-its size**, and a guess in a section headed _"reported for a human"_ is the one a human acts on.
-
-Two runs of this prompt minutes apart once disagreed about whether a pattern still existed at all. Both reports were confident, well formatted, and one of them
-was wrong. The command output is the only part of a report that cannot be plausible and false at the same time.
+**Every count in the report carries the command that produced it, zeros and non-zeros alike** — a `git grep -c`, a script's summary line,
+a test name — so a reviewer or the next run can re-run it and get the same number. A number not produced by a command is a guess, and a
+human acts on the guesses in a section headed _reported for a human_.
 
 ## Output
 

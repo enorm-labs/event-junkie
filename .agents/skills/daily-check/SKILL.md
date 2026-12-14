@@ -106,8 +106,8 @@ an approval, a decision, a dispatch), **DRAFTED** (a new defect, with an issue d
 - **A still-red run**: `gh run view <id> --log-failed | tail -60`, and name the step that failed. A red agent workflow is usually its tool or its token, not
   the repository. A recovered run is one line.
 - **A failed `CodeQL - Code Quality` run** (event `dynamic`) whose `Analyze (java-kotlin)` job fails in `Autobuild` with `Could not find <artifact>` or
-  `Plugin … was not found`: KNOWN, #5318. Count it in that issue's window. On a pull request it blocks the merge and cannot be re-run: a no-change amend
-  and `git push --force-with-lease` start a new one. Reopen the question in #5318 when more than 1 in 10 of a week's runs fail.
+  `Plugin … was not found`: KNOWN, an accepted transient (see #5318). On a pull request it blocks the merge and cannot be re-run: a no-change amend
+  and `git push --force-with-lease` start a new one. Open a new issue when more than 1 in 10 of a week's runs fail.
 - **A stuck run or a disabled workflow**: ACT. Open the run and name what it waits on: a runner, an environment approval, a concurrency group.
   Cancel it only on the operator's word. A disabled workflow is enabled again with `gh workflow enable <path>`, also only on the operator's word.
 - **A missed schedule**: ACT. Name the workflow, its last scheduled run and `overdue_hours`, and check its `on.schedule` on `main`. A manual run is
@@ -115,8 +115,8 @@ an approval, a decision, a dispatch), **DRAFTED** (a new defect, with an issue d
 - **A new bot issue**: read it. A reminder names its own action. A publish failure is a BLOCKER.
 - **An unanswered report**: read the report comment. Check each finding against the open issues (`gh issue list --state all --search '<words>'`) and
   against what production runs now: a fix released since the report is KNOWN, naming the issue. **Re-measure every new finding before drafting it** —
-  the event, the count and the code path, from the production API and the tree. A report is a lead, not evidence: on 2026-10-06 three of eight findings
-  did not hold (a real dress rehearsal, the wrong event, 8 events that were 5). With more than three new findings, one subagent re-measures them and
+  the event, the count and the code path, from the production API and the tree. A report is a lead, not evidence: findings often do not hold
+  when re-measured. With more than three new findings, one subagent re-measures them and
   writes the bodies in the `/new-issue` form; read one of them in full before trusting the rest. A finding that does not hold is one line under
   "Not a defect", with what the page or the code showed. A report with `filed_since` issues has been worked, even without a reply comment: one line with
   the count.

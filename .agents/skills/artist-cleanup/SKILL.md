@@ -50,8 +50,7 @@ Then read what is already known, so a row is not fixed twice: `docs/data-quality
 `gh issue list --label importer --state open --limit 200`.
 
 **Reuse the earlier verdicts.** Read the newest earlier `<artist|promoter>-cleanup-<env>-*.tsv` by its dated name, from `temp/` or
-`temp/review-verdicts/`. Most rows come back unchanged: one run repeated 171
-of 218. A row whose name, flags and billing are unchanged keeps its `KEEP` and its reason. Judge only the rows that are new or changed. An earlier
+`temp/review-verdicts/`. Most rows come back unchanged. A row whose name, flags and billing are unchanged keeps its `KEEP` and its reason. Judge only the rows that are new or changed. An earlier
 `MERGE`, `DROP`, `RENAME` or `SPLIT` that is still listed did not land: it was not applied, or the operator refused it. Find out which before you
 propose it again.
 
@@ -74,7 +73,7 @@ Read the `.json`. For each row, set `decision` and a `reason` in the TSV:
   `ArtistNormalizerTest.kt` and the earlier merge migrations (`git log -S '<name>'`). The comment beside V225's entries says `DJ Rokit` and `DJ PayPaul`
   stay apart on purpose, and that merge was proposed again after the operator refused it. Name any earlier decision in the reason.
 - **A hand-made row that ends in an RA tag** (`Bambi (FR)`, `annna (2)`) is judged by the rule of [`/admin-review`](../admin-review/SKILL.md) Step 8,
-  `I…` `CREATE`, which hand entry follows since 2026-11-26. With no stored row under the bare name, it is a `RENAME` to the bare name. With one, compare
+  `I…` `CREATE`, which hand entry follows. With no stored row under the bare name, it is a `RENAME` to the bare name. With one, compare
   the billing: the same act is a `MERGE` onto it (V286 folded `Lobo (DE)` onto `Lobo`), another act a `KEEP` whose reason names the other row's id,
   because the tag keeps the two apart (#5679).
 - **An `unbilled-kept` row is a `DROP` or a `KEEP` only**, and its fix is the migration alone: no event bills it, so no parser makes it again. Say in the
@@ -102,7 +101,7 @@ Group the `DROP`, `RENAME` and `SPLIT` rows by source. For each source:
 A row that needs a product decision, or a fix larger than its source's other fixes, becomes a 🔍 Importer / data defect draft instead. Never file it unasked.
 
 Keep a pull request reviewable: one family of fixes, or up to about ten sources. Run `./gradlew ktlintFormat`, then
-`./gradlew clean build detektMain detektTest`, then open the pull request by
+`./gradlew clean build detektMain detektTest -PwarningsAsErrors`, then open the pull request by
 [`.agents/skills/open-pr/SKILL.md`](../open-pr/SKILL.md), read and followed. The parser half reaches the stored rows at the next import after the release, and the migration half at the deploy.
 
 ## Promoters

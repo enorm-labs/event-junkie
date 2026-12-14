@@ -79,7 +79,7 @@ and the privacy rules before it is shown.
 
 ## When the user picks ideas to file
 
-Follow [`/new-issue`](../new-issue/SKILL.md) for each one. These points come from the last batch:
+Follow [`/new-issue`](../new-issue/SKILL.md) for each one, and:
 
 - **Write every body first, then file.** A body that refers to another new idea uses a placeholder. Replace it with the number `gh issue create` printed.
   Check the replaced line on the filed issue.

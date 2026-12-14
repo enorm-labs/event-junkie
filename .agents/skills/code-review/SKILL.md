@@ -48,5 +48,5 @@ that installs and fails the second release.
 Per finding: **file and line**, **severity** — 🔴 blocker, 🟡 suggestion, 🟢 nit — **what and why**, and **a concrete fix**, not "fix this". Group by
 file, blockers first. If the code is good, say so; do not invent findings.
 
-**Post the review as a pull-request comment**: `gh pr comment <n> --body-file <file>`. Never `gh pr review --comment` — a review by the maintainer's own account
+**On a pull request, post the review as a comment**: `gh pr comment <n> --body-file <file>`. For a branch or uncommitted changes, print it. Never `gh pr review --comment` — a review by the maintainer's own account
 is the latest review the merge gate reads, and it has knocked an approval off a green PR. Write nothing under `docs/`; a review is not documentation.

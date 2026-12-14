@@ -52,7 +52,7 @@ The suggestion and draft pages cap at 100. Page on with `&page=1` while `totalEl
 with nothing open is one line in the report and needs no further step.
 
 **Every event list you read to find a duplicate must be paged.** `GET $API/events?date=<day>&size=100` caps at 100, and a Friday or Saturday holds 150
-or more. On 2026-10-23 a dedupe that read only page 0 created a second "Ma Baker" at Clärchens Ballhaus.
+or more.
 
 ## Step 2 — Worklist
 
@@ -136,7 +136,7 @@ Write `temp/admin-review-$TAG.md`, then `scripts/format-markdown.sh temp/admin-r
 3. **Drafts**: each parser defect found in Steps 3 and 4, in the house style of [`/new-issue`](../new-issue/SKILL.md), the heading ending `(unfiled)`.
 4. **Applied**: empty until Step 8 runs.
 
-Then show the operator the numbered verdicts page by page, at most 15 lines at a time, and stop. Apply nothing until the operator names numbers.
+Then show the operator the numbered verdicts one review page at a time, short enough to judge before the next, and stop. Apply nothing until the operator names numbers.
 
 ## Step 8 — Apply the named numbers
 

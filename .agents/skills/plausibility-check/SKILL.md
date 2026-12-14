@@ -382,7 +382,6 @@ window did not cover.>
 
 ## Notes
 
-- **#474** builds the same comparison inside the importer and is blocked on #473; what this produces over weeks is the measurement #474 asks for first.
 - **A finding that recurs every night is a scraper defect**, whatever the limitations table says — a venue that started publishing start times after its row
   was declared. The limitation re-check in Step 4 looks for that case on purpose, oldest row first.
 - **The sample is small on purpose**: twenty fetches across up to 180 hosts is a rounding error next to the importer's traffic; two hundred is the venues'

@@ -51,15 +51,15 @@ scripts/o2-query.sh <env> sweep --hours "$HOURS" > temp/log-check-<env>.json
 
 One JSON object per environment, with these keys:
 
-| Key            | What it holds                                                                                                  |
-| -------------- | -------------------------------------------------------------------------------------------------------------- |
-| `totals`       | Lines per component and severity. A component far above its usual volume is a signal of its own                |
-| `errors`       | `ERROR` lines grouped by component, logger, error type and message; digits in the message read `N`             |
-| `warnings`     | The same for `WARN`                                                                                            |
-| `unstructured` | Non-JSON lines (`severity = '0'`: nginx, Flux, helm tests, k6) that name a failure. Access lines only at 5xx   |
-| `http5xx`      | Answers with `httpstatus >= 500`                                                                               |
-| `k8s_warnings` | Kubernetes `Warning` events by reason and note; `n` counts occurrences, not re-sends                           |
-| `alerts`       | Every row in `alert_history`: each firing, with its rule and value. Since #877 each one is a mail to `alerts@` |
+| Key            | What it holds                                                                                                |
+| -------------- | ------------------------------------------------------------------------------------------------------------ |
+| `totals`       | Lines per component and severity. A component far above its usual volume is a signal of its own              |
+| `errors`       | `ERROR` lines grouped by component, logger, error type and message; digits in the message read `N`           |
+| `warnings`     | The same for `WARN`                                                                                          |
+| `unstructured` | Non-JSON lines (`severity = '0'`: nginx, Flux, helm tests, k6) that name a failure. Access lines only at 5xx |
+| `http5xx`      | Answers with `httpstatus >= 500`                                                                             |
+| `k8s_warnings` | Kubernetes `Warning` events by reason and note; `n` counts occurrences, not re-sends                         |
+| `alerts`       | Every row in `alert_history`: each firing, with its rule and value. Each one is a mail to `alerts@` (#877)   |
 
 Each log group carries `n`, `first`, `last`, the newest `version` it reached, and one `sample` line as written. For a group that needs more, read the whole
 record:
@@ -130,5 +130,6 @@ Then stop. Offer to file the drafts with `/new-issue`, and file none until the o
 
 - **A Flux rollout during an import makes a source read as FAILED.** "Import timed out (>30 minutes)" at the minute a new ReplicaSet appeared is the rollout,
   not the scraper.
-- **Scheduled GitHub workflows run 4.5 to 7 hours after their cron time.** A nightly job that has not run yet by midday UTC is not missing.
+- **Scheduled GitHub workflows start hours after their cron time**: 11 to 17 hours in December 2026, measured on `image-scan-scheduled.yml` and
+  `agent-docs.yml`. A nightly job is missing only when no run started in the 24 hours after its cron time.
 - **`--hours` over 72 slows the sweep**, and the groups start to mix builds. Use the `version` column to separate them.

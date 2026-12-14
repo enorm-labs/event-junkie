@@ -6,7 +6,7 @@ description: "Read-only: Dependency-Check findings, Dependabot alerts and `npm a
 # Security Report
 
 Pull the project's current dependency-vulnerability position into one prioritized report: the latest **OWASP Dependency-Check** findings and **GitHub's
-Dependabot alerts**, plus **`npm audit`** on the three npm lockfiles, reconciled against each other and against what we have already triaged. This is a **read-only investigation** — inspect and report, never
+Dependabot alerts**, plus **`npm audit`** on every npm lockfile, reconciled against each other and against what we have already triaged. This is a **read-only investigation** — inspect and report, never
 mutate. Propose fixes; do not apply them unless the user explicitly asks.
 
 **To act on what this finds, use [`/security-triage`](../security-triage/SKILL.md)** — the mutating counterpart, which fixes what is cheap, files what is not, and
@@ -144,9 +144,8 @@ They will disagree, and the disagreement is informative rather than a bug:
 Use the overlap as a confidence signal: **in both → highest confidence and real. Dependabot only → real, Dependency-Check's CPE simply missed it.
 Dependency-Check only → verify before believing it.**
 
-**Neither source is a superset of the other, so never report from just one.** This is not theoretical: in August 2026 a high-severity CVE in
-`com.ongres.scram` (a transitive of `r2dbc-postgresql`) appeared in Dependabot and was entirely absent from the Dependency-Check findings, while
-Dependency-Check independently flagged real CVEs that Dependabot did not raise. Reporting from either source alone would have missed something real.
+**Neither source is a superset of the other, so never report from just one.** Each has raised real CVEs the other did not, such as a high-severity
+one in `com.ongres.scram`, a transitive of `r2dbc-postgresql`, that only Dependabot reported.
 
 ## Step 4 — Triage each unique finding
 

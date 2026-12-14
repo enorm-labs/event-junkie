@@ -135,37 +135,25 @@ It is supposed to. #263 found two values bugs, a wrong prediction and a document
     nobody whose node can reach Docker Hub needs it. It installs no CA anywhere and must not grow into doing so — a shared script that injects a corporate
     trust root is a worse problem than the one it solves.
 
-    **The "six of eight images land" result this used to record was a bug in the preload, not a limit of it (#533).** The reading was that `coredns` and
-    `metrics-server` reached containerd's content store (`ctr -n k8s.io images ls` listed them) without becoming visible to the CRI (`crictl images` did not),
-    and that kubelet therefore kept pulling and failed on the same certificate. The observations were right and the conclusion was wrong: **the tarball never
-    contained those two images.** `docker save` had exited 0 having written their manifests and configs with no layer blobs at all — 12 KB each — so `ctr`
-    listed what it had been given and the CRI correctly refused to. Everything downstream followed from that, including the `k3d image import` retry, which
-    uses `docker save` too.
+    The preload fetches with [`crane`](https://github.com/google/go-containerregistry), not `docker save`, which can exit 0 having written an image's
+    manifest with no layer blobs (#533). It **reads the tarball back before trusting it**: every layer blob its own manifest names has to be in it, or the
+    run fails naming the images. Success ends with `8 images verified in …`; that word is the one to look for. `brew install crane` if it is missing.
 
-    The preload now fetches with [`crane`](https://github.com/google/go-containerregistry) rather than `docker save`, and **reads the tarball back before
-    trusting it** — every layer blob its own manifest names has to be in it, or the run fails naming the images. Success ends with `8 images verified in …`;
-    that word is the one to look for. `brew install crane` if it is missing, and the run will tell you.
+    If the preload verifies and pods _still_ sit in `ContainerCreating` with an x509 error, the node genuinely cannot pull (#526). On a network like that,
+    run off it, or accept that the k3d path is unavailable and verify against staging instead. Do not reach for `insecure_skip_verify` in a committed file.
 
-    **What that leaves.** If the preload verifies and pods _still_ sit in `ContainerCreating` with an x509 error, that is a node which genuinely cannot pull —
-    the failure this escape hatch is actually for, tracked in #526 — and not a preload that quietly did nothing. The two were indistinguishable before #533,
-    which is what made the first diagnosis so convincing. On a network like that the honest options are still to run off it, or to accept that the k3d path is
-    unavailable and verify against staging instead. Do not reach for `insecure_skip_verify` in a committed file.
-
-- **CoreDNS needs a nudge, and the script now gives it one in the right order (#541).** k3d writes `host.k3d.internal` into the CoreDNS ConfigMap **after
+- **CoreDNS needs a nudge, in the right order (#541).** k3d writes `host.k3d.internal` into the CoreDNS ConfigMap **after
   `k3d cluster create` returns** — measured at 7 to 11 seconds later. Until it lands, every pod resolving the database host gets
   `UnknownHostException: host.k3d.internal`, and the importer crash-loops; Flyway opens JDBC eagerly at startup, while the BFF's R2DBC pool connects lazily and
   never notices, so it reads as "the importer is flaky" rather than as a DNS problem. It self-heals, which is _worse_ than failing: the install still succeeds
   and the only evidence is a restart count nobody reads.
-  The script waits for the ConfigMap to actually carry the entry, **then** restarts CoreDNS onto it. The earlier version restarted first and waited for the
-  rollout, which proved the pod was Ready and nothing about what it had loaded — a restart cannot load a write that has not happened. Worth knowing if you read
-  the old comment anywhere: the entry lands in the `NodeHosts` key, not `Corefile`, and is watched by the _hosts_ plugin's own `reload 15s` over a volume mount,
+  The script waits for the ConfigMap to actually carry the entry, **then** restarts CoreDNS onto it: a restart cannot load a write that has not happened,
+  and a Ready pod says nothing about what it loaded. The entry lands in the `NodeHosts` key, not `Corefile`, and is watched by the _hosts_ plugin's own `reload 15s` over a volume mount,
   not by the Corefile `reload` plugin.
 - **The rehearsal uses its own database** (`event_junkie_k3d`), never the development one. Installing the chart runs Flyway; pointing that at `event_junkie`
-  would have the in-cluster importer fighting a local `bootRun` over one schema, and re-seeding means re-scraping ~180 sources.
+  would have the in-cluster importer fighting a local `bootRun` over one schema, and re-seeding means re-scraping every source.
 - **Port 8080 must be free on the host** — that is where Traefik is published, and it is also the BFF's local `bootRun` port. Stop `dev-env.sh` first.
-- **A green `up` now says more about the probes than it used to, and it is worth knowing why.** Until #438 the BFF reported Ready before the schema existed, so a
-  successful install proved nothing about readiness. Since #438 its readiness group includes the database and the `events` schema, which means `helm install
-  --wait` cannot return until the importer has migrated — a green `up` is now evidence that the ordering worked. The corollary is that `up` failing on a timeout
-  is a plausible _importer_ failure rather than a BFF one; check the importer's Flyway logs first.
+- **A green `up` is evidence that the migration ordering worked.** The BFF's readiness group includes the database and the `events` schema (#438), so
+  `helm install --wait` cannot return until the importer has migrated. When `up` fails on a timeout, suspect the importer first and read its Flyway logs.
 - **"Runs on k3d" is not "runs on Hetzner".** No TLS, no cert-manager, no DNS, no NetworkPolicies, no Flux, one node under no load, and a database on the same
   machine. Report it in those terms — `deploy/AGENTS.md` uses the phrase "installed and exercised locally" and means it.

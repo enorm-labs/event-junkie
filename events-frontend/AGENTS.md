@@ -1,7 +1,7 @@
 # AGENTS.md — `events-frontend/`
 
-The conventions every change to the Vue SPA is held to. The nearest `AGENTS.md` wins, so this file overrides the repository root's for anything under
-`events-frontend/`. The project is npm-managed, not a Gradle subproject, with its own workflow (`build-frontend.yml`: `npm ci`, lint, build, unit, e2e, on
+The conventions every change to the Vue SPA is held to. Where this file and the root `AGENTS.md` disagree about a file under
+`events-frontend/`, this file wins; every other root rule still applies. The project is npm-managed, not a Gradle subproject, with its own workflow (`build-frontend.yml`: `npm ci`, lint, build, unit, e2e, on
 Node 26).
 
 ## The short version

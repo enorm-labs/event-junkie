@@ -15,7 +15,8 @@ This is the standard "ship it" flow — the manual equivalent of
 - Always run git commands with the pager disabled (`git --no-pager …` or `GIT_PAGER=cat`) to avoid hanging on interactive output — see AGENTS.md.
 - This skill **is** the explicit user permission to commit and push (AGENTS.md otherwise forbids unsolicited commits/pushes). Don't invoke it on your own
   initiative.
-- Never commit directly to `main`. If the working changes are on `main`, always cut a new branch first.
+- Never commit directly to `main`. An agent's own work starts in a worktree from `origin/main`; a change on `main` in the main checkout gets a branch
+  only as step 3 says.
 - The `gh` CLI is installed and authenticated — use it to open the PR.
 
 ## Steps
@@ -36,7 +37,7 @@ This is the standard "ship it" flow — the manual equivalent of
     - **If the change is a _new_ one and you are still on the last one's branch, start a new worktree from `origin/main`.** `git checkout -b` from a feature branch stacks the
       new branch on the old one, so the PR carries the parent's commits too and its diff is wider than the change — a reviewer approves files you never meant
       to put in front of them. It is easy to miss precisely because the PR still says "into main" and merges cleanly. Recovery once the parent has merged is
-      `git rebase --onto origin/main <parent-head>`, then force-push. Happened on 2026-08-08: #249 carried #248's whole frontend i18n change.
+      `git rebase --onto origin/main <parent-head>`, then force-push.
 
 4. **Stage the changes.** Stage the files that belong in this PR (`git add …`; `git add -A` is fine when the whole tree is the change). Leave out anything you
    flagged in step 2 unless the user wants it in.
@@ -64,8 +65,7 @@ This is the standard "ship it" flow — the manual equivalent of
       **Rebase and merge** (squash and merge commits are both disabled), so a closing keyword in a commit message would work too — but the PR body is one line
       to fix when the number changes, whereas a commit means rewriting history, and it survives the amending a branch goes through during review. Use `Closes`
       rather than `Fixes`/`Resolves`, one line per issue.
-    - **Set the milestone to the issue's own** (`gh pr edit <pr> --milestone '…'`). Every closed PR in this repo carries a milestone — the 255 that predate the
-      tracker were backfilled into `Phase 0 — Foundation` — and a PR without one is the exception that makes the milestone view stop meaning anything.
+    - **Set the milestone to the issue's own** (`gh pr edit <pr> --milestone '…'`). Every closed PR in this repo carries a milestone, and a PR without one is the exception that makes the milestone view stop meaning anything.
     - **If a visitor can see the change, attach before and after screenshots.** Take them with `scripts/pr-screenshots.sh <path>...`: before is the base
       (`--base`, default `origin/main`), after is the branch. It builds both, serves each on a free port with production's API, and prints a before and
       after table. It starts no dev server, so it runs in any worktree. Put the table under the template's `## Screenshots` and pass each referenced
@@ -91,11 +91,9 @@ This is the standard "ship it" flow — the manual equivalent of
       that collides with today's rows becomes `both (dark day <slug>):`. Without that, every `/post-release` run before the date reports it again.
       `label-pr.yml` sets the `after-deploy` label from an unticked step, and fails a section with no step. The queue then lives on the pull request, so no
       session has to stay open waiting for the release.
-    - **Move the issue on the board**: `scripts/issue-board.sh status <n> 'In review'`. Merging the PR closes the issue, and the board follows — but that
-      last part is a **project setting, not a property of GitHub**, so it is worth knowing where it lives. The `Item closed` workflow (Project → ⋯ →
-      Workflows) is what sets `Status: Done`. It was silently off until 2026-08-18, and the failure mode is quiet in both directions: closed issues keep
-      sitting in `In review`, and nobody looks, because this instruction tells you to stop here. **If a card does not move after a merge, check that workflow
-      before assuming anything about the issue.**
+    - **Move the issue on the board**: `scripts/issue-board.sh status <n> 'In review'`. Merging the PR closes the issue, and the project's
+      `Item closed` workflow (Project → ⋯ → Workflows) sets `Status: Done` — a **project setting, not a property of GitHub**. **If a card does not move
+      after a merge, check that workflow before assuming anything about the issue.**
 
 8. **Watch the checks in the background.** Start the watcher right after `gh pr create`, as a background task (in Claude Code, `run_in_background`), and
    carry on; the notification brings you back when CI settles. Do not call the PR green, and do not hand it over as done, before that notification arrives.
@@ -126,9 +124,8 @@ This is the standard "ship it" flow — the manual equivalent of
 
 ## Notes
 
-- **Verify before shipping (optional but encouraged).** If the change touches code (not just Markdown), consider running [`/verify`](../verify/SKILL.md) — or at
-  least the relevant subset — before step 5, and record the outcome in the PR's `## Checks` section. If the user asked to skip verification, honour that but say the
-  PR is unverified.
+- **Verify before shipping.** For a change that touches code, run [`/verify`](../verify/SKILL.md) before step 5 and record the outcome in the PR's
+  `## Checks` section. If the user asked to skip it, say the PR is unverified.
 - **Multiple logical changes.** If the diff spans clearly unrelated concerns, say so and offer to split them across commits (or PRs) rather than bundling
   everything into one.
 - **Re-running on an existing PR branch.** If the branch already has an open PR, don't open a duplicate — **amend the existing commit**, push it with

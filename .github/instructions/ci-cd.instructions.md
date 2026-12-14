@@ -188,7 +188,7 @@ The six: `agent-security.yml` (`/security-triage`; nightly and on a red publish 
 `--failed-publish`; code scanning only), `agent-refactor.yml` (`/refactor`; fenced away from `SlugGenerator`, `GenreNormalizer`, `ArtistNameMapping` and its siblings,
 `MoneyExtensions`, where a change passes every test and still changes the rows — reported, never applied), `agent-comments.yml` (`/compact-comments`; DELETE,
 RENAME, EXTRACT only, RELOCATE and KEEP reported, venue KDoc off-limits, `--all` not `--worst N` because density ranking selects the files that are dense on
-purpose, twelve files per PR; default model `claude-opus-4-8`, a measured verbosity preference), `agent-docs.yml` (`/update-docs`; corrects facts, rewrites no
+purpose, twelve files per PR; the workflow sets the default model), `agent-docs.yml` (`/update-docs`; corrects facts, rewrites no
 argument, `docs/adr/` off-limits — a stale ADR gets a Status line, not a rewrite; installs the pinned oxfmt), `agent-plausibility.yml` (`/plausibility-check`;
 no `dry_run` because every run is one, no `issues: write` on the agent's job, ADR-007's politeness rules on a runner) and `agent-owasp.yml` (`/owasp-top-10`,
 #1422; weekly, diff-first). The last two mail their report by commenting on one issue per month through `.github/actions/report-to-issue`, from a separate
@@ -243,7 +243,7 @@ no `dry_run` because every run is one, no `issues: write` on the agent's job, AD
   on a fork; the invariant is "no PR _depends_ on a secret". **`pull_request_target` is safe only because the workflow checks out and runs nothing** —
   `label-pr.yml`, `milestone-dependabot.yml`, `merge-gate.yml` each open with that banner; one innocuous `actions/checkout` makes it arbitrary code execution
   with write scopes.
-- **`pull_request_target` runs only because a repository Actions event policy allows it** (#4772). From 2026-12-02 GitHub blocks the event on a public
+- **`pull_request_target` runs only because a repository Actions event policy allows it** (#4772). GitHub blocks the event on a public
   repository without one. The policy is scoped by `workflow_path` to the three files above and lists each file's triggers in `allowed_events`. A new
   `pull_request_target` workflow joins that list, or it never starts. Read it with `gh api repos/{owner}/{repo}/actions/policies`. **A blocked event looks
   like nothing else**: `startup_failure`, no message on the run page, and `gh run rerun` refuses. Only the organization audit log names it, as
@@ -258,7 +258,7 @@ no `dry_run` because every run is one, no `issues: write` on the agent's job, AD
   #1425); the chart carries the signature too. Provenance says where it came from (`gh attestation verify oci://… --repo enorm-labs/event-junkie`, quiet on
   success); the SBOM says what is inside; the cosign signature is the one a cluster enforces (`spec.verify`, identity `…/release.yml@<ref>`), and a signing
   failure leaves a verifying cluster on its last artifact until a re-run signs the same digest.
-- **When CI misbehaves, check [githubstatus.com](https://www.githubstatus.com/api/v2/summary.json) first.** Seen in the 2026-08-06 outage: no run created at
+- **When CI misbehaves, check [githubstatus.com](https://www.githubstatus.com/api/v2/summary.json) first.** The symptoms of a GitHub incident: no run created at
   all (webhooks throttled — the PR gets no label either); a run "failing" with zero steps, annotated `The job was not acquired by Runner of type hosted` —
   runner starvation, not a test failure; runs for branches deleted hours ago; the Webhooks component reading Operational throughout; `gh run list` empty
   while CodeQL still reports; and `head_sha` on `/actions/runs` silently returning `total_count: 0` for an abbreviated SHA. With CI down, `/verify` locally and

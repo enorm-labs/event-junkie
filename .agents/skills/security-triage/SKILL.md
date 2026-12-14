@@ -16,7 +16,7 @@ understand the position; use this one to change it.
 ## Important
 
 - **This command mutates.** It bumps dependencies, opens issues and dismisses alerts. Invoking it **is** the permission to do those things — the same way
-  [`/open-pr`](../open-pr/SKILL.md) is the permission to commit and push. Do not invoke it on your own initiative.
+  [`/open-pr`](../open-pr/SKILL.md) is the permission to commit and push.
 - **Dismissal is not uniform, and this is the one judgement call that matters.** Two tiers:
     - **Pre-authorized — dismiss without asking:** findings in the test HTML fixtures, and findings you have positively established cannot reach us, _with the
       evidence written into the dismissal comment_.
@@ -62,14 +62,12 @@ dismissing_, and keeps the evidence either way.
 **Your final message is the report, and there is no second turn.** The run ends the moment you stop calling tools, so a closing line like _"I'll compile the
 report once the checks finish"_ ends it with that sentence as the whole deliverable — and the job still reports success. There is nobody to hand off to and
 nothing to wait for: no reviewer reads the transcript, no follow-up prompt arrives, and any work you plan but do not do in this turn is simply lost. Finish the
-work, then write the Output section below as your last message. It has happened four
-times, each on a run that handed work to helper agents and ended its turn waiting for them. The workflow leaves out the subagent tool, so do the work
-yourself, one part after another (#2102).
+work, then write the Output section below as your last message. The workflow leaves out
+the subagent tool, so do the work yourself, one part after another (#2102).
 
-**Every count in the report carries the command that produced it, and a zero needs its evidence like every other number.** A run that proved each of
-its zeros and left its one non-zero count unproved reported three candidates where the tree held fifty-seven; two runs minutes apart once disagreed about
-whether a pattern existed at all, both confident, one wrong. A number without a command behind it is a guess, and a guess in a section headed _"reported for
-a human"_ is the one a human acts on. Command output is the only part of a report that cannot be plausible and false at the same time.
+**Every count in the report carries the command that produced it, zeros and non-zeros alike** — a `git grep -c`, a script's summary line,
+a test name — so a reviewer or the next run can re-run it and get the same number. A number not produced by a command is a guess, and a
+human acts on the guesses in a section headed _reported for a human_.
 
 ## Where each finding actually lives
 
@@ -87,8 +85,7 @@ dismissed. Editing those two files is an accepted-risk decision — draft it and
 
 ## A blocked publish
 
-The case where "prefer Dependabot's PR" is the wrong lever, and it has happened twice: #964 on 2026-09-01 (libexpat) and #1117 on 2026-09-05
-(util-linux). Alpine publishes a fix, the nginx base has not been rebuilt with it, every mainline tag resolves to the digest already pinned, and every
+The case where "prefer Dependabot's PR" is the wrong lever, and it recurs (#964, #1117). Alpine publishes a fix, the nginx base has not been rebuilt with it, every mainline tag resolves to the digest already pinned, and every
 `release.yml` run on `main` fails at _Scan the images_ until somebody acts. Nothing reaches staging, and `cut-release.yml` refuses to cut.
 [RELEASING.md § Publishing is blocked](../../../docs/ops/RELEASING.md#publishing-is-blocked) is the procedure for a person; this is the same procedure
 with its commands. **`agent-security.yml` runs it on a failed publish**, passing `--failed-publish <run-url>`, and the last step runs on every invocation
@@ -135,13 +132,13 @@ separately, so a package can exist for aarch64 and not for x86_64. #1118 was ver
     after `./gradlew :events-bff:bootJarLayers`, with `events-bff/build/docker` as the context.
 
     **`--no-cache` is not optional.** A `RUN apk upgrade` layer is cached by its text, so a cached build replays the index from the day the layer was
-    first built and says nothing about today's. The rehearsal of this section found 7 HIGH with the cache and 0 without, on the same Dockerfile, the
-    same afternoon — the cached layer predated Alpine's x86_64 build of the fix.
+    first built and says nothing about today's.
 
 2. **Has the base moved?** Resolve the tag and compare with the `FROM` pin:
 
     ```sh
-    docker buildx imagetools inspect ghcr.io/nginx/nginx-unprivileged:1.31-alpine | grep -m1 Digest
+    tag=$(sed -nE 's/^FROM ([^@]+)@.*/\1/p' events-frontend/Dockerfile | tail -1)
+    docker buildx imagetools inspect "$tag" | grep -m1 Digest
     ```
 
     If it moved, build from the new digest and repeat step 1 — **the package decides, never the digest.** #770 was triaged against a digest that had
@@ -152,11 +149,11 @@ separately, so a package can exist for aarch64 and not for x86_64. #1118 was ver
     ```sh
     for a in x86_64 aarch64; do
       printf '%s ' "$a"
-      curl -s "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/$a/APKINDEX.tar.gz" | tar -xzOf - APKINDEX | grep -A1 '^P:<package>$' | grep '^V:'
+      curl -s "https://dl-cdn.alpinelinux.org/alpine/<branch>/main/$a/APKINDEX.tar.gz" | tar -xzOf - APKINDEX | grep -A1 '^P:<package>$' | grep '^V:'
     done
     ```
 
-    The branch (`v3.24`) is in the Trivy header, `(alpine 3.24.1)`. Report both architectures; the difference between them is the finding of #1119.
+    Take `<branch>` from the Trivy header: `(alpine 3.24.1)` is `v3.24`. Report both architectures; the difference between them is the finding of #1119.
 
 4. **x86_64 has it → upgrade the package in our layer.** #964 is the shape and #1118 its second use: `USER root` and `RUN apk upgrade --no-cache <package>`
    above the `COPY`s, the final `USER 10001:10001` untouched. Named rather than a blanket `apk upgrade`, so what moves against the pinned digest stays
@@ -235,7 +232,7 @@ After fixing, **prove the finding is gone**: re-resolve and compare against `fir
 ./gradlew -q :events-core:dependencies | awk '/^[a-zA-Z].*- / { cfg=$0 } /<artifact>:<old-version>/ { print cfg " ||| " $0 }'
 ```
 
-That is what separated five alerts from two on the first run: `logback-core` on the `ktlint` tool classpath, `log4j-api` on `testFixturesCompileClasspath`.
+It finds the copies a BOM override misses, such as `logback-core` on the `ktlint` tool classpath or `log4j-api` on `testFixturesCompileClasspath`.
 ktlint, detekt and Dependency-Check resolve their own tool dependencies outside the BOM's reach, so a `gradle.properties` override does not touch them.
 
 ## Step 4 — Dismissing

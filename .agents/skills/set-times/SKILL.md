@@ -139,8 +139,7 @@ be expressed: say so, and leave that slot out.
 
 **Check the stored start before you trust the rule.** The importer's `startTime` and `doorsTime` can both be empty while the site shows a start: that is
 the BFF's `assumedStartTime`, which the API never reads. With neither stored, the day break is 06:00, and a 07:00 closing set lands on the morning
-before the night. Then make the first write a start time: `PATCH` `{"startTime": "<the earliest set's start>"}`, which pins `startTime`. That happened
-on the first run (event 7660, Slow Life Showcase, 2026-11-07).
+before the night. Then make the first write a start time: `PATCH` `{"startTime": "<the earliest set's start>"}`, which pins `startTime`.
 
 Skip a write that changes nothing: no item 2 when the acts, roles, order and floors already match. Then stop and wait.
 

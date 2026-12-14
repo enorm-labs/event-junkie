@@ -66,7 +66,7 @@ port_in_use() { lsof -ti "tcp:$1" >/dev/null 2>&1; }
 
 run_psql() {
     need psql
-    PGPASSWORD="$DB_PASS" psql -h localhost -p "$DB_PORT" -U "$DB_USER" -d "$DB_NAME" \
+    PGPASSWORD="$DB_PASS" psql -h 127.0.0.1 -p "$DB_PORT" -U "$DB_USER" -d "$DB_NAME" \
         -v ON_ERROR_STOP=1 "$@"
 }
 

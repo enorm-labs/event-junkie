@@ -12,7 +12,7 @@ Generate a single commit message for squashing all commits on the current featur
 
 Always run git commands with the pager disabled (`git --no-pager ...`) to prevent hanging on interactive output.
 
-**Deviation from common convention**: Body lines are NOT limited to 72 characters. Lines can be as long as needed — use line breaks/wraps where it feels natural
+**Deviation from common convention**: Body lines are not limited to 72 characters. Lines can be as long as needed — use line breaks/wraps where it feels natural
 for readability, not at a fixed column width.
 
 ## Instructions
@@ -47,10 +47,7 @@ for readability, not at a fixed column width.
     - Deduplicate — if multiple commits touched the same area, summarize the final state, not the incremental steps.
     - Omit intermediate fixes, typo corrections, and fixup commits — only describe the end result.
     - Include _why_ decisions were made when the commit messages contain that context.
-6. **Do NOT**:
-    - Simply concatenate the original commit messages.
-    - Include commit hashes, dates, or author info in the output.
-    - Add footers like `Refs:` or `Reviewed-by:` unless explicitly requested. `BREAKING CHANGE:` is the exception.
+    - No commit hashes, dates or author info, and no footer but `BREAKING CHANGE:` unless asked.
 
 ## Output
 

@@ -1,6 +1,6 @@
 # AGENTS.md — `infra/`
 
-OpenTofu for the Hetzner platform. The nearest `AGENTS.md` wins, so this file overrides the repository root's for anything under `infra/`.
+OpenTofu for the Hetzner platform. Where this file and the root `AGENTS.md` disagree about a file under `infra/`, this file wins; every other root rule still applies.
 [`README.md`](README.md) next to it is written for a human at a terminal — layout, first apply, the tunnel, what surprises a newcomer. This one is for an agent
 about to change something, and repeats none of it.
 

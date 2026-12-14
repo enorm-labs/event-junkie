@@ -29,8 +29,9 @@ question.
 **A Dependabot `docker-compose` pull request that moves `postgres` fails the backend build** until `POSTGRES_TEST_IMAGE` in
 `events-core/src/testFixtures/` moves with it (#4222). Push that one-line edit onto the Dependabot branch; `PostgresTestImageTest` holds the two equal.
 
-**A zero still needs its evidence.** Two runs of this prompt minutes apart once disagreed about whether a pattern existed; both reports were confident and one
-was wrong. Every count in the summary carries the command that produced it.
+**Every count in the report carries the command that produced it, zeros and non-zeros alike** — a `git grep -c`, a script's summary line,
+a test name — so a reviewer or the next run can re-run it and get the same number. A number not produced by a command is a guess, and a
+human acts on the guesses in a section headed _reported for a human_.
 
 ## Step 1: The report
 
@@ -81,7 +82,7 @@ upper-bound removals, never bumps; raising an override belongs to `/security-tri
 
 ## Step 6: Verify
 
-`./gradlew clean build detektMain detektTest` — `build` runs only the syntax-level `detekt` (#4013). On a failure caused by the bump: fix an import or a minor API change; revert a complex break and flag it.
+`./gradlew clean build detektMain detektTest -PwarningsAsErrors` — `build` runs only the syntax-level `detekt` (#4013). On a failure caused by the bump: fix an import or a minor API change; revert a complex break and flag it.
 
 ## Frontend (`events-frontend/`)
 
@@ -158,5 +159,5 @@ gives us** per minor or major ("Nothing for us" is valid; skip patches); what wa
 - **Flux**: Renovate edits the strings in `gotk-components.yaml` and does not regenerate it (#1075). First check `flux install --export … | diff -`
   (CLUSTER_BOOTSTRAP.md §9b); empty means complete. Then the Pod Security Admission patch's _"Re-check after a Flux upgrade"_ — a controller that violates
   `enforce: restricted` will not schedule, and takes every deploy with it. `FLUX_VERSION` in `validate-chart.yml` arrives as a second PR; **merge them
-  together** — staging on v2.9.4 while CI validated with 2.9.5 is how #384 was found.
+  together**, so staging and CI validate the same Flux version (#384).
 - **None is routine.** One at a time, watch the reconcile, and read [docs/ops/OPENOBSERVE.md](../../../docs/ops/OPENOBSERVE.md) § _Keeping it up to date_.
