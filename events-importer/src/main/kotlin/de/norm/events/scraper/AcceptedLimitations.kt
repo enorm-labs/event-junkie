@@ -71,6 +71,7 @@ import de.norm.events.scraper.goldengate.GOLDEN_GATE_LIMITATIONS
 import de.norm.events.scraper.gretchen.GRETCHEN_LIMITATIONS
 import de.norm.events.scraper.gutenberg100.GUTENBERG100_LIMITATIONS
 import de.norm.events.scraper.hafenbar.HAFENBAR_LIMITATIONS
+import de.norm.events.scraper.hansottotheater.HANS_OTTO_THEATER_LIMITATIONS
 import de.norm.events.scraper.hau.HAU_LIMITATIONS
 import de.norm.events.scraper.hausderstatistik.HAUS_DER_STATISTIK_LIMITATIONS
 import de.norm.events.scraper.havanna.HAVANNA_LIMITATIONS
@@ -281,6 +282,7 @@ object AcceptedLimitations {
             HAU_LIMITATIONS,
             HAUS_DER_STATISTIK_LIMITATIONS,
             HAFENBAR_LIMITATIONS,
+            HANS_OTTO_THEATER_LIMITATIONS,
             HAVANNA_LIMITATIONS,
             HEIDEGLUEHEN_LIMITATIONS,
             HEIMATHAFEN_LIMITATIONS,

@@ -22,8 +22,8 @@ repairing live in the [issue tracker](https://github.com/enorm-labs/event-junkie
 
 | Status                              | Meaning                                                                              | Count |
 | ----------------------------------- | ------------------------------------------------------------------------------------ | ----: |
-| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   210 |
-| 🔨 [Ready](#-ready-to-implement)    | Website analyzed, listings are scrapable — these are the next importers to build     |    18 |
+| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   211 |
+| 🔨 [Ready](#-ready-to-implement)    | Website analyzed, listings are scrapable — these are the next importers to build     |    17 |
 | ⛔ [Blocked](#-blocked--deferred)   | Website analyzed, but no usable listings (no programme page, JS-only, or too sparse) |   147 |
 | 📣 [Promoters](#-promoters)         | Cross-venue listings; enrich the venues' own events, never add events (ADR-043)      |    13 |
 | ❓ [Unanalyzed](#-not-analyzed-yet) | URL recorded, but the website still needs a first look                               |     5 |
@@ -105,6 +105,7 @@ schema change.
 | Gretchen                         | https://www.gretchen-club.de/                                            | Club         |                                                                         |
 | Gutenberg100                     | https://www.gutenberg100.de/                                             | Bar          | IONOS home page; flyer captions; date is the ID; Tockify API disallowed |
 | Hafenbar                         | https://www.hafenbar-berlin.de/                                          | Bar          | WordPress; two weekly pages, next night of each                         |
+| Hans Otto Theater                | https://www.hansottotheater.de/spielplan/monatsplan/                     | Theater      | Monatsplan + production pages; tours, guided tours dropped              |
 | HAU1 Hebbel am Ufer              | https://www.hebbel-am-ufer.de/en/programme/schedule-tickets/             | Theater      | TYPO3 month pages; one page per production                              |
 | HAU2 Hebbel am Ufer              | https://www.hebbel-am-ufer.de/en/programme/schedule-tickets/             | Theater      | HAU1 parser; stage filter, WAU as a room                                |
 | HAU3 Hebbel am Ufer              | https://www.hebbel-am-ufer.de/en/programme/schedule-tickets/             | Theater      | HAU1 parser; stage filter, Houseclub as a room                          |
@@ -251,7 +252,7 @@ schema change.
 | Zosch                            | https://www.zosch-berlin.de/                                             | Bar          | Laravel start page; year from the body id                               |
 | Zur Klappe                       | https://zurklappe.org/events                                             | Techno Club  | Next.js flight payload; no genre or prices                              |
 
-210 importer classes cover 210 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
+211 importer classes cover 211 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
 `EventSource` entries, the sources against the rows above. The two numbers are equal by chance. Kantine am Berghain is the
 only source without a class of its own. It shares the Berghain importer, and its rows have their own `sourceId` prefix,
 `kantine_am_berghain:`. Ballhaus Berlin is the opposite case. Its class exists, but it has no source, because its
@@ -287,7 +288,7 @@ test fixtures supply most of the "one field" rows, because a listing page usuall
   that one description holds both languages, with a marker between them.
 - **Evidence** is the page that shows the second language. A _captured page_ is a fixture that the scraper tests read.
 
-67 sources have a second language, 123 have none, and 3 are unknown. Fifteen translate the event text on a second page.
+67 sources have a second language, 124 have none, and 3 are unknown. Fifteen translate the event text on a second page.
 Twelve put both languages in one field.
 
 The importer cuts the description of every source at its marker (`withBilingualDescriptionSplit`). It does this before
@@ -378,6 +379,7 @@ the upsert stores none.
 | Gretchen                         | Yes             | `/en/` path                                          | Not on the listing | https://www.gretchen-club.de/en/                                                                                                   |
 | Gutenberg100                     | No              | —                                                    | —                  |                                                                                                                                    |
 | Hafenbar                         | No              | —                                                    | —                  |                                                                                                                                    |
+| Hans Otto Theater                | No              | —                                                    | —                  |                                                                                                                                    |
 | HAU1 Hebbel am Ufer              | Yes             | `hreflang`, German page at `/programm/`              | Translated         | https://www.hebbel-am-ufer.de/programm/spielplan-tickets/                                                                          |
 | HAU2 Hebbel am Ufer              | Yes             | `hreflang`, German page at `/programm/`              | Translated         | https://www.hebbel-am-ufer.de/programm/spielplan-tickets/                                                                          |
 | HAU3 Hebbel am Ufer              | Yes             | `hreflang`, German page at `/programm/`              | Translated         | https://www.hebbel-am-ufer.de/programm/spielplan-tickets/                                                                          |
@@ -546,7 +548,6 @@ least as heavily as an RA count when the next batch is prioritised.
 | Mein Freund Harvey          | https://www.meinfreundharvey.com/programm/                              | Bar          | Low      | Static page since the Jimdo site went; undated weekly nights (stand-up Wed, Fri, Sat; jazz piano Thu), occurrences derived as Havanna |
 | Villa Kuriosum              | https://www.villakuriosum.net/veranstaltungen/                          | Other        | Low      | TEC REST API; 37 events in 2026, mostly workshops                                                                                     |
 | Backsteinboot               | https://backsteinboot.org/program-(landing-page)-1                      | Club         | Low      | Cargo; month in HTML; mostly workshops and talks                                                                                      |
-| Hans Otto Theater           | https://www.hansottotheater.de/spielplan/monatsplan/                    | Theater      | Medium   | Potsdam; microdata Event; drop tours and guest shows elsewhere                                                                        |
 | fabrik Potsdam              | https://www.fabrikpotsdam.de/spielplan                                  | Theater      | Medium   | Potsdam; HTML, 10 pages, categories; social dance is participation                                                                    |
 | T-Werk                      | https://www.t-werk.de/                                                  | Theater      | Medium   | Potsdam; HTML; children's theatre; Winterzirkus is Waschhaus's                                                                        |
 | Neue Kammerspiele           | https://neuekammerspiele.de/                                            | Theater      | Medium   | Kleinmachnow; TEC REST API; films and karaoke out by category                                                                         |

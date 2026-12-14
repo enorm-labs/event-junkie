@@ -1,0 +1,29 @@
+{
+    "venue": {
+        "name": "Hans Otto Theater",
+        "address": "Schiffbauergasse 11",
+        "city": "Potsdam",
+        "postalCode": "14467",
+        "district": "potsdam",
+        "latitude": 52.4031561,
+        "longitude": 13.0752084,
+        "websiteUrl": "https://www.hansottotheater.de/",
+        "description": "Potsdam's city theatre, named after the actor Hans Otto, whom the SA murdered in 1933. Its 25-strong ensemble plays classics, new writing and plays for children in Gottfried Böhm's 2006 building on the Tiefer See and in the Reithalle.",
+        "descriptionLanguage": "en",
+        "descriptionAlt": "Das Theater der Stadt Potsdam, benannt nach dem Schauspieler Hans Otto, den die SA 1933 ermordete. Sein 25-köpfiges Ensemble spielt Klassiker, neue Stücke und Kindertheater in Gottfried Böhms Neubau von 2006 am Tiefen See und in der Reithalle.",
+        "descriptionAltLanguage": "de",
+        "venueTypes": ["theatre"],
+        "capacity": 485,
+        "reviewedAt": "2026-12-14T12:00:00Z"
+    },
+    "sources": [
+        {
+            "name": "Hans Otto Theater",
+            "url": "https://www.hansottotheater.de/spielplan/monatsplan/",
+            "sourceType": "HANS_OTTO_THEATER",
+            "enabled": true,
+            "importIntervalMinutes": 1440,
+            "maxRetries": 3
+        }
+    ]
+}
