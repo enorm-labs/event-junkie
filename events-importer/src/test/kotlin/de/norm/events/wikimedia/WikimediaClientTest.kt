@@ -2,6 +2,7 @@ package de.norm.events.wikimedia
 
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.matchers.collections.shouldBeEmpty
+import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
@@ -259,11 +260,41 @@ class WikimediaClientTest {
         }
 
     @Test
+    fun `searches a name among human comedians, then reads each hit's labels and claims (ADR-063)`() =
+        runTest {
+            server.enqueue(json(fixture("search-olaf-schubert")))
+            server.enqueue(json(fixture("wbgetentities-Q2018087-people")))
+
+            val people = client().peopleNamed("Olaf \"Schubert\"", setOf("Q245068", "Q15214752")).orEmpty()
+
+            people.map { it.id } shouldBe listOf("Q2018087")
+            people.single().labels shouldContain "Olaf Schubert"
+            people.single().instanceOf shouldBe setOf("Q5")
+            people.single().occupations shouldContain "Q245068"
+            people.single().citizenships shouldContain "Q183"
+            server.takeRequest().target shouldBe
+                "/wikidata/api.php?action=query&list=search" +
+                "&srsearch=%22Olaf%20Schubert%22%20haswbstatement%3AP31%3DQ5%20haswbstatement%3AP106%3DQ245068%7CP106%3DQ15214752" +
+                "&srnamespace=0&srlimit=10&srprop=&format=json"
+            server.takeRequest().target shouldBe "/wikidata/api.php?action=wbgetentities&ids=Q2018087&props=labels%7Cclaims&format=json"
+        }
+
+    @Test
+    fun `a name nobody holds asks once and finds nobody`() =
+        runTest {
+            server.enqueue(json("""{"batchcomplete":"","query":{"searchinfo":{"totalhits":0},"search":[]}}"""))
+
+            client().peopleNamed("James Malikey", setOf("Q245068")).orEmpty().shouldBeEmpty()
+            server.requestCount shouldBe 1
+        }
+
+    @Test
     fun `a switched-off read asks nothing and answers null, so nothing is stored`() =
         runTest {
             val properties = WikimediaProperties(enabled = false, wikidataBaseUrl = server.url("/wikidata/api.php").toString())
             WikimediaClient(WebClient.create(), properties).occupationsOf("Q76152").shouldBeNull()
             WikimediaClient(WebClient.create(), properties).genresOf("Q69263").shouldBeNull()
+            WikimediaClient(WebClient.create(), properties).peopleNamed("Olaf Schubert", setOf("Q245068")).shouldBeNull()
             server.requestCount shouldBe 0
         }
 }

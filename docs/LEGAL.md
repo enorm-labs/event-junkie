@@ -329,6 +329,12 @@ cabaret performer. The flag types a night as comedy when the venue gives no cate
 Wikidata id, as for the picture. A stage occupation is a public, professional fact, and it is personal master data in
 the row below. The notice paragraph names it after the Wikipedia sentence.
 
+**An act without an exact match can take the same flag by its name** (ADR-063,
+[#5733](https://github.com/enorm-labs/event-junkie/issues/5733)). It must headline a night that its venue gives no
+category. The importer searches Wikidata for the name, among people with a comedy occupation. It stores only
+`comedian` and the time of the search, never the item it found. What leaves the stack is the stage name, as for
+MusicBrainz. The notice paragraph names the search after the comedian sentence.
+
 **Wikidata also gives an artist's genres, and their item ids are stored** (ADR-060,
 [#5222](https://github.com/enorm-labs/event-junkie/issues/5222)). For an exact match with a Wikidata link, the
 importer reads the item's genres (P136). It stores the item ids in `wikidata_genres`. An event that no other rule tags
