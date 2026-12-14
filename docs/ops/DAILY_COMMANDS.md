@@ -74,6 +74,8 @@ scripts/counters.sh production | jq -r '.events[:3][] | [.views, .ticketClicks, 
    Look for an enabled source with no success for more than 4 days. If its site is still down, disable it on
    both clusters. #4175 has the commands. The alerts stop within a minute, with no restart (#6282). No alert tells you when a disabled source's site is back. When the cause in its
    `lastError` is gone, enable the source again and force an import.
+   Check a disabled source by hand when its issue has a `Manual read: <url>` line. Open that page once in your browser.
+   Enter the missing events on the "Manual venues" page. #6173 names Peter Edel's Eventim Light page. A script does not read it, because a bot queue protects it.
 9. **The two places no command reads.** Look at the `alerts@` mailbox and the healthchecks.io dashboard ([HEALTHCHECKS.md](HEALTHCHECKS.md)).
 10. **A release.** If `main` has product commits since the last release, cut one. See [RELEASING.md](RELEASING.md).
 
