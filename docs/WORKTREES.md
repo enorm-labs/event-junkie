@@ -86,8 +86,17 @@ cd events-frontend && npm ci             # for the frontend only; scripts/format
 
 - Gradle's `build/` directories are per worktree, so the first build there compiles from scratch.
 - The gitleaks pre-commit hook lives in the shared `.git` directory and is therefore **already active** in every worktree — no second `pre-commit install`.
-- This repo has no gitignored-but-required files (no `.env`), so no
-  [`.worktreeinclude`](https://code.claude.com/docs/en/worktrees) is needed. Add one only if that changes.
+- [`.worktreeinclude`](../.worktreeinclude) lists the gitignored files a worktree needs: the root `.envrc` and `http/http-client.private.env.json`.
+  Claude Code copies them into each worktree it creates: `claude --worktree`, `EnterWorktree` and an agent with `isolation: worktree`.
+  `git worktree add` does not read the file. After it, copy the same files from the main checkout:
+
+    ```bash
+    git -C ../event-junkie ls-files -o -i --exclude-from=.worktreeinclude | while IFS= read -r f; do cp "../event-junkie/$f" "$f"; done
+    ```
+
+- direnv does not load a copied `.envrc` until you run `direnv allow` in the new worktree.
+- `infra/.envrc` is not copied. It holds the Hetzner, S3 and Scaleway credentials, and only `tofu` under `infra/` needs them. A worktree without
+  them cannot plan or apply by accident.
 
 ## 3. Point the worktree at the existing database
 

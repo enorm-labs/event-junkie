@@ -1,0 +1,7 @@
+# Gitignored files Claude Code copies into every worktree it creates (gitignore syntax). docs/WORKTREES.md § 2 has the
+# command for a plain `git worktree add`, which does not read this file.
+#
+# Anchored with `/`: a bare `.envrc` also matches infra/.envrc, which stays out on purpose. Its Hetzner, S3 and
+# Scaleway credentials serve only `tofu`, and a worktree without them cannot plan or apply by accident.
+/.envrc
+/http/http-client.private.env.json
