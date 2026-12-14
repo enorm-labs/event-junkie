@@ -15,5 +15,5 @@ class EventJunkieRuleSetProvider : RuleSetProvider {
     override val ruleSetId = RuleSetId("event-junkie")
 
     override fun instance() =
-        RuleSet(ruleSetId, listOf(::LongComment, ::CommentDensity, ::CommentSmell, ::CatchAllSwallowsCancellation, ::PrivateLineUpPattern))
+        RuleSet(ruleSetId, listOf(::LongComment, ::CommentDensity, ::CommentSmell, ::CatchAllSwallowsCancellation, ::PrivateLineUpPattern, ::DeadSuppression))
 }

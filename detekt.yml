@@ -155,3 +155,6 @@ event-junkie:
     # A venue that needs its own spelling takes `@Suppress("PrivateLineUpPattern")` with a reason (#5487).
     excludes: ['**/test/**']
 
+  DeadSuppression:
+    active: true
+    # No excludes: a dead suppression in a test is still dead (#6351).
