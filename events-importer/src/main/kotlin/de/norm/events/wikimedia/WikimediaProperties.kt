@@ -24,7 +24,7 @@ data class WikimediaProperties(
     val thumbWidth: Int = DEFAULT_THUMB_WIDTH,
     /** The largest file the image fetcher reads, `images.fetch.max-bytes`; a larger original is refused here rather than there. */
     val maxBytes: Long = DEFAULT_MAX_BYTES,
-    /** How many artists' occupations one artist lookup tick reads (ADR-039). */
+    /** How many artists' occupations one artist lookup tick reads (ADR-039), and how many names it searches (ADR-063). */
     val occupationMaxPerRun: Int = DEFAULT_OCCUPATION_MAX_PER_RUN,
     /** How many artists' genres one artist lookup tick reads (ADR-060). */
     val genreMaxPerRun: Int = DEFAULT_GENRE_MAX_PER_RUN,

@@ -33,6 +33,7 @@ class ArtistLookupSweepTest {
     private val leadTranslationService: ArtistLeadTranslationService = mockk()
     private val discogsLookupService: DiscogsLookupService = mockk()
     private val artistOccupationService: ArtistOccupationService = mockk()
+    private val artistComedianByNameService: ArtistComedianByNameService = mockk()
     private val artistGenreService: ArtistGenreService = mockk()
     private val performerTyping: PerformerTyping = mockk()
     private val registry = SimpleMeterRegistry()
@@ -47,6 +48,7 @@ class ArtistLookupSweepTest {
         coEvery { leadTranslationService.sweep(any()) } returns LookupPass(owed = 0, stored = 0)
         coEvery { discogsLookupService.sweep(any(), any()) } returns LookupPass(owed = 0, stored = 0)
         coEvery { artistOccupationService.sweep(any()) } returns LookupPass(owed = 0, stored = 0)
+        coEvery { artistComedianByNameService.sweep(any()) } returns LookupPass(owed = 0, stored = 0)
         coEvery { artistGenreService.sweep(any()) } returns LookupPass(owed = 0, stored = 0)
         coEvery { performerTyping.retypeStored() } returns 0
         appender = ListAppender<ILoggingEvent>().apply { start() }
@@ -68,6 +70,7 @@ class ArtistLookupSweepTest {
             leadTranslationService,
             discogsLookupService,
             artistOccupationService,
+            artistComedianByNameService,
             artistGenreService,
             performerTyping,
             ImporterMetrics(registry),
@@ -91,7 +94,7 @@ class ArtistLookupSweepTest {
             tickLines().map { it.formattedMessage } shouldBe
                 listOf(
                     "Artist lookup tick: 0 touched · MusicBrainz 0 of 0 · enrichment 0 of 0 · leads translated 0 of 0 · Discogs 0 of 0 · " +
-                        "occupations 0 of 0 · retyped 0 · genres 0 of 0"
+                        "occupations 0 of 0 · by name 0 of 0 · retyped 0 · genres 0 of 0"
                 )
             lastSuccess().shouldNotBeNull() shouldBeGreaterThan 0.0
         }
@@ -104,6 +107,7 @@ class ArtistLookupSweepTest {
             coEvery { leadTranslationService.sweep(any()) } returns LookupPass.OFF
             coEvery { discogsLookupService.sweep(any(), any()) } returns LookupPass.OFF
             coEvery { artistOccupationService.sweep(any()) } returns LookupPass(owed = 5, stored = 5)
+            coEvery { artistComedianByNameService.sweep(any()) } returns LookupPass(owed = 2, stored = 1)
             coEvery { artistGenreService.sweep(any()) } returns LookupPass(owed = 4, stored = 3)
             coEvery { performerTyping.retypeStored() } returns 2
             val sweep = sweep()
@@ -113,7 +117,7 @@ class ArtistLookupSweepTest {
 
             tickLines().single().formattedMessage shouldBe
                 "Artist lookup tick: 3 touched · MusicBrainz 2 of 3 · enrichment failed · leads translated off · Discogs off · " +
-                "occupations 5 of 5 · retyped 2 · genres 3 of 4"
+                "occupations 5 of 5 · by name 1 of 2 · retyped 2 · genres 3 of 4"
             lastSuccess().shouldNotBeNull() shouldBeGreaterThan 0.0
         }
 
@@ -129,7 +133,7 @@ class ArtistLookupSweepTest {
         }
 
     @Test
-    fun `a tick runs the lookup, the enrichment, the lead translation and Discogs, then the occupations, the retype and the genres`() =
+    fun `a tick runs the lookup, the enrichment, the lead translation and Discogs, then the occupations, the name read, the retype and the genres`() =
         runTest {
             val sweep = sweep()
             sweep.queue(setOf(1L, 2L))
@@ -143,19 +147,21 @@ class ArtistLookupSweepTest {
                 leadTranslationService.sweep(any())
                 discogsLookupService.sweep(setOf(1L, 2L, 3L), any())
                 artistOccupationService.sweep(any())
+                artistComedianByNameService.sweep(any())
                 performerTyping.retypeStored()
                 artistGenreService.sweep(any())
             }
         }
 
     @Test
-    fun `the occupation and genre reads share one budget, so the tick stays under the stale alert's hour (ADR-060)`() =
+    fun `the occupation, name and genre reads share one budget, so the tick stays under the stale alert's hour (ADR-060)`() =
         runTest {
             val deadlines = mutableListOf<TimeMark>()
             coEvery { artistOccupationService.sweep(capture(deadlines)) } coAnswers {
                 clock += 5.minutes
                 LookupPass(owed = 0, stored = 0)
             }
+            coEvery { artistComedianByNameService.sweep(capture(deadlines)) } returns LookupPass(owed = 0, stored = 0)
             coEvery { artistGenreService.sweep(capture(deadlines)) } returns LookupPass(owed = 0, stored = 0)
 
             sweep().tick()

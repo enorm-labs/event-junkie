@@ -103,6 +103,52 @@ class WikimediaClient(
             null
         }
 
+    /**
+     * The people Wikidata finds for [name] who hold one of [occupations] (ADR-063): a full-text search
+     * narrowed to `P31` human and those `P106` items, then the labels and claims of each hit, so the
+     * caller can check that a label, not an alias, is the name. Empty when nothing is found; null when
+     * the read is off. What leaves the stack is the name.
+     */
+    suspend fun peopleNamed(
+        name: String,
+        occupations: Set<String>
+    ): List<WikidataPerson>? {
+        if (!properties.enabled) return null
+        val phrase = name.replace("\"", "").trim()
+        val filter = occupations.joinToString("|") { "$P106=$it" }
+        val search =
+            UriComponentsBuilder
+                .fromUriString(properties.wikidataBaseUrl)
+                .queryParam("action", "query")
+                .queryParam("list", "search")
+                .queryParam("srsearch", "{query}")
+                .queryParam("srnamespace", 0)
+                .queryParam("srlimit", SEARCH_LIMIT)
+                .queryParam("srprop", "")
+                .queryParam("format", "json")
+                .encode()
+                .buildAndExpand("\"$phrase\" haswbstatement:P31=${WikidataPerson.HUMAN} haswbstatement:$filter")
+                .toUri()
+        val ids =
+            get(search, "Wikidata search for '$phrase'")
+                .path("query")
+                .path("search")
+                .mapNotNull { it.path("title").textOrNull() }
+        if (ids.isEmpty()) return emptyList()
+        val entities =
+            UriComponentsBuilder
+                .fromUriString(properties.wikidataBaseUrl)
+                .queryParam("action", "wbgetentities")
+                .queryParam("ids", "{ids}")
+                .queryParam("props", "labels|claims")
+                .queryParam("format", "json")
+                .encode()
+                .buildAndExpand(ids.joinToString("|"))
+                .toUri()
+        val found = get(entities, "Wikidata ${ids.joinToString(",")}").path("entities")
+        return ids.mapNotNull { id -> found.path(id).takeUnless { it.isMissingNode || it.has("missing") }?.let { WikidataPerson.fromEntity(id, it) } }
+    }
+
     private suspend fun sitelinksOf(
         wikidataId: String,
         languages: List<String>
@@ -253,6 +299,9 @@ class WikimediaClient(
         private const val P18 = "P18"
         private const val P106 = "P106"
         private const val P136 = "P136"
+
+        /** More hits than this for one exact name is a crowd; the decision needs only whether one or several match. */
+        private const val SEARCH_LIMIT = 10
 
         /** Commons appends `utm_` parameters to a thumbnail URL; the column holds the image, not the campaign. */
         fun withoutQuery(url: String): String = url.substringBefore('?')

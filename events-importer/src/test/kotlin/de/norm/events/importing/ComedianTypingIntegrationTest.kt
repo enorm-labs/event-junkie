@@ -8,6 +8,7 @@ import de.norm.events.event.ArtistRole
 import de.norm.events.event.EventRepository
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
+import de.norm.events.wikimedia.WikidataPerson
 import de.norm.events.wikimedia.WikimediaClient
 import de.norm.events.wikimedia.WikimediaProperties
 import de.norm.events.wikimedia.WikimediaUnavailableException
@@ -21,11 +22,13 @@ import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.r2dbc.core.await
 import org.springframework.r2dbc.core.awaitSingle
+import java.time.Instant
 import java.time.LocalDate
 
 /**
  * ADR-039 against a real PostgreSQL: the occupation read stores one flag per EXACT row, and a
- * comedian headliner types a fallback night `COMEDY`, on import and on stored rows. Wikidata is a
+ * comedian headliner types a fallback night `COMEDY`, on import and on stored rows. ADR-063: a
+ * fallback headliner without an EXACT match takes the flag from a search by name. Wikidata is a
  * scripted client.
  */
 class ComedianTypingIntegrationTest : BaseControllerTest() {
@@ -41,7 +44,14 @@ class ComedianTypingIntegrationTest : BaseControllerTest() {
 
     private fun occupationService(enabled: Boolean = true) = ArtistOccupationService(occupations, wikimedia, WikimediaProperties(enabled = enabled))
 
+    private fun byNameService() = ArtistComedianByNameService(occupations, wikimedia, WikimediaProperties())
+
     private fun typing() = PerformerTyping(occupations, eventRepository)
+
+    private fun comedianNamed(
+        id: String,
+        name: String
+    ) = WikidataPerson(id, setOf(name), setOf(WikidataPerson.HUMAN), setOf("Q245068"), setOf("Q183"))
 
     @BeforeEach
     fun seed(): Unit =
@@ -154,6 +164,57 @@ class ComedianTypingIntegrationTest : BaseControllerTest() {
             typing().retype(titles.map(::scraped)).map { it.eventType } shouldBe listOf("CONCERT", "CONCERT", "CONCERT", "COMEDY", "COMEDY")
         }
 
+    @Test
+    fun `a fallback headliner without a match takes its flag by name, and its night is typed COMEDY (ADR-063)`(): Unit =
+        runBlocking {
+            artist("Olaf Schubert", "olaf-schubert", "NONE", wikidata = null)
+            artist("Ariana Baborie", "ariana-baborie", "AMBIGUOUS", wikidata = null)
+            artist("Cued Act", "cued-act", "NONE", wikidata = null)
+            artist("Past Act", "past-act", "NONE", wikidata = null)
+            artist("Support Act", "support-act", "NONE", wikidata = null)
+            artist("Unchecked Act", "unchecked-act", "UNCHECKED", wikidata = null)
+            event("schubert", today.plusDays(10), fallback = true, headliner = "olaf-schubert", support = "support-act")
+            event("baborie", today.plusDays(11), fallback = true, headliner = "ariana-baborie")
+            event("cued", today.plusDays(12), fallback = false, headliner = "cued-act")
+            event("past", today.minusDays(3), fallback = true, headliner = "past-act")
+            event("unchecked", today.plusDays(13), fallback = true, headliner = "unchecked-act")
+            coEvery { wikimedia.peopleNamed("Olaf Schubert", any()) } returns listOf(comedianNamed("Q2018087", "Olaf Schubert"))
+            coEvery { wikimedia.peopleNamed("Ariana Baborie", any()) } returns emptyList()
+
+            byNameService().sweep() shouldBe LookupPass(owed = 2, stored = 2)
+
+            comedian("olaf-schubert") shouldBe "true"
+            comedian("ariana-baborie") shouldBe "false"
+            listOf("cued-act", "past-act", "support-act", "unchecked-act").map { comedian(it) } shouldBe List(4) { "unread" }
+            byNameService().sweep() shouldBe LookupPass(owed = 0, stored = 0)
+            typing().retypeStored() shouldBe 1
+            type("schubert") shouldBe "COMEDY"
+            type("baborie") shouldBe "CONCERT"
+        }
+
+    @Test
+    fun `an EXACT match takes over a flag read by name, and the name read does not overwrite an EXACT row (ADR-063)`(): Unit =
+        runBlocking {
+            artist("Olaf Schubert", "olaf-schubert", "NONE", wikidata = null)
+            event("schubert", today.plusDays(10), fallback = true, headliner = "olaf-schubert")
+            coEvery { wikimedia.peopleNamed(any(), any()) } returns listOf(comedianNamed("Q2018087", "Olaf Schubert"))
+            byNameService().sweep() shouldBe LookupPass(owed = 1, stored = 1)
+
+            databaseClient
+                .sql(
+                    "UPDATE events.artist SET musicbrainz_match = 'EXACT', musicbrainz_id = 'mbid', " +
+                        "wikidata_url = 'https://www.wikidata.org/wiki/Q2018087' WHERE slug = 'olaf-schubert'"
+                ).await()
+            coEvery { wikimedia.occupationsOf("Q2018087") } returns setOf("Q639669")
+
+            occupationService().sweep() shouldBe LookupPass(owed = 1, stored = 1)
+
+            comedian("olaf-schubert") shouldBe "false"
+            byNameStamped("olaf-schubert") shouldBe false
+            occupations.storeComedianByName(artistId("olaf-schubert"), true, Instant.now()) shouldBe 0
+            comedian("olaf-schubert") shouldBe "false"
+        }
+
     private suspend fun artist(
         name: String,
         slug: String,
@@ -208,6 +269,18 @@ class ComedianTypingIntegrationTest : BaseControllerTest() {
         databaseClient
             .sql("SELECT COALESCE(comedian::text, 'unread') AS flag FROM events.artist WHERE slug = '$slug'")
             .map { row, _ -> row.get("flag", String::class.java)!! }
+            .awaitSingle()
+
+    private suspend fun byNameStamped(slug: String): Boolean =
+        databaseClient
+            .sql("SELECT comedian_by_name_at IS NOT NULL AS stamped FROM events.artist WHERE slug = '$slug'")
+            .map { row, _ -> row.get("stamped", Boolean::class.javaObjectType)!! }
+            .awaitSingle()
+
+    private suspend fun artistId(slug: String): Long =
+        databaseClient
+            .sql("SELECT id FROM events.artist WHERE slug = '$slug'")
+            .map { row, _ -> row.get("id", Number::class.java)!!.toLong() }
             .awaitSingle()
 
     private suspend fun type(sourceId: String): String =

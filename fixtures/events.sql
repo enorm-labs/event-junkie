@@ -180,9 +180,12 @@ UPDATE events.artist SET name_pinned = true WHERE slug = 'mobius-trio';
 
 -- `dj-uberdruck` is the row MusicBrainz does not know and Discogs does (ADR-035): the artist page
 -- shows its Discogs link with the "Data provided by Discogs." line. The id is nobody's, as above.
+-- A Wikidata search by its name found no comedian (V353, ADR-063).
 UPDATE events.artist
 SET musicbrainz_match = 'NONE',
     musicbrainz_checked_at = now(),
+    comedian = false,
+    comedian_by_name_at = now(),
     discogs_match = 'EXACT',
     discogs_id = 272,
     discogs_checked_at = now(),

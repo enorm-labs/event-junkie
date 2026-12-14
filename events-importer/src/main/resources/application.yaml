@@ -203,7 +203,7 @@ app:
     thumb-width: 1600
     # `images.fetch.max-bytes`: a larger original is refused here rather than by the fetcher later.
     max-bytes: 8388608
-    # P106 reads per artist lookup tick, one request each; the comedian flag of ADR-039.
+    # P106 reads per artist lookup tick, one request each; the comedian flag of ADR-039. Also the name searches of ADR-063, two requests each.
     occupation-max-per-run: 100
     # P136 reads per artist lookup tick, one request each; the genres of ADR-060.
     genre-max-per-run: 100
