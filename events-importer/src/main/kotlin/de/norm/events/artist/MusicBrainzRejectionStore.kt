@@ -43,6 +43,21 @@ class MusicBrainzRejectionStore(
             .awaitSingle()
     }
 
+    /** The oldest artist row other than [artistId] that stores [mbid], or null when none does (#6549). */
+    suspend fun holderOf(
+        mbid: String,
+        artistId: Long
+    ): Long? =
+        databaseClient
+            .sql("SELECT id FROM $EVENTS_SCHEMA.artist WHERE musicbrainz_id = :mbid AND id <> :artistId ORDER BY id LIMIT 1")
+            .bind("mbid", mbid)
+            .bind("artistId", artistId)
+            .map { row, _ -> requireNotNull(row.get("id", Long::class.javaObjectType)) }
+            .all()
+            .asFlow()
+            .toList()
+            .firstOrNull()
+
     /** Removes the rejection of [mbid] for artist [artistId], as when a person picks that id after all. */
     suspend fun remove(
         artistId: Long,
