@@ -139,6 +139,26 @@ class LindenparkEventPageScraperTest {
     }
 
     @Test
+    fun `a house night takes an outside promoter from Weitere Veranstalter, and a page without a Veranstalter box stores none`() {
+        fun promoters(organizers: String) =
+            scraper
+                .read(row("X"), Jsoup.parse("""<div class="mec-wrap"><article class="mec-single-event">$organizers</article></div>"""))
+                .shouldNotBeNull()
+                .event
+                .let { it.promoters to it.promoterWebsites }
+
+        val house = """<div class="mec-single-event-organizer"><dd class="mec-organizer"><h6>Lindenpark Potsdam</h6></dd></div>"""
+
+        fun additional(name: String) =
+            """<div class="mec-single-event-additional-organizers"><div class="mec-single-event-additional-organizer">
+              <dd class="mec-organizer"><h6>$name</h6></dd></div></div>"""
+
+        promoters(house + additional("LCC Productions")) shouldBe (listOf("LCC Productions") to emptyMap())
+        promoters(house + additional("Lindenpark Potsdam")) shouldBe (emptyList<String>() to emptyMap())
+        promoters("") shouldBe (emptyList<String>() to emptyMap())
+    }
+
+    @Test
     fun `the Kinder category marks a show for children`() {
         val sukini = read("sukini", "SUKINI").event
         sukini.eventType shouldBe EventType.CONCERT.name

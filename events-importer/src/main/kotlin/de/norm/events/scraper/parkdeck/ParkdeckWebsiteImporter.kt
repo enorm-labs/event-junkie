@@ -47,5 +47,10 @@ val PARKDECK_LIMITATIONS =
             LimitedAspect.ARTISTS,
             "a DJ is named only in a subtitle's `mit DJ …` tail; a night that names its DJs only in the text, or none, bills no one",
             verified = "2026-12-13"
+        ),
+        AcceptedLimitation(
+            LimitedAspect.PROMOTERS,
+            "the feed has no organiser field, and the house runs its own series (`unsere Reihe`)",
+            verified = "2026-12-14"
         )
     )

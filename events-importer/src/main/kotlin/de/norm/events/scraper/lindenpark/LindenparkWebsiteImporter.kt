@@ -55,5 +55,10 @@ val LINDENPARK_LIMITATIONS =
     VenueLimitations(
         EventSource.LINDENPARK,
         AcceptedLimitation(LimitedAspect.GENRE, "the categories name formats, not styles", verified = "2026-12-13"),
-        AcceptedLimitation(LimitedAspect.END_TIME, "the event pages print a start and a doors time, never an end", verified = "2026-12-13")
+        AcceptedLimitation(LimitedAspect.END_TIME, "the event pages print a start and a doors time, never an end", verified = "2026-12-13"),
+        AcceptedLimitation(
+            LimitedAspect.PROMOTERS,
+            "most pages have no `Veranstalter` box, and a house night names `Lindenpark Potsdam` there",
+            verified = "2026-12-14"
+        )
     )

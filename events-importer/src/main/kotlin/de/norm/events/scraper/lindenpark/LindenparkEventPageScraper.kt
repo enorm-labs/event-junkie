@@ -162,15 +162,18 @@ class LindenparkEventPageScraper {
         )
     }
 
-    /** The main organiser and its site, unless it is the house itself. */
+    /**
+     * The main organiser and its site, unless it is the house itself. A house night still names an outside one under
+     * `Weitere Veranstalter` now and then (`LCC Productions`), with no site.
+     */
     private fun promoterOf(content: Element): Pair<String, String?>? {
-        val name =
-            content
-                .selectFirst(ORGANIZER)
-                ?.text()
-                .blankToNull()
-                ?.takeUnless { HOUSE.containsMatchIn(it) } ?: return null
-        return name to content.httpUrl(ORGANIZER_URL, "href")
+        val main = content.selectFirst(ORGANIZER)?.text().blankToNull()
+        if (main != null && !HOUSE.containsMatchIn(main)) return main to content.httpUrl(ORGANIZER_URL, "href")
+        return content
+            .select(ADDITIONAL_ORGANIZER)
+            .map { it.text().trim() }
+            .firstOrNull { it.isNotEmpty() && !HOUSE.containsMatchIn(it) }
+            ?.let { it to null }
     }
 
     private fun Element.httpUrl(
@@ -221,6 +224,7 @@ class LindenparkEventPageScraper {
         const val IMAGE = ".mec-events-event-image img[src]"
         const val ORGANIZER = ".mec-single-event-organizer .mec-organizer h6"
         const val ORGANIZER_URL = ".mec-single-event-organizer .mec-organizer-url a[href]"
+        const val ADDITIONAL_ORGANIZER = ".mec-single-event-additional-organizer .mec-organizer h6"
 
         /** The type of each category, in the order that decides a night filed under several: a carnival session is `Fest`, `Kabarett` and `Party`. */
         val TYPE_BY_CATEGORY: List<Pair<String, String>> =
