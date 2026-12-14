@@ -43,9 +43,11 @@ For each worktree except the main checkout and the current one, collect:
 git -C "$wt" status --short --branch            # dirty? ahead of upstream?
 git -C "$wt" log -1 --format='%cr %s'           # last commit
 gh pr list --head "$branch" --state all --json number,state,mergedAt --limit 5
-# gitignored files a removal deletes, without what a build creates again
+# gitignored files a removal deletes, without what a build creates again or the main checkout holds identically
+main=$(git worktree list --porcelain | sed -n '1s/^worktree //p')
 git -C "$wt" ls-files --others --ignored --exclude-standard |
-  grep -Ev '(^|/)(build|node_modules|\.gradle|\.kotlin|dist|dist-injector|playwright-report|test-results|__pycache__)(/|$)'
+  grep -Ev '(^|/)(build|node_modules|\.gradle|\.kotlin|dist|dist-injector|playwright-report|test-results|__pycache__)(/|$)' |
+  while IFS= read -r f; do cmp -s "$wt/$f" "$main/$f" || printf '%s\n' "$f"; done
 # processes running in it
 lsof -d cwd 2>/dev/null | awk -v w="$wt" 'NR>1 && ($NF==w || index($NF, w "/")==1) {print $1, $2}' | sort -u
 ```
@@ -53,7 +55,7 @@ lsof -d cwd 2>/dev/null | awk -v w="$wt" 'NR>1 && ($NF==w || index($NF, w "/")==
 - **Running processes**: any line of output makes the worktree **keep**, whatever its PR says, and the report names the command and PID. A finished session leaves
   a clean worktree and a merged PR, so git and GitHub cannot show that one still runs there. Filter on `cwd`: `lsof +D` also matches Spotlight and a Gradle
   daemon reading a file, and neither means that anything runs there.
-- **Ignored files**: `git status` shows none of them, and `temp/` is the likely place, because AGENTS.md sends plans there. Any line of output moves a worktree
+- **Ignored files**: `git status` shows none of them, and `temp/` is the likely place, because AGENTS.md sends plans there. A file the main checkout holds byte for byte is no loss and drops out: that is what `.worktreeinclude` copies into every Claude-created worktree. Any line of output moves a worktree
   that would be **safe** to **ask first**, and the report names the files. The operator decides; do not copy them anywhere first.
 - **`locked`**: `claude agent … (pid N start …)` names the agent process. `ps -p N -o lstart=` shows whether it still runs. A live PID with the same start
   time is **keep**. A dead PID is an orphaned agent worktree: classify it by its contents like any other, and unlock it before removal.
