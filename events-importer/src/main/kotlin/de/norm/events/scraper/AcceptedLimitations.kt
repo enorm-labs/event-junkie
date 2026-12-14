@@ -180,6 +180,7 @@ import de.norm.events.scraper.tiffanyclub.TIFFANY_CLUB_LIMITATIONS
 import de.norm.events.scraper.tipiamkanzleramt.TIPI_AM_KANZLERAMT_LIMITATIONS
 import de.norm.events.scraper.torhausberlin.TORHAUS_BERLIN_LIMITATIONS
 import de.norm.events.scraper.tresor.TRESOR_LIMITATIONS
+import de.norm.events.scraper.twerk.T_WERK_LIMITATIONS
 import de.norm.events.scraper.ufafabrik.UFA_FABRIK_LIMITATIONS
 import de.norm.events.scraper.urania.URANIA_LIMITATIONS
 import de.norm.events.scraper.urbanspree.URBAN_SPREE_LIMITATIONS
@@ -393,6 +394,7 @@ object AcceptedLimitations {
             TIPI_AM_KANZLERAMT_LIMITATIONS,
             TORHAUS_BERLIN_LIMITATIONS,
             TRESOR_LIMITATIONS,
+            T_WERK_LIMITATIONS,
             UBER_ARENA_LIMITATIONS,
             UBER_EATS_MUSIC_HALL_LIMITATIONS,
             UFA_FABRIK_LIMITATIONS,
