@@ -1,5 +1,6 @@
 package de.norm.events.scraper.buergerhausneuenhagen
 
+import de.norm.events.event.ArtistRole
 import de.norm.events.event.EventFeature
 import de.norm.events.event.EventType
 import de.norm.events.scraper.ScrapedEvent
@@ -167,6 +168,39 @@ class BuergerhausNeuenhagenEventPageScraperTest {
         val event = scraper.enrich(row("Jazz und Jam im Bürgerhaus - Swing und Latin Jazz vom Feinsten"), Jsoup.parse("<div id=single-view-1></div>", BASE))
 
         event.shouldNotBeNull().artists.shouldBeEmpty()
+    }
+
+    @Test
+    fun `a party bills the DJ of its title as main act and the warm-up of its text as support (#6520)`() {
+        val event = read("dance-deluxe", "DANCE DELUXE mit DJ Thomas Lizzara", EventType.PARTY)
+
+        event.artists.map { it.name to it.role } shouldBe
+            listOf("DJ Thomas Lizzara" to ArtistRole.HEADLINER, "DJ RIC´OH" to ArtistRole.SUPPORT)
+    }
+
+    @Test
+    fun `a warm-up after a colon runs to the next and`() {
+        val page = Jsoup.parse("<div id=single-view-1><div id=modern-view-image></div><div>WARM-UP: DJ Anna und Tanz bis spät</div></div>", BASE)
+
+        scraper
+            .enrich(row("Disco Night mit DJ Ben, live!", EventType.PARTY), page)
+            .shouldNotBeNull()
+            .artists
+            .map { it.name to it.role } shouldBe listOf("DJ Ben" to ArtistRole.HEADLINER, "DJ Anna" to ArtistRole.SUPPORT)
+    }
+
+    @Test
+    fun `a party that names no DJ bills nobody`() {
+        scraper
+            .enrich(row("Ü30 Party im Bürgerhaus", EventType.PARTY), Jsoup.parse("<div id=single-view-1></div>", BASE))
+            .shouldNotBeNull()
+            .artists
+            .shouldBeEmpty()
+    }
+
+    @Test
+    fun `a text that lists a band's musicians with their instruments bills none of them (#6520)`() {
+        read("jazz-und-jam", "Jazz und Jam im Bürgerhaus - Swing und Latin Jazz vom Feinsten").artists.shouldBeEmpty()
     }
 
     private companion object {

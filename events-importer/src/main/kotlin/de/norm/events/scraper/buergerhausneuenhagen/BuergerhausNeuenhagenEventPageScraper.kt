@@ -1,5 +1,6 @@
 package de.norm.events.scraper.buergerhausneuenhagen
 
+import de.norm.events.event.ArtistRole
 import de.norm.events.event.EventType
 import de.norm.events.genretag.GENRE_SYNONYMS
 import de.norm.events.genretag.lookupKey
@@ -11,6 +12,7 @@ import de.norm.events.scraper.childrensShowPhrase
 import de.norm.events.scraper.descriptionText
 import de.norm.events.scraper.forChildrenIf
 import de.norm.events.scraper.hasFreeEntryPhrase
+import de.norm.events.scraper.isNonArtistName
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
 
@@ -54,11 +56,14 @@ class BuergerhausNeuenhagenEventPageScraper {
      * names its band last (`FOREVER QUEEN - performed by Queen Alive`, `Die Udo Lindenberg Tribute Show - Panik Power Band`),
      * and a night of the house itself bills nobody. So does a head that is a genre (`K-Pop Live!`), or the idol a tribute
      * text honours: `ABBA - The Concert` ("ABBA-Tribute-Shows"), `TINA - The Rock Legend` ("Tina Turner"), #6503.
+     * A party bills its DJs ([djsOf]). A text that lists a band's musicians with their instruments bills none of them:
+     * they are members, not acts (#6520).
      */
     private fun artistsOf(
         event: ScrapedEvent,
         description: String?
     ): List<ScrapedArtist> {
+        if (event.eventType == EventType.PARTY.name) return djsOf(event.title, description)
         if (event.eventType != EventType.CONCERT.name) return buildArtistsForEventType(event.title, null, event.eventType, description)
         val named =
             NAMED_ACT
@@ -73,6 +78,19 @@ class BuergerhausNeuenhagenEventPageScraper {
         val artists = buildArtistsForEventType(act, if (band == null) parts.getOrNull(1)?.trim() else null, event.eventType, description)
         val genreForName = artists.any { lookupKey(it.name) in GENRE_SYNONYMS }
         return if (genreForName || honoursIdol(act, description)) emptyList() else artists
+    }
+
+    /**
+     * The main act a party title bills after `mit` (`DANCE DELUXE mit DJ Thomas Lizzara`), then the warm-up its text names
+     * (`einem Warm-Up von DJ RIC´OH!`). The flyer prints the same as `MAIN-ACT:` and `WARM-UP:` (#6520).
+     */
+    private fun djsOf(
+        title: String,
+        description: String?
+    ): List<ScrapedArtist> {
+        val main = TITLE_DJ.findAll(title).map { ScrapedArtist(it.groupValues[1].trim(), ArtistRole.HEADLINER, titleDerived = true) }
+        val warmUp = WARM_UP_DJ.findAll(description.orEmpty()).map { ScrapedArtist(it.groupValues[1].trim(), ArtistRole.SUPPORT) }
+        return (main + warmUp).filterNot { isNonArtistName(it.name) }.distinctBy { it.name.lowercase() }.toList()
     }
 
     /** A tribute text that writes [head] as part of the honoured artist's name: `ABBA-Tribute-Shows`, `Tina Turner`. */
@@ -129,6 +147,11 @@ class BuergerhausNeuenhagenEventPageScraper {
         val TRIBUTE_HEAD = Regex("""\bTribute\b""", RegexOption.IGNORE_CASE)
         val CONCERT_SUFFIX = Regex("""\s+[-–]\s+Konzert$""", RegexOption.IGNORE_CASE)
         val ACT_SEPARATOR = Regex("""\s+[-–]\s+|:\s+""")
+
+        /** A DJ name runs to `und`, a comma, `!` or the line end. */
+        const val DJ_NAME = """(DJ\s+[^,!\n]+?)(?=\s+und\b|[,!\n]|$)"""
+        val TITLE_DJ = Regex("""\bmit\s+""" + DJ_NAME)
+        val WARM_UP_DJ = Regex("""\bWarm-?Up(?:\s+von|\s*:)\s+""" + DJ_NAME, RegexOption.IGNORE_CASE)
         val NAMED_ACT = Regex("""(?:performed by|präsentiert von|Konzert mit|Spezial mit(?: den| der| dem)?)\s+([^"“”„]+)""", RegexOption.IGNORE_CASE)
     }
 }
