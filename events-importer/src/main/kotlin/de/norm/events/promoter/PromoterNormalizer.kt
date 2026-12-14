@@ -368,6 +368,9 @@ private val NAME_CORRECTIONS: Map<String, String> =
         "thepick" to "The Pick",
         // Privatclub credits "Nowandever" in one word; it is the reviewed "Now And Ever" (/artist-cleanup).
         "nowandever" to "Now And Ever",
+        // Bürgerhaus Neuenhagen credits the family-musical producer by its trading name, "Why Not - Events und
+        // Kommunikation UG"; Admiralspalast as "Why Not" (#6521).
+        "whynoteventsundkommunikation" to "Why Not",
         // The station spells itself in one lowercase word; one venue writes "Radio Eins".
         "radioeins" to "radioeins",
         // "tipBerlin", "tip Berlin" and Zitadelle's bare "Tip" are the city magazine; no other promoter
