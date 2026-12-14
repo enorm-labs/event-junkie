@@ -16,6 +16,10 @@
 #
 # The "N importer classes cover M sources" sentence is checked too: N against the EventSource
 # entries, M against the Imported rows (#3953).
+#
+# The Second language table holds one row per Imported row, matched by name. The sentence under it
+# states the table's tallies: Yes, No, Unknown, the "Translated" rows and the "One field" rows
+# (#6588). A count is digits or an English word up to ninety-nine ("Seventeen").
 
 set -euo pipefail
 
@@ -54,6 +58,27 @@ LC_ALL=C awk -v entries="$ENTRIES" '
         gsub(/^ +| +$/, "", parts[n + 1])
         return parts[n + 1]
     }
+    # A count as the sentence writes it: "18", "Eighteen", "twenty-one". -1 when unreadable.
+    function number(word,    w, parts, i, n) {
+        w = tolower(word)
+        if (w ~ /^[0-9]+$/) return w + 0
+        n = split(w, parts, "-")
+        if (n == 1 && (w in units)) return units[w]
+        if (n == 1 && (w in tens)) return tens[w]
+        if (n == 2 && (parts[1] in tens) && (parts[2] in units) && units[parts[2]] < 10) return tens[parts[1]] + units[parts[2]]
+        return -1
+    }
+    # The leading word of [text], which ends at the first space.
+    function lead(text) {
+        return substr(text, 1, index(text, " ") - 1)
+    }
+
+    BEGIN {
+        split("zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen", unitwords, " ")
+        for (i = 1; i in unitwords; i++) units[unitwords[i]] = i - 1
+        split("twenty thirty forty fifty sixty seventy eighty ninety", tenwords, " ")
+        for (i = 1; i in tenwords; i++) tens[tenwords[i]] = (i + 1) * 10
+    }
 
     /^```/ { fenced = !fenced }
     fenced { prev = $0; next }
@@ -86,9 +111,24 @@ LC_ALL=C awk -v entries="$ENTRIES" '
                 }
             } else {
                 rows[key]++
+                if (key == "-imported") imported[cell($0, 1)] = 1
+                if (key == "-second-language") {
+                    languages[cell($0, 1)] = 1
+                    tally[cell($0, 2)]++
+                    if (cell($0, 4) == "Translated" || cell($0, 4) == "One field") tally[cell($0, 4)]++
+                }
             }
         }
     }
+
+    match($0, /[0-9]+ sources have a second language, [0-9]+ have none, and [0-9]+ are unknown\./) {
+        split(substr($0, RSTART, RLENGTH), words, " ")
+        said["Yes"] = words[1]
+        said["No"] = words[7]
+        said["Unknown"] = words[11]
+    }
+    match($0, /[A-Za-z0-9-]+ translate the event text on a second page\./) { said["Translated"] = lead(substr($0, RSTART)) }
+    match($0, /[A-Za-z0-9-]+ put both languages in one field\./) { said["One field"] = lead(substr($0, RSTART)) }
 
     match($0, /^[0-9]+ importer classes cover [0-9]+ sources/) {
         split(substr($0, 1, RLENGTH), words, " ")
@@ -112,6 +152,31 @@ LC_ALL=C awk -v entries="$ENTRIES" '
                 bad = 1
             }
         }
+        if (!("-second-language" in heading)) {
+            print "  no \"## Second language\" section: the check cannot read its table" > "/dev/stderr"
+            bad = 1
+        } else {
+            sl = heading["-second-language"]
+            for (n in imported) if (!(n in languages)) {
+                printf "  \"%s\" is imported, and \"## %s\" has no row for it\n", n, sl > "/dev/stderr"
+                bad = 1
+            }
+            for (n in languages) if (!(n in imported)) {
+                printf "  \"## %s\" has a row for \"%s\", which is not imported\n", sl, n > "/dev/stderr"
+                bad = 1
+            }
+            split("Yes|No|Unknown|Translated|One field", tallied, "|")
+            for (i = 1; i in tallied; i++) {
+                k = tallied[i]
+                if (!(k in said)) {
+                    printf "  the sentence under \"## %s\" states no \"%s\" count\n", sl, k > "/dev/stderr"
+                    bad = 1
+                } else if (number(said[k]) != tally[k] + 0) {
+                    printf "  the sentence under \"## %s\" says %s for \"%s\", and the table holds %d\n", sl, said[k], k, tally[k] > "/dev/stderr"
+                    bad = 1
+                }
+            }
+        }
         if (statuses == 0 || countcol == "") {
             print "  no status table with a Count column: the check cannot read the document" > "/dev/stderr"
             exit 1
@@ -129,10 +194,11 @@ LC_ALL=C awk -v entries="$ENTRIES" '
             }
         }
         if (bad) exit 1
-        printf "Source counts agree: %s; %s importer classes.\n", summary, classes
+        printf "Source counts agree: %s; %s importer classes; second language %d yes, %d no, %d unknown.\n", summary, classes, tally["Yes"], tally["No"], tally["Unknown"]
     }
 ' "$DOC" || {
     echo >&2
     echo "${DOC#"$REPO_ROOT"/} is out of step. Write the row counts into the status table's Count column and the sentence under ✅ Imported." >&2
+    echo "Give every imported source a row under 🌐 Second language, and write that table's tallies into the sentence under it." >&2
     exit 1
 }
