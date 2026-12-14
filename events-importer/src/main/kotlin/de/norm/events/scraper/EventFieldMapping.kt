@@ -252,9 +252,9 @@ private val WHITESPACE_RUN = Regex("""[\s\u00A0\u202F]+""")
 
 /**
  * A free-entry phrase unambiguous enough for any text field: "Eintritt frei", "Eintritt: Frei", "Eintritt ist frei",
- * "freier Eintritt", "bei freiem Eintritt", "kostenloser Eintritt", "Kostenfreie Tickets", "free
- * entry", "free admission", "FREE RSVP!", "Admission free", "no entrance fee". Multi-word, so it cannot collide with a band or
- * festival name or with a bare "kostenfrei (zzgl. Parkeintritt)", and whole-word, so "Eintritt
+ * "freier Eintritt", "bei freiem Eintritt", "kostenloser Eintritt", "Kostenfreie Tickets", "free entry", "free entrance",
+ * "free admission", "FREE RSVP!", "Admission free", "Entrance: free", "no entrance fee". Multi-word, so it cannot collide
+ * with a band or festival name or with a bare "kostenfrei (zzgl. Parkeintritt)", and whole-word, so "Eintritt
  * freiwillig" (pay what you want) is not free. [hasFreeEntryPhrase] applies it; a scraper that
  * only drops such a line from a description reads the pattern itself.
  */
@@ -265,8 +265,8 @@ val FREE_ENTRY_PHRASE =
             """freie[mnr]?\s+eintritt""",
             """kostenlose[mnr]?\s+eintritt""",
             """kostenfreie[mnr]?\s+(?:eintritt|tickets?|karten)""",
-            """free\s+(?:entry|admission|rsvp)""",
-            """admission\s*:?\s*free""",
+            """free\s+(?:entry|entrance|admission|rsvp)""",
+            """(?:admission|entrance)\s*:?\s*free""",
             """no\s+(?:entrance|entry)\s+fee"""
         ).joinToString("|", prefix = """\b(?:""", postfix = """)\b"""),
         RegexOption.IGNORE_CASE
@@ -295,7 +295,7 @@ private val TIME_LIMITED_FREE =
 
 private const val FREE_WORD = """(?:free|frei(?:e[mnr]?)?|gratis|kostenlos(?:e[mnr]?)?|umsonst)"""
 
-private const val FREE_WORD_PHRASE = """(?:eintritt\s*(?::|\s+ist)?\s*)?\b$FREE_WORD\b(?:\s+(?:eintritt|entry|admission|rsvp))?"""
+private const val FREE_WORD_PHRASE = """(?:eintritt\s*(?::|\s+ist)?\s*)?\b$FREE_WORD\b(?:\s+(?:eintritt|entry|entrance|admission|rsvp))?"""
 
 private val CONCESSION_GROUP =
     listOf(

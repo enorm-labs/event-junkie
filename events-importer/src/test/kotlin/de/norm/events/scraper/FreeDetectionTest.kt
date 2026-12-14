@@ -27,6 +27,18 @@ class FreeDetectionTest {
     }
 
     @Test
+    fun `hasFreeEntryPhrase reads free entrance, but not one limited in time or to a group`() {
+        // Event 16785, ACUD's "Free entrance".
+        hasFreeEntryPhrase("Free entrance") shouldBe true
+        hasFreeEntryPhrase("Entrance: free") shouldBe true
+        hasFreeEntryPhrase("ENTRANCE FREE") shouldBe true
+        hasFreeEntryPhrase("free entrance before 23h") shouldBe false
+        hasFreeEntryPhrase("free entrance for members") shouldBe false
+        hasFreeEntryPhrase("Entrance: free for members") shouldBe false
+        hasFreeEntryPhrase("Free entrance, pay what you want") shouldBe false
+    }
+
+    @Test
     fun `hasFreeEntryPhrase does not read a paid night that asks for an RSVP as free`() {
         hasFreeEntryPhrase("RSVP required, 10 €") shouldBe false
         hasFreeEntryPhrase("RSVP for free drinks") shouldBe false

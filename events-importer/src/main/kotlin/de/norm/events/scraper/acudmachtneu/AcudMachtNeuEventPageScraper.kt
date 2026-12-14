@@ -25,7 +25,7 @@ import java.time.LocalTime
 /**
  * Pure parser for one ACUD event page. The header line names the room and one time, `ACUD CLUB 20h → Concert`. The
  * text below repeats the facts in free form: a labelled `Start:` there wins over the header's time, which is sometimes
- * the doors time. `Doors:`, `Entrance:`, `Tickets: 16E`, `Club tickets:` and `FREE ENTRY` lines, also after a `•` bullet, a ticket
+ * the doors time. `Doors:`, `Entrance:`, `Tickets: 16E`, `Club tickets:` and `FREE ENTRY` or `Free entrance` lines, also after a `•` bullet, a ticket
  * link after `Presale:`, `Ticketing` or `presale link:`, or one that reads `PRESALE ONLY`, a plain-text URL after `Presale:`, and a
  * `Line up` or `// dj:` paragraph are read where present. A price line with two amounts is kept as the note.
  * `PRESALE ONLY` makes the entrance amount a presale price, and the amount lines below it the note.
@@ -219,7 +219,7 @@ class AcudMachtNeuEventPageScraper {
         /** `16E` or `28e`, but not the `E` that starts a word (`3 Ebenen`, `2026 E-Werk`). */
         val LETTER_E_EURO = Regex("""(\d)\s?[eE](?![\p{L}\d-])""")
 
-        val FREE_ENTRY = Regex("""^\s*(?:free entry|free admission|eintritt frei)\b""", RegexOption.IGNORE_CASE)
+        val FREE_ENTRY = Regex("""^\s*(?:free entry|free entrance|free admission|eintritt frei)\b""", RegexOption.IGNORE_CASE)
 
         /** `15 - 18 €` is a sliding scale, kept as the venue wrote it. */
         val RANGE = Regex("""\d\s*[-–]\s*\d""")
