@@ -311,6 +311,7 @@ private val FETCHES_BEYOND_ENTRY_PAGE: Set<EventSource> =
         EventSource.GALILAEAKIRCHE,
         EventSource.GIRI,
         EventSource.HAFENBAR,
+        EventSource.HANS_OTTO_THEATER,
         EventSource.HAU1,
         EventSource.HAU2,
         EventSource.HAU3,
