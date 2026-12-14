@@ -427,6 +427,20 @@ class EventFieldMappingTest {
     }
 
     @Test
+    fun `parseRelocation reads no town as a destination, and ends a name at a modal verb (#6515)`() {
+        // Waschhaus: "in Potsdam" names where the show was.
+        val waschhaus =
+            "Die für den 17.03.2027 geplante Live-Show von Arnd Zeigler in Potsdam muss leider verlegt werden. " +
+                "Der neue Termin ist Mittwoch, der 19.05.2027."
+        parseRelocation(waschhaus) shouldBe Relocation(from = null, to = null)
+        parseRelocation("Die Lesung in Bernau bei Berlin wird verlegt") shouldBe Relocation(from = null, to = null)
+        // A town before the note does not hide the house after it.
+        parseRelocation("Das Konzert in Berlin wird vom Lido in Cassiopeia verlegt") shouldBe Relocation(from = "Lido", to = "Cassiopeia")
+        parseRelocation("Die Show im Lido muss vom Lido ins Hole 44 verlegt werden") shouldBe Relocation(from = "Lido", to = "Hole 44")
+        parseRelocation("Die Show wird verlegt in Frannz") shouldBe Relocation(from = null, to = "Frannz")
+    }
+
+    @Test
     fun `parseRelocation de-shouts a destination set in capitals and keeps a styled one`() {
         parseRelocation("VERLEGT INS ASTRA KULTURHAUS") shouldBe Relocation(from = null, to = "Astra Kulturhaus")
         parseRelocation("VERLEGT VOM LIDO INS DJ PALAST") shouldBe Relocation(from = "Lido", to = "DJ Palast")

@@ -42,10 +42,12 @@ fun parseRelocation(text: String): Relocation? {
             .split(unquoted)
             .filter { RELOCATION_WORD.containsMatchIn(it) || movesHouse(it) }
             .joinToString("\n")
-    val to = RELOCATION_TO.find(moves) ?: RELOCATION_TO_BARE.find(moves)
+    val to =
+        RELOCATION_TO.find(moves)?.let { venueName(it.groupValues[1]) }
+            ?: RELOCATION_TO_BARE.findAll(moves).map { venueName(it.groupValues[1]) }.firstOrNull { it?.lowercase() !in TOWNS }
     return Relocation(
         from = RELOCATION_FROM.find(moves)?.let { venueName(it.groupValues[1]) },
-        to = to?.let { venueName(it.groupValues[1]) }
+        to = to
     )
 }
 
@@ -175,8 +177,9 @@ fun resolveDatedRelocation(
  * A note that names [eventDate] before the new date pairs the two, and wins: Die Wühlmäuse lists
  * "Der 06.11.2026, 20 Uhr verschiebt sich auf den 05.11.2027" for each night of a run. Otherwise the
  * first new date counts, after [eventDate] on a `POSTPONED` row. A note with no "auf <date>" falls back
- * to Velodrom's "findet nun am 10.12.2026 in der Uber Arena statt" (#6215). Null on any other status,
- * and for a note that names no such date.
+ * to Velodrom's "findet nun am 10.12.2026 in der Uber Arena statt" (#6215), and on a `POSTPONED` row to
+ * Waschhaus's "Der neue Termin ist Mittwoch, der 19.05.2027" (#6515). Null on any other status, and for a
+ * note that names no such date.
  */
 fun relocatedOn(
     status: String,
@@ -201,6 +204,9 @@ fun relocatedOn(
         }
     return paired ?: notes.firstNotNullOfOrNull { note -> POSTPONED_TO_DATE.findAll(note).mapNotNull(::targetDate).firstOrNull(moved) }
         ?: notes.firstNotNullOfOrNull { note -> TAKES_PLACE_ON.findAll(note).mapNotNull(::targetDate).firstOrNull(moved) }
+        ?: notes
+            .takeIf { status == EventStatus.POSTPONED.name }
+            ?.firstNotNullOfOrNull { note -> NEW_DATE_IS.findAll(note).mapNotNull(::targetDate).firstOrNull(moved) }
 }
 
 /** Any date written as digits: "06.11.2026", "29.10.26". */
@@ -216,6 +222,14 @@ internal val POSTPONED_TO_DATE = Regex("""\bauf\s+(?:de[nm]\s+)?(\d{1,2})\.(\d{1
 private val TAKES_PLACE_ON =
     Regex(
         """\bfindet\s+(?:nun|jetzt|stattdessen)\s+am\s+(\d{1,2})\.(\d{1,2})\.(\d{4}|\d{2})(?!\d)[^!?\n]{0,80}?\sstatt\b""",
+        RegexOption.IGNORE_CASE
+    )
+
+/** The new date, named as the new appointment: "Neuer Termin: 19.05.2027", "Der neue Termin ist Mittwoch, der 19.05.2027". */
+private val NEW_DATE_IS =
+    Regex(
+        """\bneuer?\s+Termin\b(?:\s+ist)?:?\s+(?:(?:Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag|Sonntag),?\s+)?(?:der\s+)?""" +
+            """(\d{1,2})\.(\d{1,2})\.(\d{4}|\d{2})(?!\d)""",
         RegexOption.IGNORE_CASE
     )
 
@@ -252,9 +266,10 @@ private val RELOCATION_WORD = Regex("""(?<!vor)verlegt\b|\bverlegung\b|\breloc|\
  * between two letters is part of the name: "Max-Schmeling-Halle", not "Max" (#4332). A date
  * phrase stops it too — a preposition, an optional article and a day with a dot: "ins Hole44 auf
  * den 17.03.2027" names `Hole44` (#5561). A bare "am" does not, because "Haus am See" is one house.
+ * A modal verb stops it as well: "in Potsdam muss leider verlegt werden" names `Potsdam` (#6515).
  */
 private const val NAME_BODY =
-    """(\p{L}[^,.!?;:()\[\]–—/*|<>"„“\n]*?)(?=\s*(?:-(?!\p{L})|\s-|[–—,.!?;:()\[\]/*|<>"„“\n]|(?:hoch)?verlegt\b|verschoben\b|\bins\b|\bin\b|\bnach\b|\bvom\b|\bvon\b|\baus\b|\bmoved\b|\b(?:auf|am|zum)\s+(?:de[nm]\s+)?\d{1,2}\.|$))"""
+    """(\p{L}[^,.!?;:()\[\]–—/*|<>"„“\n]*?)(?=\s*(?:-(?!\p{L})|\s-|[–—,.!?;:()\[\]/*|<>"„“\n]|(?:hoch)?verlegt\b|verschoben\b|\bins\b|\bin\b|\bnach\b|\bvom\b|\bvon\b|\baus\b|\bmoved\b|\b(?:muss|müssen|wird|werden|kann|können|soll|sollen)\b|\b(?:auf|am|zum)\s+(?:de[nm]\s+)?\d{1,2}\.|$))"""
 
 /** The destination, named with a contracted or articled preposition: "ins Metropol", "in den Privatclub", "nach Kreuzberg", "to Hole 44". */
 private val RELOCATION_TO =
@@ -263,9 +278,15 @@ private val RELOCATION_TO =
 /**
  * The destination after a bare "in" — Lido's "vom Lido in Cassiopeia verlegt", Gretchen's
  * "verlegt in Frannz". Read only when [RELOCATION_TO] finds nothing, because prose puts "in
- * Berlin" in front of the real note.
+ * Berlin" in front of the real note. A town ([TOWNS]) is skipped for the same reason.
  */
 private val RELOCATION_TO_BARE = Regex("""\bin\s+$NAME_BODY""", RegexOption.IGNORE_CASE)
+
+/**
+ * The towns of the scope (EVENT_SCOPE.md §1). "Live-Show von Arnd Zeigler in Potsdam muss leider verlegt
+ * werden" names where the show was, not a house it moves to (#6515).
+ */
+private val TOWNS = setOf("berlin", "potsdam", "bernau", "bernau bei berlin", "neuenhagen", "neuenhagen bei berlin")
 
 /**
  * The origin: "vom Huxleys", "von der Uber Eats Music Hall", "aus dem Gretchen", "from the

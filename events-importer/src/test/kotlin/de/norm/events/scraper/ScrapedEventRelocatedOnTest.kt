@@ -227,6 +227,34 @@ class ScrapedEventRelocatedOnTest {
         cancelled.toEntity().status shouldBe "POSTPONED"
     }
 
+    @Test
+    fun `toEventEntity keeps a show postponed in its own town postponed, with the new appointment's date (#6515)`() {
+        val note =
+            "Die für den 17.03.2027 geplante Live-Show von Arnd Zeigler in Potsdam muss leider verlegt werden. " +
+                "Der neue Termin ist Mittwoch, der 19.05.2027."
+        val march = scrapedEvent(title = "Arnd Zeigler - Verschoben!", status = "POSTPONED", description = note, eventDate = LocalDate.of(2027, 3, 17))
+        march.toEntity("waschhaus-potsdam").also {
+            it.status shouldBe "POSTPONED"
+            it.relocatedTo.shouldBeNull()
+            it.relocatedOn shouldBe LocalDate.of(2027, 5, 19)
+        }
+        // A long title and a show over midnight change nothing.
+        march
+            .copy(title = "Arnd Zeigler – " + "Zeiglers wunderbare Welt des Fußballs ".repeat(8).trim(), endDate = LocalDate.of(2027, 3, 18))
+            .toEntity("waschhaus-potsdam")
+            .relocatedOn shouldBe LocalDate.of(2027, 5, 19)
+        // The short form, without a weekday.
+        scrapedEvent(status = "POSTPONED", statusNote = "Neuer Termin: 19.05.27", eventDate = LocalDate.of(2027, 3, 17)).toEntity().relocatedOn shouldBe
+            LocalDate.of(2027, 5, 19)
+        // A new appointment before the row's own date is not where it moved.
+        scrapedEvent(status = "POSTPONED", statusNote = "Neuer Termin: 01.02.2027", eventDate = LocalDate.of(2027, 3, 17)).toEntity().relocatedOn.shouldBeNull()
+        // Only a postponed row reads the new appointment.
+        EventStatus.entries.filter { it != EventStatus.POSTPONED }.forEach { status ->
+            val entity = scrapedEvent(status = status.name, statusNote = "Der neue Termin ist der 19.05.2027", eventDate = LocalDate.of(2027, 3, 17)).toEntity()
+            withClue("$status stored as ${entity.status}") { entity.relocatedOn.shouldBeNull() }
+        }
+    }
+
     private fun scrapedEvent(
         title: String = "Berliner Weisse",
         description: String? = null,
