@@ -140,20 +140,24 @@ jobs:
           distribution: temurin
           java-version: '25'
 
-      # **Caching is disabled here, and only here.** zizmor's `cache-poisoning`: a restored cache is code this
-      # job runs with the GHCR credential. A pull-request run cannot write `main`'s scope, but every job that
-      # runs in it can, `workflow_run` jobs that check out a bot's branch included. The build workflows keep
-      # their caches because they publish nothing.
+      # comment-lint: allow a dated suppression, per the reason in zizmor.yml
+      # 2026-12-14 — the `ignore` below: a restored cache is code this job runs with the GHCR credential, so
+      # reading it is safe only while every job that writes `main`'s scope builds reviewed code. A job that
+      # builds a bot's branch or an agent's edits restores read-only for that reason. A cold Gradle home draws
+      # a 429 from Maven Central for the plugin markers, and the retry below does not outlast it (#6423).
+      # The cache key names the job, and a read-only job never writes its own, so the fallback took whichever
+      # job wrote last: `notices` resolves no compiler plugin. `CACHE_KEY_JOB` restores build-backend.yml's
+      # `build`, which compiles both services. It is undocumented; gradle/actions' own tests set it.
       - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0  # zizmor: ignore[cache-poisoning]
+        env:
+          GRADLE_BUILD_ACTION_CACHE_KEY_JOB: build
         with:
-          cache-disabled: true
+          cache-read-only: true
 
       # `-Pversion=` reaches `bootBuildInfo`, so `/actuator/info` reports exactly the string the image is
-      # tagged with. A cold Gradle home fails now and then on "Plugin org.jetbrains.kotlin.jvm was not
-      # found" within 20 s, and Gradle's own retry does not fire for it; the next attempt passes (#6423).
-      # Gradle hides the HTTP status behind "not found", so a failed attempt asks both plugin repositories
-      # for the marker POM itself, and the retries log at `--info`.
+      # tagged with. A cache miss still starts cold. Gradle hides the HTTP status behind "Plugin … was not
+      # found", so a failed attempt asks both plugin repositories for the marker POM itself (#6423).
       - name: Extract the layered jars
         env:
           VERSION: ${{ steps.version.outputs.value }}
@@ -161,9 +165,7 @@ jobs:
           kotlin=$(sed -n 's/.*kotlin("jvm") version "\(.*\)"/\1/p' settings.gradle.kts)
           marker="org/jetbrains/kotlin/jvm/org.jetbrains.kotlin.jvm.gradle.plugin/${kotlin}/org.jetbrains.kotlin.jvm.gradle.plugin-${kotlin}.pom"
           for attempt in 1 2 3; do
-            flags=()
-            if [[ "$attempt" -gt 1 ]]; then flags=(--info); fi
-            ./gradlew -Pversion="$VERSION" "${flags[@]}" :events-bff:bootJarLayers :events-importer:bootJarLayers && exit 0
+            ./gradlew -Pversion="$VERSION" :events-bff:bootJarLayers :events-importer:bootJarLayers && exit 0
             for repo in https://repo.maven.apache.org/maven2 https://plugins.gradle.org/m2; do
               status=$(curl -sS -L -o /dev/null --max-time 20 -w '%{http_code} after %{num_redirects} redirects' "${repo}/${marker}" 2>&1 | tr "\n" " " || true)
               echo "::warning::Gradle failed on attempt ${attempt} of 3; ${repo} answers ${status} for the Kotlin plugin marker"
@@ -179,7 +181,7 @@ jobs:
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0  # zizmor: ignore[cache-poisoning]
         with:
           node-version: '26' # should match the version specified in .nvmrc
-          # No `cache: 'npm'` here, for the same cache-poisoning reason as Gradle above.
+          # No `cache: 'npm'` here: the cache-poisoning risk above, with no cold-start failure to pay for it.
 
       - name: Install frontend dependencies
         working-directory: events-frontend
