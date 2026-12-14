@@ -2,6 +2,7 @@ package de.norm.events.scraper.acudmachtneu
 
 import de.norm.events.event.ArtistRole
 import de.norm.events.scraper.ScrapedEvent
+import de.norm.events.scraper.detectFree
 import de.norm.events.scraper.fixtureDocument
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactly
@@ -143,6 +144,15 @@ class AcudMachtNeuEventPageScraperTest {
         free.priceBoxOffice.shouldBeNull()
         link.priceNote.shouldBeNull()
         link.priceBoxOffice.shouldBeNull()
+    }
+
+    @Test
+    fun `keeps a free-entrance line as the note, and the night is free`() {
+        // Event 16785.
+        val event = scrapeContent("<strong>Every story burns, like fire<br />SUN 13.12.2026,17H ACUD Galerie</strong><br />Free entrance")
+
+        event.priceNote shouldBe "Free entrance"
+        detectFree(event.pricePresale, event.priceBoxOffice, event.priceNote) shouldBe true
     }
 
     @Test
