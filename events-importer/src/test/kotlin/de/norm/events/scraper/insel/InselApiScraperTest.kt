@@ -2,8 +2,11 @@ package de.norm.events.scraper.insel
 
 import de.norm.events.common.BERLIN
 import de.norm.events.event.ArtistRole
+import de.norm.events.event.EventStatus
+import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
+import de.norm.events.scraper.dateTitleId
 import de.norm.events.scraper.fixtureText
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactly
@@ -16,6 +19,8 @@ import io.kotest.matchers.string.shouldNotContain
 import io.kotest.matchers.string.shouldStartWith
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.CsvSource
 import java.time.Clock
 import java.time.Instant
 import java.time.LocalDate
@@ -456,4 +461,97 @@ class InselApiScraperTest {
         german shouldNotContain "English"
         dead.descriptionAlt.shouldNotBeNull() shouldStartWith "The American band the Grateful Dead was unlike any other"
     }
+
+    @Test
+    fun `stores each show of a Doppelkonzert as its own row, sold out per show`() {
+        // Event 4990: `Konzert 1 (Tickets siehe unten!)` at 13:30, `Konzert 2 (ausverkauft!)` at 17:00 (#6516).
+        val page = scraper.eventPage(fixtureText("insel/insel-detail-13-12-2026-dyse-family-friends-all-ages-0-99.json")).shouldNotBeNull()
+        val node = InselEventNode(name = "DŸSE - Family & Friends - All Ages 0-99", slug = "dyse", time = "2026-12-13T13:00:00+01:00")
+        val shows = scraper.event(node.withPage(page), sourceUrl)
+
+        shows shouldHaveSize 2
+        val (first, second) = shows
+        val nightId = EventSource.INSEL.dateTitleId(LocalDate.of(2026, 12, 13), "DŸSE - Family & Friends - All Ages 0-99")
+        first.sourceId shouldBe nightId
+        first.doorsTime shouldBe LocalTime.of(13, 0)
+        first.startTime shouldBe LocalTime.of(13, 30)
+        first.soldOut shouldBe false
+        second.sourceId shouldBe "$nightId-1700"
+        second.eventDate shouldBe LocalDate.of(2026, 12, 13)
+        second.doorsTime shouldBe LocalTime.of(16, 0)
+        second.startTime shouldBe LocalTime.of(17, 0)
+        second.soldOut shouldBe true
+        second.ticketUrl shouldBe first.ticketUrl
+        second.artists shouldBe first.artists
+    }
+
+    @Test
+    fun `keeps a single sold-out show one row`() {
+        val night = doubleBill("Einlass 19.00 Uhr<br>Beginn 20.00 Uhr<br>AUSVERKAUFT").single()
+        night.soldOut shouldBe true
+        night.sourceId shouldBe "insel:2026-12-13-the-act"
+    }
+
+    @Test
+    fun `marks every show sold out when the notice stands outside every block`() {
+        val shows = doubleBill("Beide Konzerte ausverkauft!<br>Konzert 1<br>Beginn 18.00 Uhr<br>Konzert 2<br>Beginn 21.00 Uhr<br>Mehr Prosa")
+        shows.map { it.soldOut } shouldContainExactly listOf(true, true)
+    }
+
+    @Test
+    fun `counts a sold-out notice in the prose below the last show for every show`() {
+        val shows = doubleBill("Show 1<br>Beginn 18.00 Uhr<br>Show 2<br>Beginn 21.00 Uhr<br>Die Matinee am Sonntag ist ausverkauft.")
+        shows.map { it.soldOut } shouldContainExactly listOf(true, true)
+    }
+
+    @Test
+    fun `dates a later show that starts before the first on the next day`() {
+        val shows = doubleBill("Konzert 1 Einlass 21.00 Uhr Beginn 22.00 Uhr<br>Konzert 2 Einlass 00.15 Uhr Beginn 00.30 Uhr")
+        shows.map { it.eventDate } shouldContainExactly listOf(LocalDate.of(2026, 12, 13), LocalDate.of(2026, 12, 14))
+        shows.map { it.sourceId } shouldContainExactly listOf("insel:2026-12-13-the-act", "insel:2026-12-13-the-act-0030")
+    }
+
+    @Test
+    fun `keys a show that bills only doors by its doors time`() {
+        val shows = doubleBill("Konzert 1<br>Beginn 18.00 Uhr<br>Konzert 2<br>Einlass 20.30 Uhr")
+        shows.map { it.sourceId } shouldContainExactly listOf("insel:2026-12-13-the-act", "insel:2026-12-13-the-act-2030")
+        shows[1].startTime.shouldBeNull()
+    }
+
+    @Test
+    fun `keeps one row when a show has no time of its own or two shows share one`() {
+        doubleBill("Konzert 1<br>Beginn 18.00 Uhr<br>Konzert 2<br>Mehr Prosa") shouldHaveSize 1
+        doubleBill("Konzert 1<br>Beginn 18.00 Uhr<br>Konzert 2<br>Beginn 18.00 Uhr") shouldHaveSize 1
+    }
+
+    @Test
+    fun `splits a long title with its key unchanged for the first show`() {
+        val title = "All Rooms SOMMERINSEL: " + "Ein sehr langer Titel mit vielen Worten ".repeat(6).trim()
+        val shows = doubleBill("Konzert 1<br>Beginn 18.00 Uhr<br>Konzert 2<br>Beginn 21.00 Uhr", title)
+        shows.map { it.title }.toSet() shouldContainExactly setOf(title)
+        shows[0].sourceId shouldBe EventSource.INSEL.dateTitleId(LocalDate.of(2026, 12, 13), title)
+        shows[1].sourceId shouldBe "${shows[0].sourceId}-2100"
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        "The Act, SCHEDULED",
+        "ABGESAGT: The Act, CANCELLED",
+        "VERSCHOBEN: The Act, POSTPONED",
+        "VENUE ÄNDERUNG: The Act, RELOCATED"
+    )
+    fun `gives every show the status its title carries`(
+        title: String,
+        status: EventStatus
+    ) {
+        doubleBill("Konzert 1<br>Beginn 18.00 Uhr<br>Konzert 2<br>Beginn 21.00 Uhr", title)
+            .map { it.toEventEntity(venueId = 1L, venueSlug = "kulturhaus-insel", eventSourceId = 1L).status } shouldContainExactly
+            listOf(status.name, status.name)
+    }
+
+    /** The events of one night on 13.12.2026 whose description is [html]. */
+    private fun doubleBill(
+        html: String,
+        title: String = "The Act"
+    ): List<ScrapedEvent> = scraper.event(InselEventNode(name = title, slug = "x", time = "2026-12-13T18:00:00+01:00", description = "<p>$html</p>"), sourceUrl)
 }

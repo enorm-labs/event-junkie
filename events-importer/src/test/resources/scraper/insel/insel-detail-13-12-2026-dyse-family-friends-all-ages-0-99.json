@@ -1,0 +1,51 @@
+{
+  "componentChunkName": "component---src-templates-event-js",
+  "path": "/kultur/13-12-2026-dyse-family-friends-all-ages-0-99",
+  "result": {
+    "data": {
+      "datoCmsEvent": {
+        "name": "DŸSE - Family & Friends - All Ages 0-99",
+        "time": "2026-12-13T13:00:00+01:00",
+        "wholeDay": false,
+        "kids": false,
+        "description": "<p>All Rooms prs.<br><strong>DŸSE - Family &amp; Friends - All Ages 0-99<br></strong>Doppelkonzert!!<br>Sonntag 13.12.2026<br><strong>Konzert 1 (Tickets siehe unten!)</strong><br>Einlass 13.00 Uhr<br>Beginn 13.30 Uhr<br><strong>Konzert 2 (ausverkauft!)</strong><br>Einlass 16.00 Uhr<br>Beginn 17.00 Uhr</p>\n<p><strong><a href=\"https://www.eventim.de/event/dyse-kulturhaus-insel-berlin-22342709/\">&gt;&gt; TICKETS GIBT ES HIER &lt;&lt;</a></strong></p>\n<p>Nach vielen Anfragen ist es so weit: DŸSE hauen ein ganz stabiles Konzert für ALLE raus. Ein musikalischer Meistermix für alle Altersklassen. Kommt zusammen mit den Kids, Eltern und Freunden zur Insel der Jugend und genießt am 13.12. ZWEI spezielle Show voller guter Geschichten, Entertainment, und natürlich energiegeladenen DŸSE Songs.&nbsp;</p>",
+        "details": "",
+        "eventType": {
+          "eventType": "DŸSE - Family & Friends - All Ages 0-99"
+        },
+        "video": null,
+        "image": {
+          "fluid": {
+            "aspectRatio": 1.5005861664712778,
+            "src": "https://www.datocms-assets.com/11551/1790693574-dyse_promo_2024_by_maren_michaelis.jpeg?auto=compress%2Cformat&fm=jpg",
+            "srcSet": "https://www.datocms-assets.com/11551/1790693574-dyse_promo_2024_by_maren_michaelis.jpeg?auto=compress%2Cformat&dpr=0.06&fm=jpg&w=1280 75w,\nhttps://www.datocms-assets.com/11551/1790693574-dyse_promo_2024_by_maren_michaelis.jpeg?auto=compress%2Cformat&dpr=0.12&fm=jpg&w=1280 150w,\nhttps://www.datocms-assets.com/11551/1790693574-dyse_promo_2024_by_maren_michaelis.jpeg?auto=compress%2Cformat&dpr=0.24&fm=jpg&w=1280 300w,\nhttps://www.datocms-assets.com/11551/1790693574-dyse_promo_2024_by_maren_michaelis.jpeg?auto=compress%2Cformat&dpr=0.36&fm=jpg&w=1280 450w,\nhttps://www.datocms-assets.com/11551/1790693574-dyse_promo_2024_by_maren_michaelis.jpeg?auto=compress%2Cformat&dpr=0.47&fm=jpg&w=1280 600w,\nhttps://www.datocms-assets.com/11551/1790693574-dyse_promo_2024_by_maren_michaelis.jpeg?auto=compress%2Cformat&dpr=0.71&fm=jpg&w=1280 900w,\nhttps://www.datocms-assets.com/11551/1790693574-dyse_promo_2024_by_maren_michaelis.jpeg?auto=compress%2Cformat&dpr=1&fm=jpg&w=1280 1280w",
+            "sizes": "(max-width: 300px) 100vw, 300px"
+          }
+        },
+        "shareImage": {
+          "fixed": {
+            "src": "https://www.datocms-assets.com/11551/1790693628-unbenannt-1.jpg?auto=compress%2Cformat&crop=edges&fit=crop&fm=jpg&h=630&w=1200"
+          }
+        },
+        "shareFallbackImage": {
+          "fixed": {
+            "src": "https://www.datocms-assets.com/11551/1790693574-dyse_promo_2024_by_maren_michaelis.jpeg?auto=compress%2Cformat&crop=edges&fit=crop&fm=jpg&h=630&w=1200"
+          }
+        },
+        "gallery": []
+      }
+    },
+    "pageContext": {
+      "originalId": "TjGhaOoxTxaOVnExSSoNkA",
+      "activeNavigation": "kultur",
+      "nextEvent": {
+        "path": "/kultur/15-12-2026-defiance",
+        "name": "Defiance"
+      }
+    }
+  },
+  "staticQueryHashes": [
+    "3794147887",
+    "880886855"
+  ]
+}

@@ -68,7 +68,8 @@ import java.time.LocalTime
  * private function is imported as `OTHER` with no artists, so the calendar shows the venue shut.
  * A title that names a `Workshop` is a participation format and is dropped (EVENT_SCOPE.md §3.2).
  * Sold out is prose only, a `!!SOLD OUT!!` / `!!AUSVERKAUFT!!` prefix or an "AUSVERKAUFT" line, and the prefix is
- * stripped so it stays out of the `sourceId`.
+ * stripped so it stays out of the `sourceId`. A night whose description bills `Konzert 1` and
+ * `Konzert 2` blocks, each with its own times, is one event per show, sold out per show ([perShow]).
  *
  * A title framed `<acts> / <style> / <city>` bills only its acts; the style is the genre
  * ([styleCityTail]).
@@ -104,7 +105,7 @@ class InselApiScraper(
     fun scrape(
         json: String,
         sourceUrl: String
-    ): List<ScrapedEvent>? = listing(json)?.mapNotNull { event(it, sourceUrl) }?.let(::upcoming)
+    ): List<ScrapedEvent>? = listing(json)?.flatMap { event(it, sourceUrl) }?.let(::upcoming)
 
     /**
      * The artefact's entries from yesterday on, or `null` when it is a different query. The archive
@@ -124,11 +125,14 @@ class InselApiScraper(
             }
     }
 
-    /** One entry as an event whose [ScrapedEvent.sourceUrl] is [sourceUrl], or null when it is skipped. */
+    /**
+     * One entry as its events, whose [ScrapedEvent.sourceUrl] is [sourceUrl]: one per show of a
+     * night that bills several ([perShow]), else one; empty when it is skipped.
+     */
     internal fun event(
         node: InselEventNode,
         sourceUrl: String
-    ): ScrapedEvent? = parseEvent(node, sourceUrl)
+    ): List<ScrapedEvent> = parseEvent(node, sourceUrl)
 
     /** [events] without the ones that are over. */
     fun upcoming(events: List<ScrapedEvent>): List<ScrapedEvent> =
@@ -162,23 +166,23 @@ class InselApiScraper(
     private fun parseEvent(
         node: InselEventNode,
         sourceUrl: String
-    ): ScrapedEvent? {
+    ): List<ScrapedEvent> {
         val rawName = node.name.blankToNull()
         if (rawName == null) {
             logger.warn { "Insel event at '${node.time}' has no name, skipping" }
-            return null
+            return emptyList()
         }
         val cleanedTitle = cleanEventTitle(rawName.replace(SOLD_OUT_PREFIX, ""))
         val title = cleanedTitle.text
         if (WORKSHOP.containsMatchIn(title)) {
             logger.debug { "Skipping Insel event '$title': a workshop is a participation format" }
-            return null
+            return emptyList()
         }
 
         val start = node.time.parseOffsetToBerlin()
         if (start == null) {
             logger.warn { "Insel event '$title' has no parseable time '${node.time}', skipping" }
-            return null
+            return emptyList()
         }
 
         val lines = descriptionLines(node.description)
@@ -188,40 +192,40 @@ class InselApiScraper(
         val (doors, startTime) = parseTimes(lines, start.toLocalTime(), node.wholeDay)
         val styleCityTail = styleCityTail(title)
         val promoter = promoter(lines)
+        val titleSoldOut = SOLD_OUT_PREFIX.containsMatchIn(rawName) || cleanedTitle.soldOut
 
-        return ScrapedEvent(
-            title = title,
-            subtitle = supportLine(lines),
-            description = prose(lines, title),
-            eventType = eventType,
-            genre = styleCityTail?.second,
-            eventDate = eventDate,
-            doorsTime = doors,
-            startTime = startTime,
-            imageUrl =
-                (node.image ?: node.coverImage)
-                    ?.fluid
-                    ?.src
-                    .blankToNull()
-                    ?.takeIf { it.startsWith("http") },
-            sourceUrl = sourceUrl,
-            sourceId = EventSource.INSEL.dateTitleId(eventDate, title),
-            ticketUrl = ticketUrl(node.description),
-            free = lines.any(::hasFreeEntryPhrase),
-            soldOut =
-                SOLD_OUT_PREFIX.containsMatchIn(rawName) ||
-                    cleanedTitle.soldOut ||
-                    lines.any { SOLD_OUT_LINE_PATTERN.containsMatchIn(it) },
-            promoters = listOfNotNull(promoter),
-            artists =
-                buildArtists(
-                    withoutPromoterSeries(styleCityTail?.first ?: title, promoter),
-                    performers(lines),
-                    lineupActs(lines, title),
-                    supportNames,
-                    eventType
-                )
-        )
+        val event =
+            ScrapedEvent(
+                title = title,
+                subtitle = supportLine(lines),
+                description = prose(lines, title),
+                eventType = eventType,
+                genre = styleCityTail?.second,
+                eventDate = eventDate,
+                doorsTime = doors,
+                startTime = startTime,
+                imageUrl =
+                    (node.image ?: node.coverImage)
+                        ?.fluid
+                        ?.src
+                        .blankToNull()
+                        ?.takeIf { it.startsWith("http") },
+                sourceUrl = sourceUrl,
+                sourceId = EventSource.INSEL.dateTitleId(eventDate, title),
+                ticketUrl = ticketUrl(node.description),
+                free = lines.any(::hasFreeEntryPhrase),
+                soldOut = titleSoldOut || lines.any { SOLD_OUT_LINE_PATTERN.containsMatchIn(it) },
+                promoters = listOfNotNull(promoter),
+                artists =
+                    buildArtists(
+                        withoutPromoterSeries(styleCityTail?.first ?: title, promoter),
+                        performers(lines),
+                        lineupActs(lines, title),
+                        supportNames,
+                        eventType
+                    )
+            )
+        return if (node.wholeDay) listOf(event) else event.perShow(lines, titleSoldOut)
     }
 
     /**
@@ -451,7 +455,7 @@ private val BLOCK_END_PATTERN = Regex("""<br\b[^>]*>|</(?:p|div|h[1-6]|li)>""", 
 private val SOLD_OUT_PREFIX = Regex("""^\s*!*\s*(?:sold\s*out|ausverkauft)\s*!*\s*""", RegexOption.IGNORE_CASE)
 
 /** The venue's German sold-out notice, written as its own description line. */
-private val SOLD_OUT_LINE_PATTERN = Regex("""\bausverkauft\b""", RegexOption.IGNORE_CASE)
+internal val SOLD_OUT_LINE_PATTERN = Regex("""\bausverkauft\b""", RegexOption.IGNORE_CASE)
 
 /**
  * The support billing and the acts after it: `Support: Alles Karo`, `+ support: Karwendel`, the

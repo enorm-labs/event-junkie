@@ -77,9 +77,9 @@ class InselWebsiteImporter(
     private suspend fun fetchEvents(url: String): List<ScrapedEvent> {
         val listing = programme(url) ?: return emptyList()
         val pages = eventPages(url)
-        val events = listing.mapNotNull { node -> withEventPage(node, pages, url) }
-        logger.info { "Read ${events.count { !it.detailUnavailable }} of ${events.size} Insel event page(s)" }
-        return apiScraper.upcoming(events)
+        val nights = listing.map { node -> withEventPage(node, pages, url) }.filter { it.isNotEmpty() }
+        logger.info { "Read ${nights.count { !it.first().detailUnavailable }} of ${nights.size} Insel event page(s)" }
+        return apiScraper.upcoming(nights.flatten())
     }
 
     /**
@@ -120,19 +120,20 @@ class InselWebsiteImporter(
         }
     }
 
-    /** [node] as an event read with its own page, or flagged with the listing's fields; null when skipped. */
+    /** [node] as its events read with its own page, or flagged with the listing's fields; empty when skipped. */
     private suspend fun withEventPage(
         node: InselEventNode,
         pages: Map<LocalDate, List<String>>,
         programmeUrl: String
-    ): ScrapedEvent? {
+    ): List<ScrapedEvent> {
         val pageUrl = InselEventPages.match(node, pages)
-        val listed = apiScraper.event(node, pageUrl ?: programmeUrl) ?: return null
+        val listed = apiScraper.event(node, pageUrl ?: programmeUrl)
+        val first = listed.firstOrNull() ?: return emptyList()
         if (pageUrl == null) {
-            logger.warn { "No Insel event page for '${listed.title}' on ${listed.eventDate}, keeping the stored event-page fields" }
-            return listed.flagged()
+            logger.warn { "No Insel event page for '${first.title}' on ${first.eventDate}, keeping the stored event-page fields" }
+            return listed.map { it.flagged() }
         }
-        val page = readEventPage({ apiClient.fetchJson(gatsbyPageDataUrl(it)) }, listed, apiScraper::eventPage) ?: return listed.flagged()
+        val page = readEventPage({ apiClient.fetchJson(gatsbyPageDataUrl(it)) }, first, apiScraper::eventPage) ?: return listed.map { it.flagged() }
         return apiScraper.event(node.withPage(page), pageUrl)
     }
 
