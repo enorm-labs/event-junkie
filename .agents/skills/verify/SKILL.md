@@ -38,7 +38,7 @@ the full matrix. **In a worktree, port 5173 may be the other checkout's dev serv
 
 ```bash
 scripts/comment-lint.sh check         # any comment-lint violation in .tf, .sh, .yaml, .py — no baseline
-scripts/skill-parity.sh               # each skill's name + description ↔ the AGENTS.md list, the .claude/skills symlink
+scripts/skill-parity.sh               # each skill's name + description ↔ the `.agents/skills/README.md` list, the .claude/skills symlink
 scripts/rules-parity.sh               # applyTo ↔ paths per rule, symlinks resolve, no @ pointer bodies, every glob hits a file
 scripts/collector-parity.sh           # LogFields ↔ LogContextConfiguration ↔ collector.yaml ↔ PLATFORM_SETUP §7
 scripts/schedule-guard-parity.sh      # every scheduled job carries the enorm-labs/event-junkie guard, so no fork runs a cron

@@ -16,18 +16,6 @@ cd events-frontend && npm run type-check && npm run lint && npm run test:unit
 
 Skip the Gradle build for Markdown-only or frontend-only changes. `/verify` runs the full pre-PR sequence, including the infra and chart gates.
 
-| Always-loaded section                                                                            | When to read it                                                       |
-| ------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------- |
-| [Agent Instructions](#agent-instructions)                                                        | Always. Git, formatting, ADR numbering, what never to run             |
-| [Privacy & GDPR](#privacy--gdpr--re-check-when-infrastructure-or-features-change)                | Any change to infrastructure, third-party requests, or what is logged |
-| [Deployed-system suites](#deployed-system-suites--re-check-when-a-route-or-account-data-changes) | A new route, a row an account owns, or a change to sign-in            |
-| [Project Overview](#project-overview)                                                            | The module split, and which project owns what                         |
-| [Build & Dev Commands](#build--dev-commands)                                                     | Running anything locally, and the local traps                         |
-| [Project skills](#project-skills)                                                                | Which slash command does what                                         |
-| [Automating GitHub with `gh`](#automating-github-with-gh)                                        | Scripting issues, pull requests or the board                          |
-| [The Backlog](#the-backlog--github-issues)                                                       | Filing, claiming or closing an issue                                  |
-| [Key Files](#key-files)                                                                          | The files that carry a rule, and the documents that carry a runbook   |
-
 **The rest is path-scoped and loads itself.** The detail that only matters for one kind of file lives in [`.github/instructions/`](.github/instructions), one
 file per topic, each declaring the paths it applies to. Claude Code reads them through [`.claude/rules/`](.claude/rules) and GitHub Copilot reads them
 directly; both pull a file into context when you touch a file it matches. An agent that reads only this file should follow the links.
@@ -183,19 +171,16 @@ misses a feature stays green. **If your change is in a row below, update the sui
 
 ## Project Overview
 
-Event Junkie discovers music events in Berlin. A **Gradle multi-project build** (root `settings.gradle.kts`) plus a standalone frontend:
+Event Junkie discovers music events in Berlin: a Gradle multi-project build (`settings.gradle.kts`) and two npm apps. What the build files do not show:
 
-- **`events-core`** — shared domain model, no Boot app; `java-library` + `java-test-fixtures` (`src/testFixtures/`); `api()` scope on
-  `spring-modulith-starter-core`. Domain classes by feature: `artist/`, `genretag/`, `promoter/`, `venue/`. The event path has none, and `event/` holds the enums and the money scale (ADR-003). `licence/` holds the source-licence vocabulary.
-- **`events-bff`** — the public read API (Spring Boot 4 + WebFlux + R2DBC), port `8080`.
-- **`events-importer`** — imports events from venue sites (Boot 4 + WebFlux + R2DBC + Flyway), port `8081`. Owns every migration under
+- **`events-core`** is the shared domain model, with no Boot app. Domain classes sit by feature; the event path has none, and `event/` holds the enums and
+  the money scale (ADR-003).
+- **`events-bff`** is the public API on `8080`. **`events-importer`** imports from venue sites on `8081` and owns every migration, under
   `src/main/resources/db/migration/`.
-- **`detekt-rules`** — this repository's own detekt rules, on every module's `detektPlugins` classpath, configured under the `event-junkie` key in
-  `detekt.yml`. Ships nothing, so it is out of Kover, the licence report and the OWASP scan; each exclusion sits next to its reason in `build.gradle.kts`.
-- **`events-frontend`** — Vue 3 SPA (Vite 8, TypeScript 6, Vue Router), managed by npm, not Gradle. Node `>=26.0.0`, the LTS line;
-  `events-frontend/AGENTS.md` says why the floor sits where it does, and states the browser support policy.
-- **`events-admin`** — the operator's Vue app (Vite, shadcn-vue), npm-managed. Local only: never built into an image or deployed (ADR-045). Its dev server
-  proxies `/api/admin` to the forward `scripts/ej.sh up <env>` opens; `npm run dev -- --mode staging`. `build-admin.yml` type-checks, lints and tests it.
+- **`detekt-rules`** ships nothing, so it is out of Kover, the licence report and the OWASP scan; each exclusion sits next to its reason in `build.gradle.kts`.
+- **`events-frontend`** is the Vue SPA. `events-frontend/AGENTS.md` says why the Node floor sits where it does, and states the browser support policy.
+- **`events-admin`** is the operator's Vue app, local only: never built into an image or deployed (ADR-045). Its dev server proxies `/api/admin` to the
+  forward `scripts/ej.sh up <env>` opens; `npm run dev -- --mode staging`.
 
 ## Build & Dev Commands
 
@@ -246,61 +231,10 @@ operator tools: an agent runs one only on the operator's word. `scripts/guard-ba
 
 ## Project skills
 
-One directory per skill under `.agents/skills/`, its `SKILL.md` the only copy. Codex, Copilot, Cursor, Gemini CLI and Junie read `.agents/skills/` directly;
-Claude Code reads `.claude/skills`, a committed directory symlink onto it. A new skill is a directory with `name` and `description` frontmatter, plus a
-bullet here. The ones that act on a lot carry `disable-model-invocation: true`, so only a typed command starts them:
-
-- `/add-venue <name> [<url>]…` — a venue we do not import, to a row with a programme link: scope check, facts the operator confirms, a seed block, an `## After deploy` seed step
-- `/artist-cleanup [<env>] [--kind promoters]` — the stored artists (or promoters) whose name is not an act's, judged into DROP, RENAME, SPLIT, MERGE or KEEP; fixed as a parser change plus a migration, never an admin delete
-- `/admin-review [<env>] [--only <page>]` — the admin app's five review pages (worklist, suggested fixes, Instagram drafts, artists, venues): a numbered verdict per item, applied only on the operator's word; `/daily-check` runs it
-- `/afk [<issue>…]` — while the user is away: the named issues, or every `afk-ok` one, to draft PRs, with decisions in each PR and a handover in `temp/`; `/afk merge` then guides the merges one PR at a time
-- `/code-review` — review the current diff
-- `/codebase-audit` — whole-repo review: size, duplication, conventions, simplification
-- `/commit-message` — a commit message from the staged changes
-- `/compact-comments` — classify each comment block DELETE → RENAME → EXTRACT → RELOCATE → KEEP, apply in that order, measure the drop
-- `/daily-check [--no-auto]` — the start of the day: failed runs, bot issues, unread reports, security, logs, traffic, `/admin-review`; merges the ready bot PRs, drafts the rest; then acts on every verdict but `UNSURE`, with an undo file, unless `--no-auto`
-- `/data-quality-audit [<env>]` — read-only audit of the whole `events` database, production by default; leaves the names to `/artist-cleanup`
-- `/enrich [--count N] [--venues]` — websites, Instagram links and descriptions for the promoters with the most upcoming events, from their own sites, into `docs/promoters/REVIEWED.tsv` and one PR; 35 rows a run, the search budget's size
-- `/feature-ideas` — features the product and the backlog lack, each checked against the code, all issues and the privacy rules; proposes, files nothing
-- `/fix-events [<url> ["<note>"]…]` — events the operator saw wrong on the site, or with no argument the "Report a problem" queue (#4399), each to a verdict: a parser fix with a test in one PR, a scope rule, an accepted limitation, or a numbered hand fix applied only on the operator's word
-- `/genre-cleanup [<env>]` — the stored genre tags that are not genres or are one genre spelled twice, judged into DROP, FOLD, FAMILY or KEEP; fixed as a normalizer change plus a migration, never a hand delete; then the Wikidata genres the map lacks
-- `/git-cleanup` — worktrees and local branches sorted into safe, ask first and keep by PR state and `git cherry`; removes only what the operator confirms
-- `/importer-smoke` — seed, import, inspect the rows and check for regressions, for one importer
-- `/log-check` — both clusters' logs, Kubernetes events and alerts for the last day, sorted into noise, known, explained and new; drafts issues, files none
-- `/maintain [--dry-run] [--auto]` — the maintenance loop in one command: reads the state, names the next of `/daily-check`, filing, `/afk`, `/afk merge`, a cut, `/post-release`, the weekly `/artist-cleanup`, the monthly `/genre-cleanup` and `/data-quality-audit`, and runs the safe ones; `--auto` runs every step that needs no person, one after another
-- `/k3d-rehearsal` — the chart and all three images on a local k3d cluster, end to end, then torn down
-- `/improve-test-coverage` — find and fill coverage gaps
-- `/merge-prs [<pr>…]` — every open PR, drafts included, that is green and not held: review, fix what a reviewer would send back, mark ready, merge in an order that keeps `main` green
-- `/milestone-plan` — a milestone from a list of open issues to an ordered plan
-- `/musicbrainz-review [<env>]` — the AMBIGUOUS MusicBrainz matches of the next two weeks' artists, judged from the billing into a file of proposals; writes only on the operator's word. `/admin-review` runs it daily
-- `/new-issue` — file an issue: duplicate check, the right form, labels, milestone, board fields
-- `/next-importer` — one venue from 🔨 Ready in `docs/EVENT_DATA_SOURCES.md` to an open PR; repeat, or run under `/loop`
-- `/next-issue` — what to work on next, and why
-- `/open-pr` — branch, commit (Conventional Commits), push, open a PR
-- `/owasp-top-10` — OWASP Top 10:2025 against the deployed tree, one line per category; `agent-owasp.yml` runs it weekly
-- `/plausibility-check` — the next days' events on the public site against the venues' pages; `agent-plausibility.yml` runs it nightly
-- `/post-release` — after a deployment, the checks, forced imports, scripts and admin writes merged pull requests left under `## After deploy` (label `after-deploy`)
-- `/refine-issues [<milestone> | <issue>…]` — with the user present, one issue at a time: correct what is stale, ask the one question that keeps it from `afk-ok`, write the answer into the body, add the label
-- `/reboot-nodes [staging|production|all]` — clear `ej-reboot-pending` and `ej-service-restart-pending`: what waits on each node, one command the operator runs to reboot them in order, then proof the alerts stop
-- `/refactor` — change the shape of the code, not what it does; the acting counterpart to `/codebase-audit`
-- `/release-highlights` — the visitor-facing summary that opens a release's notes; `cut-release.yml` runs it before every cut
-- `/start-issue <n>` — claim an issue, move the board, cut the branch, read its dependencies, plan
-- `/scaffold-importer` — a new venue importer end to end
-- `/security-report` — read-only: Dependency-Check findings, Dependabot alerts and `npm audit`, reconciled and triaged
-- `/security-triage` — work the Security tab to zero: fix, file or dismiss; the mutating counterpart to `/security-report`
-- `/set-times <file> [<event>] [<env>]` — a running order from a flyer screenshot or a text file, onto the event: acts matched or created, floors, the lineup and set times; a numbered proposal, written only on the operator's word
-- `/setup-machine` — a new Mac to a working checkout: `scripts/setup-mac.sh` and the `Brewfile`, contributor or operator tier; hands over every step that installs, prompts or needs `sudo`
-- `/squash-commit-message` — a squash commit message for the current branch
-- `/traffic [production|staging] [--hours N]` — sessions and page loads per day for the 14 days kept, less the crawlers that run the SPA; finds a new one by its night-time sessions; adds the account counts and the aggregate counters (top events, feature use, shop clicks); `/daily-check` runs it
-- `/ui-check` — every public page at four widths, both locales and both themes, probed against the design rules; drafts issues, files none
-- `/update-dependencies` — bump backend and frontend dependencies safely
-- `/update-docs` — find documentation that stopped being true; correct, delete or leave it, with the proving check
-- `/verify` — the full pre-PR sequence; the prompt is the check list, and it runs every gate the diff touches
-- `/worklist [production|staging] [--issue <key>] [--source <slug>]` — the admin data-quality worklist, one verdict per issue and venue: issue drafts, numbered hand fixes, and a parser-fix draft when hand fixes recur; applies only the numbers the operator names
-- `/wrap-up` — before a session closes: what the conversation promised, what still runs, what git and GitHub hold; proposes, changes nothing
-- `/write-adr` — the record of a decision already made; claims the next ADR number by writing the file
-  `scripts/skill-parity.sh` fails when this list and `.agents/skills/` disagree, when a `SKILL.md` lacks its `name` or `description`, or when the
-  `.claude/skills` symlink is missing; it greps for the bullet shape above.
+One directory per skill under `.agents/skills/`, its `SKILL.md` the only copy, with `name` and `description` frontmatter. Codex, Copilot, Cursor, Gemini CLI
+and Junie read `.agents/skills/` directly; Claude Code reads `.claude/skills`, a committed directory symlink onto it. Every agent loads each skill's
+description itself, so the list of slash commands is in [`.agents/skills/README.md`](.agents/skills/README.md), not here. A new skill is a directory plus a
+bullet there, and `scripts/skill-parity.sh` fails when the two disagree.
 
 **Two directory skills are not slash commands**, vendored so every contributor has them and invoked by name: [`asd-ste100`](.agents/skills/asd-ste100/SKILL.md)
 (Simplified Technical English; `/compact-comments` and `/update-docs` call it) and [`gh`](.agents/skills/gh/SKILL.md) (from
@@ -327,10 +261,6 @@ write to — is in [ci-cd.instructions.md](.github/instructions/ci-cd.instructio
 - **Pace bulk mutations**: `sleep 0.45` between calls. The _secondary_ rate limit bites long before the hourly one.
 - **No `--label` on `gh pr create`.** `label-pr.yml` sets a PR's labels from the title, an added `*Importer.kt` or migration, the `!`/footer and an unticked `## After deploy`
   step, and removes a managed label set by hand. On a PR `importer` means one thing, a new venue, and `release.yml` files it under "New Event Sources" (#1546).
-- **Screenshots go on the pull request through `gh`, not by hand.** `gh` 2.102 and later upload an image with `--attach` on `pr create`, `pr edit` and
-  `pr comment`, and rewrite a `![alt](./file.png)` in the body to the uploaded URL. A change a visitor can see carries before and after, which
-  `scripts/pr-screenshots.sh` takes. Outside a checkout, pass `-R enorm-labs/event-junkie`. The flags and limits are in the
-  [`gh` skill's attachments reference](.agents/skills/gh/references/attachments.md).
 - **`gh issue create` takes `--label`; `gh issue edit` takes `--add-label` / `--remove-label`**, and an update must reconcile both directions.
 - **Project view grouping and sorting cannot be set through the API** (`ProjectV2ViewConfigurationInput` exposes only `visibleFieldIds`). Manual UI step.
 - **gitleaks fires on `key:` with a high-entropy value.** Prefer `slug`, `id` or `name` for identifier fields; widening `.gitleaks.toml` costs coverage.
@@ -338,82 +268,49 @@ write to — is in [ci-cd.instructions.md](.github/instructions/ci-cd.instructio
 
 ## The Backlog — GitHub Issues
 
-**The backlog is [GitHub Issues](https://github.com/enorm-labs/event-junkie/issues), not a file.** Read a generated snapshot; write through `gh`:
+**The backlog is [GitHub Issues](https://github.com/enorm-labs/event-junkie/issues), not a file.** `scripts/generate-backlog-snapshot.sh` renders every open
+issue into `build/BACKLOG.md` for a free `grep`; its header carries the timestamp, so refresh it before relying on it. `gh issue view <n>` reads the live
+state. File through [`/new-issue`](.agents/skills/new-issue/SKILL.md): it holds the duplicate check, the forms and the closed label vocabulary.
 
-```sh
-scripts/generate-backlog-snapshot.sh                # renders every open issue into build/BACKLOG.md — refresh before relying on it
-grep -i 'heimathafen' build/BACKLOG.md              # is this already tracked?
-gh issue list --label importer --state open         # live state
-gh issue view 313                                   # the full body, including its Links footer
-```
-
-The snapshot lives in `build/` (gitignored) because the `main` ruleset lets nothing land without a PR and refuses the Actions bot as a bypass actor; its header
-carries the timestamp.
-
-**Filing.** `/new-issue` checks for a duplicate and picks the form: 🛠 Task, ✨ Feature, 🔍 Importer / data defect, ⚖️ Decision, 🧭 Epic. The importer-defect
-form asks **whether the fix needs a `--full` re-seed** — usually the difference between an hour and a day.
-
-| Finding                                                                                           | Goes to                                                 |
-| ------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
-| A defect with a known repair — we lose or mangle data the source _did_ publish                    | **An issue** (🔍 Importer / data defect)                |
-| An accepted limitation — the venue never publishes it, or the parser makes a deliberate trade-off | **That scraper's KDoc**, next to the code it constrains |
-| A choice that must be made before work can start                                                  | **An issue** (⚖️ Decision), labelled `needs-decision`   |
-
-**Labels and fields.** Intrinsic properties are **labels** — `area:*`, `size:*`, `importer`, `documentation`. Planning state is Status and Priority on the
-[project board](https://github.com/orgs/enorm-labs/projects/1). Issue _type_ is a GitHub issue type, not a label. Three labels say _why_ something cannot
-start: `blocked`, `needs-decision`, `needs-deployment` — the last is work that cannot exist yet, not neglect. `after-deploy` is on a merged **pull request**:
-its `## After deploy` steps wait for a release, and [`/post-release`](.agents/skills/post-release/SKILL.md) runs them, so no session waits open for one.
-
-**Milestones.** `1.0.0 — Out of beta` takes fixes, importer work and polish until the beta badge goes (#295); `Phase 3/4` hold the later epics. No
-milestone means unscheduled. Reasoning in [docs/VISION_ROADMAP_IDEAS.md](docs/VISION_ROADMAP_IDEAS.md).
-
-**Closing.** `Closes #NNN` in the **PR body**, one line per issue, `Closes` not `Fixes`. A commit message would work too under rebase-merge, but the body
-survives amending and is one line to fix. Give the PR the issue's milestone; every closed PR here carries one. **A negated keyword still closes**: GitHub
-reads `close #N` without the words around it, so "does not close #877" closed #877 when #1805 merged. A PR that leaves an issue open says `Part of #N`.
+- **An accepted limitation is not an issue.** A field the venue never publishes, or a parser's deliberate trade-off, goes into that scraper's KDoc, next to
+  the code it constrains. A defect with a known repair is an issue, and so is a choice to make before work can start (`needs-decision`).
+- **Labels are intrinsic; planning state is on the board.** Status and Priority are fields on the [project board](https://github.com/orgs/enorm-labs/projects/1),
+  and issue type is a GitHub issue type, not a label. `blocked`, `needs-decision` and `needs-deployment` say why something cannot start. `after-deploy` is on
+  a merged **pull request**: [`/post-release`](.agents/skills/post-release/SKILL.md) runs its `## After deploy` steps, so no session waits open for a release.
+- **Milestones.** `1.0.0 — Out of beta` takes fixes, importer work and polish until the beta badge goes (#295); `Phase 3/4` hold the later epics. No
+  milestone means unscheduled.
+- **Closing.** `Closes #NNN` in the **PR body**, one line per issue, `Closes` not `Fixes`, and the PR takes the issue's milestone. **A negated keyword still
+  closes**: "does not close #877" closed #877 when #1805 merged. A PR that leaves an issue open says `Part of #N`.
 
 ## Key Files
 
-The rows here carry a rule or a trap; a plain "where does X live" is one `grep` away and is not listed. ADRs are under `docs/adr/`, named for what they decide;
+The rows here carry a rule or a trap; a plain "where does X live" is one `grep` away and is not listed. A workflow's own rules are in
+[ci-cd.instructions.md](.github/instructions/ci-cd.instructions.md), which loads with the file. ADRs are under `docs/adr/`, named for what they decide;
 ADR-032 is the one to know unprompted — no file carries the version, it is computed from the tags and the commits.
 
-| Purpose                                 | Path                                                                                                                                      |
-| --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| Every script, and the `--help` rule     | `scripts/README.md` — gates, tools, and ops; `scripts/index-parity.sh` fails when the directory, the index, or the tree disagrees         |
-| Markdown formatting                     | `scripts/format-markdown.sh` + `.oxfmtrc.json` — Markdown only, and the scope is load-bearing                                             |
-| README screenshots, and when they rot   | `docs/screenshots/` — dated, because nothing else signals staleness; retake on design changes, never on data changes                      |
-| Architecture diagrams, and the gate     | `docs/architecture/` — generated inventories; the diagrams are hand-written in PLATFORM_SETUP.md §1, and ADR-034 says why                 |
-| Trivy waivers                           | `.trivyignore` — empty is the goal; an entry needs a reason, a date and an end                                                            |
-| OWASP CVE false-positive suppressions   | `owasp-suppressions.xml`                                                                                                                  |
-| Shared MCP servers                      | `.mcp.json` — `opentofu`, the hosted registry lookup; no key, one approval per contributor                                                |
-| Infrastructure as code (OpenTofu)       | `infra/` — read `infra/AGENTS.md` first; `bootstrap/` is applied, `environments/` is not                                                  |
-| Helm chart (bff · importer · frontend)  | `deploy/charts/event-junkie/` — read `deploy/AGENTS.md` first; exercised on k3d, never on a real cluster                                  |
-| Flux resources (one dir per cluster)    | `deploy/clusters/` — read `deploy/AGENTS.md` first; the semver range is on the OCIRepository                                              |
-| Backend container images                | `events-bff/Dockerfile`, `events-importer/Dockerfile` — no build-work `RUN`, context is each module's `build/docker`                      |
-| Frontend container image                | `events-frontend/Dockerfile` + `docker/nginx.conf` — nginx on 8080, context is the module, `/map/` from its own image (ADR-037)           |
-| Chart ↔ image UID                       | `scripts/uid-consistency.sh` — the `USER` line of all three Dockerfiles against what the chart resolves; floor >10000 (#448)              |
-| CI: build, scan and publish to GHCR     | `.github/workflows/release.yml` — the only workflow that publishes the product; it does not deploy                                        |
-| CI: mirror third-party test images      | `.github/workflows/mirror-test-images.yml` — dispatch only; copies MinIO and its client, pinned by digest                                 |
-| CI: deployment records from Flux        | `.github/workflows/deployment-status.yml` — the cluster triggers it, not a merge                                                          |
-| CI: a failing Flux source, made visible | `.github/workflows/flux-source-failure.yml` — red but for a signature race (#2031); the `source-failure` Alert triggers it (#1454)        |
-| CI: blocker issue for a red publish     | `.github/workflows/publish-failure-issue.yml` — one issue per red streak on `main`, closed by the next green publish                      |
-| CI: credential expiry reminder          | `.github/workflows/credential-expiry-reminder.yml` — dates live in the workflow, mirrored in docs/CREDENTIALS.md §2                       |
-| CI: nightly scan of deployed images     | `.github/workflows/image-scan-scheduled.yml` — a published tag, both arches; thresholds match release.yml                                 |
-| CI: DAST, ZAP and Nuclei                | `.github/workflows/dast.yml` — active nightly on an ephemeral k3d, passive and Nuclei weekly on the site; `.zap/`, `.nuclei/`             |
-| CI: Lighthouse against production       | `.github/workflows/lighthouse.yml` — eight cells after a production deploy and weekly; no trend store (#1698, ADR-033)                    |
-| CI: workflow lint + security audit      | `.github/workflows/validate-workflows.yml`; suppressions in `zizmor.yml`                                                                  |
-| Agentic workflows                       | `.github/workflows/agent-*.yml` — security dismisses nothing; comments cap twelve files a PR; docs skip the ADRs; prompt audit: draft PRs |
-| Release notes categories                | `.github/release.yml`                                                                                                                     |
-| Dependabot · Renovate · the boundary    | `.github/dependabot.yml`, `.github/renovate.json5`, ADR-024 — which mechanism owns what; read before adding a fourth                      |
-| Releasing & deploying, end to end       | `docs/ops/RELEASING.md` — the diagram; ADR-016 has the reasoning                                                                          |
-| Post-deploy checks, where each one runs | ADR-033 — nothing in Actions reaches staging; a hook in-cluster, k3d for a browser suite, production from Actions                         |
-| Bootstrapping a cluster, once           | `docs/ops/CLUSTER_BOOTSTRAP.md` — ordered runbook; traps table at the bottom                                                              |
-| Connecting to a running cluster         | `docs/ops/CLUSTER_ACCESS.md` — tunnel, kubeconfig, contexts, k9s. Read-only; nothing in it changes anything                               |
-| Upgrading k3s on a running node         | `docs/ops/K3S_UPGRADE.md` — in place, not a rebuild; the Traefik check is the one that matters                                            |
-| Alerting from outside the cluster       | `docs/ops/HEALTHCHECKS.md` — healthchecks.io dead-man's switches. Ping URLs are credentials and live only on the node                     |
-| Secrets, and the SOPS plan              | `docs/ops/SECRETS.md` — three hand-made objects today; the age private key never enters this repository                                   |
-| Threat model (STRIDE per boundary)      | `docs/security/THREAT_MODEL.md` — every _mitigated_ row names its file; an _open_ row is an issue. Reread on a new boundary               |
-| Platform setup, go-live                 | `docs/ops/PLATFORM_SETUP.md`                                                                                                              |
-| Footer, legal pages, versioning         | `docs/LEGAL.md`                                                                                                                           |
-| IntelliJ HTTP Client requests           | `http/importer/` (admin) and `http/bff/` (public read) + shared `http/http-client.env.json`                                               |
-| Performance tests (k6)                  | `perf/` — `smoke.js` · `load.js` · `spike.js`; `perf/README.md` says what each answers                                                    |
-| Stable-sort Pageable resolver           | `events-importer/src/.../StableSortPageableArgumentResolver.kt` — duplicated in `events-bff`                                              |
+| Purpose                                 | Path                                                                                                                              |
+| --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| Every script, and the `--help` rule     | `scripts/README.md` — gates, tools, and ops; `scripts/index-parity.sh` fails when the directory, the index, or the tree disagrees |
+| Markdown formatting                     | `scripts/format-markdown.sh` + `.oxfmtrc.json` — Markdown only, and the scope is load-bearing                                     |
+| README screenshots, and when they rot   | `docs/screenshots/` — dated, because nothing else signals staleness; retake on design changes, never on data changes              |
+| Architecture diagrams, and the gate     | `docs/architecture/` — generated inventories; the diagrams are hand-written in PLATFORM_SETUP.md §1, and ADR-034 says why         |
+| Trivy waivers                           | `.trivyignore` — empty is the goal; an entry needs a reason, a date and an end                                                    |
+| OWASP CVE false-positive suppressions   | `owasp-suppressions.xml`                                                                                                          |
+| Shared MCP servers                      | `.mcp.json` — `opentofu`, the hosted registry lookup; no key, one approval per contributor                                        |
+| Infrastructure as code (OpenTofu)       | `infra/` — read `infra/AGENTS.md` first; `bootstrap/` is applied, `environments/` is not                                          |
+| Helm chart (bff · importer · frontend)  | `deploy/charts/event-junkie/` — read `deploy/AGENTS.md` first; exercised on k3d, never on a real cluster                          |
+| Flux resources (one dir per cluster)    | `deploy/clusters/` — read `deploy/AGENTS.md` first; the semver range is on the OCIRepository                                      |
+| Backend container images                | `events-bff/Dockerfile`, `events-importer/Dockerfile` — no build-work `RUN`, context is each module's `build/docker`              |
+| Frontend container image                | `events-frontend/Dockerfile` + `docker/nginx.conf` — nginx on 8080, context is the module, `/map/` from its own image (ADR-037)   |
+| CI: build, scan and publish to GHCR     | `.github/workflows/release.yml` — the only workflow that publishes the product; it does not deploy                                |
+| Dependabot · Renovate · the boundary    | `.github/dependabot.yml`, `.github/renovate.json5`, ADR-024 — which mechanism owns what; read before adding a fourth              |
+| Releasing & deploying, end to end       | `docs/ops/RELEASING.md` — the diagram; ADR-016 has the reasoning                                                                  |
+| Post-deploy checks, where each one runs | ADR-033 — nothing in Actions reaches staging; a hook in-cluster, k3d for a browser suite, production from Actions                 |
+| Bootstrapping a cluster, once           | `docs/ops/CLUSTER_BOOTSTRAP.md` — ordered runbook; traps table at the bottom                                                      |
+| Connecting to a running cluster         | `docs/ops/CLUSTER_ACCESS.md` — tunnel, kubeconfig, contexts, k9s. Read-only; nothing in it changes anything                       |
+| Upgrading k3s on a running node         | `docs/ops/K3S_UPGRADE.md` — in place, not a rebuild; the Traefik check is the one that matters                                    |
+| Alerting from outside the cluster       | `docs/ops/HEALTHCHECKS.md` — healthchecks.io dead-man's switches. Ping URLs are credentials and live only on the node             |
+| Secrets, and the SOPS plan              | `docs/ops/SECRETS.md` — three hand-made objects today; the age private key never enters this repository                           |
+| Threat model (STRIDE per boundary)      | `docs/security/THREAT_MODEL.md` — every _mitigated_ row names its file; an _open_ row is an issue. Reread on a new boundary       |
+| Platform setup, go-live                 | `docs/ops/PLATFORM_SETUP.md`                                                                                                      |
+| Footer, legal pages, versioning         | `docs/LEGAL.md`                                                                                                                   |

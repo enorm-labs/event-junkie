@@ -52,7 +52,7 @@ Each is documented as "these must move together", so each is a place where drift
 - **A CI tool pin set in more than one workflow** — `HELM_VERSION`, `HELM_UNITTEST_VERSION`, `SHELLCHECK_VERSION`, `FLUX_VERSION`, `TRIVY_VERSION` and any
   other. List the files each one is in rather than trusting a list here: `grep -rn '_VERSION:' .github/workflows/ | grep -vE 'VERSION: \$\{\{'`.
 - **The required-check list in [ci-cd.instructions.md](../../../.github/instructions/ci-cd.instructions.md) ↔ the `main` ruleset** — `gh api repos/:owner/:repo/rulesets`.
-- **The pairs a parity script checks** — run the script rather than reading. For documentation: `skill-parity.sh` (the skills list in `AGENTS.md`),
+- **The pairs a parity script checks** — run the script rather than reading. For documentation: `skill-parity.sh` (the skills list in `.agents/skills/README.md`),
   `rules-parity.sh`, `sources-parity.sh` (EVENT_DATA_SOURCES.md's counts), `secrets-parity.sh` (SECRETS.md), `collector-parity.sh` (a log field name),
   `features-parity.sh` (PRODUCT_OVERVIEW.md § Surfaces), `scope-parity.sh`, `index-parity.sh` (`scripts/README.md`) and `dashboard-parity.sh check` (LINKS.md
   and the operations page). [scripts/README.md](../../../scripts/README.md) lists every one; a bare `dashboard-parity.sh` regenerates rather than checks.
