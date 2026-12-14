@@ -114,7 +114,7 @@ The first row that holds decides. Each row names its evidence; report it with th
   `scripts/ej.sh versions` names as _running_, never the _resolvable_ one. With the tunnel down the stage does not hold. In a worktree cut from
   `origin/main`, run the script again and delete every RETIRE file, and nothing else: the `V` files, `MigrationTestSupport.kt`, `MigrationSlugTest`
   and `SplitMigrationBillingOrderTest` stay. Grep the tree for each deleted class name, and correct a document or prompt that names it as a live
-  model: point it at `git log --all -- '**/<Name>.kt'`. Run `./gradlew clean build detektMain detektTest`. Open the pull request by
+  model: point it at `git log --all -- '**/<Name>.kt'`. Run `./gradlew clean build detektMain detektTest -PwarningsAsErrors`. Open the pull request by
   [`.agents/skills/open-pr/SKILL.md`](../open-pr/SKILL.md), read and followed, titled `test(importer): drop the migration tests production has run`, with the production version and its
   highest migration. An UNREADABLE line is quoted in the pull request and left.
 - **Stages 15 and 16**: each asks something of the operator or takes an hour or more, so this command names it and does not run it.

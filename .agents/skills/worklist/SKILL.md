@@ -17,7 +17,7 @@ and [`/daily-check`](../daily-check/SKILL.md) runs `/admin-review`. It also runs
   numbers the operator names. **Under `/daily-check`** (auto mode, the default) every number counts as named, by
   [its Step 8](../daily-check/SKILL.md#step-8--auto-mode-act-on-every-verdict). Run alone, this command never assumes it.
 - **A worklist row is a lead, not evidence.** Re-measure every finding before you draft it: the event on the public API, the venue's own page, and the
-  parser's code path. On 2026-10-06 three of eight report findings did not hold. A finding that does not hold is one line under "Not a defect".
+  parser's code path. A finding that does not hold is one line under "Not a defect".
 - **Never hand-fix what a parser fix would repair.** A hand edit pins the field (ADR-042), and the pin stays until someone removes it. The next import
   then keeps the hand value even after the parser learns the right one.
 - **An event with an open problem report belongs to [`/fix-events`](../fix-events/SKILL.md)** (#4399). A person saw it wrong, so it needs a re-measure and

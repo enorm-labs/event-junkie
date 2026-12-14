@@ -24,7 +24,7 @@ Read the coverage reports, find the under-tested code that matters, and write th
    one in the same pattern if missing). Test files mirror the source path.
 4. **A new test class must not fork a Spring context.** No `@TestPropertySource` or `@Import` on a class that `BaseControllerTest` could carry instead;
    the context count is measured, and a new one costs a container for the whole task.
-5. **Verify**: `./gradlew ktlintFormat`, then `./gradlew clean build detektMain detektTest`, then `koverLog` again for the after number.
+5. **Verify**: `./gradlew ktlintFormat`, then `./gradlew clean build detektMain detektTest -PwarningsAsErrors`, then `koverLog` again for the after number.
 
 ## Frontend (Vitest)
 

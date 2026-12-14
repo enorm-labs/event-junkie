@@ -38,7 +38,7 @@ Usage: `/start-issue 313`
       _In progress_ or _In review_, a remote branch exists (`git ls-remote --heads origin '*/<n>-*'`), or an open PR will close it
       (`gh issue view <n> --json closedByPullRequestsReferences`). Continue only when the user says the claim is stale.
 
-3. **Read what it depends on.** This is the step that earns the skill its place, and the one most worth not rushing:
+3. **Read what it depends on:**
     - every issue named in its **Links** footer — `Blocked by`, `Related`, `Parent`
     - every file, function and document the body names. The bodies cite real paths (`EventUpsertService.dropPastEvents`, `ArtistNameMapping.kt`) precisely so
       this is a read rather than a hunt
@@ -85,13 +85,12 @@ Usage: `/start-issue 313`
   the branch is open, because it is the one record of the reasoning that survives a compaction.
 - Move the board on as you go: `scripts/issue-board.sh status <n> 'In review'` once the PR is open. Merging the PR closes the issue and the board follows,
   via the project's `Item closed` workflow — see [`/open-pr`](../open-pr/SKILL.md) for why that is worth remembering rather than trusting.
-- **Setting a card to `Done` now closes its issue**, because `Auto-close issue` is enabled too. The two workflows are inverses and agree, so either end works
-  — but `scripts/issue-board.sh status <n> Done` is no longer a board-only edit, and should not be used to tidy a card whose issue is meant to stay open.
+- **Setting a card to `Done` closes its issue** (`Auto-close issue` is enabled), so `scripts/issue-board.sh status <n> Done` is not a board-only edit:
+  do not use it on a card whose issue stays open.
 
 ## Notes
 
 - **Findings that aren't this issue → a new issue.** Work like this reliably turns up two or three neighbouring problems. File them with `/new-issue` rather
   than widening this branch; scope creep in a parser PR is how a one-file change becomes unreviewable.
-- **If the issue turns out to be wrong** — already fixed, no longer true, resting on a false premise — say so and propose closing it with an explanation. Some
-  of these were extracted from a backlog that had been accumulating for months, and one KDoc reference was already stale when it was migrated.
+- **If the issue turns out to be wrong** — already fixed, no longer true, resting on a false premise — say so and propose closing it with an explanation.
 - **An accepted limitation is not a bug.** If the scraper's KDoc says the venue never publishes the field, the issue is the thing that's wrong.

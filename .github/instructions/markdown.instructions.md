@@ -13,7 +13,7 @@ paths:
   `-` bullets, and **prose left exactly where it was wrapped** — `proseWrap: preserve`, so hard wrapping is still yours to place and a prose edit stays a
   one-line diff. Full rationale in [docs/DEVELOPMENT.md](../../docs/DEVELOPMENT.md) §Markdown formatting; the parts that matter when editing:
     - **Never widen it past Markdown.** oxfmt also formats YAML, JSON, CSS and TS, and it **cannot parse the Go-templated YAML** under
-      `deploy/charts/*/templates/` at all — it errors and exits 2 on all 16 of them, the same reason `.pre-commit-config.yaml` refuses a `check-yaml` hook.
+      `deploy/charts/*/templates/` at all — it errors and exits 2 on every one of them, the same reason `.pre-commit-config.yaml` refuses a `check-yaml` hook.
       Widening it across the repository's YAML and JSON was measured and rejected: 105,005 lines of churn, almost all of it captured scraper fixtures and
       Flux-generated manifests, for 371 useful lines. Scope is pinned in two independent places (the script's arguments and `ignorePatterns`); a change that
       loosens either is a change that breaks the chart build.

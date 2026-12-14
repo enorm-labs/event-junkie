@@ -8,7 +8,7 @@ The conventions every change in this repository is held to. Written for AI agent
 are here, and the rest are one link away.
 
 ```bash
-./gradlew clean build detektMain detektTest   # compile, test, ktlint, detekt, coverage — the backend gate
+./gradlew clean build detektMain detektTest -PwarningsAsErrors   # compile, test, ktlint, detekt, coverage — the backend gate, as CI runs it
 ./gradlew ktlintFormat                   # auto-fix formatting before fixing anything by hand
 scripts/format-markdown.sh               # any .md change; the commit hook runs it anyway
 cd events-frontend && npm run type-check && npm run lint && npm run test:unit
@@ -72,13 +72,13 @@ local `CLAUDE.md` holding just `@AGENTS.md`.
   Jsoup ignores indentation, so a reformatted snapshot is still valid and never on its own a reason to re-capture. The one caveat: whitespace _between inline
   elements_ changes the text Jsoup returns (`<b>a</b><b>b</b>` is `ab`; with a newline, `a b`). If a reformat fails a scraper test, that is a finding —
   **raise it with the user**; do not revert the file or loosen the assertion.
-- **Build verification**: `./gradlew clean build detektMain detektTest` after a backend change. `build` runs only the syntax-level `detekt`, and CI fails
-  the type-resolved rules it misses (#4013). Skip it when only `.md` or `events-frontend/` files changed; a Markdown change still
+- **Build verification**: `./gradlew clean build detektMain detektTest -PwarningsAsErrors` after a backend change. `build` runs only the syntax-level `detekt`, and CI fails
+  the type-resolved rules it misses (#4013). Without `-PwarningsAsErrors` a Kotlin warning passes locally and fails `build-backend.yml`. Skip it when only `.md` or `events-frontend/` files changed; a Markdown change still
   runs `scripts/format-markdown.sh` ([markdown.instructions.md](.github/instructions/markdown.instructions.md)).
 - **Write a plan to `temp/`** (gitignored), as Markdown, named `temp/<issue>-<slug>.md` or `temp/<topic>.md`. The same for an audit or a draft anyone will read.
   A plan in the tree becomes documentation nobody updates; a plan only in the terminal is gone at the next compaction. Format it by name —
   `scripts/format-markdown.sh temp/<file>.md` — because nothing else reaches `temp/`, and a plan pasted unformatted into an issue is the usual tell.
-  **Delete it when the work lands.**
+  **Delete it when the work lands.** `temp/` is gitignored, so a session may write its plan there from any checkout, the main one included.
 - **An agent changes files only in a worktree of its own, never in the main checkout.** Sessions run side by side, and one that switches the main
   checkout's branch carries every uncommitted file onto its own branch. Start with `EnterWorktree` (then `git branch -m <type>/<slug>`) or
   `git worktree add ../event-junkie-<slug> -b <type>/<slug> origin/main`. In the main checkout an agent reads and runs gates, and never switches the
@@ -87,7 +87,8 @@ local `CLAUDE.md` holding just `@AGENTS.md`.
 - **Never `./gradlew --stop`.** It stops every Gradle daemon on the machine, so it kills the builds of every other session. For a run that needs a
   fresh JVM, `./gradlew --no-daemon <tasks>`. Claude Code's `PreToolUse` hook refuses the command (`scripts/refuse-gradle-stop.sh`, #5140).
 - **No unsolicited git commits, pushes or rebases.** Only when the user asks.
-- **Amend by default on a feature branch, and land one commit.** Once the branch carries a commit of yours, the next change amends it; push with
+- **Amend by default on a feature branch, and land one commit.** When the user asks for the next commit on a branch that already carries yours, amend it;
+  push with
   `git push --force-with-lease`, never bare `--force`. `main` allows only **Rebase and merge**, so every branch commit lands on `main` as written. A branch
   that ends up with several commits is squashed before merging — [`/squash-commit-message`](.agents/skills/squash-commit-message/SKILL.md) writes the
   message. **Amending changes the diff, so rewrite the message, the PR title and the PR body with it.** Keep commits separate when the user asks, or when a
@@ -212,7 +213,9 @@ Java comes from SDKMAN (`.sdkmanrc`, `sdk env`); target **Java 25**. **An agent'
 so `./gradlew` builds with the wrong JDK or refuses to start. Claude Code's `SessionStart` hook in `.claude/settings.json` exports the pinned JDK through
 `scripts/jdk-env.sh`; any other agent runs `eval "$(scripts/jdk-env.sh)"` in the same call as its first Gradle command. Infra, chart, k3d, container images, k6 and the frontend commands are in
 [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md); the safe-versus-never lists are in [infra/AGENTS.md](infra/AGENTS.md) and [deploy/AGENTS.md](deploy/AGENTS.md).
-`scripts/k3d-rehearsal.sh` is the only thing here that talks to a Kubernetes cluster, and it passes `--context k3d-event-junkie` on every call.
+`scripts/k3d-rehearsal.sh` is the only script that targets the local cluster, and it passes `--context k3d-event-junkie` on every call. The scripts that
+change a real cluster — `cluster-secrets.sh`, `cutover.sh`, `node-reboot.sh`, `rebuild-node.sh`, `rotate-o2-root.sh`, `o2-ingestion-token.sh` — are
+operator tools: an agent runs one only on the operator's word.
 
 **The local stack, as an agent meets it** (`/importer-smoke` and `/next-importer` drive it):
 

@@ -44,13 +44,13 @@ Under ✅ Imported, MS Hoppetosse ↔ Club der Visionaere and UFO im Velodrom �
 
 Announce which venue you picked and why before continuing.
 
-> The previous venue's PR is probably still open, so `main` won't have it. That's expected. Conflicts will be limited to the generated `dev-seed.http`
-> (re-run `scripts/dev-seed-parity.sh`) and the two `EVENT_DATA_SOURCES.md` rows, and are resolved at merge time.
+> The previous venue's PR is probably still open, so `main` won't have it. That's expected. It conflicts in `docs/EVENT_DATA_SOURCES.md`, the generated
+> `dev-seed.http` and the `EventSource.kt` enum: rebase onto `main`, then re-run `scripts/dev-seed-parity.sh` and `scripts/sources-parity.sh`.
 
 ### 2. Scaffold
 
 Run [`/scaffold-importer`](../scaffold-importer/SKILL.md) with the venue name and the URL from the table. It owns recon (robots.txt, JSON-API-first), the enum
-value, the scraper/importer classes, fixtures, unit tests, and the seed venue file. Follow it fully — don't shortcut its checklist.
+value, the scraper/importer classes, fixtures, unit tests, and the seed venue file.
 
 If recon concludes the site is unscrapable as built (JS-only with no API, hard cookie wall), skip to step 7 **Blocked**.
 

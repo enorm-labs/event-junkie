@@ -59,7 +59,8 @@ newest handover, without working any issue.
     > 1. Follow `.agents/skills/start-issue/SKILL.md` steps 1–6: read, check, claim, branch, plan. Branch with
     >    `git fetch origin && git checkout -b <type>/<N>-<slug> <base>`; `git checkout main` fails in a worktree. Skip step 7: no approval comes.
     > 2. Implement. Run the `/verify` gates the diff touches (`.agents/skills/verify/SKILL.md`), except the Playwright e2e suite: CI runs it.
-    >    Run `/importer-smoke` for an importer change. A parity script without an argument fixes files; pass `check`.
+    >    Run `/importer-smoke` for an importer change, never with `--full`: smoke the one source, and put a
+    >    full-diff need under Needs you. A parity script without an argument fixes files; pass `check`.
     >     - Run the backend gate as CI does: `./gradlew ktlintCheck detekt detektMain detektTest build -PwarningsAsErrors`. Without the flag, and
     >       without `detektMain` and `detektTest`, a warning passes locally and fails CI.
     >     - A migration takes the version in this brief, `V<n>`; the main session numbers them in merge order. A new column on `event`, `venue` or

@@ -51,12 +51,12 @@ PGPASSWORD="$(kubectl --context event-junkie-production get secret events-db -n 
 If the session refuses the tunnel or the `psql` call, ask the operator for a `/permissions` approval. Do not fall back to the local database without
 saying so in the report.
 
-**`local`** is the Docker Compose database (`compose.yaml`): host `localhost`, port `56298` (override: `POSTGRES_HOST_PORT`), database `event_junkie`,
+**`local`** is the Docker Compose database (`compose.yaml`): host `127.0.0.1`, port `56298` (override: `POSTGRES_HOST_PORT`), database `event_junkie`,
 user `admin`, password `admin`. If the container is down or the database is empty, say so and stop. If the port is remapped, read it from
 `docker compose ps`.
 
 ```bash
-PGPASSWORD=admin PGOPTIONS='-c default_transaction_read_only=on' psql -h localhost -p 56298 -U admin -d event_junkie \
+PGPASSWORD=admin PGOPTIONS='-c default_transaction_read_only=on' psql -h 127.0.0.1 -p 56298 -U admin -d event_junkie \
   -c "SET search_path TO events; <QUERY>"
 ```
 

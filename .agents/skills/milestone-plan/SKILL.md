@@ -26,7 +26,7 @@ Usage: `/milestone-plan 1.0.0 — Out of beta`
 ### 1 · Read the milestone
 
 ```sh
-gh issue list --milestone '<title>' --state open --limit 60 \
+gh issue list --milestone '<title>' --state open --limit 200 \
   --json number,title,labels,createdAt,updatedAt,assignees
 gh project item-list 1 --owner enorm-labs --format json --limit 600   # Status and Priority
 ```
@@ -105,7 +105,7 @@ the milestone actually closes, and `size:XL` is a defect flag rather than an est
 - **The milestone-fit questions**, answered or flagged.
 - **What the milestone now contains**, as a count and an explicit list of numbers.
 
-Write §1 in the past tense once it is applied, so the file reads as a record of decisions rather than a to-do list that has quietly gone stale — which is the
+Write the corrections in the past tense once they are applied, so the file reads as a record of decisions rather than a to-do list that has quietly gone stale — which is the
 failure this whole skill is about.
 
 ### 7 · Apply, once agreed

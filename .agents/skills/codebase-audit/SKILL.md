@@ -27,7 +27,7 @@ Before reporting, read the ground truth for this project:
 - **`docs/adr/`** — the ADRs record _why_ things are the way they are (reactive stack, entity/domain separation, Modulith, scraping strategy, etc.). Do not flag
   a deliberate, documented decision as a defect; if you think an ADR itself is worth revisiting, say so explicitly and separately.
 - **the importers' and scrapers' KDoc** in `events-importer/src/main/kotlin/de/norm/events/scraper/<venue>/` — each venue's accepted limitations and the
-  reasoning behind its selectors; don't re-litigate them. Repairable defects are already filed as issues — check `build/BACKLOG.md`.
+  reasoning behind its selectors; don't re-litigate them. Repairable defects are already filed as issues — check `build/BACKLOG.md` after `scripts/generate-backlog-snapshot.sh`.
 - **The path-scoped rules in `.github/instructions/`** — `kotlin`, `architecture`, `vue`, `design`, `testing`, `comments` — are the rubric for "best
   practices followed?", applied repo-wide instead of to a diff.
 
@@ -53,7 +53,7 @@ classes/files that mix concerns, have very long functions, deep nesting, or a la
 ```bash
 ./gradlew detekt detektMain detektTest   # syntax-only plus the type-resolved rules CI runs (#4013); read the reports, not just pass/fail
 ./gradlew koverLog       # per-module coverage; note modules/classes with weak coverage
-# Outdated libraries: Renovate's dependency dashboard issue and the open Dependabot PRs (ADR-024); there is no Gradle task for it
+./gradlew dependencyUpdates   # outdated libraries; cross-check Renovate's dependency dashboard and the open Dependabot PRs (ADR-024)
 ```
 
 For the frontend and the admin app, `npm run lint` and `npm run type-check` in `events-frontend/` and in `events-admin/`. Note that `schema.d.ts` is generated — never count it as a hand-written
@@ -140,7 +140,7 @@ risky.
 `npx knip --production --include exports,types` and keep only the hits that no production file reads, their own file included: an export that its own file
 uses and a test also calls is the normal pattern. In Kotlin, list the `src/main` declarations whose name no main source or resource holds and a test does.
 Leave out `private`, `override`, properties, and anything Spring or Jackson calls through an annotation. A hook named for its use (`resetAppMetaForTests`) is
-deliberate. A name that also occurs as a word in test names or strings gives false hits, so read each one. #6457 deleted two functions found this way.
+deliberate. A name that also occurs as a word in test names or strings gives false hits, so read each one.
 
 ### 8. Build, dependencies & hygiene
 

@@ -74,8 +74,8 @@ Read the issue in full: body, comments, the Links footer, and every file, functi
 
 An umbrella never gets `afk-ok`. Its refined block lists the children and says what closes it.
 
-**Prepare the next batch while the user answers.** Start one background subagent (`Explore`, read-only) per three to five issues, with steps 2.1 to 2.4,
-and have it return each issue's outcome, the evidence and a draft question. Give it the decisions made earlier in the run that bear on its issues.
+**Prepare the next batch while the user answers.** Hand the next issues to a background read-only subagent that can read whole files, with steps
+2.1 to 2.4 and the decisions made earlier in the run that bear on them, and have it return each issue's outcome, the evidence and a draft question.
 Check its evidence before you ask: a subagent's verdict is a claim too.
 
 ### 3 · Ask

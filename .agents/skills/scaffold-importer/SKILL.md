@@ -65,8 +65,8 @@ SO36,
   `sharedPages`, which reads each page once through `enrichFromSharedPages` and flags every row of a failed one. All three HTML bases run one `HtmlImportPipeline`, so `cookies`, `sharedPages` and the second-language hooks mean the same on each. List+detail: extend `AbstractTwoPageWebsiteImporter`,
   pass `<Venue>OverviewPageScraper()::scrape` and `<Venue>DetailPageScraper()::scrape` to its constructor. Override `fillGapsFromOverview` only where the listing is authoritative for a field, as `primary.withGapsFrom(fallback).copy(…)`; the default fills every gap from the listing. A field the detail page supplies over the listing's own value goes in `detailPageOwns`, so a failed page keeps the stored one; add `ScrapedField.ARTISTS` where the page's lineup is finer than the listing's. `override val eventSource = EventSource.<VENUE>`.
 
-**The importer's and scrapers' KDoc is the one home for the source** — platform, pages read and why, the traps, why a selector was chosen. Under 20 comment
-lines on the importer, under 10 per scraper; **do not copy the boilerplate an existing scraper still carries** (purity, fixture setup, `@param document the
+**The importer's and scrapers' KDoc is the one home for the source** — platform, pages read and why, the traps, why a selector was chosen. Start from a budget of 20 comment
+lines on the importer and 10 per scraper, longer only with `@Suppress("LongComment")` and a reason; **do not copy the boilerplate an existing scraper still carries** (purity, fixture setup, `@param document the
 parsed document` — #393 deleted it from 106 files). A defect we could repair is an issue, not KDoc.
 
 **What the source does not carry is a record** (#715). Every importer file ends with one, and the build fails without it:

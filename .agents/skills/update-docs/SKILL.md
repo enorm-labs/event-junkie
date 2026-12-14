@@ -1,5 +1,6 @@
 ---
 name: update-docs
+disable-model-invocation: true
 description: "Find documentation that stopped being true; correct, delete or leave it, with the proving check"
 ---
 
@@ -11,7 +12,7 @@ same question asked of `docs/`.
 
 ## Important
 
-- **This command mutates.** Invoking it **is** the permission to edit documents and open a pull request. Do not invoke it on your own initiative.
+- **This command mutates.** Invoking it **is** the permission to edit documents and open a pull request.
 - **Staleness is a claim that can be checked, not a feeling about tone.** Every edit here answers "this sentence says X, and X is no longer true" with the
   command that proves it. A paragraph you would have written differently is not stale.
 - **This is the workload [#387](https://github.com/enorm-labs/event-junkie/issues/387) warns about, in its own words:** an agent that "tidies" prose "can quietly
@@ -78,7 +79,8 @@ Where a script already checks a pair, run the script. A check that exists and wa
    one an author skips.
 2. **Classify each finding**: `CORRECT` (the fact changed, the sentence must follow) · `DELETE` (the thing it documents is gone) · `LEAVE` (still true, or true
    and merely ugly). Deletion is a real answer — a section describing a removed feature is not improved by rewording.
-3. **Fix, one document per commit.** A documentation sweep that touches fourteen files in one commit cannot be reviewed and cannot be reverted in part.
+3. **Fix one document at a time, and say per document in the PR body what changed and why.** The branch lands as one commit (AGENTS.md
+   § Agent Instructions), so the PR body is what lets a reviewer check each document.
 4. **Simplify only what you already touched, and only if it stays as strong.** This is the last step and the optional one. Invoke the `asd-ste100` skill on a
    sentence that has to stay: ≤25 words, active voice, simple tenses, no semicolons, no phrasal verbs. Then read it against the original and confirm no hedge,
    qualifier or number moved.
@@ -91,7 +93,7 @@ Where a script already checks a pair, run the script. A check that exists and wa
 [`agent-docs.yml`](../../../.github/workflows/agent-docs.yml) invokes this prompt as `/update-docs --unattended`. #387 is explicit that this workload comes last and starts
 narrow: _"start with detecting staleness and reporting it, before letting anything rewrite prose."_ That is what the fence encodes.
 
-- **You have no subagent tool, and you work serially.** Check one `docs/` subtree, then the next, in this one turn. Do not plan work for helpers.
+- **You have no subagent tool, and you work serially (#2102).** Check one `docs/` subtree, then the next, in this one turn. Do not plan work for helpers.
 - **Rows 1 to 4 only.** A path that does not resolve, a command that fails, a number that disagrees with its named source of truth, an issue whose state is
   wrong. Each is provable in one command and checkable by a reviewer in one glance.
 - **Rows 5 and 6 are reported, never applied.** "This shipped" and "a later ADR contradicts this" both need a judgement about what the author meant. Report the
@@ -105,22 +107,11 @@ narrow: _"start with detecting staleness and reporting it, before letting anythi
 **Your final message is the report, and there is no second turn.** The run ends the moment you stop calling tools, so a closing line like _"I'll compile the
 report once the checks finish"_ ends it with that sentence as the whole deliverable — and the job still reports success. There is nobody to hand off to and
 nothing to wait for: no reviewer reads the transcript, no follow-up prompt arrives, and any work you plan but do not do in this turn is simply lost. Finish the
-work, then write the Output section below as your last message. It has happened four
-times, each on a run that handed work to helper agents and ended its turn waiting for them. The workflow leaves out the subagent tool, so do the work
-yourself, one part after another (#2102).
+work, then write the Output section below as your last message.
 
-**Every count in the report carries the command that produced it.** A bucket line reading `DELETE 0` with nothing behind it is an assertion, and an assertion is
-exactly what cannot be checked after the fact. Show the command and its output — a `git grep -c`, a script's summary line, a test name — so a reviewer, or the
-next run, can re-run it and get the same number. This is the rule [`/codebase-audit`](../codebase-audit/SKILL.md) already applies: every claim backed by a
-concrete file, count or command output.
-
-**A zero needs its evidence, and so does every other number.** "Nothing to do here" is the finding nobody checks and the one that ends the run early. But the
-rule is not "prove the zeros" — a run that carried a command for each of its zeros and none for its one non-zero count reported three candidates where the tree
-held fifty-seven, and the count with no command behind it was the only one that was wrong. **A number you did not produce with a command is a guess, whatever
-its size**, and a guess in a section headed _"reported for a human"_ is the one a human acts on.
-
-Two runs of this prompt minutes apart once disagreed about whether a pattern still existed at all. Both reports were confident, well formatted, and one of them
-was wrong. The command output is the only part of a report that cannot be plausible and false at the same time.
+**Every count in the report carries the command that produced it, zeros and non-zeros alike** — a `git grep -c`, a script's summary line,
+a test name — so a reviewer or the next run can re-run it and get the same number. A number not produced by a command is a guess, and a
+human acts on the guesses in a section headed _reported for a human_.
 
 ## Output
 

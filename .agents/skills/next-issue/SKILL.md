@@ -16,15 +16,14 @@ Recommend what to work on next, and explain **why** — not just what.
 
 ## Steps
 
-1. **Read the board's Ready column.** This is the starting set: understood, unblocked, unassigned.
+1. **List the open issues.** The starting set is what is unblocked and unassigned; Step 2 rules out the rest.
 
     ```sh
     gh issue list --state open --limit 200 \
       --json number,title,labels,milestone,issueType,assignees
     ```
 
-    Cross-reference `build/BACKLOG.md` for a fast grouped view — it's a generated mirror of every open issue with type, area, size and state per row, and reading
-    it costs nothing.
+    Refresh `build/BACKLOG.md` with `scripts/generate-backlog-snapshot.sh`, then use it for a grouped view: type, area, size and state per row.
 
 2. **Rule out what isn't actually available.** An issue is not pickable if it carries:
     - `blocked` — its blocker is named in the body; check whether the blocker has since closed, because nothing updates the label automatically
