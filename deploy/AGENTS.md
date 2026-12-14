@@ -23,7 +23,7 @@ scripts/cluster-assertions.sh                         # the same suites against 
 - The base `values.yaml` cannot render alone — `database.host` and `database.existingSecret` are `required`. Add
   `--set database.host=10.0.1.2 --set database.existingSecret=events-db` when rendering without an environment values file.
 
-**Never run `helm install`, `helm upgrade`, `helm uninstall`, `helm rollback` or `helm test` on your own initiative.** They reach a real cluster; if a task
+**Never run `helm install`, `helm upgrade`, `helm uninstall`, `helm rollback` or `helm test` on your own initiative.** They reach a real cluster, and `scripts/guard-bash.sh` asks before each; if a task
 appears to require one, stop and say so. **`helm install --dry-run` is not safe either** — it resolves the current kubeconfig context and talks to that API
 server. `--dry-run=client` does not; use it only when you need `NOTES.txt`, which `template` does not render.
 

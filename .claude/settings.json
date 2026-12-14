@@ -1,4 +1,16 @@
 {
+  "permissions": {
+    "ask": [
+      "Edit(/CLAUDE.md)",
+      "Edit(/CLAUDE.local.md)",
+      "Bash(git push --force *)",
+      "Bash(git push * --force)",
+      "Bash(git push * --force *)",
+      "Bash(git push -f *)",
+      "Bash(git push * -f)",
+      "Bash(git push * -f *)"
+    ]
+  },
   "extraKnownMarketplaces": {
     "fluxcd": {
       "source": {
@@ -30,7 +42,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "[ ! -x \"$CLAUDE_PROJECT_DIR/scripts/refuse-gradle-stop.sh\" ] || \"$CLAUDE_PROJECT_DIR/scripts/refuse-gradle-stop.sh\""
+            "command": "[ ! -x \"$CLAUDE_PROJECT_DIR/scripts/guard-bash.sh\" ] || \"$CLAUDE_PROJECT_DIR/scripts/guard-bash.sh\""
           }
         ]
       }

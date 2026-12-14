@@ -7,7 +7,7 @@ about to change something, and repeats none of it.
 ## The one rule that matters
 
 **Never run `tofu plan`, `tofu apply`, `tofu destroy`, or `tofu import` on your own initiative.** They reach real infrastructure, they spend money, and two of
-them change things people depend on. If a task appears to require one, stop and say so — do not go looking for a token.
+them change things people depend on. `scripts/guard-bash.sh` asks before each. If a task appears to require one, stop and say so — do not go looking for a token.
 
 **On an explicit, specific instruction — "apply staging", "destroy the staging stack" — you may**, under two conditions:
 
