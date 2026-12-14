@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# skill-parity.sh — every skill is a directory with a valid SKILL.md, every agent reaches it, and AGENTS.md lists it.
+# skill-parity.sh — every skill is a directory with a valid SKILL.md, every agent reaches it, and .agents/skills/README.md lists it.
 #
 # Usage:
 #   scripts/skill-parity.sh          # exits 1 listing whatever is out of step
@@ -12,7 +12,7 @@
 # directory symlink onto it. A skill whose frontmatter `name` differs from its directory, or that has
 # no `description`, is skipped or mislisted by some agent without an error.
 #
-# The AGENTS.md list is checked in the same pass, because it is the copy a contributor reads first.
+# The README list is checked in the same pass, because it is the copy a contributor reads first.
 # The vendored skills (the ones with a VENDORED.md) are not slash commands of ours and are not listed.
 #
 
@@ -28,6 +28,7 @@ esac
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$REPO_ROOT"
 
+LIST=.agents/skills/README.md
 problems=0
 
 note() {
@@ -69,24 +70,24 @@ for dir in .agents/skills/*/; do
     [ -f "$dir/VENDORED.md" ] || ours="$ours$name"$'\n'
 done
 
-# AGENTS.md lists each one as a `- `/name`` bullet, optionally followed by arguments.
+# The README lists each one as a `- `/name`` bullet, optionally followed by arguments.
 while read -r name; do
     [ -z "$name" ] && continue
-    grep -qE "^- \`/${name}[\` ]" AGENTS.md || note "/$name is not listed in AGENTS.md § Project skills"
+    grep -qE "^- \`/${name}[\` ]" "$LIST" || note "/$name is not listed in $LIST"
 done <<<"$ours"
 
 # A here-string rather than a pipe: `note` has to reach `problems`, and a pipeline is a subshell.
-listed="$(grep -oE '^- `/[a-z][a-z0-9-]*' AGENTS.md | sed 's/^- `\///' | sort -u)"
+listed="$(grep -oE '^- `/[a-z][a-z0-9-]*' "$LIST" | sed 's/^- `\///' | sort -u)"
 while read -r name; do
     [ -z "$name" ] && continue
-    [ -f ".agents/skills/$name/SKILL.md" ] || note "AGENTS.md lists /$name, which is not a skill"
+    [ -f ".agents/skills/$name/SKILL.md" ] || note "$LIST lists /$name, which is not a skill"
 done <<<"$listed"
 
 if [ "$problems" -ne 0 ]; then
     echo >&2
-    echo "Skills and AGENTS.md disagree. See AGENTS.md § Project skills." >&2
+    echo "Skills and $LIST disagree. See AGENTS.md § Project skills." >&2
     exit 1
 fi
 
-printf 'Skills agree: %s of ours, each with a name and a description, all listed in AGENTS.md; .claude/skills links to .agents/skills.\n' \
-    "$(echo "$ours" | grep -c .)"
+printf 'Skills agree: %s of ours, each with a name and a description, all listed in %s; .claude/skills links to .agents/skills.\n' \
+    "$(echo "$ours" | grep -c .)" "$LIST"

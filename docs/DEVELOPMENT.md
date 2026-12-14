@@ -166,7 +166,7 @@ repository. Third-party hook repositories would each need their own pinning.
 | `tofu-fmt`           | any `.tf` / `.tfvars` file. It rewrites in place, so a failure means "re-stage and commit again", not "go and fix something" |
 | `shellcheck-scripts` | any `.sh` under `infra/` or `scripts/`                                                                                       |
 | `shfmt`              | any `.sh` but the cloud-init scripts. Rewrites in place, with the style from `.editorconfig`                                 |
-| `skill-parity`       | anything under `.agents/skills/`, the `.claude/skills` symlink, or `AGENTS.md`                                               |
+| `skill-parity`       | anything under `.agents/skills/` or the `.claude/skills` symlink                                                             |
 | `rules-parity`       | anything under `.claude/rules/`, `.github/instructions/`, or `AGENTS.md`                                                     |
 | `index-parity`       | anything under `scripts/`. The index in `scripts/README.md`, and every script's `--help`                                     |
 | `ruff-check`         | any `.py` file, with the root `ruff.toml`. The `ruff` on your `$PATH`; `validate-python.yml` pins the one that decides       |

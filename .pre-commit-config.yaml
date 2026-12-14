@@ -76,13 +76,13 @@ repos:
         files: ^events-importer/src/main/resources/db/migration/.*\.sql$
         pass_filenames: true
 
-      # A skill whose frontmatter is wrong, or that AGENTS.md does not list, fails no build: an agent
+      # A skill whose frontmatter is wrong, or that .agents/skills/README.md does not list, fails no build: an agent
       # just skips it. Runs when a skill, the Claude symlink or the list moves.
       - id: skill-parity
         name: skill parity
         entry: scripts/skill-parity.sh
         language: system
-        files: ^(\.agents/skills/|\.claude/skills$|AGENTS\.md$)
+        files: ^(\.agents/skills/|\.claude/skills$)
         pass_filenames: false
 
       - id: rules-parity

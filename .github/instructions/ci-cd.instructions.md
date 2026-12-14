@@ -289,8 +289,8 @@ Gradle wrapper; **`/update-dependencies`** is the deliberate sweep that knows wh
 
 ## Skills, commits, releases
 
-- **A skill is one directory and one bullet** — `.agents/skills/<name>/SKILL.md` with `name` and `description` frontmatter, and a bullet in `AGENTS.md`
-  § Project skills — and `scripts/skill-parity.sh` keeps them in step, because nothing else does.
+- **A skill is one directory and one bullet** — `.agents/skills/<name>/SKILL.md` with `name` and `description` frontmatter, and a bullet in
+  `.agents/skills/README.md` — and `scripts/skill-parity.sh` keeps them in step, because nothing else does.
 - **Conventional Commits** 1.0.0. `/open-pr` is the explicit go-ahead for the commit and push the "no unsolicited commits" rule withholds.
 - **Release notes** (`.github/release.yml`) group by the labels `label-pr.yml` applies, first category wins, so specific (`importer`, `dependencies`) precede
   general; `ignore-for-release` hides a PR; the release App's own PRs are excluded by author, kept from before ADR-032 when it opened a bump every cycle.
