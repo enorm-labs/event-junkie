@@ -25,7 +25,7 @@ import org.jsoup.nodes.Document
  * A €0 night whose text says "Eintritt frei, pay what you want" is not free ([PAY_WHAT_YOU_WANT]), and that
  * sentence becomes the price note. The €0 is not stored, because the site would show it as a price of 0 €.
  * Its `image` is not read: `cdn.yesticket.org/robots.txt` disallows the picture script it points to (#2905).
- * A concert's headliner is the act this text names ([billedFromPage]), ahead of the card's support act. A concert
+ * A concert bills the acts this text names ([billedFromPage]), ahead of the card's support act. A concert
  * card whose text calls it a literary-musical evening is a show ([LITERARY_MUSICAL]). Else a concert card whose text's
  * first sentence names a Kabarettist is comedy ([KABARETTIST]): Kabarett is comedy at every venue. A show, comedy
  * or reading whose card billed nobody bills from its title and this text ([buildArtistsForEventType]), because a

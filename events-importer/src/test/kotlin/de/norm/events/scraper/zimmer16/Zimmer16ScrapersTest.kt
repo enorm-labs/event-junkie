@@ -179,7 +179,7 @@ class Zimmer16ScrapersTest {
     }
 
     @ParameterizedTest(name = "{0}: {1}")
-    @MethodSource("reportedConcerts", "earlierConcerts", "laterConcerts", "issue6365Concerts")
+    @MethodSource("reportedConcerts", "earlierConcerts", "laterConcerts", "issue6365Concerts", "issue6376Concerts")
     fun `bills only the act the event page's text repeats`(
         event: String,
         title: String,
@@ -211,6 +211,18 @@ class Zimmer16ScrapersTest {
             .shouldNotBeNull()
             .artists
             .map { it.name } shouldBe expected
+    }
+
+    @Test
+    fun `bills an act and the band it plays with, and not the programme name the text calls no concert`() {
+        val card = scrapeCards(listOf("Cello Storm - Christian Grosselfinger mit 5 Seconds to Move")).single()
+
+        eventPage
+            .enrich(card, fixtureDocument("zimmer16/yesticket-cello-storm.html", card.sourceUrl))
+            .shouldNotBeNull()
+            .artists
+            .map { it.name to it.role } shouldBe
+            listOf("Christian Grosselfinger" to ArtistRole.HEADLINER, "5 Seconds to Move" to ArtistRole.SUPPORT)
     }
 
     @Test
@@ -477,6 +489,32 @@ class Zimmer16ScrapersTest {
                     "Anna Berg - Lukas Stein",
                     "Anna Berg und Lukas Stein spielen.",
                     emptyList<String>()
+                )
+            )
+
+        /** The guards beside event 17540 (#6376): a `mit` bill, and a side the text calls a format. */
+        @JvmStatic
+        fun issue6376Concerts(): List<Arguments> =
+            listOf(
+                Arguments.of(
+                    "a mit bill whose first part is one programme word",
+                    "Lieder mit Hans Müller",
+                    "Lieder und Hans Müller am Klavier.",
+                    listOf("Hans Müller")
+                ),
+                Arguments.of("a mit bill with a common noun", "Anna Berg mit Band", "Anna Berg spielt mit Band.", listOf("Anna Berg")),
+                Arguments.of("a mit bill whose band the text does not repeat", "Anna Berg mit Lukas Stein", "Anna Berg spielt.", listOf("Anna Berg")),
+                Arguments.of(
+                    "a dash side the text calls an evening",
+                    "Herbstlaub - Anna Berg",
+                    "Herbstlaub ist ein Abend voller Lieder. Anna Berg singt.",
+                    listOf("Anna Berg")
+                ),
+                Arguments.of(
+                    "a dash side the text calls a band",
+                    "Stormy Saturdays – Bock auf Rock?",
+                    "Stormy Saturdays ist eine Band aus Pankow.",
+                    listOf("Stormy Saturdays")
                 )
             )
 
