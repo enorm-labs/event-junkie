@@ -272,6 +272,8 @@ spec:
             # Per-deploy churn. The reason this change exists.
             - key: container.image.tag
               action: delete
+            - key: container.image.repo_digests
+              action: delete
             - key: service.version
               action: delete
             - key: k8s.replicaset.name
