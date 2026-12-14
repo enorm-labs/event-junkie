@@ -41,9 +41,10 @@ object EventRequestFixtures {
         artists: List<EventArtistRequest> = emptyList(),
         promoterIds: List<Long> = emptyList()
     ): EventRequest =
-        EventRequest(
+        create(
             venueId = venueId,
             title = title,
+            sourceId = sourceId,
             subtitle = subtitle,
             description = description,
             eventType = eventType,
@@ -53,7 +54,6 @@ object EventRequestFixtures {
             startTime = startTime,
             imageUrl = imageUrl,
             sourceUrl = sourceUrl,
-            sourceId = sourceId,
             ticketUrl = ticketUrl,
             facebookEventUrl = facebookEventUrl,
             genre = genre,
@@ -66,7 +66,7 @@ object EventRequestFixtures {
             promoterIds = promoterIds
         )
 
-    /** Creates an [EventRequest] with minimal defaults. */
+    /** Creates an [EventRequest] with minimal defaults. Every field [adicts] sets passes through here. */
     fun create(
         venueId: Long,
         title: String = "Test Event",
