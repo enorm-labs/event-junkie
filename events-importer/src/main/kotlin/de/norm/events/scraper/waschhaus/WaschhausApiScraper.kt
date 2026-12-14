@@ -9,6 +9,7 @@ import de.norm.events.scraper.buildArtistsForEventType
 import de.norm.events.scraper.childrensShowPhrase
 import de.norm.events.scraper.classifyByTitleKeyword
 import de.norm.events.scraper.cleanEventTitle
+import de.norm.events.scraper.encodedUrl
 import de.norm.events.scraper.forChildren
 import de.norm.events.scraper.forChildrenIf
 import de.norm.events.scraper.htmlParagraphText
@@ -78,8 +79,8 @@ class WaschhausApiScraper {
                 endDate = end?.toLocalDate(),
                 endTime = end?.toLocalTime(),
                 room = location?.takeIf { it in ROOMS },
-                imageUrl = node.stringOrNull("image_url")?.let { BASE.resolve(it).toString() },
-                sourceUrl = BASE.resolve(path).toString(),
+                imageUrl = node.stringOrNull("image_url")?.let { BASE.resolve(it.encodedUrl()).toString() },
+                sourceUrl = BASE.resolve(path.encodedUrl()).toString(),
                 sourceId = "${EventSource.WASCHHAUS.sourceIdPrefix}$id",
                 ticketUrl = node.stringOrNull("ticket_url"),
                 soldOut = node.path("sold_out").asBoolean(false),
