@@ -65,6 +65,7 @@ trap 'rm -rf "$WORK"' EXIT
 # request without it yields a chain carrying `n=0`.
 list_tags() {
     local registry="$1" repository="$2" token url next body page=0
+    local -A seen=()
 
     token="$(
         curl -fsSL "https://${registry}/token?scope=repository:${repository}:pull&service=${registry}" |
@@ -75,8 +76,11 @@ list_tags() {
 
     while [[ -n "$url" ]]; do
         page=$((page + 1))
-        # A bound, so a registry offering a next page forever cannot hang the caller.
-        ((page <= 50)) || die "${registry}/${repository}: more than 50 pages of tags — refusing to loop"
+        # A registry offering a next page forever cannot hang the caller: a link offered twice is a loop.
+        # The page count is a backstop only, far above the tag count (the chart passed 5,000 tags, #6591).
+        [[ -z "${seen[$url]:-}" ]] || die "${registry}/${repository}: GHCR offered page ${page}'s link twice — refusing to loop"
+        seen[$url]=1
+        ((page <= 1000)) || die "${registry}/${repository}: more than 1000 pages of tags — refusing to loop"
 
         body="$(
             curl -fsSL -D "$WORK/tags-headers" -H "Authorization: Bearer ${token}" "$url"
