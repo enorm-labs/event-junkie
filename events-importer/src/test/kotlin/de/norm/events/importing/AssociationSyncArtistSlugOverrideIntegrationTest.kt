@@ -93,6 +93,25 @@ class AssociationSyncArtistSlugOverrideIntegrationTest : BaseControllerTest() {
     }
 
     @Test
+    fun `Boris at Berghain, Der Weisse Hase and Duncker bills each club's row, and the band keeps boris (#6530)`() {
+        runBlocking {
+            val sourceIds =
+                listOf("binuu:2026-10-30-boris", "berghain:12480", "der_weisse_hase:2026-12-19-damonenball", "duncker:2026-12-15-dark-monday")
+            val events = sourceIds.associateWith { persistEvent(it) }
+            events.values.forEach { associationSyncService.resolveAndSyncAssociations(listOf(it), listOf(scraped(it, "Boris"))) }
+
+            events.mapValues { (_, event) -> billedSlugs(event) } shouldBe
+                mapOf(
+                    "binuu:2026-10-30-boris" to listOf("boris"),
+                    "berghain:12480" to listOf("boris-berghain"),
+                    "der_weisse_hase:2026-12-19-damonenball" to listOf("boris-weisser-hase"),
+                    "duncker:2026-12-15-dark-monday" to listOf("boris-duncker")
+                )
+            listOf("boris-berghain", "boris-weisser-hase", "boris-duncker").forEach { artistRepository.findBySlug(it)?.name shouldBe "Boris" }
+        }
+    }
+
+    @Test
     fun `a billed name that reaches a row differing only by accents is logged at WARN`() {
         runBlocking {
             artistRepository.save(ArtistEntity(name = "Rosalia", slug = "rosalia"))

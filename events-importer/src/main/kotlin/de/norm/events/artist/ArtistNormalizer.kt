@@ -113,8 +113,9 @@ private val ARTIST_SLUG_OVERRIDES: Map<String, String> =
  *
  * The outer key is the `sourceId` prefix of the billing source (`admiralspalast:`), the inner one the canonical name in
  * lower case. A scoped entry wins over an [ARTIST_SLUG_OVERRIDES] entry. The same rules apply as there: the act stored
- * first keeps the plain slug, the other takes a `-2` suffix, the comment names both acts' sources, and the entry ships
- * with a data migration that moves the stored links. A source that bills both acts cannot be told apart here.
+ * first keeps the plain slug, the other takes a `-2` suffix (the venue's name when several do), the comment names
+ * both acts' sources, and the entry ships with a data migration that moves the stored links. A source that bills both
+ * acts cannot be told apart here.
  *
  * One entry goes the other way: it sends a source's short billing to the row of the act it means, where a
  * [NAME_CORRECTIONS] entry would catch every act of that name at every venue.
@@ -136,7 +137,12 @@ private val SOURCE_ARTIST_SLUG_OVERRIDES: Map<String, Map<String, String>> =
         "tempodrom:" to mapOf("wilco" to "wilco-2"),
         // Crack Bellmer bills the DJ `The Kiss` of Der Weiße Hase as `Kiss`, beside the same two acts (V322). The band
         // Kiss at any other venue keeps `kiss`.
-        "crack_bellmer:" to mapOf("kiss" to "the-kiss")
+        "crack_bellmer:" to mapOf("kiss" to "the-kiss"),
+        // Three DJs billed as `Boris`, a row per club until one proves to be another (V351, #6530). The Japanese band
+        // Boris, billed by Bi Nuu, keeps `boris` and its links.
+        "berghain:" to mapOf("boris" to "boris-berghain"),
+        "der_weisse_hase:" to mapOf("boris" to "boris-weisser-hase"),
+        "duncker:" to mapOf("boris" to "boris-duncker")
     )
 
 /**

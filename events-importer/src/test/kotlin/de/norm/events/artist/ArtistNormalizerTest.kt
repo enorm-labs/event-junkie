@@ -91,6 +91,18 @@ class ArtistNormalizerTest {
     }
 
     @Test
+    fun `each club's DJ Boris takes its club's row and the band keeps boris (#6530)`() {
+        assertSoftly {
+            artistSlugFor("Boris", "${EventSource.BERGHAIN.sourceIdPrefix}12480") shouldBe "boris-berghain"
+            artistSlugFor("BORIS", "${EventSource.DER_WEISSE_HASE.sourceIdPrefix}2026-12-19-damonenball") shouldBe "boris-weisser-hase"
+            artistSlugFor("Boris", "${EventSource.DUNCKER.sourceIdPrefix}2026-12-15-dark-monday") shouldBe "boris-duncker"
+            artistSlugFor("Boris", "${EventSource.BINUU.sourceIdPrefix}2026-10-30-boris") shouldBe "boris"
+            artistSlugFor("Boris", "kantine_am_berghain:12481") shouldBe "boris"
+            artistSlugFor("Boris") shouldBe "boris"
+        }
+    }
+
+    @Test
     fun `every source scope is the sourceId prefix of a real source`() {
         val prefixes = EventSource.entries.map { it.sourceIdPrefix }.toSet()
         sourceScopedArtistSlugPrefixes.filterNot { it in prefixes }.shouldBeEmpty()
