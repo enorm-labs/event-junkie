@@ -38,6 +38,22 @@ class ZebranoTheaterEventPageScraperTest {
         description shouldNotContain "Programmübersicht"
     }
 
+    // A children's play has its own page in the same layout (#6519).
+    @Test
+    fun `reads the poster and the text of a children's play`() {
+        val url = "https://www.zebrano-theater.de/kinderprogramm/silflay-der_tanz_des_pinguins.shtml"
+        val event = ScrapedEvent(title = "Der Tanz des Pinguins", eventDate = LocalDate.of(2026, 12, 20), sourceUrl = url, sourceId = "zebrano_theater:k")
+        val enriched = scraper.scrape(event, fixtureDocument("zebranotheater/zebranotheater-silflay-der_tanz_des_pinguins.html", url)).shouldNotBeNull()
+        enriched.imageUrl shouldBe "https://www.zebrano-theater.de/kinderprogramm/silflay-der_tanz_des_pinguins.jpg"
+        val description = enriched.description.shouldNotBeNull()
+        description shouldStartWith "Lisa, ein kleiner Kaiserpinguin aus einem schwedischen Zoo"
+        description shouldContain "Waldtroll"
+        description shouldNotContain "Mehr über"
+        description shouldNotContain "Ensemble Silflay"
+        description shouldNotContain "Programmüberblick"
+        enriched.artists.shouldBeEmpty()
+    }
+
     @Test
     fun `leaves the headings out of the text`() {
         val (event, document) = page("20261004")

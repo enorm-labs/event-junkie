@@ -17,7 +17,8 @@ import org.springframework.stereotype.Component
  * ([ZebranoTheaterProgrammPageScraper]). Each evening's `programm/<yyyyMMdd>.shtml` page adds the
  * text and the photo ([ZebranoTheaterEventPageScraper]). A row announced before its page exists
  * links none and keeps the listing's fields. The children's programme on `kinderprogramm.html` is the
- * second listing page ([ZebranoTheaterKinderprogrammPageScraper]), marked `for-children`.
+ * second listing page ([ZebranoTheaterKinderprogrammPageScraper]), marked `for-children`; each play's
+ * `kinderprogramm/<slug>.shtml` page has the same layout and adds its poster (#6519).
  *
  * @see <a href="https://www.zebrano-theater.de/programm.html">Zebrano-Theater Programm</a>
  */
@@ -42,7 +43,7 @@ class ZebranoTheaterWebsiteImporter(
 
     private companion object {
         const val CHILDRENS_PROGRAMME_URL = "https://www.zebrano-theater.de/kinderprogramm.html"
-        val EVENT_PAGE = Regex("""/programm/\d{8}[^/]*\.shtml$""")
+        val EVENT_PAGE = Regex("""/(?:programm/\d{8}[^/]*|kinderprogramm/[^/]+)\.shtml$""")
         val programme = ZebranoTheaterProgrammPageScraper()
         val childrensProgramme = ZebranoTheaterKinderprogrammPageScraper()
 
