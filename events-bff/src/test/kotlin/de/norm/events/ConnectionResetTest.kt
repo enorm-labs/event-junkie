@@ -104,8 +104,8 @@ class ConnectionResetTest {
     private fun warmUp() = repeat(WARM_UP_ROUNDS) { (1..POOL_SIZE).toList().parallelStream().forEach { _ -> getVenues().expectStatus().isOk } }
 
     /**
-     * Under load, one run in 35 failed before any outage: Toxiproxy could not reach PostgreSQL for the whole run (#6504).
-     * Toxiproxy's log names the dial error, so every failure carries it and the containers' network settings.
+     * Every failure carries both containers' network settings and Toxiproxy's log, which name a harness fault apart from a pool
+     * defect. On Colima, a mapped port that a macOS process already holds failed a whole run (#6504).
      */
     @JvmField
     @RegisterExtension

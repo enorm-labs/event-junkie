@@ -123,7 +123,10 @@ check_tools() {
     if command -v docker >/dev/null; then
         if docker info >/dev/null 2>&1; then ok "docker daemon"; else warn "docker daemon not running — start Docker Desktop, or colima start (/setup-machine Step 2.2)"; fi
     fi
-    if command -v colima >/dev/null; then check_colima_plugins; fi
+    if command -v colima >/dev/null; then
+        check_colima_plugins
+        check_colima_ports
+    fi
     if [ "${1:-}" = operator ]; then
         for tool in wg-quick kubectl kubectx k9s sops age scw; do
             if command -v "$tool" >/dev/null; then ok "$tool"; else miss "$tool"; fi
@@ -141,6 +144,33 @@ check_colima_plugins() {
             miss "docker $plugin — add \"cliPluginsExtraDirs\": [\"$(brew --prefix)/lib/docker/cli-plugins\"] to ~/.docker/config.json"
         fi
     done
+}
+
+# Docker in Colima's VM picks a container's host port from the VM's range and cannot see a macOS
+# listener. macOS listens from 49152, so the VM's range must end below it (#6504).
+COLIMA_CONFIG="$HOME/.colima/default/colima.yaml"
+COLIMA_PORT_RANGE="32768 49151"
+
+check_colima_ports() {
+    local range high
+    range="$(colima ssh -- cat /proc/sys/net/ipv4/ip_local_port_range 2>/dev/null)" || return 0
+    high="${range##*[[:space:]]}"
+    if [[ "$high" =~ ^[0-9]+$ ]] && [ "$high" -lt 49152 ]; then
+        ok "colima port range ${range//[[:space:]]/–}"
+    else
+        miss "colima port range ${range//[[:space:]]/–} overlaps macOS's 49152–65535 — scripts/setup-mac.sh contributor, then colima restart"
+    fi
+}
+
+# Runs after boot and before Docker starts, because Docker reads the range once at start.
+provision_colima_ports() {
+    [ -f "$COLIMA_CONFIG" ] || return 0
+    if grep -q ip_local_port_range "$COLIMA_CONFIG"; then
+        ok "colima port range provision"
+        return 0
+    fi
+    log "colima port range provision; colima restart applies it"
+    yq -i ".provision += [{\"mode\": \"after-boot\", \"script\": \"sudo sysctl -w net.ipv4.ip_local_port_range='$COLIMA_PORT_RANGE'\"}]" "$COLIMA_CONFIG"
 }
 
 check_runtimes() {
@@ -303,6 +333,8 @@ contributor() {
 
     log "helm and flux plugins"
     scripts/plugin-parity.sh || true
+
+    provision_colima_ports
 }
 
 store_keychain_items() {

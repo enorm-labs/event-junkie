@@ -118,8 +118,14 @@ Docker CLI, `docker compose`, `buildx`, Testcontainers and k3d work without chan
 ```bash
 EJ_COLIMA=1 scripts/setup-mac.sh contributor   # Colima, the docker CLI, compose and buildx instead of Docker Desktop
 colima start --cpu 4 --memory 8                # k3d, Postgres and a Gradle build need 8 GB; the settings persist
-scripts/setup-mac.sh check                     # names the two lines below and a missing CLI plugin
+scripts/setup-mac.sh contributor               # again, now that colima.yaml exists: adds the port range provision
+colima restart                                 # applies it; stops every running container
+scripts/setup-mac.sh check                     # names the two lines below, a missing CLI plugin and the VM's port range
 ```
+
+Docker in Colima's VM gives a container a host port from the VM's range, 32768–60999 by default. Docker cannot see the ports that macOS processes
+listen on, and these start at 49152. When a container gets such a port, `localhost` reaches the macOS process, and a Testcontainers test fails at
+random (#6504). The provision step ends the VM's range at 49151. It runs before Docker starts, because Docker reads the range only at its start.
 
 ```bash
 # ~/.zshrc — Testcontainers finds Colima's socket through these
