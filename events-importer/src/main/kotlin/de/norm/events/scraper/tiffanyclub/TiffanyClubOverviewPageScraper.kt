@@ -1,8 +1,10 @@
 package de.norm.events.scraper.tiffanyclub
 
 import de.norm.events.common.BERLIN
+import de.norm.events.event.ArtistRole
 import de.norm.events.event.EventType
 import de.norm.events.scraper.EventSource
+import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.attrAt
 import de.norm.events.scraper.buildArtistsForEventType
@@ -11,10 +13,12 @@ import de.norm.events.scraper.extractEventSlug
 import de.norm.events.scraper.imgSrcAt
 import de.norm.events.scraper.inferVenueFormatType
 import de.norm.events.scraper.inferYearForWeekday
+import de.norm.events.scraper.isNonArtistName
 import de.norm.events.scraper.parseGermanWeekday
 import de.norm.events.scraper.parseListing
 import de.norm.events.scraper.parseTime
 import de.norm.events.scraper.resolveUrl
+import de.norm.events.scraper.splitSegmentOnConjunctions
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
@@ -30,7 +34,8 @@ import java.util.Locale
  * Each `.e-loop-item` prints weekday, day and month without a year, a "22:00 Uhr" start, a
  * title, an optional second line, a poster and a `TICKETS` button. The year comes from the
  * weekday ([inferYearForWeekday]), not the `dd-MM-yyyy` slug prefix, which one post lacks. The
- * site names no category, so a night is typed by its own words and is otherwise a `PARTY`.
+ * site names no category, so a night is typed by its own words and is otherwise a `PARTY`. A party
+ * bills its live acts in the second line, `Live: Marini & Afrim Muqiqi` ([liveActs]).
  */
 class TiffanyClubOverviewPageScraper(
     private val clock: Clock = Clock.system(BERLIN)
@@ -88,9 +93,20 @@ class TiffanyClubOverviewPageScraper(
             sourceUrl = url,
             sourceId = "${EventSource.TIFFANY_CLUB.sourceIdPrefix}${extractEventSlug(url, EVENT_PATH)}",
             ticketUrl = ticketUrl(item),
-            // A show here is a comedy brand, not a performer, so only a concert names its act.
-            artists = if (eventType == EventType.CONCERT.name) buildArtistsForEventType(title, null, eventType) else emptyList()
+            // A show here is a comedy brand, not a performer, so only a concert names its act, and a party its live acts.
+            artists = if (eventType == EventType.CONCERT.name) buildArtistsForEventType(title, null, eventType) else liveActs(subtitle)
         )
+    }
+
+    /** The acts of a second line `Live: Marini & Afrim Muqiqi` (event 18094); any other second line names a brand or a motto. */
+    private fun liveActs(subtitle: String?): List<ScrapedArtist> {
+        val billing = subtitle?.let { LIVE_BILLING.find(it) }?.groupValues?.get(1) ?: return emptyList()
+        return billing
+            .split(',')
+            .flatMap { splitSegmentOnConjunctions(it.trim()) }
+            .map { it.trim() }
+            .filter { it.isNotEmpty() && !isNonArtistName(it) }
+            .map { ScrapedArtist(name = it, role = ArtistRole.HEADLINER) }
     }
 
     /** The date card's weekday, day and month; the time line is the card's fourth heading. */
@@ -127,6 +143,8 @@ class TiffanyClubOverviewPageScraper(
         val DAY_MONTH_FORMATTER: DateTimeFormatter = DateTimeFormatter.ofPattern("d MMMM", Locale.GERMAN)
 
         val VENUE_FORMATS = linkedMapOf("comedy" to EventType.COMEDY.name, "concert" to EventType.CONCERT.name, "konzert" to EventType.CONCERT.name)
+
+        val LIVE_BILLING = Regex("""^live(?:\s+on\s+stage)?\s*:\s*(.+)$""", RegexOption.IGNORE_CASE)
 
         val NOT_PROGRAMME = Regex("""^(private event|matching night)$""", RegexOption.IGNORE_CASE)
     }

@@ -1,5 +1,6 @@
 package de.norm.events.scraper.tiffanyclub
 
+import de.norm.events.event.ArtistRole
 import de.norm.events.event.EventType
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
@@ -67,6 +68,24 @@ class TiffanyClubOverviewPageScraperTest {
         val concert = on(LocalDate.of(2026, 11, 7), "QUEST PISTOLS")
         concert.eventType shouldBe EventType.CONCERT.name
         concert.artists shouldContainExactly listOf(ScrapedArtist("QUEST PISTOLS", titleDerived = true))
+    }
+
+    @Test
+    fun `bills a party's live acts from its second line`() {
+        // Event 18094.
+        val html =
+            """
+            <div class="e-loop-item type-event">
+              <a href="https://tiffany-berlin.de/event/19-12-2026-albanian-night-live-marini-afrim-muqiqi/">
+                <div class="eventdivider"><h5>Samstag</h5><h2>19</h2><h5>Dezember</h5><div class="event-time-line"><h5>23:00 Uhr</h5></div></div>
+                <div><h5>Albanian Night</h5><h5>Live: Marini &amp; Afrim Muqiqi</h5></div>
+              </a>
+            </div>
+            """.trimIndent()
+        val night = TiffanyClubOverviewPageScraper(clock).scrape(Jsoup.parse(html, sourceUrl), sourceUrl).single()
+        night.eventType shouldBe EventType.PARTY.name
+        night.artists.map { it.name } shouldBe listOf("Marini", "Afrim Muqiqi")
+        night.artists.map { it.role }.toSet() shouldBe setOf(ArtistRole.HEADLINER)
     }
 
     @Test
