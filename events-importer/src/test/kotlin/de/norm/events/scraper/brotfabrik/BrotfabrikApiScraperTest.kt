@@ -34,7 +34,7 @@ class BrotfabrikApiScraperTest {
             val events = root.withArray("events")
             val night = events.first { it.path("slug").asString() == "glanz" } as ObjectNode
             night.put("cost", cost)
-            night.withObject("cost_details").putArray("values").apply { amounts.forEach(::add) }
+            amounts.forEach(night.withObject("cost_details").putArray("values")::add)
             events.removeAll()
             events.add(night)
             scraper.scrapePage(mapper.writeValueAsString(root)).events.single()
