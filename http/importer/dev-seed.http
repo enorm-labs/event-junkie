@@ -9491,6 +9491,69 @@ Content-Type: application/json
 %}
 
 # ————————————————————————————————————————————————————————————
+# Neue Kammerspiele
+# ————————————————————————————————————————————————————————————
+
+### --- Create Neue Kammerspiele venue ---
+POST {{importer-host}}/api/admin/venues
+Content-Type: application/json
+
+{
+    "name": "Neue Kammerspiele",
+    "address": "Karl-Marx-Straße 18",
+    "city": "Kleinmachnow",
+    "postalCode": "14532",
+    "district": "kleinmachnow",
+    "latitude": 52.4176078,
+    "longitude": 13.2264943,
+    "websiteUrl": "https://neuekammerspiele.de/",
+    "description": "A cinema built in 1936–38 that Brandenburg's first cultural cooperative has run since 2012, with a hall for up to 350 and a stage. Besides films it stages theatre, readings, talks and comedy, and holds concerts, karaoke and a jam session in its foyer.",
+    "descriptionLanguage": "en",
+    "descriptionAlt": "Ein 1936–38 gebautes Kino, das seit 2012 die erste Kulturgenossenschaft Brandenburgs betreibt, mit einem Saal für bis zu 350 Gäste und einer Bühne. Neben Filmen zeigt es Theater, Lesungen, Vorträge und Comedy, im Foyer gibt es Konzerte, Karaoke und eine Jam Session.",
+    "descriptionAltLanguage": "de",
+    "venueTypes": ["cinema", "theatre"],
+    "capacity": 350,
+    "reviewedAt": "2026-12-14T22:00:00Z"
+}
+
+> {%
+    client.global.set("venue_id_neue_kammerspiele", response.body.id);
+    client.test("Neue Kammerspiele venue created", function () {
+        client.assert(response.status === 201, "Expected 201 but got " + response.status);
+    });
+%}
+
+### --- Create Neue Kammerspiele event source ---
+POST {{importer-host}}/api/admin/event-sources
+Content-Type: application/json
+
+{
+    "venueId": {{venue_id_neue_kammerspiele}},
+    "name": "Neue Kammerspiele",
+    "url": "https://neuekammerspiele.de/wp-json/tribe/events/v1/events",
+    "sourceType": "NEUE_KAMMERSPIELE",
+    "enabled": true,
+    "importIntervalMinutes": 1440,
+    "maxRetries": 3
+}
+
+> {%
+    client.test("Neue Kammerspiele event source created", function () {
+        client.assert(response.status === 201, "Expected 201 but got " + response.status);
+    });
+%}
+
+### --- Trigger initial Neue Kammerspiele import ---
+POST {{importer-host}}/api/admin/event-sources/neue-kammerspiele/import
+Accept: application/json
+
+> {%
+    client.test("Neue Kammerspiele import triggered", function () {
+        client.assert(response.status === 202, "Expected 202 but got " + response.status);
+    });
+%}
+
+# ————————————————————————————————————————————————————————————
 # Neue Zukunft
 # ————————————————————————————————————————————————————————————
 

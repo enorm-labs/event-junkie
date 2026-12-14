@@ -217,6 +217,7 @@ private val LISTS_WHOLE_PROGRAMME: Set<EventSource> =
         EventSource.MS_HOPPETOSSE,
         EventSource.M_BIA,
         EventSource.NACHTKLUB_808,
+        EventSource.NEUE_KAMMERSPIELE,
         EventSource.NEUE_ZUKUNFT,
         EventSource.OFENHAUS_AM_GASWERK,
         EventSource.OHM,

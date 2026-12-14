@@ -381,6 +381,9 @@ enum class EventSource {
     /** 808 Nachtklub Berlin – a weekend club in the Bikini Berlin building by the Zoo, with the Heartbreak party every Friday. */
     NACHTKLUB_808,
 
+    /** Neue Kammerspiele – the 1930s cinema in Kleinmachnow, run by a cultural cooperative, with theatre, readings, comedy and foyer concerts on its stage. */
+    NEUE_KAMMERSPIELE,
+
     /** Neue Zukunft Berlin – a cultural venue and club on the Stralau peninsula, blending concerts, club nights and arts events. */
     NEUE_ZUKUNFT,
 
