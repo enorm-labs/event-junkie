@@ -154,6 +154,9 @@ enum class EventSource {
     /** Eschschloraque Rümschrümp Berlin – a Künstlerclub in a Mitte backyard off Rosenthaler Straße, mixing DJ nights, live sets and variety evenings. */
     ESCHSCHLORAQUE,
 
+    /** fabrik Potsdam – a house for contemporary dance on the Schiffbauergasse, founded in a squatted brewery in 1991, home of the Potsdamer Tanztage. */
+    FABRIK_POTSDAM,
+
     /** Festsaal Kreuzberg Berlin – a concert hall and event space by the Flutgraben, with a wide-ranging concert and club programme. */
     FESTSAAL,
 

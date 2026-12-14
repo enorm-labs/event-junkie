@@ -3761,6 +3761,69 @@ Accept: application/json
 %}
 
 # ————————————————————————————————————————————————————————————
+# fabrik Potsdam
+# ————————————————————————————————————————————————————————————
+
+### --- Create fabrik Potsdam venue ---
+POST {{importer-host}}/api/admin/venues
+Content-Type: application/json
+
+{
+    "name": "fabrik Potsdam",
+    "address": "Schiffbauergasse 10",
+    "city": "Potsdam",
+    "postalCode": "14467",
+    "district": "potsdam",
+    "latitude": 52.4025668,
+    "longitude": 13.0749308,
+    "websiteUrl": "https://www.fabrikpotsdam.de/",
+    "description": "A house for contemporary dance, founded in 1991 in a squatted brewery and on the Schiffbauergasse since 1993. It hosts the Potsdamer Tanztage festival and shows dance, performance and pieces for children on a stage for up to 199.",
+    "descriptionLanguage": "en",
+    "descriptionAlt": "Ein Haus für zeitgenössischen Tanz, 1991 in einer besetzten Brauerei gegründet und seit 1993 an der Schiffbauergasse. Es richtet die Potsdamer Tanztage aus und zeigt Tanz, Performance und Stücke für Kinder auf einer Bühne für bis zu 199 Gäste.",
+    "descriptionAltLanguage": "de",
+    "venueTypes": ["theatre", "cultural-centre"],
+    "capacity": 199,
+    "reviewedAt": "2026-12-14T20:00:00Z"
+}
+
+> {%
+    client.global.set("venue_id_fabrik_potsdam", response.body.id);
+    client.test("fabrik Potsdam venue created", function () {
+        client.assert(response.status === 201, "Expected 201 but got " + response.status);
+    });
+%}
+
+### --- Create fabrik Potsdam event source ---
+POST {{importer-host}}/api/admin/event-sources
+Content-Type: application/json
+
+{
+    "venueId": {{venue_id_fabrik_potsdam}},
+    "name": "fabrik Potsdam",
+    "url": "https://www.fabrikpotsdam.de/spielplan",
+    "sourceType": "FABRIK_POTSDAM",
+    "enabled": true,
+    "importIntervalMinutes": 1440,
+    "maxRetries": 3
+}
+
+> {%
+    client.test("fabrik Potsdam event source created", function () {
+        client.assert(response.status === 201, "Expected 201 but got " + response.status);
+    });
+%}
+
+### --- Trigger initial fabrik Potsdam import ---
+POST {{importer-host}}/api/admin/event-sources/fabrik-potsdam/import
+Accept: application/json
+
+> {%
+    client.test("fabrik Potsdam import triggered", function () {
+        client.assert(response.status === 202, "Expected 202 but got " + response.status);
+    });
+%}
+
+# ————————————————————————————————————————————————————————————
 # Festsaal Kreuzberg
 # ————————————————————————————————————————————————————————————
 
