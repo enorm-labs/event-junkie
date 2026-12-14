@@ -1,6 +1,7 @@
 package de.norm.events.scraper.kabarettobelisk
 
 import de.norm.events.scraper.fixtureDocument
+import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
@@ -36,5 +37,29 @@ class KabarettObeliskDetailPageScraperTest {
         val description = event.description.shouldNotBeNull()
         description shouldStartWith "Gehobene Unterhaltung\nKABARETT OBELISK mit Bella Liere"
         description shouldContain "NEUES PROGRAMM:\n\nDAS DSCHUNGELCAMP IN SANSSOUCI"
+    }
+
+    @Test
+    fun `reads the cast the blurb lists in capitals`() {
+        scrape("ranz-may", ranzUrl).shouldNotBeNull().artists.map { it.name } shouldBe listOf("Michael Ranz", "Edgar May")
+        val url = "https://www.reservix.de/tickets-das-dschungelcamp-in-sanssouci/e2610438"
+        scrape("dschungelcamp", url).shouldNotBeNull().artists.map { it.name } shouldBe listOf("Bella Liere", "Andreas Zieger", "Lutz Andres")
+    }
+
+    @Test
+    fun `reads an ensemble show's cast from the capitals in its blurb`() {
+        // Event 18195, whose card bills nobody.
+        val blurb =
+            """
+            DER SATIRISCHE NEUJAHRSEMPFANG
+            An diesem Tag läuft alles traditionell und streng nach Protokoll: SIE werden empfangen wie hohe Staatsgäste. Dafür sorgen BELLA LIERE, ANDREAS ZIEGER, HELMUT FENSCH und der Zaubermeister CHRISTIAN DE LA MOTTE.
+            """.trimIndent()
+        obeliskBlurbCast(blurb) shouldBe listOf("Bella Liere", "Andreas Zieger", "Helmut Fensch", "Christian de la Motte")
+    }
+
+    @Test
+    fun `takes no cast from a heading or a name in capitals alone`() {
+        val blurb = "DIE OBELISK-SILVESTER-GALA\nBEST OF 2026\nKABARETT OBELISK mit Bella Liere\nDoch das POTSDAMER KABARETT macht es, von ABBA bis Nena."
+        obeliskBlurbCast(blurb).shouldBeEmpty()
     }
 }

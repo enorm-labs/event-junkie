@@ -18,7 +18,7 @@ import org.springframework.stereotype.Component
  * the price. Club Charlotte upstairs is its own venue (#6491): Reservix lists none of its nights.
  *
  * The listing owns the billing: an event page's `h1` lacks the card's subtitle, where a long show
- * title names its performers.
+ * title names its performers. A card that bills nobody takes the cast the event page's blurb names.
  */
 @Component
 class KabarettObeliskWebsiteImporter(
@@ -43,7 +43,7 @@ class KabarettObeliskWebsiteImporter(
             title = fallback.title,
             subtitle = fallback.subtitle,
             eventType = fallback.eventType,
-            artists = fallback.artists
+            artists = fallback.artists.ifEmpty { primary.artists }
         )
 }
 
@@ -54,7 +54,7 @@ val KABARETT_OBELISK_LIMITATIONS =
         AcceptedLimitation(LimitedAspect.PRICE_BOX_OFFICE, "the shop publishes only its cheapest online ticket", verified = "2026-12-13"),
         AcceptedLimitation(LimitedAspect.GENRE, "every show is cabaret or comedy, which the event type already says", verified = "2026-12-13"),
         AcceptedLimitation(LimitedAspect.PROMOTERS, "the house presents every show itself", verified = "2026-12-13"),
-        AcceptedLimitation(LimitedAspect.ARTISTS, "the house ensemble's own shows name no performer on the listing", verified = "2026-12-13")
+        AcceptedLimitation(LimitedAspect.ARTISTS, "the monthly comedy night keeps its guests secret", verified = "2026-12-14")
     )
 
 private val OVERVIEW_SCRAPER = KabarettObeliskOverviewPageScraper()
