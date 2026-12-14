@@ -433,6 +433,48 @@ class PasticheScrapersTest {
         nights.single { it.eventDate == LocalDate.of(2026, 12, 15) }.ticketUrl.shouldBeNull()
     }
 
+    // #6526: on the December 2026 page the jam night's button opened Elena Colombi's page, and the two rows were one event.
+    @Test
+    fun `keys two rows that share one page link apart, and gives the page to the night it names`() {
+        val nights = scrape(fixtureText("pastiche/pastiche-programme-december-2026-12-14.html"), at = "2026-12-14T10:00:00Z")
+        val colombiUrl = "https://pasticheinternational.com/elena-colombi-i-20-12"
+
+        val jam = nights.single { it.eventDate == LocalDate.of(2026, 12, 15) }
+        jam.title shouldBe "Ambient Jam Night"
+        jam.sourceId shouldBe "pastiche:2026-12-15-ambient-jam-night"
+        jam.sourceUrl shouldBe sourceUrl
+        jam.ticketUrl.shouldBeNull()
+        jam.description shouldStartWith "Our very first Ambient Jam Night!"
+        val colombi = nights.single { it.eventDate == LocalDate.of(2026, 12, 20) }
+        colombi.title shouldBe "Elena Colombi"
+        colombi.sourceId shouldBe "pastiche:2026-12-20-elena-colombi"
+        colombi.sourceUrl shouldBe colombiUrl
+        colombi.ticketUrl shouldBe colombiUrl
+        nights.map { it.sourceId }.toSet().size shouldBe nights.size
+    }
+
+    @Test
+    fun `keys a row by date and title when its page names another night, and keeps the programme as its link`() {
+        val moved = scrape(row("Sat, 24th Oct", "Someone", "Live", button = """<a href="someone-else-i-20-12">TICKETS</a>""")).single()
+
+        moved.sourceId shouldBe "pastiche:2026-10-24-someone"
+        moved.sourceUrl shouldBe sourceUrl
+        moved.ticketUrl.shouldBeNull()
+        scrape(row("Sat, 24th Oct", "Someone", "Live", button = """<a href="someone-i-24-10">TICKETS</a>""")).single().sourceId shouldBe
+            "pastiche:someone-i-24-10"
+        events[1].sourceId shouldBe "pastiche:megiapa-i-live-i-27-10-1"
+    }
+
+    @Test
+    fun `gives a shared page without a date to neither row`() {
+        val button = """<a href="our-nights">TICKETS</a>"""
+        val nights = scrape(row("Sat, 24th Oct", "One", "Live", button = button) + row("Sun, 25th Oct", "Two", "Live", button = button))
+
+        nights.map { it.sourceId } shouldContainExactly listOf("pastiche:2026-10-24-one", "pastiche:2026-10-25-two")
+        nights.map { it.sourceUrl }.distinct() shouldContainExactly listOf(sourceUrl)
+        scrape(row("Sat, 24th Oct", "One", "Live", button = button)).single().sourceId shouldBe "pastiche:our-nights"
+    }
+
     @Test
     fun `marks a night free by its FREE ENTRY button`() {
         val html =
