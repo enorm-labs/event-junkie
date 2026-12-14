@@ -138,6 +138,22 @@ class WaschhausApiScraperTest {
     }
 
     @Test
+    fun `a page and a poster with a non-ASCII letter are fetched escaped, and the id stays the key (FJØRT)`() {
+        val fjoert =
+            WaschhausApiScraper()
+                .scrape(
+                    """{"result":{"events":[{"id":1,"name":"FJØRT","date_begin":"2027-01-27 22:45:00",
+                  "event_type":{"name":"Konzert"},"url":"/veranstaltungen/fjørt-27-01-2027-23-45",
+                  "image_url":"/web/image/fjørt.jpg"}]}}"""
+                ).single()
+
+        fjoert.title shouldBe "FJØRT"
+        fjoert.sourceUrl shouldBe "https://www.waschhaus.de/veranstaltungen/fj%C3%B8rt-27-01-2027-23-45"
+        fjoert.imageUrl shouldBe "https://www.waschhaus.de/web/image/fj%C3%B8rt.jpg"
+        fjoert.sourceId shouldBe "waschhaus:1"
+    }
+
+    @Test
     fun `an empty or broken response gives no events`() {
         WaschhausApiScraper().scrape("""{"result":{"events":[],"has_more":false}}""").shouldBeEmpty()
         WaschhausApiScraper().scrape("<html>").shouldBeEmpty()
