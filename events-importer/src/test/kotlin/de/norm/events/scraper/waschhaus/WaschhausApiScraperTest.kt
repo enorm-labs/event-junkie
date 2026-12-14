@@ -22,11 +22,13 @@ class WaschhausApiScraperTest {
     private fun features(id: Int) = event(id).features.map { it.feature }
 
     @Test
-    fun `the saved response holds 120 events, of which the other houses and the participation formats are dropped`() {
-        events shouldHaveSize 104
+    fun `the saved response holds 120 events, of which the other houses, the participation formats and the ceremony are dropped`() {
+        events shouldHaveSize 98
         events.map { it.title } shouldContain "The Notwist"
         events.filter { it.title.startsWith("Winterzirkus: Perfect Timing") }.shouldBeEmpty()
         events.filter { it.title == "Pong Turnier" }.shouldBeEmpty()
+        events.filter { it.title == "drum klub" }.shouldBeEmpty()
+        events.filter { it.title == "JugendFEIER 2027" }.shouldBeEmpty()
     }
 
     @Test
@@ -104,10 +106,20 @@ class WaschhausApiScraperTest {
     }
 
     @Test
-    fun `an interactive night takes its type from its words, or stays other`() {
+    fun `an interactive night is comedy as improv, a concert as a sing-along, or takes its type from its words`() {
+        listOf(6439, 6580).forEach { event(it).eventType shouldBe EventType.COMEDY.name }
+        listOf(6615, 6616, 6534, 6639).forEach {
+            event(it).eventType shouldBe EventType.CONCERT.name
+            event(it).typeIsFallback shouldBe false
+            event(it).artists.shouldBeEmpty()
+        }
         event(6529).eventType shouldBe EventType.QUIZ.name
-        event(6567).eventType shouldBe EventType.OTHER.name
-        event(6567).typeIsFallback shouldBe true
+        event(6529).typeIsFallback shouldBe true
+    }
+
+    @Test
+    fun `no interactive night stays other`() {
+        events.filter { it.eventType == EventType.OTHER.name }.map { it.title }.shouldBeEmpty()
     }
 
     @Test
