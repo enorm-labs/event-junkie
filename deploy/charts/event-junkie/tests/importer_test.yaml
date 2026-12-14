@@ -220,6 +220,21 @@ tests:
           errorMessage: "images.storage.prefix is required when images.enabled — it is what separates this environment's objects from the other's."
 
   # --- The imgproxy sidecar (ADR-020) -----------------------------------------------------------
+  # A tag without its digest would let a Renovate bump move the version and leave the pin behind.
+  - it: refuses an imgproxy tag that carries no digest
+    template: importer-deployment.yaml
+    set:
+      database.host: "10.0.1.2"
+      networkPolicy.databaseCidr: "10.0.1.2/32"
+      database.existingSecret: "events-db"
+      images.enabled: true
+      images.storage.prefix: "staging"
+      images.imgproxy.enabled: true
+      images.imgproxy.image.tag: "v4.0.27"
+    asserts:
+      - failedTemplate:
+          errorPattern: "does not match pattern"
+
   # Explicit values throughout: this suite is re-run against every cluster's spec.values.
   - it: runs no sidecar until imgproxy is enabled
     set:
@@ -353,7 +368,7 @@ tests:
           path: "$.spec.template.spec.containers[0].env[*].name"
           pattern: "^APP_IMAGES_IMGPROXY_ENABLED$"
 
-  - it: pins the sidecar by digest and bounds what it will decode
+  - it: pins the sidecar by tag and digest and bounds what it will decode
     set:
       database.host: "10.0.1.2"
       networkPolicy.databaseCidr: "10.0.1.2/32"
@@ -368,7 +383,7 @@ tests:
       # A third-party image we cannot rebuild, so the version is a decision, not a tag that moves (ADR-017).
       - matchRegex:
           path: spec.template.spec.initContainers[0].image
-          pattern: "^ghcr\\.io/imgproxy/imgproxy@sha256:[0-9a-f]{64}$"
+          pattern: "^ghcr\\.io/imgproxy/imgproxy:v[0-9.]+@sha256:[0-9a-f]{64}$"
       # The decode bounds, here because ADR-020 moved decoding out of the JVM: a bomb is small on the wire
       # and enormous decoded.
       - contains:

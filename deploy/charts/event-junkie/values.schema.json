@@ -387,6 +387,20 @@
         }
       }
     },
+    "images": {
+      "description": "Only the imgproxy image is checked here; the other images.* keys are free.",
+      "type": "object",
+      "properties": {
+        "imgproxy": {
+          "type": "object",
+          "properties": {
+            "image": {
+              "$ref": "#/definitions/hookImage"
+            }
+          }
+        }
+      }
+    },
     "frontend": {
       "type": "object",
       "required": [
@@ -808,7 +822,7 @@
   },
   "definitions": {
     "hookImage": {
-      "description": "A `helm test` hook's image: a third party we do not rebuild, so the tag carries its own digest — `X.Y.Z@sha256:<64 hex>` (#1751). One string, unlike `componentImage`'s separate `digest`, and the difference is who maintains it. A pipeline stamps ours; a watcher bumps this one. Renovate's helm-values manager parses the digest out of this value and replaces the whole of it, so a bump cannot move the tag and leave the digest behind — which a separate `digest` key here would allow, silently, and the pod would run the old image. A cluster that overrides the tag without a digest fails this schema, which is the point.",
+      "description": "A `helm test` hook's image, or the imgproxy sidecar's (#6582): a third party we do not rebuild, so the tag carries its own digest — `X.Y.Z@sha256:<64 hex>` (#1751). One string, unlike `componentImage`'s separate `digest`, and the difference is who maintains it. A pipeline stamps ours; a watcher bumps this one. Renovate's helm-values manager parses the digest out of this value and replaces the whole of it, so a bump cannot move the tag and leave the digest behind — which a separate `digest` key here would allow, silently, and the pod would run the old image. A cluster that overrides the tag without a digest fails this schema, which is the point.",
       "type": "object",
       "properties": {
         "registry": {

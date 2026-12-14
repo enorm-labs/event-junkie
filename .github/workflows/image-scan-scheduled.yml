@@ -183,7 +183,7 @@ jobs:
           done
           exit $status
 
-      # imgproxy is not ours and is digest-pinned, so it cannot join the loop above. Scanned because ADR-020
+      # imgproxy is not ours and is pinned by tag and digest, so it cannot join the loop above. Scanned because ADR-020
       # named this the strongest argument against adopting it: a third-party image we cannot rebuild when a
       # finding has no fix. `--ignore-unfixed` keeps that from being a nightly red for something nobody can
       # act on.
@@ -201,7 +201,7 @@ jobs:
             --set images.enabled=true \
             --set images.storage.prefix=scan \
             --set images.imgproxy.enabled=true \
-            | grep -oE 'ghcr\.io/imgproxy/imgproxy@sha256:[0-9a-f]{64}' | sort -u)"
+            | grep -oE 'ghcr\.io/imgproxy/imgproxy(:[^@" ]+)?@sha256:[0-9a-f]{64}' | sort -u)"
           if [[ -z "$ref" ]]; then
             echo "::error::The chart rendered no imgproxy image — the scan would silently examine nothing."
             exit 1

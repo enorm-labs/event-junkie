@@ -48,7 +48,7 @@ spec:
            importer, so an image pass still running at a rollout can reach it. */}}
         - name: imgproxy
           restartPolicy: Always
-          image: "{{ .Values.images.imgproxy.image.repository }}@{{ .Values.images.imgproxy.image.digest }}"
+          image: "{{ .Values.images.imgproxy.image.repository }}:{{ .Values.images.imgproxy.image.tag }}"
           imagePullPolicy: {{ .Values.images.imgproxy.image.pullPolicy }}
           securityContext:
             {{- toYaml .Values.images.imgproxy.securityContext | nindent 12 }}
