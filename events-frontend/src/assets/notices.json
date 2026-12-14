@@ -2107,7 +2107,7 @@
         },
         {
           "name": "maplibre-gl",
-          "version": "6.21.0",
+          "version": "6.22.0",
           "url": "https://github.com/maplibre/maplibre-gl-js",
           "ecosystem": "frontend"
         },
@@ -2155,7 +2155,7 @@
       "components": [
         {
           "name": "@lucide/vue",
-          "version": "1.89.0",
+          "version": "1.90.0",
           "url": "https://github.com/lucide-icons/lucide",
           "ecosystem": "frontend"
         },
