@@ -55,7 +55,7 @@ directly; both pull a file into context when you touch a file it matches. An age
 covers the SPA. A subtree's `AGENTS.md` loads when an agent reads a file under it, so guidance that only matters to one module goes next to the module.
 
 **There is no `CLAUDE.md` here, on purpose.** Claude Code 2.1.277 and later reads `AGENTS.md` as the project instructions when no `CLAUDE.md` exists. Do not
-commit a `CLAUDE.md` or a `CLAUDE.local.md`: either one stops Claude Code reading `AGENTS.md` unless **Project instructions** in `/config` is
+commit a `CLAUDE.md` or a `CLAUDE.local.md` (`.claude/settings.json` asks before writing one): either one stops Claude Code reading `AGENTS.md` unless **Project instructions** in `/config` is
 `claude-md-and-agents-md`. `.gitignore` covers both names, so a session that cannot read `AGENTS.md` directly (Bedrock, Vertex, `disableAllHooks`) can keep a
 local `CLAUDE.md` holding just `@AGENTS.md`.
 
@@ -85,11 +85,11 @@ local `CLAUDE.md` holding just `@AGENTS.md`.
   branch or commits. Before `git add`, check that `git branch --show-current` names the branch the session cut. [docs/WORKTREES.md](docs/WORKTREES.md)
   has the setup and the shared-runtime traps.
 - **Never `./gradlew --stop`.** It stops every Gradle daemon on the machine, so it kills the builds of every other session. For a run that needs a
-  fresh JVM, `./gradlew --no-daemon <tasks>`. Claude Code's `PreToolUse` hook refuses the command (`scripts/refuse-gradle-stop.sh`, #5140).
+  fresh JVM, `./gradlew --no-daemon <tasks>`. Claude Code's `PreToolUse` hook refuses the command (`scripts/guard-bash.sh`, #5140).
 - **No unsolicited git commits, pushes or rebases.** Only when the user asks.
 - **Amend by default on a feature branch, and land one commit.** When the user asks for the next commit on a branch that already carries yours, amend it;
   push with
-  `git push --force-with-lease`, never bare `--force`. `main` allows only **Rebase and merge**, so every branch commit lands on `main` as written. A branch
+  `git push --force-with-lease`, never bare `--force` (`.claude/settings.json` asks first). `main` allows only **Rebase and merge**, so every branch commit lands on `main` as written. A branch
   that ends up with several commits is squashed before merging — [`/squash-commit-message`](.agents/skills/squash-commit-message/SKILL.md) writes the
   message. **Amending changes the diff, so rewrite the message, the PR title and the PR body with it.** Keep commits separate when the user asks, or when a
   reviewer has already commented on one.
@@ -215,7 +215,7 @@ so `./gradlew` builds with the wrong JDK or refuses to start. Claude Code's `Ses
 [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md); the safe-versus-never lists are in [infra/AGENTS.md](infra/AGENTS.md) and [deploy/AGENTS.md](deploy/AGENTS.md).
 `scripts/k3d-rehearsal.sh` is the only script that targets the local cluster, and it passes `--context k3d-event-junkie` on every call. The scripts that
 change a real cluster — `cluster-secrets.sh`, `cutover.sh`, `node-reboot.sh`, `rebuild-node.sh`, `rotate-o2-root.sh`, `o2-ingestion-token.sh` — are
-operator tools: an agent runs one only on the operator's word.
+operator tools: an agent runs one only on the operator's word. `scripts/guard-bash.sh` asks before each one, and before `tofu` and `helm install`.
 
 **The local stack, as an agent meets it** (`/importer-smoke` and `/next-importer` drive it):
 
