@@ -65,7 +65,7 @@ schema change.
 | Bar Tausend                      | https://tausendberlin.com/                                               | Bar          | Divi JSON-LD graph; full and EN text from blocks                        |
 | Beate Uwe                        | https://beate-uwe.de/                                                    | Club         | Elementor homepage list; date is the ID; RA links                       |
 | Berghain / Panorama Bar          | https://www.berghain.berlin/de/program/                                  | Techno Club  | Server-rendered; list + detail                                          |
-| Bergwerk-Club                    | https://www.bergwerk-club.de/veranstaltungen/                            | Club         | Potsdam; Jimdo month pages; painting nights, off-site nights out        |
+| Bergwerk-Club                    | https://www.bergwerk-club.de/veranstaltungen/                            | Club         | Potsdam; off: Cloudflare refuses the clusters (#6512); Instagram drafts |
 | Bi Nuu                           | https://binuu.de/                                                        | Club         | No genre or prices on site; only via ticket link                        |
 | BKA Theater                      | https://www.bka-theater.de/spielplan/                                    | Theater      | PHP list a year out; JSON-LD prices for next 30                         |
 | Brotfabrik                       | https://brotfabrik-berlin.de/veranstaltungen/                            | Other        | The Events Calendar API; `Bühne`, `Literatur` only                      |
