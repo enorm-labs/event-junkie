@@ -33,6 +33,10 @@ import kotlin.time.TimeSource
  * AMBIGUOUS without a search. AMBIGUOUS keeps it out of the enrichment, which reads EXACT, and out of the Discogs
  * sweep, which reads NONE, so it gets no links either.
  *
+ * **An MBID another row holds is never stored again** (#6549): an act split off a namesake by name would otherwise
+ * match the namesake's MBID and copy its picture back. The row is stored AMBIGUOUS, so `/musicbrainz-review` shows it,
+ * and the older row keeps the MBID. A person can still set it by hand.
+ *
  * **A row MusicBrainz did not answer for waits before it is asked again** (#5766): one tick, then twice as long after
  * each further failure, up to six hours, and a stored verdict ends the wait. See [LookupBackoff].
  *
@@ -93,11 +97,21 @@ class MusicBrainzLookupService(
                 logger.info { "Artist $id '${artist.name}' is a status word, not an act; stored AMBIGUOUS without a search" }
                 MusicBrainzVerdict.AMBIGUOUS
             } else {
-                MusicBrainzMatcher.decide(artist.name, client.search(artist.name), rejectionStore.rejectedIds(id))
+                unlessHeldElsewhere(id, MusicBrainzMatcher.decide(artist.name, client.search(artist.name), rejectionStore.rejectedIds(id)))
             }
         metrics.recordMusicBrainzLookup(verdict.match.name.lowercase())
         artistRepository.storeMusicBrainzVerdict(id, verdict.match.name, verdict.musicbrainzId)
         if (verdict.match == MusicBrainzMatch.NONE) reportHead(artist.name)
+    }
+
+    private suspend fun unlessHeldElsewhere(
+        id: Long,
+        verdict: MusicBrainzVerdict
+    ): MusicBrainzVerdict {
+        val mbid = verdict.musicbrainzId?.takeIf { verdict.match == MusicBrainzMatch.EXACT } ?: return verdict
+        val holder = rejectionStore.holderOf(mbid, id) ?: return verdict
+        logger.info { "Artist $id matches MusicBrainz $mbid, which artist $holder already holds; stored AMBIGUOUS for review" }
+        return MusicBrainzVerdict.AMBIGUOUS
     }
 
     /**

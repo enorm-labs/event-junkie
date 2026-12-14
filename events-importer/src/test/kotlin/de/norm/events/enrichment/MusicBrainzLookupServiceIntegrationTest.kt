@@ -237,6 +237,39 @@ class MusicBrainzLookupServiceIntegrationTest : BaseControllerTest() {
     }
 
     @Test
+    fun `an MBID another row holds is stored AMBIGUOUS on the newer row, and the holder keeps it (#6549)`() {
+        runBlocking {
+            val band = requireNotNull(artistRepository.save(ArtistEntity(name = "Boris", slug = "boris-band-6549")).id)
+            artistRepository.storeMusicBrainzVerdict(band, MusicBrainzMatch.EXACT.name, SPLIT_BAND)
+            val dj = requireNotNull(artistRepository.save(ArtistEntity(name = "Boris", slug = "boris-dj-6549")).id)
+            coEvery { client.search("Boris") } returns listOf(candidate("Boris", SPLIT_BAND, "JP"))
+
+            service().sweep(setOf(dj)).stored shouldBe 1
+
+            val storedDj = artistRepository.findById(dj).shouldNotBeNull()
+            storedDj.musicbrainzMatch shouldBe MusicBrainzMatch.AMBIGUOUS.name
+            storedDj.musicbrainzId.shouldBeNull()
+            artistRepository.findById(band).shouldNotBeNull().musicbrainzId shouldBe SPLIT_BAND
+        }
+    }
+
+    @Test
+    fun `a row looked up again keeps the MBID it holds itself (#6549)`() {
+        runBlocking {
+            val id = requireNotNull(artist("Melvins Band").id)
+            artistRepository.storeMusicBrainzVerdict(id, MusicBrainzMatch.EXACT.name, SELF_HELD)
+            artistRepository.save(requireNotNull(artistRepository.findById(id)).copy(name = "Melvins"))
+            coEvery { client.search("Melvins") } returns listOf(candidate("Melvins", SELF_HELD, "US"))
+
+            service().sweep(setOf(id)).stored shouldBe 1
+
+            val stored = artistRepository.findById(id).shouldNotBeNull()
+            stored.musicbrainzMatch shouldBe MusicBrainzMatch.EXACT.name
+            stored.musicbrainzId shouldBe SELF_HELD
+        }
+    }
+
+    @Test
     fun `a status word is stored AMBIGUOUS without a search, so neither the enrichment nor Discogs links it (#5569)`() {
         runBlocking {
             val wird = requireNotNull(artist("WIRD").id)
@@ -312,5 +345,7 @@ class MusicBrainzLookupServiceIntegrationTest : BaseControllerTest() {
 
     private companion object {
         const val BAND = "9e53f84d-ef44-4c16-9677-5fd4d78cbd7d"
+        const val SPLIT_BAND = "57652bf8-cfe8-42e7-b9a7-5572a7080d8d"
+        const val SELF_HELD = "d4e0f3a1-0000-4000-8000-000000000001"
     }
 }
