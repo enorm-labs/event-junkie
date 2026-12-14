@@ -35,7 +35,7 @@ class PasApiScraperTest {
             val events = root.withArray("events")
             val night = events.first { it.path("slug").asString() == "slightly-imperfect-songs-of-ivor-cutler" } as ObjectNode
             night.put("cost", cost)
-            night.withObject("cost_details").putArray("values").apply { amounts.forEach(::add) }
+            amounts.forEach(night.withObject("cost_details").putArray("values")::add)
             events.removeAll()
             events.add(night)
             scraper.scrapePage(mapper.writeValueAsString(root)).events.single()
