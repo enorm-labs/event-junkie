@@ -30,9 +30,10 @@ import java.time.format.DateTimeFormatter
  * that the `/veranstaltungen` page calls. Each event carries its Odoo `id`, the times in **UTC** (`date_begin`,
  * `admission_time`), the room (`location`), the house's own category (`event_type.name`), a sold-out flag and the shop.
  *
- * The category decides the type ([typeOf]), and a `Konzert` or `Party` row titled as a festival is one.
- * A `Workshop` or `Markt` row, and a `Turnier`, is a participation format
- * (EVENT_SCOPE.md §3.2) and is dropped. A `Familienprogramm` row and a `Schulvorstellung` are marked for children.
+ * The category decides the type ([statedType]), and a `Konzert` or `Party` row titled as a festival is one.
+ * A `Workshop` or `Markt` row, a `Turnier` and the `drum klub`, where the audience plays the drums, are
+ * participation formats (EVENT_SCOPE.md §3.2) and are dropped. So is the `JugendFEIER`, a coming-of-age ceremony.
+ * A `Familienprogramm` row and a `Schulvorstellung` are marked for children.
  * A row at T-Werk or the fabrik is dropped: both are other houses on the Schiffbauergasse, which the list also shows.
  * Odoo fills an end for every night and the page shows none, so only a run of a day or more keeps its end.
  */
@@ -62,14 +63,15 @@ class WaschhausApiScraper {
         if (!inScope(location, category, title)) return null
 
         val subtitle = htmlParagraphText(node.stringOrNull("subtitle"))
-        val type = typeOf(category, title, subtitle)
+        val stated = statedType(category, title, subtitle)
+        val type = stated ?: wordType(title, subtitle) ?: defaultType(category)
         val end = node.stringOrNull("date_end")?.let(::berlinTime)?.takeIf { Duration.between(start, it) >= Duration.ofDays(1) }
         val event =
             ScrapedEvent(
                 title = title,
                 subtitle = subtitle,
                 eventType = type,
-                typeIsFallback = category !in TYPED_CATEGORIES,
+                typeIsFallback = stated == null,
                 eventDate = start.toLocalDate(),
                 doorsTime = node.stringOrNull("admission_time")?.let(::berlinTime)?.toLocalTime(),
                 startTime = start.toLocalTime(),
@@ -100,14 +102,16 @@ class WaschhausApiScraper {
             !PARTICIPATION_TITLE.containsMatchIn(title)
 
     /**
-     * The house's category as a type. `Wort+` holds stand-up and cabaret, and also slams and live radio plays,
-     * which their title words type a reading. `Interaktiv` holds quizzes, sing-alongs and improv, read by their words.
+     * The house's category as a type, or null where it leaves the type to the title's words. `Wort+` holds stand-up and
+     * cabaret, and also slams and live radio plays, which their title words type a reading. `Interaktiv` holds improv,
+     * which is comedy, and sing-alongs with acts on stage, which are concerts (EVENT_SCOPE.md §3.2); its quizzes are read
+     * by their words.
      */
-    private fun typeOf(
+    private fun statedType(
         category: String?,
         title: String,
         subtitle: String?
-    ): String =
+    ): String? =
         when (category) {
             "Konzert" -> if (isFestivalTitle(title)) EventType.FESTIVAL.name else EventType.CONCERT.name
             "Party" -> if (isFestivalTitle(title)) EventType.FESTIVAL.name else EventType.PARTY.name
@@ -116,7 +120,17 @@ class WaschhausApiScraper {
             "Tanz" -> EventType.SHOW.name
             "Ausstellung" -> EventType.EXHIBITION.name
             "Film" -> EventType.SCREENING.name
-            else -> wordType(title, subtitle) ?: if (category == FAMILY) EventType.SHOW.name else EventType.OTHER.name
+            INTERACTIVE -> interactiveType("$title ${subtitle.orEmpty()}")
+            else -> null
+        }
+
+    private fun defaultType(category: String?): String = if (category == FAMILY) EventType.SHOW.name else EventType.OTHER.name
+
+    private fun interactiveType(text: String): String? =
+        when {
+            IMPROV.containsMatchIn(text) -> EventType.COMEDY.name
+            SING_ALONG.containsMatchIn(text) -> EventType.CONCERT.name
+            else -> null
         }
 
     private fun readsAloud(
@@ -134,19 +148,26 @@ class WaschhausApiScraper {
         val ODOO_TIME: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
 
         const val FAMILY = "Familienprogramm"
+        const val INTERACTIVE = "Interaktiv"
 
         /** The house's own rooms; a row in several of them names no single room. */
         val ROOMS = setOf("Arena", "Klub", "Saal", "Kesselhaus", "Open Air", "Kunstraum", "Studiohaus", "Seebühne")
-
-        /** The categories that state the format; every other one leaves the type to the title's words. */
-        val TYPED_CATEGORIES = setOf("Konzert", "Party", "Wort+", "Literatur & Diskurs", "Tanz", "Ausstellung", "Film")
 
         val OUT_OF_SCOPE_CATEGORIES = setOf("Workshop", "Markt")
 
         val OTHER_HOUSE = Regex("""\bT-Werk\b|\bfabrik\b""", RegexOption.IGNORE_CASE)
 
-        /** A game tournament in the `Interaktiv` category (`Pong Turnier`). */
-        val PARTICIPATION_TITLE = Regex("""turnier\b""", RegexOption.IGNORE_CASE)
+        /**
+         * A game tournament in the `Interaktiv` category (`Pong Turnier`), the `drum klub`, where the audience drums along,
+         * and the uncategorised `JugendFEIER`, the Humanist Association's coming-of-age ceremony.
+         */
+        val PARTICIPATION_TITLE = Regex("""turnier\b|\bdrum\s+klub\b|\bjugendfeier\b""", RegexOption.IGNORE_CASE)
+
+        /** The improv troupe `Die Gorillas`, or an `Impro-Show` in the subtitle. */
+        val IMPROV = Regex("""\bimpro(?:v|visation)?\b|^die gorillas\b""", RegexOption.IGNORE_CASE)
+
+        /** `SingAlong`, a `Mit-Sing-Konzert`, `NightWash – Das Sing Ding` and the `Weihnachtssingen`, led by acts on stage. */
+        val SING_ALONG = Regex("""\bsing\s*-?\s*along\b|\bmit-?sing|\bsing\s+ding\b|weihnachtssingen\b""", RegexOption.IGNORE_CASE)
 
         val SCHOOL_SHOW = Regex("""Schulvorstellung""", RegexOption.IGNORE_CASE)
 

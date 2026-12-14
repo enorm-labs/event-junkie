@@ -215,6 +215,7 @@ venue as a tour operator. Each venue that mixes these into its programme has one
 | Bürgerhaus Neuenhagen | `BuergerhausNeuenhagenListingPageScraper.inScope`                          | The title: a `MITMACH` dance, the `Senioren-Universität` lectures, a `Flohmarkt`, a `Blutspende` or a `Chorprobe`                                                |
 | freiLand Potsdam      | `inScope` (`FreilandListingPageScraper.kt`)                                | A `Beratung`, `Bildung`, `Workshop`, `Werkstatt` or `Jugendarbeit` category, or categories with no stage one: the `Tresen` bar nights                            |
 | Bergwerk-Club         | `PARTICIPATION` (`BergwerkMonthPageScraper.kt`)                            | A title that names `paint`: the `PAINTWERK` evening, where the guests paint on canvas to techno                                                                  |
+| Waschhaus Potsdam     | `WaschhausApiScraper.inScope`                                              | The `Workshop` and `Markt` categories, a `Turnier`, and the `drum klub`: the audience plays the drums. The `JugendFEIER`: a coming-of-age ceremony is not a show |
 
 A market in a venue's feed stays out, a Christmas market too. Christmas markets get their own page, entered by hand
 (§3.7). The predicates above do not change for it.

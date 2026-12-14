@@ -48,6 +48,18 @@ class WaschhausEventPageScraperTest {
     ) = scraper.enrich(row(title, type, subtitle), inline(description)).shouldNotBeNull()
 
     @Test
+    fun `a night whose Eintritt fact says Eintritt frei is free (event 6639)`() {
+        val event =
+            scraper
+                .enrich(row("Heimatsounds - Weihnachtssingen", EventType.CONCERT), page("heimatsounds-weihnachtssingen"))
+                .shouldNotBeNull()
+
+        event.free shouldBe true
+        event.pricePresale.shouldBeNull()
+        event.priceBoxOffice.shouldBeNull()
+    }
+
+    @Test
     fun `the text and the presale price are read`() {
         val event = scraper.enrich(row("The Notwist", EventType.CONCERT), page("the-notwist")).shouldNotBeNull()
 

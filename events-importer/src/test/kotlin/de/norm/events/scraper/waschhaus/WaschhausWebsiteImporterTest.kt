@@ -36,7 +36,7 @@ class WaschhausWebsiteImporterTest {
             val result = importer.importEvents(LISTING)
 
             result.shouldBeInstanceOf<ImportResult.Success>()
-            result.events shouldHaveSize 105
+            result.events shouldHaveSize 99
             result.events.single { it.sourceId == "waschhaus:9999" }.title shouldBe "Letzte Seite"
             result.events
                 .single { it.sourceUrl == NOTWIST }
