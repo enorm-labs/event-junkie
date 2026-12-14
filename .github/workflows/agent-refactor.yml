@@ -61,8 +61,12 @@ jobs:
           distribution: temurin
           java-version: '25'
 
+      # Read-only: this job builds an agent's unreviewed edits in `main`'s cache scope, and release.yml
+      # restores that scope with the GHCR credential (#6423).
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          cache-read-only: true
 
       # The agent's builds peaked at 14.1 of 16 GB with two importer test JVMs beside the daemons, and
       # two runs died of it (#6188). The user-home file outranks the project's gradle.properties. The
