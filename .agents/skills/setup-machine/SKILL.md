@@ -40,7 +40,8 @@ warning and is not counted: give its fix, but it does not block Step 5. When not
    `events-frontend/.nvmrc`, both apps' `node_modules` and the commit hooks.
 2. The operator starts Docker Desktop once and accepts its terms, or runs `colima start --cpu 4 --memory 8`. `bootRun` and the Testcontainers tests fail
    until the daemon runs.
-   While it is stopped, `check` prints `!!  docker daemon not running`.
+   While it is stopped, `check` prints `!!  docker daemon not running`. On Colima, the operator then runs `scripts/setup-mac.sh contributor` again and
+   `colima restart`: the first `colima start` writes the `colima.yaml` that the port range provision goes into (#6504).
 3. For each `add to ~/.zshrc` line in the report, give the line. The operator adds it and opens a new terminal.
 4. The operator restarts `claude` in the repository and accepts the `fluxcd` marketplace and the four plugins when Claude Code asks. `.claude/settings.json`
    declares them ([DEVELOPMENT.md § Prerequisites](../../../docs/DEVELOPMENT.md#prerequisites)).
