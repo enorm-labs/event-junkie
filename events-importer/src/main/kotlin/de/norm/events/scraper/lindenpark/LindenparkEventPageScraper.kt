@@ -95,12 +95,14 @@ class LindenparkEventPageScraper {
      * A concert bills `ACT – tour name` ([lindenparkBilling]); a comedy or show title reads better whole, through the shared
      * billing. When that bills nobody, a comedy night bills the name before the dash if the text repeats it:
      * `SERAPHINA KALZE – JETZT FETZT!` (event 18053). One word (`CAVEWOMAN`) or an article (`DIE PUBERTÄTS-DOCS`) names a show.
+     * A party bills only the DJs its text names ([partyDjs]).
      */
     private fun artistsOf(
         event: ScrapedEvent,
         eventType: String?,
         description: String?
     ): List<ScrapedArtist> {
+        if (eventType == EventType.PARTY.name) return partyDjs(description)
         if (eventType == EventType.CONCERT.name) {
             return lindenparkBilling(event.title).let { buildArtistsForEventType(it.act, it.rest, eventType, description) }
         }
@@ -118,6 +120,22 @@ class LindenparkEventPageScraper {
         }
     }
 
+    /**
+     * The names after an `AN DEN DECKS:` line, and a `DJ` the text credits after `Musik von` or `mit` (events 18035, 18013).
+     * A name keeps its `DJ` and ends at a comma, `und`, `!` or the line's end; in the text it also ends at a word in lower case.
+     */
+    private fun partyDjs(description: String?): List<ScrapedArtist> {
+        val text = description ?: return emptyList()
+        val runs = DECKS_LINE.findAll(text).map { it.groupValues[1] } + CREDITED_DJS.findAll(text).map { it.groupValues[1] }
+        return runs
+            .flatMap { it.split(NAME_END) }
+            .map { it.trim().trimEnd('.', ':', ';') }
+            .filter { it.isNotEmpty() && !isNonArtistName(it) }
+            .distinctBy { it.lowercase() }
+            .map { ScrapedArtist(name = it, role = ArtistRole.DJ) }
+            .toList()
+    }
+
     private fun markedForChildren(
         event: ScrapedEvent,
         categories: List<String>,
@@ -129,14 +147,17 @@ class LindenparkEventPageScraper {
             event.forChildrenIf(childrensShowPhrase(event.title, labels.joinToString(" ")) ?: KINDERFASCHING.find(event.title)?.value)
         }
 
-    /** The `Vorverkauf` and `Abendkasse` lines; an `ab` price is the cheapest tier, so the lines are kept as the note too. */
+    /**
+     * The `Vorverkauf` and `Abendkasse` lines. An `ab` price or a tiered presale (`12€ Normalpreis / 8€ Studierende`) stores the
+     * cheapest tier, so the lines are kept as the note too (#2083).
+     */
     private fun pricesOf(content: Element): Prices {
         val lines = content.select(PRICE).map { it.text().trim() }.filter { it.isNotEmpty() }
         val labelled = parseLabelledPrices(lines.joinToString(" · "))
         return Prices(
             presale = labelled.presale,
             boxOffice = labelled.boxOffice,
-            note = if (labelled.fromPrice) lines.joinToString(" · ") else null,
+            note = if (labelled.fromPrice || labelled.tieredPresale) lines.joinToString(" · ") else null,
             free = lines.any(::hasFreeEntryPhrase)
         )
     }
@@ -231,5 +252,11 @@ class LindenparkEventPageScraper {
         val FORMAT_WORD = Regex("""fasching|karneval|weihnacht|comedy|kabarett|show""", RegexOption.IGNORE_CASE)
         val SHORTCODE = Regex("""\[/?fusion_[^\]]*]""")
         val BLANK_LINES = Regex("""\n{3,}""")
+        val DECKS_LINE = Regex("""^[ \t]*an den decks:[ \t]*(.+)$""", setOf(RegexOption.IGNORE_CASE, RegexOption.MULTILINE))
+
+        /** `DJ` and one to three capitalised words, as in `Musik von DJ Pasi feiern wir`. */
+        const val DJ_NAME = """DJ(?:[ \t]+[\p{Lu}\d][\p{L}\d'’.-]*){1,3}"""
+        val CREDITED_DJS = Regex("""(?<!\p{L})(?i:musik von|mit)[ \t]+($DJ_NAME(?:[ \t]*(?:,|(?i:und))[ \t]*$DJ_NAME)*)""")
+        val NAME_END = Regex("""\s*(?:[,!]|(?<!\p{L})und(?!\p{L}))\s*""", RegexOption.IGNORE_CASE)
     }
 }

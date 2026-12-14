@@ -167,10 +167,18 @@ class PriceParsingExtensionsTest {
     @Test
     fun `parseLabelledPrices stores the lowest tier and marks a from price`() {
         parseLabelledPrices("Vorverkauf 18 €/ 12 €/ 25 € zzgl. Gebühren * Abendkasse 30 €") shouldBe
-            LabelledPrices(BigDecimal("12"), BigDecimal("30"))
+            LabelledPrices(BigDecimal("12"), BigDecimal("30"), tieredPresale = true)
         parseLabelledPrices("VVK: ab 74,99 €") shouldBe LabelledPrices(presale = BigDecimal("74.99"), fromPrice = true)
         parseLabelledPrices("Abendkasse: Ab 20 Euro").fromPrice shouldBe true
         parseLabelledPrices("VVK ab: 69,99 € zzgl. Gebühr").fromPrice shouldBe true
+    }
+
+    @Test
+    fun `parseLabelledPrices marks a presale of several tiers, but not one price with its fee (#6517)`() {
+        parseLabelledPrices("Vorverkauf: 12€ Normalpreis / 8€ Studierende (zzgl. Geb.) · Eintritt Abendkasse: 16,00 €") shouldBe
+            LabelledPrices(BigDecimal("8"), BigDecimal("16.00"), tieredPresale = true)
+        parseLabelledPrices("Vorverkauf: 8€ zzgl. Gebühren").tieredPresale shouldBe false
+        parseLabelledPrices("VVK: 28 € zzgl. 2,50 € Gebühr / AK: 32 € / 36 €").tieredPresale shouldBe false
     }
 
     // Found by PriceParsingPropertyTest: the fee was the lowest amount after the label, so it was stored as the price.

@@ -1,5 +1,6 @@
 package de.norm.events.scraper.lindenpark
 
+import de.norm.events.event.ArtistRole
 import de.norm.events.event.EventFeature
 import de.norm.events.event.EventType
 import de.norm.events.scraper.ScrapedEvent
@@ -64,7 +65,53 @@ class LindenparkEventPageScraperTest {
         event.priceBoxOffice shouldBe BigDecimal("20.00")
         event.promoters shouldBe listOf("After Hours")
         event.promoterWebsites shouldBe mapOf("After Hours" to "https://after-hours.events/")
+        event.priceNote.shouldNotBeNull() shouldContain "Early Bird 9,00€ / Regulär 12,00€"
         event.artists.shouldBeEmpty()
+    }
+
+    @Test
+    fun `a tiered presale stores its lowest tier with every tier in the note, and the DJ at the decks is billed (event 18035)`() {
+        val event = read("depeche-mode-party", "DEPECHE MODE PARTY – Waiting for the Night").event
+
+        event.eventType shouldBe EventType.PARTY.name
+        event.pricePresale shouldBe BigDecimal("8")
+        event.priceBoxOffice shouldBe BigDecimal("16.00")
+        event.priceNote shouldBe "Vorverkauf: 12€ Normalpreis / 8€ Studierende (zzgl. Geb.) · Eintritt Abendkasse: 16,00 €"
+        event.artists.map { it.name to it.role } shouldBe listOf("DJ HEIKO K" to ArtistRole.DJ)
+    }
+
+    @Test
+    fun `a party bills the DJ its text credits, and one presale price has no note (event 18013)`() {
+        val event = read("silvester-sause", "SILVESTER SAUSE 2026").event
+
+        event.pricePresale shouldBe BigDecimal("20.00")
+        event.priceNote.shouldBeNull()
+        event.artists.map { it.name to it.role } shouldBe listOf("DJ Pasi" to ArtistRole.DJ)
+    }
+
+    @Test
+    fun `a party's DJ list ends at a comma, und, an exclamation mark or a word in lower case`() {
+        fun djs(description: String) =
+            scraper
+                .read(row("PARTY"), inlinePage("Party", description))
+                .shouldNotBeNull()
+                .event.artists
+                .map { it.name }
+
+        djs("<p><strong>AN DEN DECKS: DJ A-Ha, Lady B und DJ C!</strong></p>") shouldBe listOf("DJ A-Ha", "Lady B", "DJ C")
+        djs("<p>Mit DJ Rengo und DJ Katjuscha tanzen wir bis zum Morgen.</p>") shouldBe listOf("DJ Rengo", "DJ Katjuscha")
+        djs("<p>Party mit DJ Pasi.</p>") shouldBe listOf("DJ Pasi")
+        djs("<p>Mit einem DJ und Musik von gestern.</p>").shouldBeEmpty()
+        djs("<p>Die große Party des Jahres!</p>").shouldBeEmpty()
+    }
+
+    @Test
+    fun `a concert's text does not bill a DJ`() {
+        scraper
+            .read(row("CASTLE RAT"), inlinePage("Konzert", "<p>Danach Aftershow mit DJ Pasi.</p>"))
+            .shouldNotBeNull()
+            .event.artists
+            .map { it.name } shouldBe listOf("CASTLE RAT")
     }
 
     @Test

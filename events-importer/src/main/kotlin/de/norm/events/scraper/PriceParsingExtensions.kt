@@ -100,7 +100,8 @@ fun isBoxOfficeLabel(label: String?): Boolean = label != null && BOX_OFFICE_LABE
  * lowest amount is the price, so a tiered door or presale stores its cheapest tier
  * (docs/DATA_MODEL.md). A booking fee added to it ([FEE_CLAUSE]) is no tier: `VVK 28 € zzgl. 2,50 € Gebühr`
  * is 28 €. The first label of each kind that names an amount wins. An amount before any label is not assigned.
- * [LabelledPrices.fromPrice] tells whether an `ab` (from) qualifier precedes a labelled amount.
+ * [LabelledPrices.fromPrice] tells whether an `ab` (from) qualifier precedes a labelled amount, and
+ * [LabelledPrices.tieredPresale] whether the presale names two or more amounts.
  */
 fun parseLabelledPrices(text: String?): LabelledPrices {
     val source = text.orEmpty()
@@ -108,24 +109,39 @@ fun parseLabelledPrices(text: String?): LabelledPrices {
     var presale: BigDecimal? = null
     var boxOffice: BigDecimal? = null
     var fromPrice = false
+    var tieredPresale = false
     markers.forEachIndexed { index, marker ->
         val segment = source.substring(marker.range.last + 1, markers.getOrNull(index + 1)?.range?.first ?: source.length)
-        val lowest = euroAmounts(segment.replace(FEE_CLAUSE, " ")).minOrNull() ?: return@forEachIndexed
+        val amounts = euroAmounts(segment.replace(FEE_CLAUSE, " "))
+        val lowest = amounts.minOrNull() ?: return@forEachIndexed
         when {
-            marker.groups[PRESALE_GROUP] != null -> presale = presale ?: lowest
-            marker.groups[BOX_OFFICE_GROUP] != null -> boxOffice = boxOffice ?: lowest
-            else -> return@forEachIndexed
+            marker.groups[PRESALE_GROUP] != null -> {
+                if (presale == null) tieredPresale = amounts.size > 1
+                presale = presale ?: lowest
+            }
+
+            marker.groups[BOX_OFFICE_GROUP] != null -> {
+                boxOffice = boxOffice ?: lowest
+            }
+
+            else -> {
+                return@forEachIndexed
+            }
         }
         fromPrice = fromPrice || FROM_PRICE.containsMatchIn(segment)
     }
-    return LabelledPrices(presale, boxOffice, fromPrice)
+    return LabelledPrices(presale, boxOffice, fromPrice, tieredPresale)
 }
 
-/** The prices [parseLabelledPrices] reads; [fromPrice] marks an `ab` (from) amount, the cheapest of several tickets. */
+/**
+ * The prices [parseLabelledPrices] reads; [fromPrice] marks an `ab` (from) amount, the cheapest of several tickets.
+ * [tieredPresale] marks a presale that names several amounts, `12€ Normalpreis / 8€ Studierende`, of which [presale] is the lowest.
+ */
 data class LabelledPrices(
     val presale: BigDecimal? = null,
     val boxOffice: BigDecimal? = null,
-    val fromPrice: Boolean = false
+    val fromPrice: Boolean = false,
+    val tieredPresale: Boolean = false
 )
 
 /** The words that name a presale price. */
