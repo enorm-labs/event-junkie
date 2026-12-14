@@ -156,20 +156,22 @@ Imprint: https://event-junkie.de/en/legal/imprint
 Privacy: https://event-junkie.de/en/legal/privacy
 ```
 
-## 3. The nine sources with a prohibition
+## 3. The sources with a prohibition
 
-`RESULTS.tsv` records nine sources as `PROHIBITED`. Eight prohibit descriptions and images. ZK/U
-prohibits only its images. Each one's own wording restricts the material beyond copyright law, and
-none carries the statutory carve-out the common boilerplate has. That is why they are `PROHIBITED`
-rather than `UNCLEAR`.
+`RESULTS.tsv` records these sources as `PROHIBITED`. Most prohibit descriptions and images. ZK/U
+prohibits only its images, and Waldbühne only its descriptions. Each one's own wording restricts the
+material beyond copyright law, and none carries the statutory carve-out the common boilerplate has.
+That is why they are `PROHIBITED` rather than `UNCLEAR`.
 
 | Source                                  | Descriptions | Images     | Where      | What it says                                                                                         |
 | --------------------------------------- | ------------ | ---------- | ---------- | ---------------------------------------------------------------------------------------------------- |
 | Der Weiße Hase                          | PROHIBITED   | PROHIBITED | Imprint    | The use of texts, parts of texts and images needs prior approval                                     |
+| Humboldt Forum                          | PROHIBITED   | PROHIBITED | Imprint    | Copying, editing or storing its content in databases needs prior written consent                     |
 | Kulturhaus Peter Edel                   | PROHIBITED   | PROHIBITED | Imprint    | The same clause                                                                                      |
 | PANDA platforma                         | PROHIBITED   | PROHIBITED | Imprint    | Any use of its texts, images or other data needs express written approval                            |
 | Speakeazy                               | PROHIBITED   | PROHIBITED | Disclaimer | The use of its graphics and texts needs express approval                                             |
 | Surprise Club                           | PROHIBITED   | PROHIBITED | Imprint    | Any reproduction of the site or of parts of it is not permitted, in any medium                       |
+| Waldbühne                               | PROHIBITED   | UNCLEAR    | Imprint    | Its texts and images may not be used without permission. A person confirmed the texts only           |
 | Renaissance-Theater                     | PROHIBITED   | PROHIBITED | Imprint    | Its graphics, photos and contributions are for use outside the site only with its written permission |
 | Volksbühne Berlin and Volksbühne Prater | PROHIBITED   | PROHIBITED | Imprint    | Texts, graphics and images need prior consent to copy, distribute or store in databases              |
 | ZK/U                                    | UNCLEAR      | PROHIBITED | Press page | The visual material of the website is for press coverage about ZK/U only                             |
@@ -186,7 +188,8 @@ than at display ([#807](https://github.com/enorm-labs/event-junkie/issues/807)).
 column on its own. Nothing of theirs is stored in a prohibited column: 0 descriptions and 0 image
 URLs across the first two venues' 54 events on production. The other venues' events are stored the
 same way. Their listings carry the title, the date, the time, the venue and a link. ZK/U's listings
-also carry the description, because its texts are `UNCLEAR`.
+also carry the description, because its texts are `UNCLEAR`. Waldbühne's carry the image, because
+its images are `UNCLEAR`.
 
 **For PANDA platforma, change one sentence of the mail to quote its own terms.** Its imprint names
 "Texte, Bilder oder andere Daten" and asks for written approval, not for prior approval of "Textteile
@@ -204,6 +207,17 @@ German mail then says "Ihr Impressum erlaubt die Nutzung Ihrer Beiträge, Grafik
 außerhalb Ihrer Seite nur mit Ihrer schriftlichen Genehmigung." The English mail says "Your imprint
 allows the use of your contributions, graphics and photos outside your site only with your written
 permission."
+
+**For the Humboldt Forum, change the same sentence.** Its imprint asks for prior written consent.
+The German mail then says "Ihr Impressum verlangt Ihre vorherige schriftliche Zustimmung, bevor
+Inhalte vervielfältigt, bearbeitet, übersetzt oder in Datenbanken gespeichert werden." The English
+mail says "Your imprint requires your prior written consent before content is copied, edited,
+translated or stored in databases."
+
+**For the Waldbühne, change the same sentence.** Its imprint forbids a use without permission. The
+German mail then says "Ihr Impressum untersagt die Nutzung Ihrer Texte und Bilder ohne Ihre
+Genehmigung." The English mail says "Your imprint forbids the use of your texts and images without
+your permission." The mail still asks about the images, which `RESULTS.tsv` keeps `UNCLEAR`.
 
 **For the Volksbühne, change the same sentence.** Its imprint asks for prior consent. The German
 mail then says "Ihr Impressum verlangt Ihre vorherige Zustimmung, bevor Texte, Grafiken und Bilder

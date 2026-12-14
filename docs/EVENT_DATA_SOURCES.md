@@ -289,7 +289,7 @@ test fixtures supply most of the "one field" rows, because a listing page usuall
   that one description holds both languages, with a marker between them.
 - **Evidence** is the page that shows the second language. A _captured page_ is a fixture that the scraper tests read.
 
-68 sources have a second language, 124 have none, and 3 are unknown. Fifteen translate the event text on a second page.
+70 sources have a second language, 134 have none, and 3 are unknown. Seventeen translate the event text on a second page.
 Twelve put both languages in one field.
 
 The importer cuts the description of every source at its marker (`withBilingualDescriptionSplit`). It does this before
