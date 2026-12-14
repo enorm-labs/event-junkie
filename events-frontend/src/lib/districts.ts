@@ -1,8 +1,8 @@
 // Berlin's 23 pre-2001 districts (Bezirke as they stood from 1986 to 2000), not the 12 boroughs that
 // replaced them: Kreuzberg and Friedrichshain, not Friedrichshain-Kreuzberg (#1307). Venues carry the
-// canonical slug; the label is what users see. A town in fare zone C (Bernau, Kleinmachnow, Neuenhagen, Potsdam) is one more value,
+// canonical slug; the label is what users see. A town in fare zone C (Bernau, Kleinmachnow, Ludwigsfelde, Neuenhagen, Potsdam) is one more value,
 // not its own districts: the scope reaches the VBB Berlin ABC fare zone (#6460). Static because the set is closed,
-// and alphabetical because a dropdown of 27 is read, not scanned. Shared by the events filter and the venue list.
+// and alphabetical because a dropdown of 28 is read, not scanned. Shared by the events filter and the venue list.
 
 export interface District {
   slug: string
@@ -19,6 +19,7 @@ export const DISTRICTS: readonly District[] = [
   { slug: 'koepenick', label: 'Köpenick' },
   { slug: 'kreuzberg', label: 'Kreuzberg' },
   { slug: 'lichtenberg', label: 'Lichtenberg' },
+  { slug: 'ludwigsfelde', label: 'Ludwigsfelde' },
   { slug: 'marzahn', label: 'Marzahn' },
   { slug: 'mitte', label: 'Mitte' },
   { slug: 'neuenhagen', label: 'Neuenhagen' },

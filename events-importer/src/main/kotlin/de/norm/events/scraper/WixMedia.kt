@@ -13,6 +13,18 @@ internal fun wixFitImage(url: String): String {
     return "$url/v1/fit/$WIX_FIT/$file"
 }
 
+/**
+ * A Wix media reference (`wix:image://v1/<file>/<title>#…`) as its static URL, resized by [wixFitImage]. A record that
+ * holds a plain `https` URL keeps it, resized when it is a bare Wix original. A CMS collection stores its images this way.
+ */
+internal fun wixImageUrl(reference: String): String? =
+    when {
+        reference.startsWith("https://") -> reference
+        else -> WIX_IMAGE.find(reference)?.let { "https://static.wixstatic.com/media/${it.groupValues[1]}" }
+    }?.let(::wixFitImage)
+
+private val WIX_IMAGE = Regex("""^wix:image://v1/([^/#]+)""")
+
 /** One path segment after `/media/`: the original file, with no transform behind it. */
 private val WIX_ORIGINAL = Regex("""https://static\.wixstatic\.com/media/([^/?#]+)""")
 

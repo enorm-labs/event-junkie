@@ -286,7 +286,7 @@ private val RELOCATION_TO_BARE = Regex("""\bin\s+$NAME_BODY""", RegexOption.IGNO
  * The towns of the scope (EVENT_SCOPE.md §1). "Live-Show von Arnd Zeigler in Potsdam muss leider verlegt
  * werden" names where the show was, not a house it moves to (#6515).
  */
-private val TOWNS = setOf("berlin", "potsdam", "bernau", "bernau bei berlin", "kleinmachnow", "neuenhagen", "neuenhagen bei berlin")
+private val TOWNS = setOf("berlin", "potsdam", "bernau", "bernau bei berlin", "kleinmachnow", "ludwigsfelde", "neuenhagen", "neuenhagen bei berlin")
 
 /**
  * The origin: "vom Huxleys", "von der Uber Eats Music Hall", "aus dem Gretchen", "from the

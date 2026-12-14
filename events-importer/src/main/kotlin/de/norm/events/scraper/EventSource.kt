@@ -282,6 +282,9 @@ enum class EventSource {
     /** KitKatClub Berlin – the hedonistic dress-code club in Mitte with a pool, sex-positive techno nights and its Saturday CarneBall Bizarre. */
     KITKATCLUB,
 
+    /** Klubhaus Ludwigsfelde – the town's cultural house since 1959, with a hall, a lounge and a cinema, for concerts, parties and family shows. */
+    KLUBHAUS_LUDWIGSFELDE,
+
     /** Klunkerkranich Berlin – the rooftop culture garden above the Neukölln Arcaden: a bar, stage and club running a nightly programme. */
     KLUNKERKRANICH,
 

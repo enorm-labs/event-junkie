@@ -194,6 +194,7 @@ private val LISTS_WHOLE_PROGRAMME: Set<EventSource> =
         EventSource.KARAKAS,
         EventSource.KATER,
         EventSource.KESSELHAUS,
+        EventSource.KLUBHAUS_LUDWIGSFELDE,
         EventSource.KOEPI,
         EventSource.KONRAD_TOENZ,
         EventSource.KREUZWERK,
