@@ -22,7 +22,7 @@ repairing live in the [issue tracker](https://github.com/enorm-labs/event-junkie
 
 | Status                              | Meaning                                                                              | Count |
 | ----------------------------------- | ------------------------------------------------------------------------------------ | ----: |
-| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   212 |
+| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   213 |
 | 🔨 [Ready](#-ready-to-implement)    | Website analyzed, listings are scrapable — these are the next importers to build     |    16 |
 | ⛔ [Blocked](#-blocked--deferred)   | Website analyzed, but no usable listings (no programme page, JS-only, or too sparse) |   147 |
 | 📣 [Promoters](#-promoters)         | Cross-venue listings; enrich the venues' own events, never add events (ADR-043)      |    13 |
@@ -54,6 +54,7 @@ schema change.
 | Alte Kantine Kulturbrauerei      | https://alte-kantine.eu/                                                 | Concert Hall |                                                                         |
 | Alte Münze                       | https://www.alte-muenze-berlin.de/programm/                              | Other        | TEC REST API; skips tours, workshops, runs, brunch                      |
 | AMT                              | https://www.club-amt.berlin                                              | Techno Club  | Webflow; month pages; calendar stale since August                       |
+| Apostel-Paulus-Kirche            | https://widget.churchdesk.com/de/w/2659/event/465RgMSbRi5g/1/-           | Other        | ChurchDesk widget, `__NEXT_DATA__` JSON; services, classical dropped    |
 | Arcanoa                          | https://www.ssi-media.com/arcanoa/veranst.htm                            | Bar          | 1990s HTML; title/date only; year from weekday                          |
 | ART Stalker                      | https://www.reservix.de/berlin/venue/art-stalker/v41370                  | Bar          | Reservix venue page, paged; robots bars the shop's list                 |
 | Astra Kulturhaus                 | https://www.astra-berlin.de/                                             | Concert Hall | schema.org `MusicEvent`; presale + door prices                          |
@@ -253,7 +254,7 @@ schema change.
 | Zosch                            | https://www.zosch-berlin.de/                                             | Bar          | Laravel start page; year from the body id                               |
 | Zur Klappe                       | https://zurklappe.org/events                                             | Techno Club  | Next.js flight payload; no genre or prices                              |
 
-212 importer classes cover 212 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
+213 importer classes cover 213 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
 `EventSource` entries, the sources against the rows above. The two numbers are equal by chance. Kantine am Berghain is the
 only source without a class of its own. It shares the Berghain importer, and its rows have their own `sourceId` prefix,
 `kantine_am_berghain:`. Ballhaus Berlin is the opposite case. Its class exists, but it has no source, because its
@@ -289,7 +290,7 @@ test fixtures supply most of the "one field" rows, because a listing page usuall
   that one description holds both languages, with a marker between them.
 - **Evidence** is the page that shows the second language. A _captured page_ is a fixture that the scraper tests read.
 
-70 sources have a second language, 134 have none, and 3 are unknown. Seventeen translate the event text on a second page.
+70 sources have a second language, 135 have none, and 3 are unknown. Seventeen translate the event text on a second page.
 Twelve put both languages in one field.
 
 The importer cuts the description of every source at its marker (`withBilingualDescriptionSplit`). It does this before
@@ -330,6 +331,7 @@ the upsert stores none.
 | Alte Kantine Kulturbrauerei      | No              | —                                                    | —                  |                                                                                                                                    |
 | Alte Münze                       | No              | —                                                    | —                  |                                                                                                                                    |
 | AMT                              | No              | —                                                    | —                  |                                                                                                                                    |
+| Apostel-Paulus-Kirche            | No              | —                                                    | —                  |                                                                                                                                    |
 | Arcanoa                          | No              | —                                                    | —                  |                                                                                                                                    |
 | ART Stalker                      | Yes             | `?_locale=en` on the Reservix pages                  | Not translated     | https://www.reservix.de/berlin/venue/art-stalker/v41370?_locale=en                                                                 |
 | Astra Kulturhaus                 | No              | —                                                    | —                  |                                                                                                                                    |

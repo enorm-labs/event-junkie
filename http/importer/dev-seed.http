@@ -766,6 +766,68 @@ Accept: application/json
 %}
 
 # ————————————————————————————————————————————————————————————
+# Apostel-Paulus-Kirche
+# ————————————————————————————————————————————————————————————
+
+### --- Create Apostel-Paulus-Kirche venue ---
+POST {{importer-host}}/api/admin/venues
+Content-Type: application/json
+
+{
+    "name": "Apostel-Paulus-Kirche",
+    "address": "Grunewaldstraße 77A",
+    "city": "Berlin",
+    "postalCode": "10823",
+    "district": "schoeneberg",
+    "latitude": 52.4891764,
+    "longitude": 13.3527457,
+    "websiteUrl": "https://www.ev-apg.de/",
+    "description": "Schöneberg's parish church, built by Franz Schwechten, the architect of the Kaiser-Wilhelm-Gedächtniskirche, and consecrated in 1894, with touring gospel choirs, Candlelight string concerts, jazz and tango in its nave.",
+    "descriptionLanguage": "en",
+    "descriptionAlt": "Die Schöneberger Gemeindekirche von Franz Schwechten, dem Architekten der Kaiser-Wilhelm-Gedächtniskirche, 1894 geweiht, mit Gospelchören auf Tournee, Candlelight-Konzerten, Jazz und Tango im Kirchenschiff.",
+    "descriptionAltLanguage": "de",
+    "venueTypes": ["live-venue"],
+    "reviewedAt": "2026-12-14T12:00:00Z"
+}
+
+> {%
+    client.global.set("venue_id_apostel_paulus_kirche", response.body.id);
+    client.test("Apostel-Paulus-Kirche venue created", function () {
+        client.assert(response.status === 201, "Expected 201 but got " + response.status);
+    });
+%}
+
+### --- Create Apostel-Paulus-Kirche event source ---
+POST {{importer-host}}/api/admin/event-sources
+Content-Type: application/json
+
+{
+    "venueId": {{venue_id_apostel_paulus_kirche}},
+    "name": "Apostel-Paulus-Kirche",
+    "url": "https://widget.churchdesk.com/de/w/2659/event/465RgMSbRi5g/1/-",
+    "sourceType": "APOSTEL_PAULUS_KIRCHE",
+    "enabled": true,
+    "importIntervalMinutes": 1440,
+    "maxRetries": 3
+}
+
+> {%
+    client.test("Apostel-Paulus-Kirche event source created", function () {
+        client.assert(response.status === 201, "Expected 201 but got " + response.status);
+    });
+%}
+
+### --- Trigger initial Apostel-Paulus-Kirche import ---
+POST {{importer-host}}/api/admin/event-sources/apostel-paulus-kirche/import
+Accept: application/json
+
+> {%
+    client.test("Apostel-Paulus-Kirche import triggered", function () {
+        client.assert(response.status === 202, "Expected 202 but got " + response.status);
+    });
+%}
+
+# ————————————————————————————————————————————————————————————
 # Arcanoa
 # ————————————————————————————————————————————————————————————
 

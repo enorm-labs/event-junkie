@@ -287,6 +287,7 @@ private val FETCHES_BEYOND_ENTRY_PAGE: Set<EventSource> =
         EventSource.AEDEN,
         EventSource.ALTE_KANTINE,
         EventSource.AMT,
+        EventSource.APOSTEL_PAULUS_KIRCHE,
         EventSource.ART_STALKER,
         EventSource.ASTRA,
         EventSource.AUSLAND,
