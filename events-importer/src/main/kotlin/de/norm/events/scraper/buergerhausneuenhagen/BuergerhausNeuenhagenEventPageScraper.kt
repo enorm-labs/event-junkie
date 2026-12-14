@@ -1,5 +1,6 @@
 package de.norm.events.scraper.buergerhausneuenhagen
 
+import de.norm.events.common.deshout
 import de.norm.events.event.ArtistRole
 import de.norm.events.event.EventType
 import de.norm.events.genretag.GENRE_SYNONYMS
@@ -12,6 +13,7 @@ import de.norm.events.scraper.childrensShowPhrase
 import de.norm.events.scraper.descriptionText
 import de.norm.events.scraper.forChildrenIf
 import de.norm.events.scraper.hasFreeEntryPhrase
+import de.norm.events.scraper.hasProductionWord
 import de.norm.events.scraper.isNonArtistName
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
@@ -52,19 +54,40 @@ class BuergerhausNeuenhagenEventPageScraper {
     }
 
     /**
-     * A concert bills `ACT - tour name` or `ACT: programme`, so the act is cut off at the first dash or colon. A tribute
-     * names its band last (`FOREVER QUEEN - performed by Queen Alive`, `Die Udo Lindenberg Tribute Show - Panik Power Band`),
-     * and a night of the house itself bills nobody. So does a head that is a genre (`K-Pop Live!`), or the idol a tribute
-     * text honours: `ABBA - The Concert` ("ABBA-Tribute-Shows"), `TINA - The Rock Legend` ("Tina Turner"), #6503.
-     * A party bills its DJs ([djsOf]). A text that lists a band's musicians with their instruments bills none of them:
-     * they are members, not acts (#6520).
+     * A party bills its DJs ([djsOf]), and a text that names its ensemble bills that: `mit dem REINHARD LAKOMY-Ensemble`
+     * (#6527). A children's concert its text plays with puppets bills nobody, because its title names a puppet
+     * (`Pittiplatsch im Zauberwald`, "mit den bekannten DDR-Fernsehpuppen").
      */
     private fun artistsOf(
         event: ScrapedEvent,
         description: String?
+    ): List<ScrapedArtist> =
+        when {
+            event.eventType == EventType.PARTY.name -> {
+                djsOf(event.title, description)
+            }
+
+            else -> {
+                ensembleOf(description)?.let(::listOf) ?: when {
+                    event.eventType != EventType.CONCERT.name -> buildArtistsForEventType(event.title, null, event.eventType, description)
+                    playedByPuppets(event.title, description) -> emptyList()
+                    else -> concertActsOf(event, description)
+                }
+            }
+        }
+
+    /**
+     * A concert bills `ACT - tour name` or `ACT: programme`, so the act is cut off at the first dash or colon. A tribute
+     * names its band last (`FOREVER QUEEN - performed by Queen Alive`, `Die Udo Lindenberg Tribute Show - Panik Power Band`),
+     * and a night of the house itself bills nobody. So does a head that is a genre (`K-Pop Live!`), or the idol a tribute
+     * text honours: `ABBA - The Concert` ("ABBA-Tribute-Shows"), `TINA - The Rock Legend` ("Tina Turner"), #6503. So does a
+     * touring production ([namesAProduction], #6527). A text that lists a band's musicians with their instruments bills
+     * none of them: they are members, not acts (#6520).
+     */
+    private fun concertActsOf(
+        event: ScrapedEvent,
+        description: String?
     ): List<ScrapedArtist> {
-        if (event.eventType == EventType.PARTY.name) return djsOf(event.title, description)
-        if (event.eventType != EventType.CONCERT.name) return buildArtistsForEventType(event.title, null, event.eventType, description)
         val named =
             NAMED_ACT
                 .find(event.title)
@@ -75,6 +98,7 @@ class BuergerhausNeuenhagenEventPageScraper {
         val band = parts.getOrNull(1)?.trim()?.takeIf { TRIBUTE_HEAD.containsMatchIn(parts[0]) }
         val act = band ?: parts[0].trim()
         if (HOUSE.containsMatchIn(act)) return emptyList()
+        if (named == null && band == null && namesAProduction(act, parts.getOrNull(1))) return emptyList()
         val artists = buildArtistsForEventType(act, if (band == null) parts.getOrNull(1)?.trim() else null, event.eventType, description)
         val genreForName = artists.any { lookupKey(it.name) in GENRE_SYNONYMS }
         return if (genreForName || honoursIdol(act, description)) emptyList() else artists
@@ -92,6 +116,28 @@ class BuergerhausNeuenhagenEventPageScraper {
         val warmUp = WARM_UP_DJ.findAll(description.orEmpty()).map { ScrapedArtist(it.groupValues[1].trim(), ArtistRole.SUPPORT) }
         return (main + warmUp).filterNot { isNonArtistName(it.name) }.distinctBy { it.name.lowercase() }.toList()
     }
+
+    /**
+     * Whether a title names a touring production, by a shared production word ([hasProductionWord]) in its [head]
+     * (`Magic Gregorian Night`) or its [tail] (`Viva Frida – Eine musikalische Hommage`). In the tail a `Show` or a
+     * `Tribute` says whose music a band plays (`The Cashbags - The Johnny Cash Show`, `We Salute You - World's biggest
+     * Tribute to AC/DC`), so there only the other words count.
+     */
+    private fun namesAProduction(
+        head: String,
+        tail: String?
+    ): Boolean = hasProductionWord(head) || tail?.let { hasProductionWord(it.replace(IDOL_SHOW, "")) } == true
+
+    /** The ensemble a text names after `mit dem`, de-shouted: `Reinhard Lakomy-Ensemble`. */
+    private fun ensembleOf(description: String?): ScrapedArtist? =
+        description
+            ?.let { ENSEMBLE.find(it) }
+            ?.let { ScrapedArtist(deshout(it.groupValues[1]), ArtistRole.HEADLINER) }
+
+    private fun playedByPuppets(
+        title: String,
+        description: String?
+    ): Boolean = description != null && PUPPETS.containsMatchIn(description) && childrensShowPhrase(title, description) != null
 
     /** A tribute text that writes [head] as part of the honoured artist's name: `ABBA-Tribute-Shows`, `Tina Turner`. */
     private fun honoursIdol(
@@ -145,6 +191,9 @@ class BuergerhausNeuenhagenEventPageScraper {
 
         /** A head that names the show, not the band: `Die Udo Lindenberg Tribute Show` (event 17999). */
         val TRIBUTE_HEAD = Regex("""\bTribute\b""", RegexOption.IGNORE_CASE)
+        val IDOL_SHOW = Regex("""\b(?:Show|Tribute)\b""", RegexOption.IGNORE_CASE)
+        val ENSEMBLE = Regex("""\b[Mm]it dem\s+(\p{Lu}[\p{L}.' ]*?-Ensemble)\b""")
+        val PUPPETS = Regex("""\p{L}*[Pp]uppen\b""")
         val CONCERT_SUFFIX = Regex("""\s+[-–]\s+Konzert$""", RegexOption.IGNORE_CASE)
         val ACT_SEPARATOR = Regex("""\s+[-–]\s+|:\s+""")
 

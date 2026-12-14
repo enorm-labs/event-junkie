@@ -114,6 +114,7 @@ class BigFeelingEventPageScraperTest {
         delimiter = '|',
         value = [
             "Magic Gregorian Night|true",
+            "The Whitney Houston Story|true",
             "Wiener Operetten Weihnacht|true",
             "Bridgerton Musik bei Kerzenschein|true",
             "Viva Frida – Eine musikalische Hommage|true",

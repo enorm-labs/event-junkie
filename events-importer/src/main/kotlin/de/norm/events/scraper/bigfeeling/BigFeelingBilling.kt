@@ -2,6 +2,7 @@ package de.norm.events.scraper.bigfeeling
 
 import de.norm.events.event.ArtistRole
 import de.norm.events.scraper.ScrapedArtist
+import de.norm.events.scraper.hasProductionWord
 import de.norm.events.scraper.performersListed
 
 /**
@@ -35,9 +36,9 @@ private val POSTPONED = Regex("""\s+[-–]\s+VERSCHOBEN\b.*$""", RegexOption.IGN
 /**
  * Whether [title] names a touring production rather than its cast, and bills no act: `Magic Gregorian Night`,
  * `Bridgerton Musik bei Kerzenschein`, `Viva Frida – Eine musikalische Hommage`, `The Magic of Hans Zimmer - The Concert`.
- * A title that names its lineup after `mit` still bills it. The words are this agency's, so they stay out of the shared lists.
+ * A title that names its lineup after `mit` still bills it. The words are shared ([hasProductionWord]).
  */
-internal fun namesAProduction(title: String): Boolean = LINEUP.find(title) == null && PRODUCTION.containsMatchIn(title)
+internal fun namesAProduction(title: String): Boolean = LINEUP.find(title) == null && hasProductionWord(title)
 
 /**
  * The acts a page's text lists, one per line: `● MARIANNE ROSENBERG` (event 18060), `🎧 Felix Kröcher` (event 18058),
@@ -60,11 +61,6 @@ internal fun listedActs(description: String?): List<ScrapedArtist> {
 /** The month and day a recurring night's title carries: `Ü50 Party 01/2027 - 29.01.2027`. */
 internal fun withoutDateTail(title: String): String = title.replace(DATE_TAIL, "").replace(MONTH_TAIL, "").trim()
 
-private val PRODUCTION =
-    Regex(
-        """\b(?:Show|Night|Hommage|Tournee|Tribute|Experience|Kerzenschein|Tanzmusik|The Concert|Lieder vom|in Sand gemalt)\b|Weihnacht\b""",
-        RegexOption.IGNORE_CASE
-    )
 private val BULLET_LINE = Regex("""^(?:●|🎧)\s*(\p{L}[^●🎧\d]{1,60})$""")
 private val WITH_LINE = Regex("""^Mit\s+(\p{Lu}.+)$""")
 private val DATE_TAIL = Regex("""\s*[-–]?\s*\b\d{1,2}\.\d{1,2}\.\d{4}\s*$""")
