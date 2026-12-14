@@ -51,6 +51,9 @@ import java.time.MonthDay
  * A first line that is the venue's own name is not part of the title: `PASTICHE<br>NYE` is `NYE`. A jam night
  * bills nobody, because the house band plays it. One title line is one act, `&` included, unless the text names each
  * part on its own: `Mehmet Aslan & Hogir` is two when the text says "Developed alongside Hogir" (event 16827).
+ *
+ * A row is keyed by its page's slug. A row whose link another row shares, or whose page names another night ([ownsPage]), is keyed
+ * by date and title instead. Only the night the page names takes its text, poster and ticket link.
  */
 class PasticheProgrammePageScraper(
     private val clock: Clock = Clock.system(BERLIN)
@@ -62,12 +65,20 @@ class PasticheProgrammePageScraper(
         sourceUrl: String
     ): List<ScrapedEvent> {
         val rows = document.select("div.pages column-set:has(> column-unit[slot=2])").filter { it.titleText() != null }
-        return rows.parseListing(logger, "a Pastiche programme row") { parseRow(it, sourceUrl) }
+        val shared =
+            rows
+                .mapNotNull { row -> row.pageHref()?.let { resolveUrl(sourceUrl, it) } }
+                .groupingBy { it }
+                .eachCount()
+                .filterValues { it > 1 }
+                .keys
+        val programme = Programme(sourceUrl, shared)
+        return rows.parseListing(logger, "a Pastiche programme row") { parseRow(it, programme) }
     }
 
     private fun parseRow(
         row: Element,
-        sourceUrl: String
+        programme: Programme
     ): ScrapedEvent? {
         val title = row.titleText() ?: return null
         val format =
@@ -86,7 +97,7 @@ class PasticheProgrammePageScraper(
             logger.warn { "Pastiche '$title' has no readable date ('${row.schedule()}'), skipping" }
             return null
         }
-        return toEvent(row, title, format, date, sourceUrl)
+        return toEvent(row, title, format, date, programme)
     }
 
     private fun toEvent(
@@ -94,8 +105,9 @@ class PasticheProgrammePageScraper(
         title: String,
         format: String?,
         date: LocalDate,
-        sourceUrl: String
+        programme: Programme
     ): ScrapedEvent {
+        val (sourceUrl, sharedPages) = programme
         val times = TIME_RANGE.find(row.schedule())
         val start = times?.groupValues?.get(1)?.let(::readClock)
         val end =
@@ -104,7 +116,12 @@ class PasticheProgrammePageScraper(
                 ?.get(2)
                 ?.blankToNull()
                 ?.let(::readClock)
-        val pageUrl = row.pageHref()?.let { resolveUrl(sourceUrl, it) }
+        val linked = row.pageHref()?.let { resolveUrl(sourceUrl, it) }
+        val pageUrl = linked?.takeIf { ownsPage(it, date, it in sharedPages) }
+        if (linked != null && pageUrl == null) {
+            logger.warn { "Pastiche '$title' on $date links the page $linked, which is not its own; keying it by date and title" }
+        }
+        val pageKey = pageUrl?.takeUnless { it in sharedPages }?.let(::pageSlug)
         val buttonText =
             row
                 .pageButton()
@@ -125,7 +142,7 @@ class PasticheProgrammePageScraper(
             endDate = end?.let { endOn(date, start, it) },
             endTime = end,
             sourceUrl = pageUrl ?: sourceUrl,
-            sourceId = EventSource.PASTICHE.sourceIdPrefix + (pageUrl?.let(::pageSlug) ?: "$date-${SlugGenerator.slugify(title)}"),
+            sourceId = EventSource.PASTICHE.sourceIdPrefix + (pageKey ?: "$date-${SlugGenerator.slugify(title)}"),
             ticketUrl = pageUrl?.takeIf { buttonText in TICKET_BUTTONS },
             soldOut = buttonText == SOLD_OUT,
             free = buttonText in FREE_BUTTONS,
@@ -331,6 +348,28 @@ internal val TIME_RANGE = Regex("""(\d{1,2}[:.]\d{2})\s*(?:[-–]\s*(\d{1,2}[:.]
 internal fun readClock(text: String): LocalTime? = parseClock(text.replace('.', ':'))
 
 private fun pageSlug(url: String): String = URI(url).path.trim('/')
+
+/**
+ * Whether the page at [url] is the night on [date]. The venue can give two rows one link: in December 2026 the jam night's button
+ * opened Elena Colombi's page (#6526). A page whose slug ends in `-<d>-<m>` is the night on that day, before any counter Cargo
+ * adds (`megiapa-i-live-i-27-10-1`). A page without that tail is the row's own unless another row links it too.
+ */
+private fun ownsPage(
+    url: String,
+    date: LocalDate,
+    shared: Boolean
+): Boolean {
+    val day = SLUG_DAY.find(pageSlug(url))?.groupValues ?: return !shared
+    return day[1].toInt() == date.dayOfMonth && day[2].toInt() == date.monthValue
+}
+
+private val SLUG_DAY = Regex("""-(\d{1,2})-(\d{1,2})(?:-\d+)?$""")
+
+/** A programme page's URL, and the page links more than one of its rows share. */
+private data class Programme(
+    val url: String,
+    val sharedPages: Set<String>
+)
 
 /** The button to the event's own page, in a programme row's third column. */
 private fun Element.pageButton(): Element? = selectFirst("> column-unit[slot=2] a[href]:not([href^=#])")
