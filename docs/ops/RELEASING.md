@@ -176,6 +176,26 @@ tags + commits since v0.3.0
 component out silently, and so does a `HelmRelease`. The render still looks correct, with a plausible tag on every image, while one workload runs a version
 nobody chose. The chart's `tests/invariants_test.yaml` fails the build on the values file. `scripts/cluster-assertions.sh` fails it on a `HelmRelease`.
 
+### Old snapshots are deleted every day
+
+Every merge publishes a snapshot of each of the five artifacts. Nothing else deletes them. On 2026-12-14 the chart had 5,003 tags, and a script that
+read only 50 pages of tags stopped working (#6591).
+
+[`ghcr-prune.yml`](../../.github/workflows/ghcr-prune.yml) runs [`scripts/ghcr-prune.py`](../../scripts/ghcr-prune.py) every day at 22:07 UTC. It keeps
+these versions:
+
+- Every release.
+- The newest 100 snapshots of each package.
+- The version that each cluster resolves, also when it is older.
+- Each version that a kept version refers to.
+
+An image is an index with untagged children: one manifest for each platform, and the SBOM and provenance manifests. The `sha256-<digest>` tag holds the
+signature. The script deletes a snapshot together with its children and its signature tag. It deletes the index last. A deletion cannot be undone, so a
+dispatch only lists what it would delete, unless `dry_run` is false.
+
+The workflow token has 1,000 API calls an hour. The run makes one call every four seconds, and stops after 5,000 calls. The next run continues from the
+oldest snapshot that is left.
+
 ## The two version policies
 
 Each environment's `OCIRepository` decides what it follows. They are deliberately opposite, and the staging one fails **silently** if written wrong.
