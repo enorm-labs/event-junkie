@@ -534,6 +534,9 @@ enum class EventSource {
     /** S Arena Bernau – the town's basketball hall, which BigFeeling also books for concerts, club nights, comedy and ice shows. */
     S_ARENA_BERNAU,
 
+    /** T-Werk – the theatre workshop on the Schiffbauergasse in Potsdam: children's theatre, guest companies and the Winterzirkus. */
+    T_WERK,
+
     /** Bar Tausend Berlin – the cocktail bar behind an unmarked steel door under the S-Bahn arches at Friedrichstraße, with house DJs and live nights. */
     TAUSEND,
 
