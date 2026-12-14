@@ -221,6 +221,7 @@ venue as a tour operator. Each venue that mixes these into its programme has one
 | Apostel-Paulus-Kirche | `isOutOfScope` (`ApostelPaulusKircheWidgetScraper.kt`)                     | A `Gottesdienst` category, or a title that names a service, a `Christmette`, an `Andacht` or a `Segen`: the weekly `Marktmusik mit Segen`                                                |
 | T-Werk                | `isOutOfScope` (`TWerkProgrammScraper.kt`); `withProduction`               | Ecstatic Dance Potsdam, a `Tanzworkshop` everyone dances at; a date the production page places at another house, such as WOW in the Waschhaus Arena                                      |
 | Neue Kammerspiele     | `NeueKammerspieleApiScraper.programmeType`                                 | A film: no stage category (`Theater`, `Konzert`, `Comedy`, `Lesung`, `Vortrag`) and a category beside the admission tags. The open `Karten- und Brettspieleabend`, where the guests play |
+| Klubhaus Ludwigsfelde | `isOutOfScope` (`KlubhausLudwigsfeldeOverviewPageScraper.kt`)              | The `Kino` category: the Klubkino films in the basement cinema                                                                                                                           |
 
 A market in a venue's feed stays out, a Christmas market too. Christmas markets get their own page, entered by hand
 (§3.7). The predicates above do not change for it.
@@ -241,20 +242,21 @@ Not modelled and not imported. Arena Berlin is the clearest case. All five of it
 deGUT, BUCHBERLIN, Einstieg Berlin. That is why it sits in _Blocked_ despite being trivially scrapable, and the blocker
 there was never the markup.
 
-Ten imported venues mix one into their programme. Each drops it on the words its page uses:
+Eleven imported venues mix one into their programme. Each drops it on the words its page uses:
 
-| Venue                 | Predicate                                                | Signal                                                           |
-| --------------------- | -------------------------------------------------------- | ---------------------------------------------------------------- |
-| Uber Eats Music Hall  | `billsTradeFairOrConference` (`TradeFair.kt`)            | A `…messe`, `Konferenz`, `Conference`, `Kongress` or `B2B`       |
-| Theater im Delphi     | `billsTradeFairOrConference`                             | The same words in the title                                      |
-| silent green          | `SilentGreenEventFields.isSilentGreenConference`         | `Konferenz` the only category label, or the same words           |
-| Alte Münze            | `AlteMuenzeApiScraper.isProgramme`                       | The `Tagung` category, or the same words in the title            |
-| ZK/U                  | `billsTradeFairOrConference`                             | The same words in the title or the subtitle                      |
-| Pastiche              | `PasticheProgrammePageScraper.isOutOfScope`              | A `Fair` in the title, the format line or the event page name    |
-| Humboldt Forum        | `typeOf` (`HumboldtForumApiScraper.kt`)                  | The `Konferenz/Symposium` category, which gives no type          |
-| House of Music Berlin | `HouseOfMusicOverviewPageScraper.isConference`           | The same words in the title, or the name `MetalCon`              |
-| Radialsystem          | `TRADE_PROGRAMME` (`RadialsystemOverviewPageScraper.kt`) | The name `Berlinale Talents`, a programme for film professionals |
-| Bürgerhaus Neuenhagen | `billsTradeFairOrConference`                             | The same words in the title (`Hochzeitsmesse`)                   |
+| Venue                 | Predicate                                                     | Signal                                                           |
+| --------------------- | ------------------------------------------------------------- | ---------------------------------------------------------------- |
+| Uber Eats Music Hall  | `billsTradeFairOrConference` (`TradeFair.kt`)                 | A `…messe`, `Konferenz`, `Conference`, `Kongress` or `B2B`       |
+| Theater im Delphi     | `billsTradeFairOrConference`                                  | The same words in the title                                      |
+| silent green          | `SilentGreenEventFields.isSilentGreenConference`              | `Konferenz` the only category label, or the same words           |
+| Alte Münze            | `AlteMuenzeApiScraper.isProgramme`                            | The `Tagung` category, or the same words in the title            |
+| ZK/U                  | `billsTradeFairOrConference`                                  | The same words in the title or the subtitle                      |
+| Pastiche              | `PasticheProgrammePageScraper.isOutOfScope`                   | A `Fair` in the title, the format line or the event page name    |
+| Humboldt Forum        | `typeOf` (`HumboldtForumApiScraper.kt`)                       | The `Konferenz/Symposium` category, which gives no type          |
+| House of Music Berlin | `HouseOfMusicOverviewPageScraper.isConference`                | The same words in the title, or the name `MetalCon`              |
+| Radialsystem          | `TRADE_PROGRAMME` (`RadialsystemOverviewPageScraper.kt`)      | The name `Berlinale Talents`, a programme for film professionals |
+| Bürgerhaus Neuenhagen | `billsTradeFairOrConference`                                  | The same words in the title (`Hochzeitsmesse`)                   |
+| Klubhaus Ludwigsfelde | `isOutOfScope` (`KlubhausLudwigsfeldeOverviewPageScraper.kt`) | The `Buchmesse` category: the WortREICH book fair                |
 
 A bare `Messe` is not a fair: SO36 bills a band of that name.
 
@@ -273,6 +275,7 @@ A house that mixes classical nights into a varied programme drops them by title.
 whose page text bills a `Konzertorchester`, `Sinfonieorchester`, `Staatsorchester`, `Kammerorchester` or a `Philharmonie`.
 The Apostel-Paulus-Kirche drops a night that bills an orchestra, or whose title names a period or a canon composer
 (`Barock`, `Händel`, `Beethoven`). Its Candlelight nights stay in. The Neue Kammerspiele drop the live broadcast of a Berliner Philharmoniker concert in their cinema.
+The Klubhaus Ludwigsfelde files its classical nights under the `Klassik` category, and its importer drops that category.
 
 **RBB Sendesaal is the live example.** Its scraping is solved. The ROC calendar is server-rendered and attributes each
 concert to a venue, so `.ConcertListItem-location` is the only filter needed. It sits in _Blocked_ on **scope, not on
@@ -309,6 +312,7 @@ marks a show for small children, and adults go to these concerts too.
 | Hans Otto Theater                                                                           | `HansOttoTheaterSpielplanScraper.childrensMark`                                       | An age line under ten (`6+ / 9+`), or the `Junges Hans Otto` badge                                                                                                                                            |
 | T-Werk                                                                                      | `TWerkProgrammScraper`                                                                | An age under ten in the title (`(4+)`)                                                                                                                                                                        |
 | Neue Kammerspiele                                                                           | `childrensShowPhrase`, on the title                                                   | `für Kinder`, a `Familien-` show, a `Kinder…` format or an age range in the title                                                                                                                             |
+| Klubhaus Ludwigsfelde                                                                       | `childrensShowPhrase` (`KlubhausLudwigsfeldeOverviewPageScraper`), on the category    | The `Familienshow` and `Familienkonzert` categories                                                                                                                                                           |
 | LabSaal                                                                                     | `childrensShowPhrase`, on the title                                                   | `Theater für Kinder: …`                                                                                                                                                                                       |
 | Humboldt Forum                                                                              | `HumboldtForumApiScraper.childrensAudience`, `childrensPhrase`                        | `Kinder und Familien` as the only target group, a `Kinder (…)` age label, the series `Bilderbuchkino` or `Geschichtentheater` in `partof`, a `Bilderbuch…` title, or `childrensShowPhrase` on title + excerpt |
 | FEZ-Berlin                                                                                  | `FezSpielplanPageScraper`                                                             | Every performance: FEZ plays only for children. The age line is the phrase                                                                                                                                    |

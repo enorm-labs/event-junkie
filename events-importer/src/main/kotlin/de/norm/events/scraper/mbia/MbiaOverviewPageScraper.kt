@@ -18,7 +18,7 @@ import de.norm.events.scraper.labelledClockPattern
 import de.norm.events.scraper.parseListing
 import de.norm.events.scraper.splitSupportActs
 import de.norm.events.scraper.stringOrNull
-import de.norm.events.scraper.wixFitImage
+import de.norm.events.scraper.wixImageUrl
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
@@ -77,7 +77,7 @@ class MbiaOverviewPageScraper {
             eventType = EventType.PARTY.name,
             eventDate = date,
             doorsTime = mbiaDoorsTime(description),
-            imageUrl = record.stringOrNull("image_fld")?.let(::imageUrl),
+            imageUrl = record.stringOrNull("image_fld")?.let(::wixImageUrl),
             sourceUrl = path?.let { "$SITE_URL$it" } ?: baseUrl,
             sourceId = "${EventSource.M_BIA.sourceIdPrefix}$id",
             ticketUrl = ticketUrl(record),
@@ -155,18 +155,6 @@ class MbiaOverviewPageScraper {
             Regex("""tba|tbc|all night long.*|contest winner|.*\bb(?:irth)?-?day bash\b.*|.*\bfloor""", RegexOption.IGNORE_CASE)
     }
 }
-
-/**
- * A Wix media reference (`wix:image://v1/<file>/<title>#…`) as its static URL, resized by [wixFitImage]. A record that
- * holds a plain `https` URL keeps it, resized when it is a bare Wix original.
- */
-internal fun imageUrl(reference: String): String? =
-    when {
-        reference.startsWith("https://") -> reference
-        else -> WIX_IMAGE.find(reference)?.let { "https://static.wixstatic.com/media/${it.groupValues[1]}" }
-    }?.let(::wixFitImage)
-
-private val WIX_IMAGE = Regex("""^wix:image://v1/([^/#]+)""")
 
 /**
  * The DJs a title names behind a marker, for a night whose lineup fields are empty:

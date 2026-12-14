@@ -1,5 +1,6 @@
 package de.norm.events.scraper
 
+import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
 
@@ -30,5 +31,12 @@ class WixMediaTest {
     fun `keeps a Wix URL with a query`() {
         wixFitImage("https://static.wixstatic.com/media/f2ae2b_ab~mv2.png?token=1") shouldBe
             "https://static.wixstatic.com/media/f2ae2b_ab~mv2.png?token=1"
+    }
+
+    @Test
+    fun `reads a Wix media reference as its static URL`() {
+        wixImageUrl("wix:image://v1/f2ae2b_ab~mv2.png/Flyer%201.png#originWidth=1080&originHeight=1350") shouldBe
+            wixFitted("f2ae2b_ab~mv2.png")
+        wixImageUrl("wix:vector://v1/x.svg/y").shouldBeNull()
     }
 }

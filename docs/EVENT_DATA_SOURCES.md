@@ -22,8 +22,8 @@ repairing live in the [issue tracker](https://github.com/enorm-labs/event-junkie
 
 | Status                              | Meaning                                                                              | Count |
 | ----------------------------------- | ------------------------------------------------------------------------------------ | ----: |
-| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   215 |
-| 🔨 [Ready](#-ready-to-implement)    | Website analyzed, listings are scrapable — these are the next importers to build     |    14 |
+| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   216 |
+| 🔨 [Ready](#-ready-to-implement)    | Website analyzed, listings are scrapable — these are the next importers to build     |    13 |
 | ⛔ [Blocked](#-blocked--deferred)   | Website analyzed, but no usable listings (no programme page, JS-only, or too sparse) |   147 |
 | 📣 [Promoters](#-promoters)         | Cross-venue listings; enrich the venues' own events, never add events (ADR-043)      |    13 |
 | ❓ [Unanalyzed](#-not-analyzed-yet) | URL recorded, but the website still needs a first look                               |     5 |
@@ -133,6 +133,7 @@ schema change.
 | Kater                            | https://www.katerclub.de/                                                | Techno Club  | Homepage programme; ___ floor rules mark lineups                                |
 | Kesselhaus                       | https://www.kesselhaus.net/de/calendar                                   | Concert Hall | Angular transfer state; ?part= month windows                                    |
 | KitKatClub                       | https://kitkatclub.org/Community/Eventkalender/api/events.php            | Techno Club  | Calendar JSON API; 26 weeks; rooms in line-up                                   |
+| Klubhaus Ludwigsfelde            | https://www.klubhaus-ludwigsfelde.de/programmuebersicht                  | Other        | Ludwigsfelde; Wix CMS records in the warmup JSON; book fair, Klassik, Kino out  |
 | Klunkerkranich                   | https://klunkerkranich.org/events/                                       | Bar          | WordPress; ISO date in slug; ~10-day horizon                                    |
 | Konrad Tönz Bar                  | http://www.konradtoenzbar.de/                                            | Bar          | Site builder; date line per night; date is the ID                               |
 | KØPI                             | https://koepi137.net/                                                    | Club         | radar group API; bill read from the description                                 |
@@ -256,7 +257,7 @@ schema change.
 | Zosch                            | https://www.zosch-berlin.de/                                             | Bar          | Laravel start page; year from the body id                                       |
 | Zur Klappe                       | https://zurklappe.org/events                                             | Techno Club  | Next.js flight payload; no genre or prices                                      |
 
-215 importer classes cover 215 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
+216 importer classes cover 216 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
 `EventSource` entries, the sources against the rows above. The two numbers are equal by chance. Kantine am Berghain is the
 only source without a class of its own. It shares the Berghain importer, and its rows have their own `sourceId` prefix,
 `kantine_am_berghain:`. Ballhaus Berlin is the opposite case. Its class exists, but it has no source, because its
@@ -292,7 +293,7 @@ test fixtures supply most of the "one field" rows, because a listing page usuall
   that one description holds both languages, with a marker between them.
 - **Evidence** is the page that shows the second language. A _captured page_ is a fixture that the scraper tests read.
 
-73 sources have a second language, 139 have none, and 3 are unknown. Eighteen translate the event text on a second page.
+73 sources have a second language, 140 have none, and 3 are unknown. Eighteen translate the event text on a second page.
 Twelve put both languages in one field.
 
 The importer cuts the description of every source at its marker (`withBilingualDescriptionSplit`). It does this before
@@ -413,6 +414,7 @@ the upsert stores none.
 | Kater                            | No              | —                                                    | —                  |                                                                                                                                    |
 | Kesselhaus                       | Yes             | `/en/` path                                          | Not on the listing | https://www.kesselhaus.net/en/calendar                                                                                             |
 | KitKatClub                       | No              | —                                                    | —                  |                                                                                                                                    |
+| Klubhaus Ludwigsfelde            | No              | —                                                    | —                  |                                                                                                                                    |
 | Klunkerkranich                   | Yes             | One field: German, `[EN]`, English                   | One field          | https://klunkerkranich.org/events/2026-10-09-trauma-mia-presents-bass-island-w-clavd-frau-kaufmann-confred-trauma-mia-resi-regelt/ |
 | Konrad Tönz Bar                  | No              | —                                                    | —                  |                                                                                                                                    |
 | KØPI                             | No              | —                                                    | —                  |                                                                                                                                    |
@@ -561,7 +563,6 @@ least as heavily as an RA count when the next batch is prioritised.
 | Mein Freund Harvey          | https://www.meinfreundharvey.com/programm/                              | Bar          | Low      | Static page since the Jimdo site went; undated weekly nights (stand-up Wed, Fri, Sat; jazz piano Thu), occurrences derived as Havanna |
 | Villa Kuriosum              | https://www.villakuriosum.net/veranstaltungen/                          | Other        | Low      | TEC REST API; 37 events in 2026, mostly workshops                                                                                     |
 | Backsteinboot               | https://backsteinboot.org/program-(landing-page)-1                      | Club         | Low      | Cargo; month in HTML; mostly workshops and talks                                                                                      |
-| Klubhaus Ludwigsfelde       | https://www.klubhaus-ludwigsfelde.de/programmuebersicht                 | Other        | Medium   | Ludwigsfelde; Wix list in the static HTML; wrestling, Klassik out                                                                     |
 | Kulturgießerei              | https://kulturgiesserei.de/veranstaltungen                              | Other        | Medium   | Schöneiche; PHP list with category; drop Treffen and Aktion                                                                           |
 | Stadthalle Falkensee        | https://stadthalle-falkensee.de/veranstaltungen/                        | Concert Hall | Medium   | Falkensee; TYPO3 page; touring shows; `Verschoben auf` rows                                                                           |
 | Kulturhaus Babelsberg       | https://kulturhausbabelsberg.de/de/veranstaltungen/                     | Other        | Low      | Potsdam; Contao, 2 pages; jazz series, improv, puppet shows                                                                           |
