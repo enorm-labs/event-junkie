@@ -159,8 +159,8 @@ is the map and the traps.
   `scripts/upstream-vendored-skills.sh` compares, exit 2 alone fails the job, the title carries the pinned commit. **No pull request**: the update is a
   re-copy plus the gates, and a Renovate SHA bump would move `VENDORED.md` without the files.
 
-**Agent workloads** (#387) — six workflows, each driving one of this repository's skills through `claude-code-action`, each opening a PR or a report and
-never pushing to `main`. Decisions shared by all six:
+**Agent workloads** (#387) — seven workflows, each driving a skill through `claude-code-action`, each opening a PR or a report and
+never pushing to `main`. Decisions shared by all seven:
 
 - **`--unattended` is a clause in each skill**, not a hint: the "ask first" tier has nobody to ask, so unattended dismisses, files and rewrites nothing it
   is not sure of. **`--allowedTools` is load-bearing** — no skill declares `allowed-tools`, so without it the agent has no shell and reads the tree and does
@@ -173,7 +173,7 @@ never pushing to `main`. Decisions shared by all six:
 - **A schedule cannot pass inputs**: on a cron `inputs.x` is empty, so every input reads `inputs.x || '<default>'` and the dry-run flag is additionally gated
   on `github.event_name == 'workflow_dispatch'` — "scheduled runs are live" is written down, not inherited. Scheduled workflows run from the default branch
   only, GitHub disables the schedule after 60 days without activity, and the run is attributed to whoever last edited the `cron` line, which must be a human.
-  Five run nightly, staggered (security 04:23, refactor 04:41, plausibility 05:17, comments 06:14, docs 06:35 UTC), OWASP Monday 06:31; `concurrency` stops
+  Five run nightly, staggered (security 04:23, refactor 04:41, plausibility 05:17, comments 06:14, docs 06:35 UTC), OWASP Monday 06:31, the prompt audit on the 3rd at 06:52; `concurrency` stops
   a dispatch racing its cron.
 - **None can be tested from a branch** — upstream: the App token is issued only when the workflow file is byte-identical to `main`'s, and the step then ends
   `outcome=success` having run nothing. `Fail if the report is a stub` (under 400 bytes or five lines) is the guard, and a run with no report fails the job.
@@ -184,14 +184,15 @@ never pushing to `main`. Decisions shared by all six:
 - **The Claude App holds `workflows: write` repository-wide** (#996), granted for a pin sweep Renovate now does (#1071); nothing needs it, and review of any
   agent PR touching `.github/workflows/` is the actual control.
 
-The six: `agent-security.yml` (`/security-triage`; nightly and on a red publish via `workflow_run`, walking the prompt's § A blocked publish with
+The seven: `agent-security.yml` (`/security-triage`; nightly and on a red publish via `workflow_run`, walking the prompt's § A blocked publish with
 `--failed-publish`; code scanning only), `agent-refactor.yml` (`/refactor`; fenced away from `SlugGenerator`, `GenreNormalizer`, `ArtistNameMapping` and its siblings,
 `MoneyExtensions`, where a change passes every test and still changes the rows — reported, never applied), `agent-comments.yml` (`/compact-comments`; DELETE,
 RENAME, EXTRACT only, RELOCATE and KEEP reported, venue KDoc off-limits, `--all` not `--worst N` because density ranking selects the files that are dense on
 purpose, twelve files per PR; the workflow sets the default model), `agent-docs.yml` (`/update-docs`; corrects facts, rewrites no
 argument, `docs/adr/` off-limits — a stale ADR gets a Status line, not a rewrite; installs the pinned oxfmt), `agent-plausibility.yml` (`/plausibility-check`;
-no `dry_run` because every run is one, no `issues: write` on the agent's job, ADR-007's politeness rules on a runner) and `agent-owasp.yml` (`/owasp-top-10`,
-#1422; weekly, diff-first). The last two mail their report by commenting on one issue per month through `.github/actions/report-to-issue`, from a separate
+no `dry_run` because every run is one, no `issues: write` on the agent's job, ADR-007's politeness rules on a runner), `agent-owasp.yml` (`/owasp-top-10`,
+#1422; weekly, diff-first) and `agent-prompt-audit.yml` (#6586; Claude Code's bundled `/doctor prompt-audit`, not a repository skill, so an action bump
+can change it; monthly, High and Medium hunks only, as one draft PR whose body carries the unapplied Decisions). `agent-plausibility.yml` and `agent-owasp.yml` mail their report by commenting on one issue per month through `.github/actions/report-to-issue`, from a separate
 `notify` job that alone holds `issues: write` (#1499); nothing becomes an issue until a person files it.
 
 ## Rules every workflow follows
