@@ -1,6 +1,6 @@
 ---
 name: update-dependencies
-description: "Bump backend and frontend dependencies safely"
+description: "Bump backend and frontend dependencies safely: the routine sweep of Gradle, npm and toolchain pins that Dependabot and Renovate leave to judgement, with one report and evidence per count. Use when asked to update dependencies; CVE-driven bumps go to /security-triage."
 ---
 
 # Update Dependencies

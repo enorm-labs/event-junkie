@@ -1,6 +1,6 @@
 ---
 name: open-pr
-description: "Branch, commit (Conventional Commits), push, open a PR"
+description: "Branch, commit (Conventional Commits), push and open a pull request for the current work in one pass, with the PR body this repository expects. Use only when the user types /open-pr; it is their permission to commit and push."
 disable-model-invocation: true
 ---
 

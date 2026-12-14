@@ -1,6 +1,6 @@
 ---
 name: improve-test-coverage
-description: "Find and fill coverage gaps"
+description: "Find and fill coverage gaps: read the Kover and Vitest reports, rank the under-tested code that matters, and write tests in the module's existing style. Use when asked to raise coverage or test an untested class or composable."
 ---
 
 # Improve Test Coverage
