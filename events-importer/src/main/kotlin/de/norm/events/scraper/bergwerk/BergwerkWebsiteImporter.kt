@@ -15,8 +15,10 @@ import java.time.YearMonth
 
 /**
  * Importer for the Bergwerk-Club in Potsdam, a Jimdo site behind Cloudflare. Cloudflare refuses curl, and serves this
- * client. `/veranstaltungen/` shows the current month and links one page per month (`/januar-2027/`), past months
- * included, so only the current month and later are read ([BergwerkMonthPageScraper]). A night has no page of its own.
+ * client from a home connection, but refuses it from the clusters' Hetzner addresses. So the source is seeded switched
+ * off, and the venue's events come as Instagram drafts (ADR-048, #6512). `/veranstaltungen/` shows the current month
+ * and links one page per month (`/januar-2027/`), past months included, so only the current month and later are read
+ * ([BergwerkMonthPageScraper]). A night has no page of its own.
  */
 @Component
 class BergwerkWebsiteImporter(
