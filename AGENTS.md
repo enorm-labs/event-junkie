@@ -401,7 +401,7 @@ ADR-032 is the one to know unprompted — no file carries the version, it is com
 | CI: DAST, ZAP and Nuclei                | `.github/workflows/dast.yml` — active nightly on an ephemeral k3d, passive and Nuclei weekly on the site; `.zap/`, `.nuclei/`             |
 | CI: Lighthouse against production       | `.github/workflows/lighthouse.yml` — eight cells after a production deploy and weekly; no trend store (#1698, ADR-033)                    |
 | CI: workflow lint + security audit      | `.github/workflows/validate-workflows.yml`; suppressions in `zizmor.yml`                                                                  |
-| Agentic workflows                       | `.github/workflows/agent-*.yml` — security opens a PR and dismisses nothing; comments caps twelve files per PR; docs never touches an ADR |
+| Agentic workflows                       | `.github/workflows/agent-*.yml` — security dismisses nothing; comments cap twelve files a PR; docs skip the ADRs; prompt audit: draft PRs |
 | Release notes categories                | `.github/release.yml`                                                                                                                     |
 | Dependabot · Renovate · the boundary    | `.github/dependabot.yml`, `.github/renovate.json5`, ADR-024 — which mechanism owns what; read before adding a fourth                      |
 | Releasing & deploying, end to end       | `docs/ops/RELEASING.md` — the diagram; ADR-016 has the reasoning                                                                          |
