@@ -122,11 +122,11 @@ Empty output means the bump is complete. Any output is what the string edit coul
 - **The two node pins are watched, and still nothing proposes them.** `k3s_version` and `walg_version` in `infra/modules/environment/variables.tf` are read
   weekly by `scripts/upstream-node-pins.sh`, and `node-pin-reminder.yml` turns a gap into an assigned issue. Detection and proposal come apart here on purpose.
   See below.
-- **One deliberate gap remains.** imgproxy stays unwatched because it pins a bare digest with no tag. Its version rests on a hand-made judgement about CRITICAL
-  findings that an updater cannot reproduce. Measured rather than inferred: a local Renovate extract over this repository lists six `helm-values`
-  dependencies, and imgproxy is not one of them.
-- **A digest belongs inside the tag, for anything a watcher maintains** (#1751). The four digest-pinned images — `postgres-exporter`,
-  `signal-cli-rest-api`, and the two `helm test` hook images — write `name:tag@sha256:…` as one string. Renovate parses the digest out of that string and
+- **Renovate proposes the imgproxy bump, and a person still decides it** (#6582). The sidecar pins `tag@sha256:…`, so a local Renovate lookup lists seven
+  `helm-values` dependencies, and imgproxy is one of them. Its version rests on a judgement about findings that an updater cannot make. Scan the candidate
+  tag before you merge its pull request, as the comment in `values.yaml` says.
+- **A digest belongs inside the tag, for anything a watcher maintains** (#1751). The five digest-pinned images — `postgres-exporter`,
+  `signal-cli-rest-api`, the imgproxy sidecar, and the two `helm test` hook images — write `name:tag@sha256:…` as one string. Renovate parses the digest out of that string and
   replaces the whole of it, so a bump moves both. A separate `digest` key beside the tag is invisible to both managers here. A bump would
   then move the tag and leave the digest. The pod would run the old image while the file said otherwise. The application images are the exception and keep a separate `digest`
   key, because `release.yml` stamps those and no watcher touches them.

@@ -137,12 +137,12 @@ tests:
       # tag, which breaks if a published values file pins `image.tag`. The prerelease tail is not padding:
       # a snapshot build stamps `0.1.1-snapshot.<utc-timestamp>.g<sha>` (#455), so a pattern anchored at
       # the patch digit passes every pull request and fails only in the release job. `injector` (#287)
-      # follows the first rule. **The imgproxy sidecar is the one image this chart does not build**: it
-      # carries a digest and never a tag (ADR-017, ADR-020), so `images.imgproxy.enabled` is set explicitly
+      # follows the first rule. **The imgproxy sidecar is the one image this chart does not build**: its
+      # tag always carries a digest (ADR-017, ADR-020, #6582), so `images.imgproxy.enabled` is set explicitly
       # below — staging turned it on and this assertion had never seen a second container.
       - matchRegex:
           path: "$..image"
-          pattern: '^(ghcr\.io/enorm-labs/event-junkie/(bff|importer|frontend|injector):[0-9]+\.[0-9]+\.[0-9]+([-+][0-9A-Za-z.-]+)?(@sha256:[0-9a-f]{64})?|ghcr\.io/imgproxy/imgproxy@sha256:[0-9a-f]{64})$'
+          pattern: '^(ghcr\.io/enorm-labs/event-junkie/(bff|importer|frontend|injector):[0-9]+\.[0-9]+\.[0-9]+([-+][0-9A-Za-z.-]+)?(@sha256:[0-9a-f]{64})?|ghcr\.io/imgproxy/imgproxy:v[0-9.]+@sha256:[0-9a-f]{64})$'
 
   - it: a stamped digest rides behind the tag on all four of our images, and the tag stays
     set:
@@ -206,7 +206,7 @@ tests:
     asserts:
       - matchRegex:
           path: "$..image"
-          pattern: '^(ghcr\.io/enorm-labs/event-junkie/(bff|importer|frontend|injector):[0-9]+\.[0-9]+\.[0-9]+([-+][0-9A-Za-z.-]+)?(@sha256:[0-9a-f]{64})?|ghcr\.io/imgproxy/imgproxy@sha256:[0-9a-f]{64})$'
+          pattern: '^(ghcr\.io/enorm-labs/event-junkie/(bff|importer|frontend|injector):[0-9]+\.[0-9]+\.[0-9]+([-+][0-9A-Za-z.-]+)?(@sha256:[0-9a-f]{64})?|ghcr\.io/imgproxy/imgproxy:v[0-9.]+@sha256:[0-9a-f]{64})$'
 
   - it: control — the ConfigMap data path above reaches the shared ConfigMap
     set:
