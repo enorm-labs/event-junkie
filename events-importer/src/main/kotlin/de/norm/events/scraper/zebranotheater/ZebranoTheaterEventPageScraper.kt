@@ -12,9 +12,9 @@ import org.jsoup.nodes.Element
 import org.jsoup.nodes.TextNode
 
 /**
- * Parser for a Zebrano-Theater `programm/<yyyyMMdd>.shtml` page: the prose in `#spal2` as the
+ * Parser for a Zebrano-Theater `programm/<yyyyMMdd>.shtml` or `kinderprogramm/<slug>.shtml` page: the prose in `#spal2` as the
  * description and the `#bild` photo. The headings repeat the listing's billing, the `.tickets` box its
- * price, the `Mehr über … erfahren Sie hier.` lines link the performers' own sites, and `#back` the listing.
+ * price, the `Mehr über … erfahren Sie hier.` (`… findest Du hier.`) lines link the performers' own sites, and `#back` the listing.
  *
  * The text keeps its bold and italic (#6023): the venue bolds each performer where a bio opens (`**Lukas Meister** ist Liedermacher`).
  * A reading stage's page lists its cast under a `Mit:` line, one `Name: role` per line (#6312); the names join the listing's acts.
@@ -104,7 +104,7 @@ class ZebranoTheaterEventPageScraper {
         const val BACK_LINK = "back"
         val SKIPPED_TAGS = setOf("h2", "h3", "script", "style")
         val PARAGRAPH_BREAK = Regex("""\n\s*\n""")
-        val MORE_ABOUT = Regex("""^Mehr über .+ erfahren Sie""")
+        val MORE_ABOUT = Regex("""^Mehr über .+ (?:erfahren Sie|findest Du)""")
         val CAST_HEADER = Regex("""^Mit:$""")
 
         /** `Teo Vadersen: böser Onkel Scrooge`: a name of at most five words before the colon. */

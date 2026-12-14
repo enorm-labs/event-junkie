@@ -6,6 +6,7 @@ import de.norm.events.scraper.ImportResult
 import de.norm.events.scraper.fixtureDocument
 import de.norm.events.scraper.isForChildren
 import de.norm.events.scraper.stubFetcher
+import io.kotest.inspectors.forAll
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
@@ -24,6 +25,10 @@ class ZebranoTheaterWebsiteImporterTest {
     private val listingUrl = "https://www.zebrano-theater.de/programm.html"
     private val childrensUrl = "https://www.zebrano-theater.de/kinderprogramm.html"
 
+    private companion object {
+        const val SILFLAY_PAGE = "zebranotheater/zebranotheater-silflay-der_tanz_des_pinguins.html"
+    }
+
     private fun stubListing() {
         coEvery { htmlFetcher.fetch(listingUrl, any(), any(), any()) } returns
             FetchResult.Success(
@@ -34,11 +39,12 @@ class ZebranoTheaterWebsiteImporterTest {
     }
 
     @Test
-    fun `reads the page of each evening that links one, then the children's programme, and propagates conditional headers`() =
+    fun `reads the page of each evening that links one, then the children's programme and each play's page, and propagates conditional headers`() =
         runTest {
             stubListing()
             coEvery { htmlFetcher.fetchDocument(any()) } answers { fixtureDocument("zebranotheater/zebranotheater-20261125.html", firstArg<String>()) }
             stubFetcher(childrensUrl to "zebranotheater/zebranotheater-kinderprogramm.html", fetcher = htmlFetcher)
+            coEvery { htmlFetcher.fetchDocument(match { "/kinderprogramm/" in it }) } answers { fixtureDocument(SILFLAY_PAGE, firstArg<String>()) }
 
             val result = importer.importEvents(listingUrl)
 
@@ -52,7 +58,11 @@ class ZebranoTheaterWebsiteImporterTest {
             val announced = result.events.single { it.sourceUrl == listingUrl && it.title.startsWith("Johannes Kirchberg") }
             announced.description.shouldBeNull()
             announced.detailUnavailable shouldBe false
-            coVerify(exactly = 34) { htmlFetcher.fetchDocument(any()) }
+            result.events.filter { it.isForChildren }.forAll {
+                it.imageUrl shouldBe "https://www.zebrano-theater.de/kinderprogramm/silflay-der_tanz_des_pinguins.jpg"
+            }
+            coVerify(exactly = 38) { htmlFetcher.fetchDocument(any()) }
+            coVerify(exactly = 4) { htmlFetcher.fetchDocument(match { "/kinderprogramm/" in it }) }
             coVerify(exactly = 0) { htmlFetcher.fetchDocument(listingUrl) }
         }
 
