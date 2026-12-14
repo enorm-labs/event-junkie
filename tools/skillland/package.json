@@ -1,0 +1,12 @@
+{
+  "name": "event-junkie-skillland",
+  "private": true,
+  "description": "The pinned Skillland validator that .github/workflows/validate-docs.yml runs against .agents/skills. Its own package, so the site's dependencies do not gain a skill linter.",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=26.0.0"
+  },
+  "dependencies": {
+    "@skillland/validator": "0.11.2"
+  }
+}

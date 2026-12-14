@@ -43,6 +43,7 @@ on:
       - 'scripts/dashboard-parity.sh'
       - 'events-frontend/scripts/ops-page-css.mjs'
       - 'events-frontend/package-lock.json'
+      - 'tools/skillland/package-lock.json'
       - '.github/workflows/validate-docs.yml'
   pull_request:
     # `paths:` is present because this check is **not** required. **If it is ever made required, delete
@@ -82,6 +83,7 @@ on:
       - 'scripts/dashboard-parity.sh'
       - 'events-frontend/scripts/ops-page-css.mjs'
       - 'events-frontend/package-lock.json'
+      - 'tools/skillland/package-lock.json'
       - '.github/workflows/validate-docs.yml'
   workflow_dispatch:
 
@@ -172,6 +174,33 @@ jobs:
             echo
             echo "See .github/instructions/documentation.instructions.md and #733."
           } >> "$GITHUB_STEP_SUMMARY"
+
+  # The Skillland validator (tools/skillland) against every SKILL.md. It fails only on an error: a skill an
+  # agent cannot load. Its warnings stay in the log, because it has no switch for the ones that do not fit
+  # this repository — a link to a sibling skill, or a Claude Code field such as `disable-model-invocation`.
+  skills:
+    name: Check agent skills
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26' # should match the version specified in .nvmrc
+          cache: 'npm'
+          cache-dependency-path: tools/skillland/package-lock.json
+
+      - name: Install the pinned validator
+        working-directory: tools/skillland
+        run: npm ci
+
+      - name: Check every skill
+        run: tools/skillland/node_modules/.bin/skillland check .agents/skills
 
   format:
     name: Check Markdown formatting
