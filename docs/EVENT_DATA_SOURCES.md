@@ -22,8 +22,8 @@ repairing live in the [issue tracker](https://github.com/enorm-labs/event-junkie
 
 | Status                              | Meaning                                                                              | Count |
 | ----------------------------------- | ------------------------------------------------------------------------------------ | ----: |
-| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   214 |
-| 🔨 [Ready](#-ready-to-implement)    | Website analyzed, listings are scrapable — these are the next importers to build     |    15 |
+| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   215 |
+| 🔨 [Ready](#-ready-to-implement)    | Website analyzed, listings are scrapable — these are the next importers to build     |    14 |
 | ⛔ [Blocked](#-blocked--deferred)   | Website analyzed, but no usable listings (no programme page, JS-only, or too sparse) |   147 |
 | 📣 [Promoters](#-promoters)         | Cross-venue listings; enrich the venues' own events, never add events (ADR-043)      |    13 |
 | ❓ [Unanalyzed](#-not-analyzed-yet) | URL recorded, but the website still needs a first look                               |     5 |
@@ -167,6 +167,7 @@ schema change.
 | Monster Ronson's Ichiban Karaoke | https://www.karaokemonster.de/                                           | Bar          | Webflow; paged listing; banded prices; closure cards                            |
 | Morphine Raum                    | http://www.morphinerecords.com/events                                    | Club         | Hand-coded Kirby; ARCHIVE row skipped; price ranges                             |
 | MS Hoppetosse                    | https://hoppetosse.berlin/                                               | Techno Club  | Shares the CdV listing; winter location only                                    |
+| Neue Kammerspiele                | https://neuekammerspiele.de/                                             | Theater      | TEC REST API; films out by genre category; game nights and broadcasts out       |
 | Neue Zukunft                     | https://neue-zukunft.org/                                                | Club         | Elfsight Event Calendar widget API                                              |
 | OHM                              | https://ohmberlin.com/                                                   | Techno Club  | Year-less dd/MM; only 1–3 nights listed at a time                               |
 | Olympiastadion Berlin            | https://olympiastadion.berlin/termine-und-tickets/                       | Arena        | WordPress; list + detail; sport dropped on the event page                       |
@@ -255,7 +256,7 @@ schema change.
 | Zosch                            | https://www.zosch-berlin.de/                                             | Bar          | Laravel start page; year from the body id                                       |
 | Zur Klappe                       | https://zurklappe.org/events                                             | Techno Club  | Next.js flight payload; no genre or prices                                      |
 
-214 importer classes cover 214 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
+215 importer classes cover 215 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
 `EventSource` entries, the sources against the rows above. The two numbers are equal by chance. Kantine am Berghain is the
 only source without a class of its own. It shares the Berghain importer, and its rows have their own `sourceId` prefix,
 `kantine_am_berghain:`. Ballhaus Berlin is the opposite case. Its class exists, but it has no source, because its
@@ -291,7 +292,7 @@ test fixtures supply most of the "one field" rows, because a listing page usuall
   that one description holds both languages, with a marker between them.
 - **Evidence** is the page that shows the second language. A _captured page_ is a fixture that the scraper tests read.
 
-73 sources have a second language, 138 have none, and 3 are unknown. Eighteen translate the event text on a second page.
+73 sources have a second language, 139 have none, and 3 are unknown. Eighteen translate the event text on a second page.
 Twelve put both languages in one field.
 
 The importer cuts the description of every source at its marker (`withBilingualDescriptionSplit`). It does this before
@@ -446,6 +447,7 @@ the upsert stores none.
 | Monster Ronson's Ichiban Karaoke | No              | —                                                    | —                  |                                                                                                                                    |
 | Morphine Raum                    | No              | —                                                    | —                  |                                                                                                                                    |
 | MS Hoppetosse                    | No              | —                                                    | —                  |                                                                                                                                    |
+| Neue Kammerspiele                | No              | —                                                    | —                  |                                                                                                                                    |
 | Neue Zukunft                     | No              | —                                                    | —                  |                                                                                                                                    |
 | OHM                              | No              | —                                                    | —                  |                                                                                                                                    |
 | Olympiastadion Berlin            | Yes             | `/en/` path, `hreflang`                              | Translated         | https://olympiastadion.berlin/en/dates-and-tickets/                                                                                |
@@ -559,7 +561,6 @@ least as heavily as an RA count when the next batch is prioritised.
 | Mein Freund Harvey          | https://www.meinfreundharvey.com/programm/                              | Bar          | Low      | Static page since the Jimdo site went; undated weekly nights (stand-up Wed, Fri, Sat; jazz piano Thu), occurrences derived as Havanna |
 | Villa Kuriosum              | https://www.villakuriosum.net/veranstaltungen/                          | Other        | Low      | TEC REST API; 37 events in 2026, mostly workshops                                                                                     |
 | Backsteinboot               | https://backsteinboot.org/program-(landing-page)-1                      | Club         | Low      | Cargo; month in HTML; mostly workshops and talks                                                                                      |
-| Neue Kammerspiele           | https://neuekammerspiele.de/                                            | Theater      | Medium   | Kleinmachnow; TEC REST API; films and karaoke out by category                                                                         |
 | Klubhaus Ludwigsfelde       | https://www.klubhaus-ludwigsfelde.de/programmuebersicht                 | Other        | Medium   | Ludwigsfelde; Wix list in the static HTML; wrestling, Klassik out                                                                     |
 | Kulturgießerei              | https://kulturgiesserei.de/veranstaltungen                              | Other        | Medium   | Schöneiche; PHP list with category; drop Treffen and Aktion                                                                           |
 | Stadthalle Falkensee        | https://stadthalle-falkensee.de/veranstaltungen/                        | Concert Hall | Medium   | Falkensee; TYPO3 page; touring shows; `Verschoben auf` rows                                                                           |
