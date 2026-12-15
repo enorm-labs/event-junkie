@@ -248,7 +248,7 @@ The limit stops a probe scanner in one burst of 250 to 300 rejections inside one
 rule: a 15-minute total of the same counter mailed for six of them in seven days, and this form stayed at 0 over the same eight days (#6252). A shared
 address of real visitors mails about 15 to 20 minutes after its storm starts. A scanner that keeps coming back for 15 minutes mails too.
 
-No log holds a client's address. Traefik logs nothing, and nginx writes `ej_no_ip` ([LEGAL.md](../../docs/LEGAL.md) §7). The user agent is what is left, in the frontend's access lines.
+No log holds a client's address. Traefik logs 4xx without one, and nginx writes `ej_no_ip` ([LEGAL.md](../../docs/LEGAL.md) §7). The user agent is what is left, in the frontend's access lines.
 The storm started up to 20 minutes before the mail. Put those minutes into the `regexp_like`, in nginx's format; a prefix such as `13:0` matches ten of them at once:
 
 ```sh
@@ -263,12 +263,32 @@ scripts/o2-query.sh production sql "SELECT regexp_replace(body, '^[^\"]*\"([A-Z]
   WHERE k8s_app_component = 'frontend' AND regexp_like(body, '^\[04/Nov/2026:13:03') GROUP BY req ORDER BY n DESC LIMIT 25" --hours 6
 ```
 
-**These lines hold only the requests the limit let through.** A 429 ends at Traefik, so the rejected requests are not in them. The sender can also write any name it likes.
+**These lines hold only the requests the limit let through.** A 429 ends at Traefik, so the rejected requests are in Traefik's own lines, not in these.
+The query in [`ej-4xx-flood`](#ej-4xx-flood-whose-requests-traefik-answered) reads them. The sender can also write any name it likes.
 
 - **One scanner's name over many 403s and 404s** is the limit working. On 2026-11-04 that query returned 638 lines for `TLM-Audit-Scanner/2.0`, in eight seconds. Change nothing.
 - **Browser agents over probe paths** — `/.env`, `/wp-config`, `/aws-credentials` — are a scanner that rotates its agent, and the limit working too. On 2026-12-05
   one rotated Chrome, Firefox and Safari agents over about 500 probes in four seconds. **The paths decide, not the agents.** Change nothing.
 - **Browser agents across ordinary pages** suggest a shared address, such as a carrier NAT. Only then is `ingress.rateLimit` worth weighing.
+
+## `ej-4xx-flood`: whose requests Traefik answered
+
+**Most of a flood never reaches an app.** On 2026-12-15 Traefik answered about 12,400 404s in one hour, and the frontend logged about 150 of them (#6640).
+A request whose host matches no Ingress ends at Traefik. So read Traefik's own lines first. Traefik writes one JSON line for each 4xx, with no address
+([LEGAL.md](../../docs/LEGAL.md) §7.5.1). The hosts and status codes of the last hour:
+
+```sh
+scripts/o2-query.sh production sql "SELECT regexp_replace(body, '^.*\"RequestHost\":\"([^\"]*)\".*\$', '\$1') AS host, \
+  regexp_replace(body, '^.*\"DownstreamStatus\":([0-9]+).*\$', '\$1') AS status, COUNT(*) AS n FROM default \
+  WHERE k8s_container_name = 'traefik' AND str_match(body, '\"DownstreamStatus\"') GROUP BY host, status ORDER BY n DESC LIMIT 10" --hours 1
+```
+
+Replace `RequestHost` with `RequestPath` or `request_User-Agent` for the paths or the agents. Then decide by the host:
+
+- **A host that is not ours**, many requests to one name: another domain's DNS points at our address. Nothing here is wrong. Tell that domain's owner if
+  the name says who it is, or accept the 404s.
+- **Our own host or the bare address**, many probe paths: a scanner. Check that no probe path got a 200 in the frontend's lines, then change nothing.
+- **Our own host, ordinary pages**: a link or a client that asks for pages that do not exist. Find the referrer in the frontend's lines.
 
 ## The account rules, and what to do when one fires
 

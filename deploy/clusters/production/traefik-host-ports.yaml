@@ -33,3 +33,23 @@ spec:
     # `terminationGracePeriodSeconds` (60).
     updateStrategy:
       type: Recreate
+    # Logs only the 4xx that Traefik answers, so `ej-4xx-flood` can name the host, path and agent (#6640).
+    # No address field and no header but the agent: #4457 rejected addresses. A query can carry a search term.
+    accessLog:
+      enabled: true
+      format: json
+      filters:
+        statusCodes: "400-499"
+      fields:
+        defaultMode: keep
+        names:
+          ClientAddr: drop
+          ClientHost: drop
+          ClientPort: drop
+          ClientUsername: drop
+        headers:
+          defaultMode: drop
+          names:
+            User-Agent: keep
+        queryParameters:
+          defaultMode: drop
