@@ -11,6 +11,15 @@ paths:
 The decisions the three backend modules are built on, each with the failure mode that is why it is written down. What the code already says — file layouts,
 which helper lives where — is not repeated; `grep` answers that.
 
+## The short version
+
+- **No blocking API in a request path**: WebFlux, R2DBC and coroutines throughout.
+- **Migrations live in `events-importer` only**, one new file per change; a closed `V` file is never edited.
+- **A change to the BFF's public API regenerates the frontend's types in the same PR.**
+- **Money is scale 2, and slugs are made on the server**, never taken from a request.
+
+## The decisions
+
 - **Reactive stack throughout**: WebFlux + R2DBC + coroutines. No blocking API (`spring-web`, JDBC) in a request path; repositories extend
   `CoroutineCrudRepository`. ADR-001.
 - **R2DBC query derivation is limited**: `findBy*`, `countBy*`, `existsBy*`, `deleteBy*` derive; **`updateBy*` does not** — `@Modifying` + `@Query`. Raw
