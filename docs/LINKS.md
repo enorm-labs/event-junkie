@@ -25,7 +25,7 @@ point, such as INWX or the Hetzner status page. The obvious console URL is fille
 | <https://github.com/enorm-labs/event-junkie/issues>                                         | The backlog                                                                                   |
 | <https://github.com/enorm-labs/event-junkie/milestones>                                     | `1.0.0 — Out of beta`, `Phase 3 — Accounts & personalization`, `Phase 4 — Social & ecosystem` |
 | <https://github.com/enorm-labs/event-junkie/discussions>                                    | Questions and product ideas                                                                   |
-| <https://github.com/enorm-labs/event-junkie/actions>                                        | CI — 45 workflows                                                                             |
+| <https://github.com/enorm-labs/event-junkie/actions>                                        | CI — 49 workflows                                                                             |
 | <https://github.com/enorm-labs/event-junkie/security>                                       | The Security tab, worked by `/security-triage`                                                |
 | <https://github.com/enorm-labs/event-junkie/security/dependabot>                            | Dependabot alerts                                                                             |
 | <https://github.com/enorm-labs/event-junkie/issues?q=is:issue+is:open+Dependency+Dashboard> | Renovate's Dependency Dashboard — where an update nobody acted on is visible                  |
