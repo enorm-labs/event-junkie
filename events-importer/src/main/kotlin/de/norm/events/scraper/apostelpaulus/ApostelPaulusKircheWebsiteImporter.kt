@@ -55,5 +55,10 @@ val APOSTEL_PAULUS_KIRCHE_LIMITATIONS =
         AcceptedLimitation(LimitedAspect.PRICE_BOX_OFFICE, "the site prints one price, usually the lowest presale tier", verified = "2026-12-14"),
         AcceptedLimitation(LimitedAspect.SOLD_OUT, "the site states no ticket status", verified = "2026-12-14"),
         AcceptedLimitation(LimitedAspect.ARTISTS, "a Candlelight programme names no ensemble", verified = "2026-12-14"),
-        AcceptedLimitation(LimitedAspect.GENRE, "the categories are the church's channels, so only a title word names a style", verified = "2026-12-14")
+        AcceptedLimitation(LimitedAspect.GENRE, "the categories are the church's channels, so only a title word names a style", verified = "2026-12-14"),
+        AcceptedLimitation(
+            LimitedAspect.PROMOTERS,
+            "a page credits a promoter only on a Veranstalter line, which most lack",
+            verified = "2026-12-15"
+        )
     )
