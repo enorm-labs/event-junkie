@@ -138,6 +138,22 @@ class UrbanSpreeFieldMappingTest {
         urbanSpreeActName("Friberty") shouldBe "Friberty"
     }
 
+    @Test
+    fun `urbanSpreeActName cuts a release occasion after a dash (#6626)`() {
+        urbanSpreeActName("PRIMATERRA - Album Release Celebration") shouldBe "PRIMATERRA"
+        urbanSpreeActName("Band X – Record Release Party") shouldBe "Band X"
+        urbanSpreeActName("BAND X - EP-Release") shouldBe "BAND X"
+        urbanSpreeActName("BAND X - Release Party") shouldBe "BAND X"
+    }
+
+    @Test
+    fun `urbanSpreeActName keeps a Release that is no occasion`() {
+        // No record word and no Party after Release, or no dash before the occasion.
+        urbanSpreeActName("DZ - RELEASE") shouldBe "DZ - RELEASE"
+        urbanSpreeActName("Release - Album Release Celebration") shouldBe "Release"
+        urbanSpreeActName("Album Release Celebration") shouldBe "Album Release Celebration"
+    }
+
     // --- urbanSpreeStatus ---
 
     @Test

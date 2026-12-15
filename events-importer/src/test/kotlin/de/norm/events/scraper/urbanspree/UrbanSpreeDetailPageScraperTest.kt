@@ -111,6 +111,20 @@ class UrbanSpreeDetailPageScraperTest {
         event.artists.map { it.name to it.role } shouldContainExactly listOf("Coilguns" to ArtistRole.HEADLINER)
     }
 
+    private val albumReleaseUrl = "https://www.urbanspree.com/program/concerts/primaterra-album-release-celebration.html"
+
+    @Test
+    fun `scrape bills the act of an album release, not the whole title (#6626)`() {
+        val event = scraper.scrape(fixtureDocument("urbanspree/urbanspree-detail-album-release.html", albumReleaseUrl), albumReleaseUrl).shouldNotBeNull()
+
+        event.title shouldBe "PRIMATERRA - Album Release Celebration"
+        event.eventType shouldBe EventType.CONCERT.name
+        event.eventDate shouldBe LocalDate.of(2027, 1, 15)
+        event.artists.map { it.name to it.role } shouldContainExactly listOf("PRIMATERRA" to ArtistRole.HEADLINER)
+        // The page's own Promoter row names the band.
+        event.promoters shouldContainExactly listOf("Primaterra")
+    }
+
     private fun scrapeConcert() = scraper.scrape(fixtureDocument("urbanspree/urbanspree-detail-concert.html", concertUrl), concertUrl)
 
     @Test
