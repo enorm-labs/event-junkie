@@ -9,45 +9,30 @@ import java.time.LocalDate
 
 /**
  * The booking notes [PeterEdelOverviewPageScraper] takes out of the subtitle paragraph (#5705): one case per row the
- * issue measured on production, then the other statuses a note can sit beside. The `ZUSATZSHOW!` case stays in
- * [PeterEdelOverviewPageScraperTest], on its fixture.
+ * issue measured on production, then the other statuses a note can sit beside.
  */
 class PeterEdelOverviewPageScraperBookingNoteTest {
     private val scraper = PeterEdelOverviewPageScraper()
     private val baseUrl = "https://www.peteredel.de/events/"
 
-    private fun grid(
-        heading: String,
-        dateLine: String,
-        main: String,
-        ticketColumn: String
-    ) = Jsoup.parse(
-        """<div class="grid-section"><div><h1>$heading</h1></div>
-           |<div class="box-rc-dark-grey"><div class="container"><div class="row clearfix">
-           |<div class="col-md-2 column"><div><div><h3>$dateLine</h3></div></div></div>
-           |<div class="col-md-8 column"><div>$main</div></div>
-           |<div class="col-md-2 column"><div>$ticketColumn</div></div>
-           |</div></div></div></div>
-        """.trimMargin(),
-        baseUrl
-    )
-
-    /** One box whose subtitle paragraph is [subtitle], as the venue writes it: bold, lines split by `<br />`. */
+    /** One card whose subtitle paragraph is [subtitle], lines split by `<br />`. */
     private fun bookingNoteBox(
         title: String,
-        dateLine: String,
+        date: String,
         subtitle: String,
-        ticketColumn: String = "<h3>Tickets: 10,00€</h3>",
-        heading: String = "November 2026"
+        status: String = "tickets-verfuegbar",
+        statusText: String = "Tickets verfügbar!"
     ): ScrapedEvent =
         scraper
             .scrape(
-                grid(
-                    heading,
-                    dateLine,
-                    "<h3><a href=\"https://tickets.example.de/e/1\"><strong>$title</strong></a></h3><p><strong>$subtitle</strong></p>" +
-                        "<div class=\"text-block\"><div class=\"text-container\">Es ist wieder soweit!</div></div><p>Beginn &amp; Einlass: 16:00 Uhr</p>",
-                    ticketColumn
+                Jsoup.parse(
+                    """<ul><li class="card-event" data-start-date="$date" data-status="$status" data-types="">
+                       |<div class="card-event__badge"><span class="card-event__badge-time">16:00</span></div>
+                       |<div class="card-event__content"><div class="card-event__status">$statusText</div>
+                       |<h3 class="card-event__title"><a href="/events/night-00001/" class="card-event__title-link">$title</a></h3>
+                       |<p class="card-event__subtitle">$subtitle</p></div></li></ul>
+                    """.trimMargin(),
+                    baseUrl
                 ),
                 baseUrl
             ).single()
@@ -60,7 +45,7 @@ class PeterEdelOverviewPageScraperBookingNoteTest {
         val event =
             bookingNoteBox(
                 "SONNTAGSSCHÖN",
-                "SO | 29.11.",
+                "2026-11-29",
                 "Terminverschiebung vom 22.11.2026 auf den 29.11.2026!<br />Indie &amp; Wave Tanzcafé - mit DJ Iron Henning"
             )
         event.subtitle shouldBe "Indie & Wave Tanzcafé - mit DJ Iron Henning"
@@ -77,7 +62,7 @@ class PeterEdelOverviewPageScraperBookingNoteTest {
         val event =
             bookingNoteBox(
                 "SONNTAGSSCHÖN [Achtung: Terminverschiebung!]",
-                "SO | 22.11.",
+                "2026-11-22",
                 "Terminverschiebung auf 29.11.2026!<br />Indie &amp; Wave Tanzcafé - mit DJ Iron Henning"
             )
         event.subtitle shouldBe "Indie & Wave Tanzcafé - mit DJ Iron Henning"
@@ -93,7 +78,7 @@ class PeterEdelOverviewPageScraperBookingNoteTest {
         val event =
             bookingNoteBox(
                 "Talkshow \"Woher Wohin - Veronika Fischer persönlich\"",
-                "DO | 19.11.",
+                "2026-11-19",
                 "+++ Zusatztermin aufgrund hoher Nachfrage am 24.01.2027! +++ Moderiert von Kai Suttner"
             )
         event.subtitle shouldBe "Moderiert von Kai Suttner"
@@ -109,9 +94,8 @@ class PeterEdelOverviewPageScraperBookingNoteTest {
         val event =
             bookingNoteBox(
                 "Neu-Zeit: Dr. Neu trifft Gabriele Gysi [VERSCHOBEN!]",
-                "DI | 08.12.",
-                "Hinweis: Veranstaltung verschoben auf <a href=\"/events#neuzeit-feb\">24.02.2027</a>!",
-                heading = "Dezember 2026"
+                "2026-12-08",
+                "Hinweis: Veranstaltung verschoben auf <a href=\"/events#neuzeit-feb\">24.02.2027</a>!"
             )
         event.entity().title shouldBe "Neu-Zeit: Dr. Neu trifft Gabriele Gysi"
         event.subtitle.shouldBeNull()
@@ -125,7 +109,7 @@ class PeterEdelOverviewPageScraperBookingNoteTest {
     fun `keeps the date a show moved to scheduled without the note as subtitle`() {
         // Event 13046, the other end of 13045's move.
         val event =
-            bookingNoteBox("Neu-Zeit: Dr. Neu trifft Gabriele Gysi", "MI | 24.02.", "Verschoben vom 08.12.2026 auf 24.02.2027", heading = "Februar 2027")
+            bookingNoteBox("Neu-Zeit: Dr. Neu trifft Gabriele Gysi", "2027-02-24", "Verschoben vom 08.12.2026 auf 24.02.2027")
         event.subtitle.shouldBeNull()
         event.statusNote shouldBe "Verschoben vom 08.12.2026 auf 24.02.2027"
         event.entity().status shouldBe "SCHEDULED"
@@ -137,9 +121,9 @@ class PeterEdelOverviewPageScraperBookingNoteTest {
         val cancelled =
             bookingNoteBox(
                 "Ein sehr langer Abend mit vielen Gästen und noch mehr Liedern aus fünf Jahrzehnten [Abgesagt!]",
-                "SA | 28.11.",
+                "2026-11-28",
                 "*** Hinweis: Die Veranstaltung entfällt! ***<br />Zusatztermin am 05.12.2026<br />Mit dem Chor der Stadt",
-                ticketColumn = "<h3>Leider abgesagt!</h3>"
+                statusText = "Leider abgesagt!"
             )
         cancelled.title shouldBe "Ein sehr langer Abend mit vielen Gästen und noch mehr Liedern aus fünf Jahrzehnten"
         cancelled.subtitle shouldBe "Mit dem Chor der Stadt"
@@ -147,7 +131,8 @@ class PeterEdelOverviewPageScraperBookingNoteTest {
         cancelled.status shouldBe "CANCELLED"
         cancelled.entity().status shouldBe "CANCELLED"
 
-        val soldOut = bookingNoteBox("SONNTAGSSCHÖN", "SO | 29.11.", "Zusatztermin am 06.12.2026!<br />Tanzcafé", ticketColumn = "<h3>AUSVERKAUFT</h3>")
+        val soldOut =
+            bookingNoteBox("SONNTAGSSCHÖN", "2026-11-29", "Zusatztermin am 06.12.2026!<br />Tanzcafé", status = "ausverkauft", statusText = "Ausverkauft")
         soldOut.subtitle shouldBe "Tanzcafé"
         soldOut.statusNote shouldBe "Zusatztermin am 06.12.2026!"
         soldOut.soldOut shouldBe true
@@ -156,7 +141,7 @@ class PeterEdelOverviewPageScraperBookingNoteTest {
 
     @Test
     fun `leaves a subtitle with no booking note whole`() {
-        val event = bookingNoteBox("Tanztee im PETER EDEL", "SO | 29.11.", "Mit der Alex-Band<br />und Gästen")
+        val event = bookingNoteBox("Tanztee im PETER EDEL", "2026-11-29", "Mit der Alex-Band<br />und Gästen")
         event.subtitle shouldBe "Mit der Alex-Band und Gästen"
         event.statusNote.shouldBeNull()
     }

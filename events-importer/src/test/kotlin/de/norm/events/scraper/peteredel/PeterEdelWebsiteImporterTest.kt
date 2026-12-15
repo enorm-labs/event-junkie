@@ -3,10 +3,13 @@ package de.norm.events.scraper.peteredel
 import de.norm.events.scraper.FetchResult
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.ImportResult
+import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.fixtureDocument
-import de.norm.events.scraper.isForChildren
+import de.norm.events.scraper.stubFetcher
 import io.kotest.matchers.collections.shouldBeEmpty
+import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.collections.shouldHaveSize
+import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
 import io.mockk.coEvery
@@ -14,52 +17,68 @@ import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
 import org.jsoup.Jsoup
 import org.junit.jupiter.api.Test
-import java.time.LocalDate
+import java.math.BigDecimal
+import java.time.LocalTime
 
 /**
- * Unit tests for [PeterEdelWebsiteImporter].
- *
- * Kulturhaus Peter Edel is a single-page source, so the importer's job is limited to the fetch →
- * scrape → `ImportResult` path: no detail pages are requested.
+ * Unit tests for [PeterEdelWebsiteImporter]: the card list merged with each event page. Two event pages are stubbed; the
+ * rest answer an empty page, so those rows keep the card's data alone.
  */
 class PeterEdelWebsiteImporterTest {
     private val htmlFetcher: HtmlFetcher = mockk()
     private val importer = PeterEdelWebsiteImporter(htmlFetcher)
     private val listingUrl = "https://www.peteredel.de/events/"
+    private val flowerFaceUrl = "${listingUrl}flower-face-00004/"
+    private val soldOutUrl = "${listingUrl}das-grosse-advents-rudelsingen-00001/"
 
-    private fun stubListing() {
+    private suspend fun import(): List<ScrapedEvent> {
         coEvery { htmlFetcher.fetch(listingUrl, any(), any()) } returns
-            FetchResult.Success(
-                document = fixtureDocument("peteredel/peteredel-overview.html", listingUrl),
-                etag = "\"peteredel-etag\"",
-                lastModified = "Thu, 06 Aug 2026 10:00:00 GMT"
-            )
+            FetchResult.Success(fixtureDocument("peteredel/peteredel-overview.html", listingUrl), etag = null, lastModified = null)
+        stubFetcher(
+            flowerFaceUrl to "peteredel/peteredel-detail-flower-face.html",
+            soldOutUrl to "peteredel/peteredel-detail-sold-out.html",
+            fetcher = htmlFetcher
+        )
+        coEvery { htmlFetcher.fetchDocument(match { it != flowerFaceUrl && it != soldOutUrl }) } returns Jsoup.parse("<html><body></body></html>", listingUrl)
+        val result = importer.importEvents(listingUrl)
+        result.shouldBeInstanceOf<ImportResult.Success>()
+        return result.events
     }
 
     @Test
-    fun `imports the whole programme and propagates conditional headers`() =
+    fun `merges each card with its event page`() =
         runTest {
-            stubListing()
-            val result = importer.importEvents(listingUrl)
-            result.shouldBeInstanceOf<ImportResult.Success>()
-            // 39 boxes, three of them children's shows (#3796).
-            result.events shouldHaveSize 39
-            result.events.count { it.isForChildren } shouldBe 3
-            result.events.first().eventDate shouldBe LocalDate.of(2026, 8, 20)
-            result.events.last().eventDate shouldBe LocalDate.of(2027, 5, 22)
-            result.etag shouldBe "\"peteredel-etag\""
-            result.lastModified shouldBe "Thu, 06 Aug 2026 10:00:00 GMT"
+            val events = import()
+            events shouldHaveSize 26
+            val flowerFace = events.single { it.sourceUrl == flowerFaceUrl }
+            flowerFace.title shouldBe "Flower Face"
+            flowerFace.doorsTime shouldBe LocalTime.of(19, 0)
+            flowerFace.startTime shouldBe LocalTime.of(20, 0)
+            flowerFace.ticketUrl shouldBe "https://loft.de/event/20270413-flower-face/"
+            flowerFace.pricePresale shouldBe BigDecimal("27.00")
+            flowerFace.eventType shouldBe "CONCERT"
+            flowerFace.promoters shouldContainExactly listOf("LOFT Concerts")
+
+            val soldOut = events.single { it.sourceUrl == soldOutUrl }
+            soldOut.soldOut shouldBe true
+            soldOut.ticketUrl shouldBe "https://tickets.rudelsingen.de/event/das-advents-rudelsingen-2026-in-weiensee-h5vubs"
+        }
+
+    @Test
+    fun `keeps the card's data where the event page fails`() =
+        runTest {
+            val afterWork = import().single { it.sourceUrl == "${listingUrl}after-work-videodome-00011/" }
+            afterWork.startTime shouldBe LocalTime.of(18, 0)
+            afterWork.doorsTime.shouldBeNull()
+            afterWork.ticketUrl.shouldBeNull()
+            afterWork.pricePresale shouldBe BigDecimal("11.34")
         }
 
     @Test
     fun `returns no events for a page without a programme`() =
         runTest {
             coEvery { htmlFetcher.fetch(listingUrl, any(), any()) } returns
-                FetchResult.Success(
-                    document = Jsoup.parse("<html><body><main></main></body></html>", listingUrl),
-                    etag = null,
-                    lastModified = null
-                )
+                FetchResult.Success(Jsoup.parse("<html><body><main></main></body></html>", listingUrl), etag = null, lastModified = null)
             val result = importer.importEvents(listingUrl)
             result.shouldBeInstanceOf<ImportResult.Success>()
             result.events.shouldBeEmpty()
