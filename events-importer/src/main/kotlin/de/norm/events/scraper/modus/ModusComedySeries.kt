@@ -5,6 +5,7 @@ import de.norm.events.event.EventType
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.WHITESPACE
 import de.norm.events.scraper.buildArtistsForEventType
+import de.norm.events.scraper.descriptionText
 import de.norm.events.scraper.inferConcertVenueType
 import de.norm.events.scraper.isNonArtistName
 import de.norm.events.scraper.knownBillingActs
@@ -17,7 +18,8 @@ import org.jsoup.nodes.Element
  * leaves a bare "comedy" alone, because a band can be called that (#2398). A detail page whose
  * [description] says `sounds by` is a DJ night (`Off-Season`, event 14869). A bare `DJ` is no cue:
  * a band's blurb mentions one too. A `… - Aufzeichnung` is the recording of a show: COMEDY when its
- * description names comedy, as event 15566's YouTube show does, else SHOW.
+ * description names comedy, as event 15566's YouTube show does, else SHOW. A `(Try-Out)` whose description names jokes or
+ * comedy is a comedian testing a new programme: COMEDY (event 18564).
  */
 internal fun modusEventType(
     title: String,
@@ -30,6 +32,10 @@ internal fun modusEventType(
 
         isShowRecording(title) -> {
             if (description != null && COMEDY_WORD.containsMatchIn(description)) EventType.COMEDY.name else EventType.SHOW.name
+        }
+
+        isTryOut(title) && description != null && JOKES.containsMatchIn(description) -> {
+            EventType.COMEDY.name
         }
 
         else -> {
@@ -54,8 +60,36 @@ internal fun modusLineup(
         isModusComedySeries(title) -> comedySeriesLineup(description)
         NUMBERED_SESSION.containsMatchIn(title) -> emptyList()
         isShowRecording(title) -> emptyList()
+        isTryOut(title) && eventType == EventType.COMEDY.name -> tryOutLineup(title, description)
         else -> buildArtistsForEventType(withoutSeriesName(title, eventType), subtitle = null, eventType = eventType, unpackWithFrame = true)
     }
+
+/**
+ * A comedian's try-out, `Fred Costea – ZWEI (Try-Out)`: the act before the dash, the programme after it, and the
+ * description's `Support:` line as the support act (event 18564).
+ */
+private fun tryOutLineup(
+    title: String,
+    description: Element?
+): List<ScrapedArtist> {
+    val act =
+        title
+            .split(PROGRAMME_DASH, limit = 2)
+            .first()
+            .replace(TRY_OUT, "")
+            .trim()
+    val support =
+        description
+            ?.descriptionText()
+            ?.lines()
+            .orEmpty()
+            .firstNotNullOfOrNull { SUPPORT_LINE.matchEntire(it.trim())?.groupValues?.get(1) }
+            ?.trim()
+    return listOfNotNull(
+        ScrapedArtist(name = act, role = ArtistRole.HEADLINER).takeUnless { act.isEmpty() || isNonArtistName(act) },
+        support?.takeUnless(::isNonArtistName)?.let { ScrapedArtist(name = it, role = ArtistRole.SUPPORT) }
+    )
+}
 
 /**
  * A concert title without its `<series> - ` prefix when the rest is a list of acts:
@@ -113,6 +147,16 @@ private fun isShowRecording(title: String): Boolean = SHOW_RECORDING.containsMat
 private val SHOW_RECORDING = Regex("""\s[-–]\s*Aufzeichnung\s*$""", RegexOption.IGNORE_CASE)
 
 private val COMEDY_WORD = Regex("""\bcomedy\b""", RegexOption.IGNORE_CASE)
+
+private fun isTryOut(title: String): Boolean = TRY_OUT.containsMatchIn(title)
+
+private val TRY_OUT = Regex("""\s*\(?\btry-?out\b\)?\s*$""", RegexOption.IGNORE_CASE)
+
+private val JOKES = Regex("""\b(?:comedy|jokes?|witze?)\b""", RegexOption.IGNORE_CASE)
+
+private val PROGRAMME_DASH = Regex("""\s+[-–—]\s+""")
+
+private val SUPPORT_LINE = Regex("""support\s*:\s*(.+)""", RegexOption.IGNORE_CASE)
 
 private val COMEDY_SERIES = Regex("""^modus\s+comedy\b""", RegexOption.IGNORE_CASE)
 

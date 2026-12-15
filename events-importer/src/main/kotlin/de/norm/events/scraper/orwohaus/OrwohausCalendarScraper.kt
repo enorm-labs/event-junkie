@@ -34,7 +34,7 @@ import java.time.ZoneOffset
  * summer. Workshops are classes, not shows, and are skipped. The weekly-or-so jam session is
  * published years ahead, so events past [HORIZON_MONTHS] are left for a later run. A `Line-Up:`
  * list in the description bills its acts, one per line (`Berlin Grindfest 2026`), and so does the
- * band contest's `Bands für diese Vorrunde:` list. Otherwise only a title that bills acts with
+ * band contest's `Bands für diese Vorrunde:` list, whose names a blank line can separate. Otherwise only a title that bills acts with
  * `mit …` or names a tour mints artists: the house and promoter nights (`NECROMANIA 2026`,
  * `BE NOISE - Live Battle`) name the night, not an act.
  */
@@ -117,17 +117,23 @@ class OrwohausCalendarScraper(
             emptyList()
         }
 
-    /** The lines under a line-up heading, up to the next `-` rule or blank line; a rule right under the heading is skipped. */
+    /**
+     * The lines under a line-up heading. A list framed by `-` rules runs to the closing rule, past blank lines between its names;
+     * an unframed one ends at the first blank line or rule.
+     */
     private fun lineup(description: String?): List<ScrapedArtist> {
         val lines = description?.lines()?.map { it.trim() } ?: return emptyList()
         val heading = lines.indexOfFirst { LINEUP_HEADING.matches(it) }
         if (heading < 0) return emptyList()
-        return lines
-            .drop(heading + 1)
-            .dropWhile { it.isEmpty() || it == RULE }
-            .takeWhile { it.isNotEmpty() && it != RULE }
-            .filterNot(::isNonArtistName)
-            .map { ScrapedArtist(it) }
+        val rest = lines.drop(heading + 1).dropWhile { it.isEmpty() }
+        val framed = rest.drop(1)
+        val entries =
+            if (rest.firstOrNull() == RULE && RULE in framed) {
+                framed.takeWhile { it != RULE }.filter { it.isNotEmpty() }
+            } else {
+                rest.dropWhile { it == RULE }.takeWhile { it.isNotEmpty() && it != RULE }
+            }
+        return entries.filterNot(::isNonArtistName).map { ScrapedArtist(it) }
     }
 
     /** The room a `LOCATION` names before its address, without the house's own name: `ORWOhaus e.V. - Showroom 104` is `Showroom 104`. */

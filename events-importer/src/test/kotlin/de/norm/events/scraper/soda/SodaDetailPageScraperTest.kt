@@ -65,6 +65,8 @@ class SodaDetailPageScraperTest {
         // The full blurb comes from the markup, not the truncated JSON-LD description.
         event.description.shouldNotBeNull() shouldStartWith "🔥 Achtung Ladies & Gentlemen:"
         event.description.shouldNotBeNull() shouldContain "Booking"
+        // A double `<br>` is a paragraph, as the page shows it (event 18595).
+        event.description.shouldNotBeNull() shouldContain "it’s calling FAMOUS NIGHT! ✨\n\nEuer FRIDAY NIGHT"
         // The JSON-LD performer is the placeholder "Unbekannt"; the blurb's Booking block names the DJs.
         event.artists.map { Triple(it.name, it.role, it.stage) } shouldBe
             listOf(
