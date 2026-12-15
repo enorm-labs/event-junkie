@@ -296,6 +296,21 @@ Replace `RequestHost` with `RequestPath` or `request_User-Agent` for the paths o
 - **Our own host**, many probe paths: a scanner. Check that no probe path got a 200 in the frontend's lines, then change nothing.
 - **Our own host, ordinary pages**: a link or a client that asks for pages that do not exist. Find the referrer in the frontend's lines.
 
+## `ej-image-store-unreachable`: usually Hetzner
+
+**When this rule fires, the cause is usually Hetzner Object Storage in fsn1.** It answers 503 after all SDK retries, so the BFF serves no image and the site
+shows events without one. Nothing is lost: the objects stay in the bucket, and the images come back when fsn1 recovers. Do not restart the BFF or import again.
+
+**Read [status.hetzner.com](https://status.hetzner.com/), the maintenance entries too.** A maintenance window can cause the 503s, as on 2026-12-15, and the
+status page can show an incident some minutes after the 503s start. OpenObserve stores its own data in fsn1 too, so its queries can fail or come back empty
+during the outage. The BFF's own log still has the failures:
+
+```sh
+kubectl --context event-junkie-production -n event-junkie logs deploy/event-junkie-bff --since=1h | grep -c 'Could not read the object'
+```
+
+**A firing with no 503 is a finding.** A 403 or a missing object is a defect in the BFF, not an outage (#1807, #6174).
+
 ## The account rules, and what to do when one fires
 
 Sign-in is the only way into an account, and the daily cleanup is the deletion route the privacy notice promises (LEGAL.md §7.1). Both fail without a sound
