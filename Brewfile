@@ -6,6 +6,11 @@ def on_path?(command)
   ENV.fetch("HOMEBREW_PATH", ENV["PATH"]).split(":").any? { |dir| File.executable?(File.join(dir, command)) }
 end
 
+# Homebrew drops every variable without the HOMEBREW_ prefix, so setup-mac.sh passes EJ_* as HOMEBREW_EJ_*.
+def flag?(name)
+  ENV["HOMEBREW_#{name}"] == "1"
+end
+
 tap "fluxcd/tap"
 
 # Build, run and the local stack
@@ -18,7 +23,7 @@ brew "nvm"
 brew "postgresql@17"
 brew "uv"
 # Docker Desktop, or Colima and the open-source CLI with EJ_COLIMA=1 or once colima is installed (docs/DEVELOPMENT.md § Colima).
-if ENV["EJ_COLIMA"] == "1" || on_path?("colima")
+if flag?("EJ_COLIMA") || on_path?("colima")
   brew "colima"
   brew "docker"
   brew "docker-compose"
@@ -53,13 +58,14 @@ brew "k6"
 brew "graphviz"
 brew "librsvg"
 
-if ENV["EJ_OPERATOR"] == "1"
+if flag?("EJ_OPERATOR")
   brew "wireguard-tools"
   brew "kubernetes-cli"
   brew "kubectx"
   brew "k9s"
   brew "sops"
   brew "age"
+  brew "cosign"
   brew "scw"
   cask "keepassxc" unless File.exist?("/Applications/KeePassXC.app")
 end
