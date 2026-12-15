@@ -118,6 +118,9 @@ an approval, a decision, a dispatch), **DRAFTED** (a new defect, with an issue d
   the repository. A recovered run is one line.
 - **A stuck run or a disabled workflow**: ACT. Open the run and name what it waits on: a runner, an environment approval, a concurrency group.
   Cancel it only on the operator's word. A disabled workflow is enabled again with `gh workflow enable <path>`, also only on the operator's word.
+- **A stuck run with no jobs** (`gh api repos/<owner>/<repo>/actions/runs/<id>/jobs` lists none): a GitHub-side fault, not a cancel. `cancel` and
+  `force-cancel` answer 409, `rerun` and `DELETE` answer 403, and the UI fails too. ACT: the operator opens a GitHub Support ticket. The run is KNOWN,
+  naming the ticket, until Support completes its check suite. Then start a new run of the workflow; never rerun the stuck attempt.
 - **A missed schedule**: ACT. Name the workflow, its last scheduled run and `overdue_hours`, and check its `on.schedule` on `main`. A manual run is
   `gh workflow run <path>`, only on the operator's word.
 - **A new bot issue**: read it. A reminder names its own action. A publish failure is a BLOCKER.
@@ -342,7 +345,7 @@ runs says "only on the operator's number", auto mode is that number. Work throug
 
 **What auto mode does:**
 
-1. **GitHub.** Close each unclosed issue (Step 3), with the comment naming the pull request. Cancel each stuck run. Enable each disabled workflow
+1. **GitHub.** Close each unclosed issue (Step 3), with the comment naming the pull request. Cancel each stuck run that has jobs. Enable each disabled workflow
    that no open issue explains. Dispatch each missed schedule once with `gh workflow run <path>`.
 2. **The drafts.** File every `(unfiled)` draft of today's reports through [`/new-issue`](../new-issue/SKILL.md): labels, milestone and board fields,
    and the heading rewritten to `(filed #N)`. Leave out the `afk-ok` label. The verdict stays as a line in the body for the operator. A promoter MERGE
