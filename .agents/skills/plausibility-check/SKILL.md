@@ -320,7 +320,7 @@ this one ends (#1499). Two things make this workload different from the rest of 
   with events that were fine.
 
 **Your final message is the report, and there is no second turn.** The run ends the moment you stop calling tools, so a closing line like _"I'll write the
-report once the last page arrives"_ ends it with that sentence as the whole deliverable — and the job still reports success. Finish the fetches, then write
+report once the last page arrives"_ ends it with that sentence as the whole deliverable — and the job fails its stub check, with the fetches lost. Finish the fetches, then write
 the Output section below as your last message.
 
 **Every count carries the command that produced it.** A row reading `No start time: 0` with nothing behind it is an assertion. Show the `jq` filter and its
