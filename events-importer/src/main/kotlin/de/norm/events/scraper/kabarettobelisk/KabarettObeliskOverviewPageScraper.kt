@@ -72,7 +72,8 @@ internal data class ObeliskBilling(
  * with a long title names its performers in the card's subtitle, and then the title after the hyphen
  * is a second title: `Das Dschungelcamp in Sanssouci - Das Dschungel-Dschingel-Camp in Sanssouci`.
  * A trailing performance marker leaves the billing for the subtitle (`… - Michael Ranz und Edgar May -
- * Premiere`), and a title with no hyphen is the ensemble's own show, which bills nobody.
+ * Premiere`), and a title with no hyphen is the ensemble's own show, which bills nobody. A second title
+ * can end in a full stop with the hyphen right after it, `… Frauen auch.- Marie Rose Klee`.
  */
 internal fun obeliskBilling(
     rawTitle: String,
@@ -104,7 +105,7 @@ private fun performers(billing: String): List<String> {
         .filterNot(::isNonArtistName)
 }
 
-private val DASH = Regex("""\s[-–]\s""")
+private val DASH = Regex("""(?:\s|(?<=\.))[-–]\s""")
 
 /** `Premiere`, `1. Voraufführung`, `BUCHPREMIERE`: one performance of a show, not a performer. */
 private val PERFORMANCE =
