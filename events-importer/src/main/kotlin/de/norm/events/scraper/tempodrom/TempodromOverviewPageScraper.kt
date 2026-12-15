@@ -311,11 +311,18 @@ private fun tourSupport(subtitle: String?): List<ScrapedArtist> =
 /** `… TOUR + <act>`, up to a `|` note. A `+` after anything else joins two notes: "… aus der Zitadelle + Ersatztermin …". */
 private val TOUR_SUPPORT = Regex("""\btour(?:\s+\d{4})?\s+\+\s+([^|+]+)""", RegexOption.IGNORE_CASE)
 
-/** [title] without the ` - <show>` after a pair of acts joined by `&`; any other title unchanged. */
-internal fun tempodromActs(title: String): String = ACTS_THEN_SHOW.matchEntire(title.trim())?.groupValues?.get(1) ?: title
+/**
+ * [title] without the ` - <show>` after a pair of acts joined by `&`, and without a companions tail: `OLAF SCHUBERT UND
+ * SEINE FREUNDE` bills `Olaf Schubert`, or the Wikidata comedian rule misses him (#6634). The title keeps the tail.
+ */
+internal fun tempodromActs(title: String): String =
+    (ACTS_THEN_SHOW.matchEntire(title.trim())?.groupValues?.get(1) ?: title).replace(COMPANIONS_TAIL, "").ifBlank { title }
 
 /** Acts joined by a spaced `&`, then the last spaced hyphen and the show after it. */
 private val ACTS_THEN_SHOW = Regex("""(.+?\s&\s.+)\s+-\s+[^-]+""")
+
+/** `und seine Freunde`, `und ihre Freunde` or `& Friends` at the end. The band `Deine Freunde` keeps its name. */
+private val COMPANIONS_TAIL = Regex("""\s+(?:und\s+(?:seine|ihre)\s+freunde|&\s+friends)\s*$""", RegexOption.IGNORE_CASE)
 
 /**
  * The acts a `mit <names>` format line bills, without a trailing `uvm.`: "mit Marc-Uwe Kling, Sarah
