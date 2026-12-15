@@ -169,6 +169,9 @@ enum class EventSource {
     /** Fitzroy Berlin – LARK's sister club, opened in 2018 in a former warehouse on the Spree next to it. */
     FITZROY,
 
+    /** Flughafen Tempelhof – the former airport, Europe's largest listed monument, whose 25-hectare apron hosts stadium-size open-air concerts. */
+    FLUGHAFEN_TEMPELHOF,
+
     /** Frachtkante Berlin – the khisdapaze collective's former freight canteen at Tegel airport, for open airs, club nights and markets by the runway. */
     FRACHTKANTE,
 

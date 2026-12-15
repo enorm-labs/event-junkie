@@ -1,0 +1,28 @@
+{
+    "venue": {
+        "name": "Flughafen Tempelhof",
+        "address": "Tempelhofer Damm 45",
+        "city": "Berlin",
+        "postalCode": "12101",
+        "district": "tempelhof",
+        "latitude": 52.47813,
+        "longitude": 13.386272,
+        "websiteUrl": "https://www.thf-berlin.de",
+        "instagramUrl": "https://www.instagram.com/flughafentempelhof_thf/",
+        "description": "The former airport is Europe's largest listed monument, and its covered 25-hectare apron hosts stadium-size open-air concerts, while the THF TOWER holds talks.",
+        "descriptionLanguage": "en",
+        "descriptionAlt": "Der ehemalige Flughafen ist Europas größtes Baudenkmal: Auf dem überdachten, 25 Hektar großen Vorfeld laufen Open-Air-Konzerte in Stadiongröße, im THF TOWER Talks.",
+        "descriptionAltLanguage": "de",
+        "venueTypes": ["open-air", "arena"]
+    },
+    "sources": [
+        {
+            "name": "Flughafen Tempelhof",
+            "url": "https://www.thf-berlin.de/aktuelles/veranstaltungen",
+            "sourceType": "FLUGHAFEN_TEMPELHOF",
+            "enabled": true,
+            "importIntervalMinutes": 1440,
+            "maxRetries": 3
+        }
+    ]
+}

@@ -22,7 +22,7 @@ repairing live in the [issue tracker](https://github.com/enorm-labs/event-junkie
 
 | Status                              | Meaning                                                                              | Count |
 | ----------------------------------- | ------------------------------------------------------------------------------------ | ----: |
-| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   216 |
+| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   217 |
 | 🔨 [Ready](#-ready-to-implement)    | Website analyzed, listings are scrapable — these are the next importers to build     |    13 |
 | ⛔ [Blocked](#-blocked--deferred)   | Website analyzed, but no usable listings (no programme page, JS-only, or too sparse) |   147 |
 | 📣 [Promoters](#-promoters)         | Cross-venue listings; enrich the venues' own events, never add events (ADR-043)      |    13 |
@@ -95,6 +95,7 @@ schema change.
 | Festsaal Kreuzberg               | https://festsaal-kreuzberg.de/de                                         | Concert Hall | Nuxt/Wagtail SSR; `ld+json` empty; no prices                                    |
 | FEZ-Berlin                       | https://fez-berlin.de/orte/astrid-lindgren-buehne/spielplan              | Theater      | TYPO3 list, 4 pages by `cHash` link; all for children                           |
 | Fitzroy                          | https://fitzroy-berlin.de/events/                                        | Club         | Shares the LARK parser; every event typed `Party`                               |
+| Flughafen Tempelhof              | https://www.thf-berlin.de/aktuelles/veranstaltungen                      | Open Air     | TYPO3 `sf_event_mgt`; theme sliders + event page; concerts and talks only       |
 | Frachtkante                      | https://frachtkante.de/de/                                               | Open Air     | ProcessWire one-pager; no event pages; typed by title                           |
 | Frannz Club                      | https://frannz.eu/                                                       | Club         |                                                                                 |
 | freiLand Potsdam                 | https://www.freiland-potsdam.de/de/events                                | Club         | Inertia payload; one page per series; counselling, bar nights out               |
@@ -257,7 +258,7 @@ schema change.
 | Zosch                            | https://www.zosch-berlin.de/                                             | Bar          | Laravel start page; year from the body id                                       |
 | Zur Klappe                       | https://zurklappe.org/events                                             | Techno Club  | Next.js flight payload; no genre or prices                                      |
 
-216 importer classes cover 216 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
+217 importer classes cover 217 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
 `EventSource` entries, the sources against the rows above. The two numbers are equal by chance. Kantine am Berghain is the
 only source without a class of its own. It shares the Berghain importer, and its rows have their own `sourceId` prefix,
 `kantine_am_berghain:`. Ballhaus Berlin is the opposite case. Its class exists, but it has no source, because its
@@ -293,7 +294,7 @@ test fixtures supply most of the "one field" rows, because a listing page usuall
   that one description holds both languages, with a marker between them.
 - **Evidence** is the page that shows the second language. A _captured page_ is a fixture that the scraper tests read.
 
-73 sources have a second language, 140 have none, and 3 are unknown. Eighteen translate the event text on a second page.
+73 sources have a second language, 141 have none, and 3 are unknown. Eighteen translate the event text on a second page.
 Twelve put both languages in one field.
 
 The importer cuts the description of every source at its marker (`withBilingualDescriptionSplit`). It does this before
@@ -376,6 +377,7 @@ the upsert stores none.
 | Festsaal Kreuzberg               | Yes             | `/en` path                                           | Not on the listing | https://festsaal-kreuzberg.de/en                                                                                                   |
 | FEZ-Berlin                       | No              | —                                                    | —                  |                                                                                                                                    |
 | Fitzroy                          | No              | —                                                    | —                  |                                                                                                                                    |
+| Flughafen Tempelhof              | No              | The language switch offers no English event page     | —                  |                                                                                                                                    |
 | Frachtkante                      | No              | —                                                    | —                  |                                                                                                                                    |
 | Frannz Club                      | No              | —                                                    | —                  |                                                                                                                                    |
 | freiLand Potsdam                 | Yes             | `/en/` path                                          | Not translated     | https://www.freiland-potsdam.de/en/events                                                                                          |
@@ -999,7 +1001,7 @@ Where candidates come from, and what is deliberately left out:
   were not opened. Most Berlin venues on these pages are already recorded. The sweep gave the eleven rows above. Many
   sites render their dates in JavaScript or give only a city, so they named no venue. These places were left out as
   out of scope: a cinema (Kino International) and the classical halls (Philharmonie, Kammermusiksaal, UdK
-  Konzertsaal). Also a hotel, two radio studios and the event grounds at Tempelhof and the Olympiapark. A media
+  Konzertsaal). Also a hotel, two radio studios and the event grounds at the Olympiapark. A media
   calendar with one event was not enough for a row: BLO Kantine and OGH (one each). The sweep also named two venues
   for young audiences, FEZ and Theater an der Parkaue. They are in scope (`docs/EVENT_SCOPE.md` §3.5), and
   #5077 and #5078 import them.

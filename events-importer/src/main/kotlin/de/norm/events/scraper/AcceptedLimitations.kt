@@ -61,6 +61,7 @@ import de.norm.events.scraper.eschschloraque.ESCHSCHLORAQUE_LIMITATIONS
 import de.norm.events.scraper.fabrikpotsdam.FABRIK_POTSDAM_LIMITATIONS
 import de.norm.events.scraper.festsaal.FESTSAAL_LIMITATIONS
 import de.norm.events.scraper.fez.FEZ_LIMITATIONS
+import de.norm.events.scraper.flughafentempelhof.FLUGHAFEN_TEMPELHOF_LIMITATIONS
 import de.norm.events.scraper.frachtkante.FRACHTKANTE_LIMITATIONS
 import de.norm.events.scraper.frannz.FRANNZ_LIMITATIONS
 import de.norm.events.scraper.freiland.FREILAND_LIMITATIONS
@@ -275,6 +276,7 @@ object AcceptedLimitations {
             FESTSAAL_LIMITATIONS,
             FEZ_LIMITATIONS,
             FITZROY_LIMITATIONS,
+            FLUGHAFEN_TEMPELHOF_LIMITATIONS,
             FRACHTKANTE_LIMITATIONS,
             FRANNZ_LIMITATIONS,
             FREILAND_LIMITATIONS,
