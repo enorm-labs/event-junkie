@@ -85,6 +85,12 @@ const { t } = useI18n()
         sodass gar keine Adresse geschrieben wird.
       </p>
       <p>
+        <strong>Begrenzung der Anfragen:</strong> Damit eine Flut von Anfragen die Seite nicht
+        lahmlegt, zählt der vorgeschaltete Server die Anfragen pro IP-Adresse. Diese Zählung hält er
+        nur im Arbeitsspeicher und vergisst die Adresse wenige Sekunden nach deiner letzten Anfrage.
+        Die Adresse wird nirgends gespeichert.
+      </p>
+      <p>
         <strong>Zweck:</strong> Auslieferung der Seite, Aufrechterhaltung von Verfügbarkeit und
         Sicherheit, Abwehr von Angriffen und Missbrauch sowie Fehlerdiagnose.
       </p>

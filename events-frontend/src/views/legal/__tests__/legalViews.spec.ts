@@ -183,6 +183,11 @@ const PRIVACY_ELEMENTS: Element[] = [
   // a published claim under Art. 13 (2) (a), so changing the Helm value without the notice fails
   // here in both languages.
   {
+    what: "rate limiter's in-memory count per IP address, which no log holds",
+    en: /counts the requests from each IP address\. It keeps this count in\s+memory only/,
+    de: /zählt der vorgeschaltete Server die Anfragen pro IP-Adresse\. Diese Zählung hält er\s+nur im Arbeitsspeicher/,
+  },
+  {
     what: 'log retention, as the 14 days actually configured',
     en: /14 days/,
     de: /14 Tage/,

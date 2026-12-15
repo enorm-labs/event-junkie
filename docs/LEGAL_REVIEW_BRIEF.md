@@ -68,7 +68,7 @@ Each was read out of the running system rather than from a plan or an intention.
   path, status and duration.
 - **Two components hold an IP address without logging it.** The reverse proxy counts requests per source address for
   one second, to block a flood. The BFF counts sign-in requests per client for an hour at most. Neither writes the
-  address anywhere. They are the subject of question 6.
+  address anywhere. The notice names both, in §2 and with the sign-in.
 - **Log retention is 14 days.** That is the configured value in both clusters. A volume limit on the node usually
   deletes a line sooner.
 - **Backups are deleted after 30 days**, and after 35 days at the latest. Two independent mechanisms enforce it.
@@ -137,9 +137,10 @@ This is the part worth paying for.
    with the site. Does a documented balancing test have to exist, and does the notice have to summarise it?
 5. **Erasure and backups.** §2 and §6 say an erasure takes effect immediately in live data. Backups are not edited, and the
    data expires with them within 35 days. A restore re-applies the erasure. Is that wording acceptable?
-6. **Processing without logging.** The reverse proxy holds a visitor's IP address in memory as a counter for one
-   second, to block a flood. The BFF holds it for an hour at most, to limit sign-in links. Nothing writes it: no log,
-   no stream, no disk. Does §2 need a sentence for processing without logging? Is Art. 6 (1) (f) the right basis?
+6. **Processing without logging.** The reverse proxy holds a visitor's IP address in memory as a counter, to block a
+   flood. It drops the address a few seconds after the last request. The BFF holds it for an hour at most, to limit sign-in
+   links. Nothing writes it: no log, no stream, no disk. The notice names both, on Art. 6 (1) (f). Is that the right
+   basis, and is the wording enough?
 7. **The register.** The notice addresses the reader as _du_ throughout. Is that a problem under Art. 12 (1), or is
    plain language the point?
 8. **Technical and organisational measures.** The notice has no `Sicherheitsmaßnahmen` clause. Art. 13 does not ask
