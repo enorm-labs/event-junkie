@@ -27,3 +27,9 @@ jobs:
 
       - name: Generate and submit dependency graph
         uses: gradle/actions/dependency-submission@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          # Spring's dependency-management plugin copies every configuration into a detached one to find Maven
+          # exclusions. The copy lacks the root `subprojects` resolution rules, so it reported detekt's lz4 1.7.1,
+          # Guava 33.3.1 and OpenTelemetry 1.41.0 after the rules had raised them (alerts #172-#181). The real
+          # configurations stay in the graph; the copies add only parent POMs.
+          dependency-graph-exclude-configurations: 'detachedConfiguration[0-9]+'
