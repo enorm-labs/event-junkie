@@ -57,6 +57,17 @@ Step 1c runs (`date -u +%FT%TZ`). It goes on a State line of the report, and Ste
 ([ADR-054](../../../docs/adr/ADR-054_TRANSACTIONAL_MAIL_THROUGH_SCALEWAY_TEM.md)), or pause sign-up if the mail is not from real visitors
 ([EMAIL.md § Pausing sign-up](../../../docs/ops/EMAIL.md#pausing-sign-up)). Exit 1 or 2 goes under Not checked.
 
+**Step 1e, temporary: the Scaleway TEM incident `ks4pl1tnm6nm`** (mail delays since 2026-12-14). A sign-in link works for 15 minutes, so a delay
+longer than that locks visitors out, and `ej-signin-mail-failing` stays silent because TEM accepts the mail.
+
+```sh
+curl -s -m 15 https://status.scaleway.com/api/v2/incidents/unresolved.json \
+  | python3 -c 'import json,sys; [print(i["id"], i["status"], i["name"]) for i in json.load(sys.stdin)["incidents"] if "Transactional Email" in i["name"]]'
+```
+
+A line printed is an ACT under State: name the status, and propose the sign-in page notice if visitors report late links. No line means the incident is
+resolved: the report proposes deleting this step. A failed `curl` goes under Not checked.
+
 ## Step 2 — The GitHub sweep
 
 ```sh
