@@ -55,8 +55,8 @@ window.EJ_LINKS = {
         {
           "url": "https://github.com/enorm-labs/event-junkie/actions",
           "label": "github.com/enorm-labs/event-junkie/actions",
-          "what": "CI — 45 workflows",
-          "whatText": "CI — 45 workflows",
+          "what": "CI — 49 workflows",
+          "whatText": "CI — 49 workflows",
           "status": "",
           "statusText": ""
         },
