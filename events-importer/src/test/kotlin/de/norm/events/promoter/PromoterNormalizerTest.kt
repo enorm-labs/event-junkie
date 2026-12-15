@@ -166,7 +166,7 @@ class PromoterNormalizerTest {
     fun `strips a trailing parenthetical annotation before descriptor-stripping`() {
         assertSoftly {
             // The "(wf)" annotation shielded "GmbH" from the trailing-descriptor strip.
-            canonicalPromoterName("MIND Enterprises GmbH (wf)") shouldBe "Mind Enterprises"
+            canonicalPromoterName("MIND Enterprises GmbH (wf)") shouldBe "MIND Enterprises"
             canonicalPromoterName("Live Nation (GSA)") shouldBe "Live Nation"
         }
     }
@@ -174,7 +174,7 @@ class PromoterNormalizerTest {
     @Test
     fun `strips a parenthetical the descriptor strip uncovers, so the name folds whichever comes last`() {
         assertSoftly {
-            canonicalPromoterName("MIND Enterprises (wf) GmbH") shouldBe "Mind Enterprises"
+            canonicalPromoterName("MIND Enterprises (wf) GmbH") shouldBe "MIND Enterprises"
             canonicalPromoterName("Live Nation (GSA) –") shouldBe "Live Nation"
             canonicalPromoterName("Loft Gxhjfyw (Gsa)") shouldBe "Loft Gxhjfyw"
         }
@@ -253,6 +253,21 @@ class PromoterNormalizerTest {
         canonicalPromoterName("AEG Presents") shouldBe "AEG Presents"
     }
 
+    @Test
+    fun `keeps the capitals of a name that is not shouted as a whole`() {
+        assertSoftly {
+            canonicalPromoterName("HC Hainich Concerts GmbH") shouldBe "HC Hainich"
+            canonicalPromoterName("WWF Ludwigsfelde e.V.") shouldBe "WWF Ludwigsfelde"
+            canonicalPromoterName("LC Live-Concerts") shouldBe "LC Live-Concerts"
+            canonicalPromoterName("MLB Mango") shouldBe "MLB Mango"
+            canonicalPromoterName("MIND Enterprises") shouldBe "MIND Enterprises"
+            canonicalPromoterName("Konzertbüro MAXIMAL Berlin") shouldBe "Konzertbüro MAXIMAL Berlin"
+            // The whole name in capitals is still shouted, and the acronym list still applies.
+            canonicalPromoterName("HC HAINICH CONCERTS GMBH") shouldBe "Hc Hainich"
+            canonicalPromoterName("TV NOIR GmbH") shouldBe "TV Noir"
+        }
+    }
+
     // #304: the de-shout is the artist normalizer's, so its acronym list applies to promoters.
     @Test
     fun `keeps a genuine acronym in its capitals when de-shouting`() {
@@ -263,8 +278,8 @@ class PromoterNormalizerTest {
             canonicalPromoterName("Bossa FM") shouldBe "Bossa FM"
             canonicalPromoterName("IHK Berlin") shouldBe "IHK Berlin"
             canonicalPromoterName("Root PGR GmbH") shouldBe "Root PGR"
-            // Three letters and not on the list: nothing distinguishes it from a shouted word.
-            canonicalPromoterName("MIND Enterprises") shouldBe "Mind Enterprises"
+            // Three letters and not on the list: in a shouted name nothing distinguishes it from a word.
+            canonicalPromoterName("MIND ENTERPRISES") shouldBe "Mind Enterprises"
         }
     }
 
@@ -278,8 +293,8 @@ class PromoterNormalizerTest {
             canonicalPromoterName("HB MUSIC") shouldBe "HB Music"
             canonicalPromoterName("HB Music GmbH") shouldBe "HB Music"
             canonicalPromoterName("HB") shouldBe "HB"
-            // A short shouted word in front of a real name is still a word.
-            canonicalPromoterName("MY Concerts Berlin") shouldBe "My Concerts Berlin"
+            // A short word in a shouted name is still a word.
+            canonicalPromoterName("MY CONCERTS BERLIN") shouldBe "My Concerts Berlin"
         }
     }
 

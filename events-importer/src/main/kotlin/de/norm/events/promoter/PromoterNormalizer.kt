@@ -2,6 +2,7 @@ package de.norm.events.promoter
 
 import de.norm.events.common.deshoutWord
 import de.norm.events.common.foldTypedApostrophes
+import de.norm.events.common.isCapitals
 import de.norm.events.common.isStyledInitialism
 import de.norm.events.common.withoutInvisibleFormatChars
 import de.norm.events.slug.SlugGenerator
@@ -12,8 +13,9 @@ import de.norm.events.slug.SlugGenerator
 // 1. Drop double quotes ("„Aufgeigen.at“") and a leading anniversary ("30 Jahre"), then strip a
 // trailing run of legal-form and descriptor words (GmbH, UG, "Concerts", "Konzerte", "Music",
 // "Events", …) and the conjunction that joined them. Trailing only, so "Concert Concept" stays intact.
-// 2. De-shout ALL-CAPS words ("SIMPLY QUIZ" to "Simply Quiz") with the artist normalizer's
-// [deshoutWord], so its acronym list applies ("TV NOIR" to "TV Noir") and "GreyZone" survives.
+// 2. De-shout a name in capitals ("SIMPLY QUIZ" to "Simply Quiz") with the artist normalizer's
+// [deshoutWord], so its acronym list applies ("TV NOIR" to "TV Noir"). A name with a lowercase
+// letter keeps its capitals as written ("HC Hainich", "GreyZone").
 // 3. Fold known typos and spacing variants via a curated map ("Trinty" to "Trinity", "Allrooms"
 // to "All Rooms"), keyed punctuation- and space-insensitively. Exact matches only; fuzzy
 // matching would merge distinct promoters.
@@ -71,6 +73,8 @@ private fun strippedPromoterName(raw: String): String {
 
     // A one-word initialism keeps its capitals, symbols included ("D@W", "F*CD", #5126), as an artist's does.
     if (tokens.size == 1 && tokens.first().isStyledInitialism()) return tokens.first()
+    // A name with a lowercase letter is not shouted, so its capitals are initialisms: "HC Hainich" (#6627).
+    if (!tokens.joinToString(" ").isCapitals()) return tokens.joinToString(" ")
     // The initialism the guard kept a descriptor for keeps its capitals ("HB Music", not "Hb
     // Music").
     val keepFirst = tokens.first().isLoneInitialism() && tokens.drop(1).all { it.isStrippableTrailingWord() }
