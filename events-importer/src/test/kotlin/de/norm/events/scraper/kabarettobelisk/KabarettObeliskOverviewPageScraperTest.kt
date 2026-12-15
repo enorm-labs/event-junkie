@@ -83,4 +83,18 @@ class KabarettObeliskOverviewPageScraperTest {
         event.subtitle shouldBe "BUCHPREMIERE"
         event.artists.map { it.name } shouldBe listOf("Tatjana Meissner")
     }
+
+    @Test
+    fun `a hyphen right after a full stop splits the billing`() {
+        val event = page("8").single { it.sourceId == "kabarett_obelisk:2655684" }
+        event.title shouldBe "Die Butter steht wirklich im Kühlschrank! - Männer sind anders. Frauen auch."
+        event.artists.map { it.name } shouldBe listOf("Marie Rose Klee")
+    }
+
+    @Test
+    fun `a spaced hyphen keeps its split on the same page`() {
+        val event = page("8").single { it.sourceId == "kabarett_obelisk:2655653" }
+        event.title shouldBe "Besser Sex Nach Sechs Als Fünf Vor Zwölf"
+        event.artists.map { it.name } shouldBe listOf("Bella Liere", "Andreas Zieger")
+    }
 }
