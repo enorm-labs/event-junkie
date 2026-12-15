@@ -10,6 +10,7 @@ import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.UNRESOLVED_EVENT_DATE
 import de.norm.events.scraper.attrAt
+import de.norm.events.scraper.descriptionText
 import de.norm.events.scraper.headlinersFromTitle
 import de.norm.events.scraper.imgSrcAt
 import de.norm.events.scraper.isNonArtistName
@@ -232,15 +233,10 @@ class SodaDetailPageScraper {
             ?.textAt(".title")
 
     /**
-     * The blurb from `p.event-details`, keeping its `<br>`-delimited lines instead of the
-     * flattened `.text()`. `null` without a blurb, so the caller falls back to the truncated
-     * JSON-LD description.
+     * The blurb from `p.event-details`, keeping its `<br>` lines and, where two `<br>` meet, its paragraphs. `null` without
+     * a blurb, so the caller falls back to the truncated JSON-LD description.
      */
-    private fun parseDescription(content: Element): String? =
-        content
-            .textLinesAt("p.event-details")
-            .joinToString("\n")
-            .takeIf { it.isNotBlank() }
+    private fun parseDescription(content: Element): String? = content.selectFirst("p.event-details")?.descriptionText()
 
     private companion object {
         /** A blurb line that opens with the capitalised word; a club night's `Live DJs` or `live` in prose does not count. */

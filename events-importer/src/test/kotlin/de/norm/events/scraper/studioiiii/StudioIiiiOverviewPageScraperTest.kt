@@ -126,6 +126,32 @@ class StudioIiiiOverviewPageScraperTest {
     }
 
     @Test
+    fun `a sentence pasted onto a capitals name is cut off`() {
+        // Event 18603.
+        lineup("EXPERIMENTAL UNDERGROUND BASS SOUNDS WITH SPRITEEYEZ, LEAU, MEDUSSAR B2B NANATRANQUILLOThis Thursday, we open our doors ") shouldContainExactly
+            listOf("SPRITEEYEZ", "LEAU", "MEDUSSAR B2B NANATRANQUILLO")
+    }
+
+    @Test
+    fun `an unnamed special act bills nobody and a dashed room label names the room`() {
+        // Event 18604.
+        val event = scrapeOne(cover("THUR 31 DECEMBER 10PM", descr = "KEV KOKO + SPECIAL LIVE ACT<br>DJ KILLING, CAINE<br>CLUBROOM - NATALIA ESCOBAR"))
+
+        event.artists.map { it.name to it.stage } shouldContainExactly
+            listOf("KEV KOKO" to null, "DJ KILLING" to null, "CAINE" to null, "NATALIA ESCOBAR" to "Clubroom")
+    }
+
+    @Test
+    fun `an invite-only night is private and skipped`() {
+        // Event 18602.
+        val html =
+            cover("THUR 17 DECEMBER 10PM", title = "GOODBYE PARTY<br>SPECIAL INVITE ONLY. GOODBYE PARTY WITH MISS BASHFUL", descr = " ") +
+                cover("SAT 19 DECEMBER 10PM")
+
+        scraper.scrape(Jsoup.parse(html, baseUrl), baseUrl).map { it.title } shouldContainExactly listOf("NIGHT")
+    }
+
+    @Test
     fun `a bracketed line with an end stop bills the acts inside it`() {
         lineup("(Anna Mccarthy FEAT. Philip Errico & Michael TAPPER).") shouldContainExactly
             listOf("Anna Mccarthy", "Philip Errico", "Michael TAPPER")

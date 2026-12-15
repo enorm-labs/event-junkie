@@ -146,6 +146,31 @@ class OrwohausCalendarScraperTest {
     }
 
     @Test
+    fun `a heat's list framed by rules bills every band, also with a blank line between the names`() {
+        val calendar =
+            """
+            BEGIN:VCALENDAR
+            BEGIN:VEVENT
+            DTSTART:20270206T170000Z
+            URL:https://www.orwohaus.de/events/be-noise-live-battle-1-staffel-3-viertelfinale/
+            SUMMARY:BE NOISE - Live Battle - 1. Staffel 3. Viertelfinale
+            CATEGORIES:Konzert
+            DESCRIPTION:Pro Abend treten acht Bands gegeneinander an.\nBands für diese Vorrunde:\
+             n-\n&nbsp\;\n\nInfektum\n\nRuin Royal\n\nNostertia\n\nSpezialeffekt \n\n&nbsp\;\n-\nVVK: 1
+             1\,00 €\n\nDoors: 18:00 Uhr
+            END:VEVENT
+            END:VCALENDAR
+            """.trimIndent()
+
+        scraper
+            .scrape(calendar)
+            .single()
+            .artists
+            .map { it.name } shouldContainExactly
+            listOf("Infektum", "Ruin Royal", "Nostertia", "Spezialeffekt")
+    }
+
+    @Test
     fun `an entry without a URL is skipped and a one-day all-day date carries no time and no end`() {
         val calendar =
             """

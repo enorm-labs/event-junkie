@@ -25,6 +25,20 @@ class ModusComedySeriesTest {
     }
 
     @Test
+    fun `a try-out whose description names jokes is comedy, billing the comedian and the support line`() {
+        // Event 18564.
+        val title = "Fred Costea – ZWEI (Try-Out)"
+        val html = "<p>Fred Costea – ZWEI (Try-Out)<br>Support: Gaston Stabiszewski<br>Bevor Fred auf Tour geht, testet er die neuen Jokes.</p>"
+        val description = Jsoup.parseBodyFragment("""<div class="event-description">$html</div>""").selectFirst(".event-description")
+        val eventType = modusEventType(title, description?.text())
+
+        eventType shouldBe EventType.COMEDY.name
+        modusEventType("Band X – Neues Album (Try-Out)", "Die Band spielt neue Songs.") shouldBe EventType.CONCERT.name
+        modusLineup(title, eventType, description).map { it.name to it.role } shouldBe
+            listOf("Fred Costea" to ArtistRole.HEADLINER, "Gaston Stabiszewski" to ArtistRole.SUPPORT)
+    }
+
+    @Test
     fun `stops at a line ending in sentence punctuation`() {
         lineup("<p>Host: Anna Bomhard<br>Rebecca Pap<br>Wir sind im Comedy-Modus!<br>Ludwig Benecke</p>") shouldBe
             listOf("Anna Bomhard", "Rebecca Pap")

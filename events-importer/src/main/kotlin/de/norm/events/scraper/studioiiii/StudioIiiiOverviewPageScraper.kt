@@ -39,7 +39,8 @@ import java.time.MonthDay
  * A credit line still bills the names after `DJ SETS BY`, `LIVE SETS BY`, `LIVE PERFORMANCES BY`, `DJ PERFORMANCES WITH`
  * or `MUSIC BY`, up to the end of that sentence, and the names between `JOINED BY` and `ON THE DECKS`. A line that opens
  * with `AND` or `&` goes on with the line before it. A title line `INVITES <act>` bills that act first, and once, however the credits space it. A night with
- * only credits is an exhibition. A note the page's editor forgot in the line-up bills nobody.
+ * only credits is an exhibition. A note the page's editor forgot in the line-up bills nobody, and neither does a sentence pasted
+ * onto a capitals name. An `INVITE ONLY` night is private and is skipped (docs/EVENT_SCOPE.md).
  *
  * Accepted limitation: `and` always splits a set list, so an act named with one (`Sun and Moon`)
  * bills as two unless it is a known single act. The venue joins its acts with `AND` in prose.
@@ -80,6 +81,10 @@ class StudioIiiiOverviewPageScraper(
             logger.warn { "Studio IIII cover '$heading' has no readable date or title, skipping" }
             return null
         }
+        if (INVITE_ONLY.containsMatchIn(title)) {
+            logger.info { "Studio IIII cover '$title' is invite-only, skipping" }
+            return null
+        }
         val (start, end) = parseTimes(match.groupValues[TIME_GROUP])
         val text =
             cover
@@ -87,6 +92,7 @@ class StudioIiiiOverviewPageScraper(
                 ?.lines()
                 .orEmpty()
                 .filterNot { SAVE_THE_DATE.matches(it) }
+                .map(::withoutPastedSentence)
                 .let(::joinContinuations)
         val introduction = introductionLines(text.filterNot(::isEditorNote))
         val (notes, lineup) =
@@ -161,8 +167,13 @@ class StudioIiiiOverviewPageScraper(
         ).flatMap { (labelRoom, text) ->
             text
                 .split(ACT_SEPARATOR)
-                .map { it.replace(MORE_TBA, "").replace(SERIAL_CONJUNCTION, "").trim() }
-                .flatMap(::splitSegmentOnConjunctions)
+                .map {
+                    it
+                        .replace(MORE_TBA, "")
+                        .replace(SPECIAL_ACT, "")
+                        .replace(SERIAL_CONJUNCTION, "")
+                        .trim()
+                }.flatMap(::splitSegmentOnConjunctions)
                 .mapNotNull { part -> lineupAct(part, role, labelRoom) }
         }.distinctBy { it.name }
 
@@ -259,6 +270,13 @@ class StudioIiiiOverviewPageScraper(
         val JOINED_WORDS = Regex("""\p{Ll}{2}\p{Lu}\p{Ll}""")
         val LOWERCASE_WORD = Regex("""\p{Ll}{2,}""")
         const val MIN_NOTE_LOWERCASE_WORDS = 2
+
+        /** `KEV KOKO + SPECIAL LIVE ACT` (event 18604): an unnamed guest, who is no act. */
+        val SPECIAL_ACT = Regex("""\s*(?:\+|&|and)\s*special\s+(?:live\s+)?(?:act|guests?)\s*$""", RegexOption.IGNORE_CASE)
+
+        /** A private night the title announces: `SPECIAL INVITE ONLY` (event 18602). */
+        val INVITE_ONLY = Regex("""\b(?:invite|invitation)[\s-]+only\b|\bprivate\s+party\b""", RegexOption.IGNORE_CASE)
+
         val MORE_TBA = Regex("""\s*(?:&|\+|and)\s*more(?:\s+tba)?\.*$""", RegexOption.IGNORE_CASE)
         val SERIAL_CONJUNCTION = Regex("""^\s*(?:and|&)\s+""", RegexOption.IGNORE_CASE)
         val LINE_UP_LABEL = Regex("""^$LINE_UP_WORD\s*:\s*""", RegexOption.IGNORE_CASE)

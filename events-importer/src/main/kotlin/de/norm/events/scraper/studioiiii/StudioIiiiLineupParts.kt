@@ -52,6 +52,15 @@ internal fun afterProse(text: String): String {
 }
 
 /**
+ * A capitals line without the sentence pasted onto its last name: `MEDUSSAR B2B NANATRANQUILLOThis Thursday, we open our doors`
+ * ends at `NANATRANQUILLO` (event 18603).
+ */
+internal fun withoutPastedSentence(line: String): String =
+    PASTED_SENTENCE.find(line)?.takeUnless { cut -> line.substring(0, cut.range.first).any { it.isLowerCase() } }?.let {
+        line.substring(0, it.range.first)
+    } ?: line
+
+/**
  * The lines that introduce the night in a sentence, `FOR THIS EDITION, WE INVITE PROF. DR. …`, and the heading line right before one,
  * `BLAME YOUR PARENTS` (event 15299). A sentence holds a [PROSE_WORD] and a run of [MIN_SENTENCE_WORDS] words with no act separator.
  */
@@ -94,8 +103,8 @@ private val LIVE_TAIL = Regex("""\s*\(live\)\s*$""", RegexOption.IGNORE_CASE)
 /** The venue's spelling of `(HYBRID)`, which [stripArtistSuffix] strips: `NYENNEA (NYBRID)` above two `(HYBRID)` acts (event 15730). */
 private val NYBRID_TAIL = Regex("""\s*\(nybrid\)\s*$""", RegexOption.IGNORE_CASE)
 
-/** A room label inside the line-up, `CLUBROOM:`; group 1 is the room. */
-private val ROOM_LABEL = Regex("""\s*\b(\p{L}*room)\s*:\s*""", RegexOption.IGNORE_CASE)
+/** A room label inside the line-up, `CLUBROOM:` or `CLUBROOM -` (event 18604); group 1 is the room. */
+private val ROOM_LABEL = Regex("""\s*\b(\p{L}*room)(?:\s*:\s*|\s+[-–]\s+)""", RegexOption.IGNORE_CASE)
 
 /** `DJS` or `WITH` after a word, where prose hands over to the names. */
 private val PROSE_MARKER = Regex("""(?<=\p{L}\s)(?:DJS|WITH)\s+""", RegexOption.IGNORE_CASE)
@@ -114,5 +123,8 @@ private val PROSE_WORD = Regex("""\b(?:we|us|our|you|your|they|them|their|it|is|
 
 /** What separates two acts of a line-up line. */
 private val BILL_SEPARATOR = Regex("""[,/&:]|\b(?:and|b2b|vs|feat|ft)\b""", RegexOption.IGNORE_CASE)
+
+/** A capital after a run of capitals, then lowercase: where a pasted sentence starts on an act's name. */
+private val PASTED_SENTENCE = Regex("""(?<=\p{Lu}{2})\p{Lu}\p{Ll}+\b""")
 
 private val CONTINUATION = Regex("""^\s*(?:and|&)\s""", RegexOption.IGNORE_CASE)
