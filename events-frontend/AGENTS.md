@@ -8,7 +8,7 @@ Node 26).
 
 ```sh
 npm run dev                                       # Vite on 5173; /api proxies to the BFF, which must be on 8080
-npm run type-check && npm run lint && npm run check:format && npm run check:knip && npm run test:unit && npm run test:e2e   # the gate, before any PR; knip.jsonc names each knip exception
+npm run type-check && npm run lint && npm run check:format && npm run check:knip && npm run test:unit -- --run && npm run test:e2e   # the gate, before any PR; knip.jsonc names each knip exception
 npm run format                                    # oxfmt; reformatting is intentional, never revert it
 npm run generate:api                              # schema.d.ts from a running BFF; § API Communication has the route without one
 npm run test:a11y                                 # the axe/WCAG sweep alone (a filter over test:e2e)
