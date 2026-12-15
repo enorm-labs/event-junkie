@@ -222,9 +222,6 @@ data class SourceFutureEventsRow(
     val newestEventDate: LocalDate
 )
 
-/**
- * Repository for the `event_artist` join table.
- */
 interface EventArtistRepository : CoroutineCrudRepository<EventArtistEntity, Long> {
     fun findByEventId(eventId: Long): Flow<EventArtistEntity>
 
@@ -237,9 +234,6 @@ interface EventArtistRepository : CoroutineCrudRepository<EventArtistEntity, Lon
     suspend fun deleteByEventId(eventId: Long)
 }
 
-/**
- * Repository for the `event_promoter` join table.
- */
 interface EventPromoterRepository : CoroutineCrudRepository<EventPromoterEntity, Long> {
     fun findByEventId(eventId: Long): Flow<EventPromoterEntity>
 

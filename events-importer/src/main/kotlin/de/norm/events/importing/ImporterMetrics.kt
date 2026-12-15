@@ -28,10 +28,7 @@ import kotlin.time.Duration
 class ImporterMetrics(
     private val registry: MeterRegistry
 ) {
-    /**
-     * Timers, one per source, created on first use; Micrometer de-duplicates by name and tags, and
-     * the cache makes "one timer per source" legible.
-     */
+    /** Micrometer de-duplicates timers by name and tags anyway; the cache makes "one timer per source" legible. */
     private val runTimers = ConcurrentHashMap<String, Timer>()
 
     /**
@@ -46,18 +43,12 @@ class ImporterMetrics(
      */
     private val hasSucceeded = ConcurrentHashMap<String, AtomicLong>()
 
-    /**
-     * Future events currently held per source, backing the `events_future` gauge (#700).
-     */
     private val futureEvents = ConcurrentHashMap<String, AtomicLong>()
 
-    /** Events each source's last run read, backing the `last_event_count` gauge (#4540). */
     private val lastEventCounts = ConcurrentHashMap<String, AtomicLong>()
 
-    /** Each source's collapsed runs in a row, backing the `collapse_streak` gauge (#5934). */
     private val collapseStreaks = ConcurrentHashMap<String, AtomicLong>()
 
-    /** Days since each source last held a future event, backing the `days_since_future_event` gauge (#1498). */
     private val daysSinceFutureEvent = ConcurrentHashMap<String, AtomicLong>()
 
     /**
@@ -68,10 +59,8 @@ class ImporterMetrics(
     /** Backs [SOURCE_RUNNING]; see the class KDoc for why it is not a supplier that queries. */
     private val sourcesRunning = AtomicLong(0)
 
-    /** Backs `db.events{horizon="all"}`. */
     private val eventsTotal = AtomicLong(0)
 
-    /** Backs `db.events{horizon="future"}`. */
     private val eventsFuture = AtomicLong(0)
 
     /** Backs [ARTIST_LOOKUP_TICK_LAST_SUCCESS]: epoch seconds of the last lookup tick that finished; 0 before the first (#2059). */
@@ -229,13 +218,9 @@ class ImporterMetrics(
     }
 
     /**
-     * `importer.source.has_succeeded{source}`: 1 if this source has ever completed a run, 0 if
-     * never, and the series exists either way (#618). [SOURCE_LAST_SUCCESS] only exists once a
-     * source has succeeded, so a venue that has never worked cannot be stale: 86 sources, 84
-     * series on staging, and the two missing were the only two broken. Not fixed by publishing
-     * `last_success = 0`, which asserts a success at the epoch, nor by `absent()` or `unless` in
-     * the rule, which joins two series and reports every source as never-succeeded during a gap in
-     * the other (#625 dropped half of all points for days). One series carrying the fact is atomic.
+     * `importer.source.has_succeeded{source}`: 1 if this source has ever completed a run, else 0 (#618).
+     * The series exists for every source, so a rule finds a venue that never worked; [SOURCE_LAST_SUCCESS] exists only after a success.
+     * `last_success = 0` would claim a success at the epoch, and a rule joining two series misfires during a gap in either (#625).
      */
     fun publishHasSucceeded(
         sourceSlug: String,
@@ -246,13 +231,9 @@ class ImporterMetrics(
 
     /**
      * `importer.source.events_future{source}`: how many future events this source holds now,
-     * refreshed from the database (#700). Not a tag on `db.events`, whose rule selects with `max`
-     * and would keep picking the global series. Not `importer.events.written`, a counter that
-     * cannot tell "wrote nothing" from "was restarted". Zero is a value: [MetricsRefreshService]
-     * publishes it for every enabled source the count query returns no row for, since a source
-     * missing from the exposition reads as healthy. Zero is also not broken: a venue with nothing
-     * on for three weeks is legitimately at zero, so the rule asks for zero now against a non-zero
-     * recent history.
+     * refreshed from the database (#700). A `db.events` tag would lose to the global series under the rule's `max`,
+     * and the `importer.events.written` counter cannot tell "wrote nothing" from a restart.
+     * [MetricsRefreshService] publishes zero for a source with no row, because a missing series reads as healthy.
      */
     fun publishFutureEvents(
         sourceSlug: String,
@@ -330,7 +311,6 @@ class ImporterMetrics(
         }
     }
 
-    /** Each per-source gauge's meter name and holder map, for [retainSources]. */
     private val perSourceGauges: List<Pair<String, ConcurrentHashMap<String, AtomicLong>>> =
         listOf(
             SOURCE_LAST_SUCCESS to lastSuccessEpochSeconds,
@@ -382,15 +362,12 @@ class ImporterMetrics(
 
     private fun markSucceededNow(sourceSlug: String) = publishLastSuccess(sourceSlug, System.currentTimeMillis() / MILLIS_PER_SECOND)
 
-    /** Called by [MetricsRefreshService]; see the class KDoc for why a scheduler rather than a supplier. */
     fun updateSourcesRunning(count: Long) = sourcesRunning.set(count)
 
     /**
-     * `importer.sources.failed{reason}`: how many enabled sources sit `FAILED` on this reason now,
-     * from `event_source.last_failure_reason` (#708). The counter `importer.scrape.failures` says a
-     * failure happened; this says how many sources are in it at once, which is the difference between
-     * one venue's DNS and the cluster's. Refreshed from the database, so a deploy does not blank it,
-     * and published for every reason so a zero is a zero and not an absence.
+     * `importer.sources.failed{reason}`: how many enabled sources are `FAILED` for this reason now (#708).
+     * Unlike the `importer.scrape.failures` counter, it tells one venue's DNS from the cluster's.
+     * Refreshed from the database for every reason, so a deploy does not blank it and a zero is not an absence.
      */
     fun publishFailedSources(
         reason: String,
@@ -399,7 +376,6 @@ class ImporterMetrics(
         failedSources.publishPerSource(reason, SOURCES_FAILED, count, Tags.of(TAG_REASON, reason))
     }
 
-    /** Called by [MetricsRefreshService]. */
     fun updateEventCounts(
         total: Long,
         future: Long
@@ -424,7 +400,6 @@ class ImporterMetrics(
          */
         val advancesLastSuccess: Boolean
     ) {
-        /** The source was scraped and its events upserted. */
         SUCCESS("success", advancesLastSuccess = true),
 
         /**
@@ -447,10 +422,8 @@ class ImporterMetrics(
     enum class WriteOperation(
         val tag: String
     ) {
-        /** The event did not exist and was written. */
         INSERTED("inserted"),
 
-        /** The event existed and its content had changed. */
         UPDATED("updated"),
 
         /** The event existed and was byte-identical, so no UPDATE was issued. */
@@ -488,16 +461,10 @@ class ImporterMetrics(
         private const val ENRICHMENT_FIELDS_FILLED = "importer.enrichment.fields_filled"
         private const val SOURCE_LAST_SUCCESS = "importer.source.last_success"
 
-        /** `importer.translations{outcome}` — attempts and how many produced a text. See [recordTranslation]. */
         const val TRANSLATIONS = "importer.translations"
 
-        /** `importer.artists.lookup_tick.last_success` — epoch seconds of the last finished [ArtistLookupSweep] tick. */
         private const val ARTIST_LOOKUP_TICK_LAST_SUCCESS = "importer.artists.lookup_tick.last_success"
 
-        /**
-         * `importer.source.has_succeeded{source}`, the series that exists for a source which has never
-         * worked. See [publishHasSucceeded].
-         */
         private const val SOURCE_HAS_SUCCEEDED = "importer.source.has_succeeded"
 
         /**
@@ -506,19 +473,12 @@ class ImporterMetrics(
          */
         const val SOURCE_EVENTS_FUTURE = "importer.source.events_future"
 
-        /** `importer.source.last_event_count{source}` (#4540). See [publishLastEventCount]. */
         private const val SOURCE_LAST_EVENT_COUNT = "importer.source.last_event_count"
 
-        /** `importer.source.collapses{source}` (#5934). See [recordCollapse]. */
         private const val SOURCE_COLLAPSES = "importer.source.collapses"
 
-        /** `importer.source.collapse_streak{source}` (#5934). See [publishCollapseStreak]. */
         const val SOURCE_COLLAPSE_STREAK = "importer.source.collapse_streak"
 
-        /**
-         * `importer.source.days_since_future_event{source,known_quiet}` (#1498). See
-         * [publishDaysSinceFutureEvent].
-         */
         const val SOURCE_DAYS_SINCE_FUTURE_EVENT = "importer.source.days_since_future_event"
         private const val TAG_KNOWN_QUIET = "known_quiet"
 
@@ -526,7 +486,6 @@ class ImporterMetrics(
         private const val TAG_KNOWN_BLOCKED = "known_blocked"
         private const val SOURCE_RUNNING = "importer.source.running"
 
-        /** `importer.sources.failed{reason}` (#708). See [publishFailedSources]. */
         const val SOURCES_FAILED = "importer.sources.failed"
 
         /**

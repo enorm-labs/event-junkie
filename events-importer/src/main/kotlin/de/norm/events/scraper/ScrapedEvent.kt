@@ -21,7 +21,6 @@ import java.time.LocalTime
  * strings the service layer resolves.
  */
 data class ScrapedEvent(
-    /** Main headline or name of the event. */
     val title: String,
     /** Secondary line, often a tour name or support acts. */
     val subtitle: String? = null,
@@ -55,7 +54,6 @@ data class ScrapedEvent(
      * event never uses both (#316).
      */
     val room: String? = null,
-    /** URL of the event's poster or flyer image. */
     val imageUrl: String? = null,
     val sourceUrl: String,
     /**
@@ -165,11 +163,9 @@ data class ScrapedEvent(
             .withDescriptionGapFrom(fallback)
             .copy(typeIsFallback = if (eventType == null) fallback.typeIsFallback else typeIsFallback)
 
-    /** [withGapsFrom] for the description, which takes its second language with it. */
     private fun withDescriptionGapFrom(fallback: ScrapedEvent): ScrapedEvent =
         if (description != null) this else copy(description = fallback.description, descriptionAlt = fallback.descriptionAlt)
 
-    /** [withGapsFrom] for the subtitle, the date and times, and the links. */
     private fun withScheduleAndTextGapsFrom(fallback: ScrapedEvent): ScrapedEvent =
         copy(
             subtitle = subtitle ?: fallback.subtitle,
@@ -186,7 +182,6 @@ data class ScrapedEvent(
             genre = genre ?: fallback.genre
         )
 
-    /** [withGapsFrom] for the prices, the flags, the status, the lineup and the promoters. */
     private fun withTicketAndLineupGapsFrom(fallback: ScrapedEvent): ScrapedEvent =
         copy(
             pricePresale = pricePresale ?: fallback.pricePresale,
@@ -299,13 +294,9 @@ private fun resolveEventType(
     return override ?: resolved
 }
 
-/**
- * A raw artist reference extracted from a scraped event.
- */
 data class ScrapedArtist(
     /** Artist or band name as it appears on the website. */
     val name: String,
-    /** Role in the lineup. Defaults to headliner. */
     val role: ArtistRole = ArtistRole.HEADLINER,
     /**
      * The room or floor the act plays (e.g. "Panorama Bar") when the lineup is split across rooms.
@@ -340,7 +331,6 @@ data class ScrapedArtist(
     /** How the acts of [slot] share their set. Set with [slot], and null where it is. */
     val slotJoin: SlotJoin? = null
 ) {
-    /** How this act joins the act billed before it, or null for none. */
     val joinWithPrevious: SlotJoin?
         get() =
             when {
@@ -350,8 +340,6 @@ data class ScrapedArtist(
             }
 
     /**
-     * Converts this scraped artist into an [EventArtistEntity].
-     *
      * @param billingOrder the position in the lineup (0-based).
      */
     fun toEventArtistEntity(

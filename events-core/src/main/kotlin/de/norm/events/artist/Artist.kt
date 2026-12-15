@@ -3,15 +3,11 @@ package de.norm.events.artist
 import java.time.Instant
 
 /**
- * Represents a musical artist or band that performs at events.
- *
  * Artists are normalized separately so they can be linked to multiple events
  * and enriched with metadata (bio, social links, images) over time.
  */
 data class Artist(
-    /** Database primary key, `null` before persistence. */
     val id: Long? = null,
-    /** Stage name or band name. */
     val name: String,
     /** URL-friendly identifier, derived from the name. Example: `"the-adicts"` */
     val slug: String,
@@ -40,7 +36,6 @@ data class Artist(
     val descriptionAltSourceUrl: String? = null,
     /** `WIKIPEDIA` for the other wiki's own article, `MACHINE` for a translation (#1861). Set exactly when [descriptionAlt] is. */
     val descriptionAltOrigin: String? = null,
-    /** URL of the artist's photo or band logo. */
     val imageUrl: String? = null,
     /** Who to credit for [imageUrl], worded as the archive publishes it. Null exactly when [imageUrl] is. */
     val imageAttribution: String? = null,
