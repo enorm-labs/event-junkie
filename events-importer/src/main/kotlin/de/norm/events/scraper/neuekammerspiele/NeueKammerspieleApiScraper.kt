@@ -32,11 +32,22 @@ import tools.jackson.databind.JsonNode
  * (EVENT_SCOPE.md §5, recurring nights).
  * - **A Berliner Philharmoniker night is a live broadcast** of a classical concert, filed `Konzert`: dropped (§3.4).
  * - **A ticketed date's slug ends in its kinoheld show id** (`die-lieben-eltern-3714637992`), which is the ticket link.
+ * - **The monthly `Foyerkonzert` placeholder stays up after the venue posts the night with its act** (`Foyerkonzert – JUNIA`).
+ * [dropAnnouncedPlaceholders] drops the placeholder then; alone on its night it stays, because the concert takes place.
  */
 class NeueKammerspieleApiScraper {
     private val logger = KotlinLogging.logger {}
 
     fun scrapePage(json: String): TecPage = parseTecPage(json, EventSource.NEUE_KAMMERSPIELE, ::toScrapedEvent)
+
+    /** [events] without a bare `Foyerkonzert` whose date and start time a named foyer concert shares, read across every page. */
+    fun dropAnnouncedPlaceholders(events: List<ScrapedEvent>): List<ScrapedEvent> {
+        val announced = events.filter { FOYER_CONCERT.matches(it.title) }.mapTo(HashSet()) { it.eventDate to it.startTime }
+        val (placeholders, kept) =
+            events.partition { it.title.equals(FOYER_CONCERT_SERIES, ignoreCase = true) && (it.eventDate to it.startTime) in announced }
+        placeholders.forEach { logger.debug { "Skipping Neue Kammerspiele placeholder '${it.sourceId}': the night's act is posted" } }
+        return kept
+    }
 
     private fun toScrapedEvent(event: JsonNode): ScrapedEvent? {
         val url = event.stringOrNull("url") ?: return null
@@ -96,6 +107,9 @@ class NeueKammerspieleApiScraper {
 
         val GAME_NIGHT = Regex("""spieleabend""", RegexOption.IGNORE_CASE)
 
+        /** The bare title of a foyer concert whose act is not posted yet. */
+        const val FOYER_CONCERT_SERIES = "Foyerkonzert"
+
         /** The foyer concert series, whose title names the act after a dash: `Foyerkonzert – JUNIA`. */
         val FOYER_CONCERT = Regex("""^Foyerkonzert\s*[–-]\s*(.+)$""", RegexOption.IGNORE_CASE)
 
@@ -127,7 +141,7 @@ class NeueKammerspieleApiScraper {
             description: String?
         ): List<ScrapedArtist> {
             FOYER_CONCERT.find(title)?.let { return headlinersFromTitle(it.groupValues[1]) }
-            val unbilled = title.startsWith("Foyerkonzert", ignoreCase = true) || "jam session" in title.lowercase()
+            val unbilled = title.startsWith(FOYER_CONCERT_SERIES, ignoreCase = true) || "jam session" in title.lowercase()
             return if (unbilled) emptyList() else buildArtistsForEventType(title, null, type, description)
         }
     }

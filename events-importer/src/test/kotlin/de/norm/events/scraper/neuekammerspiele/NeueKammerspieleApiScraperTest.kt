@@ -92,6 +92,22 @@ class NeueKammerspieleApiScraperTest {
     }
 
     @Test
+    fun `drops the bare foyer concert on a night whose act is posted`() {
+        val night = scraper.dropAnnouncedPlaceholders(events).filter { it.eventDate == LocalDate.of(2027, 1, 26) && it.startTime == LocalTime.of(20, 0) }
+
+        night.map { it.title } shouldBe listOf("Foyerkonzert – JUNIA")
+        scraper.dropAnnouncedPlaceholders(events) shouldHaveSize events.size - 1
+    }
+
+    @Test
+    fun `keeps the bare foyer concert alone on its night`() {
+        val placeholder = event("foyerkonzert-3-3")
+
+        scraper.dropAnnouncedPlaceholders(listOf(placeholder)) shouldBe listOf(placeholder)
+        scraper.dropAnnouncedPlaceholders(listOf(placeholder, event("foyerkonzert-3-3-6").copy(startTime = LocalTime.of(21, 0)))) shouldHaveSize 2
+    }
+
+    @Test
     fun `keeps the jam session as a concert with no act`() {
         val jam = events.single { it.title == "Jam Session" }
 

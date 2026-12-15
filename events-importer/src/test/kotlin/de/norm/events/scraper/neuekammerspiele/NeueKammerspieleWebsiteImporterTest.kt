@@ -6,6 +6,7 @@ import de.norm.events.scraper.ImportResult
 import de.norm.events.scraper.fixtureText
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.matchers.collections.shouldHaveSize
+import io.kotest.matchers.collections.shouldNotContain
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
@@ -32,12 +33,13 @@ class NeueKammerspieleWebsiteImporterTest {
     }
 
     @Test
-    fun `follows the cursor to the second page and keeps the stage programme`() =
+    fun `follows the cursor to the second page and keeps the stage programme without the announced placeholder`() =
         runTest {
             val result = importer.importEvents(sourceUrl)
 
             result.shouldBeInstanceOf<ImportResult.Success>()
-            result.events shouldHaveSize 25
+            result.events shouldHaveSize 24
+            result.events.map { it.sourceId } shouldNotContain "neue_kammerspiele:foyerkonzert-3-3"
             result.complete shouldBe true
             result.etag.shouldBeNull()
             result.lastModified.shouldBeNull()
