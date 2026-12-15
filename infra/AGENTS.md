@@ -9,7 +9,7 @@ about to change something, and repeats none of it.
 **Never run `tofu plan`, `tofu apply`, `tofu destroy`, or `tofu import` on your own initiative.** They reach real infrastructure, they spend money, and two of
 them change things people depend on. `scripts/guard-bash.sh` asks before each. If a task appears to require one, stop and say so — do not go looking for a token.
 
-**On an explicit, specific instruction — "apply staging", "destroy the staging stack" — you may**, under two conditions:
+**On an explicit, specific instruction — "apply staging", "destroy the staging stack" — you may**, under these three conditions:
 
 - **Show the plan first and check it against what you expect.** `tofu plan -destroy` before a destroy, `plan` before an apply. State the resource count you
   expect _before_ running it, and stop if it differs. A destroy that touches `bootstrap/` or names a DNS zone is wrong no matter who asked for it.

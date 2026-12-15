@@ -44,7 +44,7 @@ The proof obligation is what makes the workload safe at all: `scripts/comment-li
 drop the run claims, and a comment-only change that turns a test red went further than intended.
 
 **Your final message is the report, and there is no second turn.** The run ends the moment you stop calling tools; a closing line like _"I'll compile the
-report once the checks finish"_ is the whole deliverable, and the job still reports success. Finish the work, then write the Output section as your last
+report once the checks finish"_ is the whole deliverable, and the job fails its stub check, with the work lost. Finish the work, then write the Output section as your last
 message.
 
 **Every count in the report carries the command that produced it, zeros and non-zeros alike** — a `git grep -c`, a script's summary line,
