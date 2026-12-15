@@ -265,6 +265,8 @@ class PromoterNormalizerTest {
             // The whole name in capitals is still shouted, and the acronym list still applies.
             canonicalPromoterName("HC HAINICH CONCERTS GMBH") shouldBe "Hc Hainich"
             canonicalPromoterName("TV NOIR GmbH") shouldBe "TV Noir"
+            // A shouted name whose initialism is pinned in the corrections map (#6664).
+            canonicalPromoterName("HFMN CREW") shouldBe "HFMN Crew"
         }
     }
 
