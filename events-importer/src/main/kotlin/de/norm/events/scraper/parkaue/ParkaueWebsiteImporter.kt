@@ -8,6 +8,7 @@ import de.norm.events.scraper.LimitedAspect
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.SharedPages
 import de.norm.events.scraper.VenueLimitations
+import io.github.oshai.kotlinlogging.KotlinLogging
 import org.jsoup.nodes.Document
 import org.springframework.stereotype.Component
 
@@ -18,7 +19,8 @@ import org.springframework.stereotype.Component
  * (its slug) for the text and a photo.
  *
  * About half the dates are morning shows for schools. EVENT_SCOPE.md §3.5 marks an age under 10 `for-children`; a 10+
- * or 14+ play is an ordinary show (#5078).
+ * or 14+ play is an ordinary show (#5078). A workshop for school classes is out of scope (§3.2). Its month row reads like
+ * a play, so its production page decides, and [withProduction] drops its dates (#6630).
  *
  * @see ParkaueMonthPageScraper for a month page.
  * @see ParkaueProductionPageScraper for a production page.
@@ -28,6 +30,8 @@ import org.springframework.stereotype.Component
 class ParkaueWebsiteImporter(
     htmlFetcher: HtmlFetcher
 ) : AbstractMonthPagesWebsiteImporter(htmlFetcher, "Theater an der Parkaue", "a[href]", ParkaueMonthPageScraper()::scrape) {
+    private val logger = KotlinLogging.logger {}
+
     override val eventSource: EventSource = EventSource.PARKAUE
 
     override fun monthPageUrls(
@@ -46,7 +50,13 @@ class ParkaueWebsiteImporter(
     private fun withProduction(
         production: ParkaueProduction,
         event: ScrapedEvent
-    ): ScrapedEvent = event.copy(description = production.description, imageUrl = event.imageUrl ?: production.imageUrl)
+    ): ScrapedEvent? {
+        if (production.workshop) {
+            logger.info { "Skipping Theater an der Parkaue date ${event.sourceId}: a workshop, out of scope" }
+            return null
+        }
+        return event.copy(description = production.description, imageUrl = event.imageUrl ?: production.imageUrl)
+    }
 
     private companion object {
         val MONTH_PAGE = Regex("""/spielplan/spielplan/\d{4}-\d{2}/$""")

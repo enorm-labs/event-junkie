@@ -131,4 +131,22 @@ class ParkaueMonthPageScraperTest {
         text shouldStartWith "Wenn du etwas beobachtest, das nicht okay ist – traust du dich, etwas zu sagen?\n\nKemi findet wandern blöd"
         text shouldNotContain "Audiodeskription"
     }
+
+    @Test
+    fun `reads a production page whose fee names a workshop as a workshop`() {
+        val url = "https://www.parkaue.de/spielplan/spielplan/2026-12/erinnern-und-empowern-6/1977/"
+
+        ParkaueProductionPageScraper().scrape(fixtureDocument("parkaue/parkaue-production-workshop.html", url)).workshop shouldBe true
+    }
+
+    @Test
+    fun `reads a play as no workshop, also when a festival blurb offers workshops beside it`() {
+        val productions =
+            listOf("pinocchio", "wolf", "a-study-of-losses").map { name ->
+                val url = "https://www.parkaue.de/spielplan/spielplan/2026-12/$name/1/"
+                ParkaueProductionPageScraper().scrape(fixtureDocument("parkaue/parkaue-production-$name.html", url))
+            }
+
+        productions.map { it.workshop } shouldContainExactly listOf(false, false, false)
+    }
 }

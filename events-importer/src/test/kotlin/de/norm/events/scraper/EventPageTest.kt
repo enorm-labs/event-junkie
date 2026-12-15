@@ -170,6 +170,23 @@ class EventPageTest {
         }
 
     @Test
+    fun `drops every row of a shared page that files the production as out of scope, and only those`() =
+        runTest {
+            stubPage("<p>Workshop</p>")
+            coEvery { htmlFetcher.fetchDocument(otherPage) } returns Jsoup.parse("<p>Another</p>", otherPage)
+
+            val result =
+                enrichFromSharedPages(
+                    htmlFetcher::fetchDocument,
+                    listOf(event, evening, matinee),
+                    { it.selectFirst("p")?.text() },
+                    { blurb, row -> row.copy(description = blurb).takeUnless { blurb == "Workshop" } }
+                )
+
+            result shouldBe listOf(matinee.copy(description = "Another"))
+        }
+
+    @Test
     fun `groups rows by the given key rather than the page url`() =
         runTest {
             stubPage("<p>A blurb</p>")

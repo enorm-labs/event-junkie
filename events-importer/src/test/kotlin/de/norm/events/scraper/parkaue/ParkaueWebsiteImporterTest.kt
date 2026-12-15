@@ -59,6 +59,21 @@ class ParkaueWebsiteImporterTest {
         }
 
     @Test
+    fun `importEvents drops the dates of a workshop production and keeps the plays of the same month`() =
+        runTest {
+            stubFetcher("${month}2026-12/" to "parkaue/parkaue-month-2026-12.html", fetcher = htmlFetcher)
+            coEvery { htmlFetcher.fetchDocument(match { "/erinnern-und-empowern-6/" in it }) } answers
+                { fixtureDocument("parkaue/parkaue-production-workshop.html", firstArg()) }
+
+            val events = importer.importEvents(entryUrl).shouldBeInstanceOf<ImportResult.Success>().events
+            val december = events.filter { "/2026-12/" in it.sourceUrl }
+
+            december.none { "/erinnern-und-empowern-6/" in it.sourceUrl } shouldBe true
+            december shouldHaveSize 20 - 2
+            december.filter { "/pinocchio/" in it.sourceUrl }.all { it.description.orEmpty().startsWith("Der Tischler") } shouldBe true
+        }
+
+    @Test
     fun `importEvents keeps the other months when one fails`() =
         runTest {
             coEvery { htmlFetcher.fetchDocument("${month}2027-01/") } throws HttpFetchException(503, "${month}2027-01/")

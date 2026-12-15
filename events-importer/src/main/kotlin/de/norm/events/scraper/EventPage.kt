@@ -95,7 +95,8 @@ internal fun interface ReadEventPage {
 /**
  * [events] enriched from the pages they share: a performance listing whose rows link one page per
  * production. Each distinct [key] (the page URL by default) is fetched once, through its first row,
- * with [readEventPage]; [apply] copies the page onto every row that shares it. A page that fails or
+ * with [readEventPage]; [apply] copies the page onto every row that shares it, or returns null to drop
+ * the row: a page that files the production as out of scope. A page that fails or
  * parses to null flags every one of its rows, as [withEventPageOrFlagged] flags one (#2518).
  * With [secondLanguage], each page's version in that language is fetched once more for its text.
  */
@@ -104,7 +105,7 @@ suspend fun <T : Any> enrichFromSharedPages(
     fetch: DocumentFetch,
     events: List<ScrapedEvent>,
     parse: (Document) -> T?,
-    apply: (T, ScrapedEvent) -> ScrapedEvent,
+    apply: (T, ScrapedEvent) -> ScrapedEvent?,
     pageOwns: Set<ScrapedField> = emptySet(),
     key: (ScrapedEvent) -> Any = ScrapedEvent::sourceUrl,
     secondLanguage: SecondLanguagePage? = null
@@ -118,10 +119,9 @@ suspend fun <T : Any> enrichFromSharedPages(
             }
         }
     val alternates = secondLanguage?.let { readAlternates(fetch, pages, it) }.orEmpty()
-    return events.map { event ->
-        val page = pages[key(event)]
-        page?.let { apply(it.parsed, event).withDescriptionAlt(alternates[key(event)]) }
-            ?: event.copy(detailUnavailable = true, detailPageOwns = pageOwns)
+    return events.mapNotNull { event ->
+        val page = pages[key(event)] ?: return@mapNotNull event.copy(detailUnavailable = true, detailPageOwns = pageOwns)
+        apply(page.parsed, event)?.withDescriptionAlt(alternates[key(event)])
     }
 }
 

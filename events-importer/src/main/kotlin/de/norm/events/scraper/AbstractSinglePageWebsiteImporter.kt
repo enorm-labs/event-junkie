@@ -130,11 +130,11 @@ abstract class AbstractSinglePageWebsiteImporter(
 /**
  * The [enrichFromSharedPages] arguments of an [AbstractSinglePageWebsiteImporter] or an
  * [AbstractMonthPagesWebsiteImporter]: [parse] reads one shared page, [apply] writes it into each
- * row that links it, [pageOwns], [key] and [secondLanguage] as there.
+ * row that links it or drops the row, [pageOwns], [key] and [secondLanguage] as there.
  */
 class SharedPages<T : Any>(
     private val parse: (Document) -> T?,
-    private val apply: (T, ScrapedEvent) -> ScrapedEvent,
+    private val apply: (T, ScrapedEvent) -> ScrapedEvent?,
     private val pageOwns: Set<ScrapedField> = emptySet(),
     private val key: (ScrapedEvent) -> Any = ScrapedEvent::sourceUrl,
     private val secondLanguage: SecondLanguagePage? = null

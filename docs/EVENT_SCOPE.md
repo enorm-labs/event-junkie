@@ -223,6 +223,7 @@ venue as a tour operator. Each venue that mixes these into its programme has one
 | T-Werk                | `isOutOfScope` (`TWerkProgrammScraper.kt`); `withProduction`               | Ecstatic Dance Potsdam, a `Tanzworkshop` everyone dances at; a date the production page places at another house, such as WOW in the Waschhaus Arena                                      |
 | Neue Kammerspiele     | `NeueKammerspieleApiScraper.programmeType`                                 | A film: no stage category (`Theater`, `Konzert`, `Comedy`, `Lesung`, `Vortrag`) and a category beside the admission tags. The open `Karten- und Brettspieleabend`, where the guests play |
 | Klubhaus Ludwigsfelde | `isOutOfScope` (`KlubhausLudwigsfeldeOverviewPageScraper.kt`)              | The `Kino` category: the Klubkino films in the basement cinema                                                                                                                           |
+| Parkaue               | `ParkaueProductionPageScraper.feeText`; `withProduction`                   | A production page whose `Kosten` block names a `Workshop`: the `Erinnern und Empowern` workshop that school classes book                                                                 |
 
 A market in a venue's feed stays out, a Christmas market too. Christmas markets get their own page, entered by hand
 (§3.7). The predicates above do not change for it.
