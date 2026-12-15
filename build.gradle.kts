@@ -115,6 +115,19 @@ subprojects {
                 if (requested.group == "org.jetbrains.kotlin") useVersion(requested.version!!)
             }
         }
+        // The Kotlin analysis API under detekt brings CVE-affected lz4, Guava and OpenTelemetry; see gradle.properties.
+        configurations.matching { it.name.startsWith("detekt") }.configureEach {
+            resolutionStrategy.eachDependency {
+                when {
+                    requested.group == "org.lz4" && requested.name == "lz4-java" ->
+                        useTarget("at.yawk.lz4:lz4-java:${property("lz4-detekt.version")}")
+                    requested.group == "com.google.guava" && requested.name == "guava" ->
+                        useVersion(property("guava-buildscript.version").toString())
+                    requested.group == "io.opentelemetry" && requested.name in setOf("opentelemetry-api", "opentelemetry-context") ->
+                        useVersion(property("opentelemetry-detekt.version").toString())
+                }
+            }
+        }
     }
 
     // This repository's detekt rules, on every module's classpath, :detekt-rules included. That is not a cycle:
