@@ -5,6 +5,7 @@ import de.norm.events.scraper.AcceptedLimitation
 import de.norm.events.scraper.ApiClient
 import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.LimitedAspect
+import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.VenueLimitations
 import org.springframework.stereotype.Component
 
@@ -22,12 +23,16 @@ import org.springframework.stereotype.Component
 @Component
 class NeueKammerspieleWebsiteImporter(
     apiClient: ApiClient
-) : AbstractTecImporter(apiClient, "Neue Kammerspiele", NeueKammerspieleApiScraper()::scrapePage, MAX_PAGES) {
+) : AbstractTecImporter(apiClient, "Neue Kammerspiele", SCRAPER::scrapePage, MAX_PAGES) {
     override val eventSource: EventSource = EventSource.NEUE_KAMMERSPIELE
+
+    override fun combine(events: List<ScrapedEvent>): List<ScrapedEvent> = SCRAPER.dropAnnouncedPlaceholders(events)
 
     private companion object {
         /** Safety bound on the cursor walk; the programme fills two pages today. */
         const val MAX_PAGES = 8
+
+        val SCRAPER = NeueKammerspieleApiScraper()
     }
 }
 

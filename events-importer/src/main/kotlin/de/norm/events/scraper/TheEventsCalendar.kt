@@ -100,14 +100,18 @@ abstract class AbstractTecImporter(
     /** The endpoint has no default end date, and a failed page or the page cap makes the walk incomplete, which skips the cleanup (#5028). */
     final override val listsWholeProgramme: Boolean = true
 
+    /** Every page's events at once, for a rule that compares two events the walk may have read on different pages. */
+    protected open fun combine(events: List<ScrapedEvent>): List<ScrapedEvent> = events
+
     final override suspend fun importEvents(
         url: String,
         etag: String?,
         lastModified: String?
     ): ImportResult {
         val listing = apiClient.walkTecEvents(eventSource, windowedUrl(url), maxPages, scrapePage)
-        importLogger.info { "Scraped ${listing.items.size} event(s) from $venueName across ${listing.pages} page(s)" }
-        return ImportResult.Success(events = listing.items, etag = null, lastModified = null, complete = listing.complete)
+        val events = combine(listing.items)
+        importLogger.info { "Scraped ${events.size} event(s) from $venueName across ${listing.pages} page(s)" }
+        return ImportResult.Success(events = events, etag = null, lastModified = null, complete = listing.complete)
     }
 
     private fun windowedUrl(url: String): String = runningLookback?.let { "$url${url.querySeparator()}start_date=${LocalDate.now(clock).minus(it)}" } ?: url
