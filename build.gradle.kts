@@ -116,7 +116,8 @@ subprojects {
             }
         }
         // The Kotlin analysis API under detekt brings CVE-affected lz4, Guava and OpenTelemetry; see gradle.properties.
-        configurations.matching { it.name.startsWith("detekt") }.configureEach {
+        // `:detekt-rules` gets it through detekt-test as well, on its test classpaths.
+        configurations.matching { it.name.startsWith("detekt") || project.path == ":detekt-rules" }.configureEach {
             resolutionStrategy.eachDependency {
                 when {
                     requested.group == "org.lz4" && requested.name == "lz4-java" ->
