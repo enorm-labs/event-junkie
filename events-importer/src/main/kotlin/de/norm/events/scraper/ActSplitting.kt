@@ -168,7 +168,6 @@ private val KNOWN_SINGLE_ACTS_FOLDED: Set<String> = KNOWN_SINGLE_ACTS.mapTo(Hash
  */
 private fun isKnownSingleAct(name: String): Boolean = knownBillingKey(name) in KNOWN_SINGLE_ACTS_FOLDED
 
-/** [KNOWN_SHARED_SURNAME_PAIRS] with its keys folded as [KNOWN_SINGLE_ACTS_FOLDED] folds its entries. */
 private val KNOWN_SHARED_SURNAME_PAIRS_FOLDED: Map<String, List<String>> =
     KNOWN_SHARED_SURNAME_PAIRS.mapKeys { (billing, _) -> billing.withoutMarks() }
 
@@ -229,7 +228,6 @@ fun splitBackToBack(artist: ScrapedArtist): List<ScrapedArtist> =
         artist.copy(name = name, b2bWithPrevious = artist.b2bWithPrevious || index > 0, featuredWithPrevious = artist.featuredWithPrevious && index == 0)
     }
 
-/** [splitBackToBack] with each part after the first marked as joined to the part before it. */
 internal fun backToBackParts(line: String): List<SlotPart> = splitBackToBack(line).mapIndexed { index, part -> SlotPart(part, b2bWithPrevious = index > 0) }
 
 /** A run of pictographic emoji, with the variation selector and zero-width joiner that compose one. */
@@ -384,7 +382,6 @@ private const val MIN_COMMAS_FOR_A_LIST = 2
  */
 private fun topLevelCommas(text: String): List<Int> = text.indices.filter { text[it] == ',' && !isInsideBrackets(text, it) }
 
-/** Where [separator] matches in [text] outside any bracket. */
 private fun cutsOutsideBrackets(
     text: String,
     separator: Regex
@@ -404,7 +401,6 @@ private fun piecesAt(
     return cutAt(segment, cuts).map { it.trim() }.filter { it.isNotBlank() }.ifEmpty { listOf(segment) }
 }
 
-/** Splits [text] at the given separator [cuts], dropping the separators themselves. */
 private fun cutAt(
     text: String,
     cuts: List<IntRange>
@@ -434,16 +430,9 @@ private val TRAILING_ANNOTATION = Regex("""\([^()]*\)\s*$""")
 
 /**
  * The acts of a bullet-separated bill, or `null` when [title] is not one (#1818).
- *
- * A bill is recognised by every segment carrying its own trailing annotation, which is the venue
- * writing `<act> (<country>, <label>)` once per act: Urban Spree's `New Candys (IT, Fuzz Club) •
- * BLKE (DE, Tonzonen)` was stored as a single 46-character artist. A night's strapline never
- * carries one, so `June Cocó • Berlin (Kulturhaus Insel) • EP Release Show` stays whole on its last
- * segment — the near miss, and the reason the annotation is required on *every* segment rather than
- * on any. One of the nine top-level bullet titles on production matches.
- *
- * Bracket-aware like the comma and the hard separators: Migas writes a record's running time as
- * `(Ostgut Ton, 2019 • 43 min • vinyl)`, where the bullets are the label's own punctuation.
+ * Every segment needs its own `(<country>, <label>)`, as in `New Candys (IT, Fuzz Club) • BLKE (DE, Tonzonen)`.
+ * One annotation is not enough: `June Cocó • Berlin (Kulturhaus Insel) • EP Release Show` is a strapline.
+ * A bullet inside brackets is punctuation: Migas writes `(Ostgut Ton, 2019 • 43 min • vinyl)`.
  */
 private fun bulletCoBill(title: String): List<String>? {
     val cuts = cutsOutsideBrackets(title, BULLET_SEPARATOR)
@@ -463,17 +452,9 @@ private val TYPOGRAPHIC_FORMS =
 private val NOT_PHRASE_CHARACTER = Regex("""[^\p{L}\p{N}&\s]""")
 
 /**
- * The comparison form of a line of prose or a title: accents stripped, typographic forms folded,
- * lower case, punctuation dropped **without joining the words it sat between**, whitespace
- * collapsed.
- *
- * **Deliberately not [MusicBrainzMatcher.fold][de.norm.events.musicbrainz.MusicBrainzMatcher.fold]**,
- * which maps `and`/`und`/`&` onto one token. Under that fold a description reading `D-Block Europe
- * und French Montana` is the same string as the title `D-Block Europe, French Montana`, so
- * [corroboratedActs] reads the bill as one act's own name and keeps it fused — measured, and the
- * reason this fold exists separately (#1832). Keeping the conjunction keeps `A, B` and `A und B`
- * apart, while dropping the comma and the apostrophe makes `Yes, I’m Very Tired Now` and a blurb's
- * `Yes I'm Very Tired Now` one string, which is what protects the band.
+ * The comparison form of prose or a title: accents and typographic forms folded, lower case, punctuation dropped without joining words.
+ * Not [MusicBrainzMatcher.fold][de.norm.events.musicbrainz.MusicBrainzMatcher.fold]: its conjunction token reads a blurb's `A und B` as the title `A, B`.
+ * Dropping the comma and apostrophe makes `Yes, I’m Very Tired Now` match a blurb's `Yes I'm Very Tired Now`.
  */
 private fun phraseForm(text: String): String =
     text
@@ -528,20 +509,9 @@ private fun extendFromDescription(
         ?: segment
 
 /**
- * The acts a single-comma title bills, when the event's own [description] corroborates them, or
- * `null` to leave the title whole (#1832).
- *
- * A single top-level comma decides nothing by itself ([MIN_COMMAS_FOR_A_LIST]) — `Hey, Nothing` is
- * a band and `D-Block Europe, French Montana` is a bill. The description is the evidence the title
- * lacks, and it answers in two steps, both required:
- *
- * 1. **The whole title standing in the description as a phrase is a name**, not a bill, and is kept
- *    whole. This is what `Kitty, Daisy & Lewis` and `Yes, I’m Very Tired Now` rest on.
- * 2. **Otherwise every candidate act must be named in it** as a whole word. One segment the blurb
- *    never mentions makes the split a guess, and the title is kept.
- *
- * Whatever the description does not decide is left alone: no description, or a title whose segments
- * it does not all name, keeps today's answer exactly.
+ * The acts a single-comma title bills, when the event's own [description] corroborates them, or `null` to leave the title whole (#1832).
+ * One comma decides nothing ([MIN_COMMAS_FOR_A_LIST]): `Hey, Nothing` is a band and `D-Block Europe, French Montana` a bill.
+ * A blurb that states the whole title makes it a name (`Kitty, Daisy & Lewis`); otherwise it must name every act as a whole word.
  */
 private fun corroboratedActs(
     title: String,
@@ -560,22 +530,15 @@ private fun corroboratedActs(
         ?.map { extendFromDescription(description, it) }
 }
 
-/** A bill is at least two acts; one segment is the title itself. */
 private const val MIN_CORROBORATED_ACTS = 2
 
 /** A conjunction as it stands between two names once both sides are in [phraseForm]. */
 private const val JOINED_BY_CONJUNCTION = """\s+(?:&|and|und)\s+"""
 
 /**
- * Whether two neighbouring [candidates] are joined by a conjunction in the title **and** in the
- * description alike, which makes them one act rather than two.
- *
- * Kantine am Berghain bills `Parlour Magic, Fee Aviv und Ghosts & Errors` and writes `GHOSTS &
- * ERRORS` throughout its blurb: the conjunction split inside that comma segment is wrong, and
- * nothing in the title says so. Both sides are required, because a description joining two acts
- * on its own proves the opposite — Uber Eats writes `D-Block Europe und French Montana` for a
- * bill its title separates with a comma. A pair joined in both places leaves the whole segment
- * to the ordinary rules rather than guessing which of the two readings to keep.
+ * Whether two neighbouring [candidates] are joined by a conjunction in the title and in the description alike, making them one act.
+ * Kantine am Berghain bills `Parlour Magic, Fee Aviv und Ghosts & Errors` and writes `GHOSTS & ERRORS` in its blurb.
+ * The title must join them too: Uber Eats writes `D-Block Europe und French Montana` for its comma bill.
  */
 private fun conjoinedAlike(
     titlePhrase: String,
@@ -590,7 +553,6 @@ private fun conjoinedAlike(
         joined.containsMatchIn(titlePhrase) && joined.containsMatchIn(descriptionPhrase)
     }
 
-/** Hard separators that always delimit acts in a support/lineup line: comma, plus, slash. */
 private val SUPPORT_HARD_SEPARATOR = Regex("""\s*[,+/]\s*""")
 
 /**
@@ -649,8 +611,6 @@ fun splitHeadlinerTitle(
 ): List<String> {
     val trimmed = title.trim()
     if (trimmed.isEmpty()) return listOf(title)
-    // A whole title that is one denylisted act is kept intact before any separator split;
-    // co-billed occurrences are protected per segment inside splitSegmentOnConjunctions.
     knownBillingActs(trimmed)?.let { return it }
 
     val commas = topLevelCommas(trimmed)
@@ -671,8 +631,6 @@ fun splitHeadlinerTitle(
     }
 
     val separator = if (splitOnSlash) SAFE_TITLE_SEPARATOR else PLUS_ONLY_TITLE_SEPARATOR
-    // Bracket-aware: a `/` or `+` inside a parenthetical belongs to that act's own affiliation
-    // list, not to a co-bill — see [isInsideBrackets].
     val hardCuts = cutsOutsideBrackets(trimmed, separator)
 
     val acts =
