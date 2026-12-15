@@ -107,7 +107,7 @@ Lint & render · ShellCheck deploy-story scripts     the Helm chart
 Lint & audit workflows                              actionlint + zizmor
 Format & Validate (infra/bootstrap | staging | production)
 ShellCheck cloud-init
-Analyze (actions | javascript-typescript | java-kotlin)    CodeQL
+Analyze (actions | javascript-typescript)           CodeQL; java-kotlin runs on main only
 Dependency Review
 Check the notices against the dependencies          the open-source notices file is current
 Apply Conventional Commits labels                   the PR title, see Conventions above
