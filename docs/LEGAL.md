@@ -205,7 +205,7 @@ analysis of what could have been declared. That has a consequence worth stating 
 contact form, a newsletter, or any stored email address or phone number would each do it. Updating the notice is the
 change everyone remembers, and the contract behind it is the one nobody does.
 
-**There are two processors since 2026-09-08, and the second one is outside the EU.** The importer sends an event's
+**Anthropic is the second processor since 2026-09-08, and it is outside the EU.** The importer sends an event's
 description to a machine-translation service, and the description names artists. The categories in the table below do
 not change, so the Hetzner AVV needs no revisiting. What was missing was the second processor's own contract and its
 disclosure, which is what [#1233](https://github.com/enorm-labs/event-junkie/issues/1233) found and closed:
@@ -416,7 +416,7 @@ row in §5 of the notice first ([`ops/EMAIL.md`](ops/EMAIL.md) §4 step 7).
 | **Communication data**          | **yes — mailboxes and URLs**   | Mail to the role mailboxes: the sender's address and the message (see below). No phone numbers. Artist profile and social URLs, a venue's Instagram and Facebook URLs (#2839), and a promoter's Instagram URL. Declared before the mailboxes existed, so no AVV change                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | **Contractual master data**     | **yes — since #3887**          | An account: the e-mail address, the language, the creation date, the last use, what it follows (#3889), its saved searches with the name the holder gives each (#3890), the acts it watches by MusicBrainz id with the name MusicBrainz gives each, until the act has an artist row (#5214), the events it marks interested or going (#3892), per browser with notifications on its push subscription (#3894), the new dates, the changes to its marked events and the answers to its resolved reports the header's bell announced to it, with when each was opened, kept 30 days (#4078, #4045, #5308), the "Changes to my plans" switch (#4045), the "Reminders on the day" switch (#4253), its open problem reports on events, acts, promoters and venues with the ticked problems and an optional note, kept until resolved and at most 60 days (#4399, #5603, Art. 6 (1) (f), see §7.3a), per passkey its public key, credential id, counter, name and two dates (#3888), and per session its start, last use and expiry. The link and the session token are stored as hashes. The account terms are the contract (Art. 6 (1) (b)) |
 | **Log data**                    | **yes**                        | Timestamp, requested path with its query string (a search term, the filters), HTTP status, bytes transferred, referrer, browser and OS. **No IP address** since §7.5 was settled on 2026-08-19. Retention is a size bound, not a period — see §7.5.1                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| **Connection data**             | **yes, transient only**        | The visitor's IP address, held in memory by Traefik's per-source rate limiter for a one-second window and written nowhere (#268). The BFF holds it in memory for an hour at most to limit sign-in links (#3887). Declared for the same reason log data was — see below and §7.5.1                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| **Connection data**             | **yes, transient only**        | The visitor's IP address, held in memory by Traefik's per-source rate limiter until two seconds after its last request and written nowhere (#268). The BFF holds it in memory for an hour at most to limit sign-in links (#3887). Declared for the same reason log data was — see below and §7.5.1                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | Contract, invoicing and payment | **yes — donations, mail only** | Payment notices in the `hello@` mailbox. Stripe's can carry the donor's e-mail address and the amount, and Ko-fi's carries a transaction ID (§8.4). No payment is processed on our systems. The Hetzner AVV declares the category and donors as data subjects since its amendment of 2026-12-12                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 
 **Log data was declared even though §7.5 is open**, and the reasoning generalises. A processor agreement should cover
@@ -637,22 +637,17 @@ permission to write the field again.** X-Forwarded-For carries a real visitor ad
 
 **A second consequence, and it is a processing operation rather than a logging one (#268).** Now that Traefik sees the
 visitor's address, its per-source rate limit works, and it is on in both clusters. That means Traefik **holds a
-visitor's IP address in memory**. It is a counter in a token bucket, keyed on that address, for a one-second window.
+visitor's IP address in memory**. It is a counter in a token bucket, keyed on that address. Traefik drops the bucket two seconds after the address's last
+request, at a limit of one request a second or more.
 Nothing writes it. It reaches no log, no stream in OpenObserve, and no disk. Traefik's access log stays off. Every
 claim this section makes about logging therefore stands word for word.
 
-**"Not logged" and "not processed" are different claims, and only the first one is settled here.** A transient
-in-memory counter keyed on an IP address is still processing under Art. 4 (2), on Art. 6 (1) (f), for the purpose of
-keeping the service available. Whether the notice has to name it is the reviewer's call and is
-[question 6 of the brief](LEGAL_REVIEW_BRIEF.md). **Nothing in the notice was changed for this**, deliberately —
-guessing at the answer is how a page acquires a claim nobody checked.
-
-**The timing is the part that makes this safe to switch on before the answer arrives.** The brief's question 6 asks
-whether such a sentence is needed _before_ the change or _with_ it. Production is dark: the apex does not resolve,
-the certificate is for `prod-check`, and staging is not on the public internet. So the limit is live and tested while
-the only clients are the operator's own. The reviewer answers before a single visitor's address is ever counted.
-**That ordering is the reason to do this now rather than after go-live**, and it stops being true the day
-`publish_dns` flips.
+**"Not logged" and "not processed" are different claims, and the notice states both.** A transient in-memory counter
+keyed on an IP address is still processing under Art. 4 (2), on Art. 6 (1) (f), for the purpose of keeping the service
+available. §2 of the notice names it under "Rate limit", beside the log data, and the BFF's sign-in counter has its own
+paragraph. The notice gives no number of requests and no exact duration. Both are configuration, and a number in the
+notice becomes false when the configuration changes. **If the limiter ever writes the address, or keeps it for longer
+than a few seconds, the notice changes with it.**
 
 **Rows 3 and 4 changed on 2026-09-02: the duration is now real, and the notice states it (#278).** This section used
 to end by forbidding a number of days until OpenObserve's retention policy existed. It exists. #271 shipped it and
@@ -682,20 +677,16 @@ retention above 14 days. `deploy/streams/streams.json` lists each of these strea
 That was true when written, and #880 closed it a day later. Reading the issue instead of the tree gave a notice that
 claimed no fixed period. That is a second false retention statement in place of the first.
 
-**On 3 and 4 — the honest answer is a size, and it must not be rounded into a duration.** The notice previously
-stated an _intended_ seven days, enforced by nothing. `k3s.sh` set no container-log limits, so the kubelet defaults
-applied and the real answer was "until the disk fills". It now sets `container-log-max-size=10Mi` and
-`container-log-max-files=3`, which is a bound but not a period. **The notice must therefore not claim a number of days
-for server logs** until OpenObserve's retention policy exists (#271). At that point the duration becomes real and this
-row changes.
+**On 3 and 4 — the node's bound is a size, and it must not be rounded into a duration.** `k3s.sh` sets
+`container-log-max-size=10Mi` and `container-log-max-files=3`. That is a bound but not a period. The 14 days come from
+OpenObserve alone.
 
 **Two caveats on that, both load-bearing:**
 
-- **The kubelet limits reach a node only when it is provisioned**, because they are cloud-init. Production does not
-  exist yet (#285), so it will be born with them. **The running staging node predates the change and does not have
-  them.** It needs re-provisioning, or a manual edit plus a k3s restart, before any claim about staging's retention is
-  true.
-- The `10Mi × 3` figures are reasoned, not measured. The number to revisit is **the duration they buy**, once there is real traffic to measure against.
+- **The kubelet limits reach a node only when it is provisioned**, because they are cloud-init. Both nodes were
+  provisioned after the change: staging was rebuilt on 2026-08-21, and production was created after it. A node edited by
+  hand instead of rebuilt does not get them.
+- The `10Mi × 3` figures are reasoned, not measured. The number to revisit is **the duration they buy** under real traffic.
 
 What is settled and must not drift:
 

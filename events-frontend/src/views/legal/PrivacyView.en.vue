@@ -79,6 +79,12 @@ const { t } = useI18n()
         a log format that omits it, so no address is written in the first place.
       </p>
       <p>
+        <strong>Rate limit:</strong> so that a flood of requests cannot take the site down, the
+        server in front of it counts the requests from each IP address. It keeps this count in
+        memory only and forgets the address a few seconds after your last request. The address is
+        written nowhere.
+      </p>
+      <p>
         <strong>Purpose:</strong> delivering the site, keeping it available and secure, defending
         against attacks and abuse, and diagnosing faults.
       </p>
