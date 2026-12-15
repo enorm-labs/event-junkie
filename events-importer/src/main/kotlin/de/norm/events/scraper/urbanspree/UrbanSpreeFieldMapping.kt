@@ -155,14 +155,25 @@ private val SHOW_NAME_TAIL = Regex("""^(.*\p{Ll}.*?)\s+[-–—]\s+(\p{Lu}\S*(?:
 private val QUOTED_RECORD_RELEASE_TAIL = Regex("""(?<=\S)\s+[“„"][^”“"]+[”“"]-Releaseshow$""", RegexOption.IGNORE_CASE)
 
 /**
+ * A release occasion after a spaced dash: `PRIMATERRA - Album Release Celebration` (#6626), `… - Record Release Party`,
+ * `… - Release Party`. The record word or `Party` is required, so a band named Release after a dash stays.
+ */
+private val RELEASE_OCCASION_TAIL =
+    Regex("""(?<=\S)\s+[-–—]\s+(?:(?:album|ep|single|record|vinyl|tape)\s*-?\s*release\b|release\s*party\b).*$""", RegexOption.IGNORE_CASE)
+
+/**
  * The act a title-billed [name] names, without the show the venue writes after it (#3704):
- * `Winona Riders - El Sueño de Dominar el Planeta se Renueva`, `DIAMONDSONYMYDICK LIVE BERLIN`
- * and `FRIBERTY “FRIBERTY I”-Releaseshow`.
- * The head before a dash must carry a lowercase letter, so a shouted name with a dash (`DZ - DEATHRAY`) stays.
+ * `Winona Riders - El Sueño de Dominar el Planeta se Renueva`, `DIAMONDSONYMYDICK LIVE BERLIN`,
+ * `FRIBERTY “FRIBERTY I”-Releaseshow` and `PRIMATERRA - Album Release Celebration`.
+ * A show name needs a head with a lowercase letter, so a shouted name with a dash (`DZ - DEATHRAY`) stays;
+ * a release occasion is cut after any head.
  */
 internal fun urbanSpreeActName(name: String): String {
     val withoutShow = SHOW_NAME_TAIL.matchEntire(name)?.groupValues?.get(1) ?: name
-    return withoutShow.replace(LIVE_IN_BERLIN_TAIL, "").replace(QUOTED_RECORD_RELEASE_TAIL, "")
+    return withoutShow
+        .replace(RELEASE_OCCASION_TAIL, "")
+        .replace(LIVE_IN_BERLIN_TAIL, "")
+        .replace(QUOTED_RECORD_RELEASE_TAIL, "")
 }
 
 /**
