@@ -1206,10 +1206,10 @@
     "stream_name": "traefik_entrypoint_requests_total",
     "is_real_time": false,
     "enabled": true,
-    "description": "More than 5 client errors a second for 30 minutes, against a week's worst of 2.6/s (the weekly DAST scan). Mostly 404: something is enumerating paths for longer than the background scanners do. 429 and 499 are left out. Nothing is broken by this alone: find the source and the paths, and check whether any probe got a 200. Traefik logs each 4xx with its host, path and agent; deploy/alerts/README.md has the query.",
+    "description": "More than 5 client errors a second for 30 minutes, against a week's worst of 2.6/s (the weekly DAST scan). Mostly 404: something is enumerating paths for longer than the background scanners do. 421 (a host that is not ours), 429 and 499 are left out. Nothing is broken by this alone: find the source and the paths, and check whether any probe got a 200. Traefik logs each 4xx with its host, path and agent; deploy/alerts/README.md has the query.",
     "query_condition": {
       "type": "promql",
-      "promql": "sum(rate(traefik_entrypoint_requests_total{code=~\"4..\",code!~\"429|499\"}[30m]))",
+      "promql": "sum(rate(traefik_entrypoint_requests_total{code=~\"4..\",code!~\"421|429|499\"}[30m]))",
       "promql_condition": {
         "column": "value",
         "operator": ">",

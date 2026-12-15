@@ -1,0 +1,55 @@
+# A request whose host matches no Ingress reaches no app, so it gets 421 and stays out of
+# `ej-4xx-flood` (#6649). Priority 1 ranks below every Ingress, whose priority is its rule's length.
+# `noop@internal` answers 418 without a backend, and the middleware rewrites that to 421.
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: misdirected
+  namespace: kube-system
+spec:
+  errors:
+    status:
+      - "418"
+    service:
+      name: noop@internal
+      kind: TraefikService
+    query: /
+    statusRewrites:
+      "418": 421
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: catchall-http
+  namespace: kube-system
+spec:
+  entryPoints:
+    - web
+  routes:
+    - match: PathPrefix(`/`)
+      kind: Rule
+      priority: 1
+      middlewares:
+        - name: misdirected
+      services:
+        - name: noop@internal
+          kind: TraefikService
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: catchall-https
+  namespace: kube-system
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - match: PathPrefix(`/`)
+      kind: Rule
+      priority: 1
+      middlewares:
+        - name: misdirected
+      services:
+        - name: noop@internal
+          kind: TraefikService
+  tls: {}
