@@ -4072,6 +4072,68 @@ Accept: application/json
 %}
 
 # ————————————————————————————————————————————————————————————
+# Flughafen Tempelhof
+# ————————————————————————————————————————————————————————————
+
+### --- Create Flughafen Tempelhof venue ---
+POST {{importer-host}}/api/admin/venues
+Content-Type: application/json
+
+{
+    "name": "Flughafen Tempelhof",
+    "address": "Tempelhofer Damm 45",
+    "city": "Berlin",
+    "postalCode": "12101",
+    "district": "tempelhof",
+    "latitude": 52.47813,
+    "longitude": 13.386272,
+    "websiteUrl": "https://www.thf-berlin.de",
+    "instagramUrl": "https://www.instagram.com/flughafentempelhof_thf/",
+    "description": "The former airport is Europe's largest listed monument, and its covered 25-hectare apron hosts stadium-size open-air concerts, while the THF TOWER holds talks.",
+    "descriptionLanguage": "en",
+    "descriptionAlt": "Der ehemalige Flughafen ist Europas größtes Baudenkmal: Auf dem überdachten, 25 Hektar großen Vorfeld laufen Open-Air-Konzerte in Stadiongröße, im THF TOWER Talks.",
+    "descriptionAltLanguage": "de",
+    "venueTypes": ["open-air", "arena"]
+}
+
+> {%
+    client.global.set("venue_id_flughafen_tempelhof", response.body.id);
+    client.test("Flughafen Tempelhof venue created", function () {
+        client.assert(response.status === 201, "Expected 201 but got " + response.status);
+    });
+%}
+
+### --- Create Flughafen Tempelhof event source ---
+POST {{importer-host}}/api/admin/event-sources
+Content-Type: application/json
+
+{
+    "venueId": {{venue_id_flughafen_tempelhof}},
+    "name": "Flughafen Tempelhof",
+    "url": "https://www.thf-berlin.de/aktuelles/veranstaltungen",
+    "sourceType": "FLUGHAFEN_TEMPELHOF",
+    "enabled": true,
+    "importIntervalMinutes": 1440,
+    "maxRetries": 3
+}
+
+> {%
+    client.test("Flughafen Tempelhof event source created", function () {
+        client.assert(response.status === 201, "Expected 201 but got " + response.status);
+    });
+%}
+
+### --- Trigger initial Flughafen Tempelhof import ---
+POST {{importer-host}}/api/admin/event-sources/flughafen-tempelhof/import
+Accept: application/json
+
+> {%
+    client.test("Flughafen Tempelhof import triggered", function () {
+        client.assert(response.status === 202, "Expected 202 but got " + response.status);
+    });
+%}
+
+# ————————————————————————————————————————————————————————————
 # FluxBau — not imported
 # ————————————————————————————————————————————————————————————
 
