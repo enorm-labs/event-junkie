@@ -20,14 +20,9 @@ on:
   workflow_dispatch:
     inputs:
       model:
-        description: Model to run the check with
-        type: choice
-        default: claude-opus-5-5
-        options:
-          - claude-opus-5-5
-          - claude-opus-5
-          - claude-opus-4-8
-          - claude-sonnet-5
+        description: Model to run the check with. Empty takes vars.CLAUDE_MODEL_PLAUSIBILITY, then vars.CLAUDE_MODEL
+        type: string
+        default: ''
       days:
         description: How many days to check, counted from today in Europe/Berlin
         type: string
@@ -80,7 +75,7 @@ jobs:
           display_report: true
           prompt: /plausibility-check --days ${{ inputs.days || '2' }} --sample ${{ inputs.sample || '20' }} --unattended
           claude_args: |
-            --model ${{ inputs.model || 'claude-opus-5-5' }}
+            --model ${{ inputs.model || vars.CLAUDE_MODEL_PLAUSIBILITY || vars.CLAUDE_MODEL || 'opus' }}
             --max-turns 220
             --tools "Bash,Read,Glob,Grep,Write,TodoWrite"
             --allowedTools "Bash,Read,Glob,Grep,Write,TodoWrite"
