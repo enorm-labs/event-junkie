@@ -24,8 +24,8 @@ data class FabrikPotsdamEventPage(
 /**
  * Pure HTML parser for a fabrik Potsdam event page (`/event/<id>`), one per production. The text is
  * `#maincontent`, the picture the first photo in `#imagecarousel` (a video's still comes first on
- * some pages), and `#priceinfo` names the prices in prose: `Advance sale: 16 € / red. 8 €`,
- * `Evening box office: 17 €`, `Fee: 4 €`. The full price is the first figure after its label.
+ * some pages) or, on a page with no carousel photo, the `#pagecover` above the menu. `#priceinfo`
+ * names the prices in prose: `Advance sale: 16 € / red. 8 €`, `Evening box office: 17 €`, `Fee: 4 €`. The full price is the first figure after its label.
  * `#datelist` gives the room of every date, which the listing shows on some rows only.
  */
 class FabrikPotsdamEventPageScraper {
@@ -46,7 +46,9 @@ class FabrikPotsdamEventPageScraper {
                 ?.let(::euro)
         return FabrikPotsdamEventPage(
             description = content.selectFirst("#maincontent")?.descriptionText(),
-            imageUrl = content.selectFirst("#imagecarousel a[data-type=image][href]")?.absUrl("href")?.blankToNull(),
+            imageUrl =
+                content.selectFirst("#imagecarousel a[data-type=image][href]")?.absUrl("href")?.blankToNull()
+                    ?: document.selectFirst("#pagecover img[src]")?.absUrl("src")?.blankToNull(),
             genre = content.textAt("#contentheader .genre"),
             pricePresale = presale,
             priceBoxOffice = boxOffice,
