@@ -294,7 +294,7 @@ on a ground. Drawn, and **retired 2026-08-23** once the typeface decision supers
 and negative space is the construction that degrades most gracefully at small sizes. **Its weakness is unchanged from §4:** a monogram says nothing. It is the
 right answer if the mark's job is to be an icon and the wordmark does the talking, and the wrong one if the mark is supposed to mean something.
 
-One implementation note that will bite: the mask needs a unique id per instance. `PulseMark.vue` already learned this with its gradient and uses `useId()`; two
+One implementation note that will bite: the mask needs a unique id per instance. The retired `PulseMark.vue` learned this with its gradient and used `useId()`; two
 badges on one page sharing a mask id renders the second as a solid block.
 
 ### J as a magnifying glass

@@ -803,7 +803,7 @@ kept because older sections still use it, not because it still exists.
   with the mark: its whole premise was that the mark is a light source, and a rubber stamp is ink. See §4b.
 - **Club stamp** — the wordmark lockup: _EVENT JUNKIE_ in Rubik Distressed inside a worn, square, 2.5°-tilted double frame. Two captions with two jobs —
   _BERLIN_ for the bilingual app, the **tagline** for English-only surfaces (README, social previews, merch), because the tagline is localised and _BERLIN_ is
-  not. Files: [`branding/lockup-club-stamp.svg`](branding/lockup-club-stamp.svg) and its `-tagline` sibling. Component: `ClubStamp.vue`.
+  not. Files: [`branding/lockup-club-stamp.svg`](branding/lockup-club-stamp.svg) and its `-tagline` sibling. Components: `ClubStamp.ts`, which loads `ClubStamp.en.vue` or `ClubStamp.de.vue` per locale.
 - **EJ badge** — the logomark: the monogram in a square. Two constructions, split by size rather than taste — the **small badge** (drawn letters, no frame) for
   16–24 px, and the **stamp badge** (Rubik Distressed, framed, tilted) from 96 px. See §4b. Component: `EjBadge.vue`.
 - **Eyebrow label** — a small, mono, uppercase, letter-spaced heading in the muted text colour, used where a section title goes (e.g. "TODAY"). The
