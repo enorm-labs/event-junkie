@@ -385,6 +385,8 @@ private val NAME_CORRECTIONS: Map<String, String> =
         // catches a "Kkt" stored before it did (#304).
         "kkt" to "KKT",
         "kktgmbhkikiskleinertourneeservice" to "KKT",
+        // SO36 shouts the whole name, "HFMN CREW", so the de-shouter would lower the initialism too (#6664).
+        "hfmncrew" to "HFMN Crew",
         // Pairs that split one promoter on staging (#328), the rest after the strip; each pins the
         // promoter's own spelling.
         "allroom" to "All Rooms",
