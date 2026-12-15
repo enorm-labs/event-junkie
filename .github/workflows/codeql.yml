@@ -15,8 +15,13 @@ name: CodeQL
 # `.github/codeql/codeql-config.yml` excludes the venue pages saved as scraper fixtures, whose
 # findings were dismissed by hand sixty-two times (#1480); the suite stays the default.
 #
-# **The matrix defines the check contexts.** Each language is an `Analyze (<language>)` context the
-# ruleset names exactly: add or remove one and the ruleset changes in the same pull request.
+# **The matrix defines the check contexts.** `Analyze (actions)` and `Analyze (javascript-typescript)`
+# are contexts the ruleset names exactly: add or remove a language and the ruleset changes in the same
+# pull request.
+#
+# **java-kotlin is not required and skips on a pull request.** It runs on a push to main and weekly, so
+# its findings still reach the Security tab. It found nothing in its whole history, cost ~450s a pull
+# request, and its extractor lags every Kotlin minor release, which held the Kotlin 2.5.0 bump (#6115).
 
 on:
   push:
@@ -90,11 +95,15 @@ jobs:
             echo 'value=true' >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          # Where each language's source lives. A change to this workflow re-runs all three, so a change to the
+          # See the header: java-kotlin analyses main and the weekly schedule only.
+          if [ "$LANGUAGE" = 'java-kotlin' ]; then
+            echo 'java-kotlin runs on main and weekly, not on a pull request; skipping the analysis.'
+            echo 'value=false' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # Where each language's source lives. A change to this workflow re-runs both, so a change to the
           # patterns is validated by the pull request that makes it.
           case "$LANGUAGE" in
-            java-kotlin)
-              PATTERN='^(events-core/|events-bff/|events-importer/|detekt-rules/|gradle/|gradlew|build\.gradle\.kts$|settings\.gradle\.kts$|gradle\.properties$|\.github/workflows/codeql\.yml$|\.github/codeql/)' ;;
             javascript-typescript)
               PATTERN='^(events-frontend/|events-admin/|perf/|docs/ops/dashboard/|\.github/workflows/codeql\.yml$|\.github/codeql/)' ;;
             actions)

@@ -47,7 +47,7 @@ The versions are in `validate-workflows.yml`; `/verify` runs both. The rules tha
   (`gh workflow run build-backend.yml --ref <branch>`), which ignores the path filters — and only exists for workflows on the default branch, so one added in
   a PR is unusable until it merges.
 - `codeql.yml` — advanced setup, not default setup, because default setup produces no run on a fork PR and the required context sat Pending forever (#581).
-  **Never move it back.** The job names are the required contexts; a new step in `analyze` needs `if: steps.relevance.outputs.value == 'true'` or it runs
+  **Never move it back.** The job names are the required contexts, except `Analyze (java-kotlin)`: it skips on a PR and is not required (#6115). A new step in `analyze` needs `if: steps.relevance.outputs.value == 'true'` or it runs
   on a docs-only PR with nothing checked out.
 - `dependency-review.yml` — newly introduced vulnerabilities (high+) and licence issues against the Advisory Database. `dependency-submission.yml` — the
   Gradle graph to GitHub on `main` push.
@@ -249,7 +249,7 @@ can change it; monthly, High and Medium hunks only, as one draft PR whose body c
   checkout, the PR's file list from the API), the build gated on it, and a **`gate` job that always runs and carries the context** — red when the build
   failed, green when skipped, red when detection failed (a detection bug must never read as a green build). A job skipped by a workflow-level `paths:`
   creates no check run at all, so the required context must never be the conditional job. The gate declares `contents: read` only, which is what keeps the
-  fork path working while the build holds write scopes for its comment and SARIF. `codeql.yml`'s three contexts do the same with a `relevance` step. OWASP is
+  fork path working while the build holds write scopes for its comment and SARIF. `codeql.yml`'s two required contexts do the same with a `relevance` step. OWASP is
   deliberately outside the gate's `needs`: `NVD_API_KEY` is empty on a fork.
 - **No bypass actor, nothing in CI pushes to `main`, and no unlisted App lands a PR.** #443 removed the admin bypass. GitHub refuses the Actions bot as a
   bypass actor, and a second ruleset restricting updates broke auto-merge (GitHub's deferred merge runs without bypass, known and not planned) — it is gone.
