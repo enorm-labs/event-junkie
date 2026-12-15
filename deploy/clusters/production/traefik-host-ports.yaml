@@ -37,6 +37,8 @@ spec:
     # No address field and no header but the agent: #4457 rejected addresses. A query can carry a search term.
     accessLog:
       enabled: true
+      # Without it, Traefik logs no request to an internal service, so the catch-all's 421s vanish.
+      addInternals: true
       format: json
       filters:
         statusCodes: "400-499"
