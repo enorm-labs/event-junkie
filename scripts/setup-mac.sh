@@ -298,7 +298,8 @@ contributor() {
     require_brew
     log "brew bundle"
     # Installs what is missing and leaves an installed version alone.
-    brew bundle --no-upgrade --file "$REPO_ROOT/Brewfile"
+    HOMEBREW_EJ_OPERATOR="${EJ_OPERATOR:-}" HOMEBREW_EJ_COLIMA="${EJ_COLIMA:-}" \
+        brew bundle --no-upgrade --file "$REPO_ROOT/Brewfile"
 
     if [ -z "$(sdkman_dir)" ]; then
         log "SDKMAN, without touching the shell profile"
