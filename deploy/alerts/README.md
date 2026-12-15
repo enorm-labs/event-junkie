@@ -188,7 +188,7 @@ next evaluation if its condition is true when the apply runs (#3445). `test_appl
 | `ej-mail-quota-high`           | the Scaleway project has sent 80 % of the month's mail quota ([#4017](https://github.com/enorm-labs/event-junkie/issues/4017))                                                                                                                                                            | —                  |
 | `ej-mail-quota-stale`          | the BFF has not read the Scaleway mail count in 26 hours ([#4017](https://github.com/enorm-labs/event-junkie/issues/4017))                                                                                                                                                                | —                  |
 | `ej-rate-limit-storm`          | Traefik's rate limits rejected more than 20 requests in every 5-minute window for 15 minutes, a storm that lasts and not a scanner's burst ([#1455](https://github.com/enorm-labs/event-junkie/issues/1455), [#6252](https://github.com/enorm-labs/event-junkie/issues/6252))             | —                  |
-| `ej-4xx-flood`                 | client errors other than 429 and 499 average more than 5 a second for 30 minutes ([#1455](https://github.com/enorm-labs/event-junkie/issues/1455))                                                                                                                                        | —                  |
+| `ej-4xx-flood`                 | client errors other than 421, 429 and 499 average more than 5 a second for 30 minutes ([#1455](https://github.com/enorm-labs/event-junkie/issues/1455), [#6649](https://github.com/enorm-labs/event-junkie/issues/6649))                                                                  | —                  |
 | `ej-reboot-pending`            | a node has had `/var/run/reboot-required` set for more than three days ([#419](https://github.com/enorm-labs/event-junkie/issues/419))                                                                                                                                                    | —                  |
 | `ej-service-restart-pending`   | a node has had a service waiting more than three days for a restart onto an updated library ([#2318](https://github.com/enorm-labs/event-junkie/issues/2318))                                                                                                                             | —                  |
 | `ej-patching-stalled`          | a node's `unattended-upgrades` has not completed a run in two days ([#419](https://github.com/enorm-labs/event-junkie/issues/419))                                                                                                                                                        | —                  |
@@ -273,9 +273,12 @@ The query in [`ej-4xx-flood`](#ej-4xx-flood-whose-requests-traefik-answered) rea
 
 ## `ej-4xx-flood`: whose requests Traefik answered
 
-**Most of a flood never reaches an app.** On 2026-12-15 Traefik answered about 12,400 404s in one hour, and the frontend logged about 150 of them (#6640).
-A request whose host matches no Ingress ends at Traefik. So read Traefik's own lines first. Traefik writes one JSON line for each 4xx, with no address
-([LEGAL.md](../../docs/LEGAL.md) §7.5.1). The hosts and status codes of the last hour:
+**A host that is not ours gets 421 and does not count.** A request whose host matches no Ingress reaches no app, so it can find nothing. A catch-all route
+in `deploy/clusters/<env>/traefik-catchall.yaml` answers it with `421 Misdirected Request`, and the rule leaves 421 out (#6649). That covers the bare
+address and another domain whose DNS points at us. On 2026-12-15 `dip.org.ua` did that, and one client fetched its images at 3 to 10 a second.
+
+**What fires the rule is a 4xx on our own hosts.** Read Traefik's own lines first. Traefik writes one JSON line for each 4xx, with no address
+([LEGAL.md](../../docs/LEGAL.md) §7.5.1). The frontend's lines show only the part that reached nginx. The hosts and status codes of the last hour:
 
 ```sh
 scripts/o2-query.sh production sql "SELECT regexp_replace(body, '^.*\"RequestHost\":\"([^\"]*)\".*\$', '\$1') AS host, \
@@ -285,9 +288,8 @@ scripts/o2-query.sh production sql "SELECT regexp_replace(body, '^.*\"RequestHos
 
 Replace `RequestHost` with `RequestPath` or `request_User-Agent` for the paths or the agents. Then decide by the host:
 
-- **A host that is not ours**, many requests to one name: another domain's DNS points at our address. Nothing here is wrong. Tell that domain's owner if
-  the name says who it is, or accept the 404s.
-- **Our own host or the bare address**, many probe paths: a scanner. Check that no probe path got a 200 in the frontend's lines, then change nothing.
+- **A host that is not ours, with 404 rather than 421**: the catch-all is not in place. Check that `kubectl -n kube-system get ingressroute catchall-https` exists.
+- **Our own host**, many probe paths: a scanner. Check that no probe path got a 200 in the frontend's lines, then change nothing.
 - **Our own host, ordinary pages**: a link or a client that asks for pages that do not exist. Find the referrer in the frontend's lines.
 
 ## The account rules, and what to do when one fires
