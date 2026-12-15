@@ -15,6 +15,22 @@ paths:
 What each workflow is for, which checks are required, and the shapes that fail silently. Every workflow's header carries its own decisions in full; this file
 is the map and the traps.
 
+## The short version
+
+```bash
+docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:<ACTIONLINT_VERSION> -ignore 'shellcheck reported issue'
+docker run --rm -v "$PWD:/src" -w /src ghcr.io/zizmorcore/zizmor:<ZIZMOR_VERSION> --config zizmor.yml --min-severity medium --format plain .github/workflows/
+scripts/schedule-guard-parity.sh       # a scheduled root job without the repository guard
+```
+
+The versions are in `validate-workflows.yml`; `/verify` runs both. The rules that catch most changes, each stated in full below:
+
+- **Pin every `uses:` to a SHA with the version in a comment, and give every checkout `persist-credentials: false`.**
+- **Verify first, report last**: a step that writes to GitHub goes after everything that builds, tests or scans.
+- **A scheduled job carries the repository guard; a step that writes to GitHub carries the fork guard.**
+- **Never put a `paths:` filter on the `pull_request` trigger of a required workflow**: the check stays Pending forever.
+- **Renovate's `enabledManagers` is an allow-list.** Key nothing on the `chore(deps)` prefix; the `dependencies` label is the signal.
+
 ## The workflows
 
 **Gates on pull requests**
