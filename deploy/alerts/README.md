@@ -277,6 +277,10 @@ The query in [`ej-4xx-flood`](#ej-4xx-flood-whose-requests-traefik-answered) rea
 in `deploy/clusters/<env>/traefik-catchall.yaml` answers it with `421 Misdirected Request`, and the rule leaves 421 out (#6649). That covers the bare
 address and another domain whose DNS points at us. On 2026-12-15 `dip.org.ua` did that, and one client fetched its images at 3 to 10 a second.
 
+**A 421 is in the access log and not in the metric.** The catch-all's service is `noop@internal`, and Traefik counts no request to an internal service
+in `traefik_entrypoint_requests_total`. It logs one only because `accessLog.addInternals` is on in `traefik-host-ports.yaml`. So the query below
+finds the foreign hosts, and no dashboard does.
+
 **What fires the rule is a 4xx on our own hosts.** Read Traefik's own lines first. Traefik writes one JSON line for each 4xx, with no address
 ([LEGAL.md](../../docs/LEGAL.md) §7.5.1). The frontend's lines show only the part that reached nginx. The hosts and status codes of the last hour:
 
