@@ -50,7 +50,7 @@ The versions are in `validate-workflows.yml`; `/verify` runs both. The rules tha
   **Never move it back.** The job names are the required contexts, except `Analyze (java-kotlin)`: it skips on a PR and is not required (#6115). A new step in `analyze` needs `if: steps.relevance.outputs.value == 'true'` or it runs
   on a docs-only PR with nothing checked out.
 - `dependency-review.yml` — newly introduced vulnerabilities (high+) and licence issues against the Advisory Database. `dependency-submission.yml` — the
-  Gradle graph to GitHub on `main` push.
+  Gradle graph to GitHub on `main` push, without the `detachedConfigurationN` copies Spring's dependency-management plugin makes (#6633).
 - `validate-chart.yml` — `helm lint --strict`, `helm template | flux schema validate` over every values file and cluster, `helm unittest`,
   `scripts/cluster-assertions.sh`, `scripts/uid-consistency.sh`. `HELM_VERSION` tracks the SDK helm-controller embeds (Helm 4 since v1.6.x) — a constraint,
   not a lag; it was held at 3.x on a lapsed premise until #1006, and Helm 3's `--strict` misses what 4's rejects. Reaches no cluster.
