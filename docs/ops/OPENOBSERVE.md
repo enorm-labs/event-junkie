@@ -431,6 +431,10 @@ class of reason. A version difference between environments stops staging being a
 bump therefore means two things. Re-check resident memory against the ~1.5 GB ceiling, and record the result. That is the one thing an automated pull request
 cannot do for you.
 
+**A chart bump restarts the pod too, even when `appVersion` stays the same.** The `checksum/config` annotation hashes the ConfigMap, and the ConfigMap
+carries the chart version in its `helm.sh/chart` label. So re-check memory after every chart bump. Read it again an hour after the restart, because the
+first reading includes the start-up replay.
+
 If you ever do need the versions by hand — Renovate paused, or checking whether a proposal is current:
 
 ```sh
