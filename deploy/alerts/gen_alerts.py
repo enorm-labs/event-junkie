@@ -1000,7 +1000,8 @@ rule(
     "More than 5 client errors a second for 30 minutes, against a week's worst of 2.6/s "
     "(the weekly DAST scan). Mostly 404: something is enumerating paths for longer than the "
     "background scanners do. 429 and 499 are left out. Nothing is broken by this alone: "
-    "find the source and the paths, and check whether any probe got a 200.",
+    "find the source and the paths, and check whether any probe got a 200. Traefik logs "
+    "each 4xx with its host, path and agent; deploy/alerts/README.md has the query.",
     'sum(rate(traefik_entrypoint_requests_total{code=~"4..",code!~"429|499"}[30m]))',
     ">",
     5,

@@ -574,12 +574,12 @@ The notice must state truthfully which logs hold personal data, what is in them,
 until 2026-08-19. They were closed by **reading the running system rather than the configuration**. A k3d rehearsal,
 requests driven through the real ingress, and the resulting log lines read out of the pods.
 
-| #   | Decision                                                | Answer                                                                                             |
-| --- | ------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| 1   | Do Traefik and the nginx container log real client IPs? | **Traefik: no, it logs nothing at all.** **nginx: it logged an address field, and no longer does** |
-| 2   | Is any logged IP truncated?                             | **Moot — none is logged.** Truncation was rejected as the weaker lever                             |
-| 3   | What is the retention period per stream?                | **14 days** for each stream with visitor data; a size bound on the node, which usually bites first |
-| 4   | Where is retention actually enforced?                   | The kubelet on the node, and OpenObserve's compactor in **both** clusters (#271, #880)             |
+| #   | Decision                                                | Answer                                                                                                                         |
+| --- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| 1   | Do Traefik and the nginx container log real client IPs? | **Traefik: no, it logs 4xx only, with every address field dropped.** **nginx: it logged an address field, and no longer does** |
+| 2   | Is any logged IP truncated?                             | **Moot — none is logged.** Truncation was rejected as the weaker lever                                                         |
+| 3   | What is the retention period per stream?                | **14 days** for each stream with visitor data; a size bound on the node, which usually bites first                             |
+| 4   | Where is retention actually enforced?                   | The kubelet on the node, and OpenObserve's compactor in **both** clusters (#271, #880)                                         |
 
 **On 1 — the mechanism was not the one this section predicted, and the difference matters.** The earlier text reasoned
 that removing Cloudflare left no proxy between visitor and origin, so nginx would write real addresses from the first
@@ -639,8 +639,21 @@ permission to write the field again.** X-Forwarded-For carries a real visitor ad
 visitor's address, its per-source rate limit works, and it is on in both clusters. That means Traefik **holds a
 visitor's IP address in memory**. It is a counter in a token bucket, keyed on that address. Traefik drops the bucket two seconds after the address's last
 request, at a limit of one request a second or more.
-Nothing writes it. It reaches no log, no stream in OpenObserve, and no disk. Traefik's access log stays off. Every
-claim this section makes about logging therefore stands word for word.
+Nothing writes it. It reaches no log, no stream in OpenObserve, and no disk. Every claim this section makes about
+logging therefore stands word for word.
+
+**Traefik's access log is on for 4xx answers only, and it writes no address (#6640).** Without it, nobody can say who
+sent a flood of 404s that Traefik answers itself. `traefik-host-ports.yaml` on each cluster sets it. The rules are:
+
+1. Only a status from 400 to 499 writes a line.
+2. `ClientAddr`, `ClientHost`, `ClientPort` and `ClientUsername` are dropped.
+3. Every request header is dropped except `User-Agent`. So `X-Forwarded-For` never reaches the line.
+4. The query string is dropped, because it can carry a search term.
+
+A line keeps the time, method, host, path, status, size, duration and user agent. That is the same set the nginx
+format `ej_no_ip` keeps, less the referrer. **Verified on Traefik 3.7.19 with these flags:** a request with
+`X-Forwarded-For` and a query wrote neither. The lines go to the `default` stream and are kept 14 days, as row 3 says.
+The notice's § 2 already names these fields and says no address is written, so it does not change.
 
 **"Not logged" and "not processed" are different claims, and the notice states both.** A transient in-memory counter
 keyed on an IP address is still processing under Art. 4 (2), on Art. 6 (1) (f), for the purpose of keeping the service
