@@ -47,9 +47,6 @@ interface GenreTagRepository : CoroutineCrudRepository<GenreTagEntity, Long> {
     ): Int
 }
 
-/**
- * Repository for the `event_genre_tag` join table.
- */
 interface EventGenreTagRepository : CoroutineCrudRepository<EventGenreTagEntity, Long> {
     fun findByEventId(eventId: Long): Flow<EventGenreTagEntity>
 

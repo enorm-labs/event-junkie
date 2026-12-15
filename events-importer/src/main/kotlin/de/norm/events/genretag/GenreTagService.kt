@@ -7,8 +7,6 @@ import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 
 /**
- * Service for listing available genre tags.
- *
  * Genre tags are auto-created during event imports by the scraper pipeline —
  * there is no manual CRUD API for creating tags. This service provides
  * read-only access for the frontend to populate filter dropdowns.
@@ -18,8 +16,6 @@ class GenreTagService(
     private val genreTagRepository: GenreTagRepository
 ) {
     /**
-     * Lists all genre tags with pagination and sorting.
-     *
      * Intended for frontend filter dropdowns. Default sort is by `name`.
      */
     @Transactional(readOnly = true)

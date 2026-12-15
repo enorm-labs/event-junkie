@@ -167,10 +167,6 @@ fun endOn(
 private val RELOCATION_PREFIX_PATTERN =
     Regex("""^\s*[-–—]?\s*verlegt\s+ins?\s+.+?\s*[-–—]\s*""", RegexOption.IGNORE_CASE)
 
-/**
- * Strips a leading [RELOCATION_PREFIX_PATTERN]; unchanged when none or when stripping would
- * leave nothing.
- */
 fun stripRelocationPrefix(title: String): String {
     val stripped = title.replaceFirst(RELOCATION_PREFIX_PATTERN, "").trim()
     return stripped.ifBlank { title.trim() }
