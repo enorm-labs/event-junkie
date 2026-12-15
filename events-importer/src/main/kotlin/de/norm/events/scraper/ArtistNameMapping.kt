@@ -39,7 +39,6 @@ fun stripSeriesPrefix(title: String): String {
 private val ARTIST_FRAMING_PREFIX =
     Regex("""^(?:a\s+night\s+with|an\s+evening\s+with|ein\s+abend\s+mit)\s+""", RegexOption.IGNORE_CASE)
 
-/** Strips a leading [ARTIST_FRAMING_PREFIX], keeping the input when stripping would leave nothing. */
 private fun stripFramingPrefix(name: String): String {
     val stripped = name.replaceFirst(ARTIST_FRAMING_PREFIX, "").trim()
     return stripped.ifBlank { name.trim() }
@@ -307,7 +306,6 @@ private val SERIAL_CONJUNCTION = Regex("""^(?:and|und|&)\s+""", RegexOption.IGNO
  */
 private val CO_PRESENTED_NIGHT = Regex("""^[^:]+?\s+x\s+[^:]+?:\s+[^:]+?\s+with\s+(.+)$""", RegexOption.IGNORE_CASE)
 
-/** The acts of a [CO_PRESENTED_NIGHT] title, or `null` when the title has no such frame. */
 private fun coPresentedNightActs(title: String): List<ScrapedArtist>? =
     CO_PRESENTED_NIGHT
         .find(title.trim())
@@ -339,28 +337,19 @@ private fun billedSideOfPres(
 }
 
 /**
- * A `"<night> w/ <acts>"`, `"<night> mit <acts>"` or `"<night> night with <acts>"` frame, up to
- * and including the marker. `mit` is the German spelling: SO36 bills `SADTEMBER mit TAHA,
- * JOHNBOY M.IKARUS` (#1132), and needs whitespace both sides so Mitski and Submit are untouched.
- * `night with` / `evening with` is the English frame mid-title: Festsaal bills `Music of the
- * Mystics: Sufi Qawwali night with Fanna-Fi-Allah` (event 17396). A bare `with` is no frame,
- * because `<act> with <band>` names one act; `Abend mit` / `Nacht mit` already match `mit`.
+ * A `"<night> w/ <acts>"`, `"<night> mit <acts>"` or `"<night> night with <acts>"` frame, up to and including the marker.
+ * `mit` needs whitespace both sides, so Mitski and Submit stay whole (SO36's `SADTEMBER mit TAHA, JOHNBOY M.IKARUS`, #1132).
+ * A bare `with` is no frame, because `<act> with <band>` names one act; `night with` is (event 17396).
  *
- * Not a co-bill separator: across the seed every title carrying it names a night, series or
- * label on the left (`RIPPLES W/ AMINE K`, `House of Rave w/ Maceo Plex, …`), and keeping both
- * halves would mint every night name. Not universally a frame either, so unpacking is opt-in:
- * Zenner's `Analogue Foundation presents: David August w/ MFO (live)` joins two collaborating
- * artists, and Zenner anchors its own frame to a leading duration (`180 min w/ Barker`), a cue
- * no other venue shares.
- *
- * The tail is split by [splitSupportActs], since after the marker a comma delimits acts; every
- * act is a headliner. The marker must be preceded by something, so an entry opening with `w/`
- * goes to [ROLE_LABEL_PREFIX]; a tail opening with a [CONJUNCTION_TAIL_MARKERS] word is the
- * act's own backing (`Lacrimosa mit Orchester`). Both return `null`.
+ * Not a co-bill separator: every seeded title with it names a night, series or label on the left (`RIPPLES W/ AMINE K`).
+ * Unpacking is opt-in, because Zenner's `David August w/ MFO (live)` joins two collaborating artists.
  */
 private val WITH_FRAME_PATTERN = Regex("""^.+?(?:\bw/\s*|\smit\s+|\b(?:night|evening)\s+with\s+)""", RegexOption.IGNORE_CASE)
 
-/** The acts a [WITH_FRAME_PATTERN] title bills, or `null` when the title carries no such frame. */
+/**
+ * The acts a [WITH_FRAME_PATTERN] title bills, all headliners, split as a support line; `null` without the frame.
+ * An entry that opens with `w/` is [ROLE_LABEL_PREFIX]'s, and a [CONJUNCTION_TAIL_MARKERS] tail is the act's own backing (`Lacrimosa mit Orchester`).
+ */
 fun withFrameActs(title: String): List<ScrapedArtist>? {
     val frame = WITH_FRAME_PATTERN.find(title) ?: return null
     val tail = title.substring(frame.range.last + 1)
@@ -378,11 +367,9 @@ fun withFrameActs(title: String): List<ScrapedArtist>? {
  * Support:" pattern. [supportNames] confirms the convention; placeholders ("TBA") and bare role
  * labels ("Special Guest") are filtered from the output but still serve as the signal.
  *
- * @param title the event title, one or more headliner names.
  * @param supportNames support acts; empty returns an empty list.
  * @param subtitle forwarded to [headlinersFromTitle] for the label-showcase check.
  * @param description forwarded to [headlinersFromTitle], which reads it to corroborate a comma.
- * @return headliner(s) first, then support acts in order.
  */
 fun buildArtistList(
     title: String,
@@ -639,26 +626,14 @@ private fun namesOfTitle(title: String): List<String>? {
 private fun isFormatName(name: String): Boolean = isNonArtistName(name) || classifyByTitleKeyword(name) != null || FORMAT_WORD_END.containsMatchIn(name)
 
 /**
- * Builds an artist list from the source's own event type, for venues with a clean `kind` label
- * (Astra, Lido): festivals and parties extract none; a show or comedy night with no support line
- * bills its solo act via [SOLO_BILL] (#315), and like a reading its title's name when the description
- * repeats it ([nameTitleActs]); concerts always add the title plus the subtitle's support acts;
- * unknown falls back to [buildArtistList]. An ice show ([isIceShow]) of any type keeps only its
- * support acts: its title names a production, never a performer.
+ * Builds an artist list from the source's own event type, for venues with a clean `kind` label (Astra, Lido).
+ * Festivals and parties extract none; a show without support bills its [SOLO_BILL] act (#315) or, like a reading, its [nameTitleActs].
+ * A concert adds the title and the subtitle's support acts, an [isIceShow] keeps only its support, and an unknown type goes to [buildArtistList].
  *
- * The `FESTIVAL`/`PARTY` guard is unconditional, and narrowing it is the trap: measured across
- * the seeded database, of the party and festival titles reaching here exactly one hid a
- * recoverable act and about ninety-five would have produced a wrong one, most storing the
- * night's name verbatim as a 30–60 character "artist", and a tribute night splitting like a
- * co-bill: `Friday I'm in Love – A Tribute to Post-Punk · Dark 80s + Nick Cave` yields `Nick
- * Cave`, whose row resolves by slug onto the real one. The single recoverable case was a
- * classification defect: `PARTY_TITLE_KEYWORDS` matched a bare `club`, typing Columbiahalle's
- * `Two Door Cinema Club` as `PARTY`. The `"<night> curated by / invites / hosted by <act>"`
- * idiom is #339.
+ * Do not narrow the `FESTIVAL`/`PARTY` guard: on the seed it hid one act and kept about ninety-five night names from becoming artists.
  *
  * @param unpackWithFrame forwarded to [headlinersFromTitle] for a concert.
  */
-
 fun buildArtistsForEventType(
     title: String,
     subtitle: String?,
@@ -683,7 +658,6 @@ fun buildArtistsForEventType(
     if (eventType == EventType.READING.name && supportNames.isEmpty()) return nameTitleActs(title, description, shoutedHead = true)
     if (eventType != EventType.CONCERT.name) return buildArtistList(title, supportNames, subtitle, description)
 
-    // Concert: the title carries the headliner(s) (co-bills split out), then support acts in listing order.
     // The subtitle goes in as well as being read for support: a `"<X> presents"` credit beside a
     // title that opens with `<X>` means the title is the label's night, not the act.
     return headlinersFromTitle(title, unpackWithFrame = unpackWithFrame, subtitle = subtitle, description = description) + supportActs

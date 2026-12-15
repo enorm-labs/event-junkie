@@ -98,40 +98,19 @@ private val EVENT_SEGMENT_PATTERN =
         RegexOption.IGNORE_CASE
     )
 
-/**
- * Whether the whole trimmed, whitespace-collapsed [name] is an [EVENT_SEGMENT_PATTERN] label.
- */
 fun isEventSegmentLabel(name: String): Boolean {
     val normalized = name.trim().replace(WHITESPACE, " ")
     return normalized.isNotEmpty() && EVENT_SEGMENT_PATTERN.matches(normalized)
 }
 
 /**
- * Event names that are not performers: a festival ("Shred Fest", "Canarias Calling Festival"),
- * a slot or edition ("Grey City Fest Opener", "Sommer Festival Special", "Grobes Fest 2026"),
- * "… Festivalticket", a `Hoffest` (its `hof` prefix defeats the `\bfest\b` boundary), or a
- * leading "<n> Jahre/Years …" anniversary ("36 Jahre Schokoladen - Hoffest"). The
- * `fest`/`festival` markers are word-anchored with any trailing content, so "Infest",
- * "Manifest" and "Sommerfest" stay safe. The anniversary marker is anchored to the title start,
- * so an "… - 30 Jahre" tour tail (already trimmed by [stripArtistSuffix]) never matches. A
- * singular `Year` counts only after a 1, so the band `13 Year Cicada` stays an act. An
- * organiser credit is no act either: `Eine Veranstaltung des …`, `In Kooperation mit …` (#1843).
- * A sing-along names its format, not who leads it: `SingAlong – Das große Mitsing-Event` (#1902),
- * and so does a `…singen` compound (`Weihnachtssingen im Kiez`).
- *
- * A programme names its edition or its occasion, not its acts (#2851): a leading ordinal
- * (`41. Berliner Jazztreff`), a `Vol. <n>` anywhere (`Anime Rap Revolution Vol. I`), and a
- * `Tribute concert:` prefix. The ordinal needs its dot and a space, so `65daysofstatic` and
- * `808 State` stay acts. A `Tribute Show` names a production, not its cast ([isTributeShowTitle]).
- *
- * A gala named for its night is no act either (#3160): `Die Nacht der Musicals`, `Lange Nacht der
- * …` and `Die Schlagernacht des Jahres`. Both forms are anchored to the title start.
- *
- * A night that ends on `invites` or `invite` names its hosts, not an act (#3214): `Not Stereo
- * Invites`. The verb must end the name: a mid-name `invites` splits host and guest ([splitOnInvites]).
- *
- * A benefit night names its performers by kind and its cause (#6216): SO36 bills `Choirs For Kältehilfe` and the choirs in
- * its subtitle. Only these plural nouns lead it, so a band name with `for` in it (`Fit For Rivals`) stays an act.
+ * Event names that are not performers, each arm anchored so the act named after it stays one:
+ * - a festival, slot or edition (`Shred Fest`, `Grobes Fest 2026`, `… Festivalticket`, `Hoffest`), word-anchored so `Infest` and `Sommerfest` stay;
+ * - a leading `<n> Jahre/Years …` anniversary, a singular `Year` only after a 1 (`13 Year Cicada` stays), so a tour tail never matches;
+ * - an organiser credit (`Eine Veranstaltung des …`, #1843), and a sing-along or `…singen` compound (#1902);
+ * - a leading ordinal with its dot and space (`41. Berliner Jazztreff`, not `808 State`), a `Vol. <n>`, a `Tribute concert:` prefix (#2851);
+ * - a [isTributeShowTitle] production, a leading night gala (`Die Nacht der Musicals`, #3160), and a name ending on `invites` (#3214);
+ * - a benefit led by a plural performer noun (`Choirs For Kältehilfe`, #6216), so `Fit For Rivals` stays.
  */
 private val NON_ARTIST_EVENT_PATTERN =
     Regex(
@@ -148,9 +127,6 @@ private val NON_ARTIST_EVENT_PATTERN =
         RegexOption.IGNORE_CASE
     )
 
-/**
- * Whether the whole whitespace-collapsed [name] matches [NON_ARTIST_EVENT_PATTERN].
- */
 fun isNonArtistEvent(name: String): Boolean {
     val normalized = name.trim().replace(WHITESPACE, " ")
     return normalized.isNotEmpty() && NON_ARTIST_EVENT_PATTERN.matches(normalized)
@@ -163,7 +139,6 @@ fun isNonArtistEvent(name: String): Boolean {
  */
 private val NIGHT_NAME_SUFFIX = Regex("""\S.*\s(?:20\d{2}|edition|special)|.*\blabel\s+night\b.*""", RegexOption.IGNORE_CASE)
 
-/** Whether the whole whitespace-collapsed [name] is a [NIGHT_NAME_SUFFIX] night name. */
 fun isNightNameSuffix(name: String): Boolean = NIGHT_NAME_SUFFIX.matches(name.trim().replace(WHITESPACE, " "))
 
 /** A tribute production's format word, shared by [NON_ARTIST_EVENT_PATTERN] and [isTributeShowTitle]. */
@@ -374,16 +349,10 @@ internal fun withoutLegalForm(name: String): String = name.replace(LEGAL_FORM_TA
 internal val SUBTITLE_LINE_SEPARATOR = Regex("""\s*[\n|]\s*""")
 
 /**
- * True when the [subtitle] credits a presenter whose own name opens the [title], so the title
- * names that presenter's event: the structural counterpart of [isLedByNonArtistLabel]. Huxleys'
- * `Corrupted Blood Club Show`, subtitled `Corrupted Blood Records presents`, would otherwise
- * mint an artist playing nowhere else. Three fences: the credit must be a whole subtitle line
- * ([PRESENTER_CREDIT_PATTERN]); the title must not carry the marker itself, since `<X>
- * presents: <act>` is the opposite and frequent case (Gretchen bills 20 shows that way, and
- * Zenner's `Analogue Foundation presents: David August w/ MFO` would lose David August); the
- * title must continue past the presenter's name, because a title that is the name is as likely
- * an act running its own label. Across the seeded database nine events carry such a subtitle
- * and exactly one satisfies all three, the Huxleys row.
+ * True when the [subtitle] credits a presenter whose own name opens the [title], so the title names that presenter's event.
+ * Huxleys' `Corrupted Blood Club Show`, subtitled `Corrupted Blood Records presents`, would otherwise mint an artist.
+ * The credit must be a whole subtitle line, and the title must not carry the marker, because `<X> presents: <act>` bills the act.
+ * The title must continue past the name, because a title that is only the name is as likely an act running its own label.
  */
 internal fun isPresenterOwnEventTitle(
     title: String,
@@ -448,23 +417,13 @@ internal fun isCoBrandedSeriesTitle(title: String): Boolean {
  */
 private val DJ_SET_LABEL_PATTERN = Regex("""dj[\s-]?set(?:\s*/.*)?|all\s+night\s+long|open\s+to\s+close""", RegexOption.IGNORE_CASE)
 
-/**
- * Whether [name] is a bare `DJ set` label ([DJ_SET_LABEL_PATTERN]); anchored, so `DJ Koze` /
- * `DJ Set Sail` are kept.
- */
 fun isDjSetFormatLabel(name: String): Boolean = DJ_SET_LABEL_PATTERN.matches(name.trim().replace(WHITESPACE, " "))
 
 /**
- * An unannounced-guest slot: a bare "Guest(s)"/"Gäste", optionally with a leading "+", a
- * `secret`/`surprise` (Aeden, #1843) and a format ("Guest DJs", Club der Visionäre's spelling);
- * Wild at Heart lists "+ Guest". A
- * placeholder, mirroring the [CONJUNCTION_TAIL_COLLECTIVES] that keep "X & Guests" one act.
- * Anchored, so "Special Guest DJ Foo" is untouched; kept to the guest forms, since a standalone
- * "Friends"/"Band" is a plausible act name. OHM bills "+ Secret Lineup" and "+ Secret Guest tab",
- * its spelling of "tba" (#2439); a lineup slot needs the `secret` word, since "Line Up" alone is
- * [MORE_TO_COME_PATTERN]'s. One word may sit between: KitKatClub bills "Secret Music Line up" (#2901).
- * Paloma and Humboldthain bill a bare `Secret Act` (event 15439).
- * One place from [COUNTRY_NAMES] may follow the guest word: Urban Spree bills "+ GÄSTE BERLIN" (#3214).
+ * An unannounced-guest slot, the placeholder twin of the [CONJUNCTION_TAIL_COLLECTIVES] that keep "X & Guests" one act:
+ * `+ Guest`, `Gäste`, `Secret Guests` (#1843), `Guest DJs`, `+ GÄSTE BERLIN` with a [COUNTRY_NAMES] place (#3214), `Secret Act` (event 15439).
+ * OHM's `+ Secret Lineup` and `+ Secret Guest tab` (#2439) and KitKatClub's `Secret Music Line up` (#2901) need the `secret` word.
+ * Anchored and kept to the guest forms: `Special Guest DJ Foo` is untouched, and a bare "Friends" or "Band" can be an act.
  */
 private val GUEST_SLOT_PATTERN =
     Regex(
@@ -473,10 +432,6 @@ private val GUEST_SLOT_PATTERN =
         RegexOption.IGNORE_CASE
     )
 
-/**
- * Whether [name] is a bare guest slot ("+ Guest", "Guests", "Gäste", "Guest DJs");
- * [GUEST_SLOT_PATTERN], anchored.
- */
 fun isGuestSlotLabel(name: String): Boolean = GUEST_SLOT_PATTERN.matches(name.trim().replace(WHITESPACE, " "))
 
 /**
@@ -486,7 +441,6 @@ fun isGuestSlotLabel(name: String): Boolean = GUEST_SLOT_PATTERN.matches(name.tr
  */
 private val PROGRAMME_ITEM_SLOT = Regex("""\+\s*(?:\p{L}+\s+)?(?:workshops?|darkroom)(?:\s*\(.*\))?""", RegexOption.IGNORE_CASE)
 
-/** Whether [name] is a slot that bills nobody: a [guest slot][isGuestSlotLabel] or a [PROGRAMME_ITEM_SLOT]. */
 private fun isUnbilledSlot(name: String): Boolean = isGuestSlotLabel(name) || PROGRAMME_ITEM_SLOT.matches(name.trim().replace(WHITESPACE, " "))
 
 /**
@@ -523,10 +477,6 @@ private val HOST_CREDIT = Regex("""(?:floor\s+)?host(?:ed|ing)\s+by\s.*""", Rege
 /** A web address inside a line-up entry: Renate bills `Sign Up Here: https://forms.gle/…`. */
 private val WEB_ADDRESS = Regex("""https?://""", RegexOption.IGNORE_CASE)
 
-/**
- * Whether [name] counts performers ([HEAD_COUNT]), names a [RECORD_LABEL], is a [HOST_CREDIT] or carries a
- * [WEB_ADDRESS]: a line-up entry that is no act.
- */
 private fun isHeadCountOrLabel(name: String): Boolean =
     isHeadCount(name) || RECORD_LABEL.matches(name.trim()) || HOST_CREDIT.matches(name.trim()) || WEB_ADDRESS.containsMatchIn(name)
 

@@ -19,8 +19,8 @@ import java.time.LocalDateTime
 import java.time.LocalTime
 
 /**
- * Optional filter criteria for the public event search. Any combination may be supplied;
- * absent (null/blank) fields impose no constraint.
+ * Optional filter criteria for the public event search, in any combination. A null, blank or empty field imposes no constraint.
+ * A list field matches any of its values unless it says otherwise, and [EventFilterParams] normalizes it.
  */
 data class EventFilter(
     val from: LocalDate? = null,
@@ -46,36 +46,26 @@ data class EventFilter(
      * the past group of the search page (#2854). Wins over [from], [to] and [runningFrom].
      */
     val over: Boolean = false,
-    /** Any of these types; empty imposes no constraint. [EventFilterParams] normalizes them. */
     val eventTypes: List<String> = emptyList(),
-    /** Any of these venues (#3979); empty imposes no constraint. [EventFilterParams] normalizes them. */
     val venueSlugs: List<String> = emptyList(),
-    /** Any of these districts; empty imposes no constraint. [EventFilterParams] normalizes them. */
     val districts: List<String> = emptyList(),
-    /** Any of these venue types; empty imposes no constraint. [EventFilterParams] normalizes them. */
     val venueTypes: List<String> = emptyList(),
     val artistSlug: String? = null,
     val promoterSlug: String? = null,
-    /** Any of these styles (#3980); empty imposes no constraint. [EventFilterParams] normalizes them. */
     val genreSlugs: List<String> = emptyList(),
-    /** Any of these families; empty imposes no constraint. [EventFilterParams] normalizes them. */
     val familySlugs: List<String> = emptyList(),
     val minPrice: BigDecimal? = null,
     val maxPrice: BigDecimal? = null,
     val query: String? = null,
     val excludeSoldOut: Boolean = false,
     val onlyFree: Boolean = false,
-    /** Any of these [TimeOfDay] slugs; empty imposes no constraint. [EventFilterParams] normalizes them. */
+    /** [TimeOfDay] slugs. */
     val timesOfDay: List<String> = emptyList(),
-    /**
-     * Any of these spoken-language codes (#2524); empty imposes no constraint. A row with no known
-     * language never matches, and `subtitle_language` is not read. [EventFilterParams] normalizes them.
-     */
+    /** Spoken-language codes (#2524). A row with no known language never matches, and `subtitle_language` is not read. */
     val spokenLanguages: List<String> = emptyList(),
     /**
      * Every one of these event-feature slugs (#2631), because a feature is a requirement and not an
-     * alternative, as the venue list's character tags are (#2670). Empty imposes no constraint.
-     * [EventFilterParams] normalizes them.
+     * alternative, as the venue list's character tags are (#2670).
      */
     val features: List<String> = emptyList(),
     /** The festival an operator linked the event to (#3273); null imposes no constraint. */
@@ -106,7 +96,6 @@ data class EventFilter(
         /** The feature slug of a Christmas market, entered by hand for its own page (EVENT_SCOPE.md §3.6). */
         const val CHRISTMAS_MARKET = "christmas-market"
 
-        /** The features a default list leaves out. */
         private val HIDDEN_FEATURES = listOf(FOR_CHILDREN, CHRISTMAS_MARKET)
 
         /** Before this on its end day, an earlier night is over for the list's `running=true` (#2923). */
@@ -123,7 +112,6 @@ data class FollowedIds(
     val eventIds: List<Long> = emptyList()
 )
 
-/** An ordered page of event IDs plus the total count of matches across all pages. */
 data class EventIdPage(
     val ids: List<Long>,
     val total: Long
@@ -263,7 +251,6 @@ class EventSearchRepository(
             .eventIds()
     }
 
-    /** Assembles the `WHERE` clause for the present filters, registering bound values in [params]. */
     private fun buildWhereClause(
         filter: EventFilter,
         params: MutableMap<String, Any>,
@@ -350,7 +337,6 @@ class EventSearchRepository(
         return "($notEnded$grace)"
     }
 
-    /** Applies filters on columns of the `event` table, its venue and its festival (type, venue, district, venue type, language, time of night). */
     private fun appendColumnFilters(
         filter: EventFilter,
         conditions: MutableList<String>,
@@ -550,7 +536,6 @@ class EventSearchRepository(
             param: String = this.param
         ): String = existsWhere(column) { "$it IN (:$param)" }
 
-        /** An `EXISTS` over the associated rows whose [column], qualified, satisfies [predicate]. */
         fun existsWhere(
             column: String,
             predicate: (String) -> String
@@ -662,17 +647,12 @@ class EventSearchRepository(
         /** Stable within-day ordering applied alongside a date sort, so same-day events keep chronological order. */
         private val START_TIME_TIEBREAKER = "$EFFECTIVE_START ASC"
 
-        /** Extra ordering appended after a primary sort column, keyed by that column. */
         private val SECONDARY_SORT = mapOf("e.event_date" to START_TIME_TIEBREAKER)
 
         /**
-         * How rows that tie on every requested key are ordered: by a hash of the id and the day's date,
-         * then the id (#1380). Club nights cluster at 23:00 and 00:00, so the decider was the id, the
-         * venue that announced earliest, and the same venues led the home page every day. The hash
-         * rotates the order inside a tie once a day while keeping it the same for every visitor and
-         * every page; `random()` would hand two visitors two orders, let page 2 repeat page 1, and leave
-         * the response cache serving whichever it computed first. The trailing `e.id` makes the order
-         * total.
+         * How rows that tie on every requested key are ordered: a hash of the id and the day's date, then the id (#1380).
+         * Club nights cluster at 23:00, and the id alone would put the same venues first every day.
+         * `random()` would give two visitors two orders, repeat page 1 on page 2, and confuse the response cache.
          */
         private const val TIEBREAK = "md5(e.id::text || :seed) ASC, e.id ASC"
         private val DEFAULT_ORDER = "ORDER BY e.event_date ASC, $START_TIME_TIEBREAKER, $TIEBREAK"
@@ -685,14 +665,12 @@ class EventSearchRepository(
  */
 private fun Readable.requiredEventId(): Long = requireNotNull(get(0, Long::class.javaObjectType)) { "Event id projection returned a null id" }
 
-/** Every event id this `SELECT e.id` projection returns, in the order the query asked for. */
 private suspend fun DatabaseClient.GenericExecuteSpec.eventIds(): List<Long> =
     map { row: Readable -> row.requiredEventId() }
         .all()
         .collectList()
         .awaitSingle()
 
-/** The single event id this `SELECT e.id` projection returns, or null when it matches no row. */
 private suspend fun DatabaseClient.GenericExecuteSpec.eventIdOrNull(): Long? =
     map { row: Readable -> row.requiredEventId() }
         .one()

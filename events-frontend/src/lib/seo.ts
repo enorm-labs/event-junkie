@@ -162,7 +162,6 @@ export function calendarPath(
   return filteredPath(CALENDAR_PATH, locale, { ...filters, name: calendarName(labels) })
 }
 
-/** The absolute URL of the feed in `locale`, from {@link SITE_URL} like every other URL here. */
 export function feedUrl(locale: Locale): string {
   return `${SITE_URL}${feedPath(locale)}`
 }
