@@ -11,7 +11,7 @@ are here, and the rest are one link away.
 ./gradlew clean build detektMain detektTest -PwarningsAsErrors   # compile, test, ktlint, detekt, coverage — the backend gate, as CI runs it
 ./gradlew ktlintFormat                   # auto-fix formatting before fixing anything by hand
 scripts/format-markdown.sh               # any .md change; the commit hook runs it anyway
-cd events-frontend && npm run type-check && npm run lint && npm run test:unit
+cd events-frontend && npm run type-check && npm run lint && npm run check:format && npm run check:knip && npm run test:unit
 ```
 
 Skip the Gradle build for Markdown-only or frontend-only changes. `/verify` runs the full pre-PR sequence, including the infra and chart gates.
