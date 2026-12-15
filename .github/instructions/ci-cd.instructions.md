@@ -198,6 +198,10 @@ never pushing to `main`. Decisions shared by all seven:
 - **None can be tested from a branch** — upstream: the App token is issued only when the workflow file is byte-identical to `main`'s, and the step then ends
   `outcome=success` having run nothing. `Fail if the report is a stub` (under 400 bytes or five lines) is the guard, and a run with no report fails the job.
   Verify a change **after** merge, by dispatching on `main` with `dry_run: true`.
+- **The model is a repository variable, not a literal.** Each workflow reads `inputs.model || vars.CLAUDE_MODEL_<WORKFLOW> || vars.CLAUDE_MODEL ||
+  'opus'`; `cut-release.yml` counts as one, with `CLAUDE_MODEL_RELEASE_HIGHLIGHTS`. A new model is `gh variable set CLAUDE_MODEL`, no PR. A
+  per-workflow variable holds one workload on another model, and the `model` input is free text for a one-off comparison. The `opus` fallback is
+  Claude Code's alias for the newest Opus the action's CLI knows, so it moves with the Dependabot bump of `claude-code-action` and never goes stale.
 - **`display_report: true`, never `show_full_output`** — the latter dumps every tool result, which the action warns may hold secrets. A step summary has no
   API, so each workflow extracts the final report from `execution_file` into an `agent-report` artifact; only the report, never the file. **Every count in a
   report carries the command that produced it** — two runs minutes apart disagreed about a pattern's existence, and the zero without evidence was wrong.
@@ -208,7 +212,7 @@ The seven: `agent-security.yml` (`/security-triage`; nightly and on a red publis
 `--failed-publish`; code scanning only), `agent-refactor.yml` (`/refactor`; fenced away from `SlugGenerator`, `GenreNormalizer`, `ArtistNameMapping` and its siblings,
 `MoneyExtensions`, where a change passes every test and still changes the rows — reported, never applied), `agent-comments.yml` (`/compact-comments`; DELETE,
 RENAME, EXTRACT only, RELOCATE and KEEP reported, venue KDoc off-limits, `--all` not `--worst N` because density ranking selects the files that are dense on
-purpose, twelve files per PR; the workflow sets the default model), `agent-docs.yml` (`/update-docs`; corrects facts, rewrites no
+purpose, twelve files per PR), `agent-docs.yml` (`/update-docs`; corrects facts, rewrites no
 argument, `docs/adr/` off-limits — a stale ADR gets a Status line, not a rewrite; installs the pinned oxfmt), `agent-plausibility.yml` (`/plausibility-check`;
 no `dry_run` because every run is one, no `issues: write` on the agent's job, ADR-007's politeness rules on a runner), `agent-owasp.yml` (`/owasp-top-10`,
 #1422; weekly, diff-first) and `agent-prompt-audit.yml` (#6586; Claude Code's bundled `/doctor prompt-audit`, not a repository skill, so an action bump

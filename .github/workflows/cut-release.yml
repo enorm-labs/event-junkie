@@ -41,13 +41,9 @@ on:
         type: string
         default: ''
       model:
-        description: Model to write the highlights with
-        type: choice
-        default: claude-opus-4-8
-        options:
-          - claude-opus-4-8
-          - claude-opus-4-6
-          - claude-opus-5
+        description: Model to write the highlights with. Empty takes vars.CLAUDE_MODEL_RELEASE_HIGHLIGHTS, then vars.CLAUDE_MODEL
+        type: string
+        default: ''
       dry_run:
         description: >-
           Resolve the version and print the notes, creating nothing. On by default, the same posture
@@ -159,7 +155,7 @@ jobs:
           display_report: true
           prompt: /release-highlights --out ${{ runner.temp }}/highlights.md --unattended
           claude_args: |
-            --model ${{ inputs.model || 'claude-opus-4-8' }}
+            --model ${{ inputs.model || vars.CLAUDE_MODEL_RELEASE_HIGHLIGHTS || vars.CLAUDE_MODEL || 'opus' }}
             --max-turns 40
             --tools "Bash,Read,Glob,Grep"
             --allowedTools "Bash,Read,Glob,Grep"
