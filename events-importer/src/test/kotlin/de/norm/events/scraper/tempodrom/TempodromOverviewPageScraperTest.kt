@@ -376,6 +376,18 @@ class TempodromOverviewPageScraperTest {
     }
 
     @Test
+    fun `bills the act without a companions tail and keeps the tail in the title`() {
+        // Billed `Olaf Schubert Und Seine Freunde`, which the Wikidata comedian rule did not match (#6634). The name is de-shouted on upsert.
+        val schubert = event("olaf_schubert_und_seine_freunde_2027-04-11_18")
+
+        schubert.title shouldBe "OLAF SCHUBERT UND SEINE FREUNDE"
+        schubert.artists.map { it.name } shouldContainExactly listOf("OLAF SCHUBERT")
+        tempodromActs("Carolin Kebekus und ihre Freunde") shouldBe "Carolin Kebekus"
+        tempodromActs("Max Mutzke & Friends") shouldBe "Max Mutzke"
+        tempodromActs("DEINE FREUNDE") shouldBe "DEINE FREUNDE"
+    }
+
+    @Test
     fun `keeps a decoded ampersand act whole instead of splitting it into two headliners`() {
         // Decoding exposes the `&` to the co-bill splitter; this choir is one act, not two.
         val scala = events.first { it.title == "Scala & Kolacny Brothers" }
