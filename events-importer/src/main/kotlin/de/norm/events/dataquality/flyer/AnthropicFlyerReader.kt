@@ -3,10 +3,10 @@ package de.norm.events.dataquality.flyer
 import de.norm.events.ai.AnthropicClient
 import de.norm.events.ai.AnthropicReply
 import de.norm.events.ai.AnthropicSettings
+import de.norm.events.ai.TokenUsage
 import de.norm.events.ai.UnparseableAnswer
 import de.norm.events.common.runCatchingCancellable
 import de.norm.events.dataquality.classification.ClassificationProperties
-import de.norm.events.dataquality.classification.TokenUsage
 import io.github.oshai.kotlinlogging.KotlinLogging
 import io.micrometer.core.instrument.MeterRegistry
 import kotlinx.coroutines.CoroutineDispatcher
@@ -85,7 +85,7 @@ class AnthropicFlyerReader(
         reply: AnthropicReply,
         input: FlyerInput
     ): FlyerReadResult {
-        val usage = TokenUsage(reply.promptTokens, reply.completionTokens)
+        val usage = reply.usage
         if (reply.refused) logger.warn { "The model declined to read a flyer" }
         val text = reply.text ?: return FlyerReadResult.Rejected(usage, if (reply.refused) FlyerRejection.REFUSED else FlyerRejection.NO_TEXT)
         return try {

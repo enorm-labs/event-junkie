@@ -4,6 +4,7 @@ import ch.qos.logback.classic.Level
 import ch.qos.logback.classic.Logger
 import ch.qos.logback.classic.spi.ILoggingEvent
 import ch.qos.logback.core.read.ListAppender
+import de.norm.events.ai.TokenUsage
 import io.kotest.matchers.shouldBe
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -42,7 +43,7 @@ class InstagramDraftServiceTest {
         runTest {
             coEvery { client.recentPosts("rso.berlin") } returns DiscoveryResult.Posts(listOf(post("1"), post("2")))
             coEvery { repository.knownMediaIds(listOf("1", "2")) } returns setOf("2")
-            coEvery { extractor.extract(any()) } returns ExtractionResult.Events(listOf(event("2026-10-17")), tokens = 40)
+            coEvery { extractor.extract(any()) } returns ExtractionResult.Events(listOf(event("2026-10-17")), TokenUsage(40, 0))
             val stored = slot<List<NewDraft>>()
             coEvery { repository.insert(capture(stored)) } returns 1
 
@@ -60,8 +61,8 @@ class InstagramDraftServiceTest {
         runTest {
             coEvery { client.recentPosts(any()) } returns DiscoveryResult.Posts(listOf(post("a", caption = null), post("b"), post("c")))
             coEvery { repository.knownMediaIds(any()) } returns emptySet()
-            coEvery { extractor.extract(match { it.caption == "caption b" }) } returns ExtractionResult.Events(listOf(event("2026-10-14")), 40)
-            coEvery { extractor.extract(match { it.caption == "caption c" }) } returns ExtractionResult.Rejected(30, notJson = true)
+            coEvery { extractor.extract(match { it.caption == "caption b" }) } returns ExtractionResult.Events(listOf(event("2026-10-14")), TokenUsage(40, 0))
+            coEvery { extractor.extract(match { it.caption == "caption c" }) } returns ExtractionResult.Rejected(TokenUsage(30, 0), notJson = true)
 
             val result = service.draftFrom(RSO, maxCalls = 10) as VenueDraftResult.Read
 
@@ -96,7 +97,7 @@ class InstagramDraftServiceTest {
             coEvery { repository.knownMediaIds(any()) } returns emptySet()
             coEvery { images.fetch(listOf(COVER)) } returns listOf(flyer)
             val sent = slot<PostInput>()
-            coEvery { extractor.extract(capture(sent)) } returns ExtractionResult.Events(listOf(event("2026-10-17")), tokens = 1600)
+            coEvery { extractor.extract(capture(sent)) } returns ExtractionResult.Events(listOf(event("2026-10-17")), TokenUsage(1600, 0))
             coEvery { repository.insert(any()) } returns 1
 
             val result = service.draftFrom(RSO, maxCalls = 10) as VenueDraftResult.Read
@@ -114,7 +115,7 @@ class InstagramDraftServiceTest {
         runTest {
             coEvery { client.recentPosts(any()) } returns DiscoveryResult.Posts(listOf(post("1")))
             coEvery { repository.knownMediaIds(any()) } returns emptySet()
-            coEvery { extractor.extract(any()) } returns ExtractionResult.Events(listOf(event("2026-10-16"), event("2026-10-17")), tokens = 40)
+            coEvery { extractor.extract(any()) } returns ExtractionResult.Events(listOf(event("2026-10-16"), event("2026-10-17")), TokenUsage(40, 0))
             coEvery { repository.earlierJudgement(7, LocalDate.parse("2026-10-16")) } returns EarlierJudgement.Approved(8426)
             coEvery { repository.earlierJudgement(7, LocalDate.parse("2026-10-17")) } returns EarlierJudgement.Rejected
             val stored = mutableListOf<List<NewDraft>>()
@@ -134,8 +135,8 @@ class InstagramDraftServiceTest {
             coEvery { client.recentPosts(any()) } returns DiscoveryResult.Posts(listOf(post("b"), post("c")))
             coEvery { repository.knownMediaIds(any()) } returns emptySet()
             coEvery { extractor.extract(match { it.caption == "caption b" }) } returns
-                ExtractionResult.Events(emptyList(), 40, listOf(DroppedEvent("2026-10-31", DraftCheck.EVIDENCE_NOT_QUOTED)))
-            coEvery { extractor.extract(match { it.caption == "caption c" }) } returns ExtractionResult.Rejected(30)
+                ExtractionResult.Events(emptyList(), TokenUsage(40, 0), listOf(DroppedEvent("2026-10-31", DraftCheck.EVIDENCE_NOT_QUOTED)))
+            coEvery { extractor.extract(match { it.caption == "caption c" }) } returns ExtractionResult.Rejected(TokenUsage(30, 0))
 
             val warnings = logsOf { service.draftFrom(RSO, maxCalls = 10) }.filter { it.level == Level.WARN }.map { it.formattedMessage }
 

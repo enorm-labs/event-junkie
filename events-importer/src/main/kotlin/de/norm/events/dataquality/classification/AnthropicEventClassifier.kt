@@ -3,6 +3,7 @@ package de.norm.events.dataquality.classification
 import de.norm.events.ai.AnthropicClient
 import de.norm.events.ai.AnthropicReply
 import de.norm.events.ai.AnthropicSettings
+import de.norm.events.ai.TokenUsage
 import de.norm.events.ai.UnparseableAnswer
 import de.norm.events.common.runCatchingCancellable
 import de.norm.events.event.EventFeature
@@ -14,18 +15,6 @@ import org.springframework.beans.factory.annotation.Qualifier
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
 import org.springframework.stereotype.Component
 import tools.jackson.databind.json.JsonMapper
-
-/** The tokens one model call was billed for, as the response reports them. */
-data class TokenUsage(
-    val input: Long,
-    val output: Long
-) {
-    val total: Long get() = input + output
-
-    companion object {
-        val NONE = TokenUsage(0, 0)
-    }
-}
 
 /** What one classification call produced, and the tokens it cost. */
 sealed interface ClassifierResult {
@@ -100,7 +89,7 @@ class AnthropicEventClassifier(
         reply: AnthropicReply,
         input: ClassificationInput
     ): ClassifierResult {
-        val usage = TokenUsage(reply.promptTokens, reply.completionTokens)
+        val usage = reply.usage
         if (reply.refused) logger.warn { "The model declined to classify an event" }
         val text = reply.text ?: return ClassifierResult.Rejected(usage)
         return try {

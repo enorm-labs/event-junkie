@@ -90,7 +90,7 @@ class InstagramDraftService(
                     continue
                 }
                 val result = extractor.extract(PostInput(venue.name, post.caption.orEmpty(), post.postedAt, fetched))
-                tally = store(venue, post, result, today, tally.copy(calls = tally.calls + 1, tokens = tally.tokens + result.tokens))
+                tally = store(venue, post, result, today, tally.copy(calls = tally.calls + 1, tokens = tally.tokens + result.usage.total))
             }
         }
         return tally
