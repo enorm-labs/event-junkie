@@ -6,6 +6,7 @@ import de.norm.events.scraper.DOORS_LABELS
 import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.ISO_DATE_LENGTH
 import de.norm.events.scraper.START_LABELS
+import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.UNRESOLVED_EVENT_DATE
 import de.norm.events.scraper.attrAt
@@ -46,6 +47,7 @@ import java.time.LocalDate
  * #1139). And the page has **no heading of its own**: the act's name is only in the document
  * title with a site suffix, so the overview's `.eventname` stays authoritative and this scraper
  * derives a title only to stand alone (see [HuxleysWebsiteImporter.fillGapsFromOverview]).
+ * A `.tourtitel` such as `DAS VPT INTERPRETIERT:` makes the title a staged work: a show with no act ([isInterpretationCredit]).
  *
  * @see HuxleysOverviewPageScraper for overview parsing (discovery, date, times, status, fallback).
  * @see HuxleysWebsiteImporter for the HTTP fetch orchestrator.
@@ -83,6 +85,7 @@ class HuxleysDetailPageScraper {
             inferConcertVenueType(title).let {
                 when {
                     it != EventType.CONCERT.name -> it
+                    isInterpretationCredit(subtitle) -> EventType.SHOW.name
                     PARTY_TAG in genres -> EventType.PARTY.name
                     HUXLEYS_PODCAST_TAG in genres -> EventType.SHOW.name
                     else -> it
@@ -109,7 +112,7 @@ class HuxleysDetailPageScraper {
             genre = genres.joinToString(", ").takeIf { it.isNotBlank() },
             soldOut = article.textAt(".canceledsoldout")?.contains(SOLD_OUT_TEXT, ignoreCase = true) == true || cleanedTitle.soldOut,
             status = parseHuxleysStatus(article),
-            artists = buildArtistsForEventType(title, subtitle, huxleysBillingType(eventType, genres)),
+            artists = huxleysArtists(title, subtitle, eventType, genres, tourTitle = subtitle),
             promoters = parsePromoters(document, article)
         )
     }
@@ -226,3 +229,22 @@ internal fun huxleysBillingType(
     eventType: String?,
     genres: List<String>
 ): String? = if (HUXLEYS_PODCAST_TAG in genres) EventType.CONCERT.name else eventType
+
+/**
+ * A tour name that credits a company's staging of a work, `DAS VPT INTERPRETIERT:` (#6680). The title is then the work,
+ * and the company is not minted from the tour name: `VPT` is an abbreviation of an artist stored in full.
+ */
+private val INTERPRETATION_CREDIT = Regex("""^(?:das|die|der)?\s*(.+?)\s+interpretiert:?$""", RegexOption.IGNORE_CASE)
+
+/** Whether the [tourTitle] is an [INTERPRETATION_CREDIT], which types the night a show with no act. */
+internal fun isInterpretationCredit(tourTitle: String?): Boolean = tourTitle?.trim()?.let(INTERPRETATION_CREDIT::matches) == true
+
+/** The line-up for the [eventType] and [genres]: none under an interpretation credit, since the title is a work. */
+internal fun huxleysArtists(
+    title: String,
+    lineupSubtitle: String?,
+    eventType: String?,
+    genres: List<String>,
+    tourTitle: String?
+): List<ScrapedArtist> =
+    if (isInterpretationCredit(tourTitle)) emptyList() else buildArtistsForEventType(title, lineupSubtitle, huxleysBillingType(eventType, genres))

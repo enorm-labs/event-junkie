@@ -9,7 +9,6 @@ import de.norm.events.scraper.LimitedAspect
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.ScrapedField
 import de.norm.events.scraper.VenueLimitations
-import de.norm.events.scraper.buildArtistsForEventType
 import org.springframework.stereotype.Component
 
 /**
@@ -74,10 +73,12 @@ class HuxleysWebsiteImporter(
             // Built from the fields this merge stores — the listing's title and the joined subtitle — so
             // the lineup can never describe a title or type the row does not carry.
             artists =
-                buildArtistsForEventType(
+                huxleysArtists(
                     fallback.title,
                     huxleysLineupSubtitle(subtitle),
-                    huxleysBillingType(primary.eventType, primary.genre?.split(", ").orEmpty())
+                    primary.eventType,
+                    primary.genre?.split(", ").orEmpty(),
+                    tourTitle = primary.subtitle
                 )
         )
     }

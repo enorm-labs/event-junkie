@@ -215,6 +215,26 @@ class HuxleysDetailPageScraperTest {
     }
 
     @Test
+    fun `types an interpretation credit as a show, billing no act from the work`() {
+        // Event 18794: the tour name credits the Vollplaybacktheater; the title is the radio play it stages (#6680).
+        val wecker = scrape("huxleys-detail-interpretiert.html", "2027-12-06-die-drei-und-der-seltsame-wecker")
+        wecker.shouldNotBeNull()
+        wecker.subtitle shouldBe "DAS VPT INTERPRETIERT:"
+        wecker.eventType shouldBe "SHOW"
+        wecker.artists.shouldBeEmpty()
+    }
+
+    @Test
+    fun `reads an interpretation credit with or without its article and colon`() {
+        listOf("DAS VPT INTERPRETIERT:", "Vollplaybacktheater interpretiert", "die Company interpretiert:").forEach {
+            isInterpretationCredit(it) shouldBe true
+        }
+        listOf(null, "INTERPRETIERT:", "Europe Tour", "Bach interpretiert von Glenn Gould").forEach {
+            isInterpretationCredit(it) shouldBe false
+        }
+    }
+
+    @Test
     fun `keeps a concert tagged with a genre a concert`() {
         scrapeInline(slug = "2026-09-05-some-act", dateLine = null, tags = "event-tags-indie-pop").shouldNotBeNull().eventType shouldBe "CONCERT"
     }

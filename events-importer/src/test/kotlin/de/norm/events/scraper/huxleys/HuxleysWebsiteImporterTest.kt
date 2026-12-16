@@ -173,6 +173,30 @@ class HuxleysWebsiteImporterTest {
             zeigler.artists.map { it.name } shouldContainExactly listOf("Arnd Zeigler")
         }
 
+    @Test
+    fun `keeps an interpretation credit a show with no act through the merge`() =
+        runTest {
+            // Event 18794: the listing types the work's title a concert; only the detail page's tour name credits the company (#6680).
+            val weckerUrl = "https://huxleysneuewelt.de/event/2027-12-06-die-drei-und-der-seltsame-wecker"
+            val listing =
+                """
+                <html><body><ul><li class="event-item">
+                <a href="$weckerUrl">
+                <div class="date">06<span>Dezember</span></div>
+                <div class="details"><div class="time">Beginn: 20:00</div><span class="eventname">Die drei ??? und der seltsame Wecker</span></div>
+                </a></li></ul></body></html>
+                """.trimIndent()
+            coEvery { htmlFetcher.fetch(overviewUrl, any(), any()) } returns
+                FetchResult.Success(Jsoup.parse(listing, overviewUrl), etag = null, lastModified = null)
+            stubFetcher(weckerUrl to "huxleys/huxleys-detail-interpretiert.html", fetcher = htmlFetcher)
+
+            val wecker = event(importer.importEvents(overviewUrl), "2027-12-06-die-drei-und-der-seltsame-wecker")
+            wecker.title shouldBe "Die drei ??? und der seltsame Wecker"
+            wecker.subtitle shouldBe "DAS VPT INTERPRETIERT:"
+            wecker.eventType shouldBe "SHOW"
+            wecker.artists.shouldBeEmpty()
+        }
+
     // #5809: the merge joins the tour name to the listing's support line, so the bare `+` is no longer at the start.
     @Test
     fun `bills a bare plus support act after the detail page's tour name`() =
