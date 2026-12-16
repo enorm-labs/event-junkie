@@ -35,6 +35,7 @@ enum class PinnedField(
     TICKET_URL("ticketUrl", { it.ticketUrl }, { e, s -> e.copy(ticketUrl = s.ticketUrl) }),
     FACEBOOK_EVENT_URL("facebookEventUrl", { it.facebookEventUrl }, { e, s -> e.copy(facebookEventUrl = s.facebookEventUrl) }),
     GENRE("genre", { it.genre }, { e, s -> e.copy(genre = s.genre) }),
+    SPOKEN_LANGUAGES("spokenLanguages", { it.spokenLanguages }, { e, s -> e.copy(spokenLanguages = s.spokenLanguages) }),
     PRICE_PRESALE("pricePresale", { it.pricePresale }, { e, s -> e.copy(pricePresale = s.pricePresale) }),
     PRICE_BOX_OFFICE("priceBoxOffice", { it.priceBoxOffice }, { e, s -> e.copy(priceBoxOffice = s.priceBoxOffice) }),
     PRICE_CURRENCY("priceCurrency", { it.priceCurrency }, { e, s -> e.copy(priceCurrency = s.priceCurrency) }),

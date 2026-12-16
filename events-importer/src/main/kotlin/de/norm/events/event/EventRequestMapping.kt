@@ -9,6 +9,7 @@ import java.time.LocalTime
 /**
  * This update with the columns [EventRequest] does not carry taken from [existing]: the identity,
  * the audit date, the pins, and what the importer derives from the source, the licence or the translator.
+ * The spoken languages are the request's; [EventService.update] keeps the stored ones when the body leaves them out.
  * The translation stays only while the description is unchanged, and the end only while it is not
  * before the new date, which `event_end_after_start` would refuse.
  */
@@ -27,7 +28,6 @@ internal fun EventEntity.keepingDerivedFrom(existing: EventEntity): EventEntity 
         relocatedOn = existing.relocatedOn,
         lineupSourceUrl = existing.lineupSourceUrl,
         descriptionWithheld = existing.descriptionWithheld,
-        spokenLanguages = existing.spokenLanguages,
         subtitleLanguage = existing.subtitleLanguage,
         imageWithheld = existing.imageWithheld,
         descriptionAlt = existing.descriptionAlt.takeIf { sameDescription },
@@ -105,7 +105,8 @@ internal fun EventRequest.toEventEntity(slug: String): EventEntity {
         soldOut = soldOut,
         free = free,
         featuredUntil = featuredUntil?.orElse(null),
-        festivalId = festivalId?.orElse(null)
+        festivalId = festivalId?.orElse(null),
+        spokenLanguages = spokenLanguageCodes()
     ).withRelocationFrom(this)
 }
 

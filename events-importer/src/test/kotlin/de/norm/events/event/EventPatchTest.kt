@@ -54,12 +54,27 @@ class EventPatchTest : BaseControllerTest() {
     }
 
     @Test
+    fun `PATCH sets the spoken languages in the stored order, and an empty list clears them`() {
+        val created = createEvent("test:patch-languages")
+
+        patch(created.id, """{"spokenLanguages":["ru","de"]}""").expectStatus().isOk
+        webTestClient.getAdminEvent(created.id).also {
+            it.spokenLanguages shouldBe listOf("de", "ru")
+            it.pinnedFields shouldBe listOf("spokenLanguages")
+        }
+
+        patch(created.id, """{"spokenLanguages":[]}""").expectStatus().isOk
+        webTestClient.getAdminEvent(created.id).spokenLanguages shouldBe emptyList()
+    }
+
+    @Test
     fun `PATCH refuses the identity key, an unknown field and a blank title`() {
         val created = createEvent("test:patch-refused")
 
         patch(created.id, """{"sourceId":"manual:other"}""").expectStatus().isBadRequest
         patch(created.id, """{"setStart":"2026-06-12T20:00:00Z"}""").expectStatus().isBadRequest
         patch(created.id, """{"title":""}""").expectStatus().isBadRequest
+        patch(created.id, """{"spokenLanguages":["xx"]}""").expectStatus().isBadRequest
         webTestClient.getAdminEvent(created.id).pinnedFields shouldBe emptyList()
     }
 

@@ -58,6 +58,7 @@ export function adminEvent(overrides: Partial<AdminEvent> = {}): AdminEvent {
     festivalId: null,
     relocatedTo: null,
     relocatedOn: null,
+    spokenLanguages: [],
     ...overrides,
   }
 }
@@ -79,6 +80,7 @@ export function unchangedRequest(event: AdminEvent): EventRequest {
     festivalId: _festival,
     relocatedTo: _to,
     relocatedOn: _on,
+    spokenLanguages: _spoken,
     artists,
     ...request
   } = event

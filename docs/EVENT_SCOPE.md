@@ -100,10 +100,11 @@ a comedian or a cabaret performer on Wikidata, the night is `COMEDY`. A cue from
 A title that bills the act with a band (`Ina Müller und Band`) is a music night, so it keeps the fallback type.
 [ADR-039](adr/ADR-039_A_COMEDIAN_HEADLINER_TYPES_AN_UNTYPED_NIGHT.md) has the rule.
 
-**The spoken language comes only from the venue's own words.** An explicit phrase sets it: "in English", "auf Deutsch",
+**The importer reads the spoken language only from the venue's own words.** An explicit phrase sets it: "in English", "auf Deutsch",
 "Sprache: Deutsch", "OmU". The importer reads German, English, Spanish, French, Italian, Turkish, Russian and Polish. For the
 six other languages, a phrase in the language itself also counts, for example "en español" or "po polsku". It is set for `COMEDY`, `QUIZ`, `READING`, `SCREENING`, `SHOW` and `OTHER` only. The language of the
-description is never used, because a German text often describes an English show (#2523).
+description is never used, because a German text often describes an English show (#2523). An operator can also set the
+languages in the admin editor. That pins `spokenLanguages`, and the next import keeps the value (#6707).
 
 **A venue can have one house language for all its shows.** Its importer declares it on one of two grounds. The venue
 states the language, and the KDoc quotes the statement with its URL. Or the programme is German in practice, and the

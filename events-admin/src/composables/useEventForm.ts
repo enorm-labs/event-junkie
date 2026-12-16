@@ -11,6 +11,7 @@ import {
   EVENT_FEATURES,
   MOVED_STATUSES,
   setEventFeatures,
+  SPOKEN_LANGUAGES,
   setTimetable,
   type TimetableSlot,
   toEventRequest,
@@ -43,6 +44,9 @@ export function useEventForm(eventId: () => number | null, onSaved: (event: Admi
   const relocatedOn = ref('')
   const moved = computed(() => MOVED_STATUSES.includes(status.value))
   const genre = ref('')
+  /** The spoken-language codes the checkboxes hold, and as the editor showed them. */
+  const spokenLanguages = ref<string[]>([])
+  const shownSpokenLanguages = ref<string[]>([])
   const subtitle = ref('')
   const description = ref('')
   const lineup = ref<EventArtist[]>([])
@@ -140,6 +144,9 @@ export function useEventForm(eventId: () => number | null, onSaved: (event: Admi
     relocatedTo.value = loaded.relocatedTo ?? ''
     relocatedOn.value = loaded.relocatedOn ?? ''
     genre.value = loaded.genre ?? ''
+    // A fixture or an importer older than #6707 answers without the field.
+    shownSpokenLanguages.value = [...(loaded.spokenLanguages ?? [])]
+    spokenLanguages.value = [...shownSpokenLanguages.value]
     subtitle.value = loaded.subtitle ?? ''
     description.value = loaded.description ?? ''
     lineup.value = [...loaded.artists]
@@ -217,6 +224,16 @@ export function useEventForm(eventId: () => number | null, onSaved: (event: Admi
     return { featuredUntil: pickUntil.value === '' ? null : fromBerlinLocal(pickUntil.value) }
   }
 
+  /**
+   * The spoken languages in the stored order, sent only when the set changed: left out, the importer keeps
+   * the stored ones, and one that predates the field refuses it.
+   */
+  function spokenLanguagesEdit(): { spokenLanguages?: string[] } {
+    const picked = SPOKEN_LANGUAGES.filter((code) => spokenLanguages.value.includes(code))
+    const shown = SPOKEN_LANGUAGES.filter((code) => shownSpokenLanguages.value.includes(code))
+    return picked.join() === shown.join() ? {} : { spokenLanguages: picked }
+  }
+
   /** The destination and new date, sent only when the operator changed them, so an unchanged move pins nothing. */
   function relocationEdit(current: AdminEvent): { relocatedTo?: string; relocatedOn?: string } {
     return {
@@ -255,6 +272,7 @@ export function useEventForm(eventId: () => number | null, onSaved: (event: Admi
           // Sent unless the festivals failed to load, so a failed read cannot clear a link.
           ...(festivalsFailed.value ? {} : { festivalId: festivalId.value }),
           ...pickEdit(),
+          ...spokenLanguagesEdit(),
         }),
       )
       // After the event PUT, so an act added in this edit is on the lineup the timetable names.
@@ -283,6 +301,7 @@ export function useEventForm(eventId: () => number | null, onSaved: (event: Admi
     relocatedOn,
     moved,
     genre,
+    spokenLanguages,
     subtitle,
     description,
     lineup,

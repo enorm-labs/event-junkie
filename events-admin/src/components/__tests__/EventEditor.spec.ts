@@ -403,6 +403,32 @@ describe('EventEditor', () => {
     expect(request).not.toHaveProperty('relocatedOn')
   })
 
+  it('shows the stored spoken languages, and saves a changed set in the stored order (#6707)', async () => {
+    api.updateEvent.mockResolvedValue({ ...stored, spokenLanguages: ['de', 'ru'] })
+    await mountEditor({ ...stored, spokenLanguages: ['ru'] })
+    const russian = body().querySelector<HTMLInputElement>('input#edit-spoken-ru')!
+    const german = body().querySelector<HTMLInputElement>('input#edit-spoken-de')!
+    expect(russian.checked).toBe(true)
+    expect(german.checked).toBe(false)
+    expect(german.closest('label')!.textContent).toContain('German')
+
+    german.click()
+    await submit()
+
+    const [, request] = api.updateEvent.mock.calls[0]!
+    expect(request.spokenLanguages).toEqual(['de', 'ru'])
+  })
+
+  it('leaves untouched spoken languages out, so the importer keeps them', async () => {
+    api.updateEvent.mockResolvedValue(stored)
+    await mountEditor({ ...stored, spokenLanguages: ['en'] })
+
+    await submit()
+
+    const [, request] = api.updateEvent.mock.calls[0]!
+    expect(request).not.toHaveProperty('spokenLanguages')
+  })
+
   it('unpins a field and reads the pins back', async () => {
     api.unpinField.mockResolvedValue(undefined)
     await mountEditor()

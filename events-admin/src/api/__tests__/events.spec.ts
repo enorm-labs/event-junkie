@@ -69,6 +69,7 @@ function adminEvent(overrides: Partial<AdminEvent> = {}): AdminEvent {
     festivalId: null,
     relocatedTo: null,
     relocatedOn: null,
+    spokenLanguages: [],
     ...overrides,
   }
 }
