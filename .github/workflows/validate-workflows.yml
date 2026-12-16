@@ -47,8 +47,8 @@ jobs:
       # informational — the scripts are linted properly elsewhere — so only actionlint's own rules gate.
       - name: actionlint
         run: |
-          docker run --rm -v "$PWD:/repo" -w /repo \
-            "rhysd/actionlint:${ACTIONLINT_VERSION}" \
+          image="$(scripts/ci-image.sh "ghcr.io/enorm-labs/actionlint:${ACTIONLINT_VERSION}" "rhysd/actionlint:${ACTIONLINT_VERSION}")"
+          docker run --rm -v "$PWD:/repo" -w /repo "$image" \
             -color -ignore 'shellcheck reported issue'
 
       # Security: template injection, cache poisoning, credential persistence, over-broad permissions,

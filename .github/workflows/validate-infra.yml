@@ -80,8 +80,8 @@ jobs:
       # one the author ran.
       - name: Run ShellCheck
         run: |
-          docker run --rm -v "$PWD:/mnt" -w /mnt \
-            "koalaman/shellcheck:${SHELLCHECK_VERSION}" \
+          image="$(scripts/ci-image.sh "ghcr.io/enorm-labs/shellcheck:${SHELLCHECK_VERSION}" "koalaman/shellcheck:${SHELLCHECK_VERSION}")"
+          docker run --rm -v "$PWD:/mnt" -w /mnt "$image" \
             -x infra/*.sh infra/modules/environment/cloud-init/*.sh
 
       # `tofu validate` never renders `templatefile`, so nobody saw the size of what `cloudinit.tf`

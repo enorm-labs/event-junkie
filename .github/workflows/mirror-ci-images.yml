@@ -1,0 +1,106 @@
+name: Mirror CI Images
+
+# Copies the linter images the validate workflows run from Docker Hub into GHCR, unmodified (#6737).
+# When Docker Hub refuses GitHub's runners an anonymous token, every PR goes red on a check its change
+# cannot touch. Each `docker run` names this copy first and Docker
+# Hub after it (`scripts/ci-image.sh`), so either registry alone keeps CI green.
+#
+# **The tags come from the workflows' own `*_VERSION` pins**, never from a table here: Renovate moves
+# a pin, its PR still pulls from Docker Hub, and the merge to `main` runs this and copies the new tag.
+# No `pull_request` trigger, so no PR and no fork gets `packages: write`.
+#
+# Same mechanism as `mirror-test-images.yml`: registry to registry, so every platform survives, and
+# the `source` annotation links the package to this public repository, which makes it public too.
+# The upstream source and licence are in `url` and `licenses`; ShellCheck is GPL-3.0.
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - '.github/workflows/validate-scripts.yml'
+      - '.github/workflows/validate-chart.yml'
+      - '.github/workflows/validate-infra.yml'
+      - '.github/workflows/validate-links.yml'
+      - '.github/workflows/validate-workflows.yml'
+      - '.github/workflows/mirror-ci-images.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mirror-ci-images
+  cancel-in-progress: false
+
+jobs:
+  mirror:
+    name: Mirror the CI images
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@594f3bf4285d9ea8dc53c9a0c9c4092420091003 # v4.4.0
+
+      - name: Log in to GHCR
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # One line per image: the copy's name, the pin that holds its tag, the Docker Hub source, its
+      # upstream repository and its licence. A pin found with two values fails the run, because the
+      # workflows that share it would disagree.
+      - name: Copy each pinned image and verify its platforms
+        env:
+          IMAGES: |
+            shellcheck SHELLCHECK_VERSION koalaman/shellcheck https://github.com/koalaman/shellcheck GPL-3.0-only
+            shfmt SHFMT_VERSION mvdan/shfmt https://github.com/mvdan/sh BSD-3-Clause
+            lychee LYCHEE_VERSION lycheeverse/lychee https://github.com/lycheeverse/lychee Apache-2.0_OR_MIT
+            actionlint ACTIONLINT_VERSION rhysd/actionlint https://github.com/rhysd/actionlint MIT
+          OWNER: ${{ github.repository_owner }}
+          REPOSITORY_URL: ${{ github.server_url }}/${{ github.repository }}
+        run: |
+          set -euo pipefail
+          platforms() { docker buildx imagetools inspect --raw "$1" | jq -r '.manifests[] | select(.platform.os == "linux") | "\(.platform.architecture)\(.platform.variant // "") \(.digest)"' | sort; }
+          {
+            echo '| Copy | Source | Result |'
+            echo '| ---- | ------ | ------ |'
+          } >> "$GITHUB_STEP_SUMMARY"
+          while read -r name pin source url licence; do
+            [ -n "$name" ] || continue
+            mapfile -t tags < <(grep -h -E "^\s+${pin}:" .github/workflows/*.yml | awk '{ print $2 }' | sort -u)
+            if [ "${#tags[@]}" -ne 1 ]; then
+              echo "::error::${pin} has ${#tags[@]} values in .github/workflows: ${tags[*]:-none}"
+              exit 1
+            fi
+            tag="${tags[0]}"
+            target="ghcr.io/${OWNER}/${name}:${tag}"
+            if docker buildx imagetools inspect "$target" > /dev/null 2>&1; then
+              echo "| \`${target}\` | \`${source}:${tag}\` | already there |" >> "$GITHUB_STEP_SUMMARY"
+              continue
+            fi
+            docker buildx imagetools create --tag "$target" \
+              --annotation "index:org.opencontainers.image.source=${REPOSITORY_URL}" \
+              --annotation "index:org.opencontainers.image.url=${url}" \
+              --annotation "index:org.opencontainers.image.licenses=${licence//_/ }" \
+              --annotation "index:org.opencontainers.image.description=Unmodified mirror of ${source}:${tag} for CI. Source: ${url}" \
+              "${source}:${tag}"
+            # The annotations rewrite the index, so its digest changes; the per-platform manifests must not.
+            expected="$(platforms "${source}:${tag}")"
+            actual="$(platforms "$target")"
+            if [ "$expected" != "$actual" ]; then
+              printf '::error::%s differs from its source\nsource:\n%s\ncopy:\n%s\n' "$target" "$expected" "$actual"
+              exit 1
+            fi
+            echo "| \`${target}\` | \`${source}:${tag}\` | copied |" >> "$GITHUB_STEP_SUMMARY"
+          done <<< "$IMAGES"

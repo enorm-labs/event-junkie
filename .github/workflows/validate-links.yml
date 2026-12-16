@@ -59,7 +59,8 @@ jobs:
             git ls-files '*.md' | grep -vx 'docs/EVENT_DATA_SOURCES.md' > "$RUNNER_TEMP/inputs.txt"
             mode=()
           fi
+          image="$(scripts/ci-image.sh "ghcr.io/enorm-labs/lychee:${LYCHEE_VERSION}" "lycheeverse/lychee:${LYCHEE_VERSION}")"
           docker run --rm -e GITHUB_TOKEN \
             -v "$PWD:/input" -v "$RUNNER_TEMP:/inputs:ro" -w /input \
-            "lycheeverse/lychee:${LYCHEE_VERSION}" \
+            "$image" \
             "${mode[@]}" --no-progress --files-from /inputs/inputs.txt

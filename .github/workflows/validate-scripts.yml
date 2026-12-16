@@ -62,14 +62,15 @@ jobs:
       - name: Run ShellCheck
         id: shellcheck
         run: |
-          docker run --rm -v "$PWD:/mnt" -w /mnt \
-            "koalaman/shellcheck:${SHELLCHECK_VERSION}" -x scripts/*.sh
+          image="$(scripts/ci-image.sh "ghcr.io/enorm-labs/shellcheck:${SHELLCHECK_VERSION}" "koalaman/shellcheck:${SHELLCHECK_VERSION}")"
+          docker run --rm -v "$PWD:/mnt" -w /mnt "$image" -x scripts/*.sh
 
       - name: Check formatting with shfmt
         id: shfmt
         run: |
+          image="$(scripts/ci-image.sh "ghcr.io/enorm-labs/shfmt:${SHFMT_VERSION}" "mvdan/shfmt:${SHFMT_VERSION}")"
           git ls-files '*.sh' ':!:infra/modules/environment/cloud-init/' \
-            | xargs docker run --rm -v "$PWD:/mnt" -w /mnt "mvdan/shfmt:${SHFMT_VERSION}" -d
+            | xargs docker run --rm -v "$PWD:/mnt" -w /mnt "$image" -d
 
       # Every file in `scripts/` has a row in `scripts/README.md`, every `scripts/<name>` the tree names
       # exists, and every script answers `--help` before touching a tool — which is why this runs on a
