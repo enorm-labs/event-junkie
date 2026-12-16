@@ -114,6 +114,11 @@ The versions are in `validate-workflows.yml`; `/verify` runs both. The rules tha
   copies registry to registry, so both architectures survive, and the job fails when a copy's per-platform manifests differ from the source's. **Its
   `source` annotation names this repository**, because GHCR links a package through it, and the link makes a new copy public like the repository: CI and
   forks pull it anonymously (checked on the first run, #1859); MinIO's source (AGPL-3.0) is in `url` and the description.
+- `mirror-ci-images.yml` (#6737) — copies the four linter images the validate workflows would otherwise pull from Docker Hub (shellcheck, shfmt, lychee,
+  actionlint) into GHCR the same way. **The tags come from the workflows' own `*_VERSION` pins**, so it runs on `push` to `main` when one of those
+  workflows changes, and a merged Renovate bump copies its new tag by itself. **Every `docker run` of a linter goes through `scripts/ci-image.sh`**, GHCR
+  first and Docker Hub after it: a PR whose tag is not copied yet falls back with a `::warning::`, and a Docker Hub outage no longer fails every PR.
+  hadolint comes from its own `ghcr.io/hadolint` image the same way. A new linter image follows the pattern: a GHCR source first, a line in the mirror.
 - `ghcr-prune.yml` (#6595) — deletes old snapshot versions from the five packages `release.yml` publishes, with `scripts/ghcr-prune.py`. Keeps every
   release, the newest 100 snapshots and what a cluster resolves. **A snapshot goes with its untagged children and its `sha256-…` referrer tag**, and
   an untagged version that a kept one references stays. **Daily, one API call every four seconds and at most 5,000 a run**, because the

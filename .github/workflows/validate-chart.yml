@@ -255,8 +255,8 @@ jobs:
       # pinned image, so the two cannot reach different verdicts.
       - name: Run ShellCheck
         run: |
-          docker run --rm -v "$PWD:/mnt" -w /mnt \
-            "koalaman/shellcheck:${SHELLCHECK_VERSION}" \
+          image="$(scripts/ci-image.sh "ghcr.io/enorm-labs/shellcheck:${SHELLCHECK_VERSION}" "koalaman/shellcheck:${SHELLCHECK_VERSION}")"
+          docker run --rm -v "$PWD:/mnt" -w /mnt "$image" \
             -x scripts/cluster-assertions.sh scripts/k3d-rehearsal.sh \
             scripts/version.sh scripts/version-test.sh scripts/uid-consistency.sh \
             scripts/csp-parity.sh scripts/architecture-diagram.sh

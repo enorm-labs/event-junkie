@@ -51,5 +51,5 @@ jobs:
             exit 1
           fi
           printf 'Linting %s\n' "${files[@]}"
-          docker run --rm -v "$PWD:/mnt" -w /mnt \
-            "hadolint/hadolint:${HADOLINT_VERSION}" hadolint "${files[@]}"
+          image="$(scripts/ci-image.sh "ghcr.io/hadolint/hadolint:${HADOLINT_VERSION}" "hadolint/hadolint:${HADOLINT_VERSION}")"
+          docker run --rm -v "$PWD:/mnt" -w /mnt "$image" hadolint "${files[@]}"
