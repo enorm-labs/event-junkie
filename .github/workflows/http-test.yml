@@ -85,13 +85,22 @@ jobs:
           nohup ./gradlew :events-importer:bootRun \
             "--args=--spring.docker.compose.file=$GITHUB_WORKSPACE/compose.yaml --app.scheduling.enabled=false" \
             > "$RUNNER_TEMP/importer.log" 2>&1 < /dev/null &
+          echo $! > "$RUNNER_TEMP/importer.pid"
 
+      # Stops as soon as the Gradle client exits: a build that fails in seconds, such as a plugin the
+      # portal cannot serve, must not wait out the five minutes and then blame the health check.
       - name: Wait for the importer
         run: |
+          pid="$(cat "$RUNNER_TEMP/importer.pid")"
           for _ in $(seq 1 100); do
             if curl -fsS http://localhost:8081/actuator/health 2>/dev/null | grep -q '"UP"'; then
               echo 'Importer is UP'
               exit 0
+            fi
+            if ! kill -0 "$pid" 2>/dev/null; then
+              echo '::error::bootRun exited before the importer reported UP'
+              tail -n 60 "$RUNNER_TEMP/importer.log"
+              exit 1
             fi
             sleep 3
           done
