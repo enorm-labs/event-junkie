@@ -6,15 +6,21 @@ import { openMoreFilters, venueFilter } from '../filter-bar'
  * The mocked suites assert how a component renders a shape; this asserts that the shape survives the
  * round trip — the query, the DTO, the ingress and the bundle that ran in a browser.
  *
- * Slugs are built the way the fixture builds them, from `CURRENT_DATE` plus the offset the file uses,
+ * Slugs are built the way the fixture builds them, from Berlin's date plus the offset the file uses,
  * so nothing here rots at midnight or needs editing when the dataset is reloaded.
  */
 
+/** `YYYY-MM-DD` of Berlin's calendar day, `offsetDays` after `now` — the fixture's day, not UTC's (#6675). */
+function berlinDate(offsetDays: number, now: Date = new Date()): string {
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Berlin' }).format(now)
+  const date = new Date(`${today}T00:00:00Z`)
+  date.setUTCDate(date.getUTCDate() + offsetDays)
+  return date.toISOString().slice(0, 10)
+}
+
 /** `fixture-<shape>-<YYYY-MM-DD>`, the fixture's own slug shape. */
 function fixtureSlug(shape: string, offsetDays: number): string {
-  const date = new Date()
-  date.setUTCDate(date.getUTCDate() + offsetDays)
-  return `fixture-${shape}-${date.toISOString().slice(0, 10)}`
+  return `fixture-${shape}-${berlinDate(offsetDays)}`
 }
 
 test('the events list shows the seeded venues', async ({ page }) => {
