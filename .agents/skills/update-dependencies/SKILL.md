@@ -17,11 +17,11 @@ The two overlap on the same files, so do one, ship it, then the other.
 **A person runs this, from a terminal; nothing schedules it.** Two bots own the mechanical half, and this prompt must not touch what they own — editing a
 version they watch produces a second pull request against the same file (ADR-024):
 
-| Owner           | Watches                                                                                                                                                        |
-| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Dependabot**  | `gradle`, `npm`, `github-actions`, `opentofu`, `docker`, `docker-compose`                                                                                      |
-| **Renovate**    | Flux and the charts it installs, images in plain Kubernetes manifests, the CI tool pins in `.github/workflows/`, `.pre-commit-config.yaml`, the Gradle wrapper |
-| **This prompt** | the judgement the bots cannot make: which major to take, whether a BOM override is obsolete, the toolchain pins no bot reads, the whole picture in one report  |
+| Owner           | Watches                                                                                                                                                                    |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Dependabot**  | `gradle`, `npm`, `github-actions`, `opentofu`, `docker`, `docker-compose`                                                                                                  |
+| **Renovate**    | Flux and the charts it installs, images in plain Kubernetes manifests, the CI tool pins in `.github/workflows/`, `.pre-commit-config.yaml`, the Gradle wrapper             |
+| **This prompt** | the judgement the bots cannot make: which major to take, whether a BOM override is obsolete, the toolchain and `ijhttp` pins no bot reads, the whole picture in one report |
 
 Read the CI tool pins without touching them: `grep -rn '_VERSION:' .github/workflows/ | grep -vE 'VERSION: \$\{\{'`. A stale one is a Dependency Dashboard
 question.
@@ -120,6 +120,16 @@ checkout falls behind.
 3. **Majors are reported, never applied.** The JDK stays on its LTS line, and Node follows the LTS line.
    When a newer LTS major exists, name it in the summary with its date. Moving the JDK also moves the runtime image (ADR-017), so it needs its own issue.
 
+**The `ijhttp` pin is the one CI tool pin no bot reads.** `IJHTTP_VERSION` and `IJHTTP_SHA256` in `.github/workflows/http-test.yml` pin JetBrains' HTTP
+Client zip, and Renovate has no datasource for it. Homebrew's cask carries the same URL and its checksum:
+
+```sh
+curl -s https://formulae.brew.sh/api/cask/ijhttp.json | jq -r '.version, .sha256, .url'
+```
+
+When the version differs from the pin, check that `.url` is `https://download.jetbrains.com/resources/intellij/http-client/<version>/intellij-http-client.zip`,
+then copy the version and the checksum into the two env lines. `HTTP client tests` on the pull request is the test.
+
 ## Step 7: README badges and the Kotlin link
 
 The badge row in [`README.md`](../../../README.md) hardcodes versions and nothing fails when they rot. `Kotlin` and `Spring Boot` to the exact version from
@@ -131,16 +141,16 @@ not bump the wrapper.
 ## Step 8: Ship it
 
 **An edit that is not committed did not happen.** Run whichever verification the diff touched, then open the pull request by [`.agents/skills/open-pr/SKILL.md`](../open-pr/SKILL.md), read and followed, with the summary as the
-body. **One pull request per sweep. Nothing under `.github/workflows/`. If nothing moved, ship nothing and say so** — an empty sweep is the normal outcome.
+body. **One pull request per sweep. Nothing under `.github/workflows/` but the `ijhttp` pin. If nothing moved, ship nothing and say so** — an empty sweep is the normal outcome.
 
 ## Output Summary
 
 | Dependency | Previous Version | New Version | Location |
 | ---------- | ---------------- | ----------- | -------- |
 
-Then: the toolchains, the JDK patch taken and any newer LTS major of the JDK or Node; which README badges were refreshed; what was skipped for lacking a stable release; each major applied, with its breaking changes; **What the release
+Then: the toolchains, the `ijhttp` pin, the JDK patch taken and any newer LTS major of the JDK or Node; which README badges were refreshed; what was skipped for lacking a stable release; each major applied, with its breaking changes; **What the release
 gives us** per minor or major ("Nothing for us" is valid; skip patches); what was already current; **CVE overrides removed** because the BOM caught up, and
-**kept**, naming the CVE. **Nothing about cluster components, CI tool pins or anything Renovate and Dependabot own** — a list invites the duplicate PR.
+**kept**, naming the CVE. **Nothing about cluster components, the CI tool pins Renovate reads, or anything else Renovate and Dependabot own** — a list invites the duplicate PR.
 
 ## Appendix: reviewing a Renovate pull request against a cluster component
 
