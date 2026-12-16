@@ -738,6 +738,34 @@ class FrannzOverviewPageScraperTest {
             event.description shouldBe "Die große neue Hoffnung des britischen Indie."
         }
 
+        // David J on frannz.eu on 2026-12-16, the Facebook redirect's tracking query cut (#6684).
+        @Test
+        fun `reads the first anchor from an English Tickets on sale via line and drops the line`() {
+            val dice = "https://link.dice.fm/b68c18025d5a"
+            val facebook = "https://l.facebook.com/l.php?u=https%3A%2F%2Flink.dice.fm%2Fb68c18025d5a"
+            val line = """Tickets on sale from 16.07 via DICE: [<a href="$dice">link.dice.fm</a>](<a href="$facebook">l.facebook.com</a>[0]=AUDB5Ek)"""
+            val event = scraper.scrape(Jsoup.parse(article(line), baseUrl), baseUrl).single()
+
+            event.ticketUrl shouldBe dice
+            event.description shouldBe "Die große neue Hoffnung des britischen Indie."
+        }
+
+        @ParameterizedTest
+        @ValueSource(strings = ["Tickets available via DICE: link.dice.fm", "Tickets on sale now via Eventim: eventim.de"])
+        fun `drops an English Tickets via line in its other wordings`(line: String) {
+            val event = scraper.scrape(Jsoup.parse(article(line), baseUrl), baseUrl).single()
+
+            event.description shouldBe "Die große neue Hoffnung des britischen Indie."
+        }
+
+        @Test
+        fun `keeps an English Tickets sentence that names no seller`() {
+            val line = "Tickets available at the door: 20 €, via the side entrance"
+            val event = scraper.scrape(Jsoup.parse(article(line), baseUrl), baseUrl).single()
+
+            event.description!! shouldContain line
+        }
+
         @Test
         fun `keeps a Tickets line that says the old date's tickets stay valid`() {
             val event =
