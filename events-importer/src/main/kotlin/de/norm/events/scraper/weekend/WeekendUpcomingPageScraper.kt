@@ -40,6 +40,7 @@ import java.time.LocalTime
  *   A `Line-Up` that lists only styles (`Salsa · Bachata`) bills nobody.
  * - **A `Line-Up:` list that marks its DJs with `🎧` marks the rest of the night with other emoji** (`🎤 Hosting & Live on Stage`,
  *   `👑 Drag Show`): only the `🎧` lines are DJs. A `🎧 Hot DJs` names no act (event 18832).
+ * - **A ` · ` after a name can open its role** (`Amuze · Visiting Professor`), not a second name: the role is dropped (#6679).
  *
  * The blurb stays plain on purpose (#6023): its bold is layout, promo headlines and shouts (`**YOU ALREADY KNOW THE ENERGY.**`)
  * and the date line (`**📅 12.12.2026 · 📍 Weekend Club Berlin**`).
@@ -128,13 +129,19 @@ class WeekendUpcomingPageScraper {
                 else -> return emptyList()
             }.map { it.removePrefix(HEADPHONES).trim() }
                 .filterNot { UNNAMED_DJS.matches(it) }
-                .flatMap { it.split(NAME_SEPARATOR) }
+                .flatMap(::lineNames)
                 .flatMap { actsOf(it).filterNot { act -> isNonArtistName(act.text) }.firstUnpaired() }
         return if (names.any { isStyle(it.text) }) emptyList() else names
     }
 
     /** The `🎧` lines of a list that marks its DJs with them, or every line of one that does not. */
     private fun djLines(lines: List<String>): List<String> = if (lines.any { it.startsWith(HEADPHONES) }) lines.filter { it.startsWith(HEADPHONES) } else lines
+
+    /** The names of one line, less a role label after the first (`Rokit · Resident Professor`). */
+    private fun lineNames(line: String): List<String> {
+        val parts = line.split(NAME_SEPARATOR)
+        return listOf(parts.first()) + parts.drop(1).filterNot { ROLE_LABEL.matches(it) }
+    }
 
     /** A crew billed with its members, `The Michelins [Phonique b2b Misha Svirid]`, bills the members. */
     private fun actsOf(name: String): List<SlotPart> {
@@ -161,6 +168,8 @@ class WeekendUpcomingPageScraper {
         val INLINE_DJS = Regex("""^DJs?:\s*(.+)$""", RegexOption.IGNORE_CASE)
 
         val NAME_SEPARATOR = Regex("""\s+·\s+""")
+
+        val ROLE_LABEL = Regex("""(?:(?:resident|visiting)\s+professor|resident|host)""", RegexOption.IGNORE_CASE)
 
         val MEMBERS = Regex("""\[([^\[\]]+)]\s*$""")
     }
