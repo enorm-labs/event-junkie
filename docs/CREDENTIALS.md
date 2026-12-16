@@ -7,7 +7,7 @@ where the working copy lives today, and what breaks if the only copy is lost. Us
 database, and re-read it after any infrastructure change.
 
 Two entries carry most of the risk. Losing **#16**, the SOPS age key, makes every encrypted file undecryptable.
-**#15**, **#28** and **#29** carry tracked expiries, and a lapse of #15 is silent.
+Six entries carry tracked expiries: **#15**, **#28**, **#29**, **#29a**, **#29b** and **#29d**. A lapse of #15 is silent.
 
 The links are in [`LINKS.md`](LINKS.md). The procedures are in `docs/ops/`, and this file points at them rather than
 repeating them.
