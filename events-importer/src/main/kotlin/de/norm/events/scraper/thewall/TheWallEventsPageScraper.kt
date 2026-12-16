@@ -34,6 +34,8 @@ import java.time.LocalTime
  * states both where the producer cares: `DOORS 19:30 | SHOW 20:30`, `Doors: 17:30 Show starts: 18:00`,
  * `Doors 7pm Showtime 8pm`. A show time in the text is the start, over the JSON-LD clock, which
  * matches neither stated time for _Saying the Wrong Thing_ (#6686). A doors time in the text is the doors.
+ * - Without a show label, a `Time:` clock is the start: _Saturday Night Live Standup_ states
+ * `Time: 6:30 PM (doors open 6pm)` beside a JSON-LD clock of 18:00. `Running time:` is no start.
  * - A show clock without a meridiem is read in the evening beside a later doors or JSON-LD clock:
  * `Doors 7pm` and `Showtime 8:30` is 20:30. A malformed clock (`Doors: 6 .30`) is not read.
  * - `url` points at spotagig.eu; the club's own domain serves the same slug under `/events/`.
@@ -110,7 +112,7 @@ class TheWallEventsPageScraper {
         platformStart: LocalTime?
     ): Pair<LocalTime?, LocalTime?> {
         val doors = labelledClock(text, DOORS_LABELS)
-        val show = labelledClock(text, START_LABELS)
+        val show = labelledClock(text, START_LABELS) ?: labelledClock(text, TIME_LABEL)
         return doors?.eveningBefore(show) to show?.eveningAfter(doors ?: platformStart)
     }
 
@@ -129,6 +131,9 @@ class TheWallEventsPageScraper {
 
         val SUGGESTED_PAYMENT =
             Regex("""(?:\bwe\s+)?\b(?:recommend|suggest)(?:ed)?\b[^.!?]*?$AMOUNT(?:[^.!?]*?$AMOUNT)*""", RegexOption.IGNORE_CASE)
+
+        /** `Time:` on its own, not after a word such as `Running`. */
+        const val TIME_LABEL = """(?<!\p{L}\s)time(?=\s*:)"""
 
         const val NOON = 12
         const val HALF_DAY = 12L
