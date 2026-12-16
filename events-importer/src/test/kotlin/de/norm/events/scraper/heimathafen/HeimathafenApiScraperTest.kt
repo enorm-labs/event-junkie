@@ -201,6 +201,40 @@ class HeimathafenApiScraperTest {
         }
     }
 
+    // A choir meeting filed under `musik` that is an info evening about a music-theatre project; its title is the project (#6682).
+    @Test
+    fun `types an info evening as other and bills no act whatever its category`() {
+        fun infoEvening(
+            title: String,
+            content: String
+        ): ScrapedEvent =
+            scraper
+                .scrape(
+                    """
+                    [{"id":95,"link":"https://heimathafen-neukoelln.de/events/w/","title":{"rendered":"$title"},
+                      "excerpt":{"rendered":""},"content":{"rendered":"$content"},
+                      "class_list":["events_cat-musik","events_cat-tacheles","events_tag-musik","events_tag-chor","events_tag-auftakt"],
+                      "featured_images":{},"acf":{"event_performances":[{"performance_date_time":"01/10/2027 6:00 p.m."}]}}]
+                    """.trimIndent()
+                ).events
+                .single()
+
+        val karlMarx =
+            infoEvening(
+                "WEM GEHÖRT DIE KARL-MARX-STRASSE?",
+                "<p>Mit einem großen Neuköllner Chortreffen lädt das <strong>Kollektiv Lauratibor</strong> zu einem " +
+                    "Info-Abend über das Musiktheaterprojekt »Wem gehört die Karl-Marx-Straße?« ein.</p>"
+            )
+        karlMarx.eventType shouldBe "OTHER"
+        karlMarx.artists.shouldBeEmpty()
+
+        val spelledShut = infoEvening("EIN PROJEKT", "<p>Ein Infoabend mit Chor.</p>")
+        spelledShut.eventType shouldBe "OTHER"
+        spelledShut.artists.shouldBeEmpty()
+
+        infoEvening("FOO FIGHTERS", "<p>Ein Konzert mit Chor.</p>").eventType shouldBe "CONCERT"
+    }
+
     @Test
     fun `reports the page's post count so the caller can page`() {
         page.postCount shouldBe 100
