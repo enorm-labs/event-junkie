@@ -306,6 +306,9 @@ enum class EventSource {
     /** Kulturgießerei Schöneiche – a former GDR art-trade building, run by a local arts association since 1990, for concerts, Kabarett and theatre. */
     KULTURGIESSEREI,
 
+    /** Kulturhaus Babelsberg – the old Nowawes town hall in Potsdam, with a jazz series, a reading salon, improv and puppet theatre. */
+    KULTURHAUS_BABELSBERG,
+
     /** Kulturhaus Spandau – the district's own arts centre on Mauerstraße, with a theatre hall for comedy, operetta, poetry slams and magic shows. */
     KULTURHAUS_SPANDAU,
 

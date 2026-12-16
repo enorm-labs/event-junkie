@@ -285,6 +285,7 @@ whose page text bills a `Konzertorchester`, `Sinfonieorchester`, `Staatsorcheste
 The Apostel-Paulus-Kirche drops a night that bills an orchestra, or whose title names a period or a canon composer
 (`Barock`, `Händel`, `Beethoven`). Its Candlelight nights stay in. The Neue Kammerspiele drop the live broadcast of a Berliner Philharmoniker concert in their cinema.
 The Klubhaus Ludwigsfelde files its classical nights under the `Klassik` category, and its importer drops that category.
+The Kulturhaus Babelsberg drops the `Musikalische Soireen`, recitals by students of the Universität der Künste.
 
 **RBB Sendesaal is the live example.** Its scraping is solved. The ROC calendar is server-rendered and attributes each
 concert to a venue, so `.ConcertListItem-location` is the only filter needed. It sits in _Blocked_ on **scope, not on
@@ -332,6 +333,7 @@ marks a show for small children, and adults go to these concerts too.
 | Stadthalle am Steintor, S Arena Bernau, Ofenhaus am Gaswerk                                 | `BigFeelingListingPageScraper`                                                        | The `Für Kinder` category; filed under it alone, the night is a `SHOW`                                                                                                                                        |
 | Parkdeck Eventlocation                                                                      | `childrensShowPhrase` (`ParkdeckApiScraper`), on title + subtitle                     | The `Kinderdisco` in the subtitle of the `PARTYKIDS` afternoons                                                                                                                                               |
 | Kulturgießerei                                                                              | `KulturgiessereiListingPageScraper`                                                   | The `Für Kinder` category, or `childrensShowPhrase` on the title. The category types nothing, so the title does: the `KinderKino` afternoons are a `SCREENING`                                                |
+| Kulturhaus Babelsberg                                                                       | `childrensShowPhrase` (`KulturhausBabelsbergListingPageScraper`), on title + subtitle | The age in the subtitle: `Puppentheater (ab 3 Jahre)`                                                                                                                                                         |
 
 `childrensShowPhrase` leaves a band named after children (`Muttis Kinder`) and a show for ten and up (`ab 12 Jahren`)
 unmarked. A new venue with children's shows calls it when its page uses these words, or gets its own signal. Record it
