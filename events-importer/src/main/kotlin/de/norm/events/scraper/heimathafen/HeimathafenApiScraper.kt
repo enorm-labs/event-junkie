@@ -125,12 +125,13 @@ class HeimathafenApiScraper(
 
         val acf = post.path("acf")
         val classes = post.path("class_list").mapNotNull { it.asString(null) }
-        val eventType = resolveEventType(classes, title)
+        val description = post.wpRendered("content")?.let(::contentText)
+        val plainDescription = stripMarkupOrNull(description)
+        val infoEvening = plainDescription?.let(INFO_EVENING::containsMatchIn) == true
+        val eventType = if (infoEvening) EventType.OTHER.name else resolveEventType(classes, title)
         val genre = resolveGenre(classes)
         val subtitle = post.wpRendered("excerpt")?.let(::htmlToText)
         val (presale, boxOffice, priceNote) = parsePrices(acf.path("event_prices"))
-        val description = post.wpRendered("content")?.let(::contentText)
-        val plainDescription = stripMarkupOrNull(description)
 
         val shared =
             SharedPostFields(
@@ -145,7 +146,12 @@ class HeimathafenApiScraper(
                 priceBoxOffice = boxOffice,
                 priceNote = priceNote,
                 genre = genre,
-                artists = castActs(acf.path("event_cast").asString(""), title) ?: buildArtistsForEventType(title, subtitle, eventType, plainDescription),
+                artists =
+                    if (infoEvening) {
+                        emptyList()
+                    } else {
+                        castActs(acf.path("event_cast").asString(""), title) ?: buildArtistsForEventType(title, subtitle, eventType, plainDescription)
+                    },
                 promoters = htmlToText(acf.path("event_organiser").asString(""))?.let(::organiserPromoters).orEmpty()
             )
 
@@ -351,6 +357,12 @@ class HeimathafenApiScraper(
 
         /** Tag slugs that make a post a party whatever its category: a sing-along has no act to bill. */
         val PARTY_TAGS = setOf("karaoke")
+
+        /**
+         * An info evening in the description. Its title names the project it informs about, and the singers or speakers
+         * appear only in prose, so the night is `OTHER` and bills no act, whatever its category (#6682).
+         */
+        val INFO_EVENING = Regex("""\binfo-?abend""", RegexOption.IGNORE_CASE)
 
         /** Tags that name a talk, which EVENT_SCOPE.md §2 files as a reading. */
         val TALK_TAGS = setOf("lesung", "live-podcast", "gespraech", "debatte", "podiumsdiskussion")
