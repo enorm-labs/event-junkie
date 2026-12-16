@@ -26,6 +26,8 @@ exclude = [
   "^https://console\\.scaleway\\.com/",
   "^https://github\\.com/enorm-labs/event-junkie/security/",
   "^https://docs\\.google\\.com/",
+  # The operator's PayPal Business dashboard, behind a login: it answers a crawler 403.
+  "^https://www\\.paypal\\.com/mep/",
   # Base URLs of an API or a Helm repository, which serve no page at the root.
   "^https://api\\.hetzner\\.cloud/",
   "^https://charts\\.(hetzner\\.cloud|openobserve\\.ai)/",

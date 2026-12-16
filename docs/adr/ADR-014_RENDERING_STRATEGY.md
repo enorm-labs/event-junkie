@@ -45,7 +45,7 @@ resting on it would rest on 2018-era folklore:
   found [Google rendered 100% of indexable HTML pages, with no measurable penalty for JavaScript complexity](https://nadiamohamed.me/insights/javascript-seo/).
 
 The honest caveat, which does apply to us: that
-delay [scales with crawl priority, and low-priority sites can still wait a week or more](https://seolinkscan.com/blog/javascript-seo-guide-2026). A brand-new
+delay [scales with crawl priority, and low-priority sites can still wait a week or more](https://web.archive.org/web/20260817102917/https://seolinkscan.com/blog/javascript-seo-guide-2026). A brand-new
 site with no inbound links is exactly a low-priority site. So this is a real risk **at launch specifically**, and it
 decays as the site establishes itself. It is a
 reason to watch Search Console, not a reason to build a rendering architecture up front.
@@ -238,7 +238,7 @@ branching. The existing `seoTags.ts` and `structuredData.ts` stay exactly as the
 - [`events-frontend/AGENTS.md`](../../events-frontend/AGENTS.md) §SEO surfaces — including the rule that the sitemap, not the head tags, is the annotation that
   currently works
 - [LEGAL.md](../LEGAL.md) §7.7 — the standing check any new processor or edge processing must clear
-- [Google's rendering delay](https://www.onely.com/blog/googles-rendering-delay-5-seconds/) · [JavaScript SEO in 2026](https://nadiamohamed.me/insights/javascript-seo/) · [crawl priority and render queue](https://seolinkscan.com/blog/javascript-seo-guide-2026)
+- [Google's rendering delay](https://www.onely.com/blog/googles-rendering-delay-5-seconds/) · [JavaScript SEO in 2026](https://nadiamohamed.me/insights/javascript-seo/) · [crawl priority and render queue](https://web.archive.org/web/20260817102917/https://seolinkscan.com/blog/javascript-seo-guide-2026)
 - [Google Search Central — dynamic rendering](https://developers.google.com/search/docs/crawling-indexing/javascript/dynamic-rendering)
 - [Cloudflare `HTMLRewriter`](https://developers.cloudflare.com/workers/runtime-apis/html-rewriter/) — the reference
   implementation of streaming head rewriting. The sidecar does the same job in the cluster
