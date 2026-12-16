@@ -188,6 +188,7 @@ venue as a tour operator. Each venue that mixes these into its programme has one
 | Bar Tausend           | `TausendOverviewPageScraper.CLOSED_EVENT_ACT`                              | The act `Closed Event`: a private booking. The words `geschlossene Veranstaltung` alone are not enough                                                                                                                                                             |
 | Konrad Tönz           | `NOT_A_NIGHT` (`KonradToenzOverviewPageScraper.kt`)                        | A night named only `Geschlossen`, `Geschlossene Veranstaltung` or `Offener Abend`: the bar is shut, booked or open with no programme                                                                                                                               |
 | Eschschloraque        | `CLOSED`, `billsOnlyOpeningHours` (`EschschloraqueOverviewPageScraper.kt`) | An entry named only `Geschlossen` or `Heute Geschlossen`: the bar is shut. Prose that only gives opening hours: the bar is open with no programme                                                                                                                  |
+| Arcanoa               | `isWorkshopOnly` (`ArcanoaOverviewPageScraper.kt`)                         | A title that names a `Workshop` or a `Werkstatt`, when no karaoke, open stage, jam, session or concert follows it on the same night                                                                                                                                |
 | ausland               | `AuslandOverviewPageScraper.parseItem`                                     | A title that names a `workshop`                                                                                                                                                                                                                                    |
 | Weltwirtschaft        | `WeltwirtschaftApiScraper.BRUNCH`                                          | A title that names a `Brunch`                                                                                                                                                                                                                                      |
 | Galiläakirche         | `isOutOfScope` (`GalilaeakircheOverviewPageScraper.kt`)                    | A title that names a `Markt` or an `Auktion`, whatever category it is filed under                                                                                                                                                                                  |
@@ -230,7 +231,7 @@ A market in a venue's feed stays out, a Christmas market too. Christmas markets 
 (§3.7). The predicates above do not change for it.
 
 A title that names an in-scope format wins at Urania. `Das philosophische Pubquiz` has the format `Workshop`, and it is a
-quiz. Arcanoa's `Songwriting workshop` stays, because an open stage follows it on the same night.
+quiz. Arcanoa's `Songwriting workshop` stays, because karaoke follows it on the same night.
 Humboldthain's `Vinyl Workshop` stays for the same reason: its open decks follow.
 
 At the Humboldt Forum, a `World Café` is a table discussion that visitors join. An `Ausstellungsgespräch` is a talk in
