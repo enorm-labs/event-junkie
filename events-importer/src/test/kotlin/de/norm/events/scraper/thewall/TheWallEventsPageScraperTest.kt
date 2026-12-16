@@ -97,8 +97,46 @@ class TheWallEventsPageScraperTest {
     }
 
     @Test
-    fun `reads no price note beside a positive price`() {
-        scraper.scrape(Jsoup.parse(offerEvent(15, "We recommend 12-15 EUR"), url), url).single().priceNote shouldBe null
+    fun `keeps a 2 EUR reservation as the presale and its suggested contribution as the note (#6686)`() {
+        val text = "Reserve your seat for just €2, and at the end of the show you decide what it was worth (suggested contribution: €10-15)."
+        val show = scraper.scrape(Jsoup.parse(offerEvent(2, text), url), url).single()
+
+        show.pricePresale shouldBe BigDecimal(2)
+        show.priceNote shouldBe "Suggested contribution: €10-15"
+        show.free shouldBe false
+    }
+
+    @Test
+    fun `reads the doors and the show time of the text over the JSON-LD clock (#6686)`() {
+        val show = scrape("thewall-events.html").first { it.title.startsWith("Saying the Wrong Thing") }
+
+        show.doorsTime shouldBe LocalTime.of(19, 30)
+        show.startTime shouldBe LocalTime.of(20, 30)
+        show.priceNote shouldBe "Suggested contribution: €10-15"
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = ';',
+        nullValues = ["-"],
+        textBlock = """
+        This is a paid show.DOORS 19:30 | SHOW 20:30           ; 19:30 ; 20:30
+        If you stay, pay. Doors: 17:00 Show starts: 17:30      ; 17:00 ; 17:30
+        Doors 7pm Showtime 8:30 Free Entry + Donation based.   ; 19:00 ; 20:30
+        Doors: 8:00 PM | Show: 8:30                            ; 20:00 ; 20:30
+        Time: 6:30 PM (doors open 6pm)                         ; 18:00 ; 20:45
+        Doors: 6 .30                                           ; -     ; 20:45
+        Show ends at 22:00. Doors in the back.                 ; -     ; 20:45"""
+    )
+    fun `reads the doors and the show time from the text, else keeps the JSON-LD start (#6686)`(
+        text: String,
+        doors: LocalTime?,
+        start: LocalTime
+    ) {
+        val show = scraper.scrape(Jsoup.parse(offerEvent(0, text), url), url).single()
+
+        show.doorsTime shouldBe doors
+        show.startTime shouldBe start
     }
 
     private fun offerEvent(
