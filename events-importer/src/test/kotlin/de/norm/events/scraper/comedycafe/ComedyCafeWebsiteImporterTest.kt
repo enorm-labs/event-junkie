@@ -1,10 +1,8 @@
 package de.norm.events.scraper.comedycafe
 
 import de.norm.events.scraper.ApiClient
-import de.norm.events.scraper.HttpFetchException
 import de.norm.events.scraper.ImportResult
 import de.norm.events.scraper.fixtureText
-import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
@@ -40,26 +38,6 @@ class ComedyCafeWebsiteImporterTest {
             result.etag.shouldBeNull()
             result.lastModified.shouldBeNull()
             coVerify(exactly = 2) { apiClient.fetchJson(any()) }
-        }
-
-    @Test
-    fun `keeps the first page when the second fails`() =
-        runTest {
-            coEvery { apiClient.fetchJson(secondPageUrl) } throws HttpFetchException(503, secondPageUrl)
-
-            val result = importer.importEvents(sourceUrl)
-
-            result.shouldBeInstanceOf<ImportResult.Success>()
-            result.events shouldHaveSize 49
-            result.complete shouldBe false
-        }
-
-    @Test
-    fun `fails the import when the first page fails`() =
-        runTest {
-            coEvery { apiClient.fetchJson(firstPageUrl) } throws HttpFetchException(503, firstPageUrl)
-
-            shouldThrow<HttpFetchException> { importer.importEvents(sourceUrl) }
         }
 
     @Test

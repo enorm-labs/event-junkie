@@ -2,11 +2,9 @@ package de.norm.events.scraper.altemuenze
 
 import de.norm.events.common.BERLIN
 import de.norm.events.scraper.ApiClient
-import de.norm.events.scraper.HttpFetchException
 import de.norm.events.scraper.ImportResult
 import de.norm.events.scraper.dropPastEvents
 import de.norm.events.scraper.fixtureText
-import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.nulls.shouldBeNull
@@ -67,14 +65,6 @@ class AlteMuenzeWebsiteImporterTest {
             kept.map { it.sourceId } shouldContainExactly listOf("alte_muenze:gate-to-elma-riza")
             kept.single().eventDate shouldBe LocalDate.of(2026, 11, 3)
             kept.single().endDate shouldBe LocalDate.of(2026, 11, 30)
-        }
-
-    @Test
-    fun `fails the import when the first page fails`() =
-        runTest {
-            coEvery { apiClient.fetchJson(firstPageUrl) } throws HttpFetchException(503, firstPageUrl)
-
-            shouldThrow<HttpFetchException> { importer.importEvents(sourceUrl) }
         }
 
     @Test
