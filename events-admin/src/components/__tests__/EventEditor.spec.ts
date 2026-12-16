@@ -205,7 +205,7 @@ function stageInput(row: number): HTMLInputElement {
 
 function savedStages(): (string | null | undefined)[] {
   const [, request] = api.updateEvent.mock.calls[0]!
-  return request.artists.map((artist) => artist.stage)
+  return request.artists!.map((artist) => artist.stage)
 }
 
 describe('EventEditor stage', () => {
@@ -259,7 +259,7 @@ async function choose(select: HTMLSelectElement, label: string) {
 
 function savedLineup() {
   const [, request] = api.updateEvent.mock.calls[0]!
-  return request.artists
+  return request.artists!
 }
 
 describe('EventEditor b2b', () => {
@@ -576,15 +576,17 @@ describe('EventEditor', () => {
       // The answer carries what was saved, and the editor shows it.
       api.updateEvent.mockImplementation(async (_id, request) => ({
         ...booked,
-        artists: request.artists.map((act) => ({
+        artists: request.artists!.map((act) => ({
           ...act,
+          role: act.role!,
+          billingOrder: act.billingOrder!,
           stage: act.stage ?? null,
           setStart: null,
           setEnd: null,
           slot: null,
           slotJoin: null,
         })),
-        promoterIds: request.promoterIds,
+        promoterIds: request.promoterIds!,
       }))
       await mountEditor(booked)
 
@@ -617,7 +619,7 @@ describe('EventEditor', () => {
 
     async function savedRoles() {
       await submit()
-      return api.updateEvent.mock.calls[0]![1].artists.map((artist) => artist.role)
+      return api.updateEvent.mock.calls[0]![1].artists!.map((artist) => artist.role)
     }
 
     it.each<[EventType, ArtistRole[]]>([

@@ -1190,7 +1190,7 @@ export interface components {
              * @description City where the venue is located
              * @example Berlin
              */
-            city: string;
+            city?: string;
             /**
              * @description Postal code of the venue's address
              * @example 10245
@@ -1274,7 +1274,7 @@ export interface components {
              *       "club"
              *     ]
              */
-            venueTypes: ("club" | "live-venue" | "arena" | "bar" | "cultural-centre" | "theatre" | "cinema" | "open-air" | "gallery")[];
+            venueTypes?: ("club" | "live-venue" | "arena" | "bar" | "cultural-centre" | "theatre" | "cinema" | "open-air" | "gallery")[];
             /**
              * Format: int32
              * @description How many visitors the largest room holds, as the venue publishes it
@@ -1781,13 +1781,13 @@ export interface components {
              * @example HEADLINER
              * @enum {string}
              */
-            role: "HEADLINER" | "SUPPORT" | "GUEST" | "DJ" | "LIVE";
+            role?: "HEADLINER" | "SUPPORT" | "GUEST" | "DJ" | "LIVE";
             /**
              * Format: int32
              * @description Position in the lineup — lower numbers appear first (0 = headliner)
              * @example 0
              */
-            billingOrder: number;
+            billingOrder?: number;
             /**
              * @description Room / stage the artist plays (multi-room venues)
              * @example Panorama Bar
@@ -1825,13 +1825,13 @@ export interface components {
              * @example CONCERT
              * @enum {string}
              */
-            eventType: "CONCERT" | "FESTIVAL" | "PARTY" | "QUIZ" | "SHOW" | "COMEDY" | "SCREENING" | "EXHIBITION" | "READING" | "OTHER";
+            eventType?: "CONCERT" | "FESTIVAL" | "PARTY" | "QUIZ" | "SHOW" | "COMEDY" | "SCREENING" | "EXHIBITION" | "READING" | "OTHER";
             /**
              * @description Scheduling status of the event
              * @example SCHEDULED
              * @enum {string}
              */
-            status: "SCHEDULED" | "RELOCATED" | "CANCELLED" | "POSTPONED";
+            status?: "SCHEDULED" | "RELOCATED" | "CANCELLED" | "POSTPONED";
             /**
              * Format: date
              * @description Calendar date of the event
@@ -1894,7 +1894,7 @@ export interface components {
              * @description ISO 4217 currency code for prices
              * @example EUR
              */
-            priceCurrency: string;
+            priceCurrency?: string;
             /**
              * @description Free-form pricing note for non-standard pricing
              * @example donation 2-5€
@@ -1904,14 +1904,14 @@ export interface components {
              * @description Whether all tickets for this event are sold out
              * @example false
              */
-            soldOut: boolean;
+            soldOut?: boolean;
             /**
              * @description Whether the event is free to attend (free entry)
              * @example false
              */
-            free: boolean;
+            free?: boolean;
             /** @description Artists performing at this event with their role and billing position */
-            artists: components["schemas"]["EventArtistRequest"][];
+            artists?: components["schemas"]["EventArtistRequest"][];
             /**
              * @description Database IDs of promoters associated with this event
              * @example [
@@ -1919,7 +1919,7 @@ export interface components {
              *       7
              *     ]
              */
-            promoterIds: number[];
+            promoterIds?: number[];
             /**
              * Format: date-time
              * @description Feature the event on the events list until this moment. On an update, leaving the field out keeps the current pick, and null clears it
@@ -2608,7 +2608,7 @@ export interface components {
              * @description What the operator did: `fixed`, or `unchanged` when the page stays as it is
              * @enum {string}
              */
-            outcome: "fixed" | "unchanged";
+            outcome?: "fixed" | "unchanged";
             /** @description An optional answer to the reporters, at most 500 characters. Every reporter on the subject reads it. */
             reply?: string | null;
         };
@@ -2731,19 +2731,19 @@ export interface components {
              * @description Whether this source should be actively scraped (defaults to true)
              * @example true
              */
-            enabled: boolean;
+            enabled?: boolean;
             /**
              * Format: int32
              * @description Import interval in minutes (defaults to 1440 = daily)
              * @example 1440
              */
-            importIntervalMinutes: number;
+            importIntervalMinutes?: number;
             /**
              * Format: int32
              * @description Maximum retry attempts before giving up (defaults to 3)
              * @example 3
              */
-            maxRetries: number;
+            maxRetries?: number;
         };
         /** @description Event source configuration and status */
         EventSourceResponse: {

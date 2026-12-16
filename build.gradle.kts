@@ -10,16 +10,11 @@ import org.springframework.boot.gradle.dsl.SpringBootExtension
 import org.springframework.boot.gradle.tasks.bundling.BootJar
 import org.springframework.boot.gradle.tasks.run.BootRun
 
-// Plugins drag an old FreeMarker (Kover) and an old Jackson 2, jsoup and Guava (Dependency-Check) onto
-// the plugin classpath, where no BOM reaches; see gradle.properties.
+// Kover drags an old FreeMarker onto the plugin classpath, where no BOM reaches; see gradle.properties.
 buildscript {
     dependencies {
         constraints {
             classpath("org.freemarker:freemarker:${property("freemarker.version")}")
-            classpath("com.fasterxml.jackson.core:jackson-databind:${property("jackson-buildscript-2.version")}")
-            classpath("org.jsoup:jsoup:${property("jsoup.version")}")
-            classpath("com.google.guava:guava:${property("guava-buildscript.version")}")
-            classpath("org.json:json:${property("org-json-buildscript.version")}")
         }
     }
 }
@@ -123,7 +118,7 @@ subprojects {
                     requested.group == "org.lz4" && requested.name == "lz4-java" ->
                         useTarget("at.yawk.lz4:lz4-java:${property("lz4-detekt.version")}")
                     requested.group == "com.google.guava" && requested.name == "guava" ->
-                        useVersion(property("guava-buildscript.version").toString())
+                        useVersion(property("guava-detekt.version").toString())
                     requested.group == "io.opentelemetry" && requested.name in setOf("opentelemetry-api", "opentelemetry-context") ->
                         useVersion(property("opentelemetry-detekt.version").toString())
                 }

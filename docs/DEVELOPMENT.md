@@ -896,8 +896,8 @@ There is a [`/update-dependencies`](../.agents/skills/update-dependencies/SKILL.
 file from its arguments. A run without the flag drops the line, and the wrapper goes back to verifying only the URL. Nothing fails when it does.
 
 ```bash
-SUM=$(curl -fsSL https://services.gradle.org/distributions/gradle-9.7.1-bin.zip.sha256)
-./gradlew wrapper --gradle-version 9.7.1 --gradle-distribution-sha256-sum "$SUM"
+SUM=$(curl -fsSL https://services.gradle.org/distributions/gradle-9.9.4-bin.zip.sha256)
+./gradlew wrapper --gradle-version 9.9.4 --gradle-distribution-sha256-sum "$SUM"
 ```
 
 Renovate bumps this wrapper by itself and maintains the checksum with it, so the command above is for a bump taken by hand.
