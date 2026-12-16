@@ -130,6 +130,27 @@ class WeekendUpcomingPageScraperTest {
     }
 
     @Test
+    fun `drops the role label after a name (issue 6679)`() {
+        val html =
+            """
+            <article class="eventlist-event eventlist-event--upcoming">
+              <h1><a class="eventlist-title-link" href="/upcoming/school-of-hip-hop-2027-season-opener">SCHOOL OF HIP HOP – 2027 SEASON OPENER</a></h1>
+              <time class="event-date" datetime="2027-01-09">Sat, 9 Jan</time>
+              <div class="eventlist-description"><div class="sqs-html-content">
+                <p>🎶 LINE UP:<br>Amuze · Visiting Professor<br>Rokit · Resident Professor<br>Omso · Visiting Professor<br>Harris · Resident<br>Gallus · Host</p>
+              </div></div>
+            </article>
+            """.trimIndent()
+
+        scraper
+            .scrape(Jsoup.parse(html, sourceUrl), sourceUrl)
+            .single()
+            .artists
+            .map { it.name } shouldContainExactly
+            listOf("Amuze", "Rokit", "Omso", "Harris", "Gallus")
+    }
+
+    @Test
     fun `reads the line-up of each room`() {
         djs("NEW YEAR'S EVE 2026/27 – ROOFTOP OVER BERLIN") shouldContainExactly
             listOf("Harris", "Gallus", "Rokit", "Dennis Beutler", "PayPaul", "Miguel", "Jacques Dupont")
