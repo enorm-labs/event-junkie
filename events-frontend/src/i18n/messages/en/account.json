@@ -156,6 +156,16 @@
       "upcoming": "Coming up",
       "past": "Been there",
       "none": "Nothing planned yet. Press Interested or Going on an event's page."
+    },
+    "feed": {
+      "heading": "In your calendar app",
+      "intro": "A private address your calendar app subscribes to, so your plans appear there and stay up to date. Anyone with the address sees your plans: keep it to yourself.",
+      "create": "Create a link",
+      "made": "You made a link on {date}. It is shown only once. Make a new one to subscribe another app.",
+      "renew": "Make a new link",
+      "renewNote": "The old address stops working at once.",
+      "revoke": "Turn off",
+      "description": "Your plans, from 90 days back to a year ahead"
     }
   },
   "report": {

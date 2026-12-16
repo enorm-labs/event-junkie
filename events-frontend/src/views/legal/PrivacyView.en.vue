@@ -437,6 +437,14 @@ const { t } = useI18n()
         leaves the calendar, I delete your plan for it too.
       </p>
       <p>
+        <strong>Your calendar link:</strong> if you create a private calendar link on My calendar, I
+        store a fingerprint of it (a hash) and when you made it, never the link itself. Your
+        calendar app fetches your plans with the link, without a sign-in. So anyone who has the link
+        can see your plans. If you add it to Google Calendar or Outlook, Google or Microsoft fetch
+        it from their servers. You can make a new link or turn it off there at any time, and the old
+        link stops working at once. Deleting the account deletes it.
+      </p>
+      <p>
         <strong>What is new:</strong> when something you follow gets a new date, I store a note for
         your account: which event, which artist, venue or promoter it came from, when I made the
         note and when you opened it. When the venue marks an event you plan to go to as cancelled,

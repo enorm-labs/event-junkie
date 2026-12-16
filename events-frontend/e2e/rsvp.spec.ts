@@ -59,6 +59,7 @@ async function mockBff(page: Page) {
       return json(route, { ...emptyPage, content, totalElements: content.length, totalPages: 1 })
     }
     if (path === '/api/me/rsvps/past') return json(route, emptyPage)
+    if (path === '/api/me/calendar-token') return json(route, { createdAt: null })
     return fallthrough(route)
   })
   return writes

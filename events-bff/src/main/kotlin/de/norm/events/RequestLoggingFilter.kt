@@ -82,9 +82,9 @@ class RequestLoggingFilter(
     private companion object {
         /**
          * Routes whose query string is never logged. The watch picker's term leaves for MusicBrainz, and a line of a signed-in
-         * request beside it would tie the term to a session (#5214, LEGAL.md §7).
+         * request beside it would tie the term to a session (#5214, LEGAL.md §7). The private calendar's query is its secret (#4023).
          */
-        val MASKED_QUERY_PATHS = setOf("/api/me/musicbrainz/artists")
+        val MASKED_QUERY_PATHS = setOf("/api/me/musicbrainz/artists", "/api/calendar/rsvps.ics")
         const val MASKED = "[masked]"
     }
 }

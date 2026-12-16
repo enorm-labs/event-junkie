@@ -60,7 +60,9 @@ data class AccountExport(
     /** The passkeys (#3888): name and dates, never the key. */
     val passkeys: List<PasskeyInfo>,
     /** The open problem reports (#4399). Resolving one deletes it. */
-    val reports: List<ReportResponse>
+    val reports: List<ReportResponse>,
+    /** When the private calendar link was made (#4023), or null when there is none. Never the token. */
+    val calendarLinkCreatedAt: Instant?
 )
 
 data class NotifyRequest(

@@ -2,12 +2,13 @@
 /**
  * "My calendar" (#3892): the events the visitor is interested in or going to, as a list (coming up,
  * then the history) or in the calendar the public calendar page uses. Private, so never indexed.
- * Signed out, it sends the visitor to sign-in and back.
+ * Signed out, it sends the visitor to sign-in and back. Below, the private link a calendar app subscribes to (#4023).
  */
 import { onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import type { EventInput } from '@fullcalendar/vue3'
+import CalendarLinkSettings from '@/components/CalendarLinkSettings.vue'
 import ErrorLine from '@/components/ErrorLine.vue'
 import EventCalendar from '@/components/EventCalendar.vue'
 import EventCard from '@/components/EventCard.vue'
@@ -172,5 +173,7 @@ onMounted(async () => {
         </Button>
       </section>
     </template>
+
+    <CalendarLinkSettings v-if="account" />
   </ListPage>
 </template>

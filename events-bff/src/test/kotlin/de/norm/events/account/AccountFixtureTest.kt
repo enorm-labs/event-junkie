@@ -46,7 +46,7 @@ class AccountFixtureTest : BaseControllerTest() {
     @BeforeEach
     fun loadFixtures() =
         runBlocking {
-            databaseClient.sql("TRUNCATE TABLE accounts.follow, accounts.rsvp, accounts.session, accounts.account CASCADE").await()
+            databaseClient.sql("TRUNCATE TABLE accounts.calendar_token, accounts.follow, accounts.rsvp, accounts.session, accounts.account CASCADE").await()
             listOf("fixture.sql", "fixture.accounts.sql").forEach { databaseClient.sql(File(System.getProperty(it)).readText()).await() }
         }
 
@@ -97,6 +97,19 @@ class AccountFixtureTest : BaseControllerTest() {
         val bobFixture = fixture.single { it.get("email").asString() == bob.email }
         get("/me/passkeys", bob).jsonPath("$[0].id").isEqualTo(bobFixture.get("passkeyId").asString())
         get("/me/export", bob).jsonPath("$.pushSubscriptions[*].pushService").value<List<String>> { it.size shouldBe 1 }
+    }
+
+    @Test
+    fun `bob's calendar link serves his RSVP, for the isolation check to aim at, and ada has none`() {
+        val token = fixture.single { it.get("email").asString() == bob.email }.get("calendarToken").asString()
+        webTestClient
+            .get()
+            .uri("/calendar/rsvps.ics?token=$token")
+            .exchange()
+            .expectStatus()
+            .isOk
+        get("/me/calendar-token", bob).jsonPath("$.createdAt").isNotEmpty
+        get("/me/calendar-token", ada).jsonPath("$.createdAt").isEmpty
     }
 
     @Test

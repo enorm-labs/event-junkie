@@ -93,7 +93,8 @@ lists what that includes and what it excludes.
   tab. The visitor picks the act from MusicBrainz, which the server asks, so the visitor's address never reaches it. Once the act gets a
   Berlin date, it becomes an ordinary follow, and the bell lists its dates.
 - Mark an event **Interested** or **Going** on its page. Only the visitor sees it, on the cards and in the **Following** feed.
-  **My calendar** shows these plans as a list or a calendar, and keeps the past ones as history.
+  **My calendar** shows these plans as a list or a calendar, and keeps the past ones as history. A private link subscribes a calendar
+  app to them. A new link stops the old one.
 - Turn on **notifications** in a browser, from the account page. A bell on each follow sends a push to those browsers when the artist,
   venue or promoter has a new date. The bell is on its page and on the **Following** page. Every bell starts off, and turning
   notifications on offers to ring them all. On iPhone and iPad this works from the Home Screen.
@@ -170,6 +171,7 @@ the first column. It fails in two cases:
 | `/api/events/calendar`                 | Events in a date range, for the calendar and the map                                                         |
 | `/api/events/feed`                     | The RSS feed behind `/feed.xml`                                                                              |
 | `/api/events/calendar.ics`             | The calendar subscription behind `/calendar.ics`                                                             |
+| `/api/calendar/rsvps.ics`              | An account's RSVPs as a private iCalendar subscription, opened by the link's secret                          |
 | `/api/venues`                          | Venue list with its filters                                                                                  |
 | `/api/venues/{slug}`                   | One venue                                                                                                    |
 | `/api/venues/feature-counts`           | How many venues each character tag leaves                                                                    |
@@ -221,6 +223,7 @@ the first column. It fails in two cases:
 | `/api/me/rsvps/upcoming`               | RSVPed events not over yet, by date                                                                          |
 | `/api/me/rsvps/past`                   | RSVPed events that are over, latest first                                                                    |
 | `/api/me/rsvps/calendar`               | RSVPed events within a date range, for the calendar view                                                     |
+| `/api/me/calendar-token`               | Whether the account has a private calendar link; make a new one, or turn it off                              |
 | `/api/me/sign-out`                     | Ends this browser's session                                                                                  |
 | `/api/me/sign-out-everywhere`          | Ends every session of the account                                                                            |
 | `home-feeds.spec.ts`                   | e2e: Today and Upcoming                                                                                      |

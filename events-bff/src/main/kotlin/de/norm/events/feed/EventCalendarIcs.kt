@@ -68,12 +68,14 @@ object EventCalendarIcs {
 
     /**
      * The calendar in [locale], one of [Site.LOCALES]: the language of the links and the estimate notes.
-     * [name] is the filters in words, as the site builds them (#2772).
+     * [name] is the filters in words, as the site builds them (#2772). The events whose slug is in [tentative] are
+     * marked `TENTATIVE`: an account's "interested" in its private calendar (#4023).
      */
     fun render(
         locale: String,
         events: List<CalendarEvent>,
-        name: String? = null
+        name: String? = null,
+        tentative: Set<String> = emptySet()
     ): String {
         val calendarName = escapeText(CalendarName.of(name))
         val lines =
@@ -87,7 +89,7 @@ object EventCalendarIcs {
                 add("X-WR-CALNAME:$calendarName")
                 add("REFRESH-INTERVAL;VALUE=DURATION:$REFRESH")
                 add("X-PUBLISHED-TTL:$REFRESH")
-                events.forEach { addAll(vevent(locale, it)) }
+                events.forEach { addAll(vevent(locale, it, it.summary.core.slug in tentative)) }
                 add("END:VCALENDAR")
             }
         return lines.joinToString("") { foldLine(it) + "\r\n" }
@@ -95,7 +97,8 @@ object EventCalendarIcs {
 
     private fun vevent(
         locale: String,
-        event: CalendarEvent
+        event: CalendarEvent,
+        tentative: Boolean
     ): List<String> {
         val summary = event.summary.core
         val span = spanOf(summary)
@@ -115,9 +118,9 @@ object EventCalendarIcs {
             add("DESCRIPTION:${escapeText(description)}")
             add("URL:$url")
             // A postponed night is not off, only unsure; a client strikes out or hides CANCELLED.
-            when (summary.status) {
-                EventStatus.CANCELLED -> add("STATUS:CANCELLED")
-                EventStatus.POSTPONED -> add("STATUS:TENTATIVE")
+            when {
+                summary.status == EventStatus.CANCELLED -> add("STATUS:CANCELLED")
+                summary.status == EventStatus.POSTPONED || tentative -> add("STATUS:TENTATIVE")
                 else -> Unit
             }
             add("END:VEVENT")

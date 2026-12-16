@@ -9,6 +9,11 @@ const account = vi.hoisted(() => ({
   fetchRsvpUpcoming: vi.fn<(page?: number) => Promise<unknown>>(),
   fetchRsvpPast: vi.fn<(page?: number) => Promise<unknown>>(),
   fetchRsvpCalendar: vi.fn<(from: string, to: string) => Promise<unknown[]>>(),
+  prepareCsrf: vi.fn<() => Promise<void>>(),
+  fetchCalendarLink: vi.fn<() => Promise<string | null>>(),
+  createCalendarLink: vi.fn<() => Promise<string>>(),
+  revokeCalendarLink: vi.fn<() => Promise<void>>(),
+  calendarLinkPath: vi.fn<(token: string, locale: string) => string>(),
 }))
 vi.mock('@/api/account', () => account)
 
@@ -48,6 +53,7 @@ beforeEach(() => {
     totalPages: 1,
   })
   account.fetchRsvpCalendar.mockResolvedValue([event('tonight', 'Tonight', '2026-10-26')])
+  account.fetchCalendarLink.mockResolvedValue(null)
 })
 afterEach(() => {
   wrapper?.unmount()
@@ -81,7 +87,11 @@ describe('MyCalendarView', () => {
     setSession(me as never)
     const view = await mountAt('/en/my-calendar')
 
-    expect(view.findAll('h2').map((h2) => h2.text())).toEqual(['Coming up', 'Been there'])
+    expect(view.findAll('h2').map((h2) => h2.text())).toEqual([
+      'Coming up',
+      'Been there',
+      'In your calendar app',
+    ])
     expect(view.text()).toContain('Tonight')
     expect(view.text()).toContain('Last month')
   })
