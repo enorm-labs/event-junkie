@@ -133,6 +133,11 @@ class ArcanoaOverviewPageScraper(
             logger.debug { "Arcanoa night on $eventDate is a private function ('${entry.body}'), skipping" }
             return null
         }
+        // A closed day ("geschlossener Ruhetag") marks the venue shut, not a night (#6677).
+        if (CLOSED_DAY_PATTERN.containsMatchIn(entry.body)) {
+            logger.debug { "Arcanoa is closed on $eventDate ('${entry.body}'), skipping" }
+            return null
+        }
 
         val (rawTitle, rawSubtitle) = splitTitleAndSubtitle(entry.text)
         val title = normalizeDashSpacing(rawTitle)
@@ -142,6 +147,10 @@ class ArcanoaOverviewPageScraper(
         }
 
         val subtitle = rawSubtitle?.let { normalizeDashSpacing(it.trimStart('+', '-', ' ')) }?.takeIf { it.isNotBlank() }
+        if (isWorkshopOnly(title, subtitle)) {
+            logger.info { "Skipping Arcanoa workshop on $eventDate ('$title'): out of scope" }
+            return null
+        }
         val start = entry.start ?: startTime
         // An open stage, a jam or a SpielleuteSession is live music with no billed act, so it stays a concert (#2992).
         val reading = subtitle != null && READING_TAIL.containsMatchIn(subtitle)
@@ -284,11 +293,15 @@ class ArcanoaOverviewPageScraper(
             Regex("""Veranstaltungsbeginn:\s*(\d{1,2})(?:[.:](\d{2}))?\s*Uhr""", RegexOption.IGNORE_CASE)
 
         /**
-         * A night's own hours leading its line, `"19-21Uhr: Songwriting workshop …"`. It replaces the
-         * month's start time and is no title: the colon would otherwise make it one (#2707).
+         * A night's own hours leading its line: `"19-21Uhr: Songwriting workshop …"`, `"19-21 h: …"`,
+         * `"15-20 Uhr Handwerker-Mittelalter-Markt"`. It replaces the month's start time and is no title:
+         * the colon would otherwise make it one (#2707, #6677).
          */
         private val TIME_RANGE_PREFIX =
-            Regex("""^(\d{1,2})(?:[.:](\d{2}))?(?:\s*-\s*(\d{1,2})(?:[.:](\d{2}))?)?\s*Uhr\s*:\s*""", RegexOption.IGNORE_CASE)
+            Regex(
+                """^(\d{1,2})(?:[.:](\d{2}))?(?:\s*-\s*(\d{1,2})(?:[.:](\d{2}))?)?\s*(?:Uhr|h)\b\s*[:-]?\s*""",
+                RegexOption.IGNORE_CASE
+            )
 
         private const val END_HOUR_GROUP = 3
 
@@ -304,8 +317,28 @@ class ArcanoaOverviewPageScraper(
         /** A dash with whitespace on exactly one side — the fallback separator. */
         private val HALF_SPACED_DASH_PATTERN = Regex("""\s-|-\s""")
 
+        /**
+         * A night that is only a workshop: its [title] names a `Workshop` or `Werkstatt`, and no performance follows it.
+         * EVENT_SCOPE.md §3.2 keeps a workshop out and karaoke, an open stage or a jam in, so
+         * `Songwriting workshop mit Dave - danach Karaoke` stays.
+         */
+        private fun isWorkshopOnly(
+            title: String,
+            subtitle: String?
+        ): Boolean = WORKSHOP.containsMatchIn(title) && listOfNotNull(title, subtitle).none { PERFORMANCE.containsMatchIn(it) }
+
+        /** A workshop named in a title: `Songwriting workshop`, `Liederwerkstatt`. */
+        private val WORKSHOP = Regex("""workshop|werkstatt""", RegexOption.IGNORE_CASE)
+
+        /** A performance that follows a workshop on the same night: karaoke, an open stage, a jam, a session or a concert. */
+        private val PERFORMANCE =
+            Regex("""karaoke|open\s*stage|freie\s+bühne|\bjam|session|konzert""", RegexOption.IGNORE_CASE)
+
         /** A night the venue is booked for a private party, not a public event. */
         private val PRIVATE_FUNCTION_PATTERN = Regex("""geschlossene\s+Gesellschaft""", RegexOption.IGNORE_CASE)
+
+        /** A day the venue is shut: `"geschlossener Ruhetag"`, or a line that opens with `geschlossen`. */
+        private val CLOSED_DAY_PATTERN = Regex("""ruhetag|^[-\s]*geschlossen\b""", RegexOption.IGNORE_CASE)
 
         /**
          * Arcanoa's standing weekly formats, programmes rather than performers: the Monday/Tuesday

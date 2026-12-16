@@ -142,6 +142,63 @@ class ArcanoaOverviewPageScraperTest {
         }
     }
 
+    /** The page as saved on 2026-12-16, December to March, read with the clock on that day (#6677). */
+    @Nested
+    inner class WinterSnapshot {
+        private val winterClock: Clock = Clock.fixed(Instant.parse("2026-12-16T10:00:00Z"), ZoneOffset.UTC)
+
+        private fun events() =
+            ArcanoaOverviewPageScraper(winterClock).scrape(
+                fixtureDocument("arcanoa/arcanoa-overview-2027.html", baseUrl, charset = null),
+                baseUrl
+            )
+
+        @Test
+        fun `skips the closed day`() {
+            // "Fr 01.01.Live: geschlossener Ruhetag" (event 18646).
+            events().none { it.eventDate == LocalDate.of(2027, 1, 1) } shouldBe true
+        }
+
+        @Test
+        fun `reads the workshop's hours written with h, with and without a space`() {
+            // "19-21h:Songwriting workshop" (event 18649) and "19-21 h: Songwriting workshop" (event 18671).
+            listOf(LocalDate.of(2027, 1, 5), LocalDate.of(2027, 2, 2)).forEach { date ->
+                val event = events().single { it.eventDate == date }
+
+                event.title shouldBe "Songwriting workshop mit Dave"
+                event.startTime shouldBe LocalTime.of(19, 0)
+                event.endDate shouldBe date
+                event.endTime shouldBe LocalTime.of(21, 0)
+                event.artists.shouldBeEmpty()
+            }
+        }
+
+        @Test
+        fun `keeps the songwriting workshop that karaoke follows`() {
+            // EVENT_SCOPE.md §3.2: a workshop is out, karaoke is in, so the night that pairs them stays.
+            events()
+                .filter { it.title == "Songwriting workshop mit Dave" }
+                .map { it.eventDate } shouldContainExactly
+                listOf(LocalDate.of(2027, 1, 5), LocalDate.of(2027, 2, 2), LocalDate.of(2027, 3, 2))
+        }
+
+        @Test
+        fun `reads the market's hours with no colon after them`() {
+            // "So 10.01. 15-20 Uhr Handwerker-Mittelalter-Markt" (event 18654).
+            val event = events().single { it.eventDate == LocalDate.of(2027, 1, 10) }
+
+            event.title shouldBe "Handwerker-Mittelalter-Markt"
+            event.startTime shouldBe LocalTime.of(15, 0)
+            event.endTime shouldBe LocalTime.of(20, 0)
+            event.artists.shouldBeEmpty()
+        }
+
+        @Test
+        fun `titles no night by its hours or by the closed day`() {
+            events().filter { it.title.first().isDigit() || it.title.contains("geschlossen", ignoreCase = true) }.shouldBeEmpty()
+        }
+    }
+
     @Nested
     inner class EdgeCases {
         private fun fragment(programmeLines: String) =
@@ -249,6 +306,49 @@ class ArcanoaOverviewPageScraperTest {
                 event.artists.shouldHaveSize(0)
             }
             events.first().sourceId shouldBe "arcanoa:2026-10-06-songwriting-workshop-mit-dave-benjoya"
+        }
+
+        @Test
+        fun `reads leading hours followed by a dash`() {
+            val event = scraper.scrape(fragment("Di 06.10.Live: 19-21h - Songwriting workshop - Karaoke"), baseUrl).single()
+
+            event.title shouldBe "Songwriting workshop"
+            event.startTime shouldBe LocalTime.of(19, 0)
+            event.endTime shouldBe LocalTime.of(21, 0)
+        }
+
+        @Test
+        fun `skips a night that is only a workshop, and keeps one a performance follows`() {
+            val page =
+                fragment(
+                    "Di 06.10.Live: 19-21h: Songwriting workshop mit Dave<br>" +
+                        "Mi 07.10.Live: Liederwerkstatt - Lieder schreiben für Anfänger<br>" +
+                        "Di 13.10.Live: 19-21h: Songwriting workshop mit Dave - danach Karaoke<br>" +
+                        "Di 20.10.Live: Gitarren-Workshop - anschließend open stage<br>" +
+                        "Di 27.10.Live: Trommel-Workshop - danach Jam"
+                )
+
+            scraper.scrape(page, baseUrl).map { it.eventDate.dayOfMonth } shouldContainExactly listOf(13, 20, 27)
+        }
+
+        @Test
+        fun `keeps a title that only starts with a number`() {
+            val event = scraper.scrape(fragment("Sa 03.10.Live: 4 Hands Band - Rock"), baseUrl).single()
+
+            event.title shouldBe "4 Hands Band"
+            event.startTime shouldBe LocalTime.of(20, 0)
+        }
+
+        @Test
+        fun `skips a closed day but keeps a night that only mentions closing`() {
+            val page =
+                fragment(
+                    "Fr 01.01.Live: geschlossener Ruhetag<br>" +
+                        "Sa 02.01.Live: -- geschlossen --<br>" +
+                        "Mo 04.01.Live: Real Band - ab Mitternacht geschlossen"
+                )
+
+            scraper.scrape(page, baseUrl).map { it.title } shouldContainExactly listOf("Real Band")
         }
 
         @Test
