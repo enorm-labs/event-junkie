@@ -350,8 +350,8 @@ tasks.wrapper {
     retries = 3
 }
 
-// The `ijhttp` CLI against a running importer (`scripts/dev-env.sh up importer`). Nothing in CI runs it,
-// so a moved `.http` file breaks it unnoticed.
+// The `ijhttp` CLI against a running importer (`scripts/dev-env.sh up importer`). CI runs it in `http-test.yml`,
+// which installs `ijhttp` before any Gradle call: the lookup below runs while the build configures.
 // `dev-seed.http` and `event-sources.http` are left out: they trigger imports, which scrape venue sites (ADR-007).
 // `events.http` is left out because it needs a venue, artist and promoter that no file leaves behind.
 tasks.register<Exec>("httpTest") {

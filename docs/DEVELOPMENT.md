@@ -410,7 +410,7 @@ by IP address rather than by HTTP referrer. The key is used from a shell, not a 
 ```bash
 brew install ijhttp
 
-./gradlew httpTest      # the full CRUD lifecycle scenario; needs the importer on :8081
+./gradlew httpTest      # the full CRUD lifecycle scenario; needs the importer on :8081. CI runs it in http-test.yml
 
 cd http
 ijhttp --env-file http-client.env.json --env local importer/venues.http

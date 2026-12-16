@@ -61,7 +61,10 @@ Content-Type: application/json
 {
     "name": "Puschen Concerts",
     "websiteUrl": "https://puschen.net/",
-    "imageUrl": "https://example.com/puschen-logo.jpg"
+    "imageUrl": "https://example.com/puschen-logo.jpg",
+    "imageAttribution": "Example Photographer",
+    "imageLicenceId": "CC-BY-4.0",
+    "imageSourceUrl": "https://example.com/image-page"
 }
 
 > {%
@@ -79,6 +82,9 @@ Content-Type: application/json
     "name": "36 Concerts",
     "websiteUrl": "https://www.facebook.com/36Concerts/",
     "imageUrl": "https://example.com/36-concerts-logo.jpg",
+    "imageAttribution": "Example Photographer",
+    "imageLicenceId": "CC-BY-4.0",
+    "imageSourceUrl": "https://example.com/image-page",
     "kind": "promoter"
 }
 

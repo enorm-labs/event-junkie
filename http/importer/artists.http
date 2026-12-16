@@ -87,7 +87,10 @@ Content-Type: application/json
     "facebookUrl": "https://www.facebook.com/theadicts",
     "instagramUrl": "https://www.instagram.com/theadictsofficial/",
     "youtubeUrl": "https://www.youtube.com/@theadictsofficial",
-    "imageUrl": "https://example.com/adicts.jpg"
+    "imageUrl": "https://example.com/adicts.jpg",
+    "imageAttribution": "Example Photographer",
+    "imageLicenceId": "CC-BY-4.0",
+    "imageSourceUrl": "https://example.com/image-page"
 }
 
 > {%
