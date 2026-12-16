@@ -1,0 +1,85 @@
+{
+  "meta": {
+    "total_count": 1
+  },
+  "items": [
+    {
+      "id": 946,
+      "meta": {
+        "type": "home.EventPage",
+        "detail_url": "https://admin.festsaal-kreuzberg.de/api/v2/pages/946/",
+        "html_url": "https://admin.festsaal-kreuzberg.de/de/programm/roda-02-06-2027/",
+        "slug": "roda-02-06-2027",
+        "first_published_at": "2026-12-15T14:01:10.610000Z",
+        "locale": "de"
+      },
+      "title": "Carnaval Baile da Bossa",
+      "url": "/de/programm/roda-02-06-2027/",
+      "preview_image": {
+        "id": 1618,
+        "title": "Carnaval",
+        "download_url": "https://v2.files.funkhaus.io/fsk-1170-media/original_images/Carnaval.webp"
+      },
+      "preview_text": "",
+      "sub_title": null,
+      "date": "2027-02-06",
+      "doors": "13:00:00",
+      "start": "13:00:00",
+      "changed_date": null,
+      "changed_doors": null,
+      "changed_start": null,
+      "changed_text": "<p data-block-key=\"56eq1\">Aufgrund von Krankheit musste das Konzert leider abgesagt werden und wird auf ein noch ausstehendes Datum verlegt.  Alle Tickets behalten ihre Gültigkeit und können an dem neuen Termin eingesetzt werden.</p>",
+      "ticket": "https://www.bossafm.com/tickets/berlin/festsaal-kreuzberg/carnaval-baile-da-bossa/6-feb-2027",
+      "price": null,
+      "genre": {
+        "id": 24,
+        "meta": {
+          "type": "home.Genre",
+          "detail_url": "https://admin.festsaal-kreuzberg.de/api/v2/genre/24/"
+        },
+        "title": "Samba"
+      },
+      "new_location": null,
+      "layouts": [
+        {
+          "type": "layout_simple",
+          "value": {
+            "items": [
+              {
+                "type": "item_text",
+                "value": {
+                  "text": "<p data-block-key=\"7bo51\"><b>BERLIN, OUR MOST COLORFUL PARTY IS BACK.</b><br/><br/> Get your sequins, feathers, and all your Carnival energy ready for the Baile da Bossa, where samba, frevo, axé, and brega meet Berlin!</p><p data-block-key=\"c6mqf\">More than 15 hours of Brazilian Carnival!</p><p data-block-key=\"5bbd0\">The day starts at 1 PM with a welcoming and family-friendly atmosphere, delicious Brazilian food, and our famous Caipirinha Bar.</p><p data-block-key=\"3jied\">After 10 PM, the rhythm speeds up and the night transforms. It's time for the adults to take over the dance floor!</p><p data-block-key=\"cin38\"><b>FOOD &amp; DRINK</b><br/> Food Market - Enjoy authentic Brazilian flavors all day long.<br/> Caipirinha Bar - Fresh fruit, crushed ice, and a generous dose of Carnival spirit!</p><p data-block-key=\"apjmm\"><b>KIDS ACTIVITIES<br/></b>From 1 PM to 6:30 PM - games, crafts, and fun for the little ones.</p><p data-block-key=\"ctvb8\"><b>MAKEUP &amp; BODY PAINTING</b><br/>Add glitter and colors to your look!</p><p data-block-key=\"e3jfu\"><b>BEST COSTUME CONTEST</b><br/>Prizes for the most creative Carnival looks</p>"
+                },
+                "id": "55c7e899-c1a2-47d5-8015-291da9132373"
+              }
+            ]
+          },
+          "id": "59623ab5-022d-4112-9ff1-c9d7fe41c2c6"
+        }
+      ],
+      "status": null,
+      "support": null,
+      "presenters": [
+        {
+          "id": 29,
+          "name": "Bossa",
+          "logo": {
+            "title": "Logo-BossaFM",
+            "id": 514,
+            "alt": "Logo-BossaFM",
+            "download_url_big": "https://v2.files.funkhaus.io/fsk-1170-media/images/Logo-Bossa_preta_dlx6JMm.min-2100x2100.jpegquality-75.png",
+            "download_url_medium": "https://v2.files.funkhaus.io/fsk-1170-media/images/Logo-Bossa_preta_dlx6JMm.min-1450x1450.jpegquality-75.png",
+            "download_url_small": "https://v2.files.funkhaus.io/fsk-1170-media/images/Logo-Bossa_preta_dlx6JMm.min-1000x1000.jpegquality-75.png",
+            "width": 800,
+            "height": 333,
+            "focal": null
+          },
+          "grayscale": true,
+          "inverted": false,
+          "more_contrast": false,
+          "website": "https://www.bossafm.com/"
+        }
+      ]
+    }
+  ]
+}

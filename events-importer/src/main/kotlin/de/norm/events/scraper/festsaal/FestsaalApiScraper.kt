@@ -315,14 +315,16 @@ class FestsaalApiScraper {
 
         /**
          * Festsaal's own cues beside the shared ones: a DJ set, the Brazilian `festa` ("Festa
-         * Junina") and a subtitle's `legt auf` / `legen auf` ("Arnim legt auf + illvibe", #3006)
-         * are parties, an open-air series ("Berlin Indie Open Air") names the event, not an act,
-         * and is `OTHER`.
+         * Junina"), a carnival ("Carnaval Baile da Bossa", #6681) and a subtitle's `legt auf` /
+         * `legen auf` ("Arnim legt auf + illvibe", #3006) are parties, an open-air series ("Berlin
+         * Indie Open Air") names the event, not an act, and is `OTHER`.
          */
         val FESTSAAL_KEYWORDS =
             DJ_SET_PARTY_KEYWORDS +
                 mapOf(
                     "festa" to EventType.PARTY.name,
+                    "carnaval" to EventType.PARTY.name,
+                    "karneval" to EventType.PARTY.name,
                     "legt auf" to EventType.PARTY.name,
                     "legen auf" to EventType.PARTY.name,
                     "open air" to EventType.OTHER.name
