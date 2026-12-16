@@ -262,6 +262,14 @@ event (#5308). It holds the page's kind and its name at the resolve, the outcome
 most 500 characters. It is account data, in the contractual master data row below. No processor receives it. Each row is deleted after 30 days, read or not. The reminder on the day of a
 marked event (#4253) is a push only and makes no row.
 
+**A private calendar link shows an account's RSVPs to the calendar app that holds it** (#4023). `accounts.calendar_token`
+holds one row per account: the SHA-256 of the link's secret and when it was made. The secret itself is shown once and
+is stored nowhere. The feed answers to the secret alone, without a session, so anyone who has the address reads the
+account's RSVPs. The holder makes a new link or turns it off on "My calendar", and the old address stops at once. The
+row is account data, in the contractual master data row below, and goes with the account. **The calendar app's provider
+receives the address and fetches it.** Google and Microsoft fetch from their own servers. The visitor chooses that
+provider, as for a push service.
+
 **"Report a problem" stores what an account says is wrong with an event, an act, a promoter or a venue** (#4399,
 #5603). The button sits in the header row of every detail page. Signed out, it leads to sign-in (#5605), and every
 signed-in account can report (#5604). The operator can withdraw it from an account that abuses the form
@@ -705,8 +713,9 @@ What is settled and must not drift:
 
 - **The Spring applications log no IP addresses.** `RequestLoggingFilter` logs `METHOD /path?query -> status (Nms)`. An observation on
   2026-08-19 confirmed this, not only a reading of the code. **Never add the client IP to it.** The query string is part of the line. It holds what a visitor types into the search, and a
-  name is possible. The notice declares it in §2, in both languages. The filter masks the query of one route, `/api/me/musicbrainz/artists` (#5214).
-  Its term goes to MusicBrainz. A signed-in line beside it could connect the term to a session. nginx's request line and referrer carry a query string too.
+  name is possible. The notice declares it in §2, in both languages. The filter masks the query of two routes. The first is `/api/me/musicbrainz/artists` (#5214).
+  Its term goes to MusicBrainz. A signed-in line beside it could connect the term to a session. The second is
+  `/api/calendar/rsvps.ics` (#4023), because its query holds the calendar link's secret. Traefik's access log drops every query parameter. nginx's request line and referrer carry a query string too.
   The line also carries `clientKind` (#4783): `browser`, `none`, or a crawler's own name
   without its version. It is read from the user agent, which the notice already declares as browser and OS. The full user agent is not logged.
 - **nginx's access log must never regain an address field.** `ej_no_ip` exists to be the thing that is edited, and

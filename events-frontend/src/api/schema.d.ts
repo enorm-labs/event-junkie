@@ -313,6 +313,25 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/me/calendar-token": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Whether the account has a calendar link, and when it was made. Never the token */
+        get: operations["status"];
+        put?: never;
+        /** Makes a new calendar link and answers its token, once. The old link stops working */
+        post: operations["create"];
+        /** Turns the calendar link off. Turning off one that does not exist changes nothing */
+        delete: operations["revoke"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/events/{slug}/outbound": {
         parameters: {
             query?: never;
@@ -1055,6 +1074,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/calendar/rsvps.ics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get an account's RSVPed events, from 90 days back to a year ahead, as a private iCalendar (RFC 5545) subscription. The token comes from POST /api/me/calendar-token */
+        get: operations["calendar_3"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/auth/session": {
         parameters: {
             query?: never;
@@ -1216,6 +1252,9 @@ export interface components {
         RelyingParty: {
             id: string;
             name: string;
+        };
+        CalendarTokenResponse: {
+            token: string;
         };
         SignInRequest: {
             token: string;
@@ -2439,6 +2478,8 @@ export interface components {
             pushSubscriptions: components["schemas"]["PushSubscriptionInfo"][];
             passkeys: components["schemas"]["PasskeyInfo"][];
             reports: components["schemas"]["ReportResponse"][];
+            /** Format: date-time */
+            calendarLinkCreatedAt?: string | null;
         };
         PushSubscriptionInfo: {
             pushService: string;
@@ -2461,6 +2502,10 @@ export interface components {
             lastSeenAt: string;
             /** Format: date-time */
             expiresAt: string;
+        };
+        CalendarTokenStatus: {
+            /** Format: date-time */
+            createdAt?: string | null;
         };
         /** @description A normalized genre tag */
         GenreTagResponse: {
@@ -3595,6 +3640,64 @@ export interface operations {
         };
     };
     readAll: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    status: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CalendarTokenStatus"];
+                };
+            };
+        };
+    };
+    create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CalendarTokenResponse"];
+                };
+            };
+        };
+    };
+    revoke: {
         parameters: {
             query?: never;
             header?: never;
@@ -4857,6 +4960,43 @@ export interface operations {
                 };
                 content: {
                     "text/calendar": string;
+                };
+            };
+        };
+    };
+    calendar_3: {
+        parameters: {
+            query: {
+                /** @description The link's secret. */
+                token: string;
+                /**
+                 * @description Language of the entries' links and notes: en or de.
+                 * @example de
+                 */
+                locale?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The calendar */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/calendar": string;
+                };
+            };
+            /** @description No link has this token: never made, replaced or turned off */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": string;
                 };
             };
         };

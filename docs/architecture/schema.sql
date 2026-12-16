@@ -307,6 +307,16 @@ CREATE TABLE accounts.account (
 );
 
 --
+-- Name: calendar_token; Type: TABLE; Schema: accounts; Owner: -
+--
+
+CREATE TABLE accounts.calendar_token (
+    account_id uuid NOT NULL,
+    token_hash text NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+--
 -- Name: follow; Type: TABLE; Schema: accounts; Owner: -
 --
 
@@ -1244,6 +1254,20 @@ ALTER TABLE ONLY accounts.account
     ADD CONSTRAINT account_pkey PRIMARY KEY (id);
 
 --
+-- Name: calendar_token calendar_token_pkey; Type: CONSTRAINT; Schema: accounts; Owner: -
+--
+
+ALTER TABLE ONLY accounts.calendar_token
+    ADD CONSTRAINT calendar_token_pkey PRIMARY KEY (account_id);
+
+--
+-- Name: calendar_token calendar_token_token_hash_key; Type: CONSTRAINT; Schema: accounts; Owner: -
+--
+
+ALTER TABLE ONLY accounts.calendar_token
+    ADD CONSTRAINT calendar_token_token_hash_key UNIQUE (token_hash);
+
+--
 -- Name: follow follow_pkey; Type: CONSTRAINT; Schema: accounts; Owner: -
 --
 
@@ -2123,6 +2147,13 @@ CREATE TRIGGER trg_promoter_updated_at BEFORE UPDATE ON events.promoter FOR EACH
 --
 
 CREATE TRIGGER trg_venue_updated_at BEFORE UPDATE ON events.venue FOR EACH ROW EXECUTE FUNCTION events.set_updated_at();
+
+--
+-- Name: calendar_token calendar_token_account_id_fkey; Type: FK CONSTRAINT; Schema: accounts; Owner: -
+--
+
+ALTER TABLE ONLY accounts.calendar_token
+    ADD CONSTRAINT calendar_token_account_id_fkey FOREIGN KEY (account_id) REFERENCES accounts.account(id) ON DELETE CASCADE;
 
 --
 -- Name: follow follow_account_id_fkey; Type: FK CONSTRAINT; Schema: accounts; Owner: -

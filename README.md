@@ -64,7 +64,7 @@ One filterable feed of what is on in and around Berlin, collected automatically 
 - **Follow** artists, venues and promoters with an optional account, signed in by e-mail link or a passkey, with no password, and see what they have coming up on
   one **Following** page. **Save a search** there too, with how many events match it. **Wait for an act** that has never played
   Berlin, picked from MusicBrainz, and hear of its first date here. Mark an event **Interested** or **Going** and
-  find it on **My calendar**. The bell in the header lists the **new dates** of what you follow and the **changes** to what you
+  find it on **My calendar**, or in your own calendar app through a private link. The bell in the header lists the **new dates** of what you follow and the **changes** to what you
   plan to go to, unread until opened. Turn on **notifications** and ring the bell on a follow to get a push too. A cancelled or
   moved event you marked pushes by default.
 - **An RSS feed** at `/feed.xml`, which takes every filter, so a filtered feed is a saved search without an account.

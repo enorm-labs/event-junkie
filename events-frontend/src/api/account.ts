@@ -392,6 +392,25 @@ export async function fetchRsvpCalendar(from: string, to: string): Promise<Event
   return unwrap(api.GET('/api/me/rsvps/calendar', { params: { query: { from, to } } }))
 }
 
+/** When the account's private calendar link was made (#4023), or null when it has none. Never the token. */
+export async function fetchCalendarLink(): Promise<string | null> {
+  return (await unwrap(api.GET('/api/me/calendar-token'))).createdAt ?? null
+}
+
+/** Makes a new private calendar link and answers its token, the only time it is shown. The old link stops working. */
+export async function createCalendarLink(): Promise<string> {
+  return (await unwrap(api.POST('/api/me/calendar-token'))).token
+}
+
+export async function revokeCalendarLink(): Promise<void> {
+  await unwrap(api.DELETE('/api/me/calendar-token'))
+}
+
+/** The site-relative path of the private feed, for `CalendarSubscribeMenu`. */
+export function calendarLinkPath(token: string, locale: Locale): string {
+  return `/api/calendar/rsvps.ics?${new URLSearchParams({ token, locale })}`
+}
+
 /** A passkey of the account (#3888), as the account page lists it: never the key. */
 export type Passkey = { id: string; name: string; createdAt: string; lastUsedAt?: string }
 

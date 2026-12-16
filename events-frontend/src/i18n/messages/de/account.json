@@ -156,6 +156,16 @@
       "upcoming": "Demnächst",
       "past": "Schon gewesen",
       "none": "Noch nichts geplant. Drück auf einer Eventseite auf Interessiert oder Dabei."
+    },
+    "feed": {
+      "heading": "In deiner Kalender-App",
+      "intro": "Eine private Adresse, die deine Kalender-App abonniert. So stehen deine Pläne dort und bleiben aktuell. Wer die Adresse hat, sieht deine Pläne: Behalte sie für dich.",
+      "create": "Link erstellen",
+      "made": "Du hast am {date} einen Link erstellt. Er wird nur einmal angezeigt. Erstelle einen neuen, um eine weitere App zu abonnieren.",
+      "renew": "Neuen Link erstellen",
+      "renewNote": "Die alte Adresse funktioniert sofort nicht mehr.",
+      "revoke": "Ausschalten",
+      "description": "Deine Pläne, von vor 90 Tagen bis ein Jahr im Voraus"
     }
   },
   "report": {

@@ -52,6 +52,9 @@ class BffMetrics(
         /** `GET /events/calendar.ics` — the calendar subscription, which says whether anyone subscribes (#2719). */
         const val ENDPOINT_CALENDAR_FEED = "calendar-feed"
 
+        /** `GET /calendar/rsvps.ics` — an account's private RSVP subscription (#4023). */
+        const val ENDPOINT_RSVP_CALENDAR_FEED = "rsvp-calendar-feed"
+
         /** `GET /search` — the header search, its event group only (#2514). */
         const val ENDPOINT_GLOBAL_SEARCH = "global-search"
     }

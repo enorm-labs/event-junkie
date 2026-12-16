@@ -31,6 +31,7 @@ flowchart TD
 
     account --> common
     account --> event
+    account --> feed
     account --> mail
     account --> musicbrainz
     account --> push

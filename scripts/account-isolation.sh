@@ -12,7 +12,7 @@
 #
 # Ada's session aims every write the API addresses by id, slug or endpoint at Bob's rows: rename and
 # delete his saved search and his passkey, mark his two notifications read, unsubscribe his push endpoint,
-# drop his follow and its bell, his watch, withdraw his RSVPs and his problem reports. The status codes are printed for the reader. The
+# drop his follow and its bell, his watch, withdraw his RSVPs and his problem reports, and turn off a calendar link. The status codes are printed for the reader. The
 # verdict is Bob's export before and after, because a 404 and a 204 that touched nothing are both
 # correct, and only the rows say which happened. Ada's export must name none of Bob's ids either.
 #
@@ -51,6 +51,7 @@ BOB_PUSH="$(field bob@example.de pushEndpoint)"
 BOB_NOTIFICATION="$(field bob@example.de notificationId)"
 BOB_REPORT_NOTE="$(field bob@example.de reportNoteId)"
 BOB_WATCH="$(field bob@example.de watchMbid)"
+BOB_CALENDAR="$(field bob@example.de calendarToken)"
 
 # One request as the account the token names; prints the body, or the status with --status.
 call() {
@@ -88,8 +89,16 @@ bob_rows() {
         reports: [.reports[] | {kind, slug, problems, note}] | sort_by(.kind, .slug),
         passkeys: [.passkeys[] | {id, name}] | sort_by(.id),
         notifications: [.notifications[] | {id, readAt}] | sort_by(.id),
-        push: (.pushSubscriptions | length)
+        push: (.pushSubscriptions | length),
+        calendarLink: .calendarLinkCreatedAt
     }'
+}
+
+# The private calendar feed (#4023) takes no session; the token alone opens it, so it must answer Bob's.
+calendar_status() {
+    local args=(-sS -o /dev/null -w '%{http_code}')
+    [[ -n "$HOST_HEADER" ]] && args+=(-H "Host: $HOST_HEADER")
+    curl "${args[@]}" "$ORIGIN/api/calendar/rsvps.ics?token=$BOB_CALENDAR"
 }
 
 before="$(bob_rows)"
@@ -97,6 +106,8 @@ for kind in follows searches watches rsvps reports passkeys notifications; do
     [[ "$(jq ".$kind | length" <<<"$before")" -gt 0 ]] || fail "Bob has no $kind, so there is nothing to aim at"
 done
 [[ "$(jq .push <<<"$before")" -gt 0 ]] || fail "Bob has no push subscription, so there is nothing to aim at"
+[[ "$(jq -r .calendarLink <<<"$before")" != null ]] || fail "Bob has no calendar link, so there is nothing to aim at"
+[[ "$(calendar_status)" == 200 ]] || fail "Bob's calendar link does not open his feed; load fixtures/accounts.sql"
 
 attempt() {
     local status
@@ -118,6 +129,8 @@ for follow in $(jq -r '.follows[] | "\(.kind)/\(.slug)"' <<<"$before"); do
     attempt PUT "/api/me/follows/$follow/notify" '{"notify":"instant"}'
     attempt DELETE "/api/me/follows/$follow"
 done
+# Ada's link is her own row, and she has none: turning it off must leave Bob's link working.
+attempt DELETE /api/me/calendar-token
 for slug in $(jq -r '.rsvps[].event' <<<"$before"); do
     attempt DELETE "/api/me/rsvps/$slug"
 done
@@ -131,9 +144,10 @@ if [[ "$before" != "$after" ]]; then
     diff <(echo "$before") <(echo "$after") >&2 || true
     fail "Ada's session changed Bob's rows"
 fi
+[[ "$(calendar_status)" == 200 ]] || fail "Ada's session turned off Bob's calendar link"
 
 ada_export="$(call "$ADA_SESSION" GET /api/me/export)"
-for id in "$BOB_SEARCH" "$BOB_PASSKEY" "$BOB_NOTIFICATION" "$BOB_WATCH" bob@example.de; do
+for id in "$BOB_SEARCH" "$BOB_PASSKEY" "$BOB_NOTIFICATION" "$BOB_WATCH" "$BOB_CALENDAR" bob@example.de; do
     [[ "$ada_export" != *"$id"* ]] || fail "Ada's export names Bob's $id"
 done
 

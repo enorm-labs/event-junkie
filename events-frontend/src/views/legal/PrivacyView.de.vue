@@ -479,6 +479,15 @@ const { t } = useI18n()
         lösche ich auch deinen Plan dafür.
       </p>
       <p>
+        <strong>Dein Kalender-Link:</strong> Erstellst du unter „Mein Kalender“ einen privaten
+        Kalender-Link, speichere ich einen Fingerabdruck davon (einen Hash) und wann du ihn erstellt
+        hast, nie den Link selbst. Deine Kalender-App ruft deine Pläne über den Link ab, ohne
+        Anmeldung. Wer den Link hat, kann deine Pläne also sehen. Fügst du ihn in Google Kalender
+        oder Outlook ein, rufen Google oder Microsoft ihn von ihren Servern ab. Du kannst dort
+        jederzeit einen neuen Link erstellen oder ihn ausschalten, und der alte Link funktioniert
+        sofort nicht mehr. Löschst du das Konto, wird er mitgelöscht.
+      </p>
+      <p>
         <strong>Was neu ist:</strong> Bekommt etwas, dem du folgst, einen neuen Termin, speichere
         ich dazu einen Hinweis zu deinem Konto: welche Veranstaltung, von welchem Act, welcher
         Location oder welchem Veranstalter er stammt, wann ich ihn angelegt habe und wann du ihn
