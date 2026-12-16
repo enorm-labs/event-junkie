@@ -28,7 +28,8 @@ import java.time.LocalDate
  * Pure parser for the "Anstehende Veranstaltungen" list on Beate Uwe's Elementor homepage. A night
  * is an icon list (`FR, 09.10.26 OKT` beside a calendar icon, `23:00` beside a clock) followed by
  * a text widget: the title paragraph, linked to the night's Resident Advisor page when there is
- * one, then a `w/ A, B b2b C, D (live)` lineup or a line of prose. A live act can also be marked `makeke *live` (event 15025). Elementor nests each night one
+ * one, then a `w/ A, B b2b C, D (live)` lineup or a line of prose. A line of formats, `Workshop w/ A; DJ Set w/ B`, stays the
+ * subtitle and bills only the DJ set. A live act can also be marked `makeke *live` (event 15025). Elementor nests each night one
  * container deeper than the last, so a night is the pair in document order, not a shared parent.
  * The RA link is stored as the ticket link and never followed.
  */
@@ -78,6 +79,7 @@ class BeateUweOverviewPageScraper {
         }
         val second = paragraphs.getOrNull(1)?.second
         val lineup = second?.let { LINEUP_PREFIX.find(it) }?.let { second.substring(it.range.last + 1) }
+        val artists = lineup?.let(::parseLineup) ?: second?.let(::formatDjs).orEmpty()
         return ScrapedEvent(
             title = title,
             subtitle = second.takeIf { lineup == null },
@@ -94,7 +96,7 @@ class BeateUweOverviewPageScraper {
                     .selectFirst("a[href]")
                     ?.absUrl("href")
                     ?.blankToNull(),
-            artists = lineup?.let(::parseLineup).orEmpty()
+            artists = artists
         ).withTitleCrews(BEATE_UWE_NAMES, invitedCrews(title).ifEmpty { hostingCrewsFromTitle(title, BEATE_UWE_NAMES) })
     }
 
@@ -108,6 +110,17 @@ class BeateUweOverviewPageScraper {
             null
         }
     }
+
+    /**
+     * `Workshop w/ Stella Caric; DJ Set w/ Ben Pavlidis`: only the DJ set bills its names (#6687). A workshop teacher or a choir
+     * leader leads a participatory format, which bills no act.
+     */
+    private fun formatDjs(line: String): List<ScrapedArtist> =
+        line
+            .split(';')
+            .mapNotNull { DJ_SET_PREFIX.find(it.trim())?.let { match -> it.trim().substring(match.range.last + 1) } }
+            .flatMap(::parseLineup)
+            .distinctBy { it.name.lowercase() }
 
     /** Comma-separated acts; a `b2b` pair bills both, `(live)` or `*live` bills the act `LIVE`, and a `(… Set)` note comes off. */
     private fun parseLineup(text: String): List<ScrapedArtist> =
@@ -135,6 +148,7 @@ class BeateUweOverviewPageScraper {
         const val TEXT_WIDGET = "div.elementor-widget-text-editor"
         val DATE = Regex("""(\d{1,2})\.(\d{1,2})\.(\d{2}|\d{4})\b""")
         val LINEUP_PREFIX = Regex("""^w/\s*""", RegexOption.IGNORE_CASE)
+        val DJ_SET_PREFIX = Regex("""^DJ[\s-]*Sets?\s+w/\s*""", RegexOption.IGNORE_CASE)
         val OUTSIDE_PARENTHESES_COMMA = Regex(""",(?![^()]*\))""")
         val SET_NOTE = Regex("""\s*\([^()]*\bset\)\s*$""", RegexOption.IGNORE_CASE)
         val LIVE_MARK = Regex("""\(\s*live\s*\)|\*\s*live\b""", RegexOption.IGNORE_CASE)
