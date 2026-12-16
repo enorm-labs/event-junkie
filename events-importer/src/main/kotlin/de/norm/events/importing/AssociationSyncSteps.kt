@@ -33,9 +33,6 @@ internal suspend fun <T> fetchExistingAssociationsByEventId(
     return fetchByEventIds(savedEventIds).groupBy(getEventId)
 }
 
-/**
- * The per-event association context: event ID, existing associations, indexed by foreign key.
- */
 internal fun <T> eventAssociationContext(
     saved: EventEntity,
     existingByEventId: Map<Long, List<T>>,
@@ -72,8 +69,6 @@ internal suspend fun <T> storedSlugs(
  * aborted". `ON CONFLICT DO NOTHING` never raises; a lost race is a `0`-row no-op and
  * [findBySlug] returns the winner's row.
  *
- * @param name the human-readable name to slugify and resolve.
- * @param cache mutable slug to entity map shared across the batch.
  * @param insertIfAbsent conflict-tolerant insert; returns rows inserted.
  * @param findBySlug fetches the entity by slug, always present after [insertIfAbsent].
  * @param slug the row's slug; an artist passes [de.norm.events.artist.artistSlugFor], which can differ from the name's.

@@ -180,9 +180,7 @@ class EventSourceService(
     }
 
     /**
-     * Resets all failed and misconfigured sources to IDLE in one bulk UPDATE.
-     *
-     * @return the number of sources reset.
+     * Resets all failed and misconfigured sources to IDLE in one bulk UPDATE, and returns how many.
      */
     suspend fun retryAll(): Int {
         val count = eventSourceRepository.resetAllFailedToIdle()

@@ -28,21 +28,11 @@ fun List<Element>.selectWithSelf(cssQuery: String): List<Element> = flatMap { it
 /** This element and every element below it, in document order: legacy `select("*")`, without a query (#4871). */
 fun Element.selfAndDescendants(): List<Element> = buildList { traverse { node, _ -> if (node is Element) add(node) } }
 
-/**
- * Extracts trimmed text content from the first child element matching [cssQuery].
- *
- * Returns `null` if no element matches or the text is blank.
- */
 fun Element.textAt(cssQuery: String): String? =
     selectFirst(cssQuery)
         ?.text()
         ?.blankToNull()
 
-/**
- * Extracts an attribute value from the first child element matching [cssQuery].
- *
- * Returns `null` if no element matches or the attribute value is blank.
- */
 fun Element.attrAt(
     cssQuery: String,
     attributeKey: String
@@ -71,13 +61,6 @@ fun Element.lazyImgSrcAt(cssQuery: String): String? =
     attrAt(cssQuery, "data-src")
         ?.takeIf { it.startsWith("http") }
 
-/**
- * Extracts an absolute URL from the `href` attribute of the first
- * anchor element matching [cssQuery].
- *
- * Returns `null` if no element matches, the `href` is blank, or the URL
- * is not absolute (does not start with `http`).
- */
 fun Element.hrefAt(cssQuery: String): String? =
     attrAt(cssQuery, "href")
         ?.takeIf { it.startsWith("http") }
