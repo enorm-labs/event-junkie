@@ -252,6 +252,7 @@ private val LISTS_WHOLE_PROGRAMME: Set<EventSource> =
         EventSource.SPEICHES,
         EventSource.SPINDLER_KLATT,
         EventSource.STADTHALLE_AM_STEINTOR,
+        EventSource.STADTHALLE_FALKENSEE,
         EventSource.STUDIO_IIII,
         EventSource.S_ARENA_BERNAU,
         EventSource.TAUSEND,

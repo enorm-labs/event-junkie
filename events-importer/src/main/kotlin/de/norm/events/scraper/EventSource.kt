@@ -534,6 +534,9 @@ enum class EventSource {
     /** Stadthalle am Steintor – Bernau's town hall for concerts, tribute and variety shows, comedy and Ü50 parties, run by BigFeeling. */
     STADTHALLE_AM_STEINTOR,
 
+    /** Stadthalle Falkensee – the town's hall in Seegefeld, for touring concerts, tribute shows, family musicals, comedy and party nights. */
+    STADTHALLE_FALKENSEE,
+
     /** Studio IIII – an art and social club on Potsdamer Straße with a residency for moving-image artists, installations and DJ nights. */
     STUDIO_IIII,
 

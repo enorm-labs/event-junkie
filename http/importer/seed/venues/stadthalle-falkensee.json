@@ -1,0 +1,28 @@
+{
+    "venue": {
+        "name": "Stadthalle Falkensee",
+        "address": "Scharenbergstraße 15",
+        "city": "Falkensee",
+        "postalCode": "14612",
+        "district": "falkensee",
+        "latitude": 52.5624262,
+        "longitude": 13.0911948,
+        "websiteUrl": "https://stadthalle-falkensee.de/",
+        "description": "The town's twin hall near Falkensee station, a sports hall and an event hall built apart under one roof, with an 18-metre stage. The town of Falkensee runs it and rents it to touring promoters, for concerts, tribute shows, family musicals, comedy and party nights.",
+        "descriptionLanguage": "en",
+        "descriptionAlt": "Die Zwillingshalle der Stadt nahe dem Bahnhof Falkensee, eine Sporthalle und eine Veranstaltungshalle, baulich getrennt unter einem Dach, mit einer 18 Meter breiten Bühne. Die Stadt Falkensee betreibt sie und vermietet sie an Tourneeveranstalter, für Konzerte, Tribute-Shows, Familienmusicals, Comedy und Partys.",
+        "descriptionAltLanguage": "de",
+        "venueTypes": ["live-venue"],
+        "reviewedAt": "2026-12-16T21:00:00Z"
+    },
+    "sources": [
+        {
+            "name": "Stadthalle Falkensee",
+            "url": "https://stadthalle-falkensee.de/veranstaltungen/",
+            "sourceType": "STADTHALLE_FALKENSEE",
+            "enabled": true,
+            "importIntervalMinutes": 1440,
+            "maxRetries": 3
+        }
+    ]
+}
