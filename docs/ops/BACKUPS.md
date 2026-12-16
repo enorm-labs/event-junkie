@@ -100,7 +100,7 @@ event-junkie-offsite/          Scaleway, fr-par, project event-junkie-offsite, O
 └── tfstate/                   ← event-junkie-tfstate, the whole bucket
 ```
 
-**`offsite.sh` installs it on the production PostgreSQL node** (`offsite_copy = true`). It pins rclone like wal-g, writes `/etc/offsite/rclone.conf` and
+**`offsite.sh` installs it on the production PostgreSQL node** (`offsite_copy = true`). It pins rclone like wal-g, and `node-pin-reminder.yml` watches that pin like wal-g's (#6721). It writes `/etc/offsite/rclone.conf` and
 two timers: `offsite-copy` at 04:00, after the base backup, and `offsite-check` hourly. `/usr/local/bin/offsite copy | check` is the dispatcher.
 
 **Encrypted on the node, with `rclone crypt`.** The password lives in `/etc/offsite/credentials.env` and in the operator's password manager. **Without it

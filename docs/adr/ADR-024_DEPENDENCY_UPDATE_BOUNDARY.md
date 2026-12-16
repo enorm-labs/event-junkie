@@ -74,7 +74,7 @@ already moved to **2.9.5**. The CLI that validated the manifests ran ahead of th
   the reasoning.
 - **Renovate owns the rest**, because it brings purpose-built managers rather than regex over YAML. The `flux` manager reads `HelmRelease` versions and
   `gotk-components.yaml`. The `kubernetes` manager reads images in plain manifests.
-- **A reminder owns the two node pins**, `k3s_version` and `walg_version`. Neither belongs to an ecosystem, and neither may be proposed by a bot. The section
+- **A reminder owns the three node pins**, `k3s_version`, `walg_version` and `rclone_version` (#6721). None belongs to an ecosystem, and no bot may propose one. The section
   _Why the node pins get a reminder_ below has the reasoning.
 
 **The decisive argument is cost shape.** A nightly agent run pays for every night it finds nothing. An event-driven bot does not: a cert-manager release opens a
@@ -119,7 +119,7 @@ Empty output means the bump is complete. Any output is what the string edit coul
   manager absent from it cannot act, whatever it finds.
 - **`milestone-dependabot.yml` matches bots by login**, so it had to learn `renovate[bot]`. Any future bot is invisible to it until added — and invisibly, since
   the skip is logged as normal operation.
-- **The two node pins are watched, and still nothing proposes them.** `k3s_version` and `walg_version` in `infra/modules/environment/variables.tf` are read
+- **The three node pins are watched, and still nothing proposes them.** `k3s_version`, `walg_version` and `rclone_version` in `infra/modules/environment/variables.tf` are read
   weekly by `scripts/upstream-node-pins.sh`, and `node-pin-reminder.yml` turns a gap into an assigned issue. Detection and proposal come apart here on purpose.
   See below.
 - **Renovate proposes the imgproxy bump, and a person still decides it** (#6582). The sidecar pins `tag@sha256:…`, so a local Renovate lookup lists seven

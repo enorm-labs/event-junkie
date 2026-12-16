@@ -46,7 +46,7 @@ jobs:
 
     env:
       # No Renovate datasource lists JetBrains' HTTP Client releases, so `/update-dependencies` bumps this
-      # pin and its checksum from Homebrew's `ijhttp` cask (its "Toolchains" section).
+      # pin and its checksum from Homebrew's `ijhttp` cask (its "Pins no bot reads" section).
       IJHTTP_VERSION: 263.7307.353
       IJHTTP_SHA256: 7194c0409cd1b748eaabaaa46f11dcef0f366d03fb9175fe8556a86a91fd22a4
 
