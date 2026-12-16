@@ -34,6 +34,7 @@ on:
       - 'deploy/clusters/base/collector.yaml'
       - 'scripts/admin-vocabulary-parity.sh'
       - 'events-core/src/main/kotlin/de/norm/events/event/EventFeature.kt'
+      - 'events-core/src/main/kotlin/de/norm/events/event/SpokenLanguage.kt'
       - 'events-admin/src/api/events.ts'
       - 'scripts/ste-lint.sh'
       - 'scripts/ste_lint.py'
@@ -74,6 +75,7 @@ on:
       - 'deploy/clusters/base/collector.yaml'
       - 'scripts/admin-vocabulary-parity.sh'
       - 'events-core/src/main/kotlin/de/norm/events/event/EventFeature.kt'
+      - 'events-core/src/main/kotlin/de/norm/events/event/SpokenLanguage.kt'
       - 'events-admin/src/api/events.ts'
       - 'scripts/ste-lint.sh'
       - 'scripts/ste_lint.py'
@@ -127,7 +129,7 @@ jobs:
       - name: Check the product overview against the code
         run: scripts/features-parity.sh
 
-      - name: Check the admin app's feature list against events-core
+      - name: Check the admin app's feature and language lists against events-core
         run: scripts/admin-vocabulary-parity.sh
 
       - name: Check the scripts index

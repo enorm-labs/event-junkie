@@ -1949,6 +1949,13 @@ export interface components {
              * @example 2026-12-31
              */
             endDate?: string | null;
+            /**
+             * @description The languages spoken on stage or on screen, as ISO 639-1 codes: de, en, fr, es, it, tr, ru or pl. On an update, leaving the field out keeps the current languages, and an empty list clears them. An unknown code is a 400
+             * @example [
+             *       "ru"
+             *     ]
+             */
+            spokenLanguages?: string[] | null;
         };
         /** @description An artist's participation in an event */
         EventArtistResponse: {
@@ -2172,6 +2179,13 @@ export interface components {
              * @example 2027-03-12
              */
             relocatedOn?: string | null;
+            /**
+             * @description The languages spoken on stage or on screen, as ISO 639-1 codes; empty when none is known
+             * @example [
+             *       "ru"
+             *     ]
+             */
+            spokenLanguages: string[];
         };
         /** @description The set times of an event's lineup. An act on the lineup that the list leaves out loses its set times */
         TimetableRequest: {
@@ -3158,6 +3172,8 @@ export interface components {
             relocatedTo?: string | null;
             /** Format: date */
             relocatedOn?: string | null;
+            /** @description Sent, it replaces the spoken languages; an empty list clears them */
+            spokenLanguages?: string[] | null;
         };
         /** @description Partial update for an event source's configuration */
         EventSourceUpdateRequest: {

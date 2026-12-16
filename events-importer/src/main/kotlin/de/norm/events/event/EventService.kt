@@ -208,10 +208,7 @@ class EventService(
             request
                 .toEventEntity(slug)
                 .keepingDerivedFrom(existing)
-                // A body without `featuredUntil` keeps the pick; an explicit null clears it (#1262).
-                .let { if (request.featuredUntil == null) it.copy(featuredUntil = existing.featuredUntil) else it }
-                // The festival link follows the same rule (#3273).
-                .let { if (request.festivalId == null) it.copy(festivalId = existing.festivalId) else it }
+                .withUnsentKeptFrom(request, existing)
                 .withRelocationFrom(request, storedStatus = existing.status)
                 .withEndFrom(request)
         updated.requireEndTimeNotBeforeStart()

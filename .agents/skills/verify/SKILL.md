@@ -46,7 +46,7 @@ scripts/scope-parity.sh               # the feat scope list, nine copies, labell
 scripts/secrets-parity.sh             # the secret count SECRETS.md states ↔ the rows its table lists; the summary ↔ exposure table names
 scripts/sources-parity.sh             # the status counts in EVENT_DATA_SOURCES.md ↔ the rows of the tables they link to
 scripts/features-parity.sh            # PRODUCT_OVERVIEW.md § Surfaces ↔ routes, API paths, public files, e2e specs
-scripts/admin-vocabulary-parity.sh    # events-admin's EVENT_FEATURES ↔ the events-core enum; the compiler holds the other lists
+scripts/admin-vocabulary-parity.sh    # events-admin's EVENT_FEATURES and SPOKEN_LANGUAGES ↔ the events-core enums; the compiler holds the rest
 scripts/index-parity.sh               # scripts/README.md ↔ scripts/, every referenced script exists and answers --help
 scripts/migration-versions.sh         # no two Flyway migrations share a version (#2183); release.yml runs it before it builds
 scripts/dev-seed-parity.sh check      # dev-seed.http ↔ the venue files under http/importer/seed/venues/ it is generated from (#2824)

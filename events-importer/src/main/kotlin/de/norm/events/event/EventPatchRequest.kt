@@ -60,12 +60,14 @@ data class EventPatchRequest(
     @Schema(type = "string", nullable = true)
     val relocatedTo: Optional<String>? = null,
     @Schema(type = "string", format = "date", nullable = true)
-    val relocatedOn: Optional<LocalDate>? = null
+    val relocatedOn: Optional<LocalDate>? = null,
+    @Schema(description = "Sent, it replaces the spoken languages; an empty list clears them")
+    val spokenLanguages: List<String>? = null
 ) {
     /**
      * The full PUT body this patch makes of [stored]. The stored lineup goes back without its `b2b` slots,
-     * which keeps them, so an untouched lineup pins nothing. The pick, the festival and the move
-     * pass through as sent, because [EventRequest] already reads a missing one as "keep".
+     * which keeps them, so an untouched lineup pins nothing. The pick, the festival, the move and the
+     * spoken languages pass through as sent, because [EventRequest] already reads a missing one as "keep".
      */
     fun mergedOnto(stored: EventResponse): EventRequest =
         EventRequest(
@@ -95,7 +97,8 @@ data class EventPatchRequest(
             featuredUntil = featuredUntil,
             festivalId = festivalId,
             relocatedTo = relocatedTo,
-            relocatedOn = relocatedOn
+            relocatedOn = relocatedOn,
+            spokenLanguages = spokenLanguages
         )
 }
 

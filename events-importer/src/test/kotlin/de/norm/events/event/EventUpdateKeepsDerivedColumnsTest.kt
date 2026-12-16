@@ -211,7 +211,9 @@ class EventUpdateKeepsDerivedColumnsTest {
                 // The operator's pick (#1262). A PUT that leaves the field out keeps it (EventService.update).
                 "featuredUntil",
                 // The operator's festival link (#3273), kept the same way.
-                "festivalId"
+                "festivalId",
+                // Read from the listing, or set by hand (#6707); kept the same way.
+                "spokenLanguages"
             )
 
         /** Taken from the stored row by [keepingDerivedFrom]. */
@@ -229,7 +231,6 @@ class EventUpdateKeepsDerivedColumnsTest {
                 "lineupSourceUrl",
                 "descriptionWithheld",
                 "imageWithheld",
-                "spokenLanguages",
                 "subtitleLanguage",
                 "descriptionAlt",
                 "descriptionAltLanguage",

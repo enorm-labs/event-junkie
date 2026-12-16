@@ -9,6 +9,7 @@ import jakarta.validation.constraints.NotNull
 import jakarta.validation.constraints.Pattern
 import jakarta.validation.constraints.Positive
 import jakarta.validation.constraints.Size
+import org.springframework.web.server.ServerWebInputException
 import java.math.BigDecimal
 import java.time.Instant
 import java.time.LocalDate
@@ -175,8 +176,47 @@ data class EventRequest(
         nullable = true,
         example = "2026-12-31"
     )
-    val endDate: Optional<LocalDate>? = null
+    val endDate: Optional<LocalDate>? = null,
+    /**
+     * What is said on stage or on screen (#6707), as [SpokenLanguage] codes. Left out, an update keeps the stored languages,
+     * which the importer reads from the listing; an empty list clears them. An unknown code is a 400.
+     */
+    @Schema(
+        description =
+            "The languages spoken on stage or on screen, as ISO 639-1 codes: de, en, fr, es, it, tr, ru or pl. On an update, " +
+                "leaving the field out keeps the current languages, and an empty list clears them. An unknown code is a 400",
+        example = "[\"ru\"]"
+    )
+    val spokenLanguages: List<String>? = null
 )
+
+/**
+ * The [EventRequest.spokenLanguages] in [SpokenLanguage] order, as the importer stores them, so an unchanged set pins nothing.
+ * None is null, because `event_spoken_languages_valid` refuses an empty array. An unknown code is a 400.
+ */
+internal fun EventRequest.spokenLanguageCodes(): List<String>? {
+    val sent = spokenLanguages ?: return null
+    val known = SpokenLanguage.entries.map { it.code }
+    val unknown = sent.filterNot { it in known }
+    if (unknown.isNotEmpty()) {
+        throw ServerWebInputException("spokenLanguages: unknown code ${unknown.joinToString()}; known: ${known.joinToString()}")
+    }
+    return known.filter { it in sent }.ifEmpty { null }
+}
+
+/**
+ * This update with the stored value of each optional field [request] leaves out: the pick (#1262), the festival link (#3273)
+ * and the spoken languages (#6707). An explicit null clears the first two, an empty list the languages.
+ */
+internal fun EventEntity.withUnsentKeptFrom(
+    request: EventRequest,
+    existing: EventEntity
+): EventEntity =
+    copy(
+        featuredUntil = if (request.featuredUntil == null) existing.featuredUntil else featuredUntil,
+        festivalId = if (request.festivalId == null) existing.festivalId else festivalId,
+        spokenLanguages = if (request.spokenLanguages == null) existing.spokenLanguages else spokenLanguages
+    )
 
 /**
  * Describes an artist's participation in an event for create/update requests.

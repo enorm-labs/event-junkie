@@ -180,6 +180,38 @@ class PinnedFieldImportIntegrationTest : BaseControllerTest() {
             webTestClient.getAdminEvent(id).genreTags shouldBe listOf("Punk")
         }
 
+    // #6707 — a concert names no language, so only the pin keeps the hand-set one.
+    @Test
+    fun `hand-set spoken languages pin, a PUT that leaves them out keeps them, the import keeps them, and an unknown code is refused`(): Unit =
+        runBlocking {
+            import(published())
+            val id = storedId()
+            val before = webTestClient.getAdminEvent(id)
+            before.spokenLanguages shouldBe emptyList()
+
+            val edited = webTestClient.putAdminEvent(id, before.toFullRequest().copy(spokenLanguages = listOf("ru")))
+            edited.spokenLanguages shouldBe listOf("ru")
+            edited.pinnedFields shouldBe listOf("spokenLanguages")
+            eventRepository.findById(id)!!.spokenLanguages shouldBe listOf("ru")
+
+            webTestClient.putAdminEvent(id, edited.toFullRequest().copy(spokenLanguages = null)).spokenLanguages shouldBe listOf("ru")
+
+            import(published(priceNote = "Box office only")).pinsKept shouldBe 1
+            webTestClient.getAdminEvent(id).also {
+                it.priceNote shouldBe "Box office only"
+                it.spokenLanguages shouldBe listOf("ru")
+            }
+
+            webTestClient
+                .put()
+                .uri("/api/admin/events/$id")
+                .bodyValue(edited.toFullRequest().copy(spokenLanguages = listOf("ru", "xx")))
+                .exchange()
+                .expectStatus()
+                .isBadRequest
+            webTestClient.getAdminEvent(id).spokenLanguages shouldBe listOf("ru")
+        }
+
     @Test
     fun `an operator's pick pins nothing, and the next import keeps it, since no source knows of it`(): Unit =
         runBlocking {

@@ -59,6 +59,7 @@ const stored: AdminEvent = {
   festivalId: null,
   relocatedTo: null,
   relocatedOn: null,
+  spokenLanguages: ['en'],
 }
 
 function suggestion(overrides: Partial<Suggestion> = {}): Suggestion {

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { type AdminEvent, EVENT_STATUSES, EVENT_TYPES } from '@/api/events'
+import { type AdminEvent, EVENT_STATUSES, EVENT_TYPES, SPOKEN_LANGUAGES } from '@/api/events'
 import ClassificationCheck from '@/components/ClassificationCheck.vue'
 import FeaturesFieldset from '@/components/FeaturesFieldset.vue'
 import FestivalPicker from '@/components/FestivalPicker.vue'
@@ -30,6 +30,7 @@ const {
   relocatedOn,
   moved,
   genre,
+  spokenLanguages,
   subtitle,
   description,
   lineup,
@@ -56,6 +57,8 @@ const {
   () => props.eventId,
   (saved) => emit('saved', saved),
 )
+
+const languageNames = new Intl.DisplayNames(['en'], { type: 'language' })
 </script>
 
 <template>
@@ -152,6 +155,29 @@ const {
               Tags now: {{ event.genreTags.length ? event.genreTags.join(', ') : 'none' }}
             </span>
           </label>
+
+          <fieldset class="flex flex-col gap-2" aria-describedby="edit-spoken-languages-hint">
+            <legend class="mb-2 text-sm font-medium">Spoken languages</legend>
+            <ul class="grid grid-cols-2 gap-1.5">
+              <li v-for="code in SPOKEN_LANGUAGES" :key="code">
+                <label :for="`edit-spoken-${code}`" class="flex items-center gap-2 text-sm">
+                  <input
+                    :id="`edit-spoken-${code}`"
+                    v-model="spokenLanguages"
+                    :value="code"
+                    class="size-4"
+                    name="spokenLanguages"
+                    type="checkbox"
+                  />
+                  {{ languageNames.of(code) ?? code }}
+                </label>
+              </li>
+            </ul>
+            <span id="edit-spoken-languages-hint" class="text-xs text-muted-foreground">
+              What is said on stage or on screen. A changed set is pinned: no import changes it
+              until you unpin it.
+            </span>
+          </fieldset>
 
           <FestivalPicker
             v-model="festivalId"

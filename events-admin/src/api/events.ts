@@ -1,6 +1,6 @@
 /**
  * The admin event endpoints, typed from the generated schema. `scripts/admin-vocabulary-parity.sh`
- * holds `EVENT_FEATURES` against events-core: the features endpoint carries a slug as a plain string.
+ * holds `EVENT_FEATURES` and `SPOKEN_LANGUAGES` against events-core: the API carries each as a plain string.
  *
  * `PUT /api/admin/events/{id}` replaces the whole event and pins every field whose value changes
  * (ADR-042). So an edit sends back every stored value as it was read, and only the edited field
@@ -34,6 +34,12 @@ export const EVENT_STATUSES = everyMember<EventStatus>()([
   'POSTPONED',
 ])
 
+/**
+ * Every `SpokenLanguage` code, in the order of `events-core`, which is the order the importer stores. A new
+ * code needs a migration there first.
+ */
+export const SPOKEN_LANGUAGES: readonly string[] = ['de', 'en', 'fr', 'es', 'it', 'tr', 'ru', 'pl']
+
 /** The statuses whose event may name where the show went (ADR-030). */
 export const MOVED_STATUSES: readonly string[] = ['RELOCATED', 'POSTPONED']
 
@@ -66,7 +72,8 @@ export type AdminEvent = Answer<'EventResponse'>
 
 /**
  * `EventRequest`: the body of a POST or a PUT. Left out, `festivalId`, `featuredUntil`,
- * `relocatedTo`, `relocatedOn` and `endDate` keep the stored value; null clears it.
+ * `relocatedTo`, `relocatedOn` and `endDate` keep the stored value; null clears it. Left out,
+ * `spokenLanguages` keeps the stored languages too; an empty list clears them.
  */
 export type EventRequest = Schema<'EventRequest'>
 
@@ -93,6 +100,8 @@ export interface EventEdit {
   festivalId?: number | null
   /** The pick's end as an ISO instant, or null for no pick. Left out, the body omits it and the pick stays. */
   featuredUntil?: string | null
+  /** The spoken languages to set; empty clears them. Left out, the body omits them and the stored ones stay. */
+  spokenLanguages?: string[]
 }
 
 /**
@@ -141,6 +150,7 @@ export function toEventRequest(event: AdminEvent, edit: EventEdit): EventRequest
     promoterIds: edit.promoterIds ?? event.promoterIds,
     ...(edit.festivalId === undefined ? {} : { festivalId: edit.festivalId }),
     ...(edit.featuredUntil === undefined ? {} : { featuredUntil: edit.featuredUntil }),
+    ...(edit.spokenLanguages === undefined ? {} : { spokenLanguages: edit.spokenLanguages }),
     ...relocationEdit(edit.status ?? event.status, edit),
   }
 }
