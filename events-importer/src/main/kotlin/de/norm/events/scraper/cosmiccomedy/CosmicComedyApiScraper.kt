@@ -8,6 +8,7 @@ import de.norm.events.scraper.TecPage
 import de.norm.events.scraper.blankToNull
 import de.norm.events.scraper.cleanEventTitle
 import de.norm.events.scraper.isNonArtistName
+import de.norm.events.scraper.parseClock
 import de.norm.events.scraper.parseTecPage
 import de.norm.events.scraper.stringOrNull
 import de.norm.events.scraper.tecDateTime
@@ -21,15 +22,14 @@ import io.github.oshai.kotlinlogging.KotlinLogging
 import org.jsoup.Jsoup
 import tools.jackson.databind.JsonNode
 import java.net.URI
+import java.time.LocalTime
 
 /**
  * Pure JSON parser for Cosmic Comedy Berlin's **The Events Calendar** REST API
  * (`/wp-json/tribe/events/v1/events`).
  *
- * The plugin's API rather than the `Event` JSON-LD the listing also embeds: the JSON-LD covers
- * only the page's current view (22 events at capture) where the API returns the whole upcoming
- * programme (57), with the categories, organizers and full descriptions the JSON-LD omits. The
- * JSON source ADR-007 prefers over any HTML.
+ * The API rather than the listing's `Event` JSON-LD, which covers only the current view (22 events at capture, the
+ * API 57) and omits the categories, organizers and full descriptions.
  *
  * - **Everything here is comedy**, so every event is a [EventType.SHOW]. The `categories` name
  * a format or a language (`Showcase`, `Open Mic`, `Comedy Special`, `English Language`), never
@@ -43,6 +43,8 @@ import java.net.URI
  * the text instead (`Tickets for …`, `ENTRADAS`), and that link is the fallback after the widget.
  * - **A house night bills its comedians in the description**, one per line under a
  * `★★★★★ THE ACTS ★★★★★` heading, each with a country code: `Ayla Merino (MEX)`.
+ * - **The API's `start_date` is the doors time** (#6685): a house night prints `Doors: 19:00 Pizza: 20:15 Show: 21:00`,
+ * and [showTimes] reads the show as the start.
  * - **The description keeps its bold and italic** (#5983): the club bolds the neighbourhood, the format and the door
  * time in its prose. The act list and the ticket link are read from the raw HTML, so no reader sees the markers.
  *
@@ -66,6 +68,8 @@ class CosmicComedyApiScraper {
             return null
         }
         val categories = event.tecTermNames("categories")
+        val lines = descriptionLines(event)
+        val (doors, show) = showTimes(lines, start.toLocalTime())
 
         return ScrapedEvent(
             title = title,
@@ -73,13 +77,14 @@ class CosmicComedyApiScraper {
             // The club programmes nothing but comedy.
             eventType = EventType.COMEDY.name,
             eventDate = start.toLocalDate(),
-            startTime = start.toLocalTime(),
+            startTime = show,
+            doorsTime = doors,
             imageUrl = event.tecImageUrl(),
             sourceUrl = event.path("url").asString(""),
             sourceId = event.tecSourceId(EventSource.COSMIC_COMEDY, slug),
             ticketUrl = ticketUrl(event),
             soldOut = cleanedTitle.soldOut,
-            artists = headlinerOf(title, categories).ifEmpty { billedActs(event) },
+            artists = headlinerOf(title, categories).ifEmpty { billedActs(lines) },
             promoters = event.tecOrganizerNames()
         )
     }
@@ -113,20 +118,49 @@ class CosmicComedyApiScraper {
     }
 
     /**
-     * The comedians a house night lists under its [ACTS_HEADING], up to the next `★` heading, each
-     * without its country code. The markup is `<p>` or `<div>` with `<br>`, and the heading's own
-     * element can carry the next heading, so the description is read as lines first. `To be
-     * announced` yields nothing. The host line above the heading is not read: one MC hosts every night.
+     * The description's text, one trimmed line per `<br>`, `<p>` or `<div>`: the act list and the timetable are
+     * read line by line, and the heading's own element can carry the next heading.
      */
-    private fun billedActs(event: JsonNode): List<ScrapedArtist> {
+    private fun descriptionLines(event: JsonNode): List<String> {
         val html = event.stringOrNull("description") ?: return emptyList()
-        val lines =
-            Jsoup
-                .parseBodyFragment(html.replace(LINE_BREAKS, "\n"))
-                .body()
-                .wholeText()
-                .lines()
-                .map { it.trim() }
+        return Jsoup
+            .parseBodyFragment(html.replace(LINE_BREAKS, "\n"))
+            .body()
+            .wholeText()
+            .lines()
+            .map { it.trim() }
+    }
+
+    /**
+     * (doors, start) from a house night's timetable (#6685): the `Show:` clock is the start, and the `Doors:` clock
+     * the doors, else [apiStart]. One past night's `start_date` read 08:00 under a `Doors: 19:00` line, so the
+     * printed line wins. Without a `Show:` line, (null, [apiStart]), as a visiting act's night prints none.
+     */
+    private fun showTimes(
+        lines: List<String>,
+        apiStart: LocalTime
+    ): Pair<LocalTime?, LocalTime> {
+        val show = lines.firstNotNullOfOrNull { clockAfter(SHOW_LINE, it) } ?: return null to apiStart
+        val doors = lines.firstNotNullOfOrNull { clockAfter(DOORS_LINE, it) } ?: apiStart
+        return doors to show
+    }
+
+    private fun clockAfter(
+        label: Regex,
+        line: String
+    ): LocalTime? =
+        label
+            .find(line)
+            ?.groupValues
+            ?.get(1)
+            ?.let { parseClock(it) }
+
+    /**
+     * The comedians a house night lists under its [ACTS_HEADING], up to the next `★` heading, each
+     * without its country code. `To be announced` yields nothing. The host line above the heading
+     * is not read: one MC hosts every night.
+     */
+    private fun billedActs(lines: List<String>): List<ScrapedArtist> {
         val heading = lines.indexOfFirst { ACTS_HEADING.containsMatchIn(it) }
         if (heading < 0) return emptyList()
         return lines
@@ -207,6 +241,12 @@ private val LINE_BREAKS = Regex("""<br[^>]*>|</?(?:p|div)\b[^>]*>""", RegexOptio
 
 /** The country code after a comedian's name, `(MEX)`, or `(???)` where the club does not know it. */
 private val COUNTRY_CODE = Regex("""\s*\((?:[A-Z]{2,3}|\?+)\)\s*$""")
+
+/** The timetable's show line, `Show: 21:00`, whose clock is the start. */
+private val SHOW_LINE = Regex("""(?<!\p{L})Show:\s*(\d{1,2}:\d{2})""", RegexOption.IGNORE_CASE)
+
+/** The timetable's doors line, `Doors: 19:00`. */
+private val DOORS_LINE = Regex("""(?<!\p{L})Doors:\s*(\d{1,2}:\d{2})""", RegexOption.IGNORE_CASE)
 
 /** The club's placeholder for a night whose acts are not yet booked. */
 private val UNANNOUNCED = Regex("""to be announced\.?""", RegexOption.IGNORE_CASE)

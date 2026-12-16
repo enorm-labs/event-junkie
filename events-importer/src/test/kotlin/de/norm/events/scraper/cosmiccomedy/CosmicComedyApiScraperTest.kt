@@ -85,11 +85,51 @@ class CosmicComedyApiScraperTest {
         friday.title shouldBe "Comedy, Pizza and Shots – SHOWCASE FRIDAY"
         friday.eventType shouldBe EventType.COMEDY.name
         friday.eventDate shouldBe LocalDate.of(2026, 8, 7)
-        friday.startTime shouldBe LocalTime.of(19, 0)
+        friday.startTime shouldBe LocalTime.of(21, 0)
+        friday.doorsTime shouldBe LocalTime.of(19, 0)
         friday.sourceUrl shouldBe "https://comedyclubberlin.com/event/comedy-pizza-and-shots-showcase-friday-17/"
         friday.imageUrl!! shouldStartWith "https://comedyclubberlin.com/wp-content/uploads/"
         // This night names no organizer; the club sets one on roughly half its listings.
         friday.promoters.shouldBeEmpty()
+    }
+
+    @Test
+    fun `stores the Show line as the start and the API's start_date as the doors (#6685)`() {
+        // "Doors: 19:00 Pizza: 20:15 Show: 21:00" under a start_date of 19:00, on every house night of both pages.
+        val houseNights = events.filter { it.title.startsWith("Comedy, Pizza and Shots") }
+        houseNights.size shouldBeGreaterThan 40
+        houseNights.all { it.startTime == LocalTime.of(21, 0) } shouldBe true
+        houseNights.all { it.doorsTime == LocalTime.of(19, 0) } shouldBe true
+        // The NYE special prints the same timetable in <div>s, not <p>s.
+        event("cosmic_comedy:new-years-eve-special").startTime shouldBe LocalTime.of(21, 0)
+    }
+
+    @Test
+    fun `takes the printed Doors line over a start_date that disagrees with it`() {
+        // This night's start_date reads 08:00, its description "Doors: 19:00".
+        val saturday = event("cosmic_comedy:comedy-pizza-and-shots-showcase-saturday-35")
+        saturday.doorsTime shouldBe LocalTime.of(19, 0)
+        saturday.startTime shouldBe LocalTime.of(21, 0)
+    }
+
+    @Test
+    fun `keeps start_date as the start and no doors where the description has no Show line`() {
+        val turbopaolo = event("cosmic_comedy:turbopaolo-il-poliziotto-del-formaggio-2026")
+        turbopaolo.startTime shouldBe LocalTime.of(20, 0)
+        turbopaolo.doorsTime.shouldBeNull()
+    }
+
+    @Test
+    fun `falls back to start_date as the doors where a Show line has no Doors line`() {
+        val event =
+            scraper
+                .scrapePage(
+                    """{"events":[{"slug":"late-show","start_date":"2027-01-08 22:00:00","title":"LATE SHOW",""" +
+                        """"description":"<p>Pizza: 22:15<br />Show: 23:00</p>"}]}"""
+                ).events
+                .single()
+        event.doorsTime shouldBe LocalTime.of(22, 0)
+        event.startTime shouldBe LocalTime.of(23, 0)
     }
 
     @Test
