@@ -143,9 +143,9 @@ Kotlin files and `compose.yaml`. The workflow file is out of this sweep's reach 
 
 ## Step 7: README badges and the Kotlin link
 
-The badge row in [`README.md`](../../../README.md) hardcodes versions and nothing fails when they rot. `Kotlin` and `Spring Boot` to the exact version from
-`settings.gradle.kts`; `Java` and `Vue.js` major only. Edit the version segment of the shields.io URL alone (`%20` is the space in `Spring%20Boot`). Check
-every badge — a Boot bump can drag Kotlin along. A Kotlin minor also moves the `whatsnew<major><minor>.html` row in `docs/LINKS.md` § 10, then
+The badge row in [`README.md`](../../../README.md) carries no exact version, so a minor or a patch leaves it alone. `Kotlin` shows no version at all;
+`Spring Boot`, `Java` and `Vue.js` show the major only. Edit a badge only when that major moves, and then the version segment of the shields.io URL alone
+(`%20` is the space in `Spring%20Boot`). Nothing fails when a badge is wrong, so check all four on every run. A Kotlin minor also moves the `whatsnew<major><minor>.html` row in `docs/LINKS.md` § 10, then
 `scripts/dashboard-parity.sh` regenerates the page. The `--gradle-version <x>` example in `docs/DEVELOPMENT.md` should match `distributionUrl`; this prompt does
 not bump the wrapper.
 
