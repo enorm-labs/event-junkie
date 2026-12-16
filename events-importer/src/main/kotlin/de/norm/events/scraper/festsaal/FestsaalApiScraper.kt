@@ -73,7 +73,13 @@ class FestsaalApiScraper {
     fun scrape(json: String): List<ScrapedEvent> {
         val items = parseItems(json) ?: return emptyList()
         return items.parseListing(logger, "Festsaal event") { node ->
-            parseEvent(SCRAPER_JSON_SNAKE_CASE.treeToValue(node, FestsaalEventNode::class.java))
+            val event = SCRAPER_JSON_SNAKE_CASE.treeToValue(node, FestsaalEventNode::class.java)
+            if (event.isFoodFair()) {
+                logger.info { "Skipping Festsaal event '${event.title}': a food fair, out of scope" }
+                null
+            } else {
+                parseEvent(event)
+            }
         }
     }
 
@@ -441,6 +447,14 @@ private val SONGS_OF_LINE = Regex("""^\s*die\s+lieder\s+von\b""", RegexOption.IG
 
 /** The Wagtail block type of a rich-text block inside a layout. */
 private const val TEXT_ITEM = "item_text"
+
+/**
+ * A food fair has no stage programme, so it is out of scope (EVENT_SCOPE.md §3.2): the Pink Food Festival. A market stays, typed OTHER,
+ * and so does an act such as `Black Market Karma`.
+ */
+private fun FestsaalEventNode.isFoodFair(): Boolean = FOOD_FAIR.containsMatchIn("${title.orEmpty()} ${genre?.title.orEmpty()}")
+
+private val FOOD_FAIR = Regex("""(?<!\p{L})(?:food\s+(?:festival|fair|market)|street\s*food)(?!\p{L})""", RegexOption.IGNORE_CASE)
 
 /**
  * A whole text block that credits a presenter: the bare heading over the partner logos
