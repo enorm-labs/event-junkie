@@ -1,7 +1,9 @@
 package de.norm.events.scraper
 
 import de.norm.events.common.BERLIN
+import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.matchers.collections.shouldContainExactly
+import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
 import io.mockk.coEvery
 import io.mockk.mockk
@@ -138,6 +140,22 @@ class TheEventsCalendarTest {
     }
 
     @Test
+    fun `keeps a query the source URL already holds`() {
+        requestedUrl("https://venue.example/events?status=publish", null) shouldBe "https://venue.example/events?status=publish&per_page=50"
+    }
+
+    @Test
+    fun `states no conditional headers, the API window moving with today`() =
+        runTest {
+            val result =
+                twoPageImporter(twoPageClient())
+                    .importEvents("https://venue.example/events", etag = "\"old\"", lastModified = "Mon, 03 Aug 2026 09:00:00 GMT") as ImportResult.Success
+
+            result.etag.shouldBeNull()
+            result.lastModified.shouldBeNull()
+        }
+
+    @Test
     fun `reports a walk to the last page as the whole programme`() =
         runTest {
             val importer = twoPageImporter(twoPageClient())
@@ -147,6 +165,14 @@ class TheEventsCalendarTest {
             importer.listsWholeProgramme shouldBe true
             result.complete shouldBe true
             result.events.map { it.sourceId } shouldContainExactly listOf("soulcat:first", "soulcat:second")
+        }
+
+    @Test
+    fun `fails the import when the first page fails`() =
+        runTest {
+            val client: ApiClient = mockk { coEvery { fetchJson(any()) } throws HttpFetchException(503, "https://venue.example/events?per_page=50") }
+
+            shouldThrow<HttpFetchException> { twoPageImporter(client).importEvents("https://venue.example/events") }
         }
 
     @Test

@@ -1,10 +1,8 @@
 package de.norm.events.scraper.neuekammerspiele
 
 import de.norm.events.scraper.ApiClient
-import de.norm.events.scraper.HttpFetchException
 import de.norm.events.scraper.ImportResult
 import de.norm.events.scraper.fixtureText
-import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.collections.shouldNotContain
 import io.kotest.matchers.nulls.shouldBeNull
@@ -44,14 +42,6 @@ class NeueKammerspieleWebsiteImporterTest {
             result.etag.shouldBeNull()
             result.lastModified.shouldBeNull()
             coVerify(exactly = 2) { apiClient.fetchJson(any()) }
-        }
-
-    @Test
-    fun `fails the import when the first page fails`() =
-        runTest {
-            coEvery { apiClient.fetchJson(firstPageUrl) } throws HttpFetchException(503, firstPageUrl)
-
-            shouldThrow<HttpFetchException> { importer.importEvents(sourceUrl) }
         }
 
     @Test

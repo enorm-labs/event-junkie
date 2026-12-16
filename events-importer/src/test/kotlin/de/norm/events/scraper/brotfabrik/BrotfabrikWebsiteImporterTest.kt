@@ -1,11 +1,9 @@
 package de.norm.events.scraper.brotfabrik
 
 import de.norm.events.scraper.ApiClient
-import de.norm.events.scraper.HttpFetchException
 import de.norm.events.scraper.ImportResult
 import de.norm.events.scraper.fixtureText
 import de.norm.events.scraper.isForChildren
-import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
@@ -40,14 +38,6 @@ class BrotfabrikWebsiteImporterTest {
             result.etag.shouldBeNull()
             result.lastModified.shouldBeNull()
             coVerify(exactly = 1) { apiClient.fetchJson(any()) }
-        }
-
-    @Test
-    fun `fails the import when the first page fails`() =
-        runTest {
-            coEvery { apiClient.fetchJson(firstPageUrl) } throws HttpFetchException(503, firstPageUrl)
-
-            shouldThrow<HttpFetchException> { importer.importEvents(sourceUrl) }
         }
 
     @Test
