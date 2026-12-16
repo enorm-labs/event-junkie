@@ -127,8 +127,11 @@ class HeimathafenApiScraper(
         val classes = post.path("class_list").mapNotNull { it.asString(null) }
         val description = post.wpRendered("content")?.let(::contentText)
         val plainDescription = stripMarkupOrNull(description)
-        val infoEvening = plainDescription?.let(INFO_EVENING::containsMatchIn) == true
-        val eventType = if (infoEvening) EventType.OTHER.name else resolveEventType(classes, title)
+        if (plainDescription?.let(INFO_EVENING::containsMatchIn) == true) {
+            logger.info { "Skipping Heimathafen post $postId '$title': an info evening, out of scope" }
+            return emptyList()
+        }
+        val eventType = resolveEventType(classes, title)
         val genre = resolveGenre(classes)
         val subtitle = post.wpRendered("excerpt")?.let(::htmlToText)
         val (presale, boxOffice, priceNote) = parsePrices(acf.path("event_prices"))
@@ -146,12 +149,7 @@ class HeimathafenApiScraper(
                 priceBoxOffice = boxOffice,
                 priceNote = priceNote,
                 genre = genre,
-                artists =
-                    if (infoEvening) {
-                        emptyList()
-                    } else {
-                        castActs(acf.path("event_cast").asString(""), title) ?: buildArtistsForEventType(title, subtitle, eventType, plainDescription)
-                    },
+                artists = castActs(acf.path("event_cast").asString(""), title) ?: buildArtistsForEventType(title, subtitle, eventType, plainDescription),
                 promoters = htmlToText(acf.path("event_organiser").asString(""))?.let(::organiserPromoters).orEmpty()
             )
 
@@ -359,8 +357,8 @@ class HeimathafenApiScraper(
         val PARTY_TAGS = setOf("karaoke")
 
         /**
-         * An info evening in the description. Its title names the project it informs about, and the singers or speakers
-         * appear only in prose, so the night is `OTHER` and bills no act, whatever its category (#6682).
+         * An info evening in the description: out of scope (EVENT_SCOPE.md §3.2), whatever its category. The venue files one
+         * about a music-theatre project under `musik`, with the project as its title (#6682).
          */
         val INFO_EVENING = Regex("""\binfo-?abend""", RegexOption.IGNORE_CASE)
 
