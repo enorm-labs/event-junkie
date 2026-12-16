@@ -511,8 +511,8 @@ private const val MAX_DJ_WORDS = 3
 /** A subtitle that is only a DJ's name: `DJ NADJ`, `DJ King Dynamite`. */
 private val DJ_SUBTITLE = Regex("""DJ\s+\S+(?:\s+\S+){0,2}""")
 
-/** The names after a subtitle's last `mit`. */
-private val WITH_TAIL = Regex("""(?:^|\s)mit\s+((?:(?!\smit\s).)+)$""", RegexOption.IGNORE_CASE)
+/** The names after a subtitle's last `mit`, or after the English `w/`: `w/ Shankee Po & Lekka` (event 18817). */
+private val WITH_TAIL = Regex("""(?:^|\s)(?:mit|w/)\s+((?:(?!\s(?:mit|w/)\s).)+)$""", RegexOption.IGNORE_CASE)
 
 /** `den DJs`, one label for every name after it. */
 private val SHARED_DJ_LABEL = Regex("""^(?:den\s+)?DJs\s+""", RegexOption.IGNORE_CASE)

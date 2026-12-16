@@ -106,6 +106,12 @@ class SpeichesOverviewPageScraperTest {
     }
 
     @Test
+    fun `cuts a Christmas label after the last act (event 18876)`() {
+        actsOfRow("Jürgen Gehrhardt, Carlos Dalelane X-Mas Groove- Blues, Soul, Rock´n´Roll - Eintritt immer frei") shouldContainExactly
+            listOf("Jürgen Gehrhardt", "Carlos Dalelane")
+    }
+
+    @Test
     fun `a house series names its band before spielt, and the repeat note leaves the subtitle`() {
         val jazz = on("2026-10-11")
         jazz.title shouldBe "Jazz am Sonntag"

@@ -38,6 +38,8 @@ import java.time.LocalTime
  * - **The DJs are a paragraph of their own**: a `🎶 LINE UP` or `🎶 CLUB – …` heading, or a `DJs:` line, names split at ` · `.
  *   A `Line-Up:` line can follow other lines of its paragraph (`Genres: …`), and each name after it can open with `🎧`.
  *   A `Line-Up` that lists only styles (`Salsa · Bachata`) bills nobody.
+ * - **A `Line-Up:` list that marks its DJs with `🎧` marks the rest of the night with other emoji** (`🎤 Hosting & Live on Stage`,
+ *   `👑 Drag Show`): only the `🎧` lines are DJs. A `🎧 Hot DJs` names no act (event 18832).
  *
  * The blurb stays plain on purpose (#6023): its bold is layout, promo headlines and shouts (`**YOU ALREADY KNOW THE ENERGY.**`)
  * and the date line (`**📅 12.12.2026 · 📍 Weekend Club Berlin**`).
@@ -122,13 +124,17 @@ class WeekendUpcomingPageScraper {
             when {
                 inline != null -> listOf(inline.groupValues[1])
                 first.startsWith(LINEUP_EMOJI) -> lines.drop(1).filterNot { it.endsWith(":") }
-                heading >= 0 -> lines.drop(heading + 1).filterNot { it.endsWith(":") }
+                heading >= 0 -> lines.drop(heading + 1).filterNot { it.endsWith(":") }.let(::djLines)
                 else -> return emptyList()
             }.map { it.removePrefix(HEADPHONES).trim() }
+                .filterNot { UNNAMED_DJS.matches(it) }
                 .flatMap { it.split(NAME_SEPARATOR) }
                 .flatMap { actsOf(it).filterNot { act -> isNonArtistName(act.text) }.firstUnpaired() }
         return if (names.any { isStyle(it.text) }) emptyList() else names
     }
+
+    /** The `🎧` lines of a list that marks its DJs with them, or every line of one that does not. */
+    private fun djLines(lines: List<String>): List<String> = if (lines.any { it.startsWith(HEADPHONES) }) lines.filter { it.startsWith(HEADPHONES) } else lines
 
     /** A crew billed with its members, `The Michelins [Phonique b2b Misha Svirid]`, bills the members. */
     private fun actsOf(name: String): List<SlotPart> {
@@ -148,6 +154,9 @@ class WeekendUpcomingPageScraper {
         const val HEADPHONES = "🎧"
 
         val LINEUP_HEADING = Regex("""(?:DJ\s+)?$LINE_UP_WORD:?""", RegexOption.IGNORE_CASE)
+
+        /** `Hot DJs`: a word before `DJs` counts nobody. `2 Many DJs` opens on a digit and stays an act. */
+        val UNNAMED_DJS = Regex("""\p{L}+\s+DJs""", RegexOption.IGNORE_CASE)
 
         val INLINE_DJS = Regex("""^DJs?:\s*(.+)$""", RegexOption.IGNORE_CASE)
 

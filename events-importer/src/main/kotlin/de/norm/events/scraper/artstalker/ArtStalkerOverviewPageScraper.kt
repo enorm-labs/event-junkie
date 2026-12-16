@@ -53,7 +53,7 @@ class ArtStalkerOverviewPageScraper {
         val (billing, endDate) = splitRun(rawTitle, date)
         val (title, subtitle) = splitTagline(billing)
         val eventType = inferConcertVenueType(title, subtitle?.replace(NEGATED_CUE, "")?.replace(TAGLINE_PARTY, ""), VENUE_FORMATS)
-        val openStage = OPEN_STAGE.containsMatchIn(title)
+        val openStage = OPEN_STAGE.containsMatchIn(title) || OPEN_STAGE.containsMatchIn(subtitle.orEmpty())
         return ScrapedEvent(
             title = title,
             subtitle = subtitle,
@@ -96,7 +96,8 @@ class ArtStalkerOverviewPageScraper {
 
         /**
          * The weekly open session and an open mic: live music with no billed act, so a concert
-         * whose title names nobody (#2992).
+         * whose title names nobody (#2992). The tagline can say it for a night named as a series:
+         * `B.A.R.S. - Open Mic - Live Hip Hop/Soul Jam` (event 18758).
          */
         val OPEN_STAGE = Regex("""\bsession\b|\bopen\s+mic\b""", RegexOption.IGNORE_CASE)
 

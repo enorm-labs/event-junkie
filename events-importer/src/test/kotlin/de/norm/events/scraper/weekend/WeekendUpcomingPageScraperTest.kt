@@ -108,6 +108,28 @@ class WeekendUpcomingPageScraperTest {
     }
 
     @Test
+    fun `reads only the headphone lines of a Line-Up list and no unnamed DJs (event 18832)`() {
+        val html =
+            """
+            <article class="eventlist-event eventlist-event--upcoming">
+              <h1><a class="eventlist-title-link" href="/upcoming/propaganda-pre-new-years-eve">PROPAGANDA – PRE NEW YEAR'S EVE</a></h1>
+              <time class="event-date" datetime="2026-12-30">Wed, 30 Dec</time>
+              <div class="eventlist-description"><div class="sqs-html-content">
+                <p>Genres: Pop, House, 90s, 2000s, Disco, R&amp;B, All-Time Classics<br>Line-Up:<br>🎧 Hot DJs<br>🎧 Rokit<br>🎤 Hosting &amp; Live on Stage<br>👑 Drag Show</p>
+                <p>See you on the dancefloor!</p>
+              </div></div>
+            </article>
+            """.trimIndent()
+
+        scraper
+            .scrape(Jsoup.parse(html, sourceUrl), sourceUrl)
+            .single()
+            .artists
+            .map { it.name } shouldContainExactly
+            listOf("Rokit")
+    }
+
+    @Test
     fun `reads the line-up of each room`() {
         djs("NEW YEAR'S EVE 2026/27 – ROOFTOP OVER BERLIN") shouldContainExactly
             listOf("Harris", "Gallus", "Rokit", "Dennis Beutler", "PayPaul", "Miguel", "Jacques Dupont")

@@ -31,6 +31,8 @@ import tools.jackson.databind.JsonNode
  * - **The open card and board game evening is dropped**: the guests play, nobody performs. Karaoke and the jam session stay
  * (EVENT_SCOPE.md §5, recurring nights).
  * - **A Berliner Philharmoniker night is a live broadcast** of a classical concert, filed `Konzert`: dropped (§3.4).
+ * - **A concert film is filed `Konzert` too**: `GEORGE MICHAEL – THE FAITH TOUR (OmU)` (events 18631–18633). Its title carries the cinema's
+ * language mark (`OmU`, `OV`), which no stage night does, so [isFilm] drops it with the other films.
  * - **A ticketed date's slug ends in its kinoheld show id** (`die-lieben-eltern-3714637992`), which is the ticket link.
  * - **The monthly `Foyerkonzert` placeholder stays up after the venue posts the night with its act** (`Foyerkonzert – JUNIA`).
  * [dropAnnouncedPlaceholders] drops the placeholder then; alone on its night it stays, because the concert takes place.
@@ -62,7 +64,7 @@ class NeueKammerspieleApiScraper {
         val categories = event.tecTermNames("categories")
         val description = event.tecDescription()
         val type = programmeType(title, categories)
-        if (type == null || isClassicalBroadcast(title)) {
+        if (type == null || isClassicalBroadcast(title) || isFilm(title)) {
             logger.debug { "Skipping Neue Kammerspiele event '$title' $categories: not the stage programme" }
             return null
         }
@@ -115,6 +117,9 @@ class NeueKammerspieleApiScraper {
 
         val CLASSICAL_BROADCAST = Regex("""philharmoniker""", RegexOption.IGNORE_CASE)
 
+        /** A cinema's language mark in brackets: `(OmU)`, `(OmeU)`, `(OmdU)`, `(OV)`, `(OF)`. Case-sensitive, as cinemas write it. */
+        val FILM_LANGUAGE_MARK = Regex("""\((?:Om(?:e|en|engl|d|dt)?U|OV|OF)\)""")
+
         val KINOHELD_SHOW_ID = Regex("""-(\d{10})$""")
 
         const val KINOHELD_SHOW_URL = "https://www.kinoheld.de/kino/kleinmachnow/neue-kammerspiele-kleinmachnow/vorstellung/"
@@ -133,6 +138,8 @@ class NeueKammerspieleApiScraper {
         }
 
         fun isClassicalBroadcast(title: String): Boolean = CLASSICAL_BROADCAST.containsMatchIn(title)
+
+        fun isFilm(title: String): Boolean = FILM_LANGUAGE_MARK.containsMatchIn(title)
 
         /** A foyer concert bills the act its title names; a jam session and a karaoke night bill nobody. */
         fun artistsOf(

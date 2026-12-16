@@ -7,6 +7,7 @@ import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldNotContain
 import io.kotest.matchers.string.shouldStartWith
+import org.jsoup.Jsoup
 import org.junit.jupiter.api.Test
 
 /** Unit tests for [TiffanyClubDetailPageScraper]. */
@@ -35,6 +36,31 @@ class TiffanyClubDetailPageScraperTest {
         normalizeGenre(scraper.musicGenre(description)) shouldContainExactly listOf("80s", "90s", "2000s")
         scraper.musicGenre("Musik: die angesagtesten Hits von heute").shouldBeNull()
         scraper.musicGenre("Die beste Musik der 80er").shouldBeNull()
+    }
+
+    @Test
+    fun `keeps the paragraphs and the line breaks of the blurb (events 18620, 18621)`() {
+        val html =
+            """
+            <div data-elementor-type="single-post"><div class="elementor-widget-text-editor"><div class="elementor-widget-container">
+            <p>3 JAHRE STACH_MAT – DAS MUSS GEFEIERT WERDEN!          Freut euch auf eine Nacht!</p>
+            <p>🎤 <strong>21:00 – 23:00 UHR</strong><br>
+            <strong>STACH_MAT &amp; FRIENDS – LIVE COMEDY SHOW</strong></p>
+            <p>MUSIK:<br>
+            Polnische Hits<br>
+            Dance &amp; 90er</p>
+            <p>INFO:<br>030 12345678</p>
+            </div></div></div>
+            """.trimIndent()
+
+        val description = scraper.scrapeDescription(Jsoup.parse(html, eventUrl))
+
+        description shouldBe
+            "3 JAHRE STACH_MAT – DAS MUSS GEFEIERT WERDEN! Freut euch auf eine Nacht!\n\n" +
+            "🎤 21:00 – 23:00 UHR\nSTACH_MAT & FRIENDS – LIVE COMEDY SHOW\n\n" +
+            "MUSIK:\nPolnische Hits\nDance & 90er\n\n" +
+            "INFO:\n030 12345678"
+        scraper.musicGenre(description) shouldBe "90er"
     }
 
     @Test

@@ -25,7 +25,7 @@ import tools.jackson.databind.JsonNode
  * on `&`, and the parts after it give the genre. The `DJ` is a role, except for a DJ whose alias
  * carries it ([DJ_IN_ALIAS]).
  * - **The genre is the tags of that tail**, from [normalizeGenre], not the tail itself: the tail is a
- * phrase as often as a list (`Rocksteady Got Soul 60s`, #5055). A night's name ([NIGHT_NAMES]) is no style.
+ * phrase as often as a list (`Rocksteady Got Soul 60s`, #5055). A night's name or a pick ([NIGHT_NAMES]) is no style.
  * - **`60s RnB & Soul & Blues & RocknRoll – Bartenders Choice`**: a head without `DJ` names no act, and
  * is itself the genre, unless it is the whole title (`60s RnB & Soul`). The house genre `Soul` covers that.
  * - **The tail markers** `VINYL ONLY!`, `FREE ENTRY!` and `Dancers Welcome :)` are cut from the title, and so is a run of
@@ -110,8 +110,11 @@ private val ASTERISKS = Regex("""\*+""")
 /** `VINYL-SESSION` names the format of the night, not a style. */
 private val VINYL_SESSION = Regex("""(?i)\bvinyl[\s-]?session\b""")
 
-/** The names of recurring nights a tail carries beside its styles: `50’s Heartbreakers` (event 13266). */
-private val NIGHT_NAMES = Regex("""(?i)\b50['’]?s\s+heartbreakers\b""")
+/**
+ * The words a tail carries beside its styles that name no style: the night `50’s Heartbreakers` (event 13266), and the DJ's
+ * `Frantic Intros` (event 18839), records picked for their opening bars.
+ */
+private val NIGHT_NAMES = Regex("""(?i)\b50['’]?s\s+heartbreakers\b|\bfrantic\s+intros\b""")
 
 private val FREE_ENTRY = Regex("""(?i)free entry""")
 

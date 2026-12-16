@@ -143,4 +143,11 @@ class NeueKammerspieleApiScraperTest {
         theatreNightAs("Premiere", "Premiere", "Theater").single().eventType shouldBe "SHOW"
         theatreNightAs("Ein Abend", "Konzert").single().eventType shouldBe "CONCERT"
     }
+
+    @Test
+    fun `drops a concert film filed as a concert by its cinema language mark`() {
+        theatreNightAs("GEORGE MICHAEL – THE FAITH TOUR (OmU)", "Konzert").shouldBeEmpty()
+        theatreNightAs("EIN KONZERTFILM (OV)", "Konzert").shouldBeEmpty()
+        theatreNightAs("Foyerkonzert – OMU", "Konzert").single().eventType shouldBe "CONCERT"
+    }
 }

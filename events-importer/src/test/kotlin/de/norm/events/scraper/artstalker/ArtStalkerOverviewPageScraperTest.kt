@@ -207,6 +207,15 @@ class ArtStalkerOverviewPageScraperTest {
     }
 
     @Test
+    fun `bills no act for an open mic its tagline names (event 18758)`() {
+        val night = card("B.A.R.S. - Open Mic - Live Hip Hop/Soul Jam")
+
+        night.title shouldBe "B.A.R.S."
+        night.eventType shouldBe EventType.CONCERT.name
+        night.artists.shouldBeEmpty()
+    }
+
+    @Test
     fun `skips a card without a date`() {
         ArtStalkerOverviewPageScraper().scrape(Jsoup.parse(cardHtml("<h3>No date</h3>"), baseUrl)).shouldBeEmpty()
     }
