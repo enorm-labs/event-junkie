@@ -2,6 +2,7 @@ package de.norm.events.instagram
 
 import de.norm.events.ai.AnthropicClient
 import de.norm.events.ai.AnthropicSettings
+import de.norm.events.ai.TokenUsage
 import de.norm.events.ai.UnparseableAnswer
 import de.norm.events.common.runCatchingCancellable
 import io.github.oshai.kotlinlogging.KotlinLogging
@@ -55,7 +56,7 @@ class AnthropicPostExtractor(
     suspend fun extract(input: PostInput): ExtractionResult {
         if (properties.apiKey.isEmpty()) return ExtractionResult.Failed
         return runCatchingCancellable { call(input) }.fold(
-            onSuccess = { (text, tokens) -> answer(text, tokens, input) },
+            onSuccess = { (text, usage) -> answer(text, usage, input) },
             onFailure = { error ->
                 logger.warn(error) { "The extraction call failed" }
                 ExtractionResult.Failed
@@ -65,26 +66,26 @@ class AnthropicPostExtractor(
 
     private fun answer(
         text: String?,
-        tokens: Long,
+        usage: TokenUsage,
         input: PostInput
     ): ExtractionResult {
-        if (text == null) return ExtractionResult.Rejected(tokens)
+        if (text == null) return ExtractionResult.Rejected(usage)
         return try {
             PostExtractionValidator
                 .parse(text, input, properties.minConfidence)
-                ?.let { ExtractionResult.Events(it.events, tokens, it.dropped) }
-                ?: ExtractionResult.Rejected(tokens)
+                ?.let { ExtractionResult.Events(it.events, usage, it.dropped) }
+                ?: ExtractionResult.Rejected(usage)
         } catch (e: UnparseableAnswer) {
             logger.warn(e) { "The extraction answer is not JSON: ${e.unparseable}" }
-            ExtractionResult.Rejected(tokens, notJson = true)
+            ExtractionResult.Rejected(usage, notJson = true)
         }
     }
 
-    private suspend fun call(input: PostInput): Pair<String?, Long> {
+    private suspend fun call(input: PostInput): Pair<String?, TokenUsage> {
         val media = input.images.map { Media(it.mediaType, ByteArrayResource(it.bytes)) }
         val reply = client.call(SYSTEM_PROMPT, userMessage(input), media)
         if (reply.refused) logger.warn { "The model declined to read a caption" }
-        return reply.text to reply.promptTokens + reply.completionTokens
+        return reply.text to reply.usage
     }
 
     /** The post as a JSON document, so no caption can pose as part of the instructions. */

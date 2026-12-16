@@ -23,6 +23,18 @@ data class AnthropicSettings(
     val maxTokens: Int
 )
 
+/** The tokens one model call was billed for, as the response reports them. */
+data class TokenUsage(
+    val input: Long,
+    val output: Long
+) {
+    val total: Long get() = input + output
+
+    companion object {
+        val NONE = TokenUsage(0, 0)
+    }
+}
+
 /**
  * The model's answer to one call.
  *
@@ -32,8 +44,7 @@ data class AnthropicSettings(
 data class AnthropicReply(
     val text: String?,
     val refused: Boolean,
-    val promptTokens: Long,
-    val completionTokens: Long
+    val usage: TokenUsage
 )
 
 /**
@@ -103,8 +114,7 @@ class AnthropicClient(
                         ?.trim()
                         ?.takeIf { it.isNotEmpty() }
                 }
-            val (prompt, completion) = tokensOf(response)
-            AnthropicReply(text, refused, prompt, completion)
+            AnthropicReply(text, refused, usageOf(response))
         }
 
     /**
@@ -122,10 +132,10 @@ class AnthropicClient(
             add(registry)
         }
 
-    private fun tokensOf(response: ChatResponse): Pair<Long, Long> {
+    private fun usageOf(response: ChatResponse): TokenUsage {
         // Typed nullable, because the Java getters promise a value that a mocked response can lack.
         val usage: Usage? = response.metadata.usage
-        return (usage?.promptTokens?.toLong() ?: 0) to (usage?.completionTokens?.toLong() ?: 0)
+        return TokenUsage(usage?.promptTokens?.toLong() ?: 0, usage?.completionTokens?.toLong() ?: 0)
     }
 
     companion object {

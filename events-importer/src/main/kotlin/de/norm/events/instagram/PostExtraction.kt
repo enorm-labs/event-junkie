@@ -1,6 +1,7 @@
 package de.norm.events.instagram
 
 import de.norm.events.ai.ModelAnswer
+import de.norm.events.ai.TokenUsage
 import de.norm.events.common.BERLIN
 import de.norm.events.common.QuotedText
 import tools.jackson.databind.JsonNode
@@ -65,25 +66,25 @@ data class ParsedAnswer(
 
 /** What one extraction call gave, and the tokens it cost. */
 sealed interface ExtractionResult {
-    val tokens: Long
+    val usage: TokenUsage
 
     /** The post announces these events. An empty list: it announces none, or none survived the checks. */
     data class Events(
         val events: List<DraftedEvent>,
-        override val tokens: Long,
+        override val usage: TokenUsage,
         val dropped: List<DroppedEvent> = emptyList()
     ) : ExtractionResult
 
     /** The model answered, and the answer was no JSON object or a refusal. Asking again gives the same answer. */
     data class Rejected(
-        override val tokens: Long,
+        override val usage: TokenUsage,
         /** The answer was no JSON at all (#4108), rather than a refusal or another kind of value. */
         val notJson: Boolean = false
     ) : ExtractionResult
 
     /** No answer came back: the call failed, or there is no key. The post is read again on the next pass. */
     data object Failed : ExtractionResult {
-        override val tokens: Long = 0
+        override val usage: TokenUsage = TokenUsage.NONE
     }
 }
 

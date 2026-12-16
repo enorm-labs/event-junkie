@@ -1,6 +1,7 @@
 package de.norm.events.dataquality.classification
 
 import de.norm.events.EVENTS_SCHEMA
+import de.norm.events.ai.TokenUsage
 import de.norm.events.common.rethrowIfCancelled
 import io.github.oshai.kotlinlogging.KotlinLogging
 import io.micrometer.core.instrument.MeterRegistry

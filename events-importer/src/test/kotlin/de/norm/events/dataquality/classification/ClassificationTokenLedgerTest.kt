@@ -1,6 +1,7 @@
 package de.norm.events.dataquality.classification
 
 import de.norm.events.BaseControllerTest
+import de.norm.events.ai.TokenUsage
 import io.kotest.matchers.shouldBe
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry
 import kotlinx.coroutines.runBlocking

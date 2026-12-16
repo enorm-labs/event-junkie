@@ -1,5 +1,6 @@
 package de.norm.events.instagram
 
+import de.norm.events.ai.TokenUsage
 import de.norm.events.dataquality.classification.AnthropicResponses.messageResponse
 import de.norm.events.dataquality.classification.AnthropicResponses.textResponse
 import io.kotest.matchers.shouldBe
@@ -46,7 +47,7 @@ class AnthropicPostExtractorTest {
 
             val events = result.shouldBeInstanceOf<ExtractionResult.Events>()
             events.events.single().date shouldBe LocalDate.of(2026, 10, 16)
-            events.tokens shouldBe 30
+            events.usage shouldBe TokenUsage(input = 10, output = 20)
             val body =
                 server
                     .takeRequest()
@@ -91,8 +92,8 @@ class AnthropicPostExtractorTest {
             server.enqueue(messageResponse(""""type":"text","text":""""", "refusal"))
             server.enqueue(textResponse("Two events, I think."))
 
-            extractor().extract(INPUT) shouldBe ExtractionResult.Rejected(30)
-            extractor().extract(INPUT) shouldBe ExtractionResult.Rejected(30, notJson = true)
+            extractor().extract(INPUT) shouldBe ExtractionResult.Rejected(TokenUsage(input = 10, output = 20))
+            extractor().extract(INPUT) shouldBe ExtractionResult.Rejected(TokenUsage(input = 10, output = 20), notJson = true)
         }
 
     @Test
