@@ -115,6 +115,14 @@ class TheWallEventsPageScraperTest {
         show.priceNote shouldBe "Suggested contribution: €10-15"
     }
 
+    @Test
+    fun `reads the Time line of Saturday Night Live Standup as its start, after the doors (#6686)`() {
+        val show = scrape("thewall-events-page-last.html").first { it.title.startsWith("SATURDAY NIGHT LIVE STANDUP") }
+
+        show.doorsTime shouldBe LocalTime.of(18, 0)
+        show.startTime shouldBe LocalTime.of(18, 30)
+    }
+
     @ParameterizedTest
     @CsvSource(
         delimiter = ';',
@@ -124,7 +132,10 @@ class TheWallEventsPageScraperTest {
         If you stay, pay. Doors: 17:00 Show starts: 17:30      ; 17:00 ; 17:30
         Doors 7pm Showtime 8:30 Free Entry + Donation based.   ; 19:00 ; 20:30
         Doors: 8:00 PM | Show: 8:30                            ; 20:00 ; 20:30
-        Time: 6:30 PM (doors open 6pm)                         ; 18:00 ; 20:45
+        * Date: Check listing * Time: 6:30 PM (doors open 6pm) ; 18:00 ; 18:30
+        Time: 6:30 (doors open 6pm)                            ; 18:00 ; 18:30
+        Doors 7pm | Show: 8pm | Time: 6:30 PM                  ; 19:00 ; 20:00
+        Running time: 2h                                       ; -     ; 20:45
         Doors: 6 .30                                           ; -     ; 20:45
         Show ends at 22:00. Doors in the back.                 ; -     ; 20:45"""
     )

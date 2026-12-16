@@ -62,7 +62,7 @@ val THE_WALL_LIMITATIONS =
         EventSource.THE_WALL,
         AcceptedLimitation(
             LimitedAspect.DOORS_TIME,
-            "a show whose text states no doors time has none, and one that states no show time keeps the platform's clock as its start",
+            "a show whose text states no doors time has none, and one that states no show or `Time:` clock keeps the platform's clock as its start",
             verified = "2026-12-16"
         ),
         AcceptedLimitation(
