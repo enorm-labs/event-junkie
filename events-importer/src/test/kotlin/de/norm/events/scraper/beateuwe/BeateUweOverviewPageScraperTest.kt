@@ -126,6 +126,26 @@ class BeateUweOverviewPageScraperTest {
     }
 
     @Test
+    fun `only a DJ set after another format bills its names, and the line stays the subtitle (#6687)`() {
+        val html =
+            """
+            <ul class="elementor-icon-list-items"><li><i class="far fa-calendar-alt"></i><span class="elementor-icon-list-text">DI, 12.01.27 JAN</span></li>
+            <li><i class="far fa-clock"></i><span class="elementor-icon-list-text">18:00</span></li></ul>
+            <div class="elementor-widget-text-editor"><p>Tanzen3000</p><p>Workshop w/ Stella Caric; DJ Set w/ Ben Pavlidis</p></div>
+            <ul class="elementor-icon-list-items"><li><i class="far fa-calendar-alt"></i><span class="elementor-icon-list-text">MI, 13.01.27 JAN</span></li>
+            <li><i class="far fa-clock"></i><span class="elementor-icon-list-text">19:00</span></li></ul>
+            <div class="elementor-widget-text-editor"><p>One Night Jam</p><p>Open Choir w/ Gitte Wolffson</p></div>
+            """.trimIndent()
+
+        val (tanzen, jam) = scraper.scrape(Jsoup.parse(html, baseUrl), baseUrl)
+
+        tanzen.subtitle shouldBe "Workshop w/ Stella Caric; DJ Set w/ Ben Pavlidis"
+        tanzen.artists.map { it.name to it.role } shouldContainExactly listOf("Ben Pavlidis" to ArtistRole.DJ)
+        jam.subtitle shouldBe "Open Choir w/ Gitte Wolffson"
+        jam.artists.shouldBeEmpty()
+    }
+
+    @Test
     fun `a night not yet linked has no ticket link but keeps its lineup`() {
         val event = night("2026-11-08")
 
