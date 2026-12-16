@@ -8,6 +8,7 @@ import de.norm.events.scraper.ISO_DATE_LENGTH
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.UNRESOLVED_EVENT_DATE
+import de.norm.events.scraper.WHITESPACE
 import de.norm.events.scraper.attrAt
 import de.norm.events.scraper.cleanEventTitle
 import de.norm.events.scraper.descriptionText
@@ -129,17 +130,38 @@ internal fun metropolEventType(
     subtitle: String?
 ): String? = if (!category.isNullOrBlank()) mapEventType(category) else inferConcertVenueType(title, subtitle, FESTIVAL_KEYWORDS)
 
-/** The DJs a text line `Mit den DJs Stern von Avalon und ITZY` bills, in order. */
+/**
+ * The DJs a text line `Mit den DJs Stern von Avalon und ITZY` bills, in order. A line that runs on into prose,
+ * `Mit DJ PHELLIX und DJ SIAAH erwartet euch eine Nacht …`, bills only the names before it (#6678).
+ */
 private fun metropolDjs(description: String?): List<ScrapedArtist> =
     DJ_LINE
         .find(description.orEmpty())
         ?.groupValues
         ?.get(1)
+        ?.let(::beforeProse)
         ?.let(::splitDjList)
         .orEmpty()
-        .map { it.trim() }
+        .map { it.replace(DJ_PREFIX, "").trim() }
         .filter { it.isNotEmpty() && !isNonArtistName(it) }
         .map { ScrapedArtist(name = it, role = ArtistRole.DJ) }
+
+/**
+ * The name list up to the first two lowercase words in a row that are no joiner: `erwartet euch`. One lowercase word
+ * between capitals is part of a name, `Stern von Avalon`.
+ */
+private fun beforeProse(list: String): String {
+    val words = list.split(WHITESPACE)
+    val proseStart = words.indices.firstOrNull { i -> i + 1 < words.size && isProseWord(words[i]) && isProseWord(words[i + 1]) }
+    return if (proseStart == null) list else words.take(proseStart).joinToString(" ")
+}
+
+private fun isProseWord(word: String): Boolean = word.firstOrNull()?.isLowerCase() == true && word.lowercase() !in DJ_JOINERS
+
+private val DJ_JOINERS = setOf("und", "and", "&", "b2b", "x")
+
+/** A `DJ ` before one name of the list, `Mit DJ PHELLIX und DJ SIAAH`. */
+private val DJ_PREFIX = Regex("""^\s*DJ\s+""", RegexOption.IGNORE_CASE)
 
 /** The words a blurb uses for a party night billed under another category. */
 private val PARTY_FORMAT = Regex("""(?<!\p{L})(?:partyformat|throwback-party)""", RegexOption.IGNORE_CASE)

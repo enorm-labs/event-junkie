@@ -1,5 +1,6 @@
 package de.norm.events.scraper.metropol
 
+import de.norm.events.common.deshout
 import de.norm.events.common.stripMarkupOrNull
 import de.norm.events.event.ArtistRole
 import de.norm.events.event.EventStatus
@@ -187,6 +188,16 @@ class MetropolDetailPageScraperTest {
         val event = page("NACKT-SCHLAGER-BALL", "<p>Mit den DJs <b>Stern von Avalon</b> und <b>ITZY</b></p>")
 
         event.artists.map { it.name } shouldBe listOf("Stern von Avalon", "ITZY")
+    }
+
+    @Test
+    fun `ends the DJ list where the line runs on into prose, as #6678`() {
+        val line =
+            "Mit DJ PHELLIX und DJ SIAAH erwartet euch eine Nacht voller Energie, pulsierender Beats und einer besonderen Atmosphäre, " +
+                "die Menschen durch Musik verbindet."
+        val event = page("TEHRAN HOUSE", "<p>$line</p>")
+
+        event.artists.map { deshout(it.name) to it.role } shouldBe listOf("Phellix" to ArtistRole.DJ, "Siaah" to ArtistRole.DJ)
     }
 
     @Test
