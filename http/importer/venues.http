@@ -94,6 +94,9 @@ Content-Type: application/json
     "longitude": 13.451803,
     "websiteUrl": "https://www.astra-berlin.de",
     "imageUrl": "https://example.com/astra-logo.jpg",
+    "imageAttribution": "Example Photographer",
+    "imageLicenceId": "CC-BY-4.0",
+    "imageSourceUrl": "https://example.com/image-page",
     "venueTypes": ["live-venue", "club"]
 }
 

@@ -1,0 +1,111 @@
+name: HTTP Client Tests
+
+# `./gradlew httpTest` against a started importer (#6715): the `.http` files under `http/importer/` that
+# the task names, run by the `ijhttp` CLI. Without this a moved file or a changed admin endpoint breaks
+# them unnoticed. The files that trigger imports stay out of the task (ADR-007), and the importer starts
+# with scheduling off, so nothing here reaches a venue site.
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'http/**'
+      - 'events-importer/**'
+      - 'events-core/**'
+      - 'build.gradle.kts'
+      - 'settings.gradle.kts'
+      - 'gradle/**'
+      - 'compose.yaml'
+      - '.github/workflows/http-test.yml'
+  pull_request:
+    # `paths:` is present because this check is **not** required. **If it is ever made required, delete
+    # this filter in the same change.**
+    paths:
+      - 'http/**'
+      - 'events-importer/**'
+      - 'events-core/**'
+      - 'build.gradle.kts'
+      - 'settings.gradle.kts'
+      - 'gradle/**'
+      - 'compose.yaml'
+      - '.github/workflows/http-test.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: http-test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  http-test:
+    name: HTTP client tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    env:
+      # No Renovate datasource lists JetBrains' HTTP Client releases, so this pin is bumped by hand, with
+      # the checksum. The Brewfile's `ijhttp` cask shows the current version: `brew info --cask ijhttp`.
+      IJHTTP_VERSION: 263.7307.353
+      IJHTTP_SHA256: 7194c0409cd1b748eaabaaa46f11dcef0f366d03fb9175fe8556a86a91fd22a4
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Java 25 (Temurin)
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+
+      # Before any Gradle call: `httpTest` resolves `ijhttp` while the build configures, so a missing
+      # binary fails `bootRun` too. Linked into /usr/local/bin because the task asks a login shell,
+      # which does not see `$GITHUB_PATH`.
+      - name: Install ijhttp
+        run: |
+          set -euo pipefail
+          curl -fsSL -o "$RUNNER_TEMP/ijhttp.zip" \
+            "https://download.jetbrains.com/resources/intellij/http-client/$IJHTTP_VERSION/intellij-http-client.zip"
+          echo "$IJHTTP_SHA256  $RUNNER_TEMP/ijhttp.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/ijhttp.zip" -d "$RUNNER_TEMP"
+          sudo ln -s "$RUNNER_TEMP/ijhttp/ijhttp" /usr/local/bin/ijhttp
+          bash -lc 'which ijhttp'
+
+      # As `scripts/dev-env.sh up importer` starts it: Spring's Docker Compose support brings up
+      # compose.yaml, and scheduling is off so no import runs.
+      - name: Start the importer
+        run: |
+          nohup ./gradlew :events-importer:bootRun \
+            "--args=--spring.docker.compose.file=$GITHUB_WORKSPACE/compose.yaml --app.scheduling.enabled=false" \
+            > "$RUNNER_TEMP/importer.log" 2>&1 < /dev/null &
+
+      - name: Wait for the importer
+        run: |
+          for _ in $(seq 1 100); do
+            if curl -fsS http://localhost:8081/actuator/health 2>/dev/null | grep -q '"UP"'; then
+              echo 'Importer is UP'
+              exit 0
+            fi
+            sleep 3
+          done
+          echo '::error::importer did not report UP within 5 minutes'
+          tail -n 100 "$RUNNER_TEMP/importer.log"
+          exit 1
+
+      - name: Run the .http files
+        run: ./gradlew httpTest
+
+      - name: Upload the importer log
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: importer-log
+          path: ${{ runner.temp }}/importer.log
+          retention-days: 7
