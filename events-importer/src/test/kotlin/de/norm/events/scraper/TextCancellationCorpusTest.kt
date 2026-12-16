@@ -35,6 +35,7 @@ class TextCancellationCorpusTest {
                 "columbiahalle/columbiahalle-overview-teaser.html" to 3,
                 "columbiahalle/columbiahalle-overview.html" to 2,
                 "columbiatheater/columbiatheater-detail-cancelled.html" to 1,
+                "festsaal/festsaal-api-carnival.json" to 1,
                 "festsaal/festsaal-api-relocations.json" to 1,
                 "gretchen/gretchen-overview.html" to 3,
                 "peteredel/peteredel-overview.html" to 4,

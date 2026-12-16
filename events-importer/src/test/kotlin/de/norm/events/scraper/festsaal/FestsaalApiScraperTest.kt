@@ -275,6 +275,23 @@ class FestsaalApiScraperTest {
     }
 
     @Test
+    fun `types a carnival as PARTY and mints no artist from its title`() {
+        // Event 18780.
+        val carnival = scraper.scrape(fixtureText("festsaal/festsaal-api-carnival.json")).single()
+
+        carnival.title shouldBe "Carnaval Baile da Bossa"
+        carnival.eventType shouldBe EventType.PARTY.name
+        carnival.artists.shouldBeEmpty()
+        carnival.genre shouldBe "Samba"
+        // The page keeps the CMS template note "musste das Konzert leider abgesagt werden" under no status.
+        carnival.status shouldBe "SCHEDULED"
+        scraper
+            .scrape(apiWithSubtitle("Karneval in Kreuzberg", "Samba, Frevo, Axé"))
+            .single()
+            .eventType shouldBe EventType.PARTY.name
+    }
+
+    @Test
     fun `types a night whose subtitle says legt auf as PARTY and bills the DJs it names`() {
         // Event 7389.
         val night = scraper.scrape(apiWithSubtitle("Flugmodus", "Arnim legt auf + RAEDY")).single()
