@@ -16,6 +16,7 @@ on:
       - 'settings.gradle.kts'
       - 'gradle/**'
       - 'compose.yaml'
+      - 'scripts/ci-image.sh'
       - '.github/workflows/http-test.yml'
   pull_request:
     # `paths:` is present because this check is **not** required. **If it is ever made required, delete
@@ -28,6 +29,7 @@ on:
       - 'settings.gradle.kts'
       - 'gradle/**'
       - 'compose.yaml'
+      - 'scripts/ci-image.sh'
       - '.github/workflows/http-test.yml'
   workflow_dispatch:
 
@@ -77,6 +79,16 @@ jobs:
           unzip -q "$RUNNER_TEMP/ijhttp.zip" -d "$RUNNER_TEMP"
           sudo ln -s "$RUNNER_TEMP/ijhttp/ijhttp" /usr/local/bin/ijhttp
           bash -lc 'which ijhttp'
+
+      # Compose uses an image that is already present, so these pulls decide where `compose.yaml`'s
+      # Docker Hub images come from: the GHCR copy first, Docker Hub after it (#6739). MinIO is GHCR already.
+      - name: Pull the compose images from GHCR
+        run: |
+          set -euo pipefail
+          pg="$(yq -r '.services.postgres.image' compose.yaml)"
+          mail="$(yq -r '.services.mailpit.image' compose.yaml)"
+          scripts/ci-image.sh --as "$pg" "ghcr.io/enorm-labs/${pg}" "$pg"
+          scripts/ci-image.sh --as "$mail" "ghcr.io/${mail}" "$mail"
 
       # As `scripts/dev-env.sh up importer` starts it: Spring's Docker Compose support brings up
       # compose.yaml, and scheduling is off so no import runs.

@@ -135,11 +135,26 @@ jobs:
       - name: Check dependency licences
         run: ./gradlew checkLicense --no-configuration-cache
 
+      # Testcontainers uses an image that is already present, so this pull decides where the tests'
+      # Postgres comes from: the GHCR copy first, Docker Hub after it (#6739). The tag is `compose.yaml`'s,
+      # which `PostgresTestImageTest` holds equal to `POSTGRES_TEST_IMAGE`.
+      - name: Pull the test Postgres from GHCR
+        run: |
+          set -euo pipefail
+          pg="$(yq -r '.services.postgres.image' compose.yaml)"
+          scripts/ci-image.sh --as "$pg" "ghcr.io/enorm-labs/${pg}" "$pg"
+
       # `test` and the Kover tasks in ONE invocation: the reports read the execution data the same task
       # graph wrote. It also stops both Boot suites running twice — `bootBuildInfo` stamps `build.time` as
       # `Instant.now()`, which IS a task input, so a second invocation re-runs `test` (#1058). Not folded
       # into `build` above, which runs with `-x test`.
+      #
+      # Ryuk off (#6739): it removes containers after a test JVM exits, and the runner is thrown away after
+      # the job anyway. Its image comes from Docker Hub, at a version the Testcontainers jar decides. With it
+      # off, a run of the whole suite left no container and no network behind.
       - name: Run tests, then generate Kover coverage reports and verify the floors
+        env:
+          TESTCONTAINERS_RYUK_DISABLED: 'true'
         run: ./gradlew test koverXmlReport koverLog koverVerify --parallel
 
       # The frontend's committed API types against the document `OpenApiDocumentTest` wrote in the step

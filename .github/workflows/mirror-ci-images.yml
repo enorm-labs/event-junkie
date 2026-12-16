@@ -1,12 +1,13 @@
 name: Mirror CI Images
 
-# Copies the linter images the validate workflows run from Docker Hub into GHCR, unmodified (#6737).
-# When Docker Hub refuses GitHub's runners an anonymous token, every PR goes red on a check its change
-# cannot touch. Each `docker run` names this copy first and Docker
-# Hub after it (`scripts/ci-image.sh`), so either registry alone keeps CI green.
+# Copies the Docker Hub images CI runs into GHCR, unmodified: the linters (#6737) and the Postgres the
+# backend tests and `http-test.yml` start (#6739). When Docker Hub refuses GitHub's runners an anonymous
+# token, every PR goes red on a check its change cannot touch. Each pull names this copy first and
+# Docker Hub after it (`scripts/ci-image.sh`), so either registry alone keeps CI green.
 #
-# **The tags come from the workflows' own `*_VERSION` pins**, never from a table here: Renovate moves
-# a pin, its PR still pulls from Docker Hub, and the merge to `main` runs this and copies the new tag.
+# **The tags come from the pins the code already has**, never from a table here: a workflow's
+# `*_VERSION`, or `compose.yaml` for Postgres. Renovate or Dependabot moves a pin, its PR still pulls
+# from Docker Hub, and the merge to `main` runs this and copies the new tag.
 # No `pull_request` trigger, so no PR and no fork gets `packages: write`.
 #
 # Same mechanism as `mirror-test-images.yml`: registry to registry, so every platform survives, and
@@ -23,6 +24,7 @@ on:
       - '.github/workflows/validate-links.yml'
       - '.github/workflows/validate-workflows.yml'
       - '.github/workflows/mirror-ci-images.yml'
+      - 'compose.yaml'
   workflow_dispatch:
 
 permissions:
@@ -58,8 +60,9 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       # One line per image: the copy's name, the pin that holds its tag, the Docker Hub source, its
-      # upstream repository and its licence. A pin found with two values fails the run, because the
-      # workflows that share it would disagree.
+      # upstream repository and its licence. A pin is a workflow `*_VERSION`, or `compose:<service>` for
+      # an image `compose.yaml` names, which `PostgresTestImageTest` holds equal to the tests' own. A pin
+      # found with two values fails the run, because the workflows that share it would disagree.
       - name: Copy each pinned image and verify its platforms
         env:
           IMAGES: |
@@ -67,6 +70,7 @@ jobs:
             shfmt SHFMT_VERSION mvdan/shfmt https://github.com/mvdan/sh BSD-3-Clause
             lychee LYCHEE_VERSION lycheeverse/lychee https://github.com/lycheeverse/lychee Apache-2.0_OR_MIT
             actionlint ACTIONLINT_VERSION rhysd/actionlint https://github.com/rhysd/actionlint MIT
+            postgres compose:postgres postgres https://github.com/docker-library/postgres PostgreSQL
           OWNER: ${{ github.repository_owner }}
           REPOSITORY_URL: ${{ github.server_url }}/${{ github.repository }}
         run: |
@@ -78,7 +82,16 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
           while read -r name pin source url licence; do
             [ -n "$name" ] || continue
-            mapfile -t tags < <(grep -h -E "^\s+${pin}:" .github/workflows/*.yml | awk '{ print $2 }' | sort -u)
+            if [[ "$pin" == compose:* ]]; then
+              ref="$(yq -r ".services.${pin#compose:}.image" compose.yaml)"
+              if [ "${ref%:*}" != "$source" ]; then
+                echo "::error::compose.yaml names ${ref} for ${pin#compose:}, not ${source}"
+                exit 1
+              fi
+              tags=("${ref##*:}")
+            else
+              mapfile -t tags < <(grep -h -E "^\s+${pin}:" .github/workflows/*.yml | awk '{ print $2 }' | sort -u)
+            fi
             if [ "${#tags[@]}" -ne 1 ]; then
               echo "::error::${pin} has ${#tags[@]} values in .github/workflows: ${tags[*]:-none}"
               exit 1
