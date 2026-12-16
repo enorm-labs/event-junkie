@@ -62,13 +62,13 @@ val THE_WALL_LIMITATIONS =
         EventSource.THE_WALL,
         AcceptedLimitation(
             LimitedAspect.DOORS_TIME,
-            "each producer states one time per show, doors for some and the start for others",
-            verified = "2026-10-03"
+            "a show whose text states no doors time has none, and one that states no show time keeps the platform's clock as its start",
+            verified = "2026-12-16"
         ),
         AcceptedLimitation(
             LimitedAspect.PRICE,
-            "a show paid after it offers a free Eventbrite reservation and has a price note only where its text suggests an amount",
-            verified = "2026-12-12"
+            "a show paid after it offers a free or €2 reservation, and has a price note only where its text suggests an amount",
+            verified = "2026-12-16"
         ),
         AcceptedLimitation(
             LimitedAspect.ARTISTS,
