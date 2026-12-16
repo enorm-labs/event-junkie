@@ -135,6 +135,9 @@ jobs:
       - name: musicbrainz-review keeps billed AMBIGUOUS artists and writes nothing but the MBID
         run: python3 scripts/test_musicbrainz_review.py
 
+      - name: unowned-pins reports a pin of each shape no owner reads, and nothing owned or ignored
+        run: python3 scripts/test_unowned_pins.py
+
       - name: admin_api pages a list and refuses a partial one
         run: python3 scripts/test_admin_api.py
 

@@ -1,25 +1,26 @@
 #!/usr/bin/env bash
 #
-# upstream-node-pins.sh — are the two node pins behind upstream, right now?
+# upstream-node-pins.sh — are the three node pins behind upstream, right now?
 #
-# k3s and wal-g are pinned as `default =` strings in infra/modules/environment/variables.tf, which no
-# manifest declares and no bot sees (#1068, ADR-024).
+# k3s, wal-g and rclone are pinned as `default =` strings in infra/modules/environment/variables.tf, which no
+# manifest declares and no bot sees (#1068, ADR-024, #6721).
 #
 # Usage:
 #   scripts/upstream-node-pins.sh                    # one line per pin
 #   scripts/upstream-node-pins.sh --json             # for node-pin-reminder.yml
 #   scripts/upstream-node-pins.sh --skip-checksums   # faster: no wal-g tarball download
 #
-# Exit 0 both current, 1 something is behind, 2 the check could not be made — three answers a caller
+# Exit 0 all current, 1 something is behind, 2 the check could not be made — three answers a caller
 # must not collapse, because a check that cannot reach upstream and reports "up to date" is the
 # failure this exists to close.
 #
-# **Both versions are read out of the Terraform file, never restated here**, and an extraction that
-# matches nothing is an error. **A bump is not routine**: both values feed `user_data`, which reaches a
-# node only at a rebuild, and both also install in place on a running node (docs/ops/K3S_UPGRADE.md, and
+# **Every version is read out of the Terraform file, never restated here**, and an extraction that
+# matches nothing is an error. **A bump is not routine**: the values feed `user_data`, which reaches a
+# node only at a rebuild, and k3s and wal-g also install in place on a running node (docs/ops/K3S_UPGRADE.md, and
 # scripts/walg-upgrade.sh from BACKUPS.md §8). A person decides; nothing here opens a pull request. **`walg_checksums` moves with
 # `walg_version` or the node does not boot** — backups.sh verifies the tarball against the pinned
-# SHA-256 — so this prints the two replacement checksums.
+# SHA-256 — so this prints the two replacement checksums. `rclone_checksums` is the same for
+# offsite.sh; those come from the release's own `SHA256SUMS`, with no download.
 #
 # Requires: curl, jq, sha256sum or shasum. GITHUB_TOKEN or GH_TOKEN lifts the 60-per-hour anonymous limit.
 
@@ -31,6 +32,8 @@ VARIABLES="$REPO_ROOT/infra/modules/environment/variables.tf"
 K3S_CHANNELS='https://update.k3s.io/v1-release/channels'
 WALG_RELEASE='https://api.github.com/repos/wal-g/wal-g/releases/latest'
 WALG_DOWNLOAD='https://github.com/wal-g/wal-g/releases/download'
+RCLONE_RELEASE='https://api.github.com/repos/rclone/rclone/releases/latest'
+RCLONE_DOWNLOAD='https://github.com/rclone/rclone/releases/download'
 
 # The asset name backups.sh builds, keyed by the dpkg architecture that names the checksum in
 # Terraform (`arm64` there, `aarch64` in the release).
@@ -126,6 +129,9 @@ K3S_PINNED="$(require 'k3s_version default' "$(hcl_default k3s_version)")"
 WALG_PINNED="$(require 'walg_version default' "$(hcl_default walg_version)")"
 WALG_SHA_amd64="$(require 'walg_checksums.amd64' "$(hcl_map_default walg_checksums amd64)")"
 WALG_SHA_arm64="$(require 'walg_checksums.arm64' "$(hcl_map_default walg_checksums arm64)")"
+RCLONE_PINNED="$(require 'rclone_version default' "$(hcl_default rclone_version)")"
+RCLONE_SHA_amd64="$(require 'rclone_checksums.amd64' "$(hcl_map_default rclone_checksums amd64)")"
+RCLONE_SHA_arm64="$(require 'rclone_checksums.arm64' "$(hcl_map_default rclone_checksums arm64)")"
 
 # ---------------------------------------------------------------------------
 # k3s
@@ -193,6 +199,33 @@ if [[ "$WALG_STATUS" == behind && "$CHECKSUMS" == 1 ]]; then
 fi
 
 # ---------------------------------------------------------------------------
+# rclone
+# ---------------------------------------------------------------------------
+
+fetch "$RCLONE_RELEASE" "$WORK/rclone.json"
+
+RCLONE_LATEST="$(jq -r '.tag_name // empty' "$WORK/rclone.json")"
+[[ -n "$RCLONE_LATEST" ]] || die "$RCLONE_RELEASE carries no tag_name"
+
+RCLONE_NEW_amd64='' RCLONE_NEW_arm64=''
+if [[ "$RCLONE_PINNED" == "$RCLONE_LATEST" ]]; then
+    RCLONE_STATUS=current
+else
+    RCLONE_STATUS=behind
+fi
+
+# The `.deb` offsite.sh installs, `rclone-<tag>-linux-<dpkg arch>.deb`. SHA256SUMS is clear-signed;
+# its asset lines are read out of it and the signature is not checked here.
+if [[ "$RCLONE_STATUS" == behind && "$CHECKSUMS" == 1 ]]; then
+    fetch "${RCLONE_DOWNLOAD}/${RCLONE_LATEST}/SHA256SUMS" "$WORK/rclone.sums"
+    for arch in amd64 arm64; do
+        sum="$(awk -v f="rclone-${RCLONE_LATEST}-linux-${arch}.deb" '$2 == f { print $1; exit }' "$WORK/rclone.sums")"
+        [[ "$sum" =~ ^[0-9a-f]{64}$ ]] || die "SHA256SUMS of rclone ${RCLONE_LATEST} names no linux-${arch}.deb"
+        printf -v "RCLONE_NEW_${arch}" '%s' "$sum"
+    done
+fi
+
+# ---------------------------------------------------------------------------
 # Report
 # ---------------------------------------------------------------------------
 
@@ -204,6 +237,9 @@ if [[ "$JSON" == 1 ]]; then
         --arg walgPinned "$WALG_PINNED" --arg walgLatest "$WALG_LATEST" --arg walgStatus "$WALG_STATUS" \
         --arg walgOldAmd64 "$WALG_SHA_amd64" --arg walgOldArm64 "$WALG_SHA_arm64" \
         --arg walgNewAmd64 "$WALG_NEW_amd64" --arg walgNewArm64 "$WALG_NEW_arm64" \
+        --arg rclonePinned "$RCLONE_PINNED" --arg rcloneLatest "$RCLONE_LATEST" --arg rcloneStatus "$RCLONE_STATUS" \
+        --arg rcloneOldAmd64 "$RCLONE_SHA_amd64" --arg rcloneOldArm64 "$RCLONE_SHA_arm64" \
+        --arg rcloneNewAmd64 "$RCLONE_NEW_amd64" --arg rcloneNewArm64 "$RCLONE_NEW_arm64" \
         '{
             k3s: {
                 name: "k3s", pinned: $k3sPinned, latest: $k3sStable, status: $k3sStatus, gap: $k3sGap,
@@ -213,6 +249,11 @@ if [[ "$JSON" == 1 ]]; then
                 name: "wal-g", pinned: $walgPinned, latest: $walgLatest, status: $walgStatus,
                 checksums: { amd64: $walgNewAmd64, arm64: $walgNewArm64 },
                 pinnedChecksums: { amd64: $walgOldAmd64, arm64: $walgOldArm64 },
+            },
+            rclone: {
+                name: "rclone", pinned: $rclonePinned, latest: $rcloneLatest, status: $rcloneStatus,
+                checksums: { amd64: $rcloneNewAmd64, arm64: $rcloneNewArm64 },
+                pinnedChecksums: { amd64: $rcloneOldAmd64, arm64: $rcloneOldArm64 },
             },
         }'
 else
@@ -224,9 +265,14 @@ else
         printf '%-8s walg_checksums amd64 = %s\n' '' "$WALG_NEW_amd64"
         printf '%-8s walg_checksums arm64 = %s\n' '' "$WALG_NEW_arm64"
     fi
-    if [[ "$K3S_STATUS" == behind || "$WALG_STATUS" == behind ]]; then
-        printf '\nNeither bump is routine: docs/ops/K3S_UPGRADE.md, and docs/ops/BACKUPS.md section 8.\n'
+    printf '%-8s %-16s %-16s %s\n' rclone "$RCLONE_PINNED" "$RCLONE_LATEST" "$RCLONE_STATUS"
+    if [[ -n "$RCLONE_NEW_amd64" ]]; then
+        printf '%-8s rclone_checksums amd64 = %s\n' '' "$RCLONE_NEW_amd64"
+        printf '%-8s rclone_checksums arm64 = %s\n' '' "$RCLONE_NEW_arm64"
+    fi
+    if [[ "$K3S_STATUS" == behind || "$WALG_STATUS" == behind || "$RCLONE_STATUS" == behind ]]; then
+        printf '\nNo bump is routine: docs/ops/K3S_UPGRADE.md, and docs/ops/BACKUPS.md section 8.\n'
     fi
 fi
 
-[[ "$K3S_STATUS" == current && "$WALG_STATUS" == current ]] || exit 1
+[[ "$K3S_STATUS" == current && "$WALG_STATUS" == current && "$RCLONE_STATUS" == current ]] || exit 1

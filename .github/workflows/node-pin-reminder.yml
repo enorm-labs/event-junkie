@@ -1,13 +1,12 @@
-# Opens an issue when a node pin falls behind upstream, and never opens a pull request. `k3s_version`
-# and `walg_version` are `default =` strings in `infra/modules/environment/variables.tf`: no manifest
+# Opens an issue when a node pin falls behind upstream, and never opens a pull request. `k3s_version`,
+# `walg_version` and `rclone_version` (#6721) are `default =` strings in `infra/modules/environment/variables.tf`: no manifest
 # declares them, Renovate's allow-list excludes them (ADR-024), and k3s is not apt-managed, so a k3s
 # security release went unnoticed by every mechanism (#1068).
 #
-# **A reminder rather than a bot** because both values feed `user_data`, which no apply delivers
+# **A reminder rather than a bot** because the values feed `user_data`, which no apply delivers
 # (servers.tf ignores it, #4129): a green patch pull request that changes nothing on the node is
-# worse than the drift. For
-# wal-g, `walg_checksums` must move with the version or `backups.sh` aborts the boot, and no updater
-# can compute it — such a pull request would be green and break the next rebuild.
+# worse than the drift. For wal-g and rclone, the checksums must move with the version or
+# `backups.sh` / `offsite.sh` aborts the boot — such a pull request would be green and break the next rebuild.
 #
 # **The comparison is `scripts/upstream-node-pins.sh`**, which a person can run during a rebuild.
 # **Idempotent**: one issue per pin, keyed on the exact title.
@@ -79,7 +78,7 @@ jobs:
             const rebuild = [
               '## Not a routine version bump',
               '',
-              'Both pins feed cloud-init, and `servers.tf` ignores `user_data` after creation, ' +
+              'The node pins feed cloud-init, and `servers.tf` ignores `user_data` after creation, ' +
                 'so merging a bump **changes nothing on the running node**. Only a rebuild boots it, and a rebuild loses the k3s cluster, ' +
                 'Flux, the six hand-made Secrets, `/etc/wal-g/credentials.env` and OpenObserve\'s dashboards.',
               '',
@@ -178,6 +177,50 @@ jobs:
               });
             }
 
+            if (pins.rclone.status === 'behind') {
+              candidates.push({
+                title: `Bump rclone — the pinned ${pins.rclone.pinned} is behind`,
+                size: 'size:S',
+                body: [
+                  `**The pinned \`rclone_version\` is \`${pins.rclone.pinned}\`. The newest release is \`${pins.rclone.latest}\`.**`,
+                  '',
+                  'rclone copies the encrypted backups off Hetzner (`offsite.sh`, production only). Like wal-g it has no cluster blast ' +
+                    'radius, and like wal-g a copy that stops working is invisible until a restore needs it.',
+                  '',
+                  ...rebuild,
+                  '',
+                  '## The edit — both values, or the node does not boot',
+                  '',
+                  '`offsite.sh` verifies the `.deb` against the pinned SHA-256 under `set -euo pipefail`, so a version moved without its ' +
+                    'checksums aborts cloud-init.',
+                  '',
+                  '```hcl',
+                  `# ${variables}`,
+                  'variable "rclone_version" {',
+                  `  default = "${pins.rclone.latest}"`,
+                  '}',
+                  '',
+                  'variable "rclone_checksums" {',
+                  '  default = {',
+                  `    amd64 = "${pins.rclone.checksums.amd64}"`,
+                  `    arm64 = "${pins.rclone.checksums.arm64}"`,
+                  '  }',
+                  '}',
+                  '```',
+                  '',
+                  `Those two are the SHA-256 of \`rclone-${pins.rclone.latest}-linux-amd64.deb\` and \`-arm64.deb\`, read from the ` +
+                    'release\'s `SHA256SUMS`. The signature on that file is not checked, so review them once before the commit.',
+                  '',
+                  '## Done when',
+                  '',
+                  '- [ ] `rclone_version` and both `rclone_checksums` entries move in the same commit',
+                  '- [ ] The production PostgreSQL node runs the new version: the `.deb` installed in place as `offsite.sh` installs it, ' +
+                    'after `sha256sum -c` against the new checksum',
+                  '- [ ] `sudo -u postgres offsite check` passes on that node',
+                ].join('\n'),
+              });
+            }
+
             // Listing, not search: the search index is eventually consistent. `listForRepo` returns pull requests
             // too, and a same-titled one would suppress the reminder.
             const open = await github.paginate(github.rest.issues.listForRepo, {
@@ -228,6 +271,7 @@ jobs:
                { data: 'Upstream', header: true }, { data: 'Status', header: true }],
               ['k3s', pins.k3s.pinned, pins.k3s.latest, pins.k3s.status === 'behind' ? `behind (${pins.k3s.gap})` : 'current'],
               ['wal-g', pins.walg.pinned, pins.walg.latest, pins.walg.status],
+              ['rclone', pins.rclone.pinned, pins.rclone.latest, pins.rclone.status],
             ]);
             if (opened.length > 0) {
               summary.addRaw('Opened:').addList(opened);
@@ -236,6 +280,6 @@ jobs:
               summary.addRaw('Already open:').addList(skipped);
             }
             if (candidates.length === 0) {
-              summary.addRaw('Both pins are current.');
+              summary.addRaw('All three pins are current.');
             }
             await summary.write();
