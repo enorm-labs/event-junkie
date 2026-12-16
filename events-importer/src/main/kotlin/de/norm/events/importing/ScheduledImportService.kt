@@ -68,8 +68,6 @@ class ScheduledImportService(
      * Whether a source is due: never imported, or the interval has passed since the last. A
      * retrying source uses [retryInterval]; one whose budget is spent falls back to its plain
      * interval, which keeps it on the schedule (#659).
-     *
-     * @param now the tick's reference timestamp.
      */
     internal fun isDue(
         source: EventSourceEntity,
