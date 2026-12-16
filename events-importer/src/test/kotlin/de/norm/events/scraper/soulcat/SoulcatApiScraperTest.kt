@@ -153,6 +153,14 @@ class SoulcatApiScraperTest {
     }
 
     @Test
+    fun `leaves the Frantic Intros out of the genre (event 18839)`() {
+        val night = scrapeTitles("DJ Mr. Bacon in the Pan – Soul, Frantic Intros & Blues").single()
+
+        night.genre shouldBe "Soul, Blues"
+        night.artists.map { it.name } shouldContainExactly listOf("Mr. Bacon in the Pan")
+    }
+
+    @Test
     fun `gives no genre to a night whose tail is missing or only its format`() {
         val (noTail, formatOnly) = scrapeTitles("DJ Krawallisch", "DJ LOBOTOMY – VINYL-SESSION")
 

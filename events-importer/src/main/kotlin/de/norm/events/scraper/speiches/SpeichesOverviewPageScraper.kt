@@ -164,7 +164,8 @@ class SpeichesOverviewPageScraper(
      * without a country tag, an instrument note (`Marcos Coll m-harp`), a band's line-up after `=`, a label before `:`,
      * or a genre list glued on with a dash (`Tom Blacksmith (ITA/D )- Blues, Soul`). A name written all lower case,
      * such as the duo `glass and stone` (event 12518), is one act: it has no instrument note, and its `and` joins no bill.
-     * `Van Morrison Tribute Band Madame George` bills the band's own name (event 13039).
+     * `Van Morrison Tribute Band Madame George` bills the band's own name (event 13039). A Christmas night's label after the last act
+     * goes too: `Jürgen Gehrhardt, Carlos Dalelane X-Mas Groove- Blues, Soul, Rock´n´Roll` bills two acts (event 18876).
      */
     private fun actsOf(
         title: String,
@@ -178,6 +179,7 @@ class SpeichesOverviewPageScraper(
                 .replaceFirst(TRIBUTE_BAND_PREFIX, "")
                 .substringBefore(" = ")
                 .let(::withoutGenreTail)
+                .replace(CHRISTMAS_LABEL, "")
                 .replace(COUNTRY_TAG, "")
                 .replace(SERIES_LABEL, "")
         return names
@@ -248,6 +250,9 @@ class SpeichesOverviewPageScraper(
 
         /** A dash glued to the last act or its country tag; [SEGMENT_DASH] has already split on a spaced one. */
         val GENRE_TAIL = Regex("""\s*[-–]\s+(.+)$""")
+
+        /** `X-Mas Groove`, `Xmas Special`: the night's label after the last act, not part of its name. */
+        val CHRISTMAS_LABEL = Regex("""(?i)\s+x-?mas\b.*$""")
         val SERIES_LABEL = Regex("""^[^:]+:\s+""")
 
         /** Lower-case words after a name, the instrument abbreviations of `Remy Bankyln g. voc`. */

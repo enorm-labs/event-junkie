@@ -2,6 +2,7 @@ package de.norm.events.scraper.arcanoa
 
 import de.norm.events.event.EventType
 import de.norm.events.scraper.fixtureDocument
+import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.nulls.shouldBeNull
@@ -179,6 +180,14 @@ class ArcanoaOverviewPageScraperTest {
 
             event.map { it.title to it.artists.map { a -> a.name } } shouldBe
                 listOf("Arcana A Night Of Flow" to emptyList(), "Patch of Green" to listOf("Patch of Green"))
+        }
+
+        @Test
+        fun `bills no act for the Wednesday session billed as Irish Folk (events 18706, 18711, 18716)`() {
+            val event = scraper.scrape(fragment("Mi 03.03.Live: Irish Folk -<br>SpielleuteSession -Mittelaltermusik"), baseUrl).single()
+
+            event.title shouldBe "Irish Folk"
+            event.artists.shouldBeEmpty()
         }
 
         @Test

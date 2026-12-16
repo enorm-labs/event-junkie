@@ -309,7 +309,8 @@ class ArcanoaOverviewPageScraper(
 
         /**
          * Arcanoa's standing weekly formats, programmes rather than performers: the Monday/Tuesday
-         * open stage (`freie Bühne`) and jam, the Wednesday `SpielleuteSession` medieval night, the Liedermacher
+         * open stage (`freie Bühne`) and jam, the Wednesday `SpielleuteSession` medieval night (also billed as its style,
+         * `Irish Folk`, events 18706, 18711, 18716), the Liedermacher
          * festival, the songwriting workshop, and the venue's own name leading its house nights.
          * Venue-local rather than in the shared `NON_ARTIST_NAMES` denylist — every entry is specific
          * to this programme. Matched as a
@@ -320,7 +321,7 @@ class ArcanoaOverviewPageScraper(
          */
         private val RECURRING_FORMAT_PATTERN =
             Regex(
-                """\barcanoa\b|open\s*stage|freie\s+bühne|\bjam[\s-]*session\b|\bjam\b|spielleute|mittelalter""" +
+                """\barcanoa\b|open\s*stage|freie\s+bühne|\bjam[\s-]*session\b|\bjam\b|spielleute|mittelalter|irish\s+folk""" +
                     """|liedermacherfestival|singersongwriter|workshop|\ba\s+night\s+of\b""",
                 RegexOption.IGNORE_CASE
             )

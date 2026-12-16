@@ -226,6 +226,15 @@ class PrivatclubOverviewPageScraperTest {
         }
 
         @Test
+        fun `bills the DJs a party's subtitle names after w-slash (event 18817)`() {
+            val html = card("Party", "Yugoslavia Is Calling", subtitle = "w/ Shankee Po & Lekka")
+
+            val event = scraper.scrape(Jsoup.parse(html, baseUrl), baseUrl).single()
+
+            event.artists.map { it.name to it.role } shouldBe listOf("Shankee Po" to ArtistRole.DJ, "Lekka" to ArtistRole.DJ)
+        }
+
+        @Test
         fun `prefers the DJ paragraph over the subtitle`() {
             val html =
                 card(
