@@ -277,12 +277,12 @@ Expect `ok: newest <timestamp>, disk N%`. **`systemctl status` is not the check*
 cd infra && ./check-capacity.sh --probe staging      # orders a server and deletes it
 cd infra && ./check-capacity.sh --all                # advertised inventory
 cd infra && ./check-capacity.sh --probe cx33@nbg1    # one type, before an environment uses it
-scripts/upstream-node-pins.sh                        # are k3s and wal-g behind upstream?
+scripts/upstream-node-pins.sh                        # are k3s, wal-g and rclone behind upstream?
 ```
 
-**Neither pin bump is routine, and neither needs a rebuild.** `node-pin-reminder.yml` opens an issue weekly when either is behind, and never a pull request.
+**No node pin bump is routine, and none needs a rebuild.** `node-pin-reminder.yml` opens an issue weekly when one is behind, and never a pull request.
 [`K3S_UPGRADE.md`](K3S_UPGRADE.md) is the k3s procedure. `scripts/walg-upgrade.sh <env>` installs the wal-g pin in place, and
-[`BACKUPS.md`](BACKUPS.md) §8 says how and why.
+[`BACKUPS.md`](BACKUPS.md) §8 says how and why. `scripts/rclone-upgrade.sh production` installs the rclone pin in place, and BACKUPS.md §3a says how.
 
 **Only `--probe` answers the question.** The advertisement disagreed with the order path three times out of four, in both directions.
 

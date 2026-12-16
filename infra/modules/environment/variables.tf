@@ -537,7 +537,7 @@ variable "tfstate_bucket" {
 variable "rclone_version" {
   description = "rclone release tag for `offsite.sh`. Moves together with `rclone_checksums`, as `walg_version` does."
   type        = string
-  default     = "v1.76.0"
+  default     = "v1.76.1"
   nullable    = false
 }
 
@@ -545,8 +545,8 @@ variable "rclone_checksums" {
   description = "SHA-256 of the `rclone-<version>-linux-<arch>.deb` release assets, keyed by dpkg architecture, as `walg_checksums`."
   type        = map(string)
   default = {
-    amd64 = "9db7ee9b725bce7cdd195b9183449a4c6fb93cad3e6578e70b87c0bc7f6062e9"
-    arm64 = "c486d404ecbc4bb3d54052a0efaf9e652cf0d2c645e4523f7a2aefa112fe029c"
+    amd64 = "4518e2fe43af85d241153f03e85e0fc16f52d89c07425fc500cfa23b8b59d108"
+    arm64 = "9265560cfed1f2aad3f1db645cc807df1d635e7d0db276343f1f5d3dd94b9163"
   }
   nullable = false
 

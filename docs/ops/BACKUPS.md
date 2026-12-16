@@ -103,6 +103,19 @@ event-junkie-offsite/          Scaleway, fr-par, project event-junkie-offsite, O
 **`offsite.sh` installs it on the production PostgreSQL node** (`offsite_copy = true`). It pins rclone like wal-g, and `node-pin-reminder.yml` watches that pin like wal-g's (#6721). It writes `/etc/offsite/rclone.conf` and
 two timers: `offsite-copy` at 04:00, after the base backup, and `offsite-check` hourly. `/usr/local/bin/offsite copy | check` is the dispatcher.
 
+**A new rclone pin is installed in place, as wal-g's is.** `servers.tf` ignores `user_data`, so a merged bump does not reach the running node. After
+the merge, with the tunnel up (`scripts/ej.sh up production`), run:
+
+```sh
+scripts/rclone-upgrade.sh production --dry-run   # installed against pinned, and bootstrap.env's lines; changes nothing
+scripts/rclone-upgrade.sh production
+```
+
+The script reads the tag and both checksums from `variables.tf`. It checks the `.deb` against the pinned SHA-256 and installs it with `dpkg -i`. Then it
+patches the three `RCLONE_` lines of `bootstrap.env` and reads them back. Last, it runs `offsite check`, which lists the copy with the new binary. The
+script does not install while `offsite-copy` runs. §8 says why it patches `bootstrap.env` and does not run the boot script. The header of the script
+gives the exit codes.
+
 **Encrypted on the node, with `rclone crypt`.** The password lives in `/etc/offsite/credentials.env` and in the operator's password manager. **Without it
 the copy is unreadable, to Scaleway and to us.** Directory names stay plain, so the bucket's rules can tell `backups/` from `tfstate/`.
 

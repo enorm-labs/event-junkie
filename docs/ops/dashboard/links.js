@@ -1380,7 +1380,7 @@ window.EJ_LINKS = {
         },
         {
           "command": "scripts/upstream-node-pins.sh",
-          "note": "are k3s and wal-g behind upstream?"
+          "note": "are k3s, wal-g and rclone behind upstream?"
         }
       ]
     },
