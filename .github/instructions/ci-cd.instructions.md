@@ -74,8 +74,8 @@ The versions are in `validate-workflows.yml`; `/verify` runs both. The rules tha
   — ShellCheck the same way, shfmt at `SHFMT_VERSION` over every `.sh` but the cloud-init scripts (their bytes are `user_data`), plus the script test
   suites (`version-test.sh`, `version-deserved-test.sh`, `release-highlights-test.sh`). `validate-comments.yml` — `scripts/comment-lint.sh check`.
 - `http-test.yml` — `./gradlew httpTest` against an importer started as `dev-env.sh up importer` starts it, scheduling off (#6715). `ijhttp` is installed
-  before any Gradle call, because the task resolves it while the build configures. `IJHTTP_VERSION` and its checksum are bumped by hand: no Renovate
-  datasource lists the releases. Not required, so path-filtered.
+  before any Gradle call, because the task resolves it while the build configures. No Renovate datasource lists the releases, so
+  `/update-dependencies` bumps `IJHTTP_VERSION` and its checksum. Not required, so path-filtered.
 - `validate-dockerfiles.yml` — hadolint over every tracked Dockerfile at `HADOLINT_VERSION`. `validate-migrations.yml` — squawk over the migrations a PR
   **adds**, never the old ones, which are immutable; `.squawk.toml` says which rules are kept. `validate-links.yml` — lychee over every tracked `.md`,
   `--offline` on a PR (relative links and anchors), external links weekly; `lychee.toml` holds the exclusions. The weekly run skips
