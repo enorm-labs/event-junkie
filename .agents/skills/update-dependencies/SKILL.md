@@ -84,6 +84,13 @@ upper-bound removals, never bumps; raising an override belongs to `/security-tri
 
 `./gradlew clean build detektMain detektTest -PwarningsAsErrors` — `build` runs only the syntax-level `detekt` (#4013). On a failure caused by the bump: fix an import or a minor API change; revert a complex break and flag it.
 
+**Two generated files follow the versions, and CI fails each when it is stale.** Run both once every bump is in, the frontend's included, and commit what they write:
+
+- `scripts/notices-parity.sh` — `events-frontend/src/assets/notices.json` lists every backend and frontend version (`Validate Notices`).
+- `scripts/api-schema-parity.sh` and `scripts/api-schema-parity.sh importer`, after the gate wrote each OpenAPI document. A springdoc bump can change the
+  document with no code change: 3.3.0 made a Kotlin request field with a default optional, and the admin app's tests needed `!` (#6722). Then the
+  app's `npm run type-check`.
+
 ## Frontend (`events-frontend/`)
 
 Dependabot watches `npm` weekly, grouped, with `versioning-strategy: increase` — **check the open PRs first**; a `^` or `~` in `package.json` means that setting
