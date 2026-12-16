@@ -31,8 +31,7 @@ interface CachedImageRepository : CoroutineCrudRepository<CachedImageEntity, Lon
      * Image URLs that no [CachedImageEntity] covers yet, from all four tables.
      *
      * Raw SQL rather than calls into four modules, because all this needs is one column — see
-     * [ImageModule]. Schema-prefixed with the interpolated constant rather than a literal
-     * (ADR-004, #540).
+     * [ImageModule].
      *
      * **A source that prohibits its images has no URL here to find.** #807 made the importer store
      * `null` for a prohibited `image_url`, so the exclusion is structural rather than a predicate

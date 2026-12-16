@@ -87,9 +87,6 @@ data class ScrapedEvent(
      * tail. Never stored; [toEventEntity] reads the destination of a move out of it (#1551).
      */
     val statusNote: String? = null,
-    /**
-     * Raw artist names with their [ArtistRole], resolved by the service layer.
-     */
     val artists: List<ScrapedArtist> = emptyList(),
     /**
      * The names an event page credits for a role that is not a performance, such as the visuals
@@ -234,8 +231,7 @@ data class ScrapedEvent(
     internal fun storedTypeIsFallback(): Boolean = typeIsFallback && resolvedEventType().name == eventType
 
     /**
-     * Converts this scraped event into an [EventEntity]; pure, no I/O. The slug is regenerated from
-     * the event date, venue slug and title, plus [slugDiscriminator]. On updates [existing]'s `id`,
+     * The slug is regenerated from the event date, venue slug and title, plus [slugDiscriminator]. On updates [existing]'s `id`,
      * `sourceId` and `createdAt` are preserved.
      *
      * @param venueSlug the venue's slug, in the event slug for cross-venue uniqueness.
@@ -285,7 +281,6 @@ private fun resolveEventType(
 ): EventType {
     val resolved = EventType.parseOrDefault(rawType ?: EventType.OTHER.name)
     if (resolved != EventType.CONCERT && resolved != EventType.OTHER) return resolved
-    // Title-based festival signal first (stronger), then a format cue in the noisier genre field.
     val override =
         when {
             isFestivalTitle(title) -> EventType.FESTIVAL

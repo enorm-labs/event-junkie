@@ -10,7 +10,6 @@ import java.time.LocalDate
 
 @Suppress("TooManyFunctions") // One query per question the importer asks of the event table; each is named by what it answers.
 interface EventRepository : CoroutineCrudRepository<EventEntity, Long> {
-    /** Batch-fetches events by their source IDs to avoid N+1 queries during upsert. */
     fun findBySourceIdIn(sourceIds: Collection<String>): Flow<EventEntity>
 
     /**
@@ -57,9 +56,6 @@ interface EventRepository : CoroutineCrudRepository<EventEntity, Long> {
      * catches what a per-source metric cannot: every importer can report success while the programme
      * as a whole quietly ages out, because "imported 0 new events" and "imported nothing because
      * there is nothing left to import" look identical one source at a time.
-     *
-     * Derived rather than a `@Query`: `countBy*` is one of the forms Spring Data R2DBC does derive
-     * (ADR-002), so this needs no hand-written SQL and no schema prefix.
      */
     suspend fun countByEventDateGreaterThanEqual(date: LocalDate): Long
 
@@ -79,9 +75,7 @@ interface EventRepository : CoroutineCrudRepository<EventEntity, Long> {
      * `event_source_id IS NOT NULL` drops events created by hand through the admin API: no source to
      * tag them with, and no scraper the number could say anything about.
      *
-     * `GROUP BY` has no derived form (ADR-002), so this is raw SQL, schema-prefixed with the
-     * interpolated constant rather than a literal (ADR-004, #540). **The column aliases are the
-     * contract** — R2DBC maps a projection by label, nothing checks it at compile time, and
+     * **The column aliases are the contract** — R2DBC maps a projection by label, nothing checks it at compile time, and
      * `PerSourceEventsGaugeIntegrationTest` is what runs this against a real database.
      */
     @Query(
@@ -103,9 +97,6 @@ interface EventRepository : CoroutineCrudRepository<EventEntity, Long> {
      * field from a response answers § 19a UrhG. Deleting it is what answers § 16 UrhG, and it has to
      * happen when the prohibition is recorded rather than at the next import — a past event is never
      * scraped again, so nothing else would reach it.
-     *
-     * `@Modifying` with raw SQL because Spring Data R2DBC derives no `updateBy*` form (ADR-002), and
-     * schema-prefixed with the interpolated constant rather than a literal (ADR-004, #540).
      */
     @Modifying
     @Query(
@@ -161,8 +152,6 @@ interface EventRepository : CoroutineCrudRepository<EventEntity, Long> {
     fun findAllBy(pageable: Pageable): Flow<EventEntity>
 
     /**
-     * Finds events imported by a specific event source whose date falls within a given range.
-     *
      * Used to detect stale events that were previously imported but are no longer listed
      * on the source website. The [eventSourceId] FK directly identifies the source,
      * and the date range limits the scope to events we actually scraped (avoiding deletion
@@ -228,7 +217,6 @@ interface EventArtistRepository : CoroutineCrudRepository<EventArtistEntity, Lon
     /** The events that bill [artistId], for the admin listing's `artistId` filter. */
     fun findByArtistId(artistId: Long): Flow<EventArtistEntity>
 
-    /** Batch-fetches artist associations for multiple events to avoid N+1 queries. */
     fun findByEventIdIn(eventIds: Collection<Long>): Flow<EventArtistEntity>
 
     suspend fun deleteByEventId(eventId: Long)
@@ -237,7 +225,6 @@ interface EventArtistRepository : CoroutineCrudRepository<EventArtistEntity, Lon
 interface EventPromoterRepository : CoroutineCrudRepository<EventPromoterEntity, Long> {
     fun findByEventId(eventId: Long): Flow<EventPromoterEntity>
 
-    /** Batch-fetches promoter associations for multiple events to avoid N+1 queries. */
     fun findByEventIdIn(eventIds: Collection<Long>): Flow<EventPromoterEntity>
 
     suspend fun deleteByEventId(eventId: Long)

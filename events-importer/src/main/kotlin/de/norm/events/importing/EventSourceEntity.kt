@@ -15,7 +15,6 @@ import java.time.Instant
 @Table("event_source")
 data class EventSourceEntity(
     @Id val id: Long? = null,
-    /** FK to the venue this source imports events for. */
     val venueId: Long,
     /** Human-readable label (e.g. "Privatclub Website"). */
     val name: String,
@@ -25,13 +24,10 @@ data class EventSourceEntity(
     val url: String,
     /** Maps to an [EventSource] enum value identifying which [EventImporter] handles this source. */
     val sourceType: String,
-    /** Whether this source is actively scraped. Disabled sources are skipped. */
     val enabled: Boolean = true,
-    /** How often to import, in minutes. Defaults to 1440 (daily). */
     val importIntervalMinutes: Int = DEFAULT_IMPORT_INTERVAL_MINUTES,
     /** Number of consecutive failures. Reset to 0 on success. */
     val retryCount: Int = 0,
-    /** Maximum retry attempts before giving up. */
     val maxRetries: Int = DEFAULT_MAX_RETRIES,
     /** Cached ETag header for conditional requests (If-None-Match). */
     val etag: String? = null,
@@ -124,7 +120,6 @@ data class EventSourceEntity(
      * to the two values (V131).
      */
     val role: String = SourceRole.MAIN.name,
-    /** Optimistic locking version — prevents lost updates from concurrent modifications. */
     @Version val version: Long? = null,
     @CreatedDate val createdAt: Instant? = null,
     @LastModifiedDate val updatedAt: Instant? = null
@@ -132,10 +127,7 @@ data class EventSourceEntity(
     fun requiredId(): Long = requireNotNull(id) { "Persisted event source must have an ID" }
 
     companion object {
-        /** Default import interval: once per day (24 hours). */
         const val DEFAULT_IMPORT_INTERVAL_MINUTES = 1440
-
-        /** Default maximum number of retry attempts after failure. */
         const val DEFAULT_MAX_RETRIES = 3
     }
 }
@@ -148,10 +140,8 @@ enum class ImportStatus {
     /** No import running, initial state. */
     IDLE,
 
-    /** Import is currently in progress. */
     RUNNING,
 
-    /** Last import completed successfully. */
     SUCCESS,
 
     /** Last import failed with a transient error (e.g. network timeout, parse failure). Eligible for retry with backoff. */
