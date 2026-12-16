@@ -96,17 +96,25 @@ This is the standard "ship it" flow — the manual equivalent of
       after a merge, check that workflow before assuming anything about the issue.**
 
 8. **Watch the checks in the background.** Start the watcher right after `gh pr create`, as a background task (in Claude Code, `run_in_background`), and
-   carry on; the notification brings you back when CI settles. Do not call the PR green, and do not hand it over as done, before that notification arrives.
+   carry on. The watcher exits on the **first failed check**, so the notification brings you back as soon as a build breaks, not when the last check ends.
+   Otherwise it exits when every check has passed. Do not call the PR green, and do not hand it over as done, before a `done` notification arrives.
 
     ```sh
     url=https://github.com/enorm-labs/event-junkie/pull/<n>
-    until gh pr checks "$url" --json bucket --jq 'length > 0 and all(.bucket != "pending")' 2>/dev/null | grep -qx true; do
-        gh event listen --resource "$url" --event com.github.pull_request.check_suite.status.changed.v1 --timeout 2m
+    while :; do
+        s=$(gh pr checks "$url" --json bucket --jq 'if any(.bucket == "fail" or .bucket == "cancel") then "fail"
+            elif length > 0 and all(.bucket != "pending") then "done" else "wait" end' 2>/dev/null)
+        case $s in fail | done) break ;; esac
+        gh event listen --resource "$url" --event com.github.pull_request.check_suite.status.changed.v1 --timeout 2m > /dev/null 2>&1
         case $? in 0 | 8) ;; *) sleep 30 ;; esac
     done
+    echo "watcher: $s"
     gh pr checks "$url"
     ```
 
+    - **One watcher per PR.** A session that opened several PRs starts one background watcher for each, each with its own `url`.
+    - **`fail` does not mean the other checks finished.** They keep running. Read the remaining results with `gh pr checks <n>` before you push the
+      fix, so one push fixes every failure.
     - **An event only triggers the next read.** Each check suite sends its own event, and one sent while no listener is attached never arrives. The
       two-minute timeout (exit 8) bounds that loss. Any other failure, such as an account without the Event Streams preview (403), falls back to a
       30-second poll.
