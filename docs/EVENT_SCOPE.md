@@ -101,7 +101,8 @@ A title that bills the act with a band (`Ina Müller und Band`) is a music night
 [ADR-039](adr/ADR-039_A_COMEDIAN_HEADLINER_TYPES_AN_UNTYPED_NIGHT.md) has the rule.
 
 **The spoken language comes only from the venue's own words.** An explicit phrase sets it: "in English", "auf Deutsch",
-"Sprache: Deutsch", "OmU". It is set for `COMEDY`, `QUIZ`, `READING`, `SCREENING`, `SHOW` and `OTHER` only. The language of the
+"Sprache: Deutsch", "OmU". The importer reads German, English, Spanish, French, Italian, Turkish, Russian and Polish. For the
+six other languages, a phrase in the language itself also counts, for example "en español" or "po polsku". It is set for `COMEDY`, `QUIZ`, `READING`, `SCREENING`, `SHOW` and `OTHER` only. The language of the
 description is never used, because a German text often describes an English show (#2523).
 
 **A venue can have one house language for all its shows.** Its importer declares it on one of two grounds. The venue

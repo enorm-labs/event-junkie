@@ -196,6 +196,7 @@ describe('EventFilterBar spoken language', () => {
     expect(languageFilter()!.props('options')).toEqual([
       { value: 'en', label: 'English' },
       { value: 'de', label: 'German' },
+      { value: 'es', label: 'Spanish' },
     ])
     expect(languageFilter()!.props('hint')).toBe(
       'Only events whose listing names the language. Events that do not say are left out.',
