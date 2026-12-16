@@ -561,6 +561,9 @@ enum class EventSource {
     /** Tempodrom Berlin – the tented concert hall by the former Anhalter Bahnhof, hosting concerts, comedy, shows and congresses. */
     TEMPODROM,
 
+    /** Theaterschiff Potsdam – the Sturmvogel, a towed barge from 1924 with a stage and a pub in its hull, moored at the Schiffbauergasse. */
+    THEATERSCHIFF_POTSDAM,
+
     /** Theater im Delphi Berlin – a 1929 silent-cinema building in Weißensee, run as a theatre and concert hall for dance, music theatre and talks. */
     THEATER_IM_DELPHI,
 

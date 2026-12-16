@@ -22,8 +22,8 @@ repairing live in the [issue tracker](https://github.com/enorm-labs/event-junkie
 
 | Status                              | Meaning                                                                              | Count |
 | ----------------------------------- | ------------------------------------------------------------------------------------ | ----: |
-| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   220 |
-| 🔨 [Ready](#-ready-to-implement)    | Website analyzed, listings are scrapable — these are the next importers to build     |    10 |
+| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   221 |
+| 🔨 [Ready](#-ready-to-implement)    | Website analyzed, listings are scrapable — these are the next importers to build     |     9 |
 | ⛔ [Blocked](#-blocked--deferred)   | Website analyzed, but no usable listings (no programme page, JS-only, or too sparse) |   147 |
 | 📣 [Promoters](#-promoters)         | Cross-venue listings; enrich the venues' own events, never add events (ADR-043)      |    13 |
 | ❓ [Unanalyzed](#-not-analyzed-yet) | URL recorded, but the website still needs a first look                               |     5 |
@@ -46,10 +46,6 @@ schema change.
 | A-Trane                          | https://a-trane.de/                                                      | Club         | EventON cards: JSON-LD, style tags, ticket prices                               |
 | Abstand                          | https://radar.squat.net/en/node/1608                                     | Bar          | radar group API; bands only in prose                                            |
 | ACUD MACHT NEU                   | https://acudmachtneu.de/programm/                                        | Club         | WordPress; this and next month + event pages                                    |
-| Ofenhaus am Gaswerk              | https://www.bigfeeling-events.de/de/veranstaltungen                      | Concert Hall | BigFeeling Drupal list, its own cards + event pages                             |
-| S Arena Bernau                   | https://www.bigfeeling-events.de/de/veranstaltungen                      | Concert Hall | BigFeeling Drupal list, its own cards + event pages; Sport out                  |
-| Stadthalle am Steintor           | https://www.bigfeeling-events.de/de/veranstaltungen                      | Concert Hall | BigFeeling Drupal list, its own cards + event pages                             |
-| Stadthalle Falkensee             | https://stadthalle-falkensee.de/veranstaltungen/                         | Concert Hall | Falkensee; TYPO3 cards, text inline; text types it                              |
 | ÆDEN                             | https://aedenberlin.com/                                                 | Techno Club  | WordPress; /events → month pages; no prices                                     |
 | Admiralspalast                   | https://www.admiralspalast.theater/                                      | Theater      | Contao; one event per performance row; no prices                                |
 | Alte Kantine Kulturbrauerei      | https://alte-kantine.eu/                                                 | Concert Hall |                                                                                 |
@@ -174,6 +170,7 @@ schema change.
 | MS Hoppetosse                    | https://hoppetosse.berlin/                                               | Techno Club  | Shares the CdV listing; winter location only                                    |
 | Neue Kammerspiele                | https://neuekammerspiele.de/                                             | Theater      | TEC REST API; films out by genre category; game nights and broadcasts out       |
 | Neue Zukunft                     | https://neue-zukunft.org/                                                | Club         | Elfsight Event Calendar widget API                                              |
+| Ofenhaus am Gaswerk              | https://www.bigfeeling-events.de/de/veranstaltungen                      | Concert Hall | BigFeeling Drupal list, its own cards + event pages                             |
 | OHM                              | https://ohmberlin.com/                                                   | Techno Club  | Year-less dd/MM; only 1–3 nights listed at a time                               |
 | Olympiastadion Berlin            | https://olympiastadion.berlin/termine-und-tickets/                       | Arena        | WordPress; list + detail; sport dropped on the event page                       |
 | Orangerie Neukölln               | https://www.orangerie-nk.de/                                             | Bar          | Static one-pager; JSON-LD ItemList plus cards                                   |
@@ -202,6 +199,7 @@ schema change.
 | Ritter Butzke                    | https://club.ritterbutzke.com/events                                     | Techno Club  | Modus codebase, own template; stale slug dates                                  |
 | Roadrunner's Paradise            | http://www.roadrunners-paradise.de/                                      | Bar          | Retro HTML; rich data; year missing on some dates                               |
 | ROSA                             | https://www.rosaclub.de/dates                                            | Club         | Next.js; age-gate cookie; events in the flight payload                          |
+| S Arena Bernau                   | https://www.bigfeeling-events.de/de/veranstaltungen                      | Concert Hall | BigFeeling Drupal list, its own cards + event pages; Sport out                  |
 | Säälchen                         | https://www.holzmarkt.com/kalender                                       | Concert Hall | Drupal; shared calendar filtered by location                                    |
 | Scheinbar Varieté                | https://www.scheinbar.de/programm/                                       | Theater      | ProcessWire list by month; one show a night                                     |
 | Schlosspark Theater              | https://www.schlossparktheater.de/spielplan/kalender.html                | Theater      | PHP month pages; type from billing words                                        |
@@ -217,6 +215,8 @@ schema change.
 | Speakeazy                        | https://www.speakeazyberlin.de/events                                    | Bar          | Squarespace HTML, robots bars `?format=json`; door prices                       |
 | Speiches Rock- und Blueskneipe   | http://www.rockradio.de/rr_termine_speiche_werbung_termine_raumerstr.php | Bar          | rockradio.de table; weekday picks the year                                      |
 | Spindler & Klatt                 | https://www.spindlerklatt.com/club                                       | Club         | Static HTML cards; year from the weekday; date is the ID                        |
+| Stadthalle am Steintor           | https://www.bigfeeling-events.de/de/veranstaltungen                      | Concert Hall | BigFeeling Drupal list, its own cards + event pages                             |
+| Stadthalle Falkensee             | https://stadthalle-falkensee.de/veranstaltungen/                         | Concert Hall | Falkensee; TYPO3 cards, text inline; text types it                              |
 | Studio IIII                      | https://studioiiii.de/                                                   | Club         | Tilda cover blocks; year from weekday; no pages                                 |
 | Supamolly                        | https://www.supamolly.de/?p=programm                                     | Club         | Retro PHP; row id is the date stamp; no prices                                  |
 | Surprise Club                    | https://surprise-berlin.de/events-programs.php                           | Club         | Hand-built PHP; weekend only; date is the ID                                    |
@@ -227,6 +227,7 @@ schema change.
 | The Wall Comedy Club             | https://thewallcomedy.com/                                               | Comedy Club  | Spotagig JSON-LD; HTMX "Show more" partials                                     |
 | Theater an der Parkaue           | https://www.parkaue.de/spielplan/                                        | Theater      | Month pages + production pages; under 10 for children                           |
 | Theater im Delphi                | https://theater-im-delphi.de/programm/                                   | Concert Hall | One row per performance; prices only in a leak                                  |
+| Theaterschiff Potsdam            | https://www.theaterschiff-potsdam.de/spielplan-tickets/                  | Theater      | Oxygen list, 2 pages + shared run pages; no year                                |
 | Tiffany Club                     | https://tiffany-berlin.de/upcoming-events/                               | Club         | Elementor; year from the weekday; blurb per event page                          |
 | TIPI am Kanzleramt               | https://www.tipi-am-kanzleramt.de/de/programm/kalender.html              | Theater      | Bar jeder Vernunft parser; per-date JSON-LD                                     |
 | Torhaus Berlin                   | https://torhausberlin.de/de                                              | Other        | Next.js; cards paired with flight keys; no Küfa                                 |
@@ -261,7 +262,7 @@ schema change.
 | Zosch                            | https://www.zosch-berlin.de/                                             | Bar          | Laravel start page; year from the body id                                       |
 | Zur Klappe                       | https://zurklappe.org/events                                             | Techno Club  | Next.js flight payload; no genre or prices                                      |
 
-220 importer classes cover 220 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
+221 importer classes cover 221 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
 `EventSource` entries, the sources against the rows above. The two numbers are equal by chance. Kantine am Berghain is the
 only source without a class of its own. It shares the Berghain importer, and its rows have their own `sourceId` prefix,
 `kantine_am_berghain:`. Ballhaus Berlin is the opposite case. Its class exists, but it has no source, because its
@@ -297,7 +298,7 @@ test fixtures supply most of the "one field" rows, because a listing page usuall
   that one description holds both languages, with a marker between them.
 - **Evidence** is the page that shows the second language. A _captured page_ is a fixture that the scraper tests read.
 
-73 sources have a second language, 144 have none, and 3 are unknown. Eighteen translate the event text on a second page.
+73 sources have a second language, 145 have none, and 3 are unknown. Eighteen translate the event text on a second page.
 Twelve put both languages in one field.
 
 The importer cuts the description of every source at its marker (`withBilingualDescriptionSplit`). It does this before
@@ -331,10 +332,6 @@ the upsert stores none.
 | A-Trane                          | Yes             | One field: German, then `English`                    | One field          | https://a-trane.de/                                                                                                                |
 | Abstand                          | Unknown         | radar.squat.net sent a bot challenge                 | —                  |                                                                                                                                    |
 | ACUD MACHT NEU                   | No              | —                                                    | —                  |                                                                                                                                    |
-| Ofenhaus am Gaswerk              | No              | —                                                    | —                  |                                                                                                                                    |
-| S Arena Bernau                   | No              | —                                                    | —                  |                                                                                                                                    |
-| Stadthalle am Steintor           | No              | —                                                    | —                  |                                                                                                                                    |
-| Stadthalle Falkensee             | No              | —                                                    | —                  |                                                                                                                                    |
 | ÆDEN                             | No              | —                                                    | —                  |                                                                                                                                    |
 | Admiralspalast                   | No              | —                                                    | —                  |                                                                                                                                    |
 | Alte Kantine Kulturbrauerei      | No              | —                                                    | —                  |                                                                                                                                    |
@@ -459,6 +456,7 @@ the upsert stores none.
 | MS Hoppetosse                    | No              | —                                                    | —                  |                                                                                                                                    |
 | Neue Kammerspiele                | No              | —                                                    | —                  |                                                                                                                                    |
 | Neue Zukunft                     | No              | —                                                    | —                  |                                                                                                                                    |
+| Ofenhaus am Gaswerk              | No              | —                                                    | —                  |                                                                                                                                    |
 | OHM                              | No              | —                                                    | —                  |                                                                                                                                    |
 | Olympiastadion Berlin            | Yes             | `/en/` path, `hreflang`                              | Translated         | https://olympiastadion.berlin/en/dates-and-tickets/                                                                                |
 | Orangerie Neukölln               | Yes             | `?lang=en` on the link                               | Not on the listing | https://www.orangerie-nk.de/?lang=en                                                                                               |
@@ -487,6 +485,7 @@ the upsert stores none.
 | Ritter Butzke                    | No              | —                                                    | —                  |                                                                                                                                    |
 | Roadrunner's Paradise            | No              | —                                                    | —                  |                                                                                                                                    |
 | ROSA                             | No              | —                                                    | —                  |                                                                                                                                    |
+| S Arena Bernau                   | No              | —                                                    | —                  |                                                                                                                                    |
 | Säälchen                         | No              | —                                                    | —                  |                                                                                                                                    |
 | Scheinbar Varieté                | No              | —                                                    | —                  |                                                                                                                                    |
 | Schlosspark Theater              | No              | —                                                    | —                  |                                                                                                                                    |
@@ -502,6 +501,8 @@ the upsert stores none.
 | Speakeazy                        | Yes             | One field: German, `EN`, English                     | One field          | https://www.speakeazyberlin.de/events                                                                                              |
 | Speiches Rock- und Blueskneipe   | No              | —                                                    | —                  |                                                                                                                                    |
 | Spindler & Klatt                 | Yes             | `/en/` path, `hreflang`                              | Not on the listing | https://www.spindlerklatt.com/en/club                                                                                              |
+| Stadthalle am Steintor           | No              | —                                                    | —                  |                                                                                                                                    |
+| Stadthalle Falkensee             | No              | —                                                    | —                  |                                                                                                                                    |
 | Studio IIII                      | No              | —                                                    | —                  |                                                                                                                                    |
 | Supamolly                        | No              | —                                                    | —                  |                                                                                                                                    |
 | Surprise Club                    | No              | —                                                    | —                  |                                                                                                                                    |
@@ -512,6 +513,7 @@ the upsert stores none.
 | The Wall Comedy Club             | No              | —                                                    | —                  |                                                                                                                                    |
 | Theater an der Parkaue           | No              | —                                                    | —                  |                                                                                                                                    |
 | Theater im Delphi                | Yes             | `/en/` path                                          | Translated         | https://theater-im-delphi.de/en/programm/                                                                                          |
+| Theaterschiff Potsdam            | No              | —                                                    | —                  |                                                                                                                                    |
 | Tiffany Club                     | No              | —                                                    | —                  |                                                                                                                                    |
 | TIPI am Kanzleramt               | Yes             | `/en/` path, `hreflang`                              | Translated         | https://www.tipi-am-kanzleramt.de/en/whats-on/calendar.html                                                                        |
 | Torhaus Berlin                   | Yes             | `/en` path, `hreflang`                               | Not on the listing | https://torhausberlin.de/en                                                                                                        |
@@ -564,18 +566,17 @@ Colosseum and Gärten der Welt. They reached this document only through Loft, Pu
 the other direction, DNA. CLUB's 23 RA events appear nowhere in the venue's own calendar. Weight a promoter mention at
 least as heavily as an RA count when the next batch is prioritised.
 
-| Name                        | URL                                                                     | Type    | Priority | Comment                                                                                                                               |
-| --------------------------- | ----------------------------------------------------------------------- | ------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| Little Stage Bar            | https://littlestageclubneukoelln.wordpress.com/                         | Bar     | Low      | WordPress.com posts; date and time only in the prose                                                                                  |
-| KuBiZ                       | https://www.kubiz-wallenberg.de/                                        | Other   | Low      | WordPress posts; date in the title; jazz about monthly                                                                                |
-| Mein Freund Harvey          | https://www.meinfreundharvey.com/programm/                              | Bar     | Low      | Static page since the Jimdo site went; undated weekly nights (stand-up Wed, Fri, Sat; jazz piano Thu), occurrences derived as Havanna |
-| Villa Kuriosum              | https://www.villakuriosum.net/veranstaltungen/                          | Other   | Low      | TEC REST API; 37 events in 2026, mostly workshops                                                                                     |
-| Backsteinboot               | https://backsteinboot.org/program-(landing-page)-1                      | Club    | Low      | Cargo; month in HTML; mostly workshops and talks                                                                                      |
-| Theaterschiff Potsdam       | https://www.theaterschiff-potsdam.de/spielplan-tickets/                 | Theater | Low      | Potsdam; WordPress, 3 pages; no year; some rows at a church                                                                           |
-| Orangerie Oranienburg       | https://www.oranienburg-erleben.de/orangerie/                           | Other   | Low      | Oranienburg; WordPress HTML list; 10 events; classical out                                                                            |
-| Stadtklubhaus Hennigsdorf   | https://www.hennigsdorf.de/Stadtleben/Veranstaltungen/                  | Other   | Low      | Hennigsdorf; city calendar by venue, latin-1; about 10 events                                                                         |
-| CAPITOL Königs Wusterhausen | https://www.capitol-kw.de/reihe/S2/Kulturb%26uuml%3Bhne                 | Other   | Low      | Königs Wusterhausen; cinema CMS JSON; Kulturbühne series only                                                                         |
-| Kulturhaus Alte Schule      | https://www.alte-schule-woltersdorf.de/events/category/veranstaltungen/ | Other   | Low      | Woltersdorf; WordPress events; courses out; 3 stage events                                                                            |
+| Name                        | URL                                                                     | Type  | Priority | Comment                                                                                                                               |
+| --------------------------- | ----------------------------------------------------------------------- | ----- | -------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| Little Stage Bar            | https://littlestageclubneukoelln.wordpress.com/                         | Bar   | Low      | WordPress.com posts; date and time only in the prose                                                                                  |
+| KuBiZ                       | https://www.kubiz-wallenberg.de/                                        | Other | Low      | WordPress posts; date in the title; jazz about monthly                                                                                |
+| Mein Freund Harvey          | https://www.meinfreundharvey.com/programm/                              | Bar   | Low      | Static page since the Jimdo site went; undated weekly nights (stand-up Wed, Fri, Sat; jazz piano Thu), occurrences derived as Havanna |
+| Villa Kuriosum              | https://www.villakuriosum.net/veranstaltungen/                          | Other | Low      | TEC REST API; 37 events in 2026, mostly workshops                                                                                     |
+| Backsteinboot               | https://backsteinboot.org/program-(landing-page)-1                      | Club  | Low      | Cargo; month in HTML; mostly workshops and talks                                                                                      |
+| Orangerie Oranienburg       | https://www.oranienburg-erleben.de/orangerie/                           | Other | Low      | Oranienburg; WordPress HTML list; 10 events; classical out                                                                            |
+| Stadtklubhaus Hennigsdorf   | https://www.hennigsdorf.de/Stadtleben/Veranstaltungen/                  | Other | Low      | Hennigsdorf; city calendar by venue, latin-1; about 10 events                                                                         |
+| CAPITOL Königs Wusterhausen | https://www.capitol-kw.de/reihe/S2/Kulturb%26uuml%3Bhne                 | Other | Low      | Königs Wusterhausen; cinema CMS JSON; Kulturbühne series only                                                                         |
+| Kulturhaus Alte Schule      | https://www.alte-schule-woltersdorf.de/events/category/veranstaltungen/ | Other | Low      | Woltersdorf; WordPress events; courses out; 3 stage events                                                                            |
 
 **The [Clubcommission member list](https://www.clubcommission.de/members/) was read on 2026-10-03.** Its 187 members gave
 seven rows here, which are all imported now, and 26 rows in [Blocked](#-blocked--deferred). The rest are party collectives,
