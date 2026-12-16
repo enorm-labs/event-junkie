@@ -248,6 +248,19 @@ class FestsaalApiScraperTest {
     }
 
     @Test
+    fun `drops a food fair and keeps the market and the night beside it`() {
+        val json =
+            """{"items":[""" +
+                """{"id":1,"meta":{"slug":"pink-food-festival-2027"},"title":"Pink Food Festival","date":"2027-02-21",""" +
+                """"genre":{"title":"Food Festival"}},""" +
+                """{"id":2,"meta":{"slug":"street-food"},"title":"Berlin Street Food Sunday","date":"2027-03-07"},""" +
+                """{"id":3,"meta":{"slug":"xmas-market"},"title":"Kreuzberg Xmas Market","date":"2026-12-20"},""" +
+                """{"id":4,"meta":{"slug":"soul-food"},"title":"Soul Food Night","date":"2027-01-15","genre":{"title":"Soul"}}]}"""
+
+        scraper.scrape(json).map { it.sourceId } shouldBe listOf("festsaal:xmas-market", "festsaal:soul-food")
+    }
+
+    @Test
     fun `types a wrestling show as SHOW and mints no artist from its title`() {
         val wrestling = event("festsaal:live-wrestling-07-2026")
         wrestling.eventType shouldBe "SHOW"
