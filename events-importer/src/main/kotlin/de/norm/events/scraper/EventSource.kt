@@ -303,6 +303,9 @@ enum class EventSource {
     /** Kühlspot Social Club – a volunteer-run club in a listed Weißensee courtyard for improvised and experimental music and free jazz. */
     KUEHLSPOT,
 
+    /** Kulturgießerei Schöneiche – a former GDR art-trade building, run by a local arts association since 1990, for concerts, Kabarett and theatre. */
+    KULTURGIESSEREI,
+
     /** Kulturhaus Spandau – the district's own arts centre on Mauerstraße, with a theatre hall for comedy, operetta, poetry slams and magic shows. */
     KULTURHAUS_SPANDAU,
 

@@ -36,7 +36,7 @@ data class VenueResponse(
     @Schema(
         description =
             "District as a canonical slug: one of the 23 pre-2001 Berlin Bezirke, " +
-                "or a zone-C town (bernau, kleinmachnow, ludwigsfelde, neuenhagen, potsdam)",
+                "or a zone-C town (bernau, kleinmachnow, ludwigsfelde, neuenhagen, potsdam, schoeneiche)",
         implementation = District::class,
         nullable = true,
         example = "kreuzberg"
