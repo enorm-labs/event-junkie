@@ -151,7 +151,7 @@ class ConnectionResetTest {
         private val postgres: PostgreSQLContainer =
             PostgreSQLContainer(POSTGRES_TEST_IMAGE).withNetwork(network).withNetworkAliases(POSTGRES_ALIAS)
 
-        private val toxiproxy: ToxiproxyContainer = ToxiproxyContainer("ghcr.io/shopify/toxiproxy:2.12.0").withNetwork(network)
+        private val toxiproxy: ToxiproxyContainer = ToxiproxyContainer("ghcr.io/shopify/toxiproxy:2.13.0").withNetwork(network)
 
         private lateinit var proxy: Proxy
 
