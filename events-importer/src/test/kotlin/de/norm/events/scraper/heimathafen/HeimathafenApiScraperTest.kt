@@ -203,11 +203,11 @@ class HeimathafenApiScraperTest {
 
     // A choir meeting filed under `musik` that is an info evening about a music-theatre project; its title is the project (#6682).
     @Test
-    fun `types an info evening as other and bills no act whatever its category`() {
+    fun `drops an info evening whatever its category`() {
         fun infoEvening(
             title: String,
             content: String
-        ): ScrapedEvent =
+        ): List<ScrapedEvent> =
             scraper
                 .scrape(
                     """
@@ -217,22 +217,14 @@ class HeimathafenApiScraperTest {
                       "featured_images":{},"acf":{"event_performances":[{"performance_date_time":"01/10/2027 6:00 p.m."}]}}]
                     """.trimIndent()
                 ).events
-                .single()
 
-        val karlMarx =
-            infoEvening(
-                "WEM GEHÖRT DIE KARL-MARX-STRASSE?",
-                "<p>Mit einem großen Neuköllner Chortreffen lädt das <strong>Kollektiv Lauratibor</strong> zu einem " +
-                    "Info-Abend über das Musiktheaterprojekt »Wem gehört die Karl-Marx-Straße?« ein.</p>"
-            )
-        karlMarx.eventType shouldBe "OTHER"
-        karlMarx.artists.shouldBeEmpty()
-
-        val spelledShut = infoEvening("EIN PROJEKT", "<p>Ein Infoabend mit Chor.</p>")
-        spelledShut.eventType shouldBe "OTHER"
-        spelledShut.artists.shouldBeEmpty()
-
-        infoEvening("FOO FIGHTERS", "<p>Ein Konzert mit Chor.</p>").eventType shouldBe "CONCERT"
+        infoEvening(
+            "WEM GEHÖRT DIE KARL-MARX-STRASSE?",
+            "<p>Mit einem großen Neuköllner Chortreffen lädt das <strong>Kollektiv Lauratibor</strong> zu einem " +
+                "Info-Abend über das Musiktheaterprojekt »Wem gehört die Karl-Marx-Straße?« ein.</p>"
+        ).shouldBeEmpty()
+        infoEvening("EIN PROJEKT", "<p>Ein Infoabend mit Chor.</p>").shouldBeEmpty()
+        infoEvening("FOO FIGHTERS", "<p>Ein Konzert mit Chor.</p>").single().eventType shouldBe "CONCERT"
     }
 
     @Test
