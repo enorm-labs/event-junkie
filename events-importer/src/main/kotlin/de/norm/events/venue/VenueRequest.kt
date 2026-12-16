@@ -53,7 +53,7 @@ data class VenueRequest(
     @Schema(
         description =
             "District as a canonical slug. One of Berlin's 23 pre-2001 districts, never a borough or an Ortsteil, " +
-                "or a zone-C town (`bernau`, `kleinmachnow`, `ludwigsfelde`, `neuenhagen`, `potsdam`)",
+                "or a zone-C town (`bernau`, `kleinmachnow`, `ludwigsfelde`, `neuenhagen`, `potsdam`, `schoeneiche`)",
         example = "kreuzberg"
     )
     val district: District? = null,

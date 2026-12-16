@@ -22,8 +22,8 @@ repairing live in the [issue tracker](https://github.com/enorm-labs/event-junkie
 
 | Status                              | Meaning                                                                              | Count |
 | ----------------------------------- | ------------------------------------------------------------------------------------ | ----: |
-| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   217 |
-| 🔨 [Ready](#-ready-to-implement)    | Website analyzed, listings are scrapable — these are the next importers to build     |    13 |
+| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   218 |
+| 🔨 [Ready](#-ready-to-implement)    | Website analyzed, listings are scrapable — these are the next importers to build     |    12 |
 | ⛔ [Blocked](#-blocked--deferred)   | Website analyzed, but no usable listings (no programme page, JS-only, or too sparse) |   147 |
 | 📣 [Promoters](#-promoters)         | Cross-venue listings; enrich the venues' own events, never add events (ADR-043)      |    13 |
 | ❓ [Unanalyzed](#-not-analyzed-yet) | URL recorded, but the website still needs a first look                               |     5 |
@@ -140,6 +140,7 @@ schema change.
 | KØPI                             | https://koepi137.net/                                                    | Club         | radar group API; bill read from the description                                 |
 | Kreuzwerk                        | https://kreuzwerk.club/events                                            | Techno Club  | Ritter Butzke parsers; title, blurb on event page                               |
 | Kühlspot Social Club             | https://kuehlspot.com/                                                   | Other        | Elementor one-pager; line-up as Name – instrument                               |
+| Kulturgießerei                   | https://kulturgiesserei.de/veranstaltungen                               | Other        | Schöneiche; PHP list + event page; Treffen, Aktion out                          |
 | Kulturhaus Insel Berlin          | https://www.inselberlin.de/                                              | Concert Hall | Gatsby static-query JSON, then each night's page-data for its blurb             |
 | Kulturhaus Peter Edel            | https://www.peteredel.de/events/                                         | Concert Hall | Umbraco grid; month heading carries the year                                    |
 | Kulturhaus Spandau               | https://kulturhaus-spandau.de/programm/                                  | Other        | Theme REST API; house rooms only, not the Zitadelle                             |
@@ -258,7 +259,7 @@ schema change.
 | Zosch                            | https://www.zosch-berlin.de/                                             | Bar          | Laravel start page; year from the body id                                       |
 | Zur Klappe                       | https://zurklappe.org/events                                             | Techno Club  | Next.js flight payload; no genre or prices                                      |
 
-217 importer classes cover 217 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
+218 importer classes cover 218 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
 `EventSource` entries, the sources against the rows above. The two numbers are equal by chance. Kantine am Berghain is the
 only source without a class of its own. It shares the Berghain importer, and its rows have their own `sourceId` prefix,
 `kantine_am_berghain:`. Ballhaus Berlin is the opposite case. Its class exists, but it has no source, because its
@@ -294,7 +295,7 @@ test fixtures supply most of the "one field" rows, because a listing page usuall
   that one description holds both languages, with a marker between them.
 - **Evidence** is the page that shows the second language. A _captured page_ is a fixture that the scraper tests read.
 
-73 sources have a second language, 141 have none, and 3 are unknown. Eighteen translate the event text on a second page.
+73 sources have a second language, 142 have none, and 3 are unknown. Eighteen translate the event text on a second page.
 Twelve put both languages in one field.
 
 The importer cuts the description of every source at its marker (`withBilingualDescriptionSplit`). It does this before
@@ -422,6 +423,7 @@ the upsert stores none.
 | KØPI                             | No              | —                                                    | —                  |                                                                                                                                    |
 | Kreuzwerk                        | No              | —                                                    | —                  |                                                                                                                                    |
 | Kühlspot Social Club             | No              | —                                                    | —                  |                                                                                                                                    |
+| Kulturgießerei                   | No              | —                                                    | —                  |                                                                                                                                    |
 | Kulturhaus Insel Berlin          | Yes             | One field: `[English below]`                         | One field          | [captured page](../events-importer/src/test/resources/scraper/insel/insel-events.json)                                             |
 | Kulturhaus Peter Edel            | No              | —                                                    | —                  |                                                                                                                                    |
 | Kulturhaus Spandau               | No              | —                                                    | —                  |                                                                                                                                    |
@@ -565,7 +567,6 @@ least as heavily as an RA count when the next batch is prioritised.
 | Mein Freund Harvey          | https://www.meinfreundharvey.com/programm/                              | Bar          | Low      | Static page since the Jimdo site went; undated weekly nights (stand-up Wed, Fri, Sat; jazz piano Thu), occurrences derived as Havanna |
 | Villa Kuriosum              | https://www.villakuriosum.net/veranstaltungen/                          | Other        | Low      | TEC REST API; 37 events in 2026, mostly workshops                                                                                     |
 | Backsteinboot               | https://backsteinboot.org/program-(landing-page)-1                      | Club         | Low      | Cargo; month in HTML; mostly workshops and talks                                                                                      |
-| Kulturgießerei              | https://kulturgiesserei.de/veranstaltungen                              | Other        | Medium   | Schöneiche; PHP list with category; drop Treffen and Aktion                                                                           |
 | Stadthalle Falkensee        | https://stadthalle-falkensee.de/veranstaltungen/                        | Concert Hall | Medium   | Falkensee; TYPO3 page; touring shows; `Verschoben auf` rows                                                                           |
 | Kulturhaus Babelsberg       | https://kulturhausbabelsberg.de/de/veranstaltungen/                     | Other        | Low      | Potsdam; Contao, 2 pages; jazz series, improv, puppet shows                                                                           |
 | Theaterschiff Potsdam       | https://www.theaterschiff-potsdam.de/spielplan-tickets/                 | Theater      | Low      | Potsdam; WordPress, 3 pages; no year; some rows at a church                                                                           |
