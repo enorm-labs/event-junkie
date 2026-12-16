@@ -13391,6 +13391,68 @@ Accept: application/json
 %}
 
 # ————————————————————————————————————————————————————————————
+# Stadthalle Falkensee
+# ————————————————————————————————————————————————————————————
+
+### --- Create Stadthalle Falkensee venue ---
+POST {{importer-host}}/api/admin/venues
+Content-Type: application/json
+
+{
+    "name": "Stadthalle Falkensee",
+    "address": "Scharenbergstraße 15",
+    "city": "Falkensee",
+    "postalCode": "14612",
+    "district": "falkensee",
+    "latitude": 52.5624262,
+    "longitude": 13.0911948,
+    "websiteUrl": "https://stadthalle-falkensee.de/",
+    "description": "The town's twin hall near Falkensee station, a sports hall and an event hall built apart under one roof, with an 18-metre stage. The town of Falkensee runs it and rents it to touring promoters, for concerts, tribute shows, family musicals, comedy and party nights.",
+    "descriptionLanguage": "en",
+    "descriptionAlt": "Die Zwillingshalle der Stadt nahe dem Bahnhof Falkensee, eine Sporthalle und eine Veranstaltungshalle, baulich getrennt unter einem Dach, mit einer 18 Meter breiten Bühne. Die Stadt Falkensee betreibt sie und vermietet sie an Tourneeveranstalter, für Konzerte, Tribute-Shows, Familienmusicals, Comedy und Partys.",
+    "descriptionAltLanguage": "de",
+    "venueTypes": ["live-venue"],
+    "reviewedAt": "2026-12-16T21:00:00Z"
+}
+
+> {%
+    client.global.set("venue_id_stadthalle_falkensee", response.body.id);
+    client.test("Stadthalle Falkensee venue created", function () {
+        client.assert(response.status === 201, "Expected 201 but got " + response.status);
+    });
+%}
+
+### --- Create Stadthalle Falkensee event source ---
+POST {{importer-host}}/api/admin/event-sources
+Content-Type: application/json
+
+{
+    "venueId": {{venue_id_stadthalle_falkensee}},
+    "name": "Stadthalle Falkensee",
+    "url": "https://stadthalle-falkensee.de/veranstaltungen/",
+    "sourceType": "STADTHALLE_FALKENSEE",
+    "enabled": true,
+    "importIntervalMinutes": 1440,
+    "maxRetries": 3
+}
+
+> {%
+    client.test("Stadthalle Falkensee event source created", function () {
+        client.assert(response.status === 201, "Expected 201 but got " + response.status);
+    });
+%}
+
+### --- Trigger initial Stadthalle Falkensee import ---
+POST {{importer-host}}/api/admin/event-sources/stadthalle-falkensee/import
+Accept: application/json
+
+> {%
+    client.test("Stadthalle Falkensee import triggered", function () {
+        client.assert(response.status === 202, "Expected 202 but got " + response.status);
+    });
+%}
+
+# ————————————————————————————————————————————————————————————
 # Studio dB — not imported
 # ————————————————————————————————————————————————————————————
 

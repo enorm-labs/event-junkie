@@ -22,8 +22,8 @@ repairing live in the [issue tracker](https://github.com/enorm-labs/event-junkie
 
 | Status                              | Meaning                                                                              | Count |
 | ----------------------------------- | ------------------------------------------------------------------------------------ | ----: |
-| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   218 |
-| 🔨 [Ready](#-ready-to-implement)    | Website analyzed, listings are scrapable — these are the next importers to build     |    12 |
+| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   219 |
+| 🔨 [Ready](#-ready-to-implement)    | Website analyzed, listings are scrapable — these are the next importers to build     |    11 |
 | ⛔ [Blocked](#-blocked--deferred)   | Website analyzed, but no usable listings (no programme page, JS-only, or too sparse) |   147 |
 | 📣 [Promoters](#-promoters)         | Cross-venue listings; enrich the venues' own events, never add events (ADR-043)      |    13 |
 | ❓ [Unanalyzed](#-not-analyzed-yet) | URL recorded, but the website still needs a first look                               |     5 |
@@ -49,6 +49,7 @@ schema change.
 | Ofenhaus am Gaswerk              | https://www.bigfeeling-events.de/de/veranstaltungen                      | Concert Hall | BigFeeling Drupal list, its own cards + event pages                             |
 | S Arena Bernau                   | https://www.bigfeeling-events.de/de/veranstaltungen                      | Concert Hall | BigFeeling Drupal list, its own cards + event pages; Sport out                  |
 | Stadthalle am Steintor           | https://www.bigfeeling-events.de/de/veranstaltungen                      | Concert Hall | BigFeeling Drupal list, its own cards + event pages                             |
+| Stadthalle Falkensee             | https://stadthalle-falkensee.de/veranstaltungen/                         | Concert Hall | Falkensee; TYPO3 cards, text inline; text types it                              |
 | ÆDEN                             | https://aedenberlin.com/                                                 | Techno Club  | WordPress; /events → month pages; no prices                                     |
 | Admiralspalast                   | https://www.admiralspalast.theater/                                      | Theater      | Contao; one event per performance row; no prices                                |
 | Alte Kantine Kulturbrauerei      | https://alte-kantine.eu/                                                 | Concert Hall |                                                                                 |
@@ -259,7 +260,7 @@ schema change.
 | Zosch                            | https://www.zosch-berlin.de/                                             | Bar          | Laravel start page; year from the body id                                       |
 | Zur Klappe                       | https://zurklappe.org/events                                             | Techno Club  | Next.js flight payload; no genre or prices                                      |
 
-218 importer classes cover 218 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
+219 importer classes cover 219 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
 `EventSource` entries, the sources against the rows above. The two numbers are equal by chance. Kantine am Berghain is the
 only source without a class of its own. It shares the Berghain importer, and its rows have their own `sourceId` prefix,
 `kantine_am_berghain:`. Ballhaus Berlin is the opposite case. Its class exists, but it has no source, because its
@@ -295,7 +296,7 @@ test fixtures supply most of the "one field" rows, because a listing page usuall
   that one description holds both languages, with a marker between them.
 - **Evidence** is the page that shows the second language. A _captured page_ is a fixture that the scraper tests read.
 
-73 sources have a second language, 142 have none, and 3 are unknown. Eighteen translate the event text on a second page.
+73 sources have a second language, 143 have none, and 3 are unknown. Eighteen translate the event text on a second page.
 Twelve put both languages in one field.
 
 The importer cuts the description of every source at its marker (`withBilingualDescriptionSplit`). It does this before
@@ -332,6 +333,7 @@ the upsert stores none.
 | Ofenhaus am Gaswerk              | No              | —                                                    | —                  |                                                                                                                                    |
 | S Arena Bernau                   | No              | —                                                    | —                  |                                                                                                                                    |
 | Stadthalle am Steintor           | No              | —                                                    | —                  |                                                                                                                                    |
+| Stadthalle Falkensee             | No              | —                                                    | —                  |                                                                                                                                    |
 | ÆDEN                             | No              | —                                                    | —                  |                                                                                                                                    |
 | Admiralspalast                   | No              | —                                                    | —                  |                                                                                                                                    |
 | Alte Kantine Kulturbrauerei      | No              | —                                                    | —                  |                                                                                                                                    |
@@ -560,20 +562,19 @@ Colosseum and Gärten der Welt. They reached this document only through Loft, Pu
 the other direction, DNA. CLUB's 23 RA events appear nowhere in the venue's own calendar. Weight a promoter mention at
 least as heavily as an RA count when the next batch is prioritised.
 
-| Name                        | URL                                                                     | Type         | Priority | Comment                                                                                                                               |
-| --------------------------- | ----------------------------------------------------------------------- | ------------ | -------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| Little Stage Bar            | https://littlestageclubneukoelln.wordpress.com/                         | Bar          | Low      | WordPress.com posts; date and time only in the prose                                                                                  |
-| KuBiZ                       | https://www.kubiz-wallenberg.de/                                        | Other        | Low      | WordPress posts; date in the title; jazz about monthly                                                                                |
-| Mein Freund Harvey          | https://www.meinfreundharvey.com/programm/                              | Bar          | Low      | Static page since the Jimdo site went; undated weekly nights (stand-up Wed, Fri, Sat; jazz piano Thu), occurrences derived as Havanna |
-| Villa Kuriosum              | https://www.villakuriosum.net/veranstaltungen/                          | Other        | Low      | TEC REST API; 37 events in 2026, mostly workshops                                                                                     |
-| Backsteinboot               | https://backsteinboot.org/program-(landing-page)-1                      | Club         | Low      | Cargo; month in HTML; mostly workshops and talks                                                                                      |
-| Stadthalle Falkensee        | https://stadthalle-falkensee.de/veranstaltungen/                        | Concert Hall | Medium   | Falkensee; TYPO3 page; touring shows; `Verschoben auf` rows                                                                           |
-| Kulturhaus Babelsberg       | https://kulturhausbabelsberg.de/de/veranstaltungen/                     | Other        | Low      | Potsdam; Contao, 2 pages; jazz series, improv, puppet shows                                                                           |
-| Theaterschiff Potsdam       | https://www.theaterschiff-potsdam.de/spielplan-tickets/                 | Theater      | Low      | Potsdam; WordPress, 3 pages; no year; some rows at a church                                                                           |
-| Orangerie Oranienburg       | https://www.oranienburg-erleben.de/orangerie/                           | Other        | Low      | Oranienburg; WordPress HTML list; 10 events; classical out                                                                            |
-| Stadtklubhaus Hennigsdorf   | https://www.hennigsdorf.de/Stadtleben/Veranstaltungen/                  | Other        | Low      | Hennigsdorf; city calendar by venue, latin-1; about 10 events                                                                         |
-| CAPITOL Königs Wusterhausen | https://www.capitol-kw.de/reihe/S2/Kulturb%26uuml%3Bhne                 | Other        | Low      | Königs Wusterhausen; cinema CMS JSON; Kulturbühne series only                                                                         |
-| Kulturhaus Alte Schule      | https://www.alte-schule-woltersdorf.de/events/category/veranstaltungen/ | Other        | Low      | Woltersdorf; WordPress events; courses out; 3 stage events                                                                            |
+| Name                        | URL                                                                     | Type    | Priority | Comment                                                                                                                               |
+| --------------------------- | ----------------------------------------------------------------------- | ------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| Little Stage Bar            | https://littlestageclubneukoelln.wordpress.com/                         | Bar     | Low      | WordPress.com posts; date and time only in the prose                                                                                  |
+| KuBiZ                       | https://www.kubiz-wallenberg.de/                                        | Other   | Low      | WordPress posts; date in the title; jazz about monthly                                                                                |
+| Mein Freund Harvey          | https://www.meinfreundharvey.com/programm/                              | Bar     | Low      | Static page since the Jimdo site went; undated weekly nights (stand-up Wed, Fri, Sat; jazz piano Thu), occurrences derived as Havanna |
+| Villa Kuriosum              | https://www.villakuriosum.net/veranstaltungen/                          | Other   | Low      | TEC REST API; 37 events in 2026, mostly workshops                                                                                     |
+| Backsteinboot               | https://backsteinboot.org/program-(landing-page)-1                      | Club    | Low      | Cargo; month in HTML; mostly workshops and talks                                                                                      |
+| Kulturhaus Babelsberg       | https://kulturhausbabelsberg.de/de/veranstaltungen/                     | Other   | Low      | Potsdam; Contao, 2 pages; jazz series, improv, puppet shows                                                                           |
+| Theaterschiff Potsdam       | https://www.theaterschiff-potsdam.de/spielplan-tickets/                 | Theater | Low      | Potsdam; WordPress, 3 pages; no year; some rows at a church                                                                           |
+| Orangerie Oranienburg       | https://www.oranienburg-erleben.de/orangerie/                           | Other   | Low      | Oranienburg; WordPress HTML list; 10 events; classical out                                                                            |
+| Stadtklubhaus Hennigsdorf   | https://www.hennigsdorf.de/Stadtleben/Veranstaltungen/                  | Other   | Low      | Hennigsdorf; city calendar by venue, latin-1; about 10 events                                                                         |
+| CAPITOL Königs Wusterhausen | https://www.capitol-kw.de/reihe/S2/Kulturb%26uuml%3Bhne                 | Other   | Low      | Königs Wusterhausen; cinema CMS JSON; Kulturbühne series only                                                                         |
+| Kulturhaus Alte Schule      | https://www.alte-schule-woltersdorf.de/events/category/veranstaltungen/ | Other   | Low      | Woltersdorf; WordPress events; courses out; 3 stage events                                                                            |
 
 **The [Clubcommission member list](https://www.clubcommission.de/members/) was read on 2026-10-03.** Its 187 members gave
 seven rows here, which are all imported now, and 26 rows in [Blocked](#-blocked--deferred). The rest are party collectives,
