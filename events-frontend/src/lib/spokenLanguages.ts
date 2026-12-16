@@ -2,8 +2,8 @@ import type { EventType } from '@/api/types'
 
 // The spoken-language filter (#2524). Its codes are a subset of `SpokenLanguage` in events-core.
 
-/** The languages the filter offers, in display order. The BFF accepts any code; these two hold the listings. */
-export const FILTER_LANGUAGES: readonly string[] = ['en', 'de']
+/** The languages the filter offers, in display order. The BFF accepts any code; the other codes wait until listings hold them (#6688). */
+export const FILTER_LANGUAGES: readonly string[] = ['en', 'de', 'es']
 
 /**
  * The event types whose listings say what language is spoken: they held 862 of the 864 events

@@ -63,6 +63,39 @@ private val BILINGUAL_MARKER =
     )
 
 /**
+ * "in Italian cinema" names a cinema, not what is spoken: after "in <language>", only a
+ * conjunction or a preposition may follow.
+ */
+private const val NO_NOUN_AFTER =
+    """(?![\s-]+(?!(?:and|und|or|oder|with|mit|by|von|at|im|in|on|am|for|für|only|nur)\b)\p{L})"""
+
+/**
+ * The phrases of [ENGLISH_MARKER] for another language, plus [own] in the language itself
+ * (#6688). [english] and [german] are the adjectives; [name] is the language's name for itself.
+ */
+private fun otherMarker(
+    english: String,
+    german: String,
+    name: String,
+    own: String
+) = phrase(
+    """\bin\s+$english\b$NO_NOUN_AFTER|\bauf\s+(?:$german)\b|\b(?:$german)sprachige[mnrs]?\s+$SHOW_NOUN|\b$english[\s-]+language\b""" +
+        """|\bin\s+(?:$german)er\s+sprache\b|\b$english(?:[\s-]+speaking)?[\s-]+$SHOW_NOUN""" +
+        """|\b(?:sprache|language):\s*(?:$german|$english|$name)(?!\p{L})|$own"""
+)
+
+private val OTHER_MARKERS: List<Pair<Regex, SpokenLanguage>> =
+    listOf(
+        otherMarker("spanish", "spanisch", "espa[ñn]ol", """\ben\s+(?:espa[ñn]ol|castellano)\b""") to SpokenLanguage.SPANISH,
+        otherMarker("french", "franz(?:ö|oe|o)sisch", "fran[çc]ais", """\ben\s+fran[çc]ais\b""") to SpokenLanguage.FRENCH,
+        otherMarker("italian", "italienisch", "italiano", """\bin\s+(?:lingua\s+)?italian[oa]\b""") to SpokenLanguage.ITALIAN,
+        otherMarker("turkish", "t(?:ü|ue|u)rkisch", "t[üu]rk[çc]e", """\bt[üu]rk[çc]e\b""") to SpokenLanguage.TURKISH,
+        // Java's \b knows only ASCII letters, so the Cyrillic phrases are bounded by letter lookarounds.
+        otherMarker("russian", "russisch", "русский", """(?<!\p{L})(?:на\s+русском|по-русски)(?!\p{L})""") to SpokenLanguage.RUSSIAN,
+        otherMarker("polish", "polnisch", "polski", """\bpo\s+polsku\b""") to SpokenLanguage.POLISH
+    )
+
+/**
  * The languages [title], [subtitle] and [description] state, for an event of [type]. The title
  * and subtitle win over the description, which may quote another show. Never inferred from the
  * language the text is written in: a German blurb for an English show is common.
@@ -90,7 +123,7 @@ fun detectSpokenLanguages(
 private fun readLanguages(text: String): SpokenLanguages {
     val subtitle = SUBTITLE_MARKERS.firstOrNull { (marker, _) -> marker.containsMatchIn(text) }?.second
     val spokenText = SUBTITLE_MARKERS.fold(text) { rest, (marker, _) -> marker.replace(rest, " ") }
-    val found =
+    val germanAndEnglish =
         when {
             BILINGUAL_MARKER.containsMatchIn(spokenText) -> {
                 setOf(SpokenLanguage.GERMAN, SpokenLanguage.ENGLISH)
@@ -103,6 +136,7 @@ private fun readLanguages(text: String): SpokenLanguages {
                 )
             }
         }
+    val found = germanAndEnglish + OTHER_MARKERS.filter { (marker, _) -> marker.containsMatchIn(spokenText) }.map { it.second }
     return SpokenLanguages(
         spoken = found.sortedBy { it.ordinal }.map { it.code }.ifEmpty { null },
         subtitle = subtitle?.code

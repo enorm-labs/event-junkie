@@ -5,6 +5,7 @@ import de.norm.events.event.SpokenLanguage
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.CsvSource
 import org.junit.jupiter.params.provider.ValueSource
 
 /** Unit tests for [detectSpokenLanguages]. Every string is a venue's own, from a local import. */
@@ -85,6 +86,84 @@ class SpokenLanguagesTest {
     )
     fun `a language word that describes something else is no marker`(description: String) {
         spoken("Showcase", description) shouldBe null
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        value = [
+            // Z Bar (#6688), the Theater im Delphi and the Volksbühne.
+            "Comedia en español: Invasión Latina|es",
+            "stand-up en Español|es",
+            "Kurulu Düzen Comedy, Berlin’de kurulan bir Türkçe komedi kollektifidir.|tr",
+            "Süre: Yaklaşık 90 dakika, arasız. Oyun dili: Türkçe|tr",
+            "New Age Doom · auf Russisch mit dt. ÜT|ru"
+        ]
+    )
+    fun `a venue's phrase for another language sets it`(
+        text: String,
+        code: String
+    ) {
+        spoken("Showcase", text) shouldBe listOf(code)
+    }
+
+    // The phrase shapes #6688 names. No production listing bills its language this way yet.
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        value = [
+            "Die Show ist auf Spanisch.|es",
+            "Show in Spanish, every Tuesday|es",
+            "Eine spanischsprachige Show mit vier Comedians|es",
+            "Sprache: Spanisch|es",
+            "Improvisation en français|fr",
+            "Die Vorstellung ist auf Französisch.|fr",
+            "Stand-up in French with friends|fr",
+            "Commedia in italiano|it",
+            "Lesung auf Italienisch|it",
+            "Die Show ist auf Türkisch.|tr",
+            "Стендап на русском языке|ru",
+            "Language: Russian|ru",
+            "Stand-up po polsku|pl",
+            "Ein Abend auf Polnisch|pl"
+        ]
+    )
+    fun `a phrase that names another language sets it`(
+        text: String,
+        code: String
+    ) {
+        spoken("Showcase", text) shouldBe listOf(code)
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = [
+            // A genre, not a language: the Schlosspark Theater.
+            "Französische Komödie mit Dieter Hallervorden u.a.",
+            // The shapes a reviewer asks about: food, a place, a cinema, a performer, a verb.
+            "Dazu gibt es spanische Küche.",
+            "A night in Spanish Harlem",
+            "Ein Abend mit französischen Chansons",
+            "Ein Klassiker in Italian cinema",
+            "Der türkische Comedian kommt nach Berlin",
+            "Russische Literatur im Gespräch",
+            "Polnische Spezialitäten an der Bar",
+            "We polish our jokes every week"
+        ]
+    )
+    fun `a word that only mentions another language is no marker`(description: String) {
+        spoken("Showcase", description) shouldBe null
+    }
+
+    @Test
+    fun `another language comes beside German or English`() {
+        spoken("Showcase", "Die Show ist auf Deutsch und auf Spanisch.") shouldBe listOf("de", "es")
+        spoken("Showcase", "Stand-up in English and in French") shouldBe listOf("en", "fr")
+    }
+
+    @Test
+    fun `a concert stays empty in another language too`() {
+        spoken("Canciones en español", type = EventType.CONCERT) shouldBe null
     }
 
     @Test
