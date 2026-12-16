@@ -16,8 +16,8 @@
 #
 # **Every version is read out of the Terraform file, never restated here**, and an extraction that
 # matches nothing is an error. **A bump is not routine**: the values feed `user_data`, which reaches a
-# node only at a rebuild, and k3s and wal-g also install in place on a running node (docs/ops/K3S_UPGRADE.md, and
-# scripts/walg-upgrade.sh from BACKUPS.md §8). A person decides; nothing here opens a pull request. **`walg_checksums` moves with
+# node only at a rebuild, and all three also install in place on a running node (docs/ops/K3S_UPGRADE.md,
+# scripts/walg-upgrade.sh from BACKUPS.md §8, scripts/rclone-upgrade.sh from §3a). A person decides; nothing here opens a pull request. **`walg_checksums` moves with
 # `walg_version` or the node does not boot** — backups.sh verifies the tarball against the pinned
 # SHA-256 — so this prints the two replacement checksums. `rclone_checksums` is the same for
 # offsite.sh; those come from the release's own `SHA256SUMS`, with no download.

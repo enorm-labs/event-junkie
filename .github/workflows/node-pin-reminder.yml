@@ -214,9 +214,9 @@ jobs:
                   '## Done when',
                   '',
                   '- [ ] `rclone_version` and both `rclone_checksums` entries move in the same commit',
-                  '- [ ] The production PostgreSQL node runs the new version: the `.deb` installed in place as `offsite.sh` installs it, ' +
-                    'after `sha256sum -c` against the new checksum',
-                  '- [ ] `sudo -u postgres offsite check` passes on that node',
+                  '- [ ] The production PostgreSQL node runs the new version: after the merge, `scripts/rclone-upgrade.sh production` ' +
+                    '(`--dry-run` first) installs it in place and patches `bootstrap.env`',
+                  '- [ ] `offsite check` passes on that node: `rclone-upgrade.sh` runs it last',
                 ].join('\n'),
               });
             }
