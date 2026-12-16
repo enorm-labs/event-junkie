@@ -783,8 +783,8 @@ window.EJ_LINKS = {
           "statusText": ""
         },
         {
-          "url": "https://kotlinlang.org/docs/whatsnew24.html",
-          "label": "kotlinlang.org/docs/whatsnew24.html",
+          "url": "https://kotlinlang.org/docs/whatsnew25.html",
+          "label": "kotlinlang.org/docs/whatsnew25.html",
           "what": "What's new in Kotlin — <code>whatsnew&lt;major&gt;&lt;minor&gt;.html</code>, move it with the version bump",
           "whatText": "What's new in Kotlin — whatsnew<major><minor>.html, move it with the version bump",
           "status": "",

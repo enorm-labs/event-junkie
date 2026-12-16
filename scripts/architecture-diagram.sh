@@ -52,7 +52,7 @@ BUILD_DIR="$REPO_ROOT/build/architecture"
 
 # Pinned for the same reason the Helm and oxfmt versions are: a renderer that floats is a picture
 # that changes without the chart changing. `render` is the only verb that needs it.
-KUBEDIAGRAMS_VERSION='0.8.0'
+KUBEDIAGRAMS_VERSION='0.9.0'
 
 RELEASE_NAME='event-junkie'
 NAMESPACE='event-junkie'
