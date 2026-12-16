@@ -20,12 +20,6 @@ import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.web.bind.annotation.RestController
 
-/**
- * Admin REST controller for managing event sources and triggering imports.
- *
- * Provides endpoints for event source CRUD, manual import triggers, and
- * retry operations. All endpoints live under `/api/admin/event-sources`.
- */
 @RestController
 @RequestMapping("/api/admin/event-sources")
 @Tag(name = "Admin: Event Sources", description = "Endpoints for managing event sources and triggering imports")
@@ -35,11 +29,7 @@ class EventSourceController(
     private val importJobLauncher: ImportJobLauncher,
     private val eventSourceService: EventSourceService
 ) {
-    // -- Import operations ---
-
     /**
-     * Triggers a background import for all enabled event sources.
-     *
      * Returns `202 Accepted` immediately; the import runs asynchronously (see
      * [ImportJobLauncher]) so its duration is decoupled from the request. Each source is
      * processed independently — a failure in one does not prevent others from being imported.
@@ -54,8 +44,6 @@ class EventSourceController(
     }
 
     /**
-     * Triggers a background import for a single event source identified by its slug.
-     *
      * Returns `202 Accepted` immediately; the import runs asynchronously (see
      * [ImportJobLauncher]). Poll `GET /api/admin/event-sources/{slug}` to observe its status.
      *
@@ -80,14 +68,6 @@ class EventSourceController(
         return ImportTriggeredResponse(message = message, sourceSlug = slug)
     }
 
-    // -- CRUD operations ---
-
-    /**
-     * Lists all event sources with their current status and scheduling metadata.
-     *
-     * Pagination and sorting are controlled by query parameters
-     * (e.g. `?page=0&size=20&sort=name,asc`).
-     */
     @GetMapping
     @Operation(summary = "List all event sources with their status")
     suspend fun listSources(
@@ -98,8 +78,6 @@ class EventSourceController(
     /**
      * The slug is auto-generated from the source name using [de.norm.events.slug.SlugGenerator].
      * The source starts in IDLE status, ready for the scheduler to pick up.
-     *
-     * @return the created event source with generated slug and default metadata.
      */
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
@@ -109,8 +87,6 @@ class EventSourceController(
     ): EventSourceResponse = eventSourceService.create(request)
 
     /**
-     * Retrieves a single event source by its slug.
-     *
      * @throws EventSourceNotFoundException if no source with the given slug exists.
      */
     @GetMapping("/{slug}")
@@ -140,8 +116,6 @@ class EventSourceController(
     ): TranslationRunResponse = descriptionTranslationService.translateOnDemand(slug, eventSlug)
 
     /**
-     * Partially updates an event source's configuration.
-     *
      * Accepts `enabled`, `importIntervalMinutes`, `maxRetries`, the four licence fields added by
      * #283 — `descriptionLicence`, `imageLicence`, `licenceSourceUrl` and `licenceNote` — and
      * `translationLicence` (#2561).
@@ -162,11 +136,7 @@ class EventSourceController(
         @Valid @RequestBody request: EventSourceUpdateRequest
     ): EventSourceResponse = eventSourceService.update(slug, request)
 
-    // -- Retry operations ---
-
     /**
-     * Resets all failed event sources back to IDLE for immediate retry.
-     *
      * Useful after fixing a network issue or scraper bug — all failed sources
      * are picked up by the scheduler on the next tick.
      */
@@ -175,8 +145,6 @@ class EventSourceController(
     suspend fun retryAll(): Map<String, Int> = mapOf("resetCount" to eventSourceService.retryAll())
 
     /**
-     * Resets a single failed event source for immediate retry.
-     *
      * Clears the error state, resets `retryCount` to 0, and sets status back to IDLE
      * so the scheduler will pick it up on the next tick.
      *
@@ -189,11 +157,7 @@ class EventSourceController(
         @PathVariable slug: String
     ): EventSourceResponse = eventSourceService.retry(slug)
 
-    // -- Delete ---
-
     /**
-     * Deletes an event source by its slug.
-     *
      * @throws EventSourceNotFoundException if no source with the given slug exists.
      */
     @DeleteMapping("/{slug}")
