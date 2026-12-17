@@ -139,7 +139,7 @@ describe('WatchPicker', () => {
     expect(account.watchAct).toHaveBeenCalledWith(MODERAT.mbid)
     expect(rows(view)[0]!.text()).toContain('We will tell you')
     expect(rows(view)[0]!.find('button').exists()).toBe(false)
-    expect(view.emitted('change')).toHaveLength(1)
+    expect(view.emitted('change')).toEqual([[undefined]])
     expect(view.find('a[href="/en/following?tab=follows"]').exists()).toBe(true)
   })
 
@@ -153,7 +153,8 @@ describe('WatchPicker', () => {
     await button.trigger('click')
     await flushPromises()
 
-    expect(rows(view)[2]!.text()).toContain('Followed: it is on the site already')
+    expect(rows(view)[2]!.text()).toContain('Following Moderatto')
+    expect(view.emitted('change')).toEqual([[{ slug: 'moderatto', name: 'Moderatto' }]])
   })
 
   it('marks what the account watches already, without a press', async () => {

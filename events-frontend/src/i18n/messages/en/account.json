@@ -130,7 +130,7 @@
     "notify": "Notify me",
     "notifyLabel": "Notify me when {name} plays Berlin",
     "watching": "We will tell you",
-    "followed": "Followed: it is on the site already",
+    "followed": "Following {name}",
     "privacy": "Your search goes to MusicBrainz from our server, without your IP address.",
     "list": "Waiting for a Berlin date ({count})",
     "kind": "No Berlin date yet",

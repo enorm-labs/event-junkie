@@ -130,7 +130,7 @@
     "notify": "Benachrichtigen",
     "notifyLabel": "Benachrichtigen, sobald {name} in Berlin spielt",
     "watching": "Wir sagen Bescheid",
-    "followed": "Gefolgt: schon auf der Seite",
+    "followed": "Du folgst {name}",
     "privacy": "Deine Suche geht von unserem Server an MusicBrainz, ohne deine IP-Adresse.",
     "list": "Warten auf einen Termin in Berlin ({count})",
     "kind": "Noch kein Termin in Berlin",

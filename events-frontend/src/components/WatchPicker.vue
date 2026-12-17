@@ -29,7 +29,8 @@ const props = defineProps<{
   /** No link to the Following page after a pick: the page itself. */
   noHint?: boolean
 }>()
-const emit = defineEmits<{ change: [] }>()
+/** `followed` names the artist a pick followed, because the site carries it already. */
+const emit = defineEmits<{ change: [followed?: { slug: string; name: string }] }>()
 
 const { t } = useI18n()
 const localePath = useLocalePath()
@@ -106,7 +107,7 @@ async function pick(candidate: MusicBrainzCandidate) {
     done.value = new Set([...done.value, candidate.mbid])
     if (outcome.followed) followed.value = new Set([...followed.value, candidate.mbid])
     picked.value = true
-    emit('change')
+    emit('change', outcome.followed ? { slug: outcome.followed, name: candidate.name } : undefined)
   } catch (e) {
     problem.value =
       e instanceof ApiError && e.status === 409
@@ -179,7 +180,7 @@ function meta(candidate: MusicBrainzCandidate): string {
             <Check aria-hidden="true" class="size-4" />
             {{
               followed.has(candidate.mbid) || candidate.followSlug
-                ? t('account.watch.followed')
+                ? t('account.watch.followed', { name: candidate.name })
                 : t('account.watch.watching')
             }}
           </p>

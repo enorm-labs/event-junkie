@@ -16,6 +16,7 @@ const account = vi.hoisted(() => ({
   fetchFollowingToday: vi.fn<() => Promise<unknown[]>>(),
   fetchSearches: vi.fn<() => Promise<unknown[]>>(),
   fetchWatches: vi.fn<() => Promise<unknown[]>>(),
+  fetchFollowNotify: vi.fn<(kind: string, slug: string) => Promise<string | null>>(),
   fetchPushKey: vi.fn<() => Promise<string | null>>(),
 }))
 const getMock = vi.hoisted(() => vi.fn<(path: string, options?: unknown) => Promise<unknown>>())
@@ -255,5 +256,32 @@ describe('FollowingView on Back from an event', () => {
     const view = await mountAt('/en/following')
     expect(view.text()).not.toContain('Night 7')
     expect(view.text()).not.toContain('Later 1')
+  })
+})
+
+describe('FollowingView, an act followed through Add an act (#6783)', () => {
+  it('lists the artist and counts it at once, and keeps a row kept for an undo', async () => {
+    account.fetchFollowNotify.mockResolvedValue('off')
+    const view = await mountAt('/en/following?tab=follows')
+    // Ada unfollowed on this visit: its row stays for an undo.
+    await followsPanel(view)
+      .findAll('li')[0]!
+      .findAll('button')
+      .find((b) => b.text().startsWith('Following'))!
+      .trigger('click')
+    await flushPromises()
+    expect(account.unfollow).toHaveBeenCalledWith('artist', 'ada')
+    expect(tabs(view)[1]!.text()).toBe('You follow (1)')
+
+    view
+      .findComponent({ name: 'WatchList' })
+      .vm.$emit('change', { slug: 'moderat', name: 'Moderat' })
+    await flushPromises()
+
+    expect(account.fetchFollowNotify).toHaveBeenCalledWith('artist', 'moderat')
+    expect(followsPanel(view).find('a[href="/en/artists/moderat"]').exists()).toBe(true)
+    expect(followsPanel(view).find('a[href="/en/artists/ada"]').exists()).toBe(true)
+    expect(account.fetchFollows).toHaveBeenCalledTimes(1)
+    expect(tabs(view)[1]!.text()).toBe('You follow (2)')
   })
 })
