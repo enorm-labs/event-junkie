@@ -29,7 +29,7 @@ spec:
       # Pinned exactly, never a range: bumping it is a pull request. Renovate bumps both clusters'
       # files in one pull request, so staging and production move in the same reconcile. Read the
       # release notes before merging: staging gives no head start.
-      version: "v1.21.4"
+      version: "v1.22.0"
       sourceRef:
         kind: HelmRepository
         name: jetstack
