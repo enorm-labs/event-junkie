@@ -5,7 +5,7 @@ import com.fasterxml.jackson.annotation.JsonValue
 
 /**
  * One of Berlin's 23 districts as they stood from 1986 to 2000, or a town in fare zone C ([BERNAU], [FALKENSEE],
- * [KLEINMACHNOW], [LUDWIGSFELDE], [NEUENHAGEN], [ORANIENBURG], [POTSDAM], [SCHOENEICHE]), which is the only thing `venue.district` may hold.
+ * [HENNIGSDORF], [KLEINMACHNOW], [LUDWIGSFELDE], [NEUENHAGEN], [ORANIENBURG], [POTSDAM], [SCHOENEICHE]), which is the only thing `venue.district` may hold.
  *
  * **A town is one value, not its own districts** (#6460, #6468). The scope reaches the VBB Berlin ABC fare zone
  * (EVENT_SCOPE.md §1), and a town of one or two venues needs no finer level. The value is the town's name in
@@ -24,13 +24,13 @@ import com.fasterxml.jackson.annotation.JsonValue
  * Ortsteil: `moabit` is `tiergarten`, `gesundbrunnen` is `wedding`, `oberschoeneweide` is `koepenick`.
  *
  * **The wire form is the kebab-case name**, because that is what the database holds and what the
- * frontend sends. `V364` carries the matching CHECK constraint, so a hand-edited row cannot introduce
+ * frontend sends. `V366` carries the matching CHECK constraint, so a hand-edited row cannot introduce
  * another value either.
  *
  * **Here rather than in `events-core` beside `SourceLicence`, and that is not an oversight.** The
  * kebab-case wire form needs Jackson's `@JsonValue` to survive a round trip, and `events-core`
  * carries no Jackson. Only the importer writes a venue, so only the importer needs to parse one. The
- * BFF still filters on the raw column, which is why `V364` carries the constraint as well.
+ * BFF still filters on the raw column, which is why `V366` carries the constraint as well.
  */
 enum class District(
     @get:JsonValue val value: String
@@ -40,6 +40,7 @@ enum class District(
     FALKENSEE("falkensee"),
     FRIEDRICHSHAIN("friedrichshain"),
     HELLERSDORF("hellersdorf"),
+    HENNIGSDORF("hennigsdorf"),
     HOHENSCHOENHAUSEN("hohenschoenhausen"),
     KLEINMACHNOW("kleinmachnow"),
     KOEPENICK("koepenick"),

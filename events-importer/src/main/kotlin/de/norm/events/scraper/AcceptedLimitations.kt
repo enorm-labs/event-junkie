@@ -177,6 +177,7 @@ import de.norm.events.scraper.speakeazy.SPEAKEAZY_LIMITATIONS
 import de.norm.events.scraper.speiches.SPEICHES_LIMITATIONS
 import de.norm.events.scraper.spindlerklatt.SPINDLER_KLATT_LIMITATIONS
 import de.norm.events.scraper.stadthallefalkensee.STADTHALLE_FALKENSEE_LIMITATIONS
+import de.norm.events.scraper.stadtklubhaushennigsdorf.STADTKLUBHAUS_HENNIGSDORF_LIMITATIONS
 import de.norm.events.scraper.studioiiii.STUDIO_IIII_LIMITATIONS
 import de.norm.events.scraper.supamolly.SUPAMOLLY_LIMITATIONS
 import de.norm.events.scraper.surprise.SURPRISE_LIMITATIONS
@@ -400,6 +401,7 @@ object AcceptedLimitations {
             SPEICHES_LIMITATIONS,
             SPINDLER_KLATT_LIMITATIONS,
             STADTHALLE_FALKENSEE_LIMITATIONS,
+            STADTKLUBHAUS_HENNIGSDORF_LIMITATIONS,
             STUDIO_IIII_LIMITATIONS,
             SUPAMOLLY_LIMITATIONS,
             SURPRISE_LIMITATIONS,

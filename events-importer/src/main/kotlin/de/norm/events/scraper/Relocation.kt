@@ -293,6 +293,7 @@ private val TOWNS =
         "bernau",
         "bernau bei berlin",
         "falkensee",
+        "hennigsdorf",
         "kleinmachnow",
         "ludwigsfelde",
         "neuenhagen",

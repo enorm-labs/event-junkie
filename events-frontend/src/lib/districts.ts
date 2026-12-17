@@ -2,7 +2,7 @@
 // replaced them: Kreuzberg and Friedrichshain, not Friedrichshain-Kreuzberg (#1307). Venues carry the
 // canonical slug; the label is what users see. A town in fare zone C (Bernau, Falkensee, Kleinmachnow, Ludwigsfelde, Neuenhagen, Oranienburg, Potsdam, Schöneiche) is one more value,
 // not its own districts: the scope reaches the VBB Berlin ABC fare zone (#6460). Static because the set is closed,
-// and alphabetical because a dropdown of 31 is read, not scanned. Shared by the events filter and the venue list.
+// and alphabetical because a dropdown of 32 is read, not scanned. Shared by the events filter and the venue list.
 
 export interface District {
   slug: string
@@ -15,6 +15,7 @@ export const DISTRICTS: readonly District[] = [
   { slug: 'falkensee', label: 'Falkensee' },
   { slug: 'friedrichshain', label: 'Friedrichshain' },
   { slug: 'hellersdorf', label: 'Hellersdorf' },
+  { slug: 'hennigsdorf', label: 'Hennigsdorf' },
   { slug: 'hohenschoenhausen', label: 'Hohenschönhausen' },
   { slug: 'kleinmachnow', label: 'Kleinmachnow' },
   { slug: 'koepenick', label: 'Köpenick' },

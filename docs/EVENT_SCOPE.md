@@ -289,6 +289,7 @@ The Apostel-Paulus-Kirche drops a night that bills an orchestra, or whose title 
 (`Barock`, `Händel`, `Beethoven`). Its Candlelight nights stay in. The Neue Kammerspiele drop the live broadcast of a Berliner Philharmoniker concert in their cinema.
 The Klubhaus Ludwigsfelde files its classical nights under the `Klassik` category, and its importer drops that category. The Orangerie Oranienburg drops the `Klassisches Konzert / Oper` category of the town's calendar.
 The Kulturhaus Babelsberg drops the `Musikalische Soireen`, recitals by students of the Universität der Künste.
+The Stadtklubhaus Hennigsdorf drops the concerts of the Musikschule Hennigsdorf, recitals by its pupils.
 
 **RBB Sendesaal is the live example.** Its scraping is solved. The ROC calendar is server-rendered and attributes each
 concert to a venue, so `.ConcertListItem-location` is the only filter needed. It sits in _Blocked_ on **scope, not on
@@ -338,6 +339,7 @@ marks a show for small children, and adults go to these concerts too.
 | Kulturgießerei                                                                              | `KulturgiessereiListingPageScraper`                                                   | The `Für Kinder` category, or `childrensShowPhrase` on the title. The category types nothing, so the title does: the `KinderKino` afternoons are a `SCREENING`                                                |
 | Kulturhaus Babelsberg                                                                       | `childrensShowPhrase` (`KulturhausBabelsbergListingPageScraper`), on title + subtitle | The age in the subtitle: `Puppentheater (ab 3 Jahre)`                                                                                                                                                         |
 | Orangerie Oranienburg                                                                       | `OrangerieOranienburgEventPageScraper`, `CHILDREN`                                    | The `Kinder und Jugendliche` category, or `childrensShowPhrase` on the title                                                                                                                                  |
+| Stadtklubhaus Hennigsdorf                                                                   | `StadtklubhausHennigsdorfEventPageScraper.childrensPhrase`, on the title              | `childrensShowPhrase` on the title, or a `Kinder- und Familientheater` title                                                                                                                                  |
 
 `childrensShowPhrase` leaves a band named after children (`Muttis Kinder`) and a show for ten and up (`ab 12 Jahren`)
 unmarked. A new venue with children's shows calls it when its page uses these words, or gets its own signal. Record it
