@@ -31,15 +31,20 @@ watch(artist, (found) => {
   }
 })
 
-const links = computed(() =>
-  [
-    // Listening first, since that is what most visitors came for; then the act's own channels,
-    // then the reference sites. The brand labels stay as they are; only "Website" is a word. The
-    // MusicBrainz link is the correction path ADR-031 chose: a wrong match is fixed there, not here.
+// Listening first, since that is what most visitors came for, on a line of its own; then the
+// act's own channels and the reference sites. The brand labels stay as they are; only "Website" is
+// a word. The MusicBrainz link is the correction path ADR-031 chose: a wrong match is fixed there.
+const listenLinks = computed(() =>
+  present([
     { label: 'Bandcamp', icon: serviceIcons.bandcamp, url: artist.value?.bandcampUrl },
     { label: 'SoundCloud', icon: serviceIcons.soundcloud, url: artist.value?.soundcloudUrl },
     { label: 'Spotify', icon: serviceIcons.spotify, url: artist.value?.spotifyUrl },
     { label: 'YouTube', icon: serviceIcons.youtube, url: artist.value?.youtubeUrl },
+  ]),
+)
+
+const moreLinks = computed(() =>
+  present([
     {
       label: t('common.actions.website'),
       icon: serviceIcons.website,
@@ -54,8 +59,12 @@ const links = computed(() =>
       url: artist.value?.residentAdvisorUrl,
     },
     { label: 'MusicBrainz', icon: serviceIcons.musicbrainz, url: artist.value?.musicbrainzUrl },
-  ].filter((link): link is DetailLink & typeof link => Boolean(link.url)),
+  ]),
 )
+
+function present(links: Array<Omit<DetailLink, 'url'> & { url?: string | null }>): DetailLink[] {
+  return links.filter((link): link is DetailLink => Boolean(link.url))
+}
 
 // Discogs' terms prescribe the wording, so the line stays English on the German page too.
 const discogsCredit = computed(() => owesDiscogsCredit(artist.value))
@@ -67,8 +76,19 @@ const descriptionCredit = computed(() =>
 
 <template>
   <BaseDetailView v-bind="detail">
-    <template #meta>
-      <DetailLinks :links="links" />
+    <template #description-credit>
+      <CreditLine
+        v-if="descriptionCredit"
+        :credit="descriptionCredit"
+        kind="text"
+        :machine="description?.machine"
+      />
+    </template>
+
+    <!-- 24 px under the description, not 32: the links belong to it. The venue page's shape. -->
+    <div v-if="listenLinks.length || moreLinks.length || discogsCredit" class="-mt-2 space-y-2">
+      <DetailLinks :links="listenLinks" />
+      <DetailLinks :links="moreLinks" />
       <p v-if="discogsCredit" class="text-meta text-muted-foreground">
         <a
           :class="UNDERLINED_LINK_CLASS"
@@ -79,15 +99,6 @@ const descriptionCredit = computed(() =>
           >Data provided by Discogs.</a
         >
       </p>
-    </template>
-
-    <template #description-credit>
-      <CreditLine
-        v-if="descriptionCredit"
-        :credit="descriptionCredit"
-        kind="text"
-        :machine="description?.machine"
-      />
-    </template>
+    </div>
   </BaseDetailView>
 </template>
