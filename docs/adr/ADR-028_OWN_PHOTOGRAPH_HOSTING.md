@@ -10,10 +10,9 @@ visitor, and this decision keeps every part of it. [ADR-020](ADR-020_IMAGE_PROCE
 processed, and an own photograph is derived the same way. Neither considered material we hold the copyright in, because
 none existed.
 
-**Not implemented yet.** Three things follow this document. The bucket, the About section, and the
-`own-photograph` row the fetch script has to learn.
+**Partly implemented.** The bucket is in `infra/bootstrap/storage.tf`, and `scripts/venue-images.py` reads an
+`own-photograph` row. The About page has no Photographs section yet, and the bucket holds no photograph.
 [#1285](https://github.com/enorm-labs/event-junkie/issues/1285) is where the photographs are collected.
-`scripts/README.md` names the script that writes them.
 
 ## Context
 
@@ -112,5 +111,5 @@ stretched reading of this one.
 - [#808](https://github.com/enorm-labs/event-junkie/issues/808) — asking the venues, the other route to the hard half
 - [ADR-019](ADR-019_VENUE_IMAGE_DELIVERY.md) — how a third-party image reaches a visitor
 - [ADR-020](ADR-020_IMAGE_PROCESSING.md) — how an image is processed
-- `infra/bootstrap/storage.tf` — the three buckets and why each has the access it has
+- `infra/bootstrap/storage.tf` — the buckets and why each has the access it has
 - `docs/venue-images/README.md` — the two rounds and their hit rates

@@ -130,19 +130,15 @@ with nothing to notice.
 An unmanaged rrset is **not** at risk from `tofu apply`. OpenTofu removes what is in its state, and this never enters it. The cost is that `tofu plan` cannot tell you
 the record is wrong. That is why §7 tests DKIM against a real message rather than against the zone file.
 
-**The records change together, and the file says so.**
+**The mail records of `event-junkie.de` differ from those of the defensive domains.** `dns.tf` writes the MX and the SPF from one variable,
+`mail_host`, so the two cannot drift apart. The defensive domains keep the records of a domain that sends and receives no mail.
 
-<!-- ste-lint: allow a verbatim quotation from dns.tf, which cannot be split without misquoting it -->
-
-`dns.tf` describes the SPF/DMARC/DKIM triple this way: _"all three are true today and stay true until #274 gives the project real mailboxes — at which point
-all three have to change together"_. This is that moment.
-
-| Record        | Today                                  | After                                           | Why                                                                       |
-| ------------- | -------------------------------------- | ----------------------------------------------- | ------------------------------------------------------------------------- |
-| `@ MX`        | _absent_                               | `10 www750.your-server.de.`                     | Without it nothing is delivered anywhere                                  |
-| `@ TXT` (SPF) | `v=spf1 -all`                          | `v=spf1 include:www750.your-server.de -all`     | `-all` means _this domain sends no mail_, and it is about to send replies |
-| `default2608` | `*._domainkey` → `v=DKIM1; p=`         | **already done by konsoleH**, not by us         | The wildcard revokes every selector; the specific name overrides it       |
-| `_dmarc TXT`  | `p=reject; sp=reject; adkim=s; aspf=s` | unchanged, **`rua=` only if somebody reads it** | Strict alignment still holds — see below                                  |
+| Record        | Defensive domains                      | `event-junkie.de`                           | Why                                                                        |
+| ------------- | -------------------------------------- | ------------------------------------------- | -------------------------------------------------------------------------- |
+| `@ MX`        | _absent_                               | `10 www750.your-server.de.`                 | Without it nothing is delivered anywhere                                   |
+| `@ TXT` (SPF) | `v=spf1 -all`                          | `v=spf1 include:www750.your-server.de -all` | `-all` means _this domain sends no mail_. The primary domain sends replies |
+| `default2608` | `*._domainkey` → `v=DKIM1; p=`         | konsoleH's key, **not managed by OpenTofu** | The wildcard revokes every selector. The specific name overrides it        |
+| `_dmarc TXT`  | `p=reject; sp=reject; adkim=s; aspf=s` | the same, with no `rua=`                    | Strict alignment still holds — see below                                   |
 
 **The obvious SPF include is the wrong one, and this page said so before it was checked.** `include:_spf.hetzner.com` looks right and is not. `_spf4`/`_spf6` under
 it are explicit lists of ~19 IPs in `213.133.*`, `78.46.*`, `85.10.*`, `88.198.*` and `213.95.*`. Those are **Hetzner's own corporate relays**, and

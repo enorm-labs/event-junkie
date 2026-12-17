@@ -386,7 +386,6 @@ reflects the database's current size, rather than the day it was first small.
 
 ## 10. Known gaps, named rather than hidden
 
-- **No alerting yet.** §6 — [#518](https://github.com/enorm-labs/event-junkie/issues/518).
 - **The drill recurs, and the count is two.** §9 — the reminder workflow exists and is idempotent. What it cannot prove is that a quarter's issue gets
   worked rather than closed. That is what the open-issue-on-the-board visibility is for.
 - **Production runs all of this.** `walg check` passes on its database node. Base backups run nightly on the timer. The dead-man's switch points at a
