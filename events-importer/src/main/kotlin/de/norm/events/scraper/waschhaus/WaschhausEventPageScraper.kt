@@ -16,7 +16,8 @@ import java.net.URI
 /**
  * Reads an event's own page for what the list leaves out: the text, and the `Vorverkauf` and `Abendkasse` facts.
  * A free night states `Eintritt frei` in one of them or in its own `Eintritt` fact (the `Weihnachtssingen`).
- * A price that opens `Ab` is the cheapest of several tiers, so it is kept as the note. A comedian or an author the list
+ * A price that opens `Ab` is the cheapest of several tiers: it is stored as the price, read as a "from" figure, and both
+ * facts are kept as the note (#2083, #6794). A comedian or an author the list
  * could not bill from the title alone is billed with the text's help. Null when the page holds no Odoo event.
  *
  * The text keeps its bold. Its editor writes a blank line as a `div` that holds only a `br`, which is a paragraph break
@@ -49,8 +50,8 @@ class WaschhausEventPageScraper {
                     .ifEmpty { programmeComedian(event.title, event.subtitle, event.eventType) },
             promoters = event.promoters.ifEmpty { presenters.keys.toList() },
             promoterWebsites = event.promoterWebsites.ifEmpty { presenters },
-            pricePresale = presale?.takeUnless { tiered }?.let(::parsePriceValue),
-            priceBoxOffice = boxOffice?.takeUnless { tiered }?.let(::parsePriceValue),
+            pricePresale = presale?.let(::parsePriceValue),
+            priceBoxOffice = boxOffice?.let(::parsePriceValue),
             priceNote = if (tiered) listOfNotNull(presale, boxOffice).joinToString(" · ") else null,
             free = listOfNotNull(presale, boxOffice, facts["Eintritt"]).any(::hasFreeEntryPhrase)
         )
