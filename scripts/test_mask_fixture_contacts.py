@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Asserts what mask-fixture-contacts.py masks and what it leaves: a valid mask, escapes kept whole,
-Cloudflare values re-encoded, and iCalendar UIDs, handles and the project's own senders untouched (#4855);
+Cloudflare values re-encoded, character references decoded and masked (#6741), and iCalendar UIDs,
+handles and the project's own senders untouched (#4855);
 and a third party's Google API key masked wherever it stands, and never printed whole (#4964).
 
 Usage:
@@ -88,6 +89,44 @@ def main() -> int:
     )
     same(mask.unmasked("UID:4711@club-invented.de"), [], "check skips a UID")
     same(mask.unmasked("Tickets: k-masked@example.de"), [], "check passes a mask")
+
+    def entities(text: str, hexadecimal: bool) -> str:
+        return "".join(f"&#x{ord(c):x};" if hexadecimal else f"&#{ord(c)};" for c in text)
+
+    decimal = entities("info@club-invented.de", False)
+    same(
+        mask.mask_line(f"Mail: {decimal}")[0], "Mail: i-masked@example.de", "a decimal-encoded address becomes the mask"
+    )
+    same(
+        mask.mask_line(f"Mail: {entities('info@club-invented.de', True)}")[0],
+        "Mail: i-masked@example.de",
+        "a hex-encoded one too",
+    )
+    mixed = "&#107;&#x75;rs&#64;club-invented&#46;de"
+    same(
+        mask.mask_line(f'<a href="mailto:{mixed}">{mixed}</a>'),
+        ('<a href="mailto:k-masked@example.de">k-masked@example.de</a>', 2),
+        "mixed, in a mailto link",
+    )
+    same(
+        mask.mask_line("&#105;nfo@club-invented.de")[0],
+        "i-masked@example.de",
+        "an address with one encoded letter is masked whole",
+    )
+    same(mask.mask_line("info&#64;club-invented.de")[0], "i-masked@example.de", "an encoded @ between plain letters")
+    same(
+        mask.mask_line(f"Tel. &#160;{decimal}")[0],
+        "Tel. &#160;i-masked@example.de",
+        "a non-address reference in front stays",
+    )
+    same(mask.mask_line(entities("x-masked@example.de", False))[1], 0, "an encoded example.de address stays")
+    same(mask.mask_line("Fish &#38; Chips &#64; the bar")[1], 0, "references that make no address stay")
+    same(mask.unmasked(f"Mail: {mixed}"), ["kurs@club-invented.de"], "check decodes an encoded address")
+    same(
+        mask.unmasked("&#105;nfo@club-invented.de"),
+        ["info@club-invented.de"],
+        "check reports a partly encoded address once",
+    )
 
     key = "AIza" + "Sy" + "0123456789abcdefghijklmnopqrstuvw"
     same(len(key), 39, "the invented key has a real key's length")

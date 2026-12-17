@@ -8,12 +8,15 @@ Usage:
 An address is a contact wherever it stands, except on an iCalendar `UID` line, where it is an event id
 (and some sources' `sourceId`). A `%40` in a URL is left too: those are `@2x` image names and handles.
 A Cloudflare `data-cfemail` / `email-protection#` value is decoded, masked and encoded again with its key.
+An address written as numeric character references (`&#105;nfo&#64;…`, as Contao writes every mailto) is decoded
+and replaced by its mask in plain text, which a parser reads the same way (#6741).
 A Google API key is masked wherever it stands: a venue's page can embed its own Maps key, which GitHub secret
 scanning then raises after the push (alerts #1 to #4). `.gitleaks.toml` skips the fixture tree on purpose.
 Output never prints an address or a key in clear: AGENTS.md § Privacy.
 """
 
 import argparse
+import html
 import pathlib
 import re
 import sys
@@ -37,6 +40,9 @@ ESCAPED_PERCENT = re.compile(r"[0-9a-fA-F]{2}.")
 UID_LINE = re.compile(r"^\s*UID[;:]", re.IGNORECASE)
 CF_HEX = re.compile(r"(data-cfemail=\"|email-protection#)([0-9a-fA-F]{4,})")
 MASKED_DOMAIN = "example.de"
+# One character of an address, or a numeric character reference that may stand for one.
+ENTITY_TOKEN = re.compile(r"&#(?:[0-9]+|[xX][0-9a-fA-F]+);|[A-Za-z0-9._+@-]")
+ADDRESS_CHAR = re.compile(r"[A-Za-z0-9._+@-]")
 API_KEY = re.compile(r"AIza[0-9A-Za-z_-]{35}")
 MASKED_KEY = "AIza-masked-third-party-maps-key"
 USAGE = "scripts/mask-fixture-contacts.py [check]"
@@ -60,6 +66,37 @@ def escape_prefix(text: str, start: int, address: str) -> int:
 
 def is_contact(address: str) -> bool:
     return not NOT_AN_ADDRESS.search(address) and not OWN_OR_INVENTED.search(address)
+
+
+def entity_addresses(line: str) -> list[tuple[int, int, str]]:
+    """Each span of `line` that writes a contact address with at least one numeric character reference, and the address.
+
+    A reference that decodes to no address character (`&#160;` in front of the address) ends a span, as a space would.
+    """
+    found = []
+    start = end = None
+    encoded = False
+    decoded = ""
+
+    def close() -> None:
+        if start is not None and encoded and ADDRESS.fullmatch(decoded) and is_contact_at(decoded):
+            found.append((start, end, decoded))
+
+    for token in ENTITY_TOKEN.finditer(line):
+        char = html.unescape(token.group(0))
+        if not ADDRESS_CHAR.fullmatch(char) or token.start() != end:
+            close()
+            start, encoded, decoded = None, False, ""
+            if not ADDRESS_CHAR.fullmatch(char):
+                end = None
+                continue
+        if start is None:
+            start = token.start()
+        end = token.end()
+        encoded = encoded or token.group(0).startswith("&#")
+        decoded += char
+    close()
+    return found
 
 
 def is_contact_at(address: str) -> bool:
@@ -105,6 +142,9 @@ def mask_line(line: str) -> tuple[str, int]:
         return prefix + cf_encode(masked(decoded), int(hex_value[:2], 16))
 
     line = CF_HEX.sub(cloudflare, line)
+    for start, end, decoded in reversed(entity_addresses(line)):
+        line = line[:start] + masked(decoded) + line[end:]
+        count += 1
     return ADDRESS.sub(plain, line), count
 
 
@@ -115,8 +155,11 @@ def unmasked_keys(line: str) -> list[str]:
 def unmasked(line: str) -> list[str]:
     if UID_LINE.match(line):
         return []
-    found = []
+    encoded = entity_addresses(line)
+    found = [decoded for _, _, decoded in encoded]
     for match in ADDRESS.finditer(line):
+        if any(start <= match.start() < end for start, end, _ in encoded):
+            continue
         rest = match.group(0)[escape_prefix(line, match.start(), match.group(0)) :]
         if is_contact_at(rest):
             found.append(rest)
