@@ -23,13 +23,15 @@ class BigFeelingEventPageScraperTest {
     private fun row(
         title: String,
         url: String,
-        type: EventType = EventType.CONCERT
+        type: EventType = EventType.CONCERT,
+        soldOut: Boolean = false
     ) = ScrapedEvent(
         title = title,
         eventType = type.name,
         eventDate = LocalDate.of(2026, 12, 23),
         sourceUrl = url,
-        sourceId = "s_arena_bernau:x"
+        sourceId = "s_arena_bernau:x",
+        soldOut = soldOut
     )
 
     private fun read(
@@ -68,6 +70,66 @@ class BigFeelingEventPageScraperTest {
 
         event.artists.map { it.name } shouldBe listOf("Youn Sun Nah")
         event.subtitle shouldBe "The Voice of Modern Jazz"
+    }
+
+    @Test
+    fun `the Ausverkauft badge under the title marks the night sold out (event 18069)`() {
+        val event = read("magic-gregorian-night", "Magic Gregorian Night", "https://www.stadthalle-am-steintor.de/de/event/magic-gregorian-night")
+
+        event.soldOut shouldBe true
+        event.subtitle shouldBe "Klang der Mönche - Gregorian chants meets pop music"
+    }
+
+    @Test
+    fun `a page without the badge keeps the card title's sold-out signal, and adds none of its own`() {
+        val url = "https://arena-bernau.de/de/event/weihnachtsmarkt-mit-der-familie-oxo-86"
+        val page = fixtureDocument("bigfeeling/bigfeeling-oxo-86.html", url)
+        val title = "Weihnachtsmarkt mit der Familie OXO 86"
+
+        scraper.enrich(row(title, url, soldOut = true), page).shouldNotBeNull().soldOut shouldBe true
+        scraper.enrich(row(title, url), page).shouldNotBeNull().soldOut shouldBe false
+    }
+
+    @ParameterizedTest(name = "badge {0} sells out: {1}")
+    @CsvSource(
+        delimiter = '|',
+        value = [
+            "Ausverkauft|true",
+            "  AUSVERKAUFT  |true",
+            "Restkarten|false",
+            "Abgesagt|false",
+            "Verlegt|false"
+        ],
+        ignoreLeadingAndTrailingWhitespace = false
+    )
+    fun `only an Ausverkauft badge beside the title sells out`(
+        badge: String,
+        soldOut: Boolean
+    ) {
+        val html =
+            """
+            <article class="bf-event-detail"><div class="bf-event-detail__info">
+              <h1 class="bf-event-detail__title"><span>Magic Gregorian Night</span></h1>
+              <p class="badge badge-warning">$badge</p>
+            </div></article>
+            """.trimIndent()
+        val url = "https://www.stadthalle-am-steintor.de/de/event/x"
+
+        scraper.enrich(row("Magic Gregorian Night", url), Jsoup.parse(html, url)).shouldNotBeNull().soldOut shouldBe soldOut
+    }
+
+    @Test
+    fun `an Ausverkauft badge away from the title, as on a ticket tier, does not sell out the night`() {
+        val html =
+            """
+            <article class="bf-event-detail">
+              <div class="bf-event-detail__info"><h1 class="bf-event-detail__title"><span>Magic Gregorian Night</span></h1></div>
+              <div class="bf-event-detail__tickets"><p class="badge">Ausverkauft</p></div>
+            </article>
+            """.trimIndent()
+        val url = "https://www.stadthalle-am-steintor.de/de/event/x"
+
+        scraper.enrich(row("Magic Gregorian Night", url), Jsoup.parse(html, url)).shouldNotBeNull().soldOut shouldBe false
     }
 
     @Test
