@@ -2,12 +2,12 @@
 /**
  * The private calendar link of "My calendar" (#4023): a secret address a calendar app subscribes to.
  * It shows on every visit (#6771). A link made before then has no stored token, so it offers a new one.
+ * The page opens it in a sheet, which carries the heading.
  */
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import CalendarSubscribeMenu from '@/components/CalendarSubscribeMenu.vue'
 import ErrorLine from '@/components/ErrorLine.vue'
-import SectionLabel from '@/components/SectionLabel.vue'
 import { Button } from '@/components/ui/button'
 import {
   calendarLinkPath,
@@ -80,25 +80,28 @@ onMounted(() =>
 </script>
 
 <template>
-  <section class="space-y-4" data-testid="calendar-link">
-    <SectionLabel as="h2">{{ t('account.rsvp.feed.heading') }}</SectionLabel>
+  <div class="space-y-4" data-testid="calendar-link">
     <p class="text-body text-muted-foreground">{{ t('account.rsvp.feed.intro') }}</p>
     <ErrorLine v-if="problem">{{ problem }}</ErrorLine>
 
     <template v-if="token">
-      <div class="flex flex-wrap items-center gap-2">
-        <input
-          :aria-label="t('account.rsvp.feed.address')"
-          :class="cn(FIELD_CLASS, 'min-w-0 flex-1 font-mono text-meta')"
-          :value="address"
-          data-testid="calendar-address"
-          readonly
-          type="text"
-          @focus="($event.target as HTMLInputElement).select()"
-        />
-        <Button variant="outline" @click="copy">{{ t('account.rsvp.feed.copy') }}</Button>
+      <div>
+        <div class="flex flex-wrap items-center gap-2">
+          <input
+            :aria-label="t('account.rsvp.feed.address')"
+            :class="cn(FIELD_CLASS, 'min-w-0 flex-1 font-mono text-meta')"
+            :value="address"
+            data-testid="calendar-address"
+            readonly
+            type="text"
+            @focus="($event.target as HTMLInputElement).select()"
+          />
+          <Button variant="outline" @click="copy">{{ t('account.rsvp.feed.copy') }}</Button>
+        </div>
+        <p :class="['text-meta text-muted-foreground', copyStatus && 'mt-2']" role="status">
+          {{ copyStatus }}
+        </p>
       </div>
-      <p class="text-meta text-muted-foreground" role="status">{{ copyStatus }}</p>
       <CalendarSubscribeMenu
         :description="t('account.rsvp.feed.description')"
         :name="t('pageTitle.myCalendar')"
@@ -125,5 +128,5 @@ onMounted(() =>
     <p v-if="madeAt" class="text-meta text-muted-foreground">
       {{ t('account.rsvp.feed.renewNote') }}
     </p>
-  </section>
+  </div>
 </template>

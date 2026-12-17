@@ -159,6 +159,7 @@
     },
     "feed": {
       "heading": "In deiner Kalender-App",
+      "close": "Schließen",
       "intro": "Eine private Adresse, die deine Kalender-App abonniert. So stehen deine Pläne dort und bleiben aktuell. Wer die Adresse hat, sieht deine Pläne: Behalte sie für dich.",
       "create": "Link erstellen",
       "made": "Du hast am {date} einen Link erstellt, bevor die Adresse gespeichert wurde. Erstelle einen neuen Link, um seine Adresse zu sehen.",

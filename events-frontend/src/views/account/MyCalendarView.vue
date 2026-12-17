@@ -2,11 +2,13 @@
 /**
  * "My calendar" (#3892): the events the visitor is interested in or going to, as a list (coming up,
  * then the history) or in the calendar the public calendar page uses. Private, so never indexed.
- * Signed out, it sends the visitor to sign-in and back. Below, the private link a calendar app subscribes to (#4023).
+ * Signed out, it sends the visitor to sign-in and back. A header button opens the private link a calendar
+ * app subscribes to (#4023) in a sheet, so a long list does not push it out of reach.
  */
 import { onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
+import { CalendarPlus, X } from '@lucide/vue'
 import type { EventInput } from '@fullcalendar/vue3'
 import CalendarLinkSettings from '@/components/CalendarLinkSettings.vue'
 import ErrorLine from '@/components/ErrorLine.vue'
@@ -17,6 +19,7 @@ import ListPage from '@/components/ListPage.vue'
 import SectionLabel from '@/components/SectionLabel.vue'
 import ToggleButton from '@/components/ToggleButton.vue'
 import { Button } from '@/components/ui/button'
+import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet'
 import { fetchRsvpCalendar, fetchRsvpPast, fetchRsvpUpcoming } from '@/api/account'
 import { ApiError, describeError } from '@/api/client'
 import type { EventSummary } from '@/api/types'
@@ -37,6 +40,7 @@ const { compact } = useCompactView()
 
 /** The view lives in the URL, as the venues page's does, so a reload keeps it. */
 const showCalendar = ref(route.query.view === 'calendar')
+const linkOpen = ref(false)
 
 const upcoming = ref<EventSummary[] | null>(null)
 const past = ref<EventSummary[]>([])
@@ -121,59 +125,91 @@ onMounted(async () => {
   <ListPage :title="t('pageTitle.myCalendar')">
     <template #header>
       <p class="text-body text-muted-foreground">{{ t('account.rsvp.page.intro') }}</p>
-      <div :aria-label="t('pageTitle.myCalendar')" class="flex gap-2" role="group">
-        <ToggleButton :pressed="!showCalendar" size="sm" @click="setView(false)">
-          {{ t('account.rsvp.page.list') }}
-        </ToggleButton>
-        <ToggleButton :pressed="showCalendar" size="sm" @click="setView(true)">
-          {{ t('account.rsvp.page.calendar') }}
-        </ToggleButton>
+      <div class="flex flex-wrap items-center gap-2 pt-2">
+        <div :aria-label="t('pageTitle.myCalendar')" class="flex gap-2" role="group">
+          <ToggleButton :pressed="!showCalendar" size="sm" @click="setView(false)">
+            {{ t('account.rsvp.page.list') }}
+          </ToggleButton>
+          <ToggleButton :pressed="showCalendar" size="sm" @click="setView(true)">
+            {{ t('account.rsvp.page.calendar') }}
+          </ToggleButton>
+        </div>
+        <Button
+          v-if="account"
+          data-testid="calendar-link-open"
+          size="sm"
+          variant="outline"
+          @click="linkOpen = true"
+        >
+          <CalendarPlus aria-hidden="true" />
+          {{ t('account.rsvp.feed.heading') }}
+        </Button>
       </div>
     </template>
 
-    <ErrorLine v-if="problem">{{ problem }}</ErrorLine>
+    <div class="space-y-8">
+      <ErrorLine v-if="problem">{{ problem }}</ErrorLine>
 
-    <EventCalendar
-      v-if="showCalendar"
-      :events="calendarEvents"
-      :initial-date="memory.restored?.date"
-      :initial-view="memory.restored?.view"
-      @dates-set="loadRange"
-      @event-click="openEvent"
-    />
+      <EventCalendar
+        v-if="showCalendar"
+        :events="calendarEvents"
+        :initial-date="memory.restored?.date"
+        :initial-view="memory.restored?.view"
+        @dates-set="loadRange"
+        @event-click="openEvent"
+      />
 
-    <p v-else-if="upcoming === null" class="text-body text-muted-foreground">
-      {{ t('common.states.loading') }}
-    </p>
+      <p v-else-if="upcoming === null" class="text-body text-muted-foreground">
+        {{ t('common.states.loading') }}
+      </p>
 
-    <template v-else>
-      <section class="space-y-4">
-        <SectionLabel as="h2">{{ t('account.rsvp.page.upcoming') }}</SectionLabel>
-        <p v-if="!upcoming.length" class="text-body text-muted-foreground">
-          {{ t('account.rsvp.page.none') }}
-        </p>
-        <div v-else-if="compact" :class="CARD_LIST_CLASS">
-          <EventRow v-for="event in upcoming" :key="event.slug" :event="event" />
+      <template v-else>
+        <section class="space-y-4">
+          <SectionLabel as="h2">{{ t('account.rsvp.page.upcoming') }}</SectionLabel>
+          <p v-if="!upcoming.length" class="text-body text-muted-foreground">
+            {{ t('account.rsvp.page.none') }}
+          </p>
+          <div v-else-if="compact" :class="CARD_LIST_CLASS">
+            <EventRow v-for="event in upcoming" :key="event.slug" :event="event" />
+          </div>
+          <div v-else :class="CARD_GRID_CLASS">
+            <EventCard v-for="event in upcoming" :key="event.slug" :event="event" />
+          </div>
+          <Button v-if="upcomingMore" variant="outline" @click="more('upcoming')">
+            {{ t('common.actions.showMore') }}
+          </Button>
+        </section>
+
+        <section v-if="past.length" class="space-y-4">
+          <SectionLabel as="h2">{{ t('account.rsvp.page.past') }}</SectionLabel>
+          <div :class="CARD_LIST_CLASS">
+            <EventRow v-for="event in past" :key="event.slug" :event="event" />
+          </div>
+          <Button v-if="pastMore" variant="outline" @click="more('past')">
+            {{ t('common.actions.showMore') }}
+          </Button>
+        </section>
+      </template>
+    </div>
+
+    <Sheet v-model:open="linkOpen">
+      <SheetContent :aria-describedby="undefined">
+        <div class="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
+          <SheetTitle>{{ t('account.rsvp.feed.heading') }}</SheetTitle>
+          <Button
+            :aria-label="t('account.rsvp.feed.close')"
+            size="icon"
+            type="button"
+            variant="ghost"
+            @click="linkOpen = false"
+          >
+            <X aria-hidden="true" />
+          </Button>
         </div>
-        <div v-else :class="CARD_GRID_CLASS">
-          <EventCard v-for="event in upcoming" :key="event.slug" :event="event" />
+        <div class="flex-1 overflow-y-auto p-4">
+          <CalendarLinkSettings />
         </div>
-        <Button v-if="upcomingMore" variant="outline" @click="more('upcoming')">
-          {{ t('common.actions.showMore') }}
-        </Button>
-      </section>
-
-      <section v-if="past.length" class="space-y-4">
-        <SectionLabel as="h2">{{ t('account.rsvp.page.past') }}</SectionLabel>
-        <div :class="CARD_LIST_CLASS">
-          <EventRow v-for="event in past" :key="event.slug" :event="event" />
-        </div>
-        <Button v-if="pastMore" variant="outline" @click="more('past')">
-          {{ t('common.actions.showMore') }}
-        </Button>
-      </section>
-    </template>
-
-    <CalendarLinkSettings v-if="account" />
+      </SheetContent>
+    </Sheet>
   </ListPage>
 </template>
