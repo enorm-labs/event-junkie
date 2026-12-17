@@ -295,6 +295,7 @@ private val TOWNS =
         "falkensee",
         "hennigsdorf",
         "kleinmachnow",
+        "königs wusterhausen",
         "ludwigsfelde",
         "neuenhagen",
         "neuenhagen bei berlin",

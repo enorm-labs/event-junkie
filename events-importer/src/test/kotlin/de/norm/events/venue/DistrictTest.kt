@@ -12,8 +12,8 @@ class DistrictTest {
     }
 
     @Test
-    fun `all 23 pre-2001 districts and the nine zone-C towns are present`() {
-        District.entries.size shouldBe 32
+    fun `all 23 pre-2001 districts and the ten zone-C towns are present`() {
+        District.entries.size shouldBe 33
     }
 
     @Nested

@@ -1197,11 +1197,11 @@ export interface components {
              */
             postalCode?: string | null;
             /**
-             * @description District as a canonical slug. One of Berlin's 23 pre-2001 districts, never a borough or an Ortsteil, or a zone-C town (`bernau`, `falkensee`, `hennigsdorf`, `kleinmachnow`, `ludwigsfelde`, `neuenhagen`, `oranienburg`, `potsdam`, `schoeneiche`)
+             * @description District as a canonical slug. One of Berlin's 23 pre-2001 districts, never a borough or an Ortsteil, or a zone-C town (`bernau`, `falkensee`, `hennigsdorf`, `kleinmachnow`, `koenigs-wusterhausen`, `ludwigsfelde`, `neuenhagen`, `oranienburg`, `potsdam`, `schoeneiche`)
              * @example kreuzberg
              * @enum {string|null}
              */
-            district?: "bernau" | "charlottenburg" | "falkensee" | "friedrichshain" | "hellersdorf" | "hennigsdorf" | "hohenschoenhausen" | "kleinmachnow" | "koepenick" | "kreuzberg" | "lichtenberg" | "ludwigsfelde" | "marzahn" | "mitte" | "neuenhagen" | "neukoelln" | "oranienburg" | "pankow" | "potsdam" | "prenzlauer-berg" | "reinickendorf" | "schoeneberg" | "schoeneiche" | "spandau" | "steglitz" | "tempelhof" | "tiergarten" | "treptow" | "wedding" | "weissensee" | "wilmersdorf" | "zehlendorf" | null;
+            district?: "bernau" | "charlottenburg" | "falkensee" | "friedrichshain" | "hellersdorf" | "hennigsdorf" | "hohenschoenhausen" | "kleinmachnow" | "koenigs-wusterhausen" | "koepenick" | "kreuzberg" | "lichtenberg" | "ludwigsfelde" | "marzahn" | "mitte" | "neuenhagen" | "neukoelln" | "oranienburg" | "pankow" | "potsdam" | "prenzlauer-berg" | "reinickendorf" | "schoeneberg" | "schoeneiche" | "spandau" | "steglitz" | "tempelhof" | "tiergarten" | "treptow" | "wedding" | "weissensee" | "wilmersdorf" | "zehlendorf" | null;
             /**
              * @description Geographic latitude for map display
              * @example 52.507242
@@ -1333,11 +1333,11 @@ export interface components {
              */
             postalCode?: string | null;
             /**
-             * @description District as a canonical slug: one of the 23 pre-2001 Berlin Bezirke, or a zone-C town (bernau, falkensee, hennigsdorf, kleinmachnow, ludwigsfelde, neuenhagen, oranienburg, potsdam, schoeneiche)
+             * @description District as a canonical slug: one of the 23 pre-2001 Berlin Bezirke, or a zone-C town (bernau, falkensee, hennigsdorf, kleinmachnow, koenigs-wusterhausen, ludwigsfelde, neuenhagen, oranienburg, potsdam, schoeneiche)
              * @example kreuzberg
              * @enum {string|null}
              */
-            district?: "bernau" | "charlottenburg" | "falkensee" | "friedrichshain" | "hellersdorf" | "hennigsdorf" | "hohenschoenhausen" | "kleinmachnow" | "koepenick" | "kreuzberg" | "lichtenberg" | "ludwigsfelde" | "marzahn" | "mitte" | "neuenhagen" | "neukoelln" | "oranienburg" | "pankow" | "potsdam" | "prenzlauer-berg" | "reinickendorf" | "schoeneberg" | "schoeneiche" | "spandau" | "steglitz" | "tempelhof" | "tiergarten" | "treptow" | "wedding" | "weissensee" | "wilmersdorf" | "zehlendorf" | null;
+            district?: "bernau" | "charlottenburg" | "falkensee" | "friedrichshain" | "hellersdorf" | "hennigsdorf" | "hohenschoenhausen" | "kleinmachnow" | "koenigs-wusterhausen" | "koepenick" | "kreuzberg" | "lichtenberg" | "ludwigsfelde" | "marzahn" | "mitte" | "neuenhagen" | "neukoelln" | "oranienburg" | "pankow" | "potsdam" | "prenzlauer-berg" | "reinickendorf" | "schoeneberg" | "schoeneiche" | "spandau" | "steglitz" | "tempelhof" | "tiergarten" | "treptow" | "wedding" | "weissensee" | "wilmersdorf" | "zehlendorf" | null;
             /**
              * @description Geographic latitude for map display
              * @example 52.507242

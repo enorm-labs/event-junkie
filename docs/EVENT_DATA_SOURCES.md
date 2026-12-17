@@ -22,8 +22,8 @@ repairing live in the [issue tracker](https://github.com/enorm-labs/event-junkie
 
 | Status                              | Meaning                                                                              | Count |
 | ----------------------------------- | ------------------------------------------------------------------------------------ | ----: |
-| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   225 |
-| 🔨 [Ready](#-ready-to-implement)    | Website analyzed, listings are scrapable — these are the next importers to build     |     4 |
+| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   226 |
+| 🔨 [Ready](#-ready-to-implement)    | Website analyzed, listings are scrapable — these are the next importers to build     |     3 |
 | ⛔ [Blocked](#-blocked--deferred)   | Website analyzed, but no usable listings (no programme page, JS-only, or too sparse) |   148 |
 | 📣 [Promoters](#-promoters)         | Cross-venue listings; enrich the venues' own events, never add events (ADR-043)      |    13 |
 | ❓ [Unanalyzed](#-not-analyzed-yet) | URL recorded, but the website still needs a first look                               |     5 |
@@ -69,6 +69,7 @@ schema change.
 | BKA Theater                      | https://www.bka-theater.de/spielplan/                                    | Theater      | PHP list a year out; JSON-LD prices for next 30                                 |
 | Brotfabrik                       | https://brotfabrik-berlin.de/veranstaltungen/                            | Other        | The Events Calendar API; `Bühne`, `Literatur` only                              |
 | Bürgerhaus Neuenhagen            | https://www.buergerhaus-neuenhagen.de/veranstaltungen/index.php          | Other        | Verwaltungsportal tiles + event pages; classical, markets, lectures out         |
+| CAPITOL Königs Wusterhausen      | https://www.capitol-kw.de/reihe/S2/Kulturb%26uuml%3Bhne                  | Other        | Königs Wusterhausen; cinema CMS, series JSON in a script                        |
 | Cassiopeia                       | https://cassiopeia-berlin.de/                                            | Club         | Webflow; genre tags, badges; walks all pages                                    |
 | Clärchens Ballhaus               | https://claerchensball.haus/programm/                                    | Club         | Pie Calendar JSON in a script; own UA past the WAF                              |
 | Clash Club                       | https://clash-berlin.de/                                                 | Club         | WordPress; prices, doors and blurb only as prose                                |
@@ -266,7 +267,7 @@ schema change.
 | Zosch                            | https://www.zosch-berlin.de/                                             | Bar          | Laravel start page; year from the body id                                       |
 | Zur Klappe                       | https://zurklappe.org/events                                             | Techno Club  | Next.js flight payload; no genre or prices                                      |
 
-225 importer classes cover 225 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
+226 importer classes cover 226 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
 `EventSource` entries, the sources against the rows above. The two numbers are equal by chance. Kantine am Berghain is the
 only source without a class of its own. It shares the Berghain importer, and its rows have their own `sourceId` prefix,
 `kantine_am_berghain:`. Ballhaus Berlin is the opposite case. Its class exists, but it has no source, because its
@@ -302,7 +303,7 @@ test fixtures supply most of the "one field" rows, because a listing page usuall
   that one description holds both languages, with a marker between them.
 - **Evidence** is the page that shows the second language. A _captured page_ is a fixture that the scraper tests read.
 
-73 sources have a second language, 149 have none, and 3 are unknown. Eighteen translate the event text on a second page.
+73 sources have a second language, 150 have none, and 3 are unknown. Eighteen translate the event text on a second page.
 Twelve put both languages in one field.
 
 The importer cuts the description of every source at its marker (`withBilingualDescriptionSplit`). It does this before
@@ -359,6 +360,7 @@ the upsert stores none.
 | BKA Theater                      | No              | —                                                    | —                  |                                                                                                                                    |
 | Brotfabrik                       | No              | —                                                    | —                  |                                                                                                                                    |
 | Bürgerhaus Neuenhagen            | No              | —                                                    | —                  |                                                                                                                                    |
+| CAPITOL Königs Wusterhausen      | No              | —                                                    | —                  |                                                                                                                                    |
 | Cassiopeia                       | No              | —                                                    | —                  |                                                                                                                                    |
 | Clärchens Ballhaus               | Yes             | `/en/` path, `hreflang`                              | Not translated     | https://claerchensball.haus/en/programm/                                                                                           |
 | Clash Club                       | No              | —                                                    | —                  |                                                                                                                                    |
@@ -574,12 +576,11 @@ Colosseum and Gärten der Welt. They reached this document only through Loft, Pu
 the other direction, DNA. CLUB's 23 RA events appear nowhere in the venue's own calendar. Weight a promoter mention at
 least as heavily as an RA count when the next batch is prioritised.
 
-| Name                        | URL                                                                     | Type  | Priority | Comment                                                       |
-| --------------------------- | ----------------------------------------------------------------------- | ----- | -------- | ------------------------------------------------------------- |
-| KuBiZ                       | https://www.kubiz-wallenberg.de/                                        | Other | Low      | WordPress posts; date in the title; jazz about monthly        |
-| Villa Kuriosum              | https://www.villakuriosum.net/veranstaltungen/                          | Other | Low      | TEC REST API; 37 events in 2026, mostly workshops             |
-| CAPITOL Königs Wusterhausen | https://www.capitol-kw.de/reihe/S2/Kulturb%26uuml%3Bhne                 | Other | Low      | Königs Wusterhausen; cinema CMS JSON; Kulturbühne series only |
-| Kulturhaus Alte Schule      | https://www.alte-schule-woltersdorf.de/events/category/veranstaltungen/ | Other | Low      | Woltersdorf; WordPress events; courses out; 3 stage events    |
+| Name                   | URL                                                                     | Type  | Priority | Comment                                                    |
+| ---------------------- | ----------------------------------------------------------------------- | ----- | -------- | ---------------------------------------------------------- |
+| KuBiZ                  | https://www.kubiz-wallenberg.de/                                        | Other | Low      | WordPress posts; date in the title; jazz about monthly     |
+| Villa Kuriosum         | https://www.villakuriosum.net/veranstaltungen/                          | Other | Low      | TEC REST API; 37 events in 2026, mostly workshops          |
+| Kulturhaus Alte Schule | https://www.alte-schule-woltersdorf.de/events/category/veranstaltungen/ | Other | Low      | Woltersdorf; WordPress events; courses out; 3 stage events |
 
 **The [Clubcommission member list](https://www.clubcommission.de/members/) was read on 2026-10-03.** Its 187 members gave
 seven rows here, which are all imported now, and 26 rows in [Blocked](#-blocked--deferred). The rest are party collectives,

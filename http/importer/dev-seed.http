@@ -2414,6 +2414,69 @@ Accept: application/json
 %}
 
 # ————————————————————————————————————————————————————————————
+# CAPITOL Königs Wusterhausen
+# ————————————————————————————————————————————————————————————
+
+### --- Create CAPITOL Königs Wusterhausen venue ---
+POST {{importer-host}}/api/admin/venues
+Content-Type: application/json
+
+{
+    "name": "CAPITOL Königs Wusterhausen",
+    "address": "Bahnhofstraße 16",
+    "city": "Königs Wusterhausen",
+    "postalCode": "15711",
+    "district": "koenigs-wusterhausen",
+    "latitude": 52.2967404,
+    "longitude": 13.6299064,
+    "websiteUrl": "https://www.capitol-kw.de/",
+    "description": "A picture house from 1930 that a family reopened in 2005 as an ad-free arthouse cinema, with 135 seats in the stalls and the circle. Its Kulturbühne series brings cabaret, concerts and readings to the same hall.",
+    "descriptionLanguage": "en",
+    "descriptionAlt": "Ein Kino von 1930, das eine Familie 2005 als werbefreies Programmkino wiedereröffnet hat, mit 135 Plätzen in Parkett und Rang. Auf seiner Kulturbühne stehen im selben Saal Kabarett, Konzerte und Lesungen.",
+    "descriptionAltLanguage": "de",
+    "venueTypes": ["cinema"],
+    "capacity": 135,
+    "reviewedAt": "2026-12-17T21:30:00Z"
+}
+
+> {%
+    client.global.set("venue_id_capitol_konigs_wusterhausen", response.body.id);
+    client.test("CAPITOL Königs Wusterhausen venue created", function () {
+        client.assert(response.status === 201, "Expected 201 but got " + response.status);
+    });
+%}
+
+### --- Create CAPITOL Königs Wusterhausen event source ---
+POST {{importer-host}}/api/admin/event-sources
+Content-Type: application/json
+
+{
+    "venueId": {{venue_id_capitol_konigs_wusterhausen}},
+    "name": "CAPITOL Königs Wusterhausen",
+    "url": "https://www.capitol-kw.de/reihe/S2/Kulturb%26uuml%3Bhne",
+    "sourceType": "CAPITOL_KOENIGS_WUSTERHAUSEN",
+    "enabled": true,
+    "importIntervalMinutes": 1440,
+    "maxRetries": 3
+}
+
+> {%
+    client.test("CAPITOL Königs Wusterhausen event source created", function () {
+        client.assert(response.status === 201, "Expected 201 but got " + response.status);
+    });
+%}
+
+### --- Trigger initial CAPITOL Königs Wusterhausen import ---
+POST {{importer-host}}/api/admin/event-sources/capitol-konigs-wusterhausen/import
+Accept: application/json
+
+> {%
+    client.test("CAPITOL Königs Wusterhausen import triggered", function () {
+        client.assert(response.status === 202, "Expected 202 but got " + response.status);
+    });
+%}
+
+# ————————————————————————————————————————————————————————————
 # Cassiopeia
 # ————————————————————————————————————————————————————————————
 
