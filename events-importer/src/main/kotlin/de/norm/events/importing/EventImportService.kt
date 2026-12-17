@@ -75,7 +75,6 @@ class EventImportService(
     private val venueProgrammeStore: VenueProgrammeStore,
     /** Links the run's events to a festival whose match terms their titles hold. */
     private val festivalLinker: FestivalLinker,
-    /** Injected clock for deterministic time in tests. Defaults to system UTC clock in production. */
     private val clock: Clock = Clock.systemUTC(),
     /**
      * Maximum number of sources imported concurrently, each in its own coroutine bounded by a
@@ -93,7 +92,6 @@ class EventImportService(
      */
     private val importSemaphore = Semaphore(maxConcurrency)
 
-    /** Index of event importers by their event source for O(1) dispatch. */
     private val importersBySource: Map<EventSource, EventImporter> by lazy {
         eventImporters.associateBy { it.eventSource }
     }
@@ -196,7 +194,6 @@ class EventImportService(
         if (importer == null) {
             val error = "No importer registered for source type '${source.sourceType}'"
             logger.error { error }
-            // Configuration error — no importer is deployed for this source type.
             markMisconfigured(source, error)
             return ImportResultResponse(sourceSlug = source.slug, imported = false, eventCount = 0, error = error) to
                 ImporterMetrics.RunOutcome.MISCONFIGURED
