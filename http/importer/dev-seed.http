@@ -889,6 +889,67 @@ Accept: application/json
 %}
 
 # ————————————————————————————————————————————————————————————
+# Archenhold-Sternwarte
+# ————————————————————————————————————————————————————————————
+
+### --- Create Archenhold-Sternwarte venue ---
+POST {{importer-host}}/api/admin/venues
+Content-Type: application/json
+
+{
+    "name": "Archenhold-Sternwarte",
+    "address": "Alt-Treptow 1",
+    "city": "Berlin",
+    "postalCode": "12435",
+    "district": "treptow",
+    "latitude": 52.4858552,
+    "longitude": 13.4763288,
+    "websiteUrl": "https://www.planetarium.berlin/archenhold-sternwarte",
+    "description": "Germany's oldest and largest public observatory, in Treptower Park, built around the 1896 Great Refractor, the longest movable refracting telescope in the world. Its historic Einstein-Saal and small planetarium hold talks, science slams and children's dome shows.",
+    "descriptionLanguage": "en",
+    "descriptionAlt": "Die älteste und größte Volkssternwarte Deutschlands im Treptower Park, gebaut um den Großen Refraktor von 1896, das längste bewegliche Linsenfernrohr der Welt. Im historischen Einstein-Saal und im kleinen Planetarium gibt es Vorträge, Science Slams und Kindershows unter der Kuppel.",
+    "descriptionAltLanguage": "de",
+    "venueTypes": ["cultural-centre"]
+}
+
+> {%
+    client.global.set("venue_id_archenhold_sternwarte", response.body.id);
+    client.test("Archenhold-Sternwarte venue created", function () {
+        client.assert(response.status === 201, "Expected 201 but got " + response.status);
+    });
+%}
+
+### --- Create Archenhold-Sternwarte event source ---
+POST {{importer-host}}/api/admin/event-sources
+Content-Type: application/json
+
+{
+    "venueId": {{venue_id_archenhold_sternwarte}},
+    "name": "Archenhold-Sternwarte",
+    "url": "https://www.planetarium.berlin/tickets",
+    "sourceType": "ARCHENHOLD_STERNWARTE",
+    "enabled": true,
+    "importIntervalMinutes": 1440,
+    "maxRetries": 3
+}
+
+> {%
+    client.test("Archenhold-Sternwarte event source created", function () {
+        client.assert(response.status === 201, "Expected 201 but got " + response.status);
+    });
+%}
+
+### --- Trigger initial Archenhold-Sternwarte import ---
+POST {{importer-host}}/api/admin/event-sources/archenhold-sternwarte/import
+Accept: application/json
+
+> {%
+    client.test("Archenhold-Sternwarte import triggered", function () {
+        client.assert(response.status === 202, "Expected 202 but got " + response.status);
+    });
+%}
+
+# ————————————————————————————————————————————————————————————
 # ART Stalker
 # ————————————————————————————————————————————————————————————
 
@@ -5832,6 +5893,67 @@ Accept: application/json
 
 > {%
     client.test("Heimathafen Neukölln import triggered", function () {
+        client.assert(response.status === 202, "Expected 202 but got " + response.status);
+    });
+%}
+
+# ————————————————————————————————————————————————————————————
+# Helleum II
+# ————————————————————————————————————————————————————————————
+
+### --- Create Helleum II venue ---
+POST {{importer-host}}/api/admin/venues
+Content-Type: application/json
+
+{
+    "name": "Helleum II",
+    "address": "Kastanienallee 57a",
+    "city": "Berlin",
+    "postalCode": "12627",
+    "district": "hellersdorf",
+    "latitude": 52.5407429,
+    "longitude": 13.599088,
+    "websiteUrl": "https://www.planetarium.berlin/jugendforschungszentrum-helleum-2",
+    "description": "The Stiftung Planetarium Berlin's youth research centre, a learning workshop between lab and observatory, where school classes explore science through questions about the universe.",
+    "descriptionLanguage": "en",
+    "descriptionAlt": "Das Jugendforschungszentrum der Stiftung Planetarium Berlin, eine Lernwerkstatt zwischen Labor und Sternwarte, in der Schulklassen Naturwissenschaften an Fragen über das Universum erforschen.",
+    "descriptionAltLanguage": "de",
+    "venueTypes": ["cultural-centre"]
+}
+
+> {%
+    client.global.set("venue_id_helleum_ii", response.body.id);
+    client.test("Helleum II venue created", function () {
+        client.assert(response.status === 201, "Expected 201 but got " + response.status);
+    });
+%}
+
+### --- Create Helleum II event source ---
+POST {{importer-host}}/api/admin/event-sources
+Content-Type: application/json
+
+{
+    "venueId": {{venue_id_helleum_ii}},
+    "name": "Helleum II",
+    "url": "https://www.planetarium.berlin/tickets",
+    "sourceType": "HELLEUM_II",
+    "enabled": true,
+    "importIntervalMinutes": 1440,
+    "maxRetries": 3
+}
+
+> {%
+    client.test("Helleum II event source created", function () {
+        client.assert(response.status === 201, "Expected 201 but got " + response.status);
+    });
+%}
+
+### --- Trigger initial Helleum II import ---
+POST {{importer-host}}/api/admin/event-sources/helleum-ii/import
+Accept: application/json
+
+> {%
+    client.test("Helleum II import triggered", function () {
         client.assert(response.status === 202, "Expected 202 but got " + response.status);
     });
 %}
@@ -11467,6 +11589,67 @@ Accept: application/json
 %}
 
 # ————————————————————————————————————————————————————————————
+# Planetarium am Insulaner
+# ————————————————————————————————————————————————————————————
+
+### --- Create Planetarium am Insulaner venue ---
+POST {{importer-host}}/api/admin/venues
+Content-Type: application/json
+
+{
+    "name": "Planetarium am Insulaner",
+    "address": "Munsterdamm 90",
+    "city": "Berlin",
+    "postalCode": "12169",
+    "district": "steglitz",
+    "latitude": 52.4575806,
+    "longitude": 13.3494181,
+    "websiteUrl": "https://www.planetarium.berlin/planetarium-am-insulaner",
+    "description": "The dome at the foot of the Insulaner hill, closed since July 2023 while it is rebuilt as an education centre. Before that, it held fulldome shows, live talks, audio plays, readings, music shows and children's programmes.",
+    "descriptionLanguage": "en",
+    "descriptionAlt": "Die Kuppel am Fuß des Insulaners, seit Juli 2023 geschlossen, während sie zu einem Bildungszentrum umgebaut wird. Davor gab es hier Fulldome-Shows, Live-Vorträge, Hörspiele, Lesungen, Musikshows und Kinderprogramme.",
+    "descriptionAltLanguage": "de",
+    "venueTypes": ["cultural-centre"]
+}
+
+> {%
+    client.global.set("venue_id_planetarium_am_insulaner", response.body.id);
+    client.test("Planetarium am Insulaner venue created", function () {
+        client.assert(response.status === 201, "Expected 201 but got " + response.status);
+    });
+%}
+
+### --- Create Planetarium am Insulaner event source ---
+POST {{importer-host}}/api/admin/event-sources
+Content-Type: application/json
+
+{
+    "venueId": {{venue_id_planetarium_am_insulaner}},
+    "name": "Planetarium am Insulaner",
+    "url": "https://www.planetarium.berlin/tickets",
+    "sourceType": "PLANETARIUM_AM_INSULANER",
+    "enabled": true,
+    "importIntervalMinutes": 1440,
+    "maxRetries": 3
+}
+
+> {%
+    client.test("Planetarium am Insulaner event source created", function () {
+        client.assert(response.status === 201, "Expected 201 but got " + response.status);
+    });
+%}
+
+### --- Trigger initial Planetarium am Insulaner import ---
+POST {{importer-host}}/api/admin/event-sources/planetarium-am-insulaner/import
+Accept: application/json
+
+> {%
+    client.test("Planetarium am Insulaner import triggered", function () {
+        client.assert(response.status === 202, "Expected 202 but got " + response.status);
+    });
+%}
+
+# ————————————————————————————————————————————————————————————
 # Posh Teckel — not imported
 # ————————————————————————————————————————————————————————————
 
@@ -16387,6 +16570,67 @@ Accept: application/json
 %}
 
 # ————————————————————————————————————————————————————————————
+# Wilhelm-Foerster-Sternwarte
+# ————————————————————————————————————————————————————————————
+
+### --- Create Wilhelm-Foerster-Sternwarte venue ---
+POST {{importer-host}}/api/admin/venues
+Content-Type: application/json
+
+{
+    "name": "Wilhelm-Foerster-Sternwarte",
+    "address": "Munsterdamm 90",
+    "city": "Berlin",
+    "postalCode": "12169",
+    "district": "steglitz",
+    "latitude": 52.4574054,
+    "longitude": 13.3512862,
+    "websiteUrl": "https://www.planetarium.berlin/wilhelm-foerster-sternwarte",
+    "description": "A listed public observatory from 1963 on top of the Insulaner hill, whose Bamberg refractor shows the sky on its observing nights.",
+    "descriptionLanguage": "en",
+    "descriptionAlt": "Eine denkmalgeschützte Volkssternwarte von 1963 auf dem Insulaner, deren Bamberg-Refraktor an den Beobachtungsabenden den Himmel zeigt.",
+    "descriptionAltLanguage": "de",
+    "venueTypes": ["cultural-centre"]
+}
+
+> {%
+    client.global.set("venue_id_wilhelm_foerster_sternwarte", response.body.id);
+    client.test("Wilhelm-Foerster-Sternwarte venue created", function () {
+        client.assert(response.status === 201, "Expected 201 but got " + response.status);
+    });
+%}
+
+### --- Create Wilhelm-Foerster-Sternwarte event source ---
+POST {{importer-host}}/api/admin/event-sources
+Content-Type: application/json
+
+{
+    "venueId": {{venue_id_wilhelm_foerster_sternwarte}},
+    "name": "Wilhelm-Foerster-Sternwarte",
+    "url": "https://www.planetarium.berlin/tickets",
+    "sourceType": "WILHELM_FOERSTER_STERNWARTE",
+    "enabled": true,
+    "importIntervalMinutes": 1440,
+    "maxRetries": 3
+}
+
+> {%
+    client.test("Wilhelm-Foerster-Sternwarte event source created", function () {
+        client.assert(response.status === 201, "Expected 201 but got " + response.status);
+    });
+%}
+
+### --- Trigger initial Wilhelm-Foerster-Sternwarte import ---
+POST {{importer-host}}/api/admin/event-sources/wilhelm-foerster-sternwarte/import
+Accept: application/json
+
+> {%
+    client.test("Wilhelm-Foerster-Sternwarte import triggered", function () {
+        client.assert(response.status === 202, "Expected 202 but got " + response.status);
+    });
+%}
+
+# ————————————————————————————————————————————————————————————
 # YAAM
 # ————————————————————————————————————————————————————————————
 
@@ -16604,6 +16848,68 @@ Accept: application/json
 
 > {%
     client.test("Zebrano-Theater import triggered", function () {
+        client.assert(response.status === 202, "Expected 202 but got " + response.status);
+    });
+%}
+
+# ————————————————————————————————————————————————————————————
+# Zeiss-Großplanetarium
+# ————————————————————————————————————————————————————————————
+
+### --- Create Zeiss-Großplanetarium venue ---
+POST {{importer-host}}/api/admin/venues
+Content-Type: application/json
+
+{
+    "name": "Zeiss-Großplanetarium",
+    "address": "Prenzlauer Allee 80",
+    "city": "Berlin",
+    "postalCode": "10405",
+    "district": "prenzlauer-berg",
+    "latitude": 52.5430569,
+    "longitude": 13.4281438,
+    "websiteUrl": "https://www.planetarium.berlin/zeiss-grossplanetarium",
+    "description": "The dome on Prenzlauer Allee, built in 1987 for Berlin's 750th anniversary and modernised in 2016 as a science theatre, with a 307-seat dome hall and a cinema. Beside its astronomy shows, it plays fulldome music shows, live concerts, audio plays, talks and children's shows.",
+    "descriptionLanguage": "en",
+    "descriptionAlt": "Die Kuppel an der Prenzlauer Allee, 1987 zur 750-Jahr-Feier Berlins gebaut und 2016 zum Wissenschaftstheater modernisiert, mit einem Planetariumssaal für 307 Gäste und einem Kino. Neben den Astronomieprogrammen zeigt sie Fulldome-Musikshows, Live-Konzerte, Hörspiele, Vorträge und Kindershows.",
+    "descriptionAltLanguage": "de",
+    "venueTypes": ["cultural-centre"],
+    "capacity": 307
+}
+
+> {%
+    client.global.set("venue_id_zeiss_grossplanetarium", response.body.id);
+    client.test("Zeiss-Großplanetarium venue created", function () {
+        client.assert(response.status === 201, "Expected 201 but got " + response.status);
+    });
+%}
+
+### --- Create Zeiss-Großplanetarium event source ---
+POST {{importer-host}}/api/admin/event-sources
+Content-Type: application/json
+
+{
+    "venueId": {{venue_id_zeiss_grossplanetarium}},
+    "name": "Zeiss-Großplanetarium",
+    "url": "https://www.planetarium.berlin/tickets",
+    "sourceType": "ZEISS_GROSSPLANETARIUM",
+    "enabled": true,
+    "importIntervalMinutes": 1440,
+    "maxRetries": 3
+}
+
+> {%
+    client.test("Zeiss-Großplanetarium event source created", function () {
+        client.assert(response.status === 201, "Expected 201 but got " + response.status);
+    });
+%}
+
+### --- Trigger initial Zeiss-Großplanetarium import ---
+POST {{importer-host}}/api/admin/event-sources/zeiss-grossplanetarium/import
+Accept: application/json
+
+> {%
+    client.test("Zeiss-Großplanetarium import triggered", function () {
         client.assert(response.status === 202, "Expected 202 but got " + response.status);
     });
 %}

@@ -36,9 +36,24 @@ val KNOWN_QUIET_SOURCES: Map<String, KnownQuietSource> =
                 LocalDate.of(2026, 9, 30),
                 "the season closed on 27 September, and the venue has posted nothing since (#2085)"
             ),
+        "helleum-ii" to
+            KnownQuietSource(
+                LocalDate.of(2026, 12, 17),
+                "the house holds only workshops and school classes, which are out of scope (EVENT_SCOPE.md §3.2)"
+            ),
         "kaos-berlin" to
             KnownQuietSource(
                 LocalDate.of(2026, 11, 29),
                 "the last event was on 29 October, and the venue's events API lists nothing upcoming"
+            ),
+        "planetarium-am-insulaner" to
+            KnownQuietSource(
+                LocalDate.of(2026, 12, 17),
+                "closed since 9 July 2023 while it is rebuilt as an education centre; the feed lists no date for its dome"
+            ),
+        "wilhelm-foerster-sternwarte" to
+            KnownQuietSource(
+                LocalDate.of(2026, 12, 17),
+                "the feed lists only its observing nights, which are out of scope"
             )
     )

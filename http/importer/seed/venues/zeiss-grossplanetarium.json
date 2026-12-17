@@ -1,0 +1,28 @@
+{
+    "venue": {
+        "name": "Zeiss-Großplanetarium",
+        "address": "Prenzlauer Allee 80",
+        "city": "Berlin",
+        "postalCode": "10405",
+        "district": "prenzlauer-berg",
+        "latitude": 52.5430569,
+        "longitude": 13.4281438,
+        "websiteUrl": "https://www.planetarium.berlin/zeiss-grossplanetarium",
+        "description": "The dome on Prenzlauer Allee, built in 1987 for Berlin's 750th anniversary and modernised in 2016 as a science theatre, with a 307-seat dome hall and a cinema. Beside its astronomy shows, it plays fulldome music shows, live concerts, audio plays, talks and children's shows.",
+        "descriptionLanguage": "en",
+        "descriptionAlt": "Die Kuppel an der Prenzlauer Allee, 1987 zur 750-Jahr-Feier Berlins gebaut und 2016 zum Wissenschaftstheater modernisiert, mit einem Planetariumssaal für 307 Gäste und einem Kino. Neben den Astronomieprogrammen zeigt sie Fulldome-Musikshows, Live-Konzerte, Hörspiele, Vorträge und Kindershows.",
+        "descriptionAltLanguage": "de",
+        "venueTypes": ["cultural-centre"],
+        "capacity": 307
+    },
+    "sources": [
+        {
+            "name": "Zeiss-Großplanetarium",
+            "url": "https://www.planetarium.berlin/tickets",
+            "sourceType": "ZEISS_GROSSPLANETARIUM",
+            "enabled": true,
+            "importIntervalMinutes": 1440,
+            "maxRetries": 3
+        }
+    ]
+}
