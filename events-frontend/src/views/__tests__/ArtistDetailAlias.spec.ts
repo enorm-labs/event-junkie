@@ -155,6 +155,36 @@ describe('the artist page links', () => {
       SURVIVOR_LINKS.forEach(([field]) => Reflect.deleteProperty(SURVIVOR, field))
     }
   })
+  it('puts the listening links on a line of their own, after the description', async () => {
+    const links = {
+      description: 'Testbild ist eine Band aus Berlin.',
+      descriptionLanguage: 'de',
+      bandcampUrl: 'https://testbild.bandcamp.com/',
+      spotifyUrl: 'https://open.spotify.com/artist/x',
+      websiteUrl: 'https://example.de/',
+      musicbrainzUrl: 'https://musicbrainz.org/artist/x',
+    }
+    Object.assign(SURVIVOR, links)
+    try {
+      const page = await open('/en/artists/testbild')
+
+      const lines = page
+        .findAll('a[target="_blank"]')
+        .map((a) => a.element.closest('p'))
+        .filter((line, i, all): line is HTMLParagraphElement => !!line && all.indexOf(line) === i)
+        .map((line) => Array.from(line.querySelectorAll('a'), (a) => a.textContent?.trim()))
+      expect(lines).toEqual([
+        ['Bandcamp', 'Spotify'],
+        ['Website', 'MusicBrainz'],
+      ])
+
+      const description = page.get('p.text-prose').element
+      const bandcamp = page.get('a[href="https://testbild.bandcamp.com/"]').element
+      expect(description.compareDocumentPosition(bandcamp)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+    } finally {
+      Object.keys(links).forEach((field) => Reflect.deleteProperty(SURVIVOR, field))
+    }
+  })
 })
 
 describe('the artist lead', () => {
