@@ -77,7 +77,7 @@ flowchart TB
         dc["Discogs"]
         wm["Wikidata · Wikimedia Commons<br/>Wikipedia"]
         ant["Anthropic API"]
-        meta["Meta Graph API<br/>Instagram"]
+        meta["Meta Graph API<br/>Instagram CDN"]
         vbb["VBB GTFS feed"]
         dwd["DWD open data<br/>weather"]
     end
