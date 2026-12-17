@@ -15,7 +15,8 @@
       "checkName": "event-classification",
       "model": "claude-haiku-4-5",
       "status": "OPEN",
-      "createdAt": "2026-10-14T03:14:51Z"
+      "createdAt": "2026-10-14T03:14:51Z",
+      "showEventIds": []
     },
     {
       "id": 41,
