@@ -226,6 +226,7 @@ const options = computed<CalendarOptions>(() => ({
   // Every event of one day has a time, stated or estimated, so an untimed row is a run's day, timed or not.
   allDayText: t('calendar.ongoing'),
   toolbarTitleClass: 'ej-title',
+  buttonClass: 'ej-button',
   // A club night ending 06:00 is one day's entry, not a two-day bar; a run still on at 09:00 spans.
   nextDayThreshold: '09:00',
   events: props.events,
@@ -254,19 +255,16 @@ const options = computed<CalendarOptions>(() => ({
  * never sets (it toggles `.dark`), so an un-overridden colour would keep its light value.
  */
 .event-calendar {
-  /* buttons */
-  --fc-classic-button: var(--primary);
-  --fc-classic-button-border: var(--primary);
   /*
-   * The pressed shade mixes toward `--foreground`, not a literal `black`: `--primary-foreground` is
-   * near-black in dark mode, so a fixed darkening moved the background toward the text and dropped
-   * the active view button to 3.0:1, a WCAG 1.4.3 failure axe caught. `--foreground` is always the
-   * opposite end, so contrast can only improve. Do not put `black` back.
+   * Buttons are outlined, and only the selected view is filled. The theme marks it with a shade of the
+   * fill, which read as just another violet; fill against outline needs no colour to tell apart.
    */
-  --fc-classic-button-strong: color-mix(in oklch, var(--primary) 80%, var(--foreground));
-  --fc-classic-button-strong-border: color-mix(in oklch, var(--primary) 80%, var(--foreground));
+  --fc-classic-button: var(--background);
+  --fc-classic-button-border: var(--input);
+  --fc-classic-button-strong: var(--muted);
+  --fc-classic-button-strong-border: var(--input);
   --fc-classic-button-outline: var(--ring);
-  --fc-classic-button-foreground: var(--primary-foreground);
+  --fc-classic-button-foreground: var(--foreground);
 
   /* primary — events inherit from these by default */
   --fc-classic-primary: var(--primary);
@@ -300,6 +298,24 @@ const options = computed<CalendarOptions>(() => ({
   --fc-classic-strong-border: color-mix(in oklch, var(--border) 70%, var(--foreground));
 
   color: var(--foreground);
+}
+
+/* The theme draws side borders only, which its fill hid; an outline needs all four, shared between neighbours. */
+.event-calendar :deep(.ej-button) {
+  border-style: solid;
+  border-width: 1px;
+}
+
+.event-calendar :deep(.ej-button + .ej-button) {
+  margin-inline-start: -1px;
+}
+
+/* The view switcher is a tablist; the theme's hover and press rules would otherwise unfill the selected tab. */
+.event-calendar :deep([role='tab'][aria-selected='true']) {
+  position: relative;
+  border-color: var(--primary);
+  background-color: var(--primary);
+  color: var(--primary-foreground);
 }
 
 /*
