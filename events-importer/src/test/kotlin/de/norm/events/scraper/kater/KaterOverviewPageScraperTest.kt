@@ -19,6 +19,7 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
+import java.math.BigDecimal
 import java.time.Clock
 import java.time.Instant
 import java.time.LocalDate
@@ -31,7 +32,7 @@ import java.time.ZoneId
  * Uses a real homepage snapshot pinned to a fixed clock, since the venue's dates carry a weekday
  * but no year. The behaviour worth pinning is the lineup rule: only a summary carrying the venue's
  * `____` floor rule is read as a lineup, so the garden evenings, the film night and the residency's
- * schedule prose yield no artists at all.
+ * schedule prose yield no artists at all. A second snapshot, from 2026-12-17, holds a cinema night's `Einlass` line.
  */
 class KaterOverviewPageScraperTest {
     /** Pinned to the fixture's capture date so the weekday-based year inference is stable. */
@@ -639,5 +640,54 @@ class KaterOverviewPageScraperTest {
         val baseUrl = "https://www.katerclub.de/"
         KaterOverviewPageScraper().scrape(Jsoup.parse(html, baseUrl), baseUrl).first().imageUrl shouldBe
             "https://www.katerclub.de/wp-content/uploads/2026/09/Kassandra-Facebook-Beitrag-300x300.jpeg"
+    }
+
+    @Test
+    fun `reads a cinema night's Einlass line as doors, start and box-office price`() {
+        val cinemaScraper = KaterOverviewPageScraper(Clock.fixed(Instant.parse("2026-12-17T10:00:00Z"), ZoneId.of("Europe/Berlin")))
+        val night =
+            cinemaScraper
+                .scrape(fixtureDocument("kater/kater-overview-cinema.html", baseUrl), baseUrl)
+                .first { it.sourceId == "kater:1975" }
+
+        night.title shouldContain "Nomadenkino"
+        night.doorsTime shouldBe LocalTime.of(19, 0)
+        night.startTime shouldBe LocalTime.of(20, 0)
+        night.priceBoxOffice shouldBe BigDecimal("10")
+        night.priceNote shouldBe "Eintritt 10 € / ermäßigt 7 €"
+    }
+
+    @Test
+    fun `keeps the span's start and reads no price on a night without an Einlass line`() {
+        val cinemaScraper = KaterOverviewPageScraper(Clock.fixed(Instant.parse("2026-12-17T10:00:00Z"), ZoneId.of("Europe/Berlin")))
+        val others =
+            cinemaScraper
+                .scrape(fixtureDocument("kater/kater-overview-cinema.html", baseUrl), baseUrl)
+                .filter { it.sourceId != "kater:1975" }
+
+        others.map { it.doorsTime }.distinct() shouldContainExactly listOf(null)
+        others.map { it.priceBoxOffice }.distinct() shouldContainExactly listOf(null)
+    }
+
+    @Test
+    fun `reads doors alone from an Einlass line without Beginn or a figure`() {
+        val html =
+            """
+            <article class="post-3 event type-event" id="event-3">
+            <header class="entry-header"><h2 class="toggle-article">
+            <span class="date-header">10.10.</span><span class="date-title">Garden</span></h2></header>
+            <div class="entry-summary">
+            <p>Sa. 10.10 16:00 — Sa. 10.10 22:00</p>
+            <p>Einlass 16:00, Eintritt frei</p>
+            </div>
+            </article>
+            """.trimIndent()
+
+        val night = scraper.scrape(Jsoup.parse(html, baseUrl), baseUrl).single()
+
+        night.doorsTime shouldBe LocalTime.of(16, 0)
+        night.startTime shouldBe LocalTime.of(16, 0)
+        night.priceBoxOffice.shouldBeNull()
+        night.priceNote.shouldBeNull()
     }
 }

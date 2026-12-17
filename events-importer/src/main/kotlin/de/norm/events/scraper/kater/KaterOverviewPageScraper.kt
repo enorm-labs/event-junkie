@@ -4,6 +4,7 @@ import de.norm.events.common.BERLIN
 import de.norm.events.event.ArtistRole
 import de.norm.events.event.EventType
 import de.norm.events.scraper.B2B_SEPARATOR
+import de.norm.events.scraper.CONCESSION_LABELS
 import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.RunningOrderClock
 import de.norm.events.scraper.ScrapedArtist
@@ -19,9 +20,11 @@ import de.norm.events.scraper.hrefAt
 import de.norm.events.scraper.inferYearForWeekday
 import de.norm.events.scraper.isScreeningTitle
 import de.norm.events.scraper.knownBillingActs
+import de.norm.events.scraper.labelledClock
 import de.norm.events.scraper.parseActSlot
 import de.norm.events.scraper.parseGermanWeekdayAbbreviation
 import de.norm.events.scraper.parseListing
+import de.norm.events.scraper.parsePriceValue
 import de.norm.events.scraper.parseTime
 import de.norm.events.scraper.stripArtistSuffix
 import de.norm.events.scraper.stripLineupBracket
@@ -29,6 +32,7 @@ import de.norm.events.scraper.textAt
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
+import java.math.BigDecimal
 import java.time.Clock
 import java.time.Instant
 import java.time.LocalDate
@@ -52,6 +56,9 @@ import java.time.MonthDay
  * — and yields **no** artists, rather than minting "free entry till 20:00" or a film synopsis.
  * A sentence under a floor ends that floor: Hot Mess bills one DJ, then its blurb (event 11857).
  * Shortly before a night the lines carry their set times (`02:30 Per Hammar`), which are the sets' starts.
+ *
+ * A cinema night prints `Einlass 19:00, Beginn 20:00, Eintritt 10 € / ermäßigt 7 €` in its prose ([Admission]). The span's
+ * opening time is the doors then, so the `Beginn` clock is the start. The concession figure is no price (#5551).
  *
  * Dates carry a weekday but no year, so the year comes from the weekday ([inferYearForWeekday]).
  *
@@ -100,6 +107,7 @@ class KaterOverviewPageScraper(
         val body = lines.drop(1)
         val lineup = parseLineup(body, schedule)
         val description = describe(body).takeIf { it.isNotBlank() }
+        val admission = body.firstNotNullOfOrNull(::parseAdmission)
 
         return ScrapedEvent(
             title = title,
@@ -109,7 +117,8 @@ class KaterOverviewPageScraper(
             eventType = if (isScreeningTitle(title)) EventType.SCREENING.name else EventType.PARTY.name,
             // The venue names no style but programmes techno and house; a screening is not a club night.
             eventDate = schedule.date,
-            startTime = schedule.startTime,
+            startTime = admission?.startTime ?: schedule.startTime,
+            doorsTime = admission?.doorsTime,
             endDate = schedule.endDate,
             endTime = schedule.endTime,
             // No per-event page worth fetching, so the homepage anchor is the URL.
@@ -117,6 +126,8 @@ class KaterOverviewPageScraper(
             imageUrl = article.selectFirst(".entry-summary img[src]")?.absUrl("src")?.takeIf { it.startsWith("http") },
             sourceUrl = "$baseUrl#$EVENT_ID_PREFIX$eventId",
             sourceId = "${EventSource.KATER.sourceIdPrefix}$eventId",
+            priceBoxOffice = admission?.price,
+            priceNote = admission?.note,
             ticketUrl = article.hrefAt("a.rsvp"),
             free = hasFreeEntryPhrase(description),
             // A night named for its curator and billed without a line-up (#339).
@@ -231,6 +242,25 @@ class KaterOverviewPageScraper(
                 .orEmpty()
         }
 
+    /**
+     * A prose line that opens the doors (`Einlass 19:00`), with its `Beginn` clock and its `Eintritt` figure, or `null` for any
+     * other line. The club sells at the door, so the `Eintritt` figure is the box-office price. A concession after it is cut.
+     */
+    private fun parseAdmission(line: String): Admission? {
+        val doorsTime = labelledClock(line, DOORS_LABEL) ?: return null
+        val entry = ENTRY_CLAUSE.find(line)?.value?.trim()
+        val price = entry?.let { CONCESSION.split(it).first() }?.let(::parsePriceValue)
+        return Admission(doorsTime, labelledClock(line, START_LABEL), price, entry?.takeIf { price != null })
+    }
+
+    /** What a night's `Einlass` line states: [doorsTime], [startTime], the box-office [price] and the [note] that prints it. */
+    private data class Admission(
+        val doorsTime: LocalTime,
+        val startTime: LocalTime?,
+        val price: BigDecimal?,
+        val note: String?
+    )
+
     /** A night's span, once each half's year has been inferred. */
     private data class Schedule(
         val date: LocalDate,
@@ -277,6 +307,11 @@ class KaterOverviewPageScraper(
             ?.let { inferYearForWeekday(it, parseGermanWeekdayAbbreviation(weekday), clock) }
 
     private companion object {
+        const val DOORS_LABEL = "einlass"
+        const val START_LABEL = "beginn"
+        val ENTRY_CLAUSE = Regex("""(?<!\p{L})eintritt(?!\p{L}).*""", RegexOption.IGNORE_CASE)
+        val CONCESSION = Regex("""(?<!\p{L})(?:$CONCESSION_LABELS)(?!\p{L})""", RegexOption.IGNORE_CASE)
+
         /** The WordPress post id on the article, the night's only stable identity. */
         val EVENT_ID_PATTERN = Regex("""^event-(\d+)$""")
 
