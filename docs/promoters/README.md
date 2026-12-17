@@ -1,10 +1,12 @@
 # Promoters — the review behind the names and websites
 
-`REVIEWED.tsv` holds one row per promoter the site has (#328). The rows were read on staging on
+`REVIEWED.tsv` holds one row per promoter the site has (#328), and some reviewed before an event credits them. The rows were read on staging on
 2026-09-11, after the merges in `V023__merge_duplicate_promoters.sql`. Each row records what a
 person decided about that promoter. A row whose `note` starts with `2026-11-08 scan` comes from a
 search over the promoters with upcoming events on production. A person confirmed each result. A row whose `note` starts with `2026-11-16 kinds`, `2026-11-30 kinds` or `2026-12-06 kinds` has only a `kind`.
 That kind comes from the row's upcoming events, their titles, venues and lineups. Nobody searched for its site.
+A row whose `note` starts with `2026-12-16 scan` is a Berlin collective from a press list: Tag der Clubkultur 2023, tipBerlin or THE CLUBMAP.
+No event credits it yet, so its `events` is `0`. The script skips it as not on the target until an import credits the collective under that name.
 
 | Column           | What it holds                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

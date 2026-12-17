@@ -1,0 +1,20 @@
+{
+    "venue": {
+        "name": "Tennis Bar",
+        "address": "Reuterstraße 95",
+        "city": "Berlin",
+        "postalCode": "12053",
+        "district": "neukoelln",
+        "latitude": 52.481107,
+        "longitude": 13.429336,
+        "instagramUrl": "https://www.instagram.com/tennisbarberlin/",
+        "description": "A neighbourhood bar on Reuterstraße in Neukölln, open every evening, with a basement for DJ nights, concerts, karaoke and talks.",
+        "descriptionLanguage": "en",
+        "descriptionAlt": "Eine Kiezbar in der Reuterstraße in Neukölln, jeden Abend geöffnet, mit einem Keller für DJ-Nächte, Konzerte, Karaoke und Talks.",
+        "descriptionAltLanguage": "de",
+        "venueTypes": ["bar", "club"],
+        "programmeUrl": "https://www.instagram.com/tennisbarberlin/",
+        "reviewedAt": "2026-12-16T21:56:09Z"
+    },
+    "sources": []
+}
