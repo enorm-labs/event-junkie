@@ -396,14 +396,14 @@
     "stream_name": "importer_musicbrainz_lookups_total",
     "is_real_time": false,
     "enabled": true,
-    "description": "More than a quarter of the MusicBrainz lookups in 24 hours failed, with at least ten errors over at least twenty lookups. A 503, a timeout and a reset connection are each retried three times over about a minute, so this is an outage, a block or a long slow spell, not a burst. Any other error status fails at once. The rows stay unchecked and their artist pages lose links, pictures and Wikipedia leads. Read the importer log for `MusicBrainz`.",
+    "description": "More than half of the MusicBrainz lookups in 24 hours failed, with at least ten errors over at least twenty lookups. A 503, a timeout and a reset connection are each retried three times over about a minute, so this is an outage, a block or a long slow spell, not a burst. Any other error status fails at once. A share of 25 to 45 % is MusicBrainz's normal afternoon load and does not fire. The rows stay unchecked until a later tick, and their artist pages go without links, pictures and Wikipedia leads meanwhile. Read the importer log for `MusicBrainz`.",
     "query_condition": {
       "type": "promql",
       "promql": "(sum(increase(importer_musicbrainz_lookups_total{state=\"error\"}[24h])) >= 10) / (sum(increase(importer_musicbrainz_lookups_total[24h])) >= 20)",
       "promql_condition": {
         "column": "value",
         "operator": ">",
-        "value": 0.25
+        "value": 0.5
       }
     },
     "trigger_condition": {
