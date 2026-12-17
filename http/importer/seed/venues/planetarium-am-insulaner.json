@@ -1,0 +1,27 @@
+{
+    "venue": {
+        "name": "Planetarium am Insulaner",
+        "address": "Munsterdamm 90",
+        "city": "Berlin",
+        "postalCode": "12169",
+        "district": "steglitz",
+        "latitude": 52.4575806,
+        "longitude": 13.3494181,
+        "websiteUrl": "https://www.planetarium.berlin/planetarium-am-insulaner",
+        "description": "The dome at the foot of the Insulaner hill, closed since July 2023 while it is rebuilt as an education centre. Before that, it held fulldome shows, live talks, audio plays, readings, music shows and children's programmes.",
+        "descriptionLanguage": "en",
+        "descriptionAlt": "Die Kuppel am Fuß des Insulaners, seit Juli 2023 geschlossen, während sie zu einem Bildungszentrum umgebaut wird. Davor gab es hier Fulldome-Shows, Live-Vorträge, Hörspiele, Lesungen, Musikshows und Kinderprogramme.",
+        "descriptionAltLanguage": "de",
+        "venueTypes": ["cultural-centre"]
+    },
+    "sources": [
+        {
+            "name": "Planetarium am Insulaner",
+            "url": "https://www.planetarium.berlin/tickets",
+            "sourceType": "PLANETARIUM_AM_INSULANER",
+            "enabled": true,
+            "importIntervalMinutes": 1440,
+            "maxRetries": 3
+        }
+    ]
+}

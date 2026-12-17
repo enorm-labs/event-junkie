@@ -22,7 +22,7 @@ repairing live in the [issue tracker](https://github.com/enorm-labs/event-junkie
 
 | Status                              | Meaning                                                                              | Count |
 | ----------------------------------- | ------------------------------------------------------------------------------------ | ----: |
-| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   228 |
+| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   233 |
 | 🔨 [Ready](#-ready-to-implement)    | Website analyzed, listings are scrapable — these are the next importers to build     |     2 |
 | ⛔ [Blocked](#-blocked--deferred)   | Website analyzed, but no usable listings (no programme page, JS-only, or too sparse) |   151 |
 | 📣 [Promoters](#-promoters)         | Cross-venue listings; enrich the venues' own events, never add events (ADR-043)      |    13 |
@@ -53,6 +53,7 @@ schema change.
 | AMT                              | https://www.club-amt.berlin                                                               | Techno Club  | Webflow; month pages; calendar stale since August                                   |
 | Apostel-Paulus-Kirche            | https://widget.churchdesk.com/de/w/2659/event/465RgMSbRi5g/1/-                            | Other        | ChurchDesk widget, `__NEXT_DATA__` JSON; services, classical dropped                |
 | Arcanoa                          | https://www.ssi-media.com/arcanoa/veranst.htm                                             | Bar          | 1990s HTML; title/date only; year from weekday                                      |
+| Archenhold-Sternwarte            | https://www.planetarium.berlin/tickets                                                    | Other        | Stiftung feed; dome shows, observing, films out                                     |
 | ART Stalker                      | https://www.reservix.de/berlin/venue/art-stalker/v41370                                   | Bar          | Reservix venue page, paged; robots bars the shop's list                             |
 | Astra Kulturhaus                 | https://www.astra-berlin.de/                                                              | Concert Hall | schema.org `MusicEvent`; presale + door prices                                      |
 | ausland                          | https://ausland.berlin/program/all                                                        | Club         | TYPO3 list + event pages; German page read too                                      |
@@ -115,6 +116,7 @@ schema change.
 | Havanna                          | https://www.havanna-berlin.de/                                                            | Club         | Undated weekly nights; occurrences derived                                          |
 | Heideglühen                      | https://heidegluehen.berlin/monatsvorschau/                                               | Techno Club  | One month at a time; DJ lineup on /aktuell/                                         |
 | Heimathafen Neukölln             | https://heimathafen-neukoelln.de/                                                         | Concert Hall | WP REST + ACF; one post, many dated performances                                    |
+| Helleum II                       | https://www.planetarium.berlin/tickets                                                    | Other        | Stiftung feed; workshops only, so quiet                                             |
 | Hole 44                          | https://hole-berlin.de/                                                                   | Concert Hall | Events-Manager; "Abgesagt!" / "VERLEGT!" labels                                     |
 | House of Music Berlin            | https://www.houseofmusic.berlin/                                                          | Concert Hall | Wix Events warmup JSON; acts from title shapes                                      |
 | Humboldt Forum                   | https://www.humboldtforum.org/de/programm/                                                | Other        | Theme REST API; one row per date, exhibitions as runs                               |
@@ -193,6 +195,7 @@ schema change.
 | Pfefferberg Haus 13              | https://haus13.pfefferwerk.de/                                                            | Concert Hall | Event Organiser; 2 listing pages + event pages                                      |
 | Pfefferberg Theater              | https://pfefferberg-theater.de/spielplan/kalender/                                        | Theater      | ProcessWire calendar + Märchen page via menu; not Haus 13                           |
 | Pirschheide                      | https://www.pirschheide.com/pages/events                                                  | Club         | Shopify cards + products.json; outside-shop nights take that link                   |
+| Planetarium am Insulaner         | https://www.planetarium.berlin/tickets                                                    | Other        | Stiftung feed; closed for rebuilding since 2023                                     |
 | PKH Warehouse                    | https://www.pkh.events/                                                                   | Club         | Hand-written HTML; month headings; year by weekday                                  |
 | Privatclub                       | https://privatclub-berlin.de/                                                             | Club         | Rich detail pages; genre, presale + AK prices                                       |
 | PUNCH L!NE Club                  | https://punchlineberlin.com/de/tickets                                                    | Comedy Club  | Next.js flight payload; all dates on one page                                       |
@@ -255,10 +258,12 @@ schema change.
 | Weekend                          | https://www.weekendclub.berlin/upcoming                                                   | Club         | Squarespace list; Xceed tickets; DJs from blurb                                     |
 | Weltwirtschaft                   | https://weltwirtschaft.berlin/                                                            | Bar          | TEC REST API; closure notices dropped                                               |
 | Wiener Blut                      | https://www.wienerblut.org/event-list                                                     | Bar          | Wix Events warmup JSON; gigs only, not the DJ nights                                |
+| Wilhelm-Foerster-Sternwarte      | https://www.planetarium.berlin/tickets                                                    | Other        | Stiftung feed; observing nights out, so quiet                                       |
 | Wild at Heart                    | https://www.wildatheartberlin.de/                                                         | Bar          | Retro frameset; concerts.php; year from weekday                                     |
 | YAAM                             | https://yaam.de/programm/                                                                 | Open Air     | TEC REST API; text in `excerpt`, flyer in `description`                             |
 | Z Bar                            | https://zbarberlin.com/kulturprogramm/                                                    | Bar          | WordPress.com page typed by hand; date line per night                               |
 | Zebrano-Theater                  | https://www.zebrano-theater.de/programm.html                                              | Theater      | Hand-written month tables + event pages                                             |
+| Zeiss-Großplanetarium            | https://www.planetarium.berlin/tickets                                                    | Other        | Drupal JSON views + production pages; dome shows, films out                         |
 | Zenner                           | https://zenner.berlin/programm                                                            | Club         | Gatsby/Sanity page-data JSON; UTC dates; archive                                    |
 | Zig Zag Hall                     | https://www.zigzag-jazzclub.berlin/programmneu                                            | Concert Hall | Shares the list; prefixed items, or the page's address                              |
 | Zig Zag Jazz Club                | https://www.zigzag-jazzclub.berlin/programmneu                                            | Club         | Squarespace list + event pages; Hall items dropped                                  |
@@ -269,13 +274,13 @@ schema change.
 | Zosch                            | https://www.zosch-berlin.de/                                                              | Bar          | Laravel start page; year from the body id                                           |
 | Zur Klappe                       | https://zurklappe.org/events                                                              | Techno Club  | Next.js flight payload; no genre or prices                                          |
 
-228 importer classes cover 228 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
+233 importer classes cover 233 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
 `EventSource` entries, the sources against the rows above. The two numbers are equal by chance. Kantine am Berghain is the
 only source without a class of its own. It shares the Berghain importer, and its rows have their own `sourceId` prefix,
 `kantine_am_berghain:`. Ballhaus Berlin is the opposite case. Its class exists, but it has no source, because its
 `robots.txt` answers HTTP 500 ([Blocked](#-blocked--deferred)).
 
-Ten groups share a _listing and parser_, or a parser, but keep one thin `@Component` per venue. So they do not reduce the
+Eleven groups share a _listing and parser_, or a parser, but keep one thin `@Component` per venue. So they do not reduce the
 count:
 
 - Club der Visionäre, Sonnenraum and MS Hoppetosse
@@ -288,6 +293,7 @@ count:
 - Volksbühne Berlin and Volksbühne Prater
 - Lark and Fitzroy
 - Zig Zag Jazz Club and Zig Zag Hall
+- the houses of the Stiftung Planetarium Berlin
 
 ## 🌐 Second language
 
@@ -305,7 +311,7 @@ test fixtures supply most of the "one field" rows, because a listing page usuall
   that one description holds both languages, with a marker between them.
 - **Evidence** is the page that shows the second language. A _captured page_ is a fixture that the scraper tests read.
 
-73 sources have a second language, 152 have none, and 3 are unknown. Eighteen translate the event text on a second page.
+78 sources have a second language, 152 have none, and 3 are unknown. Twenty-three translate the event text on a second page.
 Twelve put both languages in one field.
 
 The importer cuts the description of every source at its marker (`withBilingualDescriptionSplit`). It does this before
@@ -313,7 +319,7 @@ it stores the row, and only when the scraper gave no second language. The second
 language. Each half must read as German or English, so a Russian half stays in the whole text. The SO36 and Zig Zag
 scrapers cut their own text first. Their cut reads line breaks or a pointer line that the stored text does not keep.
 
-Thirteen importers also read the page in the other language. They store its event text as the publisher's second language:
+Eighteen importers also read the page in the other language. They store its event text as the publisher's second language:
 
 - Bar Tausend, Columbiahalle and Radialsystem read the English listing. This adds one request to each run.
 - Bar jeder Vernunft, TIPI am Kanzleramt and Theater im Delphi read the English page of each production. This adds one request for each
@@ -323,6 +329,8 @@ Thirteen importers also read the page in the other language. They store its even
 - Orania.Berlin reads the German page of each concert. This adds one request for each concert.
 - ausland reads the German page of each event. This adds one request for each event.
 - HAU1, HAU2 and HAU3 read the German page of each production. This adds one request for each production.
+- The houses of the Stiftung Planetarium Berlin read the English page of each production they keep. This adds one
+  request for each production.
 
 The importer finds the other page through the `hreflang` link of the page that it reads. Radialsystem links no
 `hreflang` page, so its importer changes `/de/` to `/en/` in the URL. When that page does not load,
@@ -346,6 +354,7 @@ the upsert stores none.
 | AMT                              | No              | —                                                    | —                  |                                                                                                                                    |
 | Apostel-Paulus-Kirche            | No              | —                                                    | —                  |                                                                                                                                    |
 | Arcanoa                          | No              | —                                                    | —                  |                                                                                                                                    |
+| Archenhold-Sternwarte            | Yes             | `/en/` path, `hreflang`                              | Translated         | https://www.planetarium.berlin/en/tickets                                                                                          |
 | ART Stalker                      | Yes             | `?_locale=en` on the Reservix pages                  | Not translated     | https://www.reservix.de/berlin/venue/art-stalker/v41370?_locale=en                                                                 |
 | Astra Kulturhaus                 | No              | —                                                    | —                  |                                                                                                                                    |
 | ausland                          | Yes             | English first; `/de/` path, `hreflang`               | Not on the listing | https://ausland.berlin/de/program/all                                                                                              |
@@ -408,6 +417,7 @@ the upsert stores none.
 | Havanna                          | No              | —                                                    | —                  |                                                                                                                                    |
 | Heideglühen                      | No              | —                                                    | —                  |                                                                                                                                    |
 | Heimathafen Neukölln             | No              | —                                                    | —                  |                                                                                                                                    |
+| Helleum II                       | Yes             | `/en/` path, `hreflang`                              | Translated         | https://www.planetarium.berlin/en/tickets                                                                                          |
 | Hole 44                          | Yes             | `/en/` path, `hreflang`                              | Not on the listing | https://hole-berlin.de/en/                                                                                                         |
 | House of Music Berlin            | No              | —                                                    | —                  |                                                                                                                                    |
 | Humboldt Forum                   | Yes             | `/de/` path, API `lang=` parameter                   | Unknown            | https://www.humboldtforum.org/de/programm/                                                                                         |
@@ -486,6 +496,7 @@ the upsert stores none.
 | Pfefferberg Haus 13              | No              | —                                                    | —                  |                                                                                                                                    |
 | Pfefferberg Theater              | Yes             | One field: `ENGLISH VERSION`                         | One field          | https://pfefferberg-theater.de/spielplan/kalender/barbaren-barbies/                                                                |
 | Pirschheide                      | No              | —                                                    | —                  |                                                                                                                                    |
+| Planetarium am Insulaner         | Yes             | `/en/` path, `hreflang`                              | Translated         | https://www.planetarium.berlin/en/tickets                                                                                          |
 | PKH Warehouse                    | No              | —                                                    | —                  |                                                                                                                                    |
 | Privatclub                       | Yes             | One field: `— english version —`                     | One field          | https://privatclub-berlin.de/                                                                                                      |
 | PUNCH L!NE Club                  | Yes             | `/en/` path                                          | Not on the listing | https://punchlineberlin.com/en/tickets                                                                                             |
@@ -548,10 +559,12 @@ the upsert stores none.
 | Weekend                          | No              | —                                                    | —                  |                                                                                                                                    |
 | Weltwirtschaft                   | Yes             | `/en/` site pages; events in German only             | Not on the listing | https://weltwirtschaft.berlin/en/restaurant-2/                                                                                     |
 | Wiener Blut                      | No              | —                                                    | —                  |                                                                                                                                    |
+| Wilhelm-Foerster-Sternwarte      | Yes             | `/en/` path, `hreflang`                              | Translated         | https://www.planetarium.berlin/en/tickets                                                                                          |
 | Wild at Heart                    | No              | —                                                    | —                  |                                                                                                                                    |
 | YAAM                             | No              | GTranslate widget, machine translation only          | —                  |                                                                                                                                    |
 | Z Bar                            | No              | —                                                    | —                  |                                                                                                                                    |
 | Zebrano-Theater                  | No              | —                                                    | —                  |                                                                                                                                    |
+| Zeiss-Großplanetarium            | Yes             | `/en/` path, `hreflang`                              | Translated         | https://www.planetarium.berlin/en/tickets                                                                                          |
 | Zenner                           | Yes             | Script switch, no URL                                | Unknown            | https://zenner.berlin/programm                                                                                                     |
 | Zig Zag Hall                     | Yes             | One field: `(for English please scroll down)`        | One field          | [captured page](../events-importer/src/test/resources/scraper/zigzag/zigzag-hall-detail.html)                                      |
 | Zig Zag Jazz Club                | Yes             | One field: `(for English please scroll down)`        | One field          | [captured page](../events-importer/src/test/resources/scraper/zigzag/zigzag-detail.html)                                           |

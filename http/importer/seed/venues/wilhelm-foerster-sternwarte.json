@@ -1,0 +1,27 @@
+{
+    "venue": {
+        "name": "Wilhelm-Foerster-Sternwarte",
+        "address": "Munsterdamm 90",
+        "city": "Berlin",
+        "postalCode": "12169",
+        "district": "steglitz",
+        "latitude": 52.4574054,
+        "longitude": 13.3512862,
+        "websiteUrl": "https://www.planetarium.berlin/wilhelm-foerster-sternwarte",
+        "description": "A listed public observatory from 1963 on top of the Insulaner hill, whose Bamberg refractor shows the sky on its observing nights.",
+        "descriptionLanguage": "en",
+        "descriptionAlt": "Eine denkmalgeschützte Volkssternwarte von 1963 auf dem Insulaner, deren Bamberg-Refraktor an den Beobachtungsabenden den Himmel zeigt.",
+        "descriptionAltLanguage": "de",
+        "venueTypes": ["cultural-centre"]
+    },
+    "sources": [
+        {
+            "name": "Wilhelm-Foerster-Sternwarte",
+            "url": "https://www.planetarium.berlin/tickets",
+            "sourceType": "WILHELM_FOERSTER_STERNWARTE",
+            "enabled": true,
+            "importIntervalMinutes": 1440,
+            "maxRetries": 3
+        }
+    ]
+}

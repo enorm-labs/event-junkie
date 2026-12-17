@@ -34,6 +34,9 @@ enum class EventSource {
     /** Apostel-Paulus-Kirche – Franz Schwechten's 1894 parish church in Schöneberg, which hosts gospel tours, Candlelight nights and jazz. */
     APOSTEL_PAULUS_KIRCHE,
 
+    /** Archenhold-Sternwarte – the oldest public observatory in Germany, in Treptower Park, home of the longest movable refracting telescope on Earth. */
+    ARCHENHOLD_STERNWARTE,
+
     /** Arcanoa Berlin – a tiny Kreuzberg bar running since 1988: independent live acts at the weekend, open stages and jam sessions midweek. */
     ARCANOA,
 
@@ -240,6 +243,9 @@ enum class EventSource {
 
     /** Heimathafen Neukölln Berlin – a Saal and Studio venue in a historic ballroom: concerts, theatre, comedy, readings and its own productions. */
     HEIMATHAFEN,
+
+    /** Helleum II – the Stiftung Planetarium Berlin's youth research centre in Hellersdorf, for workshops and school classes. */
+    HELLEUM_II,
 
     /** Hole 44 Berlin – a Neukölln concert hall geared towards touring rock, metal, punk and alternative bands. */
     HOLE44,
@@ -474,6 +480,9 @@ enum class EventSource {
     /** Pirschheide – the listed 1958 tower station Potsdam Süd, once the city's main station, restored in 2012 as a hall for party nights and rock nights. */
     PIRSCHHEIDE,
 
+    /** Planetarium am Insulaner – the Stiftung Planetarium Berlin's dome on the Insulaner hill in Steglitz, closed for rebuilding since July 2023. */
+    PLANETARIUM_AM_INSULANER,
+
     /** Privatclub Berlin – a club below the Markthalle near Schlesisches Tor, across soul, funk, indie, hip-hop and electronic music. */
     PRIVATCLUB,
 
@@ -657,6 +666,9 @@ enum class EventSource {
     /** Wiener Blut – a Kreuzberg pub on Wiener Straße with DJs most nights, football on screen and live bands. */
     WIENER_BLUT,
 
+    /** Wilhelm-Foerster-Sternwarte – the public observatory on the Insulaner hill in Steglitz, open for observing nights. */
+    WILHELM_FOERSTER_STERNWARTE,
+
     /** Wild at Heart Berlin – a rock'n'roll bar and live club near Schlesisches Tor: rockabilly, punk, garage and surf. */
     WILD_AT_HEART,
 
@@ -674,6 +686,9 @@ enum class EventSource {
 
     /** Zebrano-Theater – a 65-seat stage by Ostkreuz in a former puppet theatre, run by a volunteer association for cabaret, chanson and readings. */
     ZEBRANO_THEATER,
+
+    /** Zeiss-Großplanetarium – the 1987 dome on Prenzlauer Allee, a science theatre with music shows, audio plays, talks and children's shows. */
+    ZEISS_GROSSPLANETARIUM,
 
     /** Zenner Berlin – a riverside venue in Treptower Park with a historic Saal, a club, a beer garden and a wine garden. */
     ZENNER,

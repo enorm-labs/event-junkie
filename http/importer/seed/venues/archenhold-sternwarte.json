@@ -1,0 +1,27 @@
+{
+    "venue": {
+        "name": "Archenhold-Sternwarte",
+        "address": "Alt-Treptow 1",
+        "city": "Berlin",
+        "postalCode": "12435",
+        "district": "treptow",
+        "latitude": 52.4858552,
+        "longitude": 13.4763288,
+        "websiteUrl": "https://www.planetarium.berlin/archenhold-sternwarte",
+        "description": "Germany's oldest and largest public observatory, in Treptower Park, built around the 1896 Great Refractor, the longest movable refracting telescope in the world. Its historic Einstein-Saal and small planetarium hold talks, science slams and children's dome shows.",
+        "descriptionLanguage": "en",
+        "descriptionAlt": "Die älteste und größte Volkssternwarte Deutschlands im Treptower Park, gebaut um den Großen Refraktor von 1896, das längste bewegliche Linsenfernrohr der Welt. Im historischen Einstein-Saal und im kleinen Planetarium gibt es Vorträge, Science Slams und Kindershows unter der Kuppel.",
+        "descriptionAltLanguage": "de",
+        "venueTypes": ["cultural-centre"]
+    },
+    "sources": [
+        {
+            "name": "Archenhold-Sternwarte",
+            "url": "https://www.planetarium.berlin/tickets",
+            "sourceType": "ARCHENHOLD_STERNWARTE",
+            "enabled": true,
+            "importIntervalMinutes": 1440,
+            "maxRetries": 3
+        }
+    ]
+}

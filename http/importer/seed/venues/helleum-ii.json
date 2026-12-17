@@ -1,0 +1,27 @@
+{
+    "venue": {
+        "name": "Helleum II",
+        "address": "Kastanienallee 57a",
+        "city": "Berlin",
+        "postalCode": "12627",
+        "district": "hellersdorf",
+        "latitude": 52.5407429,
+        "longitude": 13.599088,
+        "websiteUrl": "https://www.planetarium.berlin/jugendforschungszentrum-helleum-2",
+        "description": "The Stiftung Planetarium Berlin's youth research centre, a learning workshop between lab and observatory, where school classes explore science through questions about the universe.",
+        "descriptionLanguage": "en",
+        "descriptionAlt": "Das Jugendforschungszentrum der Stiftung Planetarium Berlin, eine Lernwerkstatt zwischen Labor und Sternwarte, in der Schulklassen Naturwissenschaften an Fragen über das Universum erforschen.",
+        "descriptionAltLanguage": "de",
+        "venueTypes": ["cultural-centre"]
+    },
+    "sources": [
+        {
+            "name": "Helleum II",
+            "url": "https://www.planetarium.berlin/tickets",
+            "sourceType": "HELLEUM_II",
+            "enabled": true,
+            "importIntervalMinutes": 1440,
+            "maxRetries": 3
+        }
+    ]
+}
