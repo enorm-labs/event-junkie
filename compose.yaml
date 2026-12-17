@@ -15,7 +15,7 @@ services:
       # Named volume so seeded data survives the container being recreated. Without it the
       # data sits on an anonymous volume that is discarded with the container, and every
       # recreation comes back as an empty schema with no error to say anything was lost —
-      # re-seeding then means re-scraping all ~75 venues (see ADR-007 on politeness).
+      # re-seeding then means re-scraping every venue (see ADR-007 on politeness).
       # Spring Boot's Docker Compose support stops the container on application shutdown by
       # default (`spring.docker.compose.lifecycle-management`), so this is easy to trip over.
       #
@@ -44,7 +44,7 @@ services:
       - '${MINIO_CONSOLE_PORT:-9090}:9001'
     volumes:
       # Named, for the same reason postgres-data is: an anonymous volume discards the cache on every
-      # container recreation, and refilling it means asking about 80 venues for their images again.
+      # container recreation, and refilling it means asking every venue for its images again.
       - 'minio-data:/data'
 
   # Creates the bucket the importer writes to, then exits. A one-shot service rather than a step in

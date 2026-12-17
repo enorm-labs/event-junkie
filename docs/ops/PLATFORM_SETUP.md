@@ -17,17 +17,17 @@ happens on every commit is [RELEASING.md](RELEASING.md).
 
 ## The short version
 
-|                    |                                                                                                               |
-| ------------------ | ------------------------------------------------------------------------------------------------------------- |
-| **Staging**        | One `CX33` (4 x86 vCPU / 8 GB / 80 GB). k3s, PostgreSQL and all workloads on the one node                     |
-| **Production**     | `CX33` k3s node + `CX23` PostgreSQL node (2 vCPU / 4 GB / 40 GB, no public IPv4), one private network         |
-| **Both**           | 10 GB volume for `PGDATA` · Primary IPv4 + IPv6 · Hetzner firewall · daily Hetzner backups on production      |
-| **Storage**        | One Object Storage subscription, three buckets: `…-tfstate`, `…-o2`, `…-backups`                              |
-| **In the cluster** | Traefik (k3s), cert-manager, Flux, OpenObserve + OTel collector, and the three application pods               |
-| **Public ports**   | `80`, `443`, and `51820/udp` for WireGuard. `22` and `6443` answer through the tunnel only                    |
-| **Deploys**        | Pull-based. CI builds and pushes to GHCR; Flux notices and reconciles. No cluster credential exists in GitHub |
-| **Alerts**         | OpenObserve → e-mail, plus healthchecks.io as a dead-man's switch **outside** the cluster                     |
-| **Cost**           | ~€31–33/month, both environments — [COSTS.md](COSTS.md) has the line items                                    |
+|                    |                                                                                                                     |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------- |
+| **Staging**        | One `CX33` (4 x86 vCPU / 8 GB / 80 GB). k3s, PostgreSQL and all workloads on the one node                           |
+| **Production**     | `CX33` k3s node + `CX23` PostgreSQL node (2 vCPU / 4 GB / 40 GB, no public IPv4), one private network               |
+| **Both**           | 10 GB volume for `PGDATA` · Primary IPv4 + IPv6 · Hetzner firewall · daily Hetzner backups on production            |
+| **Storage**        | One Object Storage subscription, a bucket per purpose: `…-tfstate`, `…-o2`, `…-backups`, `…-images`, `…-images-own` |
+| **In the cluster** | Traefik (k3s), cert-manager, Flux, OpenObserve + OTel collector, and the three application pods                     |
+| **Public ports**   | `80`, `443`, and `51820/udp` for WireGuard. `22` and `6443` answer through the tunnel only                          |
+| **Deploys**        | Pull-based. CI builds and pushes to GHCR; Flux notices and reconciles. No cluster credential exists in GitHub       |
+| **Alerts**         | OpenObserve → e-mail, plus healthchecks.io as a dead-man's switch **outside** the cluster                           |
+| **Cost**           | ~€31–33/month, both environments — [COSTS.md](COSTS.md) has the line items                                          |
 
 Everything here is declared in [`infra/`](../../infra) and [`deploy/`](../../deploy) and applied by OpenTofu and Flux. Three things are deliberately hand-made:
 the Object Storage state bucket, the GHCR package visibility flip, and the secrets in [SECRETS.md](SECRETS.md).
@@ -320,20 +320,21 @@ rehearsed on both a full replay and a point-in-time recovery past a `DROP TABLE`
 removes the volume. It removes the Primary IPs for the same reason. `lifecycle { prevent_destroy }` is the only lock OpenTofu enforces, and it is used on the DNS
 zones alone.
 
-### 1.7 Object Storage — one subscription, four buckets
+### 1.7 Object Storage — one subscription, a bucket per purpose
 
-| Bucket      | Holds                                |
-| ----------- | ------------------------------------ |
-| `…-tfstate` | OpenTofu state                       |
-| `…-o2`      | OpenObserve's Parquet data (ADR-015) |
-| `…-backups` | `wal-g` WAL and base backups         |
-| `…-images`  | Cached venue images (ADR-019)        |
+| Bucket         | Holds                                           |
+| -------------- | ----------------------------------------------- |
+| `…-tfstate`    | OpenTofu state                                  |
+| `…-o2`         | OpenObserve's Parquet data (ADR-015)            |
+| `…-backups`    | `wal-g` WAL and base backups                    |
+| `…-images`     | Cached venue images (ADR-019)                   |
+| `…-images-own` | Photographs we took ourselves, public (ADR-028) |
 
-**€4.99/month base, 1 TB storage and 1 TB egress included**, no per-bucket or per-request charge — buckets are free, so use four. `wal-g` speaks S3 natively,
+**€4.99/month base, 1 TB storage and 1 TB egress included**, no per-bucket or per-request charge — buckets are free, so each purpose gets its own. `wal-g` speaks S3 natively,
 which is why this replaces the Storage Box the design first called for.
 
-**`…-images` is the only one with no expiry rule, and that is deliberate.** The other three hold history and expire. This
-one holds live content: an object a page is serving today would be deleted out from under it. An orphan sweep replaces
+**`…-images` and `…-images-own` have no expiry rule, and that is deliberate.** The others hold history and expire. These
+hold live content: an object a page is serving today would be deleted out from under it. An orphan sweep replaces
 the rule, and it is load-bearing rather than tidy-up — without it the bucket grows forever (ADR-019 §2.7).
 
 **Three switches, and they only work in this order.** `images.enabled` starts the importer fetching and storing.

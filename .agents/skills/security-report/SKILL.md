@@ -22,7 +22,7 @@ what makes it safe to reach for when you only want to know where things stand.
 
 ## How the CI security jobs actually behave
 
-Three workflows touch this area, and they fail in three different ways. Getting this wrong makes the whole report misleading:
+These workflows touch this area, and each fails in a different way. Getting this wrong makes the whole report misleading:
 
 | Workflow                                   | Trigger            | Fails the run?                             | Notes                                                             |
 | ------------------------------------------ | ------------------ | ------------------------------------------ | ----------------------------------------------------------------- |

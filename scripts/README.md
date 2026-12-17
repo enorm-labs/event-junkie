@@ -19,7 +19,7 @@ file that does not exist, when anything in the tree references a `scripts/<name>
 
 ## What was decided against
 
-- **Subdirectories.** 158 files reference a `scripts/<name>` path: 17 workflows with `paths:` filters, the commit hook's `files:` patterns, AGENTS.md, every
+- **Subdirectories.** Files across the tree reference a `scripts/<name>` path: workflows with `paths:` filters, the commit hook's `files:` patterns, AGENTS.md, every
   skill under `.agents/skills/` and the runbooks. Moving a script is a tree-wide rename with no behaviour change, and `validate-scripts.yml` and
   `validate-chart.yml` lint four of these twice on purpose, an arrangement tied to paths and to the `main` ruleset. Grouping happens here, and by prefix:
   `*-parity.sh` compares two copies of one fact, `*-test.sh` asserts what its subject decides.

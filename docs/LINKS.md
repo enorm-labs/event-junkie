@@ -25,7 +25,7 @@ point, such as INWX or the Hetzner status page. The obvious console URL is fille
 | <https://github.com/enorm-labs/event-junkie/issues>                                         | The backlog                                                                                   |
 | <https://github.com/enorm-labs/event-junkie/milestones>                                     | `1.0.0 — Out of beta`, `Phase 3 — Accounts & personalization`, `Phase 4 — Social & ecosystem` |
 | <https://github.com/enorm-labs/event-junkie/discussions>                                    | Questions and product ideas                                                                   |
-| <https://github.com/enorm-labs/event-junkie/actions>                                        | CI — 49 workflows                                                                             |
+| <https://github.com/enorm-labs/event-junkie/actions>                                        | CI                                                                                            |
 | <https://github.com/enorm-labs/event-junkie/security>                                       | The Security tab, worked by `/security-triage`                                                |
 | <https://github.com/enorm-labs/event-junkie/security/dependabot>                            | Dependabot alerts                                                                             |
 | <https://github.com/enorm-labs/event-junkie/issues?q=is:issue+is:open+Dependency+Dashboard> | Renovate's Dependency Dashboard — where an update nobody acted on is visible                  |
@@ -263,7 +263,7 @@ version. The links here are for people.
 | [`docs/ops/OPENOBSERVE.md`](ops/OPENOBSERVE.md)             | Operating OpenObserve — streams, filters, dashboards, upgrades                                |
 | [`docs/ops/COSTS.md`](ops/COSTS.md)                         | What it costs to run, measured from the API rather than the price list                        |
 | [`docs/ops/EMAIL.md`](ops/EMAIL.md)                         | Ordering the role mailboxes at Hetzner, and the DNS records that change with them             |
-| [`docs/ops/SECRETS.md`](ops/SECRETS.md)                     | SOPS + age, and why two of three secrets are encrypted into a public repo                     |
+| [`docs/ops/SECRETS.md`](ops/SECRETS.md)                     | SOPS + age, and why some secrets are encrypted into a public repo                             |
 | [`docs/ops/BACKUPS.md`](ops/BACKUPS.md)                     | `wal-g`, retention, and how you know it is working                                            |
 | [`docs/ops/RESTORE_RUNBOOK.md`](ops/RESTORE_RUNBOOK.md)     | Restoring, including PITR                                                                     |
 | [`docs/ops/TROUBLESHOOTING.md`](ops/TROUBLESHOOTING.md)     | What you see, the check that tells the causes apart, the fix, and where the reasoning lives   |

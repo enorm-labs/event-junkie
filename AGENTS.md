@@ -87,6 +87,9 @@ local `CLAUDE.md` holding just `@AGENTS.md`.
   `## The short version`** — commands and the two or three rules that catch most changes, no prose. A status banner stays only while it warns of something
   _currently_ untrue and goes the moment that stops, as LEGAL.md's "not signed off" did. A closed item on a list of open questions is deleted,
   not annotated. An issue or ADR reference is a pointer, not a summary: `see #540`, and stop.
+- **Do not write how many of something the repository holds.** "51 workflows", "five buckets" and "the eight secrets" go stale when the next one lands,
+  and nothing fails. Name the items, link the place that lists them, or write "every". A count stays only when a parity script checks it
+  (`sources-parity.sh`, `secrets-parity.sh`), or when it is a dated measurement: "on 2026-08-28, 86 sources".
 - **Documentation under `docs/` is written in Simplified Technical English.** One idea per sentence, 25 words at most, active voice, no semicolons; the whole
   rule and the `asd-ste100` skill are in [documentation.instructions.md](.github/instructions/documentation.instructions.md). **Keep every hedge at its
   original strength** — an STE rewrite goes wrong by shortening _may have failed_ into _failed_ (#733).
@@ -121,7 +124,7 @@ plus the privacy page in the same PR.**
 **Infrastructure and operations**
 
 - A new or changed hosting, CDN, WAF, DNS, mail, backup or object-storage provider — each is a processor that must be _named_, needs an Art. 28 DPA, and a
-  transfer mechanism outside the EU/EEA. [docs/LEGAL.md §7.3a](docs/LEGAL.md) lists the **three processors: Hetzner, Anthropic and Scaleway**. `INFRASTRUCTURE_IS_PROPOSED` stays
+  transfer mechanism outside the EU/EEA. [docs/LEGAL.md §7.3a](docs/LEGAL.md) lists the **processors: Hetzner, Anthropic and Scaleway**. `INFRASTRUCTURE_IS_PROPOSED` stays
   `true` until §5 of both notices has been checked against what runs (docs/LEGAL.md §14).
 - Log content, log retention or IP handling — the notice states a retention period; it must be the real one.
 - Monitoring, error tracking, uptime checks, APM or a metrics backend that receives request or user data.

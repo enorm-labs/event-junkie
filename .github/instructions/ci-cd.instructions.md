@@ -145,7 +145,7 @@ The versions are in `validate-workflows.yml`; `/verify` runs both. The rules tha
   no build. Scans a published tag `scripts/deployed-versions.sh` resolves as Flux does (paginated — #1027 scanned a fortnight-old snapshot for weeks), both
   arches, thresholds identical to `release.yml`'s so a finding here means a new advisory. **The fix for a red run is a release**, not a re-run.
 - `dependency-check-scheduled.yml` — the authoritative nightly OWASP scan; owns the NVD cache the PR scan restores.
-- `dast.yml` (#1421, #1423, #1461) — the only scanner that sends requests; three jobs, no cluster credential. `dast-k3d` nightly: the newest signed snapshot on an
+- `dast.yml` (#1421, #1423, #1461) — the only scanner that sends requests; no cluster credential. `dast-k3d` nightly: the newest signed snapshot on an
   ephemeral k3d via `k3d-rehearsal.sh flux-up`, `fixtures/events.sql`, the full scan through Traefik, the API scan past the limiter on purpose, Nuclei's `misconfig`,
   `exposure`, `tech`, `cve` templates. `dast-production` weekly passive and `nuclei-production` weekly at 2 a second, under `ej-4xx-flood`, against `SITE_URL`.
   Red only on a `FAIL` rule in `.zap/rules-*.tsv` or a Nuclei match outside `.nuclei/waivers-<target>.tsv`; every `IGNORE` and waiver dated and reasoned.
@@ -191,8 +191,8 @@ The versions are in `validate-workflows.yml`; `/verify` runs both. The rules tha
   `scripts/upstream-vendored-skills.sh` compares, exit 2 alone fails the job, the title carries the pinned commit. **No pull request**: the update is a
   re-copy plus the gates, and a Renovate SHA bump would move `VENDORED.md` without the files.
 
-**Agent workloads** (#387) — seven workflows, each driving a skill through `claude-code-action`, each opening a PR or a report and
-never pushing to `main`. Decisions shared by all seven:
+**Agent workloads** (#387) — the `agent-*.yml` workflows, each driving a skill through `claude-code-action`, each opening a PR or a report and
+never pushing to `main`. Decisions shared by all of them:
 
 - **`--unattended` is a clause in each skill**, not a hint: the "ask first" tier has nobody to ask, so unattended dismisses, files and rewrites nothing it
   is not sure of. **`--allowedTools` is load-bearing** — no skill declares `allowed-tools`, so without it the agent has no shell and reads the tree and does

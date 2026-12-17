@@ -1,7 +1,7 @@
 /**
  * Rate-limit test — does the per-source limit stop abuse without touching a visitor?
  *
- * The other three scripts measure the application. This one measures the **Traefik middleware in
+ * The other scripts measure the application. This one measures the **Traefik middleware in
  * front of it** (`ingress.rateLimit.perSource`, #268), so it only says anything against a deployed
  * environment. Run against a laptop it measures nothing and passes, which is why it is not in the
  * default rotation.

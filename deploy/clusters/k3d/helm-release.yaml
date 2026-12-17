@@ -61,7 +61,7 @@ spec:
       port: 56298
       # A database of its own, never the `event_junkie` that `bootRun` and `dev-env.sh` use:
       # installing this chart runs Flyway, and pointing that at the development database would have
-      # the in-cluster importer fighting a local one over a schema with ~86 sources behind it
+      # the in-cluster importer fighting a local one over a schema with every source behind it
       # (ADR-007 on re-scraping). `events` is the *schema* inside it, which is a different thing.
       name: "event_junkie_k3d"
       # Created by the rehearsal script in the TARGET namespace, not in flux-system.
