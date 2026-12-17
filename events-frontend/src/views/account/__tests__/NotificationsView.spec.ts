@@ -80,13 +80,13 @@ describe('NotificationsView', () => {
     expect(account.fetchNotificationPage).not.toHaveBeenCalled()
   })
 
-  it('groups the entries under Today, Yesterday and the date, 50 asked at a time', async () => {
+  it('groups the entries under Today, Yesterday and the short date, with the year of another year, 50 asked at a time', async () => {
     account.fetchNotificationPage.mockResolvedValue({
       entries: [
         entry('1', now()),
         entry('2', now()),
         entry('3', daysAgo(1)),
-        entry('4', '2026-09-01T10:00:00Z'),
+        entry('4', '2025-09-01T10:00:00Z'),
       ],
       next: null,
     })
@@ -96,7 +96,7 @@ describe('NotificationsView', () => {
     expect(view.findAll('h2').map((h2) => h2.text())).toEqual([
       'Today',
       'Yesterday',
-      'September 1, 2026',
+      'Mon, Sep 1, 2025',
     ])
     expect(view.findAll('section')[0]!.findAll('[data-testid="notification"]')).toHaveLength(2)
     expect(button(view, 'Show more')).toBeUndefined()
