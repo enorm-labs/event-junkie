@@ -96,6 +96,7 @@ Every group gets one verdict. Work through them in this order, because each is c
 | `RobotsRulesCache` `Could not reach http://www.konradtoenzbar.de/robots.txt`, this host only | Its `https` host serves a self-signed certificate (#5298). Any other host is not noise                |
 | `MusicBrainz unavailable … answered 503`, a few a day                                        | MusicBrainz rate-limits by IP. The lookup retries on the next import                                  |
 | `AnthropicTranslationEngine` `Rejected a translation`, a few a day                           | The guard doing its job. Counted as `rejected`; `ej-translations-failing` reads only `failed`         |
+| `AnthropicTranslationEngine` `The content filter blocked a translation`, once per text       | The API refused this text (#6750). Counted as `rejected`; sent again only when the text changes       |
 | `EventUpsertService` `Skipping duplicate event`, scraper `names no date, skipping`           | Ordinary import decisions, logged so a missing event can be explained                                 |
 
 A signal that the table covers **at a rate far above normal** is not noise. Say so, with both numbers.

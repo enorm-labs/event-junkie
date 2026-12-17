@@ -5,6 +5,7 @@ import ch.qos.logback.classic.Logger
 import ch.qos.logback.classic.spi.ILoggingEvent
 import ch.qos.logback.core.read.ListAppender
 import de.norm.events.event.DescriptionLanguage
+import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldNotContain
@@ -352,6 +353,42 @@ class AnthropicTranslationEngineTest {
             )
 
             engine().translate(request()) shouldBe TranslationResult.Failed
+        }
+
+    // #6750: the content filter blocked one Lindenpark description on every import, and each block counted as `failed`.
+    @Test
+    @DisplayName("a content-filter 400 is a refusal, logged at WARN with the exception")
+    fun `rejects a content filter block`() =
+        runTest {
+            val log = LoggerFactory.getLogger(AnthropicTranslationEngine::class.java) as Logger
+            val appender = ListAppender<ILoggingEvent>().apply { start() }
+            log.addAppender(appender)
+            try {
+                server.enqueue(contentFilterBlock())
+
+                engine().translate(request()) shouldBe TranslationResult.Rejected
+
+                val line = appender.list.single { it.level == Level.WARN }
+                line.formattedMessage shouldBe "The content filter blocked a translation de->en"
+                line.throwableProxy.shouldNotBeNull()
+            } finally {
+                log.detachAppender(appender)
+                appender.stop()
+            }
+        }
+
+    @Test
+    @DisplayName("any other 400 is still a failed call")
+    fun `fails another bad request`() =
+        runTest {
+            listOf(
+                anthropicError("invalid_request_error", "max_tokens: Field required"),
+                anthropicError("api_error", "Output blocked by content filtering policy")
+            ).forEach { response ->
+                server.enqueue(response)
+                engine().translate(request()) shouldBe TranslationResult.Failed
+                server.takeRequest()
+            }
         }
 
     // The engine is selected by configuration and the key by environment, so the two can disagree.
