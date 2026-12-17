@@ -9,5 +9,5 @@ import org.testcontainers.utility.DockerImageName
  */
 val MINIO_TEST_IMAGE: DockerImageName =
     DockerImageName
-        .parse("ghcr.io/enorm-labs/minio@sha256:45f553211dd65f13be15ed9afc3b5b1f7622d45a0d11b5646572d3e11c78d9fb")
+        .parse("ghcr.io/enorm-labs/minio@sha256:3d9abd6f3bdacc204a849ae2021f505fcfb3aac135b2b2e61572126baf398648")
         .asCompatibleSubstituteFor("minio/minio")

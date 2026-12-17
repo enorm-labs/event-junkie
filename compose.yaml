@@ -31,7 +31,7 @@ services:
   minio:
     # Our GHCR copy of Chainguard's MinIO, pinned by digest: MinIO no longer serves its own images and
     # Chainguard keeps only `latest` (#1855). `mirror-test-images.yml` makes it; MinioTestImage.kt pins the same.
-    image: 'ghcr.io/enorm-labs/minio@sha256:45f553211dd65f13be15ed9afc3b5b1f7622d45a0d11b5646572d3e11c78d9fb'
+    image: 'ghcr.io/enorm-labs/minio@sha256:3d9abd6f3bdacc204a849ae2021f505fcfb3aac135b2b2e61572126baf398648'
     command: 'server /data --console-address ":9001"'
     # Root, because the volume was created by the old image, which ran as root; Chainguard's user 65532
     # cannot write to it. Local development only.
@@ -52,7 +52,7 @@ services:
   # `mc mb --ignore-existing` is idempotent, which is what makes re-running compose free.
   minio-init:
     # The `-dev` variant, because the entrypoint below needs a shell and the plain image has none.
-    image: 'ghcr.io/enorm-labs/minio-client@sha256:bf8f9b8a05a987a7764c13963ebed09ddba2fac14a648aa0aeebd3d750e78217'
+    image: 'ghcr.io/enorm-labs/minio-client@sha256:c588796c94ad6d952b40e2befe6704d36e1dad14e7e549f612e006603dd00cf4'
     depends_on:
       - minio
     entrypoint: >
