@@ -159,6 +159,7 @@
     },
     "feed": {
       "heading": "In your calendar app",
+      "close": "Close",
       "intro": "A private address your calendar app subscribes to, so your plans appear there and stay up to date. Anyone with the address sees your plans: keep it to yourself.",
       "create": "Create a link",
       "made": "You made a link on {date}, before the address was kept. Make a new link to see its address.",

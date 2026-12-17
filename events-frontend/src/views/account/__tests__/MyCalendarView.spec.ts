@@ -67,6 +67,7 @@ async function mountAt(path: string) {
   })
   await router.push(path)
   wrapper = mount(MyCalendarView, {
+    attachTo: document.body,
     global: {
       plugins: [router],
       stubs: { EventCard: Card, EventRow: Card, EventCalendar: Calendar },
@@ -87,13 +88,29 @@ describe('MyCalendarView', () => {
     setSession(me as never)
     const view = await mountAt('/en/my-calendar')
 
-    expect(view.findAll('h2').map((h2) => h2.text())).toEqual([
-      'Coming up',
-      'Been there',
-      'In your calendar app',
-    ])
+    expect(view.findAll('h2').map((h2) => h2.text())).toEqual(['Coming up', 'Been there'])
     expect(view.text()).toContain('Tonight')
     expect(view.text()).toContain('Last month')
+  })
+
+  it('opens the calendar app settings from the header, above the lists', async () => {
+    setSession(me as never)
+    account.fetchCalendarLink.mockResolvedValue({ createdAt: null, token: null } as never)
+    const view = await mountAt('/en/my-calendar')
+    const open = view.get('[data-testid="calendar-link-open"]')
+
+    expect(open.text()).toBe('In your calendar app')
+    expect(
+      open.element.compareDocumentPosition(view.get('h2').element) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
+    expect(document.querySelector('[data-testid="calendar-link"]')).toBeNull()
+
+    await open.trigger('click')
+    await flushPromises()
+
+    expect(document.querySelector('[role="dialog"]')?.textContent).toContain('In your calendar app')
+    expect(document.querySelector('[data-testid="calendar-link"]')).not.toBeNull()
   })
 
   it('shows the calendar, asks for its window, and keeps the view in the URL', async () => {
