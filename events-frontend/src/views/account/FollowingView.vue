@@ -438,7 +438,7 @@ onBeforeUnmount(() => {
         v-show="tab === 'events'"
         id="following-panel-events"
         aria-labelledby="following-tab-events"
-        class="space-y-6"
+        class="space-y-8"
         role="tabpanel"
       >
         <section v-if="empty" class="space-y-4">
@@ -553,7 +553,7 @@ onBeforeUnmount(() => {
         v-if="tab === 'follows'"
         id="following-panel-follows"
         aria-labelledby="following-tab-follows"
-        class="space-y-4"
+        class="space-y-8"
         role="tabpanel"
       >
         <!-- The bells only where the site sends push. Off in this browser, they still reach the others. -->
