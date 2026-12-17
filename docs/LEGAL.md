@@ -251,9 +251,14 @@ companies.
   the BFF's address. The payload is encrypted for the browser (RFC 8291), so they cannot read the title or the link.
 - **What Hetzner stores:** the endpoint and the browser's two keys in `accounts.push_subscription`. They are account
   data, in the contractual master data row below. The Hetzner AVV declares that category (checked 2026-10-27).
-- **Their role and the transfer mechanism are open** (§14). The browser maker runs the service for its own browser, and
-  the visitor's browser picks it. Whether each one is a processor or a separate recipient decides what the notice must
-  name as the transfer basis.
+- **Each push service is a recipient, not a processor** (#6775). The browser maker runs the service for its own browser,
+  on its own terms, and the visitor's browser picks it. Event Junkie neither chooses nor instructs it, and none of the
+  four offers a DPA for push delivery.
+- **The transfer basis is the EU-U.S. Data Privacy Framework for Google LLC and Microsoft Corporation** (Art. 45). Both
+  are listed as active on the DPF list (checked 2026-12-17).
+- **Apple and Mozilla are not on the DPF list, so their transfer has no mechanism yet** (§14). Both rely on standard
+  contractual clauses of their own, and Event Junkie is not a party to them. The notice states the transfer and names
+  no mechanism for these two.
 
 **The header's bell stores what it announced to an account** (#4078). `accounts.notification` holds one row per account
 and event: the follow that caused it, when it was made and when the visitor opened it. A change to an event the account
@@ -974,9 +979,9 @@ is also an issue, and this section says what it _means_.
 
 1. **`1.0.0` and dropping the beta badge** — one decision, deliberately deferred (§4.7).
 2. **An accessibility statement** — only publishable once conformance is actually measured (§12).
-3. **The push services' role and transfer basis** (§7.3a, #6775) — processor or recipient, and the Art. 44 ff.
-   mechanism for each of Google, Mozilla, Apple and Microsoft. The notice states the third-country transfer and names
-   no mechanism until this is settled.
+3. **The transfer basis for Apple's and Mozilla's push services** (§7.3a, #6775). Neither is DPF-certified, and
+   their standard contractual clauses do not include Event Junkie. The notice states the transfer and names no
+   mechanism for these two. This is a reason to seek the qualified opinion (#788).
 
 ### Two rules this section exists to enforce
 

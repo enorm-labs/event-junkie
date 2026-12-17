@@ -114,8 +114,9 @@ A reviewer flags each of these by default. Each is a decision with reasoning beh
 - **No consent withdrawal beyond Art. 7 (3).** Nothing rests on consent.
 - **No Terms of Use page.** An account is free and holds no user content, and a push goes out only on the holder's opt-in. See [LEGAL.md](LEGAL.md) §7.6,
   which also names what would change that.
-- **No transfer mechanism for the push services.** Their role is open ([LEGAL.md](LEGAL.md) §14). The notice states the
-  third-country transfer and names no mechanism yet. Question 10 asks about it.
+- **The push services are recipients, and two of them have no transfer mechanism.** The notice names the EU-U.S. Data
+  Privacy Framework for Google and Microsoft. Apple and Mozilla are not certified, so the notice states their transfer
+  and names no mechanism ([LEGAL.md](LEGAL.md) §7.3a, §14). Question 10 asks about it.
 - **Artists are described as `PerformingGroup` in structured data, never as `Person`.** Only one of those asserts that
   a named individual is a natural person.
 
@@ -150,8 +151,9 @@ This is the part worth paying for.
    artists, who are third parties and never visited the site. Would naming the two groups explicitly serve
    transparency better than the current prose?
 10. **The push services.** Google, Mozilla, Apple and Microsoft each run the push service for their own browser, and
-    the visitor's browser picks it. Is each one a processor or a separate recipient? Which Art. 44 ff. mechanism must
-    the notice name for each?
+    the visitor's browser picks it. The notice treats each one as a separate recipient, not a processor. Is that right?
+    Google and Microsoft are DPF-certified. Which Art. 44 ff. mechanism can carry the transfer to Apple and Mozilla,
+    which are not?
 11. **The CSRF cookie without a sign-in.** `XSRF-TOKEN` lives 30 days, the lifetime of a session. A visitor who opens
     the sign-in page and leaves keeps it. Is it strictly necessary under § 25 (2) 2 TDDDG? Or must it end with
     the browser session?

@@ -484,9 +484,13 @@ const { t } = useI18n()
       <p>
         <strong>The push service:</strong> a notification goes through the push service of your
         browser's maker: Google for Chrome and Android, Mozilla for Firefox, Apple for Safari and
-        Microsoft for Edge. Your browser chooses the service, not Event Junkie. It receives the
+        Microsoft for Edge. Your browser chooses the service, not Event Junkie, and the maker runs
+        it for its own browser. It is therefore a recipient, not a processor. It receives the
         subscription address and the time of each notification, but cannot read the content. All
-        four are US companies, so this data reaches a third country.
+        four are US companies, so this data reaches a third country. Google LLC and Microsoft
+        Corporation are certified under the EU-U.S. Data Privacy Framework, so the European
+        Commission's adequacy decision applies to them (Art. 45 GDPR). Apple and Mozilla are not.
+        For the transfer to them, I currently name no basis under Art. 44 ff. GDPR.
       </p>
       <p>
         <strong>Passkeys:</strong> if you add a passkey on your account page, your device makes a
