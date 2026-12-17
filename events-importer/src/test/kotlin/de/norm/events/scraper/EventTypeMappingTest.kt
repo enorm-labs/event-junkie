@@ -438,4 +438,22 @@ class EventTypeMappingTest {
         isFestivalTitle("Manifest") shouldBe false
         isFestivalTitle("Berliner Weisse") shouldBe false
     }
+
+    @Test
+    fun `isFestivalNightTitle reads one night billed under a festival's name`() {
+        isFestivalNightTitle("CTM Festival | Kali Malone presents \"Burning Song\"") shouldBe true
+        isFestivalNightTitle("CTM Festival 2027: Eröffnungskonzert") shouldBe true
+        isFestivalNightTitle("Gris Festival | Grey River & The Smoky Mountain + Lia Hide") shouldBe true
+    }
+
+    @Test
+    fun `isFestivalNightTitle leaves the festival itself, its days and its tickets`() {
+        isFestivalNightTitle("CANARIAS CALLING FESTIVAL") shouldBe false
+        isFestivalNightTitle("Havelbeats Festival 2027") shouldBe false
+        isFestivalNightTitle("ORWOhaus Festival XX - Das Jubiläum") shouldBe false
+        isFestivalNightTitle("Popkultur Festival: Day 2") shouldBe false
+        isFestivalNightTitle("Popkultur Festival: 2. Tag") shouldBe false
+        isFestivalNightTitle("Lunatic Festival | Kombiticket") shouldBe false
+        isFestivalNightTitle("GROSSSTADTWAHNSINN 2026 - FESTIVALTICKET") shouldBe false
+    }
 }

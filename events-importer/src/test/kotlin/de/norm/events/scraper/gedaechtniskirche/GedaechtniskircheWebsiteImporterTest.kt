@@ -1,5 +1,6 @@
 package de.norm.events.scraper.gedaechtniskirche
 
+import de.norm.events.event.EventType
 import de.norm.events.scraper.FetchResult
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.HttpFetchException
@@ -37,9 +38,14 @@ class GedaechtniskircheWebsiteImporterTest {
             val result = importer.importEvents(url)
 
             result.shouldBeInstanceOf<ImportResult.Success>()
-            result.events shouldHaveSize 4
+            result.events shouldHaveSize 5
             result.events.forEach { it.doorsTime shouldBe LocalTime.of(19, 0) }
-            coVerify(exactly = 4) { htmlFetcher.fetchDocument(match { it.startsWith(eventPage) }) }
+            coVerify(exactly = 5) { htmlFetcher.fetchDocument(match { it.startsWith(eventPage) }) }
+            // One night of CTM is a concert, though its title names the festival.
+            result.events
+                .filter { "CTM" in it.title }
+                .map { it.resolvedEventType() }
+                .distinct() shouldBe listOf(EventType.CONCERT)
         }
 
     @Test

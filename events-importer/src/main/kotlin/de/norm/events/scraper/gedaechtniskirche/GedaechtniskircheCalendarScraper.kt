@@ -87,10 +87,12 @@ class GedaechtniskircheCalendarScraper {
 
 /**
  * A service, a talk, a tour or a parish date, or a night of organ, choir, orchestral or canon music
- * (EVENT_SCOPE.md §3.4). An InSpirit jazz night always stays. A gospel night stays though it bills a choir.
+ * (EVENT_SCOPE.md §3.4). An InSpirit jazz night always stays, and so does the monthly BlueChurch, a jazz, pop and gospel
+ * service the operator keeps as a concert. A gospel night stays though it bills a choir.
  */
 internal fun isOutOfScope(title: String): Boolean =
     when {
+        BLUECHURCH.containsMatchIn(title) -> false
         SERVICE.containsMatchIn(title) -> true
         INSPIRIT.containsMatchIn(title) -> false
         NOT_A_CONCERT.containsMatchIn(title) -> true
@@ -170,6 +172,7 @@ private val CLASSICAL =
     )
 
 private val INSPIRIT = Regex("""\binspirit\b""", RegexOption.IGNORE_CASE)
+private val BLUECHURCH = Regex("""\bbluechurch\b""", RegexOption.IGNORE_CASE)
 private val GOSPEL = Regex("""gospel""", RegexOption.IGNORE_CASE)
 private val JAZZ = Regex("""\bjazz""", RegexOption.IGNORE_CASE)
 private val CTM = Regex("""\bCTM\b""")

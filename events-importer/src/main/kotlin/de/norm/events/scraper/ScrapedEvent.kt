@@ -265,7 +265,8 @@ data class ScrapedEvent(
  * category wins, `OTHER` when none. Two overrides apply only to an under-classified
  * `CONCERT`/`OTHER`: a title that unambiguously names a festival ([isFestivalTitle]), recovering
  * festival days mislabelled "Konzert" (Astra) and category-less "… Festival" titles (SO36,
- * Privatclub); else a non-musical format cue in the genre field ([classifyByGenreKeyword]),
+ * Privatclub), but not one night a festival bills under its name ([isFestivalNightTitle]); else a
+ * non-musical format cue in the genre field ([classifyByGenreKeyword]),
  * recovering Festsaal's `Lesung` and Cassiopeia's `Immersive Ausstellung`. The title signal
  * takes precedence over the noisier genre field.
  */
@@ -278,7 +279,7 @@ private fun resolveEventType(
     if (resolved != EventType.CONCERT && resolved != EventType.OTHER) return resolved
     val override =
         when {
-            isFestivalTitle(title) -> EventType.FESTIVAL
+            isFestivalTitle(title) && !isFestivalNightTitle(title) -> EventType.FESTIVAL
             else -> genre?.let { classifyByGenreKeyword(it) }?.let { EventType.parseOrDefault(it) }
         }
     return override ?: resolved
