@@ -70,6 +70,15 @@ flowchart TB
         wp["Browser push services<br/>Google · Mozilla · Apple · Microsoft"]
     end
 
+    subgraph src["Data sources, outbound only"]
+        venues["Venue and ticket sites"]
+        mb["MusicBrainz"]
+        dc["Discogs"]
+        wm["Wikidata · Wikimedia Commons<br/>Wikipedia"]
+        ant["Anthropic API"]
+        meta["Meta Graph API<br/>Instagram"]
+    end
+
     vis -->|"80 / 443"| f1
     dev -->|"51820/udp"| f1
     f1 --> wg
@@ -87,7 +96,17 @@ flowchart TB
     k3s -->|"BFF mail, 587"| tem
     k3s -->|"BFF mail count, 443, production"| tem
     k3s -->|"BFF push, 443"| wp
+    k3s -->|"importer scrape, 443"| venues
+    k3s -->|"importer + BFF, 443"| mb
+    k3s -->|"importer, 443"| dc
+    k3s -->|"importer, 443"| wm
+    k3s -->|"importer, 443, production"| ant
+    k3s -->|"importer, 443, production"| meta
 ```
+
+**The data sources are the calls the application makes.** The BFF asks MusicBrainz only for the artist search of a watch. The importer calls Anthropic
+for translation, classification and flyers, and Meta for Instagram drafts. Both of those are on in production only. [LEGAL.md §7](../LEGAL.md) states what
+each call sends.
 
 **Staging is the same picture with both nodes collapsed into one.** It has no public `A` record and no public 80/443 at all — see §6.
 
