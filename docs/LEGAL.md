@@ -974,7 +974,7 @@ is also an issue, and this section says what it _means_.
 
 1. **`1.0.0` and dropping the beta badge** — one decision, deliberately deferred (§4.7).
 2. **An accessibility statement** — only publishable once conformance is actually measured (§12).
-3. **The push services' role and transfer basis** (§7.3a, #3894) — processor or recipient, and the Art. 44 ff.
+3. **The push services' role and transfer basis** (§7.3a, #6775) — processor or recipient, and the Art. 44 ff.
    mechanism for each of Google, Mozilla, Apple and Microsoft. The notice states the third-country transfer and names
    no mechanism until this is settled.
 
