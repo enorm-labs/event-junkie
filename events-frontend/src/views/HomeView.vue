@@ -11,7 +11,7 @@ let lastSurprise: string | undefined
 <script lang="ts" setup>
 import { computed, onMounted } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
-import { ArrowRight, CalendarDays, Compass, Dices, TreePine } from '@lucide/vue'
+import { ArrowRight, CalendarDays, Compass, Dices, Map as MapIcon, TreePine } from '@lucide/vue'
 import { Button } from '@/components/ui/button'
 import ErrorLine from '@/components/ErrorLine.vue'
 import EventCard from '@/components/EventCard.vue'
@@ -76,7 +76,7 @@ function surpriseMe() {
 
 <template>
   <main class="mx-auto max-w-5xl space-y-12 p-4 sm:p-8">
-    <section class="relative py-12 sm:py-16">
+    <section class="relative pt-8 pb-12 sm:pt-6 sm:pb-16">
       <div class="relative flex flex-col items-center gap-5 text-center">
         <!-- The stamp carries both the name and the tagline as artwork, per locale. The ambient
              glow went with the pulse mark — its premise was that the mark is its light source, and
@@ -89,18 +89,24 @@ function surpriseMe() {
         <h1 class="sr-only">Event Junkie — {{ t('footer.tagline') }}</h1>
         <!-- The list is the primary way in: the sections below are already a list, and a visitor
              who wants more of it wants the filters, not a month grid. The calendar stays one click
-             away for whoever has a date in mind (#366). -->
+             away for whoever has a date in mind (#366), the map for whoever asks what is near. -->
         <div class="flex flex-wrap justify-center gap-3">
           <Button as-child size="lg">
             <RouterLink :to="localePath('/events')">
               <Compass />
-              {{ t('common.actions.browseEvents') }}
+              {{ t('common.nav.events') }}
             </RouterLink>
           </Button>
           <Button as-child size="lg" variant="outline">
             <RouterLink :to="localePath('/calendar')">
               <CalendarDays />
-              {{ t('common.actions.browseCalendar') }}
+              {{ t('common.nav.calendar') }}
+            </RouterLink>
+          </Button>
+          <Button as-child size="lg" variant="outline">
+            <RouterLink :to="localePath('/map')">
+              <MapIcon />
+              {{ t('common.nav.map') }}
             </RouterLink>
           </Button>
         </div>
@@ -108,9 +114,10 @@ function surpriseMe() {
     </section>
 
     <!-- Pulled up into the hero's bottom padding: with the section rhythm on top it sat about
-         100px below the buttons. One block, so the festival notice and the market teaser share
-         one rule; `empty:hidden` keeps an empty block from pulling the next section up. -->
-    <div class="-mt-8 empty:hidden sm:-mt-10">
+         100px below the buttons. `mb-8` replaces the rhythm's margin below, so Today follows the
+         notice it belongs to. One block, so the festival notice and the market teaser share one
+         rule; `empty:hidden` keeps an empty block from pulling the next section up. -->
+    <div class="-mt-12 mb-8 empty:hidden sm:-mt-14">
       <FestivalNotice />
 
       <aside

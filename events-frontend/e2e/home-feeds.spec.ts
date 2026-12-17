@@ -62,21 +62,22 @@ test('renders the today and upcoming feeds', async ({ page }) => {
   expect(errors, 'unexpected uncaught exceptions').toEqual([])
 })
 
-test('the hero leads to the events list first, with the calendar beside it', async ({ page }) => {
+test('the hero leads to the events list first, with the calendar and the map beside it', async ({ page }) => {
   await page.goto('/')
 
-  // The primary way in is the list (#366); the calendar stays as the second button.
+  // The primary way in is the list (#366); the calendar and the map follow it.
   const hero = page.getByRole('main')
-  await expect(hero.getByRole('link', { name: 'Browse events' })).toHaveAttribute(
+  await expect(hero.getByRole('link', { name: 'Events', exact: true })).toHaveAttribute(
     'href',
     '/en/events',
   )
-  await expect(hero.getByRole('link', { name: 'Browse calendar' })).toHaveAttribute(
+  await expect(hero.getByRole('link', { name: 'Calendar', exact: true })).toHaveAttribute(
     'href',
     '/en/calendar',
   )
+  await expect(hero.getByRole('link', { name: 'Map', exact: true })).toHaveAttribute('href', '/en/map')
 
-  await hero.getByRole('link', { name: 'Browse events' }).click()
+  await hero.getByRole('link', { name: 'Events', exact: true }).click()
   await expect(page).toHaveURL(/\/en\/events$/)
 })
 
