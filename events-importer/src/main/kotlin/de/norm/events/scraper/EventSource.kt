@@ -549,6 +549,9 @@ enum class EventSource {
     /** Stadthalle Falkensee – the town's hall in Seegefeld, for touring concerts, tribute shows, family musicals, comedy and party nights. */
     STADTHALLE_FALKENSEE,
 
+    /** Stadtklubhaus Hennigsdorf – the town's clubhouse on Edisonstraße, for comedy, tribute concerts, theatre and a monthly dance tea. */
+    STADTKLUBHAUS_HENNIGSDORF,
+
     /** Studio IIII – an art and social club on Potsdamer Straße with a residency for moving-image artists, installations and DJ nights. */
     STUDIO_IIII,
 

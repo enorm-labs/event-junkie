@@ -1,0 +1,29 @@
+{
+    "venue": {
+        "name": "Stadtklubhaus Hennigsdorf",
+        "address": "Edisonstraße 1",
+        "city": "Hennigsdorf",
+        "postalCode": "16761",
+        "district": "hennigsdorf",
+        "latitude": 52.62842,
+        "longitude": 13.204172,
+        "websiteUrl": "https://www.hennigsdorf.de/Stadtleben/Kunst-und-Kultur/Stadtklubhaus/",
+        "description": "Hennigsdorf's largest event venue, run by the town, with a hall of up to 270 seats that also houses the town's music school. Its programme brings comedy nights, tribute concerts, theatre for adults and children, a monthly dance tea and a New Year's Eve party.",
+        "descriptionLanguage": "en",
+        "descriptionAlt": "Die größte Veranstaltungsstätte der Stadt Hennigsdorf, von der Stadt betrieben, mit einem Saal für bis zu 270 Gäste, in dem auch die Musikschule zu Hause ist. Auf dem Programm stehen Comedy-Abende, Tribute-Konzerte, Theater für Erwachsene und Kinder, ein monatlicher Tanztee und eine Silvesterparty.",
+        "descriptionAltLanguage": "de",
+        "venueTypes": ["cultural-centre"],
+        "capacity": 270,
+        "reviewedAt": "2026-12-17T21:00:00Z"
+    },
+    "sources": [
+        {
+            "name": "Stadtklubhaus Hennigsdorf",
+            "url": "https://www.hennigsdorf.de/Stadtleben/Veranstaltungen/index.php?object=tx%2C3590.4.1&ModID=11&vo=ID%3A1101.193.1",
+            "sourceType": "STADTKLUBHAUS_HENNIGSDORF",
+            "enabled": true,
+            "importIntervalMinutes": 1440,
+            "maxRetries": 3
+        }
+    ]
+}

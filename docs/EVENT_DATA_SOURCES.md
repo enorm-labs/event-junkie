@@ -22,8 +22,8 @@ repairing live in the [issue tracker](https://github.com/enorm-labs/event-junkie
 
 | Status                              | Meaning                                                                              | Count |
 | ----------------------------------- | ------------------------------------------------------------------------------------ | ----: |
-| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   224 |
-| 🔨 [Ready](#-ready-to-implement)    | Website analyzed, listings are scrapable — these are the next importers to build     |     5 |
+| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   225 |
+| 🔨 [Ready](#-ready-to-implement)    | Website analyzed, listings are scrapable — these are the next importers to build     |     4 |
 | ⛔ [Blocked](#-blocked--deferred)   | Website analyzed, but no usable listings (no programme page, JS-only, or too sparse) |   148 |
 | 📣 [Promoters](#-promoters)         | Cross-venue listings; enrich the venues' own events, never add events (ADR-043)      |    13 |
 | ❓ [Unanalyzed](#-not-analyzed-yet) | URL recorded, but the website still needs a first look                               |     5 |
@@ -220,6 +220,7 @@ schema change.
 | Spindler & Klatt                 | https://www.spindlerklatt.com/club                                       | Club         | Static HTML cards; year from the weekday; date is the ID                        |
 | Stadthalle am Steintor           | https://www.bigfeeling-events.de/de/veranstaltungen                      | Concert Hall | BigFeeling Drupal list, its own cards + event pages                             |
 | Stadthalle Falkensee             | https://stadthalle-falkensee.de/veranstaltungen/                         | Concert Hall | Falkensee; TYPO3 cards, text inline; text types it                              |
+| Stadtklubhaus Hennigsdorf        | https://www.hennigsdorf.de/Stadtleben/Veranstaltungen/                   | Other        | Hennigsdorf; iKISS calendar + pages, FID-keyed                                  |
 | Studio IIII                      | https://studioiiii.de/                                                   | Club         | Tilda cover blocks; year from weekday; no pages                                 |
 | Supamolly                        | https://www.supamolly.de/?p=programm                                     | Club         | Retro PHP; row id is the date stamp; no prices                                  |
 | Surprise Club                    | https://surprise-berlin.de/events-programs.php                           | Club         | Hand-built PHP; weekend only; date is the ID                                    |
@@ -265,7 +266,7 @@ schema change.
 | Zosch                            | https://www.zosch-berlin.de/                                             | Bar          | Laravel start page; year from the body id                                       |
 | Zur Klappe                       | https://zurklappe.org/events                                             | Techno Club  | Next.js flight payload; no genre or prices                                      |
 
-224 importer classes cover 224 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
+225 importer classes cover 225 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
 `EventSource` entries, the sources against the rows above. The two numbers are equal by chance. Kantine am Berghain is the
 only source without a class of its own. It shares the Berghain importer, and its rows have their own `sourceId` prefix,
 `kantine_am_berghain:`. Ballhaus Berlin is the opposite case. Its class exists, but it has no source, because its
@@ -301,7 +302,7 @@ test fixtures supply most of the "one field" rows, because a listing page usuall
   that one description holds both languages, with a marker between them.
 - **Evidence** is the page that shows the second language. A _captured page_ is a fixture that the scraper tests read.
 
-73 sources have a second language, 148 have none, and 3 are unknown. Eighteen translate the event text on a second page.
+73 sources have a second language, 149 have none, and 3 are unknown. Eighteen translate the event text on a second page.
 Twelve put both languages in one field.
 
 The importer cuts the description of every source at its marker (`withBilingualDescriptionSplit`). It does this before
@@ -509,6 +510,7 @@ the upsert stores none.
 | Spindler & Klatt                 | Yes             | `/en/` path, `hreflang`                              | Not on the listing | https://www.spindlerklatt.com/en/club                                                                                              |
 | Stadthalle am Steintor           | No              | —                                                    | —                  |                                                                                                                                    |
 | Stadthalle Falkensee             | No              | —                                                    | —                  |                                                                                                                                    |
+| Stadtklubhaus Hennigsdorf        | No              | —                                                    | —                  |                                                                                                                                    |
 | Studio IIII                      | No              | —                                                    | —                  |                                                                                                                                    |
 | Supamolly                        | No              | —                                                    | —                  |                                                                                                                                    |
 | Surprise Club                    | No              | —                                                    | —                  |                                                                                                                                    |
@@ -576,7 +578,6 @@ least as heavily as an RA count when the next batch is prioritised.
 | --------------------------- | ----------------------------------------------------------------------- | ----- | -------- | ------------------------------------------------------------- |
 | KuBiZ                       | https://www.kubiz-wallenberg.de/                                        | Other | Low      | WordPress posts; date in the title; jazz about monthly        |
 | Villa Kuriosum              | https://www.villakuriosum.net/veranstaltungen/                          | Other | Low      | TEC REST API; 37 events in 2026, mostly workshops             |
-| Stadtklubhaus Hennigsdorf   | https://www.hennigsdorf.de/Stadtleben/Veranstaltungen/                  | Other | Low      | Hennigsdorf; city calendar by venue, latin-1; about 10 events |
 | CAPITOL Königs Wusterhausen | https://www.capitol-kw.de/reihe/S2/Kulturb%26uuml%3Bhne                 | Other | Low      | Königs Wusterhausen; cinema CMS JSON; Kulturbühne series only |
 | Kulturhaus Alte Schule      | https://www.alte-schule-woltersdorf.de/events/category/veranstaltungen/ | Other | Low      | Woltersdorf; WordPress events; courses out; 3 stage events    |
 
