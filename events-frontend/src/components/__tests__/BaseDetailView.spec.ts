@@ -155,7 +155,8 @@ describe('BaseDetailView', () => {
     const wrapper = mountWith(page(), pager([]))
 
     const header = wrapper.find('header')
-    expect(header.element.firstElementChild?.tagName).toBe('H1')
+    // The h1 opens the first group, the name and its actions.
+    expect(header.element.firstElementChild?.firstElementChild?.tagName).toBe('H1')
     expect(header.text()).not.toContain('Artist')
   })
 
@@ -209,7 +210,8 @@ describe('BaseDetailView', () => {
 
       const block = wrapper.get('p.text-prose').element.parentElement
       expect(block?.lastElementChild?.getAttribute('data-testid')).toBe('credit')
-      expect(block?.nextElementSibling?.getAttribute('data-testid')).toBe('extras')
+      const extras = wrapper.get('[data-testid="extras"]').element
+      expect(block?.compareDocumentPosition(extras)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
     })
   })
 })

@@ -69,7 +69,7 @@ const descriptionCredit = computed(() =>
   <BaseDetailView v-bind="detail">
     <template #meta>
       <DetailLinks :links="links" />
-      <p v-if="discogsCredit" class="mt-2 text-meta text-muted-foreground">
+      <p v-if="discogsCredit" class="text-meta text-muted-foreground">
         <a
           :class="UNDERLINED_LINK_CLASS"
           href="https://www.discogs.com"

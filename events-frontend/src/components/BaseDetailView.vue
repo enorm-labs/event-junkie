@@ -155,41 +155,62 @@ const { compact } = useCompactView()
           <CreditLine v-if="credit" :credit="credit" kind="logo" />
         </div>
 
-        <!-- No picture, no placeholder: here the name is the content, and a full-width 3:2 void
-           would push it off the screen (#811 draws one on a card). -->
-        <header class="space-y-2">
-          <h1 :class="PAGE_TITLE_CLASS">{{ name }}</h1>
-          <!-- Follow, Share, then Report: the event page's order (#5291, #5605). -->
-          <div class="flex flex-wrap items-start gap-3">
-            <FollowButton
-              v-if="followKind && followSlug"
-              :kind="followKind"
-              :name="name ?? undefined"
-              :slug="followSlug"
-            />
-            <ShareMenu v-if="shareUrl" v-model:status="shareStatus" :title="name" :url="shareUrl" />
-            <ReportProblem
-              v-if="followKind && followSlug && name"
-              v-model:status="shareStatus"
-              :kind="`${followKind}s`"
-              :slug="followSlug"
-              :title="name"
-            />
-          </div>
-          <p class="text-body text-muted-foreground" role="status">
-            {{ shareStatus }}
-          </p>
-          <slot name="meta" />
-        </header>
+        <!-- 24 px from the buttons to the description, not the 32 px between sections: the
+             description belongs with the name. -->
+        <div class="space-y-6">
+          <!-- No picture, no placeholder: here the name is the content, and a full-width 3:2 void
+             would push it off the screen (#811 draws one on a card). -->
+          <!-- Two groups, the name with its actions and the facts below them, so the facts do not
+               read as part of the button row. A flex gap, because an empty meta group is hidden. -->
+          <header class="flex flex-col gap-6">
+            <div class="space-y-3">
+              <h1 :class="PAGE_TITLE_CLASS">{{ name }}</h1>
+              <div>
+                <!-- Follow, Share, then Report: the event page's order (#5291, #5605). -->
+                <div class="flex flex-wrap items-start gap-3">
+                  <FollowButton
+                    v-if="followKind && followSlug"
+                    :kind="followKind"
+                    :name="name ?? undefined"
+                    :slug="followSlug"
+                  />
+                  <ShareMenu
+                    v-if="shareUrl"
+                    v-model:status="shareStatus"
+                    :title="name"
+                    :url="shareUrl"
+                  />
+                  <ReportProblem
+                    v-if="followKind && followSlug && name"
+                    v-model:status="shareStatus"
+                    :kind="`${followKind}s`"
+                    :slug="followSlug"
+                    :title="name"
+                  />
+                </div>
+                <!-- Always in the DOM, so a screen reader hears the first message; empty, it takes no space. -->
+                <p
+                  :class="['text-body text-muted-foreground', shareStatus && 'mt-2']"
+                  role="status"
+                >
+                  {{ shareStatus }}
+                </p>
+              </div>
+            </div>
+            <div class="space-y-4 empty:hidden">
+              <slot name="meta" />
+            </div>
+          </header>
 
-        <div v-if="description?.text" class="space-y-2">
-          <p
-            :lang="description.lang ?? undefined"
-            class="text-prose wrap-anywhere whitespace-pre-line text-foreground/90"
-          >
-            {{ description.text }}
-          </p>
-          <slot name="description-credit" />
+          <div v-if="description?.text" class="space-y-2">
+            <p
+              :lang="description.lang ?? undefined"
+              class="text-prose wrap-anywhere whitespace-pre-line text-foreground/90"
+            >
+              {{ description.text }}
+            </p>
+            <slot name="description-credit" />
+          </div>
         </div>
 
         <slot />
