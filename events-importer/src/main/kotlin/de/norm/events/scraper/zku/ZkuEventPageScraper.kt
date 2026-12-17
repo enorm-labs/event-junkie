@@ -13,6 +13,7 @@ import de.norm.events.scraper.isNonArtistName
 import de.norm.events.scraper.parsePriceValue
 import de.norm.events.scraper.parseTime
 import de.norm.events.scraper.splitBackToBack
+import de.norm.events.scraper.splitPromoterCredit
 import de.norm.events.scraper.textLines
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
@@ -50,7 +51,7 @@ class ZkuEventPageScraper {
             priceNote = priceNote,
             free = detectFree(priceBoxOffice = priceBoxOffice, priceNote = priceNote),
             artists = artistsOf(event, eventType, slots),
-            promoters = listOfNotNull(frames.firstNotNullOfOrNull(::host))
+            promoters = frames.firstNotNullOfOrNull(::host)?.let(::splitPromoterCredit).orEmpty()
         )
     }
 
@@ -117,8 +118,9 @@ class ZkuEventPageScraper {
 
     /**
      * Who the page says hosts the night: the linked name, or the words after `hosted by` up to the sentence's end.
-     * `hosted by Grüne Wege and Kiezwald e.V. Participation is free, …` names the association alone (event 16678),
-     * and keeps the period of its `e.V.`.
+     * `hosted by Grüne Wege and Kiezwald e.V. Participation is free, …` names two associations (event 16678), and keeps
+     * the period of an `e.V.`. The credit is split per host ([splitPromoterCredit]): `Slow Food Youth, CIR, INKOTA and Wir
+     * haben es satt!` names four (event 19007).
      */
     private fun host(frame: Element): String? {
         val paragraph = frame.select("p").firstOrNull { HOSTED_BY.containsMatchIn(it.text()) } ?: return null

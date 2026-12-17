@@ -9,10 +9,29 @@ import de.norm.events.slug.SlugGenerator
 // and the curated denylist. Part of the artist-name rules in ArtistNameMapping.kt.
 
 /**
- * Placeholder names for an unannounced artist ("TBA", "TBD", "TBC", "N.N.", "Special Act"), never artist rows.
+ * Placeholder names for an unannounced artist ("TBA", "TBD", "TBC", "N.N.", "Special Act", "Überraschungsband"), never
+ * artist rows.
  */
 private val PLACEHOLDER_NAMES =
-    setOf("tba", "tbd", "tbc", "tba.", "tbd.", "tbc.", "nn", "n.n.", "nn.", "surprise", "dj surprise", "special act", "special acts")
+    setOf(
+        "tba",
+        "tbd",
+        "tbc",
+        "tba.",
+        "tbd.",
+        "tbc.",
+        "nn",
+        "n.n.",
+        "nn.",
+        "surprise",
+        "dj surprise",
+        "special act",
+        "special acts",
+        "überraschungsband",
+        "überraschungsgast",
+        "überraschungsgäste",
+        "überraschungsact"
+    )
 
 /**
  * A "more acts to come" continuation: `+ more`, `& more`, `and more`, `+ more tba`, `more tba`,

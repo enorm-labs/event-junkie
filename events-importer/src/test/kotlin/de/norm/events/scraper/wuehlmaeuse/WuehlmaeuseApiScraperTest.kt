@@ -176,4 +176,11 @@ class WuehlmaeuseApiScraperTest {
                 Triple("Florian Schroeder", null, EventType.COMEDY.name)
             )
     }
+
+    @Test
+    fun `types an interview night a talk and bills both guests (event 18983)`() {
+        val talk = scraper.toEvents(listOf(ticket("Ingmar Stadelmann trifft Roger G.", "Ich hab‘ da mal ’ne Frage"))).single()
+        talk.eventType shouldBe EventType.READING.name
+        talk.artists.map { it.name } shouldContainExactly listOf("Ingmar Stadelmann", "Roger G.")
+    }
 }

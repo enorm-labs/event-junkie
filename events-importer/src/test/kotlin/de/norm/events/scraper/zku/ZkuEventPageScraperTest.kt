@@ -138,6 +138,22 @@ class ZkuEventPageScraperTest {
     }
 
     @Test
+    fun `credits each host a credit names (event 19007)`() {
+        val page =
+            Jsoup.parse(
+                """
+                <main><article><div class="block"><div class="block-padding"><p class="date">Fr 15.01.2027, 19:00 – 23:00</p>
+                <p>Chop vegetables to music.</p></div></div>
+                <section><div class="frame"><div class="ce-bodytext"><p>This event is hosted by Slow Food Youth, CIR, INKOTA and Wir haben es satt!</p></div></div></section>
+                </article></main>
+                """.trimIndent(),
+                "https://www.zku-berlin.org/timeline/x/"
+            )
+        scraper.enrich(row("Schnippeldisko 2027", LocalDate.of(2027, 1, 15)), page).shouldNotBeNull().promoters shouldContainExactly
+            listOf("Slow Food Youth", "CIR", "INKOTA", "Wir haben es satt!")
+    }
+
+    @Test
     fun `drops a row whose blurb opens with a workshop, and reads the host up to the sentence's end`() {
         // Event 16678: kept, with the promoter `Grüne Wege and Kiezwald e.V. Participation is free, donations are welcome`.
         fun page(opening: String) =
@@ -158,7 +174,7 @@ class ZkuEventPageScraperTest {
             )
 
         val workshop = scraper.enrich(listed, page("The initiatives invite you to an afternoon workshop.")).shouldNotBeNull()
-        workshop.promoters shouldContainExactly listOf("Grüne Wege and Kiezwald e.V.")
+        workshop.promoters shouldContainExactly listOf("Grüne Wege", "Kiezwald e.V.")
         unlessParticipation(listed, workshop).shouldBeNull()
 
         // A blurb that opens with no participation format keeps the row.

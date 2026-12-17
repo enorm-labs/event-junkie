@@ -7,6 +7,7 @@ import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
+import org.jsoup.Jsoup
 import org.junit.jupiter.api.Test
 import java.time.LocalDate
 import java.time.LocalTime
@@ -96,5 +97,20 @@ class KabarettObeliskOverviewPageScraperTest {
         val event = page("8").single { it.sourceId == "kabarett_obelisk:2655653" }
         event.title shouldBe "Besser Sex Nach Sechs Als Fünf Vor Zwölf"
         event.artists.map { it.name } shouldBe listOf("Bella Liere", "Andreas Zieger")
+    }
+
+    @Test
+    fun `a card that names a musical is a show (events 18896 and 18897)`() {
+        val card =
+            """
+            <ul class="p-venue__event-list"><li>
+            <a data-sync-id="2700001" href="https://www.reservix.de/tickets-zwei-leben-in-potsdam/e2700001">
+              <h3>Zwei Leben - Potsdamer Musical Ladies</h3><div class="c-event-item__subtitle"></div>
+              <time>Sa., 13. Feb. 2027</time><time>19:30 Uhr</time>
+            </a></li></ul>
+            """.trimIndent()
+        val event = KabarettObeliskOverviewPageScraper().scrape(Jsoup.parse(card, baseUrl)).single()
+        event.eventType shouldBe EventType.SHOW.name
+        event.artists.map { it.name } shouldBe listOf("Potsdamer Musical Ladies")
     }
 }

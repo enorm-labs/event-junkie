@@ -16,6 +16,13 @@ class VenueGenreLabelsTest {
     }
 
     @Test
+    fun `reads Köpi's glued thrash metal as Metal, as the spaced form reads`() {
+        // Event 18891.
+        normalizeGenre("BlackthrashMetal, ThrashMetal") shouldBe listOf("Metal")
+        normalizeGenre("Thrash Metal") shouldBe listOf("Metal")
+    }
+
+    @Test
     fun `Schokoladen's short forms land on the tags the filter knows`() {
         normalizeGenre("psych/alt-rock/indie-folk").shouldContainExactly("Psychedelic", "Rock", "Indie-Folk")
         normalizeGenre("jangle-pop/indie-rock").shouldContainExactly("Indie")

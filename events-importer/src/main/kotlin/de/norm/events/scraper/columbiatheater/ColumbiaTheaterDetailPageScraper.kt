@@ -10,7 +10,6 @@ import de.norm.events.scraper.extractEventSlug
 import de.norm.events.scraper.hasSoldOutMarker
 import de.norm.events.scraper.hrefAt
 import de.norm.events.scraper.imgSrcAt
-import de.norm.events.scraper.inferConcertVenueType
 import de.norm.events.scraper.labelledClock
 import de.norm.events.scraper.parseBasicIsoDatePrefix
 import de.norm.events.scraper.textAt
@@ -67,7 +66,7 @@ class ColumbiaTheaterDetailPageScraper {
         val supportRows = content.selectFirst(".header-support")?.let(::supportRowTexts).orEmpty()
         // ".header-date-prev" is the date a rescheduled show was moved *from* — never the event's own.
         val dateLine = content.textAt(".header-date:not(.header-date-prev)").orEmpty()
-        val eventType = inferConcertVenueType(title)
+        val eventType = columbiaTheaterEventType(title)
         val statusNotice = content.textAt("div.event-status")
         val description = content.selectFirst("div.event-text")?.descriptionText()
         val prices = parseColumbiaTheaterBlurbPrices(description)

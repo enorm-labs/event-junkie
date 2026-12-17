@@ -233,7 +233,8 @@ class RenateOverviewPageScraper(
     /**
      * Whether [line] is an act name rather than prose, a schedule note or an unfilled slot. The
      * venue mixes all of them into the same run as its DJs and marks none differently:
-     * - longer than [MAX_ACT_WORDS] words is prose (a policy sentence, a festival blurb);
+     * - longer than [MAX_ACT_WORDS] words is prose (a policy sentence, a festival blurb). A `b2b` pairing counts per side,
+     * so `Olivier Shiva b2b Angelo Miles b2b Guidon` is three acts (event 18990);
      * - a clock time is a schedule line ("Workshops starting from 16:00"), not a performer;
      * - a `hosted by …` line credits the collective curating a floor — both as a heading
      * continuation and inside a run of `<br>`-split lines;
@@ -245,7 +246,7 @@ class RenateOverviewPageScraper(
      */
     private fun isActLine(line: String): Boolean =
         line.isNotBlank() &&
-            line.split(WHITESPACE).size <= MAX_ACT_WORDS &&
+            line.split(B2B).all { it.trim().split(WHITESPACE).size <= MAX_ACT_WORDS } &&
             !H_MM_CLOCK.containsMatchIn(line) &&
             !HOST_CREDIT.containsMatchIn(line) &&
             !line.trimEnd().endsWith(':') &&
@@ -262,6 +263,9 @@ class RenateOverviewPageScraper(
 
         /** A title naming events in the plural: a programme announcement, never one night. */
         val SERIES_ANNOUNCEMENT = Regex("""\b(?:events|veranstaltungen)\b""", RegexOption.IGNORE_CASE)
+
+        /** The separator of a `b2b` pairing, each side a name of its own. */
+        val B2B = Regex("""\s+b2b\s+""", RegexOption.IGNORE_CASE)
 
         /** A `hosted by …` credit for the collective curating a floor. */
         val HOST_CREDIT = Regex("""\bhosted\s+by\b""", RegexOption.IGNORE_CASE)
@@ -289,17 +293,30 @@ private const val MAX_ACT_WORDS = 6
 
 /**
  * The night's own text, one paragraph per `<p>`, or `null` for a block of names only (#5104). A line counts when it is
- * longer than [MAX_ACT_WORDS] words, names no floor and opens with no running-order slot. The `.info-text` repeats the
- * same policy and ticket notes on every row, so it stays out.
+ * longer than [MAX_ACT_WORDS] words, names no floor and opens with no running-order slot. The `.info-text` is read too,
+ * because a night without a line-up keeps its words there (events 18996 and 18998). Its house notes repeat on every row
+ * and stay out ([HOUSE_NOTE]).
  */
 private fun proseOf(text: Element): String? =
     text
         .select("p")
-        .filter { it.closest(".info-text") == null }
+        .filter { it.closest(".info-text") == null || !HOUSE_NOTE.containsMatchIn(it.text()) }
         .map { paragraph -> paragraph.textLines().filter(::isProse).joinToString("\n") }
         .filter { it.isNotBlank() }
         .joinToString("\n\n")
         .ifBlank { null }
+
+/**
+ * A paragraph of the `.info-text` that every Klubnacht or `OUR HOUSE IS YOUR HOUSE` row repeats: the opening hours, the
+ * tickets, the payment and safe-space policy, the Hot Tip and the winter series' blurb.
+ */
+private val HOUSE_NOTE =
+    Regex(
+        """^\s*(?:Renate Klubnacht opens from|Tickets are available|Please note we are fully cashless|Renate should be a safe space""" +
+            """|In case you feel|Hot Tip:|Free till \d|Our House is Your House for the winter|Much like summer in the garten""" +
+            """|(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day \d{1,2}:\d{2})""",
+        RegexOption.IGNORE_CASE
+    )
 
 private fun isProse(line: String): Boolean =
     line.split(WHITESPACE).size > MAX_ACT_WORDS && FLOOR_HEADING.find(line) == null && !RUNNING_ORDER_SLOT.containsMatchIn(line)

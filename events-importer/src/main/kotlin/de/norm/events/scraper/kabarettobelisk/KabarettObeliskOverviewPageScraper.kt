@@ -26,7 +26,7 @@ private val logger = KotlinLogging.logger {}
  * Pure parser for one page of the Obelisk's Reservix venue listing. The card's `h3` bills
  * `<show> - <performers>`, and a show with a long title names its performers in the card's
  * subtitle instead ([obeliskBilling]). Every row is cabaret or comedy unless its title names
- * a reading.
+ * a reading, or its card names a musical (`Zwei Leben - Potsdamer Musical Ladies`, events 18896 and 18897), which is a show.
  */
 class KabarettObeliskOverviewPageScraper {
     fun scrape(document: Document): List<ScrapedEvent> =
@@ -48,7 +48,7 @@ class KabarettObeliskOverviewPageScraper {
         return ScrapedEvent(
             title = billing.title,
             subtitle = billing.performance,
-            eventType = classifyByGenreKeyword(billing.title) ?: EventType.COMEDY.name,
+            eventType = classifyByGenreKeyword(billing.title) ?: if (MUSICAL.containsMatchIn(rawTitle)) EventType.SHOW.name else EventType.COMEDY.name,
             eventDate = date,
             startTime = reservixCardClock(times),
             imageUrl = card.imgSrcAt("img"),
@@ -114,3 +114,5 @@ private val PERFORMANCE =
 private val FORMAT_WITH = Regex("""^(?:comedy|kabarett)\s+mit\s+""", RegexOption.IGNORE_CASE)
 
 private val PHRASE = Regex("""^(?:ein|eine|einer|der|die|das|mit)\b""", RegexOption.IGNORE_CASE)
+
+private val MUSICAL = Regex("""\bmusicals?\b""", RegexOption.IGNORE_CASE)

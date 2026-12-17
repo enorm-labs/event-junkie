@@ -101,9 +101,11 @@ internal val GENRE_SYNONYMS: Map<String, String> =
         "stonerpsychedelicmetal" to "Metal",
         "stoner" to "Stoner-Rock",
         "stonerrock" to "Stoner-Rock",
-        // Drugstore's radar bills glue the words and add an adjective. The spaced forms already reach Metal word by word.
+        // Drugstore's radar and Köpi's bills glue the words and add an adjective. The spaced forms already reach Metal word by word.
         "blackmetal" to "Metal",
         "deathmetal" to "Metal",
+        "thrashmetal" to "Metal",
+        "blackthrashmetal" to "Metal",
         "antifascistblackmetal" to "Metal",
         "postblackmetal" to "Metal",
         "experimentalblackgaze" to "Metal",

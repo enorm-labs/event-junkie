@@ -77,6 +77,14 @@ class TitleCrewsTest {
             .promoters shouldBe listOf("Bruits")
     }
 
+    @Test
+    fun `withTitleCrews drops a long crew name one letter off a billed act, and keeps a short one (event 18997)`() {
+        scrapedEvent("Ida Daugaard, Chaz Maloney", listOf("Chaz Moloney"))
+            .withTitleCrews(setOf("Renate"), listOf("Ida Daugaard", "Chaz Maloney"))
+            .promoters shouldBe listOf("Ida Daugaard")
+        scrapedEvent("DJ Kose", listOf("DJ Koze")).withTitleCrews(setOf("Renate"), listOf("DJ Kose")).promoters shouldBe listOf("DJ Kose")
+    }
+
     private fun scrapedEvent(
         title: String,
         acts: List<String>

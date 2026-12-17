@@ -84,7 +84,7 @@ class ColumbiaTheaterOverviewPageScraper {
 
         val title = cleanedTitle.text
         val supportRows = supportRowTexts(card)
-        val eventType = inferConcertVenueType(title)
+        val eventType = columbiaTheaterEventType(title)
 
         return ScrapedEvent(
             title = title,
@@ -181,6 +181,15 @@ private const val DJ_LABEL = "dj"
 
 /** The venue's act separator inside a billing row — a space-padded `+`. */
 private val ACT_SEPARATOR = Regex("""\s+\+\s+""")
+
+/**
+ * The event type [title] names: a `…fest` compound is a festival that bills no act (`Desertfest`, events 18958 to
+ * 18960), else the shared concert-venue reading ([inferConcertVenueType]). `Manifest` is a word, not a festival.
+ */
+internal fun columbiaTheaterEventType(title: String): String =
+    if (FEST_COMPOUND.containsMatchIn(title)) EventType.FESTIVAL.name else inferConcertVenueType(title)
+
+private val FEST_COMPOUND = Regex("""\b(?!manifest\b)\p{L}{3,}fest\b""", RegexOption.IGNORE_CASE)
 
 /**
  * The lineup from [title] and billing rows, mirroring

@@ -165,4 +165,12 @@ class ColumbiaTheaterOverviewPageScraperTest {
         eventType shouldBe "SHOW"
         columbiaTheaterArtists(title, supportRows = emptyList(), eventType = eventType).shouldBeEmpty()
     }
+
+    @Test
+    fun `types a fest compound as a festival that bills no act (events 18958 to 18960)`() {
+        val eventType = columbiaTheaterEventType("Desertfest")
+        eventType shouldBe "FESTIVAL"
+        columbiaTheaterArtists("Desertfest", supportRows = emptyList(), eventType = eventType).shouldBeEmpty()
+        columbiaTheaterEventType("Manifest") shouldBe inferConcertVenueType("Manifest")
+    }
 }
