@@ -10,6 +10,8 @@ An address is a contact wherever it stands, except on an iCalendar `UID` line, w
 A Cloudflare `data-cfemail` / `email-protection#` value is decoded, masked and encoded again with its key.
 An address written as numeric character references (`&#105;nfo&#64;…`, as Contao writes every mailto) is decoded
 and replaced by its mask in plain text, which a parser reads the same way (#6741).
+An iCalendar feed folds a long line, and a fold can split an address: a `.ics` file is unfolded first, and
+written back unfolded when an address was masked, which the calendar parser reads the same way (#6819).
 A Google API key is masked wherever it stands: a venue's page can embed its own Maps key, which GitHub secret
 scanning then raises after the push (alerts #1 to #4). `.gitleaks.toml` skips the fixture tree on purpose.
 Output never prints an address or a key in clear: AGENTS.md § Privacy.
@@ -43,6 +45,8 @@ MASKED_DOMAIN = "example.de"
 # One character of an address, or a numeric character reference that may stand for one.
 ENTITY_TOKEN = re.compile(r"&#(?:[0-9]+|[xX][0-9a-fA-F]+);|[A-Za-z0-9._+@-]")
 ADDRESS_CHAR = re.compile(r"[A-Za-z0-9._+@-]")
+# An iCalendar continuation: a line break and the space or tab that opens the next line (RFC 5545 §3.1).
+FOLD = re.compile(r"\r?\n[ \t]")
 API_KEY = re.compile(r"AIza[0-9A-Za-z_-]{35}")
 MASKED_KEY = "AIza-masked-third-party-maps-key"
 USAGE = "scripts/mask-fixture-contacts.py [check]"
@@ -170,6 +174,23 @@ def unmasked(line: str) -> list[str]:
     return found
 
 
+def unfolded(path: pathlib.Path, text: str) -> str:
+    """The text a parser reads: an iCalendar feed's folded lines joined, any other file as it is."""
+    return FOLD.sub("", text) if path.suffix.lower() == ".ics" else text
+
+
+def numbered_lines(path: pathlib.Path, text: str) -> list[tuple[int, str]]:
+    """The unfolded lines, each with the number of the file line it starts on, for `check` to point at."""
+    numbered: list[tuple[int, str]] = []
+    ics = path.suffix.lower() == ".ics"
+    for number, line in enumerate(text.splitlines(), 1):
+        if ics and numbered and line[:1] in (" ", "\t"):
+            numbered[-1] = (numbered[-1][0], numbered[-1][1] + line[1:])
+        else:
+            numbered.append((number, line))
+    return numbered
+
+
 def files() -> list[pathlib.Path]:
     found = [p for root in ROOTS for p in root.rglob("*") if p.is_file()]
     found += [p for root in CODE_ROOTS for p in root.rglob("*.kt")]
@@ -188,7 +209,7 @@ def main() -> int:
         except UnicodeDecodeError:
             continue
         if check:
-            for number, line in enumerate(text.splitlines(), 1):
+            for number, line in numbered_lines(path, text):
                 for address in unmasked(line):
                     print(f"{path.relative_to(REPO)}:{number}: {masked(address)}")
                     total += 1
@@ -196,7 +217,7 @@ def main() -> int:
                     print(f"{path.relative_to(REPO)}:{number}: API key {key}")
                     total += 1
             continue
-        lines = text.splitlines(keepends=True)
+        lines = unfolded(path, text).splitlines(keepends=True)
         out = []
         file_count = 0
         for line in lines:

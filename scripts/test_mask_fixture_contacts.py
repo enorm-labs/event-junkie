@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Asserts what mask-fixture-contacts.py masks and what it leaves: a valid mask, escapes kept whole,
-Cloudflare values re-encoded, character references decoded and masked (#6741), and iCalendar UIDs,
+Cloudflare values re-encoded, character references decoded and masked (#6741), an address split by an
+iCalendar fold joined and found (#6819), and iCalendar UIDs,
 handles and the project's own senders untouched (#4855);
 and a third party's Google API key masked wherever it stands, and never printed whole (#4964).
 
@@ -127,6 +128,31 @@ def main() -> int:
         ["info@club-invented.de"],
         "check reports a partly encoded address once",
     )
+
+    feed = "DESCRIPTION:Reservierung: kasse@club-inv\r\n ented.de\r\nSUMMARY:Konzert\r\n"
+    ics = pathlib.Path("feed.ics")
+    same(
+        mask.unfolded(ics, feed),
+        "DESCRIPTION:Reservierung: kasse@club-invented.de\r\nSUMMARY:Konzert\r\n",
+        "a feed's fold inside an address is joined",
+    )
+    same(
+        mask.unmasked(mask.unfolded(ics, feed).splitlines()[0]),
+        ["kasse@club-invented.de"],
+        "check finds the address a fold split",
+    )
+    same(
+        mask.mask_line(mask.unfolded(ics, feed).splitlines(keepends=True)[0]),
+        ("DESCRIPTION:Reservierung: k-masked@example.de\r\n", 1),
+        "mask masks it whole",
+    )
+    same(
+        mask.numbered_lines(ics, feed),
+        [(1, "DESCRIPTION:Reservierung: kasse@club-invented.de"), (3, "SUMMARY:Konzert")],
+        "check points at the file line the address starts on",
+    )
+    same(mask.unfolded(pathlib.Path("page.html"), "a\n b"), "a\n b", "an HTML line break is no fold")
+    same(mask.unfolded(pathlib.Path("feed.ics"), "A:x\n\ty"), "A:xy", "an LF feed and a tab fold too")
 
     key = "AIza" + "Sy" + "0123456789abcdefghijklmnopqrstuvw"
     same(len(key), 39, "the invented key has a real key's length")
