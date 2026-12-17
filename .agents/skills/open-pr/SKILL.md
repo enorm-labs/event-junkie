@@ -100,26 +100,12 @@ This is the standard "ship it" flow — the manual equivalent of
    Otherwise it exits when every check has passed. Do not call the PR green, and do not hand it over as done, before a `done` notification arrives.
 
     ```sh
-    url=https://github.com/enorm-labs/event-junkie/pull/<n>
-    while :; do
-        s=$(gh pr checks "$url" --json bucket --jq 'if any(.bucket == "fail" or .bucket == "cancel") then "fail"
-            elif length > 0 and all(.bucket != "pending") then "done" else "wait" end' 2>/dev/null)
-        case $s in fail | done) break ;; esac
-        gh event listen --resource "$url" --event com.github.pull_request.check_suite.status.changed.v1 --timeout 2m > /dev/null 2>&1
-        case $? in 0 | 8) ;; *) sleep 30 ;; esac
-    done
-    echo "watcher: $s"
-    gh pr checks "$url"
+    scripts/watch-pr-checks.sh <n>     # run_in_background; prints `watcher: fail` or `watcher: done`
     ```
 
-    - **One watcher per PR.** A session that opened several PRs starts one background watcher for each, each with its own `url`.
+    - **One watcher per PR.** A session that opened several PRs starts one background watcher for each, each with its own PR number.
     - **`fail` does not mean the other checks finished.** They keep running. Read the remaining results with `gh pr checks <n>` before you push the
       fix, so one push fixes every failure.
-    - **An event only triggers the next read.** Each check suite sends its own event, and one sent while no listener is attached never arrives. The
-      two-minute timeout (exit 8) bounds that loss. Any other failure, such as an account without the Event Streams preview (403), falls back to a
-      30-second poll.
-    - **Do not use `gh pr checks --watch`.** It exits 0 when its connection drops, so a dropped network reads as a finished run. The loop above treats a
-      failed call as "not yet", and `length > 0` waits out the seconds before the first check registers.
     - **A row can stay `pending` after its job finished.** If one check is the only thing still pending long after the others, read its job:
       `gh api repos/{owner}/{repo}/actions/jobs/<id> --jq '.status, .conclusion'`, with `<id>` from `gh pr checks <n> --json name,link`. `gh run rerun <id>`
       clears a stuck row.

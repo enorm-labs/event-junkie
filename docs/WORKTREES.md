@@ -172,6 +172,10 @@ git worktree remove ../event-junkie-tresor   # add --force if it still holds unc
 git worktree prune                            # drop metadata for directories deleted by hand
 ```
 
+Remove a worktree and its branch when its pull request is merged. Check the state first: `gh pr view <n> --json state` must show `MERGED`.
+A rebase merge leaves the branch unmerged to git, so delete it with `git branch -D <branch>`. That flag also deletes unpushed work, so use it only on
+`MERGED`.
+
 [`/git-cleanup`](../.agents/skills/git-cleanup/SKILL.md) finds every finished worktree and branch and removes the ones you confirm.
 
 `git worktree remove` deletes the directory but keeps the branch. Claude's own exit prompt for a `--worktree`
