@@ -72,9 +72,18 @@ local `CLAUDE.md` holding just `@AGENTS.md`.
   `git worktree add ../event-junkie-<slug> -b <type>/<slug> origin/main`. In the main checkout an agent reads and runs gates, and never switches the
   branch or commits. Before `git add`, check that `git branch --show-current` names the branch the session cut. [docs/WORKTREES.md](docs/WORKTREES.md)
   has the setup and the shared-runtime traps.
+- **A merged pull request's worktree goes, in the session that cut it.** When the session sees its PR merged, it removes the worktree and the
+  branch: `gh pr view <n> --json state` reads `MERGED`, then `ExitWorktree` with remove, or `git worktree remove ../event-junkie-<slug>` and
+  `git branch -D <type>/<slug>`. Only on `MERGED`: a rebase merge leaves the branch looking unmerged to git, so `-D` is the only flag that works, and it
+  also deletes work nobody pushed. A closed, unmerged PR keeps both until the operator decides. [`/git-cleanup`](.agents/skills/git-cleanup/SKILL.md)
+  removes what a finished session left behind.
 - **Never `./gradlew --stop`.** It stops every Gradle daemon on the machine, so it kills the builds of every other session. For a run that needs a
   fresh JVM, `./gradlew --no-daemon <tasks>`. Claude Code's `PreToolUse` hook refuses the command (`scripts/guard-bash.sh`, #5140).
 - **No unsolicited git commits, pushes or rebases.** Only when the user asks.
+- **Every pull request an agent opens or pushes to gets a CI watcher**, with or without `/open-pr`: `scripts/watch-pr-checks.sh <n>` as a background
+  task (in Claude Code, `run_in_background`), started right after `gh pr create` or the push. It exits at the first failed check, so fix it then, not at
+  the end. Do not call a PR green or hand it over as done before `watcher: done`. On red, the rest of the procedure is
+  [`/open-pr` step 8](.agents/skills/open-pr/SKILL.md).
 - **Amend by default on a feature branch, and land one commit.** When the user asks for the next commit on a branch that already carries yours, amend it;
   push with
   `git push --force-with-lease`, never bare `--force` (`.claude/settings.json` asks first). `main` allows only **Rebase and merge**, so every branch commit lands on `main` as written. A branch
