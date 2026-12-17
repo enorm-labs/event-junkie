@@ -115,7 +115,7 @@ which coverage questions are still open is in
 
 🚧 **Public beta.** The site is live at <https://event-junkie.de>.
 
-More than 180 Berlin sources are imported on a schedule. Production and staging run on Hetzner and are reconciled by Flux; staging has no public address. The site
+More than 200 Berlin sources are imported on a schedule. Production and staging run on Hetzner and are reconciled by Flux; staging has no public address. The site
 carries a `beta` badge until `1.0.0`, because coverage is incomplete and some details can be stale. `1.0.0` comes when the criteria on
 [#295](https://github.com/enorm-labs/event-junkie/issues/295) hold.
 
@@ -183,19 +183,20 @@ scripts/dev-env.sh import <slug>    # import one source, polling until it settle
 
 ## Architecture
 
-| Component                              | What it is                                                                                                                      |
-| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| [`events-frontend`](./events-frontend) | Vue 3 SPA — the public site                                                                                                     |
-| [`events-bff`](./events-bff)           | Backend-for-frontend: Kotlin, Spring Boot, WebFlux, R2DBC. Public **read** API                                                  |
-| [`events-importer`](./events-importer) | Scrapers and scheduling: Kotlin, Spring Boot, Spring Modulith. **Write** side, plus an admin API that is never exposed publicly |
-| [`events-core`](./events-core)         | Shared domain model consumed by both services                                                                                   |
-| PostgreSQL                             | The database. Flyway migrations are owned by the importer                                                                       |
+| Component                              | What it is                                                                                                                                                                             |
+| -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`events-frontend`](./events-frontend) | Vue 3 SPA — the public site                                                                                                                                                            |
+| [`events-bff`](./events-bff)           | Backend-for-frontend: Kotlin, Spring Boot, WebFlux, R2DBC. Public **read** API                                                                                                         |
+| [`events-importer`](./events-importer) | Scrapers and scheduling: Kotlin, Spring Boot, Spring Modulith. **Write** side, plus an admin API that is never exposed publicly                                                        |
+| [`events-core`](./events-core)         | Shared domain model consumed by both services                                                                                                                                          |
+| [`events-admin`](./events-admin)       | The operator's admin app: Vue 3, run only on the operator's computer against the importer's admin API, never deployed ([ADR-045](./docs/adr/ADR-045_ADMIN_FRONTEND_IS_A_LOCAL_APP.md)) |
+| PostgreSQL                             | The database. Flyway migrations are owned by the importer                                                                                                                              |
 
 **In a picture:** [docs/ops/PLATFORM_SETUP.md §1](./docs/ops/PLATFORM_SETUP.md#1-what-runs-where) — the trust boundaries, the request path, the deploy path and
 the objects the chart creates. [docs/architecture/](./docs/architecture) holds the generated inventory that fails CI when those diagrams stop matching what is
 deployed.
 
-Considered and not adopted yet: Elasticsearch, a management frontend, an Android app, an MCP server. The reasoning behind the choices that _were_ made lives in
+Considered and not adopted yet: Elasticsearch, an Android app, an MCP server. The reasoning behind the choices that _were_ made lives in
 the [ADRs](./docs/adr).
 
 ## API
