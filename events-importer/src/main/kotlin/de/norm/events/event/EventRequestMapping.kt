@@ -106,7 +106,8 @@ internal fun EventRequest.toEventEntity(slug: String): EventEntity {
         free = free,
         featuredUntil = featuredUntil?.orElse(null),
         festivalId = festivalId?.orElse(null),
-        spokenLanguages = spokenLanguageCodes()
+        spokenLanguages = spokenLanguageCodes(),
+        extraEventTypes = extraEventTypeNames().orEmpty()
     ).withRelocationFrom(this)
 }
 

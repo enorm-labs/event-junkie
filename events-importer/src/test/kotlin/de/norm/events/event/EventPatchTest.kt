@@ -68,6 +68,23 @@ class EventPatchTest : BaseControllerTest() {
     }
 
     @Test
+    fun `PATCH sets the extra types without the primary, and an empty list clears them`() {
+        val created = createEvent("test:patch-extra-types")
+
+        created.eventType shouldBe EventType.CONCERT
+
+        patch(created.id, """{"extraEventTypes":["COMEDY","CONCERT"]}""").expectStatus().isOk
+        webTestClient.getAdminEvent(created.id).also {
+            it.extraEventTypes shouldBe listOf(EventType.COMEDY)
+            it.pinnedFields shouldBe listOf("extraEventTypes")
+        }
+
+        patch(created.id, """{"extraEventTypes":[]}""").expectStatus().isOk
+        webTestClient.getAdminEvent(created.id).extraEventTypes shouldBe emptyList()
+        patch(created.id, """{"extraEventTypes":["NOT_A_TYPE"]}""").expectStatus().isBadRequest
+    }
+
+    @Test
     fun `PATCH refuses the identity key, an unknown field and a blank title`() {
         val created = createEvent("test:patch-refused")
 

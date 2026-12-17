@@ -10,6 +10,7 @@ import de.norm.events.event.ArtistRole
 import de.norm.events.event.EventArtistRequest
 import de.norm.events.event.EventRepository
 import de.norm.events.event.EventResponse
+import de.norm.events.event.EventType
 import de.norm.events.event.getAdminEvent
 import de.norm.events.event.putAdminEvent
 import de.norm.events.event.toRequest
@@ -210,6 +211,41 @@ class PinnedFieldImportIntegrationTest : BaseControllerTest() {
                 .expectStatus()
                 .isBadRequest
             webTestClient.getAdminEvent(id).spokenLanguages shouldBe listOf("ru")
+        }
+
+    // #6753 — no source sets an extra type, so the import keeps it whether pinned or not.
+    @Test
+    fun `hand-set extra types are stored once each in type order without the primary, pin, and survive a PUT that leaves them out and the import`(): Unit =
+        runBlocking {
+            import(published())
+            val id = storedId()
+            val before = webTestClient.getAdminEvent(id)
+            before.extraEventTypes shouldBe emptyList()
+
+            val edited =
+                webTestClient.putAdminEvent(
+                    id,
+                    before.toFullRequest().copy(extraEventTypes = listOf(EventType.COMEDY, EventType.CONCERT, EventType.SHOW, EventType.COMEDY))
+                )
+            edited.extraEventTypes shouldBe listOf(EventType.SHOW, EventType.COMEDY)
+            edited.pinnedFields shouldBe listOf("extraEventTypes")
+            eventRepository.findById(id)!!.extraEventTypes shouldBe listOf("SHOW", "COMEDY")
+
+            webTestClient.putAdminEvent(id, edited.toFullRequest().copy(extraEventTypes = null)).extraEventTypes shouldBe
+                listOf(EventType.SHOW, EventType.COMEDY)
+
+            import(published(priceNote = "Box office only"))
+            webTestClient.getAdminEvent(id).also {
+                it.priceNote shouldBe "Box office only"
+                it.eventType shouldBe EventType.CONCERT
+                it.extraEventTypes shouldBe listOf(EventType.SHOW, EventType.COMEDY)
+            }
+
+            // A new primary type that was an extra leaves the extras, also when the body leaves them out.
+            webTestClient.putAdminEvent(id, edited.toFullRequest().copy(eventType = EventType.COMEDY, extraEventTypes = null)).extraEventTypes shouldBe
+                listOf(EventType.SHOW)
+            webTestClient.putAdminEvent(id, webTestClient.getAdminEvent(id).toFullRequest().copy(extraEventTypes = emptyList())).extraEventTypes shouldBe
+                emptyList()
         }
 
     @Test

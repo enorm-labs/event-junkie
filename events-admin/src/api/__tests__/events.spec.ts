@@ -70,6 +70,7 @@ function adminEvent(overrides: Partial<AdminEvent> = {}): AdminEvent {
     relocatedTo: null,
     relocatedOn: null,
     spokenLanguages: [],
+    extraEventTypes: [],
     ...overrides,
   }
 }

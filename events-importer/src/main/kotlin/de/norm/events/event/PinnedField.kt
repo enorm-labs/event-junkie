@@ -15,6 +15,7 @@ enum class PinnedField(
     SUBTITLE("subtitle", { it.subtitle }, { e, s -> e.copy(subtitle = s.subtitle) }),
     DESCRIPTION("description", { it.description }, { e, s -> e.withDescriptionOf(s) }),
     EVENT_TYPE("eventType", { it.eventType }, { e, s -> e.copy(eventType = s.eventType, typeIsFallback = s.typeIsFallback) }),
+    EXTRA_EVENT_TYPES("extraEventTypes", { it.extraEventTypes }, { e, s -> e.copy(extraEventTypes = s.extraEventTypes) }),
 
     // The destination and new date belong to the status, so a hand change to either pins it.
     STATUS("status", { listOf(it.status, it.relocatedTo, it.relocatedOn) }, {

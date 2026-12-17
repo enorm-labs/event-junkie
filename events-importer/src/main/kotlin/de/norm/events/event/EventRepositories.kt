@@ -35,7 +35,7 @@ interface EventRepository : CoroutineCrudRepository<EventEntity, Long> {
     @Query(
         """
         UPDATE $EVENTS_SCHEMA.event e
-        SET event_type = 'COMEDY'
+        SET event_type = 'COMEDY', extra_event_types = array_remove(e.extra_event_types, 'COMEDY')
         WHERE e.type_is_fallback
           AND e.event_type <> 'COMEDY'
           AND COALESCE(e.end_date, e.event_date) >= :today

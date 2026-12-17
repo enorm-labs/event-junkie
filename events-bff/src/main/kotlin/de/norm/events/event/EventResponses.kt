@@ -40,6 +40,8 @@ data class EventCoreResponse(
     val subtitle: String?,
     @Schema(description = EVENT_TYPE_DESCRIPTION, example = "CONCERT")
     val eventType: EventType,
+    @Schema(description = EXTRA_EVENT_TYPES_DESCRIPTION, example = "[\"COMEDY\"]")
+    val extraEventTypes: List<EventType> = emptyList(),
     @Schema(description = STATUS_DESCRIPTION, example = "SCHEDULED")
     val status: EventStatus,
     @Schema(description = RELOCATED_TO_DESCRIPTION, example = "Hole44")
@@ -116,6 +118,7 @@ data class EventCoreResponse(
                 title = entity.title,
                 subtitle = entity.subtitle,
                 eventType = EventType.parseOrDefault(entity.eventType),
+                extraEventTypes = entity.extraEventTypes.map(EventType::parseOrDefault),
                 status = EventStatus.parseOrDefault(entity.status),
                 relocatedTo = entity.relocatedTo,
                 relocatedOn = entity.relocatedOn,
@@ -518,6 +521,8 @@ private const val SLUG_DESCRIPTION = "URL-friendly identifier (format: {date}-{v
 private const val TITLE_DESCRIPTION = "Main headline or name of the event"
 private const val SUBTITLE_DESCRIPTION = "Secondary line, often a tour name or support acts"
 private const val EVENT_TYPE_DESCRIPTION = "Kind of event"
+private const val EXTRA_EVENT_TYPES_DESCRIPTION =
+    "The kinds the event is besides eventType, such as COMEDY on a SHOW; empty when none. The eventType filter matches either"
 private const val STATUS_DESCRIPTION = "Scheduling status of the event"
 private const val EVENT_DATE_DESCRIPTION = "Calendar date of the event"
 private const val DOORS_TIME_DESCRIPTION = "Time when doors open to the public"

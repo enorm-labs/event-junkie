@@ -73,7 +73,7 @@ export type AdminEvent = Answer<'EventResponse'>
 /**
  * `EventRequest`: the body of a POST or a PUT. Left out, `festivalId`, `featuredUntil`,
  * `relocatedTo`, `relocatedOn` and `endDate` keep the stored value; null clears it. Left out,
- * `spokenLanguages` keeps the stored languages too; an empty list clears them.
+ * `spokenLanguages` and `extraEventTypes` keep the stored values too; an empty list clears them.
  */
 export type EventRequest = Schema<'EventRequest'>
 
@@ -102,6 +102,8 @@ export interface EventEdit {
   featuredUntil?: string | null
   /** The spoken languages to set; empty clears them. Left out, the body omits them and the stored ones stay. */
   spokenLanguages?: string[]
+  /** The types the event is besides `eventType`; empty clears them. Left out, the body omits them and the stored ones stay. */
+  extraEventTypes?: EventType[]
 }
 
 /**
@@ -151,6 +153,7 @@ export function toEventRequest(event: AdminEvent, edit: EventEdit): EventRequest
     ...(edit.festivalId === undefined ? {} : { festivalId: edit.festivalId }),
     ...(edit.featuredUntil === undefined ? {} : { featuredUntil: edit.featuredUntil }),
     ...(edit.spokenLanguages === undefined ? {} : { spokenLanguages: edit.spokenLanguages }),
+    ...(edit.extraEventTypes === undefined ? {} : { extraEventTypes: edit.extraEventTypes }),
     ...relocationEdit(edit.status ?? event.status, edit),
   }
 }

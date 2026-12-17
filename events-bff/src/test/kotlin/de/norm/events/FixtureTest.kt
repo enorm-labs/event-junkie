@@ -173,6 +173,21 @@ class FixtureTest : BaseControllerTest() {
         }
 
     @Test
+    fun `the open stage is a show with comedy as its extra type, and the comedy filter finds it`(): Unit =
+        runBlocking {
+            loadFixture()
+
+            get("/events/${slug("no-genre", 7)}")
+                .jsonPath("$.eventType")
+                .isEqualTo("SHOW")
+                .jsonPath("$.extraEventTypes")
+                .isEqualTo(listOf("COMEDY"))
+            get("/events?eventType=COMEDY&size=100")
+                .jsonPath("$.content[?(@.slug == '${slug("no-genre", 7)}')]")
+                .exists()
+        }
+
+    @Test
     fun `the screening says what is spoken and what is subtitled, in the list and on the detail`(): Unit =
         runBlocking {
             loadFixture()

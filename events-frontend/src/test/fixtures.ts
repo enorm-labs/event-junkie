@@ -83,6 +83,7 @@ export function eventSummary(overrides: Partial<EventSummary> = {}): EventSummar
     slug: slugOf(title),
     title,
     eventType: 'CONCERT',
+    extraEventTypes: [],
     status: 'SCHEDULED',
     eventDate: '2026-12-31',
     imageSources: [],

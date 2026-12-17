@@ -60,6 +60,7 @@ const stored: AdminEvent = {
   relocatedTo: null,
   relocatedOn: null,
   spokenLanguages: ['en'],
+  extraEventTypes: [],
 }
 
 function suggestion(overrides: Partial<Suggestion> = {}): Suggestion {

@@ -187,8 +187,25 @@ data class EventRequest(
                 "leaving the field out keeps the current languages, and an empty list clears them. An unknown code is a 400",
         example = "[\"ru\"]"
     )
-    val spokenLanguages: List<String>? = null
+    val spokenLanguages: List<String>? = null,
+    /** The types the event is besides [eventType] (#6753). Left out, an update keeps the stored ones; an empty list clears them. */
+    @Schema(
+        description =
+            "The event types the event is besides eventType, such as COMEDY on a SHOW. On an update, leaving the field out keeps " +
+                "the current ones, and an empty list clears them. eventType itself and a repeated type are dropped",
+        example = "[\"COMEDY\"]"
+    )
+    val extraEventTypes: List<EventType>? = null
 )
+
+/**
+ * The [EventRequest.extraEventTypes] as the importer stores them: in [EventType] order, each once, and without [EventRequest.eventType],
+ * so an unchanged set pins nothing and the primary type is never also an extra. Null when the request leaves them out.
+ */
+internal fun EventRequest.extraEventTypeNames(): List<String>? {
+    val sent = extraEventTypes ?: return null
+    return EventType.entries.filter { it in sent && it != eventType }.map { it.name }
+}
 
 /**
  * The [EventRequest.spokenLanguages] in [SpokenLanguage] order, as the importer stores them, so an unchanged set pins nothing.
@@ -206,7 +223,7 @@ internal fun EventRequest.spokenLanguageCodes(): List<String>? {
 
 /**
  * This update with the stored value of each optional field [request] leaves out: the pick (#1262), the festival link (#3273)
- * and the spoken languages (#6707). An explicit null clears the first two, an empty list the languages.
+ * the spoken languages (#6707) and the extra types (#6753). An explicit null clears the first two, an empty list the others.
  */
 internal fun EventEntity.withUnsentKeptFrom(
     request: EventRequest,
@@ -215,7 +232,9 @@ internal fun EventEntity.withUnsentKeptFrom(
     copy(
         featuredUntil = if (request.featuredUntil == null) existing.featuredUntil else featuredUntil,
         festivalId = if (request.festivalId == null) existing.festivalId else festivalId,
-        spokenLanguages = if (request.spokenLanguages == null) existing.spokenLanguages else spokenLanguages
+        spokenLanguages = if (request.spokenLanguages == null) existing.spokenLanguages else spokenLanguages,
+        extraEventTypes =
+            if (request.extraEventTypes == null) existing.extraEventTypes.filter { it != eventType } else extraEventTypes
     )
 
 /**

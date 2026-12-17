@@ -9,6 +9,7 @@ import {
   fetchEvent,
   fetchEventFeatures,
   EVENT_FEATURES,
+  EVENT_TYPES,
   MOVED_STATUSES,
   setEventFeatures,
   SPOKEN_LANGUAGES,
@@ -47,6 +48,9 @@ export function useEventForm(eventId: () => number | null, onSaved: (event: Admi
   /** The spoken-language codes the checkboxes hold, and as the editor showed them. */
   const spokenLanguages = ref<string[]>([])
   const shownSpokenLanguages = ref<string[]>([])
+  /** The extra types the checkboxes hold, and as the editor showed them (#6753). */
+  const extraEventTypes = ref<EventType[]>([])
+  const shownExtraEventTypes = ref<EventType[]>([])
   const subtitle = ref('')
   const description = ref('')
   const lineup = ref<EventArtist[]>([])
@@ -147,6 +151,8 @@ export function useEventForm(eventId: () => number | null, onSaved: (event: Admi
     // A fixture or an importer older than #6707 answers without the field.
     shownSpokenLanguages.value = [...(loaded.spokenLanguages ?? [])]
     spokenLanguages.value = [...shownSpokenLanguages.value]
+    shownExtraEventTypes.value = [...(loaded.extraEventTypes ?? [])]
+    extraEventTypes.value = [...shownExtraEventTypes.value]
     subtitle.value = loaded.subtitle ?? ''
     description.value = loaded.description ?? ''
     lineup.value = [...loaded.artists]
@@ -234,6 +240,19 @@ export function useEventForm(eventId: () => number | null, onSaved: (event: Admi
     return picked.join() === shown.join() ? {} : { spokenLanguages: picked }
   }
 
+  /**
+   * The extra types in the stored order and without the primary type, sent only when the set changed: left out,
+   * the importer keeps the stored ones, and drops one that became the primary type.
+   */
+  function extraEventTypesEdit(): { extraEventTypes?: EventType[] } {
+    const extras = (set: EventType[]) =>
+      EVENT_TYPES.filter((type) => type !== eventType.value && set.includes(type))
+    const picked = extras(extraEventTypes.value)
+    return picked.join() === extras(shownExtraEventTypes.value).join()
+      ? {}
+      : { extraEventTypes: picked }
+  }
+
   /** The destination and new date, sent only when the operator changed them, so an unchanged move pins nothing. */
   function relocationEdit(current: AdminEvent): { relocatedTo?: string; relocatedOn?: string } {
     return {
@@ -273,6 +292,7 @@ export function useEventForm(eventId: () => number | null, onSaved: (event: Admi
           ...(festivalsFailed.value ? {} : { festivalId: festivalId.value }),
           ...pickEdit(),
           ...spokenLanguagesEdit(),
+          ...extraEventTypesEdit(),
         }),
       )
       // After the event PUT, so an act added in this edit is on the lineup the timetable names.
@@ -302,6 +322,7 @@ export function useEventForm(eventId: () => number | null, onSaved: (event: Admi
     moved,
     genre,
     spokenLanguages,
+    extraEventTypes,
     subtitle,
     description,
     lineup,
