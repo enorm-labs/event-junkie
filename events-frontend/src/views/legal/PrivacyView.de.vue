@@ -533,9 +533,14 @@ const { t } = useI18n()
       <p>
         <strong>Der Push-Dienst:</strong> Eine Benachrichtigung läuft über den Push-Dienst des
         Herstellers deines Browsers: Google bei Chrome und Android, Mozilla bei Firefox, Apple bei
-        Safari und Microsoft bei Edge. Den Dienst wählt dein Browser, nicht Event Junkie. Er erhält
-        die Adresse des Abonnements und den Zeitpunkt jeder Benachrichtigung, kann ihren Inhalt aber
-        nicht lesen. Alle vier sind US-Unternehmen, diese Daten erreichen also ein Drittland.
+        Safari und Microsoft bei Edge. Den Dienst wählt dein Browser, nicht Event Junkie, und der
+        Hersteller betreibt ihn für seinen eigenen Browser. Er ist daher Empfänger, nicht
+        Auftragsverarbeiter. Er erhält die Adresse des Abonnements und den Zeitpunkt jeder
+        Benachrichtigung, kann ihren Inhalt aber nicht lesen. Alle vier sind US-Unternehmen, diese
+        Daten erreichen also ein Drittland. Google LLC und Microsoft Corporation sind nach dem
+        EU-U.S. Data Privacy Framework zertifiziert. Für sie gilt der Angemessenheitsbeschluss der
+        EU-Kommission (Art. 45 DSGVO). Apple und Mozilla sind es nicht. Für die Übermittlung an sie
+        nenne ich derzeit keine Grundlage nach Art. 44 ff. DSGVO.
       </p>
       <p>
         <strong>Passkeys:</strong> Fügst du auf deiner Kontoseite einen Passkey hinzu, erzeugt dein

@@ -133,6 +133,12 @@ const PRIVACY_ELEMENTS: Element[] = [
     en: /Google for Chrome and Android, Mozilla for Firefox, Apple for Safari and\s+Microsoft for Edge/,
     de: /Google bei Chrome und Android, Mozilla bei Firefox, Apple bei\s+Safari und Microsoft bei Edge/,
   },
+  // #6775: the push services are recipients; the DPF covers Google and Microsoft only (Art. 13 (1) (f)).
+  {
+    what: 'the transfer basis of the push services',
+    en: /Google LLC and Microsoft\s+Corporation are certified under the EU-U\.S\. Data Privacy Framework/,
+    de: /Google LLC und Microsoft Corporation sind nach dem\s+EU-U\.S\. Data Privacy Framework zertifiziert/,
+  },
   // LEGAL.md §7.4b: the worker exists only after the visitor's click, which is what keeps it strictly necessary.
   {
     what: 'that the service worker is installed only when notifications are turned on',
