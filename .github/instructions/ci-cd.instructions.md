@@ -47,7 +47,7 @@ The versions are in `validate-workflows.yml`; `/verify` runs both. The rules tha
   (`gh workflow run build-backend.yml --ref <branch>`), which ignores the path filters — and only exists for workflows on the default branch, so one added in
   a PR is unusable until it merges.
 - `codeql.yml` — advanced setup, not default setup, because default setup produces no run on a fork PR and the required context sat Pending forever (#581).
-  **Never move it back.** The job names are the required contexts, except `Analyze (java-kotlin)`: it skips on a PR and is not required (#6115). A new step in `analyze` needs `if: steps.relevance.outputs.value == 'true'` or it runs
+  **Never move it back.** The job names are the required contexts, except `Analyze (java-kotlin)`: it skips on a PR and is not required (#6115). While CodeQL lacks Kotlin 2.5 it carries `continue-on-error`, so its red job leaves the run green and mails nothing (#6660). A new step in `analyze` needs `if: steps.relevance.outputs.value == 'true'` or it runs
   on a docs-only PR with nothing checked out.
 - `dependency-review.yml` — newly introduced vulnerabilities (high+) and licence issues against the Advisory Database. `dependency-submission.yml` — the
   Gradle graph to GitHub on `main` push, without the `detachedConfigurationN` copies Spring's dependency-management plugin makes (#6633).
