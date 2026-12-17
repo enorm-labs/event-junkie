@@ -6496,6 +6496,68 @@ Accept: application/json
 %}
 
 # ————————————————————————————————————————————————————————————
+# Kaiser-Wilhelm-Gedächtnis-Kirche
+# ————————————————————————————————————————————————————————————
+
+### --- Create Kaiser-Wilhelm-Gedächtnis-Kirche venue ---
+POST {{importer-host}}/api/admin/venues
+Content-Type: application/json
+
+{
+    "name": "Kaiser-Wilhelm-Gedächtnis-Kirche",
+    "address": "Breitscheidplatz",
+    "city": "Berlin",
+    "postalCode": "10789",
+    "district": "charlottenburg",
+    "latitude": 52.5048611,
+    "longitude": 13.3350833,
+    "websiteUrl": "https://www.gedaechtniskirche-berlin.de/",
+    "description": "Egon Eiermann's octagonal church of blue glass blocks beside the war-ruined tower on Breitscheidplatz, with the InSpirit jazz series on ten summer Sunday evenings, CTM Festival's experimental nights at the organ and guest pop concerts.",
+    "descriptionLanguage": "en",
+    "descriptionAlt": "Egon Eiermanns achteckige Kirche aus blauen Glasbausteinen neben der kriegszerstörten Turmruine am Breitscheidplatz, mit der Jazzreihe InSpirit an zehn Sommersonntagen, experimentellen Abenden des CTM Festivals an der Orgel und Popkonzerten zu Gast.",
+    "descriptionAltLanguage": "de",
+    "venueTypes": ["live-venue"],
+    "reviewedAt": "2026-12-17T12:00:00Z"
+}
+
+> {%
+    client.global.set("venue_id_kaiser_wilhelm_gedachtnis_kirche", response.body.id);
+    client.test("Kaiser-Wilhelm-Gedächtnis-Kirche venue created", function () {
+        client.assert(response.status === 201, "Expected 201 but got " + response.status);
+    });
+%}
+
+### --- Create Kaiser-Wilhelm-Gedächtnis-Kirche event source ---
+POST {{importer-host}}/api/admin/event-sources
+Content-Type: application/json
+
+{
+    "venueId": {{venue_id_kaiser_wilhelm_gedachtnis_kirche}},
+    "name": "Kaiser-Wilhelm-Gedächtnis-Kirche",
+    "url": "https://www.gedaechtniskirche-berlin.de/programm/veranstaltungsueberblick/online-kalender",
+    "sourceType": "GEDAECHTNISKIRCHE",
+    "enabled": true,
+    "importIntervalMinutes": 1440,
+    "maxRetries": 3
+}
+
+> {%
+    client.test("Kaiser-Wilhelm-Gedächtnis-Kirche event source created", function () {
+        client.assert(response.status === 201, "Expected 201 but got " + response.status);
+    });
+%}
+
+### --- Trigger initial Kaiser-Wilhelm-Gedächtnis-Kirche import ---
+POST {{importer-host}}/api/admin/event-sources/kaiser-wilhelm-gedachtnis-kirche/import
+Accept: application/json
+
+> {%
+    client.test("Kaiser-Wilhelm-Gedächtnis-Kirche import triggered", function () {
+        client.assert(response.status === 202, "Expected 202 but got " + response.status);
+    });
+%}
+
+# ————————————————————————————————————————————————————————————
 # Kallasch&
 # ————————————————————————————————————————————————————————————
 

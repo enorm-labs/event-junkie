@@ -72,6 +72,7 @@ import de.norm.events.scraper.friedrichstadtpalast.FRIEDRICHSTADTPALAST_LIMITATI
 import de.norm.events.scraper.gaertenderwelt.GAERTEN_DER_WELT_LIMITATIONS
 import de.norm.events.scraper.galilaeakirche.GALILAEAKIRCHE_LIMITATIONS
 import de.norm.events.scraper.gartn.GARTN_LIMITATIONS
+import de.norm.events.scraper.gedaechtniskirche.GEDAECHTNISKIRCHE_LIMITATIONS
 import de.norm.events.scraper.giri.GIRI_LIMITATIONS
 import de.norm.events.scraper.goldengate.GOLDEN_GATE_LIMITATIONS
 import de.norm.events.scraper.gretchen.GRETCHEN_LIMITATIONS
@@ -296,6 +297,7 @@ object AcceptedLimitations {
             GAERTEN_DER_WELT_LIMITATIONS,
             GALILAEAKIRCHE_LIMITATIONS,
             GARTN_LIMITATIONS,
+            GEDAECHTNISKIRCHE_LIMITATIONS,
             GIRI_LIMITATIONS,
             GOLDEN_GATE_LIMITATIONS,
             GRETCHEN_LIMITATIONS,
