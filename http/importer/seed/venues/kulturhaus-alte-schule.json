@@ -1,0 +1,28 @@
+{
+    "venue": {
+        "name": "Kulturhaus Alte Schule",
+        "address": "Rudolf-Breitscheid-Straße 27",
+        "city": "Woltersdorf",
+        "postalCode": "15569",
+        "district": "woltersdorf",
+        "latitude": 52.4500079,
+        "longitude": 13.7552335,
+        "websiteUrl": "https://www.alte-schule-woltersdorf.de/",
+        "description": "Woltersdorf's old school beside the village church, run by a local society as a cultural centre, with the local history museum upstairs. Its ground-floor hall with a piano holds concerts, readings and talks.",
+        "descriptionLanguage": "en",
+        "descriptionAlt": "Die alte Schule im Ortskern von Woltersdorf neben der Kirche, von einem Verein als Kulturhaus betrieben, mit dem Heimatmuseum im ersten Stock. Im Saal im Erdgeschoss mit Klavier finden Konzerte, Lesungen und Vorträge statt.",
+        "descriptionAltLanguage": "de",
+        "venueTypes": ["cultural-centre"],
+        "reviewedAt": "2026-12-17T22:00:00Z"
+    },
+    "sources": [
+        {
+            "name": "Kulturhaus Alte Schule",
+            "url": "https://www.alte-schule-woltersdorf.de/events/category/veranstaltungen/",
+            "sourceType": "KULTURHAUS_ALTE_SCHULE",
+            "enabled": true,
+            "importIntervalMinutes": 1440,
+            "maxRetries": 3
+        }
+    ]
+}

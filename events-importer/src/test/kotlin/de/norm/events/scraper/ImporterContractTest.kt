@@ -203,6 +203,7 @@ private val LISTS_WHOLE_PROGRAMME: Set<EventSource> =
         EventSource.KREUZWERK,
         EventSource.KUEHLSPOT,
         EventSource.KULTURGIESSEREI,
+        EventSource.KULTURHAUS_ALTE_SCHULE,
         EventSource.KULTURHAUS_BABELSBERG,
         EventSource.LABSAAL,
         EventSource.LIDO,

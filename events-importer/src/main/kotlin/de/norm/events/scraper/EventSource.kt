@@ -312,6 +312,9 @@ enum class EventSource {
     /** Kulturgießerei Schöneiche – a former GDR art-trade building, run by a local arts association since 1990, for concerts, Kabarett and theatre. */
     KULTURGIESSEREI,
 
+    /** Kulturhaus Alte Schule – a society-run cultural centre in Woltersdorf's old school, with concerts, readings and talks. */
+    KULTURHAUS_ALTE_SCHULE,
+
     /** Kulturhaus Babelsberg – the old Nowawes town hall in Potsdam, with a jazz series, a reading salon, improv and puppet theatre. */
     KULTURHAUS_BABELSBERG,
 

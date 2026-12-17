@@ -301,7 +301,8 @@ private val TOWNS =
         "neuenhagen bei berlin",
         "oranienburg",
         "schöneiche",
-        "schöneiche bei berlin"
+        "schöneiche bei berlin",
+        "woltersdorf"
     )
 
 /**

@@ -22,8 +22,8 @@ repairing live in the [issue tracker](https://github.com/enorm-labs/event-junkie
 
 | Status                              | Meaning                                                                              | Count |
 | ----------------------------------- | ------------------------------------------------------------------------------------ | ----: |
-| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   226 |
-| 🔨 [Ready](#-ready-to-implement)    | Website analyzed, listings are scrapable — these are the next importers to build     |     3 |
+| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   227 |
+| 🔨 [Ready](#-ready-to-implement)    | Website analyzed, listings are scrapable — these are the next importers to build     |     2 |
 | ⛔ [Blocked](#-blocked--deferred)   | Website analyzed, but no usable listings (no programme page, JS-only, or too sparse) |   148 |
 | 📣 [Promoters](#-promoters)         | Cross-venue listings; enrich the venues' own events, never add events (ADR-043)      |    13 |
 | ❓ [Unanalyzed](#-not-analyzed-yet) | URL recorded, but the website still needs a first look                               |     5 |
@@ -140,6 +140,7 @@ schema change.
 | Kreuzwerk                        | https://kreuzwerk.club/events                                            | Techno Club  | Ritter Butzke parsers; title, blurb on event page                               |
 | Kühlspot Social Club             | https://kuehlspot.com/                                                   | Other        | Elementor one-pager; line-up as Name – instrument                               |
 | Kulturgießerei                   | https://kulturgiesserei.de/veranstaltungen                               | Other        | Schöneiche; PHP list + event page; Treffen, Aktion out                          |
+| Kulturhaus Alte Schule           | https://www.alte-schule-woltersdorf.de/events/category/veranstaltungen/  | Other        | Woltersdorf; Event Organiser category iCal feed                                 |
 | Kulturhaus Babelsberg            | https://kulturhausbabelsberg.de/de/veranstaltungen/                      | Other        | Potsdam; Contao list, 2 pages + event page                                      |
 | Kulturhaus Insel Berlin          | https://www.inselberlin.de/                                              | Concert Hall | Gatsby static-query JSON, then each night's page-data for its blurb             |
 | Kulturhaus Peter Edel            | https://www.peteredel.de/events/                                         | Concert Hall | Umbraco grid; month heading carries the year                                    |
@@ -267,7 +268,7 @@ schema change.
 | Zosch                            | https://www.zosch-berlin.de/                                             | Bar          | Laravel start page; year from the body id                                       |
 | Zur Klappe                       | https://zurklappe.org/events                                             | Techno Club  | Next.js flight payload; no genre or prices                                      |
 
-226 importer classes cover 226 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
+227 importer classes cover 227 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
 `EventSource` entries, the sources against the rows above. The two numbers are equal by chance. Kantine am Berghain is the
 only source without a class of its own. It shares the Berghain importer, and its rows have their own `sourceId` prefix,
 `kantine_am_berghain:`. Ballhaus Berlin is the opposite case. Its class exists, but it has no source, because its
@@ -303,7 +304,7 @@ test fixtures supply most of the "one field" rows, because a listing page usuall
   that one description holds both languages, with a marker between them.
 - **Evidence** is the page that shows the second language. A _captured page_ is a fixture that the scraper tests read.
 
-73 sources have a second language, 150 have none, and 3 are unknown. Eighteen translate the event text on a second page.
+73 sources have a second language, 151 have none, and 3 are unknown. Eighteen translate the event text on a second page.
 Twelve put both languages in one field.
 
 The importer cuts the description of every source at its marker (`withBilingualDescriptionSplit`). It does this before
@@ -431,6 +432,7 @@ the upsert stores none.
 | Kreuzwerk                        | No              | —                                                    | —                  |                                                                                                                                    |
 | Kühlspot Social Club             | No              | —                                                    | —                  |                                                                                                                                    |
 | Kulturgießerei                   | No              | —                                                    | —                  |                                                                                                                                    |
+| Kulturhaus Alte Schule           | No              | —                                                    | —                  |                                                                                                                                    |
 | Kulturhaus Babelsberg            | No              | —                                                    | —                  |                                                                                                                                    |
 | Kulturhaus Insel Berlin          | Yes             | One field: `[English below]`                         | One field          | [captured page](../events-importer/src/test/resources/scraper/insel/insel-events.json)                                             |
 | Kulturhaus Peter Edel            | No              | —                                                    | —                  |                                                                                                                                    |
@@ -576,11 +578,10 @@ Colosseum and Gärten der Welt. They reached this document only through Loft, Pu
 the other direction, DNA. CLUB's 23 RA events appear nowhere in the venue's own calendar. Weight a promoter mention at
 least as heavily as an RA count when the next batch is prioritised.
 
-| Name                   | URL                                                                     | Type  | Priority | Comment                                                    |
-| ---------------------- | ----------------------------------------------------------------------- | ----- | -------- | ---------------------------------------------------------- |
-| KuBiZ                  | https://www.kubiz-wallenberg.de/                                        | Other | Low      | WordPress posts; date in the title; jazz about monthly     |
-| Villa Kuriosum         | https://www.villakuriosum.net/veranstaltungen/                          | Other | Low      | TEC REST API; 37 events in 2026, mostly workshops          |
-| Kulturhaus Alte Schule | https://www.alte-schule-woltersdorf.de/events/category/veranstaltungen/ | Other | Low      | Woltersdorf; WordPress events; courses out; 3 stage events |
+| Name           | URL                                            | Type  | Priority | Comment                                                |
+| -------------- | ---------------------------------------------- | ----- | -------- | ------------------------------------------------------ |
+| KuBiZ          | https://www.kubiz-wallenberg.de/               | Other | Low      | WordPress posts; date in the title; jazz about monthly |
+| Villa Kuriosum | https://www.villakuriosum.net/veranstaltungen/ | Other | Low      | TEC REST API; 37 events in 2026, mostly workshops      |
 
 **The [Clubcommission member list](https://www.clubcommission.de/members/) was read on 2026-10-03.** Its 187 members gave
 seven rows here, which are all imported now, and 26 rows in [Blocked](#-blocked--deferred). The rest are party collectives,
