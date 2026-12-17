@@ -67,6 +67,28 @@ class KulturgiessereiEventPageScraperTest {
     }
 
     @Test
+    fun `the list under a line-up heading in the text bills the bands of a one-night festival (event 19079)`() {
+        val page =
+            """
+            <section id="vt"><div class="colstr_con">Einlass: 17:30 Uhr<br>Start: 18:00 Uhr</div></section>
+            <div id="bt"><div class="readableTxt">
+              <p>Der "Einklang zum Ausklang" ist ein One-Night-Festival mit lokalen Bands.</p>
+              <h2>Line Up 2027:</h2>
+              <p>&nbsp;</p>
+              <ul>
+                <li><h1><strong>Die B&Auml;ND</strong></h1></li>
+                <li><h1><strong>Pelican REX</strong></h1></li>
+                <li><h1><strong>Banjo Inferno</strong></h1></li>
+              </ul>
+            </div></div>
+            """.trimIndent()
+
+        val event = scraper.enrich(event("Einklang zum Ausklang – Neujahrskonzert 2027", EventType.CONCERT), Jsoup.parse(page)).shouldNotBeNull()
+
+        event.artists.map { it.name } shouldBe listOf("Die BÄND", "Pelican REX", "Banjo Inferno")
+    }
+
+    @Test
     fun `a page without the event head is no event`() {
         scraper.enrich(event("x", EventType.CONCERT), Jsoup.parse("<main></main>")).shouldBeNull()
     }

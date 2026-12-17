@@ -1,5 +1,6 @@
 package de.norm.events.scraper.kulturhausbabelsberg
 
+import de.norm.events.common.stripMarkup
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.blankToNull
 import de.norm.events.scraper.descriptionText
@@ -9,8 +10,8 @@ import java.time.LocalTime
 
 /**
  * Reads an event's own page for the full text, the full-size image, the online shop (yesticket), the doors time and the
- * box-office price. The last two are lines in the text (`Einlasszeit 19:00 Uhr`, `Abendkasse: 12,00 Euro`). The text's
- * reservation lines, with the house's phone and e-mail, are left out.
+ * box-office price. The last two are lines in the text (`Einlasszeit 19:00 Uhr`, `Abendkasse: 12,00 Euro`). The text keeps
+ * its bold and italic, and its reservation lines, with the house's phone and e-mail, are left out.
  *
  * Null when the page holds no event.
  */
@@ -20,7 +21,8 @@ class KulturhausBabelsbergEventPageScraper {
         document: Document
     ): ScrapedEvent? {
         val reader = document.selectFirst(READER) ?: return null
-        val text = reader.selectFirst(TEXT)?.descriptionText()
+        val text = reader.selectFirst(TEXT)?.descriptionText(keepMarkup = true)
+        val plain = text?.let(::stripMarkup).orEmpty()
         val start = event.startTime
         return event.copy(
             description = text?.let(::withoutContactLines).blankToNull() ?: event.description,
@@ -28,10 +30,10 @@ class KulturhausBabelsbergEventPageScraper {
             ticketUrl = reader.selectFirst(SHOP)?.absUrl("href")?.takeIf { it.startsWith("http") } ?: event.ticketUrl,
             doorsTime =
                 DOORS
-                    .find(text.orEmpty())
+                    .find(plain)
                     ?.let { LocalTime.of(it.groupValues[1].toInt(), it.groupValues[2].toInt()) }
                     ?.takeIf { start != null && it < start },
-            priceBoxOffice = BOX_OFFICE.find(text.orEmpty())?.let { euroAmounts(it.value).firstOrNull() } ?: event.priceBoxOffice
+            priceBoxOffice = BOX_OFFICE.find(plain)?.let { euroAmounts(it.value).firstOrNull() } ?: event.priceBoxOffice
         )
     }
 

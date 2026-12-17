@@ -61,9 +61,20 @@ class StadthalleFalkenseeOverviewPageScraperTest {
     fun `the act is billed only where the organiser links the act's own site`() {
         events.single { it.title == "Heinz Rudolf Kunze" }.artists shouldBe listOf(ScrapedArtist("Heinz Rudolf Kunze", ArtistRole.HEADLINER))
         events.single { it.title == "Paul Potts" }.artists shouldBe listOf(ScrapedArtist("Paul Potts", ArtistRole.HEADLINER))
-        events.single { it.title == "Udo Jürgens" }.artists shouldBe emptyList()
-        events.single { it.title == "Frank Sinatra" }.artists shouldBe emptyList()
-        events.single { it.title == "Elvis - Die Story" }.artists shouldBe emptyList()
+        events.single { it.title == "Bridgerton" }.artists shouldBe emptyList()
+        events.single { it.title == "Loriot" }.artists shouldBe emptyList()
+    }
+
+    @Test
+    fun `a tribute bills the act its text names where the organiser links that act's site (events 19035, 19036)`() {
+        events.single { it.title == "Udo Jürgens" }.artists shouldBe listOf(ScrapedArtist("Alex Parker", ArtistRole.HEADLINER))
+        events.single { it.title == "Frank Sinatra" }.artists shouldBe listOf(ScrapedArtist("Roger Pabst", ArtistRole.HEADLINER))
+        events.single { it.title == "Elvis - Die Story" }.artists.map { it.name } shouldBe listOf("Oliver Steinhoff")
+    }
+
+    @Test
+    fun `a card with no text takes the act from its ticket link where the organiser links that act's site (event 19031)`() {
+        events.single { it.title == "Overbeck Reloaded" }.artists shouldBe listOf(ScrapedArtist("Roland Jankowsky", ArtistRole.HEADLINER))
     }
 
     @Test
