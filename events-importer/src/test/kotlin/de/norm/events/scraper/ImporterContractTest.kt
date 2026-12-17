@@ -432,6 +432,7 @@ private val READS_EVERY_PAGE_UNCONDITIONALLY: Set<EventSource> =
         EventSource.JUNCTION_BAR,
         EventSource.KARAKAS,
         EventSource.MATRIX,
+        EventSource.MEIN_FREUND_HARVEY,
         EventSource.MIGAS,
         EventSource.PARKAUE,
         EventSource.PASTICHE,

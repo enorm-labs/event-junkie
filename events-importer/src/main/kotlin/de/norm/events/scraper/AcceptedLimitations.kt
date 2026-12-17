@@ -119,6 +119,7 @@ import de.norm.events.scraper.matrix.MATRIX_LIMITATIONS
 import de.norm.events.scraper.maxxim.MAXXIM_LIMITATIONS
 import de.norm.events.scraper.mbia.M_BIA_LIMITATIONS
 import de.norm.events.scraper.mehringhof.MEHRINGHOF_LIMITATIONS
+import de.norm.events.scraper.meinfreundharvey.MEIN_FREUND_HARVEY_LIMITATIONS
 import de.norm.events.scraper.metropol.METROPOL_LIMITATIONS
 import de.norm.events.scraper.migas.MIGAS_LIMITATIONS
 import de.norm.events.scraper.mikropol.MIKROPOL_LIMITATIONS
@@ -339,6 +340,7 @@ object AcceptedLimitations {
             MAXXIM_LIMITATIONS,
             M_BIA_LIMITATIONS,
             MEHRINGHOF_LIMITATIONS,
+            MEIN_FREUND_HARVEY_LIMITATIONS,
             METROPOL_LIMITATIONS,
             MIGAS_LIMITATIONS,
             MIKROPOL_LIMITATIONS,

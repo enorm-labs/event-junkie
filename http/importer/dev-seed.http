@@ -8883,7 +8883,7 @@ Accept: application/json
 %}
 
 # ————————————————————————————————————————————————————————————
-# Mein Freund Harvey — not imported
+# Mein Freund Harvey
 # ————————————————————————————————————————————————————————————
 
 ### --- Create Mein Freund Harvey venue ---
@@ -8905,13 +8905,43 @@ Content-Type: application/json
     "descriptionAlt": "Eine Cocktailbar im Stil der 1930er-Jahre an der Kulmer Straße, deren Bühne der Stand-up-Comedy gehört: dienstags und freitags offene Mikrofone, samstags längere Auftritte erfahrener Comedians, meist auf Englisch.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["bar"],
-    "programmeUrl": "https://www.berlin.de/en/tickets/search/venues/mein-freund-harvey-36688615-0905-494d-9c11-7de870337263/",
     "reviewedAt": "2026-10-07T12:38:29Z"
 }
 
 > {%
+    client.global.set("venue_id_mein_freund_harvey", response.body.id);
     client.test("Mein Freund Harvey venue created", function () {
         client.assert(response.status === 201, "Expected 201 but got " + response.status);
+    });
+%}
+
+### --- Create Mein Freund Harvey event source ---
+POST {{importer-host}}/api/admin/event-sources
+Content-Type: application/json
+
+{
+    "venueId": {{venue_id_mein_freund_harvey}},
+    "name": "Mein Freund Harvey",
+    "url": "https://www.meinfreundharvey.com/programm/",
+    "sourceType": "MEIN_FREUND_HARVEY",
+    "enabled": true,
+    "importIntervalMinutes": 1440,
+    "maxRetries": 3
+}
+
+> {%
+    client.test("Mein Freund Harvey event source created", function () {
+        client.assert(response.status === 201, "Expected 201 but got " + response.status);
+    });
+%}
+
+### --- Trigger initial Mein Freund Harvey import ---
+POST {{importer-host}}/api/admin/event-sources/mein-freund-harvey/import
+Accept: application/json
+
+> {%
+    client.test("Mein Freund Harvey import triggered", function () {
+        client.assert(response.status === 202, "Expected 202 but got " + response.status);
     });
 %}
 
