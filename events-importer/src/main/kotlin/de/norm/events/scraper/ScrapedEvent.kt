@@ -24,7 +24,6 @@ data class ScrapedEvent(
     val title: String,
     /** Secondary line, often a tour name or support acts. */
     val subtitle: String? = null,
-    /** Longer description or artist biography. */
     val description: String? = null,
     /**
      * The venue's own text in the other language, where it wrote both. Stored as the `PUBLISHER`
@@ -93,9 +92,6 @@ data class ScrapedEvent(
      * (#5088). Never stored: a venue whose listing bills the lineup drops these names from it in its merge.
      */
     val nonActCredits: Set<String> = emptySet(),
-    /**
-     * Raw promoter names, resolved and auto-created by the service layer.
-     */
     val promoters: List<String> = emptyList(),
     /**
      * The website a venue links each promoter credit to, keyed by the raw name in [promoters]. Fills

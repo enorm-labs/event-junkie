@@ -281,7 +281,6 @@ class EventUpsertService(
      * former are saved.
      *
      * @param movedSourceIds the `sourceId`s [EventSlugResolution.resolveBySlug] matched by slug rather than by identity.
-     * @return a pair of (changed/new entities, unchanged entities).
      */
     private fun partitionByChanged(
         entities: List<EventEntity>,

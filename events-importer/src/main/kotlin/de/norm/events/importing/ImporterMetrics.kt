@@ -31,16 +31,8 @@ class ImporterMetrics(
     /** Micrometer de-duplicates timers by name and tags anyway; the cache makes "one timer per source" legible. */
     private val runTimers = ConcurrentHashMap<String, Timer>()
 
-    /**
-     * Epoch-second of each source's last successful run, backing the `last_success` gauge. A map,
-     * because sources are created through the admin API at runtime.
-     */
     private val lastSuccessEpochSeconds = ConcurrentHashMap<String, AtomicLong>()
 
-    /**
-     * Whether each source has ever succeeded, backing the `has_succeeded` gauge. Separate from
-     * [lastSuccessEpochSeconds] because the point is an entry for sources the other map lacks.
-     */
     private val hasSucceeded = ConcurrentHashMap<String, AtomicLong>()
 
     private val futureEvents = ConcurrentHashMap<String, AtomicLong>()
@@ -51,12 +43,8 @@ class ImporterMetrics(
 
     private val daysSinceFutureEvent = ConcurrentHashMap<String, AtomicLong>()
 
-    /**
-     * Per-source, per-field coverage ratios; a `Double` holder because this is the one fraction here.
-     */
     private val fieldCoverage = ConcurrentHashMap<Pair<String, String>, java.util.concurrent.atomic.AtomicReference<Double>>()
 
-    /** Backs [SOURCE_RUNNING]; see the class KDoc for why it is not a supplier that queries. */
     private val sourcesRunning = AtomicLong(0)
 
     private val eventsTotal = AtomicLong(0)
@@ -66,7 +54,6 @@ class ImporterMetrics(
     /** Backs [ARTIST_LOOKUP_TICK_LAST_SUCCESS]: epoch seconds of the last lookup tick that finished; 0 before the first (#2059). */
     private val artistLookupTickLastSuccess = AtomicLong(0)
 
-    /** Sources currently `FAILED`, per reason, backing the `sources.failed` gauge (#708); keyed by reason. */
     private val failedSources = ConcurrentHashMap<String, AtomicLong>()
 
     init {
@@ -418,7 +405,6 @@ class ImporterMetrics(
         SKIPPED("skipped", advancesLastSuccess = false)
     }
 
-    /** What an upsert did to a row. */
     enum class WriteOperation(
         val tag: String
     ) {
@@ -482,7 +468,6 @@ class ImporterMetrics(
         const val SOURCE_DAYS_SINCE_FUTURE_EVENT = "importer.source.days_since_future_event"
         private const val TAG_KNOWN_QUIET = "known_quiet"
 
-        /** `importer.source.last_success{source,known_blocked}` (#2201). See [KNOWN_BLOCKED_SOURCES]. */
         private const val TAG_KNOWN_BLOCKED = "known_blocked"
         private const val SOURCE_RUNNING = "importer.source.running"
 
