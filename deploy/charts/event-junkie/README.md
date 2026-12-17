@@ -128,7 +128,7 @@ The behaviour, which is the same under `bootRun` and in a cluster:
 | `/api/v3/api-docs`         | `200`                                 |
 | `/v3/api-docs`             | `404`                                 |
 
-So the generated OpenAPI moves with the base path, while `events-frontend`'s `schema.ts` is
+So the generated OpenAPI moves with the base path, while `events-frontend`'s `schema.d.ts` is
 generated locally from the un-prefixed application. That is fine — the paths in the generated client
 are relative and the client prepends `/api` — but it does mean the two are produced from different
 URLs, which is worth knowing before someone "fixes" one of them.

@@ -192,6 +192,8 @@ scripts/dev-env.sh import <slug>    # import one source, polling until it settle
 | [`events-admin`](./events-admin)       | The operator's admin app: Vue 3, run only on the operator's computer against the importer's admin API, never deployed ([ADR-045](./docs/adr/ADR-045_ADMIN_FRONTEND_IS_A_LOCAL_APP.md)) |
 | PostgreSQL                             | The database. Flyway migrations are owned by the importer                                                                                                                              |
 
+`detekt-rules` is not in the table. It holds the build's own detekt rules and ships nothing.
+
 **In a picture:** [docs/ops/PLATFORM_SETUP.md §1](./docs/ops/PLATFORM_SETUP.md#1-what-runs-where) — the trust boundaries, the request path, the deploy path and
 the objects the chart creates. [docs/architecture/](./docs/architecture) holds the generated inventory that fails CI when those diagrams stop matching what is
 deployed.

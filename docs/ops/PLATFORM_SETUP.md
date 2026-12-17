@@ -58,7 +58,7 @@ flowchart TB
             pg[("PostgreSQL 18")]
         end
         pn(["Private network<br/>10.0.0.0/16"])
-        os[("Object Storage · S3 · 1 TB<br/>tfstate · o2 · backups")]
+        os[("Object Storage · S3 · 1 TB<br/>tfstate · o2 · backups<br/>images · images-own")]
     end
 
     subgraph ext["External, outbound only"]
@@ -68,6 +68,7 @@ flowchart TB
         sm["Hetzner SMTP<br/>alerts@"]
         tem["Scaleway TEM<br/>sign-in mail · mail count"]
         wp["Browser push services<br/>Google · Mozilla · Apple · Microsoft"]
+        scw[("Scaleway Object Storage · fr-par<br/>encrypted off-site copy")]
     end
 
     subgraph src["Data sources, outbound only"]
@@ -77,6 +78,8 @@ flowchart TB
         wm["Wikidata · Wikimedia Commons<br/>Wikipedia"]
         ant["Anthropic API"]
         meta["Meta Graph API<br/>Instagram"]
+        vbb["VBB GTFS feed"]
+        dwd["DWD open data<br/>weather"]
     end
 
     vis -->|"80 / 443"| f1
@@ -87,8 +90,9 @@ flowchart TB
     k3s --- pn
     pn --- f2
     f2 --> pg
-    k3s -->|"logs, metrics"| os
+    k3s -->|"logs, metrics, images"| os
     pg -->|"wal-g WAL + base"| os
+    pg -->|"rclone, nightly, production"| scw
     k3s -->|"pull"| ghcr
     k3s -->|"ACME"| le
     k3s -->|"conditional heartbeat"| hc
@@ -102,10 +106,13 @@ flowchart TB
     k3s -->|"importer, 443"| wm
     k3s -->|"importer, 443, production"| ant
     k3s -->|"importer, 443, production"| meta
+    k3s -->|"importer, 443, quarterly"| vbb
+    k3s -->|"BFF, 443"| dwd
 ```
 
 **The data sources are the calls the application makes.** The BFF asks MusicBrainz only for the artist search of a watch. The importer calls Anthropic
-for translation, classification and flyers, and Meta for Instagram drafts. Both of those are on in production only. [LEGAL.md §7](../LEGAL.md) states what
+for translation, classification and flyers, and Meta for Instagram drafts. Both of those are on in production only. The importer
+reads the VBB stops once a quarter (#2724). The BFF reads the weather forecast from DWD (ADR-057). [LEGAL.md §7](../LEGAL.md) states what
 each call sends.
 
 **Staging is the same picture with both nodes collapsed into one.** It has no public `A` record and no public 80/443 at all — see §6.
@@ -113,7 +120,8 @@ each call sends.
 **Note which arrows do not exist.** Nothing reaches the PostgreSQL node from the internet, in either direction, at any port. Nothing reaches `6443` or `22`
 without the tunnel. And no arrow points _into_ the cluster from GitHub — that is §1.3.
 
-**There is no NAT gateway, deliberately.** The PostgreSQL node reaches the internet over **IPv6** for package updates and nothing else. If IPv6-only egress ever
+**There is no NAT gateway, deliberately.** The PostgreSQL node reaches the internet over **IPv6** for package updates and, on production, for the nightly encrypted copy to Scaleway
+([ADR-062](../adr/ADR-062_AN_ENCRYPTED_COPY_OF_THE_BACKUPS_LIVES_AT_SCALEWAY.md)). If IPv6-only egress ever
 turns out to be insufficient, the fallback is one
 [`hcloud_network_route`](https://registry.terraform.io/providers/hetznercloud/hcloud/latest/docs/resources/network_route) with `destination = "0.0.0.0/0"`,
 pointing at the k3s node. It needs a `MASQUERADE` rule there. Nothing is configured on the database node at all, and no separate NAT server is needed. Hetzner's
