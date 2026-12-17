@@ -17,7 +17,7 @@ import java.time.LocalTime
  * The event page contributes a blurb, in two shapes: filled, with the Webflow rich-text editor's
  * zero-width-joiner spacer paragraphs between the real ones, and empty, which is what a bar night or
  * a closed day renders. Some blurbs carry a doors line, read with its free-entry clause, and some a
- * free-entry line of its own.
+ * free-entry line of its own. A workshop links its Eventbrite shop.
  */
 class CrackBellmerDetailPageScraperTest {
     private val scraper = CrackBellmerDetailPageScraper()
@@ -156,4 +156,34 @@ class CrackBellmerDetailPageScraperTest {
                 "</div></div></body></html>",
             pageUrl
         )
+
+    @Test
+    fun `reads an Eventbrite link in the blurb as the ticket URL`() {
+        scraper.scrapeTicketUrl(fixtureDocument("crackbellmer/crackbellmer-detail-eventbrite.html")) shouldBe
+            "https://www.eventbrite.com/e/collage-session-with-deniz-ekim-tilif-a-workshop-for-all-levels-tickets-2006147950524"
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = [
+            "crackbellmer-detail-blurb.html",
+            "crackbellmer-detail-doors.html",
+            "crackbellmer-detail-free-entry.html",
+            "crackbellmer-detail-no-blurb.html"
+        ]
+    )
+    fun `reads no ticket URL from a page that links no shop`(fixture: String) {
+        scraper.scrapeTicketUrl(fixtureDocument("crackbellmer/$fixture")).shouldBeNull()
+    }
+
+    @Test
+    fun `reads no ticket URL from a blurb link to anywhere else`() {
+        val document =
+            Jsoup.parse(
+                """<div class="event-content-wrapper"><div class="w-richtext"><p><a href="https://www.instagram.com/someone">IG</a></p></div></div>""",
+                pageUrl
+            )
+
+        scraper.scrapeTicketUrl(document).shouldBeNull()
+    }
 }
