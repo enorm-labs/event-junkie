@@ -77,11 +77,11 @@ val MONSTER_RONSONS_LIMITATIONS =
         AcceptedLimitation(
             LimitedAspect.PRICE,
             "the price lives in prose and is often a time-banded tariff, which the model has no field for",
-            verified = "2026-08-25"
+            verified = "2026-12-17"
         ),
         AcceptedLimitation(LimitedAspect.GENRE, "the venue publishes no genre; every night takes the house's Karaoke", verified = "2026-10-02"),
         AcceptedLimitation(LimitedAspect.ARTISTS, "the venue bills no lineup beyond the host named in the title", verified = "2026-10-02"),
-        AcceptedLimitation(LimitedAspect.TICKET_URL, "entry is paid at the door; a night rarely links a ticket shop", verified = "2026-10-13"),
+        AcceptedLimitation(LimitedAspect.TICKET_URL, "entry is paid at the door; a night rarely links a ticket shop", verified = "2026-11-16"),
         AcceptedLimitation(LimitedAspect.IMAGE, "the BOXHOPPING poster is a GIF whose black first frame is rejected as blank (#2669)", verified = "2026-10-13"),
         AcceptedLimitation(LimitedAspect.PROMOTERS, "the venue presents every night itself", verified = "2026-10-13"),
         houseGenre = "Karaoke"

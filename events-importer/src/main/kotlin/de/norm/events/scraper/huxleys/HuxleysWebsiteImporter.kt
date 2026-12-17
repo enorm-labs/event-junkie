@@ -95,7 +95,7 @@ val HUXLEYS_LIMITATIONS =
         AcceptedLimitation(
             LimitedAspect.PRICE,
             "most shows sell through Eventim and print no price at all — one of eleven sampled pages carried one",
-            verified = "2026-10-06"
+            verified = "2026-12-09"
         ),
         AcceptedLimitation(
             LimitedAspect.GENRE,

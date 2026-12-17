@@ -144,12 +144,12 @@ val CLUB_DER_VISIONAERE_LIMITATIONS =
                     LimitedAspect.START_TIME,
                     "the listing prints one only where an act line carries a slot time; the homepage's NEXT box prints the rest, " +
                         "for the ten nights it shows",
-                    verified = "2026-09-22"
+                    verified = "2026-11-16"
                 ),
                 AcceptedLimitation(
                     LimitedAspect.EVENT_TYPE,
                     "the venue publishes no category of its own; every listing is a club night",
-                    verified = "2026-08-25"
+                    verified = "2026-12-07"
                 ),
                 AcceptedLimitation(LimitedAspect.PER_EVENT_PAGE, "the programme page is the source for every night", verified = "2026-09-30"),
                 AcceptedLimitation(LimitedAspect.PRICE, "the programme lists times and the line-up only, never an admission price", verified = "2026-09-30"),

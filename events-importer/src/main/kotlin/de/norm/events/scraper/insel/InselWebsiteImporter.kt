@@ -162,7 +162,7 @@ val INSEL_LIMITATIONS =
         AcceptedLimitation(
             LimitedAspect.PRICE,
             "the venue names no prices anywhere; only an Eintritt-frei note on the free Sunday matinées",
-            verified = "2026-08-25"
+            verified = "2026-12-13"
         ),
         AcceptedLimitation(LimitedAspect.GENRE, "the venue publishes no genre, except a `/ <style> / <city>` title tail", verified = "2026-10-12"),
         AcceptedLimitation(
@@ -174,6 +174,6 @@ val INSEL_LIMITATIONS =
         AcceptedLimitation(
             LimitedAspect.ARTISTS,
             "a support act billed without a colon reads as prose, so only a colon or a line-leading support marker is followed",
-            verified = "2026-08-25"
+            verified = "2026-12-12"
         )
     )

@@ -134,7 +134,7 @@ val MATRIX_LIMITATIONS =
         AcceptedLimitation(
             LimitedAspect.PRICE,
             "the club publishes no door price; a night page carries at most a door offer, kept as the note",
-            verified = "2026-10-13"
+            verified = "2026-12-09"
         ),
         AcceptedLimitation(LimitedAspect.PROMOTERS, "the venue presents every night itself", verified = "2026-10-13")
     )

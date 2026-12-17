@@ -40,8 +40,8 @@ val OHM_LIMITATIONS =
             verified = "2026-11-15"
         ),
         AcceptedLimitation(LimitedAspect.PER_EVENT_PAGE, "the venue's whole programme is one page", verified = "2026-08-25"),
-        AcceptedLimitation(LimitedAspect.PRICE, "the programme page carries no price", verified = "2026-08-25"),
-        AcceptedLimitation(LimitedAspect.TICKET_URL, "the programme page links no ticket shop", verified = "2026-08-25"),
+        AcceptedLimitation(LimitedAspect.PRICE, "the programme page carries no price", verified = "2026-12-13"),
+        AcceptedLimitation(LimitedAspect.TICKET_URL, "the programme page links no ticket shop", verified = "2026-12-13"),
         AcceptedLimitation(LimitedAspect.EVENT_TYPE, "the venue publishes no categories; every night is a DJ programme", verified = "2026-09-30"),
         AcceptedLimitation(
             LimitedAspect.PROMOTERS,
