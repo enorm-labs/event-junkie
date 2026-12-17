@@ -63,6 +63,11 @@ copies share. A scan reports pairs, and the map panel it reported twice had a th
 regex. A `.md` view can import an export (`KOFI_URL`). Before you delete or narrow a name, `git grep` it across the whole tree, scripts and Markdown included.
 Code that only tests call is dead too: delete it with its tests once the live path's own tests cover the same cases.
 
+**To find what Kotlin can narrow, let the compiler decide, not a name search.** `git grep -lw <name>` misses a helper whose name another file also declares:
+many venues hold their own private `withProduction` or `parseLineup`, so the search counts them as a use. Instead, make every top-level `internal` in a
+module's `src/main` `private`, except a `@PublishedApi` one. Run `compileTestKotlin` on the module and put back each one that the compiler rejects, then
+compile again until it is green. What stays `private` is the list. A name search found four of thirteen in #6755.
+
 A shared helper moves every caller's module onto the helper's module. Run `git grep allowedDependencies` first: a module that declares `[]` fails
 `ModularityTests`, and widening it is a decision for the PR body, not a side effect (#5422).
 
