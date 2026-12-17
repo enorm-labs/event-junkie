@@ -42,8 +42,19 @@ const links = computed(() =>
 
 <template>
   <BaseDetailView v-bind="detail" image-fit="logo">
-    <template #meta>
-      <DetailLinks :lead="kindLabel" :lead-to="kindLink" :links="links" />
+    <template #subtitle>
+      <p
+        v-if="kindLabel && kindLink"
+        class="text-body text-muted-foreground"
+        data-testid="promoter-kind"
+      >
+        <RouterLink :to="kindLink" class="underline-offset-4 hover:text-foreground hover:underline">
+          {{ kindLabel }}
+        </RouterLink>
+      </p>
     </template>
+
+    <!-- 24 px under the description, not 32: the links belong to it. The venue page's shape. -->
+    <DetailLinks :links="links" class="-mt-2" />
   </BaseDetailView>
 </template>
