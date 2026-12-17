@@ -203,6 +203,21 @@ describe('EventCard', () => {
     expect(wrapper.text()).not.toContain('Other')
   })
 
+  it('shows each extra type after the primary, and nothing more for an OTHER extra (#6762)', () => {
+    const extras = mount(EventCard, {
+      props: { event: { ...event, eventType: 'SHOW', extraEventTypes: ['READING', 'COMEDY'] } },
+      global: { stubs },
+    })
+    expect(extras.text()).toContain('Show · Comedy · Talks & readings · Punk')
+
+    const other = mount(EventCard, {
+      props: { event: { ...event, eventType: 'SHOW', extraEventTypes: ['OTHER'] } },
+      global: { stubs },
+    })
+    expect(other.text()).toContain('Show · Punk')
+    expect(other.text()).not.toContain('Other')
+  })
+
   it('marks an event that has already happened as past', () => {
     const wrapper = mount(EventCard, {
       props: { event: { ...event, eventDate: '2026-06-14' } },

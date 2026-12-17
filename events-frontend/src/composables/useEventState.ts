@@ -2,6 +2,7 @@ import { computed } from 'vue'
 
 import type { EventSummary } from '@/api/types'
 import { useFormat } from '@/composables/useFormat'
+import { shownEventTypes } from '@/lib/eventTypes'
 import { isOnNow, isPastEvent, isRunningEvent } from '@/lib/format'
 import { isLiveNow } from '@/lib/longRuns'
 import { useI18n } from 'vue-i18n'
@@ -42,9 +43,11 @@ export function useEventState(event: () => EventSummary) {
   // cancelled or a moved one does not.
   const isLive = computed(() => !status.value && isLiveNow(event()))
 
-  // `OTHER` is the importers' catch-all and tells a reader nothing, so it earns no pill.
-  const eventType = computed(() =>
-    event().eventType && event().eventType !== 'OTHER' ? formatEventType(event().eventType) : null,
+  // The primary type, then the extras (#6762).
+  const eventTypes = computed(() =>
+    shownEventTypes(event().eventType, event().extraEventTypes).map((type) =>
+      formatEventType(type),
+    ),
   )
 
   // A fact beside the type, not a filter value: "Comedy · English" (#2523).
@@ -75,5 +78,5 @@ export function useEventState(event: () => EventSummary) {
     state.value?.label === t('events.card.onNow') ? undefined : t('events.card.onNow'),
   )
 
-  return { eventType, isLive, isPast, language, liveLabel, state, status, timeHint }
+  return { eventTypes, isLive, isPast, language, liveLabel, state, status, timeHint }
 }
