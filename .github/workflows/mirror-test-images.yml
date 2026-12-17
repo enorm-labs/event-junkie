@@ -43,13 +43,16 @@ jobs:
       # One line per image: target name, target tag, source by digest. A refresh is a diff here, and the
       # summary prints the digests MinioTestImage.kt and compose.yaml pin.
       #
+      # `minio-client` is the `:latest-dev` variant, and its tag starts `dev-`: `minio-init` in compose.yaml needs a
+      # shell, and the plain image has none (#6745).
+      #
       # `source` names this repository because GHCR links a package through it; MinIO's own source is in
       # `url` and the description, which is what an AGPL-3.0 redistribution points to.
       - name: Copy each image and verify both platforms arrived
         env:
           IMAGES: |
-            minio RELEASE.2026-09-22T19-25-18Z cgr.dev/chainguard/minio@sha256:bd014394a80898e68c149f2311fdf8d5a2c2f3bb2c33b9327ae6d02b4b065ae1
-            minio-client dev-614e083a12c6 cgr.dev/chainguard/minio-client@sha256:614e083a12c6dc779f13f97e01b13afda4021a8ce3f4021a2fcf23ec86f46837
+            minio RELEASE.2026-12-14T00-10-59Z cgr.dev/chainguard/minio@sha256:3614fc2e165a6ac257b6481a0ce244522e3caeff331dae97ce80620cf1720486
+            minio-client dev-b868f144fb0e cgr.dev/chainguard/minio-client@sha256:b868f144fb0ee1b17fd100e3d61012089d07b167dc98970a2f578994db67a5bc
           OWNER: ${{ github.repository_owner }}
           REPOSITORY_URL: ${{ github.server_url }}/${{ github.repository }}
         run: |
