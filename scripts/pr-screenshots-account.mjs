@@ -118,7 +118,7 @@ export async function signIn(context, origin) {
         const { name, query } = request.postDataJSON() ?? {}
         return json(route, { id: '00000000-0000-4000-8000-000000000003', name, query, savedAt: new Date().toISOString() })
       }
-      // No calendar link yet (#4023); making one answers a made-up secret, as the BFF answers it once.
+      // No calendar link yet (#4023); making one answers a made-up secret.
       if (method === 'POST' && path === '/api/me/calendar-token') return json(route, { token: 'pr-screenshots-calendar' })
       if (method !== 'GET') return route.fulfill({ status: 204 })
 
@@ -152,7 +152,7 @@ export async function signIn(context, origin) {
       if (path === '/api/me/rsvps/past') return json(route, EMPTY_PAGE)
       if (path === '/api/me/rsvps/calendar') return json(route, account.rsvpEvents)
       if (path === '/api/me/passkeys') return json(route, PASSKEYS)
-      if (path === '/api/me/calendar-token') return json(route, { createdAt: null })
+      if (path === '/api/me/calendar-token') return json(route, { createdAt: null, token: null })
       if (path === '/api/me/push') return json(route, { publicKey: null })
       if (path === '/api/me/notifications') {
         const unread = url.searchParams.get('unread') === 'true'

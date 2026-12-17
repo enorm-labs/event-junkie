@@ -1,7 +1,8 @@
 <script setup lang="ts">
 /**
  * The events list's calendar subscription as one menu (#2887): Google Calendar, the system's calendar
- * app, Outlook.com, and the address to copy for any other app.
+ * app, Outlook.com, and the address to copy for any other app. Android opens no `webcal:` link, and
+ * its Google Calendar app adds no calendar by address, so there the menu says where to add it (#6771).
  */
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -13,6 +14,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { calendarSubscription } from '@/lib/calendarSubscription'
+import { mapsPlatform } from '@/lib/directions'
 import { countFeature } from '@/lib/outbound'
 import { copyLink } from '@/lib/share'
 import { TEXT_LINK_CLASS } from '@/lib/utils'
@@ -31,6 +33,8 @@ const { t } = useI18n()
 const links = computed(() => calendarSubscription(window.location.origin, props.path, props.name))
 
 const status = ref('')
+
+const android = mapsPlatform(globalThis.navigator?.userAgent) === 'android'
 
 async function copy(): Promise<void> {
   countFeature('CALENDAR_SUBSCRIBE')
@@ -64,7 +68,7 @@ async function copy(): Promise<void> {
             {{ t('events.calendar.google') }}
           </a>
         </DropdownMenuItem>
-        <DropdownMenuItem as-child @select="countFeature('CALENDAR_SUBSCRIBE')">
+        <DropdownMenuItem v-if="!android" as-child @select="countFeature('CALENDAR_SUBSCRIBE')">
           <a :href="links.webcal">
             <CalendarPlus aria-hidden="true" />
             {{ t('events.calendar.app') }}
@@ -80,6 +84,13 @@ async function copy(): Promise<void> {
           <LinkIcon aria-hidden="true" />
           {{ t('events.calendar.copy') }}
         </DropdownMenuItem>
+        <p
+          v-if="android"
+          class="max-w-xs px-2 py-1.5 text-meta text-muted-foreground"
+          data-testid="calendar-android-hint"
+        >
+          {{ t('events.calendar.androidHint') }}
+        </p>
       </DropdownMenuContent>
     </DropdownMenu>
     <span :class="status && 'ms-2'" class="text-muted-foreground" role="status">{{ status }}</span>

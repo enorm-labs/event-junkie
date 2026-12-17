@@ -40,6 +40,6 @@ class AccountExporter(
             pushSubscriptions = pushes.list(account.id),
             passkeys = passkeys.list(account.id),
             reports = reports.list(account.id).map(ReportResponse::of),
-            calendarLinkCreatedAt = calendarTokens.createdAt(account.id)
+            calendarLinkCreatedAt = calendarTokens.current(account.id)?.createdAt
         )
 }

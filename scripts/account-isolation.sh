@@ -14,7 +14,7 @@
 # delete his saved search and his passkey, mark his two notifications read, unsubscribe his push endpoint,
 # drop his follow and its bell, his watch, withdraw his RSVPs and his problem reports, and turn off a calendar link. The status codes are printed for the reader. The
 # verdict is Bob's export before and after, because a 404 and a 204 that touched nothing are both
-# correct, and only the rows say which happened. Ada's export must name none of Bob's ids either.
+# correct, and only the rows say which happened. Ada's export must name none of Bob's ids either. Nor may her GET of the calendar link answer Bob's (#6771).
 #
 # The notifications list pages by a `Next-Cursor` header (#4169). Ada's list needs more than one page of 10, so the script
 # walks it, all and `unread=true`, and every id on every page must be one her own export lists. Bob's unread list must
@@ -150,6 +150,8 @@ ada_export="$(call "$ADA_SESSION" GET /api/me/export)"
 for id in "$BOB_SEARCH" "$BOB_PASSKEY" "$BOB_NOTIFICATION" "$BOB_WATCH" "$BOB_CALENDAR" bob@example.de; do
     [[ "$ada_export" != *"$id"* ]] || fail "Ada's export names Bob's $id"
 done
+# "My calendar" shows the signed-in account's own link (#6771), never another's.
+[[ "$(call "$ADA_SESSION" GET /api/me/calendar-token)" != *"$BOB_CALENDAR"* ]] || fail "Ada's session reads Bob's calendar link"
 
 # Every notification id on every page of one account's list, one per line. Prints the page count to stderr.
 notification_pages() {

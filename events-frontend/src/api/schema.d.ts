@@ -320,10 +320,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Whether the account has a calendar link, and when it was made. Never the token */
+        /** The account's calendar link and when it was made. The token is null for a link made before #6771 */
         get: operations["status"];
         put?: never;
-        /** Makes a new calendar link and answers its token, once. The old link stops working */
+        /** Makes a new calendar link and answers its token. The old link stops working */
         post: operations["create"];
         /** Turns the calendar link off. Turning off one that does not exist changes nothing */
         delete: operations["revoke"];
@@ -2513,6 +2513,7 @@ export interface components {
         CalendarTokenStatus: {
             /** Format: date-time */
             createdAt?: string | null;
+            token?: string | null;
         };
         /** @description A normalized genre tag */
         GenreTagResponse: {

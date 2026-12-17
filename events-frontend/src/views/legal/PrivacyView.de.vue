@@ -480,12 +480,13 @@ const { t } = useI18n()
       </p>
       <p>
         <strong>Dein Kalender-Link:</strong> Erstellst du unter „Mein Kalender“ einen privaten
-        Kalender-Link, speichere ich einen Fingerabdruck davon (einen Hash) und wann du ihn erstellt
-        hast, nie den Link selbst. Deine Kalender-App ruft deine Pläne über den Link ab, ohne
-        Anmeldung. Wer den Link hat, kann deine Pläne also sehen. Fügst du ihn in Google Kalender
-        oder Outlook ein, rufen Google oder Microsoft ihn von ihren Servern ab. Du kannst dort
-        jederzeit einen neuen Link erstellen oder ihn ausschalten, und der alte Link funktioniert
-        sofort nicht mehr. Löschst du das Konto, wird er mitgelöscht.
+        Kalender-Link, speichere ich den Link und wann du ihn erstellt hast. So zeigt dir „Mein
+        Kalender“ die Adresse bei jedem Besuch wieder. Deine Kalender-App ruft deine Pläne über den
+        Link ab, ohne Anmeldung. Wer den Link hat, kann deine Pläne also sehen. Gelangten meine
+        Daten in fremde Hände, gälte das auch für deinen Link, bis du einen neuen erstellst. Fügst
+        du ihn in Google Kalender oder Outlook ein, rufen Google oder Microsoft ihn von ihren
+        Servern ab. Du kannst dort jederzeit einen neuen Link erstellen oder ihn ausschalten, und
+        der alte Link funktioniert sofort nicht mehr. Löschst du das Konto, wird er mitgelöscht.
       </p>
       <p>
         <strong>Was neu ist:</strong> Bekommt etwas, dem du folgst, einen neuen Termin, speichere

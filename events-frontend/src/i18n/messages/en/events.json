@@ -222,7 +222,8 @@
     "outlook": "Outlook.com",
     "copy": "Copy calendar address",
     "copied": "Calendar address copied. Paste it into your calendar app.",
-    "copyFailed": "Could not copy the address. Here it is: {url}"
+    "copyFailed": "Could not copy the address. Here it is: {url}",
+    "androidHint": "On Android, copy the address and add it on a computer: calendar.google.com, then \"Other calendars\", then \"From URL\"."
   },
   "language": {
     "subtitles": "{language} subtitles"

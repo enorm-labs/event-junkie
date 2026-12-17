@@ -8,6 +8,7 @@ import de.norm.events.common.BERLIN
 import de.norm.events.feed.EventCalendarIcs
 import io.kotest.matchers.collections.shouldNotBeEmpty
 import io.kotest.matchers.nulls.shouldBeNull
+import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldNotContain
@@ -103,6 +104,18 @@ class CalendarFeedFlowTest : BaseControllerTest() {
             .responseBody!!
             .token
 
+    private fun link() =
+        webTestClient
+            .get()
+            .uri("/me/calendar-token")
+            .signedIn()
+            .exchange()
+            .expectStatus()
+            .isOk
+            .expectBody<CalendarTokenStatus>()
+            .returnResult()
+            .responseBody!!
+
     private fun feed(
         token: String,
         query: String = ""
@@ -170,10 +183,12 @@ class CalendarFeedFlowTest : BaseControllerTest() {
     @Test
     fun `a new link stops the old one at once, and turning it off stops both`() {
         val first = newLink()
+        link().token shouldBe first
         val second = newLink()
 
         feed(first).expectStatus().isNotFound
         feed(second).expectStatus().isOk
+        link().token shouldBe second
 
         webTestClient
             .delete()
@@ -183,14 +198,17 @@ class CalendarFeedFlowTest : BaseControllerTest() {
             .expectStatus()
             .isNoContent
         feed(second).expectStatus().isNotFound
-        webTestClient
-            .get()
-            .uri("/me/calendar-token")
-            .signedIn()
-            .exchange()
-            .expectBody()
-            .jsonPath("$.createdAt")
-            .isEmpty
+        link() shouldBe CalendarTokenStatus(createdAt = null, token = null)
+    }
+
+    @Test
+    fun `a link made before its secret was kept answers its date and no token, and its feed still opens`() {
+        val token = newLink()
+        runBlocking { databaseClient.sql("UPDATE accounts.calendar_token SET token = NULL").await() }
+
+        link().createdAt.shouldNotBeNull()
+        link().token.shouldBeNull()
+        feed(token).expectStatus().isOk
     }
 
     @Test
@@ -243,6 +261,7 @@ class CalendarFeedFlowTest : BaseControllerTest() {
             feed(token).expectStatus().isOk
             feed(token, "&locale=fr").expectStatus().isBadRequest
             feed("$token-revoked").expectStatus().isNotFound
+            link().token shouldBe token
         } finally {
             root.detachAppender(appender)
             appender.stop()

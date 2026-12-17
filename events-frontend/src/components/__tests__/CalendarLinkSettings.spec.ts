@@ -3,7 +3,7 @@ import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 
 const account = vi.hoisted(() => ({
   prepareCsrf: vi.fn<() => Promise<void>>(),
-  fetchCalendarLink: vi.fn<() => Promise<string | null>>(),
+  fetchCalendarLink: vi.fn<() => Promise<{ createdAt: string | null; token: string | null }>>(),
   createCalendarLink: vi.fn<() => Promise<string>>(),
   revokeCalendarLink: vi.fn<() => Promise<void>>(),
   calendarLinkPath: vi.fn<(token: string, locale: string) => string>(),
@@ -17,7 +17,7 @@ let wrapper: VueWrapper | undefined
 beforeEach(() => {
   vi.resetAllMocks()
   account.prepareCsrf.mockResolvedValue()
-  account.fetchCalendarLink.mockResolvedValue(null)
+  account.fetchCalendarLink.mockResolvedValue({ createdAt: null, token: null })
   account.createCalendarLink.mockResolvedValue('secret')
   account.revokeCalendarLink.mockResolvedValue()
   account.calendarLinkPath.mockImplementation(
@@ -25,6 +25,7 @@ beforeEach(() => {
   )
 })
 afterEach(() => {
+  vi.unstubAllGlobals()
   wrapper?.unmount()
   wrapper = undefined
 })
@@ -41,8 +42,12 @@ function button(view: VueWrapper, label: string) {
   return found
 }
 
+function address(view: VueWrapper) {
+  return (view.get('[data-testid="calendar-address"]').element as HTMLInputElement).value
+}
+
 describe('CalendarLinkSettings', () => {
-  it('offers a link when there is none, and shows the subscribe menu once made', async () => {
+  it('offers a link when there is none, and shows its address and the subscribe menu once made', async () => {
     const view = await mountSettings()
     expect(view.find('[data-testid="calendar-subscribe"]').exists()).toBe(false)
 
@@ -52,14 +57,37 @@ describe('CalendarLinkSettings', () => {
     expect(account.createCalendarLink).toHaveBeenCalledOnce()
     expect(account.calendarLinkPath).toHaveBeenCalledWith('secret', 'en')
     expect(view.find('[data-testid="calendar-subscribe"]').exists()).toBe(true)
+    expect(address(view)).toBe(
+      `${window.location.origin}/api/calendar/rsvps.ics?token=secret&locale=en`,
+    )
     expect(button(view, 'Make a new link').exists()).toBe(true)
   })
 
-  it('names when an existing link was made, never shows it, and turns it off', async () => {
-    account.fetchCalendarLink.mockResolvedValue('2026-12-01T10:00:00Z')
+  it('shows a stored link again on a later visit, and copies it', async () => {
+    account.fetchCalendarLink.mockResolvedValue({
+      createdAt: '2026-12-01T10:00:00Z',
+      token: 'kept',
+    })
+    const writeText = vi.fn<(text: string) => Promise<void>>().mockResolvedValue()
+    vi.stubGlobal('navigator', { clipboard: { writeText } })
+    const view = await mountSettings()
+
+    expect(address(view)).toContain('token=kept')
+    expect(view.text()).not.toContain('You made a link on')
+
+    await button(view, 'Copy').trigger('click')
+    await flushPromises()
+
+    expect(writeText).toHaveBeenCalledWith(address(view))
+    expect(view.text()).toContain('Calendar address copied')
+  })
+
+  it('names when a link without a stored address was made, and turns it off', async () => {
+    account.fetchCalendarLink.mockResolvedValue({ createdAt: '2026-12-01T10:00:00Z', token: null })
     const view = await mountSettings()
 
     expect(view.text()).toContain('You made a link on')
+    expect(view.find('[data-testid="calendar-address"]').exists()).toBe(false)
     expect(view.find('[data-testid="calendar-subscribe"]').exists()).toBe(false)
 
     await button(view, 'Turn off').trigger('click')

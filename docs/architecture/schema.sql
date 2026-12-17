@@ -314,7 +314,8 @@ CREATE TABLE accounts.account (
 CREATE TABLE accounts.calendar_token (
     account_id uuid NOT NULL,
     token_hash text NOT NULL,
-    created_at timestamp with time zone DEFAULT now() NOT NULL
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    token text
 );
 
 --

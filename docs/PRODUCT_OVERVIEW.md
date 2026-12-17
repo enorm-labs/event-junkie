@@ -94,7 +94,7 @@ lists what that includes and what it excludes.
   Berlin date, it becomes an ordinary follow, and the bell lists its dates.
 - Mark an event **Interested** or **Going** on its page. Only the visitor sees it, on the cards and in the **Following** feed.
   **My calendar** shows these plans as a list or a calendar, and keeps the past ones as history. A private link subscribes a calendar
-  app to them. A new link stops the old one.
+  app to them. The page shows the link on every visit, and a new link stops the old one.
 - Turn on **notifications** in a browser, from the account page. A bell on each follow sends a push to those browsers when the artist,
   venue or promoter has a new date. The bell is on its page and on the **Following** page. Every bell starts off, and turning
   notifications on offers to ring them all. On iPhone and iPad this works from the Home Screen.
