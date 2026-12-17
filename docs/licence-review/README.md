@@ -23,6 +23,8 @@ the record. `scripts/apply-licence-review.py` writes it to a database.
    importer. Its imprint forbids any use of texts and images without permission. Its images stay `UNCLEAR` until a person decides.
    **Humboldt Forum was read on 2026-11-15**, for its importer. Its imprint needs written consent to store content in a database,
    with no statutory carve-out. It is `PROHIBITED` for texts and images, and a person confirmed it.
+   **Deutsche Oper Berlin was read on 2026-12-17**, for its importer. Its imprint says only that its texts and images are protected by copyright.
+   That wording alone is `UNCLEAR`, but a person decided `PROHIBITED` for texts and images on 2026-12-18.
 2. **No source grants a reuse we can rely on.** `PERMITTED` is zero in this review, which reads what
    the venues published. It is not zero on the clusters: ADR-027 sets `translation_licence` to
    `PERMITTED` wherever a venue does not prohibit the description. That is our reading of silence,

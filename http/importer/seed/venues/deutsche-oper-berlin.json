@@ -1,0 +1,27 @@
+{
+    "venue": {
+        "name": "Deutsche Oper Berlin",
+        "address": "Bismarckstraße 35",
+        "city": "Berlin",
+        "postalCode": "10627",
+        "district": "charlottenburg",
+        "latitude": 52.5074,
+        "longitude": 13.30153,
+        "websiteUrl": "https://deutscheoperberlin.de/",
+        "description": "The opera house on Bismarckstraße, whose Unlimited line brings experimental music, guest singers and jazz to the Tischlerei, its stage at the back of the house on Richard-Wagner-Straße, and turns its foyer and stage into a dance floor on its Late Nights.",
+        "descriptionLanguage": "en",
+        "descriptionAlt": "Das Opernhaus an der Bismarckstraße, dessen Sparte Unlimited experimentelle Musik, Gastsängerinnen und Jazz in die Tischlerei an der Rückseite des Hauses in der Richard-Wagner-Straße bringt und Foyer und Bühne in den Late Nights zur Tanzfläche macht.",
+        "descriptionAltLanguage": "de",
+        "venueTypes": ["theatre"]
+    },
+    "sources": [
+        {
+            "name": "Deutsche Oper Berlin",
+            "url": "https://deutscheoperberlin.de/de_DE/calendar",
+            "sourceType": "DEUTSCHE_OPER_BERLIN",
+            "enabled": true,
+            "importIntervalMinutes": 1440,
+            "maxRetries": 3
+        }
+    ]
+}
