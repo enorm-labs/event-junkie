@@ -86,7 +86,7 @@ internal fun stripEnsembleTail(name: String): String =
         .ifBlank { name.trim() }
 
 /** A dash between two billed segments, padded so a hyphenated name stays whole. */
-internal val DASH = Regex("""\s+[-–—]\s+""")
+private val DASH = Regex("""\s+[-–—]\s+""")
 
 /**
  * The `DD.MM.YY` date inside the `.block.day` header (`"Friday, 07.08.26, door  20:00"`). The

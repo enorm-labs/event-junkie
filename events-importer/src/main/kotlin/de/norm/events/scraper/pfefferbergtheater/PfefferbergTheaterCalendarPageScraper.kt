@@ -118,7 +118,7 @@ class PfefferbergTheaterCalendarPageScraper {
 }
 
 /** The type the house's category label names, or the reading series' type; null when neither does. */
-internal fun categoryType(
+private fun categoryType(
     category: String?,
     tags: List<String>
 ): String? {

@@ -61,7 +61,7 @@ class KabarettObeliskOverviewPageScraper {
 }
 
 /** A card's show title, its performers, and the performance it is, such as `Premiere`. */
-internal data class ObeliskBilling(
+private data class ObeliskBilling(
     val title: String,
     val performers: List<String>,
     val performance: String? = null
@@ -75,7 +75,7 @@ internal data class ObeliskBilling(
  * Premiere`), and a title with no hyphen is the ensemble's own show, which bills nobody. A second title
  * can end in a full stop with the hyphen right after it, `… Frauen auch.- Marie Rose Klee`.
  */
-internal fun obeliskBilling(
+private fun obeliskBilling(
     rawTitle: String,
     cardSubtitle: String?
 ): ObeliskBilling {

@@ -178,7 +178,7 @@ private val FESTIVAL_KEYWORDS = mapOf("fest" to EventType.FESTIVAL.name)
  * the act before it (`Dub Brut feat Eddie Argos`).
  * Nothing without the heading.
  */
-internal fun programmeActs(notes: Element): List<ScrapedArtist> {
+private fun programmeActs(notes: Element): List<ScrapedArtist> {
     val paragraphs = notes.select("p")
     val heading = paragraphs.indexOfFirst { PROGRAMME_HEADING.matches(it.text().trim()) }
     if (heading < 0) return emptyList()

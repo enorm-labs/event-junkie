@@ -70,13 +70,13 @@ class FabrikPotsdamWebsiteImporter(
 }
 
 /** One run per production and room: the exhibition in the café is not the one in the gallery. */
-internal fun exhibitionRunId(event: ScrapedEvent): String {
+private fun exhibitionRunId(event: ScrapedEvent): String {
     val room = event.room?.let(SlugGenerator::slugify)?.blankToNull()
     return "${EventSource.FABRIK_POTSDAM.sourceIdPrefix}${lastPathSegment(event.sourceUrl)}${room?.let { "-$it" }.orEmpty()}"
 }
 
 /** [listed] with what its event page adds, or null when the page places the date at another house. */
-internal fun withEventPage(
+private fun withEventPage(
     listed: ScrapedEvent,
     page: FabrikPotsdamEventPage
 ): ScrapedEvent? {

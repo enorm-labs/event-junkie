@@ -45,7 +45,7 @@ class TWerkWebsiteImporter(
 }
 
 /** [listed] with what its production page adds, or null when the page places the date at another house. */
-internal fun withProduction(
+private fun withProduction(
     listed: ScrapedEvent,
     production: TWerkProduction
 ): ScrapedEvent? {
@@ -64,7 +64,7 @@ internal fun withProduction(
 }
 
 /** The type the line under the title names; theatre, puppetry, circus and dance are shows. */
-internal fun tWerkEventType(genre: String): String =
+private fun tWerkEventType(genre: String): String =
     when {
         CONCERT.containsMatchIn(genre) -> EventType.CONCERT.name
         READING.containsMatchIn(genre) -> EventType.READING.name
