@@ -12,6 +12,7 @@ import java.time.LocalDate
  * Raw SQL over the event tables, so the venue module still depends on no other. A value counts when at
  * least [MIN_SHARE] of the window's events and at least [MIN_EVENTS] events carry it; the top [MAX_VALUES]
  * are kept, most frequent first. `OTHER` is never an event type a visitor can choose by, so it never counts.
+ * An event counts under its primary type and under each extra type (#6753), as the BFF's type filter finds it by either.
  *
  * `houseFamilies` maps an `event_source.source_type` to the families of its declared house genre. Those
  * families count without the thresholds and come first, for any venue with an event in the window.
@@ -58,12 +59,14 @@ class VenueProgrammeStore(
         val venueFilter = if (oneVenue) "WHERE v.id = :venueId" else ""
         return """
             WITH win AS (
-                SELECT e.id, e.venue_id, e.event_type FROM $EVENTS_SCHEMA.event e
+                SELECT e.id, e.venue_id, e.event_type, e.extra_event_types FROM $EVENTS_SCHEMA.event e
                 WHERE e.event_date >= :since AND e.status <> 'CANCELLED' $eventFilter
             ),
             $FAMILY_CTES
             typ AS (
-                SELECT venue_id, event_type AS val, count(*) AS n FROM win WHERE event_type <> 'OTHER' GROUP BY venue_id, event_type
+                SELECT venue_id, t AS val, count(DISTINCT id) AS n
+                FROM win, unnest(array_append(extra_event_types, event_type)) AS t
+                WHERE t <> 'OTHER' GROUP BY venue_id, t
             ),
             typ_total AS (
                 SELECT venue_id, count(*) AS n FROM win GROUP BY venue_id

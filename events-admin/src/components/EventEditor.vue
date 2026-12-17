@@ -31,6 +31,7 @@ const {
   moved,
   genre,
   spokenLanguages,
+  extraEventTypes,
   subtitle,
   description,
   lineup,
@@ -115,6 +116,28 @@ const languageNames = new Intl.DisplayNames(['en'], { type: 'language' })
               <option v-for="type in EVENT_TYPES" :key="type" :value="type">{{ type }}</option>
             </select>
           </label>
+          <fieldset class="flex flex-col gap-2" aria-describedby="edit-extra-event-types-hint">
+            <legend class="mb-2 text-sm font-medium">Also of type</legend>
+            <ul class="grid grid-cols-2 gap-1.5">
+              <li v-for="type in EVENT_TYPES.filter((t) => t !== eventType)" :key="type">
+                <label :for="`edit-extra-type-${type}`" class="flex items-center gap-2 text-sm">
+                  <input
+                    :id="`edit-extra-type-${type}`"
+                    v-model="extraEventTypes"
+                    :value="type"
+                    class="size-4"
+                    name="extraEventTypes"
+                    type="checkbox"
+                  />
+                  {{ type }}
+                </label>
+              </li>
+            </ul>
+            <span id="edit-extra-event-types-hint" class="text-xs text-muted-foreground">
+              The event type filter finds the event under each of these too. The site shows the
+              event type alone. A changed set is pinned.
+            </span>
+          </fieldset>
           <label class="flex flex-col gap-1.5" for="edit-status">
             <span class="text-sm font-medium">Status</span>
             <select

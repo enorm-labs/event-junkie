@@ -1832,6 +1832,13 @@ export interface components {
              */
             eventType: "CONCERT" | "FESTIVAL" | "PARTY" | "QUIZ" | "SHOW" | "COMEDY" | "SCREENING" | "EXHIBITION" | "READING" | "OTHER";
             /**
+             * @description The kinds the event is besides eventType, such as COMEDY on a SHOW; empty when none. The eventType filter matches either
+             * @example [
+             *       "COMEDY"
+             *     ]
+             */
+            extraEventTypes: ("CONCERT" | "FESTIVAL" | "PARTY" | "QUIZ" | "SHOW" | "COMEDY" | "SCREENING" | "EXHIBITION" | "READING" | "OTHER")[];
+            /**
              * @description Scheduling status of the event
              * @example SCHEDULED
              * @enum {string}
@@ -2663,6 +2670,13 @@ export interface components {
              * @enum {string}
              */
             eventType: "CONCERT" | "FESTIVAL" | "PARTY" | "QUIZ" | "SHOW" | "COMEDY" | "SCREENING" | "EXHIBITION" | "READING" | "OTHER";
+            /**
+             * @description The kinds the event is besides eventType, such as COMEDY on a SHOW; empty when none. The eventType filter matches either
+             * @example [
+             *       "COMEDY"
+             *     ]
+             */
+            extraEventTypes: ("CONCERT" | "FESTIVAL" | "PARTY" | "QUIZ" | "SHOW" | "COMEDY" | "SCREENING" | "EXHIBITION" | "READING" | "OTHER")[];
             /**
              * @description Scheduling status of the event
              * @example SCHEDULED

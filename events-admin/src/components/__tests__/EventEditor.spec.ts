@@ -429,6 +429,41 @@ describe('EventEditor', () => {
     expect(request).not.toHaveProperty('spokenLanguages')
   })
 
+  it('offers every type but the primary as an extra, and saves a changed set in the stored order (#6753)', async () => {
+    api.updateEvent.mockResolvedValue({
+      ...stored,
+      eventType: 'SHOW',
+      extraEventTypes: ['PARTY', 'COMEDY'],
+    })
+    await mountEditor({ ...stored, eventType: 'SHOW', extraEventTypes: ['COMEDY'] })
+    expect(body().querySelector('input#edit-extra-type-SHOW')).toBeNull()
+    const comedy = body().querySelector<HTMLInputElement>('input#edit-extra-type-COMEDY')!
+    const party = body().querySelector<HTMLInputElement>('input#edit-extra-type-PARTY')!
+    expect(comedy.checked).toBe(true)
+    expect(party.checked).toBe(false)
+
+    party.click()
+    await submit()
+
+    const [, request] = api.updateEvent.mock.calls[0]!
+    expect(request.extraEventTypes).toEqual(['PARTY', 'COMEDY'])
+  })
+
+  it('leaves untouched extra types out, also when the primary type becomes one of them', async () => {
+    api.updateEvent.mockResolvedValue(stored)
+    await mountEditor({ ...stored, eventType: 'SHOW', extraEventTypes: ['COMEDY'] })
+    const select = body().querySelector<HTMLSelectElement>('select[name="eventType"]')!
+    select.value = 'COMEDY'
+    select.dispatchEvent(new Event('change'))
+    await flushPromises()
+
+    await submit()
+
+    const [, request] = api.updateEvent.mock.calls[0]!
+    expect(request.eventType).toBe('COMEDY')
+    expect(request).not.toHaveProperty('extraEventTypes')
+  })
+
   it('unpins a field and reads the pins back', async () => {
     api.unpinField.mockResolvedValue(undefined)
     await mountEditor()
@@ -493,7 +528,10 @@ describe('EventEditor', () => {
       await type('description', '  ')
       await submit()
 
-      expect(api.updateEvent.mock.calls[0]![1]).toMatchObject({ subtitle: null, description: null })
+      expect(api.updateEvent.mock.calls[0]![1]).toMatchObject({
+        subtitle: null,
+        description: null,
+      })
     })
 
     it('sends an untouched subtitle and description back as they were read', async () => {

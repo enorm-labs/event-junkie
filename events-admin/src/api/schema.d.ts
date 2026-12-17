@@ -1956,6 +1956,13 @@ export interface components {
              *     ]
              */
             spokenLanguages?: string[] | null;
+            /**
+             * @description The event types the event is besides eventType, such as COMEDY on a SHOW. On an update, leaving the field out keeps the current ones, and an empty list clears them. eventType itself and a repeated type are dropped
+             * @example [
+             *       "COMEDY"
+             *     ]
+             */
+            extraEventTypes?: ("CONCERT" | "FESTIVAL" | "PARTY" | "QUIZ" | "SHOW" | "COMEDY" | "SCREENING" | "EXHIBITION" | "READING" | "OTHER")[] | null;
         };
         /** @description An artist's participation in an event */
         EventArtistResponse: {
@@ -2186,6 +2193,13 @@ export interface components {
              *     ]
              */
             spokenLanguages: string[];
+            /**
+             * @description The event types the event is besides eventType; empty when none
+             * @example [
+             *       "COMEDY"
+             *     ]
+             */
+            extraEventTypes: ("CONCERT" | "FESTIVAL" | "PARTY" | "QUIZ" | "SHOW" | "COMEDY" | "SCREENING" | "EXHIBITION" | "READING" | "OTHER")[];
         };
         /** @description The set times of an event's lineup. An act on the lineup that the list leaves out loses its set times */
         TimetableRequest: {
@@ -3174,6 +3188,8 @@ export interface components {
             relocatedOn?: string | null;
             /** @description Sent, it replaces the spoken languages; an empty list clears them */
             spokenLanguages?: string[] | null;
+            /** @description Sent, it replaces the extra event types; an empty list clears them */
+            extraEventTypes?: ("CONCERT" | "FESTIVAL" | "PARTY" | "QUIZ" | "SHOW" | "COMEDY" | "SCREENING" | "EXHIBITION" | "READING" | "OTHER")[] | null;
         };
         /** @description Partial update for an event source's configuration */
         EventSourceUpdateRequest: {

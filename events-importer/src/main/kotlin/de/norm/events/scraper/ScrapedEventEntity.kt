@@ -62,6 +62,8 @@ internal fun ScrapedEvent.buildEventEntity(
         featuredUntil = existing?.featuredUntil,
         // An operator's link to a festival (#3273), which no source knows of either.
         festivalId = existing?.festivalId,
+        // An operator's extra types (#6753): no source sets them either.
+        extraEventTypes = existing?.extraEventTypes.orEmpty(),
         venueId = venueId,
         room = room,
         eventSourceId = eventSourceId,

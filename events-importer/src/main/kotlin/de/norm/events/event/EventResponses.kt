@@ -83,7 +83,9 @@ data class EventResponse(
     @Schema(description = "The date a RELOCATED or POSTPONED show moved to, or null", example = "2027-03-12")
     val relocatedOn: LocalDate? = null,
     @Schema(description = "The languages spoken on stage or on screen, as ISO 639-1 codes; empty when none is known", example = "[\"ru\"]")
-    val spokenLanguages: List<String> = emptyList()
+    val spokenLanguages: List<String> = emptyList(),
+    @Schema(description = "The event types the event is besides eventType; empty when none", example = "[\"COMEDY\"]")
+    val extraEventTypes: List<EventType> = emptyList()
 ) {
     companion object {
         /**
@@ -135,7 +137,8 @@ data class EventResponse(
                 festivalId = entity.festivalId,
                 relocatedTo = entity.relocatedTo,
                 relocatedOn = entity.relocatedOn,
-                spokenLanguages = entity.spokenLanguages.orEmpty()
+                spokenLanguages = entity.spokenLanguages.orEmpty(),
+                extraEventTypes = entity.extraEventTypes.map(EventType::parseOrDefault)
             )
     }
 }

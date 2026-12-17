@@ -342,9 +342,11 @@ class EventSearchRepository(
         conditions: MutableList<String>,
         params: MutableMap<String, Any>
     ) {
+        // An event matches by its primary type or by any extra type (#6753).
         if (filter.eventTypes.isNotEmpty()) {
-            conditions += "e.event_type IN (:eventTypes)"
+            conditions += "(e.event_type IN (:eventTypes) OR e.extra_event_types && :eventTypeArray)"
             params["eventTypes"] = filter.eventTypes
+            params["eventTypeArray"] = filter.eventTypes.toTypedArray()
         }
         if (filter.venueSlugs.isNotEmpty()) {
             conditions += "e.venue_id IN (SELECT id FROM $EVENTS_SCHEMA.venue WHERE slug IN (:venueSlugs))"

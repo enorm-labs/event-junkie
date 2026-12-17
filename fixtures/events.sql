@@ -311,6 +311,8 @@ SELECT v.id, 'Offene Bühne', 'SHOW', 'fixture-no-genre-' || to_char(timezone('E
 FROM events.venue v WHERE v.slug = 'jazzkeller-kreuzberg';
 -- The open stage is bilingual by the venue's word (#2523).
 UPDATE events.event SET spoken_languages = '{de,en}' WHERE source_id = 'fixture-no-genre';
+-- The open stage is comedy too, so the COMEDY filter finds it beside the SHOW one (#6753).
+UPDATE events.event SET extra_event_types = '{COMEDY}' WHERE source_id = 'fixture-no-genre';
 -- An operator fixed its title and lineup by hand, so the importer keeps both (ADR-042).
 UPDATE events.event SET pinned_fields = '{title,lineup}' WHERE source_id = 'fixture-no-genre';
 

@@ -103,6 +103,20 @@ class VenueProgrammeSweepIntegrationTest : BaseControllerTest() {
             programme(emptyHall).first shouldBe emptyList()
         }
 
+    // #6753 — the venue filter finds an event by an extra type, as the event filter does.
+    @Test
+    fun `counts an event under each extra type too, and once under a type it also carries as primary`(): Unit =
+        runBlocking {
+            val theatre = insertVenue("theatre")
+            repeat(4) { insertEvent(theatre, "SHOW", extras = "{COMEDY}") }
+            repeat(2) { insertEvent(theatre, "COMEDY", extras = "{COMEDY}") }
+            repeat(4) { insertEvent(theatre, "READING") }
+
+            venueProgrammeStore.refresh(theatre, SINCE) shouldBe 1L
+
+            programme(theatre).second shouldBe listOf("COMEDY", "READING", "SHOW")
+        }
+
     @Test
     fun `does nothing while an import runs`(): Unit =
         runBlocking {
@@ -141,13 +155,14 @@ class VenueProgrammeSweepIntegrationTest : BaseControllerTest() {
         type: String,
         date: String = "2026-09-01",
         status: String = "SCHEDULED",
-        tags: List<String> = emptyList()
+        tags: List<String> = emptyList(),
+        extras: String = "{}"
     ) {
         val key = "e${counter++}"
         databaseClient
             .sql(
-                "INSERT INTO events.event (venue_id, title, slug, event_date, source_id, event_type, status) " +
-                    "VALUES ($venueId, '$key', '$key', DATE '$date', '$key', '$type', '$status')"
+                "INSERT INTO events.event (venue_id, title, slug, event_date, source_id, event_type, status, extra_event_types) " +
+                    "VALUES ($venueId, '$key', '$key', DATE '$date', '$key', '$type', '$status', '$extras')"
             ).await()
         tags.forEach { tag ->
             databaseClient

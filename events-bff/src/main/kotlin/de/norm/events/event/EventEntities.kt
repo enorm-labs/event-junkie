@@ -34,6 +34,8 @@ data class EventEntity(
     /** Set by the importer when the source's licence kept a description out; nothing of it is stored (#2130). */
     val descriptionWithheld: Boolean = false,
     val eventType: String = "CONCERT",
+    /** `EventType` names the event is besides [eventType], set by an operator (#6753). The type filter matches either. */
+    val extraEventTypes: List<String> = emptyList(),
     /** ISO 639-1 codes of what is said on stage, where the source states it (#2523). */
     val spokenLanguages: List<String>? = null,
     /** ISO 639-1 code of a screening's subtitles. */

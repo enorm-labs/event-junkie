@@ -213,7 +213,9 @@ class EventUpdateKeepsDerivedColumnsTest {
                 // The operator's festival link (#3273), kept the same way.
                 "festivalId",
                 // Read from the listing, or set by hand (#6707); kept the same way.
-                "spokenLanguages"
+                "spokenLanguages",
+                // Set by hand only (#6753); kept the same way.
+                "extraEventTypes"
             )
 
         /** Taken from the stored row by [keepingDerivedFrom]. */
