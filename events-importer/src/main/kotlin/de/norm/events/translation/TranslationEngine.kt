@@ -34,7 +34,7 @@ sealed interface TranslationResult {
         val text: String
     ) : TranslationResult
 
-    /** The engine answered and the answer was not kept: its own checks refused it, or the model declined. */
+    /** The engine answered and the answer was not kept: its own checks refused it, the model declined, or a content filter blocked it. */
     data object Rejected : TranslationResult
 
     /** No answer came back: the call failed, or the engine cannot call at all. */

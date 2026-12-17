@@ -11,10 +11,12 @@ import de.norm.events.licence.SourceLicence
 import de.norm.events.licence.SourceLicences
 import de.norm.events.scraper.LogFields
 import de.norm.events.scraper.ScrapedEvent
+import de.norm.events.translation.AnthropicTranslationEngine
 import de.norm.events.translation.TranslationEngine
 import de.norm.events.translation.TranslationProperties
 import de.norm.events.translation.TranslationRequest
 import de.norm.events.translation.TranslationResult
+import de.norm.events.translation.contentFilterBlock
 import de.norm.events.venue.VenueEntity
 import de.norm.events.venue.VenueRepository
 import io.kotest.assertions.throwables.shouldThrow
@@ -26,8 +28,10 @@ import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
+import mockwebserver3.MockWebServer
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 import org.slf4j.MDC
@@ -50,17 +54,7 @@ class DescriptionTranslationServiceTest {
     private val engine = mockk<TranslationEngine> { every { enabled } returns true }
     private val registry = SimpleMeterRegistry()
 
-    private val service =
-        DescriptionTranslationService(
-            eventRepository = eventRepository,
-            eventArtistRepository = eventArtistRepository,
-            artistRepository = artistRepository,
-            eventSourceRepository = eventSourceRepository,
-            venueRepository = venueRepository,
-            engine = engine,
-            properties = TranslationProperties(),
-            metrics = ImporterMetrics(registry)
-        )
+    private val service = service(engine)
 
     @Test
     @DisplayName("an UNCLEAR source is not translated")
@@ -201,6 +195,38 @@ class DescriptionTranslationServiceTest {
             coVerify(exactly = 2) { engine.translate(any()) }
             stored.descriptionAlt shouldBe "An evening with a new view."
             stored.descriptionAltRefusedHash shouldBe null
+        }
+
+    // #6750: the content filter blocked one Lindenpark description, and every import paid for the block again as `failed`.
+    @Test
+    @DisplayName("a content-filter block from the API records the refused description, and the next pass sends nothing")
+    fun `does not buy a content filter block twice`(): Unit =
+        runBlocking {
+            MockWebServer().use { server ->
+                server.start()
+                server.enqueue(contentFilterBlock())
+                val apiEngine =
+                    AnthropicTranslationEngine(
+                        properties = TranslationProperties(engine = "anthropic", apiKey = "test-key", maxRetries = 0),
+                        meterRegistry = SimpleMeterRegistry(),
+                        ioDispatcher = Dispatchers.IO,
+                        baseUrl = server.url("/").toString().trimEnd('/')
+                    )
+                var stored = event(description = GERMAN_TEXT, language = "de")
+                givenOneCandidate(stored)
+                every { eventRepository.findTranslationCandidates(SOURCE_ID) } answers { flowOf(stored) }
+                coEvery { eventRepository.save(any<EventEntity>()) } answers { firstArg<EventEntity>().also { saved -> stored = saved } }
+                val apiService = service(apiEngine)
+
+                apiService.translateFor(source(), VENUE_NAME, licences(SourceLicence.PERMITTED)) shouldBe 0
+                stored.descriptionAltRefusedHash shouldBe DescriptionLanguage.hash(GERMAN_TEXT)
+                stored = reimport(stored, GERMAN_TEXT)
+                apiService.translateFor(source(), VENUE_NAME, licences(SourceLicence.PERMITTED)) shouldBe 0
+
+                server.requestCount shouldBe 1
+                translations("rejected") shouldBe 1.0
+                translations("failed") shouldBe 0.0
+            }
         }
 
     // A failed call says nothing about the text, so the next pass tries it again.
@@ -374,6 +400,18 @@ class DescriptionTranslationServiceTest {
 
             shouldThrow<EventSourceNotFoundException> { service.translateOnDemand("nope", eventSlug = null) }
         }
+
+    private fun service(engine: TranslationEngine) =
+        DescriptionTranslationService(
+            eventRepository = eventRepository,
+            eventArtistRepository = eventArtistRepository,
+            artistRepository = artistRepository,
+            eventSourceRepository = eventSourceRepository,
+            venueRepository = venueRepository,
+            engine = engine,
+            properties = TranslationProperties(),
+            metrics = ImporterMetrics(registry)
+        )
 
     private fun givenSource(translation: SourceLicence?) {
         coEvery { eventSourceRepository.findBySlug("klunkerkranich") } returns

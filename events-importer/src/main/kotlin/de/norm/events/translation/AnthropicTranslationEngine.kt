@@ -1,5 +1,7 @@
 package de.norm.events.translation
 
+import com.anthropic.errors.BadRequestException
+import com.anthropic.models.ErrorType
 import de.norm.events.ai.AnthropicClient
 import de.norm.events.ai.AnthropicSettings
 import de.norm.events.common.DescriptionMarkup
@@ -73,11 +75,28 @@ class AnthropicTranslationEngine(
                 }
             },
             onFailure = { error ->
-                logger.warn(error) { "Translation ${request.from.code}->${request.to.code} failed" }
-                TranslationResult.Failed
+                if (isContentFilterBlock(error)) {
+                    logger.warn(error) { "The content filter blocked a translation ${request.from.code}->${request.to.code}" }
+                    TranslationResult.Rejected
+                } else {
+                    logger.warn(error) { "Translation ${request.from.code}->${request.to.code} failed" }
+                    TranslationResult.Failed
+                }
             }
         )
     }
+
+    /**
+     * Whether the API refused this text by its content filter (#6750). That is a verdict on the text, not an outage, so the
+     * caller stores the refusal and does not buy it again. Any other 400 says nothing about the text and stays a failure.
+     */
+    private fun isContentFilterBlock(error: Throwable): Boolean =
+        generateSequence(error) { it.cause }
+            .filterIsInstance<BadRequestException>()
+            .any { blocked ->
+                blocked.type().orElse(null) == ErrorType.INVALID_REQUEST_ERROR &&
+                    blocked.apiMessage().orElse("").contains(CONTENT_FILTER, ignoreCase = true)
+            }
 
     private suspend fun call(request: TranslationRequest): String? {
         val reply = client.call(systemPrompt(request), request.text)
@@ -198,6 +217,9 @@ class AnthropicTranslationEngine(
 
         /** A short name appears inside ordinary words, so checking for it would reject good output. */
         const val MIN_PROTECTED_TERM_LENGTH = 4
+
+        /** What the API's message names when its content filter blocked the output. */
+        const val CONTENT_FILTER = "content filtering policy"
 
         private val NO_MARKUP = DescriptionMarkup.Counts(0, 0, 0)
 
