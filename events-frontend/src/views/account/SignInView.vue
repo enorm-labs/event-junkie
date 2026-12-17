@@ -10,6 +10,7 @@ import { RouterLink, useRoute, useRouter } from 'vue-router'
 import BaseInput from '@/components/BaseInput.vue'
 import ErrorLine from '@/components/ErrorLine.vue'
 import ListPage from '@/components/ListPage.vue'
+import SectionLabel from '@/components/SectionLabel.vue'
 import { Button } from '@/components/ui/button'
 import { fetchSessionState, prepareCsrf, requestLink, signInWithPasskey } from '@/api/account'
 import { ApiError } from '@/api/client'
@@ -18,7 +19,7 @@ import { setSession } from '@/composables/useSession'
 import { isLocale } from '@/i18n/locales'
 import { signInIntent, type SignInIntent } from '@/lib/signInIntent'
 import { signInNext } from '@/lib/signInNext'
-import { SECTION_TITLE_CLASS, UNDERLINED_LINK_CLASS } from '@/lib/utils'
+import { UNDERLINED_LINK_CLASS } from '@/lib/utils'
 import { autofillSupported, cancelled, passkeysSupported } from '@/lib/webauthn'
 
 const { t, locale } = useI18n()
@@ -157,10 +158,10 @@ function messageFor(e: unknown): string {
         </p>
       </form>
       <!-- A paused sign-up cannot give a new address any of this (#3906). -->
-      <section v-if="signUpOpen" aria-labelledby="sign-in-benefits" class="max-w-md space-y-3">
-        <h2 id="sign-in-benefits" :class="SECTION_TITLE_CLASS">
+      <section v-if="signUpOpen" aria-labelledby="sign-in-benefits" class="max-w-md space-y-4">
+        <SectionLabel id="sign-in-benefits" as="h2">
           {{ t('account.signIn.benefits.title') }}
-        </h2>
+        </SectionLabel>
         <ul class="list-disc space-y-2 ps-5 text-body" data-testid="sign-in-benefits">
           <li v-for="benefit in benefits" :key="benefit">
             {{ t(`account.signIn.benefits.${benefit}`) }}
