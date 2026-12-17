@@ -135,6 +135,7 @@ import de.norm.events.scraper.neuezukunft.NEUE_ZUKUNFT_LIMITATIONS
 import de.norm.events.scraper.ohm.OHM_LIMITATIONS
 import de.norm.events.scraper.olympiastadion.OLYMPIASTADION_LIMITATIONS
 import de.norm.events.scraper.orangerie.ORANGERIE_LIMITATIONS
+import de.norm.events.scraper.orangerieoranienburg.ORANGERIE_ORANIENBURG_LIMITATIONS
 import de.norm.events.scraper.orania.ORANIA_LIMITATIONS
 import de.norm.events.scraper.orwohaus.ORWOHAUS_LIMITATIONS
 import de.norm.events.scraper.paloma.PALOMA_LIMITATIONS
@@ -357,6 +358,7 @@ object AcceptedLimitations {
             OHM_LIMITATIONS,
             OLYMPIASTADION_LIMITATIONS,
             ORANGERIE_LIMITATIONS,
+            ORANGERIE_ORANIENBURG_LIMITATIONS,
             ORANIA_LIMITATIONS,
             ORWOHAUS_LIMITATIONS,
             PALOMA_LIMITATIONS,

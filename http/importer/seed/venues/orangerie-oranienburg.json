@@ -1,0 +1,28 @@
+{
+    "venue": {
+        "name": "Orangerie Oranienburg",
+        "address": "Kanalstraße 26a",
+        "city": "Oranienburg",
+        "postalCode": "16515",
+        "district": "oranienburg",
+        "latitude": 52.754461,
+        "longitude": 13.229665,
+        "websiteUrl": "https://www.oranienburg-erleben.de/orangerie/",
+        "description": "The orangery of Oranienburg's palace park, reopened in 2003 after restoration as a theatre, concert and festival hall, with a modern winter-garden annex that shows the building's history. The town's tourism and culture company stages crime dinners, travesty and musical revues, cabaret and readings there.",
+        "descriptionLanguage": "en",
+        "descriptionAlt": "Die Orangerie im Oranienburger Schlosspark, nach aufwändiger Sanierung 2003 als Theater-, Konzert- und Festsaal wiedereröffnet, mit einem modernen Wintergarten, der die Geschichte des Hauses zeigt. Die städtische Tourismus- und Kulturgesellschaft zeigt dort Krimi-Dinner, Travestie- und Musicalrevuen, Kabarett und Lesungen.",
+        "descriptionAltLanguage": "de",
+        "venueTypes": ["cultural-centre"],
+        "reviewedAt": "2026-12-17T20:00:00Z"
+    },
+    "sources": [
+        {
+            "name": "Orangerie Oranienburg",
+            "url": "https://www.oranienburg-erleben.de/orangerie/",
+            "sourceType": "ORANGERIE_ORANIENBURG",
+            "enabled": true,
+            "importIntervalMinutes": 1440,
+            "maxRetries": 3
+        }
+    ]
+}

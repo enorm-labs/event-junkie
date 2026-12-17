@@ -10242,6 +10242,68 @@ Accept: application/json
 %}
 
 # ————————————————————————————————————————————————————————————
+# Orangerie Oranienburg
+# ————————————————————————————————————————————————————————————
+
+### --- Create Orangerie Oranienburg venue ---
+POST {{importer-host}}/api/admin/venues
+Content-Type: application/json
+
+{
+    "name": "Orangerie Oranienburg",
+    "address": "Kanalstraße 26a",
+    "city": "Oranienburg",
+    "postalCode": "16515",
+    "district": "oranienburg",
+    "latitude": 52.754461,
+    "longitude": 13.229665,
+    "websiteUrl": "https://www.oranienburg-erleben.de/orangerie/",
+    "description": "The orangery of Oranienburg's palace park, reopened in 2003 after restoration as a theatre, concert and festival hall, with a modern winter-garden annex that shows the building's history. The town's tourism and culture company stages crime dinners, travesty and musical revues, cabaret and readings there.",
+    "descriptionLanguage": "en",
+    "descriptionAlt": "Die Orangerie im Oranienburger Schlosspark, nach aufwändiger Sanierung 2003 als Theater-, Konzert- und Festsaal wiedereröffnet, mit einem modernen Wintergarten, der die Geschichte des Hauses zeigt. Die städtische Tourismus- und Kulturgesellschaft zeigt dort Krimi-Dinner, Travestie- und Musicalrevuen, Kabarett und Lesungen.",
+    "descriptionAltLanguage": "de",
+    "venueTypes": ["cultural-centre"],
+    "reviewedAt": "2026-12-17T20:00:00Z"
+}
+
+> {%
+    client.global.set("venue_id_orangerie_oranienburg", response.body.id);
+    client.test("Orangerie Oranienburg venue created", function () {
+        client.assert(response.status === 201, "Expected 201 but got " + response.status);
+    });
+%}
+
+### --- Create Orangerie Oranienburg event source ---
+POST {{importer-host}}/api/admin/event-sources
+Content-Type: application/json
+
+{
+    "venueId": {{venue_id_orangerie_oranienburg}},
+    "name": "Orangerie Oranienburg",
+    "url": "https://www.oranienburg-erleben.de/orangerie/",
+    "sourceType": "ORANGERIE_ORANIENBURG",
+    "enabled": true,
+    "importIntervalMinutes": 1440,
+    "maxRetries": 3
+}
+
+> {%
+    client.test("Orangerie Oranienburg event source created", function () {
+        client.assert(response.status === 201, "Expected 201 but got " + response.status);
+    });
+%}
+
+### --- Trigger initial Orangerie Oranienburg import ---
+POST {{importer-host}}/api/admin/event-sources/orangerie-oranienburg/import
+Accept: application/json
+
+> {%
+    client.test("Orangerie Oranienburg import triggered", function () {
+        client.assert(response.status === 202, "Expected 202 but got " + response.status);
+    });
+%}
+
+# ————————————————————————————————————————————————————————————
 # Orania.Berlin
 # ————————————————————————————————————————————————————————————
 

@@ -417,6 +417,9 @@ enum class EventSource {
     /** Orangerie Neukölln – the café and bar in the neo-baroque orangery of Körnerpark, with free DJ evenings and live Parkside Sessions. */
     ORANGERIE_NEUKOELLN,
 
+    /** Orangerie Oranienburg – the orangery in Oranienburg's palace park, reopened in 2003 as a hall for crime dinners, shows and readings. */
+    ORANGERIE_ORANIENBURG,
+
     /** Orania.Berlin – the bar of a Kreuzberg hotel in the 1912 Oranienpalast, with free jazz, piano and soul concerts booked by pianist Matti Klein. */
     ORANIA,
 
