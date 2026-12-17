@@ -28,7 +28,9 @@
       "artists": [],
       "promoterIds": [],
       "pinnedFields": [],
-      "festivalId": 2
+      "festivalId": 2,
+      "spokenLanguages": [],
+      "extraEventTypes": []
     },
     {
       "id": 5102,
@@ -57,7 +59,9 @@
       "free": false,
       "artists": [],
       "promoterIds": [],
-      "pinnedFields": []
+      "pinnedFields": [],
+      "spokenLanguages": [],
+      "extraEventTypes": []
     },
     {
       "id": 9201,
@@ -103,7 +107,9 @@
         }
       ],
       "promoterIds": [],
-      "pinnedFields": []
+      "pinnedFields": [],
+      "spokenLanguages": [],
+      "extraEventTypes": []
     },
     {
       "id": 9202,
@@ -152,7 +158,9 @@
       ],
       "promoterIds": [],
       "pinnedFields": [],
-      "featuredUntil": "2026-10-22T21:59:00Z"
+      "featuredUntil": "2026-10-22T21:59:00Z",
+      "spokenLanguages": [],
+      "extraEventTypes": []
     },
     {
       "id": 9203,
@@ -188,7 +196,9 @@
         }
       ],
       "promoterIds": [],
-      "pinnedFields": []
+      "pinnedFields": [],
+      "spokenLanguages": [],
+      "extraEventTypes": []
     },
     {
       "id": 9204,
@@ -224,7 +234,9 @@
         }
       ],
       "promoterIds": [],
-      "pinnedFields": []
+      "pinnedFields": [],
+      "spokenLanguages": [],
+      "extraEventTypes": []
     },
     {
       "id": 9205,
@@ -285,7 +297,9 @@
       "free": false,
       "artists": [],
       "promoterIds": [],
-      "pinnedFields": []
+      "pinnedFields": [],
+      "spokenLanguages": [],
+      "extraEventTypes": []
     },
     {
       "id": 9207,
@@ -314,7 +328,9 @@
       "free": false,
       "artists": [],
       "promoterIds": [],
-      "pinnedFields": []
+      "pinnedFields": [],
+      "spokenLanguages": [],
+      "extraEventTypes": []
     },
     {
       "id": 9208,
@@ -343,7 +359,9 @@
       "free": false,
       "artists": [],
       "promoterIds": [],
-      "pinnedFields": []
+      "pinnedFields": [],
+      "spokenLanguages": [],
+      "extraEventTypes": []
     },
     {
       "id": 9209,
@@ -372,7 +390,9 @@
       "free": false,
       "artists": [],
       "promoterIds": [],
-      "pinnedFields": []
+      "pinnedFields": [],
+      "spokenLanguages": [],
+      "extraEventTypes": []
     }
   ],
   "totalElements": 11,
