@@ -6,6 +6,7 @@ import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 import java.time.Clock
 import java.time.LocalDate
@@ -80,5 +81,36 @@ class SodaOverviewPageScraperTest {
     fun `types every listing as a party`() {
         events.map { it.eventType }.toSet() shouldBe setOf("PARTY")
         events.all { it.artists.isEmpty() } shouldBe true
+    }
+
+    /** The December 2026 markup: `h3.title` and `/events/<slug>` links without the `/de` prefix. */
+    @Nested
+    inner class H3Markup {
+        /** Snapshot taken on Thursday 17 December 2026, the listing's first event. */
+        private val clock: Clock = Clock.fixed(LocalDate.of(2026, 12, 17).atStartOfDay(ZoneId.of("Europe/Berlin")).toInstant(), ZoneId.of("Europe/Berlin"))
+
+        private val h3Events = SodaOverviewPageScraper(clock).scrape(fixtureDocument("soda/soda-overview-h3.html", baseUrl), baseUrl)
+
+        private fun h3Event(sourceIdSuffix: String): ScrapedEvent = h3Events.first { it.sourceId == "soda:$sourceIdSuffix" }
+
+        @Test
+        fun `extracts every event snippet`() {
+            h3Events shouldHaveSize 28
+        }
+
+        @Test
+        fun `keys the sourceId on the slug as before, so no row is re-keyed`() {
+            val social = h3Event("soda-social-club-17-12-2026")
+            social.title shouldBe "Soda Social Club"
+            social.eventDate shouldBe LocalDate.of(2026, 12, 17)
+            social.sourceUrl shouldBe "https://www.soda-berlin.de/events/soda-social-club-17-12-2026"
+        }
+
+        @Test
+        fun `infers the next year for a date after New Year`() {
+            val friday = h3Event("famous-friday-01-01-2027")
+            friday.eventDate shouldBe LocalDate.of(2027, 1, 1)
+            friday.ticketUrl shouldBe "https://www.soda-berlin.de/events/famous-friday-01-01-2027#tickets"
+        }
     }
 }

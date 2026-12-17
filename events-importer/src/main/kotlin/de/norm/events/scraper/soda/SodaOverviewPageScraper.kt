@@ -25,7 +25,7 @@ import java.time.MonthDay
  * Pure HTML parser for Soda Club Berlin's `/events` listing (overview) page.
  *
  * Upcoming nights sit under German month headings as `.event-snippet` cards: flyer
- * (`.thumbnail img`), title link to `/de/events/<slug>` (`h4.title a`), optional `#tickets`
+ * (`.thumbnail img`), title link to `/events/<slug>` (`.title a`), optional `#tickets`
  * button, and a calendar block (`.event-date-cal-weekday` / `-day` / `-month`) with German
  * weekday, day of month and **abbreviated** month — no year.
  *
@@ -70,7 +70,8 @@ class SodaOverviewPageScraper(
         snippet: Element,
         baseUrl: String
     ): ScrapedEvent? {
-        val link = snippet.selectFirst("h4.title a") ?: return null
+        // By class, not tag: the site moved the title from h4 to h3 in December 2026.
+        val link = snippet.selectFirst(".title a") ?: return null
         val href = link.attr("href").takeIf { it.isNotBlank() } ?: return null
         val title = link.text().blankToNull() ?: return null
         val eventDate = parseCalendarDate(snippet) ?: return null
