@@ -26,14 +26,28 @@ same question asked of `docs/`.
 ## Usage
 
 ```
-/update-docs                # every document — the default
+/update-docs                # every document in § What is swept — the default
 /update-docs <path>         # one file or directory
 /update-docs --report       # detect and report, change nothing
 ```
 
+### What is swept
+
+With no path, the sweep reads `docs/` and the documents outside it that describe the system:
+
+- `README.md`, `CONTRIBUTING.md` and `SECURITY.md`
+- the module and directory READMEs: `events-*/README.md`, `infra/README.md`, `deploy/**/README.md`, `perf/README.md` and `scripts/README.md`
+
+It does not read these, even when a path names them:
+
+- **The instructions to agents**: every `AGENTS.md`, `.github/instructions/`, `.claude/rules/`, `.agents/skills/` and `.github/copilot-instructions.md`.
+  An unattended run that edits its own instructions changes what the next run does, and nobody sees it happen.
+- **The site copy**: the `*.md` files under `events-frontend/src/views/`. They hold a voice, and the legal pages change only with LEGAL.md.
+- **Generated and vendored files**: a file whose header says it is generated, and every `VENDORED.md`.
+
 ## What "stale" means here, in the order worth checking
 
-Each row is mechanical. Start at the top: the findings get less certain as you go down, and the last two are where judgement is required.
+Each row is mechanical. Start at the top: the findings get less certain as you go down, and rows 5 to 7 are where judgement is required.
 
 | #   | Staleness                                                              | How to prove it                                                                    |
 | --- | ---------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
@@ -43,6 +57,40 @@ Each row is mechanical. Start at the top: the findings get less certain as you g
 | 4   | **A closed issue described as open**, or an open one described as done | `gh issue view <n> --json state`                                                   |
 | 5   | **An intermediate state that shipped**                                 | "will be", "planned", "once X lands" — where X has landed. git log is the check.   |
 | 6   | **A statement a later ADR contradicts**                                | Read the ADR. The ADR wins, and see the ADR rule below.                            |
+| 7   | **A list that should name every entry, and misses a new one**          | List the entries from the source of truth, then diff. The lists are named below.   |
+
+Rows 1 to 6 ask whether what a document says is still true. Row 7 asks the reverse: whether what exists is in the document. A row-1 sweep cannot
+find a missing entry, because there is no sentence to resolve. The outbound box in `PLATFORM_SETUP.md` §1.1 missed the application's data sources
+for months, and every nightly run read it as clean.
+
+**A count with no parity script is not corrected to the new number.** AGENTS.md forbids writing how many of something the repository holds. Rewrite the
+sentence so it names the items, links the place that lists them, or says "every". Change nothing else in the sentence. A count stays only when a parity
+script checks it, or when it is a dated measurement.
+
+### Start from what changed
+
+Drift starts in a change that missed its document. Before the full sweep, find what changed since the previous run, and check those documents first:
+
+1. List the changed paths: `git log --name-only --format= <previous-sha>..HEAD | sort -u`. With no previous commit, use `--since='2 days ago'`.
+2. For each changed path, find the documents that name it, or name its class, script, workflow or chart key: `git grep -l -- '<name>' -- docs '*.md'`.
+3. Read those passages against the change, before anything else. Report which commit each finding comes from.
+
+### The lists that must name every entry
+
+Each list below claims to be complete. Check each one against its source of truth, in both directions:
+
+- **Outbound connections.** The source is the egress rules in `deploy/charts/event-junkie/templates/networkpolicy.yaml`, and the `base-url` and
+  `*-base-url` keys in each `application.yaml`. Three documents list them: the _Outbound connections_ table in `docs/security/THREAT_MODEL.md` §1, the
+  outbound boxes in `docs/ops/PLATFORM_SETUP.md` §1.1, and the _B_ boundaries of THREAT_MODEL.md §2. A host in the source and not in a document is a
+  finding.
+- **Processors and sources.** Each outbound service that receives personal data on our behalf is a processor in `docs/LEGAL.md` §7.3a. Each service
+  that only gives us data is named as a source in §7. A new outbound service in neither place is a finding. **Report it, never apply it.** A processor
+  is a legal decision, and the privacy notice changes with it.
+- **Hand-made Secrets.** The source is every `existingSecret` in `deploy/charts/event-junkie/values.yaml` and both `deploy/clusters/*/helm-release.yaml`.
+  The document is `docs/ops/SECRETS.md`. `secrets-parity.sh` checks the document against itself, not against the chart.
+- **Components.** The source is every module `settings.gradle.kts` includes, and every top-level directory with a `package.json`. The document is the _Architecture_ table in `README.md`, and _Project Overview_ in AGENTS.md is reported, never edited.
+- **Trust boundaries.** A new outbound client, a new inbound route group or a new Secret is a new boundary or a change to one. Check that a _B_ row in
+  THREAT_MODEL.md covers it.
 
 ### The duplication pairs this repository keeps deliberately
 
@@ -75,8 +123,8 @@ Where a script already checks a pair, run the script. A check that exists and wa
 
 ## Steps
 
-1. **Detect first, and write the list down before editing anything.** The six rows above, in order. This step is the whole value of the command, and it is the
-   one an author skips.
+1. **Detect first, and write the list down before editing anything.** First § Start from what changed, then the seven rows above, in order. This step is the whole
+   value of the command, and it is the one an author skips.
 2. **Classify each finding**: `CORRECT` (the fact changed, the sentence must follow) · `DELETE` (the thing it documents is gone) · `LEAVE` (still true, or true
    and merely ugly). Deletion is a real answer — a section describing a removed feature is not improved by rewording.
 3. **Fix one document at a time, and say per document in the PR body what changed and why.** The branch lands as one commit (AGENTS.md
@@ -96,6 +144,10 @@ narrow: _"start with detecting staleness and reporting it, before letting anythi
 - **You have no subagent tool, and you work serially (#2102).** Check one `docs/` subtree, then the next, in this one turn. Do not plan work for helpers.
 - **Rows 1 to 4 only.** A path that does not resolve, a command that fails, a number that disagrees with its named source of truth, an issue whose state is
   wrong. Each is provable in one command and checkable by a reviewer in one glance.
+- **Start from what changed.** The workflow writes the commit the previous successful run read to `build/agent-docs/previous-sha`. Use it in
+  § Start from what changed. The checkout has the full history.
+- **Row 7 is reported, never applied.** Report the missing entry, the command that lists the source, and the proposed row or box. An added entry is new
+  prose, and in LEGAL.md it is a legal statement.
 - **Rows 5 and 6 are reported, never applied.** "This shipped" and "a later ADR contradicts this" both need a judgement about what the author meant. Report the
   sentence, the evidence and the proposed wording, and let a human write it.
 - **Step 4 does not run at all.** No simplification, no rewrite for length, no `asd-ste100` pass. The unattended run corrects facts and nothing else. A prose
@@ -130,7 +182,10 @@ ste-lint        at or below baseline, unchanged
 
 Then, in order of what a reviewer needs:
 
-- **Every finding not acted on, with the reason.** Out of scope, needs a judgement, reported for a human. This is the half that makes the report trustworthy —
-  a sweep that quietly fixed the four easy findings and said nothing about the two real ones reads exactly like a clean tree.
+- **Every new finding not acted on, with the reason.** Out of scope, needs a judgement, reported for a human. This is the half that makes the report
+  trustworthy — a sweep that quietly fixed the four easy findings and said nothing about the two real ones reads exactly like a clean tree.
+- **The findings carried over, one line each.** Unattended, the workflow puts the previous run's report at `build/agent-docs/previous-report.md`. A finding
+  that report already made, and that is still true, is not written out again. List it as one line: the file, the line and "still open since <date>". Say
+  in the line if it changed. A report that repeats the same paragraphs every night is a report nobody reads.
 - **Any sentence whose wording changed**, quoted before and after, with the fact that forced it. If a change cannot be paired with a changed fact, it should not
   have shipped.

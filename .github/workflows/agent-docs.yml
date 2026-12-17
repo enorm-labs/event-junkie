@@ -24,14 +24,16 @@ on:
         type: boolean
         default: true
       scope:
-        description: What to sweep — a path, or --report to detect and change nothing
+        description: What to sweep — a path, or --report to detect and change nothing. Empty sweeps the skill's § What is swept
         type: string
-        default: docs
+        default: ''
 
 permissions:
   contents: read
   # Reading issue state — a closed issue a document still calls open.
   issues: read
+  # Finding the previous successful run, and downloading its report.
+  actions: read
   id-token: write
 
 concurrency:
@@ -50,6 +52,32 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # The full history: the sweep starts from what changed since the previous run, and row 5 reads git log.
+          fetch-depth: 0
+
+      # The previous successful run's report and the commit it read. The skill reports a finding already
+      # in that report as one line, and checks first the documents the commits since then touched. The
+      # first run, or an expired artifact, leaves the files absent, and the skill falls back.
+      - name: Fetch the previous report
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          mkdir -p build/agent-docs
+          prev=$(gh run list -R "$REPO" -w agent-docs.yml -b main -s success -L 1 \
+            --json databaseId,headSha --jq '.[0] // empty | "\(.databaseId) \(.headSha)"')
+          if [ -z "$prev" ]; then
+            echo "No earlier successful run."
+            exit 0
+          fi
+          read -r run_id sha <<< "$prev"
+          echo "$sha" > build/agent-docs/previous-sha
+          if gh run download "$run_id" -R "$REPO" -n agent-report -D build/agent-docs; then
+            mv build/agent-docs/agent-report.md build/agent-docs/previous-report.md
+          else
+            echo "::warning::The report of run $run_id could not be downloaded. Every finding is reported as new."
+          fi
 
       # `format-markdown.sh` needs the pinned oxfmt from the frontend's lockfile, not one on PATH.
       - name: Set up Node.js
@@ -69,7 +97,8 @@ jobs:
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           display_report: true
-          prompt: /update-docs ${{ inputs.scope || 'docs' }} --unattended${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && ' --dry-run' || '' }}
+          # An empty scope is the fallback: the skill's § What is swept decides, not a path here.
+          prompt: /update-docs ${{ inputs.scope }} --unattended${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && ' --dry-run' || '' }}
           claude_args: |
             --model ${{ inputs.model || vars.CLAUDE_MODEL_DOCS || vars.CLAUDE_MODEL || 'opus' }}
             --max-turns 80
