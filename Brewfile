@@ -66,6 +66,8 @@ if flag?("EJ_OPERATOR")
   brew "sops"
   brew "age"
   brew "cosign"
+  # gpg: the signed SHA256SUMS of a node-pin release (rclone) before its checksums go into variables.tf
+  brew "gnupg"
   brew "scw"
   cask "keepassxc" unless File.exist?("/Applications/KeePassXC.app")
 end
