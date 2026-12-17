@@ -22,7 +22,7 @@ import java.time.Clock
  * client-side — so one fetch gets everything.
  * 2. [CrackBellmerOverviewPageScraper] parses every `.event-item`, supplying every stored field
  * and dropping the passed nights the listing carries.
- * 3. Each remaining event's `/events/<slug>` page adds its blurb and the doors line in it
+ * 3. Each remaining event's `/events/<slug>` page adds its blurb, the doors line in it and its ticket-shop link
  * ([CrackBellmerDetailPageScraper]).
  *
  * Step 3 runs in [enrichFromEventPage] rather than through that merge: the event page adds only
@@ -49,8 +49,8 @@ class CrackBellmerWebsiteImporter(
     override val enrichFromEventPage: (ScrapedEvent, Document) -> ScrapedEvent? = ::addEventPageFields
 
     /**
-     * The blurb, and the doors time and free-entry note of its doors line (#4930). A doors line
-     * without a note leaves the note to the blurb's first free-entry sentence (#6248).
+     * The blurb, the doors time and free-entry note of its doors line (#4930), and its ticket-shop link (#6792).
+     * A doors line without a note leaves the note to the blurb's first free-entry sentence (#6248).
      */
     private fun addEventPageFields(
         event: ScrapedEvent,
@@ -61,6 +61,7 @@ class CrackBellmerWebsiteImporter(
         return event.copy(
             description = description,
             doorsTime = doors?.time ?: event.doorsTime,
+            ticketUrl = detailPageScraper.scrapeTicketUrl(document) ?: event.ticketUrl,
             priceNote = doors?.freeEntryNote ?: detailPageScraper.scrapeFreeEntryNote(document) ?: event.priceNote
         )
     }
@@ -80,7 +81,11 @@ val CRACK_BELLMER_LIMITATIONS =
             verified = "2026-12-10"
         ),
         AcceptedLimitation(LimitedAspect.DESCRIPTION, "most event pages are a genre line and an act line, with no text", verified = "2026-12-07"),
-        AcceptedLimitation(LimitedAspect.TICKET_URL, "the venue links no ticket shop", verified = "2026-10-13"),
+        AcceptedLimitation(
+            LimitedAspect.TICKET_URL,
+            "most nights link no ticket shop; an Eventbrite link in the blurb is read",
+            verified = "2026-12-17"
+        ),
         AcceptedLimitation(LimitedAspect.IMAGE, "a night without a CMS poster renders the Webflow placeholder, so it has no image", verified = "2026-11-16"),
         AcceptedLimitation(LimitedAspect.PROMOTERS, "the venue presents every night itself", verified = "2026-10-13")
     )

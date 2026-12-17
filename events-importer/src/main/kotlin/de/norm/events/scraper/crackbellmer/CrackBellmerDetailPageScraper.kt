@@ -2,6 +2,7 @@ package de.norm.events.scraper.crackbellmer
 
 import de.norm.events.scraper.FREE_ENTRY_PHRASE
 import de.norm.events.scraper.SENTENCE_BREAK
+import de.norm.events.scraper.isTicketShop
 import de.norm.events.scraper.labelledClock
 import de.norm.events.scraper.mathAlphanumericsAsMarkup
 import org.jsoup.nodes.Document
@@ -12,7 +13,8 @@ import java.time.LocalTime
  *
  * The page renders the same `.event-detail-wrapper` card as the listing — title, time, genre,
  * lineup, poster — plus one thing the listing omits: a rich-text blurb. It spells the date
- * without a year, so it is no date source. It contributes the **blurb, the doors line in it and its free-entry line**,
+ * without a year, so it is no date source. It contributes the **blurb, the doors line in it, its free-entry line and its
+ * ticket-shop link**,
  * which is why [CrackBellmerWebsiteImporter] implements `EventImporter` directly rather than
  * extending [AbstractTwoPageWebsiteImporter][de.norm.events.scraper.AbstractTwoPageWebsiteImporter],
  * whose detail scraper is the primary source and must return a whole event (ADR-007 §"Shared
@@ -66,6 +68,16 @@ class CrackBellmerDetailPageScraper {
             .map(String::trim)
             .firstOrNull(FREE_ENTRY_PHRASE::containsMatchIn)
 
+    /**
+     * The first blurb link to a ticket shop ([TICKET_SHOPS]), or `null`. Most nights link none; a workshop
+     * sells through Eventbrite (event 18932). A link to anywhere else, an act's Instagram or RA, is no ticket link.
+     */
+    fun scrapeTicketUrl(document: Document): String? =
+        document
+            .select(BLURB_LINK)
+            .map { it.absUrl("href") }
+            .firstOrNull { isTicketShop(it, TICKET_SHOPS) }
+
     private fun blurbParagraphs(document: Document): List<String> =
         document
             .select(BLURB_PARAGRAPH)
@@ -83,6 +95,8 @@ class CrackBellmerDetailPageScraper {
 
     private companion object {
         const val BLURB_PARAGRAPH = ".event-content-wrapper .w-richtext p"
+        const val BLURB_LINK = ".event-content-wrapper .w-richtext a[href]"
+        val TICKET_SHOPS = setOf("eventbrite.com", "eventbrite.de")
 
         val BLANK_LINES = Regex("""\n{3,}""")
 
