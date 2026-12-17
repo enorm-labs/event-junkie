@@ -54,7 +54,7 @@ data class VenueRequest(
         description =
             "District as a canonical slug. One of Berlin's 23 pre-2001 districts, never a borough or an Ortsteil, " +
                 "or a zone-C town (`bernau`, `falkensee`, `hennigsdorf`, `kleinmachnow`, `koenigs-wusterhausen`, `ludwigsfelde`, " +
-                "`neuenhagen`, `oranienburg`, `potsdam`, `schoeneiche`)",
+                "`neuenhagen`, `oranienburg`, `potsdam`, `schoeneiche`, `woltersdorf`)",
         example = "kreuzberg"
     )
     val district: District? = null,

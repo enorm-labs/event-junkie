@@ -1,0 +1,253 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Kulturhaus Alte Schule//NONSGML Events//EN
+CALSCALE:GREGORIAN
+X-WR-CALNAME:Kulturhaus Alte Schule - Events
+X-ORIGINAL-URL:https://www.alte-schule-woltersdorf.de/events/event/
+X-WR-CALDESC:Kulturhaus Alte Schule - Events
+BEGIN:VEVENT
+UID:7f23p6utjd5g02v64rtvf7qkolelnm0t176u4cbodc9ttploh9srdjcq58@google.com
+STATUS:CONFIRMED
+DTSTAMP:20261217T222922Z
+CREATED:20261101T220155Z
+LAST-MODIFIED:20261217T210147Z
+DTSTART;TZID=Europe/Berlin:20261219T190000
+DTEND;TZID=Europe/Berlin:20261219T210000
+SUMMARY: Musikalischer Lyrikabend „Wortwechsel“
+DESCRIPTION: In diesem Jahr ist Konstantin Kilgers 13. Lyrik-Band im Eigenverlag (Edition „Blaupause“ von Mario Ihrke) erschienen. Es ist inzwischen zur Tradition geworden\,  dass er ein neues Buch in Woltersdorf in der Alten Schule vorstellt. Wortwechsel\, ein letztes Mal findet dieser Dialog mit den Bildern seines Freundes Egon Bresien statt\, der im vorigen Jahr im hohen […]
+X-ALT-DESC;FMTTYPE=text/html: <p>In diesem Jahr ist Konstantin Kilgers 13. Lyrik-Band im Eigenverlag (Edition "Blaupause" von Mario Ihrke) erschienen. Es ist inzwischen zur Tradition geworden\,  dass er ein neues Buch in Woltersdorf in der Alten Schule vorstellt.</p><p>Wortwechsel\, ein letztes Mal findet dieser Dialog mit den Bildern seines Freundes Egon Bresien statt\, der im vorigen Jahr im hohen Alter von 93 Jahren verstorben ist. Es sind seine letzten grafischen Blätter. So ist dieses Buch in memoriam Egon Bresien erschienen.</p><p>Wir freuen uns\, dass die Violinistin Bettina Sitte\, als langjährige Freundin Egon Bresiens\, diesen Abend musikalisch bereichert. Lassen sie sich an diesem Abend von den virtuosen Wortbildern und dem Klang der Violine verzaubern.</p><p>Eintritt: 10 €\, Reservierung: p-masked@example.de</p>
+CATEGORIES:Veranstaltungen
+LOCATION:Kulturhaus Alte Schule e.V.\, Rudolf-Breitscheid-Straße 27\, 15569 Woltersdorf\, Deutschland
+GEO:52.450024;13.755273
+ORGANIZER;CN="admin":MAILTO:p-masked@example.de
+URL;VALUE=URI:https://www.alte-schule-woltersdorf.de/events/event/musikalischer-lyrikabend-wortwechsel/
+ATTACH;FMTTYPE=image/jpeg:https://www.alte-schule-woltersdorf.de/wp-content/uploads/261219-Musikalische-Lesung-Konstantin-Kilger-DSCF5199-Kopie-r50-scaled.jpg
+END:VEVENT
+BEGIN:VEVENT
+UID:rmc7rop7ldbrup255kj0467aqef3oi37c798amjvm7rtf8ph253o2imb0h@google.com
+STATUS:CONFIRMED
+DTSTAMP:20261217T222922Z
+CREATED:20261114T080433Z
+LAST-MODIFIED:20261217T210146Z
+DTSTART;TZID=Europe/Berlin:20270115T190000
+DTEND;TZID=Europe/Berlin:20270115T210000
+SUMMARY: Neujahrsempfang des Vereins Kulturhaus Alte Schule
+DESCRIPTION: Für Mitglieder des Vereins Kulturhaus Alte Schule e.V.
+X-ALT-DESC;FMTTYPE=text/html: <p>Für Mitglieder des Vereins Kulturhaus Alte Schule e.V.</p>
+CATEGORIES:Veranstaltungen
+LOCATION:Kulturhaus Alte Schule e.V.\, Rudolf-Breitscheid-Straße 27\, 15569 Woltersdorf\, Deutschland
+GEO:52.450024;13.755273
+ORGANIZER;CN="admin":MAILTO:p-masked@example.de
+URL;VALUE=URI:https://www.alte-schule-woltersdorf.de/events/event/neujahrsempfang-des-vereins-kulturhaus-alte-schule/
+END:VEVENT
+BEGIN:VEVENT
+UID:71ld1hb4eegopu3g312bnb26js@google.com
+STATUS:CONFIRMED
+DTSTAMP:20261217T222922Z
+CREATED:20261101T220156Z
+LAST-MODIFIED:20261217T210146Z
+DTSTART;TZID=Europe/Berlin:20270116T190000
+DTEND;TZID=Europe/Berlin:20270116T210000
+SUMMARY: Art Jazz. Record Release Party mit dem Rico Haring Sextett
+DESCRIPTION: Der Berliner Pianist und Organist Rico Haring ist ein zeitgenössischer Komponist mit musikalischen Wurzeln in Amsterdam. Auf seinem neu veröffentlichten Album „Art Jazz“ verbindet er Elemente der klassischen Formsprache kunstvoll mit den Freiheiten der Jazz-Improvisation und schafft dadurch stets neue\, unverwechselbare Klänge. Auf der Record Release Party wird Haring von seinem Sextett aus internationalen Musikern […]
+X-ALT-DESC;FMTTYPE=text/html: <p>Der Berliner Pianist und Organist Rico Haring ist ein zeitgenössischer Komponist mit musikalischen Wurzeln in Amsterdam. Auf seinem neu veröffentlichten Album „Art Jazz“ verbindet er Elemente der klassischen Formsprache kunstvoll mit den Freiheiten der Jazz-Improvisation und schafft dadurch stets neue\, unverwechselbare Klänge. Auf der Record Release Party wird Haring von seinem Sextett aus internationalen Musikern begleitet\, Albensignierung im Anschluss inklusive.</p><p>Eintritt: 15 € (ermäßigt 10 €)\, Reservierung: p-masked@example.de</p>
+CATEGORIES:Veranstaltungen
+LOCATION:Kulturhaus Alte Schule e.V.\, Rudolf-Breitscheid-Straße 27\, 15569 Woltersdorf\, Deutschland
+GEO:52.450024;13.755273
+ORGANIZER;CN="admin":MAILTO:p-masked@example.de
+URL;VALUE=URI:https://www.alte-schule-woltersdorf.de/events/event/art-jazz-record-release-party-mit-dem-rico-haring-sextett/
+ATTACH;FMTTYPE=image/jpeg:https://www.alte-schule-woltersdorf.de/wp-content/uploads/270116-Konzert-Rico-Haring-Bild-quer.jpeg
+END:VEVENT
+BEGIN:VEVENT
+UID:t5bgpkj8gr4r0m7s2k9qn4ilk9hh1u1kp8ro6jlrqqjlgug69qjf6vh76o@google.com
+STATUS:CONFIRMED
+DTSTAMP:20261217T222922Z
+CREATED:20261027T080434Z
+LAST-MODIFIED:20261217T210147Z
+DTSTART;TZID=Europe/Berlin:20270122T190000
+DTEND;TZID=Europe/Berlin:20270122T220000
+SUMMARY: Spiele & Brot
+DESCRIPTION: Offener Spieleabend Der Raum ist vorbereitet für Strategie-\, Gesellschafts- und Kartenspiele in größeren Gruppen wie auch für Brettspiele zu zweit\, dabei kann im Laufe des Abends gut gewechselt werden. Vielfalt und Abwechslung ergeben sich daraus\, dass Besucher*innen eigene Lieblingsspiele mitbringen und vorstellen können (aber nicht müssen) – Geübte\, Anfänger\, Begeisterte und einfach Neugierige sind gleichermaßen […]
+X-ALT-DESC;FMTTYPE=text/html: <p>Offener Spieleabend</p><p>Der Raum ist vorbereitet für Strategie-\, Gesellschafts- und Kartenspiele in größeren Gruppen wie auch für Brettspiele zu zweit\, dabei kann im Laufe des Abends gut gewechselt werden.</p><p>Vielfalt und Abwechslung ergeben sich daraus\, dass Besucher*innen eigene Lieblingsspiele mitbringen und vorstellen können (aber nicht müssen) - Geübte\, Anfänger\, Begeisterte und einfach Neugierige sind gleichermaßen willkommen!</p><p><i>„Beim Spiel kann man einen Menschen in einer Stunde besser kennenlernen\, als im Gespräch in einem Jahr“ (Platon\, 427-348 v. Chr.)</i></p>
+CATEGORIES:Veranstaltungen
+LOCATION:Kulturhaus Alte Schule e.V.\, Rudolf-Breitscheid-Straße 27\, 15569 Woltersdorf\, Deutschland
+GEO:52.450024;13.755273
+ORGANIZER;CN="admin":MAILTO:p-masked@example.de
+URL;VALUE=URI:https://www.alte-schule-woltersdorf.de/events/event/spiele-brot/
+END:VEVENT
+BEGIN:VEVENT
+UID:596ufufrlmjmq1atf6930hh0k74ftq6knai1j7j4ejjt75laufsape6bj2@google.com
+STATUS:CONFIRMED
+DTSTAMP:20261217T222922Z
+CREATED:20261102T170412Z
+LAST-MODIFIED:20261217T210145Z
+DTSTART;TZID=Europe/Berlin:20270130T200000
+DTEND;TZID=Europe/Berlin:20270130T220000
+SUMMARY: Konzert: Blooze Doctors
+DESCRIPTION: Das Repertoire der Blooze Doctors beinhaltet vor allem klassischen Blues aus den verschiedensten Ecken Nordamerikas und auch recht moderne Bluessongs. Die Blooze Doctors spielen seit neuestem in einer völlig neuen Besetzung. Den Beat treiben Kai-Uwe Koch am Schlagzeug und André Predel am Bass voran\, unterstützt von Wolfgang Schlämann\, dem Rhythmusgitarristen. An den Lead- und Slide-Gitarren […]
+X-ALT-DESC;FMTTYPE=text/html: <p>Das Repertoire der Blooze Doctors beinhaltet vor allem klassischen Blues aus den verschiedensten Ecken Nordamerikas und auch recht moderne Bluessongs.</p><p>Die Blooze Doctors spielen seit neuestem in einer völlig neuen Besetzung. Den Beat treiben Kai-Uwe Koch am Schlagzeug und André Predel am Bass voran\, unterstützt von Wolfgang Schlämann\, dem Rhythmusgitarristen. An den Lead- und Slide-Gitarren begeistert Hansjörg Sand und an der Mundharmonika steht ihm Konstantin Kilger zur Seite\, der als Sänger den Auftritten zudem Farbe verleiht.</p><p>Eintritt: 14 €\, Reservierung: p-masked@example.de</p>
+CATEGORIES:Veranstaltungen
+LOCATION:Kulturhaus Alte Schule e.V.\, Rudolf-Breitscheid-Straße 27\, 15569 Woltersdorf\, Deutschland
+GEO:52.450024;13.755273
+ORGANIZER;CN="admin":MAILTO:p-masked@example.de
+URL;VALUE=URI:https://www.alte-schule-woltersdorf.de/events/event/konzert-blooze-doctors/
+ATTACH;FMTTYPE=image/jpeg:https://www.alte-schule-woltersdorf.de/wp-content/uploads/270130-Konzert-Blooze-Doctors-IMG-20260903-WA0002.jpg
+END:VEVENT
+BEGIN:VEVENT
+UID:a849g5tcsuofs9rb060693hpt5qsvb2pcoebhcuhe9dp598r95q8qp38e5@google.com
+STATUS:CONFIRMED
+DTSTAMP:20261217T222922Z
+CREATED:20261207T190055Z
+LAST-MODIFIED:20261217T210146Z
+DTSTART;TZID=Europe/Berlin:20270213T190000
+DTEND;TZID=Europe/Berlin:20270213T210000
+SUMMARY: Konzert: Devil’s Kitchen
+DESCRIPTION: Devil´s Kitchen – Country\, Folk und Satzgesang aus Berlin Devil´s Kitchen ist eine Berliner Coverband\, die mit einer besonderen Mischung aus Country\, Folk und mehrstimmigem Satzgesang begeistert. Mit Gitarre\, Bass\, Flöte\, Tamburin und ausdrucksstarken Stimmen interpretiert die Band bekannte Klassiker\, Traditionals und musikalische Entdeckungen. Ihr Repertoire reicht von amerikanischer Country- und Folkmusik bis hin zu […]
+X-ALT-DESC;FMTTYPE=text/html: <p>Devil´s Kitchen – Country\, Folk und Satzgesang aus Berlin</p><p>Devil´s Kitchen ist eine Berliner Coverband\, die mit einer besonderen Mischung aus Country\, Folk und mehrstimmigem Satzgesang begeistert.</p><p>Mit Gitarre\, Bass\, Flöte\, Tamburin und ausdrucksstarken Stimmen interpretiert die Band bekannte Klassiker\, Traditionals und musikalische Entdeckungen.</p><p>Ihr Repertoire reicht von amerikanischer Country- und Folkmusik bis hin zu deutschen Volksliedern und Spirituals.</p><p>In Musikkneipen\, auf Kleinkunstbühnen\, bei Kulturveranstaltungen\, auf privaten Feiern und in Kirchen weit über Berlin hinaus sorgen die drei Brüder und ihr Bassist authentisch\, vielseitig und mit viel Musizierfreude für gute Stimmung und eine unverwechselbare musikalische Atmosphäre.</p><p>Eintritt: 14 €\, Reservierung: <a href="mailto:p-masked@example.de" target="_blank">p-masked@example.de</a></p>
+CATEGORIES:Veranstaltungen
+LOCATION:Kulturhaus Alte Schule e.V.\, Rudolf-Breitscheid-Straße 27\, 15569 Woltersdorf\, Deutschland
+GEO:52.450024;13.755273
+ORGANIZER;CN="admin":MAILTO:p-masked@example.de
+URL;VALUE=URI:https://www.alte-schule-woltersdorf.de/events/event/konzert-devils-kitchen/
+ATTACH;FMTTYPE=image/jpeg:https://www.alte-schule-woltersdorf.de/wp-content/uploads/270213-Konzert-Devils-Kitchen-DSC_0093-scaled.jpg
+END:VEVENT
+BEGIN:VEVENT
+UID:sgoimr2271aq4g8odm47lpnfioei6sutfo33fpm4brb1u4pcmt4eroh178@google.com
+STATUS:CONFIRMED
+DTSTAMP:20261217T222922Z
+CREATED:20261115T190141Z
+LAST-MODIFIED:20261217T210145Z
+DTSTART;TZID=Europe/Berlin:20270221T160000
+DTEND;TZID=Europe/Berlin:20270221T183000
+SUMMARY: „Fast wär’s das Paradies“ – Ein spannender Multimedia-Vortrag über eine Weltumsegelung (Teil 1)
+DESCRIPTION: Im Sommer 2019 brachen der ehemalige Brandenburger Landtagsabgeordnete Michael Jungclaus und seine Frau Uta zu einer mehrjährigen Weltumsegelung auf. Während ihrer Reise beschäftigten sich die beiden nicht nur mit den seglerischen und touristischen Aspekten ihres Abenteuers\, sondern auch mit politischen und gesellschaftlichen Themen. Daraus entstanden zahlreiche Artikel und Interviews. Auf ihrer Webseite sailingdaphne.com sowie in […]
+X-ALT-DESC;FMTTYPE=text/html: <p>Im Sommer 2019 brachen der ehemalige Brandenburger Landtagsabgeordnete Michael Jungclaus und seine Frau Uta zu einer mehrjährigen Weltumsegelung auf. Während ihrer Reise beschäftigten sich die beiden nicht nur mit den seglerischen und touristischen Aspekten ihres Abenteuers\, sondern auch mit politischen und gesellschaftlichen Themen. Daraus entstanden zahlreiche Artikel und Interviews. Auf ihrer Webseite sailingdaphne.com sowie in dem unterhaltsamen Multimedia-Vortrag „Fast wär’s das Paradies“ präsentieren die beiden ihre Erlebnisse. </p><p>In Teil 1 der Vortragsreihe geht es auf der 12 Meter langen „DAPHNE“ von Stralsund bis nach Tahiti. Neben beeindruckenden Berichten\, Bildern und Videos von den traumhaften Inselwelten der Südsee beleuchtet Michael Jungclaus auch Umweltprobleme\, auf die er entlang seiner Reise gestoßen ist. Lassen Sie sich von faszinierenden Geschichten und Bildern inspirieren – ein Vortrag\, der sowohl unterhält als auch zum Nachdenken anregt. </p><p>Kurzes Video mit Eindrücken der Reise: https://youtu.be/JJCeBiZiGIQ?si=A_-do3q53OS2o0Mo</p><p>Eintritt: 8 €\, Reservierung: p-masked@example.de</p>
+CATEGORIES:Veranstaltungen
+LOCATION:Kulturhaus Alte Schule e.V.\, Rudolf-Breitscheid-Straße 27\, 15569 Woltersdorf\, Deutschland
+GEO:52.450024;13.755273
+ORGANIZER;CN="admin":MAILTO:p-masked@example.de
+URL;VALUE=URI:https://www.alte-schule-woltersdorf.de/events/event/fast-waers-das-paradies-ein-spannender-multimedia-vortrag-ueber-eine-weltumsegelung-teil-1/
+ATTACH;FMTTYPE=image/jpeg:https://www.alte-schule-woltersdorf.de/wp-content/uploads/270221-Weltumsegelung-Jungclaus-atlantik1-m.jpg
+END:VEVENT
+BEGIN:VEVENT
+UID:tviabn5uc8d1gs3m8koqeegfqj7vv8qurc72a8pf52v0tso1ska4kb6odm@google.com
+STATUS:CONFIRMED
+DTSTAMP:20261217T222922Z
+CREATED:20261203T080555Z
+LAST-MODIFIED:20261217T210146Z
+DTSTART;TZID=Europe/Berlin:20270226T180000
+DTEND;TZID=Europe/Berlin:20270226T200000
+SUMMARY: Saatgutbörse
+DESCRIPTION: Woltersdorf blüht Wir laden alle Gartenfreunde zur jährlichen Saatgut- und Zwiebeltauschaktion ein. Zu Beginn wird Ralf Haida\, NABU-Fredersdorf-Vogelsdorf\, einen Vortrag zum Thema „Naturnahe Gärten“ halten. Themenschwerpunkte sind: zunehmende Trockenheit\, Düngung\, Pflanzenauswahl u.v.m. Anschließend ist Zeit zum Fachsimpeln\, Tauschen und für nette Gespräche. Kommt vorbei\, wir freuen uns auf Euch und einen kreativen Austausch. Kontakt: w-masked@example.de
+X-ALT-DESC;FMTTYPE=text/html: <p>Woltersdorf blüht</p><p>Wir laden alle Gartenfreunde zur jährlichen Saatgut- und Zwiebeltauschaktion ein.</p><p>Zu Beginn wird Ralf Haida\, NABU-Fredersdorf-Vogelsdorf\, einen Vortrag zum Thema „Naturnahe Gärten“ halten. Themenschwerpunkte sind: zunehmende Trockenheit\, Düngung\, Pflanzenauswahl u.v.m.</p><p>Anschließend ist Zeit zum Fachsimpeln\, Tauschen und für nette Gespräche. Kommt vorbei\, wir freuen uns auf Euch und einen kreativen Austausch.</p><p>Kontakt: <a href="mailto:w-masked@example.de" target="_blank">w-masked@example.de</a></p><p></p>
+CATEGORIES:Veranstaltungen
+LOCATION:Kulturhaus Alte Schule e.V.\, Rudolf-Breitscheid-Straße 27\, 15569 Woltersdorf\, Deutschland
+GEO:52.450024;13.755273
+ORGANIZER;CN="admin":MAILTO:p-masked@example.de
+URL;VALUE=URI:https://www.alte-schule-woltersdorf.de/events/event/saatgutboerse/
+END:VEVENT
+BEGIN:VEVENT
+UID:3ivp1aq9o941qdkiq650ab08li6d07hs6l4798f8h01uisga1fqtjhpk9n@google.com
+STATUS:CONFIRMED
+DTSTAMP:20261217T222922Z
+CREATED:20261125T110839Z
+LAST-MODIFIED:20261217T210146Z
+DTSTART;TZID=Europe/Berlin:20270313T190000
+DTEND;TZID=Europe/Berlin:20270313T210000
+SUMMARY: Konzert: Marcel & Friends
+DESCRIPTION: Ein Sänger\, zwei Gitarristen und eine Bandmaschine aus dem Berliner Raum machen Chamber Rock.   Sie spielen Songs mit eingängigen Melodien und anspruchsvollen Texten aus den 60er Jahren und aus späteren Jahrzehnten im eigenen Gewand. Ein Sound\, der im Ohr bleibt und Emotionen freisetzt. Eintritt: 12 €\, Reservierung: p-masked@example.de
+X-ALT-DESC;FMTTYPE=text/html: <p>Ein Sänger\, zwei Gitarristen und eine Bandmaschine aus dem Berliner Raum machen Chamber Rock.<br /> <br />Sie spielen Songs mit eingängigen Melodien und anspruchsvollen Texten aus den 60er Jahren und aus späteren Jahrzehnten im eigenen Gewand. </p><p>Ein Sound\, der im Ohr bleibt und Emotionen freisetzt.</p><p>Eintritt: 12 €\, Reservierung: p-masked@example.de</p>
+CATEGORIES:Veranstaltungen
+LOCATION:Kulturhaus Alte Schule e.V.\, Rudolf-Breitscheid-Straße 27\, 15569 Woltersdorf\, Deutschland
+GEO:52.450024;13.755273
+ORGANIZER;CN="admin":MAILTO:p-masked@example.de
+URL;VALUE=URI:https://www.alte-schule-woltersdorf.de/events/event/konzert-marcel-friends/
+END:VEVENT
+BEGIN:VEVENT
+UID:37k944lk7eo2jp58asurktl825@google.com
+STATUS:CONFIRMED
+DTSTAMP:20261217T222922Z
+CREATED:20260909T071236Z
+LAST-MODIFIED:20261217T210147Z
+DTSTART;TZID=Europe/Berlin:20270410T190000
+DTEND;TZID=Europe/Berlin:20270410T210000
+SUMMARY: Konzert: Frau Neumann und die Herrlichkeit
+DESCRIPTION: Sandra N. & die Herrlichkeit\, das ist Singer-Songwriter-Musik ohne Schubladen. Mal deutsch\, mal spanisch\, mal fröhlich\, mal melancholisch\, mal überraschend sperrig\, oft hitverdächtig ohrwurmig und immer mit eigener Note. Dafür sorgt neben der charismatischen Frontfrau ihre dreiköpfige „Herrlichkeit“\, die mit abwechslungsreichen Gitarrensounds\, verträumten Trompetenklängen\, einem vollen Kontrabassbeat und einfühlsamer Percussion ein ganz besonderes Klangspektrum erzeugt. […]
+X-ALT-DESC;FMTTYPE=text/html: <p>Sandra N. & die Herrlichkeit\, das ist Singer-Songwriter-Musik ohne Schubladen. Mal deutsch\, mal spanisch\, mal fröhlich\, mal melancholisch\, mal überraschend sperrig\, oft hitverdächtig ohrwurmig und immer mit eigener Note. Dafür sorgt neben der charismatischen Frontfrau ihre dreiköpfige „Herrlichkeit“\, die mit abwechslungsreichen Gitarrensounds\, verträumten Trompetenklängen\, einem vollen Kontrabassbeat und einfühlsamer Percussion ein ganz besonderes Klangspektrum erzeugt.</p><p>Eintritt: 15 €\, Reservierung: p-masked@example.de</p>
+CATEGORIES:Veranstaltungen
+LOCATION:Kulturhaus Alte Schule e.V.\, Rudolf-Breitscheid-Straße 27\, 15569 Woltersdorf\, Deutschland
+GEO:52.450024;13.755273
+ORGANIZER;CN="admin":MAILTO:p-masked@example.de
+URL;VALUE=URI:https://www.alte-schule-woltersdorf.de/events/event/konzert-frau-neumann-und-die-herrlichkeit/
+ATTACH;FMTTYPE=image/jpeg:https://www.alte-schule-woltersdorf.de/wp-content/uploads/270410-Konzert-Frau-Neumann-und-die-Herrlichkeit-Sandra-Neumann-und-Band-scaled.jpg
+END:VEVENT
+BEGIN:VEVENT
+UID:rmcb9f8vrr94nok35judsvh3s68hqmvllinebj26mjfq8odm96t706hvp7@google.com
+STATUS:CONFIRMED
+DTSTAMP:20261217T222922Z
+CREATED:20261125T110840Z
+LAST-MODIFIED:20261217T210147Z
+DTSTART;TZID=Europe/Berlin:20270515T190000
+DTEND;TZID=Europe/Berlin:20270515T210000
+SUMMARY: Konzert: The Jumping Jack Society
+DESCRIPTION: Fünf Musiker aus dem Raum Erkner interpretieren die legendären Songs der Rolling Stones und anderer Helden der Rockgeschichte. Freut euch auf unverfälschten Rock‘n‘Roll und pure Spielfreude\, die den Sound der goldenen Ära wiederbelebt. Eintritt: 12 €\, Reservierung: p-masked@example.de
+X-ALT-DESC;FMTTYPE=text/html: <p>Fünf Musiker aus dem Raum Erkner interpretieren die legendären Songs der Rolling Stones und anderer Helden der Rockgeschichte. </p><p>Freut euch auf unverfälschten Rock‘n‘Roll und pure Spielfreude\, die den Sound der goldenen Ära wiederbelebt.</p><p>Eintritt: 12 €\, Reservierung: p-masked@example.de</p>
+CATEGORIES:Veranstaltungen
+LOCATION:Kulturhaus Alte Schule e.V.\, Rudolf-Breitscheid-Straße 27\, 15569 Woltersdorf\, Deutschland
+GEO:52.450024;13.755273
+ORGANIZER;CN="admin":MAILTO:p-masked@example.de
+URL;VALUE=URI:https://www.alte-schule-woltersdorf.de/events/event/konzert-the-jumping-jack-society/
+ATTACH;FMTTYPE=image/jpeg:https://www.alte-schule-woltersdorf.de/wp-content/uploads/270515-Konzert-Jumping-Jack-Society_Holger-Hemker-Axel-Hundertmark-Patric-Seliger-Heiko-Dierdorf-Hansjoerg-Sand-HQ-scaled.jpeg
+END:VEVENT
+BEGIN:VEVENT
+UID:58df78nrm36oghbiqt4jrhn8jg@google.com
+STATUS:CONFIRMED
+DTSTAMP:20261217T222922Z
+CREATED:20261115T190141Z
+LAST-MODIFIED:20261217T210146Z
+DTSTART;TZID=Europe/Berlin:20270626T200000
+DTEND;TZID=Europe/Berlin:20270626T220000
+SUMMARY: Konzert: Marie Séférian Quartett – Three Wishes
+DESCRIPTION: „Three Wishes“ ist das neue\, fünfte Album des Marie Séférian Quartetts. Die Stücke für dieses Album sind inspiriert von den Geschichten um Pannonica de Koenigswater (geb. Rothschild)\, die Muse und Unterstützerin vieler Jazzmusiker:innen im New York der 50er-80er Jahre war. Ihre Faszination für Pannonicas einzigartige Persönlichkeit hat Marie Séférian in diesem Album verarbeitet. Eine sorgfältig […]
+X-ALT-DESC;FMTTYPE=text/html: <p>„Three Wishes“ ist das neue\, fünfte Album des Marie Séférian Quartetts. Die Stücke für dieses Album sind inspiriert von den Geschichten um Pannonica de Koenigswater (geb. Rothschild)\, die Muse und Unterstützerin vieler Jazzmusiker:innen im New York der 50er-80er Jahre war. Ihre Faszination für Pannonicas einzigartige Persönlichkeit hat Marie Séférian in diesem Album verarbeitet. Eine sorgfältig kuratierte Auswahl aus Eigenkompositionen und Jazz-Standards erzählt die Geschichte von Pannonica\, auch bekannt als "Nica"\, die als prominente Förderin des Jazz die Karriere vieler legendärer Jazzmusiker:innen entscheidend prägte. </p><p>Mit schwebender Eleganz verbindet das Quartett Bilder\, Geschichten\, Poesie und Musik\, die bei aller Leichtigkeit nie ihre Tiefe verlieren. Eine musikalische Reise durch die Geschichte des Jazz\, des Schmerzes und der Liebe\, die beim Zuhörer noch lange nachklingt. Die Stimme der Jazzsängerin Marie Séférian: zart\, unglaublich schlank und gleichzeitig voller Ausdruckskraft. Sie ist eine der wenigen Jazzsängerinnen\, die die Kunst der Improvisation meisterhaft beherrscht. </p><p>Begleitet wird sie von einer hochkarätigen Band mit Niko Meinhold am Klavier\, Tim Kleinsorge am Kontrabass und Javier Reyes am Schlagzeug. </p><p>Das Quartett arbeitet seit 15 Jahren zusammen und hat sich durch zahlreiche Auftritte und Tourneen\, unter anderem im Libanon\, einen festen Platz in der Jazzszene erspielt. </p><p>Tradition und Eigenkomposition verschmelzen hier und so ist Marie Séférian mit ihren drei Musikern unzweifelhaft eine Bereicherung für den Jazz.</p><p>Besetzung:</p><ul><li>Marie Séférian (Stimme)</li><li>Niko Meinhold (Piano)</li><li>Tim Kleinsorge (Bass)</li><li>Javier Reyes (Drums)</li></ul><p>Eintritt: 20 €\, Reservierung: <a href="mailto:p-masked@example.de" target="_blank">p-masked@example.de</a></p>
+CATEGORIES:Veranstaltungen
+LOCATION:Kulturhaus Alte Schule e.V.\, Rudolf-Breitscheid-Straße 27\, 15569 Woltersdorf\, Deutschland
+GEO:52.450024;13.755273
+ORGANIZER;CN="admin":MAILTO:p-masked@example.de
+URL;VALUE=URI:https://www.alte-schule-woltersdorf.de/events/event/konzert-marie-seferian-quartett-three-wishes/
+ATTACH;FMTTYPE=image/jpeg:https://www.alte-schule-woltersdorf.de/wp-content/uploads/270626-Marie-Seferian-Quartett-scaled.jpg
+END:VEVENT
+BEGIN:VEVENT
+UID:c0v280f119q3jjvqiu2okj4u2q7ildri4dqop1kiugafkft3gkus8ldo0g@google.com
+STATUS:CONFIRMED
+DTSTAMP:20261217T222922Z
+CREATED:20261031T121533Z
+LAST-MODIFIED:20261217T210146Z
+DTSTART;TZID=Europe/Berlin:20270820T180000
+DTEND;TZID=Europe/Berlin:20270820T210000
+SUMMARY: Weiße Tafel
+DESCRIPTION: Vereinsmitglieder\, Freunde und Interessierte treffen sich zur „Weißen Tafel“ vor dem Kulturhaus Alte Schule. Es wird aufgetischt mit leckerem mitgebrachtem Essen. Bei einem Glas Wein oder Wasser ist Gelegenheit\, um in gemütlicher Runde Erlebnisse auszutauschen und Pläne für das neue Kulturhaus-Jahr zu schmieden.
+X-ALT-DESC;FMTTYPE=text/html: <p>Vereinsmitglieder\, Freunde und Interessierte treffen sich zur „Weißen Tafel“ vor dem Kulturhaus Alte Schule. Es wird aufgetischt mit leckerem mitgebrachtem Essen. Bei einem Glas Wein oder Wasser ist Gelegenheit\, um in gemütlicher Runde Erlebnisse auszutauschen und Pläne für das neue Kulturhaus-Jahr zu schmieden.</p>
+CATEGORIES:Veranstaltungen
+LOCATION:Kulturhaus Alte Schule e.V.\, Rudolf-Breitscheid-Straße 27\, 15569 Woltersdorf\, Deutschland
+GEO:52.450024;13.755273
+ORGANIZER;CN="admin":MAILTO:p-masked@example.de
+URL;VALUE=URI:https://www.alte-schule-woltersdorf.de/events/event/weisse-tafel/
+ATTACH;FMTTYPE=image/jpeg:https://www.alte-schule-woltersdorf.de/wp-content/uploads/2025-09-05-19.02.09-Weisse-Tafel-scaled.jpg
+END:VEVENT
+BEGIN:VTIMEZONE
+TZID:Europe/Berlin
+BEGIN:STANDARD
+TZOFFSETFROM:+0200
+TZOFFSETTO:+0100
+DTSTART:20261025T010000
+TZNAME:CET
+END:STANDARD
+BEGIN:DAYLIGHT
+TZOFFSETFROM:+0100
+TZOFFSETTO:+0200
+DTSTART:20270328T010000
+TZNAME:CEST
+END:DAYLIGHT
+END:VTIMEZONE
+END:VCALENDAR

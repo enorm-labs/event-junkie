@@ -12,6 +12,7 @@ import de.norm.events.scraper.aeg.UBER_ARENA_LIMITATIONS
 import de.norm.events.scraper.aeg.UBER_EATS_MUSIC_HALL_LIMITATIONS
 import de.norm.events.scraper.altekantine.ALTE_KANTINE_LIMITATIONS
 import de.norm.events.scraper.altemuenze.ALTE_MUENZE_LIMITATIONS
+import de.norm.events.scraper.alteschule.KULTURHAUS_ALTE_SCHULE_LIMITATIONS
 import de.norm.events.scraper.amt.AMT_LIMITATIONS
 import de.norm.events.scraper.apostelpaulus.APOSTEL_PAULUS_KIRCHE_LIMITATIONS
 import de.norm.events.scraper.arcanoa.ARCANOA_LIMITATIONS
@@ -329,6 +330,7 @@ object AcceptedLimitations {
             KONRAD_TOENZ_LIMITATIONS,
             KUEHLSPOT_LIMITATIONS,
             KULTURGIESSEREI_LIMITATIONS,
+            KULTURHAUS_ALTE_SCHULE_LIMITATIONS,
             KULTURHAUS_BABELSBERG_LIMITATIONS,
             KULTURHAUS_SPANDAU_LIMITATIONS,
             LARK_LIMITATIONS,
