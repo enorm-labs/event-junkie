@@ -149,6 +149,7 @@ private val LISTS_WHOLE_PROGRAMME: Set<EventSource> =
         EventSource.ARCANOA,
         EventSource.ASTRA,
         EventSource.AUSLAND,
+        EventSource.BACKSTEINBOOT,
         EventSource.BADEHAUS,
         EventSource.BAIZ,
         EventSource.BALLHAUS_BERLIN,
