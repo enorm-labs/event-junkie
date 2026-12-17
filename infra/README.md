@@ -116,13 +116,16 @@ Only `-tfstate` is genuinely unavoidable by hand, and it is unavoidable for the 
 ## Running it
 
 Credentials come from [`.envrc.example`](.envrc.example) via [direnv](https://direnv.net/), which loads them on entering `infra/` and **unloads them on
-leaving** — so a token with full read/write over the Hetzner project is not sitting in the environment of every unrelated command afterwards. It reads the
-three secrets from the macOS Keychain, so no credential is written to a file inside a public repository's working tree. One-time setup:
+leaving** — so a token with full read/write over the Hetzner project is not sitting in the environment of every unrelated command afterwards. It reads every
+secret it exports from the macOS Keychain, so no credential is written to a file inside a public repository's working tree. One-time setup:
 
 ```sh
 security add-generic-password -a "$USER" -s event-junkie-hcloud-token  -w   # prompts; stays out of shell history
 security add-generic-password -a "$USER" -s event-junkie-s3-access-key -w
 security add-generic-password -a "$USER" -s event-junkie-s3-secret-key -w
+security add-generic-password -a "$USER" -s event-junkie-scw-access-key -w
+security add-generic-password -a "$USER" -s event-junkie-scw-secret-key -w
+security add-generic-password -a "$USER" -s event-junkie-scw-organization-id -w
 
 cd infra
 cp .envrc.example .envrc && direnv allow

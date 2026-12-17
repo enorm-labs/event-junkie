@@ -62,8 +62,8 @@ app:
   api:
     # The largest page any admin list returns. `@PageableDefault` sets a default and never a
     # maximum, and `spring.data.web.pageable.max-page-size` is servlet-only, so
-    # StableSortPageableArgumentResolver applies this. 100 is what the scripts ask for, and the
-    # largest table an operator reads whole (every source) fits; since #810 a clamped response says so.
+    # StableSortPageableArgumentResolver applies this. 100 is what the scripts ask for; since #810 a
+    # clamped response says so.
     max-page-size: 100
   import:
     # Maximum number of event sources imported concurrently (bounded by coroutine Semaphore)
