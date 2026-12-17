@@ -54,6 +54,9 @@ function problems(report: AccountReport): string {
     <SectionLabel as="h2">{{ t('account.myReports.title') }}</SectionLabel>
     <ErrorLine v-if="problem">{{ problem }}</ErrorLine>
     <template v-else-if="reports">
+      <p class="text-body text-muted-foreground">
+        {{ t(reports.length ? 'account.myReports.intro' : 'account.myReports.empty') }}
+      </p>
       <ul v-if="reports.length" :class="CARD_LIST_CLASS">
         <li v-for="report in reports" :key="`${report.kind}/${report.slug}`" class="py-3">
           <RouterLink
@@ -69,9 +72,6 @@ function problems(report: AccountReport): string {
           <p v-if="problems(report)" class="text-meta">{{ problems(report) }}</p>
         </li>
       </ul>
-      <p class="text-body text-muted-foreground">
-        {{ t(reports.length ? 'account.myReports.intro' : 'account.myReports.empty') }}
-      </p>
     </template>
   </section>
 </template>

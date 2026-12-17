@@ -152,7 +152,7 @@ onMounted(() => {
             {{ t('account.passkeys.cancel') }}
           </Button>
         </form>
-        <div v-else class="min-w-0">
+        <div v-else class="min-w-0 flex-1">
           <p class="text-body font-medium">{{ passkey.name }}</p>
           <p class="text-meta text-muted-foreground">
             {{ t('account.passkeys.added', { date: date(passkey.createdAt) }) }}
@@ -161,7 +161,7 @@ onMounted(() => {
             </template>
           </p>
         </div>
-        <div v-if="editing !== passkey.id" class="flex gap-2">
+        <div v-if="editing !== passkey.id" class="flex shrink-0 gap-2">
           <Button size="sm" variant="ghost" @click="startRename(passkey)">
             {{ t('account.passkeys.rename') }}
           </Button>

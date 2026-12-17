@@ -23,7 +23,7 @@ import { ApiError, describeError } from '@/api/client'
 import type { AccountNotification } from '@/api/types'
 import { useLocalePath } from '@/composables/useLocalePath'
 import { useSession } from '@/composables/useSession'
-import { berlinDateOf, formatLongDate, todayIso, yesterdayIso } from '@/lib/format'
+import { berlinDateOf, formatShortDate, todayIso, yesterdayIso } from '@/lib/format'
 import { NOTIFICATIONS_READ } from '@/lib/notifications'
 
 const PAGE = 50
@@ -55,7 +55,7 @@ const days = computed(() => {
           ? t('account.notifications.page.today')
           : day === yesterday
             ? t('account.notifications.page.yesterday')
-            : formatLongDate(day, locale.value)
+            : formatShortDate(day, locale.value, Number(today.slice(0, 4)))
       group = { day, label, entries: [] }
       groups.push(group)
     }
@@ -151,7 +151,7 @@ onMounted(async () => {
   <ListPage :title="t('pageTitle.notifications')">
     <template #header>
       <p class="text-body text-muted-foreground">{{ t('account.notifications.page.intro') }}</p>
-      <div class="flex flex-wrap items-center justify-between gap-2">
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
         <div :aria-label="t('account.notifications.page.filter')" class="flex gap-2" role="group">
           <ToggleButton :pressed="!unreadOnly" size="sm" @click="setUnread(false)">
             {{ t('account.notifications.page.all') }}

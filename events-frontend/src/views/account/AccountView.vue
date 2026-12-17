@@ -97,20 +97,21 @@ function since(createdAt?: string): string {
       </p>
 
       <template v-else-if="account">
-        <div class="space-y-1">
-          <p class="text-body font-medium">
-            {{ t('account.page.signedInAs', { email: account.email }) }}
-          </p>
-          <p class="text-meta text-muted-foreground">
-            {{ t('account.page.since', { date: since(account.createdAt) }) }}
-          </p>
+        <div class="space-y-3">
+          <div class="space-y-1">
+            <p class="text-body font-medium">
+              {{ t('account.page.signedInAs', { email: account.email }) }}
+            </p>
+            <p class="text-meta text-muted-foreground">
+              {{ t('account.page.since', { date: since(account.createdAt) }) }}
+            </p>
+          </div>
+          <Button as-child variant="outline">
+            <RouterLink :to="{ path: localePath('/following'), query: { tab: 'follows' } }">{{
+              t('account.page.following')
+            }}</RouterLink>
+          </Button>
         </div>
-
-        <Button as-child variant="outline">
-          <RouterLink :to="{ path: localePath('/following'), query: { tab: 'follows' } }">{{
-            t('account.page.following')
-          }}</RouterLink>
-        </Button>
 
         <NotificationSettings
           :change-push="account.changePush ?? true"
