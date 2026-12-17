@@ -272,7 +272,7 @@ class EventClassificationCheck(
         var comedyShowSkipped = false
             private set
 
-        fun all(): List<NewSuggestion> = listOfNotNull(eventType(), artists(), features(), startTime(), pricePresale(), priceBoxOffice())
+        fun all(): List<NewSuggestion> = listOfNotNull(eventType(), extraEventTypes(), artists(), features(), startTime(), pricePresale(), priceBoxOffice())
 
         /**
          * None against the venue's own type: accepting one would pin the model's guess over the venue's badge (#3607).
@@ -290,6 +290,27 @@ class EventClassificationCheck(
                 return null
             }
             return NewSuggestion(target.id, FIELD_EVENT_TYPE, target.eventType, found.value.name, found.evidence, found.confidence, model)
+        }
+
+        /**
+         * The stored extra types plus the ones the model found, as the full set the PUT stores (#6763). A type the event
+         * already carries adds nothing, so a finding of only those is no suggestion. Unlike [eventType], it holds against the
+         * venue's own type and between COMEDY and SHOW: it adds a second kind of night and replaces nothing.
+         */
+        private fun extraEventTypes(): NewSuggestion? {
+            val found = answer.extraEventTypes?.confident(floor.eventType) ?: return null
+            val names = found.value.map { it.name }.toSet() + target.extraEventTypes
+            val proposed = EventType.entries.map { it.name }.filter { it in names && it != target.eventType }
+            if (proposed.toSet() == target.extraEventTypes.toSet()) return null
+            return NewSuggestion(
+                target.id,
+                FIELD_EXTRA_EVENT_TYPES,
+                target.extraEventTypes.joinToString(LIST_SEPARATOR).ifEmpty { null },
+                proposed.joinToString(LIST_SEPARATOR),
+                found.evidence,
+                found.confidence,
+                model
+            )
         }
 
         /**
@@ -353,6 +374,7 @@ class EventClassificationCheck(
         const val CHECK_NAME = "event-classification"
 
         private const val FIELD_EVENT_TYPE = "eventType"
+        private const val FIELD_EXTRA_EVENT_TYPES = "extraEventTypes"
         const val FIELD_ARTISTS = "artists"
         private const val FIELD_FEATURES = "features"
         const val FIELD_START_TIME = "startTime"

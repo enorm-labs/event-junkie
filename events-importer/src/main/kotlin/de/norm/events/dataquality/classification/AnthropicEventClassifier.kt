@@ -39,7 +39,7 @@ sealed interface ClassifierResult {
 }
 
 /**
- * Asks Claude, through Spring AI, what one event is: its type, the acts in its title, the uncertain
+ * Asks Claude, through Spring AI, what one event is: its type and any extra type, the acts in its title, the uncertain
  * event features, and a start time and prices from its text (#3241).
  *
  * The shared [AnthropicClient] (ADR-041 rule 1, ADR-050), with its own model and key properties.
@@ -139,6 +139,10 @@ class AnthropicEventClassifier(
               - A tribute band, an orchestra or a band is CONCERT, also when the text calls the evening a show or a stage production. The word Show alone decides nothing.
               - When the text names neither the kind of stage show nor its genre, leave out eventType.
               - FESTIVAL is only for an event over several days or stages, never for one night of a series.
+            - "extraEventTypes": {"value", "evidence", "confidence"}. value lists the event types the night is besides eventType, from the same list. Extra type rules:
+              - Give it only when the text names a second kind of night beside the main one, such as comedians at a SHOW or a reading before a CONCERT.
+              - Never list the eventType you gave, and never OTHER. A support act, an aftershow party or the word Show alone is no second kind of night.
+              - When the night is one kind, leave out extraEventTypes.
             - "titleActs": {"value", "evidence", "confidence"}. value lists the performing artists, bands and DJs the title names. Act rules:
               - Write each name complete, exactly as the title writes it. Never cut a name to a first name or a part of it. Leave out only a trailing tour or edition suffix, such as "Tour 2026" or "Live 2026".
               - When the title holds only a part of a name, leave out titleActs.

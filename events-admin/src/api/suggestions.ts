@@ -2,7 +2,7 @@
  * The importer's suggestion store: the fixes a data-quality check proposes, typed from the
  * generated schema.
  *
- * A check only proposes (ADR-041).  * Accept applies the value with `PUT /api/admin/events/{id}`, or
+ * A check only proposes (ADR-041). Accept applies the value with `PUT /api/admin/events/{id}`, or
  * `PUT /api/admin/events/{id}/features` for features. Both pin the field (ADR-042). Then the suggestion
  * is marked accepted, and the value goes to the other dates of the show that hold the same stored
  * value (#4736).
@@ -49,6 +49,7 @@ const SUGGESTION_PAGE_SIZE = 20
 /** The pin each field this app applies sets. The lineup is a join table, so `artists` pins `lineup`. */
 const PINS: Record<string, string> = {
   eventType: 'eventType',
+  extraEventTypes: 'extraEventTypes',
   artists: 'lineup',
   startTime: 'startTime',
   doorsTime: 'doorsTime',
@@ -63,7 +64,7 @@ export function cannotApply(field: string): string | null {
   return null
 }
 
-/** The `artists` and `features` values are lists joined by "; ". An empty value means none. */
+/** The `artists`, `features` and `extraEventTypes` values are lists joined by "; ". An empty value means none. */
 export function listItems(value: string): string[] {
   return value
     .split(';')
@@ -174,6 +175,12 @@ async function withProposal(
     case 'eventType':
       if (!EVENT_TYPES.includes(value as EventType)) throw new Error(`"${value}" is no event type.`)
       return { ...request, eventType: value as EventType }
+    case 'extraEventTypes': {
+      const types = listItems(value)
+      const unknown = types.filter((type) => !EVENT_TYPES.includes(type as EventType))
+      if (unknown.length > 0) throw new Error(`"${unknown.join('", "')}" is no event type.`)
+      return { ...request, extraEventTypes: types as EventType[] }
+    }
     case 'startTime':
     case 'doorsTime':
       if (!/^\d{2}:\d{2}$/.test(value)) throw new Error(`"${value}" is no time.`)
@@ -225,6 +232,8 @@ async function storedForm(event: AdminEvent, field: string, fetchFn: typeof fetc
   switch (field) {
     case 'eventType':
       return event.eventType
+    case 'extraEventTypes':
+      return event.extraEventTypes.join('; ') || null
     case 'startTime':
       return event.startTime?.slice(0, 5) ?? null
     case 'doorsTime':
@@ -268,6 +277,16 @@ async function applyTo(
     (await storedForm(event, suggestion.field, fetchFn)) !== suggestion.storedValue
   ) {
     throw new Error('This date holds another value.')
+  }
+  // The proposal is the full set, so a PUT over a changed set would drop a type added since the check ran.
+  if (
+    suggestion.field === 'extraEventTypes' &&
+    (event.extraEventTypes.join('; ') || null) !== suggestion.storedValue
+  ) {
+    throw new Error(
+      'The extra types of the event changed since the check ran. ' +
+        'The suggestion stays open: reject it, or edit the event.',
+    )
   }
   // The genre goes back untrimmed, as read, so the PUT does not pin it.
   const unchanged = {

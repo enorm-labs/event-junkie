@@ -45,6 +45,8 @@ data class FeatureVerdict(
 /** What survived [ClassificationValidator]. A field the model left out, or one that failed a check, is null or absent. */
 data class ClassificationAnswer(
     val eventType: Finding<EventType>? = null,
+    /** The types the night is besides its main one, never [eventType] or [EventType.OTHER] (#6763). */
+    val extraEventTypes: Finding<List<EventType>>? = null,
     /** The title words the model names as acts. An empty list says the title names no act. */
     val titleActs: Finding<List<String>>? = null,
     val features: List<FeatureVerdict> = emptyList(),
@@ -56,6 +58,7 @@ data class ClassificationAnswer(
 /** The check a part of an answer failed. The drop line names it, so a night's drops can be read from the log (#5198). */
 private enum class ClassificationCheck {
     VALUE_INVALID,
+    VALUE_NAMES_PRIMARY,
     FEATURE_UNKNOWN,
     FEATURE_NOT_ASKED,
     CONFIRMED_NOT_BOOLEAN,
@@ -102,7 +105,8 @@ object ClassificationValidator {
         fun <T> finding(
             name: String,
             parse: (JsonNode) -> T?,
-            named: (T, String) -> Boolean = { _, _ -> true }
+            named: (T, String) -> Boolean = { _, _ -> true },
+            refused: (T) -> ClassificationCheck? = { null }
         ): Finding<T>? {
             val node = root.get(name)?.takeUnless { it.isNull } ?: return null
             val value = node.get("value")?.takeUnless { it.isNull }?.let(parse)
@@ -112,7 +116,8 @@ object ClassificationValidator {
                 if (value == null) {
                     ClassificationCheck.VALUE_INVALID
                 } else {
-                    evidenceCheck(evidence, confidence, source)
+                    refused(value)
+                        ?: evidenceCheck(evidence, confidence, source)
                         ?: ClassificationCheck.EVIDENCE_DOES_NOT_NAME_VALUE.takeUnless { named(value, evidence) }
                 }
             return if (value == null || check != null) {
@@ -124,9 +129,14 @@ object ClassificationValidator {
             }
         }
 
+        val eventType = finding("eventType", { node -> EventType.entries.firstOrNull { it.name == node.asString("") } })
         val answer =
             ClassificationAnswer(
-                eventType = finding("eventType", { node -> EventType.entries.firstOrNull { it.name == node.asString("") } }),
+                eventType = eventType,
+                extraEventTypes =
+                    finding("extraEventTypes", ::extraEventTypes, refused = { types ->
+                        ClassificationCheck.VALUE_NAMES_PRIMARY.takeIf { eventType != null && eventType.value in types }
+                    }),
                 titleActs = finding("titleActs", { node -> titleActs(node, input.title) }),
                 features = verdicts(root.get("features"), input, source, dropped),
                 startTime = finding("startTime", { node -> ModelAnswer.time(node.asString("")) }, ModelAnswer::namesHour),
@@ -135,6 +145,14 @@ object ClassificationValidator {
             )
         if (dropped.isNotEmpty()) logger.warn { "Dropped ${dropped.size} classification answer(s) that failed a check: ${dropped.joinToString()}" }
         return answer
+    }
+
+    /** A non-empty list of known types, in [EventType] order. `OTHER` is no second kind of night, so it fails the whole list. */
+    private fun extraEventTypes(node: JsonNode): List<EventType>? {
+        if (!node.isArray || node.isEmpty) return null
+        val names = node.toList().map { it.asString("") }
+        val types = names.map { name -> EventType.entries.firstOrNull { it.name == name } ?: return null }
+        return if (EventType.OTHER in types) null else EventType.entries.filter { it in types }
     }
 
     /** An act must be a whole name in the title. A name the model made up or took from the description is refused. */

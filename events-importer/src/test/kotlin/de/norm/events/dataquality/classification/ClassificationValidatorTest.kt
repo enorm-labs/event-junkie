@@ -224,6 +224,40 @@ class ClassificationValidatorTest {
     }
 
     @Test
+    fun `extra types are read in EventType order, and a list that names OTHER, an unknown type or nothing is dropped`() {
+        extraTypes("""["READING", "COMEDY"]""") shouldBe listOf(EventType.COMEDY, EventType.READING)
+        extraTypes("""["COMEDY", "OTHER"]""").shouldBeNull()
+        extraTypes("""["STANDUP"]""").shouldBeNull()
+        extraTypes("[]").shouldBeNull()
+        extraTypes("\"COMEDY\"").shouldBeNull()
+    }
+
+    @Test
+    @DisplayName("an extra type that repeats the answer's own eventType is dropped, and the drop line names the check (#6763)")
+    fun `extra type naming the primary is dropped`() {
+        val raw =
+            """
+            {"eventType": {"value": "CONCERT", "evidence": "Support: Blond", "confidence": 0.9},
+             "extraEventTypes": {"value": ["CONCERT", "COMEDY"], "evidence": "Support: Blond", "confidence": 0.9}}
+            """.trimIndent()
+
+        val answer = ClassificationValidator.parse(raw, input).shouldNotBeNull()
+
+        answer.eventType?.value shouldBe EventType.CONCERT
+        answer.extraEventTypes.shouldBeNull()
+        dropLine(raw) shouldBe
+            "Dropped 1 classification answer(s) that failed a check: extraEventTypes VALUE_NAMES_PRIMARY ([CONCERT, COMEDY])"
+    }
+
+    @Test
+    fun `extra types whose evidence the input does not contain are dropped`() {
+        ClassificationValidator
+            .parse("""{"extraEventTypes": {"value": ["COMEDY"], "evidence": "mit Comedians", "confidence": 0.9}}""", input)
+            ?.extraEventTypes
+            .shouldBeNull()
+    }
+
+    @Test
     fun `a sound answer logs no drop line`() {
         dropLine("""{"eventType": {"value": "CONCERT", "evidence": "Support: Blond", "confidence": 0.9}}""").shouldBeNull()
     }
@@ -240,6 +274,12 @@ class ClassificationValidatorTest {
             appender.stop()
         }
     }
+
+    private fun extraTypes(value: String): List<EventType>? =
+        ClassificationValidator
+            .parse("""{"extraEventTypes": {"value": $value, "evidence": "Support: Blond", "confidence": 0.9}}""", input)
+            ?.extraEventTypes
+            ?.value
 
     private fun acts(
         act: String,

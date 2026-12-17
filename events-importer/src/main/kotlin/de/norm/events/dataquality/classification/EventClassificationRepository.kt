@@ -23,6 +23,8 @@ data class ClassificationTarget(
     val subtitle: String?,
     val description: String?,
     val eventType: String,
+    /** The types the event carries besides [eventType], in [de.norm.events.event.EventType] order. */
+    val extraEventTypes: List<String>,
     val startTime: LocalTime?,
     val pricePresale: BigDecimal?,
     val priceBoxOffice: BigDecimal?,
@@ -118,7 +120,7 @@ class EventClassificationRepository(
         template.databaseClient
             .sql(
                 """
-                SELECT e.id, e.title, e.subtitle, e.description, e.event_type, e.start_time, e.price_presale, e.price_box_office,
+                SELECT e.id, e.title, e.subtitle, e.description, e.event_type, e.extra_event_types, e.start_time, e.price_presale, e.price_box_office,
                        $CONTENT_HASH AS content_hash, c.content_hash AS checked_hash,
                        NOT e.type_is_fallback AND EXISTS (
                            SELECT 1 FROM $EVENTS_SCHEMA.event f WHERE f.event_source_id = e.event_source_id AND f.type_is_fallback
@@ -135,6 +137,7 @@ class EventClassificationRepository(
                     subtitle = row.get("subtitle", String::class.java),
                     description = row.get("description", String::class.java),
                     eventType = row.string("event_type"),
+                    extraEventTypes = row.get("extra_event_types", Array<String>::class.java).orEmpty().toList(),
                     startTime = row.get("start_time", LocalTime::class.java),
                     pricePresale = row.get("price_presale", BigDecimal::class.java),
                     priceBoxOffice = row.get("price_box_office", BigDecimal::class.java),

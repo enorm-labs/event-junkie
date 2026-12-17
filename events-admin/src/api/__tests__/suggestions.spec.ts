@@ -154,6 +154,7 @@ describe('cannotApply', () => {
     for (const field of [
       'features',
       'eventType',
+      'extraEventTypes',
       'artists',
       'startTime',
       'doorsTime',
@@ -207,6 +208,44 @@ describe('applySuggestion', () => {
     const type = importer(() => ['eventType'])
     await applySuggestion(suggestion({ field: 'eventType', proposedValue: 'CONCERT' }), type)
     expect(putBody(type).eventType).toBe('CONCERT')
+  })
+
+  it('PUTs the full set of extra types, which pins them, then accepts', async () => {
+    const fetchFn = importer(() => ['extraEventTypes'], { ...stored, extraEventTypes: ['READING'] })
+
+    const saved = await applySuggestion(
+      suggestion({
+        field: 'extraEventTypes',
+        storedValue: 'READING',
+        proposedValue: 'COMEDY; READING',
+      }),
+      fetchFn,
+    )
+
+    expect(putBody(fetchFn)).toEqual({
+      ...unchangedRequest(stored),
+      extraEventTypes: ['COMEDY', 'READING'],
+    })
+    expect((saved as AdminEvent).pinnedFields).toContain('extraEventTypes')
+    expect(calls(fetchFn).slice(-1)[0]).toBe('POST /api/admin/data-quality/suggestions/1/accept')
+  })
+
+  it('refuses extra types without a PUT when the stored set changed, or a type is unknown', async () => {
+    const extra = suggestion({
+      field: 'extraEventTypes',
+      storedValue: null,
+      proposedValue: 'COMEDY',
+    })
+
+    const changed = importer(() => ['extraEventTypes'], { ...stored, extraEventTypes: ['READING'] })
+    await expect(applySuggestion(extra, changed)).rejects.toThrow('changed since the check ran')
+    expect(calls(changed).some((c) => c.startsWith('PUT'))).toBe(false)
+
+    const unknown = importer(() => ['extraEventTypes'])
+    await expect(applySuggestion({ ...extra, proposedValue: 'STANDUP' }, unknown)).rejects.toThrow(
+      'is no event type',
+    )
+    expect(calls(unknown).some((c) => c.startsWith('PUT'))).toBe(false)
   })
 
   it('keeps a billed act, takes the exact name match, and creates an unknown act', async () => {
