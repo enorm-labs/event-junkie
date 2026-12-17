@@ -113,7 +113,7 @@ internal const val EVENT_PATH_PREFIX = "/event/"
  * `event_artist` is `UNIQUE (event_id, artist_id)` and a second row would fail the whole import.
  * A slot is [ArtistRole.DJ] unless its name ends in a live format (#5400).
  */
-internal fun parseLineup(root: Element): List<ScrapedArtist> =
+private fun parseLineup(root: Element): List<ScrapedArtist> =
     root
         .select(".event-floor, .floor")
         .flatMap { floor ->

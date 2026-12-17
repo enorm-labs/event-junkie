@@ -150,7 +150,7 @@ internal fun splitRun(
  * brandneue Album …` bills `George Kranz` (#4980). A trailing `live`, `live und in Farbe` or
  * `and the Band` is billing, not a second act after `und` (#3749, #3792).
  */
-internal fun billedActs(title: String): String {
+private fun billedActs(title: String): String {
     val acts =
         (PRESENTED_BY.find(title) ?: WITH_THE_BAND.find(title) ?: TRIBUTE_WITH.find(title))
             ?.groupValues

@@ -225,7 +225,7 @@ private const val HUXLEYS_PODCAST_TAG = "Podcast"
  * The event type the line-up is built for. A podcast tour's title is its host, so it keeps the concert billing; the show
  * rules bill no bare name.
  */
-internal fun huxleysBillingType(
+private fun huxleysBillingType(
     eventType: String?,
     genres: List<String>
 ): String? = if (HUXLEYS_PODCAST_TAG in genres) EventType.CONCERT.name else eventType

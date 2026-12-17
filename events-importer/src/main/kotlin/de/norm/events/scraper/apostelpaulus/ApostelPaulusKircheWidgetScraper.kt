@@ -132,7 +132,7 @@ internal fun isOutOfScope(
  * parentheses lists instruments, a `Leitung:` part names a conductor, and a `(Tanz)` part names dancers, so
  * none of them is an act. A band named before its members keeps the name: `Sunny Doom: Katharina Klanke (…)`.
  */
-internal fun performers(contributor: String?): List<ScrapedArtist> =
+private fun performers(contributor: String?): List<ScrapedArtist> =
     contributor
         ?.let(::topLevelParts)
         .orEmpty()
