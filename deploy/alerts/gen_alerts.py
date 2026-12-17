@@ -389,18 +389,22 @@ rule(
 # The share also needs ten errors. A pod start restarts the counter, so after a
 # reboot the 24-hour window holds about an hour, and the first pass alone passes
 # the lookup floor: 6 errors in 23 lookups fired on staging at a real 10 % (#5765).
+# Half, not a quarter: MusicBrainz's own afternoon load fails 25 to 45 % of the
+# lookups on a normal day, whatever our volume, and the backlog still reaches zero
+# daily. A real brownout read 0.63 (#5224).
 rule(
     "ej-musicbrainz-failing",
-    "More than a quarter of the MusicBrainz lookups in 24 hours failed, with at least ten "
+    "More than half of the MusicBrainz lookups in 24 hours failed, with at least ten "
     "errors over at least twenty lookups. A 503, a timeout and a reset connection are each "
     "retried three times over about a minute, so this is an outage, a block or a long slow "
-    "spell, not a burst. Any other error status fails at once. The rows stay unchecked and "
-    "their artist pages lose links, pictures and Wikipedia leads. Read the importer log for "
-    "`MusicBrainz`.",
+    "spell, not a burst. Any other error status fails at once. A share of 25 to 45 % is "
+    "MusicBrainz's normal afternoon load and does not fire. The rows stay unchecked until a "
+    "later tick, and their artist pages go without links, pictures and Wikipedia leads "
+    "meanwhile. Read the importer log for `MusicBrainz`.",
     '(sum(increase(importer_musicbrainz_lookups_total{state="error"}[24h])) >= 10) '
     "/ (sum(increase(importer_musicbrainz_lookups_total[24h])) >= 20)",
     ">",
-    0.25,
+    0.5,
     stream_name="importer_musicbrainz_lookups_total",
     period_minutes=15,
     frequency_minutes=30,
