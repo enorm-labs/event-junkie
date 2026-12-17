@@ -152,6 +152,18 @@ class BigFeelingEventPageScraperTest {
     }
 
     @Test
+    fun `a bullet that names an act before a colon bills it, and a fact bullet does not (events 19002 and 18062)`() {
+        fun acts(text: String) = listedActs(text).map { it.name }
+
+        acts(
+            "Mit dabei: Die Ladiner, Michael Hirte\n\n• Die Ladiner: Das Erfolgsduo aus Südtirol singt.\n\n" +
+                "• Michael Hirte: Der „Mann mit der Mundharmonika“ spielt.\n\n• Liane: Der Sonnenschein singt.\n\n" +
+                "• Reiner Kirsten: Als Gastgeber führt er durch das Programm.\n\n• Andreas Hastreiter: Er spielt die Steirische."
+        ) shouldBe listOf("Die Ladiner", "Michael Hirte", "Liane", "Reiner Kirsten", "Andreas Hastreiter")
+        acts("• DIE ATZEN – Die Könige\n• Wann: Samstag, 23. Januar 2027\n• Wo: Sparkassen-Arena Bernau\n• Einlass & Beginn: ab 20:00 Uhr").shouldBeEmpty()
+    }
+
+    @Test
     fun `a party page bills the DJs its text lists`() {
         val html =
             """

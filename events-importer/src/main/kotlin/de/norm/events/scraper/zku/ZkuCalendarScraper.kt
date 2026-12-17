@@ -208,7 +208,8 @@ private val ZKU_FORMATS: Map<String, String> =
 /** A format visitors take part in rather than watch, in the title or the subtitle. */
 private val PARTICIPATION_FORMAT =
     Regex(
-        """markt|\bmarket\b|\bworkshops?\b|\bopen studios?\b|\bopenhaus\b|editorial meeting|reading group|\bch\.\s*\d|\bknit|\bcourse\b|\bassembly\b""",
+        """markt|\bmarket\b|\bworkshops?\b|\bopen studios?\b|\bopenhaus\b|editorial meeting|reading group|\bch\.\s*\d|\bknit|\bcourse\b""" +
+            """|\bassembly\b|\btournament\b|\bturniers?\b""",
         RegexOption.IGNORE_CASE
     )
 
@@ -218,7 +219,8 @@ private val ACADEMY_TITLE = Regex("""\bacademy\b""", RegexOption.IGNORE_CASE)
 /**
  * Whether a ZK/U entry is a participation format (EVENT_SCOPE.md §3.2): a market, a workshop, the
  * residency's OPENHAUS open studios, an editorial meeting, a reading group, a knitting course, an
- * assembly or a hands-on academy. A reading-group session is billed by its chapter (`Ch. 12, in full`).
+ * assembly, a game tournament (`Beyblade X`, event 19006) or a hands-on academy. A reading-group session is billed
+ * by its chapter (`Ch. 12, in full`).
  */
 internal fun isZkuParticipationFormat(
     title: String,

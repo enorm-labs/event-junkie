@@ -42,17 +42,18 @@ internal fun namesAProduction(title: String): Boolean = LINEUP.find(title) == nu
 
 /**
  * The acts a page's text lists, one per line: `● MARIANNE ROSENBERG` (event 18060), `🎧 Felix Kröcher` (event 18058),
- * or one line `Mit Ronny Weiland` (event 18087). Empty when the text lists none, or fewer than two bullets.
+ * `• Michael Hirte: Der „Mann mit der Mundharmonika“ …` (event 19002), or one line `Mit Ronny Weiland` (event 18087).
+ * Empty when the text lists none, or fewer than two bullets. A `• Wann:` or `• Einlass & Beginn:` bullet is a fact, not an act.
  */
 internal fun listedActs(description: String?): List<ScrapedArtist> {
     val lines = description?.lines()?.map { it.trim() }.orEmpty()
     val bullets =
-        lines.mapNotNull {
-            BULLET_LINE
-                .find(it)
+        lines.mapNotNull { line ->
+            (BULLET_LINE.find(line) ?: PRESENTED_ACT_LINE.find(line))
                 ?.groupValues
                 ?.get(1)
                 ?.trim()
+                ?.takeUnless(FACT_LABEL::containsMatchIn)
         }
     if (bullets.size >= 2) return bullets.map { ScrapedArtist(name = it, role = ArtistRole.HEADLINER) }
     return lines.firstNotNullOfOrNull { WITH_LINE.find(it)?.groupValues?.get(1) }?.let(::performersListed).orEmpty()
@@ -63,5 +64,11 @@ internal fun withoutDateTail(title: String): String = title.replace(DATE_TAIL, "
 
 private val BULLET_LINE = Regex("""^(?:●|🎧)\s*(\p{L}[^●🎧\d]{1,60})$""")
 private val WITH_LINE = Regex("""^Mit\s+(\p{Lu}.+)$""")
+
+/** A bullet that names an act and presents it after a colon. */
+private val PRESENTED_ACT_LINE = Regex("""^•\s*(\p{Lu}[^:•\d]{1,40}):\s+\S""")
+
+private val FACT_LABEL =
+    Regex("""^(?:Wann|Wo|Wer|Was|Einlass|Beginn|Tickets?|Preise?|Ort|Datum|Uhrzeit|Location|Infos?|Hinweis)\b""", RegexOption.IGNORE_CASE)
 private val DATE_TAIL = Regex("""\s*[-–]?\s*\b\d{1,2}\.\d{1,2}\.\d{4}\s*$""")
 private val MONTH_TAIL = Regex("""\s+\d{2}/\d{4}\s*$""")

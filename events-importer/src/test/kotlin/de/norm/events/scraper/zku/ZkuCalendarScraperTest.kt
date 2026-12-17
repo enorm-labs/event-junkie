@@ -81,6 +81,8 @@ class ZkuCalendarScraperTest {
         isZkuParticipationFormat("OPENHAUS NOVEMBER 2026", "Open studios, performance, video, installation and resident talks") shouldBe true
         isZkuParticipationFormat("On Lingering", "Session 4: Vita Contemplativa (Ch. 12, in full)") shouldBe true
         isZkuParticipationFormat("Berlin Cake Academy", "4th annual edition at ZK/U!") shouldBe true
+        // Event 19006.
+        isZkuParticipationFormat("Beyblade X", "Recreational Tournament & Community Event") shouldBe true
         isZkuParticipationFormat("Some Talk", "OnCurating Academy Berlin") shouldBe false
         isZkuParticipationFormat("UNRUH & friends", null) shouldBe false
     }

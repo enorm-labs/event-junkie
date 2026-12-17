@@ -67,8 +67,8 @@ data class WuehlmaeuseTicket(
  *
  * A cancelled show says so in the act or the programme line (`KANN LEIDER NICHT STATTFINDEN`,
  * `abgesagt`); the marker leaves the title and sets the status. A family show for small children
- * (`Familien-Zaubershow für Kinder ab 4 Jahre`) is a show, marked `for-children` (EVENT_SCOPE.md §3.5);
- * every other performance is comedy.
+ * (`Familien-Zaubershow für Kinder ab 4 Jahre`) is a show, marked `for-children` (EVENT_SCOPE.md §3.5). An interview
+ * night (`Ingmar Stadelmann trifft Roger G.`, a `LIVE-Talk`, event 18983) is a talk; every other performance is comedy.
  *
  * **The act line is the act**, because the shop files every show under its performer: `Alfons`,
  * `Tiere streicheln Menschen`, `Heißmann & Rassau`. The shared person-shaped rule reads a name of two
@@ -106,7 +106,12 @@ class WuehlmaeuseApiScraper {
                 ScrapedEvent(
                     title = ticket.act,
                     subtitle = ticket.programme,
-                    eventType = if (childrens != null) EventType.SHOW.name else EventType.COMEDY.name,
+                    eventType =
+                        when {
+                            childrens != null -> EventType.SHOW.name
+                            INTERVIEW.containsMatchIn(ticket.act) -> EventType.READING.name
+                            else -> EventType.COMEDY.name
+                        },
                     eventDate = ticket.date,
                     doorsTime = ticket.doors,
                     startTime = ticket.start,

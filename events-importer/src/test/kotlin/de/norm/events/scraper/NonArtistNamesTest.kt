@@ -678,6 +678,11 @@ class NonArtistNamesTest {
     }
 
     @Test
+    fun `a German surprise act is a placeholder (event 18967)`() {
+        listOf("ÜBERRASCHUNGSBAND", "Überraschungsband", "Überraschungsgast", "Überraschungsgäste").forEach { isPlaceholderName(it) shouldBe true }
+    }
+
+    @Test
     fun `a special act is a placeholder, and a name that only holds the words stays (event 15730)`() {
         listOf("SPECIAL ACT", "Special Acts", "(special act)").forEach { isPlaceholderName(it) shouldBe true }
         listOf("Special Actress", "A Special Act", "Special Activity").forEach { isPlaceholderName(it) shouldBe false }

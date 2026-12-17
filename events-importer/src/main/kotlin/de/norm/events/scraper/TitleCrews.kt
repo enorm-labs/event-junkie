@@ -1,6 +1,7 @@
 package de.norm.events.scraper
 
 import de.norm.events.slug.SlugGenerator
+import kotlin.math.abs
 
 // The crew a club night's title names as its host, credited as the night's promoter (#5080). The clubs that use it print
 // no organiser field; the title is the only place the collective appears.
@@ -55,6 +56,7 @@ fun labelNightCrew(
  * This event with the crews [hostingCrewsFromTitle] reads from its title as its promoters, or [crews] where a scraper reads
  * them itself, unless the source already credits one. A crew that is also a billed act is dropped: a promoter that only
  * repeats the line-up is a defect (#4043, #4184), and the import would drop a title-derived act whose name is a promoter.
+ * A long name one letter off a billed act is that act misspelt (`Chaz Maloney` beside `Chaz Moloney`, event 18997).
  */
 fun ScrapedEvent.withTitleCrews(
     venueNames: Set<String>,
@@ -62,9 +64,31 @@ fun ScrapedEvent.withTitleCrews(
 ): ScrapedEvent {
     if (promoters.isNotEmpty()) return this
     val acts = artists.map { SlugGenerator.slugify(it.name) }.toSet()
-    val credited = crews.distinctBy(SlugGenerator::slugify).filterNot { SlugGenerator.slugify(it) in acts }
+    val credited = crews.distinctBy(SlugGenerator::slugify).filterNot { crew -> SlugGenerator.slugify(crew).let { slug -> acts.any { repeatsAct(slug, it) } } }
     return if (credited.isEmpty()) this else copy(promoters = credited)
 }
+
+/** Whether a crew's [slug] is the [act]'s, or one substitution, insertion or deletion off a slug of [MIN_TYPO_SLUG_LENGTH] or more. */
+private fun repeatsAct(
+    slug: String,
+    act: String
+): Boolean = slug == act || (minOf(slug.length, act.length) >= MIN_TYPO_SLUG_LENGTH && oneEditApart(slug, act))
+
+private fun oneEditApart(
+    a: String,
+    b: String
+): Boolean {
+    if (abs(a.length - b.length) > 1) return false
+    val prefix = a.zip(b).takeWhile { (x, y) -> x == y }.size
+    return when {
+        a.length == b.length -> a.substring(prefix + 1) == b.substring(prefix + 1)
+        a.length > b.length -> a.substring(prefix + 1) == b.substring(prefix)
+        else -> a.substring(prefix) == b.substring(prefix + 1)
+    }
+}
+
+/** Shorter slugs than this differ by one letter as different names do (`dj-koze`, `dj-kose`). */
+private const val MIN_TYPO_SLUG_LENGTH = 10
 
 /**
  * The names in [raw]: cut at the first tail marker, a trailing `invites…` dropped, split as a promoter credit and at a co-host's
