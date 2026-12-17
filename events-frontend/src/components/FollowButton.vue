@@ -58,7 +58,7 @@ const problem = ref('')
 const justFollowed = ref(false)
 /** The stored bell. A new follow starts with it off. */
 const notify = ref<Notify>('off')
-/** The bell went on, but this browser has no subscription: the opt-in is on the account page (ADR-055). */
+/** The bell went on, but this browser has no subscription: the visitor refused the prompt the bell asked for, or it could not ask. */
 const pushHint = ref(false)
 /** As on the Following page: the bell shows once the site is known to send push. */
 const bell = computed(

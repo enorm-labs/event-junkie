@@ -204,8 +204,9 @@ const { t } = useI18n()
       <!-- LEGAL.md §7.4b: the push worker exists only in a browser that turned notifications on (ADR-055). -->
       <h3>Benachrichtigungen, wenn du sie einschaltest</h3>
       <p>
-        Erst wenn du auf deiner Kontoseite <strong>Benachrichtigungen einschalten</strong> drückst,
-        fragt dein Browser, ob diese Seite dir Benachrichtigungen schicken darf, und du
+        Erst wenn du auf deiner Kontoseite <strong>Benachrichtigungen einschalten</strong> drückst
+        oder in einem Browser ohne Benachrichtigungen die Glocke bei etwas einschaltest, dem du
+        folgst, fragt dein Browser, ob diese Seite dir Benachrichtigungen schicken darf, und du
         entscheidest. Erlaubst du es, installiert Event Junkie ein kleines Skript in deinem Browser,
         einen Service Worker, und dein Browser speichert ein Abonnement für diese Seite. Das Skript
         zeigt eine eintreffende Benachrichtigung und öffnet ihren Link, wenn du darauf klickst.

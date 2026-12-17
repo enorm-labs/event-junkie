@@ -564,7 +564,7 @@ notice's claim, but no test can see where the code sends the position. Read this
 ### 7.4b Push notifications — a service worker on request only
 
 Web Push (ADR-055, #3894) needs a service worker, which is storage on terminal equipment under § 25 TDDDG. It exists
-only in a browser where the visitor pressed "Turn on notifications".
+only in a browser where the visitor pressed "Turn on notifications". A bell rung in a browser without a subscription also asks for the permission, and the worker exists once the visitor allows it (#6784).
 
 - **Registered on a click only.** `usePush.ts` registers `/push-sw.js` after the browser's own permission prompt. No
   page registers it on load.

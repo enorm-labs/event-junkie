@@ -189,13 +189,14 @@ const { t } = useI18n()
       <!-- LEGAL.md §7.4b: the push worker exists only in a browser that turned notifications on (ADR-055). -->
       <h3>Notifications, when you turn them on</h3>
       <p>
-        Only when you press <strong>Turn on notifications</strong> on your account page does your
-        browser ask whether this site may send you notifications, and you decide. If you allow it,
-        Event Junkie installs a small script in your browser, a service worker, and your browser
-        stores a subscription for this site. The script shows a notification that arrives and opens
-        its link when you click it. It does nothing else: it stores nothing and does not change how
-        a page loads. Both are strictly necessary for the notifications you ask for, so under § 25
-        (2) 2 TDDDG they require no consent. Turning notifications off removes both.
+        Only when you press <strong>Turn on notifications</strong> on your account page, or turn on
+        the bell of something you follow in a browser without notifications, does your browser ask
+        whether this site may send you notifications, and you decide. If you allow it, Event Junkie
+        installs a small script in your browser, a service worker, and your browser stores a
+        subscription for this site. The script shows a notification that arrives and opens its link
+        when you click it. It does nothing else: it stores nothing and does not change how a page
+        loads. Both are strictly necessary for the notifications you ask for, so under § 25 (2) 2
+        TDDDG they require no consent. Turning notifications off removes both.
       </p>
       <!-- LEGAL.md §7.4a: the position is used in the browser and nowhere else. -->
       <h3>Your location, for “near me”</h3>

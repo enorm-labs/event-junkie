@@ -66,7 +66,7 @@ class WatchController(
         summary = "Watches an act by its MusicBrainz id, with the bell on. Watching twice changes nothing",
         description =
             "The name is read from MusicBrainz, never taken from the request. A merged id is stored as the id it was merged into. " +
-                "When an artist row already carries the id, this follows that artist and answers `kind: artist` with its slug."
+                "When an artist row already carries the id, this follows that artist with the bell off, as any follow starts, and answers `kind: artist` with its slug."
     )
     suspend fun watch(
         @AuthenticationPrincipal account: Account,
@@ -109,7 +109,6 @@ class WatchController(
         if (follows.notify(account.id, kind, id) == null) {
             if (follows.count(account.id) >= MAX_FOLLOWS) refuse(HttpStatus.CONFLICT, "You follow $MAX_FOLLOWS things already. Unfollow one first")
             follows.follow(account.id, kind, id, clock.instant())
-            follows.setNotify(account.id, kind, id, INSTANT)
             metrics.record(FollowAction.FOLLOW, kind)
             logger.info { "Follow ${FollowAction.FOLLOW.tag}: ${kind.tag}, asked as a watch" }
         }
@@ -123,7 +122,6 @@ class WatchController(
 
     internal companion object {
         const val WATCH = "watch"
-        const val INSTANT = "instant"
         const val MIN_TERM = 3
         const val MAX_TERM = 100
         const val MAX_NAME = 200

@@ -2,12 +2,15 @@
 /**
  * The bell on one follow (#3894): on, every browser with notifications on gets a push when a new date of it
  * is stored. It changes at once and goes back with a message if the BFF refuses, as FollowButton does.
+ * Rung in a browser that could take push but has none, it also asks for the permission (#6784). A refusal keeps the bell,
+ * which still reaches the visitor's other browsers.
  */
 import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Bell, BellOff } from '@lucide/vue'
 import { Button } from '@/components/ui/button'
 import { type FollowKind, type Notify, prepareCsrf, setNotify } from '@/api/account'
+import { usePush } from '@/composables/usePush'
 
 const props = defineProps<{
   kind: FollowKind
@@ -19,6 +22,7 @@ const props = defineProps<{
 const emit = defineEmits<{ change: [notify: Notify] }>()
 
 const { t } = useI18n()
+const push = usePush()
 const on = ref(props.initially === 'instant')
 const busy = ref(false)
 const problem = ref('')
@@ -29,9 +33,12 @@ async function toggle() {
   busy.value = true
   problem.value = ''
   on.value = !was
+  // Before the first await: a browser shows the permission prompt only from the click itself.
+  const asking = !was && push.state.value === 'off' ? push.turnOn().catch(() => undefined) : null
   try {
     await prepareCsrf()
     await setNotify(props.kind, props.slug, was ? 'off' : 'instant')
+    await asking
     emit('change', was ? 'off' : 'instant')
   } catch {
     on.value = was
