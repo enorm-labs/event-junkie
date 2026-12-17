@@ -3,7 +3,7 @@ KEEP	gospel act; Apostel-Paulus-Kirche bills the singer with her choir as one ac
 KEEP	Minimal Bar resident on Klang.Friday; Daza bills at Der Weiße Hase techno nights, different venues, no shared night: keep apart	8282	d-a-z-a	D A Z A	near-duplicate	minimal_bar	7	4	2027-12-11 Minimal Bar: Klang.Friday
 KEEP	V225 comment in ArtistNormalizer.kt: 'DJ Rokit' stays apart on purpose	8699	rokit	Rokit	near-duplicate	weekend	6	4	2027-02-13 Weekend: HEARTBREAKS & PROMISES – VALENTINE'S DAY
 KEEP	Soda resident; V286 comment in ArtistNormalizer.kt: 'DJ Amuze and Amuze stay apart on purpose'	12428	dj-amuze	DJ Amuze	near-duplicate	soda	4	3	2027-01-29 Soda Club: Famous Friday
-MERGE	onto 16632 Little A? both mainstream party DJs (Soda Kulturbrauerei, Frannz Millennial Mixtape); operator's call	7503	dj-little-a	DJ little a	near-duplicate	alte_kantine,soda	7	3	2027-01-16 Soda Club: Sodalicious
+MERGE	survivor for 16632 Little A; the act bills itself DJ Little A on its own Instagram; operator approved, V365 (#6801)	7503	dj-little-a	DJ little a	near-duplicate	alte_kantine,soda	7	3	2027-01-16 Soda Club: Sodalicious
 KEEP	billed as a lineup name beside Matrixxman, FENIM0RE at three BCCO nights (Else, RSO, MUENZE); a crew or act name, not a catalogue number	9775	future-666	future.666	catalogue	manual	5	3	2027-04-30 Else: BCCO x future.666 All Day Long
 KEEP	a Bowie tribute ensemble at Berlin Bowie Fest beside Tangerine Dream, Dub Brut	13274	the-isolar-ensemble	The Isolar Ensemble	venue-name	metropol,mikropol	3	3	2027-01-10 Mikropol: Berlin Bowie Fest 2027
 KEEP	The DJ Wilco of Frannz Club keeps `wilco` (V271, V280). Defect beside it: Tempodrom 2027-06-26 is the band Wilco, moved from Huxleys, and bills this row; it belongs on `wilco-2` (14019). Fix: a `tempodrom:` entry in SOURCE_ARTIST_SLUG_OVERRIDES and a relink	1851	wilco	Wilco	near-duplicate	der_weisse_hase,frannz	4	3	2027-01-29 Frannz Club: Rock@Frannz vs Friday I’m in Love
@@ -46,10 +46,10 @@ KEEP	a rapper; headline show at Astra and Uber Eats Music Hall under this name	2
 KEEP	the singer Cloudy June, the headliner of her own Lido concert	14786	cloudy-june	Cloudy June	venue-name	lido	1	1	2027-12-15 Lido: Cloudy June
 KEEP	the FEZ children's-show performers, billed as the act of 'Die erste Weltraumflugstunde'	12814	conny-und-sharkie-von-der-razzzelbande	Conny und Sharkie von der Razzzelbande	long	fez	1	1	2027-02-04 FEZ-Berlin: Die erste Weltraumflugstunde
 KEEP	an ambient emocrust band at Schokoladen; Dco is a dub DJ at Soulcat: two acts	5455	d-co	D'CO	near-duplicate	neue_zukunft,schokoladen	2	1	2027-02-23 Neue Zukunft: Sidus + Ausklang + D'CO
-MERGE	onto 10490 Djoy? both billed with Blondee at 90s/00s reunion nights (Klubhaus Ludwigsfelde, Spindler & Klatt BLN Reunion); operator's call	16257	d-joy	D'Joy	near-duplicate	klubhaus_ludwigsfelde	1	1	2026-12-25 Klubhaus Ludwigsfelde: Weihnachten verboten!
+MERGE	survivor for 10490 Djoy; the act bills itself D'Joy on its own YouTube; operator approved, V365 (#6801)	16257	d-joy	D'Joy	near-duplicate	klubhaus_ludwigsfelde	1	1	2026-12-25 Klubhaus Ludwigsfelde: Weihnachten verboten!
 KEEP	Der Weiße Hase techno DJ; D A Z A is a Minimal Bar resident: keep apart	5329	daza	Daza	near-duplicate	der_weisse_hase	4	1	2026-12-31 Der Weiße Hase: NYE in 27 / Rave the Rabbit
-MERGE	loser onto 26 DEANisHOME: Arcanoa bills the same act both ways	16377	dean-is-home	Dean is Home	near-duplicate	arcanoa	1	1	2027-01-29 Arcanoa: DEAN is HOME
-MERGE	survivor for 16377 Dean is Home; same act at Arcanoa	26	deanishome	DEANisHOME	near-duplicate	arcanoa	2	1	2027-03-26 Arcanoa: DEANisHOME
+MERGE	loser onto 26 DEANisHOME; Arcanoa bills the same act both ways; operator approved, V365 (#6801)	16377	dean-is-home	Dean is Home	near-duplicate	arcanoa	1	1	2027-01-29 Arcanoa: DEAN is HOME
+MERGE	survivor for 16377 Dean is Home; Arcanoa bills the same act both ways; operator approved, V365 (#6801)	26	deanishome	DEANisHOME	near-duplicate	arcanoa	2	1	2027-03-26 Arcanoa: DEANisHOME
 KEEP	garage-punk band: Schokoladen bills 'Death Party (garage-punk, us)'	12401	death-party	Death Party	format	schokoladen	1	1	2027-01-07 Schokoladen: Death Party (garage-punk, us) + Bikinizone (synth-punk, bln)
 KEEP	a folk-chanson duo billed as one act: Reservix 'Diotima + David - die Welt des Folk, Chanson und Pop'	14209	diotima-david	Diotima + David	separator	art_stalker	1	1	2027-03-18 ART Stalker: Diotima + David
 KEEP	Crack Bellmer prints `miszo, Nina Noir, Felice, DJ ______`: the venue bills this name	14514	dj	DJ ______	near-duplicate	crack_bellmer	1	1	2026-12-29 Crack Bellmer: TURNLAND TAKEOVER
@@ -61,9 +61,9 @@ KEEP	Gretchen GIRLSTOWN DJ; Mala is the dubstep producer at Berghain REEF: two a
 KEEP	Soda Social Club resident beside DJ Ren, Djairo; Nair bills at Prisma and The Door (USHA): different scene, keep apart	12420	dj-nair	DJ Nair	near-duplicate	soda	4	1	2027-01-10 Soda Club: Soda Social Club
 KEEP	DJ Pasi (Lindenpark Silvester) vs Pasi (Frannz); billing does not decide	16235	dj-pasi	DJ Pasi	near-duplicate	lindenpark	1	1	2026-12-31 Lindenpark Potsdam: SILVESTER SAUSE 2026
 KEEP	V225 comment in ArtistNormalizer.kt: 'DJ Rokit ... stay apart on purpose'; operator refused this merge	2330	dj-rokit	Dj Rokit	near-duplicate	matrix,soda	3	1	2026-12-19 Soda Club: Sodalicious
-MERGE	onto 15819 Schmolli? both metal/punk nights (Supamolly, Slaughterhouse); operator's call	16216	dj-schmolli	DJ Schmolli	near-duplicate	supamolly	1	1	2026-12-18 Supamolly: Necromorph, St. Mincer aus Prag, Expectorate, Dj Schmolli
+MERGE	survivor for 15819 Schmolli; the act bills itself DJ Schmolli on djschmolli.com; operator approved, V365 (#6801)	16216	dj-schmolli	DJ Schmolli	near-duplicate	supamolly	1	1	2026-12-18 Supamolly: Necromorph, St. Mincer aus Prag, Expectorate, Dj Schmolli
 KEEP	DJ Split, as before	7468	dj-split	DJ Split	near-duplicate	berghain,tresor	2	1	2027-01-23 Tresor: Tresor Klubnacht
-MERGE	loser onto 4100 Trust The Girl? KitKat spells it DJ Trust.The.Girl; operator's call	15931	dj-trust-the-girl	DJ Trust.The.Girl	near-duplicate	kitkatclub	1	1	2027-01-01 KitKatClub: Four Play
+MERGE	survivor for 4100 Trust The Girl; the act bills itself DJ Trust.The.Girl on its own Instagram; operator approved, V365 (#6801)	15931	dj-trust-the-girl	DJ Trust.The.Girl	near-duplicate	kitkatclub	1	1	2027-01-01 KitKatClub: Four Play
 KEEP	DJ Willy at Mokum is not Willy the comedian at Cosmic Comedy	15663	dj-willy	DJ Willy	near-duplicate	manual	1	1	2026-12-25 Mokum: Tanz Tanz Tanz
 KEEP	see 15204	12406	dj-x	DJ X	near-duplicate	soda	2	1	2027-01-14 Soda Club: Soda Social Club
 KEEP	performer of her own Heimathafen show; venue-name flag over-matches	16414	ekaterina-shelehova	Ekaterina Shelehova	venue-name	heimathafen	1	1	2027-04-01 Heimathafen Neukölln: Ekaterina Shelehova
@@ -81,7 +81,7 @@ KEEP	a soundsystem MC's name with nickname in quotes; Gretchen DUBBLE THE BASS l
 KEEP	singer June Kater; venue-name flag matches 'Kater'	16022	june-kater	June Kater	venue-name	z_bar	1	1	2026-12-19 Z Bar: LIVE: June Kater & friends
 KEEP	Ritter Butzke lineup act; Justus bills at Kater/KitKat; different spelling and nights, keep apart	4233	just-us	Just US	near-duplicate	ritter_butzke	3	1	2027-01-09 Ritter Butzke: Klanglos, Mark Dekoda, Danca
 KEEP	own show at Urban Spree	13834	kkuba102	KKUBA102	catalogue	urban_spree	1	1	2026-12-17 Urban Spree: KKUBA102
-MERGE	survivor or loser with 7503 DJ little a; same mainstream party scene; operator's call	16632	little-a	Little A	near-duplicate	frannz	1	1	2027-01-09 Frannz Club: Millennial Mixtape
+MERGE	loser onto 7503 DJ Little A; operator approved, V365 (#6801)	16632	little-a	Little A	near-duplicate	frannz	1	1	2027-01-09 Frannz Club: Millennial Mixtape
 KEEP	a DJ at Paloma and Renate ('Renate Klubnacht with Lux, Horkheimer')	5169	lux	Lux	venue-name	klunkerkranich,paloma,renate	3	1	2026-12-30 Klunkerkranich: HIVE TEA * DRAG SHOWS ON THE ROOF * MUSHROOM TALES TAKEOVER w. Niksa, Fox Funghi, Femmeboyant, Kaleidolicious, Lux | Daniel Wang, Vamilienfa†er
 KEEP	M A R at OXI; not shown to be Mar at Prachtwerk	15756	m-a-r	M A R	near-duplicate	manual	1	1	2027-03-26 OXI: Dance Power at OXI
 KEEP	techno DJ at Kater, Sisyphos, Eschschloraque; moé is a concert act, moe. a Gretchen/Renate act: keep apart	8021	m-o-e	M.O.E.	near-duplicate	eschschloraque,kater,sisyphos	3	1	2026-12-31 Kater: SHINING IN THE DARK
@@ -108,7 +108,7 @@ KEEP	band name at Arcanoa	16381	patvid-bowdier-the-crasy-frogs-from-outer-space	
 KEEP	V225 comment in ArtistNormalizer.kt: 'DJ PayPaul stay apart on purpose'; operator refused this merge	8691	paypaul	PayPaul	near-duplicate	weekend	2	1	2026-12-31 Weekend: NEW YEAR'S EVE 2026/27 – ROOFTOP OVER BERLIN
 KEEP	act: singer with his choir	16080	peter-orloff-der-schwarzmeer-kosaken-chor	Peter Orloff & der Schwarzmeer Kosaken-Chor	long	buergerhaus_neuenhagen	1	1	2027-01-25 Bürgerhaus Neuenhagen: Peter Orloff & der Schwarzmeer Kosaken-Chor
 KEEP	the UK punk band, SO36 with Kann Karate	3312	peter-the-test-tube-babies	Peter & The Test Tube Babies	long	so36	1	1	2026-12-17 SO36: Peter & The Test Tube Babies
-MERGE	onto 10364 Platten Pia? Golden Gate and Paloma, same DJ spelled two ways; operator's call	16426	plattenpia	Plattenpia	near-duplicate	golden_gate	1	1	2026-12-18 Golden Gate: Crème Club + Afterhour
+MERGE	loser onto 10364 Platten Pia; operator approved, V365 (#6801)	16426	plattenpia	Plattenpia	near-duplicate	golden_gate	1	1	2026-12-18 Golden Gate: Crème Club + Afterhour
 KEEP	band: Lindenpark page 'Prismala - das sind vier langjaehrige Kindheitsfreunde'	16131	prismala	Prismala	venue-name	lindenpark	1	1	2027-09-04 Lindenpark Potsdam: PRISMALA – FOR THE RECORD – OPEN AIR
 KEEP	a DJ act in Berghain Klubnacht lineups beside Luke Slater, Ben Klock	100	prom-night	Prom Night	format	berghain	2	1	2027-01-01 Berghain / Panorama Bar: Silvester Klubnacht
 KEEP	the band's name, own show at Lido	2528	reverend-hardy-hardon-the-church-of-elvis	Reverend Hardy Hardon & The Church of Elvis	long	lido	1	1	2027-01-29 Lido: Reverend Hardy Hardon & The Church of Elvis
@@ -116,7 +116,7 @@ KEEP	the band's name, Wild at Heart with Slacktones	3225	rolando-random-the-youn
 KEEP	the band's name, Velodrom headliner	7659	roy-bianco-die-abbrunzati-boys	Roy Bianco & Die Abbrunzati Boys	long	velodrom	1	1	2027-10-09 Velodrom: Roy Bianco & Die Abbrunzati Boys
 KEEP	the band Rush at Uber Arena; DJ Rush is the Chicago DJ	3375	rush	Rush	near-duplicate	uber_arena	1	1	2027-02-21 Uber Arena: Rush
 KEEP	the composer's gender-inclusive name; BKA 'Unerhörte Musik: Salim(a) Javaid & Mauricio Galeano'	8750	salim-a-javaid	Salim(a) Javaid	separator	bka_theater	1	1	2027-02-02 BKA Theater: Unerhörte Musik: Salim(a) Javaid & Mauricio Galeano
-MERGE	pair of 16216 DJ Schmolli; operator's call	15819	schmolli	Schmolli	near-duplicate	slaughterhouse	1	1	2026-12-19 Slaughterhouse: 🔥 SATISFACTORY – THE PARTY 🔥
+MERGE	loser onto 16216 DJ Schmolli; operator approved, V365 (#6801)	15819	schmolli	Schmolli	near-duplicate	slaughterhouse	1	1	2026-12-19 Slaughterhouse: 🔥 SATISFACTORY – THE PARTY 🔥
 KEEP	the swing band at Crack Bellmer's Balboa jam sessions	530	schuhbert-the-friends-of-rhythm	Schuhbert & The Friends of Rhythm	long	crack_bellmer	5	1	2027-01-19 Crack Bellmer: BELLMER BALBOA - JAM CATS SESSION
 KEEP	the band's name, SO36 Kadavar support	3316	scott-hepple-the-sun-band	Scott Hepple & The Sun Band	long	so36	1	1	2026-12-20 SO36: Kadavar
 KEEP	the house duo Session Victim, at Tresor, OXI, Heideglühen	5069	session-victim	Session Victim	format	heidegluehen,manual,tresor	3	1	2026-12-31 OXI: OXI NYE 2027
@@ -129,7 +129,7 @@ KEEP	RSO XTRUDE DJ; Tau Ceti is a Schokoladen act: two acts	11385	tauceti	Taucet
 KEEP	tribute band	16145	the-doors-alive	The Doors Alive	format	lindenpark	1	1	2027-12-02 Lindenpark Potsdam: THE DOORS ALIVE ! 60th Anniversary of The Doors debut album
 KEEP	the Norwegian band's name, own show at Cassiopeia	5770	the-good-the-bad-and-the-zugly	The Good the Bad and the Zugly	long	cassiopeia	1	1	2027-04-15 Cassiopeia: The good the bad and the zugly
 KEEP	Schokoladen page: 'The Special Guests feat. Willie Ocean ... Berlins ehemals beste Ska-Band', thespecialguests.de: a band. #5668's placeholder rule must not match it	5517	the-special-guests	The Special Guests	format	schokoladen	1	1	2026-12-19 Schokoladen: The Special Guests feat. Willie Ocean
-MERGE	survivor for 15931; Gretchen and Badehaus bill Trust The Girl	4100	trust-the-girl	Trust The Girl	near-duplicate	badehaus,gretchen	3	1	2027-01-09 Gretchen: GIRLSTOWN
+MERGE	loser onto 15931 DJ Trust.The.Girl; operator approved, V365 (#6801)	4100	trust-the-girl	Trust The Girl	near-duplicate	badehaus,gretchen	3	1	2027-01-09 Gretchen: GIRLSTOWN
 KEEP	the punk band's name, Wild at Heart	10932	tv-smith-the-bored-teenagers	TV Smith & The Bored Teenagers	long	wild_at_heart	1	1	2027-03-07 Wild at Heart: TV Smith & The Bored Teenagers
 KEEP	Ulrich Tukur's band name, Friedrichstadt-Palast	8809	ulrich-tukur-die-rhythmus-boys	Ulrich Tukur & Die Rhythmus Boys	long	friedrichstadtpalast	1	1	2027-01-11 Friedrichstadt-Palast: Ulrich Tukur & Die Rhythmus Boys
 KEEP	the dark-wave act V (Schokoladen 'V (dark-wave, aus/uk)', Lido She Past Away support); V. at OHM is another act	2740	v	V	near-duplicate	lido,schokoladen	2	1	2026-12-26 Lido: She Past Away
@@ -182,7 +182,7 @@ KEEP	V225 comment in ArtistNormalizer.kt: 'DJ PayPaul stay apart on purpose'	100
 KEEP	the Chicago DJ at Berghain Klubnacht; Rush is the Canadian band at Uber Arena: two acts	11730	dj-rush	DJ Rush	near-duplicate	berghain	1	0	2026-12-05 Berghain / Panorama Bar: Klubnacht
 KEEP	Frannz 80s DJ beside RadioRadau; SPY is the hardcore band at Neue Zukunft: two acts	13400	dj-spy	DJ Spy	near-duplicate	frannz	1	0	2026-12-04 Frannz Club: Rebel Yell Love the 80s! -auf 3 Floors-
 KEEP	hip-hop DJ at Bi Nuu/Tausend; Werd plays Crack Bellmer HolyShift concert; no shared night, keep apart	8064	dj-werd	DJ Werd	near-duplicate	binuu,tausend	2	0	2026-12-16 Bi Nuu: Razzzar
-MERGE	pair of 16257 D'Joy; operator's call	10490	djoy	Djoy	near-duplicate	spindler_klatt	1	0	2026-12-12 Spindler & Klatt: BLN REUNION – Indoorfestival
+MERGE	loser onto 16257 D'Joy; operator approved, V365 (#6801)	10490	djoy	Djoy	near-duplicate	spindler_klatt	1	0	2026-12-12 Spindler & Klatt: BLN REUNION – Indoorfestival
 KEEP	Dodo at Sisyphos; another act than Abstand's DJ Dodo	10819	dodo	Dodo	near-duplicate	sisyphos	1	0	2026-10-30 Sisyphos: DIA DE LOS MUERTOS
 KEEP	the British bassist; Richten25 'Christoph Gallio, Dominic Lash & Mark Sanders'	10293	dominic-lash	Dominic Lash	venue-name	richten25	1	0	2026-11-05 Richten25: Christoph Gallio, Dominic Lash & Mark Sanders // Ackern 76 + Chris Pitsiokos
 KEEP	the Ukrainian band's own name with its transliteration, Badehaus	4480	druha-rika	Друга Ріка (Druha Rika)	separator	badehaus	1	0	2026-10-19 Badehaus: Друга Ріка (Druha Rika)
@@ -272,7 +272,7 @@ KEEP	a band at KØPI 'Konzert im K (A)' beside Special Forces, Scheisse Minelli	
 KEEP	own show at LARK; 'Freitag' tripped the date flag	9337	paul-freitag	Paul Freitag	date-or-price	lark	1	0	2026-10-30 LARK: Paul Freitag
 KEEP	Peter Broderick's band name; Colosseum 'with special guest Marlais'	10750	peter-broderick-the-winterage-men	Peter Broderick & The Winterage Men	long	colosseum	1	0	2026-11-21 Colosseum: Peter Broderick & The Winterage Men with special guest Marlais
 KEEP	a DJ in Crack Bellmer RAVAGÉE lineup	5866	pierre-this-party	Pierre This Party	format	crack_bellmer	1	0	2026-10-31 Crack Bellmer: RAVAGÉE 5
-MERGE	pair of 16426 Plattenpia; operator's call	10364	platten-pia	Platten Pia	near-duplicate	paloma	1	0	2026-11-07 Paloma: PALOMA INVITES / THE FINEST
+MERGE	survivor for 16426 Plattenpia; Golden Gate and Paloma, same DJ spelled two ways; operator approved, V365 (#6801)	10364	platten-pia	Platten Pia	near-duplicate	paloma	1	0	2026-11-07 Paloma: PALOMA INVITES / THE FINEST
 KEEP	a band, Wild at Heart support of Generation Exit	3192	red-at-night	Red At Night	format	wild_at_heart	1	0	2026-11-07 Wild at Heart: Generation Exit
 KEEP	the band's name, Speiches	7410	rico-mc-clarrin-the-grateful-natives	Rico Mc Clarrin & The Grateful Natives	long	speiches	1	0	2026-10-31 Speiches Rock- und Blueskneipe: Rico Mc Clarrin & The Grateful Natives (USA/D)
 KEEP	see 12446	14678	s-mash	S:mash	near-duplicate	manual	1	0	2026-12-12 ://about blank: Amsterdam Techno Records: Depot Berlin
