@@ -17,10 +17,11 @@ class GedaechtniskircheCalendarScraperTest {
     private val events = GedaechtniskircheCalendarScraper().scrape(fixtureDocument("gedaechtniskirche/gedaechtniskirche-kalender.html", url), url)
 
     @Test
-    fun `keeps only the pop and experimental nights of the parish calendar`() {
+    fun `keeps only the pop, BlueChurch and experimental nights of the parish calendar`() {
         events.map { it.sourceId } shouldBe
             listOf(
                 "gedaechtniskirche:43114116",
+                "gedaechtniskirche:41253216",
                 "gedaechtniskirche:53261705",
                 "gedaechtniskirche:69785145",
                 "gedaechtniskirche:42534809"
@@ -40,6 +41,14 @@ class GedaechtniskircheCalendarScraperTest {
         felix.genre.shouldBeNull()
         felix.priceNote.shouldBeNull()
         felix.features.shouldBeEmpty()
+    }
+
+    @Test
+    fun `keeps a BlueChurch service as a concert with no act`() {
+        val blueChurch = events.single { it.sourceId == "gedaechtniskirche:41253216" }
+        blueChurch.eventType shouldBe EventType.CONCERT.name
+        blueChurch.startTime shouldBe LocalTime.of(18, 0)
+        blueChurch.artists.shouldBeEmpty()
     }
 
     @Test
@@ -63,7 +72,6 @@ class GedaechtniskircheCalendarScraperTest {
             "Dreaming of a Queer Christmas I Christvesper",
             "Christnacht I \"Ich steh an deiner Krippen hier\"",
             "Fürbittandacht",
-            "BlueChurch I Jazz, Pop und Gospel im Gottesdienst",
             "Musik und Wort zum Jahreswechsel I \"Fürchte dich nicht, denn ich bin mit dir\"",
             "\"Wir klagen den Kommunismus an\" I Kapellengespräch EXTRA",
             "\"Leben inmitten von Leben\" I Gedenken an Albert Schweitzer",
@@ -86,13 +94,15 @@ class GedaechtniskircheCalendarScraperTest {
     }
 
     @Test
-    fun `keeps the InSpirit jazz nights, gospel and the experimental nights at the organ`() {
+    fun `keeps InSpirit, BlueChurch, gospel and the experimental nights at the organ`() {
         listOf(
             "InSpirit - Jazz am Sonntagabend: „Gleich einer Symphonie in Grün“",
             "InSpirit - Jazz am Sonntagabend: Organ trio infernal",
             "CTM Festival Sarah Davachi - Konzert für Solo Orgel und Ensemble",
             "Organ Anatomy - Neue Musik für Orgel und Elektronik",
             "Harlem Gospel Choir",
+            "BlueChurch I Jazz, Pop und Gospel im Gottesdienst",
+            "BlueChurch-Gottesdienst mit Einführung von Gloria Gogröf als Pop-Beauftragte der EKBO",
             "Felix Räuber | Wie klingt Weihnachten"
         ).filter(::isOutOfScope).shouldBeEmpty()
     }

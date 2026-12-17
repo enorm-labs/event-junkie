@@ -410,3 +410,24 @@ private val FESTIVAL_TITLE_PATTERN =
  * A source that typed the event itself is trusted.
  */
 fun isFestivalTitle(title: String): Boolean = FESTIVAL_TITLE_PATTERN.containsMatchIn(title)
+
+/**
+ * Whether [title] bills one night of a festival: the festival's name, then `|` or `:`, then the night's own billing
+ * (`CTM Festival 2027 | Bára Gísladóttir presents "VÍDDIR"`). Such a night is a concert, and the festival linker joins it
+ * to its festival. A day or a ticket of the festival itself (`Popkultur Festival: Day 2`, `… Festival | Kombiticket`) is
+ * no such night.
+ */
+fun isFestivalNightTitle(title: String): Boolean =
+    FESTIVAL_NIGHT_PATTERN
+        .find(title)
+        ?.groupValues
+        ?.get(1)
+        ?.let { !FESTIVAL_DAY_TAIL.containsMatchIn(it) } ?: false
+
+private val FESTIVAL_NIGHT_PATTERN = Regex("""\bfestival(?:\s+\d{4})?\s*[|:]\s*(\S.*)$""", RegexOption.IGNORE_CASE)
+
+private val FESTIVAL_DAY_TAIL =
+    Regex(
+        """^(?:\d+\.\s*)?(?:tag|tage|day|days|weekend|wochenende|kombi\w*|ticket\w*|tages\w*|pass|camping|opening|closing|eröffnung|abschluss)\b""",
+        RegexOption.IGNORE_CASE
+    )
