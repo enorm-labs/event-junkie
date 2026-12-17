@@ -22,8 +22,8 @@ repairing live in the [issue tracker](https://github.com/enorm-labs/event-junkie
 
 | Status                              | Meaning                                                                              | Count |
 | ----------------------------------- | ------------------------------------------------------------------------------------ | ----: |
-| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   223 |
-| 🔨 [Ready](#-ready-to-implement)    | Website analyzed, listings are scrapable — these are the next importers to build     |     6 |
+| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   224 |
+| 🔨 [Ready](#-ready-to-implement)    | Website analyzed, listings are scrapable — these are the next importers to build     |     5 |
 | ⛔ [Blocked](#-blocked--deferred)   | Website analyzed, but no usable listings (no programme page, JS-only, or too sparse) |   148 |
 | 📣 [Promoters](#-promoters)         | Cross-venue listings; enrich the venues' own events, never add events (ADR-043)      |    13 |
 | ❓ [Unanalyzed](#-not-analyzed-yet) | URL recorded, but the website still needs a first look                               |     5 |
@@ -176,6 +176,7 @@ schema change.
 | OHM                              | https://ohmberlin.com/                                                   | Techno Club  | Year-less dd/MM; only 1–3 nights listed at a time                               |
 | Olympiastadion Berlin            | https://olympiastadion.berlin/termine-und-tickets/                       | Arena        | WordPress; list + detail; sport dropped on the event page                       |
 | Orangerie Neukölln               | https://www.orangerie-nk.de/                                             | Bar          | Static one-pager; JSON-LD ItemList plus cards                                   |
+| Orangerie Oranienburg            | https://www.oranienburg-erleben.de/orangerie/                            | Other        | WP REST location + event pages; no classical                                    |
 | Orania.Berlin                    | https://orania.berlin/concerts                                           | Bar          | TYPO3 Calendarize; three pages of ten; always free                              |
 | ORWOhaus                         | https://www.orwohaus.de/veranstaltungen/                                 | Concert Hall | Events-Manager iCal; fixed UTC+1; skips workshops                               |
 | Paloma                           | https://www.palomabar.de/programm.php                                    | Bar          | Hand-coded PHP; year from weekday; date is the ID                               |
@@ -264,7 +265,7 @@ schema change.
 | Zosch                            | https://www.zosch-berlin.de/                                             | Bar          | Laravel start page; year from the body id                                       |
 | Zur Klappe                       | https://zurklappe.org/events                                             | Techno Club  | Next.js flight payload; no genre or prices                                      |
 
-223 importer classes cover 223 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
+224 importer classes cover 224 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
 `EventSource` entries, the sources against the rows above. The two numbers are equal by chance. Kantine am Berghain is the
 only source without a class of its own. It shares the Berghain importer, and its rows have their own `sourceId` prefix,
 `kantine_am_berghain:`. Ballhaus Berlin is the opposite case. Its class exists, but it has no source, because its
@@ -300,7 +301,7 @@ test fixtures supply most of the "one field" rows, because a listing page usuall
   that one description holds both languages, with a marker between them.
 - **Evidence** is the page that shows the second language. A _captured page_ is a fixture that the scraper tests read.
 
-73 sources have a second language, 147 have none, and 3 are unknown. Eighteen translate the event text on a second page.
+73 sources have a second language, 148 have none, and 3 are unknown. Eighteen translate the event text on a second page.
 Twelve put both languages in one field.
 
 The importer cuts the description of every source at its marker (`withBilingualDescriptionSplit`). It does this before
@@ -464,6 +465,7 @@ the upsert stores none.
 | OHM                              | No              | —                                                    | —                  |                                                                                                                                    |
 | Olympiastadion Berlin            | Yes             | `/en/` path, `hreflang`                              | Translated         | https://olympiastadion.berlin/en/dates-and-tickets/                                                                                |
 | Orangerie Neukölln               | Yes             | `?lang=en` on the link                               | Not on the listing | https://www.orangerie-nk.de/?lang=en                                                                                               |
+| Orangerie Oranienburg            | No              | —                                                    | —                  |                                                                                                                                    |
 | Orania.Berlin                    | Yes             | English first; `/de/` path, `hreflang`               | Translated         | https://orania.berlin/de/konzerte                                                                                                  |
 | ORWOhaus                         | No              | —                                                    | —                  |                                                                                                                                    |
 | Paloma                           | No              | —                                                    | —                  |                                                                                                                                    |
@@ -574,7 +576,6 @@ least as heavily as an RA count when the next batch is prioritised.
 | --------------------------- | ----------------------------------------------------------------------- | ----- | -------- | ------------------------------------------------------------- |
 | KuBiZ                       | https://www.kubiz-wallenberg.de/                                        | Other | Low      | WordPress posts; date in the title; jazz about monthly        |
 | Villa Kuriosum              | https://www.villakuriosum.net/veranstaltungen/                          | Other | Low      | TEC REST API; 37 events in 2026, mostly workshops             |
-| Orangerie Oranienburg       | https://www.oranienburg-erleben.de/orangerie/                           | Other | Low      | Oranienburg; WordPress HTML list; 10 events; classical out    |
 | Stadtklubhaus Hennigsdorf   | https://www.hennigsdorf.de/Stadtleben/Veranstaltungen/                  | Other | Low      | Hennigsdorf; city calendar by venue, latin-1; about 10 events |
 | CAPITOL Königs Wusterhausen | https://www.capitol-kw.de/reihe/S2/Kulturb%26uuml%3Bhne                 | Other | Low      | Königs Wusterhausen; cinema CMS JSON; Kulturbühne series only |
 | Kulturhaus Alte Schule      | https://www.alte-schule-woltersdorf.de/events/category/veranstaltungen/ | Other | Low      | Woltersdorf; WordPress events; courses out; 3 stage events    |

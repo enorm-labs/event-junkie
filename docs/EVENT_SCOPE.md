@@ -233,6 +233,7 @@ venue as a tour operator. Each venue that mixes these into its programme has one
 | Parkaue               | `ParkaueProductionPageScraper.feeText`; `withProduction`                   | A production page whose `Kosten` block names a `Workshop`: the `Erinnern und Empowern` workshop that school classes book                                                                                                                                           |
 | Heimathafen Neukölln  | `INFO_EVENING` (`HeimathafenApiScraper.kt`)                                | A description that names an `Info-Abend` or `Infoabend`, whatever the category: the info evening about a music-theatre project, filed under `musik`                                                                                                                |
 | Stadthalle Falkensee  | `NO_PROGRAMME` (`StadthalleFalkenseeOverviewPageScraper.kt`)               | A title or text that names a `Netzwerkfrühstück` or a `Steuererklärung`: the town's breakfast for founders and the tax office's ELSTER session                                                                                                                     |
+| Orangerie Oranienburg | `OrangerieOranienburgEventPageScraper.eventTypeOf`                         | A page with no stage category: only `Essen und Trinken`, a tour, a workshop or a market. A crime dinner filed under food and theatre stays                                                                                                                         |
 
 A market in a venue's feed stays out, a Christmas market too. Christmas markets get their own page, entered by hand
 (§3.7). The predicates above do not change for it.
@@ -286,7 +287,7 @@ A house that mixes classical nights into a varied programme drops them by title.
 whose page text bills a `Konzertorchester`, `Sinfonieorchester`, `Staatsorchester`, `Kammerorchester` or a `Philharmonie`.
 The Apostel-Paulus-Kirche drops a night that bills an orchestra, or whose title names a period or a canon composer
 (`Barock`, `Händel`, `Beethoven`). Its Candlelight nights stay in. The Neue Kammerspiele drop the live broadcast of a Berliner Philharmoniker concert in their cinema.
-The Klubhaus Ludwigsfelde files its classical nights under the `Klassik` category, and its importer drops that category.
+The Klubhaus Ludwigsfelde files its classical nights under the `Klassik` category, and its importer drops that category. The Orangerie Oranienburg drops the `Klassisches Konzert / Oper` category of the town's calendar.
 The Kulturhaus Babelsberg drops the `Musikalische Soireen`, recitals by students of the Universität der Künste.
 
 **RBB Sendesaal is the live example.** Its scraping is solved. The ROC calendar is server-rendered and attributes each
@@ -336,6 +337,7 @@ marks a show for small children, and adults go to these concerts too.
 | Parkdeck Eventlocation                                                                      | `childrensShowPhrase` (`ParkdeckApiScraper`), on title + subtitle                     | The `Kinderdisco` in the subtitle of the `PARTYKIDS` afternoons                                                                                                                                               |
 | Kulturgießerei                                                                              | `KulturgiessereiListingPageScraper`                                                   | The `Für Kinder` category, or `childrensShowPhrase` on the title. The category types nothing, so the title does: the `KinderKino` afternoons are a `SCREENING`                                                |
 | Kulturhaus Babelsberg                                                                       | `childrensShowPhrase` (`KulturhausBabelsbergListingPageScraper`), on title + subtitle | The age in the subtitle: `Puppentheater (ab 3 Jahre)`                                                                                                                                                         |
+| Orangerie Oranienburg                                                                       | `OrangerieOranienburgEventPageScraper`, `CHILDREN`                                    | The `Kinder und Jugendliche` category, or `childrensShowPhrase` on the title                                                                                                                                  |
 
 `childrensShowPhrase` leaves a band named after children (`Muttis Kinder`) and a show for ten and up (`ab 12 Jahren`)
 unmarked. A new venue with children's shows calls it when its page uses these words, or gets its own signal. Record it
