@@ -1,0 +1,24 @@
+{
+    "venue": {
+        "name": "Rollberg26",
+        "address": "Rollbergstraße 26",
+        "city": "Berlin",
+        "postalCode": "12053",
+        "district": "neukoelln",
+        "latitude": 52.479463,
+        "longitude": 13.433784,
+        "websiteUrl": "https://rollberg26.de/",
+        "instagramUrl": "https://www.instagram.com/rollberg26_berlin/",
+        "description": "A former brewery hall on the Kindl-Areal in Neukölln, home to SchwuZ for 13 years, now hired out for club nights and events for a limited time.",
+        "descriptionLanguage": "en",
+        "descriptionAlt": "Eine ehemalige Brauereihalle auf dem Kindl-Areal in Neukölln, 13 Jahre lang Heimat des SchwuZ, die jetzt für begrenzte Zeit für Clubnächte und Veranstaltungen vermietet wird.",
+        "descriptionAltLanguage": "de",
+        "venueTypes": [
+            "club"
+        ],
+        "capacity": 822,
+        "programmeUrl": "https://www.instagram.com/rollberg26_berlin/",
+        "reviewedAt": "2026-12-17T22:03:42Z"
+    },
+    "sources": []
+}
