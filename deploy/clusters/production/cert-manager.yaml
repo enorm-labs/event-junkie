@@ -26,9 +26,9 @@ spec:
   chart:
     spec:
       chart: cert-manager
-      # Pinned exactly, never a range — bumping it is a pull request. Keep in step with
-      # deploy/clusters/staging/cert-manager.yaml, and bump staging first: an untested certificate
-      # controller on production is how a site stops serving TLS sixty days later.
+      # Pinned exactly, never a range: bumping it is a pull request. Renovate bumps both clusters'
+      # files in one pull request, so staging and production move in the same reconcile. Read the
+      # release notes before merging: staging gives no head start.
       version: "v1.21.4"
       sourceRef:
         kind: HelmRepository
