@@ -39,7 +39,7 @@ val CLASH_LIMITATIONS =
             "only an occasional DJ night names its styles in the prose; every other music night takes the house's Punk",
             verified = "2026-10-02"
         ),
-        AcceptedLimitation(LimitedAspect.PROMOTERS, "the homepage listing is the whole source and names no promoter", verified = "2026-08-25"),
+        AcceptedLimitation(LimitedAspect.PROMOTERS, "the homepage listing is the whole source and names no promoter", verified = "2026-12-16"),
         AcceptedLimitation(
             LimitedAspect.EVENT_TYPE,
             "the site has no category field; the type is inferred from the title, defaulting to a concert",

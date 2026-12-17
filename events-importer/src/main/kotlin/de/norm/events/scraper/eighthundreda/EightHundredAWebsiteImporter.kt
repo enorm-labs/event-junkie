@@ -28,7 +28,7 @@ val EIGHT_HUNDRED_A_LIMITATIONS =
         AcceptedLimitation(
             LimitedAspect.PRICE,
             "a donation night carries a suggested range and no single figure, so the range is kept as the note",
-            verified = "2026-11-19"
+            verified = "2026-12-09"
         ),
         AcceptedLimitation(
             LimitedAspect.PROMOTERS,
@@ -36,7 +36,7 @@ val EIGHT_HUNDRED_A_LIMITATIONS =
             verified = "2026-10-23"
         ),
         AcceptedLimitation(LimitedAspect.SOLD_OUT, "the rows carry no sold-out flag", verified = "2026-10-23"),
-        AcceptedLimitation(LimitedAspect.ARTISTS, "most rows name no performers, and the text bills them in free prose", verified = "2026-10-23"),
+        AcceptedLimitation(LimitedAspect.ARTISTS, "most rows name no performers, and the text bills them in free prose", verified = "2026-12-09"),
         AcceptedLimitation(
             LimitedAspect.TICKET_URL,
             "a donation night is paid on the door and has no ticket link; a hosted show links its host's shop, which is read",

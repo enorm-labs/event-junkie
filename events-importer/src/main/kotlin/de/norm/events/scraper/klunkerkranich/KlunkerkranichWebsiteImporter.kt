@@ -115,7 +115,7 @@ val KLUNKERKRANICH_LIMITATIONS =
             "the venue publishes no category, so every night is stored as a party — which mislabels the occasional concert",
             verified = "2026-08-25"
         ),
-        AcceptedLimitation(LimitedAspect.DOORS_TIME, "the venue states when the roof opens, not when a show starts", verified = "2026-08-25"),
+        AcceptedLimitation(LimitedAspect.DOORS_TIME, "the venue states when the roof opens, not when a show starts", verified = "2026-11-27"),
         AcceptedLimitation(LimitedAspect.GENRE, "nothing on the site names a genre; every night takes the house's House", verified = "2026-10-02"),
         AcceptedLimitation(
             LimitedAspect.TICKET_URL,

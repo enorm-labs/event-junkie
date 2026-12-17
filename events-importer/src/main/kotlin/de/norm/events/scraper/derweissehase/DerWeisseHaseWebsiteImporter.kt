@@ -41,14 +41,14 @@ val DER_WEISSE_HASE_LIMITATIONS =
             LimitedAspect.PRICE,
             "the club prints no unconditional figure; some nights carry a conditional entry line (`5€ until 1 AM`, `free entry until midnight*`), " +
                 "stored as the price note",
-            verified = "2026-11-11"
+            verified = "2026-12-05"
         ),
         AcceptedLimitation(LimitedAspect.GENRE, "the club publishes no genre; every night takes the club's Techno default", verified = "2026-09-26"),
-        AcceptedLimitation(LimitedAspect.DOORS_TIME, "the club publishes no doors time", verified = "2026-08-25"),
+        AcceptedLimitation(LimitedAspect.DOORS_TIME, "the club publishes no doors time", verified = "2026-12-16"),
         AcceptedLimitation(
             LimitedAspect.EVENT_TYPE,
             "the club states no category anywhere and programmes nothing but DJ nights, so the type is fixed rather than inferred",
-            verified = "2026-08-25"
+            verified = "2026-12-14"
         ),
         AcceptedLimitation(LimitedAspect.PER_EVENT_PAGE, "the club sells through Resident Advisor and the listing links off-site", verified = "2026-08-25"),
         AcceptedLimitation(LimitedAspect.CANCELLATION, "a cancelled night is taken off the page rather than labelled", verified = "2026-09-30"),

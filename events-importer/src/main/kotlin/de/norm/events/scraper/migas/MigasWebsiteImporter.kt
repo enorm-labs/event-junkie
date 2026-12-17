@@ -120,7 +120,7 @@ val MIGAS_LIMITATIONS =
         ),
         AcceptedLimitation(LimitedAspect.PRICE, "most events state no entry arrangements; a stated free entry is read", verified = "2026-10-12"),
         AcceptedLimitation(LimitedAspect.TICKET_URL, "the site links no ticket shop", verified = "2026-10-12"),
-        AcceptedLimitation(LimitedAspect.DOORS_TIME, "the listing carries no door time", verified = "2026-08-25"),
+        AcceptedLimitation(LimitedAspect.DOORS_TIME, "the listing carries no door time", verified = "2026-12-16"),
         AcceptedLimitation(LimitedAspect.SOLD_OUT, "the listing carries no sold-out badge", verified = "2026-08-25"),
         AcceptedLimitation(LimitedAspect.CANCELLATION, "the listing carries no cancellation badge", verified = "2026-10-13"),
         AcceptedLimitation(LimitedAspect.GENRE, "the two categories are formats; the style is only in the text", verified = "2026-10-13"),

@@ -46,7 +46,7 @@ class SchokoladenWebsiteImporter(
 val SCHOKOLADEN_LIMITATIONS =
     VenueLimitations(
         EventSource.SCHOKOLADEN,
-        AcceptedLimitation(LimitedAspect.PRICE, "the venue prints doors, show time and a ticket link, never a figure", verified = "2026-10-13"),
+        AcceptedLimitation(LimitedAspect.PRICE, "the venue prints doors, show time and a ticket link, never a figure", verified = "2026-12-09"),
         AcceptedLimitation(
             LimitedAspect.GENRE,
             "the genre comes only from an act's `(genre, origin)` note or the aftershow DJ's genre note; readings, parties and acts without one carry none",

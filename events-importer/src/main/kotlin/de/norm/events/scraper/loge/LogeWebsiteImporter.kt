@@ -55,7 +55,7 @@ val LOGE_LIMITATIONS =
         AcceptedLimitation(
             LimitedAspect.EVENT_TYPE,
             "the venue has no category field; a live-music venue, so an unmarked title defaults to a concert",
-            verified = "2026-08-25"
+            verified = "2026-12-17"
         ),
         AcceptedLimitation(
             LimitedAspect.ARTISTS,

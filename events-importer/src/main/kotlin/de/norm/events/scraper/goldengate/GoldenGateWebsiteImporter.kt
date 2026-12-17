@@ -40,7 +40,7 @@ val GOLDEN_GATE_LIMITATIONS =
         AcceptedLimitation(
             LimitedAspect.EVENT_TYPE,
             "the club emits no category at all and programmes nothing but DJ nights, so the type is fixed rather than inferred",
-            verified = "2026-08-25"
+            verified = "2026-11-25"
         ),
         AcceptedLimitation(
             LimitedAspect.PER_EVENT_PAGE,
@@ -52,6 +52,6 @@ val GOLDEN_GATE_LIMITATIONS =
         AcceptedLimitation(LimitedAspect.TICKET_URL, "the programme page is one block per night with no ticket link", verified = "2026-10-22"),
         AcceptedLimitation(LimitedAspect.IMAGE, "the programme page carries no flyer", verified = "2026-10-22"),
         AcceptedLimitation(LimitedAspect.DESCRIPTION, "the programme page carries no text beyond the date, the title and the DJs", verified = "2026-10-22"),
-        AcceptedLimitation(LimitedAspect.DOORS_TIME, "the page prints one time per night (23:59) and no doors", verified = "2026-10-22"),
+        AcceptedLimitation(LimitedAspect.DOORS_TIME, "the page prints one time per night (23:59) and no doors", verified = "2026-11-25"),
         houseGenre = "Techno, House"
     )

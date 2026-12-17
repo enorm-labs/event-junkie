@@ -81,7 +81,7 @@ val HAVANNA_LIMITATIONS =
         AcceptedLimitation(
             LimitedAspect.EVENT_DATE,
             "the venue publishes no dated programme: its three resident nights carry only a weekday, so occurrences are generated from the weekly schedule",
-            verified = "2026-08-25"
+            verified = "2026-12-17"
         ),
         AcceptedLimitation(LimitedAspect.TICKET_URL, "the club sells no tickets online; entry is paid at the door", verified = "2026-12-09"),
         AcceptedLimitation(LimitedAspect.PROMOTERS, "the venue presents every night itself", verified = "2026-10-13")

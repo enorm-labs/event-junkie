@@ -54,7 +54,7 @@ val WILD_AT_HEART_LIMITATIONS =
         AcceptedLimitation(
             LimitedAspect.START_TIME,
             "a start appears only inside a banner (Beginn 21:00, ab 14 Uhr); a row without one stores the house doors from info.htm (20:00), no start",
-            verified = "2026-09-14"
+            verified = "2026-11-24"
         ),
         AcceptedLimitation(
             LimitedAspect.PRICE,

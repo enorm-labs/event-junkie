@@ -33,14 +33,14 @@ class EschschloraqueWebsiteImporter(
 val ESCHSCHLORAQUE_LIMITATIONS =
     VenueLimitations(
         EventSource.ESCHSCHLORAQUE,
-        AcceptedLimitation(LimitedAspect.PRICE, "entry is settled at the door and the venue names no figure", verified = "2026-08-25"),
-        AcceptedLimitation(LimitedAspect.TICKET_URL, "the venue runs no ticket shop", verified = "2026-08-25"),
+        AcceptedLimitation(LimitedAspect.PRICE, "entry is settled at the door and the venue names no figure", verified = "2026-12-11"),
+        AcceptedLimitation(LimitedAspect.TICKET_URL, "the venue runs no ticket shop", verified = "2026-12-09"),
         AcceptedLimitation(LimitedAspect.SOLD_OUT, "the venue flags nothing sold out", verified = "2026-08-25"),
         AcceptedLimitation(LimitedAspect.CANCELLATION, "the venue flags nothing cancelled, so every event stays scheduled", verified = "2026-08-25"),
         AcceptedLimitation(
             LimitedAspect.EVENT_TYPE,
             "the programme mixes DJ nights, live sets, bingo and theatre with no kind field anywhere",
-            verified = "2026-08-25"
+            verified = "2026-12-09"
         ),
         AcceptedLimitation(
             LimitedAspect.DOORS_TIME,

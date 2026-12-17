@@ -34,7 +34,7 @@ val KATER_LIMITATIONS =
         AcceptedLimitation(
             LimitedAspect.EVENT_TYPE,
             "the club has no category field; only an unambiguous title keyword overrides the party default",
-            verified = "2026-08-25"
+            verified = "2026-12-17"
         ),
         AcceptedLimitation(LimitedAspect.PER_EVENT_PAGE, "the per-event page carries nothing the homepage listing lacks", verified = "2026-09-20"),
         AcceptedLimitation(

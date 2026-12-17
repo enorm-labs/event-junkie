@@ -97,7 +97,7 @@ val VELOMAX_LIMITATIONS =
                 AcceptedLimitation(
                     LimitedAspect.PRICE,
                     "the listing and the event pages print no figure; tickets are sold through outside shops",
-                    verified = "2026-10-13"
+                    verified = "2026-12-09"
                 ),
                 AcceptedLimitation(LimitedAspect.GENRE, "the listing and the event pages name no style, only tour prose", verified = "2026-10-13")
             )
