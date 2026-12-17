@@ -536,14 +536,14 @@ test('Back from an event keeps Show all today open and returns to where the visi
   await page.route(/\/api\/events\/night-7\/related/, (route) => json(route, []))
   await page.goto('/en/following')
 
-  await page.getByRole('button', { name: 'Show all 8 events today' }).click()
+  await page.getByRole('button', { name: 'Show all of today' }).click()
   const last = page.getByRole('link', { name: /Night 7 at the venue/ }).first()
   await last.scrollIntoViewIfNeeded()
   await last.click()
   await expect(page).toHaveURL(/\/events\/night-7$/)
 
   await page.goBack()
-  await expect(page.getByRole('button', { name: 'Show all 8 events today' })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Show all of today' })).toHaveCount(0)
   await expect(page.getByRole('link', { name: /Night 7 at the venue/ }).first()).toBeInViewport()
   expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0)
 })

@@ -213,7 +213,7 @@ describe('FollowingView on Back from an event', () => {
   async function expandBoth(view: VueWrapper) {
     await view
       .findAll('button')
-      .find((b) => b.text().startsWith('Show all 8'))!
+      .find((b) => b.text().startsWith('Show all of today'))!
       .trigger('click')
     await view
       .findAll('button')

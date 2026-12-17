@@ -190,7 +190,7 @@ test('a busy Today shows six cards, and the button reveals the rest', async ({ p
   await expect(eventHeading(page, 'Night 6')).toBeVisible()
   await expect(eventHeading(page, 'Night 7')).toHaveCount(0)
 
-  await page.getByRole('button', { name: 'Show all 15 events today' }).click()
+  await page.getByRole('button', { name: 'Show all of today' }).click()
 
   await expect(eventHeading(page, 'Night 15')).toBeVisible()
   await expect(page.getByRole('button', { name: /show all/i })).toHaveCount(0)
@@ -205,7 +205,7 @@ test('the compact view caps Today at twelve rows', async ({ page }) => {
 
   await expect(page.getByRole('link', { name: /Night 12\b/ })).toBeVisible()
   await expect(page.getByRole('link', { name: /Night 13\b/ })).toHaveCount(0)
-  await expect(page.getByRole('button', { name: 'Show all 15 events today' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Show all of today' })).toBeVisible()
 })
 
 test('Today at the cap shows every event and no button', async ({ page }) => {
@@ -219,7 +219,7 @@ test('Today at the cap shows every event and no button', async ({ page }) => {
 test('the header stays on screen after scrolling down a long feed', async ({ page }) => {
   await page.route(todayFeed, (route) => json(route, busyNight))
   await page.goto('/')
-  await page.getByRole('button', { name: 'Show all 15 events today' }).click()
+  await page.getByRole('button', { name: 'Show all of today' }).click()
   await eventHeading(page, 'Night 15').scrollIntoViewIfNeeded()
 
   expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0)

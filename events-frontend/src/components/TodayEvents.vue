@@ -55,7 +55,7 @@ async function expand() {
     <EventCard v-for="event in visible" :key="event.slug" :event="event" />
   </div>
   <Button v-if="capped" variant="outline" @click="expand">
-    {{ t('home.showAllToday', { count: split.cards.length }) }}
+    {{ t('home.showAllToday') }}
     <ChevronDown aria-hidden="true" data-icon="inline-end" />
   </Button>
   <AlsoRunning :events="split.alsoRunning" />

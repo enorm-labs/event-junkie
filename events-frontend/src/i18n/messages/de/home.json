@@ -2,7 +2,7 @@
   "today": "Heute",
   "eventCount": "{count} Event | {count} Events",
   "todayEmpty": "Heute nichts los? In Berlin? Eher unwahrscheinlich. Schau in den Kalender.",
-  "showAllToday": "Alle {count} Events von heute zeigen",
+  "showAllToday": "Alle Events von heute zeigen",
   "surpriseMe": "Überrasch mich",
   "surpriseMeHint": "Ein zufälliges Event heute an einem Ort für höchstens {capacity} Leute",
   "upcoming": "Demnächst",
