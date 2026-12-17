@@ -71,11 +71,20 @@ class WaschhausEventPageScraperTest {
     }
 
     @Test
-    fun `a price from the cheapest tier is kept as the note`() {
+    fun `a price from the cheapest tier is stored as the from figure, and kept as the note`() {
         val event = scraper.enrich(row("POTSDAM BOUNCE", EventType.PARTY), page("potsdam-bounce-19-12-2026")).shouldNotBeNull()
 
         event.priceNote shouldBe "Ab 9,90 € (zzgl. Geb.)"
-        event.pricePresale.shouldBeNull()
+        event.pricePresale shouldBe BigDecimal("9.90")
+    }
+
+    @Test
+    fun `a from presale keeps the plain box-office price beside it`() {
+        val event = scraper.enrich(row("Pizza Connection 2.0 Pt. XIV", EventType.PARTY), page("pizza-connection-2-0-pt-xiv")).shouldNotBeNull()
+
+        event.pricePresale shouldBe BigDecimal("15.50")
+        event.priceBoxOffice shouldBe BigDecimal("20.00")
+        event.priceNote shouldBe "Ab 15,50 € (zzgl. Geb.) · 20,00 €"
     }
 
     @Test
