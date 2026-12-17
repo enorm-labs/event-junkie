@@ -13,9 +13,19 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Eine Cocktailbar im Stil der 1930er-Jahre an der Kulmer Straße, deren Bühne der Stand-up-Comedy gehört: dienstags und freitags offene Mikrofone, samstags längere Auftritte erfahrener Comedians, meist auf Englisch.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["bar"],
-        "programmeUrl": "https://www.berlin.de/en/tickets/search/venues/mein-freund-harvey-36688615-0905-494d-9c11-7de870337263/",
+        "venueTypes": [
+            "bar"
+        ],
         "reviewedAt": "2026-10-07T12:38:29Z"
     },
-    "sources": []
+    "sources": [
+        {
+            "name": "Mein Freund Harvey",
+            "url": "https://www.meinfreundharvey.com/programm/",
+            "sourceType": "MEIN_FREUND_HARVEY",
+            "enabled": true,
+            "importIntervalMinutes": 1440,
+            "maxRetries": 3
+        }
+    ]
 }

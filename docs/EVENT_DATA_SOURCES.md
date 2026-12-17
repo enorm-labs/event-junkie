@@ -22,8 +22,8 @@ repairing live in the [issue tracker](https://github.com/enorm-labs/event-junkie
 
 | Status                              | Meaning                                                                              | Count |
 | ----------------------------------- | ------------------------------------------------------------------------------------ | ----: |
-| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   221 |
-| 🔨 [Ready](#-ready-to-implement)    | Website analyzed, listings are scrapable — these are the next importers to build     |     8 |
+| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   222 |
+| 🔨 [Ready](#-ready-to-implement)    | Website analyzed, listings are scrapable — these are the next importers to build     |     7 |
 | ⛔ [Blocked](#-blocked--deferred)   | Website analyzed, but no usable listings (no programme page, JS-only, or too sparse) |   148 |
 | 📣 [Promoters](#-promoters)         | Cross-venue listings; enrich the venues' own events, never add events (ADR-043)      |    13 |
 | ❓ [Unanalyzed](#-not-analyzed-yet) | URL recorded, but the website still needs a first look                               |     5 |
@@ -159,6 +159,7 @@ schema change.
 | Maxxim Club                      | https://www.maxxim-berlin.de/partys                                      | Club         | Wix Events warmup JSON; UTC dates; prices inline                                |
 | M-BIA                            | https://www.m-bia.de/                                                    | Techno Club  | Wix; the `Events` collection in the warmup JSON                                 |
 | Mehringhof-Theater               | https://www.mehringhoftheater.de/programm/                               | Theater      | IONOS month tables; tickettoaster JSON-LD                                       |
+| Mein Freund Harvey               | https://www.meinfreundharvey.com/programm/                               | Bar          | Undated weekly shows; occurrences derived                                       |
 | Metropol                         | https://metropol-berlin.de/events                                        | Concert Hall | Events-Manager list + detail; no prices; "Verlegt"                              |
 | migas                            | https://migas.berlin/program/                                            | Bar          | WordPress; per-event modal; lazy imgs; POSTs page 2+                            |
 | Mikropol                         | https://mikropol-berlin.de/                                              | Club         | Events-Manager list + detail; "verlegt in den …"                                |
@@ -262,7 +263,7 @@ schema change.
 | Zosch                            | https://www.zosch-berlin.de/                                             | Bar          | Laravel start page; year from the body id                                       |
 | Zur Klappe                       | https://zurklappe.org/events                                             | Techno Club  | Next.js flight payload; no genre or prices                                      |
 
-221 importer classes cover 221 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
+222 importer classes cover 222 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
 `EventSource` entries, the sources against the rows above. The two numbers are equal by chance. Kantine am Berghain is the
 only source without a class of its own. It shares the Berghain importer, and its rows have their own `sourceId` prefix,
 `kantine_am_berghain:`. Ballhaus Berlin is the opposite case. Its class exists, but it has no source, because its
@@ -298,7 +299,7 @@ test fixtures supply most of the "one field" rows, because a listing page usuall
   that one description holds both languages, with a marker between them.
 - **Evidence** is the page that shows the second language. A _captured page_ is a fixture that the scraper tests read.
 
-73 sources have a second language, 145 have none, and 3 are unknown. Eighteen translate the event text on a second page.
+73 sources have a second language, 146 have none, and 3 are unknown. Eighteen translate the event text on a second page.
 Twelve put both languages in one field.
 
 The importer cuts the description of every source at its marker (`withBilingualDescriptionSplit`). It does this before
@@ -445,6 +446,7 @@ the upsert stores none.
 | Maxxim Club                      | No              | —                                                    | —                  |                                                                                                                                    |
 | M-BIA                            | No              | —                                                    | —                  |                                                                                                                                    |
 | Mehringhof-Theater               | No              | —                                                    | —                  |                                                                                                                                    |
+| Mein Freund Harvey               | No              | —                                                    | —                  |                                                                                                                                    |
 | Metropol                         | No              | —                                                    | —                  |                                                                                                                                    |
 | migas                            | No              | —                                                    | —                  |                                                                                                                                    |
 | Mikropol                         | Yes             | `/en/` path, `hreflang`                              | Not on the listing | https://mikropol-berlin.de/en/                                                                                                     |
@@ -566,16 +568,15 @@ Colosseum and Gärten der Welt. They reached this document only through Loft, Pu
 the other direction, DNA. CLUB's 23 RA events appear nowhere in the venue's own calendar. Weight a promoter mention at
 least as heavily as an RA count when the next batch is prioritised.
 
-| Name                        | URL                                                                     | Type  | Priority | Comment                                                                                                                               |
-| --------------------------- | ----------------------------------------------------------------------- | ----- | -------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| KuBiZ                       | https://www.kubiz-wallenberg.de/                                        | Other | Low      | WordPress posts; date in the title; jazz about monthly                                                                                |
-| Mein Freund Harvey          | https://www.meinfreundharvey.com/programm/                              | Bar   | Low      | Static page since the Jimdo site went; undated weekly nights (stand-up Wed, Fri, Sat; jazz piano Thu), occurrences derived as Havanna |
-| Villa Kuriosum              | https://www.villakuriosum.net/veranstaltungen/                          | Other | Low      | TEC REST API; 37 events in 2026, mostly workshops                                                                                     |
-| Backsteinboot               | https://backsteinboot.org/program-(landing-page)-1                      | Club  | Low      | Cargo; month in HTML; mostly workshops and talks                                                                                      |
-| Orangerie Oranienburg       | https://www.oranienburg-erleben.de/orangerie/                           | Other | Low      | Oranienburg; WordPress HTML list; 10 events; classical out                                                                            |
-| Stadtklubhaus Hennigsdorf   | https://www.hennigsdorf.de/Stadtleben/Veranstaltungen/                  | Other | Low      | Hennigsdorf; city calendar by venue, latin-1; about 10 events                                                                         |
-| CAPITOL Königs Wusterhausen | https://www.capitol-kw.de/reihe/S2/Kulturb%26uuml%3Bhne                 | Other | Low      | Königs Wusterhausen; cinema CMS JSON; Kulturbühne series only                                                                         |
-| Kulturhaus Alte Schule      | https://www.alte-schule-woltersdorf.de/events/category/veranstaltungen/ | Other | Low      | Woltersdorf; WordPress events; courses out; 3 stage events                                                                            |
+| Name                        | URL                                                                     | Type  | Priority | Comment                                                       |
+| --------------------------- | ----------------------------------------------------------------------- | ----- | -------- | ------------------------------------------------------------- |
+| KuBiZ                       | https://www.kubiz-wallenberg.de/                                        | Other | Low      | WordPress posts; date in the title; jazz about monthly        |
+| Villa Kuriosum              | https://www.villakuriosum.net/veranstaltungen/                          | Other | Low      | TEC REST API; 37 events in 2026, mostly workshops             |
+| Backsteinboot               | https://backsteinboot.org/program-(landing-page)-1                      | Club  | Low      | Cargo; month in HTML; mostly workshops and talks              |
+| Orangerie Oranienburg       | https://www.oranienburg-erleben.de/orangerie/                           | Other | Low      | Oranienburg; WordPress HTML list; 10 events; classical out    |
+| Stadtklubhaus Hennigsdorf   | https://www.hennigsdorf.de/Stadtleben/Veranstaltungen/                  | Other | Low      | Hennigsdorf; city calendar by venue, latin-1; about 10 events |
+| CAPITOL Königs Wusterhausen | https://www.capitol-kw.de/reihe/S2/Kulturb%26uuml%3Bhne                 | Other | Low      | Königs Wusterhausen; cinema CMS JSON; Kulturbühne series only |
+| Kulturhaus Alte Schule      | https://www.alte-schule-woltersdorf.de/events/category/veranstaltungen/ | Other | Low      | Woltersdorf; WordPress events; courses out; 3 stage events    |
 
 **The [Clubcommission member list](https://www.clubcommission.de/members/) was read on 2026-10-03.** Its 187 members gave
 seven rows here, which are all imported now, and 26 rows in [Blocked](#-blocked--deferred). The rest are party collectives,

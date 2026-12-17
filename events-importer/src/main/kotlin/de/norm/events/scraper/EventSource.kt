@@ -363,6 +363,9 @@ enum class EventSource {
     /** Mehringhof-Theater – a 230-seat Kreuzberg Kabarett stage since 1985, a first address for German-language political Kabarett and stand-up. */
     MEHRINGHOF,
 
+    /** Mein Freund Harvey – a 1930s-style cocktail bar near Kleistpark whose small stage hosts English stand-up comedy and live jazz piano every week. */
+    MEIN_FREUND_HARVEY,
+
     /** Metropol Berlin – a 1906 theatre on Nollendorfplatz, later a cinema and a 1980s disco, now a concert hall for touring acts. */
     METROPOL,
 
