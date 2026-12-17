@@ -103,7 +103,7 @@ const asksForPhoto = computed(() =>
 // Only the capacity: the types are the table's first row, and the capacity its last.
 const capacity = computed(() => formatVenueFacts({ capacity: venue.value?.capacity }))
 
-const FACT_TERM_CLASS = 'text-muted-foreground sm:w-24 sm:shrink-0'
+const FACT_TERM_CLASS = 'w-24 shrink-0 text-muted-foreground'
 
 /** Each type lists every venue of that type, the same shape as the rows under it. */
 const types = computed(() =>
@@ -162,6 +162,7 @@ const programme = computed(() => {
   return [
     {
       term: t('detail.venue.plays'),
+      derived: true,
       items: (v.programmeFamilies ?? []).map((f) => ({
         label: formatFamily(f),
         to: link('family', f),
@@ -169,6 +170,7 @@ const programme = computed(() => {
     },
     {
       term: t('detail.venue.hosts'),
+      derived: true,
       items: (v.programmeEventTypes ?? []).map((e) => ({
         label: formatEventType(e),
         to: link('eventType', e),
@@ -208,21 +210,6 @@ const programme = computed(() => {
       <p v-if="closureLine" class="text-body font-medium" data-testid="venue-closure">
         {{ closureLine.text }}
       </p>
-      <p v-if="addressLine || mapLink" class="text-body text-muted-foreground">
-        {{ addressLine }}
-        <template v-if="addressLine && mapLink">{{ ' · ' }}</template>
-        <RouterLink
-          v-if="mapLink"
-          :to="mapLink"
-          :class="TEXT_LINK_CLASS"
-          data-testid="venue-map-link"
-        >
-          {{ t('detail.venue.onMap') }}
-        </RouterLink>
-        <template v-if="mapLink">{{ ' · ' }}<DirectionsLink :venue="venue" /></template>
-      </p>
-      <NearbyStops :stops="venue?.nearbyStops" />
-      <DetailLinks :links="links" />
       <p v-if="asksForPhoto" class="text-meta text-muted-foreground" data-testid="venue-photo-call">
         {{ t('detail.venue.noPhoto') }}
         <RouterLink :to="{ path: localePath('/about'), hash: '#help' }" :class="TEXT_LINK_CLASS">
@@ -231,52 +218,78 @@ const programme = computed(() => {
       </p>
     </template>
 
+    <!-- 24 px under the description, not 32: the links belong to it. -->
+    <DetailLinks :links="links" class="-mt-2" />
+
     <!-- Every pill here opens a filtered list, which makes it a control (design.instructions.md §1). -->
     <section
       v-if="facets.length || capacity"
-      class="space-y-3 text-body"
+      class="space-y-4 text-body"
       data-testid="venue-facets"
     >
-      <dl class="space-y-2">
-        <div
-          v-for="row in facets"
-          :key="row.term"
-          class="space-y-1 sm:flex sm:items-baseline sm:gap-4 sm:space-y-0"
-        >
-          <!-- One label width for every row, so the values start on one line; "Mostly plays" is the widest. -->
-          <dt :class="FACT_TERM_CLASS">{{ row.term }}</dt>
-          <dd class="flex flex-wrap gap-2">
-            <RouterLink
-              v-for="item in row.items"
-              :key="item.label"
-              :to="item.to"
-              class="rounded-full transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-            >
-              <BaseBadge variant="outline">{{ item.label }}</BaseBadge>
-            </RouterLink>
-          </dd>
-        </div>
-        <div v-if="capacity" class="space-y-1 sm:flex sm:items-baseline sm:gap-4 sm:space-y-0">
-          <dt :class="FACT_TERM_CLASS">{{ t('detail.venue.capacity') }}</dt>
-          <dd>{{ capacity }}</dd>
-        </div>
-      </dl>
-      <div class="space-y-0.5 text-meta text-muted-foreground">
-        <p v-if="programme.length">{{ t('detail.venue.programmeNote') }}</p>
-        <p v-if="characterSources.length" class="break-words">
-          {{ t('detail.venue.characterNote') }}:
-          <template v-for="(source, i) in characterSources" :key="source.href">
-            <template v-if="i">{{ ' · ' }}</template>
-            <a
-              :href="source.href"
-              :class="[UNDERLINED_LINK_CLASS, 'hover:text-foreground']"
-              rel="noopener noreferrer"
-              target="_blank"
-            >
-              {{ source.label }}</a
-            >
-          </template>
+      <SectionLabel>{{ t('detail.venue.atAGlance') }}</SectionLabel>
+      <div class="space-y-3">
+        <dl class="space-y-2">
+          <div v-for="row in facets" :key="row.term" class="flex items-baseline gap-4">
+            <!-- One label width for every row, so the values start on one line; "Mostly plays" is the widest. -->
+            <dt :class="FACT_TERM_CLASS">
+              {{ row.term }}<span v-if="'derived' in row" aria-hidden="true">*</span>
+            </dt>
+            <dd class="flex flex-wrap gap-2">
+              <RouterLink
+                v-for="item in row.items"
+                :key="item.label"
+                :to="item.to"
+                class="rounded-full transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              >
+                <BaseBadge variant="outline">{{ item.label }}</BaseBadge>
+              </RouterLink>
+            </dd>
+          </div>
+          <div v-if="capacity" class="flex items-baseline gap-4">
+            <dt :class="FACT_TERM_CLASS">{{ t('detail.venue.capacity') }}</dt>
+            <dd>{{ capacity }}</dd>
+          </div>
+        </dl>
+        <p v-if="programme.length" class="text-meta text-muted-foreground">
+          <span aria-hidden="true">* </span>{{ t('detail.venue.programmeNote') }}
         </p>
+        <div v-if="characterSources.length" class="text-meta text-muted-foreground">
+          <p class="break-words">
+            {{ t('detail.venue.characterNote') }}:
+            <template v-for="(source, i) in characterSources" :key="source.href">
+              <template v-if="i">{{ ' · ' }}</template>
+              <a
+                :href="source.href"
+                :class="[UNDERLINED_LINK_CLASS, 'hover:text-foreground']"
+                rel="noopener noreferrer"
+                target="_blank"
+              >
+                {{ source.label }}</a
+              >
+            </template>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section
+      v-if="addressLine || mapLink || venue?.nearbyStops?.length"
+      class="space-y-4"
+      data-testid="venue-getting-there"
+    >
+      <SectionLabel>{{ t('detail.venue.gettingThere') }}</SectionLabel>
+      <div class="space-y-3">
+        <div v-if="addressLine || mapLink" class="space-y-1 text-body text-muted-foreground">
+          <p v-if="addressLine" data-testid="venue-address">{{ addressLine }}</p>
+          <p v-if="mapLink" data-testid="venue-map-links">
+            <RouterLink :to="mapLink" :class="TEXT_LINK_CLASS" data-testid="venue-map-link">{{
+              t('detail.venue.onMap')
+            }}</RouterLink
+            >{{ ' · ' }}<DirectionsLink :venue="venue" />
+          </p>
+        </div>
+        <NearbyStops :stops="venue?.nearbyStops" />
       </div>
     </section>
   </BaseDetailView>

@@ -92,12 +92,14 @@ describe('VenueDetailView', () => {
     ])
   })
 
-  it('reads the address line as street, district and a link to the venue on the map', async () => {
+  it('reads the address as street and district, with the map links on their own line', async () => {
     const view = await mountVenue(kater)
 
-    const line = view.get('[data-testid="venue-map-link"]').element.parentElement
-    expect(line?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
-      'Holzmarktstr. 25 · Friedrichshain · On the map · Directions (opens a maps app or site outside Event Junkie)',
+    expect(view.get('[data-testid="venue-address"]').text()).toBe(
+      'Holzmarktstr. 25 · Friedrichshain',
+    )
+    expect(view.get('[data-testid="venue-map-links"]').text().replace(/\s+/g, ' ')).toBe(
+      'On the map · Directions (opens a maps app or site outside Event Junkie)',
     )
     expect(view.get('[data-testid="venue-map-link"]').attributes('href')).toBe(
       '/en/map?focus=kater',
@@ -112,7 +114,7 @@ describe('VenueDetailView', () => {
     )
   })
 
-  it('lists the nearest stations under the address line, before the links', async () => {
+  it('lists the nearest stations under the address', async () => {
     const view = await mountVenue({
       ...kater,
       nearbyStops: [{ name: 'S Jannowitzbrücke', lines: ['S3', 'S5', 'U8'], walkingMetres: 460 }],
@@ -126,10 +128,7 @@ describe('VenueDetailView', () => {
   it('drops the district from the address line when the venue has none', async () => {
     const view = await mountVenue({ ...kater, district: null })
 
-    const line = view.get('[data-testid="venue-map-link"]').element.parentElement
-    expect(line?.textContent?.replace(/\s+/g, ' ').trim()).toMatch(
-      /^Holzmarktstr\. 25 · On the map · Directions/,
-    )
+    expect(view.get('[data-testid="venue-address"]').text()).toBe('Holzmarktstr. 25')
   })
 
   it('offers no map link for a venue without a coordinate', async () => {
