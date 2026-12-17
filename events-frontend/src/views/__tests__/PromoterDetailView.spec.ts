@@ -140,15 +140,11 @@ describe('PromoterDetailView kind', () => {
     ['de', 'label', 'Label'],
     ['de', 'party', 'Partyreihe'],
   ] as const)(
-    'opens the link line in %s for a %s with "%s", then the website',
-    async (locale, kind, line) => {
+    'names the kind in %s for a %s as "%s" under the name',
+    async (locale, kind, word) => {
       const view = await mountPromoter({ ...concerts, kind }, locale)
 
-      const links = view.get('a[href="https://www.36-tickets.de/"]').element.parentElement!
-      expect(Array.from(links.children, (child) => child.textContent?.trim())).toEqual([
-        line,
-        'Website',
-      ])
+      expect(view.get('[data-testid="promoter-kind"]').text()).toBe(word)
     },
   )
 
@@ -163,16 +159,16 @@ describe('PromoterDetailView kind', () => {
     },
   )
 
-  it('stands alone for a promoter with no link', async () => {
-    const view = await mountPromoter({ ...concerts, websiteUrl: null, kind: 'collective' })
+  it('keeps the kind out of the link line', async () => {
+    const view = await mountPromoter({ ...concerts, kind: 'collective' })
 
-    expect(view.findAll('p').map((p) => p.text())).toContain('Collective')
+    const links = view.get('a[href="https://www.36-tickets.de/"]').element.parentElement!
+    expect(links.textContent?.trim()).toBe('Website')
   })
 
   it.each(['promoter', 'media', null] as const)('says nothing for the kind %s', async (kind) => {
     const view = await mountPromoter({ ...concerts, kind })
 
-    const links = view.get('a[href="https://www.36-tickets.de/"]').element.parentElement!
-    expect(links.textContent?.trim()).toBe('Website')
+    expect(view.find('[data-testid="promoter-kind"]').exists()).toBe(false)
   })
 })

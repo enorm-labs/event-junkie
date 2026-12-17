@@ -164,7 +164,11 @@ const { compact } = useCompactView()
                read as part of the button row. A flex gap, because an empty meta group is hidden. -->
           <header class="flex flex-col gap-6">
             <div class="space-y-3">
-              <h1 :class="PAGE_TITLE_CLASS">{{ name }}</h1>
+              <!-- A word under the name, such as a promoter's kind: below the title, never an eyebrow above it. -->
+              <div class="space-y-1">
+                <h1 :class="PAGE_TITLE_CLASS">{{ name }}</h1>
+                <slot name="subtitle" />
+              </div>
               <div>
                 <!-- Follow, Share, then Report: the event page's order (#5291, #5605). -->
                 <div class="flex flex-wrap items-start gap-3">

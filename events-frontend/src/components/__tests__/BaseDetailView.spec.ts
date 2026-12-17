@@ -155,8 +155,8 @@ describe('BaseDetailView', () => {
     const wrapper = mountWith(page(), pager([]))
 
     const header = wrapper.find('header')
-    // The h1 opens the first group, the name and its actions.
-    expect(header.element.firstElementChild?.firstElementChild?.tagName).toBe('H1')
+    // The first element in the header, at any depth, is the h1.
+    expect(header.element.querySelector('h1, p, span, a, button')?.tagName).toBe('H1')
     expect(header.text()).not.toContain('Artist')
   })
 
