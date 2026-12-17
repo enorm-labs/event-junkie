@@ -78,6 +78,21 @@ while read -r ref; do
     [ -f "$path" ] || note "$INDEX names \`$ref\`, and $path does not exist"
 done <<<"$named"
 
+# Every other backticked path, such as the document a row points to, any extension, a directory too.
+# A token counts as a path only when its first segment is a tracked top-level entry. That skips the
+# slash commands, the API routes, the gitignored build/ and temp/, and the repository slug with no
+# list to keep. A glob, a placeholder, an ellipsis or a command is not a path either (#6814).
+top="$(git ls-tree --name-only HEAD)"
+# shellcheck disable=SC2016 # the backticks are the pattern, not a command substitution
+while read -r ref; do
+    [ -z "$ref" ] && continue
+    case "$ref" in
+        *'*'* | *'<'* | *'…'* | *' '*) continue ;;
+    esac
+    grep -qxF -- "${ref%%/*}" <<<"$top" || continue
+    [ -e "$ref" ] || note "$INDEX names \`$ref\`, and it does not exist"
+done <<<"$(grep -oE '`[^`]*/[^`]*`' "$INDEX" | tr -d '`' | sort -u)"
+
 # --- 3. every scripts/<name> referenced in the tree exists ----------------------------------------
 #
 # `-I` skips binaries. The character class before `scripts/` is the anchor described in the header;
