@@ -129,6 +129,35 @@ class SilentGreenMonthPageScraperTest {
     }
 
     @Test
+    fun `types one night a festival bills under its name by its next label, a concert without one`() {
+        // The CTM 2027 programme at silent green, with its labels.
+        silentGreenEventType("Festival, Konzert", "CTM 2027: Eröffnungskonzert") shouldBe EventType.CONCERT.name
+        silentGreenEventType("Festival, Konzert", "CTM 2027: Methoding") shouldBe EventType.CONCERT.name
+        silentGreenEventType("Festival", "CTM 2027: Echoing") shouldBe EventType.CONCERT.name
+        // A night labelled as an exhibition too is the exhibition.
+        silentGreenEventType("Festival, Ausstellung", "CTM 2027: In Listening") shouldBe EventType.EXHIBITION.name
+        // A night's title bills no act: the lead is the festival, the billing a programme.
+        silentGreenArtists(
+            "CTM 2027: Eröffnungskonzert",
+            EventType.CONCERT.name,
+            "Rian Treanor with Rotherham Sight & Sound Polygonia, Simon Popp"
+        ).shouldBeEmpty()
+    }
+
+    @Test
+    fun `keeps the festival itself, its days and its tickets a festival`() {
+        silentGreenEventType("Festival", "A MAZE. / Berlin 2027 – 16th International Games and Playful Media Festival") shouldBe
+            EventType.FESTIVAL.name
+        silentGreenEventType("Panel, Lesung, Festival, Konzert", "Pop-Kultur Festival 2026") shouldBe EventType.FESTIVAL.name
+        silentGreenEventType("Festival, Ausstellung", "FAB Dimensional 2026 – Animation Expanded") shouldBe EventType.FESTIVAL.name
+        silentGreenEventType("Festival, Konzert", "Pop-Kultur 2026: Tag 2") shouldBe EventType.FESTIVAL.name
+        silentGreenEventType("Festival, Konzert", "CTM 2027: Festivalpass") shouldBe EventType.FESTIVAL.name
+        silentGreenEventType("Festival", "Frohes Fest: das Festival für Literatur & Politik") shouldBe EventType.FESTIVAL.name
+        // Without the label the title alone types nothing as a festival here.
+        silentGreenEventType("Konzert", "Psychic Liberation Night: Niloofar Asghary + Júlia Koffler") shouldBe EventType.CONCERT.name
+    }
+
+    @Test
     fun `scrape maps the venue's own spoken-word labels`() {
         september.first { it.title.startsWith("Buchpremiere GAVDOS") }.eventType shouldBe EventType.READING.name
         september.first { it.title.startsWith("Ilona Hartmann") }.eventType shouldBe EventType.READING.name

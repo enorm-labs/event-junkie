@@ -414,20 +414,30 @@ fun isFestivalTitle(title: String): Boolean = FESTIVAL_TITLE_PATTERN.containsMat
 /**
  * Whether [title] bills one night of a festival: the festival's name, then `|` or `:`, then the night's own billing
  * (`CTM Festival 2027 | Bára Gísladóttir presents "VÍDDIR"`). Such a night is a concert, and the festival linker joins it
- * to its festival. A day or a ticket of the festival itself (`Popkultur Festival: Day 2`, `… Festival | Kombiticket`) is
- * no such night.
+ * to its festival. A day or a ticket of the festival itself (`Popkultur Festival: Day 2`, `… Festival | Kombiticket`,
+ * `…: Festivalpass`) is no such night.
+ *
+ * A source that labels the evening a festival itself passes [festivalLabelled], and then the name need not say
+ * `Festival`: silent green bills a CTM night `CTM 2027: Methoding` under its `Festival` label. A billing that names a
+ * festival (`… : Das Festival`) is then the festival itself.
  */
-fun isFestivalNightTitle(title: String): Boolean =
-    FESTIVAL_NIGHT_PATTERN
-        .find(title)
-        ?.groupValues
-        ?.get(1)
-        ?.let { !FESTIVAL_DAY_TAIL.containsMatchIn(it) } ?: false
+fun isFestivalNightTitle(
+    title: String,
+    festivalLabelled: Boolean = false
+): Boolean {
+    val pattern = if (festivalLabelled) LABELLED_FESTIVAL_NIGHT_PATTERN else FESTIVAL_NIGHT_PATTERN
+    val billing = pattern.find(title)?.groupValues?.get(1) ?: return false
+    return !FESTIVAL_DAY_TAIL.containsMatchIn(billing) && !(festivalLabelled && isFestivalTitle(billing))
+}
 
 private val FESTIVAL_NIGHT_PATTERN = Regex("""\bfestival(?:\s+\d{4})?\s*[|:]\s*(\S.*)$""", RegexOption.IGNORE_CASE)
 
+/** Any name in front of the first `|` or `:`, for a title whose source has labelled it a festival. */
+private val LABELLED_FESTIVAL_NIGHT_PATTERN = Regex("""^[^|:]{2,60}[|:]\s*(\S.*)$""")
+
 private val FESTIVAL_DAY_TAIL =
     Regex(
-        """^(?:\d+\.\s*)?(?:tag|tage|day|days|weekend|wochenende|kombi\w*|ticket\w*|tages\w*|pass|camping|opening|closing|eröffnung|abschluss)\b""",
+        """^(?:\d+\.\s*)?(?:tag|tage|day|days|weekend|wochenende|kombi\w*|ticket\w*|tages\w*|festival\w*|pass|camping""" +
+            """|opening|closing|eröffnung|abschluss)\b""",
         RegexOption.IGNORE_CASE
     )

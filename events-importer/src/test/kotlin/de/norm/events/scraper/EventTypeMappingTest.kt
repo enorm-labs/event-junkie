@@ -454,6 +454,18 @@ class EventTypeMappingTest {
         isFestivalNightTitle("Popkultur Festival: Day 2") shouldBe false
         isFestivalNightTitle("Popkultur Festival: 2. Tag") shouldBe false
         isFestivalNightTitle("Lunatic Festival | Kombiticket") shouldBe false
+        isFestivalNightTitle("CTM Festival 2027: Festivalpass") shouldBe false
         isFestivalNightTitle("GROSSSTADTWAHNSINN 2026 - FESTIVALTICKET") shouldBe false
+    }
+
+    @Test
+    fun `isFestivalNightTitle reads a night under any name when the source labelled it a festival`() {
+        isFestivalNightTitle("CTM 2027: Methoding") shouldBe false
+        isFestivalNightTitle("CTM 2027: Methoding", festivalLabelled = true) shouldBe true
+        isFestivalNightTitle("CTM Festival 2027 | Bára Gísladóttir presents \"VÍDDIR\"", festivalLabelled = true) shouldBe true
+        isFestivalNightTitle("A MAZE. / Berlin 2027 – 16th International Games and Playful Media Festival", festivalLabelled = true) shouldBe
+            false
+        isFestivalNightTitle("Pop-Kultur 2026: Day 2", festivalLabelled = true) shouldBe false
+        isFestivalNightTitle("Frohes Fest: das Festival für Literatur & Politik", festivalLabelled = true) shouldBe false
     }
 }
