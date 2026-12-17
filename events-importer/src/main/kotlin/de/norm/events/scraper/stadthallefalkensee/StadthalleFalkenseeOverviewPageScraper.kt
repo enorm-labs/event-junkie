@@ -1,5 +1,6 @@
 package de.norm.events.scraper.stadthallefalkensee
 
+import de.norm.events.common.stripMarkupOrNull
 import de.norm.events.event.ArtistRole
 import de.norm.events.event.EventStatus
 import de.norm.events.event.EventType
@@ -65,6 +66,7 @@ class StadthalleFalkenseeOverviewPageScraper {
         val prices = parseLabelledPrices(priceLine)
         val organiser = card.selectFirst(ORGANISER)?.attr("href").blankToNull()
         val eventType = typeOf(title, description)
+        val ticketUrl = card.selectFirst(TICKET)?.absUrl("href")?.takeIf { it.startsWith("http") }
         return ScrapedEvent(
             title = title,
             description = description,
@@ -76,12 +78,12 @@ class StadthalleFalkenseeOverviewPageScraper {
             imageUrl = card.selectFirst(IMAGE)?.absUrl("src")?.takeIf { it.startsWith("http") },
             sourceUrl = "$baseUrl#event-$id",
             sourceId = "${EventSource.STADTHALLE_FALKENSEE.sourceIdPrefix}$id",
-            ticketUrl = card.selectFirst(TICKET)?.absUrl("href")?.takeIf { it.startsWith("http") },
+            ticketUrl = ticketUrl,
             pricePresale = prices.presale,
             free = hasFreeEntryPhrase(priceLine),
             soldOut = cleaned.soldOut,
             status = if (description != null && POSTPONED_FROM_HERE.containsMatchIn(description)) EventStatus.POSTPONED.name else EventStatus.SCHEDULED.name,
-            artists = actOf(title, eventType, organiser)
+            artists = actOf(title, eventType, organiser, description, ticketUrl)
         ).forChildrenIf(childrensShowPhrase(title, description) ?: description?.let { FAMILY_SHOW.find(it)?.value })
     }
 
@@ -93,19 +95,50 @@ class StadthalleFalkenseeOverviewPageScraper {
     }
 
     /**
-     * A tribute titles the idol (`Udo Jürgens`, `Frank Sinatra`), so the title bills an act only where the organiser's
-     * link is that act's own site: `Heinz Rudolf Kunze` at heinzrudolfkunze.de, `Paul Potts` at paulpottsofficial.com.
+     * The act whose own site the organiser's link is. The title names it (`Heinz Rudolf Kunze` at heinzrudolfkunze.de), or
+     * for a tribute, which titles the idol, the text does (`Udo Jürgens` by `Alex Parker` at alexparker.de). A card with no
+     * text can still spell it in its ticket link: `…/roland-jankowsky-es-wird-tote-geben-…` at rolandjankowsky.de.
      */
     private fun actOf(
         title: String,
         eventType: String,
-        organiser: String?
+        organiser: String?,
+        description: String?,
+        ticketUrl: String?
     ): List<ScrapedArtist> {
         if (eventType != EventType.CONCERT.name && eventType != EventType.COMEDY.name) return emptyList()
-        val host = organiser?.let { runCatching { URI(if (it.contains("://")) it else "https://$it").host }.getOrNull() } ?: return emptyList()
-        val name = letters(title)
-        return if (name.length >= MIN_NAME_LETTERS && name in letters(host)) listOf(ScrapedArtist(title, ArtistRole.HEADLINER)) else emptyList()
+        val host = hostOf(organiser) ?: return emptyList()
+        val site = letters(host)
+        val name =
+            title.takeIf { letters(it).length >= MIN_NAME_LETTERS && letters(it) in site }
+                ?: namesIn(description).firstOrNull { letters(it).length >= MIN_NAME_LETTERS && letters(it) in site }
+                ?: nameInLink(ticketUrl, letters(host.removePrefix("www.").substringBefore('.')))
+        return listOfNotNull(name?.let { ScrapedArtist(it, ArtistRole.HEADLINER) })
     }
+
+    /** Every run of two or three capitalised words in [text]: `Alex Parker`, `Heinz Rudolf Kunze`. */
+    private fun namesIn(text: String?): List<String> =
+        CAPITALISED_RUN
+            .findAll(stripMarkupOrNull(text).orEmpty())
+            .flatMap { run ->
+                val words = run.value.split(' ')
+                (2..MAX_NAME_WORDS).flatMap { size -> words.windowed(size).map { it.joinToString(" ") } }
+            }.toList()
+
+    /** The words of [url]'s path that spell the site's [label] exactly, capitalised: `Roland Jankowsky`. */
+    private fun nameInLink(
+        url: String?,
+        label: String
+    ): String? {
+        val path = url?.let { runCatching { URI(it).path }.getOrNull() } ?: return null
+        val words = path.lowercase().split(NON_WORD).filter { it.isNotEmpty() }
+        return (2..MAX_NAME_WORDS)
+            .flatMap { size -> words.windowed(size) }
+            .firstOrNull { it.joinToString("") == label }
+            ?.joinToString(" ") { word -> word.replaceFirstChar(Char::uppercaseChar) }
+    }
+
+    private fun hostOf(link: String?): String? = link?.let { runCatching { URI(if (it.contains("://")) it else "https://$it").host }.getOrNull() }
 
     private fun clock(
         label: Regex,
@@ -122,6 +155,10 @@ class StadthalleFalkenseeOverviewPageScraper {
         const val INFO = ".event-info"
         const val IMAGE = ".event-image img[src]"
         const val MIN_NAME_LETTERS = 6
+        const val MAX_NAME_WORDS = 3
+
+        val CAPITALISED_RUN = Regex("""\p{Lu}\p{Ll}+(?: \p{Lu}\p{Ll}+)+""")
+        val NON_WORD = Regex("""[^a-z0-9]+""")
 
         val CARD_ID = Regex("""^event-(\d+)$""")
         val DOORS = Regex("""Einlass:\s*(\d{1,2}):(\d{2})""")

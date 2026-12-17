@@ -20,8 +20,8 @@ import java.time.LocalTime
  * and often an end clock, the title, an image and the event's link, whose path starts with the event's numeric id.
  *
  * The site files no category, so the title types the night and decides its scope. Out are the classical concerts
- * (EVENT_SCOPE.md §3.4), the markets, the fairs, the dance-along and the lecture series (§3.2, §3.3), the blood drive and the
- * choir's open rehearsal. Dropped here, so they cost no page fetch.
+ * (EVENT_SCOPE.md §3.4), the markets, the fairs, the dance-along and the lecture series (§3.2, §3.3), the blood drive, the
+ * choir's open rehearsal and the tax office's session. Dropped here, so they cost no page fetch.
  */
 class BuergerhausNeuenhagenListingPageScraper {
     private val logger = KotlinLogging.logger {}
@@ -91,7 +91,8 @@ class BuergerhausNeuenhagenListingPageScraper {
         /** The `MITMACH` folk dance, taught by dance leaders, and the Förderverein's afternoon lectures. */
         val PARTICIPATION = Regex("""\bmitmach|\bSenioren-Universit""", RegexOption.IGNORE_CASE)
 
-        val NO_PROGRAMME = Regex("""\bBlutspende|\bChorprobe""", RegexOption.IGNORE_CASE)
+        /** The blood drive, the choir's open rehearsal and the tax office's ELSTER session for pensioners (event 19014). */
+        val NO_PROGRAMME = Regex("""\bBlutspende|\bChorprobe|\bFinanzamt vor Ort\b|\bSteuererkl(?:ä|ae)rung""", RegexOption.IGNORE_CASE)
 
         /** The title words of the house's formats, beside the shared ones ([inferConcertVenueType]). */
         val VENUE_KEYWORDS: Map<String, String> =

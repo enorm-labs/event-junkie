@@ -2,6 +2,7 @@ package de.norm.events.scraper.kulturgiesserei
 
 import de.norm.events.event.ArtistRole
 import de.norm.events.event.EventType
+import de.norm.events.scraper.LINE_UP_WORD
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.blankToNull
@@ -16,7 +17,8 @@ import java.time.LocalTime
 
 /**
  * Reads an event's own page for the doors and start, the price line, the ticket shop, the text, the full-size image and the
- * acts the house links to its artist pages (`/kuenstler/Engerling/35`).
+ * acts: the ones the house links to its artist pages (`/kuenstler/Engerling/35`), then the items of a list under a
+ * `Line Up 2027:` heading in the text. Such a night bills local bands the house has no page for (event 19079).
  *
  * - The price line reads `VVK 25 € | AK 30 € | Erm. 20 €`, or `freier Eintritt`.
  * - The box below it always holds an `AUSVERKAUFT` banner, hidden by CSS on a night with tickets, so the listing's badge
@@ -45,17 +47,29 @@ class KulturgiessereiEventPageScraper {
             priceBoxOffice = prices.boxOffice,
             priceNote = priceLine?.takeIf { euroAmounts(it).size > 1 },
             free = hasFreeEntryPhrase(priceLine),
-            artists = if (event.eventType == EventType.SCREENING.name) emptyList() else artistsOf(head)
+            artists = if (event.eventType == EventType.SCREENING.name) emptyList() else artistsOf(head, document.selectFirst(DESCRIPTION))
         )
     }
 
-    private fun artistsOf(head: Element): List<ScrapedArtist> =
-        head
-            .select(ARTIST_LINK)
+    private fun artistsOf(
+        head: Element,
+        text: Element?
+    ): List<ScrapedArtist> =
+        (head.select(ARTIST_LINK) + lineupItemsOf(text))
             .mapNotNull { it.text().blankToNull() }
             .filterNot(::isNonArtistName)
             .distinct()
             .map { ScrapedArtist(it, ArtistRole.HEADLINER) }
+
+    /** The items of the first list after a line-up heading; an empty paragraph can stand between the two. */
+    private fun lineupItemsOf(text: Element?): List<Element> =
+        text
+            ?.select(HEADINGS)
+            ?.firstOrNull { LINEUP_HEADING.matches(it.text()) }
+            ?.nextElementSiblings()
+            ?.firstOrNull { it.normalName() in LISTS }
+            ?.select("li")
+            .orEmpty()
 
     private fun ticketUrlOf(document: Document): String? =
         document
@@ -76,6 +90,11 @@ class KulturgiessereiEventPageScraper {
         const val DESCRIPTION = "#bt .readableTxt"
         const val IMAGE = "#sls figure img[src]"
         const val ARTIST_LINK = "h2 a[href*=/kuenstler/]"
+        const val HEADINGS = "h1, h2, h3, h4, h5, h6"
+        val LISTS = setOf("ul", "ol")
+
+        /** `Line Up 2027:`, `Lineup:`, `Line-up`. */
+        val LINEUP_HEADING = Regex("""^\s*$LINE_UP_WORD(?:\s+\d{4})?\s*:?\s*$""", RegexOption.IGNORE_CASE)
 
         /** The house's own page about ticket prices, linked beside every price. */
         const val HOUSE_SITE = "kulturgiesserei.de/"

@@ -7,6 +7,7 @@ import de.norm.events.scraper.fixtureDocument
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldNotContain
 import io.kotest.matchers.string.shouldStartWith
 import io.kotest.matchers.types.shouldBeInstanceOf
@@ -47,6 +48,7 @@ class KulturhausBabelsbergWebsiteImporterTest {
             grandy.ticketUrl shouldBe "https://www.yesticket.org/event/de/jazzreihe-babelsberg-feat-laura-grandy-17-12-26/"
             grandy.description.shouldNotBeNull() shouldStartWith "Sängerin und Komponistin Laura Grandy"
             grandy.description.shouldNotBeNull() shouldNotContain "Reservierung"
+            grandy.description.shouldNotBeNull() shouldContain "_**Nach dem Konzert findet eine Jamsession statt"
             result.events
                 .single { it.sourceUrl == PUPPETS }
                 .description

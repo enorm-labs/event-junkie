@@ -4,6 +4,7 @@ import de.norm.events.event.EventType
 import de.norm.events.scraper.fixtureDocument
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.shouldBe
+import org.jsoup.Jsoup
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
@@ -42,6 +43,20 @@ class BuergerhausNeuenhagenListingPageScraperTest {
         events shouldHaveSize 58
         val dropped = listOf("Kammerkonzerte", "Staatsorchester", "Flohmarkt", "Hochzeitsmesse", "Senioren-Universität", "MITMACH", "Blutspende", "Chorprobe")
         dropped.forEach { word -> events.none { word in it.title } shouldBe true }
+    }
+
+    @Test
+    fun `the tax office's session for pensioners is dropped (event 19014)`() {
+        val tile =
+            """
+            <div class="event-entry-new-1">
+              <div class="event-entry-new-1-time"><time datetime="2027-01-21">21. Jan 2027</time></div>
+              <div class="event-entry-new-1-daytime"><time>14:00</time> Uhr</div>
+              <div class="event-entry-new-1-headline"><h2><a href="/veranstaltungen/3031984/2027/01/21/finanzamt">Finanzamt vor Ort: Steuererklärung von Senioren</a></h2></div>
+            </div>
+            """.trimIndent()
+
+        BuergerhausNeuenhagenListingPageScraper().scrape(Jsoup.parse(tile, LISTING), LISTING) shouldBe emptyList()
     }
 
     @ParameterizedTest(name = "{0} is {1}")
