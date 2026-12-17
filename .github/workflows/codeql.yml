@@ -52,6 +52,9 @@ jobs:
     # java-kotlin builds the whole backend. Generous enough for a cold Gradle cache, tight enough that a
     # hung analysis does not hold a pull request for six hours.
     timeout-minutes: 60
+    # Until CodeQL supports Kotlin 2.5 the job stays red and the run green, so GitHub mails no failure.
+    # Remove the line when the job passes again (#6660).
+    continue-on-error: ${{ matrix.language == 'java-kotlin' }}
 
     permissions:
       contents: read
