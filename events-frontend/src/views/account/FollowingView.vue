@@ -58,6 +58,7 @@ import { Button } from '@/components/ui/button'
 import {
   fetchFollowing,
   fetchFollowingToday,
+  fetchFollowNotify,
   fetchFollows,
   fetchWatches,
   type FollowingQuery,
@@ -216,16 +217,28 @@ watch(tab, (_, before) => {
 })
 
 /**
- * A watch came or went, or a pick followed an artist already on the site. The list of watches reloads now; the follows
- * reload on leaving the tab, as after an unfollow, so a row kept for an undo stays.
+ * A watch came or went, or a pick followed an artist already on the site. The list of watches reloads now, and a followed
+ * artist joins the list at once (#6783); the rest of the follows reload on leaving the tab, so a row kept for an undo stays.
  */
-async function onWatchChange() {
+async function onWatchChange(followed?: { slug: string; name: string }) {
   followsChanged = true
   try {
-    watches.value = await fetchWatches()
+    const [waiting, notify] = await Promise.all([
+      fetchWatches(),
+      followed ? fetchFollowNotify('artist', followed.slug) : null,
+    ])
+    watches.value = waiting
+    if (followed && follows.value) addFollowed(followed, notify ?? 'off')
   } catch (e) {
     problem.value = describeError(e, 'errors.subject.following')
   }
+}
+
+function addFollowed(artist: { slug: string; name: string }, notify: Notify) {
+  const list = follows.value!
+  const row = list.find((item) => item.kind === 'artist' && item.slug === artist.slug)
+  if (row) Object.assign(row, { following: true, notify })
+  else list.push({ kind: 'artist', ...artist, notify, following: true })
 }
 
 /** The bells show once the site is known to send push (#3894); unknown or off, they would promise nothing. */

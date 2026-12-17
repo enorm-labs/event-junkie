@@ -14,8 +14,8 @@ import { prepareCsrf, unwatchAct, type Watch } from '@/api/account'
 import { CARD_LIST_CLASS } from '@/lib/utils'
 
 const props = defineProps<{ watches: Watch[] }>()
-/** A watch was added or removed, or a pick followed an artist: the page reloads what it lists. */
-const emit = defineEmits<{ change: [] }>()
+/** A watch was added or removed, or a pick followed an artist, which `followed` then names. */
+const emit = defineEmits<{ change: [followed?: { slug: string; name: string }] }>()
 
 const { t } = useI18n()
 
@@ -57,7 +57,7 @@ async function remove(watch: Watch) {
         {{ t('account.watch.close') }}
       </Button>
     </div>
-    <WatchPicker v-if="open" no-hint @change="emit('change')" />
+    <WatchPicker v-if="open" no-hint @change="(followed) => emit('change', followed)" />
     <ErrorLine v-if="problem">{{ problem }}</ErrorLine>
     <ul v-if="props.watches.length" :class="CARD_LIST_CLASS">
       <li
