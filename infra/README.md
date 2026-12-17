@@ -59,7 +59,7 @@ the zone, its delegation and its key untouched.
    Hetzner-wide, across every customer and location** — if that one is taken, pick another and change `bucket` in all three `backend.tf` files together.
    The subscription is billed per account regardless of how many buckets, projects or locations you use, up to 100 buckets, so creating `event-junkie-o2`
    (ADR-015) and `event-junkie-backups` (#270) at the same time costs nothing and saves a trip.
-   Note that S3 credentials are **project-scoped, not bucket-scoped**: one key pair reaches all three buckets. That is acceptable here and worth knowing before
+   Note that S3 credentials are **project-scoped, not bucket-scoped**: one key pair reaches every bucket. That is acceptable here and worth knowing before
    assuming the backup bucket is isolated from the state bucket.
    Choose **Falkenstein (fsn1)** and **Private**. The location has to match `region` and the `endpoints.s3` URL in all three `backend.tf` files — but it does
    **not** have to match where the servers run. Hetzner charges nothing for "internal traffic within the network zone `eu-central`", so a server in `nbg1`
@@ -437,7 +437,7 @@ and so does everything downstream: the same boot logged `wireguard: server publi
 `cloud-init finished after 207.70 seconds`, with k3s, PostgreSQL and `wg-quick@wg0` all active.
 
 **So do not read `cloud-init status` as the health check** — read `/var/log/cloud-init-output.log` and the service states, which is what
-[#424](https://github.com/enorm-labs/event-junkie/issues/424) means by cloud-init completing. Our four scripts each announce themselves in that log with a
+[#424](https://github.com/enorm-labs/event-junkie/issues/424) means by cloud-init completing. Our scripts each announce themselves in that log with a
 `<name>:` prefix, so a missing line is the real signal.
 
 **The PostgreSQL node has no public IPv4, and it is not confirmed that `apt` survives that.** Everything it fetches goes over IPv6, and some mirrors are

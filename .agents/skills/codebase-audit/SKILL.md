@@ -12,7 +12,7 @@ skimmable report where every claim is backed by a concrete file, count, or comma
 
 ## Scope & intent
 
-This is **not** `code-review` (which is scoped to the current diff/PR). This audit looks at the entire codebase across all six modules — `events-core`,
+This is **not** `code-review` (which is scoped to the current diff/PR). This audit looks at the entire codebase across every module — `events-core`,
 `events-bff`, `events-importer`, `detekt-rules`, `events-frontend` and `events-admin` (AGENTS.md § Project Overview) — plus build config, CI, and docs. The goal is to surface **actionable, high-value** structural and
 quality issues: files/classes that have grown too large, duplicated logic that should be deduped, code that has become hard to follow, drift from documented
 conventions, and places where a library or a small refactor would meaningfully simplify things.

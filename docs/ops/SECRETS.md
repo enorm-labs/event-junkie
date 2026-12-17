@@ -148,7 +148,7 @@ secret.
 | `events-db`                  | A Postgres password for a server reachable only through the private network and WireGuard. Useless without network access | **Yes**                                     |
 | `github-dispatch`            | Triggering `repository_dispatch` workflows on `main`. **Stronger than `hetzner` and `events-db`** — see below             | **No** — see below                          |
 | `hetzner`                    | **Read+write control of the Hetzner account** — servers, volumes, firewalls, the lot                                      | **Recommend not**                           |
-| `openobserve-credentials`    | Admin login to every log and metric, **and** Object Storage keys reaching all three buckets                               | **No** — see below                          |
+| `openobserve-credentials`    | Admin login to every log and metric, **and** Object Storage keys reaching every bucket                                    | **No** — see below                          |
 | `openobserve-collector-auth` | Writing logs and metrics into any stream. No search, no read, no administration (#5484)                                   | **No** — it can fill or pollute the streams |
 | `event-junkie-anthropic`     | Someone else spends against one Anthropic workspace, up to its cap. No data of ours, no infrastructure                    | **No** — see below                          |
 | `event-junkie-discogs`       | Someone else searches Discogs as our application, at 60 requests a minute. No data of ours, no infrastructure             | **No** — as the Anthropic key               |
@@ -176,7 +176,7 @@ never creates it is healthy. `importer.translation.engine` defaults to `none`, a
 **Hand-made, like `hetzner`, not encrypted like `events-db`.** The rebuild-survival benefit is small, because recreating a PAT is a two-minute job, and the
 exposure cost is higher than the cost of `hetzner`.
 
-**Three Secrets are in git today: `events-db`, `events-bff-db` and `postgres-exporter`.** They are the three rows that say **Yes**. Every other Secret stays
+**These Secrets are in git today: `events-db`, `events-bff-db` and `postgres-exporter`.** They are the rows that say **Yes**. Every other Secret stays
 hand-made by decision.
 
 **What hand-made means operationally**, because it is easy to assume Flux will handle it. Nothing in this repository creates this Secret, and no deploy brings
@@ -200,7 +200,7 @@ The root login buys the observability stack: every log line and metric staging h
 that alone argues against publishing ciphertext permanently.
 
 **The Object Storage keys are worse, and the reason is scope.** There is one S3 keypair for the whole project — `event-junkie-s3-access-key` in the Keychain —
-and it reaches **all three buckets**: `-o2`, `-backups` and `-tfstate`. So the same credential that lets OpenObserve write Parquet also reads the database
+and it reaches **every bucket**, `-backups` and `-tfstate` included. So the same credential that lets OpenObserve write Parquet also reads the database
 backups and the OpenTofu state. Encrypting that into a public repository is the `hetzner` argument again with a wider blast radius.
 
 > **Worth fixing rather than only documenting.** A pod that ingests untrusted content should not hold a credential that reaches the infrastructure state. This
@@ -786,5 +786,5 @@ uses. `scripts/cluster-secrets.sh <env> --check` shows whether the cluster still
 - **A leaked private key exposes everything, retroactively.** That is the trade against Sealed Secrets, taken deliberately.
 - **The node's own credentials are out of scope.** `/etc/wal-g/credentials.env`, `/etc/offsite/credentials.env` and the `events` role password on the PostgreSQL side are written by hand,
   because `user_data` is state. SOPS covers what the cluster holds, not what the machine holds.
-- **It is not a secrets manager.** No dynamic credentials, no leases, no audit trail beyond `git log`. For one operator and three secrets that is the right
+- **It is not a secrets manager.** No dynamic credentials, no leases, no audit trail beyond `git log`. For one operator that is the right
   size. It stops being so the moment a second person should be able to deploy without being able to decrypt.

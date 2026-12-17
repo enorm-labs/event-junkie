@@ -49,7 +49,7 @@ Record the version: a finding is reproducible only against the build that produc
 ## Step 2 — Pull the window
 
 **Every list endpoint pages, `/api/venues` included, and every one is read over all of `totalPages`.** A page defaults to twenty rows and caps at 100, so
-page 0 of `/api/venues` holds 100 of some 330 venues. A venue past the first page then looks absent. One loop serves every listing:
+page 0 of `/api/venues` holds the first 100 venues only. A venue past the first page then looks absent. One loop serves every listing:
 
 ```sh
 paged() {   # paged <path?query> <out.json>: every page of a listing, as one JSON array

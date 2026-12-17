@@ -55,8 +55,8 @@ window.EJ_LINKS = {
         {
           "url": "https://github.com/enorm-labs/event-junkie/actions",
           "label": "github.com/enorm-labs/event-junkie/actions",
-          "what": "CI — 49 workflows",
-          "whatText": "CI — 49 workflows",
+          "what": "CI",
+          "whatText": "CI",
           "status": "",
           "statusText": ""
         },
@@ -1003,8 +1003,8 @@ window.EJ_LINKS = {
         {
           "url": "https://github.com/enorm-labs/event-junkie/blob/main/docs/ops/SECRETS.md",
           "label": "docs/ops/SECRETS.md",
-          "what": "SOPS + age, and why two of three secrets are encrypted into a public repo",
-          "whatText": "SOPS + age, and why two of three secrets are encrypted into a public repo",
+          "what": "SOPS + age, and why some secrets are encrypted into a public repo",
+          "whatText": "SOPS + age, and why some secrets are encrypted into a public repo",
           "status": "",
           "statusText": ""
         },
