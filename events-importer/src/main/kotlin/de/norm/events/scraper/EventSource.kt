@@ -136,6 +136,9 @@ enum class EventSource {
     /** Der Weiße Hase Berlin – a techno club in the RAW-Gelände arches on Revaler Straße, running raves and DJ nights. */
     DER_WEISSE_HASE,
 
+    /** Deutsche Oper Berlin – the opera house on Bismarckstraße, with experimental music and jazz in its Tischlerei and club nights in its foyer. */
+    DEUTSCHE_OPER_BERLIN,
+
     /** Kabarett-Theater DISTEL – Germany's largest ensemble Kabarett, in the front building of the Admiralspalast at Friedrichstraße station. */
     DISTEL,
 

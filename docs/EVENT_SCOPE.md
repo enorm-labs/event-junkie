@@ -293,6 +293,9 @@ A house that mixes classical nights into a varied programme drops them by title.
 whose page text bills a `Konzertorchester`, `Sinfonieorchester`, `Staatsorchester`, `Kammerorchester` or a `Philharmonie`.
 The Apostel-Paulus-Kirche drops a night that bills an orchestra, or whose title names a period or a canon composer
 (`Barock`, `Händel`, `Beethoven`). Its Candlelight nights stay in. The Kaiser-Wilhelm-Gedächtnis-Kirche drops an organ recital, its `Orgelsommer` series, a choir (`Solistenchor`, `Ensemble Memoria`) and an orchestra by title. It also drops a title that names a period, a sacred form or a canon composer (`Kantate`, `Passion`, `Mozart`). Its InSpirit jazz series always stays. A gospel night stays, although it bills a choir. CTM's experimental nights at the organ stay too. The Neue Kammerspiele drop the live broadcast of a Berliner Philharmoniker concert in their cinema.
+The Deutsche Oper Berlin keeps a night on its own stages only when its `ContentCategory` is a music category: `Pop`, `Jazz`, `Folk`, `Sonstige Musik` or `Neue Musik`.
+This drops opera, ballet, `Klassik`, `Kammermusik`, tours, the Unlimited Salon's talks and the Atelier workshops. It keeps the Tischlereikonzerte by title, although the house files them as `Klassik`.
+It also drops the children's productions and the nights that the house lists at another venue. The `Pop` nights, Late Night and Glam Night, are club nights and import as `PARTY`.
 The Klubhaus Ludwigsfelde files its classical nights under the `Klassik` category, and its importer drops that category. The Orangerie Oranienburg drops the `Klassisches Konzert / Oper` category of the town's calendar.
 The Kulturhaus Babelsberg drops the `Musikalische Soireen`, recitals by students of the Universität der Künste.
 The Stadtklubhaus Hennigsdorf drops the concerts of the Musikschule Hennigsdorf, recitals by its pupils.
