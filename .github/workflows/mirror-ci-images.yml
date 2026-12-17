@@ -1,9 +1,10 @@
 name: Mirror CI Images
 
-# Copies the Docker Hub images CI runs into GHCR, unmodified: the linters (#6737) and the Postgres the
-# backend tests and `http-test.yml` start (#6739). When Docker Hub refuses GitHub's runners an anonymous
-# token, every PR goes red on a check its change cannot touch. Each pull names this copy first and
-# Docker Hub after it (`scripts/ci-image.sh`), so either registry alone keeps CI green.
+# Copies the Docker Hub images CI runs into GHCR, unmodified: the linters (#6737), the Postgres the
+# backend tests and `http-test.yml` start (#6739), and the BuildKit every buildx builder starts (#6751).
+# When Docker Hub refuses GitHub's runners an anonymous token, every PR goes red on a check its change
+# cannot touch. Each pull names this copy first and Docker Hub after it (`scripts/ci-image.sh`), so
+# either registry alone keeps CI green.
 #
 # **The tags come from the pins the code already has**, never from a table here: a workflow's
 # `*_VERSION`, or `compose.yaml` for Postgres. Renovate or Dependabot moves a pin, its PR still pulls
@@ -23,6 +24,11 @@ on:
       - '.github/workflows/validate-infra.yml'
       - '.github/workflows/validate-links.yml'
       - '.github/workflows/validate-workflows.yml'
+      - '.github/workflows/build-backend.yml'
+      - '.github/workflows/build-frontend.yml'
+      - '.github/workflows/release.yml'
+      - '.github/workflows/publish-map-assets.yml'
+      - '.github/workflows/mirror-test-images.yml'
       - '.github/workflows/mirror-ci-images.yml'
       - 'compose.yaml'
   workflow_dispatch:
@@ -49,6 +55,7 @@ jobs:
         with:
           persist-credentials: false
 
+      # Its own builder keeps Docker Hub's BuildKit: this run is what fills the GHCR copy.
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@594f3bf4285d9ea8dc53c9a0c9c4092420091003 # v4.4.0
 
@@ -71,6 +78,7 @@ jobs:
             lychee LYCHEE_VERSION lycheeverse/lychee https://github.com/lycheeverse/lychee Apache-2.0_OR_MIT
             actionlint ACTIONLINT_VERSION rhysd/actionlint https://github.com/rhysd/actionlint MIT
             postgres compose:postgres postgres https://github.com/docker-library/postgres PostgreSQL
+            buildkit BUILDKIT_VERSION moby/buildkit https://github.com/moby/buildkit Apache-2.0
           OWNER: ${{ github.repository_owner }}
           REPOSITORY_URL: ${{ github.server_url }}/${{ github.repository }}
         run: |

@@ -66,6 +66,7 @@ env:
   # the chart is the one that installs it.
   HELM_VERSION: 4.3.3
   TRIVY_VERSION: 0.77.0
+  BUILDKIT_VERSION: v0.35.2
 
 jobs:
   publish:
@@ -197,8 +198,17 @@ jobs:
       # platforms from the same cache and push. Only the amd64 variant is scanned; the two differ solely in
       # the base image's arch-specific layers.
 
+      # BuildKit from the GHCR copy `mirror-ci-images.yml` fills, Docker Hub after it (#6751).
+      - name: Pull the BuildKit image
+        id: buildkit
+        run: |
+          image="$(scripts/ci-image.sh "ghcr.io/enorm-labs/buildkit:${BUILDKIT_VERSION}" "moby/buildkit:${BUILDKIT_VERSION}")"
+          echo "image=${image}" >> "$GITHUB_OUTPUT"
+
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@594f3bf4285d9ea8dc53c9a0c9c4092420091003 # v4.4.0
+        with:
+          driver-opts: image=${{ steps.buildkit.outputs.image }}
 
       # Only when something will be pushed: the base images and Trivy's database pull anonymously, and on a
       # fork's pull request the token is read-only, so an unconditional login would fail a step it never
