@@ -195,6 +195,9 @@ useful — a problem concentrated at one venue usually points at that importer. 
   `retry_count` at/over `max_retries`, `enabled = true` but never imported (`last_import_at IS NULL`), or `last_event_count = 0` on a source that should return
   events.
 - `—` — Slug integrity: `slug` not matching a slugified form of `name`/`title`, or colliding-after-normalization slugs.
+- `—` — Orphan venues: run `python3 scripts/orphan-venues.py <env>` (#6754). It reads the admin API through the `scripts/ej.sh up <env>`
+  forward, not the database. Exit 0 is clean. Exit 1 lists venues with no event, no event source and no place on the manual list: one 🟢
+  finding with the list, each a candidate for a delete the operator decides. Exit 2 goes into the report as not checked.
 
 ## Output
 
