@@ -26,6 +26,7 @@ import { useRelatedEvents } from '@/composables/useRelatedEvents'
 import { descriptionFor } from '@/lib/description'
 import { CHRISTMAS_MARKET } from '@/lib/christmasMarkets'
 import { FOR_CHILDREN, inFeatureOrder, MARKET_KIND_PREFIX } from '@/lib/eventFeatures'
+import { shownEventTypes } from '@/lib/eventTypes'
 import { countOutbound } from '@/lib/outbound'
 import { withReferral } from '@/lib/referral'
 import { usePageMeta } from '@/composables/usePageMeta'
@@ -149,12 +150,14 @@ const features = computed(() =>
 const taxonomyItems = computed<MetaItem[]>(() => {
   const e = event.value
   if (!e) return []
-  const type = e.eventType && e.eventType !== 'OTHER' ? formatEventType(e.eventType) : null
+  const types = shownEventTypes(e.eventType, e.extraEventTypes).map((type) => ({
+    text: formatEventType(type),
+  }))
   const genres = (e.genreTags ?? []).map((text) => ({
     text,
     note: derivedGenreNote(e.derivedGenreTags?.[text]),
   }))
-  return [...(type ? [{ text: type }] : []), ...genres]
+  return [...types, ...genres]
 })
 // A genre the source did not publish says where it comes from (ADR-047, ADR-060).
 function derivedGenreNote(origin: string | undefined): string | undefined {

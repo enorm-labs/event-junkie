@@ -44,12 +44,14 @@ const posterDate = computed(() => formatShortDate(props.event.eventDate))
 const time = computed(() => formatEventTime(props.event))
 const genreFamilies = useGenreFamilies()
 
-const { eventType, isLive, language, liveLabel, state, timeHint } = useEventState(() => props.event)
+const { eventTypes, isLive, language, liveLabel, state, timeHint } = useEventState(
+  () => props.event,
+)
 
 // Type and genre are different taxonomies, but both are filter values in the query string, so
 // they read as one list (#1248).
 const taxonomy = computed(() =>
-  [eventType.value, language.value, ...(props.event.genreTags ?? [])].filter(Boolean),
+  [...eventTypes.value, language.value, ...(props.event.genreTags ?? [])].filter(Boolean),
 )
 
 const localePath = useLocalePath()

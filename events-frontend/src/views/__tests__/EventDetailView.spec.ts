@@ -762,6 +762,16 @@ describe('EventDetailView', () => {
     expect(view.find('[data-testid="event-taxonomy"]').text()).toBe('Party')
   })
 
+  it('shows each extra type after the primary, in German too, and never OTHER (#6762)', async () => {
+    const view = await mountEvent(
+      { ...night, eventType: 'SHOW', extraEventTypes: ['QUIZ', 'OTHER'], genreTags: ['Jazz'] },
+      'de',
+    )
+
+    const taxonomy = view.find('[data-testid="event-taxonomy"]')
+    expect(taxonomy.text().replace(/\s+/g, ' ')).toBe('Show · Quiz & Spiele · Jazz')
+  })
+
   it('shows the genre tags alone for an OTHER event, and no line when there is nothing', async () => {
     const tags = await mountEvent({ ...night, eventType: 'OTHER', genreTags: ['Jazz'] })
     expect(tags.find('[data-testid="event-taxonomy"]').text()).toBe('Jazz')

@@ -44,7 +44,7 @@ const { formatShortDate, formatRowTime } = useFormat()
 const { t } = useI18n()
 const localePath = useLocalePath()
 
-const { eventType, isLive, isPast, language, liveLabel, state, status, timeHint } = useEventState(
+const { eventTypes, isLive, isPast, language, liveLabel, state, status, timeHint } = useEventState(
   () => props.event,
 )
 
@@ -59,7 +59,7 @@ const dotLabel = computed(() => (showsMarker.value ? t('events.card.onNow') : li
 const meta = computed(() =>
   [
     props.event.venue?.name,
-    eventType.value,
+    ...eventTypes.value,
     language.value,
     ...(props.event.genreTags ?? []),
   ].filter(Boolean),

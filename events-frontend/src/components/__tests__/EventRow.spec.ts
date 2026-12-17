@@ -68,6 +68,14 @@ describe('EventRow', () => {
     expect(unsaid.text()).not.toContain('English')
   })
 
+  it('shows each extra type after the primary, as the card does (#6762)', () => {
+    const wrapper = mount(EventRow, {
+      props: { event: { ...event, eventType: 'SHOW', extraEventTypes: ['COMEDY'] } },
+      global: { stubs },
+    })
+    expect(wrapper.text()).toContain('Show · Comedy · Punk')
+  })
+
   it('shows a distance only when the page measured one (#5010)', () => {
     const near = mount(EventRow, { props: { event, distance: '1,2 km' }, global: { stubs } })
     expect(near.text()).toContain('1,2 km')
