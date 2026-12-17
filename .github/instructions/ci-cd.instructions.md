@@ -225,7 +225,8 @@ The seven: `agent-security.yml` (`/security-triage`; nightly and on a red publis
 `MoneyExtensions`, where a change passes every test and still changes the rows — reported, never applied), `agent-comments.yml` (`/compact-comments`; DELETE,
 RENAME, EXTRACT only, RELOCATE and KEEP reported, venue KDoc off-limits, `--all` not `--worst N` because density ranking selects the files that are dense on
 purpose, twelve files per PR), `agent-docs.yml` (`/update-docs`; corrects facts, rewrites no
-argument, `docs/adr/` off-limits — a stale ADR gets a Status line, not a rewrite; installs the pinned oxfmt), `agent-plausibility.yml` (`/plausibility-check`;
+argument, `docs/adr/` off-limits — a stale ADR gets a Status line, not a rewrite; installs the pinned oxfmt; sweeps `docs/` and the READMEs, never the agents' instructions; reads the previous run's report and commit, so a finding is written out once
+and the commits since then are checked first), `agent-plausibility.yml` (`/plausibility-check`;
 no `dry_run` because every run is one, no `issues: write` on the agent's job, ADR-007's politeness rules on a runner), `agent-owasp.yml` (`/owasp-top-10`,
 #1422; weekly, diff-first) and `agent-prompt-audit.yml` (#6586; Claude Code's bundled `/doctor prompt-audit`, not a repository skill, so an action bump
 can change it; monthly, High and Medium hunks only, as one draft PR whose body carries the unapplied Decisions). `agent-plausibility.yml` and `agent-owasp.yml` mail their report by commenting on one issue per month through `.github/actions/report-to-issue`, from a separate
