@@ -39,8 +39,9 @@ val KATER_LIMITATIONS =
         AcceptedLimitation(LimitedAspect.PER_EVENT_PAGE, "the per-event page carries nothing the homepage listing lacks", verified = "2026-09-20"),
         AcceptedLimitation(
             LimitedAspect.PRICE,
-            "the club sells at the door and prints no figure; a night is flagged free only when its title or blurb says so",
-            verified = "2026-09-30"
+            "the club sells at the door and most nights print no figure; a cinema night's Eintritt line is read, " +
+                "and a night is flagged free only when its title or blurb says so",
+            verified = "2026-12-17"
         ),
         AcceptedLimitation(
             LimitedAspect.IMAGE,
