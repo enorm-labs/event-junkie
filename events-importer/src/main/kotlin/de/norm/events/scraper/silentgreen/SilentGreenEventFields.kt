@@ -9,6 +9,7 @@ import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.billsTradeFairOrConference
 import de.norm.events.scraper.buildArtistsForEventType
 import de.norm.events.scraper.inferUnmarkedTitleType
+import de.norm.events.scraper.isFestivalNightTitle
 import de.norm.events.scraper.isNonArtistName
 import de.norm.events.scraper.mapEventType
 import de.norm.events.scraper.splitSupportActs
@@ -27,16 +28,22 @@ import de.norm.events.scraper.splitSupportActs
  * the label market) falls back to [inferUnmarkedTitleType], not the
  * concert-venue default: this house programmes exhibitions, talks and festivals as readily as
  * gigs.
+ *
+ * One night a festival bills under its name is not the festival: `CTM 2027: Eröffnungskonzert`, labelled `Festival,
+ * Konzert`, is a concert, and `CTM 2027: Echoing`, labelled `Festival` alone, too ([isFestivalNightTitle]). Such a night
+ * drops the `Festival` label and takes its next one. The festival linker joins it to its festival by the title.
  */
 internal fun silentGreenEventType(
     categories: String?,
     title: String
-): String =
-    categories
-        ?.split(',')
-        ?.mapNotNull { mapEventType(it, SILENT_GREEN_CATEGORIES) }
-        ?.minByOrNull { CATEGORY_PRECEDENCE[it] ?: CATEGORY_PRECEDENCE.size }
-        ?: inferUnmarkedTitleType(title)
+): String {
+    val types = categories?.split(',')?.mapNotNull { mapEventType(it, SILENT_GREEN_CATEGORIES) }.orEmpty()
+    val festivalNight = EventType.FESTIVAL.name in types && isFestivalNightTitle(title, festivalLabelled = true)
+    return types
+        .filterNot { festivalNight && it == EventType.FESTIVAL.name }
+        .minByOrNull { CATEGORY_PRECEDENCE[it] ?: CATEGORY_PRECEDENCE.size }
+        ?: if (festivalNight) EventType.CONCERT.name else inferUnmarkedTitleType(title)
+}
 
 /**
  * A guided tour of the building: no category, and a title that names a `Führung` or a `Rundgang`
