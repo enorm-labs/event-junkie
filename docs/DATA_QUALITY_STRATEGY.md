@@ -298,7 +298,10 @@ genre and missing-field enrichment, and bad-value correction for artist and prom
     fields ([#2997](https://github.com/enorm-labs/event-junkie/issues/2997)). It drops an act when the next
     word of the title is capitalised and is not a tour suffix. It removes a title-derived artist only on evidence beyond the title. Each
     field that differs from the stored value becomes one `event_suggestion` row with `check_name = event-classification`.
-    The fields are `eventType`, `artists`, `features`, `startTime`, `pricePresale` and `priceBoxOffice`. The check
+    The fields are `eventType`, `extraEventTypes`, `artists`, `features`, `startTime`, `pricePresale` and `priceBoxOffice`.
+    An `extraEventTypes` row holds the full new set of extra types, such as `COMEDY` on a `SHOW` with comedians
+    ([#6763](https://github.com/enorm-labs/event-junkie/issues/6763)). It never holds the primary type or `OTHER`, and it
+    has the floor of the type. The check
     proposes no type against a type that the venue stated. The type is stated when the row is not a fallback and its
     source has at least one fallback row ([#3607](https://github.com/enorm-labs/event-junkie/issues/3607)). Only a
     scraper that tells a stated type from its own default writes fallback rows (ADR-039). A type of `OTHER` always gets

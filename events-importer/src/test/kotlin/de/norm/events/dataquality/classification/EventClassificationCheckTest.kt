@@ -46,6 +46,7 @@ import java.time.Duration
  * The shared context runs with the check switched off, so each test builds the check by hand and
  * points its classifier at a local server. That costs no second Spring context.
  */
+@Suppress("LargeClass") // One test per field of the check, on the same database helpers; a split would copy them.
 class EventClassificationCheckTest : BaseControllerTest() {
     @Autowired
     private lateinit var template: R2dbcEntityTemplate
@@ -138,6 +139,52 @@ class EventClassificationCheckTest : BaseControllerTest() {
             suggestions(reading).map { Triple(it.field, it.stored, it.proposed) } shouldContainExactly listOf(Triple("eventType", "COMEDY", "READING"))
             lines.single { it.formattedMessage.contains("finished") }.formattedMessage shouldEndWith
                 "suggested {eventType=1}; skipped 2 COMEDY/SHOW type(s), 0 dismissed on another date and 0 open on another date"
+        }
+
+    @Test
+    fun `comedians at a SHOW become an extra COMEDY, also where the type is the venue's own`(): Unit =
+        runBlocking {
+            insertEvent("Fallback", type = "OTHER", typeIsFallback = true, daysAhead = 30)
+            val show = insertEvent("Drag Revue", type = "SHOW", description = "Drag und Stand-up mit drei Comedians.", startTime = null)
+            server.enqueue(
+                answer(
+                    "eventType" to finding("SHOW", "Drag und Stand-up"),
+                    "extraEventTypes" to finding(listOf("COMEDY"), "Stand-up mit drei Comedians", confidence = 0.88)
+                )
+            )
+
+            check().checkEvent(show)
+
+            suggestions(show) shouldContainExactly
+                listOf(Row("extraEventTypes", null, "COMEDY", "Stand-up mit drei Comedians", "claude-haiku-4-5"))
+        }
+
+    @Test
+    fun `an extra type suggestion carries the full new set, without the primary and the types the event stores`(): Unit =
+        runBlocking {
+            val event = insertEvent("Lesebuehne", type = "SHOW", description = "Lesung, Musik und Comedy.", startTime = null, extraTypes = listOf("READING"))
+            val same =
+                insertEvent("Nur Lesung", type = "SHOW", description = "Lesung und Show.", startTime = null, extraTypes = listOf("READING"), daysAhead = 8)
+            server.enqueue(answer("extraEventTypes" to finding(listOf("SHOW", "CONCERT", "COMEDY"), "Lesung, Musik und Comedy")))
+            server.enqueue(answer("extraEventTypes" to finding(listOf("SHOW", "READING"), "Lesung und Show")))
+
+            check().checkEvent(event)
+            check().checkEvent(same)
+
+            suggestions(event).map { Triple(it.field, it.stored, it.proposed) } shouldContainExactly
+                listOf(Triple("extraEventTypes", "READING", "CONCERT; COMEDY; READING"))
+            suggestions(same).shouldBeEmpty()
+        }
+
+    @Test
+    fun `an extra type below the event type's floor is no suggestion`(): Unit =
+        runBlocking {
+            val event = insertEvent("Drag Revue", type = "SHOW", description = "Drag und Stand-up.", startTime = null)
+            server.enqueue(answer("extraEventTypes" to finding(listOf("COMEDY"), "Drag und Stand-up", confidence = 0.8)))
+
+            check().checkEvent(event)
+
+            suggestions(event).shouldBeEmpty()
         }
 
     @Test
@@ -685,20 +732,22 @@ class EventClassificationCheckTest : BaseControllerTest() {
         description: String? = null,
         startTime: String? = "20:00",
         presale: String? = "15.00",
-        daysAhead: Int = 7
+        daysAhead: Int = 7,
+        extraTypes: List<String> = emptyList()
     ): Long =
         databaseClient
             .sql(
                 """
                 INSERT INTO events.event (venue_id, event_source_id, title, description, event_type, type_is_fallback, slug, event_date, start_time,
-                                          price_presale, source_id)
+                                          price_presale, source_id, extra_event_types)
                 SELECT $venueId, s.id, :title, :description, :type, $typeIsFallback, :slug, CURRENT_DATE + $daysAhead,
-                       CAST(:startTime AS time), CAST(:presale AS numeric), :slug
+                       CAST(:startTime AS time), CAST(:presale AS numeric), :slug, :extraTypes
                 FROM events.event_source s WHERE s.slug = '$SOURCE'
                 RETURNING id
                 """.trimIndent()
             ).bind("title", title)
             .bind("type", type)
+            .bind("extraTypes", extraTypes.toTypedArray())
             .bind("slug", "e-" + title.lowercase().replace(Regex("[^a-z0-9]+"), "-") + "-$daysAhead")
             .let { if (description == null) it.bindNull("description", String::class.java) else it.bind("description", description) }
             .let { if (startTime == null) it.bindNull("startTime", String::class.java) else it.bind("startTime", startTime) }

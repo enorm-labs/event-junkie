@@ -1,6 +1,23 @@
 {
   "content": [
     {
+      "id": 42,
+      "eventId": 9208,
+      "eventTitle": "100% Open Mic",
+      "eventSlug": "2026-10-18-so36-open-mic",
+      "eventDate": "2026-10-18",
+      "venueName": "SO36",
+      "field": "extraEventTypes",
+      "storedValue": null,
+      "proposedValue": "COMEDY",
+      "evidence": "Stand-up, Poetry und Songs: drei Comedians und eine offene Bühne",
+      "confidence": 0.9,
+      "checkName": "event-classification",
+      "model": "claude-haiku-4-5",
+      "status": "OPEN",
+      "createdAt": "2026-10-14T03:14:51Z"
+    },
+    {
       "id": 41,
       "eventId": 1555,
       "eventTitle": "Blood Red Shoes",
@@ -86,7 +103,7 @@
       "createdAt": "2026-10-14T03:11:41Z"
     }
   ],
-  "totalElements": 5,
+  "totalElements": 6,
   "totalPages": 1,
   "size": 20,
   "number": 0
