@@ -161,11 +161,14 @@
       "heading": "In your calendar app",
       "intro": "A private address your calendar app subscribes to, so your plans appear there and stay up to date. Anyone with the address sees your plans: keep it to yourself.",
       "create": "Create a link",
-      "made": "You made a link on {date}. It is shown only once. Make a new one to subscribe another app.",
+      "made": "You made a link on {date}, before the address was kept. Make a new link to see its address.",
       "renew": "Make a new link",
-      "renewNote": "The old address stops working at once.",
+      "renewNote": "The old address stops working at once, so every app subscribed to it stops updating.",
       "revoke": "Turn off",
-      "description": "Your plans, from 90 days back to a year ahead"
+      "description": "Your plans, from 90 days back to a year ahead",
+      "address": "Your calendar address",
+      "copy": "Copy",
+      "copyFailed": "Could not copy the address. Select it above and copy it by hand."
     }
   },
   "report": {

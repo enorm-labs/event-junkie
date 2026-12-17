@@ -263,9 +263,10 @@ most 500 characters. It is account data, in the contractual master data row belo
 marked event (#4253) is a push only and makes no row.
 
 **A private calendar link shows an account's RSVPs to the calendar app that holds it** (#4023). `accounts.calendar_token`
-holds one row per account: the SHA-256 of the link's secret and when it was made. The secret itself is shown once and
-is stored nowhere. The feed answers to the secret alone, without a session, so anyone who has the address reads the
-account's RSVPs. The holder makes a new link or turns it off on "My calendar", and the old address stops at once. The
+holds one row per account: the link's secret, its SHA-256, and when it was made. The secret is stored so that "My
+calendar" shows the address on every visit (#6771). A link made before that holds the hash alone. The feed answers to
+the secret alone, without a session, so anyone who has the address reads the account's RSVPs. A leak of the database
+would expose every stored address until its holder makes a new link. The holder makes a new link or turns it off on "My calendar", and the old address stops at once. The
 row is account data, in the contractual master data row below, and goes with the account. **The calendar app's provider
 receives the address and fetches it.** Google and Microsoft fetch from their own servers. The visitor chooses that
 provider, as for a push service.

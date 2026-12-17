@@ -108,8 +108,16 @@ class AccountFixtureTest : BaseControllerTest() {
             .exchange()
             .expectStatus()
             .isOk
-        get("/me/calendar-token", bob).jsonPath("$.createdAt").isNotEmpty
-        get("/me/calendar-token", ada).jsonPath("$.createdAt").isEmpty
+        get("/me/calendar-token", bob)
+            .jsonPath("$.createdAt")
+            .isNotEmpty
+            .jsonPath("$.token")
+            .isEqualTo(token)
+        get("/me/calendar-token", ada)
+            .jsonPath("$.createdAt")
+            .isEmpty
+            .jsonPath("$.token")
+            .isEmpty
     }
 
     @Test

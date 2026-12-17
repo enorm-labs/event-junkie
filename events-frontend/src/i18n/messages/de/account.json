@@ -161,11 +161,14 @@
       "heading": "In deiner Kalender-App",
       "intro": "Eine private Adresse, die deine Kalender-App abonniert. So stehen deine Pläne dort und bleiben aktuell. Wer die Adresse hat, sieht deine Pläne: Behalte sie für dich.",
       "create": "Link erstellen",
-      "made": "Du hast am {date} einen Link erstellt. Er wird nur einmal angezeigt. Erstelle einen neuen, um eine weitere App zu abonnieren.",
+      "made": "Du hast am {date} einen Link erstellt, bevor die Adresse gespeichert wurde. Erstelle einen neuen Link, um seine Adresse zu sehen.",
       "renew": "Neuen Link erstellen",
-      "renewNote": "Die alte Adresse funktioniert sofort nicht mehr.",
+      "renewNote": "Die alte Adresse funktioniert sofort nicht mehr. Jede App, die sie abonniert hat, aktualisiert sich dann nicht mehr.",
       "revoke": "Ausschalten",
-      "description": "Deine Pläne, von vor 90 Tagen bis ein Jahr im Voraus"
+      "description": "Deine Pläne, von vor 90 Tagen bis ein Jahr im Voraus",
+      "address": "Deine Kalenderadresse",
+      "copy": "Kopieren",
+      "copyFailed": "Die Adresse ließ sich nicht kopieren. Markiere sie oben und kopiere sie selbst."
     }
   },
   "report": {
