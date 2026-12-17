@@ -138,11 +138,12 @@ private val SOURCE_ARTIST_SLUG_OVERRIDES: Map<String, Map<String, String>> =
         // Crack Bellmer bills the DJ `The Kiss` of Der Weiße Hase as `Kiss`, beside the same two acts (V322). The band
         // Kiss at any other venue keeps `kiss`.
         "crack_bellmer:" to mapOf("kiss" to "the-kiss"),
-        // Three DJs billed as `Boris`, a row per club until one proves to be another (V351, #6530). The Japanese band
-        // Boris, billed by Bi Nuu, keeps `boris` and its links.
+        // Four DJs billed as `Boris`, a row per club until one proves to be another (V351, V365, #6530). The Japanese
+        // band Boris, billed by Bi Nuu, keeps `boris` and its links.
         "berghain:" to mapOf("boris" to "boris-berghain"),
         "der_weisse_hase:" to mapOf("boris" to "boris-weisser-hase"),
-        "duncker:" to mapOf("boris" to "boris-duncker")
+        "duncker:" to mapOf("boris" to "boris-duncker"),
+        "golden_gate:" to mapOf("boris" to "boris-golden-gate")
     )
 
 /**
@@ -184,14 +185,25 @@ private val NAME_CORRECTIONS: Map<String, String> =
         "djeggsdelicious" to "Eggs Delicious",
         "djlobotomy" to "Lobotomy",
         "djdonrogall" to "Don Rogall",
+        // These acts bill themselves with the prefix on their own profiles.
+        "schmolli" to "DJ Schmolli",
+        "trustthegirl" to "DJ Trust.The.Girl",
+        "littlea" to "DJ Little A",
+        "djlittlea" to "DJ Little A",
         // One act, spaced two ways by two venues.
         "bluesky" to "Blue Sky",
+        "plattenpia" to "Platten Pia",
+        "deanishome" to "DEANisHOME",
+        "djoy" to "D'Joy",
         "traumamia" to "Trauma Mia",
         "limboboys" to "Limbo Boys",
         "uppercuts" to "The Uppercuts",
         "darktenor" to "The Dark Tenor",
         // 8MM Bar's 8MM Fest line-up adds a stray word to the Bangkok trio that ACUD bills as Makara (#4403).
         "makaramarcel" to "Makara",
+        // KitKatClub and Lindenpark put the act's crew or band in brackets after its name.
+        "kj11knallspielbelgium" to "KJ.11",
+        "ankehachfeldmilamar" to "Anke Hachfeld",
         // One-word acts that write their name in capitals, as their venue's own prose and MusicBrainz do. Each has a
         // vowel, so no rule tells it from a shouted word, and `SIND` and `CAVE` are words inside other names.
         "muna" to "MUNA",
