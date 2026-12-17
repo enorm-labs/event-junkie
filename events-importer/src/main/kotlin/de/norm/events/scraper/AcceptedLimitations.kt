@@ -19,6 +19,7 @@ import de.norm.events.scraper.artstalker.ART_STALKER_LIMITATIONS
 import de.norm.events.scraper.astra.ASTRA_LIMITATIONS
 import de.norm.events.scraper.atrane.A_TRANE_LIMITATIONS
 import de.norm.events.scraper.ausland.AUSLAND_LIMITATIONS
+import de.norm.events.scraper.backsteinboot.BACKSTEINBOOT_LIMITATIONS
 import de.norm.events.scraper.badehaus.BADEHAUS_LIMITATIONS
 import de.norm.events.scraper.baiz.BAIZ_LIMITATIONS
 import de.norm.events.scraper.ballhausberlin.BALLHAUS_BERLIN_LIMITATIONS
@@ -241,6 +242,7 @@ object AcceptedLimitations {
             ART_STALKER_LIMITATIONS,
             ASTRA_LIMITATIONS,
             AUSLAND_LIMITATIONS,
+            BACKSTEINBOOT_LIMITATIONS,
             BADEHAUS_LIMITATIONS,
             BAIZ_LIMITATIONS,
             BALLHAUS_BERLIN_LIMITATIONS,

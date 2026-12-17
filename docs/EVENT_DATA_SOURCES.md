@@ -22,8 +22,8 @@ repairing live in the [issue tracker](https://github.com/enorm-labs/event-junkie
 
 | Status                              | Meaning                                                                              | Count |
 | ----------------------------------- | ------------------------------------------------------------------------------------ | ----: |
-| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   222 |
-| 🔨 [Ready](#-ready-to-implement)    | Website analyzed, listings are scrapable — these are the next importers to build     |     7 |
+| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   223 |
+| 🔨 [Ready](#-ready-to-implement)    | Website analyzed, listings are scrapable — these are the next importers to build     |     6 |
 | ⛔ [Blocked](#-blocked--deferred)   | Website analyzed, but no usable listings (no programme page, JS-only, or too sparse) |   148 |
 | 📣 [Promoters](#-promoters)         | Cross-venue listings; enrich the venues' own events, never add events (ADR-043)      |    13 |
 | ❓ [Unanalyzed](#-not-analyzed-yet) | URL recorded, but the website still needs a first look                               |     5 |
@@ -56,6 +56,7 @@ schema change.
 | ART Stalker                      | https://www.reservix.de/berlin/venue/art-stalker/v41370                  | Bar          | Reservix venue page, paged; robots bars the shop's list                         |
 | Astra Kulturhaus                 | https://www.astra-berlin.de/                                             | Concert Hall | schema.org `MusicEvent`; presale + door prices                                  |
 | ausland                          | https://ausland.berlin/program/all                                       | Club         | TYPO3 list + event pages; German page read too                                  |
+| Backsteinboot                    | https://backsteinboot.org/program-(landing-page)-1                       | Club         | Cargo cards; drops workshops, markets, weekly                                   |
 | Badehaus                         | https://badehaus-berlin.com/                                             | Club         | "AUSVERKAUFT"/"VERLEGT" labels; ticket + FB links                               |
 | Baiz                             | https://radar.squat.net/en/node/1609                                     | Bar          | radar group API; talks and theatre kept; typed by title                         |
 | Ballhaus Wedding                 | https://www.ballhauswedding.de/veranstaltungen                           | Other        | Wix rich text; years by weekday vote; Wix Events                                |
@@ -263,7 +264,7 @@ schema change.
 | Zosch                            | https://www.zosch-berlin.de/                                             | Bar          | Laravel start page; year from the body id                                       |
 | Zur Klappe                       | https://zurklappe.org/events                                             | Techno Club  | Next.js flight payload; no genre or prices                                      |
 
-222 importer classes cover 222 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
+223 importer classes cover 223 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
 `EventSource` entries, the sources against the rows above. The two numbers are equal by chance. Kantine am Berghain is the
 only source without a class of its own. It shares the Berghain importer, and its rows have their own `sourceId` prefix,
 `kantine_am_berghain:`. Ballhaus Berlin is the opposite case. Its class exists, but it has no source, because its
@@ -299,7 +300,7 @@ test fixtures supply most of the "one field" rows, because a listing page usuall
   that one description holds both languages, with a marker between them.
 - **Evidence** is the page that shows the second language. A _captured page_ is a fixture that the scraper tests read.
 
-73 sources have a second language, 146 have none, and 3 are unknown. Eighteen translate the event text on a second page.
+73 sources have a second language, 147 have none, and 3 are unknown. Eighteen translate the event text on a second page.
 Twelve put both languages in one field.
 
 The importer cuts the description of every source at its marker (`withBilingualDescriptionSplit`). It does this before
@@ -343,6 +344,7 @@ the upsert stores none.
 | ART Stalker                      | Yes             | `?_locale=en` on the Reservix pages                  | Not translated     | https://www.reservix.de/berlin/venue/art-stalker/v41370?_locale=en                                                                 |
 | Astra Kulturhaus                 | No              | —                                                    | —                  |                                                                                                                                    |
 | ausland                          | Yes             | English first; `/de/` path, `hreflang`               | Not on the listing | https://ausland.berlin/de/program/all                                                                                              |
+| Backsteinboot                    | No              | —                                                    | —                  |                                                                                                                                    |
 | Badehaus                         | Yes             | `/en/` path, `hreflang`                              | Not on the listing | https://badehaus-berlin.com/en/                                                                                                    |
 | Baiz                             | No              | —                                                    | —                  |                                                                                                                                    |
 | Ballhaus Wedding                 | No              | —                                                    | —                  |                                                                                                                                    |
@@ -572,7 +574,6 @@ least as heavily as an RA count when the next batch is prioritised.
 | --------------------------- | ----------------------------------------------------------------------- | ----- | -------- | ------------------------------------------------------------- |
 | KuBiZ                       | https://www.kubiz-wallenberg.de/                                        | Other | Low      | WordPress posts; date in the title; jazz about monthly        |
 | Villa Kuriosum              | https://www.villakuriosum.net/veranstaltungen/                          | Other | Low      | TEC REST API; 37 events in 2026, mostly workshops             |
-| Backsteinboot               | https://backsteinboot.org/program-(landing-page)-1                      | Club  | Low      | Cargo; month in HTML; mostly workshops and talks              |
 | Orangerie Oranienburg       | https://www.oranienburg-erleben.de/orangerie/                           | Other | Low      | Oranienburg; WordPress HTML list; 10 events; classical out    |
 | Stadtklubhaus Hennigsdorf   | https://www.hennigsdorf.de/Stadtleben/Veranstaltungen/                  | Other | Low      | Hennigsdorf; city calendar by venue, latin-1; about 10 events |
 | CAPITOL Königs Wusterhausen | https://www.capitol-kw.de/reihe/S2/Kulturb%26uuml%3Bhne                 | Other | Low      | Königs Wusterhausen; cinema CMS JSON; Kulturbühne series only |

@@ -49,6 +49,9 @@ enum class EventSource {
     /** Baiz – a smokers' pub on Schönhauser Allee whose name stands for Berlin Informationszentrum, with readings, talks and concerts on its small stage. */
     BAIZ,
 
+    /** Backsteinboot – an artist-run space in the former Royal Fireworks Laboratory on Eiswerder island, with club nights, concerts and talks. */
+    BACKSTEINBOOT,
+
     /** Ballhaus Berlin – a ballroom on Chausseestraße from 1905, for swing and Latin dance nights, dance bands, burlesque and themed balls. */
     BALLHAUS_BERLIN,
 
