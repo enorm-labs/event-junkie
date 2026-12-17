@@ -10,11 +10,15 @@ const account = vi.hoisted(() => ({
   unfollow: vi.fn<(kind: string, slug: string) => Promise<void>>(),
   setNotify: vi.fn<(kind: string, slug: string, notify: string) => Promise<void>>(),
 }))
-const push = vi.hoisted(() => ({ state: { value: 'loading' }, load: vi.fn<() => Promise<void>>() }))
+const push = vi.hoisted(() => ({
+  state: { value: 'loading' },
+  load: vi.fn<() => Promise<void>>(),
+  turnOn: vi.fn<() => Promise<void>>(),
+}))
 
 vi.mock('@/api/account', () => account)
 vi.mock('@/composables/usePush', () => ({
-  usePush: () => ({ state: push.state, load: push.load }),
+  usePush: () => ({ state: push.state, load: push.load, turnOn: push.turnOn }),
 }))
 
 const { default: FollowButton } = await import('@/components/FollowButton.vue')
@@ -87,18 +91,34 @@ describe('FollowButton with the bell', () => {
     expect(bell(view).attributes('aria-pressed')).toBe('false')
   })
 
-  it('hints at the account page when the bell goes on in a browser without a subscription', async () => {
+  it('hints at the account page when the visitor dismisses the permission prompt the bell asked for', async () => {
     account.fetchFollowNotify.mockResolvedValue('off')
+    push.turnOn.mockResolvedValue()
     const view = await mountButton('off')
 
     await bell(view).trigger('click')
     await flushPromises()
 
+    expect(push.turnOn).toHaveBeenCalledTimes(1)
     expect(account.setNotify).toHaveBeenCalledWith('venue', 'sisyphos', 'instant')
     expect(view.find('a[href="/en/account"]').exists()).toBe(true)
 
     await bell(view).trigger('click')
     await flushPromises()
+    expect(view.find('a[href="/en/account"]').exists()).toBe(false)
+  })
+
+  it('gives no hint when the visitor grants the permission the bell asked for (#6784)', async () => {
+    account.fetchFollowNotify.mockResolvedValue('off')
+    push.turnOn.mockImplementation(async () => {
+      push.state.value = 'on'
+    })
+    const view = await mountButton('off')
+
+    await bell(view).trigger('click')
+    await flushPromises()
+
+    expect(bell(view).attributes('aria-pressed')).toBe('true')
     expect(view.find('a[href="/en/account"]').exists()).toBe(false)
   })
 

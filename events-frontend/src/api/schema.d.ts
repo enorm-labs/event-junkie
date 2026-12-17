@@ -14,7 +14,7 @@ export interface paths {
         get?: never;
         /**
          * Watches an act by its MusicBrainz id, with the bell on. Watching twice changes nothing
-         * @description The name is read from MusicBrainz, never taken from the request. A merged id is stored as the id it was merged into. When an artist row already carries the id, this follows that artist and answers `kind: artist` with its slug.
+         * @description The name is read from MusicBrainz, never taken from the request. A merged id is stored as the id it was merged into. When an artist row already carries the id, this follows that artist with the bell off, as any follow starts, and answers `kind: artist` with its slug.
          */
         put: operations["watch"];
         post?: never;

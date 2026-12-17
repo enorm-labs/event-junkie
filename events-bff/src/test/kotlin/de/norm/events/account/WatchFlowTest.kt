@@ -187,7 +187,7 @@ class WatchFlowTest : MusicBrainzFlowBase() {
         }
 
     @Test
-    fun `watching an id an artist row carries follows that artist, without asking MusicBrainz`() =
+    fun `watching an id an artist row carries follows that artist with the bell off, without asking MusicBrainz`() =
         runBlocking<Unit> {
             exact(KNOWN, "known")
 
@@ -204,7 +204,7 @@ class WatchFlowTest : MusicBrainzFlowBase() {
                 .signedIn()
                 .exchange()
                 .expectBody(FollowState::class.java)
-                .isEqualTo(FollowState(following = true, notify = "instant"))
+                .isEqualTo(FollowState(following = true, notify = "off"))
             requests() shouldBe 0
         }
 
