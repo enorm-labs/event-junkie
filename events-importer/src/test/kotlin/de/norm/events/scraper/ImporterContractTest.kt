@@ -160,6 +160,7 @@ private val LISTS_WHOLE_PROGRAMME: Set<EventSource> =
         EventSource.BINUU,
         EventSource.BROTFABRIK,
         EventSource.BUERGERHAUS_NEUENHAGEN,
+        EventSource.CAPITOL_KOENIGS_WUSTERHAUSEN,
         EventSource.CLAERCHENS_BALLHAUS,
         EventSource.CLASH,
         EventSource.CLUB_DER_VISIONAERE,

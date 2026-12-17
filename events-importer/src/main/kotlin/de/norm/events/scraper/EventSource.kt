@@ -94,6 +94,9 @@ enum class EventSource {
     /** Café Köpenick – an antifascist youth club on Seelenbinderstraße with punk and band nights, parties and a weekly open jam. */
     CAFE_KOEPENICK,
 
+    /** CAPITOL Königs Wusterhausen – the town's cinema on Bahnhofstraße, whose Kulturbühne series brings cabaret, readings and concerts to its hall. */
+    CAPITOL_KOENIGS_WUSTERHAUSEN,
+
     /** Cassiopeia Berlin – a multi-room club and cultural venue on the RAW-Gelände, from reggae and drum & bass to indie and electronic nights. */
     CASSIOPEIA,
 
