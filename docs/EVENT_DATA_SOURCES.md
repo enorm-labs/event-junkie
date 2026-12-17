@@ -23,8 +23,8 @@ repairing live in the [issue tracker](https://github.com/enorm-labs/event-junkie
 | Status                              | Meaning                                                                              | Count |
 | ----------------------------------- | ------------------------------------------------------------------------------------ | ----: |
 | ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   221 |
-| 🔨 [Ready](#-ready-to-implement)    | Website analyzed, listings are scrapable — these are the next importers to build     |     9 |
-| ⛔ [Blocked](#-blocked--deferred)   | Website analyzed, but no usable listings (no programme page, JS-only, or too sparse) |   147 |
+| 🔨 [Ready](#-ready-to-implement)    | Website analyzed, listings are scrapable — these are the next importers to build     |     8 |
+| ⛔ [Blocked](#-blocked--deferred)   | Website analyzed, but no usable listings (no programme page, JS-only, or too sparse) |   148 |
 | 📣 [Promoters](#-promoters)         | Cross-venue listings; enrich the venues' own events, never add events (ADR-043)      |    13 |
 | ❓ [Unanalyzed](#-not-analyzed-yet) | URL recorded, but the website still needs a first look                               |     5 |
 
@@ -568,7 +568,6 @@ least as heavily as an RA count when the next batch is prioritised.
 
 | Name                        | URL                                                                     | Type  | Priority | Comment                                                                                                                               |
 | --------------------------- | ----------------------------------------------------------------------- | ----- | -------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| Little Stage Bar            | https://littlestageclubneukoelln.wordpress.com/                         | Bar   | Low      | WordPress.com posts; date and time only in the prose                                                                                  |
 | KuBiZ                       | https://www.kubiz-wallenberg.de/                                        | Other | Low      | WordPress posts; date in the title; jazz about monthly                                                                                |
 | Mein Freund Harvey          | https://www.meinfreundharvey.com/programm/                              | Bar   | Low      | Static page since the Jimdo site went; undated weekly nights (stand-up Wed, Fri, Sat; jazz piano Thu), occurrences derived as Havanna |
 | Villa Kuriosum              | https://www.villakuriosum.net/veranstaltungen/                          | Other | Low      | TEC REST API; 37 events in 2026, mostly workshops                                                                                     |
@@ -582,8 +581,7 @@ least as heavily as an RA count when the next batch is prioritised.
 seven rows here, which are all imported now, and 26 rows in [Blocked](#-blocked--deferred). The rest are party collectives,
 festivals, agencies and associations, or are recorded already.
 
-**The rows from Little Stage Bar to KuBiZ were opened on 2026-10-04.** They came from the [Unanalyzed](#-not-analyzed-yet)
-table.
+**The KuBiZ row was opened on 2026-10-04.** It came from the [Unanalyzed](#-not-analyzed-yet) table.
 
 **Gärten der Welt** set the precedent for the next park- or campus-like source when it was
 [imported](#-imported). The row's category decides whether it is programme at all. Its guided tours, workshops, yoga
@@ -867,6 +865,7 @@ each is cheap to recognise before spending time on a candidate:
 | Alte Feuerwache Eichwalde         | https://www.eichwalde.de/freizeit_und_tourismus/alte-feuerwache/ | Other        | No own programme page                                                   | Site change / manual entry |
 | Kulturhaus Rüdersdorf             | https://www.ruedersdorf.de/                                      | Other        | Closed for refurbishment until late 2030                                | Reopening                  |
 | DOSTO Bernau                      | https://www.jugendtreff-dosto.de/                                | Other        | Youth centre; no published programme                                    | Site change                |
+| Little Stage Bar                  | https://littlestageclubneukoelln.wordpress.com/                  | Bar          | WordPress.com posts; none since a 2026-09-26 gig                        | More events / re-check     |
 
 ## 📣 Promoters
 
