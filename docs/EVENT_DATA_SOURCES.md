@@ -24,7 +24,7 @@ repairing live in the [issue tracker](https://github.com/enorm-labs/event-junkie
 | ----------------------------------- | ------------------------------------------------------------------------------------ | ----: |
 | ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   228 |
 | 🔨 [Ready](#-ready-to-implement)    | Website analyzed, listings are scrapable — these are the next importers to build     |     2 |
-| ⛔ [Blocked](#-blocked--deferred)   | Website analyzed, but no usable listings (no programme page, JS-only, or too sparse) |   148 |
+| ⛔ [Blocked](#-blocked--deferred)   | Website analyzed, but no usable listings (no programme page, JS-only, or too sparse) |   151 |
 | 📣 [Promoters](#-promoters)         | Cross-venue listings; enrich the venues' own events, never add events (ADR-043)      |    13 |
 | ❓ [Unanalyzed](#-not-analyzed-yet) | URL recorded, but the website still needs a first look                               |     5 |
 
@@ -732,6 +732,9 @@ each is cheap to recognise before spending time on a candidate:
 | Spielbank Berlin                  | https://www.spielbank-berlin.de                                  | Other        | Casino promotions; `/events` 404s                                       | Site change                |
 | Haus der Visionäre                | —                                                                | Bar          | No own site; not in the CdV listing either                              | Site change / manual entry |
 | Ikii                              | https://ikiiberlin.com/                                          | Bar          | GoDaddy splash page; no programme                                       | Site change                |
+| Bar Neiro                         | https://barneiro.com/                                            | Bar          | Listening bar; no programme page; sessions on Instagram, ADR-048        | Site change / manual entry |
+| Rhinoçéros                        | https://rhinoceros-berlin.com/                                   | Bar          | Jazz kissa; the site points to Instagram, read by ADR-048               | Site change / manual entry |
+| Rollberg26                        | https://rollberg26.de/                                           | Club         | Ex-SchwuZ hire hall; no programme; nights on Instagram, ADR-048         | Site change / manual entry |
 | Atemporal                         | —                                                                | Club         | No own site; RA and DICE only                                           | Site change / manual entry |
 | Süss war gestern                  | —                                                                | Bar          | No own site; events and DJ line-ups on Instagram                        | Site change / manual entry |
 | Wendel                            | http://www.nstp.de/nstp/frameset-wendel.htm                      | Bar          | Café one-pager, no programme; HTTPS handshake fails                     | Site change                |

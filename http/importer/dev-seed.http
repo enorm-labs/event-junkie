@@ -1555,6 +1555,39 @@ Accept: application/json
 %}
 
 # ————————————————————————————————————————————————————————————
+# Bar Neiro — not imported
+# ————————————————————————————————————————————————————————————
+
+### --- Create Bar Neiro venue ---
+POST {{importer-host}}/api/admin/venues
+Content-Type: application/json
+
+{
+    "name": "Bar Neiro",
+    "address": "Ohmstraße 11",
+    "city": "Berlin",
+    "postalCode": "10179",
+    "district": "mitte",
+    "latitude": 52.511691,
+    "longitude": 13.417886,
+    "websiteUrl": "https://barneiro.com/",
+    "instagramUrl": "https://www.instagram.com/bar.neiro/",
+    "description": "A Japan-inspired listening bar in Mitte run by the Analogue Foundation, playing whole LPs front to back on a vintage hi-fi system, with listening sessions by invited guests.",
+    "descriptionLanguage": "en",
+    "descriptionAlt": "Eine japanisch inspirierte Listening Bar in Mitte der Analogue Foundation, die ganze LPs von vorn bis hinten über eine Vintage-Hi-Fi-Anlage spielt, mit Listening Sessions geladener Gäste.",
+    "descriptionAltLanguage": "de",
+    "venueTypes": ["bar"],
+    "programmeUrl": "https://www.instagram.com/bar.neiro/",
+    "reviewedAt": "2026-12-17T22:03:42Z"
+}
+
+> {%
+    client.test("Bar Neiro venue created", function () {
+        client.assert(response.status === 201, "Expected 201 but got " + response.status);
+    });
+%}
+
+# ————————————————————————————————————————————————————————————
 # Bar Neun — not imported
 # ————————————————————————————————————————————————————————————
 
@@ -12098,6 +12131,39 @@ Content-Type: application/json
 %}
 
 # ————————————————————————————————————————————————————————————
+# Rhinoçéros — not imported
+# ————————————————————————————————————————————————————————————
+
+### --- Create Rhinoçéros venue ---
+POST {{importer-host}}/api/admin/venues
+Content-Type: application/json
+
+{
+    "name": "Rhinoçéros",
+    "address": "Rhinower Str. 3",
+    "city": "Berlin",
+    "postalCode": "10437",
+    "district": "prenzlauer-berg",
+    "latitude": 52.548031,
+    "longitude": 13.410052,
+    "websiteUrl": "https://rhinoceros-berlin.com/",
+    "instagramUrl": "https://www.instagram.com/rhinoceros.berlin/",
+    "description": "A modern-jazz bar in Prenzlauer Berg modelled on Japan's jazz kissa, playing vinyl only on a vintage system, with quiet hours and guest listening sessions.",
+    "descriptionLanguage": "en",
+    "descriptionAlt": "Eine Modern-Jazz-Bar in Prenzlauer Berg nach dem Vorbild japanischer Jazz-Kissas, nur Vinyl über eine Vintage-Anlage, mit stillen Stunden und Listening Sessions von Gästen.",
+    "descriptionAltLanguage": "de",
+    "venueTypes": ["bar"],
+    "programmeUrl": "https://www.instagram.com/rhinoceros.berlin/",
+    "reviewedAt": "2026-12-17T22:03:42Z"
+}
+
+> {%
+    client.test("Rhinoçéros venue created", function () {
+        client.assert(response.status === 201, "Expected 201 but got " + response.status);
+    });
+%}
+
+# ————————————————————————————————————————————————————————————
 # Richten25
 # ————————————————————————————————————————————————————————————
 
@@ -12282,6 +12348,40 @@ Accept: application/json
 > {%
     client.test("Roadrunner's Paradise import triggered", function () {
         client.assert(response.status === 202, "Expected 202 but got " + response.status);
+    });
+%}
+
+# ————————————————————————————————————————————————————————————
+# Rollberg26 — not imported
+# ————————————————————————————————————————————————————————————
+
+### --- Create Rollberg26 venue ---
+POST {{importer-host}}/api/admin/venues
+Content-Type: application/json
+
+{
+    "name": "Rollberg26",
+    "address": "Rollbergstraße 26",
+    "city": "Berlin",
+    "postalCode": "12053",
+    "district": "neukoelln",
+    "latitude": 52.479463,
+    "longitude": 13.433784,
+    "websiteUrl": "https://rollberg26.de/",
+    "instagramUrl": "https://www.instagram.com/rollberg26_berlin/",
+    "description": "A former brewery hall on the Kindl-Areal in Neukölln, home to SchwuZ for 13 years, now hired out for club nights and events for a limited time.",
+    "descriptionLanguage": "en",
+    "descriptionAlt": "Eine ehemalige Brauereihalle auf dem Kindl-Areal in Neukölln, 13 Jahre lang Heimat des SchwuZ, die jetzt für begrenzte Zeit für Clubnächte und Veranstaltungen vermietet wird.",
+    "descriptionAltLanguage": "de",
+    "venueTypes": ["club"],
+    "capacity": 822,
+    "programmeUrl": "https://www.instagram.com/rollberg26_berlin/",
+    "reviewedAt": "2026-12-17T22:03:42Z"
+}
+
+> {%
+    client.test("Rollberg26 venue created", function () {
+        client.assert(response.status === 201, "Expected 201 but got " + response.status);
     });
 %}
 

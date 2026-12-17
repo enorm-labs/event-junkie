@@ -1,0 +1,23 @@
+{
+    "venue": {
+        "name": "Bar Neiro",
+        "address": "Ohmstraße 11",
+        "city": "Berlin",
+        "postalCode": "10179",
+        "district": "mitte",
+        "latitude": 52.511691,
+        "longitude": 13.417886,
+        "websiteUrl": "https://barneiro.com/",
+        "instagramUrl": "https://www.instagram.com/bar.neiro/",
+        "description": "A Japan-inspired listening bar in Mitte run by the Analogue Foundation, playing whole LPs front to back on a vintage hi-fi system, with listening sessions by invited guests.",
+        "descriptionLanguage": "en",
+        "descriptionAlt": "Eine japanisch inspirierte Listening Bar in Mitte der Analogue Foundation, die ganze LPs von vorn bis hinten über eine Vintage-Hi-Fi-Anlage spielt, mit Listening Sessions geladener Gäste.",
+        "descriptionAltLanguage": "de",
+        "venueTypes": [
+            "bar"
+        ],
+        "programmeUrl": "https://www.instagram.com/bar.neiro/",
+        "reviewedAt": "2026-12-17T22:03:42Z"
+    },
+    "sources": []
+}
