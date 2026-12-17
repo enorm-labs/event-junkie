@@ -15,7 +15,8 @@
       "checkName": "event-classification",
       "model": "claude-haiku-4-5",
       "status": "OPEN",
-      "createdAt": "2026-10-14T03:12:08Z"
+      "createdAt": "2026-10-14T03:12:08Z",
+      "showEventIds": []
     },
     {
       "id": 40,
@@ -32,7 +33,8 @@
       "checkName": "event-classification",
       "model": "claude-haiku-4-5",
       "status": "OPEN",
-      "createdAt": "2026-10-14T03:12:05Z"
+      "createdAt": "2026-10-14T03:12:05Z",
+      "showEventIds": [2913, 2961]
     },
     {
       "id": 39,
@@ -49,7 +51,8 @@
       "checkName": "event-classification",
       "model": "claude-haiku-4-5",
       "status": "OPEN",
-      "createdAt": "2026-10-14T03:11:58Z"
+      "createdAt": "2026-10-14T03:11:58Z",
+      "showEventIds": []
     },
     {
       "id": 38,
@@ -66,7 +69,8 @@
       "checkName": "event-classification",
       "model": "claude-haiku-4-5",
       "status": "OPEN",
-      "createdAt": "2026-10-14T03:11:50Z"
+      "createdAt": "2026-10-14T03:11:50Z",
+      "showEventIds": []
     },
     {
       "id": 37,
@@ -83,7 +87,8 @@
       "checkName": "event-classification",
       "model": "claude-haiku-4-5",
       "status": "OPEN",
-      "createdAt": "2026-10-14T03:11:41Z"
+      "createdAt": "2026-10-14T03:11:41Z",
+      "showEventIds": []
     }
   ],
   "totalElements": 5,

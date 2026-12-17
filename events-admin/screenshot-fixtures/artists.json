@@ -3,82 +3,123 @@
     {
       "id": 4344,
       "name": "Ben Bloodygrave",
-      "slug": "ben-bloodygrave"
+      "slug": "ben-bloodygrave",
+      "musicbrainzMatch": "UNCHECKED",
+      "discogsMatch": "UNCHECKED",
+      "namePinned": false
     },
     {
       "id": 3034,
       "name": "Blood & Sun",
-      "slug": "blood-sun"
+      "slug": "blood-sun",
+      "musicbrainzMatch": "UNCHECKED",
+      "discogsMatch": "UNCHECKED",
+      "namePinned": false
     },
     {
       "id": 1869,
       "name": "Blood Red Shoes",
-      "slug": "blood-red-shoes"
+      "slug": "blood-red-shoes",
+      "musicbrainzMatch": "UNCHECKED",
+      "discogsMatch": "UNCHECKED",
+      "namePinned": false
     },
     {
       "id": 3256,
       "name": "Blood Red Throne",
-      "slug": "blood-red-throne"
+      "slug": "blood-red-throne",
+      "musicbrainzMatch": "UNCHECKED",
+      "discogsMatch": "UNCHECKED",
+      "namePinned": false
     },
     {
       "id": 350,
       "name": "Bloodred Hourglass",
-      "slug": "bloodred-hourglass"
+      "slug": "bloodred-hourglass",
+      "musicbrainzMatch": "UNCHECKED",
+      "discogsMatch": "UNCHECKED",
+      "namePinned": false
     },
     {
       "id": 3299,
       "name": "Bloody Hawk",
-      "slug": "bloody-hawk"
+      "slug": "bloody-hawk",
+      "musicbrainzMatch": "UNCHECKED",
+      "discogsMatch": "UNCHECKED",
+      "namePinned": false
     },
     {
       "id": 1557,
       "name": "Bloody Mary",
-      "slug": "bloody-mary"
+      "slug": "bloody-mary",
+      "musicbrainzMatch": "UNCHECKED",
+      "discogsMatch": "UNCHECKED",
+      "namePinned": false
     },
     {
       "id": 7538,
       "name": "Royal Blood",
-      "slug": "royal-blood"
+      "slug": "royal-blood",
+      "musicbrainzMatch": "UNCHECKED",
+      "discogsMatch": "UNCHECKED",
+      "namePinned": false
     },
     {
       "id": 2462,
       "name": "Seven Blood",
-      "slug": "seven-blood"
+      "slug": "seven-blood",
+      "musicbrainzMatch": "UNCHECKED",
+      "discogsMatch": "UNCHECKED",
+      "namePinned": false
     },
     {
       "id": 4878,
       "name": "The Blood Arm",
-      "slug": "the-blood-arm"
+      "slug": "the-blood-arm",
+      "musicbrainzMatch": "UNCHECKED",
+      "discogsMatch": "UNCHECKED",
+      "namePinned": false
     },
     {
       "id": 2761,
       "name": "Youngblood Brass Band",
-      "slug": "youngblood-brass-band"
+      "slug": "youngblood-brass-band",
+      "musicbrainzMatch": "UNCHECKED",
+      "discogsMatch": "UNCHECKED",
+      "namePinned": false
     },
     {
       "id": 8101,
       "name": "Glasshouse",
       "slug": "glasshouse",
-      "musicbrainzMatch": "AMBIGUOUS"
+      "musicbrainzMatch": "AMBIGUOUS",
+      "discogsMatch": "UNCHECKED",
+      "namePinned": false
     },
     {
       "id": 8102,
       "name": "The Extraordinarily Long-Named Late-Night Brass and String Collective of Neukölln",
       "slug": "the-extraordinarily-long-named-late-night-brass-and-string-collective-of-neukolln",
-      "musicbrainzMatch": "AMBIGUOUS"
+      "musicbrainzMatch": "AMBIGUOUS",
+      "discogsMatch": "UNCHECKED",
+      "namePinned": false
     },
     {
       "id": 8103,
       "name": "Mira",
       "slug": "mira",
-      "musicbrainzMatch": "AMBIGUOUS"
+      "musicbrainzMatch": "AMBIGUOUS",
+      "discogsMatch": "UNCHECKED",
+      "namePinned": false
     },
     {
       "id": 1851,
       "name": "Wilco",
       "slug": "wilco",
       "musicbrainzMatch": "EXACT",
-      "musicbrainzId": "9e53f84d-ef44-4c16-9677-5fd4d78cbd7d"
+      "musicbrainzId": "9e53f84d-ef44-4c16-9677-5fd4d78cbd7d",
+      "discogsMatch": "UNCHECKED",
+      "namePinned": false
     }
   ],
   "page": 0,

@@ -27,5 +27,7 @@
   "promoterIds": [],
   "pinnedFields": [
     "startTime"
-  ]
+  ],
+  "spokenLanguages": [],
+  "extraEventTypes": []
 }

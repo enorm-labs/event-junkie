@@ -28,5 +28,7 @@
   "pinnedFields": [
     "eventType",
     "genre"
-  ]
+  ],
+  "spokenLanguages": [],
+  "extraEventTypes": []
 }

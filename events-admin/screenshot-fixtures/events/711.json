@@ -25,5 +25,7 @@
   "free": false,
   "artists": [],
   "promoterIds": [],
-  "pinnedFields": []
+  "pinnedFields": [],
+  "spokenLanguages": [],
+  "extraEventTypes": []
 }

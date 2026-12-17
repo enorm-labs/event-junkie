@@ -9,7 +9,8 @@
     "area": "Berlin",
     "founded": null,
     "dissolved": null,
-    "url": "https://musicbrainz.org/artist/0f3b6c1e-0000-4000-8000-000000000004"
+    "url": "https://musicbrainz.org/artist/0f3b6c1e-0000-4000-8000-000000000004",
+    "watchers": 0
   },
   {
     "musicbrainzId": "0f3b6c1e-0000-4000-8000-000000000005",
@@ -21,6 +22,7 @@
     "area": "Moscow",
     "founded": "2003",
     "dissolved": null,
-    "url": "https://musicbrainz.org/artist/0f3b6c1e-0000-4000-8000-000000000005"
+    "url": "https://musicbrainz.org/artist/0f3b6c1e-0000-4000-8000-000000000005",
+    "watchers": 0
   }
 ]
