@@ -114,6 +114,9 @@ jobs:
       - name: manual-collisions folds titles and matches a hand-entered row
         run: python3 scripts/test_manual_collisions.py
 
+      - name: orphan-venues lists no venue with an event, a source or a manual place
+        run: python3 scripts/test_orphan_venues.py
+
       - name: seed-sources --enable leaves a closed venue's source off
         run: python3 scripts/test_seed_sources.py
 
