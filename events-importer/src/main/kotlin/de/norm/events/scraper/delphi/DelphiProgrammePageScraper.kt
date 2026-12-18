@@ -236,7 +236,8 @@ class DelphiProgrammePageScraper {
  * The format labels mapped onto the model's types. No dance or theatre type exists, so a
  * staged performance of either kind is a [EventType.SHOW] — the call the AEG venues make for
  * their ballet — and so are `Varieté`, `Revue` and `Performance`. `Dialog & Lesung` is a talk or
- * reading; `Comedy & Kabarett` is comedy; the three music labels are concerts.
+ * reading, and so is a `Talk`, as EVENT_SCOPE.md §2 types a panel (event 19945); `Comedy & Kabarett` is comedy; the
+ * three music labels are concerts.
  */
 private val DELPHI_CATEGORY_SYNONYMS =
     mapOf(
@@ -248,6 +249,7 @@ private val DELPHI_CATEGORY_SYNONYMS =
         "revue" to EventType.SHOW.name,
         "performance" to EventType.SHOW.name,
         "dialog & lesung" to EventType.READING.name,
+        "talk" to EventType.READING.name,
         "comedy & kabarett" to EventType.COMEDY.name,
         "kammermusik" to EventType.CONCERT.name,
         "klassik" to EventType.CONCERT.name,

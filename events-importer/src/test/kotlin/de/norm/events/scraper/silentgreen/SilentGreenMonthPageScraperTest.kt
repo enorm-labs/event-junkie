@@ -276,6 +276,38 @@ class SilentGreenMonthPageScraperTest {
     }
 
     @Test
+    fun `types a festival title the calendar lists on several days under one page as the festival, and a night as a concert`() {
+        // Events 19931 to 19934: transmediale's four days share one page. The CTM night has a page of its own.
+        fun row(
+            date: String,
+            slug: String,
+            title: String
+        ) = """<div class="eventList-day"><div class="eventList-event">
+            <div class="eventList-event-datetime"><div class="eventList-event-date">$date</div></div>
+            <div class="eventList-event-catloc"><span class="eventList-event-cat">Festival</span></div>
+            <div class="eventList-event-title"><a href="/programm/detail/$slug?tx_news_pi1%5Bday%5D=1"><h3>$title</h3></a></div>
+            </div></div>"""
+        val transmediale = "transmediale 2027: RFC 40 groundstates"
+        val html =
+            "<div id='calendar-timeline'><ul><li class='current-month'>Januar 2027</li></ul></div>" +
+                row("So 24.01.", "ctm-2027-echoing", "CTM 2027: Echoing") +
+                row("Do 28.01.", "transmediale-rfc-40-groundstates", transmediale) +
+                row("Fr 29.01.", "transmediale-rfc-40-groundstates", transmediale)
+
+        val events = scraper.scrape(Jsoup.parse(html, emptyUrl), emptyUrl)
+
+        events.map { it.title to it.eventType } shouldContainExactly
+            listOf(
+                "CTM 2027: Echoing" to EventType.CONCERT.name,
+                transmediale to EventType.FESTIVAL.name,
+                transmediale to EventType.FESTIVAL.name
+            )
+        silentGreenEventType("Festival", transmediale) shouldBe EventType.CONCERT.name
+        silentGreenEventType("Festival", transmediale, onSeveralDays = true) shouldBe EventType.FESTIVAL.name
+        silentGreenEventType("Festival, Ausstellung", "CTM 2027: In Listening", onSeveralDays = true) shouldBe EventType.EXHIBITION.name
+    }
+
+    @Test
     fun `scrape returns nothing when the month heading cannot be read`() {
         val document = Jsoup.parse("<html><body><div class='eventList-day'><div class='eventList-event'></div></div></body></html>", augustUrl)
 
