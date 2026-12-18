@@ -293,12 +293,12 @@ class GretchenOverviewPageScraper {
      * `<em>`, and `<b>` floor headers (`AFRO FLOOR`, `RECYCLE NEOSIGNAL`), which the source renders
      * flush against the first act with no `<br>`. Each line is then dropped if a credit or note
      * ([isCreditOrNoteLine]: "Hosted by …", "Live Visuals by …", "Ersatztermin vom …", "VVK ab 30.10.", an
-     * instrument-credited member list, a bare "+ guests" or "+ more", a `DANCE PERFORMANCE:` heading); stripped of a role prefix
+     * instrument-credited member list, a bare "+ guests" or "+ more", a `DANCE PERFORMANCE:` heading, a `w/ … Sound System` rig); stripped of a role prefix
      * ([stripCreditPrefix]: "Support:", "+ Show:", "Opening DJ-Set by"; a support or opening-set remainder
      * `A & B` is two acts, [splitCreditList]); split on `feat.`/`ft.`
      * ([splitFeaturedActs]: "Mop Mop ft. Anthony Joseph"); freed of a sound system's jobs ([splitSoundsystemCrew]); cleaned of country/`*live*`/`+tag`
      * decorations; split at a ` x ` co-bill ([splitCrossBilled]: "Marthe X Pilani Bubu"); stripped
-     * of a format suffix ([stripArtistSuffix]: "Acid Arab DJ-Set"); and dropped if [isNonArtistBilledName]
+     * of a set label ([OLD_SCHOOL_SET]: "Goth-Trad Old Skool") and a format suffix ([stripArtistSuffix]: "Acid Arab DJ-Set"); and dropped if [isNonArtistBilledName]
      * or [isProseNote]. A line-up is no title, so a band `Somewhere Special` stays (#5703). First survivor is headliner, the rest support.
      */
     private fun parseArtists(gig: Element): List<ScrapedArtist> {
@@ -322,13 +322,14 @@ class GretchenOverviewPageScraper {
         }
     }
 
-    /** The acts one piece of a line names, once a sound system's jobs, the decorations, a credit list and a ` x ` co-bill are off it. */
+    /** The acts one piece of a line names, once a sound system's jobs, the decorations, a credit list, a ` x ` co-bill and a set label are off it. */
     private fun actsOf(piece: String): List<String> =
         splitSoundsystemCrew(piece)
             .map(::cleanArtistName)
             // A credit after `ft.` (`Àbáse ft. special guests: A & B`) is only exposed by the cut above.
             .flatMap { if (CREDIT_PREFIX_PATTERN.containsMatchIn(it)) splitCreditList(it) else listOf(it) }
             .flatMap(::splitCrossBilled)
+            .map { it.replace(OLD_SCHOOL_SET, "") }
             .map(::stripArtistSuffix)
 
     /**
@@ -404,7 +405,7 @@ class GretchenOverviewPageScraper {
 
     /**
      * Strips a lineup line to the name: a leading `+ ` (`+ Mittelmeer Monologe`, an act added
-     * after the main billing), `*…*` markers and an unclosed `*live`, a trailing `(country)` /
+     * after the main billing) or `w/ ` (an act billed with the night, #6849), `*…*` markers and an unclosed `*live`, a trailing `(country)` /
      * `(label)`, a trailing `+<tag>` (`OKVSHO +experience` to `OKVSHO`), whitespace collapsed. The
      * `+<tag>` strip is safe because every co-billed act has its own `<br>` line. A set note after a dash goes first
      * (`The Swag (DE) – perfoms The Shining LP`, event 12969), so the annotation before it is trailing.
@@ -413,6 +414,7 @@ class GretchenOverviewPageScraper {
         line
             .replace(PERFORMS_NOTE, "")
             .replaceFirst(LEADING_PLUS, "")
+            .replaceFirst(LEADING_WITH, "")
             .replace(STAR_MARKER, " ")
             .replace(LONE_TRAILING_STAR, "")
             .replace(TRAILING_PARENS, "")
@@ -426,12 +428,14 @@ class GretchenOverviewPageScraper {
      * ("VVK ab 30.10."), an instrument-credited member list ("… (Bass), … (Drums)"), a bare
      * "+ (special) guests", a "+ more" continuation ([isPlaceholderName]) —
      * read before [cleanArtistName] strips the `+` and leaves "more", which is also a band's name.
+     * A `w/ <name> Sound System` line credits the rig the night plays on ([RIG_CREDIT], #6849).
      * A line that ends in `:` heads the acts below it (`DANCE PERFORMANCE:`, #6404); `Support: X` goes on to [stripCreditPrefix].
      */
     private fun isCreditOrNoteLine(line: String): Boolean =
         line.endsWith(':') ||
             isPlaceholderName(line) ||
             DROP_LINE_PATTERN.containsMatchIn(line) ||
+            RIG_CREDIT.containsMatchIn(line) ||
             INSTRUMENT_CREDIT_PATTERN.containsMatchIn(line) ||
             SCHEDULE_NOTE_PATTERN.containsMatchIn(line) ||
             SOLD_OUT_NOTE.containsMatchIn(line) ||
@@ -528,6 +532,18 @@ class GretchenOverviewPageScraper {
 
         /** A leading `+` and its space; a `+` fused to a word (`+44`) is part of the name. */
         private val LEADING_PLUS = Regex("""^\s*\+\s+""")
+
+        /** A leading `w/` and its space: `w/ Scion` on its own line is an act billed with the night. */
+        private val LEADING_WITH = Regex("""^\s*w/\s*""", RegexOption.IGNORE_CASE)
+
+        /** A `w/ Lion's Den Sound System` line: the rig the night plays on, not an act (#6849). */
+        private val RIG_CREDIT = Regex("""^\s*w/.*\bsound\s?system\b""", RegexOption.IGNORE_CASE)
+
+        /**
+         * The set an act plays, after its name: `Goth-Trad Old Skool ft. SGT Pokes` (#6849). Gretchen-local, so a band named
+         * `… Old School` at another venue keeps its name.
+         */
+        private val OLD_SCHOOL_SET = Regex("""\s+old\s+s(?:kool|chool)(?:\s+set)?$""", RegexOption.IGNORE_CASE)
 
         /** A trailing `+<tag>` stylisation on a lineup line (e.g. `OKVSHO +experience`). */
         private val TRAILING_PLUS_TAG = Regex("""\s*\+\s*\S+\s*$""")
