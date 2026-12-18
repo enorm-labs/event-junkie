@@ -17,7 +17,7 @@ import {
 } from 'reka-ui'
 import { Heart, Menu, X } from '@lucide/vue'
 import { Button } from '@/components/ui/button'
-import BaseBadge from '@/components/BaseBadge.vue'
+import BetaMark from '@/components/BetaMark.vue'
 import DisplaySettingsGroups from '@/components/DisplaySettingsGroups.vue'
 import GitHubMark from '@/components/GitHubMark.vue'
 import { useLocalePath } from '@/composables/useLocalePath'
@@ -64,15 +64,15 @@ watch(
             <DialogTitle class="text-meta text-muted-foreground">
               {{ t('common.nav.menu') }}
             </DialogTitle>
-            <!-- The header drops its beta badge below 390px (#2666); this is the same link there. -->
+            <!-- The header drops its beta badge below 360px (#2666); this is the same link there. -->
             <RouterLink
               :aria-label="t('common.nav.betaLabel')"
               :title="t('common.nav.betaLabel')"
               :to="localePath('/about#beta')"
-              class="rounded-full transition-opacity hover:opacity-80 min-[390px]:hidden"
+              class="rounded-sm transition-opacity hover:opacity-80 min-[360px]:hidden"
               @click="open = false"
             >
-              <BaseBadge variant="outline">{{ t('common.nav.beta') }}</BaseBadge>
+              <BetaMark>{{ t('common.nav.beta') }}</BetaMark>
             </RouterLink>
           </div>
           <DialogClose as-child>
