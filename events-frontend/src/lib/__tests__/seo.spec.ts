@@ -20,6 +20,7 @@ import {
 } from '@/lib/seo'
 import { DEFAULT_LOCALE, LOCALES } from '@/i18n/locales'
 import router from '@/router'
+import { devRoutes } from '@/views/styleguide/devRoutes'
 
 /**
  * The sitemap is generated at build time from `INDEXABLE_PATHS`, but `INDEXABLE_PATHS` can go
@@ -45,7 +46,9 @@ describe('the indexable path list', () => {
       .map((route) => route.path)
       .filter((path) => path.startsWith(localeSegment))
       .map((path) => path.slice(localeSegment.length))
-      .filter((path) => !path.includes(':')),
+      .filter((path) => !path.includes(':'))
+      // A dev-only route is never deployed, so it is never indexed.
+      .filter((path) => !devRoutes.some((route) => path === `/${route.path}`)),
   )
 
   it('accounts for every static route the router publishes', () => {

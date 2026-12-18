@@ -12,6 +12,7 @@ npm run type-check && npm run lint && npm run check:format && npm run check:knip
 npm run format                                    # oxfmt; reformatting is intentional, never revert it
 npm run generate:api                              # schema.d.ts from a running BFF; § API Communication has the route without one
 npm run test:a11y                                 # the axe/WCAG sweep alone (a filter over test:e2e)
+# then /en/styleguide under npm run dev: the design rules drawn with the real tokens and components; never deployed
 ```
 
 **Four rules that catch most changes:**

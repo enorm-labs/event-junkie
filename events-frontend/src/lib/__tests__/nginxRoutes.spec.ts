@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest'
 
 import { LOCALES } from '@/i18n/locales'
 import router from '@/router'
+import { devRoutes } from '@/views/styleguide/devRoutes'
 
 /**
  * nginx answers a path no location names with 404, and the app still renders it, so a route the
@@ -19,9 +20,12 @@ const appLocations = [...conf.matchAll(/location ~ "?(\^\/\(en\|de\)[^\s"]*)"? \
 const localeSegment = `/:locale(${LOCALES.join('|')})`
 /** A value of the right shape for a parameter that is not a slug. */
 const SAMPLE_PARAMS: Record<string, string> = { isoWeek: '2026-41' }
+// A dev-only route never reaches nginx: the production build drops it.
+const devPaths = new Set(devRoutes.map((route) => route.path))
 const routerPaths = router
   .getRoutes()
   .filter((route) => route.path.startsWith(localeSegment))
+  .filter((route) => !devPaths.has(route.path.slice(localeSegment.length + 1)))
   .flatMap((route) =>
     LOCALES.map((locale) =>
       `/${locale}${route.path.slice(localeSegment.length)}`.replace(
