@@ -155,7 +155,21 @@ DETAIL_CALL='^/api/(events|venues|artists|promoters)/[^/]+$'
 # The crawlers that run the SPA on the pages they fetch, as `renderers` measures them, each with the
 # seconds after the page load in which its SPA calls the BFF.
 RENDERERS=(AhrefsBot:0:1 ElevenlabsCrawler:0:3 Reflectionbot:1:6 Baiduspider:3:23 Googlebot:2:12 ExaSearchBot:1:5 ShapBot:1:5)
-RENDERER=$(printf '%s\n' "${RENDERERS[@]}" | cut -d: -f1 | paste -sd '|' -)
+# Crawlers that run the SPA under a browser agent no visitor sends, each matched by its whole agent and
+# written `low:high:agent`. A version bump of the agent stops the match, so `night_sessions` stays the alarm.
+CLOAKED_RENDERERS=('0:2:Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36')
+# One agent a line; an empty list gives no line, and its pattern `^$` matches no log line.
+CLOAKED_LINES=$(printf '%s\n' "${CLOAKED_RENDERERS[@]}" | sed -n 's/^[0-9]*:[0-9]*://p')
+CLOAKED=$(printf '%s' "$CLOAKED_LINES" | jq -R . | jq -s -c .)
+# The quotes around a cloaked agent are nginx's, so a longer agent that starts the same does not match.
+# shellcheck disable=SC2016 # the $ is a regex character, escaped for the SQL pattern
+CLOAKED_AGENT=$(printf '%s' "$CLOAKED_LINES" | sed 's/[][\.*^$()+?{}|]/\\&/g; s/.*/"&"/' | paste -sd '|' -)
+CLOAKED_AGENT=${CLOAKED_AGENT:-^\$}
+RENDERER="$(printf '%s\n' "${RENDERERS[@]}" | cut -d: -f1 | paste -sd '|' -)|$CLOAKED_AGENT"
+WINDOWS=$({
+    printf '%s\n' "${RENDERERS[@]}" | jq -R 'split(":") | {(.[0]): (.[1:] | map(tonumber))}'
+    printf '%s\n' "${CLOAKED_RENDERERS[@]}" | grep -E '^[0-9]+:[0-9]+:.' | jq -R 'capture("^(?<l>[0-9]+):(?<h>[0-9]+):(?<a>.*)$") | {("\"" + .a + "\""): [(.l | tonumber), (.h | tonumber)]}' || true
+} | jq -s -c add)
 
 case "$VERB" in
     sql)
@@ -197,7 +211,7 @@ case "$VERB" in
         BURST=600
         CRAWLER='(?i)bot|spider|crawl|slurp'
         FRONTEND=$(search "SELECT date_trunc('hour', to_timestamp_micros(_timestamp)) AS h, COUNT(*) AS total,
-            sum(CASE WHEN NOT regexp_like(body, '$NOT_A_PERSON') AND regexp_like(body, '$PAGE_LOAD') THEN 1 ELSE 0 END) AS pages,
+            sum(CASE WHEN NOT regexp_like(body, '$NOT_A_PERSON') AND NOT regexp_like(body, '$CLOAKED_AGENT') AND regexp_like(body, '$PAGE_LOAD') THEN 1 ELSE 0 END) AS pages,
             sum(CASE WHEN regexp_like(body, '$OURS') THEN 1 ELSE 0 END) AS ours,
             sum(CASE WHEN regexp_like(body, '$CRAWLER') AND NOT str_match(body, 'Better Stack') THEN 1 ELSE 0 END) AS crawlers,
             sum(CASE WHEN NOT regexp_like(body, '$CRAWLER') AND NOT regexp_like(body, '$OURS') THEN 1 ELSE 0 END) AS rest,
@@ -238,7 +252,7 @@ case "$VERB" in
             --arg from "$(iso "$START_S")" \
             --argjson fe "$FRONTEND" --argjson bff "$BFF" \
             --slurpfile renders "$WORK/renders.json" --slurpfile meta "$WORK/meta.json" \
-            --argjson windows "$(printf '%s\n' "${RENDERERS[@]}" | jq -R 'split(":") | {(.[0]): (.[1:] | map(tonumber))}' | jq -s -c add)" '
+            --argjson windows "$WINDOWS" '
             def total(f): map(f) | add // 0;
             def epoch: fromdateiso8601;
             def hour: . - . % 3600 | todate | .[0:19];
@@ -326,20 +340,22 @@ case "$VERB" in
         # it. One page per agent and slug is enough; a person on the same slug in that window is rare.
         # Baiduspider renders a fifth of its pages more than 12 seconds late, so the look is 60 seconds.
         search "SELECT _timestamp, body FROM default WHERE k8s_app_component = 'frontend'
-            AND regexp_like(body, '$DETAIL_PAGE') AND regexp_like(body, '$NOT_A_PERSON') LIMIT 1000000" >"$WORK/pages.json"
+            AND regexp_like(body, '$DETAIL_PAGE') AND (regexp_like(body, '$NOT_A_PERSON') OR regexp_like(body, '$RENDERER'))
+            LIMIT 1000000" >"$WORK/pages.json"
         search "SELECT _timestamp, path FROM default WHERE k8s_app_component = 'bff'
             AND logger = 'de.norm.events.RequestLoggingFilter' AND regexp_like(path, '$DETAIL_CALL') LIMIT 1000000" >"$WORK/calls.json"
         # `delay` is the spread of seconds from page load to the SPA's call, 5th to 90th percentile: the
         # window to give a crawler added to RENDERERS.
         jq -n --arg environment "$ENVIRONMENT" --argjson hours "$HOURS" \
-            --slurpfile pages "$WORK/pages.json" --slurpfile calls "$WORK/calls.json" --arg listed "$RENDERER" '
+            --slurpfile pages "$WORK/pages.json" --slurpfile calls "$WORK/calls.json" --arg listed "$RENDERER" \
+            --argjson cloaked "$CLOAKED" '
             def epoch: fromdateiso8601;
             ($calls[0] | group_by(.path) | map({key: .[0].path, value: map(._timestamp | epoch)}) | from_entries) as $at
             | [$pages[0][]
                 | (.body | capture("\"GET /(de|en)/(?<kind>[a-z]+)/(?<slug>[^ /?]+)")) as $p
                 | (.body | capture("\"(?<ua>[^\"]*)\"$").ua) as $ua
                 | (._timestamp | epoch) as $t
-                | {agent: ($ua | (capture("(?i)(?<a>[A-Za-z.-]*(bot|spider|crawl|slurp)[A-Za-z.-]*)").a // capture("(?<a>Nexus 5X|moto g power|facebookexternalhit)").a // $ua[0:60])),
+                | {agent: (if any($cloaked[]; . == $ua) then $ua else $ua | (capture("(?i)(?<a>[A-Za-z.-]*(bot|spider|crawl|slurp)[A-Za-z.-]*)").a // capture("(?<a>Nexus 5X|moto g power|facebookexternalhit)").a // $ua[0:60]) end),
                    calls: [($at["/api/\($p.kind)/\($p.slug)"] // [])[] | select(. >= $t - 1 and . <= $t + 60) - $t] | sort}
                 | .rendered = (.calls | length >= 2) | .delay = .calls[-1]]
             | group_by(.agent)
@@ -347,7 +363,7 @@ case "$VERB" in
                 | {agent: .[0].agent, detail_pages: length, rendered: ($d | length),
                    delay: (if $d == [] then null else [$d[($d | length) * 5 / 100 | floor], $d[($d | length) * 90 / 100 | floor]] end)}
                 | .share = ((.rendered * 100 / .detail_pages) | floor)
-                | .subtracted = (.agent | test($listed)))
+                | .subtracted = (.agent as $a | ($a | test($listed)) or any($cloaked[]; . == $a)))
             | sort_by(-.rendered)
             | {environment: $environment, hours: $hours, agents: .}'
         ;;
