@@ -76,6 +76,9 @@ export const CARD_LEAD_POSTER_ASPECT = 'aspect-lead'
  */
 export const CARD_LIST_CLASS = 'divide-y divide-border border-y border-border'
 
+/** The same list under a results bar: the filter bar's rule already sits above that bar, so no second line opens the list. */
+export const CARD_LIST_UNDER_BAR_CLASS = 'divide-y divide-border border-b border-border'
+
 /** A panel over a map, such as a venue's events or a group marker's venues: the map stays in view. */
 export const MAP_PANEL_CLASS =
   'absolute inset-x-2 bottom-8 z-20 max-h-56 space-y-2 overflow-y-auto rounded-lg border border-border bg-background/95 p-3 sm:inset-x-auto sm:bottom-3 sm:left-3 sm:max-h-80 sm:w-96'
