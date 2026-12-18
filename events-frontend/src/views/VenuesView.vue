@@ -45,6 +45,7 @@ import { useI18n } from 'vue-i18n'
 import {
   CARD_GRID_CLASS,
   CARD_LIST_CLASS,
+  CARD_LIST_UNDER_BAR_CLASS,
   RESULTS_BAR_CLASS,
   SECTION_TITLE_CLASS,
   TEXT_LINK_CLASS,
@@ -496,7 +497,7 @@ const localePath = useLocalePath()
         />
       </div>
       <!-- Second level of the outline: nothing sits between the page `h1` and this grid. -->
-      <div v-if="compact" :class="CARD_LIST_CLASS">
+      <div v-if="compact" :class="CARD_LIST_UNDER_BAR_CLASS">
         <VenueRow v-for="venue in page.content" :key="venue.slug" :venue="venue" as="h2" />
       </div>
       <div v-else :class="CARD_GRID_CLASS">

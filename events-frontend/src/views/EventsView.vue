@@ -11,7 +11,12 @@ import SaveSearch from '@/components/SaveSearch.vue'
 import EventCard from '@/components/EventCard.vue'
 import EventRow from '@/components/EventRow.vue'
 import { useCompactView } from '@/composables/useCompactView'
-import { CARD_GRID_CLASS, CARD_LIST_CLASS, RESULTS_BAR_CLASS, TEXT_LINK_CLASS } from '@/lib/utils'
+import {
+  CARD_GRID_CLASS,
+  CARD_LIST_UNDER_BAR_CLASS,
+  RESULTS_BAR_CLASS,
+  TEXT_LINK_CLASS,
+} from '@/lib/utils'
 import { todayIso } from '@/lib/format'
 import { splitDayList } from '@/lib/longRuns'
 import EventFilterBar from '@/components/EventFilterBar.vue'
@@ -290,7 +295,7 @@ const mapLink = computed(() => ({
           {{ t('common.pagination.fromStart') }}
         </RouterLink>
       </p>
-      <div v-if="compact" :class="CARD_LIST_CLASS">
+      <div v-if="compact" :class="CARD_LIST_UNDER_BAR_CLASS">
         <EventRow
           v-for="event in listed.cards"
           :key="event.slug"

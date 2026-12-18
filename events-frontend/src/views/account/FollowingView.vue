@@ -78,6 +78,7 @@ import { tomorrowIso } from '@/lib/format'
 import {
   CARD_GRID_CLASS,
   CARD_LIST_CLASS,
+  CARD_LIST_UNDER_BAR_CLASS,
   cn,
   RESULTS_BAR_CLASS,
   UNDERLINED_LINK_CLASS,
@@ -537,7 +538,7 @@ onBeforeUnmount(() => {
           <p v-else-if="!events.length" class="text-body text-muted-foreground">
             {{ t('account.follow.page.none') }}
           </p>
-          <div v-else-if="compact" :class="CARD_LIST_CLASS">
+          <div v-else-if="compact" :class="barShown ? CARD_LIST_UNDER_BAR_CLASS : CARD_LIST_CLASS">
             <EventRow v-for="event in events" :key="event.slug" :event="event" />
           </div>
           <div v-else :class="CARD_GRID_CLASS">
