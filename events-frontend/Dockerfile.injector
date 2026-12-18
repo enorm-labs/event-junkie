@@ -12,12 +12,12 @@
 #
 # Pinned by tag and digest; `26-alpine` because Node 26 is the engine `package.json` declares.
 # Verify the package, never the digest (#770): this pin has to satisfy `libssl3 >= 3.5.10-r0` and
-# `busybox >= 1.37.0-r32`, checked with `docker run --rm --entrypoint sh <ref> -c 'apk list
+# `busybox >= 1.38.0-r12`, checked with `docker run --rm --entrypoint sh <ref> -c 'apk list
 # --installed | grep -E "^(libssl3|busybox)-[0-9]"'` on `--platform linux/amd64`, the architecture
-# the gate scans. This digest is Alpine 3.25 and carries both floors itself (`openssl 3.5.10-r0`,
-# `busybox 1.38.0-r9`), so no `apk upgrade` layer stands between the base and what ships. A digest
-# bump re-runs that check: a pin below either floor needs the upgrade layer back, because the
-# findings the floors answer are HIGH and fail `release.yml` at *Scan the images*.
+# the gate scans. This digest is Alpine 3.25 and carries the openssl floor itself (`3.5.10-r0`), but
+# not the busybox one (`1.38.0-r9`): the upgrade layer below closes that gap. A digest bump re-runs
+# that check: a pin below either floor needs an upgrade layer, because the findings the floors
+# answer are HIGH and fail `release.yml` at *Scan the images*.
 FROM node:26-alpine@sha256:86e5f875d14818ce8131f24a3e8936c20694140045b8f03b645e60534852424e
 
 ARG VERSION=unspecified
@@ -29,6 +29,17 @@ LABEL org.opencontainers.image.source="https://github.com/enorm-labs/event-junki
       org.opencontainers.image.licenses="BUSL-1.1" \
       org.opencontainers.image.version="${VERSION}" \
       org.opencontainers.image.revision="${REVISION}"
+
+# CVE-2026-124747 (HIGH), a heap buffer overflow in BusyBox wget's FTP resume. Alpine 3.25 fixes it
+# in `busybox 1.38.0-r12`. The base ships 1.38.0-r9, and on 2026-12-18 the newest `26-alpine`
+# digest (Alpine 3.25.1) still did, so no digest bump was available. `busybox-binsh` and
+# `ssl_client` come from the same aport and carry the same finding, so all three are named.
+# On that date only the x86_64 index had the fix (1.38.0-r13); aarch64 was at r9 and upgrades
+# when its index moves. The gate scans amd64. Above the `ENV`, so hadolint's DL3059 does not
+# merge it into the npm removal below, and it deletes as one block.
+# Delete this layer once the pinned digest ships >= 1.38.0-r12: `docker run --rm --platform
+# linux/amd64 --entrypoint sh <ref> -c 'apk list --installed | grep -E "^busybox-[0-9]"'`.
+RUN apk upgrade --no-cache busybox busybox-binsh ssl_client
 
 ENV NODE_ENV=production
 
