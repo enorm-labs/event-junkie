@@ -199,20 +199,20 @@ scripts/o2-query.sh production traffic --hours 336 | jq '.totals'
 scripts/o2-query.sh production traffic --hours 336 | jq -r '.days[] | [.day, .frontend.page_loads, .bff.sessions] | @tsv'
 ```
 
-| Column                          | What it counts                                                                                                       |
-| ------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `frontend.page_loads`           | nginx answers 200 to a GET for an HTML route from a browser user agent. Scanners and Lighthouse desktop stay in      |
-| `frontend.in_burst`             | Lines in an hour with over `burst_threshold` (600) lines not from a crawler or own monitoring. DAST runs cause these |
-| `frontend.own_monitoring`       | Better Stack, Lighthouse, headless Chrome, the injector and the `node` health check                                  |
-| `frontend.crawlers`             | Search and AI crawlers that name themselves                                                                          |
-| `frontend.rendered_by_crawlers` | Pages that a crawler in `RENDERERS` fetched. It runs the SPA on them, so they also call the BFF                      |
-| `bff.meta`                      | `/api/meta` calls. The SPA calls it once when it starts                                                              |
-| `bff.named_crawler_meta`        | `/api/meta` calls whose `clientkind` is not `browser`. They are not in `bff.sessions`                                |
-| `bff.sessions`                  | `bff.meta` less the calls in a renderer's window, scaled up for the seconds the windows cover                        |
-| `bff.night_sessions`            | `bff.sessions` from 00:00 to 04:00 UTC. A steady count here is a renderer not yet in the list                        |
-| `bff.lists`                     | List and search calls. Only the SPA makes them                                                                       |
-| `bff.details_by_people`         | Detail calls less one per detail page that a renderer fetched and one per detail page a non-person agent fetched     |
-| `bff.images`                    | Image calls. Rendered pages from crawlers are still in this count                                                    |
+| Column                          | What it counts                                                                                                                                          |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `frontend.page_loads`           | nginx answers 200 to a GET for an HTML route from a browser user agent, less the agents in `CLOAKED_RENDERERS`. Scanners and Lighthouse desktop stay in |
+| `frontend.in_burst`             | Lines in an hour with over `burst_threshold` (600) lines not from a crawler or own monitoring. DAST runs cause these                                    |
+| `frontend.own_monitoring`       | Better Stack, Lighthouse, headless Chrome, the injector and the `node` health check                                                                     |
+| `frontend.crawlers`             | Search and AI crawlers that name themselves                                                                                                             |
+| `frontend.rendered_by_crawlers` | Pages that a crawler in `RENDERERS` fetched. It runs the SPA on them, so they also call the BFF                                                         |
+| `bff.meta`                      | `/api/meta` calls. The SPA calls it once when it starts                                                                                                 |
+| `bff.named_crawler_meta`        | `/api/meta` calls whose `clientkind` is not `browser`. They are not in `bff.sessions`                                                                   |
+| `bff.sessions`                  | `bff.meta` less the calls in a renderer's window, scaled up for the seconds the windows cover                                                           |
+| `bff.night_sessions`            | `bff.sessions` from 00:00 to 04:00 UTC. A steady count here is a renderer not yet in the list                                                           |
+| `bff.lists`                     | List and search calls. Only the SPA makes them                                                                                                          |
+| `bff.details_by_people`         | Detail calls less one per detail page that a renderer fetched and one per detail page a non-person agent fetched                                        |
+| `bff.images`                    | Image calls. Rendered pages from crawlers are still in this count                                                                                       |
 
 **nginx sees only the first page of a visit.** The SPA changes pages in the browser, so later pages reach only the BFF. That is why `bff.sessions` and
 `bff.lists` are the better signal of use.
@@ -226,15 +226,20 @@ person's call inside a window is lost too, so each hour's remainder is divided b
 same slug within 60 seconds comes from the SPA. `renderers` counts these per agent and gives the 5th to 90th percentile `delay`. An agent with a high
 `share` and `subtracted: false` goes into `RENDERERS`, with `delay` as its window. Use `--hours 24`: a short window misses slow crawlers.
 
-| Renderer          | Pages a day | Share rendered | Window (s) |
-| ----------------- | ----------- | -------------- | ---------- |
-| AhrefsBot         | 5,700       | 99%            | 0–1        |
-| ShapBot           | 3,800       | 97%            | 1–5        |
-| ElevenlabsCrawler | 3,000       | 60%            | 0–3        |
-| Reflectionbot     | 1,000       | 93%            | 1–6        |
-| Baiduspider       | 700         | 87%            | 3–23       |
-| Googlebot         | 230         | 67%            | 2–12       |
-| ExaSearchBot      | 200         | 89%            | 1–5        |
+**A crawler that sends a browser agent goes into `CLOAKED_RENDERERS`, by its whole agent.** It works only for an agent that no visitor sends. The
+match is exact, so a new version string in the agent stops it, and `night_sessions` rises again. `renderers` lists each cloaked agent in full, so its
+window is measured like the others. The `/traffic` skill, Step 2, shows how to find such an agent.
+
+| Renderer                   | Pages a day | Share rendered | Window (s) |
+| -------------------------- | ----------- | -------------- | ---------- |
+| AhrefsBot                  | 5,700       | 99%            | 0–1        |
+| ShapBot                    | 3,800       | 97%            | 1–5        |
+| ElevenlabsCrawler          | 3,000       | 60%            | 0–3        |
+| Reflectionbot              | 1,000       | 93%            | 1–6        |
+| Baiduspider                | 700         | 87%            | 3–23       |
+| Googlebot                  | 230         | 67%            | 2–12       |
+| ExaSearchBot               | 200         | 89%            | 1–5        |
+| Linux Chrome 159 (cloaked) | 2,500       | 98%            | 0–2        |
 
 **A crawler that fetches every few seconds covers most of the hour.** AhrefsBot loads a page every 15 seconds, so its window alone covers 13% of the
 time. The scaling keeps the estimate unbiased, but its noise grows with the share covered. Read `frontend.page_loads` beside it.

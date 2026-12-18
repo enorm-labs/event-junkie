@@ -7,7 +7,7 @@ argument-hint: "[production|staging] [--hours N]"
 # Traffic
 
 How many people used the public site over the days OpenObserve keeps, whether a crawler is posing as them, how the accounts grow, and what visitors open and click. **Read-only**: the logs are the input,
-a short answer in the terminal is the deliverable, and the only change it may propose is a new entry in `RENDERERS` in `scripts/o2-query.sh`.
+a short answer in the terminal is the deliverable, and the only change it may propose is a new entry in `RENDERERS` or `CLOAKED_RENDERERS` in `scripts/o2-query.sh`.
 [`/daily-check`](../daily-check/SKILL.md) runs Steps 1 to 4 in its Step 4. It also runs alone.
 
 ## Important
@@ -43,10 +43,10 @@ jq -r '.days[] | [.day, .frontend.page_loads, .bff.sessions, .bff.night_sessions
 It takes about 90 seconds. [OPENOBSERVE.md § Traffic](../../../docs/ops/OPENOBSERVE.md#traffic-requests-not-visitors) says what each column counts. The
 two to report:
 
-| Column                | What it estimates                                                                                        |
-| --------------------- | -------------------------------------------------------------------------------------------------------- |
-| `frontend.page_loads` | First pages of a visit, from browser user agents. A crawler that sends a browser agent stays in          |
-| `bff.sessions`        | Starts of the SPA, less the crawlers in `RENDERERS`. Later pages of a visit never reach nginx, only this |
+| Column                | What it estimates                                                                                                                    |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `frontend.page_loads` | First pages of a visit, from browser user agents. A crawler that sends a browser agent stays in, unless `CLOAKED_RENDERERS` names it |
+| `bff.sessions`        | Starts of the SPA, less the crawlers in `RENDERERS` and `CLOAKED_RENDERERS`. Later pages of a visit never reach nginx, only this     |
 
 The two should move together. Neither is a floor or a ceiling for the other.
 
@@ -73,7 +73,15 @@ A night count that stays high while `named_crawler_meta` is low is a crawler wit
 scripts/o2-query.sh <env> sql "SELECT clientkind, COUNT(*) AS n FROM default WHERE k8s_app_component = 'bff' AND path = '/api/meta' GROUP BY clientkind ORDER BY n DESC" --hours 24
 ```
 
-A row whose `agent` is a browser user agent is a crawler that hides its name. It cannot go into `RENDERERS`, because the list matches by name. Report it.
+A crawler that hides its name still sends one exact browser agent. Group a night hour's page loads by agent. Take the hour with the most `/api/meta` calls, and put its date and hour in the `^\[` pattern:
+
+```sh
+scripts/o2-query.sh <env> sql "SELECT regexp_replace(body, '^.*\" [0-9]+ [0-9]+ \"[^\"]*\" ', '') AS ua, COUNT(*) AS n FROM default WHERE k8s_app_component = 'frontend' AND regexp_like(body, '^\[18/Dec/2026:01:') AND regexp_like(body, '\"GET /(|de|en|de/[^ .]*|en/[^ .]*)(\?[^ ]*)? HTTP/[0-9.]+\" 200 ') GROUP BY ua ORDER BY n DESC LIMIT 12" --hours 30
+```
+
+A browser agent with hundreds of page loads in one hour is the crawler. Count the same agent per hour over the days before it appeared. If that count
+is close to zero, no visitor sends it: propose it for `CLOAKED_RENDERERS`, written `low:high:<the whole agent>`. `renderers` then lists the agent in
+full, and its `delay` is the window. If visitors also send the agent, report it and propose nothing, because a window would remove their sessions too.
 
 ## Step 3 — Accounts
 
