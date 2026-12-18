@@ -336,10 +336,11 @@ const options = computed<CalendarOptions>(() => ({
 
 /*
  * The theme keeps the title on one line in a section that never shrinks, so a week across two months was
- * wider than a phone: the page zoomed out, and Back landed at the wrong scroll.
+ * wider than a phone: the page zoomed out, and Back landed at the wrong scroll. The skeleton's
+ * `flex-shrink: 0` is `!important` since 7.2.0, so only `!important` overrides it.
  */
 .event-calendar :deep(:has(> .ej-title)) {
-  flex-shrink: 1;
+  flex-shrink: 1 !important;
 }
 
 /*

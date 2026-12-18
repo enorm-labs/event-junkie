@@ -36,8 +36,8 @@
     "@fontsource-variable/geist": "5.3.1",
     "@fontsource-variable/geist-mono": "5.3.1",
     "@fontsource-variable/rubik": "5.3.1",
-    "@fullcalendar/vue3": "7.1.5",
-    "@lucide/vue": "1.93.0",
+    "@fullcalendar/vue3": "7.2.0",
+    "@lucide/vue": "1.94.0",
     "@phosphor-icons/vue": "2.2.1",
     "@protomaps/basemaps": "5.7.2",
     "class-variance-authority": "0.7.1",
@@ -50,21 +50,21 @@
     "tailwind-merge": "3.7.3",
     "tailwindcss": "4.3.5",
     "temporal-polyfill": "1.0.9",
-    "vue": "3.5.47",
+    "vue": "3.5.48",
     "vue-i18n": "11.5.2",
-    "vue-router": "5.7.2"
+    "vue-router": "5.7.5"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
     "@intlify/unplugin-vue-i18n": "11.2.9",
-    "@playwright/test": "1.66.0",
+    "@playwright/test": "1.66.1",
     "@shadcn/lint": "0.2.5",
     "@tailwindcss/vite": "4.3.5",
     "@tsconfig/node26": "26.0.2",
     "@types/estree": "1.0.11",
     "@types/jsdom": "30.0.0",
     "@types/node": "26.6.12",
-    "@vitejs/plugin-vue": "6.1.1",
+    "@vitejs/plugin-vue": "6.1.2",
     "@vitest/coverage-v8": "5.1.2",
     "@vitest/eslint-plugin": "1.6.28",
     "@vue/eslint-config-typescript": "14.9.0",
@@ -88,7 +88,7 @@
     "vite": "8.4.4",
     "vite-plugin-vue-devtools": "8.2.1",
     "vitest": "5.1.2",
-    "vue-tsc": "3.4.2"
+    "vue-tsc": "3.4.3"
   },
   "//overrides": "GHSA-3g3m-2fjr-6pw4 (glob, AbortSignal cancellation bypass, fixed in 14.0.2), GHSA-g3hv-75wg-m249 (minimatch, denial of service via globparts amplification, fixed in 11.0.1) and GHSA-25mm-r35j-6hgm / CVE-2026-140252 (tar, UnpackSync never completes after a failing entry, fixed in 8.0.0). The fix is a major in each case, and the build tooling that pulls them in (eslint's config-array, js-beautify under @vue/test-utils, the npm libraries under license-checker) declares the older one, so no bump reaches it: node-gyp 13.1.0 still asks for tar ^7.5.7 and pacote 22.0.1 for ^7.4.3. All three are build-time only: `node_modules` never enters the frontend image, which copies `dist/` and `docker/nginx.conf` into nginx. Drop each entry once `npm ls glob minimatch tar` shows every parent on the fixed major.",
   "overrides": {
