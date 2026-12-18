@@ -23,7 +23,6 @@ import de.norm.events.scraper.resolveUrl
 import de.norm.events.scraper.splitDjList
 import de.norm.events.scraper.stripArtistPrefix
 import de.norm.events.scraper.stripArtistSuffix
-import de.norm.events.scraper.supamolly.SupamollyOverviewPageScraper.Companion.PROGRAMME_POSTER_TITLE
 import de.norm.events.scraper.textAt
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.jsoup.nodes.Document
@@ -43,9 +42,9 @@ import java.time.LocalTime
  * its act names joined with ", ", so that joined string is the title and the `.even` names the
  * artist list, first billed the headliner. A block with an empty `.tit` is an extra reference
  * link for the act above, not an act, and dropped.
- * - **Monthly programme posters are rows.** A flyer-only row stamped 23:59 and titled after the month
- * or after the programme ("September Programm 2026", "Oktober Supamolly", "Programm Nov 2026", [PROGRAMME_POSTER_TITLE])
- * announces the printed programme, not an event. The wording changes; the 23:59 stamp has not.
+ * - **Monthly programme posters are rows.** A flyer-only row announces the printed programme, not an event ([isProgrammePoster]).
+ * A known wording is one at any stamp ([POSTER_TITLE]: "Januar Programm 2027" at 23:30, #6839). A new wording that opens with
+ * the month or `Programm` is one only at 23:59 ([PROGRAMME_POSTER_TITLE]), the stamp every other poster carried.
  * - **Service notes sit in an act slot.** The weekly "Kuchen & Kaffee" social is billed like an act, its time only in
  * `td.date .uhr`. A programme note ([isProgrammeNote]) stays the title but is never an artist, so [inferUnmarkedTitleType]
  * types the night instead of defaulting to a concert. It is the social's name, any name with an inline `HH:MM Uhr`, which no
@@ -104,7 +103,7 @@ class SupamollyOverviewPageScraper {
             logger.warn { "Supamolly row '$stamp' bills no act, skipping" }
             return null
         }
-        if (stamp.endsWith(POSTER_STAMP_TIME) && PROGRAMME_POSTER_TITLE.containsMatchIn(rawTitle)) {
+        if (isProgrammePoster(stamp, rawTitle)) {
             logger.info { "Skipping Supamolly monthly programme poster row '$stamp' ($rawTitle)" }
             return null
         }
@@ -274,20 +273,6 @@ class SupamollyOverviewPageScraper {
         /** Digits of the stamp that carry the date; the remainder is the `HHmm` time. */
         private const val DATE_LENGTH = 8
 
-        /**
-         * A title that opens with a German month name or with `Programm`: "September Programm 2026",
-         * "Oktober Supamolly", "Programm Nov 2026". Only a poster together with [POSTER_STAMP_TIME], so a
-         * real night named after a month keeps its real time and stays an event.
-         */
-        private val PROGRAMME_POSTER_TITLE =
-            Regex(
-                """^(?:${GERMAN_MONTH_NAMES.joinToString("|") { it.replace("ä", "(?:ä|ae)") }}|programm|prog)\b""",
-                RegexOption.IGNORE_CASE
-            )
-
-        /** The `HHMM` tail of every poster row's stamp; no real event has started at 23:59. */
-        private const val POSTER_STAMP_TIME = "2359"
-
         /** A band's founding tagline after its name: `Skarface est.1991 La France` bills Skarface. */
         private val FOUNDING_TAGLINE = Regex("""\s+est\.?\s*(?:19|20)\d{2}\b.*$""", RegexOption.IGNORE_CASE)
 
@@ -357,3 +342,32 @@ private val AFTER_PARTY_LEAD_IN =
 /** An after-show's DJ list: `Aftershow Djs Antamauna (Soullab) und Bass-T`. */
 private val AFTER_PARTY_DJ_LABEL =
     Regex("""^after(?:[- ]?show)?(?:[- ]?party)?\s*:?\s+dj'?s\b\s*:?\s*""", RegexOption.IGNORE_CASE)
+
+/** True when the row announces the month's printed programme: a whole [POSTER_TITLE] at any stamp, or a [PROGRAMME_POSTER_TITLE] at 23:59. */
+private fun isProgrammePoster(
+    stamp: String,
+    title: String
+): Boolean = POSTER_TITLE.matches(title.trim()) || (stamp.endsWith(POSTER_STAMP_TIME) && PROGRAMME_POSTER_TITLE.containsMatchIn(title))
+
+/**
+ * A title that opens with a German month name or with `Programm`, whatever follows: the net for a wording [POSTER_TITLE]
+ * does not know yet. Only a poster together with [POSTER_STAMP_TIME], so a real night named after a month stays an event.
+ */
+private val PROGRAMME_POSTER_TITLE =
+    Regex(
+        """^(?:${GERMAN_MONTH_NAMES.joinToString("|") { it.replace("ä", "(?:ä|ae)") }}|programm|prog)\b""",
+        RegexOption.IGNORE_CASE
+    )
+
+/** A German month name or its abbreviation: `Januar`, `Nov`, `Sept.`, `Maerz`. */
+private const val MONTH_WORD = """(?:jan|feb|m(?:ä|ae)r|mrz|apr|mai|jun|jul|aug|sep|okt|nov|dez)\p{L}*\.?"""
+
+/**
+ * A whole title in one of the poster's wordings, the year optional: "Januar Programm 2027", "September Prog 2026",
+ * "Programm Nov 2026", "Oktober Supamolly". Anchored, so a night whose name merely opens with a month stays an event.
+ */
+private val POSTER_TITLE =
+    Regex("""^(?:$MONTH_WORD\s+(?:programm|prog\.?|supamolly)|(?:programm|prog\.?)\s+$MONTH_WORD)(?:\s+\d{4})?$""", RegexOption.IGNORE_CASE)
+
+/** The `HHMM` tail of every poster row's stamp but one (#6839); no real event has started at 23:59. */
+private const val POSTER_STAMP_TIME = "2359"
