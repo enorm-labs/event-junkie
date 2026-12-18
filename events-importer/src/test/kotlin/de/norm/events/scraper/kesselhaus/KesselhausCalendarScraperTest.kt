@@ -320,6 +320,67 @@ class KesselhausCalendarScraperTest {
             .shouldBeEmpty()
     }
 
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        value = [
+            "Boris Grebenshchikov und die Band Aquarium | Boris Grebenshchikov | Aquarium",
+            "Ina Müller & ihre Band Die Blauen Jungs | Ina Müller | Die Blauen Jungs",
+            "Jack Kays and his Band The Nightcrawlers | Jack Kays | The Nightcrawlers",
+            "Konstantin Alexandrowitsch Wecker-Grebenshchikov Junior und seine Band Das Sehr Lange Orchester der Kulturbrauerei | " +
+                "Konstantin Alexandrowitsch Wecker-Grebenshchikov Junior | Das Sehr Lange Orchester der Kulturbrauerei"
+        ]
+    )
+    fun `types a party-filed night a concert when its title names a singer and his band, and bills both (#6881)`(
+        title: String,
+        act: String,
+        band: String
+    ) {
+        // The card of event 17754 on the calendar of 2026-12-18: filed under Party, tagged party only.
+        val card = Card("-P8UuoPRNENqDXhL8CMn", title, "", category = "Party", topics = listOf("party"))
+
+        EventStatus.entries.forEach { status ->
+            val notes = listOfNotNull(status.name.lowercase().takeUnless { status == EventStatus.SCHEDULED })
+            val event = kesselhaus.scrape(Jsoup.parse(calendarPage(card.copy(notes = notes)), url), url).single()
+
+            event.eventType shouldBe EventType.CONCERT.name
+            event.artists.map { it.name to it.role } shouldBe listOf(act to ArtistRole.HEADLINER, band to ArtistRole.HEADLINER)
+        }
+    }
+
+    @Test
+    fun `keeps a concert-filed band night a concert though the venue tags it party`() {
+        val card = Card("e1", "Boris Grebenshchikov und die Band Aquarium", "", topics = listOf("party"))
+
+        val event = kesselhaus.scrape(Jsoup.parse(calendarPage(card), url), url).single()
+
+        event.eventType shouldBe EventType.CONCERT.name
+        event.artists.map { it.name } shouldBe listOf("Boris Grebenshchikov", "Aquarium")
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        value = [
+            "Party | Matze Rossi & Band | PARTY",
+            "Party | Ann & the Band Night | PARTY",
+            "Party | Die Band der Woche | PARTY",
+            "Theater | Der Hauptmann und seine Band Kapelle | SHOW"
+        ]
+    )
+    fun `keeps the venue's type when the title names no band after the singer`(
+        category: String,
+        title: String,
+        type: String
+    ) {
+        val card = Card("e1", title, "", category = category, topics = listOf("party"))
+
+        kesselhaus
+            .scrape(Jsoup.parse(calendarPage(card), url), url)
+            .single()
+            .eventType shouldBe type
+    }
+
     @Test
     fun `steps to the window after the last month shown and stops after an empty one`() {
         kesselhaus.nextPage(calendar, url) shouldBe "https://www.kesselhaus.net/de/calendar?part=2027-03"

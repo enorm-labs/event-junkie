@@ -226,7 +226,9 @@ class KesselhausCalendarScraper(
             isClosedToPublic(pretitle)
 
     /**
-     * A night filed as a concert but tagged as a party and not as a concert is a DJ night. A night filed under `Weitere`
+     * A night filed as a concert but tagged as a party and not as a concert is a DJ night. A title that names a singer and
+     * his band is a concert wherever it is filed: the calendar files `Boris Grebenshchikov und die Band Aquarium` under
+     * `Party` and tags it `party` (event 17754, #6881). A night filed under `Weitere`
      * and tagged `spoken-word` is a talk, which EVENT_SCOPE.md §2 types a reading: Christoph Strasser's `Multimedia Vortrag`
      * (event 15052). A musical filed there is a show (event 15290).
      */
@@ -237,6 +239,7 @@ class KesselhausCalendarScraper(
     ): String {
         val type = mapEventType(category, CATEGORY_SYNONYMS) ?: EventType.OTHER.name
         return when {
+            type in BAND_NIGHT_TYPES && NAMED_BAND_TITLE.containsMatchIn(title.trim()) -> EventType.CONCERT.name
             type == EventType.CONCERT.name && PARTY_TOPIC in topics && CONCERT_TOPIC !in topics -> EventType.PARTY.name
             type == EventType.OTHER.name && MUSICAL.containsMatchIn(title) -> EventType.SHOW.name
             type == EventType.OTHER.name && SPOKEN_WORD_TOPIC in topics -> EventType.READING.name
@@ -458,10 +461,30 @@ private fun titleBill(
     when {
         TRIBUTE_TO_TITLE.containsMatchIn(title) -> emptyList()
         eventType == EventType.PARTY.name -> friendsHost(title)
+        eventType == EventType.CONCERT.name && NAMED_BAND_TITLE.containsMatchIn(title.trim()) -> namedBand(title)
         else -> buildArtistsForEventType(stripFriendsTail(title), subtitle, eventType)
     }
 
 private val TRIBUTE_TO_TITLE = Regex("""^\s*tribute\s+to\s+\S""", RegexOption.IGNORE_CASE)
+
+/** The two acts of a `<act> und die Band <band>` title, the singer and his band, both headliners (#6881). */
+private fun namedBand(title: String): List<ScrapedArtist> =
+    NAMED_BAND_TITLE
+        .find(title.trim())
+        ?.destructured
+        ?.let { (act, band) -> listOf(act, band) }
+        .orEmpty()
+        .map { ScrapedArtist(name = it.trim(), role = ArtistRole.HEADLINER) }
+
+/**
+ * `<act> und die Band <band>`, `<act> and his band <band>`: a band named after the word `band`. A bare `& Band` names no band,
+ * and `the Band` can be a band's name, so neither matches.
+ */
+private val NAMED_BAND_TITLE =
+    Regex("""^(\S.*?)\s+(?:und\s+(?:die|seine|ihre)|&\s+(?:die|seine|ihre|his|her)|and\s+(?:his|her))\s+band\s+(\S.*)$""", RegexOption.IGNORE_CASE)
+
+/** The types a [NAMED_BAND_TITLE] retypes to a concert; a show or a reading with a band stays what it is. */
+private val BAND_NIGHT_TYPES = setOf(EventType.CONCERT.name, EventType.PARTY.name)
 
 /**
  * The act a party's `<act> & Friends …` title names: `NEELIX & Friends Showcase Berlin` bills `NEELIX` (#6852). Any other
