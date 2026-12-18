@@ -202,6 +202,18 @@ test.describe('on a phone', () => {
     await expect(link).toBeVisible()
     await expect(link).toHaveAttribute('href', 'https://ko-fi.com/eventjunkie')
   })
+
+  // On a phone the footer sits below a long list, so the menu carries the install link too.
+  test('the menu sheet offers to install the app, and leads to the steps', async ({ page }) => {
+    await page.goto('/events')
+
+    const link = await sectionLink(page, 'Install as app')
+    await expect(link).toHaveAttribute('href', '/en/about#install')
+    await link.click()
+
+    await expect(page).toHaveURL(/\/about#install$/)
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+  })
 })
 
 test.describe('on desktop', () => {
