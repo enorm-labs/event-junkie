@@ -112,6 +112,22 @@ class EventRelatedTest : BaseControllerTest() {
         }
 
     @Test
+    fun `leaves out the night's own dates, which the page lists as more dates (#6939)`(): Unit =
+        runBlocking {
+            val orwo = insertVenue("ORWOhaus", "orwohaus")
+            val sameHeaven = insertVenue("SameHeaven", "sameheaven")
+            val jazz = insertGenreTag("Jazz", "jazz")
+            linkGenre(insertEvent(orwo, "Jamsession mit Trio A", "source", today.plusDays(1)), jazz)
+            linkGenre(insertEvent(orwo, "Jamsession mit Trio B", "own-date", today.plusDays(15)), jazz)
+            linkGenre(insertEvent(orwo, "JAMSESSION", "own-date-shouted", today.plusDays(29)), jazz)
+
+            linkGenre(insertEvent(sameHeaven, "Jazz am Sonntag", "other-night", today.plusDays(5)), jazz)
+            insertEvent(sameHeaven, "Jamsession", "same-title-elsewhere", today.plusDays(8))
+
+            relatedSlugs().isEqualTo(listOf("same-title-elsewhere", "other-night"))
+        }
+
+    @Test
     fun `ranks two otherwise equal matches by how near their date is`(): Unit =
         runBlocking {
             val lido = insertVenue("Lido", "lido")

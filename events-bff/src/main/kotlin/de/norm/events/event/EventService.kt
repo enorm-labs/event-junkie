@@ -215,7 +215,8 @@ class EventService(
 
     /**
      * Up to [RELATED_LIMIT] upcoming events like the one at [slug]: of the same kind, with the same
-     * artists, promoters, venue, genre tags or a similar title, best match first (#359). Through [summariesFor], so the licence gate and the image
+     * artists, promoters, venue, genre tags or a similar title, best match first (#359). Never the
+     * night's own dates, which the page lists under "More dates" (#6939). Through [summariesFor], so the licence gate and the image
      * rewrite apply as on every list.
      *
      * @throws EventNotFoundException if no event with the given slug exists.
@@ -223,8 +224,7 @@ class EventService(
     @Transactional(readOnly = true)
     suspend fun related(slug: String): List<EventSummaryResponse> {
         val event = eventRepository.findBySlug(slug) ?: throw EventNotFoundException(slug)
-        val eventId = event.requiredId()
-        return summariesFor(hydrateOrdered(eventSearchRepository.related(eventId, event.venueId, event.eventType, event.eventDate, RELATED_LIMIT)))
+        return summariesFor(hydrateOrdered(eventSearchRepository.related(event, RELATED_LIMIT)))
     }
 
     /**

@@ -226,28 +226,32 @@ class EventSearchRepository(
         }
 
     /**
-     * Up to [limit] events that are not over, of the same family as [eventType], and sharing an
-     * artist, a promoter, the venue [venueId], a genre tag or a similar title with the event [eventId],
-     * best match first (#359, #3337, #3338). Each branch of the union starts from an index. A date near
-     * [eventDate] and the same type raise a match, and never make one. Ties fall to the earliest date,
-     * then to the list's own order.
+     * Up to [limit] events that are not over, of the same family as the [seed]'s type, and sharing an
+     * artist, a promoter, its venue, a genre tag or a similar title with it, best match first (#359, #3337,
+     * #3338). Each branch of the union starts from an index. A date near the seed's and the same type raise
+     * a match, and never make one. Ties fall to the earliest date, then to the list's own order. The seed's
+     * own night at its venue is left out (#6939).
      */
     suspend fun related(
-        eventId: Long,
-        venueId: Long,
-        eventType: String,
-        eventDate: LocalDate,
+        seed: EventEntity,
         limit: Int
     ): List<Long> {
         val params =
-            mutableMapOf<String, Any>("eventId" to eventId, "venueId" to venueId, "eventType" to eventType, "eventDate" to eventDate)
+            mutableMapOf<String, Any>(
+                "eventId" to seed.requiredId(),
+                "venueId" to seed.venueId,
+                "title" to seed.title,
+                "eventType" to seed.eventType,
+                "eventDate" to seed.eventDate
+            )
         val liveWhere = buildWhereClause(EventFilter(), params, bySimilarity = false)
-        val where = buildWhereClause(EventFilter(eventTypes = typeFamily(eventType)), params, bySimilarity = false)
+        val where = buildWhereClause(EventFilter(eventTypes = typeFamily(seed.eventType)), params, bySimilarity = false)
         // Grouped by the primary key, so the ORDER BY may read the row's other columns.
         return databaseClient
             .sql(
                 "${relatedTagWeights(liveWhere)} SELECT e.id FROM ($RELATED_MATCHES) m JOIN $EVENTS_SCHEMA.event e ON e.id = m.id " +
-                    "$where AND e.id <> :eventId GROUP BY e.id ORDER BY $RELATED_SCORE DESC, e.event_date ASC, $START_TIME_TIEBREAKER, $TIEBREAK " +
+                    "$where AND e.id <> :eventId AND $NOT_THE_SAME_NIGHT " +
+                    "GROUP BY e.id ORDER BY $RELATED_SCORE DESC, e.event_date ASC, $START_TIME_TIEBREAKER, $TIEBREAK " +
                     "LIMIT :limit"
             ).bindAll(params)
             .bind("seed", tiebreakSeed())
@@ -577,6 +581,9 @@ class EventSearchRepository(
 
         /** The folded title as `idx_event_title_search_trgm` indexes it, so the `%` operator reaches the index. */
         private fun titleKey(alias: String) = "replace($alias.title_search, ' ', '')"
+
+        /** The night's own dates are the event page's "More dates" (#6931), so they are no suggestion (#6939). */
+        private val NOT_THE_SAME_NIGHT = "NOT (e.venue_id = :venueId AND ${seriesKey("e.title")} = ${seriesKey(":title")})"
 
         /**
          * One row per signal a candidate shares with the seed, with its weight. `%` takes the
