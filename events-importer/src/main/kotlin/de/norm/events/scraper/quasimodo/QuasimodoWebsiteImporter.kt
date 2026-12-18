@@ -56,7 +56,6 @@ class QuasimodoWebsiteImporter(
     }
 }
 
-/** Nothing this source withholds needs declaring (#715). */
 val QUASIMODO_LIMITATIONS =
     VenueLimitations(
         EventSource.QUASIMODO,
