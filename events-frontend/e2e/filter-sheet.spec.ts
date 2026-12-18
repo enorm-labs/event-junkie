@@ -37,7 +37,7 @@ test.beforeEach(async ({ page }) => {
       totalPages: 1,
     }),
   )
-  await page.route(/\/api\/events(\?|$)/, (route) => {
+  await page.route(/\/api\/events(\?(?!.*folded=true)|$)/, (route) => {
     const venue = new URL(route.request().url()).searchParams.get('venue')
     return json(route, eventPage(venue === 'lido' ? ['Lido Show'] : ['Default A', 'Default B']))
   })

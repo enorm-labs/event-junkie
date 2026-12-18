@@ -19,7 +19,7 @@ const titles = Array.from({ length: 40 }, (_, i) => `Long List Gig ${i + 1}`)
 const events = titles.map((title) => ({ slug: slugify(title), title, eventDate: '2026-08-15' }))
 const opened = events[29]
 
-const eventsFeed = /\/api\/events(\?|$)/
+const eventsFeed = /\/api\/events(\?(?!.*folded=true)|$)/
 // Not `/today`: Playwright tries the last route registered first, and a detail pattern that also
 // matched it served Tonight one event object instead of its list.
 const eventDetail = /\/api\/events\/(?!today\b)[^/?]+/

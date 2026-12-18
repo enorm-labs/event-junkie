@@ -46,6 +46,10 @@ data class EventFilter(
      * the past group of the search page (#2854). Wins over [from], [to] and [runningFrom].
      */
     val over: Boolean = false,
+    /** Leaves out the long runs that fold on this day (#6906): see [LongRuns]. Null folds nothing. */
+    val foldOn: LocalDate? = null,
+    /** With [foldOn], only those runs instead: the list's block. */
+    val onlyFolded: Boolean = false,
     val eventTypes: List<String> = emptyList(),
     val venueSlugs: List<String> = emptyList(),
     val districts: List<String> = emptyList(),
@@ -258,6 +262,10 @@ class EventSearchRepository(
     ): String {
         val conditions = mutableListOf<String>()
         appendDateRange(filter, conditions, params)
+        filter.foldOn?.let {
+            conditions += if (filter.onlyFolded) LongRuns.FOLDS_ON else "NOT ${LongRuns.FOLDS_ON}"
+            params[LongRuns.DAY_PARAM] = it
+        }
         appendColumnFilters(filter, conditions, params)
         appendAssociationFilters(filter, conditions, params)
         appendPriceAndQuery(filter, conditions, params, bySimilarity)

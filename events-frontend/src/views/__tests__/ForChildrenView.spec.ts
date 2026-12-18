@@ -59,18 +59,31 @@ describe('ForChildrenView', () => {
   })
 
   it("asks for the children's events only, and lists them", async () => {
-    getMock.mockResolvedValue({
-      content: [show('pettersson'), show('grueffelo')],
-      page: 0,
-      totalPages: 1,
-      totalElements: 2,
-    })
+    getMock.mockImplementation((_path, init) =>
+      Promise.resolve(
+        (init.params.query as { folded?: boolean }).folded
+          ? { content: [] }
+          : {
+              content: [show('pettersson'), show('grueffelo')],
+              page: 0,
+              totalPages: 1,
+              totalElements: 2,
+            },
+      ),
+    )
     const view = await mountAt('/de/for-children')
 
-    expect(eventRequests()).toHaveLength(1)
-    expect(eventRequests()[0]![1].params.query).toEqual(
-      expect.objectContaining({ feature: ['for-children'], page: 0, size: 20 }),
-    )
+    // The page leaves out the runs that fold today, and one more request fills their block (#6906).
+    const queries = eventRequests().map(([, init]) => init.params.query)
+    expect(queries).toEqual([
+      expect.objectContaining({
+        feature: ['for-children'],
+        page: 0,
+        size: 20,
+        fold: expect.any(String),
+      }),
+      expect.objectContaining({ feature: ['for-children'], folded: true, page: 0, size: 100 }),
+    ])
     expect(view.findAll('article').map((card) => card.attributes('data-slug'))).toEqual([
       'pettersson',
       'grueffelo',

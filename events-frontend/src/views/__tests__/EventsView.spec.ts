@@ -6,13 +6,18 @@ import type { EventSummary } from '@/api/types'
 import { useCompactView } from '@/composables/useCompactView'
 import { eventSummary } from '@/test/fixtures'
 
-const { getMock } = vi.hoisted(() => ({
+const { getMock, foldedMock } = vi.hoisted(() => ({
   getMock: vi.fn<(path: string, init: { params: { query: unknown } }) => Promise<unknown>>(),
+  // The block's request (#6906), apart so a test's page mock does not answer it as well.
+  foldedMock: vi.fn<(query: unknown) => Promise<unknown>>(() => Promise.resolve({ content: [] })),
 }))
 
 vi.mock('@/api/client', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/api/client')>()),
-  api: { GET: getMock },
+  api: {
+    GET: (path: string, init: { params: { query: { folded?: boolean } } }) =>
+      init?.params?.query?.folded ? foldedMock(init.params.query) : getMock(path, init),
+  },
   unwrap: (promise: Promise<unknown>) => promise,
 }))
 
@@ -74,6 +79,8 @@ describe('EventsView with On now', () => {
     vi.useFakeTimers({ toFake: ['Date'] })
     vi.setSystemTime(new Date(NOW))
     getMock.mockReset()
+    foldedMock.mockReset()
+    foldedMock.mockResolvedValue({ content: [] })
     getMock.mockImplementation((path) =>
       Promise.resolve(
         path === '/api/events/calendar'
@@ -152,6 +159,8 @@ describe('EventsView growing by Show more events', () => {
 
   beforeEach(() => {
     getMock.mockReset()
+    foldedMock.mockReset()
+    foldedMock.mockResolvedValue({ content: [] })
     getMock.mockImplementation((path, init) => {
       if (path !== '/api/events') return Promise.resolve({})
       const page = (init.params.query as { page: number }).page
@@ -209,6 +218,8 @@ describe('EventsView growing by Show more events', () => {
 describe('EventsView calendar subscription', () => {
   beforeEach(() => {
     getMock.mockReset()
+    foldedMock.mockReset()
+    foldedMock.mockResolvedValue({ content: [] })
     getMock.mockResolvedValue({ content: [later], page: 0, totalPages: 1, totalElements: 1 })
   })
 
@@ -245,6 +256,8 @@ describe('EventsView with a date range', () => {
     vi.useFakeTimers({ toFake: ['Date'] })
     vi.setSystemTime(new Date(NOW))
     getMock.mockReset()
+    foldedMock.mockReset()
+    foldedMock.mockResolvedValue({ content: [] })
     getMock.mockResolvedValue({ content: [], page: 0, totalPages: 0, totalElements: 0 })
   })
 
@@ -293,14 +306,21 @@ describe('EventsView with a date range', () => {
       endDate: '2026-11-30',
     })
     getMock.mockResolvedValue({
-      content: [exhibition, closing, opening, started],
+      content: [closing, opening, started],
       page: 0,
       totalPages: 1,
-      totalElements: 4,
+      totalElements: 3,
     })
+    foldedMock.mockResolvedValueOnce({ content: [exhibition] })
 
     await mountAt('/en/events')
 
+    // The BFF folds a paged list (#6906): the page leaves the run out, and one more request fills the block.
+    const pageQuery = getMock.mock.calls.find(([path]) => path === '/api/events')?.[1].params.query
+    expect(pageQuery).toMatchObject({ fold: TODAY })
+    expect(foldedMock).toHaveBeenCalledWith(
+      expect.objectContaining({ fold: TODAY, folded: true, page: 0, size: 100 }),
+    )
     const folded = wrapper!.get('details').findAll('article')
     expect(folded.map((card) => card.attributes('data-slug'))).toEqual(['exhibition'])
     expect(slugs()).toEqual(['closing', 'opening', 'started', 'exhibition'])
@@ -318,6 +338,7 @@ describe('EventsView with a date range', () => {
 
     expect(wrapper!.find('details').exists()).toBe(false)
     expect(slugs()).toEqual(['exhibition'])
+    expect(foldedMock).not.toHaveBeenCalled()
   })
 
   it('folds a run of weeks that opened before the range into Also running', async () => {
@@ -332,15 +353,14 @@ describe('EventsView with a date range', () => {
       eventDate: '2026-10-09',
       endDate: '2026-10-12',
     })
-    getMock.mockResolvedValue({
-      content: [exhibition, weekender],
-      page: 0,
-      totalPages: 1,
-      totalElements: 2,
-    })
+    getMock.mockResolvedValue({ content: [weekender], page: 0, totalPages: 1, totalElements: 1 })
+    foldedMock.mockResolvedValueOnce({ content: [exhibition] })
 
     await mountAt('/en/events?from=2026-10-10&to=2026-10-11')
 
+    expect(foldedMock).toHaveBeenCalledWith(
+      expect.objectContaining({ fold: '2026-10-10', folded: true }),
+    )
     const folded = wrapper!.get('details').findAll('article')
     expect(folded.map((card) => card.attributes('data-slug'))).toEqual(['exhibition'])
     expect(slugs()).toEqual(['weekender', 'exhibition'])
@@ -352,6 +372,8 @@ describe('EventsView lead', () => {
     vi.useFakeTimers({ toFake: ['Date'] })
     vi.setSystemTime(new Date(NOW))
     getMock.mockReset()
+    foldedMock.mockReset()
+    foldedMock.mockResolvedValue({ content: [] })
   })
 
   afterEach(() => {
@@ -431,6 +453,8 @@ describe('EventsView sort', () => {
     vi.useFakeTimers({ toFake: ['Date'] })
     vi.setSystemTime(new Date(NOW))
     getMock.mockReset()
+    foldedMock.mockReset()
+    foldedMock.mockResolvedValue({ content: [] })
     getMock.mockResolvedValue({ content: [later], page: 0, totalPages: 1, totalElements: 1 })
   })
 
@@ -525,6 +549,8 @@ describe('EventsView festival chips (#3273)', () => {
   async function chipsFor(current: unknown) {
     wrapper?.unmount()
     getMock.mockReset()
+    foldedMock.mockReset()
+    foldedMock.mockResolvedValue({ content: [] })
     getMock.mockImplementation((path) =>
       Promise.resolve(
         path === '/api/festivals/current'

@@ -28,8 +28,8 @@ import { useCurrentFestivals } from '@/composables/useCurrentFestivals'
 import {
   type EventSearchParams,
   fetchOnNowPage,
-  type GrownEventPage,
-  growEventSearch,
+  type FoldedEventPage,
+  growFoldedSearch,
 } from '@/composables/useEvents'
 import { useEventFilters } from '@/composables/useEventFilters'
 import { useFilterLabels } from '@/composables/useFilterLabels'
@@ -92,6 +92,17 @@ const sort = computed(() => {
   return sortValues.value.includes(requested) ? requested : defaultSort.value
 })
 
+/**
+ * A run of weeks folds into "Running for weeks" between its opening and its last days (#2594). On now
+ * folds on today, and a range folds on its first day, which a run that opened earlier reaches.
+ * With no range the list is everything not yet ended, so it folds on today too: otherwise an
+ * exhibition open since April is its first tile (#4656). `to` alone reads back through the years.
+ */
+const foldDay = computed(() => {
+  if (onNow.value) return todayIso()
+  const { from, to } = dateRange.value
+  return from || (to ? undefined : todayIso())
+})
 // The list owns its dates, so it merges the range in; the BFF defaults to today onwards when
 // both bounds are absent, which is the right empty state here. `running` keeps a weekend that
 // opened the night before `from` in the range (#2674).
@@ -114,11 +125,11 @@ const {
   loading,
   retrying,
   run,
-} = useAsync<GrownEventPage>(
-  async (): Promise<GrownEventPage> =>
+} = useAsync<FoldedEventPage>(
+  async (): Promise<FoldedEventPage> =>
     onNow.value
-      ? { ...(await fetchOnNowPage(filters.value)), firstPage: 0, query: 'on-now' }
-      : growEventSearch(params.value, page.value),
+      ? { ...(await fetchOnNowPage(filters.value)), firstPage: 0, query: 'on-now', folded: [] }
+      : growFoldedSearch(params.value, foldDay.value, page.value),
   'errors.subject.events',
   () =>
     onNow.value
@@ -126,21 +137,11 @@ const {
       : `/api/events?${JSON.stringify(params.value)}`,
 )
 
-/**
- * A run of weeks folds into "Also running" between its opening and its last days (#2594). On now
- * folds on today, and a range folds on its first day, which a run that opened earlier reaches.
- * With no range the list is everything not yet ended, so it folds on today too: otherwise an
- * exhibition open since April is its first tile (#4656). `to` alone reads back through the years.
- */
-const foldDay = computed(() => {
-  if (onNow.value) return todayIso()
-  const { from, to } = dateRange.value
-  return from || (to ? undefined : todayIso())
-})
+// On now is one unpaged list, so it folds here; a paged list leaves the fold to the BFF (#6906).
 const listed = computed(() =>
-  foldDay.value
+  onNow.value && foldDay.value
     ? splitDayList(page.value?.content ?? [], foldDay.value)
-    : { cards: page.value?.content ?? [], alsoRunning: [] },
+    : { cards: page.value?.content ?? [], alsoRunning: page.value?.folded ?? [] },
 )
 
 // Paging, the clamp on an out-of-range `?page=`, and the reload on any query change.
@@ -150,7 +151,8 @@ const { currentPage, totalPages, pageLink } = usePagedList(page, run)
 const growing = computed(
   () =>
     !onNow.value &&
-    page.value?.query === JSON.stringify({ ...params.value, page: undefined }) &&
+    page.value?.query ===
+      JSON.stringify({ ...params.value, fold: foldDay.value, page: undefined }) &&
     page.value.page === (params.value.page ?? 0) - 1,
 )
 const hasMore = computed(() => !onNow.value && currentPage.value < totalPages.value - 1)

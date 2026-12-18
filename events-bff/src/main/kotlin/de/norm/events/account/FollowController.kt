@@ -107,7 +107,7 @@ class FollowController(
         exchange: ServerWebExchange
     ): PageResponse<EventSummaryResponse> {
         FOLLOWING_PARAMS.rejectUnknownIn(exchange)
-        return events.search(filters.toFilter(range.from, range.to, range.running).copy(followed = followed(account)), pageable)
+        return events.search(range.filter(filters).copy(followed = followed(account)), pageable)
     }
 
     @GetMapping("/following/today")
@@ -130,7 +130,7 @@ class FollowController(
     private companion object {
         /** The events list's own parameters, so a filter means the same on both lists (#4079). */
         val FOLLOWING_PARAMS =
-            QueryParameters.accepting(EventFilterParams::class.java, QueryParameters.PAGEABLE, QueryParameters.named("from", "to", "running"))
+            QueryParameters.accepting(EventFilterParams::class.java, QueryParameters.PAGEABLE, EventDateRangeParams.NAMES)
     }
 }
 

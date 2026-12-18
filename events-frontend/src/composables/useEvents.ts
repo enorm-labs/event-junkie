@@ -10,6 +10,10 @@ export interface EventSearchParams {
   to?: string
   /** With `from`, keeps an event that started earlier and still runs on `from` (#2674). */
   running?: boolean
+  /** Leaves out the long runs that fold on this day (#6906). */
+  fold?: string
+  /** With `fold`, only those runs: the "Running for weeks" block. */
+  folded?: boolean
   /** Any of these types; sent as a repeated parameter. */
   eventType?: string[]
   /** Any of these venues; sent as a repeated parameter. */
@@ -117,7 +121,7 @@ export function searchEvents(params: EventSearchParams): Promise<EventPage> {
  * one page. `query` is the search without its page, so the next load can tell a longer list of the
  * same search from a new one.
  */
-export type GrownEventPage = EventPage & { firstPage: number; query: string }
+type GrownEventPage = EventPage & { firstPage: number; query: string }
 
 /**
  * How many pages a link to a later page reloads before it. A shared `?page=5` or a back navigation
@@ -131,7 +135,7 @@ const GROW_RELOAD_PAGES = 10
  * only the new page is fetched and appended; otherwise the pages up to `params.page` are fetched
  * again. An event that moved across a page boundary between two fetches is listed once.
  */
-export async function growEventSearch(
+async function growEventSearch(
   params: EventSearchParams,
   previous: GrownEventPage | null,
 ): Promise<GrownEventPage> {
@@ -152,6 +156,38 @@ export async function growEventSearch(
     .flatMap((page) => page.content ?? [])
     .filter((event) => !seen.has(event.slug) && seen.add(event.slug))
   return { ...latest, lead: pages[0]?.lead, content, firstPage, query }
+}
+
+/** A grown list, and the long runs the BFF folded out of it on one day (#6906): the "Running for weeks" block. */
+export type FoldedEventPage = GrownEventPage & { folded: EventSummary[] }
+
+/** The BFF's page-size cap, which holds every run folded on one day. */
+const FOLDED_SIZE = 100
+
+/**
+ * [growEventSearch] with the long runs that fold on `fold` left out of the pages, so each page holds 20
+ * events, and fetched once beside them.
+ */
+export async function growFoldedSearch(
+  params: EventSearchParams,
+  fold: string | undefined,
+  previous: FoldedEventPage | null,
+): Promise<FoldedEventPage> {
+  if (!fold) return { ...(await growEventSearch(params, previous)), folded: [] }
+  const paged = { ...params, fold }
+  // Only "Show more events" keeps the block; a reload of the same search fetches it again with the pages.
+  const appending =
+    previous?.query === JSON.stringify({ ...paged, page: undefined }) &&
+    previous.page === (params.page ?? 0) - 1
+  const [grown, folded] = await Promise.all([
+    growEventSearch(paged, previous),
+    appending
+      ? previous.folded
+      : searchEvents({ ...paged, folded: true, sort: undefined, page: 0, size: FOLDED_SIZE }).then(
+          (page) => page.content ?? [],
+        ),
+  ])
+  return { ...grown, folded }
 }
 
 /**

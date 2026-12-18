@@ -4490,6 +4490,10 @@ export interface operations {
                 to?: string;
                 /** @description When true, 'from' keeps every event still running on that day: one that ends on or after 'from' and starts on or before 'to'. An event that started before 'from' and ends on 'from' before 12:00 stays with the day it started. Without it, 'from' is the earliest start date. Defaults to false. */
                 running?: boolean;
+                /** @description Leaves out every long run that folds on this day, ISO-8601: one longer than 7 calendar days that opened before the day and has at least 3 days left. The list shows them in a block of their own (#6906). */
+                fold?: string;
+                /** @description With 'fold', returns only the long runs that fold on that day. Without 'fold', a 400. */
+                folded?: boolean;
                 /** @description Event type filter, e.g. CONCERT (case-insensitive). Repeatable: an event of any given type matches. An unknown type matches nothing. */
                 eventType?: string[];
                 /** @description Venue slug filter. Repeatable: an event at any given venue matches. An unknown slug matches nothing. */
@@ -4665,6 +4669,10 @@ export interface operations {
                 to?: string;
                 /** @description When true, 'from' keeps every event still running on that day: one that ends on or after 'from' and starts on or before 'to'. An event that started before 'from' and ends on 'from' before 12:00 stays with the day it started. Without it, 'from' is the earliest start date. Defaults to false. */
                 running?: boolean;
+                /** @description Leaves out every long run that folds on this day, ISO-8601: one longer than 7 calendar days that opened before the day and has at least 3 days left. The list shows them in a block of their own (#6906). */
+                fold?: string;
+                /** @description With 'fold', returns only the long runs that fold on that day. Without 'fold', a 400. */
+                folded?: boolean;
                 /** @description Event type filter, e.g. CONCERT (case-insensitive). Repeatable: an event of any given type matches. An unknown type matches nothing. */
                 eventType?: string[];
                 /** @description Venue slug filter. Repeatable: an event at any given venue matches. An unknown slug matches nothing. */

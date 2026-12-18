@@ -62,7 +62,7 @@ class EventController(
         exchange: ServerWebExchange
     ): EventListPage {
         SEARCH_PARAMS.rejectUnknownIn(exchange)
-        val filter = filters.toFilter(from = range.from, to = range.to, running = range.running)
+        val filter = range.filter(filters)
         // The meter counts what is handed out, so it stays outside the cache. Only the first page has a
         // lead (#1262): a pick on every page would lead each one.
         return cache
@@ -169,7 +169,7 @@ class EventController(
             QueryParameters.accepting(
                 EventFilterParams::class.java,
                 QueryParameters.PAGEABLE,
-                QueryParameters.named("from", "to", "running")
+                EventDateRangeParams.NAMES
             )
 
         /** The calendar shares the filters but pages nothing, and requires its own `from`/`to`. */
