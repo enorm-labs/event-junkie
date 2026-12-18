@@ -22,8 +22,8 @@ withDefaults(
 
 <template>
   <span class="inline-flex items-center gap-2">
-    <!-- Below `sm` only. Hidden from `sm` up, where the wordmark takes over. -->
-    <EjBadge v-if="!alwaysShowWordmark" class="h-6 shrink-0 sm:hidden" />
+    <!-- Below `sm` only, at the icon buttons' 32px. Hidden from `sm` up, where the wordmark takes over. -->
+    <EjBadge v-if="!alwaysShowWordmark" class="h-8 shrink-0 sm:hidden" />
     <!-- Stays in the a11y tree at every width (sr-only when the badge is showing), so the link's
          accessible name is always "Event Junkie". -->
     <!-- Uppercase via CSS rather than in the markup, so the DOM text stays "Event Junkie" and the

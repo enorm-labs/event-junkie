@@ -113,7 +113,7 @@ for (const locale of ['en', 'de']) {
     const nav = page.getByRole('navigation', { name: locale === 'de' ? 'Hauptnavigation' : 'Main' })
     await expect(nav).toBeVisible()
 
-    for (const width of [320, 390, 640, 720, 800, 900, 1024, 1280]) {
+    for (const width of [320, 360, 375, 390, 640, 720, 800, 900, 1024, 1280]) {
       await page.setViewportSize({ width, height: 800 })
       const box = await nav.evaluate((el) => ({ scroll: el.scrollWidth, client: el.clientWidth }))
       expect(box.scroll, `nav content is wider than the nav at ${width}px`).toBeLessThanOrEqual(

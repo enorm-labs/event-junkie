@@ -74,7 +74,7 @@ function onInstallClick(event: MouseEvent) {
 
 <template>
   <footer class="mt-16 border-t border-border">
-    <div class="mx-auto max-w-5xl px-4 py-10">
+    <div class="mx-auto max-w-5xl px-4 py-10 sm:px-8">
       <!-- From md the link columns are as wide as their links and the brand takes the rest, so Legal ends on the
            page edge where the language switcher below it does, instead of floating in a third of the width. -->
       <div class="grid gap-8 sm:grid-cols-2 md:flex md:gap-16">
