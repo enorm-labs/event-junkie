@@ -12,7 +12,7 @@ describe('DetailLinks', () => {
     ).toBe(false)
   })
 
-  it('separates the links with a hidden dot and opens them in a new tab', () => {
+  it('separates the links with a hidden dot, opens them in a new tab and marks each as leaving', () => {
     const view = mount(DetailLinks, {
       props: {
         links: [
@@ -25,7 +25,8 @@ describe('DetailLinks', () => {
     const anchors = view.findAll('a')
     expect(anchors.map((a) => a.text())).toEqual(['Website', 'Bandcamp'])
     expect(anchors[1]?.attributes('rel')).toBe('noopener noreferrer')
-    expect(view.findAll('[aria-hidden="true"]')).toHaveLength(1)
+    expect(view.findAll('span[aria-hidden="true"]')).toHaveLength(1)
+    expect(anchors.every((a) => a.find('[data-outbound]').exists())).toBe(true)
   })
 
   it('puts a hidden 21 px (size-5.25) icon before the label when the link names one', () => {
@@ -43,11 +44,11 @@ describe('DetailLinks', () => {
     })
 
     const [spotify, website] = view.findAll('a')
-    const icon = spotify?.find('svg')
+    const icon = spotify?.find('svg:not([data-outbound])')
     expect(icon?.attributes('aria-hidden')).toBe('true')
     expect(icon?.classes()).toEqual(expect.arrayContaining(['size-5.25', 'text-foreground']))
     expect(spotify?.text()).toBe('Spotify')
-    expect(website?.find('svg').exists()).toBe(false)
+    expect(website?.find('svg:not([data-outbound])').exists()).toBe(false)
   })
 
   it('drops the dots for a gap when the links carry icons, the lead included', () => {

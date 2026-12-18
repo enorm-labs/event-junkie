@@ -5,12 +5,14 @@
  * `.github/instructions/design.instructions.md` is the rule; this page shows it. Everything here is
  * the class or component a page uses, so a change to a token shows up here first.
  */
+import { Globe, Ticket } from '@lucide/vue'
 import BaseBadge from '@/components/BaseBadge.vue'
 import BetaMark from '@/components/BetaMark.vue'
 import EventCard from '@/components/EventCard.vue'
 import EventRow from '@/components/EventRow.vue'
 import ListPage from '@/components/ListPage.vue'
 import PageSection from '@/components/PageSection.vue'
+import OutboundMark from '@/components/OutboundMark.vue'
 import PickBadge from '@/components/PickBadge.vue'
 import SectionLabel from '@/components/SectionLabel.vue'
 import { Button } from '@/components/ui/button'
@@ -332,6 +334,16 @@ const EVENTS = [
           <Button variant="ghost">Ghost</Button>
           <Button variant="destructive">Destructive</Button>
           <Button variant="link">Link</Button>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+          <Button><Ticket aria-hidden="true" />Buy tickets<OutboundMark /></Button>
+          <Button variant="outline"><Globe aria-hidden="true" />Event page<OutboundMark /></Button>
+          <a href="#pills" :class="[TEXT_LINK_CLASS, 'inline-flex items-center gap-1 text-body']"
+            >Directions<OutboundMark
+          /></a>
+          <span class="font-mono text-meta text-muted-foreground"
+            >OutboundMark: the link leaves the site</span
+          >
         </div>
         <div class="flex flex-wrap items-center gap-3">
           <Button size="sm">Small</Button>

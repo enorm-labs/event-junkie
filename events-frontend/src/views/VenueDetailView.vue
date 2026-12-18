@@ -21,6 +21,7 @@ import { venueClosure } from '@/lib/venueClosure'
 import PageSection from '@/components/PageSection.vue'
 import SectionLabel from '@/components/SectionLabel.vue'
 import VenueGettingThere from '@/components/VenueGettingThere.vue'
+import OutboundMark from '@/components/OutboundMark.vue'
 import { withReferral } from '@/lib/referral'
 import type { Locale } from '@/i18n/locales'
 import { TEXT_LINK_CLASS, UNDERLINED_LINK_CLASS } from '@/lib/utils'
@@ -188,12 +189,13 @@ const programme = computed(() => {
         <p v-if="programmeSite" class="text-body">
           <a
             :href="programmeSite.href"
-            :class="TEXT_LINK_CLASS"
+            :class="[TEXT_LINK_CLASS, 'inline-flex items-center gap-1']"
             data-testid="venue-programme-link"
             rel="noopener noreferrer"
             target="_blank"
           >
             {{ programmeSite.label }}
+            <OutboundMark />
           </a>
         </p>
       </PageSection>

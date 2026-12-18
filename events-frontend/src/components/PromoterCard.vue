@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import OutboundMark from '@/components/OutboundMark.vue'
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useI18n } from 'vue-i18n'
@@ -75,11 +76,12 @@ const websiteHost = computed(() => {
       <a
         v-if="websiteHost"
         :href="promoter.websiteUrl ?? undefined"
-        :class="['block truncate text-body', TEXT_LINK_CLASS]"
+        :class="['flex min-w-0 items-center gap-1 text-body', TEXT_LINK_CLASS]"
         rel="noopener noreferrer"
         target="_blank"
       >
-        {{ websiteHost }}
+        <span class="truncate">{{ websiteHost }}</span>
+        <OutboundMark />
       </a>
     </div>
   </article>

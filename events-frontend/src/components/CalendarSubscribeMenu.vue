@@ -6,7 +6,7 @@
  */
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { CalendarPlus, ChevronDown, ExternalLink, Link as LinkIcon } from '@lucide/vue'
+import { CalendarPlus, ChevronDown, Link as LinkIcon } from '@lucide/vue'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -18,6 +18,7 @@ import { mapsPlatform } from '@/lib/directions'
 import { countFeature } from '@/lib/outbound'
 import { copyLink } from '@/lib/share'
 import { TEXT_LINK_CLASS } from '@/lib/utils'
+import OutboundMark from '@/components/OutboundMark.vue'
 
 const props = defineProps<{
   /** The site-relative calendar path, from `calendarPath`. */
@@ -64,8 +65,9 @@ async function copy(): Promise<void> {
       <DropdownMenuContent align="start">
         <DropdownMenuItem as-child @select="countFeature('CALENDAR_SUBSCRIBE')">
           <a :href="links.google" rel="noopener noreferrer" target="_blank">
-            <ExternalLink aria-hidden="true" />
+            <CalendarPlus aria-hidden="true" />
             {{ t('events.calendar.google') }}
+            <OutboundMark />
           </a>
         </DropdownMenuItem>
         <DropdownMenuItem v-if="!android" as-child @select="countFeature('CALENDAR_SUBSCRIBE')">
@@ -76,8 +78,9 @@ async function copy(): Promise<void> {
         </DropdownMenuItem>
         <DropdownMenuItem as-child @select="countFeature('CALENDAR_SUBSCRIBE')">
           <a :href="links.outlook" rel="noopener noreferrer" target="_blank">
-            <ExternalLink aria-hidden="true" />
+            <CalendarPlus aria-hidden="true" />
             {{ t('events.calendar.outlook') }}
+            <OutboundMark />
           </a>
         </DropdownMenuItem>
         <DropdownMenuItem @select="copy">

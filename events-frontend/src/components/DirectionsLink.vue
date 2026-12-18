@@ -1,11 +1,11 @@
 <script lang="ts" setup>
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { ArrowUpRight } from '@lucide/vue'
 import type { Place } from '@/lib/mapPins'
 import { clientMapsPlatform, directionsUrl, type MapsPlatform } from '@/lib/directions'
 import { venuePosition } from '@/lib/mapPins'
 import { TEXT_LINK_CLASS } from '@/lib/utils'
+import OutboundMark from '@/components/OutboundMark.vue'
 
 const props = defineProps<{ venue: Place | null | undefined }>()
 
@@ -27,7 +27,7 @@ const newTab = computed(() => href.value?.startsWith('https:') ?? false)
 </script>
 
 <template>
-  <!-- It leaves the site for a maps app or site: the arrow says so to the eye, the hidden text to a screen reader. -->
+  <!-- The hidden text says it leaves the site; a maps app is not a page a reader expects. -->
   <a
     v-if="href"
     :href="href"
@@ -35,8 +35,7 @@ const newTab = computed(() => href.value?.startsWith('https:') ?? false)
     :target="newTab ? '_blank' : undefined"
     :class="[TEXT_LINK_CLASS, 'inline-flex items-center gap-0.5']"
     data-testid="venue-directions-link"
-    >{{ t('detail.venue.directions')
-    }}<ArrowUpRight aria-hidden="true" class="size-3.5 shrink-0" /><span class="sr-only">{{
+    >{{ t('detail.venue.directions') }}<OutboundMark /><span class="sr-only">{{
       ` ${t('detail.venue.directionsLeaves')}`
     }}</span></a
   >

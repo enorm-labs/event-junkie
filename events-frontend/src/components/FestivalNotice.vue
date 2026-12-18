@@ -7,11 +7,11 @@
  */
 import { computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { ArrowUpRight } from '@lucide/vue'
 import type { Festival } from '@/api/types'
 import { useCurrentFestivals } from '@/composables/useCurrentFestivals'
 import { useFormat } from '@/composables/useFormat'
 import { CARD_LIST_CLASS, TEXT_LINK_CLASS } from '@/lib/utils'
+import OutboundMark from '@/components/OutboundMark.vue'
 
 const { t, locale } = useI18n()
 const { formatDayRange } = useFormat()
@@ -53,7 +53,7 @@ function noticeOf(festival: Festival) {
         target="_blank"
       >
         {{ t('home.festival.link') }}
-        <ArrowUpRight aria-hidden="true" class="size-4" />
+        <OutboundMark />
       </a>
     </aside>
   </div>

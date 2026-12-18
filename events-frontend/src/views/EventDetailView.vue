@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import { computed, onMounted, useTemplateRef, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
-import { ExternalLink, Ticket } from '@lucide/vue'
+import { Ticket } from '@lucide/vue'
 import { Button } from '@/components/ui/button'
 import BaseBadge from '@/components/BaseBadge.vue'
 import CachedImage from '@/components/CachedImage.vue'
@@ -19,6 +19,8 @@ import EventWhen from '@/components/EventWhen.vue'
 import PickBadge from '@/components/PickBadge.vue'
 import SectionLabel from '@/components/SectionLabel.vue'
 import VenueGettingThere from '@/components/VenueGettingThere.vue'
+import OutboundMark from '@/components/OutboundMark.vue'
+import { serviceIcons } from '@/lib/serviceIcons'
 import { useActionStatus } from '@/composables/useActionStatus'
 import { useCompactView } from '@/composables/useCompactView'
 import { useEvent } from '@/composables/useEvent'
@@ -399,6 +401,7 @@ useStructuredData(() => (event.value ? eventPageJsonLd(event.value, locale.value
               >
                 <Ticket aria-hidden="true" />
                 {{ t('events.detail.buyTickets') }}
+                <OutboundMark />
               </a>
             </Button>
             <Button v-if="event.sourceUrl" as-child variant="outline">
@@ -409,14 +412,16 @@ useStructuredData(() => (event.value ? eventPageJsonLd(event.value, locale.value
                 @click="countOutbound(event.slug, 'SOURCE')"
                 @auxclick="countOutbound(event.slug, 'SOURCE')"
               >
-                <ExternalLink aria-hidden="true" />
+                <component :is="serviceIcons.website" aria-hidden="true" />
                 {{ t('events.detail.eventPage') }}
+                <OutboundMark />
               </a>
             </Button>
             <Button v-if="event.facebookEventUrl" as-child variant="outline">
               <a :href="event.facebookEventUrl" rel="noopener noreferrer" target="_blank">
-                <ExternalLink aria-hidden="true" />
+                <component :is="serviceIcons.facebook" aria-hidden="true" />
                 {{ t('events.detail.facebook') }}
+                <OutboundMark />
               </a>
             </Button>
             <template #after>
