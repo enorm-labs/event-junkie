@@ -31,14 +31,18 @@ import de.norm.events.scraper.splitSupportActs
  *
  * One night a festival bills under its name is not the festival: `CTM 2027: Eröffnungskonzert`, labelled `Festival,
  * Konzert`, is a concert, and `CTM 2027: Echoing`, labelled `Festival` alone, too ([isFestivalNightTitle]). Such a night
- * drops the `Festival` label and takes its next one. The festival linker joins it to its festival by the title.
+ * drops the `Festival` label and takes its next one. The festival linker joins it to its festival by the title. A title
+ * labelled `Festival` alone, whose one page the calendar lists [onSeveralDays], is the festival itself: `transmediale
+ * 2027: RFC 40 groundstates` on four days (events 19931 to 19934). An exhibition run inside a festival keeps its type.
  */
 internal fun silentGreenEventType(
     categories: String?,
-    title: String
+    title: String,
+    onSeveralDays: Boolean = false
 ): String {
     val types = categories?.split(',')?.mapNotNull { mapEventType(it, SILENT_GREEN_CATEGORIES) }.orEmpty()
-    val festivalNight = EventType.FESTIVAL.name in types && isFestivalNightTitle(title, festivalLabelled = true)
+    val festivalItself = onSeveralDays && types.all { it == EventType.FESTIVAL.name }
+    val festivalNight = EventType.FESTIVAL.name in types && !festivalItself && isFestivalNightTitle(title, festivalLabelled = true)
     return types
         .filterNot { festivalNight && it == EventType.FESTIVAL.name }
         .minByOrNull { CATEGORY_PRECEDENCE[it] ?: CATEGORY_PRECEDENCE.size }

@@ -123,6 +123,34 @@ class ModusComedySeriesTest {
     }
 
     @Test
+    fun `a slam night bills its labelled roster, the host first and the DJ without the crew`() {
+        // Events 19941 and 19942: the title names the night, the description's roster names the readers.
+        val html =
+            "<p>Spree vom Weizen ist der frechste Lümmel der Berliner Live-Literatur.</p>" +
+                "<p>Host: Julian Heun<br>Residents: Wolf Hogekamp, Ken Yamamoto<br>Gäste: Robert Alan, TBA<br>" +
+                "DJ: Ernesto Linares (Calima)</p><p>Einlass 19:00, Beginn 20:00 // Die Veranstaltung ist teilbestuhlt //</p>"
+        val description = Jsoup.parseBodyFragment("""<div class="event-description">$html</div>""").selectFirst(".event-description")
+
+        listOf("Spree vom Weizen - Poetry Slam & Stand Up Comedy", "Spree vom Weizen - Poetry Slam & Stand Up Show").forEach { title ->
+            modusLineup(title, modusEventType(title, description?.text()), description).map { it.name to it.role } shouldBe
+                listOf(
+                    "Julian Heun" to ArtistRole.HEADLINER,
+                    "Wolf Hogekamp" to ArtistRole.SUPPORT,
+                    "Ken Yamamoto" to ArtistRole.SUPPORT,
+                    "Robert Alan" to ArtistRole.SUPPORT,
+                    "Ernesto Linares" to ArtistRole.DJ
+                )
+        }
+    }
+
+    @Test
+    fun `a concert keeps its title act though its description names a DJ`() {
+        val description = Jsoup.parseBodyFragment("""<div class="event-description"><p>DJ: Someone Else</p></div>""").selectFirst(".event-description")
+
+        modusLineup("Luna Simao", EventType.CONCERT.name, description).map { it.name } shouldBe listOf("Luna Simao")
+    }
+
+    @Test
     fun `bills nobody on a comedy series tile`() {
         modusLineup("Modus Comedy", modusEventType("Modus Comedy"), description = null) shouldBe emptyList()
     }

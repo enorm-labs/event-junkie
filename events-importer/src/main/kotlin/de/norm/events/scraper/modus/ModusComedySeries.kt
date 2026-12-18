@@ -48,7 +48,8 @@ internal fun modusEventType(
 /**
  * The acts a Modus page bills. The comedy series bills its lineup in [description] only, so a
  * listing tile passes `null` and bills nobody. A numbered `… Session 004` keeps its line-up secret
- * and bills nobody (#3751), and so does a show recording, whose title names the show. Any other title is read with the `<night> mit <acts>` frame unpacked:
+ * and bills nobody (#3751), and so does a show recording, whose title names the show. A comedy or spoken-word night bills the
+ * [rosterLineup] of its description. Any other title is read with the `<night> mit <acts>` frame unpacked:
  * `Just Signed! | mit Yasola, Victoria West & PARA` bills the three acts, not the night.
  */
 internal fun modusLineup(
@@ -61,8 +62,13 @@ internal fun modusLineup(
         NUMBERED_SESSION.containsMatchIn(title) -> emptyList()
         isShowRecording(title) -> emptyList()
         isTryOut(title) && eventType == EventType.COMEDY.name -> tryOutLineup(title, description)
-        else -> buildArtistsForEventType(withoutSeriesName(title, eventType), subtitle = null, eventType = eventType, unpackWithFrame = true)
+        else -> rosterLineup(description).takeIf { eventType in ROSTER_TYPES && it.isNotEmpty() } ?: titleLineup(title, eventType)
     }
+
+private fun titleLineup(
+    title: String,
+    eventType: String
+): List<ScrapedArtist> = buildArtistsForEventType(withoutSeriesName(title, eventType), subtitle = null, eventType = eventType, unpackWithFrame = true)
 
 /**
  * A comedian's try-out, `Fred Costea – ZWEI (Try-Out)`: the act before the dash, the programme after it, and the

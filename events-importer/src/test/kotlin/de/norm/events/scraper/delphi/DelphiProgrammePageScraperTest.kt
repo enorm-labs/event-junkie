@@ -217,6 +217,13 @@ class DelphiProgrammePageScraperTest {
     }
 
     @Test
+    fun `types the Talk label as a reading`() {
+        // Event 19945: a panel on leadership in nature conservation.
+        scrapedRow("SheLeadsNature – Glasdach im Grünen?", "Impulse und Austausch zu Female Leadership im Naturschutz.", label = "Talk")
+            .eventType shouldBe EventType.READING.name
+    }
+
+    @Test
     fun `types the Varieté and Performance labels as shows`() {
         val luxorium = variete.filter { it.title == "The Luxorium – Grand Varieté" }
         luxorium.map { it.sourceId } shouldBe

@@ -61,8 +61,15 @@ class SilentGreenMonthPageScraper {
         val rows = document.select(EVENT_ROW_SELECTOR)
         logger.info { "Found ${rows.size} calendar row(s) for $month on $baseUrl" }
 
+        val pagesOnSeveralDays =
+            rows
+                .mapNotNull { it.attrAt("$TITLE_SELECTOR a", "href")?.substringBefore('?') }
+                .groupingBy { it }
+                .eachCount()
+                .filterValues { it > 1 }
+                .keys
         return rows.mapSkippingFailures(logger, "silent green calendar row on $baseUrl") { row ->
-            parseRow(row, month, baseUrl)
+            parseRow(row, month, baseUrl, pagesOnSeveralDays)
         }
     }
 
@@ -74,7 +81,8 @@ class SilentGreenMonthPageScraper {
     private fun parseRow(
         row: Element,
         month: YearMonth,
-        baseUrl: String
+        baseUrl: String,
+        pagesOnSeveralDays: Set<String>
     ): ScrapedEvent? {
         val detailHref = row.attrAt("$TITLE_SELECTOR a", "href")
         if (detailHref == null) {
@@ -107,7 +115,7 @@ class SilentGreenMonthPageScraper {
             logger.info { "Skipping silent green conference '$title' on $sourceUrl: out of scope" }
             return null
         }
-        val eventType = silentGreenEventType(categories, title)
+        val eventType = silentGreenEventType(categories, title, onSeveralDays = detailHref.substringBefore('?') in pagesOnSeveralDays)
         val subLine =
             row
                 .textAt("$TITLE_SELECTOR p")
