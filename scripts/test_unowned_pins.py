@@ -53,6 +53,8 @@ FILES = {
         'val c = "postgres:18.1-alpine"\n'
         'val d = "geo:52.5,13.4?q=52.5,13.4(Place)"\n'
         'val e = "localhost:8080"\n'
+        'event.sourceId shouldBe "some_venue:3590.839.1"\n'
+        'val f = Event(sourceId = "other-venue:1.2.3")\n'
     ),
     "docs/NOTES.md": "LOOSE_VERSION=9.9.9\n",
     "events-x/Dockerfile": "FROM loose/base:1.2.3\n",
@@ -82,6 +84,7 @@ with tempfile.TemporaryDirectory() as tmp:
     check("REF_VERSION" not in reported, "a `${{ }}` value is a reference, not a pin")
     check("SHORT_VERSION" not in reported and "NOT_A_VERSION" not in reported, "a value with no digit is not a pin")
     check("geo" not in reported and "localhost" not in reported, "a geo URI and a host:port are not images")
+    check("some_venue" not in reported and "other-venue" not in reported, "a sourceId value is not an image")
     check("loose/base" not in reported, "a Dockerfile is its ecosystem's, not scanned")
     check(
         result.stdout.count("LOOSE_VERSION") == 1, "a file under docs/ is not scanned: LOOSE_VERSION is reported once"

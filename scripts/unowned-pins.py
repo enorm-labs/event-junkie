@@ -53,6 +53,8 @@ TF_DEFAULT = re.compile(r"^\s*default\s*=\s*(.+)$")
 IMAGE = re.compile(
     r"[\"']((?:[a-z0-9.-]+/)*[a-z0-9][a-z0-9._-]*)(?::(v?\d+\.[0-9][A-Za-z0-9._-]*))?(@sha256:[0-9a-f]{64})?[\"']"
 )
+# An event's `sourceId` is `<source>:<id>` and reads as an image tag: `"stadtklubhaus_hennigsdorf:3590.839.1"`.
+SOURCE_ID = re.compile(r"\bsourceId\b")
 IMAGE_SUFFIXES = (".kt", ".kts", ".sh", ".ts", ".js", ".mjs", ".py")
 NOT_IMAGES = {"localhost", "http", "https", "127.0.0.1", "0.0.0.0"}
 
@@ -93,6 +95,8 @@ def find_pins(root, path):
             yield number, match.group(1), match.group(2)
         if images:
             for match in IMAGE.finditer(line):
+                if SOURCE_ID.search(line, 0, match.start()):
+                    continue
                 name, tag, digest = match.groups()
                 if (tag or digest) and name not in NOT_IMAGES and not name.replace(".", "").isdigit():
                     yield number, name, (f":{tag}" if tag else "") + (digest or "")
