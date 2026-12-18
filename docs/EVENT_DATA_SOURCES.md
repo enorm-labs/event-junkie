@@ -22,7 +22,7 @@ repairing live in the [issue tracker](https://github.com/enorm-labs/event-junkie
 
 | Status                              | Meaning                                                                              | Count |
 | ----------------------------------- | ------------------------------------------------------------------------------------ | ----: |
-| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   234 |
+| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   235 |
 | 🔨 [Ready](#-ready-to-implement)    | Website analyzed, listings are scrapable — these are the next importers to build     |     2 |
 | ⛔ [Blocked](#-blocked--deferred)   | Website analyzed, but no usable listings (no programme page, JS-only, or too sparse) |   151 |
 | 📣 [Promoters](#-promoters)         | Cross-venue listings; enrich the venues' own events, never add events (ADR-043)      |    13 |
@@ -82,6 +82,7 @@ schema change.
 | Comedy Café Berlin               | https://www.comedycafeberlin.com/                                                         | Comedy Club  | The Events Calendar REST API, as Cosmic Comedy                                      |
 | Cosmic Comedy Club               | https://comedyclubberlin.com/wp-json/tribe/events/v1/events                               | Comedy Club  | The Events Calendar REST API; cursor-paged; no prices                               |
 | Crack Bellmer                    | https://www.crackbellmer.de/program/this-month                                            | Bar          | Webflow; month tabs filter one list; no prices                                      |
+| DARK MATTER                      | https://www.darkmatter.berlin/programm                                                    | Other        | Wix static strips; exhibition runs; English site                                    |
 | Der Weiße Hase                   | https://derweissehase.club/events                                                         | Club         | Contao; invalid `<p>` nesting; RA ticket links                                      |
 | Deutsche Oper Berlin             | https://deutscheoperberlin.de/de_DE/calendar                                              | Theater      | culturebase `event.json`, paged; music and club nights only                         |
 | Die Wühlmäuse                    | https://wuehlmaeuse.de/                                                                   | Theater      | WooCommerce Store API; one product per seat tier                                    |
@@ -275,7 +276,7 @@ schema change.
 | Zosch                            | https://www.zosch-berlin.de/                                                              | Bar          | Laravel start page; year from the body id                                           |
 | Zur Klappe                       | https://zurklappe.org/events                                                              | Techno Club  | Next.js flight payload; no genre or prices                                          |
 
-234 importer classes cover 234 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
+235 importer classes cover 235 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
 `EventSource` entries, the sources against the rows above. The two numbers are equal by chance. Kantine am Berghain is the
 only source without a class of its own. It shares the Berghain importer, and its rows have their own `sourceId` prefix,
 `kantine_am_berghain:`. Ballhaus Berlin is the opposite case. Its class exists, but it has no source, because its
@@ -312,7 +313,7 @@ test fixtures supply most of the "one field" rows, because a listing page usuall
   that one description holds both languages, with a marker between them.
 - **Evidence** is the page that shows the second language. A _captured page_ is a fixture that the scraper tests read.
 
-79 sources have a second language, 152 have none, and 3 are unknown. Twenty-four translate the event text on a second page.
+80 sources have a second language, 152 have none, and 3 are unknown. Twenty-five translate the event text on a second page.
 Twelve put both languages in one field.
 
 The importer cuts the description of every source at its marker (`withBilingualDescriptionSplit`). It does this before
@@ -384,6 +385,7 @@ the upsert stores none.
 | Comedy Café Berlin               | No              | —                                                    | —                  |                                                                                                                                    |
 | Cosmic Comedy Club               | No              | —                                                    | —                  |                                                                                                                                    |
 | Crack Bellmer                    | No              | —                                                    | —                  |                                                                                                                                    |
+| DARK MATTER                      | Yes             | `en.` subdomain, `hreflang`                          | Translated         | https://en.darkmatter.berlin/programm                                                                                              |
 | Der Weiße Hase                   | Yes             | Separate page `/events-2`, `hreflang`                | Not on the listing | https://derweissehase.club/events-2                                                                                                |
 | Deutsche Oper Berlin             | Yes             | `/en_EN/` path                                       | Translated         | https://deutscheoperberlin.de/en_EN/calendar                                                                                       |
 | Die Wühlmäuse                    | No              | —                                                    | —                  |                                                                                                                                    |
@@ -1021,7 +1023,7 @@ Where candidates come from, and what is deliberately left out:
   `/wp-json/wp/v2/ajde_events` held 183 events. The sweep opened every Berlin location with two or more events and no
   row here. It also opened the venues on the guide's techno district pages. That gave four Ready rows and eight Blocked
   rows. Valley and the Baergarten are part of Revier Südost, and Napoleon Komplex is the Komplex Berlin row. Two
-  museums were left out, Dark Matter and Hamburger Bahnhof. So were two rental spaces, Freischwimmer and Villa K. So
+  museums were left out, Dark Matter and Hamburger Bahnhof. Dark Matter now has a row under Imported. Two rental spaces were also left out, Freischwimmer and Villa K. So
   were two event grounds, Teufelsberg and Malzfabrik. The sweep also left out Frachtkante at Tegel airport, which now has
   a row under Imported. The guide's black-music page names Auster Club, Cheshire Cat, St. Georg, Bohannon and
   Hangar 49. That page dates from January 2024, and no event in the calendar names those places. They were not checked.
