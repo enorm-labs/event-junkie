@@ -42,6 +42,7 @@ import { MARKET_KIND_PREFIX, MARKET_KINDS } from '@/lib/eventFeatures'
 import { todayIso, venueLocationLine } from '@/lib/format'
 import { formatDistance, type Position } from '@/lib/geo'
 import { type MapPin, venuePin, venuePosition } from '@/lib/mapPins'
+import { webglSupported } from '@/lib/webgl'
 import {
   CARD_LIST_CLASS,
   cn,
@@ -172,7 +173,7 @@ function openDatePicker(event: MouseEvent) {
 }
 
 const selected = ref<string | null>(null)
-const mapUnavailable = ref(false)
+const mapUnavailable = ref(!webglSupported())
 
 const pins = computed<MapPin[]>(() =>
   listed.value

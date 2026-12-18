@@ -41,6 +41,7 @@ import { formatDistance, type Position } from '@/lib/geo'
 import { coarseAccuracy } from '@/lib/nearOrigin'
 import { CONTROLLER } from '@/lib/legal'
 import { type MapPin, nearby, radiusFromQuery, radiusQuery, venuePin } from '@/lib/mapPins'
+import { webglSupported } from '@/lib/webgl'
 import { useI18n } from 'vue-i18n'
 import {
   CARD_GRID_CLASS,
@@ -154,7 +155,7 @@ const mapVenues = shallowRef<VenueListItem[]>([])
 const mapLoading = ref(false)
 const mapRetrying = ref(false)
 const mapError = ref<string | null>(null)
-const mapUnavailable = ref(false)
+const mapUnavailable = ref(!webglSupported())
 const selected = ref<string | null>(null)
 
 let mapGeneration = 0

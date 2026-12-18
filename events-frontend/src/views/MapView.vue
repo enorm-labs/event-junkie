@@ -39,6 +39,7 @@ import {
   venuePosition,
 } from '@/lib/mapPins'
 import { CARD_LIST_CLASS, SECTION_TITLE_CLASS, TEXT_LINK_CLASS } from '@/lib/utils'
+import { webglSupported } from '@/lib/webgl'
 
 /** The BFF's calendar endpoint refuses a range longer than this. */
 const MAX_RANGE_DAYS = 92
@@ -76,7 +77,7 @@ const {
   'errors.subject.map',
 )
 const events = computed(() => data.value ?? [])
-const unavailable = ref(false)
+const unavailable = ref(!webglSupported())
 const selected = ref<string | null>(null)
 
 // Keyed on what the request depends on, so a radius or "on now" change filters without a reload.
