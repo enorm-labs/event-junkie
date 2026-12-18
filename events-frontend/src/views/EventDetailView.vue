@@ -14,6 +14,7 @@ import EventLineup from '@/components/EventLineup.vue'
 import EventMetaLine, { type MetaItem } from '@/components/EventMetaLine.vue'
 import EventRow from '@/components/EventRow.vue'
 import EventShareActions from '@/components/EventShareActions.vue'
+import PageSection from '@/components/PageSection.vue'
 import RsvpToggle from '@/components/RsvpToggle.vue'
 import ReportProblem from '@/components/ReportProblem.vue'
 import EventWhen from '@/components/EventWhen.vue'
@@ -601,14 +602,17 @@ useStructuredData(() => (event.value ? eventPageJsonLd(event.value, locale.value
     </article>
 
     <!-- Outside the article: these are other events, not facts about this one. -->
-    <section v-if="event && related.length" class="space-y-4" data-testid="related-events">
-      <SectionLabel>{{ relatedHeading }}</SectionLabel>
+    <PageSection
+      v-if="event && related.length"
+      data-testid="related-events"
+      :title="relatedHeading"
+    >
       <div v-if="compact" :class="CARD_LIST_CLASS">
         <EventRow v-for="other in related" :key="other.slug" :event="other" />
       </div>
       <div v-else :class="CARD_GRID_CLASS">
         <EventCard v-for="other in related" :key="other.slug" :event="other" />
       </div>
-    </section>
+    </PageSection>
   </main>
 </template>

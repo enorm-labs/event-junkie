@@ -9,6 +9,7 @@ import BaseBadge from '@/components/BaseBadge.vue'
 import EventCard from '@/components/EventCard.vue'
 import EventRow from '@/components/EventRow.vue'
 import ListPage from '@/components/ListPage.vue'
+import PageSection from '@/components/PageSection.vue'
 import PickBadge from '@/components/PickBadge.vue'
 import SectionLabel from '@/components/SectionLabel.vue'
 import { Button } from '@/components/ui/button'
@@ -19,6 +20,7 @@ import {
   PAGE_TITLE_CLASS,
   PANEL_CLASS,
   RESULTS_BAR_CLASS,
+  SECTION_STACK_CLASS,
   SECTION_TITLE_CLASS,
   TEXT_LINK_CLASS,
 } from '@/lib/utils'
@@ -237,6 +239,28 @@ const EVENTS = [
           <ul :class="CARD_LIST_CLASS">
             <li class="py-3 text-body">First row</li>
           </ul>
+        </div>
+        <SectionLabel as="h3">The same page, built with PageSection</SectionLabel>
+        <p class="text-body text-muted-foreground">
+          <code class="font-mono text-meta">PageSection</code> sets the 16 px;
+          <code class="font-mono text-meta">SECTION_STACK_CLASS</code> sets the 32 px. A page picks
+          neither number.
+        </p>
+        <div :class="[SECTION_STACK_CLASS, 'rounded-md border border-dashed border-border p-4']">
+          <PageSection as="h3" title="Coming up">
+            <ul :class="CARD_LIST_CLASS">
+              <li class="py-3 text-body">First row</li>
+              <li class="py-3 text-body">Second row</li>
+            </ul>
+          </PageSection>
+          <PageSection as="h3" title="Been there">
+            <template #actions>
+              <a href="#space" :class="['text-body', TEXT_LINK_CLASS]">Show all</a>
+            </template>
+            <ul :class="CARD_LIST_CLASS">
+              <li class="py-3 text-body">First row</li>
+            </ul>
+          </PageSection>
         </div>
       </section>
 

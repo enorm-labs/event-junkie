@@ -37,7 +37,7 @@ import type { Account } from '@/api/types'
 import { useLocalePath } from '@/composables/useLocalePath'
 import { setSession } from '@/composables/useSession'
 import { berlinDateOf, formatLongDate } from '@/lib/format'
-import { DIALOG_OVERLAY_CLASS, SECTION_TITLE_CLASS } from '@/lib/utils'
+import { DIALOG_OVERLAY_CLASS, SECTION_STACK_CLASS, SECTION_TITLE_CLASS } from '@/lib/utils'
 
 const { t, locale } = useI18n()
 const router = useRouter()
@@ -82,7 +82,7 @@ function since(createdAt?: string): string {
 
 <template>
   <ListPage :title="t('pageTitle.account')">
-    <div class="max-w-xl space-y-8">
+    <div :class="['max-w-xl', SECTION_STACK_CLASS]">
       <ErrorLine>{{ problem }}</ErrorLine>
 
       <div v-if="ended" class="space-y-4" role="status">

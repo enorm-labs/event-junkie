@@ -11,6 +11,7 @@ import ErrorLine from '@/components/ErrorLine.vue'
 import EventCard from '@/components/EventCard.vue'
 import EventRow from '@/components/EventRow.vue'
 import FollowButton from '@/components/FollowButton.vue'
+import PageSection from '@/components/PageSection.vue'
 import ShareMenu from '@/components/ShareMenu.vue'
 import type { FollowKind } from '@/api/account'
 import ReportProblem from '@/components/ReportProblem.vue'
@@ -222,8 +223,7 @@ const { compact } = useCompactView()
 
       <!-- `upcoming` replaces the list for an entity whose events we do not import (#2766). -->
       <slot name="upcoming">
-        <section class="space-y-4">
-          <SectionLabel>{{ t('common.upcomingEvents') }}</SectionLabel>
+        <PageSection :title="t('common.upcomingEvents')">
           <p v-if="eventsLoading" class="text-body text-muted-foreground">
             {{ eventsRetrying ? t('errors.retrying') : t('common.states.loading') }}
           </p>
@@ -237,7 +237,7 @@ const { compact } = useCompactView()
           <div v-else :class="CARD_GRID_CLASS">
             <EventCard v-for="event in events.content" :key="event.slug" :event="event" />
           </div>
-        </section>
+        </PageSection>
       </slot>
 
       <!-- Collapsed and content-gated: history must not bury the forecast, and the depth
