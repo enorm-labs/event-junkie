@@ -25,7 +25,7 @@ repairing live in the [issue tracker](https://github.com/enorm-labs/event-junkie
 | ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   236 |
 | 🔨 [Ready](#-ready-to-implement)    | Website analyzed, listings are scrapable — these are the next importers to build     |     2 |
 | ⛔ [Blocked](#-blocked--deferred)   | Website analyzed, but no usable listings (no programme page, JS-only, or too sparse) |   151 |
-| 📣 [Promoters](#-promoters)         | Cross-venue listings; enrich the venues' own events, never add events (ADR-043)      |    13 |
+| 📣 [Promoters](#-promoters)         | Cross-venue listings; enrich the venues' own events, never add events (ADR-043)      |    19 |
 | ❓ [Unanalyzed](#-not-analyzed-yet) | URL recorded, but the website still needs a first look                               |     5 |
 
 A count is the number of rows in its table. `scripts/sources-parity.sh` checks each count, in CI and in the
@@ -928,21 +928,41 @@ its page `/locations/saeaelchen` lists all 6. TingelTangel promotes the seventh.
 cancelled. Säälchen has its own importer, so ADR-043 makes Trinity Music an enrichment source there. It adds no event,
 and these shows stay missing (#5908, #6138).
 
-| Name                   | URL                                            | Blocker                                           | Unblocked by       |
-| ---------------------- | ---------------------------------------------- | ------------------------------------------------- | ------------------ |
-| Loft                   | https://loft.de/                               | Cross-venue (see note)                            | Enrichment sources |
-| Greyzone Tickets       | https://www.greyzone-tickets.de/               | Contact info only; ticket service, not a listing  | —                  |
-| Greyzone Concerts      | https://www.greyzone-concerts.de/              | Cross-venue; 91 shows at 24 venues, venue per row | Enrichment sources |
-| TingelTangel           | https://tingeltangel.berlin/                   | Cross-venue, cross-city; venue only in free text  | Enrichment sources |
-| Landstreicher Booking  | https://landstreicher-booking.de/              | Cross-venue (see note)                            | Enrichment sources |
-| Landstreicher Konzerte | https://landstreicher-konzerte.de/             | Cross-venue, cross-city; also has `/venue/` pages | Enrichment sources |
-| Puschen                | https://puschen.net/berlin/                    | Cross-venue (see note)                            | Enrichment sources |
-| Trinity Music          | https://trinitymusic.de/                       | Cross-venue (see note)                            | Enrichment sources |
-| Sofar Sounds           | https://www.sofarsounds.com/cities/berlin      | Secret venues; only the district is published     | Not importable     |
-| Tag der Clubkultur     | https://tagderclubkultur.berlin/programm/      | Cross-venue; one festival week a year (see note)  | Not importable     |
-| Jazz am Helmholtzplatz | http://www.jazzamhelmholtzplatz.com/           | Cross-venue; venue only in free text              | Enrichment sources |
-| Tränenpalast           | https://traenenpalast.tickettoaster.de/tickets | Talk-show agency; all dates at other venues       | Not importable     |
-| Lachkater              | https://www.lachkater.com/                     | Cross-venue; dates only in the SPA's JS bundle    | Enrichment sources |
+**Radio stations are promoters too** (#354). A station lists the shows it presents, at many venues. All stations were
+read on 2026-12-18. Every Berlin venue that they named is imported, so a station can only fill empty fields. The rows
+below say what each one adds:
+
+- **Star FM** is the only station that adds facts. Its JSON feed `/api/events` lists door time, price and ticket link.
+  On 2026-12-18 it had 55 Berlin concerts. 50 matched our events, and Star FM had a price for 23 of them that we lack.
+  It also had the door time for 12 of them. Its imprint is the standard boilerplate, so the licence is `UNCLEAR`. Its importer is #6933.
+- **radioeins, Fritz, rbb 88.8 and radio3** run on one rbb site. Their pages give date, start time, venue and an rbb
+  text. The only field they can fill is the description. The rbb imprint needs written permission for any
+  reproduction. radio3 lists mostly classical concerts, which are deferred.
+- **FluxFM** has no calendar. Its concert pages are guest-list competitions, about 20 at a time.
+- **Refuge Worldwide** lists only its own parties and workshops. **Radio Bob, 104.6 RTL and JAM FM** publish no Berlin
+  listing. None of them has a row.
+
+| Name                   | URL                                            | Blocker                                                            | Unblocked by       |
+| ---------------------- | ---------------------------------------------- | ------------------------------------------------------------------ | ------------------ |
+| Loft                   | https://loft.de/                               | Cross-venue (see note)                                             | Enrichment sources |
+| Greyzone Tickets       | https://www.greyzone-tickets.de/               | Contact info only; ticket service, not a listing                   | —                  |
+| Greyzone Concerts      | https://www.greyzone-concerts.de/              | Cross-venue; 91 shows at 24 venues, venue per row                  | Enrichment sources |
+| TingelTangel           | https://tingeltangel.berlin/                   | Cross-venue, cross-city; venue only in free text                   | Enrichment sources |
+| Landstreicher Booking  | https://landstreicher-booking.de/              | Cross-venue (see note)                                             | Enrichment sources |
+| Landstreicher Konzerte | https://landstreicher-konzerte.de/             | Cross-venue, cross-city; also has `/venue/` pages                  | Enrichment sources |
+| Puschen                | https://puschen.net/berlin/                    | Cross-venue (see note)                                             | Enrichment sources |
+| Trinity Music          | https://trinitymusic.de/                       | Cross-venue (see note)                                             | Enrichment sources |
+| Sofar Sounds           | https://www.sofarsounds.com/cities/berlin      | Secret venues; only the district is published                      | Not importable     |
+| Tag der Clubkultur     | https://tagderclubkultur.berlin/programm/      | Cross-venue; one festival week a year (see note)                   | Not importable     |
+| Jazz am Helmholtzplatz | http://www.jazzamhelmholtzplatz.com/           | Cross-venue; venue only in free text                               | Enrichment sources |
+| Tränenpalast           | https://traenenpalast.tickettoaster.de/tickets | Talk-show agency; all dates at other venues                        | Not importable     |
+| Lachkater              | https://www.lachkater.com/                     | Cross-venue; dates only in the SPA's JS bundle                     | Enrichment sources |
+| Star FM                | https://www.starfm.de/events                   | Cross-venue; JSON feed with price, door time and ticket link       | Enrichment sources |
+| radioeins              | https://www.radioeins.de/musik/konzerte/       | Cross-venue; adds only an rbb text, which needs written permission | Not importable     |
+| Fritz                  | https://www.fritz.de/events/                   | Cross-venue; adds only an rbb text, which needs written permission | Not importable     |
+| rbb 88.8               | https://www.rbb888.de/veranstaltungen/         | Cross-venue; adds only an rbb text, which needs written permission | Not importable     |
+| radio3                 | https://www.radiodrei.de/events/               | Cross-venue; mostly classical; adds only an rbb text               | Not importable     |
+| FluxFM                 | https://www.fluxfm.de/musik                    | No calendar; guest-list competitions only                          | Not importable     |
 
 ## ❓ Not analyzed yet
 
