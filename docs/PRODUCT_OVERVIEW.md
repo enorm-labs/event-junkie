@@ -255,6 +255,7 @@ the first column. It fails in two cases:
 | `page-title.spec.ts`                   | e2e quality check: page titles, not a feature                                                                |
 | `scroll-restoration.spec.ts`           | e2e quality check: scroll position, not a feature                                                            |
 | `smoke.spec.ts`                        | e2e quality check: every page renders, not a feature                                                         |
+| `visual.spec.ts`                       | e2e quality check: the layout as screenshots, not a feature                                                  |
 
 ## Behind the site
 

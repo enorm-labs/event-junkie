@@ -72,3 +72,7 @@ Extend what is already here rather than repeating its boilerplate.
 - **`/verify` is chromium desktop and will not see a mobile break** — a header nav overflowing 390 px pushed a control off-screen once. When touching the
   app shell, header, nav or any layout: `npm run test:e2e -- --project="Mobile Chrome" --project="Mobile Safari"` before pushing. On CI such a break also
   burns 30 s × 2 retries × 5 projects.
+- **`e2e/visual.spec.ts` holds the layout's screenshot baselines**: the mocked list, detail and search pages at 1280 and 390 px, light theme, clock fixed. It runs
+  only in the Chromium job on Linux, because a baseline from another OS differs in every glyph; on a Mac it skips. **A change that moves a gap, a rule
+  or a type step fails it on purpose**: run `npm run test:visual:update` (`scripts/visual-baselines.sh`, the Playwright image under linux/amd64), look
+  at the new PNGs and commit them with the change. A failed run leaves the diff images in the `playwright-report-chromium` artifact.
