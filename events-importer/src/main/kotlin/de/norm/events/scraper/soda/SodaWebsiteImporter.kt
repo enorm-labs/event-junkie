@@ -40,10 +40,5 @@ val SODA_LIMITATIONS =
         EventSource.SODA,
         AcceptedLimitation(LimitedAspect.DOORS_TIME, "the Einlass info box states an age limit, not a doors time", verified = "2026-12-13"),
         AcceptedLimitation(LimitedAspect.PROMOTERS, "the JSON-LD `organizer` is the venue itself on every night", verified = "2026-09-30"),
-        AcceptedLimitation(
-            LimitedAspect.IMAGE,
-            "flyers are hosted on soda.disco2app.com, whose robots.txt forbids fetching, so none can be cached",
-            verified = "2026-10-02"
-        ),
         houseGenre = "Charts, R&B"
     )
