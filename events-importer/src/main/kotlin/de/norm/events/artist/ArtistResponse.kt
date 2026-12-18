@@ -9,7 +9,7 @@ import de.norm.events.common.IMAGE_SOURCE_URL_EXAMPLE
 import io.swagger.v3.oas.annotations.media.Schema
 import java.time.Instant
 
-@Schema(description = "Response DTO for an artist")
+@Schema(description = "An artist")
 data class ArtistResponse(
     @Schema(description = "Database primary key", example = "7")
     val id: Long,

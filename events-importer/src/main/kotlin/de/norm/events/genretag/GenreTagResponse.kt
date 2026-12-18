@@ -3,7 +3,7 @@ package de.norm.events.genretag
 import io.swagger.v3.oas.annotations.media.Schema
 import java.time.Instant
 
-@Schema(description = "Response DTO for a normalized genre tag")
+@Schema(description = "A normalized genre tag")
 data class GenreTagResponse(
     @Schema(description = "Database primary key", example = "1")
     val id: Long,
