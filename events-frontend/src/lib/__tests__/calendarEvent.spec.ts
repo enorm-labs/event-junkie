@@ -27,7 +27,12 @@ describe('toCalendarInput', () => {
     expect(input.start).toBe('2026-09-18T20:00:00')
     expect(input).not.toHaveProperty('end')
     expect(input.url).toBe('/de/events/astra-night')
-    expect(input.extendedProps).toEqual({ slug: 'astra-night', venue: 'Astra', multiDay: 0 })
+    expect(input.extendedProps).toEqual({
+      slug: 'astra-night',
+      venue: 'Astra',
+      eventType: 'CONCERT',
+      multiDay: 0,
+    })
   })
 
   it('starts at the doors time when the venue publishes no start', () => {
@@ -48,6 +53,7 @@ describe('toCalendarInput', () => {
     expect(assumed.extendedProps).toEqual({
       slug: 'astra-night',
       venue: 'Astra',
+      eventType: 'CONCERT',
       multiDay: 0,
       estimated: true,
     })

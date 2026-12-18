@@ -150,8 +150,12 @@ have their own edge, down parts one card's last line of text from the next card'
   "Closes <weekday>". On the days between it moves into the collapsed "Running for weeks" block at the end of the list (`AlsoRunning.vue`), whose hint says what it holds, as the same card
   or row the list draws. The split is `lib/longRuns.ts`, by duration and not by type: a 5-day club weekend is that night's main event and stays a card every
   day. It applies to Today on the home page and On now, to a date range on its first day, and to `/events` with no range on today, which would otherwise open on exhibitions that started months ago (#4656). A paged list leaves the fold to the BFF (`fold` and `folded` on `GET /api/events`, #6906), so each page holds 20 events and the block holds every run folded that day; On now and Today are one unpaged list and fold on the device.
-- **The compact view is the one place a list has no posters** ([#1371](https://github.com/enorm-labs/event-junkie/issues/1371)): `EventRow` / `VenueRow`,
+- **The compact view and the calendar's phone list are the places a list has no posters** ([#1371](https://github.com/enorm-labs/event-junkie/issues/1371)): `EventRow` / `VenueRow`,
   one text row each in a single column, `CARD_LIST_CLASS` drawing a hairline between rows and nothing around them, carrying what the card carries under its
   poster and no more. The poster view stays the default. **The rows render no image element at all** — a hidden `<img>` is still downloaded.
   **An `EventRow` lays itself out by its own width** (a container query, so the map's narrow panel counts as narrow): from `@lg` the date and time are a
   176 px column and the live dot hangs in the gap, so every title starts on one edge; below it the title has the first line and the date opens the second.
+- **Below `md` the calendar's Week is a list of seven days from today**, not from Monday, so a phone never opens on nights that are over. FullCalendar
+  draws it, and `EventCalendar.vue` styles it as a narrow `EventRow`: the date over a hairline, then the title with the time, venue and type under it. On
+  the month grid today is an accent frame, not a fill, and a past day's titles are `muted-foreground` at normal weight. The toolbar's buttons are drawn as
+  `Button` `outline` at its default size, the selected view pressed rather than filled; below `md` the title takes a row of its own above them.

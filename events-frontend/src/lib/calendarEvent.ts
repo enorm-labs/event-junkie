@@ -52,12 +52,13 @@ export function toCalendarInput(
       : isLiveNow(event)
         ? 'fc-event-live'
         : undefined,
-    // `venue` backs the calendar's hover tooltip, where the clipped title is spelled out.
+    // `venue` backs the calendar's hover tooltip, where the clipped title is spelled out. With `eventType` it is a list row's meta line.
     // `multiDay` orders a bar after the day's own events (`eventOrder` in EventCalendar, #4655).
     // `estimated` draws the time as the cards do, `~20:00`, with the hint behind it.
     extendedProps: {
       slug: event.slug,
       venue: event.venue?.name,
+      eventType: event.eventType,
       multiDay: spansDays(event) ? 1 : 0,
       ...(estimated ? { estimated: true } : {}),
     },
