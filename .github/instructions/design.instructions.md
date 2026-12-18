@@ -150,3 +150,5 @@ have their own edge, down parts one card's last line of text from the next card'
 - **The compact view is the one place a list has no posters** ([#1371](https://github.com/enorm-labs/event-junkie/issues/1371)): `EventRow` / `VenueRow`,
   one text row each in a single column, `CARD_LIST_CLASS` drawing a hairline between rows and nothing around them, carrying what the card carries under its
   poster and no more. The poster view stays the default. **The rows render no image element at all** — a hidden `<img>` is still downloaded.
+  **An `EventRow` lays itself out by its own width** (a container query, so the map's narrow panel counts as narrow): from `@lg` the date and time are a
+  176 px column and the live dot hangs in the gap, so every title starts on one edge; below it the title has the first line and the date opens the second.
