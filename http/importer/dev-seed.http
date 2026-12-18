@@ -3387,6 +3387,68 @@ Accept: application/json
 %}
 
 # ————————————————————————————————————————————————————————————
+# DARK MATTER
+# ————————————————————————————————————————————————————————————
+
+### --- Create DARK MATTER venue ---
+POST {{importer-host}}/api/admin/venues
+Content-Type: application/json
+
+{
+    "name": "DARK MATTER",
+    "address": "Köpenicker Chaussee 46",
+    "city": "Berlin",
+    "postalCode": "10317",
+    "district": "lichtenberg",
+    "latitude": 52.4929048,
+    "longitude": 13.4925811,
+    "websiteUrl": "https://www.darkmatter.berlin/",
+    "instagramUrl": "https://www.instagram.com/darkmatterberlin/",
+    "description": "Light artist Christopher Bauder's museum in the velvet-black rooms of a former factory site in Rummelsburg, with his permanent KOLLEKTION of kinetic light works and seasonal installations such as WINTERLIGHTS in the TRANSFORMATOR hall.",
+    "descriptionLanguage": "en",
+    "descriptionAlt": "Das Museum des Lichtkünstlers Christopher Bauder in den samtschwarzen Räumen eines ehemaligen Fabrikgeländes in Rummelsburg zeigt seine dauerhafte KOLLEKTION kinetischer Lichtkunst und in der TRANSFORMATOR-Halle saisonale Installationen wie WINTERLIGHTS.",
+    "descriptionAltLanguage": "de",
+    "venueTypes": ["gallery"]
+}
+
+> {%
+    client.global.set("venue_id_dark_matter", response.body.id);
+    client.test("DARK MATTER venue created", function () {
+        client.assert(response.status === 201, "Expected 201 but got " + response.status);
+    });
+%}
+
+### --- Create DARK MATTER event source ---
+POST {{importer-host}}/api/admin/event-sources
+Content-Type: application/json
+
+{
+    "venueId": {{venue_id_dark_matter}},
+    "name": "DARK MATTER",
+    "url": "https://www.darkmatter.berlin/programm",
+    "sourceType": "DARK_MATTER",
+    "enabled": true,
+    "importIntervalMinutes": 1440,
+    "maxRetries": 3
+}
+
+> {%
+    client.test("DARK MATTER event source created", function () {
+        client.assert(response.status === 201, "Expected 201 but got " + response.status);
+    });
+%}
+
+### --- Trigger initial DARK MATTER import ---
+POST {{importer-host}}/api/admin/event-sources/dark-matter/import
+Accept: application/json
+
+> {%
+    client.test("DARK MATTER import triggered", function () {
+        client.assert(response.status === 202, "Expected 202 but got " + response.status);
+    });
+%}
+
+# ————————————————————————————————————————————————————————————
 # Der Weiße Hase
 # ————————————————————————————————————————————————————————————
 
