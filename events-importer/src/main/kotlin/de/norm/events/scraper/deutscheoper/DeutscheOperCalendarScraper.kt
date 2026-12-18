@@ -12,6 +12,7 @@ import de.norm.events.scraper.headlinersFromTitle
 import de.norm.events.scraper.parseListing
 import de.norm.events.scraper.parseTime
 import de.norm.events.scraper.readTreeOrNull
+import de.norm.events.scraper.splitPromoterCredit
 import de.norm.events.scraper.stringOrNull
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.jsoup.parser.Parser
@@ -37,6 +38,7 @@ data class DeutscheOperCalendarPage(
  * talks and the Atelier workshops, which file no music category. The Tischlereikonzerte are kept by title, although the
  * house files them as `Klassik`. Children's productions are dropped, and so is a night the feed places at another venue.
  * `Pop` is the Late Night and Glam Night club nights, a party; every other kept night is a concert.
+ * The `In Kooperation mit` co-production line names the promoters, one per partner it lists.
  */
 class DeutscheOperCalendarScraper {
     private val logger = KotlinLogging.logger {}
@@ -96,7 +98,7 @@ class DeutscheOperCalendarScraper {
                 node
                     .stringOrNull("CoProduction")
                     ?.let(COOPERATION::matchEntire)
-                    ?.let { listOf(it.groupValues[1].trim()) }
+                    ?.let { splitPromoterCredit(it.groupValues[1]) }
                     .orEmpty()
         )
     }
