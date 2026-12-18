@@ -13,6 +13,7 @@ import de.norm.events.scraper.dateCheckedAgainstWeekday
 import de.norm.events.scraper.dateTitleId
 import de.norm.events.scraper.derweissehase.DerWeisseHaseOverviewPageScraper.Companion.LINEUP_SEPARATOR
 import de.norm.events.scraper.derweissehase.DerWeisseHaseOverviewPageScraper.Companion.LINE_UP_HEADING
+import de.norm.events.scraper.derweissehase.DerWeisseHaseOverviewPageScraper.Companion.ORIGIN_TAG
 import de.norm.events.scraper.derweissehase.DerWeisseHaseOverviewPageScraper.Companion.RA_EVENT_URL
 import de.norm.events.scraper.derweissehase.DerWeisseHaseOverviewPageScraper.Companion.UNANNOUNCED_SLOT_PATTERN
 import de.norm.events.scraper.isNonArtistName
@@ -172,13 +173,15 @@ class DerWeisseHaseOverviewPageScraper {
 
     /**
      * The DJs billed for the night, in listing order: the lines of the [roster] elements, whose names
-     * are separated by `<br>` or [LINEUP_SEPARATOR] punctuation. The `&nbsp;` spacers read as blank
+     * are separated by `<br>` or [LINEUP_SEPARATOR] punctuation. An [ORIGIN_TAG] goes first, because it
+     * can sit inside a pair (`Andy Panthen LOPEZ (PT) & Shanai`, #6850). The `&nbsp;` spacers read as blank
      * and drop out. Placeholders ([isNonArtistName]) and unbooked slots ([UNANNOUNCED_SLOT_PATTERN])
      * are dropped rather than minted, and an act listed twice is billed once.
      */
     private fun parseLineup(roster: List<Element>): List<ScrapedArtist> =
         roster
             .flatMap { it.textLines() }
+            .map { it.replace(ORIGIN_TAG, "") }
             .flatMap { it.split(LINEUP_SEPARATOR) }
             .map { it.trim() }
             .filter { it.isNotBlank() && !isNonArtistName(it) && !isUnannouncedSlot(it) }
@@ -222,6 +225,12 @@ class DerWeisseHaseOverviewPageScraper {
          * space between two names there.
          */
         private val LINEUP_SEPARATOR = Regex("""\s*[,+]\s*|\s+[-–]\s+|(?<=\(\d{1,2}\))(?=\S)""")
+
+        /**
+         * A country tag in capitals after an act (`JUICY (DE)`, `LOPEZ (PT)`), at the end of the entry or before the next
+         * name. The shared cleanup strips only a trailing one, so it misses a tag in the middle of an `&` pair.
+         */
+        private val ORIGIN_TAG = Regex("""\s*\(\s*[A-Z]{2,3}(?:\s*[/,+&-]\s*[A-Z]{2,3})*\s*\)(?=\s|[,+]|$)""")
 
         /**
          * An unbooked billing slot printed in place of a name: the residents ("Residents", "Resident
