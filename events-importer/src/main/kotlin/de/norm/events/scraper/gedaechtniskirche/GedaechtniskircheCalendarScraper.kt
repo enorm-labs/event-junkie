@@ -27,6 +27,9 @@ import java.time.LocalTime
  *
  * The calendar is the parish's: services, tours and talks, organ, choir and orchestral music. Only the other
  * concerts stay (EVENT_SCOPE.md §3.4).
+ *
+ * The church presents its own concerts. The one outside presenter it names is the CTM Festival, in the title's opening
+ * series name, so a CTM night credits the promoter row the Deutsche Oper's co-production line links.
  */
 class GedaechtniskircheCalendarScraper {
     private val logger = KotlinLogging.logger {}
@@ -72,7 +75,8 @@ class GedaechtniskircheCalendarScraper {
             pricePresale = prices.minOrNull(),
             priceNote = priceLine,
             free = detectFree(pricePresale = prices.minOrNull(), priceNote = priceLine),
-            artists = performers(title)
+            artists = performers(title),
+            promoters = listOfNotNull(CTM_FESTIVAL.takeIf { CTM_NIGHT.containsMatchIn(title) })
         ).forChildrenIf(childrensShowPhrase(title, null))
     }
 
@@ -82,6 +86,12 @@ class GedaechtniskircheCalendarScraper {
 
         /** ChurchDesk's mark on a duplicated entry: the second CTM night is `… O'Malley (Kopie)`. */
         val COPY_SUFFIX = Regex("""\s*\(Kopie\)\s*$""", RegexOption.IGNORE_CASE)
+
+        /** The name the Deutsche Oper parser stores, so both resolve to the one promoter slug. */
+        const val CTM_FESTIVAL = "CTM Festival"
+
+        /** `CTM Festival | …`, `CTM Festival 2027 | …`. */
+        val CTM_NIGHT = Regex("""^\s*CTM Festival\b""", RegexOption.IGNORE_CASE)
     }
 }
 

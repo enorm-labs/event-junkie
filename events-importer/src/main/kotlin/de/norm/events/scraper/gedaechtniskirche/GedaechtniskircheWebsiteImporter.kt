@@ -49,5 +49,10 @@ val GEDAECHTNISKIRCHE_LIMITATIONS =
             LimitedAspect.ARTISTS,
             "a title that is only a programme name, such as an InSpirit night's song title, names no act",
             verified = "2026-12-17"
+        ),
+        AcceptedLimitation(
+            LimitedAspect.PROMOTERS,
+            "the church presents its own concerts and names an outside presenter only in the title",
+            verified = "2026-12-18"
         )
     )
