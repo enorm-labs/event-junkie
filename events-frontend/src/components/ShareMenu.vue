@@ -4,6 +4,7 @@
  * event page adds its calendar entries through the slot; the detail pages use it bare (#5291).
  * The outcome goes to `status`, so the page places the live region where its layout has room.
  */
+import { useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Link as LinkIcon, Send, Share2 } from '@lucide/vue'
 import { Button } from '@/components/ui/button'
@@ -21,6 +22,9 @@ const status = defineModel<string>('status', { default: '' })
 
 const { t } = useI18n()
 const nativeShare = canShareNatively()
+const trigger = useTemplateRef<{ $el: HTMLElement }>('trigger')
+// The page hands focus back here when the visitor closes the outcome line (#6875).
+defineExpose({ focus: () => trigger.value?.$el.focus() })
 
 function announce(outcome: ShareOutcome): void {
   status.value =
@@ -45,7 +49,7 @@ async function copy(): Promise<void> {
 <template>
   <DropdownMenu>
     <DropdownMenuTrigger as-child>
-      <Button variant="outline">
+      <Button ref="trigger" variant="outline">
         <Share2 aria-hidden="true" />
         {{ t('common.share.share') }}
       </Button>

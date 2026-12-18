@@ -21,6 +21,8 @@ vi.mock('@/api/client', async (importOriginal) => ({
 }))
 
 const { default: EventDetailView } = await import('@/views/EventDetailView.vue')
+const { default: EventShareActions } = await import('@/components/EventShareActions.vue')
+const { default: ActionStatusLine } = await import('@/components/ActionStatusLine.vue')
 
 const Page = defineComponent({ render: () => h('p') })
 
@@ -58,6 +60,7 @@ async function mountEvent(
   event: EventDetail,
   locale: 'en' | 'de' = 'en',
   related: EventSummary[] = [],
+  attachTo?: HTMLElement,
 ) {
   getMock.mockImplementation((path: string) =>
     Promise.resolve(
@@ -73,10 +76,47 @@ async function mountEvent(
   })
   i18n.global.locale.value = locale
   await router.push(`/${locale}/events/${event.slug}`)
-  wrapper = mount(EventDetailView, { global: { plugins: [router] } })
+  wrapper = mount(EventDetailView, { attachTo, global: { plugins: [router] } })
   await flushPromises()
   return wrapper
 }
+
+describe('the action row status line (#6875)', () => {
+  const THANKS = 'Thanks! We check reports within a few days.'
+
+  function line(view: VueWrapper) {
+    return view.getComponent(ActionStatusLine).get('[role="status"]')
+  }
+
+  async function withThanks() {
+    const view = await mountEvent(night, 'en', [], document.body)
+    view.findComponent(EventShareActions).vm.$emit('update:status', THANKS)
+    await flushPromises()
+    expect(line(view).text()).toBe(THANKS)
+    return view
+  }
+
+  it('is cleared when the page moves to another event', async () => {
+    const view = await withThanks()
+
+    await view.vm.$router.push('/en/events/another-night')
+    await flushPromises()
+
+    expect(line(view).text()).toBe('')
+  })
+
+  it('is cleared by its close button, which then goes and hands focus back to Share', async () => {
+    const view = await withThanks()
+
+    const close = view.get('[data-testid="action-status-close"]')
+    expect(close.attributes('aria-label')).toBe('Close')
+    await close.trigger('click')
+
+    expect(line(view).text()).toBe('')
+    expect(view.find('[data-testid="action-status-close"]').exists()).toBe(false)
+    expect(document.activeElement).toBe(view.get('button[aria-haspopup="menu"]').element)
+  })
+})
 
 function hrefOf(view: VueWrapper, text: string): string | undefined {
   return view
