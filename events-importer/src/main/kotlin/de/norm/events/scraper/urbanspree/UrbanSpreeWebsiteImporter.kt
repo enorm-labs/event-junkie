@@ -188,7 +188,6 @@ class UrbanSpreeWebsiteImporter(
     }
 }
 
-/** Nothing this source withholds needs declaring (#715). */
 val URBAN_SPREE_LIMITATIONS =
     VenueLimitations(
         EventSource.URBAN_SPREE,
