@@ -67,7 +67,7 @@ test("opens the children's page from the footer, which lists only children's eve
   page,
 }) => {
   const features: (string | null)[] = []
-  await page.route(/\/api\/events(\?|$)/, (route) => {
+  await page.route(/\/api\/events(\?(?!.*folded=true)|$)/, (route) => {
     features.push(new URL(route.request().url()).searchParams.get('feature'))
     return json(
       route,

@@ -103,7 +103,7 @@ export async function mockBff(page: Page): Promise<void> {
       promoters: [{ slug: 'mock-promoter', name: 'Mock Promoter' }],
     }),
   )
-  await page.route(/\/api\/events(\?|$)/, (route) => json(route, page1(eventSummaries, 20)))
+  await page.route(/\/api\/events(\?(?!.*folded=true)|$)/, (route) => json(route, page1(eventSummaries, 20)))
   await page.route(/\/api\/venues(\?|$)/, (route) =>
     json(
       route,

@@ -20,7 +20,7 @@ function json(route: Route, body: unknown, status = 200): Promise<void> {
 const emptyEventPage = { content: [], page: 0, size: 50, totalElements: 0, totalPages: 0 }
 
 /** Matches the events search feed (`/api/events?…` or bare `/api/events`), not `/api/events/:slug`. */
-const eventsFeed = /\/api\/events(\?|$)/
+const eventsFeed = /\/api\/events(\?(?!.*folded=true)|$)/
 
 const staticRoutes = [
   { path: '/', name: 'home', title: HOME_TITLE },

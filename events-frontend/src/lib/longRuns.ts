@@ -1,6 +1,7 @@
 // A run of weeks, such as an exhibition, folds out of a day list on the days between its opening and
 // its last days (#2594). It stays findable in the list's "Also running" block. The threshold sits by
 // duration above a club weekend: a 5-day Sisyphos run is that night's main event and stays a card.
+// The BFF folds a paged list by the same two numbers (`LongRuns.kt`, #6906); a test on each side pins them.
 
 import { daysBetween, isOnNow, type EventSpan } from './format'
 

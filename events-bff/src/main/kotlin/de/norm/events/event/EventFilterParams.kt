@@ -1,8 +1,11 @@
 package de.norm.events.event
 
+import de.norm.events.common.QueryParameters
 import de.norm.events.common.TextSearch
 import io.swagger.v3.oas.annotations.Parameter
 import org.springframework.format.annotation.DateTimeFormat
+import org.springframework.http.HttpStatus
+import org.springframework.web.server.ResponseStatusException
 import java.math.BigDecimal
 import java.time.LocalDate
 
@@ -93,10 +96,14 @@ data class EventFilterParams(
     fun toFilter(
         from: LocalDate? = null,
         to: LocalDate? = null,
-        running: Boolean = false
+        running: Boolean = false,
+        fold: LocalDate? = null,
+        folded: Boolean = false
     ): EventFilter =
         EventFilter(
             from = from.takeUnless { running },
+            foldOn = fold,
+            onlyFolded = folded,
             to = to,
             runningFrom = from.takeIf { running },
             runningCutoff = EventFilter.RUNNING_CUTOFF.takeIf { running && from != null },
@@ -138,8 +145,28 @@ data class EventDateRangeParams(
                 "An event that started before 'from' and ends on 'from' before 12:00 stays with the day it started. " +
                 "Without it, 'from' is the earliest start date. Defaults to false."
     )
-    val running: Boolean = false
-)
+    val running: Boolean = false,
+    @field:Parameter(
+        description =
+            "Leaves out every long run that folds on this day, ISO-8601: one longer than 7 calendar days that opened before the day " +
+                "and has at least 3 days left. The list shows them in a block of their own (#6906)."
+    )
+    @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+    val fold: LocalDate? = null,
+    @field:Parameter(description = "With 'fold', returns only the long runs that fold on that day. Without 'fold', a 400.")
+    val folded: Boolean = false
+) {
+    /** These bounds over [filters], for the list and for Following, which take the same parameters (#4079). */
+    fun filter(filters: EventFilterParams): EventFilter {
+        if (folded && fold == null) throw ResponseStatusException(HttpStatus.BAD_REQUEST, "'folded' needs 'fold'")
+        return filters.toFilter(from = from, to = to, running = running, fold = fold, folded = folded)
+    }
+
+    companion object {
+        /** The names these bounds bind, for an endpoint's [QueryParameters]. */
+        val NAMES = QueryParameters.named("from", "to", "running", "fold", "folded")
+    }
+}
 
 /**
  * Trimmed, upper-cased, de-duplicated and sorted, so two orders of the same types are one

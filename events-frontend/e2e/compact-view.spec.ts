@@ -55,7 +55,7 @@ async function mockBff(page: Page): Promise<void> {
   await page.route('**/api/images/**', (route) =>
     route.fulfill({ status: 200, contentType: 'image/png', body: PIXEL }),
   )
-  await page.route(/\/api\/events(\?|$)/, (route) =>
+  await page.route(/\/api\/events(\?(?!.*folded=true)|$)/, (route) =>
     json(route, { content: events, page: 0, size: 24, totalElements: events.length, totalPages: 1 }),
   )
   await page.route(/\/api\/venues(\?|$)/, (route) =>

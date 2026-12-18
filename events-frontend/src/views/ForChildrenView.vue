@@ -18,14 +18,13 @@ import { useAsync } from '@/composables/useAsync'
 import { useCompactView } from '@/composables/useCompactView'
 import {
   type EventSearchParams,
-  type GrownEventPage,
-  growEventSearch,
+  type FoldedEventPage,
+  growFoldedSearch,
 } from '@/composables/useEvents'
 import { useLocalePath } from '@/composables/useLocalePath'
 import { usePagedList } from '@/composables/usePagedList'
 import { FOR_CHILDREN } from '@/lib/eventFeatures'
 import { todayIso } from '@/lib/format'
-import { splitDayList } from '@/lib/longRuns'
 import { CARD_GRID_CLASS, CARD_LIST_CLASS, RESULTS_BAR_CLASS, TEXT_LINK_CLASS } from '@/lib/utils'
 
 const PAGE_SIZE = 20
@@ -47,16 +46,19 @@ const {
   loading,
   retrying,
   run,
-} = useAsync<GrownEventPage>(
-  (): Promise<GrownEventPage> => growEventSearch(params.value, page.value),
+} = useAsync<FoldedEventPage>(
+  (): Promise<FoldedEventPage> => growFoldedSearch(params.value, todayIso(), page.value),
   'errors.subject.forChildren',
   () => `/api/events?${JSON.stringify(params.value)}`,
 )
 
 const { currentPage, totalPages, pageLink } = usePagedList(page, run)
 
-// A run of weeks, such as a Christmas show, folds into "Also running" after its first days (#2594).
-const listed = computed(() => splitDayList(page.value?.content ?? [], todayIso()))
+// A run of weeks, such as a Christmas show, folds into "Running for weeks" after its first days (#2594); the BFF folds it (#6906).
+const listed = computed(() => ({
+  cards: page.value?.content ?? [],
+  alsoRunning: page.value?.folded ?? [],
+}))
 
 /** The list keeps its cards while the next page loads under them. */
 const growing = computed(() => page.value?.page === (params.value.page ?? 0) - 1)

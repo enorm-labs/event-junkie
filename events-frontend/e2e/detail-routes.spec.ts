@@ -75,7 +75,7 @@ const artistBody = {
 const promoterBody = { slug: 'mock-promoter', name: 'Mock Promoter' }
 
 /** Matches the events search feed (`/api/events?…` or bare `/api/events`), not `/api/events/:slug`. */
-const eventsFeed = /\/api\/events(\?|$)/
+const eventsFeed = /\/api\/events(\?(?!.*folded=true)|$)/
 
 const detailRoutes = [
   {

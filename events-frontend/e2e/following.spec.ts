@@ -50,7 +50,7 @@ async function mockBff(
   await page
     .context()
     .addCookies([{ name: 'XSRF-TOKEN', value: 'csrf-1', url: 'http://localhost' }])
-  await page.route(/\/api\/events(\?|$)/, (route) => json(route, emptyPage))
+  await page.route(/\/api\/events(\?(?!.*folded=true)|$)/, (route) => json(route, emptyPage))
   await page.route(/\/api\/venues\/mock-venue/, (route) => json(route, venue))
   await page.route(/\/api\/(auth|me)(\/|$|\?)/, (route) => {
     const request = route.request()
@@ -318,7 +318,7 @@ test('one genre alone saves with a single press, and Following lists it with its
     eventDate: '2026-10-30',
     venue: { slug: 'mock-venue', name: 'Mock Venue' },
   }
-  await page.route(/\/api\/events(\?|$)/, (route) =>
+  await page.route(/\/api\/events(\?(?!.*folded=true)|$)/, (route) =>
     json(route, { ...emptyPage, content: [tonight], totalElements: 7, totalPages: 1 }),
   )
   await page.goto('/en/events?genre=techno')
@@ -354,7 +354,7 @@ test('one genre alone saves with a single press, and Following lists it with its
 
 test('signed out, Save search leads to sign-in', async ({ page }) => {
   await mockBff(page, false)
-  await page.route(/\/api\/events(\?|$)/, (route) =>
+  await page.route(/\/api\/events(\?(?!.*folded=true)|$)/, (route) =>
     json(route, {
       ...emptyPage,
       content: [{ slug: 'x', title: 'X', eventDate: '2026-10-30' }],

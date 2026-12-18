@@ -70,7 +70,7 @@ async function mockBff(page: Page): Promise<void> {
       status: 'SCHEDULED',
     })
   })
-  await page.route(/\/api\/events(\?|$)/, (route) =>
+  await page.route(/\/api\/events(\?(?!.*folded=true)|$)/, (route) =>
     json(route, { content: events, page: 0, size: 20, totalElements: 2, totalPages: 1 }),
   )
   await page.route(/\/api\/venues(\?|$)/, (route) =>

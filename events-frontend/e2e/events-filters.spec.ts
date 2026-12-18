@@ -118,7 +118,7 @@ test.beforeEach(async ({ page }) => {
     }),
   )
   // Serve the search feed based on the query params the frontend sends.
-  await page.route(/\/api\/events(\?|$)/, (route) =>
+  await page.route(/\/api\/events(\?(?!.*folded=true)|$)/, (route) =>
     json(route, eventsResponseFor(new URL(route.request().url()).searchParams)),
   )
 })
@@ -457,7 +457,10 @@ test('a past range reads latest first, and the visitor can flip it', async ({ pa
   const sorts: (string | null)[] = []
   page.on('request', (request) => {
     const url = new URL(request.url())
-    if (url.pathname.endsWith('/api/events')) sorts.push(url.searchParams.get('sort'))
+    // The "Running for weeks" block's request sends no sort (#6906); the page's request is the one to read.
+    if (url.pathname.endsWith('/api/events') && !url.searchParams.has('folded')) {
+      sorts.push(url.searchParams.get('sort'))
+    }
   })
   const range = `from=${isoDaysFromNow(-60)}&to=${isoDaysFromNow(-30)}`
   await page.goto(`/events?${range}`)
@@ -484,7 +487,10 @@ test('the upcoming list sorts by date or by newest added', async ({ page }) => {
   const sorts: (string | null)[] = []
   page.on('request', (request) => {
     const url = new URL(request.url())
-    if (url.pathname.endsWith('/api/events')) sorts.push(url.searchParams.get('sort'))
+    // The "Running for weeks" block's request sends no sort (#6906); the page's request is the one to read.
+    if (url.pathname.endsWith('/api/events') && !url.searchParams.has('folded')) {
+      sorts.push(url.searchParams.get('sort'))
+    }
   })
   await page.goto('/events')
 

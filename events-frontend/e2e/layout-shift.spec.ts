@@ -64,7 +64,7 @@ test.beforeEach(async ({ page }) => {
   await page.route('**/api/images/**', (route) =>
     route.fulfill({ status: 200, contentType: 'image/png', body: PIXEL }),
   )
-  await page.route(/\/api\/events(\?|$)/, (route) =>
+  await page.route(/\/api\/events(\?(?!.*folded=true)|$)/, (route) =>
     json(route, { content: events, page: 0, size: 20, totalElements: 20, totalPages: 1 }, 500),
   )
   await page.route(/\/api\/events\/shift-gig-1$/, (route) =>

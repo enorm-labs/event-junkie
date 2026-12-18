@@ -32,7 +32,7 @@ function eventPage(titles: string[]) {
 }
 
 const todayFeed = /\/api\/events\/today/
-const upcomingFeed = /\/api\/events(\?|$)/
+const upcomingFeed = /\/api\/events(\?(?!.*folded=true)|$)/
 
 const todayEvents = [
   { slug: 'tonight-show', title: 'Tonight Show', eventDate: '2026-07-01', startTime: '21:00' },

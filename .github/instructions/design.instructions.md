@@ -146,7 +146,7 @@ have their own edge, down parts one card's last line of text from the next card'
   ([#2594](https://github.com/enorm-labs/event-junkie/issues/2594)). It is a card on its opening day and on its last 3 days, where its state word is
   "Closes <weekday>". On the days between it moves into the collapsed "Running for weeks" block at the end of the list (`AlsoRunning.vue`), whose hint says what it holds, as the same card
   or row the list draws. The split is `lib/longRuns.ts`, by duration and not by type: a 5-day club weekend is that night's main event and stays a card every
-  day. It applies to Today on the home page and On now, to a date range on its first day, and to `/events` with no range on today, which would otherwise open on exhibitions that started months ago (#4656).
+  day. It applies to Today on the home page and On now, to a date range on its first day, and to `/events` with no range on today, which would otherwise open on exhibitions that started months ago (#4656). A paged list leaves the fold to the BFF (`fold` and `folded` on `GET /api/events`, #6906), so each page holds 20 events and the block holds every run folded that day; On now and Today are one unpaged list and fold on the device.
 - **The compact view is the one place a list has no posters** ([#1371](https://github.com/enorm-labs/event-junkie/issues/1371)): `EventRow` / `VenueRow`,
   one text row each in a single column, `CARD_LIST_CLASS` drawing a hairline between rows and nothing around them, carrying what the card carries under its
   poster and no more. The poster view stays the default. **The rows render no image element at all** — a hidden `<img>` is still downloaded.
