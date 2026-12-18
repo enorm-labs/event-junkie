@@ -129,7 +129,7 @@ internal fun inScope(categories: Set<String>): Boolean = categories.isEmpty() ||
  * `Tanz` row alone is a dance evening to a live musician, as a ceilidh is (EVENT_SCOPE.md §3.1). An uncategorised
  * row that starts at [LATE_START] is a club night, else it takes the default.
  */
-internal fun typeOf(
+private fun typeOf(
     categories: Set<String>,
     start: LocalTime?
 ): String? =

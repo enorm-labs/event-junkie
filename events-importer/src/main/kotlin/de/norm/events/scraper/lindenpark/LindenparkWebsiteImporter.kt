@@ -42,7 +42,7 @@ class LindenparkWebsiteImporter(
 private val logger = KotlinLogging.logger {}
 
 /** The page's row, or null when its page puts it out of scope. */
-internal fun inScope(
+private fun inScope(
     listed: ScrapedEvent,
     page: LindenparkEventPage
 ): ScrapedEvent? {
