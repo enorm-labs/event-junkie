@@ -99,7 +99,7 @@ class TWerkProgrammScraper(
  * A date the house lists but does not stage as a show (EVENT_SCOPE.md §3.2): Ecstatic Dance Potsdam,
  * a `Tanzworkshop` without alcohol, phones or talk that everyone dances at.
  */
-internal fun isOutOfScope(event: ScrapedEvent): Boolean =
+private fun isOutOfScope(event: ScrapedEvent): Boolean =
     event.subtitle?.let { WORKSHOP.containsMatchIn(it) } == true || ECSTATIC_DANCE.containsMatchIn(event.title)
 
 /** An age under ten in the title: `Murmels Reise (4+)`. */

@@ -263,7 +263,7 @@ class ZennerApiScraper(
 /**
  * A flea market or an ice-skating slot, which EVENT_SCOPE.md §3.2 leaves out. The `Eisdisko` stays: a DJ plays on the ice.
  */
-internal fun isOutOfScope(title: String): Boolean = OUT_OF_SCOPE.containsMatchIn(title)
+private fun isOutOfScope(title: String): Boolean = OUT_OF_SCOPE.containsMatchIn(title)
 
 private val OUT_OF_SCOPE = Regex("""flohmarkt|\beislaufen\b|\bdinner\b|gans\s*essen""", RegexOption.IGNORE_CASE)
 

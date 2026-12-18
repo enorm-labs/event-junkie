@@ -117,7 +117,7 @@ class ApostelPaulusKircheWidgetScraper {
 }
 
 /** A service, or a night of orchestral or period music (EVENT_SCOPE.md §3.4). A Candlelight programme is neither. */
-internal fun isOutOfScope(
+private fun isOutOfScope(
     title: String,
     contributor: String?,
     categories: List<String>

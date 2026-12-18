@@ -46,7 +46,7 @@ abstract class AbstractBigFeelingVenueImporter(
 private val logger = KotlinLogging.logger {}
 
 /** The page's row, or null when its text bills an orchestra (EVENT_SCOPE.md §3.4). */
-internal fun inScope(
+private fun inScope(
     listed: ScrapedEvent,
     page: ScrapedEvent
 ): ScrapedEvent? {
