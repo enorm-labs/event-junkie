@@ -8,7 +8,8 @@ const { t, n } = useI18n()
 </script>
 
 <template>
-  <!-- From our own copy of VBB's stop data (#2724): the page asks no third party. -->
+  <!-- From our own copy of VBB's stop data (#2724): the page asks no third party. The distance is the walk,
+       which the eye takes from the context and a screen reader hears. -->
   <ul
     v-if="stops?.length"
     :aria-label="t('detail.venue.nearbyStops')"
@@ -19,9 +20,10 @@ const { t, n } = useI18n()
       {{ stop.name
       }}<span class="text-muted-foreground"
         ><template v-if="stop.lines?.length">{{ ` · ${stop.lines.join(', ')}` }}</template>{{ ' · '
-        }}<span class="whitespace-nowrap">{{
-          t('detail.venue.walk', { metres: n(stop.walkingMetres ?? 0) })
-        }}</span></span
+        }}<span class="whitespace-nowrap"
+          >{{ t('detail.venue.walk', { metres: n(stop.walkingMetres ?? 0) })
+          }}<span class="sr-only">{{ ` ${t('detail.venue.walkOnFoot')}` }}</span></span
+        ></span
       >
     </li>
   </ul>

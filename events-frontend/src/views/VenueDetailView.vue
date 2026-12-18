@@ -5,8 +5,6 @@ import BaseBadge from '@/components/BaseBadge.vue'
 import BaseDetailView from '@/components/BaseDetailView.vue'
 import DetailLinks, { type DetailLink } from '@/components/DetailLinks.vue'
 import { serviceIcons } from '@/lib/serviceIcons'
-import DirectionsLink from '@/components/DirectionsLink.vue'
-import NearbyStops from '@/components/NearbyStops.vue'
 import { useFormat } from '@/composables/useFormat'
 import { useLocalePath } from '@/composables/useLocalePath'
 import { useDetailPage } from '@/composables/useDetailPage'
@@ -22,6 +20,7 @@ import { programmeLink } from '@/lib/programmeLink'
 import { venueClosure } from '@/lib/venueClosure'
 import PageSection from '@/components/PageSection.vue'
 import SectionLabel from '@/components/SectionLabel.vue'
+import VenueGettingThere from '@/components/VenueGettingThere.vue'
 import { withReferral } from '@/lib/referral'
 import type { Locale } from '@/i18n/locales'
 import { TEXT_LINK_CLASS, UNDERLINED_LINK_CLASS } from '@/lib/utils'
@@ -32,12 +31,7 @@ const { entity: venue, detail } = useDetailPage('venue', useVenue, venuePageMeta
 
 const addressLine = computed(() => venueLocationLine(venue.value))
 
-/** The map centred on this venue with its pin open; none without a coordinate to centre on. */
-const mapLink = computed(() =>
-  venue.value?.slug && venuePosition(venue.value)
-    ? { path: localePath('/map'), query: { focus: venue.value.slug } }
-    : null,
-)
+const located = computed(() => venuePosition(venue.value ?? undefined) !== null)
 
 // A MusicVenue carries the address and coordinates the page already displays. No rich result rides
 // on it the way it does for events, but it is accurate and it is what ties an event's `location`
@@ -273,21 +267,15 @@ const programme = computed(() => {
     </section>
 
     <PageSection
-      v-if="addressLine || mapLink || venue?.nearbyStops?.length"
+      v-if="addressLine || located || venue?.nearbyStops?.length"
       data-testid="venue-getting-there"
       :title="t('detail.venue.gettingThere')"
     >
-      <div class="space-y-3">
-        <div v-if="addressLine || mapLink" class="space-y-1 text-body text-muted-foreground">
-          <p v-if="addressLine" data-testid="venue-address">{{ addressLine }}</p>
-          <p v-if="mapLink" data-testid="venue-map-links">
-            <RouterLink :to="mapLink" :class="TEXT_LINK_CLASS" data-testid="venue-map-link">{{
-              t('detail.venue.onMap')
-            }}</RouterLink
-            >{{ ' · ' }}<DirectionsLink :venue="venue" />
-          </p>
-        </div>
-        <NearbyStops :stops="venue?.nearbyStops" />
+      <div class="space-y-1">
+        <p v-if="addressLine" class="text-body text-muted-foreground" data-testid="venue-address">
+          {{ addressLine }}
+        </p>
+        <VenueGettingThere :place="venue" :stops="venue?.nearbyStops" />
       </div>
     </PageSection>
   </BaseDetailView>

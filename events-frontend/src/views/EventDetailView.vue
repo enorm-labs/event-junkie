@@ -5,9 +5,7 @@ import { ExternalLink, Ticket } from '@lucide/vue'
 import { Button } from '@/components/ui/button'
 import BaseBadge from '@/components/BaseBadge.vue'
 import CachedImage from '@/components/CachedImage.vue'
-import DirectionsLink from '@/components/DirectionsLink.vue'
 import ErrorLine from '@/components/ErrorLine.vue'
-import NearbyStops from '@/components/NearbyStops.vue'
 import EventCard from '@/components/EventCard.vue'
 import FormattedDescription from '@/components/FormattedDescription.vue'
 import EventLineup from '@/components/EventLineup.vue'
@@ -20,6 +18,7 @@ import ReportProblem from '@/components/ReportProblem.vue'
 import EventWhen from '@/components/EventWhen.vue'
 import PickBadge from '@/components/PickBadge.vue'
 import SectionLabel from '@/components/SectionLabel.vue'
+import VenueGettingThere from '@/components/VenueGettingThere.vue'
 import { useActionStatus } from '@/composables/useActionStatus'
 import { useCompactView } from '@/composables/useCompactView'
 import { useEvent } from '@/composables/useEvent'
@@ -36,8 +35,8 @@ import { eventPageMeta, notFoundPageMeta, placeholderPageMeta } from '@/lib/page
 import { useStructuredData } from '@/composables/useStructuredData'
 import { eventPageJsonLd } from '@/lib/structuredData'
 import type { Locale } from '@/i18n/locales'
-import { formatPrice, isPastEvent, isRunningEvent } from '@/lib/format'
-import { eventPlace, venuePosition } from '@/lib/mapPins'
+import { formatPrice, isPastEvent, isRunningEvent, venueLocationLine } from '@/lib/format'
+import { eventPlace } from '@/lib/mapPins'
 import {
   CARD_GRID_CLASS,
   CARD_LIST_CLASS,
@@ -184,7 +183,6 @@ function derivedGenreNote(origin: string | undefined): string | undefined {
 // A venue without a coordinate gets no route (#2767).
 // A relocated night routes to its new house, and to nowhere when we do not list that house.
 const place = computed(() => (event.value ? eventPlace(event.value) : undefined))
-const hasDirections = computed(() => venuePosition(place.value) !== null)
 
 // A venue move reads under the venue's name, not in the When block (#2725).
 const { changeLines } = useEventChanges()
@@ -538,18 +536,24 @@ useStructuredData(() => (event.value ? eventPageJsonLd(event.value, locale.value
             >
               {{ t('events.detail.movedUnannounced') }}
             </p>
+            <!-- The venue page's format, with the district; the city only where no district is known. -->
             <p v-if="event.venue.address" class="text-body text-muted-foreground">
-              {{ event.venue.address
-              }}<template v-if="event.venue.city">, {{ event.venue.city }}</template>
+              <template v-if="event.venue.district">{{ venueLocationLine(event.venue) }}</template
+              ><template v-else
+                >{{ event.venue.address
+                }}<template v-if="event.venue.city">, {{ event.venue.city }}</template></template
+              >
             </p>
           </template>
           <p v-for="(change, index) in venueChanges" :key="index" class="text-body">
             <span class="font-medium">{{ change.text }}</span
             ><span v-if="change.ago" class="text-muted-foreground"> · {{ change.ago }}</span>
           </p>
-          <p v-if="hasDirections" class="text-body"><DirectionsLink :venue="place" /></p>
           <!-- The stations are the listed venue's, so a relocated night shows none rather than the old address's. -->
-          <NearbyStops v-if="event.status !== 'RELOCATED'" :stops="event.nearbyStops" />
+          <VenueGettingThere
+            :place="place"
+            :stops="event.status === 'RELOCATED' ? undefined : event.nearbyStops"
+          />
         </div>
 
         <div v-if="hasTickets" class="space-y-1">
