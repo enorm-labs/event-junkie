@@ -31,13 +31,19 @@ withDefaults(
          default is what the club stamp's own wordmark is set at, and `tracking-tight` was a
          lowercase setting that cramps caps. Never wraps: a header row out of room folded it onto two
          lines instead of overflowing, which the overflow guard could not see (#2357). -->
+    <!-- The stamp family (BRANDING.md §4b): a single-rule square frame in the text's own ink, at the
+         family's -2.5° tilt, so the wordmark reads as the hero stamp's clean sibling. One ink: no
+         part of a logo takes the accent colour. The frame sits on the inner span because
+         `not-sr-only` resets padding to 0, which pressed the frame against the letters. -->
     <!-- eslint-disable vue/no-restricted-class -- the wordmark is a logo, set outside the type scale -->
     <span
       :class="alwaysShowWordmark ? '' : 'sr-only sm:not-sr-only'"
-      class="font-wordmark text-lg font-bold whitespace-nowrap text-foreground uppercase"
+      class="font-wordmark text-base leading-none font-bold whitespace-nowrap text-foreground uppercase"
     >
       <!-- eslint-enable vue/no-restricted-class -->
-      Event <span class="text-primary">Junkie</span>
+      <span class="inline-block rotate-stamp border-2 border-current px-1.5 py-1"
+        >Event Junkie</span
+      >
     </span>
   </span>
 </template>

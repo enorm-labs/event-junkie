@@ -94,6 +94,12 @@
   --radius-xl: calc(var(--radius) + 4px);
 }
 
+/* The stamp family's tilt: every logo sits at -2.5 degrees (docs/BRANDING.md §4b). A named utility
+   because the value carries brand meaning, and Tailwind's own rotate scale stops at whole degrees. */
+@utility rotate-stamp {
+  rotate: -2.5deg;
+}
+
 :root {
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);

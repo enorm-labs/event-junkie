@@ -35,3 +35,20 @@ export async function displaySetting(page: Page, group: string, option: string):
   }
   return popover.getByRole('group', { name: group, exact: true }).getByRole('button', { name: option, exact: true })
 }
+
+/**
+ * How many lines the header wordmark's text is set on, for `locator.evaluate`. Counts the text's
+ * own line boxes, so the stamp frame's padding and tilt (BRANDING.md §4b) do not read as a wrap
+ * the way a height check against the line height did. Self-contained: Playwright serialises it.
+ */
+export function wordmarkLines(el: Element): number {
+  const range = document.createRange()
+  range.selectNodeContents(el)
+  const centres = [...range.getClientRects()]
+    .filter((r) => r.width > 0 && r.height > 0)
+    .map((r) => (r.top + r.bottom) / 2)
+    .sort((a, b) => a - b)
+  // Boxes on one line share a centre, give or take the tilt; a new line starts a full line lower.
+  const gap = parseFloat(getComputedStyle(el).fontSize) / 2
+  return centres.filter((c, i) => i === 0 || c - centres[i - 1]! > gap).length
+}
