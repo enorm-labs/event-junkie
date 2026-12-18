@@ -46,6 +46,12 @@ class DeutscheOperCalendarScraperTest {
     }
 
     @Test
+    fun `a co-production line that names two partners bills each as a promoter`() {
+        page("club-nights").events.single { it.title == "Glam Night nach Rigoletto" }.promoters shouldContainExactly
+            listOf("Shan Rahimkhan Berlin", "MAC Cosmetics")
+    }
+
+    @Test
     fun `drops the Atelier workshop and the Salon's talk, and keeps a Jazz & Lyrics night as a concert`() {
         val events = page("workshop").events
 
