@@ -49,6 +49,19 @@ class CapitolKwSeriesPageScraperTest {
     }
 
     @Test
+    fun `a title bills its act before the colon, as the text spells it (events 19163, 19164)`() {
+        events.associate { it.title to it.artists.map { act -> act.name } } shouldBe
+            mapOf(
+                "DISTEL-Jahresrückblick 2026: GUT IM ABGANG" to emptyList(),
+                "MICHAEL RANZ: IN DER BLÜTE MEINER ABNUTZUNG" to listOf("Michael Ranz"),
+                "ACADEMIXER: MEHR DAVON" to listOf("ACADEMIXER"),
+                "SCHWARZE GRÜTZE: ELEGANT IM PORZELLANLADEN" to listOf("SCHWARZE GRÜTZE"),
+                "MTS: 50 Jahre LP MUT TATENDRANG SCHÖNHEIT" to listOf("MTS")
+            )
+        CapitolKwSeriesPageScraper.titleActs("ABBA Tribute Show: Waterloo", null).shouldBeEmpty()
+    }
+
+    @Test
     fun `types a night by its title, then by the line above it`() {
         CapitolKwSeriesPageScraper.eventTypeOf("Lesung mit Katja Muster", null) shouldBe EventType.READING
         CapitolKwSeriesPageScraper.eventTypeOf("ABBA Tribute Show", null) shouldBe EventType.CONCERT

@@ -70,12 +70,14 @@ private const val PLACE_RUN = """$PLACE_TOKEN(?:[\s,@|·•-]+$PLACE_TOKEN)*"""
  * - Berlin"`, `" | Urban Spree Berlin"`, `", BERLIN"`, `" @Urban Spree"`, `" • URBAN SPREE"`) and
  * the prose `" live at Urban Spree Berlin"`. The delimiter or `live at` is required, so "Isolation Berlin" is never
  * truncated: only "Isolation Berlin - Urban Spree" loses its tail, and the band survives the
- * second pass because a bare space does not open one.
+ * second pass because a bare space does not open one. The venue's own name needs no delimiter, because no act ends
+ * with it: `"GIRLWOMAN Urban Spree, Berlin"` is Girlwoman (event 19247).
  */
 private val VENUE_TAIL_PATTERN =
     Regex(
         """\s*[-–—|,@•]+\s*(?:live\s+at\s+)?@?\s*$PLACE_RUN\s*[.,]?\s*$""" +
-            """|\s+live\s+at\s+$PLACE_RUN\s*[.,]?\s*$""",
+            """|\s+live\s+at\s+$PLACE_RUN\s*[.,]?\s*$""" +
+            """|(?<=\S)\s+urban\s*spree(?:[\s,@|·•-]+$PLACE_TOKEN)*\s*[.,]?\s*$""",
         RegexOption.IGNORE_CASE
     )
 

@@ -64,6 +64,16 @@ class TiffanyClubDetailPageScraperTest {
     }
 
     @Test
+    fun `reads the DJs a party's blurb names under a heading (event 19102)`() {
+        scraper.djs("Two worlds. One dancefloor.\n\nSOUND BY\nLARS ABRAHAM · TIEMPO · DANI\n\nMUSIC\nReggaeton · Hip Hop").map { it.name } shouldBe
+            listOf("LARS ABRAHAM", "TIEMPO", "DANI")
+        scraper.djs("• Dance & House 🔥\n\n🎧 BEST POLISH DJs:\n🔥 DJ SK99\n🔥 DJ MAMOR\n🔥 PATRYK BEAT\n\n📅 SAMSTAG").map { it.name } shouldBe
+            listOf("DJ SK99", "DJ MAMOR", "PATRYK BEAT")
+        scraper.djs("📍 Location: Tiffany Club Berlin\n\n🎧 Featuring: DJ Daisy").map { it.name } shouldBe listOf("DJ Daisy")
+        scraper.djs("Unsere DJs sorgen für den perfekten Soundtrack.") shouldBe emptyList()
+    }
+
+    @Test
     fun `returns null for a page without a blurb`() {
         scraper.scrapeDescription(fixtureDocument("tiffanyclub/tiffanyclub-detail-private.html", eventUrl)).shouldBeNull()
     }

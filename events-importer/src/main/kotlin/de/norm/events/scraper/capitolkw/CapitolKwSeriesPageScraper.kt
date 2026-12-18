@@ -1,11 +1,14 @@
 package de.norm.events.scraper.capitolkw
 
+import de.norm.events.event.ArtistRole
 import de.norm.events.event.EventType
 import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.SCRAPER_JSON
+import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.childrensShowPhrase
 import de.norm.events.scraper.forChildrenIf
+import de.norm.events.scraper.isNonArtistName
 import de.norm.events.scraper.parseEventStatus
 import de.norm.events.scraper.parseIsoDate
 import de.norm.events.scraper.parseListing
@@ -25,6 +28,7 @@ import java.nio.charset.StandardCharsets
  * The page embeds the whole series as `var filme = {…}` in an inline script, so the parser reads that JSON, not the DOM.
  * Each `film` is one production with its own `termine`, one per show, so a production with two dates gives two rows.
  * `nachtext` is the line the CMS prints under the title: `AUSVERKAUFT!` marks the show sold out.
+ * A title bills its act before a colon, in capitals: `MICHAEL RANZ: IN DER BLÜTE MEINER ABNUTZUNG` (events 19163, 19164).
  */
 class CapitolKwSeriesPageScraper {
     private val logger = KotlinLogging.logger {}
@@ -76,10 +80,11 @@ class CapitolKwSeriesPageScraper {
         val subtitle = facts.stringOrNull("vortext")
         val note = facts.stringOrNull("nachtext").orEmpty()
         val type = eventTypeOf(title, subtitle)
+        val description = facts.stringOrNull("inhalt")
         return ScrapedEvent(
             title = title,
             subtitle = subtitle,
-            description = facts.stringOrNull("inhalt"),
+            description = description,
             eventType = (type ?: FALLBACK_TYPE).name,
             typeIsFallback = type == null,
             eventDate = date,
@@ -90,7 +95,8 @@ class CapitolKwSeriesPageScraper {
             sourceId = "${EventSource.CAPITOL_KOENIGS_WUSTERHAUSEN.sourceIdPrefix}$id-$date",
             ticketUrl = show.stringOrNull("external_ticket_url"),
             soldOut = SOLD_OUT.containsMatchIn(note),
-            status = parseEventStatus(note)
+            status = parseEventStatus(note),
+            artists = titleActs(title, description)
         ).forChildrenIf(childrensShowPhrase(title, subtitle))
     }
 
@@ -119,6 +125,25 @@ class CapitolKwSeriesPageScraper {
             title: String,
             subtitle: String?
         ): EventType? = typeIn(title) ?: subtitle?.let(::typeIn)
+
+        /**
+         * The act before the title's colon, as the text spells it when the text names it: `Michael Ranz` for `MICHAEL RANZ`.
+         * A head with a digit or a format word names a production, not an act: `DISTEL-Jahresrückblick 2026`.
+         */
+        internal fun titleActs(
+            title: String,
+            description: String?
+        ): List<ScrapedArtist> {
+            val head = title.substringBefore(ACT_COLON, "").trim()
+            if (!ACT_HEAD.matches(head) || typeIn(head) != null || isNonArtistName(head)) return emptyList()
+            val spelled = description?.let { Regex("""(?<!\p{L})${Regex.escape(head)}(?!\p{L})""", RegexOption.IGNORE_CASE).find(it)?.value }
+            return listOf(ScrapedArtist(name = spelled ?: head, role = ArtistRole.HEADLINER, titleDerived = true))
+        }
+
+        private const val ACT_COLON = ": "
+
+        /** Words of letters, joined by spaces, `&`, `.` or `-`. */
+        private val ACT_HEAD = Regex("""\p{L}[\p{L} .&'-]*""")
 
         private fun typeIn(text: String): EventType? = TYPES.firstOrNull { (_, words) -> words.containsMatchIn(text) }?.first
 

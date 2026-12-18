@@ -1,6 +1,9 @@
 package de.norm.events.scraper.tiffanyclub
 
+import de.norm.events.event.ArtistRole
 import de.norm.events.genretag.isGenreLabel
+import de.norm.events.scraper.ScrapedArtist
+import de.norm.events.scraper.isNonArtistName
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
 import org.jsoup.nodes.TextNode
@@ -15,6 +18,8 @@ import org.jsoup.nodes.TextNode
  *
  * The blurb stays plain on purpose (#6023): its bold is layout, promo shouts (`**ALLE TICKETS KOSTEN NUR 1€!**`) and labels
  * (`**LOCATION:** TIFFANY CLUB`, `**Was dich erwartet:**`).
+ *
+ * A party's blurb can name its DJs under a heading ([djs]); the listing names none.
  */
 class TiffanyClubDetailPageScraper {
     fun scrapeDescription(document: Document): String? =
@@ -55,6 +60,24 @@ class TiffanyClubDetailPageScraper {
             }?.takeIf { it.isNotEmpty() }
             ?.joinToString(", ")
 
+    /**
+     * The DJs a blurb names under a heading: `SOUND BY` above `LARS ABRAHAM · TIEMPO · DANI` (event 19102), `BEST POLISH DJs:`
+     * above one DJ a line, or `Featuring: DJ Daisy`. A heading with nothing after it heads the lines below it, up to the
+     * paragraph's end. `Unsere DJs sorgen für …` is prose, not a heading, and names no one.
+     */
+    fun djs(description: String?): List<ScrapedArtist> {
+        val lines = description?.lines() ?: return emptyList()
+        val (at, heading) = lines.withIndex().firstNotNullOfOrNull { (i, line) -> DJ_HEADING.find(line)?.let { i to it } } ?: return emptyList()
+        val rest = heading.groupValues[1].trim()
+        val names = if (rest.isNotEmpty()) listOf(rest) else lines.drop(at + 1).takeWhile { it.isNotBlank() }
+        return names
+            .flatMap { it.split(DJ_SEPARATOR) }
+            .map { it.replace(LEADING_SYMBOLS, "").trim() }
+            .filter { it.isNotEmpty() && !isNonArtistName(it) }
+            .distinct()
+            .map { ScrapedArtist(it, ArtistRole.HEADLINER) }
+    }
+
     /** The text after the `Musik:` label, or the lines below a bare label up to the paragraph's end. */
     private fun musicText(description: String): String? {
         val lines = description.lines()
@@ -68,6 +91,13 @@ class TiffanyClubDetailPageScraper {
         const val LINE_BREAK = "\uE000"
 
         const val GUEST_LIST_NOTE = "Hinweis zur Gästeliste"
+
+        /** `SOUND BY`, `Featuring:`, or up to three words before `DJs`, alone on the line or before a colon. */
+        val DJ_HEADING = Regex("""^[^\p{L}]*(?:sound\s+by|featuring|(?:\p{L}+\s+){0,3}DJs)\s*(?::\s*(.*))?$""", RegexOption.IGNORE_CASE)
+        val DJ_SEPARATOR = Regex("""\s*[·•,|]\s*""")
+
+        /** An emoji or a bullet before a name: `🔥 DJ SK99`. */
+        val LEADING_SYMBOLS = Regex("""^[^\p{L}\p{N}]+""")
 
         val MUSIC_LINE = Regex("""^\s*Musik\s*:\s*(.*)""", RegexOption.IGNORE_CASE)
 

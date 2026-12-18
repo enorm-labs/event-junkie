@@ -65,6 +65,29 @@ class PasApiScraperTest {
         }
 
     @Test
+    fun `an event with no cost takes its prices from the Tickets lines of its text (event 19235)`() {
+        val night =
+            JsonMapper().let { mapper ->
+                val root = mapper.readTree(fixtureText("pas/pas-events.json")) as ObjectNode
+                val events = root.withArray("events")
+                val first = events.first() as ObjectNode
+                first.put("cost", "")
+                first.withObject("cost_details").putArray("values")
+                first.put(
+                    "description",
+                    "<p>Only 80 tickets.</p><p><strong>Tickets 🎫</strong><br>" +
+                        "15 € — <a href=\"https://example.de/t\">buy on our site</a><br>20 € — at the entrance</p>"
+                )
+                events.removeAll()
+                events.add(first)
+                scraper.scrapePage(mapper.writeValueAsString(root)).events.single()
+            }
+
+        night.pricePresale shouldBe BigDecimal("15")
+        night.priceBoxOffice shouldBe BigDecimal("20")
+    }
+
+    @Test
     fun `reads every event except the two held at other venues`() {
         page.events shouldHaveSize 21
         page.events.none { it.sourceId == "pas:pas-berlin-at-zk-u-openhaus-event" } shouldBe true

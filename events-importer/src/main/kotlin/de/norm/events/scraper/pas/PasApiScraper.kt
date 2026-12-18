@@ -26,6 +26,7 @@ import de.norm.events.scraper.tecTermNames
 import de.norm.events.scraper.tecText
 import io.github.oshai.kotlinlogging.KotlinLogging
 import tools.jackson.databind.JsonNode
+import java.math.BigDecimal
 
 /**
  * Pure JSON parser for PAS's **The Events Calendar** REST API; the page shape and the field readers are [parseTecPage]'s.
@@ -46,6 +47,8 @@ import tools.jackson.databind.JsonNode
  * - **A title that is one name is a series night**, unless the description prints it as `Sacrifices:` above its players: then it is the band (event 15320).
  * - **A `Kick-off:` title names the occasion, not the acts** (`Kick-off: Jazzfest Community Week & Kiez-Session #1`), so it bills none.
  * - **The tags mix styles with formats**, so only the styles are the genre.
+ * - **An event with no `cost` can print its prices in the text**, one `<amount> € — <channel>` line each under a `Tickets`
+ *   line: `15 € — buy on our site`, `20 € — at the entrance` (event 19235).
  */
 class PasApiScraper {
     private val logger = KotlinLogging.logger {}
@@ -80,6 +83,8 @@ class PasApiScraper {
         val doors = labelledClock(flat, DOORS_LABELS)
         val end = event.tecDateTime("end_date")?.takeIf { it.isAfter(start) }
         val prices = event.tecCostAmounts()
+        val printed = if (prices.isEmpty()) ticketLines(description) else emptyList()
+        val doorLine = printed.firstOrNull { (_, channel) -> AT_THE_DOOR.containsMatchIn(channel) }
 
         return ScrapedEvent(
             title = title,
@@ -102,7 +107,8 @@ class PasApiScraper {
                     .distinct()
                     .joinToString(", ")
                     .ifEmpty { null },
-            pricePresale = tecFromPrice(prices),
+            pricePresale = tecFromPrice(prices) ?: printed.firstOrNull { it != doorLine }?.first,
+            priceBoxOffice = doorLine?.first,
             priceNote = event.tecText("cost")?.takeIf { prices.size > 1 },
             soldOut = cleanedTitle.soldOut,
             artists = if (eventType == EventType.CONCERT.name) billedActs(cleanedTitle.text, descriptionHtml) else emptyList(),
@@ -198,6 +204,8 @@ class PasApiScraper {
         /** A title that opens a festival or a season, `Kick-off: …`: what follows the colon is the occasion. */
         val KICK_OFF = Regex("""^kick-?off\s*:""", RegexOption.IGNORE_CASE)
 
+        val AT_THE_DOOR = Regex("""entrance|\bdoor\b|abendkasse|\bkasse\b""", RegexOption.IGNORE_CASE)
+
         val SET_SEPARATOR = Regex("""\s+/\s+""")
 
         /** A player's instrument after the name, `Beth Ellen Rosenbaum (piano)`; a country code such as `(CH)` stays. */
@@ -247,3 +255,18 @@ private fun inferredType(
     title: String,
     creditedPlayers: Int
 ): String = inferUnmarkedTitleType(title).let { if (it == EventType.OTHER.name && creditedPlayers > 1) EventType.CONCERT.name else it }
+
+/** The amounts and channels of the `<amount> € — <channel>` lines under the text's `Tickets` line. */
+private fun ticketLines(description: String?): List<Pair<BigDecimal, String>> {
+    val lines = description?.lines() ?: return emptyList()
+    val heading = lines.indexOfFirst { TICKETS_HEADING.matches(it) }
+    if (heading < 0) return emptyList()
+    return lines
+        .drop(heading + 1)
+        .takeWhile { it.isNotBlank() }
+        .mapNotNull { line -> TICKET_LINE.find(line)?.let { BigDecimal(it.groupValues[1].replace(',', '.')) to it.groupValues[2] } }
+}
+
+/** `Tickets 🎫`: the word, then nothing but symbols. */
+private val TICKETS_HEADING = Regex("""^\s*Tickets\b[^\p{L}\p{N}]*$""", RegexOption.IGNORE_CASE)
+private val TICKET_LINE = Regex("""^\s*(\d+(?:[.,]\d{1,2})?)\s*€\s*[—–-]\s*(.+)$""")

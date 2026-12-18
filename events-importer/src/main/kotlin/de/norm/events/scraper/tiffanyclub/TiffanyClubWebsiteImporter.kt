@@ -1,12 +1,14 @@
 package de.norm.events.scraper.tiffanyclub
 
 import de.norm.events.common.BERLIN
+import de.norm.events.event.EventType
 import de.norm.events.scraper.AbstractSinglePageWebsiteImporter
 import de.norm.events.scraper.AcceptedLimitation
 import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.LimitedAspect
 import de.norm.events.scraper.ScrapedEvent
+import de.norm.events.scraper.ScrapedField
 import de.norm.events.scraper.VenueLimitations
 import org.jsoup.nodes.Document
 import org.springframework.stereotype.Component
@@ -17,7 +19,8 @@ import java.time.Clock
  *
  * `/upcoming-events/` lists the whole programme, months ahead, and supplies every field but the
  * blurb ([TiffanyClubOverviewPageScraper]). Each night's `/event/<slug>/` page adds that blurb
- * ([TiffanyClubDetailPageScraper]), and the decades a `Musik:` line in it names become the genre.
+ * ([TiffanyClubDetailPageScraper]), and the decades a `Musik:` line in it names become the genre. A party bills the DJs
+ * the blurb names under a heading.
  * A failed or blurb-less page keeps the listing row, flagged `detailUnavailable` so the upsert keeps
  * the stored description (see #2425). The WordPress `event` REST type carries the title and
  * nothing else, so the HTML is the source.
@@ -35,11 +38,19 @@ class TiffanyClubWebsiteImporter(
     private val detailPageScraper = TiffanyClubDetailPageScraper()
 
     override val enrichFromEventPage: (ScrapedEvent, Document) -> ScrapedEvent? = ::addDescription
+    override val eventPageOwns: Set<ScrapedField> = setOf(ScrapedField.ARTISTS)
 
     private fun addDescription(
         event: ScrapedEvent,
         document: Document
-    ): ScrapedEvent? = detailPageScraper.scrapeDescription(document)?.let { event.copy(description = it, genre = detailPageScraper.musicGenre(it)) }
+    ): ScrapedEvent? =
+        detailPageScraper.scrapeDescription(document)?.let { text ->
+            event.copy(
+                description = text,
+                genre = detailPageScraper.musicGenre(text),
+                artists = if (event.eventType == EventType.PARTY.name) detailPageScraper.djs(text) else event.artists
+            )
+        }
 }
 
 val TIFFANY_CLUB_LIMITATIONS =
@@ -47,8 +58,8 @@ val TIFFANY_CLUB_LIMITATIONS =
         EventSource.TIFFANY_CLUB,
         AcceptedLimitation(
             LimitedAspect.ARTISTS,
-            "the comedy nights bill a brand and an unnamed mix of comedians, and the parties are brands",
-            verified = "2026-11-15"
+            "the comedy nights bill a brand and an unnamed mix of comedians, and most parties name no DJ",
+            verified = "2026-12-18"
         ),
         AcceptedLimitation(
             LimitedAspect.EVENT_TYPE,
