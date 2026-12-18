@@ -66,3 +66,16 @@
 # it with no imgproxy release carrying the fix triggers our own build of imgproxy on a current Go
 # toolchain, as a new issue. ADR-020's option B (Thumbnailator) is not the exit.
 # ---------------------------------------------------------------------------------------------
+
+# 2026-12-18 — CVE-2026-150246, `login.defs` and `passwd` 1:4.17.4-2ubuntu3.1 (shadow-utils), in the
+# imgproxy sidecar's ubuntu 26.04 layer. Fixed in 1:4.17.4-2ubuntu3.2. The fix cannot be taken:
+# v4.0.27 is the newest release, and its tag still resolves to the digest the chart pins, so there is
+# no image to bump to (#6863). The advisory is a local privilege escalation through AccountsService
+# and a symlink race in the setuid shadow tools.
+# Reachability: the image has no AccountsService package. The sidecar runs as uid 999 with
+# `allowPrivilegeEscalation: false`, so no_new_privs keeps the setuid `passwd` from gaining root, and
+# readOnlyRootFilesystem leaves it no file to write. imgproxy is PID 1 and executes no shadow tool.
+# Delete when an imgproxy image carries shadow-utils 1:4.17.4-2ubuntu3.2 or later, by bumping the
+# chart digest. Verify by scanning that image on both architectures, never by reading its notes.
+# Revisit on 2027-01-08 under ADR-020 § When to revisit.
+CVE-2026-150246
