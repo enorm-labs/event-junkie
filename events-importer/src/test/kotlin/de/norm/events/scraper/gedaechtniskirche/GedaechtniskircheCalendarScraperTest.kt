@@ -66,6 +66,13 @@ class GedaechtniskircheCalendarScraperTest {
     }
 
     @Test
+    fun `credits the CTM Festival as promoter of its nights, and no promoter elsewhere`() {
+        val ctmNights = listOf("gedaechtniskirche:53261705", "gedaechtniskirche:69785145", "gedaechtniskirche:42534809")
+        events.filter { it.sourceId in ctmNights }.map { it.promoters } shouldBe List(ctmNights.size) { listOf("CTM Festival") }
+        events.filterNot { it.sourceId in ctmNights }.flatMap { it.promoters }.shouldBeEmpty()
+    }
+
+    @Test
     fun `drops services, talks, the organ series, choirs, orchestras and the canon`() {
         listOf(
             "Gottesdienst mit Abendmahl und Taufe am 4. Advent",
