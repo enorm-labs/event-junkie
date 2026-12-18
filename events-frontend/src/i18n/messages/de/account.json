@@ -253,6 +253,8 @@
     "on": "Benachrichtigungen sind in diesem Browser an.",
     "off": "Benachrichtigungen sind in diesem Browser aus.",
     "turnOn": "Benachrichtigungen einschalten",
+    "transfer": "In Firefox und Safari, und in jedem Browser auf iPhone und iPad, laufen Benachrichtigungen über Mozilla oder Apple in den USA. Dafür gibt es keinen Angemessenheitsbeschluss der EU, und US-Behörden könnten auf die Daten zugreifen. Schaltest du sie dort ein, willigst du ein (Art. 49 Abs. 1 lit. a DSGVO).",
+    "transferLink": "Mehr in der Datenschutzerklärung.",
     "turnOff": "Benachrichtigungen ausschalten",
     "changes": "Änderungen an meinen Plänen",
     "changesHint": "Eine Push-Nachricht, wenn ein Event, das du als Interessiert oder Dabei markiert hast, abgesagt, verlegt oder verschoben wird. Sie geht an jeden Browser, in dem Benachrichtigungen an sind.",

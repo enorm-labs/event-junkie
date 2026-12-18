@@ -28,7 +28,7 @@ const props = defineProps<{ changePush: boolean; reminderPush: boolean }>()
 
 const { t } = useI18n()
 const localePath = useLocalePath()
-const { state, busy, load, turnOn, turnOff } = usePush()
+const { state, busy, transferText, load, turnOn, turnOff } = usePush()
 const problem = ref('')
 /** Follows with the bell off, offered once right after notifications go on; null when there is no offer. */
 const offer = ref<number | null>(null)
@@ -57,7 +57,8 @@ const toggleChanges = (enabled: boolean) => toggle(changes, setChangePush, enabl
 const toggleReminders = (enabled: boolean) => toggle(reminders, setReminderPush, enabled)
 
 async function enable() {
-  await turnOn()
+  // Where the transfer text shows beside this switch, the click is the consent it asks for (#6775).
+  await turnOn(transferText.value)
   if (state.value !== 'on') return
   try {
     const silent = (await fetchFollows()).filter((follow) => follow.notify !== 'instant').length
@@ -118,6 +119,19 @@ onMounted(() => run(load))
       >
         {{ state === 'on' ? t('account.push.turnOff') : t('account.push.turnOn') }}
       </Button>
+      <p
+        v-if="state === 'off' && transferText"
+        class="text-meta text-muted-foreground"
+        data-testid="push-transfer"
+      >
+        {{ t('account.push.transfer') }}
+        <RouterLink
+          :class="UNDERLINED_LINK_CLASS"
+          :to="{ path: localePath('/legal/privacy'), hash: '#account' }"
+        >
+          {{ t('account.push.transferLink') }}
+        </RouterLink>
+      </p>
     </template>
     <div v-if="offer !== null" class="space-y-3 border border-border p-4" role="group">
       <p class="text-body">{{ t('account.push.ringAll', { count: offer }) }}</p>

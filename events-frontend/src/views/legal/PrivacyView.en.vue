@@ -491,7 +491,12 @@ const { t } = useI18n()
         four are US companies, so this data reaches a third country. Google LLC and Microsoft
         Corporation are certified under the EU-U.S. Data Privacy Framework, so the European
         Commission's adequacy decision applies to them (Art. 45 GDPR). Apple and Mozilla are not.
-        For the transfer to them, I currently name no basis under Art. 44 ff. GDPR.
+        The transfer to them rests on your explicit consent (Art. 49 (1) (a) GDPR). You give it with
+        the switch on your account page, which states the risks beside it: no adequacy decision
+        covers the transfer, and US authorities may access the data. Your legal remedies there may
+        be weaker. This applies to Firefox, Safari and every browser on iPhone and iPad. The bell
+        alone does not turn notifications on there. Turning them off withdraws the consent and
+        deletes the subscription.
       </p>
       <p>
         <strong>Passkeys:</strong> if you add a passkey on your account page, your device makes a

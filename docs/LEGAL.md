@@ -256,9 +256,15 @@ companies.
   four offers a DPA for push delivery.
 - **The transfer basis is the EU-U.S. Data Privacy Framework for Google LLC and Microsoft Corporation** (Art. 45). Both
   are listed as active on the DPF list (checked 2026-12-17).
-- **Apple and Mozilla are not on the DPF list, so their transfer has no mechanism yet** (§14). Both rely on standard
-  contractual clauses of their own, and Event Junkie is not a party to them. The notice states the transfer and names
-  no mechanism for these two.
+- **Apple and Mozilla are not on the DPF list, so their transfer rests on explicit consent** (Art. 49 (1) (a), #6775). The text
+  sits beside "Turn on notifications" on the account page and names the risks: no adequacy decision, possible access by
+  US authorities. It links to the notice, which adds the weaker remedies. It shows where the user agent suggests Firefox,
+  Safari or iOS, and after any subscription the site had to undo. The click is the consent. A subscription at Mozilla
+  or Apple made without the text shown, from the bell or a wrong guess, is undone before the BFF stores it. So no other path in the site reaches Mozilla or Apple. The BFF does not check this. Turning notifications off withdraws the consent and
+  deletes the row. No consent time is stored: the row's `created_at` and the release that added the text are the record.
+- **Four subscriptions predate the consent text** (on 2026-12-18, 3 Apple and 1 Mozilla, at most 3 accounts). They stay
+  and are still sent to, without consent. The operator chose this over deleting them, and the notice does not mention them (2026-12-18). Art. 49 consent for a regular
+  transfer is a point for the qualified opinion (#788).
 
 **The header's bell stores what it announced to an account** (#4078). `accounts.notification` holds one row per account
 and event: the follow that caused it, when it was made and when the visitor opened it. A change to an event the account
@@ -979,9 +985,6 @@ is also an issue, and this section says what it _means_.
 
 1. **`1.0.0` and dropping the beta badge** — one decision, deliberately deferred (§4.7).
 2. **An accessibility statement** — only publishable once conformance is actually measured (§12).
-3. **The transfer basis for Apple's and Mozilla's push services** (§7.3a, #6775). Neither is DPF-certified, and
-   their standard contractual clauses do not include Event Junkie. The notice states the transfer and names no
-   mechanism for these two. This is a reason to seek the qualified opinion (#788).
 
 ### Two rules this section exists to enforce
 

@@ -16,15 +16,20 @@ const account = vi.hoisted(() => ({
 vi.mock('@/api/account', () => account)
 
 const { default: NotificationSettings } = await import('@/components/NotificationSettings.vue')
+const { usePush } = await import('@/composables/usePush')
 
 const ENDPOINT = 'https://fcm.googleapis.com/fcm/send/abc'
+const MOZILLA = 'https://updates.push.services.mozilla.com/wpush/v2/abc'
 const subscriptionJson = { endpoint: ENDPOINT, keys: { p256dh: 'p', auth: 'a' } }
 
 /** A browser with Web Push, whose one registration and subscription the test can inspect. */
-function browser(options: { permission?: NotificationPermission; subscribed?: boolean } = {}) {
+function browser(
+  options: { permission?: NotificationPermission; subscribed?: boolean; endpoint?: string } = {},
+) {
+  const endpoint = options.endpoint ?? ENDPOINT
   const subscription = {
-    endpoint: ENDPOINT,
-    toJSON: () => subscriptionJson,
+    endpoint,
+    toJSON: () => ({ ...subscriptionJson, endpoint }),
     unsubscribe: vi.fn<() => Promise<boolean>>(async () => true),
   }
   type Subscription = typeof subscription
@@ -137,6 +142,77 @@ describe('NotificationSettings', () => {
     )
     expect(account.savePushSubscription).toHaveBeenCalledWith(subscriptionJson)
     expect(view.text()).toContain('on in this browser')
+  })
+
+  const CHROME =
+    'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36'
+  const FIREFOX =
+    'Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:146.0) Gecko/20100101 Firefox/146.0'
+
+  // Before any test that undoes a subscription: an undone one shows the text for the rest of the visit.
+  it('spares Chrome the transfer text (#6775)', async () => {
+    browser()
+    vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(CHROME)
+    const view = await mountSettings()
+    expect(view.find('[data-testid="push-toggle"]').exists()).toBe(true)
+    expect(view.find('[data-testid="push-transfer"]').exists()).toBe(false)
+  })
+
+  it('in Firefox, shows the transfer text, and the switch is the consent (#6775)', async () => {
+    const { subscription } = browser({ endpoint: MOZILLA })
+    vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(FIREFOX)
+    const view = await mountSettings()
+    const text = view.find('[data-testid="push-transfer"]')
+    expect(text.text()).toContain('Art. 49 (1) (a) GDPR')
+    expect(text.find('a[href="/en/legal/privacy#account"]').exists()).toBe(true)
+
+    await view.find('[data-testid="push-toggle"]').trigger('click')
+    await flushPromises()
+
+    expect(account.savePushSubscription).toHaveBeenCalledWith(
+      expect.objectContaining({ endpoint: MOZILLA }),
+    )
+    expect(subscription.unsubscribe).not.toHaveBeenCalled()
+    expect(view.find('[data-testid="push-transfer"]').exists()).toBe(false)
+  })
+
+  it('when the guess is wrong, undoes the subscription at Mozilla and shows the text (#6775)', async () => {
+    const { registration, subscription } = browser({ endpoint: MOZILLA })
+    vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(CHROME)
+    const view = await mountSettings()
+
+    await view.find('[data-testid="push-toggle"]').trigger('click')
+    await flushPromises()
+
+    expect(account.savePushSubscription).not.toHaveBeenCalled()
+    expect(subscription.unsubscribe).toHaveBeenCalled()
+    expect(registration.unregister).toHaveBeenCalled()
+    expect(view.text()).toContain('off in this browser')
+    expect(view.find('[data-testid="push-transfer"]').exists()).toBe(true)
+  })
+
+  it('without the consent, undoes a subscription at Mozilla before the BFF learns of it (#6775)', async () => {
+    const { registration, subscription } = browser({ endpoint: MOZILLA })
+    const push = usePush()
+    await push.load()
+
+    await push.turnOn()
+
+    expect(account.savePushSubscription).not.toHaveBeenCalled()
+    expect(subscription.unsubscribe).toHaveBeenCalled()
+    expect(registration.unregister).toHaveBeenCalled()
+    expect(push.state.value).toBe('off')
+  })
+
+  it('without the consent, still stores a subscription at Google', async () => {
+    browser()
+    const push = usePush()
+    await push.load()
+
+    await push.turnOn()
+
+    expect(account.savePushSubscription).toHaveBeenCalledWith(subscriptionJson)
+    expect(push.state.value).toBe('on')
   })
 
   it('right after turning on, offers to ring every silent bell, and rings them on yes', async () => {

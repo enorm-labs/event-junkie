@@ -45,7 +45,8 @@ for it.
 The rules:
 
 1. **Registered on opt-in only.** The site registers the worker on a click. One is "Turn on notifications" on the account page. The other is the
-   bell of a follow, rung in a browser without a subscription (#6784). The browser asks first. It never registers
+   bell of a follow, rung in a browser without a subscription (#6784). The browser asks first. The bell keeps no
+   subscription at Mozilla or Apple. Their transfer needs the consent text beside the account page's switch (#6775). It never registers
    it on page load. Turning notifications off unsubscribes and unregisters the worker on that device.
 2. **Push and notification clicks only.** The worker has no `fetch` handler and does not use the Cache API, IndexedDB or any other storage. It does not
    change how a page loads.

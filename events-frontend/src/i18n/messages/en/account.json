@@ -253,6 +253,8 @@
     "on": "Notifications are on in this browser.",
     "off": "Notifications are off in this browser.",
     "turnOn": "Turn on notifications",
+    "transfer": "In Firefox and Safari, and in every browser on iPhone and iPad, notifications go through Mozilla or Apple in the USA. No EU adequacy decision covers this, and US authorities may access the data. Turning notifications on there means you agree (Art. 49 (1) (a) GDPR).",
+    "transferLink": "More in the privacy notice.",
     "turnOff": "Turn off notifications",
     "changes": "Changes to my plans",
     "changesHint": "A push when an event you marked as Interested or Going is cancelled, moved or re-timed. It goes to every browser with notifications on.",
