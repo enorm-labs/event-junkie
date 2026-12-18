@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 /**
- * The header's section links on a phone (#2291), and the Ko-fi and GitHub links: a burger and a side sheet. Rendered
+ * The header's section links on a phone (#2291), and the install, Ko-fi and GitHub links: a burger and a side sheet. Rendered
  * without a portal, so the sheet stays inside the header's navigation landmark and its links are
  * still "Main" navigation to assistive tech and to the e2e selectors.
  */
@@ -15,11 +15,12 @@ import {
   DialogTitle,
   DialogTrigger,
 } from 'reka-ui'
-import { Heart, Menu, X } from '@lucide/vue'
+import { Download, Heart, Menu, X } from '@lucide/vue'
 import { Button } from '@/components/ui/button'
 import BetaMark from '@/components/BetaMark.vue'
 import DisplaySettingsGroups from '@/components/DisplaySettingsGroups.vue'
 import GitHubMark from '@/components/GitHubMark.vue'
+import { useInstallLink } from '@/composables/useInstallLink'
 import { useLocalePath } from '@/composables/useLocalePath'
 import { KOFI_URL, REPOSITORY_URL } from '@/lib/links'
 import { DIALOG_OVERLAY_CLASS } from '@/lib/utils'
@@ -30,6 +31,10 @@ defineProps<{ links: { to: string; label: string }[]; displaySettings?: boolean 
 const { t } = useI18n()
 const localePath = useLocalePath()
 const open = ref(false)
+// The browser's own install dialog opens over the page, so the sheet closes first; the About steps close it by the route.
+const { installedApp, installHref, onInstallClick } = useInstallLink(() => {
+  open.value = false
+})
 
 // A link to another page closes the sheet through the route change; a tap on the current page's
 // own link changes nothing, so the link closes it too.
@@ -101,10 +106,23 @@ watch(
           <DisplaySettingsGroups />
         </section>
         <!-- Only here: on desktop the footer's links are enough, and an outbound icon among the header's
-             controls read as one more setting. -->
+             controls read as one more setting. On a phone the footer sits below a long list, where few reach it. -->
+        <a
+          v-if="!installedApp"
+          :href="installHref"
+          class="flex items-center gap-2 border-t border-border pt-4 text-body text-muted-foreground hover:text-foreground"
+          data-testid="menu-install-app"
+          @click="onInstallClick"
+        >
+          <Download aria-hidden="true" class="size-4 shrink-0" />
+          {{ t('common.nav.installApp') }}
+        </a>
         <a
           :href="KOFI_URL"
-          class="flex items-center gap-2 border-t border-border pt-4 text-body text-muted-foreground hover:text-foreground"
+          :class="[
+            'flex items-center gap-2 text-body text-muted-foreground hover:text-foreground',
+            installedApp && 'border-t border-border pt-4',
+          ]"
           data-testid="menu-kofi"
           rel="noopener"
           target="_blank"
