@@ -39,7 +39,7 @@ lists what that includes and what it excludes.
 
 **Find events**
 
-- See **Today** and **Upcoming** on the home page. A run longer than 7 days moves into an "Also running" block.
+- See **Today** and **Upcoming** on the home page. A run longer than 7 days moves into a "Running for weeks" block.
 - See Berlin's **Christmas markets** on their own page, as a list and on a map, with dates, hours and entry. From 10 November
   to 6 January the home page links to it.
 - See up to 3 **festivals** on the home page while they run, and in the 14 days before they start. Each notice links to the festival's own programme.

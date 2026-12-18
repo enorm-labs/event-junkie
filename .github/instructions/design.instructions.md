@@ -144,7 +144,7 @@ have their own edge, down parts one card's last line of text from the next card'
 - **A heading level belongs to the page**, not to the component — see [vue](vue.instructions.md), which owns the `as` prop rule and the `heading-order` gate.
 - **A run longer than 7 days folds out of a day list between its opening and its last days**
   ([#2594](https://github.com/enorm-labs/event-junkie/issues/2594)). It is a card on its opening day and on its last 3 days, where its state word is
-  "Closes <weekday>". On the days between it moves into the collapsed "Also running" block at the end of the list (`AlsoRunning.vue`), as the same card
+  "Closes <weekday>". On the days between it moves into the collapsed "Running for weeks" block at the end of the list (`AlsoRunning.vue`), whose hint says what it holds, as the same card
   or row the list draws. The split is `lib/longRuns.ts`, by duration and not by type: a 5-day club weekend is that night's main event and stays a card every
   day. It applies to Today on the home page and On now, to a date range on its first day, and to `/events` with no range on today, which would otherwise open on exhibitions that started months ago (#4656).
 - **The compact view is the one place a list has no posters** ([#1371](https://github.com/enorm-labs/event-junkie/issues/1371)): `EventRow` / `VenueRow`,

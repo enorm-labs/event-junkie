@@ -40,6 +40,10 @@ function onToggle(event: Event) {
     <summary class="cursor-pointer text-body font-medium">
       {{ t('events.alsoRunning.title') }}
       <span class="text-muted-foreground tabular-nums">({{ events.length }})</span>
+      <!-- The title alone reads as "more of the list"; the hint says why these are folded away. -->
+      <span class="mt-1 block text-meta font-normal text-muted-foreground">
+        {{ t('events.alsoRunning.hint') }}
+      </span>
     </summary>
     <div v-if="compact" :class="['mt-4', CARD_LIST_CLASS]">
       <EventRow v-for="event in events" :key="event.slug" :event="event" :as="as" />

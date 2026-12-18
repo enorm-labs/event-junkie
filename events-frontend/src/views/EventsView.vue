@@ -322,8 +322,6 @@ const mapLink = computed(() => ({
         v-if="hasMore"
         :loading="growing && loading"
         :next="pageLink(currentPage + 1)"
-        :shown="page.content.length"
-        :total="page.totalElements ?? 0"
       />
     </template>
   </ListPage>
