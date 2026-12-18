@@ -108,6 +108,8 @@ export function eventDetail(overrides: Partial<EventDetail> = {}): EventDetail {
     promoters: [],
     derivedGenreTags: {},
     enrichmentSources: [],
+    moreDates: [],
+    seriesFollowable: false,
     features: [],
     changes: [],
     nearbyStops: [],

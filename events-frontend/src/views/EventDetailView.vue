@@ -10,6 +10,7 @@ import EventCard from '@/components/EventCard.vue'
 import FormattedDescription from '@/components/FormattedDescription.vue'
 import EventLineup from '@/components/EventLineup.vue'
 import EventMetaLine, { type MetaItem } from '@/components/EventMetaLine.vue'
+import EventMoreDates from '@/components/EventMoreDates.vue'
 import EventRow from '@/components/EventRow.vue'
 import EventShareActions from '@/components/EventShareActions.vue'
 import PageSection from '@/components/PageSection.vue'
@@ -584,6 +585,8 @@ useStructuredData(() => (event.value ? eventPageJsonLd(event.value, locale.value
           <p v-if="subtitles" class="text-body text-muted-foreground">{{ subtitles }}</p>
         </div>
       </section>
+
+      <EventMoreDates :dates="event.moreDates ?? []" />
 
       <!-- Every pill opens a filtered list, which makes it a control (design.instructions.md §1). -->
       <section v-if="features.length" class="space-y-2" data-testid="event-features">

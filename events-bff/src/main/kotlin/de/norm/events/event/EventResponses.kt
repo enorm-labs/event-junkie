@@ -324,7 +324,20 @@ data class EventDetailResponse(
     )
     val postponedTo: PostponedToResponse? = null,
     @Schema(description = NEARBY_STOPS_DESCRIPTION)
-    val nearbyStops: List<NearbyStopResponse> = emptyList()
+    val nearbyStops: List<NearbyStopResponse> = emptyList(),
+    @Schema(
+        description =
+            "The other upcoming dates of this night at its venue: the events whose title is the same once a host suffix " +
+                "(`mit …`, `with …`, `feat. …`) and every character but letters and digits are dropped. Cancelled and " +
+                "postponed dates are left out. At most 12, by date. Empty for a one-off."
+    )
+    val moreDates: List<SeriesDateResponse> = emptyList(),
+    @Schema(
+        description =
+            "True when the night recurs: three upcoming dates or more, on average three days apart or more, and not a SHOW. " +
+                "A play's run lists its dates in moreDates but is not a recurring night."
+    )
+    val seriesFollowable: Boolean = false
 ) {
     companion object {
         @Suppress("LongParameterList") // A row-to-response mapper takes one parameter per column it cannot read off the entity.
@@ -346,7 +359,8 @@ data class EventDetailResponse(
             derivedGenreTags: Map<String, GenreTagOrigin> = emptyMap(),
             festival: FestivalSummaryResponse? = null,
             weather: WeatherForecastResponse? = null,
-            nearbyStops: List<NearbyStopResponse> = emptyList()
+            nearbyStops: List<NearbyStopResponse> = emptyList(),
+            series: SeriesDates? = null
         ): EventDetailResponse =
             EventDetailResponse(
                 core = EventCoreResponse.fromEntity(entity, venue, genreTags, image, imageWithheld, now, festival, movedTo, weather),
@@ -371,7 +385,9 @@ data class EventDetailResponse(
                 features = features,
                 changes = changes,
                 postponedTo = postponedTo,
-                nearbyStops = nearbyStops
+                nearbyStops = nearbyStops,
+                moreDates = series?.dates.orEmpty(),
+                seriesFollowable = series?.followable == true
             )
     }
 }
@@ -397,6 +413,21 @@ data class PostponedToResponse(
     val slug: String,
     @Schema(description = "The new date", example = "2027-05-08")
     val eventDate: LocalDate
+)
+
+/** Another date of an event's recurring night (#6931). */
+@Schema(description = "Another upcoming date of the same night at the same venue")
+data class SeriesDateResponse(
+    @Schema(description = "That date's event slug", example = "2027-01-10-orwohaus-jamsession-im-orwohaus")
+    val slug: String,
+    @Schema(description = "The date", example = "2027-01-10")
+    val eventDate: LocalDate,
+    @Schema(description = "When it starts, if the venue says", example = "20:00:00")
+    val startTime: LocalTime?,
+    @Schema(description = "SCHEDULED or RELOCATED", example = "SCHEDULED")
+    val status: String,
+    @Schema(description = "Whether that date is sold out")
+    val soldOut: Boolean
 )
 
 /** The house a relocated show moved to, and its event there when the house lists it. */
