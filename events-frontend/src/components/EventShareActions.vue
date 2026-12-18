@@ -4,10 +4,11 @@
  * the calendar entries added (#2564), then the `after` slot, "Report a problem" (#5605). `status`
  * is the row's live region, which Share and the report both write to.
  */
-import { computed } from 'vue'
+import { computed, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { CalendarPlus, ExternalLink } from '@lucide/vue'
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu'
+import ActionStatusLine from '@/components/ActionStatusLine.vue'
 import ShareMenu from '@/components/ShareMenu.vue'
 import type { EventDetail } from '@/api/types'
 import {
@@ -31,6 +32,9 @@ const pageUrl = computed(() =>
 )
 
 const status = defineModel<string>('status', { default: '' })
+const emit = defineEmits<{ close: [] }>()
+const shareMenu = useTemplateRef<{ focus: () => void }>('shareMenu')
+defineExpose({ focusShare: () => shareMenu.value?.focus() })
 
 const calendarTexts = computed((): CalendarTexts => ({
   movedTo: (venue) => t('events.status.movedTo', { venue }),
@@ -75,7 +79,7 @@ function downloadIcs(): void {
   <section class="space-y-2">
     <div class="flex flex-wrap gap-3">
       <slot />
-      <ShareMenu v-model:status="status" :title="event.title" :url="pageUrl">
+      <ShareMenu ref="shareMenu" v-model:status="status" :title="event.title" :url="pageUrl">
         <template v-if="calendarEntry">
           <DropdownMenuItem @select="downloadIcs">
             <CalendarPlus aria-hidden="true" />
@@ -91,6 +95,6 @@ function downloadIcs(): void {
       </ShareMenu>
       <slot name="after" />
     </div>
-    <p class="text-body text-muted-foreground" role="status">{{ status }}</p>
+    <ActionStatusLine v-model="status" @close="emit('close')" />
   </section>
 </template>

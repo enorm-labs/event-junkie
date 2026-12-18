@@ -1,7 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { mount } from '@vue/test-utils'
+import { defineComponent, h, nextTick, ref } from 'vue'
 import BaseDetailView from '@/components/BaseDetailView.vue'
+import ShareMenu from '@/components/ShareMenu.vue'
 import type { EventPage, EventSummary } from '@/api/types'
 import type { PastEvents } from '@/composables/usePastEvents'
 import type { ChosenDescription } from '@/lib/description'
@@ -213,5 +215,71 @@ describe('BaseDetailView', () => {
       const extras = wrapper.get('[data-testid="extras"]').element
       expect(block?.compareDocumentPosition(extras)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
     })
+  })
+
+  describe('the action row status line (#6875)', () => {
+    // A report button that focuses as the real one does; the real one needs a session.
+    const ReportProblem = defineComponent({
+      emits: ['update:status'],
+      setup(_, { expose }) {
+        const button = ref<HTMLButtonElement>()
+        expose({ focus: () => button.value?.focus() })
+        return () => h('button', { ref: button, 'data-testid': 'report-open' })
+      },
+    })
+
+    async function withStatus(from: 'share' | 'report' = 'share') {
+      const wrapper = mount(BaseDetailView, {
+        props: {
+          kind: 'Artist',
+          loading: false,
+          error: null,
+          notFound: false,
+          ready: true,
+          notFoundText: '',
+          name: 'Sesh Orka',
+          events: page(),
+          eventsLoading: false,
+          eventsError: null,
+          emptyText: '',
+          followKind: 'artist',
+          followSlug: 'sesh-orka',
+          pagePath: '/artists/sesh-orka',
+        },
+        attachTo: document.body,
+        global: { stubs: { ...stubs, FollowButton: true, ReportProblem } },
+      })
+      const writer = from === 'share' ? ShareMenu : ReportProblem
+      wrapper.findComponent(writer).vm.$emit('update:status', 'Link copied.')
+      await nextTick()
+      expect(wrapper.get('[role="status"]').text()).toBe('Link copied.')
+      return wrapper
+    }
+
+    it('is cleared when the page moves to another slug', async () => {
+      const wrapper = await withStatus()
+
+      await wrapper.setProps({ pagePath: '/artists/rafon', followSlug: 'rafon' })
+
+      expect(wrapper.get('[role="status"]').text()).toBe('')
+      wrapper.unmount()
+    })
+
+    it.each([
+      ['share', 'button[aria-haspopup="menu"]'],
+      ['report', '[data-testid="report-open"]'],
+    ] as const)(
+      'is cleared by its close button, which hands focus back to the %s button',
+      async (from, trigger) => {
+        const wrapper = await withStatus(from)
+
+        await wrapper.get('[data-testid="action-status-close"]').trigger('click')
+
+        expect(wrapper.get('[role="status"]').text()).toBe('')
+        expect(wrapper.find('[data-testid="action-status-close"]').exists()).toBe(false)
+        expect(document.activeElement).toBe(wrapper.get(trigger).element)
+        wrapper.unmount()
+      },
+    )
   })
 })

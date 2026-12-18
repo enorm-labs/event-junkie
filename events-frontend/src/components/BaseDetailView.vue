@@ -1,10 +1,11 @@
 <script lang="ts" setup>
-import { computed, ref } from 'vue'
+import { computed, useTemplateRef, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import type { EventPage } from '@/api/types'
 import { Button } from '@/components/ui/button'
 import type { ImageSource } from '@/api/types'
 
+import ActionStatusLine from '@/components/ActionStatusLine.vue'
 import CachedImage from '@/components/CachedImage.vue'
 import CreditLine from '@/components/CreditLine.vue'
 import ErrorLine from '@/components/ErrorLine.vue'
@@ -15,6 +16,7 @@ import PageSection from '@/components/PageSection.vue'
 import ShareMenu from '@/components/ShareMenu.vue'
 import type { FollowKind } from '@/api/account'
 import ReportProblem from '@/components/ReportProblem.vue'
+import { useActionStatus } from '@/composables/useActionStatus'
 import { useCompactView } from '@/composables/useCompactView'
 import SectionLabel from '@/components/SectionLabel.vue'
 import type { ChosenDescription } from '@/lib/description'
@@ -87,7 +89,23 @@ const { t, locale } = useI18n()
 const shareUrl = computed(() =>
   props.pagePath ? canonicalUrl(locale.value as Locale, props.pagePath) : null,
 )
-const shareStatus = ref('')
+const shareMenu = useTemplateRef<{ focus: () => void }>('shareMenu')
+const reportProblem = useTemplateRef<{ focus: () => void }>('reportProblem')
+const {
+  status: shareStatus,
+  write: writeStatus,
+  returnFocus,
+} = useActionStatus({
+  share: () => shareMenu.value?.focus(),
+  report: () => reportProblem.value?.focus(),
+})
+// The view stays mounted from one slug to the next, so a thanks would stay with the page it left (#6875).
+watch(
+  () => props.pagePath,
+  () => {
+    shareStatus.value = ''
+  },
+)
 // The compact view is a global display preference — see `useCompactView`.
 const { compact } = useCompactView()
 </script>
@@ -181,25 +199,27 @@ const { compact } = useCompactView()
                   />
                   <ShareMenu
                     v-if="shareUrl"
-                    v-model:status="shareStatus"
+                    ref="shareMenu"
+                    :status="shareStatus"
                     :title="name"
                     :url="shareUrl"
+                    @update:status="writeStatus($event, 'share')"
                   />
                   <ReportProblem
                     v-if="followKind && followSlug && name"
-                    v-model:status="shareStatus"
+                    ref="reportProblem"
+                    :status="shareStatus"
                     :kind="`${followKind}s`"
                     :slug="followSlug"
                     :title="name"
+                    @update:status="writeStatus($event, 'report')"
                   />
                 </div>
-                <!-- Always in the DOM, so a screen reader hears the first message; empty, it takes no space. -->
-                <p
-                  :class="['text-body text-muted-foreground', shareStatus && 'mt-2']"
-                  role="status"
-                >
-                  {{ shareStatus }}
-                </p>
+                <ActionStatusLine
+                  v-model="shareStatus"
+                  :class="shareStatus && 'mt-2'"
+                  @close="returnFocus"
+                />
               </div>
             </div>
             <div class="space-y-4 empty:hidden">

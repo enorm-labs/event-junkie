@@ -6,7 +6,7 @@
  * operator works the queue. The thanks goes to `status`, so the row's live region says it, as
  * Share's outcome does.
  */
-import { computed, ref, watch } from 'vue'
+import { computed, ref, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 import { Flag, X } from '@lucide/vue'
@@ -31,6 +31,9 @@ const { reports } = useReports()
 const signInAction = useSignInAction()
 
 const open = ref(false)
+const trigger = useTemplateRef<{ $el: HTMLElement }>('trigger')
+// The page hands focus back here when the visitor closes the thanks (#6875).
+defineExpose({ focus: () => trigger.value?.$el.focus() })
 const reported = computed(() => Boolean(reports.value[reportKey(props.kind, props.slug)]))
 
 // Back from the sign-in this link led to: the sheet opens, as the press would have.
@@ -63,7 +66,7 @@ function done() {
     </RouterLink>
   </Button>
   <template v-else-if="account?.canReport">
-    <Button data-testid="report-open" variant="outline" @click="open = true">
+    <Button ref="trigger" data-testid="report-open" variant="outline" @click="open = true">
       <Flag aria-hidden="true" />
       {{ t(reported ? 'account.report.edit' : 'account.report.open') }}
     </Button>

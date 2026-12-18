@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onMounted, useTemplateRef, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { ExternalLink, Ticket } from '@lucide/vue'
 import { Button } from '@/components/ui/button'
@@ -20,6 +20,7 @@ import ReportProblem from '@/components/ReportProblem.vue'
 import EventWhen from '@/components/EventWhen.vue'
 import PickBadge from '@/components/PickBadge.vue'
 import SectionLabel from '@/components/SectionLabel.vue'
+import { useActionStatus } from '@/composables/useActionStatus'
 import { useCompactView } from '@/composables/useCompactView'
 import { useEvent } from '@/composables/useEvent'
 import { useEventChanges } from '@/composables/useEventChanges'
@@ -52,7 +53,16 @@ import { useI18n } from 'vue-i18n'
 const route = useRoute()
 const slug = computed(() => String(route.params.slug))
 // The action row's live region: Share's outcome and the report's thanks (#5605).
-const actionStatus = ref('')
+const shareActions = useTemplateRef<{ focusShare: () => void }>('shareActions')
+const reportProblem = useTemplateRef<{ focus: () => void }>('reportProblem')
+const {
+  status: actionStatus,
+  write: writeStatus,
+  returnFocus,
+} = useActionStatus({
+  share: () => shareActions.value?.focusShare(),
+  report: () => reportProblem.value?.focus(),
+})
 
 const {
   data: event,
@@ -93,7 +103,11 @@ function load() {
 }
 
 onMounted(load)
-watch(slug, load)
+watch(slug, () => {
+  // The view stays mounted from one event to the next, so a thanks would stay with the event it left (#6875).
+  actionStatus.value = ''
+  load()
+})
 
 // A retitled event's old slug answers with the event under its own slug (#5560), as an artist's
 // does (#4447). A replace, so Back skips the old URL, and the canonical and a share name one page.
@@ -365,7 +379,13 @@ useStructuredData(() => (event.value ? eventPageJsonLd(event.value, locale.value
         <div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-start">
           <RsvpToggle v-if="event.slug" :slug="event.slug" />
 
-          <EventShareActions v-model:status="actionStatus" :event="event">
+          <EventShareActions
+            ref="shareActions"
+            :event="event"
+            :status="actionStatus"
+            @close="returnFocus"
+            @update:status="writeStatus($event, 'share')"
+          >
             <Button
               v-if="
                 event.ticketUrl && !isPast && event.status !== 'CANCELLED' && !event.relocatedTo
@@ -404,7 +424,9 @@ useStructuredData(() => (event.value ? eventPageJsonLd(event.value, locale.value
             <template #after>
               <ReportProblem
                 v-if="event.slug"
-                v-model:status="actionStatus"
+                ref="reportProblem"
+                :status="actionStatus"
+                @update:status="writeStatus($event, 'report')"
                 :slug="event.slug"
                 :title="event.title ?? ''"
                 kind="events"
