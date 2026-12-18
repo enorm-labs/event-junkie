@@ -8,6 +8,10 @@
         "latitude": 52.507695,
         "longitude": 13.426116,
         "websiteUrl": "https://koepi137.net",
+        "description": "A house on Köpenicker Straße squatted in 1990 and legalised in 1991, now an autonomous housing project and cultural centre with concerts and parties.",
+        "descriptionLanguage": "en",
+        "descriptionAlt": "Ein 1990 besetztes und 1991 legalisiertes Haus in der Köpenicker Straße, heute autonomes Wohnprojekt und Kulturzentrum mit Konzerten und Partys.",
+        "descriptionAltLanguage": "de",
         "venueTypes": ["cultural-centre"]
     },
     "sources": [

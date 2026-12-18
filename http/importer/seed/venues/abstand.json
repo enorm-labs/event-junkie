@@ -7,6 +7,10 @@
         "district": "friedrichshain",
         "latitude": 52.516843,
         "longitude": 13.464298,
+        "description": "A bar on Rigaer Straße in Friedrichshain with concerts and parties, announced through its radar.squat.net group.",
+        "descriptionLanguage": "en",
+        "descriptionAlt": "Eine Bar in der Rigaer Straße in Friedrichshain mit Konzerten und Partys, angekündigt über ihre radar.squat.net-Gruppe.",
+        "descriptionAltLanguage": "de",
         "venueTypes": ["bar"]
     },
     "sources": [

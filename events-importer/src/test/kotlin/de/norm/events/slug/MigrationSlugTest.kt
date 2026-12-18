@@ -22,6 +22,61 @@ private val RETIRED_VENUE_SLUGS: Map<String, String> =
     mapOf("arkaoda" to "the club closed on 2026-08-30; V051 removes the venue and the seed file no longer creates it (#1788)")
 
 /**
+ * Venue slugs an import created on the clusters, which no seed file creates. V369 describes them;
+ * each slug was read from the production API on 2026-12-18, not typed.
+ */
+private val IMPORT_CREATED_VENUE_SLUGS: Set<String> =
+    setOf(
+        "alexanderplatz",
+        "alice-salomon-platz",
+        "alt-kaulsdorf",
+        "alt-lichtenrade",
+        "alt-rudow",
+        "am-borsigturm",
+        "bolschestrasse",
+        "breitscheidplatz",
+        "britzer-garten",
+        "domane-dahlem",
+        "dorfaue-zehlendorf",
+        "gemeindezentrum-altglienicke",
+        "gendarmenmarkt",
+        "gorlitzer-park",
+        "grunewaldkirche",
+        "gutshof-alt-buckow",
+        "gutshof-britz",
+        "hasselwerder-park",
+        "heynhofe",
+        "holzmarkt",
+        "jagdschloss-grunewald",
+        "klosterstrasse-38",
+        "kranoldplatz",
+        "kulturbrauerei",
+        "landsberger-allee-300",
+        "leopoldplatz",
+        "lohmuhleninsel",
+        "markthalle-neun",
+        "marktplatz-spandau",
+        "markusplatz",
+        "marzahner-promenade",
+        "neptunbrunnen",
+        "nollendorfplatz",
+        "potsdamer-platz",
+        "preussenallee",
+        "rathaus-lichtenberg",
+        "raw-gelande",
+        "richardplatz",
+        "sage-beach",
+        "schloss-charlottenburg",
+        "schlossplatz-kopenick",
+        "sophienstrasse",
+        "spathsche-baumschulen",
+        "spreespeicher",
+        "trabrennbahn-karlshorst",
+        "uber-platz",
+        "wittenbergplatz"
+    )
+
+/**
  * Asserts that every `slug` literal in a migration names a venue the seed file creates.
  *
  * A guarded `UPDATE venue ... WHERE slug = '...'` with a misspelt slug updates no row. Flyway still
@@ -35,7 +90,7 @@ class MigrationSlugTest {
         seeded.shouldNotBeEmpty()
         literals.shouldNotBeEmpty()
 
-        val accepted = seeded + RETIRED_VENUE_SLUGS.keys
+        val accepted = seeded + RETIRED_VENUE_SLUGS.keys + IMPORT_CREATED_VENUE_SLUGS
         literals
             .filterNot { it.slug in accepted }
             .map { "${it.file}:${it.line} '${it.slug}'" } shouldBe emptyList()
@@ -49,6 +104,14 @@ class MigrationSlugTest {
         RETIRED_VENUE_SLUGS
             .filterKeys { it in seeded || it !in named }
             .map { (slug, reason) -> "$slug ($reason)" } shouldBe emptyList()
+    }
+
+    // An import-created slug that a seed file now creates, or that no migration names, is rot too.
+    @Test
+    fun `no import-created slug is stale`() {
+        val seeded = seedVenueSlugs()
+        val named = migrationSlugLiterals().mapTo(mutableSetOf()) { it.slug }
+        IMPORT_CREATED_VENUE_SLUGS.filter { it in seeded || it !in named } shouldBe emptyList()
     }
 
     // A slug predicate ends at its own literal; the postal code in the same statement is not a slug,

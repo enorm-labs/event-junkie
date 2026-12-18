@@ -350,6 +350,10 @@ Content-Type: application/json
     "district": "friedrichshain",
     "latitude": 52.516843,
     "longitude": 13.464298,
+    "description": "A bar on Rigaer Straße in Friedrichshain with concerts and parties, announced through its radar.squat.net group.",
+    "descriptionLanguage": "en",
+    "descriptionAlt": "Eine Bar in der Rigaer Straße in Friedrichshain mit Konzerten und Partys, angekündigt über ihre radar.squat.net-Gruppe.",
+    "descriptionAltLanguage": "de",
     "venueTypes": ["bar"]
 }
 
@@ -3810,6 +3814,10 @@ Content-Type: application/json
     "longitude": 13.490187,
     "websiteUrl": "https://drugstore-berlin.de",
     "instagramUrl": "https://www.instagram.com/sjzdrugstore_berlin/",
+    "description": "Berlin's oldest self-run youth centre, founded in 1972, where young people put on their own concerts, now held at the Berliner Rockhaus in Lichtenberg after it lost its Schöneberg home in 2019.",
+    "descriptionLanguage": "en",
+    "descriptionAlt": "Berlins ältestes selbstverwaltetes Jugendzentrum, 1972 gegründet, in dem Jugendliche ihre Konzerte selbst veranstalten, seit dem Verlust des Schöneberger Hauses 2019 im Berliner Rockhaus in Lichtenberg.",
+    "descriptionAltLanguage": "de",
     "venueTypes": ["cultural-centre"]
 }
 
@@ -7574,6 +7582,10 @@ Content-Type: application/json
     "latitude": 52.507695,
     "longitude": 13.426116,
     "websiteUrl": "https://koepi137.net",
+    "description": "A house on Köpenicker Straße squatted in 1990 and legalised in 1991, now an autonomous housing project and cultural centre with concerts and parties.",
+    "descriptionLanguage": "en",
+    "descriptionAlt": "Ein 1990 besetztes und 1991 legalisiertes Haus in der Köpenicker Straße, heute autonomes Wohnprojekt und Kulturzentrum mit Konzerten und Partys.",
+    "descriptionAltLanguage": "de",
     "venueTypes": ["cultural-centre"]
 }
 
