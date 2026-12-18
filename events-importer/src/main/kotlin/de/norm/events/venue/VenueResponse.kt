@@ -12,7 +12,7 @@ import java.math.BigDecimal
 import java.time.Instant
 import java.time.LocalDate
 
-@Schema(description = "Response DTO for a venue")
+@Schema(description = "A venue")
 data class VenueResponse(
     @Schema(description = "Database primary key", example = "42")
     val id: Long,

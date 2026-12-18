@@ -7,7 +7,7 @@ import java.time.LocalDate
 import java.time.LocalTime
 
 /** Related entities by ID only, so the response stays flat. Clients resolve them through their own endpoints. */
-@Schema(description = "Response DTO for an event with resolved associations")
+@Schema(description = "An event, with its lineup and promoters by ID")
 data class EventResponse(
     @Schema(description = "Database primary key", example = "101")
     val id: Long,

@@ -1299,7 +1299,7 @@ export interface components {
              */
             closedOn?: string | null;
         };
-        /** @description Response DTO for a venue */
+        /** @description A venue */
         VenueResponse: {
             /**
              * Format: int64
@@ -1567,7 +1567,7 @@ export interface components {
              */
             reviewedAt?: string | null;
         };
-        /** @description Response DTO for a promoter */
+        /** @description A promoter */
         PromoterResponse: {
             /**
              * Format: int64
@@ -2013,7 +2013,7 @@ export interface components {
              */
             slotJoin?: "B2B" | "FEAT" | null;
         };
-        /** @description Response DTO for an event with resolved associations */
+        /** @description An event, with its lineup and promoters by ID */
         EventResponse: {
             /**
              * Format: int64
@@ -2356,7 +2356,7 @@ export interface components {
              */
             musicbrainzId?: string | null;
         };
-        /** @description Response DTO for an artist */
+        /** @description An artist */
         ArtistResponse: {
             /**
              * Format: int64
@@ -3510,7 +3510,7 @@ export interface components {
              */
             totalPages: number;
         };
-        /** @description Response DTO for a normalized genre tag */
+        /** @description A normalized genre tag */
         GenreTagResponse: {
             /**
              * Format: int64
