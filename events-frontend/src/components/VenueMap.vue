@@ -37,7 +37,7 @@ import { useI18n } from 'vue-i18n'
 import MapPanel from '@/components/MapPanel.vue'
 import { Button } from '@/components/ui/button'
 import { circlePolygon, type Position } from '@/lib/geo'
-import { type MapPin, overlapGroups } from '@/lib/mapPins'
+import { coreBounds, type MapPin, overlapGroups } from '@/lib/mapPins'
 import { CARD_LIST_CLASS } from '@/lib/utils'
 
 const props = defineProps<{
@@ -285,7 +285,7 @@ function renderMarkers(rebuild: boolean) {
   renderName()
 }
 
-/** The circle when there is one, so "near me" opens on what is near; then the focus; then every pin. */
+/** The circle when there is one, so "near me" opens on what is near; then the focus; then the core of the pins. */
 function frame() {
   const instance = map.value
   if (!instance) return
@@ -296,9 +296,11 @@ function frame() {
     return
   }
   if (circle) for (const point of circle) bounds.extend(point)
-  else if (props.pins.length)
-    for (const pin of props.pins) bounds.extend([pin.longitude, pin.latitude])
-  else return
+  else {
+    const core = coreBounds(props.pins)
+    if (!core) return
+    bounds.extend(core[0]).extend(core[1])
+  }
   instance.fitBounds(bounds, { padding: 48, maxZoom: MAX_FIT_ZOOM, animate: false })
 }
 
@@ -524,7 +526,7 @@ onBeforeUnmount(() => {
     <div
       ref="container"
       :class="{ 'is-picking': picking }"
-      class="venue-map h-112 overflow-hidden border-y border-border sm:rounded-lg sm:border-x lg:h-144"
+      class="venue-map h-128 overflow-hidden border-y border-border sm:rounded-lg sm:border-x lg:h-144"
     />
     <div class="absolute top-3 right-3 flex flex-col gap-1">
       <Button

@@ -116,6 +116,26 @@ export function overlapGroups(
   return groups
 }
 
+/**
+ * The box the map opens on: one pin in twenty left out at each edge of each axis, so one venue in
+ * Oranienburg does not shrink the whole city to the middle third. Fewer than twenty pins are all
+ * framed. The pins outside stay on the map, a zoom out away.
+ */
+export function coreBounds(
+  points: readonly Position[],
+): [[number, number], [number, number]] | null {
+  if (!points.length) return null
+  const trim = Math.floor(points.length / 20)
+  const lngs = points.map((point) => point.longitude).sort((a, b) => a - b)
+  const lats = points.map((point) => point.latitude).sort((a, b) => a - b)
+  const last = points.length - 1 - trim
+  const at = (values: number[], index: number) => values[index] ?? 0
+  return [
+    [at(lngs, trim), at(lats, trim)],
+    [at(lngs, last), at(lats, last)],
+  ]
+}
+
 /** A pin for a venue, or null when the venue has no coordinate. */
 export function venuePin(
   venue: Place,

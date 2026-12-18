@@ -282,7 +282,7 @@ function distance(km: number): string {
     <EventFilterBar :default-range="today()" show-on-now />
 
     <section :aria-label="t('map.near.label')" class="space-y-3">
-      <div class="flex flex-wrap items-center gap-2">
+      <div class="flex items-center gap-2 sm:flex-wrap">
         <OriginPickerButtons
           v-model:picking="picking"
           :map-unavailable="unavailable"
@@ -292,6 +292,7 @@ function distance(km: number): string {
         <BaseSelect
           v-if="anchors.length"
           :aria-label="t('map.near.nearVenue')"
+          class="min-w-0 flex-1 sm:flex-none"
           :model-value="origin?.slug ?? ''"
           @change="nearVenue(($event.target as HTMLSelectElement).value)"
         >
@@ -385,13 +386,6 @@ function distance(km: number): string {
         </RouterLink>
       </MapPanel>
     </VenueMap>
-
-    <p
-      v-if="!selectedVenue && eventPins.length && !unavailable && !near"
-      class="text-body text-muted-foreground"
-    >
-      {{ t('map.pickPin') }}
-    </p>
 
     <section v-if="near && !loading && !error" aria-live="polite" class="space-y-4">
       <h2 :class="SECTION_TITLE_CLASS">

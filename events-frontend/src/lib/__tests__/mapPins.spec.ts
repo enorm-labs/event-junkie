@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import type { EventSummary, VenueSummary } from '@/api/types'
 import {
+  coreBounds,
   eventPlace,
   groupByVenue,
   nearby,
@@ -180,5 +181,30 @@ describe('overlapGroups', () => {
         24,
       ),
     ).toEqual([[0], [1]])
+  })
+})
+
+describe('coreBounds', () => {
+  const at = (longitude: number, latitude: number) => ({ longitude, latitude })
+
+  it('frames every pin when there are few', () => {
+    expect(coreBounds([at(13.4, 52.5), at(13.2, 52.75), at(13.5, 52.4)])).toEqual([
+      [13.2, 52.4],
+      [13.5, 52.75],
+    ])
+  })
+
+  it('leaves the outliers of many pins outside the frame', () => {
+    const city = Array.from({ length: 18 }, (_, i) => at((1330 + i) / 100, (5245 + i) / 100))
+    // Oranienburg in the north, Potsdam in the south-west.
+    const pins = [...city, at(13.24, 52.75), at(13.06, 52.39)]
+    expect(coreBounds(pins)).toEqual([
+      [13.24, 52.45],
+      [13.46, 52.62],
+    ])
+  })
+
+  it('has no frame without pins', () => {
+    expect(coreBounds([])).toBeNull()
   })
 })
