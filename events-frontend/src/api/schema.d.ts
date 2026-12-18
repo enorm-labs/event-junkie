@@ -2883,6 +2883,10 @@ export interface components {
             postponedTo?: components["schemas"]["PostponedToResponse"] | null;
             /** @description Up to three U-Bahn, S-Bahn or tram stations within about 1.5 km on foot, nearest first. Empty when the venue has no coordinates or no station is that near. Stop data: VBB Verkehrsverbund Berlin-Brandenburg GmbH, CC BY 4.0, extract. */
             nearbyStops: components["schemas"]["NearbyStopResponse"][];
+            /** @description The other upcoming dates of this night at its venue: the events whose title is the same once a host suffix (`mit …`, `with …`, `feat. …`) and every character but letters and digits are dropped. Cancelled and postponed dates are left out. At most 12, by date. Empty for a one-off. */
+            moreDates: components["schemas"]["SeriesDateResponse"][];
+            /** @description True when the night recurs: three upcoming dates or more, on average three days apart or more, and not a SHOW. A play's run lists its dates in moreDates but is not a recurring night. */
+            seriesFollowable: boolean;
         };
         /** @description An artist's participation in an event lineup */
         LineupEntryResponse: {
@@ -2942,6 +2946,33 @@ export interface components {
              * @example 2027-05-08
              */
             eventDate: string;
+        };
+        /** @description Another upcoming date of the same night at the same venue */
+        SeriesDateResponse: {
+            /**
+             * @description That date's event slug
+             * @example 2027-01-10-orwohaus-jamsession-im-orwohaus
+             */
+            slug: string;
+            /**
+             * Format: date
+             * @description The date
+             * @example 2027-01-10
+             */
+            eventDate: string;
+            /**
+             * Format: time-local
+             * @description When it starts, if the venue says
+             * @example 20:00:00
+             */
+            startTime?: string | null;
+            /**
+             * @description SCHEDULED or RELOCATED
+             * @example SCHEDULED
+             */
+            status: string;
+            /** @description Whether that date is sold out */
+            soldOut: boolean;
         };
         SessionResponse: {
             account?: components["schemas"]["AccountResponse"] | null;

@@ -174,6 +174,7 @@
     "upcomingAtVenue": "Schau, was bei {venue} als Nächstes läuft.",
     "browseUpcoming": "Schau, was gerade läuft.",
     "setTimesAsk": "Kennst du die Spielzeiten? Schick sie per E-Mail, als Text oder Screenshot:",
+    "moreDates": "Weitere Termine",
     "related": "Ähnliche Events",
     "relatedAtVenue": "Weitere Events bei {venue}",
     "genreFromArtist": "Genre aus anderen Events der Acts",

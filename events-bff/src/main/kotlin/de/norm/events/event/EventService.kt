@@ -58,6 +58,7 @@ class EventService(
     private val clock: Clock,
     private val eventEnrichmentRepository: EventEnrichmentRepository,
     private val postponementRepository: PostponementRepository,
+    private val seriesDatesRepository: SeriesDatesRepository,
     private val relocationRepository: RelocationRepository,
     private val festivalRepository: FestivalRepository,
     private val weatherForecasts: WeatherForecasts
@@ -207,7 +208,8 @@ class EventService(
             derivedGenreTags = genreTags.derived,
             festival = event.festivalId?.let { festivalRepository.findById(it) }?.let(FestivalSummaryResponse::fromEntity),
             weather = event.weatherAt(venue.venueTypes),
-            nearbyStops = nearbyStopRepository.nearest(venue.latitude, venue.longitude)
+            nearbyStops = nearbyStopRepository.nearest(venue.latitude, venue.longitude),
+            series = seriesDatesRepository.forEvent(event, LocalDate.now(clock))
         )
     }
 

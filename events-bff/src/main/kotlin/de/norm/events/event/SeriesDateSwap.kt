@@ -18,6 +18,9 @@ fun seriesDateSwap(
         "AND other.event_date = CASE WHEN $change.field = 'EVENT_DATE' THEN $change.old_value::date END " +
         "AND ${seriesKey("other.title")} = ${seriesKey("$event.title")}))"
 
-/** The title without a host suffix (`… - mit Otto F.`), reduced to lower-case letters and digits. */
-private fun seriesKey(column: String): String =
+/**
+ * The title without a host suffix (`… - mit Otto F.`), reduced to lower-case letters and digits. Two rows at one venue
+ * with the same key are one recurring night: "Sound Session mit Alexio" and "Sound Session mit Danny Russel" (#6931).
+ */
+internal fun seriesKey(column: String): String =
     "lower(regexp_replace(regexp_replace($column, '\\s*[-–:]?\\s+(mit|with|feat\\.?)\\s.*$', '', 'i'), '[^[:alnum:]]', '', 'g'))"

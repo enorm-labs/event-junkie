@@ -7,6 +7,7 @@ type Schemas = components['schemas']
 
 export type EventSummary = Schemas['EventSummaryResponse']
 export type EventDetail = Schemas['EventDetailResponse']
+export type SeriesDate = Schemas['SeriesDateResponse']
 export type EventType = NonNullable<EventDetail['eventType']>
 export type EventFeature = NonNullable<EventDetail['features']>[number]
 export type EventChange = Schemas['EventChangeResponse']
