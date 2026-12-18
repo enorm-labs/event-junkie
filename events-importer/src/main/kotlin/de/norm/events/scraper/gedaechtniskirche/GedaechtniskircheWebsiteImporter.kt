@@ -36,6 +36,11 @@ val GEDAECHTNISKIRCHE_LIMITATIONS =
         EventSource.GEDAECHTNISKIRCHE,
         AcceptedLimitation(LimitedAspect.SOLD_OUT, "the site states no ticket status", verified = "2026-12-17"),
         AcceptedLimitation(
+            LimitedAspect.PRICE,
+            "a guest concert sold through an outside shop prints no price, and a BlueChurch service names none",
+            verified = "2026-12-18"
+        ),
+        AcceptedLimitation(
             LimitedAspect.PRICE_BOX_OFFICE,
             "an event page prints one price line, the regular price before the concession",
             verified = "2026-12-17"

@@ -71,6 +71,11 @@ val ORANGERIE_ORANIENBURG_LIMITATIONS =
         AcceptedLimitation(LimitedAspect.ARTISTS, "the site names a show by its title and its performers only in prose", verified = "2026-12-17"),
         AcceptedLimitation(LimitedAspect.GENRE, "the site files a night under a broad category and names no style", verified = "2026-12-17"),
         AcceptedLimitation(LimitedAspect.DOORS_TIME, "each event states its start and end, no doors time", verified = "2026-12-17"),
+        AcceptedLimitation(
+            LimitedAspect.PROMOTERS,
+            "the contact field names the town's own culture company on the nights it presents, which is no promoter",
+            verified = "2026-12-18"
+        ),
         AcceptedLimitation(LimitedAspect.SOLD_OUT, "the ticket status sits in the outside ticket shop", verified = "2026-12-17"),
         AcceptedLimitation(LimitedAspect.CANCELLATION, "the site has no status field, so a cancelled event can only disappear", verified = "2026-12-17")
     )

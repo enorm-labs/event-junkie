@@ -74,6 +74,16 @@ val DEUTSCHE_OPER_BERLIN_LIMITATIONS =
         EventSource.DEUTSCHE_OPER_BERLIN,
         AcceptedLimitation(LimitedAspect.DOORS_TIME, "the calendar gives one start time per performance", verified = "2026-12-17"),
         AcceptedLimitation(
+            LimitedAspect.PRICE,
+            "a Glam Night admits on the evening's opera ticket, and a Late Night prints no price before its presale opens",
+            verified = "2026-12-18"
+        ),
+        AcceptedLimitation(
+            LimitedAspect.PROMOTERS,
+            "the house presents its own nights, and the feed names a partner only in its co-production line, which is read",
+            verified = "2026-12-18"
+        ),
+        AcceptedLimitation(
             LimitedAspect.ARTISTS,
             "only the Cantadoras titles name their singers; the other concerts name a programme and the club nights no DJ",
             verified = "2026-12-17"
