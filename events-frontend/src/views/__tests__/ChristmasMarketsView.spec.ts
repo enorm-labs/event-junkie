@@ -6,6 +6,7 @@ import type { EventPage, EventSummary } from '@/api/types'
 import type { EventSearchParams } from '@/composables/useEvents'
 import { setI18nLocale } from '@/i18n'
 import { useLocation } from '@/composables/useLocation'
+import { webglSupported } from '@/lib/webgl'
 
 const searchEvents = vi.fn<(params: EventSearchParams) => Promise<EventPage>>()
 
@@ -125,6 +126,16 @@ describe('ChristmasMarketsView', () => {
     expect(wrapper.text()).toContain('Gerade gibt es keine Weihnachtsmärkte.')
     expect(wrapper.find('[data-testid="map"]').exists()).toBe(false)
     expect(wrapper.text()).not.toContain('Eintritt frei')
+  })
+
+  it('shows the list under a one-line note, with no map box, in a browser without WebGL (#6897)', async () => {
+    vi.mocked(webglSupported).mockReturnValueOnce(false)
+    const wrapper = await mountWith([market('Lucia Weihnachtsmarkt', 'a')])
+
+    expect(wrapper.text()).toContain('Dieser Browser kann die Karte nicht darstellen.')
+    expect(wrapper.find('[data-testid="map"]').exists()).toBe(false)
+    expect(wrapper.find('[aria-hidden="true"].h-112').exists()).toBe(false)
+    expect(wrapper.findAll('article').map((row) => row.text())).toEqual(['Lucia Weihnachtsmarkt'])
   })
 
   function titles(wrapper: VueWrapper): string[] {
