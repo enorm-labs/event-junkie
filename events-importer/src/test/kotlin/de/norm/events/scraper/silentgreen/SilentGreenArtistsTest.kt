@@ -124,6 +124,28 @@ class SilentGreenArtistsTest {
         silentGreenPerformers("Mit:\n\nDer Abend beginnt um acht.").shouldBeEmpty()
     }
 
+    @Test
+    fun `keeps a festival night's acts from the sub-line once its detail page is read (#6840)`() {
+        val url = "https://www.silent-green.net/programm/detail/ctm-2027-eroeffnungskonzert"
+        val details =
+            SilentGreenDetailPageScraper()
+                .scrape(fixtureDocument("silentgreen/silentgreen-detail-ctm-eroeffnungskonzert.html", url))
+                .shouldNotBeNull()
+        val lines = listOf("Rian Treanor with Rotherham Sight & Sound", "Polygonia, Simon Popp")
+        val row =
+            ScrapedEvent(
+                title = "CTM 2027: Eröffnungskonzert",
+                eventType = "CONCERT",
+                eventDate = LocalDate.of(2027, 1, 22),
+                sourceUrl = url,
+                sourceId = "silent_green:2027-01-22-ctm-2027-eroeffnungskonzert",
+                artists = silentGreenArtists("CTM 2027: Eröffnungskonzert", "CONCERT", lines.joinToString(" "), lines)
+            )
+
+        details.applyTo(row).artists.map { it.name } shouldContainExactly
+            listOf("Rian Treanor", "Rotherham Sight & Sound", "Polygonia", "Simon Popp")
+    }
+
     private fun concert(title: String) =
         ScrapedEvent(
             title = title,

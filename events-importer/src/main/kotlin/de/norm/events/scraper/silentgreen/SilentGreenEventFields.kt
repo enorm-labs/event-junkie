@@ -106,12 +106,21 @@ internal fun silentGreenSubtitle(subLine: String?): String? = subLine?.takeIf { 
  * A `"<lead>: <one name>"` title that is left whole bills the lead only when the row's sub-line
  * names it too, and nobody otherwise: `"The I in the Mirror: Reflection"` is a programme, and nothing
  * in the title tells it from `"<act>: <work>"` (#3415).
+ *
+ * A festival's night, `"<festival> <year>: <programme>"`, bills its acts on the sub-line only, one or more per `<br>` line
+ * ([subLines]): see [festivalNightActs] (#6840).
  */
 internal fun silentGreenArtists(
     title: String,
     eventType: String,
-    subLine: String? = null
+    subLine: String? = null,
+    subLines: List<String> = listOfNotNull(subLine)
 ): List<ScrapedArtist> {
+    if (isFestivalYearNight(title)) {
+        // A credit line names the presenters, not the acts.
+        val credit = presenterNames(subLine ?: subLines.joinToString(" ")) != null
+        return if (eventType == EventType.CONCERT.name && !credit) festivalNightActs(subLines) else emptyList()
+    }
     val acts = stripHostPrefix(title)
     val lead =
         COLON_LEAD

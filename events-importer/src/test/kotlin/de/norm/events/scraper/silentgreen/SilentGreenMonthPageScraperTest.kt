@@ -1,5 +1,6 @@
 package de.norm.events.scraper.silentgreen
 
+import de.norm.events.event.ArtistRole
 import de.norm.events.event.EventType
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.fixtureDocument
@@ -15,7 +16,7 @@ import java.time.LocalTime
 
 /**
  * Unit tests for [SilentGreenMonthPageScraper], parsing saved snapshots of the `/programm`
- * calendar for August and September 2026 and of an empty future month.
+ * calendar for August and September 2026, of January 2027 with the CTM nights, and of an empty future month.
  */
 class SilentGreenMonthPageScraperTest {
     private val scraper = SilentGreenMonthPageScraper()
@@ -136,12 +137,47 @@ class SilentGreenMonthPageScraperTest {
         silentGreenEventType("Festival", "CTM 2027: Echoing") shouldBe EventType.CONCERT.name
         // A night labelled as an exhibition too is the exhibition.
         silentGreenEventType("Festival, Ausstellung", "CTM 2027: In Listening") shouldBe EventType.EXHIBITION.name
-        // A night's title bills no act: the lead is the festival, the billing a programme.
+    }
+
+    @Test
+    fun `bills a festival night's acts from the sub-line, one or more per line, never a work title (#6840)`() {
+        // The saved January 2027 page, 2026-12-18: the CTM 2027 nights, each act a headliner.
+        val january = parse("silentgreen-month-january-ctm.html", "https://www.silent-green.net/programm/2027/1")
+        val acts = january.filter { it.title.startsWith("CTM 2027:") }.associate { night -> night.title to night.artists.map { it.name } }
+
+        acts shouldBe
+            mapOf(
+                // `Rian Treanor with Rotherham Sight & Sound` over `Polygonia, Simon Popp`: the partner after `with` stays whole.
+                "CTM 2027: Eröffnungskonzert" to listOf("Rian Treanor", "Rotherham Sight & Sound", "Polygonia", "Simon Popp"),
+                // `Mariana Carrilho »Flor Do Ibo«` over `Hanne Lippard & Renato Grieco »Today’s Special«`.
+                "CTM 2027: Methoding" to listOf("Mariana Carrilho", "Hanne Lippard", "Renato Grieco"),
+                // `Pedro Oliveira »The Devil Can’t Copy«` over `Zara Julius, Larissa Johnson, Gugulethu Duma »After Pneuma«`.
+                "CTM 2027: In Listening" to listOf("Pedro Oliveira", "Zara Julius", "Larissa Johnson", "Gugulethu Duma"),
+                "CTM 2027: Colliding" to listOf("Bilawa Respati", "Karina Utomo", "Süräle", "Dis Fig"),
+                // `Spatial Audio Experimentation Lab Finale mit Sound Practice Research & Lab Fellows` describes a programme.
+                "CTM 2027: Echoing" to emptyList()
+            )
+        january
+            .filter { it.title.startsWith("CTM 2027:") }
+            .flatMap { it.artists }
+            .map { it.role }
+            .distinct() shouldBe listOf(ArtistRole.HEADLINER)
+        // The stored subtitle is the sub-line as before, its lines joined.
+        january.first { it.title == "CTM 2027: Methoding" }.subtitle shouldBe "Mariana Carrilho »Flor Do Ibo« Hanne Lippard & Renato Grieco »Today’s Special«"
+    }
+
+    @Test
+    fun `bills no act from the sub-line of a festival's day, a non-concert night or a credit line`() {
+        val lines = listOf("Hanne Lippard & Renato Grieco »Today’s Special«")
+        silentGreenArtists("Pop-Kultur 2026: Tag 2", EventType.FESTIVAL.name, lines.single(), lines).shouldBeEmpty()
+        silentGreenArtists("CTM 2027: In Listening", EventType.EXHIBITION.name, lines.single(), lines).shouldBeEmpty()
+        silentGreenArtists("CTM 2027: Methoding", EventType.CONCERT.name, "CTM & silent green präsentieren").shouldBeEmpty()
+        // A long name stays whole, and a line of work titles only bills nobody.
         silentGreenArtists(
-            "CTM 2027: Eröffnungskonzert",
+            "CTM 2027: Methoding",
             EventType.CONCERT.name,
-            "Rian Treanor with Rotherham Sight & Sound Polygonia, Simon Popp"
-        ).shouldBeEmpty()
+            subLines = listOf("The Very Long Name Of An Ensemble For Adventurous Music And Art Berlin", "»Only A Work«")
+        ).map { it.name } shouldBe listOf("The Very Long Name Of An Ensemble For Adventurous Music And Art Berlin")
     }
 
     @Test
