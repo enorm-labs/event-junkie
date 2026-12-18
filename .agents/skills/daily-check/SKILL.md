@@ -370,5 +370,12 @@ runs says "only on the operator's number", auto mode is that number. Work throug
 - The auto-mode guard asks for a `/permissions` approval at the first write to production. That approval is one per session, not one per item.
 
 Then read the alerts again as Step 7 does, because auto mode runs for another hour, and rewrite the report. The **Action list** keeps only what is
-left for the operator: the never-list items, the `UNSURE` verdicts and **Not applied**. A new section **Applied** under it links the undo file and
-counts the writes per step. Print the action list, and stop.
+left for the operator: the never-list items, the `UNSURE` verdicts and **Not applied**. When the body of any draft filed in item 2 says
+`afk-ok: yes`, the list gets one line that names those issues, because only the operator adds the label:
+
+```text
+<n> filed issues say `afk-ok: yes` and wait for your label: #<a>, #<b>, … — `/refine-issues <a> <b> …`
+```
+
+A draft whose body says `afk-ok: no` is not on that line. It has its own action line when it needs the operator. A new section **Applied** under
+the action list links the undo file and counts the writes per step. Print the action list, and stop.
