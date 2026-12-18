@@ -143,10 +143,21 @@ Then check each pin below. A bump takes the version and its checksums together, 
 | `PMTILES_VERSION` + 4 checksums                             | `scripts/map-assets.sh`                                                                      | `gh release view -R protomaps/go-pmtiles --json tagName,assets`: each asset carries `digest`                                                                                                                  | `scripts/map-assets.sh --help`, then a build                                      |
 | `ASSETS_COMMIT` + `ASSETS_SHA256`                           | `scripts/map-assets.sh`                                                                      | `gh api repos/protomaps/basemaps-assets/commits/main --jq .sha`, then the archive's SHA-256                                                                                                                   | A map assets build                                                                |
 | `KUBEDIAGRAMS_VERSION`                                      | `scripts/architecture-diagram.sh`                                                            | `curl -s https://pypi.org/pypi/KubeDiagrams/json \| jq -r .info.version`                                                                                                                                      | `scripts/architecture-diagram.sh render`                                          |
-| `ghcr.io/enorm-labs/minio` and `minio-client` (report only) | The table in `mirror-test-images.yml`; the digests in `MinioTestImage.kt` and `compose.yaml` | `docker buildx imagetools inspect cgr.dev/chainguard/minio:latest --format '{{json .Manifest.Digest}}'`, and `minio-client:latest-dev` (the `-dev` variant: `minio-init` needs its shell)                     | Not this sweep's: a new copy needs a dispatch of the workflow first               |
+| `ghcr.io/enorm-labs/minio` and `minio-client` (report only) | The table in `mirror-test-images.yml`; the digests in `MinioTestImage.kt` and `compose.yaml` | The MinIO release and the `mc` package inside the images, never their digests: the commands below the table                                                                                                   | Not this sweep's: a new copy needs a dispatch of the workflow first               |
 
-**MinIO is reported, never applied.** A new upstream digest means a new row in the workflow's table, a dispatch, and then the copied digest in the
-Kotlin files and `compose.yaml`. The workflow file is out of this sweep's reach (Step 8), so name the new digest in the summary.
+**MinIO is reported, never applied, and only when a release moved.** Chainguard rebuilds `latest` daily, so the upstream digest changes even when
+nothing we run does; a rebuild of the same release is not reported. Compare what each image runs, upstream against the newest row in the workflow's table:
+
+```sh
+docker run --rm --pull always cgr.dev/chainguard/minio:latest --version | grep 'minio version'
+docker run --rm cgr.dev/chainguard/minio@<digest from the table> --version | grep 'minio version'
+docker run --rm --pull always --entrypoint sh cgr.dev/chainguard/minio-client:latest-dev -c "grep -A1 '^P:mc$' /usr/lib/apk/db/installed"
+docker run --rm --entrypoint sh cgr.dev/chainguard/minio-client@<digest from the table> -c "grep -A1 '^P:mc$' /usr/lib/apk/db/installed"
+```
+
+`mc --version` prints `DEVELOPMENT.GOGET` in every build, so the `mc` package version is the one to compare. A new release means a new row in the
+workflow's table, a dispatch, and then the copied digest in the Kotlin files and `compose.yaml`. The workflow file is out of this sweep's reach (Step 8),
+so name the new release and its upstream digest in the summary.
 
 ## Step 7: README badges and the Kotlin link
 
@@ -166,7 +177,7 @@ body. **One pull request per sweep. Nothing under `.github/workflows/` but the `
 | Dependency | Previous Version | New Version | Location |
 | ---------- | ---------------- | ----------- | -------- |
 
-Then: the output of `scripts/unowned-pins.py` with each line's proposal; the pins no bot reads, which moved and which MinIO digest is new; the toolchains, the JDK patch taken and any newer LTS major of the JDK or Node; which README badges were refreshed; what was skipped for lacking a stable release; each major applied, with its breaking changes; **What the release
+Then: the output of `scripts/unowned-pins.py` with each line's proposal; the pins no bot reads, which moved and which MinIO or `mc` release is new; the toolchains, the JDK patch taken and any newer LTS major of the JDK or Node; which README badges were refreshed; what was skipped for lacking a stable release; each major applied, with its breaking changes; **What the release
 gives us** per minor or major ("Nothing for us" is valid; skip patches); what was already current; **CVE overrides removed** because the BOM caught up, and
 **kept**, naming the CVE. **Nothing about cluster components, the CI tool pins Renovate reads, or anything else Renovate and Dependabot own** — a list invites the duplicate PR.
 
