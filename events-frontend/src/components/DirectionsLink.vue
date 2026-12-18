@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { ArrowUpRight } from '@lucide/vue'
 import type { Place } from '@/lib/mapPins'
 import { clientMapsPlatform, directionsUrl, type MapsPlatform } from '@/lib/directions'
 import { venuePosition } from '@/lib/mapPins'
@@ -26,14 +27,17 @@ const newTab = computed(() => href.value?.startsWith('https:') ?? false)
 </script>
 
 <template>
+  <!-- It leaves the site for a maps app or site: the arrow says so to the eye, the hidden text to a screen reader. -->
   <a
     v-if="href"
     :href="href"
     :rel="newTab ? 'noopener noreferrer' : undefined"
     :target="newTab ? '_blank' : undefined"
-    :class="TEXT_LINK_CLASS"
+    :class="[TEXT_LINK_CLASS, 'inline-flex items-center gap-0.5']"
     data-testid="venue-directions-link"
     >{{ t('detail.venue.directions')
-    }}<span class="sr-only">{{ ` ${t('detail.venue.directionsLeaves')}` }}</span></a
+    }}<ArrowUpRight aria-hidden="true" class="size-3.5 shrink-0" /><span class="sr-only">{{
+      ` ${t('detail.venue.directionsLeaves')}`
+    }}</span></a
   >
 </template>
