@@ -107,10 +107,20 @@ A borderline case is a question for the operator, not a call to make.
 
     Then run `scripts/dev-seed-parity.sh` to regenerate `http/importer/dev-seed.http`, and commit both. Never edit `dev-seed.http` by hand.
 
-8. **Prove it locally.** Start the importer on an empty database (`COMPOSE_PROJECT_NAME=<own> POSTGRES_HOST_PORT=<free>`, never the shared one another
-   checkout migrated), run `python3 scripts/seed-sources.py --apply`, and check each row with
-   `scripts/dev-env.sh psql "SELECT slug, programme_url, instagram_url, latitude FROM events.venue WHERE slug = '<slug>'"`. `GET /api/venues/<slug>`
-   and its `"imported"` field are the BFF's, and the admin venue list has no search. Tear the database down afterwards.
+8. **Prove it locally.** Start the importer on an empty database, never the shared one another checkout migrated. An own Compose project starts its own
+   MinIO and Mailpit too, and their default ports collide with the shared stack's (`Bind for 0.0.0.0:9000 failed: port is already allocated`), so move
+   every host port in `compose.yaml`:
+
+    ```sh
+    export COMPOSE_PROJECT_NAME=<own> POSTGRES_HOST_PORT=<free> MINIO_HOST_PORT=<free> MINIO_CONSOLE_PORT=<free> \
+        MAILPIT_SMTP_PORT=<free> MAILPIT_UI_PORT=<free>
+    scripts/dev-env.sh up
+    ```
+
+    Run `python3 scripts/seed-sources.py --apply`, and check each row with
+    `scripts/dev-env.sh psql "SELECT slug, programme_url, instagram_url, latitude FROM events.venue WHERE slug = '<slug>'"`. `GET /api/venues/<slug>`
+    and its `"imported"` field are the BFF's, and the admin venue list has no search. Tear it down afterwards with the same exports:
+    `scripts/dev-env.sh down`, then `docker compose down -v` for the project's volumes.
 
 9. **Open the pull request** by [`.agents/skills/open-pr/SKILL.md`](../open-pr/SKILL.md), read and followed. `Part of #2766` until the last batch, then `Closes #2766`. Its `## After deploy` carries:
 
