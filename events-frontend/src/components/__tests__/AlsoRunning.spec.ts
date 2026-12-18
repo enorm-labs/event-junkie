@@ -54,6 +54,15 @@ describe('AlsoRunning', () => {
     expect(wrapper.find('[data-card]').exists()).toBe(false)
   })
 
+  it('opens with its own rule under the poster grid, and leaves it to the compact list that closes with one', () => {
+    const grid = mount(AlsoRunning, { props: { events: [exhibition] }, global: { stubs } })
+    expect(grid.get('details').classes()).toContain('border-t')
+
+    compact.value = true
+    const rows = mount(AlsoRunning, { props: { events: [exhibition] }, global: { stubs } })
+    expect(rows.get('details').classes()).not.toContain('border-t')
+  })
+
   it('renders nothing without a folded run', () => {
     const wrapper = mount(AlsoRunning, { props: { events: [] }, global: { stubs } })
 
