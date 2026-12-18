@@ -600,7 +600,6 @@ test('shows more events under the list, keeping the scroll position', async ({ p
 
   const showMore = page.getByRole('link', { name: 'Show more events' })
   await expect(eventHeading(page, 'Default Event A')).toBeVisible()
-  await expect(page.getByText(/^\d+ of 21 shown$/)).toBeVisible()
 
   await showMore.scrollIntoViewIfNeeded()
   const scrolled = await page.evaluate(() => window.scrollY)

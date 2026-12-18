@@ -206,7 +206,8 @@
     "postponedTo": "Postponed to {date}"
   },
   "alsoRunning": {
-    "title": "Also running"
+    "title": "Running for weeks",
+    "hint": "Exhibitions and shows on for more than a week"
   },
   "nearMe": "Near me, on the map",
   "feed": "RSS",

@@ -181,7 +181,6 @@ describe('EventsView growing by Show more events', () => {
     expect(router.currentRoute.value.query).toEqual({ venue: 'lido', page: '1' })
     expect(slugs()).toEqual(['e0', 'e1', 'e2', 'e3'])
     expect(pageRequests()).toEqual([0, 1])
-    expect(wrapper!.text()).toContain('4 of 40 shown')
   })
 
   it('reloads every page up to a linked one, so the list is as long as the visitor left it', async () => {

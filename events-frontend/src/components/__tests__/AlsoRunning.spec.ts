@@ -38,7 +38,7 @@ describe('AlsoRunning', () => {
     })
 
     expect(wrapper.get('details').attributes('open')).toBeUndefined()
-    expect(wrapper.get('summary').text()).toContain('Also running')
+    expect(wrapper.get('summary').text()).toContain('Running for weeks')
     expect(wrapper.get('summary').text()).toContain('(1)')
     const card = wrapper.get('[data-card]')
     expect(card.text()).toBe('Exhibition')

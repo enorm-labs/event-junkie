@@ -71,8 +71,7 @@
     "page": "Seite {page}",
     "pageOf": "Seite {current} von {total}",
     "loadMore": "Mehr Events zeigen",
-    "fromStart": "Zurück zu den ersten Events",
-    "shownOf": "{shown} von {total} angezeigt"
+    "fromStart": "Zurück zu den ersten Events"
   },
   "imageCredit": {
     "photo": "Foto:",
