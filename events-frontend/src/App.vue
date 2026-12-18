@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { RouterLink, RouterView, useRouter } from 'vue-router'
 import AccountEntry from '@/components/AccountEntry.vue'
 import AppFooter from '@/components/AppFooter.vue'
-import BaseBadge from '@/components/BaseBadge.vue'
+import BetaMark from '@/components/BetaMark.vue'
 import BrandLogo from '@/components/BrandLogo.vue'
 import DisplaySettings from '@/components/DisplaySettings.vue'
 import GlobalSearch from '@/components/GlobalSearch.vue'
@@ -95,15 +95,16 @@ const sectionLinks = computed(() =>
         </RouterLink>
 
         <!-- A link rather than a tooltip-only marker: a `title` is invisible on touch devices.
-             Targets the About page's #beta section. Below 390px it moves into HeaderMenu's sheet, so
-             the header stays one row at 320px (#2666) and at 360 and 375px, where it wrapped. -->
+             Targets the About page's #beta section. Below 360px it moves into HeaderMenu's sheet, so
+             the header stays one row at 320px (#2666). Below `sm` it is a superscript tucked against
+             the EJ badge, narrow enough for 360px. -->
         <RouterLink
           :aria-label="betaLabel"
           :title="betaLabel"
           :to="localePath('/about#beta')"
-          class="mr-2 hidden rounded-full transition-opacity hover:opacity-80 min-[390px]:block"
+          class="-ml-3 hidden self-start rounded-sm transition-opacity hover:opacity-80 min-[360px]:block sm:mr-2 sm:-ml-1 sm:self-center"
         >
-          <BaseBadge variant="outline">{{ t('common.nav.beta') }}</BaseBadge>
+          <BetaMark stamp>{{ t('common.nav.beta') }}</BetaMark>
         </RouterLink>
         <!-- Order is deliberate: /events, /calendar and /map are three views of the same data, /venues and
              /promoters the other entities, /about is meta. Signed in, /following follows /events.

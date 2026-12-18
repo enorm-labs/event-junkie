@@ -6,6 +6,7 @@
  * the class or component a page uses, so a change to a token shows up here first.
  */
 import BaseBadge from '@/components/BaseBadge.vue'
+import BetaMark from '@/components/BetaMark.vue'
 import EventCard from '@/components/EventCard.vue'
 import EventRow from '@/components/EventRow.vue'
 import ListPage from '@/components/ListPage.vue'
@@ -311,6 +312,18 @@ const EVENTS = [
           <BaseBadge variant="primary">primary</BaseBadge>
           <PickBadge />
           <PickBadge small />
+        </div>
+        <div class="flex flex-wrap items-center gap-6">
+          <span class="flex items-center gap-2">
+            <BetaMark stamp>beta</BetaMark>
+            <span class="font-mono text-meta text-muted-foreground">BetaMark stamp, from sm</span>
+          </span>
+          <span class="flex items-start gap-2">
+            <BetaMark>beta</BetaMark>
+            <span class="font-mono text-meta text-muted-foreground"
+              >BetaMark, beside the EJ badge</span
+            >
+          </span>
         </div>
         <div class="flex flex-wrap items-center gap-3">
           <Button>Default</Button>

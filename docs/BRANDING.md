@@ -570,15 +570,19 @@ read as decoration even when each is true, and they do not fit under a poster.
 | Genre tags                   | Event card, several per card        | Flattened into the meta line                            |
 | Stage                        | Detail page lineup                  | Flattened beside the role, which was already plain text |
 | Status (`Cancelled`, …)      | Detail page header                  | **Stays a pill**                                        |
-| `beta`                       | Header, beside the wordmark         | **Stays a pill**                                        |
+| `beta`                       | Header, beside the logo             | **A marker, not a pill**: stamp or superscript          |
 | Filter link (#2379)          | Detail page: plays, hosts, features | **A pill**: it opens the list filtered by it            |
 | Venue feature (#2379)        | Venue card and row                  | A word in the meta line                                 |
 
 **The survivors are deliberate, and each one is a state or a control.** A cancelled event is the one thing on its page that must not read as another word in a
-grey row. The `beta` badge is a link to the paragraph that explains what beta means here, so it is a control rather than an ornament, and a pill is the right
-shape for a small link outside the navigation. A filter link on a detail page is the same kind of control: on a venue page, "Mostly plays", "Hosts" and "Features" are
+grey row. A filter link on a detail page is the same kind of control: on a venue page, "Mostly plays", "Hosts" and "Features" are
 three aligned rows of pills, each pill opening the list filtered by it. A feature's source is not on the pill: one line below the rows names the venue's pages
 the features rest on, each page once.
+
+**The `beta` marker left the pill on 2026-12-18.** It is a link to the paragraph that explains what beta means here, so it stays a control, but a pill beside
+the logo read as one more filter chip. It now follows the logo's two forms (§4b). Beside the wordmark, from `sm` up, it is a stamp: mono capitals in a 1 px accent
+frame with square corners, tilted 3° as the EJ badge is tilted. Beside the EJ badge it is a mono superscript with no frame, because the badge is already a
+tilted stamp and a second one would compete. The superscript is narrower than the pill, so the marker stays in the header down to 360 px.
 
 **Colour is emphasis on the word, never instead of it** (WCAG 1.4.1). `Sold out` stays the word `Sold out`. The three state colours were measured as text on
 the page ground rather than assumed, since they were chosen against a tinted chip: `--success` is 5.37:1 in light and 10.24:1 in dark, `--destructive` 4.76:1
