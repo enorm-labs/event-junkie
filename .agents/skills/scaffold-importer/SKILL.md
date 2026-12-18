@@ -30,6 +30,10 @@ and the importers already there.
 3. **Save the real listing** (and one or two detail pages for list+detail, including an edge case — cancelled, sold out, free, missing date) as the fixture:
    `curl -sSL -A 'EventJunkie/1.0 (+https://github.com/enorm-labs/event-junkie)' '<url>' -o events-importer/src/test/resources/scraper/<venue>/<venue>-overview.html`.
    Then run `scripts/mask-fixture-contacts.py`: a saved page carries the venue's e-mail addresses, and a fixture never does (AGENTS.md § Privacy).
+   **Look for the venue's archive too** (`/past-events`, `/archiv`, last season's programme). When it uses the listing's markup, save it as a second
+   fixture. Years of entries hold shapes that one current listing lacks. For example: a single night beside runs, an entry with no
+   page of its own, older date spellings. Test that the scraper reads each one, and skips with a warning what it cannot date. An archive in other markup, or paged by JavaScript,
+   tests nothing the importer reads, so leave it out.
    **A 403 from `curl` is not a blocked source.** Cloudflare refuses curl by its fingerprint, whatever the User-Agent, and can still serve the importer's
    client, Reactor Netty's `WebClient`. Club Bergwerk did (#6496). Before calling a source blocked, fetch it once from a throwaway JUnit test under
    `events-importer/src/test/`: a `WebClient` on `ReactorClientHttpConnector(HttpClient.create().compress(true))` with the importer's User-Agent
@@ -105,7 +109,8 @@ Web query mode becomes the default in 1.25.1: a query matches below the element 
 `ScrapedEvent` (`scraper/ScrapedEvent.kt`): required `title`, `eventDate`, `sourceUrl`, `sourceId` = `"${EventSource.<VENUE>.sourceIdPrefix}$slug"` derived
 from the canonical URL, never from mutable text. **Validate before returning**: skip a blank title or an unparseable date with a warning, and parse the
 listing with `rows.parseListing(logger, "<Venue> event item", url = baseUrl) { … }`. It logs the row count and goes through `mapSkippingFailures`, so one
-malformed event does not abort the import; never a hand-written count line or try/catch (#5305).
+malformed event does not abort the import; never a hand-written count line or try/catch (#5305). A filter before `parseListing` drops a row with no
+log line. So filter out only what is certainly not an event. Anything else goes through `parseListing` and warns.
 
 ## 5. Tests
 
@@ -178,7 +183,7 @@ Then `/verify`, then [`/importer-smoke`](../importer-smoke/SKILL.md) against the
 - [ ] `<venue>/` package: scraper(s) + `@Component` importer; shared helpers reused; semantic selectors
 - [ ] `sourceId` stable and prefixed; events validated before return
 - [ ] `<VENUE>_LIMITATIONS` at the foot of the importer, registered in `AcceptedLimitations.declarations`; `ACCEPTED_LIMITATIONS.md` regenerated
-- [ ] Fixtures under `src/test/resources/scraper/<venue>/`, masked (`scripts/mask-fixture-contacts.py check` is clean); scraper + importer tests cover happy path and edge cases, an `ApiClient` importer its empty payload; `ImporterContractTest`'s tables name the importer where a flag or a guard applies
+- [ ] Fixtures under `src/test/resources/scraper/<venue>/`, masked (`scripts/mask-fixture-contacts.py check` is clean); scraper + importer tests cover happy path and edge cases, an `ApiClient` importer its empty payload; an archive in the listing's markup is a fixture too; `ImporterContractTest`'s tables name the importer where a flag or a guard applies
 - [ ] The venue file under `http/importer/seed/venues/` holds the source; `scripts/dev-seed-parity.sh` run; a `docs/licence-review/RESULTS.tsv` row under the same name
 - [ ] Venue description read against the venue's own About page; opens with what sets it apart, no "the odd …" tail
 - [ ] `venueTypes` from the venue's own site, one or more; `capacity` only from a figure the venue or its operator publishes
