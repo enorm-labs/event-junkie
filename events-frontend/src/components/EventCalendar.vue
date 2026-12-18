@@ -12,6 +12,7 @@ import type {
 import FullCalendar from '@fullcalendar/vue3'
 import { computed, onBeforeUnmount, ref, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useFormat } from '@/composables/useFormat'
 import { berlinTimeIso, eventLabel, formatLongDate, todayIso } from '@/lib/format'
 import { isLocale } from '@/i18n/locales'
 // v7 ships plugins as subpaths of the framework package; the standalone
@@ -94,6 +95,15 @@ function handleEventDidMount(arg: MountInfo<EventDisplayInfo>) {
   // The pulse below is colour and motion only; the same words EventCard puts behind its dot make
   // the mark exist for a screen reader (WCAG 1.4.1) and give the e2e suite a handle.
   if (arg.el.classList.contains('fc-event-live')) appendSrOnly(arg.el, t('events.card.onNow'))
+  // A list row carries what a compact row carries under its title: the time, the venue and the type.
+  const time = arg.el.querySelector('.ej-list-time')
+  if (time) {
+    const meta = [arg.event.extendedProps.venue, formatEventType(arg.event.extendedProps.eventType)]
+      .filter(Boolean)
+      .map((part) => ` · ${part}`)
+      .join('')
+    if (meta) time.append(meta)
+  }
 }
 
 function appendSrOnly(el: HTMLElement, text: string) {
@@ -120,13 +130,14 @@ function handleMoreLinkDidMount(arg: MountInfo<MoreLinkInfo>) {
 }
 
 const { t, locale } = useI18n()
+const { formatEventType } = useFormat()
 
 // Without a locale FullCalendar formats the title, the weekday header and the times in `en` (#2658).
 const CALENDAR_LOCALES = { en: enGbLocale, de: deLocale }
 
 /**
- * Below Tailwind's `md`, seven columns of titles do not fit, so the Week button shows the same week
- * as a day-grouped list (#2693), and the List button, now the same view, goes. jsdom has no `matchMedia` and counts as wide.
+ * Below Tailwind's `md`, seven columns of titles do not fit, so the Week button shows seven days as a
+ * day-grouped list (#2693), and the List button, now the same view, goes. jsdom has no `matchMedia` and counts as wide.
  */
 const narrowQuery = window.matchMedia?.('(max-width: 767.98px)')
 const narrow = ref(narrowQuery?.matches ?? false)
@@ -168,6 +179,11 @@ watch(narrow, (isNarrow) => {
 
 // The grids draw a timed event as a list item too, so the list's row hooks are set per list view.
 const LIST_ROW = {
+  listDaysClass: 'ej-list',
+  listDayHeaderClass: 'ej-list-day',
+  listDayHeaderInnerClass: 'ej-list-day-inner',
+  listItemEventClass: 'ej-list-row',
+  listItemEventInnerClass: 'ej-list-inner',
   listItemEventTimeClass: (info: EventTextInfo) =>
     ['ej-list-time', estimatedTimeClass(info)].filter(Boolean).join(' '),
   listItemEventTitleClass: 'ej-list-title',
@@ -204,6 +220,7 @@ const options = computed<CalendarOptions>(() => ({
   firstDay: 1, // Monday (Berlin / EU convention)
   // Today is Berlin's day, the clock the live dots run on (`todayIso`), not the visitor's.
   now: () => `${todayIso()}T${berlinTimeIso()}:00`,
+  dayCellClass: (info) => (info.isToday ? 'ej-today' : info.isPast ? 'ej-past-day' : undefined),
   dayCellTopInnerClass: (info) => (info.isToday ? 'fc-today-number' : undefined),
   dayHeaderInnerClass: (info) => (info.isToday ? 'fc-today-number' : undefined),
   // A full month cell folds into a "+N more" popover after six events. The week has the height to
@@ -212,7 +229,8 @@ const options = computed<CalendarOptions>(() => ({
     [GRID_MONTH]: { dayMaxEvents: 6 },
     [GRID_WEEK]: { dayMaxEvents: false },
     [LIST_WEEK]: LIST_ROW,
-    [LIST_WEEK_NARROW]: { type: LIST_WEEK, ...LIST_ROW },
+    // Seven days from today, not from Monday: a phone opened on Friday scrolled past four days that were over.
+    [LIST_WEEK_NARROW]: { type: 'list', duration: { days: 7 }, ...LIST_ROW },
   },
   moreLinkText: t('calendar.more'), // rendered as `+N <more>`
   // A day's own events take the cell's rows before a run that spans it, so five month-long
@@ -274,7 +292,7 @@ const options = computed<CalendarOptions>(() => ({
 
   /* calendar content */
   --fc-classic-highlight: color-mix(in oklch, var(--primary) 12%, transparent);
-  --fc-classic-today: color-mix(in oklch, var(--primary) 22%, transparent);
+  --fc-classic-today: transparent;
   --fc-classic-now: var(--destructive);
 
   /* neutral backgrounds */
@@ -300,22 +318,48 @@ const options = computed<CalendarOptions>(() => ({
   color: var(--foreground);
 }
 
-/* The theme draws side borders only, which its fill hid; an outline needs all four, shared between neighbours. */
+/*
+ * The toolbar's buttons are drawn as `Button` `outline` at its default size (design.instructions.md §5): 32 px tall,
+ * `rounded-lg`, medium weight, apart rather than joined. The theme draws side borders only, so all four are set here.
+ */
 .event-calendar :deep(.ej-button) {
-  border-style: solid;
-  border-width: 1px;
+  height: 2rem;
+  min-width: 2rem;
+  padding: 0 0.625rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background-color: var(--background);
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+  font-weight: 500;
 }
 
-.event-calendar :deep(.ej-button + .ej-button) {
-  margin-inline-start: -1px;
+.event-calendar :deep(.ej-button:not(:disabled):hover) {
+  background-color: var(--muted);
 }
 
-/* The view switcher is a tablist; the theme's hover and press rules would otherwise unfill the selected tab. */
+/* Today is disabled while today is on screen; faded as `Button` fades one. */
+.event-calendar :deep(.ej-button:disabled) {
+  opacity: 0.5;
+}
+
+.event-calendar :deep(:has(> .ej-button)) {
+  gap: 0.25rem;
+}
+
+/*
+ * The view switcher is a tablist, and the selected tab is pressed the way an outline `Button` is: an accent border, a
+ * tint and accent text, not a solid fill that out-shouts the calendar. The theme's hover and press rules would unset it.
+ */
 .event-calendar :deep([role='tab'][aria-selected='true']) {
   position: relative;
   border-color: var(--primary);
-  background-color: var(--primary);
-  color: var(--primary-foreground);
+  background-color: color-mix(in oklch, var(--primary) 10%, var(--background));
+  color: var(--primary);
+}
+
+:global(.dark) .event-calendar :deep([role='tab'][aria-selected='true']) {
+  background-color: color-mix(in oklch, var(--primary) 20%, var(--background));
 }
 
 /*
@@ -344,25 +388,89 @@ const options = computed<CalendarOptions>(() => ({
 }
 
 /*
- * The list's time cell is half the row in the classic theme (`width: 50%`, capped at 200 px), so on a
- * phone a `19:00` took 166 px and the title kept 132. One width that fits `~20:00` keeps the titles
- * in a column; on a phone a range breaks after its dash, from `md` it has the room for one line.
- * The title wraps rather than clipping without an ellipsis.
+ * Below `md` the toolbar wraps. Left to itself it stacked three rows, the title squeezed 12 px between two rows of
+ * buttons; the title goes first on a row of its own, and every button shares the row under it.
  */
-.event-calendar :deep(.ej-list-time) {
-  width: 3.5rem;
-  white-space: normal;
-}
+@media (max-width: 767.98px) {
+  .event-calendar :deep(:has(> * > .ej-title)) {
+    flex-wrap: wrap;
+    row-gap: 1rem !important; /* the theme's 12 px gap is `!important`, as its flex-shrink is */
+  }
 
-@media (min-width: 768px) {
-  .event-calendar :deep(.ej-list-time) {
-    width: 7rem;
+  .event-calendar :deep(:has(> .ej-title)) {
+    order: -1;
+    flex-basis: 100%;
   }
 }
 
+/*
+ * A list day reads as the compact list does (design.instructions.md §5): the date over a hairline, then rows
+ * with the title first and the time, venue and type under it. Nothing is boxed or filled around them.
+ */
+/* The frame is two levels above the days, on an element with no hook of its own. */
+.event-calendar :deep(:has(> * > .ej-list)) {
+  border: 0;
+}
+
+.event-calendar :deep(.ej-list-day) {
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  background: transparent;
+  padding: 1.5rem 0 0.5rem;
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+  font-weight: 500;
+}
+
+.event-calendar :deep(.ej-list-day-inner) {
+  padding: 0;
+}
+
+.event-calendar :deep(.ej-list-row) {
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  background: transparent;
+  padding: 0.75rem 0;
+}
+
+.event-calendar :deep(.ej-list-inner) {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+}
+
 .event-calendar :deep(.ej-list-title) {
+  order: -1;
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+  font-weight: 500;
   white-space: normal;
   overflow-wrap: anywhere;
+}
+
+.event-calendar :deep(.ej-list-row:hover .ej-list-title) {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.event-calendar :deep(.ej-list-time) {
+  order: 0;
+  width: auto;
+  max-width: none;
+  padding: 0;
+  color: var(--muted-foreground);
+  font-size: var(--text-meta);
+  line-height: var(--text-meta--line-height);
+  white-space: normal;
+}
+
+/* A row has no dot unless it is on now, as a compact row has none. */
+.event-calendar :deep(.ej-list-row:not(.fc-event-live) > :first-child:empty) {
+  display: none;
+}
+
+.event-calendar :deep(.ej-list-row.fc-event-past .ej-list-title) {
+  color: var(--muted-foreground);
 }
 
 /* An estimated start, written as the cards write it: `~20:00`, in italics. */
@@ -375,13 +483,28 @@ const options = computed<CalendarOptions>(() => ({
 }
 
 /*
- * Today's number and header; the class is set from `isToday` above because v7 hashes its own.
- * `foreground`, not `primary`: primary on the `--fc-classic-today` tint is 3.95:1 in light mode
- * (#2659). The tint and the weight carry "today".
+ * Today is an accent frame and a bold accent number, not a fill: the tint hid the event dots and put
+ * primary text under 4.5:1 (#2659). An outline, not a border, so the cell keeps its size.
  */
+.event-calendar :deep(.ej-today) {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+
 .event-calendar :deep(.fc-today-number) {
-  color: var(--foreground);
+  color: var(--primary);
   font-weight: 700;
+}
+
+/* A day that is over steps back, its number and its titles in the secondary colour. */
+.event-calendar :deep(.ej-past-day) {
+  color: var(--muted-foreground);
+}
+
+.event-calendar :deep(.ej-past-day .fc-event-past),
+.event-calendar :deep(.ej-past-day .fc-event-past *) {
+  color: var(--muted-foreground);
+  font-weight: 400;
 }
 
 /*
