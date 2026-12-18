@@ -9,7 +9,7 @@ import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
 import BaseInput from '@/components/BaseInput.vue'
 import ErrorLine from '@/components/ErrorLine.vue'
-import SectionLabel from '@/components/SectionLabel.vue'
+import PageSection from '@/components/PageSection.vue'
 import { Button } from '@/components/ui/button'
 import type { SavedSearch } from '@/api/account'
 import { useLocalePath } from '@/composables/useLocalePath'
@@ -55,8 +55,7 @@ async function remove(search: SavedSearch) {
 </script>
 
 <template>
-  <section v-if="searches.length" class="space-y-4">
-    <SectionLabel as="h2">{{ t('account.search.list', { count: searches.length }) }}</SectionLabel>
+  <PageSection v-if="searches.length" :title="t('account.search.list', { count: searches.length })">
     <ErrorLine v-if="problem">{{ problem }}</ErrorLine>
     <ul :class="CARD_LIST_CLASS">
       <li
@@ -105,5 +104,5 @@ async function remove(search: SavedSearch) {
         </div>
       </li>
     </ul>
-  </section>
+  </PageSection>
 </template>

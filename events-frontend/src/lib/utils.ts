@@ -101,6 +101,9 @@ export const RESULTS_BAR_CLASS = 'flex flex-wrap items-center justify-between ga
  */
 export const UNDERLINED_LINK_CLASS = 'underline underline-offset-2'
 
+/** A page's stack of `PageSection`s: 32 px between two sections (design.instructions.md §4). */
+export const SECTION_STACK_CLASS = 'space-y-8'
+
 /**
  * A page's `h1`, at the `text-page` step. `ProsePage` styles its slotted `h1` with the same three
  * utilities as `[&_h1]:` variants, because it does not render the element itself.

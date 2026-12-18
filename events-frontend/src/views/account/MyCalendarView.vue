@@ -16,7 +16,7 @@ import EventCalendar from '@/components/EventCalendar.vue'
 import EventCard from '@/components/EventCard.vue'
 import EventRow from '@/components/EventRow.vue'
 import ListPage from '@/components/ListPage.vue'
-import SectionLabel from '@/components/SectionLabel.vue'
+import PageSection from '@/components/PageSection.vue'
 import ToggleButton from '@/components/ToggleButton.vue'
 import { Button } from '@/components/ui/button'
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet'
@@ -29,7 +29,7 @@ import { useLocalePath } from '@/composables/useLocalePath'
 import { useSession } from '@/composables/useSession'
 import { toCalendarInput } from '@/lib/calendarEvent'
 import { clampToCalendarWindow } from '@/lib/dateRanges'
-import { CARD_GRID_CLASS, CARD_LIST_CLASS } from '@/lib/utils'
+import { CARD_GRID_CLASS, CARD_LIST_CLASS, SECTION_STACK_CLASS } from '@/lib/utils'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -147,7 +147,7 @@ onMounted(async () => {
       </div>
     </template>
 
-    <div class="space-y-8">
+    <div :class="SECTION_STACK_CLASS">
       <ErrorLine v-if="problem">{{ problem }}</ErrorLine>
 
       <EventCalendar
@@ -164,8 +164,7 @@ onMounted(async () => {
       </p>
 
       <template v-else>
-        <section class="space-y-4">
-          <SectionLabel as="h2">{{ t('account.rsvp.page.upcoming') }}</SectionLabel>
+        <PageSection :title="t('account.rsvp.page.upcoming')">
           <p v-if="!upcoming.length" class="text-body text-muted-foreground">
             {{ t('account.rsvp.page.none') }}
           </p>
@@ -178,17 +177,16 @@ onMounted(async () => {
           <Button v-if="upcomingMore" variant="outline" @click="more('upcoming')">
             {{ t('common.actions.showMore') }}
           </Button>
-        </section>
+        </PageSection>
 
-        <section v-if="past.length" class="space-y-4">
-          <SectionLabel as="h2">{{ t('account.rsvp.page.past') }}</SectionLabel>
+        <PageSection v-if="past.length" :title="t('account.rsvp.page.past')">
           <div :class="CARD_LIST_CLASS">
             <EventRow v-for="event in past" :key="event.slug" :event="event" />
           </div>
           <Button v-if="pastMore" variant="outline" @click="more('past')">
             {{ t('common.actions.showMore') }}
           </Button>
-        </section>
+        </PageSection>
       </template>
     </div>
 

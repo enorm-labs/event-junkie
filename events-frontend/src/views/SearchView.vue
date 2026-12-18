@@ -6,7 +6,7 @@ import ErrorLine from '@/components/ErrorLine.vue'
 import EventRow from '@/components/EventRow.vue'
 import ListPage from '@/components/ListPage.vue'
 import SearchInput from '@/components/SearchInput.vue'
-import SectionLabel from '@/components/SectionLabel.vue'
+import PageSection from '@/components/PageSection.vue'
 import VenueRow from '@/components/VenueRow.vue'
 import WatchOffer from '@/components/WatchOffer.vue'
 import { Button } from '@/components/ui/button'
@@ -16,7 +16,7 @@ import { useLocalePath } from '@/composables/useLocalePath'
 import { useSearchDraft } from '@/composables/useSearchDraft'
 import { folded } from '@/lib/foldText'
 import { addDays, todayIso } from '@/lib/format'
-import { CARD_LIST_CLASS, PANEL_CLASS, TEXT_LINK_CLASS } from '@/lib/utils'
+import { CARD_LIST_CLASS, PANEL_CLASS, SECTION_STACK_CLASS, TEXT_LINK_CLASS } from '@/lib/utils'
 
 /** Enough to scan; a longer list belongs to the kind's own page, which pages and filters. */
 const LIMIT = 20
@@ -122,18 +122,13 @@ function linksOf(key: string): { to: string; name: string }[] {
       <WatchOffer class="pt-6" :q="q" />
     </div>
     <template v-else>
-      <div class="space-y-8">
-        <section
-          v-for="section in sections"
-          :key="section.key"
-          class="space-y-4"
-          :data-group="section.key"
-        >
-          <div class="flex items-baseline justify-between gap-3">
-            <SectionLabel>
-              {{ t(`search.groups.${section.key}`) }}
-              <span class="text-muted-foreground tabular-nums">{{ section.shown }}</span>
-            </SectionLabel>
+      <div :class="SECTION_STACK_CLASS">
+        <PageSection v-for="section in sections" :key="section.key" :data-group="section.key">
+          <template #title>
+            {{ t(`search.groups.${section.key}`) }}
+            <span class="text-muted-foreground tabular-nums">{{ section.shown }}</span>
+          </template>
+          <template #actions>
             <RouterLink
               v-if="section.more && section.total > LIMIT"
               :to="localePath(section.more)"
@@ -141,7 +136,7 @@ function linksOf(key: string): { to: string; name: string }[] {
             >
               {{ t('search.showAll', { count: section.shown }) }}
             </RouterLink>
-          </div>
+          </template>
           <ul :class="CARD_LIST_CLASS">
             <template v-if="section.key === 'venues'">
               <li v-for="venue in data?.venues?.items" :key="venue.slug">
@@ -165,7 +160,7 @@ function linksOf(key: string): { to: string; name: string }[] {
               </li>
             </template>
           </ul>
-        </section>
+        </PageSection>
         <WatchOffer :namesake="namesake" :q="q" />
       </div>
     </template>

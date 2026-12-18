@@ -20,6 +20,7 @@ import { venueLocationLine } from '@/lib/format'
 import { venuePosition } from '@/lib/mapPins'
 import { programmeLink } from '@/lib/programmeLink'
 import { venueClosure } from '@/lib/venueClosure'
+import PageSection from '@/components/PageSection.vue'
 import SectionLabel from '@/components/SectionLabel.vue'
 import { withReferral } from '@/lib/referral'
 import type { Locale } from '@/i18n/locales'
@@ -183,14 +184,12 @@ const programme = computed(() => {
 <template>
   <BaseDetailView v-bind="detail">
     <template v-if="closureLine?.closed" #upcoming>
-      <section class="space-y-4" data-testid="venue-closed">
-        <SectionLabel>{{ t('common.upcomingEvents') }}</SectionLabel>
+      <PageSection data-testid="venue-closed" :title="t('common.upcomingEvents')">
         <p class="text-body text-muted-foreground">{{ t('detail.venue.closedNoEvents') }}</p>
-      </section>
+      </PageSection>
     </template>
     <template v-else-if="venue?.imported === false" #upcoming>
-      <section class="space-y-4" data-testid="venue-not-imported">
-        <SectionLabel>{{ t('common.upcomingEvents') }}</SectionLabel>
+      <PageSection data-testid="venue-not-imported" :title="t('common.upcomingEvents')">
         <p class="text-body text-muted-foreground">{{ t('detail.venue.notImported') }}</p>
         <p v-if="programmeSite" class="text-body">
           <a
@@ -203,7 +202,7 @@ const programme = computed(() => {
             {{ programmeSite.label }}
           </a>
         </p>
-      </section>
+      </PageSection>
     </template>
 
     <template #meta>
@@ -273,12 +272,11 @@ const programme = computed(() => {
       </div>
     </section>
 
-    <section
+    <PageSection
       v-if="addressLine || mapLink || venue?.nearbyStops?.length"
-      class="space-y-4"
       data-testid="venue-getting-there"
+      :title="t('detail.venue.gettingThere')"
     >
-      <SectionLabel>{{ t('detail.venue.gettingThere') }}</SectionLabel>
       <div class="space-y-3">
         <div v-if="addressLine || mapLink" class="space-y-1 text-body text-muted-foreground">
           <p v-if="addressLine" data-testid="venue-address">{{ addressLine }}</p>
@@ -291,6 +289,6 @@ const programme = computed(() => {
         </div>
         <NearbyStops :stops="venue?.nearbyStops" />
       </div>
-    </section>
+    </PageSection>
   </BaseDetailView>
 </template>

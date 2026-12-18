@@ -10,10 +10,10 @@ import { RouterLink } from 'vue-router'
 import BaseInput from '@/components/BaseInput.vue'
 import FollowBell from '@/components/FollowBell.vue'
 import FollowButton from '@/components/FollowButton.vue'
-import SectionLabel from '@/components/SectionLabel.vue'
+import PageSection from '@/components/PageSection.vue'
 import type { FollowKind, Notify } from '@/api/account'
 import { useLocalePath } from '@/composables/useLocalePath'
-import { CARD_LIST_CLASS } from '@/lib/utils'
+import { CARD_LIST_CLASS, SECTION_STACK_CLASS } from '@/lib/utils'
 
 /** One followed entity, with the fields the generated type leaves optional checked. */
 export interface Followed {
@@ -54,7 +54,7 @@ const groups = computed(() =>
 </script>
 
 <template>
-  <div class="space-y-8">
+  <div :class="SECTION_STACK_CLASS">
     <p v-if="!follows.length" class="text-body text-muted-foreground">
       {{ t('account.follow.followed.empty') }}
     </p>
@@ -76,8 +76,11 @@ const groups = computed(() =>
       {{ t('account.follow.followed.noMatch', { query: query.trim() }) }}
     </p>
 
-    <section v-for="group in groups" :key="group.kind" class="space-y-4">
-      <SectionLabel as="h2">{{ t(group.heading, { count: group.count }) }}</SectionLabel>
+    <PageSection
+      v-for="group in groups"
+      :key="group.kind"
+      :title="t(group.heading, { count: group.count })"
+    >
       <ul :class="CARD_LIST_CLASS">
         <li
           v-for="item in group.rows"
@@ -108,6 +111,6 @@ const groups = computed(() =>
           </div>
         </li>
       </ul>
-    </section>
+    </PageSection>
   </div>
 </template>

@@ -48,6 +48,7 @@ import EventRow from '@/components/EventRow.vue'
 import FollowButton from '@/components/FollowButton.vue'
 import FollowedList from '@/components/FollowedList.vue'
 import ListPage from '@/components/ListPage.vue'
+import PageSection from '@/components/PageSection.vue'
 import SavedSearchChips from '@/components/SavedSearchChips.vue'
 import SavedSearchList from '@/components/SavedSearchList.vue'
 import SectionLabel from '@/components/SectionLabel.vue'
@@ -79,9 +80,10 @@ import {
   CARD_GRID_CLASS,
   CARD_LIST_CLASS,
   CARD_LIST_UNDER_BAR_CLASS,
-  cn,
   RESULTS_BAR_CLASS,
+  SECTION_STACK_CLASS,
   UNDERLINED_LINK_CLASS,
+  cn,
 } from '@/lib/utils'
 
 const { t } = useI18n()
@@ -439,7 +441,7 @@ onBeforeUnmount(() => {
         v-show="tab === 'events'"
         id="following-panel-events"
         aria-labelledby="following-tab-events"
-        class="space-y-8"
+        :class="SECTION_STACK_CLASS"
         role="tabpanel"
       >
         <section v-if="empty" class="space-y-4">
@@ -471,13 +473,11 @@ onBeforeUnmount(() => {
         </section>
 
         <!-- Left out when empty: a heading over nothing says less than no heading. -->
-        <section v-if="!empty && today.length" class="space-y-4">
-          <SectionLabel as="h2">{{ t('home.today') }}</SectionLabel>
+        <PageSection v-if="!empty && today.length" :title="t('home.today')">
           <TodayEvents v-model:expanded="todayExpanded" :events="today" />
-        </section>
+        </PageSection>
 
-        <section v-if="!empty" class="space-y-4">
-          <SectionLabel as="h2">{{ t('common.upcomingEvents') }}</SectionLabel>
+        <PageSection v-if="!empty" :title="t('common.upcomingEvents')">
           <SavedSearchChips :counts="saved.counts.value" :searches="saved.searches.value" />
           <!-- Wide screens only: a phone shows the bar directly. Nothing to narrow or order until something is upcoming, or a filter emptied it. -->
           <div
@@ -547,14 +547,14 @@ onBeforeUnmount(() => {
           <Button v-if="hasMore" :disabled="loadingMore" variant="outline" @click="loadMore">
             {{ t('common.actions.showMore') }}
           </Button>
-        </section>
+        </PageSection>
       </div>
 
       <div
         v-if="tab === 'follows'"
         id="following-panel-follows"
         aria-labelledby="following-tab-follows"
-        class="space-y-8"
+        :class="SECTION_STACK_CLASS"
         role="tabpanel"
       >
         <!-- The bells only where the site sends push. Off in this browser, they still reach the others. -->
