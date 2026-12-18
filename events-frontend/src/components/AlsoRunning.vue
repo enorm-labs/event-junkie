@@ -36,7 +36,13 @@ function onToggle(event: Event) {
 </script>
 
 <template>
-  <details v-if="events.length" class="border-t border-border pt-4" :open="open" @toggle="onToggle">
+  <!-- The compact list above already closes with a rule, so here a second one would stack under it. -->
+  <details
+    v-if="events.length"
+    :class="!compact && 'border-t border-border pt-4'"
+    :open="open"
+    @toggle="onToggle"
+  >
     <summary class="cursor-pointer text-body font-medium">
       {{ t('events.alsoRunning.title') }}
       <span class="text-muted-foreground tabular-nums">({{ events.length }})</span>
