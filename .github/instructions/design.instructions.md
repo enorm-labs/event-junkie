@@ -13,6 +13,9 @@ What the result may look like. [vue](vue.instructions.md) covers how to write th
 [docs/BRANDING.md](../../docs/BRANDING.md) argues the decisions in prose; prose is a vibe, and where a vibe and a rule conflict a model sides with the vibe.
 BRANDING.md keeps the argument; this file keeps the answer.
 
+**`/en/styleguide` draws this file** with the real tokens, classes and components. The route exists under `npm run dev` only, and a production build drops it
+(`views/styleguide/devRoutes.ts`). A change to a token, a type step, a spacing value, a shared class or a pill updates `StyleguideView.vue` in the same change.
+
 ## 1. The forbidden list
 
 Each line names the issue that decided it. **`npm run lint` enforces the arbitrary-value row and §2's hex and raw-palette rule**, plus classes Tailwind
@@ -95,8 +98,9 @@ version string, not decoration (BRANDING §5.3).
 | Value              | Where                                                                                                                  |
 | ------------------ | ---------------------------------------------------------------------------------------------------------------------- |
 | `p-4 sm:p-8`       | Every page shell                                                                                                       |
-| `space-y-6`        | Listings and prose                                                                                                     |
-| `space-y-8`        | Detail pages                                                                                                           |
+| `space-y-4`        | A section's label or heading to its list                                                                               |
+| `space-y-6`        | Listings and prose: the page header to its body                                                                        |
+| `space-y-8`        | Detail pages, and between two sections of any page                                                                     |
 | `space-y-12`       | Home, the only page with a hero                                                                                        |
 | `gap-x-8 gap-y-12` | The card grid: 32 px across, 48 px down                                                                                |
 | `max-w-3xl`        | Reading measure — an event page and prose                                                                              |

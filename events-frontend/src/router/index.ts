@@ -23,6 +23,7 @@ import { localisedView } from '../views/localisedView'
 import { currentIsoWeek, formatIsoWeek, parseIsoWeek } from '../lib/isoWeek'
 import { isChunkLoadError, reloadWhenBack } from '../lib/reloadWhenBack'
 import HomeView from '../views/HomeView.vue'
+import { devRoutes } from '../views/styleguide/devRoutes'
 
 declare module 'vue-router' {
   interface RouteMeta {
@@ -250,6 +251,7 @@ const router = createRouter({
             de: () => import('../views/legal/ForVenuesView.de.md'),
           }),
         },
+        ...devRoutes,
       ],
     },
     {
