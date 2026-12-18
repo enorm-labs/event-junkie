@@ -34,6 +34,11 @@ val STADTKLUBHAUS_HENNIGSDORF_LIMITATIONS =
         EventSource.STADTKLUBHAUS_HENNIGSDORF,
         AcceptedLimitation(LimitedAspect.ARTISTS, "the calendar names a show by its title and its performers only in prose", verified = "2026-12-17"),
         AcceptedLimitation(LimitedAspect.GENRE, "the calendar names no style", verified = "2026-12-17"),
+        AcceptedLimitation(
+            LimitedAspect.PROMOTERS,
+            "the house presents most nights itself and names a guest producer only in a `Veranstalter:` line",
+            verified = "2026-12-18"
+        ),
         AcceptedLimitation(LimitedAspect.SOLD_OUT, "the ticket status sits in the outside ticket shop", verified = "2026-12-17"),
         AcceptedLimitation(LimitedAspect.CANCELLATION, "the calendar has no status field, so a cancelled event can only disappear", verified = "2026-12-17")
     )

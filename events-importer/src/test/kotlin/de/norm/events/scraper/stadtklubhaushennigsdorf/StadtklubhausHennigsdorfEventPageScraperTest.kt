@@ -61,6 +61,21 @@ class StadtklubhausHennigsdorfEventPageScraperTest {
         event.endTime shouldBe LocalTime.of(16, 30)
         event.doorsTime shouldBe LocalTime.of(14, 30)
         event.features.map { it.feature } shouldBe listOf(EventFeature.FOR_CHILDREN)
+        event.description.shouldNotBeNull() shouldContain "räsentiert von"
+        event.promoters shouldBe emptyList()
+    }
+
+    @Test
+    fun `the Veranstalter line names the guest producer as the promoter`() {
+        val event = scrape("weihnachtsgeschichte.html", "3590.827.1")
+
+        event.title shouldBe "Eine Weihnachtsgeschichte nach Charles Dickens"
+        event.promoters shouldBe listOf("Schlossfestspiele Ribbeck gUG")
+    }
+
+    @Test
+    fun `a page without a Veranstalter line names no promoter`() {
+        scrape("lachnacht.html", "3590.839.1").promoters shouldBe emptyList()
     }
 
     @Test

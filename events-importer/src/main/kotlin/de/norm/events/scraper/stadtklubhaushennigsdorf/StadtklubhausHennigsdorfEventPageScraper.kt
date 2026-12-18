@@ -23,6 +23,9 @@ import java.time.LocalTime
  *
  * `Tickets: 28,00 €` names no sale: it is the presale price when the page links a ticket shop, else the door price, as the dance
  * tea sells only at the door. A `Vorverkauf` amount beside it is the presale price.
+ *
+ * The `Veranstalter:` line of the "Weitere Informationen" box names a guest producer, in the address record below the label.
+ * A producer named only in the prose (`Präsentiert von …`) stays unread, and the house is never its own promoter.
  */
 class StadtklubhausHennigsdorfEventPageScraper {
     fun scrape(
@@ -83,12 +86,29 @@ class StadtklubhausHennigsdorfEventPageScraper {
             pricePresale = presale,
             priceBoxOffice = boxOffice,
             priceNote = priceText,
-            free = detectFree(presale, boxOffice, priceText)
+            free = detectFree(presale, boxOffice, priceText),
+            promoters = listOfNotNull(promoterOf(document))
         ).forChildrenIf(childrensPhrase(title))
+    }
+
+    /** The name in the `Veranstalter:` line, or in the address record that follows an empty one. */
+    private fun promoterOf(document: Document): String? {
+        val label = document.select("p").firstOrNull { VERANSTALTER.containsMatchIn(it.text()) } ?: return null
+        val inline = VERANSTALTER.replaceFirst(label.text(), "").collapseWhitespace().blankToNull()
+        val record = label.nextElementSibling()?.takeIf { it.hasClass("adressen") }
+        val name =
+            inline ?: record
+                ?.selectFirst("h4")
+                ?.text()
+                ?.collapseWhitespace()
+                ?.blankToNull()
+        return name?.takeUnless { HOUSE.containsMatchIn(it) }
     }
 
     companion object {
         private const val SECONDS_PER_MINUTE = 60L
+        private val VERANSTALTER = Regex("""^\s*Veranstalter\s*:\s*""")
+        private val HOUSE = Regex("""Stadtklubhaus|Stadt Hennigsdorf""", RegexOption.IGNORE_CASE)
         private val CLOCK = Regex("""(\d{1,2}:\d{2})\s*Uhr""")
         private val DOORS_AT = Regex("""Einlass(?:\s+ab)?:?\s*(\d{1,2})(?:[:.](\d{2}))?\s*Uhr""", RegexOption.IGNORE_CASE)
         private val DOORS_BEFORE = Regex("""Einlass(?:\s+ab)?:?\s*(\d{1,3})\s*Minuten\s+vor""", RegexOption.IGNORE_CASE)
