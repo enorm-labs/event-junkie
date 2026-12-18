@@ -274,6 +274,41 @@ class PushFlowTest : PushFlowBase() {
         }
 
     @Test
+    fun `a new date of a followed night with the bell on is pushed, and another night at its venue is not (#6935)`() =
+        runBlocking<Unit> {
+            listOf(0L, 7L, 14L).forEach { insertEvent(club(), "Jamsession mit Trio $it", "jam-$it", today.plusDays(it + 1)) }
+            webTestClient
+                .put()
+                .uri("/me/series/jam-0")
+                .signedIn()
+                .exchange()
+                .expectStatus()
+                .isNoContent
+            webTestClient
+                .put()
+                .uri("/me/series/jam-0/notify")
+                .contentType(MediaType.APPLICATION_JSON)
+                .bodyValue(NotifyRequest("instant"))
+                .signedIn()
+                .exchange()
+                .expectStatus()
+                .isNoContent
+            subscribe().expectStatus().isNoContent
+            server.enqueue(MockResponse.Builder().code(201).build())
+            job.run()
+            server.takeRequest(5, TimeUnit.SECONDS).shouldNotBeNull()
+
+            insertEvent(club(), "Techno Tuesday", "techno", today.plusDays(9))
+            job.run()
+            server.takeRequest(1, TimeUnit.SECONDS) shouldBe null
+
+            insertEvent(club(), "JAMSESSION mit Gästen", "jam-new", today.plusDays(22))
+            server.enqueue(MockResponse.Builder().code(201).build())
+            job.run()
+            server.takeRequest(5, TimeUnit.SECONDS).shouldNotBeNull()
+        }
+
+    @Test
     fun `no push without the bell, for a past date, or for a cancelled event`() =
         runBlocking<Unit> {
             follow()

@@ -13,6 +13,7 @@ import { failUnmockedGets } from './unmocked'
  * · GET /api/me/push
  * · GET|POST /api/me/searches · PATCH|DELETE /api/me/searches/:id
  * · GET /api/me/watches · PUT|DELETE /api/me/watches/:mbid · GET /api/me/musicbrainz/artists (#5214)
+ * · GET /api/me/series (#6935)
  */
 
 const me = { email: 'ada@example.com', locale: 'en', createdAt: '2026-10-24T10:00:00Z' }
@@ -101,6 +102,7 @@ async function mockBff(
       return route.fulfill({ status: 204 })
     }
     if (path === '/api/me/watches') return json(route, watches)
+    if (path === '/api/me/series') return json(route, [])
     if (path === `/api/me/watches/${MODERAT.mbid}`) {
       if (request.method() === 'PUT') watches = [{ mbid: MODERAT.mbid, name: MODERAT.name }]
       if (request.method() === 'DELETE') watches = []

@@ -31,6 +31,7 @@ export type Festival = Schemas['FestivalResponse']
 export type SearchResults = Schemas['SearchResponse']
 export type Account = Schemas['AccountResponse']
 export type Follow = Schemas['FollowResponse']
+export type SeriesFollow = Schemas['SeriesFollowResponse']
 export type AccountNotification = Schemas['NotificationResponse']
 /** One of the account's open problem reports, as its account page lists them (#5308). */
 export type AccountReport = Schemas['ReportResponse']

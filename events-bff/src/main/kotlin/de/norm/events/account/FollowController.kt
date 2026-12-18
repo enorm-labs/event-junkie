@@ -34,6 +34,7 @@ private val logger = KotlinLogging.logger {}
 @Tag(name = "Account", description = "The signed-in visitor's account")
 class FollowController(
     private val follows: FollowStore,
+    private val series: SeriesFollowStore,
     private val rsvps: RsvpStore,
     private val events: EventService,
     private val metrics: AccountMetrics,
@@ -116,8 +117,9 @@ class FollowController(
         @AuthenticationPrincipal account: Account
     ): List<EventSummaryResponse> = events.today(EventFilter(followed = followed(account)))
 
-    /** What the account follows, and the events it RSVPed to (#3892), which join the feed too. */
-    private suspend fun followed(account: Account) = follows.followedIds(account.id).copy(eventIds = rsvps.eventIds(account.id))
+    /** What the account follows, its followed nights (#6935), and the events it RSVPed to (#3892), which join the feed too. */
+    private suspend fun followed(account: Account) =
+        follows.followedIds(account.id).copy(eventIds = rsvps.eventIds(account.id), series = series.keys(account.id))
 
     private fun record(
         action: FollowAction,

@@ -586,7 +586,12 @@ useStructuredData(() => (event.value ? eventPageJsonLd(event.value, locale.value
         </div>
       </section>
 
-      <EventMoreDates :dates="event.moreDates ?? []" />
+      <EventMoreDates
+        :dates="event.moreDates ?? []"
+        :followable="event.seriesFollowable ?? false"
+        :slug="event.slug"
+        :title="event.title"
+      />
 
       <!-- Every pill opens a filtered list, which makes it a control (design.instructions.md §1). -->
       <section v-if="features.length" class="space-y-2" data-testid="event-features">

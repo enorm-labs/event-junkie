@@ -29,6 +29,7 @@ class AccountMetrics(
     private val passkeys = PasskeyOutcome.entries.associateWith { registry.counter(PASSKEY, TAG_OUTCOME, it.tag) }
     private val cleanup = CleanupOutcome.entries.associateWith { registry.counter(CLEANUP, TAG_OUTCOME, it.tag) }
     private val watches = WatchAction.entries.associateWith { registry.counter(WATCH, TAG_ACTION, it.tag) }
+    private val seriesActions = SeriesAction.entries.associateWith { registry.counter(SERIES, TAG_ACTION, it.tag) }
     private val follows =
         FollowAction.entries.associateWith { action ->
             FollowKind.entries.associateWith { kind -> registry.counter(FOLLOW, TAG_ACTION, action.tag, TAG_KIND, kind.tag) }
@@ -37,6 +38,7 @@ class AccountMetrics(
     private val accounts = AccountState.entries.associateWith { gauge(ACCOUNTS, Tags.of(TAG_STATE, it.tag)) }
     private val sessions = gauge(SESSIONS, Tags.empty())
     private val followed = FollowKind.entries.associateWith { gauge(FOLLOWS, Tags.of(TAG_KIND, it.tag)) }
+    private val followedSeries = gauge(FOLLOWS, Tags.of(TAG_KIND, SERIES_KIND))
 
     /** Epoch seconds of the last cleanup pass with no failed step. The counters move only on deleted rows, so they cannot tell quiet from dead. */
     private val cleanupLastSuccess = gauge(CLEANUP_LAST_SUCCESS, Tags.empty())
@@ -51,12 +53,14 @@ class AccountMetrics(
 
     fun publish(
         counts: AccountCounts,
-        follows: Map<FollowKind, Long>
+        follows: Map<FollowKind, Long>,
+        series: Long
     ) {
         accounts.getValue(AccountState.ALL).set(counts.total)
         accounts.getValue(AccountState.ACTIVE).set(counts.active)
         sessions.set(counts.sessions)
         followed.forEach { (kind, holder) -> holder.set(follows[kind] ?: 0) }
+        followedSeries.set(series)
     }
 
     fun record(outcome: LinkOutcome) = links.getValue(outcome).increment()
@@ -82,6 +86,8 @@ class AccountMetrics(
         action: WatchAction,
         count: Long = 1
     ) = watches.getValue(action).increment(count.toDouble())
+
+    fun record(action: SeriesAction) = seriesActions.getValue(action).increment()
 
     fun record(
         action: FollowAction,
@@ -146,6 +152,12 @@ class AccountMetrics(
         /** `bff_account_watch_conversion_last_success`: epoch seconds of the last watch conversion that held, for `ej-watch-conversion-stale` (#5456). */
         private const val WATCH_CONVERSION_LAST_SUCCESS = "bff.account.watch.conversion.last_success"
 
+        /** `bff.account.series{action}`: recurring nights followed and unfollowed (#6935). */
+        private const val SERIES = "bff.account.series"
+
+        /** The `kind` tag of `bff_accounts_follows` for followed nights, which are no [FollowKind]. */
+        private const val SERIES_KIND = "series"
+
         /** `bff.account.follow{action,kind}`: follows and unfollows (#3889). */
         const val FOLLOW = "bff.account.follow"
 
@@ -155,7 +167,7 @@ class AccountMetrics(
         /** `bff_accounts_sessions`: live sessions, one per signed-in browser. */
         const val SESSIONS = "bff.accounts.sessions"
 
-        /** `bff_accounts_follows{kind}`: follows that exist, per artist / venue / promoter. */
+        /** `bff_accounts_follows{kind}`: follows that exist, per artist / venue / promoter / series. */
         const val FOLLOWS = "bff.accounts.follows"
 
         const val TAG_OUTCOME = "outcome"
@@ -239,6 +251,13 @@ enum class CleanupOutcome(
 }
 
 enum class FollowAction(
+    val tag: String
+) {
+    FOLLOW("follow"),
+    UNFOLLOW("unfollow")
+}
+
+enum class SeriesAction(
     val tag: String
 ) {
     FOLLOW("follow"),

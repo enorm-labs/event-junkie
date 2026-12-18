@@ -93,6 +93,12 @@ class SeriesDatesRepository(
     }
 }
 
+/** A recurring night: its venue and its series key, as an event's title gives them (#6935). */
+data class SeriesKey(
+    val venueId: Long,
+    val key: String
+)
+
 /** The other dates of an event's night, and whether the night recurs as a series (#6931). */
 class SeriesDates(
     val dates: List<SeriesDateResponse>,

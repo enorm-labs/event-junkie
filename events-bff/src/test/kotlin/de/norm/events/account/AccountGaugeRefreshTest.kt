@@ -23,6 +23,9 @@ class AccountGaugeRefreshTest : BaseControllerTest() {
     private lateinit var follows: FollowStore
 
     @Autowired
+    private lateinit var series: SeriesFollowStore
+
+    @Autowired
     private lateinit var metrics: AccountMetrics
 
     @Autowired
@@ -72,6 +75,14 @@ class AccountGaugeRefreshTest : BaseControllerTest() {
             .await()
     }
 
+    private fun followSeries(accountId: UUID) =
+        runBlocking {
+            databaseClient
+                .sql("INSERT INTO accounts.follow (account_id, kind, venue_id, query, name) VALUES (:a, 'series', 1, 'jamsession', 'Jamsession')")
+                .bind("a", accountId)
+                .await()
+        }
+
     private fun gauge(
         name: String,
         vararg tags: String
@@ -83,7 +94,7 @@ class AccountGaugeRefreshTest : BaseControllerTest() {
             .value()
 
     @Test
-    fun `the gauges count accounts, active accounts, live sessions and follows per kind`() {
+    fun `the gauges count accounts, active accounts, live sessions and follows per kind, followed nights included`() {
         val recent = account(now.minus(2, ChronoUnit.DAYS))
         val idle = account(now.minus(40, ChronoUnit.DAYS))
         session(recent, now.plus(1, ChronoUnit.DAYS))
@@ -92,8 +103,9 @@ class AccountGaugeRefreshTest : BaseControllerTest() {
         follow(recent, "artist", 1)
         follow(recent, "artist", 2)
         follow(idle, "venue", 1)
+        followSeries(idle)
 
-        runBlocking { AccountGaugeRefresh(accounts, follows, metrics, Clock.fixed(now, BERLIN)).refresh() }
+        runBlocking { AccountGaugeRefresh(accounts, follows, series, metrics, Clock.fixed(now, BERLIN)).refresh() }
 
         gauge(AccountMetrics.ACCOUNTS, AccountMetrics.TAG_STATE, "all") shouldBe 2.0
         gauge(AccountMetrics.ACCOUNTS, AccountMetrics.TAG_STATE, "active") shouldBe 1.0
@@ -101,5 +113,6 @@ class AccountGaugeRefreshTest : BaseControllerTest() {
         gauge(AccountMetrics.FOLLOWS, AccountMetrics.TAG_KIND, "artist") shouldBe 2.0
         gauge(AccountMetrics.FOLLOWS, AccountMetrics.TAG_KIND, "venue") shouldBe 1.0
         gauge(AccountMetrics.FOLLOWS, AccountMetrics.TAG_KIND, "promoter") shouldBe 0.0
+        gauge(AccountMetrics.FOLLOWS, AccountMetrics.TAG_KIND, "series") shouldBe 1.0
     }
 }

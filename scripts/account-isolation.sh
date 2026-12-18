@@ -85,6 +85,7 @@ bob_rows() {
         follows: [.follows[] | {kind, slug, notify}] | sort_by(.kind, .slug),
         searches: [.searches[] | {id, name, query}] | sort_by(.id),
         watches: [.watches[] | {mbid, name, notify}] | sort_by(.mbid),
+        series: [.series[] | {id, venueSlug, name, notify}] | sort_by(.id),
         rsvps: [.rsvps[] | {event, status}] | sort_by(.event),
         reports: [.reports[] | {kind, slug, problems, note}] | sort_by(.kind, .slug),
         passkeys: [.passkeys[] | {id, name}] | sort_by(.id),
@@ -102,7 +103,7 @@ calendar_status() {
 }
 
 before="$(bob_rows)"
-for kind in follows searches watches rsvps reports passkeys notifications; do
+for kind in follows searches watches series rsvps reports passkeys notifications; do
     [[ "$(jq ".$kind | length" <<<"$before")" -gt 0 ]] || fail "Bob has no $kind, so there is nothing to aim at"
 done
 [[ "$(jq .push <<<"$before")" -gt 0 ]] || fail "Bob has no push subscription, so there is nothing to aim at"
@@ -128,6 +129,11 @@ attempt DELETE "/api/me/watches/$BOB_WATCH"
 for follow in $(jq -r '.follows[] | "\(.kind)/\(.slug)"' <<<"$before"); do
     attempt PUT "/api/me/follows/$follow/notify" '{"notify":"instant"}'
     attempt DELETE "/api/me/follows/$follow"
+done
+# A followed night (#6935), by the id Bob's list gives. A PUT by one of its dates would store a follow of Ada's own.
+for id in $(jq -r '.series[].id' <<<"$before"); do
+    attempt PUT "/api/me/series-follows/$id/notify" '{"notify":"instant"}'
+    attempt DELETE "/api/me/series-follows/$id"
 done
 # Ada's link is her own row, and she has none: turning it off must leave Bob's link working.
 attempt DELETE /api/me/calendar-token

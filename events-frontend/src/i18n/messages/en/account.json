@@ -112,6 +112,13 @@
     "chips": "Your saved searches",
     "all": "All {count} saved searches"
   },
+  "series": {
+    "list": "Recurring nights ({count})",
+    "kind": "Recurring night",
+    "paused": "No date announced",
+    "remove": "Unfollow",
+    "removeLabel": "Unfollow {name}"
+  },
   "watch": {
     "offer": "Not playing Berlin yet?",
     "offerText": "Get told when “{q}” gets a Berlin date.",
@@ -305,6 +312,7 @@
     "artist": "New date: {name}",
     "venue": "New date at {name}",
     "promoter": "New date by {name}",
+    "series": "New date: {name}",
     "change": {
       "cancelled": "Cancelled",
       "postponed": "Postponed",

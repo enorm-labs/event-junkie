@@ -83,7 +83,7 @@ lists what that includes and what it excludes.
 
 - **Sign in** with a link by e-mail or with a passkey, without a password. The account is optional. Signed in, Following is a header link after Events, and the
   header icon opens a menu with My calendar, the account page and sign-out.
-- **Follow** artists, venues and promoters on their pages. The **Following** page shows today's events first, as the home page
+- **Follow** artists, venues and promoters on their pages, and a recurring night, such as a weekly party, under its _More dates_ on an event page. The **Following** page shows today's events first, as the home page
   does, then what is coming up from all of them, by date. Behind a Filter button, the events list's filters and sort narrow the upcoming list, and
   the URL keeps them.
 - **Save a search** on the events list, under a name the page suggests. One genre or one district saves with a single press. On the
@@ -132,7 +132,7 @@ the first column. It fails in two cases:
 | -------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
 | `/`                                    | Home page: Today and Upcoming                                                                                |
 | `/events`                              | The events list and its filter bar                                                                           |
-| `/events/:slug`                        | Event page: When block, line-up, set times, share, calendar, related events                                  |
+| `/events/:slug`                        | Event page: When block, line-up, set times, share, calendar, more dates of the same night, related events    |
 | `/calendar`                            | Month calendar with the same filters                                                                         |
 | `/week`                                | Redirects to this week's page; linked from the home page and the footer                                      |
 | `/week/:isoWeek`                       | One week day by day, up to 12 events a day, to share or bookmark                                             |
@@ -214,6 +214,11 @@ the first column. It fails in two cases:
 | `/api/me/searches`                     | The account's saved searches, and saving one                                                                 |
 | `/api/me/searches/{id}`                | Renaming or deleting a saved search                                                                          |
 | `/api/me/musicbrainz/artists`          | MusicBrainz candidates for an act's name, asked from the server, to watch one (#5214)                        |
+| `/api/me/series`                       | The recurring nights the account follows, each with its next date                                            |
+| `/api/me/series/{eventSlug}`           | Whether it follows the night of this date, and follow or unfollow it                                         |
+| `/api/me/series/{eventSlug}/notify`    | The bell of a followed night, by one of its dates                                                            |
+| `/api/me/series-follows/{id}`          | Unfollow a followed night by its id, which reaches a night with no upcoming date                             |
+| `/api/me/series-follows/{id}/notify`   | The bell of a followed night, by its id                                                                      |
 | `/api/me/watches`                      | The acts the account watches by MusicBrainz id that have no Berlin date yet                                  |
 | `/api/me/watches/{mbid}`               | Watching or unwatching an act. It becomes an artist follow once an artist row carries the id                 |
 | `/api/me/rsvps`                        | The account's RSVPs, event slug to status                                                                    |

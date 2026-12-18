@@ -52,6 +52,8 @@ data class AccountExport(
     val searches: List<SavedSearchResponse>,
     /** Acts watched by MusicBrainz id that have no Berlin date yet (#5214). */
     val watches: List<WatchResponse>,
+    /** Recurring nights followed by venue and title (#6935). */
+    val series: List<SeriesFollowResponse>,
     val rsvps: List<RsvpResponse>,
     /** What the header's bell listed (#4078), read or not, for 30 days. */
     val notifications: List<NotificationResponse>,
@@ -102,6 +104,25 @@ data class WatchResponse(
 ) {
     companion object {
         fun of(watch: Watch) = WatchResponse(watch.mbid, watch.name, watch.notify, watch.watchedAt)
+    }
+}
+
+/**
+ * A recurring night the account follows (#6935). [name] is the title it had when followed; [nextSlug] is its next date,
+ * null while the night pauses.
+ */
+data class SeriesFollowResponse(
+    val id: UUID,
+    val name: String,
+    val venueSlug: String,
+    val venueName: String,
+    val nextSlug: String?,
+    val notify: String,
+    val followedAt: Instant
+) {
+    companion object {
+        fun of(follow: SeriesFollow) =
+            SeriesFollowResponse(follow.id, follow.name, follow.venueSlug, follow.venueName, follow.nextSlug, follow.notify, follow.followedAt)
     }
 }
 

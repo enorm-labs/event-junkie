@@ -44,6 +44,17 @@ VALUES ('ada00000-0000-4000-8000-000000000011', 'ada00000-0000-4000-8000-0000000
 INSERT INTO accounts.follow (account_id, kind, mbid, name, notify)
 VALUES ('b0b00000-0000-4000-8000-000000000002', 'watch', 'f1c5ad00-0000-4000-8000-000000000041', 'Fixture Watched Act', 'instant');
 
+-- A followed night (#6935), keyed by its next Jazzkeller Kreuzberg date. The key is `SeriesDateSwap.seriesKey` written out:
+-- the fixture's titles are numbered, so no night has three dates, and the API would refuse this follow.
+INSERT INTO accounts.follow (account_id, kind, venue_id, query, name, notify)
+SELECT 'b0b00000-0000-4000-8000-000000000002'::uuid, 'series', e.venue_id,
+       lower(regexp_replace(regexp_replace(e.title, '\s*[-–:]?\s+(mit|with|feat\.?)\s.*$', '', 'i'), '[^[:alnum:]]', '', 'g')),
+       e.title, 'off'
+FROM events.event e JOIN events.venue v ON v.id = e.venue_id
+WHERE v.slug = 'jazzkeller-kreuzberg' AND e.event_date >= timezone('Europe/Berlin', now())::date
+ORDER BY e.event_date, e.id
+LIMIT 1;
+
 INSERT INTO accounts.rsvp (account_id, event_id, status)
 SELECT 'ada00000-0000-4000-8000-000000000001'::uuid, id, 'going' FROM events.event WHERE source_id = 'fixture-multi-bill'
 UNION ALL

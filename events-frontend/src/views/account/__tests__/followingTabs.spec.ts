@@ -16,6 +16,7 @@ const account = vi.hoisted(() => ({
   fetchFollowingToday: vi.fn<() => Promise<unknown[]>>(),
   fetchSearches: vi.fn<() => Promise<unknown[]>>(),
   fetchWatches: vi.fn<() => Promise<unknown[]>>(),
+  fetchSeriesFollows: vi.fn<() => Promise<unknown[]>>(),
   fetchFollowNotify: vi.fn<(kind: string, slug: string) => Promise<string | null>>(),
   fetchPushKey: vi.fn<() => Promise<string | null>>(),
 }))
@@ -58,6 +59,7 @@ beforeEach(() => {
   account.fetchFollowingToday.mockResolvedValue([])
   account.fetchSearches.mockResolvedValue([])
   account.fetchWatches.mockResolvedValue([])
+  account.fetchSeriesFollows.mockResolvedValue([])
   // A key, so the site sends push and the bells show; jsdom then reads as a browser without it.
   account.fetchPushKey.mockResolvedValue('key')
   account.fetchFollowing.mockResolvedValue({ content: [adaLive], totalPages: 1 })
@@ -101,6 +103,26 @@ describe('FollowingView tabs (#4080)', () => {
     expect(selected(view)).toEqual(['Events'])
     expect(view.text()).toContain('Ada live')
     expect(followsPanel(view).exists()).toBe(false)
+  })
+
+  it('counts a followed night and lists it on the follows tab (#6935)', async () => {
+    account.fetchSeriesFollows.mockResolvedValue([
+      {
+        id: '11111111-0000-4000-8000-000000000001',
+        name: 'Jamsession',
+        venueSlug: 'jazzkeller',
+        venueName: 'Jazzkeller',
+        nextSlug: '2026-12-20-jazzkeller-jamsession',
+        notify: 'off',
+        followedAt: '2026-12-01T10:00:00Z',
+      },
+    ])
+    const view = await mountAt('/en/following?tab=follows')
+
+    expect(selected(view)).toEqual(['You follow (3)'])
+    expect(followsPanel(view).find('[data-testid="followed-nights"]').text()).toContain(
+      'Jamsession',
+    )
   })
 
   it('puts the tab in the URL and keeps the rest of the query', async () => {

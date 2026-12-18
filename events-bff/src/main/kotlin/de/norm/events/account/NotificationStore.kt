@@ -2,6 +2,7 @@ package de.norm.events.account
 
 import de.norm.events.EVENTS_SCHEMA
 import de.norm.events.common.required
+import de.norm.events.event.seriesKey
 import kotlinx.coroutines.flow.toList
 import org.springframework.r2dbc.core.DatabaseClient
 import org.springframework.r2dbc.core.awaitRowsUpdated
@@ -47,9 +48,10 @@ class NotificationStore(
     private val db: DatabaseClient
 ) {
     /**
-     * Writes a notification for every account that follows the artist, venue or promoter of an event stored in the window
-     * `(from, to]` and starting [today] or later, bell on or off. With two matching follows, the artist names it, then
-     * the promoter, then the venue. Cancelled events are left out, and an event the account has already heard of is skipped.
+     * Writes a notification for every account that follows the artist, venue, promoter or recurring night (#6935) of an
+     * event stored in the window `(from, to]` and starting [today] or later, bell on or off. With two matching follows,
+     * the artist names it, then the promoter, then the night, then the venue. Cancelled events are left out, and an event
+     * the account has already heard of is skipped.
      */
     suspend fun record(
         from: Instant,
@@ -61,15 +63,16 @@ class NotificationStore(
             db
                 .sql(
                     "INSERT INTO accounts.notification (account_id, event_id, kind, about_kind, about_id, created_at) " +
-                        "SELECT DISTINCT ON (f.account_id, e.id) f.account_id, e.id, 'new_date', f.kind, f.entity_id, :now " +
+                        "SELECT DISTINCT ON (f.account_id, e.id) f.account_id, e.id, 'new_date', f.kind, COALESCE(f.entity_id, f.venue_id), :now " +
                         "FROM $EVENTS_SCHEMA.event e JOIN accounts.follow f ON " +
                         "(f.kind = 'venue' AND f.entity_id = e.venue_id) " +
                         "OR (f.kind = 'artist' AND EXISTS (SELECT 1 FROM $EVENTS_SCHEMA.event_artist ea " +
                         "WHERE ea.event_id = e.id AND ea.artist_id = f.entity_id)) " +
                         "OR (f.kind = 'promoter' AND EXISTS (SELECT 1 FROM $EVENTS_SCHEMA.event_promoter ep " +
                         "WHERE ep.event_id = e.id AND ep.promoter_id = f.entity_id)) " +
+                        "OR (f.kind = 'series' AND f.venue_id = e.venue_id AND f.query = ${seriesKey("e.title")}) " +
                         "WHERE e.created_at > :from AND e.created_at <= :to AND e.event_date >= :today AND e.status <> 'CANCELLED' " +
-                        "ORDER BY f.account_id, e.id, CASE f.kind WHEN 'artist' THEN 0 WHEN 'promoter' THEN 1 ELSE 2 END " +
+                        "ORDER BY f.account_id, e.id, CASE f.kind WHEN 'artist' THEN 0 WHEN 'promoter' THEN 1 WHEN 'series' THEN 2 ELSE 3 END " +
                         "ON CONFLICT (account_id, event_id, kind) DO NOTHING RETURNING account_id"
                 ).bind("from", from)
                 .bind("to", to)

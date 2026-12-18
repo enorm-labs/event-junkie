@@ -25,6 +25,62 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/me/series/{eventSlug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Whether the account follows the night of this event, and its bell. A 200 either way */
+        get: operations["checkSeries"];
+        /**
+         * Follows the night of this event, with the bell off. Following twice changes nothing
+         * @description 404 when the event is no recurring night: `seriesFollowable` on the event is false.
+         */
+        put: operations["followSeries"];
+        post?: never;
+        /** Stops following the night. Unfollowing what the account does not follow changes nothing */
+        delete: operations["unfollowSeries"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/series/{eventSlug}/notify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Turns the bell of a followed night on (`instant`) or off (`off`) */
+        put: operations["notifySeries"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/series-follows/{id}/notify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Turns the bell of a followed night on or off by the id the list gives */
+        put: operations["notifySeriesById"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/me/rsvps/{slug}": {
         parameters: {
             query?: never;
@@ -662,6 +718,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/me/series": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The recurring nights the account follows, by name, each with its next date */
+        get: operations["listSeries"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/me/rsvps": {
         parameters: {
             query?: never;
@@ -1165,6 +1238,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/me/series-follows/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Stops following a night by the id the list gives, so a night with no upcoming date can go too */
+        delete: operations["unfollowSeriesById"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1172,6 +1262,9 @@ export interface components {
         WatchOutcome: {
             kind: string;
             slug?: string | null;
+        };
+        NotifyRequest: {
+            notify: string;
         };
         RsvpRequest: {
             status: string;
@@ -1190,9 +1283,6 @@ export interface components {
         };
         ChangePushRequest: {
             enabled: boolean;
-        };
-        NotifyRequest: {
-            notify: string;
         };
         NotifyCount: {
             /** Format: int64 */
@@ -2361,6 +2451,21 @@ export interface components {
             /** Format: date-time */
             watchedAt: string;
         };
+        SeriesFollowResponse: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            venueSlug: string;
+            venueName: string;
+            nextSlug?: string | null;
+            notify: string;
+            /** Format: date-time */
+            followedAt: string;
+        };
+        FollowState: {
+            following: boolean;
+            notify?: string | null;
+        };
         /** @description A page of results with pagination metadata */
         PageResponseEventSummaryResponse: {
             /** @description The items on this page */
@@ -2461,10 +2566,6 @@ export interface components {
             /** Format: date-time */
             followedAt: string;
         };
-        FollowState: {
-            following: boolean;
-            notify?: string | null;
-        };
         AccountExport: {
             /** Format: date-time */
             exportedAt: string;
@@ -2480,6 +2581,7 @@ export interface components {
             follows: components["schemas"]["FollowResponse"][];
             searches: components["schemas"]["SavedSearchResponse"][];
             watches: components["schemas"]["WatchResponse"][];
+            series: components["schemas"]["SeriesFollowResponse"][];
             rsvps: components["schemas"]["RsvpResponse"][];
             notifications: components["schemas"]["NotificationResponse"][];
             pushSubscriptions: components["schemas"]["PushSubscriptionInfo"][];
@@ -3201,6 +3303,116 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    checkSeries: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                eventSlug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["FollowState"];
+                };
+            };
+        };
+    };
+    followSeries: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                eventSlug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    unfollowSeries: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                eventSlug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    notifySeries: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                eventSlug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NotifyRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    notifySeriesById: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NotifyRequest"];
+            };
+        };
         responses: {
             /** @description OK */
             200: {
@@ -4284,6 +4496,26 @@ export interface operations {
             };
         };
     };
+    listSeries: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SeriesFollowResponse"][];
+                };
+            };
+        };
+    };
     statuses: {
         parameters: {
             query?: never;
@@ -5145,6 +5377,26 @@ export interface operations {
                 content: {
                     "*/*": components["schemas"]["ArtistDetailResponse"];
                 };
+            };
+        };
+    };
+    unfollowSeriesById: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
