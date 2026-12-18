@@ -57,6 +57,20 @@ describe('EventRow', () => {
     expect(wrapper.text()).toContain('25')
   })
 
+  it('places the date in a column when wide and on the second line when narrow, never both', () => {
+    const wrapper = mount(EventRow, { props: { event }, global: { stubs } })
+
+    // The row is its own container, so the map's narrow panel keeps the narrow layout on a wide screen.
+    expect(wrapper.find('a').classes()).toContain('@container')
+    const column = wrapper.find('a > span')
+    expect(column.classes()).toEqual(expect.arrayContaining(['hidden', '@lg:inline']))
+    expect(column.text()).toContain('20:00')
+    const line = wrapper.find('p > span.\\@lg\\:hidden')
+    expect(line.text()).toContain('20:00')
+    // The title line holds no time, so a narrow row gives the title the whole first line.
+    expect(wrapper.find('a > div > div').text()).not.toContain('20:00')
+  })
+
   it('names the spoken language beside the type, and nothing when the venue did not say (#2523)', () => {
     const english = mount(EventRow, {
       props: { event: { ...event, eventType: 'COMEDY', spokenLanguages: ['en'] } },

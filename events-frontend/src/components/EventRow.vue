@@ -3,12 +3,12 @@ import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import type { EventSummary } from '@/api/types'
 import BaseBadge from '@/components/BaseBadge.vue'
+import EventRowWhen from '@/components/EventRowWhen.vue'
 import LiveDot from '@/components/LiveDot.vue'
 import PickBadge from '@/components/PickBadge.vue'
 import { eventLabel, formatPrice } from '@/lib/format'
 import { useEventState } from '@/composables/useEventState'
 import { useRsvps } from '@/composables/useRsvps'
-import { useFormat } from '@/composables/useFormat'
 import { useLocalePath } from '@/composables/useLocalePath'
 import { useI18n } from 'vue-i18n'
 
@@ -40,7 +40,6 @@ const props = withDefaults(
   { as: 'h3', marksPick: false, marker: undefined },
 )
 
-const { formatShortDate, formatRowTime } = useFormat()
 const { t } = useI18n()
 const localePath = useLocalePath()
 
@@ -75,53 +74,61 @@ const rsvp = computed(() => (props.event.slug ? statuses.value[props.event.slug]
 </script>
 
 <template>
-  <RouterLink :to="localePath(`/events/${event.slug}`)" class="group block py-3">
-    <!-- A pick's line may wrap, so on a phone the title moves under the pill instead of shrinking to a word. -->
-    <div :class="['flex items-baseline gap-x-3', showsPick && 'flex-wrap gap-y-1']">
-      <span class="shrink-0 text-meta text-muted-foreground tabular-nums">
-        {{ formatShortDate(event.eventDate) }}
-        ·
-        <span :title="timeHint ?? undefined">
-          {{ formatRowTime(event) }}
-          <span v-if="timeHint" class="sr-only">({{ timeHint }})</span>
+  <!-- A container, so the row lays itself out by its own width: the map's side panel is narrow on a wide screen. -->
+  <RouterLink
+    :to="localePath(`/events/${event.slug}`)"
+    class="group @container flex items-baseline gap-x-3 py-3 @lg:gap-x-8"
+  >
+    <!-- Wide: the date and time are a column of their own, so every title starts on one edge. -->
+    <span class="hidden w-44 shrink-0 text-meta text-muted-foreground tabular-nums @lg:inline">
+      <EventRowWhen :event="event" :time-hint="timeHint" />
+    </span>
+    <div class="min-w-0 flex-1">
+      <!-- A pick's line may wrap, so on a phone the title moves under the pill instead of shrinking to a word. -->
+      <div :class="['flex items-baseline gap-x-3', showsPick && 'flex-wrap gap-y-1']">
+        <!-- Wide, the dot hangs in the gap before the title, so a live title starts on the same edge. -->
+        <LiveDot v-if="isLive" :label="dotLabel" class="@lg:-ml-5" />
+        <PickBadge v-if="showsPick" small class="shrink-0 self-center" />
+        <component
+          :is="as"
+          :title="eventLabel(event.title, event.venue?.name)"
+          :class="[
+            'min-w-0 flex-1 truncate text-body font-medium group-hover:underline group-hover:underline-offset-4',
+            showsPick && 'basis-40',
+          ]"
+        >
+          {{ event.title }}
+        </component>
+        <span v-if="price" class="shrink-0 text-meta font-medium text-foreground">{{ price }}</span>
+        <span v-if="distance" class="shrink-0 text-meta text-muted-foreground tabular-nums">
+          {{ distance }}
         </span>
-      </span>
-      <LiveDot v-if="isLive" :label="dotLabel" />
-      <PickBadge v-if="showsPick" small class="shrink-0 self-center" />
-      <component
-        :is="as"
-        :title="eventLabel(event.title, event.venue?.name)"
-        :class="[
-          'min-w-0 flex-1 truncate text-body font-medium group-hover:underline group-hover:underline-offset-4',
-          showsPick && 'basis-40',
-        ]"
-      >
-        {{ event.title }}
-      </component>
-      <span v-if="price" class="shrink-0 text-meta font-medium text-foreground">{{ price }}</span>
-      <span v-if="distance" class="shrink-0 text-meta text-muted-foreground tabular-nums">
-        {{ distance }}
-      </span>
+      </div>
+      <p class="truncate text-meta text-muted-foreground">
+        <BaseBadge v-if="rsvp" class="mr-2 py-0" data-testid="rsvp-badge" variant="primary">
+          {{ t(rsvp === 'going' ? 'account.rsvp.badgeGoing' : 'account.rsvp.badgeInterested') }}
+        </BaseBadge>
+        <!-- The row has no poster to carry it, so the festival's pill opens the second line and the
+             title keeps its width on a phone (#3273). -->
+        <BaseBadge
+          v-if="event.festival?.name"
+          :title="t('events.card.partOf', { name: event.festival.name })"
+          class="mr-2 py-0"
+          data-testid="festival-badge"
+        >
+          {{ event.festival.name }}
+        </BaseBadge>
+        <!-- Narrow: the date and time open the second line, so the title has the first to itself. -->
+        <span class="tabular-nums @lg:hidden">
+          <EventRowWhen :event="event" :time-hint="timeHint" />
+          <span v-if="shownState || meta.length" aria-hidden="true"> · </span>
+        </span>
+        <span v-if="shownState" :class="['font-medium', shownState.class]">{{
+          shownState.label
+        }}</span>
+        <span v-if="shownState && meta.length" aria-hidden="true"> · </span>
+        <span v-if="meta.length">{{ meta.join(' · ') }}</span>
+      </p>
     </div>
-    <p v-if="shownState || meta.length || rsvp" class="truncate text-meta text-muted-foreground">
-      <BaseBadge v-if="rsvp" class="mr-2 py-0" data-testid="rsvp-badge" variant="primary">
-        {{ t(rsvp === 'going' ? 'account.rsvp.badgeGoing' : 'account.rsvp.badgeInterested') }}
-      </BaseBadge>
-      <!-- The row has no poster to carry it, so the festival's pill opens the second line and the
-           title keeps its width on a phone (#3273). -->
-      <BaseBadge
-        v-if="event.festival?.name"
-        :title="t('events.card.partOf', { name: event.festival.name })"
-        class="mr-2 py-0"
-        data-testid="festival-badge"
-      >
-        {{ event.festival.name }}
-      </BaseBadge>
-      <span v-if="shownState" :class="['font-medium', shownState.class]">{{
-        shownState.label
-      }}</span>
-      <span v-if="shownState && meta.length" aria-hidden="true"> · </span>
-      <span v-if="meta.length">{{ meta.join(' · ') }}</span>
-    </p>
   </RouterLink>
 </template>
