@@ -302,6 +302,8 @@ private val TOWNS =
         "oranienburg",
         "schöneiche",
         "schöneiche bei berlin",
+        "werder",
+        "werder (havel)",
         "woltersdorf"
     )
 

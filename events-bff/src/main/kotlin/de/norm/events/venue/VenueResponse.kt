@@ -254,7 +254,7 @@ private const val NAME_DESCRIPTION = "Display name of the venue"
 private const val CITY_DESCRIPTION = "City where the venue is located"
 private const val ADDRESS_DESCRIPTION = "Street address of the venue"
 private const val DISTRICT_DESCRIPTION =
-    "District as a canonical slug: one of the 23 pre-2001 Berlin Bezirke, or a zone-C town (bernau, falkensee, hennigsdorf, kleinmachnow, koenigs-wusterhausen, ludwigsfelde, neuenhagen, oranienburg, potsdam, schoeneiche, woltersdorf)"
+    "District as a canonical slug: one of the 23 pre-2001 Berlin Bezirke, or a zone-C town (bernau, falkensee, hennigsdorf, kleinmachnow, koenigs-wusterhausen, ludwigsfelde, neuenhagen, oranienburg, potsdam, schoeneiche, werder, woltersdorf)"
 private const val LATITUDE_DESCRIPTION = "Geographic latitude for map display"
 private const val LONGITUDE_DESCRIPTION = "Geographic longitude for map display"
 private const val IMAGE_URL_DESCRIPTION = "URL of the venue's logo or photo"
