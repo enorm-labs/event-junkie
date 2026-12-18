@@ -993,4 +993,47 @@ class GretchenOverviewPageScraperTest {
                 "Longfingah"
             )
     }
+
+    @Test
+    fun `drops a sound-system rig credit and an old-skool set label`() {
+        // Event 1712, as the overview page printed it on 2026-12-18.
+        val gig =
+            """
+            <div class="gig"><span class="date">Fr. <span class='br'><br></span><strong>18.12.2026</strong><br> Doors: 23.59 </span>
+            <span class="title">Bass, Dubstep<h2><a href="detail.php?id=3584">DEEP MEDi</a></h2></span>
+            <span class="lineup"><p>Bukez Finezt  (DeepMedi/Deadbeats/NextLevel/D)<br />Darkai b2b Cartridge (DeepMedi/UK)<br />Felixculpah   (Manuka/Deep Medi/UK)<br />Goth-Trad Old Skool ft. SGT Pokes (Deep Medi/Back2Chill/JP)<br />JAZ IMSKY   (Secret Sonic Shaman Society/Deep Medi/UK)<br /></p></span><span class="box">
+            </span><span class="lineup"><strong>w/ Lion's Den Sound System</strong><em><br /><br />*Vorverkauf 11,30 € - 22,60 € inkl. Gebühren * Abendkasse tba.*</em></span></div>
+            """.trimIndent()
+
+        scraper
+            .scrape(Jsoup.parse(gig, baseUrl), baseUrl)
+            .single()
+            .artists
+            .map { it.name to it.featuredWithPrevious } shouldContainExactly
+            listOf(
+                "Bukez Finezt" to false,
+                "Darkai b2b Cartridge" to false,
+                "Felixculpah" to false,
+                "Goth-Trad" to false,
+                "SGT Pokes" to true,
+                "JAZ IMSKY" to false
+            )
+    }
+
+    @Test
+    fun `keeps a with line that names no sound system, and an act whose whole name is Old School`() {
+        val gig =
+            """
+            <div class="gig"><div class="date">Sa. <strong>19.12.2026</strong> Doors: 23.00</div>
+            <div class="title"><h2><a href="detail.php?id=3585">DUB NIGHT</a></h2></div>
+            <span class="lineup"><p>Mala Old School Set (UK)<br />Old School<br />w/ Scion (DE)<br />w/Masada Soundsystem<br /></p></span></div>
+            """.trimIndent()
+
+        scraper
+            .scrape(Jsoup.parse(gig, baseUrl), baseUrl)
+            .single()
+            .artists
+            .map { it.name } shouldContainExactly
+            listOf("Mala", "Old School", "Scion")
+    }
 }
