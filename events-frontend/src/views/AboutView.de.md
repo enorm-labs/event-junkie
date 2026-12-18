@@ -11,6 +11,7 @@
  */
 import { RouterLink } from 'vue-router'
 import ProsePage from '@/components/ProsePage.vue'
+import SectionLabel from '@/components/SectionLabel.vue'
 import { useLocalePath } from '@/composables/useLocalePath'
 import { feedbackMailto } from '@/lib/feedback'
 import { CONTROLLER } from '@/lib/legal'
@@ -23,14 +24,18 @@ const localePath = useLocalePath()
 
 # Über das Projekt
 
+<div class="space-y-4 text-muted-foreground">
+
 Event Junkie ist dein Überblick über das, was in Berlin und Umgebung läuft: ein Feed mit Live-Events jeder Art, auf großen Bühnen und in kleinen Hinterzimmern.
 
 Stöbere durch alles und plan im Kalender deine Woche. So findest du die Abende, für die es sich lohnt, rauszugehen.
 
+</div>
+
 <!-- Das Inhaltsverzeichnis. Jeder Link nennt die id einer <section> weiter unten; AboutToc.spec.ts hält beide gleich. -->
 <nav aria-label="Auf dieser Seite" data-testid="about-toc">
-  <p><strong>Auf dieser Seite</strong></p>
-  <ul>
+  <SectionLabel as="p">Auf dieser Seite</SectionLabel>
+  <ul class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-body">
     <li><RouterLink :to="{ hash: '#what' }">Was du hier findest</RouterLink></li>
     <li><RouterLink :to="{ hash: '#why' }">Warum es das gibt</RouterLink></li>
     <li><RouterLink :to="{ hash: '#berlin' }">Warum Berlin</RouterLink></li>
@@ -155,7 +160,10 @@ Wenn dir die Seite etwas wert ist, kannst du bei <a :href="KOFI_URL">Ko-fi</a> e
 ## Warum da beta steht
 
 Event Junkie funktioniert, und ich nutze es selbst jede Woche. Beta steht trotzdem noch da, weil die Daten noch nicht immer stimmen.
-**Die Abdeckung ist breit, aber nicht vollständig.** Jede Location, die ich kenne und die ihr Programm online veröffentlicht, wird importiert. Eine Location, die ihre Abende nur in sozialen Medien ankündigt, oder eine, die ich noch nicht gefunden habe, fehlt. Wenn bei Event Junkie wenig los ist, heißt das also nicht, dass in Berlin wenig los ist. **Details können falsch oder veraltet sein.** Der Importer liest die Events automatisch von den Websites der Locations. Wird eine Show verlegt, ist sie ausverkauft oder fällt sie aus, erfährt er das erst beim nächsten Durchlauf. Frag im Zweifel bei der Location nach, bevor du losziehst. **Manches ändert sich ohne Ankündigung:** Seiten, Filter und die Daten dahinter sind noch in Bewegung.
+
+- **Die Abdeckung ist breit, aber nicht vollständig.** Jede Location, die ich kenne und die ihr Programm online veröffentlicht, wird importiert. Eine Location, die ihre Abende nur in sozialen Medien ankündigt, oder eine, die ich noch nicht gefunden habe, fehlt. Wenn bei Event Junkie wenig los ist, heißt das also nicht, dass in Berlin wenig los ist.
+- **Details können falsch oder veraltet sein.** Der Importer liest die Events automatisch von den Websites der Locations. Wird eine Show verlegt, ist sie ausverkauft oder fällt sie aus, erfährt er das erst beim nächsten Durchlauf. Frag im Zweifel bei der Location nach, bevor du losziehst.
+- **Manches ändert sich ohne Ankündigung.** Seiten, Filter und die Daten dahinter sind noch in Bewegung.
 
 Was beta _nicht_ heißt: Das hier ist keine Testphase, nach der du zahlen musst. Es werden keine Daten über dich verkauft oder weitergegeben, und nichts trackt dich. Das steht auch in der Kurzfassung ganz oben auf der <RouterLink :to="localePath('/legal/privacy')">Datenschutzseite</RouterLink>.
 
