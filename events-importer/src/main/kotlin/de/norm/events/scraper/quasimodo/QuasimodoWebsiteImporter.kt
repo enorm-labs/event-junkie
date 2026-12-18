@@ -62,8 +62,8 @@ val QUASIMODO_LIMITATIONS =
         EventSource.QUASIMODO,
         AcceptedLimitation(
             LimitedAspect.ARTISTS,
-            "the theme parties name a decade or a season, and the DJs go unnamed",
-            verified = "2026-11-15"
+            "a theme party names no DJ; a birthday or crew night names its DJs only in the prose",
+            verified = "2026-12-18"
         ),
         AcceptedLimitation(
             LimitedAspect.PROMOTERS,

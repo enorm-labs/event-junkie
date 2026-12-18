@@ -116,7 +116,7 @@ val KLUNKERKRANICH_LIMITATIONS =
             verified = "2026-08-25"
         ),
         AcceptedLimitation(LimitedAspect.DOORS_TIME, "the venue states when the roof opens, not when a show starts", verified = "2026-11-27"),
-        AcceptedLimitation(LimitedAspect.GENRE, "nothing on the site names a genre; every night takes the house's House", verified = "2026-10-02"),
+        AcceptedLimitation(LimitedAspect.GENRE, "a style is named only in the prose; every night takes the house's House", verified = "2026-12-18"),
         AcceptedLimitation(
             LimitedAspect.TICKET_URL,
             "entry is paid at the door; an occasional advance-RSVP link is written into a blurb rather than published as a field",
