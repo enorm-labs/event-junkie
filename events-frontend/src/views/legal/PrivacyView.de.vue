@@ -540,8 +540,13 @@ const { t } = useI18n()
         Benachrichtigung, kann ihren Inhalt aber nicht lesen. Alle vier sind US-Unternehmen, diese
         Daten erreichen also ein Drittland. Google LLC und Microsoft Corporation sind nach dem
         EU-U.S. Data Privacy Framework zertifiziert. Für sie gilt der Angemessenheitsbeschluss der
-        EU-Kommission (Art. 45 DSGVO). Apple und Mozilla sind es nicht. Für die Übermittlung an sie
-        nenne ich derzeit keine Grundlage nach Art. 44 ff. DSGVO.
+        EU-Kommission (Art. 45 DSGVO). Apple und Mozilla sind es nicht. Die Übermittlung an sie
+        beruht auf deiner ausdrücklichen Einwilligung (Art. 49 Abs. 1 lit. a DSGVO). Sie gibst du
+        mit dem Schalter auf deiner Kontoseite, neben dem die Risiken stehen: Es gibt keinen
+        Angemessenheitsbeschluss, und US-Behörden könnten auf die Daten zugreifen. Deine
+        Rechtsbehelfe dort könnten schwächer sein. Das betrifft Firefox, Safari und jeden Browser
+        auf iPhone und iPad. Die Glocke allein schaltet Benachrichtigungen dort nicht ein. Schaltest
+        du sie aus, widerrufst du die Einwilligung, und das Abonnement wird gelöscht.
       </p>
       <p>
         <strong>Passkeys:</strong> Fügst du auf deiner Kontoseite einen Passkey hinzu, erzeugt dein

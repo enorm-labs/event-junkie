@@ -20,10 +20,19 @@ type PushState = 'loading' | 'unsupported' | 'homeScreen' | 'unavailable' | 'den
 const WORKER = '/push-sw.js'
 /** Below every page, so the worker controls none and cannot touch a page load (ADR-055 rule 2). */
 const SCOPE = '/push/'
+/**
+ * Mozilla's and Apple's push services: US companies outside the Data Privacy Framework. Sending to them rests on the
+ * visitor's explicit consent (Art. 49 (1) (a) GDPR, LEGAL.md §7.3a, #6775), which only the account page's switch asks.
+ */
+const CONSENT_HOSTS = ['updates.push.services.mozilla.com', 'web.push.apple.com']
 
 // Module state: the account page and the Following page read the same answer.
 const state = ref<PushState>('loading')
 const busy = ref(false)
+/** Whether the account page shows the transfer text: this browser likely pushes through Mozilla or Apple, or did. */
+const transferText = ref(false)
+/** A subscription at Mozilla or Apple was undone in this visit: the guess was wrong, or the bell rang. */
+let undone = false
 let publicKey: string | null = null
 
 function isAppleMobile(): boolean {
@@ -38,6 +47,16 @@ function isStandalone(): boolean {
     window.matchMedia?.('(display-mode: standalone)').matches === true ||
     (navigator as Navigator & { standalone?: boolean }).standalone === true
   )
+}
+
+/**
+ * A guess from the user agent, only to spare Chrome and Edge the text. A wrong guess costs no consent: {@link turnOn}
+ * checks the endpoint itself, and an undone subscription shows the text from then on.
+ */
+function likelyMozillaOrApple(): boolean {
+  const agent = navigator.userAgent
+  if (isAppleMobile() || /Firefox\/|FxiOS/.test(agent)) return true
+  return /Safari\//.test(agent) && !/Chrome|Chromium|CriOS|Edg|OPR|SamsungBrowser/.test(agent)
 }
 
 function supported(): boolean {
@@ -71,6 +90,7 @@ async function subscription(): Promise<PushSubscription | null> {
 /** The key first: without it the site sends no push, whatever this browser could do. */
 async function load(): Promise<void> {
   publicKey = await fetchPushKey()
+  transferText.value = undone || likelyMozillaOrApple()
   if (!publicKey) state.value = 'unavailable'
   else if (isAppleMobile() && !isStandalone()) state.value = 'homeScreen'
   else if (!supported()) state.value = 'unsupported'
@@ -78,7 +98,11 @@ async function load(): Promise<void> {
   else state.value = (await subscription()) ? 'on' : 'off'
 }
 
-async function turnOn(): Promise<void> {
+/**
+ * [consented]: the visitor saw the transfer text beside the switch. Without it, a subscription at Mozilla or Apple is
+ * undone before the BFF learns of it, so nothing is ever sent there; the bell's hint then leads to the account page.
+ */
+async function turnOn(consented = false): Promise<void> {
   if (busy.value || !publicKey) return
   busy.value = true
   try {
@@ -93,6 +117,14 @@ async function turnOn(): Promise<void> {
       userVisibleOnly: true,
       applicationServerKey: keyBytes(publicKey),
     })
+    if (!consented && CONSENT_HOSTS.includes(new URL(created.endpoint).host)) {
+      await created.unsubscribe()
+      await registration.unregister()
+      state.value = 'off'
+      undone = true
+      transferText.value = true
+      return
+    }
     try {
       await prepareCsrf()
       await savePushSubscription(created.toJSON())
@@ -127,5 +159,12 @@ async function turnOff(): Promise<void> {
 }
 
 export function usePush() {
-  return { state: readonly(state), busy: readonly(busy), load, turnOn, turnOff }
+  return {
+    state: readonly(state),
+    busy: readonly(busy),
+    transferText: readonly(transferText),
+    load,
+    turnOn,
+    turnOff,
+  }
 }
