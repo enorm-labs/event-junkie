@@ -12,6 +12,7 @@
 import { type Component, computed } from 'vue'
 import type { RouteLocationRaw } from 'vue-router'
 import { TEXT_LINK_CLASS } from '@/lib/utils'
+import OutboundMark from '@/components/OutboundMark.vue'
 
 export interface DetailLink {
   label: string
@@ -44,16 +45,15 @@ const withIcons = computed(() => props.links.some((link) => link.icon))
       </span>
       <a
         :href="link.url"
-        :class="[TEXT_LINK_CLASS, link.icon && 'inline-flex items-center gap-1']"
+        :class="[TEXT_LINK_CLASS, 'inline-flex items-center gap-1']"
         rel="noopener noreferrer"
         target="_blank"
         ><component
           :is="link.icon"
           v-if="link.icon"
           aria-hidden="true"
-          class="size-5.25 shrink-0 text-foreground"
-        />{{ link.label }}</a
-      >
+          class="size-5.25 shrink-0 text-foreground" />{{ link.label }}<OutboundMark
+      /></a>
     </template>
   </p>
 </template>

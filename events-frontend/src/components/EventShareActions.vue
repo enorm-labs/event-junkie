@@ -6,10 +6,11 @@
  */
 import { computed, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { CalendarPlus, ExternalLink } from '@lucide/vue'
+import { CalendarPlus } from '@lucide/vue'
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu'
 import ActionStatusLine from '@/components/ActionStatusLine.vue'
 import ShareMenu from '@/components/ShareMenu.vue'
+import OutboundMark from '@/components/OutboundMark.vue'
 import type { EventDetail } from '@/api/types'
 import {
   eventCalendarEntry,
@@ -87,8 +88,9 @@ function downloadIcs(): void {
           </DropdownMenuItem>
           <DropdownMenuItem v-if="googleUrl" as-child @select="countFeature('ADD_TO_CALENDAR')">
             <a :href="googleUrl" rel="noopener noreferrer" target="_blank">
-              <ExternalLink aria-hidden="true" />
+              <CalendarPlus aria-hidden="true" />
               {{ t('events.detail.share.google') }}
+              <OutboundMark />
             </a>
           </DropdownMenuItem>
         </template>

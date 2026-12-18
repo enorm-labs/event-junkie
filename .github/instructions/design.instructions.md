@@ -141,6 +141,9 @@ have their own edge, down parts one card's last line of text from the next card'
 - **A hover effect needs a second trigger for a touch device.** Tailwind 4 compiles every `hover:` inside `@media (hover: hover)`, so a `group-hover:` reveal
   is dead code on a phone. `useViewportFocus` marks the card crossing the middle tenth of the viewport, and the same utility is written again as
   `group-data-focus/poster:`. A pointer device gets `:hover` alone.
+- **A link that leaves the site ends in ↗** (`OutboundMark`), on a button, a menu item and an accent text link alike. A leading icon still says what the
+  link is: a ticket, a globe, a calendar, a brand's mark. The ↗ says only that it leaves, so the arrow-out-of-box icon is not used. Small grey print
+  carries no mark: a source credit, the footer and the legal pages already name the site they open. The mark is hidden from a screen reader.
 - **A heading level belongs to the page**, not to the component — see [vue](vue.instructions.md), which owns the `as` prop rule and the `heading-order` gate.
 - **A run longer than 7 days folds out of a day list between its opening and its last days**
   ([#2594](https://github.com/enorm-labs/event-junkie/issues/2594)). It is a card on its opening day and on its last 3 days, where its state word is
