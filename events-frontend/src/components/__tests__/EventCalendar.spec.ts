@@ -104,6 +104,28 @@ describe('EventCalendar', () => {
     expect(document.querySelector('[role="dialog"]')).toBeNull()
   })
 
+  it("opens the day's events list from its folded runs' row", async () => {
+    const day = todayIso()
+    const folded = {
+      title: '13 more running for weeks',
+      start: day,
+      allDay: true,
+      url: `/en/events?from=${day}&to=${day}`,
+      className: 'ej-fold',
+      extendedProps: { foldDay: day, multiDay: 2 },
+    }
+    const wrapper = mount(EventCalendar, {
+      props: { events: [folded], initialView: 'listWeek' },
+      attachTo: document.body,
+    })
+    await flushPromises()
+
+    await wrapper.get('a.ej-fold').trigger('click')
+
+    expect(wrapper.emitted('dayClick')).toEqual([[day]])
+    expect(wrapper.emitted('eventClick')).toBeUndefined()
+  })
+
   it('announces the new month, not the first one (#4747)', async () => {
     const wrapper = await render('en')
     const status = wrapper.get('[role="status"]')
