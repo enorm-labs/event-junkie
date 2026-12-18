@@ -12,9 +12,13 @@ const tonight = [
   { title: 'A Night', start: `${todayIso()}T18:00:00`, extendedProps: { slug: 'a-night' } },
 ]
 
-async function render(locale: 'en' | 'de') {
+/** The month grid by default; a month cell draws no time, so a test of the times opens the week grid. */
+async function render(locale: 'en' | 'de', initialView?: string) {
   i18n.global.locale.value = locale
-  const wrapper = mount(EventCalendar, { props: { events: tonight }, attachTo: document.body })
+  const wrapper = mount(EventCalendar, {
+    props: { events: tonight, initialView },
+    attachTo: document.body,
+  })
   await flushPromises()
   return wrapper
 }
@@ -57,16 +61,16 @@ describe('EventCalendar', () => {
   })
 
   it('shows an event time on the 24-hour clock', async () => {
-    const wrapper = await render('de')
+    const wrapper = await render('de', 'dayGridWeek')
 
     expect(wrapper.text()).toContain('18:00')
     expect(wrapper.text()).not.toMatch(/\b6p\b/)
   })
 
   it.each([
-    ['en', '+2 more on'],
-    ['de', '+2 weitere am'],
-  ] as const)('names the %s "+N more" button by its day (#4746)', async (locale, words) => {
+    ['en', '+4 more on'],
+    ['de', '+4 weitere am'],
+  ] as const)('names the %s "+N more" link by its day (#4746)', async (locale, words) => {
     i18n.global.locale.value = locale
     const day = todayIso()
     const crowded = Array.from({ length: 8 }, (_, i) => ({
@@ -76,8 +80,28 @@ describe('EventCalendar', () => {
     const wrapper = mount(EventCalendar, { props: { events: crowded }, attachTo: document.body })
     await flushPromises()
 
-    const more = wrapper.get('[aria-haspopup="dialog"]')
+    const more = wrapper.findAll('[aria-label]').find((el) => el.text().startsWith('+'))!
     expect(more.attributes('aria-label')).toBe(`${words} ${formatLongDate(day, locale)}`)
+    expect(more.attributes('aria-haspopup')).toBeUndefined()
+  })
+
+  it('opens the day\'s events list from "+N more", not a popover', async () => {
+    const day = todayIso()
+    const crowded = Array.from({ length: 8 }, (_, i) => ({
+      title: `Night ${i}`,
+      start: `${day}T${String(10 + i)}:00:00`,
+    }))
+    const wrapper = mount(EventCalendar, { props: { events: crowded }, attachTo: document.body })
+    await flushPromises()
+
+    await wrapper
+      .findAll('[aria-label]')
+      .find((el) => el.text().startsWith('+'))!
+      .trigger('click')
+    await flushPromises()
+
+    expect(wrapper.emitted('dayClick')).toEqual([[day]])
+    expect(document.querySelector('[role="dialog"]')).toBeNull()
   })
 
   it('announces the new month, not the first one (#4747)', async () => {
@@ -102,7 +126,10 @@ describe('EventCalendar', () => {
         extendedProps: { slug: 'guessed', estimated: true },
       },
     ]
-    const wrapper = mount(EventCalendar, { props: { events }, attachTo: document.body })
+    const wrapper = mount(EventCalendar, {
+      props: { events, initialView: 'dayGridWeek' },
+      attachTo: document.body,
+    })
     await flushPromises()
 
     const marked = wrapper.findAll('.ej-estimated')
@@ -136,7 +163,7 @@ describe('EventCalendar', () => {
   })
 
   it('uses the 24-hour clock on an English page too', async () => {
-    const wrapper = await render('en')
+    const wrapper = await render('en', 'dayGridWeek')
 
     expect(wrapper.findAll('button').map((button) => button.text())).toContain('Today')
     expect(wrapper.text()).toContain('18:00')
@@ -168,7 +195,7 @@ async function openWeek(wrapper: VueWrapper) {
   await flushPromises()
 }
 
-/** The week shows every event, as a grid from `md` up and as a day list below it (#2693). */
+/** The week shows fifteen events a day as a grid from `md` up, and every event as a day list below it (#2693). */
 describe('EventCalendar week view', () => {
   afterEach(() => {
     document.body.innerHTML = ''
@@ -183,11 +210,12 @@ describe('EventCalendar week view', () => {
     )
   })
 
-  it('never folds a day of the week grid into "+N more"', async () => {
+  it('folds a week column after fifteen events, and a month cell after four, without a time', async () => {
     const wrapper = await render('en')
 
     const views = wrapper.findComponent(FullCalendar).props('options')!.views!
-    expect(views.dayGridWeek!.dayMaxEvents).toBe(false)
+    expect(views.dayGridWeek!.dayMaxEvents).toBe(15)
+    expect(views.dayGridMonth).toMatchObject({ dayMaxEvents: 4, displayEventTime: false })
   })
 
   it('opens the week grid from the Week button on a wide screen', async () => {

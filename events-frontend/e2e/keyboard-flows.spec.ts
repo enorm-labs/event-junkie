@@ -38,7 +38,7 @@ const events = [
   { slug: 'second-show', title: 'Second Show', eventDate: '2026-08-16' },
 ]
 
-/** More events on one day than the month grid shows, so the day folds into a "+N more" link. */
+/** More events on one day than the month grid shows, so the day folds into a "+N more" link to the events list. */
 const CROWDED_DAY = 8
 
 /**
@@ -187,18 +187,21 @@ test('moves through the calendar and opens a day and an event in it', async ({ p
   await page.keyboard.press('Enter')
   await expect(title).not.toHaveText(thisMonth)
 
-  // The first visible day holds more events than a month cell shows; "+N more" opens that day.
+  // The first visible day holds more events than a month cell shows; "+N more" opens the events list for that day.
   const more = page.getByRole('button', { name: /\+\d+ more/ })
   await pressUntilFocused(page, more)
   await page.keyboard.press('Enter')
 
-  const lastGig = `Gig ${CROWDED_DAY - 1}`
-  const inDay = page.getByRole('dialog').getByRole('link', { name: new RegExp(lastGig) })
+  await expect(page).toHaveURL(/\/en\/events\?from=(\d{4}-\d{2}-\d{2})&to=\1$/)
+  const inDay = page
+    .getByRole('main')
+    .getByRole('link', { name: /Tonight Show/ })
+    .first()
   await pressUntilFocused(page, inDay)
   await page.keyboard.press('Enter')
 
-  await expect(page).toHaveURL(`/en/events/gig-${CROWDED_DAY - 1}`)
-  await expect(page.getByRole('heading', { level: 1, name: lastGig })).toBeVisible()
+  await expect(page).toHaveURL('/en/events/tonight-show')
+  await expect(page.getByRole('heading', { level: 1, name: 'Tonight Show' })).toBeVisible()
 })
 
 test('searches and opens a result', async ({ page }) => {

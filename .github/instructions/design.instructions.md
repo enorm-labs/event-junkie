@@ -159,3 +159,5 @@ have their own edge, down parts one card's last line of text from the next card'
   draws it, and `EventCalendar.vue` styles it as a narrow `EventRow`: the date over a hairline, then the title with the time, venue and type under it. On
   the month grid today is an accent frame, not a fill, and a past day's titles are `muted-foreground` at normal weight. The toolbar's buttons are drawn as
   `Button` `outline` at its default size, the selected view pressed rather than filled; below `md` the title takes a row of its own above them.
+  A month cell shows four titles without a time, a week column fifteen, and "+N more" opens the events list for that day, never a popover of
+  hundreds of titles.
