@@ -11,6 +11,7 @@
  */
 import { RouterLink } from 'vue-router'
 import ProsePage from '@/components/ProsePage.vue'
+import SectionLabel from '@/components/SectionLabel.vue'
 import { useLocalePath } from '@/composables/useLocalePath'
 import { feedbackMailto } from '@/lib/feedback'
 import { CONTROLLER } from '@/lib/legal'
@@ -23,14 +24,18 @@ const localePath = useLocalePath()
 
 # About
 
+<div class="space-y-4 text-muted-foreground">
+
 Event Junkie is your guide to what's on in and around Berlin: one feed of live events of every kind, on big stages and in small back rooms.
 
 Browse everything at a glance and open the calendar to plan your week, so you catch the nights worth showing up for.
 
+</div>
+
 <!-- The table of contents. Each link names the id of a <section> below; AboutToc.spec.ts keeps the two in step. -->
 <nav aria-label="On this page" data-testid="about-toc">
-  <p><strong>On this page</strong></p>
-  <ul>
+  <SectionLabel as="p">On this page</SectionLabel>
+  <ul class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-body">
     <li><RouterLink :to="{ hash: '#what' }">What you'll find here</RouterLink></li>
     <li><RouterLink :to="{ hash: '#why' }">Why this exists</RouterLink></li>
     <li><RouterLink :to="{ hash: '#berlin' }">Why Berlin</RouterLink></li>
@@ -154,7 +159,10 @@ If the site is worth something to you, you can chip in on <a :href="KOFI_URL">Ko
 ## Why it says beta
 
 Event Junkie works, and I use it every week. It still says beta because the data is not always right yet.
-**Coverage is wide, not complete.** Every venue I know of that publishes its programme online is imported. A venue that announces its nights only on social media, or one I have not found yet, is missing, so a quiet night on Event Junkie is not always a quiet night in Berlin. **Details can be wrong or stale.** Events are read automatically from venue websites; when a show moves, sells out or is cancelled, the importer finds out on its next read, not immediately. Always check with the venue before you go. **Things change without notice:** pages, filters and the data behind them are all still moving.
+
+- **Coverage is wide, not complete.** Every venue I know of that publishes its programme online is imported. A venue that announces its nights only on social media, or one I have not found yet, is missing, so a quiet night on Event Junkie is not always a quiet night in Berlin.
+- **Details can be wrong or stale.** Events are read automatically from venue websites; when a show moves, sells out or is cancelled, the importer finds out on its next read, not immediately. Always check with the venue before you go.
+- **Things change without notice.** Pages, filters and the data behind them are all still moving.
 
 What beta does _not_ mean: nothing here is a trial you get charged for, no data about you is sold or shared, and nothing tracks you. As much is said at the top of the <RouterLink :to="localePath('/legal/privacy')">privacy page</RouterLink>, in its short version.
 
