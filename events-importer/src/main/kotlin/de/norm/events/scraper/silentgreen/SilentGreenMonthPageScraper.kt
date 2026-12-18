@@ -15,6 +15,7 @@ import de.norm.events.scraper.parseNumericDate
 import de.norm.events.scraper.parseTime
 import de.norm.events.scraper.resolveUrl
 import de.norm.events.scraper.textAt
+import de.norm.events.scraper.textLinesAt
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
@@ -131,10 +132,17 @@ class SilentGreenMonthPageScraper {
             ticketUrl = row.hrefAt(".eventList-event-ticket a"),
             soldOut = rawTitle.contains(SOLD_OUT_MARKER, ignoreCase = true),
             status = parseEventStatus(rawTitle),
-            artists = silentGreenArtists(title, eventType, subLine),
+            artists = silentGreenArtists(title, eventType, subLine, subLines(row)),
             promoters = silentGreenPresenters(subLine)
         )
     }
+
+    /** The sub-line's `<br>` lines, which a festival's night bills its acts on, one line per work. */
+    private fun subLines(row: Element): List<String> =
+        row
+            .textLinesAt("$TITLE_SELECTOR p")
+            .map { it.replace(NON_BREAKING_SPACE, ' ').trim() }
+            .filter { it.isNotBlank() }
 
     /** The `HH:mm` of the row's `.eventList-event-endtime` cell (`"-19:00"`), behind its dash; `null` without one. */
     private fun parseRowEndTime(row: Element): LocalTime? = row.textAt(".eventList-event-endtime")?.let { H_MM_CLOCK.find(it)?.value }?.let(::parseTime)
