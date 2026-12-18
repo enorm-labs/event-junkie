@@ -47,9 +47,11 @@ services:
       # container recreation, and refilling it means asking every venue for its images again.
       - 'minio-data:/data'
 
-  # Creates the bucket the importer writes to, then exits. A one-shot service rather than a step in
-  # `dev-env.sh`, so `docker compose up` alone gives a working environment and the two cannot drift.
+  # Creates the bucket the importer writes to. A service rather than a step in `dev-env.sh`, so
+  # `docker compose up` alone gives a working environment and the two cannot drift.
   # `mc mb --ignore-existing` is idempotent, which is what makes re-running compose free.
+  # It stays up, healthy once the bucket exists: `up --wait`, which Spring Boot runs, fails on a
+  # container that has already exited, even with 0, so a one-shot fails startup when MinIO is fast.
   minio-init:
     # The `-dev` variant, because the entrypoint below needs a shell and the plain image has none.
     image: 'ghcr.io/enorm-labs/minio-client@sha256:c588796c94ad6d952b40e2befe6704d36e1dad14e7e549f612e006603dd00cf4'
@@ -58,8 +60,14 @@ services:
     entrypoint: >
       /bin/sh -c "
       until mc alias set local http://minio:9000 minioadmin minioadmin; do sleep 1; done;
-      mc mb --ignore-existing local/event-junkie-images;
+      mc mb --ignore-existing local/event-junkie-images || exit 1;
+      touch /tmp/ready;
+      trap 'exit 0' TERM; sleep infinity & wait
       "
+    healthcheck:
+      test: ['CMD', 'test', '-f', '/tmp/ready']
+      interval: 1s
+      retries: 60
 
   # A local inbox for the BFF's transactional mail (ADR-054): every mail sent while developing lands
   # here and goes nowhere else. The UI is on 8025. No TLS and no real credentials, so `dev-env.sh`
