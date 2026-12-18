@@ -9,6 +9,26 @@
     <link href="/favicon.ico" rel="icon" sizes="32x32" />
     <link href="/apple-touch-icon.png" rel="apple-touch-icon" sizes="180x180" />
     <link href="/manifest.webmanifest" rel="manifest" />
+    <!--
+      Without a preload the browser finds the fonts only once the bundle has run, as late as the
+      first API response. A list that paints before them shifts when they swap in (#6829). Latin
+      only: the latin-ext files load when a page needs them. Vite gives each the hashed URL the
+      @font-face rules use, so each file downloads once. Rubik sets the wordmark alone.
+    -->
+    <link
+      as="font"
+      crossorigin
+      href="./node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2"
+      rel="preload"
+      type="font/woff2"
+    />
+    <link
+      as="font"
+      crossorigin
+      href="./node_modules/@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2"
+      rel="preload"
+      type="font/woff2"
+    />
     <meta content="width=device-width, initial-scale=1.0" name="viewport" />
     <title>Event Junkie — Can't get enough of Berlin</title>
 
