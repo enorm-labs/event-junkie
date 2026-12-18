@@ -94,7 +94,7 @@ Every group gets one verdict. Work through them in this order, because each is c
 | `RobotsTxtFilter` `Blocked by robots.txt`, one line per URL                                  | The importer obeying a venue. `ej-robots-disallowed` watches the rate                                 |
 | `SimpleRobotRulesParser` `Problem processing robots.txt`, `Unknown line … Content-Signal`    | crawler-commons skips Cloudflare's unknown line and applies the rest. MAAYA, a pair per start         |
 | `RobotsRulesCache` `Could not reach http://www.konradtoenzbar.de/robots.txt`, this host only | Its `https` host serves a self-signed certificate (#5298). Any other host is not noise                |
-| `MusicBrainz unavailable … answered 503`, a few a day                                        | MusicBrainz rate-limits by IP. The lookup retries on the next import                                  |
+| `MusicBrainz unavailable … answered 503`, up to about half of an afternoon's lookups         | Rate-limited by IP, worst from 12Z (#5224). A share over 0.5, or any other error, is not noise        |
 | `AnthropicTranslationEngine` `Rejected a translation`, a few a day                           | The guard doing its job. Counted as `rejected`; `ej-translations-failing` reads only `failed`         |
 | `AnthropicTranslationEngine` `The content filter blocked a translation`, once per text       | The API refused this text (#6750). Counted as `rejected`; sent again only when the text changes       |
 | `EventUpsertService` `Skipping duplicate event`, scraper `names no date, skipping`           | Ordinary import decisions, logged so a missing event can be explained                                 |
