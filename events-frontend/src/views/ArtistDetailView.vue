@@ -31,8 +31,8 @@ watch(artist, (found) => {
   }
 })
 
-// Listening first, since that is what most visitors came for, on a line of its own; then the
-// act's own channels and the reference sites. The brand labels stay as they are; only "Website" is
+// Listening first, since that is what most visitors came for; then the act's own channels and the
+// reference sites. The brand labels stay as they are; only "Website" is
 // a word. The MusicBrainz link is the correction path ADR-031 chose: a wrong match is fixed there.
 const listenLinks = computed(() =>
   present([
@@ -62,6 +62,17 @@ const moreLinks = computed(() =>
   ]),
 )
 
+/**
+ * Up to four links share one line: split, three links on a phone read as two broken lines (#6874).
+ * Above that, listening has a line of its own, so "Website" never wraps beside "YouTube".
+ */
+const ONE_LINE_MAX = 4
+const linkLines = computed(() => {
+  const all = [...listenLinks.value, ...moreLinks.value]
+  if (all.length <= ONE_LINE_MAX) return all.length ? [all] : []
+  return [listenLinks.value, moreLinks.value].filter((line) => line.length)
+})
+
 function present(links: Array<Omit<DetailLink, 'url'> & { url?: string | null }>): DetailLink[] {
   return links.filter((link): link is DetailLink => Boolean(link.url))
 }
@@ -86,9 +97,8 @@ const descriptionCredit = computed(() =>
     </template>
 
     <!-- 24 px under the description, not 32: the links belong to it. The venue page's shape. -->
-    <div v-if="listenLinks.length || moreLinks.length || discogsCredit" class="-mt-2 space-y-2">
-      <DetailLinks :links="listenLinks" />
-      <DetailLinks :links="moreLinks" />
+    <div v-if="linkLines.length || discogsCredit" class="-mt-2 space-y-2">
+      <DetailLinks v-for="(line, index) in linkLines" :key="index" :links="line" />
       <p v-if="discogsCredit" class="text-meta text-muted-foreground">
         <a
           :class="UNDERLINED_LINK_CLASS"
