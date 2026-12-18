@@ -19,7 +19,8 @@ exists rather than what it contains.
 
 ## Where the candidates came from
 
-Two rounds. Wikimedia Commons ran first, over all 86 venues. Openverse ran second, over the 46 Commons could not picture.
+Three rounds. Wikimedia Commons ran first, over all 86 venues. Openverse ran second, over the 46 Commons could not picture. Commons ran a
+third time, over the venues added since.
 
 **Round 1 — Wikimedia Commons.** Three searches, each weaker than the one before, and the hit rates say by how much.
 
@@ -49,18 +50,35 @@ gig photographs. A band on the stage answers a different question than a venue c
 rows moved to `openverse-flickr`. The column records where the picture in use came from, not every candidate a venue had. `Tresor` moved the same way
 inside round 1. It had a `P18` image, Commons names no author for it, and a title search found the file used instead.
 
-**Commons is exhausted.** All three searches it supports ran, and a person read every result. A fourth pass returns what these three rejected.
+**Commons is exhausted for those 86.** All three searches it supports ran, and a person read every result. A fourth pass returns what these three
+rejected.
+
+**Round 3 — Wikimedia Commons, on 2026-12-18.** 210 venues had no row. Most were seeded after round 1. The others are squares and parks that have no
+seed file. The three searches ran again, with two changes. A `P18` or title hit counts only within 400 m of the venue. A nearby hit counts only when its
+title contains a word of the venue name.
+
+| Found by         | Venues with a candidate | Confirmed | Hit rate |
+| ---------------- | ----------------------- | --------- | -------- |
+| `wikidata-p18`   | 55                      | 38        | **69%**  |
+| `commons-title`  | 60                      | 12        | **20%**  |
+| `commons-nearby` | 29                      | 14        | **48%**  |
+
+82 of the 210 venues had a candidate, and a person confirmed 64. A venue can have candidates from more than one search. A confirmed row counts under the
+search that found the file in use.
+
+**A word of the name makes proximity useful.** In round 1, an unfiltered nearby hit was correct 9% of the time. With a word of the name in the title, it was
+correct 48% of the time.
 
 ## What the columns hold
 
-| Column              | Meaning                                                                                                                     |
-| ------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `venue`             | The venue name as its file in `http/importer/seed/venues/` seeds it                                                         |
-| `decision`          | `CONFIRMED` or `REJECTED`. Every venue has one                                                                              |
-| `file`              | How the archive names the picture: a Commons file name without the `File:` prefix, a Flickr photo id. Empty for a rejection |
-| `licence_at_review` | The licence as the archive stated it, worded the way the `SPDX` map in the script keys on                                   |
-| `file_page`         | The file's description page, which the rendered credit links to                                                             |
-| `found_by`          | Which search proposed it, or `own-photograph` for a picture we took                                                         |
+| Column              | Meaning                                                                                                                       |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `venue`             | The venue name as the importer holds it. The script finds the venue by this name, so a venue with no seed file gets a row too |
+| `decision`          | `CONFIRMED` or `REJECTED`. Every venue has one                                                                                |
+| `file`              | How the archive names the picture: a Commons file name without the `File:` prefix, a Flickr photo id. Empty for a rejection   |
+| `licence_at_review` | The licence as the archive stated it, worded the way the `SPDX` map in the script keys on                                     |
+| `file_page`         | The file's description page, which the rendered credit links to                                                               |
+| `found_by`          | Which search proposed it, or `own-photograph` for a picture we took                                                           |
 
 ## Our own photographs
 
@@ -105,5 +123,5 @@ four, on the first run.
 - **One Flickr picture carries the Public Domain Mark.** `Klunkerkranich`. The mark says a work is out of copyright, which a 2015 rooftop photograph is not, so
   the uploader more probably meant "take it". The credit names the photographer and links the source either way, which is why it is recorded rather than
   refused.
-- **42 venues have nothing.** They are the hard half — a room in a courtyard, a bar with no frontage, a rooftop over a car park. Few people photograph them,
-  and two archives say so. Asking the venues is [#808](https://github.com/enorm-labs/event-junkie/issues/808).
+- **Most `REJECTED` venues have nothing to find.** They are the hard half — a room in a courtyard, a bar with no frontage, a rooftop over a car park. Few
+  people photograph them, and two archives say so. Asking the venues is [#808](https://github.com/enorm-labs/event-junkie/issues/808).
