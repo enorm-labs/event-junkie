@@ -14,7 +14,7 @@ What the result may look like. [vue](vue.instructions.md) covers how to write th
 BRANDING.md keeps the argument; this file keeps the answer.
 
 **`/en/styleguide` draws this file** with the real tokens, classes and components. The route exists under `npm run dev` only, and a production build drops it
-(`views/styleguide/devRoutes.ts`). A change to a token, a type step, a spacing value, a shared class or a pill updates `StyleguideView.vue` in the same change.
+(`views/styleguide/devRoutes.ts`). A change to a token, a type step, a spacing value, a shared class or a pill updates `StyleguideView.vue` in the same change. `e2e/visual.spec.ts` holds screenshots of the main pages, so such a change also renders new baselines (`npm run test:visual:update`).
 
 ## 1. The forbidden list
 
