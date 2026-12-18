@@ -21,7 +21,7 @@ import java.time.LocalTime
  *
  * Uses saved snapshots of the real Supamolly programme page as regression fixtures: September
  * 2026 bills the café social with its time in the name, October 2026 without, and November 2026
- * bills party names, a `Lieve:` label and a DJ list. Every row id
+ * bills party names, a `Lieve:` label and a DJ list, and December 2026 a poster row stamped 23:30. Every row id
  * carries a full `YYYYMMDDHHMM` stamp, so no clock injection is needed for date inference.
  */
 class SupamollyOverviewPageScraperTest {
@@ -45,6 +45,12 @@ class SupamollyOverviewPageScraperTest {
     fun `scrape extracts every row of the current page except its programme poster`() {
         // 11 rows carry an event id; one announces the month's printed programme.
         scrape(OCTOBER) shouldHaveSize 10
+    }
+
+    @Test
+    fun `scrape extracts every row of the December page except the January poster`() {
+        // 13 rows carry an event id; the January poster is stamped 23:30.
+        scrape(DECEMBER) shouldHaveSize 12
     }
 
     @Nested
@@ -271,32 +277,43 @@ class SupamollyOverviewPageScraperTest {
         }
 
         @Test
-        fun `skips a poster row whatever follows the month name, or one that opens with Programm`() {
+        fun `skips a poster row stamped 23_59 whatever follows the month name, or one that opens with Programm`() {
             // Event 14534 was "Programm Nov 2026".
-            listOf("Oktober Supamolly", "Programm Nov 2026").forEach { title ->
-                val document =
-                    Jsoup.parse(
-                        """<table><tr class="event" id="202610082359"><td class="evcont"><div class="even">
-                           <div class="tit"><b>$title<div class="progln" alt=""> </div></b></div>
-                           <div class="beschr  empty"><div class="lin"><div></div></div></div></div></td></tr></table>""",
-                        baseUrl
-                    )
-
-                scraper.scrape(document, baseUrl) shouldBe emptyList()
+            listOf("Oktober Supamolly", "Programm Nov 2026", "Oktober Flyer").forEach { title ->
+                scraper.scrape(posterRow("202610082359", title), baseUrl) shouldBe emptyList()
             }
         }
 
         @Test
-        fun `keeps a night named after a month at its real time`() {
-            val document =
-                Jsoup.parse(
-                    """<table><tr class="event" id="202610172130"><td class="evcont">
-                       <div class="even"><div class="tit"><b>Oktober Supamolly</b></div></div></td></tr></table>""",
-                    baseUrl
-                )
-
-            scraper.scrape(document, baseUrl).single().title shouldBe "Oktober Supamolly"
+        fun `skips the January poster row stamped 23_30`() {
+            // Event 19250 (#6839).
+            scrape(DECEMBER).map { it.sourceId }.contains("supamolly:202701012330") shouldBe false
         }
+
+        @Test
+        fun `skips a poster wording at any stamp`() {
+            listOf("Januar Programm 2027", "September Prog 2026", "Prog. Sept. 2026", "Programm Nov 2026", "Oktober Supamolly", "Maerz Programm")
+                .forEach { title ->
+                    scraper.scrape(posterRow("202701012130", title), baseUrl) shouldBe emptyList()
+                }
+        }
+
+        @Test
+        fun `keeps a night whose name only opens with a month at its real time`() {
+            listOf("Oktober Flyer", "Mai Supamolly Festival", "Januar Programm Party").forEach { title ->
+                scraper.scrape(posterRow("202610172130", title), baseUrl).single().title shouldBe title
+            }
+        }
+
+        private fun posterRow(
+            stamp: String,
+            title: String
+        ) = Jsoup.parse(
+            """<table><tr class="event" id="$stamp"><td class="evcont"><div class="even">
+               <div class="tit"><b>$title<div class="progln" alt=""> </div></b></div>
+               <div class="beschr  empty"><div class="lin"><div></div></div></div></div></td></tr></table>""",
+            baseUrl
+        )
     }
 
     @Nested
@@ -526,5 +543,8 @@ class SupamollyOverviewPageScraperTest {
 
         /** Party names, a `Lieve:` label and a `Djs` list as act blocks. */
         const val NOVEMBER = "supamolly-overview-2026-11.html"
+
+        /** The January poster row stamped 23:30, not 23:59 (#6839). */
+        const val DECEMBER = "supamolly-overview-2026-12.html"
     }
 }
