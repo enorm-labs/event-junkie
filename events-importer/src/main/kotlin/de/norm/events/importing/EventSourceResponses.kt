@@ -3,9 +3,6 @@ package de.norm.events.importing
 import io.swagger.v3.oas.annotations.media.Schema
 import java.time.Instant
 
-/**
- * Response DTO for event source status information.
- */
 @Schema(description = "Event source configuration and status")
 data class EventSourceResponse(
     @Schema(description = "Database ID of the event source", example = "1")
@@ -129,9 +126,6 @@ data class EventSourceResponse(
     }
 }
 
-/**
- * Response DTO for an import run result.
- */
 @Schema(description = "Result of an import run for a single source")
 data class ImportResultResponse(
     @Schema(description = "Slug of the event source", example = "privatclub")
@@ -145,8 +139,6 @@ data class ImportResultResponse(
 )
 
 /**
- * Response DTO acknowledging that an import was accepted and started in the background.
- *
  * Manual import triggers are fire-and-forget (HTTP `202 Accepted`): the import runs
  * asynchronously so its duration is decoupled from the request. Poll the event source's
  * status via `GET /api/admin/event-sources/{slug}` to observe progress and the outcome.

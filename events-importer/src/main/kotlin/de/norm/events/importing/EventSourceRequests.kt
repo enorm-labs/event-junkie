@@ -10,13 +10,6 @@ import jakarta.validation.constraints.Pattern
 import jakarta.validation.constraints.Size
 import org.hibernate.validator.constraints.URL
 
-/**
- * Request body for creating a new event source.
- *
- * Only includes user-provided fields — `id`, `slug`, `status`, `retryCount`,
- * ETag/Last-Modified caching headers, and timestamps are managed by the server.
- * Slugs are auto-generated from the source name by the service layer.
- */
 @Schema(description = "Request body for creating a new event source")
 data class EventSourceCreateRequest(
     @field:NotNull(message = "Venue ID must not be null")
@@ -50,9 +43,6 @@ data class EventSourceCreateRequest(
     val maxRetries: Int = EventSourceEntity.DEFAULT_MAX_RETRIES
 )
 
-/**
- * Request body for updating an event source's configuration.
- */
 @Schema(description = "Partial update for an event source's configuration")
 data class EventSourceUpdateRequest(
     @Schema(description = "Whether this source should be actively scraped", example = "true")

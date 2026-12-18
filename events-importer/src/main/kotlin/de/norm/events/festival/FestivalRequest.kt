@@ -8,10 +8,6 @@ import jakarta.validation.constraints.Pattern
 import jakarta.validation.constraints.Size
 import java.time.LocalDate
 
-/**
- * Request body for creating or replacing a festival. The slug is derived from [name] on the
- * server, so it is not part of the request.
- */
 @Schema(description = "Request body for creating or replacing a festival")
 data class FestivalRequest(
     @field:NotBlank(message = "Festival name must not be blank")

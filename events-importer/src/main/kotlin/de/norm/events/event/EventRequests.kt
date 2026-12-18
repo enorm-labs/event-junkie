@@ -25,14 +25,6 @@ private const val LINK_WITH_HOST = "^https?://[^\\s/?#].*$"
 /** The longest description a hand edit may set. The import has no limit. */
 internal const val DESCRIPTION_MAX_LENGTH = 10_000
 
-/**
- * Request body for creating or updating an event.
- *
- * References venue, artists, and promoters by their database IDs.
- * Join-table entries (`event_artist`, `event_promoter`) are managed
- * automatically by the service layer. For updates, the event `id` is
- * taken from the path parameter.
- */
 @Schema(description = "Request body for creating or updating an event")
 data class EventRequest(
     @field:NotNull(message = "Venue ID must not be null")
@@ -101,7 +93,6 @@ data class EventRequest(
     val soldOut: Boolean = false,
     @Schema(description = "Whether the event is free to attend (free entry)", example = "false")
     val free: Boolean = false,
-    /** Artists performing at this event with their role and billing position. */
     @Schema(description = "Artists performing at this event with their role and billing position")
     val artists: List<@Valid EventArtistRequest> = emptyList(),
     @Schema(description = "Database IDs of promoters associated with this event", example = "[3, 7]")
@@ -237,9 +228,6 @@ internal fun EventEntity.withUnsentKeptFrom(
             if (request.extraEventTypes == null) existing.extraEventTypes.filter { it != eventType } else extraEventTypes
     )
 
-/**
- * Describes an artist's participation in an event for create/update requests.
- */
 @Schema(description = "An artist's participation in an event")
 data class EventArtistRequest(
     @field:NotNull(message = "Artist ID must not be null")

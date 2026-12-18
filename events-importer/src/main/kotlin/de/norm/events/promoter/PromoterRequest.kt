@@ -19,14 +19,6 @@ import jakarta.validation.constraints.Pattern
 import jakarta.validation.constraints.Size
 import java.time.Instant
 
-/**
- * Request body for creating or updating a promoter.
- *
- * Only includes user-provided fields — `id`, `createdAt`, and `updatedAt`
- * are managed by the database. For updates, the `id` is taken from the path parameter.
- * Slugs are a server-side concern computed by the service layer, so they are not
- * part of the request DTO.
- */
 @Schema(description = "Request body for creating or updating a promoter")
 @AttributedImage
 data class PromoterRequest(

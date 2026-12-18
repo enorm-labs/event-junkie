@@ -6,12 +6,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
 
-/**
- * Response DTO for an event, including resolved artist and promoter associations.
- *
- * Uses IDs for related entities to keep the response flat and avoid
- * circular references. Clients can resolve full objects via separate endpoints.
- */
+/** Related entities by ID only, so the response stays flat. Clients resolve them through their own endpoints. */
 @Schema(description = "Response DTO for an event with resolved associations")
 data class EventResponse(
     @Schema(description = "Database primary key", example = "101")
@@ -143,9 +138,6 @@ data class EventResponse(
     }
 }
 
-/**
- * Response DTO for an artist's participation in an event.
- */
 @Schema(description = "An artist's participation in an event")
 data class EventArtistResponse(
     @Schema(description = "Database ID of the artist", example = "7")
