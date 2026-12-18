@@ -22,7 +22,7 @@ import ListPage from '@/components/ListPage.vue'
 import MyReports from '@/components/MyReports.vue'
 import NotificationSettings from '@/components/NotificationSettings.vue'
 import PasskeySettings from '@/components/PasskeySettings.vue'
-import SectionLabel from '@/components/SectionLabel.vue'
+import PageSection from '@/components/PageSection.vue'
 import { Button } from '@/components/ui/button'
 import {
   deleteAccount,
@@ -122,16 +122,14 @@ function since(createdAt?: string): string {
 
         <MyReports />
 
-        <section class="space-y-3">
-          <SectionLabel as="h2">{{ t('account.page.yourData') }}</SectionLabel>
+        <PageSection :title="t('account.page.yourData')">
           <p class="text-body text-muted-foreground">{{ t('account.page.exportHint') }}</p>
           <Button as="a" :href="EXPORT_URL" download variant="outline">
             {{ t('account.page.export') }}
           </Button>
-        </section>
+        </PageSection>
 
-        <section class="space-y-3">
-          <SectionLabel as="h2">{{ t('account.page.signOut') }}</SectionLabel>
+        <PageSection :title="t('account.page.signOut')">
           <div class="flex flex-wrap gap-3">
             <Button :disabled="busy" variant="outline" @click="end(signOut, 'signedOut')">
               {{ t('account.page.signOut') }}
@@ -140,10 +138,9 @@ function since(createdAt?: string): string {
               {{ t('account.page.signOutEverywhere') }}
             </Button>
           </div>
-        </section>
+        </PageSection>
 
-        <section class="space-y-3">
-          <SectionLabel as="h2">{{ t('account.page.delete') }}</SectionLabel>
+        <PageSection :title="t('account.page.delete')">
           <p class="text-body text-muted-foreground">{{ t('account.page.deleteHint') }}</p>
           <AlertDialogRoot>
             <AlertDialogTrigger as-child>
@@ -173,7 +170,7 @@ function since(createdAt?: string): string {
               </AlertDialogContent>
             </AlertDialogPortal>
           </AlertDialogRoot>
-        </section>
+        </PageSection>
       </template>
     </div>
   </ListPage>
