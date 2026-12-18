@@ -44,7 +44,7 @@ const emit = defineEmits<{
   datesSet: [range: { from: string; to: string; view: string; date: string }]
   // Emitted when an event is clicked, carrying its slug for router navigation.
   eventClick: [slug: string]
-  // Emitted when a day's "+N more" is clicked, carrying the day as an ISO date.
+  // Emitted when a day's "+N more" or its folded runs are clicked, carrying the day as an ISO date.
   dayClick: [date: string]
 }>()
 
@@ -80,6 +80,8 @@ function handleDatesSet(arg: DatesSetInfo) {
 
 function handleEventClick(arg: EventClickInfo) {
   arg.jsEvent.preventDefault() // navigate via vue-router instead of following event.url
+  const foldDay = arg.event.extendedProps.foldDay as string | undefined
+  if (foldDay) return emit('dayClick', foldDay)
   const slug = arg.event.extendedProps.slug as string | undefined
   if (slug) emit('eventClick', slug)
 }
@@ -498,6 +500,15 @@ const options = computed<CalendarOptions>(() => ({
 
 .event-calendar :deep(.ej-list-row.fc-event-past .ej-list-title) {
   color: var(--muted-foreground);
+}
+
+/* The folded runs' row is a link to the day's list, not an event: no time line, the text link's accent. */
+.event-calendar :deep(.ej-fold .ej-list-time) {
+  display: none;
+}
+
+.event-calendar :deep(.ej-fold .ej-list-title) {
+  color: var(--primary);
 }
 
 /* An estimated start, written as the cards write it: `~20:00`, in italics. */

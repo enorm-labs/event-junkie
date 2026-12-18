@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { EventInput } from '@fullcalendar/vue3'
-import { ref, watch } from 'vue'
+import { computed, ref, shallowRef, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import ErrorLine from '@/components/ErrorLine.vue'
 import EventCalendar from '@/components/EventCalendar.vue'
@@ -10,7 +10,8 @@ import { describeError } from '@/api/client'
 import { retryTransient } from '@/api/retry'
 import { useCalendarReturn } from '@/composables/useCalendarReturn'
 import { fetchCalendarEvents } from '@/composables/useEvents'
-import { toCalendarInput } from '@/lib/calendarEvent'
+import type { EventSummary } from '@/api/types'
+import { toCalendarInput, toFoldedListInputs } from '@/lib/calendarEvent'
 import { clampToCalendarWindow } from '@/lib/dateRanges'
 import { useEventFilters } from '@/composables/useEventFilters'
 import { useLocalePath } from '@/composables/useLocalePath'
@@ -21,16 +22,27 @@ const route = useRoute()
 const router = useRouter()
 const { filters } = useEventFilters()
 const localePath = useLocalePath()
+const { t } = useI18n()
 
 // Filters live in the URL, so the query is what the events depend on besides the range.
 const memory = useCalendarReturn('calendar', () => JSON.stringify(route.query))
-const events = ref<EventInput[]>(memory.restored?.events ?? [])
+/** The last fetch, before the view decides how to draw it; null until the first one lands. */
+const fetched = shallowRef<EventSummary[] | null>(null)
+/** The visible window and its view, as last reported by the calendar — null until its first render. */
+const range = ref<{ from: string; to: string; view: string } | null>(null)
+/** The phone's week list folds the long runs between their opening and their last days (#2594). */
+const events = computed<EventInput[]>(() => {
+  const data = fetched.value
+  if (!data || !range.value) return memory.restored?.events ?? []
+  const { from, to, view } = range.value
+  return view === 'listWeekNarrow'
+    ? toFoldedListInputs(data, from, to, localePath, (count) => t('calendar.foldedRuns', count))
+    : data.map((event) => toCalendarInput(event, localePath))
+})
 memory.keepOnLeave(() => (error.value ? undefined : events.value))
 const error = ref<string | null>(null)
 const retrying = ref(false)
 let generation = 0
-/** The visible window, as last reported by the calendar — null until its first render. */
-const range = ref<{ from: string; to: string } | null>(null)
 
 async function load() {
   if (!range.value) return
@@ -50,7 +62,7 @@ async function load() {
       },
     )
     if (call !== generation) return
-    events.value = data.map((event) => toCalendarInput(event, localePath))
+    fetched.value = data
     error.value = null
   } catch (e) {
     if (call !== generation) return
@@ -64,7 +76,7 @@ async function load() {
 // Driven by EventCalendar's `datesSet`, which also fires on initial render.
 function loadRange(next: { from: string; to: string; view: string; date: string }) {
   memory.track(next)
-  range.value = { from: next.from, to: next.to }
+  range.value = { from: next.from, to: next.to, view: next.view }
   return load()
 }
 
@@ -79,8 +91,6 @@ function openEvent(slug: string) {
 function openDay(date: string) {
   router.push({ path: localePath('/events'), query: { ...route.query, from: date, to: date } })
 }
-
-const { t } = useI18n()
 </script>
 
 <template>

@@ -10,5 +10,6 @@
   "viewHint": "Ansicht {view}",
   "more": "weitere",
   "moreOn": "{more} am {day}",
-  "ongoing": "Läuft"
+  "ongoing": "Läuft",
+  "foldedRuns": "1 weitere läuft über Wochen | {count} weitere laufen über Wochen"
 }
