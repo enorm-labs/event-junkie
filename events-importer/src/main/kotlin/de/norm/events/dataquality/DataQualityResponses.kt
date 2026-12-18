@@ -195,7 +195,6 @@ data class WorklistEntryResponse(
     }
 }
 
-/** One value the import kept out of an event. */
 @Schema(description = "A value the import's sync gate kept out of the event")
 data class WorklistFlagResponse(
     @Schema(

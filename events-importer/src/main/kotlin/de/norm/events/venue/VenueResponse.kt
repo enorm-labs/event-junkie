@@ -12,12 +12,6 @@ import java.math.BigDecimal
 import java.time.Instant
 import java.time.LocalDate
 
-/**
- * Response DTO for a venue.
- *
- * Decouples the API contract from the domain model so that internal
- * domain changes do not automatically become breaking API changes.
- */
 @Schema(description = "Response DTO for a venue")
 data class VenueResponse(
     @Schema(description = "Database primary key", example = "42")

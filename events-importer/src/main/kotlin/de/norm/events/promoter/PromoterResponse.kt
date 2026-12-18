@@ -9,12 +9,6 @@ import de.norm.events.common.IMAGE_SOURCE_URL_EXAMPLE
 import io.swagger.v3.oas.annotations.media.Schema
 import java.time.Instant
 
-/**
- * Response DTO for a promoter.
- *
- * Decouples the API contract from the domain model so that internal
- * domain changes do not automatically become breaking API changes.
- */
 @Schema(description = "Response DTO for a promoter")
 data class PromoterResponse(
     @Schema(description = "Database primary key", example = "3")
