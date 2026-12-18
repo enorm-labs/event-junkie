@@ -60,8 +60,11 @@ interface EventRepository : CoroutineCrudRepository<EventEntity, Long> {
     suspend fun countByEventDateGreaterThanEqual(date: LocalDate): Long
 
     /**
-     * The same count as [countByEventDateGreaterThanEqual], **broken down by source** — the
-     * `importer.source.events_future` gauge (#700).
+     * The future events of each source — the `importer.source.events_future` gauge (#700).
+     *
+     * **A run counts until its last day**, as on the public site: an exhibition that opened 44 days
+     * ago and closes in February is future, and its `end_date` is the source's newest date. Read by
+     * `event_date` alone, a source whose programme is one long run reads as quiet since its opening.
      *
      * The aggregate above is the catalogue seen from one level up, and one venue of eighty-six going
      * silent moves it by a rounding error. The failure #415 was written about is a single scraper:
@@ -81,8 +84,8 @@ interface EventRepository : CoroutineCrudRepository<EventEntity, Long> {
     @Query(
         """
         SELECT e.event_source_id AS event_source_id,
-               COUNT(*) FILTER (WHERE e.event_date >= :date) AS future_events,
-               MAX(e.event_date) AS newest_event_date
+               COUNT(*) FILTER (WHERE COALESCE(e.end_date, e.event_date) >= :date) AS future_events,
+               MAX(COALESCE(e.end_date, e.event_date)) AS newest_event_date
         FROM $EVENTS_SCHEMA.event e
         WHERE e.event_source_id IS NOT NULL
         GROUP BY e.event_source_id
@@ -198,8 +201,8 @@ interface EventRepository : CoroutineCrudRepository<EventEntity, Long> {
 
 /**
  * One row of [EventRepository.countFuturePerSource]: a source, how many future events it holds, and
- * the newest date among all its events (#1498) — past rows are never deleted, so for a source at
- * zero this is the day its programme ran out.
+ * the newest date among all its events, a run's last day included (#1498) — past rows are never
+ * deleted, so for a source at zero this is the day its programme ran out.
  *
  * `eventSourceId` is non-null because the query excludes the manual bucket, and the two counts are
  * `Long` because Postgres' `COUNT` is `bigint` — mapping it to `Int` would work until the day it

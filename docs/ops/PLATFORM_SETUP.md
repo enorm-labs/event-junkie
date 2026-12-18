@@ -943,7 +943,7 @@ Free from the framework: JVM memory and GC, HTTP server request rate/latency/sta
   non-zero recent history for the same series, rather than for a floor. `db.events{horizon="future"}` stays as the aggregate — it catches what no per-source rule
   can, because the importer being down empties every source at once.
 - **A source that emptied more than a week ago is invisible to that rule, so a second gauge carries the duration** (#1498).
-  `importer.source.days_since_future_event` is today minus the source's newest event date, re-read from the `event` table every tick. It is a floor —
+  `importer.source.days_since_future_event` is today minus the source's newest event date, a run's last day included, re-read from the `event` table every tick. It is a floor —
   `ej-source-quiet` fires past 30 days — and the summer-break objection is answered by its `known_quiet` tag. `KnownQuietSource.kt` in the importer
   names each venue checked by hand, with a date and a reason. The rule selects `known_quiet="false"`. Delete the entry when the venue publishes again.
 - **A source whose site refuses us, by a block we accepted, keeps an alert with a longer leash** (#2201). `KnownBlockedSource.kt` names it, and
