@@ -33,5 +33,6 @@ val CAPITOL_KOENIGS_WUSTERHAUSEN_LIMITATIONS =
         AcceptedLimitation(LimitedAspect.DOORS_TIME, "each show states one start time", verified = "2026-12-17"),
         AcceptedLimitation(LimitedAspect.END_TIME, "the series prints no closing time", verified = "2026-12-17"),
         AcceptedLimitation(LimitedAspect.ARTISTS, "the series names each act only inside the all-caps title, never on its own", verified = "2026-12-17"),
-        AcceptedLimitation(LimitedAspect.GENRE, "the series names a stage format, never a musical style", verified = "2026-12-17")
+        AcceptedLimitation(LimitedAspect.GENRE, "the series names a stage format, never a musical style", verified = "2026-12-17"),
+        AcceptedLimitation(LimitedAspect.PROMOTERS, "the cinema presents the series itself, and a show names no organiser", verified = "2026-12-18")
     )

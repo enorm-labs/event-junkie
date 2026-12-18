@@ -39,6 +39,7 @@ val KULTURHAUS_ALTE_SCHULE_LIMITATIONS =
         AcceptedLimitation(LimitedAspect.GENRE, "the calendar names no style; a concert's style is only in its prose", verified = "2026-12-17"),
         AcceptedLimitation(LimitedAspect.SOLD_OUT, "the calendar marks no event sold out", verified = "2026-12-17"),
         AcceptedLimitation(LimitedAspect.CANCELLATION, "the calendar marks no event cancelled or moved", verified = "2026-12-17"),
+        AcceptedLimitation(LimitedAspect.PROMOTERS, "the society presents every event itself, and the feed names no organiser", verified = "2026-12-18"),
         AcceptedLimitation(
             LimitedAspect.EVENT_TYPE,
             "the calendar has one category for all stage events, so the type comes from words in the title",

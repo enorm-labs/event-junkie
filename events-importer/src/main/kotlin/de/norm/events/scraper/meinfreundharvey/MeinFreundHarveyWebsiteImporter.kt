@@ -63,6 +63,7 @@ val MEIN_FREUND_HARVEY_LIMITATIONS =
             "a comedy show names only its host, never the changing guests, and the jazz night names no pianist",
             verified = "2026-12-17"
         ),
+        AcceptedLimitation(LimitedAspect.GENRE, "a comedy show is billed as English stand-up and names no musical style", verified = "2026-12-18"),
         AcceptedLimitation(LimitedAspect.DESCRIPTION, "a show has a one-line format and no text of its own", verified = "2026-12-17"),
         AcceptedLimitation(LimitedAspect.IMAGE, "the programme page shows no picture", verified = "2026-12-17"),
         AcceptedLimitation(LimitedAspect.PRICE, "comedy prices are only in the external ticket shops", verified = "2026-12-17"),
