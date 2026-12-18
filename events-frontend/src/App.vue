@@ -85,23 +85,23 @@ const sectionLinks = computed(() =>
            it by this name. -->
       <nav
         :aria-label="t('common.nav.label')"
-        class="mx-auto flex max-w-5xl flex-wrap items-center gap-x-4 gap-y-3 p-4 text-body font-medium lg:flex-nowrap lg:gap-6"
+        class="mx-auto flex max-w-5xl flex-wrap items-center gap-x-4 gap-y-3 p-4 text-body font-medium sm:px-8 lg:flex-nowrap lg:gap-6"
       >
         <RouterLink
           :to="localePath('/')"
-          class="shrink-0 rounded-sm transition-opacity hover:opacity-80"
+          class="flex shrink-0 rounded-sm transition-opacity hover:opacity-80"
         >
           <BrandLogo />
         </RouterLink>
 
         <!-- A link rather than a tooltip-only marker: a `title` is invisible on touch devices.
-             Targets the About page's #beta section. Below 360px it moves into HeaderMenu's sheet, so
-             the header stays one row at 320px (#2666). -->
+             Targets the About page's #beta section. Below 390px it moves into HeaderMenu's sheet, so
+             the header stays one row at 320px (#2666) and at 360 and 375px, where it wrapped. -->
         <RouterLink
           :aria-label="betaLabel"
           :title="betaLabel"
           :to="localePath('/about#beta')"
-          class="mr-2 hidden rounded-full transition-opacity hover:opacity-80 min-[360px]:block"
+          class="mr-2 hidden rounded-full transition-opacity hover:opacity-80 min-[390px]:block"
         >
           <BaseBadge variant="outline">{{ t('common.nav.beta') }}</BaseBadge>
         </RouterLink>

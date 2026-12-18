@@ -64,12 +64,12 @@ watch(
             <DialogTitle class="text-meta text-muted-foreground">
               {{ t('common.nav.menu') }}
             </DialogTitle>
-            <!-- The header drops its beta badge below 360px (#2666); this is the same link there. -->
+            <!-- The header drops its beta badge below 390px (#2666); this is the same link there. -->
             <RouterLink
               :aria-label="t('common.nav.betaLabel')"
               :title="t('common.nav.betaLabel')"
               :to="localePath('/about#beta')"
-              class="rounded-full transition-opacity hover:opacity-80 min-[360px]:hidden"
+              class="rounded-full transition-opacity hover:opacity-80 min-[390px]:hidden"
               @click="open = false"
             >
               <BaseBadge variant="outline">{{ t('common.nav.beta') }}</BaseBadge>
