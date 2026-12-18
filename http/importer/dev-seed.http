@@ -13052,6 +13052,68 @@ Content-Type: application/json
 %}
 
 # ————————————————————————————————————————————————————————————
+# Scala Kulturpalast
+# ————————————————————————————————————————————————————————————
+
+### --- Create Scala Kulturpalast venue ---
+POST {{importer-host}}/api/admin/venues
+Content-Type: application/json
+
+{
+    "name": "Scala Kulturpalast",
+    "address": "Eisenbahnstraße 182",
+    "city": "Werder (Havel)",
+    "postalCode": "14542",
+    "district": "werder",
+    "latitude": 52.38195801,
+    "longitude": 12.93300629,
+    "websiteUrl": "https://www.scala-werder.de/",
+    "description": "Werder's cinema of 1940, which keeps its old charm and seats part of its hall at tables, with a new stage. Besides films it holds concerts from blues to singer-songwriters, Kabarett, the Werder Poetry Slam, readings and travel talks.",
+    "descriptionLanguage": "en",
+    "descriptionAlt": "Werders Kino von 1940, das seinen alten Charme bewahrt und einen Teil des Saals an Tischen bestuhlt, mit einer neuen Bühne. Neben Filmen gibt es Konzerte vom Blues bis zu Singer-Songwritern, Kabarett, den Werder Poetry Slam, Lesungen und Reisevorträge.",
+    "descriptionAltLanguage": "de",
+    "venueTypes": ["cinema", "live-venue"],
+    "reviewedAt": "2026-12-18T22:00:00Z"
+}
+
+> {%
+    client.global.set("venue_id_scala_kulturpalast", response.body.id);
+    client.test("Scala Kulturpalast venue created", function () {
+        client.assert(response.status === 201, "Expected 201 but got " + response.status);
+    });
+%}
+
+### --- Create Scala Kulturpalast event source ---
+POST {{importer-host}}/api/admin/event-sources
+Content-Type: application/json
+
+{
+    "venueId": {{venue_id_scala_kulturpalast}},
+    "name": "Scala Kulturpalast",
+    "url": "https://api.cineamo.com/cinemas/1329/",
+    "sourceType": "SCALA",
+    "enabled": true,
+    "importIntervalMinutes": 1440,
+    "maxRetries": 3
+}
+
+> {%
+    client.test("Scala Kulturpalast event source created", function () {
+        client.assert(response.status === 201, "Expected 201 but got " + response.status);
+    });
+%}
+
+### --- Trigger initial Scala Kulturpalast import ---
+POST {{importer-host}}/api/admin/event-sources/scala-kulturpalast/import
+Accept: application/json
+
+> {%
+    client.test("Scala Kulturpalast import triggered", function () {
+        client.assert(response.status === 202, "Expected 202 but got " + response.status);
+    });
+%}
+
+# ————————————————————————————————————————————————————————————
 # Scheinbar Varieté
 # ————————————————————————————————————————————————————————————
 

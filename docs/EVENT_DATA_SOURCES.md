@@ -22,7 +22,7 @@ repairing live in the [issue tracker](https://github.com/enorm-labs/event-junkie
 
 | Status                              | Meaning                                                                              | Count |
 | ----------------------------------- | ------------------------------------------------------------------------------------ | ----: |
-| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   235 |
+| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   236 |
 | 🔨 [Ready](#-ready-to-implement)    | Website analyzed, listings are scrapable — these are the next importers to build     |     2 |
 | ⛔ [Blocked](#-blocked--deferred)   | Website analyzed, but no usable listings (no programme page, JS-only, or too sparse) |   151 |
 | 📣 [Promoters](#-promoters)         | Cross-venue listings; enrich the venues' own events, never add events (ADR-043)      |    13 |
@@ -212,6 +212,7 @@ schema change.
 | ROSA                             | https://www.rosaclub.de/dates                                                             | Club         | Next.js; age-gate cookie; events in the flight payload                              |
 | S Arena Bernau                   | https://www.bigfeeling-events.de/de/veranstaltungen                                       | Concert Hall | BigFeeling Drupal list, its own cards + event pages; Sport out                      |
 | Säälchen                         | https://www.holzmarkt.com/kalender                                                        | Concert Hall | Drupal; shared calendar filtered by location                                        |
+| Scala Kulturpalast               | https://www.scala-werder.de/de/programm                                                   | Other        | Werder (Havel); Cineamo REST API; films out by `movieId`                            |
 | Scheinbar Varieté                | https://www.scheinbar.de/programm/                                                        | Theater      | ProcessWire list by month; one show a night                                         |
 | Schlosspark Theater              | https://www.schlossparktheater.de/spielplan/kalender.html                                 | Theater      | PHP month pages; type from billing words                                            |
 | Schokoladen                      | https://www.schokoladen-mitte.de/                                                         | Club         | Laravel; anchor-based events; genre inside title                                    |
@@ -276,7 +277,7 @@ schema change.
 | Zosch                            | https://www.zosch-berlin.de/                                                              | Bar          | Laravel start page; year from the body id                                           |
 | Zur Klappe                       | https://zurklappe.org/events                                                              | Techno Club  | Next.js flight payload; no genre or prices                                          |
 
-235 importer classes cover 235 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
+236 importer classes cover 236 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
 `EventSource` entries, the sources against the rows above. The two numbers are equal by chance. Kantine am Berghain is the
 only source without a class of its own. It shares the Berghain importer, and its rows have their own `sourceId` prefix,
 `kantine_am_berghain:`. Ballhaus Berlin is the opposite case. Its class exists, but it has no source, because its
@@ -313,7 +314,7 @@ test fixtures supply most of the "one field" rows, because a listing page usuall
   that one description holds both languages, with a marker between them.
 - **Evidence** is the page that shows the second language. A _captured page_ is a fixture that the scraper tests read.
 
-80 sources have a second language, 152 have none, and 3 are unknown. Twenty-five translate the event text on a second page.
+80 sources have a second language, 153 have none, and 3 are unknown. Twenty-five translate the event text on a second page.
 Twelve put both languages in one field.
 
 The importer cuts the description of every source at its marker (`withBilingualDescriptionSplit`). It does this before
@@ -515,6 +516,7 @@ the upsert stores none.
 | ROSA                             | No              | —                                                    | —                  |                                                                                                                                    |
 | S Arena Bernau                   | No              | —                                                    | —                  |                                                                                                                                    |
 | Säälchen                         | No              | —                                                    | —                  |                                                                                                                                    |
+| Scala Kulturpalast               | No              | —                                                    | —                  |                                                                                                                                    |
 | Scheinbar Varieté                | No              | —                                                    | —                  |                                                                                                                                    |
 | Schlosspark Theater              | No              | —                                                    | —                  |                                                                                                                                    |
 | Schokoladen                      | No              | —                                                    | —                  |                                                                                                                                    |
@@ -1000,8 +1002,9 @@ Where candidates come from, and what is deliberately left out:
   were left out. Schinkelhalle is a rental hall, and Thalia shows only films. Krongut Bornstedt holds markets, the
   Biosphäre is an attraction, and Stadion Luftschiffhafen is sport. These were left out too. The sweep found no website
   for BLAUHAUS, Freie Kammerspiele Babelsberg, Waldschloss, Parkbühne im BUGA-Park, Variete Walhalla and Caligari-Halle.
-  These zone-C towns were not opened: Hohen Neuendorf, Velten, Glienicke, Panketal, Wandlitz, Werder (Havel),
-  Blankenfelde-Mahlow, Rangsdorf, Zeuthen and Schönefeld.
+  A second pass on 2026-12-18 searched Hohen Neuendorf, Velten, Glienicke, Panketal, Wandlitz, Werder (Havel),
+  Blankenfelde-Mahlow, Rangsdorf, Zeuthen, Schönefeld, Teltow, Strausberg and Erkner. Only the Scala Kulturpalast in Werder
+  publishes a programme of its own. The other halls sell through ticket portals only.
 - **XCEED** (<https://xceed.me/de/berlin/events>), a nightlife ticket marketplace. Its open API
   `event-b2c.xceed.me/v2/events?cities[0]=berlin` held 31 events at 11 venues on 2026-09-30. Every venue with a
   programme was already recorded, so XCEED added nothing.

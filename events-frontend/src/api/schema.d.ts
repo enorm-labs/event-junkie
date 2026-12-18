@@ -1362,7 +1362,7 @@ export interface components {
              */
             address?: string | null;
             /**
-             * @description District as a canonical slug: one of the 23 pre-2001 Berlin Bezirke, or a zone-C town (bernau, falkensee, hennigsdorf, kleinmachnow, koenigs-wusterhausen, ludwigsfelde, neuenhagen, oranienburg, potsdam, schoeneiche, woltersdorf)
+             * @description District as a canonical slug: one of the 23 pre-2001 Berlin Bezirke, or a zone-C town (bernau, falkensee, hennigsdorf, kleinmachnow, koenigs-wusterhausen, ludwigsfelde, neuenhagen, oranienburg, potsdam, schoeneiche, werder, woltersdorf)
              * @example kreuzberg
              */
             district?: string | null;
@@ -1498,7 +1498,7 @@ export interface components {
              */
             address?: string | null;
             /**
-             * @description District as a canonical slug: one of the 23 pre-2001 Berlin Bezirke, or a zone-C town (bernau, falkensee, hennigsdorf, kleinmachnow, koenigs-wusterhausen, ludwigsfelde, neuenhagen, oranienburg, potsdam, schoeneiche, woltersdorf)
+             * @description District as a canonical slug: one of the 23 pre-2001 Berlin Bezirke, or a zone-C town (bernau, falkensee, hennigsdorf, kleinmachnow, koenigs-wusterhausen, ludwigsfelde, neuenhagen, oranienburg, potsdam, schoeneiche, werder, woltersdorf)
              * @example kreuzberg
              */
             district?: string | null;
@@ -1617,7 +1617,7 @@ export interface components {
              */
             address?: string | null;
             /**
-             * @description District as a canonical slug: one of the 23 pre-2001 Berlin Bezirke, or a zone-C town (bernau, falkensee, hennigsdorf, kleinmachnow, koenigs-wusterhausen, ludwigsfelde, neuenhagen, oranienburg, potsdam, schoeneiche, woltersdorf)
+             * @description District as a canonical slug: one of the 23 pre-2001 Berlin Bezirke, or a zone-C town (bernau, falkensee, hennigsdorf, kleinmachnow, koenigs-wusterhausen, ludwigsfelde, neuenhagen, oranienburg, potsdam, schoeneiche, werder, woltersdorf)
              * @example kreuzberg
              */
             district?: string | null;

@@ -169,6 +169,7 @@ import de.norm.events.scraper.ritterbutzke.RITTER_BUTZKE_LIMITATIONS
 import de.norm.events.scraper.roadrunner.ROADRUNNER_LIMITATIONS
 import de.norm.events.scraper.rosa.ROSA_LIMITATIONS
 import de.norm.events.scraper.saalchen.SAALCHEN_LIMITATIONS
+import de.norm.events.scraper.scala.SCALA_LIMITATIONS
 import de.norm.events.scraper.scheinbar.SCHEINBAR_LIMITATIONS
 import de.norm.events.scraper.schlossparktheater.SCHLOSSPARK_THEATER_LIMITATIONS
 import de.norm.events.scraper.schokoladen.SCHOKOLADEN_LIMITATIONS
@@ -399,6 +400,7 @@ object AcceptedLimitations {
             ROADRUNNER_LIMITATIONS,
             ROSA_LIMITATIONS,
             SAALCHEN_LIMITATIONS,
+            SCALA_LIMITATIONS,
             SCHEINBAR_LIMITATIONS,
             SCHLOSSPARK_THEATER_LIMITATIONS,
             SCHOKOLADEN_LIMITATIONS,

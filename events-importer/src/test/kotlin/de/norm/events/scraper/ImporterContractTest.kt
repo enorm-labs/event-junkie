@@ -251,6 +251,7 @@ private val LISTS_WHOLE_PROGRAMME: Set<EventSource> =
         EventSource.ROADRUNNER,
         EventSource.ROSA,
         EventSource.SAALCHEN,
+        EventSource.SCALA,
         EventSource.SHOWFENSTER,
         EventSource.SLAUGHTERHOUSE,
         EventSource.SO36,
