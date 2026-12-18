@@ -107,7 +107,7 @@ class MetricsRefreshService(
      * One extra query per tick, grouped over `event` on `idx_event_event_source_id`, inside the same
      * `try` as the rest: an unwell database freezes the gauges rather than killing the scheduler.
      *
-     * `days_since_future_event` is today minus the source's newest event date, floored at zero, so a
+     * `days_since_future_event` is today minus the source's newest event date (a run's last day), floored at zero, so a
      * source holding a future event reads 0 and one whose programme ran out counts up from the day
      * it did (#1498). A source with no event at all counts from the day its row was created: it
      * has been quiet for exactly as long as it has existed, and a value it is, not an absence.

@@ -42,11 +42,13 @@ class PerSourceEventsGaugeIntegrationTest : BaseControllerTest() {
     private lateinit var registry: MeterRegistry
 
     /**
-     * Four sources with different shapes, and one event nobody imported.
+     * Five sources with different shapes, and one event nobody imported.
      *
      * `busy`        — two future events and one past one, so a query that forgot the horizon reads 3.
      * `emptied-out` — one past event only: **the source this metric exists for.** Its scraper can
      *                 still be returning 200 and reporting success while the listing is gone.
+     * `long-run`    — one exhibition that opened 44 days ago and closes in 58: future until its
+     *                 last day, as on the public site, so a query by start date reads it as quiet.
      * `never-ran`   — no events at all, which is a different fact from having lost them and must
      *                 still produce a series.
      * `switched-off` — a disabled source, which no gauge may name.
@@ -59,6 +61,7 @@ class PerSourceEventsGaugeIntegrationTest : BaseControllerTest() {
             val venueId = insertVenue()
             val busy = insertSource("busy", venueId, lastEventCount = 2)
             val emptied = insertSource("emptied-out", venueId, lastEventCount = 0)
+            val longRun = insertSource("long-run", venueId, lastEventCount = 1)
             insertSource("never-ran", venueId)
             insertSource("switched-off", venueId, lastEventCount = 0, enabled = false)
 
@@ -66,6 +69,7 @@ class PerSourceEventsGaugeIntegrationTest : BaseControllerTest() {
             insertEvent(busy, venueId, "busy-future-two", daysFromToday = 3)
             insertEvent(busy, venueId, "busy-past", daysFromToday = -30)
             insertEvent(emptied, venueId, "emptied-past", daysFromToday = -7)
+            insertEvent(longRun, venueId, "long-run-exhibition", daysFromToday = -44, endDaysFromToday = 58)
             insertEvent(null, venueId, "manual-future", daysFromToday = 14)
 
             refreshService.refreshGauges()
@@ -74,6 +78,12 @@ class PerSourceEventsGaugeIntegrationTest : BaseControllerTest() {
     @Test
     fun `each source publishes the future events it holds, counted from today`() {
         gauge("busy") shouldBe 2.0
+    }
+
+    @Test
+    fun `a run that opened in the past counts as future until its last day`() {
+        gauge("long-run") shouldBe 1.0
+        daysSince("long-run") shouldBe 0.0
     }
 
     /**
@@ -197,13 +207,20 @@ class PerSourceEventsGaugeIntegrationTest : BaseControllerTest() {
         sourceId: Long?,
         venueId: Long,
         slug: String,
-        daysFromToday: Long
+        daysFromToday: Long,
+        endDaysFromToday: Long? = null
     ) = databaseClient
         .sql(
             """
-            INSERT INTO events.event (venue_id, event_source_id, title, event_type, slug, event_date, source_id)
-            VALUES ($venueId, ${sourceId ?: "NULL"}, '$slug', 'CONCERT', '$slug', :eventDate, '$slug')
+            INSERT INTO events.event (venue_id, event_source_id, title, event_type, slug, event_date, end_date, source_id)
+            VALUES ($venueId, ${sourceId ?: "NULL"}, '$slug', 'CONCERT', '$slug', :eventDate, ${endDaysFromToday?.let {
+                "'${today().plusDays(
+                    it
+                )}'"
+            } ?: "NULL"}, '$slug')
             """.trimIndent()
-        ).bind("eventDate", LocalDate.now(ZoneOffset.UTC).plusDays(daysFromToday))
+        ).bind("eventDate", today().plusDays(daysFromToday))
         .await()
+
+    private fun today(): LocalDate = LocalDate.now(ZoneOffset.UTC)
 }
