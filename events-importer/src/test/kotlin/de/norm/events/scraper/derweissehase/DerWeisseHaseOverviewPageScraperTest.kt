@@ -196,6 +196,24 @@ class DerWeisseHaseOverviewPageScraperTest {
             listOf("Funk@delic", "Jens Schwan", "Simon Berlin", "Buda (Paris)", "Kalimanda", "Alina Matini", "Drauf & Dran DJ Team")
     }
 
+    // Production stored `Andy Panthen Lopez (Pt) & Shanai` as one act, the shared cleanup stripping only a trailing tag (#6850).
+    @Test
+    fun `strips a country tag inside an ampersand pair and keeps the pair whole`() {
+        val night =
+            block(
+                """<p class="dater">Samstag 19.12.2026 23:00</p><h1>PORNOPARTY the final I Nico Brix Birthday</h1><h4>LINE UP</h4>
+                   |<p>Andy M, Niko Inkravalle, Andy Panthen LOPEZ (PT) &amp; Shanai, Morris Fitch, Ramon (ES/PT)+Lia (NL)</p>
+                """.trimMargin()
+            )
+
+        scraper
+            .scrape(night, baseUrl)
+            .single()
+            .artists
+            .map { it.name } shouldContainExactly
+            listOf("Andy M", "Niko Inkravalle", "Andy Panthen LOPEZ & Shanai", "Morris Fitch", "Ramon", "Lia")
+    }
+
     // Production stored the 30 Oct night with no act: its roster heading read `Musikanten:` (#2982).
     @Test
     fun `reads a roster under the Musikanten heading`() {
@@ -223,7 +241,7 @@ class DerWeisseHaseOverviewPageScraperTest {
         tuesdayRave.artists shouldContainExactly
             listOf(
                 ScrapedArtist("MARRE", ArtistRole.DJ),
-                ScrapedArtist("JUICY (DE)", ArtistRole.DJ),
+                ScrapedArtist("JUICY", ArtistRole.DJ),
                 ScrapedArtist("PASSIX", ArtistRole.DJ)
             )
         tuesdayRave.priceNote shouldBe "free entry until midnight*"
@@ -247,7 +265,7 @@ class DerWeisseHaseOverviewPageScraperTest {
             .scrape(night, baseUrl)
             .single()
             .artists
-            .map { it.name } shouldContainExactly listOf("MARRE", "JUICY (DE)", "PASSIX")
+            .map { it.name } shouldContainExactly listOf("MARRE", "JUICY", "PASSIX")
     }
 
     @Test
