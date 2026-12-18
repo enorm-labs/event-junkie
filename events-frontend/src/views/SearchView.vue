@@ -122,50 +122,52 @@ function linksOf(key: string): { to: string; name: string }[] {
       <WatchOffer class="pt-6" :q="q" />
     </div>
     <template v-else>
-      <section
-        v-for="section in sections"
-        :key="section.key"
-        class="space-y-3"
-        :data-group="section.key"
-      >
-        <div class="flex items-baseline justify-between gap-3">
-          <SectionLabel>
-            {{ t(`search.groups.${section.key}`) }}
-            <span class="text-muted-foreground tabular-nums">{{ section.shown }}</span>
-          </SectionLabel>
-          <RouterLink
-            v-if="section.more && section.total > LIMIT"
-            :to="localePath(section.more)"
-            :class="['text-body', TEXT_LINK_CLASS]"
-          >
-            {{ t('search.showAll', { count: section.shown }) }}
-          </RouterLink>
-        </div>
-        <ul :class="CARD_LIST_CLASS">
-          <template v-if="section.key === 'venues'">
-            <li v-for="venue in data?.venues?.items" :key="venue.slug">
-              <VenueRow :venue="venue" as="h3" />
-            </li>
-          </template>
-          <template v-else-if="section.key === 'events' || section.key === 'past'">
-            <li v-for="event in eventsOf(section.key)" :key="event.slug">
-              <EventRow :event="event" as="h3" />
-            </li>
-          </template>
-          <template v-else>
-            <li v-for="link in linksOf(section.key)" :key="link.to">
-              <RouterLink :to="link.to" class="group block py-3">
-                <h3
-                  class="truncate text-body font-medium group-hover:underline group-hover:underline-offset-4"
-                >
-                  {{ link.name }}
-                </h3>
-              </RouterLink>
-            </li>
-          </template>
-        </ul>
-      </section>
-      <WatchOffer :namesake="namesake" :q="q" />
+      <div class="space-y-8">
+        <section
+          v-for="section in sections"
+          :key="section.key"
+          class="space-y-4"
+          :data-group="section.key"
+        >
+          <div class="flex items-baseline justify-between gap-3">
+            <SectionLabel>
+              {{ t(`search.groups.${section.key}`) }}
+              <span class="text-muted-foreground tabular-nums">{{ section.shown }}</span>
+            </SectionLabel>
+            <RouterLink
+              v-if="section.more && section.total > LIMIT"
+              :to="localePath(section.more)"
+              :class="['text-body', TEXT_LINK_CLASS]"
+            >
+              {{ t('search.showAll', { count: section.shown }) }}
+            </RouterLink>
+          </div>
+          <ul :class="CARD_LIST_CLASS">
+            <template v-if="section.key === 'venues'">
+              <li v-for="venue in data?.venues?.items" :key="venue.slug">
+                <VenueRow :venue="venue" as="h3" />
+              </li>
+            </template>
+            <template v-else-if="section.key === 'events' || section.key === 'past'">
+              <li v-for="event in eventsOf(section.key)" :key="event.slug">
+                <EventRow :event="event" as="h3" />
+              </li>
+            </template>
+            <template v-else>
+              <li v-for="link in linksOf(section.key)" :key="link.to">
+                <RouterLink :to="link.to" class="group block py-3">
+                  <h3
+                    class="truncate text-body font-medium group-hover:underline group-hover:underline-offset-4"
+                  >
+                    {{ link.name }}
+                  </h3>
+                </RouterLink>
+              </li>
+            </template>
+          </ul>
+        </section>
+        <WatchOffer :namesake="namesake" :q="q" />
+      </div>
     </template>
   </ListPage>
 </template>
