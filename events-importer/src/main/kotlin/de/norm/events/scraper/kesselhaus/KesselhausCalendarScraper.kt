@@ -454,9 +454,30 @@ private fun titleBill(
     title: String,
     subtitle: String?,
     eventType: String
-): List<ScrapedArtist> = if (TRIBUTE_TO_TITLE.containsMatchIn(title)) emptyList() else buildArtistsForEventType(stripFriendsTail(title), subtitle, eventType)
+): List<ScrapedArtist> =
+    when {
+        TRIBUTE_TO_TITLE.containsMatchIn(title) -> emptyList()
+        eventType == EventType.PARTY.name -> friendsHost(title)
+        else -> buildArtistsForEventType(stripFriendsTail(title), subtitle, eventType)
+    }
 
 private val TRIBUTE_TO_TITLE = Regex("""^\s*tribute\s+to\s+\S""", RegexOption.IGNORE_CASE)
+
+/**
+ * The act a party's `<act> & Friends …` title names: `NEELIX & Friends Showcase Berlin` bills `NEELIX` (#6852). Any other
+ * party title bills none, because the calendar does not tell an act from a party series: `AVAION`, `Ständige Vertretung`.
+ * The head stays unsplit, as an act's name can hold an `&`.
+ */
+private fun friendsHost(title: String): List<ScrapedArtist> =
+    FRIENDS_HOST_TITLE
+        .find(title.trim())
+        ?.groupValues
+        ?.get(1)
+        ?.takeUnless(::isNonArtistName)
+        ?.let { listOf(ScrapedArtist(name = it, role = ArtistRole.HEADLINER)) }
+        .orEmpty()
+
+private val FRIENDS_HOST_TITLE = Regex("""^(.+?)\s+(?:&|and|und)\s+Friends\b""", RegexOption.IGNORE_CASE)
 
 /**
  * The styles a concert's or a festival's topics name. The venue tags other formats loosely: a book premiere carries

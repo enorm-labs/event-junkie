@@ -270,6 +270,56 @@ class KesselhausCalendarScraperTest {
         event.artists shouldBe buildArtistsForEventType(stripFriendsTail(title), subtitle, EventType.CONCERT.name)
     }
 
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        value = [
+            "NEELIX & Friends Showcase Berlin | NEELIX",
+            "KomaCasper & Friends Forever Tour | KomaCasper",
+            "Ina & The Blue Notes and Friends | Ina & The Blue Notes",
+            "' Dr. Motte und friends ' | Dr. Motte",
+            "The Original Prenzlauer Berg Rhythm and Blues Revival Sound System & Friends Night | " +
+                "The Original Prenzlauer Berg Rhythm and Blues Revival Sound System"
+        ]
+    )
+    fun `bills the act a party's and-friends title names as its headliner (#6852)`(
+        title: String,
+        act: String
+    ) {
+        // The card of event 12814 on production, a party filed under Party and tagged party and international.
+        val card = Card("-P5WGXHj4YHDm7_qI95H", title, "", category = "Party", topics = listOf("party", "international"))
+
+        EventStatus.entries.forEach { status ->
+            val notes = listOfNotNull(status.name.lowercase().takeUnless { status == EventStatus.SCHEDULED })
+            val event = kesselhaus.scrape(Jsoup.parse(calendarPage(card.copy(notes = notes)), url), url).single()
+
+            event.eventType shouldBe EventType.PARTY.name
+            event.artists.map { it.name to it.role } shouldBe listOf(act to ArtistRole.HEADLINER)
+        }
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        value = [
+            "AVAION",
+            "Ständige Vertretung",
+            "Still Friends",
+            "& Friends Night",
+            "Thomas Lizzara & Friendship Rave",
+            "Thomas Lizzara's Birthday @ Kesselhaus Berlin"
+        ]
+    )
+    fun `bills nothing from a party title without an and-friends head`(title: String) {
+        val page = calendarPage(Card("party", title, "", category = "Party", topics = listOf("party")))
+
+        kesselhaus
+            .scrape(Jsoup.parse(page, url), url)
+            .single()
+            .artists
+            .shouldBeEmpty()
+    }
+
     @Test
     fun `steps to the window after the last month shown and stops after an empty one`() {
         kesselhaus.nextPage(calendar, url) shouldBe "https://www.kesselhaus.net/de/calendar?part=2027-03"
