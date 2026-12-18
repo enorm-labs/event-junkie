@@ -11,6 +11,7 @@ import de.norm.events.scraper.euroAmounts
 import de.norm.events.scraper.hasFreeEntryPhrase
 import de.norm.events.scraper.isNonArtistName
 import de.norm.events.scraper.parseLabelledPrices
+import de.norm.events.scraper.performersListed
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
 import java.time.LocalTime
@@ -18,7 +19,8 @@ import java.time.LocalTime
 /**
  * Reads an event's own page for the doors and start, the price line, the ticket shop, the text, the full-size image and the
  * acts: the ones the house links to its artist pages (`/kuenstler/Engerling/35`), then the items of a list under a
- * `Line Up 2027:` heading in the text. Such a night bills local bands the house has no page for (event 19079).
+ * `Line Up 2027:` heading in the text. Such a night bills local bands the house has no page for (event 19079). A play
+ * bills its ensemble by the link and its cast on an `Es spielen:` line (events 19090, 19093–19095).
  *
  * - The price line reads `VVK 25 € | AK 30 € | Erm. 20 €`, or `freier Eintritt`.
  * - The box below it always holds an `AUSVERKAUFT` banner, hidden by CSS on a night with tickets, so the listing's badge
@@ -55,11 +57,20 @@ class KulturgiessereiEventPageScraper {
         head: Element,
         text: Element?
     ): List<ScrapedArtist> =
-        (head.select(ARTIST_LINK) + lineupItemsOf(text))
-            .mapNotNull { it.text().blankToNull() }
+        ((head.select(ARTIST_LINK) + lineupItemsOf(text)).mapNotNull { it.text().blankToNull() } + castOf(text))
             .filterNot(::isNonArtistName)
             .distinct()
             .map { ScrapedArtist(it, ArtistRole.HEADLINER) }
+
+    /** The names on the text's `Es spielen:` line; a trailing comma closes the list. */
+    private fun castOf(text: Element?): List<String> =
+        text
+            ?.descriptionText()
+            ?.lines()
+            ?.firstNotNullOfOrNull { CAST_LINE.find(it)?.groupValues?.get(1) }
+            ?.let { performersListed(it.trim().trimEnd(',')) }
+            ?.map { it.name }
+            .orEmpty()
 
     /** The items of the first list after a line-up heading; an empty paragraph can stand between the two. */
     private fun lineupItemsOf(text: Element?): List<Element> =
@@ -101,6 +112,8 @@ class KulturgiessereiEventPageScraper {
 
         /** Reservix's page of box offices, linked on every night. */
         const val BOX_OFFICES = "vorverkaufsstellen"
+
+        val CAST_LINE = Regex("""^\s*Es spielen\s*:\s*(.+)$""", RegexOption.IGNORE_CASE)
 
         val DOORS = Regex("""Einlass:\s*(\d{1,2}):(\d{2})""")
         val START = Regex("""Start:\s*(\d{1,2}):(\d{2})""")

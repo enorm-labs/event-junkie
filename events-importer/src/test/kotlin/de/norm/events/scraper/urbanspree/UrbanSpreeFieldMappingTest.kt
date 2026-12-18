@@ -65,6 +65,7 @@ class UrbanSpreeFieldMappingTest {
         cleanUrbanSpreeTitle("MAYFLOWER MADAME + BLKE - Berlin Show @Urban Spree") shouldBe "MAYFLOWER MADAME + BLKE"
         cleanUrbanSpreeTitle("New Candys (IT Fuzz Club) live at Urban Spree Berlin") shouldBe "New Candys (IT Fuzz Club)"
         cleanUrbanSpreeTitle("LES SHIRLEY - BERLIN, 15.09.2026") shouldBe "LES SHIRLEY"
+        cleanUrbanSpreeTitle("GIRLWOMAN Urban Spree, Berlin") shouldBe "GIRLWOMAN"
     }
 
     // #3214 — a bullet opens the venue tail too, and the guest slot before it bills nobody.

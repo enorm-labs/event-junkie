@@ -21,8 +21,8 @@ import java.net.URI
  * each production's categories, rooms and page ([PlanetariumApiScraper]). Each house is a **separate bean and
  * [EventSource]**, as the BigFeeling halls are, because a row has one venue: each reads both views and keeps its own dates.
  *
- * Every date of a production links one page, read once per run ([PlanetariumEventPageScraper]): the text, the header image
- * and the `Live` label that makes a music row a concert. Its English version, linked by `hreflang`, gives the second
+ * Every date of a production links one page, read once per run ([PlanetariumEventPageScraper]): the text, the header image,
+ * the prices and the `Live` label that makes a music row a concert. Its English version, linked by `hreflang`, gives the second
  * language. A failed page flags its rows, and the upsert keeps what that page stored last time.
  *
  * @see <a href="https://www.planetarium.berlin/tickets">Termine &amp; Tickets</a>
@@ -56,7 +56,7 @@ abstract class AbstractPlanetariumImporter(
                 listings.map { it.event },
                 pageScraper::parse,
                 { page, event -> pageScraper.apply(page, event, event.sourceId in music) },
-                pageOwns = setOf(ScrapedField.DESCRIPTION, ScrapedField.IMAGE, ScrapedField.EVENT_TYPE),
+                pageOwns = setOf(ScrapedField.DESCRIPTION, ScrapedField.IMAGE, ScrapedField.EVENT_TYPE, ScrapedField.PRICES, ScrapedField.ARTISTS),
                 secondLanguage = SecondLanguagePage("en", pageScraper::description)
             )
         logger.info { "Scraped ${events.size} event(s) from ${site.name}" }
@@ -116,13 +116,12 @@ val PLANETARIUM_LIMITATIONS =
             ),
         limitations =
             listOf(
-                AcceptedLimitation(LimitedAspect.PRICE, "the feed and the pages print no price; only the ticket shop shows one", verified = "2026-12-17"),
                 AcceptedLimitation(LimitedAspect.DOORS_TIME, "the feed gives one start time per performance", verified = "2026-12-17"),
                 AcceptedLimitation(LimitedAspect.GENRE, "the categories name formats, not music styles", verified = "2026-12-17"),
                 AcceptedLimitation(
                     LimitedAspect.ARTISTS,
-                    "the feed names no performer; a live act is named only in the title or the prose",
-                    verified = "2026-12-17"
+                    "the feed names no performer; a concert bills the act its title names, and an act named only in the prose is missed",
+                    verified = "2026-12-18"
                 ),
                 AcceptedLimitation(LimitedAspect.PROMOTERS, "the feed names no organiser; the Stiftung presents every show", verified = "2026-12-17")
             )

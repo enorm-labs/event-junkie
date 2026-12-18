@@ -3,17 +3,19 @@ package de.norm.events.scraper.orangerieoranienburg
 import de.norm.events.event.EventType
 import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.LINE_BREAK_TAG
+import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.blankToNull
 import de.norm.events.scraper.childrensShowPhrase
 import de.norm.events.scraper.collapseWhitespace
+import de.norm.events.scraper.descriptionText
 import de.norm.events.scraper.detectFree
 import de.norm.events.scraper.endOn
 import de.norm.events.scraper.forChildrenIf
-import de.norm.events.scraper.paragraphText
 import de.norm.events.scraper.parseClock
 import de.norm.events.scraper.parseGermanDate
 import de.norm.events.scraper.parsePriceValue
+import de.norm.events.scraper.performersListed
 import de.norm.events.slug.SlugGenerator
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.jsoup.Jsoup
@@ -29,6 +31,8 @@ import org.jsoup.nodes.Element
  * a page with no stage category: a dinner, a tour, a workshop or a market. A `datum_bis` is kept only for an exhibition.
  * A show printed `05.02.2027 bis 06.02.2027, 20:00 bis 19:00` has one ticket shop entry, so it is one night on its first day.
  * The `Kinder und Jugendliche` category, or a children's phrase in the title, marks a show `for-children` (§3.5).
+ * The text keeps its lists: a crime dinner prints its menu as one (event 19183). A title bills the person it names before
+ * the dash when the text spells the same name ([titleActs]).
  * The site re-creates the posts every night and numbers a repeated slug, so a night is keyed by date and title.
  */
 class OrangerieOranienburgEventPageScraper {
@@ -66,9 +70,10 @@ class OrangerieOranienburgEventPageScraper {
         val end = parseClock(document.field("zeit_bis"))?.takeIf { document.field("datum_bis") == null && type != EventType.EXHIBITION.name }
         val priceNote = document.priceNote()
         val price = parsePriceValue(priceNote)
+        val description = document.selectFirst(".post_content[itemprop=text]")?.descriptionText()
         return ScrapedEvent(
             title = title,
-            description = document.select(".post_content[itemprop=text] p").paragraphText(),
+            description = description,
             eventType = type,
             eventDate = date,
             startTime = start,
@@ -86,7 +91,8 @@ class OrangerieOranienburgEventPageScraper {
             pricePresale = price,
             priceNote = priceNote,
             free = detectFree(pricePresale = price, priceNote = priceNote),
-            promoters = listOfNotNull(document.field("kontakt_firma")?.takeUnless { HOUSE.containsMatchIn(it) })
+            promoters = listOfNotNull(document.field("kontakt_firma")?.takeUnless { HOUSE.containsMatchIn(it) }),
+            artists = if (type in TITLE_BILLED) titleActs(title, description) else emptyList()
         ).forChildrenIf(childrensShowPhrase(title, null) ?: CHILDREN.takeIf { CHILDREN in categories })
     }
 
@@ -98,6 +104,29 @@ class OrangerieOranienburgEventPageScraper {
 
         /** The town's own tourism and culture company runs the house, so naming it adds no promoter. */
         private val HOUSE = Regex("""Tourist-Information Oranienburg|TKO Oranienburg|Tourismus und Kultur Oranienburg""", RegexOption.IGNORE_CASE)
+
+        /**
+         * The people a `<name> – <programme>` title bills, when the text spells the same names: `Stefan Jürgens – Nenn‘ es Liebe`
+         * (event 19177), `Roland Jankowsky liest… – Over is back` (event 19178). A head that is not a person's name, such as
+         * `Magie der Travestie`, bills no one.
+         */
+        internal fun titleActs(
+            title: String,
+            description: String?
+        ): List<ScrapedArtist> {
+            val head = title.substringBefore(PROGRAMME_DASH, "").replace(READS, "").trim()
+            if (head.isEmpty() || description?.contains(head) != true) return emptyList()
+            return performersListed(head)
+        }
+
+        private const val PROGRAMME_DASH = " – "
+
+        /** `liest…`: the reading format after the reader's name. */
+        private val READS = Regex("""\s+liest\W*$""")
+
+        /** The types whose title names the act; a concert's title here names a programme, such as a Christmas concert. */
+        private val TITLE_BILLED = setOf(EventType.SHOW.name, EventType.READING.name)
+
         private val NOT_FREE = Regex("""kostenfrei:\s*nein""", RegexOption.IGNORE_CASE)
 
         /** The stage categories, in the order they decide: a crime dinner filed under food and theatre is a show. */

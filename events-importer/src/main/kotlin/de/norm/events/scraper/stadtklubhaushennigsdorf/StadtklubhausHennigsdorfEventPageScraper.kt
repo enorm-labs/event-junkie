@@ -1,19 +1,22 @@
 package de.norm.events.scraper.stadtklubhaushennigsdorf
 
+import de.norm.events.event.ArtistRole
 import de.norm.events.scraper.EventSource
+import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.blankToNull
 import de.norm.events.scraper.childrensShowPhrase
 import de.norm.events.scraper.collapseWhitespace
+import de.norm.events.scraper.descriptionText
 import de.norm.events.scraper.detectFree
 import de.norm.events.scraper.endOn
 import de.norm.events.scraper.euroAmounts
 import de.norm.events.scraper.forChildrenIf
-import de.norm.events.scraper.paragraphText
 import de.norm.events.scraper.parseClock
 import de.norm.events.scraper.parseIsoDate
 import de.norm.events.scraper.parseLabelledPrices
 import org.jsoup.nodes.Document
+import org.jsoup.nodes.Element
 import java.time.LocalTime
 
 /**
@@ -26,6 +29,9 @@ import java.time.LocalTime
  *
  * The `Veranstalter:` line of the "Weitere Informationen" box names a guest producer, in the address record below the label.
  * A producer named only in the prose (`Präsentiert von …`) stays unread, and the house is never its own promoter.
+ *
+ * The text keeps its bold and italic, as the page sets its labels and its emphasis (event 19161). A tribute night bills the
+ * band its title names before the dash: `Rock im Ello | BON - AC/DC Tribute` (event 19154).
  */
 class StadtklubhausHennigsdorfEventPageScraper {
     fun scrape(
@@ -51,13 +57,8 @@ class StadtklubhausHennigsdorfEventPageScraper {
         val start = clocks.firstOrNull()
         val end = clocks.getOrNull(1)
         val lastDay = StadtklubhausHennigsdorfListingScraper.germanDates(schedule).getOrNull(1)?.takeIf { it.isAfter(date) }
-        val text =
-            document
-                .selectFirst("div.bannertext")
-                ?.nextElementSiblings()
-                ?.takeWhile { !it.hasClass("spezialueberschrift") }
-                ?.filter { it.tagName() == "p" }
-                ?.paragraphText()
+        val paragraphs = textBlock(document)
+        val text = paragraphs?.descriptionText()
         val ticketUrl = info.selectFirst(".ticket-reservix a[href^=http]")?.attr("href")
         val priceText =
             info
@@ -72,7 +73,7 @@ class StadtklubhausHennigsdorfEventPageScraper {
         val type = StadtklubhausHennigsdorfListingScraper.eventTypeOf(title, text)
         return ScrapedEvent(
             title = title,
-            description = text,
+            description = paragraphs?.descriptionText(keepMarkup = true),
             eventType = type ?: StadtklubhausHennigsdorfListingScraper.FALLBACK_TYPE,
             typeIsFallback = type == null,
             eventDate = date,
@@ -87,9 +88,19 @@ class StadtklubhausHennigsdorfEventPageScraper {
             priceBoxOffice = boxOffice,
             priceNote = priceText,
             free = detectFree(presale, boxOffice, priceText),
-            promoters = listOfNotNull(promoterOf(document))
+            promoters = listOfNotNull(promoterOf(document)),
+            artists = TRIBUTE_ACT.find(title)?.let { listOf(ScrapedArtist(it.groupValues[1], ArtistRole.HEADLINER, titleDerived = true)) }.orEmpty()
         ).forChildrenIf(childrensPhrase(title))
     }
+
+    /** The text's paragraphs below the banner, up to the "Weitere Informationen" box, in one block. */
+    private fun textBlock(document: Document): Element? =
+        document
+            .selectFirst("div.bannertext")
+            ?.nextElementSiblings()
+            ?.takeWhile { !it.hasClass("spezialueberschrift") }
+            ?.filter { it.tagName() == "p" }
+            ?.let { Element("div").appendChildren(it.map(Element::clone)) }
 
     /** The name in the `Veranstalter:` line, or in the address record that follows an empty one. */
     private fun promoterOf(document: Document): String? {
@@ -112,6 +123,9 @@ class StadtklubhausHennigsdorfEventPageScraper {
         private val CLOCK = Regex("""(\d{1,2}:\d{2})\s*Uhr""")
         private val DOORS_AT = Regex("""Einlass(?:\s+ab)?:?\s*(\d{1,2})(?:[:.](\d{2}))?\s*Uhr""", RegexOption.IGNORE_CASE)
         private val DOORS_BEFORE = Regex("""Einlass(?:\s+ab)?:?\s*(\d{1,3})\s*Minuten\s+vor""", RegexOption.IGNORE_CASE)
+
+        /** The band before the dash of a tribute title, after a series name and a `|`. */
+        private val TRIBUTE_ACT = Regex("""(?:^|\|)\s*([^|]+?)\s+[-–]\s+[^|]*\bTribute\b""", RegexOption.IGNORE_CASE)
 
         private val FAMILY_THEATRE = Regex("""\bFamilientheater\b""", RegexOption.IGNORE_CASE)
 

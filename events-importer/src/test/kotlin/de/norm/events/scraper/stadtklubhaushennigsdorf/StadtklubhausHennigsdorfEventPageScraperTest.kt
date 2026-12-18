@@ -49,6 +49,7 @@ class StadtklubhausHennigsdorfEventPageScraperTest {
         event.pricePresale shouldBe BigDecimal("19.00")
         event.priceBoxOffice shouldBe BigDecimal("22.00")
         event.doorsTime shouldBe LocalTime.of(19, 0)
+        event.artists.map { it.name } shouldBe listOf("BON")
     }
 
     @Test
@@ -100,6 +101,15 @@ class StadtklubhausHennigsdorfEventPageScraperTest {
         event.eventDate shouldBe LocalDate.of(2027, 1, 7)
         event.doorsTime shouldBe LocalTime.of(14, 30)
         event.priceBoxOffice shouldBe BigDecimal("15.00")
+        event.artists shouldBe emptyList()
+    }
+
+    @Test
+    fun `the text keeps the page's bold (event 19161)`() {
+        val description = scrape("tanztee.html", "3590.904.1").description.shouldNotBeNull()
+
+        description shouldContain "**Einlass:**"
+        description shouldContain "**nur**"
     }
 
     @Test

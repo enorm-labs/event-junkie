@@ -42,7 +42,28 @@ class KulturgiessereiEventPageScraperTest {
         event.ticketUrl.shouldBeNull()
         event.soldOut shouldBe false
         event.pricePresale shouldBe BigDecimal("12")
-        event.artists shouldBe listOf(ScrapedArtist("ThaSch", ArtistRole.HEADLINER))
+        event.artists.map { it.name }.first() shouldBe "ThaSch"
+    }
+
+    @Test
+    fun `a play bills its ensemble and the cast on its Es spielen line (events 19090, 19093-19095)`() {
+        val event = enrich("kulturgiesserei-biedermann.html", "Biedermann und die Brandstifter", EventType.SHOW).shouldNotBeNull()
+
+        event.artists shouldBe
+            listOf(
+                "ThaSch",
+                "Andreas Steffens",
+                "Christian Weser",
+                "Christine Weser",
+                "Claudia Pech",
+                "Evi Erler",
+                "Henry Drozdzynski",
+                "Jens Eberlein",
+                "Jörg Rauschenbach",
+                "Marit Juling",
+                "Mathias Buchallik",
+                "Robby Buchallik"
+            ).map { ScrapedArtist(it, ArtistRole.HEADLINER) }
     }
 
     @Test
