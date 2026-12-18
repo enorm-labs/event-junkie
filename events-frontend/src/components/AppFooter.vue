@@ -75,8 +75,10 @@ function onInstallClick(event: MouseEvent) {
 <template>
   <footer class="mt-16 border-t border-border">
     <div class="mx-auto max-w-5xl px-4 py-10">
-      <div class="grid gap-8 sm:grid-cols-2 md:grid-cols-3">
-        <div class="space-y-3">
+      <!-- From md the link columns are as wide as their links and the brand takes the rest, so Legal ends on the
+           page edge where the language switcher below it does, instead of floating in a third of the width. -->
+      <div class="grid gap-8 sm:grid-cols-2 md:flex md:gap-16">
+        <div class="space-y-3 md:flex-1">
           <BrandLogo always-show-wordmark />
           <p class="text-body text-muted-foreground">{{ t('footer.tagline') }}</p>
           <!-- "Alle Angaben ohne Gewähr", in the register the brand actually speaks (§7.6). -->
@@ -193,7 +195,7 @@ function onInstallClick(event: MouseEvent) {
       </div>
 
       <div
-        class="mt-8 border-t border-border pt-6 text-body text-muted-foreground sm:flex sm:items-center sm:justify-between"
+        class="mt-8 border-t border-border pt-6 text-body text-muted-foreground sm:flex sm:items-center sm:gap-x-3"
       >
         <!-- Two clauses: the copyright covers this site's design and text, the licence the code.
              Event data is neither ours to licence nor covered (§3). -->
@@ -204,7 +206,9 @@ function onInstallClick(event: MouseEvent) {
           </a>
         </p>
 
-        <LocaleSwitcher class="mt-4 sm:mt-0" />
+        <!-- Last from sm, on the right edge under Legal; the version sits beside the copyright. Below sm the
+             order stays copyright, languages, version, so a version that arrives late moves nothing. -->
+        <LocaleSwitcher class="mt-4 sm:order-last sm:mt-0 sm:ml-auto" />
 
         <!-- Renders nothing until /meta resolves: a version must never cost a layout shift or an
              error state (§4.4). -->
