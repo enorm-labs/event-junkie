@@ -1,6 +1,6 @@
 import { buildScan, expectNoViolations } from './axe'
 import { expect, type Page, type Route, test } from './test'
-import { sectionLink } from './header-nav'
+import { sectionLink, wordmarkLines } from './header-nav'
 import { failUnmockedGets } from './unmocked'
 
 /**
@@ -441,11 +441,8 @@ for (const locale of ['en', 'de']) {
       expect(box.scroll, `nav content is wider than the nav at ${width}px`).toBeLessThanOrEqual(
         box.client,
       )
-      const mark = await nav.locator('.font-wordmark').evaluate((el) => ({
-        height: el.getBoundingClientRect().height,
-        line: parseFloat(getComputedStyle(el).lineHeight),
-      }))
-      expect(mark.height, `wordmark wraps at ${width}px`).toBeLessThan(mark.line * 1.5)
+      const lines = await nav.locator('.font-wordmark').evaluate(wordmarkLines)
+      expect(lines, `wordmark wraps at ${width}px`).toBe(1)
       const last = await nav.getByRole('button').last().boundingBox()
       expect(
         last!.x + last!.width,

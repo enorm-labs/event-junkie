@@ -314,15 +314,9 @@ const EVENTS = [
           <PickBadge small />
         </div>
         <div class="flex flex-wrap items-center gap-6">
-          <span class="flex items-center gap-2">
-            <BetaMark stamp>beta</BetaMark>
-            <span class="font-mono text-meta text-muted-foreground">BetaMark stamp, from sm</span>
-          </span>
           <span class="flex items-start gap-2">
             <BetaMark>beta</BetaMark>
-            <span class="font-mono text-meta text-muted-foreground"
-              >BetaMark, beside the EJ badge</span
-            >
+            <span class="font-mono text-meta text-muted-foreground">BetaMark, beside the logo</span>
           </span>
         </div>
         <div class="flex flex-wrap items-center gap-3">

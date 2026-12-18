@@ -41,8 +41,8 @@ row · "Our pick" on the lead card's poster, on the event page's poster and befo
 ([#3273](https://github.com/enorm-labs/event-junkie/issues/3273)) · a filter link on a detail page, such as a venue's "Mostly plays", "Hosts" and "Features" rows, each opening the list filtered by it (#2379). On a card
 the same values stay words in the meta line: the card is already one link, and a pill row under a poster is what #1248 removed.
 
-**The `beta` marker is not a pill** (`BetaMark`, BRANDING §5.11). From `sm` it is a stamp beside the wordmark: 1 px accent frame, square corners, tilted 3°.
-Below `sm` it is a mono superscript against the EJ badge. Below 360 px it moves into the Menu sheet.
+**The `beta` marker is not a pill** (`BetaMark`, BRANDING §5.11). At every width it is a mono superscript against the logo: no frame and no tilt, because the
+logo is already a stamp. Below 360 px it moves into the Menu sheet.
 
 ### How a rule leaves this list
 

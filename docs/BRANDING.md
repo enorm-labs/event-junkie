@@ -248,8 +248,8 @@ question this section originally asked — which was "which mark wins", and had 
 | ----------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **`favicon.svg`, `favicon.ico`** — 16 px                          | **Small badge** — [`…-ej-badge-small.svg`](branding/mark-ej-badge-small.svg)                                                                                          |
 | **Header, below `sm`** — 24 px                                    | **Small badge** — the same file                                                                                                                                       |
-| **Header, `sm` and up**, and the **footer**                       | The **wordmark** alone                                                                                                                                                |
-| **`apple-touch-icon`** (180 px), merch — 96 px and up             | **Stamp badge** — [`…-ej-badge-stamp.svg`](branding/mark-ej-badge-stamp.svg)                                                                                          |
+| **Header, `sm` and up**, and the **footer**                       | The **framed wordmark** alone — `BrandLogo.vue`                                                                                                                       |
+| **`apple-touch-icon`**, PWA icons, mini sticker — 96 px and up    | **Stamp badge** — [`…-ej-badge-stamp.svg`](branding/mark-ej-badge-stamp.svg)                                                                                          |
 | **Home hero**, **About page**                                     | The **tagline stamp**, per locale — [`…-tagline-en.svg`](branding/lockup-club-stamp-tagline-en.svg) / [`…-tagline-de.svg`](branding/lockup-club-stamp-tagline-de.svg) |
 | **README, GitHub social preview, site `og:image`** — English-only | The **tagline stamp**, English — [`…-tagline-en.svg`](branding/lockup-club-stamp-tagline-en.svg)                                                                      |
 
@@ -257,6 +257,26 @@ question this section originally asked — which was "which mark wins", and had 
 an app icon. The parked directions (pin+play, ticket stub, live dot, monogram-as-ligature) stay parked, and the two marks drawn during this decision — the
 overflowing calendar cell and the beanie — were **dropped on 2026-08-23** once the stamp direction was chosen. Their drawings are recoverable from git history
 with their geometry notes intact, and what was learned from rendering them is kept in [LOGO_IDEAS.md](LOGO_IDEAS.md) rather than deleted with them.
+
+#### Our stamp family
+
+**Every logo on every surface shares four traits. Only the texture changes with size.** That is what makes the four surfaces above read as one brand rather
+than four marks (#6914).
+
+| Trait                     | What it means                                                                                                                                       |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **−2.5° tilt**            | Every logo sits at −2.5°, about its own centre. In the app it is the `rotate-stamp` utility in `main.css`                                           |
+| **Square frame or block** | A wide logo takes a square-cornered frame (the wordmark, the club stamp). A square logo is a solid block with the letters knocked out (both badges) |
+| **Rubik letter shapes**   | Rubik Bold for clean letters, Rubik Distressed — the same skeleton — for rough ones. No other face draws a logo                                     |
+| **One ink**               | A logo is one colour: the foreground on light, inverted on dark. The accent colour never enters a logo; it stays a UI colour (§5.1)                 |
+
+| Texture   | Where                                         | Members                                                      |
+| --------- | --------------------------------------------- | ------------------------------------------------------------ |
+| **Clean** | Below 96 px — the header, the footer, the tab | Framed wordmark (Rubik Bold), small badge, favicon           |
+| **Rough** | 96 px and up                                  | Club stamp and tagline stamp, stamp badge (Rubik Distressed) |
+
+**A new logo surface picks from the family, not from scratch.** Wide or square decides frame or block; its size decides the texture. The `BETA` marker
+(§5.11) is not a member: it is a UI state beside the logo, so it is a plain superscript in the accent colour, never a second stamp.
 
 **The typeface is Rubik Distressed, and the licence is why.** It is **SIL Open Font License 1.1**, so commercial and logo use are permitted outright, with
 nothing to buy and no record to keep. It was chosen over Dharma Punk and RUBBER STAMP, both of which are **free for personal use only** — and outlining their
@@ -267,24 +287,25 @@ and then set in an unlicensed font would have been cleared of the wrong risk.
 true-size ladder, the split badge is an illegible blob at 32 px, guessable at 48, resolves roughly at 64, and is comfortable only from **96 px**, where the
 distress starts reading as distress rather than as noise.
 
-| Rung        | Sizes        | Letters                                      |
-| ----------- | ------------ | -------------------------------------------- |
-| **Icon**    | 16 px        | Drawn — geometric, frameless, no font at all |
-| **Chrome**  | 24 px        | Drawn — the same file                        |
-| **Display** | 96 px and up | Set — Rubik Distressed, split and framed     |
+| Rung        | Sizes        | Letters                                                   |
+| ----------- | ------------ | --------------------------------------------------------- |
+| **Icon**    | 16 px        | Rubik Bold, outlined, knocked out of a solid square       |
+| **Chrome**  | 24–32 px     | The same file                                             |
+| **Display** | 96 px and up | Rubik Distressed, outlined, knocked out of a solid square |
 
-**Small-size variants with simplified letterforms are normal practice for a distressed identity**, not a compromise: the drawn letters are what the distressed
-ones look like once the distress stops being resolvable. The icon rung also keeps a property the display rung cannot have — it depends on no font, which
-`favicon.svg` needs because browsers are served the SVG itself.
+**Small-size variants with clean letterforms are normal practice for a distressed identity**, not a compromise: Rubik Bold is what the distressed letters look
+like once the distress stops being resolvable, and it is the wordmark's own face. The small badge's letters are outlined to a path, so the icon rung depends on
+no font, which `favicon.svg` needs because browsers are served the SVG itself. Rubik Bold was chosen on 2026-12-18 from a 16/24/32/64 px ladder; it reads
+clearly at 24 px and is marginal at 16 px, which is the normal condition of a favicon.
 
 **The display badge's text is already outlined**, extracted from the font with `fontTools` and embedded as `<path>`. That removes the _"outline before it
 ships"_ blocker this file used to carry and makes it self-contained. It also removes a trap: **a renderer silently substitutes a default face when a font is
 missing**, so a `<text>` version of this rendered as clean Helvetica and looked perfectly fine — a logo that is wrong in a way nothing complains about.
 
-**The display badge is the lockup with the words taken out.** Same −2.5° tilt, same face, same square corners, same frame-only wear — one frame rather than the
-lockup's two, because a double rule closes into a thick band at 32 units where it reads cleanly at 320. Its sizing was matched to the lockup **by density rather
-than by arithmetic**: three settings were rendered against it, and the one where _EJ_ fills its frame the way _EVENT JUNKIE_ fills its own is what makes the two
-read as one family instead of two stamps.
+**The display badge is the small badge at display size.** The same solid tilted square with the letters knocked out, so the app icon and the favicon beside it
+are one object; only the texture changes, to the lockup's Rubik Distressed. Wear sits on the block's edge only. Its letters were sized against the lockup **by
+density rather than by arithmetic**: three settings were rendered against it, and the one where _EJ_ fills its box the way _EVENT JUNKIE_ fills its frame was
+kept.
 
 **The hero stamp carries the tagline, and therefore ships per locale — decided 2026-08-23.** The live tagline that sat beneath the hero is removed, so the
 stamp is now the only place it appears. That makes the caption localised artwork rather than language-neutral: _Can't get enough of Berlin_ on `/en` and _Von
@@ -317,10 +338,6 @@ and _BERLIN_ is already a smudge; at 16 px it is a grey rectangle. It cannot be 
 What remains before it ships is the **frame wear**, which is still algorithmic and wants a hand redraw. _BERLIN_ is deliberately **not**
 distressed: in the same face it degrades to a row of specks long before the wordmark does, and a clean secondary line is how real stamps are built anyway. The
 frame wear still wants a hand redraw, since the current ellipses are algorithmic.
-
-**Still open: whether the stamp lands in the home hero now or after the visual pass.** Black ink, distressed and high-contrast is a different visual language
-from the UV-violet, soft-glow, dark-mode look §5.1 records as shipped, and putting it in the hero is a partial answer to [#374](https://github.com/enorm-labs/event-junkie/issues/374)
-made inside #475. The README and the social preview sit outside the app and can take it immediately; the hero is the one placement worth holding.
 
 **On Trainspotting**, unchanged: the cultural fit is real, and the execution that survives both cautions is the film's **poster language** (orange-and-black,
 mixed-weight condensed type, numbered character strip, stark white ground) rather than its characters — a face breaks §3's _"never actually about drugs"_ rule
@@ -396,7 +413,8 @@ Dark is stored in `localStorage` and wins on later visits. Picking System again 
   96 px** (§4b), so the face that gives the identity its personality is structurally unusable as live type. And most remaining headings are **scraped content** —
   event and venue titles — where a characterful face is a liability against long strings and whatever the venues type. The personality was bought in the stamp,
   at a size where legibility is not at risk.
-- **Wordmark:** **Rubik**, self-hosted via `@fontsource-variable/rubik` (OFL-1.1), on the header and footer wordmark and **nowhere else**, set **all-caps** to
+- **Wordmark:** **Rubik**, self-hosted via `@fontsource-variable/rubik` (OFL-1.1), loaded for the header and footer wordmark and **nowhere else** — the small
+  badge's Rubik Bold letters are outlined paths, not the font — set **all-caps** to
   match the stamp — via `text-transform`, so the DOM text stays _Event Junkie_ and the home link's accessible name is read as words rather than spelled out.
   No tracking utility: the default is what the stamp's own wordmark is set at, and the `tracking-tight` it replaced was a lowercase setting that cramps caps.
   The eyebrow's 0.18em is deliberately not reused — that spacing is the eyebrow device's signature and sharing it would blur two things. Rubik Distressed —
@@ -570,7 +588,7 @@ read as decoration even when each is true, and they do not fit under a poster.
 | Genre tags                   | Event card, several per card        | Flattened into the meta line                            |
 | Stage                        | Detail page lineup                  | Flattened beside the role, which was already plain text |
 | Status (`Cancelled`, …)      | Detail page header                  | **Stays a pill**                                        |
-| `beta`                       | Header, beside the logo             | **A marker, not a pill**: stamp or superscript          |
+| `beta`                       | Header, beside the logo             | **A marker, not a pill**: a superscript                 |
 | Filter link (#2379)          | Detail page: plays, hosts, features | **A pill**: it opens the list filtered by it            |
 | Venue feature (#2379)        | Venue card and row                  | A word in the meta line                                 |
 
@@ -580,9 +598,9 @@ three aligned rows of pills, each pill opening the list filtered by it. A featur
 the features rest on, each page once.
 
 **The `beta` marker left the pill on 2026-12-18.** It is a link to the paragraph that explains what beta means here, so it stays a control, but a pill beside
-the logo read as one more filter chip. It now follows the logo's two forms (§4b). Beside the wordmark, from `sm` up, it is a stamp: mono capitals in a 1 px accent
-frame with square corners, tilted 3° as the EJ badge is tilted. Beside the EJ badge it is a mono superscript with no frame, because the badge is already a
-tilted stamp and a second one would compete. The superscript is narrower than the pill, so the marker stays in the header down to 360 px.
+the logo read as one more filter chip. At every width it is a mono superscript in the accent colour, with no frame and no tilt, tucked against the logo's
+top-right corner. Badge and framed wordmark are both tilted stamps (§4b), and a second stamp beside either would compete. The superscript is narrower than
+the pill, so the marker stays in the header down to 360 px.
 
 **Colour is emphasis on the word, never instead of it** (WCAG 1.4.1). `Sold out` stays the word `Sold out`. The three state colours were measured as text on
 the page ground rather than assumed, since they were chosen against a tinted chip: `--success` is 5.37:1 in light and 10.24:1 in dark, `--destructive` 4.76:1
@@ -639,10 +657,12 @@ conflict, a model sides with the vibe.
 - **Favicon / app icons** → `events-frontend/public/favicon.svg`, `favicon.ico`, `apple-touch-icon.png`, `og-image.png`. The favicon differs from its source in
   one way only: its letters get an opaque ground, because a knockout's letters would take the colour of the browser tab strip.
 - **Installed-app icons** → `icon-192.png`, `icon-512.png` and `icon-maskable-512.png` beside them, named by `manifest.webmanifest` (#2727). Each is the stamp
-  badge in white on the `#0b0b0c` ground of `apple-touch-icon.png`, square and full-bleed, rendered with `rsvg-convert`. The badge fills 78 % of the two plain
-  icons, as on the touch icon, and 54 % of the maskable one, which keeps the tilted frame inside the circle Android masks with.
+  badge in white on the `#0b0b0c` ground of `apple-touch-icon.png`, square and full-bleed, rendered with `rsvg-convert` and flattened to RGB. The badge fills
+  78 % of the two plain icons, as on the touch icon, and 54 % of the maskable one, which keeps the tilted square inside the circle Android masks with.
+  `favicon.ico` holds the 16 and 32 px renderings of `favicon.svg`'s light scheme.
 - **Logo in the app** → `src/components/EjBadge.vue` (icon and chrome), `ClubStamp.ts` + `ClubStamp.{en,de}.vue` (the lockup, lazy-loaded per locale) and
-  `src/components/BrandLogo.vue` (the header lockup — badge below `sm`, wordmark from `sm`).
+  `src/components/BrandLogo.vue` (the header lockup — badge below `sm`, framed wordmark from `sm`). The family's tilt is the `rotate-stamp` utility in
+  `main.css`.
 - **Fonts** → self-hosted `@fontsource-variable/geist`, imported in `src/main.ts`; `--font-*` tokens in
   `main.css`.
 - **Stickers** → `docs/branding/stickers/`, built by `scripts/build-stickers.sh` (#481). Six designs on four Flyeralarm products, each sized to its datasheet. Flyeralarm
@@ -808,8 +828,8 @@ kept because older sections still use it, not because it still exists.
 - **Club stamp** — the wordmark lockup: _EVENT JUNKIE_ in Rubik Distressed inside a worn, square, 2.5°-tilted double frame. Two captions with two jobs —
   _BERLIN_ for the bilingual app, the **tagline** for English-only surfaces (README, social previews, merch), because the tagline is localised and _BERLIN_ is
   not. Files: [`branding/lockup-club-stamp.svg`](branding/lockup-club-stamp.svg) and its `-tagline` sibling. Components: `ClubStamp.ts`, which loads `ClubStamp.en.vue` or `ClubStamp.de.vue` per locale.
-- **EJ badge** — the logomark: the monogram in a square. Two constructions, split by size rather than taste — the **small badge** (drawn letters, no frame) for
-  16–24 px, and the **stamp badge** (Rubik Distressed, framed, tilted) from 96 px. See §4b. Component: `EjBadge.vue`.
+- **EJ badge** — the logomark: the monogram knocked out of a solid, tilted square. Two textures, split by size rather than taste — the **small badge** (clean
+  Rubik Bold) for 16–32 px, and the **stamp badge** (Rubik Distressed) from 96 px. See §4b. Component: `EjBadge.vue`.
 - **Eyebrow label** — a small, mono, uppercase, letter-spaced heading in the muted text colour, used where a section title goes (e.g. "TODAY"). The
   editorial "listings" look. Component: `SectionLabel.vue`. Unrelated to the pulse mark despite the shared vocabulary, and deliberately untouched by the mark replacement.
 - **Favicon badge** — the app icon: the small badge as a **flat ink** square holding the EJ monogram — no gradient and no accent ground (decided 2026-08-23).
@@ -834,9 +854,11 @@ kept because older sections still use it, not because it still exists.
 - **Reversed / single-ink** — the mark drawn in one flat colour. Since the gradient was dropped this is no longer a separate variant: the badge is already one
   flat colour.
 - **Rubik Distressed** — the display face, under the **SIL Open Font License 1.1**, so commercial and logo use are permitted with nothing to buy. Used only from
-  96 px up, where its distress resolves; below that the letters are drawn instead. Always **outlined** in artwork, never `<text>`.
-- **Size rung** — which construction a surface gets, decided by measurement rather than taste: **icon** (16 px) and **chrome** (24 px) use drawn letters,
+  96 px up, where its distress resolves; below that the letters are clean Rubik Bold instead. Always **outlined** in artwork, never `<text>`.
+- **Size rung** — which texture a surface gets, decided by measurement rather than taste: **icon** (16 px) and **chrome** (24–32 px) use clean Rubik Bold,
   **display** (96 px and up) uses Rubik Distressed. See §4b.
+- **Stamp family** — the four traits every logo shares: the −2.5° tilt, a square frame or block, Rubik letter shapes, and one ink. Only the texture changes
+  with size. See §4b.
 - **Token** — a CSS-variable design value (colour, radius, font) in `main.css` (`:root` + `.dark`); re-theming means editing tokens, not components. See §6.
-- **Wordmark** — "Event Junkie" set as type (accent on "Junkie"), as distinct from the badge. Used alone in the header from `sm` up and in the footer, and set
-  in Rubik Distressed inside the club stamp.
+- **Wordmark** — "Event Junkie" set as type in one ink, as distinct from the badge. Framed and tilted in Rubik Bold alone in the header from `sm` up and in
+  the footer, and set in Rubik Distressed inside the club stamp.

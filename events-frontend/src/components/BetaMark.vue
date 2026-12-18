@@ -1,20 +1,13 @@
 <script lang="ts" setup>
 /**
- * The `beta` marker beside the logo, in the logo's two forms (BRANDING §5.11). Beside the EJ badge it is a mono
- * superscript: the badge is already a tilted stamp, and a second one beside it would compete. From `sm`, beside the
- * flat wordmark, `stamp` frames and tilts it the way the badge is tilted. The link around it is the caller's.
+ * The `beta` marker beside the logo (BRANDING §5.11): a mono superscript in the accent colour, at every width. The
+ * logo is already a tilted stamp, badge and framed wordmark alike, and a second stamp beside it would compete. The
+ * link around it is the caller's.
  */
-withDefaults(defineProps<{ stamp?: boolean }>(), { stamp: false })
 </script>
 
 <template>
-  <span
-    :class="[
-      'block font-mono text-meta font-medium tracking-eyebrow text-primary uppercase',
-      stamp &&
-        'sm:-rotate-3 sm:border sm:border-primary sm:px-1 sm:py-px sm:leading-none sm:font-semibold',
-    ]"
-  >
+  <span class="block font-mono text-meta font-medium tracking-eyebrow text-primary uppercase">
     <slot />
   </span>
 </template>

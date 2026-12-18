@@ -1,5 +1,5 @@
 import { expect, type Page, test } from './test'
-import { sectionLink } from './header-nav'
+import { sectionLink, wordmarkLines } from './header-nav'
 
 /**
  * Resilient smoke suite, deliberately shallow: the app boots, the router mounts each static view,
@@ -121,12 +121,10 @@ for (const locale of ['en', 'de']) {
       )
 
       // A flex row out of room shrinks the logo first, so "Event Junkie" broke onto two lines and
-      // nothing overflowed (#2357): one line, by its own line height.
-      const mark = await nav.locator('.font-wordmark').evaluate((el) => ({
-        height: el.getBoundingClientRect().height,
-        line: parseFloat(getComputedStyle(el).lineHeight),
-      }))
-      expect(mark.height, `wordmark wraps at ${width}px`).toBeLessThan(mark.line * 1.5)
+      // nothing overflowed (#2357): one line. Counted as the text's line boxes rather than measured
+      // against the line height, because the stamp frame's padding and tilt make one line taller.
+      const lines = await nav.locator('.font-wordmark').evaluate(wordmarkLines)
+      expect(lines, `wordmark wraps at ${width}px`).toBe(1)
 
       // The right-most control must land inside the viewport, not merely inside a clipped nav.
       const toggle = nav.getByRole('button').last()

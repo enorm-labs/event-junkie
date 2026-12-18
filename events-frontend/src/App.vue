@@ -96,15 +96,15 @@ const sectionLinks = computed(() =>
 
         <!-- A link rather than a tooltip-only marker: a `title` is invisible on touch devices.
              Targets the About page's #beta section. Below 360px it moves into HeaderMenu's sheet, so
-             the header stays one row at 320px (#2666). Below `sm` it is a superscript tucked against
-             the EJ badge, narrow enough for 360px. -->
+             the header stays one row at 320px (#2666). At every width it is a superscript tucked
+             against the logo's top-right corner, never a second stamp beside it (BRANDING §5.11). -->
         <RouterLink
           :aria-label="betaLabel"
           :title="betaLabel"
           :to="localePath('/about#beta')"
-          class="-ml-3 hidden self-start rounded-sm transition-opacity hover:opacity-80 min-[360px]:block sm:mr-2 sm:-ml-1 sm:self-center"
+          class="-ml-3 hidden self-start rounded-sm transition-opacity hover:opacity-80 min-[360px]:block sm:mr-2"
         >
-          <BetaMark stamp>{{ t('common.nav.beta') }}</BetaMark>
+          <BetaMark>{{ t('common.nav.beta') }}</BetaMark>
         </RouterLink>
         <!-- Order is deliberate: /events, /calendar and /map are three views of the same data, /venues and
              /promoters the other entities, /about is meta. Signed in, /following follows /events.

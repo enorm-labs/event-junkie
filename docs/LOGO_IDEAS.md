@@ -8,6 +8,10 @@ promoted into [BRANDING.md](BRANDING.md) §4b as the decision.
 > is no pictorial mark in the UI chrome — which is this page's _type-only_ entry, with a badge doing the one job type cannot do. The decision and its reasoning
 > are in [BRANDING.md](BRANDING.md) §4b, and §6 maps every asset to the file that ships it.
 >
+> **The assets are one stamp family** ([BRANDING.md](BRANDING.md) §4b, _Our stamp family_, #6914): the −2.5° tilt, a square frame or block, Rubik letter
+> shapes and one ink on every surface, with clean letters below 96 px and distressed ones from 96 px. Both badges are a solid square with the letters knocked
+> out; the wordmark is framed.
+>
 > **Criterion 4 is cleared.** Both adopted assets were put through TMview and eSearch plus image search, Google Lens and TinEye, and the wordmark and `EJ`
 > through DPMAregister, on 2026-08-23 — **no hits on any of them**. That is the check the pulse mark never got. [BRANDING.md](BRANDING.md) §4a bis records what
 > it does and does not establish, and the one trigger for re-running it: the stamp's artwork changes materially when its text is outlined.
@@ -168,8 +172,8 @@ with `fontTools` and embedded as `<path>`, so the file is self-contained and can
 | 96 px  | **comfortable** — distress reads as distress, not as noise |
 | 128 px | good                                                       |
 
-So the identity has **three size rungs**, not two: drawn letters at 16 px and 24 px, set letters from 96 px. That is normal practice for a distressed identity
-rather than a compromise — the drawn letters are what the distressed ones look like once the distress stops being resolvable.
+So the identity has **three size rungs**, not two: clean Rubik Bold at 16 px and 24 px, Rubik Distressed from 96 px. That is normal practice for a distressed
+identity rather than a compromise — the clean letters are what the distressed ones look like once the distress stops being resolvable.
 
 **No wear is applied over the letters any more.** The face supplies it, and layering the mask erosion on top turned them to mud. Only the frame is worn, which
 also leaves the eye one clean edge to read the silhouette against.
@@ -196,8 +200,9 @@ face, already self-hosted — and then outlined. Until then that single line ren
 
 ### The badge as the lockup minus the words — adopted for display, 2026-08-23
 
-Same −2.5° tilt, same face, same square corners, same frame-only wear, and **one frame instead of two**: a double rule reads cleanly across 320 units and closes
-into a thick band across 32. Drawn as [`mark-ej-badge-stamp.svg`](branding/mark-ej-badge-stamp.svg).
+Same −2.5° tilt, same face, same square corners. It was first drawn with **one frame instead of two** — a double rule reads cleanly across 320 units and
+closes into a thick band across 32 — and became a **solid block with the letters knocked out** in #6914, so it matches the small badge's silhouette. Drawn as
+[`mark-ej-badge-stamp.svg`](branding/mark-ej-badge-stamp.svg).
 
 **Sizing was matched by density, not arithmetic**, and that turned out to be the whole job. Three settings were rendered directly against the lockup: at 13/1.2
 tracking the letters float in the box; at 14/0.8 they are comfortable but looser than the wordmark; at **15.5/0.6** they fill the frame the way _EVENT JUNKIE_
@@ -212,8 +217,8 @@ stamp actually looks like — but it is the worse match for a lockup that is a p
 **Three files retired 2026-08-23**: the split badge, and the two geometric badges that predate the typeface decision. All recoverable from git.
 
 That left the 16 px and 24 px slots empty, which is not a tidy-up — **the display badge cannot fill them.** Rubik Distressed is illegible at 32 px and a blob
-below it, so the favicon and the header cannot be a downscale of the stamp badge; they need simplified letterforms. That is ordinary practice for a distressed
-identity rather than a compromise: the drawn letters are what the set ones look like once the distress stops being resolvable.
+below it, so the favicon and the header cannot be a downscale of the stamp badge; they need clean letterforms. They take **Rubik Bold**, the wordmark's face,
+outlined to a path (#6914): what the distressed letters look like once the distress stops being resolvable.
 
 [`mark-ej-badge-small.svg`](branding/mark-ej-badge-small.svg) is that file. It **keeps** the −2.5° tilt and light edge wear, so it still
 belongs to the stamp family, and **drops the frame** — measured, a framed tilted drawn-letter badge is mush at 16 px, because a 2.4-unit rule is 1.2 px there

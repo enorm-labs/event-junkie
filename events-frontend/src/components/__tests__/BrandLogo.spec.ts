@@ -41,6 +41,17 @@ describe('BrandLogo', () => {
     expect(wrapper.get('span > span').classes()).not.toContain('sr-only')
   })
 
+  it('sets the wordmark in one ink, framed and tilted like the rest of the stamp family', () => {
+    // BRANDING.md §4b: no part of a logo takes the accent colour.
+    const wrapper = mount(BrandLogo, { props: { alwaysShowWordmark: true } })
+    expect(wrapper.html()).not.toContain('text-primary')
+    // The frame and its padding sit on an inner span: `not-sr-only` resets padding to 0, so on the
+    // swapping span the frame would press against the letters.
+    expect(wrapper.get('span > span > span').classes()).toEqual(
+      expect.arrayContaining(['rotate-stamp', 'border-2', 'border-current', 'px-1.5', 'py-1']),
+    )
+  })
+
   it('marks the badge decorative, so it never doubles the accessible name', () => {
     const wrapper = mount(BrandLogo)
     expect(wrapper.get('svg').attributes('aria-hidden')).toBe('true')
