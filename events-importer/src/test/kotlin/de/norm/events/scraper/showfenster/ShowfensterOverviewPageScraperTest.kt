@@ -150,6 +150,35 @@ class ShowfensterOverviewPageScraperTest {
     }
 
     @Test
+    fun `types a party night from its title, after the quiz and show words`() {
+        // Events 16293 and 16298 (#6853): neither links an Eventfrog page.
+        val events =
+            scrapeTitles(
+                "Weihnachtsparty im Showfenster",
+                "Silvesterparty",
+                "Silvesterparty (fällt leider aus)",
+                "Gönnerparty (geschlossene Gesellschaft)",
+                "Die große Kneipenquiz-Party",
+                "Die Krist-Nix-Show mit Party",
+                "Partyschiff nach Spandau"
+            )
+        assertSoftly {
+            events.map { it.title } shouldBe
+                listOf(
+                    "Weihnachtsparty im Showfenster",
+                    "Silvesterparty",
+                    "Silvesterparty",
+                    "Die große Kneipenquiz-Party",
+                    "Die Krist-Nix-Show mit Party",
+                    "Partyschiff nach Spandau"
+                )
+            events.map { it.eventType } shouldBe listOf("PARTY", "PARTY", "PARTY", "QUIZ", "SHOW", "OTHER")
+            events[2].status shouldBe "CANCELLED"
+            events[0].artists.shouldBeEmpty()
+        }
+    }
+
+    @Test
     fun `keeps a long title whole when its sold-out note follows it`() {
         val head = "Das große Weihnachts-Kneipenquiz mit Glühwein, Wichteln und einer Extrarunde zur Geschichte des Theaters"
         scrapeTitles("$head AUSVERKAUFT - nächstes Quiz am 14.1.").single().title shouldBe head

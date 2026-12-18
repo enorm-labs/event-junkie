@@ -145,12 +145,16 @@ private fun eventTypeOf(
         else -> titleType(title)
     }
 
-/** The quiz files under `freizeit-ausfluege`, and the open stage and the show with food link no Eventfrog page. */
+/**
+ * The quiz files under `freizeit-ausfluege`, and the open stage, the show with food and the house's parties
+ * (`Weihnachtsparty im Showfenster`, `Silvesterparty`, #6853) link no Eventfrog page.
+ */
 private fun titleType(title: String): EventType =
     when {
         QUIZ_WORD.containsMatchIn(title) -> EventType.QUIZ
         SHOW_WORD.containsMatchIn(title) -> EventType.SHOW
         OPEN_STAGE.containsMatchIn(title) -> EventType.CONCERT
+        PARTY_WORD.containsMatchIn(title) -> EventType.PARTY
         else -> EventType.OTHER
     }
 
@@ -179,6 +183,9 @@ private val OPEN_STAGE = Regex("""offene\s+bühne""", RegexOption.IGNORE_CASE)
 private val QUIZ_WORD = Regex("""quiz""", RegexOption.IGNORE_CASE)
 
 private val SHOW_WORD = Regex("""\bshow\b""", RegexOption.IGNORE_CASE)
+
+/** A word that ends in `party`. [PRIVATE_PARTY] has dropped the patrons' `Gönnerparty` before this is read. */
+private val PARTY_WORD = Regex("""\p{L}*party\b""", RegexOption.IGNORE_CASE)
 
 /**
  * `AUSVERKAUFT - nächstes Quiz am 14.1.` after the title: the shared marker shapes end at the marker, so this one is
