@@ -7,7 +7,7 @@ import { onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
 import ErrorLine from '@/components/ErrorLine.vue'
-import SectionLabel from '@/components/SectionLabel.vue'
+import PageSection from '@/components/PageSection.vue'
 import { fetchReportList } from '@/api/account'
 import type { AccountReport } from '@/api/types'
 import { useLocalePath } from '@/composables/useLocalePath'
@@ -50,8 +50,7 @@ function problems(report: AccountReport): string {
 </script>
 
 <template>
-  <section class="space-y-3" data-testid="my-reports">
-    <SectionLabel as="h2">{{ t('account.myReports.title') }}</SectionLabel>
+  <PageSection data-testid="my-reports" :title="t('account.myReports.title')">
     <ErrorLine v-if="problem">{{ problem }}</ErrorLine>
     <template v-else-if="reports">
       <p class="text-body text-muted-foreground">
@@ -73,5 +72,5 @@ function problems(report: AccountReport): string {
         </li>
       </ul>
     </template>
-  </section>
+  </PageSection>
 </template>

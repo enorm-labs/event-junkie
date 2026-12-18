@@ -10,7 +10,7 @@
 import { onMounted, ref, type Ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
-import SectionLabel from '@/components/SectionLabel.vue'
+import PageSection from '@/components/PageSection.vue'
 import { Button } from '@/components/ui/button'
 import {
   fetchFollows,
@@ -89,8 +89,7 @@ onMounted(() => run(load))
 </script>
 
 <template>
-  <section class="space-y-3">
-    <SectionLabel as="h2">{{ t('account.push.title') }}</SectionLabel>
+  <PageSection :title="t('account.push.title')">
     <p class="text-body text-muted-foreground">
       {{ t('account.push.intro') }}
       <RouterLink
@@ -163,5 +162,5 @@ onMounted(() => run(load))
       </span>
     </label>
     <p v-if="problem" class="text-meta text-destructive" role="alert">{{ problem }}</p>
-  </section>
+  </PageSection>
 </template>

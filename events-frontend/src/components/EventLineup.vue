@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button'
 import LineupActs from '@/components/LineupActs.vue'
 import LiveDot from '@/components/LiveDot.vue'
 import ReportLine from '@/components/ReportLine.vue'
-import SectionLabel from '@/components/SectionLabel.vue'
+import PageSection from '@/components/PageSection.vue'
 import type { EventDetail } from '@/api/types'
 import { hasStarted, isPastEvent } from '@/lib/format'
 import { runningOrder, setStates, slotRows, type RunningOrderSet } from '@/lib/runningOrder'
@@ -134,8 +134,7 @@ function enumLabel(namespace: string, value: string): string {
 </script>
 
 <template>
-  <section v-if="floors" class="space-y-3">
-    <SectionLabel>{{ t('events.detail.runningOrder') }}</SectionLabel>
+  <PageSection v-if="floors" :title="t('events.detail.runningOrder')">
     <div v-for="floor in shownFloors" :key="floor.stage ?? ''" class="space-y-1">
       <h3 v-if="floor.stage" class="pt-2 text-body font-medium text-muted-foreground">
         {{ floor.stage }}
@@ -171,10 +170,9 @@ function enumLabel(namespace: string, value: string): string {
         </li>
       </ul>
     </div>
-  </section>
+  </PageSection>
 
-  <section v-else-if="lineup.length" class="space-y-3">
-    <SectionLabel>{{ t('events.detail.lineup') }}</SectionLabel>
+  <PageSection v-else-if="lineup.length" :title="t('events.detail.lineup')">
     <ul :class="CARD_LIST_CLASS">
       <li
         v-for="row in shownRows"
@@ -193,7 +191,7 @@ function enumLabel(namespace: string, value: string): string {
         </div>
       </li>
     </ul>
-  </section>
+  </PageSection>
 
   <Button
     v-if="lineupFolded"

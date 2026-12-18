@@ -7,7 +7,7 @@ import { onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import BaseInput from '@/components/BaseInput.vue'
 import ErrorLine from '@/components/ErrorLine.vue'
-import SectionLabel from '@/components/SectionLabel.vue'
+import PageSection from '@/components/PageSection.vue'
 import { Button } from '@/components/ui/button'
 import {
   addPasskey,
@@ -125,8 +125,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <section v-if="supported" class="space-y-3">
-    <SectionLabel as="h2">{{ t('account.passkeys.title') }}</SectionLabel>
+  <PageSection v-if="supported" :title="t('account.passkeys.title')">
     <p class="text-body text-muted-foreground">{{ t('account.passkeys.intro') }}</p>
     <ErrorLine v-if="problem">{{ problem }}</ErrorLine>
     <ul v-if="passkeys.length" :class="CARD_LIST_CLASS">
@@ -174,5 +173,5 @@ onMounted(() => {
     <Button :disabled="busy" variant="outline" @click="add">
       {{ busy ? t('account.passkeys.adding') : t('account.passkeys.add') }}
     </Button>
-  </section>
+  </PageSection>
 </template>
