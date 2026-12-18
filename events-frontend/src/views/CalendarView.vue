@@ -75,6 +75,11 @@ function openEvent(slug: string) {
   router.push(localePath(`/events/${slug}`))
 }
 
+/** A day's "+N more" opens the events list for that day, with the filters the calendar had. */
+function openDay(date: string) {
+  router.push({ path: localePath('/events'), query: { ...route.query, from: date, to: date } })
+}
+
 const { t } = useI18n()
 </script>
 
@@ -90,6 +95,7 @@ const { t } = useI18n()
       :initial-view="memory.restored?.view"
       @dates-set="loadRange"
       @event-click="openEvent"
+      @day-click="openDay"
     />
   </ListPage>
 </template>

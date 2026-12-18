@@ -44,6 +44,8 @@ const emit = defineEmits<{
   datesSet: [range: { from: string; to: string; view: string; date: string }]
   // Emitted when an event is clicked, carrying its slug for router navigation.
   eventClick: [slug: string]
+  // Emitted when a day's "+N more" is clicked, carrying the day as an ISO date.
+  dayClick: [date: string]
 }>()
 
 function toIsoDate(date: Date): string {
@@ -116,8 +118,22 @@ function appendSrOnly(el: HTMLElement, text: string) {
 const estimatedTimeClass = (info: EventTextInfo) =>
   info.event.extendedProps.estimated === true ? 'ej-estimated' : undefined
 
+/**
+ * "+184 more" opens the events list for that day, not a popover: a popover of 184 titles cannot be read, and the
+ * list has posters, filters and paging. FullCalendar opens its popover when this returns nothing, and zooms to the
+ * view it names otherwise, so it names the view already on screen, which changes nothing.
+ */
+function handleMoreLinkClick(arg: { date: Date; view: { type: string } }): string {
+  emit('dayClick', toIsoDate(arg.date))
+  return arg.view.type
+}
+
 /** Tab reaches "+48 more" without its cell, so the name carries the day too (#4746). */
 function handleMoreLinkDidMount(arg: MountInfo<MoreLinkInfo>) {
+  // It opens a page now, not the popover FullCalendar announces.
+  arg.el.removeAttribute('aria-haspopup')
+  arg.el.removeAttribute('aria-expanded')
+  arg.el.removeAttribute('aria-controls')
   const day = arg.el.closest<HTMLElement>('[data-date]')?.dataset.date
   if (!day) return
   arg.el.setAttribute(
@@ -223,11 +239,16 @@ const options = computed<CalendarOptions>(() => ({
   dayCellClass: (info) => (info.isToday ? 'ej-today' : info.isPast ? 'ej-past-day' : undefined),
   dayCellTopInnerClass: (info) => (info.isToday ? 'fc-today-number' : undefined),
   dayHeaderInnerClass: (info) => (info.isToday ? 'fc-today-number' : undefined),
-  // A full month cell folds into a "+N more" popover after six events. The week has the height to
-  // show every event, so a visitor sees the week without a click (#2693).
+  // A month cell shows four titles without a time or a dot, so each keeps about 18 characters of its cell; the
+  // tooltip spells it out. A week column shows fifteen: uncapped, a Saturday of 197 events made the page 5,000 px.
+  // The rest of a day is "+N more", which opens the events list for it.
   views: {
-    [GRID_MONTH]: { dayMaxEvents: 6 },
-    [GRID_WEEK]: { dayMaxEvents: false },
+    [GRID_MONTH]: {
+      dayMaxEvents: 4,
+      displayEventTime: false,
+      eventClass: 'ej-event ej-month-event',
+    },
+    [GRID_WEEK]: { dayMaxEvents: 15 },
     [LIST_WEEK]: LIST_ROW,
     // Seven days from today, not from Monday: a phone opened on Friday scrolled past four days that were over.
     [LIST_WEEK_NARROW]: { type: 'list', duration: { days: 7 }, ...LIST_ROW },
@@ -252,6 +273,7 @@ const options = computed<CalendarOptions>(() => ({
   eventClick: handleEventClick,
   eventDidMount: handleEventDidMount,
   moreLinkDidMount: handleMoreLinkDidMount,
+  moreLinkClick: handleMoreLinkClick,
 }))
 </script>
 
@@ -462,6 +484,11 @@ const options = computed<CalendarOptions>(() => ({
   font-size: var(--text-meta);
   line-height: var(--text-meta--line-height);
   white-space: normal;
+}
+
+/* A month cell's dot takes room its title needs; an event on now keeps it, as a compact row does. */
+.event-calendar :deep(.ej-month-event:not(.fc-event-live) > :first-child:empty) {
+  display: none;
 }
 
 /* A row has no dot unless it is on now, as a compact row has none. */

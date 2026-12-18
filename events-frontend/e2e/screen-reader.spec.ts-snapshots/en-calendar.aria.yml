@@ -24,14 +24,14 @@
         - columnheader "Sunday"
     - rowgroup:
       - row /Week \d+/:
-        - cell /\d+ July \d+ Second Show \d+:\d+ Tonight Show/:
+        - cell /\d+ July \d+ Second Show Tonight Show/:
           - text: ""
           - list:
             - listitem:
               - link "Second Show":
                 - /url: /en/events/second-show
             - listitem:
-              - link /\d+:\d+ Tonight Show/:
+              - link "Tonight Show":
                 - /url: /en/events/tonight-show
         - cell /\d+ July \d+/
         - cell /\d+ July \d+/
