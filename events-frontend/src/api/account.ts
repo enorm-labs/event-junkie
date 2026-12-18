@@ -8,6 +8,7 @@ import type {
   EventSummary,
   EventSummaryPage,
   Follow,
+  SeriesFollow,
 } from './types'
 import {
   creationOptions,
@@ -86,37 +87,76 @@ export const EXPORT_URL = '/api/me/export'
 /** What an account can follow (#3889). */
 export type FollowKind = 'artist' | 'venue' | 'promoter'
 
+/**
+ * What a follow button or bell can aim at: an entity by its slug, a recurring night (#6935) by the slug of one of its
+ * dates, or a followed night by the follow's id (`series-follow`), which reaches a night with no upcoming date.
+ */
+export type FollowTarget = FollowKind | 'series' | 'series-follow'
+
 /** Everything the account follows, by name. */
 export async function fetchFollows(): Promise<Follow[]> {
   return unwrap(api.GET('/api/me/follows'))
 }
 
 /** The bell of the follow (#4077), or null when the account does not follow it. */
-export async function fetchFollowNotify(kind: FollowKind, slug: string): Promise<Notify | null> {
+export async function fetchFollowNotify(kind: FollowTarget, slug: string): Promise<Notify | null> {
   const state = await unwrap(
-    api.GET('/api/me/follows/{kind}/{slug}', { params: { path: { kind, slug } } }),
+    kind === 'series'
+      ? api.GET('/api/me/series/{eventSlug}', { params: { path: { eventSlug: slug } } })
+      : api.GET('/api/me/follows/{kind}/{slug}', { params: { path: { kind, slug } } }),
   )
   if (state.following !== true) return null
   return state.notify === 'instant' ? 'instant' : 'off'
 }
 
-export async function follow(kind: FollowKind, slug: string): Promise<void> {
-  await unwrap(api.PUT('/api/me/follows/{kind}/{slug}', { params: { path: { kind, slug } } }))
+export async function follow(kind: FollowTarget, slug: string): Promise<void> {
+  await unwrap(
+    kind === 'series'
+      ? api.PUT('/api/me/series/{eventSlug}', { params: { path: { eventSlug: slug } } })
+      : api.PUT('/api/me/follows/{kind}/{slug}', { params: { path: { kind, slug } } }),
+  )
 }
 
-export async function unfollow(kind: FollowKind, slug: string): Promise<void> {
-  await unwrap(api.DELETE('/api/me/follows/{kind}/{slug}', { params: { path: { kind, slug } } }))
+export async function unfollow(kind: FollowTarget, slug: string): Promise<void> {
+  if (kind === 'series-follow') {
+    await unwrap(api.DELETE('/api/me/series-follows/{id}', { params: { path: { id: slug } } }))
+    return
+  }
+  await unwrap(
+    kind === 'series'
+      ? api.DELETE('/api/me/series/{eventSlug}', { params: { path: { eventSlug: slug } } })
+      : api.DELETE('/api/me/follows/{kind}/{slug}', { params: { path: { kind, slug } } }),
+  )
+}
+
+/** The recurring nights the account follows (#6935), by name, each with its next date. */
+export async function fetchSeriesFollows(): Promise<SeriesFollow[]> {
+  return unwrap(api.GET('/api/me/series'))
 }
 
 /** The bell of one follow (#3894): `instant` pushes its new dates to every browser with notifications on. */
 export type Notify = 'off' | 'instant'
 
-export async function setNotify(kind: FollowKind, slug: string, notify: Notify): Promise<void> {
+export async function setNotify(kind: FollowTarget, slug: string, notify: Notify): Promise<void> {
+  if (kind === 'series-follow') {
+    await unwrap(
+      api.PUT('/api/me/series-follows/{id}/notify', {
+        params: { path: { id: slug } },
+        body: { notify },
+      }),
+    )
+    return
+  }
   await unwrap(
-    api.PUT('/api/me/follows/{kind}/{slug}/notify', {
-      params: { path: { kind, slug } },
-      body: { notify },
-    }),
+    kind === 'series'
+      ? api.PUT('/api/me/series/{eventSlug}/notify', {
+          params: { path: { eventSlug: slug } },
+          body: { notify },
+        })
+      : api.PUT('/api/me/follows/{kind}/{slug}/notify', {
+          params: { path: { kind, slug } },
+          body: { notify },
+        }),
   )
 }
 

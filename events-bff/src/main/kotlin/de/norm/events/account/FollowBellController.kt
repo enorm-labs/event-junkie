@@ -56,17 +56,12 @@ class FollowBellController(
         logger.info { "Push ${action.tag}: ${followKind.tag}" }
         return ResponseEntity.noContent().build()
     }
-
-    /** `digest` waits for the digest (#3891), so it is refused rather than stored with nothing to read it. */
-    private fun bellAction(notify: String): PushAction =
-        when (notify) {
-            NOTIFY_INSTANT -> PushAction.BELL_ON
-            NOTIFY_OFF -> PushAction.BELL_OFF
-            else -> throw ResponseStatusException(HttpStatus.BAD_REQUEST, "notify is `instant` or `off`")
-        }
-
-    private companion object {
-        const val NOTIFY_INSTANT = "instant"
-        const val NOTIFY_OFF = "off"
-    }
 }
+
+/** `digest` waits for the digest (#3891), so it is refused rather than stored with nothing to read it. */
+internal fun bellAction(notify: String): PushAction =
+    when (notify) {
+        "instant" -> PushAction.BELL_ON
+        "off" -> PushAction.BELL_OFF
+        else -> throw ResponseStatusException(HttpStatus.BAD_REQUEST, "notify is `instant` or `off`")
+    }

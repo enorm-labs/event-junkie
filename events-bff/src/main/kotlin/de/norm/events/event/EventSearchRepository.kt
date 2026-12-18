@@ -113,7 +113,9 @@ data class FollowedIds(
     val venueIds: List<Long>,
     val promoterIds: List<Long>,
     /** Events the account said it is interested in or going to (#3892), each in whatever else it follows. */
-    val eventIds: List<Long> = emptyList()
+    val eventIds: List<Long> = emptyList(),
+    /** Recurring nights the account follows (#6935): each one's dates at its venue. */
+    val series: List<SeriesKey> = emptyList()
 )
 
 data class EventIdPage(
@@ -464,6 +466,11 @@ class EventSearchRepository(
         if (followed.eventIds.isNotEmpty()) {
             any += "e.id IN (:followedEvents)"
             params["followedEvents"] = followed.eventIds
+        }
+        followed.series.forEachIndexed { index, night ->
+            any += "(e.venue_id = :followedSeriesVenue$index AND ${seriesKey("e.title")} = :followedSeriesKey$index)"
+            params["followedSeriesVenue$index"] = night.venueId
+            params["followedSeriesKey$index"] = night.key
         }
         conditions += if (any.isEmpty()) "FALSE" else any.joinToString(" OR ", "(", ")")
     }

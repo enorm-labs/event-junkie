@@ -15,7 +15,7 @@ import FollowBell from '@/components/FollowBell.vue'
 import {
   fetchFollowNotify,
   follow,
-  type FollowKind,
+  type FollowTarget,
   type Notify,
   prepareCsrf,
   unfollow,
@@ -31,7 +31,7 @@ import { UNDERLINED_LINK_CLASS } from '@/lib/utils'
 // `initiallyFollowing` defaults to undefined, not to Vue's false for an absent boolean: undefined means "ask".
 const props = withDefaults(
   defineProps<{
-    kind: FollowKind
+    kind: FollowTarget
     slug: string
     /** Known already, as on the Following page's list: the button then asks nothing. */
     initiallyFollowing?: boolean
@@ -39,6 +39,8 @@ const props = withDefaults(
     noHint?: boolean
     /** What is followed, for the bell's label. Without it, no bell: the Following page draws its own. */
     name?: string
+    /** The label while not following, where "Follow" alone would not say what: "Follow this night" on an event (#6935). */
+    label?: string
   }>(),
   { initiallyFollowing: undefined },
 )
@@ -145,7 +147,7 @@ async function toggle() {
         rel="nofollow"
       >
         <Plus data-icon="inline-start" />
-        {{ t('account.follow.follow') }}
+        {{ label ?? t('account.follow.follow') }}
       </RouterLink>
     </Button>
     <!-- The label says the state, "Follow" or "Following", as on most sites. Screen readers also hear
@@ -158,7 +160,7 @@ async function toggle() {
     >
       <Check v-if="following" data-icon="inline-start" />
       <Plus v-else data-icon="inline-start" />
-      {{ following ? t('account.follow.following') : t('account.follow.follow') }}
+      {{ following ? t('account.follow.following') : (label ?? t('account.follow.follow')) }}
       <span v-if="following" class="sr-only">{{ t('account.follow.unfollowHint') }}</span>
     </Button>
     <FollowBell

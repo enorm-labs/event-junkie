@@ -15,6 +15,11 @@ const SEARCHES = [
 // An act waited for before its first Berlin date (#5214), and what the MusicBrainz picker finds. Invented names, so a shot
 // shows no real act, and never asks MusicBrainz.
 const WATCHES = [{ mbid: '00000000-0000-4000-8000-000000000031', name: 'Kesselwerk Trio', notify: 'instant', watchedAt: '2026-10-05T10:00:00Z' }]
+// A followed night (#6935) with a date to link and one that pauses.
+const SERIES = [
+  { id: '00000000-0000-4000-8000-000000000051', name: 'THE ZIG ZAG JAZZED UP JAM SESSION', venueSlug: 'zig-zag-jazz-club', venueName: 'Zig Zag Jazz Club', nextSlug: '2026-12-22-zig-zag-jazz-club-the-zig-zag-jazzed-up-jam-session', notify: 'instant', followedAt: '2026-11-02T10:00:00Z' },
+  { id: '00000000-0000-4000-8000-000000000052', name: 'Jamsession im ORWOhaus', venueSlug: 'orwohaus', venueName: 'ORWOhaus', nextSlug: null, notify: 'off', followedAt: '2026-11-20T10:00:00Z' },
+]
 const CANDIDATES = [
   { mbid: '00000000-0000-4000-8000-000000000041', name: 'Nebelhorn', type: 'Group', country: 'DE', disambiguation: 'Leipzig synth duo' },
   { mbid: '00000000-0000-4000-8000-000000000042', name: 'Nebelhorn', type: 'Person', country: 'AT', disambiguation: 'Vienna folk singer' },
@@ -141,6 +146,9 @@ export async function signIn(context, origin) {
       }
       if (path === '/api/me/searches') return json(route, SEARCHES)
       if (path === '/api/me/watches') return json(route, WATCHES)
+      if (path === '/api/me/series') return json(route, SERIES)
+      // Not followed yet, so the event page shows the button.
+      if (path.startsWith('/api/me/series/')) return json(route, { following: false, notify: null })
       if (path === '/api/me/musicbrainz/artists') return json(route, CANDIDATES)
       if (path === '/api/me/rsvps') return json(route, account.rsvps)
       // Allowed to report (#4399), with two open reports (#5308).

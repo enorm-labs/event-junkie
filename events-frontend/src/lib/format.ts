@@ -115,6 +115,21 @@ export function formatShortDate(
   return dateFormatter(locale, SHORT_DATE_FORMAT_OPTIONS).format(new Date(year, month - 1, day))
 }
 
+/** Day and month without the weekday, as a dated list that shows the weekday in a column of its own; the year as in [formatShortDate]. */
+export function formatDayMonth(
+  isoDate: string,
+  locale: string = 'en',
+  currentYear: number = new Date().getFullYear(),
+): string {
+  const [year, month, day] = isoDate.split('-').map(Number)
+  if (!year || !month || !day) return isoDate
+  return new Intl.DateTimeFormat(locale, {
+    day: 'numeric',
+    month: 'short',
+    ...(year === currentYear ? {} : { year: 'numeric' }),
+  }).format(new Date(year, month - 1, day))
+}
+
 /** Trims an ISO time (`HH:mm[:ss]`) down to `HH:mm`. */
 export function formatTime(isoTime?: string | null): string {
   if (!isoTime) return ''

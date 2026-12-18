@@ -112,6 +112,13 @@
     "chips": "Deine gespeicherten Suchen",
     "all": "Alle {count} gespeicherten Suchen"
   },
+  "series": {
+    "list": "Reihen ({count})",
+    "kind": "Wiederkehrende Reihe",
+    "paused": "Kein Termin angekündigt",
+    "remove": "Entfolgen",
+    "removeLabel": "{name} entfolgen"
+  },
   "watch": {
     "offer": "Spielt noch nicht in Berlin?",
     "offerText": "Lass dich benachrichtigen, sobald „{q}“ einen Termin in Berlin hat.",
@@ -305,6 +312,7 @@
     "artist": "Neuer Termin: {name}",
     "venue": "Neuer Termin bei {name}",
     "promoter": "Neuer Termin von {name}",
+    "series": "Neuer Termin: {name}",
     "change": {
       "cancelled": "Abgesagt",
       "postponed": "Verschoben",

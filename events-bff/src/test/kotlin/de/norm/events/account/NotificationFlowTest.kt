@@ -152,6 +152,32 @@ class NotificationFlowTest : BaseControllerTest() {
         }
 
     @Test
+    fun `a new date of a followed night is a note named by the night, and another night at its venue is none (#6935)`() =
+        runBlocking<Unit> {
+            listOf(0L, 7L, 14L).forEach { insertEvent(club, "Jamsession mit Trio $it", "jam-$it", today.plusDays(it + 1)) }
+            webTestClient
+                .put()
+                .uri("/me/series/jam-0")
+                .signedIn(session)
+                .exchange()
+                .expectStatus()
+                .isNoContent
+            newEvent("JAMSESSION mit Gästen", "jam-new", today.plusDays(22))
+            newEvent("Techno Tuesday", "other-night")
+
+            job.run()
+
+            rows() shouldBe 1
+            list()
+                .jsonPath("$[0].event")
+                .isEqualTo("jam-new")
+                .jsonPath("$[0].aboutKind")
+                .isEqualTo("series")
+                .jsonPath("$[0].aboutName")
+                .isEqualTo("JAMSESSION mit Gästen")
+        }
+
+    @Test
     fun `two matching follows make one row, named by the artist`() =
         runBlocking<Unit> {
             insertArtist("Moderat", "moderat-artist")

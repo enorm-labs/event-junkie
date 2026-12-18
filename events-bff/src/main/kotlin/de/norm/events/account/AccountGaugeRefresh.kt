@@ -14,6 +14,7 @@ private val logger = KotlinLogging.logger {}
 class AccountGaugeRefresh(
     private val accounts: AccountStore,
     private val follows: FollowStore,
+    private val series: SeriesFollowStore,
     private val metrics: AccountMetrics,
     private val clock: Clock
 ) {
@@ -24,8 +25,9 @@ class AccountGaugeRefresh(
             val now = clock.instant()
             val counts = accounts.counts(now.minus(ACTIVE_WINDOW), now)
             val byKind = follows.countsByKind()
-            metrics.publish(counts, byKind)
-            logger.debug { "Account gauges: $counts, follows $byKind" }
+            val followedNights = series.count()
+            metrics.publish(counts, byKind, followedNights)
+            logger.debug { "Account gauges: $counts, follows $byKind, series $followedNights" }
         } catch (e: Exception) {
             rethrowIfCancelled()
             logger.warn(e) { "Account gauges: refresh failed, the gauges keep their last values" }

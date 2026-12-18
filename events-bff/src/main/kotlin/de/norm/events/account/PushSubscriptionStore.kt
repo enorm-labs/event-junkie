@@ -2,6 +2,7 @@ package de.norm.events.account
 
 import de.norm.events.EVENTS_SCHEMA
 import de.norm.events.common.required
+import de.norm.events.event.seriesKey
 import de.norm.events.push.PushTarget
 import kotlinx.coroutines.flow.toList
 import org.springframework.r2dbc.core.DatabaseClient
@@ -161,7 +162,8 @@ class PushSubscriptionStore(
                     "OR (f.kind = 'artist' AND EXISTS (SELECT 1 FROM $EVENTS_SCHEMA.event_artist ea " +
                     "WHERE ea.event_id = e.id AND ea.artist_id = f.entity_id)) " +
                     "OR (f.kind = 'promoter' AND EXISTS (SELECT 1 FROM $EVENTS_SCHEMA.event_promoter ep " +
-                    "WHERE ep.event_id = e.id AND ep.promoter_id = f.entity_id))) " +
+                    "WHERE ep.event_id = e.id AND ep.promoter_id = f.entity_id)) " +
+                    "OR (f.kind = 'series' AND f.venue_id = e.venue_id AND f.query = ${seriesKey("e.title")})) " +
                     "JOIN accounts.account a ON a.id = f.account_id " +
                     "WHERE e.created_at > :from AND e.created_at <= :to AND e.event_date >= :today AND e.status <> 'CANCELLED' " +
                     "AND EXISTS (SELECT 1 FROM accounts.push_subscription s WHERE s.account_id = f.account_id) " +

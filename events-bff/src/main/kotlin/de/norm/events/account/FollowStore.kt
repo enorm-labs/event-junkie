@@ -161,17 +161,26 @@ class FollowStore(
         return FollowKind.entries.associateWith { kind -> counted.filter { it.first == kind }.sumOf { it.second } }
     }
 
-    /** Follows whose artist, venue or promoter no longer exists: deleted, or merged into another. */
+    /**
+     * Follows whose artist, venue or promoter no longer exists: deleted, or merged into another. A followed night goes
+     * with its venue only, so a night that pauses keeps its follow (#6935).
+     */
     suspend fun deleteOrphans(): Long =
-        FollowKind.entries.sumOf { kind ->
-            db
-                .sql(
-                    "DELETE FROM accounts.follow f WHERE f.kind = :kind " +
-                        "AND NOT EXISTS (SELECT 1 FROM $EVENTS_SCHEMA.${kind.table} x WHERE x.id = f.entity_id)"
-                ).bind("kind", kind.tag)
-                .fetch()
-                .awaitRowsUpdated()
-        }
+        db
+            .sql(
+                "DELETE FROM accounts.follow f WHERE f.kind = 'series' " +
+                    "AND NOT EXISTS (SELECT 1 FROM $EVENTS_SCHEMA.venue v WHERE v.id = f.venue_id)"
+            ).fetch()
+            .awaitRowsUpdated() +
+            FollowKind.entries.sumOf { kind ->
+                db
+                    .sql(
+                        "DELETE FROM accounts.follow f WHERE f.kind = :kind " +
+                            "AND NOT EXISTS (SELECT 1 FROM $EVENTS_SCHEMA.${kind.table} x WHERE x.id = f.entity_id)"
+                    ).bind("kind", kind.tag)
+                    .fetch()
+                    .awaitRowsUpdated()
+            }
 }
 
 /** What a visitor can follow today. A festival and a saved search are kinds the table knows, and #3890 adds the search. */

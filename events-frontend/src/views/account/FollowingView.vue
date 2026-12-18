@@ -1,6 +1,6 @@
 <script lang="ts">
 import type { SavedSearch, Watch } from '@/api/account'
-import type { EventSummary } from '@/api/types'
+import type { EventSummary, SeriesFollow } from '@/api/types'
 import type { Followed } from '@/components/FollowedList.vue'
 
 /** What the page last showed. Back from an event repaints it, so the router's restored scroll has the height to land on (#1111). */
@@ -17,6 +17,7 @@ interface Snapshot {
   total: number | undefined
   follows: Followed[]
   watches: Watch[]
+  nights: SeriesFollow[]
   searches: SavedSearch[]
   counts: Record<string, number>
 }
@@ -54,6 +55,7 @@ import SavedSearchList from '@/components/SavedSearchList.vue'
 import SectionLabel from '@/components/SectionLabel.vue'
 import SortControl, { type SortOption } from '@/components/SortControl.vue'
 import TodayEvents from '@/components/TodayEvents.vue'
+import SeriesFollowList from '@/components/SeriesFollowList.vue'
 import WatchList from '@/components/WatchList.vue'
 import { Button } from '@/components/ui/button'
 import {
@@ -61,6 +63,7 @@ import {
   fetchFollowingToday,
   fetchFollowNotify,
   fetchFollows,
+  fetchSeriesFollows,
   fetchWatches,
   type FollowingQuery,
   type FollowKind,
@@ -163,6 +166,7 @@ const hasMore = ref(restored?.hasMore ?? false)
 const total = ref<number | undefined>(restored?.total)
 const follows = ref<Followed[] | null>(restored?.follows ?? null)
 const watches = ref<Watch[]>(restored?.watches ?? [])
+const nights = ref<SeriesFollow[]>(restored?.nights ?? [])
 const suggestions = ref<{ slug: string; name: string }[]>([])
 const loadingMore = ref(false)
 const problem = ref('')
@@ -178,12 +182,14 @@ const TABS: Tab[] = ['events', 'follows']
 // Events is the default, so its URL stays bare and its own query stays alone.
 const tab = computed<Tab>(() => (route.query.tab === 'follows' ? 'follows' : 'events'))
 const tabButtons = ref<HTMLButtonElement[]>([])
-// Saved searches (#3890) and watched acts (#5214) count as following something, and the tab lists them too.
+// Saved searches (#3890), watched acts (#5214) and followed nights (#6935) count as following something, and the tab
+// lists them too.
 const followedCount = computed(
   () =>
     (follows.value?.filter((item) => item.following).length ?? 0) +
     saved.searches.value.length +
-    watches.value.length,
+    watches.value.length +
+    nights.value.length,
 )
 
 function selectTab(next: Tab, focus = false) {
@@ -237,6 +243,16 @@ async function onWatchChange(followed?: { slug: string; name: string }) {
   }
 }
 
+/** A night was unfollowed: its list reloads now, and its dates leave the events tab on the next load. */
+async function onNightsChange() {
+  followsChanged = true
+  try {
+    nights.value = await fetchSeriesFollows()
+  } catch (e) {
+    problem.value = describeError(e, 'errors.subject.following')
+  }
+}
+
 function addFollowed(artist: { slug: string; name: string }, notify: Notify) {
   const list = follows.value!
   const row = list.find((item) => item.kind === 'artist' && item.slug === artist.slug)
@@ -252,7 +268,8 @@ const empty = computed(
     follows.value !== null &&
     follows.value.length === 0 &&
     saved.searches.value.length === 0 &&
-    watches.value.length === 0,
+    watches.value.length === 0 &&
+    nights.value.length === 0,
 )
 
 /** Counts the upcoming loads, so a slower answer to an older filter never replaces a newer one. */
@@ -263,14 +280,16 @@ async function load(pages = 1) {
   problem.value = ''
   try {
     const ticket = ++upcomingTicket
-    const [day, list, waiting, ...upcoming] = await Promise.all([
+    const [day, list, waiting, followedNights, ...upcoming] = await Promise.all([
       fetchFollowingToday(),
       fetchFollows(),
       fetchWatches(),
+      fetchSeriesFollows(),
       ...Array.from({ length: pages }, (_, n) => fetchFollowing(n, upcomingQuery())),
     ])
     today.value = day
     watches.value = waiting
+    nights.value = followedNights
     if (ticket === upcomingTicket) showPages(upcoming)
     follows.value = list.flatMap((item) =>
       item.kind && item.kind in ROUTE && item.slug && item.name
@@ -379,6 +398,7 @@ onBeforeUnmount(() => {
     total: total.value,
     follows: follows.value,
     watches: watches.value,
+    nights: nights.value,
     searches: saved.searches.value,
     counts: saved.counts.value,
   }
@@ -565,6 +585,7 @@ onBeforeUnmount(() => {
           </RouterLink>
         </p>
         <FollowedList :bells="bells" :follows="follows" @change="onFollowChange" />
+        <SeriesFollowList :bells="bells" :nights="nights" @change="onNightsChange" />
         <WatchList :watches="watches" @change="onWatchChange" />
         <SavedSearchList :saved="saved" />
       </div>

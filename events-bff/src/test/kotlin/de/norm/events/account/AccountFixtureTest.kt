@@ -6,6 +6,7 @@ import io.kotest.matchers.collections.shouldNotContain
 import io.kotest.matchers.ints.shouldBeGreaterThan
 import io.kotest.matchers.ints.shouldBeLessThan
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.string.shouldStartWith
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
@@ -70,7 +71,7 @@ class AccountFixtureTest : BaseControllerTest() {
     }
 
     @Test
-    fun `the seeded follows, saved searches and RSVPs come back through the API`() {
+    fun `the seeded follows, saved searches, followed nights and RSVPs come back through the API`() {
         get("/me/follows", ada)
             .jsonPath("$[*].slug")
             .value<List<String>> { it shouldContainExactlyInAnyOrder listOf("kesselhaus-nord", "mobius-trio", "nachtschicht-kollektiv") }
@@ -79,6 +80,8 @@ class AccountFixtureTest : BaseControllerTest() {
         get("/me/searches", bob).jsonPath("$[0].id").isEqualTo(bob.savedSearchId)
         get("/me/watches", bob).jsonPath("$[*].mbid").value<List<String>> { it shouldBe listOf(fixture[1].get("watchMbid").asString()) }
         get("/me/watches", ada).jsonPath("$").isEmpty
+        get("/me/series", bob).jsonPath("$[*].nextSlug").value<List<String>> { it.single() shouldStartWith "jazzkeller-kreuzberg-" }
+        get("/me/series", ada).jsonPath("$").isEmpty
 
         val statuses =
             webTestClient

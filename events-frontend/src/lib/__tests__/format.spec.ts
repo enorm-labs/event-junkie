@@ -5,6 +5,7 @@ import {
   formatDate,
   formatDayRange,
   formatDaysAgo,
+  formatDayMonth,
   formatShortDate,
   humaniseEventType,
   hasStarted,
@@ -31,6 +32,17 @@ describe('formatDate locale handling', () => {
 
   it('returns the input unchanged when it is not an ISO date', () => {
     expect(formatDate('not-a-date', 'en-GB')).toBe('not-a-date')
+  })
+})
+
+describe('formatDayMonth', () => {
+  it('leaves out the weekday, and the year in the current one', () => {
+    expect(formatDayMonth('2026-06-12', 'en', 2026)).toBe('Jun 12')
+    expect(formatDayMonth('2026-06-12', 'de', 2026)).toBe('12. Juni')
+  })
+
+  it('keeps the year of another one', () => {
+    expect(formatDayMonth('2027-01-05', 'en', 2026)).toBe('Jan 5, 2027')
   })
 })
 

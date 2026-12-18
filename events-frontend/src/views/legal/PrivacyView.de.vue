@@ -450,9 +450,12 @@ const { t } = useI18n()
       </p>
       <p>
         <strong>Wem du folgst:</strong> Folgst du einem Act, einer Location oder einem Veranstalter,
-        speichere ich das mit dem Zeitpunkt. Daraus entsteht deine Seite „Gefolgt“. Dort siehst du
-        die Liste und kannst jedem Eintrag wieder entfolgen. Nur du siehst sie. Verschwindet ein
-        Eintrag aus dem Kalender, lösche ich auch das Folgen.
+        speichere ich das mit dem Zeitpunkt. Folgst du einer wiederkehrenden Reihe, etwa einer
+        wöchentlichen Party in einer Location, speichere ich die Location, den Titel der Reihe und
+        den Zeitpunkt. Daraus entsteht deine Seite „Gefolgt“. Dort siehst du die Liste und kannst
+        jedem Eintrag wieder entfolgen. Nur du siehst sie. Verschwindet ein Eintrag aus dem
+        Kalender, lösche ich auch das Folgen. Einer Reihe, die pausiert, folgst du weiter, bis ihre
+        Location aus dem Kalender verschwindet.
       </p>
       <p>
         <strong>Acts, die hier noch nicht spielen:</strong> Du kannst einem Act folgen, der noch
@@ -492,13 +495,13 @@ const { t } = useI18n()
       <p>
         <strong>Was neu ist:</strong> Bekommt etwas, dem du folgst, einen neuen Termin, speichere
         ich dazu einen Hinweis zu deinem Konto: welche Veranstaltung, von welchem Act, welcher
-        Location oder welchem Veranstalter er stammt, wann ich ihn angelegt habe und wann du ihn
-        geöffnet hast. Sagt die Location ein Event ab, das du vorhast, verschiebt oder verlegt sie
-        es, oder ändert sie Datum, Beginn oder Ort, speichere ich ebenfalls einen Hinweis: welches
-        Event und was sich geändert hat. Die Glocke im Kopf der Seite zeigt die neuesten 20 und
-        zählt die, die du noch nicht geöffnet hast. Nur du siehst sie. Ich lösche jeden Hinweis nach
-        <strong>30 Tagen</strong>, gelesen oder nicht, und früher, wenn seine Veranstaltung aus dem
-        Kalender verschwindet.
+        Location, welchem Veranstalter oder welcher Reihe er stammt, wann ich ihn angelegt habe und
+        wann du ihn geöffnet hast. Sagt die Location ein Event ab, das du vorhast, verschiebt oder
+        verlegt sie es, oder ändert sie Datum, Beginn oder Ort, speichere ich ebenfalls einen
+        Hinweis: welches Event und was sich geändert hat. Die Glocke im Kopf der Seite zeigt die
+        neuesten 20 und zählt die, die du noch nicht geöffnet hast. Nur du siehst sie. Ich lösche
+        jeden Hinweis nach <strong>30 Tagen</strong>, gelesen oder nicht, und früher, wenn seine
+        Veranstaltung aus dem Kalender verschwindet.
       </p>
       <p>
         <strong>Probleme melden:</strong> Die Seite eines Events, eines Acts, eines Veranstalters
@@ -520,16 +523,16 @@ const { t } = useI18n()
         <strong>Benachrichtigungen:</strong> Schaltest du Benachrichtigungen in einem Browser ein,
         speichere ich dessen Abonnement: eine Adresse beim Push-Dienst des Browsers und zwei
         Schlüssel, dazu den Zeitpunkt des Einschaltens und der letzten Benachrichtigung. Die Glocke
-        an einem Act, einer Location oder einem Veranstalter, dem du folgst, legt fest, worum es
-        geht: einen neuen Termin. Deine Pläne fügen zwei hinzu: eine Änderung an einem Event, das du
-        markiert hast, wie unter „Was neu ist“, und eine Erinnerung um 10 Uhr am Tag eines solchen
-        Events. Beides ist an, bis du „Änderungen an meinen Plänen“ oder „Erinnerung am Tag“ auf
-        deiner Kontoseite ausschaltest; die Einstellungen speichere ich mit deinem Konto. Eine
-        Benachrichtigung enthält einen Titel, eine Zeile, einen Link und die Art der Nachricht (ein
-        neuer Termin, eine Änderung an deinen Plänen oder eine Erinnerung), sonst nichts, und sie
-        ist verschlüsselt, sodass nur dein Browser sie lesen kann. Das Abonnement wird gelöscht,
-        wenn du Benachrichtigungen ausschaltest, wenn der Push-Dienst es als erloschen meldet, und
-        mit deinem Konto.
+        an einem Act, einer Location, einem Veranstalter oder einer Reihe, denen du folgst, legt
+        fest, worum es geht: einen neuen Termin. Deine Pläne fügen zwei hinzu: eine Änderung an
+        einem Event, das du markiert hast, wie unter „Was neu ist“, und eine Erinnerung um 10 Uhr am
+        Tag eines solchen Events. Beides ist an, bis du „Änderungen an meinen Plänen“ oder
+        „Erinnerung am Tag“ auf deiner Kontoseite ausschaltest; die Einstellungen speichere ich mit
+        deinem Konto. Eine Benachrichtigung enthält einen Titel, eine Zeile, einen Link und die Art
+        der Nachricht (ein neuer Termin, eine Änderung an deinen Plänen oder eine Erinnerung), sonst
+        nichts, und sie ist verschlüsselt, sodass nur dein Browser sie lesen kann. Das Abonnement
+        wird gelöscht, wenn du Benachrichtigungen ausschaltest, wenn der Push-Dienst es als
+        erloschen meldet, und mit deinem Konto.
       </p>
       <p>
         <strong>Der Push-Dienst:</strong> Eine Benachrichtigung läuft über den Push-Dienst des

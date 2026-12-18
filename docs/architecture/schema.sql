@@ -332,11 +332,13 @@ CREATE TABLE accounts.follow (
     created_at timestamp with time zone DEFAULT now() NOT NULL,
     name text,
     mbid text,
-    CONSTRAINT follow_kind_check CHECK ((kind = ANY (ARRAY['artist'::text, 'venue'::text, 'promoter'::text, 'festival'::text, 'search'::text, 'watch'::text]))),
+    venue_id bigint,
+    CONSTRAINT follow_kind_check CHECK ((kind = ANY (ARRAY['artist'::text, 'venue'::text, 'promoter'::text, 'festival'::text, 'search'::text, 'watch'::text, 'series'::text]))),
     CONSTRAINT follow_mbid_shape CHECK ((mbid ~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'::text)),
     CONSTRAINT follow_notify_check CHECK ((notify = ANY (ARRAY['off'::text, 'digest'::text, 'instant'::text]))),
     CONSTRAINT follow_search_name CHECK (((kind <> 'search'::text) OR ((name IS NOT NULL) AND ((length(name) >= 1) AND (length(name) <= 80))))),
-    CONSTRAINT follow_target CHECK ((((kind = 'search'::text) AND (query IS NOT NULL) AND (entity_id IS NULL) AND (mbid IS NULL)) OR ((kind = 'watch'::text) AND (mbid IS NOT NULL) AND (entity_id IS NULL) AND (query IS NULL)) OR ((kind <> ALL (ARRAY['search'::text, 'watch'::text])) AND (entity_id IS NOT NULL) AND (query IS NULL) AND (mbid IS NULL)))),
+    CONSTRAINT follow_series_name CHECK (((kind <> 'series'::text) OR ((name IS NOT NULL) AND ((length(name) >= 1) AND (length(name) <= 200))))),
+    CONSTRAINT follow_target CHECK ((((kind = 'search'::text) AND (query IS NOT NULL) AND (entity_id IS NULL) AND (mbid IS NULL) AND (venue_id IS NULL)) OR ((kind = 'watch'::text) AND (mbid IS NOT NULL) AND (entity_id IS NULL) AND (query IS NULL) AND (venue_id IS NULL)) OR ((kind = 'series'::text) AND (venue_id IS NOT NULL) AND (query IS NOT NULL) AND (entity_id IS NULL) AND (mbid IS NULL)) OR ((kind <> ALL (ARRAY['search'::text, 'watch'::text, 'series'::text])) AND (entity_id IS NOT NULL) AND (query IS NULL) AND (mbid IS NULL) AND (venue_id IS NULL)))),
     CONSTRAINT follow_watch_name CHECK (((kind <> 'watch'::text) OR ((name IS NOT NULL) AND ((length(name) >= 1) AND (length(name) <= 200)))))
 );
 
@@ -358,7 +360,7 @@ CREATE TABLE accounts.notification (
     subject_title text,
     outcome text,
     reply text,
-    CONSTRAINT notification_about_kind_check CHECK ((about_kind = ANY (ARRAY['artist'::text, 'venue'::text, 'promoter'::text, 'rsvp'::text, 'report'::text]))),
+    CONSTRAINT notification_about_kind_check CHECK ((about_kind = ANY (ARRAY['artist'::text, 'venue'::text, 'promoter'::text, 'rsvp'::text, 'report'::text, 'series'::text]))),
     CONSTRAINT notification_change_check CHECK ((change = ANY (ARRAY['cancelled'::text, 'postponed'::text, 'relocated'::text, 'date'::text, 'time'::text, 'venue'::text]))),
     CONSTRAINT notification_change_kind_check CHECK (((kind = 'change'::text) = (change IS NOT NULL))),
     CONSTRAINT notification_kind_check CHECK ((kind = ANY (ARRAY['new_date'::text, 'change'::text, 'report'::text]))),
@@ -1753,6 +1755,18 @@ CREATE INDEX follow_kind_entity_idx ON accounts.follow USING btree (kind, entity
 --
 
 CREATE UNIQUE INDEX follow_search_key ON accounts.follow USING btree (account_id, query) WHERE (kind = 'search'::text);
+
+--
+-- Name: follow_series_key; Type: INDEX; Schema: accounts; Owner: -
+--
+
+CREATE UNIQUE INDEX follow_series_key ON accounts.follow USING btree (account_id, venue_id, query) WHERE (kind = 'series'::text);
+
+--
+-- Name: follow_series_venue_idx; Type: INDEX; Schema: accounts; Owner: -
+--
+
+CREATE INDEX follow_series_venue_idx ON accounts.follow USING btree (venue_id) WHERE (kind = 'series'::text);
 
 --
 -- Name: follow_watch_key; Type: INDEX; Schema: accounts; Owner: -

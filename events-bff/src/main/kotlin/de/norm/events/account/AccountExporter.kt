@@ -2,6 +2,7 @@ package de.norm.events.account
 
 import org.springframework.stereotype.Component
 import java.time.Clock
+import java.time.LocalDate
 
 /**
  * Everything stored about an account, for the export (GDPR Art. 15 and 20). A feature that stores something per account
@@ -14,6 +15,7 @@ class AccountExporter(
     private val follows: FollowStore,
     private val searches: SavedSearchStore,
     private val watches: WatchStore,
+    private val series: SeriesFollowStore,
     private val rsvps: RsvpStore,
     private val notifications: NotificationStore,
     private val pushes: PushSubscriptionStore,
@@ -35,6 +37,7 @@ class AccountExporter(
             follows = follows.list(account.id).map(FollowResponse::of),
             searches = searches.list(account.id).map(SavedSearchResponse::of),
             watches = watches.list(account.id).map(WatchResponse::of),
+            series = series.list(account.id, LocalDate.now(clock)).map(SeriesFollowResponse::of),
             rsvps = rsvps.list(account.id).map(RsvpResponse::of),
             notifications = notifications.list(account.id, Int.MAX_VALUE).map(NotificationResponse::of),
             pushSubscriptions = pushes.list(account.id),

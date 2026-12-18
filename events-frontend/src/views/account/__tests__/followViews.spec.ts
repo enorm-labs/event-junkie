@@ -16,6 +16,7 @@ const account = vi.hoisted(() => ({
   fetchFollowingToday: vi.fn<() => Promise<unknown[]>>(),
   fetchSearches: vi.fn<() => Promise<unknown[]>>(),
   fetchWatches: vi.fn<() => Promise<unknown[]>>(),
+  fetchSeriesFollows: vi.fn<() => Promise<unknown[]>>(),
 }))
 const getMock = vi.hoisted(() => vi.fn<(path: string, options?: unknown) => Promise<unknown>>())
 
@@ -64,6 +65,7 @@ beforeEach(() => {
   account.fetchFollowingToday.mockResolvedValue([])
   account.fetchSearches.mockResolvedValue([])
   account.fetchWatches.mockResolvedValue([])
+  account.fetchSeriesFollows.mockResolvedValue([])
 })
 
 afterEach(() => {

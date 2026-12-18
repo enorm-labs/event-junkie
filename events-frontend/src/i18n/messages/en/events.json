@@ -175,6 +175,8 @@
     "browseUpcoming": "See what is on now.",
     "setTimesAsk": "Know the set times? Send them by email, as text or a screenshot:",
     "moreDates": "More dates",
+    "followNight": "Follow this night",
+    "allDates": "All {count} dates",
     "related": "More like this",
     "relatedAtVenue": "Also at {venue}",
     "genreFromArtist": "Genre from the acts' other events",

@@ -9,11 +9,11 @@ import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Bell, BellOff } from '@lucide/vue'
 import { Button } from '@/components/ui/button'
-import { type FollowKind, type Notify, prepareCsrf, setNotify } from '@/api/account'
+import { type FollowTarget, type Notify, prepareCsrf, setNotify } from '@/api/account'
 import { usePush } from '@/composables/usePush'
 
 const props = defineProps<{
-  kind: FollowKind
+  kind: FollowTarget
   slug: string
   name: string
   initially: Notify
