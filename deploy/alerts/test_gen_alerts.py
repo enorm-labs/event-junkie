@@ -1,0 +1,58 @@
+#!/usr/bin/env python3
+"""`gen_alerts.py --env` changes only the rules that set a `staging_threshold` (#6951).
+
+Production is the default, so the committed `alerts.json` must equal a run without
+`--env`. Staging differs from production only in those thresholds.
+
+    python3 deploy/alerts/test_gen_alerts.py        # exits non-zero on failure
+
+`validate-python.yml` runs this beside `test_apply_alerts.py`.
+"""
+
+import json
+import pathlib
+import subprocess
+import sys
+
+HERE = pathlib.Path(__file__).resolve().parent
+failures = []
+
+
+def check(label, ok):
+    print("%s  %s" % ("ok  " if ok else "FAIL", label))
+    if not ok:
+        failures.append(label)
+
+
+def generate(*args):
+    run = subprocess.run([sys.executable, "gen_alerts.py", *args], cwd=HERE, capture_output=True, text=True)
+    return run.returncode, run.stdout, run.stderr
+
+
+def threshold(rules, name):
+    return next(r for r in rules if r["name"] == name)["query_condition"]["promql_condition"]["value"]
+
+
+_, default_out, _ = generate()
+_, production_out, _ = generate("--env", "production")
+_, staging_out, _ = generate("--env", "staging")
+default, production, staging = (json.loads(o) for o in (default_out, production_out, staging_out))
+
+check("the default is production", default == production)
+check("the committed alerts.json is production's", json.loads((HERE / "alerts.json").read_text()) == production)
+check("production's ej-musicbrainz-failing fires above 0.5", threshold(production, "ej-musicbrainz-failing") == 0.5)
+check("staging's ej-musicbrainz-failing fires above 0.65", threshold(staging, "ej-musicbrainz-failing") == 0.65)
+check("both environments hold the same rules", [r["name"] for r in staging] == [r["name"] for r in production])
+others = [n for n in (r["name"] for r in production) if n != "ej-musicbrainz-failing"]
+check(
+    "every other rule is identical in both",
+    all(next(r for r in staging if r["name"] == n) == next(r for r in production if r["name"] == n) for n in others),
+)
+
+code, _, err = generate("--env", "prod")
+check("an unknown --env is refused", code != 0 and "--env takes staging or production" in err)
+code, _, err = generate("--env")
+check("--env without a value is refused", code != 0 and "--env takes staging or production" in err)
+
+if failures:
+    sys.exit("\n%d check(s) failed" % len(failures))

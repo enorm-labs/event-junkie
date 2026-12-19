@@ -23,6 +23,8 @@ on:
       - 'events-frontend/Dockerfile'
       # test_festival_match.py reads the saved programme page.
       - 'scripts/festival-match-fixture.html'
+      # test_gen_alerts.py compares the committed rules with the generator's.
+      - 'deploy/alerts/alerts.json'
       # Each test_apply_*.py runs its apply.sh, which sources o2-forward.sh.
       - 'deploy/alerts/apply.sh'
       - 'deploy/dashboards/apply.sh'
@@ -47,6 +49,8 @@ on:
       - 'events-frontend/Dockerfile'
       # test_festival_match.py reads the saved programme page.
       - 'scripts/festival-match-fixture.html'
+      # test_gen_alerts.py compares the committed rules with the generator's.
+      - 'deploy/alerts/alerts.json'
       # Each test_apply_*.py runs its apply.sh, which sources o2-forward.sh.
       - 'deploy/alerts/apply.sh'
       - 'deploy/dashboards/apply.sh'
@@ -93,6 +97,9 @@ jobs:
 
       - name: An alert apply sends only the rules that changed
         run: python3 deploy/alerts/test_apply_alerts.py
+
+      - name: Staging's alert rules differ from production's only where a rule says so
+        run: python3 deploy/alerts/test_gen_alerts.py
 
       - name: The dashboard linter rejects what it claims to
         run: python3 deploy/dashboards/test_lint_dashboard.py
