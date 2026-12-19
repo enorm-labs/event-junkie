@@ -79,7 +79,10 @@ A worktree checks out tracked files only, so each one needs its own environment:
 ```bash
 sdk env                                  # .sdkmanrc is tracked — this just works; an agent uses eval "$(scripts/jdk-env.sh)"
 cd events-frontend && npm ci             # for the frontend only; scripts/format-markdown.sh can use the main checkout's oxfmt
+scripts/map-assets.sh dev                # for the maps only: tiles, fonts and icons into events-frontend/public/map/ (needs Docker)
 ```
+
+- `events-frontend/public/map/` is gitignored, so a new worktree has no map assets. Without them, the dev server shows the pins on an empty map.
 
 - `scripts/format-markdown.sh` and the Markdown commit hook use the main checkout's oxfmt when the worktree has no `node_modules`. They do this only when
   that oxfmt has the version that the worktree's `package-lock.json` pins. If the versions differ, the script stops and names the `npm ci` to run.
