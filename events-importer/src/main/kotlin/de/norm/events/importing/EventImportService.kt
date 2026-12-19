@@ -384,8 +384,6 @@ class EventImportService(
             ImporterMetrics.RunOutcome.FAILED
     }
 
-    // -- Event source status management --
-
     /**
      * Claims [source] for this run by moving it to RUNNING, or returns `null` when another run holds
      * the claim. A conditional UPDATE decided by the database ([EventSourceRepository.claimForImport]):
@@ -556,10 +554,8 @@ class EventImportService(
         }
 
     companion object {
-        /** Maximum length for error messages stored in the database. */
         private const val MAX_ERROR_LENGTH = 1000
 
-        /** Default concurrency limit for parallel source imports. */
         internal const val DEFAULT_MAX_CONCURRENCY = 4
     }
 }

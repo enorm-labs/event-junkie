@@ -171,7 +171,6 @@ fun isNonPromoterName(raw: String): Boolean {
 /** One or two letters and nothing else: a fragment, not a name ("Ar", "Qu"). */
 private fun String.isTinyToken(): Boolean = length <= 2 && all(Char::isLetter)
 
-/** Lowercased, punctuation-free lookup key for a name or a token. */
 private fun String.normalizedKey(): String = lowercase().replace(NON_WORD_REGEX, "")
 
 /** A token is strippable if, stripped of punctuation, it is empty (a connector like "&") or a known word. */
