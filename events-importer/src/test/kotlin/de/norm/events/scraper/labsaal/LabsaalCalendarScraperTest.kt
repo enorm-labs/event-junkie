@@ -207,6 +207,13 @@ class LabsaalCalendarScraperTest {
     }
 
     @Test
+    fun `bills the part before a dash when the description calls it an ensemble (event 20053)`() {
+        val title = "Pippo Miller – Jazz, Brasilianische Musik, Kunstlied – eine Veranstaltung im LabSaal LAB"
+        night(title, "Das Berliner Duo Pippo Miller verbindet Elemente des Jazz.").artists.map { it.name } shouldBe listOf("Pippo Miller")
+        night(title, "Elemente des Jazz und der brasilianischen Musik.").artists.shouldBeEmpty()
+    }
+
+    @Test
     fun `types an opera as a show and bills nobody, and leaves a Kooperation a concert (events 17141 to 17143)`() {
         val opera =
             night(

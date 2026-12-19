@@ -78,7 +78,7 @@ class LabsaalCalendarScraper {
             typeIsFallback = eventType == EventType.OTHER.name && MARKET.containsMatchIn(title).not(),
             artists =
                 when (eventType) {
-                    EventType.CONCERT.name -> concertActs(title)
+                    EventType.CONCERT.name -> concertActs(title, description)
 
                     // A reading titled with its Lesebühne's name, when the description repeats it: `BRAUSEBOYS: AUF NIMMERWIEDERSEHEN 2026` (#5722).
                     EventType.READING.name -> buildArtistsForEventType(title, null, eventType, description)
@@ -100,13 +100,26 @@ class LabsaalCalendarScraper {
 
     /**
      * The act of `Tanz in den Mai mit BLACKMAIL Berlin`, `Bigband Kameleon erstmals im LabSaal` or `Von Kishinev nach New York – Wedding
-     * Klezmer`; a `Kooperation mit` names a partner.
+     * Klezmer`; a `Kooperation mit` names a partner. The part before a dash is the act when the [description] calls it an
+     * ensemble: `Pippo Miller – Jazz, Brasilianische Musik, Kunstlied – …` over `Das Berliner Duo Pippo Miller` (event 20053).
      */
-    private fun concertActs(title: String): List<ScrapedArtist> {
+    private fun concertActs(
+        title: String,
+        description: String?
+    ): List<ScrapedArtist> {
         val act =
             FIRST_TIME.find(title)?.groupValues?.get(1) ?: BILLED_WITH.find(title)?.groupValues?.get(1)
-                ?: DASHED_ACT.find(title)?.groupValues?.get(1)
+                ?: DASHED_ACT.find(title)?.groupValues?.get(1) ?: ensembleBeforeDash(title, description)
         return listOfNotNull(act?.takeUnless(::isNonArtistName)?.let { ScrapedArtist(name = it) })
+    }
+
+    private fun ensembleBeforeDash(
+        title: String,
+        description: String?
+    ): String? {
+        val head = HEAD_BEFORE_DASH.find(title)?.groupValues?.get(1) ?: return null
+        val named = Regex("""\b$ENSEMBLE_NOUN\s+${Regex.escape(head)}(?![\p{L}\d])""").containsMatchIn(description.orEmpty())
+        return head.takeIf { named }
     }
 
     private fun eventType(
@@ -147,6 +160,12 @@ class LabsaalCalendarScraper {
 
         /** A run of up to four capitalised words after a spaced dash is the band (event 15710); a lowercase word is prose. */
         private val DASHED_ACT = Regex("""^.+?\s[–-]\s+(\p{Lu}[\p{L}\p{N}'’.&-]*(?:\s+\p{Lu}[\p{L}\p{N}'’.&-]*){0,3})$""")
+
+        /** Up to four capitalised words before the title's first spaced dash. */
+        private val HEAD_BEFORE_DASH = Regex("""^(\p{Lu}[\p{L}\p{N}'’.&-]*(?:\s+\p{Lu}[\p{L}\p{N}'’.&-]*){0,3})\s[–-]\s""")
+
+        /** What the description calls a band before its name: `Das Berliner Duo Pippo Miller`. */
+        private const val ENSEMBLE_NOUN = """(?:Duo|Trio|Quartett|Quintett|Sextett|Band|Bigband|Ensemble|Orchester|Chor)"""
 
         private val FIRST_TIME = Regex("""^(.+?)\s+erstmals\s+im\s+LabSaal$""", RegexOption.IGNORE_CASE)
 
