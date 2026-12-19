@@ -80,7 +80,13 @@ function downloadIcs(): void {
   <section class="space-y-2">
     <div class="flex flex-wrap gap-3">
       <slot />
-      <ShareMenu ref="shareMenu" v-model:status="status" :title="event.title" :url="pageUrl">
+      <ShareMenu
+        ref="shareMenu"
+        v-model:status="status"
+        compact
+        :title="event.title"
+        :url="pageUrl"
+      >
         <template v-if="calendarEntry">
           <DropdownMenuItem @select="downloadIcs">
             <CalendarPlus aria-hidden="true" />
