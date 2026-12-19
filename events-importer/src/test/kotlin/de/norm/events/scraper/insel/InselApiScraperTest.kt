@@ -97,6 +97,36 @@ class InselApiScraperTest {
     }
 
     @Test
+    fun `drops a misspelled act line and a closing list of tour dates with its heading (events 20028 and 20030)`() {
+        fun description(
+            name: String,
+            html: String
+        ) = scraper
+            .scrape(
+                """{"data":{"allDatoCmsEvent":{"edges":[{"node":{"slug":"x","name":"$name","time":"2027-04-07T19:00:00+02:00","description":"$html"}}]}}}""",
+                sourceUrl
+            ).shouldNotBeNull()
+            .single()
+            .description
+            .shouldNotBeNull()
+
+        description("Dubinski", "<p>Dubinksi (UK)<br>Fierce, melodic, and unflinchingly honest.</p>") shouldBe "Fierce, melodic, and unflinchingly honest."
+        // Event 16272: another act's line stays.
+        description("Von Grammbusch", "<p>Please Madame (AT)<br>Die Band kommt.</p>") shouldBe "Please Madame (AT)\nDie Band kommt."
+        description(
+            "Rob Lynch",
+            "<p>Im April 2027 geht Rob Lynch erneut solo auf Tour.</p><p>ROB LYNCH – Live 2027<br>05.04. Langenberg, KGB<br>" +
+                "06.04. Hamburg, Betty<br>07.04. Berlin, Kulturhaus Insel</p>"
+        ) shouldBe "Im April 2027 geht Rob Lynch erneut solo auf Tour."
+        // Event 11157: a credit above the dates is no heading.
+        description(
+            "Siiga",
+            "<p>Die Band kommt.</p><p>Präsentiert von Homebound Music &amp; BANDUP<br>19.05.2027 DE-Berlin, Kulturhaus Insel<br>" +
+                "20.05.2027 DE-Frankfurt, Ponyhof<br>21.05.2027 NL-Venlo, Grens werk</p>"
+        ) shouldBe "Die Band kommt.\nPräsentiert von Homebound Music & BANDUP"
+    }
+
+    @Test
     fun `drops a line that is a bare date and keeps a tour-date line that names a place`() {
         // Event 17403's first paragraph; the tour dates are events 11157 and 14884.
         val json =
