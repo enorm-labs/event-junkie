@@ -125,11 +125,15 @@ A borderline case is a question for the operator, not a call to make.
 9. **Open the pull request** by [`.agents/skills/open-pr/SKILL.md`](../open-pr/SKILL.md), read and followed. `Part of #2766` until the last batch, then `Closes #2766`. Its `## After deploy` carries:
 
     ```markdown
-    - [ ] both: run `scripts/seed-sources.py --env <env> --apply --yes` and check the new venues answer `"imported": false`
+    - [ ] staging: run scripts/seed-sources.py --env staging --apply --yes
+    - [ ] production: run scripts/seed-sources.py --env production --apply --yes
+    - [ ] both: check the new venues answer `"imported": false` on `GET /api/venues/<slug>`
     ```
 
-    And one line per confirmed photo: `- [ ] both: run scripts/venue-images.py --venue "<Name>" --apply`. When a row in
-    `docs/venue-character-tags/PROPOSED.tsv` is verified: `- [ ] both: run scripts/venue-character-tags.py --env <env> --apply --yes`.
+    `/post-release` runs a `run` line exactly as written, so each one names its environment: never `--env <env>` under `both:`. One pair per
+    confirmed photo: `- [ ] staging: run scripts/venue-images.py --env staging --venue "<Name>" --apply`, and the same with `production`. The name
+    keeps its quotes. When a row in `docs/venue-character-tags/PROPOSED.tsv` is verified, one pair of
+    `- [ ] <env>: run scripts/venue-character-tags.py --env <env> --apply --yes` lines, with `<env>` written out as `staging` and `production`.
 
 ## Notes
 
