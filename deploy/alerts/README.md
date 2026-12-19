@@ -10,7 +10,8 @@ The rules [#271](https://github.com/enorm-labs/event-junkie/issues/271) requires
 ```
 
 **`--env` selects the cluster and defaults to staging.** Both environments run an OpenObserve since
-[#880](https://github.com/enorm-labs/event-junkie/issues/880), and this is one file applied to each — nothing reconciles them, so the two can differ.
+[#880](https://github.com/enorm-labs/event-junkie/issues/880), and one generator writes the rules for each — nothing reconciles them, so the two can differ.
+A rule's `staging_threshold` is the only difference `gen_alerts.py --env staging` makes. The committed `alerts.json` holds production's rules.
 Forget `--env production` on a production run and the command succeeds, reports what it pushed, and writes to staging again. Each run prints the cluster
 it resolved, `cluster: event-junkie-<env> (http://127.0.0.1:<port>)`, before it reads the credential.
 
@@ -169,7 +170,7 @@ next evaluation if its condition is true when the apply runs (#3445). `test_appl
 | `ej-image-store-unreachable`   | the BFF failed to read Object Storage twice in 15 minutes ([#6090](https://github.com/enorm-labs/event-junkie/issues/6090))                                                                                                                                                               | —                  |
 | `ej-dns-fanout`                | three or more sources are FAILED on a name lookup at once ([#708](https://github.com/enorm-labs/event-junkie/issues/708))                                                                                                                                                                 | importer failing   |
 | `ej-robots-disallowed`         | a venue's robots.txt now forbids a path the importer reads ([#796](https://github.com/enorm-labs/event-junkie/issues/796))                                                                                                                                                                | —                  |
-| `ej-musicbrainz-failing`       | more than half of 24 hours' MusicBrainz lookups failed ([#1900](https://github.com/enorm-labs/event-junkie/issues/1900), [#5224](https://github.com/enorm-labs/event-junkie/issues/5224))                                                                                                 | —                  |
+| `ej-musicbrainz-failing`       | more than half of 24 hours' MusicBrainz lookups failed, more than 65 % on staging ([#1900](https://github.com/enorm-labs/event-junkie/issues/1900), [#5224](https://github.com/enorm-labs/event-junkie/issues/5224), [#6951](https://github.com/enorm-labs/event-junkie/issues/6951))     | —                  |
 | `ej-musicbrainz-backlog-stuck` | the lookup or entity-read backlog has not reached zero in two days ([#1900](https://github.com/enorm-labs/event-junkie/issues/1900))                                                                                                                                                      | —                  |
 | `ej-discogs-failing`           | more than a quarter of 24 hours' Discogs lookups failed ([#2043](https://github.com/enorm-labs/event-junkie/issues/2043))                                                                                                                                                                 | —                  |
 | `ej-discogs-backlog-stuck`     | the Discogs lookup backlog has not reached zero in two days ([#2043](https://github.com/enorm-labs/event-junkie/issues/2043))                                                                                                                                                             | —                  |
