@@ -4,11 +4,11 @@ import {
   type EventSource,
   fetchAllSources,
   fetchSource,
-  PAGE_SIZE,
   retrySource,
   triggerImport,
   updateSource,
 } from '../eventSources'
+import { PAGE_SIZE } from '@/api/http'
 import { eventSource, json } from '@/test/fixtures'
 
 function source(n: number): EventSource {

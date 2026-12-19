@@ -2,7 +2,6 @@ import { failOnError, fetchAllPages, type Answer, type Schema } from '@/api/http
 
 export type EventSource = Answer<'EventSourceResponse'>
 
-export { PAGE_SIZE } from '@/api/http'
 const SOURCES = '/api/admin/event-sources'
 
 /** Every source, sorted by name. Refuses a partial listing (#2595). */
