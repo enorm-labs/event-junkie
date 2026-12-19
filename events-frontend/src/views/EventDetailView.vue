@@ -466,11 +466,14 @@ useStructuredData(() => (event.value ? eventPageJsonLd(event.value, locale.value
       <!--
         `lang` marks the text, not the page, so a screen reader pronounces a German description on
         /en/ and a browser offers to translate it. Absent when the importer could not tell (ADR-026).
+        Keyed by the slug, so the next event opens with its text folded again.
       -->
       <FormattedDescription
         v-if="description"
+        :key="event.slug"
         :lang="description.lang ?? undefined"
         :text="description.formatted"
+        foldable
       />
       <!-- Machine output is never presented as the venue's own words. -->
       <p v-if="description?.machine" class="text-body text-muted-foreground">
