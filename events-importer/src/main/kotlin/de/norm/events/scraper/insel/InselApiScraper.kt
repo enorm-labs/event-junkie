@@ -349,14 +349,16 @@ private val SPACED_SLASH = Regex("""\s+/\s+""")
 private val PLACE_PATTERN = Regex("(?:$COUNTRY_NAMES)", RegexOption.IGNORE_CASE)
 
 /** Lines longer than this are prose, not a one-line billing or metadata label. */
-private const val MAX_METADATA_LINE = 80
+internal const val MAX_METADATA_LINE = 80
 
 /** How far into the description a promoter credit is looked for; the venue puts it first or just after the date. */
 private const val PROMOTER_LINE_LIMIT = 3
 
 /**
  * The description's prose minus the lines stored in dedicated fields, including the bare act line
- * most announcements repeat from the title.
+ * most announcements repeat from the title, also when the venue misspells it by a letter or two: `Dubinksi (UK)` (event 20030).
+ * A closing list of the tour's dates goes with a heading that names the tour, `ROB LYNCH – Live 2027` over
+ * `05.04. Langenberg, KGB` and the rest (event 20028); one or two dated lines stay, as they may be the night's own.
  */
 private fun prose(
     lines: List<String>,
@@ -365,6 +367,8 @@ private fun prose(
     lines
         .filterNot { line -> line.length <= MAX_METADATA_LINE && METADATA_LINE_PATTERNS.any { it.containsMatchIn(line) } }
         .filterNot { line -> stripOriginTag(line).equals(stripOriginTag(title), ignoreCase = true) }
+        .let { kept -> if (kept.firstOrNull()?.let { misspelledActLine(it, title) } == true) kept.drop(1) else kept }
+        .let(::withoutTourDates)
         .joinToString("\n")
         .blankToNull()
 
