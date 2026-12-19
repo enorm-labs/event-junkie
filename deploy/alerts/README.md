@@ -5,7 +5,7 @@ The rules [#271](https://github.com/enorm-labs/event-junkie/issues/271) requires
 ```sh
 ./apply.sh                          # create or update every rule, on staging
 ./apply.sh --check                  # evaluate each rule's query against live data, change nothing
-./apply.sh --diff                   # compare the cluster's rules to alerts.json, change nothing
+./apply.sh --diff                   # compare the cluster's rules to the generated rules, change nothing
 ./apply.sh --env production         # any of the three, against production
 ```
 
@@ -80,7 +80,7 @@ until `apply.sh` was next run by hand — over a day later — and in between `a
 replaced**. Throughout, `--check` said `ej-site-down ok`, because the query in the file was fine. Nothing in here could see the gap, and the gap is the one that
 matters: an alert nobody trusts is an alert nobody reads.
 
-`--diff` fetches every rule from the API and compares it field by field against the generated `alerts.json`:
+`--diff` fetches every rule from the API and compares it field by field against the rules `gen_alerts.py --env <env>` generates:
 
 ```
 ej-site-down                   DIFFERS     1 field
