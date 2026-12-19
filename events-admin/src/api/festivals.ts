@@ -1,4 +1,4 @@
-import { failOnError, type Page, PAGE_SIZE, type Answer, type Schema } from '@/api/http'
+import { failOnError, fetchAllPages, type Answer, type Schema } from '@/api/http'
 
 /** The body of a create and of the PUT, which replaces the whole festival. */
 export type FestivalRequest = Schema<'FestivalRequest'>
@@ -9,21 +9,13 @@ export type Festival = Answer<'FestivalResponse'>
 const FESTIVALS = '/api/admin/festivals'
 const JSON_HEADERS = { Accept: 'application/json', 'Content-Type': 'application/json' }
 
-/**
- * Every festival, the latest first day first. One page holds a hundred, years of them, so a
- * listing past one page is refused rather than shown in part, as `fetchAllVenues` does.
- */
-export async function fetchFestivals(fetchFn: typeof fetch = fetch): Promise<Festival[]> {
-  const path = `${FESTIVALS}?page=0&size=${PAGE_SIZE}&sort=firstDay,desc`
-  const response = await fetchFn(path, { headers: { Accept: 'application/json' } })
-  await failOnError(response, `GET ${FESTIVALS}`)
-  const body = (await response.json()) as Page<Festival>
-  if (body.content.length !== body.totalElements) {
-    throw new Error(
-      `Read ${body.content.length} of ${body.totalElements} festivals. A partial listing is not shown.`,
-    )
-  }
-  return body.content
+/** Every festival, the latest first day first. Refuses a partial listing, as `fetchAllVenues` does. */
+export function fetchFestivals(fetchFn: typeof fetch = fetch): Promise<Festival[]> {
+  return fetchAllPages<Festival>(
+    FESTIVALS,
+    { sort: 'firstDay,desc', noun: 'festivals', key: (festival) => festival.id },
+    fetchFn,
+  )
 }
 
 /** The festivals whose days hold [eventDate] (`yyyy-MM-dd`), the ones an event of that date can belong to. */
