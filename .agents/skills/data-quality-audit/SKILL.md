@@ -192,7 +192,7 @@ useful — a problem concentrated at one venue usually points at that importer. 
 - `—` — Join rows pointing at non-existent parents (FKs should prevent this, but verify), duplicate
   `billing_order` within one event, or an event with multiple `HEADLINER` rows where that's unexpected.
 - `PAGINATION`, or `—` — `event_source` health: rows in `FAILED`/stuck `RUNNING` status, `last_error` populated,
-  `retry_count` at/over `max_retries`, `enabled = true` but never imported (`last_import_at IS NULL`), or `last_event_count = 0` on a source that should return
+  `retry_count` over `max_retries`, `enabled = true` but never imported (`last_import_at IS NULL`), or `last_event_count = 0` on a source that should return
   events.
 - `—` — Slug integrity: `slug` not matching a slugified form of `name`/`title`, or colliding-after-normalization slugs.
 - `—` — Orphan venues: run `python3 scripts/orphan-venues.py <env>` (#6754). It reads the admin API through the `scripts/ej.sh up <env>`

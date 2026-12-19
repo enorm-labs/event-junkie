@@ -60,7 +60,7 @@ The `event_source` table already tracks most job metadata (status, last run, err
 - **`import_interval_minutes`** — how often this source should be imported (e.g. `1440` = daily). Uses a simple integer interval rather than cron expressions
   for clarity and ease of querying.
 - **`retry_count`** — number of consecutive failures (reset to 0 on success).
-- **`max_retries`** — maximum retry attempts before giving up (defaults to 3).
+- **`max_retries`** — how many retries a failure gets on the shortened cadence before the source returns to its own interval (defaults to 3).
 
 A single `@Scheduled` method ("tick") runs every 60 seconds and:
 
@@ -69,7 +69,7 @@ A single `@Scheduled` method ("tick") runs every 60 seconds and:
 2. Skips sources with `status = RUNNING` to prevent overlapping imports.
 3. Skips sources with `status = MISCONFIGURED`. Their configuration errors are permanent — an unknown source type, no
    importer registered — and need a person.
-4. Includes **failed sources**. While `retry_count < max_retries` they use backoff — `interval × 2^retryCount`,
+4. Includes **failed sources**. While `retry_count <= max_retries` they use backoff — `interval × 2^retryCount`,
    **capped at six hours**. Once the budget is spent they return to their own `import_interval_minutes`. They are
    never dropped from the query.
 5. Resets stuck `RUNNING` sources to `FAILED` if they've been running for more than 30 minutes (staleness guard).
@@ -173,13 +173,13 @@ single-instance deployment, this is acceptable. For multi-instance deployments, 
 A formal circuit breaker (Resilience4J, for example) would handle an unavailable venue website. It is deferred,
 because the existing retry mechanism already gives equivalent protection at the scheduling layer:
 
-| Circuit breaker concept | Existing equivalent                                                                                  |
-| ----------------------- | ---------------------------------------------------------------------------------------------------- |
-| CLOSED (normal)         | `status = SUCCESS`, `retryCount = 0` — imports proceed normally                                      |
-| OPEN (blocked)          | `retryCount >= maxRetries` — the shortened retry cadence ends; the source drops back to its interval |
-| HALF-OPEN (probe)       | The next scheduled tick after that interval, or a manual `POST /event-sources/{slug}/retry`          |
-| Cool-down period        | Exponential backoff (`interval × 2^retryCount`), capped at six hours                                 |
-| Permanent fault         | `status = MISCONFIGURED` — config errors (unknown source type, no importer) skip retries             |
+| Circuit breaker concept | Existing equivalent                                                                                 |
+| ----------------------- | --------------------------------------------------------------------------------------------------- |
+| CLOSED (normal)         | `status = SUCCESS`, `retryCount = 0` — imports proceed normally                                     |
+| OPEN (blocked)          | `retryCount > maxRetries` — the shortened retry cadence ends; the source drops back to its interval |
+| HALF-OPEN (probe)       | The next scheduled tick after that interval, or a manual `POST /event-sources/{slug}/retry`         |
+| Cool-down period        | Exponential backoff (`interval × 2^retryCount`), capped at six hours                                |
+| Permanent fault         | `status = MISCONFIGURED` — config errors (unknown source type, no importer) skip retries            |
 
 The difference from a classic circuit breaker is what OPEN costs. A formal one auto-transitions OPEN → HALF-OPEN after
 a timeout. Here OPEN is not a separate state at all, only the end of the shortened cadence. The source keeps being

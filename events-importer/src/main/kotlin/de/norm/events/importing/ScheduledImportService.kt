@@ -67,7 +67,8 @@ class ScheduledImportService(
     /**
      * Whether a source is due: never imported, or the interval has passed since the last. A
      * retrying source uses [retryInterval]; one whose budget is spent falls back to its plain
-     * interval, which keeps it on the schedule (#659).
+     * interval, which keeps it on the schedule (#659). `maxRetries` counts retries, not attempts:
+     * the default 3 gives a daily source +6 h, +12 h and +18 h, and 0 gives none (#6952).
      */
     internal fun isDue(
         source: EventSourceEntity,
@@ -82,7 +83,7 @@ class ScheduledImportService(
         val isRetrying =
             source.status == ImportStatus.FAILED.name &&
                 source.retryCount > 0 &&
-                source.retryCount < source.maxRetries
+                source.retryCount <= source.maxRetries
         val effectiveInterval = if (isRetrying) retryInterval(baseInterval, source.retryCount) else baseInterval
 
         return now.isAfter(lastImport.plus(effectiveInterval))
