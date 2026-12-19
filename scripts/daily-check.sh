@@ -174,14 +174,16 @@ report() {
            unanswered: ($bot != null and ($person == null or $person.created_at < $bot.created_at) and ($filed | length) == 0)}' <<<"$comments"
 }
 
+# The answers reach jq on stdin: as arguments, 1,206 Code Quality findings passed ARG_MAX (#6949).
 security() {
-    local dependabot scanning quality
-    dependabot=$(api "repos/$REPO/dependabot/alerts?state=open&per_page=100" --paginate)
-    scanning=$(api "repos/$REPO/code-scanning/alerts?state=open&ref=refs/heads/main&per_page=100" --paginate)
-    # `state=open` is not optional: the bare call and `state=all` both answer [] whatever exists.
-    quality=$(api "repos/$REPO/code-quality/findings?state=open&per_page=100" --paginate)
-    jq -n --arg since "$SINCE" --argjson d "$dependabot" --argjson s "$scanning" --argjson q "$quality" '
-        def summary(sev; tool):
+    {
+        api "repos/$REPO/dependabot/alerts?state=open&per_page=100" --paginate
+        api "repos/$REPO/code-scanning/alerts?state=open&ref=refs/heads/main&per_page=100" --paginate
+        # `state=open` is not optional: the bare call and `state=all` both answer [] whatever exists.
+        api "repos/$REPO/code-quality/findings?state=open&per_page=100" --paginate
+    } | jq -s --arg since "$SINCE" '
+        .[0] as $d | .[1] as $s | .[2] as $q
+        | def summary(sev; tool):
             if type == "object" then . else
             {open: length, new: map(select(.created_at >= $since)) | length,
              by: (group_by(sev + " " + tool) | map({key: .[0] | (sev + " " + tool), value: length}) | from_entries),
@@ -266,24 +268,31 @@ after_deploy() {
     done | jq -s .
 }
 
-jq -n --arg repo "$REPO" --arg since "$SINCE" --argjson hours "$HOURS" \
-    --argjson failed_runs "$(failed_runs)" \
-    --argjson stuck_runs "$(stuck_runs)" \
-    --argjson disabled_workflows "$(disabled_workflows)" \
-    --argjson missed_schedules "$(missed_schedules)" \
-    --argjson release_main "$(release_main)" \
-    --argjson bot_issues "$(bot_issues)" \
-    --argjson plausibility "$(report 'Plausibility check — nightly reports')" \
-    --argjson owasp "$(report 'OWASP Top 10 — weekly reports')" \
-    --argjson security "$(security)" \
-    --argjson pull_requests "$(pull_requests)" \
-    --argjson renovate_dashboard "$(renovate_dashboard)" \
-    --argjson release "$(release)" \
-    --argjson unclosed "$(unclosed)" \
-    --argjson after_deploy "$(after_deploy)" \
-    '{repo: $repo, since: $since, hours: $hours, failed_runs: $failed_runs, stuck_runs: $stuck_runs,
-      disabled_workflows: $disabled_workflows,
-      missed_schedules: $missed_schedules, release_main: $release_main,
-      bot_issues: $bot_issues, reports: [$plausibility, $owasp], security: $security,
-      pull_requests: $pull_requests, renovate_dashboard: $renovate_dashboard, release: $release, unclosed: $unclosed,
-      after_deploy: $after_deploy}'
+# Each section reaches the last jq on stdin as {"<key>": …}, so no section's size meets ARG_MAX.
+section() {
+    local key="$1" out
+    shift
+    out=$("$@")
+    printf '%s' "${out:-null}" | jq -c --arg k "$key" '{($k): .}'
+}
+
+{
+    section failed_runs failed_runs
+    section stuck_runs stuck_runs
+    section disabled_workflows disabled_workflows
+    section missed_schedules missed_schedules
+    section release_main release_main
+    section bot_issues bot_issues
+    section plausibility report 'Plausibility check — nightly reports'
+    section owasp report 'OWASP Top 10 — weekly reports'
+    section security security
+    section pull_requests pull_requests
+    section renovate_dashboard renovate_dashboard
+    section release release
+    section unclosed unclosed
+    section after_deploy after_deploy
+} | jq -s --arg repo "$REPO" --arg since "$SINCE" --argjson hours "$HOURS" '
+    add
+    | {repo: $repo, since: $since, hours: $hours, failed_runs, stuck_runs, disabled_workflows,
+       missed_schedules, release_main, bot_issues, reports: [.plausibility, .owasp], security,
+       pull_requests, renovate_dashboard, release, unclosed, after_deploy}'
