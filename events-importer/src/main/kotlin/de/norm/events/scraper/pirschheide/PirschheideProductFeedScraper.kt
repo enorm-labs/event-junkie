@@ -1,6 +1,8 @@
 package de.norm.events.scraper.pirschheide
 
+import de.norm.events.event.ArtistRole
 import de.norm.events.scraper.SCRAPER_JSON
+import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.descriptionTextOf
 import de.norm.events.scraper.readTreeOrNull
 import de.norm.events.scraper.stringOrNull
@@ -36,3 +38,19 @@ class PirschheideProductFeedScraper {
         val SHOP_REDIRECT = Regex("""window\.location\.href\s*=\s*["'](https?://[^"']+)["']""")
     }
 }
+
+/**
+ * The DJs a party night's text names, in the shapes the house writes: `mit DJ BOW-tanic`, `Hinter den Decks: DJ BOW-tanic`,
+ * `sorgt DJ Marco D.`, and a line that opens with `DJ DeeNoeRee` under `Musik:` (events 20023 and 20024). A `DJ` inside a list of
+ * the hits the night plays (`Mickie Krause, DJ Ötzi, …`) is not the night's DJ.
+ */
+internal fun partyDjs(description: String?): List<ScrapedArtist> =
+    PARTY_DJ
+        .findAll(description.orEmpty())
+        .map { "DJ ${it.groupValues[1]}" }
+        .distinct()
+        .map { ScrapedArtist(name = it, role = ArtistRole.DJ) }
+        .toList()
+
+private val PARTY_DJ =
+    Regex("""(?:^|\bmit\s+|\bDecks\s*:\s*|\bsorgt\s+)DJ\s+([\p{L}\d][\p{L}\d'’&-]*(?:\s+\p{Lu}\.)?)""", RegexOption.MULTILINE)

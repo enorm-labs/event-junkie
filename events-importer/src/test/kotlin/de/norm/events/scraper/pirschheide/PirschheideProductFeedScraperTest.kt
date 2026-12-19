@@ -38,4 +38,14 @@ class PirschheideProductFeedScraperTest {
     fun `a feed that is not JSON yields nothing`() {
         PirschheideProductFeedScraper().scrape("<html>").shouldBeEmpty()
     }
+
+    @Test
+    fun `a party's text names its DJ after mit, Decks or sorgt, or opening a line, and never in a list of hits (events 20023 and 20024)`() {
+        partyDjs("Back to the 80s/90s mit DJ BOW-tanic\n\nHinter den Decks: DJ BOW-tanic und Flashback.").map { it.name } shouldBe
+            listOf("DJ BOW-tanic")
+        partyDjs("Musik:\nDJ DeeNoeRee mit bestem Programm & Musik für die Ladys").map { it.name } shouldBe listOf("DJ DeeNoeRee")
+        partyDjs("Für das passende Partyfeeling sorgt DJ Marco D. mit den größten Hits.").map { it.name } shouldBe listOf("DJ Marco D.")
+        partyDjs("Freut euch auf Hits von Helene Fischer, Mickie Krause, DJ Ötzi, Vincent Gross.").map { it.name } shouldBe emptyList()
+        partyDjs(null).map { it.name } shouldBe emptyList()
+    }
 }
