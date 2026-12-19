@@ -122,7 +122,7 @@ describe('SignInView, why the visitor came', () => {
     view.findAll('[data-testid="sign-in-benefits"] li').map((li) => li.text())
 
   it.each([
-    ['follow', 'Sign in to follow artists, venues and promoters', 'Follow artists'],
+    ['follow', 'Sign in to follow artists, venues, promoters and nights', 'Follow artists'],
     ['rsvp', 'Sign in to keep your own calendar', 'My calendar'],
     ['save', 'Sign in to save this search', 'Saved searches'],
     ['report', 'Sign in to report a problem', 'Report a problem'],
@@ -164,7 +164,7 @@ describe('SignInView, why the visitor came', () => {
     setI18nLocale('de')
     const view = await mountAt(SignInView, '/de/sign-in?intent=follow')
     expect(view.find('h1').text()).toBe(
-      'Melde dich an, um Acts, Locations und Veranstaltern zu folgen',
+      'Melde dich an, um Acts, Locations, Veranstaltern und Reihen zu folgen',
     )
     expect(view.find('h2').text()).toBe('Was dir ein Konto bringt')
   })
