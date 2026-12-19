@@ -15,16 +15,16 @@
     "passkeyUnknown": "This passkey no longer exists here. Use the e-mail link instead.",
     "passkeyTooMany": "Too many passkey sign-ins from here. Try again in an hour.",
     "heading": {
-      "follow": "Sign in to follow artists, venues and promoters",
+      "follow": "Sign in to follow artists, venues, promoters and nights",
       "rsvp": "Sign in to keep your own calendar",
       "save": "Sign in to save this search",
       "report": "Sign in to report a problem"
     },
     "benefits": {
       "title": "What an account gives you",
-      "follow": "Follow artists, venues and promoters, and see all their upcoming dates on one page.",
-      "push": "Get a push when someone you follow announces a new date.",
-      "calendar": "My calendar: the events you are interested in or going to, as a list or a calendar.",
+      "follow": "Follow artists, venues, promoters and recurring nights, and see all their upcoming dates on one page.",
+      "push": "Get a push when something you follow announces a new date, when an act you wait for gets its first Berlin date, and when your plans change.",
+      "calendar": "My calendar: the events you are interested in or going to, as a list, a calendar, or a feed for your calendar app.",
       "save": "Saved searches: your filters, one tap away.",
       "report": "Report a problem on any event, act, promoter or venue page, and correct the listing with me.",
       "trust": "No password: you sign in by mail link or passkey. Export or delete everything at any time."
