@@ -217,6 +217,28 @@ class OrangerieOverviewPageScraperTest {
     }
 
     @Test
+    fun `bills the acts a label night's description names on a line of their own (event 20051)`() {
+        fun night(description: String): ScrapedEvent {
+            val item =
+                mapOf(
+                    "@type" to "Event",
+                    "name" to "Naked Grapes w/ Avec Plaisir Records",
+                    "startDate" to "2027-01-14T20:00:00+01:00",
+                    "description" to description
+                )
+            val json = JsonMapper.builder().build().writeValueAsString(mapOf("@type" to "ItemList", "itemListElement" to listOf(item)))
+            val html = """<html><head><script type="application/ld+json">$json</script></head><body></body></html>"""
+            return scraper.scrape(Jsoup.parse(html, baseUrl), baseUrl).single()
+        }
+
+        night(
+            "Thursday nights pair natural wines with DJ sets. Free entry.\n\nFrinda di Lanco & Hendrik Stein\n\n" +
+                "From balearic synth pop to raï, the dj duo, label owners and radio hosts know their genres."
+        ).artists.map { it.name to it.role } shouldContainExactly listOf("Frinda di Lanco" to ArtistRole.DJ, "Hendrik Stein" to ArtistRole.DJ)
+        night("Thursday nights pair natural wines with records.\n\nWine & Cheese").artists.shouldBeEmpty()
+    }
+
+    @Test
     fun `types a Musikbingo a quiz and credits the crew that presents it (event 15288)`() {
         val html =
             """<html><head><script type="application/ld+json">{"@type":"ItemList","itemListElement":[{"@type":"Event","name":"DUCT TAPE",""" +

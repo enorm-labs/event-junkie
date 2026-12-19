@@ -103,7 +103,8 @@ class OrangerieOverviewPageScraper {
      * ([stripFriendsTail]): `Bijon, Saulo & Friends` bills `Saulo`. A night without `w/`
      * names its crew or its series (`Gardens of Disco by Duma, The Collective`, `Nice Tries & Friends Vol. 6`), so nobody.
      * The venue also writes `/w` (event 16776). A `<host> invites <guest>` night bills each side the description introduces as
-     * a DJ or a musician ([invitedActs]).
+     * a DJ or a musician ([invitedActs]). A label after `w/` is no act, so its night bills the acts the description names on a
+     * line of their own, `Frinda di Lanco & Hendrik Stein` under `Naked Grapes w/ Avec Plaisir Records` ([labelNightActs], event 20051).
      */
     private fun artists(
         name: String,
@@ -112,11 +113,22 @@ class OrangerieOverviewPageScraper {
     ): List<ScrapedArtist> {
         val role = if (eventType == EventType.CONCERT) ArtistRole.HEADLINER else ArtistRole.DJ
         val acts = WITH.split(name, limit = 2).getOrNull(1) ?: return invitedActs(name, description).map { ScrapedArtist(name = it, role = role) }
-        return (commaListActs(acts) ?: acts.split(','))
-            .flatMap { splitCrossBilled(it.trim()) }
-            .map(::stripFriendsTail)
-            .filter { it.isNotBlank() && !isNonArtistName(it) }
-            .map { ScrapedArtist(name = it, role = role) }
+        val billed =
+            (commaListActs(acts) ?: acts.split(','))
+                .flatMap { splitCrossBilled(it.trim()) }
+                .map(::stripFriendsTail)
+                .filter { it.isNotBlank() && !isNonArtistName(it) }
+        return billed.ifEmpty { labelNightActs(description) }.map { ScrapedArtist(name = it, role = role) }
+    }
+
+    /**
+     * The acts of a night named after a label: a description line that holds only names joined by `&`, `and` or `und`, in a
+     * description that calls them performers. Prose never stands alone on such a line.
+     */
+    private fun labelNightActs(description: String?): List<String> {
+        if (description == null || !PERFORMER_WORD.containsMatchIn(description)) return emptyList()
+        val line = description.lines().map { it.trim() }.firstOrNull { NAMES_LINE.matches(it) } ?: return emptyList()
+        return line.split(NAME_JOINER).map { it.trim() }.filter { it.isNotBlank() && !isNonArtistName(it) }
     }
 
     /**
@@ -161,6 +173,14 @@ class OrangerieOverviewPageScraper {
         const val LIVE_SERIES = "Parkside Sessions"
         val WITH = Regex("""\s+(?:w/|/w)\s+""", RegexOption.IGNORE_CASE)
         val INVITES = Regex("""\s+invites\s+""", RegexOption.IGNORE_CASE)
+
+        /** One name of up to four words, the first capitalised: `Frinda di Lanco`. */
+        private const val NAME = """\p{Lu}[\p{L}'’.-]*(?:\s+[\p{L}'’.-]+){0,3}"""
+
+        /** A line of two or three [NAME]s and nothing else. */
+        val NAMES_LINE = Regex("""$NAME(?:\s*(?:&|,|\band\b|\bund\b)\s*$NAME){1,2}""")
+        val NAME_JOINER = Regex("""\s*(?:&|,|\band\b|\bund\b)\s*""")
+        val PERFORMER_WORD = Regex("""\b(?:dj|djs|duo|band|musicians?|producers?)\b""", RegexOption.IGNORE_CASE)
 
         /** What a paragraph that introduces a performer calls the act. */
         const val PERFORMER_NOUNS = """(?:dj|producer|musician|singer|band|duo|trio|artist)"""
