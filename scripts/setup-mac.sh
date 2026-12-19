@@ -15,7 +15,7 @@
 # so run it in a terminal of your own, not through an agent. Secret values come from KeePass;
 # docs/CREDENTIALS.md numbers each one.
 #
-# Reaches Homebrew, get.sdkman.io, nvm and npm. `check` reads the gh token's scopes from api.github.com. `kubeconfig` reaches the node over SSH.
+# Reaches Homebrew, get.sdkman.io, nvm, npm and github.com for the gh-stack extension. `check` reads the gh token's scopes from api.github.com. `kubeconfig` reaches the node over SSH.
 
 set -euo pipefail
 
@@ -43,6 +43,10 @@ die() {
 }
 
 missing=0
+
+# `gh stack` links and merges a deliberate PR stack (.agents/skills/open-pr/SKILL.md step 3). Pinned: it is pre-1.0.
+GH_STACK_REPO=github/gh-stack
+GH_STACK_VERSION=v0.3.0
 
 # Keychain service name and its docs/CREDENTIALS.md entry.
 KEYCHAIN_ITEMS=(
@@ -198,6 +202,7 @@ check_repo() {
     if gh auth token >/dev/null 2>&1; then
         ok "gh logged in"
         check_gh_scope
+        check_gh_stack
     else
         miss "gh — gh auth login -s project"
     fi
@@ -217,6 +222,18 @@ check_gh_scope() {
         ok "gh project scope"
     else
         miss "gh project scope — gh auth refresh -s project"
+    fi
+}
+
+check_gh_stack() {
+    local version
+    version="$(gh extension list 2>/dev/null | awk -v repo="$GH_STACK_REPO" '$0 ~ repo { print $NF }')"
+    if [ "$version" = "$GH_STACK_VERSION" ]; then
+        ok "gh stack $version"
+    elif [ -n "$version" ]; then
+        warn "gh stack $version, the pin is $GH_STACK_VERSION — gh extension remove stack, then scripts/setup-mac.sh contributor"
+    else
+        miss "gh stack — gh extension install $GH_STACK_REPO --pin $GH_STACK_VERSION"
     fi
 }
 
@@ -331,6 +348,13 @@ contributor() {
 
     [ -f http/http-client.private.env.json ] ||
         cp http/http-client.private.env.json.example http/http-client.private.env.json
+
+    if ! gh auth token >/dev/null 2>&1; then
+        warn "gh stack not installed — gh auth login -s project first, then run this again"
+    elif ! grep -q "$GH_STACK_REPO" <<<"$(gh extension list 2>/dev/null)"; then
+        log "gh stack extension"
+        gh extension install "$GH_STACK_REPO" --pin "$GH_STACK_VERSION"
+    fi
 
     log "helm and flux plugins"
     scripts/plugin-parity.sh || true

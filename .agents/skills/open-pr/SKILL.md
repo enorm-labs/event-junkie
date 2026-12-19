@@ -38,6 +38,11 @@ This is the standard "ship it" flow — the manual equivalent of
       new branch on the old one, so the PR carries the parent's commits too and its diff is wider than the change — a reviewer approves files you never meant
       to put in front of them. It is easy to miss precisely because the PR still says "into main" and merges cleanly. Recovery once the parent has merged is
       `git rebase --onto origin/main <parent-head>`, then force-push.
+    - **A stack on purpose** — follow-ups the operator wants as separate PRs on an unmerged one — cuts each child from its parent's branch and opens it
+      with `--base <parent-branch>`. Then `gh stack link <parent> <child> …` joins the PRs, bottom first, into one stack on GitHub. Merge it with
+      `gh stack merge <stack> --rebase --yes`: `main` takes only rebase merges, and the stack lands all or nothing. A PR merged on its own leaves its
+      child retargeted to `main` but still carrying the parent's old commits; rebase the child with `git rebase --onto origin/main <old-parent-head>`
+      before anyone arms its merge. `scripts/setup-mac.sh contributor` installs the pinned `gh stack` extension.
 
 4. **Stage the changes.** Stage the files that belong in this PR (`git add …`; `git add -A` is fine when the whole tree is the change). Leave out anything you
    flagged in step 2 unless the user wants it in.
