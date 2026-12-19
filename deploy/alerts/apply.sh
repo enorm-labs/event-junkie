@@ -82,8 +82,12 @@ trap 'rm -rf "$WORK"; o2_forward_stop' EXIT
 
 # Generated, never hand-edited — the same rule the dashboards keep. Regenerating
 # here means `--check` can never validate a file that differs from the generator.
+# The committed `alerts.json` holds production's rules; the cluster gets its own
+# environment's, which differ only in a rule's `staging_threshold` (#6951).
 python3 gen_alerts.py >alerts.json
-echo "rules: $(python3 -c 'import json;print(len(json.load(open("alerts.json"))))') (from gen_alerts.py)"
+RULES="$WORK/alerts.json"
+python3 gen_alerts.py --env "$environment" >"$RULES"
+echo "rules: $(python3 -c 'import json,sys;print(len(json.load(open(sys.argv[1]))))' "$RULES") (from gen_alerts.py --env $environment)"
 
 o2_forward "$environment"
 echo "cluster: $O2_CONTEXT ($O2_BASE)"
@@ -102,19 +106,19 @@ fi
 # `alert_objects.py` holds the template and destination both scripts import, because two
 # copies of the same expected object is the bug this whole check exists to catch.
 if $diff_only; then
-    python3 diff_alerts.py "$AUTH" "$O2_BASE" "$ORG" alerts.json "$environment"
+    python3 diff_alerts.py "$AUTH" "$O2_BASE" "$ORG" "$RULES" "$environment"
     exit 0
 fi
 
 if $check_only; then
     python3 gen_alerts.py --failure-only >"$WORK/failure-only.txt"
-    python3 check_alerts.py "$AUTH" "$O2_BASE" alerts.json "$WORK/failure-only.txt"
+    python3 check_alerts.py "$AUTH" "$O2_BASE" "$RULES" "$WORK/failure-only.txt"
     exit 0
 fi
 
 # The apply reuses `diff_alerts.py`'s comparison to skip a rule that already matches,
 # because a PUT restarts the rule's silence window (#3445).
-python3 apply_alerts.py "$AUTH" "$O2_BASE" "$ORG" alerts.json "$environment"
+python3 apply_alerts.py "$AUTH" "$O2_BASE" "$ORG" "$RULES" "$environment"
 
 cat <<EOF
 
