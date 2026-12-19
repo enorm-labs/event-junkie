@@ -313,9 +313,9 @@ again after any rebuild, because stream settings are metadata on the PVC.
 
 ```sh
 cd deploy/alerts
-./apply.sh                                  # create or update every rule in alerts.json, on staging
+./apply.sh                                  # create or update every rule gen_alerts.py writes for the cluster, on staging
 ./apply.sh --check                          # evaluate each rule's query against live data, change nothing
-./apply.sh --diff                           # compare the cluster's rules to alerts.json
+./apply.sh --diff                           # compare the cluster's rules to the generated rules
 ./apply.sh --env production                 # the same, against production
 ```
 
@@ -323,8 +323,9 @@ cd deploy/alerts
 25080 for production. If no forward answers, it starts one through the kube context and stops it on exit. It reads the root header through the same
 context and does not print it. It opens no SSH, so an agent can run it. A set `EJ_NODE` makes it stop with a message that names `--env`.
 
-**The rules are one file applied twice, so both clusters run the same set.** Nothing reconciles them: a rule edited here reaches a cluster when somebody
-runs this, and `--diff` is the only thing that reports the gap ([#702](https://github.com/enorm-labs/event-junkie/issues/702)). Run it against both.
+**One generator writes the rules for each cluster. They differ only in a rule's `staging_threshold`.**
+Nothing reconciles them: a rule edited here reaches a cluster when somebody runs this,
+and `--diff` is the only thing that reports the gap ([#702](https://github.com/enorm-labs/event-junkie/issues/702)). Run it against both.
 
 `alerts.json` is **generated** by `gen_alerts.py`, exactly like the dashboard. `--check` answers the question the UI cannot: whether a rule's query matches any
 series at all. One that matches none never fires, and is indistinguishable from health. It caught a rule summing two counters that was silently
