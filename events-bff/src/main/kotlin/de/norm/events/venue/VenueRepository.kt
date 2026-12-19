@@ -13,10 +13,11 @@ interface VenueRepository : CoroutineCrudRepository<VenueEntity, Long> {
     /** Batch-fetches venues by ID — used to resolve embedded venue summaries for an event page. */
     fun findByIdIn(ids: Collection<Long>): Flow<VenueEntity>
 
-    /** Whether we show this venue's events: an `event_source` row points at it, or it has an event on or after [today] (#2766). */
+    /** Whether we show this venue's events: an `event_source` row points at it, or it has an event that runs on or after [today] (#2766). */
     @Query(
         "SELECT EXISTS (SELECT 1 FROM $EVENTS_SCHEMA.event_source s WHERE s.venue_id = :venueId) " +
-            "OR EXISTS (SELECT 1 FROM $EVENTS_SCHEMA.event e WHERE e.venue_id = :venueId AND e.event_date >= :today)"
+            "OR EXISTS (SELECT 1 FROM $EVENTS_SCHEMA.event e WHERE e.venue_id = :venueId " +
+            "AND COALESCE(e.end_date, e.event_date) >= :today)"
     )
     suspend fun isImported(
         venueId: Long,
