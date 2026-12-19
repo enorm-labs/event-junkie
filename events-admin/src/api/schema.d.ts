@@ -2811,7 +2811,7 @@ export interface components {
             status: string;
             /**
              * Format: date-time
-             * @description Timestamp of the last completed import, successful or not
+             * @description When the last import started, or ended once it has, successful or not
              */
             lastImportAt?: string | null;
             /**
