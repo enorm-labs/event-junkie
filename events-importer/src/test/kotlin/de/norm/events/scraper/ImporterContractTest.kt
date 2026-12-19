@@ -378,6 +378,7 @@ private val FETCHES_BEYOND_ENTRY_PAGE: Set<EventSource> =
         EventSource.PARKAUE,
         EventSource.PASSIONSKIRCHE,
         EventSource.PASTICHE,
+        EventSource.PETER_EDEL,
         EventSource.PFEFFERBERG_HAUS_13,
         EventSource.PFEFFERBERG_THEATER,
         EventSource.PLANETARIUM_AM_INSULANER,
