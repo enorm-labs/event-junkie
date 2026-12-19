@@ -37,4 +37,69 @@ describe('FormattedDescription', () => {
     expect(wrapper.findAll('ul > li').map((li) => li.text())).toEqual(['Anna', 'Ben', 'Cleo'])
     expect(wrapper.get('li strong').text()).toBe('Ben')
   })
+
+  describe('fold', () => {
+    const paragraph = 'x'.repeat(300)
+    const long = Array.from({ length: 6 }, (_, i) => `${i} ${paragraph}`).join('\n\n')
+    const readMore = '[data-testid="description-read-more"]'
+    const rest = (wrapper: ReturnType<typeof mount>) =>
+      wrapper.get('[hidden]').element as HTMLElement
+
+    it('folds once about 600 characters show, keeping the rest in the page', () => {
+      const wrapper = mount(FormattedDescription, { props: { text: long, foldable: true } })
+      expect(wrapper.findAll('p')).toHaveLength(6)
+      expect(rest(wrapper).querySelectorAll('p')).toHaveLength(4)
+      expect(wrapper.find(readMore).exists()).toBe(true)
+    })
+
+    it('shows at least one block, however long', () => {
+      const text = ['y'.repeat(2000), paragraph, paragraph].join('\n\n')
+      const wrapper = mount(FormattedDescription, { props: { text, foldable: true } })
+      expect(rest(wrapper).querySelectorAll('p')).toHaveLength(2)
+    })
+
+    it('shows at most three blocks, however short', () => {
+      const text = ['a', 'b', 'c', paragraph, paragraph].join('\n\n')
+      const wrapper = mount(FormattedDescription, { props: { text, foldable: true } })
+      expect(rest(wrapper).querySelectorAll('p')).toHaveLength(2)
+    })
+
+    it('opens on a click, moves focus to the opened text and drops the button', async () => {
+      const wrapper = mount(FormattedDescription, {
+        props: { text: long, foldable: true },
+        attachTo: document.body,
+      })
+      const folded = rest(wrapper)
+      await wrapper.get(readMore).trigger('click')
+      await wrapper.vm.$nextTick()
+      expect(wrapper.find('[hidden]').exists()).toBe(false)
+      expect(document.activeElement).toBe(folded)
+      expect(wrapper.find(readMore).exists()).toBe(false)
+      wrapper.unmount()
+    })
+
+    it('opens when find-in-page reaches the folded text', async () => {
+      const wrapper = mount(FormattedDescription, { props: { text: long, foldable: true } })
+      rest(wrapper).dispatchEvent(new Event('beforematch'))
+      await wrapper.vm.$nextTick()
+      expect(wrapper.find(readMore).exists()).toBe(false)
+    })
+
+    it('keeps a text whole when the fold would hide little, or when it is not asked to fold', () => {
+      const shortTail = [paragraph, paragraph, 'z'.repeat(399)].join('\n\n')
+      for (const props of [{ text: shortTail, foldable: true }, { text: long }]) {
+        const wrapper = mount(FormattedDescription, { props })
+        expect(wrapper.find('[hidden]').exists()).toBe(false)
+        expect(wrapper.find(readMore).exists()).toBe(false)
+      }
+    })
+
+    it('marks the text with its language, never the button', () => {
+      const wrapper = mount(FormattedDescription, {
+        props: { text: long, foldable: true },
+        attrs: { lang: 'de' },
+      })
+      expect(wrapper.get('[lang="de"]').find(readMore).exists()).toBe(false)
+    })
+  })
 })
