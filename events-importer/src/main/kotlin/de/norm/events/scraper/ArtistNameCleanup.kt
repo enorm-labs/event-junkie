@@ -30,7 +30,7 @@ internal const val DASHED_QUOTED_SHOW = """\s+[-–—]\s+"[^"\s][^"]*\s[^"]*[^"
  *
  * From #1841: a compound tour word after a dash (`Die Abschiedstour`), an anniversary without a
  * dash when it reads `<n> Years Of …` or `<n> Jahre Jubiläum` (`Mutabor 35 Jahre Jubiläum`), and
- * a `– Zusatzshow` dash tail, and a work title in German quotes (`KARAT „45 Jahre Der blaue
+ * a `– Zusatzshow` dash tail or a starred `*ZUSATZSHOW*` one (event 20057), and a work title in German quotes (`KARAT „45 Jahre Der blaue
  * Planet“`); straight quotes stay, because `Voodoo Jürgens und die "Ansa Panier"` names the band.
  *
  * A tribute act's `– A tribute to <X>` or `Tribute Band` tail goes (#2882), as do `- Weihnachtskonzert`, `- … Live at <venue>`, `– Xmas Show`, `alias <name>`, a handle's [OFFICIAL_MARKER].
@@ -46,7 +46,7 @@ internal val ARTIST_SUFFIX_PATTERN =
     Regex(
         """\s+[-–—]\s+(?:\S.*tour\b|\d+\s+(?:years?|jahre|sets?)\b|\d+(?:st|nd|rd|th)\s+anniversary\b).*$""" +
             """|(?<=\S)\s+\d+\s+(?:years\s+of|jahre\s+jubil(?:ä|ae)um)\b.*$""" +
-            """|\s+[-–—]\s*zusatz(?:show|konzert|termin)\s*$""" +
+            """|(?:\s+[-–—]\s*|(?<=\S)\s*\*\s*)zusatz(?:show|konzert|termin)\s*\*?\s*$""" +
             """|(?<=\S)\s+„[^„“]+“\s*$""" +
             "|$DASHED_QUOTED_SHOW" +
             """|\s+[-–—]\s+\S.*\b(?:19|20)\d{2}\s*$""" +

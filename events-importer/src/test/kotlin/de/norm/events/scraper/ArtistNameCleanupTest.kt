@@ -165,6 +165,8 @@ class ArtistNameCleanupTest {
         stripArtistSuffix("COOGANS BLUFF 10 Years Of Flying To The Stars") shouldBe "COOGANS BLUFF"
         stripArtistSuffix("Bernhard Brink - \"Danke für die Zeit\" Die Abschiedstour") shouldBe "Bernhard Brink"
         stripArtistSuffix("Reg Meuross – Sonic Morgue – Zusatzshow") shouldBe "Reg Meuross – Sonic Morgue"
+        stripArtistSuffix("DIE VERLIERER *ZUSATZSHOW*") shouldBe "DIE VERLIERER"
+        stripArtistSuffix("Die Verlierer *Zusatzshow") shouldBe "Die Verlierer"
         stripArtistSuffix("Jan Becker „HYPNOTIZE THE WORLD“") shouldBe "Jan Becker"
         stripArtistSuffix("Zascha HOT MESS Debut at Lark") shouldBe "Zascha"
         stripArtistSuffix("WISBORG Phantomschmerz Tour") shouldBe "WISBORG"
