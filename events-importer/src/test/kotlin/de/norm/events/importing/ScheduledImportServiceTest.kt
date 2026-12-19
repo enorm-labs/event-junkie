@@ -195,7 +195,7 @@ class ScheduledImportServiceTest {
 
         @Test
         fun `a spent retry budget returns the source to its own interval rather than off the schedule`() {
-            // retryCount = maxRetries: the shortened retry cadence ends, the normal one resumes.
+            // retryCount past maxRetries: the shortened retry cadence ends, the normal one resumes.
             // Base interval = 60min and the last attempt was 2h ago → due.
             val twoHoursAgo = now.minus(Duration.ofHours(2))
             val result =
@@ -204,8 +204,59 @@ class ScheduledImportServiceTest {
                         importIntervalMinutes = 60,
                         lastImportAt = twoHoursAgo,
                         status = ImportStatus.FAILED.name,
-                        retryCount = 3,
+                        retryCount = 4,
                         maxRetries = 3
+                    ),
+                    now
+                )
+            result shouldBe true
+        }
+
+        @Test
+        fun `a daily source gets a third retry six hours after its third failure`() {
+            // #6952: maxRetries counts retries, so the default 3 retries at +6 h, +12 h and +18 h.
+            fun dueAfter(hours: Long) =
+                service.isDue(
+                    source(
+                        importIntervalMinutes = EventSourceEntity.DEFAULT_IMPORT_INTERVAL_MINUTES,
+                        lastImportAt = now.minus(Duration.ofHours(hours)),
+                        status = ImportStatus.FAILED.name,
+                        retryCount = 3,
+                        maxRetries = EventSourceEntity.DEFAULT_MAX_RETRIES
+                    ),
+                    now
+                )
+            dueAfter(5) shouldBe false
+            dueAfter(7) shouldBe true
+        }
+
+        @Test
+        fun `a daily source waits out its own interval after the fourth failure`() {
+            val result =
+                service.isDue(
+                    source(
+                        importIntervalMinutes = EventSourceEntity.DEFAULT_IMPORT_INTERVAL_MINUTES,
+                        lastImportAt = now.minus(Duration.ofHours(7)),
+                        status = ImportStatus.FAILED.name,
+                        retryCount = 4,
+                        maxRetries = EventSourceEntity.DEFAULT_MAX_RETRIES
+                    ),
+                    now
+                )
+            result shouldBe false
+        }
+
+        @Test
+        fun `maxRetries 0 gives no retry, so a failed source keeps its plain interval`() {
+            // Base interval = 60min; a retry would double it to 120min. 90min ago → due only without one.
+            val result =
+                service.isDue(
+                    source(
+                        importIntervalMinutes = 60,
+                        lastImportAt = now.minus(Duration.ofMinutes(90)),
+                        status = ImportStatus.FAILED.name,
+                        retryCount = 1,
+                        maxRetries = 0
                     ),
                     now
                 )
