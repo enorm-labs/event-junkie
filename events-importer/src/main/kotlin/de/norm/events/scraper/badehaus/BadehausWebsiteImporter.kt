@@ -89,7 +89,7 @@ class BadehausWebsiteImporter(
         return when {
             lineup != null -> lineup
             eventType == EventType.CONCERT.name && NIGHT_TITLE.containsMatchIn(title) -> emptyList()
-            else -> buildArtistsForEventType(stripFriendsTail(title), subtitle, eventType)
+            else -> buildArtistsForEventType(stripFriendsTail(withoutJubileeTail(title)), subtitle, eventType)
         }
     }
 

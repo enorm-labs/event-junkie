@@ -150,6 +150,25 @@ class BadehausOverviewPageScraperTest {
         event.artists.map { it.name } shouldBe listOf("20TOKENS")
     }
 
+    // Event 20012: the anniversary tour's name after the colon is not part of the band's.
+    @Test
+    fun `bills the band before a colon tail that names its numbered tour, and keeps a numbered series' act`() {
+        fun acts(title: String): List<String> {
+            val card =
+                """<div><div class="eventlistimg"></div><div class="nomargin">""" +
+                    """<h2><a href="/events/kispal-es-a-borz-happy-borzday-40/">$title</a></h2>""" +
+                    """<p class="eventinfo">Sa. 24.04.2027 | 19:00 UHR</p><p>Alternative Rock, Indie-Rock</p></div></div>"""
+            return scraper
+                .scrape(Jsoup.parse("<html><body>$card</body></html>", baseUrl), baseUrl)
+                .single()
+                .artists
+                .map { it.name }
+        }
+
+        acts("Kispál és a Borz: Happy Borzday 40") shouldBe listOf("Kispál és a Borz")
+        acts("Off the Rails #8: Floppy Disk & Lore Vain") shouldBe listOf("Floppy Disk", "Lore Vain")
+    }
+
     // Event 13312: a workshop is out of scope (EVENT_SCOPE.md §3.2). A subtitle's workshop is not enough; Café com Samba goes by its page's category.
     @Test
     fun `skips a card whose title names a workshop, not one whose subtitle does`() {

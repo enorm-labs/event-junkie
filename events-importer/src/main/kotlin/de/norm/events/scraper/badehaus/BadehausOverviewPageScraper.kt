@@ -110,7 +110,7 @@ class BadehausOverviewPageScraper {
             status = status,
             // No artist roster; for concerts the title is the act, less a guest `& Friends` tail (support from the
             // subtitle's "Support:" pattern). Non-artist titles (quiz/screening/festival names) are filtered by isNonArtistName.
-            artists = buildArtistsForEventType(stripFriendsTail(title), subtitle, eventType)
+            artists = buildArtistsForEventType(stripFriendsTail(withoutJubileeTail(title)), subtitle, eventType)
         )
     }
 
@@ -227,3 +227,11 @@ internal fun parseBadehausDate(line: String): LocalDate? {
 
 /** A `DD.MM.YYYY` date, after the two-letter weekday ("Fr.") when the line prints one. */
 private val BADEHAUS_DATE = Regex("""(?:\b(\p{L}{2})\.?\s+)?(\d{2}\.\d{2}\.\d{4})""")
+
+/**
+ * The title less a colon tail that names the tour and ends in a number: `Kispál és a Borz: Happy Borzday 40` bills the band (event
+ * 20012). A numbered series keeps its tail, because there the tail is the act: `Off the Rails #8: Floppy Disk & Lore Vain`.
+ */
+internal fun withoutJubileeTail(title: String): String = if ('#' in title.substringBefore(':')) title else title.replace(JUBILEE_TAIL, "")
+
+private val JUBILEE_TAIL = Regex("""(?<=\S):\s+[^:]*\s\d{1,2}!?\s*$""")
