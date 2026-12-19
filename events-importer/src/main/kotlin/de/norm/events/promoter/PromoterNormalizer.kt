@@ -503,10 +503,12 @@ private val NAME_CORRECTIONS: Map<String, String> =
         "heesenmedia" to "Heesen Konzerte",
         "sonicbomm" to "Sonic Boom",
         // Domain credits: SO36's presenter calls itself by its domain, Peter Edel's names the DJ duo's site, and SO36
-        // credits LCC Productions by its site.
+        // credits LCC Productions and New Berlin Konzerte by their sites.
         "berlinmusikerde" to "Berlinmusiker.de",
         "wwwlccproductionscom" to "LCC Productions",
         "lccproductionscom" to "LCC Productions",
+        "wwwberlinkonzertede" to "New Berlin Konzerte",
+        "berlinkonzertede" to "New Berlin Konzerte",
         "wwwdundjberlin" to "Dan & Jensai",
         "dundjberlin" to "Dan & Jensai",
         // Spacing twins /artist-cleanup found: each venue writes the name its own way.
