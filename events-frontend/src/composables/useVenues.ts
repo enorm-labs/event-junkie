@@ -1,4 +1,4 @@
-import { api, unwrap } from '@/api/client'
+import { api, MAX_PAGE_SIZE, unwrap } from '@/api/client'
 import type { VenueListItem, VenuePage } from '@/api/types'
 import type { ErrorSubjectKey } from '@/i18n'
 import { useAsync } from './useAsync'
@@ -51,9 +51,6 @@ export function useAllVenues() {
     () => '/api/venues?all',
   )
 }
-
-/** The BFF's largest page; a larger `size` is silently capped to it. */
-const MAX_PAGE_SIZE = 100
 
 /**
  * Every venue matching `params`, page by page, for the venues map: a pin missing because it sat on

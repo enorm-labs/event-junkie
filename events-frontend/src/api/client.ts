@@ -3,6 +3,9 @@ import createClient from 'openapi-fetch'
 import { type ErrorSubjectKey, i18n } from '@/i18n'
 import type { paths } from './schema'
 
+/** The BFF's largest page; a larger `size` is silently capped to it. */
+export const MAX_PAGE_SIZE = 100
+
 /** Abort a request that has not responded within this window, so the UI never hangs forever. */
 const REQUEST_TIMEOUT_MS = 8000
 
