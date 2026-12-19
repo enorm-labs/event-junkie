@@ -1,4 +1,4 @@
-import { api, unwrap } from '@/api/client'
+import { api, MAX_PAGE_SIZE, unwrap } from '@/api/client'
 import type { EventPage, EventSummary } from '@/api/types'
 import type { ErrorSubjectKey } from '@/i18n'
 import { isOnNow, todayIso } from '@/lib/format'
@@ -161,12 +161,9 @@ async function growEventSearch(
 /** A grown list, and the long runs the BFF folded out of it on one day (#6906): the "Running for weeks" block. */
 export type FoldedEventPage = GrownEventPage & { folded: EventSummary[] }
 
-/** The BFF's page-size cap, which holds every run folded on one day. */
-const FOLDED_SIZE = 100
-
 /**
  * [growEventSearch] with the long runs that fold on `fold` left out of the pages, so each page holds 20
- * events, and fetched once beside them.
+ * events, and fetched once beside them. One page holds every run folded on one day.
  */
 export async function growFoldedSearch(
   params: EventSearchParams,
@@ -183,9 +180,13 @@ export async function growFoldedSearch(
     growEventSearch(paged, previous),
     appending
       ? previous.folded
-      : searchEvents({ ...paged, folded: true, sort: undefined, page: 0, size: FOLDED_SIZE }).then(
-          (page) => page.content ?? [],
-        ),
+      : searchEvents({
+          ...paged,
+          folded: true,
+          sort: undefined,
+          page: 0,
+          size: MAX_PAGE_SIZE,
+        }).then((page) => page.content ?? []),
   ])
   return { ...grown, folded }
 }

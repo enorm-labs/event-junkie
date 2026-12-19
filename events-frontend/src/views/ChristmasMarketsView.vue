@@ -7,6 +7,7 @@
 import { computed, onMounted, ref, useId, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
+import { MAX_PAGE_SIZE } from '@/api/client'
 import type { EventSummary } from '@/api/types'
 import BaseInput from '@/components/BaseInput.vue'
 import BaseSelect from '@/components/BaseSelect.vue'
@@ -54,22 +55,19 @@ import {
 
 const venueMap = useTemplateRef<{ center(): Position | null }>('venueMap')
 
-/** The API's page cap. A season has about thirty markets. */
-const PAGE_SIZE = 100
-
 const { t, locale } = useI18n()
 const { formatDayRange, formatEventFeature } = useFormat()
 const localePath = useLocalePath()
 
 const today = todayIso()
 
-/** The running Christmas markets that also carry [features]. */
+/** The running Christmas markets that also carry [features]. One page: a season has about thirty. */
 async function loadMarkets(...features: string[]): Promise<EventSummary[]> {
   const page = await searchEvents({
     feature: [CHRISTMAS_MARKET, ...features],
     from: today,
     running: true,
-    size: PAGE_SIZE,
+    size: MAX_PAGE_SIZE,
   })
   return page.content ?? []
 }
@@ -77,7 +75,7 @@ async function loadMarkets(...features: string[]): Promise<EventSummary[]> {
 const markets = useAsync<EventSummary[]>(
   () => loadMarkets(),
   'errors.subject.christmasMarkets',
-  () => `/api/events?feature=${CHRISTMAS_MARKET}&from=${today}&running=true&size=${PAGE_SIZE}`,
+  () => `/api/events?feature=${CHRISTMAS_MARKET}&from=${today}&running=true&size=${MAX_PAGE_SIZE}`,
 )
 onMounted(markets.run)
 
