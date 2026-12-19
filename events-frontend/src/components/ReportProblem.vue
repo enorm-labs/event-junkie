@@ -20,7 +20,13 @@ import { useSession } from '@/composables/useSession'
 import { useSignInAction } from '@/composables/useSignInAction'
 import { signInReturn } from '@/lib/signInNext'
 
-const props = defineProps<{ kind: ReportKind; slug: string; title: string }>()
+const props = defineProps<{
+  kind: ReportKind
+  slug: string
+  title: string
+  /** Below `sm` the button shows its icon alone, as Share does beside it on an event page. */
+  compact?: boolean
+}>()
 const status = defineModel<string>('status', { default: '' })
 
 const { t } = useI18n()
@@ -62,13 +68,15 @@ function done() {
       rel="nofollow"
     >
       <Flag aria-hidden="true" />
-      {{ t('account.report.open') }}
+      <span :class="{ 'max-sm:sr-only': compact }">{{ t('account.report.open') }}</span>
     </RouterLink>
   </Button>
   <template v-else-if="account?.canReport">
     <Button ref="trigger" data-testid="report-open" variant="outline" @click="open = true">
       <Flag aria-hidden="true" />
-      {{ t(reported ? 'account.report.edit' : 'account.report.open') }}
+      <span :class="{ 'max-sm:sr-only': compact }">{{
+        t(reported ? 'account.report.edit' : 'account.report.open')
+      }}</span>
     </Button>
 
     <Sheet v-model:open="open">

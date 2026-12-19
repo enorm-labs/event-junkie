@@ -17,7 +17,12 @@ import {
 import { countFeature } from '@/lib/outbound'
 import { canShareNatively, copyLink, shareLink, type ShareOutcome } from '@/lib/share'
 
-const props = defineProps<{ title?: string | null; url: string }>()
+const props = defineProps<{
+  title?: string | null
+  url: string
+  /** Below `sm` the button shows its icon alone, so a phone fits the event page's links on one row. */
+  compact?: boolean
+}>()
 const status = defineModel<string>('status', { default: '' })
 
 const { t } = useI18n()
@@ -51,7 +56,7 @@ async function copy(): Promise<void> {
     <DropdownMenuTrigger as-child>
       <Button ref="trigger" variant="outline">
         <Share2 aria-hidden="true" />
-        {{ t('common.share.share') }}
+        <span :class="{ 'max-sm:sr-only': compact }">{{ t('common.share.share') }}</span>
       </Button>
     </DropdownMenuTrigger>
     <DropdownMenuContent align="start">

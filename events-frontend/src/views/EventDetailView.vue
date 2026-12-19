@@ -429,6 +429,7 @@ useStructuredData(() => (event.value ? eventPageJsonLd(event.value, locale.value
               <ReportProblem
                 v-if="event.slug"
                 ref="reportProblem"
+                compact
                 :status="actionStatus"
                 @update:status="writeStatus($event, 'report')"
                 :slug="event.slug"
