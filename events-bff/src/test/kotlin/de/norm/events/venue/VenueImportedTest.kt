@@ -101,6 +101,26 @@ class VenueImportedTest : BaseControllerTest() {
         }
 
     @Test
+    fun `an event that started earlier and still runs makes a venue without a source imported`(): Unit =
+        runBlocking {
+            // Venue 281: the Christmas market opened in November, so its venue page hid it in December.
+            insertEvent(hinterhofId, "Market", "market", LocalDate.now(BERLIN).minusDays(20))
+            databaseClient
+                .sql("UPDATE events.event SET end_date = :endDate WHERE slug = 'market'")
+                .bind("endDate", LocalDate.now(BERLIN).plusDays(7))
+                .await()
+
+            expectSlugs("/venues?imported=true", "astra", "hinterhof-bar")
+            webTestClient
+                .get()
+                .uri("/venues/hinterhof-bar")
+                .exchange()
+                .expectBody()
+                .jsonPath("$.imported")
+                .isEqualTo(true)
+        }
+
+    @Test
     fun `an upcoming event makes a venue without a source imported`(): Unit =
         runBlocking {
             insertEvent(hinterhofId, "Next week", "next-week", LocalDate.now(BERLIN).plusDays(7))

@@ -200,12 +200,14 @@ class VenueSearchRepository(
 
     companion object {
         /**
-         * A venue is imported while an `event_source` row points at it or it has an event from today on; there is no column for
-         * it (#2766). The second half counts a venue whose events come from Instagram drafts or a hand edit (ADR-048).
+         * A venue is imported while an `event_source` row points at it or it has an event that runs today or later; there is no
+         * column for it (#2766). The second half counts a venue whose events come from Instagram drafts or a hand edit (ADR-048),
+         * and a multi-day event by its last day, so a Christmas market that opened last month still counts (venue 281).
          */
         private const val IMPORTED =
             "(EXISTS (SELECT 1 FROM $EVENTS_SCHEMA.event_source s WHERE s.venue_id = v.id) " +
-                "OR EXISTS (SELECT 1 FROM $EVENTS_SCHEMA.event e WHERE e.venue_id = v.id AND e.event_date >= :openOn))"
+                "OR EXISTS (SELECT 1 FROM $EVENTS_SCHEMA.event e WHERE e.venue_id = v.id " +
+                "AND COALESCE(e.end_date, e.event_date) >= :openOn))"
 
         /** `closed_on` is the last day open, so the venue is closed once today is past it. */
         private const val CLOSED = "(v.closed_on IS NOT NULL AND v.closed_on < :openOn)"
