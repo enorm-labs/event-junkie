@@ -276,6 +276,9 @@ class So36DetailPageScraper {
      * `DENIZ TEKIN, SOFT ANALOG` is two acts because the blurb names both (#5371).
      *
      * A title that bills nobody gives way to a `+`-joined subtitle ([subtitleCoBill]).
+     *
+     * A bracket that names the festival the show belongs to is not part of the act: `24/7 DIVA HEAVEN (DIVA FEST)` bills
+     * `24/7 DIVA HEAVEN` ([BRACKETED_FESTIVAL], event 20058).
      */
     private fun parseArtists(
         document: Document,
@@ -294,7 +297,7 @@ class So36DetailPageScraper {
 
         val supportActs =
             parseSupportActs(subtitle).ifEmpty { descriptionSupport(document).map { ScrapedArtist(name = it, role = ArtistRole.SUPPORT) } }
-        val billing = QuotedWork.withoutTail(title.substringBefore(" | "), description)
+        val billing = QuotedWork.withoutTail(title.substringBefore(" | ").replace(BRACKETED_FESTIVAL, ""), description)
         return headlinersFromTitle(billing, unpackWithFrame = true, description = description).ifEmpty { subtitleCoBill(subtitle) } + supportActs
     }
 
@@ -316,16 +319,28 @@ class So36DetailPageScraper {
      * ("Support:", "Special Guest(s):", "div. Supports", …) is stripped, and any chunk that is not
      * an act — a bare label, "TBA", an event-segment label like "ACID AFTERSHOW"
      * ([isNonArtistName]) — is dropped. An `Aftershow mit <DJ>` chunk bills the DJ who plays it ([AFTERSHOW_LEAD_IN], event 16531).
+     * A `<act> mit <act>` chunk is a joint set: the second act joins the first as its guest ([JOINT_SET], event 20057).
      */
     private fun parseSupportActs(subtitle: String?): List<ScrapedArtist> {
         val line = subtitle?.trimStart().orEmpty()
         if (!isSupportLine(line)) return emptyList()
         return splitSupportActs(if (line.first() in SUPPORT_JOINERS) line.drop(1) else line)
             .map { it.replaceFirst(ROLE_LABEL_PREFIX, "").trim() }
-            .map { chunk ->
-                AFTERSHOW_LEAD_IN.matchEntire(chunk)?.let { ScrapedArtist(name = it.groupValues[1].trim(), role = ArtistRole.DJ) }
-                    ?: ScrapedArtist(name = chunk, role = ArtistRole.SUPPORT)
+            .flatMap { chunk ->
+                AFTERSHOW_LEAD_IN.matchEntire(chunk)?.let { listOf(ScrapedArtist(name = it.groupValues[1].trim(), role = ArtistRole.DJ)) }
+                    ?: jointSet(chunk)
+                    ?: listOf(ScrapedArtist(name = chunk, role = ArtistRole.SUPPORT))
             }.filter { it.name.isNotBlank() && !isNonArtistName(it.name) }
+    }
+
+    /** `Gina D'Orio mit Chris Imler`: the first act, then the second on its row as a guest. Null for any other chunk. */
+    private fun jointSet(chunk: String): List<ScrapedArtist>? {
+        val (act, guest) = JOINT_SET.matchEntire(chunk)?.destructured ?: return null
+        if (isNonArtistName(act) || isNonArtistName(guest)) return null
+        return listOf(
+            ScrapedArtist(name = act.trim(), role = ArtistRole.SUPPORT),
+            ScrapedArtist(name = guest.trim(), role = ArtistRole.GUEST, featuredWithPrevious = true)
+        )
     }
 }
 
@@ -423,6 +438,16 @@ private object QuotedWork {
         return if (quotes(tail, description)) head else title
     }
 }
+
+/** A festival named in a bracket after the act: `(DIVA FEST)`, `(Ska Festival)`. */
+private val BRACKETED_FESTIVAL = Regex("""\s*\([^()]*\bfest(?:ival)?\)\s*$""", RegexOption.IGNORE_CASE)
+
+/**
+ * Two acts joined by `mit` in a support chunk, each opening with a capital. A backing (`mit Band`, `mit Orchester`) is the act's
+ * own and not a second act.
+ */
+private val JOINT_SET =
+    Regex("""^(\p{Lu}.*?)\s+(?i:mit)\s+(?!(?i:band|orchester|orchestra|ensemble|chor|streichern?|special|gästen|gaesten|freunden)\b)(\p{Lu}.*)$""")
 
 /** The after-show lead-in before the DJ who plays it: `Aftershow mit DJ Teenage Depression`. */
 private val AFTERSHOW_LEAD_IN = Regex("""^after[ -]?(?:show|party)(?:[ -]party)?\s+(?:mit|with)\s*:?\s+(.+)$""", RegexOption.IGNORE_CASE)
