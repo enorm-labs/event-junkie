@@ -1085,4 +1085,4 @@ Two source lists were worked through completely and are no longer reproduced her
 
 ## TODO
 
-Source-discovery and new-importer tasks are tracked in the [coverage epic #351](https://github.com/enorm-labs/event-junkie/issues/351) and its sub-issues.
+New-importer tasks are the [Ready](#-ready-to-implement) rows.

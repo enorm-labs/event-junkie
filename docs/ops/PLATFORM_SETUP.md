@@ -905,10 +905,11 @@ Free from the framework: JVM memory and GC, HTTP server request rate/latency/sta
 | `bff.account.follow{action,kind}`                | Counter                               | follow / unfollow, per artist / venue / promoter (#3889)                                  |
 | `bff.account.watch{action}`                      | Counter                               | watch / unwatch / converted / moved / conversion_failed: acts followed by MusicBrainz id  |
 | `bff.account.watch.conversion.last_success`      | Gauge                                 | Epoch seconds of the last watch conversion that held; the start time first                |
+| `bff.account.series{action}`                     | Counter                               | follow / unfollow: recurring nights at one venue (#6935)                                  |
 | `bff.musicbrainz.requests{request,outcome}`      | Counter                               | search / artist × ok / cached / not_found / retried / unavailable. Never the term         |
 | `bff.accounts.count{state}`                      | Gauge                                 | all / active — active is used in the last 30 days. Same on every replica: take `max`      |
 | `bff.accounts.sessions`                          | Gauge                                 | Live sessions, one per signed-in browser. Refreshed every 5 minutes                       |
-| `bff.accounts.follows{kind}`                     | Gauge                                 | Follows that exist, per artist / venue / promoter                                         |
+| `bff.accounts.follows{kind}`                     | Gauge                                 | Follows that exist, per artist / venue / promoter / series                                |
 
 **Nine things to know before writing a rule against these:**
 
