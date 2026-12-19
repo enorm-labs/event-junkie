@@ -33,7 +33,7 @@ One filterable feed of what is on in and around Berlin, collected automatically 
 </p>
 
 <p align="center">
-  <sub>The events list on a desktop and on a phone, in your GitHub theme — real data, scraped from the venues' own sites. October 2026; see <a href="./docs/screenshots/">docs/screenshots</a>.</sub>
+  <sub>The events list on a desktop and on a phone, in your GitHub theme — real data, scraped from the venues' own sites. December 2026; see <a href="./docs/screenshots/">docs/screenshots</a>.</sub>
 </p>
 
 ## Contents
