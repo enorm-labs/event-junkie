@@ -23,7 +23,7 @@ data class EventSourceResponse(
     val importIntervalMinutes: Int,
     @Schema(description = "Current import status", example = "SUCCESS")
     val status: String,
-    @Schema(description = "Timestamp of the last completed import, successful or not")
+    @Schema(description = "When the last import started, or ended once it has, successful or not")
     val lastImportAt: Instant?,
     @Schema(
         description =

@@ -33,7 +33,7 @@ data class EventSourceEntity(
     val etag: String? = null,
     /** Cached Last-Modified header for conditional requests (If-Modified-Since). */
     val lastModified: String? = null,
-    /** Timestamp of the last completed import (successful or failed). */
+    /** When the last import started, or ended once it has, whatever its outcome. */
     val lastImportAt: Instant? = null,
     /**
      * When this source's host last had its `robots.txt` read, or `null` while never. The three
