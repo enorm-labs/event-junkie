@@ -17,6 +17,65 @@ const eventSummaries = [
   { slug: 'second-show', title: 'Second Show', eventDate: '2026-08-16' },
 ]
 
+/** The event page's night; visual.spec.ts spreads it to add the links a baseline needs. */
+export const eventDetail = {
+  slug: 'tonight-show',
+  title: 'Tonight Show',
+  eventDate: '2026-08-15',
+  startTime: '21:00',
+  status: 'SCHEDULED',
+  venue: { slug: 'mock-venue', name: 'Mock Venue', address: 'Test Str. 1', city: 'Berlin' },
+  lineup: [
+    {
+      artist: { slug: 'mock-artist', name: 'Mock Artist' },
+      role: 'HEADLINER',
+      billingOrder: 1,
+      // A running order, so the sweep reaches its floor headings and time column (#2002).
+      stage: 'Main Floor',
+      setStart: '2026-08-15T21:00:00+02:00',
+      setEnd: '2026-08-15T23:00:00+02:00',
+    },
+    // A b2b slot, so the sweep reaches the row that joins two acts (#5745).
+    {
+      artist: { slug: 'mock-dj-a', name: 'Mock DJ A' },
+      role: 'DJ',
+      billingOrder: 2,
+      stage: 'Main Floor',
+      setStart: '2026-08-15T23:00:00+02:00',
+      slot: 1,
+      slotJoin: 'B2B',
+    },
+    {
+      artist: { slug: 'mock-dj-b', name: 'Mock DJ B' },
+      role: 'DJ',
+      billingOrder: 3,
+      stage: 'Main Floor',
+      setStart: '2026-08-15T23:00:00+02:00',
+      slot: 1,
+      slotJoin: 'B2B',
+    },
+    // A featuring, so the sweep reaches the row that joins an act and its guest with `feat.` (#5751).
+    {
+      artist: { slug: 'mock-act', name: 'Mock Act' },
+      role: 'LIVE',
+      billingOrder: 4,
+      stage: 'Main Floor',
+      setStart: '2026-08-16T01:00:00+02:00',
+      slot: 2,
+      slotJoin: 'FEAT',
+    },
+    {
+      artist: { slug: 'mock-guest', name: 'Mock Guest' },
+      role: 'GUEST',
+      billingOrder: 5,
+      stage: 'Main Floor',
+      slot: 2,
+      slotJoin: 'FEAT',
+    },
+  ],
+  promoters: [{ slug: 'mock-promoter', name: 'Mock Promoter' }],
+}
+
 export const page1 = <T>(content: T[], size: number) => ({
   content,
   page: 0,
@@ -44,65 +103,7 @@ export async function mockBff(page: Page): Promise<void> {
       eventSummaries.map((event) => ({ ...event, eventDate: from })),
     )
   })
-  await page.route(/\/api\/events\/(?!today|calendar)[^/?]+/, (route) =>
-    json(route, {
-      slug: 'tonight-show',
-      title: 'Tonight Show',
-      eventDate: '2026-08-15',
-      startTime: '21:00',
-      status: 'SCHEDULED',
-      venue: { slug: 'mock-venue', name: 'Mock Venue', address: 'Test Str. 1', city: 'Berlin' },
-      lineup: [
-        {
-          artist: { slug: 'mock-artist', name: 'Mock Artist' },
-          role: 'HEADLINER',
-          billingOrder: 1,
-          // A running order, so the sweep reaches its floor headings and time column (#2002).
-          stage: 'Main Floor',
-          setStart: '2026-08-15T21:00:00+02:00',
-          setEnd: '2026-08-15T23:00:00+02:00',
-        },
-        // A b2b slot, so the sweep reaches the row that joins two acts (#5745).
-        {
-          artist: { slug: 'mock-dj-a', name: 'Mock DJ A' },
-          role: 'DJ',
-          billingOrder: 2,
-          stage: 'Main Floor',
-          setStart: '2026-08-15T23:00:00+02:00',
-          slot: 1,
-          slotJoin: 'B2B',
-        },
-        {
-          artist: { slug: 'mock-dj-b', name: 'Mock DJ B' },
-          role: 'DJ',
-          billingOrder: 3,
-          stage: 'Main Floor',
-          setStart: '2026-08-15T23:00:00+02:00',
-          slot: 1,
-          slotJoin: 'B2B',
-        },
-        // A featuring, so the sweep reaches the row that joins an act and its guest with `feat.` (#5751).
-        {
-          artist: { slug: 'mock-act', name: 'Mock Act' },
-          role: 'LIVE',
-          billingOrder: 4,
-          stage: 'Main Floor',
-          setStart: '2026-08-16T01:00:00+02:00',
-          slot: 2,
-          slotJoin: 'FEAT',
-        },
-        {
-          artist: { slug: 'mock-guest', name: 'Mock Guest' },
-          role: 'GUEST',
-          billingOrder: 5,
-          stage: 'Main Floor',
-          slot: 2,
-          slotJoin: 'FEAT',
-        },
-      ],
-      promoters: [{ slug: 'mock-promoter', name: 'Mock Promoter' }],
-    }),
-  )
+  await page.route(/\/api\/events\/(?!today|calendar)[^/?]+/, (route) => json(route, eventDetail))
   await page.route(/\/api\/events(\?(?!.*folded=true)|$)/, (route) => json(route, page1(eventSummaries, 20)))
   await page.route(/\/api\/venues(\?|$)/, (route) =>
     json(

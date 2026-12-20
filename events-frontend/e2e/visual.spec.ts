@@ -1,5 +1,5 @@
 import process from 'node:process'
-import { mockBff } from './bff-mocks'
+import { eventDetail, json, mockBff } from './bff-mocks'
 import { expect, type Page, test } from './test'
 
 /**
@@ -29,13 +29,20 @@ const PAGES = [
   { name: 'search', path: '/en/search?q=mock', view: 'poster' },
 ] as const
 
-async function open(page: Page, path: string, view: string): Promise<void> {
+/** `override` runs after mockBff, so a route it adds is the one Playwright consults first. */
+async function open(
+  page: Page,
+  path: string,
+  view: string,
+  override?: () => Promise<void>,
+): Promise<void> {
   await page.clock.setFixedTime(NOW)
   await page.addInitScript((stored) => {
     localStorage.setItem('theme', 'light')
     localStorage.setItem('view', stored)
   }, view)
   await mockBff(page)
+  await override?.()
   await page.goto(path)
   // toHaveScreenshot then waits for two identical frames, so a list still rendering is not captured.
   await expect(page.locator('h1')).toBeVisible()
@@ -54,3 +61,21 @@ for (const width of [1280, 390]) {
     }
   })
 }
+
+// The event page's link row, which wrapped on a phone (#6958, #6977): German at 360 px is the tightest case (#6989).
+test.describe('at 360 px', () => {
+  test.use({ viewport: { width: 360, height: 900 }, colorScheme: 'light', timezoneId: 'Europe/Berlin' })
+
+  test('event links, German', async ({ page }) => {
+    await open(page, '/de/events/tonight-show', 'poster', () =>
+      page.route(/\/api\/events\/tonight-show(\?|$)/, (route) =>
+        json(route, {
+          ...eventDetail,
+          ticketUrl: 'https://tickets.example.de/tonight-show',
+          sourceUrl: 'https://venue.example.de/tonight-show',
+        }),
+      ),
+    )
+    await expect(page).toHaveScreenshot('event-links-de-360.png', { fullPage: true })
+  })
+})
