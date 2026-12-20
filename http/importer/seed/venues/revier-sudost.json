@@ -14,6 +14,7 @@
         "descriptionAlt": "Kulturgelände auf dem Areal der früheren Bärenquell-Brauerei in Niederschöneweide, das fast 25 Jahre brachlag und heute Biergarten, Märkte, Konzerte, Filmabende, Theater, Workshops und Partys beherbergt.",
         "descriptionAltLanguage": "de",
         "venueTypes": ["cultural-centre", "open-air"],
+        "capacity": 1000,
         "programmeUrl": "https://www.reviersuedost.de/programm",
         "reviewedAt": "2026-10-07T12:38:29Z"
     },
