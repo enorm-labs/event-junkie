@@ -21,6 +21,8 @@ on:
       # test_nginx_advisories.py reads the saved advisory page and the frontend's FROM line.
       - 'scripts/nginx-advisories-fixture.html'
       - 'events-frontend/Dockerfile'
+      # test_post_slides.py reads the district names.
+      - 'events-frontend/src/lib/districts.ts'
       # test_festival_match.py reads the saved programme page.
       - 'scripts/festival-match-fixture.html'
       # test_gen_alerts.py compares the committed rules with the generator's.
@@ -47,6 +49,8 @@ on:
       # test_nginx_advisories.py reads the saved advisory page and the frontend's FROM line.
       - 'scripts/nginx-advisories-fixture.html'
       - 'events-frontend/Dockerfile'
+      # test_post_slides.py reads the district names.
+      - 'events-frontend/src/lib/districts.ts'
       # test_festival_match.py reads the saved programme page.
       - 'scripts/festival-match-fixture.html'
       # test_gen_alerts.py compares the committed rules with the generator's.
@@ -126,6 +130,9 @@ jobs:
 
       - name: post-picks lists the operator's picks first and varies the rest
         run: python3 scripts/test_post_picks.py
+
+      - name: post-slides refuses an event that is off and states its facts as listed
+        run: python3 scripts/test_post_slides.py
 
       - name: seed-sources --enable leaves a closed venue's source off
         run: python3 scripts/test_seed_sources.py

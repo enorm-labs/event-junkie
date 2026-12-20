@@ -44,6 +44,7 @@ curl -s 'http://localhost:28081/api/admin/venues/manual' | jq -r 'sort_by(.progr
 scripts/instagram-posts.sh <handle>                # an Instagram-only venue's recent posts, through Business Discovery
 scripts/o2-query.sh production traffic --hours 336 | jq -r '.days[] | [.day, .frontend.page_loads, .bff.sessions, .bff.night_sessions] | @tsv'  # sessions per day
 scripts/counters.sh production | jq -r '.events[:3][] | [.views, .ticketClicks, .title] | @tsv'  # the most-viewed events of the last 14 days, with their ticket clicks
+python3 scripts/post-slides.py due                 # the Instagram post of the day, if there is one
 ```
 
 `/daily-check` does all of this and more, and writes one report with an action list. Without an agent, check these in this order:

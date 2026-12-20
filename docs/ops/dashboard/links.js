@@ -1151,6 +1151,10 @@ window.EJ_LINKS = {
         {
           "command": "scripts/counters.sh production | jq -r '.events[:3][] | [.views, .ticketClicks, .title] | @tsv'",
           "note": "the most-viewed events of the last 14 days, with their ticket clicks"
+        },
+        {
+          "command": "python3 scripts/post-slides.py due",
+          "note": "the Instagram post of the day, if there is one"
         }
       ]
     },
