@@ -38,7 +38,8 @@ and the importers already there.
    client, Reactor Netty's `WebClient`. Club Bergwerk did (#6496). Before calling a source blocked, fetch it once from a throwaway JUnit test under
    `events-importer/src/test/`: a `WebClient` on `ReactorClientHttpConnector(HttpClient.create().compress(true))` with the importer's User-Agent
    (`SCRAPER_USER_AGENT` is private, so copy the string). Run it with `--tests`, then delete it. A 200 from `java.net.http.HttpClient` proves nothing for
-   Netty, whose TLS fingerprint differs.
+   Netty, whose TLS fingerprint differs. **A pass from home is not a pass from the cluster**: the clusters fetch from Hetzner addresses, and Bergwerk got
+   Cloudflare's block page on its first import there (#6512). Say in the PR that the cluster fetch is unproven; the `## After deploy` first-import check is the test.
 4. **Classify**: JSON / API → `ApiClient.fetchJson` + a pure JSON scraper; JSON-LD → `HtmlFetcher`, read with `jsonLdEvents()` and the `schema*` readers;
    server-rendered HTML → Jsoup; **JS-rendered with no API → stop and flag** (Playwright is not in the project, ADR-007 §3, and adding it is a separate decision).
 5. **Page pattern**: single page, list+detail or paginated. **First page only** (ADR-007 § Pagination); a venue that truly needs more loops inside

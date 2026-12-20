@@ -8,6 +8,9 @@ description: "The full pre-PR sequence; the prompt is the check list, and it run
 Run the full pre-PR verification sequence — backend, frontend, documents, infrastructure, chart — then report what passed, what failed, and the first
 actionable failure. **This file is the check list**; a subset chosen by hand has cost a CI cycle before.
 
+**Judge a gate by its own exit code.** Redirect it to a file and print the code: `./gradlew … > build/gate.log 2>&1; echo "exit=$?"`, then grep the log.
+Piped into `tail` or `grep`, the exit code is the pipe's, and a failed detekt run reads green (#5644).
+
 ## What it runs
 
 ### Backend (from repo root)
@@ -52,7 +55,8 @@ scripts/migration-versions.sh         # no two Flyway migrations share a version
 scripts/dev-seed-parity.sh check      # dev-seed.http ↔ the venue files under http/importer/seed/venues/ it is generated from (#2824)
 ```
 
-Each takes under a second and reaches no network; `--help` on any of them says what it checks and why. `scripts/comment-density.sh` measures and gates nothing.
+Each takes under a second and reaches no network; `--help` on any of them says what it checks and why. **Stage new files first** (`git add -N <file>`):
+`comment-lint.sh` and other gates list files with `git ls-files`, so an untracked file passes unread here and fails in CI (#6738). `scripts/comment-density.sh` measures and gates nothing.
 
 ### Markdown (only when the diff touches any `.md` file)
 

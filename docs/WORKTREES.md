@@ -28,6 +28,9 @@ single-tenant resources.
 **Shared:** the port-forwards of `scripts/ej.sh`. It records them under `ej/` in the shared `.git` directory. `up` in a worktree uses the forwards that
 another checkout started. `down` in any checkout stops them.
 
+**Shared:** `FETCH_HEAD`. It is in the shared `.git` directory, so the `git fetch` of another session can replace it between two of your commands. Fetch
+the branch, then use `origin/<branch>` in each command after it. Do not use `FETCH_HEAD`.
+
 So the rule is: **edit in parallel, run the stack one worktree at a time.**
 
 **An agent always works in a worktree of its own.** The main checkout belongs to the operator. An agent reads there and runs gates there. It does not

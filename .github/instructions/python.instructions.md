@@ -18,6 +18,8 @@ The scripts under `scripts/` and `deploy/`, plus `infra/check_user_data.py`, and
   `E`, `F`, `W`, `B`, `I`. The pin is `RUFF_VERSION` in `validate-python.yml`; the commit hook uses the `ruff` on `$PATH` (`brew install ruff`), the
   way ShellCheck does. Without one, `uvx ruff@<RUFF_VERSION>` runs the pinned release. **Not selected on purpose:** `UP031`, because `%`-formatting is
   deliberate in code that runs under whatever `python3` a machine has, and `PLW1510`, because every `subprocess.run` here reads its own `returncode`.
+  **`F401` misses an unused `import urllib.request` while another `urllib` submodule is imported**: each import binds the name `urllib`, so one used
+  submodule hides the other (#6030). After removing a `urllib` call, search the file for `urllib.<submodule>.` by hand.
 - **Tests are plain scripts, not pytest.** Each `test_*.py` under `scripts/` and `deploy/` counts its checks and exits non-zero, and
   `validate-python.yml` runs every one. A handful of files does not justify a runner. The next test follows the same shape, and goes into that workflow. A sibling whose name has a hyphen loads through `importlib.util.spec_from_file_location`.
 - **Importing a sibling from a test**: `sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))`, then the import with `# noqa: E402`. The
