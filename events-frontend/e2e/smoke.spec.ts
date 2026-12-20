@@ -123,7 +123,10 @@ for (const locale of ['en', 'de']) {
       // A flex row out of room shrinks the logo first, so "Event Junkie" broke onto two lines and
       // nothing overflowed (#2357): one line. Counted as the text's line boxes rather than measured
       // against the line height, because the stamp frame's padding and tilt make one line taller.
-      const lines = await nav.locator('.font-wordmark').evaluate(wordmarkLines)
+      const lines = await nav
+        .getByRole('link', { name: 'Event Junkie', exact: true })
+        .locator('.font-wordmark')
+        .evaluate(wordmarkLines)
       expect(lines, `wordmark wraps at ${width}px`).toBe(1)
 
       // The right-most control must land inside the viewport, not merely inside a clipped nav.

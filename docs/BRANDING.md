@@ -279,7 +279,7 @@ than four marks (#6914).
 **The Instagram and Facebook profile picture is the one exception to the block.** Both crop it to a circle, and a square that fits inside the circle leaves the letters
 too small in comments. It keeps the tilt, the letters and the one ink, and the ground fills the circle.
 
-**A new logo surface picks from the family, not from scratch.** Wide or square decides frame or block; its size decides the texture. The `BETA` marker
+**A new logo surface picks from the family, not from scratch.** Wide or square decides frame or block; its size decides the texture. The `beta` marker
 (§5.11) is not a member: it is a UI state beside the logo, so it is a plain superscript in the accent colour, never a second stamp.
 
 **The typeface is Rubik Distressed, and the licence is why.** It is **SIL Open Font License 1.1**, so commercial and logo use are permitted outright, with
@@ -417,7 +417,7 @@ Dark is stored in `localStorage` and wins on later visits. Picking System again 
   96 px** (§4b), so the face that gives the identity its personality is structurally unusable as live type. And most remaining headings are **scraped content** —
   event and venue titles — where a characterful face is a liability against long strings and whatever the venues type. The personality was bought in the stamp,
   at a size where legibility is not at risk.
-- **Wordmark:** **Rubik**, self-hosted via `@fontsource-variable/rubik` (OFL-1.1), loaded for the header and footer wordmark and **nowhere else** — the small
+- **Wordmark:** **Rubik**, self-hosted via `@fontsource-variable/rubik` (OFL-1.1), loaded for the header and footer wordmark and the `beta` marker beside it, and **nowhere else** — the small
   badge's Rubik Bold letters are outlined paths, not the font — set **all-caps** to
   match the stamp — via `text-transform`, so the DOM text stays _Event Junkie_ and the home link's accessible name is read as words rather than spelled out.
   No tracking utility: the default is what the stamp's own wordmark is set at, and the `tracking-tight` it replaced was a lowercase setting that cramps caps.
@@ -602,8 +602,9 @@ three aligned rows of pills, each pill opening the list filtered by it. A featur
 the features rest on, each page once.
 
 **The `beta` marker left the pill on 2026-12-18.** It is a link to the paragraph that explains what beta means here, so it stays a control, but a pill beside
-the logo read as one more filter chip. At every width it is a mono superscript in the accent colour, with no frame and no tilt, tucked against the logo's
-top-right corner. Badge and framed wordmark are both tilted stamps (§4b), and a second stamp beside either would compete. The superscript is narrower than
+the logo read as one more filter chip. At every width it is a lowercase superscript in the wordmark's Rubik, medium weight, in the accent colour, with no frame
+and no tilt, tucked against the logo's top-right corner. It shares the wordmark's face so it reads as a note on the logo,
+not as a second label. In mono capitals it read as an eyebrow. Badge and framed wordmark are both tilted stamps (§4b), and a second stamp beside either would compete. The superscript is narrower than
 the pill, so the marker stays in the header down to 360 px.
 
 **Colour is emphasis on the word, never instead of it** (WCAG 1.4.1). `Sold out` stays the word `Sold out`. The three state colours were measured as text on
