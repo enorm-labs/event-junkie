@@ -8,7 +8,7 @@ import java.time.LocalDate
 class ElfsightOccurrenceDatesTest {
     private val today = LocalDate.of(2026, 10, 1)
 
-    private fun dates(node: ElfsightEventNode) = elfsightOccurrenceDates(node, LocalDate.parse(node.start!!.date), today, "Test", node.id!!)
+    private fun dates(node: ElfsightEventNode) = elfsightOccurrenceDates(node, LocalDate.parse(node.start!!.date!!), today, "Test", node.id!!)
 
     private fun monthly(
         start: String,

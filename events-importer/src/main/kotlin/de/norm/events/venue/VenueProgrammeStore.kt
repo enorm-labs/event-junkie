@@ -109,7 +109,7 @@ class VenueProgrammeStore(
          * The family CTEs over `win`: the threshold counts, the declared house families, and `fam_pick`, which
          * keeps a family above both thresholds or declared by the house genre.
          */
-        private val FAMILY_CTES =
+        private const val FAMILY_CTES =
             """
             fam AS (
                 SELECT w.venue_id, gt.family AS val, count(DISTINCT w.id) AS n

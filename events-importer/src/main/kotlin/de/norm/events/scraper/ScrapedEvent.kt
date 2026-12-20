@@ -238,7 +238,7 @@ data class ScrapedEvent(
      * @param venueSlug the venue's slug, in the event slug for cross-venue uniqueness.
      * @param slugDiscriminator appended to separate two sittings of one production on one day. Only
      * the whole scrape can see a collision, so
-     * `EventUpsertService`[de.norm.events.scraper.EventUpsertService] computes it. Null for the
+     * [EventUpsertService][de.norm.events.importing.EventUpsertService] computes it. Null for the
      * overwhelming majority.
      */
     @Suppress("LongParameterList") // A row-to-response mapper takes one parameter per column it cannot read off the entity.

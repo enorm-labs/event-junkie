@@ -42,7 +42,7 @@ class PankeProgrammePageScraperTest {
     fun `reads the venue's upcoming list and leaves its past one alone`() {
         // The page renders 29 articles from one template; 9 sit under UPCOMING EVENTS, one of them the market.
         events shouldHaveSize 8
-        events.map { it.eventDate }.min() shouldBe LocalDate.of(2026, 8, 5)
+        events.minOf { it.eventDate } shouldBe LocalDate.of(2026, 8, 5)
         events.none { it.eventDate < LocalDate.of(2026, 8, 5) } shouldBe true
     }
 

@@ -180,7 +180,7 @@ class FlyerAnswerValidatorTest {
         val mapper: JsonMapper = JsonMapper.builder().build()
 
         /** The Club OST flyer of the 2026-11-19 sample in #5048. */
-        val SAVORY =
+        const val SAVORY =
             """
             SAVORY
             19 NOVEMBER 2026

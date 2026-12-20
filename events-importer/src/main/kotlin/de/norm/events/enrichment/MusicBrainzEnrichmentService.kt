@@ -20,7 +20,7 @@ import kotlin.time.TimeMark
  * for an ensemble when and where it formed, the Commons picture its Wikidata item names (ADR-031,
  * step C), and an ensemble's Wikipedia lead (step C+).
  *
- * Runs after [MusicBrainzLookupService] on [ArtistLookupSweep]'s tick, and for the same reasons:
+ * Runs after [MusicBrainzLookupService] on [ArtistLookupSweep][de.norm.events.importing.ArtistLookupSweep]'s tick, and for the same reasons:
  * derived data, a retry on failure, never a `FAILED` source. The touched rows come first, then a
  * slice of the backfill. Each row costs one MusicBrainz request and, when the entity links a Wikidata
  * item, two at Wikimedia for a missing picture and two for a missing ensemble description.

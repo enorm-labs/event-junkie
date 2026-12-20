@@ -37,7 +37,6 @@ class TheaterschiffPotsdamSpielplanScraper(
         document
             .select(CARD)
             .parseListing(logger, "Theaterschiff Potsdam card", url = baseUrl) { toScrapedEvent(it) }
-            .filterNotNull()
 
     private fun toScrapedEvent(card: Element): ScrapedEvent? {
         val title = card.field(TITLE) ?: return null

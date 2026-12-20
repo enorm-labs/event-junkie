@@ -29,6 +29,4 @@ interface EventArtistRepository : CoroutineCrudRepository<EventArtistEntity, Lon
 
 interface EventPromoterRepository : CoroutineCrudRepository<EventPromoterEntity, Long> {
     fun findByEventId(eventId: Long): Flow<EventPromoterEntity>
-
-    fun findByEventIdIn(eventIds: Collection<Long>): Flow<EventPromoterEntity>
 }

@@ -134,7 +134,7 @@ class LidoWebsiteImporterTest {
               <div class="event-ticket__type"><div class="event-ticket__type__label">$typeLabel</div></div>
             </header></article></body></html>
             """.trimIndent()
-        val detailUrl = "$sourceUrl" + "events/$slug"
+        val detailUrl = "${sourceUrl}events/$slug"
         coEvery { htmlFetcher.fetch(sourceUrl, any(), any()) } returns
             FetchResult.Success(document = Jsoup.parse(overview, sourceUrl), etag = null, lastModified = null)
         coEvery { htmlFetcher.fetchDocument(detailUrl) } returns Jsoup.parse(detail, detailUrl)

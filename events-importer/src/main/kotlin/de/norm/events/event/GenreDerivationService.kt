@@ -240,7 +240,7 @@ class GenreDerivationService(
         const val MAX_WIKIDATA_GENRES = 3
         const val HOUSE_KEY_SEPARATOR = "|"
 
-        val BILLED_NAMES =
+        const val BILLED_NAMES =
             """
             SELECT ea.event_id, a.name
             FROM $EVENTS_SCHEMA.event_artist ea
@@ -248,7 +248,7 @@ class GenreDerivationService(
             WHERE ea.event_id = ANY(:ids)
             """.trimIndent()
 
-        val WIKIDATA_ACT_GENRES =
+        const val WIKIDATA_ACT_GENRES =
             """
             SELECT ea.event_id, a.wikidata_genres
             FROM $EVENTS_SCHEMA.event_artist ea
@@ -259,7 +259,7 @@ class GenreDerivationService(
             """.trimIndent()
 
         /** Ties break on the tag name, so a re-import derives the same tags. `:house` holds `source_type|house genre` keys. */
-        val ARTIST_TAGS =
+        const val ARTIST_TAGS =
             """
             SELECT ea.event_id, egt.genre_tag_id
             FROM $EVENTS_SCHEMA.event_artist ea

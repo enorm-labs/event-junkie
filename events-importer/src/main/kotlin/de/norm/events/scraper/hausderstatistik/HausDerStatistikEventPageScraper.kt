@@ -50,7 +50,9 @@ class HausDerStatistikEventPageScraper {
     private fun Document.sidebarCell(label: String): String? =
         select("article.event .entry-content .column.is-4 > p")
             .firstOrNull { it.selectFirst("strong")?.text() == label }
-            ?.let { paragraph -> paragraph.text().removePrefix(label).blankToNull() }
+            ?.text()
+            ?.removePrefix(label)
+            ?.blankToNull()
 
     private companion object {
         /** The whole cell is one amount, with or without its currency. */

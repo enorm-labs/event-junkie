@@ -73,7 +73,7 @@ class FrachtkanteOverviewPageScraper {
             eventDate = eventDate,
             startTime = startTime,
             endDate = endDate,
-            endTime = clockEnd?.takeIf { endDate != null },
+            endTime = clockEnd,
             sourceUrl = baseUrl,
             sourceId = EventSource.FRACHTKANTE.dateTitleId(eventDate, title),
             ticketUrl = body?.select("a[href]")?.map { it.absUrl("href") }?.firstOrNull { it.startsWith("http") }

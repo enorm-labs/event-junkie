@@ -98,7 +98,7 @@ class KlunkerkranichDetailPageScraper {
      * The block runs from the last `*<Room>:` heading to the `_*_` rule, one billing per line. Four kinds
      * of line are no billing and are dropped: a web address, a credit ("hosted by Gieza Poke", "presented
      * by …"), the venue's `no clouds` note for an act without a SoundCloud, and the night's own name. A
-     * trailing `[affiliation]` is cut ("JaMoll [Sumpfkrüge]"). The `*live` marker and a `DJ Set by` label
+     * trailing `[affiliation]` is cut (`JaMoll [Sumpfkrüge]`). The `*live` marker and a `DJ Set by` label
      * stay for the caller, which reads the role from them as it does on the listing's title.
      *
      * Empty when the page has no room heading followed by a block.
@@ -167,7 +167,7 @@ class KlunkerkranichDetailPageScraper {
         /** The `*` prefixed to each room — "*Wohnzimmer", "*Ostflügel", "*Club „Hinter den Alpen“". */
         const val ROOM_LABEL_MARKER = "*"
 
-        /** A trailing `[affiliation]` on a line-up line — "JaMoll [Sumpfkrüge]". */
+        /** A trailing `[affiliation]` on a line-up line — `JaMoll [Sumpfkrüge]`. */
         val AFFILIATION = Regex("""\s*\[[^\]]*]\s*$""")
 
         /** A web address in the line-up block — the act's Instagram or Discogs page. */

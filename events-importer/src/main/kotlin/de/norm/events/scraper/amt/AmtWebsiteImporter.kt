@@ -21,7 +21,7 @@ import org.springframework.stereotype.Component
  * Conditional requests are intentionally **not** used: the entry-page ETag changes only when a
  * month is added, not when a night is edited within one, so relying on it would miss mid-month
  * edits. Every run re-fetches entry and month pages and relies on idempotent `sourceId` upserts
- * — [ImportResult.Success] with `null` cache headers (no `NotModified` path). Past-dated nights
+ * — [ImportResult.Success][de.norm.events.scraper.ImportResult.Success] with `null` cache headers (no `NotModified` path). Past-dated nights
  * left on the current-month page are dropped centrally at persistence (`EventUpsertService`).
  *
  * The venue leaves gaps: from September 2026 it stopped filling its own months for a while and

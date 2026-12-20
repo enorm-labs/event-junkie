@@ -25,7 +25,7 @@ data class EventEntity(
     val venueId: Long,
     /** The room the whole event is in, as the venue names it. A lineup split across rooms uses `stage` instead (#316). */
     val room: String? = null,
-    /** FK to [de.norm.events.scraper.EventSourceEntity] that imported this event, or null for manually created events. */
+    /** FK to [de.norm.events.importing.EventSourceEntity] that imported this event, or null for manually created events. */
     val eventSourceId: Long? = null,
     val title: String,
     val subtitle: String? = null,

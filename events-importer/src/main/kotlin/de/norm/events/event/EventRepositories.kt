@@ -72,7 +72,7 @@ interface EventRepository : CoroutineCrudRepository<EventEntity, Long> {
      * and that one source writes nothing for a fortnight.
      *
      * **A source holding nothing produces no row**, which is the trap #618 already paid for once —
-     * absence looks exactly like health. [de.norm.events.scraper.MetricsRefreshService] therefore
+     * absence looks exactly like health. [de.norm.events.importing.MetricsRefreshService] therefore
      * publishes an explicit zero for every enabled source this query does not return.
      *
      * `event_source_id IS NOT NULL` drops events created by hand through the admin API: no source to

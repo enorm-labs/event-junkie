@@ -48,7 +48,7 @@ class ImageDerivativeService(
         if (pending.isEmpty()) return DerivativeOutcome()
 
         var outcome = DerivativeOutcome()
-        pending.forEach { outcome = outcome + generateFor(it) }
+        pending.forEach { outcome += generateFor(it) }
 
         metrics.recordDerivativePass(outcome)
         logger.info { "Derivative pass: $outcome" }

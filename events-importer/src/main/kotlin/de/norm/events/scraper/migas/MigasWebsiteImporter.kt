@@ -25,7 +25,7 @@ import java.net.URI
  * the server honours `If-Modified-Since`, but the header tracks when the page was last *edited*
  * while the listing is filtered server-side to upcoming events and rolls forward on its own —
  * a stored value returns 304 for as long as nobody edits the page, freezing the programme in
- * both directions. [etag] and [lastModified] are accepted to satisfy [EventImporter] and
+ * both directions. `etag` and `lastModified` are accepted to satisfy [EventImporter] and
  * ignored: every run re-fetches and relies on idempotent `sourceId` upserts, returning `null`
  * cache headers so there is nothing to replay (and no [ImportResult.NotModified] path).
  * Havanna's derived weekly occurrences are disabled for the same reason.

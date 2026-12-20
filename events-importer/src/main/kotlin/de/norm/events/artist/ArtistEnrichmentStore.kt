@@ -9,7 +9,7 @@ import org.springframework.stereotype.Repository
  * Writes what the MusicBrainz enrichment filled, and only that (ADR-031, step C).
  *
  * One UPDATE over the columns the sweep decided on, never a `save`: `save` writes every column, and
- * the name changes only in letter case, when [ArtistEnrichment][de.norm.events.scraper.ArtistEnrichment]
+ * the name changes only in letter case, when [ArtistEnrichment][de.norm.events.enrichment.ArtistEnrichment]
  * says so (#2317). The column names come from [COLUMNS], so the SQL is assembled from a fixed
  * vocabulary and every value is bound.
  *

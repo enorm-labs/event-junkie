@@ -70,7 +70,8 @@ class GenreTagAssociationSync(
 
     /**
      * Synchronizes the source's genre tags by diff. A derived tag (ADR-047) stays while the source names none, for
-     * [GenreDerivationService] to replace. Once the source names a genre, a derived row of that tag becomes a source row and the rest go.
+     * [GenreDerivationService][de.norm.events.event.GenreDerivationService] to replace. Once the source names a genre,
+     * a derived row of that tag becomes a source row and the rest go.
      */
     suspend fun syncGenreTagAssociations(
         savedEvents: List<EventEntity>,

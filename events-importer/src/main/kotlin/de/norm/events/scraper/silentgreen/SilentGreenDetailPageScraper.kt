@@ -401,7 +401,7 @@ data class SilentGreenEventDetails(
     /**
      * Returns [event] with the fields the calendar row could not supply filled from this page. An
      * exhibition also takes the page's span: the calendar lists only the days inside the scraped
-     * months. The days then fold in [collapseExhibitionRuns]; a festival's days keep their dates.
+     * months. The days then fold in [collapseExhibitionRuns][de.norm.events.scraper.collapseExhibitionRuns]; a festival's days keep their dates.
      * A day's [dailyHours] apply only when neither time cell gives a start. A concert's blurb `Mit:`
      * line replaces the title's acts, and a concert's or festival's `Line-up:` paragraph comes before both.
      */

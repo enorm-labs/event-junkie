@@ -26,7 +26,7 @@ class GalilaeakircheOverviewPageScraperTest {
     @Test
     fun `reads each upcoming event once and skips the archive`() {
         events shouldHaveSize 10
-        events.map { it.eventDate }.min() shouldBe LocalDate.of(2026, 10, 16)
+        events.minOf { it.eventDate } shouldBe LocalDate.of(2026, 10, 16)
         events.none { it.sourceId == "galilaeakirche:pulp-what-do-you-do-for-an-encore" } shouldBe true
     }
 

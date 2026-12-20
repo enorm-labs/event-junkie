@@ -19,7 +19,7 @@ import kotlin.time.TimeMark
  * **Only a row whose MusicBrainz verdict is `NONE`.** MusicBrainz stays the hub (ADR-031). An EXACT
  * row gets its Discogs link from MusicBrainz's own relationships, and Discogs cannot settle an
  * AMBIGUOUS one, because its search returns no country to break the tie. So this runs last on
- * [ArtistLookupSweep]'s tick, after the MusicBrainz lookup, and for the same reasons: a verdict is
+ * [ArtistLookupSweep][de.norm.events.importing.ArtistLookupSweep]'s tick, after the MusicBrainz lookup, and for the same reasons: a verdict is
  * derived, and Discogs being slow or down must not fail a scrape.
  *
  * **The same queue as MusicBrainz's.** The touched rows first, then the oldest unasked `NONE` rows

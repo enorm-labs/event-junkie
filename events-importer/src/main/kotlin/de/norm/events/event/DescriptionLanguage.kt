@@ -13,7 +13,7 @@ import java.util.HexFormat
  * adds [UNDETERMINED] for a text that is neither of our two for certain: one the Spanish, French,
  * Italian and Turkish stop words lead (#4685), or one written mostly in a non-Latin script (#4665).
  * The rule is deliberately not a library. Lingua ships every language model in one jar for a question with two
- * answers, and a stop-word count is measured on the real corpus in [DescriptionLanguageTest].
+ * answers, and a stop-word count is measured on the real corpus in `DescriptionLanguageTest`.
  */
 enum class DescriptionLanguage(
     val code: String

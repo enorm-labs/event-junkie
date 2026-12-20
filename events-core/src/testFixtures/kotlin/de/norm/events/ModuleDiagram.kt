@@ -83,7 +83,7 @@ object ModuleDiagram {
         val text = document.readText()
         val start = text.indexOf(START)
         val end = text.indexOf(END)
-        return if (start < 0 || end <= start) "<no $START … $END markers>" else text.substring(start, end + END.length)
+        return if (start !in 0..<end) "<no $START … $END markers>" else text.substring(start, end + END.length)
     }
 
     private fun write(
@@ -96,7 +96,7 @@ object ModuleDiagram {
         val start = text.indexOf(START)
         val end = text.indexOf(END)
         document.writeText(
-            if (start < 0 || end <= start) {
+            if (start !in 0..<end) {
                 text + expected + "\n"
             } else {
                 text.substring(0, start) + expected + text.substring(end + END.length)

@@ -5,7 +5,7 @@ import org.springframework.util.unit.DataSize
 
 /**
  * Whether the API hands out our own copy of a venue image, and where it reads the bytes from.
- * [enabled] is the switch ADR-019 comes down to: off, a response carries the venue's URL; on, a
+ * [Serving.enabled] is the switch ADR-019 comes down to: off, a response carries the venue's URL; on, a
  * path on our own origin, and an image with no derivative yet is reported absent rather than
  * hotlinked. So it must not be turned on before the derivatives exist, or the backlog shows as
  * blank cards (`docs/ops/PLATFORM_SETUP.md` records the order).

@@ -9,7 +9,7 @@ import org.springframework.data.relational.core.mapping.Table
 import java.time.Instant
 
 /**
- * R2DBC entity for the `event_source` table: which URL to scrape, which [EventImporter] to use,
+ * R2DBC entity for the `event_source` table: which URL to scrape, which [EventImporter][de.norm.events.scraper.EventImporter] to use,
  * cached conditional-request headers, and the result of the last run.
  */
 @Table("event_source")
@@ -22,7 +22,10 @@ data class EventSourceEntity(
     val slug: String,
     /** The event listing page URL to scrape. */
     val url: String,
-    /** Maps to an [EventSource] enum value identifying which [EventImporter] handles this source. */
+    /**
+     * Maps to an [EventSource][de.norm.events.scraper.EventSource] enum value identifying which
+     * [EventImporter][de.norm.events.scraper.EventImporter] handles this source.
+     */
     val sourceType: String,
     val enabled: Boolean = true,
     val importIntervalMinutes: Int = DEFAULT_IMPORT_INTERVAL_MINUTES,
@@ -88,7 +91,7 @@ data class EventSourceEntity(
     /** Error message from the last failed import, `null` if the last run succeeded. */
     val lastError: String? = null,
     /**
-     * The class of the last failure, one of [ScrapeFailureReason]'s constants, or `null` when the
+     * The class of the last failure, one of [ScrapeFailureReason][de.norm.events.scraper.ScrapeFailureReason]'s constants, or `null` when the
      * last run succeeded (#708). [lastError] says what went wrong for one source; this is the column
      * that can be counted across all of them, which is the difference between a venue's DNS and ours.
      */

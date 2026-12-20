@@ -35,7 +35,7 @@ import java.time.OffsetDateTime
  * The modal supplies every field except the category, read from the anchor. Two of its button
  * attributes carry what nothing else states: `data-start-date` on the add-to-calendar button
  * is a full ISO-8601 offset datetime and the only place the year appears — every human
- * rendering is year-less (`we · 05.08 · 20:00`) — so no [inferYearForWeekday] here; `data-url`
+ * rendering is year-less (`we · 05.08 · 20:00`) — so no [inferYearForWeekday][de.norm.events.scraper.inferYearForWeekday] here; `data-url`
  * on the share button is the canonical permalink, supplying `sourceUrl` and the `sourceId` slug.
  *
  * **Images on the first page are lazy-loaded**: `src` is an SVG placeholder, the file is in `data-src`.

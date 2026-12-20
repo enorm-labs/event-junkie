@@ -478,7 +478,6 @@ private val NAME_CORRECTIONS: Map<String, String> =
         // Lido credits "Atoc Live"; the company is ATOC Soundlab (#1343).
         "atoc" to "ATOC Soundlab",
         "atoclive" to "ATOC Soundlab",
-        "atocsoundlab" to "ATOC Soundlab",
         // Credits whose descriptor the strip took and #1318 read as fragments (#1361); the initialisms
         // keep their descriptor now, and these restore rows stored before.
         "act" to "ACT Agency",

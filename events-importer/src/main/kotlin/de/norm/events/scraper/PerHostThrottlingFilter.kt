@@ -21,7 +21,7 @@ import kotlin.time.TimeSource
  *
  * **A seam for tests, and one abstraction rather than two on purpose (#408.)** Throttling is a
  * statement about time, so a test for it either virtualises time or measures the wall clock — and
- * measuring the wall clock is what made [PerHostThrottlingFilterTest] flaky on a loaded CI runner.
+ * measuring the wall clock is what made `PerHostThrottlingFilterTest` flaky on a loaded CI runner.
  * Reading the clock and waiting have to move together: two independent seams would let a test
  * advance the clock without waiting, or wait without advancing, and neither resembles reality.
  * Implementing both here means a test double where `wait` advances its own clock is automatically

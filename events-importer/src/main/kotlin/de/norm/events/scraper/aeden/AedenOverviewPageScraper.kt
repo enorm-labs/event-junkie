@@ -122,7 +122,7 @@ class AedenOverviewPageScraper {
 
     /**
      * Whether [line] is an "act still to be announced" note rather than a name. Complements the
-     * shared [isNonArtistName] denylist, which matches only the bare `TBA`/`N.N.` tokens — ÆDEN
+     * shared [isNonArtistName][de.norm.events.scraper.isNonArtistName] denylist, which matches only the bare `TBA`/`N.N.` tokens — ÆDEN
      * writes the announcement as a sentence (`TBA soon..`, `More TBA soon…`) and books unnamed
      * slots as `SECRET ACT`.
      */

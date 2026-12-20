@@ -235,7 +235,7 @@ class EventCalendarIcsPropertyTest {
             artistNames = emptyList()
         )
 
-        /** What a client reads back from [text]: every line break as LF, no other control character but tab. */
+        /** What a client reads back from a TEXT value: every line break as LF, no other control character but tab. */
         fun String.asTextValue(): String = replace(Regex("\r\n|\r"), "\n").filterNot { it.isISOControl() && it != '\t' && it != '\n' }
 
         /** RFC 5545 TEXT unescaping: `\n` or `\N` is a line break, any other escaped character stands for itself. */

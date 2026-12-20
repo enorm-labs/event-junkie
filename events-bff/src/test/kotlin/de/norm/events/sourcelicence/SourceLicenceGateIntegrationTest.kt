@@ -9,7 +9,7 @@ import org.springframework.r2dbc.core.awaitSingle
 import java.time.LocalDate
 
 /**
- * Proves the gate over HTTP. [SourceLicencesTest] pins the rule; this pins the wiring: both
+ * Proves the gate over HTTP. `SourceLicencesTest` in `events-core` pins the rule; this pins the wiring: both
  * read paths apply it, the two fields are answered independently, and an event whose source was
  * deleted still displays.
  */
