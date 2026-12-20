@@ -104,11 +104,17 @@ This is the standard "ship it" flow — the manual equivalent of
 
 8. **Watch the checks in the background.** Start the watcher right after `gh pr create`, as a background task (in Claude Code, `run_in_background`), and
    carry on. The watcher exits on the **first failed check**, so the notification brings you back as soon as a build breaks, not when the last check ends.
-   Otherwise it exits when every check has passed. Do not call the PR green, and do not hand it over as done, before a `done` notification arrives.
+   Otherwise it exits when every required context of the ruleset has passed. Do not call the PR green, and do not hand it over as done, before a `done`
+   notification arrives.
 
     ```sh
-    scripts/watch-pr-checks.sh <n>     # run_in_background; prints `watcher: fail` or `watcher: done`
+    scripts/watch-pr-checks.sh <n>     # run_in_background; prints `watcher: fail`, `watcher: done` or `watcher: stalled`
     ```
+
+    - **`watcher: done (hold)`** is green apart from the Merge gate, which the `hold` label fails on purpose. Never remove `hold` to turn it green: that is
+      the operator's call.
+    - **`watcher: stalled`** means the head has no `pull_request` run ten minutes on: GitHub lost the `opened` event. Run the `gh pr close` and
+      `gh pr reopen` it prints, then start the watcher again.
 
     - **One watcher per PR.** A session that opened several PRs starts one background watcher for each, each with its own PR number.
     - **`fail` does not mean the other checks finished.** They keep running. Read the remaining results with `gh pr checks <n>` before you push the

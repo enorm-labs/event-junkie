@@ -90,6 +90,11 @@ jobs:
       - name: Assert what version.sh deserved decides
         run: scripts/version-deserved-test.sh
 
+      # The CI watcher once called a PR green after one check and red on a held PR (#7050); a wrong verdict sends a
+      # session the wrong way and fails nothing. Needs only jq.
+      - name: Assert what watch-pr-checks.sh decides
+        run: scripts/watch-pr-checks-test.sh
+
       # Every way the release summary can be wrong is quiet, and the release that shows it up is already out.
       - name: Assert what release-highlights.sh summarises
         run: scripts/release-highlights-test.sh
