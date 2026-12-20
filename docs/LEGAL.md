@@ -406,6 +406,9 @@ below does not change. No caption and no image reaches the site. The
 event links the post. The notice names the source in a paragraph of its own, after the sisy.fan paragraph, and names
 the captions under Anthropic in §5.
 
+**The comments on our own Instagram posts are counted, not stored.** `scripts/post-publish.py comments` runs on the operator's computer. It reads the
+comments of the last posts through the Graph API, and prints a number and the link of the post. It prints and stores no name and no text.
+
 **The Deutscher Wetterdienst is a source of the same kind** (ADR-057, [#2726](https://github.com/enorm-labs/event-junkie/issues/2726)).
 Every six hours the BFF reads the MOSMIX forecast file of station 10384 from `opendata.dwd.de`. The request is a GET
 for a fixed URL. It carries no visitor data and no personal data, and the visitor's browser never contacts the DWD. What

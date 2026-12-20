@@ -4,21 +4,27 @@
     python3 scripts/post-publish.py token                           # once per token: store the publishing token
     python3 scripts/post-publish.py publish temp/instagram/<post>   # dry run: build, check the token, show the post
     python3 scripts/post-publish.py publish temp/instagram/<post> --apply
+    python3 scripts/post-publish.py comments                        # read-only: posts with comments we did not answer
 
 With `--apply` the post is public, so run it only after a person has looked at the slides. It builds the post again and
 stops when a slide or the caption changed since the last build, because nobody has seen that one. It refuses a post that
 is marked as posted.
 
 Meta fetches each slide from a public URL. The slides go to the public bucket of our own images under `instagram/` and
-are deleted at the end, also after a failure. The keys come from the
-keychain items `infra/.envrc` loads too.
+are deleted at the end, also after a failure. The keys come from the keychain items `infra/.envrc` loads too.
 
-The token belongs to an app of its own, with Unified Login and two permissions: instagram_basic and
-instagram_content_publish. The importer's token (ADR-048) cannot publish, and stays that way. `token` reads it without
-echo, checks that it is for our account, and stores it in the keychain item `instagram-publish-token`.
+`comments` counts the comments of the last 7 days, or of `--days`, that have no reply from us, and links their posts. A
+like is no reply: Meta does not say what we liked. It prints no name and no text: what people write to us is for the
+operator to read, in the app.
+
+The token belongs to an app of its own, with Unified Login. The calls here need instagram_basic,
+instagram_content_publish and instagram_manage_comments. The importer's token (ADR-048) cannot publish, and stays that
+way. `token` reads it without echo, checks that it is for our account, and stores it in the keychain item
+`instagram-publish-token`.
 """
 
 import argparse
+import datetime
 import getpass
 import hashlib
 import importlib.util
@@ -44,6 +50,8 @@ BUCKET_KEYS = ("event-junkie-s3-access-key", "event-junkie-s3-secret-key")
 POLL_SECONDS = 3
 POLLS = 60
 UNCONFIRMED = "unconfirmed"
+COMMENT_DAYS = 7
+POSTS = 25
 
 
 class Refused(Exception):
@@ -110,6 +118,30 @@ class Meta:
 
     def link(self, media):
         return self.call("read the post", f"{media}?fields=permalink").get("permalink", "")
+
+    def unanswered(self, now, days=COMMENT_DAYS):
+        """The link and the number of open comments of each recent post that has one."""
+        listed = self.call("read the posts", f"{self.account()}/media?fields=id,permalink,comments_count&limit={POSTS}")
+        found = []
+        for post in listed["data"]:
+            if not post["comments_count"]:
+                continue
+            fields = "id,timestamp,username,replies.limit(50){username}"
+            comments = self.call("read the comments", f"{post['id']}/comments?fields={fields}&limit=100")["data"]
+            if number := sum(is_open(c, now, days) for c in comments):
+                found.append((post["permalink"], number))
+        return found
+
+
+def is_open(comment, now, days):
+    """Whether a comment is recent, not ours, and without a reply from us."""
+    written = datetime.datetime.strptime(comment["timestamp"], "%Y-%m-%dT%H:%M:%S%z")
+    replies = comment.get("replies", {}).get("data", [])
+    return (
+        now - written <= datetime.timedelta(days=days)
+        and comment["username"] != ACCOUNT
+        and all(r["username"] != ACCOUNT for r in replies)
+    )
 
 
 def reason(error):
@@ -244,6 +276,15 @@ def run_publish(args):
     return 0
 
 
+def run_comments(args):
+    found = Meta(read_token()).unanswered(datetime.datetime.now(datetime.UTC), args.days)
+    for link, number in found:
+        print(f"{number} without a reply from us: {link}")
+    if not found:
+        print(f"No comment without a reply from us, last {args.days} day(s)")
+    return 0
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -251,9 +292,14 @@ def main():
     publish = commands.add_parser("publish", help="publish a built post; a dry run without --apply")
     publish.add_argument("post", type=pathlib.Path, help="the folder of the post, or its post.json")
     publish.add_argument("--apply", action="store_true", help="publish it for everyone to see")
+    comments = commands.add_parser("comments", help="count the recent comments without a reply from us; read-only")
+    comments.add_argument("--days", type=int, default=COMMENT_DAYS, metavar="N", help="how far back (default 7)")
     args = parser.parse_args()
     try:
-        return run_token(args) if args.command == "token" else run_publish(args)
+        return {"token": run_token, "publish": run_publish, "comments": run_comments}[args.command](args)
+    except KeyError as error:
+        print(f"Refused: Meta's answer has no {error}", file=sys.stderr)
+        return 1
     except Refused as error:
         print(f"Refused: {error}", file=sys.stderr)
         return 1
