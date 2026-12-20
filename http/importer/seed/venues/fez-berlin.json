@@ -12,7 +12,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Ein Kinder- und Jugendzentrum im Park Wuhlheide, dessen Astrid-Lindgren-Bühne auf drei Bühnen Theater, Puppentheater und Konzerte für Kinder spielt.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["theatre"]
+        "venueTypes": ["theatre"],
+        "capacity": 559
     },
     "sources": [
         {

@@ -12,7 +12,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Das Junge Staatstheater Berlin in Lichtenberg, das Staatstheater für junges Publikum, spielt auf drei Bühnen für Kinder und Jugendliche.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["theatre"]
+        "venueTypes": ["theatre"],
+        "capacity": 400
     },
     "sources": [
         {

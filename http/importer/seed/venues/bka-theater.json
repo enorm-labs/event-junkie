@@ -14,6 +14,7 @@
         "descriptionAlt": "Seit 1988 spielt die Berliner Kabarett Anstalt im fünften Stock eines Geschäftshauses von 1913 am Mehringdamm, mit queerem und politischem Programm aus Kabarett, Comedy, Drag, Impro, Musicals und Konzerten.",
         "descriptionAltLanguage": "de",
         "venueTypes": ["theatre", "live-venue"],
+        "capacity": 240,
         "reviewedAt": "2026-10-06T20:48:21Z"
     },
     "sources": [

@@ -13,7 +13,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Ein afrodiasporischer Kulturort auf dem RAW-Gelände rund um ein beheiztes Freibecken, mit Galerie, Garten, Hofmarkt und einem Programm aus Clubnächten, Konzerten und Workshops.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["cultural-centre", "open-air", "gallery"]
+        "venueTypes": ["cultural-centre", "open-air", "gallery"],
+        "capacity": 550
     },
     "sources": [
         {

@@ -14,6 +14,7 @@
         "descriptionAlt": "Ballsaal von 1899 in einem Hinterhof in Gesundbrunnen, mit einem Parkett aus dem Studio Babelsberg, auf dem Marlene Dietrich im „Blauen Engel“ tanzte, heute Bühne für Konzerte, Zwanzigerjahre-Tanzpartys, Varieté und Dinnertheater.",
         "descriptionAltLanguage": "de",
         "venueTypes": ["live-venue", "theatre"],
+        "capacity": 250,
         "reviewedAt": "2026-10-06T20:48:21Z"
     },
     "sources": [

@@ -135,6 +135,7 @@ Content-Type: application/json
     "descriptionAlt": "Nachtclub im Bikini Berlin am Zoo, freitags und samstags geöffnet, mit der Reihe Heartbreak an jedem Freitag und buchbaren Lounges.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["club"],
+    "capacity": 650,
     "reviewedAt": "2026-10-06T20:48:21Z"
 }
 
@@ -1037,7 +1038,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Einer der größeren Konzertorte Berlins, in einer umgebauten Halle auf dem RAW-Gelände in Friedrichshain. Hier spielen Rock-, Pop-, Indie- und Elektronik-Acts auf Tour, dazu kommen Clubnächte.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["live-venue"]
+    "venueTypes": ["live-venue"],
+    "capacity": 2000
 }
 
 > {%
@@ -1484,6 +1486,7 @@ Content-Type: application/json
     "descriptionAlt": "Ballsaal von 1899 in einem Hinterhof in Gesundbrunnen, mit einem Parkett aus dem Studio Babelsberg, auf dem Marlene Dietrich im „Blauen Engel“ tanzte, heute Bühne für Konzerte, Zwanzigerjahre-Tanzpartys, Varieté und Dinnertheater.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["live-venue", "theatre"],
+    "capacity": 250,
     "reviewedAt": "2026-10-06T20:48:21Z"
 }
 
@@ -1708,6 +1711,7 @@ Content-Type: application/json
     "descriptionAlt": "Unter den S-Bahn-Bögen an der Friedrichstraße liegt diese Cocktailbar, mit House- und Electronica-DJs von Donnerstag bis Samstag und Live-Abenden.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["bar"],
+    "capacity": 200,
     "reviewedAt": "2026-10-07T14:21:58Z"
 }
 
@@ -2087,6 +2091,7 @@ Content-Type: application/json
     "descriptionAlt": "Seit 1988 spielt die Berliner Kabarett Anstalt im fünften Stock eines Geschäftshauses von 1913 am Mehringdamm, mit queerem und politischem Programm aus Kabarett, Comedy, Drag, Impro, Musicals und Konzerten.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["theatre", "live-venue"],
+    "capacity": 240,
     "reviewedAt": "2026-10-06T20:48:21Z"
 }
 
@@ -2342,6 +2347,7 @@ Content-Type: application/json
     "descriptionAlt": "Ein Dorfkrug von 1867 neben dem damals neuen Bahnhof Neuenhagen, um 1900 um einen Festsaal mit Bühne erweitert. Die Gemeinde betreibt ihn als Bürgerhaus, mit Konzerten, Tribute-Shows, Kabarett und Kindertheater.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["cultural-centre", "live-venue"],
+    "capacity": 498,
     "reviewedAt": "2026-12-13T18:00:00Z"
 }
 
@@ -2691,6 +2697,7 @@ Content-Type: application/json
     "descriptionAlt": "Seit 1913 wird in diesem Ballhaus in der Auguststraße getanzt, heute im denkmalgeschützten Spiegelsaal im Obergeschoss mit Tango-Milongas, Swing, Tanzkursen, Konzerten und Partys.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["club", "live-venue"],
+    "capacity": 199,
     "reviewedAt": "2026-10-07T08:19:25Z"
 }
 
@@ -3006,7 +3013,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Ein Kino von 1924 in der Gleimstraße in Prenzlauer Berg, das noch Filme zeigt. Seine Säle laufen zugleich als Eventhaus für Lesungen, Buchpremieren, Talks und Live-Podcasts.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["cinema"]
+    "venueTypes": ["cinema"],
+    "capacity": 525
 }
 
 > {%
@@ -3068,7 +3076,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Ein mittelgroßer Konzertsaal am Tempelhofer Feld, direkt neben der Columbiahalle, mit Rock, Metal, Hip-Hop und Pop auf Tour.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["live-venue"]
+    "venueTypes": ["live-venue"],
+    "capacity": 800
 }
 
 > {%
@@ -3535,7 +3544,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Das Opernhaus an der Bismarckstraße, dessen Sparte Unlimited experimentelle Musik, Gastsängerinnen und Jazz in die Tischlerei an der Rückseite des Hauses in der Richard-Wagner-Straße bringt und Foyer und Bühne in den Late Nights zur Tanzfläche macht.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["theatre"]
+    "venueTypes": ["theatre"],
+    "capacity": 1859
 }
 
 > {%
@@ -3881,6 +3891,7 @@ Content-Type: application/json
     "descriptionAlt": "Eventlocation an der Storkower Straße mit einem Main Floor samt Funktion-One-Anlage, der kleineren Werkstatt, einem Restaurantsaal und einem Garten – für Clubnächte und gebuchte Veranstaltungen.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["club"],
+    "capacity": 600,
     "reviewedAt": "2026-10-06T20:48:21Z"
 }
 
@@ -4287,7 +4298,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Ein Kinder- und Jugendzentrum im Park Wuhlheide, dessen Astrid-Lindgren-Bühne auf drei Bühnen Theater, Puppentheater und Konzerte für Kinder spielt.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["theatre"]
+    "venueTypes": ["theatre"],
+    "capacity": 559
 }
 
 > {%
@@ -4729,7 +4741,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Das Revuetheater an der Friedrichstraße, 1984 als letzter großer Prachtbau der DDR eröffnet, zeigt seine eigene Grand Show und holt Konzerte und Gastspiele ins Haus.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["theatre"]
+    "venueTypes": ["theatre"],
+    "capacity": 1899
 }
 
 > {%
@@ -6237,7 +6250,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Das wiederaufgebaute Berliner Schloss am Schlossplatz mit dem Ethnologischen Museum, dem Museum für Asiatische Kunst und der Ausstellung BERLIN GLOBAL, dazu eigene Gespräche, Konzerte, Tanz- und Literaturabende.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["cultural-centre", "open-air"]
+    "venueTypes": ["cultural-centre", "open-air"],
+    "capacity": 500
 }
 
 > {%
@@ -6679,6 +6693,7 @@ Content-Type: application/json
     "descriptionAlt": "Das politische Kabarett Potsdams, benannt nach dem Obelisken vor den Toren von Sanssouci, wo es 1978 begann, und seit 1997 in einem barocken Haus in der Charlottenstraße: mit eigenem Ensemble, Gastkabarett und einem monatlichen Comedy-Abend.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["theatre"],
+    "capacity": 192,
     "reviewedAt": "2026-12-13T21:30:00Z"
 }
 
@@ -6741,7 +6756,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Das größte Ensemble-Kabarett Deutschlands, seit über sieben Jahrzehnten mit politischer Satire und Live-Musik im Vorderhaus des Admiralspalasts am Bahnhof Friedrichstraße.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["theatre"]
+    "venueTypes": ["theatre"],
+    "capacity": 400
 }
 
 > {%
@@ -7492,6 +7508,7 @@ Content-Type: application/json
     "descriptionAlt": "In einer früheren Werkstatt der Deutschen Bahn im Friedrichshainer Rudolfkiez liegt dieser Veranstaltungsort mit hohen Hallen und Biergarten, genutzt für elektronische Partys, Food-Festivals und saisonale Märkte.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["club", "open-air"],
+    "capacity": 750,
     "programmeUrl": "https://ra.co/clubs/189040",
     "reviewedAt": "2026-10-07T09:58:32Z"
 }
@@ -7932,6 +7949,7 @@ Content-Type: application/json
     "descriptionAlt": "Das ehemalige Rathaus von Nowawes, ein Backsteinbau im Stil der märkischen Backsteingotik von Julius Otto Kerwien aus dem Jahr 1899, heute ein Kultur- und Nachbarschaftshaus der AWO in Potsdam. In seinen kleinen Räumen gibt es eine monatliche Jazzreihe mit Jamsession, einen Lesesalon, Improtheater, Puppentheater für Kinder und Ausstellungen.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["cultural-centre"],
+    "capacity": 70,
     "reviewedAt": "2026-12-16T22:00:00Z"
 }
 
@@ -8121,6 +8139,7 @@ Content-Type: application/json
     "descriptionAlt": "Das bezirkseigene Kulturhaus in der Spandauer Altstadt vereint Theatersaal, Galerie und Kino und zeigt Klassikkonzerte, Operetten am Nachmittag sowie das Alte-Musik-Festival SPAM, auch auf der Zitadelle.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["cultural-centre", "theatre", "cinema", "gallery"],
+    "capacity": 144,
     "reviewedAt": "2026-10-07T09:58:32Z"
 }
 
@@ -8468,7 +8487,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Ein früheres Kino der 1950er, heute Konzertort im Kreuzberger Wrangelkiez, mit Indie-, Rock- und Elektronik-Acts auf Tour sowie Clubnächten.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["live-venue", "club"]
+    "venueTypes": ["live-venue", "club"],
+    "capacity": 600
 }
 
 > {%
@@ -8530,6 +8550,7 @@ Content-Type: application/json
     "descriptionAlt": "Ein Haus in Babelsberg von 1896, einst Ausflugslokal, Filmstudio und Premierenkino der UFA und in den 1980ern eine Heimat der Punkszene der DDR. Sein Saal fasst bis zu 800 Gäste für Konzerte, Partys, Comedy und Kindershows.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["cultural-centre", "live-venue"],
+    "capacity": 800,
     "reviewedAt": "2026-12-13T16:00:00Z"
 }
 
@@ -8846,7 +8867,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Ein afrodiasporischer Kulturort auf dem RAW-Gelände rund um ein beheiztes Freibecken, mit Galerie, Garten, Hofmarkt und einem Programm aus Clubnächten, Konzerten und Workshops.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["cultural-centre", "open-air", "gallery"]
+    "venueTypes": ["cultural-centre", "open-air", "gallery"],
+    "capacity": 550
 }
 
 > {%
@@ -9286,7 +9308,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Ein Partyclub abseits des Ku'damms, seit 2007 an jedem Abend geöffnet, mit einem DJ-Programm aus Disco, House und Hip-Hop.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["club"]
+    "venueTypes": ["club"],
+    "capacity": 400
 }
 
 > {%
@@ -9569,7 +9592,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Eine Listening Bar in Wedding, in der eingeladene Gäste vor sitzendem Publikum Platten auflegen, dazu Abende, an denen ein einzelnes Album von vorn bis hinten läuft.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["bar"]
+    "venueTypes": ["bar"],
+    "capacity": 90
 }
 
 > {%
@@ -10490,6 +10514,7 @@ Content-Type: application/json
     "descriptionAlt": "Ein denkmalgeschütztes Gebäude des einstigen Gaswerks in Bernau, heute ein Veranstaltungssaal für bis zu 400 Gäste. Neben privaten Feiern gibt es einige öffentliche Konzerte im Jahr, gebucht über die Agentur BigFeeling.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["live-venue"],
+    "capacity": 200,
     "reviewedAt": "2026-12-13T20:00:00Z"
 }
 
@@ -10678,6 +10703,7 @@ Content-Type: application/json
     "descriptionAlt": "In der neobarocken Orangerie des Körnerparks, 1912 bis 1916 nach Plänen von Reinhold Kiehl entstanden, liegt ein Café mit Bar, das Livebands bei den Parkside Sessions und DJ-Abende bei freiem Eintritt bietet.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["bar"],
+    "capacity": 120,
     "reviewedAt": "2026-10-07T12:38:29Z"
 }
 
@@ -10865,6 +10891,7 @@ Content-Type: application/json
     "descriptionAlt": "Siebenstöckiges einstiges Produktionsgebäude des Filmherstellers ORWO in Marzahn, das der Musikerverein ORWOhaus e.V. 2005 kaufte – heute Proberaumkomplex mit Jamsessions, Bandabenden im Showroom 104 und Workshops.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["live-venue", "cultural-centre"],
+    "capacity": 900,
     "reviewedAt": "2026-10-06T20:48:21Z"
 }
 
@@ -11085,7 +11112,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Ein Club, Café und eine Galerie in einem Hinterhof in Wedding, mit Clubnächten, Livemusik, Märkten und Ausstellungen.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["club", "bar", "gallery"]
+    "venueTypes": ["club", "bar", "gallery"],
+    "capacity": 300
 }
 
 > {%
@@ -11873,6 +11901,7 @@ Content-Type: application/json
     "descriptionAlt": "Eine Livemusikbar mit Café in Neukölln, die Kaffee, Bier und Spirituosen aus Berliner Herstellung ausschenkt und fast jeden Abend Konzerte bietet, mittwochs mit offener Bühne.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["bar", "live-venue"],
+    "capacity": 250,
     "programmeUrl": "https://www.prachtwerkberlin.com/live-music-events",
     "reviewedAt": "2026-10-07T12:38:29Z"
 }
@@ -12283,7 +12312,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Ein Haus für die Künste in einem Abwasserpumpwerk von 1881 an der Spree, mit zeitgenössischem Tanz, Musiktheater und Konzerten neuer Musik in Halle, Saal und Studios.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["cultural-centre", "theatre"]
+    "venueTypes": ["cultural-centre", "theatre"],
+    "capacity": 650
 }
 
 > {%
@@ -13106,6 +13136,7 @@ Content-Type: application/json
     "descriptionAlt": "Werders Kino von 1940, das seinen alten Charme bewahrt und einen Teil des Saals an Tischen bestuhlt, mit einer neuen Bühne. Neben Filmen gibt es Konzerte vom Blues bis zu Singer-Songwritern, Kabarett, den Werder Poetry Slam, Lesungen und Reisevorträge.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["cinema", "live-venue"],
+    "capacity": 222,
     "reviewedAt": "2026-12-18T22:00:00Z"
 }
 
@@ -13168,7 +13199,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Das kleinste Varieté Deutschlands, 1984 gegründet und heute ein gemeinnütziger Verein, in dem Profis und Neulinge auf der Open Stage Sieben-Minuten-Nummern aus Comedy, Zauberei, Musik und Artistik zeigen.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["theatre"]
+    "venueTypes": ["theatre"],
+    "capacity": 60
 }
 
 > {%
@@ -13230,7 +13262,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Theater in Steglitz seit 1921, in dem Becketts „Warten auf Godot“ seine deutschsprachige Erstaufführung erlebte, seit 2008 von Dieter Hallervorden ohne festes Ensemble geführt: Komödien, Lesungen, Konzerte und Kabarett.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["theatre"]
+    "venueTypes": ["theatre"],
+    "capacity": 473
 }
 
 > {%
@@ -13481,7 +13514,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Ein Kulturquartier in einem Krematorium von 1912 in Wedding, mit experimentellen Konzerten, Ausstellungen, Film und Talks in Kuppelhalle, Betonhalle und Ateliers.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["cultural-centre"]
+    "venueTypes": ["cultural-centre"],
+    "capacity": 999
 }
 
 > {%
@@ -13670,6 +13704,7 @@ Content-Type: application/json
     "descriptionAlt": "Ein Verein mit Ehrenamtlichen betreibt den Club seit 2000 im Hinterhof der denkmalgeschützten Kulturfabrik Moabit von 1911: Konzerte junger Berliner Bands, dazu monatlich die Wave- und Gothic-Party Factory.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["club", "live-venue"],
+    "capacity": 100,
     "reviewedAt": "2026-10-06T20:48:21Z"
 }
 
@@ -14141,6 +14176,7 @@ Content-Type: application/json
     "descriptionAlt": "Eventlocation direkt an der Spree auf der früheren Ost-West-Grenze, mit einer Terrasse am Fluss: Im Club laufen Themenpartys wie Ü30, Ü60 oder 90er und 2000er.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["club"],
+    "capacity": 1200,
     "reviewedAt": "2026-10-06T20:48:21Z"
 }
 
@@ -14296,6 +14332,7 @@ Content-Type: application/json
     "descriptionAlt": "Die Zwillingshalle der Stadt nahe dem Bahnhof Falkensee, eine Sporthalle und eine Veranstaltungshalle, baulich getrennt unter einem Dach, mit einer 18 Meter breiten Bühne. Die Stadt Falkensee betreibt sie und vermietet sie an Tourneeveranstalter, für Konzerte, Tribute-Shows, Familienmusicals, Comedy und Partys.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["live-venue"],
+    "capacity": 784,
     "reviewedAt": "2026-12-16T21:00:00Z"
 }
 
@@ -15054,7 +15091,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Das Junge Staatstheater Berlin in Lichtenberg, das Staatstheater für junges Publikum, spielt auf drei Bühnen für Kinder und Jugendliche.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["theatre"]
+    "venueTypes": ["theatre"],
+    "capacity": 400
 }
 
 > {%
@@ -15178,6 +15216,7 @@ Content-Type: application/json
     "descriptionAlt": "Ein freies Theater im Bauch der Sturmvogel, eines 1924 gebauten Schleppkahns an der Schiffbauergasse, mit Bühne und Schiffskneipe unter Deck. Es zeigt eigene Produktionen und Gastspiele: Theater, Chansonabende, Lesungen mit Musik und zeitgenössischen Zirkus.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["theatre"],
+    "capacity": 160,
     "reviewedAt": "2026-12-16T22:00:00Z"
 }
 
@@ -16979,7 +17018,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Cocktailbar in einer früheren Bäckerei an der Bergstraße in Mitte, seit 1993 geöffnet und von einem Kulturverein betrieben, mit Stand-up-Comedy in mehreren Sprachen, Lesebühnen, einem Poetry Slam und einem eigenen kleinen Kino.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["bar", "cinema"]
+    "venueTypes": ["bar", "cinema"],
+    "capacity": 55
 }
 
 > {%
@@ -17573,7 +17613,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Der von Künstler*innen geführte Residenz- und Projektraum in einem umgebauten Moabiter Güterbahnhof zeigt Vorträge, Filmabende, Konzerte und Clubnächte in Halle und Keller.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["cultural-centre"]
+    "venueTypes": ["cultural-centre"],
+    "capacity": 400
 }
 
 > {%

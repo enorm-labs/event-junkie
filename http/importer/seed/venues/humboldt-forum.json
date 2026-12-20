@@ -12,7 +12,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Das wiederaufgebaute Berliner Schloss am Schlossplatz mit dem Ethnologischen Museum, dem Museum für Asiatische Kunst und der Ausstellung BERLIN GLOBAL, dazu eigene Gespräche, Konzerte, Tanz- und Literaturabende.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["cultural-centre", "open-air"]
+        "venueTypes": ["cultural-centre", "open-air"],
+        "capacity": 500
     },
     "sources": [
         {

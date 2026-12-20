@@ -13,7 +13,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Der von Künstler*innen geführte Residenz- und Projektraum in einem umgebauten Moabiter Güterbahnhof zeigt Vorträge, Filmabende, Konzerte und Clubnächte in Halle und Keller.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["cultural-centre"]
+        "venueTypes": ["cultural-centre"],
+        "capacity": 400
     },
     "sources": [
         {

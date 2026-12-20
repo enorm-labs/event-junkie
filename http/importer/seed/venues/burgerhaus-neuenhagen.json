@@ -13,6 +13,7 @@
         "descriptionAlt": "Ein Dorfkrug von 1867 neben dem damals neuen Bahnhof Neuenhagen, um 1900 um einen Festsaal mit Bühne erweitert. Die Gemeinde betreibt ihn als Bürgerhaus, mit Konzerten, Tribute-Shows, Kabarett und Kindertheater.",
         "descriptionAltLanguage": "de",
         "venueTypes": ["cultural-centre", "live-venue"],
+        "capacity": 498,
         "reviewedAt": "2026-12-13T18:00:00Z"
     },
     "sources": [

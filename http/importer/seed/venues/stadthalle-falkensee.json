@@ -13,6 +13,7 @@
         "descriptionAlt": "Die Zwillingshalle der Stadt nahe dem Bahnhof Falkensee, eine Sporthalle und eine Veranstaltungshalle, baulich getrennt unter einem Dach, mit einer 18 Meter breiten Bühne. Die Stadt Falkensee betreibt sie und vermietet sie an Tourneeveranstalter, für Konzerte, Tribute-Shows, Familienmusicals, Comedy und Partys.",
         "descriptionAltLanguage": "de",
         "venueTypes": ["live-venue"],
+        "capacity": 784,
         "reviewedAt": "2026-12-16T21:00:00Z"
     },
     "sources": [

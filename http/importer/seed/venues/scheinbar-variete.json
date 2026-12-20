@@ -13,7 +13,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Das kleinste Varieté Deutschlands, 1984 gegründet und heute ein gemeinnütziger Verein, in dem Profis und Neulinge auf der Open Stage Sieben-Minuten-Nummern aus Comedy, Zauberei, Musik und Artistik zeigen.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["theatre"]
+        "venueTypes": ["theatre"],
+        "capacity": 60
     },
     "sources": [
         {

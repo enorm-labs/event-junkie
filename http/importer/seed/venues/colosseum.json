@@ -13,7 +13,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Ein Kino von 1924 in der Gleimstraße in Prenzlauer Berg, das noch Filme zeigt. Seine Säle laufen zugleich als Eventhaus für Lesungen, Buchpremieren, Talks und Live-Podcasts.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["cinema"]
+        "venueTypes": ["cinema"],
+        "capacity": 525
     },
     "sources": [
         {
