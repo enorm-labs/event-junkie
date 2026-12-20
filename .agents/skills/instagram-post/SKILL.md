@@ -39,10 +39,13 @@ row there, on the operator's word. A row whose note says the date is not confirm
 ## The caption
 
 - English, short, in the voice of [BRANDING.md § 3](../../../docs/BRANDING.md#3-voice--tone). "I" for what the maintainer does.
-- The order: what the post is, two or three concrete picks, one question, "Every event: link in bio.", the line on times and prices, `{venues}`, three or four hashtags.
+- The order: what the post is, two or three concrete picks, one question, "Every event: link in bio.", the line on times and prices, `{venues}`, `{artists}`, three or four hashtags.
 - **Do not tell people what to do.** No "Save this", "Tell me", "Tag who" or "Swipe for", in the caption or on a slide. A question is fine, and invites an answer by itself.
 - **`{venues}` mentions the venues' accounts**, from the Instagram links on our site. Instagram notifies each one, so show the operator the handles with the
-  caption. Mention venues only, never an artist or another person. Instagram takes 20 mentions, and `build` stops above that.
+  caption. Instagram takes 20 mentions, and `build` stops above that.
+- **`{artists}` mentions the acts' accounts**, from the same links: the first three acts of a concert or a comedy night, and only the first-billed act of
+  anything else, so a party with a dozen DJs stays one line. An act without a link mentions nobody in its place. `build` prints each act's handle beside
+  its name. A wrong handle notifies a stranger, so the operator confirms each one before the upload. Mention no other person.
 - **A published caption cannot be changed through the API.** The operator edits it in the app.
 - A number is `{total}` or `{picks}`, never typed, so a rebuild corrects it.
 

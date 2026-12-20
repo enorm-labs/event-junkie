@@ -130,6 +130,13 @@ def main():
         found = {v: event(v, venue={"slug": v, "name": v.title()}) for v in links}
         return m.venue_handles(post(*({"slug": v} for v in links)), found, lambda v: {"instagramUrl": links[v]})
 
+    def acts(kind, *lineup):
+        """The act accounts of one event of [kind]. Its acts have these handles in billing order, None for none."""
+        billed = [{"billingOrder": n, "artist": {"slug": str(n)}} for n in range(len(lineup))]
+        pages = {str(n): {"name": f"Act {n}", "instagramUrl": h and f"{insta}{h}/"} for n, h in enumerate(lineup)}
+        found = {"a": event("a", eventType=kind)}
+        return m.artist_handles(post({"slug": "a"}), found, lambda _: {"lineup": billed[::-1]}, pages.get)
+
     said = reminders(m)
     insta = "https://www.instagram.com/"
 
@@ -193,7 +200,24 @@ def main():
             m.filler(post(), {}, 0, ["a.b", "c"])("{venues}") == "Venues: @a.b @c",
         ),
         ("no account leaves no line", filled("{venues}", 0) == ""),
-        ("every draft mentions the venues", all("\n\n{venues}\n\n" in d["caption"] for d in m.DRAFTS.values())),
+        (
+            "every draft mentions the venues and the acts",
+            all("\n\n{venues}\n{artists}\n\n" in d["caption"] for d in m.DRAFTS.values()),
+        ),
+        (
+            "a concert mentions its first three acts",
+            [h for h, _ in acts("CONCERT", "a", "b", "c", "d")] == ["a", "b", "c"],
+        ),
+        ("an act without an account takes no place", [h for h, _ in acts("COMEDY", None, "b", "c")] == ["b", "c"]),
+        ("a party mentions its first act only", [h for h, _ in acts("PARTY", "a", "b", "c")] == ["a"]),
+        ("a party whose first act has no account mentions none", acts("PARTY", None, "b") == []),
+        ("an act keeps its name for the check", acts("CONCERT", "a") == [("a", "Act 0")]),
+        (
+            "the artist line mentions each act once, and no venue again",
+            m.filler(post(), {}, 0, ["club"], ["club", "a", "b"])("{venues}\n{artists}")
+            == "Venues: @club\nArtists: @a @b",
+        ),
+        ("no act leaves no line", filled("{artists}", 0) == ""),
         ("an address is not a mention", m.mentions("@a.b, @c and d@example.de") == 2),
         ("an unknown brace stays", filled("{picks} {x}", 0) == "2 {x}"),
         ("the district names come from the frontend", m.districts().get("prenzlauer-berg") == "Prenzlauer Berg"),
