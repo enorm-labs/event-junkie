@@ -345,7 +345,8 @@ case "$VERB" in
         search "SELECT _timestamp, path FROM default WHERE k8s_app_component = 'bff'
             AND logger = 'de.norm.events.RequestLoggingFilter' AND regexp_like(path, '$DETAIL_CALL') LIMIT 1000000" >"$WORK/calls.json"
         # `delay` is the spread of seconds from page load to the SPA's call, 5th to 90th percentile: the
-        # window to give a crawler added to RENDERERS.
+        # window to give a crawler added to RENDERERS. `meta-webindexer` holds no bot word, and the URL in
+        # its agent ends in `crawler`, so its name is matched first.
         jq -n --arg environment "$ENVIRONMENT" --argjson hours "$HOURS" \
             --slurpfile pages "$WORK/pages.json" --slurpfile calls "$WORK/calls.json" --arg listed "$RENDERER" \
             --argjson cloaked "$CLOAKED" '
@@ -355,7 +356,7 @@ case "$VERB" in
                 | (.body | capture("\"GET /(de|en)/(?<kind>[a-z]+)/(?<slug>[^ /?]+)")) as $p
                 | (.body | capture("\"(?<ua>[^\"]*)\"$").ua) as $ua
                 | (._timestamp | epoch) as $t
-                | {agent: (if any($cloaked[]; . == $ua) then $ua else $ua | (capture("(?i)(?<a>[A-Za-z.-]*(bot|spider|crawl|slurp)[A-Za-z.-]*)").a // capture("(?<a>Nexus 5X|moto g power|facebookexternalhit)").a // $ua[0:60]) end),
+                | {agent: (if any($cloaked[]; . == $ua) then $ua else $ua | (capture("(?<a>meta-webindexer)").a // capture("(?i)(?<a>[A-Za-z.-]*(bot|spider|crawl|slurp)[A-Za-z.-]*)").a // capture("(?<a>Nexus 5X|moto g power|facebookexternalhit)").a // $ua[0:60]) end),
                    calls: [($at["/api/\($p.kind)/\($p.slug)"] // [])[] | select(. >= $t - 1 and . <= $t + 60) - $t] | sort}
                 | .rendered = (.calls | length >= 2) | .delay = .calls[-1]]
             | group_by(.agent)

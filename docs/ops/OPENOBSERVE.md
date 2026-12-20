@@ -224,7 +224,11 @@ person's call inside a window is lost too, so each hour's remainder is divided b
 
 **Find a new renderer with `renderers`.** The injector calls the detail endpoint once for each detail page that nginx serves. A second call for the
 same slug within 60 seconds comes from the SPA. `renderers` counts these per agent and gives the 5th to 90th percentile `delay`. An agent with a high
-`share` and `subtracted: false` goes into `RENDERERS`, with `delay` as its window. Use `--hours 24`: a short window misses slow crawlers.
+`share` and `subtracted: false` is a candidate for `RENDERERS`, with `delay` as its window. Use `--hours 24`: a short window misses slow crawlers.
+
+**A high `share` alone does not prove a renderer.** The second call can come from another crawler that read the same slug within the 60 seconds.
+Check the agent's `/api/meta` calls before you add an entry. Count the `browser` calls in the seconds after its page loads, and compare that count
+with the number that chance gives. If the two are close, add nothing: the window would remove real visitors.
 
 **A crawler that sends a browser agent goes into `CLOAKED_RENDERERS`, by its whole agent.** It works only for an agent that no visitor sends. The
 match is exact, so a new version string in the agent stops it, and `night_sessions` rises again. `renderers` lists each cloaked agent in full, so its
