@@ -154,7 +154,7 @@ the first column. It fails in two cases:
 | `/berlin/indie`                        | Every upcoming indie event, as a page a search engine can index; linked from the footer                      |
 | `/berlin/jazz`                         | Every upcoming jazz event, as a page a search engine can index; linked from the footer                       |
 | `/berlin/free`                         | Every upcoming event with free entry, as a page a search engine can index; linked from the footer            |
-| `/berlin/this-weekend`                 | What is on from Friday to Sunday, as a page a search engine can index; linked from the footer                |
+| `/berlin/this-weekend`                 | What is on this weekend, as a page a search engine can index; linked from the footer                         |
 | `/promoters/:slug`                     | Promoter page                                                                                                |
 | `/search`                              | All results for a header search, and the offer to wait for an act no artist name matches; not indexed        |
 | `/about`                               | About page                                                                                                   |
