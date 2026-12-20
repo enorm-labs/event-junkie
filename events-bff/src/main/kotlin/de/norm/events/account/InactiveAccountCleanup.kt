@@ -27,7 +27,7 @@ private val logger = KotlinLogging.logger {}
  * hands each account to one replica, so a warning goes out once.
  */
 @Component
-@Suppress("LongParameterList") // One job over seven stores, the mailer, its metrics, the clock and the origin its mail links to.
+@Suppress("LongParameterList") // One job over eight stores, the mailer, its metrics, the clock and the origin its mail links to.
 class InactiveAccountCleanup(
     private val accounts: AccountStore,
     private val sessions: SessionStore,
@@ -36,6 +36,7 @@ class InactiveAccountCleanup(
     private val notifications: NotificationStore,
     private val reports: ReportStore,
     private val passkeys: PasskeyStore,
+    private val postPicks: PostPickStore,
     private val mailer: ObjectProvider<Mailer>,
     private val metrics: AccountMetrics,
     private val clock: Clock,
@@ -59,6 +60,7 @@ class InactiveAccountCleanup(
         held += step(CleanupOutcome.NOTIFICATIONS_PURGED) { notifications.deleteExpired(now.minus(NOTIFICATION_KEPT)) }
         held += step(CleanupOutcome.REPORTS_PURGED) { reports.deleteOrphans() + reports.deleteOlderThan(now.minus(REPORT_KEPT)) }
         held += step(CleanupOutcome.CHALLENGES_PURGED) { passkeys.deleteExpiredChallenges(now) }
+        held += step(CleanupOutcome.POST_PICKS_PURGED) { postPicks.deleteOrphans() }
         val sender = mailer.ifAvailable
         if (sender == null) {
             logger.warn { "Account cleanup: no mail sender on this cluster, so no deletion warnings" }

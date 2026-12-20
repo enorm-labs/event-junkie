@@ -1,0 +1,234 @@
+#!/usr/bin/env python3
+"""Suggests events for an Instagram post: the operator's own picks first, then a varied mix for every day.
+
+Read-only, and it posts nothing. The events come from the public API, the picks (the button on the event page) from
+the importer's admin API, which `scripts/ej.sh up <env>` opens. Without that forward it says so and suggests the rest.
+
+    python3 scripts/post-picks.py week                              # Monday to Sunday, 3 a day
+    python3 scripts/post-picks.py weekend                           # Friday to Sunday, 8 a day
+    python3 scripts/post-picks.py gems                              # the week, venues with few events, 2 a day
+    python3 scripts/post-picks.py week --from 2026-12-31 --to 2026-12-31 --per-day 20
+    python3 scripts/post-picks.py weekend --json > temp/weekend.json
+
+`week` and `gems` start today, or on a Sunday with the next Monday. `weekend` is the next one, or what is left of it.
+
+An event scores for being a one-off in the next four weeks, for a stated price and for a genre; `gems` adds points for
+a venue with few events. Within a day each venue comes once, and a repeated type, genre or district costs points, so
+ten techno nights do not fill the list. A cancelled, sold-out or untimed event is never suggested. A pick is always
+listed, with a warning when it is one of those. The score knows nothing about taste: choose from the list.
+"""
+
+import argparse
+import datetime
+import hashlib
+import json
+import pathlib
+import sys
+import urllib.error
+import zoneinfo
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from admin_api import ENVS, forward_refusal, http_request, importer_url, pages  # noqa: E402
+
+USER_AGENT = "event-junkie-spike/0.1 ( https://github.com/enorm-labs/event-junkie )"
+SITE = "https://event-junkie.de"
+PAUSE = 0.2
+HORIZON = 28
+PER_DAY = {"week": 3, "weekend": 8, "gems": 2}
+TYPES = {"CONCERT", "PARTY", "COMEDY", "SHOW", "READING", "QUIZ", "SCREENING"}
+EARLIEST = "12:00"
+FEW_EVENTS = 8
+SOME_EVENTS = 15
+SUNDAY = 6
+FRIDAY = 4
+
+
+def window(kind, today):
+    """The first and last day a post of this kind covers when it is made [today]."""
+    weekday = today.weekday()
+    if kind == "weekend":
+        start = today if weekday >= FRIDAY else today + datetime.timedelta(days=FRIDAY - weekday)
+    else:
+        start = today + datetime.timedelta(days=1) if weekday == SUNDAY else today
+    return start, start + datetime.timedelta(days=SUNDAY - start.weekday())
+
+
+def clock(event):
+    return (event.get("startTime") or event.get("doorsTime") or "")[:5]
+
+
+def problem(event):
+    """Why the event cannot go into a post, or None."""
+    if event.get("status") != "SCHEDULED":
+        return (event.get("status") or "no status").lower()
+    if event.get("soldOut"):
+        return "sold out"
+    return None if clock(event) else "no start time"
+
+
+def venue(event):
+    return event.get("venue") or {}
+
+
+def night(event):
+    """One night at one venue, whatever its date."""
+    return venue(event).get("slug"), " ".join((event.get("title") or "").lower().split())
+
+
+def money(value):
+    return f"€{value:.0f}" if float(value).is_integer() else f"€{value:.2f}"
+
+
+def price(event):
+    if event.get("free"):
+        return "free"
+    known = sorted({p for p in (event.get("pricePresale"), event.get("priceBoxOffice")) if p})
+    return "–".join(money(p) for p in known) or event.get("priceNote") or ""
+
+
+class Suggester:
+    """Scores events against everything listed in the horizon."""
+
+    def __init__(self, events, kind):
+        self.kind = kind
+        self.dates = {}
+        self.at_venue = {}
+        for e in events:
+            self.dates.setdefault(night(e), set()).add(e["eventDate"])
+            self.at_venue[venue(e).get("slug")] = self.at_venue.get(venue(e).get("slug"), 0) + 1
+
+    def score(self, event):
+        points = {1: 3, 2: 1}.get(len(self.dates[night(event)]), 0)
+        points += bool(price(event)) + bool(event.get("genreTags"))
+        if self.kind == "gems":
+            count = self.at_venue[venue(event).get("slug")]
+            points += 4 if count <= FEW_EVENTS else 1 if count <= SOME_EVENTS else -3
+        return points
+
+    def day(self, events, picked, count, used):
+        """The picks of one day, then suggestions up to [count]. [used] holds the venues of the other days."""
+        chosen = [e for e in events if e["slug"] in picked]
+        rest = [
+            e
+            for e in events
+            if e["slug"] not in picked and not problem(e) and e.get("eventType") in TYPES and clock(e) >= EARLIEST
+        ]
+        while rest and len(chosen) < count:
+            taken = {venue(c).get("slug") for c in chosen}
+            rest = [e for e in rest if venue(e).get("slug") not in taken]
+            if not rest:
+                break
+            best = max(rest, key=lambda e: (self.score(e) - repeats(e, chosen, used), tie_break(e)))
+            chosen.append(best)
+            rest.remove(best)
+        return sorted(chosen, key=lambda e: (e["slug"] not in picked, clock(e)))
+
+
+def repeats(event, chosen, used):
+    """What the event costs for repeating what the list already has."""
+    cost = 2 if venue(event).get("slug") in used else 0
+    for other in chosen:
+        cost += event.get("eventType") == other.get("eventType")
+        cost += bool(set(event.get("genreTags") or []) & set(other.get("genreTags") or []))
+        cost += 0.5 * (venue(event).get("district") == venue(other).get("district"))
+    return cost
+
+
+def tie_break(event):
+    """A fixed order that favours no letter of the alphabet."""
+    return hashlib.sha256(event["slug"].encode()).hexdigest()
+
+
+def suggest(events, kind, start, end, picked=frozenset(), per_day=None):
+    suggester = Suggester(events, kind)
+    used, days = set(), {}
+    day = start
+    while day <= end:
+        listed = [e for e in events if e["eventDate"] == day.isoformat()]
+        days[day] = suggester.day(listed, picked, per_day or PER_DAY[kind], used)
+        used |= {venue(e).get("slug") for e in days[day]}
+        day += datetime.timedelta(days=1)
+    return days
+
+
+def row(event, picked, site):
+    return {
+        "picked": event["slug"] in picked,
+        "warning": problem(event),
+        "date": event["eventDate"],
+        "time": clock(event),
+        "title": event["title"],
+        "venue": venue(event).get("name"),
+        "district": venue(event).get("district"),
+        "type": event.get("eventType"),
+        "genres": (event.get("genreTags") or [])[:2],
+        "price": price(event),
+        "url": f"{site}/en/events/{event['slug']}",
+    }
+
+
+def print_days(days, picked, site):
+    for day, events in days.items():
+        print(f"\n{day:%A %d %B}" + ("" if events else ": nothing to suggest"))
+        for event in events:
+            r = row(event, picked, site)
+            detail = " · ".join(x for x in (r["venue"], r["district"], ", ".join(r["genres"]), r["price"]) if x)
+            print(f"  {'★' if r['picked'] else ' '} {r['time'] or '--:--'}  {r['title']}  ({r['type'].lower()})")
+            print(f"           {detail}")
+            print(f"           {r['url']}")
+            if r["warning"]:
+                print(f"           WARNING: {r['warning']}")
+
+
+def fetch_picks(env, start):
+    """The slugs picked on the site, or none when the importer cannot be reached."""
+    reason = forward_refusal(env)
+    if not reason:
+        try:
+            return {p["slug"] for p in http_request(f"{importer_url(env)}/api/admin/post-picks?from={start}")}
+        except (urllib.error.URLError, OSError) as error:
+            reason = f"cannot read the picks: {error}"
+    print(f"Without your picks: {reason}", file=sys.stderr)
+    return set()
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("kind", choices=sorted(PER_DAY), help="the post to suggest for")
+    parser.add_argument("--from", dest="start", type=datetime.date.fromisoformat, metavar="DATE", help="first day")
+    parser.add_argument("--to", dest="end", type=datetime.date.fromisoformat, metavar="DATE", help="last day")
+    parser.add_argument("--per-day", type=int, metavar="N", help="events a day, your picks included")
+    parser.add_argument("--env", choices=ENVS, default="production", help="whose picks to read (default production)")
+    parser.add_argument("--site", default=SITE, help=f"public read API (default {SITE})")
+    parser.add_argument("--json", action="store_true", help="print a JSON list instead")
+    args = parser.parse_args()
+
+    start, end = window(args.kind, datetime.datetime.now(zoneinfo.ZoneInfo("Europe/Berlin")).date())
+    if args.start:
+        start, end = args.start, args.start + datetime.timedelta(days=SUNDAY - args.start.weekday())
+    end = args.end or end
+    if end < start:
+        parser.error("--to is before the first day")
+
+    horizon = max(end, start + datetime.timedelta(days=HORIZON - 1))
+    try:
+        events = pages(
+            lambda url: http_request(url, headers={"User-Agent": USER_AGENT}),
+            f"{args.site}/api/events?from={start}&to={horizon}",
+            pause=PAUSE,
+        )
+    except (urllib.error.URLError, OSError) as error:
+        print(f"cannot read {args.site}: {error}", file=sys.stderr)
+        return 1
+
+    picked = fetch_picks(args.env, start)
+    days = suggest(events, args.kind, start, end, picked, args.per_day)
+    if args.json:
+        print(json.dumps([row(e, picked, args.site) for d in days.values() for e in d], ensure_ascii=False, indent=2))
+    else:
+        print_days(days, picked, args.site)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

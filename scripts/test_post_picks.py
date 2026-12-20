@@ -1,0 +1,102 @@
+#!/usr/bin/env python3
+"""Asserts what post-picks.py suggests: the days it covers, what it leaves out, the picks first, and the variety.
+
+Usage:
+    python3 scripts/test_post_picks.py
+
+A plain script, not pytest: it counts its checks and exits non-zero on the first failed run.
+validate-python.yml runs it. Reaches no network and writes nothing.
+"""
+
+import argparse
+import datetime
+import importlib.util
+import pathlib
+import sys
+
+HERE = pathlib.Path(__file__).resolve().parent
+DAY = datetime.date(2026, 12, 25)
+
+
+def load():
+    # The hyphen in the file name rules out a plain import.
+    spec = importlib.util.spec_from_file_location("post_picks", HERE / "post-picks.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def event(slug, at="club", date="2026-12-25", **fields):
+    base = {
+        "slug": slug,
+        "title": slug.title(),
+        "eventDate": date,
+        "eventType": "PARTY",
+        "status": "SCHEDULED",
+        "startTime": "22:00:00",
+        "genreTags": [],
+        "venue": {"slug": at, "name": at.title(), "district": at},
+    }
+    return base | fields
+
+
+def main():
+    argparse.ArgumentParser(description=__doc__.splitlines()[0]).parse_args()
+    m = load()
+    date = datetime.date
+
+    def slugs(events, kind="week", picked=frozenset(), per_day=None):
+        return [e["slug"] for e in m.suggest(events, kind, DAY, DAY, picked, per_day)[DAY]]
+
+    left_out = [
+        event("sold", "a", soldOut=True),
+        event("off", "b", status="CANCELLED"),
+        event("untimed", "c", startTime=None),
+        event("brunch", "d", startTime="10:00:00"),
+        event("show", "e", eventType="EXHIBITION"),
+        event("good", "f"),
+    ]
+    weekly = [event(f"weekly-{i}", "a", f"2026-12-{25 + i}", title="Weekly") for i in range(4)]
+    techno = [event(f"techno-{i}", f"t{i}", genreTags=["Techno"]) for i in range(4)]
+    jazz = event("jazz", "j", eventType="CONCERT", genreTags=["Jazz"])
+    busy = [event(f"busy-{i}", "busy", f"2026-12-{10 + i}") for i in range(20)]
+    two_days = m.suggest(
+        [event("one", "a"), event("two", "a", "2026-12-26"), event("other", "b", "2026-12-26")],
+        "week",
+        DAY,
+        date(2026, 12, 26),
+        per_day=1,
+    )
+
+    checks = [
+        (
+            "a Sunday looks at the next week",
+            m.window("week", date(2026, 12, 20)) == (date(2026, 12, 21), date(2026, 12, 27)),
+        ),
+        ("a Wednesday starts today", m.window("gems", date(2026, 12, 23)) == (date(2026, 12, 23), date(2026, 12, 27))),
+        ("a Thursday's weekend is Friday on", m.window("weekend", date(2026, 12, 24)) == (DAY, date(2026, 12, 27))),
+        ("a Saturday's weekend is what is left", m.window("weekend", date(2026, 12, 26))[0] == date(2026, 12, 26)),
+        ("only an event that can be posted is suggested", slugs(left_out) == ["good"]),
+        ("a one-off beats a weekly night", slugs([*weekly, event("once", "b")], per_day=1) == ["once"]),
+        ("a venue comes once a day", len(slugs([event("early", "a"), event("late", "a")])) == 1),
+        ("four techno nights do not push the concert out", "jazz" in slugs([*techno, jazz], per_day=2)),
+        ("a venue with few events is the gem", slugs([*busy, event("small", "small")], "gems", per_day=1) == ["small"]),
+        ("a pick comes first, even a sold-out one", slugs(left_out, picked={"sold"}, per_day=2) == ["sold", "good"]),
+        (
+            "every pick is listed, past the count",
+            len(slugs(techno, picked={e["slug"] for e in techno}, per_day=1)) == 4,
+        ),
+        ("a sold-out pick carries a warning", m.row(left_out[0], {"sold"}, "x")["warning"] == "sold out"),
+        ("the next day prefers another venue", [e["slug"] for e in two_days[date(2026, 12, 26)]] == ["other"]),
+        ("two prices read as a range", m.price(event("p", pricePresale=15.0, priceBoxOffice=20.5)) == "€15–€20.50"),
+        ("a free event says so", m.price(event("p", free=True, pricePresale=5.0)) == "free"),
+    ]
+    failed = [name for name, held in checks if not held]
+    for name in failed:
+        print(f"FAIL {name}")
+    print(f"{len(checks) - len(failed)} of {len(checks)} checks passed")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -179,6 +179,10 @@
       "copyFailed": "Could not copy the address. Select it above and copy it by hand."
     }
   },
+  "postPick": {
+    "label": "Pick for Instagram",
+    "failed": "That did not work. Please try again."
+  },
   "report": {
     "open": "Report a problem",
     "edit": "Edit report",

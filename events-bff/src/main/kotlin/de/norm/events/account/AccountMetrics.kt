@@ -238,6 +238,9 @@ enum class CleanupOutcome(
     /** Problem reports older than 60 days, or whose subject the importer removed (#4399, #5603). */
     REPORTS_PURGED("reports_purged"),
 
+    /** Picks for the Instagram posts whose event the importer removed. */
+    POST_PICKS_PURGED("post_picks_purged"),
+
     /** Passkey challenges nobody answered (#3888). */
     CHALLENGES_PURGED("challenges_purged"),
 

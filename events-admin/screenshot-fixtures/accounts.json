@@ -6,6 +6,7 @@
     "lastSignInAt": "2026-11-27T08:00:00Z",
     "canReport": true,
     "reportCapExempt": true,
+    "canPickPosts": true,
     "follows": 12,
     "openReports": 3
   },
@@ -16,6 +17,7 @@
     "lastSignInAt": "2026-11-26T19:00:00Z",
     "canReport": true,
     "reportCapExempt": false,
+    "canPickPosts": false,
     "follows": 4,
     "openReports": 1
   },
@@ -26,6 +28,7 @@
     "lastSignInAt": "2026-11-20T10:00:00Z",
     "canReport": true,
     "reportCapExempt": false,
+    "canPickPosts": false,
     "follows": 0,
     "openReports": 0
   }

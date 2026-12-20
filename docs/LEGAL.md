@@ -290,6 +290,9 @@ signed-in account can report (#5604). The operator can withdraw it from an accou
 after its last change. The basis is Art. 6 (1) (f): the interest in correct listings, which the reporter shares. The note
 is free text, so the form asks only about the page.
 
+**The operator picks events for the Instagram posts on the event page.** Only an account with `accounts.account.can_pick_posts` sees the button, and the operator sets that flag only
+for their own account. `accounts.post_pick` holds the event and the date of the pick. It does not say which account picked, so a pick is not personal data.
+
 **The BFF counts views and outbound clicks per event, and searches with no result, with no visitor in them** (#482).
 The counts answer two questions: which events people want, and whether a ticket shop's affiliate programme pays (#480).
 

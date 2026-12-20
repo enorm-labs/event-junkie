@@ -37,6 +37,7 @@ class AccountPathTest {
             "/api/me/searches",
             "/api/me/rsvps",
             "/api/me/reports",
+            "/api/me/post-picks",
             "/api/me/follows",
             "/api/me/push",
             "/api/auth/session"

@@ -321,6 +321,19 @@ export async function withdrawRsvp(slug: string): Promise<void> {
   await unwrap(api.DELETE('/api/me/rsvps/{slug}', { params: { path: { slug } } }))
 }
 
+/** The slugs of the events picked for the Instagram posts. A 403 for an account the operator did not allow. */
+export async function fetchPostPicks(): Promise<string[]> {
+  return unwrap(api.GET('/api/me/post-picks'))
+}
+
+export async function addPostPick(slug: string): Promise<void> {
+  await unwrap(api.PUT('/api/me/post-picks/{slug}', { params: { path: { slug } } }))
+}
+
+export async function removePostPick(slug: string): Promise<void> {
+  await unwrap(api.DELETE('/api/me/post-picks/{slug}', { params: { path: { slug } } }))
+}
+
 /** What a report is about (#5603), as its page's path names it. */
 export type ReportKind = 'events' | 'artists' | 'promoters' | 'venues'
 
