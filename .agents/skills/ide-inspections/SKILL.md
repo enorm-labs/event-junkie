@@ -87,3 +87,12 @@ knip and `vue-tsc` already catch what IntelliJ would.
   payloads in the tests, `PointlessBooleanExpressionJS` on `matches === true` after optional chaining, `XmlUnusedNamespaceDeclaration` on the sitemap's
   `xmlns:xhtml`, `JSIgnoredPromiseFromCall`, `RegExpRedundantEscape` on `\}`, and `RegExpSuspiciousBackref` on a backreference in a lookahead.
 - The admin app adds `NonAsciiCharacters` on its transliteration map, and `HtmlUnknownAttribute` on a test name that contains `<venueSlug>`.
+
+## detekt-rules and the build scripts
+
+Leave them out too. On 2026-12-20 the Kotlin of `detekt-rules` and every `*.gradle.kts` gave two tasks without a `description` and nothing else worth
+a change. The noise there: `AvoidApplyPluginMethod` on `apply(plugin = …)` inside `subprojects {}`, which has no `plugins {}` form, and
+`UnstableApiUsage` on `repositories {}` in `settings.gradle.kts`.
+
+`VulnerableLibrariesLocal` on a build script names a vulnerable transitive dependency. It is not a cleanup finding: take it to
+[`/security-report`](../security-report/SKILL.md).
