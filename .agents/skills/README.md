@@ -25,6 +25,7 @@ typed command starts them. [AGENTS.md § Project skills](../../AGENTS.md#project
 - `/instagram-post [week|weekend|gems|<big date>]` — an Instagram post from the operator's picks to slides and a caption; `/daily-check` names the day's post; publishes only on the operator's word
 - `/k3d-rehearsal` — the chart and all three images on a local k3d cluster, end to end, then torn down
 - `/improve-test-coverage` — find and fill coverage gaps
+- `/memory-cleanup [<name>…]` — Claude Code's auto-memory for this repository sorted into delete, promote, merge, update and keep by the repo, GitHub and the dates it names; changes only what the operator confirms
 - `/merge-prs [<pr>…]` — every open PR, drafts included, that is green and not held: review, fix what a reviewer would send back, mark ready, merge in an order that keeps `main` green
 - `/milestone-plan` — a milestone from a list of open issues to an ordered plan
 - `/musicbrainz-review [<env>]` — the AMBIGUOUS MusicBrainz matches of the next two weeks' artists, judged from the billing into a file of proposals; writes only on the operator's word. `/admin-review` runs it daily
