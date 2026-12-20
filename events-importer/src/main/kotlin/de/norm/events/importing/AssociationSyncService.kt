@@ -83,7 +83,7 @@ class AssociationSyncService(
     }
 
     /**
-     * Fills the join tables an enrichment source may fill and [events] leave empty (ADR-043 rule 4):
+     * Fills the join tables an enrichment source may fill and the main source left empty (ADR-043 rule 4):
      * the lineup, the promoters, and the genre tags where the genre column was filled in the same run.
      * A pinned table, or one that holds a row, is not touched, and the sync never deletes: it is
      * given only events whose stored rows are none. The gate runs as for a main source, but writes no
