@@ -45,11 +45,14 @@ private val POSTPONED_TEXT = Regex("""verschoben|postpon|reschedul""")
  */
 private val VERLEGT_AUF_DATUM = Regex("""verlegt\s+auf\s+(?:de[nm]\s+)?\d|auf\s+(?:de[nm]\s+)?\d[\d.]*\s+verlegt""")
 
+/** "fällt aus", with one word between (`leider`), and "entfällt", with or without the umlaut. */
+private const val CALLED_OFF = """f(?:ä|ae)llt\s+(?:\w+\s+)?aus|entf(?:ä|ae)llt"""
+
 /**
  * A cancellation in a badge: `abgesagt`, `Absage` (#1560), `cancel…`, "fällt aus" / "fällt
  * leider aus" / "entfällt" with or without the umlaut (Wild at Heart types `faellt`).
  */
-private val CANCELLED_TEXT = Regex("""abgesagt|absage|cancel|\b(?:f(?:ä|ae)llt\s+(?:\w+\s+)?aus|entf(?:ä|ae)llt)\b""")
+private val CANCELLED_TEXT = Regex("""abgesagt|absage|cancel|\b(?:$CALLED_OFF)\b""")
 
 /**
  * A status word a venue writes into the title itself: Kantine am Berghain's `Olga Myko -
@@ -61,7 +64,7 @@ private val CANCELLED_TEXT = Regex("""abgesagt|absage|cancel|\b(?:f(?:ä|ae)llt\
  */
 internal val TITLE_STATUS_PATTERN =
     Regex(
-        """\b(?:abgesagt|absage|cancell?ed|f(?:ä|ae)llt\s+(?:\w+\s+)?aus|entf(?:ä|ae)llt|verschoben|postponed|verlegt""" +
+        """\b(?:abgesagt|absage|cancell?ed|$CALLED_OFF|verschoben|postponed|verlegt""" +
             """|venue\s?(?:ä|ae)nderung)\b""",
         RegexOption.IGNORE_CASE
     )
@@ -80,14 +83,17 @@ fun parseTitleStatus(title: String): String? = TITLE_STATUS_PATTERN.find(title)?
  * words only: "Abgesagte Lesung" is a title, not a marker. A leading "verschoben" counts only
  * with a separator after it (Uber Eats Music Hall's `VERSCHOBEN: Omah Lay`, #4762), because the
  * word also opens a sentence, and so does a leading "wird verschoben". A leading `Neuer Termin:` goes the same way (event 13899): the row is the
- * new date, so it marks no status. A "verschoben"/"verlegt" tail is [TITLE_STATUS_TAIL]'s, and a
- * sentence that is the notice (Wild at Heart) stays the title.
+ * new date, so it marks no status. "Fällt aus" and "entfällt" need a dash, colon, bar or bracket at either end
+ * (ufaFabrik's `Fällt leider aus! - Jane Mumford`, #6987), because a sentence that is the notice (Wild at Heart)
+ * stays the title. A "verschoben"/"verlegt" tail is [TITLE_STATUS_TAIL]'s.
  */
 private val TITLE_STATUS_MARKER =
     Regex(
         """^\s*[(\[*-]*\s*(?:abgesagt|absage|cancell?ed|postponed|wird\s+verlegt|venue\s?(?:ä|ae)nderung""" +
-            """|(?:wird\s+)?verschoben(?=!?\s*[)\]*:|–—-])|neuer\s+termin(?=!?\s*[)\]*:|–—-]))\b!?\s*[)\]*-]*\s*[-–—:|]*\s*""" +
-            """|\s*[-–—:|]*\s*[(\[*-]*\s*\b(?:abgesagt|absage|cancell?ed|postponed|venue\s?(?:ä|ae)nderung)!?\s*[)\]*-]*\s*$""",
+            """|(?:wird\s+)?verschoben(?=!?\s*[)\]*:|–—-])|neuer\s+termin(?=!?\s*[)\]*:|–—-])""" +
+            """|(?:$CALLED_OFF)(?=!?\s*[)\]:|–—-]))\b!?\s*[)\]*-]*\s*[-–—:|]*\s*""" +
+            """|\s*[-–—:|]*\s*[(\[*-]*\s*\b(?:abgesagt|absage|cancell?ed|postponed|venue\s?(?:ä|ae)nderung)!?\s*[)\]*-]*\s*$""" +
+            """|\s*[-–—:|(\[][-–—:|(\[*\s]*\b(?:$CALLED_OFF)!?\s*[)\]*-]*\s*$""",
         RegexOption.IGNORE_CASE
     )
 

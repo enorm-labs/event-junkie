@@ -83,6 +83,22 @@ class EventSlugAliasIntegrationTest : BaseControllerTest() {
         }
 
     @Test
+    fun `a cancellation written into the title keeps the row and its slug, also where the title keys the source id`(): Unit =
+        runBlocking {
+            importAll(scraped("Jane Mumford"))
+            val announced = stored()
+
+            importAll(scraped("Jane Mumford - Fällt aus!"))
+            val cancelled = stored()
+            importAll(scraped("Jane Mumford - Fällt aus!", sourceId = "uber:jane-mumford-faellt-aus"))
+            val rekeyed = stored("uber:jane-mumford-faellt-aus")
+
+            cancelled.status shouldBe "CANCELLED"
+            listOf(cancelled, rekeyed).map { it.id to it.slug } shouldBe List(2) { announced.id to announced.slug }
+            aliases().shouldBeEmpty()
+        }
+
+    @Test
     fun `an unchanged import keeps no alias`(): Unit =
         runBlocking {
             importAll(scraped("Wird"))
