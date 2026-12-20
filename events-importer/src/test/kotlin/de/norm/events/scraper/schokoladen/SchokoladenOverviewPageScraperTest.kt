@@ -211,6 +211,8 @@ class SchokoladenOverviewPageScraperTest {
                 listOf("Big Eater", "Van Urst", "Fevering", "Milemarker")
             // 25 December 2026: "mit:" frames the bill like "mit", and "& more live acts" is a placeholder like "& more" (#4183).
             artistsOf("Weihnachtstrinken mit: Klinge Komplex (rap, le) &amp; more live acts") shouldContainExactly listOf("Klinge Komplex")
+            artistsOf("Van Urst x Fevering &amp; Co (cover set!) + Third Lung (weirdo mutant punk) live") shouldContainExactly
+                listOf("Van Urst", "Fevering", "Third Lung")
             artistsOf("Winterfest mit: Act One (punk, bln), Act Two &amp; Act Three + more acts") shouldContainExactly
                 listOf("Act One", "Act Two", "Act Three")
             artistsOf("Soli-Abend mit Act One &amp; Act Two (punk, bln) &amp; more live acts") shouldContainExactly listOf("Act One", "Act Two")
