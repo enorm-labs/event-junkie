@@ -195,6 +195,26 @@ class ClaerchensBallhausCalendarScraperTest {
         nights.first().ticketUrl shouldBe "https://www.eventim-light.com/de/a/123/e/456"
     }
 
+    // Events 20161 and its series: `Einlass 16:30 Uhr` is the whole text.
+    @Test
+    fun `reads the doors a concert's text states before its start`() {
+        fun concert(text: String) =
+            ClaerchensBallhausCalendarScraper()
+                .scrape(
+                    Jsoup.parse(
+                        """<script>var c = { eventSources: [[{"title":"Sonntagskonzert im Spiegelsaal","start":"2027-02-21T17:00:00",""" +
+                            """"details":"<p>$text</p>","permalink":"https://claerchensball.haus/sonntagskonzert-im-spiegelsaal/"}]] };</script>""",
+                        BASE_URL
+                    ),
+                    BASE_URL
+                ).single()
+
+        concert("Einlass 16:30 Uhr").doorsTime shouldBe LocalTime.of(16, 30)
+        concert("Einlass: 16:30 Uhr").doorsTime shouldBe LocalTime.of(16, 30)
+        concert("Einlass 17:00 Uhr").doorsTime shouldBe null
+        concert("Ein Abend").doorsTime shouldBe null
+    }
+
     @Test
     fun `returns nothing for a page without the calendar`() {
         ClaerchensBallhausCalendarScraper().scrape(Jsoup.parse("<script>let x = 1;</script>", BASE_URL), BASE_URL).shouldBeEmpty()

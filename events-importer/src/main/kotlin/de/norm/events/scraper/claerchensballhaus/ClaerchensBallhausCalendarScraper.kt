@@ -1,6 +1,7 @@
 package de.norm.events.scraper.claerchensballhaus
 
 import de.norm.events.event.EventType
+import de.norm.events.scraper.DOORS_LABELS
 import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.SCRAPER_JSON
 import de.norm.events.scraper.ScrapedEvent
@@ -11,6 +12,7 @@ import de.norm.events.scraper.childrensShowPhrase
 import de.norm.events.scraper.decodeHtmlEntities
 import de.norm.events.scraper.forChildrenIf
 import de.norm.events.scraper.htmlParagraphText
+import de.norm.events.scraper.labelledClock
 import de.norm.events.scraper.mapSkippingFailures
 import de.norm.events.scraper.stringOrNull
 import io.github.oshai.kotlinlogging.KotlinLogging
@@ -25,7 +27,7 @@ import java.time.format.DateTimeFormatter
  * Pure parser for the Pie Calendar on Clärchens Ballhaus' `/programm/`. The page writes every entry, past ones included,
  * into the FullCalendar options as `eventSources: [[{title, start, details, permalink, customLink}, …]]`, a JavaScript
  * literal. A recurring night arrives as one entry per occurrence, all with the same `permalink`, so the key adds the start.
- * The `end` is not a real end: it is midnight, often of the first occurrence's day.
+ * The `end` is not a real end: it is midnight, often of the first occurrence's day. The doors stand in the text (`Einlass 16:30 Uhr`).
  *
  * There is no category. The text under the title names the format: a beginners' class followed by a `Tanzabend` or a
  * `Milonga` is a dance night, so a party. A tango night, titled `Tango` or with a `Milonga`, has the genre Tango; the page
@@ -68,6 +70,7 @@ class ClaerchensBallhausCalendarScraper {
             eventType = type,
             typeIsFallback = type == EventType.OTHER.name,
             eventDate = start.toLocalDate(),
+            doorsTime = labelledClock(text, DOORS_LABELS)?.takeIf { it < start.toLocalTime() },
             startTime = start.toLocalTime(),
             imageUrl =
                 details?.let {

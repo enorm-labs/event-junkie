@@ -180,6 +180,20 @@ class TausendOverviewPageScraperTest {
         scraper.scrape(Jsoup.parse("<html><body></body></html>", baseUrl), baseUrl).shouldBeEmpty()
     }
 
+    // Events 20173 and the New Year's Eve night.
+    @Test
+    fun `takes House from the text of a DJ night outside a style series`() {
+        fun genreOf(
+            name: String,
+            text: String
+        ) = scraper.scrape(Jsoup.parse(night(name, "2027-02-12", text), baseUrl), baseUrl).single().genre
+
+        genreOf("Abdel Benakki · Berlinale", "Er bewegt sich durch die unterschiedlichen Facetten von House.") shouldBe "House"
+        genreOf("Abdel Benakki · Berlinale", "Bekannt aus dem House of Yes.").shouldBeNull()
+        genreOf("Abdel Benakki · Tausend Live", "House bildet den Ausgangspunkt.").shouldBeNull()
+        genreOf("Abdel Benakki · Tausend Electronica", "House bildet den Ausgangspunkt.") shouldBe "Electronica"
+    }
+
     /** Event 13348's shape: a graph entry and the `.bt-lu-body` block that carries the full text. */
     private fun night(
         name: String,

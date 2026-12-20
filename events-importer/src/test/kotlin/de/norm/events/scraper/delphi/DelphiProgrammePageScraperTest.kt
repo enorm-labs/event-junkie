@@ -217,6 +217,12 @@ class DelphiProgrammePageScraperTest {
     }
 
     @Test
+    fun `types an unlabelled musical as a show, as event 20144`() {
+        typeOfUnlabelled("ROCK OF AGES", "Eine mitreißende Amateurproduktion des Broadway-Musicals Rock of Ages") shouldBe EventType.SHOW.name
+        typeOfUnlabelled("Ein Abend", "Ein musikalischer Abend.") shouldBe EventType.OTHER.name
+    }
+
+    @Test
     fun `types the Talk label as a reading`() {
         // Event 19945: a panel on leadership in nature conservation.
         scrapedRow("SheLeadsNature – Glasdach im Grünen?", "Impulse und Austausch zu Female Leadership im Naturschutz.", label = "Talk")

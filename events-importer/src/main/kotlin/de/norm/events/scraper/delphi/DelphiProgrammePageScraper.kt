@@ -258,7 +258,7 @@ private val DELPHI_CATEGORY_SYNONYMS =
 
 /**
  * The type of a row the venue left unlabelled, from the house's own words: [CONCERT_CUES], a variety or
- * drag title, [COMEDY_CUE], then a music tour ([billsMusicTour]). A drag title goes before the comedy cue
+ * drag title, [COMEDY_CUE], a music tour ([billsMusicTour]), then [MUSICAL_CUE]. A drag title goes before the comedy cue
  * because a drag night's text also names comedy. Not the whole shared title classifier: its party and
  * screening keywords are written for club and concert listings, not a theatre's.
  */
@@ -272,6 +272,7 @@ private fun unlabelledRowType(
         billsVarietyShow(title) || DRAG_TITLE.containsMatchIn(title) -> EventType.SHOW.name
         COMEDY_CUE.containsMatchIn(haystack) -> EventType.COMEDY.name
         billsMusicTour(haystack) -> EventType.CONCERT.name
+        MUSICAL_CUE.containsMatchIn(haystack) -> EventType.SHOW.name
         else -> EventType.OTHER.name
     }
 }
@@ -284,6 +285,9 @@ private val CONCERT_CUES = listOf("konzert", "songwriter", "folk")
 
 /** Matches lower-cased text. `Comedian Harmonists` is a vocal ensemble's name, and its tribute nights are concerts. */
 private val COMEDY_CUE = Regex("""\bcomed(?:y|ian(?!\s+harmonists))""")
+
+/** Matches lower-cased text: `Broadway-Musicals`, `das Musical`. Not `musikalisch` (event 20144). */
+private val MUSICAL_CUE = Regex("""\bmusicals?\b""")
 
 /** Anchored, because `Imagine Dragons` stands in a concert title (events 12694, 12695). */
 private val DRAG_TITLE = Regex("""\bdrag(?:\b|queen|king|show)""", RegexOption.IGNORE_CASE)

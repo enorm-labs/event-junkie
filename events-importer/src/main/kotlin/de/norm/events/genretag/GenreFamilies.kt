@@ -329,6 +329,7 @@ private val GENRE_FAMILIES: Map<String, GenreFamily> =
         "80s" to CHARTS,
         "90s" to CHARTS,
         "2000s" to CHARTS,
+        "2010s" to CHARTS,
         "60s" to CHARTS
     )
 

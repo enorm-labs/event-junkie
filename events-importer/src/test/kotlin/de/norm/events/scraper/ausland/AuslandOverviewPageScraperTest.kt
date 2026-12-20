@@ -96,4 +96,20 @@ class AuslandOverviewPageScraperTest {
 
         AuslandOverviewPageScraper().scrape(Jsoup.parse(html, baseUrl), baseUrl).shouldBeEmpty()
     }
+
+    @Test
+    fun `drops the notice that the house is on its break, as event 20153`() {
+        fun listed(title: String): List<ScrapedEvent> {
+            val html =
+                """
+                <section class="event listitem"><a itemprop="url" href="/event/x"><p class="date">Monday, 21 December, 2026 - 10:00</p>
+                <h2>$title</h2></a></section>
+                """.trimIndent()
+            return AuslandOverviewPageScraper().scrape(Jsoup.parse(html, baseUrl), baseUrl)
+        }
+
+        listed("ausland Winter Break").shouldBeEmpty()
+        listed("Sommerpause").shouldBeEmpty()
+        listed("Summer Breakdown") shouldHaveSize 1
+    }
 }

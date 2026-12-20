@@ -49,7 +49,7 @@ val CLAERCHENS_BALLHAUS_LIMITATIONS =
             verified = "2026-10-23"
         ),
         AcceptedLimitation(LimitedAspect.GENRE, "the calendar names a dance, not a music style", verified = "2026-10-23"),
-        AcceptedLimitation(LimitedAspect.DOORS_TIME, "only the Sunday concerts print an `Einlass`, as free text", verified = "2026-10-23"),
+        AcceptedLimitation(LimitedAspect.DOORS_TIME, "only the Sunday concerts and the Tango Tenors state an `Einlass`", verified = "2026-12-20"),
         AcceptedLimitation(LimitedAspect.END_TIME, "the calendar's end is midnight of the first occurrence, not the night's end", verified = "2026-10-23"),
         AcceptedLimitation(LimitedAspect.PROMOTERS, "the calendar names no promoter", verified = "2026-10-23")
     )
