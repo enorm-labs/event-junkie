@@ -272,6 +272,15 @@ Instagram link and a description. No line is a finding by itself. The number mov
 python3 scripts/enrichment-coverage.py
 ```
 
+**The Instagram post.** Needs no tunnel. Print the answer as it comes:
+
+```sh
+python3 scripts/post-slides.py due
+```
+
+A post that is due is ACT: "run [`/instagram-post`](../instagram-post/SKILL.md)", with the line. Do not draft, build or mark one here, also not in auto
+mode: the operator chooses the events. Run it from the main checkout, because the post files are in its `temp/instagram/`.
+
 ## Step 6 — The bot pull requests
 
 For each open pull request by `dependabot[bot]`, `renovate[bot]` or `claude[bot]` (`app/…` in the JSON), in that order:
@@ -307,7 +316,7 @@ Write `temp/daily-check-<YYYY-MM-DD>.md`, then `scripts/format-markdown.sh temp/
    the `/traffic` lines.
 3. **Merged**: each pull request merged in Step 6, with its subject.
 4. **Data**: the flagged new artists and promoters with their verdicts, the `/admin-review` lines with the link to its report, the manual venues: the overdue
-   line and one line per checked venue with its verdict and the link to its file, the open problem reports line, one line per failed source with its verdict, and the two coverage lines.
+   line and one line per checked venue with its verdict and the link to its file, the open problem reports line, one line per failed source with its verdict, the two coverage lines, and the Instagram line.
 5. **Drafts**: each new issue, in the house style of [`/new-issue`](../new-issue/SKILL.md): title, body, type, labels from its step 4 list, milestone, and the `afk-ok` verdict
    by `/new-issue` step 4 — `afk-ok: yes`, or `afk-ok: no — <the condition that fails>`. Each draft's heading ends in its state, `(unfiled)`; filing
    one rewrites it to `(filed #N)`. [`/maintain`](../maintain/SKILL.md) reads that marker.

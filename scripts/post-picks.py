@@ -16,6 +16,8 @@ An event scores for being a one-off in the next four weeks, for a stated price a
 a venue with few events. Within a day each venue comes once, and a repeated type, genre or district costs points, so
 ten techno nights do not fill the list. A cancelled, sold-out or untimed event is never suggested. A pick is always
 listed, with a warning when it is one of those. The score knows nothing about taste: choose from the list.
+
+`post-slides.py` turns the same suggestions into the slides and the caption.
 """
 
 import argparse
@@ -192,37 +194,47 @@ def fetch_picks(env, start):
     return set()
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+def fetch_events(site, start, end):
+    """Every event listed from [start] to [end]."""
+    return pages(
+        lambda url: http_request(url, headers={"User-Agent": USER_AGENT}),
+        f"{site}/api/events?from={start}&to={end}",
+        pause=PAUSE,
+    )
+
+
+def add_arguments(parser):
     parser.add_argument("kind", choices=sorted(PER_DAY), help="the post to suggest for")
     parser.add_argument("--from", dest="start", type=datetime.date.fromisoformat, metavar="DATE", help="first day")
     parser.add_argument("--to", dest="end", type=datetime.date.fromisoformat, metavar="DATE", help="last day")
     parser.add_argument("--per-day", type=int, metavar="N", help="events a day, your picks included")
     parser.add_argument("--env", choices=ENVS, default="production", help="whose picks to read (default production)")
-    parser.add_argument("--site", default=SITE, help=f"public read API (default {SITE})")
-    parser.add_argument("--json", action="store_true", help="print a JSON list instead")
-    args = parser.parse_args()
 
+
+def suggestions(args, site):
+    """The picked slugs and the days with their events, for the arguments [add_arguments] reads."""
     start, end = window(args.kind, datetime.datetime.now(zoneinfo.ZoneInfo("Europe/Berlin")).date())
     if args.start:
         start, end = args.start, args.start + datetime.timedelta(days=SUNDAY - args.start.weekday())
     end = args.end or end
     if end < start:
-        parser.error("--to is before the first day")
-
-    horizon = max(end, start + datetime.timedelta(days=HORIZON - 1))
+        raise SystemExit("--to is before the first day")
     try:
-        events = pages(
-            lambda url: http_request(url, headers={"User-Agent": USER_AGENT}),
-            f"{args.site}/api/events?from={start}&to={horizon}",
-            pause=PAUSE,
-        )
+        events = fetch_events(site, start, max(end, start + datetime.timedelta(days=HORIZON - 1)))
     except (urllib.error.URLError, OSError) as error:
-        print(f"cannot read {args.site}: {error}", file=sys.stderr)
-        return 1
-
+        raise SystemExit(f"cannot read {site}: {error}") from error
     picked = fetch_picks(args.env, start)
-    days = suggest(events, args.kind, start, end, picked, args.per_day)
+    return picked, suggest(events, args.kind, start, end, picked, args.per_day)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    add_arguments(parser)
+    parser.add_argument("--site", default=SITE, help=f"public read API (default {SITE})")
+    parser.add_argument("--json", action="store_true", help="print a JSON list instead")
+    args = parser.parse_args()
+
+    picked, days = suggestions(args, args.site)
     if args.json:
         print(json.dumps([row(e, picked, args.site) for d in days.values() for e in d], ensure_ascii=False, indent=2))
     else:
