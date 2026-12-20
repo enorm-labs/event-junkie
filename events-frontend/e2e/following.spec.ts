@@ -443,7 +443,10 @@ for (const locale of ['en', 'de']) {
       expect(box.scroll, `nav content is wider than the nav at ${width}px`).toBeLessThanOrEqual(
         box.client,
       )
-      const lines = await nav.locator('.font-wordmark').evaluate(wordmarkLines)
+      const lines = await nav
+        .getByRole('link', { name: 'Event Junkie', exact: true })
+        .locator('.font-wordmark')
+        .evaluate(wordmarkLines)
       expect(lines, `wordmark wraps at ${width}px`).toBe(1)
       const last = await nav.getByRole('button').last().boundingBox()
       expect(
