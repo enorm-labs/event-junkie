@@ -37,6 +37,11 @@ data class ScrapedEvent(
      * whose stored occupation is comedy then types it `COMEDY` (`PerformerTyping`, #2314).
      */
     val typeIsFallback: Boolean = false,
+    /**
+     * The types the night is besides [eventType], where the venue's text states them: a concert that goes on with DJs is a
+     * `PARTY` too (#6982). The import adds them to the stored ones and never removes one.
+     */
+    val extraEventTypes: Set<EventType> = emptySet(),
     val eventDate: LocalDate,
     val doorsTime: LocalTime? = null,
     val startTime: LocalTime? = null,
@@ -163,6 +168,7 @@ data class ScrapedEvent(
         copy(
             subtitle = subtitle ?: fallback.subtitle,
             eventType = eventType ?: fallback.eventType,
+            extraEventTypes = extraEventTypes.ifEmpty { fallback.extraEventTypes },
             eventDate = eventDate.takeIf { it != UNRESOLVED_EVENT_DATE } ?: fallback.eventDate,
             doorsTime = doorsTime ?: fallback.doorsTime,
             startTime = startTime ?: fallback.startTime,

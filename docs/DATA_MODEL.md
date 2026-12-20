@@ -390,7 +390,7 @@ Core entity representing a single music event at a venue on a specific date.
 | `description`          | `TEXT`          | Yes      | Longer description / artist bio                                                      | `Formed in Ipswich in the late 1970s…`                     |
 | `description_withheld` | `BOOLEAN`       | No       | The licence kept a description out; nothing of it is stored (#2130)                  | `false`                                                    |
 | `event_type`           | `TEXT`          | No       | The primary event category (see `EventType` enum)                                    | `CONCERT`                                                  |
-| `extra_event_types`    | `TEXT[]`        | No       | Further `EventType` names an operator sets; the type filter matches them too (#6753) | `{COMEDY}`                                                 |
+| `extra_event_types`    | `TEXT[]`        | No       | Further `EventType` names an operator or a source sets; the type filter matches them | `{COMEDY}`                                                 |
 | `spoken_languages`     | `TEXT[]`        | Yes      | What is said on stage: as the venue states it, or as an operator sets it (#6707)     | `{en}`                                                     |
 | `subtitle_language`    | `TEXT`          | Yes      | The subtitles of a screening in the original version                                 | `de`                                                       |
 | `status`               | `TEXT`          | No       | Scheduling status (see `EventStatus` enum, default `SCHEDULED`)                      | `SCHEDULED`                                                |

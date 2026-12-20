@@ -110,6 +110,7 @@ class SchokoladenOverviewPageScraper {
             subtitle = subtitle,
             description = description,
             eventType = eventType,
+            extraEventTypes = extraTypes(eventType, subtitle, description),
             eventDate = eventDate,
             doorsTime = doorsTime,
             startTime = startTime,
@@ -580,6 +581,36 @@ private fun aftershowDjs(subtitle: String?): List<ScrapedArtist> {
 }
 
 /**
+ * `PARTY` for a concert whose [subtitle] or [description] names a DJ after the show (#6982). The venue writes it on one line,
+ * `& after 22h: DJ Mietze Fiebels`, or in the description as `and after the concert:` with the DJs on the next line. The
+ * same words without a DJ say nothing about a party.
+ */
+private fun extraTypes(
+    eventType: String?,
+    subtitle: String?,
+    description: String?
+): Set<EventType> {
+    val goesOn = eventType == EventType.CONCERT.name && (namesAftershowDj(subtitle) || namesAftershowDj(stripMarkupOrNull(description)))
+    return if (goesOn) setOf(EventType.PARTY) else emptySet()
+}
+
+/** Whether a line of [text] opens with an after-show lead-in and has a DJ, on that line or, after a bare lead-in, on the next one. */
+private fun namesAftershowDj(text: String?): Boolean {
+    val lines =
+        text
+            .orEmpty()
+            .lines()
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
+    return lines.withIndex().any { (index, line) ->
+        val leadIn = AFTER_THE_SHOW.find(line)
+        val isBare = leadIn?.value == line
+        val lineup = if (isBare) lines.getOrNull(index + 1).orEmpty() else line
+        (leadIn != null || AFTERSHOW_LEAD_IN.containsMatchIn(line)) && DJ_WORD.containsMatchIn(lineup)
+    }
+}
+
+/**
  * The genres of the aftershow DJ's notes, `& after 22h: DJ Sol Tight (Psycho Keller) (glam-punk, soul, indie-rock, disco)`
  * (event 15460). A DJ's note also names a crew or a promise (`Nur Hits - von ikkimel zu Vicky Leandros`), so only
  * [knownGenreLabels] stay.
@@ -614,6 +645,21 @@ private val AFTERSHOW_LEAD_IN =
         """^\W*(?:after\s+\d{1,2}(?::\d{2})?\s*h?\s*:|\+\s*(?=(?:gast[\s-]?)?djs?\s)|aftershow\s+dj'?s?\s*[,:])\s*(.+)$""",
         RegexOption.IGNORE_CASE
     )
+
+/**
+ * The words that open a line about the time after the show: `& after 22h:`, `& nach 22 uhr:`, `& after midnight DJs …`, `and after the concert:`,
+ * `+ aftershow bar-dj-set`. Wider than [AFTERSHOW_LEAD_IN], which bills names: this one only says that the night goes on. A clock
+ * needs its colon, so a bio's `After 10 years as a DJ` is none.
+ */
+private val AFTER_THE_SHOW =
+    Regex(
+        """^\W*(?:(?:and|und)\s+)?(?:(?:after|nach)\s+\d{1,2}(?:[:.]\d{2})?\s*(?:h|uhr)?\s*:|(?:after\s+midnight|nach\s+mitternacht)\s*:?(?=\s*djs?\b)|""" +
+            """(?:after\s+the|nach\s+(?:dem|der))\s+(?:concert|show|konzert)\s*:|after[\s-]?show\b:?)""",
+        RegexOption.IGNORE_CASE
+    )
+
+/** A DJ in any spelling, `DJs`, `DJ-Set`, `DJ's`; `DJ TBA` names none. */
+private val DJ_WORD = Regex("""\bdjs?\b(?!:?\s*tb[ac]\b)""", RegexOption.IGNORE_CASE)
 
 /** A `(genre)` note after a DJ, closed or cut off by the subtitle's end. */
 private val DJ_NOTE = Regex("""\s*\([^)]*(?:\)|$)""")
