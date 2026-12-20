@@ -97,7 +97,12 @@ private val KNOWN_SINGLE_ACTS: Set<String> =
         "faces & places",
         "faces & places quartet",
         // The Viennese duo Columbiahalle bills as its whole title (event 17224).
-        "kruder & dorfmeister"
+        "kruder & dorfmeister",
+        // DJ duos Kater bills as one lineup line each. Heideglühen and OHM bill the first whole, Sisyphos the second,
+        // and the third releases under its joint name (#6985).
+        "shuray & walle",
+        "melbo & falke",
+        "crille & tamalt"
     )
 
 /**
