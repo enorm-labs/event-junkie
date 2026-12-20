@@ -14,19 +14,20 @@
 
 ## Which text goes where
 
-| Place                                                  | Text                                                 |
-| ------------------------------------------------------ | ---------------------------------------------------- |
-| Instagram, TikTok, Threads bio                         | [Bio](#bio-up-to-150-characters)                     |
-| Bluesky, Mastodon, Facebook, Ko-fi, newsletter listing | [Short](#short-up-to-250-characters)                 |
-| GitHub repository description                          | [GitHub](#github)                                    |
-| Search results, link previews, web app manifest        | [Page description](#page-description)                |
-| About page intro, event calendars, link lists          | [Medium](#medium-about-50-words)                     |
-| Press, blogs, a "who are you" field in a form          | [Long](#long-about-120-words)                        |
-| Somebody asks at the bar                               | [Spoken](#spoken-about-15-seconds)                   |
-| Venues and promoters                                   | [Venue pitch](#venues-and-promoters)                 |
-| Blogs, newsletters, local media                        | [Media pitch](#media-blogs-and-newsletters)          |
-| Clubcommission, initiatives, cultural projects         | [Partner pitch](#associations-and-cultural-projects) |
-| Show HN, Reddit, meetups, developer profiles           | [Developer pitch](#developers)                       |
+| Place                                           | Text                                                 |
+| ----------------------------------------------- | ---------------------------------------------------- |
+| Instagram, TikTok, Threads bio                  | [Bio](#bio-up-to-150-characters)                     |
+| Bluesky, Mastodon, Facebook, newsletter listing | [Short](#short-up-to-250-characters)                 |
+| Ko-fi page                                      | [Ko-fi](#ko-fi)                                      |
+| GitHub repository description                   | [GitHub](#github)                                    |
+| Search results, link previews, web app manifest | [Page description](#page-description)                |
+| About page intro, event calendars, link lists   | [Medium](#medium-about-50-words)                     |
+| Press, blogs, a "who are you" field in a form   | [Long](#long-about-120-words)                        |
+| Somebody asks at the bar                        | [Spoken](#spoken-about-15-seconds)                   |
+| Venues and promoters                            | [Venue pitch](#venues-and-promoters)                 |
+| Blogs, newsletters, local media                 | [Media pitch](#media-blogs-and-newsletters)          |
+| Clubcommission, initiatives, cultural projects  | [Partner pitch](#associations-and-cultural-projects) |
+| Show HN, Reddit, meetups, developer profiles    | [Developer pitch](#developers)                       |
 
 ## Descriptions
 
@@ -60,6 +61,31 @@ Concerts, club nights, comedy, festivals and more in and around Berlin, in one f
 
 ```text
 Konzerte, Clubnächte, Comedy, Festivals und mehr in Berlin und Umgebung, in einem Feed. Direkt von den Websites der Locations, von der großen Bühne bis zum Hinterzimmer. Kostenlos, ohne Werbung, ohne Tracking. event-junkie.de
+```
+
+### Ko-fi
+
+The [short text](#short-up-to-250-characters), then where the money goes. The About page states the same costs (`#support`): change both together. The page
+carries both languages, German first.
+
+**EN**
+
+```text
+Concerts, club nights, comedy, festivals and more in and around Berlin, in one feed. Collected from the venues' own websites, big stages and small back rooms alike. Free, no ads, no tracking.
+
+I run Event Junkie on my own, and it costs about €50 a month: servers, domains and the postal address the imprint requires. Every donation goes to those costs. There is nothing extra in return: the site stays free for everyone.
+
+event-junkie.de
+```
+
+**DE**
+
+```text
+Konzerte, Clubnächte, Comedy, Festivals und mehr in Berlin und Umgebung, in einem Feed. Direkt von den Websites der Locations, von der großen Bühne bis zum Hinterzimmer. Kostenlos, ohne Werbung, ohne Tracking.
+
+Ich betreibe Event Junkie allein, und es kostet rund 50 € im Monat: Server, Domains und die Postadresse, die das Impressum braucht. Jede Spende fließt in diese Kosten. Extras gibt es dafür nicht: Die Seite bleibt für alle kostenlos.
+
+event-junkie.de
 ```
 
 ### GitHub
