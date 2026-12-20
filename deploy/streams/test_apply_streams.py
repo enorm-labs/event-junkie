@@ -10,11 +10,12 @@ forward answers and the fake `kubectl` gives no credential, so each run stops be
 `validate-python.yml` runs this.
 """
 
-import os
 import pathlib
-import subprocess
 import sys
-import tempfile
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
+
+import apply_fakes  # noqa: E402  (path set above; this file is run, not imported)
 
 APPLY = pathlib.Path(__file__).resolve().parent / "apply.sh"
 
@@ -31,23 +32,7 @@ def check(description, condition):
 
 
 def run_apply(args, extra_env=None):
-    """Run apply.sh with fakes first on PATH. Returns (exit code, stdout, stderr, calls)."""
-    with tempfile.TemporaryDirectory() as fakes:
-        log = pathlib.Path(fakes, "calls.log")
-        for name, body in (
-            ("curl", "exit 0"),
-            ("kubectl", 'echo "kubectl $*" >>"%s"' % log),
-            ("ssh", 'echo "ssh $*" >>"%s"; exit 99' % log),
-        ):
-            tool = pathlib.Path(fakes, name)
-            tool.write_text("#!/bin/sh\n%s\n" % body)
-            tool.chmod(0o755)
-        env = {k: v for k, v in os.environ.items() if k != "EJ_NODE"}
-        env["PATH"] = fakes + os.pathsep + env["PATH"]
-        env.update(extra_env or {})
-        result = subprocess.run(["bash", str(APPLY), *args], env=env, capture_output=True, text=True)
-        calls = log.read_text() if log.exists() else ""
-    return result.returncode, result.stdout, result.stderr, calls
+    return apply_fakes.run_apply(APPLY, args, extra_env)
 
 
 code, out, err, calls = run_apply(["--check"], {"EJ_NODE": "ops@10.10.0.1"})
