@@ -101,7 +101,7 @@ spec:
   chart:
     spec:
       chart: openobserve-collector
-      version: "0.11.0"
+      version: "0.12.0"
       # The shared source, not a second object at the same URL (#1080).
       sourceRef:
         kind: HelmRepository
@@ -335,7 +335,6 @@ spec:
               - resourcedetection
               - attributes
               - k8sattributes
-              - batch
           metrics:
             # The chart's two plus the node scrape above — restated, because Helm replaces lists. No
             # `servicegraph`: chart 0.7.0 dropped its exporter side, and the gateway refuses to start with it.
@@ -344,7 +343,7 @@ spec:
               - prometheus
               - prometheus/nodes
             # **Restated in full because Helm replaces lists**; naming only the new processor would drop the
-            # other five. After `k8sattributes`, which adds most of what is deleted, and before `batch`.
+            # chart's own. After `k8sattributes`, which adds most of what is deleted.
             processors:
               - memory_limiter
               # First, immediately after the limiter: two thirds of what arrives is about to be thrown away, and
@@ -354,7 +353,6 @@ spec:
               - attributes
               - k8sattributes
               - resource/strip_metric_identity
-              - batch
 
   # **The app pods' sample limit, raised from the chart's 10,000.** Above the limit Prometheus drops the
   # whole scrape and sets `up` to 0: the production importer passed it with 10,148 samples and sent
@@ -405,7 +403,7 @@ spec:
   chart:
     spec:
       chart: openobserve-collector
-      version: "0.11.0"
+      version: "0.12.0"
       sourceRef:
         kind: HelmRepository
         name: openobserve
@@ -491,6 +489,15 @@ spec:
         headers:
           Authorization: ${env:OO_AUTH}
           stream-name: smoke_test
+        # The chart batches only its own exporters, so this one restates their settings.
+        sending_queue:
+          sizer: items
+          queue_size: 1000000
+          batch:
+            sizer: items
+            min_size: 2000
+            max_size: 5000
+            flush_timeout: 5s
     # **The agent, unchanged by the move** (#709); the memory table above still covers its 640Mi limit.
     agent:
       # The Secret's copy in this namespace, not the gateway's: a `secretKeyRef` reads only its own.
@@ -628,15 +635,14 @@ spec:
             # maps this does not change.
             processors:
               - memory_limiter
-              # Before the enrichers, so a dropped line is not enriched first, and before `batch`.
+              # Before the enrichers, so a dropped line is not enriched first.
               - transform/parse_structured_logs
               - resourcedetection
               - attributes
               - k8sattributes
-              # After `k8sattributes`, so the dropped records are the only thing this ordering costs; before `batch`.
+              # After `k8sattributes`, so the dropped records are the only thing this ordering costs.
               - filter/drop_smoke_test
               - filter/drop_log_noise
-              - batch
           # The same receiver, so every record reaches both filters.
           logs/smoke_test:
             receivers:
@@ -647,7 +653,6 @@ spec:
               - attributes
               - k8sattributes
               - filter/only_smoke_test
-              - batch
             exporters:
               - otlphttp/openobserve_smoke_test
       resources:
