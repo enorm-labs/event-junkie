@@ -161,6 +161,7 @@
     },
     "promoters": "Promoters",
     "buyTickets": "Buy tickets",
+    "buyTicketsShort": "Tickets",
     "eventPage": "Event page",
     "descriptionElsewhere": "The description is on the venue's own page.",
     "machineTranslated": "Machine-translated. The venue published the original text.",

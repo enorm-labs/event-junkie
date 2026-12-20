@@ -375,7 +375,8 @@ useStructuredData(() => (event.value ? eventPageJsonLd(event.value, locale.value
         -->
         <!--
           Private plans (#3892) first, then the links that leave the site (#4117). One row where it
-          fits; a phone keeps the two groups on two rows, so neither breaks in the middle.
+          fits; a phone keeps the two groups on two rows, so neither breaks in the middle. On a
+          360 px phone the links fit only with "Tickets" for "Buy tickets" and without the ↗ marks.
         -->
         <div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-start">
           <RsvpToggle v-if="event.slug" :slug="event.slug" />
@@ -401,8 +402,11 @@ useStructuredData(() => (event.value ? eventPageJsonLd(event.value, locale.value
                 @auxclick="countOutbound(event.slug, 'TICKET')"
               >
                 <Ticket aria-hidden="true" />
-                {{ t('events.detail.buyTickets') }}
-                <OutboundMark />
+                <span class="max-sm:sr-only">{{ t('events.detail.buyTickets') }}</span>
+                <span aria-hidden="true" class="sm:hidden">{{
+                  t('events.detail.buyTicketsShort')
+                }}</span>
+                <OutboundMark class="max-sm:hidden" />
               </a>
             </Button>
             <Button v-if="event.sourceUrl" as-child variant="outline">
@@ -415,14 +419,14 @@ useStructuredData(() => (event.value ? eventPageJsonLd(event.value, locale.value
               >
                 <component :is="serviceIcons.website" aria-hidden="true" />
                 {{ t('events.detail.eventPage') }}
-                <OutboundMark />
+                <OutboundMark class="max-sm:hidden" />
               </a>
             </Button>
             <Button v-if="event.facebookEventUrl" as-child variant="outline">
               <a :href="event.facebookEventUrl" rel="noopener noreferrer" target="_blank">
                 <component :is="serviceIcons.facebook" aria-hidden="true" />
                 {{ t('events.detail.facebook') }}
-                <OutboundMark />
+                <OutboundMark class="max-sm:hidden" />
               </a>
             </Button>
             <template #after>
