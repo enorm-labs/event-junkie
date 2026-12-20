@@ -87,8 +87,8 @@ For each PR the session opened or changed:
 
 - **CI**: `gh pr checks <n>`. A pending check is not a green one. A red one is an action.
 - **Merge state**: auto-merge armed or not, and whether that was the operator's choice. Never arm it on your own.
-- **Housekeeping from [`/open-pr`](../open-pr/SKILL.md)**: a milestone, a closing line in the body, and a board status of `In review`. A PR that must not close
-  its issue says `Part of #N`, never a negated closing keyword.
+- **Housekeeping from [`/open-pr`](../open-pr/SKILL.md)**: the issue's milestone if it has one, a closing line in the body, and a board status of `In review`.
+  A PR that must not close its issue says `Part of #N`, never a negated closing keyword.
 - **After a merge**: the issue closed or deliberately left open, the board card moved, the post-merge check done.
 
 For each issue the session claimed with [`/start-issue`](../start-issue/SKILL.md): a PR exists, or the issue goes back to `Ready` with its assignee removed, or
