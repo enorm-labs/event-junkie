@@ -256,10 +256,13 @@ private val NON_ARTIST_NAMES: Set<String> =
         "hip-hop",
         // What a split leaves of a note, a format word or a guest tail (#301): `verschoben – Black
         // River Delta`, `PANEL: …`, the `Friends` of `Emorine, Bandidas & Friends`. A whole `Feo &
-        // Friends` billing stays one act (Supamolly); only the split-off word is dropped.
+        // Friends` billing stays one act (Supamolly); only the split-off word is dropped. `Co` is the tail of
+        // Schokoladen's `Van Urst x Fevering & Co`.
         "verschoben",
         "panel",
         "friends",
+        "co",
+        "co.",
         // Series and festivals minted as their own act (#1952): Cassiopeia's two-stage metal day,
         // Festsaal's queer art festival, a Badehaus party the listing typed as a concert.
         "thrash talk",

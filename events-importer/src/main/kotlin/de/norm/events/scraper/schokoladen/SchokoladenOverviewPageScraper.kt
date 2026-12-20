@@ -285,7 +285,7 @@ class SchokoladenOverviewPageScraper {
         val readingDescription = description.takeIf { eventType == EventType.READING.name }
         return (
             buildArtistsForEventType(artistTitle, subtitle, eventType, readingDescription, unpackWithFrame = true) + titleDjs(title, eventType) +
-                aftershowDjs(subtitle) + description.orEmpty().lines().flatMap(::aftershowDjs)
+                aftershowDjs(subtitle) + aftershowDjs(subtitle, LATE_LEAD_IN) + description.orEmpty().lines().flatMap(::aftershowDjs)
         ).distinct()
     }
 
@@ -555,15 +555,24 @@ private val ORIGIN_PLACES =
  * …)`, `& after 22h: Under the Wires w/ DJs Mr Cigarette Butt & Moppi Galoppi`, `+ DJ
  * Calamidades Lola`. The `(genre)` notes go, and so does a night's name before `w/`. Each name
  * loses its `DJ`/`DJs` label or its `DJ-Set`/`DJ night`/`DJ-Team`/`DJs` suffix
- * (`Everything Crash DJ-Set`), and an `aka` alias. A `/` stays inside a name: `fragil/stabil`
- * is one night. A subtitle without the lead-in is not read.
+ * (`Everything Crash DJ-Set`), and an `aka` alias. A `/` without spaces stays inside a name:
+ * `fragil/stabil` is one night. A subtitle without the lead-in, or with no DJ after it, is not read.
  */
-private fun aftershowDjs(subtitle: String?): List<ScrapedArtist> {
-    val lineup = AFTERSHOW_LEAD_IN.find(subtitle.orEmpty())?.groupValues?.get(1) ?: return emptyList()
+private fun aftershowDjs(
+    subtitle: String?,
+    leadIn: Regex = AFTERSHOW_LEAD_IN
+): List<ScrapedArtist> {
+    val lineup =
+        leadIn
+            .find(subtitle.orEmpty())
+            ?.takeIf { DJ_WORD.containsMatchIn(it.value) }
+            ?.groupValues
+            ?.get(1) ?: return emptyList()
     val names =
         lineup
             .replace(DJ_NOTE, "")
             .replace(GUEST_TAIL, "")
+            .replace(PLUS_ONE, "")
             .let { it.substringAfter(NIGHT_WITH, it) }
     return names
         .split(DJ_HARD_SEPARATOR)
@@ -616,7 +625,7 @@ private fun namesAftershowDj(text: String?): Boolean {
  * [knownGenreLabels] stay.
  */
 private fun aftershowGenres(subtitle: String?): List<String> {
-    val lineup = AFTERSHOW_LEAD_IN.find(subtitle.orEmpty())?.groupValues?.get(1) ?: return emptyList()
+    val lineup = listOf(AFTERSHOW_LEAD_IN, LATE_LEAD_IN).firstNotNullOfOrNull { it.find(subtitle.orEmpty()) }?.groupValues?.get(1) ?: return emptyList()
     return DJ_NOTE
         .findAll(lineup)
         .flatMap { note ->
@@ -647,6 +656,16 @@ private val AFTERSHOW_LEAD_IN =
     )
 
 /**
+ * Two more lead-ins, before a `DJ` label and in a subtitle only: `& nach 22 uhr: DJs …` (event 11907), `& after midnight DJs …`
+ * (13219). A description repeats the latter in a paragraph that goes on with the styles, and those would read as DJs.
+ */
+private val LATE_LEAD_IN =
+    Regex(
+        """^\W*(?:nach\s+\d{1,2}(?:[:.]\d{2})?\s*(?:h|uhr)?\s*:|(?:after\s+midnight|nach\s+mitternacht)\s*:?)\s*(?=(?:gast[\s-]?)?djs?\s)(.+)$""",
+        RegexOption.IGNORE_CASE
+    )
+
+/**
  * The words that open a line about the time after the show: `& after 22h:`, `& nach 22 uhr:`, `& after midnight DJs …`, `and after the concert:`,
  * `+ aftershow bar-dj-set`. Wider than [AFTERSHOW_LEAD_IN], which bills names: this one only says that the night goes on. A clock
  * needs its colon, so a bio's `After 10 years as a DJ` is none.
@@ -667,14 +686,17 @@ private val DJ_NOTE = Regex("""\s*\([^)]*(?:\)|$)""")
 /** An unnamed guest slot at the end of the lineup, `& Guests`; a collective rule would keep it on the name before. */
 private val GUEST_TAIL = Regex("""\s*[&+]\s*guests?\s*$""", RegexOption.IGNORE_CASE)
 
+/** An unnamed extra DJ at the end of the lineup: `& Deejay Sassi +1`. */
+private val PLUS_ONE = Regex("""\s*\+\s*\d+\s*$""")
+
 /** The most words a DJ's name runs to; a longer one is the night's name: `No Tears For The Creatures Of The Night DJs`. */
 private const val MAX_DJ_NAME_WORDS = 4
 
 /** A night's name before its DJs: `Under the Wires w/ DJs …`. */
 private const val NIGHT_WITH = " w/ "
 
-/** Comma and plus always part two DJs; a slash does not, because `fragil/stabil` is one name. */
-private val DJ_HARD_SEPARATOR = Regex("""\s*[,+]\s*""")
+/** Comma, plus and a spaced slash part two DJs: `Emily Jones / Natalie Stardust`. A bare slash does not, because `fragil/stabil` is one name. */
+private val DJ_HARD_SEPARATOR = Regex("""\s*[,+]\s*|\s+/\s+""")
 
 /** The `DJ` / `DJs` / `Gast DJ` label in front of a name, with or without a colon: `Gast DJ Christian Krach` (#4886), `DJ: Kingston Headroll`. */
 private val DJ_LABEL = Regex("""^(?:gast[\s-]?)?djs?:?\s+""", RegexOption.IGNORE_CASE)

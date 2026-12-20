@@ -694,6 +694,9 @@ class ArtistNameCleanupTest {
         isNonArtistName("verschoben") shouldBe true
         isNonArtistName("Panel") shouldBe true
         isNonArtistName("Friends") shouldBe true
+        isNonArtistName("Co") shouldBe true
+        isNonArtistName("Co.") shouldBe true
+        isNonArtistName("Co-Pilot") shouldBe false
         // A band with a conjunction in its name is one act.
         splitHeadlinerTitle("Chase & Status") shouldBe listOf("Chase & Status")
     }
