@@ -50,7 +50,6 @@ object EventRequestFixtures {
             promoterIds = promoterIds
         )
 
-    /** Creates an [EventRequest] with minimal defaults. */
     fun create(
         venueId: Long,
         title: String = "Test Event",

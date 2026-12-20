@@ -27,7 +27,6 @@ class EventSourceControllerTest : BaseControllerTest() {
     @Autowired
     private lateinit var eventSourceRepository: EventSourceRepository
 
-    /** Creates a venue via the API and returns the persisted [VenueResponse]. */
     private fun createVenue(request: VenueRequest = VenueRequestFixtures.astra()): VenueResponse =
         webTestClient
             .post()
@@ -40,7 +39,6 @@ class EventSourceControllerTest : BaseControllerTest() {
             .returnResult()
             .responseBody!!
 
-    /** Creates an event source via the API and returns the persisted [EventSourceResponse]. */
     private fun createSource(request: EventSourceCreateRequest): EventSourceResponse =
         webTestClient
             .post()

@@ -13,7 +13,6 @@ import org.springframework.test.web.reactive.server.expectBody
 import java.time.Instant
 
 class PromoterControllerTest : BaseControllerTest() {
-    /** Creates a promoter via the API and returns the persisted [PromoterResponse]. */
     private fun createPromoter(request: PromoterRequest = PromoterRequestFixtures.concerts36()): PromoterResponse =
         webTestClient
             .post()

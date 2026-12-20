@@ -32,7 +32,6 @@ interface GenreTagRepository : CoroutineCrudRepository<GenreTagEntity, Long> {
         family: String?
     ): Int
 
-    /** Sets the family of the tag with this [id], returning the number of rows changed. */
     @Modifying
     @Query("UPDATE $EVENTS_SCHEMA.genre_tag SET family = :family, updated_at = now() WHERE id = :id")
     suspend fun updateFamily(

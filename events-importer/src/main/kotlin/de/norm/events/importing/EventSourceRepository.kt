@@ -14,7 +14,6 @@ interface EventSourceRepository : CoroutineCrudRepository<EventSourceEntity, Lon
 
     fun findAllBy(pageable: Pageable): Flow<EventSourceEntity>
 
-    /** Returns all enabled event sources for batch importing. */
     fun findByEnabledTrue(): Flow<EventSourceEntity>
 
     /**

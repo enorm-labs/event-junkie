@@ -11,7 +11,6 @@ import java.time.Instant
  * ```
  */
 object PromoterRequestFixtures {
-    /** Default promoter request modelled after 36 Concerts. */
     fun concerts36(
         name: String = "36 Concerts",
         websiteUrl: String? = "https://www.facebook.com/36Concerts/",
@@ -31,7 +30,6 @@ object PromoterRequestFixtures {
             descriptionAltLanguage = descriptionAltLanguage
         )
 
-    /** Creates a [PromoterRequest] with minimal defaults. */
     fun create(
         name: String = "Test Promoter",
         websiteUrl: String? = null,

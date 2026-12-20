@@ -27,7 +27,6 @@ class ArtistControllerTest : BaseControllerTest() {
     @Autowired
     private lateinit var rejectionStore: MusicBrainzRejectionStore
 
-    /** Creates an artist via the API and returns the persisted [ArtistResponse]. */
     private fun createArtist(request: ArtistRequest = ArtistRequestFixtures.adicts()): ArtistResponse =
         webTestClient
             .post()

@@ -31,7 +31,6 @@ class ScheduledImportServiceTest {
     private val fixedClock: Clock = Clock.fixed(now, ZoneOffset.UTC)
     private val service = ScheduledImportService(eventSourceRepository, eventImportService, fixedClock)
 
-    /** Creates a base [EventSourceEntity] with sensible defaults for testing. */
     private fun source(
         id: Long = 1L,
         slug: String = "test-source",

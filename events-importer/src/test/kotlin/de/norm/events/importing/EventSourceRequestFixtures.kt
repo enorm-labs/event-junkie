@@ -12,7 +12,6 @@ package de.norm.events.importing
  * ```
  */
 object EventSourceRequestFixtures {
-    /** Default event source request modelled after the Cassiopeia venue importer. */
     fun cassiopeia(
         venueId: Long,
         name: String = "Cassiopeia Website",
@@ -32,7 +31,6 @@ object EventSourceRequestFixtures {
             maxRetries = maxRetries
         )
 
-    /** Creates an [EventSourceCreateRequest] with minimal defaults. */
     fun create(
         venueId: Long,
         name: String = "Test Source",
