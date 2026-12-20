@@ -185,8 +185,9 @@ gives us** per minor or major ("Nothing for us" is valid; skip patches); what wa
 
 **Not a step; nothing here is swept.** Renovate opens the PR; this is what it cannot know, for the review:
 
-- **`openobserve-collector`: run `scripts/collector-chart-diff.sh` on the branch.** A render with our values is the only way to see a pipeline the chart
-  adds, or a change to a list we restate. It fails when `otelcol validate` refuses the new config.
+- **`openobserve-collector`: read the diff that `Lint & render` prints**, or run `scripts/collector-chart-diff.sh` on the branch. A render with our values
+  is the only way to see a pipeline the chart adds, or a change to a list we restate. The check fails when the chart does not render or `otelcol validate`
+  refuses the new config. It does not judge the diff.
 - **[ADR-015](../../../docs/adr/ADR-015_OBSERVABILITY_STACK.md) measured `openobserve-standalone` 0.92.2.** A bump
   invalidates the measurement, not the decision: re-check resident memory against the ~1.5 GB ceiling and say so. **The `ZO_*` defaults change between
   versions** (`ZO_LOCAL_MODE` is topology, `ZO_LOCAL_MODE_STORAGE` is the backend); read the changelog for default changes.

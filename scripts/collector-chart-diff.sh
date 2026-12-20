@@ -18,7 +18,8 @@
 # values and the new chart with the working tree's values, and prints the diff. Then it runs
 # `otelcol-contrib validate` on the new config, in the image the new chart renders. **A config the
 # collector refuses stops both clusters' logs and metrics in one reconcile**, because the pins are in
-# `base/`. The exit code is that of the validation. The diff is for the reviewer to read.
+# `base/`. The exit code is that of the render and the validation, and `validate-chart.yml` gates on it.
+# The diff is for the reviewer to read.
 #
 # **Not covered**: the `postRenderers` patches in the HelmReleases, which `helm template` does not
 # apply. The scrape-config patch carries its own `test` op, which fails the reconcile instead.
