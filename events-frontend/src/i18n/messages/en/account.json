@@ -179,6 +179,11 @@
       "copyFailed": "Could not copy the address. Select it above and copy it by hand."
     }
   },
+  "featuredPick": {
+    "label": "Our pick",
+    "failed": "That did not work. Please try again.",
+    "over": "This event is over, so it cannot be our pick."
+  },
   "postPick": {
     "label": "Pick for Instagram",
     "failed": "That did not work. Please try again."

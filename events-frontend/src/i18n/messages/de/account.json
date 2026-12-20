@@ -179,6 +179,11 @@
       "copyFailed": "Die Adresse ließ sich nicht kopieren. Markiere sie oben und kopiere sie selbst."
     }
   },
+  "featuredPick": {
+    "label": "Unser Tipp",
+    "failed": "Das hat nicht geklappt. Bitte versuche es noch einmal.",
+    "over": "Die Veranstaltung ist vorbei, also kann sie nicht unser Tipp sein."
+  },
   "postPick": {
     "label": "Für Instagram vormerken",
     "failed": "Das hat nicht geklappt. Bitte versuche es noch einmal."

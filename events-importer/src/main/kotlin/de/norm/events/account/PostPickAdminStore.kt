@@ -20,7 +20,7 @@ data class PostPickRow(
     val pickedAt: Instant
 )
 
-/** The picks of `accounts.post_pick` (V374) and the `can_pick_posts` flag. The BFF writes the picks; this reads them. */
+/** The picks of `accounts.post_pick` (V374), and the flags `can_pick_posts` and `can_pick_featured` (V379). The BFF writes the picks; this reads them. */
 @Repository
 class PostPickAdminStore(
     private val databaseClient: DatabaseClient
@@ -49,13 +49,26 @@ class PostPickAdminStore(
             }.flow()
             .toList()
 
-    /** Sets the flag on the account with this address. Answers its id, or null when no account has it. */
+    /** Sets `can_pick_posts` on the account with this address. Answers its id, or null when no account has it. */
     suspend fun setCanPick(
+        email: String,
+        enabled: Boolean
+    ): UUID? = setFlag("can_pick_posts", email, enabled)
+
+    /** Sets `can_pick_featured` the same way. */
+    suspend fun setCanPickFeatured(
+        email: String,
+        enabled: Boolean
+    ): UUID? = setFlag("can_pick_featured", email, enabled)
+
+    /** [column] is one of the two names above, never input. */
+    private suspend fun setFlag(
+        column: String,
         email: String,
         enabled: Boolean
     ): UUID? =
         databaseClient
-            .sql("UPDATE accounts.account SET can_pick_posts = :enabled WHERE lower(email) = lower(:email) RETURNING id")
+            .sql("UPDATE accounts.account SET $column = :enabled WHERE lower(email) = lower(:email) RETURNING id")
             .bind("enabled", enabled)
             .bind("email", email.trim())
             .map { row, _ -> row.required("id", UUID::class.java) }

@@ -25,7 +25,9 @@ data class AccountResponse(
     /** Whether the detail pages offer "Report a problem" (#4399, #5603): true unless the operator withdrew it (#5604). */
     val canReport: Boolean,
     /** Whether the event page offers the pick for the Instagram posts: false unless the operator allowed it. */
-    val canPickPosts: Boolean
+    val canPickPosts: Boolean,
+    /** Whether the event page offers to set and clear "Our pick" (#7025): false unless the operator allowed it. */
+    val canPickFeatured: Boolean
 ) {
     companion object {
         fun of(account: Account) =
@@ -36,7 +38,8 @@ data class AccountResponse(
                 account.changePush,
                 account.reminderPush,
                 account.canReport,
-                account.canPickPosts
+                account.canPickPosts,
+                account.canPickFeatured
             )
     }
 }

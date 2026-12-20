@@ -243,6 +243,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/me/featured-picks/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Makes an event "Our pick" until the end of its last day, Berlin time. A 409 when the event is over */
+        put: operations["pick"];
+        post?: never;
+        /** Takes "Our pick" off an event, also one the admin app set. Clearing one that is not picked changes nothing */
+        delete: operations["clear"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/me/sign-out": {
         parameters: {
             query?: never;
@@ -1393,6 +1411,7 @@ export interface components {
             reminderPush: boolean;
             canReport: boolean;
             canPickPosts: boolean;
+            canPickFeatured: boolean;
         };
         PasskeySignIn: {
             credential: {
@@ -3786,6 +3805,46 @@ export interface operations {
                 content: {
                     "*/*": components["schemas"]["NotifyCount"];
                 };
+            };
+        };
+    };
+    pick: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    clear: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

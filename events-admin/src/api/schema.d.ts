@@ -284,6 +284,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/accounts/can-pick-featured": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Lets an account set "Our pick" on the event page, or withdraws it */
+        put: operations["canPickFeatured"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/venues": {
         parameters: {
             query?: never;
@@ -2652,6 +2669,18 @@ export interface components {
              */
             enabled: boolean;
         };
+        CanPickFeaturedRequest: {
+            /**
+             * @description The account's address, as it signs in.
+             * @example operator@example.de
+             */
+            email: string;
+            /**
+             * @description True shows the account the "Our pick" button on every event page; false, the default, hides it. The picks stay.
+             * @example true
+             */
+            enabled: boolean;
+        };
         ResolveRequest: {
             /**
              * @description The subject's kind from the list
@@ -4307,6 +4336,8 @@ export interface components {
             reportCapExempt: boolean;
             /** @description True when the account may pick events for the Instagram posts (PUT /api/admin/accounts/can-pick-posts). */
             canPickPosts: boolean;
+            /** @description True when the account may set "Our pick" on the event page (PUT /api/admin/accounts/can-pick-featured). */
+            canPickFeatured: boolean;
             /**
              * Format: int64
              * @description How many follows the account has: artists, venues, promoters, festivals, saved searches and watched acts.
@@ -5150,6 +5181,28 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["CanPickPostsRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    canPickFeatured: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CanPickFeaturedRequest"];
             };
         };
         responses: {

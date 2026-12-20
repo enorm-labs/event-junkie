@@ -7,7 +7,7 @@
 #   scripts/accounts.sh production
 #
 # One row per account: when it was created and last signed in (UTC dates), its mail language, whether it may report
-# problems, whether it may pick events for the Instagram posts, its follows, its open problem reports and its address. The address is what
+# problems, whether it may pick events for the Instagram posts or set "Our pick", its follows, its open problem reports and its address. The address is what
 # PUT /api/admin/accounts/can-report takes (http/importer/reports.http).
 #
 # Needs the forward scripts/ej.sh up <environment> opens (importer on 18081 for staging, 28081 for production);
@@ -50,8 +50,9 @@ body="$(curl -sf --max-time 20 "$URL")" || {
 }
 
 jq -r '
-    (["CREATED", "LAST SIGN-IN", "LOCALE", "CAN REPORT", "NO CAP", "PICKS", "FOLLOWS", "REPORTS", "EMAIL"] | @tsv),
+    (["CREATED", "LAST SIGN-IN", "LOCALE", "CAN REPORT", "NO CAP", "PICKS", "OUR PICK", "FOLLOWS", "REPORTS", "EMAIL"] | @tsv),
     (.[] | [.createdAt[0:10], .lastSignInAt[0:10], .locale, (if .canReport then "yes" else "no" end),
             (if .reportCapExempt then "yes" else "no" end),
-            (if .canPickPosts then "yes" else "no" end), .follows, .openReports, .email] | @tsv)
+            (if .canPickPosts then "yes" else "no" end),
+            (if .canPickFeatured then "yes" else "no" end), .follows, .openReports, .email] | @tsv)
 ' <<<"$body" | column -t -s $'\t'

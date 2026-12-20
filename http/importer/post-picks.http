@@ -20,3 +20,9 @@ PUT {{importer-host}}/api/admin/accounts/can-pick-posts
 Content-Type: application/json
 
 { "email": "operator@example.de", "enabled": true }
+
+### Show an account the "Our pick" button on the event page (#7025; enabled: false hides it; set picks stay)
+PUT {{importer-host}}/api/admin/accounts/can-pick-featured
+Content-Type: application/json
+
+{ "email": "operator@example.de", "enabled": true }

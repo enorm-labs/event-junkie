@@ -293,6 +293,8 @@ is free text, so the form asks only about the page.
 
 **The operator picks events for the Instagram posts on the event page.** Only an account with `accounts.account.can_pick_posts` sees the button, and the operator sets that flag only
 for their own account. `accounts.post_pick` holds the event and the date of the pick. It does not say which account picked, so a pick is not personal data.
+The operator also sets "Our pick" on the event page (#7025). Only an account with `accounts.account.can_pick_featured` sees that button, set the same way.
+The pick is `events.event.featured_until`, as from the admin app. It does not say which account set it.
 
 **The BFF counts views and outbound clicks per event, and searches with no result, with no visitor in them** (#482).
 The counts answer two questions: which events people want, and whether a ticket shop's affiliate programme pays (#480).
