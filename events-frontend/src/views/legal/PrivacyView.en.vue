@@ -388,6 +388,23 @@ const { t } = useI18n()
         Donating is optional, and nothing on this site depends on it.
       </p>
       <p>
+        <strong>Instagram.</strong> The footer links to Event Junkie's account on Instagram. Nothing
+        is loaded from Instagram: your browser contacts Instagram only when you follow that link. In
+        the EU, Instagram is run by Meta Platforms Ireland Ltd., Dublin, Ireland. Meta processes
+        data about you there under its own privacy notice, even if you have no Instagram account.
+        Data can reach the USA in the process. If you comment on or like an Event Junkie post on
+        Instagram, follow the account or write to it, I see your username, your public profile and
+        what you write. I use this only to reply, and I do not store it outside Instagram. It stays
+        there until you or I delete it.
+      </p>
+      <p>
+        Meta also shows me aggregate numbers, such as how many people have seen a post. I cannot
+        identify anyone from them. Where Meta and I are jointly responsible for these numbers (Art.
+        26 GDPR), you can exercise your rights with Meta and with me. Only Meta has access to the
+        data behind them. The legal basis for my part is Art. 6 (1) (f) GDPR. The legitimate
+        interest is drawing attention to events and to this site, and answering questions.
+      </p>
+      <p>
         <strong>Retention:</strong> I keep an email until your request is dealt with, and delete it
         <strong>one year after that at the latest</strong>. The year covers follow-up questions
         about the same request.

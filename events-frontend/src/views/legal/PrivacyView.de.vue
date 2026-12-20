@@ -425,6 +425,25 @@ const { t } = useI18n()
         ab.
       </p>
       <p>
+        <strong>Instagram.</strong> Die Fußzeile verlinkt das Konto von Event Junkie bei Instagram.
+        Von Instagram wird nichts geladen: Dein Browser kontaktiert Instagram erst, wenn du dem Link
+        folgst. Instagram wird in der EU von der Meta Platforms Ireland Ltd., Dublin, Irland,
+        betrieben. Meta verarbeitet dort Daten über dich nach seiner eigenen Datenschutzerklärung,
+        auch wenn du kein Konto bei Instagram hast. Dabei können Daten in die USA gelangen. Wenn du
+        auf Instagram einen Beitrag von Event Junkie kommentierst oder mit „Gefällt mir“ markierst,
+        dem Konto folgst oder ihm schreibst, sehe ich deinen Nutzernamen, dein öffentliches Profil
+        und was du schreibst. Ich nutze das nur, um zu antworten, und speichere es nicht außerhalb
+        von Instagram. Es bleibt dort, bis du oder ich es löschen.
+      </p>
+      <p>
+        Meta zeigt mir außerdem zusammengefasste Zahlen, etwa wie viele Menschen einen Beitrag
+        gesehen haben. Einzelne Personen erkenne ich darin nicht. Soweit Meta und ich für diese
+        Zahlen gemeinsam verantwortlich sind (Art. 26 DSGVO), kannst du deine Rechte bei Meta und
+        bei mir geltend machen. Auf die Daten dahinter hat nur Meta Zugriff. Rechtsgrundlage für
+        meinen Teil ist Art. 6 Abs. 1 lit. f DSGVO. Das berechtigte Interesse ist, auf
+        Veranstaltungen und auf diese Seite aufmerksam zu machen und Fragen zu beantworten.
+      </p>
+      <p>
         <strong>Speicherdauer:</strong> Ich bewahre eine E-Mail auf, bis dein Anliegen erledigt ist,
         und lösche sie <strong>spätestens ein Jahr danach</strong>. Das Jahr deckt Rückfragen zum
         selben Anliegen ab.

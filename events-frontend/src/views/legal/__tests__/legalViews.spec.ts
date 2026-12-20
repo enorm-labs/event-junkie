@@ -176,6 +176,17 @@ const PRIVACY_ELEMENTS: Element[] = [
   // GitHub, not a processor: opening an issue rather than writing an email sends data to a US
   // company, so the notice still addresses a third country.
   { what: 'third-country transfer — GitHub only', en: /US company/, de: /US-Unternehmen/ },
+  // Our own account (LEGAL.md §8.5): a link, so Meta learns of a visitor only after the click.
+  {
+    what: 'that nothing is loaded from Instagram before the link is followed',
+    en: /Nothing is\s+loaded from Instagram/,
+    de: /Von Instagram\s+wird nichts geladen/,
+  },
+  {
+    what: "what the operator sees of people who react to the account's posts",
+    en: /I see your\s+username, your public profile and what you write/,
+    de: /sehe ich\s+deinen Nutzernamen, dein öffentliches Profil und was du schreibst/,
+  },
   // Mail to the role mailboxes is personal data with its own period (LEGAL.md §7.3a). Nothing
   // deletes it automatically, so the sentence is the only record of the promise.
   {

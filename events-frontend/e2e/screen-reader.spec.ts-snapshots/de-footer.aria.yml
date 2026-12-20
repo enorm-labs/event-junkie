@@ -6,6 +6,8 @@
     - /url: /feed.xml?locale=de
   - link "Als App installieren":
     - /url: /de/about#install
+  - link "Instagram":
+    - /url: https://www.instagram.com/eventjunkie.berlin/
   - navigation "Projekt":
     - heading "Projekt" [level=2]
     - list:
