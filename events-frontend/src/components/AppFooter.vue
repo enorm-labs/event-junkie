@@ -13,10 +13,12 @@ import LocaleSwitcher from '@/components/LocaleSwitcher.vue'
 import { useAppMeta } from '@/composables/useAppMeta'
 import { feedbackMailto } from '@/lib/feedback'
 import { FEED_TYPE, feedPath } from '@/lib/seo'
+import { serviceIcons } from '@/lib/serviceIcons'
 import type { Locale } from '@/i18n/locales'
 import {
   commitUrl,
   CONTRIBUTING_URL,
+  INSTAGRAM_URL,
   LICENSE_URL,
   NEW_ISSUE_URL,
   RELEASES_URL,
@@ -65,7 +67,7 @@ const { installedApp, installHref, onInstallClick } = useInstallLink()
           <p class="text-body text-muted-foreground">{{ t('footer.tagline') }}</p>
           <!-- "Alle Angaben ohne Gewähr", in the register the brand actually speaks (§7.6). -->
           <p class="max-w-prose text-body text-muted-foreground">{{ t('footer.disclaimer') }}</p>
-          <!-- Beside the visitor-facing text, not under Project: the feed and the app are not project links. -->
+          <!-- Beside the visitor-facing text, not under Project: the feed, the app and Instagram are not project links. -->
           <div class="flex flex-wrap gap-x-4 gap-y-2">
             <a
               :class="[linkClass, 'inline-flex items-center gap-1.5 text-body']"
@@ -85,6 +87,16 @@ const { installedApp, installHref, onInstallClick } = useInstallLink()
             >
               <Download aria-hidden="true" class="size-4" />
               {{ t('common.nav.installApp') }}
+            </a>
+            <a
+              :class="[linkClass, 'inline-flex items-center gap-1.5 text-body']"
+              :href="INSTAGRAM_URL"
+              data-testid="footer-instagram"
+              rel="noopener"
+              target="_blank"
+            >
+              <component :is="serviceIcons.instagram" aria-hidden="true" class="size-4" />
+              {{ t('footer.instagram') }}
             </a>
           </div>
         </div>

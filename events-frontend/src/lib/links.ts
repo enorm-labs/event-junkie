@@ -22,6 +22,9 @@ export const RELEASES_URL = `${REPOSITORY_URL}/releases`
  */
 export const KOFI_URL = 'https://ko-fi.com/eventjunkie'
 
+/** Our own account. Linked, never embedded, for the same reason (docs/LEGAL.md §8.5). */
+export const INSTAGRAM_URL = 'https://www.instagram.com/eventjunkie.berlin/'
+
 /** Contribution guide. GitHub renders the Markdown, so this needs no page of our own. */
 export const CONTRIBUTING_URL = `${REPOSITORY_URL}/blob/main/CONTRIBUTING.md`
 

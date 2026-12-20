@@ -44,6 +44,7 @@ The footer appears on every route (`AppFooter.vue`). It carries:
 
 - the brand line and tagline
 - the data disclaimer (§7.6)
+- the feed, the app and our Instagram account (§8.5)
 - a **Project** column — source, issues, contributing, changelog, and the support link to About `#support` (§8.4)
 - a **Legal** column — imprint, privacy, open-source notices, and the venue opt-out page
 - the copyright and licence line (§3)
@@ -874,6 +875,17 @@ and Stripe and PayPal Business accounts named Event Junkie, so no donor sees the
 - **The imprint stays as it is.** A donation is a gift, not a sale, so § 5 DDG asks for nothing more. Paid features,
   affiliate links or a paid API change that analysis (#480).
 - `.github/FUNDING.yml` names the same page on GitHub.
+
+### 8.5 Our Instagram account
+
+The footer links `@eventjunkie.berlin` (`INSTAGRAM_URL` in `lib/links.ts`).
+
+- **Link out, never embed.** A feed, a follow button or a post of Meta's would be a third-party request on every page view. The logo is bundled.
+- **Meta is a controller in its own right**, not a processor. It needs no Art. 28 contract, and the notice names it in §5 beside Ko-fi.
+- **Joint responsibility for the account's statistics is not settled.** Authorities hold the operator of a Facebook page jointly responsible with Meta
+  (Art. 26 GDPR). Whether that covers an Instagram account of this size is open, so the notice says "where Meta and I are jointly responsible".
+- **What reaches us:** the username, the public profile and the words of a person who comments, likes, follows or writes. The notice says that nothing is
+  stored outside Instagram. Keep it true: a script that stores a comment or a name makes the notice false.
 
 ## 9. Third-party licences and notices
 

@@ -7,7 +7,7 @@ import { setI18nLocale } from '@/i18n'
 import AppFooter from '@/components/AppFooter.vue'
 import { holdInstallPrompt } from '@/lib/installPrompt'
 import { CONTROLLER } from '@/lib/legal'
-import { REPOSITORY_URL } from '@/lib/links'
+import { INSTAGRAM_URL, REPOSITORY_URL } from '@/lib/links'
 import { TOPIC_SLUGS, topicPath } from '@/lib/topics'
 
 /** Stub RouterLink to a plain anchor so in-app routes are assertable without a full router. */
@@ -45,11 +45,12 @@ describe('AppFooter', () => {
     expect(licence.text()).toContain('BUSL-1.1')
   })
 
-  it('points every external link at the project repository', () => {
+  it('points every external link at the project repository or our Instagram account', () => {
     const wrapper = mount_()
     const hrefs = external(wrapper).map((a) => a.attributes('href') ?? '')
     expect(hrefs.length).toBeGreaterThan(0)
-    expect(hrefs.every((href) => href.startsWith(REPOSITORY_URL))).toBe(true)
+    const elsewhere = hrefs.filter((href) => !href.startsWith(REPOSITORY_URL))
+    expect(elsewhere).toEqual([INSTAGRAM_URL])
   })
 
   it('opens external links safely', () => {
@@ -95,6 +96,12 @@ describe('AppFooter', () => {
     expect(link.attributes('href')).toBe('/en/about#support')
     expect(link.text()).toBe('Support Event Junkie')
     expect(link.attributes('target')).toBeUndefined()
+  })
+
+  it('links our Instagram account by name, with its mark hidden from a screen reader', () => {
+    const link = mount_().get('[data-testid="footer-instagram"]')
+    expect(link.text()).toBe('Instagram')
+    expect(link.get('svg').attributes('aria-hidden')).toBe('true')
   })
 
   it('offers feedback by mail, which needs no GitHub account', () => {
