@@ -70,7 +70,8 @@ This is the standard "ship it" flow — the manual equivalent of
       **Rebase and merge** (squash and merge commits are both disabled), so a closing keyword in a commit message would work too — but the PR body is one line
       to fix when the number changes, whereas a commit means rewriting history, and it survives the amending a branch goes through during review. Use `Closes`
       rather than `Fixes`/`Resolves`, one line per issue.
-    - **Set the milestone to the issue's own** (`gh pr edit <pr> --milestone '…'`). Every closed PR in this repo carries a milestone, and a PR without one is the exception that makes the milestone view stop meaning anything.
+    - **Set the milestone to the issue's own** (`gh pr edit <pr> --milestone '…'`). An issue without one is unscheduled,
+      so its PR gets none. A PR that closes no issue gets none either.
     - **If a visitor can see the change, attach before and after screenshots.** Take them with `scripts/pr-screenshots.sh <path>...`: before is the base
       (`--base`, default `origin/main`), after is the branch. It builds both, serves each on a free port with production's API, and prints a before and
       after table. It starts no dev server, so it runs in any worktree. Put the table under the template's `## Screenshots` and pass each referenced

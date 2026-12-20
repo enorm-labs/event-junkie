@@ -46,8 +46,8 @@ gh pr list --state open --limit 100 \
 
 Read the diff (`gh pr diff <n>`) against the rules file for each path it touches. For a version bump, also read the changelog's breaking section and
 check that an action bump moves its version comment with the SHA. A finding goes to [Step 4](#step-4--fix) when it is small and mechanical: a stale
-comment, a wrong version comment, a missing milestone, a body that no longer matches the diff. A finding that changes what the pull request does is
-reported, not fixed, and the pull request is skipped.
+comment, a wrong version comment, an issue's milestone that the pull request lacks, a body that no longer matches the diff.
+A finding that changes what the pull request does is reported, not fixed, and the pull request is skipped.
 
 ## Step 4 — Fix
 

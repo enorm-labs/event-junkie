@@ -4,10 +4,10 @@
 #  from anyone; safe only because nothing fetches or runs the contributor's code (#479, #443).
 # ==============================================================================================
 #
-# Bot pull requests are the one class that arrives with no milestone: `dependabot.yml` has no key for
-# one and Renovate has no concept of them. The release App opens none since ADR-032 and stays in
-# `BOTS` for one it ever opens again. The "oldest open milestone" rule lives here and nowhere else;
-# a milestone already set is never overwritten.
+# A bot cannot set a milestone itself: `dependabot.yml` has no key for one and Renovate has no concept
+# of them. The release App opens none since ADR-032 and stays in `BOTS` for one it ever opens again.
+# The "oldest open milestone" rule lives here and nowhere else; a milestone already set is never
+# overwritten.
 #
 # **`BOTS` is matched by login, so a new bot is invisible here until added** — and invisibly: the skip
 # is logged as normal operation. The App's login is its slug plus `[bot]`, so renaming the App
