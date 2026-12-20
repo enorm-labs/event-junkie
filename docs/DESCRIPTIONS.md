@@ -17,7 +17,8 @@
 | Place                                           | Text                                                 |
 | ----------------------------------------------- | ---------------------------------------------------- |
 | Instagram, TikTok, Threads bio                  | [Bio](#bio-up-to-150-characters)                     |
-| Bluesky, Mastodon, Facebook, newsletter listing | [Short](#short-up-to-250-characters)                 |
+| Facebook Page bio (up to 100 characters)        | [The core sentence](#the-short-version)              |
+| Bluesky, Mastodon, newsletter listing           | [Short](#short-up-to-250-characters)                 |
 | Ko-fi page                                      | [Ko-fi](#ko-fi)                                      |
 | GitHub repository description                   | [GitHub](#github)                                    |
 | Search results, link previews, web app manifest | [Page description](#page-description)                |
