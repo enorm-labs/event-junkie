@@ -513,6 +513,16 @@ class KaterOverviewPageScraperTest {
             live.map { ScrapedArtist(it, ArtistRole.LIVE, "ACID BOGEN", featuredWithPrevious = it == "Pam") }
     }
 
+    // Event 19963 (Kater post 2019) billed `Sophunky &`; the homepage on 2026-12-20 (#6986).
+    @Test
+    fun `drops the ampersand a b2b line ends in`() {
+        val line = "Laura Lore b2b Annergy b2b Juicy B b2b Sofia Clonn b2b Sophunky &amp;"
+
+        val artists = scraper.scrape(floorNight(line), baseUrl).single().artists
+
+        artists.map { it.name } shouldContainExactly listOf("Laura Lore", "Annergy", "Juicy B", "Sofia Clonn", "Sophunky")
+    }
+
     @Test
     fun `strips the presenter suffix so a floor groups across nights`() {
         // The rule reads "ACID BOGEN by Wabi-Sabi & Flirt Records" on this night and plain
