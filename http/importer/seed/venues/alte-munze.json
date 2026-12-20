@@ -14,6 +14,7 @@
         "descriptionAlt": "Ein Kulturquartier in der ehemaligen Berliner Münzprägeanstalt an der Spree, mit Ausstellungen, Konzerten, Festivals, Operntagen, Messen und Open-Air-Kino.",
         "descriptionAltLanguage": "de",
         "venueTypes": ["cultural-centre"],
+        "capacity": 700,
         "reviewedAt": "2026-10-13T18:00:00Z"
     },
     "sources": [
