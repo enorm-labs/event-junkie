@@ -110,7 +110,8 @@ enum class PinnedField(
 
         /**
          * [built] with each column pinned on [stored] taken from [stored], and the pins carried over.
-         * [built] is the row the source would write, and it holds no pins of its own.
+         * [built] is the row the source would write, and it holds no pins of its own. One of the two type columns can be
+         * pinned without the other, so the extra types lose the kept type here.
          */
         fun keepPinned(
             built: EventEntity,
@@ -119,7 +120,8 @@ enum class PinnedField(
             if (stored == null || stored.pinnedFields.isEmpty()) return built
             val pins = of(stored.pinnedFields)
             val kept = pins.fold(built.copy(pinnedFields = stored.pinnedFields)) { row, field -> field.keep?.invoke(row, stored) ?: row }
-            return if (pins.any { it in SLUG_INPUTS }) kept.copy(slug = stored.slug) else kept
+            val typed = kept.copy(extraEventTypes = storedExtraEventTypes(kept.eventType, kept.extraEventTypes))
+            return if (pins.any { it in SLUG_INPUTS }) typed.copy(slug = stored.slug) else typed
         }
     }
 }

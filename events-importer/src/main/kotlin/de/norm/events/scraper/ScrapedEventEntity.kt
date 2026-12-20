@@ -6,6 +6,7 @@ import de.norm.events.event.EventEntity
 import de.norm.events.event.EventStatus
 import de.norm.events.event.PUBLISHER_ORIGIN
 import de.norm.events.event.normalizeMoneyScale
+import de.norm.events.event.storedExtraEventTypes
 import de.norm.events.licence.SourceLicences
 import de.norm.events.slug.SlugGenerator
 import io.github.oshai.kotlinlogging.KotlinLogging
@@ -62,8 +63,7 @@ internal fun ScrapedEvent.buildEventEntity(
         featuredUntil = existing?.featuredUntil,
         // An operator's link to a festival (#3273), which no source knows of either.
         festivalId = existing?.festivalId,
-        // An operator's extra types (#6753): no source sets them either.
-        extraEventTypes = existing?.extraEventTypes.orEmpty(),
+        extraEventTypes = extraTypesBeside(existing),
         venueId = venueId,
         room = room,
         eventSourceId = eventSourceId,
@@ -108,6 +108,10 @@ internal fun ScrapedEvent.buildEventEntity(
     ).withSpokenLanguages(spokenLanguages(storedTitle))
         .withSecondLanguage(publisherAlt(storedDescription, detected), existing)
 }
+
+/** The source's extra types joined to the stored ones, an operator's (#6753) or an earlier import's: a source never removes one (#6982). */
+private fun ScrapedEvent.extraTypesBeside(existing: EventEntity?): List<String> =
+    storedExtraEventTypes(resolvedEventType().name, existing?.extraEventTypes.orEmpty() + extraEventTypes.map { it.name })
 
 /**
  * The badge's status. A venue with no status badge writes the cancellation into the title (#1493) or the description (#5084);

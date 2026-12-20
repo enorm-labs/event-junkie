@@ -190,13 +190,19 @@ data class EventRequest(
 )
 
 /**
- * The [EventRequest.extraEventTypes] as the importer stores them: in [EventType] order, each once, and without [EventRequest.eventType],
- * so an unchanged set pins nothing and the primary type is never also an extra. Null when the request leaves them out.
+ * The [EventRequest.extraEventTypes] as the importer stores them ([storedExtraEventTypes]), so an unchanged set pins nothing.
+ * Null when the request leaves them out.
  */
 internal fun EventRequest.extraEventTypeNames(): List<String>? {
     val sent = extraEventTypes ?: return null
-    return EventType.entries.filter { it in sent && it != eventType }.map { it.name }
+    return storedExtraEventTypes(eventType.name, sent.map { it.name })
 }
+
+/** [names] as `event.extra_event_types` holds them: in [EventType] order, each once, and without [primary], the event's own type. */
+internal fun storedExtraEventTypes(
+    primary: String,
+    names: Collection<String>
+): List<String> = EventType.entries.map { it.name }.filter { it in names && it != primary }
 
 /**
  * The [EventRequest.spokenLanguages] in [SpokenLanguage] order, as the importer stores them, so an unchanged set pins nothing.

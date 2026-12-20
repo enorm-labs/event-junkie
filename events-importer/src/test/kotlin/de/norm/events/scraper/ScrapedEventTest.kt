@@ -5,6 +5,7 @@ import ch.qos.logback.classic.spi.ILoggingEvent
 import ch.qos.logback.core.read.ListAppender
 import de.norm.events.event.ArtistRole
 import de.norm.events.event.EventEntity
+import de.norm.events.event.EventType
 import de.norm.events.event.PUBLISHER_ORIGIN
 import de.norm.events.importing.withGapsFromStored
 import de.norm.events.licence.SourceLicence
@@ -36,6 +37,7 @@ class ScrapedEventTest {
             subtitle = "Tour 2026",
             description = "Listing blurb",
             eventType = "CONCERT",
+            extraEventTypes = setOf(EventType.PARTY),
             eventDate = LocalDate.of(2026, 10, 3),
             doorsTime = LocalTime.of(19, 0),
             startTime = LocalTime.of(20, 0),

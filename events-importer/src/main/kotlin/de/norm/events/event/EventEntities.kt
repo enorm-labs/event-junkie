@@ -48,7 +48,7 @@ data class EventEntity(
     val eventType: String = EventType.CONCERT.name,
     /** True when [eventType] is the scraper's default, so a comedian headliner may retype it (#2314). */
     val typeIsFallback: Boolean = false,
-    /** [EventType] names the event is besides [eventType], set by an operator only (#6753). The type filter matches either. */
+    /** [EventType] names the event is besides [eventType], set by an operator (#6753) or by the source (#6982). The type filter matches either. */
     val extraEventTypes: List<String> = emptyList(),
     /** ISO 639-1 codes of what is said on stage, where the source states it; never derived from [descriptionLanguage] (#2523). */
     val spokenLanguages: List<String>? = null,

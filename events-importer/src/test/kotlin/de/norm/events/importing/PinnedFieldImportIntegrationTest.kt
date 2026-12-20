@@ -213,7 +213,7 @@ class PinnedFieldImportIntegrationTest : BaseControllerTest() {
             webTestClient.getAdminEvent(id).spokenLanguages shouldBe listOf("ru")
         }
 
-    // #6753 — no source sets an extra type, so the import keeps it whether pinned or not.
+    // #6753 — this source sets no extra type, so the import keeps it whether pinned or not.
     @Test
     fun `hand-set extra types are stored once each in type order without the primary, pin, and survive a PUT that leaves them out and the import`(): Unit =
         runBlocking {
@@ -246,6 +246,65 @@ class PinnedFieldImportIntegrationTest : BaseControllerTest() {
                 listOf(EventType.SHOW)
             webTestClient.putAdminEvent(id, webTestClient.getAdminEvent(id).toFullRequest().copy(extraEventTypes = emptyList())).extraEventTypes shouldBe
                 emptyList()
+        }
+
+    // #6982
+    @Test
+    fun `a source's extra type joins the stored ones, a second import changes nothing, and an import without it removes nothing`(): Unit =
+        runBlocking {
+            import(published())
+            val id = storedId()
+            eventRepository.save(eventRepository.findById(id)!!.copy(extraEventTypes = listOf("COMEDY")))
+            val goesOn = published().copy(extraEventTypes = setOf(EventType.PARTY))
+
+            import(goesOn).updated shouldBe 1
+            val joined = eventRepository.findById(id)!!
+            joined.extraEventTypes shouldContainExactlyInAnyOrder listOf("COMEDY", "PARTY")
+            joined.pinnedFields shouldBe emptyList()
+
+            import(goesOn).also {
+                it.updated shouldBe 0
+                it.skipped shouldBe 1
+            }
+            import(published()).skipped shouldBe 1
+            eventRepository.findById(id)!!.extraEventTypes shouldBe joined.extraEventTypes
+        }
+
+    // #6982
+    @Test
+    fun `pinned extra types win over the source's, and the list never holds the event's own type when one of the two is pinned`(): Unit =
+        runBlocking {
+            val goesOn = published().copy(extraEventTypes = setOf(EventType.PARTY))
+            import(goesOn)
+            val id = storedId()
+
+            // The operator takes PARTY off; the import does not put it back.
+            webTestClient.putAdminEvent(id, webTestClient.getAdminEvent(id).toFullRequest().copy(extraEventTypes = emptyList())).pinnedFields shouldBe
+                listOf("extraEventTypes")
+            import(goesOn).also {
+                it.pinsKept shouldBe 1
+                it.skipped shouldBe 1
+            }
+            webTestClient.getAdminEvent(id).extraEventTypes shouldBe emptyList()
+
+            // Pinned extras, and the source's type becomes one of them.
+            webTestClient.putAdminEvent(id, webTestClient.getAdminEvent(id).toFullRequest().copy(extraEventTypes = listOf(EventType.PARTY)))
+            import(published().copy(eventType = "PARTY"))
+            webTestClient.getAdminEvent(id).also {
+                it.eventType shouldBe EventType.PARTY
+                it.extraEventTypes shouldBe emptyList()
+            }
+
+            // A pinned type, and the source still adds it as an extra.
+            unpin(id, "extraEventTypes")
+            import(published())
+            webTestClient.putAdminEvent(id, webTestClient.getAdminEvent(id).toFullRequest().copy(eventType = EventType.PARTY)).pinnedFields shouldBe
+                listOf("eventType")
+            import(goesOn).skipped shouldBe 1
+            webTestClient.getAdminEvent(id).also {
+                it.eventType shouldBe EventType.PARTY
+                it.extraEventTypes shouldBe emptyList()
+            }
         }
 
     @Test
