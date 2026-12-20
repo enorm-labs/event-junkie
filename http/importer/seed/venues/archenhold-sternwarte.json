@@ -12,7 +12,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Die älteste und größte Volkssternwarte Deutschlands im Treptower Park, gebaut um den Großen Refraktor von 1896, das längste bewegliche Linsenfernrohr der Welt. Im historischen Einstein-Saal und im kleinen Planetarium gibt es Vorträge, Science Slams und Kindershows unter der Kuppel.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["cultural-centre"]
+        "venueTypes": ["cultural-centre"],
+        "capacity": 292
     },
     "sources": [
         {

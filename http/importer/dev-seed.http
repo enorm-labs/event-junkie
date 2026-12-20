@@ -668,6 +668,7 @@ Content-Type: application/json
     "descriptionAlt": "Ein Kulturquartier in der ehemaligen Berliner Münzprägeanstalt an der Spree, mit Ausstellungen, Konzerten, Festivals, Operntagen, Messen und Open-Air-Kino.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["cultural-centre"],
+    "capacity": 700,
     "reviewedAt": "2026-10-13T18:00:00Z"
 }
 
@@ -914,7 +915,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Die älteste und größte Volkssternwarte Deutschlands im Treptower Park, gebaut um den Großen Refraktor von 1896, das längste bewegliche Linsenfernrohr der Welt. Im historischen Einstein-Saal und im kleinen Planetarium gibt es Vorträge, Science Slams und Kindershows unter der Kuppel.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["cultural-centre"]
+    "venueTypes": ["cultural-centre"],
+    "capacity": 292
 }
 
 > {%
@@ -16390,6 +16392,7 @@ Content-Type: application/json
     "descriptionAlt": "Der achteckige Bau von 1986 auf dem früheren Gaswerksgelände im Ernst-Thälmann-Park ist eine kommunale Kulturstätte des Bezirks Pankow für Jazz, Pop, Blues, Theater und Comedy und spielt während der Sanierung in der Schönfließer Straße 7 in Prenzlauer Berg.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["live-venue", "cultural-centre"],
+    "capacity": 400,
     "reviewedAt": "2026-10-07T08:19:25Z"
 }
 
