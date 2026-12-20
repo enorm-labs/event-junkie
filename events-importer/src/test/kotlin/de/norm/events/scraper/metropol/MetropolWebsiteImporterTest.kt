@@ -3,8 +3,10 @@ package de.norm.events.scraper.metropol
 import de.norm.events.scraper.FetchResult
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.ImportResult
+import de.norm.events.scraper.ScrapedField
 import de.norm.events.scraper.fixtureDocument
 import de.norm.events.scraper.stubFetcher
+import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
@@ -15,6 +17,7 @@ import kotlinx.coroutines.test.runTest
 import org.jsoup.Jsoup
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import java.math.BigDecimal
 import java.time.LocalTime
 
 /**
@@ -35,6 +38,7 @@ class MetropolWebsiteImporterTest {
             "2026-12-27-nackt-schlager-ball" to "nackt-schlager-ball",
             "2027-01-08-berlin-bowie-fest-2027" to "berlin-bowie-fest",
             "2027-01-16-zsongo-x-close-friends" to "zsongo",
+            "2027-01-29-abomination" to "abomination",
             "2027-02-02-adela" to "adela",
             "2027-02-05-spite-emmure" to "spite-emmure",
             "2027-09-10-kolja-goldstein" to "kolja-goldstein",
@@ -98,6 +102,15 @@ class MetropolWebsiteImporterTest {
         }
 
     @Test
+    fun `takes the presale price from the detail page`() =
+        runTest {
+            val result = importer.importEvents(sourceUrl)
+            result.shouldBeInstanceOf<ImportResult.Success>()
+            result.events.first { it.sourceId == "metropol:2027-01-29-abomination" }.pricePresale shouldBe BigDecimal("18")
+            result.events.count { it.pricePresale != null } shouldBe 1
+        }
+
+    @Test
     fun `bills no act on a party night`() =
         runTest {
             val result = importer.importEvents(sourceUrl)
@@ -130,6 +143,8 @@ class MetropolWebsiteImporterTest {
             blondshell.doorsTime.shouldBeNull()
             blondshell.eventType shouldBe "CONCERT"
             blondshell.artists.map { it.name } shouldBe listOf("Blondshell")
+            // A failed page keeps the stored price instead of clearing it.
+            blondshell.detailPageOwns shouldContain ScrapedField.PRICES
             // Detail-only fields stay empty rather than aborting the import.
             blondshell.promoters shouldBe emptyList()
             blondshell.imageUrl.shouldBeNull()

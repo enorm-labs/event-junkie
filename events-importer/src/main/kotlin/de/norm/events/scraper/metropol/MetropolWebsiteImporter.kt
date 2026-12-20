@@ -17,7 +17,7 @@ import org.springframework.stereotype.Component
  * 2. [MetropolOverviewPageScraper] discovers every `li.ev` row — the only source for the category,
  * and the source of the support acts.
  * 3. Each `/event/<iso-date-slug>/` page via [MetropolDetailPageScraper] — promoter, subtitle,
- * poster, description, ticket link, the doors time, and the notice that explains a status badge.
+ * poster, description, ticket link, presale price, the doors time, and the notice that explains a status badge.
  *
  * @see MetropolOverviewPageScraper for listing parsing (discovery, support acts, fallback).
  * @see MetropolDetailPageScraper for detail parsing (promoter, image, ticket, description).
@@ -28,7 +28,7 @@ class MetropolWebsiteImporter(
     htmlFetcher: HtmlFetcher
 ) : AbstractTwoPageWebsiteImporter(htmlFetcher, MetropolOverviewPageScraper()::scrape, MetropolDetailPageScraper()::scrape) {
     /** The listing's subtitle is the support line; a good run stores the event page's tour name (#2505). */
-    override val detailPageOwns: Set<ScrapedField> = setOf(ScrapedField.IMAGE, ScrapedField.SUBTITLE)
+    override val detailPageOwns: Set<ScrapedField> = setOf(ScrapedField.IMAGE, ScrapedField.SUBTITLE, ScrapedField.PRICES)
 
     override val eventSource: EventSource = EventSource.METROPOL
     override val listsWholeProgramme: Boolean = true
@@ -53,7 +53,11 @@ class MetropolWebsiteImporter(
 val METROPOL_LIMITATIONS =
     VenueLimitations(
         EventSource.METROPOL,
-        AcceptedLimitation(LimitedAspect.PRICE, "the venue prints no figure; tickets are sold through a ticket shop's link", verified = "2026-11-30"),
+        AcceptedLimitation(
+            LimitedAspect.PRICE,
+            "most nights print no figure and link a ticket shop; a Vorverkauf amount in the fact block is read",
+            verified = "2026-12-20"
+        ),
         AcceptedLimitation(
             LimitedAspect.GENRE,
             "the pages carry no style; the listing's one category names the event type (Konzert, Party), not a genre",
