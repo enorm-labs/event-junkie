@@ -86,6 +86,10 @@ Resolve such an entry by its `kind` and `id` once its verdict is final.
 Reports from before the form was simplified can hold `TITLE`, `DESCRIPTION` (read as `TEXT`), `TYPE_GENRE` (`GENRE` or `EVENT_TYPE`), `DUPLICATE`
 (`NOT_AN_EVENT`) and `QUESTION` (a note that asks).
 
+**A `GENRE` note "Normalize <genre>"** asks for one spelling per subgenre (`Post-Rock`, `Dream-Pop`) and for the one-off compounds a venue invented
+(`Grunge-gaze`) folded onto the nearest real subgenre: a [`/genre-cleanup`](../genre-cleanup/SKILL.md)-style change. A real subgenre (`Hyperpop`,
+`Shoegaze`) never folds into its family's tag, because the event page shows every tag by name (#5586).
+
 Keep the `id` and the number of reports per entry: Step 6 needs both. Then run Step 1 for each entry, as for a pasted URL.
 
 ## Step 1 — Measure each event

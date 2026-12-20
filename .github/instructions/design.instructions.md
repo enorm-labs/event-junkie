@@ -109,7 +109,8 @@ version string, not decoration (BRANDING §5.3).
 | `max-w-3xl`        | Reading measure — an event page and prose                                                                              |
 | `max-w-5xl`        | Listings, and an artist, venue or promoter page, whose profile keeps the 704 px measure in a left column (`max-w-176`) |
 
-**A labelled section is a `PageSection`, and a page stacks them in `SECTION_STACK_CLASS`**, so no page picks either gap. A fourth section rhythm needs a stated reason before it is added (BRANDING §5.7). The grid's two gaps differ on purpose: across parts two posters that each
+**A labelled section is a `PageSection`, and a page stacks them in `SECTION_STACK_CLASS`**, so no page picks either gap. A fourth section rhythm needs a stated reason before it is added (BRANDING §5.7). **One gap inside a `space-y-*` stack is set whole, on the child above it** (`mb-8` for 32 px):
+in Tailwind v4, `space-y-*` is a bottom margin on each child but the last, so the child's own `mb-*` replaces it. `-mb-4` under `space-y-12` gives −16 px, not 32 (#6810). The grid's two gaps differ on purpose: across parts two posters that each
 have their own edge, down parts one card's last line of text from the next card's poster.
 
 ## 5. Components

@@ -75,7 +75,8 @@ This is the standard "ship it" flow — the manual equivalent of
     - **If a visitor can see the change, attach before and after screenshots.** Take them with `scripts/pr-screenshots.sh <path>...`: before is the base
       (`--base`, default `origin/main`), after is the branch. It builds both, serves each on a free port with production's API, and prints a before and
       after table. It starts no dev server, so it runs in any worktree. Put the table under the template's `## Screenshots` and pass each referenced
-      `./build/pr-screenshots/<file>.png` with `--attach`, from the repository root; `gh` uploads the file and rewrites the link. `--click` opens a menu,
+      `./build/pr-screenshots/<file>.png` with `--attach`, from the repository root; `gh` uploads the file and rewrites the link. A later
+      `gh pr edit --body-file` passes the same `--attach` files again, or the local paths come back and the images break (#6937). `--click` opens a menu,
       `--scroll` brings a list end into view, and `--label` keeps a second run from overwriting the first. A map panel opens only on a pin click, never from
       a query: `--click '.venue-map [aria-label^="<Name>"]' --scroll '.venue-map'` on `/en/map` or `/en/venues?view=map&q=<slug>`. The filter sheet below 768 px opens with `--click 'main button[aria-haspopup="dialog"]'`: without `main` the header's search button matches first. Open one shot before you
       trust an identical pair, because a page that never loaded compares identical too. **A field the branch adds to an API response** is

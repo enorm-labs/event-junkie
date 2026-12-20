@@ -38,6 +38,8 @@ which helper lives where — is not repeated; `grep` answers that.
       `migration-versions.yml` re-checks every open PR when a migration lands on `main` and turns its `Migration versions` status red (#2442). Only two
       colliding PRs merged within one of its runs pass both; the publish check stops that tree. Take the number from `origin/main` right before
       merging, and when one has already reached a cluster, renumber the other.
+    - **An invisible character in a migration is an escape** (`U&'\FEFF'`), never the literal character: Flyway strips a literal U+FEFF from the file,
+      even mid-line, and a regex class written with it silently loses it (V296, #5728).
     - **A data fix is a `V` migration too**, because nothing re-seeds staging or production and a past event is never re-imported (ADR-005 § Data fixes).
       A named slug or a per-source junk row stays a migration for good: the stored name has lost the context the parser decided on. A per-source artist
       drop is one `SELECT drop_artist_billed_only_by('<slug>', '<source>:');` per row (V092), never a hand-written `NOT EXISTS`: `_` in a `LIKE` prefix is a
@@ -147,6 +149,9 @@ which helper lives where — is not repeated; `grep` answers that.
       silent green). The shared helpers — `ScrapingExtensions.kt`, `DateParsingExtensions.kt`,
       `EventTypeMapping.kt`, `ArtistNameMapping.kt` and its siblings, `ActSlots.kt`, `LineupVocabulary.kt`, `EventFieldMapping.kt` — are used, not reimplemented.
       detekt's `PrivateLineUpPattern` refuses a private line-up label in a venue package.
+    - **JSON inside a `<script>` assignment is read with a parser, not `readTree`.** Jackson 3's `readTree` fails on the text after the value
+      (`var filme = {…}; var wallpaper = …`), so `createParser(…).use { it.readValueAsTree<JsonNode>() }` reads one value and stops
+      (`CapitolKwSeriesPageScraper.seriesJson`, #6808). Never cut the text at `;`: a string inside the object can hold one.
 - **Scheduled imports** (ADR-008): one `@Scheduled(fixedDelay = 60s)` tick finds due sources (`import_interval_minutes`, default 1440) and imports them
   concurrently. Retries back off exponentially **capped at six hours** — doubling a daily interval produced a retry slower than the healthy cadence (#659) —
   and a source that spends its budget returns to its interval, never dropped, because a source not attempted is indistinguishable from one with nothing to
