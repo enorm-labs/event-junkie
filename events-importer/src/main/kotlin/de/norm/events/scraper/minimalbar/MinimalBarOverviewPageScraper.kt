@@ -13,6 +13,7 @@ import de.norm.events.scraper.collapseWhitespace
 import de.norm.events.scraper.dateOrNull
 import de.norm.events.scraper.flightStringOrNull
 import de.norm.events.scraper.isClosureNotice
+import de.norm.events.scraper.isPlaceholderName
 import de.norm.events.scraper.jsonArrayAt
 import de.norm.events.scraper.mapSkippingFailures
 import de.norm.events.scraper.nextFlightPayload
@@ -96,9 +97,10 @@ class MinimalBarOverviewPageScraper {
         val slug = text(node, "slug") ?: return skip("?", "no slug")
         val title = text(node, "title") ?: return skip(slug, "no title")
         val date = text(node, "date")?.let(::berlinDate) ?: return skip(slug, "no usable date")
+        val acts = lineup(node, date)
 
         return ScrapedEvent(
-            title = title,
+            title = nightTitle(title, acts),
             description = text(node, "description")?.takeUnless { it == houseText },
             eventType = EventType.PARTY.name,
             typeIsFallback = text(node, "category") != DJ_SET_CATEGORY,
@@ -110,9 +112,15 @@ class MinimalBarOverviewPageScraper {
             genre = genres(node),
             // The bar states free entrance for every night, and the payload has no price field.
             free = true,
-            artists = lineup(node, date)
+            artists = acts
         )
     }
+
+    /** The venue titles a night it has not named yet `tba`, so its acts name it until then. */
+    private fun nightTitle(
+        title: String,
+        acts: List<ScrapedArtist>
+    ): String = if (isPlaceholderName(title) && acts.isNotEmpty()) acts.joinToString(" + ") { it.name } else title
 
     /** The night's own styles; empty on every night so far, when the house genre stands in. */
     private fun genres(node: JsonNode): String? =
