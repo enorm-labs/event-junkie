@@ -58,10 +58,22 @@ describe('FormattedDescription', () => {
       expect(rest(wrapper).querySelectorAll('p')).toHaveLength(2)
     })
 
-    it('shows at most three blocks, however short', () => {
-      const text = ['a', 'b', 'c', paragraph, paragraph].join('\n\n')
+    it('shows at most three blocks once 300 characters show', () => {
+      const text = ['a', 'b', paragraph, paragraph, paragraph].join('\n\n')
       const wrapper = mount(FormattedDescription, { props: { text, foldable: true } })
       expect(rest(wrapper).querySelectorAll('p')).toHaveLength(2)
+    })
+
+    it('shows more than three short blocks until 300 characters show', () => {
+      const text = ['a', 'b', 'c', 'd', paragraph, paragraph, paragraph].join('\n\n')
+      const wrapper = mount(FormattedDescription, { props: { text, foldable: true } })
+      expect(rest(wrapper).querySelectorAll('p')).toHaveLength(2)
+    })
+
+    it('shows at most ten blocks, however short', () => {
+      const text = Array.from({ length: 60 }, (_, i) => `Act no. ${i}`).join('\n\n')
+      const wrapper = mount(FormattedDescription, { props: { text, foldable: true } })
+      expect(rest(wrapper).querySelectorAll('p')).toHaveLength(50)
     })
 
     it('opens on a click, moves focus to the opened text and drops the button', async () => {

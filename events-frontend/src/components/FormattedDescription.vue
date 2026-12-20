@@ -21,7 +21,11 @@ const blocks = computed(() => parseDescription(props.text))
 // blocks, never inside one, once about SHOWN_CHARACTERS are shown, and only when it hides enough
 // to be worth a click. The folded blocks stay in the page, `until-found`, for crawlers and find-in-page.
 const SHOWN_CHARACTERS = 600
+// One-line blocks, such as a verse, show past MAX_SHOWN_BLOCKS until MIN_SHOWN_CHARACTERS. A lineup
+// with one act per block stops at MAX_SHORT_BLOCKS.
+const MIN_SHOWN_CHARACTERS = 300
 const MAX_SHOWN_BLOCKS = 3
+const MAX_SHORT_BLOCKS = 10
 const MIN_HIDDEN_CHARACTERS = 400
 const lengthOf = (lines: Line[]) => lines.flat().reduce((sum, span) => sum + span.text.length, 0)
 const blockLengths = computed(() =>
@@ -33,8 +37,11 @@ const foldAt = computed(() => {
   const lengths = blockLengths.value
   let shown = 0
   let at = 0
-  while (at < lengths.length && at < MAX_SHOWN_BLOCKS && shown < SHOWN_CHARACTERS)
-    shown += lengths[at++]!
+  const showsNext = () =>
+    shown < MIN_SHOWN_CHARACTERS
+      ? at < MAX_SHORT_BLOCKS
+      : at < MAX_SHOWN_BLOCKS && shown < SHOWN_CHARACTERS
+  while (at < lengths.length && showsNext()) shown += lengths[at++]!
   const hidden = lengths.slice(at).reduce((sum, n) => sum + n, 0)
   return hidden >= MIN_HIDDEN_CHARACTERS ? at : null
 })
