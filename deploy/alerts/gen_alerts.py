@@ -129,6 +129,30 @@ rule(
     silence_minutes=30,
 )
 
+# Six BFF restarts in two days mailed nobody (#6980): the other replica kept the Deployment
+# available, so `ej-site-down` saw nothing. kube-state-metrics exports a new pod's counter at 0,
+# so a rollout adds nothing and `increase` sees the first restart (not trap 8). No rule on memory
+# against the limit: a pod can stay at 99% for hours, and that mail would ask for nothing.
+rule(
+    "ej-container-restarted",
+    "A container of the application restarted in the last hour. A rollout makes new pods, so it "
+    "does not fire this; **a node reboot restarts every pod, so check the node's uptime first**. "
+    "Why: `kubectl -n event-junkie describe pod <pod>` shows `Last State`. `OOMKilled` means the "
+    "memory limit is too small for what the process holds. Which container: `scripts/o2-query.sh "
+    "<env> promql 'max by (pod, container) "
+    '(kube_pod_container_status_restarts_total{namespace="event-junkie"}) > 0'
+    "'`.",
+    "sum(max by (pod, container) (increase("
+    'kube_pod_container_status_restarts_total{namespace="event-junkie"}[1h]'
+    ")) > bool 0)",
+    ">",
+    0,
+    stream_name="kube_pod_container_status_restarts_total",
+    period_minutes=60,
+    frequency_minutes=15,
+    silence_minutes=6 * 60,
+)
+
 
 # The `sample_limit` of the gateway's `prometheus-autodiscovery` job, read from the
 # post-renderer patch that sets it, so the 80% threshold below cannot drift from it.
