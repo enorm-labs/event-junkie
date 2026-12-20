@@ -20,6 +20,9 @@ mechanical part, and its `--help` explains the post file. This prompt holds the 
 
 A big date goes out three to five days before it, and takes the place of a weekly post that falls due. Never two posts on one day.
 
+[`docs/instagram/calendar.tsv`](../../../docs/instagram/calendar.tsv) holds the big dates and the weekly posts to skip, one row each. A new date or a skip is a
+row there, on the operator's word. A row whose note says the date is not confirmed is checked before its draft.
+
 ## Rules
 
 - **Publish only on the operator's word for this post**, given after they saw its slides and caption. A yes to one post is no yes to the next. Never open
@@ -45,7 +48,7 @@ A big date goes out three to five days before it, and takes the place of a weekl
 1. **Work in the main checkout.** `temp/instagram/` is gitignored, and `/daily-check` reads it there.
 2. **Without an argument**, run `python3 scripts/post-slides.py due` and take the post it names. With none due, ask which one.
 3. **Draft.** `python3 scripts/post-slides.py draft <kind>`. Without the forward from `scripts/ej.sh up production` it runs without the operator's picks:
-   say so. For a big date, write `temp/instagram/<first day>-<name>/post.json` yourself, in the shape of a draft, with a `postOn` day. Take the events
+   say so. For a big date, write `temp/instagram/<first day>-<name>/post.json` yourself, in the shape of a draft, with the first day and the name of its calendar row. Take the events
    from `scripts/post-picks.py week --from <day> --to <day> --per-day 20`.
 4. **Edit** the post file by the rules above: the events, the titles, the notes, the headline and the caption.
 5. **Build.** `python3 scripts/post-slides.py build <folder>`. It refuses an event that is off, and names a text that does not fit. Fix the post file, and

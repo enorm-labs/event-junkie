@@ -53,30 +53,56 @@ def post(*events, slides=1):
     }
 
 
+def entry(due, action, name, start="", end=""):
+    return {"due": due, "action": action, "name": name, "from": start, "to": end, "note": ""}
+
+
+CHRISTMAS = entry("2026-12-22", "post", "christmas", "2026-12-24", "2026-12-26")
+
+
 def reminders(m):
     """What `due` says over the week of 21 December, as the posts are drafted, built and posted."""
     with tempfile.TemporaryDirectory() as work:
         root = pathlib.Path(work)
 
-        def due(day):
-            return m.due(datetime.date(2026, 12, day), root)
+        def due(day, *calendar):
+            return m.due(datetime.date(2026, 12, day), root, calendar)
 
         def store(name, **fields):
             (root / name).mkdir(exist_ok=True)
             m.write_post(root / name / "post.json", post() | fields)
 
         said = {"monday": due(21), "tuesday": due(22), "wednesday": due(23), "thursday": due(24)}
+        said["skipped"] = due(24, entry("2026-12-24", "skip", "weekend"))
+        said["other skipped"] = due(23, entry("2026-12-24", "skip", "weekend"))
         store("2026-12-21-week")
         said["drafted"] = due(21)
         (root / "2026-12-21-week/slide-1.jpg").touch()
         said["built"] = due(21)
         store("2026-12-21-week", posted="2026-12-21")
         said["posted"] = due(21)
-        store("2026-12-24-christmas", postOn="2026-12-22", to="2026-12-26")
-        said |= {"before": due(21), "big": due(22), "instead": due(23), "over": due(27)}
-        store("2026-12-24-christmas", postOn="2026-12-22", to="2026-12-26", posted="2026-12-22")
-        said["after"] = due(23)
+        said |= {"before": due(21, CHRISTMAS), "big": due(22, CHRISTMAS), "over": due(27, CHRISTMAS)}
+        store("2026-12-24-christmas")
+        said["instead"] = due(23, CHRISTMAS)
+        store("2026-12-24-christmas", posted="2026-12-22")
+        said["after"] = due(23, CHRISTMAS)
         return said
+
+
+def calendar_faults(m):
+    """What is wrong with a row of the committed calendar."""
+    faults, days = [], set()
+    for row in m.read_calendar():
+        due = datetime.date.fromisoformat(row["due"])
+        if row["action"] == "skip":
+            if m.RHYTHM.get(due.weekday()) != row["name"]:
+                faults.append(f"{row['due']}: no {row['name']} post is due that day")
+            continue
+        start, end = (datetime.date.fromisoformat(row[x]) for x in ("from", "to"))
+        if row["action"] != "post" or not 3 <= (start - due).days <= 5 or end < start or due in days:
+            faults.append(f"{row['due']}: {row['name']}")
+        days.add(due)
+    return faults
 
 
 def main():
@@ -106,13 +132,18 @@ def main():
         ("Wednesday is for the gems", "instagram-post gems" in said["wednesday"][0]),
         ("Thursday is for the weekend", "instagram-post weekend" in said["thursday"][0]),
         ("Tuesday has no post", said["tuesday"] == []),
-        ("a draft is to be built", "Build it" in said["drafted"][0] and "upload" not in said["drafted"][0]),
-        ("a built post is to be uploaded", "upload" in said["built"][0]),
+        ("a draft has no slides yet", "no slides yet" in said["drafted"][0]),
+        ("a built post is to be published", "publish" in said["built"][0]),
         ("a posted one is not named again", said["posted"] == []),
         ("a big date waits for its day", said["before"] == []),
-        ("a big date is due on a day without a weekly post", said["big"][0].startswith("2026-12-24-christmas")),
+        ("a big date is due on a day without a weekly post", "instagram-post christmas" in said["big"][0]),
         ("a big date takes the weekly post's place", len(said["instead"]) == 1 and "christmas" in said["instead"][0]),
         ("a big date that is over is not named", said["over"] == []),
+        ("a skipped weekly post is not named", said["skipped"] == []),
+        ("a skip is for its own day only", len(said["other skipped"]) == 1),
+        ("every row of the calendar holds", calendar_faults(m) == []),
+        ("the next big date is named", "christmas, due 2026-12-22" in m.coming_up(date(2026, 12, 21), [CHRISTMAS])),
+        ("a calendar that ran out says so", "add the next year" in m.coming_up(date(2026, 12, 22), [CHRISTMAS])),
         ("a posted big date gives the day back", "instagram-post gems" in said["after"][0]),
         ("a day with no event gets no slide", [s["title"] for s in weekend["slides"]] == ["Friday 25"]),
         ("a week fills a slide before it starts the next", [len(s["events"]) for s in week["slides"]] == [4, 1]),

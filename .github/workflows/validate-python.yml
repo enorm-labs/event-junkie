@@ -21,8 +21,9 @@ on:
       # test_nginx_advisories.py reads the saved advisory page and the frontend's FROM line.
       - 'scripts/nginx-advisories-fixture.html'
       - 'events-frontend/Dockerfile'
-      # test_post_slides.py reads the district names.
+      # test_post_slides.py reads the district names and the calendar.
       - 'events-frontend/src/lib/districts.ts'
+      - 'docs/instagram/calendar.tsv'
       # test_festival_match.py reads the saved programme page.
       - 'scripts/festival-match-fixture.html'
       # test_gen_alerts.py compares the committed rules with the generator's.
@@ -49,8 +50,9 @@ on:
       # test_nginx_advisories.py reads the saved advisory page and the frontend's FROM line.
       - 'scripts/nginx-advisories-fixture.html'
       - 'events-frontend/Dockerfile'
-      # test_post_slides.py reads the district names.
+      # test_post_slides.py reads the district names and the calendar.
       - 'events-frontend/src/lib/districts.ts'
+      - 'docs/instagram/calendar.tsv'
       # test_festival_match.py reads the saved programme page.
       - 'scripts/festival-match-fixture.html'
       # test_gen_alerts.py compares the committed rules with the generator's.
