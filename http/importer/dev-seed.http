@@ -12152,7 +12152,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Ein Comedy-Club am Potsdamer Platz mit deutschen und internationalen Stand-up-Tourneen, Mixed-Comedy-Abenden und Live-Konzerten.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["theatre"]
+    "venueTypes": ["theatre"],
+    "capacity": 800
 }
 
 > {%
@@ -12528,6 +12529,7 @@ Content-Type: application/json
     "descriptionAlt": "Kulturgelände auf dem Areal der früheren Bärenquell-Brauerei in Niederschöneweide, das fast 25 Jahre brachlag und heute Biergarten, Märkte, Konzerte, Filmabende, Theater, Workshops und Partys beherbergt.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["cultural-centre", "open-air"],
+    "capacity": 1000,
     "programmeUrl": "https://www.reviersuedost.de/programm",
     "reviewedAt": "2026-10-07T12:38:29Z"
 }
@@ -12815,7 +12817,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Ein sexpositiver Club und Kulturort, der um Konsens und Community herum gebaut ist, mit queeren Partynächten und Einlass ab 18.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["club"]
+    "venueTypes": ["club"],
+    "capacity": 1200
 }
 
 > {%
@@ -17589,7 +17592,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Eine Renaissancefestung in Spandau, in deren Hof das Citadel Music Festival stattfindet, eine Open-Air-Konzertreihe durch den Sommer.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["open-air"]
+    "venueTypes": ["open-air"],
+    "capacity": 10000
 }
 
 > {%

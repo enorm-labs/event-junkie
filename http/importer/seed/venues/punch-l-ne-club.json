@@ -13,7 +13,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Ein Comedy-Club am Potsdamer Platz mit deutschen und internationalen Stand-up-Tourneen, Mixed-Comedy-Abenden und Live-Konzerten.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["theatre"]
+        "venueTypes": ["theatre"],
+        "capacity": 800
     },
     "sources": [
         {

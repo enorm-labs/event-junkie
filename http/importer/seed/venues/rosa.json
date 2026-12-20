@@ -13,7 +13,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Ein sexpositiver Club und Kulturort, der um Konsens und Community herum gebaut ist, mit queeren Partynächten und Einlass ab 18.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["club"]
+        "venueTypes": ["club"],
+        "capacity": 1200
     },
     "sources": [
         {

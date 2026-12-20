@@ -12,7 +12,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Eine Renaissancefestung in Spandau, in deren Hof das Citadel Music Festival stattfindet, eine Open-Air-Konzertreihe durch den Sommer.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["open-air"]
+        "venueTypes": ["open-air"],
+        "capacity": 10000
     },
     "sources": [
         {
