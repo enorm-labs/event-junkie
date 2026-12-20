@@ -15,6 +15,8 @@ class ClientKindTest {
             "Mozilla/5.0 (Linux; Android 6.0.1; Nexus 5X Build/MMB29P) Chrome/141.0 Mobile (compatible; Googlebot/2.1) | Googlebot",
             "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; ElevenlabsCrawler/1.0; +https://elevenlabs.io) | ElevenlabsCrawler",
             "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 HeadlessChrome/141.0.0.0 Safari/537.36 | HeadlessChrome",
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 " +
+                "(compatible; meta-webindexer/1.1 (+https://developers.facebook.com/docs/sharing/webmasters/crawler)) | meta-webindexer",
             "curl/8.7.1 | curl",
             "python-requests/2.32.3 | python-requests",
             "Go-http-client/1.1 | Go-http-client"

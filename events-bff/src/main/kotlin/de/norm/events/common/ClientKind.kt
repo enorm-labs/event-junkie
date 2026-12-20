@@ -13,7 +13,8 @@ object ClientKind {
     private const val MAX_LENGTH = 40
 
     // The crawler words of `NOT_A_PERSON` in scripts/o2-query.sh, plus the two headless tools that send a browser agent.
-    private val NAMED_AGENT = Regex("""[A-Za-z0-9._-]*(?:bot|spider|crawl|slurp|headless|lighthouse)[A-Za-z0-9._-]*""", RegexOption.IGNORE_CASE)
+    // `webindexer` is Meta's: without it the match is the `crawler` that ends the URL in its agent (#6984).
+    private val NAMED_AGENT = Regex("""[A-Za-z0-9._-]*(?:bot|spider|crawl|slurp|webindexer|headless|lighthouse)[A-Za-z0-9._-]*""", RegexOption.IGNORE_CASE)
     private val FIRST_TOKEN = Regex("""[A-Za-z0-9._-]+""")
 
     fun of(userAgent: String?): String {
