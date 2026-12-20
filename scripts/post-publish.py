@@ -1,0 +1,266 @@
+#!/usr/bin/env python3
+"""Publishes a post that post-slides.py built to our Instagram account, through Meta's Content Publishing API.
+
+    python3 scripts/post-publish.py token                           # once per token: store the publishing token
+    python3 scripts/post-publish.py publish temp/instagram/<post>   # dry run: build, check the token, show the post
+    python3 scripts/post-publish.py publish temp/instagram/<post> --apply
+
+With `--apply` the post is public, so run it only after a person has looked at the slides. It builds the post again and
+stops when a slide or the caption changed since the last build, because nobody has seen that one. It refuses a post that
+is marked as posted.
+
+Meta fetches each slide from a public URL. The slides go to the public bucket of our own images under `instagram/` and
+are deleted at the end, also after a failure. The keys come from the
+keychain items `infra/.envrc` loads too.
+
+The token belongs to an app of its own, with Unified Login and two permissions: instagram_basic and
+instagram_content_publish. The importer's token (ADR-048) cannot publish, and stays that way. `token` reads it without
+echo, checks that it is for our account, and stores it in the keychain item `instagram-publish-token`.
+"""
+
+import argparse
+import getpass
+import hashlib
+import importlib.util
+import json
+import pathlib
+import re
+import subprocess
+import sys
+import time
+import urllib.error
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+from admin_api import http_request  # noqa: E402
+
+GRAPH = "https://graph.facebook.com/v27.0"
+ACCOUNT = "eventjunkie.berlin"
+KEYCHAIN_ITEM = "instagram-publish-token"
+BUCKET = "event-junkie-images-own"
+REGION = "fsn1"
+ENDPOINT = f"{REGION}.your-objectstorage.com"
+BUCKET_KEYS = ("event-junkie-s3-access-key", "event-junkie-s3-secret-key")
+POLL_SECONDS = 3
+POLLS = 60
+UNCONFIRMED = "unconfirmed"
+
+
+class Refused(Exception):
+    """A step that Meta, the bucket or a check refused. The message never holds the token."""
+
+
+def load_slides():
+    # The hyphen in the file name rules out a plain import.
+    spec = importlib.util.spec_from_file_location("post_slides", ROOT / "scripts/post-slides.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+post_slides = load_slides()
+
+
+class Meta:
+    """The publishing calls. The token goes in a header, so no URL holds it."""
+
+    def __init__(self, token, request=http_request, sleep=time.sleep):
+        self.token = token
+        self.request = request
+        self.sleep = sleep
+
+    def call(self, step, path, method="GET", body=None):
+        headers = {"Authorization": f"Bearer {self.token}"}
+        try:
+            return self.request(f"{GRAPH}/{path}", method, body, headers=headers, timeout=60)
+        except urllib.error.HTTPError as error:
+            raise Refused(f"{step}: {reason(error)}") from None
+
+    def account(self):
+        """The id of our account. `/me` is the system user behind the token, not the account."""
+        listed = self.call("read the account", "me/assigned_instagram_accounts?fields=id,username").get("data", [])
+        for account in listed:
+            if account.get("username") == ACCOUNT:
+                return account["id"]
+        names = ", ".join(a.get("username", "?") for a in listed) or "no account"
+        raise Refused(f"the token reaches {names}, not {ACCOUNT}")
+
+    def container(self, step, account, body):
+        created = self.call(step, f"{account}/media", "POST", body)["id"]
+        for _ in range(POLLS):
+            status = self.call(step, f"{created}?fields=status_code,status")
+            if status.get("status_code") == "FINISHED":
+                return created
+            if status.get("status_code") in ("ERROR", "EXPIRED"):
+                raise Refused(f"{step}: {status.get('status') or status['status_code']}")
+            self.sleep(POLL_SECONDS)
+        raise Refused(f"{step}: Meta did not finish it in {POLLS * POLL_SECONDS} seconds")
+
+    def carousel(self, account, urls, caption):
+        """The container of the whole post, ready to publish."""
+        slides = [
+            self.container(f"slide {number}", account, {"image_url": url, "is_carousel_item": True})
+            for number, url in enumerate(urls, 1)
+        ]
+        body = {"media_type": "CAROUSEL", "children": ",".join(slides), "caption": caption}
+        return self.container("carousel", account, body)
+
+    def publish(self, account, container):
+        return self.call("publish", f"{account}/media_publish", "POST", {"creation_id": container})["id"]
+
+    def link(self, media):
+        return self.call("read the post", f"{media}?fields=permalink").get("permalink", "")
+
+
+def reason(error):
+    """What Meta says in the body of an error, or the status alone."""
+    try:
+        said = json.loads(error.read().decode())["error"]
+        return said.get("error_user_msg") or said["message"]
+    except (ValueError, KeyError, TypeError):
+        return f"HTTP {error.code}"
+
+
+class Bucket:
+    """The slides of one post in the public bucket, for as long as Meta needs them."""
+
+    def __init__(self, folder, keys, run=subprocess.run):
+        self.folder = folder
+        self.keys = keys
+        self.run = run
+        self.sent = []
+
+    def curl(self, url, content, *arguments):
+        """One signed request. The keys go to curl on stdin, so they do not show in `ps`."""
+        command = ["curl", "-sS", "--fail-with-body", "--max-time", "60", "--aws-sigv4", f"aws:amz:{REGION}:s3"]
+        command += ["-H", f"x-amz-content-sha256: {hashlib.sha256(content).hexdigest()}", *arguments, "-K", "-", url]
+        done = self.run(command, input=f'user = "{self.keys}"\n', capture_output=True, text=True)
+        if done.returncode:
+            raise Refused(f"object storage: {(done.stdout or done.stderr).strip()[:200]}")
+
+    def put(self, files):
+        for file in files:
+            url = f"https://{BUCKET}.{ENDPOINT}/{self.folder}/{file.name}"
+            # Before the upload, so one that fails half-way is deleted too.
+            self.sent.append(url)
+            headers = ("-H", "x-amz-acl: public-read", "-H", "Content-Type: image/jpeg")
+            self.curl(url, file.read_bytes(), *headers, "-T", str(file))
+        return self.sent
+
+    def clear(self):
+        for url in self.sent:
+            self.curl(url, b"", "-X", "DELETE")
+
+
+def slide_files(folder):
+    return sorted(folder.glob("slide-*.jpg"), key=lambda p: int(p.stem.split("-")[1]))
+
+
+def digest(folder):
+    """A hash of everything the post shows."""
+    parts = [*slide_files(folder), folder / "caption.txt"]
+    return hashlib.sha256(b"".join(p.read_bytes() for p in parts if p.exists())).hexdigest()
+
+
+def send(meta, bucket, source, files, caption, today):
+    """Publishes the post and returns its link. Marks the post file, so a second run is refused."""
+    account = meta.account()
+    try:
+        container = meta.carousel(account, bucket.put(files), caption)
+        _, post = post_slides.read_post(source)
+        # Without an answer to the last call nobody knows whether the post is public, so the mark is set before it.
+        post_slides.write_post(source, post | {"posted": UNCONFIRMED})
+        try:
+            media = meta.publish(account, container)
+        except Refused:
+            post_slides.write_post(source, post)
+            raise
+    finally:
+        try:
+            bucket.clear()
+        except Refused as error:
+            print(f"The slides are still public under {bucket.folder}: {error}", file=sys.stderr)
+    post_slides.write_post(source, post | {"posted": today})
+    try:
+        return meta.link(media)
+    except (Refused, OSError):
+        return f"https://www.instagram.com/{ACCOUNT}/"
+
+
+def keychain(item, hint):
+    command = ["security", "find-generic-password", "-s", item, "-w"]
+    done = subprocess.run(command, capture_output=True, text=True)
+    if done.returncode:
+        raise Refused(f"no keychain item {item}. {hint}")
+    return done.stdout.strip()
+
+
+def read_token():
+    return keychain(KEYCHAIN_ITEM, "Run: python3 scripts/post-publish.py token")
+
+
+def run_token(_):
+    token = re.sub(r"\s", "", getpass.getpass("Instagram token (not shown): "))
+    if not re.fullmatch(r"[A-Za-z0-9_-]{50,}", token):
+        raise Refused(f"that is no token: {len(token)} characters, or a sign a token never has")
+    Meta(token).account()
+    # On stdin, so the token does not show in `ps`.
+    store = f"add-generic-password -U -s {KEYCHAIN_ITEM} -a eventjunkie -w {token}\n"
+    subprocess.run(["security", "-i"], input=store, capture_output=True, text=True)
+    if read_token() != token:
+        raise Refused(f"the keychain did not take {KEYCHAIN_ITEM}")
+    print(f"Stored for {ACCOUNT} in the keychain item {KEYCHAIN_ITEM}")
+    return 0
+
+
+def run_publish(args):
+    source, post = post_slides.read_post(args.post)
+    source = source.resolve()
+    folder = source.parent
+    if post.get("posted") == UNCONFIRMED:
+        raise Refused(
+            f"the last run got no answer. Look at {ACCOUNT}: take `posted` out of {source} if it is not there"
+        )
+    if post.get("posted"):
+        raise Refused(f"posted on {post['posted']} already")
+    before = digest(folder)
+    if post_slides.run_build(argparse.Namespace(post=source)):
+        raise Refused("the slides do not fit")
+    if args.apply and digest(folder) != before:
+        raise Refused("a slide or the caption changed since the last build. Look at it, then run this again")
+
+    files = slide_files(folder)
+    caption = (folder / "caption.txt").read_text(encoding="utf-8").strip()
+    meta = Meta(read_token())
+    if not args.apply:
+        meta.account()
+        print(
+            f"\n{caption}\n\nDry run: {len(files)} slides for {ACCOUNT}. Nothing was published. Add --apply to publish"
+        )
+        return 0
+    keys = ":".join(keychain(item, "docs/CREDENTIALS.md names it") for item in BUCKET_KEYS)
+    bucket = Bucket(f"instagram/{folder.name}-{before[:12]}", keys)
+    print(f"Published: {send(meta, bucket, source, files, caption, post_slides.berlin_today().isoformat())}")
+    return 0
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    commands = parser.add_subparsers(dest="command", required=True)
+    commands.add_parser("token", help="prompt for the publishing token and store it in the keychain")
+    publish = commands.add_parser("publish", help="publish a built post; a dry run without --apply")
+    publish.add_argument("post", type=pathlib.Path, help="the folder of the post, or its post.json")
+    publish.add_argument("--apply", action="store_true", help="publish it for everyone to see")
+    args = parser.parse_args()
+    try:
+        return run_token(args) if args.command == "token" else run_publish(args)
+    except Refused as error:
+        print(f"Refused: {error}", file=sys.stderr)
+        return 1
+    except OSError as error:
+        print(f"No answer: {error}. If this was the publish step, look at {ACCOUNT} first", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
