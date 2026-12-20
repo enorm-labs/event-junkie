@@ -283,23 +283,23 @@ path. `docs/architecture/*.inventory.txt` lists each policy and the pods it sele
 
 Realistic resident memory, measured in "what it actually uses", not "what the docs say it can survive on":
 
-| Component                                        | RAM         | Note                                        |
-| ------------------------------------------------ | ----------- | ------------------------------------------- |
-| k3s server + CoreDNS, metrics-server, local-path | ~800 MB     | The floor                                   |
-| Traefik (bundled with k3s)                       | ~100 MB     |                                             |
-| cert-manager                                     | ~150 MB     | §6                                          |
-| `events-bff` (JVM)                               | ~900 MB     | 384 MB heap, metaspace, 64 MB direct, #1766 |
-| `events-importer` (JVM)                          | ~900 MB     |                                             |
-| `events-frontend` (nginx)                        | ~32 MB      |                                             |
-| admin frontend (nginx)                           | ~32 MB      | Not built yet                               |
-| SEO sidecar (ADR-014)                            | ~100 MB     | Built (#287)                                |
-| Flux                                             | ~300 MB     | A quarter of ArgoCD, and it is required     |
-| Observability (OpenObserve + collector)          | ~938 MB     | Measured, §4 — SigNoz would be ~5 GB        |
-| **Total**                                        | **~4.5 GB** | Plus OS ≈ **5.0 GB**                        |
+| Component                                        | RAM         | Note                                    |
+| ------------------------------------------------ | ----------- | --------------------------------------- |
+| k3s server + CoreDNS, metrics-server, local-path | ~800 MB     | The floor                               |
+| Traefik (bundled with k3s)                       | ~100 MB     |                                         |
+| cert-manager                                     | ~150 MB     | §6                                      |
+| `events-bff` (JVM)                               | ~900 MB     | 379 MB heap, metaspace, native, #6979   |
+| `events-importer` (JVM)                          | ~900 MB     |                                         |
+| `events-frontend` (nginx)                        | ~32 MB      |                                         |
+| admin frontend (nginx)                           | ~32 MB      | Not built yet                           |
+| SEO sidecar (ADR-014)                            | ~100 MB     | Built (#287)                            |
+| Flux                                             | ~300 MB     | A quarter of ArgoCD, and it is required |
+| Observability (OpenObserve + collector)          | ~938 MB     | Measured, §4 — SigNoz would be ~5 GB    |
+| **Total**                                        | **~4.5 GB** | Plus OS ≈ **5.0 GB**                    |
 
 On an 8 GB node that leaves **~3.0 GB**. The worst spike is a deploy running a second JVM alongside the one it is replacing, about 900 MB. The floor under
-pressure is still ~2.1 GB free. Under load the BFF's HPA adds a third replica, up to 768 MB more ([#1774](https://github.com/enorm-labs/event-junkie/issues/1774)).
-A deploy during that scale-up leaves about 1.3 GB.
+pressure is still ~2.1 GB free. Under load the BFF's HPA adds a third replica, up to 1 GB more ([#1774](https://github.com/enorm-labs/event-junkie/issues/1774)).
+A deploy during that scale-up leaves about 1.1 GB.
 
 **The margin is thinner than it looks, and something already hit it.** Staging ran a 2-core / 4 GB `CPX22`, and a global OOM killed OpenObserve while load
 reached 99 on two cores ([#271](https://github.com/enorm-labs/event-junkie/issues/271)). 8 GB is the floor for this stack, not a comfort.
