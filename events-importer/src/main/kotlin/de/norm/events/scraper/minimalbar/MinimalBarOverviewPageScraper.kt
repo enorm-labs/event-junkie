@@ -12,6 +12,7 @@ import de.norm.events.scraper.blankToNull
 import de.norm.events.scraper.collapseWhitespace
 import de.norm.events.scraper.dateOrNull
 import de.norm.events.scraper.flightStringOrNull
+import de.norm.events.scraper.isClosureNotice
 import de.norm.events.scraper.jsonArrayAt
 import de.norm.events.scraper.mapSkippingFailures
 import de.norm.events.scraper.nextFlightPayload
@@ -52,6 +53,8 @@ private val FLIGHT_REFERENCE = Regex("""^\$[0-9a-f]+$""")
  * Every night carries the same house text about the bar, so a description all nights share is
  * dropped. The same resident is billed bare one night and `& Freunde` the next, so the crew tail
  * comes off or one DJ becomes two artists.
+ *
+ * A closed night is an entry too, titled `SORRY WE ARE CLOSED` with the reason billed as its DJ, so it is dropped.
  */
 class MinimalBarOverviewPageScraper {
     private val logger = KotlinLogging.logger {}
@@ -67,7 +70,9 @@ class MinimalBarOverviewPageScraper {
         }
         val nodes = SCRAPER_JSON.readTree(events).toList()
         val houseText = houseText(nodes)
-        return nodes.mapSkippingFailures(logger, "Minimal Bar event") { toScrapedEvent(it, baseUrl, houseText) }
+        val (closedNights, nights) = nodes.partition { isClosureNotice(text(it, "title")) }
+        if (closedNights.isNotEmpty()) logger.info { "Skipped ${closedNights.size} closed night(s) at Minimal Bar" }
+        return nights.mapSkippingFailures(logger, "Minimal Bar event") { toScrapedEvent(it, baseUrl, houseText) }
     }
 
     /**

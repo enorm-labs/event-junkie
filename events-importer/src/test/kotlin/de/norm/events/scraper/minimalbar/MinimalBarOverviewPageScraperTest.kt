@@ -117,6 +117,22 @@ class MinimalBarOverviewPageScraperTest {
         scrapePayload(payload).map { it.description } shouldBe listOf(null, null, "Vinyl only tonight.")
     }
 
+    @Test
+    fun `scrape drops a night the bar is closed, which it lists with the reason as the DJ`() {
+        fun night(
+            date: String,
+            title: String,
+            act: String
+        ) = """{"slug":"$date","title":"$title","date":"${date}T20:00:00.000Z","startTime":"21:00",""" +
+            """"category":"dj-set","lineup":[{"name":"$act","time":"21:00"}]}"""
+        val payload =
+            """{"events":[${night("2026-12-24", "SORRY WE ARE CLOSED", "Closed for X-Mas")},""" +
+                """${night("2026-12-30", "Lazy.Wednesday", "Clarence")},""" +
+                """${night("2026-12-31", "SORRY WE ARE CLOSED", "Closed for NYE")}]}"""
+
+        scrapePayload(payload).map { it.sourceId } shouldBe listOf("minimal_bar:2026-12-30")
+    }
+
     private fun scrapePayload(payload: String): List<ScrapedEvent> {
         val script = "self.__next_f.push([1,${JsonMapper.builder().build().writeValueAsString(payload)}])"
         return scraper.scrape(Jsoup.parse("<html><body><script>$script</script></body></html>", baseUrl), baseUrl)
