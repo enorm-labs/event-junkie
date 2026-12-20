@@ -47,6 +47,7 @@ typed command starts them. [AGENTS.md § Project skills](../../AGENTS.md#project
 - `/setup-machine` — a new Mac to a working checkout: `scripts/setup-mac.sh` and the `Brewfile`, contributor or operator tier; hands over every step that installs, prompts or needs `sudo`
 - `/squash-commit-message` — a squash commit message for the current branch
 - `/traffic [production|staging] [--hours N]` — sessions and page loads per day for the 14 days kept, less the crawlers that run the SPA; finds a new one by its night-time sessions; adds the account counts and the aggregate counters (top events, feature use, shop clicks); `/daily-check` runs it
+- `/temp-cleanup [--days N]` — the main checkout's `temp/` sorted into safe, ask first and keep by kind, age and the state of its issue or PR; deletes only what the operator confirms
 - `/ui-check` — every public page at four widths, both locales and both themes, probed against the design rules; drafts issues, files none
 - `/update-dependencies` — bump backend and frontend dependencies safely
 - `/update-docs` — find documentation that stopped being true; correct, delete or leave it, with the proving check
