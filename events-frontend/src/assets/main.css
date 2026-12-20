@@ -8,7 +8,7 @@
   /* Self-hosted via @fontsource-variable/geist (imported in main.ts), which registers the
      'Geist Variable' family — no external font request (see docs/BRANDING.md §5.3). */
   --font-sans: 'Geist Variable', sans-serif;
-  /* Geist Mono, same family and the same self-hosting. It is not decoration: the eyebrow label is a
+  /* Geist Mono, same family and the same self-hosting. It is not decoration: the poster eyebrow is a
      named brand device (§5.6), and without this token it rendered in whichever monospace the OS
      happened to have. */
   --font-mono: 'Geist Mono Variable', ui-monospace, monospace;
@@ -20,7 +20,7 @@
      one-line change rather than a sweep through every view, and the base rule below is what makes
      it a real lever instead of an advertised one. */
   --font-heading: var(--font-sans);
-  /* The editorial "eyebrow" tracking (SectionLabel, the hero tagline) — one value so the two
+  /* The editorial "eyebrow" tracking (the poster eyebrow, PickBadge, the hero tagline) — one value so the two
      can't drift apart the way `tracking-[0.18em]` and `tracking-[0.2em]` did. */
   --tracking-eyebrow: 0.18em;
   /* The poster box, 3:2 from crop loss across the real corpus (docs/BRANDING.md §5.4). */
