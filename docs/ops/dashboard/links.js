@@ -1155,6 +1155,10 @@ window.EJ_LINKS = {
         {
           "command": "python3 scripts/post-slides.py due",
           "note": "the Instagram post of the day, if there is one"
+        },
+        {
+          "command": "python3 scripts/post-publish.py comments --days 1",
+          "note": "the new comments on our posts without a reply from us"
         }
       ]
     },

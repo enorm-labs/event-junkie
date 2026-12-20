@@ -9,6 +9,7 @@ validate-python.yml runs it. Reaches no network, no bucket and no keychain, and 
 """
 
 import argparse
+import datetime
 import importlib.util
 import io
 import json
@@ -83,6 +84,29 @@ def attempt(m, graph, storage_fails=False):
         return said, verbs, json.loads(source.read_text(encoding="utf-8")).get("posted")
 
 
+def comment(day, username="guest", replies=()):
+    said = {"id": "1", "timestamp": f"2026-12-{day}T12:00:00+0000", "username": username}
+    return said | ({"replies": {"data": [{"username": r} for r in replies]}} if replies else {})
+
+
+def open_comments(m, *comments, **window):
+    """What `unanswered` finds on 21 December for one post with [comments] and one without any."""
+    posts = [{"id": "5", "permalink": "with", "comments_count": len(comments)}]
+    posts.append({"id": "6", "permalink": "without", "comments_count": 0})
+    asked = []
+
+    def graph(url, method="GET", body=None, **_):
+        asked.append((method, url))
+        if "assigned_instagram_accounts" in url:
+            return {"data": [{"id": "1", "username": m.ACCOUNT}]}
+        return {"data": list(comments) if "/comments" in url else posts}
+
+    found = m.Meta(TOKEN, graph).unanswered(datetime.datetime(2026, 12, 21, 13, tzinfo=datetime.UTC), **window)
+    assert all(method == "GET" for method, _ in asked), "reading the comments writes"
+    assert not any("/6/comments" in url for _, url in asked), "a post without comments is asked for them"
+    return found
+
+
 def main():
     argparse.ArgumentParser(description=__doc__.splitlines()[0]).parse_args()
     m = load()
@@ -122,6 +146,12 @@ def main():
         ("a failed upload publishes nothing", unsent_posted is None and unsent_storage == ["cp", "rm"]),
         ("a failed upload creates no container", all(method == "GET" for method, *_ in unsent_graph.calls)),
         ("a missing link does not undo the mark", nameless[2] == TODAY and "instagram.com" in nameless[0]),
+        ("a comment without a reply is open", open_comments(m, comment(20), comment(21)) == [("with", 2)]),
+        ("a reply from us closes a comment", open_comments(m, comment(20, replies=["x", m.ACCOUNT])) == []),
+        ("a reply from somebody else does not", open_comments(m, comment(20, replies=["x"])) == [("with", 1)]),
+        ("our own comment is not open", open_comments(m, comment(20, m.ACCOUNT)) == []),
+        ("an old comment is not named again", open_comments(m, comment(13)) == []),
+        ("one day back leaves out the day before", open_comments(m, comment(19), comment(21), days=1) == [("with", 1)]),
         ("no error holds the token", all(TOKEN not in str(e) for e in errors)),
     ]
     failed = [name for name, held in checks if not held]
