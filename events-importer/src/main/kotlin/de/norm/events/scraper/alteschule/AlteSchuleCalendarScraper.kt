@@ -88,7 +88,8 @@ class AlteSchuleCalendarScraper {
 
         private val TYPES =
             listOf(
-                EventType.READING to Regex("""lesung|lyrik|vortrag|buchvorstellung""", RegexOption.IGNORE_CASE),
+                EventType.READING to
+                    Regex("""lesung|lyrik|vortrag|buchvorstellung|erz(?:ä|ae)hl(?:b(?:ü|ue)hne|abend|kunst|theater)""", RegexOption.IGNORE_CASE),
                 EventType.COMEDY to Regex("""kabarett|comedy""", RegexOption.IGNORE_CASE),
                 EventType.CONCERT to Regex("""konzert|record\s+release|\bjazz\b|quartett|quintett|sextett|\bband\b""", RegexOption.IGNORE_CASE),
                 EventType.SHOW to Regex("""theater|musical""", RegexOption.IGNORE_CASE)

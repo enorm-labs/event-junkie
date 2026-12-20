@@ -3,6 +3,7 @@ package de.norm.events.scraper.mbia
 import de.norm.events.common.BERLIN
 import de.norm.events.event.ArtistRole
 import de.norm.events.event.EventType
+import de.norm.events.scraper.AND_MORE_WORDS
 import de.norm.events.scraper.DOORS_LABELS
 import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.ScrapedArtist
@@ -34,7 +35,7 @@ import java.time.LocalTime
  *
  * Every `dateStart` carries 22:00, New Year's Eve 21:00, and no page prints it, so only the date
  * is kept. A few descriptions state the doors on a line of their own ([mbiaDoorsTime]). A lineup
- * is one paragraph per act, opened by a style line (`Hardtechno • Schranz`).
+ * is one paragraph per act, opened by a style line (`Hardtechno • Schranz`, `Arena :: Hard Bounce // Hard Trance`).
  */
 class MbiaOverviewPageScraper {
     private val logger = KotlinLogging.logger {}
@@ -118,11 +119,12 @@ class MbiaOverviewPageScraper {
                     .replace(EDGE_SYMBOLS, "")
                     .replace(ORIGIN, "")
                     .trim()
-            }.filterNot { it.isBlank() || it.contains('•') || NOT_AN_ACT.matches(it) || isNonArtistName(it) }
+            }.filterNot { it.isBlank() || STYLE_LINE.containsMatchIn(it) || NOT_AN_ACT.matches(it) || isNonArtistName(it) }
             .map { line ->
                 val live = LIVE_SUFFIX.find(line)
                 if (live != null) line.substring(0, live.range.first).trim() to ArtistRole.LIVE else line to ArtistRole.DJ
             }.filter { it.first.isNotBlank() }
+            .map { (name, role) -> (if (SPACED_LETTERS.matches(name)) name.replace(" ", "") else name) to role }
 
     private fun parseDate(text: String) = dateOrNull { Instant.parse(text).atZone(BERLIN).toLocalDate() }
 
@@ -150,9 +152,15 @@ class MbiaOverviewPageScraper {
         val ORIGIN = Regex("""\s+from\s+\p{Lu}\p{L}+$""")
         val LIVE_SUFFIX = Regex("""\s+live$""", RegexOption.IGNORE_CASE)
 
-        /** A placeholder, a note on the floor or a floor's heading (`Psy Floor`), not an act. */
+        /** The bullet, `::` or `//` of a floor's style line. No act's name carries one. */
+        val STYLE_LINE = Regex("""•|::|//""")
+
+        /** `L X S`, which other nights bill as `LXS` (event 20189). */
+        val SPACED_LETTERS = Regex("""\p{Lu}(?: \p{Lu})+""")
+
+        /** A placeholder, an `uvm.`, a note on the floor or a floor's heading (`Psy Floor`), not an act. */
         val NOT_AN_ACT =
-            Regex("""tba|tbc|all night long.*|contest winner|.*\bb(?:irth)?-?day bash\b.*|.*\bfloor""", RegexOption.IGNORE_CASE)
+            Regex("""tba|tbc|$AND_MORE_WORDS|all night long.*|contest winner|.*\bb(?:irth)?-?day bash\b.*|.*\bfloor""", RegexOption.IGNORE_CASE)
     }
 }
 
@@ -174,15 +182,18 @@ internal fun actsFromTitle(title: String): List<ScrapedArtist> {
 }
 
 /**
- * The record's styles, plus `Goa` when the title names a Goa night (`GOA MAGIC`, `Goanautika`):
- * the styles never list Goa, and the series names are the only place the club says it.
+ * The record's styles with the scene's short forms spelled out ([STYLE_NAMES]), plus `Goa` when the title names a Goa night
+ * (`GOA MAGIC`, `Goanautika`): the styles never list Goa, and the series names are the only place the club says it.
  */
 internal fun mbiaGenre(
     styles: List<String>,
     title: String
-): String? = (styles + listOfNotNull(GOA.takeIf { GOA_NIGHT.containsMatchIn(title) })).distinct().joinToString(", ").blankToNull()
+): String? = (styles.map { STYLE_NAMES[it] ?: it } + listOfNotNull(GOA.takeIf { GOA_NIGHT.containsMatchIn(title) })).distinct().joinToString(", ").blankToNull()
 
 private const val GOA = "Goa"
+
+/** `Proggy` is the scene's word for progressive psytrance, and `Fullon` is Full-On psytrance (events 20188, 20190). */
+private val STYLE_NAMES = mapOf("Proggy" to "Progressive Psytrance", "Fullon" to "Full-On")
 
 /**
  * The doors time of a description line that opens with its label (`🕚 Einlass: 23:00 Uhr`,

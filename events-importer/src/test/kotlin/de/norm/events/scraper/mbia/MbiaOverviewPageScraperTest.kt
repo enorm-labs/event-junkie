@@ -166,7 +166,8 @@ class MbiaOverviewPageScraperTest {
 
     @Test
     fun `a Goa night named in the title gets the Goa style`() {
-        mbiaGenre(listOf("Progressive Psytrance", "Proggy"), "GOA MAGIC pres. REVERENCE") shouldBe "Progressive Psytrance, Proggy, Goa"
+        mbiaGenre(listOf("Progressive Psytrance", "Proggy"), "GOA MAGIC pres. REVERENCE") shouldBe "Progressive Psytrance, Goa"
+        mbiaGenre(listOf("Fullon", "Proggy"), "PsyLab with FLEGMA") shouldBe "Full-On, Progressive Psytrance"
         mbiaGenre(listOf("Hard Trance"), "Goanautika Nikolaus Special") shouldBe "Hard Trance, Goa"
         mbiaGenre(listOf("Techno"), "Goalkeeper Rave") shouldBe "Techno"
         mbiaGenre(emptyList(), "Inception").shouldBeNull()
@@ -198,5 +199,25 @@ class MbiaOverviewPageScraperTest {
     @Test
     fun `a page without the collection yields nothing`() {
         scrape("mbia-veranstaltungen-no-collection.html").shouldBeEmpty()
+    }
+
+    // `Crazy X3 Back 2 Back only` (event 20189) billed both style lines and its `uvm.`.
+    @Test
+    fun `drops a style line with colons and an uvm, and closes up spaced letters`() {
+        val html =
+            fixtureDocument("mbia/mbia-veranstaltungen.html", baseUrl)
+                .outerHtml()
+                .replace(">Vansessy<", ">Arena :: Hard Bounce // Hard Trance // Reverse Bass&nbsp;</p><p>L X S</p><p>uvm.<")
+                .replace(">Alica Røugh<", ">Bunker :: Hardtechno // Techno // Schranz<")
+
+        val names =
+            scraper
+                .scrape(Jsoup.parse(html, baseUrl), baseUrl)
+                .single { it.title == "Nyctophilia Halloween SPCL" }
+                .artists
+                .map { it.name }
+
+        names.filter { "//" in it || "uvm" in it }.shouldBeEmpty()
+        names.filter { it.startsWith("L") && it.length <= "L X S".length } shouldContainExactly listOf("LXS")
     }
 }

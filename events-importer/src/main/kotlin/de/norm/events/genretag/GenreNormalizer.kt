@@ -268,6 +268,8 @@ internal val GENRE_SYNONYMS: Map<String, String> =
         "2000er" to "2000s",
         "00s" to "2000s",
         "y2k" to "2000s",
+        "2010s" to "2010s",
+        "2010er" to "2010s",
         // Mod
         "mod" to "Mod",
         // Oldschool / Newschool

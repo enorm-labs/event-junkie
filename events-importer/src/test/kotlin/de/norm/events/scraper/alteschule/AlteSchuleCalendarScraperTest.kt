@@ -60,6 +60,7 @@ class AlteSchuleCalendarScraperTest {
         AlteSchuleCalendarScraper.isOutOfScope("Spiele & Brot", null) shouldBe true
         AlteSchuleCalendarScraper.isOutOfScope("Neujahrsempfang", "Für Mitglieder des Vereins Kulturhaus Alte Schule e.V.") shouldBe true
         AlteSchuleCalendarScraper.isOutOfScope("Konzert: Devil’s Kitchen", "Für alle Freunde des Folk") shouldBe false
+        AlteSchuleCalendarScraper.typeOf("Kleine Erzählbühne zum Weltgeschichtentag") shouldBe EventType.READING
         AlteSchuleCalendarScraper.typeOf("Gartenfest").shouldBeNull()
     }
 }

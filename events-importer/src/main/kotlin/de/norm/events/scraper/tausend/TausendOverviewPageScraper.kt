@@ -2,6 +2,7 @@ package de.norm.events.scraper.tausend
 
 import de.norm.events.event.ArtistRole
 import de.norm.events.event.EventType
+import de.norm.events.genretag.descriptionGenres
 import de.norm.events.genretag.isGenreLabel
 import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.ScrapedArtist
@@ -33,7 +34,8 @@ import java.time.format.DateTimeParseException
  * so the year-less `Do | 08.10. | 21 H` line is never read. The graph's `description` is cut at about
  * 300 characters, so the full text comes from each night's `.bt-lu-body` block, matched on the same
  * [sourceId]. The `endDate` is a fixed 3 am on every night and is not stored. A series that names a style, `Tausend House`
- * or `Tausend Electronica`, is the night's genre; `Tausend Live` and a bare `Tausend` name none.
+ * or `Tausend Electronica`, is the night's genre; `Tausend Live` and a bare `Tausend` name none. A DJ night outside such a
+ * series is a house night when House is the one style its text names (event 20173).
  *
  * A private booking is listed as the act `Closed Event` and is dropped (13348). The words `geschlossene Veranstaltung` alone
  * do not decide it: a public night that opens at 24 H after a booking says them too, as Le Salon Privé's does.
@@ -95,7 +97,8 @@ class TausendOverviewPageScraper {
                     ?.let { SERIES_STYLE.matchEntire(it.trim()) }
                     ?.groupValues
                     ?.get(1)
-                    ?.takeIf(::isGenreLabel),
+                    ?.takeIf(::isGenreLabel)
+                    ?: HOUSE.takeIf { eventType == EventType.PARTY.name && isHouseNight(description.orEmpty()) },
             eventDate = start.date,
             startTime = start.time,
             imageUrl = node.schemaImageUrl(),
@@ -106,6 +109,9 @@ class TausendOverviewPageScraper {
             artists = artists(act, series, eventType, description)
         )
     }
+
+    /** A text with another style is left to the derivation, which a genre here would switch off. */
+    private fun isHouseNight(text: String): Boolean = HOUSE_IN_TEXT.containsMatchIn(text) && descriptionGenres(text).isEmpty()
 
     /** `House Queens · Tausend Electronica` is the act, then the series; a series named twice has no act. */
     private fun splitName(name: String): Pair<String, String?> {
@@ -179,6 +185,10 @@ class TausendOverviewPageScraper {
 
         /** The style a house series names after the house: `Tausend House`. */
         private val SERIES_STYLE = Regex("""Tausend\s+(.+)""", RegexOption.IGNORE_CASE)
+        private const val HOUSE = "House"
+
+        /** The text is German, where a capital `House` is the style: `Facetten von House`. `House of …` is a name. */
+        private val HOUSE_IN_TEXT = Regex("""\bHouse\b(?!\s+of\b)""")
         private const val CLOSED_EVENT_ACT = "Closed Event"
         private val LIVE_WITH_DJ = Regex("""(.+?)\s+&\s+(DJ\s+.+)""")
         private val LIVE_AND_DJ_SET_CREDIT = Regex("""·\s*([^·\n]+?)\s+live\s+&\s+([^·\n]+?)\s+DJ-Set\s*·""", RegexOption.IGNORE_CASE)

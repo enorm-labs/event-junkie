@@ -9,6 +9,7 @@ import de.norm.events.common.stripMarkup
  * A sentence loses everything from a support or guest marker on, so "support for a metal band" tags nothing.
  * A key that is also an everyday word ([AMBIGUOUS_IN_PROSE]) is skipped, and so is a quoted title: "Whiskey Tango Foxtrot" is an album, not Tango.
  * A key that is also a plain adjective ([GENRE_ONLY_IN_MUSIC_CONTEXT]) counts only beside a genre or a music word (#5089).
+ * An act whose name holds a genre word ([ACT_WITH_GENRE_WORD]) is masked, because a hits list bills nobody.
  * A `Sounds like:` line lists bands, so only its items made of genre words count: `70s Disco` does, `Panic! At The Disco` does not (#4359).
  */
 fun descriptionGenres(
@@ -16,7 +17,7 @@ fun descriptionGenres(
     limit: Int = MAX_DESCRIPTION_GENRES
 ): List<String> {
     if (description.isNullOrBlank()) return emptyList()
-    return preNormalize(QUOTED_TITLE.replace(stripMarkup(description), " "))
+    return preNormalize(stripMarkup(description).replace(QUOTED_TITLE, " ").replace(ACT_WITH_GENRE_WORD, " "))
         .lines()
         .flatMap { line -> REFERENCE_LABEL.find(line)?.let { referenceListGenres(line.substring(it.range.last + 1)) } ?: proseGenres(line) }
         .distinct()
@@ -280,6 +281,9 @@ private val WORD_BREAK = Regex("""[\s,:()\[\]"„“”/|]+""")
 /** A short quoted span, mostly an album, song or tour title; the closing mark may differ from the opening one ("…”). */
 private val QUOTED_TITLE = Regex("""["„“‘«»][^"„“”‘’«»\n]{1,80}["“”’«»]""")
 
+/** `Die besten Hits von … DAFT PUNK` made a 2010s party Punk (event 20140). */
+private val ACT_WITH_GENRE_WORD = Regex("""\bdaft\s+punk\b""", RegexOption.IGNORE_CASE)
+
 /** A support act or a guest; their genre is not the night's. */
 private val SUPPORT_CLAUSE =
     Regex("""\b(?:support|supported|vorband|special\s+guests?|guests?|gäste|plus)\b|\+""", RegexOption.IGNORE_CASE)
@@ -313,6 +317,8 @@ private val AMBIGUOUS_IN_PROSE =
         "90er",
         "2000s",
         "2000er",
+        "2010s",
+        "2010er",
         "00s",
         "y2k",
         "karaoke",

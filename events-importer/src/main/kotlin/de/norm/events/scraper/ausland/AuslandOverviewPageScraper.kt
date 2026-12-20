@@ -29,7 +29,7 @@ import java.util.Locale
  *
  * The site names no category. A title with one of the house's other formats (a residency, an installation)
  * types it; any other night is a concert, which is what the house mostly programmes. A workshop is out of
- * scope (EVENT_SCOPE.md §3.2) and is dropped.
+ * scope (EVENT_SCOPE.md §3.2) and is dropped, and so is the notice that the house is on its break (event 20153).
  */
 class AuslandOverviewPageScraper {
     private val logger = KotlinLogging.logger {}
@@ -51,6 +51,10 @@ class AuslandOverviewPageScraper {
         val url = resolveUrl(baseUrl, href)
         if (WORKSHOP in title.lowercase()) {
             logger.info { "Skipping ausland workshop $url: out of scope" }
+            return null
+        }
+        if (BREAK_NOTICE.containsMatchIn(title)) {
+            logger.info { "Skipping ausland break notice $url: the house is closed" }
             return null
         }
         val dateLine = item.textAt("p.date")
@@ -85,6 +89,9 @@ class AuslandOverviewPageScraper {
 
     private companion object {
         const val WORKSHOP = "workshop"
+
+        /** `ausland Winter Break`, anchored at the end, so a concert named `Summer Breakdown` or `Winter Break Session` stays. */
+        val BREAK_NOTICE = Regex("""\b(?:winter|summer|christmas|holiday)\s+break\s*$|\b(?:winter|sommer|weihnachts)pause\s*$""", RegexOption.IGNORE_CASE)
 
         /** Two acts on one line-up line: `Caroline Cecilia Tallone // K Lì`. */
         val SPACED_DOUBLE_SLASH = Regex("""\s+//\s+""")

@@ -16,6 +16,7 @@ import de.norm.events.scraper.elfsight.elfsightActionUrl
 import de.norm.events.scraper.elfsight.elfsightOccurrenceDates
 import de.norm.events.scraper.elfsight.parseElfsightDate
 import de.norm.events.scraper.elfsight.parseElfsightEventNodes
+import de.norm.events.scraper.endOn
 import de.norm.events.scraper.flatMapSkippingFailures
 import de.norm.events.scraper.headlinersFromTitle
 import de.norm.events.scraper.htmlParagraphText
@@ -41,8 +42,7 @@ private const val HUMBOLDTHAIN_URL = "https://www.humbikult.com/"
  * Pure parser for Humboldthain Club's programme, from the JSON boot response of the Elfsight
  * "Event Calendar" widget embedded on its WordPress landing page.
  *
- * The widget renders client-side, so the page carries no events; its boot API returns the
- * calendar as JSON (ADR-007 §"Selector Strategy" priority 1). The payload shape and readers are
+ * The page carries no events; the boot API returns the calendar as JSON. The payload shape and readers are
  * shared with the other Elfsight venue — see [de.norm.events.scraper.elfsight.ElfsightEventNode].
  *
  * **Recurrences are expanded.** The resident night is a *single* entry with a weekly repeat
@@ -56,6 +56,8 @@ private const val HUMBOLDTHAIN_URL = "https://www.humbikult.com/"
  * anchors whose text is the DJ's name; the prose around them varies ("Lineup/Musik", "Line-up
  * Live:") and its other lines are door policy and awareness notes. One shape of prose is read beside them: a block headed
  * `LIVE ACTS` or `DJS` alone, in plain or mathematical letters, with one name per line ([listedActs], event 15415).
+ *
+ * **The genre and the end come from the text** ([humboldthainGenre], [humboldthainEnd]). The widget's own `end` is unreliable.
  *
  * **Every night is a party** unless the title opens with the one category marker, `KONZERT:` or
  * `CONCERT:`, which is stripped and makes the remainder the headliner, or the prose calls the night
@@ -124,16 +126,22 @@ class HumboldthainApiScraper(
         // All-day entries carry a placeholder time; only a real clock value becomes a start time.
         val startTime = if (node.isAllDay) null else parseTime(node.start?.time.blankToNull())
         // `Einlass: Ab 20 Uhr` is the doors when it is before the calendar's time, which stays the start (event 15415).
+        val endTime = humboldthainEnd(descriptionText, startTime)
+        val type = eventType(title, concert, descriptionText)
+        val genre = if (type == EventType.PARTY) humboldthainGenre(descriptionText) else null
         val doorsTime = labelledClock(descriptionText, DOORS_LABELS)?.takeIf { doors -> startTime?.let { doors < it } == true }
 
         return elfsightOccurrenceDates(node, seriesStart, LocalDate.now(clock), VENUE_NAME, id).map { date ->
             ScrapedEvent(
                 title = title,
                 description = descriptionText,
-                eventType = eventType(title, concert, descriptionText).name,
+                eventType = type.name,
+                genre = genre,
                 eventDate = date,
                 doorsTime = doorsTime,
                 startTime = startTime,
+                endDate = endTime?.let { endOn(date, startTime, it) },
+                endTime = endTime,
                 imageUrl =
                     node.coverImage
                         ?.url

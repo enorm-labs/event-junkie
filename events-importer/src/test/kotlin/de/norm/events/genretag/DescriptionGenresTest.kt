@@ -168,6 +168,8 @@ class DescriptionGenresTest {
         titleDecadeGenres("DANCING WITH TEARS IN YOUR EYES", "Die 80er Party - Tanzen wie früher") shouldBe listOf("80s")
         titleDecadeGenres("80'S & 90'S PARTY VOL. 2") shouldBe listOf("80s", "90s")
         titleDecadeGenres("Y2K 2000er-Party") shouldBe listOf("2000s")
+        // Event 20140.
+        titleDecadeGenres("Memories", "Die 2010er Party") shouldBe listOf("2010s")
         titleDecadeGenres("Hits of the 80s", "since the 90s").shouldBeEmpty()
         titleDecadeGenres("Silvester 2026 Party").shouldBeEmpty()
         titleDecadeGenres("70er Party").shouldBeEmpty()
@@ -249,5 +251,11 @@ class DescriptionGenresTest {
         withoutActNames("Mädchen Rock", listOf("MÄDCHEN ROCK")) shouldBe " "
         withoutActNames("MC Soul", listOf("MC")) shouldBe "MC Soul"
         withoutActNames(null, listOf("Rock")) shouldBe null
+    }
+
+    @Test
+    fun `an act whose name holds a genre word names no genre, as event 20140`() {
+        descriptionGenres("Die besten Hits von:\nSEAN PAUL - BLACK EYED PEAS - DAFT PUNK - PITBULL").shouldBeEmpty()
+        descriptionGenres("Von Daft Punk bis Punk") shouldBe listOf("Punk")
     }
 }

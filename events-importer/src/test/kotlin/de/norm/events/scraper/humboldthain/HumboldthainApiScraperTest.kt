@@ -334,4 +334,38 @@ class HumboldthainApiScraperTest {
         single("""{"id":"v","name":"VINYL WORKSHOP","start":{"date":"2026-12-01","time":"20:00"},"description":"<p>Open Decks hinterher.</p>"}""")
             .eventType shouldBe EventType.OTHER.name
     }
+
+    @Test
+    fun `scrape takes the styles a party's text lists, so it takes no house genre`() {
+        // Events 20179 and 20176, then a lone style, a list with a word that is no style, and prose about a floor.
+        humboldthainGenre("Tickets: 10€\n\nTrance, House, Bounce and Pop") shouldBe "Trance, House, Bounce, Pop"
+        humboldthainGenre("Ob Techno, Drum and Bass, Disco oder Mamas Schlagersammlung – jeder Stil ist willkommen") shouldBe "Techno, Drum & Bass, Disco"
+        humboldthainGenre("House all night long.\nA night of techno.").shouldBeNull()
+        humboldthainGenre("Bingo, Karaoke und Kneipenquiz").shouldBeNull()
+        humboldthainGenre("✦ Floor 02 - House to Bounce | 125–160 BPM").shouldBeNull()
+        humboldthainGenre(null).shouldBeNull()
+    }
+
+    @Test
+    fun `scrape reads no genre on a night that is no party`() {
+        single(
+            """{"id":"c","name":"CONCERT: Mutamapago","start":{"date":"2026-11-18","time":"19:30"},"description":"<p>Hiphop, Jazz, Folk, Funk</p>"}"""
+        ).genre.shouldBeNull()
+    }
+
+    @Test
+    fun `scrape ends a night on the range its text prints, as events 20182 and 20179`() {
+        fun night(
+            time: String,
+            range: String
+        ) = single("""{"id":"e","name":"Silvester","start":{"date":"2026-12-31","time":"$time"},"description":"<p>Hard Facts</p><p>$range</p>"}""")
+
+        night("22:00", "22-10 Uhr").endDate shouldBe LocalDate.of(2027, 1, 1)
+        night("22:00", "22-10 Uhr").endTime shouldBe LocalTime.of(10, 0)
+        night("23:00", "Time: 23:00-06:00").endTime shouldBe LocalTime.of(6, 0)
+        night("14:00", "14-22 Uhr").endDate shouldBe LocalDate.of(2026, 12, 31)
+        // Another range than the night's own, and a range with words behind it.
+        night("23:00", "18-22 Uhr").endTime.shouldBeNull()
+        night("18:00", "18-22 Uhr Biergarten mit Musik und Pizza").endTime.shouldBeNull()
+    }
 }
