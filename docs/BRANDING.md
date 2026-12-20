@@ -6,14 +6,14 @@
 
 ## 1. Brand foundation
 
-|                      |                                                                                                                                                          |
-| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Public name**      | **Event Junkie** (domain: `event-junkie.de`)                                                                                                             |
-| **Identifier form**  | **`event-junkie`** (repository, config, infrastructure — one name everywhere, see the naming rule below)                                                 |
-| **Tagline**          | _Can't get enough of Berlin_ · DE: _Von Berlin kriegst du nie genug_ — the German line is **signed off**; see [§8](#8-localisation--the-german-register) |
-| **Positioning line** | _The event app Berlin deserves_ — **not the tagline**; see below                                                                                         |
-| **One-liner**        | Your always-fresh feed of what's on in and around Berlin — concerts, club nights, festivals, and the odd quiz night.                                     |
-| **Scope**            | All music, every genre and room size — not just techno. Berlin-only for now. Which _kinds_ of event: [EVENT_SCOPE.md](EVENT_SCOPE.md)                    |
+|                      |                                                                                                                                                               |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Public name**      | **Event Junkie** (domain: `event-junkie.de`)                                                                                                                  |
+| **Identifier form**  | **`event-junkie`** (repository, config, infrastructure — one name everywhere, see the naming rule below)                                                      |
+| **Tagline**          | _Can't get enough of Berlin_ · DE: _Von Berlin kriegst du nie genug_ — the German line is **signed off**; see [§8](#8-localisation--the-german-register)      |
+| **Positioning line** | _The event app Berlin deserves_ — **not the tagline**; see below                                                                                              |
+| **One-liner**        | Concerts, club nights, comedy, festivals and more in and around Berlin, in one feed. Every longer text, in both languages: [DESCRIPTIONS.md](DESCRIPTIONS.md) |
+| **Scope**            | Every genre and room size, in and around Berlin. Not just techno, and not just music. Which _kinds_ of event: [EVENT_SCOPE.md](EVENT_SCOPE.md)                |
 
 ### Tagline vs. positioning line
 
@@ -722,7 +722,7 @@ _simple_ and as _checking_ events, and spent a third of its length on a parenthe
 
 | Field              | Value                                                                                                                                                                                                                                                                                                   |
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Description**    | `Event Junkie — your always-fresh feed of what's on in and around Berlin. Concerts, club nights, festivals, and the odd quiz night.`                                                                                                                                                                    |
+| **Description**    | `Concerts, club nights, comedy, festivals and more in and around Berlin, in one feed. Collected from the venues' own websites, with a link back to each.`                                                                                                                                               |
 | **Homepage**       | `https://event-junkie.de` — **set ahead of the domain, deliberately (2026-08-23)**. It does not resolve yet and will not until go-live (§7), so the link fails in the meantime. Kept anyway: the repository page is not a launch surface, and setting it once is one fewer thing to remember on the day |
 | **Topics**         | `berlin` `events` `concerts` `nightlife` `kotlin` `spring-boot` `webflux` `vue` `typescript` `kubernetes` `web-scraping` `gitops` `helm` `flux`                                                                                                                                                         |
 | **Social preview** | ✅ **Uploaded 2026-08-23.** `docs/branding/social-preview.png` — 1280×640, the English tagline stamp on ink. Verified by the repo page serving it from `repository-images.githubusercontent.com`, which is the custom-upload host rather than GitHub's generated one                                    |
@@ -735,10 +735,10 @@ against a launch surface; the repository page is not one yet, and the cost of a 
 of forgetting to set it on the day. Recording the reversal matters more than which way it went — a row that contradicts what the settings page actually says is
 worse than either state, because the next reader cannot tell which one is stale.
 
-**The description is the one-liner from §1 with the product name in front**, and that is deliberate rather than lazy: a second sentence written for GitHub would
-be a fourth line of brand copy to keep in step with the tagline, the positioning line and the one-liner — and §1 already warns what happens when those get used
-in each other's places. The positioning line (_The event app Berlin deserves_) is **not** used here for the same reason it is kept out of the hero: it reads as
-a claim, and a claim in a repository description is a claim about code.
+**The description is the one-liner from §1 plus where the data comes from**, and it lives in [DESCRIPTIONS.md](DESCRIPTIONS.md#github) with every other
+public text. GitHub shows the repository name beside it, so the description does not repeat the product name. The positioning line (_The event app Berlin
+deserves_) is **not** used here for the same reason it is kept out of the hero: it reads as a claim, and a claim in a repository description is a claim about
+code.
 
 **The topics are half product and half stack**, on purpose. Somebody searching `berlin events` and somebody searching `spring-boot web-scraping` are looking for
 different things and both should find this; the stack half is also what makes the repository useful as the template [#396](https://github.com/enorm-labs/event-junkie/issues/396) wants to extract.

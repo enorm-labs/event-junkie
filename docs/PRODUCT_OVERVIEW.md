@@ -28,7 +28,7 @@ Elsewhere:
 
 ## In one line
 
-Event Junkie is an **event discovery site for Berlin**, live at <https://event-junkie.de> as a public beta. It collects
+Event Junkie is an **event discovery site for Berlin and its surroundings**, live at <https://event-junkie.de> as a public beta. It collects
 events automatically from venue and promoter websites into one filterable feed. Each event links back to its source for
 tickets and details.
 

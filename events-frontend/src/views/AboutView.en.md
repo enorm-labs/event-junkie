@@ -26,7 +26,7 @@ const localePath = useLocalePath()
 
 <div class="space-y-4 text-muted-foreground">
 
-Event Junkie is your guide to what's on in and around Berlin: one feed of live events of every kind, on big stages and in small back rooms.
+Event Junkie is your guide to what's on in and around Berlin: concerts, club nights, comedy, festivals and more in one feed, on big stages and in small back rooms.
 
 Browse everything at a glance and open the calendar to plan your week, so you catch the nights worth showing up for.
 

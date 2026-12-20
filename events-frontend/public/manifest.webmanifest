@@ -1,7 +1,7 @@
 {
   "name": "Event Junkie",
   "short_name": "Event Junkie",
-  "description": "Concerts, club nights, festivals and more in and around Berlin: one feed of what's on today and this week.",
+  "description": "Concerts, club nights, comedy, festivals and more in and around Berlin: one feed of what's on today and this week.",
   "lang": "en",
   "start_url": "/",
   "scope": "/",
