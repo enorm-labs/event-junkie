@@ -1,4 +1,4 @@
-import { ref, watch } from 'vue'
+import { effectScope, ref, watch } from 'vue'
 import {
   fetchReports,
   type OpenReport,
@@ -20,23 +20,30 @@ let loaded: Promise<void> | null = null
 let watching = false
 
 async function load(): Promise<void> {
+  const { account } = useSession()
+  const asked = account.value?.email
+  let found: typeof reports.value = {}
   try {
-    reports.value = await fetchReports()
+    found = await fetchReports()
   } catch {
     // Without the list the button still works; it just does not know about an earlier report.
-    reports.value = {}
   }
+  // Another account may have signed in while the answer was on its way.
+  if (account.value?.email === asked) reports.value = found
 }
 
 export function useReports() {
   const { account, ready } = useSession()
   if (!watching) {
     watching = true
-    watch(account, (now, before) => {
-      if (now === undefined || now?.email === before?.email) return
-      reports.value = {}
-      loaded = now?.canReport ? load() : Promise.resolve()
-    })
+    // Detached, or the watcher stops with the first component that asked.
+    effectScope(true).run(() =>
+      watch(account, (now, before) => {
+        if (now === undefined || now?.email === before?.email) return
+        reports.value = {}
+        loaded = now?.canReport ? load() : Promise.resolve()
+      }),
+    )
   }
   loaded ??= ready().then(() => (account.value?.canReport ? load() : undefined))
 

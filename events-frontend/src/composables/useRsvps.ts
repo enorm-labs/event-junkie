@@ -1,4 +1,4 @@
-import { ref, watch } from 'vue'
+import { effectScope, ref, watch } from 'vue'
 import { fetchRsvps, prepareCsrf, type RsvpStatus, setRsvp, withdrawRsvp } from '@/api/account'
 import { useSession } from './useSession'
 
@@ -12,12 +12,16 @@ let loaded: Promise<void> | null = null
 let watching = false
 
 async function load(): Promise<void> {
+  const { account } = useSession()
+  const asked = account.value?.email
+  let found: typeof statuses.value = {}
   try {
-    statuses.value = await fetchRsvps()
+    found = await fetchRsvps()
   } catch {
     // The marks are a help on a public page; without them the page still works.
-    statuses.value = {}
   }
+  // Another account may have signed in while the answer was on its way.
+  if (account.value?.email === asked) statuses.value = found
 }
 
 export function useRsvps() {
@@ -25,11 +29,14 @@ export function useRsvps() {
   if (!watching) {
     watching = true
     // A sign-in or a sign-out on another page of this visit changes whose RSVPs these are.
-    watch(account, (now, before) => {
-      if (now === undefined || now?.email === before?.email) return
-      statuses.value = {}
-      loaded = now ? load() : Promise.resolve()
-    })
+    // Detached, or the watcher stops with the first component that asked.
+    effectScope(true).run(() =>
+      watch(account, (now, before) => {
+        if (now === undefined || now?.email === before?.email) return
+        statuses.value = {}
+        loaded = now ? load() : Promise.resolve()
+      }),
+    )
   }
   loaded ??= ready().then(() => (account.value ? load() : undefined))
 
