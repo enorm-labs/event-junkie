@@ -726,20 +726,15 @@ what every link to the project unfurls as on Slack, X or Discord.
 GitHub and written down nowhere drifts, and the previous description proves it — it predated the product, never said _Event Junkie_, described the project as
 _simple_ and as _checking_ events, and spent a third of its length on a parenthetical about future scope.
 
-| Field              | Value                                                                                                                                                                                                                                                                                                   |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Description**    | `Concerts, club nights, comedy, festivals and more in and around Berlin, in one feed. Collected from the venues' own websites, with a link back to each.`                                                                                                                                               |
-| **Homepage**       | `https://event-junkie.de` — **set ahead of the domain, deliberately (2026-08-23)**. It does not resolve yet and will not until go-live (§7), so the link fails in the meantime. Kept anyway: the repository page is not a launch surface, and setting it once is one fewer thing to remember on the day |
-| **Topics**         | `berlin` `events` `concerts` `nightlife` `kotlin` `spring-boot` `webflux` `vue` `typescript` `kubernetes` `web-scraping` `gitops` `helm` `flux`                                                                                                                                                         |
-| **Social preview** | ✅ **Uploaded 2026-08-23.** `docs/branding/social-preview.png` — 1280×640, the English tagline stamp on ink. Verified by the repo page serving it from `repository-images.githubusercontent.com`, which is the custom-upload host rather than GitHub's generated one                                    |
+| Field              | Value                                                                                                                                                                                                                                                                |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Description**    | `Concerts, club nights, comedy, festivals and more in and around Berlin, in one feed. Collected from the venues' own websites, with a link back to each.`                                                                                                            |
+| **Homepage**       | `https://event-junkie.de`                                                                                                                                                                                                                                            |
+| **Topics**         | `berlin` `events` `concerts` `nightlife` `techno` `event-discovery` `kotlin` `spring-boot` `webflux` `r2dbc` `postgresql` `vue` `typescript` `kubernetes` `helm` `gitops` `fluxcd` `opentofu` `web-scraping` `claude-code`                                           |
+| **Social preview** | ✅ **Uploaded 2026-08-23.** `docs/branding/social-preview.png` — 1280×640, the English tagline stamp on ink. Verified by the repo page serving it from `repository-images.githubusercontent.com`, which is the custom-upload host rather than GitHub's generated one |
 
-**Checked against the live repository on 2026-08-23**, which is the point of recording the values here rather than only in a settings page. Description and
-topics match this table exactly, and the social preview is up.
-
-**The homepage row used to say to leave it empty until the domain resolved, and that guidance is now withdrawn** rather than quietly ignored. It was written
-against a launch surface; the repository page is not one yet, and the cost of a link that fails for its handful of pre-launch visitors is smaller than the cost
-of forgetting to set it on the day. Recording the reversal matters more than which way it went — a row that contradicts what the settings page actually says is
-worse than either state, because the next reader cannot tell which one is stale.
+**Checked against the live repository on 2026-12-20.** Read the live values with
+`gh repo view enorm-labs/event-junkie --json description,homepageUrl,repositoryTopics`, and change this table with them.
 
 **The description is the one-liner from §1 plus where the data comes from**, and it lives in [DESCRIPTIONS.md](DESCRIPTIONS.md#github) with every other
 public text. GitHub shows the repository name beside it, so the description does not repeat the product name. The positioning line (_The event app Berlin
@@ -757,7 +752,6 @@ different things and both should find this; the stack half is also what makes th
 - [x] Self-hosted Geist via `@fontsource-variable/geist`, so it actually renders with no external request (§5.3).
 - [x] Decided the display/hero type face question: **stay all-Geist**, and make that true by pinning the mono to Geist Mono (§5.3, #377).
 - [x] Add an `apple-touch-icon` PNG (iOS home screen doesn't render SVG favicons).
-- [ ] Register `event-junkie.de` (tracked in the roadmap).
 
 ### Design refresh — applying the prototype look app-wide
 
