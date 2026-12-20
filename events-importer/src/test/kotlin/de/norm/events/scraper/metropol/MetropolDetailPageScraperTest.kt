@@ -16,6 +16,7 @@ import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldStartWith
 import org.jsoup.Jsoup
 import org.junit.jupiter.api.Test
+import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.LocalTime
 
@@ -118,6 +119,35 @@ class MetropolDetailPageScraperTest {
         scraper.scrape(Jsoup.parse(html, sourceUrl), sourceUrl)!!.promoters shouldBe listOf("Pyramid Party")
     }
 
+    // Event 16021: `Vorverkauf 18€` in the fact block.
+    @Test
+    fun `reads the presale price from the fact block, as #6983`() {
+        val event = scrape("abomination", "2027-01-29-abomination")
+        event.pricePresale shouldBe BigDecimal("18")
+        event.priceBoxOffice.shouldBeNull()
+        event.doorsTime shouldBe LocalTime.of(20, 0)
+        event.startTime shouldBe LocalTime.of(21, 0)
+    }
+
+    @Test
+    fun `reads no price from a page without the field, nor from its prose`() {
+        scrape("zebrahead", "2026-12-10-zebrahead").pricePresale.shouldBeNull()
+        page("X", "<p>Vorverkauf 18€, Abendkasse 25€</p>").pricePresale.shouldBeNull()
+    }
+
+    @Test
+    fun `reads a presale fact only when it names one amount`() {
+        fun presale(fact: String) = page("X", "<p>Text</p>", facts = "<div><dt>Vorverkauf</dt><dd>$fact</dd></div>").pricePresale
+
+        presale("18,50€") shouldBe BigDecimal("18.50")
+        presale("18 € zzgl. Gebühren") shouldBe BigDecimal("18")
+        presale("18-25€").shouldBeNull()
+        presale("18€ / 25€").shouldBeNull()
+        presale("ab 01.12.").shouldBeNull()
+        presale("ausverkauft").shouldBeNull()
+        presale("").shouldBeNull()
+    }
+
     @Test
     fun `leaves the image empty when the page shows the placeholder`() {
         scrape("adela", "2027-02-02-adela").imageUrl.shouldBeNull()
@@ -156,11 +186,12 @@ class MetropolDetailPageScraperTest {
         scrape("spite-emmure", "2027-02-05-spite-emmure").artists.shouldBeEmpty()
     }
 
-    /** An inline page with the given hero badge and description, as the theme renders it. */
+    /** An inline page with the given hero badge, fact block and description, as the theme renders it. */
     private fun page(
         title: String,
         text: String,
-        badge: String = ""
+        badge: String = "",
+        facts: String = ""
     ): ScrapedEvent {
         val sourceUrl = "https://metropol-berlin.de/event/2026-12-27-x/"
         val html =
@@ -169,6 +200,7 @@ class MetropolDetailPageScraperTest {
             <h1 class="ehero__title">$title</h1>
             <div class="ehero__when"><dl class="ehero__times"><div><dt>Beginn</dt><dd>0:00</dd></div></dl>$badge</div>
             </div></header>
+            <section class="einfo"><dl class="einfo__grid">$facts</dl></section>
             <section class="ebody"><div class="prose ebody__text">$text</div></section>
             <section class="sec sec--more"><li class="ev"><span class="ev__badge">Verlegt</span></li></section></main>
             """.trimIndent()
@@ -223,6 +255,7 @@ class MetropolDetailPageScraperTest {
     }
 
     private companion object {
-        val FIXTURES = listOf("adela", "berlin-bowie-fest", "kolja-goldstein", "kovacs", "nackt-schlager-ball", "spite-emmure", "zebrahead", "zsongo")
+        val FIXTURES =
+            listOf("abomination", "adela", "berlin-bowie-fest", "kolja-goldstein", "kovacs", "nackt-schlager-ball", "spite-emmure", "zebrahead", "zsongo")
     }
 }

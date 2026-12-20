@@ -13,12 +13,14 @@ import de.norm.events.scraper.attrAt
 import de.norm.events.scraper.cleanEventTitle
 import de.norm.events.scraper.descriptionText
 import de.norm.events.scraper.extractEventSlug
+import de.norm.events.scraper.germanDecimals
 import de.norm.events.scraper.hrefAt
 import de.norm.events.scraper.inferConcertVenueType
 import de.norm.events.scraper.isNonArtistName
 import de.norm.events.scraper.mapEventType
 import de.norm.events.scraper.parseEventStatus
 import de.norm.events.scraper.parseIsoDate
+import de.norm.events.scraper.parsePriceValue
 import de.norm.events.scraper.promoterFromCredit
 import de.norm.events.scraper.splitDjList
 import de.norm.events.scraper.splitPromoterCredit
@@ -26,6 +28,7 @@ import de.norm.events.scraper.stripRelocationPrefix
 import de.norm.events.scraper.textAt
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.jsoup.nodes.Document
+import java.math.BigDecimal
 
 /**
  * Pure HTML parser for Metropol Berlin event detail pages (`/event/<iso-date-slug>/`).
@@ -35,7 +38,8 @@ import org.jsoup.nodes.Document
  * `time.ehero__date[datetime]`, a `dl.ehero__times` of `Einlass` / `Beginn` pairs, an optional
  * `.ev__badge` (`Verlegt`, `Verschoben`) and a `.ehero__media img` poster. Below it, an optional
  * `.notice` that explains the badge, an `.einfo__actions a.btn` ticket link and the `.ebody__text`
- * description. The page's `Demnächst` list repeats overview rows, so every selector is scoped.
+ * description. A night with a fixed price adds a `dl.einfo__grid` with `Vorverkauf` / `18€`; a price in
+ * the description stays prose. The page's `Demnächst` list repeats overview rows, so every selector is scoped.
  *
  * The description keeps its bold and italic (#5983): the venue sets album titles and quotes in italic, and act
  * names in bold. The type and DJ rules read the plain copy, [stripMarkupOrNull] of it, so no marker reaches a name.
@@ -72,7 +76,7 @@ class MetropolDetailPageScraper {
             return null
         }
         val slug = extractEventSlug(sourceUrl, "/event/")
-        val times = parseTimes(document)
+        val times = parseFacts(document, "dl.ehero__times")
         val description = document.selectFirst(".ebody__text")?.descriptionText(keepMarkup = true)
         val plainDescription = stripMarkupOrNull(description)
         val title = cleanEventTitle(stripRelocationPrefix(rawTitle)).text
@@ -93,6 +97,7 @@ class MetropolDetailPageScraper {
             sourceUrl = sourceUrl,
             sourceId = "${EventSource.METROPOL.sourceIdPrefix}$slug",
             ticketUrl = document.hrefAt(".einfo__actions a.btn"),
+            pricePresale = parseMetropolPrice(parseFacts(document, "dl.einfo__grid")[PRESALE_LABEL], sourceUrl),
             soldOut = cleanEventTitle(rawTitle).soldOut,
             status = parseEventStatus("${document.textAt(".ehero .ev__badge").orEmpty()} $rawTitle"),
             statusNote = document.textAt(".notice p") ?: rawTitle,
@@ -101,11 +106,25 @@ class MetropolDetailPageScraper {
         )
     }
 
-    /** The `dl.ehero__times` pairs, keyed by the lower-cased `dt` label: `einlass` → `17:00`. */
-    private fun parseTimes(document: Document): Map<String, String> =
-        document.select("dl.ehero__times dt").associate { dt ->
+    /** The pairs of the [list], keyed by the lower-cased `dt` label: `einlass` → `17:00`. */
+    private fun parseFacts(
+        document: Document,
+        list: String
+    ): Map<String, String> =
+        document.select("$list dt").associate { dt ->
             dt.text().trim().lowercase() to dt.nextElementSibling()?.text().orEmpty()
         }
+
+    /** The price of a [fact] with one figure, `18€`. In `18-25€` only the `25` carries a sign, so a fact with more figures is refused. */
+    private fun parseMetropolPrice(
+        fact: String?,
+        sourceUrl: String
+    ): BigDecimal? {
+        if (fact.isNullOrBlank()) return null
+        val price = parsePriceValue(fact).takeIf { germanDecimals(fact).size == 1 }
+        if (price == null) logger.warn { "Metropol price '$fact' is not a single amount, skipping it: $sourceUrl" }
+        return price
+    }
 }
 
 /**
@@ -182,3 +201,6 @@ private val HOUSE_CREDIT = Regex("""metropol(?:\s+berlin)?""", RegexOption.IGNOR
 /** The `dt` labels of `dl.ehero__times`. */
 private const val DOORS_LABEL = "einlass"
 private const val START_LABEL = "beginn"
+
+/** The `dt` label of `dl.einfo__grid`. */
+private const val PRESALE_LABEL = "vorverkauf"
