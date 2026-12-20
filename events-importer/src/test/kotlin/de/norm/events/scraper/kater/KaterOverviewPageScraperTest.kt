@@ -333,6 +333,50 @@ class KaterOverviewPageScraperTest {
         artists.map { it.role }.distinct() shouldContainExactly listOf(if ("[LIVE]" in line) ArtistRole.LIVE else ArtistRole.DJ)
     }
 
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        value = [
+            "1952 | Melbo & Falke",
+            "2009 | Crille & Tamalt",
+            "2014 | Shuray & Walle"
+        ]
+    )
+    fun `bills a duo that performs under its joint name as one act`(
+        postId: String,
+        duo: String
+    ) {
+        val december = KaterOverviewPageScraper(Clock.fixed(Instant.parse("2026-12-17T10:00:00Z"), ZoneId.of("Europe/Berlin")))
+        val night =
+            december
+                .scrape(fixtureDocument("kater/kater-overview-cinema.html", baseUrl), baseUrl)
+                .first { it.sourceId == "kater:$postId" }
+
+        val names = night.artists.map { it.name }
+        names.filter { it == duo } shouldHaveSize 1
+        names.filter { it in duo.split(" & ") }.shouldBeEmpty()
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        value = [
+            "Adri Tüde & The Bille | Adri Tüde & The Bille",
+            "Frieder b2b SD | Frieder;SD",
+            "Shuray & Walle b2b Naomi | Shuray & Walle;Naomi",
+            // A pair no source confirms as a duo is two DJs.
+            "MIMIZAN & Gina Sabatini | MIMIZAN;Gina Sabatini"
+        ]
+    )
+    fun `splits a slot at a b2b and between two separate DJs`(
+        line: String,
+        expected: String
+    ) {
+        val artists = scraper.scrape(floorNight(line), baseUrl).single().artists
+
+        artists.map { it.name } shouldContainExactly expected.split(';')
+    }
+
     // Event 12687 billed the artist `… with special guest Heimlich Knüller` (#5992); the homepage on 2026-12-05.
     @ParameterizedTest
     @CsvSource(
