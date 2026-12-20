@@ -63,7 +63,9 @@ holds:
 scripts/o2-query.sh <env> renderers --hours 24 | jq -c '.agents[:8][]'
 ```
 
-A row with a high `share`, `subtracted: false` and more than about 100 `detail_pages` is a crawler that runs the SPA and is counted as sessions. Propose
+A row with a high `share`, `subtracted: false` and more than about 100 `detail_pages` may be a crawler that runs the SPA and is counted as sessions.
+`share` can also be high because another crawler read the same slug within 60 seconds. So first count the `browser` calls to `/api/meta` in the seconds after
+the agent's page loads, and compare that count with the number that chance gives. If the two are close, propose nothing. Otherwise propose
 it for `RENDERERS` with its `delay` as the window, written `Name:low:high`. Check the result: rerun Step 1 with the entry added locally. `night_sessions`
 must fall, and daytime sessions must stay above `page_loads`' level on a normal day. Do not commit or open a PR unless the operator asks.
 

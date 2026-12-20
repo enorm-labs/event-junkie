@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
 #
-# o2-query-test.sh — assert how `o2-query.sh traffic` fetches its rows in chunks, against a fabricated
-# cluster and OpenObserve.
+# o2-query-test.sh — assert how `o2-query.sh traffic` fetches its rows in chunks, and how `renderers` names
+# each agent, against a fabricated cluster and OpenObserve.
 #
 # The fake `curl` answers each search from the window in its request and writes the window to a log.
 # The aggregate searches get one busy hour per 48 hours. Each row search gets, for the first hour of
 # its window, one Googlebot page load and two `/api/meta` calls, one of them inside Googlebot's seconds.
 # So each chunk that reaches the join adds one session. FAKE_FAIL="<search> <n> <curl|refuse>" fails
-# the n-th request of a row search. The fake `kubectl` gives the credential.
+# the n-th request of a row search. The page search of `renderers` gets one detail page per line of
+# $FAKE/agents. The fake `kubectl` gives the credential.
 #
 # Usage: scripts/o2-query-test.sh — reaches no network, writes only under a temp dir it removes.
 
@@ -42,6 +43,7 @@ case "$sql" in
     "SELECT clientkind"*) kind=probe ;;
     *"GROUP BY h"*"'frontend'"* | *"'frontend'"*"GROUP BY h"*) kind=frontend ;;
     *"GROUP BY h"*) kind=bff ;;
+    "SELECT _timestamp, body"*"(events|venues|artists|promoters)"*) kind=pages ;;
     "SELECT _timestamp, body"*) kind=renders ;;
     "SELECT _timestamp FROM"*) kind=meta ;;
     *) kind=other ;;
@@ -56,6 +58,10 @@ if [ "$kind" = "$fail_kind" ] && [ "$(grep -c "^$kind " "$FAKE/curl.log")" = "$f
         exit 18
     fi
     echo '{"message":"too many rows"}'
+    exit 0
+fi
+if [ "$kind" = pages ]; then
+    jq -nR --argjson s "$s" '{hits: [inputs | {_timestamp: ($s * 1000000), body: "[t] \"GET /de/events/a HTTP/1.1\" 200 1 \"-\" \"\(.)\""}]}' "$FAKE/agents"
     exit 0
 fi
 jq -n --arg kind "$kind" --argjson s "$s" --argjson e "$e" '
@@ -133,6 +139,21 @@ FAKE_FAIL="meta 1 refuse" run "refused" 1 production traffic --hours 72
 [ -z "$OUT" ] || fail "refused: printed an answer: $OUT"
 expect_err "refused" "the chunk from $(iso "$(window meta 1 start)") to $(iso "$(window meta 1 end)") failed: OpenObserve refused the query: too many rows"
 [ "$(requests meta)" = 1 ] || fail "refused: went on to the next chunk"
+
+# 5. `renderers` names Meta's indexer by its own name, not by the URL in its agent. The other names stay.
+CLOAKED='Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36'
+cat >"$FAKE/agents" <<EOF
+$CLOAKED (compatible; meta-webindexer/1.1 (+https://developers.facebook.com/docs/sharing/webmasters/crawler))
+Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; ExaSearchBot/1.0; +https://example.de/bot)
+Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)
+facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)
+$CLOAKED
+EOF
+run "agent names" 0 production renderers --hours 24
+want="$(jq -cn --arg cloaked "$CLOAKED" '["meta-webindexer", "ExaSearchBot", "Googlebot", "facebookexternalhit", $cloaked] | sort')"
+[ "$(jq -c '[.agents[].agent] | sort' <<<"$OUT")" = "$want" ] || fail "agent names: expected $want: $OUT"
+[ "$(jq -c '[.agents[] | select(.subtracted | not) | .agent] | sort' <<<"$OUT")" = '["facebookexternalhit","meta-webindexer"]' ] ||
+    fail "agent names: the wrong agents are subtracted: $OUT"
 
 if [ "$FAILURES" -gt 0 ]; then
     echo "o2-query-test: $FAILURES failure(s)" >&2
