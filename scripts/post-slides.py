@@ -11,8 +11,9 @@ file: swap an event by its slug, shorten a title, change the headline or the cap
 
 `build` reads every event again from the public site and stops when one is cancelled, sold out, untimed, gone or on a
 day outside the post, so run it again right before the upload. Texts can hold {total} (events in those days, rounded
-down to tens), {picks} (events on the slides), {list} (one line per event) and {venues} (the Instagram accounts of the
-venues, from their pages on the site).
+down to tens), {picks} (events on the slides), {list} (one line per event), {venues} (the Instagram accounts of the
+venues, from their pages on the site) and {artists} (the accounts of the acts: up to three per concert or comedy night,
+the first-billed act of anything else).
 
 An event needs only its "slug". "title" replaces the event's own, "note" the genres, "line" adds a sentence under the
 title, and "time" and "price" replace what the event says: `build` does not check those two. "look" is ink, paper or uv.
@@ -58,7 +59,9 @@ LOOKS = {
     "paper": "--bg:#fff;--fg:#0b0b0c;--dim:#55555c;--hit:#7a2be0;--line:#0b0b0c30",
     "uv": "--bg:#7a2be0;--fg:#fff;--dim:#fff;--hit:#fff;--line:#ffffff55",
 }
-CLOSING = "Times and prices can change, so check with the venue.\n\n{venues}"
+CLOSING = "Times and prices can change, so check with the venue.\n\n{venues}\n{artists}"
+# A concert or a comedy night bills few acts. A party can bill a dozen DJs, so it mentions only the first.
+ACTS_MENTIONED = {"CONCERT": 3, "COMEDY": 3}
 DRAFTS = {
     "week": {
         "look": "ink",
@@ -227,6 +230,29 @@ def venue_handles(post, found, read):
     return list(dict.fromkeys(h for h in known.values() if h)), [venues[s] for s, h in known.items() if not h]
 
 
+def artist_handles(post, found, read_event, read_artist):
+    """The accounts of the acts on the slides, each once, as (handle, act) pairs. ACTS_MENTIONED says how many
+    acts of an event count, in billing order. An act without an account takes no other act's place. The line-up
+    carries no Instagram link, so each act's own page is read."""
+    pairs = {}
+    for entry in entries(post):
+        event = found[entry["slug"]]
+        lineup = sorted(read_event(entry["slug"]).get("lineup") or [], key=lambda x: x.get("billingOrder") or 0)
+        for act in lineup[: ACTS_MENTIONED.get(event.get("eventType"), 1)]:
+            artist = read_artist(act["artist"]["slug"])
+            if name := handle(artist.get("instagramUrl")):
+                pairs.setdefault(name, artist.get("name") or name)
+    return list(pairs.items())
+
+
+def read_artist(slug):
+    return picks.http_request(f"{picks.SITE}/api/artists/{slug}", headers={"User-Agent": picks.USER_AGENT})
+
+
+def read_event(slug):
+    return picks.http_request(f"{picks.SITE}/api/events/{slug}", headers={"User-Agent": picks.USER_AGENT})
+
+
 def read_venue(slug):
     return picks.http_request(f"{picks.SITE}/api/venues/{slug}", headers={"User-Agent": picks.USER_AGENT})
 
@@ -235,8 +261,8 @@ def mentions(caption):
     return len(re.findall(r"(?<!\w)@\w", caption))
 
 
-def filler(post, found, total, handles=()):
-    """Replaces {total}, {picks}, {list} and {venues} in a text. Any other brace stays as written."""
+def filler(post, found, total, handles=(), acts=()):
+    """Replaces {total}, {picks}, {list}, {venues} and {artists} in a text. Any other brace stays as written."""
     listed = []
     for entry in entries(post):
         event = found[entry["slug"]]
@@ -245,7 +271,9 @@ def filler(post, found, total, handles=()):
     rounded = max(total - 1, 0) // 10 * 10
     values = {"{total}": str(rounded), "{picks}": str(len(listed)), "{list}": "\n".join(listed)}
     values["{venues}"] = "Venues: " + " ".join(f"@{h}" for h in handles) if handles else ""
-    return lambda text: re.sub(r"\{(total|picks|list|venues)\}", lambda m: values[m.group(0)], text)
+    shown = [h for h in acts if h not in handles]
+    values["{artists}"] = "Artists: " + " ".join(f"@{h}" for h in shown) if shown else ""
+    return lambda text: re.sub(r"\{(total|picks|list|venues|artists)\}", lambda m: values[m.group(0)], text)
 
 
 def slides(post, found, fill, labels):
@@ -398,8 +426,14 @@ def run_build(args):
             handles, without = venue_handles(post, found, read_venue)
         except (urllib.error.URLError, OSError) as error:
             raise SystemExit(f"cannot read a venue on {picks.SITE}: {error}") from error
+    acts = []
+    if "{artists}" in post["caption"]:
+        try:
+            acts = artist_handles(post, found, read_event, read_artist)
+        except (urllib.error.URLError, OSError) as error:
+            raise SystemExit(f"cannot read an event on {picks.SITE}: {error}") from error
     total = sum(e.get("status") == "SCHEDULED" and not e.get("soldOut") for e in listed)
-    fill = filler(post, found, total, handles)
+    fill = filler(post, found, total, handles, [h for h, _ in acts])
     # A post whose venues have no account leaves no gap where their line was.
     caption = re.sub(r"\n{3,}", "\n\n", fill(post["caption"])).strip() + "\n"
     if mentions(caption) > MAX_MENTIONS:
@@ -417,6 +451,8 @@ def run_build(args):
             print(f"Check the time, the venue states none: {entry['slug']}")
     if without:
         print(f"Not mentioned, no Instagram account on the site: {', '.join(without)}")
+    for name, act in acts:
+        print(f"Mentioned as an act, check it is theirs: @{name} for {act}")
     print(f"{len(post['slides']) + 2} slides and caption.txt in {folder}")
     if problems:
         print("Does not fit:\n  " + "\n  ".join(problems), file=sys.stderr)
