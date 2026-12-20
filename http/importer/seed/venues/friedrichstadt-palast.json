@@ -14,7 +14,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Das Revuetheater an der Friedrichstraße, 1984 als letzter großer Prachtbau der DDR eröffnet, zeigt seine eigene Grand Show und holt Konzerte und Gastspiele ins Haus.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["theatre"]
+        "venueTypes": ["theatre"],
+        "capacity": 1899
     },
     "sources": [
         {

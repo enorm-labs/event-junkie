@@ -13,7 +13,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Theater in Steglitz seit 1921, in dem Becketts „Warten auf Godot“ seine deutschsprachige Erstaufführung erlebte, seit 2008 von Dieter Hallervorden ohne festes Ensemble geführt: Komödien, Lesungen, Konzerte und Kabarett.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["theatre"]
+        "venueTypes": ["theatre"],
+        "capacity": 473
     },
     "sources": [
         {

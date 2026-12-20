@@ -13,6 +13,7 @@
         "descriptionAlt": "Ein Verein mit Ehrenamtlichen betreibt den Club seit 2000 im Hinterhof der denkmalgeschützten Kulturfabrik Moabit von 1911: Konzerte junger Berliner Bands, dazu monatlich die Wave- und Gothic-Party Factory.",
         "descriptionAltLanguage": "de",
         "venueTypes": ["club", "live-venue"],
+        "capacity": 100,
         "reviewedAt": "2026-10-06T20:48:21Z"
     },
     "sources": [

@@ -13,6 +13,7 @@
         "descriptionAlt": "Ein freies Theater im Bauch der Sturmvogel, eines 1924 gebauten Schleppkahns an der Schiffbauergasse, mit Bühne und Schiffskneipe unter Deck. Es zeigt eigene Produktionen und Gastspiele: Theater, Chansonabende, Lesungen mit Musik und zeitgenössischen Zirkus.",
         "descriptionAltLanguage": "de",
         "venueTypes": ["theatre"],
+        "capacity": 160,
         "reviewedAt": "2026-12-16T22:00:00Z"
     },
     "sources": [

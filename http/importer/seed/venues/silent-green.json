@@ -13,7 +13,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Ein Kulturquartier in einem Krematorium von 1912 in Wedding, mit experimentellen Konzerten, Ausstellungen, Film und Talks in Kuppelhalle, Betonhalle und Ateliers.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["cultural-centre"]
+        "venueTypes": ["cultural-centre"],
+        "capacity": 999
     },
     "sources": [
         {

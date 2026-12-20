@@ -13,7 +13,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Ein Partyclub abseits des Ku'damms, seit 2007 an jedem Abend geöffnet, mit einem DJ-Programm aus Disco, House und Hip-Hop.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["club"]
+        "venueTypes": ["club"],
+        "capacity": 400
     },
     "sources": [
         {

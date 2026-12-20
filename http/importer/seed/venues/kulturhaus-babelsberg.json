@@ -13,6 +13,7 @@
         "descriptionAlt": "Das ehemalige Rathaus von Nowawes, ein Backsteinbau im Stil der märkischen Backsteingotik von Julius Otto Kerwien aus dem Jahr 1899, heute ein Kultur- und Nachbarschaftshaus der AWO in Potsdam. In seinen kleinen Räumen gibt es eine monatliche Jazzreihe mit Jamsession, einen Lesesalon, Improtheater, Puppentheater für Kinder und Ausstellungen.",
         "descriptionAltLanguage": "de",
         "venueTypes": ["cultural-centre"],
+        "capacity": 70,
         "reviewedAt": "2026-12-16T22:00:00Z"
     },
     "sources": [

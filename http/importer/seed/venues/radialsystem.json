@@ -13,7 +13,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Ein Haus für die Künste in einem Abwasserpumpwerk von 1881 an der Spree, mit zeitgenössischem Tanz, Musiktheater und Konzerten neuer Musik in Halle, Saal und Studios.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["cultural-centre", "theatre"]
+        "venueTypes": ["cultural-centre", "theatre"],
+        "capacity": 650
     },
     "sources": [
         {

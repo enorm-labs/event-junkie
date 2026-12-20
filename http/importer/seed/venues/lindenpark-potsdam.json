@@ -13,6 +13,7 @@
         "descriptionAlt": "Ein Haus in Babelsberg von 1896, einst Ausflugslokal, Filmstudio und Premierenkino der UFA und in den 1980ern eine Heimat der Punkszene der DDR. Sein Saal fasst bis zu 800 Gäste für Konzerte, Partys, Comedy und Kindershows.",
         "descriptionAltLanguage": "de",
         "venueTypes": ["cultural-centre", "live-venue"],
+        "capacity": 800,
         "reviewedAt": "2026-12-13T16:00:00Z"
     },
     "sources": [

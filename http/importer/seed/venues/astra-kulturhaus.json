@@ -13,7 +13,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Einer der größeren Konzertorte Berlins, in einer umgebauten Halle auf dem RAW-Gelände in Friedrichshain. Hier spielen Rock-, Pop-, Indie- und Elektronik-Acts auf Tour, dazu kommen Clubnächte.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["live-venue"]
+        "venueTypes": ["live-venue"],
+        "capacity": 2000
     },
     "sources": [
         {

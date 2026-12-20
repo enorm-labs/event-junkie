@@ -12,7 +12,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Das Opernhaus an der Bismarckstraße, dessen Sparte Unlimited experimentelle Musik, Gastsängerinnen und Jazz in die Tischlerei an der Rückseite des Hauses in der Richard-Wagner-Straße bringt und Foyer und Bühne in den Late Nights zur Tanzfläche macht.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["theatre"]
+        "venueTypes": ["theatre"],
+        "capacity": 1859
     },
     "sources": [
         {

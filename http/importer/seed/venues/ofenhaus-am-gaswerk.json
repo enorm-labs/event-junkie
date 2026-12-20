@@ -13,6 +13,7 @@
         "descriptionAlt": "Ein denkmalgeschütztes Gebäude des einstigen Gaswerks in Bernau, heute ein Veranstaltungssaal für bis zu 400 Gäste. Neben privaten Feiern gibt es einige öffentliche Konzerte im Jahr, gebucht über die Agentur BigFeeling.",
         "descriptionAltLanguage": "de",
         "venueTypes": ["live-venue"],
+        "capacity": 200,
         "reviewedAt": "2026-12-13T20:00:00Z"
     },
     "sources": [

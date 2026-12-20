@@ -13,6 +13,7 @@
         "descriptionAlt": "Werders Kino von 1940, das seinen alten Charme bewahrt und einen Teil des Saals an Tischen bestuhlt, mit einer neuen Bühne. Neben Filmen gibt es Konzerte vom Blues bis zu Singer-Songwritern, Kabarett, den Werder Poetry Slam, Lesungen und Reisevorträge.",
         "descriptionAltLanguage": "de",
         "venueTypes": ["cinema", "live-venue"],
+        "capacity": 222,
         "reviewedAt": "2026-12-18T22:00:00Z"
     },
     "sources": [

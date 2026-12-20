@@ -13,7 +13,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Ein früheres Kino der 1950er, heute Konzertort im Kreuzberger Wrangelkiez, mit Indie-, Rock- und Elektronik-Acts auf Tour sowie Clubnächten.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["live-venue", "club"]
+        "venueTypes": ["live-venue", "club"],
+        "capacity": 600
     },
     "sources": [
         {

@@ -14,6 +14,7 @@
         "descriptionAlt": "Eine Livemusikbar mit Café in Neukölln, die Kaffee, Bier und Spirituosen aus Berliner Herstellung ausschenkt und fast jeden Abend Konzerte bietet, mittwochs mit offener Bühne.",
         "descriptionAltLanguage": "de",
         "venueTypes": ["bar", "live-venue"],
+        "capacity": 250,
         "programmeUrl": "https://www.prachtwerkberlin.com/live-music-events",
         "reviewedAt": "2026-10-07T12:38:29Z"
     },

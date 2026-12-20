@@ -15,6 +15,7 @@
         "descriptionAlt": "Das politische Kabarett Potsdams, benannt nach dem Obelisken vor den Toren von Sanssouci, wo es 1978 begann, und seit 1997 in einem barocken Haus in der Charlottenstraße: mit eigenem Ensemble, Gastkabarett und einem monatlichen Comedy-Abend.",
         "descriptionAltLanguage": "de",
         "venueTypes": ["theatre"],
+        "capacity": 192,
         "reviewedAt": "2026-12-13T21:30:00Z"
     },
     "sources": [

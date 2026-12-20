@@ -13,7 +13,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Das größte Ensemble-Kabarett Deutschlands, seit über sieben Jahrzehnten mit politischer Satire und Live-Musik im Vorderhaus des Admiralspalasts am Bahnhof Friedrichstraße.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["theatre"]
+        "venueTypes": ["theatre"],
+        "capacity": 400
     },
     "sources": [
         {

@@ -13,7 +13,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Ein Club, Café und eine Galerie in einem Hinterhof in Wedding, mit Clubnächten, Livemusik, Märkten und Ausstellungen.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["club", "bar", "gallery"]
+        "venueTypes": ["club", "bar", "gallery"],
+        "capacity": 300
     },
     "sources": [
         {

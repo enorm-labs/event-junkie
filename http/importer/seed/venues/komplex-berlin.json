@@ -13,6 +13,7 @@
         "descriptionAlt": "In einer früheren Werkstatt der Deutschen Bahn im Friedrichshainer Rudolfkiez liegt dieser Veranstaltungsort mit hohen Hallen und Biergarten, genutzt für elektronische Partys, Food-Festivals und saisonale Märkte.",
         "descriptionAltLanguage": "de",
         "venueTypes": ["club", "open-air"],
+        "capacity": 750,
         "programmeUrl": "https://ra.co/clubs/189040",
         "reviewedAt": "2026-10-07T09:58:32Z"
     },

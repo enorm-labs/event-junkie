@@ -13,7 +13,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Cocktailbar in einer früheren Bäckerei an der Bergstraße in Mitte, seit 1993 geöffnet und von einem Kulturverein betrieben, mit Stand-up-Comedy in mehreren Sprachen, Lesebühnen, einem Poetry Slam und einem eigenen kleinen Kino.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["bar", "cinema"]
+        "venueTypes": ["bar", "cinema"],
+        "capacity": 55
     },
     "sources": [
         {
