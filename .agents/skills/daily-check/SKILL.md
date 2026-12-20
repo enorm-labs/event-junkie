@@ -278,7 +278,7 @@ python3 scripts/enrichment-coverage.py
 python3 scripts/post-slides.py due
 ```
 
-A post that is due is ACT: "run [`/instagram-post`](../instagram-post/SKILL.md)", with the line. Do not draft, build or mark one here, also not in auto
+The last line names the next big date. When it asks for the next year's dates, that is ACT too. A post that is due is ACT: "run [`/instagram-post`](../instagram-post/SKILL.md)", with the line. Do not draft, build, publish or mark one here, also not in auto
 mode: the operator chooses the events. Run it from the main checkout, because the post files are in its `temp/instagram/`.
 
 ## Step 6 — The bot pull requests

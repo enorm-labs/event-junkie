@@ -16,14 +16,15 @@ down to tens), {picks} (events on the slides) and {list} (one line per event).
 An event needs only its "slug". "title" replaces the event's own, "note" the genres, "line" adds a sentence under the
 title, and "time" and "price" replace what the event says: `build` does not check those two. "look" is ink, paper or uv.
 
-`due` follows the weekly rhythm: Monday `week`, Wednesday `gems`, Thursday `weekend`. A post for a big date has a
-"postOn" day in its file. It is due from that day until it is posted or its last day is over, and it takes the place of
-the weekly one.
+`due` follows the weekly rhythm: Monday `week`, Wednesday `gems`, Thursday `weekend`. What differs is in
+`docs/instagram/calendar.tsv`: a `post` row is a big date, due from its day until it is posted or over, in place of the
+weekly post. A `skip` row leaves out the weekly post of its day. The folder of a big date is `<from>-<name>`.
 
 `build` requires Node and the frontend's node_modules with Playwright's Chromium (`npx playwright install chromium`).
 """
 
 import argparse
+import csv
 import datetime
 import html
 import importlib.util
@@ -42,6 +43,7 @@ FONTS = FRONTEND / "node_modules/@fontsource-variable/geist/files"
 STAMP = ROOT / "docs/branding/lockup-club-stamp-tagline-en.svg"
 STYLES = ROOT / "scripts/post-slides.css"
 OUT = ROOT / "temp/instagram"
+CALENDAR = ROOT / "docs/instagram/calendar.tsv"
 PER_DAY = {"week": 1, "weekend": 5, "gems": 1}
 RHYTHM = {0: "week", 2: "gems", 3: "weekend"}
 LONG_TITLE = 32
@@ -297,26 +299,41 @@ def write_post(target, post):
     target.write_text(json.dumps(post, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
-def due(today, root):
+def read_calendar():
+    with CALENDAR.open(encoding="utf-8", newline="") as file:
+        return list(csv.DictReader(file, delimiter="\t"))
+
+
+def due(today, root, calendar):
     """What to do today for the posts under [root], one line per post. Empty on a day without one."""
+    day = today.isoformat()
     lines = []
-    for target in sorted(root.glob("*/post.json")):
-        _, post = read_post(target)
-        if post.get("postOn") and not post.get("posted") and post["postOn"] <= today.isoformat() <= post["to"]:
-            lines.append(next_step(target.parent))
+    for entry in calendar:
+        if entry["action"] == "post" and entry["due"] <= day <= entry["to"]:
+            lines += next_step(root / f"{entry['from']}-{entry['name']}", entry["name"])
     kind = RHYTHM.get(today.weekday())
-    if lines or not kind:
+    skipped = any(e["action"] == "skip" and e["due"] == day and e["name"] == kind for e in calendar)
+    if lines or not kind or skipped:
         return lines
-    folder = root / f"{picks.window(kind, today)[0]}-{kind}"
+    return next_step(root / f"{picks.window(kind, today)[0]}-{kind}", kind)
+
+
+def next_step(folder, name):
+    """The line for one post, or none when it is posted."""
     if not (folder / "post.json").exists():
-        return [f"{kind}: no draft yet. Run /instagram-post {kind}"]
-    return [] if read_post(folder)[1].get("posted") else [next_step(folder)]
+        return [f"{name}: no draft yet. Run /instagram-post {name}"]
+    if read_post(folder)[1].get("posted"):
+        return []
+    state = "slides ready, to check and publish" if (folder / "slide-1.jpg").exists() else "drafted, no slides yet"
+    return [f"{folder.name}: {state}. Run /instagram-post {name}"]
 
 
-def next_step(folder):
-    if (folder / "slide-1.jpg").exists():
-        return f"{folder.name}: slides ready. Build it again, upload it, then mark it posted"
-    return f"{folder.name}: drafted, no slides yet. Build it"
+def coming_up(today, calendar):
+    """The next big date, so a calendar that ran out shows before a date is missed."""
+    later = sorted((e["due"], e["name"]) for e in calendar if e["action"] == "post" and e["due"] > today.isoformat())
+    if not later:
+        return f"No later big date in {CALENDAR.relative_to(ROOT)}: add the next year's"
+    return f"Next big date: {later[0][1]}, due {later[0][0]}"
 
 
 def berlin_today():
@@ -324,7 +341,9 @@ def berlin_today():
 
 
 def run_due(args):
-    print("\n".join(due(args.date or berlin_today(), OUT)) or "No Instagram post is due today")
+    today, calendar = args.date or berlin_today(), read_calendar()
+    print("\n".join(due(today, OUT, calendar)) or "No Instagram post is due today")
+    print(coming_up(today, calendar))
     return 0
 
 
