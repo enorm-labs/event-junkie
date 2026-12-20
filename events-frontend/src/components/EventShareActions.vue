@@ -78,7 +78,7 @@ function downloadIcs(): void {
 
 <template>
   <section class="space-y-2">
-    <div class="flex flex-wrap gap-3">
+    <div class="flex flex-wrap gap-2 sm:gap-3">
       <slot />
       <ShareMenu
         ref="shareMenu"

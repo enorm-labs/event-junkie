@@ -118,10 +118,21 @@ describe('the action row status line (#6875)', () => {
   })
 })
 
+/** The link whose text a screen reader reads: "Buy tickets" also shows a short label that is aria-hidden. */
 function hrefOf(view: VueWrapper, text: string): string | undefined {
   return view
     .findAll('a')
-    .find((link) => link.text() === text)
+    .find((link) => {
+      const read = [...link.element.childNodes].filter(
+        (node) => !(node instanceof Element && node.getAttribute('aria-hidden') === 'true'),
+      )
+      return (
+        read
+          .map((node) => node.textContent)
+          .join('')
+          .trim() === text
+      )
+    })
     ?.attributes('href')
 }
 
@@ -412,7 +423,8 @@ describe('EventDetailView', () => {
     })
 
     const html = view.html()
-    const order = ['img.example', 'A long night of records.', 'Mock Artist', 'Tickets']
+    // The facts' "Tickets" label; the header's phone label "Tickets" comes before it.
+    const order = ['img.example', 'A long night of records.', 'Mock Artist', 'uppercase">Tickets']
     const positions = order.map((text) => html.indexOf(text))
     expect(positions.every((at) => at >= 0)).toBe(true)
     expect(positions).toEqual([...positions].sort((a, b) => a - b))
