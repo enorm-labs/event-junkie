@@ -20,10 +20,14 @@ private val CLOSED_TO_PUBLIC =
     )
 
 /**
- * Whether a title is only a closure notice: `closed`, `WE ARE CLOSED`, `closed for Christmas`, `heute geschlossen`. Soulcat and The Door
- * post their closed days as calendar entries, and none is a night (#6253). A title that only contains the word is no notice: `Closed Captions`.
+ * Whether a title is only a closure notice: `closed`, `SORRY WE ARE CLOSED`, `closed for Christmas`, `heute geschlossen`.
+ * Soulcat, The Door and Minimal Bar post their closed days as calendar entries, and none is a night (#6253).
+ * A title that only contains the word is no notice: `Closed Captions`.
  */
 fun isClosureNotice(title: String?): Boolean = title != null && CLOSURE_NOTICE.matches(title.trim().trimEnd { it == '!' || it == '.' })
 
 private val CLOSURE_NOTICE =
-    Regex("""(?:we\s+are\s+|we['’]re\s+)?closed(?:\s+for\s+\p{L}+(?:\s+\p{L}+){0,3})?|(?:heute\s+)?geschlossen""", RegexOption.IGNORE_CASE)
+    Regex(
+        """(?:sorry,?\s+)?(?:(?:we\s+are\s+|we['’]re\s+)?closed(?:\s+for\s+\p{L}+(?:\s+\p{L}+){0,3})?|(?:heute\s+)?geschlossen)""",
+        RegexOption.IGNORE_CASE
+    )
