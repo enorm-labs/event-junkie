@@ -35,7 +35,7 @@ def event(slug, date="2026-12-25", **fields):
         "status": "SCHEDULED",
         "startTime": "22:00:00",
         "genreTags": ["House", "Techno", "Trance"],
-        "venue": {"name": "Club", "district": "kreuzberg"},
+        "venue": {"slug": "club", "name": "Club", "district": "kreuzberg"},
     }
     return base | fields
 
@@ -125,7 +125,13 @@ def main():
     weekend = m.draft("weekend", {fri: [event("a")], sat: []})
     week = m.draft("week", {fri: [event(f"e{i}") for i in range(4)], sat: [event("last", "2026-12-26")]})
 
+    def accounts(**links):
+        """The handles and the venues without one, for a post with one event at each venue."""
+        found = {v: event(v, venue={"slug": v, "name": v.title()}) for v in links}
+        return m.venue_handles(post(*({"slug": v} for v in links)), found, lambda v: {"instagramUrl": links[v]})
+
     said = reminders(m)
+    insta = "https://www.instagram.com/"
 
     checks = [
         ("Monday is for the week", "instagram-post week" in said["monday"][0]),
@@ -175,6 +181,20 @@ def main():
         ("more than 184 is 180", filled("{total}", 184) == "180"),
         ("more than 180 is 170", filled("{total}", 180) == "170"),
         ("the list names day, title and venue", filled("{list}", 0) == "Fri: Short, Club\nSat: B, Club"),
+        ("a link gives its account", m.handle(f"{insta}about.blank.berlin/?hl=de") == "about.blank.berlin"),
+        (
+            "a link to a post or another site gives none",
+            not any(map(m.handle, (f"{insta}p/abc/", f"{insta}p", "https://x.de/a", None))),
+        ),
+        ("two venues with one account are mentioned once", accounts(a=f"{insta}x/", b=f"{insta}x") == (["x"], [])),
+        ("a venue without an account is named", accounts(a=f"{insta}x/", b=None) == (["x"], ["B"])),
+        (
+            "the venue line mentions each account",
+            m.filler(post(), {}, 0, ["a.b", "c"])("{venues}") == "Venues: @a.b @c",
+        ),
+        ("no account leaves no line", filled("{venues}", 0) == ""),
+        ("every draft mentions the venues", all("\n\n{venues}\n\n" in d["caption"] for d in m.DRAFTS.values())),
+        ("an address is not a mention", m.mentions("@a.b, @c and d@example.de") == 2),
         ("an unknown brace stays", filled("{picks} {x}", 0) == "2 {x}"),
         ("the district names come from the frontend", m.districts().get("prenzlauer-berg") == "Prenzlauer Berg"),
     ]

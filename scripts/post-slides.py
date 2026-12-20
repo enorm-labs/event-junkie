@@ -11,7 +11,8 @@ file: swap an event by its slug, shorten a title, change the headline or the cap
 
 `build` reads every event again from the public site and stops when one is cancelled, sold out, untimed, gone or on a
 day outside the post, so run it again right before the upload. Texts can hold {total} (events in those days, rounded
-down to tens), {picks} (events on the slides) and {list} (one line per event).
+down to tens), {picks} (events on the slides), {list} (one line per event) and {venues} (the Instagram accounts of the
+venues, from their pages on the site).
 
 An event needs only its "slug". "title" replaces the event's own, "note" the genres, "line" adds a sentence under the
 title, and "time" and "price" replace what the event says: `build` does not check those two. "look" is ink, paper or uv.
@@ -51,12 +52,13 @@ PER_SLIDE = 4
 COVER_SIZES = {1: 400, 2: 400}
 MAX_SLIDES = 10
 MAX_CAPTION = 2200
+MAX_MENTIONS = 20
 LOOKS = {
     "ink": "--bg:#0b0b0c;--fg:#fff;--dim:#b9b9c0;--hit:#b388ff;--line:#ffffff30",
     "paper": "--bg:#fff;--fg:#0b0b0c;--dim:#55555c;--hit:#7a2be0;--line:#0b0b0c30",
     "uv": "--bg:#7a2be0;--fg:#fff;--dim:#fff;--hit:#fff;--line:#ffffff55",
 }
-CHECK = "Times and prices can change, so check with the venue."
+CLOSING = "Times and prices can change, so check with the venue.\n\n{venues}"
 DRAFTS = {
     "week": {
         "look": "ink",
@@ -64,7 +66,7 @@ DRAFTS = {
         "text": "One pick a day in Berlin.",
         "end": ("What\ndid we\nmiss?", "More than {total} events this week. Link in bio."),
         "caption": "This week in Berlin, one pick a day:\n\n{list}\n\nWhat did we miss?\n\n"
-        f"More than {{total}} events this week: link in bio.\n{CHECK}\n\n#berlin #berlinevents #berlinthisweek",
+        f"More than {{total}} events this week: link in bio.\n{CLOSING}\n\n#berlin #berlinevents #berlinthisweek",
     },
     "weekend": {
         "look": "ink",
@@ -72,7 +74,7 @@ DRAFTS = {
         "text": "{picks} picks for the weekend in Berlin.",
         "end": ("Where\nare you\ngoing?", "More than {total} events this weekend. Link in bio."),
         "caption": "{picks} picks for the weekend in Berlin.\n\nWhere are you going?\n\n"
-        f"More than {{total}} events this weekend: link in bio.\n{CHECK}\n\n#berlin #berlinweekend #berlinnightlife",
+        f"More than {{total}} events this weekend: link in bio.\n{CLOSING}\n\n#berlin #berlinweekend #berlinnightlife",
     },
     "gems": {
         "look": "paper",
@@ -81,7 +83,7 @@ DRAFTS = {
         "text": "{picks} nights this week that are easy to overlook.",
         "end": ("Your\nbest small\nvenue?", "The one that deserves more people."),
         "caption": "{picks} Berlin nights that are easy to overlook:\n\n{list}\n\n"
-        f"Which small venue deserves more people?\n\nMore like these: link in bio.\n{CHECK}\n\n"
+        f"Which small venue deserves more people?\n\nMore like these: link in bio.\n{CLOSING}\n\n"
         "#berlin #berlintips #berlinkultur #hiddenberlin",
     },
 }
@@ -212,8 +214,29 @@ def headline(part, kind, largest, corner, fill):
     )
 
 
-def filler(post, found, total):
-    """Replaces {total}, {picks} and {list} in a text. Any other brace stays as written."""
+def handle(url):
+    """The account an Instagram link names, or none for a link to a post or to anything else."""
+    match = re.fullmatch(r"https?://(?:www\.)?instagram\.com/([A-Za-z0-9._]{1,30})/?(?:[?#].*)?", url or "")
+    return match.group(1) if match and match.group(1) not in {"p", "reel", "explore", "stories"} else None
+
+
+def venue_handles(post, found, read):
+    """The accounts of the venues on the slides, each once, and the names of the venues without one."""
+    venues = {found[x["slug"]]["venue"]["slug"]: found[x["slug"]]["venue"]["name"] for x in entries(post)}
+    known = {slug: handle(read(slug).get("instagramUrl")) for slug in venues}
+    return list(dict.fromkeys(h for h in known.values() if h)), [venues[s] for s, h in known.items() if not h]
+
+
+def read_venue(slug):
+    return picks.http_request(f"{picks.SITE}/api/venues/{slug}", headers={"User-Agent": picks.USER_AGENT})
+
+
+def mentions(caption):
+    return len(re.findall(r"(?<!\w)@\w", caption))
+
+
+def filler(post, found, total, handles=()):
+    """Replaces {total}, {picks}, {list} and {venues} in a text. Any other brace stays as written."""
     listed = []
     for entry in entries(post):
         event = found[entry["slug"]]
@@ -221,7 +244,8 @@ def filler(post, found, total):
     # `more than` has to stay true when the count is a round number.
     rounded = max(total - 1, 0) // 10 * 10
     values = {"{total}": str(rounded), "{picks}": str(len(listed)), "{list}": "\n".join(listed)}
-    return lambda text: re.sub(r"\{(total|picks|list)\}", lambda m: values[m.group(0)], text)
+    values["{venues}"] = "Venues: " + " ".join(f"@{h}" for h in handles) if handles else ""
+    return lambda text: re.sub(r"\{(total|picks|list|venues)\}", lambda m: values[m.group(0)], text)
 
 
 def slides(post, found, fill, labels):
@@ -368,8 +392,18 @@ def run_build(args):
     if reasons := refusals(post, found):
         raise SystemExit("No slides written. Fix these in the post file:\n  " + "\n  ".join(reasons))
 
-    fill = filler(post, found, sum(e.get("status") == "SCHEDULED" and not e.get("soldOut") for e in listed))
-    caption = fill(post["caption"]).strip() + "\n"
+    handles, without = [], []
+    if "{venues}" in post["caption"]:
+        try:
+            handles, without = venue_handles(post, found, read_venue)
+        except (urllib.error.URLError, OSError) as error:
+            raise SystemExit(f"cannot read a venue on {picks.SITE}: {error}") from error
+    total = sum(e.get("status") == "SCHEDULED" and not e.get("soldOut") for e in listed)
+    fill = filler(post, found, total, handles)
+    # A post whose venues have no account leaves no gap where their line was.
+    caption = re.sub(r"\n{3,}", "\n\n", fill(post["caption"])).strip() + "\n"
+    if mentions(caption) > MAX_MENTIONS:
+        raise SystemExit(f"No slides written. {mentions(caption)} mentions, and Instagram takes {MAX_MENTIONS}")
     folder = source.resolve().parent
     # A shorter post leaves no slide of the longer one behind.
     for old in folder.glob("slide-*.jpg"):
@@ -381,6 +415,8 @@ def run_build(args):
     for entry in entries(post):
         if found[entry["slug"]].get("assumedStartTime"):
             print(f"Check the time, the venue states none: {entry['slug']}")
+    if without:
+        print(f"Not mentioned, no Instagram account on the site: {', '.join(without)}")
     print(f"{len(post['slides']) + 2} slides and caption.txt in {folder}")
     if problems:
         print("Does not fit:\n  " + "\n  ".join(problems), file=sys.stderr)
