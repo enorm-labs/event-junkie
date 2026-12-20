@@ -1,6 +1,6 @@
 <script lang="ts" setup>
-// Mono, uppercase "eyebrow" label for section headings — the editorial listings look from
-// the brand prototype (docs/BRANDING.md §5.6). Renders an <h2> by default; override `as`
+// Uppercase, letter-spaced "eyebrow" label for section headings, in Geist rather than the mono,
+// which read as a typewriter at heading size (docs/BRANDING.md §5.6). Renders an <h2> by default; override `as`
 // to keep the right heading level (or use a non-heading element) in a given context.
 withDefaults(defineProps<{ as?: string }>(), { as: 'h2' })
 </script>
@@ -8,7 +8,7 @@ withDefaults(defineProps<{ as?: string }>(), { as: 'h2' })
 <template>
   <component
     :is="as"
-    class="font-mono text-body font-medium tracking-eyebrow text-muted-foreground uppercase"
+    class="font-sans text-body font-bold tracking-widest text-muted-foreground uppercase"
   >
     <slot />
   </component>
