@@ -387,13 +387,19 @@ useStructuredData(() => (event.value ? eventPageJsonLd(event.value, locale.value
         -->
         <div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-start">
           <RsvpToggle v-if="event.slug" :slug="event.slug" />
-          <PostPickToggle v-if="event.slug" :slug="event.slug" />
-          <FeaturedPickToggle
+          <!-- The operator's two picks share a row on a phone too. Empty for everyone else, so no gap. -->
+          <div
             v-if="event.slug"
-            :slug="event.slug"
-            :featured="event.featured"
-            @update:featured="setFeatured"
-          />
+            class="flex flex-wrap items-start gap-3 empty:hidden"
+            data-testid="picks"
+          >
+            <PostPickToggle :slug="event.slug" />
+            <FeaturedPickToggle
+              :slug="event.slug"
+              :featured="event.featured"
+              @update:featured="setFeatured"
+            />
+          </div>
 
           <EventShareActions
             ref="shareActions"
