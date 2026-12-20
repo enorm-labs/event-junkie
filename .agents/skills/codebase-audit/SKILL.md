@@ -9,6 +9,7 @@ Perform a comprehensive, whole-repository review of the code **and the architect
 whole: structure, size, duplication, maintainability, adherence to the conventions in `AGENTS.md`, and opportunities to simplify. This is a **read-only
 investigation** — inspect, measure, and report; never mutate code or apply fixes unless the user explicitly asks in a separate step. Produce a prioritized,
 skimmable report where every claim is backed by a concrete file, count, or command output.
+IntelliJ's per-file inspections are not part of the audit: [`/ide-inspections`](../ide-inspections/SKILL.md) runs and applies them.
 
 ## Scope & intent
 
