@@ -133,6 +133,34 @@ class MinimalBarOverviewPageScraperTest {
         scrapePayload(payload).map { it.sourceId } shouldBe listOf("minimal_bar:2026-12-30")
     }
 
+    @Test
+    fun `scrape titles a night with no name yet after its acts`() {
+        titleOf("tba", "Danny Subsonic") shouldBe "Danny Subsonic"
+        titleOf("T.B.A.", "Oaky", "Andi De Luxe & Freunde") shouldBe "Oaky + Andi De Luxe"
+    }
+
+    @Test
+    fun `scrape keeps a title that only contains the placeholder`() {
+        titleOf("Manic.Monday w/ tba", "Danny Subsonic") shouldBe "Manic.Monday w/ tba"
+    }
+
+    @Test
+    fun `scrape keeps the placeholder title when the night bills no act`() {
+        titleOf("tba") shouldBe "tba"
+        titleOf("tba", "TBA") shouldBe "tba"
+    }
+
+    private fun titleOf(
+        title: String,
+        vararg acts: String
+    ): String {
+        val lineup = acts.joinToString(",") { """{"name":"$it","time":"21:00"}""" }
+        val night =
+            """{"slug":"2027-03-08","title":"$title","date":"2027-03-08T20:00:00.000Z","startTime":"21:00",""" +
+                """"category":"dj-set","lineup":[$lineup]}"""
+        return scrapePayload("""{"events":[$night]}""").single().title
+    }
+
     private fun scrapePayload(payload: String): List<ScrapedEvent> {
         val script = "self.__next_f.push([1,${JsonMapper.builder().build().writeValueAsString(payload)}])"
         return scraper.scrape(Jsoup.parse("<html><body><script>$script</script></body></html>", baseUrl), baseUrl)
