@@ -198,6 +198,21 @@ jobs:
           scripts/scan-coverage.sh baseline flux-clusters-resources "${RUNNER_TEMP}/flux-clusters.txt"
           scripts/scan-coverage.sh baseline flux-clusters-files "${RUNNER_TEMP}/flux-clusters.txt"
 
+      # The one step here that renders a third-party chart, and the only one a change to the collector can
+      # fail: the schema check above reads the HelmRelease, not what the chart makes of it (#7037). Inside
+      # this job because the job is required. Skipped elsewhere, so an outage of the chart repository
+      # blocks only a pull request that touches the collector.
+      - name: Render and validate the collector chart
+        if: github.event_name == 'pull_request'
+        run: |
+          set -euo pipefail
+          if git diff --quiet HEAD^1 HEAD -- \
+            deploy/clusters/base/collector.yaml scripts/collector-chart-diff.sh; then
+            echo "The collector did not change; nothing to render."
+            exit 0
+          fi
+          scripts/collector-chart-diff.sh
+
       - name: Install the helm-unittest plugin
         run: |
           set -euo pipefail

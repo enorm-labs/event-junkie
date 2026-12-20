@@ -409,7 +409,7 @@ That is why `.github/renovate.json5` exists, and why it enables the `flux` and `
 What still needs a person is the review, because a bump here changes what is running in the cluster. The pins in those files are the only record
 of the versions.
 
-**Render a collector bump with our values before you merge it.** Helm merges maps and replaces lists. A pipeline the chart adds to its values arrives in our
+**Read the rendered diff of a collector bump before you merge it.** Helm merges maps and replaces lists. A pipeline the chart adds to its values arrives in our
 collectors with no change in this repository. A change to a list that `collector.yaml` restates is lost without an error. Only a render shows either.
 
 ```sh
@@ -417,8 +417,10 @@ scripts/collector-chart-diff.sh          # on the Renovate branch: origin/main's
 ```
 
 It prints the rendered diff of the `o2c` and `o2c-agent` collectors. Then it runs `otelcol validate` on each new config, in the image the chart renders.
-A nonzero exit means a collector would refuse to start. Every pin is in `base/` or in both overlays, so that stops logs and metrics on both clusters at once.
-Renovate puts this step into the body of the observability pull request.
+A nonzero exit means that the chart does not render with our values, or that a collector would refuse to start. Every pin is in `base/` or in both overlays, so that stops logs and metrics on both clusters at once.
+
+`Lint & render` runs the script on each pull request that changes `collector.yaml` or the script, and a nonzero exit blocks the merge. The check does not
+judge the diff. Read it in the log of the step `Render and validate the collector chart`. Renovate's pull request says the same.
 
 A major OpenObserve release goes to staging first and holds a night there, with a copy of the data volume taken before each
 cluster moves. The application migrates its metadata sqlite forward on start, and a rollback across that is untested.

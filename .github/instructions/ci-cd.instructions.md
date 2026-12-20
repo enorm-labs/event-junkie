@@ -53,7 +53,8 @@ The versions are in `validate-workflows.yml`; `/verify` runs both. The rules tha
   Gradle graph to GitHub on `main` push, without the `detachedConfigurationN` copies Spring's dependency-management plugin makes (#6633).
 - `validate-chart.yml` — `helm lint --strict`, `helm template | flux schema validate` over every values file and cluster, `helm unittest`,
   `scripts/cluster-assertions.sh`, `scripts/uid-consistency.sh`. `HELM_VERSION` tracks the SDK helm-controller embeds (Helm 4 since v1.6.x) — a constraint,
-  not a lag; it was held at 3.x on a lapsed premise until #1006, and Helm 3's `--strict` misses what 4's rejects. Reaches no cluster.
+  not a lag; it was held at 3.x on a lapsed premise until #1006, and Helm 3's `--strict` misses what 4's rejects. Reaches no cluster. On a PR that
+  changes `collector.yaml` it also runs `scripts/collector-chart-diff.sh` (#7037), which needs the chart repository and ghcr.io.
 - `validate-infra.yml` — `tofu fmt -check`, `init -backend=false` + `validate` per stack in a matrix, ShellCheck on cloud-init, `check_user_data.py`. **Never
   `plan`** — nothing outside the cluster holds a credential (PLATFORM_SETUP.md §4), so no drift detection.
 - `validate-workflows.yml` — actionlint, configured in `.github/actionlint.yaml`, and zizmor at `--min-severity medium`; suppressions in `zizmor.yml` or
