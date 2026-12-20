@@ -490,6 +490,19 @@ class ArtistNameCleanupTest {
         stripArtistSuffix("DZ – DEATHRAY") shouldBe "DZ – DEATHRAY"
     }
 
+    // Kater event 19963 billed `Sophunky &` (#6986).
+    @Test
+    fun `stripArtistSuffix drops a dangling ampersand or plus and keeps a glued one`() {
+        stripArtistSuffix("Sophunky &") shouldBe "Sophunky"
+        stripArtistSuffix("Foo +") shouldBe "Foo"
+        stripArtistSuffix("Foo & live") shouldBe "Foo"
+        stripArtistSuffix("Foo+") shouldBe "Foo+"
+        stripArtistSuffix("Foo&") shouldBe "Foo&"
+        stripArtistSuffix("Foo ++") shouldBe "Foo ++"
+        stripArtistSuffix("&") shouldBe "&"
+        stripArtistSuffix("Simon & Garfunkel") shouldBe "Simon & Garfunkel"
+    }
+
     // #1585 — a work title glued to the act with `:` or ` - ` is not part of the name.
     @Test
     fun `stripArtistSuffix drops a work title after a dash or a colon, and a separator left behind`() {

@@ -344,8 +344,11 @@ private fun stripTrailingParenthetical(name: String): String {
 /** Suffixes nest at most a few deep; a bound keeps a pathological title from looping. */
 private const val MAX_SUFFIX_PASSES = 4
 
-/** A separator a split left behind at the end of a name — `Stevie Cox -` (#1585). */
-private val TRAILING_SEPARATOR = Regex("""\s*[-–—:|]+\s*$""")
+/**
+ * A separator left behind at the end of a name: `Stevie Cox -` (#1585), or the `&` a venue's line ends in, `Sophunky &` (#6986).
+ * A `&` or `+` needs a space before it, because a glued one is part of the name (`Foo+`).
+ */
+private val TRAILING_SEPARATOR = Regex("""(?:\s*[-–—:|]+|\s+[&+])\s*$""")
 
 /** Drops a trailing bare separator, keeping the input when nothing else is left. */
 private fun stripTrailingSeparator(name: String): String = name.replace(TRAILING_SEPARATOR, "").trim().ifBlank { name }
