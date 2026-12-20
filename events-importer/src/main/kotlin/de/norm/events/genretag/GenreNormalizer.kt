@@ -12,7 +12,7 @@ private val logger = KotlinLogging.logger {}
  * Synonym mapping from a normalized lookup key to canonical tag names. Keys go through
  * [lookupKey], lowercased with every separator stripped, so `"hiphop"` matches "Hip Hop",
  * "hip-hop" and "HIPHOP"; keep new keys normalized. The map encodes only semantic merges string
- * normalization cannot derive ("rap"/"urban" to Hip Hop, "boogaloo" to Funk, "bachata"/"reggaeton"
+ * normalization cannot derive ("rap"/"urban" to Hip-Hop, "boogaloo" to Funk, "bachata"/"reggaeton"
  * to Latin). Canonical names are title case.
  */
 internal val GENRE_SYNONYMS: Map<String, String> =
@@ -26,13 +26,13 @@ internal val GENRE_SYNONYMS: Map<String, String> =
         "elektro" to "Electro",
         "electronia" to "Electronic",
         "rnr" to "Rock'n'Roll",
-        "hiphop" to "Hip Hop",
-        "germanhiphop" to "Hip Hop",
-        "rap" to "Hip Hop",
-        "deutschrap" to "Hip Hop",
-        "urban" to "Hip Hop",
-        "experimentalhiphop" to "Hip Hop",
-        "trap" to "Hip Hop",
+        "hiphop" to "Hip-Hop",
+        "germanhiphop" to "Hip-Hop",
+        "rap" to "Hip-Hop",
+        "deutschrap" to "Hip-Hop",
+        "urban" to "Hip-Hop",
+        "experimentalhiphop" to "Hip-Hop",
+        "trap" to "Hip-Hop",
         // Rock family
         "rock" to "Rock",
         "alternativerock" to "Rock",
@@ -416,7 +416,7 @@ internal val GENRE_SYNONYMS: Map<String, String> =
         "indieelectronic" to "Indietronica",
         "electroclash" to "Electroclash",
         "ukbass" to "UK Bass",
-        "clubrap" to "Hip Hop",
+        "clubrap" to "Hip-Hop",
         "livebeatbox" to "Beatbox",
         "rocknrollcabaret" to "Rock'n'Roll",
         // Wild at Heart's "Hoochie Coochie Trashabilly", three words, so only a known word keeps it.

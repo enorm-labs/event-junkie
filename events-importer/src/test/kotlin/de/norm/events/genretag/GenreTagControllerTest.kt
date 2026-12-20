@@ -129,8 +129,8 @@ class GenreTagControllerTest : BaseControllerTest() {
                 )
             )
 
-        // Both "Hip-Hop" and "Rap" should normalize to "Hip Hop"
-        event.genreTags shouldContainExactlyInAnyOrder listOf("Hip Hop")
+        // Both "Hip-Hop" and "Rap" should normalize to "Hip-Hop"
+        event.genreTags shouldContainExactlyInAnyOrder listOf("Hip-Hop")
     }
 
     @Test

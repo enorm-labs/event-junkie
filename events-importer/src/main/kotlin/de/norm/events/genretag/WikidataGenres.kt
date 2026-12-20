@@ -205,48 +205,48 @@ val WIKIDATA_GENRES: Map<String, String> =
         "Q856872" to "Metal", // rap metal
         "Q2532560" to "Djent", // djent
         // Hip hop, R&B, soul, funk
-        "Q11401" to "Hip Hop", // hip-hop
-        "Q6010" to "Hip Hop", // rapping
-        "Q2913982" to "Hip Hop", // trap music
-        "Q454071" to "Hip Hop", // German hip-hop
-        "Q2572585" to "Hip Hop", // pop rap
-        "Q16829781" to "Hip Hop", // cloud rap
-        "Q753679" to "Hip Hop", // gangsta rap
-        "Q141459" to "Hip Hop", // conscious hip-hop
-        "Q438503" to "Hip Hop", // alternative hip-hop
-        "Q255406" to "Hip Hop", // jazz rap
+        "Q11401" to "Hip-Hop", // hip-hop
+        "Q6010" to "Hip-Hop", // rapping
+        "Q2913982" to "Hip-Hop", // trap music
+        "Q454071" to "Hip-Hop", // German hip-hop
+        "Q2572585" to "Hip-Hop", // pop rap
+        "Q16829781" to "Hip-Hop", // cloud rap
+        "Q753679" to "Hip-Hop", // gangsta rap
+        "Q141459" to "Hip-Hop", // conscious hip-hop
+        "Q438503" to "Hip-Hop", // alternative hip-hop
+        "Q255406" to "Hip-Hop", // jazz rap
         "Q45981" to "R&B", // rhythm and blues
         "Q850412" to "R&B", // contemporary R&B
         "Q131272" to "Soul", // soul
         "Q164444" to "Funk", // funk
-        "Q876171" to "Hip Hop", // East Coast hip-hop
-        "Q966564" to "Hip Hop", // hardcore hip-hop
-        "Q5421158" to "Hip Hop", // experimental hip-hop
-        "Q469343" to "Hip Hop", // UK rap
-        "Q1253172" to "Hip Hop", // Southern hip-hop
-        "Q965635" to "Hip Hop", // underground hip-hop
-        "Q969663" to "Hip Hop", // political hip-hop
-        "Q12302979" to "Hip Hop", // battle rap
-        "Q65089257" to "Hip Hop", // punk rap
-        "Q12362064" to "Hip Hop", // emo rap
-        "Q54329757" to "Hip Hop", // Latin trap
-        "Q429264" to "Hip Hop", // West Coast hip-hop
-        "Q783243" to "Hip Hop", // Australian hip-hop
-        "Q6431989" to "Hip Hop", // Korean hip-hop
-        "Q131535017" to "Hip Hop", // Argentine hip-hop
-        "Q6010117" to "Hip Hop", // Memphis rap
-        "Q8560269" to "Hip Hop", // dirty south
-        "Q2043175" to "Hip Hop", // hyphy
-        "Q107572242" to "Hip Hop", // progressive rap
-        "Q121667432" to "Hip Hop", // psychedelic rap
-        "Q101552821" to "Hip Hop", // gothic rap
-        "Q65335148" to "Hip Hop", // Zeckenrap
-        "Q55641646" to "Hip Hop", // Russ music
-        "Q1132127" to "Hip Hop", // hip hop culture
-        "Q3827483" to "Hip Hop", // Latin hip-hop
-        "Q111133884" to "Hip Hop", // rage
-        "Q123707590" to "Hip Hop", // pop urbaine
-        "Q877693" to "Hip Hop", // rap rock
+        "Q876171" to "Hip-Hop", // East Coast hip-hop
+        "Q966564" to "Hip-Hop", // hardcore hip-hop
+        "Q5421158" to "Hip-Hop", // experimental hip-hop
+        "Q469343" to "Hip-Hop", // UK rap
+        "Q1253172" to "Hip-Hop", // Southern hip-hop
+        "Q965635" to "Hip-Hop", // underground hip-hop
+        "Q969663" to "Hip-Hop", // political hip-hop
+        "Q12302979" to "Hip-Hop", // battle rap
+        "Q65089257" to "Hip-Hop", // punk rap
+        "Q12362064" to "Hip-Hop", // emo rap
+        "Q54329757" to "Hip-Hop", // Latin trap
+        "Q429264" to "Hip-Hop", // West Coast hip-hop
+        "Q783243" to "Hip-Hop", // Australian hip-hop
+        "Q6431989" to "Hip-Hop", // Korean hip-hop
+        "Q131535017" to "Hip-Hop", // Argentine hip-hop
+        "Q6010117" to "Hip-Hop", // Memphis rap
+        "Q8560269" to "Hip-Hop", // dirty south
+        "Q2043175" to "Hip-Hop", // hyphy
+        "Q107572242" to "Hip-Hop", // progressive rap
+        "Q121667432" to "Hip-Hop", // psychedelic rap
+        "Q101552821" to "Hip-Hop", // gothic rap
+        "Q65335148" to "Hip-Hop", // Zeckenrap
+        "Q55641646" to "Hip-Hop", // Russ music
+        "Q1132127" to "Hip-Hop", // hip hop culture
+        "Q3827483" to "Hip-Hop", // Latin hip-hop
+        "Q111133884" to "Hip-Hop", // rage
+        "Q123707590" to "Hip-Hop", // pop urbaine
+        "Q877693" to "Hip-Hop", // rap rock
         "Q1139136" to "Horrorcore", // horrorcore
         "Q1166726" to "Grime", // grime
         "Q2256407" to "R&B", // hip-hop soul

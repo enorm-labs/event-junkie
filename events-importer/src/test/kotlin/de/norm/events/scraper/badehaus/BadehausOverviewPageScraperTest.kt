@@ -134,7 +134,7 @@ class BadehausOverviewPageScraperTest {
         val genres = scraper.scrape(Jsoup.parse("<html><body>$cards</body></html>", baseUrl), baseUrl).map { it.genre }
 
         genres shouldBe
-            listOf("Metalcore", "Rock", "Indie", "Metal", "Hip Hop", "Rock", "Rock, Alternative", null, "Singer-Songwriter", "Country, Bluegrass", "SWANA")
+            listOf("Metalcore", "Rock", "Indie", "Metal", "Hip-Hop", "Rock", "Rock, Alternative", null, "Singer-Songwriter", "Country, Bluegrass", "SWANA")
     }
 
     // Event 13442: the band's Christmas show bills the band, not the show.

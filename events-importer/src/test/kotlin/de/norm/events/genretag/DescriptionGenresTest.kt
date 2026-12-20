@@ -18,7 +18,7 @@ class DescriptionGenresTest {
 
     @Test
     fun `a two-word genre is one genre`() {
-        descriptionGenres("Classic hip hop and punk rock all night") shouldBe listOf("Hip Hop", "Punk")
+        descriptionGenres("Classic hip hop and punk rock all night") shouldBe listOf("Hip-Hop", "Punk")
     }
 
     @Test
@@ -129,7 +129,7 @@ class DescriptionGenresTest {
     fun `a decade right before a genre is a genre, a decade in prose is not`() {
         // Bi Nuu, event 17273.
         descriptionGenres("y2k pop & queer anthems. Die besten 2000er Pop- und Queer-Hymnen. All night long 2000s pop") shouldBe listOf("2000s", "Pop")
-        descriptionGenres("Eine Nacht mit 90s Hip Hop") shouldBe listOf("90s", "Hip Hop")
+        descriptionGenres("Eine Nacht mit 90s Hip Hop") shouldBe listOf("90s", "Hip-Hop")
         descriptionGenres("Played in bands since the 80s").shouldBeEmpty()
         descriptionGenres("In the 90s she moved to Berlin").shouldBeEmpty()
         descriptionGenres("The 80s, pop and rock") shouldBe listOf("Pop", "Rock")
@@ -198,7 +198,7 @@ class DescriptionGenresTest {
 
     @Test
     fun `a hyphenated word the vocabulary knows whole stays one genre`() {
-        descriptionGenres("Ein Abend voller Hip-Hop") shouldBe listOf("Hip Hop")
+        descriptionGenres("Ein Abend voller Hip-Hop") shouldBe listOf("Hip-Hop")
         descriptionGenres("A night of Industrial-Techno") shouldBe listOf("Industrial", "Techno")
     }
 
