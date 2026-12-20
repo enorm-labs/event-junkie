@@ -187,7 +187,7 @@ on a change that touches none of those paths.
 `brew install`. See [Markdown formatting](#markdown-formatting).
 
 **CI's ShellCheck is pinned. Your local one is not.** All three CI jobs — `validate-scripts.yml`,
-`validate-chart.yml`, `validate-infra.yml` — run `koalaman/shellcheck:v0.11.0` from Docker rather than the runner's
+`validate-chart.yml`, `validate-infra.yml` — run `koalaman/shellcheck` at their `SHELLCHECK_VERSION` from Docker rather than the runner's
 preinstalled binary. Renovate watches the pin, and groups the three copies into one pull request —
 [ADR-024](adr/ADR-024_DEPENDENCY_UPDATE_BOUNDARY.md). The pre-commit hook uses whatever `shellcheck` is on your `$PATH`, so the two can disagree. The disagreement only
 makes the hook noisier or quieter than the gate, never a false green on `main`.
