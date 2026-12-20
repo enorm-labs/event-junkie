@@ -4,8 +4,6 @@
   - paragraph: Die Event-Daten stammen aus öffentlichen Quellen, alle Angaben ohne Gewähr. Frag im Zweifel bei der Location nach, bevor du losziehst.
   - link "Feed":
     - /url: /feed.xml?locale=de
-  - link "Diese Woche in Berlin":
-    - /url: /de/week
   - link "Als App installieren":
     - /url: /de/about#install
   - navigation "Projekt":
@@ -41,6 +39,45 @@
       - listitem:
         - link "Für Locations":
           - /url: /de/legal/for-venues
+  - navigation "Was läuft in Berlin":
+    - heading "Was läuft in Berlin" [level=2]
+    - list:
+      - listitem:
+        - link "Diese Woche":
+          - /url: /de/week
+      - listitem:
+        - link "Dieses Wochenende":
+          - /url: /de/berlin/this-weekend
+      - listitem:
+        - link "Konzerte":
+          - /url: /de/berlin/concerts
+      - listitem:
+        - link "Partys":
+          - /url: /de/berlin/parties
+      - listitem:
+        - link "Comedy":
+          - /url: /de/berlin/comedy
+      - listitem:
+        - link "Techno":
+          - /url: /de/berlin/techno
+      - listitem:
+        - link "House":
+          - /url: /de/berlin/house
+      - listitem:
+        - link "Hip-Hop":
+          - /url: /de/berlin/hip-hop
+      - listitem:
+        - link "Indie":
+          - /url: /de/berlin/indie
+      - listitem:
+        - link "Jazz":
+          - /url: /de/berlin/jazz
+      - listitem:
+        - link "Kostenlos":
+          - /url: /de/berlin/free
+      - listitem:
+        - link "Für Kinder":
+          - /url: /de/for-children
   - paragraph:
     - text: /© \d+ Event Junkie ·/
     - link "Code unter BUSL-1.1":

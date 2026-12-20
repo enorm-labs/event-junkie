@@ -12,5 +12,15 @@
   "forVenues": "How Event Junkie reads a venue's event page, how politely, and how a venue operator gets their listings taken down.",
   "week": "{range}: concerts, club nights and more in Berlin, day by day.",
   "christmasMarkets": "Every Christmas market in Berlin this season, on one map: dates, opening hours and entry.",
-  "forChildren": "Concerts, puppet theatre and shows for children in Berlin, with dates and tickets."
+  "forChildren": "Concerts, puppet theatre and shows for children in Berlin, with dates and tickets.",
+  "berlinConcerts": "Live music in Berlin, from arena shows to back rooms, soonest first.",
+  "berlinParties": "Club nights and parties in Berlin, with line-ups where the club publishes them.",
+  "berlinComedy": "Stand-up, open mics and comedy shows in Berlin, some of them in English.",
+  "berlinTechno": "Techno parties and live sets in Berlin's clubs, today and in the weeks ahead.",
+  "berlinHouse": "House music in Berlin, from small bars to the big floors.",
+  "berlinHipHop": "Hip-hop and rap concerts and parties in Berlin.",
+  "berlinIndie": "Indie bands on tour and indie nights in Berlin, soonest first.",
+  "berlinJazz": "Jazz concerts and sessions in Berlin's clubs and bars, night by night.",
+  "berlinFree": "Concerts, parties and shows in Berlin with free entry.",
+  "berlinThisWeekend": "What is on in Berlin from Friday to Sunday: concerts, club nights and shows."
 }

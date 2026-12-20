@@ -70,6 +70,7 @@ One filterable feed of what is on in and around Berlin, collected automatically 
 - **An RSS feed** at `/feed.xml`, which takes every filter, so a filtered feed is a saved search without an account.
 - **A calendar subscription** at `/calendar.ics`, with the same filters: the next 90 days in any calendar app.
 - **A page per week** at `/week/2026-41`, day by day, to share or bookmark.
+- **A page per topic**, such as `/berlin/techno` or `/berlin/this-weekend`, linked from the footer.
 - **Christmas markets** in the season on their own page, as a list and on a map, with dates, hours and entry.
 - **Festival notices** on the home page during a festival week, such as Fête de la Musique, with a link to its programme.
 - **Installable as an app** from the footer, with its own icon and window, and no prompt that asks you to.

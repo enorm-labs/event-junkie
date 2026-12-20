@@ -4,8 +4,6 @@
   - paragraph: Event data is aggregated from public sources and provided without warranty. Always check with the venue before you go.
   - link "Feed":
     - /url: /feed.xml?locale=en
-  - link "This week in Berlin":
-    - /url: /en/week
   - link "Install as app":
     - /url: /en/about#install
   - navigation "Project":
@@ -41,6 +39,45 @@
       - listitem:
         - link "For venues":
           - /url: /en/legal/for-venues
+  - navigation "What's on in Berlin":
+    - heading "What's on in Berlin" [level=2]
+    - list:
+      - listitem:
+        - link "This week":
+          - /url: /en/week
+      - listitem:
+        - link "This weekend":
+          - /url: /en/berlin/this-weekend
+      - listitem:
+        - link "Concerts":
+          - /url: /en/berlin/concerts
+      - listitem:
+        - link "Parties":
+          - /url: /en/berlin/parties
+      - listitem:
+        - link "Comedy":
+          - /url: /en/berlin/comedy
+      - listitem:
+        - link "Techno":
+          - /url: /en/berlin/techno
+      - listitem:
+        - link "House":
+          - /url: /en/berlin/house
+      - listitem:
+        - link "Hip-hop":
+          - /url: /en/berlin/hip-hop
+      - listitem:
+        - link "Indie":
+          - /url: /en/berlin/indie
+      - listitem:
+        - link "Jazz":
+          - /url: /en/berlin/jazz
+      - listitem:
+        - link "Free":
+          - /url: /en/berlin/free
+      - listitem:
+        - link "For children":
+          - /url: /en/for-children
   - paragraph:
     - text: /© \d+ Event Junkie ·/
     - link "Code under BUSL-1.1":

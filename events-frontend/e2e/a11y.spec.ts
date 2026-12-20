@@ -24,6 +24,7 @@ const PATHS = [
   '/venues',
   '/promoters',
   '/for-children',
+  '/berlin/techno',
   '/calendar',
   '/map',
   '/about',

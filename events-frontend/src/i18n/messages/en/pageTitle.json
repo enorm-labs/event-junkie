@@ -19,5 +19,15 @@
   "myCalendar": "My calendar",
   "notifications": "Notifications",
   "christmasMarkets": "Christmas markets in Berlin",
-  "forChildren": "Children's events in Berlin"
+  "forChildren": "Children's events in Berlin",
+  "berlinConcerts": "Concerts in Berlin",
+  "berlinParties": "Parties in Berlin",
+  "berlinComedy": "Comedy in Berlin",
+  "berlinTechno": "Techno in Berlin",
+  "berlinHouse": "House music in Berlin",
+  "berlinHipHop": "Hip-hop in Berlin",
+  "berlinIndie": "Indie concerts and nights in Berlin",
+  "berlinJazz": "Jazz in Berlin",
+  "berlinFree": "Free events in Berlin",
+  "berlinThisWeekend": "This weekend in Berlin"
 }

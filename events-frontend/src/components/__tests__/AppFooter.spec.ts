@@ -8,6 +8,7 @@ import AppFooter from '@/components/AppFooter.vue'
 import { holdInstallPrompt } from '@/lib/installPrompt'
 import { CONTROLLER } from '@/lib/legal'
 import { REPOSITORY_URL } from '@/lib/links'
+import { TOPIC_SLUGS, topicPath } from '@/lib/topics'
 
 /** Stub RouterLink to a plain anchor so in-app routes are assertable without a full router. */
 const stubs = {
@@ -79,6 +80,16 @@ describe('AppFooter', () => {
     expect(link.text()).toBe('For children')
   })
 
+  it('links every topic page, so none is an orphan (#6994)', () => {
+    const topics = mount_()
+      .findAll('a')
+      .filter((a) => a.attributes('href')?.startsWith('/en/berlin/'))
+    expect(topics.map((a) => a.attributes('href'))).toEqual(
+      TOPIC_SLUGS.map((slug) => `/en${topicPath(slug)}`),
+    )
+    expect(topics.map((a) => a.text())).toContain('Hip-hop')
+  })
+
   it('links support to the About section that explains it, not to Ko-fi directly (#480)', () => {
     const link = mount_().get('[data-testid="footer-support"]')
     expect(link.attributes('href')).toBe('/en/about#support')
@@ -111,7 +122,7 @@ describe('AppFooter', () => {
       expect(name, 'a footer landmark has no accessible name').toBeTruthy()
       return name
     })
-    expect(names).toEqual(['Project', 'Legal', 'Language'])
+    expect(names).toEqual(['Project', 'Legal', "What's on in Berlin", 'Language'])
   })
 })
 
@@ -131,16 +142,22 @@ describe('AppFooter week link', () => {
   afterEach(() => setI18nLocale('en'))
 
   it.each([
-    ['en', 'This week in Berlin'],
-    ['de', 'Diese Woche in Berlin'],
-  ] as const)('links this week in %s beside the feed', async (locale, label) => {
-    const wrapper = await mountAt(locale)
-    const week = wrapper.get(`a[href="/${locale}/week"]`)
-    expect(week.text()).toBe(label)
-    expect(week.get('svg').attributes('aria-hidden')).toBe('true')
-    // Same row as the feed link, so the two read as the visitor-facing pair.
-    expect(week.element.parentElement?.querySelector('a[type]')).not.toBeNull()
-  })
+    ['en', 'This week'],
+    ['de', 'Diese Woche'],
+  ] as const)(
+    'puts this week first in the %s topics row, and the children last',
+    async (locale, label) => {
+      const wrapper = await mountAt(locale)
+      const week = wrapper.get(`a[href="/${locale}/week"]`)
+      expect(week.text()).toBe(label)
+      const row = wrapper
+        .get('nav[aria-labelledby="footer-topics-heading"]')
+        .findAll('a')
+        .map((a) => a.attributes('href'))
+      expect(row.slice(0, 2)).toEqual([`/${locale}/week`, `/${locale}/berlin/this-weekend`])
+      expect(row.slice(-1)).toEqual([`/${locale}/for-children`])
+    },
+  )
 })
 
 describe('AppFooter install link', () => {

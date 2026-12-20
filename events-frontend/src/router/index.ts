@@ -23,6 +23,7 @@ import { localisedView } from '../views/localisedView'
 import { currentIsoWeek, formatIsoWeek, parseIsoWeek } from '../lib/isoWeek'
 import { isChunkLoadError, reloadWhenBack } from '../lib/reloadWhenBack'
 import HomeView from '../views/HomeView.vue'
+import { TOPICS, type TopicSlug } from '../lib/topics'
 import { devRoutes } from '../views/styleguide/devRoutes'
 
 declare module 'vue-router' {
@@ -40,6 +41,17 @@ declare module 'vue-router' {
  * Pass-through parent for the `/:locale` segment; the app shell is still App.vue.
  */
 const LocaleShell = { render: () => h(RouterView) }
+
+/** What a topic page's route carries beside its path, which `scripts/features-parity.sh` reads as a literal. */
+function topicRoute(topic: TopicSlug) {
+  const { key } = TOPICS[topic]
+  return {
+    name: `berlin-${topic}`,
+    meta: { titleKey: `pageTitle.${key}`, descriptionKey: `pageDescription.${key}` },
+    component: () => import('../views/TopicView.vue'),
+    props: { topic },
+  }
+}
 
 /** How long a hash waits for its element; a lazy page's chunk loads well inside it. */
 const ANCHOR_WAIT_MS = 3000
@@ -145,6 +157,47 @@ const router = createRouter({
             descriptionKey: 'pageDescription.forChildren',
           },
           component: () => import('../views/ForChildrenView.vue'),
+        },
+        // The topic pages (#6994): `lib/topics.ts` has the filters.
+        {
+          path: 'berlin/concerts',
+          ...topicRoute('concerts'),
+        },
+        {
+          path: 'berlin/parties',
+          ...topicRoute('parties'),
+        },
+        {
+          path: 'berlin/comedy',
+          ...topicRoute('comedy'),
+        },
+        {
+          path: 'berlin/techno',
+          ...topicRoute('techno'),
+        },
+        {
+          path: 'berlin/house',
+          ...topicRoute('house'),
+        },
+        {
+          path: 'berlin/hip-hop',
+          ...topicRoute('hip-hop'),
+        },
+        {
+          path: 'berlin/indie',
+          ...topicRoute('indie'),
+        },
+        {
+          path: 'berlin/jazz',
+          ...topicRoute('jazz'),
+        },
+        {
+          path: 'berlin/free',
+          ...topicRoute('free'),
+        },
+        {
+          path: 'berlin/this-weekend',
+          ...topicRoute('this-weekend'),
         },
         {
           path: 'promoters/:slug',
