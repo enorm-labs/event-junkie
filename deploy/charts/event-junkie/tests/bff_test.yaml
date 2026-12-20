@@ -9,9 +9,9 @@ templates:
   - configmap.yaml
 
 tests:
-  # --- Memory budget (#1766) ---------------------------------------------------------------------
-  # Heap and Netty's buffers are both capped, so the pod's native memory fits the limit under load.
-  - it: caps the heap and the direct memory in JAVA_TOOL_OPTIONS
+  # --- Memory budget (#1766, #6979) --------------------------------------------------------------
+  # Heap and Netty's buffers are both capped, so the native memory of a pod that runs for days fits.
+  - it: caps the heap and the direct memory against the memory limit
     set:
       database.host: "10.0.1.2"
       networkPolicy.databaseCidr: "10.0.1.2/32"
@@ -24,7 +24,11 @@ tests:
           path: spec.template.spec.containers[0].env
           content:
             name: JAVA_TOOL_OPTIONS
-            value: "-XX:MaxRAMPercentage=50 -XX:MaxDirectMemorySize=64m"
+            value: "-XX:MaxRAMPercentage=37 -XX:MaxDirectMemorySize=64m"
+      # The percentage is a share of this number, so the two change together.
+      - equal:
+          path: spec.template.spec.containers[0].resources.limits.memory
+          value: "1Gi"
 
   # --- Serving cached venue images (ADR-019) -----------------------------------------------------
   # The switch a visitor sees: off, the API hands out the venue's URL; on, a path on our own origin (#792).

@@ -113,8 +113,8 @@ spec:
           cpu: "200m"
           memory: "384Mi"
         limits:
+          # No memory limit here: the chart's heap share is measured against the chart's limit (#6979).
           cpu: "2000m"
-          memory: "640Mi"
     importer:
       # **Off here: production translates and runs the classification check (#2997).** Running both
       # billed the same sources twice for a copy nobody reads. `translation_licence` stays PERMITTED.

@@ -92,12 +92,12 @@ bff:
       cpu: "2000m"
       # A security control on a single node, not a tuning knob
       # (PLATFORM_SETUP §8 item 12). The JVM reads it and sizes its heap from `MaxRAMPercentage`.
-      memory: "768Mi"
+      memory: "1Gi"
   # bff.maxRamPercentage is the JVM heap as a share of the container limit. Without it a JVM sizes
-  # its heap at 25% of the limit. Half, because the rest is not spare: under load on staging (#1766)
-  # metaspace and code cache held 150 Mi and native memory the JVM does not report another 130 Mi.
-  # At 75 the kernel killed the pod at 612 Mi of 640 with the heap not yet full.
-  maxRamPercentage: 50
+  # its heap at 25% of the limit. 37 gives a 379 Mi heap, because the rest is not spare: on production
+  # metaspace and code cache level off at 211 Mi, and native memory the JVM does not report at
+  # up to 241 Mi (#6979). A load test of a few minutes shows 170 Mi less of the two (#1766).
+  maxRamPercentage: 37
   # bff.maxDirectMemorySize caps Netty's buffers, which otherwise default to the heap's size. Past
   # it one response fails with OutOfDirectMemoryError; without it the kernel kills the pod (#1766).
   maxDirectMemorySize: "64m"
@@ -145,7 +145,7 @@ importer:
       cpu: "1000m"
       # Has to cover `max-in-memory-size: 8MB` × concurrency 4.
       memory: "1Gi"
-  # importer.maxRamPercentage is the heap as a share of the limit, half for the BFF's reason. At 75 the
+  # importer.maxRamPercentage is the heap as a share of the limit, capped for the BFF's reason. At 75 the
   # heap could reach 742 Mi beside 255 Mi of metaspace and code cache, and the kernel killed an
   # import (#4265). The live set after GC peaked at 245 Mi, so 512 Mi is twice what it holds.
   maxRamPercentage: 50
