@@ -1,12 +1,12 @@
 ---
 name: instagram-post
-description: "An Instagram post for @eventjunkie.berlin, from the operator's picks to slides and a caption: the weekly posts (`week`, `gems`, `weekend`) or a big date such as New Year's Eve; checks every event again and publishes nothing. Use when asked for an Instagram post, or when `/daily-check` names one."
+description: "An Instagram post for @eventjunkie.berlin, from the operator's picks to slides and a caption: the weekly posts (`week`, `gems`, `weekend`) or a big date such as New Year's Eve; checks every event again, and publishes only on the operator's word. Use when asked for an Instagram post, or when `/daily-check` names one."
 argument-hint: "[week|weekend|gems|<big date>]"
 ---
 
 # Instagram Post
 
-From the events on the site to slides and a caption that the operator uploads by hand. [`scripts/post-slides.py`](../../../scripts/post-slides.py) does the
+From the events on the site to slides and a caption, and to the account when the operator says so. [`scripts/post-slides.py`](../../../scripts/post-slides.py) does the
 mechanical part, and its `--help` explains the post file. This prompt holds the rules the script cannot check.
 
 ## The rhythm
@@ -22,7 +22,8 @@ A big date goes out three to five days before it, and takes the place of a weekl
 
 ## Rules
 
-- **Publish nothing.** The operator uploads. Never open instagram.com, and never use the importer's Instagram token to post.
+- **Publish only on the operator's word for this post**, given after they saw its slides and caption. A yes to one post is no yes to the next. Never open
+  instagram.com, and never use the importer's Instagram token to post.
 - **The operator's picks come first**, and every one is used or named as left out, with the reason.
 - **Vary the rest**: type, genre, district and price. At least one free or cheap night where there is one. One event per venue on a slide.
 - **Read the venue's page for every event** before it goes on a slide: the date, the time, and that it still happens. An Instagram, Facebook, `ra.co` or
@@ -51,4 +52,7 @@ A big date goes out three to five days before it, and takes the place of a weekl
    build again.
 6. **Look at every slide**, then show the operator the folder, the caption, and what is unchecked. Change what the operator names.
 7. **On the day of the upload**, build again: a night can be cancelled or sold out since.
-8. **When the operator says it is up**: `python3 scripts/post-slides.py posted <folder>`. Never before.
+8. **On the operator's word, publish.** `python3 scripts/post-publish.py publish <folder>` is a dry run. The same with `--apply` publishes, marks the post as
+   posted and prints its link. It stops when a slide changed since the operator saw it: show it again. After "got no answer", look at the account before
+   anything else. A missing or expired token is the operator's step: `python3 scripts/post-publish.py token` in a terminal of their own.
+9. **When the operator uploaded it by hand**: `python3 scripts/post-slides.py posted <folder>`. Never before.
