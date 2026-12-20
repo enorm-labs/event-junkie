@@ -4,7 +4,7 @@
 OpenObserve restarts a rule's silence window on every PUT, so a PUT of an unchanged
 rule can mail a firing again inside its silence. `call()` is stubbed with a fake
 cluster, so this needs no network. The last checks run `apply.sh` itself against a
-fake `curl` and `kubectl`: which forward each `--env` reaches, and that a set
+fake `curl`, `kubectl` and `ssh`: which forward each `--env` reaches, and that a set
 `EJ_NODE` is refused (#6265).
 
     python3 deploy/alerts/test_apply_alerts.py        # exits non-zero on failure
@@ -136,30 +136,7 @@ check("a run that only skipped rules exits 3", code == 3)
 #    a helper starts.
 APPLY = pathlib.Path(__file__).resolve().parent / "apply.sh"
 
-
-def run_apply(args, extra_env=None):
-    return apply_fakes.run_apply(APPLY, args, extra_env)
-
-
-code, out, err, calls = run_apply(["--diff"], {"EJ_NODE": "ops@10.10.0.1"})
-check("a set EJ_NODE is refused with exit 2", code == 2)
-check("the refusal names --env", "--env" in err)
-check("the refusal reaches no cluster", calls == "")
-
-code, out, err, calls = run_apply(["--diff"])
-check("no --env reaches staging's forward on 5080", "cluster: event-junkie-staging (http://127.0.0.1:5080)" in out)
-check("no --env reads staging's credential", "--context event-junkie-staging " in calls)
-
-code, out, err, calls = run_apply(["--env", "production", "--diff"])
-check("--env production reaches 25080", "cluster: event-junkie-production (http://127.0.0.1:25080)" in out)
-check("--env production reads production's credential", "--context event-junkie-production " in calls)
-check("a missing credential stops the run with exit 1", code == 1 and "could not read" in err)
-
-code, out, err, calls = run_apply(["--env=staging", "--check"])
-check("--env=staging reaches 5080", "cluster: event-junkie-staging (http://127.0.0.1:5080)" in out)
-
-code, out, err, calls = run_apply(["--env", "prod"])
-check("an unknown --env is refused with exit 2", code == 2 and "--env" in err and calls == "")
+apply_fakes.check_env_contract(check, APPLY, "--diff")
 
 print("\n%d checks, %d failed" % (checks, len(failures)))
 sys.exit(1 if failures else 0)

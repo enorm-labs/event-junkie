@@ -35,12 +35,10 @@ case "${1:-}" in
         ;;
 esac
 
-# `EJ_NODE` selected the cluster before #6265. A caller that still sets it may mean production, and
-# the default here is staging: refuse rather than write to the wrong cluster (#880).
-if [ -n "${EJ_NODE:-}" ]; then
-    echo "apply.sh: EJ_NODE no longer selects the cluster; unset it and pass --env staging or --env production" >&2
-    exit 2
-fi
+cd "$(dirname "$0")"
+# shellcheck source=scripts/o2-forward.sh
+source ../../scripts/o2-forward.sh
+o2_apply_refuse_node
 
 readonly ORG="${EJ_O2_ORG:-default}"
 
@@ -69,13 +67,7 @@ if $check_only && $diff_only; then
     exit 2
 fi
 
-cd "$(dirname "$0")"
-# shellcheck source=scripts/o2-forward.sh
-source ../../scripts/o2-forward.sh
-o2_port "$environment" >/dev/null || {
-    echo "apply.sh: --env takes staging or production, got '$environment'" >&2
-    exit 2
-}
+o2_apply_check_env "$environment"
 
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"; o2_forward_stop' EXIT
@@ -89,36 +81,25 @@ RULES="$WORK/alerts.json"
 python3 gen_alerts.py --env "$environment" >"$RULES"
 echo "rules: $(python3 -c 'import json,sys;print(len(json.load(open(sys.argv[1]))))' "$RULES") (from gen_alerts.py --env $environment)"
 
-o2_forward "$environment"
-echo "cluster: $O2_CONTEXT ($O2_BASE)"
-
-# The credentials live in the flux-system copy of the Secret, NOT the observability
-# one. This header is the exact value the `record-only` destination stores, so
-# `--diff` compares like with like. Reaching for the wrong copy produces a flat 401
-# that reads like a wrong password. Read into a variable, never printed or written.
-AUTH="$(kubectl --context "$O2_CONTEXT" -n flux-system get secret openobserve-credentials \
-    -o jsonpath='{.data.O2_BASIC_AUTH_HEADER}' | base64 -d)" || AUTH=""
-if [ -z "$AUTH" ]; then
-    echo "apply.sh: could not read flux-system/openobserve-credentials through $O2_CONTEXT" >&2
-    exit 1
-fi
+# The `record-only` destination stores this exact header, so `--diff` compares like with like.
+o2_apply_connect "$environment"
 
 # `alert_objects.py` holds the template and destination both scripts import, because two
 # copies of the same expected object is the bug this whole check exists to catch.
 if $diff_only; then
-    python3 diff_alerts.py "$AUTH" "$O2_BASE" "$ORG" "$RULES" "$environment"
+    python3 diff_alerts.py "$O2_AUTH" "$O2_BASE" "$ORG" "$RULES" "$environment"
     exit 0
 fi
 
 if $check_only; then
     python3 gen_alerts.py --failure-only >"$WORK/failure-only.txt"
-    python3 check_alerts.py "$AUTH" "$O2_BASE" "$RULES" "$WORK/failure-only.txt"
+    python3 check_alerts.py "$O2_AUTH" "$O2_BASE" "$RULES" "$WORK/failure-only.txt"
     exit 0
 fi
 
 # The apply reuses `diff_alerts.py`'s comparison to skip a rule that already matches,
 # because a PUT restarts the rule's silence window (#3445).
-python3 apply_alerts.py "$AUTH" "$O2_BASE" "$ORG" "$RULES" "$environment"
+python3 apply_alerts.py "$O2_AUTH" "$O2_BASE" "$ORG" "$RULES" "$environment"
 
 cat <<EOF
 

@@ -28,12 +28,10 @@ case "${1:-}" in
         ;;
 esac
 
-# `EJ_NODE` selected the cluster before #6288. A caller that still sets it may mean production, and
-# the default here is staging: refuse rather than write to the wrong cluster (#880).
-if [ -n "${EJ_NODE:-}" ]; then
-    echo "apply.sh: EJ_NODE no longer selects the cluster; unset it and pass --env staging or --env production" >&2
-    exit 2
-fi
+cd "$(dirname "$0")"
+# shellcheck source=scripts/o2-forward.sh
+source ../../scripts/o2-forward.sh
+o2_apply_refuse_node
 
 readonly ORG="${EJ_O2_ORG:-default}"
 
@@ -55,25 +53,9 @@ while [ $# -gt 0 ]; do
     shift
 done
 
-cd "$(dirname "$0")"
-# shellcheck source=scripts/o2-forward.sh
-source ../../scripts/o2-forward.sh
-o2_port "$environment" >/dev/null || {
-    echo "apply.sh: --env takes staging or production, got '$environment'" >&2
-    exit 2
-}
+o2_apply_check_env "$environment"
 
 trap 'o2_forward_stop' EXIT
-o2_forward "$environment"
-echo "cluster: $O2_CONTEXT ($O2_BASE)"
+o2_apply_connect "$environment"
 
-# The flux-system copy of the Secret holds O2_BASIC_AUTH_HEADER; ../alerts/apply.sh says why.
-# Read into a variable, never printed or written.
-AUTH="$(kubectl --context "$O2_CONTEXT" -n flux-system get secret openobserve-credentials \
-    -o jsonpath='{.data.O2_BASIC_AUTH_HEADER}' | base64 -d)" || AUTH=""
-if [ -z "$AUTH" ]; then
-    echo "apply.sh: could not read flux-system/openobserve-credentials through $O2_CONTEXT" >&2
-    exit 1
-fi
-
-python3 apply_streams.py "$AUTH" "$O2_BASE" "$ORG" streams.json "$mode"
+python3 apply_streams.py "$O2_AUTH" "$O2_BASE" "$ORG" streams.json "$mode"

@@ -3,7 +3,7 @@
 
 Runs `apply.sh` against a fake `curl`, `kubectl` and `ssh`, so this needs no network. The fake
 forward answers and the fake `kubectl` gives no credential, so each run stops before a helper starts.
-`../alerts/test_apply_alerts.py` holds the same checks for the alerts.
+`../apply_fakes.py` holds the checks that the alerts, dashboards and streams share.
 
     python3 deploy/streams/test_apply_streams.py        # exits non-zero on failure
 
@@ -31,30 +31,7 @@ def check(description, condition):
         failures.append(description)
 
 
-def run_apply(args, extra_env=None):
-    return apply_fakes.run_apply(APPLY, args, extra_env)
-
-
-code, out, err, calls = run_apply(["--check"], {"EJ_NODE": "ops@10.10.0.1"})
-check("a set EJ_NODE is refused with exit 2", code == 2)
-check("the refusal names --env", "--env" in err)
-check("the refusal reaches no cluster", calls == "")
-
-code, out, err, calls = run_apply(["--check"])
-check("no --env reaches staging's forward on 5080", "cluster: event-junkie-staging (http://127.0.0.1:5080)" in out)
-check("no --env reads staging's credential", "kubectl --context event-junkie-staging " in calls)
-
-code, out, err, calls = run_apply(["--env", "production"])
-check("--env production reaches 25080", "cluster: event-junkie-production (http://127.0.0.1:25080)" in out)
-check("--env production reads production's credential", "kubectl --context event-junkie-production " in calls)
-check("a missing credential stops the run with exit 1", code == 1 and "could not read" in err)
-check("the production run calls no ssh", "ssh" not in calls)
-
-code, out, err, calls = run_apply(["--env=staging", "--check"])
-check("--env=staging reaches 5080", "cluster: event-junkie-staging (http://127.0.0.1:5080)" in out)
-
-code, out, err, calls = run_apply(["--env", "prod"])
-check("an unknown --env is refused with exit 2", code == 2 and "--env" in err and calls == "")
+apply_fakes.check_env_contract(check, APPLY, "--check")
 
 print("\n%d checks, %d failed" % (checks, len(failures)))
 sys.exit(1 if failures else 0)

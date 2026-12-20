@@ -35,13 +35,10 @@ case "${1:-}" in
         ;;
 esac
 
-# `EJ_NODE` selected the cluster before #6288. Both environments run an OpenObserve and the default
-# is staging, so a caller that still sets it may mean production: refuse rather than write to the
-# wrong cluster (#880).
-if [ -n "${EJ_NODE:-}" ]; then
-    echo "apply.sh: EJ_NODE no longer selects the cluster; unset it and pass --env staging or --env production" >&2
-    exit 2
-fi
+cd "$(dirname "$0")"
+# shellcheck source=scripts/o2-forward.sh
+source ../../scripts/o2-forward.sh
+o2_apply_refuse_node
 
 readonly ORG="${EJ_O2_ORG:-default}"
 
@@ -72,13 +69,7 @@ if $check_only && $diff_only; then
     exit 2
 fi
 
-cd "$(dirname "$0")"
-# shellcheck source=scripts/o2-forward.sh
-source ../../scripts/o2-forward.sh
-o2_port "$environment" >/dev/null || {
-    echo "apply.sh: --env takes staging or production, got '$environment'" >&2
-    exit 2
-}
+o2_apply_check_env "$environment"
 
 # **Every dashboard in this directory, unless one is named.** With a second dashboard the file that
 # is not named is the one that drifts, which is the failure `--diff` exists to catch reintroduced by
@@ -108,31 +99,20 @@ for file in "${files[@]}"; do
 done
 
 trap 'o2_forward_stop' EXIT
-o2_forward "$environment"
-echo "cluster: $O2_CONTEXT ($O2_BASE)"
-
-# The header lives in the flux-system copy of openobserve-credentials, NOT the observability one,
-# which holds only the four keys the chart itself reads. Reaching for the observability copy
-# produces a flat 401 that reads like a wrong password. Read into a variable, never printed or written.
-AUTH="$(kubectl --context "$O2_CONTEXT" -n flux-system get secret openobserve-credentials \
-    -o jsonpath='{.data.O2_BASIC_AUTH_HEADER}' | base64 -d)" || AUTH=""
-if [ -z "$AUTH" ]; then
-    echo "apply.sh: could not read flux-system/openobserve-credentials through $O2_CONTEXT" >&2
-    exit 1
-fi
+o2_apply_connect "$environment"
 
 status=0
 for file in "${files[@]}"; do
     echo
     echo "dashboard: $(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["title"])' "$file")  (from $file)"
     if $diff_only; then
-        python3 diff_dashboard.py "$AUTH" "$O2_BASE" "$ORG" "$file" || status=1
+        python3 diff_dashboard.py "$O2_AUTH" "$O2_BASE" "$ORG" "$file" || status=1
     elif $check_only; then
         # check_panels.py takes no org: it queries Prometheus endpoints, which are org-scoped in the
         # URL the script builds for itself.
-        python3 check_panels.py "$AUTH" "$O2_BASE" "$file" || status=1
+        python3 check_panels.py "$O2_AUTH" "$O2_BASE" "$file" || status=1
     else
-        python3 import_dashboard.py "$AUTH" "$O2_BASE" "$ORG" "$file" || status=1
+        python3 import_dashboard.py "$O2_AUTH" "$O2_BASE" "$ORG" "$file" || status=1
     fi
 done
 
