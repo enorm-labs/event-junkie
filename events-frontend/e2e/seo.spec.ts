@@ -27,8 +27,8 @@ test('serves a sitemap listing every static page in both locales', async ({ requ
   const xml = await response.text()
   expect(xml).toContain('<loc>https://event-junkie.de/en</loc>')
   expect(xml).toContain('<loc>https://event-junkie.de/de/legal/imprint</loc>')
-  // 13 static pages × 2 locales. A change here is a real change to what gets indexed.
-  expect(xml.match(/<url>/g)).toHaveLength(26)
+  // 23 static pages × 2 locales. A change here is a real change to what gets indexed.
+  expect(xml.match(/<url>/g)).toHaveLength(46)
   expect(xml).toContain('<loc>https://event-junkie.de/de/for-children</loc>')
 })
 
@@ -59,6 +59,18 @@ test('annotates a page with a canonical URL and reciprocal alternates', async ({
     'href',
     'https://event-junkie.de/en/events',
   )
+})
+
+test('a topic page is canonical itself and describes its topic (#6994)', async ({ page }) => {
+  await page.goto('/de/berlin/techno')
+
+  await expect(page.getByRole('heading', { level: 1, name: 'Techno in Berlin' })).toBeVisible()
+  await expect(page).toHaveTitle('Techno in Berlin · Event Junkie')
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    'href',
+    'https://event-junkie.de/de/berlin/techno',
+  )
+  expect(await meta(page, 'meta[name="description"]')).toContain('Technopartys')
 })
 
 test('tags the Open Graph locale and its alternate', async ({ page }) => {

@@ -54,7 +54,9 @@ lists what that includes and what it excludes.
 - Sort the events list by date, or by **newest added** to see the events we found most recently.
 - Plan a month ahead in the **calendar**.
 - Share or bookmark **a week** at `/week/2026-41`: each day's first 12 events, then a link to the rest.
-  **This week in Berlin** on the home page and in the footer opens the current week.
+  **This week in Berlin** on the home page and **This week** in the footer open the current week.
+- Open a **topic page**, such as `/berlin/techno` or `/berlin/this-weekend`, from the footer. Each one lists the upcoming
+  events of one topic, and links to the events list with the same filter.
 - Find what is **near you** on the map. Pick a position, a 1, 2 or 5 km radius, and get the venues inside it,
   nearest first. The position stays in the browser.
 
@@ -143,6 +145,16 @@ the first column. It fails in two cases:
 | `/promoters`                           | Promoters list                                                                                               |
 | `/christmas-markets`                   | The Christmas markets of the season, as a list and on a map (EVENT_SCOPE.md §3.7)                            |
 | `/for-children`                        | Every upcoming children's event, linked from the footer (EVENT_SCOPE.md §3.5)                                |
+| `/berlin/concerts`                     | Every upcoming concert, as a page a search engine can index; linked from the footer                          |
+| `/berlin/parties`                      | Every upcoming party, as a page a search engine can index; linked from the footer                            |
+| `/berlin/comedy`                       | Every upcoming comedy show, as a page a search engine can index; linked from the footer                      |
+| `/berlin/techno`                       | Every upcoming techno event, as a page a search engine can index; linked from the footer                     |
+| `/berlin/house`                        | Every upcoming house event, as a page a search engine can index; linked from the footer                      |
+| `/berlin/hip-hop`                      | Every upcoming hip-hop event, as a page a search engine can index; linked from the footer                    |
+| `/berlin/indie`                        | Every upcoming indie event, as a page a search engine can index; linked from the footer                      |
+| `/berlin/jazz`                         | Every upcoming jazz event, as a page a search engine can index; linked from the footer                       |
+| `/berlin/free`                         | Every upcoming event with free entry, as a page a search engine can index; linked from the footer            |
+| `/berlin/this-weekend`                 | What is on from Friday to Sunday, as a page a search engine can index; linked from the footer                |
 | `/promoters/:slug`                     | Promoter page                                                                                                |
 | `/search`                              | All results for a header search, and the offer to wait for an act no artist name matches; not indexed        |
 | `/about`                               | About page                                                                                                   |

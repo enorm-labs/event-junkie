@@ -1,4 +1,5 @@
 import account from './account.json'
+import browse from './browse.json'
 import calendar from './calendar.json'
 import christmasMarkets from './christmasMarkets.json'
 import common from './common.json'
@@ -17,6 +18,7 @@ import pageTitle from './pageTitle.json'
 import eventFeature from './eventFeature.json'
 import promoters from './promoters.json'
 import search from './search.json'
+import topic from './topic.json'
 import venueCharacter from './venueCharacter.json'
 import venueType from './venueType.json'
 import venues from './venues.json'
@@ -29,6 +31,7 @@ import week from './week.json'
  */
 export default {
   account,
+  browse,
   calendar,
   christmasMarkets,
   common,
@@ -47,6 +50,7 @@ export default {
   eventFeature,
   promoters,
   search,
+  topic,
   venueCharacter,
   venueType,
   venues,

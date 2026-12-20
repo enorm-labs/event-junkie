@@ -182,6 +182,8 @@ describe('the nginx location that proxies to the injector', () => {
       '/fr/events',
       '/en/events/Bad-Slug',
       '/assets/index.js',
+      '/en/berlin',
+      '/en/berlin/polka',
       '/en/week/next',
       '/en/week/2026-W41',
     ]

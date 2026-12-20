@@ -4,7 +4,7 @@
  * (docs/LEGAL.md §2). The disclaimer sits here rather than only on a legal page because it is the
  * single most useful sentence for a user of an aggregator, and nobody clicks through (§7.6).
  */
-import { Balloon, CalendarRange, Download, Rss } from '@lucide/vue'
+import { Download, Rss } from '@lucide/vue'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
@@ -25,6 +25,7 @@ import {
 } from '@/lib/links'
 import { useInstallLink } from '@/composables/useInstallLink'
 import { useLocalePath } from '@/composables/useLocalePath'
+import { TOPIC_SLUGS, topicPath, TOPICS } from '@/lib/topics'
 
 // Hardcoded rather than `new Date().getFullYear()`: a clock-derived year makes an archived page
 // claim a copyright it never carried (§3).
@@ -64,8 +65,7 @@ const { installedApp, installHref, onInstallClick } = useInstallLink()
           <p class="text-body text-muted-foreground">{{ t('footer.tagline') }}</p>
           <!-- "Alle Angaben ohne Gewähr", in the register the brand actually speaks (§7.6). -->
           <p class="max-w-prose text-body text-muted-foreground">{{ t('footer.disclaimer') }}</p>
-          <!-- Beside the visitor-facing text, not under Project: a subscription, a shareable week and
-               the children's page (#5079), not project links. -->
+          <!-- Beside the visitor-facing text, not under Project: the feed and the app are not project links. -->
           <div class="flex flex-wrap gap-x-4 gap-y-2">
             <a
               :class="[linkClass, 'inline-flex items-center gap-1.5 text-body']"
@@ -76,21 +76,6 @@ const { installedApp, installHref, onInstallClick } = useInstallLink()
               <Rss aria-hidden="true" class="size-4" />
               {{ t('footer.feed') }}
             </a>
-            <RouterLink
-              :class="[linkClass, 'inline-flex items-center gap-1.5 text-body']"
-              :to="localePath('/week')"
-            >
-              <CalendarRange aria-hidden="true" class="size-4" />
-              {{ t('footer.thisWeek') }}
-            </RouterLink>
-            <RouterLink
-              :class="[linkClass, 'inline-flex items-center gap-1.5 text-body']"
-              :to="localePath('/for-children')"
-              data-testid="footer-for-children"
-            >
-              <Balloon aria-hidden="true" class="size-4" />
-              {{ t('footer.forChildren') }}
-            </RouterLink>
             <a
               v-if="!installedApp"
               :class="[linkClass, 'inline-flex items-center gap-1.5 text-body']"
@@ -174,6 +159,33 @@ const { installedApp, installHref, onInstallClick } = useInstallLink()
           </ul>
         </nav>
       </div>
+
+      <!-- On every page, so each topic page has links a crawler follows (#6994). -->
+      <nav aria-labelledby="footer-topics-heading" class="mt-8 space-y-3 text-body">
+        <h2 id="footer-topics-heading" class="font-medium text-foreground">
+          {{ t('topic.heading') }}
+        </h2>
+        <ul class="flex flex-wrap gap-x-4 gap-y-2">
+          <li>
+            <RouterLink :class="linkClass" :to="localePath('/week')">{{
+              t('footer.thisWeek')
+            }}</RouterLink>
+          </li>
+          <li v-for="slug in TOPIC_SLUGS" :key="slug">
+            <RouterLink :class="linkClass" :to="localePath(topicPath(slug))">{{
+              t(`topic.${TOPICS[slug].key}`)
+            }}</RouterLink>
+          </li>
+          <li>
+            <RouterLink
+              :class="linkClass"
+              :to="localePath('/for-children')"
+              data-testid="footer-for-children"
+              >{{ t('footer.forChildren') }}</RouterLink
+            >
+          </li>
+        </ul>
+      </nav>
 
       <div
         class="mt-8 border-t border-border pt-6 text-body text-muted-foreground sm:flex sm:items-center sm:gap-x-3"
