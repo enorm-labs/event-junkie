@@ -52,7 +52,6 @@ class EventUpsertServiceStaleCleanupTest {
     /** Venue slug used for event slug generation — value doesn't matter for stale cleanup tests. */
     private val venueSlug = "test-venue"
 
-    /** Creates a minimal [ScrapedEvent] for testing. */
     private fun scrapedEvent(
         title: String = "Test Event",
         eventDate: LocalDate,
@@ -68,7 +67,6 @@ class EventUpsertServiceStaleCleanupTest {
         status = "SCHEDULED"
     )
 
-    /** Creates a minimal [EventEntity] representing a persisted event. */
     private fun existingEvent(
         id: Long,
         eventDate: LocalDate,

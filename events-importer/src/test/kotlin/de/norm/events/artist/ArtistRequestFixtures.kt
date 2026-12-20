@@ -9,7 +9,6 @@ package de.norm.events.artist
  * ```
  */
 object ArtistRequestFixtures {
-    /** Default artist request modelled after The Adicts. */
     fun adicts(
         name: String = "The Adicts",
         description: String? = "Formed in Ipswich in the late 1970s",
@@ -29,7 +28,6 @@ object ArtistRequestFixtures {
             youtubeUrl = youtubeUrl
         )
 
-    /** Creates an [ArtistRequest] with minimal defaults. */
     fun create(
         name: String = "Test Artist",
         description: String? = null,

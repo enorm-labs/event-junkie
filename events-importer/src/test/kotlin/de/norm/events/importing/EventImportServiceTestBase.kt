@@ -113,7 +113,6 @@ abstract class EventImportServiceTestBase {
                 RobotsCheck(host = "example.com", robotsTxtUrl = null, allowed = true, checkedAt = Instant.EPOCH)
         }
 
-    /** Reusable event source entity with sensible defaults. */
     protected fun source(
         id: Long = 1L,
         slug: String = "test-source",
@@ -142,7 +141,6 @@ abstract class EventImportServiceTestBase {
         version = version
     )
 
-    /** Creates a minimal [ScrapedEvent] for testing. */
     protected fun scrapedEvent(
         title: String = "Test Event",
         eventDate: LocalDate = LocalDate.of(2026, 6, 15),
