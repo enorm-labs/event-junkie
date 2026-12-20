@@ -17,7 +17,7 @@
 [![Java](https://img.shields.io/badge/Java-25-ED8B00.svg?logo=openjdk&logoColor=white)](https://openjdk.org)
 [![Vue.js](https://img.shields.io/badge/Vue.js-3-4FC08D.svg?logo=vuedotjs&logoColor=white)](https://vuejs.org)
 
-One filterable feed of what is on in and around Berlin, collected automatically from their own websites. Live at <https://event-junkie.de>.
+Concerts, club nights, comedy, festivals and more in and around Berlin, in one feed. Collected from the venues' own websites, with a link back to each. Live at <https://event-junkie.de>.
 
 > **The event app Berlin deserves.**
 

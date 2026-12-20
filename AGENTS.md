@@ -185,7 +185,7 @@ misses a feature stays green. **If your change is in a row below, update the sui
 
 ## Project Overview
 
-Event Junkie discovers music events in Berlin: a Gradle multi-project build (`settings.gradle.kts`) and two npm apps. What the build files do not show:
+Event Junkie collects concerts, club nights, comedy, festivals and more in and around Berlin: a Gradle multi-project build (`settings.gradle.kts`) and two npm apps. What the build files do not show:
 
 - **`events-core`** is the shared domain model, with no Boot app. Domain classes sit by feature; the event path has none, and `event/` holds the enums and
   the money scale (ADR-003).

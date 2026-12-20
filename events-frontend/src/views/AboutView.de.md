@@ -26,7 +26,7 @@ const localePath = useLocalePath()
 
 <div class="space-y-4 text-muted-foreground">
 
-Event Junkie ist dein Überblick über das, was in Berlin und Umgebung läuft: ein Feed mit Live-Events jeder Art, auf großen Bühnen und in kleinen Hinterzimmern.
+Event Junkie ist dein Überblick über das, was in Berlin und Umgebung läuft: Konzerte, Clubnächte, Comedy, Festivals und mehr in einem Feed, auf großen Bühnen und in kleinen Hinterzimmern.
 
 Stöbere durch alles und plan im Kalender deine Woche. So findest du die Abende, für die es sich lohnt, rauszugehen.
 

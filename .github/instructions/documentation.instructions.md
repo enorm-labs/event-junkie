@@ -39,8 +39,8 @@ of the sentences.
       the checker asks whether Status says what was decided rather than whether the file opens with `## The short version`. A bare _"Accepted"_ tells a reader
       nothing, and repeating the decision under a second heading is the duplication the rest of this rule exists to prevent. **A generated document is
       skipped** — a file whose header says it is not edited by hand cannot be fixed here, and the generator would overwrite the attempt.
-    - **Voice-carrying copy is exempt.** [BRANDING.md](../../docs/BRANDING.md) and [LOGO_IDEAS.md](../../docs/LOGO_IDEAS.md) argue a case and hold a tone, which
-      is what the standard says it is not for. The glob covers them because it covers `docs/`; this sentence is the exemption. Everything else in `docs/` is in
+    - **Voice-carrying copy is exempt.** [BRANDING.md](../../docs/BRANDING.md), [DESCRIPTIONS.md](../../docs/DESCRIPTIONS.md) and
+      [LOGO_IDEAS.md](../../docs/LOGO_IDEAS.md) argue a case or hold a tone, which is what the standard says it is not for. The glob covers them because it covers `docs/`; this sentence is the exemption. Everything else in `docs/` is in
       scope, and `docs/ops/` and `docs/adr/` are where it matters most.
     - **STE fixes the form, not the substance.** A paragraph that says nothing becomes a short, clean paragraph that says nothing. When a passage cannot be
       rewritten because there is nothing under it, delete it and say so in the pull request.

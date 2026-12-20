@@ -21,7 +21,7 @@ MAX_SENTENCE = int(os.environ.get("STE_LINT_MAX_SENTENCE", "25"))
 MAX_STEP_SENTENCE = int(os.environ.get("STE_LINT_MAX_STEP_SENTENCE", "20"))
 MIN_LINES_FOR_SUMMARY = int(os.environ.get("STE_LINT_MIN_LINES_FOR_SUMMARY", "150"))
 
-EXEMPT = {"docs/BRANDING.md", "docs/LOGO_IDEAS.md"}
+EXEMPT = {"docs/BRANDING.md", "docs/DESCRIPTIONS.md", "docs/LOGO_IDEAS.md"}
 SHORT_VERSION = "## The short version"
 # An ADR's summary is its Status line, not a separate section: the reader wants the decision, and
 # repeating it under a second heading is the duplication the rest of this rule exists to prevent.

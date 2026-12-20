@@ -51,6 +51,7 @@ everything below — someone with a WireGuard tunnel open, not someone writing a
 | [PRODUCT_OVERVIEW.md](PRODUCT_OVERVIEW.md)         | What Event Junkie is and does today               |
 | [EVENT_SCOPE.md](EVENT_SCOPE.md)                   | Which kinds of event belong here, and which don't |
 | [BRANDING.md](BRANDING.md)                         | Name, voice, visual direction                     |
+| [DESCRIPTIONS.md](DESCRIPTIONS.md)                 | Ready-to-copy descriptions and pitches, EN and DE |
 | [LOGO_IDEAS.md](LOGO_IDEAS.md)                     | Candidate marks, and the case against each        |
 | [VISION_ROADMAP_IDEAS.md](VISION_ROADMAP_IDEAS.md) | Where this is going                               |
 
