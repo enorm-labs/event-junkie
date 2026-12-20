@@ -124,7 +124,7 @@ class MbiaOverviewPageScraper {
                 val live = LIVE_SUFFIX.find(line)
                 if (live != null) line.substring(0, live.range.first).trim() to ArtistRole.LIVE else line to ArtistRole.DJ
             }.filter { it.first.isNotBlank() }
-            .map { (name, role) -> (if (SPACED_LETTERS.matches(name)) name.replace(" ", "") else name) to role }
+            .map { (name, role) -> name.replace(SPACED_LETTERS) { it.value.replace(" ", "") } to role }
 
     private fun parseDate(text: String) = dateOrNull { Instant.parse(text).atZone(BERLIN).toLocalDate() }
 
@@ -155,8 +155,8 @@ class MbiaOverviewPageScraper {
         /** The bullet, `::` or `//` of a floor's style line. No act's name carries one. */
         val STYLE_LINE = Regex("""•|::|//""")
 
-        /** `L X S`, which other nights bill as `LXS` (event 20189). */
-        val SPACED_LETTERS = Regex("""\p{Lu}(?: \p{Lu})+""")
+        /** `L X S`, which other nights bill as `LXS` (event 20189): a whole line, or one side of a `B2B` (`L X S B2B EiLØ`). */
+        val SPACED_LETTERS = Regex("""(?<=^|\s[bB]2[bB]\s)\p{Lu}(?: \p{Lu})+(?=$|\s[bB]2[bB]\s)""")
 
         /** A placeholder, an `uvm.`, a note on the floor or a floor's heading (`Psy Floor`), not an act. */
         val NOT_AN_ACT =

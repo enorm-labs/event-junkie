@@ -6,6 +6,7 @@ import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.fixtureDocument
 import de.norm.events.scraper.wixFitted
 import io.kotest.matchers.collections.shouldBeEmpty
+import io.kotest.matchers.collections.shouldContainAll
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.nulls.shouldBeNull
@@ -219,5 +220,24 @@ class MbiaOverviewPageScraperTest {
 
         names.filter { "//" in it || "uvm" in it }.shouldBeEmpty()
         names.filter { it.startsWith("L") && it.length <= "L X S".length } shouldContainExactly listOf("LXS")
+    }
+
+    // Event 20189 prints the act with its partner on one line. The import splits the line at the `B2B`.
+    @Test
+    fun `closes up spaced letters on either side of a B2B, and in no other name`() {
+        val billed = listOf("L X S&nbsp;B2B EiLØ", "EiLØ b2b L X S", "DJ X", "Type O Negative", "DJ X B2B Type O Negative")
+        val html =
+            fixtureDocument("mbia/mbia-veranstaltungen.html", baseUrl)
+                .outerHtml()
+                .replace(">Vansessy<", billed.joinToString("</p><p>", prefix = ">", postfix = "<"))
+
+        val names =
+            scraper
+                .scrape(Jsoup.parse(html, baseUrl), baseUrl)
+                .single { it.title == "Nyctophilia Halloween SPCL" }
+                .artists
+                .map { it.name }
+
+        names shouldContainAll listOf("LXS B2B EiLØ", "EiLØ b2b LXS", "DJ X", "Type O Negative", "DJ X B2B Type O Negative")
     }
 }
