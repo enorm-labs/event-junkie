@@ -7,7 +7,7 @@ import org.junit.jupiter.api.Test
 import org.springframework.http.MediaType
 import org.springframework.r2dbc.core.await
 
-/** The operator's side of the Instagram picks: the list `scripts/post-picks.py` reads, and who may pick. */
+/** The operator's side of the Instagram picks: the list `scripts/post-picks.py` reads, and who may pick them or set "Our pick". */
 class PostPickAdminControllerTest : BaseControllerTest() {
     @BeforeEach
     fun seed() =
@@ -73,5 +73,36 @@ class PostPickAdminControllerTest : BaseControllerTest() {
 
         put("one@example.de", false).expectStatus().isNoContent
         allowed(emptyList())
+    }
+
+    @Test
+    fun `the our-pick flag is set apart from the post flag, and an unknown address is a 404`() {
+        fun put(
+            email: String,
+            enabled: Boolean
+        ) = webTestClient
+            .put()
+            .uri("/api/admin/accounts/can-pick-featured")
+            .contentType(MediaType.APPLICATION_JSON)
+            .bodyValue(CanPickFeaturedRequest(email, enabled))
+            .exchange()
+
+        fun accounts() =
+            webTestClient
+                .get()
+                .uri("/api/admin/accounts")
+                .exchange()
+                .expectBody()
+
+        put(" TWO@example.de ", true).expectStatus().isNoContent
+        put("nobody@example.de", true).expectStatus().isNotFound
+        accounts()
+            .jsonPath("$[?(@.canPickFeatured == true)].email")
+            .isEqualTo(listOf("two@example.de"))
+            .jsonPath("$[?(@.canPickPosts == true)].email")
+            .isEqualTo(emptyList<String>())
+
+        put("two@example.de", false).expectStatus().isNoContent
+        accounts().jsonPath("$[?(@.canPickFeatured == true)].email").isEqualTo(emptyList<String>())
     }
 }

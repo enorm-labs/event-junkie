@@ -37,10 +37,20 @@ data class CanPickPostsRequest(
     val enabled: Boolean
 )
 
-/** The events picked for the Instagram posts, and which account may pick. `scripts/post-picks.py` reads the list. */
+data class CanPickFeaturedRequest(
+    @Schema(description = "The account's address, as it signs in.", example = "operator@example.de")
+    val email: String,
+    @Schema(description = "True shows the account the \"Our pick\" button on every event page; false, the default, hides it. The picks stay.", example = "true")
+    val enabled: Boolean
+)
+
+/**
+ * The events picked for the Instagram posts, and which account may pick them or set "Our pick" (#7025) on the event page.
+ * `scripts/post-picks.py` reads the list.
+ */
 @RestController
 @RequestMapping("/api/admin")
-@Tag(name = "Admin: Post picks", description = "Events picked for the Instagram posts, and who may pick them")
+@Tag(name = "Admin: Post picks", description = "Events picked for the Instagram posts, and who may pick them or set \"Our pick\"")
 class PostPickAdminController(
     private val store: PostPickAdminStore
 ) {
@@ -61,6 +71,19 @@ class PostPickAdminController(
         val id = store.setCanPick(request.email, request.enabled) ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "No account with that address")
         // The id, never the address: the log leaves the cluster.
         logger.info { "Account $id ${if (request.enabled) "may" else "may no longer"} pick events for posts" }
+        return ResponseEntity.noContent().build()
+    }
+
+    @PutMapping("/accounts/can-pick-featured")
+    @Operation(summary = "Lets an account set \"Our pick\" on the event page, or withdraws it")
+    suspend fun canPickFeatured(
+        @RequestBody request: CanPickFeaturedRequest
+    ): ResponseEntity<Unit> {
+        val id =
+            store.setCanPickFeatured(request.email, request.enabled)
+                ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "No account with that address")
+        // The id, never the address: the log leaves the cluster.
+        logger.info { "Account $id ${if (request.enabled) "may" else "may no longer"} set our pick" }
         return ResponseEntity.noContent().build()
     }
 }

@@ -305,7 +305,8 @@ CREATE TABLE accounts.account (
     reminder_push boolean DEFAULT true NOT NULL,
     can_report boolean DEFAULT true NOT NULL,
     report_cap_exempt boolean DEFAULT false NOT NULL,
-    can_pick_posts boolean DEFAULT false NOT NULL
+    can_pick_posts boolean DEFAULT false NOT NULL,
+    can_pick_featured boolean DEFAULT false NOT NULL
 );
 
 --

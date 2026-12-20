@@ -334,6 +334,19 @@ export async function removePostPick(slug: string): Promise<void> {
   await unwrap(api.DELETE('/api/me/post-picks/{slug}', { params: { path: { slug } } }))
 }
 
+/**
+ * Makes the event "Our pick" until the end of its last day (#7025). A 403 for an account the
+ * operator did not allow, a 409 when the event is over.
+ */
+export async function addFeaturedPick(slug: string): Promise<void> {
+  await unwrap(api.PUT('/api/me/featured-picks/{slug}', { params: { path: { slug } } }))
+}
+
+/** Takes "Our pick" off the event, also one the admin app set. */
+export async function removeFeaturedPick(slug: string): Promise<void> {
+  await unwrap(api.DELETE('/api/me/featured-picks/{slug}', { params: { path: { slug } } }))
+}
+
 /** What a report is about (#5603), as its page's path names it. */
 export type ReportKind = 'events' | 'artists' | 'promoters' | 'venues'
 

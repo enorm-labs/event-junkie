@@ -15,6 +15,7 @@ import EventRow from '@/components/EventRow.vue'
 import EventShareActions from '@/components/EventShareActions.vue'
 import PageSection from '@/components/PageSection.vue'
 import PostPickToggle from '@/components/PostPickToggle.vue'
+import FeaturedPickToggle from '@/components/FeaturedPickToggle.vue'
 import RsvpToggle from '@/components/RsvpToggle.vue'
 import ReportProblem from '@/components/ReportProblem.vue'
 import EventWhen from '@/components/EventWhen.vue'
@@ -99,6 +100,11 @@ const enrichmentCredits = computed(() =>
 
 const isPast = computed(() => !!event.value && isPastEvent(event.value))
 const isRunning = computed(() => !!event.value && isRunningEvent(event.value))
+
+/** "Our pick" set or cleared on this page (#7025): the badge follows before the read cache does. */
+function setFeatured(featured: boolean) {
+  if (event.value) event.value = { ...event.value, featured }
+}
 
 function load() {
   loadEvent()
@@ -382,6 +388,12 @@ useStructuredData(() => (event.value ? eventPageJsonLd(event.value, locale.value
         <div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-start">
           <RsvpToggle v-if="event.slug" :slug="event.slug" />
           <PostPickToggle v-if="event.slug" :slug="event.slug" />
+          <FeaturedPickToggle
+            v-if="event.slug"
+            :slug="event.slug"
+            :featured="event.featured"
+            @update:featured="setFeatured"
+          />
 
           <EventShareActions
             ref="shareActions"

@@ -25,6 +25,8 @@ data class AccountResponse(
     val reportCapExempt: Boolean,
     @Schema(description = "True when the account may pick events for the Instagram posts (PUT /api/admin/accounts/can-pick-posts).")
     val canPickPosts: Boolean,
+    @Schema(description = "True when the account may set \"Our pick\" on the event page (PUT /api/admin/accounts/can-pick-featured).")
+    val canPickFeatured: Boolean,
     @Schema(description = "How many follows the account has: artists, venues, promoters, festivals, saved searches and watched acts.")
     val follows: Long,
     @Schema(description = "How many of the account's problem reports wait in the queue.")
@@ -56,6 +58,7 @@ class AccountAdminController(
                 it.canReport,
                 it.reportCapExempt,
                 it.canPickPosts,
+                it.canPickFeatured,
                 it.follows,
                 it.openReports
             )
