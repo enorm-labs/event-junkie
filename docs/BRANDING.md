@@ -250,7 +250,7 @@ question this section originally asked — which was "which mark wins", and had 
 | **Header, below `sm`** — 24 px                                    | **Small badge** — the same file                                                                                                                                       |
 | **Header, `sm` and up**, and the **footer**                       | The **framed wordmark** alone — `BrandLogo.vue`                                                                                                                       |
 | **`apple-touch-icon`**, PWA icons, mini sticker — 96 px and up    | **Stamp badge** — [`…-ej-badge-stamp.svg`](branding/mark-ej-badge-stamp.svg)                                                                                          |
-| **Instagram profile picture**                                     | **Letters of the stamp badge**, white on ink with no block — [`…-ej-badge-instagram.svg`](branding/mark-ej-badge-instagram.svg)                                       |
+| **Instagram and Facebook profile picture**                        | **Letters of the stamp badge**, white on ink with no block — [`…-ej-badge-instagram.svg`](branding/mark-ej-badge-instagram.svg)                                       |
 | **Home hero**, **About page**                                     | The **tagline stamp**, per locale — [`…-tagline-en.svg`](branding/lockup-club-stamp-tagline-en.svg) / [`…-tagline-de.svg`](branding/lockup-club-stamp-tagline-de.svg) |
 | **README, GitHub social preview, site `og:image`** — English-only | The **tagline stamp**, English — [`…-tagline-en.svg`](branding/lockup-club-stamp-tagline-en.svg)                                                                      |
 
@@ -276,7 +276,7 @@ than four marks (#6914).
 | **Clean** | Below 96 px — the header, the footer, the tab | Framed wordmark (Rubik Bold), small badge, favicon           |
 | **Rough** | 96 px and up                                  | Club stamp and tagline stamp, stamp badge (Rubik Distressed) |
 
-**The Instagram profile picture is the one exception to the block.** Instagram crops it to a circle, and a square that fits inside the circle leaves the letters
+**The Instagram and Facebook profile picture is the one exception to the block.** Both crop it to a circle, and a square that fits inside the circle leaves the letters
 too small in comments. It keeps the tilt, the letters and the one ink, and the ground fills the circle.
 
 **A new logo surface picks from the family, not from scratch.** Wide or square decides frame or block; its size decides the texture. The `BETA` marker
@@ -664,8 +664,10 @@ conflict, a model sides with the vibe.
   badge in white on the `#0b0b0c` ground of `apple-touch-icon.png`, square and full-bleed, rendered with `rsvg-convert` and flattened to RGB. The badge fills
   78 % of the two plain icons, as on the touch icon, and 54 % of the maskable one, which keeps the tilted square inside the circle Android masks with.
   `favicon.ico` holds the 16 and 32 px renderings of `favicon.svg`'s light scheme.
-- **Instagram profile picture** → `docs/branding/mark-ej-badge-instagram.png`, 1080 × 1080, rendered from the `.svg` beside it with
-  `rsvg-convert -w 1080 -h 1080`. The upload is by hand, in the Instagram app.
+- **Instagram and Facebook profile picture** → `docs/branding/mark-ej-badge-instagram.png`, 1080 × 1080, rendered from the `.svg` beside it with
+  `rsvg-convert -w 1080 -h 1080`. The upload is by hand, in the Instagram app and on the Facebook Page.
+- **Meta app icon** → `events-frontend/public/icon-512.png`, uploaded by hand under **App settings → Basic**. Meta accepts 512 to 1024 px, so the 1080 px
+  profile picture may be refused.
 - **Instagram posts** → `scripts/post-slides.py`. `draft` writes a post file from the picks, and `build` checks the events again and renders the slides and the
   caption to `temp/instagram/`. The design is in that script: ink, paper and violet grounds, Geist, and the stamp. `scripts/post-publish.py` publishes it.
 - **Logo in the app** → `src/components/EjBadge.vue` (icon and chrome), `ClubStamp.ts` + `ClubStamp.{en,de}.vue` (the lockup, lazy-loaded per locale) and
