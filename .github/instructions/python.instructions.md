@@ -7,7 +7,7 @@ paths:
 
 # Python
 
-The scripts under `scripts/`, `deploy/alerts/` and `deploy/dashboards/`, plus `infra/check_user_data.py`, and nothing else. Not a Python project: no
+The scripts under `scripts/` and `deploy/`, plus `infra/check_user_data.py`, and nothing else. Not a Python project: no
 `pyproject.toml`, no venv, no test runner. `scripts/README.md` § The short version carries the decisions; this is what they mean when you edit a `.py` file.
 
 - **Standard library only, with `argparse`.** `ste_lint.py` and everything under `deploy/` are copied to a node and run under the `python3` there, where
