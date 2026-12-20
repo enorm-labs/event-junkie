@@ -180,7 +180,7 @@ data class AccountCounts(
     val sessions: Long
 )
 
-internal const val ACCOUNT_COLUMNS = "id, email, locale, created_at, last_sign_in_at, change_push, reminder_push, can_report, report_cap_exempt"
+internal const val ACCOUNT_COLUMNS = "id, email, locale, created_at, last_sign_in_at, change_push, reminder_push, can_report, report_cap_exempt, can_pick_posts"
 
 internal fun toAccount(row: Readable) =
     Account(
@@ -192,5 +192,6 @@ internal fun toAccount(row: Readable) =
         changePush = row.required("change_push", Boolean::class.javaObjectType),
         reminderPush = row.required("reminder_push", Boolean::class.javaObjectType),
         canReport = row.required("can_report", Boolean::class.javaObjectType),
-        reportCapExempt = row.required("report_cap_exempt", Boolean::class.javaObjectType)
+        reportCapExempt = row.required("report_cap_exempt", Boolean::class.javaObjectType),
+        canPickPosts = row.required("can_pick_posts", Boolean::class.javaObjectType)
     )

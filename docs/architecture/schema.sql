@@ -304,7 +304,8 @@ CREATE TABLE accounts.account (
     change_push boolean DEFAULT true NOT NULL,
     reminder_push boolean DEFAULT true NOT NULL,
     can_report boolean DEFAULT true NOT NULL,
-    report_cap_exempt boolean DEFAULT false NOT NULL
+    report_cap_exempt boolean DEFAULT false NOT NULL,
+    can_pick_posts boolean DEFAULT false NOT NULL
 );
 
 --
@@ -414,6 +415,15 @@ CREATE TABLE accounts.passkey_challenge (
     challenge bytea NOT NULL,
     account_id uuid,
     expires_at timestamp with time zone NOT NULL
+);
+
+--
+-- Name: post_pick; Type: TABLE; Schema: accounts; Owner: -
+--
+
+CREATE TABLE accounts.post_pick (
+    event_id bigint NOT NULL,
+    picked_at timestamp with time zone DEFAULT now() NOT NULL
 );
 
 --
@@ -1319,6 +1329,13 @@ ALTER TABLE ONLY accounts.passkey
 
 ALTER TABLE ONLY accounts.passkey
     ADD CONSTRAINT passkey_pkey PRIMARY KEY (id);
+
+--
+-- Name: post_pick post_pick_pkey; Type: CONSTRAINT; Schema: accounts; Owner: -
+--
+
+ALTER TABLE ONLY accounts.post_pick
+    ADD CONSTRAINT post_pick_pkey PRIMARY KEY (event_id);
 
 --
 -- Name: push_cursor push_cursor_pkey; Type: CONSTRAINT; Schema: accounts; Owner: -

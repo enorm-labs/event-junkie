@@ -86,6 +86,7 @@ class InactiveAccountCleanupTest : BaseControllerTest() {
         NotificationStore(databaseClient),
         ReportStore(databaseClient),
         PasskeyStore(databaseClient),
+        PostPickStore(databaseClient),
         StaticListableBeanFactory(if (mailer == null) emptyMap() else mapOf("mailer" to mailer)).getBeanProvider(Mailer::class.java),
         metrics,
         clock,

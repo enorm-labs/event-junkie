@@ -14,6 +14,7 @@ import EventMoreDates from '@/components/EventMoreDates.vue'
 import EventRow from '@/components/EventRow.vue'
 import EventShareActions from '@/components/EventShareActions.vue'
 import PageSection from '@/components/PageSection.vue'
+import PostPickToggle from '@/components/PostPickToggle.vue'
 import RsvpToggle from '@/components/RsvpToggle.vue'
 import ReportProblem from '@/components/ReportProblem.vue'
 import EventWhen from '@/components/EventWhen.vue'
@@ -380,6 +381,7 @@ useStructuredData(() => (event.value ? eventPageJsonLd(event.value, locale.value
         -->
         <div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-start">
           <RsvpToggle v-if="event.slug" :slug="event.slug" />
+          <PostPickToggle v-if="event.slug" :slug="event.slug" />
 
           <EventShareActions
             ref="shareActions"

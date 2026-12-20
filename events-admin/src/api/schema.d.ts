@@ -267,6 +267,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/accounts/can-pick-posts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Lets an account pick events for the Instagram posts, or withdraws it */
+        put: operations["canPickPosts"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/venues": {
         parameters: {
             query?: never;
@@ -823,6 +840,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/post-picks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The picked events, by date */
+        get: operations["list_2"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/instagram/venues": {
         parameters: {
             query?: never;
@@ -854,7 +888,7 @@ export interface paths {
          * Drafts in one state, the soonest night first
          * @description Drafts of one venue and night sit together, newest post first. The order is fixed: a `sort` parameter is ignored.
          */
-        get: operations["list_2"];
+        get: operations["list_3"];
         put?: never;
         post?: never;
         delete?: never;
@@ -965,7 +999,7 @@ export interface paths {
          * Proposed fixes, each with its evidence
          * @description Newest first, with id as a tie-break so a page boundary is stable. The order is fixed: a `sort` parameter is ignored. A suggestion is a proposal and never a write: apply one with PUT /api/admin/events/{id}.
          */
-        get: operations["list_3"];
+        get: operations["list_4"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1090,7 +1124,7 @@ export interface paths {
             cookie?: never;
         };
         /** Every account, oldest first */
-        get: operations["list_4"];
+        get: operations["list_5"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2606,6 +2640,18 @@ export interface components {
              */
             enabled: boolean;
         };
+        CanPickPostsRequest: {
+            /**
+             * @description The account's address, as it signs in.
+             * @example operator@example.de
+             */
+            email: string;
+            /**
+             * @description True shows the account the pick button on every event page; false, the default, hides it. The picks stay.
+             * @example true
+             */
+            enabled: boolean;
+        };
         ResolveRequest: {
             /**
              * @description The subject's kind from the list
@@ -3432,6 +3478,16 @@ export interface components {
              */
             totalPages: number;
         };
+        /** @description One event picked for the Instagram posts */
+        PostPickResponse: {
+            slug: string;
+            title: string;
+            /** Format: date */
+            eventDate: string;
+            venue: string;
+            /** Format: date-time */
+            pickedAt: string;
+        };
         /** @description An event the model drafted from an Instagram post */
         InstagramDraftResponse: {
             /** Format: int64 */
@@ -4249,6 +4305,8 @@ export interface components {
             canReport: boolean;
             /** @description True when the cap of 200 open reports does not apply (PUT /api/admin/accounts/report-cap-exempt). */
             reportCapExempt: boolean;
+            /** @description True when the account may pick events for the Instagram posts (PUT /api/admin/accounts/can-pick-posts). */
+            canPickPosts: boolean;
             /**
              * Format: int64
              * @description How many follows the account has: artists, venues, promoters, festivals, saved searches and watched acts.
@@ -5070,6 +5128,28 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["CanReportRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    canPickPosts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CanPickPostsRequest"];
             };
         };
         responses: {
@@ -6129,6 +6209,29 @@ export interface operations {
             };
         };
     };
+    list_2: {
+        parameters: {
+            query?: {
+                /** @description Earliest event date (inclusive), ISO-8601. Defaults to today in Berlin. */
+                from?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PostPickResponse"][];
+                };
+            };
+        };
+    };
     venues: {
         parameters: {
             query?: never;
@@ -6149,7 +6252,7 @@ export interface operations {
             };
         };
     };
-    list_2: {
+    list_3: {
         parameters: {
             query?: {
                 /**
@@ -6312,7 +6415,7 @@ export interface operations {
             };
         };
     };
-    list_3: {
+    list_4: {
         parameters: {
             query?: {
                 /**
@@ -6497,7 +6600,7 @@ export interface operations {
             };
         };
     };
-    list_4: {
+    list_5: {
         parameters: {
             query?: never;
             header?: never;

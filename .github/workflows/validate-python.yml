@@ -124,6 +124,9 @@ jobs:
       - name: orphan-venues lists no venue with an event, a source or a manual place
         run: python3 scripts/test_orphan_venues.py
 
+      - name: post-picks lists the operator's picks first and varies the rest
+        run: python3 scripts/test_post_picks.py
+
       - name: seed-sources --enable leaves a closed venue's source off
         run: python3 scripts/test_seed_sources.py
 

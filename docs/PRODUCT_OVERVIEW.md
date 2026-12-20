@@ -236,6 +236,8 @@ the first column. It fails in two cases:
 | `/api/me/rsvps`                        | The account's RSVPs, event slug to status                                                                    |
 | `/api/me/reports`                      | The account's open problem reports, at most 200 (#4399, #5604)                                               |
 | `/api/me/reports/{kind}/{slug}`        | Reporting a problem with an event, act, promoter or venue, replacing the report, or withdrawing it           |
+| `/api/me/post-picks`                   | The events the operator picked for the Instagram posts; a 403 for every other account                        |
+| `/api/me/post-picks/{slug}`            | Picking an event for the Instagram posts, or taking it off; a 403 for every other account                    |
 | `/api/me/rsvps/{slug}`                 | Set, change or withdraw "interested" or "going" for an event                                                 |
 | `/api/me/rsvps/upcoming`               | RSVPed events not over yet, by date                                                                          |
 | `/api/me/rsvps/past`                   | RSVPed events that are over, latest first                                                                    |
