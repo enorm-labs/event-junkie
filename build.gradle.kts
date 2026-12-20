@@ -126,6 +126,15 @@ subprojects {
         }
     }
 
+    // mockk and Mockito bring objenesis onto every test classpath; nothing shipped carries it.
+    plugins.withId("java") {
+        dependencies.constraints {
+            add("testImplementation", "org.objenesis:objenesis:${property("objenesis.version")}") {
+                because("before 3.6 it is affected by CVE-2026-116486 (low)")
+            }
+        }
+    }
+
     // This repository's detekt rules, on every module's classpath, :detekt-rules included. That is not a cycle:
     // `detekt` consumes the jar, and building the jar does not consume `detekt`.
     // Without them detekt rejects the `event-junkie` section of `detekt.yml` as misspelled.
