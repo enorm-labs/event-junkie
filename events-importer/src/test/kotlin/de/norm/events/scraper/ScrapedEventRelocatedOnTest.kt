@@ -7,7 +7,7 @@ import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
 import java.time.LocalDate
 
-/** [toEventEntity] on a show that moves house and date at once: the row it left names both, as the note states them (#3613). */
+/** [ScrapedEvent.toEventEntity] on a show that moves house and date at once: the row it left names both, as the note states them (#3613). */
 class ScrapedEventRelocatedOnTest {
     @Test
     fun `toEventEntity stores the house and the new date of a show that moved both`() {

@@ -57,8 +57,8 @@ class HavannaWebsiteImporterTest {
             result.events shouldHaveSize 2 * HavannaWeeklyNight.OCCURRENCE_WEEKS
             result.events.map { it.sourceId }.distinct() shouldHaveSize result.events.size
             result.events.first().sourceId shouldBe "havanna:2026-07-31-friday"
-            result.events.map { it.eventDate }.min() shouldBe LocalDate.of(2026, 7, 31)
-            result.events.map { it.eventDate }.max() shouldBe LocalDate.of(2026, 9, 19)
+            result.events.minOf { it.eventDate } shouldBe LocalDate.of(2026, 7, 31)
+            result.events.maxOf { it.eventDate } shouldBe LocalDate.of(2026, 9, 19)
         }
 
     @Test

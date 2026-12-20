@@ -464,7 +464,7 @@ private fun parseLineupSections(
     }
 }
 
-/** [bodyLines] with the blank lines kept, which end a [parseLineupSections] section. */
+/** [SaalchenOverviewPageScraper.bodyLines] with the blank lines kept, which end a [parseLineupSections] section. */
 private fun rawBodyLines(row: Element): List<String> =
     row
         .selectFirst(".body-content")

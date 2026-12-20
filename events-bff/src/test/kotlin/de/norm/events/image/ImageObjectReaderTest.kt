@@ -236,7 +236,7 @@ class ImageObjectReaderTest {
 
         override fun close() = Unit
 
-        override fun <ReturnT : Any?> getObject(
+        override fun <ReturnT> getObject(
             getObjectRequest: GetObjectRequest,
             asyncResponseTransformer: AsyncResponseTransformer<GetObjectResponse, ReturnT>
         ): CompletableFuture<ReturnT> = CompletableFuture.failedFuture(failure)
@@ -258,7 +258,7 @@ class ImageObjectReaderTest {
         override fun close() = Unit
 
         @Suppress("UNCHECKED_CAST")
-        override fun <ReturnT : Any?> getObject(
+        override fun <ReturnT> getObject(
             getObjectRequest: GetObjectRequest,
             asyncResponseTransformer: AsyncResponseTransformer<GetObjectResponse, ReturnT>
         ): CompletableFuture<ReturnT> {
@@ -289,7 +289,7 @@ class ImageObjectReaderTest {
 
         override fun close() = Unit
 
-        override fun <ReturnT : Any?> getObject(
+        override fun <ReturnT> getObject(
             getObjectRequest: GetObjectRequest,
             asyncResponseTransformer: AsyncResponseTransformer<GetObjectResponse, ReturnT>
         ): CompletableFuture<ReturnT> = CompletableFuture<ReturnT>().also { called.complete(Unit) }

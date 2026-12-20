@@ -25,7 +25,8 @@ import java.time.Clock
  * 2. [NeueZukunftApiScraper] parses it into [de.norm.events.scraper.ScrapedEvent]s.
  *
  * The boot API sends no ETag / Last-Modified, so `etag` / `lastModified` are ignored and every
- * import returns [ImportResult.Success] (never [ImportResult.NotModified]). Re-imports stay
+ * import returns [ImportResult.Success][de.norm.events.scraper.ImportResult.Success]
+ * (never [ImportResult.NotModified][de.norm.events.scraper.ImportResult.NotModified]). Re-imports stay
  * cheap and safe because persistence upserts idempotently by `sourceId`.
  *
  * @see NeueZukunftApiScraper for the JSON parsing logic.

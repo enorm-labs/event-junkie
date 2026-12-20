@@ -10,7 +10,7 @@ import tools.jackson.databind.DeserializationFeature
  *
  * Spring Boot disables `FAIL_ON_UNKNOWN_PROPERTIES`, so `PATCH /api/admin/event-sources/{slug}`
  * accepted any JSON, kept what it recognised, and answered `200` with the unchanged row. Every
- * field of [de.norm.events.scraper.EventSourceUpdateRequest] is nullable for correct PATCH
+ * field of [de.norm.events.importing.EventSourceUpdateRequest] is nullable for correct PATCH
  * semantics, so a body with no recognised field was indistinguishable from one asking for nothing.
  * `scripts/apply-licence-review.py` reported "Wrote 85 of 85" against a server whose columns did
  * not exist yet. A write that reports success and does nothing is the worst available failure,

@@ -5,7 +5,7 @@ import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
 import java.time.LocalDate
 
-/** [toEventEntity] on a postponed show whose note names the new date in a form other than "auf den 01.10.2026". */
+/** [ScrapedEvent.toEventEntity] on a postponed show whose note names the new date in a form other than "auf den 01.10.2026". */
 class ScrapedEventNewDateTest {
     @Test
     fun `toEventEntity schedules the new date's row when the note writes the date without a year, in words or as a month`() {

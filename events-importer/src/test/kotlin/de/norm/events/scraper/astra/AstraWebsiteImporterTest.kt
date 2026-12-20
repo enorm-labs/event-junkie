@@ -222,7 +222,7 @@ class AstraWebsiteImporterTest {
             <div class="gig__description"><p>Ein Abend.<br><br>Line-Up:<br>Someone Else</p></div></article></main></body></html>
             """.trimIndent()
 
-        private val TEASER_DETAIL =
+        private const val TEASER_DETAIL =
             """
             <html><body><main class="page-content"><article><header class="event">
             <div class="event__left-col"><div class="event__date event__date--full">13.06.26</div></div>

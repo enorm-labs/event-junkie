@@ -16,13 +16,14 @@ import org.springframework.stereotype.Component
  * server-side, but its Wagtail headless CMS exposes every upcoming event over a public JSON
  * REST API — possible without a headless browser and far more stable than any HTML scrape
  * (ADR-007 §"Selector Strategy" — structured data is priority 1):
- * 1. Build the CMS query from the configured API base ([buildRequestUrl]) — all upcoming
+ * 1. Build the CMS query from the configured API base — all upcoming
  * `EventPage`s ordered by date, one request (ADR-007 first-page-only).
  * 2. Fetch the JSON body via [ApiClient.fetchJson] (shared politeness throttle and User-Agent).
  * 3. Parse it into [de.norm.events.scraper.ScrapedEvent]s via [FestsaalApiScraper].
  *
  * The API sends no ETag / Last-Modified, so `etag` / `lastModified` are ignored and every
- * import returns [ImportResult.Success] (never [ImportResult.NotModified]). Re-imports stay
+ * import returns [ImportResult.Success][de.norm.events.scraper.ImportResult.Success]
+ * (never [ImportResult.NotModified][de.norm.events.scraper.ImportResult.NotModified]). Re-imports stay
  * cheap and safe because persistence upserts idempotently by `sourceId`.
  *
  * @see FestsaalApiScraper for the JSON parsing logic.

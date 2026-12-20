@@ -373,8 +373,8 @@ internal fun splitMixedGenres(tags: List<String>): List<String> {
     return tags
         .mapNotNull { tag ->
             when (tag) {
-                GARAGE -> if (GenreFamily.ELECTRONIC in families) "UK Garage" else "Garage-Rock"
-                CROSSOVER -> tag.takeUnless { GenreFamily.JAZZ_BLUES in families }
+                GARAGE -> if (ELECTRONIC in families) "UK Garage" else "Garage-Rock"
+                CROSSOVER -> tag.takeUnless { JAZZ_BLUES in families }
                 else -> tag
             }
         }.distinct()

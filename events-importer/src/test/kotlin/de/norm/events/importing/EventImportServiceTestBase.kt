@@ -105,7 +105,7 @@ abstract class EventImportServiceTestBase {
     protected val festivalLinker: FestivalLinker = mockk(relaxed = true)
 
     /**
-     * Stubbed: the cache would reach the network for a `robots.txt`. [RobotsRulesCacheTest] covers it.
+     * Stubbed: the cache would reach the network for a `robots.txt`. [RobotsRulesCacheTest][de.norm.events.scraper.RobotsRulesCacheTest] covers it.
      */
     protected val robotsRulesCache: RobotsRulesCache =
         mockk<RobotsRulesCache>().also {

@@ -8,7 +8,7 @@ import org.springframework.stereotype.Service
 /**
  * Keeps the image cache's gauges current, because a gauge here cannot fetch its own value.
  *
- * The reasoning is [MetricsRefreshService][de.norm.events.scraper.MetricsRefreshService]'s and is not
+ * The reasoning is [MetricsRefreshService][de.norm.events.importing.MetricsRefreshService]'s and is not
  * repeated: Micrometer reads a gauge synchronously on the thread serving `/actuator/prometheus`, and
  * every query this module can make suspends.
  *

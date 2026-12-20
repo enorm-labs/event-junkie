@@ -43,10 +43,7 @@ class LogeOverviewPageScraper {
         document: Document,
         baseUrl: String
     ): List<ScrapedEvent> {
-        val events = WixEventsWarmupData.events(document, EventSource.LOGE)
-        if (events == null) {
-            return emptyList()
-        }
+        val events = WixEventsWarmupData.events(document, EventSource.LOGE) ?: return emptyList()
         return events.parseListing(logger, "Loge overview event") { node ->
             parseEvent(node, baseUrl)
         }

@@ -22,7 +22,7 @@ data class ImportRunFieldStatsEntity(
     /** Groups the rows one run writes. Minted by the importer; there is no run table to draw from. */
     val runId: UUID,
     val sourceId: Long,
-    /** A [TrackedField] key. Renaming one starts a new series and orphans the old baseline. */
+    /** A [TrackedField][de.norm.events.scraper.TrackedField] key. Renaming one starts a new series and orphans the old baseline. */
     val field: String,
     val eventsTotal: Int,
     val eventsWithValue: Int,

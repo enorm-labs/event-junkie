@@ -185,8 +185,6 @@ class AssociationSyncService(
 
         fun pinned(field: PinnedField): List<EventEntity> = savedEvents.filter { field in pinsBySourceId.getValue(it.sourceId) }
 
-        fun unpinned(field: PinnedField): List<EventEntity> = savedEvents.filterNot { field in pinsBySourceId.getValue(it.sourceId) }
-
         fun sourceIds(field: PinnedField): Set<String> = pinned(field).mapTo(mutableSetOf()) { it.sourceId }
 
         fun countChanged(

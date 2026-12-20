@@ -30,8 +30,8 @@ import java.time.Clock
  * would freeze the recurrence horizon: the resident night's occurrences derive from "today", so
  * a 304 on an unchanged calendar would stop that window advancing (the reason
  * [de.norm.events.scraper.havanna.HavannaWebsiteImporter] re-fetches every run). `etag` /
- * `lastModified` are ignored and every import returns [ImportResult.Success] with `null` cache
- * headers — never [ImportResult.NotModified]. Re-imports stay cheap and safe because
+ * `lastModified` are ignored and every import returns [ImportResult.Success][de.norm.events.scraper.ImportResult.Success] with `null` cache
+ * headers — never [ImportResult.NotModified][de.norm.events.scraper.ImportResult.NotModified]. Re-imports stay cheap and safe because
  * persistence upserts idempotently by `sourceId`.
  *
  * @see HumboldthainApiScraper for the JSON parsing and recurrence expansion.

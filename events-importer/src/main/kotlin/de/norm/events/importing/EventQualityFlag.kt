@@ -19,7 +19,7 @@ enum class QualityFlagKind(
     /** An artist name with nothing a slug can keep, such as `-` (#1553). */
     SLUGLESS_ARTIST,
 
-    /** An artist name [isNonArtistName] refuses: a placeholder, a role label, a segment. */
+    /** An artist name [isNonArtistName][de.norm.events.scraper.isNonArtistName] refuses: a placeholder, a role label, a segment. */
     NON_ARTIST_NAME,
 
     /** A title-derived name the event also credits as its promoter, held back unbilled (#1772). */

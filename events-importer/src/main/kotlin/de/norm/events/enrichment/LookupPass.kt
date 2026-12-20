@@ -8,7 +8,7 @@ import kotlin.time.TimeSource
 
 private val logger = KotlinLogging.logger {}
 
-/** What one lookup pass of an [ArtistLookupSweep] tick owed and stored; [OFF] for a switched-off lookup. */
+/** What one lookup pass of an [ArtistLookupSweep][de.norm.events.importing.ArtistLookupSweep] tick owed and stored; [OFF] for a switched-off lookup. */
 data class LookupPass(
     val owed: Int,
     val stored: Int

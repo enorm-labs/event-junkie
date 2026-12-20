@@ -5,7 +5,6 @@ import de.norm.events.event.EventType
 import de.norm.events.scraper.CalendarProperty
 import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.ICAL_LOCAL_DATE_TIME
-import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.blankToNull
 import de.norm.events.scraper.calendarEvents
@@ -64,7 +63,7 @@ class KallaschCalendarScraper(
         val recurring = entry.containsKey("RRULE") || entry.containsKey("RDATE")
         val slug = extractEventSlug(url, PATH_PREFIX)
         val billsAct = eventType == EventType.CONCERT.name && category != OPEN_MIC && !recurring && !SING_ALONG_HEAD.containsMatchIn(summary)
-        val artists = if (billsAct) headlinersFromTitle(title) else emptyList<ScrapedArtist>()
+        val artists = if (billsAct) headlinersFromTitle(title) else emptyList()
         return dates.map { date ->
             val end = duration?.let { date.atTime(start.toLocalTime()).plus(it) }
             ScrapedEvent(

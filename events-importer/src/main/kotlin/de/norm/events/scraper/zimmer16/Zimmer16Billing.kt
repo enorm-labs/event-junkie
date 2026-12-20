@@ -97,10 +97,10 @@ private fun actsOfSide(
     coBilled(words, description)?.let { acts -> return acts.map { ScrapedArtist(name = it) } }
     val runs =
         (words.size - 1 downTo 2).flatMap { length ->
-            listOf(
+            listOfNotNull(
                 words.take(length).takeUnless { words[length].lowercase() in CO_BILL_WORDS },
                 words.takeLast(length).takeUnless { words[words.size - length - 1].lowercase() in CO_BILL_WORDS }
-            ).filterNotNull().filter { run -> run.all { it.first().isUpperCase() } }
+            ).filter { run -> run.all { it.first().isUpperCase() } }
         }
     return (listOf(side.text) + runs.map { run -> run.joinToString(" ").trim { it in EDGE_PUNCTUATION } })
         .firstOrNull { isActShaped(it) && repeats(description, it) }

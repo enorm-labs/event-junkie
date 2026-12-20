@@ -30,6 +30,7 @@ import java.time.Duration
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.TimeUnit
 import javax.net.ssl.SSLHandshakeException
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * [VenueSiteProber] against a local server, through the same `robots.txt`-checking client the importer uses.
@@ -117,7 +118,7 @@ class VenueSiteProberTest {
             routes["/slow"] = MockResponse.Builder().headersDelay(10, TimeUnit.SECONDS).build()
             var returned: ProbeResult? = null
             val probe = launch { returned = prober().probe(url("/slow")) }
-            while ("/slow" !in paths) delay(10)
+            while ("/slow" !in paths) delay(10.milliseconds)
 
             probe.cancelAndJoin()
 

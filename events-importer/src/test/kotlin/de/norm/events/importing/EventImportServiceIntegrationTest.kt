@@ -683,7 +683,7 @@ class EventImportServiceIntegrationTest : BaseControllerTest() {
      * Test configuration that provides a mock [EventImporter] for CASSIOPEIA and a
      * fixed [Clock] for the import pipeline.
      *
-     * The mock importer uses `@Primary` to override the real [CassiopeiaWebsiteImporter]
+     * The mock importer uses `@Primary` to override the real [CassiopeiaWebsiteImporter][de.norm.events.scraper.cassiopeia.CassiopeiaWebsiteImporter]
      * bean, ensuring the integration test controls what the importer returns without
      * making real HTTP requests.
      *

@@ -108,7 +108,7 @@ class AnthropicPostExtractor(
 
         val mapper: JsonMapper = JsonMapper.builder().build()
 
-        val SYSTEM_PROMPT =
+        const val SYSTEM_PROMPT =
             """
             You read one Instagram post of a music or culture venue in Berlin and list the events it announces at that venue.
             The user's message is a JSON document with the venue, the day of the post (postedOn, postedOnWeekday), the caption and the number of images. The post's images follow it. The caption can be empty.

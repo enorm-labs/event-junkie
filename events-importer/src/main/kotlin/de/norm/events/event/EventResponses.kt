@@ -87,9 +87,8 @@ data class EventResponse(
          * Converts an [EventEntity] plus its resolved associations to an API response.
          *
          * Named `fromEntity` (rather than `fromDomain` like other response DTOs) because
-         * the domain [Event] holds full [Artist]/[Promoter] objects whereas the API response
-         * uses flat IDs. Building from the entity + pre-resolved association lists avoids
-         * an unnecessary domain round-trip and keeps the mapping straightforward.
+         * there is no domain object to build from: the response uses flat IDs, and building from the
+         * entity plus pre-resolved association lists keeps the mapping straightforward.
          */
         fun fromEntity(
             entity: EventEntity,

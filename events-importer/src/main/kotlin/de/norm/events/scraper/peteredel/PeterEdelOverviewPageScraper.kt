@@ -36,7 +36,6 @@ import de.norm.events.scraper.parseTime
 import de.norm.events.scraper.parseTitleStatus
 import de.norm.events.scraper.peteredel.PeterEdelOverviewPageScraper.Companion.DESCRIPTION_CUES
 import de.norm.events.scraper.peteredel.PeterEdelOverviewPageScraper.Companion.VENUE_FORMAT_KEYWORDS
-import de.norm.events.scraper.peteredel.PeterEdelOverviewPageScraper.Companion.bookingNoteAndSubtitle
 import de.norm.events.scraper.resolveUrl
 import de.norm.events.scraper.splitSupportActs
 import de.norm.events.scraper.stripArtistSuffix

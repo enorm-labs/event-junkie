@@ -407,7 +407,7 @@ class FlyerLineupCheckTest : BaseControllerTest() {
 
         val mapper: JsonMapper = JsonMapper.builder().build()
 
-        val SAVORY =
+        const val SAVORY =
             """
             SAVORY
             {day}

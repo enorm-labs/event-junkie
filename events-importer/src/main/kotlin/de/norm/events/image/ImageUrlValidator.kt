@@ -30,7 +30,7 @@ import java.net.UnknownHostException
  * asks it first as well, so a refused image URL is a plain `Rejected` and not a `WARN`.
  *
  * **`open` only so a test can permit loopback.** [ImageFetcher]'s own suite runs against a local
- * HTTP server, which this class refuses by design. The refusal is asserted in [ImageUrlValidatorTest]
+ * HTTP server, which this class refuses by design. The refusal is asserted in `ImageUrlValidatorTest`
  * against the real implementation, so overriding it there costs no coverage of the control itself.
  */
 @Component

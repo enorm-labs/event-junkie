@@ -14,7 +14,7 @@ import org.springframework.data.domain.Sort
 import org.springframework.stereotype.Service
 
 /**
- * Runs each module's own name search for one [term], so the header finds what the list pages find:
+ * Runs each module's own name search for one term, so the header finds what the list pages find:
  * the same folding, the same typo pass (#2428), the same licence gate on events. Concurrently,
  * because a visitor is waiting on every keystroke; that holds four of the pool's connections at once,
  * and five for the results page's past group.

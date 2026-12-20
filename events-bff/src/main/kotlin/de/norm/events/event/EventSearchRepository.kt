@@ -283,7 +283,7 @@ class EventSearchRepository(
      * [EventFilter.from] means "starts on or after", which keeps a running event out of Upcoming
      * (`from = tomorrow`) while Today carries it. [EventFilter.on] is the Today case, and
      * [EventFilter.over] the search page's past group. "Not over" carries the late-night grace (#299),
-     * see [lateNightGrace].
+     * see [notOverOn].
      */
     private fun appendDateRange(
         filter: EventFilter,

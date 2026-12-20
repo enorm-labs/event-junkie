@@ -385,7 +385,7 @@ class KaterOverviewPageScraper(
         /** A guest credit that names a format and nobody: `Live Vocals`, `Live Rap`. */
         val PERFORMANCE_CREDIT = Regex("""(?:live\s+)?(?:vocals?|rap|percussion|sax(?:ophone)?)""", RegexOption.IGNORE_CASE)
 
-        /** A bracketed performance-format marker appended to an act ("Vovolectr0 [LIVE]"). */
+        /** A bracketed performance-format marker appended to an act (`Vovolectr0 [LIVE]`). */
         val FORMAT_MARKER = Regex("""\s*\[[^\]]*]\s*$""")
 
         /** Capture-group indices of [SCHEDULE_PATTERN]; the closing half's groups are empty when the line has none. */

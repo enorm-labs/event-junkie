@@ -114,7 +114,7 @@ class AnthropicFlyerReader(
 
         val mapper: JsonMapper = JsonMapper.builder().build()
 
-        val SYSTEM_PROMPT =
+        const val SYSTEM_PROMPT =
             """
             You read the flyer of one music event in Berlin for a data-quality review.
             The image is the flyer. The user's message is a JSON document with the event's title, eventDate and eventWeekday.

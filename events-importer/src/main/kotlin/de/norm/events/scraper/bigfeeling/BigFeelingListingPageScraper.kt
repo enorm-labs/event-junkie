@@ -27,7 +27,7 @@ enum class BigFeelingVenue(
 /**
  * Pure parser for the BigFeeling programme on `/de/veranstaltungen`, one Drupal view of all three halls. Each card prints the
  * start with its UTC offset, the categories, the title, the hall, the poster and the link to the event's page on the hall's
- * own site. Only the [venue]'s cards are kept.
+ * own site. Only the `venue`'s cards are kept.
  *
  * The categories type the night: `Konzerte` and `Comedy` decide it, the others leave it to the title. A title word
  * ([VENUE_KEYWORDS]) beats them. A recurring night's date tail (`Ü50 Party 01/2027 - 29.01.2027`) is cut from the title. `Für Kinder` marks a

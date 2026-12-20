@@ -44,7 +44,7 @@ import java.time.LocalTime
  * Recently-passed nights stay on the page and are dropped centrally at persistence
  * (`EventUpsertService`), so this parser returns every dated night as-is.
  *
- * @see JunctionBarMusicWebsiteImporter for the fetch orchestration (listing → monthly pages).
+ * @see JunctionBarWebsiteImporter for the fetch orchestration (listing → monthly pages).
  */
 @Suppress("TooManyFunctions") // Cohesive single-responsibility parser; the inline markup needs several small field extractors.
 class JunctionBarMusicOverviewPageScraper {

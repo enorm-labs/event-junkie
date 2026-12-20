@@ -67,7 +67,7 @@ class EventImportService(
     /** Takes the artists a run touched; the MusicBrainz and Discogs lookups run on its tick (#2051). */
     private val artistLookupSweep: ArtistLookupSweep,
     /**
-     * The `robots.txt` rules behind [RobotsTxtFilter], read again to record what they said about
+     * The `robots.txt` rules behind [RobotsTxtFilter][de.norm.events.scraper.RobotsTxtFilter], read again to record what they said about
      * this source's entry URL (#790). A map read, not a fetch: the filter has already read the file.
      */
     private val robotsRulesCache: RobotsRulesCache,
@@ -78,7 +78,7 @@ class EventImportService(
     private val clock: Clock = Clock.systemUTC(),
     /**
      * Maximum number of sources imported concurrently, each in its own coroutine bounded by a
-     * [Semaphore]. Per-host politeness is [PerHostThrottlingFilter]'s job.
+     * [Semaphore]. Per-host politeness is [PerHostThrottlingFilter][de.norm.events.scraper.PerHostThrottlingFilter]'s job.
      */
     @Value($$"${app.import.max-concurrency:4}")
     maxConcurrency: Int = DEFAULT_MAX_CONCURRENCY
@@ -97,7 +97,7 @@ class EventImportService(
     }
 
     /**
-     * Imports events from all enabled sources, concurrently up to [maxConcurrency]; a failure in one
+     * Imports events from all enabled sources, concurrently up to the configured maximum; a failure in one
      * does not prevent the others.
      */
     suspend fun importAll(): List<ImportResultResponse> {
@@ -109,8 +109,8 @@ class EventImportService(
     /**
      * Imports multiple sources concurrently, bounded by the shared [importSemaphore] inside
      * [importFromSource]. Safe because the artist cache in [EventUpsertService] is per call,
-     * concurrent artist creation falls back on [DataIntegrityViolationException], per-host politeness
-     * is [PerHostThrottlingFilter]'s, and each source's upsert runs in its own transaction.
+     * concurrent artist creation falls back on [DataIntegrityViolationException][org.springframework.dao.DataIntegrityViolationException], per-host politeness
+     * is [PerHostThrottlingFilter][de.norm.events.scraper.PerHostThrottlingFilter]'s, and each source's upsert runs in its own transaction.
      */
     internal suspend fun importConcurrently(sources: List<EventSourceEntity>): List<ImportResultResponse> =
         coroutineScope {

@@ -14,7 +14,7 @@ import java.util.concurrent.atomic.AtomicLong
  * accidents: counting lines in a log the node rotated mid-run, and a generic per-host HTTP counter
  * that happened to name the imgproxy sidecar. Neither is something to build an alert on.
  *
- * The split is [ImporterMetrics][de.norm.events.scraper.ImporterMetrics]': **counters are recorded
+ * The split is [ImporterMetrics][de.norm.events.importing.ImporterMetrics]': **counters are recorded
  * where the thing happens, gauges read an [AtomicLong] that [ImageMetricsRefreshService] refreshes**.
  * Micrometer reads a gauge synchronously on the thread serving the actuator endpoint, and every
  * query this module can make suspends, so a supplier that asked the database would block a Netty

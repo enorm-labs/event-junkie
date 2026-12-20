@@ -102,7 +102,7 @@ class BacksteinbootProgrammePageScraper(
             eventDate = start,
             startTime = startTime,
             endDate = endDate,
-            endTime = endClock?.takeIf { endDate != null },
+            endTime = endClock,
             sourceUrl = sourceUrl,
             sourceId = EventSource.BACKSTEINBOOT.sourceIdPrefix + "$start-${SlugGenerator.slugify(title)}",
             ticketUrl = entry?.let { URL.find(it)?.value },

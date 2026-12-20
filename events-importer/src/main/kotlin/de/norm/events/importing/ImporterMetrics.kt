@@ -107,7 +107,7 @@ class ImporterMetrics(
      * Every meter one upsert produces, three writes and four drops (#982), in one call because the
      * mapping from an outcome to its meters is this class's job. [droppedUnresolvedDate] is separate
      * because it is dropped before the upsert. The `reason` values are constants, as for
-     * [scrapeFailureReason]: a tag fed by a title or a URL is unbounded.
+     * [scrapeFailureReason][de.norm.events.scraper.scrapeFailureReason]: a tag fed by a title or a URL is unbounded.
      */
     fun recordUpsertOutcome(
         sourceSlug: String,
@@ -257,7 +257,7 @@ class ImporterMetrics(
      * no future event, in days (#1498). `ej-source-emptied` reads [SOURCE_EVENTS_FUTURE] against a
      * week of history, so four sources sat at zero for a year and no rule could see them; a
      * duration needs no window, `> 30` is the rule. The `known_quiet` tag carries
-     * [KNOWN_QUIET_SOURCES] so the rule can select the sources nobody has accounted for.
+     * [KNOWN_QUIET_SOURCES][de.norm.events.scraper.KNOWN_QUIET_SOURCES] so the rule can select the sources nobody has accounted for.
      */
     fun publishDaysSinceFutureEvent(
         sourceSlug: String,

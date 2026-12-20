@@ -2,7 +2,7 @@ package de.norm.events.mail
 
 import org.springframework.web.util.HtmlUtils
 
-/** The two bodies every mail shares: its paragraphs, then the signature with the site's [origin]. */
+/** The two bodies every mail shares: its paragraphs, then the signature with the site's origin. */
 object MailBody {
     fun text(
         paragraphs: List<String>,

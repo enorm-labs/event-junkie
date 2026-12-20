@@ -37,7 +37,7 @@ import java.time.LocalTime
  * stay on the page and are dropped centrally at persistence (`EventUpsertService`), so this
  * parser returns every dated night as-is.
  *
- * @see JunctionBarDjWebsiteImporter for the HTTP fetch orchestrator.
+ * @see JunctionBarWebsiteImporter for the HTTP fetch orchestrator.
  * @see <a href="https://www.junction-bar.de/DJ_html/DJ.html">Junction Bar DJ program</a>
  */
 class JunctionBarDjOverviewPageScraper(

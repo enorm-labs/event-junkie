@@ -19,7 +19,7 @@ import kotlin.time.TimeSource
 /**
  * Looks every artist an import billed up in MusicBrainz, and stores the verdict (ADR-031, step B).
  *
- * **Runs on [ArtistLookupSweep]'s tick, never inside an import** (#2051): a verdict is derived,
+ * **Runs on [ArtistLookupSweep][de.norm.events.importing.ArtistLookupSweep]'s tick, never inside an import** (#2051): a verdict is derived,
  * losing one costs a retry, and a service that is slow or down must not fail a scrape or hold a
  * source in `RUNNING`. MusicBrainz not answering is a counter and the next tick's problem.
  *

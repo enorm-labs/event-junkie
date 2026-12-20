@@ -19,7 +19,7 @@ import java.time.Clock
  * week over [MeinFreundHarveyWeeklyShow.OCCURRENCE_WEEKS], the Havanna pattern.
  *
  * The page is fetched without validators: a 304 on an unedited page would freeze the rolling
- * horizon, so [etag] and [lastModified] are ignored and no cache headers are returned.
+ * horizon, so `etag` and `lastModified` are ignored and no cache headers are returned.
  */
 @Component
 class MeinFreundHarveyWebsiteImporter(

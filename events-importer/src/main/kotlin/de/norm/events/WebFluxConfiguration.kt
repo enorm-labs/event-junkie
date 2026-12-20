@@ -6,7 +6,7 @@ import org.springframework.web.reactive.config.WebFluxConfigurer
 import org.springframework.web.reactive.result.method.annotation.ArgumentResolverConfigurer
 
 /**
- * Registers the reactive [Pageable] argument resolver for WebFlux.
+ * Registers the reactive [Pageable][org.springframework.data.domain.Pageable] argument resolver for WebFlux.
  *
  * This enables controllers to accept [org.springframework.data.domain.Pageable] parameters
  * that Spring resolves from `page`, `size`, and `sort` query parameters

@@ -59,7 +59,7 @@ import java.time.LocalTime
  * named night keeps the key it had when its act line was the title, so the change re-keys no row.
  *
  * Dates carry a weekday but **no year**, so the year comes from the weekday: among nearby candidate years, the one
- * whose 29 May falls on the stated Friday and lands closest to today (see [inferYear]). Stale past events often stay
+ * whose 29 May falls on the stated Friday and lands closest to today (see [inferYearForWeekday]). Stale past events often stay
  * listed; they are dropped centrally at persistence (`EventUpsertService`), so this parser returns every dated block
  * as-is.
  *
@@ -368,7 +368,7 @@ class RoadrunnerOverviewPageScraper(
 
     /**
      * Parses a German date line like "Freitag, 29. Mai:" into a [LocalDate]: day and month from
-     * the text, year [inferred][inferYear] from the weekday. `null` when day/month cannot be parsed.
+     * the text, year [inferred][inferYearForWeekday] from the weekday. `null` when day/month cannot be parsed.
      */
     private fun parseRoadrunnerDate(text: String): LocalDate? {
         val match = DATE_PATTERN.find(text) ?: return null

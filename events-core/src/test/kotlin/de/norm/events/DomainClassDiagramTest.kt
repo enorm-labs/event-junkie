@@ -35,7 +35,7 @@ class DomainClassDiagramTest {
         val end = text.indexOf(END_MARKER)
 
         withClue("expected $START_MARKER and $END_MARKER around the diagram in ${file.name}") {
-            (start >= 0 && end > start) shouldBe true
+            (start in 0..<end) shouldBe true
         }
 
         val expected = START_MARKER + "\n\n```mermaid\n" + diagram() + "```\n\n" + END_MARKER

@@ -5,8 +5,8 @@ import {
   RouterView,
 } from 'vue-router'
 import { h } from 'vue'
-import { applyPageMeta } from '../composables/usePageMeta'
-import { staticPageMeta } from '../lib/pageMeta'
+import { applyPageMeta } from '@/composables/usePageMeta'
+import { staticPageMeta } from '@/lib/pageMeta'
 import {
   isLocale,
   type Locale,
@@ -14,17 +14,17 @@ import {
   rememberLocale,
   resolveLocale,
   stripLocale,
-} from '../i18n/locales'
-import { updateSeoTags } from '../lib/seoTags'
-import { scrollMotion } from '../lib/motion'
-import { waitForElement } from '../lib/waitForElement'
-import { i18n, setI18nLocale } from '../i18n'
-import { localisedView } from '../views/localisedView'
-import { currentIsoWeek, formatIsoWeek, parseIsoWeek } from '../lib/isoWeek'
-import { isChunkLoadError, reloadWhenBack } from '../lib/reloadWhenBack'
-import HomeView from '../views/HomeView.vue'
-import { TOPICS, type TopicSlug } from '../lib/topics'
-import { devRoutes } from '../views/styleguide/devRoutes'
+} from '@/i18n/locales'
+import { updateSeoTags } from '@/lib/seoTags'
+import { scrollMotion } from '@/lib/motion'
+import { waitForElement } from '@/lib/waitForElement'
+import { i18n, setI18nLocale } from '@/i18n'
+import { localisedView } from '@/views/localisedView'
+import { currentIsoWeek, formatIsoWeek, parseIsoWeek } from '@/lib/isoWeek'
+import { isChunkLoadError, reloadWhenBack } from '@/lib/reloadWhenBack'
+import HomeView from '@/views/HomeView.vue'
+import { TOPICS, type TopicSlug } from '@/lib/topics'
+import { devRoutes } from '@/views/styleguide/devRoutes'
 
 declare module 'vue-router' {
   interface RouteMeta {
@@ -48,7 +48,7 @@ function topicRoute(topic: TopicSlug) {
   return {
     name: `berlin-${topic}`,
     meta: { titleKey: `pageTitle.${key}`, descriptionKey: `pageDescription.${key}` },
-    component: () => import('../views/TopicView.vue'),
+    component: () => import('@/views/TopicView.vue'),
     props: { topic },
   }
 }
@@ -83,19 +83,19 @@ const router = createRouter({
           name: 'calendar',
           meta: { titleKey: 'pageTitle.calendar', descriptionKey: 'pageDescription.calendar' },
           // Lazy-loaded so FullCalendar's weight does not affect first paint elsewhere (ADR-011).
-          component: () => import('../views/CalendarView.vue'),
+          component: () => import('@/views/CalendarView.vue'),
         },
         {
           path: 'map',
           name: 'map',
           meta: { titleKey: 'pageTitle.map', descriptionKey: 'pageDescription.map' },
-          component: () => import('../views/MapView.vue'),
+          component: () => import('@/views/MapView.vue'),
         },
         {
           path: 'events',
           name: 'events',
           meta: { titleKey: 'pageTitle.events', descriptionKey: 'pageDescription.events' },
-          component: () => import('../views/EventsView.vue'),
+          component: () => import('@/views/EventsView.vue'),
         },
         // The week page (#2728). `/week` is always this week, so it redirects rather than being a
         // page; a week the calendar does not have goes there too (the guard below). The view sets
@@ -111,34 +111,34 @@ const router = createRouter({
         {
           path: 'week/:isoWeek',
           name: 'week',
-          component: () => import('../views/WeekView.vue'),
+          component: () => import('@/views/WeekView.vue'),
         },
         {
           path: 'events/:slug',
           name: 'event',
-          component: () => import('../views/EventDetailView.vue'),
+          component: () => import('@/views/EventDetailView.vue'),
         },
         {
           path: 'venues',
           name: 'venues',
           meta: { titleKey: 'pageTitle.venues', descriptionKey: 'pageDescription.venues' },
-          component: () => import('../views/VenuesView.vue'),
+          component: () => import('@/views/VenuesView.vue'),
         },
         {
           path: 'venues/:slug',
           name: 'venue',
-          component: () => import('../views/VenueDetailView.vue'),
+          component: () => import('@/views/VenueDetailView.vue'),
         },
         {
           path: 'artists/:slug',
           name: 'artist',
-          component: () => import('../views/ArtistDetailView.vue'),
+          component: () => import('@/views/ArtistDetailView.vue'),
         },
         {
           path: 'promoters',
           name: 'promoters',
           meta: { titleKey: 'pageTitle.promoters', descriptionKey: 'pageDescription.promoters' },
-          component: () => import('../views/PromotersView.vue'),
+          component: () => import('@/views/PromotersView.vue'),
         },
         {
           path: 'christmas-markets',
@@ -147,7 +147,7 @@ const router = createRouter({
             titleKey: 'pageTitle.christmasMarkets',
             descriptionKey: 'pageDescription.christmasMarkets',
           },
-          component: () => import('../views/ChristmasMarketsView.vue'),
+          component: () => import('@/views/ChristmasMarketsView.vue'),
         },
         {
           path: 'for-children',
@@ -156,7 +156,7 @@ const router = createRouter({
             titleKey: 'pageTitle.forChildren',
             descriptionKey: 'pageDescription.forChildren',
           },
-          component: () => import('../views/ForChildrenView.vue'),
+          component: () => import('@/views/ForChildrenView.vue'),
         },
         // The topic pages (#6994): `lib/topics.ts` has the filters.
         {
@@ -202,13 +202,13 @@ const router = createRouter({
         {
           path: 'promoters/:slug',
           name: 'promoter',
-          component: () => import('../views/PromoterDetailView.vue'),
+          component: () => import('@/views/PromoterDetailView.vue'),
         },
         {
           path: 'search',
           name: 'search',
           meta: { titleKey: 'pageTitle.search', noindex: true },
-          component: () => import('../views/SearchView.vue'),
+          component: () => import('@/views/SearchView.vue'),
         },
         // Sign-in by e-mail link and the account (#3887, ADR-053). Nothing links here yet: the header
         // entry comes with following (#3889). Personal pages, so never indexed.
@@ -216,43 +216,43 @@ const router = createRouter({
           path: 'sign-in',
           name: 'sign-in',
           meta: { titleKey: 'pageTitle.signIn', noindex: true },
-          component: () => import('../views/account/SignInView.vue'),
+          component: () => import('@/views/account/SignInView.vue'),
         },
         {
           path: 'sign-in/check-mail',
           name: 'sign-in-check-mail',
           meta: { titleKey: 'pageTitle.checkMail', noindex: true },
-          component: () => import('../views/account/SignInCheckMailView.vue'),
+          component: () => import('@/views/account/SignInCheckMailView.vue'),
         },
         {
           path: 'sign-in/confirm',
           name: 'sign-in-confirm',
           meta: { titleKey: 'pageTitle.confirmSignIn', noindex: true },
-          component: () => import('../views/account/SignInConfirmView.vue'),
+          component: () => import('@/views/account/SignInConfirmView.vue'),
         },
         {
           path: 'account',
           name: 'account',
           meta: { titleKey: 'pageTitle.account', noindex: true },
-          component: () => import('../views/account/AccountView.vue'),
+          component: () => import('@/views/account/AccountView.vue'),
         },
         {
           path: 'following',
           name: 'following',
           meta: { titleKey: 'pageTitle.following', noindex: true },
-          component: () => import('../views/account/FollowingView.vue'),
+          component: () => import('@/views/account/FollowingView.vue'),
         },
         {
           path: 'my-calendar',
           name: 'my-calendar',
           meta: { titleKey: 'pageTitle.myCalendar', noindex: true },
-          component: () => import('../views/account/MyCalendarView.vue'),
+          component: () => import('@/views/account/MyCalendarView.vue'),
         },
         {
           path: 'notifications',
           name: 'notifications',
           meta: { titleKey: 'pageTitle.notifications', noindex: true },
-          component: () => import('../views/account/NotificationsView.vue'),
+          component: () => import('@/views/account/NotificationsView.vue'),
         },
         // The five long-form pages have one component per language (views/localisedView.ts), the
         // exception to user-facing text living in the message catalogue.
@@ -261,8 +261,8 @@ const router = createRouter({
           name: 'about',
           meta: { titleKey: 'pageTitle.about', descriptionKey: 'pageDescription.about' },
           component: localisedView({
-            en: () => import('../views/AboutView.en.md'),
-            de: () => import('../views/AboutView.de.md'),
+            en: () => import('@/views/AboutView.en.md'),
+            de: () => import('@/views/AboutView.de.md'),
           }),
         },
         // Legal pages under /legal/*, so later additions have a home. Lazy-loaded: read rarely.
@@ -271,8 +271,8 @@ const router = createRouter({
           name: 'imprint',
           meta: { titleKey: 'pageTitle.imprint', descriptionKey: 'pageDescription.imprint' },
           component: localisedView({
-            en: () => import('../views/legal/ImprintView.en.vue'),
-            de: () => import('../views/legal/ImprintView.de.vue'),
+            en: () => import('@/views/legal/ImprintView.en.vue'),
+            de: () => import('@/views/legal/ImprintView.de.vue'),
           }),
         },
         {
@@ -280,8 +280,8 @@ const router = createRouter({
           name: 'privacy',
           meta: { titleKey: 'pageTitle.privacy', descriptionKey: 'pageDescription.privacy' },
           component: localisedView({
-            en: () => import('../views/legal/PrivacyView.en.vue'),
-            de: () => import('../views/legal/PrivacyView.de.vue'),
+            en: () => import('@/views/legal/PrivacyView.en.vue'),
+            de: () => import('@/views/legal/PrivacyView.de.vue'),
           }),
         },
         {
@@ -289,8 +289,8 @@ const router = createRouter({
           name: 'notices',
           meta: { titleKey: 'pageTitle.notices', descriptionKey: 'pageDescription.notices' },
           component: localisedView({
-            en: () => import('../views/legal/NoticesView.en.vue'),
-            de: () => import('../views/legal/NoticesView.de.vue'),
+            en: () => import('@/views/legal/NoticesView.en.vue'),
+            de: () => import('@/views/legal/NoticesView.de.vue'),
           }),
         },
         // Venue-facing: publishes the opt-out route docs/SCRAPING_POSITION.md §5 defines. Under /legal/*
@@ -300,8 +300,8 @@ const router = createRouter({
           name: 'forVenues',
           meta: { titleKey: 'pageTitle.forVenues', descriptionKey: 'pageDescription.forVenues' },
           component: localisedView({
-            en: () => import('../views/legal/ForVenuesView.en.md'),
-            de: () => import('../views/legal/ForVenuesView.de.md'),
+            en: () => import('@/views/legal/ForVenuesView.en.md'),
+            de: () => import('@/views/legal/ForVenuesView.de.md'),
           }),
         },
         ...devRoutes,

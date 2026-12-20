@@ -7,7 +7,7 @@ import com.fasterxml.jackson.annotation.JsonProperty
  * One artist entity as `GET artist/{mbid}?inc=url-rels` returns it, reduced to what step C reads (ADR-031).
  *
  * `gender` is deliberately not mapped, and `life-span.begin` and `begin-area` are read only for an
- * ensemble by [de.norm.events.scraper.ArtistEnrichment]: for a person they are a birth date and a
+ * ensemble by [de.norm.events.enrichment.ArtistEnrichment]: for a person they are a birth date and a
  * birthplace, which the privacy notice promises not to hold. `genres`, `tags` and `rating` are the
  * CC BY-NC-SA half and are never requested.
  */

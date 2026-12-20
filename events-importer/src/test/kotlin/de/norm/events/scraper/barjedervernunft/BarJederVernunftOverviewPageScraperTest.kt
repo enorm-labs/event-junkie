@@ -155,11 +155,11 @@ class BarJederVernunftOverviewPageScraperTest {
                 <div class="card-body"><div class="event-artist">A Show</div><div class="event-title">A sub-line</div></div>
             </div>
             """.trimIndent()
-        return if (withJsonLd) card + """<script id="json-ld-data" type="application/ld+json">$json</script>""" else card
+        return if (withJsonLd) """$card<script id="json-ld-data" type="application/ld+json">$json</script>""" else card
     }
 
     private companion object {
-        val DEFAULT_JSON_LD =
+        const val DEFAULT_JSON_LD =
             """
             {"@type":"Event","name":"A Show","url":"https://www.bar-jeder-vernunft.de/de/programm/programmuebersicht/a-show.html",
              "startDate":"2026-09-01T20:00:00+0200","performer":"A Show",

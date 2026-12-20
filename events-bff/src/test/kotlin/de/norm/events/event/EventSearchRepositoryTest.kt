@@ -95,8 +95,7 @@ class EventSearchRepositoryTest : BaseControllerTest() {
                 PageRequest.of(
                     0,
                     8,
-                    org.springframework.data.domain.Sort
-                        .by("eventDate")
+                    Sort.by("eventDate")
                 )
 
             repositoryOn(day).search(EventFilter(from = night, to = night), pageable).ids shouldBe expectedOrder(ids, day)
