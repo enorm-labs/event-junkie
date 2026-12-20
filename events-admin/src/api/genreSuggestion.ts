@@ -3,7 +3,7 @@ import type { EventType } from './events'
 /** A genre name the importer files under each slug of `GenreFamily.kt`. */
 const GENRE_OF_FAMILY: Readonly<Record<string, string>> = {
   electronic: 'Electronic',
-  'hip-hop': 'Hip Hop',
+  'hip-hop': 'Hip-Hop',
   pop: 'Pop',
   rock: 'Rock',
   punk: 'Punk',

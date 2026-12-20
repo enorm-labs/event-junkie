@@ -2687,7 +2687,7 @@ export interface components {
             slug: string;
             /**
              * @description Canonical display name
-             * @example Hip Hop
+             * @example Hip-Hop
              */
             name: string;
             /**

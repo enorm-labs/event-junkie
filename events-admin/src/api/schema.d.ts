@@ -3605,7 +3605,7 @@ export interface components {
             id: number;
             /**
              * @description Canonical display name
-             * @example Hip Hop
+             * @example Hip-Hop
              */
             name: string;
             /**

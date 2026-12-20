@@ -7,7 +7,7 @@ import java.time.Instant
 data class GenreTagResponse(
     @Schema(description = "Database primary key", example = "1")
     val id: Long,
-    @Schema(description = "Canonical display name", example = "Hip Hop")
+    @Schema(description = "Canonical display name", example = "Hip-Hop")
     val name: String,
     @Schema(description = "URL-friendly identifier", example = "hip-hop")
     val slug: String,

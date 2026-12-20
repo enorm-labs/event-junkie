@@ -36,10 +36,10 @@ class VenueGenreLabelsTest {
         // Audience/theme/series labels Gretchen drops into the genre field, split on
         // "//" and "," — the real genres survive, the labels do not.
         normalizeGenre("FLINTA*// Pop, HipHop, House")
-            .shouldContainExactly("Pop", "Hip Hop", "House")
+            .shouldContainExactly("Pop", "Hip-Hop", "House")
         normalizeGenre("Männerparty // Fetish").shouldBeEmpty()
         normalizeGenre("Berbenautika, Cumbia, Breaks, HipHop")
-            .shouldContainExactly("Cumbia", "Breakbeat", "Hip Hop")
+            .shouldContainExactly("Cumbia", "Breakbeat", "Hip-Hop")
     }
 
     @Test

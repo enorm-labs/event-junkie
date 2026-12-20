@@ -88,7 +88,7 @@ describe('AppFooter', () => {
     expect(topics.map((a) => a.attributes('href'))).toEqual(
       TOPIC_SLUGS.map((slug) => `/en${topicPath(slug)}`),
     )
-    expect(topics.map((a) => a.text())).toContain('Hip-hop')
+    expect(topics.map((a) => a.text())).toContain('Hip-Hop')
   })
 
   it('links support to the About section that explains it, not to Ko-fi directly (#480)', () => {

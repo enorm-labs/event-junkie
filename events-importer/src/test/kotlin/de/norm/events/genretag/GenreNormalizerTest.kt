@@ -28,9 +28,9 @@ class GenreNormalizerTest {
 
     @Test
     fun `single known genre maps to canonical name`() {
-        normalizeGenre("Hip Hop").shouldContainExactly("Hip Hop")
-        normalizeGenre("hip-hop").shouldContainExactly("Hip Hop")
-        normalizeGenre("Rap").shouldContainExactly("Hip Hop")
+        normalizeGenre("Hip Hop").shouldContainExactly("Hip-Hop")
+        normalizeGenre("hip-hop").shouldContainExactly("Hip-Hop")
+        normalizeGenre("Rap").shouldContainExactly("Hip-Hop")
     }
 
     @Test
@@ -57,13 +57,13 @@ class GenreNormalizerTest {
     @Test
     fun `double-slash delimiter is handled`() {
         normalizeGenre("80s, 90s & 2000s Floor // Pop, Rock & Disco // Hip Hop & Urban Disco Floor // Karaoke Disco Floor")
-            .shouldContainExactlyInAnyOrder("80s", "90s", "2000s", "Pop", "Rock", "Disco", "Hip Hop", "Karaoke")
+            .shouldContainExactlyInAnyOrder("80s", "90s", "2000s", "Pop", "Rock", "Disco", "Hip-Hop", "Karaoke")
     }
 
     @Test
     fun `ampersand delimiter splits correctly`() {
         normalizeGenre("80s, Disco & Hip Hop")
-            .shouldContainExactlyInAnyOrder("80s", "Disco", "Hip Hop")
+            .shouldContainExactlyInAnyOrder("80s", "Disco", "Hip-Hop")
     }
 
     @Test
@@ -153,7 +153,7 @@ class GenreNormalizerTest {
         normalizeGenre("Techno / Melodic Techno / Deephouse").shouldContainExactlyInAnyOrder("Techno", "House")
         normalizeGenre("Dubby Deephouse").shouldContainExactly("House")
         normalizeGenre("Afrobeats, Amapiano, Dancehall, HipHop, UK Sounds, Soca")
-            .shouldContainExactlyInAnyOrder("Afrobeats", "Amapiano", "Dancehall", "Hip Hop", "Soca")
+            .shouldContainExactlyInAnyOrder("Afrobeats", "Amapiano", "Dancehall", "Hip-Hop", "Soca")
         normalizeGenre("UK Garage").shouldContainExactly("UK Garage")
         normalizeGenre("Funk").shouldContainExactly("Funk")
         // Event 17214.
@@ -192,7 +192,7 @@ class GenreNormalizerTest {
     @Test
     fun `folds the slugged R&B spelling onto the R&B tag`() {
         normalizeGenre("Afrobeats, Rb").shouldContainExactly("Afrobeats", "R&B")
-        normalizeGenre("Hip Hop, Rb, Trap").shouldContainExactly("Hip Hop", "R&B")
+        normalizeGenre("Hip Hop, Rb, Trap").shouldContainExactly("Hip-Hop", "R&B")
     }
 
     @Test
@@ -240,7 +240,7 @@ class GenreNormalizerTest {
     @Test
     fun `hip hop soul rnb oldschool newschool`() {
         normalizeGenre("Hip Hop, Soul, RnB, Oldschool, Newschool")
-            .shouldContainExactlyInAnyOrder("Hip Hop", "Soul", "R&B", "Old School", "New School")
+            .shouldContainExactlyInAnyOrder("Hip-Hop", "Soul", "R&B", "Old School", "New School")
     }
 
     @Test
@@ -292,8 +292,8 @@ class GenreNormalizerTest {
     fun `arbitrary casing and spacing variants resolve via normalized lookup key`() {
         // These exact spellings are not listed individually — they collapse to
         // the same normalized key (e.g. "hiphop", "postpunk") as the canonical entry.
-        normalizeGenre("HIP HOP").shouldContainExactly("Hip Hop")
-        normalizeGenre("Hip   Hop").shouldContainExactly("Hip Hop")
+        normalizeGenre("HIP HOP").shouldContainExactly("Hip-Hop")
+        normalizeGenre("Hip   Hop").shouldContainExactly("Hip-Hop")
         normalizeGenre("POSTPUNK").shouldContainExactly("Post-Punk")
         normalizeGenre("Gothic-Rock").shouldContainExactly("Gothic Rock")
         normalizeGenre("Singer Songwriter").shouldContainExactly("Singer-Songwriter")
@@ -313,7 +313,7 @@ class GenreNormalizerTest {
         normalizeGenre("Deutschpop").shouldContainExactly("Pop")
         normalizeGenre("Deutschrock").shouldContainExactly("Rock")
         normalizeGenre("Pop-Rock").shouldContainExactly("Rock")
-        normalizeGenre("Trap").shouldContainExactly("Hip Hop")
+        normalizeGenre("Trap").shouldContainExactly("Hip-Hop")
     }
 
     @Test
@@ -337,7 +337,7 @@ class GenreNormalizerTest {
     fun `unspaced slash alternatives are split so they don't fragment`() {
         // "Hip-Hop/Rap" (no spaces around the slash) must split to fold onto Hip Hop
         // rather than mint a distinct "Hip-Hop/Rap" tag.
-        normalizeGenre("Hip-Hop/Rap").shouldContainExactly("Hip Hop")
+        normalizeGenre("Hip-Hop/Rap").shouldContainExactly("Hip-Hop")
         normalizeGenre("Techno/House")
             .shouldContainExactlyInAnyOrder("Techno", "House")
     }
@@ -394,7 +394,7 @@ class GenreNormalizerTest {
     fun `Afrobeat folds onto the Afrobeats canonical tag`() {
         // Both spellings resolve to one tag, so "Afrobeat" and "Afrobeats" don't fragment.
         normalizeGenre("Afrobeat").shouldContainExactly("Afrobeats")
-        normalizeGenre("HipHop, Afrobeat").shouldContainExactly("Hip Hop", "Afrobeats")
+        normalizeGenre("HipHop, Afrobeat").shouldContainExactly("Hip-Hop", "Afrobeats")
     }
 
     @Test
@@ -427,7 +427,7 @@ class GenreNormalizerTest {
     fun `German Hip Hop maps to Hip Hop rather than being dropped`() {
         // A three-word label would fail the looksLikeGenre gate and be discarded; the
         // synonym entry recovers it as the canonical Hip Hop tag.
-        normalizeGenre("German Hip Hop").shouldContainExactly("Hip Hop")
+        normalizeGenre("German Hip Hop").shouldContainExactly("Hip-Hop")
     }
 
     @Test
@@ -509,7 +509,7 @@ class GenreNormalizerTest {
     @Test
     fun `strips the floor suffix on both sides of an und`() {
         assertSoftly {
-            normalizeGenre("Hip Hop Floor und Techno Floor").shouldContainExactly("Hip Hop", "Techno")
+            normalizeGenre("Hip Hop Floor und Techno Floor").shouldContainExactly("Hip-Hop", "Techno")
             normalizeGenre("Floor und blues").shouldContainExactly("Blues")
         }
     }
@@ -604,7 +604,7 @@ class GenreNormalizerTest {
         listOf("Musical", "Queer", "Music", "Impro", "Underground", "Groovy", "Movement").forEach { normalizeGenre(it).shouldBeEmpty() }
         normalizeGenre("Drag-Show & Comedy").shouldBeEmpty()
         normalizeGenre("Boston/Garagerock").shouldContainExactly("Garage-Rock")
-        normalizeGenre("rap, singer/solar-punk").shouldContainExactly("Hip Hop", "Punk")
+        normalizeGenre("rap, singer/solar-punk").shouldContainExactly("Hip-Hop", "Punk")
         normalizeGenre("math & emotion, minimal & electro").shouldContainExactly("Math-Rock", "Minimal", "Electro")
         normalizeGenre("House & Movement").shouldContainExactly("House")
         nonGenreTokens("Musical, Queer, Drag-Show").shouldBeEmpty()
@@ -687,15 +687,15 @@ class GenreNormalizerTest {
 
     @Test
     fun `a spaced hip hop inside a longer label gives Hip Hop (#5054)`() {
-        normalizeGenre("Instrumental Hip Hop & Trip Hop").shouldContainExactly("Hip Hop", "Trip-Hop")
+        normalizeGenre("Instrumental Hip Hop & Trip Hop").shouldContainExactly("Hip-Hop", "Trip-Hop")
         nonGenreTokens("Instrumental Hip Hop & Trip Hop").shouldBeEmpty()
-        normalizeGenre("Alternative Hip Hop").shouldContainExactly("Alternative", "Hip Hop")
-        normalizeGenre("Instrumental hip  hop").shouldContainExactly("Hip Hop")
+        normalizeGenre("Alternative Hip Hop").shouldContainExactly("Alternative", "Hip-Hop")
+        normalizeGenre("Instrumental hip  hop").shouldContainExactly("Hip-Hop")
     }
 
     @Test
     fun `every spelling of hip hop is one tag`() {
-        listOf("Hip Hop", "Hip-Hop", "HipHop", "hip  hop", "HIP HOP").forEach { normalizeGenre(it).shouldContainExactly("Hip Hop") }
+        listOf("Hip Hop", "Hip-Hop", "HipHop", "hip  hop", "HIP HOP").forEach { normalizeGenre(it).shouldContainExactly("Hip-Hop") }
     }
 
     @Test
@@ -721,7 +721,7 @@ class GenreNormalizerTest {
     fun `experimental is a genre word, and a compound keeps its own match`() {
         normalizeGenre("experimental singer, composer, multi-instrumentalist").filter(::isGenreLabel).shouldContainExactly("Experimental")
         normalizeGenre("Experimental Jazz").shouldContainExactly("Experimental", "Jazz")
-        normalizeGenre("Experimental Hip Hop").shouldContainExactly("Hip Hop")
+        normalizeGenre("Experimental Hip Hop").shouldContainExactly("Hip-Hop")
         normalizeGenre("Experimental-Pop").shouldContainExactly("Experimental-Pop")
         isGenreLabel("Experimental") shouldBe true
     }

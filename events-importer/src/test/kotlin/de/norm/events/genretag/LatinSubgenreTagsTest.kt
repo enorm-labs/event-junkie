@@ -11,7 +11,7 @@ class LatinSubgenreTagsTest {
         listOf("Cumbia", "cumbia", "CUMBIA").forEach { normalizeGenre(it).shouldContainExactly("Cumbia") }
         listOf("Salsa", "salsa", "SALSA").forEach { normalizeGenre(it).shouldContainExactly("Salsa") }
         normalizeGenre("Psychedelic Cumbia").shouldContainExactly("Cumbia")
-        normalizeGenre("Salsa, Cumbia, Funk Latino, Jazz, HipHop") shouldBe listOf("Salsa", "Cumbia", "Funk", "Jazz", "Hip Hop")
+        normalizeGenre("Salsa, Cumbia, Funk Latino, Jazz, HipHop") shouldBe listOf("Salsa", "Cumbia", "Funk", "Jazz", "Hip-Hop")
     }
 
     @Test

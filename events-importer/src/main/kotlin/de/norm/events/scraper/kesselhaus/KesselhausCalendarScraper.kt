@@ -525,7 +525,7 @@ private val GENRE_TOPICS =
     mapOf(
         "blues" to "Blues",
         "world" to "World",
-        "hip-hop" to "Hip Hop",
+        "hip-hop" to "Hip-Hop",
         "rock-and-pop" to "Rock, Pop",
         "metal" to "Metal",
         "jazz" to "Jazz"

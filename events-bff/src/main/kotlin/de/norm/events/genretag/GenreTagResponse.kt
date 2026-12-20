@@ -11,7 +11,7 @@ data class GenreTagResponse(
     val id: Long,
     @Schema(description = "URL-friendly identifier", example = "hip-hop")
     val slug: String,
-    @Schema(description = "Canonical display name", example = "Hip Hop")
+    @Schema(description = "Canonical display name", example = "Hip-Hop")
     val name: String,
     @Schema(description = "Slug of the filter family the tag belongs to; null means the tag is offered in neither select", example = "hip-hop")
     val family: String?
