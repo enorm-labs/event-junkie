@@ -9,6 +9,7 @@ import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.WHITESPACE
 import de.norm.events.scraper.blankToNull
 import de.norm.events.scraper.collapseWhitespace
+import de.norm.events.scraper.dateCheckedAgainstWeekday
 import de.norm.events.scraper.detectFree
 import de.norm.events.scraper.endsAsSentence
 import de.norm.events.scraper.inferUnmarkedTitleType
@@ -29,9 +30,9 @@ import java.time.MonthDay
 
 /**
  * Pure parser for the L.U.X home page. Each night is a `main.dates > section`: a `.when` cell
- * (`Do<br>15.10.`, no year, so the weekday picks it), the party name in `h2`, a tagline in `h3`
- * and free text whose bold runs are the DJs. A line that is only a clock is the start, or the
- * doors when it reads `Tür`. With no such line, a line of labelled clocks (`Einlass 18.30 Uhr Beginn 19.30 Uhr DJ 22.00 Uhr`)
+ * (`Do<br>15.10.`, where the weekday picks the year, or `Do<br>7.1.&thinsp;2027`, which prints it),
+ * the party name in `h2`, a tagline in `h3` and free text whose bold runs are the DJs. A line that is only
+ * a clock is the start, or the doors when it reads `Tür`. With no such line, a line of labelled clocks (`Einlass 18.30 Uhr Beginn 19.30 Uhr DJ 22.00 Uhr`)
  * gives the doors and the start, and stays in the text with its DJ clock (#6401). A private party ("Geschlossene Gesellschaft")
  * is skipped, and so is a night the house is closed (`Heute mal geschlossen !`, #3964) or on its season break (`Winterpause in der L.U.X`).
  *
@@ -121,10 +122,17 @@ class LuxOverviewPageScraper(
 
     private fun clockTime(match: MatchResult) = parseTime("${match.groupValues[HOUR_GROUP].padStart(2, '0')}:${match.groupValues[MINUTE_GROUP]}")
 
+    /** The cell's date. A printed year always stands, even where another year fits the weekday. */
     private fun parseDate(heading: String): LocalDate? {
-        val (weekday, day, month) = DATE_CELL.matchEntire(heading)?.destructured ?: return null
+        val (weekdayName, day, month, year) = DATE_CELL.matchEntire(heading)?.destructured ?: return null
+        val weekday = parseGermanWeekdayAbbreviation(weekdayName)
         return try {
-            inferYearForWeekday(MonthDay.of(month.toInt(), day.toInt()), parseGermanWeekdayAbbreviation(weekday), clock)
+            if (year.isEmpty()) {
+                inferYearForWeekday(MonthDay.of(month.toInt(), day.toInt()), weekday, clock)
+            } else {
+                val printed = LocalDate.of(year.toInt(), month.toInt(), day.toInt())
+                dateCheckedAgainstWeekday(printed, weekday, heading) { it.year == printed.year }
+            }
         } catch (_: DateTimeException) {
             null
         }
@@ -152,8 +160,8 @@ class LuxOverviewPageScraper(
     }
 
     private companion object {
-        /** `Do 15.10.`, the `.when` cell with its line break flattened. */
-        val DATE_CELL = Regex("""^(\p{L}{2})\.?\s+(\d{1,2})\.(\d{1,2})\.?$""")
+        /** `Do 15.10.` or `Do 7.1. 2027`, the `.when` cell with its line break flattened. `\p{Z}` matches the thin space before the year. */
+        val DATE_CELL = Regex("""^(\p{L}{2})\.?\s+(\d{1,2})\.(\d{1,2})(?:\.[\s\p{Z}]*(\d{4})|\.?)$""")
 
         /** `21.00 Uhr`, `Tür 21.00 Uhr`, `21.00 - Late`: a line that holds only the night's clock. */
         val TIME_LINE = Regex("""^(?:(tür|einlass)\s*:?\s*)?(?:ab\s+)?(\d{1,2})[.:](\d{2})(?:\s*uhr)?(?:\s*[-–].*)?$""", RegexOption.IGNORE_CASE)

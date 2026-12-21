@@ -138,6 +138,42 @@ class LuxOverviewPageScraperTest {
     }
 
     @Test
+    fun `a date cell that prints the year is read (#7067)`() {
+        val event =
+            parse(
+                """
+                <section><div class="when">Do<br>7.1.&thinsp;2027</div>
+                <div class="details"><h2>THURSDAY DE LUX</h2><h3>vinyl only</h3>
+                <p>spinning the wax:</p><p><strong>ZiegelMukke<br />
+                </strong>(discobastardz berlin)</p><p>- weird tunes - pop nouveau -  rare tracks -<br />
+                - pure vinyl - wave - alternative -</p><p><br />
+                <strong>Tür 21.00 Uhr</strong></p>
+                <p>Eintritt Frei</p></div></section>
+                """.trimIndent()
+            ).single()
+
+        event.eventDate shouldBe LocalDate.of(2027, 1, 7)
+        event.sourceId shouldBe "lux:2027-01-07"
+        event.title shouldBe "THURSDAY DE LUX"
+        event.doorsTime shouldBe LocalTime.of(21, 0)
+        event.startTime.shouldBeNull()
+        event.free shouldBe true
+        event.artists.map { it.name to it.role } shouldContainExactly listOf("ZiegelMukke" to ArtistRole.DJ)
+    }
+
+    @Test
+    fun `the printed year wins over a year that fits the weekday`() {
+        fun dateOf(cell: String) = parse("""<section><div class="when">$cell</div><div class="details"><h2>NIGHT</h2></div></section>""").single().eventDate
+
+        // 7 January is a Thursday in 2027, not in 2028.
+        dateOf("Do<br>7.1.&thinsp;2028") shouldBe LocalDate.of(2028, 1, 7)
+        // 5 January 2027 is a Tuesday, and the neighbouring Saturday is 5 December 2026.
+        dateOf("Sa<br>5.1.&thinsp;2027") shouldBe LocalDate.of(2027, 1, 5)
+        dateOf("Do<br>7.1.2027") shouldBe LocalDate.of(2027, 1, 7)
+        dateOf("Do<br>7.1. 2027") shouldBe LocalDate.of(2027, 1, 7)
+    }
+
+    @Test
     fun `a night the house is closed is skipped`() {
         parse(
             """
@@ -216,6 +252,7 @@ class LuxOverviewPageScraperTest {
             """
             <section><div class="when">bald</div><div class="details"><h2>SOON</h2></div></section>
             <section><div class="when">Fr<br>30.2.</div><div class="details"><h2>NOWHEN</h2></div></section>
+            <section><div class="when">Fr<br>30.2.&thinsp;2027</div><div class="details"><h2>NOWHEN EITHER</h2></div></section>
             <section><div class="when">Fr<br>23.10.</div><div class="details"><h2> </h2></div></section>
             """.trimIndent()
         ).shouldBeEmpty()
