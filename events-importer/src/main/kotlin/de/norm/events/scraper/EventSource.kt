@@ -696,6 +696,9 @@ enum class EventSource {
     /** Wild at Heart Berlin – a rock'n'roll bar and live club near Schlesisches Tor: rockabilly, punk, garage and surf. */
     WILD_AT_HEART,
 
+    /** Wintergarten Varieté – the Potsdamer Straße variety theatre that revived the name of Berlin's great pre-war variety house. */
+    WINTERGARTEN,
+
     /** Die Wühlmäuse – Dieter Hallervorden's 516-seat Kabarett theatre in Westend, with touring Kabarett, comedy, magic and music shows. */
     WUEHLMAEUSE,
 

@@ -19,7 +19,7 @@ file is what the venues published. This is what we ask them.
 4. **No contact address is in this repository.** [LEGAL.md](../LEGAL.md) §7.3a lists mail to the
    role mailboxes as communication data, and the Hetzner AVV covers it. It lists no contact list. The
    addresses and the replies stay in the mailbox and in a local file.
-5. **Twenty-six mails first, then a decision.** The point of a first batch is the yes, no and silence
+5. **Twenty-seven mails first, then a decision.** The point of a first batch is the yes, no and silence
    ratio. Every source at once spends the whole audience before we know what the mail achieves.
 6. **The batch links the live site.** The mail links the venue's own page on `event-junkie.de`,
    which is public since 2026-09-24. A link that fails makes the ask both weak and
@@ -180,6 +180,7 @@ That is why they are `PROHIBITED` rather than `UNCLEAR`.
 | Deutsches Theater                       | PROHIBITED   | PROHIBITED | Imprint    | Copying, editing, translating, storing or showing its content needs prior written consent            |
 | BlueMax Theater                         | PROHIBITED   | PROHIBITED | Imprint    | Its texts and images must not be reproduced, reused or used for commercial purposes                  |
 | Maxim Gorki Theater                     | PROHIBITED   | PROHIBITED | Imprint    | All content and photos must not be copied or used otherwise without prior permission                 |
+| Wintergarten Varieté                    | PROHIBITED   | PROHIBITED | Imprint    | The use of its graphics and texts needs express consent, in the same template as Speakeazy           |
 | ZK/U                                    | UNCLEAR      | PROHIBITED | Press page | The visual material of the website is for press coverage about ZK/U only                             |
 
 **The two Volksbühne sources get one mail.** They share one site, one imprint and one operator. The
@@ -207,6 +208,11 @@ your express written approval for the use of texts and images." The rest of the 
 for express approval. The German mail then says "Ihr Disclaimer verlangt für die Verwendung von
 Texten und Grafiken Ihre ausdrückliche Zustimmung." The English mail says "Your disclaimer requires
 your express approval for the use of texts and graphics."
+
+**For the Wintergarten Varieté, change the same sentence.** Its imprint is the same template, and
+it is an imprint, not a disclaimer. The German mail then says "Ihr Impressum verlangt für die
+Verwendung von Texten und Grafiken Ihre ausdrückliche Zustimmung." The English mail says "Your
+imprint requires your express consent for the use of texts and graphics."
 
 **For Renaissance-Theater, change the same sentence.** Its imprint asks for written permission. The
 German mail then says "Ihr Impressum erlaubt die Nutzung Ihrer Beiträge, Grafiken und Fotos
@@ -364,12 +370,12 @@ Imprint: https://event-junkie.de/en/legal/imprint
 Privacy: https://event-junkie.de/en/legal/privacy
 ```
 
-## 4. The first batch of twenty-six mails
+## 4. The first batch of twenty-seven mails
 
 Chosen from the production event counts and the review in `RESULTS.tsv`. The mix is the point: a
 ratio from ten clubs of one kind says less than a ratio across the kinds we actually list. The last
-sixteen are §3's, and they are here so the batch is one send rather than two. The counts are upcoming
-events on production on 2026-11-09. The eight rows after Surprise Club were counted on 2026-12-21. Surprise Club has none, and is in the batch for its prohibition.
+seventeen are §3's, and they are here so the batch is one send rather than two. The counts are upcoming
+events on production on 2026-11-09. The nine rows after Surprise Club were counted on 2026-12-21. Surprise Club has none, and is in the batch for its prohibition.
 
 | Venue                                     | Events   | Why this one                                                                                       |
 | ----------------------------------------- | -------- | -------------------------------------------------------------------------------------------------- |
@@ -399,6 +405,7 @@ events on production on 2026-11-09. The eight rows after Surprise Club were coun
 | Deutsches Theater                         | —        | Requires prior written consent, so §3's mail. Not on production on 2026-12-21                      |
 | BlueMax Theater                           | —        | The same as the Deutsche Oper Berlin. Not on production on 2026-12-21                              |
 | Maxim Gorki Theater                       | —        | Requires prior permission, so §3's mail. Not on production on 2026-12-21                           |
+| Wintergarten Varieté                      | —        | The same as Speakeazy, so §3's mail. Not on production on 2026-12-21                               |
 
 **Three mails go to an operator with two sources.** The imprints read on 2026-11-09 show one
 company behind each pair. Two mails into one press office read as a campaign rather than as an
@@ -413,7 +420,7 @@ to both sources.
 Entertainment, and Tempodrom belongs to the KPS Firmengruppe. Neither names another venue we list.
 Der Weiße Hase and Cosmic Comedy Club each have an operating company of their own.
 
-**The last sixteen get §3's mail, not §1's.** ZK/U is the exception: it gets §1's mail with its
+**The last seventeen get §3's mail, not §1's.** ZK/U is the exception: it gets §1's mail with its
 paragraph from §3. Everything else about them is the same: one send, one answer, one verdict written
 back per source.
 
@@ -453,7 +460,7 @@ derived from a text we then hold no justification for ([ADR-027](../adr/ADR-027_
 
 ## 7. What the ratio decides
 
-Record the outcome of the twenty-six mails, then decide whether the remaining sources get the same mail. Two outcomes make
+Record the outcome of the twenty-seven mails, then decide whether the remaining sources get the same mail. Two outcomes make
 that decision for us:
 
 - **Several yes answers.** The mail works, and `SCRAPING_POSITION.md` §3.1 gets stronger with every
