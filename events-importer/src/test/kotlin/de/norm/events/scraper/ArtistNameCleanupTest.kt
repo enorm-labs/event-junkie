@@ -194,6 +194,13 @@ class ArtistNameCleanupTest {
         isNonArtistName("Lineup Tba") shouldBe true
         isNonArtistName(stripArtistSuffix("Line Up tba.")) shouldBe true
         isNonArtistName("All night long") shouldBe true
+        isNonArtistName("All nite long") shouldBe true
+        // Event 16368 stored the note as part of the act (#7066).
+        stripArtistSuffix("Ricardo Rodriguez all nite long") shouldBe "Ricardo Rodriguez"
+        stripArtistSuffix("Ricardo Rodriguez all night long") shouldBe "Ricardo Rodriguez"
+        stripArtistSuffix("Ricardo Rodriguez - All Night Long") shouldBe "Ricardo Rodriguez"
+        stripArtistSuffix("All Night Long Collective") shouldBe "All Night Long Collective"
+        stripArtistSuffix("Small Night Long") shouldBe "Small Night Long"
         isNonArtistName("Secret Guest") shouldBe true
         isNonArtistName("Surprise Guest") shouldBe true
         isNonArtistName("Eine Veranstaltung im Rahmen vom Tag Der Clubkultur") shouldBe true
@@ -641,6 +648,7 @@ class ArtistNameCleanupTest {
         stripArtistSuffix("Sonny Smiles (Album Set)") shouldBe "Sonny Smiles"
         stripArtistSuffix("Aexhy & Sonny Smiles (album-set)") shouldBe "Aexhy & Sonny Smiles"
         stripArtistSuffix("Ethereal Logic (all night long)") shouldBe "Ethereal Logic"
+        stripArtistSuffix("Ethereal Logic (all nite long)") shouldBe "Ethereal Logic"
         stripArtistSuffix("Ethereal Logic (Open to Close)") shouldBe "Ethereal Logic"
         stripArtistSuffix("Maria Wildeis TC80 Live (2h)") shouldBe "Maria Wildeis TC80 Live (2h)"
         stripArtistSuffix("Night Tempo") shouldBe "Night Tempo"

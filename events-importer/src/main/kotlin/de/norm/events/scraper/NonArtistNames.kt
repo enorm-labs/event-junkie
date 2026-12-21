@@ -437,7 +437,7 @@ internal fun isCoBrandedSeriesTitle(title: String): Boolean {
  * `DJ Koze` and any `DJ <handle>` are untouched. A set-length note is the same kind of label:
  * Tresor bills `All night long` in a performer slot (#1843).
  */
-private val DJ_SET_LABEL_PATTERN = Regex("""dj[\s-]?set(?:\s*/.*)?|all\s+night\s+long|open\s+to\s+close""", RegexOption.IGNORE_CASE)
+private val DJ_SET_LABEL_PATTERN = Regex("""dj[\s-]?set(?:\s*/.*)?|$ALL_NIGHT_LONG|open\s+to\s+close""", RegexOption.IGNORE_CASE)
 
 fun isDjSetFormatLabel(name: String): Boolean = DJ_SET_LABEL_PATTERN.matches(name.trim().replace(WHITESPACE, " "))
 
