@@ -208,13 +208,13 @@ describe('EventCard', () => {
       props: { event: { ...event, eventType: 'SHOW', extraEventTypes: ['READING', 'COMEDY'] } },
       global: { stubs },
     })
-    expect(extras.text()).toContain('Show · Comedy · Talks & readings · Punk')
+    expect(extras.text()).toContain('Theatre & shows · Comedy · Talks & readings · Punk')
 
     const other = mount(EventCard, {
       props: { event: { ...event, eventType: 'SHOW', extraEventTypes: ['OTHER'] } },
       global: { stubs },
     })
-    expect(other.text()).toContain('Show · Punk')
+    expect(other.text()).toContain('Theatre & shows · Punk')
     expect(other.text()).not.toContain('Other')
   })
 

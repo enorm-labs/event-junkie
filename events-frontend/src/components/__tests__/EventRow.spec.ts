@@ -87,7 +87,7 @@ describe('EventRow', () => {
       props: { event: { ...event, eventType: 'SHOW', extraEventTypes: ['COMEDY'] } },
       global: { stubs },
     })
-    expect(wrapper.text()).toContain('Show · Comedy · Punk')
+    expect(wrapper.text()).toContain('Theatre & shows · Comedy · Punk')
   })
 
   it('shows a distance only when the page measured one (#5010)', () => {
