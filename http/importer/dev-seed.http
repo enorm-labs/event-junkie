@@ -2171,6 +2171,35 @@ Content-Type: application/json
 %}
 
 # ————————————————————————————————————————————————————————————
+# Brandenburger Tor — not imported
+# ————————————————————————————————————————————————————————————
+
+### --- Create Brandenburger Tor venue ---
+POST {{importer-host}}/api/admin/venues
+Content-Type: application/json
+
+{
+    "name": "Brandenburger Tor",
+    "address": "Platz des 18. März",
+    "city": "Berlin",
+    "postalCode": "10117",
+    "district": "mitte",
+    "latitude": 52.51637,
+    "longitude": 13.3773,
+    "description": "Berlin's best-known landmark and an open-air stage for the whole city: the square on the west side and the Straße des 17. Juni host the New Year's Eve party, the Pride finale, football fan zones and street festivals.",
+    "descriptionLanguage": "en",
+    "descriptionAlt": "Berlins bekanntestes Wahrzeichen und eine Freiluftbühne für die ganze Stadt: Auf dem Platz an der Westseite und der Straße des 17. Juni steigen die Silvesterparty, das CSD-Finale, Fanmeilen und Straßenfeste.",
+    "descriptionAltLanguage": "de",
+    "venueTypes": ["open-air"]
+}
+
+> {%
+    client.test("Brandenburger Tor venue created", function () {
+        client.assert(response.status === 201, "Expected 201 but got " + response.status);
+    });
+%}
+
+# ————————————————————————————————————————————————————————————
 # Brauhaus Neulich — not imported
 # ————————————————————————————————————————————————————————————
 
