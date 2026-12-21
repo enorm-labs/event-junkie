@@ -130,8 +130,9 @@ The versions are in `validate-workflows.yml`; `/verify` runs both. The rules tha
   `GITHUB_TOKEN` gets 1,000 an hour; a run that stops at its budget, at a rate limit or after three 5xx answers in a row is green,
   and the next continues. A dispatch is a dry run by default.
 - `publish-map-assets.yml` (#357, ADR-037) — cuts Berlin out of a Protomaps daily build with `scripts/map-assets.sh build` and pushes the tiles, fonts and
-  sprites as a `FROM scratch` image, both platforms, because a multi-platform `COPY --from` resolves its source per platform. **By hand**: Protomaps keeps a
-  build for a week, so `events-frontend/Dockerfile` pins the image by digest, and the summary prints the line to paste. Its `source` index annotation links the package to this repository.
+  sprites as a `FROM scratch` image, both platforms, because a multi-platform `COPY --from` resolves its source per platform. **Quarterly and by hand**: Protomaps keeps a
+  build for a week, so `events-frontend/Dockerfile` pins the image by digest. A second job opens one issue with the line to paste, or updates the open one (#7129),
+  and **no pull request**: the review of the digest is a control, because Protomaps publishes no digest for the tiles. Its `source` index annotation links the package to this repository.
   **Unsigned and unattested, on purpose** (#2360): no cluster pulls it, and the digest pin plus the frontend image's own signature cover the copied files.
 - `cut-release.yml` (#868) — publishes the GitHub Release that `release.yml` keys on; `workflow_dispatch` only, `dry_run` default. **Refuses a commit whose
   snapshot publish is not green** (v0.3.10 left an empty tag, #1117). **The version is never typed and never chosen**: no file carries it (ADR-032), and
