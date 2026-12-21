@@ -108,10 +108,59 @@ class FeaturedPickFlowTest : BaseControllerTest() {
     }
 
     @Test
+    fun `the allowed account reads the stored pick while the public answer is still the cached one`() {
+        publicFeatured("tonight", false)
+        stored("tonight", false)
+
+        call(HttpMethod.PUT, "/me/featured-picks/tonight").expectStatus().isNoContent
+        publicFeatured("tonight", false)
+        stored("tonight", true)
+
+        call(HttpMethod.DELETE, "/me/featured-picks/tonight").expectStatus().isNoContent
+        stored("tonight", false)
+    }
+
+    @Test
+    fun `a pick whose end has passed reads as none`() {
+        runBlocking {
+            databaseClient.sql("UPDATE events.event SET featured_until = now() - interval '1 minute' WHERE slug = 'tonight'").await()
+        }
+        stored("tonight", false)
+    }
+
+    private fun publicFeatured(
+        slug: String,
+        expected: Boolean
+    ) {
+        webTestClient
+            .get()
+            .uri("/events/$slug")
+            .exchange()
+            .expectBody()
+            .jsonPath("$.featured")
+            .isEqualTo(expected)
+    }
+
+    private fun stored(
+        slug: String,
+        expected: Boolean
+    ) {
+        call(HttpMethod.GET, "/me/featured-picks/$slug")
+            .expectStatus()
+            .isOk
+            .expectHeader()
+            .valueEquals("Cache-Control", "private, no-store")
+            .expectBody()
+            .jsonPath("$.featured")
+            .isEqualTo(expected)
+    }
+
+    @Test
     fun `an account without the flag is refused and sees that it has none`() {
         call(HttpMethod.PUT, "/me/featured-picks/tonight", fan).expectStatus().isForbidden
         call(HttpMethod.PUT, "/me/featured-picks/tonight").expectStatus().isNoContent
         call(HttpMethod.DELETE, "/me/featured-picks/tonight", fan).expectStatus().isForbidden
+        call(HttpMethod.GET, "/me/featured-picks/tonight", fan).expectStatus().isForbidden
         until("tonight") shouldBe midnightAfter(today)
 
         call(HttpMethod.GET, "/me", fan).expectBody().jsonPath("$.canPickFeatured").isEqualTo(false)
@@ -125,5 +174,6 @@ class FeaturedPickFlowTest : BaseControllerTest() {
 
         call(HttpMethod.PUT, "/me/featured-picks/nothing-here").expectStatus().isNotFound
         call(HttpMethod.DELETE, "/me/featured-picks/nothing-here").expectStatus().isNotFound
+        call(HttpMethod.GET, "/me/featured-picks/nothing-here").expectStatus().isNotFound
     }
 }
