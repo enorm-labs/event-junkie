@@ -157,7 +157,10 @@ DETAIL_CALL='^/api/(events|venues|artists|promoters)/[^/]+$'
 RENDERERS=(AhrefsBot:0:1 ElevenlabsCrawler:0:3 Reflectionbot:1:6 Baiduspider:3:23 Googlebot:2:12 ExaSearchBot:1:5 ShapBot:1:5)
 # Crawlers that run the SPA under a browser agent no visitor sends, each matched by its whole agent and
 # written `low:high:agent`. A version bump of the agent stops the match, so `night_sessions` stays the alarm.
-CLOAKED_RENDERERS=('0:2:Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36')
+CLOAKED_RENDERERS=(
+    '0:2:Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36'
+    '0:5:Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36'
+)
 # One agent a line; an empty list gives no line, and its pattern `^$` matches no log line.
 CLOAKED_LINES=$(printf '%s\n' "${CLOAKED_RENDERERS[@]}" | sed -n 's/^[0-9]*:[0-9]*://p')
 CLOAKED=$(printf '%s' "$CLOAKED_LINES" | jq -R . | jq -s -c .)
