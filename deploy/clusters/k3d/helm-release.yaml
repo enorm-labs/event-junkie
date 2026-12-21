@@ -90,6 +90,13 @@ spec:
         # the database and route to each other. Adding certificate issuance would mean installing
         # cert-manager into k3d and debugging ACME against a name that does not exist.
         enabled: false
+      # The DAST scan runs through this Traefik, and at the chart's 50/s its fuzzer collects 429s that
+      # ZAP rule 40018 reads as an injected expression (#7085). Matches values-k3d.yaml, which this
+      # path never reads.
+      rateLimit:
+        perSource:
+          average: 5000
+          burst: 10000
     # On, as values-k3d.yaml has it: the Flux path runs the smoke hook (#1697) too, so `flux-verify`
     # sees two hooks complete against the published chart, over the route a visitor takes.
     tests:

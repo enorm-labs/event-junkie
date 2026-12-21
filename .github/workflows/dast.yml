@@ -178,9 +178,9 @@ jobs:
       # replacer rule rewrites `Host` to the Ingress name. Not `--network host`: `.localhost` resolves to
       # loopback inside curl and Firefox whatever `/etc/hosts` says. `-j` adds the browser spider — the
       # frontend is an SPA and the traditional spider reads a head with no links. Two threads and a delay
-      # pace the scan, and `values-k3d.yaml` raises the per-source limit to a ceiling a fuzzer cannot
-      # reach: a scanner that collects 429s tests the limiter and nothing else, and ZAP read two of them
-      # as an injected expression (#1746). Capped at 30 minutes.
+      # pace the scan, and `deploy/clusters/k3d/helm-release.yaml` raises the per-source limit to a ceiling
+      # a fuzzer cannot reach: a scanner that collects 429s tests the limiter and nothing else, and ZAP
+      # reads them as an injected expression (#1746, #7085). Capped at 30 minutes.
       #
       # The exit status is kept and applied after the coverage floors, so a red run says which it was.
       # `-e` is what makes a missed floor red; no `-s`, because the short format drops the `Total of N URLs`
@@ -196,6 +196,10 @@ jobs:
               -c rules-k3d-full.tsv -J full.json -r full.html \
               -z "-config scanner.threadPerHost=2 -config scanner.delayInMs=10 -config scanner.maxScanDurationInMins=30 -config scanner.maxRuleDurationInMins=5 $HOST_REPLACER" \
             | tee build/zap/full.txt || status=$?
+          if grep -qF '(429 Too Many Requests)' build/zap/full.txt; then
+            echo "::error::ZAP's findings carry 429s, so the scan met a rate limit. Fix the limit before you read them as findings."
+            status=1
+          fi
           scripts/scan-coverage.sh baseline zap-k3d-full-urls build/zap/full.txt
           scripts/scan-coverage.sh baseline zap-k3d-full-rules build/zap/full.txt
           exit "$status"
