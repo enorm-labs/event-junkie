@@ -1,0 +1,28 @@
+{
+    "venue": {
+        "name": "The Playce",
+        "city": "Berlin",
+        "postalCode": "10785",
+        "district": "tiergarten",
+        "address": "Alte Potsdamer Straße 7",
+        "latitude": 52.5074122,
+        "longitude": 13.3741147,
+        "websiteUrl": "https://www.potsdamerplatz.de/",
+        "instagramUrl": "https://www.instagram.com/potsdamer_platz/",
+        "description": "The former Potsdamer Platz Arkaden, a shopping centre with the Manifesto Market food hall. Its SOOT Bar runs weekly pub and board game nights, and the atrium hosts markets and family parties.",
+        "descriptionLanguage": "en",
+        "descriptionAlt": "Die früheren Potsdamer Platz Arkaden, ein Einkaufszentrum mit der Food-Halle Manifesto Market. Die SOOT Bar lädt jede Woche zu Kneipen- und Spieleabenden, im Atrium gibt es Märkte und Familienfeste.",
+        "descriptionAltLanguage": "de",
+        "venueTypes": ["bar"]
+    },
+    "sources": [
+        {
+            "name": "The Playce",
+            "url": "https://www.potsdamerplatz.de/de/events/",
+            "sourceType": "THE_PLAYCE",
+            "enabled": true,
+            "importIntervalMinutes": 1440,
+            "maxRetries": 3
+        }
+    ]
+}

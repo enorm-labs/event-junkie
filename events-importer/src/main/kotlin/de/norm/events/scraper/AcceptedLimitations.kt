@@ -32,6 +32,7 @@ import de.norm.events.scraper.bergwerk.BERGWERK_LIMITATIONS
 import de.norm.events.scraper.bigfeeling.BIGFEELING_LIMITATIONS
 import de.norm.events.scraper.binuu.BINUU_LIMITATIONS
 import de.norm.events.scraper.bkatheater.BKA_THEATER_LIMITATIONS
+import de.norm.events.scraper.bluemaxtheater.BLUEMAX_THEATER_LIMITATIONS
 import de.norm.events.scraper.bogen47.FITZROY_LIMITATIONS
 import de.norm.events.scraper.bogen47.LARK_LIMITATIONS
 import de.norm.events.scraper.brotfabrik.BROTFABRIK_LIMITATIONS
@@ -194,6 +195,7 @@ import de.norm.events.scraper.tempodrom.TEMPODROM_LIMITATIONS
 import de.norm.events.scraper.theaterschiffpotsdam.THEATERSCHIFF_POTSDAM_LIMITATIONS
 import de.norm.events.scraper.thecloud.THE_CLOUD_LIMITATIONS
 import de.norm.events.scraper.thedoor.THE_DOOR_LIMITATIONS
+import de.norm.events.scraper.theplayce.THE_PLAYCE_LIMITATIONS
 import de.norm.events.scraper.thewall.THE_WALL_LIMITATIONS
 import de.norm.events.scraper.tiffanyclub.TIFFANY_CLUB_LIMITATIONS
 import de.norm.events.scraper.tipiamkanzleramt.TIPI_AM_KANZLERAMT_LIMITATIONS
@@ -263,6 +265,7 @@ object AcceptedLimitations {
             BERGWERK_LIMITATIONS,
             BIGFEELING_LIMITATIONS,
             BKA_THEATER_LIMITATIONS,
+            BLUEMAX_THEATER_LIMITATIONS,
             CAFE_KOEPENICK_LIMITATIONS,
             CAPITOL_KOENIGS_WUSTERHAUSEN_LIMITATIONS,
             BINUU_LIMITATIONS,
@@ -427,6 +430,7 @@ object AcceptedLimitations {
             THEATER_IM_DELPHI_LIMITATIONS,
             THE_CLOUD_LIMITATIONS,
             THE_DOOR_LIMITATIONS,
+            THE_PLAYCE_LIMITATIONS,
             THE_WALL_LIMITATIONS,
             TIFFANY_CLUB_LIMITATIONS,
             TIPI_AM_KANZLERAMT_LIMITATIONS,
