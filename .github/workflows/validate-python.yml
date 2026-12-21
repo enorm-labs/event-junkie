@@ -133,6 +133,9 @@ jobs:
       - name: post-picks lists the operator's picks first and varies the rest
         run: python3 scripts/test_post_picks.py
 
+      - name: coverage-check calls a gap a gap and obeys robots.txt
+        run: python3 scripts/test_coverage_check.py
+
       - name: post-slides refuses an event that is off and states its facts as listed
         run: python3 scripts/test_post_slides.py
 

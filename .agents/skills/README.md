@@ -12,6 +12,7 @@ typed command starts them. [AGENTS.md § Project skills](../../AGENTS.md#project
 - `/codebase-audit` — whole-repo review: size, duplication, conventions, simplification
 - `/commit-message` — a commit message from the staged changes
 - `/compact-comments` — classify each comment block DELETE → RENAME → EXTRACT → RELOCATE → KEEP, apply in that order, measure the drop
+- `/coverage-check [--no-browser]` — what Berlin's listing sites recommend, against the events we hold: the highlights, the gaps by cause and the week's topics; `/daily-check` names it about twice a week
 - `/daily-check [--no-auto]` — the start of the day: failed runs, bot issues, unread reports, security, logs, traffic, `/admin-review`; merges the ready bot PRs, drafts the rest; then acts on every verdict but `UNSURE`, with an undo file, unless `--no-auto`
 - `/data-quality-audit [<env>]` — read-only audit of the whole `events` database, production by default; leaves the names to `/artist-cleanup`
 - `/enrich [--count N] [--venues]` — websites, Instagram links and descriptions for the promoters with the most upcoming events, from their own sites, into `docs/promoters/REVIEWED.tsv` and one PR; 35 rows a run, the search budget's size

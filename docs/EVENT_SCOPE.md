@@ -95,6 +95,11 @@ the importer, so silent green's 23 rows are one row. Gärten der Welt lists the 
 range, and the importer stores that range. A festival's days are not folded: each has its own lineup
 (issue #337).
 
+**A long-running show is a run too.** A production that plays almost every day for several weeks at one house is one
+`SHOW` row. It goes from the first performance to the last, with `end_date` set and `end_time` empty. Roncalli's Christmas
+circus at Tempodrom is stored like this. A play in a repertoire is not a run: its performances are single evenings between
+other plays, so each one is a row.
+
 **`COMEDY` can come from the act.** Tempodrom gives no category for a night billed by a name only. When the headliner is
 a comedian or a cabaret performer on Wikidata, the night is `COMEDY`. A cue from the venue always wins.
 A title that bills the act with a band (`Ina Müller und Band`) is a music night, so it keeps the fallback type.
@@ -415,7 +420,7 @@ an evening on a stage, so no list shows it. But visitors look for the markets in
 
 Each of these changes what the app _is_, so **none may be settled by an importer PR.** The first five were decided on
 2026-08-08, the recurring nights on 2026-09-30, online-only livestreams on 2026-10-04, and the children's shows on 2026-10-24.
-The operator decided the planetarium dome shows on 2026-12-17.
+The operator decided the planetarium dome shows on 2026-12-17, and the long-running shows on 2026-12-21.
 The one that is still open is open on _sequencing_, not on principle.
 
 | Question                                                                                     | Decision                      | Blocked on       | What it costs                                                                                                                                   |
@@ -424,6 +429,7 @@ The one that is still open is open on _sequencing_, not on principle.
 | **Theatres?** (Volksbühne, Schaubühne, Berliner Ensemble, …)                                 | ✅ **Yes**                    | nothing          | Low. Theater im Delphi, Heimathafen and Bar jeder Vernunft are already imported — coverage, not a new category                                  |
 | **Classical / orchestras?** (Konzerthaus, Philharmonie, RBB Sendesaal, Berliner Symphoniker) | ⏸ **Deferred** — not rejected | the artist model | Medium. `ArtistRole` and the genre vocabulary need extending **first**; the scraping is already solved for RBB Sendesaal                        |
 | **Exhibitions as first-class runs?**                                                         | ✅ **Yes** — done (#337)      | nothing          | Done. ADR-029 gave the row an end; an exhibition is one row from opening to closing day — see §2                                                |
+| **Long-running shows?** (a revue, a musical, a circus season)                                | ✅ **Yes** — one row per run  | nothing          | Low. The end date exists since ADR-029. An importer folds the performances into one row — see §2                                                |
 | **Sport?**                                                                                   | ❌ **No**                     | —                | Settled. Different venues, different audience, and past the point where this is a music app                                                     |
 | **Recurring bar nights?** (a punk Tresen, an Open Jam, a karaoke night)                      | ✅ **Yes** — if not daily     | nothing          | Low. A night that recurs weekly or fortnightly is programme. A bar that is the same every evening is opening hours                              |
 | **Children's shows?** (Kita mornings, family afternoons)                                     | ✅ **Marked**                 | nothing          | Imported as `for-children` and kept out of the default lists (#3796). §3.5 holds the rule                                                       |

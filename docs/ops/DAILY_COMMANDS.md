@@ -72,6 +72,7 @@ python3 scripts/post-publish.py comments --days 1  # the new comments on our pos
    File it, and do not accept each one.
    `python3 scripts/enrichment-coverage.py` prints how many promoters and venues with upcoming events have a website, an Instagram link and a
    description. `/enrich` raises the numbers, and `/maintain` runs it once a week.
+   `python3 scripts/coverage-check.py due` says whether to compare our events with Berlin's listing sites again. `/coverage-check` does that.
    Open the site of each `FAILED` source with `curl -4`. The pods have no IPv6 address, and a browser can reach a site over IPv6 that refuses IPv4 (#5366).
    Look for an enabled source with no success for more than 4 days. If its site is still down, disable it on
    both clusters. #4175 has the commands. The alerts stop within a minute, with no restart (#6282). No alert tells you when a disabled source's site is back. When the cause in its
