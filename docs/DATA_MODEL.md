@@ -639,7 +639,7 @@ raw text is preserved for display, and these tags enable frontend filtering.
 | Field        | Type          | Nullable | Description                 | Example   |
 | ------------ | ------------- | -------- | --------------------------- | --------- |
 | `id`         | `BIGINT`      | No       | Auto-generated primary key  | `1`       |
-| `name`       | `TEXT`        | No       | Canonical display name      | `Hip Hop` |
+| `name`       | `TEXT`        | No       | Canonical display name      | `Hip-Hop` |
 | `slug`       | `TEXT` (UQ)   | No       | URL-friendly identifier     | `hip-hop` |
 | `family`     | `TEXT`        | Yes      | `GenreFamily` slug, or none | `hip-hop` |
 | `created_at` | `TIMESTAMPTZ` | No       | Record creation timestamp   |           |
