@@ -384,6 +384,9 @@ enum class EventSource {
     /** Max-Schmeling-Halle Berlin – a multi-purpose arena at Falkplatz, one of the three halls Velomax runs and programmes together. */
     MAX_SCHMELING_HALLE,
 
+    /** Maxim Gorki Theater – the smallest of Berlin's state theatres, in the former Sing-Akademie, with a post-migrant ensemble. */
+    MAXIM_GORKI_THEATER,
+
     /** MAXXIM Berlin – a party club off the Ku'damm, open nightly with a 90s/2000s, pop and house DJ programme. */
     MAXXIM,
 

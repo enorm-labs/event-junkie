@@ -79,6 +79,7 @@ import de.norm.events.scraper.gartn.GARTN_LIMITATIONS
 import de.norm.events.scraper.gedaechtniskirche.GEDAECHTNISKIRCHE_LIMITATIONS
 import de.norm.events.scraper.giri.GIRI_LIMITATIONS
 import de.norm.events.scraper.goldengate.GOLDEN_GATE_LIMITATIONS
+import de.norm.events.scraper.gorki.MAXIM_GORKI_THEATER_LIMITATIONS
 import de.norm.events.scraper.gretchen.GRETCHEN_LIMITATIONS
 import de.norm.events.scraper.gutenberg100.GUTENBERG100_LIMITATIONS
 import de.norm.events.scraper.hafenbar.HAFENBAR_LIMITATIONS
@@ -358,6 +359,7 @@ object AcceptedLimitations {
             MAD_MONKEY_ROOM_LIMITATIONS,
             MARMORBAR_LIMITATIONS,
             MATRIX_LIMITATIONS,
+            MAXIM_GORKI_THEATER_LIMITATIONS,
             MAXXIM_LIMITATIONS,
             M_BIA_LIMITATIONS,
             MEHRINGHOF_LIMITATIONS,
