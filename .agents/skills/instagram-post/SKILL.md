@@ -27,6 +27,8 @@ row there, on the operator's word. A row whose note says the date is not confirm
 
 - **Publish only on the operator's word for this post**, given after they saw its slides and caption. A yes to one post is no yes to the next. Never open
   instagram.com, and never use the importer's Instagram token to post.
+- **The operator follows accounts by hand.** `scripts/instagram-follow.py next` picks 10 a day. No script presses Follow: the API has no call for it,
+  and Meta's terms forbid automating it.
 - **The operator's picks come first**, and every one is used or named as left out, with the reason.
 - **Vary the rest**: type, genre, district and price. At least one free or cheap night where there is one. One event per venue on a slide.
 - **Read the venue's page for every event** before it goes on a slide: the date, the time, and that it still happens. An Instagram, Facebook, `ra.co` or

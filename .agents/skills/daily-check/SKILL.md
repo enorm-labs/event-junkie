@@ -290,6 +290,15 @@ python3 scripts/post-publish.py comments --days 1
 Information, never ACT: not every comment needs an answer, and the operator decides. Print the lines as they come. They hold no name and no text, so do
 not look them up. "Refused" is ACT, because the same token publishes the posts.
 
+**The accounts to follow.** Needs no tunnel. Run it from the main checkout, because the queue is in its `temp/instagram/follow/`:
+
+```sh
+python3 scripts/instagram-follow.py next
+```
+
+Information, never ACT: print the lines as they come. The operator presses Follow in the app, then runs `followed --today`. Never run `followed` here,
+also not in auto mode. "No queue yet" or "run refresh" is the operator's step, over `scripts/ej.sh up production`.
+
 ## Step 6 — The bot pull requests
 
 For each open pull request by `dependabot[bot]`, `renovate[bot]` or `claude[bot]` (`app/…` in the JSON), in that order:
@@ -325,7 +334,7 @@ Write `temp/daily-check-<YYYY-MM-DD>.md`, then `scripts/format-markdown.sh temp/
    the `/traffic` lines.
 3. **Merged**: each pull request merged in Step 6, with its subject.
 4. **Data**: the flagged new artists and promoters with their verdicts, the `/admin-review` lines with the link to its report, the manual venues: the overdue
-   line and one line per checked venue with its verdict and the link to its file, the open problem reports line, one line per failed source with its verdict, the two coverage lines, the Instagram line and the comments line.
+   line and one line per checked venue with its verdict and the link to its file, the open problem reports line, one line per failed source with its verdict, the two coverage lines, the Instagram line, the comments line and the follow line.
 5. **Drafts**: each new issue, in the house style of [`/new-issue`](../new-issue/SKILL.md): title, body, type, labels from its step 4 list, milestone, and the `afk-ok` verdict
    by `/new-issue` step 4 — `afk-ok: yes`, or `afk-ok: no — <the condition that fails>`. Each draft's heading ends in its state, `(unfiled)`; filing
    one rewrites it to `(filed #N)`. [`/maintain`](../maintain/SKILL.md) reads that marker.
