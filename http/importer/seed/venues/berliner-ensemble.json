@@ -1,0 +1,28 @@
+{
+    "venue": {
+        "name": "Berliner Ensemble",
+        "city": "Berlin",
+        "postalCode": "10117",
+        "district": "mitte",
+        "address": "Bertolt-Brecht-Platz 1",
+        "latitude": 52.5221371,
+        "longitude": 13.3856557,
+        "websiteUrl": "https://www.berliner-ensemble.de",
+        "instagramUrl": "https://www.instagram.com/blnensemble/",
+        "description": "The theatre Bertolt Brecht and Helene Weigel founded in 1949, at home in the Theater am Schiffbauerdamm, where The Threepenny Opera premiered in 1928. It plays a repertoire of new and classic drama on several stages, with readings and talks.",
+        "descriptionLanguage": "en",
+        "descriptionAlt": "Das Theater, das Bertolt Brecht und Helene Weigel 1949 gründeten, zu Hause im Theater am Schiffbauerdamm, wo 1928 die Dreigroschenoper uraufgeführt wurde. Es spielt ein Repertoire aus neuen und klassischen Stücken auf mehreren Bühnen, dazu Lesungen und Gespräche.",
+        "descriptionAltLanguage": "de",
+        "venueTypes": ["theatre"]
+    },
+    "sources": [
+        {
+            "name": "Berliner Ensemble",
+            "url": "https://www.berliner-ensemble.de/spielplan",
+            "sourceType": "BERLINER_ENSEMBLE",
+            "enabled": true,
+            "importIntervalMinutes": 1440,
+            "maxRetries": 3
+        }
+    ]
+}

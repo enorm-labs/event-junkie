@@ -82,6 +82,9 @@ enum class EventSource {
     /** Badehaus Berlin – an intimate live-music venue and club on the RAW-Gelände. */
     BADEHAUS,
 
+    /** Berliner Ensemble – Bertolt Brecht's theatre in the Theater am Schiffbauerdamm, where The Threepenny Opera premiered in 1928. */
+    BERLINER_ENSEMBLE,
+
     /** Bi Nuu Berlin – a live-music club under the U-Bahn viaduct at Schlesisches Tor. */
     BINUU,
 
