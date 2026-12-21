@@ -26,7 +26,7 @@ internal const val DASHED_QUOTED_SHOW = """\s+[-–—]\s+"[^"\s][^"]*\s[^"]*[^"
  * Orchester`), which the conjunction split keeps attached, and a dash tail ending in `!`, which
  * is billing prose. A `: <night> 2027` tail is the year-ended tour rule again with a colon
  * (#305), and a `— more TBA` or bare `tba` tail is a placeholder glued to the act (#1564, #1843). A show
- * note in brackets (`(Zusatzshow)`, `(Vinyl)`) is a format too (#1761), and so are `(Album Set)` (#2960) and `(all night long)`.
+ * note in brackets (`(Zusatzshow)`, `(Vinyl)`) is a format too (#1761), and so are `(Album Set)` (#2960) and `all nite long`, bracketed or not.
  *
  * From #1841: a compound tour word after a dash (`Die Abschiedstour`), an anniversary without a
  * dash when it reads `<n> Years Of …` or `<n> Jahre Jubiläum` (`Mutabor 35 Jahre Jubiläum`), and
@@ -63,7 +63,8 @@ internal val ARTIST_SUFFIX_PATTERN =
             """|(?<=\S)\s*\*\s*(?:hybrid\s+)?live(?:\s+(?:set|band|hybrid))?\s*$""" +
             """|\s*\((?:dj[\s-]?set|(?:hybrid\s+)?live(?:\s+(?:set|band))?|hybrid|acoustic|akustik|unplugged|solo|drag""" +
             """|(?:duo|trio)[\s-]?set|konzert|concert|zusatz(?:show|konzert|termin)|(?:extra|additional)\s+show""" +
-            """|(?:all\s+)?vinyl(?:\s+(?:set|only))?|album[\s-]?set|all\s+night\s+long|open\s+to\s+close)\)\s*$""" +
+            """|(?:all\s+)?vinyl(?:\s+(?:set|only))?|album[\s-]?set|$ALL_NIGHT_LONG|open\s+to\s+close)\)\s*$""" +
+            """|(?<=\S)\s+$ALL_NIGHT_LONG\s*$""" +
             """|\s+(?:dj[\s-]?set|hybrid|(?:acoustic|akustik)[\s-]?set)$""" +
             """|\s+[-–—(]*\s*(?:nachholtermin|hochverlegung|verschoben)\b.*$""" +
             """|\s+(?:singt|sings)\s+\S.*$""" +
@@ -85,6 +86,9 @@ internal val ARTIST_SUFFIX_PATTERN =
             """|$OFFICIAL_MARKER""",
         RegexOption.IGNORE_CASE
     )
+
+/** The note of a DJ who plays the whole night, also spelled `nite`. */
+internal const val ALL_NIGHT_LONG = """all\s+(?:night|nite)\s+long"""
 
 /**
  * The region before a dashless tour word: `Europa Tournee`, `UK Tour` (#3827). Any `Tournee` goes, but a bare `Tour` needs

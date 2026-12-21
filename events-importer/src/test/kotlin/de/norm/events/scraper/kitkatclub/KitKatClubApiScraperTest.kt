@@ -176,6 +176,13 @@ class KitKatClubApiScraperTest {
         night.artists.filter { it.b2bWithPrevious }.map { it.name } shouldContainExactly listOf("Nibiru")
     }
 
+    // #7066: event 16368 billed `Ricardo Rodriguez all nite long`; the API on 2026-12-21.
+    @Test
+    fun `takes the all-night note off the last act of a line`() {
+        scrapeOne(entry(lineup = "Robert Owens\r\n\r\nFrankie Flowerz & Ricardo Rodriguez all nite long")).artists.map { it.name } shouldContainExactly
+            listOf("Robert Owens", "Frankie Flowerz", "Ricardo Rodriguez")
+    }
+
     // #6456: Four Play (event 59) billed nobody in its afterhour; the API on 2026-12-13.
     @Test
     fun `reads a room label with a clock in it`() {
