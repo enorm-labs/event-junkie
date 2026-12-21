@@ -135,8 +135,10 @@ def main():
         billed = [{"billingOrder": n, "artist": {"slug": str(n)}} for n in range(len(lineup))]
         pages = {str(n): {"name": f"Act {n}", "instagramUrl": h and f"{insta}{h}/"} for n, h in enumerate(lineup)}
         found = {"a": event("a", eventType=kind)}
-        return m.artist_handles(post({"slug": "a"}), found, lambda _: {"lineup": billed[::-1]}, pages.get)
+        return m.artist_handles(post({"slug": "a"}), found, lambda _: {"lineup": billed[::-1]}, pages.get)["a"]
 
+    listed = post({"slug": "a"}, {"slug": "b"}) | {"caption": "{list}"}
+    two = {"a": event("a"), "b": event("b", "2026-12-26")}
     said = reminders(m)
     insta = "https://www.instagram.com/"
 
@@ -187,17 +189,17 @@ def main():
         ("a free event says so", m.price(event("p", free=True)) == "Free"),
         ("more than 184 is 180", filled("{total}", 184) == "180"),
         ("more than 180 is 170", filled("{total}", 180) == "170"),
-        ("the list names day, title and venue", filled("{list}", 0) == "Fri: Short, Club\nSat: B, Club"),
+        ("the list puts a blank line between days", filled("{list}", 0) == "Fri: Short at Club\n\nSat: B at Club"),
         ("a link gives its account", m.handle(f"{insta}about.blank.berlin/?hl=de") == "about.blank.berlin"),
         (
             "a link to a post or another site gives none",
             not any(map(m.handle, (f"{insta}p/abc/", f"{insta}p", "https://x.de/a", None))),
         ),
-        ("two venues with one account are mentioned once", accounts(a=f"{insta}x/", b=f"{insta}x") == (["x"], [])),
-        ("a venue without an account is named", accounts(a=f"{insta}x/", b=None) == (["x"], ["B"])),
+        ("each venue keeps its account", accounts(a=f"{insta}x/", b=f"{insta}x") == ({"a": "x", "b": "x"}, [])),
+        ("a venue without an account is named", accounts(a=f"{insta}x/", b=None) == ({"a": "x"}, ["B"])),
         (
-            "the venue line mentions each account",
-            m.filler(post(), {}, 0, ["a.b", "c"])("{venues}") == "Venues: @a.b @c",
+            "the venue line mentions each account once",
+            m.filler(post(), {}, 0, {"a": "a.b", "b": "c", "d": "c"})("{venues}") == "Venues: @a.b @c",
         ),
         ("no account leaves no line", filled("{venues}", 0) == ""),
         (
@@ -214,10 +216,23 @@ def main():
         ("an act keeps its name for the check", acts("CONCERT", "a") == [("a", "Act 0")]),
         (
             "the artist line mentions each act once, and no venue again",
-            m.filler(post(), {}, 0, ["club"], ["club", "a", "b"])("{venues}\n{artists}")
+            m.filler(post(), {}, 0, {"club": "club"}, {"a": [("club", ""), ("a", "")], "b": [("a", ""), ("b", "")]})(
+                "{venues}\n{artists}"
+            )
             == "Venues: @club\nArtists: @a @b",
         ),
         ("no act leaves no line", filled("{artists}", 0) == ""),
+        (
+            "a draft with a list sets the question off with a divider",
+            all("{list}\n\n--\n" in d["caption"] for d in m.DRAFTS.values() if "{list}" in d["caption"]),
+        ),
+        (
+            "a listed event mentions its acts and venue in its line, and nowhere else",
+            m.filler(listed, two, 0, {"club": "club"}, {"a": [("x", ""), ("club", ""), ("y", "")]})(
+                "{list}\n{venues}{artists}"
+            )
+            == "Fri: A (@x @y) at Club (@club)\n\nSat: B at Club (@club)\n",
+        ),
         ("an address is not a mention", m.mentions("@a.b, @c and d@example.de") == 2),
         ("an unknown brace stays", filled("{picks} {x}", 0) == "2 {x}"),
         ("the district names come from the frontend", m.districts().get("prenzlauer-berg") == "Prenzlauer Berg"),
