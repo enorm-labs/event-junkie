@@ -13,7 +13,8 @@ file: swap an event by its slug, shorten a title, change the headline or the cap
 day outside the post, so run it again right before the upload. Texts can hold {total} (events in those days, rounded
 down to tens), {picks} (events on the slides), {list} (one line per event), {venues} (the Instagram accounts of the
 venues, from their pages on the site) and {artists} (the accounts of the acts: up to three per concert or comedy night,
-the first-billed act of anything else).
+the first-billed act of anything else). With {list} in the caption, each line mentions its own venue and acts, and
+{venues} and {artists} hold none.
 
 An event needs only its "slug". "title" replaces the event's own, "note" the genres, "line" adds a sentence under the
 title, and "time" and "price" replace what the event says: `build` does not check those two. "look" is ink, paper or uv.
@@ -68,7 +69,7 @@ DRAFTS = {
         "inner": ["paper"],
         "text": "One pick a day in Berlin.",
         "end": ("What's\nyour\npick?", "More than {total} events this week. Link in bio."),
-        "caption": "This week in Berlin, one pick a day:\n\n{list}\n\nWhat would you pick?\n\n"
+        "caption": "This week in Berlin, one pick a day:\n\n{list}\n\n--\nWhat would you pick?\n\n"
         f"More than {{total}} events this week: link in bio.\n{CLOSING}\n\n#berlin #berlinevents #berlinthisweek",
     },
     "weekend": {
@@ -85,7 +86,7 @@ DRAFTS = {
         "title": "Hidden\ngems",
         "text": "{picks} nights this week that are easy to overlook.",
         "end": ("Your\nbest small\nvenue?", "The one that deserves more people."),
-        "caption": "{picks} Berlin nights that are easy to overlook:\n\n{list}\n\n"
+        "caption": "{picks} Berlin nights that are easy to overlook:\n\n{list}\n\n--\n"
         f"Which small venue deserves more people?\n\nMore like these: link in bio.\n{CLOSING}\n\n"
         "#berlin #berlintips #berlinkultur #hiddenberlin",
     },
@@ -224,25 +225,27 @@ def handle(url):
 
 
 def venue_handles(post, found, read):
-    """The accounts of the venues on the slides, each once, and the names of the venues without one."""
+    """The account of each venue on the slides by the venue's slug, and the names of the venues without one."""
     venues = {found[x["slug"]]["venue"]["slug"]: found[x["slug"]]["venue"]["name"] for x in entries(post)}
     known = {slug: handle(read(slug).get("instagramUrl")) for slug in venues}
-    return list(dict.fromkeys(h for h in known.values() if h)), [venues[s] for s, h in known.items() if not h]
+    return {s: h for s, h in known.items() if h}, [venues[s] for s, h in known.items() if not h]
 
 
 def artist_handles(post, found, read_event, read_artist):
-    """The accounts of the acts on the slides, each once, as (handle, act) pairs. ACTS_MENTIONED says how many
-    acts of an event count, in billing order. An act without an account takes no other act's place. The line-up
-    carries no Instagram link, so each act's own page is read."""
-    pairs = {}
+    """The accounts of the acts of each event on the slides, as (handle, act) pairs by the event's slug.
+    ACTS_MENTIONED says how many acts of an event count, in billing order. An act without an account takes no
+    other act's place. The line-up carries no Instagram link, so each act's own page is read."""
+    acts = {}
     for entry in entries(post):
         event = found[entry["slug"]]
         lineup = sorted(read_event(entry["slug"]).get("lineup") or [], key=lambda x: x.get("billingOrder") or 0)
+        pairs = {}
         for act in lineup[: ACTS_MENTIONED.get(event.get("eventType"), 1)]:
             artist = read_artist(act["artist"]["slug"])
             if name := handle(artist.get("instagramUrl")):
                 pairs.setdefault(name, artist.get("name") or name)
-    return list(pairs.items())
+        acts[entry["slug"]] = list(pairs.items())
+    return acts
 
 
 def read_artist(slug):
@@ -261,17 +264,28 @@ def mentions(caption):
     return len(re.findall(r"(?<!\w)@\w", caption))
 
 
-def filler(post, found, total, handles=(), acts=()):
-    """Replaces {total}, {picks}, {list}, {venues} and {artists} in a text. Any other brace stays as written."""
-    listed = []
+def filler(post, found, total, handles=None, acts=None):
+    """Replaces {total}, {picks}, {list}, {venues} and {artists} in a text. Any other brace stays as written.
+    [handles] is each venue's account by its slug, [acts] each event's (account, act) pairs by its slug. A caption
+    with {list} mentions the accounts in each event's line, so {venues} and {artists} hold only what no line does."""
+    handles, acts = handles or {}, acts or {}
+    listed, inline = [], "{list}" in post.get("caption", "")
     for entry in entries(post):
         event = found[entry["slug"]]
-        listed.append(f"{day_of(event):%a}: {entry.get('title') or event['title']}, {event['venue']['name']}")
+        venue = event["venue"]
+        place = handles.get(venue.get("slug"))
+        tags = [h for h, _ in acts.get(entry["slug"], ()) if h != place]
+        title, name = entry.get("title") or event["title"], venue["name"]
+        if inline:
+            title += " (" + " ".join(f"@{h}" for h in tags) + ")" if tags else ""
+            name += f" (@{place})" if place else ""
+        listed.append(f"{day_of(event):%a}: {title} at {name}")
     # `more than` has to stay true when the count is a round number.
     rounded = max(total - 1, 0) // 10 * 10
-    values = {"{total}": str(rounded), "{picks}": str(len(listed)), "{list}": "\n".join(listed)}
-    values["{venues}"] = "Venues: " + " ".join(f"@{h}" for h in handles) if handles else ""
-    shown = [h for h in acts if h not in handles]
+    values = {"{total}": str(rounded), "{picks}": str(len(listed)), "{list}": "\n\n".join(listed)}
+    places = [] if inline else list(dict.fromkeys(handles.values()))
+    shown = [] if inline else [h for h in dict.fromkeys(h for x in acts.values() for h, _ in x) if h not in places]
+    values["{venues}"] = "Venues: " + " ".join(f"@{h}" for h in places) if places else ""
     values["{artists}"] = "Artists: " + " ".join(f"@{h}" for h in shown) if shown else ""
     return lambda text: re.sub(r"\{(total|picks|list|venues|artists)\}", lambda m: values[m.group(0)], text)
 
@@ -420,20 +434,20 @@ def run_build(args):
     if reasons := refusals(post, found):
         raise SystemExit("No slides written. Fix these in the post file:\n  " + "\n  ".join(reasons))
 
-    handles, without = [], []
-    if "{venues}" in post["caption"]:
+    handles, without = {}, []
+    if "{venues}" in post["caption"] or "{list}" in post["caption"]:
         try:
             handles, without = venue_handles(post, found, read_venue)
         except (urllib.error.URLError, OSError) as error:
             raise SystemExit(f"cannot read a venue on {picks.SITE}: {error}") from error
-    acts = []
-    if "{artists}" in post["caption"]:
+    acts = {}
+    if "{artists}" in post["caption"] or "{list}" in post["caption"]:
         try:
             acts = artist_handles(post, found, read_event, read_artist)
         except (urllib.error.URLError, OSError) as error:
             raise SystemExit(f"cannot read an event on {picks.SITE}: {error}") from error
     total = sum(e.get("status") == "SCHEDULED" and not e.get("soldOut") for e in listed)
-    fill = filler(post, found, total, handles, [h for h, _ in acts])
+    fill = filler(post, found, total, handles, acts)
     # A post whose venues have no account leaves no gap where their line was.
     caption = re.sub(r"\n{3,}", "\n\n", fill(post["caption"])).strip() + "\n"
     if mentions(caption) > MAX_MENTIONS:
@@ -451,7 +465,7 @@ def run_build(args):
             print(f"Check the time, the venue states none: {entry['slug']}")
     if without:
         print(f"Not mentioned, no Instagram account on the site: {', '.join(without)}")
-    for name, act in acts:
+    for name, act in dict(pair for pairs in acts.values() for pair in pairs).items():
         print(f"Mentioned as an act, check it is theirs: @{name} for {act}")
     print(f"{len(post['slides']) + 2} slides and caption.txt in {folder}")
     if problems:

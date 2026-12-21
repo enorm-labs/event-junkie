@@ -43,6 +43,8 @@ row there, on the operator's word. A row whose note says the date is not confirm
 - **Do not tell people what to do.** No "Save this", "Tell me", "Tag who" or "Swipe for", in the caption or on a slide. A question is fine, and invites an answer by itself.
 - **`{venues}` mentions the venues' accounts**, from the Instagram links on our site. Instagram notifies each one, so show the operator the handles with the
   caption. Instagram takes 20 mentions, and `build` stops above that.
+- **A caption with `{list}` mentions the accounts in each event's line**: the acts after the title, the venue after its name. Its `{venues}` and
+  `{artists}` stay empty. A caption without `{list}` mentions them in those two lines.
 - **`{artists}` mentions the acts' accounts**, from the same links: the first three acts of a concert or a comedy night, and only the first-billed act of
   anything else, so a party with a dozen DJs stays one line. An act without a link mentions nobody in its place. `build` prints each act's handle beside
   its name. A wrong handle notifies a stranger, so the operator confirms each one before the upload. Mention no other person.
