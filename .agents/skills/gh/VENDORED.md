@@ -3,7 +3,7 @@
 Upstream: <https://github.com/cli/cli/tree/trunk/skills/gh>, MIT, © GitHub Inc. — `LICENSE` is the
 one from the root of `cli/cli` and is kept verbatim beside this file.
 
-Vendored at `cli/cli` commit `151cd6f54c6a4f81944b4dc71f6379ebea554c8e` (2026-12-06), the last one
+Vendored at `cli/cli` commit `997fff9eb8892bc26c22f35177e5010b90345dc9` (2026-12-16), the last one
 to touch `skills/gh`. `SKILL.md` holds the core rules and a table that points at the files under
 `references/`, which the agent reads on demand, one feature at a time.
 

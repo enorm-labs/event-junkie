@@ -3,7 +3,7 @@
 Upstream: <https://github.com/danyuchn/asd-ste100-skill>, MIT, © Dustin Yuchen Teng — `LICENSE` is kept
 verbatim beside this file.
 
-Vendored at commit `c5026c9e262e62bf8c500a46a195a92b2469765f` (2026-12-04).
+Vendored at commit `d0840dcf1696a499e86b80a1f49af674b53f419c` (2026-12-20).
 
 `scripts/ste-lint.py` is upstream's linter, which `SKILL.md` tells the agent to run. It is not
 `scripts/ste_lint.py` at the repository root, which is this repository's own docs gate. `ruff.toml`
