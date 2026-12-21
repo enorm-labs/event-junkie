@@ -234,16 +234,17 @@ with the number that chance gives. If the two are close, add nothing: the window
 match is exact, so a new version string in the agent stops it, and `night_sessions` rises again. `renderers` lists each cloaked agent in full, so its
 window is measured like the others. The `/traffic` skill, Step 2, shows how to find such an agent.
 
-| Renderer                   | Pages a day | Share rendered | Window (s) |
-| -------------------------- | ----------- | -------------- | ---------- |
-| AhrefsBot                  | 5,700       | 99%            | 0–1        |
-| ShapBot                    | 3,800       | 97%            | 1–5        |
-| ElevenlabsCrawler          | 3,000       | 60%            | 0–3        |
-| Reflectionbot              | 1,000       | 93%            | 1–6        |
-| Baiduspider                | 700         | 87%            | 3–23       |
-| Googlebot                  | 230         | 67%            | 2–12       |
-| ExaSearchBot               | 200         | 89%            | 1–5        |
-| Linux Chrome 159 (cloaked) | 2,500       | 98%            | 0–2        |
+| Renderer                     | Pages a day | Share rendered | Window (s) |
+| ---------------------------- | ----------- | -------------- | ---------- |
+| AhrefsBot                    | 5,700       | 99%            | 0–1        |
+| ShapBot                      | 3,800       | 97%            | 1–5        |
+| ElevenlabsCrawler            | 3,000       | 60%            | 0–3        |
+| Reflectionbot                | 1,000       | 93%            | 1–6        |
+| Baiduspider                  | 700         | 87%            | 3–23       |
+| Googlebot                    | 230         | 67%            | 2–12       |
+| ExaSearchBot                 | 200         | 89%            | 1–5        |
+| Linux Chrome 159 (cloaked)   | 2,500       | 98%            | 0–2        |
+| Windows Chrome 145 (cloaked) | 470         | 96%            | 0–5        |
 
 **A crawler that fetches every few seconds covers most of the hour.** AhrefsBot loads a page every 15 seconds, so its window alone covers 13% of the
 time. The scaling keeps the estimate unbiased, but its noise grows with the share covered. Read `frontend.page_loads` beside it.
