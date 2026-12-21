@@ -442,7 +442,7 @@ images:
       # CVE-2026-150246 in shadow-utils, is waived in `.trivyignore` until an image carries the fix (#6863).
       # Digest in the tag, for the reason on `tests.image.tag` below: Renovate proposes the bump and moves
       # both. Its pull request is a proposal: scan the candidate as above before merging it.
-      tag: "v4.0.27@sha256:16085e1d720e75f90df61eb4beaadb02726f32204a827419d38ccdf4d79301c4"
+      tag: "v4.0.28@sha256:ad2742dd009b8b19d4056b0caa2299ca1f89151edb3a6a8060e2e59555470cae"
       pullPolicy: IfNotPresent
     # A Secret holding IMGPROXY_KEY and IMGPROXY_SALT, both hex.
     existingSecret: "event-junkie-imgproxy"
