@@ -88,6 +88,9 @@ enum class EventSource {
     /** BKA Theater – the Berliner Kabarett Anstalt, on a fifth floor at Mehringdamm since 1988: queer and political cabaret, drag, improv and concerts. */
     BKA_THEATER,
 
+    /** BlueMax Theater – the house on Marlene-Dietrich-Platz where the Blue Man Group played for years, now a stage for musicals and thrillers. */
+    BLUEMAX_THEATER,
+
     /** Brotfabrik Berlin – an 1890 bakery in Weißensee, an arts centre since 1990 with a cinema, a gallery and a stage for theatre and readings. */
     BROTFABRIK,
 
@@ -614,6 +617,9 @@ enum class EventSource {
 
     /** The Door – a boutique club near Kurfürstendamm with a strict door, VIP tables and house nights on Fridays and Saturdays. */
     THE_DOOR,
+
+    /** The Playce – the former Potsdamer Platz Arkaden, a mall with the Manifesto Market food hall and its SOOT Bar. */
+    THE_PLAYCE,
 
     /** The Wall Comedy Club – a Friedrichshain stand-up club named for the fall of the Berlin Wall, with English-language shows most nights. */
     THE_WALL,

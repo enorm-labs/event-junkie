@@ -2139,6 +2139,69 @@ Accept: application/json
 %}
 
 # ————————————————————————————————————————————————————————————
+# BlueMax Theater
+# ————————————————————————————————————————————————————————————
+
+### --- Create BlueMax Theater venue ---
+POST {{importer-host}}/api/admin/venues
+Content-Type: application/json
+
+{
+    "name": "BlueMax Theater",
+    "city": "Berlin",
+    "postalCode": "10785",
+    "district": "tiergarten",
+    "address": "Marlene-Dietrich-Platz 4",
+    "latitude": 52.506926,
+    "longitude": 13.3733397,
+    "websiteUrl": "https://bluemax.theater",
+    "instagramUrl": "https://www.instagram.com/showslot/",
+    "description": "A former IMAX cinema at Potsdamer Platz with steeply rising rows, and for years the Berlin home of the Blue Man Group. Musicals and stage thrillers now run here for several weeks each.",
+    "descriptionLanguage": "en",
+    "descriptionAlt": "Ein früheres IMAX-Kino am Potsdamer Platz mit steil ansteigenden Reihen, lange das Berliner Zuhause der Blue Man Group. Heute laufen hier Musicals und Bühnenthriller jeweils mehrere Wochen.",
+    "descriptionAltLanguage": "de",
+    "venueTypes": ["theatre"],
+    "capacity": 618
+}
+
+> {%
+    client.global.set("venue_id_bluemax_theater", response.body.id);
+    client.test("BlueMax Theater venue created", function () {
+        client.assert(response.status === 201, "Expected 201 but got " + response.status);
+    });
+%}
+
+### --- Create BlueMax Theater event source ---
+POST {{importer-host}}/api/admin/event-sources
+Content-Type: application/json
+
+{
+    "venueId": {{venue_id_bluemax_theater}},
+    "name": "BlueMax Theater",
+    "url": "https://showslot.com/de/staedte/berlin/bluemax-theater/",
+    "sourceType": "BLUEMAX_THEATER",
+    "enabled": true,
+    "importIntervalMinutes": 1440,
+    "maxRetries": 3
+}
+
+> {%
+    client.test("BlueMax Theater event source created", function () {
+        client.assert(response.status === 201, "Expected 201 but got " + response.status);
+    });
+%}
+
+### --- Trigger initial BlueMax Theater import ---
+POST {{importer-host}}/api/admin/event-sources/bluemax-theater/import
+Accept: application/json
+
+> {%
+    client.test("BlueMax Theater import triggered", function () {
+        client.assert(response.status === 202, "Expected 202 but got " + response.status);
+    });
+%}
+
+# ————————————————————————————————————————————————————————————
 # Bohnengold — not imported
 # ————————————————————————————————————————————————————————————
 
@@ -15129,6 +15192,68 @@ Accept: application/json
 
 > {%
     client.test("The Door import triggered", function () {
+        client.assert(response.status === 202, "Expected 202 but got " + response.status);
+    });
+%}
+
+# ————————————————————————————————————————————————————————————
+# The Playce
+# ————————————————————————————————————————————————————————————
+
+### --- Create The Playce venue ---
+POST {{importer-host}}/api/admin/venues
+Content-Type: application/json
+
+{
+    "name": "The Playce",
+    "city": "Berlin",
+    "postalCode": "10785",
+    "district": "tiergarten",
+    "address": "Alte Potsdamer Straße 7",
+    "latitude": 52.5074122,
+    "longitude": 13.3741147,
+    "websiteUrl": "https://www.potsdamerplatz.de/",
+    "instagramUrl": "https://www.instagram.com/potsdamer_platz/",
+    "description": "The former Potsdamer Platz Arkaden, a shopping centre with the Manifesto Market food hall. Its SOOT Bar runs weekly pub and board game nights, and the atrium hosts markets and family parties.",
+    "descriptionLanguage": "en",
+    "descriptionAlt": "Die früheren Potsdamer Platz Arkaden, ein Einkaufszentrum mit der Food-Halle Manifesto Market. Die SOOT Bar lädt jede Woche zu Kneipen- und Spieleabenden, im Atrium gibt es Märkte und Familienfeste.",
+    "descriptionAltLanguage": "de",
+    "venueTypes": ["bar"]
+}
+
+> {%
+    client.global.set("venue_id_the_playce", response.body.id);
+    client.test("The Playce venue created", function () {
+        client.assert(response.status === 201, "Expected 201 but got " + response.status);
+    });
+%}
+
+### --- Create The Playce event source ---
+POST {{importer-host}}/api/admin/event-sources
+Content-Type: application/json
+
+{
+    "venueId": {{venue_id_the_playce}},
+    "name": "The Playce",
+    "url": "https://www.potsdamerplatz.de/de/events/",
+    "sourceType": "THE_PLAYCE",
+    "enabled": true,
+    "importIntervalMinutes": 1440,
+    "maxRetries": 3
+}
+
+> {%
+    client.test("The Playce event source created", function () {
+        client.assert(response.status === 201, "Expected 201 but got " + response.status);
+    });
+%}
+
+### --- Trigger initial The Playce import ---
+POST {{importer-host}}/api/admin/event-sources/the-playce/import
+Accept: application/json
+
+> {%
+    client.test("The Playce import triggered", function () {
         client.assert(response.status === 202, "Expected 202 but got " + response.status);
     });
 %}

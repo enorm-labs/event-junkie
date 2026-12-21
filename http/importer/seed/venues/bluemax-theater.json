@@ -1,0 +1,29 @@
+{
+    "venue": {
+        "name": "BlueMax Theater",
+        "city": "Berlin",
+        "postalCode": "10785",
+        "district": "tiergarten",
+        "address": "Marlene-Dietrich-Platz 4",
+        "latitude": 52.506926,
+        "longitude": 13.3733397,
+        "websiteUrl": "https://bluemax.theater",
+        "instagramUrl": "https://www.instagram.com/showslot/",
+        "description": "A former IMAX cinema at Potsdamer Platz with steeply rising rows, and for years the Berlin home of the Blue Man Group. Musicals and stage thrillers now run here for several weeks each.",
+        "descriptionLanguage": "en",
+        "descriptionAlt": "Ein früheres IMAX-Kino am Potsdamer Platz mit steil ansteigenden Reihen, lange das Berliner Zuhause der Blue Man Group. Heute laufen hier Musicals und Bühnenthriller jeweils mehrere Wochen.",
+        "descriptionAltLanguage": "de",
+        "venueTypes": ["theatre"],
+        "capacity": 618
+    },
+    "sources": [
+        {
+            "name": "BlueMax Theater",
+            "url": "https://showslot.com/de/staedte/berlin/bluemax-theater/",
+            "sourceType": "BLUEMAX_THEATER",
+            "enabled": true,
+            "importIntervalMinutes": 1440,
+            "maxRetries": 3
+        }
+    ]
+}

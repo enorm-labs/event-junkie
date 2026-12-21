@@ -159,6 +159,7 @@ private val LISTS_WHOLE_PROGRAMME: Set<EventSource> =
         EventSource.BEATE_UWE,
         EventSource.BERGHAIN,
         EventSource.BINUU,
+        EventSource.BLUEMAX_THEATER,
         EventSource.BROTFABRIK,
         EventSource.BUERGERHAUS_NEUENHAGEN,
         EventSource.CAPITOL_KOENIGS_WUSTERHAUSEN,
@@ -464,6 +465,7 @@ private val READS_EVERY_PAGE_UNCONDITIONALLY: Set<EventSource> =
         EventSource.QUATSCH,
         EventSource.SCHLOSSPARK_THEATER,
         EventSource.SILENT_GREEN,
+        EventSource.THE_PLAYCE,
         EventSource.URBAN_SPREE,
         EventSource.WABE
     )
