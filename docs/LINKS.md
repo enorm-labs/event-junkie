@@ -249,6 +249,9 @@ version. The links here are for people.
 | <https://sdkman.io/>                                                               | JDK management, see `.sdkmanrc`                                                       |
 | <https://www.conventionalcommits.org>                                              | Commit message format                                                                 |
 | <https://platform.claude.com/docs/en/api/messages>                                 | The Messages API, which Spring AI calls for translation (ADR-026)                     |
+| <https://developers.facebook.com/documentation/instagram-platform>                 | The Instagram Platform: publishing, comments and Business Discovery (ADR-048)         |
+| <https://developers.facebook.com/docs/graph-api/changelog>                         | Graph API changelog. A version stays available for at least two years                 |
+| <https://help.instagram.com/1631821640426723/>                                     | Instagram photo sizes: 1080 px wide, 1.91:1 to 3:4. Why a slide is 1080 × 1350        |
 
 ---
 
