@@ -76,9 +76,10 @@ One path discards artists for `PARTY`: `buildArtistsForEventType`, which reads a
 publishes no lineup. A party title names the night, not an act. The same applies to `FESTIVAL`.
 
 **No new type for dance, theatre or talks.** Dance and theatre stay `SHOW`: Delphi, Admiralspalast and Kesselhaus map
-`tanz` and `theater` to `SHOW`. A talk, a panel, a debate or a live podcast is a `READING`. On 2026-10-09, `OTHER` held
-158 of the 5,278 upcoming events on production (3.0%). Of the 86 `OTHER` events from 2026-10-09 to 2026-11-09, 9 were
-talks and 2 were dance or theatre. A type for 11 events in a month buys no useful filter (#332).
+`tanz` and `theater` to `SHOW`. The site labels the type "Theatre & shows", in German "Theater & Show". A talk, a panel,
+a debate or a live podcast is a `READING`. On 2026-10-09, `OTHER` held 158 of the 5,278 upcoming events on production
+(3.0%). Of the 86 `OTHER` events from 2026-10-09 to 2026-11-09, 9 were talks and 2 were dance or theatre. A type for 11
+events in a month buys no useful filter (#332).
 
 **A ceilidh is a `CONCERT`.** A band plays, and the audience dances to it. Kesselhaus files The Berlin Ceilidh under
 `tanz`, so its scraper types the night by its title and bills the band from the subtitle.

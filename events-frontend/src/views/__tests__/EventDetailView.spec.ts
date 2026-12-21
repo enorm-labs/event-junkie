@@ -821,7 +821,7 @@ describe('EventDetailView', () => {
     )
 
     const taxonomy = view.find('[data-testid="event-taxonomy"]')
-    expect(taxonomy.text().replace(/\s+/g, ' ')).toBe('Show · Quiz & Spiele · Jazz')
+    expect(taxonomy.text().replace(/\s+/g, ' ')).toBe('Theater & Show · Quiz & Spiele · Jazz')
   })
 
   it('shows the genre tags alone for an OTHER event, and no line when there is nothing', async () => {
