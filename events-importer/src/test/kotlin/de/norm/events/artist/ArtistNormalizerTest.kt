@@ -550,6 +550,16 @@ class ArtistNormalizerTest {
         }
     }
 
+    @Test
+    fun `folds Hafenbar's DJ UPEK onto the row with the full stops`() {
+        assertSoftly {
+            listOf("DJ UPEK", "DJ Upek", "DJ U.P.E.K", "DJ U.P.E.K.").forEach {
+                canonicalArtistName(it) shouldBe "DJ U.P.E.K"
+                artistSlugFor(it) shouldBe "dj-u-p-e-k"
+            }
+        }
+    }
+
     // The lookup key keeps every letter, so a billing in another script never collapses onto a correction (#4611).
     @Test
     fun `keys a correction on every letter of the billing`() {

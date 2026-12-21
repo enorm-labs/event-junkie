@@ -286,7 +286,9 @@ private val NAME_CORRECTIONS: Map<String, String> =
         "rabibtiátable" to "Rabibti à table",
         "eleptic" to "e.leptic",
         // Frannz bills `JULIAN TSF`, and the de-shouter would write the initials `Tsf` (#5299).
-        "juliantsf" to "Julian TSF"
+        "juliantsf" to "Julian TSF",
+        // Hafenbar bills its DJ with and without the full stops (#7070).
+        "djupek" to "DJ U.P.E.K"
     )
 
 /** Lowercased, punctuation- and space-free lookup key for a name. */

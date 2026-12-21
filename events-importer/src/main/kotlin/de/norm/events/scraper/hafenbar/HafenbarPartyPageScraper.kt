@@ -92,28 +92,32 @@ class HafenbarPartyPageScraper(
             .blankToNull()
 
     /**
-     * The acts in the paragraph's bold runs that name a DJ. A billing like `DJ Legende DJ PUNYESH`
-     * keeps the last `DJ` name, since the words before it praise the act. An origin after the name,
-     * `DJ Nachtpilot aus Hamburg` (event 17061), is dropped: the venue's other nights bill `DJ Nachtpilot`.
+     * The acts in the paragraph's bold runs that name a DJ, one per `zusammen mit`. A billing like `DJ Legende DJ PUNYESH`
+     * keeps the last `DJ` name, since the words before it praise the act. The words after the name go too: what the DJ
+     * brings, `DJ UPEK mit einem „MALLE SCHLAGER SPEZIAL“` (event 20230), and an origin, `DJ Nachtpilot aus Hamburg`
+     * (event 17061), since the venue's other nights bill the bare name.
      */
     private fun djs(announcement: Element): List<String> =
         announcement
             .select("strong")
             .map { it.text() }
             .filter { DJ.containsMatchIn(it) }
+            .flatMap { it.split(TOGETHER_WITH) }
             .flatMap(::splitSegmentOnConjunctions)
-            .mapNotNull { act ->
-                act
-                    .substring(
-                        DJ
-                            .findAll(act)
-                            .last()
-                            .range.first
-                    ).trim(' ', '!', '.', ',')
-                    .replace(ORIGIN_TAIL, "")
-                    .blankToNull()
-            }.filterNot(::isNonArtistName)
+            .mapNotNull(::djName)
+            .filterNot(::isNonArtistName)
             .distinct()
+
+    /** The DJ that [act] names, or null when a part of a split billing names none. */
+    private fun djName(act: String): String? {
+        val prefix = DJ.findAll(act).lastOrNull() ?: return null
+        return act
+            .substring(prefix.range.first)
+            .replace(WITH_TAIL, "")
+            .trim(' ', '!', '.', ',')
+            .replace(ORIGIN_TAIL, "")
+            .blankToNull()
+    }
 
     private fun parseDate(text: String?): LocalDate? {
         val match = text?.let { DATE.find(it) } ?: return null
@@ -143,6 +147,12 @@ class HafenbarPartyPageScraper(
         val WEEKDAY_TAIL = Regex("""\s+am\s+\p{L}+$""")
         val SPACE_BEFORE_COMMA = Regex("""\s+,""")
         val DJ = Regex("""\bDJs?\b""")
+
+        /** Joins two DJs who both play. Not a b2b: the page does not say that they share a set. */
+        val TOGETHER_WITH = Regex("""\s+zusammen\s+mit\s+""", RegexOption.IGNORE_CASE)
+
+        /** What the DJ brings, after the name. */
+        val WITH_TAIL = Regex("""\s+mit\s.*$""", RegexOption.IGNORE_CASE)
 
         /** A home town after the name. The place is one capitalised word. */
         val ORIGIN_TAIL = Regex("""(?<=\S)\s+aus\s+\p{Lu}[\p{L}-]+$""")

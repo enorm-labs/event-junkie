@@ -100,16 +100,46 @@ class HafenbarPartyPageScraperTest {
     @Test
     fun `scrape drops the home town after a DJ's name`() {
         // Event 17061: the venue's other nights bill the same act as plain `DJ Nachtpilot`.
+        djsOf("<strong>DJ Nachtpilot aus Hamburg!</strong>") shouldContainExactly listOf("DJ Nachtpilot")
+    }
+
+    @Test
+    fun `scrape drops what a DJ brings after the name`() {
+        // Event 20230, read on 2026-12-21 (#7070).
+        djsOf("<strong>DJ UPEK mit einem „MALLE SCHLAGER SPEZIAL“!</strong>") shouldContainExactly listOf("DJ UPEK")
+        djsOf("<strong>DJ UPEK, mit einem Spezial!</strong>") shouldContainExactly listOf("DJ UPEK")
+        djsOf("<strong>DJ Schmitti</strong> mit Schlager") shouldContainExactly listOf("DJ Schmitti")
+    }
+
+    @Test
+    fun `scrape reads both DJs who play together, in the page's order`() {
+        // Events 15925, 17947 and 9874 (#7070).
+        djsOf("<strong>DJ NICMÄN zusammen mit DJ FLOW</strong> mit ihrem Mixxx") shouldContainExactly listOf("DJ NICMÄN", "DJ FLOW")
+        djsOf("<strong>DJ’ane Fanta Maria zusammen mit DJ Hauke_Pauke!</strong>") shouldContainExactly
+            listOf("DJ’ane Fanta Maria", "DJ Hauke_Pauke")
+        djsOf("<strong>DJ U.P.E.K zusammen mit DJ Nachtpilot aus Hamburg!</strong>") shouldContainExactly listOf("DJ U.P.E.K", "DJ Nachtpilot")
+    }
+
+    @Test
+    fun `scrape cleans each DJ of a joint billing on its own`() {
+        djsOf("<strong>DJ Legende DJ PUNYESH zusammen mit DJ UPEK mit einem Spezial!</strong>") shouldContainExactly listOf("DJ PUNYESH", "DJ UPEK")
+        djsOf("<strong>DJ FLOW und DJ UPEK zusammen mit DJ PUNYESH</strong>") shouldContainExactly listOf("DJ FLOW", "DJ UPEK", "DJ PUNYESH")
+        djsOf("<strong>DJ FLOW zusammen mit Euch!</strong>") shouldContainExactly listOf("DJ FLOW")
+    }
+
+    /** The acts of a Friday page whose paragraph names its DJs with [billing]. */
+    private fun djsOf(billing: String): List<String> {
         val html =
             """
             <div class="post-content"><h1>Schlagerparty am Freitag</h1></div>
-            <div class="freitag_ankuendigung2"><p>Am Freitag, den <strong>11.12.26</strong> ab 21 Uhr! Hinter den Turntables erwartet Euch dann <strong>DJ Nachtpilot aus Hamburg!</strong></p></div>
+            <div class="freitag_ankuendigung2"><p>Am Freitag, den <strong>11.12.26</strong> ab 21 Uhr! Hinter den Turntables erwartet Euch dann $billing</p></div>
             <div class="freitag_ankuendigung3"><h2>Freitag</h2><div class="wpb_text_column">Schlager</div></div>
             """.trimIndent()
-
-        val event = scraper.scrape(Jsoup.parse(html, fridayUrl), fridayUrl).single()
-
-        event.artists.map { it.name } shouldContainExactly listOf("DJ Nachtpilot")
+        return scraper
+            .scrape(Jsoup.parse(html, fridayUrl), fridayUrl)
+            .single()
+            .artists
+            .map { it.name }
     }
 
     @Test
