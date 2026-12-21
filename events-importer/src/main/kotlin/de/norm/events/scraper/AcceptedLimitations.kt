@@ -40,6 +40,7 @@ import de.norm.events.scraper.buergerhausneuenhagen.BUERGERHAUS_NEUENHAGEN_LIMIT
 import de.norm.events.scraper.cafekoepenick.CAFE_KOEPENICK_LIMITATIONS
 import de.norm.events.scraper.capitolkw.CAPITOL_KOENIGS_WUSTERHAUSEN_LIMITATIONS
 import de.norm.events.scraper.cassiopeia.CASSIOPEIA_LIMITATIONS
+import de.norm.events.scraper.chamaeleon.CHAMAELEON_LIMITATIONS
 import de.norm.events.scraper.claerchensballhaus.CLAERCHENS_BALLHAUS_LIMITATIONS
 import de.norm.events.scraper.clash.CLASH_LIMITATIONS
 import de.norm.events.scraper.clubdervisionaere.CLUB_DER_VISIONAERE_LIMITATIONS
@@ -275,6 +276,7 @@ object AcceptedLimitations {
             BROTFABRIK_LIMITATIONS,
             BUERGERHAUS_NEUENHAGEN_LIMITATIONS,
             CASSIOPEIA_LIMITATIONS,
+            CHAMAELEON_LIMITATIONS,
             CLAERCHENS_BALLHAUS_LIMITATIONS,
             CLASH_LIMITATIONS,
             CLUB_DER_VISIONAERE_LIMITATIONS,

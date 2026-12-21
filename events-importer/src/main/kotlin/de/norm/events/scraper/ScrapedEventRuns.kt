@@ -4,6 +4,7 @@ import de.norm.events.event.EventType
 import java.time.Clock
 import java.time.LocalDateTime
 import java.time.LocalTime
+import java.time.temporal.ChronoUnit
 
 /**
  * Returns the events that are not over, passing the number dropped to [onDropped]. An event is
@@ -69,6 +70,48 @@ fun List<ScrapedEvent>.foldIntoRuns(runIds: Set<String>): List<ScrapedEvent> =
         map { if (it.storedRunId in runIds) it.copy(eventType = EventType.EXHIBITION.name, artists = emptyList()) else it }
             .collapseExhibitionRuns { it.storedRunId?.takeIf(runIds::contains) }
     }
+
+/**
+ * Folds a long-running show into one `SHOW` run (EVENT_SCOPE.md): a house that lists every
+ * performance, as the Wintergarten and the Chamäleon do. Rows sharing [key] with at least
+ * [minPerformances] performances over [minDays] days or more become one row keyed by [key], from
+ * the first listed day to the last. A run has no single start, shop link, price or status, so
+ * those are cleared. Every other row passes through, and so does a row [key] returns null for.
+ */
+fun List<ScrapedEvent>.collapseShowRuns(
+    minPerformances: Int = MIN_RUN_PERFORMANCES,
+    minDays: Long = MIN_RUN_DAYS,
+    key: (ScrapedEvent) -> String?
+): List<ScrapedEvent> {
+    val runs =
+        mapNotNull { event -> key(event)?.let { it to event } }
+            .groupBy({ it.first }, { it.second })
+            .filterValues { days ->
+                days.size >= minPerformances && ChronoUnit.DAYS.between(days.minOf { it.eventDate }, days.maxOf { it.eventDate }) >= minDays
+            }
+    val folded = mutableSetOf<String>()
+    return mapNotNull { event ->
+        val k = key(event)?.takeIf(runs::containsKey) ?: return@mapNotNull event
+        if (!folded.add(k)) return@mapNotNull null
+        val days = runs.getValue(k)
+        days.minBy { it.eventDate }.copy(
+            sourceId = k,
+            endDate = days.maxOf { it.eventDate },
+            startTime = null,
+            endTime = null,
+            ticketUrl = null,
+            pricePresale = null,
+            priceBoxOffice = null,
+            soldOut = false
+        )
+    }
+}
+
+/** A show with this many performances or more can be a run. */
+private const val MIN_RUN_PERFORMANCES = 10
+
+/** A show must span this many days or more to be a run. */
+private const val MIN_RUN_DAYS = 14L
 
 /** A start at or after this is a night, and gets the grace (#299). */
 private val LATE_START: LocalTime = LocalTime.of(22, 0)

@@ -22,7 +22,7 @@ repairing live in the [issue tracker](https://github.com/enorm-labs/event-junkie
 
 | Status                              | Meaning                                                                              | Count |
 | ----------------------------------- | ------------------------------------------------------------------------------------ | ----: |
-| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   242 |
+| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   243 |
 | 🔨 [Ready](#-ready-to-implement)    | Website analyzed, listings are scrapable — these are the next importers to build     |     2 |
 | ⛔ [Blocked](#-blocked--deferred)   | Website analyzed, but no usable listings (no programme page, JS-only, or too sparse) |   151 |
 | 📣 [Promoters](#-promoters)         | Cross-venue listings; enrich the venues' own events, never add events (ADR-043)      |    19 |
@@ -73,6 +73,7 @@ schema change.
 | Bürgerhaus Neuenhagen            | https://www.buergerhaus-neuenhagen.de/veranstaltungen/index.php                           | Other        | Verwaltungsportal tiles + event pages; classical, markets, lectures out             |
 | CAPITOL Königs Wusterhausen      | https://www.capitol-kw.de/reihe/S2/Kulturb%26uuml%3Bhne                                   | Other        | Königs Wusterhausen; cinema CMS, series JSON in a script                            |
 | Cassiopeia                       | https://cassiopeia-berlin.de/                                                             | Club         | Webflow; genre tags, badges; walks all pages                                        |
+| Chamäleon                        | https://chamaeleonberlin.com/de/spielplan/                                                | Theater      | WordPress Spielplan; shows folded into runs; show pages read once, DE + EN          |
 | Clärchens Ballhaus               | https://claerchensball.haus/programm/                                                     | Club         | Pie Calendar JSON in a script; own UA past the WAF                                  |
 | Clash Club                       | https://clash-berlin.de/                                                                  | Club         | WordPress; prices, doors and blurb only as prose                                    |
 | Club der Visionäre               | https://clubdervisionaere.com/programm                                                    | Techno Club  | WordPress; one listing, 3 rooms by CSS class                                        |
@@ -283,7 +284,7 @@ schema change.
 | Zosch                            | https://www.zosch-berlin.de/                                                              | Bar          | Laravel start page; year from the body id                                           |
 | Zur Klappe                       | https://zurklappe.org/events                                                              | Techno Club  | Next.js flight payload; no genre or prices                                          |
 
-242 importer classes cover 242 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
+243 importer classes cover 243 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
 `EventSource` entries, the sources against the rows above. The two numbers are equal by chance. Kantine am Berghain is the
 only source without a class of its own. It shares the Berghain importer, and its rows have their own `sourceId` prefix,
 `kantine_am_berghain:`. Ballhaus Berlin is the opposite case. Its class exists, but it has no source, because its
@@ -320,7 +321,7 @@ test fixtures supply most of the "one field" rows, because a listing page usuall
   that one description holds both languages, with a marker between them.
 - **Evidence** is the page that shows the second language. A _captured page_ is a fixture that the scraper tests read.
 
-85 sources have a second language, 154 have none, and 3 are unknown. Twenty-nine translate the event text on a second page.
+86 sources have a second language, 154 have none, and 3 are unknown. Thirty translate the event text on a second page.
 Twelve put both languages in one field.
 
 The importer cuts the description of every source at its marker (`withBilingualDescriptionSplit`). It does this before
@@ -331,7 +332,7 @@ scrapers cut their own text first. Their cut reads line breaks or a pointer line
 Nineteen importers also read the page in the other language. They store its event text as the publisher's second language:
 
 - Bar Tausend, Columbiahalle and Radialsystem read the English listing. This adds one request to each run.
-- Bar jeder Vernunft, TIPI am Kanzleramt, Theater im Delphi and the Maxim Gorki Theater read the English page of each production. This adds one request for each
+- Bar jeder Vernunft, TIPI am Kanzleramt, Theater im Delphi, the Maxim Gorki Theater and the Chamäleon read the English page of each production. This adds one request for each
   production.
 - silent green reads the English page of each programme entry. This adds one request for each entry.
 - Olympiastadion Berlin reads the English page of each event it keeps. This adds one request for each such event.
@@ -383,6 +384,7 @@ the upsert stores none.
 | Bürgerhaus Neuenhagen            | No              | —                                                    | —                  |                                                                                                                                    |
 | CAPITOL Königs Wusterhausen      | No              | —                                                    | —                  |                                                                                                                                    |
 | Cassiopeia                       | No              | —                                                    | —                  |                                                                                                                                    |
+| Chamäleon                        | Yes             | `/en/` path, `hreflang`                              | Translated         | https://chamaeleonberlin.com/en/shows/kintsugi-berlin/                                                                             |
 | Clärchens Ballhaus               | Yes             | `/en/` path, `hreflang`                              | Not translated     | https://claerchensball.haus/en/programm/                                                                                           |
 | Clash Club                       | No              | —                                                    | —                  |                                                                                                                                    |
 | Club der Visionäre               | No              | —                                                    | —                  |                                                                                                                                    |
