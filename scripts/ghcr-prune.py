@@ -13,13 +13,14 @@ Everything a kept version references is kept too.
 **Most versions are untagged, and many of them are in use.** An image is an index whose children are
 untagged versions: one manifest per platform, plus the buildx SBOM and provenance manifests (#443).
 The `sha256-<digest>` tag is the referrers fallback that holds the signature of that digest. So a
-snapshot goes with its children and its referrer tag, children first and the index last: a run cut
-short leaves the index, and the next run finds the rest from it. An untagged version that no deleted
-snapshot references is not touched, only counted.
+snapshot goes with its children and its referrer tag, each version before the one that names it and
+the index last: a run cut short leaves the index, and the next run finds the rest from it. An untagged
+version that no deleted snapshot references is not touched, only counted.
 
 **The budget is in API calls** because a workflow's GITHUB_TOKEN gets 1,000 an hour per repository;
 listing and deleting both count, registry reads do not. ghcr-prune.yml runs daily, so a backlog
-clears over several runs (the operator's decision on #6595).
+clears over several runs (the operator's decision on #6595). A rate limit, or a 5xx on three tries in a
+row, stops the run early with exit 0, as the budget does. Any other error exits 1.
 
 Requires gh, authenticated with delete rights for --apply. Without --apply it changes nothing.
 """
@@ -55,6 +56,9 @@ ACCEPT = ", ".join(
         "application/vnd.docker.distribution.manifest.v2+json",
     ]
 )
+SERVER_ERROR = re.compile(r"\bHTTP 5\d\d\b")
+# Seconds before the second and the third try of a delete that GitHub answered with a 5xx.
+RETRY_PAUSES = (10, 30)
 REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 
@@ -70,7 +74,7 @@ def plan(versions, children_of, keep, protected_tags):
     by_tag = {t: v for v in versions for t in v["tags"]}
 
     def closure(digest):
-        """[digest], its children, and the referrer tags of each, transitively."""
+        """[digest], its children, and the referrer tags of each, transitively, each after what names it."""
         seen, stack = [], [digest]
         while stack:
             d = stack.pop()
@@ -98,10 +102,9 @@ def plan(versions, children_of, keep, protected_tags):
     for v in reversed(snapshots[keep:]):
         if v["name"] in kept:
             continue
-        digests = [d for d in closure(v["name"]) if d not in kept]
-        # The index last: a run cut short leaves it, and the next run finds its children from it.
-        digests.remove(v["name"])
-        digests.append(v["name"])
+        # Reversed, so the index is last and a signature goes before its referrer tag: a run cut short
+        # leaves whatever names the rest, and the next run finds it from there.
+        digests = [d for d in reversed(closure(v["name"])) if d not in kept]
         groups.append([by_digest[d]["id"] for d in digests])
         # A child two deleted snapshots share is deleted once.
         kept.update(digests)
@@ -120,8 +123,7 @@ class Budget:
         return True
 
 
-def gh(args, budget):
-    budget.spend()
+def gh(args):
     out = subprocess.run(["gh", "api", *args], capture_output=True, text=True)
     return out.returncode, out.stdout, out.stderr
 
@@ -272,10 +274,21 @@ def delete(package, group, budget, pace):
     """Delete one snapshot's versions, index last. Returns why it stopped, or "" when it finished."""
     path = f"/orgs/{ORG}/packages/container/{urllib.parse.quote(package, safe='')}/versions"
     for version_id in group:
-        code, _, err = gh(["-X", "DELETE", f"{path}/{version_id}"], budget)
-        if code != 0 and "rate limit" in err.lower():
-            return f"GitHub answered with a rate limit after {budget.used} calls"
-        # 404: a child two snapshots shared, deleted with the first.
+        for pause in (*RETRY_PAUSES, None):
+            # main() checked that the group fits, but not the retries.
+            if not budget.spend():
+                return f"the budget of {budget.limit} API calls is spent"
+            code, _, err = gh(["-X", "DELETE", f"{path}/{version_id}"])
+            if code != 0 and "rate limit" in err.lower():
+                return f"GitHub answered with a rate limit after {budget.used} calls"
+            if code == 0 or not SERVER_ERROR.search(err):
+                break
+            if pause is None:
+                tries = len(RETRY_PAUSES) + 1
+                return f"{package}: deleting version {version_id} failed {tries} times in a row: {err.strip()}"
+            print(f"  version {version_id}: {err.strip()}; next try in {pause} seconds")
+            time.sleep(pause)
+        # 404: a child two snapshots shared, deleted with the first, or a 5xx whose delete went through.
         if code != 0 and "404" not in err:
             sys.exit(f"ghcr-prune.py: {package}: deleting version {version_id} failed: {err.strip()}")
         time.sleep(pace)

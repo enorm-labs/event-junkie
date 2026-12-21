@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Asserts that ghcr-prune.py deletes an old snapshot with its children and referrer tag, and never a
-version that something kept references (#6595).
+version that something kept references (#6595), and that a 5xx from GitHub is retried and then stops
+the run early instead of failing it (#7071).
 
 Usage:
     python3 scripts/test_ghcr_prune.py
@@ -10,9 +11,12 @@ validate-python.yml runs it. Reaches no network and writes nothing.
 """
 
 import argparse
+import contextlib
 import importlib.util
+import io
 import pathlib
 import sys
+import types
 
 HERE = pathlib.Path(__file__).resolve().parent
 
@@ -57,6 +61,25 @@ class Registry:
         return module.plan(self.versions, lambda d: self.children.get(d, []), keep, set(protected))
 
 
+def run_delete(module, answers, group=(1,), limit=0):
+    """delete() against scripted gh answers, "" for a success: (reason, exit message, ids tried, pauses, calls)."""
+    tried, pauses, left = [], [], list(answers)
+
+    def gh(args):
+        tried.append(int(args[-1].rsplit("/", 1)[1]))
+        err = left.pop(0)
+        return (1 if err else 0), "", err
+
+    module.gh, module.time = gh, types.SimpleNamespace(sleep=pauses.append)
+    budget, reason, died = module.Budget(limit), None, None
+    with contextlib.redirect_stdout(io.StringIO()):
+        try:
+            reason = module.delete("event-junkie/bff", list(group), budget, 0)
+        except SystemExit as stop:
+            died = str(stop.code)
+    return reason, died, tried, [p for p in pauses if p], budget.used
+
+
 def main():
     argparse.ArgumentParser(description=__doc__.split("\n\n")[0]).parse_args()
     m = load()
@@ -88,6 +111,12 @@ def main():
     check(set(staging.values()) <= kept, "a snapshot a cluster runs stays, however old")
     check([g[-1] for g in groups] == [old["index"]], "only the unprotected old snapshot goes")
 
+    everything, order = list(r.versions), groups[0]
+    for cut in range(1, len(order)):
+        r.versions = [v for v in everything if v["id"] not in order[:cut]]
+        _, again = r.plan(m, keep=1, protected={"1.0.1-snapshot.2"})
+        check(again == [order[cut:]], f"a run cut short after {cut} deletes continues with the rest, got {again}")
+
     r = Registry()
     r.add("shared/amd64")
     r.image("2.0.0", 1, shared=["shared/amd64"])
@@ -114,6 +143,29 @@ def main():
 
     budget = m.Budget(3)
     check(budget.spend() and budget.spend(2) and not budget.spend(), "the budget refuses the call that would pass it")
+
+    error_500 = "gh: Internal server error. (HTTP 500)"
+    reason, died, tried, pauses, used = run_delete(m, [error_500, "", ""], group=(1, 2))
+    check((reason, died) == ("", None), f"a 500 that recovers finishes the group, got {reason or died}")
+    check(tried == [1, 1, 2] and used == 3, f"the same version is tried again, each try counted, got {tried}, {used}")
+
+    reason, died, tried, pauses, used = run_delete(m, [error_500] * 3, group=(1, 2))
+    check(died is None and "HTTP 500" in reason, f"a 500 on every try stops early and names the error, got {reason}")
+    check(tried == [1, 1, 1] and used == 3, f"three tries, and the next version is not touched, got {tried}, {used}")
+    check(len(pauses) == 2 and pauses[0] < pauses[1], f"the pause grows between the tries, got {pauses}")
+
+    reason, died, tried, _, _ = run_delete(m, ["gh: HTTP 502", "gh: Not Found (HTTP 404)"])
+    check((reason, died) == ("", None), "a 5xx whose delete went through answers 404 next, and counts as deleted")
+
+    reason, died, tried, _, _ = run_delete(m, ["gh: Forbidden (HTTP 403)"])
+    check(died and "HTTP 403" in died and tried == [1], f"a 403 ends the run red on the first try, got {died}")
+
+    reason, died, tried, _, used = run_delete(m, [error_500, ""], group=(1, 2), limit=2)
+    check(died is None and "budget of 2" in reason, f"retries that use up the budget stop the run early, got {reason}")
+    check(tried == [1, 1] and used == 2, f"no call goes past the budget, got {tried}, {used}")
+
+    reason, died, tried, _, _ = run_delete(m, [error_500, "gh: API rate limit exceeded (HTTP 403)"])
+    check(died is None and "rate limit" in reason, f"a rate limit on a retry stops early, got {reason or died}")
 
     print(f"ok: {checks} checks")
 
