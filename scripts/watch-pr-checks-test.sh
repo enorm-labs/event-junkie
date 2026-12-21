@@ -4,7 +4,8 @@
 #
 # Each case is the checks JSON a pull request shows at one moment, the required contexts and the hold label. The cases #7050
 # exists for: one passed labeller while the runners were queued (#6145), a PR that lost its `opened` event and shows only
-# CodeQL (#6146), and a held PR whose Merge gate fails on purpose (#4756).
+# CodeQL (#6146), and a held PR whose Merge gate fails on purpose (#4756). The `--decide-stuck` cases are for #7135: a check
+# GitHub left pending after its job finished.
 #
 # Usage: scripts/watch-pr-checks-test.sh — reaches no network, writes nothing.
 
@@ -58,6 +59,30 @@ check "held: another failure is still a failure" "fail" "[$LABEL, $BUILD_FAIL, $
 check "not held: a failed Merge gate is a failure" "fail" "[$LABEL, $BUILD_PASS, $GATE_FAIL]"
 check "no required list read: the old rule, one passed check is done" "done" "[$LABEL]" "[]"
 check "no required list read: nothing registered is a wait" "wait" "[]" "[]"
+
+NOW=$(jq -n '"2026-12-21T18:52:00Z" | fromdateiso8601')
+
+check_stuck() { # <description> <expected verdict> <jobs JSON>
+    local got
+    got=$(jq -n --argjson n "$NOW" --argjson j "$3" '{now: $n, jobs: $j}' | "$WATCH" --decide-stuck)
+    cases=$((cases + 1))
+    if [ "$got" != "$2" ]; then
+        echo "FAIL: $1: expected '$2', got '$got'"
+        failures=$((failures + 1))
+    fi
+}
+
+ENDED='{"name": "Analyze", "run": 1, "conclusion": "success", "completed_at": "2026-12-21T18:00:55Z"}'
+ENDED_FAILED='{"name": "Build", "run": 2, "conclusion": "failure", "completed_at": "2026-12-21T18:10:00Z"}'
+JUST_ENDED='{"name": "Build", "run": 2, "conclusion": "success", "completed_at": "2026-12-21T18:51:00Z"}'
+RUNNING='{"name": "Build", "run": 2, "conclusion": null, "completed_at": null}'
+
+check_stuck "the only pending check's job ended long ago (#7113)" "stuck" "[$ENDED]"
+check_stuck "every pending check's job ended, one with a failure" "stuck" "[$ENDED, $ENDED_FAILED]"
+check_stuck "another job still runs" "wait" "[$ENDED, $RUNNING]"
+check_stuck "a job that ended a minute ago is GitHub's normal delay" "wait" "[$JUST_ENDED]"
+check_stuck "a pending check without a readable job counts as running" "wait" "[$ENDED, {\"name\": \"External\"}]"
+check_stuck "nothing pending" "wait" "[]"
 
 if [ "$failures" -gt 0 ]; then
     echo "$failures of $cases cases failed"

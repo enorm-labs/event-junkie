@@ -108,7 +108,7 @@ This is the standard "ship it" flow — the manual equivalent of
    notification arrives.
 
     ```sh
-    scripts/watch-pr-checks.sh <n>     # run_in_background; prints `watcher: fail`, `watcher: done` or `watcher: stalled`
+    scripts/watch-pr-checks.sh <n>     # run_in_background; prints `watcher: fail`, `done`, `stalled` or `stuck`
     ```
 
     - **`watcher: done (hold)`** is green apart from the Merge gate, which the `hold` label fails on purpose. Never remove `hold` to turn it green: that is
@@ -119,9 +119,8 @@ This is the standard "ship it" flow — the manual equivalent of
     - **One watcher per PR.** A session that opened several PRs starts one background watcher for each, each with its own PR number.
     - **`fail` does not mean the other checks finished.** They keep running. Read the remaining results with `gh pr checks <n>` before you push the
       fix, so one push fixes every failure.
-    - **A row can stay `pending` after its job finished.** If one check is the only thing still pending long after the others, read its job:
-      `gh api repos/{owner}/{repo}/actions/jobs/<id> --jq '.status, .conclusion'`, with `<id>` from `gh pr checks <n> --json name,link`. `gh run rerun <id>`
-      clears a stuck row.
+    - **`watcher: stuck`** means every check still pending belongs to a job that already finished: GitHub left the row behind. The output names each
+      conclusion. Run the `gh run rerun` it prints, then start the watcher again. A conclusion other than `success` is red: read its log first.
     - **On red**, read the failing job's log (`gh run view <run-id> --log-failed`), say which check failed and why, and fix it on the branch — amend and
       `--force-with-lease`, then start the watcher again.
     - **The watcher only observes.** No checkout, commit or push inside the background task; those stay in the foreground.
