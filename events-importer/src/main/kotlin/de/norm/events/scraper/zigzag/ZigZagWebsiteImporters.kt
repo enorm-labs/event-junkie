@@ -77,6 +77,7 @@ abstract class AbstractZigZagWebsiteImporter(
             doorsTime = detail.doorsTime,
             pricePresale = detail.price?.takeIf { detail.ticketUrl != null },
             priceBoxOffice = detail.price,
+            free = event.free || detail.free,
             ticketUrl = detail.ticketUrl,
             artists = billed(event, detail.artists)
         )

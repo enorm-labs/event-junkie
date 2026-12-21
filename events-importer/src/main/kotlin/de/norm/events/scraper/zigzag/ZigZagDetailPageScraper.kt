@@ -7,6 +7,7 @@ import de.norm.events.scraper.START_LABELS
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.descriptionText
 import de.norm.events.scraper.euroAmounts
+import de.norm.events.scraper.hasFreeEntryPhrase
 import de.norm.events.scraper.labelledClock
 import de.norm.events.scraper.splitBilingualDescription
 import org.jsoup.nodes.Document
@@ -22,6 +23,8 @@ data class ZigZagDetail(
     val startTime: LocalTime?,
     val doorsTime: LocalTime?,
     val price: BigDecimal?,
+    /** The ticket block says that the entry is free. */
+    val free: Boolean = false,
     val ticketUrl: String?,
     val elsewhere: Boolean,
     /** The location text names the Zig Zag Hall's address. */
@@ -34,7 +37,8 @@ data class ZigZagDetail(
  *
  * The body is the line-up, the blurb, then a block opened by a "Tickets:" paragraph:
  * "Beginn: 20:00 Uhr (Einlass ab 19:00 Uhr)", "Eintritt: 25€", "Mitglieder: 12,50€" and a
- * "Location:" line. Times and prices are read from that block only, so a blurb's "show" or "€" is
+ * "Location:" line. A night with free entry can leave the "Tickets:" paragraph out, and then the "Beginn:" paragraph opens the
+ * block (event 20275). Times and prices are read from that block only, so a blurb's "show" or "€" is
  * never one. The JSON-LD `startDate` is the doors time, so it is not read. A two-show night prints
  * two "Beginn" lines, and the first is kept. A hall page names its location in an image, or in a
  * heading after the "location:" line (`Gasometer Schöneberg, Torgauer Strasse 12-15`), so
@@ -55,7 +59,9 @@ data class ZigZagDetail(
 class ZigZagDetailPageScraper {
     fun scrape(document: Document): ZigZagDetail {
         val paragraphs = document.select(".eventitem-column-content p")
-        val ticketsAt = paragraphs.indexOfFirst { TICKETS_HEADING.matches(it.text().trim()) }
+        val ticketsAt =
+            paragraphs.indexOfFirst { TICKETS_HEADING.matches(it.text().trim()) }.takeIf { it >= 0 }
+                ?: paragraphs.indexOfFirst { START_LINE.containsMatchIn(it.text().trim()) }
         val blurb = if (ticketsAt >= 0) paragraphs.take(ticketsAt) else paragraphs.toList()
         val tickets = if (ticketsAt >= 0) paragraphs.drop(ticketsAt).joinToString(" ") { it.text() } else ""
         val lines = blurb.mapNotNull(::blurbLine)
@@ -67,6 +73,7 @@ class ZigZagDetailPageScraper {
             startTime = labelledClock(tickets, START_LABELS),
             doorsTime = labelledClock(tickets, DOORS_LABELS),
             price = ADMISSION.find(tickets)?.let { euroAmounts(it.value).firstOrNull() },
+            free = hasFreeEntryPhrase(tickets),
             ticketUrl = document.selectFirst(".eventitem-column-content a[href*=eventim]")?.absUrl("href")?.ifEmpty { null },
             atHall = LOCATION.find(ticketsWithHeadings(document))?.let { HALL_ADDRESS.containsMatchIn(it.value) } ?: false,
             elsewhere = LOCATION.find(tickets)?.let { HOME_ADDRESS !in it.value.lowercase() } ?: false,
@@ -122,6 +129,9 @@ class ZigZagDetailPageScraper {
         val HALL_ADDRESS = Regex("""gasometer|torgauer\s+str|\beuref\b""", RegexOption.IGNORE_CASE)
 
         val TICKETS_HEADING = Regex("""tickets\s*:""", RegexOption.IGNORE_CASE)
+
+        /** `Beginn: 20:00 Uhr (Einlass ab 19:00 Uhr)`, the first line of a block without its heading. */
+        val START_LINE = Regex("""^beginn\s*:\s*\d""", RegexOption.IGNORE_CASE)
         val LINE_BREAKS = Regex("""\s*\n\s*""")
         val ENGLISH_BELOW = Regex("""\(for english please scroll down\)""", RegexOption.IGNORE_CASE)
 

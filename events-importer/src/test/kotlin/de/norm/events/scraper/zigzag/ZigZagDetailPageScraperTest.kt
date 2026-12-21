@@ -294,6 +294,31 @@ class ZigZagDetailPageScraperTest {
         detail.descriptionAlt.shouldNotBeNull() shouldNotContain "scroll down"
     }
 
+    @Test
+    fun `reads times and free entry from a page without a tickets heading`() {
+        // Event 20275's page: the block opens on its "Beginn:" line.
+        val detail =
+            scraper.scrape(
+                Jsoup.parse(
+                    """
+                    <div class="eventitem-column-content">
+                      <h3>Despina Paraschou - vocals (GR)</h3>
+                      <p>Bei freiem Eintritt erlebt ihr <strong>REM♭ETIX</strong> ganz aus der Nähe.</p>
+                      <p><strong>Beginn:</strong> 20:00 Uhr (Einlass ab 19:00 Uhr)<br><strong>Show:</strong> 20:00 (doors at 19:00)</p>
+                      <p><strong>Eintritt frei / Free admission</strong><br>Wir sammeln freiwillige Spenden.</p>
+                    </div>
+                    """.trimIndent()
+                )
+            )
+
+        detail.startTime shouldBe LocalTime.of(20, 0)
+        detail.doorsTime shouldBe LocalTime.of(19, 0)
+        detail.free shouldBe true
+        detail.price.shouldBeNull()
+        detail.description shouldBe "Bei freiem Eintritt erlebt ihr **REM♭ETIX** ganz aus der Nähe."
+        page("zigzag-detail.html").free shouldBe false
+    }
+
     // Each half strips to the words it stored before #6023, so the split cuts where it cut before.
     @Test
     fun `strips the markup to the plain halves stored before`() {
