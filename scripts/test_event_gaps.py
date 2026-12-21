@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Asserts what coverage-check.py calls covered or missing, which pages it reads, and when a run is due.
+"""Asserts what event-gaps.py calls held or missing, which pages it reads, and when a run is due.
 
 Usage:
-    python3 scripts/test_coverage_check.py
+    python3 scripts/test_event_gaps.py
 
 A plain script, not pytest: it counts its checks and exits non-zero on the first failed run.
 validate-python.yml runs it. Reaches no network and writes nothing.
@@ -21,7 +21,7 @@ DOCUMENT = "## Blocked\n\n| Name | URL |\n| --- | --- |\n| Insomnia | — |\n"
 
 def load():
     # The hyphen in the file name rules out a plain import.
-    spec = importlib.util.spec_from_file_location("coverage_check", HERE / "coverage-check.py")
+    spec = importlib.util.spec_from_file_location("event_gaps", HERE / "event-gaps.py")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -131,10 +131,10 @@ def schedule(module):
     today = datetime.date(2026, 12, 21)
     return [
         ("no report is due", module.due([], today)[:4], "DUE:"),
-        ("three days is due", module.due(["coverage-check-2026-12-18.md"], today)[:4], "DUE:"),
+        ("three days is due", module.due(["event-gaps-2026-12-18.md"], today)[:4], "DUE:"),
         (
             "the newest report counts",
-            module.due(["coverage-check-2026-12-01.md", "coverage-check-2026-12-20.md"], today)[:7],
+            module.due(["event-gaps-2026-12-01.md", "event-gaps-2026-12-20.md"], today)[:7],
             "not due",
         ),
     ]

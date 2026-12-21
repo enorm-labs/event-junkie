@@ -1,15 +1,15 @@
 ---
-name: coverage-check
+name: event-gaps
 description: "What Berlin's listing sites recommend, against the events we hold: the highlights several sites agree on, the gaps by cause, and the topics of the week; proposes, files and enters nothing. Use when asked what we are missing, what is on in Berlin, or when `/daily-check` says it is due."
 argument-hint: "[--no-browser]"
 ---
 
-# Coverage Check
+# Event Gaps
 
 The city's magazines and ticket shops show what a visitor hears about. This check reads their curated pages, takes the picks that are in scope, and compares each
 one with our events. It answers three questions: what are the highlights, what do we miss and why, and what is Berlin talking about.
 
-[`scripts/coverage-check.py`](../../../scripts/coverage-check.py) reads the pages and compares. This prompt holds the judgement between the two steps.
+[`scripts/event-gaps.py`](../../../scripts/event-gaps.py) reads the pages and compares. This prompt holds the judgement between the two steps.
 
 ## Important
 
@@ -25,7 +25,7 @@ one with our events. It answers three questions: what are the highlights, what d
 ## Step 1 — Read the pages
 
 ```sh
-python3 scripts/coverage-check.py read
+python3 scripts/event-gaps.py read
 ```
 
 Read every text file it names. A `NOT READ` line goes into the report under Not checked. One that repeats in the next run means that the site moved the page: correct
@@ -36,7 +36,7 @@ each event, and Eventim numbers its top ten. Both show what sells, which the mag
 
 ## Step 2 — Write the picks
 
-Write `temp/coverage-check/<date>/picks.tsv` in the format `--help` describes. One row per event, with every site that names it in the last column.
+Write `temp/event-gaps/<date>/picks.tsv` in the format `--help` describes. One row per event, with every site that names it in the last column.
 
 Keep a pick only when [EVENT_SCOPE.md](../../../docs/EVENT_SCOPE.md) has it in. Leave out sport, tours, workshops, trade fairs, cinema programmes, shops, dinners
 and Christmas markets, which have their own page. Leave out orchestras and opera: they are deferred (#335), and one line in the report counts them. Leave out the
@@ -46,7 +46,7 @@ Take the title from the site and the venue's usual name, without the street.
 ## Step 3 — Compare
 
 ```sh
-python3 scripts/coverage-check.py match temp/coverage-check/<date>/picks.tsv > temp/coverage-check/<date>/verdicts.tsv
+python3 scripts/event-gaps.py match temp/event-gaps/<date>/picks.tsv > temp/event-gaps/<date>/verdicts.tsv
 ```
 
 It takes about 40 seconds. Then settle every row that is not `HELD`. Search the title on our site first, because a hall can have two names. Then open the venue's own page.
@@ -65,14 +65,14 @@ Search the issues before you draft (`gh issue list --state all --search '<venue>
 
 ## Step 4 — The report
 
-Write `temp/coverage-check-<YYYY-MM-DD>.md`, then `scripts/format-markdown.sh temp/coverage-check-<YYYY-MM-DD>.md`. The script's `due` reads that file name.
+Write `temp/event-gaps-<YYYY-MM-DD>.md`, then `scripts/format-markdown.sh temp/event-gaps-<YYYY-MM-DD>.md`. The script's `due` reads that file name.
 
 1. **What to do**, at most five lines, the largest gap first. A venue that several sites name, or that has a whole season, comes before a single night.
 2. **Highlights**: up to ten events in the next two weeks that two or more sites name, with their link on our site. Mark the ones we miss.
 3. **Topics**: what the sites group their pages by this week, such as New Year's Eve or free museums, and whether we have a page, a filter or a post for it.
    A topic without one is a line for [`/feature-ideas`](../feature-ideas/SKILL.md) or [`/instagram-post`](../instagram-post/SKILL.md), not an issue.
 4. **Gaps**, one table per verdict of Step 3. Name the gaps that the last report already listed as such.
-5. **Coverage**: `<held> of <picks>`, and the same per type. Compare only with the last report. The picks are chosen by hand, so the share is a trend and no measurement.
+5. **Held**: `<held> of <picks>`, and the same per type. Compare only with the last report. The picks are chosen by hand, so the share is a trend and no measurement.
 6. **Not checked**: the pages not read, the browser sites skipped, and the count of classical picks.
 
-Print the first two sections and the coverage line, and link the file.
+Print the first two sections and the held line, and link the file.
