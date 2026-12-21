@@ -14,7 +14,11 @@ day outside the post, so run it again right before the upload. Texts can hold {t
 down to tens), {picks} (events on the slides), {list} (one line per event), {venues} (the Instagram accounts of the
 venues, from their pages on the site) and {artists} (the accounts of the acts: up to three per concert or comedy night,
 the first-billed act of anything else). With {list} in the caption, each line mentions its own venue and acts, and
-{venues} and {artists} hold none.
+{venues} and {artists} hold none. {photo} credits the cover photo.
+
+"cover" can take a "photo": "image" (an https URL, or a file in the post folder), "place", "author", "licence" (an
+SPDX id: CC0-1.0, PD or CC-BY-*), "source" (the file page) and "layout" (band or full). `draft` proposes a venue's
+photo from the site. `build` writes the cover in that layout as slide-1.jpg, and in the other as cover-alt.jpg.
 
 An event needs only its "slug". "title" replaces the event's own, "note" the genres, "line" adds a sentence under the
 title, and "time" and "price" replace what the event says: `build` does not check those two. "look" is ink, paper or uv.
@@ -38,6 +42,7 @@ import subprocess
 import sys
 import tempfile
 import urllib.error
+import urllib.request
 import zoneinfo
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -60,7 +65,11 @@ LOOKS = {
     "paper": "--bg:#fff;--fg:#0b0b0c;--dim:#55555c;--hit:#7a2be0;--line:#0b0b0c30",
     "uv": "--bg:#7a2be0;--fg:#fff;--dim:#fff;--hit:#fff;--line:#ffffff55",
 }
-CLOSING = "Times and prices can change, so check with the venue.\n\n{venues}\n{artists}"
+CLOSING = "Times and prices can change, so check with the venue.\n\n{venues}\n{artists}\n{photo}"
+# A credit is all these ask for. Share-alike would put the whole slide under the photo's licence.
+FREE_LICENCE = re.compile(r"CC0-1\.0|PD|CC-BY-\d\.\d(-[A-Z]{2})?")
+LAYOUTS = ("band", "full")
+PHOTO_FIELDS = ("image", "place", "author", "licence", "source")
 # A concert or a comedy night bills few acts. A party can bill a dozen DJs, so it mentions only the first.
 ACTS_MENTIONED = {"CONCERT": 3, "COMEDY": 3}
 DRAFTS = {
@@ -202,20 +211,91 @@ def row(entry, event, show_day, labels):
     )
 
 
-def page(look, kind, body):
+def page(look, kind, body, style=""):
     css = STYLES.read_text(encoding="utf-8").replace("FONTS", FONTS.as_uri())
-    return f'<!doctype html><meta charset="utf-8"><style>:root{{{LOOKS[look]}}}{css}</style><body class="{kind}">{body}'
+    style = f' style="{html.escape(style)}"' if style else ""
+    head = f'<!doctype html><meta charset="utf-8"><style>:root{{{LOOKS[look]}}}{css}</style>'
+    return f'{head}<body class="{kind}"{style}>{body}'
 
 
-def headline(part, kind, largest, corner, fill):
+def headline(part, kind, largest, corner, fill, photo=None, layout=None):
+    """A cover or an end slide. [photo] is the cover photo's local file, shown in [layout] with its credit."""
     stamp = re.search(r"<svg.*</svg>", STAMP.read_text(encoding="utf-8"), re.DOTALL).group(0)
+    credit, style = "", ""
+    if photo:
+        kind, style = f"{kind} {layout}", f"--photo:url('{photo.as_uri()}')"
+        credit = f'<p class="credit">{html.escape(slide_credit(part["photo"]))}</p>'
     return page(
         part["look"],
         kind,
         f'<div class="mid"><div class="big" data-max="{largest}">{html.escape(fill(part["title"]))}</div>'
         f'<p class="sub">{html.escape(fill(part["text"]))}</p></div>'
-        f'<footer><div class="stamp">{stamp}</div><span>{corner}</span></footer>',
+        f'<footer><div class="stamp">{stamp}</div><span>{corner}</span></footer>{credit}',
+        style,
     )
+
+
+def licence_name(spdx):
+    """The licence as a credit names it: CC BY 2.0, CC0, public domain."""
+    return {"CC0-1.0": "CC0", "PD": "public domain"}.get(spdx) or spdx.replace("-", " ")
+
+
+def slide_credit(photo):
+    return f"Photo: {photo['place']} · {photo['author']} · {licence_name(photo['licence'])}"
+
+
+def caption_credit(photo):
+    licence = licence_name(photo["licence"])
+    return f"Cover photo: {photo['place']} by {photo['author']}, {licence}, cropped: {photo['source']}"
+
+
+def photo_problems(post):
+    """Why the cover photo cannot go out, one line per reason. A post without one has none."""
+    photo = post["cover"].get("photo")
+    if not photo:
+        return []
+    reasons = [f"cover.photo: no {f}" for f in PHOTO_FIELDS if not photo.get(f)]
+    if photo.get("licence") and not FREE_LICENCE.fullmatch(photo["licence"]):
+        reasons.append(f"cover.photo: {photo['licence']} is not CC0, public domain or CC BY")
+    if photo.get("layout", "band") not in LAYOUTS:
+        reasons.append(f"cover.photo: layout is band or full, not {photo['layout']}")
+    image = photo.get("image") or ""
+    if not image.startswith("https://") and ("/" in image or "\\" in image):
+        reasons.append("cover.photo: image is an https URL or a file name in the post folder")
+    if "{photo}" not in post["caption"]:
+        reasons.append("cover.photo: the caption has no {photo}, so the photo would go uncredited")
+    return reasons
+
+
+def photo_file(photo, folder):
+    """The cover photo as a local file: a URL is fetched into the post folder on every build."""
+    if not photo["image"].startswith("https://"):
+        return folder / photo["image"]
+    request = urllib.request.Request(photo["image"], headers={"User-Agent": picks.USER_AGENT})
+    target = folder / "cover-photo.jpg"
+    with urllib.request.urlopen(request, timeout=30) as answer:
+        target.write_bytes(answer.read())
+    return target
+
+
+def venue_photos(post, found, read):
+    """The cover photos the post's venues offer on the site, in the order of their first event."""
+    slugs = dict.fromkeys(found[x["slug"]]["venue"]["slug"] for x in entries(post))
+    return [photo for photo in (venue_photo(read(slug)) for slug in slugs) if photo]
+
+
+def venue_photo(venue):
+    """The cover photo a venue's page on the site offers, or none when it has none under a free licence."""
+    if not (venue.get("imageUrl") and FREE_LICENCE.fullmatch(venue.get("imageLicenceId") or "")):
+        return None
+    return {
+        "image": picks.SITE + venue["imageUrl"].replace("/768.jpg", "/1536.jpg"),
+        "place": venue["name"],
+        "author": venue.get("imageAttribution") or "",
+        "licence": venue["imageLicenceId"],
+        "source": venue.get("imageSourceUrl") or "",
+        "layout": "band",
+    }
 
 
 def handle(url):
@@ -265,7 +345,7 @@ def mentions(caption):
 
 
 def filler(post, found, total, handles=None, acts=None):
-    """Replaces {total}, {picks}, {list}, {venues} and {artists} in a text. Any other brace stays as written.
+    """Replaces {total}, {picks}, {list}, {venues}, {artists} and {photo} in a text. Any other brace stays as written.
     [handles] is each venue's account by its slug, [acts] each event's (account, act) pairs by its slug. A caption
     with {list} mentions the accounts in each event's line, so {venues} and {artists} hold only what no line does."""
     handles, acts = handles or {}, acts or {}
@@ -287,13 +367,14 @@ def filler(post, found, total, handles=None, acts=None):
     shown = [] if inline else [h for h in dict.fromkeys(h for x in acts.values() for h, _ in x) if h not in places]
     values["{venues}"] = "Venues: " + " ".join(f"@{h}" for h in places) if places else ""
     values["{artists}"] = "Artists: " + " ".join(f"@{h}" for h in shown) if shown else ""
-    return lambda text: re.sub(r"\{(total|picks|list|venues|artists)\}", lambda m: values[m.group(0)], text)
+    photo = post["cover"].get("photo")
+    values["{photo}"] = caption_credit(photo) if photo else ""
+    return lambda text: re.sub(r"\{(total|picks|list|venues|artists|photo)\}", lambda m: values[m.group(0)], text)
 
 
-def slides(post, found, fill, labels):
-    """The HTML of every slide, the cover and the closing question included."""
+def slides(post, found, fill, labels, photo=None):
+    """The HTML of every slide, the cover and the closing question included. [photo] is the cover photo's file."""
     count = len(post["slides"]) + 2
-    lines = post["cover"]["title"].count("\n") + 1
     inner = []
     for number, slide in enumerate(post["slides"], 2):
         rows = "".join(row(x, found[x["slug"]], slide.get("showDay"), labels) for x in slide["events"])
@@ -306,20 +387,27 @@ def slides(post, found, fill, labels):
             )
         )
     return [
-        headline(post["cover"], "cover", COVER_SIZES.get(lines, 270), "Swipe →", fill),
+        cover(post, fill, photo, post["cover"].get("photo", {}).get("layout", "band")),
         *inner,
         headline(post["end"], "end", 150, "event-junkie.de", fill),
     ]
 
 
-def render(pages_html, folder):
-    """Writes slide-N.jpg into [folder] and returns what does not fit, one line per finding."""
+def cover(post, fill, photo, layout):
+    lines = post["cover"]["title"].count("\n") + 1
+    return headline(post["cover"], "cover", COVER_SIZES.get(lines, 270), "Swipe →", fill, photo, layout)
+
+
+def render(pages_html, folder, extra=None):
+    """Writes slide-N.jpg into [folder], and [extra] as cover-alt.jpg. Returns what does not fit, one line each."""
+    named = [(f"slide-{n}.jpg", content) for n, content in enumerate(pages_html, 1)]
+    named += [("cover-alt.jpg", extra)] if extra else []
     with tempfile.TemporaryDirectory() as work:
         jobs = []
-        for number, content in enumerate(pages_html, 1):
+        for number, (name, content) in enumerate(named, 1):
             source = pathlib.Path(work) / f"{number}.html"
             source.write_text(content, encoding="utf-8")
-            jobs.append({"html": str(source), "jpg": str(folder / f"slide-{number}.jpg")})
+            jobs.append({"html": str(source), "jpg": str(folder / name)})
         listing = pathlib.Path(work) / "jobs.json"
         listing.write_text(json.dumps(jobs), encoding="utf-8")
         done = subprocess.run(
@@ -342,9 +430,18 @@ def run_draft(args):
     if target.exists():
         raise SystemExit(f"{target} exists. Build it, or delete it for a new draft.")
     post = draft(args.kind, days)
+    try:
+        offered = venue_photos(post, {e["slug"]: e for day in days.values() for e in day}, read_venue)
+    except (urllib.error.URLError, OSError) as error:
+        raise SystemExit(f"cannot read a venue on {picks.SITE}: {error}") from error
+    if offered:
+        post["cover"]["photo"] = offered[0]
     folder.mkdir(parents=True, exist_ok=True)
     write_post(target, post)
     picks.print_days(days, picked, picks.SITE)
+    if offered:
+        others = ", ".join(x["place"] for x in offered[1:]) or "none"
+        print(f"\nCover photo: {offered[0]['place']}. Other venues with a free photo: {others}")
     long = [x["title"] for x in entries(post) if len(x["title"]) > LONG_TITLE]
     if long:
         print("\nShorten these titles:\n  " + "\n  ".join(long))
@@ -431,7 +528,7 @@ def run_build(args):
     except (urllib.error.URLError, OSError) as error:
         raise SystemExit(f"cannot read {picks.SITE}: {error}") from error
     found = {e["slug"]: e for e in listed}
-    if reasons := refusals(post, found):
+    if reasons := refusals(post, found) + photo_problems(post):
         raise SystemExit("No slides written. Fix these in the post file:\n  " + "\n  ".join(reasons))
 
     handles, without = {}, []
@@ -453,10 +550,20 @@ def run_build(args):
     if mentions(caption) > MAX_MENTIONS:
         raise SystemExit(f"No slides written. {mentions(caption)} mentions, and Instagram takes {MAX_MENTIONS}")
     folder = source.resolve().parent
-    # A shorter post leaves no slide of the longer one behind.
-    for old in folder.glob("slide-*.jpg"):
-        old.unlink()
-    problems = render(slides(post, found, fill, districts()), folder)
+    photo, extra = None, None
+    if chosen := post["cover"].get("photo"):
+        try:
+            photo = photo_file(chosen, folder)
+        except (urllib.error.URLError, OSError) as error:
+            raise SystemExit(f"No slides written. Cannot read the cover photo {chosen['image']}: {error}") from error
+        if not photo.is_file():
+            raise SystemExit(f"No slides written. The cover photo {photo} is missing")
+        other = next(x for x in LAYOUTS if x != chosen.get("layout", "band"))
+        extra = cover(post, fill, photo, other)
+    # A shorter post, or one without a photo, leaves no slide of the one before behind.
+    for old in [*folder.glob("slide-*.jpg"), folder / "cover-alt.jpg"]:
+        old.unlink(missing_ok=True)
+    problems = render(slides(post, found, fill, districts(), photo), folder, extra)
     (folder / "caption.txt").write_text(caption, encoding="utf-8")
     if len(caption) > MAX_CAPTION:
         problems.append(f"caption.txt: {len(caption)} characters, and Instagram takes {MAX_CAPTION}")
@@ -467,6 +574,9 @@ def run_build(args):
         print(f"Not mentioned, no Instagram account on the site: {', '.join(without)}")
     for name, act in dict(pair for pairs in acts.values() for pair in pairs).items():
         print(f"Mentioned as an act, check it is theirs: @{name} for {act}")
+    if chosen:
+        print(f"{slide_credit(chosen)}. Check it shows {chosen['place']} and no one up close")
+        print(f"slide-1.jpg is the {chosen.get('layout', 'band')} layout, cover-alt.jpg the {other}")
     print(f"{len(post['slides']) + 2} slides and caption.txt in {folder}")
     if problems:
         print("Does not fit:\n  " + "\n  ".join(problems), file=sys.stderr)
