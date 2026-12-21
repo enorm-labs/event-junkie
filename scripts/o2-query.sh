@@ -152,6 +152,11 @@ OURS='(?i)Better Stack|lighthouse|moto g power|Headless|"node"|nuclei|ZAP|inject
 PAGE_LOAD='^\[[^]]+\] "GET /(|de|en|de/[^ .]*|en/[^ .]*)(\?[^ ]*)? HTTP/[0-9.]+" 200 '
 DETAIL_PAGE='^\[[^]]+\] "GET /(de|en)/(events|venues|artists|promoters)/[^ /?]+/?(\?[^ ]*)? HTTP/[0-9.]+" 200 '
 DETAIL_CALL='^/api/(events|venues|artists|promoters)/[^/]+$'
+# A crawler that rotates desktop Chrome agents visitors send too, so its page load is matched and not its agent
+# (#7102): a detail page with no query and no referrer, from Chrome on Mac or Windows. Any version, because the
+# crawler follows Chrome's releases. DIRECT_WINDOW is the seconds after it in which its SPA calls the BFF.
+DIRECT_DETAIL='"GET /(de|en)/(events|venues|artists|promoters)/[^ /?]+/? HTTP/[0-9.]+" 200 [0-9]+ "-" "Mozilla/5\.0 \((Macintosh; Intel Mac OS X 10_15_7|Windows NT 10\.0; Win64; x64)\) AppleWebKit/537\.36 \(KHTML, like Gecko\) Chrome/[0-9]+\.0\.0\.0 Safari/537\.36"'
+DIRECT_WINDOW='[0, 5]'
 # The crawlers that run the SPA on the pages they fetch, as `renderers` measures them, each with the
 # seconds after the page load in which its SPA calls the BFF.
 RENDERERS=(AhrefsBot:0:1 ElevenlabsCrawler:0:3 Reflectionbot:1:6 Baiduspider:3:23 Googlebot:2:12 ExaSearchBot:1:5 ShapBot:1:5)
@@ -213,13 +218,15 @@ case "$VERB" in
         # counts as requests and never as a visitor. Named crawlers alone fill 550-1,500 lines an hour.
         BURST=600
         CRAWLER='(?i)bot|spider|crawl|slurp'
+        RENDERED="$RENDERER|$DIRECT_DETAIL"
         FRONTEND=$(search "SELECT date_trunc('hour', to_timestamp_micros(_timestamp)) AS h, COUNT(*) AS total,
-            sum(CASE WHEN NOT regexp_like(body, '$NOT_A_PERSON') AND NOT regexp_like(body, '$CLOAKED_AGENT') AND regexp_like(body, '$PAGE_LOAD') THEN 1 ELSE 0 END) AS pages,
+            sum(CASE WHEN NOT regexp_like(body, '$NOT_A_PERSON') AND NOT regexp_like(body, '$CLOAKED_AGENT|$DIRECT_DETAIL') AND regexp_like(body, '$PAGE_LOAD') THEN 1 ELSE 0 END) AS pages,
+            sum(CASE WHEN regexp_like(body, '$DIRECT_DETAIL') AND NOT regexp_like(body, '$CLOAKED_AGENT') THEN 1 ELSE 0 END) AS direct_details,
             sum(CASE WHEN regexp_like(body, '$OURS') THEN 1 ELSE 0 END) AS ours,
             sum(CASE WHEN regexp_like(body, '$CRAWLER') AND NOT str_match(body, 'Better Stack') THEN 1 ELSE 0 END) AS crawlers,
             sum(CASE WHEN NOT regexp_like(body, '$CRAWLER') AND NOT regexp_like(body, '$OURS') THEN 1 ELSE 0 END) AS rest,
-            sum(CASE WHEN regexp_like(body, '$RENDERER') AND regexp_like(body, '$PAGE_LOAD') THEN 1 ELSE 0 END) AS renders,
-            sum(CASE WHEN regexp_like(body, '$RENDERER') AND regexp_like(body, '$DETAIL_PAGE') THEN 1 ELSE 0 END) AS rendered_details,
+            sum(CASE WHEN regexp_like(body, '$RENDERED') AND regexp_like(body, '$PAGE_LOAD') THEN 1 ELSE 0 END) AS renders,
+            sum(CASE WHEN regexp_like(body, '$RENDERED') AND regexp_like(body, '$DETAIL_PAGE') THEN 1 ELSE 0 END) AS rendered_details,
             sum(CASE WHEN regexp_like(body, '$NOT_A_PERSON') AND regexp_like(body, '$DETAIL_PAGE') THEN 1 ELSE 0 END) AS injected_details
             FROM default WHERE k8s_app_component = 'frontend' AND regexp_like(body, '^\[') GROUP BY h ORDER BY h")
         # The SPA calls /api/meta once when it starts, so it counts sessions in a browser that runs
@@ -244,7 +251,7 @@ case "$VERB" in
         # after a renderer's page load counts as the renderer's. A person's call in such a second is
         # lost too, so each hour's remainder is scaled up by the share of the hour left uncovered.
         search_chunked "SELECT _timestamp, body FROM default WHERE k8s_app_component = 'frontend'
-            AND regexp_like(body, '$RENDERER') AND regexp_like(body, '$PAGE_LOAD') LIMIT 1000000" >"$WORK/renders.json"
+            AND regexp_like(body, '$RENDERED') AND regexp_like(body, '$PAGE_LOAD') LIMIT 1000000" >"$WORK/renders.json"
         search_chunked "SELECT _timestamp FROM default WHERE k8s_app_component = 'bff'
             AND logger = 'de.norm.events.RequestLoggingFilter' AND path = '/api/meta' AND $BY_BROWSER LIMIT 1000000" >"$WORK/meta.json"
         # Details leave out one call per detail page a renderer runs and one per detail page any
@@ -255,7 +262,7 @@ case "$VERB" in
             --arg from "$(iso "$START_S")" \
             --argjson fe "$FRONTEND" --argjson bff "$BFF" \
             --slurpfile renders "$WORK/renders.json" --slurpfile meta "$WORK/meta.json" \
-            --argjson windows "$WINDOWS" '
+            --argjson windows "$WINDOWS" --argjson direct "$DIRECT_WINDOW" '
             def total(f): map(f) | add // 0;
             def epoch: fromdateiso8601;
             def hour: . - . % 3600 | todate | .[0:19];
@@ -264,7 +271,7 @@ case "$VERB" in
             def night: (.h[11:13] | tonumber) < 4;
             (reduce $renders[0][] as $r ({};
                 ($r._timestamp | epoch) as $t
-                | ($windows | to_entries | map(select(.key as $k | $r.body | contains($k))) | first.value) as $w
+                | ($windows | to_entries | map(select(.key as $k | $r.body | contains($k))) | first.value // $direct) as $w
                 | reduce range($t + $w[0]; $t + $w[1] + 1) as $s (.; .[$s | tostring] = true))) as $covered
             | (reduce ($covered | keys[]) as $k ({}; .[$k | tonumber | hour] += 1)) as $covered_by_hour
             | (reduce $meta[0][] as $m ({}; ($m._timestamp | epoch) as $t
@@ -278,7 +285,8 @@ case "$VERB" in
                 | {day: $day,
                    frontend: {requests: ($f | total(.total)), in_burst: ($f | map(select(quiet | not)) | total(.total)),
                               own_monitoring: ($f | total(.ours)), crawlers: ($f | total(.crawlers)),
-                              page_loads: ($fq | total(.pages)), rendered_by_crawlers: ($fq | total(.renders))},
+                              page_loads: ($fq | total(.pages)), direct_details: ($fq | total(.direct_details)),
+                              rendered_by_crawlers: ($fq | total(.renders))},
                    bff: {requests: ($b | total(.total)), in_burst: ($b | map(select(quiet | not)) | total(.total)),
                          meta: ($bq | total(.meta)), named_crawler_meta: ($bq | total(.named_meta)),
                          sessions: ($bq | total(sessions) | round),
