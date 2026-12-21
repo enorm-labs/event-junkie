@@ -145,6 +145,9 @@ jobs:
       - name: instagram-follow queues each account once and never one already followed
         run: python3 scripts/test_instagram_follow.py
 
+      - name: instagram-links lists an account the API cannot read, never one behind another error
+        run: python3 scripts/test_instagram_links.py
+
       - name: seed-sources --enable leaves a closed venue's source off
         run: python3 scripts/test_seed_sources.py
 
