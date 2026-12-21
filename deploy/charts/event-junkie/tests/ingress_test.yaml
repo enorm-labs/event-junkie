@@ -315,17 +315,7 @@ tests:
       - notExists:
           path: spec.inFlightReq
         documentIndex: 1
-      # Pinned rather than present: a first-time visitor's whole page load has to fit inside these, so a
-      # well-meant reduction is the failure this catches. `values.yaml` carries the arithmetic.
-      - equal:
-          path: spec.rateLimit.average
-          value: 50
-        documentIndex: 1
-      # Traefik's default burst is 1, which nobody means: one view fires several requests together.
-      - equal:
-          path: spec.rateLimit.burst
-          value: 250
-        documentIndex: 1
+      # The two numbers are in `rate_limit_test.yaml`: k3d raises them, and this suite runs against k3d too.
       - equal:
           path: spec.rateLimit.period
           value: "1s"

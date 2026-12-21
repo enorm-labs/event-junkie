@@ -1,0 +1,23 @@
+# The per-source numbers. Not in `ingress_test.yaml`, which `scripts/cluster-assertions.sh` runs against
+# every cluster's values: k3d raises them for the DAST scan (#7085). That script checks that no other
+# cluster does.
+suite: the per-source rate limit's numbers
+templates:
+  - rate-limit-middleware.yaml
+tests:
+  # Pinned rather than present: a first-time visitor's whole page load has to fit inside these, so a
+  # well-meant reduction is the failure this catches. `values.yaml` carries the arithmetic.
+  - it: allows a visitor 50 requests a second with a burst of 250
+    set:
+      database.host: "10.0.1.2"
+      networkPolicy.databaseCidr: "10.0.1.2/32"
+      database.existingSecret: "events-db"
+    documentIndex: 1
+    asserts:
+      - equal:
+          path: spec.rateLimit.average
+          value: 50
+      # Traefik's default burst is 1, which nobody means: one view fires several requests together.
+      - equal:
+          path: spec.rateLimit.burst
+          value: 250

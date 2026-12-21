@@ -304,6 +304,29 @@ Set ingress.noindex: true in spec.values."
     done
 }
 
+# --- 2b-iii. Only k3d raises the per-source rate limit --------------------------------------------
+#
+# k3d has two values files, and the ceiling the DAST scan needs was once in only one of them, the one the
+# scan does not install (#7085). Everywhere else the chart's numbers hold, pinned by `rate_limit_test.yaml`.
+check_rate_limit() {
+    printf '\n== only k3d raises the per-source rate limit ==\n'
+
+    local file key query expected
+    for file in "$CLUSTERS_DIR"/*/helm-release.yaml; do
+        [[ -e "$file" ]] || continue
+        current_case="$(basename "$(dirname "$file")")"
+        for key in average burst; do
+            query=".ingress.rateLimit.perSource.${key} // \"\""
+            if [[ "$current_case" == "k3d" ]]; then
+                expected="$(yq -N "$query" "$CHART_DIR/values-k3d.yaml")"
+                assert_equals "perSource.$key matches values-k3d.yaml" "$expected" "$(yq -N ".spec.values$query" "$file")"
+            else
+                assert_equals "perSource.$key is unset, so the chart's number holds" "" "$(yq -N ".spec.values$query" "$file")"
+            fi
+        done
+    done
+}
+
 # --- 2c. Every third-party chart is pinned to one version ---------------------------------------
 #
 # A range lets an upstream release reach the cluster with no diff, no review and no commit — the
@@ -400,6 +423,7 @@ main() {
     check_cluster_issuers
     check_kustomization_alerts
     check_noindex
+    check_rate_limit
     check_version_pins
     check_namespace_governance
     run_suites_against_clusters
