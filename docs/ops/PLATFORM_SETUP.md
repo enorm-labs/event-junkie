@@ -1204,6 +1204,10 @@ Three guides were worked through: [k3s CIS hardening](https://docs.k3s.io/securi
 k3s configuration lives in `/etc/rancher/k3s/config.yaml` rather than `INSTALL_K3S_EXEC` flags, because the hardening guide is written in terms of that file.
 A future item can then be pasted in and diffed, rather than translated.
 
+**One kubelet setting is there for disk space, not for hardening.** `image-gc-high-threshold=70` starts the deletion of unused images at 70 % disk use, and
+`image-gc-low-threshold=60` stops it at 60 %. The default start is 85 %, the point where `ej-node-disk-filling` fires. A rollback to a deleted version pulls
+its images again.
+
 **Still deferred**, and to be rehearsed on k3d before production sees them. API server audit logging needs an `audit.yaml` policy. `EventRateLimit` and
 PSA-by-default both need an `admission-control-config-file`. Each adds a file whose typo prevents the API server from starting.
 
