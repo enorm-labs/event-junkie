@@ -17,8 +17,6 @@ import org.junit.jupiter.api.Test
 import java.util.concurrent.atomic.AtomicInteger
 
 /**
- * Unit tests for [ResponseCache].
- *
  * The two that matter most are the ones a reader would otherwise have to take on trust: that two
  * endpoints cannot collide, and that a failed load is not remembered.
  */

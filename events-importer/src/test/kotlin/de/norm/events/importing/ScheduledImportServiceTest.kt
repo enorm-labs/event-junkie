@@ -15,12 +15,6 @@ import java.time.Duration
 import java.time.Instant
 import java.time.ZoneOffset
 
-/**
- * Unit tests for [ScheduledImportService].
- *
- * Covers the scheduling logic (due-date evaluation, capped exponential backoff,
- * staleness detection) in isolation with mocked dependencies.
- */
 class ScheduledImportServiceTest {
     private val eventSourceRepository: EventSourceRepository = mockk(relaxed = true)
     private val eventImportService: EventImportService = mockk(relaxed = true)

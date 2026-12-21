@@ -11,8 +11,6 @@ import org.springframework.mock.web.server.MockServerWebExchange
 import org.springframework.web.reactive.BindingContext
 
 /**
- * Unit tests for [StableSortPageableArgumentResolver].
- *
  * Asserts the tiebreaker is appended for both the `@PageableDefault` path and an explicit
  * client `sort` — the latter being the one the SPA actually uses, and the one a
  * default-only fix would have missed.

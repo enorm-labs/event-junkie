@@ -22,8 +22,6 @@ import kotlin.time.TestTimeSource
 import kotlin.time.TimeMark
 
 /**
- * Unit tests for [PerHostThrottlingFilter].
- *
  * **These assert what the filter decided, never how long the test took (#408.)**
  *
  * Every assertion here used to be `measureTimeMillis { … } shouldBeGreaterThanOrEqual 200`, and the
