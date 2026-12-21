@@ -139,12 +139,16 @@ svclb takes the ports, and the site stops answering. **So compare the chart befo
 after** — step 2 above. The part after `+up` is the upstream chart version, and k3s owns the part
 before it. The same upstream version either side means the values keys did not change.
 
+**The Traefik image can move a minor while the chart stands still.** v1.37.4 took Traefik from 3.7.19 to 3.8.1 on the same chart.
+So compare the `tag:` in the same manifest too. When its minor moves, read the
+[Traefik migration guide](https://doc.traefik.io/traefik/migrate/v3/) for every version between the two.
+
 **Render the new chart when its `+up` major changes.** A major can rename values keys. A k3s patch can also move the major.
 v1.37.3 moved it from 41 to 42. Render the upstream chart with the values k3s packages
 and with `traefik-host-ports.yaml`. Then check that the Service is `ClusterIP`, the strategy is `Recreate`, and the container ports carry `hostPort` 80 and 443. The chart refuses an image newer than it supports. So render the target chart, not the old one.
 
 ```sh
-T=v1.37.3+k3s1; C=42.4.1                                   # C: the part after +up
+T=v1.37.4+k3s1; C=42.4.1                                   # C: the part after +up
 curl -fsSL "https://raw.githubusercontent.com/k3s-io/k3s/${T//+/%2B}/manifests/traefik.yaml" \
   | sed -n '/valuesContent: |-/,$p' | tail -n +2 | sed 's/^    //' > /tmp/k3s-values.yaml
 sed -n '/valuesContent: |-/,$p' deploy/clusters/production/traefik-host-ports.yaml | tail -n +2 | sed 's/^    //' > /tmp/ours.yaml
