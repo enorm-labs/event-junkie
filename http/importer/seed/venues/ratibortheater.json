@@ -1,0 +1,28 @@
+{
+    "venue": {
+        "name": "Ratibortheater",
+        "address": "Cuvrystraße 20a",
+        "city": "Berlin",
+        "postalCode": "10997",
+        "district": "kreuzberg",
+        "latitude": 52.4976862,
+        "longitude": 13.4429775,
+        "websiteUrl": "https://www.ratibortheater.de/",
+        "instagramUrl": "https://www.instagram.com/ratibortheater/",
+        "description": "A small first-floor backyard theatre in Kreuzberg, open since the 1970s and the home stage of the improv ensemble Die Gorillas. It plays improvised theatre almost every night, with English shows by the Impro Embassy.",
+        "descriptionLanguage": "en",
+        "descriptionAlt": "Ein kleines Hinterhoftheater im ersten Stock in Kreuzberg, seit den 1970er Jahren geöffnet und Heimbühne des Improensembles Die Gorillas. Es spielt fast jeden Abend Improtheater, mit englischen Shows der Impro Embassy.",
+        "descriptionAltLanguage": "de",
+        "venueTypes": ["theatre"]
+    },
+    "sources": [
+        {
+            "name": "Ratibortheater",
+            "url": "https://www.ratibortheater.de/spielplan",
+            "sourceType": "RATIBORTHEATER",
+            "enabled": true,
+            "importIntervalMinutes": 1440,
+            "maxRetries": 3
+        }
+    ]
+}

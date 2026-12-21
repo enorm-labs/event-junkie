@@ -22,7 +22,7 @@ repairing live in the [issue tracker](https://github.com/enorm-labs/event-junkie
 
 | Status                              | Meaning                                                                              | Count |
 | ----------------------------------- | ------------------------------------------------------------------------------------ | ----: |
-| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   240 |
+| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   241 |
 | 🔨 [Ready](#-ready-to-implement)    | Website analyzed, listings are scrapable — these are the next importers to build     |     2 |
 | ⛔ [Blocked](#-blocked--deferred)   | Website analyzed, but no usable listings (no programme page, JS-only, or too sparse) |   151 |
 | 📣 [Promoters](#-promoters)         | Cross-venue listings; enrich the venues' own events, never add events (ADR-043)      |    19 |
@@ -207,6 +207,7 @@ schema change.
 | Quasimodo                        | https://quasimodo.club/events                                                             | Club         | Events-Manager; .club domain; genre tags + prices                                   |
 | Quatsch Comedy Club              | https://quatsch-comedy-club.de/tickets/                                                   | Comedy Club  | Eventim calendar plugin; one admin-ajax POST per day                                |
 | Radialsystem                     | https://www.radialsystem.de/de/programm/programm/                                         | Theater      | ProcessWire calendar, one row per date; production pages for prices                 |
+| Ratibortheater                   | https://www.ratibortheater.de/spielplan                                                   | Theater      | Kirby Spielplan, `time[datetime]`; show pages for the photo; school shows dropped   |
 | Renaissance-Theater              | https://renaissance-theater.de/spielplan/                                                 | Theater      | WordPress theme; year from weekday; play pages                                      |
 | Renate                           | https://www.renate.cc/                                                                    | Techno Club  | Homepage programme; per-floor lineups and opening times                             |
 | Richten25                        | https://richten25.de/events                                                               | Other        | Hostinger; HTML embed in Astro props; lineups only                                  |
@@ -281,7 +282,7 @@ schema change.
 | Zosch                            | https://www.zosch-berlin.de/                                                              | Bar          | Laravel start page; year from the body id                                           |
 | Zur Klappe                       | https://zurklappe.org/events                                                              | Techno Club  | Next.js flight payload; no genre or prices                                          |
 
-240 importer classes cover 240 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
+241 importer classes cover 241 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
 `EventSource` entries, the sources against the rows above. The two numbers are equal by chance. Kantine am Berghain is the
 only source without a class of its own. It shares the Berghain importer, and its rows have their own `sourceId` prefix,
 `kantine_am_berghain:`. Ballhaus Berlin is the opposite case. Its class exists, but it has no source, because its
@@ -318,7 +319,7 @@ test fixtures supply most of the "one field" rows, because a listing page usuall
   that one description holds both languages, with a marker between them.
 - **Evidence** is the page that shows the second language. A _captured page_ is a fixture that the scraper tests read.
 
-84 sources have a second language, 153 have none, and 3 are unknown. Twenty-nine translate the event text on a second page.
+85 sources have a second language, 153 have none, and 3 are unknown. Twenty-nine translate the event text on a second page.
 Twelve put both languages in one field.
 
 The importer cuts the description of every source at its marker (`withBilingualDescriptionSplit`). It does this before
@@ -515,6 +516,7 @@ the upsert stores none.
 | Quasimodo                        | Yes             | `/en/` path, `hreflang`                              | Not on the listing | https://quasimodo.club/en/events                                                                                                   |
 | Quatsch Comedy Club              | No              | —                                                    | —                  |                                                                                                                                    |
 | Radialsystem                     | Yes             | `/en/` path, no `hreflang`                           | Translated         | https://www.radialsystem.de/en/programm/programm/                                                                                  |
+| Ratibortheater                   | Yes             | `/en/` path                                          | Not translated     | https://www.ratibortheater.de/en/spielplan                                                                                         |
 | Renaissance-Theater              | No              | —                                                    | —                  |                                                                                                                                    |
 | Renate                           | No              | —                                                    | —                  |                                                                                                                                    |
 | Richten25                        | No              | —                                                    | —                  |                                                                                                                                    |

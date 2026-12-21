@@ -513,6 +513,9 @@ enum class EventSource {
     /** Radialsystem – an 1881 sewage pumping station on the Spree in Friedrichshain, an arts house for dance, music theatre and new music. */
     RADIALSYSTEM,
 
+    /** Ratibortheater – the Kreuzberg backyard stage of the improv ensemble Die Gorillas, playing improvised theatre almost nightly. */
+    RATIBORTHEATER,
+
     /** Renaissance-Theater Berlin – Europe's only fully preserved Art Deco theatre, in Charlottenburg, with plays and Bruckner-Foyer readings. */
     RENAISSANCE_THEATER,
 

@@ -12598,6 +12598,68 @@ Accept: application/json
 %}
 
 # ————————————————————————————————————————————————————————————
+# Ratibortheater
+# ————————————————————————————————————————————————————————————
+
+### --- Create Ratibortheater venue ---
+POST {{importer-host}}/api/admin/venues
+Content-Type: application/json
+
+{
+    "name": "Ratibortheater",
+    "address": "Cuvrystraße 20a",
+    "city": "Berlin",
+    "postalCode": "10997",
+    "district": "kreuzberg",
+    "latitude": 52.4976862,
+    "longitude": 13.4429775,
+    "websiteUrl": "https://www.ratibortheater.de/",
+    "instagramUrl": "https://www.instagram.com/ratibortheater/",
+    "description": "A small first-floor backyard theatre in Kreuzberg, open since the 1970s and the home stage of the improv ensemble Die Gorillas. It plays improvised theatre almost every night, with English shows by the Impro Embassy.",
+    "descriptionLanguage": "en",
+    "descriptionAlt": "Ein kleines Hinterhoftheater im ersten Stock in Kreuzberg, seit den 1970er Jahren geöffnet und Heimbühne des Improensembles Die Gorillas. Es spielt fast jeden Abend Improtheater, mit englischen Shows der Impro Embassy.",
+    "descriptionAltLanguage": "de",
+    "venueTypes": ["theatre"]
+}
+
+> {%
+    client.global.set("venue_id_ratibortheater", response.body.id);
+    client.test("Ratibortheater venue created", function () {
+        client.assert(response.status === 201, "Expected 201 but got " + response.status);
+    });
+%}
+
+### --- Create Ratibortheater event source ---
+POST {{importer-host}}/api/admin/event-sources
+Content-Type: application/json
+
+{
+    "venueId": {{venue_id_ratibortheater}},
+    "name": "Ratibortheater",
+    "url": "https://www.ratibortheater.de/spielplan",
+    "sourceType": "RATIBORTHEATER",
+    "enabled": true,
+    "importIntervalMinutes": 1440,
+    "maxRetries": 3
+}
+
+> {%
+    client.test("Ratibortheater event source created", function () {
+        client.assert(response.status === 201, "Expected 201 but got " + response.status);
+    });
+%}
+
+### --- Trigger initial Ratibortheater import ---
+POST {{importer-host}}/api/admin/event-sources/ratibortheater/import
+Accept: application/json
+
+> {%
+    client.test("Ratibortheater import triggered", function () {
+        client.assert(response.status === 202, "Expected 202 but got " + response.status);
+    });
+%}
+
+# ————————————————————————————————————————————————————————————
 # Renaissance-Theater
 # ————————————————————————————————————————————————————————————
 

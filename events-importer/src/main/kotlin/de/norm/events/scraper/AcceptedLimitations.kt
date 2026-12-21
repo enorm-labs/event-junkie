@@ -165,6 +165,7 @@ import de.norm.events.scraper.punchline.PUNCHLINE_LIMITATIONS
 import de.norm.events.scraper.quasimodo.QUASIMODO_LIMITATIONS
 import de.norm.events.scraper.quatsch.QUATSCH_LIMITATIONS
 import de.norm.events.scraper.radialsystem.RADIALSYSTEM_LIMITATIONS
+import de.norm.events.scraper.ratibortheater.RATIBORTHEATER_LIMITATIONS
 import de.norm.events.scraper.renaissancetheater.RENAISSANCE_THEATER_LIMITATIONS
 import de.norm.events.scraper.renate.RENATE_LIMITATIONS
 import de.norm.events.scraper.richten25.RICHTEN25_LIMITATIONS
@@ -400,6 +401,7 @@ object AcceptedLimitations {
             QUASIMODO_LIMITATIONS,
             QUATSCH_LIMITATIONS,
             RADIALSYSTEM_LIMITATIONS,
+            RATIBORTHEATER_LIMITATIONS,
             RENAISSANCE_THEATER_LIMITATIONS,
             RENATE_LIMITATIONS,
             RICHTEN25_LIMITATIONS,
