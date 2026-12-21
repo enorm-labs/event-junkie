@@ -1,4 +1,7 @@
 // post-slides.mjs — renders the slides post-slides.py wrote: each HTML file to a 1080 × 1350 JPEG, Instagram's 4:5.
+// Instagram keeps a photo 1080 px wide when its ratio is between 1.91:1 and 3:4, so a slide is neither scaled nor
+// cropped:
+// https://help.instagram.com/1631821640426723/
 //
 // Reads a JSON list of { html, jpg } from the file in argv[2] and resolves Playwright from the frontend's node_modules
 // in argv[3]. Prints a JSON list with what does not fit on each slide, so a title that is too long is named.

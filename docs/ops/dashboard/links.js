@@ -933,6 +933,30 @@ window.EJ_LINKS = {
           "whatText": "The Messages API, which Spring AI calls for translation (ADR-026)",
           "status": "",
           "statusText": ""
+        },
+        {
+          "url": "https://developers.facebook.com/documentation/instagram-platform",
+          "label": "developers.facebook.com/documentation/instagram-platform",
+          "what": "The Instagram Platform: publishing, comments and Business Discovery (ADR-048)",
+          "whatText": "The Instagram Platform: publishing, comments and Business Discovery (ADR-048)",
+          "status": "",
+          "statusText": ""
+        },
+        {
+          "url": "https://developers.facebook.com/docs/graph-api/changelog",
+          "label": "developers.facebook.com/docs/graph-api/changelog",
+          "what": "Graph API changelog. A version stays available for at least two years",
+          "whatText": "Graph API changelog. A version stays available for at least two years",
+          "status": "",
+          "statusText": ""
+        },
+        {
+          "url": "https://help.instagram.com/1631821640426723/",
+          "label": "help.instagram.com/1631821640426723/",
+          "what": "Instagram photo sizes: 1080 px wide, 1.91:1 to 3:4. Why a slide is 1080 × 1350",
+          "whatText": "Instagram photo sizes: 1080 px wide, 1.91:1 to 3:4. Why a slide is 1080 × 1350",
+          "status": "",
+          "statusText": ""
         }
       ]
     },
