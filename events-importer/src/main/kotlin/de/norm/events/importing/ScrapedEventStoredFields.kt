@@ -123,7 +123,7 @@ private fun ScrapedEvent.withLinkAndPriceGapsFromStored(stored: EventEntity): Sc
     )
 
 /**
- * This exhibition run with the opening of [stored], when that opening is earlier and not after [today]. A listing drops a run's
+ * This run, an exhibition or a long-running show, with the opening of [stored], when that opening is earlier and not after [today]. A listing drops a run's
  * days once they are over, so the first listed day moves later on every import (#2940). A later opening before the run opens
  * is the venue's change and stands, and a stored run that closed before this one opens is an earlier showing. On the last listed
  * day the fold is a single day, and it becomes the run from the stored opening to that day (#4982). A stored single day is no run.
@@ -132,9 +132,8 @@ fun ScrapedEvent.withStoredOpening(
     stored: EventEntity,
     today: LocalDate
 ): ScrapedEvent {
-    val exhibition = EventType.EXHIBITION.name
     val storedEnd = stored.endDate
-    val sameRun = eventType == exhibition && stored.eventType == exhibition && storedEnd != null && storedEnd >= eventDate
+    val sameRun = eventType in RUN_TYPES && stored.eventType == eventType && storedEnd != null && storedEnd >= eventDate
     val keepsOpening = sameRun && stored.eventDate < eventDate && stored.eventDate <= today
     return when {
         !keepsOpening -> this
@@ -142,3 +141,6 @@ fun ScrapedEvent.withStoredOpening(
         else -> copy(eventDate = stored.eventDate)
     }
 }
+
+/** The types stored as one row per run (EVENT_SCOPE.md). A festival is not one: each of its days has its own lineup. */
+private val RUN_TYPES = setOf(EventType.EXHIBITION.name, EventType.SHOW.name)
