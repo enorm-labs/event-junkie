@@ -1,0 +1,76 @@
+# OpenObserve expires the files of its disk cache and keeps their directories, one per stream and
+# hour. Each takes 4 KB and an inode, so they outgrow the cache itself and never stop (#7111).
+# Delete this file once a pinned OpenObserve release removes them.
+#
+# **`rmdir` is the safeguard.** It refuses a directory that holds a file, whatever `find` selects.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: openobserve-cache-cleanup
+  namespace: observability
+  labels:
+    app.kubernetes.io/name: openobserve-cache-cleanup
+    app.kubernetes.io/part-of: event-junkie
+spec:
+  schedule: "35 3 * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      activeDeadlineSeconds: 7200
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: openobserve-cache-cleanup
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          # OpenObserve's own user. No `fsGroup`: it can make the kubelet chown the whole volume (#1519).
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10000
+            runAsGroup: 2000
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: cleanup
+              image: busybox:1.38.0
+              imagePullPolicy: IfNotPresent
+              command:
+                - sh
+                - -c
+                - |
+                  set -eu
+                  cd /cache
+                  # A renamed layout would leave the job green and idle, so it fails instead.
+                  set -- */files/default/metrics
+                  [ -d "$1" ] || { echo "no metrics directory under /cache" >&2; exit 1; }
+                  echo "before: $(df -i . | tail -n 1)"
+                  # More than four days, because ZO_DISK_CACHE_MAX_AGE_DAYS keeps files for three.
+                  # OpenObserve deletes files during the walk, and `find` reports each as an error.
+                  # `xargs -n`, because `-exec rmdir {} +` failed on staging: `Argument list too long`.
+                  find */files -mindepth 4 -depth -type d -empty -mtime +4 -print0 |
+                    xargs -0 -r -n 500 rmdir || echo "rmdir reported errors, exit $?"
+                  echo "after:  $(df -i . | tail -n 1)"
+              resources:
+                requests:
+                  memory: "32Mi"
+                  cpu: "10m"
+                limits:
+                  memory: "128Mi"
+                  cpu: "500m"
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop: [ALL]
+                readOnlyRootFilesystem: true
+              volumeMounts:
+                - name: data
+                  mountPath: /cache
+                  subPath: cache
+          volumes:
+            - name: data
+              persistentVolumeClaim:
+                claimName: data-openobserve-openobserve-standalone-0

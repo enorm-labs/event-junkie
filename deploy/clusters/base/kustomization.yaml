@@ -22,6 +22,7 @@ resources:
   - helm-repository-openobserve.yaml
   - postgres-exporter.yaml
   - collector.yaml
+  - openobserve-cache-cleanup.yaml
   # The agent's namespace has no cluster-specific value in it — the database address that keeps the
   # two `observability-netpol.yaml` copies apart is not among its arrows — so its policies live here.
   - observability-agent-netpol.yaml
