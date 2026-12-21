@@ -98,7 +98,7 @@ signatures and nothing else, so the signature is the half a cluster can enforce 
 [`scripts/cosign-sign.sh`](../../scripts/cosign-sign.sh) signs each artifact and then runs `cosign verify` against that same identity. It tries each
 step up to three times, because Rekor can refuse an upload once and accept the next (#3331).
 
-One more package in GHCR has no signature. `publish-map-assets.yml` publishes the map data by hand ([ADR-037](../adr/ADR-037_SELF_HOSTED_MAP.md)).
+One more package in GHCR has no signature. `publish-map-assets.yml` publishes the map data each quarter or by hand ([ADR-037](../adr/ADR-037_SELF_HOSTED_MAP.md)).
 No cluster pulls it. The frontend Dockerfile copies it by digest, so the signature on the frontend image covers the map files.
 
 **The chart names its images by digest** (#1473). After the pushes, the same run stamps each image's digest into the chart's `values.yaml`. A verified

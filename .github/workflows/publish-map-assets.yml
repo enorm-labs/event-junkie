@@ -1,14 +1,19 @@
 name: Publish Map Assets
 
 # Cuts Berlin out of a Protomaps daily build and publishes it, with the fonts and sprites, as a
-# `FROM scratch` image the frontend Dockerfile copies `/map/` from (#357). By hand: Protomaps keeps
-# a build for a week, so the frontend pins this image by digest instead of a download URL.
+# `FROM scratch` image the frontend Dockerfile copies `/map/` from (#357). Protomaps keeps a build for
+# a week, so the frontend pins this image by digest instead of a download URL.
 #
-# **Not part of `release.yml`.** A refresh is a run of this workflow, then a pull request that moves
-# the digest in `events-frontend/Dockerfile`; the summary prints the line to paste. The `source`
-# annotation links the package to this public repository, so CI and the clusters pull it anonymously.
+# **Not part of `release.yml`.** A refresh is a run of this workflow, quarterly or by hand, then a pull
+# request that moves the digest in `events-frontend/Dockerfile`. The `remind` job opens an issue with
+# the line to paste (#7129), and no pull request: Protomaps publishes no digest for its tiles, so a
+# person's review of the new digest is a control (THREAT_MODEL.md). The `source` annotation links the
+# package to this public repository, so CI and the clusters pull it anonymously.
 
 on:
+  schedule:
+    # Quarterly, off-the-hour; streets change slowly.
+    - cron: '17 6 1 1,4,7,10 *'
   workflow_dispatch:
     inputs:
       build:
@@ -26,11 +31,15 @@ concurrency:
 jobs:
   publish:
     name: Publish the map assets
+    if: github.event_name != 'schedule' || github.repository == 'enorm-labs/event-junkie'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
       contents: read
       packages: write
+    outputs:
+      build: ${{ steps.cut.outputs.build }}
+      digest: ${{ steps.push.outputs.digest }}
     env:
       BUILDKIT_VERSION: v0.35.2
 
@@ -100,3 +109,69 @@ jobs:
             echo "COPY --from=ghcr.io/${OWNER}/event-junkie-map-assets:${BUILD}@${DIGEST} /map/ /usr/share/nginx/html/map/"
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
+
+  # Its own job, so the token that pushes the package cannot write issues, nor the other way round.
+  remind:
+    name: Open an issue for the digest bump
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+
+    steps:
+      - name: Open the issue, or update the open one
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          BUILD: ${{ needs.publish.outputs.build }}
+          DIGEST: ${{ needs.publish.outputs.digest }}
+          # An assignee rather than a mention: an unassigned issue on a board is nobody's.
+          MAP_OWNER: enorm
+        with:
+          script: |
+            const { BUILD, DIGEST, MAP_OWNER } = process.env;
+            if (!/^[0-9]{8}$/.test(BUILD) || !/^sha256:[0-9a-f]{64}$/.test(DIGEST)) {
+              throw new Error(`The publish job handed over no usable image: build "${BUILD}", digest "${DIGEST}"`);
+            }
+
+            const { owner, repo } = context.repo;
+            const site = `${context.serverUrl}/${owner}/${repo}`;
+            // No date in the title: it is the key that keeps this to one open issue.
+            const title = 'Refresh the map data: a new map-assets image is published';
+            const body = [
+              `> Written by [\`publish-map-assets.yml\`](${site}/blob/main/.github/workflows/publish-map-assets.yml) ` +
+                `([run](${site}/actions/runs/${context.runId}), #7129). A later run replaces this text with its own image.`,
+              '',
+              `**The map image of the Protomaps build ${BUILD} is in GHCR.** The site draws it once the pin moves.`,
+              '',
+              'Replace the `COPY --from=…map-assets…` line in `events-frontend/Dockerfile`:',
+              '',
+              '```dockerfile',
+              `COPY --from=ghcr.io/${owner}/event-junkie-map-assets:${BUILD}@${DIGEST} /map/ /usr/share/nginx/html/map/`,
+              '```',
+              '',
+              '## Done when',
+              '',
+              '- [ ] The pin in `events-frontend/Dockerfile` names this image',
+              '- [ ] The map on `/en/venues?view=map` draws streets and labels with the new tiles',
+            ].join('\n');
+
+            // Listing, not search: the search index is eventually consistent. `listForRepo` returns pull
+            // requests too, and a same-titled one must not count.
+            const open = await github.paginate(github.rest.issues.listForRepo, {
+              owner, repo, state: 'open', per_page: 100,
+            });
+            const existing = open.find((issue) => !issue.pull_request && issue.title === title);
+
+            if (existing) {
+              await github.rest.issues.update({ owner, repo, issue_number: existing.number, body });
+              core.notice(`Updated #${existing.number} with build ${BUILD}`);
+              return;
+            }
+            const { data: issue } = await github.rest.issues.create({
+              owner, repo, title, body,
+              labels: ['area:frontend', 'size:S'],
+              assignees: [MAP_OWNER],
+              type: 'Task',
+            });
+            core.notice(`Opened #${issue.number} for build ${BUILD}`);

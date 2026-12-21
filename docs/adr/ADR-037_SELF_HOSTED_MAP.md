@@ -50,8 +50,8 @@ The parts:
 
 ### What this obliges
 
-- **A map refresh is two steps.** Run `publish-map-assets.yml`. Then copy the `COPY --from=` line from its summary into `events-frontend/Dockerfile` in a pull
-  request. Nothing refreshes the map automatically.
+- **A map refresh is two steps.** `publish-map-assets.yml` publishes a new image each quarter, or by hand. It then opens an issue with the `COPY --from=` line.
+  Copy that line into `events-frontend/Dockerfile` in a pull request. The map does not change until that pull request is released.
 - **The frontend image is about 48 MB larger.** The map files are data. They add nothing for the image scan to find.
 - **The map shows the credit** `© OpenStreetMap · Protomaps`. The font licence (`fonts/OFL.txt`) and the icon licence (`sprites/LICENSE.md`) ship beside the
   files. LEGAL.md §9.3 lists all three.
