@@ -1,0 +1,28 @@
+{
+    "venue": {
+        "name": "Maxim Gorki Theater",
+        "address": "Am Festungsgraben 2",
+        "city": "Berlin",
+        "postalCode": "10117",
+        "district": "mitte",
+        "latitude": 52.5189,
+        "longitude": 13.3951,
+        "websiteUrl": "https://www.gorki.de/",
+        "instagramUrl": "https://www.instagram.com/maxim_gorki_theater/",
+        "description": "The smallest of Berlin's state theatres, in the former Sing-Akademie behind Unter den Linden, known for its post-migrant ensemble. It plays new plays, adaptations and dance on its stage and shows exhibitions in its gallery.",
+        "descriptionLanguage": "en",
+        "descriptionAlt": "Das kleinste der Berliner Staatstheater, in der ehemaligen Sing-Akademie hinter Unter den Linden, bekannt für sein postmigrantisches Ensemble. Es spielt neue Stücke, Adaptionen und Tanz auf seiner Bühne und zeigt Ausstellungen in seiner Galerie.",
+        "descriptionAltLanguage": "de",
+        "venueTypes": ["theatre"]
+    },
+    "sources": [
+        {
+            "name": "Maxim Gorki Theater",
+            "url": "https://www.gorki.de/de/spielplan",
+            "sourceType": "MAXIM_GORKI_THEATER",
+            "enabled": true,
+            "importIntervalMinutes": 1440,
+            "maxRetries": 3
+        }
+    ]
+}

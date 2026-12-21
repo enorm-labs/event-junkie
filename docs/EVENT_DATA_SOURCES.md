@@ -22,7 +22,7 @@ repairing live in the [issue tracker](https://github.com/enorm-labs/event-junkie
 
 | Status                              | Meaning                                                                              | Count |
 | ----------------------------------- | ------------------------------------------------------------------------------------ | ----: |
-| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   239 |
+| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   240 |
 | 🔨 [Ready](#-ready-to-implement)    | Website analyzed, listings are scrapable — these are the next importers to build     |     2 |
 | ⛔ [Blocked](#-blocked--deferred)   | Website analyzed, but no usable listings (no programme page, JS-only, or too sparse) |   151 |
 | 📣 [Promoters](#-promoters)         | Cross-venue listings; enrich the venues' own events, never add events (ADR-043)      |    19 |
@@ -166,6 +166,7 @@ schema change.
 | Maschinenhaus                    | https://www.kesselhaus.net/de/calendar                                                    | Concert Hall | Shares the Kesselhaus calendar; room filter                                         |
 | Matrix Club Berlin               | https://www.matrix-berlin.de/                                                             | Club         | Next.js; one page per night format; next date only                                  |
 | Max-Schmeling-Halle              | https://www.velomax.de/events                                                             | Arena        | Shared VELOMAX listing; no sport imported                                           |
+| Maxim Gorki Theater              | https://www.gorki.de/de/spielplan                                                         | Theater      | Next.js Spielplan + production pages; gallery exhibition as one run                 |
 | Maxxim Club                      | https://www.maxxim-berlin.de/partys                                                       | Club         | Wix Events warmup JSON; UTC dates; prices inline                                    |
 | M-BIA                            | https://www.m-bia.de/                                                                     | Techno Club  | Wix; the `Events` collection in the warmup JSON                                     |
 | Mehringhof-Theater               | https://www.mehringhoftheater.de/programm/                                                | Theater      | IONOS month tables; tickettoaster JSON-LD                                           |
@@ -280,7 +281,7 @@ schema change.
 | Zosch                            | https://www.zosch-berlin.de/                                                              | Bar          | Laravel start page; year from the body id                                           |
 | Zur Klappe                       | https://zurklappe.org/events                                                              | Techno Club  | Next.js flight payload; no genre or prices                                          |
 
-239 importer classes cover 239 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
+240 importer classes cover 240 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
 `EventSource` entries, the sources against the rows above. The two numbers are equal by chance. Kantine am Berghain is the
 only source without a class of its own. It shares the Berghain importer, and its rows have their own `sourceId` prefix,
 `kantine_am_berghain:`. Ballhaus Berlin is the opposite case. Its class exists, but it has no source, because its
@@ -317,7 +318,7 @@ test fixtures supply most of the "one field" rows, because a listing page usuall
   that one description holds both languages, with a marker between them.
 - **Evidence** is the page that shows the second language. A _captured page_ is a fixture that the scraper tests read.
 
-83 sources have a second language, 153 have none, and 3 are unknown. Twenty-eight translate the event text on a second page.
+84 sources have a second language, 153 have none, and 3 are unknown. Twenty-nine translate the event text on a second page.
 Twelve put both languages in one field.
 
 The importer cuts the description of every source at its marker (`withBilingualDescriptionSplit`). It does this before
@@ -325,10 +326,10 @@ it stores the row, and only when the scraper gave no second language. The second
 language. Each half must read as German or English, so a Russian half stays in the whole text. The SO36 and Zig Zag
 scrapers cut their own text first. Their cut reads line breaks or a pointer line that the stored text does not keep.
 
-Eighteen importers also read the page in the other language. They store its event text as the publisher's second language:
+Nineteen importers also read the page in the other language. They store its event text as the publisher's second language:
 
 - Bar Tausend, Columbiahalle and Radialsystem read the English listing. This adds one request to each run.
-- Bar jeder Vernunft, TIPI am Kanzleramt and Theater im Delphi read the English page of each production. This adds one request for each
+- Bar jeder Vernunft, TIPI am Kanzleramt, Theater im Delphi and the Maxim Gorki Theater read the English page of each production. This adds one request for each
   production.
 - silent green reads the English page of each programme entry. This adds one request for each entry.
 - Olympiastadion Berlin reads the English page of each event it keeps. This adds one request for each such event.
@@ -473,6 +474,7 @@ the upsert stores none.
 | Maschinenhaus                    | Yes             | `/en/` path                                          | Not on the listing | https://www.kesselhaus.net/en/calendar                                                                                             |
 | Matrix Club Berlin               | Yes             | `/en/` path, language buttons                        | Translated         | https://www.matrix-berlin.de/en/night/social                                                                                       |
 | Max-Schmeling-Halle              | Yes             | `/en/` path, `hreflang`                              | Not on the listing | https://www.velomax.de/en/events                                                                                                   |
+| Maxim Gorki Theater              | Yes             | `/en/` path, `hreflang`                              | Translated         | https://www.gorki.de/en/the-hearing-trumpet                                                                                        |
 | Maxxim Club                      | No              | —                                                    | —                  |                                                                                                                                    |
 | M-BIA                            | No              | —                                                    | —                  |                                                                                                                                    |
 | Mehringhof-Theater               | No              | —                                                    | —                  |                                                                                                                                    |

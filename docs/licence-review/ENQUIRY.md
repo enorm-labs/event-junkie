@@ -19,7 +19,7 @@ file is what the venues published. This is what we ask them.
 4. **No contact address is in this repository.** [LEGAL.md](../LEGAL.md) §7.3a lists mail to the
    role mailboxes as communication data, and the Hetzner AVV covers it. It lists no contact list. The
    addresses and the replies stay in the mailbox and in a local file.
-5. **Eighteen mails first, then a decision.** The point of a first batch is the yes, no and silence
+5. **Twenty-six mails first, then a decision.** The point of a first batch is the yes, no and silence
    ratio. Every source at once spends the whole audience before we know what the mail achieves.
 6. **The batch links the live site.** The mail links the venue's own page on `event-junkie.de`,
    which is public since 2026-09-24. A link that fails makes the ask both weak and
@@ -176,6 +176,10 @@ That is why they are `PROHIBITED` rather than `UNCLEAR`.
 | Volksbühne Berlin and Volksbühne Prater | PROHIBITED   | PROHIBITED | Imprint    | Texts, graphics and images need prior consent to copy, distribute or store in databases              |
 | Apostel-Paulus-Kirche                   | PROHIBITED   | PROHIBITED | Imprint    | A further use of its texts and images is not possible, or only after consultation                    |
 | Kaiser-Wilhelm-Gedächtnis-Kirche        | PROHIBITED   | PROHIBITED | Imprint    | The same clause                                                                                      |
+| Deutsche Oper Berlin                    | PROHIBITED   | PROHIBITED | Imprint    | Its texts, images, photos, videos and graphics are protected by copyright, and it grants no reuse    |
+| Deutsches Theater                       | PROHIBITED   | PROHIBITED | Imprint    | Copying, editing, translating, storing or showing its content needs prior written consent            |
+| BlueMax Theater                         | PROHIBITED   | PROHIBITED | Imprint    | Its texts and images must not be reproduced, reused or used for commercial purposes                  |
+| Maxim Gorki Theater                     | PROHIBITED   | PROHIBITED | Imprint    | All content and photos must not be copied or used otherwise without prior permission                 |
 | ZK/U                                    | UNCLEAR      | PROHIBITED | Press page | The visual material of the website is for press coverage about ZK/U only                             |
 
 **The two Volksbühne sources get one mail.** They share one site, one imprint and one operator. The
@@ -231,6 +235,22 @@ stored in databases."
 after consultation. The German mail then says "Ihr Impressum erlaubt eine weitere Verwendung Ihrer
 Texte und Bilder nur nach Rücksprache." The English mail says "Your imprint allows a further use of
 your texts and images only after consultation with you."
+
+**For the Deutsche Oper Berlin and the BlueMax Theater, change the same sentence.** Neither imprint
+asks for approval. Each names texts and images and grants no reuse. The German mail then says "Ihr
+Impressum gestattet keine weitere Nutzung Ihrer Texte und Bilder." The English mail says "Your imprint
+allows no further use of your texts and images." The question then asks for an exception.
+
+**For the Deutsches Theater, change the same sentence.** Its imprint asks for prior written consent.
+The German mail then says "Ihr Impressum verlangt Ihre vorherige schriftliche Zustimmung, bevor Inhalte
+vervielfältigt, bearbeitet, übersetzt, gespeichert oder wiedergegeben werden." The English mail says
+"Your imprint requires your prior written consent before content is copied, edited, translated, stored
+or shown."
+
+**For the Maxim Gorki Theater, change the same sentence.** Its imprint asks for prior permission. The
+German mail then says "Ihr Impressum erlaubt die Nutzung Ihrer Inhalte und Fotos nur mit Ihrer
+vorherigen Genehmigung." The English mail says "Your imprint allows the use of your content and photos
+only with your prior permission."
 
 **For Surprise Club, change two sentences.** Its imprint asks for no approval. It forbids the
 reproduction outright, and it does not name texts and images.
@@ -344,12 +364,12 @@ Imprint: https://event-junkie.de/en/legal/imprint
 Privacy: https://event-junkie.de/en/legal/privacy
 ```
 
-## 4. The first batch of eighteen mails
+## 4. The first batch of twenty-six mails
 
 Chosen from the production event counts and the review in `RESULTS.tsv`. The mix is the point: a
 ratio from ten clubs of one kind says less than a ratio across the kinds we actually list. The last
-eight are §3's, and they are here so the batch is one send rather than two. The counts are upcoming
-events on production on 2026-11-09. Surprise Club has none, and is in the batch for its prohibition.
+sixteen are §3's, and they are here so the batch is one send rather than two. The counts are upcoming
+events on production on 2026-11-09. The eight rows after Surprise Club were counted on 2026-12-21. Surprise Club has none, and is in the batch for its prohibition.
 
 | Venue                                     | Events   | Why this one                                                                                       |
 | ----------------------------------------- | -------- | -------------------------------------------------------------------------------------------------- |
@@ -371,6 +391,14 @@ events on production on 2026-11-09. Surprise Club has none, and is in the batch 
 | Speakeazy                                 | 5        | The same, in an older template. A small stage                                                      |
 | ZK/U                                      | 3        | Its images only, so §1's mail with §3's paragraph for ZK/U. Its texts stay `UNCLEAR`               |
 | Surprise Club                             | 0        | The same as §3, with two sentences changed. Its imprint forbids rather than asks for approval      |
+| Humboldt Forum                            | 81       | Requires prior written consent, so §3's mail. A museum and a state foundation                      |
+| Apostel-Paulus-Kirche                     | 46       | Allows a further use only after consultation, so §3's mail. A parish                               |
+| Waldbühne                                 | 28       | Its texts only, so §3's mail. The mail still asks about the images                                 |
+| Deutsche Oper Berlin                      | 16       | Grants no reuse, so §3's mail. An opera house of the Stiftung Oper in Berlin                       |
+| Kaiser-Wilhelm-Gedächtnis-Kirche          | 4        | The same clause as the Apostel-Paulus-Kirche                                                       |
+| Deutsches Theater                         | —        | Requires prior written consent, so §3's mail. Not on production on 2026-12-21                      |
+| BlueMax Theater                           | —        | The same as the Deutsche Oper Berlin. Not on production on 2026-12-21                              |
+| Maxim Gorki Theater                       | —        | Requires prior permission, so §3's mail. Not on production on 2026-12-21                           |
 
 **Three mails go to an operator with two sources.** The imprints read on 2026-11-09 show one
 company behind each pair. Two mails into one press office read as a campaign rather than as an
@@ -385,7 +413,7 @@ to both sources.
 Entertainment, and Tempodrom belongs to the KPS Firmengruppe. Neither names another venue we list.
 Der Weiße Hase and Cosmic Comedy Club each have an operating company of their own.
 
-**The last eight get §3's mail, not §1's.** ZK/U is the exception: it gets §1's mail with its
+**The last sixteen get §3's mail, not §1's.** ZK/U is the exception: it gets §1's mail with its
 paragraph from §3. Everything else about them is the same: one send, one answer, one verdict written
 back per source.
 
@@ -425,7 +453,7 @@ derived from a text we then hold no justification for ([ADR-027](../adr/ADR-027_
 
 ## 7. What the ratio decides
 
-Record the outcome of the eighteen mails, then decide whether the remaining sources get the same mail. Two outcomes make
+Record the outcome of the twenty-six mails, then decide whether the remaining sources get the same mail. Two outcomes make
 that decision for us:
 
 - **Several yes answers.** The mail works, and `SCRAPING_POSITION.md` §3.1 gets stronger with every
