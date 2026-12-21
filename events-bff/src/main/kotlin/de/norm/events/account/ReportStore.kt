@@ -165,7 +165,8 @@ data class ReportEntry(
 
 /**
  * The rows of `accounts.report` (V288). One per account and subject. A report holds the subject's id, so one whose
- * subject is gone drops out of every read, and the daily cleanup deletes it.
+ * subject is gone drops out of every read, and the daily cleanup deletes it. It also holds the subject's name (V384), for
+ * the note of a resolve that comes after the subject is gone.
  */
 @Component
 class ReportStore(
@@ -192,10 +193,12 @@ class ReportStore(
     ): Boolean =
         db
             .sql(
-                "INSERT INTO accounts.report (account_id, kind, subject_id, problems, note, created_at, updated_at) " +
-                    "VALUES (:account, :kind, :subject, :problems, :note, :now, :now) " +
+                "INSERT INTO accounts.report (account_id, kind, subject_id, subject_title, problems, note, created_at, updated_at) " +
+                    "VALUES (:account, :kind, :subject, " +
+                    "(SELECT ${subject.kind.nameColumn} FROM $EVENTS_SCHEMA.${subject.kind.table} WHERE id = :subject), " +
+                    ":problems, :note, :now, :now) " +
                     "ON CONFLICT (account_id, kind, subject_id) DO UPDATE SET problems = EXCLUDED.problems, note = EXCLUDED.note, " +
-                    "updated_at = EXCLUDED.updated_at RETURNING (xmax <> 0) AS replaced"
+                    "subject_title = EXCLUDED.subject_title, updated_at = EXCLUDED.updated_at RETURNING (xmax <> 0) AS replaced"
             ).bind("account", accountId)
             .bind("kind", subject.kind.tag)
             .bind("subject", subject.id)

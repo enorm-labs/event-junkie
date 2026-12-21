@@ -287,7 +287,7 @@ provider, as for a push service.
 #5603). The button sits in the header row of every detail page. Signed out, it leads to sign-in (#5605), and every
 signed-in account can report (#5604). The operator can withdraw it from an account that abuses the form
 (`accounts.account.can_report`). An account holds at most 200 open reports. The operator can lift that cap for one account (`report_cap_exempt`), and does so only for their own.
-`accounts.report` holds one row per account and page. A row holds the kind of page, the ticked problems, an optional note of at most 500 characters, and two dates. The operator reads the reports through the importer's admin API. The site shows them only to their holder, on the account page (#5308), and no processor receives them. Resolving a report deletes it and leaves the reporter a note under the bell with the outcome and the optional reply. A report that nobody resolves is deleted 60 days
+`accounts.report` holds one row per account and page. A row holds the kind of page, the ticked problems, an optional note of at most 500 characters, and two dates. It also holds the page's public name, so a page removed by the fix still has a name in the note (#7097). The operator reads the reports through the importer's admin API. The site shows them only to their holder, on the account page (#5308), and no processor receives them. Resolving a report deletes it and leaves the reporter a note under the bell with the outcome and the optional reply. A report that nobody resolves is deleted 60 days
 after its last change. The basis is Art. 6 (1) (f): the interest in correct listings, which the reporter shares. The note
 is free text, so the form asks only about the page.
 

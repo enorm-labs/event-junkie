@@ -102,8 +102,9 @@ class ReportAdminStore(
 
     /**
      * Resolves every report on the subject: deletes them and leaves each reporter a note under the bell with the page's
-     * name, the [outcome] and the [reply] (#5308). One statement, so the notes and the delete commit together. A subject
-     * that is gone gets no note, because nothing names it.
+     * name, the [outcome] and the [reply] (#5308). One statement, so the notes and the delete commit together. The fix of a
+     * duplicate removes the subject first, so the name stored with the report (V384) stands in for it. A report with neither
+     * gets no note.
      */
     suspend fun resolve(
         kind: ReportSubject,
@@ -116,12 +117,13 @@ class ReportAdminStore(
                 .sql(
                     """
                     WITH gone AS (
-                        DELETE FROM accounts.report WHERE kind = :kind AND subject_id = :id RETURNING account_id
+                        DELETE FROM accounts.report WHERE kind = :kind AND subject_id = :id RETURNING account_id, subject_title
                     ), noted AS (
                         INSERT INTO accounts.notification
                             (account_id, kind, about_kind, about_id, subject_kind, subject_title, outcome, reply)
-                        SELECT g.account_id, 'report', 'report', :id, :kind, x.${kind.nameColumn}, :outcome, :reply
-                        FROM gone g JOIN $EVENTS_SCHEMA.${kind.table} x ON x.id = :id
+                        SELECT g.account_id, 'report', 'report', :id, :kind, COALESCE(x.${kind.nameColumn}, g.subject_title), :outcome, :reply
+                        FROM gone g LEFT JOIN $EVENTS_SCHEMA.${kind.table} x ON x.id = :id
+                        WHERE COALESCE(x.${kind.nameColumn}, g.subject_title) IS NOT NULL
                         RETURNING 1
                     )
                     SELECT (SELECT count(*) FROM gone) AS resolved, (SELECT count(*) FROM noted) AS notified

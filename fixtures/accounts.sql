@@ -69,11 +69,11 @@ SELECT 'b0b00000-0000-4000-8000-000000000032'::uuid, 'b0b00000-0000-4000-8000-00
 FROM events.venue WHERE slug = 'kesselhaus-nord';
 
 -- Two problem reports (#4399, #5603), each addressed by its page's kind and slug: an event's and a venue's.
-INSERT INTO accounts.report (account_id, kind, subject_id, problems, note)
-SELECT 'b0b00000-0000-4000-8000-000000000002'::uuid, 'event', id, ARRAY ['ARTISTS', 'OTHER'], 'Fixture report'
+INSERT INTO accounts.report (account_id, kind, subject_id, subject_title, problems, note)
+SELECT 'b0b00000-0000-4000-8000-000000000002'::uuid, 'event', id, title, ARRAY ['ARTISTS', 'OTHER'], 'Fixture report'
 FROM events.event WHERE source_id = 'fixture-sold-out'
 UNION ALL
-SELECT 'b0b00000-0000-4000-8000-000000000002'::uuid, 'venue', id, ARRAY ['ADDRESS'], NULL
+SELECT 'b0b00000-0000-4000-8000-000000000002'::uuid, 'venue', id, name, ARRAY ['ADDRESS'], NULL
 FROM events.venue WHERE slug = 'kesselhaus-nord';
 
 -- Placeholders, not key material: nothing verifies this passkey or encrypts to this subscription.

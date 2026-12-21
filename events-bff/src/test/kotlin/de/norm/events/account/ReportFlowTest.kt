@@ -4,6 +4,7 @@ import de.norm.events.BaseControllerTest
 import de.norm.events.common.BERLIN
 import io.kotest.matchers.shouldBe
 import io.micrometer.core.instrument.MeterRegistry
+import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
@@ -11,6 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.http.HttpHeaders
 import org.springframework.http.MediaType
 import org.springframework.r2dbc.core.await
+import org.springframework.r2dbc.core.flow
 import org.springframework.test.web.reactive.server.WebTestClient
 import java.time.Duration
 import java.time.Instant
@@ -282,6 +284,29 @@ class ReportFlowTest : BaseControllerTest() {
         }
         get("/me/reports").expectBody().jsonPath("$.length()").isEqualTo(1)
     }
+
+    @Test
+    fun `a report keeps the name of its page, a replacement takes the name of now, and it outlives the page`() {
+        put("tonight", listOf("TITLE")).expectStatus().isNoContent
+        put("club", listOf("ADDRESS"), kind = "venues").expectStatus().isNoContent
+        storedTitles() shouldBe listOf("event|Tonight", "venue|Club")
+
+        runBlocking { databaseClient.sql("UPDATE events.event SET title = 'Tonight, renamed' WHERE slug = 'tonight'").await() }
+        put("tonight", listOf("STATUS")).expectStatus().isNoContent
+        storedTitles() shouldBe listOf("event|Tonight, renamed", "venue|Club")
+
+        runBlocking { databaseClient.sql("DELETE FROM events.event WHERE slug = 'tonight'").await() }
+        storedTitles() shouldBe listOf("event|Tonight, renamed", "venue|Club")
+    }
+
+    private fun storedTitles(): List<String> =
+        runBlocking {
+            databaseClient
+                .sql("SELECT concat(kind, '|', subject_title) AS title FROM accounts.report ORDER BY kind")
+                .map { row -> row.get("title", String::class.java)!! }
+                .flow()
+                .toList()
+        }
 
     @Test
     fun `a report unchanged for 60 days is purged, a fresher one kept`() {

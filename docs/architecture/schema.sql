@@ -466,6 +466,7 @@ CREATE TABLE accounts.report (
     note text,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
     updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    subject_title text,
     CONSTRAINT report_kind_check CHECK ((kind = ANY (ARRAY['event'::text, 'artist'::text, 'promoter'::text, 'venue'::text]))),
     CONSTRAINT report_note_check CHECK (((length(note) >= 1) AND (length(note) <= 500))),
     CONSTRAINT report_problems_check CHECK ((((cardinality(problems) >= 1) AND (cardinality(problems) <= 24)) AND (problems <@ ARRAY['ARTISTS'::text, 'PROMOTER'::text, 'GENRE'::text, 'EVENT_TYPE'::text, 'FEATURES'::text, 'DATE_TIME'::text, 'TEXT'::text, 'STATUS'::text, 'PRICE_TICKETS'::text, 'NOT_AN_EVENT'::text, 'ON_IMAGE'::text, 'TITLE'::text, 'DESCRIPTION'::text, 'TYPE_GENRE'::text, 'DUPLICATE'::text, 'OTHER'::text, 'QUESTION'::text, 'NAME'::text, 'ADDRESS'::text, 'LINKS'::text, 'CLOSED'::text, 'WRONG_ACT'::text, 'IMAGE'::text, 'NOT_A_PROMOTER'::text])))

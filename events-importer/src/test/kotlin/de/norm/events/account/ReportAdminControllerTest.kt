@@ -161,7 +161,40 @@ class ReportAdminControllerTest : BaseControllerTest() {
     }
 
     @Test
-    fun `a resolve of a subject that is gone deletes its reports and leaves no note`() {
+    fun `a resolve of an event the fix removed names the note after the title stored with the report`() {
+        runBlocking {
+            sql("UPDATE accounts.report SET subject_title = 'Tonight, listed twice' WHERE kind = 'event' AND subject_id = $tonight")
+            sql("DELETE FROM events.event WHERE id = $tonight")
+        }
+
+        post(ResolveRequest("events", tonight))
+            .expectStatus()
+            .isOk
+            .expectBody()
+            .jsonPath("$.resolved")
+            .isEqualTo(2)
+            .jsonPath("$.notified")
+            .isEqualTo(2)
+
+        runBlocking {
+            count(
+                "SELECT count(*) AS id FROM accounts.notification WHERE kind = 'report' AND about_id = $tonight " +
+                    "AND subject_title = 'Tonight, listed twice' AND outcome = 'fixed'"
+            )
+        } shouldBe 2L
+    }
+
+    @Test
+    fun `a page that still exists names the note, not the title stored with the report`() {
+        runBlocking { sql("UPDATE accounts.report SET subject_title = 'Ada (old name)' WHERE kind = 'artist'") }
+
+        post(ResolveRequest("artists", artist)).expectStatus().isOk
+
+        runBlocking { count("SELECT count(*) AS id FROM accounts.notification WHERE subject_title = 'Ada'") } shouldBe 1L
+    }
+
+    @Test
+    fun `a resolve of a subject that is gone, with no stored title, deletes its reports and leaves no note`() {
         runBlocking { sql("DELETE FROM events.artist WHERE id = $artist") }
 
         post(ResolveRequest("artists", artist))
