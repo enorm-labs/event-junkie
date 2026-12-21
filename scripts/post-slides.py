@@ -67,8 +67,8 @@ DRAFTS = {
         "look": "ink",
         "inner": ["paper"],
         "text": "One pick a day in Berlin.",
-        "end": ("What\ndid we\nmiss?", "More than {total} events this week. Link in bio."),
-        "caption": "This week in Berlin, one pick a day:\n\n{list}\n\nWhat did we miss?\n\n"
+        "end": ("What's\nyour\npick?", "More than {total} events this week. Link in bio."),
+        "caption": "This week in Berlin, one pick a day:\n\n{list}\n\nWhat would you pick?\n\n"
         f"More than {{total}} events this week: link in bio.\n{CLOSING}\n\n#berlin #berlinevents #berlinthisweek",
     },
     "weekend": {
