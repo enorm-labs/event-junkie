@@ -27,8 +27,6 @@ import java.time.ZoneId
 import java.time.ZonedDateTime
 
 /**
- * Unit tests for [FrannzOverviewPageScraper].
- *
  * Uses a saved snapshot of the real Frannz homepage as a regression fixture. The
  * clock is pinned to 2026-07-01 so the year-rollover date inference is
  * deterministic against the fixture's Juli-onward dates.

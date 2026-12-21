@@ -20,8 +20,6 @@ import java.time.LocalTime
 import java.time.ZoneId
 
 /**
- * Unit tests for [RenateOverviewPageScraper].
- *
  * Uses a real homepage snapshot pinned to a fixed clock, since the programme prints no year. Most
  * of these tests exist because the venue reuses `<strong>` and `<p>` for several different things:
  * the same markup carries floor headings, a slogan, host credits, a workshop timetable and pages

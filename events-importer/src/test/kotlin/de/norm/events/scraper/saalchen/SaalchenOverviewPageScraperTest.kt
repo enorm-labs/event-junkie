@@ -27,11 +27,9 @@ import java.time.LocalDate
 import java.time.LocalTime
 
 /**
- * Unit tests for [SaalchenOverviewPageScraper].
- *
- * Parses a static snapshot of the Holzmarkt site's shared `/kalender` page for deterministic,
- * offline-safe testing without HTTP fetching. The fixture keeps every row, including the other
- * Holzmarkt locations, so the venue filter is exercised on real data.
+ * Parses a static snapshot of the Holzmarkt site's shared `/kalender` page. The fixture keeps
+ * every row, including the other Holzmarkt locations, so the venue filter is exercised on real
+ * data.
  */
 class SaalchenOverviewPageScraperTest {
     private val scraper = SaalchenOverviewPageScraper()

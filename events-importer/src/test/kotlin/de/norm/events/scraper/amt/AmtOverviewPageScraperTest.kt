@@ -16,8 +16,6 @@ import java.math.BigDecimal
 import java.time.LocalDate
 
 /**
- * Unit tests for [AmtOverviewPageScraper].
- *
  * Parses the saved June, July and October 2026 month snapshots. Dates come from each block's `data-date`
  * attribute (a full `MMMM d, yyyy`), so no clock is needed — every date is deterministic.
  */

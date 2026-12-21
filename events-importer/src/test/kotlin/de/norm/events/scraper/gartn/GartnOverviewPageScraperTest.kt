@@ -20,8 +20,6 @@ import java.time.LocalTime
 import java.time.ZoneId
 
 /**
- * Unit tests for [GartnOverviewPageScraper].
- *
  * Uses a real page snapshot pinned to a fixed clock, since the programme prints no year. The rest
  * of these tests exist because Carrd gives the parser nothing semantic to hold on to: an event is
  * recognized by its date-shaped heading, its paragraphs are told apart by content rather than

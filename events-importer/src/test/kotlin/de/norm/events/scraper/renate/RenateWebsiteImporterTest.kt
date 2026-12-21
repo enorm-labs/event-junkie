@@ -16,8 +16,6 @@ import org.jsoup.Jsoup
 import org.junit.jupiter.api.Test
 
 /**
- * Unit tests for [RenateWebsiteImporter].
- *
  * Renate is a single-page source — its REST API registers no `event` post type and it publishes no
  * per-event page — so the importer must never request anything beyond the homepage.
  */

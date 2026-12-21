@@ -21,8 +21,6 @@ import java.time.LocalDate
 import java.time.LocalTime
 
 /**
- * Unit tests for [SilentGreenWebsiteImporter].
- *
  * Mocks [HtmlFetcher] so the whole run — the month walk (entry page → September → the empty month
  * that ends it) and the de-duplicated detail fetches — executes offline against the saved fixtures.
  * Detail pages other than the three snapshotted ones are stubbed with an empty document, which is

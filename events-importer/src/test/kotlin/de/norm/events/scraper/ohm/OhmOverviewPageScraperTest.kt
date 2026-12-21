@@ -23,8 +23,6 @@ import java.time.LocalTime
 import java.time.ZoneId
 
 /**
- * Unit tests for [OhmOverviewPageScraper].
- *
  * Parses a static snapshot of OHM Berlin's home page with a **fixed clock**, because the venue's
  * dates carry no year and are resolved relative to today. The year-rollover, missing-time and
  * placeholder-lineup cases the live two-night listing could not show come from the hand-crafted

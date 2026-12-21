@@ -20,8 +20,6 @@ import java.time.LocalDate
 import java.time.LocalTime
 
 /**
- * Unit tests for [ColumbiahalleOverviewPageScraper].
- *
  * Uses a real `/veranstaltungen.html` snapshot covering the variants the listing produces: a fully
  * populated concert, a show with both `AK` and `VVK` prices plus a fee note, an `ab`-qualified
  * tiered price, a sold-out sticker, a cancelled sticker, an empty price block, a co-billed title,

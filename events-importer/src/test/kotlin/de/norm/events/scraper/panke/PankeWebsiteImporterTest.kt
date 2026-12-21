@@ -19,9 +19,6 @@ import org.junit.jupiter.api.Test
 import java.time.LocalDate
 import java.time.LocalTime
 
-/**
- * Unit tests for [PankeWebsiteImporter].
- */
 class PankeWebsiteImporterTest {
     private lateinit var importer: PankeWebsiteImporter
     private val htmlFetcher: HtmlFetcher = mockk()

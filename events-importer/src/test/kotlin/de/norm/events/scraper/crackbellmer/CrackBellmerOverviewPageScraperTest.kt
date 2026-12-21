@@ -20,8 +20,6 @@ import java.time.LocalDate
 import java.time.LocalTime
 
 /**
- * Unit tests for [CrackBellmerOverviewPageScraper].
- *
  * Uses a real programme snapshot under two fixed clocks. The listing carries about a month of
  * already-passed nights, so the capture-date clock exercises the cutoff while an earlier one keeps
  * the whole snapshot visible — which is the only way to assert against the July nights, where most

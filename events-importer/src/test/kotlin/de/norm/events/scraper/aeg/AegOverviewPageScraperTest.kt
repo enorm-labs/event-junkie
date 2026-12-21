@@ -21,9 +21,9 @@ import java.time.LocalTime
 /**
  * Unit tests for [AegOverviewPageScraper], the listing parser shared by the two Berlin AEG venues.
  *
- * Parses static snapshots of both venues' `/events/all` pages for deterministic, offline-safe
- * testing without HTTP fetching. The arena fixture keeps **all 128 rows**, sport included, so the
- * category filter is exercised on real data; the music hall fixture keeps all 66 of its own.
+ * Parses static snapshots of both venues' `/events/all` pages. The arena fixture keeps **all 128
+ * rows**, sport included, so the category filter is exercised on real data; the music hall fixture
+ * keeps all 66 of its own.
  */
 class AegOverviewPageScraperTest {
     private val scraper = AegOverviewPageScraper()

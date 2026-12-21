@@ -11,8 +11,6 @@ import java.time.LocalDate
 import java.time.LocalTime
 
 /**
- * Unit tests for [LogeDetailPageScraper].
- *
  * Parses static snapshots of Loge `/event-details/<slug>` pages, whose
  * authoritative data lives in a schema.org `Event` JSON-LD block.
  */

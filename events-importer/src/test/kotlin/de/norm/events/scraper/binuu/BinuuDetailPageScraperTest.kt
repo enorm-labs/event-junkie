@@ -19,11 +19,8 @@ import java.time.LocalDate
 import java.time.LocalTime
 
 /**
- * Unit tests for [BinuuDetailPageScraper].
- *
- * Parses static snapshots of real Bi Nuu detail pages (whose data lives in the
- * embedded SvelteKit `data.item` payload) for deterministic, offline-safe
- * testing without HTTP fetching.
+ * Parses static snapshots of real Bi Nuu detail pages (whose data lives in the embedded SvelteKit
+ * `data.item` payload).
  */
 class BinuuDetailPageScraperTest {
     private val scraper = BinuuDetailPageScraper()

@@ -5,7 +5,6 @@ import io.kotest.matchers.nulls.shouldBeNull
 import org.junit.jupiter.api.Test
 import java.time.LocalDate
 
-/** Unit tests for [recurrenceDates]. */
 class RecurrenceRuleTest {
     private val start = LocalDate.of(2026, 10, 29)
     private val limit = LocalDate.of(2027, 1, 31)

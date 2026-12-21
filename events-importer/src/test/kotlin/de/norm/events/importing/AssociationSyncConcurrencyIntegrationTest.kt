@@ -21,12 +21,9 @@ import org.springframework.transaction.reactive.executeAndAwait
  * Integration test for the concurrent-insert handling in [AssociationSyncService]'s slug-based
  * entity resolution, against a real PostgreSQL (Testcontainers).
  *
- * Reproduces the race that previously failed imports: multiple import transactions run
- * concurrently ([EventImportService.importConcurrently]) and race to insert the same shared
- * slug (a common genre, a co-billed artist). The `INSERT … ON CONFLICT DO NOTHING` + read-back
- * strategy must let the loser's transaction survive — the old catch-unique-violation-then-reselect
- * approach aborted it with "current transaction is aborted, commands ignored until end of
- * transaction block".
+ * Import transactions run concurrently ([EventImportService.importConcurrently]) and race to insert
+ * the same shared slug (a common genre, a co-billed artist). `INSERT … ON CONFLICT DO NOTHING` plus a
+ * read-back lets the loser's transaction survive, where catching a unique violation would abort it.
  *
  * Exercised through [GenreTagRepository] (representative — artist/promoter share the identical
  * `insertIfAbsent` shape and the same generic `resolveOrCreate`).

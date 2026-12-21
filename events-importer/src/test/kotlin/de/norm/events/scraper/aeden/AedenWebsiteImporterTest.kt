@@ -19,8 +19,6 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 
 /**
- * Unit tests for [AedenWebsiteImporter].
- *
  * Mocks [HtmlFetcher] so the whole multi-page fetch (entry page → four month pages) runs offline
  * against the saved fixtures.
  */

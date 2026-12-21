@@ -14,10 +14,8 @@ import java.time.Instant
 import java.time.LocalDate
 
 /**
- * Unit tests for [HeidegluehenWeekPageScraper].
- *
- * Parses static snapshots of Heideglühen's `/aktuell/` page for deterministic, offline-safe testing
- * without HTTP fetching — one taken while the lineup was still unannounced, one after it went up.
+ * Parses static snapshots of Heideglühen's `/aktuell/` page — one taken while the lineup was still
+ * unannounced, one after it went up.
  */
 class HeidegluehenWeekPageScraperTest {
     private val scraper = HeidegluehenWeekPageScraper()

@@ -14,8 +14,6 @@ import java.time.LocalDate
 import java.time.LocalTime
 
 /**
- * Unit tests for [HavannaDetailPageScraper].
- *
  * Covers all three of the venue's weekly night pages, which between them exercise every layout quirk
  * the parser has to survive: a night that states its start time explicitly ("Party: 20.00h" — with a
  * dot, and after an unrelated "Dance Lesson:" line), one that states it as "Start: 22:00", and one

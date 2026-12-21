@@ -23,8 +23,6 @@ import java.time.LocalDate
 import java.time.LocalTime
 
 /**
- * Unit tests for [Hole44WebsiteImporter].
- *
  * Focuses on the overview ↔ detail merge: the detail page supplies the promoter, doors time,
  * image, and description, while the overview stands in (with its own complete data) whenever a
  * detail page fails to fetch.

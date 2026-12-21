@@ -19,8 +19,6 @@ import java.time.LocalDate
 import java.time.LocalTime
 
 /**
- * Unit tests for [DerWeisseHaseOverviewPageScraper].
- *
  * Driven by a real snapshot of `/events`, which already covers every shape the parser has to handle:
  * a comma-separated roster and a `<br>`-separated one, a note line written as a `<p>` and one written
  * as an `<h4>`, unbooked slots ("+ Residents", "Surprise DJ", "Contest Winner", "more tba."), an act

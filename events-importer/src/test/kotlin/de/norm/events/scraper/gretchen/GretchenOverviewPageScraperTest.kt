@@ -23,8 +23,6 @@ import java.time.LocalDate
 import java.time.LocalTime
 
 /**
- * Unit tests for [GretchenOverviewPageScraper].
- *
  * Uses a saved snapshot of the real Gretchen homepage as a regression fixture.
  * Gretchen renders full four-digit-year dates, so no clock injection is needed.
  */

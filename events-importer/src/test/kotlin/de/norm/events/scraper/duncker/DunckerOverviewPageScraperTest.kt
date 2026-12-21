@@ -17,8 +17,6 @@ import java.time.LocalTime
 import java.time.ZoneOffset
 
 /**
- * Unit tests for [DunckerOverviewPageScraper].
- *
  * Uses a fixed clock (2026-07-01) — before the snapshot's earliest date (03.07.) — so
  * weekday-based year inference stays deterministic. The scraper returns every dated row
  * as-is; dropping past-dated events is the persistence layer's concern (`EventUpsertService`).

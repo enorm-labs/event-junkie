@@ -16,12 +16,7 @@ import org.junit.jupiter.api.Test
 import java.time.LocalDate
 import java.time.LocalTime
 
-/**
- * Unit tests for [ModusDetailPageScraper].
- *
- * Parses static snapshots of Modus Berlin `/event/DDMMYY-<Name>` pages for deterministic,
- * offline-safe testing without HTTP fetching.
- */
+/** Parses static snapshots of Modus Berlin `/event/DDMMYY-<Name>` pages. */
 class ModusDetailPageScraperTest {
     private val scraper = ModusDetailPageScraper()
 

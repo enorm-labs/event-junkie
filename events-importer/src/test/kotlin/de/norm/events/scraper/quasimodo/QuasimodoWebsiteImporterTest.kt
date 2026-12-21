@@ -23,8 +23,6 @@ import java.time.LocalDate
 import java.time.LocalTime
 
 /**
- * Unit tests for [QuasimodoWebsiteImporter].
- *
  * Only the four detail pages captured as fixtures are stubbed; every other detail fetch throws,
  * exercising the base class's degrade-to-overview fallback.
  */

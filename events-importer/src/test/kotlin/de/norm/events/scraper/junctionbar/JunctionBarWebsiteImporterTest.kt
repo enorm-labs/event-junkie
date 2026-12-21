@@ -23,8 +23,6 @@ import java.time.Instant
 import java.time.ZoneOffset
 
 /**
- * Unit tests for [JunctionBarWebsiteImporter].
- *
  * Mocks [HtmlFetcher] so the whole multi-page fetch (homepage → music listing → monthly pages → shop
  * pages, and homepage → DJ page) runs offline against the saved fixtures. Every live night's shop page
  * is the priced fixture, except Funkverband's, which is the sold-out one. The clock is pinned to 2026-06-01 —

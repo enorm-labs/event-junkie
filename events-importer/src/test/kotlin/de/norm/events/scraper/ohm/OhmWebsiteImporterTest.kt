@@ -18,12 +18,6 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 
-/**
- * Unit tests for [OhmWebsiteImporter].
- *
- * Uses a static HTML fixture, a mocked [HtmlFetcher] and a fixed [Clock] for deterministic,
- * offline-safe testing without real HTTP requests.
- */
 class OhmWebsiteImporterTest {
     private lateinit var importer: OhmWebsiteImporter
     private val htmlFetcher: HtmlFetcher = mockk()

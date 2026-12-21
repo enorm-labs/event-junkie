@@ -17,8 +17,6 @@ import java.time.LocalDate
 import java.time.LocalTime
 
 /**
- * Unit tests for [SodaDetailPageScraper].
- *
  * Uses real detail-page snapshots covering the three pricing shapes the venue renders: a
  * paid night sold both online and at the door, an open air sold online only (no
  * "Abendkasse verfügbar" badge), and a free resident night (0 € admission, no ticket

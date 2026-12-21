@@ -22,8 +22,6 @@ import java.time.Clock
 import java.time.LocalDate
 
 /**
- * Unit tests for [LarkWebsiteImporter] and [FitzroyWebsiteImporter].
- *
  * Uses the saved WordPress REST fixtures and a mocked [ApiClient], so no real HTTP happens. The
  * clock is pinned to the capture date because the importer drops past-dated events.
  */

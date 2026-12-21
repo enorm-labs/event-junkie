@@ -16,8 +16,6 @@ import org.jsoup.Jsoup
 import org.junit.jupiter.api.Test
 
 /**
- * Unit tests for [VoidClubWebsiteImporter].
- *
  * VOID Club is a single-page source — hand-coded Bootstrap with no API and no per-event pages — so
  * the importer must never request anything beyond the homepage.
  */

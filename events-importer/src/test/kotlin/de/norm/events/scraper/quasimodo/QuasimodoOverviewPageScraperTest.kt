@@ -13,12 +13,7 @@ import org.junit.jupiter.api.Test
 import java.time.LocalDate
 import java.time.LocalTime
 
-/**
- * Unit tests for [QuasimodoOverviewPageScraper].
- *
- * Parses a static snapshot of Quasimodo's `/events` page for deterministic, offline-safe testing
- * without HTTP fetching.
- */
+/** Parses a static snapshot of Quasimodo's `/events` page. */
 class QuasimodoOverviewPageScraperTest {
     private val scraper = QuasimodoOverviewPageScraper()
     private val baseUrl = "https://quasimodo.club/events"

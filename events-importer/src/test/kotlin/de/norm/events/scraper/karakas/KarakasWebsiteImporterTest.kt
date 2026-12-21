@@ -22,7 +22,6 @@ import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZonedDateTime
 
-/** Unit tests for [KarakasWebsiteImporter]. */
 class KarakasWebsiteImporterTest {
     private val htmlFetcher: HtmlFetcher = mockk()
     private val clock = Clock.fixed(ZonedDateTime.of(2026, 10, 20, 12, 0, 0, 0, ZoneId.of("Europe/Berlin")).toInstant(), ZoneId.of("Europe/Berlin"))

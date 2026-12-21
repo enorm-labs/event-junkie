@@ -16,8 +16,6 @@ import org.junit.jupiter.api.Test
 import java.time.LocalDate
 
 /**
- * Unit tests for [AstraOverviewPageScraper].
- *
  * Uses a static HTML fixture with a representative mix of articles: a dateless
  * festival teaser, a plain concert, an empty-kind concert with support acts,
  * a sold-out event, a three-day festival whose last day Astra mislabeled

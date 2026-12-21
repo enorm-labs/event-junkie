@@ -21,12 +21,10 @@ import java.time.LocalDate
 import java.time.LocalTime
 
 /**
- * Unit tests for [ColosseumOverviewPageScraper].
- *
  * Parses a static snapshot of Colosseum's `/event` page (whose events live in the embedded
- * `wix-warmup-data` JSON) for deterministic, offline-safe testing without HTTP fetching. The states
- * the live programme did not happen to show — cancellation, tiered prices, a free event, a missing
- * slug or date — come from the hand-crafted `colosseum-overview-edge-cases.html` variant.
+ * `wix-warmup-data` JSON). The states the live programme did not happen to show — cancellation,
+ * tiered prices, a free event, a missing slug or date — come from the hand-crafted
+ * `colosseum-overview-edge-cases.html` variant.
  */
 class ColosseumOverviewPageScraperTest {
     private val scraper = ColosseumOverviewPageScraper()

@@ -15,12 +15,7 @@ import org.junit.jupiter.api.Test
 import java.time.LocalDate
 import java.time.LocalTime
 
-/**
- * Unit tests for [ZitadelleOverviewPageScraper].
- *
- * Parses a static snapshot of the Citadel Music Festival's `/events` page for deterministic,
- * offline-safe testing without HTTP fetching.
- */
+/** Parses a static snapshot of the Citadel Music Festival's `/events` page. */
 class ZitadelleOverviewPageScraperTest {
     private val scraper = ZitadelleOverviewPageScraper()
     private val baseUrl = "https://citadel-music-festival.de/events"

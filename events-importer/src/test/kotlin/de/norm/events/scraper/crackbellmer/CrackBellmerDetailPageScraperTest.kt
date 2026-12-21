@@ -12,8 +12,6 @@ import org.junit.jupiter.params.provider.ValueSource
 import java.time.LocalTime
 
 /**
- * Unit tests for [CrackBellmerDetailPageScraper].
- *
  * The event page contributes a blurb, in two shapes: filled, with the Webflow rich-text editor's
  * zero-width-joiner spacer paragraphs between the real ones, and empty, which is what a bar night or
  * a closed day renders. Some blurbs carry a doors line, read with its free-entry clause, and some a

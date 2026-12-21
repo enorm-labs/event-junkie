@@ -27,8 +27,6 @@ import java.time.LocalDate
 import java.time.ZoneId
 
 /**
- * Unit tests for [MonsterRonsonsWebsiteImporter].
- *
  * Uses saved snapshots of three listing pages and one night page, with [HtmlFetcher] mocked so no real HTTP
  * requests are made. The clock is pinned to the capture date (2026-08-06) so the listing's year-less
  * dates resolve deterministically.

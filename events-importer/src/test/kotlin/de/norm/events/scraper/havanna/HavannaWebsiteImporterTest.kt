@@ -23,8 +23,6 @@ import java.time.LocalDate
 import java.time.ZoneOffset
 
 /**
- * Unit tests for [HavannaWebsiteImporter].
- *
  * The clock is pinned to Tuesday 2026-07-28 so the derived occurrence dates are stable — and so
  * the Wednesday page's live summer-break notice ("ab dem 01.07.2026") is in force, which is
  * exactly the case worth pinning: the venue's own announcement removes one of the three nights.

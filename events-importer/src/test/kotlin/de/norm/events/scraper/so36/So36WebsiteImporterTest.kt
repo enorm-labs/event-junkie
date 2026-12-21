@@ -23,8 +23,6 @@ import java.math.BigDecimal
 import java.time.LocalDate
 
 /**
- * Unit tests for [So36WebsiteImporter].
- *
  * Two detail pages (a concert and a party) are stubbed explicitly; every other discovered event
  * degrades to its overview data.
  */

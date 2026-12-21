@@ -10,8 +10,6 @@ import org.junit.jupiter.api.Test
 import java.time.LocalTime
 
 /**
- * Unit tests for [ClubDerVisionaereHomePageScraper].
- *
  * The fixture is the homepage saved on the same day as `clubdervisionaere-programm-september.html`,
  * so its post ids are the programme's — that pairing is what the importer test joins on.
  */

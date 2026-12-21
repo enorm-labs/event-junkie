@@ -13,8 +13,6 @@ import java.time.LocalDate
 import java.time.ZoneId
 
 /**
- * Unit tests for [SodaOverviewPageScraper].
- *
  * Uses a real `/events` snapshot covering the listing's month groups: the current month,
  * a full recurring month, and two far-future one-offs (Halloween in October, New Year's
  * Eve in December). A fixed [Clock] pins the weekday-based year inference, which is how

@@ -13,8 +13,6 @@ import java.time.LocalDate
 import java.time.LocalTime
 
 /**
- * Unit tests for [MikropolOverviewPageScraper].
- *
  * Uses a real `/events/` snapshot with a representative mix of `a.event` cards: a plain
  * concert, a concert with a `support:` line, a sold-out show (`Ausverkauft` class), a
  * cancelled show (`Abgesagt` class), and a relocated show whose "verlegt in den … –" title

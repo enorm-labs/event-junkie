@@ -24,8 +24,6 @@ import java.time.LocalDate
 import java.time.LocalTime
 
 /**
- * Unit tests for [MorphineWebsiteImporter].
- *
  * Focuses on the overview ↔ detail merge: the detail page supplies the times, lineup, description,
  * image and pricing, while the overview stands in with its date and title whenever a detail page
  * fails to fetch.

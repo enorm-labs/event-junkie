@@ -20,12 +20,7 @@ import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.LocalTime
 
-/**
- * Unit tests for [MetropolDetailPageScraper].
- *
- * Parses static snapshots of Metropol `/event/<iso-date-slug>/` pages (2026-11-30) for
- * deterministic, offline-safe testing without HTTP fetching.
- */
+/** Parses static snapshots of Metropol `/event/<iso-date-slug>/` pages (2026-11-30). */
 class MetropolDetailPageScraperTest {
     private val scraper = MetropolDetailPageScraper()
 

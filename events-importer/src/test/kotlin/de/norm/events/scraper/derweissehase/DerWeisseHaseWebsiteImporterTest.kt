@@ -16,8 +16,6 @@ import org.junit.jupiter.api.Test
 import java.time.LocalDate
 
 /**
- * Unit tests for [DerWeisseHaseWebsiteImporter].
- *
  * Der Weiße Hase is a single-page source, so the importer's job is limited to the fetch → scrape →
  * `ImportResult` path: no detail pages are requested.
  */

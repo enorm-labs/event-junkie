@@ -24,8 +24,6 @@ import java.time.LocalTime
 import java.time.ZoneId
 
 /**
- * Unit tests for [CrackBellmerWebsiteImporter].
- *
  * The importer fetches the listing once and then one event page per **upcoming** night, so these
  * cover the fetch count as well as the merge: the venue's own listing carries about a month of past
  * nights, and requesting their pages would be wasted load on the venue's server.

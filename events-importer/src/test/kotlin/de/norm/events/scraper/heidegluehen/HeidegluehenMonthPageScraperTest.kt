@@ -17,12 +17,7 @@ import org.junit.jupiter.api.Test
 import java.time.LocalDate
 import java.time.LocalTime
 
-/**
- * Unit tests for [HeidegluehenMonthPageScraper].
- *
- * Parses a static snapshot of Heideglühen's `/monatsvorschau/` page for deterministic, offline-safe
- * testing without HTTP fetching.
- */
+/** Parses a static snapshot of Heideglühen's `/monatsvorschau/` page. */
 class HeidegluehenMonthPageScraperTest {
     private val scraper = HeidegluehenMonthPageScraper()
     private val sourceUrl = "https://heidegluehen.berlin/monatsvorschau/"

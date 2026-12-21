@@ -20,12 +20,7 @@ import java.time.LocalTime
 import java.time.ZoneId
 import java.time.ZonedDateTime
 
-/**
- * Unit tests for [PrivatclubOverviewPageScraper].
- *
- * Uses a static HTML fixture that mirrors the real Privatclub WordPress
- * page structure for deterministic, offline-safe testing.
- */
+/** Uses a static HTML fixture that mirrors the real Privatclub WordPress page structure. */
 class PrivatclubOverviewPageScraperTest {
     private val scraper = PrivatclubOverviewPageScraper()
     private val baseUrl = "https://privatclub-berlin.de/"

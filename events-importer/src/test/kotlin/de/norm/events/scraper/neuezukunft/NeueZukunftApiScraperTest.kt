@@ -23,13 +23,11 @@ import java.time.LocalTime
 import java.time.ZoneId
 
 /**
- * Unit tests for [NeueZukunftApiScraper].
- *
  * Parses a saved snapshot of Neue Zukunft's Elfsight Event Calendar boot response
- * (`core.service.elfsight.com/p/boot/?w=<widgetId>`) for deterministic, offline-safe
- * testing without HTTP fetching. One-off entries come back as-is, past ones included; dropping
- * past-dated events is the persistence layer's concern (`EventUpsertService`) and is tested there.
- * Only the recurring entries depend on the date, so the clock is fixed at 2026-10-01.
+ * (`core.service.elfsight.com/p/boot/?w=<widgetId>`). One-off entries come back as-is, past ones
+ * included; dropping past-dated events is the persistence layer's concern (`EventUpsertService`)
+ * and is tested there. Only the recurring entries depend on the date, so the clock is fixed at
+ * 2026-10-01.
  */
 class NeueZukunftApiScraperTest {
     private val berlin = ZoneId.of("Europe/Berlin")

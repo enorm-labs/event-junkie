@@ -19,8 +19,6 @@ import java.time.LocalDate
 import java.time.LocalTime
 
 /**
- * Unit tests for [Hole44DetailPageScraper].
- *
  * Uses real detail-page snapshots: a fully-populated concert (promoter, support,
  * multiple genres, doors, image, JSON-LD description), a relocated show, and a
  * single-genre concert with no support act and an ampersand in its promoter name.

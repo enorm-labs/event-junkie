@@ -21,11 +21,8 @@ import java.time.LocalDate
 import java.time.LocalTime
 
 /**
- * Unit tests for [CosmicComedyApiScraper].
- *
- * Parses static snapshots of the venue's The Events Calendar REST responses for deterministic,
- * offline-safe testing without HTTP fetching. Both pages of the programme are kept, so the cursor
- * and the tail of the listing are exercised on real data.
+ * Parses static snapshots of the venue's The Events Calendar REST responses. Both pages of the
+ * programme are kept, so the cursor and the tail of the listing are exercised on real data.
  */
 class CosmicComedyApiScraperTest {
     private val scraper = CosmicComedyApiScraper()

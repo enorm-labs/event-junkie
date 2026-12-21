@@ -23,8 +23,6 @@ import java.time.LocalTime
 import java.time.ZoneOffset
 
 /**
- * Unit tests for [RoadrunnerOverviewPageScraper].
- *
  * Uses a fixed clock (2026-05-01) so weekday-based year inference is deterministic, and
  * parses the real retro `programm.html` snapshot plus a synthetic multi-event fragment to
  * exercise the dotted-separator splitting. The scraper returns every dated block as-is;

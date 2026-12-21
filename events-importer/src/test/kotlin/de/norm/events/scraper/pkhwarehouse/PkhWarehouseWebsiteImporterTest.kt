@@ -16,7 +16,6 @@ import org.junit.jupiter.api.Test
 import java.time.Clock
 import java.time.Instant
 
-/** Unit tests for [PkhWarehouseWebsiteImporter]. */
 class PkhWarehouseWebsiteImporterTest {
     private lateinit var importer: PkhWarehouseWebsiteImporter
     private val htmlFetcher: HtmlFetcher = mockk()

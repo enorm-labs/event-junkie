@@ -20,8 +20,6 @@ import java.time.LocalTime
 import java.time.ZoneOffset
 
 /**
- * Unit tests for [AlteKantineDetailPageScraper].
- *
  * Uses real `?p=<id>` post snapshots: a party night (clean "Was: Party" kind, a
  * numeric door price, a resident DJ, description and poster), a quiz night (a
  * free-text "Was" label that falls back to a title-keyword classification, and a

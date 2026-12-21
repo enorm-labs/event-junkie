@@ -22,21 +22,9 @@ import kotlin.time.TestTimeSource
 import kotlin.time.TimeMark
 
 /**
- * **These assert what the filter decided, never how long the test took (#408.)**
- *
- * Every assertion here used to be `measureTimeMillis { … } shouldBeGreaterThanOrEqual 200`, and the
- * suite was flaky on a loaded CI runner — twice red on pull requests that touched no Kotlin at all.
- * The fragile part was never the assertion but the setup: a test that warms a host up and then
- * measures the next request assumes the throttle window is still open when the measurement starts,
- * and a GC pause or a preempted thread between those two statements lets it expire. The measured
- * value then comes back as ~0 rather than slightly under the bound, which is why **widening the
- * tolerance would have made it rarer without making it correct** — the failure is at the wrong end
- * of the range.
- *
- * So time is virtual here. [VirtualClock.waits] records exactly what the filter asked to wait for,
- * and waiting advances that same clock, so the sequence a real run would produce is reproduced
- * exactly and instantly. The suite no longer sleeps at all — it used to spend about 1.4 seconds
- * doing so.
+ * These assert what the filter decided, never how long the test took: a wall-clock measurement is
+ * flaky on a loaded runner (#408). Time is virtual, and [VirtualClock.waits] records each wait the
+ * filter asked for.
  */
 class PerHostThrottlingFilterTest {
     private val politeDelay = 200L

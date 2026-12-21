@@ -21,7 +21,6 @@ import java.time.Instant
 import java.time.LocalTime
 import java.time.ZoneId
 
-/** Unit tests for [EightMmWebsiteImporter]. */
 class EightMmWebsiteImporterTest {
     private lateinit var importer: EightMmWebsiteImporter
     private val htmlFetcher: HtmlFetcher = mockk()

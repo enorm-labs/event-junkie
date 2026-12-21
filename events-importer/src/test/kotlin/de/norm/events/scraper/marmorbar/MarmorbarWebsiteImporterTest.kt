@@ -19,7 +19,6 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import java.math.BigDecimal
 
-/** Unit tests for [MarmorbarWebsiteImporter]. */
 class MarmorbarWebsiteImporterTest {
     private lateinit var importer: MarmorbarWebsiteImporter
     private val htmlFetcher: HtmlFetcher = mockk()

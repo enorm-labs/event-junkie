@@ -26,8 +26,6 @@ import java.time.LocalDate
 import java.time.ZoneId
 
 /**
- * Unit tests for [KlunkerkranichWebsiteImporter].
- *
  * The importer fetches the programme once and then one event page per night, so these cover the
  * fetch count as well as what the event page contributes on top of the listing — the blurb, the
  * entry charge and the full-size poster — and what is kept when that page cannot be fetched.

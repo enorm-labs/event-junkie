@@ -16,8 +16,6 @@ import org.junit.jupiter.params.provider.CsvSource
 import org.junit.jupiter.params.provider.ValueSource
 
 /**
- * Unit tests for [CassiopeiaDetailPageScraper].
- *
  * Tests the pure HTML parsing logic in isolation, without HTTP fetching
  * or overview page fallback. Focuses on artist extraction edge cases
  * that are most naturally tested against the detail page scraper directly.

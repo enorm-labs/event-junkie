@@ -23,11 +23,8 @@ import java.time.LocalDate
 import java.time.LocalTime
 
 /**
- * Unit tests for [FestsaalApiScraper].
- *
  * Parses a saved snapshot of Festsaal Kreuzberg's Wagtail CMS API response
- * (`/api/v2/pages/?type=home.EventPage`) for deterministic, offline-safe testing
- * without HTTP fetching.
+ * (`/api/v2/pages/?type=home.EventPage`).
  */
 class FestsaalApiScraperTest {
     private val scraper = FestsaalApiScraper()

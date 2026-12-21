@@ -16,8 +16,6 @@ import org.jsoup.Jsoup
 import org.junit.jupiter.api.Test
 
 /**
- * Unit tests for [TempodromWebsiteImporter].
- *
  * Tempodrom's listing is JSON-LD, and each event's own page adds the promoter. The server sends
  * `Last-Modified`, so the `NotModified` path is real here rather than theoretical.
  */

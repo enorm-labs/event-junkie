@@ -10,8 +10,6 @@ import org.junit.jupiter.api.Test
 import java.time.DayOfWeek
 
 /**
- * Unit tests for [HavannaOverviewPageScraper].
- *
  * The overview page carries no event data at all — it is a static three-column teaser — so these
  * tests cover the one job it has: discovering the three weekly night pages and their posters.
  */

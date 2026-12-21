@@ -18,8 +18,6 @@ import java.time.Instant
 import java.time.ZoneOffset
 
 /**
- * Unit tests for [DunckerWebsiteImporter].
- *
  * The clock is pinned to 2026-07-01 — before the fixture's earliest date (03.07.) — so the
  * scraper's past-event cutoff keeps all of them and weekday-based year inference stays
  * deterministic.

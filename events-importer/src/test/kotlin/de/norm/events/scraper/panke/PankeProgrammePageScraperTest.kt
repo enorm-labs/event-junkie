@@ -22,11 +22,9 @@ import java.time.LocalDate
 import java.time.LocalTime
 
 /**
- * Unit tests for [PankeProgrammePageScraper].
- *
- * Parses a static snapshot of Panke Culture's `/programme/` page for deterministic, offline-safe
- * testing without HTTP fetching. The fixture keeps **both** lists the page renders — 9 upcoming
- * events and 20 past ones — so the upcoming-only scoping is exercised on real data.
+ * Parses a static snapshot of Panke Culture's `/programme/` page. The fixture keeps **both** lists
+ * the page renders — 9 upcoming events and 20 past ones — so the upcoming-only scoping is
+ * exercised on real data.
  */
 class PankeProgrammePageScraperTest {
     private val scraper = PankeProgrammePageScraper()

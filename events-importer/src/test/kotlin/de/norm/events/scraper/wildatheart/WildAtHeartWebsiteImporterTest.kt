@@ -18,8 +18,6 @@ import java.time.Instant
 import java.time.ZoneOffset
 
 /**
- * Unit tests for [WildAtHeartWebsiteImporter].
- *
  * The clock is pinned to 2026-07-10 — before the fixture's first event (15 July 2026) — so
  * weekday-based year inference stays deterministic.
  */

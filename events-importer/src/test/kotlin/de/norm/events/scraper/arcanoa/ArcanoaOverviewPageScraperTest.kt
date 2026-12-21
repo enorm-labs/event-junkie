@@ -18,8 +18,6 @@ import java.time.LocalTime
 import java.time.ZoneOffset
 
 /**
- * Unit tests for [ArcanoaOverviewPageScraper].
- *
  * Parses the real `veranst.htm` snapshot (July–September) plus synthetic fragments for the
  * edge cases the live page does not currently show. The clock is pinned to 2026-07-20 —
  * before the fixture's earliest date (22.07.) — so weekday-based year inference is

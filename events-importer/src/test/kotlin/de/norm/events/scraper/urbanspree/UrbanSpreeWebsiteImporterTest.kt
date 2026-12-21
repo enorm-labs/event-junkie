@@ -27,8 +27,6 @@ import java.time.LocalTime
 import java.time.ZoneOffset
 
 /**
- * Unit tests for [UrbanSpreeWebsiteImporter].
- *
  * Mocks [HtmlFetcher] so the whole paginated fetch (listing pages → per-event detail
  * pages) runs offline against the saved fixtures. The clock is fixed to 2026-07-30, the
  * day the fixtures were captured, so the "has this page reached the past?" cutoff lands on

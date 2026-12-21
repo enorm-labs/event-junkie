@@ -19,8 +19,6 @@ import java.time.LocalTime
 import java.time.ZoneOffset
 
 /**
- * Unit tests for [ClubDerVisionaereProgrammePageScraper].
- *
  * Three snapshots of the same page are used, because the programme is seasonal and each
  * half of the year exercises different rooms:
  * - **summer** (`clubdervisionaere-programm.html`) — the open-air club (`.cdvRed`) plus

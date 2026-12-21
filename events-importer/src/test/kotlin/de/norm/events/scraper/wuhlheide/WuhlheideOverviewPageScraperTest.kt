@@ -13,12 +13,7 @@ import org.jsoup.Jsoup
 import org.junit.jupiter.api.Test
 import java.time.LocalDate
 
-/**
- * Unit tests for [WuhlheideOverviewPageScraper].
- *
- * Parses a static snapshot of Parkbühne Wuhlheide's `/programm` page for deterministic,
- * offline-safe testing without HTTP fetching.
- */
+/** Parses a static snapshot of Parkbühne Wuhlheide's `/programm` page. */
 class WuhlheideOverviewPageScraperTest {
     private val scraper = WuhlheideOverviewPageScraper()
     private val baseUrl = "https://www.wuhlheide.de/programm"

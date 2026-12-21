@@ -19,7 +19,6 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import java.time.LocalDate
 
-/** Unit tests for [GiriWebsiteImporter]. */
 class GiriWebsiteImporterTest {
     private lateinit var importer: GiriWebsiteImporter
     private val htmlFetcher: HtmlFetcher = mockk()

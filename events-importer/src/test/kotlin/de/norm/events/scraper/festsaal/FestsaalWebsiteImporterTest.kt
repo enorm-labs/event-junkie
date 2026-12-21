@@ -16,12 +16,6 @@ import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 
-/**
- * Unit tests for [FestsaalWebsiteImporter].
- *
- * Uses a saved JSON fixture and a mocked [ApiClient] for deterministic,
- * offline-safe testing without real HTTP requests.
- */
 class FestsaalWebsiteImporterTest {
     private lateinit var importer: FestsaalWebsiteImporter
     private val apiClient: ApiClient = mockk()

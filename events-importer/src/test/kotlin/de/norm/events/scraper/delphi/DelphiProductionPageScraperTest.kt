@@ -12,12 +12,7 @@ import org.jsoup.Jsoup
 import org.junit.jupiter.api.Test
 import java.time.LocalDate
 
-/**
- * Unit tests for [DelphiProductionPageScraper].
- *
- * Parses static snapshots of Theater im Delphi `/programm/?prod=<id>` pages for deterministic,
- * offline-safe testing without HTTP fetching.
- */
+/** Parses static snapshots of Theater im Delphi `/programm/?prod=<id>` pages. */
 class DelphiProductionPageScraperTest {
     private val scraper = DelphiProductionPageScraper()
 

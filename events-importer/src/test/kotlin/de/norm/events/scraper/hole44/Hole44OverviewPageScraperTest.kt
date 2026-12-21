@@ -14,8 +14,6 @@ import java.time.LocalDate
 import java.time.LocalTime
 
 /**
- * Unit tests for [Hole44OverviewPageScraper].
- *
  * Uses a real `/events/` snapshot with a representative mix of `li.event-item`
  * blocks: a plain concert, a concert with a support act and multiple genre tags,
  * a relocated show carrying a `.changes` note, and an informational "Zusatzshow"

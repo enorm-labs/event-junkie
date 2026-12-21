@@ -22,9 +22,6 @@ import org.junit.jupiter.api.Test
 import java.math.BigDecimal
 import java.time.LocalTime
 
-/**
- * Unit tests for [ColosseumWebsiteImporter].
- */
 class ColosseumWebsiteImporterTest {
     private lateinit var importer: ColosseumWebsiteImporter
     private val htmlFetcher: HtmlFetcher = mockk()

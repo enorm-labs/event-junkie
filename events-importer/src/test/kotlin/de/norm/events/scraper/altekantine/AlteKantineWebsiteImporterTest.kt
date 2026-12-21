@@ -30,8 +30,6 @@ import java.time.LocalTime
 import java.time.ZoneOffset
 
 /**
- * Unit tests for [AlteKantineWebsiteImporter].
- *
  * Focuses on the overview ↔ detail merge: the detail page supplies the kind, price, description,
  * image and DJ, while the overview supplies the subtitle and stands in entirely (with its own date
  * and start time) whenever a detail page fails to fetch. A fixed clock keeps year inference

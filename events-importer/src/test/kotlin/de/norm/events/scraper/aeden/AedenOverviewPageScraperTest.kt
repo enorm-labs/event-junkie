@@ -17,8 +17,6 @@ import java.time.LocalDate
 import java.time.LocalTime
 
 /**
- * Unit tests for [AedenOverviewPageScraper].
- *
  * Parses the saved July and August 2026 month snapshots. Every `.event-date` cell carries a
  * four-digit year, so no clock is needed — the dates are deterministic.
  */
