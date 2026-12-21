@@ -15,8 +15,6 @@ import kotlinx.coroutines.withContext
 import org.junit.jupiter.api.Test
 
 /**
- * Unit tests for [ImportJobLauncher].
- *
  * The launcher's scope is built from the injected dispatcher; using
  * [Dispatchers.Unconfined] makes the fire-and-forget `launch` run eagerly to
  * completion, so the delegated [EventImportService] call can be verified.

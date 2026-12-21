@@ -8,12 +8,6 @@ import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
 
-/**
- * Tests for [normalizeGenre] — the genre string normalization pipeline.
- *
- * Verifies synonym mapping, delimiter splitting, noise stripping,
- * deduplication, and fallback behavior for unknown genres.
- */
 class GenreNormalizerTest {
     @Test
     fun `null input returns empty list`() {

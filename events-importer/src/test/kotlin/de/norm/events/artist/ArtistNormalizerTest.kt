@@ -7,8 +7,6 @@ import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
 
 /**
- * Unit tests for [canonicalArtistName].
- *
  * The cases are drawn from real artist names seen across the venue importers,
  * where the same act appears ALL-CAPS on one site and mixed case on another.
  */

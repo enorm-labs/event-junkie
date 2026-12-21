@@ -50,7 +50,6 @@ internal class StaleEventCleanup(
      * A [ScrapeCollapse] deletes nothing before its [COLLAPSE_ACCEPTED_AFTER]th run in a row (#5934); an empty scrape is judged too.
      *
      * @param scrapedEvents the current scrape, for the date range and the set of known sourceIds.
-     * @param eventSourceId the owning [EventSourceEntity]'s id, to query by FK.
      * @return the deleted rows, and the collapse if this run is one.
      */
     suspend fun removeStaleEvents(

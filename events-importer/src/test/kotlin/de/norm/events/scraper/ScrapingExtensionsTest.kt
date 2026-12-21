@@ -12,14 +12,7 @@ import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
 import java.time.LocalTime
 
-/**
- * Unit tests for shared scraping extension functions in `ScrapingExtensions.kt`.
- *
- * These are pure functions with no I/O, so tests use simple Jsoup-parsed
- * HTML snippets — no mocking or Spring context needed.
- */
 class ScrapingExtensionsTest {
-    /** Helper to parse an HTML snippet into a root [Element]. */
     private fun html(snippet: String): Element = Jsoup.parseBodyFragment(snippet).body()
 
     /** Runs [block] under jsoup's legacy and web query modes, restoring the property after (#4871). */

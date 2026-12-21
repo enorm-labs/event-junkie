@@ -23,8 +23,6 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
 /**
- * Unit tests for [RobotsTxtFilter].
- *
  * The cache is stubbed throughout: what this class asserts is the **decision** the filter makes
  * from a [RobotsCheck], not how the rules were obtained. [RobotsRulesCacheTest] covers the fetching
  * and the parsing.

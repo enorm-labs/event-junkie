@@ -7,8 +7,6 @@ import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
 
 /**
- * Unit tests for [canonicalPromoterName].
- *
  * The cases are drawn from real promoter names seen across the venue importers,
  * where the same promoter appears abbreviated on one site and with a full trading
  * name on another.
