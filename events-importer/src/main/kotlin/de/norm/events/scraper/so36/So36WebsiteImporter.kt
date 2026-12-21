@@ -6,6 +6,7 @@ import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.ImportResult
 import de.norm.events.scraper.LimitedAspect
+import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.ScrapedField
 import de.norm.events.scraper.VenueLimitations
 import de.norm.events.scraper.withChildrensShowsMarked
@@ -23,6 +24,7 @@ import org.springframework.stereotype.Component
  * free admission, ticket link, promoter and status.
  * 5. A detail page whose JSON-LD places the night at another house, or whose title bills a market, drops its event
  * ([So36DetailPageScraper.isOutOfScope], #5702, #5874).
+ * 6. The shop sells one festival as several products. [withFestivalPassesMerged] keeps one event for them.
  *
  * @see So36OverviewPageScraper for overview parsing (discovery, fallback data).
  * @see So36DetailPageScraper for detail parsing (the primary per-event source).
@@ -51,7 +53,26 @@ class So36WebsiteImporter(
         url: String,
         etag: String?,
         lastModified: String?
-    ): ImportResult = super.importEvents(url, etag, lastModified).withChildrensShowsMarked()
+    ): ImportResult = super.importEvents(url, etag, lastModified).withChildrensShowsMarked().withFestivalPassesMerged()
+}
+
+private val FESTIVAL_PASS = Regex("""\s+-\s+FESTIVALTICKET$""", RegexOption.IGNORE_CASE)
+private val WEEKEND_PASS = Regex("""\s+-\s+WEEKENDTICKET$""", RegexOption.IGNORE_CASE)
+
+/**
+ * The festival once, under its own name: `GROSSSTADTWAHNSINN 2027 - FESTIVALTICKET` loses its suffix, and the
+ * `- WEEKENDTICKET` for two of its three days goes (events 20223 and 20224). A weekend pass without a festival
+ * pass beside it stays, because it is then the only row of its festival.
+ */
+private fun ImportResult.withFestivalPassesMerged(): ImportResult {
+    if (this !is ImportResult.Success) return this
+    val festivals = events.map(ScrapedEvent::title).filter(FESTIVAL_PASS::containsMatchIn).map { it.replace(FESTIVAL_PASS, "") }
+    return copy(
+        events =
+            events
+                .filterNot { WEEKEND_PASS.containsMatchIn(it.title) && it.title.replace(WEEKEND_PASS, "") in festivals }
+                .map { it.copy(title = it.title.replace(FESTIVAL_PASS, "")) }
+    )
 }
 
 val SO36_LIMITATIONS =

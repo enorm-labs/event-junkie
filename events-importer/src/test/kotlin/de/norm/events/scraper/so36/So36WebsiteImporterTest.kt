@@ -141,6 +141,34 @@ class So36WebsiteImporterTest {
             events(importer.importEvents(sourceUrl)).map { it.sourceId } shouldBe listOf("so36:95201")
         }
 
+    @Test
+    fun `lists a festival once when the shop sells a festival and a weekend ticket`() =
+        runTest {
+            val result = importTitles("GROSSSTADTWAHNSINN 2027 - FESTIVALTICKET", "GROSSSTADTWAHNSINN 2027 - WEEKENDTICKET")
+
+            result.map { it.sourceId to it.title } shouldBe listOf("so36:1" to "GROSSSTADTWAHNSINN 2027")
+        }
+
+    @Test
+    fun `keeps a weekend ticket that has no festival ticket beside it`() =
+        runTest {
+            val result = importTitles("PUNK WEEKENDER - WEEKENDTICKET", "GROSSSTADTWAHNSINN 2027 - FESTIVALTICKET")
+
+            result.map { it.title } shouldBe listOf("PUNK WEEKENDER - WEEKENDTICKET", "GROSSSTADTWAHNSINN 2027")
+        }
+
+    /** Imports an overview with one product per title, their detail pages empty. */
+    private suspend fun importTitles(vararg titles: String): List<ScrapedEvent> {
+        val links =
+            titles.withIndex().joinToString("") { (index, title) ->
+                val url = "https://www.so36.com/produkte/${index + 1}-tickets-x-so36-berlin-am-1${index + 1}-11-2027"
+                """<a href="$url">Tickets $title in Berlin am 11.11.2027</a>"""
+            }
+        coEvery { htmlFetcher.fetch(sourceUrl, any(), any()) } returns
+            FetchResult.Success(document = Jsoup.parse("<html><body>$links</body></html>", sourceUrl), etag = null, lastModified = null)
+        return events(importer.importEvents(sourceUrl))
+    }
+
     private companion object {
         private const val EMPTY_DETAIL = "<html><body><div>empty</div></body></html>"
     }
