@@ -43,10 +43,10 @@ jq -r '.days[] | [.day, .frontend.page_loads, .bff.sessions, .bff.night_sessions
 It takes about 90 seconds. [OPENOBSERVE.md § Traffic](../../../docs/ops/OPENOBSERVE.md#traffic-requests-not-visitors) says what each column counts. The
 two to report:
 
-| Column                | What it estimates                                                                                                                    |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `frontend.page_loads` | First pages of a visit, from browser user agents. A crawler that sends a browser agent stays in, unless `CLOAKED_RENDERERS` names it |
-| `bff.sessions`        | Starts of the SPA, less the crawlers in `RENDERERS` and `CLOAKED_RENDERERS`. Later pages of a visit never reach nginx, only this     |
+| Column                | What it estimates                                                                                                                                         |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `frontend.page_loads` | First pages of a visit, from browser user agents. A crawler that sends a browser agent stays in, unless `CLOAKED_RENDERERS` or `DIRECT_DETAIL` matches it |
+| `bff.sessions`        | Starts of the SPA, less the crawlers in `RENDERERS`, `CLOAKED_RENDERERS` and `DIRECT_DETAIL`. Later pages of a visit never reach nginx, only this         |
 
 The two should move together. Neither is a floor or a ceiling for the other.
 
@@ -83,7 +83,11 @@ scripts/o2-query.sh <env> sql "SELECT regexp_replace(body, '^.*\" [0-9]+ [0-9]+ 
 
 A browser agent with hundreds of page loads in one hour is the crawler. Count the same agent per hour over the days before it appeared. If that count
 is close to zero, no visitor sends it: propose it for `CLOAKED_RENDERERS`, written `low:high:<the whole agent>`. `renderers` then lists the agent in
-full, and its `delay` is the window. If visitors also send the agent, report it and propose nothing, because a window would remove their sessions too.
+full, and its `delay` is the window. If visitors also send the agent, do not propose it, because a window would remove their sessions too.
+
+No single agent stands out when a crawler rotates several that visitors send. #7102 did that with six, and `DIRECT_DETAIL` in the script matches its page
+loads instead: detail pages with no query and no referrer, from desktop Chrome. For the next one, group the night's page loads by referrer and page kind
+too, and compare the group's count per day with the days before `night_sessions` rose. Report what the loads share, and how many loads a day matched before.
 
 ## Step 3 — Accounts
 

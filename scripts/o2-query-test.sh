@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
 #
 # o2-query-test.sh — assert how `o2-query.sh traffic` fetches its rows in chunks and subtracts each cloaked
-# agent by its own window, and how `renderers` names each agent, against a fabricated cluster and OpenObserve.
+# agent and each direct detail load by its own window, and how `renderers` names each agent, against a fabricated cluster and OpenObserve.
 #
 # The fake `curl` answers each search from the window in its request and writes the window to a log.
 # The aggregate searches get one busy hour per 48 hours. Each row search gets, for the first hour of
 # its window, one Googlebot page load and two `/api/meta` calls, one of them inside Googlebot's seconds.
 # So each chunk that reaches the join adds one session. FAKE_FAIL="<search> <n> <curl|refuse>" fails
 # the n-th request of a row search. The page search of `renderers` gets one detail page per line of
-# $FAKE/agents. With $FAKE/renders, a page-load search gets one page per line of it whose agent the query
-# matches, and `/api/meta` is called 0 to 6 seconds after each line's page. The fake `kubectl` gives the credential.
+# $FAKE/agents. With $FAKE/renders, a page-load search gets one page per line of it that the query matches. A
+# line is an agent, or `<path>|<referrer>|<agent>`, and `/api/meta` is called 0 to 6 seconds after each line's page. The fake `kubectl` gives the credential.
 #
 # Usage: scripts/o2-query-test.sh — reaches no network, writes only under a temp dir it removes.
 
@@ -44,7 +44,7 @@ case "$sql" in
     "SELECT clientkind"*) kind=probe ;;
     *"GROUP BY h"*"'frontend'"* | *"'frontend'"*"GROUP BY h"*) kind=frontend ;;
     *"GROUP BY h"*) kind=bff ;;
-    "SELECT _timestamp, body"*"(events|venues|artists|promoters)"*) kind=pages ;;
+    "SELECT _timestamp, body"*"body, '^\[[^]]+\] \"GET /(de|en)/(events"*) kind=pages ;;
     "SELECT _timestamp, body"*) kind=renders ;;
     "SELECT _timestamp FROM"*) kind=meta ;;
     *) kind=other ;;
@@ -73,7 +73,8 @@ if [ -f "$FAKE/renders" ] && { [ "$kind" = renders ] || [ "$kind" = meta ]; }; t
         | [inputs] | to_entries
         | map(($h + 100 + 1000 * .key) as $t
             | if $kind == "meta" then range(7) | {_timestamp: (($t + .) * 1000000)}
-              else {_timestamp: ($t * 1000000), body: "[t] \"GET /de HTTP/1.1\" 200 1 \"-\" \"\(.value)\""} | select(.body | test($pattern)) end)
+              else {_timestamp: ($t * 1000000), body: (.value | split("|") | if length == 3 then . else ["/de", "-", .[0]] end
+                  | "[t] \"GET \(.[0]) HTTP/1.1\" 200 1 \"\(.[1])\" \"\(.[2])\"")} | select(.body | test($pattern)) end)
         | {hits: .}' "$FAKE/renders"
     exit 0
 fi
@@ -185,11 +186,28 @@ sessions_of "cloaked Linux" 4 "$CLOAKED"
 sessions_of "cloaked Windows" 1 "$CLOAKED_WINDOWS"
 sessions_of "Edge" 7 "$EDGE"
 sessions_of "cloaked together" 12 "$CLOAKED" "$CLOAKED_WINDOWS" "$EDGE"
+
+# 7. A direct load of a detail page from desktop Chrome, any version. Each condition alone keeps the visitor.
+CHROME_MAC='Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36'
+CHROME_WINDOWS='Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/171.0.0.0 Safari/537.36'
+IPHONE='Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Mobile/15E148 Safari/604.1'
+CRAWLED=("/de/events/a|-|$CHROME_MAC" "/en/artists/b|-|$CHROME_WINDOWS")
+VISITED=(
+    "/de/events/a|https://example.de/|$CHROME_MAC"
+    "/de/events/a?utm_source=x|-|$CHROME_MAC"
+    "/de/events|-|$CHROME_MAC"
+    "/de/events/a|-|$CHROME_WINDOWS Edg/171.0.0.0"
+    "/de/events/a|-|$IPHONE"
+)
+for line in "${CRAWLED[@]}"; do sessions_of "crawled $line" 1 "$line"; done
+for line in "${VISITED[@]}"; do sessions_of "visited $line" 7 "$line"; done
 rm "$FAKE/renders"
-# `page_loads` leaves out both agents and keeps Edge.
+# `page_loads` leaves out both agents and the direct detail loads, and keeps Edge and the visitors.
 pattern="$(sed -n "s/.*AND NOT regexp_like(body, '\([^']*\)') AND.*AS pages,.*/\1/p" "$FAKE/frontend.sql")"
 matched="$(printf '%s\n' "$CLOAKED" "$CLOAKED_WINDOWS" "$EDGE" | jq -R --arg pattern "$pattern" '"[t] \"GET /de HTTP/1.1\" 200 1 \"-\" \"\(.)\"" | test($pattern)' | jq -sc .)"
 [ "$matched" = "[true,true,false]" ] || fail "page loads: the exclusion matches $matched, expected [true,true,false]: $pattern"
+matched="$(printf '%s\n' "${CRAWLED[@]}" "${VISITED[@]}" | jq -R --arg pattern "$pattern" 'split("|") | "[t] \"GET \(.[0]) HTTP/1.1\" 200 1 \"\(.[1])\" \"\(.[2])\"" | test($pattern)' | jq -sc .)"
+[ "$matched" = "[true,true,false,false,false,false,false]" ] || fail "page loads: the direct detail loads match $matched: $pattern"
 
 if [ "$FAILURES" -gt 0 ]; then
     echo "o2-query-test: $FAILURES failure(s)" >&2
