@@ -153,7 +153,17 @@ class EventUpsertServiceStoredOpeningTest {
         }
 
     @Test
-    fun `an event that is not an exhibition takes the listed date`() =
+    fun `a long-running show whose past days left the listing keeps its stored opening`() =
+        runTest {
+            val show = listedRun().copy(eventType = EventType.SHOW.name)
+            val written = upsertAndCapture(storedRun(eventType = EventType.SHOW.name), show)
+
+            written.eventDate shouldBe opening
+            written.endDate shouldBe closing
+        }
+
+    @Test
+    fun `a festival takes the listed date`() =
         runTest {
             val festival = listedRun().copy(eventType = EventType.FESTIVAL.name, endDate = closing)
             val written = upsertAndCapture(storedRun(eventType = EventType.FESTIVAL.name), festival)
@@ -223,7 +233,7 @@ class EventUpsertServiceStoredOpeningTest {
         }
 
     @Test
-    fun `a single day that is not an exhibition takes the listed date`() =
+    fun `a single festival day takes the listed date`() =
         runTest {
             val festivalDay = listedRun(firstListed = today, lastListed = today).copy(eventType = EventType.FESTIVAL.name)
             val written = upsertAndCapture(storedRun(eventType = EventType.FESTIVAL.name), festivalDay)

@@ -42,7 +42,7 @@ internal class StoredFieldKeeping(
     }
 
     /**
-     * Keeps the stored opening of each exhibition run whose listing dropped the days already over
+     * Keeps the stored opening of each run whose listing dropped the days already over
      * ([withStoredOpening]). Runs before the entities are built, so the slug keeps its date too (#2940).
      */
     fun keepStoredOpenings(
@@ -56,7 +56,7 @@ internal class StoredFieldKeeping(
                 existingBySourceId[scraped.sourceId]?.let { scraped.withStoredOpening(it, today) } ?: scraped
             }
         val moved = kept.zip(scrapedEvents).count { (keptEvent, scraped) -> keptEvent.eventDate != scraped.eventDate }
-        if (moved > 0) logger.info { "Kept the stored opening of $moved exhibition run(s) on event source $eventSourceId: the listing dropped their past days" }
+        if (moved > 0) logger.info { "Kept the stored opening of $moved run(s) on event source $eventSourceId: the listing dropped their past days" }
         return kept
     }
 

@@ -336,6 +336,7 @@ private val FETCHES_BEYOND_ENTRY_PAGE: Set<EventSource> =
         EventSource.FEZ,
         EventSource.FLUGHAFEN_TEMPELHOF,
         EventSource.FREILAND,
+        EventSource.FRIEDRICHSTADTPALAST,
         EventSource.GALILAEAKIRCHE,
         EventSource.GEDAECHTNISKIRCHE,
         EventSource.GIRI,
