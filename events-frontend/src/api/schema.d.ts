@@ -250,7 +250,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** Whether the event is "Our pick" now, read past the public cache. Only for an account the operator allowed */
+        get: operations["picked"];
         /** Makes an event "Our pick" until the end of its last day, Berlin time. A 409 when the event is over */
         put: operations["pick"];
         post?: never;
@@ -2621,6 +2622,9 @@ export interface components {
             /** Format: date-time */
             followedAt: string;
         };
+        FeaturedPickResponse: {
+            featured: boolean;
+        };
         AccountExport: {
             /** Format: date-time */
             exportedAt: string;
@@ -3804,6 +3808,28 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["NotifyCount"];
+                };
+            };
+        };
+    };
+    picked: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["FeaturedPickResponse"];
                 };
             };
         };

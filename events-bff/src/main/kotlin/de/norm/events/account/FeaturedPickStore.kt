@@ -32,6 +32,18 @@ class FeaturedPickStore(
             .map { row -> row.required("featured_until", Instant::class.java) }
             .awaitOneOrNull()
 
+    /** Whether the event is "Our pick" at [now], by the same rule as the public `featured`. */
+    suspend fun isPicked(
+        eventId: Long,
+        now: Instant
+    ): Boolean =
+        db
+            .sql("SELECT 1 AS picked FROM $EVENTS_SCHEMA.event WHERE id = :event AND featured_until > :now")
+            .bind("event", eventId)
+            .bind("now", now)
+            .map { _ -> true }
+            .awaitOneOrNull() ?: false
+
     /** Clears the pick, whoever set it. Answers whether there was one. */
     suspend fun clear(eventId: Long): Boolean =
         db

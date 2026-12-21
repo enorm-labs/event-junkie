@@ -335,6 +335,17 @@ export async function removePostPick(slug: string): Promise<void> {
 }
 
 /**
+ * Whether the event is "Our pick" now. The public event answer can be two minutes old, this one is
+ * never cached. A 403 for an account the operator did not allow.
+ */
+export async function fetchFeaturedPick(slug: string): Promise<boolean> {
+  const pick = await unwrap(
+    api.GET('/api/me/featured-picks/{slug}', { params: { path: { slug } } }),
+  )
+  return pick.featured
+}
+
+/**
  * Makes the event "Our pick" until the end of its last day (#7025). A 403 for an account the
  * operator did not allow, a 409 when the event is over.
  */

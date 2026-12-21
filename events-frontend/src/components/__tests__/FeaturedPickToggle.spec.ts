@@ -5,6 +5,7 @@ import { ApiError } from '@/api/client'
 const account = vi.hoisted(() => ({
   prepareCsrf: vi.fn<() => Promise<void>>(),
   fetchSession: vi.fn<() => Promise<unknown>>(),
+  fetchFeaturedPick: vi.fn<(slug: string) => Promise<boolean>>(),
   addFeaturedPick: vi.fn<(slug: string) => Promise<void>>(),
   removeFeaturedPick: vi.fn<(slug: string) => Promise<void>>(),
 }))
@@ -30,7 +31,8 @@ afterEach(() => {
 })
 
 /** Mounts the toggle the way the event page does: `featured` follows `update:featured`. */
-async function mountAs(session: object | null, featured = false) {
+async function mountAs(session: object | null, featured = false, stored = featured) {
+  account.fetchFeaturedPick.mockResolvedValue(stored)
   wrapper = mount(FeaturedPickToggle, {
     props: {
       slug: 'tonight',
@@ -53,6 +55,7 @@ describe('FeaturedPickToggle', () => {
     setSession({ ...me, canPickFeatured: false } as never)
     await flushPromises()
     expect(button(view).exists()).toBe(false)
+    expect(account.fetchFeaturedPick).not.toHaveBeenCalled()
   })
 
   it('sets the pick and clears it again', async () => {
@@ -77,6 +80,54 @@ describe('FeaturedPickToggle', () => {
     await flushPromises()
     expect(account.removeFeaturedPick).toHaveBeenCalledExactlyOnceWith('tonight')
     expect(account.addFeaturedPick).not.toHaveBeenCalled()
+  })
+
+  it('corrects a cached answer that predates the pick, and again when the page refetches it', async () => {
+    const view = await mountAs(me, false, true)
+    expect(account.fetchFeaturedPick).toHaveBeenCalledExactlyOnceWith('tonight')
+    expect(view.emitted('update:featured')).toEqual([[true]])
+    expect(button(view).attributes('aria-pressed')).toBe('true')
+
+    await view.setProps({ featured: false })
+    await flushPromises()
+    expect(button(view).attributes('aria-pressed')).toBe('true')
+  })
+
+  it('corrects a cached answer that still shows a cleared pick', async () => {
+    const view = await mountAs(me, true, false)
+    expect(button(view).attributes('aria-pressed')).toBe('false')
+  })
+
+  it('ignores a read that a press overtook', async () => {
+    const view = await mountAs(null)
+    let answer!: (featured: boolean) => void
+    account.fetchFeaturedPick.mockReturnValue(new Promise((resolve) => (answer = resolve)))
+    setSession(me as never)
+    await flushPromises()
+
+    await button(view).trigger('click')
+    await flushPromises()
+    answer(false)
+    await flushPromises()
+    expect(button(view).attributes('aria-pressed')).toBe('true')
+  })
+
+  it('reads the next event, and does not carry the last one over', async () => {
+    const view = await mountAs(me, true)
+    account.fetchFeaturedPick.mockResolvedValue(false)
+    await view.setProps({ slug: 'tomorrow', featured: false })
+    await flushPromises()
+    expect(account.fetchFeaturedPick).toHaveBeenLastCalledWith('tomorrow')
+    expect(view.emitted('update:featured')).toBeUndefined()
+  })
+
+  it('keeps the public answer when the read fails', async () => {
+    const view = await mountAs(null, true)
+    account.fetchFeaturedPick.mockRejectedValue(new Error('offline'))
+    setSession(me as never)
+    await flushPromises()
+    expect(button(view).attributes('aria-pressed')).toBe('true')
+    expect(view.get('[role="status"]').text()).toBe('')
   })
 
   it('says why when the event is over, and leaves the button as it was', async () => {
