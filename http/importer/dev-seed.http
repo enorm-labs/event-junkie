@@ -17279,6 +17279,68 @@ Accept: application/json
 %}
 
 # ————————————————————————————————————————————————————————————
+# Wintergarten Varieté
+# ————————————————————————————————————————————————————————————
+
+### --- Create Wintergarten Varieté venue ---
+POST {{importer-host}}/api/admin/venues
+Content-Type: application/json
+
+{
+    "name": "Wintergarten Varieté",
+    "city": "Berlin",
+    "postalCode": "10785",
+    "district": "tiergarten",
+    "address": "Potsdamer Straße 96",
+    "latitude": 52.5021802,
+    "longitude": 13.364582,
+    "websiteUrl": "https://wintergarten-berlin.de",
+    "instagramUrl": "https://www.instagram.com/wintergartenberlin/",
+    "description": "A variety theatre on Potsdamer Straße, reopened in 1992 under the name of the Friedrichstraße house where the Skladanowsky brothers showed films to a paying audience in 1895. It produces its own acrobatics shows, often with dinner, and hosts guest concerts.",
+    "descriptionLanguage": "en",
+    "descriptionAlt": "Ein Varieté an der Potsdamer Straße, 1992 neu eröffnet unter dem Namen des Hauses an der Friedrichstraße, in dem die Brüder Skladanowsky 1895 Filme vor zahlendem Publikum zeigten. Es produziert eigene Akrobatikshows, oft mit Dinner, und lädt Gastkonzerte ein.",
+    "descriptionAltLanguage": "de",
+    "venueTypes": ["theatre"]
+}
+
+> {%
+    client.global.set("venue_id_wintergarten_variete", response.body.id);
+    client.test("Wintergarten Varieté venue created", function () {
+        client.assert(response.status === 201, "Expected 201 but got " + response.status);
+    });
+%}
+
+### --- Create Wintergarten Varieté event source ---
+POST {{importer-host}}/api/admin/event-sources
+Content-Type: application/json
+
+{
+    "venueId": {{venue_id_wintergarten_variete}},
+    "name": "Wintergarten Varieté",
+    "url": "https://wintergarten-berlin.de/spielplan/",
+    "sourceType": "WINTERGARTEN",
+    "enabled": true,
+    "importIntervalMinutes": 1440,
+    "maxRetries": 3
+}
+
+> {%
+    client.test("Wintergarten Varieté event source created", function () {
+        client.assert(response.status === 201, "Expected 201 but got " + response.status);
+    });
+%}
+
+### --- Trigger initial Wintergarten Varieté import ---
+POST {{importer-host}}/api/admin/event-sources/wintergarten-variete/import
+Accept: application/json
+
+> {%
+    client.test("Wintergarten Varieté import triggered", function () {
+        client.assert(response.status === 202, "Expected 202 but got " + response.status);
+    });
+%}
+
+# ————————————————————————————————————————————————————————————
 # YAAM
 # ————————————————————————————————————————————————————————————
 

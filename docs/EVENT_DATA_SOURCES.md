@@ -22,7 +22,7 @@ repairing live in the [issue tracker](https://github.com/enorm-labs/event-junkie
 
 | Status                              | Meaning                                                                              | Count |
 | ----------------------------------- | ------------------------------------------------------------------------------------ | ----: |
-| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   241 |
+| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   242 |
 | 🔨 [Ready](#-ready-to-implement)    | Website analyzed, listings are scrapable — these are the next importers to build     |     2 |
 | ⛔ [Blocked](#-blocked--deferred)   | Website analyzed, but no usable listings (no programme page, JS-only, or too sparse) |   151 |
 | 📣 [Promoters](#-promoters)         | Cross-venue listings; enrich the venues' own events, never add events (ADR-043)      |    19 |
@@ -267,6 +267,7 @@ schema change.
 | Weltwirtschaft                   | https://weltwirtschaft.berlin/                                                            | Bar          | TEC REST API; closure notices dropped                                               |
 | Wiener Blut                      | https://www.wienerblut.org/event-list                                                     | Bar          | Wix Events warmup JSON; gigs only, not the DJ nights                                |
 | Wilhelm-Foerster-Sternwarte      | https://www.planetarium.berlin/tickets                                                    | Other        | Stiftung feed; observing nights out, so quiet                                       |
+| Wintergarten Varieté             | https://wintergarten-berlin.de/spielplan/                                                 | Theater      | WordPress Spielplan; long runs folded; show pages read once                         |
 | Wild at Heart                    | https://www.wildatheartberlin.de/                                                         | Bar          | Retro frameset; concerts.php; year from weekday                                     |
 | YAAM                             | https://yaam.de/programm/                                                                 | Open Air     | TEC REST API; text in `excerpt`, flyer in `description`                             |
 | Z Bar                            | https://zbarberlin.com/kulturprogramm/                                                    | Bar          | WordPress.com page typed by hand; date line per night                               |
@@ -282,7 +283,7 @@ schema change.
 | Zosch                            | https://www.zosch-berlin.de/                                                              | Bar          | Laravel start page; year from the body id                                           |
 | Zur Klappe                       | https://zurklappe.org/events                                                              | Techno Club  | Next.js flight payload; no genre or prices                                          |
 
-241 importer classes cover 241 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
+242 importer classes cover 242 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
 `EventSource` entries, the sources against the rows above. The two numbers are equal by chance. Kantine am Berghain is the
 only source without a class of its own. It shares the Berghain importer, and its rows have their own `sourceId` prefix,
 `kantine_am_berghain:`. Ballhaus Berlin is the opposite case. Its class exists, but it has no source, because its
@@ -319,7 +320,7 @@ test fixtures supply most of the "one field" rows, because a listing page usuall
   that one description holds both languages, with a marker between them.
 - **Evidence** is the page that shows the second language. A _captured page_ is a fixture that the scraper tests read.
 
-85 sources have a second language, 153 have none, and 3 are unknown. Twenty-nine translate the event text on a second page.
+85 sources have a second language, 154 have none, and 3 are unknown. Twenty-nine translate the event text on a second page.
 Twelve put both languages in one field.
 
 The importer cuts the description of every source at its marker (`withBilingualDescriptionSplit`). It does this before
@@ -576,6 +577,7 @@ the upsert stores none.
 | Weltwirtschaft                   | Yes             | `/en/` site pages; events in German only             | Not on the listing | https://weltwirtschaft.berlin/en/restaurant-2/                                                                                     |
 | Wiener Blut                      | No              | —                                                    | —                  |                                                                                                                                    |
 | Wilhelm-Foerster-Sternwarte      | Yes             | `/en/` path, `hreflang`                              | Translated         | https://www.planetarium.berlin/en/tickets                                                                                          |
+| Wintergarten Varieté             | No              | —                                                    | —                  |                                                                                                                                    |
 | Wild at Heart                    | No              | —                                                    | —                  |                                                                                                                                    |
 | YAAM                             | No              | GTranslate widget, machine translation only          | —                  |                                                                                                                                    |
 | Z Bar                            | No              | —                                                    | —                  |                                                                                                                                    |

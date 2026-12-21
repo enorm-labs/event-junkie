@@ -217,6 +217,7 @@ import de.norm.events.scraper.weekend.WEEKEND_LIMITATIONS
 import de.norm.events.scraper.weltwirtschaft.WELTWIRTSCHAFT_LIMITATIONS
 import de.norm.events.scraper.wienerblut.WIENER_BLUT_LIMITATIONS
 import de.norm.events.scraper.wildatheart.WILD_AT_HEART_LIMITATIONS
+import de.norm.events.scraper.wintergarten.WINTERGARTEN_LIMITATIONS
 import de.norm.events.scraper.wuehlmaeuse.WUEHLMAEUSE_LIMITATIONS
 import de.norm.events.scraper.wuhlheide.WUHLHEIDE_LIMITATIONS
 import de.norm.events.scraper.yaam.YAAM_LIMITATIONS
@@ -456,6 +457,7 @@ object AcceptedLimitations {
             WELTWIRTSCHAFT_LIMITATIONS,
             WIENER_BLUT_LIMITATIONS,
             WILD_AT_HEART_LIMITATIONS,
+            WINTERGARTEN_LIMITATIONS,
             WUEHLMAEUSE_LIMITATIONS,
             WUHLHEIDE_LIMITATIONS,
             YAAM_LIMITATIONS,

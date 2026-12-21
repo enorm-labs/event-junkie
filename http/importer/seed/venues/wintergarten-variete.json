@@ -1,0 +1,28 @@
+{
+    "venue": {
+        "name": "Wintergarten Varieté",
+        "city": "Berlin",
+        "postalCode": "10785",
+        "district": "tiergarten",
+        "address": "Potsdamer Straße 96",
+        "latitude": 52.5021802,
+        "longitude": 13.364582,
+        "websiteUrl": "https://wintergarten-berlin.de",
+        "instagramUrl": "https://www.instagram.com/wintergartenberlin/",
+        "description": "A variety theatre on Potsdamer Straße, reopened in 1992 under the name of the Friedrichstraße house where the Skladanowsky brothers showed films to a paying audience in 1895. It produces its own acrobatics shows, often with dinner, and hosts guest concerts.",
+        "descriptionLanguage": "en",
+        "descriptionAlt": "Ein Varieté an der Potsdamer Straße, 1992 neu eröffnet unter dem Namen des Hauses an der Friedrichstraße, in dem die Brüder Skladanowsky 1895 Filme vor zahlendem Publikum zeigten. Es produziert eigene Akrobatikshows, oft mit Dinner, und lädt Gastkonzerte ein.",
+        "descriptionAltLanguage": "de",
+        "venueTypes": ["theatre"]
+    },
+    "sources": [
+        {
+            "name": "Wintergarten Varieté",
+            "url": "https://wintergarten-berlin.de/spielplan/",
+            "sourceType": "WINTERGARTEN",
+            "enabled": true,
+            "importIntervalMinutes": 1440,
+            "maxRetries": 3
+        }
+    ]
+}
