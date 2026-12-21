@@ -211,7 +211,8 @@ spec:
 
     persistence:
       # Small on purpose: with S3 as the store this is the write-ahead and cache directory. `local-path`
-      # does not enforce the size; `ZO_DISK_CACHE_MAX_SIZE` above bounds it.
+      # does not enforce the size. `ZO_DISK_CACHE_MAX_SIZE` above bounds the files, and
+      # `../base/openobserve-cache-cleanup.yaml` the directories they leave behind (#7111).
       enabled: true
       size: 5Gi
 
