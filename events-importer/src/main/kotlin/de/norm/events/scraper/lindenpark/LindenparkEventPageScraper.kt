@@ -13,6 +13,7 @@ import de.norm.events.scraper.buildArtistsForEventType
 import de.norm.events.scraper.childrensShowPhrase
 import de.norm.events.scraper.classifyByTitleKeyword
 import de.norm.events.scraper.descriptionText
+import de.norm.events.scraper.euroAmounts
 import de.norm.events.scraper.forChildren
 import de.norm.events.scraper.forChildrenIf
 import de.norm.events.scraper.hasFreeEntryPhrase
@@ -38,7 +39,7 @@ data class LindenparkEventPage(
  * show for children (EVENT_SCOPE.md §3.5), as does a `Kinderkonzert` label or a `KINDERFASCHING` title.
  * - A night filed only under a course, camp or market category is out, and so is a competition that
  * charges each starter (`Startgebühr`).
- * - The `Achtung` labels carry `Ausverkauft` and the age limits; `NEU` and `Ersatztermin` mean nothing here.
+ * - The `Achtung` labels carry `Ausverkauft`, `Kostenfrei` for free entry and the age limits; `NEU` and `Ersatztermin` mean nothing here.
  * - The text keeps its bold and headings. A video's consent box is no part of it.
  *
  * Null when the page holds no Modern Events Calendar event.
@@ -67,7 +68,7 @@ class LindenparkEventPageScraper {
         val plainDescription = stripMarkupOrNull(description)
         val eventType = typeOf(categories) ?: event.eventType
         val times = content.selectFirst(TIMES)?.text()
-        val prices = pricesOf(content)
+        val prices = pricesOf(content, labels)
         val promoter = promoterOf(content)
         val enriched =
             event.copy(
@@ -149,16 +150,21 @@ class LindenparkEventPageScraper {
 
     /**
      * The `Vorverkauf` and `Abendkasse` lines. An `ab` price or a tiered presale (`12€ Normalpreis / 8€ Studierende`) stores the
-     * cheapest tier, so the lines are kept as the note too (#2083).
+     * cheapest tier, so the lines are kept as the note too (#2083). A free-entry label counts only where no line prints a price above zero.
      */
-    private fun pricesOf(content: Element): Prices {
+    private fun pricesOf(
+        content: Element,
+        labels: List<String>
+    ): Prices {
         val lines = content.select(PRICE).map { it.text().trim() }.filter { it.isNotEmpty() }
         val labelled = parseLabelledPrices(lines.joinToString(" · "))
+        val labelledFree = labels.any { FREE.matches(it) || hasFreeEntryPhrase(it) }
+        val priced = lines.flatMap(::euroAmounts).any { it.signum() > 0 }
         return Prices(
             presale = labelled.presale,
             boxOffice = labelled.boxOffice,
             note = if (labelled.fromPrice || labelled.tieredPresale) lines.joinToString(" · ") else null,
-            free = lines.any(::hasFreeEntryPhrase)
+            free = lines.any(::hasFreeEntryPhrase) || (labelledFree && !priced)
         )
     }
 
@@ -249,6 +255,7 @@ class LindenparkEventPageScraper {
 
         val HOUSE = Regex("""^Lindenpark\b""", RegexOption.IGNORE_CASE)
         val SOLD_OUT = Regex("""ausverkauft""", RegexOption.IGNORE_CASE)
+        val FREE = Regex("""kostenfrei""", RegexOption.IGNORE_CASE)
         val CANCELLED = Regex("""abgesagt|entfällt|fällt aus""", RegexOption.IGNORE_CASE)
         val KINDERFASCHING = Regex("""\bkinderfasching\b""", RegexOption.IGNORE_CASE)
         val STARTER_FEE = Regex("""\bstartgeb(?:ü|ue)hr""", RegexOption.IGNORE_CASE)

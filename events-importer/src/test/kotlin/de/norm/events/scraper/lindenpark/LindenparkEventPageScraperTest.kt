@@ -177,6 +177,52 @@ class LindenparkEventPageScraperTest {
     }
 
     @Test
+    fun `a Kostenfrei label marks a night without a price box free (event 20063)`() {
+        val event = read("kino-kostenfrei", "LINDENKINO & BAR – DAS FILMHIGHTLIGHT DES MONATS").event
+
+        event.free shouldBe true
+        event.pricePresale.shouldBeNull()
+        event.priceBoxOffice.shouldBeNull()
+        event.priceNote.shouldBeNull()
+        event.eventType shouldBe EventType.SCREENING.name
+        event.startTime shouldBe LocalTime.of(19, 30)
+        event.doorsTime shouldBe LocalTime.of(19, 0)
+    }
+
+    @Test
+    fun `a free-entry label counts only as a whole and beside no price above zero`() {
+        fun free(
+            label: String,
+            vararg prices: String
+        ) = scraper
+            .read(row("X"), labelledPage(label, prices.toList()))
+            .shouldNotBeNull()
+            .event.free
+
+        free("Kostenfrei") shouldBe true
+        free("18+, KOSTENFREI") shouldBe true
+        free("Eintritt frei") shouldBe true
+        free("Kostenfrei", "Vorverkauf:", "Eintritt Abendkasse: 0,00 €") shouldBe true
+        free("Kostenfrei", "Vorverkauf:", "Eintritt Abendkasse: 5,00 €") shouldBe false
+        free("Kostenfrei", "Eintritt: 5,00 €") shouldBe false
+        free("Kostenfrei (zzgl. Parkeintritt)") shouldBe false
+        free("18+") shouldBe false
+        free("NEU") shouldBe false
+    }
+
+    private fun labelledPage(
+        label: String,
+        prices: List<String>
+    ) = Jsoup.parse(
+        """
+        <div class="mec-wrap"><div class="mec-single-event">
+          <div class="mec-event-cost">${prices.joinToString("") { "<dd class=\"mec-events-event-cost\">$it</dd>" }}</div>
+          <div class="mec-single-event-label"><dl><dd>$label</dd></dl></div>
+        </div></div>
+        """.trimIndent()
+    )
+
+    @Test
     fun `a market and a competition with a starter fee are out of scope`() {
         read("flohmarkt", "FAMILIENFLOHMARKT").outOfScope.shouldNotBeNull() shouldContain "Flohmarkt"
         read("xmas-battle", "Crossover X-MAS Battle 2026").outOfScope.shouldNotBeNull() shouldContain "starter"
