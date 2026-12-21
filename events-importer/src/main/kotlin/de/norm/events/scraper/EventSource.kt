@@ -142,6 +142,9 @@ enum class EventSource {
     /** Deutsche Oper Berlin – the opera house on Bismarckstraße, with experimental music and jazz in its Tischlerei and club nights in its foyer. */
     DEUTSCHE_OPER_BERLIN,
 
+    /** Deutsches Theater Berlin – the former state theatre on Schumannstraße, once Max Reinhardt's house, with the DT Bühne, the Kammer and the Box. */
+    DEUTSCHES_THEATER,
+
     /** Kabarett-Theater DISTEL – Germany's largest ensemble Kabarett, in the front building of the Admiralspalast at Friedrichstraße station. */
     DISTEL,
 
