@@ -25,6 +25,8 @@ the record. `scripts/apply-licence-review.py` writes it to a database.
    with no statutory carve-out. It is `PROHIBITED` for texts and images, and a person confirmed it.
    **Deutsche Oper Berlin was read on 2026-12-17**, for its importer. Its imprint says only that its texts and images are protected by copyright.
    That wording alone is `UNCLEAR`, but a person decided `PROHIBITED` for texts and images on 2026-12-18.
+   **Deutsches Theater was read on 2026-12-21**, for its importer. Its imprint needs written consent to store or reproduce content,
+   with no statutory carve-out. It is `PROHIBITED` for texts and images, and a person confirmed it.
 2. **No source grants a reuse we can rely on.** `PERMITTED` is zero in this review, which reads what
    the venues published. It is not zero on the clusters: ADR-027 sets `translation_licence` to
    `PERMITTED` wherever a venue does not prohibit the description. That is our reading of silence,
@@ -32,7 +34,7 @@ the record. `scripts/apply-licence-review.py` writes it to a database.
    it with its review. §7 gives the rule.
 3. **The standard German copyright boilerplate is `UNCLEAR`, not `PROHIBITED`.** §2 says why, and it
    decides most of the corpus.
-4. **The seven prohibitions are venues whose own wording names texts and images**, without the
+4. **The prohibitions are mostly venues whose own wording names texts and images**, without the
    statutory carve-out the boilerplate carries.
 5. **This file is evidence, not a decision.** The display rule lives in
    [SCRAPING_POSITION.md](../SCRAPING_POSITION.md) §3.1.

@@ -3595,6 +3595,69 @@ Accept: application/json
 %}
 
 # ————————————————————————————————————————————————————————————
+# Deutsches Theater
+# ————————————————————————————————————————————————————————————
+
+### --- Create Deutsches Theater venue ---
+POST {{importer-host}}/api/admin/venues
+Content-Type: application/json
+
+{
+    "name": "Deutsches Theater",
+    "address": "Schumannstraße 13a",
+    "city": "Berlin",
+    "postalCode": "10117",
+    "district": "mitte",
+    "latitude": 52.5243546,
+    "longitude": 13.3819066,
+    "websiteUrl": "https://www.deutschestheater.de/",
+    "instagramUrl": "https://www.instagram.com/deutschestheaterberlin/",
+    "description": "Berlin's oldest theatre, where Max Reinhardt built his stage empire and Bertolt Brecht founded the Berliner Ensemble. Its own ensemble plays classics and many new plays on the DT Bühne, in the Kammer and in the small Box.",
+    "descriptionLanguage": "en",
+    "descriptionAlt": "Das älteste Theater Berlins, an dem Max Reinhardt sein Bühnenimperium aufbaute und Bertolt Brecht das Berliner Ensemble gründete. Das eigene Ensemble spielt Klassiker und viele neue Stücke auf der DT Bühne, in der Kammer und in der kleinen Box.",
+    "descriptionAltLanguage": "de",
+    "venueTypes": ["theatre"],
+    "capacity": 610
+}
+
+> {%
+    client.global.set("venue_id_deutsches_theater", response.body.id);
+    client.test("Deutsches Theater venue created", function () {
+        client.assert(response.status === 201, "Expected 201 but got " + response.status);
+    });
+%}
+
+### --- Create Deutsches Theater event source ---
+POST {{importer-host}}/api/admin/event-sources
+Content-Type: application/json
+
+{
+    "venueId": {{venue_id_deutsches_theater}},
+    "name": "Deutsches Theater",
+    "url": "https://www.deutschestheater.de/programm/spielplan",
+    "sourceType": "DEUTSCHES_THEATER",
+    "enabled": true,
+    "importIntervalMinutes": 1440,
+    "maxRetries": 3
+}
+
+> {%
+    client.test("Deutsches Theater event source created", function () {
+        client.assert(response.status === 201, "Expected 201 but got " + response.status);
+    });
+%}
+
+### --- Trigger initial Deutsches Theater import ---
+POST {{importer-host}}/api/admin/event-sources/deutsches-theater/import
+Accept: application/json
+
+> {%
+    client.test("Deutsches Theater import triggered", function () {
+        client.assert(response.status === 202, "Expected 202 but got " + response.status);
+    });
+%}
+
+# ————————————————————————————————————————————————————————————
 # Die Wühlmäuse
 # ————————————————————————————————————————————————————————————
 

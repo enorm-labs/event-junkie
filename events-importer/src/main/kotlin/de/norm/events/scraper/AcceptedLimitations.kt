@@ -53,6 +53,7 @@ import de.norm.events.scraper.darkmatter.DARK_MATTER_LIMITATIONS
 import de.norm.events.scraper.delphi.THEATER_IM_DELPHI_LIMITATIONS
 import de.norm.events.scraper.derweissehase.DER_WEISSE_HASE_LIMITATIONS
 import de.norm.events.scraper.deutscheoper.DEUTSCHE_OPER_BERLIN_LIMITATIONS
+import de.norm.events.scraper.deutschestheater.DEUTSCHES_THEATER_LIMITATIONS
 import de.norm.events.scraper.distel.DISTEL_LIMITATIONS
 import de.norm.events.scraper.donau115.DONAU115_LIMITATIONS
 import de.norm.events.scraper.downstairs.DOWNSTAIRS_LIMITATIONS
@@ -281,6 +282,7 @@ object AcceptedLimitations {
             DARK_MATTER_LIMITATIONS,
             DER_WEISSE_HASE_LIMITATIONS,
             DEUTSCHE_OPER_BERLIN_LIMITATIONS,
+            DEUTSCHES_THEATER_LIMITATIONS,
             DISTEL_LIMITATIONS,
             DONAU115_LIMITATIONS,
             DOWNSTAIRS_LIMITATIONS,
