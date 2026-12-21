@@ -106,6 +106,9 @@ enum class EventSource {
     /** Cassiopeia Berlin – a multi-room club and cultural venue on the RAW-Gelände, from reggae and drum & bass to indie and electronic nights. */
     CASSIOPEIA,
 
+    /** Chamäleon – the stage for contemporary circus in the Hackesche Höfe, where most shows have their premiere. */
+    CHAMAELEON,
+
     /** Clärchens Ballhaus Berlin – the 1913 ballroom in the Auguststraße, with dance nights and Sunday concerts in its mirrored hall. */
     CLAERCHENS_BALLHAUS,
 

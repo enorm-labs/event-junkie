@@ -2744,6 +2744,68 @@ Accept: application/json
 %}
 
 # ————————————————————————————————————————————————————————————
+# Chamäleon
+# ————————————————————————————————————————————————————————————
+
+### --- Create Chamäleon venue ---
+POST {{importer-host}}/api/admin/venues
+Content-Type: application/json
+
+{
+    "name": "Chamäleon",
+    "city": "Berlin",
+    "postalCode": "10178",
+    "district": "mitte",
+    "address": "Rosenthaler Straße 40/41",
+    "latitude": 52.524042,
+    "longitude": 13.402083,
+    "websiteUrl": "https://chamaeleonberlin.com",
+    "instagramUrl": "https://www.instagram.com/chamtheater/",
+    "description": "A stage for contemporary circus in the Hackesche Höfe since 2004, which co-produces most of its shows and gives them their premiere. Each show plays for several months.",
+    "descriptionLanguage": "en",
+    "descriptionAlt": "Eine Bühne für zeitgenössischen Zirkus in den Hackeschen Höfen seit 2004, die die meisten ihrer Shows koproduziert und uraufführt. Jede Show läuft mehrere Monate.",
+    "descriptionAltLanguage": "de",
+    "venueTypes": ["theatre"]
+}
+
+> {%
+    client.global.set("venue_id_chamaleon", response.body.id);
+    client.test("Chamäleon venue created", function () {
+        client.assert(response.status === 201, "Expected 201 but got " + response.status);
+    });
+%}
+
+### --- Create Chamäleon event source ---
+POST {{importer-host}}/api/admin/event-sources
+Content-Type: application/json
+
+{
+    "venueId": {{venue_id_chamaleon}},
+    "name": "Chamäleon",
+    "url": "https://chamaeleonberlin.com/de/spielplan/",
+    "sourceType": "CHAMAELEON",
+    "enabled": true,
+    "importIntervalMinutes": 1440,
+    "maxRetries": 3
+}
+
+> {%
+    client.test("Chamäleon event source created", function () {
+        client.assert(response.status === 201, "Expected 201 but got " + response.status);
+    });
+%}
+
+### --- Trigger initial Chamäleon import ---
+POST {{importer-host}}/api/admin/event-sources/chamaleon/import
+Accept: application/json
+
+> {%
+    client.test("Chamäleon import triggered", function () {
+        client.assert(response.status === 202, "Expected 202 but got " + response.status);
+    });
+%}
+
+# ————————————————————————————————————————————————————————————
 # ciao ciao Bar — not imported
 # ————————————————————————————————————————————————————————————
 
