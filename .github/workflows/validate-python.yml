@@ -139,6 +139,9 @@ jobs:
       - name: post-publish publishes once, leaves no slide behind and never shows the token
         run: python3 scripts/test_post_publish.py
 
+      - name: instagram-follow queues each account once and never one already followed
+        run: python3 scripts/test_instagram_follow.py
+
       - name: seed-sources --enable leaves a closed venue's source off
         run: python3 scripts/test_seed_sources.py
 
