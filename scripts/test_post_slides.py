@@ -139,6 +139,33 @@ def main():
 
     listed = post({"slug": "a"}, {"slug": "b"}) | {"caption": "{list}"}
     two = {"a": event("a"), "b": event("b", "2026-12-26")}
+    photo = {"image": "https://x.de/1.jpg", "place": "Lido", "author": "A B", "licence": "CC-BY-2.0"}
+    photo["source"] = "https://c.org/f"
+
+    def photo_says(caption="{photo}", **changed):
+        """Why a post with this cover photo cannot go out."""
+        shown = post({"slug": "a"}) | {"caption": caption}
+        shown["cover"] = shown["cover"] | {"photo": photo | changed}
+        return m.photo_problems(shown)
+
+    with_photo = post({"slug": "a"})
+    with_photo["cover"] = with_photo["cover"] | {"photo": photo}
+    full = m.cover(with_photo, str, pathlib.Path("/tmp/p.jpg"), "full")
+    plain = m.cover(post({"slug": "a"}), str, None, "band")
+
+    def site_photo(licence):
+        return m.venue_photo({"name": "Lido", "imageUrl": "/api/images/h/768.jpg", "imageLicenceId": licence})
+
+    def offered(*venues):
+        """The places of the photos a post offers, for one event at each of [venues]: (slug, licence or None)."""
+        found = {v: event(v, venue={"slug": v, "name": v.title()}) for v, _ in venues}
+        pages = {
+            v: {"name": v.title(), "imageUrl": licence and "/i/768.jpg", "imageLicenceId": licence}
+            for v, licence in venues
+        }
+        listing = post(*({"slug": v} for v, _ in venues))
+        return [x["place"] for x in m.venue_photos(listing, found, pages.get)]
+
     said = reminders(m)
     insta = "https://www.instagram.com/"
 
@@ -203,8 +230,8 @@ def main():
         ),
         ("no account leaves no line", filled("{venues}", 0) == ""),
         (
-            "every draft mentions the venues and the acts",
-            all("\n\n{venues}\n{artists}\n\n" in d["caption"] for d in m.DRAFTS.values()),
+            "every draft mentions the venues and the acts, and credits a photo",
+            all("\n\n{venues}\n{artists}\n{photo}\n\n" in d["caption"] for d in m.DRAFTS.values()),
         ),
         (
             "a concert mentions its first three acts",
@@ -232,6 +259,42 @@ def main():
                 "{list}\n{venues}{artists}"
             )
             == "Fri: A (@x @y) at Club (@club)\n\nSat: B at Club (@club)\n",
+        ),
+        ("a credited photo under CC BY passes", photo_says() == []),
+        ("a file in the post folder passes", photo_says(image="lido.jpg") == []),
+        ("a post without a photo has nothing to fix", m.photo_problems(post({"slug": "a"})) == []),
+        ("share-alike is refused", len(photo_says(licence="CC-BY-SA-4.0")) == 1),
+        ("the Free Art License is refused", len(photo_says(licence="LAL-1.3")) == 1),
+        (
+            "CC0, public domain and a ported CC BY pass",
+            not any(photo_says(licence=x) for x in ("CC0-1.0", "PD", "CC-BY-3.0-DE")),
+        ),
+        ("a photo without its author is refused", photo_says(author="") == ["cover.photo: no author"]),
+        ("a photo the caption does not credit is refused", len(photo_says(caption="{list}")) == 1),
+        ("an unknown layout is refused", len(photo_says(layout="left")) == 1),
+        ("a file outside the post folder is refused", len(photo_says(image="../x.jpg")) == 1),
+        (
+            "the caption credits author, licence, the crop and the source",
+            m.filler(with_photo, {"a": event("a")}, 0)("{photo}")
+            == "Cover photo: Lido by A B, CC BY 2.0, cropped: https://c.org/f",
+        ),
+        ("no photo leaves no credit", filled("{photo}", 0) == ""),
+        (
+            "a licence is named the way a credit says it",
+            [m.licence_name(x) for x in ("CC0-1.0", "PD", "CC-BY-3.0-DE")] == ["CC0", "public domain", "CC BY 3.0 DE"],
+        ),
+        ("the cover takes the layout and the photo", 'class="cover full"' in full and "file:///tmp/p.jpg" in full),
+        ("the cover credits the photo", "Photo: Lido · A B · CC BY 2.0" in full),
+        ("a cover without a photo stays as it was", 'class="cover">' in plain and 'class="credit"' not in plain),
+        ("a venue photo under share-alike is not offered", site_photo("CC-BY-SA-4.0") is None),
+        (
+            "a venue photo is offered at 1536 px, as a band",
+            site_photo("CC0-1.0")["image"].endswith("/1536.jpg") and site_photo("CC0-1.0")["layout"] == "band",
+        ),
+        ("a venue without a photo offers none", m.venue_photo({"name": "X"}) is None),
+        (
+            "photos come in the order of the events, free ones only",
+            offered(("b", "PD"), ("a", "CC-BY-SA-4.0"), ("c", "CC0-1.0")) == ["B", "C"],
         ),
         ("an address is not a mention", m.mentions("@a.b, @c and d@example.de") == 2),
         ("an unknown brace stays", filled("{picks} {x}", 0) == "2 {x}"),

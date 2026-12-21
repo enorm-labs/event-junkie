@@ -125,7 +125,13 @@ def main():
     nameless = attempt(m, FakeGraph(fails={"permalink": refusal()}))
     errors = (foreign_said, broken_said, stuck_said, denied_said, silent_said, unsent_said)
 
+    with tempfile.TemporaryDirectory() as work:
+        for name in ("slide-1.jpg", "slide-2.jpg", "cover-alt.jpg", "cover-photo.jpg"):
+            (pathlib.Path(work) / name).touch()
+        sent = [p.name for p in m.slide_files(pathlib.Path(work))]
+
     checks = [
+        ("the other cover and the photo are not sent", sent == ["slide-1.jpg", "slide-2.jpg"]),
         ("the post goes to our account, not to the first one", any("/1/media_publish" in c[1] for c in good.calls)),
         ("the post's link comes back", link == "https://www.instagram.com/p/x/"),
         ("a published post is marked with the day", posted == TODAY),
