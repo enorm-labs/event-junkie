@@ -780,6 +780,66 @@
     ]
   },
   {
+    "name": "ej-node-inodes-filling",
+    "org_id": "default",
+    "stream_type": "metrics",
+    "stream_name": "system_filesystem_inodes_usage",
+    "is_real_time": false,
+    "enabled": true,
+    "description": "Less than 15% of a node filesystem's inodes are free. At zero nothing can create a file, even with free space left. Many small files or empty directories are the cause: look first at OpenObserve's cache directories and the last `openobserve-cache-cleanup` job in `observability`. `df -i` on the node shows the filesystem.",
+    "query_condition": {
+      "type": "promql",
+      "promql": "sum(min by (k8s_node_name, mountpoint) (max by (k8s_node_name, mountpoint) (system_filesystem_inodes_usage{state=\"free\",type=\"ext4\"}) / sum by (k8s_node_name, mountpoint) (max by (k8s_node_name, mountpoint, state) (system_filesystem_inodes_usage{type=\"ext4\"}))) * 100 < bool 15)",
+      "promql_condition": {
+        "column": "value",
+        "operator": ">",
+        "value": 0
+      }
+    },
+    "trigger_condition": {
+      "period": 15,
+      "frequency": 5,
+      "frequency_type": "minutes",
+      "operator": ">=",
+      "threshold": 1,
+      "silence": 360
+    },
+    "destinations": [
+      "record-only",
+      "email"
+    ]
+  },
+  {
+    "name": "ej-cache-cleanup-stale",
+    "org_id": "default",
+    "stream_type": "metrics",
+    "stream_name": "kube_cronjob_status_last_successful_time",
+    "is_real_time": false,
+    "enabled": true,
+    "description": "The nightly `openobserve-cache-cleanup` job has not succeeded in 28 hours. It runs at 03:35 UTC, so that run failed or did not start, and OpenObserve's empty cache directories grow again. The job fails on purpose when the cache layout is not the one it knows. Read the job's log in `observability`.",
+    "query_condition": {
+      "type": "promql",
+      "promql": "((timestamp(max(kube_cronjob_status_last_successful_time{cronjob=\"openobserve-cache-cleanup\"})) - max(kube_cronjob_status_last_successful_time{cronjob=\"openobserve-cache-cleanup\"})) / 3600) * (max(kube_cronjob_status_last_successful_time{cronjob=\"openobserve-cache-cleanup\"}) > bool 0)",
+      "promql_condition": {
+        "column": "value",
+        "operator": ">",
+        "value": 28
+      }
+    },
+    "trigger_condition": {
+      "period": 60,
+      "frequency": 60,
+      "frequency_type": "minutes",
+      "operator": ">=",
+      "threshold": 1,
+      "silence": 1440
+    },
+    "destinations": [
+      "record-only",
+      "email"
+    ]
+  },
+  {
     "name": "ej-certificate-expiry",
     "org_id": "default",
     "stream_type": "metrics",

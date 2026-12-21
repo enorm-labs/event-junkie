@@ -703,6 +703,46 @@ rule(
     silence_minutes=6 * 60,
 )
 
+# A filesystem can run out of inodes with free space left, and the rule above reads bytes (#7128).
+# `type="ext4"` leaves out the vfat boot partition, which reports 0 of 0.
+rule(
+    "ej-node-inodes-filling",
+    "Less than 15% of a node filesystem's inodes are free. At zero nothing can create a file, "
+    "even with free space left. Many small files or empty directories are the cause: look first "
+    "at OpenObserve's cache directories and the last `openobserve-cache-cleanup` job in "
+    "`observability`. `df -i` on the node shows the filesystem.",
+    "sum(min by (k8s_node_name, mountpoint) (max by (k8s_node_name, mountpoint) "
+    '(system_filesystem_inodes_usage{state="free",type="ext4"})'
+    " / sum by (k8s_node_name, mountpoint) (max by (k8s_node_name, mountpoint, state) "
+    '(system_filesystem_inodes_usage{type="ext4"}))) * 100 < bool 15)',
+    ">",
+    0,
+    stream_name="system_filesystem_inodes_usage",
+    period_minutes=15,
+    frequency_minutes=5,
+    silence_minutes=6 * 60,
+)
+
+# The age of the last success, not `kube_job_status_failed`: the CronJob keeps its last failed Job,
+# so that count stays up after later runs pass, and a suspended job never raises it (#7128).
+# No series exists before the first scheduled success, and `--check` says NO DATA.
+rule(
+    "ej-cache-cleanup-stale",
+    "The nightly `openobserve-cache-cleanup` job has not succeeded in 28 hours. It runs at 03:35 "
+    "UTC, so that run failed or did not start, and OpenObserve's empty cache directories "
+    "grow again. The job fails on purpose when the cache layout is not the one it knows. Read "
+    "the job's log in `observability`.",
+    '((timestamp(max(kube_cronjob_status_last_successful_time{cronjob="openobserve-cache-cleanup"})) '
+    '- max(kube_cronjob_status_last_successful_time{cronjob="openobserve-cache-cleanup"})) / 3600) '
+    '* (max(kube_cronjob_status_last_successful_time{cronjob="openobserve-cache-cleanup"}) > bool 0)',
+    ">",
+    28,
+    stream_name="kube_cronjob_status_last_successful_time",
+    period_minutes=60,
+    frequency_minutes=60,
+    silence_minutes=24 * 60,
+)
+
 # 14 days is two full renewal attempts' worth of warning: cert-manager renews at
 # 30 days remaining, so anything still inside 14 has already failed twice.
 # `min` comes before the subtraction: OpenObserve 1.1 rejects arithmetic on the raw series in a
