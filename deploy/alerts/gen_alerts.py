@@ -689,9 +689,10 @@ rule(
 # own `start_time` label, so a one-to-one division can match nothing (#5784).
 rule(
     "ej-node-disk-filling",
-    "Less than 15% of the node's filesystem is free. The database is a rounding error here "
-    "— what fills this disk is OpenObserve's WAL, container logs and images. A ratio, not "
-    "a byte count, so a node resize does not silently invalidate the threshold.",
+    "Less than 15% of the node's filesystem is free. The kubelet deletes unused images from "
+    "70% use, so look first at what it cannot delete: OpenObserve's volume, container logs "
+    "and the journal. The database is a rounding error here. A ratio, not a byte count, so a "
+    "node resize does not silently invalidate the threshold.",
     "sum(min(min by (k8s_node_name) (k8s_node_filesystem_available)"
     " / max by (k8s_node_name) (k8s_node_filesystem_capacity)) * 100 < bool 15)",
     ">",

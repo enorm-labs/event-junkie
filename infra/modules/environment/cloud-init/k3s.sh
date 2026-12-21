@@ -64,6 +64,10 @@ install -d -m 0700 /etc/rancher/k3s
     # traffic, and the number to revisit is the duration it buys once there is traffic to measure.
     echo '  - "container-log-max-size=10Mi"'
     echo '  - "container-log-max-files=3"'
+    # The defaults, 85 and 80, start the cleanup where `ej-node-disk-filling` fires, so old images
+    # alone could raise that alert (#7105).
+    echo '  - "image-gc-high-threshold=70"'
+    echo '  - "image-gc-low-threshold=60"'
     echo '  - "tls-cipher-suites=TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384,TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384,TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256,TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256,TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305,TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305"'
 
     echo 'tls-san:'
