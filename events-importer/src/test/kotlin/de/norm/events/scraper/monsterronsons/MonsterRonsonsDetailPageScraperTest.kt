@@ -16,8 +16,6 @@ import java.time.LocalDate
 import java.time.LocalTime
 
 /**
- * Unit tests for [MonsterRonsonsDetailPageScraper].
- *
  * Parses static snapshots of two night pages captured on 2026-08-06: a hosted night with prose and
  * a door price, and the venue's "CLOSED" notice page; and of a night whose running time is a
  * paragraph of its own, captured on 2026-10-18.

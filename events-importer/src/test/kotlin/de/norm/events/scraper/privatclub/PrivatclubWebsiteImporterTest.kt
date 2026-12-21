@@ -13,9 +13,6 @@ import org.jsoup.Jsoup
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 
-/**
- * Unit tests for [PrivatclubWebsiteImporter].
- */
 class PrivatclubWebsiteImporterTest {
     private lateinit var importer: PrivatclubWebsiteImporter
     private val htmlFetcher: HtmlFetcher = mockk()

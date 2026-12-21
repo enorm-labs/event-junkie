@@ -16,8 +16,6 @@ import org.jsoup.Jsoup
 import org.junit.jupiter.api.Test
 
 /**
- * Unit tests for [GartnWebsiteImporter].
- *
  * gART.n is a single-page source — one Carrd page with no API and no per-event pages — so the
  * importer must never request anything beyond it.
  */

@@ -24,8 +24,6 @@ import java.time.LocalDate
 import java.time.LocalTime
 
 /**
- * Unit tests for [MikropolWebsiteImporter].
- *
  * Focuses on the overview ↔ detail merge: the detail page supplies the description, image, and
  * ticket URL, while the overview stands in (with its own complete data) whenever a detail page
  * fails to fetch.

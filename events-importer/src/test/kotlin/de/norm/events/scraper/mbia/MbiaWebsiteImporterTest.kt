@@ -14,7 +14,6 @@ import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 
-/** Unit tests for [MbiaWebsiteImporter]. */
 class MbiaWebsiteImporterTest {
     private lateinit var importer: MbiaWebsiteImporter
     private val htmlFetcher: HtmlFetcher = mockk()

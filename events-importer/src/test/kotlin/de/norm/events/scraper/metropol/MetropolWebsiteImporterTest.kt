@@ -21,8 +21,6 @@ import java.math.BigDecimal
 import java.time.LocalTime
 
 /**
- * Unit tests for [MetropolWebsiteImporter].
- *
  * Only the detail pages captured as fixtures are stubbed; every other detail fetch throws,
  * exercising the base class's degrade-to-overview fallback.
  */

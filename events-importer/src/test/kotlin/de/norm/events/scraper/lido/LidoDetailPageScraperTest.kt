@@ -15,12 +15,7 @@ import org.junit.jupiter.api.Test
 import java.math.BigDecimal
 import java.time.LocalTime
 
-/**
- * Unit tests for [LidoDetailPageScraper].
- *
- * Uses a static HTML fixture derived from a real Lido detail page for
- * deterministic, offline-safe testing without HTTP fetching.
- */
+/** Uses a static HTML fixture derived from a real Lido detail page. */
 class LidoDetailPageScraperTest {
     private val scraper = LidoDetailPageScraper()
     private val sourceUrl = "https://www.lido-berlin.de/events/2026-06-15-sorry"

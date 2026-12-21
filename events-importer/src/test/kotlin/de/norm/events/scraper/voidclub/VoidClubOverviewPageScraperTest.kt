@@ -25,8 +25,6 @@ import java.time.LocalDate
 import java.time.ZoneId
 
 /**
- * Unit tests for [VoidClubOverviewPageScraper].
- *
  * Uses a real homepage snapshot pinned to a fixed clock, since the programme prints no year. The
  * rest of these tests exist because the venue overloads two of its own classes: `.void-event-lineup`
  * carries both the DJ billing and a standalone note, and `a.void-event-button` is both the ticket

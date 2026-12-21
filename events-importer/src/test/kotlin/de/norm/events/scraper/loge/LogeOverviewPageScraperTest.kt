@@ -16,11 +16,8 @@ import java.time.LocalDate
 import java.time.LocalTime
 
 /**
- * Unit tests for [LogeOverviewPageScraper].
- *
- * Parses a static snapshot of Loge's `/event-list` page (whose events live in
- * the embedded `wix-warmup-data` JSON) for deterministic, offline-safe testing
- * without HTTP fetching.
+ * Parses a static snapshot of Loge's `/event-list` page (whose events live in the embedded
+ * `wix-warmup-data` JSON).
  */
 class LogeOverviewPageScraperTest {
     private val scraper = LogeOverviewPageScraper()

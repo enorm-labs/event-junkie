@@ -17,8 +17,6 @@ import java.time.LocalDate
 import java.time.LocalTime
 
 /**
- * Unit tests for [TresorDetailPageScraper].
- *
  * The event page exists to supply the two fields the listing lacks — a start time derived from the
  * night's opening set, and a blurb that must be cut off before the venue's standing policy text.
  */

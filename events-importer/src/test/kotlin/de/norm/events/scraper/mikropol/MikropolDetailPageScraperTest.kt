@@ -20,8 +20,6 @@ import java.time.LocalDate
 import java.time.LocalTime
 
 /**
- * Unit tests for [MikropolDetailPageScraper].
- *
  * Uses real detail-page snapshots: a fully-populated sold-out concert (support,
  * description, image, ticket link), a cancelled show, a relocated show whose title prefix
  * is stripped, a plain concert with no support act, a free night with a zero door price, and a

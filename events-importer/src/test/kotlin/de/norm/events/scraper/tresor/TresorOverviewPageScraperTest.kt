@@ -19,8 +19,6 @@ import org.junit.jupiter.api.Test
 import java.time.LocalDate
 
 /**
- * Unit tests for [TresorOverviewPageScraper].
- *
  * Uses a real `/club/events/` snapshot. The listing already groups each night's DJs by floor in the
  * markup, so most of these tests pin the two places judgement was still needed: reducing a branded
  * floor label to the room it names, and dropping the venue's `???` placeholder.

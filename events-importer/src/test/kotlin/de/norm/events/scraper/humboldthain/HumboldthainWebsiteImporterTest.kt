@@ -20,12 +20,9 @@ import java.time.Clock
 import java.time.LocalDate
 
 /**
- * Unit tests for [HumboldthainWebsiteImporter].
- *
- * Uses a saved JSON fixture and a mocked [ApiClient] for deterministic, offline-safe testing
- * without real HTTP requests. The clock is pinned to the day the fixture was captured so the
- * recurrence horizon is reproducible; dropping past-dated events remains the persistence layer's
- * concern (`EventUpsertService`).
+ * The clock is pinned to the day the fixture was captured so the recurrence horizon is
+ * reproducible; dropping past-dated events remains the persistence layer's concern
+ * (`EventUpsertService`).
  */
 class HumboldthainWebsiteImporterTest {
     private lateinit var importer: HumboldthainWebsiteImporter

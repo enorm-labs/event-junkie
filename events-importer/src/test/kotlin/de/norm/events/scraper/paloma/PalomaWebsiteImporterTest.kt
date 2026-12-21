@@ -16,7 +16,6 @@ import org.junit.jupiter.api.Test
 import java.time.Clock
 import java.time.Instant
 
-/** Unit tests for [PalomaWebsiteImporter]. */
 class PalomaWebsiteImporterTest {
     private lateinit var importer: PalomaWebsiteImporter
     private val htmlFetcher: HtmlFetcher = mockk()

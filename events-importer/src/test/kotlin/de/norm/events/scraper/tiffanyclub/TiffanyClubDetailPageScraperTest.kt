@@ -10,7 +10,6 @@ import io.kotest.matchers.string.shouldStartWith
 import org.jsoup.Jsoup
 import org.junit.jupiter.api.Test
 
-/** Unit tests for [TiffanyClubDetailPageScraper]. */
 class TiffanyClubDetailPageScraperTest {
     private val scraper = TiffanyClubDetailPageScraper()
 

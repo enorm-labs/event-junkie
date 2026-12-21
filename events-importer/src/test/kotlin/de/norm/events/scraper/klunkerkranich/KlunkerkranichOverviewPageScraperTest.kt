@@ -20,8 +20,6 @@ import java.time.LocalTime
 import java.time.ZoneId
 
 /**
- * Unit tests for [KlunkerkranichOverviewPageScraper].
- *
  * Uses a real `/events/` snapshot of the venue's ten-day rolling programme. Every night in it
  * carries an ISO date in its slug, so the year-less fallback — the listing prints "Mittwoch, 05.
  * August" and no year anywhere — is exercised against a hand-built card instead.

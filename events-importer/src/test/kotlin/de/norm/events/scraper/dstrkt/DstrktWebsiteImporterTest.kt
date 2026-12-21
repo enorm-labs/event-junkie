@@ -13,7 +13,6 @@ import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 
-/** Unit tests for [DstrktWebsiteImporter]. */
 class DstrktWebsiteImporterTest {
     private lateinit var importer: DstrktWebsiteImporter
     private val htmlFetcher: HtmlFetcher = mockk()

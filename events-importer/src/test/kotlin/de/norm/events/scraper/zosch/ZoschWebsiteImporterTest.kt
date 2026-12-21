@@ -15,7 +15,6 @@ import org.jsoup.Jsoup
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 
-/** Unit tests for [ZoschWebsiteImporter]. */
 class ZoschWebsiteImporterTest {
     private lateinit var importer: ZoschWebsiteImporter
     private val htmlFetcher: HtmlFetcher = mockk()

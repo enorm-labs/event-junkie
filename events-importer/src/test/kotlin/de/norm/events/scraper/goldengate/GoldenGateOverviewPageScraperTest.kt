@@ -27,8 +27,6 @@ import java.time.LocalDate
 import java.time.LocalTime
 
 /**
- * Unit tests for [GoldenGateOverviewPageScraper].
- *
  * Uses a real homepage snapshot of the announced Thursday–Saturday block, plus hand-built documents
  * for the shapes the live page does not currently show (a night with no lineup, a date line without
  * a time). The fixture is what proves the parser keys off heading *content* rather than Elementor's

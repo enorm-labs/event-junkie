@@ -27,8 +27,6 @@ import java.time.LocalTime
 import java.time.ZoneId
 
 /**
- * Unit tests for [KaterOverviewPageScraper].
- *
  * Uses a real homepage snapshot pinned to a fixed clock, since the venue's dates carry a weekday
  * but no year. The behaviour worth pinning is the lineup rule: only a summary carrying the venue's
  * `____` floor rule is read as a lineup, so the garden evenings, the film night and the residency's

@@ -16,12 +16,7 @@ import org.jsoup.Jsoup
 import org.junit.jupiter.api.Test
 import java.math.BigDecimal
 
-/**
- * Unit tests for [QuasimodoDetailPageScraper].
- *
- * Parses static snapshots of Quasimodo `/events/<slug>-<postId>` pages for deterministic,
- * offline-safe testing without HTTP fetching.
- */
+/** Parses static snapshots of Quasimodo `/events/<slug>-<postId>` pages. */
 class QuasimodoDetailPageScraperTest {
     private val scraper = QuasimodoDetailPageScraper()
 

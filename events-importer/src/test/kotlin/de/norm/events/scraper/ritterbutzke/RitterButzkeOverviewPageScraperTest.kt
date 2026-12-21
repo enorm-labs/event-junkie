@@ -13,12 +13,7 @@ import org.jsoup.Jsoup
 import org.junit.jupiter.api.Test
 import java.time.LocalDate
 
-/**
- * Unit tests for [RitterButzkeOverviewPageScraper].
- *
- * Parses a static snapshot of Ritter Butzke's `/events` page for deterministic, offline-safe
- * testing without HTTP fetching.
- */
+/** Parses a static snapshot of Ritter Butzke's `/events` page. */
 class RitterButzkeOverviewPageScraperTest {
     private val scraper = RitterButzkeOverviewPageScraper()
     private val baseUrl = "https://club.ritterbutzke.com/events"

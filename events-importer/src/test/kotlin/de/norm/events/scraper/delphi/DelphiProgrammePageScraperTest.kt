@@ -19,11 +19,9 @@ import java.time.LocalDate
 import java.time.LocalTime
 
 /**
- * Unit tests for [DelphiProgrammePageScraper].
- *
- * Parses a static snapshot of the Theater im Delphi `/programm/` page for deterministic,
- * offline-safe testing without HTTP fetching. The fixture keeps the page's leaked record dump
- * alongside the rendered table, so the price join is exercised on real data.
+ * Parses a static snapshot of the Theater im Delphi `/programm/` page. The fixture keeps the
+ * page's leaked record dump alongside the rendered table, so the price join is exercised on real
+ * data.
  */
 class DelphiProgrammePageScraperTest {
     private val scraper = DelphiProgrammePageScraper()

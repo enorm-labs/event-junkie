@@ -25,8 +25,6 @@ import java.math.BigDecimal
 import java.time.LocalDate
 
 /**
- * Unit tests for [LidoWebsiteImporter].
- *
  * Focuses on the overview ↔ detail merge behaviour: the detail page supplies
  * prices/description/ticket/image, while the overview keeps the date, status, sold-out flag, and
  * artist roster. A night the event page types `PARTY` keeps no act, and a teaser entry, which

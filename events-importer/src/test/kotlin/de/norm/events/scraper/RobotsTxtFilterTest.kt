@@ -27,9 +27,7 @@ import kotlin.time.Duration.Companion.seconds
  * from a [RobotsCheck], not how the rules were obtained. [RobotsRulesCacheTest] covers the fetching
  * and the parsing.
  *
- * The distinction that carries the most weight here is report-only versus enforcing. Phase 1 of
- * #790 ships with enforcement off, and a filter that quietly blocked in that state would stop
- * imports across every venue at once.
+ * Report-only mode must never block: a filter that did would stop imports across every venue at once.
  */
 class RobotsTxtFilterTest {
     private val next = mockk<ExchangeFunction>()

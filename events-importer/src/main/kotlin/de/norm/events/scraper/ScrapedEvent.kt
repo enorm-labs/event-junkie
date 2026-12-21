@@ -241,7 +241,7 @@ data class ScrapedEvent(
      * [EventUpsertService][de.norm.events.importing.EventUpsertService] computes it. Null for the
      * overwhelming majority.
      */
-    @Suppress("LongParameterList") // A row-to-response mapper takes one parameter per column it cannot read off the entity.
+    @Suppress("LongParameterList") // One parameter per column the scrape does not hold.
     fun toEventEntity(
         venueId: Long,
         venueSlug: String,

@@ -19,8 +19,6 @@ import java.time.LocalDate
 import java.time.LocalTime
 
 /**
- * Unit tests for [MorphineDetailPageScraper].
- *
  * Uses real detail-page snapshots: a fully-populated night with a sliding-scale price range, a
  * night selling advance tickets through PayPal whose pricing box holds a house rule rather than a
  * price, and a bare night stating a single door price with no image.

@@ -27,8 +27,6 @@ import java.time.LocalDate
 import java.time.LocalTime
 
 /**
- * Unit tests for [BadehausDetailPageScraper].
- *
  * Parses real `/events/<slug>/` detail snapshots and asserts the enriched fields
  * the listing card omits — description, start time (`Beginn`) and promoter.
  */

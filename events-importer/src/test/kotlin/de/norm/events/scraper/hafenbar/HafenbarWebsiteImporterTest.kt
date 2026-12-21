@@ -18,7 +18,6 @@ import org.jsoup.Jsoup
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 
-/** Unit tests for [HafenbarWebsiteImporter]. */
 class HafenbarWebsiteImporterTest {
     private val htmlFetcher: HtmlFetcher = mockk()
     private val importer = HafenbarWebsiteImporter(htmlFetcher)

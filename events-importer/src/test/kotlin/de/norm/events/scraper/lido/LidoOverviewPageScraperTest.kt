@@ -15,8 +15,6 @@ import java.time.LocalDate
 import java.time.LocalTime
 
 /**
- * Unit tests for [LidoOverviewPageScraper].
- *
  * Uses a static HTML fixture with a representative mix of `article.event-ticket`
  * blocks: a concert with a support act, a party, a cancelled concert whose
  * subtitle appends a note after the support line, a "Public Viewing" with no

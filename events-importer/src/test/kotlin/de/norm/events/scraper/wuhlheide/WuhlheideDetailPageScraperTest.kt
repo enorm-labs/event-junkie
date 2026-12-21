@@ -12,12 +12,7 @@ import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.LocalTime
 
-/**
- * Unit tests for [WuhlheideDetailPageScraper].
- *
- * Parses static snapshots of Parkbühne Wuhlheide `/programm/<act>/YYYY-MM-DD` pages for
- * deterministic, offline-safe testing without HTTP fetching.
- */
+/** Parses static snapshots of Parkbühne Wuhlheide `/programm/<act>/YYYY-MM-DD` pages. */
 class WuhlheideDetailPageScraperTest {
     private val scraper = WuhlheideDetailPageScraper()
 

@@ -22,8 +22,6 @@ import java.time.LocalDate
 import java.time.LocalTime
 
 /**
- * Unit tests for [EschschloraqueOverviewPageScraper].
- *
  * Parses a static snapshot of the venue's Drupal 7 home page. No clock is needed: every date
  * arrives as a full RDFa `content` datetime, so parsing is already deterministic.
  *

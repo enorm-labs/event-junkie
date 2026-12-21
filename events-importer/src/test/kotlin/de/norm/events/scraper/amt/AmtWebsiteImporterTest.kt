@@ -20,8 +20,6 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 
 /**
- * Unit tests for [AmtWebsiteImporter].
- *
  * Mocks [HtmlFetcher] so the whole multi-page fetch (entry page → month pages) runs offline against
  * the saved fixtures.
  */

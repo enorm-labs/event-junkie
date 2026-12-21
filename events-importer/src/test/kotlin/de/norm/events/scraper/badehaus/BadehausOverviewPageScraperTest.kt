@@ -18,8 +18,6 @@ import java.time.LocalDate
 import java.time.LocalTime
 
 /**
- * Unit tests for [BadehausOverviewPageScraper].
- *
  * Parses the real `/events/` listing snapshot and asserts card extraction plus the
  * CSS-class-based sold-out / relocated status signals.
  */

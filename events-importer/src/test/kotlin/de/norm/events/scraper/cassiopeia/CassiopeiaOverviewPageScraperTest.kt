@@ -11,8 +11,6 @@ import java.time.LocalDate
 import java.time.ZoneOffset
 
 /**
- * Unit tests for [CassiopeiaOverviewPageScraper].
- *
  * Focuses on the deduplication logic that prefers Webflow CMS canonical
  * URLs (with numeric ID suffix) over legacy plain-text slugs. The clock is pinned to
  * 2026-05-01 — before every synthetic fixture date — so events count as upcoming and

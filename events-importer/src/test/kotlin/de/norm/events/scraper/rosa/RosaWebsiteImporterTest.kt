@@ -14,7 +14,6 @@ import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 
-/** Unit tests for [RosaWebsiteImporter]. */
 class RosaWebsiteImporterTest {
     private lateinit var importer: RosaWebsiteImporter
     private val htmlFetcher: HtmlFetcher = mockk()

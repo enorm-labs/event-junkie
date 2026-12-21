@@ -13,11 +13,8 @@ import java.time.LocalDate
 import java.time.LocalTime
 
 /**
- * Unit tests for [BinuuOverviewPageScraper].
- *
- * Parses a static snapshot of Bi Nuu's `/de/events` listing (whose events live
- * in the embedded SvelteKit `data.events[]` payload) for deterministic,
- * offline-safe testing without HTTP fetching.
+ * Parses a static snapshot of Bi Nuu's `/de/events` listing (whose events live in the embedded
+ * SvelteKit `data.events[]` payload).
  */
 class BinuuOverviewPageScraperTest {
     private val scraper = BinuuOverviewPageScraper()

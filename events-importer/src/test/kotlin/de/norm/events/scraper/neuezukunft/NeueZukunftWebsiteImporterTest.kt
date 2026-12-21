@@ -21,12 +21,8 @@ import java.time.LocalDate
 import java.time.ZoneId
 
 /**
- * Unit tests for [NeueZukunftWebsiteImporter].
- *
- * Uses a saved JSON fixture and a mocked [ApiClient] for deterministic,
- * offline-safe testing without real HTTP requests. The clock is pinned so the recurrence
- * horizon is reproducible; dropping past-dated events is the persistence layer's concern
- * (`EventUpsertService`).
+ * The clock is pinned so the recurrence horizon is reproducible; dropping past-dated events is the
+ * persistence layer's concern (`EventUpsertService`).
  */
 class NeueZukunftWebsiteImporterTest {
     private lateinit var importer: NeueZukunftWebsiteImporter

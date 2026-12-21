@@ -16,8 +16,6 @@ import org.jsoup.Jsoup
 import org.junit.jupiter.api.Test
 
 /**
- * Unit tests for [KaterWebsiteImporter].
- *
  * Uses a static HTML fixture and a mocked [HtmlFetcher]. Kater is a single-page source — neither
  * its REST route nor its `/event/<slug>` pages carry usable data — so the importer must never
  * request anything beyond the homepage.

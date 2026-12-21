@@ -17,12 +17,7 @@ import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.LocalTime
 
-/**
- * Unit tests for [AstraDetailPageScraper].
- *
- * Uses static HTML fixtures derived from real Astra detail pages for
- * deterministic, offline-safe testing without HTTP fetching.
- */
+/** Uses static HTML fixtures derived from real Astra detail pages. */
 class AstraDetailPageScraperTest {
     private val scraper = AstraDetailPageScraper()
 

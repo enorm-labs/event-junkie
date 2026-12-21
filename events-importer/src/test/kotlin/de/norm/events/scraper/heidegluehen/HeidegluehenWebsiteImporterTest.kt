@@ -20,9 +20,6 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import java.time.LocalDate
 
-/**
- * Unit tests for [HeidegluehenWebsiteImporter].
- */
 class HeidegluehenWebsiteImporterTest {
     private lateinit var importer: HeidegluehenWebsiteImporter
     private val htmlFetcher: HtmlFetcher = mockk()

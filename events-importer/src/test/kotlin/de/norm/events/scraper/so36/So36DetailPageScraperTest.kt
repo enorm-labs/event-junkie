@@ -18,8 +18,6 @@ import java.time.LocalDate
 import java.time.LocalTime
 
 /**
- * Unit tests for [So36DetailPageScraper].
- *
  * Parses static detail-page fixtures for a concert and a party and asserts the
  * per-field extraction, including the concert-only artist roster and the
  * price/ticket fields that parties lack.

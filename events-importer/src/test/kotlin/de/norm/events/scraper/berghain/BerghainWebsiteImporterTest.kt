@@ -31,8 +31,6 @@ import java.time.LocalDate
 import java.time.ZoneOffset
 
 /**
- * Unit tests for [BerghainWebsiteImporter].
- *
  * The overview fetch returns the saved `/de/program/` snapshot. Detail fetches are
  * stubbed: one event's detail page (BUTOH Batorū / id 80835) returns the full
  * snapshot so the merge can be asserted, while every other detail fetch returns an

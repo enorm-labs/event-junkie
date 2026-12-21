@@ -18,8 +18,6 @@ import java.time.LocalDate
 import java.time.LocalTime
 
 /**
- * Unit tests for [ColumbiaTheaterDetailPageScraper].
- *
  * Uses real `/event/<slug>/` snapshots covering the page variants that matter: a plain concert
  * (with a doubled ticket `href`), a show with media presenters, a cancelled show, a relocated show
  * with no times and no ticket block, a rescheduled show whose header carries both its old and

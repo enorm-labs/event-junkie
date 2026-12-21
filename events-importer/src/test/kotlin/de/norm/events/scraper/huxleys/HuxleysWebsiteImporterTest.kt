@@ -25,8 +25,6 @@ import java.time.LocalDate
 import java.time.LocalTime
 
 /**
- * Unit tests for [HuxleysWebsiteImporter].
- *
  * Uses static HTML fixtures and a mocked [HtmlFetcher]. The focus is the merge, which is unusual
  * here in two ways: the detail page has no heading, so the **overview's** title wins; and a
  * relocation is announced only in the listing's change note, so the overview's status wins too.

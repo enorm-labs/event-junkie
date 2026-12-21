@@ -25,8 +25,6 @@ import org.junit.jupiter.api.Test
 import java.math.BigDecimal
 
 /**
- * Unit tests for [BarJederVernunftWebsiteImporter].
- *
  * Uses saved snapshots of the calendar page and both show pages it links to, with
  * [HtmlFetcher] mocked so no real HTTP requests are made. The fixture calendar is a
  * 27-date residency plus one guest night, which is exactly the shape the importer's

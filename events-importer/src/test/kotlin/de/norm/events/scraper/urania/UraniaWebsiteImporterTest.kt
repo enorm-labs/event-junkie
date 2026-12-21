@@ -22,8 +22,6 @@ import java.time.LocalDate
 import java.time.LocalTime
 
 /**
- * Unit tests for [UraniaWebsiteImporter].
- *
  * Only three event pages are stubbed; every other detail fetch throws, exercising the base class's
  * degrade-to-calendar fallback.
  */

@@ -17,8 +17,6 @@ import java.time.LocalTime
 import java.time.ZoneOffset
 
 /**
- * Unit tests for [WildAtHeartOverviewPageScraper].
- *
  * Uses a fixed clock (2026-07-10, just before the fixture's first event) so weekday-based
  * year inference is deterministic (15 July 2026 = Wednesday) and every event counts as
  * upcoming. Parses the real `concerts.php` snapshot plus synthetic fragments for the

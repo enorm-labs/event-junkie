@@ -19,8 +19,6 @@ import java.time.LocalDate
 import java.time.LocalTime
 
 /**
- * Unit tests for [MonarchOverviewPageScraper].
- *
  * Parses the real retro `programm.php` snapshot plus synthetic fragments for the
  * cancellation and ticket-link edge cases the live page did not carry at capture
  * time. Dates carry a full year, so no clock is needed; the scraper returns every

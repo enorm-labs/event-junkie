@@ -23,8 +23,6 @@ import java.time.LocalDate
 import java.time.LocalTime
 
 /**
- * Unit tests for [DelphiWebsiteImporter].
- *
  * Only three production pages are stubbed; every other production fetch throws, exercising the
  * degrade-to-programme-row fallback.
  */

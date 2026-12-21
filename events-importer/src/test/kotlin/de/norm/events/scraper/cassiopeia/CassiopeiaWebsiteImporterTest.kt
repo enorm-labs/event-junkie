@@ -30,13 +30,10 @@ import java.time.LocalTime
 import java.time.ZoneOffset
 
 /**
- * Unit tests for [CassiopeiaWebsiteImporter].
- *
- * Uses static HTML fixtures that mirror the real Webflow CMS structure for
- * deterministic, offline-safe testing. The listing page fixture
- * (`cassiopeia-club.html`) provides fallback data, while per-event detail
- * page fixtures serve as the primary data source — matching the production
- * data flow where [CassiopeiaDetailPageScraper] is the primary extractor.
+ * Uses static HTML fixtures that mirror the real Webflow CMS structure. The listing page fixture
+ * (`cassiopeia-club.html`) provides fallback data, while per-event detail page fixtures serve as
+ * the primary data source — matching the production data flow where [CassiopeiaDetailPageScraper]
+ * is the primary extractor.
  *
  * [HtmlFetcher] is mocked so the importer returns fixture content without making real
  * HTTP requests. The clock is pinned to 2026-05-01 — before every fixture event — so the

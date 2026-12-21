@@ -19,8 +19,6 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 
 /**
- * Unit tests for [MigasWebsiteImporter].
- *
  * The conditional-request tests are the point of this class: migas' `Last-Modified` tracks page
  * edits while the listing itself rolls forward daily, so replaying it would freeze the programme.
  */

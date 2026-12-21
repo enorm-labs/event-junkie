@@ -22,8 +22,6 @@ import org.junit.jupiter.api.Test
 import java.time.LocalDate
 
 /**
- * Unit tests for [BinuuWebsiteImporter].
- *
  * Focuses on the overview → detail merge behaviour: the detail payload is authoritative, and
  * events fall back to overview data when a detail page cannot be parsed.
  */

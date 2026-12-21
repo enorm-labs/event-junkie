@@ -17,8 +17,6 @@ import java.time.LocalTime
 import java.time.ZoneOffset
 
 /**
- * Unit tests for [JunctionBarDjOverviewPageScraper].
- *
  * Uses a fixed clock (2026-06-01) — before the snapshot's earliest date (5.6.) — so
  * weekday-based year inference stays deterministic.
  */

@@ -15,12 +15,7 @@ import org.junit.jupiter.api.Test
 import java.time.LocalDate
 import java.time.LocalTime
 
-/**
- * Unit tests for [UraniaCalendarPageScraper].
- *
- * Parses a static snapshot of the Urania's `/kalender/` page for deterministic, offline-safe
- * testing without HTTP fetching.
- */
+/** Parses a static snapshot of the Urania's `/kalender/` page. */
 class UraniaCalendarPageScraperTest {
     private val scraper = UraniaCalendarPageScraper()
     private val baseUrl = "https://www.urania.de/kalender/"

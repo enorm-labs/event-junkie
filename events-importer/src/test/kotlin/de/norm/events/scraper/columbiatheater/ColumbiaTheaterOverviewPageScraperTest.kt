@@ -16,8 +16,6 @@ import org.junit.jupiter.api.Test
 import java.time.LocalDate
 
 /**
- * Unit tests for [ColumbiaTheaterOverviewPageScraper].
- *
  * Uses a real homepage snapshot with a representative mix of `a.item` cards: plain concerts, a
  * co-billed show, a card whose billing rows split a support act from a DJ, a cancelled and a
  * relocated show, and the duplicate pair a rescheduled show renders (an `X`-prefixed placeholder

@@ -18,8 +18,6 @@ import java.time.Instant
 import java.time.ZoneOffset
 
 /**
- * Unit tests for [RoadrunnerWebsiteImporter].
- *
  * The clock is pinned to 2026-05-01 — before the fixture's single event (29 May 2026) — so the
  * scraper's past-event cutoff keeps it and weekday-based year inference stays deterministic.
  */

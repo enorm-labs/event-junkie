@@ -17,11 +17,8 @@ import java.time.LocalDate
 import java.time.LocalTime
 
 /**
- * Unit tests for [RitterButzkeDetailPageScraper].
- *
- * Parses static snapshots of Ritter Butzke `/event/DDMMYY-<Name>` pages for deterministic,
- * offline-safe testing without HTTP fetching. The snapshots predate the pages' JSON-LD, so their
- * lineups come from the rendered rows.
+ * Parses static snapshots of Ritter Butzke `/event/DDMMYY-<Name>` pages. The snapshots predate the
+ * pages' JSON-LD, so their lineups come from the rendered rows.
  */
 class RitterButzkeDetailPageScraperTest {
     private val scraper = RitterButzkeDetailPageScraper(readsDescription = true, lineupFromJsonLd = true)

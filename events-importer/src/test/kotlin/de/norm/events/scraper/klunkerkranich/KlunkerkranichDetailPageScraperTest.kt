@@ -15,8 +15,6 @@ import org.junit.jupiter.api.Test
 import java.math.BigDecimal
 
 /**
- * Unit tests for [KlunkerkranichDetailPageScraper].
- *
  * The event page contributes a blurb, an entry charge and the full-size poster, so these cover the
  * price shapes the venue writes — a range charged by arrival time, a lone figure, a presale-only figure — and the
  * boilerplate the blurb has to be cut out of.

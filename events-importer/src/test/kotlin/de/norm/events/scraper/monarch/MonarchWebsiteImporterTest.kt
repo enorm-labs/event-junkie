@@ -14,9 +14,6 @@ import org.jsoup.Jsoup
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 
-/**
- * Unit tests for [MonarchWebsiteImporter].
- */
 class MonarchWebsiteImporterTest {
     private lateinit var importer: MonarchWebsiteImporter
     private val htmlFetcher: HtmlFetcher = mockk()

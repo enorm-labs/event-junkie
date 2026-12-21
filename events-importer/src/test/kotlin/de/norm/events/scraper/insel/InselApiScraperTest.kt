@@ -27,8 +27,6 @@ import java.time.LocalDate
 import java.time.LocalTime
 
 /**
- * Unit tests for [InselApiScraper].
- *
  * Driven by the venue's real Gatsby static-query artefact, trimmed to the 39 upcoming events plus
  * the last two past ones (the live artefact carries the whole archive back to 2022 — 444 events —
  * and its responsive `srcSet` strings, none of which the parser reads). A fixed [Clock] pins the

@@ -23,8 +23,6 @@ import java.time.LocalDate
 import java.time.LocalTime
 
 /**
- * Unit tests for [ZitadelleWebsiteImporter].
- *
  * Only three detail pages are stubbed; every other detail fetch throws, exercising the base
  * class's degrade-to-overview fallback.
  */

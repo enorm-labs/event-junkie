@@ -19,7 +19,6 @@ import org.junit.jupiter.api.Test
 import java.math.BigDecimal
 import java.time.LocalTime
 
-/** Unit tests for [ZigZagDetailPageScraper]. */
 class ZigZagDetailPageScraperTest {
     private val scraper = ZigZagDetailPageScraper()
 

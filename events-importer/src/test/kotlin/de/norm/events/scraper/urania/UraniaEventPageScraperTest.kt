@@ -17,10 +17,8 @@ import java.time.LocalDate
 import java.time.LocalTime
 
 /**
- * Unit tests for [UraniaEventPageScraper].
- *
- * Parses static snapshots of Urania `/event/<slug>/` pages for deterministic, offline-safe testing
- * without HTTP fetching — one paid, one free, one free by e-mail booking, one that states no admission at all.
+ * Parses static snapshots of Urania `/event/<slug>/` pages — one paid, one free, one free by
+ * e-mail booking, one that states no admission at all.
  */
 class UraniaEventPageScraperTest {
     private val scraper = UraniaEventPageScraper()

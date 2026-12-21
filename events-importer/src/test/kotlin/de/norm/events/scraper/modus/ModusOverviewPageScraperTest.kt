@@ -12,12 +12,7 @@ import org.jsoup.Jsoup
 import org.junit.jupiter.api.Test
 import java.time.LocalDate
 
-/**
- * Unit tests for [ModusOverviewPageScraper].
- *
- * Parses a static snapshot of Modus Berlin's `/events` page for deterministic, offline-safe
- * testing without HTTP fetching.
- */
+/** Parses a static snapshot of Modus Berlin's `/events` page. */
 class ModusOverviewPageScraperTest {
     private val scraper = ModusOverviewPageScraper()
     private val baseUrl = "https://modus-berlin.de/events"

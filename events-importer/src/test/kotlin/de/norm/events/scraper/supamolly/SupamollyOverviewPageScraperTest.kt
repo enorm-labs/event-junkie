@@ -17,8 +17,6 @@ import java.time.LocalDate
 import java.time.LocalTime
 
 /**
- * Unit tests for [SupamollyOverviewPageScraper].
- *
  * Uses saved snapshots of the real Supamolly programme page as regression fixtures: September
  * 2026 bills the café social with its time in the name, October 2026 without, and November 2026
  * bills party names, a `Lieve:` label and a DJ list, and December 2026 a poster row stamped 23:30. Every row id

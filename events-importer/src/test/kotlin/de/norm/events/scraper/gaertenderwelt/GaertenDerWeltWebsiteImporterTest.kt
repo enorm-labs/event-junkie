@@ -25,8 +25,6 @@ import java.time.LocalDate
 import java.time.LocalTime
 
 /**
- * Unit tests for [GaertenDerWeltWebsiteImporter].
- *
  * Mocks [HtmlFetcher] so the whole walk (listing pages → per-event detail pages) runs offline
  * against the saved fixtures. Three listing pages are stubbed — the live first page, its second,
  * and the live *last* page, which renders no "nächste" link and therefore ends the walk. Only the

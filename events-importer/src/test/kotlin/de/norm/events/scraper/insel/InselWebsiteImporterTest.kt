@@ -26,13 +26,11 @@ import java.time.Instant
 import java.time.LocalTime
 
 /**
- * Unit tests for [InselWebsiteImporter].
- *
- * Uses static JSON fixtures and a mocked [ApiClient] for deterministic, offline-safe testing. What
- * matters here is the artefact discovery: the importer must read the page's `staticQueryHashes`,
- * try each candidate in the order Gatsby wrote them, and stop at the first one that is the
- * programme query — skipping the sibling query that publishes the same collection projected down to
- * bare dates — and then read each upcoming night's own page, which holds its text since 2026-12-01 (#5849).
+ * What matters here is the artefact discovery: the importer must read the page's
+ * `staticQueryHashes`, try each candidate in the order Gatsby wrote them, and stop at the first
+ * one that is the programme query — skipping the sibling query that publishes the same collection
+ * projected down to bare dates — and then read each upcoming night's own page, which holds its
+ * text since 2026-12-01 (#5849).
  */
 class InselWebsiteImporterTest {
     private val apiClient: ApiClient = mockk()

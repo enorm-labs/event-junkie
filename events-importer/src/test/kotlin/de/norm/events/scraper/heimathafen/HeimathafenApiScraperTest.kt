@@ -31,8 +31,6 @@ import java.time.LocalTime
 import java.time.ZoneId
 
 /**
- * Unit tests for [HeimathafenApiScraper].
- *
  * Uses a real page of the venue's WP REST response, pinned to a fixed clock (the capture date) so
  * the past-performance cut-off is deterministic. The fixture is what proves the central behaviour:
  * the archive is dominated by past posts, one post expands into many dated performances, and the

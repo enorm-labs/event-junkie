@@ -16,11 +16,9 @@ import java.time.LocalDate
 import java.time.LocalTime
 
 /**
- * Unit tests for [MadameClaudeApiScraper].
- *
  * Parses a saved snapshot of Madame Claude's WordPress REST API response
- * (`/wp-json/wp/v2/event?_embed=wp:featuredmedia`) for deterministic, offline-safe testing
- * without HTTP fetching. The fixture pins one event of every ACF `event_type` the venue uses.
+ * (`/wp-json/wp/v2/event?_embed=wp:featuredmedia`). The fixture pins one event of every ACF
+ * `event_type` the venue uses.
  */
 class MadameClaudeApiScraperTest {
     private val scraper = MadameClaudeApiScraper()

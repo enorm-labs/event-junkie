@@ -19,8 +19,6 @@ import java.time.Instant
 import java.time.ZoneId
 
 /**
- * Unit tests for [HeimathafenWebsiteImporter].
- *
  * Uses a mocked [ApiClient] so the paging contract is exercised offline. That contract is the
  * point of this importer: upcoming performances are scattered across the whole archive, so it must
  * keep requesting pages until one comes back short — and must never request the page *after* the

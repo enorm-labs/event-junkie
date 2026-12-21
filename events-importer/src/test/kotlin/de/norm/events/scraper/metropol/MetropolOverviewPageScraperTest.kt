@@ -16,12 +16,7 @@ import org.junit.jupiter.api.Test
 import java.time.LocalDate
 import java.time.LocalTime
 
-/**
- * Unit tests for [MetropolOverviewPageScraper].
- *
- * Parses a static snapshot of Metropol's `/events/` listing (2026-11-30) for deterministic,
- * offline-safe testing without HTTP fetching.
- */
+/** Parses a static snapshot of Metropol's `/events/` listing (2026-11-30). */
 class MetropolOverviewPageScraperTest {
     private val scraper = MetropolOverviewPageScraper()
     private val baseUrl = "https://metropol-berlin.de/events/"

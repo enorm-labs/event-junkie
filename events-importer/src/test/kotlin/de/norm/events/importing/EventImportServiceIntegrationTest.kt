@@ -41,16 +41,7 @@ import java.util.UUID
 import java.util.concurrent.atomic.AtomicInteger
 
 /**
- * Integration test for the full event import pipeline with real database records.
- *
- * Unlike [EventImportServiceTest] which uses mocks, this test exercises the
- * complete upsert → cleanup pipeline against a real PostgreSQL database
- * via Testcontainers, verifying that events, artists, and associations are
- * correctly created, updated, and cleaned up.
- *
- * A mock [EventImporter] is injected via [TestConfiguration] to control
- * what the scraper "returns" without making real HTTP requests — the focus
- * is on the database pipeline, not the scraping logic.
+ * The upsert → cleanup pipeline against a real PostgreSQL, with a mock [EventImporter] in place of the scrape.
  *
  * **This is the one context fork in the module that was kept (#965)**, and the `@Import` is why: it
  * puts a `@Primary` mock in the context, which is a different context configuration and so a second

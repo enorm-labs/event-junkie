@@ -15,9 +15,6 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import java.time.LocalDate
 
-/**
- * Unit tests for [EschschloraqueWebsiteImporter].
- */
 class EschschloraqueWebsiteImporterTest {
     private lateinit var importer: EschschloraqueWebsiteImporter
     private val htmlFetcher: HtmlFetcher = mockk()

@@ -15,8 +15,6 @@ import java.time.LocalDate
 import java.time.LocalTime
 
 /**
- * Unit tests for [VelomaxOverviewPageScraper].
- *
  * Uses a real snapshot of the shared `/events` listing, which interleaves all three halls. The
  * behaviours worth pinning are the filters — each hall must see only its own entries, and the
  * arena's sport fixtures must be excluded entirely (the fixture holds 85 entries of which 32 are

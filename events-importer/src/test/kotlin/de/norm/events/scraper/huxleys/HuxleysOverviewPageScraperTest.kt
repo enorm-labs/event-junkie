@@ -14,8 +14,6 @@ import java.time.LocalDate
 import java.time.LocalTime
 
 /**
- * Unit tests for [HuxleysOverviewPageScraper].
- *
  * Uses a real `/events` snapshot covering the card variants: a plain show, a sold-out one, a
  * cancelled one, and the four shapes of `.anderungen` change note — a move to another house, a move
  * *into* Huxleys, a new date, and notes that are not status changes at all ("Zusatzshow",

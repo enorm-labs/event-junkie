@@ -4,8 +4,6 @@ import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
 
 /**
- * Unit tests for [SlugGenerator].
- *
  * The transliteration cases are real names taken from the seeded artist and venue data —
  * each one a slug that silently lost a letter before the `NON_DECOMPOSING_LATIN`
  * replacements were added.

@@ -28,8 +28,6 @@ import org.slf4j.LoggerFactory
 import java.time.LocalTime
 
 /**
- * Unit tests for [BadehausWebsiteImporter].
- *
  * Two detail pages (a concert with a promoter + start time, and a plain concert) are stubbed
  * explicitly; every other discovered event degrades to its overview data. Focuses on the overview
  * ↔ detail merge.

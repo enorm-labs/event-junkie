@@ -9,8 +9,6 @@ import org.junit.jupiter.api.Test
 import java.time.LocalDate
 
 /**
- * Unit tests for [So36OverviewPageScraper].
- *
  * Parses the static `/tickets` overview fixture and asserts discovery of event
  * detail URLs, id/date extraction from the product path, and title extraction
  * from the link text.

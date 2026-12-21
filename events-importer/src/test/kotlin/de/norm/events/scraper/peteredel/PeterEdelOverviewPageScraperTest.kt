@@ -24,8 +24,6 @@ import java.time.LocalDate
 import java.time.LocalTime
 
 /**
- * Unit tests for [PeterEdelOverviewPageScraper].
- *
  * Driven by a real snapshot of `/events/`, which covers the shapes that matter: seven month headings
  * supplying the year for their year-less rows (including two that roll into the next year), separate
  * and collapsed doors/start labels, a transposed pair, from-prices and TBA box-office lines, a

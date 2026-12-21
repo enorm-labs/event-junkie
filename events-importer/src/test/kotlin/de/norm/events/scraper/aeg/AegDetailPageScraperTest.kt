@@ -20,8 +20,7 @@ import java.time.LocalTime
 /**
  * Unit tests for [AegDetailPageScraper], the detail parser shared by the two Berlin AEG venues.
  *
- * Parses static snapshots of both venues' `/events/detail/<slug>/<YYYY-MM-DD-HHMM>` pages for
- * deterministic, offline-safe testing without HTTP fetching.
+ * Parses static snapshots of both venues' `/events/detail/<slug>/<YYYY-MM-DD-HHMM>` pages.
  */
 class AegDetailPageScraperTest {
     private val scraper = AegDetailPageScraper()

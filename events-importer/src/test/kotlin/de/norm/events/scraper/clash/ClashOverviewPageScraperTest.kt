@@ -17,8 +17,6 @@ import java.time.LocalDate
 import java.time.LocalTime
 
 /**
- * Unit tests for [ClashOverviewPageScraper].
- *
  * Parses the saved homepage fixture and asserts the extracted fields, including a
  * fully-populated representative event, title-based type inference (quiz), and the
  * sparse-data edge cases (no subtitle / no ticket link / midnight placeholder time).

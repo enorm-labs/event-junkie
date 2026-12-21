@@ -23,11 +23,7 @@ import org.junit.jupiter.api.Test
 import java.math.BigDecimal
 import java.time.LocalDate
 
-/**
- * Unit tests for [AstraWebsiteImporter].
- *
- * Focuses on the overview ↔ detail merge behaviour.
- */
+/** Focuses on the overview ↔ detail merge behaviour. */
 class AstraWebsiteImporterTest {
     private val htmlFetcher: HtmlFetcher = mockk()
     private lateinit var importer: AstraWebsiteImporter

@@ -16,8 +16,6 @@ import java.time.LocalDate
 import java.time.LocalTime
 
 /**
- * Unit tests for [JunctionBarMusicOverviewPageScraper].
- *
  * Parses the saved July 2026 monthly program snapshot. The year comes from the page URL's
  * `07_2026` month folder, so no clock is needed — dates are fully deterministic.
  */

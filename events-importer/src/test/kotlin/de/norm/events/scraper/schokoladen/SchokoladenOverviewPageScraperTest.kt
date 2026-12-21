@@ -21,12 +21,7 @@ import org.junit.jupiter.api.Test
 import java.time.LocalDate
 import java.time.LocalTime
 
-/**
- * Unit tests for [SchokoladenOverviewPageScraper].
- *
- * Uses a static HTML snapshot of the real Schokoladen Mitte homepage for
- * deterministic, offline-safe testing.
- */
+/** Uses a static HTML snapshot of the real Schokoladen Mitte homepage. */
 class SchokoladenOverviewPageScraperTest {
     private val scraper = SchokoladenOverviewPageScraper()
     private val baseUrl = "https://www.schokoladen-mitte.de/"

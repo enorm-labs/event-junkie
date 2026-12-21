@@ -19,8 +19,6 @@ import java.time.LocalDate
 import java.time.LocalTime
 
 /**
- * Unit tests for [HuxleysDetailPageScraper].
- *
  * Uses real `/event/<slug>` snapshots covering a plain show, a sold-out one, a cancelled one, and
  * one that both states a price and is relocated. The taxonomy assertions matter most: genre and
  * promoter exist only as slugs on the `article` element, so they are what a theme change would

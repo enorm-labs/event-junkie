@@ -16,12 +16,9 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 
 /**
- * Unit tests for [ZennerWebsiteImporter].
- *
- * Uses the saved page-data snapshot and a mocked [ApiClient] for deterministic,
- * offline-safe testing without real HTTP requests. The importer runs on the system clock,
- * so assertions here stay off the event *count* (which shrinks as the snapshot ages) —
- * [ZennerApiScraperTest] pins a fixed clock and covers the parsed data.
+ * The importer runs on the system clock, so assertions here stay off the event *count* (which
+ * shrinks as the snapshot ages) — [ZennerApiScraperTest] pins a fixed clock and covers the parsed
+ * data.
  */
 class ZennerWebsiteImporterTest {
     private lateinit var importer: ZennerWebsiteImporter

@@ -19,8 +19,6 @@ import java.time.LocalDate
 import java.time.LocalTime
 
 /**
- * Unit tests for [TempodromOverviewPageScraper].
- *
  * Uses a real snapshot of the programme page, whose JSON-LD carries the venue's entire programme.
  * Several assertions exist because the machine-readable fields do *not* match the display formats
  * the shared helpers expect — a timestamp carries seconds and a price carries no currency sign —

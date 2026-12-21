@@ -16,8 +16,6 @@ import java.time.LocalTime
 import java.time.ZoneOffset
 
 /**
- * Unit tests for [AlteKantineOverviewPageScraper].
- *
  * Uses a real homepage snapshot (10 Content Views items) and a fixed clock
  * (2026-07-01, before the snapshot's earliest date 13.07.) so the year inferred
  * from the year-less `DD.MM.` dates is deterministic. The overview carries no kind

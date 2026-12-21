@@ -18,8 +18,6 @@ import java.time.LocalDate
 import java.time.ZoneOffset
 
 /**
- * Unit tests for [ArcanoaWebsiteImporter].
- *
  * The clock is pinned to 2026-07-20 — before the fixture's earliest date (22.07.) — so
  * weekday-based year inference is deterministic.
  */

@@ -21,8 +21,6 @@ import java.time.LocalDate
 import java.time.LocalTime
 
 /**
- * Unit tests for [LogeWebsiteImporter].
- *
  * Focuses on the overview → detail merge: the detail page supplies the price and status while the
  * overview supplies the artist roster, and events fall back to overview data when a detail page
  * cannot be parsed.

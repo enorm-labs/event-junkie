@@ -16,12 +16,6 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import java.time.LocalDate
 
-/**
- * Unit tests for [CosmicComedyWebsiteImporter].
- *
- * Uses static JSON fixtures and a mocked [ApiClient] for deterministic, offline-safe testing
- * without real HTTP requests.
- */
 class CosmicComedyWebsiteImporterTest {
     private lateinit var importer: CosmicComedyWebsiteImporter
     private val apiClient: ApiClient = mockk()

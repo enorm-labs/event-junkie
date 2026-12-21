@@ -45,11 +45,8 @@ private fun describe(
  * WebClient [ExchangeFilterFunction] that checks every outbound scraper request against the target
  * host's `robots.txt`.
  *
- * **This is ADR-007 best-practice #1, moved from a habit into the code.** The rule always said to
- * check a venue's `robots.txt` before writing its importer. Nothing enforced it, and 3 of 80
- * importer packages record having done it. Registered here the check is transparent to scrapers,
- * exactly as [PerHostThrottlingFilter] is for rate limiting, so a new venue is covered by its
- * importer's first request rather than by somebody remembering.
+ * ADR-007 best practice #1, transparent to scrapers as [PerHostThrottlingFilter] is for rate limiting:
+ * a new venue is covered by its importer's first request.
  *
  * **A disallow fails the request.** [ScraperProperties.robotsEnforced] is `true`, so a URL the venue
  * forbids raises [RobotsDisallowedException] and the run fails with the `robots_disallowed` tag.

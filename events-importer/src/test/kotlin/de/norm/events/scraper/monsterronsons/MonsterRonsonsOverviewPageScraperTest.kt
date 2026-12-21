@@ -19,8 +19,6 @@ import java.time.LocalTime
 import java.time.ZoneId
 
 /**
- * Unit tests for [MonsterRonsonsOverviewPageScraper].
- *
  * Parses a static snapshot of the `/events` page captured on 2026-08-06, whose first page runs
  * 6–17 August 2026. The clock is pinned to the capture date so the year inferred from each card's
  * weekday is deterministic, and so no card falls foul of the past-event cutoff.

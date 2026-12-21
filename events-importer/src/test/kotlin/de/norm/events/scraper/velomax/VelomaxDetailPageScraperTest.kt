@@ -16,8 +16,6 @@ import java.time.LocalDate
 import java.time.LocalTime
 
 /**
- * Unit tests for [VelomaxDetailPageScraper].
- *
  * Uses real detail-page snapshots from two of the three hall domains. The point of these tests is
  * that everything comes from the page's schema.org Microdata rather than its rendered markup — and
  * that it stays scoped to the single-event block, since each page also renders a teaser strip

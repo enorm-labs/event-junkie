@@ -12,8 +12,6 @@ import org.junit.jupiter.api.Test
 import java.time.LocalDate
 
 /**
- * Unit tests for [MorphineOverviewPageScraper].
- *
  * Uses a real snapshot of the `/events` listing, whose last row is the dateless `ARCHIVE`
  * navigation link rather than an event.
  */
