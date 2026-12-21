@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Compares what Berlin's listing sites recommend with the events on our site.
 
-    python3 scripts/coverage-check.py due                  # is a run due? the last report is three days old or more
-    python3 scripts/coverage-check.py read                 # the curated pages as text, into temp/coverage-check/<date>/
-    python3 scripts/coverage-check.py match picks.tsv      # each pick against our upcoming events
+    python3 scripts/event-gaps.py due                  # is a run due? the last report is three days old or more
+    python3 scripts/event-gaps.py read                 # the curated pages as text, into temp/event-gaps/<date>/
+    python3 scripts/event-gaps.py match picks.tsv      # each pick against our upcoming events
 
-Read-only, and it posts nothing. `/coverage-check` runs it: a person or an agent reads the texts and writes the picks,
+Read-only, and it posts nothing. `/event-gaps` runs it: a person or an agent reads the texts and writes the picks,
 because the pages are prose and no parser holds across the sites.
 
 `read` obeys each site's robots.txt, reads a handful of pages a site, and names the pages that only a browser may open.
@@ -329,10 +329,10 @@ def due(reports, today):
     """The line `/daily-check` prints, from the names of the reports in temp/."""
     dates = [datetime.date.fromisoformat(m[1]) for r in reports if (m := re.search(r"(\d{4}-\d\d-\d\d)\.md$", r))]
     if not dates:
-        return "DUE: no coverage report yet"
+        return "DUE: no event-gaps report yet"
     age = (today - max(dates)).days
     state = "DUE" if age >= DUE_AFTER_DAYS else "not due"
-    return f"{state}: the last coverage report is {age} days old ({max(dates)})"
+    return f"{state}: the last event-gaps report is {age} days old ({max(dates)})"
 
 
 def berlin_today():
@@ -344,17 +344,17 @@ def main():
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("due", help="say whether a run is due")
     reading = commands.add_parser("read", help="save the curated pages as text")
-    reading.add_argument("--out", type=pathlib.Path, help="folder (default temp/coverage-check/<today>)")
+    reading.add_argument("--out", type=pathlib.Path, help="folder (default temp/event-gaps/<today>)")
     matching = commands.add_parser("match", help="compare a picks file with our events")
     matching.add_argument("picks", type=pathlib.Path)
     matching.add_argument("--site", default=SITE, help=f"public read API (default {SITE})")
     args = parser.parse_args()
 
     if args.command == "due":
-        print(due([p.name for p in (ROOT / "temp").glob("coverage-check-*.md")], berlin_today()))
+        print(due([p.name for p in (ROOT / "temp").glob("event-gaps-*.md")], berlin_today()))
         return 0
     if args.command == "read":
-        return read(args.out or ROOT / "temp" / "coverage-check" / berlin_today().isoformat())
+        return read(args.out or ROOT / "temp" / "event-gaps" / berlin_today().isoformat())
     return match(parse_picks(args.picks.read_text(encoding="utf-8")), args.site)
 
 

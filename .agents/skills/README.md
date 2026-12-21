@@ -12,10 +12,10 @@ typed command starts them. [AGENTS.md § Project skills](../../AGENTS.md#project
 - `/codebase-audit` — whole-repo review: size, duplication, conventions, simplification
 - `/commit-message` — a commit message from the staged changes
 - `/compact-comments` — classify each comment block DELETE → RENAME → EXTRACT → RELOCATE → KEEP, apply in that order, measure the drop
-- `/coverage-check [--no-browser]` — what Berlin's listing sites recommend, against the events we hold: the highlights, the gaps by cause and the week's topics; `/daily-check` names it about twice a week
 - `/daily-check [--no-auto]` — the start of the day: failed runs, bot issues, unread reports, security, logs, traffic, `/admin-review`; merges the ready bot PRs, drafts the rest; then acts on every verdict but `UNSURE`, with an undo file, unless `--no-auto`
 - `/data-quality-audit [<env>]` — read-only audit of the whole `events` database, production by default; leaves the names to `/artist-cleanup`
 - `/enrich [--count N] [--venues]` — websites, Instagram links and descriptions for the promoters with the most upcoming events, from their own sites, into `docs/promoters/REVIEWED.tsv` and one PR; 35 rows a run, the search budget's size
+- `/event-gaps [--no-browser]` — what Berlin's listing sites recommend, against the events we hold: the highlights, the gaps by cause and the week's topics; `/daily-check` names it about twice a week
 - `/feature-ideas` — features the product and the backlog lack, each checked against the code, all issues and the privacy rules; proposes, files nothing
 - `/fix-events [<url> ["<note>"]…]` — events the operator saw wrong on the site, or with no argument the "Report a problem" queue (#4399), each to a verdict: a parser fix with a test in one PR, a scope rule, an accepted limitation, or a numbered hand fix applied only on the operator's word
 - `/genre-cleanup [<env>]` — the stored genre tags that are not genres or are one genre spelled twice, judged into DROP, FOLD, FAMILY or KEEP; fixed as a normalizer change plus a migration, never a hand delete; then the Wikidata genres the map lacks
