@@ -11,6 +11,7 @@ import io.kotest.matchers.string.shouldStartWith
 import org.jsoup.Jsoup
 import org.junit.jupiter.api.Test
 import java.time.LocalDate
+import java.time.LocalTime
 
 /** Parses static snapshots of Theater im Delphi `/programm/?prod=<id>` pages. */
 class DelphiProductionPageScraperTest {
@@ -87,6 +88,58 @@ class DelphiProductionPageScraperTest {
         enriched.description shouldBe "A one-sentence teaser."
         enriched.imageUrl shouldBe "https://theater-im-delphi.de/thumb.jpg"
     }
+
+    @Test
+    fun `reads when the bar opens and when the show starts`() {
+        val barNight = scrape("528")
+        barNight.barOpens shouldBe LocalTime.of(18, 0)
+        barNight.showStarts shouldBe LocalTime.of(20, 0)
+        scrape("488").barOpens.shouldBeNull()
+    }
+
+    @Test
+    fun `reads a show start the page words as the performance's beginning`() {
+        val html =
+            """<div class="single_event"><h2 class="title">Performance</h2></div>
+            <p class="zusMerkmalText">Bar öffnet um 18:00 / Beginn der Performance: 20:00 | Kartenzahlung an der Bar bevorzugt</p>"""
+        val production = scraper.scrape(Jsoup.parse(html, "https://theater-im-delphi.de/programm/?prod=585"))!!
+
+        production.barOpens shouldBe LocalTime.of(18, 0)
+        production.showStarts shouldBe LocalTime.of(20, 0)
+    }
+
+    @Test
+    fun `moves a row's bar-opening clock to doors and starts it at the show (#7147)`() {
+        val production = DelphiProduction(description = null, imageUrl = null, barOpens = LocalTime.of(18, 0), showStarts = LocalTime.of(20, 0))
+        val barRow = barNightRow(LocalTime.of(18, 0))
+
+        val enriched = production.applyTo(barRow)
+
+        enriched.doorsTime shouldBe LocalTime.of(18, 0)
+        enriched.startTime shouldBe LocalTime.of(20, 0)
+        // The identity keeps the row's clock, so the next import updates the stored row.
+        enriched.sourceId shouldBe "theater_im_delphi:528/2027-01-15-18:00"
+    }
+
+    @Test
+    fun `leaves a row at another clock as it is`() {
+        val production = DelphiProduction(description = null, imageUrl = null, barOpens = LocalTime.of(18, 0), showStarts = LocalTime.of(20, 0))
+        val laterRow = barNightRow(LocalTime.of(19, 30))
+
+        val enriched = production.applyTo(laterRow)
+
+        enriched.doorsTime.shouldBeNull()
+        enriched.startTime shouldBe LocalTime.of(19, 30)
+    }
+
+    private fun barNightRow(clock: LocalTime) =
+        ScrapedEvent(
+            title = "Delphis Orakel x Hedi Yatouji",
+            eventDate = LocalDate.of(2027, 1, 15),
+            startTime = clock,
+            sourceUrl = "https://theater-im-delphi.de/programm/?prod=528",
+            sourceId = "theater_im_delphi:528/2027-01-15-$clock"
+        )
 
     @Test
     fun `returns null for a page without a production heading`() {
