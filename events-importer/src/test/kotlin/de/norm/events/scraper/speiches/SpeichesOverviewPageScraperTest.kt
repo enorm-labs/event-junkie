@@ -140,6 +140,13 @@ class SpeichesOverviewPageScraperTest {
     }
 
     @Test
+    fun `links a broadcast to its sendung_info page and keeps the number as the key (#7145)`() {
+        val talk = on("2026-10-11", "16:00")
+        talk.sourceUrl shouldBe "http://www.rockradio.de/sendung_info.php?auswahl_lfdnr=41176"
+        talk.sourceId shouldBe "speiches:41176"
+    }
+
+    @Test
     fun `a rockradio broadcast that names an interview is a reading`() {
         val link = "javascript:va_info1(\"veranstaltungen_info.php?auswahl_lfdnr=48311\")"
         val html =

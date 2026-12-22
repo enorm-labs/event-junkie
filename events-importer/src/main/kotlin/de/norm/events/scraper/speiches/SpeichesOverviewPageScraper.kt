@@ -26,8 +26,9 @@ import kotlin.math.abs
  * Pure HTML parser for the Speiche programme table that rockradio.de hosts for the pub.
  *
  * Each row has five cells: `Fr 09.10.`, `20.00`, the kind (`Konzert` or `rockradio.de-live`) over
- * `Ort: …`, a poster, and one line of text. Every cell links to `veranstaltungen_info.php?auswahl_lfdnr=<n>`,
- * whose number identifies the event. The traps:
+ * `Ort: …`, a poster, and one line of text. Every cell links to `<script>.php?auswahl_lfdnr=<n>`, whose number identifies
+ * the event. The script is `veranstaltungen_info.php` for a concert and `sendung_info.php` for a broadcast. The two number
+ * separately, so the link keeps the row's own script (#7145). The traps:
  *
  * - **Rows at `Ort: Club23`** are the Kulturbrauerei club, another venue, and are skipped.
  * - **No year.** The row's year is the one within a year of today whose date falls on the printed weekday.
@@ -66,7 +67,8 @@ class SpeichesOverviewPageScraper(
         baseUrl: String
     ): ScrapedEvent? {
         val cells = row.select("> td")
-        val (id, segments, date) = listingAtPub(row, cells) ?: return null
+        val (link, segments, date) = listingAtPub(row, cells) ?: return null
+        val (script, id) = link.destructured
         val title = segments.first().replaceFirst(LEADING_WITH, "")
         val subtitle = segments.drop(1).joinToString(" – ").ifBlank { null }
         val eventType =
@@ -89,7 +91,7 @@ class SpeichesOverviewPageScraper(
                     ?.attr("src")
                     ?.takeUnless { it.contains("logo") }
                     ?.let { resolveUrl(baseUrl, it) },
-            sourceUrl = resolveUrl(baseUrl, "veranstaltungen_info.php?auswahl_lfdnr=$id"),
+            sourceUrl = resolveUrl(baseUrl, "$script?auswahl_lfdnr=$id"),
             sourceId = "${EventSource.SPEICHES.sourceIdPrefix}$id",
             genre = normalizeGenre(subtitle?.replace(GLUED_RHYTHM_AND_BLUES, "Blues")).filter(::isGenreLabel).joinToString(", ").ifBlank { null },
             free = FREE_ENTRY.containsMatchIn(cells[TEXT_CELL].text()),
@@ -97,12 +99,12 @@ class SpeichesOverviewPageScraper(
         )
     }
 
-    /** The row's event number, text segments and date, or `null` for a row at another place, without text, or without a date that fits. */
+    /** The row's event link, text segments and date, or `null` for a row at another place, without text, or without a date that fits. */
     private fun listingAtPub(
         row: Element,
         cells: List<Element>
-    ): Triple<String, List<String>, LocalDate>? {
-        val id = row.selectFirst("a[href*=auswahl_lfdnr]")?.attr("href")?.let { EVENT_ID.find(it)?.groupValues?.get(1) }
+    ): Triple<MatchResult, List<String>, LocalDate>? {
+        val link = row.selectFirst("a[href*=auswahl_lfdnr]")?.attr("href")?.let { EVENT_LINK.find(it) }
         val place = cells.getOrNull(KIND_CELL)?.text()?.let { PLACE.find(it)?.groupValues?.get(1) }
         val segments =
             cells
@@ -115,11 +117,11 @@ class SpeichesOverviewPageScraper(
                 ?.ifEmpty { null }
                 ?.let(::withBandFirst)
         val date = cells.getOrNull(DATE_CELL)?.text()?.let(::dateOf)
-        if (id == null || segments == null || date == null) {
-            logger.debug { "Skipping Speiche row ${id ?: "?"} at '$place' dated '${cells.firstOrNull()?.text()}'" }
+        if (link == null || segments == null || date == null) {
+            logger.debug { "Skipping Speiche row ${link?.groupValues?.get(2) ?: "?"} at '$place' dated '${cells.firstOrNull()?.text()}'" }
             return null
         }
-        return Triple(id, segments, date)
+        return Triple(link, segments, date)
     }
 
     /** [segments] with a first segment that opens on the line-up cut into band and style. The repeated names tell it from `<band> = <line-up>`. */
@@ -216,7 +218,8 @@ class SpeichesOverviewPageScraper(
         /** The table prints `20.00`. */
         val DOTTED_TIME: DateTimeFormatter = DateTimeFormatter.ofPattern("HH.mm")
 
-        val EVENT_ID = Regex("""auswahl_lfdnr=(\d+)""")
+        /** The script and the number: `sendung_info.php` and `41240`. The `name_der_seite1` parameter is not needed. */
+        val EVENT_LINK = Regex("""([\w-]+\.php)\?auswahl_lfdnr=(\d+)""")
         val PLACE = Regex("""Ort:\s*(\S+)""")
         val DATE = Regex("""([A-Za-z]{2})\s+(\d{1,2})\.(\d{1,2})\.""")
 
