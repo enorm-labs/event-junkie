@@ -1,0 +1,19 @@
+{
+    "venue": {
+        "name": "Sage Beach",
+        "address": "Köpenicker Straße 18-20",
+        "city": "Berlin",
+        "postalCode": "10997",
+        "district": "kreuzberg",
+        "latitude": 52.505923,
+        "longitude": 13.432747,
+        "websiteUrl": "https://sageberlin.com/sage-beach.html",
+        "instagramUrl": "https://www.instagram.com/sage_berlin_/",
+        "description": "The sandy Spree-bank beach of SAGE Berlin in Kreuzberg, with loungers, a bar and a covered pavilion that keeps its parties, open airs and live music going all year.",
+        "descriptionLanguage": "en",
+        "descriptionAlt": "Der Sandstrand von SAGE Berlin am Kreuzberger Spreeufer, mit Liegestühlen, Bar und einem überdachten Pavillon, der Partys, Open Airs und Livemusik das ganze Jahr über möglich macht.",
+        "descriptionAltLanguage": "de",
+        "venueTypes": ["open-air"]
+    },
+    "sources": []
+}
