@@ -22,8 +22,8 @@ repairing live in the [issue tracker](https://github.com/enorm-labs/event-junkie
 
 | Status                              | Meaning                                                                              | Count |
 | ----------------------------------- | ------------------------------------------------------------------------------------ | ----: |
-| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   244 |
-| 🔨 [Ready](#-ready-to-implement)    | Website analyzed, listings are scrapable — these are the next importers to build     |    10 |
+| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   245 |
+| 🔨 [Ready](#-ready-to-implement)    | Website analyzed, listings are scrapable — these are the next importers to build     |     9 |
 | ⛔ [Blocked](#-blocked--deferred)   | Website analyzed, but no usable listings (no programme page, JS-only, or too sparse) |   155 |
 | 📣 [Promoters](#-promoters)         | Cross-venue listings; enrich the venues' own events, never add events (ADR-043)      |    19 |
 | ❓ [Unanalyzed](#-not-analyzed-yet) | URL recorded, but the website still needs a first look                               |     5 |
@@ -219,6 +219,7 @@ schema change.
 | S Arena Bernau                   | https://www.bigfeeling-events.de/de/veranstaltungen                                       | Concert Hall | BigFeeling Drupal list, its own cards + event pages; Sport out                      |
 | Säälchen                         | https://www.holzmarkt.com/kalender                                                        | Concert Hall | Drupal; shared calendar filtered by location                                        |
 | Scala Kulturpalast               | https://www.scala-werder.de/de/programm                                                   | Other        | Werder (Havel); Cineamo REST API; films out by `movieId`                            |
+| Schaubühne am Lehniner Platz     | https://www.schaubuehne.de/de/spielplan/programm.html                                     | Theater      | POST month fragments; production pages DE + EN                                      |
 | Scheinbar Varieté                | https://www.scheinbar.de/programm/                                                        | Theater      | ProcessWire list by month; one show a night                                         |
 | Schlosspark Theater              | https://www.schlossparktheater.de/spielplan/kalender.html                                 | Theater      | PHP month pages; type from billing words                                            |
 | Schokoladen                      | https://www.schokoladen-mitte.de/                                                         | Club         | Laravel; anchor-based events; genre inside title                                    |
@@ -285,7 +286,7 @@ schema change.
 | Zosch                            | https://www.zosch-berlin.de/                                                              | Bar          | Laravel start page; year from the body id                                           |
 | Zur Klappe                       | https://zurklappe.org/events                                                              | Techno Club  | Next.js flight payload; no genre or prices                                          |
 
-244 importer classes cover 244 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
+245 importer classes cover 245 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
 `EventSource` entries, the sources against the rows above. The two numbers are equal by chance. Kantine am Berghain is the
 only source without a class of its own. It shares the Berghain importer, and its rows have their own `sourceId` prefix,
 `kantine_am_berghain:`. Ballhaus Berlin is the opposite case. Its class exists, but it has no source, because its
@@ -322,7 +323,7 @@ test fixtures supply most of the "one field" rows, because a listing page usuall
   that one description holds both languages, with a marker between them.
 - **Evidence** is the page that shows the second language. A _captured page_ is a fixture that the scraper tests read.
 
-87 sources have a second language, 154 have none, and 3 are unknown. Thirty-one translate the event text on a second page.
+88 sources have a second language, 154 have none, and 3 are unknown. Thirty-two translate the event text on a second page.
 Twelve put both languages in one field.
 
 The importer cuts the description of every source at its marker (`withBilingualDescriptionSplit`). It does this before
@@ -330,11 +331,11 @@ it stores the row, and only when the scraper gave no second language. The second
 language. Each half must read as German or English, so a Russian half stays in the whole text. The SO36 and Zig Zag
 scrapers cut their own text first. Their cut reads line breaks or a pointer line that the stored text does not keep.
 
-Nineteen importers also read the page in the other language. They store its event text as the publisher's second language:
+Twenty importers also read the page in the other language. They store its event text as the publisher's second language:
 
 - Bar Tausend, Columbiahalle and Radialsystem read the English listing. This adds one request to each run.
-- Six theatres read the English page of each production. They are Bar jeder Vernunft, TIPI am Kanzleramt, Theater im Delphi, the Maxim Gorki Theater, the
-  Chamäleon and the Berliner Ensemble. This adds one request for each production.
+- Seven theatres read the English page of each production. They are Bar jeder Vernunft, TIPI am Kanzleramt, Theater im Delphi, the Maxim Gorki Theater, the
+  Chamäleon, the Berliner Ensemble and the Schaubühne. This adds one request for each production.
 - silent green reads the English page of each programme entry. This adds one request for each entry.
 - Olympiastadion Berlin reads the English page of each event it keeps. This adds one request for each such event.
 - Orania.Berlin reads the German page of each concert. This adds one request for each concert.
@@ -531,6 +532,7 @@ the upsert stores none.
 | S Arena Bernau                   | No              | —                                                    | —                  |                                                                                                                                    |
 | Säälchen                         | No              | —                                                    | —                  |                                                                                                                                    |
 | Scala Kulturpalast               | No              | —                                                    | —                  |                                                                                                                                    |
+| Schaubühne am Lehniner Platz     | Yes             | `/en/` path, language switch without `hreflang`      | Translated         | https://www.schaubuehne.de/en/productions/stereophonic.html                                                                        |
 | Scheinbar Varieté                | No              | —                                                    | —                  |                                                                                                                                    |
 | Schlosspark Theater              | No              | —                                                    | —                  |                                                                                                                                    |
 | Schokoladen                      | No              | —                                                    | —                  |                                                                                                                                    |
@@ -615,18 +617,17 @@ Colosseum and Gärten der Welt. They reached this document only through Loft, Pu
 the other direction, DNA. CLUB's 23 RA events appear nowhere in the venue's own calendar. Weight a promoter mention at
 least as heavily as an RA count when the next batch is prioritised.
 
-| Name                      | URL                                                   | Type    | Priority | Comment                                                                            |
-| ------------------------- | ----------------------------------------------------- | ------- | -------- | ---------------------------------------------------------------------------------- |
-| KuBiZ                     | https://www.kubiz-wallenberg.de/                      | Other   | Low      | WordPress posts; date in the title; jazz about monthly                             |
-| Villa Kuriosum            | https://www.villakuriosum.net/veranstaltungen/        | Other   | Low      | TEC REST API; 37 events in 2026, mostly workshops                                  |
-| Ballhaus Ost              | https://www.ballhausost.de/                           | Theater | Medium   | WordPress home calendar; year from weekday; JSON-LD is Yoast only                  |
-| Komödie am Kurfürstendamm | https://www.komoedie-berlin.de/                       | Theater | Medium   | Static month pages `spielplan/januar-2027.html`; two rooms; prices                 |
-| Neuköllner Oper           | https://www.neukoellneroper.de/spielplan/             | Theater | Medium   | WordPress `?month=N` pages; REST `play` holds the run; music theatre               |
-| RambaZamba                | https://www.rambazamba-theater.de/de/spielplan        | Theater | Low      | Kirby static page; each title split into one span per letter                       |
-| Schaubühne                | https://www.schaubuehne.de/de/spielplan/programm.html | Theater | High     | POST `?ajax=1&offset=N` fragments; time span, room, surtitles; pace for 429        |
-| Sophiensæle               | https://sophiensaele.com/de                           | Theater | High     | Livewire home list; year from weekday; room and genre per row                      |
-| TD Berlin                 | https://td.berlin/spielplan                           | Theater | Low      | iCal `spielplan.ics` in UTC; play pages `/stuecke/<slug>`; `td-berlin.com` is dead |
-| Zirkus Mond               | https://zirkusmond.de/shows                           | Theater | Low      | Server-rendered `/shows`, `DD.MM.YY at HH:MM`; the house announces a move          |
+| Name                      | URL                                            | Type    | Priority | Comment                                                                            |
+| ------------------------- | ---------------------------------------------- | ------- | -------- | ---------------------------------------------------------------------------------- |
+| KuBiZ                     | https://www.kubiz-wallenberg.de/               | Other   | Low      | WordPress posts; date in the title; jazz about monthly                             |
+| Villa Kuriosum            | https://www.villakuriosum.net/veranstaltungen/ | Other   | Low      | TEC REST API; 37 events in 2026, mostly workshops                                  |
+| Ballhaus Ost              | https://www.ballhausost.de/                    | Theater | Medium   | WordPress home calendar; year from weekday; JSON-LD is Yoast only                  |
+| Komödie am Kurfürstendamm | https://www.komoedie-berlin.de/                | Theater | Medium   | Static month pages `spielplan/januar-2027.html`; two rooms; prices                 |
+| Neuköllner Oper           | https://www.neukoellneroper.de/spielplan/      | Theater | Medium   | WordPress `?month=N` pages; REST `play` holds the run; music theatre               |
+| RambaZamba                | https://www.rambazamba-theater.de/de/spielplan | Theater | Low      | Kirby static page; each title split into one span per letter                       |
+| Sophiensæle               | https://sophiensaele.com/de                    | Theater | High     | Livewire home list; year from weekday; room and genre per row                      |
+| TD Berlin                 | https://td.berlin/spielplan                    | Theater | Low      | iCal `spielplan.ics` in UTC; play pages `/stuecke/<slug>`; `td-berlin.com` is dead |
+| Zirkus Mond               | https://zirkusmond.de/shows                    | Theater | Low      | Server-rendered `/shows`, `DD.MM.YY at HH:MM`; the house announces a move          |
 
 **The [Clubcommission member list](https://www.clubcommission.de/members/) was read on 2026-10-03.** Its 187 members gave
 seven rows here, which are all imported now, and 26 rows in [Blocked](#-blocked--deferred). The rest are party collectives,

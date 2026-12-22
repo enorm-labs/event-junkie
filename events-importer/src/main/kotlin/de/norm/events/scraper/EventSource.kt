@@ -546,6 +546,9 @@ enum class EventSource {
     /** Scala Kulturpalast – Werder's cinema of 1940, with seats at tables and a stage for concerts, Kabarett, readings and a poetry slam. */
     SCALA,
 
+    /** Schaubühne am Lehniner Platz – Thomas Ostermeier's ensemble theatre in Erich Mendelsohn's 1920s building on the Kurfürstendamm. */
+    SCHAUBUEHNE,
+
     /** Scheinbar Varieté – Germany's smallest variety theatre, founded in Schöneberg in 1984, with an Open Stage of seven-minute acts four nights a week. */
     SCHEINBAR,
 

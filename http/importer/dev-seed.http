@@ -13611,6 +13611,68 @@ Accept: application/json
 %}
 
 # ————————————————————————————————————————————————————————————
+# Schaubühne am Lehniner Platz
+# ————————————————————————————————————————————————————————————
+
+### --- Create Schaubühne am Lehniner Platz venue ---
+POST {{importer-host}}/api/admin/venues
+Content-Type: application/json
+
+{
+    "name": "Schaubühne am Lehniner Platz",
+    "address": "Kurfürstendamm 153",
+    "city": "Berlin",
+    "postalCode": "10709",
+    "district": "wilmersdorf",
+    "latitude": 52.4986606,
+    "longitude": 13.3022747,
+    "websiteUrl": "https://www.schaubuehne.de/",
+    "instagramUrl": "https://www.instagram.com/schaubuehne_berlin/",
+    "description": "Thomas Ostermeier's ensemble theatre in Erich Mendelsohn's 1920s building on the Kurfürstendamm, whose three halls can open into one room. It plays new plays and classics, many with English surtitles, and holds talks on politics and new books.",
+    "descriptionLanguage": "en",
+    "descriptionAlt": "Thomas Ostermeiers Ensembletheater im Bau von Erich Mendelsohn aus den 1920er Jahren am Kurfürstendamm, dessen drei Säle sich zu einem Raum öffnen lassen. Es spielt neue Stücke und Klassiker, viele mit englischen Übertiteln, und lädt zu Gesprächen über Politik und neue Bücher.",
+    "descriptionAltLanguage": "de",
+    "venueTypes": ["theatre"]
+}
+
+> {%
+    client.global.set("venue_id_schaubuhne_am_lehniner_platz", response.body.id);
+    client.test("Schaubühne am Lehniner Platz venue created", function () {
+        client.assert(response.status === 201, "Expected 201 but got " + response.status);
+    });
+%}
+
+### --- Create Schaubühne am Lehniner Platz event source ---
+POST {{importer-host}}/api/admin/event-sources
+Content-Type: application/json
+
+{
+    "venueId": {{venue_id_schaubuhne_am_lehniner_platz}},
+    "name": "Schaubühne am Lehniner Platz",
+    "url": "https://www.schaubuehne.de/de/spielplan/programm.html",
+    "sourceType": "SCHAUBUEHNE",
+    "enabled": true,
+    "importIntervalMinutes": 1440,
+    "maxRetries": 3
+}
+
+> {%
+    client.test("Schaubühne am Lehniner Platz event source created", function () {
+        client.assert(response.status === 201, "Expected 201 but got " + response.status);
+    });
+%}
+
+### --- Trigger initial Schaubühne am Lehniner Platz import ---
+POST {{importer-host}}/api/admin/event-sources/schaubuhne-am-lehniner-platz/import
+Accept: application/json
+
+> {%
+    client.test("Schaubühne am Lehniner Platz import triggered", function () {
+        client.assert(response.status === 202, "Expected 202 but got " + response.status);
+    });
+%}
+
+# ————————————————————————————————————————————————————————————
 # Scheinbar Varieté
 # ————————————————————————————————————————————————————————————
 

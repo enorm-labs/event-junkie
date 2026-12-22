@@ -82,6 +82,8 @@ app:
     host-polite-delays:
       "[upload.wikimedia.org]": 3s
       "[thumb.wikimedia.org]": 3s
+      # The Schaubühne throttles a client by IP with 429 and `Retry-After`; its own Spielplan script retries on it.
+      "[www.schaubuehne.de]": 1s
     # The four Velomax hosts are one server. Three halls importing in one minute drew HTTP 429 on their
     # detail pages, so they share one throttle: about 90 s for the listings and every detail page (#5873).
     host-throttle-groups:
