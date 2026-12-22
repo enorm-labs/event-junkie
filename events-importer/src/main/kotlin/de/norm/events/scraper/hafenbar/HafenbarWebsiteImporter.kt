@@ -8,7 +8,9 @@ import de.norm.events.scraper.LimitedAspect
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.VenueLimitations
 import de.norm.events.scraper.resolveUrl
+import io.github.oshai.kotlinlogging.KotlinLogging
 import org.springframework.stereotype.Component
+import java.time.DayOfWeek
 
 /**
  * Website importer for the Hafenbar, a WordPress (Avada) site with no event list. Its programme is
@@ -16,6 +18,9 @@ import org.springframework.stereotype.Component
  * against the source URL, the home page. Each page announces only its next night
  * ([HafenbarPartyPageScraper]), so a run stores at most two nights. Nothing is projected forward:
  * the venue publishes no rule for the weeks after.
+ *
+ * Around a holiday both pages can announce the same special night (26.12.2026). A date is stored
+ * once: from the page whose weekday is the date's, else from the first page ([combine]).
  *
  * The REST API lists both pages, but `/wp-json/wp/v2/pages/<id>` answers 500 when it renders the
  * content, so the HTML pages are read. A failed page is skipped with a warning and leaves the run
@@ -31,11 +36,26 @@ class HafenbarWebsiteImporter(
     override val listsWholeProgramme: Boolean = true
     override val noInputReadMessage: String = "No Hafenbar party page could be read"
 
+    private val logger = KotlinLogging.logger {}
     private val scraper = HafenbarPartyPageScraper()
 
-    override suspend fun inputs(url: String): List<String> = PARTY_PAGES.map { resolveUrl(url, it) }
+    override suspend fun inputs(url: String): List<String> = PARTY_PAGES.map { resolveUrl(url, it.path) }
 
     override suspend fun read(input: String): List<ScrapedEvent> = scraper.scrape(htmlFetcher.fetchDocument(input), input)
+
+    /** One night per date. A night both pages announce keeps the page of its weekday, else the first page's. */
+    override fun combine(events: List<ScrapedEvent>): List<ScrapedEvent> =
+        events.groupBy { it.eventDate }.values.map { nights ->
+            val kept = nights.firstOrNull { weekdayOf(it) == it.eventDate.dayOfWeek } ?: nights.first()
+            nights.filter { it !== kept }.forEach { dropped ->
+                logger.info {
+                    "Hafenbar announces ${kept.eventDate} on two pages: keeping ${kept.sourceUrl}, dropping ${dropped.sourceUrl}"
+                }
+            }
+            kept
+        }
+
+    private fun weekdayOf(night: ScrapedEvent): DayOfWeek? = PARTY_PAGES.firstOrNull { night.sourceUrl.endsWith(it.path) }?.weekday
 
     override fun failure(input: String): String = "Failed to read Hafenbar party page $input, skipping"
 
@@ -44,8 +64,18 @@ class HafenbarWebsiteImporter(
         inputs: Int
     ): String = "Scraped $events Hafenbar night(s) from $inputs weekly party page(s)"
 
+    /** A weekly party page and the weekday its heading names (`… am Freitag`). */
+    private data class PartyPage(
+        val path: String,
+        val weekday: DayOfWeek
+    )
+
     private companion object {
-        val PARTY_PAGES = listOf("schlager-party-berlin/", "kaptains-club-party-berlin/")
+        val PARTY_PAGES =
+            listOf(
+                PartyPage("schlager-party-berlin/", DayOfWeek.FRIDAY),
+                PartyPage("kaptains-club-party-berlin/", DayOfWeek.SATURDAY)
+            )
     }
 }
 
