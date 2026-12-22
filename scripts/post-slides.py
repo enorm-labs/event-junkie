@@ -27,6 +27,13 @@ title, and "time" and "price" replace what the event says: `build` does not chec
 A `fresh` post covers the events added to the site in the last 7 days, on any later date, so its slides and its list
 show each event's date. Its draft needs the forward that `scripts/ej.sh up production` opens.
 
+A `numbers` post counts the week's events from the public site: the total, the free ones, the busiest day, the three
+biggest types and genre families, and the events for children. Its texts hold the numbers in braces, such as {count} or
+{busiest_day}, and `build` counts them again, so no number is typed. A slide whose number the week lacks is left out
+of the draft, and `build` refuses it. A fact goes last only when the operator adds it as {"stat": "district"}:
+`draft` prints this week's. The facts are the busiest district, the span of ticket prices, the open stages, day
+against night, and a party of three days or more.
+
 `due` reads the whole schedule from `docs/instagram/calendar.tsv`. A `weekly` row names a weekday and the post kind
 due on it. A `post` row is a big date, due from its day until it is posted, over, or a week old, in place of the
 weekly post. A `skip` row leaves out the weekly post of its day. The folder of a big date is `<from>-<name>`.
@@ -39,6 +46,7 @@ before its build. `build` names a post that breaks the turn.
 """
 
 import argparse
+import collections
 import csv
 import datetime
 import functools
@@ -129,6 +137,61 @@ DRAFTS = {
 }
 
 
+# The numbers post. A type's count reads as a plural, so the labels on the site do not fit.
+COUNTED = {
+    "PARTY": "parties",
+    "CONCERT": "concerts",
+    "SHOW": "shows",
+    "COMEDY": "comedy nights",
+    "READING": "talks and readings",
+    "QUIZ": "quizzes",
+    "FESTIVAL": "festival days",
+    "SCREENING": "screenings",
+    "EXHIBITION": "exhibitions",
+}
+STATS = {
+    "count": ("{count}", "events in Berlin this week. The ones I found, anyway."),
+    "free": ("1 in {one_in}", "is free: {free} events this week."),
+    "busiest": ("{busiest}", "events on {busiest_day}. {quietest_day} has {quietest}."),
+    "types": ("{first_n} · {second_n}", "{first_type} and {second_type}. Then {third_n} {third_type}."),
+    "children": ("{children}", "events for children this week: concerts, puppet theatre and shows."),
+    "genres": (
+        "{first_genre_n} · {second_genre_n}",
+        "{first_genre} and {second_genre}, of the nights with a genre. Then {third_genre_n} {third_genre}.",
+    ),
+}
+# A fact goes last, and only when the operator adds it: a week does not always have one worth a slide.
+FACTS = {
+    "district": ("{district_n}", "events in {district}. {next_district} follows with {next_district_n}."),
+    "prices": ("{cheapest} to {dearest}", "the cheapest ticket this week, and the dearest."),
+    "open_stage": ("{open_stage}", "open stages this week. Anyone can get up there."),
+    "longest": ("{longest_hours} hours", "{longest_title} at {longest_venue}, from {longest_from} to {longest_to}."),
+    "daynight": ("{day} · {night}", "events by day and by night. A day event starts before 18:00."),
+}
+NUMBER_KEYS = {"count", "first_day", "last_day", "busiest", "busiest_day", "quietest", "quietest_day", "free", "one_in"}
+NUMBER_KEYS |= {f"{x}_{y}" for x in ("first", "second", "third") for y in ("n", "type", "genre", "genre_n")}
+NUMBER_KEYS |= {"district", "district_n", "next_district", "next_district_n", "cheapest", "dearest"}
+NUMBER_KEYS |= {"children", "open_stage", "day", "night", "longest_hours", "longest_title", "longest_venue"}
+NUMBER_KEYS |= {"longest_from", "longest_to"}
+# A party is a fact only when it runs for days. A long club night is no news in Berlin, and most clubs state no end.
+LONGEST_HOURS = 72
+# The features a `numbers` post counts, by the name of their number. The site filters by them, and its list omits them.
+COUNTED_FEATURES = {"children": "for-children", "open_stage": "open-stage"}
+NUMBERS = {
+    "look": "uv",
+    "title": "This week\nin numbers",
+    "text": "{first_day} to {last_day}, as far as I know.",
+    "end": ("Which\nnumber\nsurprises\nyou?", "New events every day at event-junkie.de"),
+    "caption": "This week in Berlin, in numbers: {count} events from {first_day} to {last_day}.\n\n"
+    "{free} are free, 1 in {one_in}.\n{busiest} on {busiest_day}, {quietest} on {quietest_day}.\n"
+    "{first_n} {first_type}, {second_n} {second_type}, {third_n} {third_type}.\n"
+    "{children} for children.\n"
+    "{first_genre_n} {first_genre}, {second_genre_n} {second_genre}, {third_genre_n} {third_genre}.\n"
+    "\nI count what the venues publish, so the real numbers are higher.\n\n--\nWhich number surprises you?\n\n"
+    f"Every event: link in bio.\n{CLOSING}\n\n#berlin #berlinevents #berlinnightlife",
+}
+
+
 def load_picks():
     # The hyphen in the file name rules out a plain import.
     spec = importlib.util.spec_from_file_location("post_picks", ROOT / "scripts/post-picks.py")
@@ -186,6 +249,188 @@ def draft(kind, days):
     }
 
 
+@functools.cache
+def family_labels():
+    """The name of each genre family, as the site's filters show it."""
+    messages = json.loads((FRONTEND / "src/i18n/messages/en/events.json").read_text(encoding="utf-8"))
+    return messages["filters"]["families"]
+
+
+def genre_families(site):
+    """The family of each genre tag the site knows, by the tag's name. A tag without a family is left out."""
+    listed = picks.http_request(f"{site}/api/genres", headers={"User-Agent": picks.USER_AGENT})
+    return {tag["name"]: tag["family"] for tag in listed if tag.get("family")}
+
+
+def feature_counts(site, first, last):
+    """How many events that still happen from [first] to [last] carry each of [COUNTED_FEATURES], by name."""
+    counts = {}
+    for name, feature in COUNTED_FEATURES.items():
+        listed = picks.pages(
+            lambda url: picks.http_request(url, headers={"User-Agent": picks.USER_AGENT}),
+            f"{site}/api/events?from={first}&to={last}&feature={feature}",
+            pause=picks.PAUSE,
+        )
+        counts[name] = sum(e.get("status") == "SCHEDULED" for e in listed)
+    return counts
+
+
+def longest_party(events):
+    """The numbers of the longest party among [events] that runs [LONGEST_HOURS] or more by its stated end, or {}."""
+    found = []
+    for event in events:
+        if event.get("eventType") != "PARTY" or not (event.get("endDate") and event.get("endTime")):
+            continue
+        if not event.get("startTime") or event.get("assumedStartTime"):
+            continue
+        start = datetime.datetime.fromisoformat(f"{event['eventDate']}T{event['startTime']}")
+        end = datetime.datetime.fromisoformat(f"{event['endDate']}T{event['endTime']}")
+        found.append(((end - start).total_seconds() // 3600, start, end, event))
+    if not found:
+        return {}
+    hours, start, end, event = max(found, key=lambda x: x[0])
+    if hours < LONGEST_HOURS:
+        return {}
+    return {
+        "longest_hours": int(hours),
+        "longest_title": event["title"],
+        "longest_venue": event["venue"]["name"],
+        "longest_from": f"{start:%A} {start:%H:%M}",
+        "longest_to": f"{end:%A} {end:%H:%M}",
+    }
+
+
+def tally(events, first, last, families=None, features=None):
+    """The numbers of a week's events from [first] to [last], as the texts of a `numbers` post use them.
+    [families] maps a genre tag to its family; an event counts once in each family its tags name. [features] holds
+    the counts of [feature_counts]; a count of nought has no number.
+    A number the week does not have, such as a night with a stated end, is missing from the result."""
+    live = [e for e in events if e.get("status") == "SCHEDULED" and first <= day_of(e) <= last]
+    if not live:
+        return {}
+    days = {first + datetime.timedelta(n): 0 for n in range((last - first).days + 1)}
+    for event in live:
+        days[day_of(event)] += 1
+    busiest, quietest = max(days, key=days.get), min(days, key=days.get)
+    values = {
+        "count": len(live),
+        "first_day": f"{first.day} {first:%B}",
+        "last_day": f"{last.day} {last:%B}",
+        "busiest": days[busiest],
+        "busiest_day": f"{busiest:%A}",
+        "quietest": days[quietest],
+        "quietest_day": f"{quietest:%A}",
+    }
+    if free := sum(bool(e.get("free")) for e in live):
+        values |= {"free": free, "one_in": round(len(live) / free)}
+    kinds = collections.Counter(e["eventType"] for e in live if e.get("eventType") in COUNTED).most_common(3)
+    if len(kinds) == 3:
+        for place, (kind, number) in zip(("first", "second", "third"), kinds, strict=True):
+            values |= {f"{place}_n": number, f"{place}_type": COUNTED[kind]}
+    values |= {name: number for name, number in (features or {}).items() if number}
+    # By the start the venue states. An assumed start tells nothing about the time of day.
+    timed = [e["startTime"] for e in live if e.get("startTime") and not e.get("assumedStartTime")]
+    if day := sum("06:00" <= start < "18:00" for start in timed):
+        values |= {"day": day, "night": len(timed) - day}
+    if longest := longest_party(live):
+        values |= longest
+    labels = family_labels()
+    genres = collections.Counter(
+        family
+        for e in live
+        for family in {(families or {}).get(t) for t in e.get("genreTags") or []}
+        if family in labels
+    ).most_common(3)
+    if len(genres) == 3:
+        for place, (family, number) in zip(("first", "second", "third"), genres, strict=True):
+            values |= {f"{place}_genre_n": number, f"{place}_genre": labels[family]}
+    names = districts()
+    places = collections.Counter(e["venue"].get("district") for e in live if e["venue"].get("district") in names)
+    if len(places) >= 2:
+        (top, top_n), (after, after_n) = places.most_common(2)
+        values |= {
+            "district": names[top],
+            "district_n": top_n,
+            "next_district": names[after],
+            "next_district_n": after_n,
+        }
+    prices = [e["pricePresale"] for e in live if not e.get("free") and (e.get("pricePresale") or 0) > 0]
+    if len(prices) >= 2:
+        values |= {"cheapest": picks.money(min(prices)), "dearest": picks.money(max(prices))}
+    return {key: str(value) for key, value in values.items()}
+
+
+def stat_gaps(post, values):
+    """The texts of a `numbers` post whose numbers the week does not have, one line each."""
+    parts = [(f"the {x['stat']} slide", x["title"] + x["text"]) for x in post["slides"] if "stat" in x]
+    parts += [("the cover", post["cover"]["text"]), ("the caption", post["caption"])]
+    gaps = []
+    for name, text in parts:
+        if missing := sorted(braces(text) & NUMBER_KEYS - values.keys()):
+            gaps.append(f"{name}: this week has no {', '.join(missing)}")
+    return gaps
+
+
+def facts(values):
+    """This week's facts that may go last in a `numbers` post, by name, as the slide would say them."""
+    said = {}
+    for name, (title, text) in FACTS.items():
+        if braces(title + text) <= values.keys():
+            said[name] = numbered(
+                {"cover": {}, "slides": [{"title": title, "text": text}], "end": {}, "caption": ""}, values
+            )
+    return {name: f"{x['slides'][0]['title']}: {x['slides'][0]['text']}" for name, x in said.items()}
+
+
+def stat_slides(post):
+    """[post] with each stat slide whole. A slide that names only its stat takes its texts and the inner ground."""
+    known = STATS | FACTS
+    ground = next((x["look"] for x in post["slides"] if "look" in x), "ink")
+    slides = []
+    for slide in post["slides"]:
+        if "stat" in slide:
+            title, text = known[slide["stat"]]
+            slide = {"look": ground, "title": title, "text": text} | slide
+        slides.append(slide)
+    return post | {"slides": slides}
+
+
+def numbered(post, values):
+    """[post] with each number of [values] in its braces, in every text. Any other brace stays as written."""
+
+    def fill(text):
+        return re.sub(r"\{(\w+)\}", lambda m: values.get(m.group(1), m.group(0)), text)
+
+    def texts(part):
+        return part | {key: fill(part[key]) for key in ("title", "text") if key in part}
+
+    return post | {
+        "cover": texts(post["cover"]),
+        "slides": [texts(x) for x in post["slides"]],
+        "end": texts(post["end"]),
+        "caption": fill(post["caption"]),
+    }
+
+
+def braces(text):
+    return set(re.findall(r"\{(\w+)\}", text))
+
+
+def draft_numbers(values, first, last):
+    """The post file of a `numbers` post: a slide for each number the week has. A fact is the operator's to add."""
+    stats = [key for key, (title, text) in STATS.items() if braces(title + text) <= values.keys()]
+    lines = [line for line in NUMBERS["caption"].split("\n") if braces(line) <= values.keys() | {"total"}]
+    return {
+        "kind": "numbers",
+        "from": first.isoformat(),
+        "to": last.isoformat(),
+        "cover": {"look": NUMBERS["look"], "title": NUMBERS["title"], "text": NUMBERS["text"]},
+        "slides": [{"look": "ink", "stat": key, "title": STATS[key][0], "text": STATS[key][1]} for key in stats],
+        "end": {"look": NUMBERS["look"], "title": NUMBERS["end"][0], "text": NUMBERS["end"][1]},
+        "caption": "\n".join(lines),
+    }
+
+
 def heading(first, last):
     return f"{first:%A}" if first == last else f"{first:%a} to {last:%a}"
 
@@ -207,7 +452,7 @@ def spans_weeks(post):
 
 
 def entries(post):
-    return [entry for slide in post["slides"] for entry in slide["events"]]
+    return [entry for slide in post["slides"] for entry in slide.get("events", [])]
 
 
 def refusals(post, found):
@@ -439,6 +684,9 @@ def slides(post, found, fill, labels, photo=None):
     count = len(post["slides"]) + 2
     inner = []
     for number, slide in enumerate(post["slides"], 2):
+        if "stat" in slide:
+            inner.append(headline(slide, "stat", 300, f"{number}/{count}", fill))
+            continue
         rows = "".join(row(x, found[x["slug"]], slide.get("showDay"), labels) for x in slide["events"])
         inner.append(
             page(
@@ -519,7 +767,37 @@ def role_faults(post):
     return faults
 
 
+def run_draft_numbers(args):
+    first, last = picks.window("week", berlin_today())
+    first, last = args.start or first, args.end or last
+    folder = OUT / f"{first}-numbers"
+    target = folder / "post.json"
+    if target.exists():
+        raise SystemExit(f"{target} exists. Build it, or delete it for a new draft.")
+    try:
+        listed = picks.fetch_events(picks.SITE, first, last)
+        values = tally(listed, first, last, genre_families(picks.SITE), feature_counts(picks.SITE, first, last))
+    except (urllib.error.URLError, OSError) as error:
+        raise SystemExit(f"cannot read {picks.SITE}: {error}") from error
+    if not values:
+        raise SystemExit(f"no events from {first} to {last}")
+    last_one = last_posted(OUT)
+    post = rotate(draft_numbers(values, first, last), next_look(last_one and last_one[1]))
+    folder.mkdir(parents=True, exist_ok=True)
+    write_post(target, post)
+    for slide in numbered(post, values)["slides"]:
+        print(f"{slide['title']}: {slide['text']}")
+    if found := facts(values):
+        print('\nA fact may go last, only if one stands out. Add it to the slides as {"stat": "<name>"}:')
+        for name, said in found.items():
+            print(f"  {name}: {said}")
+    print(f"\nEdit {target}\nThen: python3 scripts/post-slides.py build {folder.relative_to(ROOT)}")
+    return 0
+
+
 def run_draft(args):
+    if args.kind == "numbers":
+        return run_draft_numbers(args)
     args.per_day = args.per_day or PER_DAY[args.kind]
     picked, days = picks.suggestions(args, picks.SITE)
     if not any(days.values()):
@@ -654,6 +932,21 @@ def run_build(args):
     except (urllib.error.URLError, OSError) as error:
         raise SystemExit(f"cannot read {picks.SITE}: {error}") from error
     found = {e["slug"]: e for e in listed}
+    if post.get("kind") == "numbers":
+        # Every number is counted again from what the site lists now, never typed.
+        first, last = (datetime.date.fromisoformat(post[k]) for k in ("from", "to"))
+        try:
+            families = genre_families(picks.SITE)
+            features = feature_counts(picks.SITE, first, last)
+        except (urllib.error.URLError, OSError) as error:
+            raise SystemExit(f"cannot read {picks.SITE}: {error}") from error
+        values = tally(listed, first, last, families, features)
+        if unknown := [x["stat"] for x in post["slides"] if "stat" in x and x["stat"] not in STATS | FACTS]:
+            raise SystemExit(f"No slides written. No such number: {', '.join(unknown)}")
+        post = stat_slides(post)
+        if gaps := stat_gaps(post, values):
+            raise SystemExit("No slides written. Take these slides out of the post file:\n  " + "\n  ".join(gaps))
+        post = numbered(post, values)
     if reasons := refusals(post, found) + photo_problems(post):
         raise SystemExit("No slides written. Fix these in the post file:\n  " + "\n  ".join(reasons))
 
@@ -719,7 +1012,9 @@ def run_build(args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     commands = parser.add_subparsers(dest="command", required=True)
-    picks.add_arguments(commands.add_parser("draft", help="write a post file from your picks and the suggestions"))
+    picks.add_arguments(
+        commands.add_parser("draft", help="write a post file from your picks and the suggestions"), extra=("numbers",)
+    )
     build = commands.add_parser("build", help="check the events and render the slides and the caption")
     build.add_argument("post", type=pathlib.Path, help="the folder of the post, or its post.json")
     turn = commands.add_parser("rotate", help="give a post the grounds of the turn, one per role")
