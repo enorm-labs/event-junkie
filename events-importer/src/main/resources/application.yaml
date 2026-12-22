@@ -129,9 +129,9 @@ app:
       cron: ${APP_DATA_QUALITY_CLASSIFICATION_CRON:0 0 4 * * *}
       # Input plus output tokens per calendar month (UTC). At the limit every run stops before its next call.
       monthly-token-budget: ${APP_DATA_QUALITY_CLASSIFICATION_MONTHLY_TOKEN_BUDGET:5000000}
-      # The confidence an answer needs per field to become a suggestion, measured in #2997 (ADR-041).
+      # The confidence an answer needs per field to become a suggestion, measured in #2997 and #7196 (ADR-041).
       min-confidence:
-        event-type: 0.85
+        event-type: 0.8
         artists: 0.85
         features: 0.7
         start-time: 0.7

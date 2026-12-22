@@ -294,8 +294,8 @@ genre and missing-field enrichment, and bad-value correction for artist and prom
     Then one model call per event returns the type, the acts in the title and a verdict on each uncertain cue. It also
     returns a start time and prices from the text. Each answer quotes its evidence. The check drops an answer whose
     quote is not in the event's text, or whose value is outside the vocabulary. It also drops an answer whose
-    confidence is below the floor of its field. The floor is 0.85 for the type and the acts, and 0.7 for the other
-    fields ([#2997](https://github.com/enorm-labs/event-junkie/issues/2997)). It drops an act when the next
+    confidence is below the floor of its field. The floor is 0.8 for the type, 0.85 for the acts, and 0.7 for the other
+    fields ([#2997](https://github.com/enorm-labs/event-junkie/issues/2997), [#7196](https://github.com/enorm-labs/event-junkie/issues/7196)). It drops an act when the next
     word of the title is capitalised and is not a tour suffix. It removes a title-derived artist only on evidence beyond the title. Each
     field that differs from the stored value becomes one `event_suggestion` row with `check_name = event-classification`.
     The fields are `eventType`, `extraEventTypes`, `artists`, `features`, `startTime`, `pricePresale` and `priceBoxOffice`.
