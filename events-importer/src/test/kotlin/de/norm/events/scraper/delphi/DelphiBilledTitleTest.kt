@@ -17,6 +17,10 @@ class DelphiBilledTitleTest {
         delphiBilledTitle("Delphis Orakel – Stroum") shouldBe "Stroum"
         delphiBilledTitle("Schwanensee – Jenseits der Bühne") shouldBe "Schwanensee – Jenseits der Bühne"
         delphiBilledTitle("Delphis Orakel") shouldBe "Delphis Orakel"
+        // Events 12436 and 20278: the house now joins its series to the act with an x (#7146).
+        delphiBilledTitle("Delphis Orakel x TRISTANO") shouldBe "TRISTANO"
+        delphiBilledTitle("Delphis Orakel x Hedi Yatouji") shouldBe "Hedi Yatouji"
+        delphiBilledTitle("Delphis Orakel Xavier Rudd") shouldBe "Delphis Orakel Xavier Rudd"
         // Event 12693.
         delphiBilledTitle("Patrick Wolf - Yulenite") shouldBe "Patrick Wolf"
         // Event 12700: the guest is billed apart.
