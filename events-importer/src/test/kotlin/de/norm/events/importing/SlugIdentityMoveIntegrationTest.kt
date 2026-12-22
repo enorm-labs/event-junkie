@@ -111,4 +111,50 @@ class SlugIdentityMoveIntegrationTest : BaseControllerTest() {
                 listOf("velodrom:spiritbox-2000", "ufo_im_velodrom:trettmann-2000")
         }
     }
+
+    @Test
+    fun `a retitled event whose new slug an unlisted row holds keeps its slug, and the batch is saved`() {
+        runBlocking {
+            // DISTEL relisted a postponed night under a new URL; its cleaned title moved its slug onto
+            // the old row, which the scrape no longer lists and the sweep keeps until tomorrow (#7191).
+            upsert(
+                scraped(sourceId = "distel:fil-1930", startTime = LocalTime.of(19, 30), title = "FIL"),
+                scraped(sourceId = "distel:fil-verschoben-0000", startTime = LocalTime.MIDNIGHT, title = "FIL Leider")
+            ).inserted shouldBe 2
+            val before = eventRepository.findAll().toList().associateBy { it.sourceId }
+
+            val outcome =
+                upsert(
+                    scraped(sourceId = "distel:fil-verschoben-0000", startTime = LocalTime.MIDNIGHT, title = "FIL"),
+                    scraped(sourceId = "distel:trettmann-2000", startTime = LocalTime.of(20, 0), title = "Trettmann")
+                )
+
+            outcome.updated shouldBe 1
+            outcome.inserted shouldBe 1
+            val after = eventRepository.findAll().toList().associateBy { it.sourceId }
+            after.getValue("distel:fil-1930") shouldBe before.getValue("distel:fil-1930")
+            after.getValue("distel:fil-verschoben-0000").title shouldBe "FIL"
+            after.getValue("distel:fil-verschoben-0000").slug shouldBe before.getValue("distel:fil-verschoben-0000").slug
+        }
+    }
+
+    @Test
+    fun `two events retitled onto each other's slug keep their slugs`() {
+        runBlocking {
+            upsert(
+                scraped(sourceId = "distel:a", startTime = LocalTime.of(18, 0), title = "Alpha"),
+                scraped(sourceId = "distel:b", startTime = LocalTime.of(21, 0), title = "Beta")
+            )
+            val before = eventRepository.findAll().toList().associate { it.sourceId to it.slug }
+
+            upsert(
+                scraped(sourceId = "distel:a", startTime = LocalTime.of(18, 0), title = "Beta"),
+                scraped(sourceId = "distel:b", startTime = LocalTime.of(21, 0), title = "Alpha")
+            ).updated shouldBe 2
+
+            val after = eventRepository.findAll().toList().associateBy { it.sourceId }
+            after.mapValues { it.value.slug } shouldBe before
+            after.getValue("distel:a").title shouldBe "Beta"
+        }
+    }
 }

@@ -1,5 +1,9 @@
 package de.norm.events.importing
 
+import ch.qos.logback.classic.Level
+import ch.qos.logback.classic.Logger
+import ch.qos.logback.classic.spi.ILoggingEvent
+import ch.qos.logback.core.read.ListAppender
 import de.norm.events.event.EventEntity
 import de.norm.events.event.EventRepository
 import de.norm.events.scraper.ScrapedEvent
@@ -13,8 +17,10 @@ import io.mockk.slot
 import kotlinx.coroutines.flow.asFlow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.test.runTest
+import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import org.slf4j.LoggerFactory
 import java.time.Clock
 import java.time.LocalDate
 import java.time.LocalTime
@@ -42,6 +48,9 @@ class EventUpsertServiceSlugMatchTest {
     private val spiritboxSlug = SlugGenerator.slugify("$today-$venueSlug-Spiritbox")
 
     private lateinit var service: EventUpsertService
+
+    private val serviceLogger = LoggerFactory.getLogger(EventUpsertService::class.java) as Logger
+    private val appender = ListAppender<ILoggingEvent>()
 
     private fun scraped(
         title: String,
@@ -80,6 +89,8 @@ class EventUpsertServiceSlugMatchTest {
 
     @BeforeEach
     fun setUp() {
+        appender.start()
+        serviceLogger.addAppender(appender)
         service =
             EventUpsertService(
                 eventRepository,
@@ -99,6 +110,12 @@ class EventUpsertServiceSlugMatchTest {
         coEvery { eventRepository.saveAll(any<Iterable<EventEntity>>()) } answers {
             firstArg<Iterable<EventEntity>>().mapIndexed { index, entity -> entity.copy(id = entity.id ?: (100L + index)) }.asFlow()
         }
+    }
+
+    @AfterEach
+    fun detachAppender() {
+        serviceLogger.detachAppender(appender)
+        appender.stop()
     }
 
     @Test
@@ -195,5 +212,43 @@ class EventUpsertServiceSlugMatchTest {
 
             outcome.inserted shouldBe 1
             outcome.droppedSlugConflict shouldBe 0
+        }
+
+    @Test
+    fun `a retitled event whose new slug an unlisted row holds keeps its slug and the import goes on`() =
+        runTest {
+            // DISTEL relisted a postponed night under a new URL; stripping the status from the new
+            // row's title moved its slug onto the old row, which the scrape no longer lists (#7191).
+            val newSlug = SlugGenerator.slugify("$today-$venueSlug-FIL")
+            val unlisted = stored(id = 6029L, title = "FIL", sourceId = "distel:fil-1930", slug = newSlug)
+            val retitled = stored(id = 20489L, title = "FIL - Leider", sourceId = "distel:fil-verschoben-0000", slug = "$newSlug-leider")
+            coEvery { eventRepository.findBySourceIdIn(any()) } returns listOf(retitled).asFlow()
+            coEvery { eventRepository.findBySlugIn(listOf(newSlug)) } returns listOf(unlisted).asFlow()
+            val saved = slot<Iterable<EventEntity>>()
+            coEvery { eventRepository.saveAll(capture(saved)) } answers { firstArg<Iterable<EventEntity>>().asFlow() }
+
+            val outcome = service.upsertAndCleanup(listOf(scraped(title = "FIL", sourceId = "distel:fil-verschoben-0000")), venueId, venueSlug, eventSourceId)
+
+            val written = saved.captured.single()
+            written.id shouldBe 20489L
+            written.title shouldBe "FIL"
+            written.slug shouldBe "$newSlug-leider"
+            outcome.updated shouldBe 1
+            outcome.droppedSlugConflict shouldBe 0
+            appender.list.filter { it.level == Level.WARN }.map { it.formattedMessage } shouldContainExactly
+                listOf("Event 'FIL' on $today keeps its slug '$newSlug-leider': '$newSlug' is held by event 6029")
+        }
+
+    @Test
+    fun `a retitled event whose new slug nobody holds moves to it`() =
+        runTest {
+            val retitled = stored(id = 20489L, title = "FIL - Leider", sourceId = "distel:fil-verschoben-0000", slug = "old-slug")
+            coEvery { eventRepository.findBySourceIdIn(any()) } returns listOf(retitled).asFlow()
+            val saved = slot<Iterable<EventEntity>>()
+            coEvery { eventRepository.saveAll(capture(saved)) } answers { firstArg<Iterable<EventEntity>>().asFlow() }
+
+            service.upsertAndCleanup(listOf(scraped(title = "FIL", sourceId = "distel:fil-verschoben-0000")), venueId, venueSlug, eventSourceId)
+
+            saved.captured.single().slug shouldBe SlugGenerator.slugify("$today-$venueSlug-FIL")
         }
 }
