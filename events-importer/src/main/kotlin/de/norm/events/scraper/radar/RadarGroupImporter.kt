@@ -21,10 +21,14 @@ import kotlin.time.TimeSource
  * The configured `url` is the search API with the group's node id, the brackets encoded because
  * [ApiClient] hands it to `URI.create`: `…/api/1.2/search/events.json?facets%5Bgroup%5D%5B%5D=13&limit=500`.
  * One request returns the whole programme. The API sends validators, but [ApiClient] makes no
- * conditional request, so every run is a [ImportResult.Success]. `robots.txt` asks for 20 s between
+ * conditional request, so a run never answers [ImportResult.NotModified]. `robots.txt` asks for 20 s between
  * requests, which the throttle honours (#2171). A cold search can take more than 30 s, so the host
  * has a 60 s response timeout of its own (`app.scraper.host-response-timeouts`, #2840). A call that
  * times out logs how long it took, throttle wait included, as `elapsedMs` (#6049).
+ *
+ * A response whose `count` exceeds its rows fails the import and writes nothing. No group comes near
+ * the `limit`, so a cut-short response is radar ignoring the group facet and returning its whole
+ * search, and none of its rows can be trusted to be the venue's (#7190).
  *
  * A venue that reads a lineup overrides [lineup]. The default bills no one: radar titles name the
  * night ("Konzert", "Geburtstagsgeballer") far more often than an act.
@@ -66,15 +70,14 @@ abstract class RadarGroupImporter(
         lastModified: String?
     ): ImportResult {
         val listing = parseRadarEvents(fetch(url), venueName, ::isProgramme)
-        // A `count` above the rows read means the `limit` cut the programme short: the stale cleanup
-        // would then delete real events past the last row.
-        val complete = listing.count <= listing.rowsRead
-        if (!complete) {
-            logger.warn { "$venueName radar response holds ${listing.rowsRead} of ${listing.count} rows; raise the limit in the source url" }
+        if (listing.count > listing.rowsRead) {
+            val message = "$venueName radar response holds ${listing.rowsRead} of ${listing.count} rows: radar ignored the group facet, so nothing is imported"
+            logger.warn { message }
+            error(message)
         }
         val events = listing.events.map { toScrapedEvent(it) }
         logger.info { "Scraped ${events.size} event(s) from $venueName (${listing.rowsRead} radar row(s) read)" }
-        return ImportResult.Success(events = events, etag = null, lastModified = null, complete = complete)
+        return ImportResult.Success(events = events, etag = null, lastModified = null)
     }
 
     private suspend fun fetch(url: String): String {

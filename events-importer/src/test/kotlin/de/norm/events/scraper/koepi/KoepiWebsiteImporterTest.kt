@@ -3,6 +3,7 @@ package de.norm.events.scraper.koepi
 import de.norm.events.scraper.ApiClient
 import de.norm.events.scraper.ImportResult
 import de.norm.events.scraper.fixtureText
+import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
@@ -41,15 +42,13 @@ class KoepiWebsiteImporterTest {
         }
 
     @Test
-    fun `marks a page the limit cut short as incomplete`() =
+    fun `fails a response whose count exceeds its rows`() =
         runTest {
+            // radar answered its whole search for the group's url on 2026-12-22 (#7190).
             val cut = fixtureText(radarJson).replace("\"count\":26", "\"count\":40")
             coEvery { apiClient.fetchJson(url) } returns cut
 
-            val result = importer.importEvents(url)
-
-            result.shouldBeInstanceOf<ImportResult.Success>()
-            result.complete shouldBe false
+            shouldThrow<IllegalStateException> { importer.importEvents(url) }
         }
 
     @Test
