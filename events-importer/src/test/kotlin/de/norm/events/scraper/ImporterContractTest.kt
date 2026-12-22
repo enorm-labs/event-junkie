@@ -407,6 +407,7 @@ private val FETCHES_BEYOND_ENTRY_PAGE: Set<EventSource> =
         EventSource.SODA,
         EventSource.SONNENRAUM,
         EventSource.SPEAKEAZY,
+        EventSource.SPINDLER_KLATT,
         EventSource.STADTHALLE_AM_STEINTOR,
         EventSource.STADTKLUBHAUS_HENNIGSDORF,
         EventSource.S_ARENA_BERNAU,
