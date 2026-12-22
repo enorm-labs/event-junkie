@@ -276,7 +276,7 @@ def main():
         (
             "the caption credits author, licence, the crop and the source",
             m.filler(with_photo, {"a": event("a")}, 0)("{photo}")
-            == "Cover photo: Lido by A B, CC BY 2.0, cropped: https://c.org/f",
+            == "📷 Lido by A B, CC BY 2.0, cropped: https://c.org/f",
         ),
         ("no photo leaves no credit", filled("{photo}", 0) == ""),
         (
@@ -284,7 +284,7 @@ def main():
             [m.licence_name(x) for x in ("CC0-1.0", "PD", "CC-BY-3.0-DE")] == ["CC0", "public domain", "CC BY 3.0 DE"],
         ),
         ("the cover takes the layout and the photo", 'class="cover full"' in full and "file:///tmp/p.jpg" in full),
-        ("the cover credits the photo", "Photo: Lido · A B · CC BY 2.0" in full),
+        ("the cover leaves the credit to the caption", "A B" not in full and 'class="credit"' not in full),
         ("a cover without a photo stays as it was", 'class="cover">' in plain and 'class="credit"' not in plain),
         ("a venue photo under share-alike is not offered", site_photo("CC-BY-SA-4.0") is None),
         (
