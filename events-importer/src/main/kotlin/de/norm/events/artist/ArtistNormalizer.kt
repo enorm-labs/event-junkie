@@ -96,7 +96,8 @@ internal fun hasArtistNameCorrection(name: String): Boolean = name.normalizedKey
  * [SlugGenerator] folds to one slug. Names that are exactly identical go to [SOURCE_ARTIST_SLUG_OVERRIDES].
  *
  * The act already stored keeps the plain slug, so no published URL moves. An entry names both acts' sources in its
- * comment, and ships with a data migration that moves the stored links. Artists only: no promoter clash is known.
+ * comment. It ships with a data migration when a past event links the wrong act: the next import relinks every upcoming
+ * event, but never a past one. Artists only: no promoter clash is known.
  */
 private val ARTIST_SLUG_OVERRIDES: Map<String, String> =
     mapOf(
@@ -114,8 +115,8 @@ private val ARTIST_SLUG_OVERRIDES: Map<String, String> =
  * The outer key is the `sourceId` prefix of the billing source (`admiralspalast:`), the inner one the canonical name in
  * lower case. A scoped entry wins over an [ARTIST_SLUG_OVERRIDES] entry. The same rules apply as there: the act stored
  * first keeps the plain slug, the other takes a `-2` suffix (the venue's name when several do), the comment names
- * both acts' sources, and the entry ships with a data migration that moves the stored links. A source that bills both
- * acts cannot be told apart here.
+ * both acts' sources, and a past event that links the wrong act needs a data migration. A source that bills both acts
+ * cannot be told apart here.
  *
  * One entry goes the other way: it sends a source's short billing to the row of the act it means, where a
  * [NAME_CORRECTIONS] entry would catch every act of that name at every venue.
