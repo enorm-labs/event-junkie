@@ -39,6 +39,12 @@ internal class EventSlugResolution(
      * so the incoming event is dropped rather than left to fail the whole batch: one `executeMany`
      * carries the run, and a violation inside it aborts the transaction.
      *
+     * An event matched by `sourceId` whose recomputed slug moves — a retitle by the venue, or a
+     * title-cleaning change — keeps its stored slug when another row, or another event of this batch,
+     * holds the new one. Its other fields are written. DISTEL relisted a postponed night under a new
+     * URL, #7158 stripped the status from the new row's title, and its slug moved onto the old row,
+     * which the stale sweep keeps until the day is past (#7191).
+     *
      * @param candidates each scraped event beside the entity built for it.
      * @param build rebuilds one entity on a different existing row.
      * @return the entities to save, which `sourceId`s arrived by a slug match, and how many events
@@ -51,11 +57,13 @@ internal class EventSlugResolution(
         build: (ScrapedEvent, EventEntity?) -> EventEntity
     ): SlugResolution {
         val unmatched = candidates.filter { (scraped, _) -> scraped.sourceId !in existingBySourceId }
-        if (unmatched.isEmpty()) return SlugResolution(candidates.map { it.second })
+        val moving =
+            candidates.filter { (scraped, entity) -> existingBySourceId[scraped.sourceId]?.let { it.slug != entity.slug } == true }
+        if (unmatched.isEmpty() && moving.isEmpty()) return SlugResolution(candidates.map { it.second })
 
         val bySlug =
             eventRepository
-                .findBySlugIn(unmatched.map { it.second.slug })
+                .findBySlugIn((unmatched + moving).map { it.second.slug })
                 .toList()
                 .associateBy { it.slug }
 
@@ -88,7 +96,37 @@ internal class EventSlugResolution(
                 }
             }
         }
-        return SlugResolution(kept, moved, dropped)
+        val resolved = keepHeldSlugs(kept, moving.map { it.first }, existingBySourceId, bySlug)
+        return SlugResolution(resolved, moved, dropped)
+    }
+
+    /**
+     * Gives each moving row of [kept] its stored slug back when its new slug is held by another stored
+     * row or by another entity of this batch. A chain or a swap inside one batch keeps every stored
+     * slug, and the next run moves what is free by then.
+     */
+    private fun keepHeldSlugs(
+        kept: List<EventEntity>,
+        movingScraped: List<ScrapedEvent>,
+        existingBySourceId: Map<String, EventEntity>,
+        bySlug: Map<String, EventEntity>
+    ): List<EventEntity> {
+        if (movingScraped.isEmpty()) return kept
+        val movingBySourceId = movingScraped.associate { it.sourceId to it }
+        val slugCounts = kept.groupingBy { it.slug }.eachCount()
+        return kept.map { entity ->
+            val stored = existingBySourceId[entity.sourceId]
+            val scraped = movingBySourceId[entity.sourceId]
+            if (stored == null || scraped == null || stored.slug == entity.slug) return@map entity
+            val holder = bySlug[entity.slug]?.takeIf { it.id != stored.id }
+            if (holder == null && (slugCounts[entity.slug] ?: 0) < 2) return@map entity
+            val heldBy = holder?.let { "event ${it.id}" } ?: "another event of this import"
+            logger.at(Level.WARN) {
+                message = "Event '${scraped.title}' on ${scraped.eventDate} keeps its slug '${stored.slug}': '${entity.slug}' is held by $heldBy"
+                payload = mapOf(LogFields.EVENT_ID to stored.id, LogFields.EVENT_SOURCE_ID to entity.sourceId)
+            }
+            entity.copy(slug = stored.slug)
+        }
     }
 
     /**
