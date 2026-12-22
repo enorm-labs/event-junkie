@@ -723,21 +723,22 @@ rule(
     silence_minutes=6 * 60,
 )
 
-# The age of the last success, not `kube_job_status_failed`: the CronJob keeps its last failed Job,
-# so that count stays up after later runs pass, and a suspended job never raises it (#7128).
-# No series exists before the first scheduled success, and `--check` says NO DATA.
+# The age of the newest scheduled Job's `completionTime`, which a Job sets only on success. Not
+# `kube_cronjob_status_last_successful_time`: the chart's scrape keep-list drops it (#7156). Not
+# `kube_job_status_failed`: the CronJob keeps its last failed Job after later runs pass (#7128).
+# `[0-9]+` is the scheduled runs' suffix, so a hand run such as `…-manual-7111` does not count.
+CACHE_CLEANUP_DONE = 'kube_job_status_completion_time{job_name=~"openobserve-cache-cleanup-[0-9]+"}'
 rule(
     "ej-cache-cleanup-stale",
     "The nightly `openobserve-cache-cleanup` job has not succeeded in 28 hours. It runs at 03:35 "
     "UTC, so that run failed or did not start, and OpenObserve's empty cache directories "
     "grow again. The job fails on purpose when the cache layout is not the one it knows. Read "
     "the job's log in `observability`.",
-    '((timestamp(max(kube_cronjob_status_last_successful_time{cronjob="openobserve-cache-cleanup"})) '
-    '- max(kube_cronjob_status_last_successful_time{cronjob="openobserve-cache-cleanup"})) / 3600) '
-    '* (max(kube_cronjob_status_last_successful_time{cronjob="openobserve-cache-cleanup"}) > bool 0)',
+    f"((timestamp(max({CACHE_CLEANUP_DONE})) - max({CACHE_CLEANUP_DONE})) / 3600) "
+    f"* (max({CACHE_CLEANUP_DONE}) > bool 0)",
     ">",
     28,
-    stream_name="kube_cronjob_status_last_successful_time",
+    stream_name="kube_job_status_completion_time",
     period_minutes=60,
     frequency_minutes=60,
     silence_minutes=24 * 60,

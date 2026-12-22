@@ -813,13 +813,13 @@
     "name": "ej-cache-cleanup-stale",
     "org_id": "default",
     "stream_type": "metrics",
-    "stream_name": "kube_cronjob_status_last_successful_time",
+    "stream_name": "kube_job_status_completion_time",
     "is_real_time": false,
     "enabled": true,
     "description": "The nightly `openobserve-cache-cleanup` job has not succeeded in 28 hours. It runs at 03:35 UTC, so that run failed or did not start, and OpenObserve's empty cache directories grow again. The job fails on purpose when the cache layout is not the one it knows. Read the job's log in `observability`.",
     "query_condition": {
       "type": "promql",
-      "promql": "((timestamp(max(kube_cronjob_status_last_successful_time{cronjob=\"openobserve-cache-cleanup\"})) - max(kube_cronjob_status_last_successful_time{cronjob=\"openobserve-cache-cleanup\"})) / 3600) * (max(kube_cronjob_status_last_successful_time{cronjob=\"openobserve-cache-cleanup\"}) > bool 0)",
+      "promql": "((timestamp(max(kube_job_status_completion_time{job_name=~\"openobserve-cache-cleanup-[0-9]+\"})) - max(kube_job_status_completion_time{job_name=~\"openobserve-cache-cleanup-[0-9]+\"})) / 3600) * (max(kube_job_status_completion_time{job_name=~\"openobserve-cache-cleanup-[0-9]+\"}) > bool 0)",
       "promql_condition": {
         "column": "value",
         "operator": ">",
