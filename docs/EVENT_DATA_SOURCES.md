@@ -24,7 +24,7 @@ repairing live in the [issue tracker](https://github.com/enorm-labs/event-junkie
 | ----------------------------------- | ------------------------------------------------------------------------------------ | ----: |
 | ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   244 |
 | 🔨 [Ready](#-ready-to-implement)    | Website analyzed, listings are scrapable — these are the next importers to build     |     2 |
-| ⛔ [Blocked](#-blocked--deferred)   | Website analyzed, but no usable listings (no programme page, JS-only, or too sparse) |   151 |
+| ⛔ [Blocked](#-blocked--deferred)   | Website analyzed, but no usable listings (no programme page, JS-only, or too sparse) |   154 |
 | 📣 [Promoters](#-promoters)         | Cross-venue listings; enrich the venues' own events, never add events (ADR-043)      |    19 |
 | ❓ [Unanalyzed](#-not-analyzed-yet) | URL recorded, but the website still needs a first look                               |     5 |
 
@@ -871,6 +871,9 @@ each is cheap to recognise before spending time on a candidate:
 | GöRE Comedy                       | https://www.eventbrite.com/cc/gore-shows-4785723/                | Comedy Club  | Eventbrite only; its terms likely forbid scraping                       | Eventbrite API token       |
 | SaliGari Bar                      | —                                                                | Bar          | No own site; Facebook only; mostly comedy nights                        | Site change / manual entry |
 | Tipsy Bear                        | https://www.tipsybearberlin.com/events                           | Bar          | One highlight; the list is a SociableKit Eventbrite embed               | Eventbrite API token       |
+| The Floating Lounge               | https://www.shipotel.com/floatinglounge                          | Other        | Shipotel's hire page; Laughing Spree comedy on Eventbrite and Meetup    | Eventbrite API token       |
+| Tati goes Underground             | https://tatigoesunderground.de/                                  | Comedy Club  | WordPress `event` posts end on 2026-12-01; dates in an Eventim shop     | Site change / manual entry |
+| Oblomov                           | https://eastwestcomedy.com/                                      | Bar          | No own site; East-West Comedy lists a SociableKit Eventbrite embed      | Eventbrite API token       |
 | SOLID                             | https://solid.stadtlandladen.org/events                          | Bar          | Wix Events; talks, films and food nights, no music                      | Scope decision             |
 | Zemin                             | https://www.zeminberlin.de/                                      | Other        | Art space; JSON-LD has five events, last on 2026-09-11                  | More events                |
 | Baketown                          | https://baketown.berlin/                                         | Other        | No programme page; concerts announced on Instagram                      | Site change / manual entry |
