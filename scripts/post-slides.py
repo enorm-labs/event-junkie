@@ -32,6 +32,9 @@ week: `draft spotlight free`, `draft spotlight comedy`, `draft spotlight rock` (
 family) or `draft spotlight jazz`. Its folder is `<first day>-spotlight-<subject>`, and `build` refuses an event that
 is not its subject. Its {total} counts its subject only.
 
+A `month` post shows the next month's highlights, a slide a week with three events, each with its date: `draft
+month`, or `draft month --from <a day of the month>`. Its cover names the month, and its {total} counts the month.
+
 A `tonight` story is one image of 1080 × 1920 with four of today's events from 17:00 on: `draft tonight`, or
 `draft tonight --from <day>`. Its file holds "look", "title" and "events", and no caption: a story has none. `build`
 writes slide-1.jpg and prints the address and the text of the link sticker, which the operator adds in the app. A
@@ -80,7 +83,7 @@ STAMP = ROOT / "docs/branding/lockup-club-stamp-tagline-en.svg"
 STYLES = ROOT / "scripts/post-slides.css"
 OUT = ROOT / "temp/instagram"
 CALENDAR = ROOT / "docs/instagram/calendar.tsv"
-PER_DAY = {"week": 1, "weekend": 5, "gems": 1, "fresh": 9, "spotlight": 2, "tonight": 4}
+PER_DAY = {"week": 1, "weekend": 5, "gems": 1, "fresh": 9, "spotlight": 2, "tonight": 4, "month": 3}
 WEEKDAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
 # A big date stops being due a week after its day, so a post nobody made does not hold back the weekly ones.
 DUE_DAYS = 7
@@ -148,6 +151,14 @@ DRAFTS = {
         "caption": "New on Event Junkie this week, {picks} Berlin dates:\n\n{list}\n\n--\n"
         f"Which one are you going to?\n\nEvery event: link in bio.\n{CLOSING}\n\n"
         "#berlin #berlinevents #berlinconcerts #newinberlin",
+    },
+    "month": {
+        "look": "ink",
+        "inner": ["paper"],
+        "text": "{picks} picks for the month.",
+        "end": ("What goes\nin your\ncalendar?", "More than {total} events in {month} at event-junkie.de"),
+        "caption": "{month} in Berlin, {picks} picks for the month:\n\n{list}\n\n--\nWhat goes in your calendar?\n\n"
+        f"More than {{total}} events in {{month}}: link in bio.\n{CLOSING}\n\n#berlin #berlinevents #berlintips",
     },
     "spotlight": {
         "look": "ink",
@@ -274,6 +285,8 @@ def draft(kind, days, subject=None):
     events = [e for day in days.values() for e in day]
     if kind == "spotlight":
         return spotlight(text, days, events, *subject)
+    if kind == "month":
+        return month(text, days)
     if kind == "fresh":
         chunks = [events[i : i + PER_FRESH_SLIDE] for i in range(0, len(events), PER_FRESH_SLIDE)]
         groups = [(months(day_of(c[0]), day_of(c[-1])), c) for c in chunks]
@@ -332,6 +345,33 @@ def story(post, found, labels):
 def sticker(post):
     """What to put in the story's link sticker: the day's events on the site, and the text to show."""
     return f"{picks.SITE}/en/events?from={post['from']}&to={post['to']}, text {STICKER_TEXT}"
+
+
+def month(text, weeks):
+    """The post file of a `month` post: a slide for each week of [weeks] that has events, titled by its days."""
+    first, last = picks.month_of(min(weeks))
+
+    def fill(value):
+        return value.replace("{month}", f"{first:%B}")
+
+    return {
+        "kind": "month",
+        "from": first.isoformat(),
+        "to": last.isoformat(),
+        "cover": {"look": text["look"], "title": f"{first:%B}\nin Berlin", "text": text["text"]},
+        "slides": [
+            {
+                "look": text["inner"][0],
+                "title": f"{start.day}–{end.day} {start:%b}",
+                "showDay": "date",
+                "events": [{"slug": e["slug"], "title": e["title"]} for e in weeks[start]],
+            }
+            for start, end in picks.month_weeks(first, last)
+            if weeks.get(start)
+        ],
+        "end": {"look": text["look"], "title": text["end"][0], "text": fill(text["end"][1])},
+        "caption": fill(text["caption"]),
+    }
 
 
 def spotlight_note(event, subject):

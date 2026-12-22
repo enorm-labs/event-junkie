@@ -153,6 +153,17 @@ def main():
     jan = [event(f"c{i}", f"2027-01-{12 + i}", eventType="COMEDY") for i in range(5)]
     spot = m.draft("spotlight", {date(2027, 1, 11): jan, date(2027, 2, 1): []}, ("comedy", ("eventType", "COMEDY")))
     far = post({"slug": "a"}) | {"to": "2027-03-05", "caption": "{list}"}
+    month = m.draft(
+        "month",
+        {
+            date(2027, 1, 1): [event("m1", "2027-01-02"), event("m2", "2027-01-08")],
+            date(2027, 1, 11): [],
+            date(2027, 1, 18): [event("m3", "2027-01-20")],
+            date(2027, 1, 25): [event("m4", "2027-01-30")],
+        },
+    )
+    with tempfile.TemporaryDirectory() as work:
+        month_due = m.due(date(2027, 1, 27), pathlib.Path(work), m.read_calendar())
 
     def accounts(**links):
         """The handles and the venues without one, for a post with one event at each venue."""
@@ -405,6 +416,25 @@ def main():
         ("a story is due on its weekday", "instagram-post tonight" in said["story"][0]),
         ("a story comes beside the day's post", len(said["story beside"]) == 2),
         ("a posted story is not named again", said["story posted"] == []),
+        (
+            "a month post names its month and covers all of it",
+            (month["kind"], month["cover"]["title"], month["from"], month["to"])
+            == ("month", "January\nin Berlin", "2027-01-01", "2027-01-31")
+            and "January" in month["end"]["text"]
+            and month["caption"].startswith("January in Berlin"),
+        ),
+        (
+            "a month post has a slide a week with events, titled by its days, each row with its date",
+            [(s["title"], len(s["events"])) for s in month["slides"]]
+            == [("1–10 Jan", 2), ("18–24 Jan", 1), ("25–31 Jan", 1)]
+            and {s["showDay"] for s in month["slides"]} == {"date"},
+        ),
+        (
+            "a month post's texts keep only the braces build fills",
+            set(re.findall(r"\{\w+\}", json.dumps(month)))
+            <= {"{picks}", "{total}", "{list}", "{venues}", "{artists}", "{photo}"},
+        ),
+        ("the calendar names the month post on the 27th", any("instagram-post month" in x for x in month_due)),
         (
             "a spotlight names its type and its four weeks",
             (spot["kind"], spot["subject"], spot["cover"]["title"], spot["from"], spot["to"])

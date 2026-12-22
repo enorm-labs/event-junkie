@@ -103,6 +103,8 @@ def main():
     ]
     weeks = m.suggest_spotlight(spot, ("genreTags", "Jazz"), date(2027, 1, 11), date(2027, 1, 24))
     evening = [event("early", "a", startTime="16:30:00"), event("late", "b", startTime="20:00:00")]
+    january = [event(f"jan-{d}", f"v{d}", f"2027-01-{d:02}") for d in (1, 2, 3, 5, 6, 7, 8, 9, 12, 13, 26, 31)]
+    by_week = m.suggest_month(january, date(2027, 1, 1), date(2027, 1, 31))
     checks = [
         (
             "a Sunday looks at the next week",
@@ -154,6 +156,31 @@ def main():
             "a spotlight suggests two a week, each venue once",
             [len(x) for x in weeks.values()] == [2, 0]
             and sorted(e["venue"]["slug"] for e in weeks[date(2027, 1, 11)]) == ["a", "b"],
+        ),
+        (
+            "a month on the 27th is the next month, also across the year",
+            m.window("month", date(2027, 1, 27)) == (date(2027, 2, 1), date(2027, 2, 28))
+            and m.window("month", date(2026, 12, 28)) == (date(2027, 1, 1), date(2027, 1, 31)),
+        ),
+        (
+            "a stub of three days or fewer joins the week beside it",
+            m.month_weeks(date(2027, 1, 1), date(2027, 1, 31))
+            == [
+                (date(2027, 1, 1), date(2027, 1, 10)),
+                (date(2027, 1, 11), date(2027, 1, 17)),
+                (date(2027, 1, 18), date(2027, 1, 24)),
+                (date(2027, 1, 25), date(2027, 1, 31)),
+            ]
+            and m.month_weeks(date(2027, 2, 1), date(2027, 2, 28))[-1] == (date(2027, 2, 22), date(2027, 2, 28)),
+        ),
+        (
+            "a four-day stub keeps its own week",
+            m.month_weeks(date(2027, 4, 1), date(2027, 4, 30))[0] == (date(2027, 4, 1), date(2027, 4, 4)),
+        ),
+        (
+            "a month suggests three a week, in date order",
+            [len(x) for x in by_week.values()] == [3, 2, 0, 2]
+            and [e["slug"] for e in by_week[date(2027, 1, 1)]] == sorted(e["slug"] for e in by_week[date(2027, 1, 1)]),
         ),
         ("tonight is today", m.window("tonight", date(2026, 12, 22)) == (date(2026, 12, 22), date(2026, 12, 22))),
         (
