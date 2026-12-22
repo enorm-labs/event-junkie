@@ -47,6 +47,14 @@ class DatesMovedByRekeyTest {
     }
 
     @Test
+    fun `a title stored with a combining mark matches its composed successor`() {
+        val new = row(2, today.plusDays(9), title = "Stück")
+        val stored = row(1, today.plusDays(3)).copy(title = "Stu\u0308ck")
+
+        datesMovedByRekey(listOf(stored), listOf(new), listOf(new), today).size shouldBe 1
+    }
+
+    @Test
     fun `two removals with the title pair nothing`() {
         val new = row(2, today.plusDays(9))
 
