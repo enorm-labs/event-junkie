@@ -1,0 +1,28 @@
+{
+    "venue": {
+        "name": "Komödie am Kurfürstendamm",
+        "address": "Kurfürstendamm 206–209",
+        "city": "Berlin",
+        "postalCode": "10719",
+        "district": "charlottenburg",
+        "latitude": 52.501893,
+        "longitude": 13.3232033,
+        "websiteUrl": "https://www.komoedie-berlin.de/",
+        "instagramUrl": "https://www.instagram.com/komoedieberlin/",
+        "description": "The boulevard theatre Max Reinhardt founded on the Kurfürstendamm in 1924, run by the Woelffer family since 1950, back in a new house on its old site from May 2027. It plays comedies and boulevard plays with well-known casts, often as premieres, as well as shows and concerts.",
+        "descriptionLanguage": "en",
+        "descriptionAlt": "Das Boulevardtheater, das Max Reinhardt 1924 am Kurfürstendamm gründete, seit 1950 von der Familie Woelffer geführt und ab Mai 2027 in einem neuen Haus am alten Ort. Es spielt Komödien und Boulevardstücke mit prominenter Besetzung, oft als Uraufführung, dazu Shows und Konzerte.",
+        "descriptionAltLanguage": "de",
+        "venueTypes": ["theatre"]
+    },
+    "sources": [
+        {
+            "name": "Komödie am Kurfürstendamm",
+            "url": "https://www.komoedie-berlin.de/spielplan/index.html",
+            "sourceType": "KOMOEDIE_AM_KURFUERSTENDAMM",
+            "enabled": true,
+            "importIntervalMinutes": 1440,
+            "maxRetries": 3
+        }
+    ]
+}

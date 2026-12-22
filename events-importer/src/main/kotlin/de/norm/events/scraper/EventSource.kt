@@ -330,6 +330,9 @@ enum class EventSource {
     /** KØPI Berlin – the squatted house project at Köpenicker Straße 137, running punk, hardcore and metal concerts. */
     KOEPI,
 
+    /** Komödie am Kurfürstendamm – the boulevard theatre Max Reinhardt founded in 1924, run by the Woelffer family since 1950. */
+    KOMOEDIE_AM_KURFUERSTENDAMM,
+
     /** KREUZWERK – a club near Moritzplatz built around queer and FLINTA* voices, with techno, house and queer party series and a no-photo floor. */
     KREUZWERK,
 
