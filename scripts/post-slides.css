@@ -25,6 +25,3 @@ footer{display:flex;justify-content:space-between;align-items:flex-end;font-size
 .cover.band::before{content:'';position:absolute;inset:0 0 auto;height:520px;background:var(--photo) center/cover no-repeat}
 .cover.band::after{content:'';position:absolute;inset:340px 0 auto;height:180px;background:linear-gradient(180deg,transparent,var(--bg))}
 .cover.full{--fg:#fff;--dim:#fff;background:linear-gradient(180deg,#0b0b0cd9,#0b0b0c99 45%,#0b0b0ce6),var(--photo) center/cover no-repeat}
-.credit{position:absolute;right:84px;font-size:20px;font-weight:500;color:#fff;background:#0b0b0cb3;padding:4px 10px;border-radius:4px}
-.band .credit{top:470px}
-.full .credit{bottom:30px}

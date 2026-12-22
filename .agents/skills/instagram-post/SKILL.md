@@ -41,7 +41,7 @@ row there, on the operator's word. A row whose note says the date is not confirm
 
 ## The cover photo
 
-The cover can carry one photo under a free licence, with its credit on the slide and in the caption. `cover.photo` in the post file holds it, and
+The cover can carry one photo under a free licence, with its credit in the caption only, after 📷: CC BY asks for a credit in a manner reasonable for the medium, and the caption is that place. `cover.photo` in the post file holds it, and
 `post-slides.py --help` names its fields. `build` refuses any licence but CC0, public domain and CC BY: share-alike would put the whole slide under it.
 
 Where a photo comes from, in this order:

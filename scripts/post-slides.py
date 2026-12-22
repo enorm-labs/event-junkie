@@ -14,7 +14,7 @@ day outside the post, so run it again right before the upload. Texts can hold {t
 down to tens), {picks} (events on the slides), {list} (one line per event), {venues} (the Instagram accounts of the
 venues, from their pages on the site) and {artists} (the accounts of the acts: up to three per concert or comedy night,
 the first-billed act of anything else). With {list} in the caption, each line mentions its own venue and acts, and
-{venues} and {artists} hold none. {photo} credits the cover photo.
+{venues} and {artists} hold none. {photo} credits the cover photo, which the slide does not.
 
 "cover" can take a "photo": "image" (an https URL, or a file in the post folder), "place", "author", "licence" (an
 SPDX id: CC0-1.0, PD or CC-BY-*), "source" (the file page) and "layout" (band or full). `draft` proposes a venue's
@@ -219,18 +219,17 @@ def page(look, kind, body, style=""):
 
 
 def headline(part, kind, largest, corner, fill, photo=None, layout=None):
-    """A cover or an end slide. [photo] is the cover photo's local file, shown in [layout] with its credit."""
+    """A cover or an end slide. [photo] is the cover photo's local file, shown in [layout]; the caption credits it."""
     stamp = re.search(r"<svg.*</svg>", STAMP.read_text(encoding="utf-8"), re.DOTALL).group(0)
-    credit, style = "", ""
+    style = ""
     if photo:
         kind, style = f"{kind} {layout}", f"--photo:url('{photo.as_uri()}')"
-        credit = f'<p class="credit">{html.escape(slide_credit(part["photo"]))}</p>'
     return page(
         part["look"],
         kind,
         f'<div class="mid"><div class="big" data-max="{largest}">{html.escape(fill(part["title"]))}</div>'
         f'<p class="sub">{html.escape(fill(part["text"]))}</p></div>'
-        f'<footer><div class="stamp">{stamp}</div><span>{corner}</span></footer>{credit}',
+        f'<footer><div class="stamp">{stamp}</div><span>{corner}</span></footer>',
         style,
     )
 
@@ -240,13 +239,9 @@ def licence_name(spdx):
     return {"CC0-1.0": "CC0", "PD": "public domain"}.get(spdx) or spdx.replace("-", " ")
 
 
-def slide_credit(photo):
-    return f"Photo: {photo['place']} · {photo['author']} · {licence_name(photo['licence'])}"
-
-
 def caption_credit(photo):
     licence = licence_name(photo["licence"])
-    return f"Cover photo: {photo['place']} by {photo['author']}, {licence}, cropped: {photo['source']}"
+    return f"📷 {photo['place']} by {photo['author']}, {licence}, cropped: {photo['source']}"
 
 
 def photo_problems(post):
@@ -575,7 +570,7 @@ def run_build(args):
     for name, act in dict(pair for pairs in acts.values() for pair in pairs).items():
         print(f"Mentioned as an act, check it is theirs: @{name} for {act}")
     if chosen:
-        print(f"{slide_credit(chosen)}. Check it shows {chosen['place']} and no one up close")
+        print(f"Photo by {chosen['author']}. Check it shows {chosen['place']} and no one up close")
         print(f"slide-1.jpg is the {chosen.get('layout', 'band')} layout, cover-alt.jpg the {other}")
     print(f"{len(post['slides']) + 2} slides and caption.txt in {folder}")
     if problems:
