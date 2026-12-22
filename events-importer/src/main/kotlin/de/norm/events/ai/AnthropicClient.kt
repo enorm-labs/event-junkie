@@ -1,5 +1,7 @@
 package de.norm.events.ai
 
+import com.anthropic.models.messages.OutputConfig
+import io.github.oshai.kotlinlogging.KotlinLogging
 import io.micrometer.core.instrument.MeterRegistry
 import io.micrometer.core.instrument.composite.CompositeMeterRegistry
 import kotlinx.coroutines.CoroutineDispatcher
@@ -20,8 +22,21 @@ data class AnthropicSettings(
     val model: String,
     val timeout: Duration,
     val maxRetries: Int,
-    val maxTokens: Int
+    val maxTokens: Int,
+    /** How much the model thinks before it answers. */
+    val effort: ModelEffort = ModelEffort.NONE
 )
+
+/** The effort levels a caller may set. Thinking counts against `maxTokens`, so a higher level needs a higher cap. */
+enum class ModelEffort(
+    internal val wire: OutputConfig.Effort?
+) {
+    /** Sends no effort, which a model without effort levels such as Haiku 4.5 needs: it answers a 400 to any level. */
+    NONE(null),
+    LOW(OutputConfig.Effort.LOW),
+    MEDIUM(OutputConfig.Effort.MEDIUM),
+    HIGH(OutputConfig.Effort.HIGH)
+}
 
 /** The tokens one model call was billed for, as the response reports them. */
 data class TokenUsage(
@@ -39,12 +54,13 @@ data class TokenUsage(
  * The model's answer to one call.
  *
  * [text] is null on a refusal or an empty answer. [refused] tells the two apart, so the caller can say which
- * request the model declined.
+ * request the model declined. [truncated] means the answer stopped at `maxTokens`, so [text] is incomplete.
  */
 data class AnthropicReply(
     val text: String?,
     val refused: Boolean,
-    val usage: TokenUsage
+    val usage: TokenUsage,
+    val truncated: Boolean = false
 )
 
 /**
@@ -55,7 +71,7 @@ data class AnthropicReply(
  */
 class AnthropicClient(
     /** Which caller this is, such as `translation`. It tags the client's meters, so two callers never share one. */
-    role: String,
+    private val role: String,
     settings: AnthropicSettings,
     /** The importer's own registry, so token use and latency land beside every other meter (ADR-015). */
     meterRegistry: MeterRegistry,
@@ -71,6 +87,7 @@ class AnthropicClient(
             .maxRetries(settings.maxRetries)
             .model(settings.model)
             .maxTokens(settings.maxTokens)
+            .apply { settings.effort.wire?.let { effort(it) } }
             .build()
 
     private val chatModel =
@@ -99,11 +116,9 @@ class AnthropicClient(
                     .media(media)
                     .build()
             val response = chatModel.call(Prompt(listOf(SystemMessage(system), userMessage), chatOptions))
-            val refused =
-                response.result
-                    ?.metadata
-                    ?.finishReason
-                    .equals(REFUSAL, ignoreCase = true)
+            val finishReason = response.result?.metadata?.finishReason
+            val refused = finishReason.equals(REFUSAL, ignoreCase = true)
+            val truncated = finishReason.equals(MAX_TOKENS, ignoreCase = true)
             val text =
                 if (refused) {
                     null
@@ -114,7 +129,9 @@ class AnthropicClient(
                         ?.trim()
                         ?.takeIf { it.isNotEmpty() }
                 }
-            AnthropicReply(text, refused, usageOf(response))
+            val usage = usageOf(response)
+            if (truncated) logger.warn { "The $role answer stopped at the output limit after ${usage.output} tokens" }
+            AnthropicReply(text, refused, usage, truncated)
         }
 
     /**
@@ -139,6 +156,8 @@ class AnthropicClient(
     }
 
     companion object {
+        private val logger = KotlinLogging.logger {}
+
         /** The tag that tells the callers' OkHttp pool gauges apart (#3316). */
         const val ROLE_TAG = "client.role"
 
@@ -146,5 +165,8 @@ class AnthropicClient(
 
         /** What Anthropic reports when a safety classifier declines the request. */
         private const val REFUSAL = "refusal"
+
+        /** What Anthropic reports when the answer, thinking included, reached `max_tokens`. */
+        private const val MAX_TOKENS = "max_tokens"
     }
 }

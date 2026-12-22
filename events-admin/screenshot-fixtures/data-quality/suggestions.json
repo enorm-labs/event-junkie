@@ -13,7 +13,7 @@
       "evidence": "Stand-up, Poetry und Songs: drei Comedians und eine offene Bühne",
       "confidence": 0.9,
       "checkName": "event-classification",
-      "model": "claude-haiku-4-5",
+      "model": "claude-haiku-5-5",
       "status": "OPEN",
       "createdAt": "2026-10-14T03:14:51Z",
       "showEventIds": []
@@ -31,7 +31,7 @@
       "evidence": "Tickets: VVK 28 € zzgl. Gebühren, AK 32 €",
       "confidence": 0.88,
       "checkName": "event-classification",
-      "model": "claude-haiku-4-5",
+      "model": "claude-haiku-5-5",
       "status": "OPEN",
       "createdAt": "2026-10-14T03:12:08Z",
       "showEventIds": []
@@ -49,7 +49,7 @@
       "evidence": "Das Bingo mit Ansage, Preisen und Kiezprominenz: sechs Runden, ein Hauptgewinn.",
       "confidence": 0.95,
       "checkName": "event-classification",
-      "model": "claude-haiku-4-5",
+      "model": "claude-haiku-5-5",
       "status": "OPEN",
       "createdAt": "2026-10-14T03:12:05Z",
       "showEventIds": [2913, 2961]
@@ -67,7 +67,7 @@
       "evidence": "Slope (Duisburg) bringen ihr neues Album mit. Support: Heavy Heart.",
       "confidence": 0.81,
       "checkName": "event-classification",
-      "model": "claude-haiku-4-5",
+      "model": "claude-haiku-5-5",
       "status": "OPEN",
       "createdAt": "2026-10-14T03:11:58Z",
       "showEventIds": []
@@ -85,7 +85,7 @@
       "evidence": "A queer hardcore night, all bodies welcome.",
       "confidence": 0.74,
       "checkName": "event-classification",
-      "model": "claude-haiku-4-5",
+      "model": "claude-haiku-5-5",
       "status": "OPEN",
       "createdAt": "2026-10-14T03:11:50Z",
       "showEventIds": []
@@ -103,7 +103,7 @@
       "evidence": "Einlass 19:00 · Beginn 20:00",
       "confidence": 0.9,
       "checkName": "event-classification",
-      "model": "claude-haiku-4-5",
+      "model": "claude-haiku-5-5",
       "status": "OPEN",
       "createdAt": "2026-10-14T03:11:41Z",
       "showEventIds": []

@@ -167,6 +167,6 @@ data class TranslationRunResponse(
     val candidates: Int,
     @Schema(description = "Descriptions translated and stored by this run", example = "12")
     val translated: Int,
-    @Schema(description = "Which engine answered, or `none` when translation is switched off", example = "anthropic:claude-haiku-4-5")
+    @Schema(description = "Which engine answered, or `none` when translation is switched off", example = "anthropic:claude-haiku-5-5")
     val engine: String
 )

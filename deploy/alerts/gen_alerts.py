@@ -628,7 +628,8 @@ rule(
 
 # Classification stops before its next call once the month's tokens reach
 # `monthly-token-budget`, and then no pass runs until the 1st. 80 % warns first. In
-# October 2026 production spent about 72,000 tokens a night, 74 % of the 3 M budget
+# October 2026 production spent about 72,000 tokens a night on Haiku 4.5. Haiku 5.5 at
+# effort `medium` uses about 1.6 times as many (#7166): about 72 % of the 5 M budget
 # over a month, so the rule fires only when spending rises. The budget is a gauge
 # because the chart sets it per cluster. Staging has no tokens series (the check is
 # off there), so the query is empty, which `failure_only` reports as quiet.

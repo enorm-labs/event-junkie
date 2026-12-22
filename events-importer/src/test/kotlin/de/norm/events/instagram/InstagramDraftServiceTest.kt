@@ -23,7 +23,7 @@ import java.time.ZoneOffset
 
 class InstagramDraftServiceTest {
     private val client = mockk<BusinessDiscoveryClient>()
-    private val extractor = mockk<AnthropicPostExtractor> { every { model } returns "claude-haiku-4-5" }
+    private val extractor = mockk<AnthropicPostExtractor> { every { model } returns "claude-haiku-5-5" }
     private val repository = mockk<InstagramDraftRepository>(relaxed = true) { coEvery { earlierJudgement(any(), any()) } returns null }
     private val images = mockk<InstagramImageFetcher> { coEvery { fetch(any()) } returns emptyList() }
     private val clock = Clock.fixed(Instant.parse("2026-10-15T08:00:00Z"), ZoneOffset.UTC)

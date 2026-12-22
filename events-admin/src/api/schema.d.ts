@@ -2995,7 +2995,7 @@ export interface components {
             translated: number;
             /**
              * @description Which engine answered, or `none` when translation is switched off
-             * @example anthropic:claude-haiku-4-5
+             * @example anthropic:claude-haiku-5-5
              */
             engine: string;
         };
@@ -3132,7 +3132,7 @@ export interface components {
             checkName: string;
             /**
              * @description The model that made it. Null for a deterministic check
-             * @example claude-haiku-4-5
+             * @example claude-haiku-5-5
              */
             model?: string | null;
             /** @enum {string} */

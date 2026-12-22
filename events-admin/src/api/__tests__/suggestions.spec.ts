@@ -77,7 +77,7 @@ function suggestion(overrides: Partial<Suggestion> = {}): Suggestion {
     evidence: 'Beginn 20 Uhr',
     confidence: 0.92,
     checkName: 'event-classification',
-    model: 'claude-haiku-4-5',
+    model: 'claude-haiku-5-5',
     status: 'OPEN',
     createdAt: '2026-10-14T08:00:00Z',
     showEventIds: [],

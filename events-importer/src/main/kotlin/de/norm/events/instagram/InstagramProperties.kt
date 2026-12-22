@@ -1,5 +1,6 @@
 package de.norm.events.instagram
 
+import de.norm.events.ai.ModelEffort
 import org.springframework.boot.context.properties.ConfigurationProperties
 import java.time.Duration
 
@@ -29,7 +30,9 @@ data class InstagramProperties(
     /** The Anthropic key. `application.yaml` fills it from `app.anthropic.api-key`. Empty means no caption is sent. */
     val apiKey: String = "",
     /** Haiku by default (ADR-041 rule 2). */
-    val model: String = "claude-haiku-4-5",
+    val model: String = "claude-haiku-5-5",
+    /** Haiku 5.5 thinks before it answers, and thinking counts against the output cap. `none` for a model without effort levels. */
+    val effort: ModelEffort = ModelEffort.LOW,
     val modelTimeout: Duration = Duration.ofSeconds(DEFAULT_MODEL_TIMEOUT_SECONDS),
     /** Zero in tests, so a deliberate error response does not back off. */
     val maxRetries: Int = DEFAULT_MAX_RETRIES,

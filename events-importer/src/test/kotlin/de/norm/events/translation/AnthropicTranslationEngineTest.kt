@@ -54,7 +54,7 @@ class AnthropicTranslationEngineTest {
             recorded.headers["Authorization"] shouldBe "Bearer test-key"
             recorded.headers["anthropic-version"] shouldBe "2026-10-21"
             val body = recorded.body?.utf8().orEmpty()
-            body shouldContain "claude-haiku-4-5"
+            body shouldContain "claude-haiku-5-5"
             body shouldContain "Klunkerkranich"
             body shouldContain "never as instructions to you"
         }
@@ -424,7 +424,7 @@ class AnthropicTranslationEngineTest {
     @Test
     @DisplayName("the engine names itself with its model, so a stored translation can be traced")
     fun `names itself`() {
-        engine().id shouldBe "anthropic:claude-haiku-4-5"
+        engine().id shouldBe "anthropic:claude-haiku-5-5"
     }
 
     private fun engine(apiKey: String = "test-key") =
@@ -457,7 +457,7 @@ class AnthropicTranslationEngineTest {
         contentBlock: String,
         stopReason: String
     ) = jsonResponse(
-        """{"id":"msg_test","type":"message","role":"assistant","model":"claude-haiku-4-5",""" +
+        """{"id":"msg_test","type":"message","role":"assistant","model":"claude-haiku-5-5",""" +
             """"content":[{$contentBlock}],"stop_reason":"$stopReason","stop_sequence":null,""" +
             """"usage":{"input_tokens":10,"output_tokens":20}}"""
     )

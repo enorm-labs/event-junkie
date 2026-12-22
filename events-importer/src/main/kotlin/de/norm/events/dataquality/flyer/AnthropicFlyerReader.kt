@@ -61,7 +61,7 @@ class AnthropicFlyerReader(
     private val client =
         AnthropicClient(
             "flyer",
-            AnthropicSettings(properties.apiKey, properties.model, properties.timeout, properties.maxRetries, MAX_TOKENS),
+            AnthropicSettings(properties.apiKey, properties.model, properties.timeout, properties.maxRetries, MAX_TOKENS, properties.effort),
             meterRegistry,
             ioDispatcher,
             baseUrl
@@ -110,7 +110,8 @@ class AnthropicFlyerReader(
         )
 
     private companion object {
-        const val MAX_TOKENS = 1024
+        /** Thinking counts against it. At effort `medium`, 4 of 70 answers stopped at 1024 (#7166). */
+        const val MAX_TOKENS = 2048
 
         val mapper: JsonMapper = JsonMapper.builder().build()
 

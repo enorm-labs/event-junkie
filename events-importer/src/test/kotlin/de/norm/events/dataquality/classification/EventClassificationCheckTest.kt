@@ -88,7 +88,7 @@ class EventClassificationCheckTest : BaseControllerTest() {
             check().checkEvent(event)
 
             suggestions(event) shouldContainExactly
-                listOf(Row("eventType", "CONCERT", "COMEDY", "Der Comedian Mario Barth", "claude-haiku-4-5"))
+                listOf(Row("eventType", "CONCERT", "COMEDY", "Der Comedian Mario Barth", "claude-haiku-5-5"))
         }
 
     @Test
@@ -156,7 +156,7 @@ class EventClassificationCheckTest : BaseControllerTest() {
             check().checkEvent(show)
 
             suggestions(show) shouldContainExactly
-                listOf(Row("extraEventTypes", null, "COMEDY", "Stand-up mit drei Comedians", "claude-haiku-4-5"))
+                listOf(Row("extraEventTypes", null, "COMEDY", "Stand-up mit drei Comedians", "claude-haiku-5-5"))
         }
 
     @Test
@@ -359,7 +359,7 @@ class EventClassificationCheckTest : BaseControllerTest() {
             suggestions(event) shouldContainExactly
                 listOf(
                     Row("artists", null, "Kraftklub", "Kraftklub: Tour 2026", null),
-                    Row("eventType", "OTHER", "CONCERT", "Kraftklub: Tour 2026", "claude-haiku-4-5")
+                    Row("eventType", "OTHER", "CONCERT", "Kraftklub: Tour 2026", "claude-haiku-5-5")
                 )
         }
 
@@ -433,7 +433,7 @@ class EventClassificationCheckTest : BaseControllerTest() {
             check().checkEvent(event)
 
             suggestions(event) shouldContainExactly
-                listOf(Row("features", "open-end", "flinta-only; open-end", "Nur für FLINTA* an der Tür", "claude-haiku-4-5"))
+                listOf(Row("features", "open-end", "flinta-only; open-end", "Nur für FLINTA* an der Tür", "claude-haiku-5-5"))
             server.takeRequest().body?.utf8().orEmpty().let { body ->
                 withClue("the model sees the uncertain cues") { body.contains("queer artists") shouldBe true }
             }
