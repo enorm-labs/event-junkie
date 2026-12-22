@@ -1,7 +1,7 @@
 ---
 name: instagram-post
-description: "An Instagram post for @eventjunkie.berlin, from the operator's picks to slides and a caption: the weekly posts (`week`, `gems`, `weekend`) or a big date such as New Year's Eve; checks every event again, and publishes only on the operator's word. Use when asked for an Instagram post, or when `/daily-check` names one."
-argument-hint: "[week|weekend|gems|<big date>]"
+description: "An Instagram post for @eventjunkie.berlin, from the operator's picks to slides and a caption: the weekly posts (`week`, `fresh`, `gems`, `weekend`) or a big date such as New Year's Eve; checks every event again, and publishes only on the operator's word. Use when asked for an Instagram post, or when `/daily-check` names one."
+argument-hint: "[week|fresh|weekend|gems|<big date>]"
 ---
 
 # Instagram Post
@@ -11,14 +11,19 @@ mechanical part, and its `--help` explains the post file. This prompt holds the 
 
 ## The rhythm
 
-| Day       | Post       | Covers                                       |
-| --------- | ---------- | -------------------------------------------- |
-| Monday    | `week`     | One pick a day, Monday to Sunday             |
-| Wednesday | `gems`     | Nights that are easy to overlook, this week  |
-| Thursday  | `weekend`  | Friday to Sunday, up to five a day           |
-| Any       | A big date | Christmas, New Year's Eve, 1 May, a festival |
+| Day       | Post       | Covers                                        |
+| --------- | ---------- | --------------------------------------------- |
+| Monday    | `week`     | One pick a day, Monday to Sunday              |
+| Tuesday   | `fresh`    | Added to the site in the last 7 days, 9 picks |
+| Wednesday | `gems`     | Nights that are easy to overlook, this week   |
+| Thursday  | `weekend`  | Friday to Sunday, up to five a day            |
+| Any       | A big date | Christmas, New Year's Eve, 1 May, a festival  |
 
 A big date goes out three to five days before it, and takes the place of a weekly post that falls due. Never two posts on one day.
+
+**The covers take turns**: ink, paper, violet, so two posts in a row never show the same ground on the profile grid. `draft` takes the ground after the
+last published post, and `build` names a cover that repeats it. A big date follows the turn too. Inside a post each ground has one role: the
+cover takes its turn, the end slide the next ground, and the list slides the third. The end slide carries the stamp large.
 
 [`docs/instagram/calendar.tsv`](../../../docs/instagram/calendar.tsv) holds the big dates and the weekly posts to skip, one row each. A new date or a skip is a
 row there, on the operator's word. A row whose note says the date is not confirmed is checked before its draft.
@@ -37,6 +42,11 @@ row there, on the operator's word. A row whose note says the date is not confirm
   [the cover photo](#the-cover-photo).
 - **Facts come from the event.** No adjective the venue's page does not support, and no "best". A `note` says what the title does not, such as
   "Over-40s party".
+- **A `fresh` post says the events are new on the site, never "just announced".** The importer knows when it stored an event, not
+  when the venue announced it: a source that recovers, or a parser fix, stores old events as new.
+- **Every event of a `fresh` post gets a `line`**: one sentence of about 50 characters, in English, from the venue's page. Say what happens and
+  who is on, or one fact such as free entry, a tribute band or a tour. No adjective the page does not support. The line goes on the slide and under
+  the event in the caption.
 - **A title fits in about 32 characters.** Shorten it, and keep the name people search for.
 
 ## The cover photo
@@ -55,7 +65,7 @@ Where a photo comes from, in this order:
 
 Never a flyer, a venue's own promo picture, or a picture from Instagram, Facebook or `ra.co`. A photo with a person up close needs the operator's word.
 
-`layout` is `band` (the photo above the headline) or `full` (the photo behind it). `build` writes the chosen one as `slide-1.jpg` and the other as
+`layout` is `band` (the photo above the headline, with a hard edge, in grey tinted violet, and in plain grey on the violet ground) or `full` (the photo behind it). `build` writes the chosen one as `slide-1.jpg` and the other as
 `cover-alt.jpg`, which is never published. The operator picks per post.
 
 ## The caption
@@ -78,7 +88,8 @@ Never a flyer, a venue's own promo picture, or a picture from Instagram, Faceboo
 1. **Work in the main checkout.** `temp/instagram/` is gitignored, and `/daily-check` reads it there.
 2. **Without an argument**, run `python3 scripts/post-slides.py due` and take the post it names. With none due, ask which one.
 3. **Draft.** `python3 scripts/post-slides.py draft <kind>`. Without the forward from `scripts/ej.sh up production` it runs without the operator's picks:
-   say so. For a big date, write `temp/instagram/<first day>-<name>/post.json` yourself, in the shape of a draft, with the first day and the name of its calendar row. Take the events
+   say so. `fresh` stops without it: only the admin API tells when an event was added. It leaves out a venue whose first
+   event is that new, and names a venue with many new events, which may be re-keyed rather than announcing: check those. For a big date, write `temp/instagram/<first day>-<name>/post.json` yourself, in the shape of a draft, with the first day and the name of its calendar row. Take the events
    from `scripts/post-picks.py week --from <day> --to <day> --per-day 20`.
 4. **Edit** the post file by the rules above: the events, the titles, the notes, the headline and the caption.
 5. **Build.** `python3 scripts/post-slides.py build <folder>`. It refuses an event that is off, and names a text that does not fit. Fix the post file, and

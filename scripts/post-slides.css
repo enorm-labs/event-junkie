@@ -6,6 +6,7 @@ body{width:1080px;height:1350px;font-family:G,sans-serif;background:var(--bg);co
 .big{font-weight:900;letter-spacing:-.055em;line-height:.84;transform:rotate(-2.5deg);transform-origin:left center;white-space:pre}
 .end .big{line-height:.92}
 .sub{font-size:54px;font-weight:600;line-height:1.14;letter-spacing:-.02em;max-width:860px}
+.whole{white-space:nowrap}
 .box{border:8px solid;padding:12px 26px 14px;font-size:62px;font-weight:800;letter-spacing:-.03em;transform:rotate(-2.5deg);align-self:flex-start;line-height:1.05}
 ul{list-style:none;flex:1;display:flex;flex-direction:column;justify-content:space-evenly;margin:26px 0 20px}
 li{border-top:3px solid var(--line);padding-top:20px}
@@ -19,9 +20,16 @@ footer{display:flex;justify-content:space-between;align-items:flex-end;font-size
 .stamp{width:400px}
 .stamp svg{width:100%;height:auto;display:block}
 .mid{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:70px;padding-bottom:20px}
-/* A cover photo: a band above the headline, or the whole cover under a dark gradient that keeps the text readable. */
+/* The headline block keeps clear of the stamp below it. */
+.cover footer{margin-top:70px}
+/* The last slide ends on the brand: the stamp large and tilted, the address under it. */
+.end .mid{gap:50px}
+.end footer{flex-direction:column;align-items:flex-start;gap:28px}
+.end .stamp{width:820px;transform:rotate(-4deg);transform-origin:left bottom}
+.end footer span{font-size:44px}
+/* A cover photo: a band above the headline, in grey tinted with the look's --tint, or the whole cover under a dark gradient that keeps the text readable. */
 .cover.band,.cover.full{position:relative}
 .cover.band{padding-top:560px}
-.cover.band::before{content:'';position:absolute;inset:0 0 auto;height:520px;background:var(--photo) center/cover no-repeat}
-.cover.band::after{content:'';position:absolute;inset:340px 0 auto;height:180px;background:linear-gradient(180deg,transparent,var(--bg))}
+.cover.band::before{content:'';position:absolute;inset:0 0 auto;height:520px;background:var(--photo) center/cover no-repeat;filter:grayscale(1) contrast(1.2)}
+.cover.band::after{content:'';position:absolute;inset:0 0 auto;height:520px;background:var(--tint);mix-blend-mode:screen}
 .cover.full{--fg:#fff;--dim:#fff;background:linear-gradient(180deg,#0b0b0cd9,#0b0b0c99 45%,#0b0b0ce6),var(--photo) center/cover no-repeat}

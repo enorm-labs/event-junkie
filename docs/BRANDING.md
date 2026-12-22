@@ -670,7 +670,7 @@ conflict, a model sides with the vibe.
 - **Meta app icon** → `events-frontend/public/icon-512.png`, uploaded by hand under **App settings → Basic**. Meta accepts 512 to 1024 px, so the 1080 px
   profile picture may be refused.
 - **Instagram posts** → `scripts/post-slides.py`. `draft` writes a post file from the picks, and `build` checks the events again and renders the slides and the
-  caption to `temp/instagram/`. The design is in that script: ink, paper and violet grounds, Geist, the stamp, and a freely licensed cover photo when the post has one. `scripts/post-publish.py` publishes it.
+  caption to `temp/instagram/`. The design is in that script: ink, paper and violet grounds, Geist, the stamp, and a freely licensed cover photo when the post has one, in grey with the violet as a spot ink. The covers take turns between the three grounds. `scripts/post-publish.py` publishes it.
 - **Logo in the app** → `src/components/EjBadge.vue` (icon and chrome), `ClubStamp.ts` + `ClubStamp.{en,de}.vue` (the lockup, lazy-loaded per locale) and
   `src/components/BrandLogo.vue` (the header lockup — badge below `sm`, framed wordmark from `sm`). The family's tilt is the `rotate-stamp` utility in
   `main.css`.
