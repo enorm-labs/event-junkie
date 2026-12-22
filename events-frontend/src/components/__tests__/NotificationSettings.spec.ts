@@ -276,8 +276,40 @@ describe('NotificationSettings', () => {
 
     expect(subscription.unsubscribe).toHaveBeenCalled()
     expect(registration.unregister).toHaveBeenCalled()
-    expect(view.find('[role="alert"]').text()).toContain('did not work')
+    expect(view.find('[role="alert"]').text()).toContain('Check your connection')
     expect(view.text()).toContain('off in this browser')
+  })
+
+  it('blames the browser, not the connection, when the browser refuses to register the worker', async () => {
+    const { serviceWorker } = browser()
+    serviceWorker.register.mockRejectedValue(
+      new TypeError("This document requires 'TrustedScriptURL' assignment."),
+    )
+    const view = await mountSettings()
+
+    await view.find('[data-testid="push-toggle"]').trigger('click')
+    await flushPromises()
+
+    expect(account.savePushSubscription).not.toHaveBeenCalled()
+    expect(view.find('[role="alert"]').text()).toContain(
+      'This browser could not turn notifications on',
+    )
+    expect(view.text()).toContain('off in this browser')
+  })
+
+  it('blames the browser when the push service refuses the subscription', async () => {
+    const { registration } = browser()
+    registration.pushManager.subscribe.mockRejectedValue(
+      new DOMException('Registration failed - push service error', 'AbortError'),
+    )
+    const view = await mountSettings()
+
+    await view.find('[data-testid="push-toggle"]').trigger('click')
+    await flushPromises()
+
+    expect(view.find('[role="alert"]').text()).toContain(
+      'This browser could not turn notifications on',
+    )
   })
 
   it('"Changes to my plans" shows the account\'s setting and saves a change', async () => {

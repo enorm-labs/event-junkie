@@ -36,6 +36,31 @@ const transferText = ref(false)
 let undone = false
 let publicKey: string | null = null
 
+/** The browser refused a step of turning push on, so nothing reached the BFF and the connection is not at fault. */
+export class PushBrowserError extends Error {
+  constructor(readonly reason: unknown) {
+    super(`The browser could not subscribe to push: ${String(reason)}`)
+    this.name = 'PushBrowserError'
+  }
+}
+
+/** Registers the worker and subscribes, turning whatever the browser throws into a {@link PushBrowserError}. */
+async function subscribeHere(key: string): Promise<[ServiceWorkerRegistration, PushSubscription]> {
+  try {
+    const registration = await navigator.serviceWorker.register(pushWorkerUrl(WORKER), {
+      scope: SCOPE,
+    })
+    await activated(registration)
+    const created = await registration.pushManager.subscribe({
+      userVisibleOnly: true,
+      applicationServerKey: keyBytes(key),
+    })
+    return [registration, created]
+  } catch (e) {
+    throw new PushBrowserError(e)
+  }
+}
+
 function isAppleMobile(): boolean {
   return (
     /iPad|iPhone|iPod/.test(navigator.userAgent) ||
@@ -112,14 +137,7 @@ async function turnOn(consented = false): Promise<void> {
       state.value = permission === 'denied' ? 'denied' : 'off'
       return
     }
-    const registration = await navigator.serviceWorker.register(pushWorkerUrl(WORKER), {
-      scope: SCOPE,
-    })
-    await activated(registration)
-    const created = await registration.pushManager.subscribe({
-      userVisibleOnly: true,
-      applicationServerKey: keyBytes(publicKey),
-    })
+    const [registration, created] = await subscribeHere(publicKey)
     if (!consented && CONSENT_HOSTS.includes(new URL(created.endpoint).host)) {
       await created.unsubscribe()
       await registration.unregister()

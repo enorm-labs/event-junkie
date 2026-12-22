@@ -21,7 +21,7 @@ import {
 } from '@/api/account'
 import { ApiError } from '@/api/client'
 import { useLocalePath } from '@/composables/useLocalePath'
-import { usePush } from '@/composables/usePush'
+import { PushBrowserError, usePush } from '@/composables/usePush'
 import { CHECKBOX_CLASS, UNDERLINED_LINK_CLASS } from '@/lib/utils'
 
 const props = defineProps<{ changePush: boolean; reminderPush: boolean }>()
@@ -79,10 +79,9 @@ async function run(action: () => Promise<void>) {
   try {
     await action()
   } catch (e) {
-    problem.value =
-      e instanceof ApiError && e.status === 409
-        ? t('account.push.tooMany')
-        : t('account.push.failed')
+    if (e instanceof PushBrowserError) problem.value = t('account.push.browserFailed')
+    else if (e instanceof ApiError && e.status === 409) problem.value = t('account.push.tooMany')
+    else problem.value = t('account.push.failed')
   }
 }
 

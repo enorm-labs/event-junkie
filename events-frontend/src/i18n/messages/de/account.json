@@ -279,6 +279,7 @@
     "homeScreen": "Auf iPhone und iPad funktionieren Benachrichtigungen nur vom Home-Bildschirm. Tippe in Safari auf Teilen, dann auf „Zum Home-Bildschirm“, und öffne Event Junkie von dort.",
     "unsupported": "Dieser Browser kann keine Push-Nachrichten empfangen.",
     "unavailable": "Benachrichtigungen sind gerade nicht verfügbar.",
+    "browserFailed": "Dieser Browser konnte die Benachrichtigungen nicht einschalten. Versuche es noch einmal oder nutze einen anderen Browser.",
     "denied": "Benachrichtigungen sind für diese Seite in deinen Browser-Einstellungen blockiert. Erlaube sie dort, um sie einzuschalten.",
     "failed": "Das hat nicht geklappt. Prüfe deine Verbindung und versuche es noch einmal.",
     "tooMany": "Benachrichtigungen sind schon in 10 Browsern an. Schalte sie zuerst in einem aus.",
