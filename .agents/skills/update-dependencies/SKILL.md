@@ -159,6 +159,27 @@ docker run --rm --entrypoint sh cgr.dev/chainguard/minio-client@<digest from the
 workflow's table, a dispatch, and then the copied digest in the Kotlin files and `compose.yaml`. The workflow file is out of this sweep's reach (Step 8),
 so name the new release and its upstream digest in the summary.
 
+### Claude models (report only)
+
+**A model ID is reported, never bumped in the sweep.** A new model changes what the importer writes and what it costs, and a new generation can reject
+a request the old one took. A move is its own issue and pull request, with a measured comparison on real events (ADR-041).
+
+```sh
+git grep -nE 'claude-(opus|sonnet|haiku|fable)-[0-9]' -- events-importer/src/main deploy/charts   # the importer's pins
+git grep -n -- '--model' .github/workflows                                                        # the agent workflows
+gh variable list | grep CLAUDE_MODEL                                                              # a repository variable overrides the alias
+```
+
+Compare each pin with two pages: the newest model of its tier under "Latest models" on
+[Models overview](https://platform.claude.com/docs/en/models/overview), and its row under "Model status" on
+[Model deprecations](https://platform.claude.com/docs/en/about-claude/model-deprecations). Report:
+
+- A pin whose tier has a newer model. Name the open migration issue, or propose one.
+- A pin that is deprecated, or whose "not sooner than" retirement date has passed. This one goes first in the summary: a retired model fails
+  every call.
+- A workflow `--model` default or a `CLAUDE_MODEL*` variable that is a full model ID. The workflows pass an alias (`opus`), which the Claude Code
+  CLI in `claude-code-action` resolves, so the Renovate bump of the action brings a new model without an edit here.
+
 ## Vendored skills
 
 A skill under `.agents/skills/` with a `VENDORED.md` is a copy of a third-party repository. `vendored-skill-reminder.yml` opens an issue when one falls
@@ -190,7 +211,7 @@ body. **One pull request per sweep. Nothing under `.github/workflows/` but the `
 | Dependency | Previous Version | New Version | Location |
 | ---------- | ---------------- | ----------- | -------- |
 
-Then: the output of `scripts/unowned-pins.py` with each line's proposal; the pins no bot reads, which moved and which MinIO or `mc` release is new; the toolchains, the JDK patch taken and any newer LTS major of the JDK or Node; each vendored skill refreshed, with its old and new commit and what changed upstream; which README badges were refreshed; what was skipped for lacking a stable release; each major applied, with its breaking changes; **What the release
+Then: the output of `scripts/unowned-pins.py` with each line's proposal; the pins no bot reads, which moved and which MinIO or `mc` release is new; each Claude model pin with the newest model of its tier and its retirement status; the toolchains, the JDK patch taken and any newer LTS major of the JDK or Node; each vendored skill refreshed, with its old and new commit and what changed upstream; which README badges were refreshed; what was skipped for lacking a stable release; each major applied, with its breaking changes; **What the release
 gives us** per minor or major ("Nothing for us" is valid; skip patches); what was already current; **CVE overrides removed** because the BOM caught up, and
 **kept**, naming the CVE. **Nothing about cluster components, the CI tool pins Renovate reads, or anything else Renovate and Dependabot own** — a list invites the duplicate PR.
 
