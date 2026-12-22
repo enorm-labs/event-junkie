@@ -20,6 +20,7 @@ const event = {
   eventDate: day(3),
   startTime: '22:00',
   eventType: 'PARTY',
+  featured: false,
   venue: { slug: 'mock-venue', name: 'Mock Venue', city: 'Berlin' },
 }
 const emptyPage = { content: [], page: 0, size: 20, totalElements: 0, totalPages: 0 }
@@ -93,4 +94,67 @@ test('Going on an event page puts the event on My calendar, marked, and a second
   await expect
     .poll(() => writes.at(-1))
     .toMatchObject({ method: 'DELETE', path: '/api/me/rsvps/mock-night' })
+})
+
+/** Enough plans to push the one opened well past the fold on every viewport. */
+const plans = Array.from({ length: 30 }, (_, i) => ({
+  ...event,
+  slug: `plan-${i + 1}`,
+  title: `Plan ${i + 1}`,
+}))
+
+test('back from an event lands where the visitor left My calendar', async ({ page }) => {
+  await mockBff(page)
+  await page.route(/\/api\/me\/rsvps\/upcoming/, (route) =>
+    json(route, { ...emptyPage, content: plans, size: 30, totalElements: 30, totalPages: 1 }),
+  )
+  await page.route(/\/api\/events\/plan-\d+\/related/, (route) => json(route, []))
+  await page.route(/\/api\/events\/plan-\d+(\?|$)/, (route) => json(route, plans[24]))
+
+  await page.goto('/en/my-calendar')
+  const card = page.getByRole('link', { name: /Plan 25\b/ })
+  await card.scrollIntoViewIfNeeded()
+  // The offset once two readings agree: lazy chunks above the fold can still shift it.
+  let left = Number.NaN
+  await expect
+    .poll(async () => {
+      const previous = left
+      left = await page.evaluate(() => window.scrollY)
+      return left === previous
+    })
+    .toBe(true)
+  expect(left).toBeGreaterThan(500)
+
+  await card.click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Plan 25' })).toBeVisible()
+  await page.goBack()
+
+  await expect(card).toBeVisible()
+  await expect
+    .poll(async () => Math.abs((await page.evaluate(() => window.scrollY)) - left))
+    .toBeLessThan(5)
+})
+
+test('signed in, the calendar links to My calendar and back', async ({ page }) => {
+  await mockBff(page)
+  await page.route(/\/api\/me\/rsvps\/calendar/, (route) => json(route, [event]))
+  await page.route(/\/api\/events\/calendar(\?|$)/, (route) => json(route, []))
+  await page.route(/\/api\/(venues|genres)/, (route) =>
+    json(route, route.request().url().includes('venues') ? emptyPage : []),
+  )
+
+  await page.goto('/en/calendar')
+  const scope = page.getByRole('navigation', { name: 'Whose events' })
+  await expect(scope.getByRole('link', { name: 'All events' })).toHaveAttribute(
+    'aria-current',
+    'page',
+  )
+  await scope.getByRole('link', { name: 'My calendar' }).click()
+
+  await expect(page).toHaveURL(/\/en\/my-calendar\?view=calendar$/)
+  await expect(page.getByRole('heading', { level: 1, name: 'My calendar' })).toBeVisible()
+  await expect(page.getByRole('link', { name: /Mock Night/ }).first()).toBeVisible()
+
+  await page.getByRole('navigation', { name: 'Whose events' }).getByRole('link', { name: 'All events' }).click()
+  await expect(page).toHaveURL(/\/en\/calendar$/)
 })

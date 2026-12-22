@@ -391,7 +391,7 @@ test('signed in, the header icon opens the account menu, and sign-out leaves the
     .toContainEqual({ method: 'POST', path: '/api/me/sign-out', csrf: 'csrf-1' })
 })
 
-test('signed in, Following is a section link beside Events, and out of the account menu', async ({
+test('signed in, Following is a section link beside Events, and first in the account menu', async ({
   page,
 }) => {
   await mockBff(page, true)
@@ -411,8 +411,11 @@ test('signed in, Following is a section link beside Events, and out of the accou
   await page.keyboard.press('Escape')
 
   await page.getByRole('button', { name: 'Your account' }).click()
-  await expect(page.getByRole('dialog').getByRole('link', { name: 'My calendar' })).toBeVisible()
-  await expect(page.getByRole('dialog').getByRole('link', { name: 'Following' })).toHaveCount(0)
+  await expect(page.getByRole('dialog').getByRole('link')).toHaveText([
+    'Following',
+    'My calendar',
+    'Your account',
+  ])
 })
 
 test('signed out, the section links carry no Following', async ({ page }) => {

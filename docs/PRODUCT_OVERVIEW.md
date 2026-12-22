@@ -84,7 +84,7 @@ lists what that includes and what it excludes.
 **With an account**
 
 - **Sign in** with a link by e-mail or with a passkey, without a password. The account is optional. Signed in, Following is a header link after Events, and the
-  header icon opens a menu with My calendar, the account page and sign-out.
+  header icon opens a menu with Following, My calendar, the account page and sign-out.
 - **Follow** artists, venues and promoters on their pages, and a recurring night, such as a weekly party, under its _More dates_ on an event page. The **Following** page shows today's events first, as the home page
   does, then what is coming up from all of them, by date. Behind a Filter button, the events list's filters and sort narrow the upcoming list, and
   the URL keeps them.
@@ -95,7 +95,8 @@ lists what that includes and what it excludes.
   tab. The visitor picks the act from MusicBrainz, which the server asks, so the visitor's address never reaches it. Once the act gets a
   Berlin date, it becomes an ordinary follow, and the bell lists its dates.
 - Mark an event **Interested** or **Going** on its page. Only the visitor sees it, on the cards and in the **Following** feed.
-  **My calendar** shows these plans as a list or a calendar, and keeps the past ones as history. A private link subscribes a calendar
+  **My calendar** shows these plans as a list or a calendar, and keeps the past ones as history. Signed in, the calendar page and the
+  calendar view of My calendar link to each other. A private link subscribes a calendar
   app to them. The page shows the link on every visit, and a new link stops the old one.
 - Turn on **notifications** in a browser, from the account page. A bell on each follow sends a push to those browsers when the artist,
   venue or promoter has a new date. The bell is on its page and on the **Following** page. Every bell starts off, and turning

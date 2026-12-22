@@ -3,13 +3,15 @@
  * "My calendar" (#3892): the events the visitor is interested in or going to, as a list (coming up,
  * then the history) or in the calendar the public calendar page uses. Private, so never indexed.
  * Signed out, it sends the visitor to sign-in and back. A header button opens the private link a calendar
- * app subscribes to (#4023) in a sheet, so a long list does not push it out of reach.
+ * app subscribes to (#4023) in a sheet, so a long list does not push it out of reach. Back from an
+ * event, the list repaints from memory before it refetches, so the scroll lands where it was.
  */
 import { onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { CalendarPlus, X } from '@lucide/vue'
 import type { EventInput } from '@fullcalendar/vue3'
+import CalendarScope from '@/components/CalendarScope.vue'
 import CalendarLinkSettings from '@/components/CalendarLinkSettings.vue'
 import ErrorLine from '@/components/ErrorLine.vue'
 import EventCalendar from '@/components/EventCalendar.vue'
@@ -22,8 +24,9 @@ import { Button } from '@/components/ui/button'
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet'
 import { fetchRsvpCalendar, fetchRsvpPast, fetchRsvpUpcoming } from '@/api/account'
 import { ApiError, describeError } from '@/api/client'
-import type { EventSummary } from '@/api/types'
+import type { EventSummary, EventSummaryPage } from '@/api/types'
 import { useCalendarReturn } from '@/composables/useCalendarReturn'
+import { useReturnSnapshot } from '@/composables/useReturnSnapshot'
 import { useCompactView } from '@/composables/useCompactView'
 import { useLocalePath } from '@/composables/useLocalePath'
 import { useSession } from '@/composables/useSession'
@@ -42,26 +45,64 @@ const { compact } = useCompactView()
 const showCalendar = ref(route.query.view === 'calendar')
 const linkOpen = ref(false)
 
-const upcoming = ref<EventSummary[] | null>(null)
-const past = ref<EventSummary[]>([])
-const upcomingPage = ref(0)
-const upcomingMore = ref(false)
-const pastPage = ref(0)
-const pastMore = ref(false)
+interface ListSnapshot {
+  upcoming: EventSummary[]
+  past: EventSummary[]
+  upcomingPage: number
+  upcomingMore: boolean
+  pastPage: number
+  pastMore: boolean
+}
+
+// Another account's events must not flash up, so the account scopes both snapshots.
+const scope = () => account.value?.email ?? ''
+const listMemory = useReturnSnapshot<ListSnapshot>('my-calendar-list', scope)
+const kept = listMemory.restored
+
+const upcoming = ref<EventSummary[] | null>(kept?.upcoming ?? null)
+const past = ref<EventSummary[]>(kept?.past ?? [])
+const upcomingPage = ref(kept?.upcomingPage ?? 0)
+const upcomingMore = ref(kept?.upcomingMore ?? false)
+const pastPage = ref(kept?.pastPage ?? 0)
+const pastMore = ref(kept?.pastMore ?? false)
 const problem = ref('')
-// Another account's events must not flash up, so the account scopes the snapshot.
-const memory = useCalendarReturn('my-calendar', () => account.value?.email ?? '')
+listMemory.keepOnLeave(() =>
+  problem.value || upcoming.value === null
+    ? undefined
+    : {
+        upcoming: upcoming.value,
+        past: past.value,
+        upcomingPage: upcomingPage.value,
+        upcomingMore: upcomingMore.value,
+        pastPage: pastPage.value,
+        pastMore: pastMore.value,
+      },
+)
+const memory = useCalendarReturn('my-calendar', scope)
 const calendarEvents = ref<EventInput[]>(memory.restored?.events ?? [])
 memory.keepOnLeave(() => (problem.value || !showCalendar.value ? undefined : calendarEvents.value))
+
+/** Pages 0 to `last` again, so a list the visitor had grown keeps its length on a refetch. */
+async function fetchThrough(fetchPage: (page: number) => Promise<EventSummaryPage>, last: number) {
+  const pages = await Promise.all(Array.from({ length: last + 1 }, (_, page) => fetchPage(page)))
+  // A plan withdrawn meanwhile shifts the pages, so one event can come back twice.
+  const events = [
+    ...new Map(pages.flatMap((page) => page.content ?? []).map((e) => [e.slug, e])).values(),
+  ]
+  return { events, more: last + 1 < (pages[last]?.totalPages ?? 0) }
+}
 
 async function loadList() {
   problem.value = ''
   try {
-    const [ahead, behind] = await Promise.all([fetchRsvpUpcoming(0), fetchRsvpPast(0)])
-    upcoming.value = ahead.content ?? []
-    upcomingMore.value = (ahead.totalPages ?? 0) > 1
-    past.value = behind.content ?? []
-    pastMore.value = (behind.totalPages ?? 0) > 1
+    const [ahead, behind] = await Promise.all([
+      fetchThrough(fetchRsvpUpcoming, upcomingPage.value),
+      fetchThrough(fetchRsvpPast, pastPage.value),
+    ])
+    upcoming.value = ahead.events
+    upcomingMore.value = ahead.more
+    past.value = behind.events
+    pastMore.value = behind.more
   } catch (e) {
     if (e instanceof ApiError && e.status === 401) await toSignIn()
     else problem.value = describeError(e, 'errors.subject.myCalendar')
@@ -125,6 +166,7 @@ onMounted(async () => {
   <ListPage :title="t('pageTitle.myCalendar')">
     <template #header>
       <p class="text-body text-muted-foreground">{{ t('account.rsvp.page.intro') }}</p>
+      <CalendarScope v-if="showCalendar" class="pt-2" current="mine" />
       <div class="flex flex-wrap items-center gap-2 pt-2">
         <div :aria-label="t('pageTitle.myCalendar')" class="flex gap-2" role="group">
           <ToggleButton :pressed="!showCalendar" size="sm" @click="setView(false)">
