@@ -102,6 +102,7 @@ def main():
         event("rock", "c", "2027-01-15", genreTags=["Rock"]),
     ]
     weeks = m.suggest_spotlight(spot, ("genreTags", "Jazz"), date(2027, 1, 11), date(2027, 1, 24))
+    evening = [event("early", "a", startTime="16:30:00"), event("late", "b", startTime="20:00:00")]
     checks = [
         (
             "a Sunday looks at the next week",
@@ -153,6 +154,11 @@ def main():
             "a spotlight suggests two a week, each venue once",
             [len(x) for x in weeks.values()] == [2, 0]
             and sorted(e["venue"]["slug"] for e in weeks[date(2027, 1, 11)]) == ["a", "b"],
+        ),
+        ("tonight is today", m.window("tonight", date(2026, 12, 22)) == (date(2026, 12, 22), date(2026, 12, 22))),
+        (
+            "tonight leaves out what starts before 17:00, unless it is a pick",
+            slugs(evening, "tonight") == ["late"] and slugs(evening, "tonight", picked={"early"}) == ["early", "late"],
         ),
         (
             "fresh is a list for today",

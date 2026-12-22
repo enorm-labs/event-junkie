@@ -61,6 +61,7 @@ def entry(due, action, name, start="", end=""):
 
 CHRISTMAS = entry("2026-12-22", "post", "christmas", "2026-12-24", "2026-12-26")
 YEAR = entry("2026-12-22", "post", "year-ahead", "2026-12-25", "2027-12-31")
+STORY = entry("Friday", "story", "tonight")
 WEEKLY = [
     entry(day, "weekly", kind) | ({"note": "Needs the forward"} if kind == "fresh" else {})
     for day, kind in zip(
@@ -96,6 +97,10 @@ def reminders(m):
         said["instead"] = due(23, CHRISTMAS)
         store("2026-12-24-christmas", posted="2026-12-22")
         said["after"] = due(23, CHRISTMAS)
+        said["story"] = due(25, STORY)
+        said["story beside"] = due(24, entry("Thursday", "story", "tonight"))
+        store("2026-12-25-tonight", kind="tonight", posted="2026-12-25")
+        said["story posted"] = due(25, STORY)
         return said
 
 
@@ -106,6 +111,10 @@ def calendar_faults(m):
         if row["action"] == "weekly":
             if row["due"] not in m.WEEKDAYS or row["name"] not in m.PER_DAY:
                 faults.append(f"{row['due']}: {row['name']} is no weekly post")
+            continue
+        if row["action"] == "story":
+            if row["due"] not in m.WEEKDAYS or row["name"] != "tonight":
+                faults.append(f"{row['due']}: {row['name']} is no story")
             continue
         due = datetime.date.fromisoformat(row["due"])
         if row["action"] == "skip":
@@ -198,8 +207,12 @@ def main():
             m.write_post(
                 root / name / "post.json", post() | {"cover": {"look": look}} | ({"posted": when} if when else {})
             )
+        (root / "d").mkdir()
+        m.write_post(root / "d/post.json", {"kind": "tonight", "events": [], "posted": "2026-12-22"})
         latest, besides_b = m.last_posted(root), m.last_posted(root, root / "b")
     turned = m.rotate(fresh, "ink")
+    tonight = m.draft("tonight", {fri: [event("a", title="Late Show"), event("b")]})
+    story = m.story(tonight, {"a": event("a"), "b": event("b")}, LABELS)
     insta = "https://www.instagram.com/"
 
     mon, sun = date(2026, 12, 21), date(2026, 12, 27)
@@ -371,6 +384,27 @@ def main():
         ("a hand-written time stands in for a missing one", refused({"time": "20:00"}, startTime=None) == []),
         ("an event moved to another day stops the post", len(refused(eventDate="2026-12-30")) == 1),
         ("an event that is gone stops the post", len(m.refusals(post({"slug": "x"}), {})) == 1),
+        (
+            "a tonight story is one day, its events at the top level, and no caption",
+            (tonight["kind"], tonight["from"], tonight["to"], tonight["title"])
+            == ("tonight", "2026-12-25", "2026-12-25", "Tonight")
+            and [x["slug"] for x in m.entries(tonight)] == ["a", "b"]
+            and "caption" not in tonight
+            and "slides" not in tonight,
+        ),
+        ("a story shows its day and the titles", "Fri 25 Dec" in story and "Late Show" in story and "B<" in story),
+        ("a story's rows leave out the day", ">22:00<" in story),
+        (
+            "a story's sticker opens its day and says so",
+            m.sticker(tonight) == f"{m.picks.SITE}/en/events?from=2026-12-25&to=2026-12-25, text ALL OF TONIGHT",
+        ),
+        (
+            "a story refuses a cancelled event",
+            m.refusals(tonight, {"a": event("a", status="CANCELLED"), "b": event("b")}) == ["a: cancelled"],
+        ),
+        ("a story is due on its weekday", "instagram-post tonight" in said["story"][0]),
+        ("a story comes beside the day's post", len(said["story beside"]) == 2),
+        ("a posted story is not named again", said["story posted"] == []),
         (
             "a spotlight names its type and its four weeks",
             (spot["kind"], spot["subject"], spot["cover"]["title"], spot["from"], spot["to"])

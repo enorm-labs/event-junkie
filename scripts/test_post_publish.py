@@ -59,7 +59,7 @@ def refusal():
     return urllib.error.HTTPError("https://graph.facebook.com", 400, "Bad Request", {}, io.BytesIO(body))
 
 
-def attempt(m, graph, storage_fails=False):
+def attempt(m, graph, storage_fails=False, post=None):
     """One `send` against the fakes: its answer or error, the bucket commands and the post file after it."""
     commands = []
 
@@ -71,7 +71,7 @@ def attempt(m, graph, storage_fails=False):
     with tempfile.TemporaryDirectory() as work:
         folder = pathlib.Path(work)
         source = folder / "post.json"
-        source.write_text("{}", encoding="utf-8")
+        source.write_text(json.dumps(post or {}), encoding="utf-8")
         for number in (1, 2, 10):
             (folder / f"slide-{number}.jpg").touch()
         meta = m.Meta(TOKEN, graph, sleep=lambda _: None)
@@ -123,6 +123,17 @@ def main():
     unsent_graph = FakeGraph()
     unsent_said, unsent_storage, unsent_posted = attempt(m, unsent_graph, storage_fails=True)
     nameless = attempt(m, FakeGraph(fails={"permalink": refusal()}))
+    story_graph = FakeGraph()
+    _, story_storage, story_posted = attempt(m, story_graph, post={"kind": "tonight"})
+    story_created = [body for method, url, body, _ in story_graph.calls if method == "POST" and url.endswith("/media")]
+    with tempfile.TemporaryDirectory() as work:
+        stale = pathlib.Path(work) / "post.json"
+        stale.write_text(json.dumps({"kind": "tonight", "from": "2026-01-02"}), encoding="utf-8")
+        try:
+            m.run_publish(argparse.Namespace(post=stale, apply=True))
+            stale_said = None
+        except m.Refused as error:
+            stale_said = error
     errors = (foreign_said, broken_said, stuck_said, denied_said, silent_said, unsent_said)
 
     with tempfile.TemporaryDirectory() as work:
@@ -144,12 +155,14 @@ def main():
         for name, day in (("a", "2026-12-20"), ("b", "2026-12-21"), ("c", "unconfirmed"), ("d", None)):
             (root / name).mkdir()
             (root / name / "post.json").write_text(json.dumps({"posted": day} if day else {}), encoding="utf-8")
+        (root / "e").mkdir()
+        (root / "e/post.json").write_text(json.dumps({"kind": "tonight", "posted": "2026-12-22"}), encoding="utf-8")
         marked = m.marked_last(root)
 
     checks = [
         ("the newest post's day is Berlin's", late == ("2026-12-23", "https://www.instagram.com/p/late/")),
         ("an empty account has no newest post", newest([]) is None),
-        ("the last marked post is the latest day, not unconfirmed", marked == "2026-12-21"),
+        ("the last marked post is the latest day, not unconfirmed nor a story", marked == "2026-12-21"),
         ("a post newer than the last marked one is named", "p/late" in (m.unmarked(late, marked) or "")),
         ("a marked newest post is not named", m.unmarked(("2026-12-21", "x"), "2026-12-21") is None),
         ("the other cover and the photo are not sent", sent == ["slide-1.jpg", "slide-2.jpg"]),
@@ -180,6 +193,13 @@ def main():
         ("an old comment is not named again", open_comments(m, comment(13)) == []),
         ("one day back leaves out the day before", open_comments(m, comment(19), comment(21), days=1) == [("with", 1)]),
         ("no error holds the token", all(TOKEN not in str(e) for e in errors)),
+        (
+            "a story goes out as one story container, without a caption",
+            story_created == [{"image_url": story_created[0]["image_url"], "media_type": "STORIES"}],
+        ),
+        ("a story is published once", sum("media_publish" in c[1] for c in story_graph.calls) == 1),
+        ("a published story is marked and its image deleted", story_posted == TODAY and story_storage == ["cp", "rm"]),
+        ("a story of another day is refused before anything", "is for 2026-01-02" in str(stale_said)),
     ]
     failed = [name for name, held in checks if not held]
     for name in failed:

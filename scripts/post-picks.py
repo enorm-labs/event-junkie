@@ -9,6 +9,7 @@ the importer's admin API, which `scripts/ej.sh up <env>` opens. Without that for
     python3 scripts/post-picks.py gems                              # the week, venues with few events, 2 a day
     python3 scripts/post-picks.py fresh                             # added to the site in the last 7 days, 9 in all
     python3 scripts/post-picks.py spotlight comedy                  # one type or genre, four weeks, 2 a week
+    python3 scripts/post-picks.py tonight                           # today from 17:00, 4 events, for a story
     python3 scripts/post-picks.py week --from 2026-12-31 --to 2026-12-31 --per-day 20
     python3 scripts/post-picks.py weekend --json > temp/weekend.json
 
@@ -20,6 +21,9 @@ whose first event is that new too: a source added this week is not a week of ann
 `spotlight` takes free (the free events of every type), an event type (comedy, reading), a genre family as the
 site's filter names it (rock is Rock & Indie, hip-hop is Hip-Hop & R&B) or a genre's slug (jazz, techno). It covers
 four weeks from the next Monday, two events a week, and each venue once where it can.
+
+`tonight` takes today, or the day of `--from`, and only what starts at 17:00 or later: the story goes out between
+16:00 and 17:00.
 
 An event scores for being a one-off in the next four weeks, for a stated price and for a genre; `gems` adds points for
 a venue with few events. Within a day each venue comes once, and a repeated type, genre or district costs points, so
@@ -46,7 +50,7 @@ USER_AGENT = "event-junkie-spike/0.1 ( https://github.com/enorm-labs/event-junki
 SITE = "https://event-junkie.de"
 PAUSE = 0.2
 HORIZON = 28
-PER_DAY = {"week": 3, "weekend": 8, "gems": 2, "fresh": 9}
+PER_DAY = {"week": 3, "weekend": 8, "gems": 2, "fresh": 9, "tonight": 4}
 FRESH_DAYS = 7
 SPOTLIGHT_WEEKS = 4
 PER_WEEK = 2
@@ -54,6 +58,8 @@ PER_WEEK = 2
 MANY_NEW = 20
 TYPES = {"CONCERT", "PARTY", "COMEDY", "SHOW", "READING", "QUIZ", "SCREENING"}
 EARLIEST = "12:00"
+# The tonight story goes out between 16:00 and 17:00, so an event that starts before it is half over.
+TONIGHT = "17:00"
 FEW_EVENTS = 8
 SOME_EVENTS = 15
 SUNDAY = 6
@@ -63,7 +69,7 @@ FRIDAY = 4
 def window(kind, today):
     """The first and last day a post of this kind covers when it is made [today]."""
     weekday = today.weekday()
-    if kind == "fresh":
+    if kind in ("fresh", "tonight"):
         return today, today
     if kind == "spotlight":
         start = today + datetime.timedelta(days=1) if weekday == SUNDAY else today
@@ -167,6 +173,8 @@ def suggest(events, kind, start, end, picked=frozenset(), per_day=None):
     day = start
     while day <= end:
         listed = [e for e in events if e["eventDate"] == day.isoformat()]
+        if kind == "tonight":
+            listed = [e for e in listed if e["slug"] in picked or clock(e) >= TONIGHT]
         days[day] = suggester.day(listed, picked, per_day or PER_DAY[kind], used)
         used |= {venue(e).get("slug") for e in days[day]}
         day += datetime.timedelta(days=1)
@@ -367,6 +375,8 @@ def suggestions(args, site):
         raise SystemExit("spotlight needs a type or a genre, such as: spotlight comedy")
     if args.start and args.kind == "spotlight":
         start, end = window("spotlight", args.start)
+    elif args.start and args.kind == "tonight":
+        start, end = args.start, args.start
     elif args.start:
         start, end = args.start, args.start + datetime.timedelta(days=SUNDAY - args.start.weekday())
     end = args.end or end

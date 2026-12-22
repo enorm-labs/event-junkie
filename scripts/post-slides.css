@@ -33,3 +33,13 @@ footer{display:flex;justify-content:space-between;align-items:flex-end;font-size
 .cover.band::before{content:'';position:absolute;inset:0 0 auto;height:520px;background:var(--photo) center/cover no-repeat;filter:grayscale(1) contrast(1.2)}
 .cover.band::after{content:'';position:absolute;inset:0 0 auto;height:520px;background:var(--tint);mix-blend-mode:screen}
 .cover.full{--fg:#fff;--dim:#fff;background:linear-gradient(180deg,#0b0b0cd9,#0b0b0c99 45%,#0b0b0ce6),var(--photo) center/cover no-repeat}
+/* A tonight story, 1080 × 1920. Meta's Ads Guide keeps 14% at the top free and 6% at each side, which the padding
+   holds: https://www.facebook.com/business/ads-guide/update/image/instagram-story
+   The stamp ends at 1540, and leaves room for the link sticker beside it. */
+body.story{height:1920px;padding:270px 90px 380px}
+.story .head{flex:none;display:flex;flex-direction:column;gap:34px;margin-bottom:50px}
+.story ul{flex:none}
+.story footer{margin-top:auto}
+.story .stamp{width:380px}
+/* Wed 29 Sep, as wide as a date gets, fits at this size with room to spare, so the date takes no fitting. */
+.story .date{font-size:150px}
