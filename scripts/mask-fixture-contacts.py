@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Mask the e-mail addresses and API keys in the scraper fixtures and the tests that quote them (#4855, #4964).
+"""Mask the e-mail addresses, API keys and shop imprints in the scraper fixtures and the tests that quote them.
 
 Usage:
-  scripts/mask-fixture-contacts.py          # mask every address to <first letter>-masked@example.de, and every key
+  scripts/mask-fixture-contacts.py          # mask each address to <first letter>-masked@example.de, key and imprint
   scripts/mask-fixture-contacts.py check    # list what is still unmasked, masked; exit 1 if anything is
 
 An address is a contact wherever it stands, except on an iCalendar `UID` line, where it is an event id
@@ -14,11 +14,16 @@ An iCalendar feed folds a long line, and a fold can split an address: a `.ics` f
 written back unfolded when an address was masked, which the calendar parser reads the same way (#6819).
 A Google API key is masked wherever it stands: a venue's page can embed its own Maps key, which GitHub secret
 scanning then raises after the push (alerts #1 to #4). `.gitleaks.toml` skips the fixture tree on purpose.
-Output never prints an address or a key in clear: AGENTS.md § Privacy.
+A ditix ticket page embeds the shop operator's imprint in `__NEXT_DATA__` → `props.pageProps.organizer` and prints
+its address in the footer: a managing director, an address, a VAT ID, tracking IDs (#7198). Each field becomes
+a placeholder. A short value such as a house number is replaced only inside the organizer object, because the venue's
+`location` uses the same keys and the digits recur in timestamps; a value of 6 characters or more goes everywhere.
+Output never prints an address, a key or an imprint value in clear: AGENTS.md § Privacy.
 """
 
 import argparse
 import html
+import json
 import pathlib
 import re
 import sys
@@ -50,6 +55,28 @@ FOLD = re.compile(r"\r?\n[ \t]")
 API_KEY = re.compile(r"AIza[0-9A-Za-z_-]{35}")
 MASKED_KEY = "AIza-masked-third-party-maps-key"
 USAGE = "scripts/mask-fixture-contacts.py [check]"
+NEXT_DATA = re.compile(r'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>', re.DOTALL)
+# The organizer fields that name a person, an address or a tracking account, and the placeholder each becomes.
+IMPRINT = {
+    "managingDirector": "Max Mustermann",
+    "street": "Musterstraße",
+    "houseNr": "1",
+    "zip": "12345",
+    "city": "Musterstadt",
+    "vatId": "DE000000000",
+    "localCourt": "Amtsgericht Musterstadt",
+    "tradeRegisterNumber": "HRB 00000",
+    "customerCarePhoneNumber": "030 12345678",
+    "facebookTrackingId": "000000000000000",
+    "googleAdsTagId": "AW-000000000",
+    "googleAdsPurchaseLabel": "masked",
+    "tikTokTrackingId": "MASKED",
+}
+INVENTED_PHONE_DIGITS = "12345678"
+# A shorter old value, such as a house number, is replaced only inside the organizer object:
+# file-wide it would hit timestamps and IDs.
+LONG_VALUE = 6
+FOOTER_GAP = "<!-- --> <!-- -->"
 
 
 def masked(address: str) -> str:
@@ -174,6 +201,118 @@ def unmasked(line: str) -> list[str]:
     return found
 
 
+def object_end(text: str, start: int) -> int | None:
+    """The index after the JSON object that opens at `text[start]`, skipping braces inside strings."""
+    depth = 0
+    in_string = escaped = False
+    for i in range(start, len(text)):
+        c = text[i]
+        if in_string:
+            if escaped:
+                escaped = False
+            elif c == "\\":
+                escaped = True
+            elif c == '"':
+                in_string = False
+        elif c == '"':
+            in_string = True
+        elif c == "{":
+            depth += 1
+        elif c == "}":
+            depth -= 1
+            if depth == 0:
+                return i + 1
+    return None
+
+
+def organizer(text: str) -> tuple[re.Match[str], int, int, dict] | None:
+    """The payload match, the span of `pageProps.organizer` in the file, and its fields; None without one."""
+    match = NEXT_DATA.search(text)
+    if not match:
+        return None
+    try:
+        wanted = json.loads(match.group(1)).get("props", {}).get("pageProps", {}).get("organizer")
+    except (ValueError, AttributeError):
+        return None
+    if not isinstance(wanted, dict):
+        return None
+    for key in re.finditer(r'"organizer"\s*:\s*\{', text[match.start(1) : match.end(1)]):
+        start = match.start(1) + key.end() - 1
+        end = object_end(text, start)
+        if end is not None and json.loads(text[start:end]) == wanted:
+            return match, start, end, wanted
+    return None
+
+
+def is_masked(field: str, value: str) -> bool:
+    if value == IMPRINT[field]:
+        return True
+    return field == "customerCarePhoneNumber" and re.sub(r"\D", "", value).endswith(INVENTED_PHONE_DIGITS)
+
+
+def stale_imprint(fields: dict) -> dict[str, str]:
+    """The imprint fields that still hold a value of their own."""
+    return {
+        field: value
+        for field in IMPRINT
+        if isinstance(value := fields.get(field), str) and value.strip() and not is_masked(field, value)
+    }
+
+
+def unmasked_imprint(text: str) -> list[tuple[int, str]]:
+    """Each imprint field still unmasked, with the line its payload starts on. Never the value."""
+    found = organizer(text)
+    if found is None:
+        return []
+    match, _, _, fields = found
+    line = text.count("\n", 0, match.start(1)) + 1
+    return [(line, field) for field in stale_imprint(fields)]
+
+
+def spellings(value: str) -> set[str]:
+    """How a value can stand in a page: as typed, JSON-escaped, or HTML-escaped."""
+    return {
+        value,
+        json.dumps(value)[1:-1],
+        json.dumps(value, ensure_ascii=False)[1:-1],
+        html.escape(value),
+        html.escape(value, quote=False),
+    }
+
+
+def footer_of(address: dict[str, str]) -> str:
+    """The address as a ditix page footer prints it: street and number, then postcode and city."""
+    street = f"{address['street']}{FOOTER_GAP}{address['houseNr']}"
+    return f"<div>{street}</div><div>{address['zip']}{FOOTER_GAP}{address['city']}"
+
+
+def mask_imprint(text: str) -> tuple[str, int]:
+    """`text` with every unmasked imprint field replaced, and the count of fields."""
+    found = organizer(text)
+    if found is None:
+        return text, 0
+    _, start, end, fields = found
+    stale = stale_imprint(fields)
+    if not stale:
+        return text, 0
+    block = text[start:end]
+    for field, value in stale.items():
+        placeholder = json.dumps(IMPRINT[field], ensure_ascii=False)
+        for spelling in {json.dumps(value), json.dumps(value, ensure_ascii=False)}:
+            block = re.sub(rf'("{field}"\s*:\s*){re.escape(spelling)}', lambda m, p=placeholder: m.group(1) + p, block)
+    text = text[:start] + block + text[end:]
+    shown = {field: html.escape(fields.get(field) or "", quote=False) for field in ("street", "houseNr", "zip", "city")}
+    if all(shown.values()):
+        footer = footer_of(shown)
+        masked_footer = footer_of(IMPRINT)
+        text = text.replace(footer, masked_footer)
+    for field, value in stale.items():
+        if len(value) >= LONG_VALUE:
+            for spelling in sorted(spellings(value), key=len, reverse=True):
+                text = text.replace(spelling, IMPRINT[field])
+    return text, len(stale)
+
+
 def unfolded(path: pathlib.Path, text: str) -> str:
     """The text a parser reads: an iCalendar feed's folded lines joined, any other file as it is."""
     return FOLD.sub("", text) if path.suffix.lower() == ".ics" else text
@@ -216,6 +355,9 @@ def main() -> int:
                 for key in unmasked_keys(line):
                     print(f"{path.relative_to(REPO)}:{number}: API key {key}")
                     total += 1
+            for number, field in unmasked_imprint(text):
+                print(f"{path.relative_to(REPO)}:{number}: organizer {field}")
+                total += 1
             continue
         lines = unfolded(path, text).splitlines(keepends=True)
         out = []
@@ -224,14 +366,16 @@ def main() -> int:
             new, n = mask_line(line)
             out.append(new)
             file_count += n
+        new_text, imprint_count = mask_imprint("".join(out))
+        file_count += imprint_count
         if file_count:
-            path.write_bytes("".join(out).encode("utf-8"))
+            path.write_bytes(new_text.encode("utf-8"))
             total += file_count
             changed += 1
     if check:
-        print(f"{total} unmasked address(es) or key(s)")
+        print(f"{total} unmasked address(es), key(s) or imprint field(s)")
         return 1 if total else 0
-    print(f"masked {total} address(es) or key(s) in {changed} file(s)")
+    print(f"masked {total} address(es), key(s) or imprint field(s) in {changed} file(s)")
     return 0
 
 

@@ -3,7 +3,8 @@
 Cloudflare values re-encoded, character references decoded and masked (#6741), an address split by an
 iCalendar fold joined and found (#6819), and iCalendar UIDs,
 handles and the project's own senders untouched (#4855);
-and a third party's Google API key masked wherever it stands, and never printed whole (#4964).
+and a third party's Google API key masked wherever it stands, and never printed whole (#4964);
+and a ditix shop's organizer imprint masked, a short value only inside its own object (#7198).
 
 Usage:
     python3 scripts/test_mask_fixture_contacts.py
@@ -15,6 +16,7 @@ The addresses and keys below are invented: none belongs to a venue or a person.
 
 import argparse
 import importlib.util
+import json
 import pathlib
 import sys
 
@@ -168,6 +170,65 @@ def main() -> int:
     found = mask.unmasked_keys(f"key={key}")
     same(found, ["AIzaSy01…"], "check finds a key and shows only its start")
     same(key in "".join(found), False, "check never prints the whole key")
+
+    organizer = {
+        "name": "Invented Events",
+        "managingDirector": "Erika Invented",
+        "street": "Erfundene Allee",
+        "houseNr": "20",
+        "zip": "99999",
+        "city": "Erfundenstadt",
+        "vatId": "DE999999999",
+        "customerCarePhoneNumber": "0151 99999999",
+        "googleAdsTagId": "AW-999999999",
+    }
+    location = {"name": "Club", "street": "Clubstraße", "houseNr": "20", "zip": "99999", "city": "Erfundenstadt"}
+    payload = json.dumps(
+        {"props": {"pageProps": {"event": {"timestamp": 1800000020000, "location": location}, "organizer": organizer}}}
+    )
+    page = (
+        '<html><body><script type="application/ld+json">'
+        '{"organizer":{"name":"Invented Events","founder":"Erika Invented"}}</script>'
+        "<footer><div>Erika Invented</div><div>Erfundene Allee<!-- --> <!-- -->20</div>"
+        "<div>99999<!-- --> <!-- -->Erfundenstadt</div></footer>"
+        f'<script id="__NEXT_DATA__" type="application/json">{payload}</script></body></html>'
+    )
+    flagged = mask.unmasked_imprint(page)
+    same(sorted(field for _, field in flagged), sorted(set(organizer) - {"name"}), "check flags every imprint field")
+    same({line for line, _ in flagged}, {1}, "check points at the payload's line")
+    same(any("Erika" in field for _, field in flagged), False, "check never prints a value")
+
+    masked_page, n = mask.mask_imprint(page)
+    same(n, 8, "every imprint field counts once")
+    data = json.loads(mask.NEXT_DATA.search(masked_page).group(1))["props"]["pageProps"]
+    same(data["organizer"]["managingDirector"], "Max Mustermann", "the director becomes the placeholder")
+    same(data["organizer"]["houseNr"], "1", "a short value is masked inside the organizer")
+    same(data["organizer"]["name"], "Invented Events", "the shop's name stays")
+    same(data["event"]["location"]["houseNr"], "20", "the venue's own house number stays")
+    same(data["event"]["location"]["zip"], "99999", "the venue's short postcode stays")
+    same(data["event"]["location"]["street"], "Clubstraße", "the venue's own street stays")
+    same(data["event"]["timestamp"], 1800000020000, "a short value is never replaced outside the organizer")
+    same("Erika Invented" in masked_page, False, "a long value goes everywhere, JSON-LD and footer included")
+    same(
+        "<div>Musterstraße<!-- --> <!-- -->1</div><div>12345<!-- --> <!-- -->Musterstadt" in masked_page,
+        True,
+        "the footer address is masked as a whole",
+    )
+    same(mask.unmasked_imprint(masked_page), [], "check passes a masked page")
+    same(mask.mask_imprint(masked_page), (masked_page, 0), "a masked page stays byte for byte")
+
+    kept = page.replace('"0151 99999999"', '"0176 12345678"')
+    same(
+        "customerCarePhoneNumber" in {field for _, field in mask.unmasked_imprint(kept)},
+        False,
+        "an invented test number counts as masked",
+    )
+    same(
+        mask.unmasked_imprint("<html><p>Geschäftsführer Erika Invented</p></html>"),
+        [],
+        "event text without a payload is not an imprint",
+    )
+    same(mask.mask_imprint('<script id="__NEXT_DATA__">not json</script>')[1], 0, "a payload that is not JSON is left")
 
     print(f"OK {checks} checks")
     return 0
