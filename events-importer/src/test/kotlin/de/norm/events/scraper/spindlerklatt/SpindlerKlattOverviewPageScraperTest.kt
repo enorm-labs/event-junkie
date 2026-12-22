@@ -86,6 +86,20 @@ class SpindlerKlattOverviewPageScraperTest {
     }
 
     @Test
+    fun `a card that links a ditix event page takes it as its source, any other link keeps the club page`() {
+        val ditix = "https://partytickets.ditix.shop/event/4rq6wf1vsjof40zj"
+        val (party, newYear) =
+            scrapeCards(
+                card("Sa · 03.04. · 22:00 Uhr", "Ü30 Party Berlin", href = ditix),
+                card("Do · 31.12. · 21:00 Uhr", "New Years Eve", href = "https://www.newyearseve.berlin/")
+            )
+
+        party.sourceUrl shouldBe ditix
+        party.ticketUrl shouldBe ditix
+        newYear.sourceUrl shouldBe baseUrl
+    }
+
+    @Test
     fun `a card without a link has no ticket link and keeps its flyer`() {
         val event = night("2026-11-20")
 

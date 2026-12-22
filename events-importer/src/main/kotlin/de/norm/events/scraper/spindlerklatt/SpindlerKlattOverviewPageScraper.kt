@@ -11,6 +11,7 @@ import de.norm.events.scraper.endOn
 import de.norm.events.scraper.imgSrcAt
 import de.norm.events.scraper.inferUnmarkedTitleType
 import de.norm.events.scraper.inferYearForWeekday
+import de.norm.events.scraper.isDitixEventPage
 import de.norm.events.scraper.parseGermanWeekdayAbbreviation
 import de.norm.events.scraper.parseListing
 import de.norm.events.scraper.parseNumericDayMonth
@@ -28,7 +29,8 @@ import java.time.LocalTime
  * (`img.poster`), a date line (`Sa · 14.11. · 22:00 Uhr`, for an early night `Fr · 20.11. · 19–23 Uhr`)
  * and the title in `h3`. The date line prints no year, so the year comes from the weekday
  * ([inferYearForWeekday]), correct across the turn of the year. A title broken by `<br>` is
- * joined into one line.
+ * joined into one line. A card that links a ditix event page ([isDitixEventPage]) takes that page
+ * as its `sourceUrl`, which the importer reads; every other card points at the club page.
  */
 class SpindlerKlattOverviewPageScraper(
     /** Clock for the year inference, in the venue's time zone; override in tests. */
@@ -75,6 +77,7 @@ class SpindlerKlattOverviewPageScraper(
         val time = NUMERIC_DAY_MONTH.find(dateLine)?.let { TIME_RANGE.find(dateLine, it.range.last + 1) }
         val start = time?.let { clockAt(it, START_HOUR, START_MINUTE) }
         val end = time?.let { clockAt(it, END_HOUR, END_MINUTE) }
+        val ticketUrl = card.takeIf { it.tagName() == "a" }?.absUrl("href").blankToNull()
         return ScrapedEvent(
             title = title,
             eventType = inferUnmarkedTitleType(title).takeUnless { it == EventType.OTHER.name } ?: EventType.PARTY.name,
@@ -83,9 +86,9 @@ class SpindlerKlattOverviewPageScraper(
             endDate = end?.let { endOn(date, start, it) },
             endTime = end,
             imageUrl = card.imgSrcAt("img.poster")?.substringBefore(WIX_TRANSFORM)?.let(::wixFitImage),
-            sourceUrl = sourceUrl,
+            sourceUrl = ticketUrl?.takeIf(::isDitixEventPage) ?: sourceUrl,
             sourceId = "${EventSource.SPINDLER_KLATT.sourceIdPrefix}$date",
-            ticketUrl = card.takeIf { it.tagName() == "a" }?.absUrl("href").blankToNull()
+            ticketUrl = ticketUrl
         )
     }
 
