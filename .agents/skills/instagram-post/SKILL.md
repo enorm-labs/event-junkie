@@ -1,7 +1,7 @@
 ---
 name: instagram-post
-description: "An Instagram post for @eventjunkie.berlin, from the operator's picks to slides and a caption: the weekly posts (`week`, `fresh`, `gems`, `weekend`), the monthly `numbers`, or a big date such as New Year's Eve; checks every event again, and publishes only on the operator's word. Use when asked for an Instagram post, or when `/daily-check` names one."
-argument-hint: "[week|fresh|weekend|gems|numbers|<big date>]"
+description: "An Instagram post for @eventjunkie.berlin, from the operator's picks to slides and a caption: the weekly posts (`week`, `fresh`, `gems`, `weekend`), the monthly `numbers`, a `spotlight` on one type or genre, or a big date such as New Year's Eve; checks every event again, and publishes only on the operator's word. Use when asked for an Instagram post, or when `/daily-check` names one."
+argument-hint: "[week|fresh|weekend|gems|numbers|spotlight-<subject>|<big date>]"
 ---
 
 # Instagram Post
@@ -19,16 +19,17 @@ Never two posts on one day. A big date takes the place of a weekly post that fal
 
 ## The post kinds
 
-| Kind       | When                                            | What it covers                                                 | Picks                    |
-| ---------- | ----------------------------------------------- | -------------------------------------------------------------- | ------------------------ |
-| `week`     | Monday                                          | Monday to Sunday                                               | One a day                |
-| `fresh`    | Tuesday                                         | Events added to the site in the last 7 days, on any later date | 9, three to a slide      |
-| `gems`     | Wednesday                                       | Nights this week that are easy to overlook                     | One a day                |
-| `weekend`  | Thursday                                        | Friday to Sunday                                               | Up to five a day         |
-| A holiday  | Three to five days before                       | Christmas, New Year's Eve, 1 May: the days of its calendar row | By hand, from the window |
-| A festival | Five to ten days before, on Friday where it can | The festival's days, and the nights around it                  | By hand, from the window |
-| Year ahead | About 4 January                                 | The big shows of the year already on sale                      | One or two a month       |
-| `numbers`  | The first Sunday of a month                     | The week after it, counted: no events, only numbers            | None: the script counts  |
+| Kind        | When                                            | What it covers                                                 | Picks                    |
+| ----------- | ----------------------------------------------- | -------------------------------------------------------------- | ------------------------ |
+| `week`      | Monday                                          | Monday to Sunday                                               | One a day                |
+| `fresh`     | Tuesday                                         | Events added to the site in the last 7 days, on any later date | 9, three to a slide      |
+| `gems`      | Wednesday                                       | Nights this week that are easy to overlook                     | One a day                |
+| `weekend`   | Thursday                                        | Friday to Sunday                                               | Up to five a day         |
+| A holiday   | Three to five days before                       | Christmas, New Year's Eve, 1 May: the days of its calendar row | By hand, from the window |
+| A festival  | Five to ten days before, on Friday where it can | The festival's days, and the nights around it                  | By hand, from the window |
+| Year ahead  | About 4 January                                 | The big shows of the year already on sale                      | One or two a month       |
+| `numbers`   | The first Sunday of a month                     | The week after it, counted: no events, only numbers            | None: the script counts  |
+| `spotlight` | The second and the fourth Sunday of a month     | One event type or genre, the four weeks from the next Monday   | Two a week               |
 
 - **`week`, `gems` and `weekend`** start from the operator's picks and the suggestions of `post-picks.py`.
 - **`fresh`** says the events are new on the site, never "just announced", and every event gets a `line` (see the rules). Its draft needs the forward.
@@ -37,6 +38,10 @@ Never two posts on one day. A big date takes the place of a weekly post that fal
 - **The year ahead** takes big shows that are on sale. A sold-out show cannot go on a slide.
 - **`numbers`** has its draft command, and needs no forward. Every number is a brace the script fills, and `build` counts it again. Type no number,
   and keep the line that says the real numbers are higher: the site counts only what the venues publish.
+- **`spotlight`** has its draft command: its calendar row is `spotlight-<subject>`, and the draft is `draft spotlight <subject> --from <from>`. The
+  subject is `free` (the free events of every type), an event type in lower case (`comedy`, `reading`), a genre family as the site's filter names it (`rock` is Rock & Indie, `hip-hop` is
+  Hip-Hop & R&B, `punk` is Punk & Hardcore) or a genre's slug (`jazz`, `techno`). The rows take turns: comedy, jazz, free, rock, talks and readings, techno,
+  hip-hop, punk. `build` refuses an event of another type or genre, and its count names only that type or genre.
 - **A fact goes last only when one stands out.** `draft` prints the week's facts (the busiest district, the span of ticket prices, the open stages, day against night, and a party of three days or more when a week has one). Show them to the
   operator, and add one as `{"stat": "district"}` only on their word. No fact is a fine week: the post goes without one. A fact is never a joke at a
   venue's expense.
@@ -110,7 +115,7 @@ Never a flyer, a venue's own promo picture, or a picture from Instagram, Faceboo
 
 1. **Work in the main checkout.** `temp/instagram/` is gitignored, and `/daily-check` reads it there.
 2. **Without an argument**, run `python3 scripts/post-slides.py due` and take the post it names. With none due, ask which one.
-3. **Draft.** `python3 scripts/post-slides.py draft <kind>`. Without the forward from `scripts/ej.sh up production` it runs without the operator's picks:
+3. **Draft.** `python3 scripts/post-slides.py draft <kind>`, or `draft spotlight <subject> --from <from>` for a `spotlight-<subject>` row. Without the forward from `scripts/ej.sh up production` it runs without the operator's picks:
    say so. `fresh` stops without it: only the admin API tells when an event was added. It leaves out a venue whose first
    event is that new, and names a venue with many new events, which may be re-keyed rather than announcing: check those. For a big date, write `temp/instagram/<first day>-<name>/post.json` yourself, in the shape of a draft, with the first day and the name of its calendar row. Take the events
    from `scripts/post-picks.py week --from <day> --to <day> --per-day 20`, then run `python3 scripts/post-slides.py rotate <folder>`.

@@ -8,13 +8,18 @@ the importer's admin API, which `scripts/ej.sh up <env>` opens. Without that for
     python3 scripts/post-picks.py weekend                           # Friday to Sunday, 8 a day
     python3 scripts/post-picks.py gems                              # the week, venues with few events, 2 a day
     python3 scripts/post-picks.py fresh                             # added to the site in the last 7 days, 9 in all
+    python3 scripts/post-picks.py spotlight comedy                  # one type or genre, four weeks, 2 a week
     python3 scripts/post-picks.py week --from 2026-12-31 --to 2026-12-31 --per-day 20
     python3 scripts/post-picks.py weekend --json > temp/weekend.json
 
 `week` and `gems` start today, or on a Sunday with the next Monday. `weekend` is the next one, or what is left of it.
 `fresh` takes the events the importer first stored in the last 7 days, on any later date, and `--per-day` is their
-count. Only the admin API tells when an event was stored, so `fresh` needs the forward. It leaves out every venue whose
-first event is that new too: a source added this week is not a week of announcements.
+count. Only the admin API tells when an event was stored, so `fresh` needs the forward. It leaves out every venue
+whose first event is that new too: a source added this week is not a week of announcements.
+
+`spotlight` takes free (the free events of every type), an event type (comedy, reading), a genre family as the
+site's filter names it (rock is Rock & Indie, hip-hop is Hip-Hop & R&B) or a genre's slug (jazz, techno). It covers
+four weeks from the next Monday, two events a week, and each venue once where it can.
 
 An event scores for being a one-off in the next four weeks, for a stated price and for a genre; `gems` adds points for
 a venue with few events. Within a day each venue comes once, and a repeated type, genre or district costs points, so
@@ -36,12 +41,15 @@ import zoneinfo
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from admin_api import ENVS, PAGE_SIZE, forward_refusal, http_request, importer_url, pages  # noqa: E402
 
+MESSAGES = pathlib.Path(__file__).resolve().parent.parent / "events-frontend/src/i18n/messages/en/events.json"
 USER_AGENT = "event-junkie-spike/0.1 ( https://github.com/enorm-labs/event-junkie )"
 SITE = "https://event-junkie.de"
 PAUSE = 0.2
 HORIZON = 28
 PER_DAY = {"week": 3, "weekend": 8, "gems": 2, "fresh": 9}
 FRESH_DAYS = 7
+SPOTLIGHT_WEEKS = 4
+PER_WEEK = 2
 # A venue with more new events than this in a week was more likely re-keyed than busy announcing.
 MANY_NEW = 20
 TYPES = {"CONCERT", "PARTY", "COMEDY", "SHOW", "READING", "QUIZ", "SCREENING"}
@@ -57,6 +65,9 @@ def window(kind, today):
     weekday = today.weekday()
     if kind == "fresh":
         return today, today
+    if kind == "spotlight":
+        start = today + datetime.timedelta(days=1) if weekday == SUNDAY else today
+        return start, start + datetime.timedelta(days=7 * SPOTLIGHT_WEEKS - 1)
     if kind == "weekend":
         start = today if weekday >= FRIDAY else today + datetime.timedelta(days=FRIDAY - weekday)
     else:
@@ -160,6 +171,61 @@ def suggest(events, kind, start, end, picked=frozenset(), per_day=None):
         used |= {venue(e).get("slug") for e in days[day]}
         day += datetime.timedelta(days=1)
     return days
+
+
+def subjects(genres, families):
+    """What a spotlight can be about, by the name the command takes: each event type in [TYPES], lower case, each genre
+    family in [families] (slug to label), and the slug of each of [genres] (the site's /api/genres). The value is
+    (field, value): free, an event type, a family as (its label, its genres' names), or a genre's name. A family takes
+    the place of a genre of its slug: `rock` is Rock & Indie, every genre of the family."""
+    found = {t.lower(): ("eventType", t) for t in TYPES} | {"free": ("free", True)}
+    for slug, label in families.items():
+        found[slug] = ("family", (label, tuple(sorted(g["name"] for g in genres if g.get("family") == slug))))
+    return found | {g["slug"]: ("genreTags", g["name"]) for g in genres if g["slug"] not in found}
+
+
+def matches(event, subject):
+    field, value = subject
+    tags = set(event.get("genreTags") or [])
+    if field == "family":
+        return bool(tags & set(value[1]))
+    if field == "free":
+        return bool(event.get("free"))
+    return event.get(field) == value if field == "eventType" else value in tags
+
+
+def suggest_spotlight(events, subject, start, end, picked=frozenset(), per_week=None):
+    """[per_week] events of [subject] a week from [start] to [end], by week, each venue once if it can be."""
+    events = [e for e in events if matches(e, subject)]
+    suggester = Suggester(events, "spotlight")
+    used, weeks = set(), {}
+    week = start
+    while week <= end:
+        last = min(week + datetime.timedelta(days=6), end)
+        listed = [e for e in events if week.isoformat() <= e["eventDate"] <= last.isoformat()]
+        chosen = suggester.day(listed, picked, per_week or PER_WEEK, used)
+        weeks[week] = sorted(chosen, key=lambda e: (e["eventDate"], clock(e)))
+        used |= {venue(e).get("slug") for e in chosen}
+        week += datetime.timedelta(days=7)
+    return weeks
+
+
+def family_labels():
+    """The name of each genre family, as the site's filters show it."""
+    messages = json.loads(MESSAGES.read_text(encoding="utf-8"))
+    return messages["filters"]["families"]
+
+
+def fetch_subject(site, name):
+    """The (field, value) a spotlight on [name] filters by. Stops with the names it takes when [name] is none."""
+    try:
+        genres = http_request(f"{site}/api/genres", headers={"User-Agent": USER_AGENT})
+    except (urllib.error.URLError, OSError) as error:
+        raise SystemExit(f"cannot read the genres on {site}: {error}") from error
+    known = subjects(genres, family_labels())
+    if name not in known:
+        raise SystemExit(f"spotlight takes a type or a genre, such as {', '.join(sorted(known)[:12])}, …")
+    return known[name]
 
 
 def row(event, picked, site):
@@ -280,10 +346,13 @@ def fetch_fresh(env, site, today):
 
 def add_arguments(parser, extra=()):
     """The arguments of a suggestion. [extra] adds post kinds that take the window but no picks."""
-    parser.add_argument("kind", choices=sorted([*PER_DAY, *extra]), help="the post to suggest for")
+    parser.add_argument("kind", choices=sorted([*PER_DAY, "spotlight", *extra]), help="the post to suggest for")
+    parser.add_argument("subject", nargs="?", help="a spotlight's event type or genre, such as comedy or jazz")
     parser.add_argument("--from", dest="start", type=datetime.date.fromisoformat, metavar="DATE", help="first day")
     parser.add_argument("--to", dest="end", type=datetime.date.fromisoformat, metavar="DATE", help="last day")
-    parser.add_argument("--per-day", type=int, metavar="N", help="events a day, your picks included")
+    parser.add_argument(
+        "--per-day", type=int, metavar="N", help="events a day (a week in a spotlight), your picks included"
+    )
     parser.add_argument("--env", choices=ENVS, default="production", help="whose picks to read (default production)")
 
 
@@ -294,7 +363,11 @@ def suggestions(args, site):
         events = fetch_fresh(args.env, site, start)
         picked = fetch_picks(args.env, start)
         return picked, {start: suggest_fresh(events, picked, args.per_day)}
-    if args.start:
+    if args.kind == "spotlight" and not args.subject:
+        raise SystemExit("spotlight needs a type or a genre, such as: spotlight comedy")
+    if args.start and args.kind == "spotlight":
+        start, end = window("spotlight", args.start)
+    elif args.start:
         start, end = args.start, args.start + datetime.timedelta(days=SUNDAY - args.start.weekday())
     end = args.end or end
     if end < start:
@@ -304,6 +377,8 @@ def suggestions(args, site):
     except (urllib.error.URLError, OSError) as error:
         raise SystemExit(f"cannot read {site}: {error}") from error
     picked = fetch_picks(args.env, start)
+    if args.kind == "spotlight":
+        return picked, suggest_spotlight(events, fetch_subject(site, args.subject), start, end, picked, args.per_day)
     return picked, suggest(events, args.kind, start, end, picked, args.per_day)
 
 

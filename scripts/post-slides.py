@@ -27,6 +27,11 @@ title, and "time" and "price" replace what the event says: `build` does not chec
 A `fresh` post covers the events added to the site in the last 7 days, on any later date, so its slides and its list
 show each event's date. Its draft needs the forward that `scripts/ej.sh up production` opens.
 
+A `spotlight` post shows the free events, one event type, a genre family or a genre over four weeks, two events a
+week: `draft spotlight free`, `draft spotlight comedy`, `draft spotlight rock` (Rock & Indie, every genre of the
+family) or `draft spotlight jazz`. Its folder is `<first day>-spotlight-<subject>`, and `build` refuses an event that
+is not its subject. Its {total} counts its subject only.
+
 A `numbers` post counts the week's events from the public site: the total, the free ones, the busiest day, the three
 biggest types and genre families, and the events for children. Its texts hold the numbers in braces, such as {count} or
 {busiest_day}, and `build` counts them again, so no number is typed. A slide whose number the week lacks is left out
@@ -69,7 +74,7 @@ STAMP = ROOT / "docs/branding/lockup-club-stamp-tagline-en.svg"
 STYLES = ROOT / "scripts/post-slides.css"
 OUT = ROOT / "temp/instagram"
 CALENDAR = ROOT / "docs/instagram/calendar.tsv"
-PER_DAY = {"week": 1, "weekend": 5, "gems": 1, "fresh": 9}
+PER_DAY = {"week": 1, "weekend": 5, "gems": 1, "fresh": 9, "spotlight": 2}
 WEEKDAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
 # A big date stops being due a week after its day, so a post nobody made does not hold back the weekly ones.
 DUE_DAYS = 7
@@ -134,7 +139,41 @@ DRAFTS = {
         f"Which one are you going to?\n\nEvery event: link in bio.\n{CLOSING}\n\n"
         "#berlin #berlinevents #berlinconcerts #newinberlin",
     },
+    "spotlight": {
+        "look": "ink",
+        "inner": ["paper"],
+        "text": "{picks} picks in Berlin, {span}.",
+        "end": ("Who are\nyou going\nto see?", "More than {total} {noun} to {last} at event-junkie.de"),
+        "caption": "{label} in Berlin, the next four weeks:\n\n{list}\n\n--\nWho are you going to see?\n\n"
+        f"More than {{total}} {{noun}} to {{last}}: link in bio.\n{CLOSING}\n\n#berlin #berlinevents {{tags}}",
+    },
 }
+# A type's spotlight: the cover title, what its count is called, and its hashtags. A genre's is built from its name.
+SPOTLIGHTS = {
+    "COMEDY": ("Comedy", "comedy nights", "#berlincomedy #comedyberlin"),
+    "CONCERT": ("Concerts", "concerts", "#berlinconcerts #livemusicberlin"),
+    "PARTY": ("Parties", "parties", "#berlinnightlife #berlinparty"),
+    "SHOW": ("Theatre &\nshows", "shows", "#berlintheater #berlinstage"),
+    "READING": ("Talks &\nreadings", "talks and readings", "#berlinreadings #berlinbooks"),
+    "QUIZ": ("Quiz\nnights", "quiz nights", "#berlinquiz #pubquizberlin"),
+    "SCREENING": ("Screenings", "screenings", "#berlincinema #berlinfilm"),
+}
+
+
+def spotlight_words(subject):
+    """The cover title, the plural noun and the hashtags of a spotlight on [subject], a (field, value) pair."""
+    field, value = subject
+    if field == "eventType":
+        return SPOTLIGHTS[value]
+    if field == "free":
+        return "Free", "free events", "#berlinforfree #freeberlin #berlintips"
+    if field == "family":
+        # The family's first word names the hashtag: Rock & Indie is #berlinrock.
+        label = value[0]
+        tag = re.sub(r"[^a-z0-9]", "", label.split(" ")[0].lower())
+        return label.replace(" & ", " &\n"), f"{label} nights", f"#berlin{tag} #{tag}berlin"
+    tag = re.sub(r"[^a-z0-9]", "", value.lower())
+    return value, f"{value} nights", f"#berlin{tag} #{tag}berlin"
 
 
 # The numbers post. A type's count reads as a plural, so the labels on the site do not fit.
@@ -216,10 +255,13 @@ def span(start, end):
     return f"{start.day} {start:%b}–\n{end.day} {end:%b}".upper()
 
 
-def draft(kind, days):
-    """The post file for the suggested [days]: a slide per day at the weekend, else four events a slide."""
+def draft(kind, days, subject=None):
+    """The post file for the suggested [days]: a slide per day at the weekend, else four events a slide. A spotlight's
+    [days] are its weeks, and [subject] is (its name, (field, value)) as `post-picks.py` reads it."""
     text = DRAFTS[kind]
     events = [e for day in days.values() for e in day]
+    if kind == "spotlight":
+        return spotlight(text, days, events, *subject)
     if kind == "fresh":
         chunks = [events[i : i + PER_FRESH_SLIDE] for i in range(0, len(events), PER_FRESH_SLIDE)]
         groups = [(months(day_of(c[0]), day_of(c[-1])), c) for c in chunks]
@@ -249,11 +291,59 @@ def draft(kind, days):
     }
 
 
+def spotlight_note(event, subject):
+    """A row's note in a spotlight: the genre the post is about, not the event's first one. A type's spotlight names
+    the genres and leaves out the type every row shares. {} keeps the row's own note."""
+    field, value = subject
+    tags = event.get("genreTags") or []
+    if field == "free":
+        return {}
+    if field == "eventType":
+        return {"note": ", ".join(tags[:2])} if tags else {}
+    shown = next((t for t in tags if t in value[1]), None) if field == "family" else value
+    kind = type_labels().get(event.get("eventType"), "")
+    return {"note": " · ".join(x for x in (kind, shown) if x)}
+
+
+def spotlight(text, weeks, events, name, subject):
+    """The post file of a spotlight on [subject] over [weeks]: four events a slide, each with its date."""
+    first, last = min(weeks), max(weeks) + datetime.timedelta(days=6)
+    title, noun, tags = spotlight_words(subject)
+    words = {
+        "{label}": title.replace("\n", " "),
+        "{noun}": noun,
+        "{tags}": tags,
+        "{span}": f"{first.day} {first:%b} to {last.day} {last:%b}",
+        "{last}": f"{last.day} {last:%b}",
+    }
+
+    def fill(value):
+        return re.sub(r"\{(label|noun|tags|span|last)\}", lambda m: words[m.group(0)], value)
+
+    chunks = [events[i : i + PER_SLIDE] for i in range(0, len(events), PER_SLIDE)]
+    return {
+        "kind": "spotlight",
+        "subject": name,
+        "from": first.isoformat(),
+        "to": last.isoformat(),
+        "cover": {"look": text["look"], "title": title, "text": fill(text["text"])},
+        "slides": [
+            {
+                "look": text["inner"][0],
+                "title": months(day_of(c[0]), day_of(c[-1])),
+                "showDay": "date",
+                "events": [{"slug": e["slug"], "title": e["title"]} | spotlight_note(e, subject) for e in c],
+            }
+            for c in chunks
+        ],
+        "end": {"look": text["look"], "title": text["end"][0], "text": fill(text["end"][1])},
+        "caption": fill(text["caption"]),
+    }
+
+
 @functools.cache
 def family_labels():
-    """The name of each genre family, as the site's filters show it."""
-    messages = json.loads((FRONTEND / "src/i18n/messages/en/events.json").read_text(encoding="utf-8"))
-    return messages["filters"]["families"]
+    return picks.family_labels()
 
 
 def genre_families(site):
@@ -455,13 +545,16 @@ def entries(post):
     return [entry for slide in post["slides"] for entry in slide.get("events", [])]
 
 
-def refusals(post, found):
-    """Why the post must not go out as it is, one line per reason."""
+def refusals(post, found, counted=None):
+    """Why the post must not go out as it is, one line per reason. [counted] are the events a spotlight is about."""
     reasons = []
+    about = None if counted is None else {e["slug"] for e in counted}
     for entry in entries(post):
         event = found.get(entry["slug"])
         if event is None or not post["from"] <= event["eventDate"] <= post["to"]:
             reasons.append(f"{entry['slug']}: not listed from {post['from']} to {post['to']}")
+        elif about is not None and post.get("kind") == "spotlight" and entry["slug"] not in about:
+            reasons.append(f"{entry['slug']}: not {post['subject']}, so not in its spotlight")
         elif reason := picks.problem(event):
             # A hand-written time stands in for a missing one, and for nothing else.
             if not (reason == "no start time" and entry.get("time")):
@@ -802,12 +895,13 @@ def run_draft(args):
     picked, days = picks.suggestions(args, picks.SITE)
     if not any(days.values()):
         raise SystemExit("nothing to suggest for these days")
-    folder = OUT / f"{min(days)}-{args.kind}"
+    subject = (args.subject, picks.fetch_subject(picks.SITE, args.subject)) if args.kind == "spotlight" else None
+    folder = OUT / "-".join(x for x in (str(min(days)), args.kind, subject and subject[0]) if x)
     target = folder / "post.json"
     if target.exists():
         raise SystemExit(f"{target} exists. Build it, or delete it for a new draft.")
     last = last_posted(OUT)
-    post = rotate(draft(args.kind, days), next_look(last and last[1]))
+    post = rotate(draft(args.kind, days, subject), next_look(last and last[1]))
     try:
         offered = venue_photos(post, {e["slug"]: e for day in days.values() for e in day}, read_venue)
     except (urllib.error.URLError, OSError) as error:
@@ -947,7 +1041,11 @@ def run_build(args):
         if gaps := stat_gaps(post, values):
             raise SystemExit("No slides written. Take these slides out of the post file:\n  " + "\n  ".join(gaps))
         post = numbered(post, values)
-    if reasons := refusals(post, found) + photo_problems(post):
+    counted = listed
+    if post.get("kind") == "spotlight":
+        subject = picks.fetch_subject(picks.SITE, post["subject"])
+        counted = [e for e in listed if picks.matches(e, subject)]
+    if reasons := refusals(post, found, counted) + photo_problems(post):
         raise SystemExit("No slides written. Fix these in the post file:\n  " + "\n  ".join(reasons))
 
     handles, without = {}, []
@@ -962,7 +1060,7 @@ def run_build(args):
             acts = artist_handles(post, found, read_event, read_artist)
         except (urllib.error.URLError, OSError) as error:
             raise SystemExit(f"cannot read an event on {picks.SITE}: {error}") from error
-    total = sum(e.get("status") == "SCHEDULED" and not e.get("soldOut") for e in listed)
+    total = sum(e.get("status") == "SCHEDULED" and not e.get("soldOut") for e in counted)
     fill = filler(post, found, total, handles, acts)
     # A post whose venues have no account leaves no gap where their line was.
     caption = re.sub(r"\n{3,}", "\n\n", fill(post["caption"])).strip() + "\n"
