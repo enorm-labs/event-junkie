@@ -192,6 +192,9 @@ The versions are in `validate-workflows.yml`; `/verify` runs both. The rules tha
 - `nginx-advisory-reminder.yml` (#5514) — daily, when nginx.org lists an advisory against the nginx in the frontend's base image, which Trivy does not see.
   `scripts/nginx-advisories.py` compares, with the same exit contract. The title carries the pinned version, a later advisory is a comment, and closing the
   issue accepts the advisories it names. It reads the pin on `main`, not the deployed image.
+- `hetzner-changelog-reminder.yml` (#7213) — weekly, one issue per Hetzner Cloud changelog entry of the last 30 days that can break what `infra/` runs:
+  a product we use and the wording of a deprecation or removal. `scripts/hetzner-changelog.py` selects, with the same exit contract. The issue body carries
+  the entry's guid, which keys it, and closing the issue accepts the entry.
 - `vendored-skill-reminder.yml` — when a skill under `.agents/skills/` with a `VENDORED.md` falls behind upstream. Same shape as `node-pin-reminder.yml`:
   `scripts/upstream-vendored-skills.sh` compares, exit 2 alone fails the job, the title carries the pinned commit. **No pull request**: the update is a
   re-copy plus the gates, and a Renovate SHA bump would move `VENDORED.md` without the files.

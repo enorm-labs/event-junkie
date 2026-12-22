@@ -1,0 +1,1170 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:atom="http://www.w3.org/2005/Atom">
+    <channel>
+        <title>Hetzner Cloud Changelog</title>
+        <link>https://docs.hetzner.cloud/changelog</link>
+        <description>Track incremental improvements and major releases for the Hetzner Cloud platform.</description>
+        <lastBuildDate>Tue, 22 Dec 2026 19:01:01 GMT</lastBuildDate>
+        <docs>https://validator.w3.org/feed/docs/rss2.html</docs>
+        <generator></generator>
+        <language>en</language>
+        <image>
+            <title>Hetzner Cloud Changelog</title>
+            <url>https://docs.hetzner.cloud/logo.svg</url>
+            <link>https://docs.hetzner.cloud/changelog</link>
+        </image>
+        <copyright>Hetzner Cloud GmbH</copyright>
+        <atom:link href="https://docs.hetzner.cloud/changelog/rss" rel="self" type="application/rss+xml"/>
+        <item>
+            <title><![CDATA[New Hetzner Inference API]]></title>
+            <link>https://docs.hetzner.cloud/changelog#2026-12-01-inference-api</link>
+            <guid isPermaLink="false">https://docs.hetzner.cloud/changelog#2026-12-01-inference-api</guid>
+            <pubDate>Tue, 01 Dec 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<p>The new <a href="https://docs.hetzner.cloud/reference/hetzner#tag/inference-tokens" target="_blank">Hetzner Inference management API</a> is now generally available. It provides endpoints for creating and managing Inference Tokens and listing available models.</p>
+<p>Please note that the Inference management API at <code>api.hetzner.com</code> cannot be used to make inference requests or integrate models into your applications and projects. Use the Hetzner Inference API at <code>inference.hetzner.com</code> instead. See <a href="https://docs.hetzner.com/ai/inference-api/api-usage/text-generation" target="_blank">Getting started with the API</a> for details.</p>]]></content:encoded>
+            <author>Hetzner Cloud</author>
+            <category>Inference</category>
+            <category>API</category>
+        </item>
+        <item>
+            <title><![CDATA[Fedora 45 is now available]]></title>
+            <link>https://docs.hetzner.cloud/changelog#2026-12-01-fedora-45-now-available</link>
+            <guid isPermaLink="false">https://docs.hetzner.cloud/changelog#2026-12-01-fedora-45-now-available</guid>
+            <pubDate>Tue, 01 Dec 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<p>The latest Fedora release with version 45 is now available as <code>fedora-45</code> (IDs
+<code>463322880</code> (x86) &#x26; <code>463322912</code> (arm)) to all Cloud Servers as Rapid Deploy
+Image.</p>]]></content:encoded>
+            <author>Hetzner Cloud</author>
+            <category>Servers</category>
+            <category>Images</category>
+        </item>
+        <item>
+            <title><![CDATA[Debian 11 image is unavailable for new servers]]></title>
+            <link>https://docs.hetzner.cloud/changelog#2026-11-30-debian-11-image-is-unavailable-for-new-orders</link>
+            <guid isPermaLink="false">https://docs.hetzner.cloud/changelog#2026-11-30-debian-11-image-is-unavailable-for-new-orders</guid>
+            <pubDate>Mon, 30 Nov 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<p>The image <code>debian-11</code> (IDs <code>45557056</code> (x86) &#x26; <code>103907373</code> (arm)) is no longer available when creating new servers.</p>]]></content:encoded>
+            <author>Hetzner Cloud</author>
+            <category>Servers</category>
+            <category>Images</category>
+        </item>
+        <item>
+            <title><![CDATA[Fedora 43 image is deprecated]]></title>
+            <link>https://docs.hetzner.cloud/changelog#2026-11-12-fedora-43-image-is-deprecated</link>
+            <guid isPermaLink="false">https://docs.hetzner.cloud/changelog#2026-11-12-fedora-43-image-is-deprecated</guid>
+            <pubDate>Thu, 12 Nov 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<p>The image <code>fedora-43</code> (IDs <code>342035601</code> (x86) &#x26; <code>342035605</code> (arm)) is deprecated and will no longer be available when creating new servers after 12 February 2027.</p>]]></content:encoded>
+            <author>Hetzner Cloud</author>
+            <category>Servers</category>
+            <category>Images</category>
+        </item>
+        <item>
+            <title><![CDATA[Field "deprecated" was removed]]></title>
+            <link>https://docs.hetzner.cloud/changelog#2026-11-02-removed-the-deprecated-field</link>
+            <guid isPermaLink="false">https://docs.hetzner.cloud/changelog#2026-11-02-removed-the-deprecated-field</guid>
+            <pubDate>Mon, 02 Nov 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<p>The response field <code>deprecated</code> of all endpoints that return "Images", "Server Types" and "Load Balancer Types" was removed, <a href="https://docs.hetzner.cloud/changelog#2026-09-08-removing-the-deprecated-field" target="_blank">as announced on 8 September 2026</a>.</p>
+<p>Please use the <code>deprecation</code> field instead:</p>
+<ul>
+<li>For "Images", use the <code>deprecation</code> field.</li>
+<li>For "Server Types", use the <code>deprecation</code> field of the respective entry in <code>locations</code>.</li>
+<li>For "Load Balancer Types", use the <code>deprecation</code> field.</li>
+</ul>]]></content:encoded>
+            <author>Hetzner Cloud</author>
+            <category>API</category>
+            <category>Images</category>
+            <category>Load Balancers</category>
+            <category>Servers</category>
+        </item>
+        <item>
+            <title><![CDATA[Volume endpoints allow generalised resource targets]]></title>
+            <link>https://docs.hetzner.cloud/changelog#2026-10-27-volumes-allow-generic-resource-targets</link>
+            <guid isPermaLink="false">https://docs.hetzner.cloud/changelog#2026-10-27-volumes-allow-generic-resource-targets</guid>
+            <pubDate>Tue, 27 Oct 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<p>The Volume endpoints for creating, attaching, listing, and retrieving details now support a new <code>assignee</code> property that generalises the attachment of Volumes to allow for resources other than <code>server</code> in the future. All assignments now show in the new <code>assignee</code> fields, in addition to the <code>server</code> field.</p>
+<p>The old <code>server</code> properties in the same endpoints are now deprecated and will be removed on 27 October 2027. After the removal, requests that create or attach a Volume to a server by using the <code>server</code> property will fail.</p>
+<p>Affected endpoints:</p>
+<ul>
+<li><a href="https://docs.hetzner.cloud/reference/cloud#tag/volumes/create_volume" target="_blank">POST /volumes</a></li>
+<li><a href="https://docs.hetzner.cloud/reference/cloud#tag/volumes/list_volumes" target="_blank">GET /volumes</a></li>
+<li><a href="https://docs.hetzner.cloud/reference/cloud#tag/volumes/get_volume" target="_blank">GET /volumes/{id}</a></li>
+<li><a href="https://docs.hetzner.cloud/reference/cloud#tag/volume-actions/attach_volume" target="_blank">POST /volumes/{id}/actions/attach</a></li>
+</ul>]]></content:encoded>
+            <author>Hetzner Cloud</author>
+            <category>API</category>
+            <category>Volumes</category>
+        </item>
+        <item>
+            <title><![CDATA[Network subnet type server is deprecated]]></title>
+            <link>https://docs.hetzner.cloud/changelog#2026-10-15-server-subnet-type-deprecation</link>
+            <guid isPermaLink="false">https://docs.hetzner.cloud/changelog#2026-10-15-server-subnet-type-deprecation</guid>
+            <pubDate>Thu, 15 Oct 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<p>The Network subnet type <code>server</code> is deprecated and will be removed on 15 April 2027. The Network subnet type <code>server</code> is functionally equivalent to the Network subnet type <code>cloud</code>, use <code>cloud</code> instead.</p>
+<p>After the removal, requests that create a Network subnet with type <code>server</code>, for example when <a href="https://docs.hetzner.cloud/reference/cloud#tag/networks/create_network" target="_blank">creating a Network</a> or <a href="https://docs.hetzner.cloud/reference/cloud#tag/network-actions/add_network_subnet" target="_blank">adding a subnet to a Network</a>, will fail.</p>
+<p>Existing Network subnets with type <code>server</code> are not affected, they keep their type and continue to work as before. Changing the type of an existing Network subnet requires recreating the Network subnet, so only use <code>cloud</code> when creating new Network subnets.</p>]]></content:encoded>
+            <author>Hetzner Cloud</author>
+            <category>API</category>
+            <category>Networks</category>
+        </item>
+        <item>
+            <title><![CDATA[Link headers are deprecated]]></title>
+            <link>https://docs.hetzner.cloud/changelog#2026-10-12-link-header-deprecation</link>
+            <guid isPermaLink="false">https://docs.hetzner.cloud/changelog#2026-10-12-link-header-deprecation</guid>
+            <pubDate>Mon, 12 Oct 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<p>The HTTP <code>Link</code> header specified in the <a href="https://docs.hetzner.cloud/reference/cloud#description/pagination" target="_blank">API documentation</a> is considered deprecated from now on and will be removed on 1 April 2027.</p>
+<p>Paginated API responses contain multiple <code>Link</code> headers pointing to previous, next and last pages. Those headers are deprecated. Use the <code>meta.pagination</code> object in the response body instead.</p>]]></content:encoded>
+            <author>Hetzner Cloud</author>
+            <category>API</category>
+        </item>
+        <item>
+            <title><![CDATA[Load Balancers can now be created with existing Primary IPs]]></title>
+            <link>https://docs.hetzner.cloud/changelog#2026-10-05-load-balancers-can-use-existing-primary-ips</link>
+            <guid isPermaLink="false">https://docs.hetzner.cloud/changelog#2026-10-05-load-balancers-can-use-existing-primary-ips</guid>
+            <pubDate>Mon, 05 Oct 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<p>Primary IPs, which were previously available exclusively for servers, are now also available for Load Balancers. When creating a Load Balancer, you can assign an <a href="https://docs.hetzner.cloud/reference/cloud#tag/primary-ips/list_primary_ips" target="_blank">existing Primary IP</a> instead of having an IP address allocated automatically. Currently, you cannot change the Primary IP once the Load Balancer has been created.</p>
+<p>To support this change, we added the new <code>public_net</code> property to the request body of the endpoint <a href="https://docs.hetzner.cloud/reference/cloud#tag/load-balancers/create_load_balancer" target="_blank"><code>POST /load_balancers</code></a>, with the following child properties:</p>
+<ul>
+<li><code>public_net.ipv4</code>: ID of an IPv4 Primary IP to assign to the Load Balancer.</li>
+<li><code>public_net.ipv6</code>: ID of an IPv6 Primary IP to assign to the Load Balancer.</li>
+</ul>
+<p>If you omit a property, a new IP address of that version is allocated for the Load Balancer, as before.</p>
+<p>A Primary IP can currently only be assigned when the Load Balancer is created. It stays assigned for the entire lifetime of the Load Balancer.</p>
+<p>The endpoint can now return the following additional errors:</p>
+<table>
+<thead>
+<tr>
+<th>Status</th>
+<th>Code</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>400</td>
+<td><code>invalid_input</code></td>
+<td>The Primary IP ID is invalid, or was passed with a disabled public interface.</td>
+</tr>
+<tr>
+<td>403</td>
+<td><code>resource_limit_exceeded</code></td>
+<td>The assignment limit of the Primary IP is reached.</td>
+</tr>
+<tr>
+<td>404</td>
+<td><code>not_found</code></td>
+<td>The Primary IP does not exist in the Project.</td>
+</tr>
+<tr>
+<td>412</td>
+<td><code>primary_ip_version_mismatch</code></td>
+<td>The Primary IP does not match the IP version of the property it was passed in.</td>
+</tr>
+<tr>
+<td>422</td>
+<td><code>primary_ip_assigned</code></td>
+<td>The Primary IP is already assigned to another Resource.</td>
+</tr>
+<tr>
+<td>422</td>
+<td><code>primary_ip_blocked</code></td>
+<td>The Primary IP is blocked and can not be assigned.</td>
+</tr>
+<tr>
+<td>422</td>
+<td><code>primary_ip_location_mismatch</code></td>
+<td>The Primary IP is in a different Location than the Load Balancer.</td>
+</tr>
+</tbody>
+</table>]]></content:encoded>
+            <author>Hetzner Cloud</author>
+            <category>API</category>
+            <category>Load Balancers</category>
+            <category>Primary IPs</category>
+        </item>
+        <item>
+            <title><![CDATA[Deleting a Load Balancer now returns an Action]]></title>
+            <link>https://docs.hetzner.cloud/changelog#2026-10-05-delete-load-balancer-returns-action</link>
+            <guid isPermaLink="false">https://docs.hetzner.cloud/changelog#2026-10-05-delete-load-balancer-returns-action</guid>
+            <pubDate>Mon, 05 Oct 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<p>As part of our work on supporting <a href="#2026-10-05-load-balancers-can-use-existing-primary-ips">existing Primary IPs for Load Balancers</a>, deleting a Load Balancer is now tracked with an Action.</p>
+<p>The endpoint <a href="https://docs.hetzner.cloud/reference/cloud#tag/load-balancers/delete_load_balancer" target="_blank"><code>DELETE /load_balancers/{id}</code></a> now returns a <code>201</code> status code with an Action in the response body, instead of a <code>204</code> status code with an empty response body.</p>
+<p>You can use the returned <code>delete_load_balancer</code> Action to track the progress of the deletion.</p>]]></content:encoded>
+            <author>Hetzner Cloud</author>
+            <category>API</category>
+            <category>Load Balancers</category>
+        </item>
+        <item>
+            <title><![CDATA[Data Center endpoints return HTTP 410 Gone]]></title>
+            <link>https://docs.hetzner.cloud/changelog#2026-10-01-datacenters-removed</link>
+            <guid isPermaLink="false">https://docs.hetzner.cloud/changelog#2026-10-01-datacenters-removed</guid>
+            <pubDate>Thu, 01 Oct 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<p>As <a href="https://docs.hetzner.cloud/changelog#2026-06-02-datacenters-deprecated" target="_blank">announced on 2 June 2026</a>, the endpoints for <a href="https://docs.hetzner.cloud/reference/cloud#tag/data-centers/list_datacenters" target="_blank"><code>GET /v1/datacenters</code></a> and <a href="https://docs.hetzner.cloud/reference/cloud#tag/data-centers/get_datacenter" target="_blank"><code>GET /v1/datacenters/{id}</code></a>
+are removed and now return HTTP 410 Gone.</p>]]></content:encoded>
+            <author>Hetzner Cloud</author>
+            <category>Data Centers</category>
+        </item>
+        <item>
+            <title><![CDATA[Omitted TTL for changing an RRSet's TTL is not allowed]]></title>
+            <link>https://docs.hetzner.cloud/changelog#2026-09-30-zone-ttl-omit-removed</link>
+            <guid isPermaLink="false">https://docs.hetzner.cloud/changelog#2026-09-30-zone-ttl-omit-removed</guid>
+            <pubDate>Wed, 30 Sep 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<p>As <a href="https://docs.hetzner.cloud/changelog#2026-07-08-zone-ttl-required" target="_blank">announced on 8 July 2026</a>, when updating the TTL of an RRSet, the value of <code>ttl</code> is no longer optional and must be provided.</p>
+<p>For the endpoint below, the <code>ttl</code> value must be set to the desired TTL, or to <code>null</code> to use the Zone's default TTL. Leaving the value empty will cause the request to fail.</p>
+<ul>
+<li><a href="https://docs.hetzner.cloud/reference/cloud#tag/zone-rrset-actions/change_zone_rrset_ttl" target="_blank"><code>POST /zones/{id_or_name}/rrsets/{rr_name}/{rr_type}/actions/change_ttl</code></a></li>
+</ul>]]></content:encoded>
+            <author>Hetzner Cloud</author>
+            <category>API</category>
+            <category>DNS</category>
+        </item>
+        <item>
+            <title><![CDATA[Omitted DNS pointers not allowed on change]]></title>
+            <link>https://docs.hetzner.cloud/changelog#2026-09-30-dns-ptr-omit-removed</link>
+            <guid isPermaLink="false">https://docs.hetzner.cloud/changelog#2026-09-30-dns-ptr-omit-removed</guid>
+            <pubDate>Wed, 30 Sep 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<p>As <a href="https://docs.hetzner.cloud/changelog#2026-07-08-dns-ptr-required" target="_blank">announced on 8 July 2026</a>, when updating the PTR record (reverse DNS) for a Primary IP, Floating IP, Server, or Load Balancer, the value of <code>dns_ptr</code> is no longer optional and must be provided.</p>]]></content:encoded>
+            <author>Hetzner Cloud</author>
+            <category>API</category>
+            <category>Floating IPs</category>
+            <category>Load Balancers</category>
+            <category>Primary IPs</category>
+            <category>Servers</category>
+        </item>
+        <item>
+            <title><![CDATA[Primary IP's assignee_type returns "unassigned" if IP is not assigned]]></title>
+            <link>https://docs.hetzner.cloud/changelog#2026-09-23-primary-ips-unassigned</link>
+            <guid isPermaLink="false">https://docs.hetzner.cloud/changelog#2026-09-23-primary-ips-unassigned</guid>
+            <pubDate>Wed, 23 Sep 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<p>Primary IP's <code>assignee_type</code> property now returns <code>unassigned</code> if the IP is not assigned (<code>assignee_id</code> is null). This change is required to eventually allow assigning Primary IPs to other resources.</p>
+<p>This change was previously scheduled to be released as of 1 Aug. 2026.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th><code>assignee_type</code></th>
+<th><code>assignee_id</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Previously</td>
+<td><code>server</code></td>
+<td><code>null</code></td>
+</tr>
+<tr>
+<td>As of 23 Sept. 2026</td>
+<td><code>unassigned</code></td>
+<td><code>null</code></td>
+</tr>
+</tbody>
+</table>]]></content:encoded>
+            <author>Hetzner Cloud</author>
+            <category>Primary IPs</category>
+        </item>
+        <item>
+            <title><![CDATA[New endpoint to list the resources attached to a Network]]></title>
+            <link>https://docs.hetzner.cloud/changelog#2026-09-15-network-members-endpoint</link>
+            <guid isPermaLink="false">https://docs.hetzner.cloud/changelog#2026-09-15-network-members-endpoint</guid>
+            <pubDate>Tue, 15 Sep 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<p>We added a new endpoint to the API:</p>
+<p><a href="https://docs.hetzner.cloud/reference/cloud#tag/networks/list_network_members" target="_blank"><code>GET /v1/networks/$ID/members</code></a></p>
+<p>The new endpoint lists the resources attached to a <a href="https://docs.hetzner.cloud/reference/cloud#tag/networks" target="_blank">Network</a>, so you no longer have to collect them from the individual Server and Load Balancer resources. Each entry in the <code>members</code> response field contains the following properties:</p>
+<table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>type</code></td>
+<td>The type of the attached resource, either <code>server</code> or <code>load_balancer</code>.</td>
+</tr>
+<tr>
+<td><code>id</code></td>
+<td>The ID of the attached resource.</td>
+</tr>
+<tr>
+<td><code>ip</code></td>
+<td>The IP address of the resource within the Network.</td>
+</tr>
+<tr>
+<td><code>alias_ips</code></td>
+<td>The additional IP addresses of the resource within the Network.</td>
+</tr>
+<tr>
+<td><code>subnet</code></td>
+<td>The IP range of the subnet the resource is attached to, in CIDR notation.</td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td>The status of the attachment, one of <code>ok</code>, <code>attaching</code>, <code>detaching</code>, <code>updating</code> or <code>error</code>.</td>
+</tr>
+</tbody>
+</table>
+<p>The results can be filtered with the <code>type</code>, <code>subnet</code> and <code>status</code> query parameters, each of which may be used multiple times. They can be ordered with the <code>sort</code> query parameter by <code>id</code>, <code>type</code>, <code>status</code> or <code>ip</code>, and are paginated with the <code>page</code> and <code>per_page</code> query parameters.</p>]]></content:encoded>
+            <author>Hetzner Cloud</author>
+            <category>API</category>
+            <category>Networks</category>
+        </item>
+        <item>
+            <title><![CDATA[New requirements for deleting Buckets]]></title>
+            <link>https://docs.hetzner.cloud/changelog#2026-09-09-object-storage-new-delete-rule</link>
+            <guid isPermaLink="false">https://docs.hetzner.cloud/changelog#2026-09-09-object-storage-new-delete-rule</guid>
+            <pubDate>Wed, 09 Sep 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<p>You no longer need to completely empty a Bucket before deleting it. From now on, a Bucket can be deleted even if it contains up to 1,000 leftover parts from multipart uploads that are either still in progress or have been aborted. If the Bucket still contains other objects (no matter if locked or versioned), these must be removed beforehand as outlined in the documentation: <a href="https://docs.hetzner.com/storage/object-storage/faq/buckets-objects#how-can-i-delete-my-bucket" target="_blank">How can I delete my Bucket?</a>.</p>
+<p>However, this exception does not apply when deleting an entire project that still contains Buckets. In this case, all Buckets in the project must be completely empty before the project can be deleted.</p>]]></content:encoded>
+            <author>Hetzner Cloud</author>
+            <category>Object Storage</category>
+        </item>
+        <item>
+            <title><![CDATA[Field "deprecated" will be removed]]></title>
+            <link>https://docs.hetzner.cloud/changelog#2026-09-08-removing-the-deprecated-field</link>
+            <guid isPermaLink="false">https://docs.hetzner.cloud/changelog#2026-09-08-removing-the-deprecated-field</guid>
+            <pubDate>Tue, 08 Sep 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<p>The response field <code>deprecated</code> of all endpoints that return "Images", "Server Types" and "Load Balancer Types" will be removed on 2 November 2026.</p>
+<p>Please use the <code>deprecation</code> field instead:</p>
+<ul>
+<li>For "Images", use the <code>deprecation</code> field.</li>
+<li>For "Server Types", use the <code>deprecation</code> field of the respective entry in <code>locations</code>, as <a href="https://docs.hetzner.cloud/changelog#2025-09-24-per-location-server-types" target="_blank">announced on 24 September 2025</a>.</li>
+<li>For "Load Balancer Types", use the <code>deprecation</code> field, as <a href="https://docs.hetzner.cloud/changelog#2026-06-05-deprecation-info-for-load-balancer-types" target="_blank">announced on 5 June 2026</a>.</li>
+</ul>
+<p>The <code>deprecation</code> field describes if, when and how the resource is deprecated. If the field is set to <code>null</code>, the resource is not deprecated.</p>]]></content:encoded>
+            <author>Hetzner Cloud</author>
+            <category>API</category>
+            <category>Images</category>
+            <category>Load Balancers</category>
+            <category>Servers</category>
+        </item>
+        <item>
+            <title><![CDATA[Debian 11 image is deprecated]]></title>
+            <link>https://docs.hetzner.cloud/changelog#2026-08-31-debian-11-image-is-deprecated</link>
+            <guid isPermaLink="false">https://docs.hetzner.cloud/changelog#2026-08-31-debian-11-image-is-deprecated</guid>
+            <pubDate>Mon, 31 Aug 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<p>The image <code>debian-11</code> (IDs <code>45557056</code> (x86) &#x26; <code>103907373</code> (arm)) is deprecated and will no longer be available when creating new servers after 30 November 2026.</p>]]></content:encoded>
+            <author>Hetzner Cloud</author>
+            <category>Servers</category>
+            <category>Images</category>
+        </item>
+        <item>
+            <title><![CDATA[Load Balancer health checks now report why a target is unhealthy]]></title>
+            <link>https://docs.hetzner.cloud/changelog#2026-08-17-load-balancer-health-check-details</link>
+            <guid isPermaLink="false">https://docs.hetzner.cloud/changelog#2026-08-17-load-balancer-health-check-details</guid>
+            <pubDate>Mon, 17 Aug 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<p>To provide more details about failed health checks, <a href="https://docs.hetzner.cloud/reference/cloud#tag/load-balancers" target="_blank">Load Balancer</a> requests that return the <code>target</code> response field in a successful (200) response now include the following additional child attributes:</p>
+<ul>
+<li><code>targets.health_status.detail</code></li>
+<li><code>targets.health_status.http_status_code</code></li>
+</ul>
+<p>The <code>detail</code> property is only set while a target is unhealthy, and can have one of the following values:</p>
+<table>
+<thead>
+<tr>
+<th>Value</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>layer4_no_connection</code></td>
+<td>The connection to the target could not be established.</td>
+</tr>
+<tr>
+<td><code>layer4_timeout</code></td>
+<td>The connection to the target timed out.</td>
+</tr>
+<tr>
+<td><code>layer7_timeout</code></td>
+<td>The target did not answer the health check request in time.</td>
+</tr>
+<tr>
+<td><code>unexpected_http_status</code></td>
+<td>The target answered with an HTTP status code that does not match the configured health check.</td>
+</tr>
+<tr>
+<td><code>unexpected_http_content</code></td>
+<td>The target answered with content that does not match the configured health check.</td>
+</tr>
+<tr>
+<td><code>unspecified</code></td>
+<td>The reason for the failing health check is unknown.</td>
+</tr>
+</tbody>
+</table>
+<p>The <code>http_status_code</code> property is only set together with the <code>unexpected_http_status</code> detail, and holds the unexpected HTTP status code that the target answered with.</p>]]></content:encoded>
+            <author>Hetzner Cloud</author>
+            <category>API</category>
+            <category>Load Balancers</category>
+        </item>
+        <item>
+            <title><![CDATA[EC2-compatible routes for Server Metadata were removed]]></title>
+            <link>https://docs.hetzner.cloud/changelog#2026-08-01-removed-metadata-routes</link>
+            <guid isPermaLink="false">https://docs.hetzner.cloud/changelog#2026-08-01-removed-metadata-routes</guid>
+            <pubDate>Sat, 01 Aug 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<p>As announced on 30 Jun. 2026 the <a href="https://docs.hetzner.cloud/changelog#2026-06-30-deprecated-metadata-routes" target="_blank">EC2 compatible routes</a> were now removed from <a href="https://docs.hetzner.cloud/reference/cloud#description/server-metadata" target="_blank">Server Metadata</a>.</p>]]></content:encoded>
+            <author>Hetzner Cloud</author>
+            <category>Servers</category>
+        </item>
+        <item>
+            <title><![CDATA[OpenSUSE 15 image is unavailable for new servers]]></title>
+            <link>https://docs.hetzner.cloud/changelog#2026-07-30-opensuse-15-image-is-unavailable-for-new-orders</link>
+            <guid isPermaLink="false">https://docs.hetzner.cloud/changelog#2026-07-30-opensuse-15-image-is-unavailable-for-new-orders</guid>
+            <pubDate>Thu, 30 Jul 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<p>The image <code>opensuse-15</code> (IDs <code>204457491</code> (x86) &#x26; <code>204457492</code> (arm)) is no longer available when creating new servers.</p>]]></content:encoded>
+            <author>Hetzner Cloud</author>
+            <category>Servers</category>
+            <category>Images</category>
+        </item>
+        <item>
+            <title><![CDATA[Omitted TTL for changing an RRSet's TTL is deprecated]]></title>
+            <link>https://docs.hetzner.cloud/changelog#2026-07-08-zone-ttl-required</link>
+            <guid isPermaLink="false">https://docs.hetzner.cloud/changelog#2026-07-08-zone-ttl-required</guid>
+            <pubDate>Wed, 08 Jul 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<p>When updating the TTL of an RRSet, the value of <code>ttl</code> is no longer optional and must be provided starting on 30 September 2026.</p>
+<p>For the endpoint below, the <code>ttl</code> value must be set to the desired TTL, or to <code>null</code> to use the Zone's default TTL. Leaving the value empty will cause the request to fail.</p>
+<ul>
+<li><a href="https://docs.hetzner.cloud/reference/cloud#tag/zone-rrset-actions/change_zone_rrset_ttl" target="_blank"><code>POST /zones/{id_or_name}/rrsets/{rr_name}/{rr_type}/actions/change_ttl</code></a></li>
+</ul>]]></content:encoded>
+            <author>Hetzner Cloud</author>
+            <category>API</category>
+            <category>DNS</category>
+        </item>
+        <item>
+            <title><![CDATA[Omitted DNS pointers deprecated on change]]></title>
+            <link>https://docs.hetzner.cloud/changelog#2026-07-08-dns-ptr-required</link>
+            <guid isPermaLink="false">https://docs.hetzner.cloud/changelog#2026-07-08-dns-ptr-required</guid>
+            <pubDate>Wed, 08 Jul 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<p>When updating the PTR record (reverse DNS) for a Primary IP, Floating IP, Server, or Load Balancer, the value of <code>dns_ptr</code> is no longer optional and must be provided starting on 30 September 2026.</p>
+<p>For the endpoints below, the <code>dns_ptr</code> value must be set to the desired domain name, or to <code>null</code> to reset it. Leaving the value empty will no longer reset the pointer. Instead, the request will fail.</p>
+<ul>
+<li><a href="https://docs.hetzner.cloud/reference/cloud#tag/server-actions/change_server_dns_ptr" target="_blank"><code>POST /servers/{id}/actions/change_dns_ptr</code></a></li>
+<li><a href="https://docs.hetzner.cloud/reference/cloud#tag/primary-ip-actions/change_primary_ip_dns_ptr" target="_blank"><code>POST /primary_ips/{id}/actions/change_dns_ptr</code></a></li>
+<li><a href="https://docs.hetzner.cloud/reference/cloud#tag/floating-ip-actions/change_floating_ip_dns_ptr" target="_blank"><code>POST /floating_ips/{id}/actions/change_dns_ptr</code></a></li>
+<li><a href="https://docs.hetzner.cloud/reference/cloud#tag/load-balancer-actions/change_load_balancer_dns_ptr" target="_blank"><code>POST /load_balancers/{id}/actions/change_dns_ptr</code></a></li>
+</ul>]]></content:encoded>
+            <author>Hetzner Cloud</author>
+            <category>API</category>
+            <category>Floating IPs</category>
+            <category>Load Balancers</category>
+            <category>Primary IPs</category>
+            <category>Servers</category>
+        </item>
+        <item>
+            <title><![CDATA[Remove Datacenters properties for Primary IPs and Servers]]></title>
+            <link>https://docs.hetzner.cloud/changelog#2026-07-01-removing-datacenters</link>
+            <guid isPermaLink="false">https://docs.hetzner.cloud/changelog#2026-07-01-removing-datacenters</guid>
+            <pubDate>Wed, 01 Jul 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<p>We removed the <code>datacenter</code> property in the request body and response of <code>Servers</code> and <code>Primary IPs</code> as announced <a href="https://docs.hetzner.cloud/changelog#2025-12-16-phasing-out-datacenters" target="_blank">on 16 December 2025</a>.</p>]]></content:encoded>
+            <author>Hetzner Cloud</author>
+            <category>API</category>
+            <category>Primary IPs</category>
+            <category>Servers</category>
+        </item>
+        <item>
+            <title><![CDATA[Fedora 42 image is unavailable for new servers]]></title>
+            <link>https://docs.hetzner.cloud/changelog#2026-06-30-fedora-42-image-is-unavailable-for-new-orders</link>
+            <guid isPermaLink="false">https://docs.hetzner.cloud/changelog#2026-06-30-fedora-42-image-is-unavailable-for-new-orders</guid>
+            <pubDate>Tue, 30 Jun 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<p>The image <code>fedora-42</code> (IDs <code>232895138</code> (x86) &#x26; <code>232895264</code> (arm)) is no longer available when creating new servers.</p>]]></content:encoded>
+            <author>Hetzner Cloud</author>
+            <category>Servers</category>
+            <category>Images</category>
+        </item>
+        <item>
+            <title><![CDATA[EC2-compatible routes for Server Metadata are deprecated]]></title>
+            <link>https://docs.hetzner.cloud/changelog#2026-06-30-deprecated-metadata-routes</link>
+            <guid isPermaLink="false">https://docs.hetzner.cloud/changelog#2026-06-30-deprecated-metadata-routes</guid>
+            <pubDate>Tue, 30 Jun 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<p>Until now <a href="https://docs.hetzner.cloud/reference/cloud#description/server-metadata" target="_blank">Server Metadata</a> also responded to EC2-compatible routes besides the officially documented <code>/hetzner/v1/*</code>. This behaviour is now deprecated and will be removed after 1 Aug. 2026. This includes the following schemas:</p>
+<ul>
+<li><code>/2009-04-04/meta-data</code></li>
+<li><code>/2009-04-04/meta-data/{key}</code></li>
+<li><code>/2009-04-04/user-data</code></li>
+<li><code>/latest/meta-data</code></li>
+<li><code>/latest/meta-data/{key}</code></li>
+<li><code>/latest/user-data</code></li>
+</ul>]]></content:encoded>
+            <author>Hetzner Cloud</author>
+            <category>Servers</category>
+        </item>
+        <item>
+            <title><![CDATA[Load Balancer Idle Timeout now configurable via the Console]]></title>
+            <link>https://docs.hetzner.cloud/changelog#2026-06-29-load-balancers-http-idle-timeout-console</link>
+            <guid isPermaLink="false">https://docs.hetzner.cloud/changelog#2026-06-29-load-balancers-http-idle-timeout-console</guid>
+            <pubDate>Mon, 29 Jun 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<p>After making the Load Balancer idle timeout values for HTTP/HTTPS services configurable <a href="https://docs.hetzner.cloud/changelog#2026-04-30-load-balancers-http-idle-timeout-can-now-be-configured" target="_blank">via the API</a> in April, you can now also use the Console to change the previously fixed timeout of 50 seconds for each service separately.</p>]]></content:encoded>
+            <author>Hetzner Cloud</author>
+            <category>Load Balancers</category>
+        </item>
+        <item>
+            <title><![CDATA[Field "deprecated" on Load Balancer Types is now deprecated]]></title>
+            <link>https://docs.hetzner.cloud/changelog#2026-06-05-field-deprecated-on-load-balancer-types-is-now-deprecated</link>
+            <guid isPermaLink="false">https://docs.hetzner.cloud/changelog#2026-06-05-field-deprecated-on-load-balancer-types-is-now-deprecated</guid>
+            <pubDate>Fri, 05 Jun 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<p>The response field <code>deprecated</code> of all endpoints that return "Load Balancer Types" is deprecated. Please use the new field <code>deprecation</code> instead.</p>]]></content:encoded>
+            <author>Hetzner Cloud</author>
+            <category>Load Balancers</category>
+            <category>API</category>
+        </item>
+        <item>
+            <title><![CDATA[Deprecation Info for Load Balancer Types]]></title>
+            <link>https://docs.hetzner.cloud/changelog#2026-06-05-deprecation-info-for-load-balancer-types</link>
+            <guid isPermaLink="false">https://docs.hetzner.cloud/changelog#2026-06-05-deprecation-info-for-load-balancer-types</guid>
+            <pubDate>Fri, 05 Jun 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<p>To communicate deprecations more clearly to API users and align with server types, we have added the <code>deprecation</code> field to all endpoints that return "Load Balancer Types".
+The field describes if, when, and how the resource was deprecated. If this field is set to <code>null</code>, the resource is not deprecated. If it has a value, it is considered deprecated.
+Learn more about the field in our <a href="https://docs.hetzner.cloud/reference/cloud#tag/load-balancer-types/get_load_balancer_type" target="_blank">API docs</a>.
+This new field replaces the old <code>deprecated</code> field, which contained the date after which the type would be deprecated.</p>]]></content:encoded>
+            <author>Hetzner Cloud</author>
+            <category>Load Balancers</category>
+            <category>API</category>
+        </item>
+        <item>
+            <title><![CDATA[Deprecation Data Center endpoints]]></title>
+            <link>https://docs.hetzner.cloud/changelog#2026-06-02-datacenters-deprecated</link>
+            <guid isPermaLink="false">https://docs.hetzner.cloud/changelog#2026-06-02-datacenters-deprecated</guid>
+            <pubDate>Tue, 02 Jun 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<p>The API endpoints <a href="https://docs.hetzner.cloud/reference/cloud#tag/data-centers/list_datacenters" target="_blank"><code>GET /v1/datacenters</code></a> and <a href="https://docs.hetzner.cloud/reference/cloud#tag/data-centers/get_datacenter" target="_blank"><code>GET /v1/datacenters/{id}</code></a> are now deprecated and will be removed after 1 Oct. 2026. After this date, requests to these endpoints will return <code>HTTP 410 Gone</code>.</p>]]></content:encoded>
+            <author>Hetzner Cloud</author>
+            <category>Data Centers</category>
+        </item>
+        <item>
+            <title><![CDATA[Private Networks auto-configuration is available via cloud-init]]></title>
+            <link>https://docs.hetzner.cloud/changelog#2026-05-18-private-network-auto-configuration-via-cloud-init</link>
+            <guid isPermaLink="false">https://docs.hetzner.cloud/changelog#2026-05-18-private-network-auto-configuration-via-cloud-init</guid>
+            <pubDate>Mon, 18 May 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<p>Images using cloud-init 25.3 or later support auto-configuration of Private
+Networks via cloud-init. Currently this is available in Ubuntu 22.04, 24.04 and
+26.04 as well as Fedora 44. For these images, the configuration of Private
+Networks has been removed from hc-utils. If you are using an older version of
+hc-utils, you can find the latest hc-utils for these images in our
+<a href="https://docs.hetzner.com/networking/networks/server-configuration" target="_blank">documentation</a>.</p>]]></content:encoded>
+            <author>Hetzner Cloud</author>
+            <category>Servers</category>
+            <category>Images</category>
+        </item>
+        <item>
+            <title><![CDATA[Fedora 44 and Ubuntu 26.04 are now available]]></title>
+            <link>https://docs.hetzner.cloud/changelog#2026-05-18-fedora-44-and-ubuntu-2604-now-available</link>
+            <guid isPermaLink="false">https://docs.hetzner.cloud/changelog#2026-05-18-fedora-44-and-ubuntu-2604-now-available</guid>
+            <pubDate>Mon, 18 May 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<p>Two new Rapid Deploy Images are now available. The Ubuntu 26.04 image can
+be used as <code>ubuntu-26.04</code> (IDs <code>387894169</code> for x86 and <code>387894171</code> for arm).
+Also the latest Fedora 44 release can be deployed to all Cloud
+servers as <code>fedora-44</code> (IDs <code>387893188</code> (x86) &#x26; <code>387893189</code> (arm)).</p>]]></content:encoded>
+            <author>Hetzner Cloud</author>
+            <category>Servers</category>
+            <category>Images</category>
+        </item>
+        <item>
+            <title><![CDATA[Deleting assigned Primary IPs & Floating IPs is no longer possible]]></title>
+            <link>https://docs.hetzner.cloud/changelog#2026-05-01-deprecate-deletion-of-assigned-ips</link>
+            <guid isPermaLink="false">https://docs.hetzner.cloud/changelog#2026-05-01-deprecate-deletion-of-assigned-ips</guid>
+            <pubDate>Fri, 01 May 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<p>Deleting assigned Primary IPs &#x26; Floating IPs is no longer be possible. You need to <a href="https://docs.hetzner.cloud/reference/cloud#tag/primary-ip-actions/unassign_primary_ip" target="_blank">unassign the Primary IP</a> or <a href="https://docs.hetzner.cloud/reference/cloud#tag/floating-ip-actions/unassign_floating_ip" target="_blank">the Floating IP</a> before being able to delete it.</p>
+<p>You will see the error code <code>must_be_unassigned</code> when you try to delete an assigned Primary or Floating IP.</p>]]></content:encoded>
+            <author>Hetzner Cloud</author>
+            <category>Primary IPs</category>
+            <category>Floating IPs</category>
+        </item>
+        <item>
+            <title><![CDATA[OpenSUSE 15 image is deprecated]]></title>
+            <link>https://docs.hetzner.cloud/changelog#2026-04-30-opensuse-15-image-is-deprecated</link>
+            <guid isPermaLink="false">https://docs.hetzner.cloud/changelog#2026-04-30-opensuse-15-image-is-deprecated</guid>
+            <pubDate>Thu, 30 Apr 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<p>The image <code>opensuse-15</code> (IDs <code>204457491</code> (x86) &#x26; <code>204457492</code> (arm)) is deprecated and will no longer be available when creating new servers after 30 July 2026.</p>]]></content:encoded>
+            <author>Hetzner Cloud</author>
+            <category>Servers</category>
+            <category>Images</category>
+        </item>
+        <item>
+            <title><![CDATA[Load Balancers idle timeout can now be configured]]></title>
+            <link>https://docs.hetzner.cloud/changelog#2026-04-30-load-balancers-http-idle-timeout-can-now-be-configured</link>
+            <guid isPermaLink="false">https://docs.hetzner.cloud/changelog#2026-04-30-load-balancers-http-idle-timeout-can-now-be-configured</guid>
+            <pubDate>Thu, 30 Apr 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<p>Load Balancers now have configurable idle timeout values for HTTP/HTTPS services.</p>
+<p>A new property, <code>http.timeout_idle</code>, has been added to the Load Balancer HTTP Service schema. You can change the value using the <a href="https://docs.hetzner.cloud/reference/cloud#tag/load-balancer-actions/update_load_balancer_service" target="_blank"><code>POST /load_balancers/{id}/actions/update_service</code></a> endpoint.</p>
+<p>The new property allows you to adjust the previously fixed timeout of 50 seconds to a value between 30 and 300 seconds. The connection will terminate if the client or server does not send data within the configured time. You can set the idle timeout for each service individually.</p>]]></content:encoded>
+            <author>Hetzner Cloud</author>
+            <category>Load Balancers</category>
+        </item>
+        <item>
+            <title><![CDATA[All GET /<resource>/{id}/actions/{action_id} operations are deprecated]]></title>
+            <link>https://docs.hetzner.cloud/changelog#2026-04-30-deprecate-get-resource-action-endpoints</link>
+            <guid isPermaLink="false">https://docs.hetzner.cloud/changelog#2026-04-30-deprecate-get-resource-action-endpoints</guid>
+            <pubDate>Thu, 30 Apr 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<p>All <code>GET /&#x3C;resource>/{id}/actions/{action_id}</code> operations are now deprecated, without planned removal:</p>
+<ul>
+<li><a href="https://docs.hetzner.cloud/reference/cloud#tag/certificate-actions/get_certificate_action" target="_blank"><code>GET /certificates/{id}/actions/{action_id}</code></a></li>
+<li><a href="https://docs.hetzner.cloud/reference/cloud#tag/firewall-actions/get_firewall_action" target="_blank"><code>GET /firewalls/{id}/actions/{action_id}</code></a></li>
+<li><a href="https://docs.hetzner.cloud/reference/cloud#tag/floating-ip-actions/get_floating_ip_action" target="_blank"><code>GET /floating_ips/{id}/actions/{action_id}</code></a></li>
+<li><a href="https://docs.hetzner.cloud/reference/cloud#tag/image-actions/get_image_action" target="_blank"><code>GET /images/{id}/actions/{action_id}</code></a></li>
+<li><a href="https://docs.hetzner.cloud/reference/cloud#tag/load-balancer-actions/get_load_balancer_action" target="_blank"><code>GET /load_balancers/{id}/actions/{action_id}</code></a></li>
+<li><a href="https://docs.hetzner.cloud/reference/cloud#tag/network-actions/get_network_action" target="_blank"><code>GET /networks/{id}/actions/{action_id}</code></a></li>
+<li><a href="https://docs.hetzner.cloud/reference/cloud#tag/primary-ip-actions/get_primary_ip_action" target="_blank"><code>GET /primary_ips/{id}/actions/{action_id}</code></a></li>
+<li><a href="https://docs.hetzner.cloud/reference/cloud#tag/server-actions/get_server_action" target="_blank"><code>GET /servers/{id}/actions/{action_id}</code></a></li>
+<li><a href="https://docs.hetzner.cloud/reference/cloud#tag/volume-actions/get_volume_action" target="_blank"><code>GET /volumes/{id}/actions/{action_id}</code></a></li>
+<li><a href="https://docs.hetzner.cloud/reference/cloud#tag/zone-actions/get_zone_action" target="_blank"><code>GET /zones/{id_or_name}/actions/{action_id}</code></a></li>
+<li><a href="https://docs.hetzner.cloud/reference/hetzner#tag/storage-box-actions/get_storage_box_action" target="_blank"><code>GET /storage_boxes/{id}/actions/{action_id}</code></a></li>
+</ul>
+<p>Any future resources added to the API will not implement the <code>GET /&#x3C;resource>/{id}/actions/{action_id}</code> operations.</p>
+<p>As alternative, the following operations can be used:</p>
+<ul>
+<li><code>GET /&#x3C;resource>/actions/{action_id}</code></li>
+<li><a href="https://docs.hetzner.cloud/reference/cloud#tag/actions/get_action" target="_blank"><code>GET /actions/{action_id}</code></a></li>
+<li><a href="https://docs.hetzner.cloud/reference/cloud#tag/actions/get_actions" target="_blank"><code>GET /actions?id={action_id}</code></a></li>
+</ul>
+<p>To check whether an Action belongs to a resource, use the <code>.action.resources[]</code> resource list within the Action schema.</p>]]></content:encoded>
+            <author>Hetzner Cloud</author>
+            <category>API</category>
+            <category>Certificates</category>
+            <category>DNS</category>
+            <category>Firewalls</category>
+            <category>Floating IPs</category>
+            <category>Images</category>
+            <category>Load Balancers</category>
+            <category>Networks</category>
+            <category>Primary IPs</category>
+            <category>Servers</category>
+            <category>Storage Boxes</category>
+            <category>Volumes</category>
+        </item>
+        <item>
+            <title><![CDATA[Primary IP's assignee_type will return "unassigned" if IP is not assigned]]></title>
+            <link>https://docs.hetzner.cloud/changelog#2026-04-27-primary-ips-will-return-unassigned</link>
+            <guid isPermaLink="false">https://docs.hetzner.cloud/changelog#2026-04-27-primary-ips-will-return-unassigned</guid>
+            <pubDate>Mon, 27 Apr 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<p>As of 1 Aug. 2026, Primary IP's <code>assignee_type</code> property will return <code>unassigned</code> if the IP is not assigned (<code>assignee_id</code> is null). This change is required to eventually allow assigning Primary IPs to other resources.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th><code>assignee_type</code></th>
+<th><code>assignee_id</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Previously</td>
+<td><code>server</code></td>
+<td><code>null</code></td>
+</tr>
+<tr>
+<td>As of 01 Aug. 2026</td>
+<td><code>unassigned</code></td>
+<td><code>null</code></td>
+</tr>
+</tbody>
+</table>]]></content:encoded>
+            <author>Hetzner Cloud</author>
+            <category>Primary IPs</category>
+        </item>
+        <item>
+            <title><![CDATA[Primary IP's Create property "assignee_type" is now optional]]></title>
+            <link>https://docs.hetzner.cloud/changelog#2026-04-27-primary-ips-make-assignee_type-optional</link>
+            <guid isPermaLink="false">https://docs.hetzner.cloud/changelog#2026-04-27-primary-ips-make-assignee_type-optional</guid>
+            <pubDate>Mon, 27 Apr 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<p>The property <code>assignee_type</code> of the operation <a href="https://docs.hetzner.cloud/reference/cloud#tag/primary-ips/create_primary_ip" target="_blank"><code>POST /v1/primary_ips</code></a> is now optional. Primary IPs created without <code>assignee_type</code> return <code>assignee_type</code> = <code>server</code> until 1 August 2026, after this date, its value will be <code>unassigned</code>.</p>]]></content:encoded>
+            <author>Hetzner Cloud</author>
+            <category>Primary IPs</category>
+        </item>
+        <item>
+            <title><![CDATA[Leading whitespace characters in SSH Keys are invalid]]></title>
+            <link>https://docs.hetzner.cloud/changelog#2026-04-22-ssh-key-validation</link>
+            <guid isPermaLink="false">https://docs.hetzner.cloud/changelog#2026-04-22-ssh-key-validation</guid>
+            <pubDate>Wed, 22 Apr 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<p>Leading whitespace characters in newly created SSH Keys now lead to a validation error.</p>
+<p>For a short period we trimmed leading and trailing whitespace characters, but that change has been reverted.</p>
+<p>In the API, this affects the field <code>public_key</code> of the SSH Key creation endpoint
+<a href="https://docs.hetzner.cloud/reference/cloud#tag/ssh-keys/create_ssh_key" target="_blank"><code>POST /ssh_keys</code></a>.</p>]]></content:encoded>
+            <author>Hetzner Cloud</author>
+            <category>SSH Keys</category>
+            <category>API</category>
+        </item>
+        <item>
+            <title><![CDATA[Load Balancers no longer support SHA-1 TLS signature algorithms]]></title>
+            <link>https://docs.hetzner.cloud/changelog#2026-04-22-load-balancers-no-longer-support-sha-1-tls-signature-algorithms</link>
+            <guid isPermaLink="false">https://docs.hetzner.cloud/changelog#2026-04-22-load-balancers-no-longer-support-sha-1-tls-signature-algorithms</guid>
+            <pubDate>Wed, 22 Apr 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<p>Load Balancers no longer offer SHA-1-based signature algorithms during TLS handshakes.
+Only modern SHA-256, SHA-384, and SHA-512 signature algorithms are now supported.</p>
+<p>The following signature algorithms have been removed:</p>
+<table>
+<thead>
+<tr>
+<th>Algorithm</th>
+<th>Removed signature algorithms</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RSA</td>
+<td><code>RSA+SHA1</code></td>
+</tr>
+<tr>
+<td>ECDSA</td>
+<td><code>ECDSA+SHA1</code></td>
+</tr>
+</tbody>
+</table>
+<p>The following signature algorithms continue to be supported:</p>
+<table>
+<thead>
+<tr>
+<th>Algorithm</th>
+<th>Supported signature algorithms</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RSA (PKCS#1)</td>
+<td><code>RSA+SHA256</code>, <code>RSA+SHA384</code>, <code>RSA+SHA512</code></td>
+</tr>
+<tr>
+<td>RSA-PSS</td>
+<td><code>RSA-PSS-RSAE+SHA256</code>, <code>RSA-PSS-RSAE+SHA384</code>, <code>RSA-PSS-RSAE+SHA512</code></td>
+</tr>
+<tr>
+<td>ECDSA</td>
+<td><code>ECDSA+SHA256</code>, <code>ECDSA+SHA384</code>, <code>ECDSA+SHA512</code></td>
+</tr>
+</tbody>
+</table>
+<p>This change only affects TLS connections to services using the Load Balancer protocol <code>https</code>.
+TCP services are not impacted.</p>
+<p>It is extremely unlikely that this change affects you, as SHA-1-based certificate chains have never been supported by Load Balancers.</p>]]></content:encoded>
+            <author>Hetzner Cloud</author>
+            <category>Load Balancers</category>
+        </item>
+        <item>
+            <title><![CDATA[Load Balancer dedicated server targets will be removed automatically]]></title>
+            <link>https://docs.hetzner.cloud/changelog#2026-04-13-load-balancers-target-cleanup</link>
+            <guid isPermaLink="false">https://docs.hetzner.cloud/changelog#2026-04-13-load-balancers-target-cleanup</guid>
+            <pubDate>Mon, 13 Apr 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<p>Cloud server and label selector targets of a Load Balancer are automatically removed as soon as the target server is removed. However, targets for dedicated servers must be manually removed after a server is canceled. Otherwise, they remain in an invalid state.</p>
+<p>We will remove these invalid targets from the Load Balancers on Monday, 20 April 2026. This ensures accurate health reporting and prevents errors caused by selecting targets you no longer own.</p>
+<p>If your Load Balancer is affected, we will reach out to you via email, but generally, there is no action required.</p>]]></content:encoded>
+            <author>Hetzner Cloud</author>
+            <category>Load Balancers</category>
+        </item>
+        <item>
+            <title><![CDATA[Datacenter server_types information and recommendation fields are deprecated]]></title>
+            <link>https://docs.hetzner.cloud/changelog#2026-04-01-datacenter-deprecations</link>
+            <guid isPermaLink="false">https://docs.hetzner.cloud/changelog#2026-04-01-datacenter-deprecations</guid>
+            <pubDate>Wed, 01 Apr 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<p>The following <a href="https://docs.hetzner.cloud/reference/cloud#tag/server-types" target="_blank">Server Types</a> response fields are now available:</p>
+<ul>
+<li><code>server_types.locations.available</code></li>
+<li><code>server_types.locations.recommended</code></li>
+</ul>
+<p>The following <a href="https://docs.hetzner.cloud/reference/cloud#tag/data-centers" target="_blank">Data Centers</a> response fields are now deprecated:</p>
+<ul>
+<li><code>datacenter.server_types</code>
+<ul>
+<li><code>datacenter.server_types.supported</code></li>
+<li><code>datacenter.server_types.available</code></li>
+<li><code>datacenter.server_types.available_for_migration</code></li>
+</ul>
+</li>
+<li><code>recommendation</code></li>
+</ul>
+<p>Starting on 1 October 2026, the fields will be dropped and it is no longer guaranteed that the information in the deprecated fields is accurate.</p>
+<hr>
+<p>The new Server Types response fields replace the deprecated Data Centers response fields as follows:</p>
+<ul>
+<li>
+<p><code>server_types.locations.recommended</code> replaces:</p>
+<ul>
+<li><code>recommendation</code>
+This implies that it is now possible that every <a href="https://docs.hetzner.cloud/reference/cloud#tag/server-types" target="_blank">Server Type</a> can have a different recommended <a href="https://docs.hetzner.cloud/reference/cloud#tag/locations" target="_blank">Location</a> as well as multiple <a href="https://docs.hetzner.cloud/reference/cloud#tag/locations" target="_blank">Locations</a> being recommended.</li>
+</ul>
+</li>
+<li>
+<p><code>server_types.locations.available</code> replaces:</p>
+<ul>
+<li><code>datacenter.server_types.available</code></li>
+<li><code>datacenter.server_types.available_for_migration</code>
+However it remains only an indicator whether resources are currently available and is no guarantee.</li>
+</ul>
+</li>
+<li>
+<p><code>datacenter.server_types.supported</code> has no direct successor.
+A <a href="https://docs.hetzner.cloud/reference/cloud#tag/server-types" target="_blank">Server Types</a> is implied to be supported if the <code>server_types.locations</code> property returns the <a href="https://docs.hetzner.cloud/reference/cloud#tag/locations" target="_blank">Location</a>.</p>
+</li>
+</ul>]]></content:encoded>
+            <author>Hetzner Cloud</author>
+            <category>Servers</category>
+        </item>
+        <item>
+            <title><![CDATA[Fedora 42 image is deprecated]]></title>
+            <link>https://docs.hetzner.cloud/changelog#2026-03-30-fedora-42-image-is-deprecated</link>
+            <guid isPermaLink="false">https://docs.hetzner.cloud/changelog#2026-03-30-fedora-42-image-is-deprecated</guid>
+            <pubDate>Mon, 30 Mar 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<p>The image <code>fedora-42</code> (IDs <code>232895138</code> (x86) &#x26; <code>232895264</code> (arm)) is deprecated and will no longer be available when creating new servers after 30 June 2026.</p>]]></content:encoded>
+            <author>Hetzner Cloud</author>
+            <category>Servers</category>
+            <category>Images</category>
+        </item>
+        <item>
+            <title><![CDATA[Load Balancers now support post-quantum key agreement]]></title>
+            <link>https://docs.hetzner.cloud/changelog#2026-03-09-load-balancers-now-support-post-quantum-key-agreement</link>
+            <guid isPermaLink="false">https://docs.hetzner.cloud/changelog#2026-03-09-load-balancers-now-support-post-quantum-key-agreement</guid>
+            <pubDate>Mon, 09 Mar 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<p>Load Balancers now support key agreement using <a href="https://datatracker.ietf.org/doc/draft-ietf-tls-ecdhe-mlkem/" target="_blank" rel="noopener noreferrer">post-quantum hybrid ECDHE-MLKEM key agreement for TLS 1.3</a>.</p>
+<p>Here's how this change will affect your Load Balancers:</p>
+<ul>
+<li><strong>New Load Balancers:</strong> This change applies immediately</li>
+<li><strong>Existing Load Balancers:</strong> This change will be rolled out in the coming weeks</li>
+</ul>
+<p>Please note that this change only applies to TLS 1.3 connections to services with the Load Balancer protocol <code>https</code> (not <code>http</code> or <code>tcp</code>).</p>
+<table>
+<thead>
+<tr>
+<th>TLS supported groups (IANA name)</th>
+<th>Decimal</th>
+<th>Hex code</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>X25519MLKEM768</code></td>
+<td>4588</td>
+<td><code>0x11,0xEC</code></td>
+</tr>
+</tbody>
+</table>]]></content:encoded>
+            <author>Hetzner Cloud</author>
+            <category>Load Balancers</category>
+        </item>
+        <item>
+            <title><![CDATA[Certificates' private key size and chain length + size limited]]></title>
+            <link>https://docs.hetzner.cloud/changelog#2026-02-11-certificate-limits</link>
+            <guid isPermaLink="false">https://docs.hetzner.cloud/changelog#2026-02-11-certificate-limits</guid>
+            <pubDate>Wed, 11 Feb 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<p>We have limited the following aspects of Certificates:</p>
+<ul>
+<li>Maximum size of private keys: 5 kB (5,000 bytes)</li>
+<li>Maximum length of certificate chains: 5 certificates</li>
+<li>Maximum size of certificate chains (all certificates): 30 kB (30,000 bytes)</li>
+</ul>
+<p>This change does not impact any customers, as all existing certificates already comply with the new requirements.</p>
+<p>This change allows us to ensure that all certificates you upload are compatible with all of our services.</p>]]></content:encoded>
+            <author>Hetzner Cloud</author>
+            <category>Certificates</category>
+        </item>
+        <item>
+            <title><![CDATA[Fedora 41 image is unavailable for new servers]]></title>
+            <link>https://docs.hetzner.cloud/changelog#2026-02-05-fedora-41-image-is-unavailable-for-new-orders</link>
+            <guid isPermaLink="false">https://docs.hetzner.cloud/changelog#2026-02-05-fedora-41-image-is-unavailable-for-new-orders</guid>
+            <pubDate>Thu, 05 Feb 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<p>The image <code>fedora-41</code> (IDs <code>199030328</code> (x86) &#x26; <code>199030407</code> (arm)) is no longer available when creating new servers.</p>]]></content:encoded>
+            <author>Hetzner Cloud</author>
+            <category>Servers</category>
+            <category>Images</category>
+        </item>
+        <item>
+            <title><![CDATA[Deleting assigned Primary IPs & Floating IPs is deprecated]]></title>
+            <link>https://docs.hetzner.cloud/changelog#2026-01-29-disallow-deletion-of-assigned-ips</link>
+            <guid isPermaLink="false">https://docs.hetzner.cloud/changelog#2026-01-29-disallow-deletion-of-assigned-ips</guid>
+            <pubDate>Thu, 29 Jan 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<p>Deleting assigned Primary IPs &#x26; Floating IPs is deprecated and will no longer be possible after 1 May 2026. You need to <a href="https://docs.hetzner.cloud/reference/cloud#tag/primary-ip-actions/unassign_primary_ip" target="_blank">unassign the Primary IP</a> or <a href="https://docs.hetzner.cloud/reference/cloud#tag/floating-ip-actions/unassign_floating_ip" target="_blank">the Floating IP</a> before being able to delete it.</p>
+<p>After 1 May 2026 you will see the error code <code>must_be_unassigned</code> when you try to delete an assigned Primary or Floating IP.</p>
+<p>If you are using our Terraform Provider or Ansible Collection, please update to a compatible version before that date to avoid any issues:</p>
+<ul>
+<li><code>terraform-provider-hcloud</code> <a href="https://github.com/hetznercloud/terraform-provider-hcloud/releases/tag/v1.60.0" target="_blank" rel="noopener noreferrer">v1.60.0</a>+</li>
+<li>Ansible Collection <code>hetzner.hcloud</code> <a href="https://github.com/ansible-collections/hetzner.hcloud/releases/tag/6.7.0" target="_blank" rel="noopener noreferrer">v6.7.0</a>+</li>
+</ul>]]></content:encoded>
+            <author>Hetzner Cloud</author>
+            <category>Primary IPs</category>
+            <category>Floating IPs</category>
+        </item>
+        <item>
+            <title><![CDATA[user_data now available for Server rebuilds]]></title>
+            <link>https://docs.hetzner.cloud/changelog#2026-01-16-server-rebuild-with-user-data</link>
+            <guid isPermaLink="false">https://docs.hetzner.cloud/changelog#2026-01-16-server-rebuild-with-user-data</guid>
+            <pubDate>Fri, 16 Jan 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<p>So far, the <code>user_data</code> property for cloud-init was only available during Server creation.
+Now, it is possible to override that field during the Server rebuild process.</p>
+<p>The new, optional <code>user_data</code> property is:</p>
+<ul>
+<li>Available for the endpoint: <a href="https://docs.hetzner.cloud/reference/cloud#tag/server-actions/rebuild_server" target="_blank"><code>POST /servers/{id}/actions/rebuild</code></a></li>
+<li>Functionally identical to the already existing <code>user_data</code> property available for the endpoint: <a href="https://docs.hetzner.cloud/reference/cloud#tag/servers/create_server" target="_blank"><code>POST /servers</code></a></li>
+</ul>]]></content:encoded>
+            <author>Hetzner Cloud</author>
+            <category>Servers</category>
+            <category>API</category>
+        </item>
+        <item>
+            <title><![CDATA[Storage Box Subaccount names added]]></title>
+            <link>https://docs.hetzner.cloud/changelog#2026-01-15-storage-box-subaccount-name</link>
+            <guid isPermaLink="false">https://docs.hetzner.cloud/changelog#2026-01-15-storage-box-subaccount-name</guid>
+            <pubDate>Thu, 15 Jan 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<p>We have introduced a new optional <code>name</code> property to the <a href="https://docs.hetzner.cloud/reference/hetzner#tag/storage-box-subaccounts" target="_blank">Storage Box Subaccount</a> resource. This property allows you to optionally specify a unique name for each Subaccount during creation.</p>
+<ul>
+<li>The <code>name</code> property is optional but must be unique among all other Subaccount resources if specified.</li>
+<li>If not specified during creation, the <code>name</code> property will default to the <code>username</code> property.</li>
+<li>It can be updated using the <a href="https://docs.hetzner.cloud/reference/hetzner#tag/storage-box-subaccounts/update_storage_box_subaccount" target="_blank"><code>PUT /storage_boxes/{id}/subaccounts/{subaccount_id}</code></a> endpoint.</li>
+</ul>
+<p>To ensure a seamless transition, existing Subaccounts have been migrated to use their unique <code>username</code> property as the <code>name</code> property.</p>
+<p>This change aims to provide more flexibility when managing Storage Box Subaccount resources.</p>]]></content:encoded>
+            <author>Hetzner Cloud</author>
+            <category>Storage Boxes</category>
+            <category>API</category>
+        </item>
+        <item>
+            <title><![CDATA[Fedora 43 and openSUSE Leap 16 now available]]></title>
+            <link>https://docs.hetzner.cloud/changelog#2025-12-18-fedora-43-and-opensuse-16-now-available</link>
+            <guid isPermaLink="false">https://docs.hetzner.cloud/changelog#2025-12-18-fedora-43-and-opensuse-16-now-available</guid>
+            <pubDate>Thu, 18 Dec 2025 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<p>Two new Rapid Deploy Images are now available. The openSUSE 16 Leap image can
+be used as <code>opensuse-16</code> (IDs <code>342262088</code> for x86 and <code>342262097</code> for arm).
+Also the latest Fedora release with version 43 can be deployed to all Cloud
+servers as <code>fedora-43</code> (IDs <code>342035601</code> (x86) &#x26; <code>342035605</code> (arm)).</p>]]></content:encoded>
+            <author>Hetzner Cloud</author>
+            <category>Servers</category>
+            <category>Images</category>
+        </item>
+        <item>
+            <title><![CDATA[Phasing out Datacenters in favor of Locations for Primary IPs and Servers]]></title>
+            <link>https://docs.hetzner.cloud/changelog#2025-12-16-phasing-out-datacenters</link>
+            <guid isPermaLink="false">https://docs.hetzner.cloud/changelog#2025-12-16-phasing-out-datacenters</guid>
+            <pubDate>Tue, 16 Dec 2025 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<p>We added a new <code>location</code> property to the request body and response of <code>Servers</code> and <code>Primary IPs</code>. The same data was previously present under <code>datacenter.location</code>.</p>
+<p>We deprecated the <code>datacenter</code> property in the request body and response of <code>Servers</code> and <code>Primary IPs</code>. The removal will happen after <code>1 July 2026</code>.</p>]]></content:encoded>
+            <author>Hetzner Cloud</author>
+            <category>API</category>
+            <category>Primary IPs</category>
+            <category>Servers</category>
+        </item>
+        <item>
+            <title><![CDATA[Load Balancers will no longer support ephemeral finite-field Diffie–Hellman (DHE) key exchanges]]></title>
+            <link>https://docs.hetzner.cloud/changelog#2025-12-16-load-balancer-finite-field-diffie-hellman-ffdh</link>
+            <guid isPermaLink="false">https://docs.hetzner.cloud/changelog#2025-12-16-load-balancer-finite-field-diffie-hellman-ffdh</guid>
+            <pubDate>Tue, 16 Dec 2025 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<p>From 9 March 2026, Load Balancers will no longer support ephemeral finite-field Diffie–Hellman (DHE) key exchange methods.
+Elliptic-curve Diffie–Hellman (ECDHE) key exchange methods will continue to be supported.
+TCP services are not impacted.</p>
+<p>The following <a href="https://www.iana.org/assignments/tls-parameters/tls-parameters.xhtml#tls-parameters-4" target="_blank" rel="noopener noreferrer">TLS cipher suites</a> will be removed:</p>
+<table>
+<thead>
+<tr>
+<th>TLS cipher suite (IANA name)</th>
+<th>Hex code</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>TLS_DHE_RSA_WITH_AES_128_GCM_SHA256</code></td>
+<td><code>0x00,0x9E</code></td>
+</tr>
+<tr>
+<td><code>TLS_DHE_RSA_WITH_AES_256_GCM_SHA384</code></td>
+<td><code>0x00,0x9F</code></td>
+</tr>
+<tr>
+<td><code>TLS_DHE_RSA_WITH_CHACHA20_POLY1305_SHA256</code></td>
+<td><code>0xCC,0xAA</code></td>
+</tr>
+</tbody>
+</table>
+<p>This change is necessary to enable modernization of the TLS stack of our Load Balancers, which will enable us to offer post-quantum-secure key exchange methods.</p>
+<p>We will conduct multiple brownouts to allow you to check whether your services are impacted.
+It is extremely unlikely that this change will impact you.
+The brownouts will take place on the following dates (all times UTC):</p>
+<table>
+<thead>
+<tr>
+<th>Start</th>
+<th>End</th>
+<th>Duration</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2026-01-20 11:00</td>
+<td>2026-01-20 12:00</td>
+<td>1 hour</td>
+</tr>
+<tr>
+<td>2026-02-03 11:00</td>
+<td>2026-02-03 15:00</td>
+<td>4 hours</td>
+</tr>
+<tr>
+<td>2026-02-17 08:00</td>
+<td>2026-02-17 16:00</td>
+<td>8 hours</td>
+</tr>
+<tr>
+<td>2026-03-02 08:00</td>
+<td>2026-03-03 08:00</td>
+<td>24 hours</td>
+</tr>
+</tbody>
+</table>]]></content:encoded>
+            <author>Hetzner Cloud</author>
+            <category>Load Balancers</category>
+        </item>
+        <item>
+            <title><![CDATA[Certificates' public key sizes limited]]></title>
+            <link>https://docs.hetzner.cloud/changelog#2025-12-15-certificate-public-key-sizes</link>
+            <guid isPermaLink="false">https://docs.hetzner.cloud/changelog#2025-12-15-certificate-public-key-sizes</guid>
+            <pubDate>Mon, 15 Dec 2025 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<p>We have limited the supported public key sizes of certificates.</p>
+<p>You can only use:</p>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Supported key sizes (bits)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RSA</td>
+<td>2048, 3072, 4096</td>
+</tr>
+<tr>
+<td>ECDSA</td>
+<td>256, 384</td>
+</tr>
+</tbody>
+</table>
+<p>This change does not impact any customers, as all existing certificates already comply with the new requirements.</p>
+<p>This change allows us to ensure that all certificates you upload are compatible with all of our services.</p>]]></content:encoded>
+            <author>Hetzner Cloud</author>
+            <category>Certificates</category>
+        </item>
+        <item>
+            <title><![CDATA[Timestamps returned by the API are formatted using the RFC3339 representation]]></title>
+            <link>https://docs.hetzner.cloud/changelog#2025-12-09-api-timestamp-format-rfc3339</link>
+            <guid isPermaLink="false">https://docs.hetzner.cloud/changelog#2025-12-09-api-timestamp-format-rfc3339</guid>
+            <pubDate>Tue, 09 Dec 2025 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<p>Timestamps returned by the API are now formatted using the <a href="https://datatracker.ietf.org/doc/html/rfc3339#section-5.6" target="_blank" rel="noopener noreferrer">RFC3339</a> representation.</p>
+<p><a href="https://datatracker.ietf.org/doc/html/rfc3339#section-5.6" target="_blank" rel="noopener noreferrer">RFC3339</a> timestamps can be parsed with ISO-8601 parsers, therefore no changes are required from your side.</p>
+<p>Timestamps sent to the API should be formatted using the <a href="https://datatracker.ietf.org/doc/html/rfc3339#section-5.6" target="_blank" rel="noopener noreferrer">RFC3339</a> representation, but ISO-8601 formatted timestamps are still supported for backward compatibility.</p>]]></content:encoded>
+            <author>Hetzner Cloud</author>
+            <category>API</category>
+        </item>
+        <item>
+            <title><![CDATA[Firewall label selectors showing all matching Servers]]></title>
+            <link>https://docs.hetzner.cloud/changelog#2025-11-26-firewall-multiple-label-selector-matchings</link>
+            <guid isPermaLink="false">https://docs.hetzner.cloud/changelog#2025-11-26-firewall-multiple-label-selector-matchings</guid>
+            <pubDate>Wed, 26 Nov 2025 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<p>From 1 December 2025, Hetzner Console will display all Servers matching a Firewall label selector, rather than displaying one label selector for each resource. This was the case previously, but was accidentally changed. We are now reverting to the original behavior.</p>
+<p>The following API endpoints will return all matching servers for the label selectors as well:</p>
+<ul>
+<li><a href="https://docs.hetzner.cloud/reference/cloud#tag/firewalls/list_firewalls" target="_blank"><code>GET /v1/firewalls</code></a></li>
+<li><a href="https://docs.hetzner.cloud/reference/cloud#tag/firewalls/get_firewall" target="_blank"><code>GET /v1/firewalls/$ID</code></a></li>
+</ul>]]></content:encoded>
+            <author>Hetzner Cloud</author>
+            <category>API</category>
+            <category>Firewalls</category>
+        </item>
+        <item>
+            <title><![CDATA[New DNS endpoint to update a record's comment]]></title>
+            <link>https://docs.hetzner.cloud/changelog#2025-11-25-dns-update-records</link>
+            <guid isPermaLink="false">https://docs.hetzner.cloud/changelog#2025-11-25-dns-update-records</guid>
+            <pubDate>Tue, 25 Nov 2025 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<p>We added a new action endpoint to the API:</p>
+<p><a href="https://docs.hetzner.cloud/reference/cloud#tag/zone-rrset-actions/update_zone_rrset_records" target="_blank"><code>POST /v1/zones/$ID_OR_NAME/rrsets/$RR_NAME/$RR_TYPE/actions/update_records</code></a></p>
+<p>The new endpoint allows updating comments of existing records.</p>]]></content:encoded>
+            <author>Hetzner Cloud</author>
+            <category>API</category>
+            <category>DNS</category>
+        </item>
+        <item>
+            <title><![CDATA[CIDRs for Firewall rules not allowing host bits]]></title>
+            <link>https://docs.hetzner.cloud/changelog#2025-11-12-firewall-cidr-changes</link>
+            <guid isPermaLink="false">https://docs.hetzner.cloud/changelog#2025-11-12-firewall-cidr-changes</guid>
+            <pubDate>Wed, 12 Nov 2025 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<p>Starting on 10 December 2025, CIDRs specified as <code>destination_ips</code> or <code>source_ips</code> for Firewall rules will no longer allow for the host bits to be set.</p>
+<p>This affects the following endpoints:</p>
+<ul>
+<li><a href="https://docs.hetzner.cloud/reference/cloud#tag/firewalls/create_firewall" target="_blank"><code>POST /v1/firewalls</code></a></li>
+<li><a href="https://docs.hetzner.cloud/reference/cloud#tag/firewall-actions/set_firewall_rules" target="_blank"><code>POST /v1/firewalls/$ID/actions/set_rules</code></a></li>
+</ul>
+<p>It will still be possible to add single hosts like <code>192.0.2.2/32</code> or <code>2001:db8:ff00:42::8329/128</code> and subnets in CIDR notation like <code>10.0.1.0/24</code> or <code>2001:db8:ff00:42::/64</code> as long as the host bits are not set.</p>
+<p>We advise to remove the host bits from existing CIDRs with host bits set. E.g. <code>10.0.1.42/24</code> must be changed to <code>10.0.1.0/24</code>.</p>]]></content:encoded>
+            <author>Hetzner Cloud</author>
+            <category>API</category>
+            <category>Firewalls</category>
+        </item>
+        <item>
+            <title><![CDATA[DNS is now generally available]]></title>
+            <link>https://docs.hetzner.cloud/changelog#2025-11-10-dns-ga</link>
+            <guid isPermaLink="false">https://docs.hetzner.cloud/changelog#2025-11-10-dns-ga</guid>
+            <pubDate>Mon, 10 Nov 2025 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<p>DNS in Hetzner Console &#x26; the <a href="https://docs.hetzner.cloud/reference/cloud#tag/zones" target="_blank">DNS API</a> are now <strong>generally available</strong>. Creating zones under dns.hetzner.com is now no longer possible.</p>
+<p>See the <a href="https://docs.hetzner.com/networking/dns/migration-to-hetzner-console/process/" target="_blank">DNS Migration FAQ</a> for more details on how to migrate existing zones to the Hetzner Console.</p>]]></content:encoded>
+            <author>Hetzner Cloud</author>
+            <category>API</category>
+            <category>DNS</category>
+        </item>
+        <item>
+            <title><![CDATA[Fedora 41 image is deprecated]]></title>
+            <link>https://docs.hetzner.cloud/changelog#2025-10-28-fedora-41-image-is-deprecated</link>
+            <guid isPermaLink="false">https://docs.hetzner.cloud/changelog#2025-10-28-fedora-41-image-is-deprecated</guid>
+            <pubDate>Tue, 28 Oct 2025 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<p>The image <code>fedora-41</code> (IDs <code>199030328</code> (x86) &#x26; <code>199030407</code> (arm)) is deprecated and will no longer be available when creating new servers after 28 January 2026.</p>]]></content:encoded>
+            <author>Hetzner Cloud</author>
+            <category>Servers</category>
+            <category>Images</category>
+        </item>
+        <item>
+            <title><![CDATA[New features for Storage Box API]]></title>
+            <link>https://docs.hetzner.cloud/changelog#2025-10-21-storage-box-api-update</link>
+            <guid isPermaLink="false">https://docs.hetzner.cloud/changelog#2025-10-21-storage-box-api-update</guid>
+            <pubDate>Tue, 21 Oct 2025 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<p>The <a href="https://docs.hetzner.cloud/reference/hetzner#tag/storage-boxes" target="_blank">Storage Box API</a> endpoints are being updated to more closely match the patterns established by the existing <a href="https://docs.hetzner.cloud/reference/cloud" target="_blank">Cloud API</a>. This includes one breaking change effective immediately, and two deprecations that will be removed on 21 April 2026.</p>
+<h4>Breaking Change: Snapshot Plans must specify the hour and minute</h4>
+<p>The fields <code>hour</code> and <code>minute</code> in <a href="https://docs.hetzner.cloud/reference/hetzner#tag/storage-box-actions/enable_storage_box_snapshot_plan" target="_blank">"Enable Snapshot Plan"</a> were previously optional, and the default meant "every hour"/"every minute".</p>
+<p>This made it possible to have snapshot plans with unexpected behavior. For example, you could set it up to take a snapshot every minute for a single day in the month, and no snapshots at all for the rest of the month. This was only possible through the API, the Hetzner Console did not permit this. No active snapshot plan is configured like this.</p>
+<p>To avoid misconfigurations, the two fields are required to be set <strong>effective immediately</strong>.</p>
+<h4>Breaking Change: New Action for "Change Subaccount Home Directory"</h4>
+<p>In the initial version of the API this was possible through the <a href="https://docs.hetzner.cloud/reference/hetzner#tag/storage-box-subaccount-actions/update_storage_box_subaccount_access_settings" target="_blank">"Update Access Settings"</a> action. This was a bug, as the Home Directory is not considered part of the "Access Settings" object.</p>
+<p>There is now a new action endpoint <a href="https://docs.hetzner.cloud/reference/hetzner#tag/storage-box-subaccount-actions/change_storage_box_subaccount_home_directory" target="_blank">"Change Home Directory"</a> to update the Home Directory of a Subaccount.</p>
+<p><strong>Deprecation</strong>: The request property <code>home_directory</code> of the endpoint <a href="https://docs.hetzner.cloud/reference/hetzner#tag/storage-box-subaccount-actions/update_storage_box_subaccount_access_settings" target="_blank">"Update Access Settings"</a> is now deprecated and will be removed on 21 April 2026.</p>
+<h4>Breaking Change: "Rollback Snapshot" accepts snapshot name or ID</h4>
+<p><a href="https://docs.hetzner.cloud/reference/hetzner#tag/storage-box-actions/rollback_storage_box_snapshot" target="_blank">"Rollback Snapshot"</a> previously accepted a property <code>snapshot_id</code>. This was changed, and it now accepts a property <code>snapshot</code> that may be the Snapshot name or ID.</p>
+<p><strong>Deprecation</strong>: The request property <code>snapshot_id</code> of the endpoint <a href="https://docs.hetzner.cloud/reference/hetzner#tag/storage-box-actions/rollback_storage_box_snapshot" target="_blank">"Rollback Snapshot"</a> is now deprecated and will be removed on 21 April 2026.</p>
+<h4>Return references to created objects</h4>
+<p>The endpoints to create new Storage Boxes, Subaccounts and Snapshots now return the ID of the created resource in the response.</p>
+<ul>
+<li><a href="https://docs.hetzner.cloud/reference/hetzner#tag/storage-boxes/create_storage_box" target="_blank">"Create a Storage Box"</a></li>
+<li><a href="https://docs.hetzner.cloud/reference/hetzner#tag/storage-box-subaccounts/create_storage_box_subaccount" target="_blank">"Create a Subaccount"</a></li>
+<li><a href="https://docs.hetzner.cloud/reference/hetzner#tag/storage-box-snapshots/create_storage_box_snapshot" target="_blank">"Create a Snapshot"</a></li>
+</ul>
+<h4>Sort Parameters for list endpoints</h4>
+<p>The endpoints to list Storage Boxes, Subaccounts and Snapshots now support the <code>sort</code> query parameter. The full list of available <code>sort</code> options is available in the linked documentation.</p>
+<ul>
+<li><a href="https://docs.hetzner.cloud/reference/hetzner#tag/storage-boxes/list_storage_boxes" target="_blank">"List Storage Boxes"</a></li>
+<li><a href="https://docs.hetzner.cloud/reference/hetzner#tag/storage-box-subaccounts/list_storage_box_subaccounts" target="_blank">"List Subaccounts"</a></li>
+<li><a href="https://docs.hetzner.cloud/reference/hetzner#tag/storage-box-snapshots/list_storage_box_snapshots" target="_blank">"List Snapshots"</a></li>
+</ul>
+<h4>Filter Subaccounts</h4>
+<p>The <a href="https://docs.hetzner.cloud/reference/hetzner#tag/storage-box-subaccounts/list_storage_box_subaccounts" target="_blank">"List Subaccounts"</a> endpoint now accepts the query parameter <code>username</code>. When set, only the subaccount with the matching name is returned.</p>
+<h4>Filter Snapshots</h4>
+<p>The <a href="https://docs.hetzner.cloud/reference/hetzner#tag/storage-box-snapshots/list_storage_box_snapshots" target="_blank">"List Snapshots"</a> endpoint now accepts the query parameter <code>is_automatic</code>. When specified, only automatic or manual snapshots are returned.</p>
+<h4>Add labels when creating a new snapshot</h4>
+<p>The <a href="https://docs.hetzner.cloud/reference/hetzner#tag/storage-box-snapshots/create_storage_box_snapshot" target="_blank">"Create a Snapshot"</a> endpoint now accepts an additional field <code>labels</code> to directly specify the labels of the label. This was previously only possible in the "Update a Snapshot" endpoint.</p>
+<h4>Request fields in update endpoints made optional</h4>
+<p>The following endpoints previously required all properties in the request to be set. This was changed to allow for partial updates.</p>
+<ul>
+<li><a href="https://docs.hetzner.cloud/reference/hetzner#tag/storage-boxes/update_storage_box" target="_blank">"Update a Storage Box"</a></li>
+<li><a href="https://docs.hetzner.cloud/reference/hetzner#tag/storage-box-subaccounts/update_storage_box_subaccount" target="_blank">"Update Subaccount"</a></li>
+<li><a href="https://docs.hetzner.cloud/reference/hetzner#tag/storage-box-snapshots/update_storage_box_snapshot" target="_blank">"Update Snapshot"</a></li>
+</ul>
+<h4>Storage Box stats returned during initialization</h4>
+<p>The property <code>storage_box.stats</code> was previously set to <code>null</code> while the Storage Box was in status <code>initializing</code>. This was changed to return an object with all stats set to <code>0</code>: <code>{"size": 0, "size_data": 0, "size_snapshots": 0}</code>.</p>
+<h4>Specify location ID when creating a Storage Box</h4>
+<p>The <a href="https://docs.hetzner.cloud/reference/hetzner#tag/storage-boxes/create_storage_box" target="_blank">"Create a Storage Box"</a> endpoint now also accepts the ID of a location in the <code>location</code> field. Previously only the name was accepted.</p>
+<h4>Nullable and required fields</h4>
+<p>The API specification was inconsistent in its usage of <code>nullable</code> and <code>required</code> for object properties. The documentation was updated, so that now all response fields are always returned but may be <code>null</code>. Request fields on the other hand are not <code>nullable</code>, but in many cases not <code>required</code>.</p>]]></content:encoded>
+            <author>Hetzner Cloud</author>
+            <category>API</category>
+            <category>Storage Boxes</category>
+        </item>
+    </channel>
+</rss>
