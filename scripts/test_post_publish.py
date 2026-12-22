@@ -130,7 +130,28 @@ def main():
             (pathlib.Path(work) / name).touch()
         sent = [p.name for p in m.slide_files(pathlib.Path(work))]
 
+    def newest(posts):
+        def graph(url, *_, **__):
+            if "assigned_instagram_accounts" in url:
+                return {"data": [{"id": "1", "username": m.ACCOUNT}]}
+            return {"data": posts}
+
+        return m.Meta(TOKEN, graph).newest()
+
+    late = newest([{"timestamp": "2026-12-22T23:30:00+0000", "permalink": "https://www.instagram.com/p/late/"}])
+    with tempfile.TemporaryDirectory() as work:
+        root = pathlib.Path(work)
+        for name, day in (("a", "2026-12-20"), ("b", "2026-12-21"), ("c", "unconfirmed"), ("d", None)):
+            (root / name).mkdir()
+            (root / name / "post.json").write_text(json.dumps({"posted": day} if day else {}), encoding="utf-8")
+        marked = m.marked_last(root)
+
     checks = [
+        ("the newest post's day is Berlin's", late == ("2026-12-23", "https://www.instagram.com/p/late/")),
+        ("an empty account has no newest post", newest([]) is None),
+        ("the last marked post is the latest day, not unconfirmed", marked == "2026-12-21"),
+        ("a post newer than the last marked one is named", "p/late" in (m.unmarked(late, marked) or "")),
+        ("a marked newest post is not named", m.unmarked(("2026-12-21", "x"), "2026-12-21") is None),
         ("the other cover and the photo are not sent", sent == ["slide-1.jpg", "slide-2.jpg"]),
         ("the post goes to our account, not to the first one", any("/1/media_publish" in c[1] for c in good.calls)),
         ("the post's link comes back", link == "https://www.instagram.com/p/x/"),

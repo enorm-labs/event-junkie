@@ -3,6 +3,7 @@
 
     python3 scripts/post-slides.py draft weekend                    # 1. your picks and suggestions, to a post file
     python3 scripts/post-slides.py build temp/instagram/<post>      # 2. slide-N.jpg and caption.txt beside it
+    python3 scripts/post-slides.py rotate temp/instagram/<post>     # a post written by hand: the grounds of the turn
     python3 scripts/post-slides.py posted temp/instagram/<post>     # 3. after the upload, so `due` stops naming it
     python3 scripts/post-slides.py due                              # which post today is for, and what it still needs
 
@@ -26,9 +27,13 @@ title, and "time" and "price" replace what the event says: `build` does not chec
 A `fresh` post covers the events added to the site in the last 7 days, on any later date, so its slides and its list
 show each event's date. Its draft needs the forward that `scripts/ej.sh up production` opens.
 
-`due` follows the weekly rhythm: Monday `week`, Tuesday `fresh`, Wednesday `gems`, Thursday `weekend`. What differs
-is in `docs/instagram/calendar.tsv`: a `post` row is a big date, due from its day until it is posted or over, in place
-of the weekly post. A `skip` row leaves out the weekly post of its day. The folder of a big date is `<from>-<name>`.
+`due` reads the whole schedule from `docs/instagram/calendar.tsv`. A `weekly` row names a weekday and the post kind
+due on it. A `post` row is a big date, due from its day until it is posted, over, or a week old, in place of the
+weekly post. A `skip` row leaves out the weekly post of its day. The folder of a big date is `<from>-<name>`.
+
+`rotate` gives a post the grounds of the turn: the cover the one after the last published post's, the end slide the
+next, and the list slides the third. `draft` does it by itself. Run it on a post written by hand, such as a big date,
+before its build. `build` names a post that breaks the turn.
 
 `build` requires Node and the frontend's node_modules with Playwright's Chromium (`npx playwright install chromium`).
 """
@@ -57,7 +62,9 @@ STYLES = ROOT / "scripts/post-slides.css"
 OUT = ROOT / "temp/instagram"
 CALENDAR = ROOT / "docs/instagram/calendar.tsv"
 PER_DAY = {"week": 1, "weekend": 5, "gems": 1, "fresh": 9}
-RHYTHM = {0: "week", 1: "fresh", 2: "gems", 3: "weekend"}
+WEEKDAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
+# A big date stops being due a week after its day, so a post nobody made does not hold back the weekly ones.
+DUE_DAYS = 7
 LONG_TITLE = 32
 PER_SLIDE = 4
 # A fresh event carries a line under its title, so four do not fit. Nine fresh events fill three slides.
@@ -498,6 +505,20 @@ def rotate(post, look):
     return post | {"cover": post["cover"] | {"look": look}, "end": post["end"] | {"look": end}, "slides": slides}
 
 
+def role_faults(post):
+    """What breaks the rule of one ground per role: the cover, the end slide and the list slides each in its own."""
+    cover, end = post["cover"]["look"], post["end"]["look"]
+    inner = {s["look"] for s in post["slides"]}
+    faults = []
+    if end == cover:
+        faults.append(f"the end slide has the cover's ground, {cover}")
+    if len(inner) > 1:
+        faults.append(f"the list slides take {len(inner)} grounds: {', '.join(sorted(inner))}")
+    if inner & {cover, end}:
+        faults.append(f"a list slide repeats the cover or the end slide: {', '.join(sorted(inner & {cover, end}))}")
+    return faults
+
+
 def run_draft(args):
     args.per_day = args.per_day or PER_DAY[args.kind]
     picked, days = picks.suggestions(args, picks.SITE)
@@ -546,24 +567,33 @@ def read_calendar():
         return list(csv.DictReader(file, delimiter="\t"))
 
 
+def weekly(calendar):
+    """The kind of post due on each weekday, by its number (Monday is 0), from the calendar's `weekly` rows."""
+    return {WEEKDAYS.index(e["due"]): e["name"] for e in calendar if e["action"] == "weekly"}
+
+
 def due(today, root, calendar):
     """What to do today for the posts under [root], one line per post. Empty on a day without one."""
     day = today.isoformat()
     lines = []
     for entry in calendar:
-        if entry["action"] == "post" and entry["due"] <= day <= entry["to"]:
-            lines += next_step(root / f"{entry['from']}-{entry['name']}", entry["name"])
-    kind = RHYTHM.get(today.weekday())
+        if entry["action"] != "post":
+            continue
+        week_on = (datetime.date.fromisoformat(entry["due"]) + datetime.timedelta(DUE_DAYS)).isoformat()
+        if entry["due"] <= day <= min(entry["to"], week_on):
+            lines += next_step(root / f"{entry['from']}-{entry['name']}", entry["name"], entry["note"])
+    rows = {WEEKDAYS.index(e["due"]): e for e in calendar if e["action"] == "weekly"}
+    kind = rows[today.weekday()]["name"] if today.weekday() in rows else None
     skipped = any(e["action"] == "skip" and e["due"] == day and e["name"] == kind for e in calendar)
     if lines or not kind or skipped:
         return lines
-    return next_step(root / f"{picks.window(kind, today)[0]}-{kind}", kind)
+    return next_step(root / f"{picks.window(kind, today)[0]}-{kind}", kind, rows[today.weekday()]["note"])
 
 
-def next_step(folder, name):
-    """The line for one post, or none when it is posted."""
+def next_step(folder, name, note=""):
+    """The line for one post, or none when it is posted. A post without a draft carries its calendar row's [note]."""
     if not (folder / "post.json").exists():
-        return [f"{name}: no draft yet. Run /instagram-post {name}"]
+        return [f"{name}: no draft yet. Run /instagram-post {name}" + (f". {note}" if note else "")]
     if read_post(folder)[1].get("posted"):
         return []
     state = "slides ready, to check and publish" if (folder / "slide-1.jpg").exists() else "drafted, no slides yet"
@@ -586,6 +616,18 @@ def run_due(args):
     today, calendar = args.date or berlin_today(), read_calendar()
     print("\n".join(due(today, OUT, calendar)) or "No Instagram post is due today")
     print(coming_up(today, calendar))
+    return 0
+
+
+def run_rotate(args):
+    source, post = read_post(args.post)
+    if post.get("posted"):
+        raise SystemExit(f"{source.parent.name} is posted already")
+    last = last_posted(OUT, source.resolve().parent)
+    turned = rotate(post, next_look(last and last[1]))
+    write_post(source, turned)
+    inner = turned["slides"][0]["look"] if turned["slides"] else "none"
+    print(f"{source.parent.name}: cover {turned['cover']['look']}, list slides {inner}, end {turned['end']['look']}")
     return 0
 
 
@@ -662,7 +704,11 @@ def run_build(args):
         print(f"Photo by {chosen['author']}. Check it shows {chosen['place']} and no one up close")
         print(f"slide-1.jpg is the {chosen.get('layout', 'band')} layout, cover-alt.jpg the {other}")
     if (last := last_posted(OUT, folder)) and last[1] == post["cover"]["look"]:
-        print(f"The last post, {last[0]}, has a {last[1]} cover too. Take {next_look(last[1])} for the profile grid")
+        print(
+            f"The last post, {last[0]}, has a {last[1]} cover too. Run: python3 scripts/post-slides.py rotate {folder}"
+        )
+    if faults := role_faults(post):
+        print(f"One ground per role: {'; '.join(faults)}. Run: python3 scripts/post-slides.py rotate {folder}")
     print(f"{len(post['slides']) + 2} slides and caption.txt in {folder}")
     if problems:
         print("Does not fit:\n  " + "\n  ".join(problems), file=sys.stderr)
@@ -676,12 +722,15 @@ def main():
     picks.add_arguments(commands.add_parser("draft", help="write a post file from your picks and the suggestions"))
     build = commands.add_parser("build", help="check the events and render the slides and the caption")
     build.add_argument("post", type=pathlib.Path, help="the folder of the post, or its post.json")
+    turn = commands.add_parser("rotate", help="give a post the grounds of the turn, one per role")
+    turn.add_argument("post", type=pathlib.Path, help="the folder of the post, or its post.json")
     posted = commands.add_parser("posted", help="mark a post as uploaded")
     posted.add_argument("post", type=pathlib.Path, help="the folder of the post, or its post.json")
     today = commands.add_parser("due", help="print which post today is for; read-only")
     today.add_argument("--date", type=datetime.date.fromisoformat, help="another day than today")
     args = parser.parse_args()
-    return {"draft": run_draft, "build": run_build, "posted": run_posted, "due": run_due}[args.command](args)
+    run = {"draft": run_draft, "build": run_build, "rotate": run_rotate, "posted": run_posted, "due": run_due}
+    return run[args.command](args)
 
 
 if __name__ == "__main__":

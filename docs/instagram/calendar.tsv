@@ -1,14 +1,23 @@
 due	action	name	from	to	note
+Monday	weekly	week			One pick a day, Monday to Sunday
+Tuesday	weekly	fresh			Added to the site in the last 7 days; the draft needs the production forward
+Wednesday	weekly	gems			Nights that are easy to overlook, this week
+Thursday	weekly	weekend			Friday to Sunday
 2026-12-21	post	christmas	2026-12-24	2026-12-26	
 2026-12-24	skip	weekend			The Christmas post covers it
 2026-12-27	post	new-years-eve	2026-12-31	2026-12-31	
+2027-01-04	post	year-ahead	2027-01-07	2027-12-31	The big shows of the year already on sale, one or two a month
+2027-01-22	post	transmediale	2027-01-28	2027-01-31	At silent green, as the site lists it
 2027-02-10	post	valentines-day	2027-02-14	2027-02-14	
 2027-03-05	post	womens-day	2027-03-08	2027-03-08	A public holiday in Berlin
 2027-03-23	post	easter	2027-03-26	2027-03-29	Good Friday to Easter Monday
 2027-04-27	post	may-day	2027-04-30	2027-05-01	Walpurgis Night and 1 May
+2027-04-30	post	festivals-may	2027-05-05	2027-05-08	A MAZE. at silent green, Out of Line Weekender at Astra
 2027-05-11	post	karneval-der-kulturen	2027-05-14	2027-05-17	The Whitsun weekend, as berlin.de lists it
 2027-06-18	post	fete-de-la-musique	2027-06-21	2027-06-21	
+2027-07-09	post	lollapalooza	2027-07-17	2027-07-18	At the Olympiastadion, as the site lists it
 2027-07-20	post	pride	2027-07-24	2027-07-24	CSD, as berlin.de lists it. Not confirmed on 2026-12-20: check csd-berlin.de
+2027-08-20	post	festivals-august	2027-08-25	2027-08-29	Berlin Atonal, Pop-Kultur, Elle & L's
 2027-10-26	post	halloween	2027-10-29	2027-10-31	
 2027-12-21	post	christmas	2027-12-24	2027-12-26	
 2027-12-28	post	new-years-eve	2027-12-31	2027-12-31	
