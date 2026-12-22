@@ -22,8 +22,8 @@ repairing live in the [issue tracker](https://github.com/enorm-labs/event-junkie
 
 | Status                              | Meaning                                                                              | Count |
 | ----------------------------------- | ------------------------------------------------------------------------------------ | ----: |
-| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   245 |
-| 🔨 [Ready](#-ready-to-implement)    | Website analyzed, listings are scrapable — these are the next importers to build     |     9 |
+| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   246 |
+| 🔨 [Ready](#-ready-to-implement)    | Website analyzed, listings are scrapable — these are the next importers to build     |     8 |
 | ⛔ [Blocked](#-blocked--deferred)   | Website analyzed, but no usable listings (no programme page, JS-only, or too sparse) |   155 |
 | 📣 [Promoters](#-promoters)         | Cross-venue listings; enrich the venues' own events, never add events (ADR-043)      |    19 |
 | ❓ [Unanalyzed](#-not-analyzed-yet) | URL recorded, but the website still needs a first look                               |     5 |
@@ -230,6 +230,7 @@ schema change.
 | SO36                             | https://www.so36.com/tickets                                                              | Club         | Cookie wall bypassed via Ticket-Toaster shop                                        |
 | Soda Club                        | https://www.soda-berlin.de/events                                                         | Club         | disco2app CMS; `MusicEvent` JSON-LD on details                                      |
 | Sonnenraum                       | https://clubdervisionaere.com/programm                                                    | Club         | Shares the CdV listing; Monday live residency                                       |
+| Sophiensæle                      | https://sophiensaele.com/de                                                               | Theater      | Livewire home list; JSON-LD production pages                                        |
 | Soulcat                          | https://soulcat-berlin.com/                                                               | Bar          | TEC REST API; title-only DJ nights, no Fussball                                     |
 | Speakeazy                        | https://www.speakeazyberlin.de/events                                                     | Bar          | Squarespace HTML, robots bars `?format=json`; door prices                           |
 | Speiches Rock- und Blueskneipe   | http://www.rockradio.de/rr_termine_speiche_werbung_termine_raumerstr.php                  | Bar          | rockradio.de table; weekday picks the year                                          |
@@ -286,7 +287,7 @@ schema change.
 | Zosch                            | https://www.zosch-berlin.de/                                                              | Bar          | Laravel start page; year from the body id                                           |
 | Zur Klappe                       | https://zurklappe.org/events                                                              | Techno Club  | Next.js flight payload; no genre or prices                                          |
 
-245 importer classes cover 245 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
+246 importer classes cover 246 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
 `EventSource` entries, the sources against the rows above. The two numbers are equal by chance. Kantine am Berghain is the
 only source without a class of its own. It shares the Berghain importer, and its rows have their own `sourceId` prefix,
 `kantine_am_berghain:`. Ballhaus Berlin is the opposite case. Its class exists, but it has no source, because its
@@ -323,7 +324,7 @@ test fixtures supply most of the "one field" rows, because a listing page usuall
   that one description holds both languages, with a marker between them.
 - **Evidence** is the page that shows the second language. A _captured page_ is a fixture that the scraper tests read.
 
-88 sources have a second language, 154 have none, and 3 are unknown. Thirty-two translate the event text on a second page.
+89 sources have a second language, 154 have none, and 3 are unknown. Thirty-three translate the event text on a second page.
 Twelve put both languages in one field.
 
 The importer cuts the description of every source at its marker (`withBilingualDescriptionSplit`). It does this before
@@ -331,11 +332,11 @@ it stores the row, and only when the scraper gave no second language. The second
 language. Each half must read as German or English, so a Russian half stays in the whole text. The SO36 and Zig Zag
 scrapers cut their own text first. Their cut reads line breaks or a pointer line that the stored text does not keep.
 
-Twenty importers also read the page in the other language. They store its event text as the publisher's second language:
+Twenty-one importers also read the page in the other language. They store its event text as the publisher's second language:
 
 - Bar Tausend, Columbiahalle and Radialsystem read the English listing. This adds one request to each run.
-- Seven theatres read the English page of each production. They are Bar jeder Vernunft, TIPI am Kanzleramt, Theater im Delphi, the Maxim Gorki Theater, the
-  Chamäleon, the Berliner Ensemble and the Schaubühne. This adds one request for each production.
+- Eight theatres read the English page of each production. They are Bar jeder Vernunft, TIPI am Kanzleramt, Theater im Delphi, the Maxim Gorki Theater, the
+  Chamäleon, the Berliner Ensemble, the Schaubühne and the Sophiensæle. This adds one request for each production.
 - silent green reads the English page of each programme entry. This adds one request for each entry.
 - Olympiastadion Berlin reads the English page of each event it keeps. This adds one request for each such event.
 - Orania.Berlin reads the German page of each concert. This adds one request for each concert.
@@ -543,6 +544,7 @@ the upsert stores none.
 | SO36                             | Yes             | One field: `(Deutsche Version unten)`                | One field          | [captured page](../events-importer/src/test/resources/scraper/so36/so36-detail-tiers.html)                                         |
 | Soda Club                        | No              | `hreflang` `en` redirects to the German page         | —                  |                                                                                                                                    |
 | Sonnenraum                       | No              | —                                                    | —                  |                                                                                                                                    |
+| Sophiensæle                      | Yes             | `hreflang` `en` on each production page              | Translated         | https://sophiensaele.com/en/stueck/clowns-in-flames                                                                                |
 | Soulcat                          | No              | —                                                    | —                  |                                                                                                                                    |
 | Speakeazy                        | Yes             | One field: German, `EN`, English                     | One field          | https://www.speakeazyberlin.de/events                                                                                              |
 | Speiches Rock- und Blueskneipe   | No              | —                                                    | —                  |                                                                                                                                    |
@@ -625,7 +627,6 @@ least as heavily as an RA count when the next batch is prioritised.
 | Komödie am Kurfürstendamm | https://www.komoedie-berlin.de/                | Theater | Medium   | Static month pages `spielplan/januar-2027.html`; two rooms; prices                 |
 | Neuköllner Oper           | https://www.neukoellneroper.de/spielplan/      | Theater | Medium   | WordPress `?month=N` pages; REST `play` holds the run; music theatre               |
 | RambaZamba                | https://www.rambazamba-theater.de/de/spielplan | Theater | Low      | Kirby static page; each title split into one span per letter                       |
-| Sophiensæle               | https://sophiensaele.com/de                    | Theater | High     | Livewire home list; year from weekday; room and genre per row                      |
 | TD Berlin                 | https://td.berlin/spielplan                    | Theater | Low      | iCal `spielplan.ics` in UTC; play pages `/stuecke/<slug>`; `td-berlin.com` is dead |
 | Zirkus Mond               | https://zirkusmond.de/shows                    | Theater | Low      | Server-rendered `/shows`, `DD.MM.YY at HH:MM`; the house announces a move          |
 

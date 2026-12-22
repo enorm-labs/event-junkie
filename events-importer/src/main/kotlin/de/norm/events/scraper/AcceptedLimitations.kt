@@ -186,6 +186,7 @@ import de.norm.events.scraper.sisyphos.SISYPHOS_LIMITATIONS
 import de.norm.events.scraper.slaughterhouse.SLAUGHTERHOUSE_LIMITATIONS
 import de.norm.events.scraper.so36.SO36_LIMITATIONS
 import de.norm.events.scraper.soda.SODA_LIMITATIONS
+import de.norm.events.scraper.sophiensaele.SOPHIENSAELE_LIMITATIONS
 import de.norm.events.scraper.soulcat.SOULCAT_LIMITATIONS
 import de.norm.events.scraper.speakeazy.SPEAKEAZY_LIMITATIONS
 import de.norm.events.scraper.speiches.SPEICHES_LIMITATIONS
@@ -426,6 +427,7 @@ object AcceptedLimitations {
             SLAUGHTERHOUSE_LIMITATIONS,
             SO36_LIMITATIONS,
             SODA_LIMITATIONS,
+            SOPHIENSAELE_LIMITATIONS,
             SOULCAT_LIMITATIONS,
             SPEAKEAZY_LIMITATIONS,
             SPEICHES_LIMITATIONS,

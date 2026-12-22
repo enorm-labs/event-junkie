@@ -1,0 +1,28 @@
+{
+    "venue": {
+        "name": "Sophiensæle",
+        "address": "Sophienstraße 18",
+        "city": "Berlin",
+        "postalCode": "10178",
+        "district": "mitte",
+        "latitude": 52.5259488,
+        "longitude": 13.4015637,
+        "websiteUrl": "https://sophiensaele.com/",
+        "instagramUrl": "https://www.instagram.com/sophiensaele/",
+        "description": "A production house for the independent performing arts, founded by artists in 1996 in the craftsmen's association house of 1905, with two historic halls and the old canteen. It shows dance, performance and theatre from Berlin and abroad, and hosts Tanztage Berlin, a festival for new dance.",
+        "descriptionLanguage": "en",
+        "descriptionAlt": "Ein Produktionshaus für die freien darstellenden Künste, 1996 von Künstler*innen im Handwerkervereinshaus von 1905 gegründet, mit zwei historischen Sälen und der alten Kantine. Es zeigt Tanz, Performance und Theater aus Berlin und der Welt und richtet Tanztage Berlin aus, ein Festival für neuen Tanz.",
+        "descriptionAltLanguage": "de",
+        "venueTypes": ["theatre"]
+    },
+    "sources": [
+        {
+            "name": "Sophiensæle",
+            "url": "https://sophiensaele.com/de",
+            "sourceType": "SOPHIENSAELE",
+            "enabled": true,
+            "importIntervalMinutes": 1440,
+            "maxRetries": 3
+        }
+    ]
+}
