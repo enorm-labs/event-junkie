@@ -88,6 +88,13 @@ class ZoschOverviewPageScraperTest {
     }
 
     @Test
+    fun `skips the house's break notice (event 20728)`() {
+        scraper.scrape(night(id = "e20270113", title = "Programm pausiert"), baseUrl).shouldBeEmpty()
+        scraper.scrape(night(title = "Winterpause"), baseUrl).shouldBeEmpty()
+        scraper.scrape(night(title = "geschlossen"), baseUrl).shouldBeEmpty()
+    }
+
+    @Test
     fun `a clock with or without seconds is read`() {
         scraper.scrape(night(time = "19:30:00 Uhr"), baseUrl).single().startTime shouldBe LocalTime.of(19, 30)
         scraper.scrape(night(time = "19:30 Uhr"), baseUrl).single().startTime shouldBe LocalTime.of(19, 30)

@@ -185,13 +185,14 @@ fun stripRelocationPrefix(title: String): String {
  * Metropol's prefix, #4762, event 17444), anchored on "ins"/"nach"/"in den"/"in die"/"in das" after the word or on a leading dash before "ins"/"in".
  * The word may open a bracket: Kulturhaus Peter Edel's "[VERSCHOBEN!]". A bracketed "verlegt"
  * alone is a note too: Badehaus's "Jugo Ürgens (VERLEGT)" (#5870).
+ * A "Leider" before the word goes with it: DISTEL's "FIL – Lieder of the world - Leider verschoben" (event 20489).
  * It carries the row's status, so only
  * [stripTitleStatusMarker] removes it, after [parseTitleStatus] has read it (#2008). The
  * title-level counterpart of [ARTIST_SUFFIX_PATTERN].
  */
 private val TITLE_STATUS_TAIL =
     Regex(
-        """\s+[-–—(\[]*\s*(?:nachholtermin|hochverlegung|(?:wird\s+)?verschoben|verlegt\s+(?:ins|nach|in\s+d(?:en|em|ie|as)))\b.*$""" +
+        """\s+[-–—(\[]*\s*(?:leider\s+)?(?:nachholtermin|hochverlegung|(?:wird\s+)?verschoben|verlegt\s+(?:ins|nach|in\s+d(?:en|em|ie|as)))\b.*$""" +
             """|\s+[-–—(]+\s*ins?\s+\S.*?\s+(?:verlegt|verschoben)!?\s*[-–—)]*\s*$""" +
             """|\s*[(\[]\s*verlegt!?\s*[)\]]\s*$""",
         RegexOption.IGNORE_CASE

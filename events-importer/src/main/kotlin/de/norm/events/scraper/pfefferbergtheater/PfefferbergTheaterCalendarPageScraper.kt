@@ -135,7 +135,8 @@ private fun categoryType(
 /**
  * The people a title bills. A book premiere names its readers after `Buchpremiere mit`; a reading names
  * them before `lesen`, `liest aus`, `im Gespräch`, `präsentiert` or `mit neuer Show`. In the reading
- * series a title that opens with a short name and a colon names its author (`Stefan Schwarz: Oops`).
+ * series a title that opens with a short name, or two joined by `und` or `&`, and a colon names its
+ * authors (`Stefan Schwarz: Oops`, `Hauke Hückstädt und Felix Kramer: Glück ohne Ende`).
  * Any other title names a production and bills nobody: the ensemble line is a company or a series.
  */
 private fun pfefferbergActs(
@@ -171,4 +172,5 @@ private const val READING_SERIES = "ensemble-literatur-live"
 private val BOOK_PREMIERE = Regex("""Buchpremiere mit (.+)$""")
 private val READERS = Regex("""^(?:[^:]+:\s*)?(.+?)\s+lesen\b""")
 private val HOSTS = Regex("""^([^:]+?)\s+(?:im Gespräch|präsentier(?:t|en)|presents|liest aus|mit neuer Show)\b""")
-private val AUTHOR_COLON = Regex("""^((?:(?:\p{Lu}[\p{L}.-]*|von|zu|van|de)\s+){0,3}\p{Lu}[\p{L}-]*):""")
+private const val AUTHOR_NAME = """(?:(?:\p{Lu}[\p{L}.-]*|von|zu|van|de)\s+){0,3}\p{Lu}[\p{L}-]*"""
+private val AUTHOR_COLON = Regex("""^($AUTHOR_NAME(?:\s+(?:und|&)\s+$AUTHOR_NAME)?):""")

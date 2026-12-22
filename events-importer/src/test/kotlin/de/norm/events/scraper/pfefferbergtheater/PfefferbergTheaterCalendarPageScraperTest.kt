@@ -12,6 +12,7 @@ import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldNotContain
+import org.jsoup.Jsoup
 import org.junit.jupiter.api.Test
 import java.time.LocalDate
 import java.time.LocalTime
@@ -153,6 +154,28 @@ class PfefferbergTheaterCalendarPageScraperTest {
         acts("Dinner for One").shouldBeEmpty()
         acts("Comedy-Concert").shouldBeEmpty()
         acts("Barbaren Barbies").shouldBeEmpty()
+    }
+
+    private fun readingSeriesActs(title: String): List<String> {
+        val row =
+            """
+            <div class="event eventyear-2027 eventmonth-3 eventday-7 eventcat-ensemble-literatur-live eventid-36878" data-searchid="36878">
+              <a href="/spielplan/kalender/lesung/?eventdate_id=36879"><h4 class="date">07.03.</h4><p class="big time">18:00</p>
+              <h3>$title</h3><p class="disposable">Literatur LIVE</p></a></div>
+            """.trimIndent()
+        return scraper
+            .scrape(Jsoup.parse(row, url), url)
+            .single()
+            .artists
+            .map { it.name }
+    }
+
+    @Test
+    fun `bills both authors a reading-series title joins before the colon (event 20716)`() {
+        readingSeriesActs("Hauke Hückstädt und Felix Kramer: Glück ohne Ende") shouldContainExactly listOf("Hauke Hückstädt", "Felix Kramer")
+        readingSeriesActs("David Schalko & Sven Regener: Als ich mit Thomas Bernhard mein erstes Bier trank") shouldContainExactly
+            listOf("David Schalko", "Sven Regener")
+        readingSeriesActs("Ubin Eoh: Honey & Blondie") shouldContainExactly listOf("Ubin Eoh")
     }
 
     @Test

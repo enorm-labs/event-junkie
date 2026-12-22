@@ -91,6 +91,12 @@ class EventFieldMappingTest {
     }
 
     @Test
+    fun `stripTitleStatusMarker strips a Leider verschoben tail whole (event 20489)`() {
+        stripTitleStatusMarker("FIL – Lieder of the world - Leider verschoben") shouldBe "FIL – Lieder of the world"
+        parseTitleStatus("FIL – Lieder of the world - Leider verschoben") shouldBe "POSTPONED"
+    }
+
+    @Test
     fun `stripTitleStatusMarker strips a bracketed verlegt or verschoben tail`() {
         // Badehaus's "Jugo Ürgens (VERLEGT)" (#5870): the bracket is the note, the status is read first.
         stripTitleStatusMarker("Jugo Ürgens (VERLEGT)") shouldBe "Jugo Ürgens"

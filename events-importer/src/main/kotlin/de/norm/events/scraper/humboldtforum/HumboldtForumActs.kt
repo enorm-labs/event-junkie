@@ -15,6 +15,7 @@ import de.norm.events.scraper.splitSegmentOnConjunctions
  * - `Mit FAYIM, OMAR KTD und SXCL` bills the list.
  * - `Mikrokonzert #19 des Rundfunk-Sinfonieorchesters Berlin` bills the orchestra, in the nominative. The title is the
  *   programme's name (`Macht hoch die Tür`, event 14982).
+ * - `Das Resident Music Collective spielt Musik zum Programm …` bills the ensemble that opens the subline (events 20485, 20486).
  * - `Ein Konzert … von Leonel Vásquez` bills the capitalised name after the last `von`, but not after `Musik von` or
  *   `Werke von`, which name a composer.
  * - `Musical Belongings VIII: Dschingis Lab` bills the part after a roman episode number.
@@ -43,6 +44,7 @@ internal fun actsOf(
 
 private fun sublineActs(subline: String): List<String>? {
     SERIES_ORCHESTRA.find(subline)?.let { return listOf(it.groupValues[1] + it.groupValues[2]) }
+    PLAYS.find(subline)?.let { return listOf(it.groupValues[1]) }
     MIT_LIST.find(subline)?.takeUnless { CREDIT.containsMatchIn(it.groupValues[1]) }?.let { match ->
         val list = match.groupValues[1].trim()
         return (commaListActs(list) ?: list.split(',').flatMap { splitSegmentOnConjunctions(it.trim()) })
@@ -74,6 +76,10 @@ private fun titleActs(
 
 /** The orchestra of a house series, without its genitive `s`: `… des Rundfunk-Sinfonieorchesters Berlin`. */
 private val SERIES_ORCHESTRA = Regex("""^Mikrokonzert\b.*?\bdes\s+(\p{Lu}\S*orchester)s\b(.*)$""")
+
+/** Two to five capitalised words that open the subline and play or sing, so `Das Ensemble spielt` bills nobody. */
+private val PLAYS =
+    Regex("""^(?:(?:Das|Die|Der)\s+)?(\p{Lu}[\p{L}'.&-]*(?:\s+\p{Lu}[\p{L}'.&-]*){1,4})\s+(?:spielt|spielen|singt|singen)\b""")
 
 private val MIT_LIST = Regex("""^mit\s+(.+)$""", RegexOption.IGNORE_CASE)
 
