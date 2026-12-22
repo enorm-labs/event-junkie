@@ -1,5 +1,6 @@
 package de.norm.events.dataquality.classification
 
+import de.norm.events.ai.ModelEffort
 import org.springframework.boot.context.properties.ConfigurationProperties
 import java.time.Duration
 
@@ -19,7 +20,12 @@ data class ClassificationProperties(
      */
     val apiKey: String = "",
     /** Haiku by default. A move to Sonnet needs a measured false-positive rate first (ADR-041 rule 2, #2997). */
-    val model: String = "claude-haiku-4-5",
+    val model: String = "claude-haiku-5-5",
+    /**
+     * Also the flyer reader's. At `low` Haiku 5.5 made under half the right suggestions Haiku 4.5 made on the same events (#7166).
+     * `none` for a model without effort levels.
+     */
+    val effort: ModelEffort = ModelEffort.MEDIUM,
     /** The most model calls one run makes, a whole nightly pass included. An event over the cap stays a candidate. */
     val maxPerRun: Int = DEFAULT_MAX_PER_RUN,
     val timeout: Duration = Duration.ofSeconds(DEFAULT_TIMEOUT_SECONDS),
@@ -57,8 +63,8 @@ data class ClassificationProperties(
         private const val DEFAULT_TIMEOUT_SECONDS = 60L
         private const val DEFAULT_MAX_RETRIES = 2
 
-        /** Fifty calls a night for a month at about 2,000 tokens each. */
-        private const val DEFAULT_MONTHLY_TOKEN_BUDGET = 3_000_000L
+        /** Fifty calls a night for a month at about 2,700 tokens each, thinking included, is about 4 M (#7166). */
+        private const val DEFAULT_MONTHLY_TOKEN_BUDGET = 5_000_000L
 
         private const val DEFAULT_FLOOR = 0.7
         private const val HIGH_FLOOR = 0.85

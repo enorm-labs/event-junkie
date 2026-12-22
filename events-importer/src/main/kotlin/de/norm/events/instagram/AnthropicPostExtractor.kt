@@ -39,7 +39,7 @@ class AnthropicPostExtractor(
     private val client =
         AnthropicClient(
             "instagram",
-            AnthropicSettings(properties.apiKey, properties.model, properties.modelTimeout, properties.maxRetries, MAX_TOKENS),
+            AnthropicSettings(properties.apiKey, properties.model, properties.modelTimeout, properties.maxRetries, MAX_TOKENS, properties.effort),
             meterRegistry,
             ioDispatcher,
             baseUrl

@@ -48,7 +48,7 @@ class AnthropicTranslationEngine(
     private val client =
         AnthropicClient(
             "translation",
-            AnthropicSettings(properties.apiKey, properties.model, properties.timeout, properties.maxRetries, MAX_TOKENS),
+            AnthropicSettings(properties.apiKey, properties.model, properties.timeout, properties.maxRetries, MAX_TOKENS, properties.effort),
             meterRegistry,
             ioDispatcher,
             baseUrl

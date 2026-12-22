@@ -45,7 +45,7 @@ class EventSuggestionControllerTest : BaseControllerTest() {
                 .jsonPath("$.content[0].storedValue")
                 .doesNotExist()
                 .jsonPath("$.content[0].model")
-                .isEqualTo("claude-haiku-4-5")
+                .isEqualTo("claude-haiku-5-5")
                 .jsonPath("$.content[0].status")
                 .isEqualTo("OPEN")
                 .jsonPath("$.content[0].eventTitle")
@@ -393,7 +393,7 @@ class EventSuggestionControllerTest : BaseControllerTest() {
                 """
                 INSERT INTO events.event_suggestion
                     (event_id, field, stored_value, proposed_value, evidence, confidence, check_name, model, status, created_at)
-                VALUES (:eventId, :field, CAST(:storedValue AS text), '20:00', :evidence, 0.92, :checkName, 'claude-haiku-4-5',
+                VALUES (:eventId, :field, CAST(:storedValue AS text), '20:00', :evidence, 0.92, :checkName, 'claude-haiku-5-5',
                         :status, CAST(:createdAt AS timestamptz))
                 RETURNING id
                 """.trimIndent()

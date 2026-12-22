@@ -110,7 +110,7 @@ app:
     # mail turns silence into a real grant.
     engine: none
     api-key: ${app.anthropic.api-key:}
-    model: claude-haiku-4-5
+    model: claude-haiku-5-5
     timeout: 60s
     max-retries: 2
     # A source that grants translation and publishes 300 events spreads over several runs.
@@ -122,13 +122,13 @@ app:
       # sets it: it sends titles and descriptions to Anthropic, billed per token.
       enabled: ${APP_DATA_QUALITY_CLASSIFICATION_ENABLED:false}
       api-key: ${app.anthropic.api-key:}
-      model: ${APP_DATA_QUALITY_CLASSIFICATION_MODEL:claude-haiku-4-5}
+      model: ${APP_DATA_QUALITY_CLASSIFICATION_MODEL:claude-haiku-5-5}
       # Model calls of one run. The nightly pass shares one cap across all its sources.
       max-per-run: ${APP_DATA_QUALITY_CLASSIFICATION_MAX_PER_RUN:50}
       # The nightly pass, in UTC: after the 03:00 snapshot sets the regression gauge it reads first.
       cron: ${APP_DATA_QUALITY_CLASSIFICATION_CRON:0 0 4 * * *}
       # Input plus output tokens per calendar month (UTC). At the limit every run stops before its next call.
-      monthly-token-budget: ${APP_DATA_QUALITY_CLASSIFICATION_MONTHLY_TOKEN_BUDGET:3000000}
+      monthly-token-budget: ${APP_DATA_QUALITY_CLASSIFICATION_MONTHLY_TOKEN_BUDGET:5000000}
       # The confidence an answer needs per field to become a suggestion, measured in #2997 (ADR-041).
       min-confidence:
         event-type: 0.85
@@ -151,7 +151,7 @@ app:
     enabled: ${APP_INSTAGRAM_ENABLED:false}
     access-token: ${APP_INSTAGRAM_ACCESS_TOKEN:}
     api-key: ${app.anthropic.api-key:}
-    model: ${APP_INSTAGRAM_MODEL:claude-haiku-4-5}
+    model: ${APP_INSTAGRAM_MODEL:claude-haiku-5-5}
     max-per-run: ${APP_INSTAGRAM_MAX_PER_RUN:50}
     # The daily pass, in UTC: after the 04:00 classification pass.
     cron: ${APP_INSTAGRAM_CRON:0 30 4 * * *}

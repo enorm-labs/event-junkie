@@ -60,7 +60,7 @@ class AnthropicEventClassifier(
     private val client =
         AnthropicClient(
             "classification",
-            AnthropicSettings(properties.apiKey, properties.model, properties.timeout, properties.maxRetries, MAX_TOKENS),
+            AnthropicSettings(properties.apiKey, properties.model, properties.timeout, properties.maxRetries, MAX_TOKENS, properties.effort),
             meterRegistry,
             ioDispatcher,
             baseUrl
@@ -113,7 +113,8 @@ class AnthropicEventClassifier(
         )
 
     private companion object {
-        const val MAX_TOKENS = 1024
+        /** Thinking counts against it. At effort `medium`, 4 of 70 answers stopped at 1024 (#7166). */
+        const val MAX_TOKENS = 2048
 
         /** Longer than all but a few descriptions. The tail of a long one is sponsor and ticket boilerplate. */
         const val MAX_DESCRIPTION_CHARS = 8000

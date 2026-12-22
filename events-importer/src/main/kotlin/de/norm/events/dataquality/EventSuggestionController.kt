@@ -166,7 +166,7 @@ data class EventSuggestionResponse(
     val confidence: Double,
     @Schema(description = "Which check made the proposal", example = "description-start-time")
     val checkName: String,
-    @Schema(description = "The model that made it. Null for a deterministic check", example = "claude-haiku-4-5", nullable = true)
+    @Schema(description = "The model that made it. Null for a deterministic check", example = "claude-haiku-5-5", nullable = true)
     val model: String?,
     val status: EventSuggestionStatus,
     val createdAt: OffsetDateTime,

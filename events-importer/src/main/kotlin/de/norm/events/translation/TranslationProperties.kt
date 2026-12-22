@@ -1,5 +1,6 @@
 package de.norm.events.translation
 
+import de.norm.events.ai.ModelEffort
 import org.springframework.boot.context.properties.ConfigurationProperties
 import java.time.Duration
 
@@ -27,7 +28,9 @@ data class TranslationProperties(
      * ADR-026's cost table recommends Haiku for this: the corpus is under a million characters a
      * month and the task is a translation with a rule attached, not a judgement.
      */
-    val model: String = "claude-haiku-4-5",
+    val model: String = "claude-haiku-5-5",
+    /** Haiku 5.5 thinks before it answers, and thinking counts against the output cap. `none` for a model without effort levels. */
+    val effort: ModelEffort = ModelEffort.LOW,
     /** How long one translation may take before it is abandoned. An import must not wait on it. */
     val timeout: Duration = Duration.ofSeconds(DEFAULT_TIMEOUT_SECONDS),
     /**

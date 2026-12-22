@@ -3,7 +3,7 @@
 ## Status
 
 **Accepted (2026-10-04) — every AI-assisted data-quality step calls Anthropic's hosted API through Spring AI, the integration that translation already uses.
-The default model is `claude-haiku-4-5`. One check can use Sonnet when its measured false-positive rate on Haiku is too high. The model only suggests: a
+The default model is `claude-haiku-5-5`: effort `medium` for classification and flyer reading, `low` for translation and Instagram. One check can use Sonnet when its measured false-positive rate on Haiku is too high. The model only suggests: a
 person applies every fix. Spending has two limits: an item cap per run in configuration, and a monthly limit of $20 on the Anthropic workspace.**
 
 **Not implemented yet.** [#474](https://github.com/enorm-labs/event-junkie/issues/474) builds the first checks. The workspace limit is an operator setting

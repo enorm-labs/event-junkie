@@ -53,7 +53,7 @@ class InstagramDraftRepositoryTest : BaseControllerTest() {
     fun `stores drafts once per post and date, and knows the post afterwards`() =
         runTest {
             val rso = venue("rso-berlin", null)
-            val drafts = listOf(NewDraft(rso, post, DraftStatus.PENDING, event("2026-10-17"), "claude-haiku-4-5"))
+            val drafts = listOf(NewDraft(rso, post, DraftStatus.PENDING, event("2026-10-17"), "claude-haiku-5-5"))
 
             repository.insert(drafts) shouldBe 1
             repository.insert(drafts) shouldBe 0

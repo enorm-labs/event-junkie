@@ -720,7 +720,7 @@ The text of an event when the event-classification check last read it (#3241). O
 | -------------- | ------------- | -------- | ----------------------------------------------------------------------- | ------------------ |
 | `event_id`     | `BIGINT` PK   | No       | References `event.id`. Deleting the event deletes the row               | `101`              |
 | `content_hash` | `TEXT`        | No       | Hex SHA-256 of the title, subtitle and description, joined by `chr(31)` | `9f86d0…`          |
-| `model`        | `TEXT`        | No       | The model that answered                                                 | `claude-haiku-4-5` |
+| `model`        | `TEXT`        | No       | The model that answered                                                 | `claude-haiku-5-5` |
 | `checked_at`   | `TIMESTAMPTZ` | No       | When the model answered                                                 |                    |
 
 The check sends an event to the model only when the hash differs from this row, so a dismissed suggestion stays
@@ -735,7 +735,7 @@ The stored flyers that the flyer-lineup check read (#5048, ADR-059). One row per
 | -------------- | ------------- | -------- | ---------------------------------------------------------------- | ------------------ |
 | `event_id`     | `BIGINT` PK   | No       | References `event.id`. Deleting the event deletes the row        | `101`              |
 | `content_hash` | `TEXT` PK     | No       | The `cached_image.content_hash` of the image that the model read | `9f86d0…`          |
-| `model`        | `TEXT`        | No       | The model that answered                                          | `claude-haiku-4-5` |
+| `model`        | `TEXT`        | No       | The model that answered                                          | `claude-haiku-5-5` |
 | `checked_at`   | `TIMESTAMPTZ` | No       | When the model answered                                          |                    |
 
 The check sends a flyer only when no row has its event and image hash. A new image for the same night is read again.
@@ -791,7 +791,7 @@ model reads each post once.
 | `price_presale`, `price_box_office` | `NUMERIC(10,2)` | Yes      | Only when the caption or the flyer text names the amount        | `12.00`                                    |
 | `evidence`                          | `TEXT`          | Yes      | The passage of the caption or the flyer text that gives the day | `next Saturday, October 17th`              |
 | `confidence`                        | `DOUBLE`        | Yes      | The model's confidence, from 0 to 1                             | `0.9`                                      |
-| `model`                             | `TEXT`          | Yes      | The model that answered                                         | `claude-haiku-4-5`                         |
+| `model`                             | `TEXT`          | Yes      | The model that answered                                         | `claude-haiku-5-5`                         |
 | `status`                            | `TEXT`          | No       | `PENDING`, `APPROVED`, `REJECTED` or `NOT_AN_EVENT`             | `PENDING`                                  |
 | `event_id`                          | `BIGINT`        | Yes      | The approved event. On a `PENDING` row, the event it updates    |                                            |
 | `created_at`, `reviewed_at`         | `TIMESTAMPTZ`   | No, Yes  | When the draft was stored, and when a person judged it          |                                            |

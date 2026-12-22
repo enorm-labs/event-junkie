@@ -17,7 +17,7 @@ object AnthropicResponses {
             .code(HTTP_OK)
             .setHeader("content-type", "application/json")
             .body(
-                """{"id":"msg_test","type":"message","role":"assistant","model":"claude-haiku-4-5",""" +
+                """{"id":"msg_test","type":"message","role":"assistant","model":"claude-haiku-5-5",""" +
                     """"content":[{$contentBlock}],"stop_reason":"$stopReason","stop_sequence":null,""" +
                     """"usage":{"input_tokens":10,"output_tokens":20}}"""
             ).build()
