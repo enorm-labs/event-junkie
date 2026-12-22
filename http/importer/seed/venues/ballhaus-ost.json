@@ -1,0 +1,28 @@
+{
+    "venue": {
+        "name": "Ballhaus Ost",
+        "address": "Pappelallee 15",
+        "city": "Berlin",
+        "postalCode": "10437",
+        "district": "prenzlauer-berg",
+        "latitude": 52.5430043,
+        "longitude": 13.415305,
+        "websiteUrl": "https://www.ballhausost.de/",
+        "instagramUrl": "https://www.instagram.com/ballhausost/",
+        "description": "A stage for the free scene in the 1907 assembly hall of Berlin's free-religious congregation, founded by artists in 2006. It shows theatre, performance, dance, music theatre and new music, often with work for non-German speakers.",
+        "descriptionLanguage": "en",
+        "descriptionAlt": "Eine Bühne der freien Szene in der 1907 erbauten Versammlungshalle der Freireligiösen Gemeinde Berlin, 2006 von Künstler*innen gegründet. Sie zeigt Theater, Performance, Tanz, Musiktheater und Neue Musik, oft auch für Menschen, die kein Deutsch sprechen.",
+        "descriptionAltLanguage": "de",
+        "venueTypes": ["theatre"]
+    },
+    "sources": [
+        {
+            "name": "Ballhaus Ost",
+            "url": "https://www.ballhausost.de/",
+            "sourceType": "BALLHAUS_OST",
+            "enabled": true,
+            "importIntervalMinutes": 1440,
+            "maxRetries": 3
+        }
+    ]
+}
