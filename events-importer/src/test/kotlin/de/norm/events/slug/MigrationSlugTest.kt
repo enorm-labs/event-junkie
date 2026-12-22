@@ -65,7 +65,6 @@ private val IMPORT_CREATED_VENUE_SLUGS: Set<String> =
         "rathaus-lichtenberg",
         "raw-gelande",
         "richardplatz",
-        "sage-beach",
         "schloss-charlottenburg",
         "schlossplatz-kopenick",
         "sophienstrasse",
