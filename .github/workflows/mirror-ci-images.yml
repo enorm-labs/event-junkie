@@ -9,6 +9,8 @@ name: Mirror CI Images
 # **The tags come from the pins the code already has**, never from a table here: a workflow's
 # `*_VERSION`, or `compose.yaml` for Postgres. Renovate or Dependabot moves a pin, its PR still pulls
 # from Docker Hub, and the merge to `main` runs this and copies the new tag.
+# A pin written `tag@sha256:…` is copied from that digest, and every run checks the copy's platforms
+# against it, so a repointed tag on either registry fails here (#7155). BuildKit is pinned so.
 # No `pull_request` trigger, so no PR and no fork gets `packages: write`.
 #
 # Same mechanism as `mirror-test-images.yml`: registry to registry, so every platform survives, and
@@ -105,23 +107,34 @@ jobs:
               exit 1
             fi
             tag="${tags[0]}"
+            digest=''
+            if [[ "$tag" == *@sha256:* ]]; then
+              digest="${tag#*@}"
+              tag="${tag%@*}"
+            fi
+            from="${source}:${tag}${digest:+@${digest}}"
             target="ghcr.io/${OWNER}/${name}:${tag}"
             if docker buildx imagetools inspect "$target" > /dev/null 2>&1; then
-              echo "| \`${target}\` | \`${source}:${tag}\` | already there |" >> "$GITHUB_STEP_SUMMARY"
-              continue
+              if [ -z "$digest" ]; then
+                echo "| \`${target}\` | \`${from}\` | already there |" >> "$GITHUB_STEP_SUMMARY"
+                continue
+              fi
+              result=verified
+            else
+              docker buildx imagetools create --tag "$target" \
+                --annotation "index:org.opencontainers.image.source=${REPOSITORY_URL}" \
+                --annotation "index:org.opencontainers.image.url=${url}" \
+                --annotation "index:org.opencontainers.image.licenses=${licence//_/ }" \
+                --annotation "index:org.opencontainers.image.description=Unmodified mirror of ${source}:${tag} for CI. Source: ${url}" \
+                "$from"
+              result=copied
             fi
-            docker buildx imagetools create --tag "$target" \
-              --annotation "index:org.opencontainers.image.source=${REPOSITORY_URL}" \
-              --annotation "index:org.opencontainers.image.url=${url}" \
-              --annotation "index:org.opencontainers.image.licenses=${licence//_/ }" \
-              --annotation "index:org.opencontainers.image.description=Unmodified mirror of ${source}:${tag} for CI. Source: ${url}" \
-              "${source}:${tag}"
-            # The annotations rewrite the index, so its digest changes; the per-platform manifests must not.
-            expected="$(platforms "${source}:${tag}")"
+            # The annotations rewrite the index, so its digest changes. The per-platform manifests must not.
+            expected="$(platforms "$from")"
             actual="$(platforms "$target")"
             if [ "$expected" != "$actual" ]; then
-              printf '::error::%s differs from its source\nsource:\n%s\ncopy:\n%s\n' "$target" "$expected" "$actual"
+              printf '::error::%s differs from %s\nsource:\n%s\ncopy:\n%s\n' "$target" "$from" "$expected" "$actual"
               exit 1
             fi
-            echo "| \`${target}\` | \`${source}:${tag}\` | copied |" >> "$GITHUB_STEP_SUMMARY"
+            echo "| \`${target}\` | \`${from}\` | ${result} |" >> "$GITHUB_STEP_SUMMARY"
           done <<< "$IMAGES"

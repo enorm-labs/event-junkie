@@ -66,7 +66,7 @@ jobs:
         working-directory: events-frontend
     timeout-minutes: 15
     env:
-      BUILDKIT_VERSION: v0.35.2
+      BUILDKIT_VERSION: v0.35.2@sha256:806a47f64ca083ba5729962932a9a5221cce2caf09948e20e671161835091f0c
 
     steps:
       # The whole history and every tag: the image label reads the version from them (ADR-032).
@@ -151,13 +151,14 @@ jobs:
             -v "$PWD/events-frontend/docker/nginx.conf:/etc/nginx/conf.d/default.conf:ro" \
             --entrypoint nginx "$image" -t
 
-      # BuildKit from the GHCR copy `mirror-ci-images.yml` fills, Docker Hub after it (#6751).
+      # BuildKit from the GHCR copy `mirror-ci-images.yml` fills, Docker Hub after it (#6751). The copy goes by tag,
+      # because its annotations change its index digest. The mirror holds its platforms to the pinned digest (#7155).
       - name: Pull the BuildKit image
         id: buildkit
         if: github.event_name == 'pull_request'
         working-directory: ${{ github.workspace }}
         run: |
-          image="$(scripts/ci-image.sh "ghcr.io/enorm-labs/buildkit:${BUILDKIT_VERSION}" "moby/buildkit:${BUILDKIT_VERSION}")"
+          image="$(scripts/ci-image.sh "ghcr.io/enorm-labs/buildkit:${BUILDKIT_VERSION%@*}" "moby/buildkit:${BUILDKIT_VERSION}")"
           echo "image=${image}" >> "$GITHUB_OUTPUT"
 
       - name: Set up Docker Buildx
