@@ -1,5 +1,6 @@
 package de.norm.events.scraper
 
+import de.norm.events.common.toNfc
 import de.norm.events.common.withoutControlChars
 import de.norm.events.event.ArtistRole
 import de.norm.events.event.EventArtistEntity
@@ -198,13 +199,13 @@ data class ScrapedEvent(
         )
 
     /**
-     * The title as stored: cleaned by [cleanEventTitle] for every source, then the sold-out marker and a
+     * The title as stored: composed to NFC (#7219), cleaned by [cleanEventTitle] for every source, then the sold-out marker and a
      * status note removed once [toEventEntity] has read the flag and the status off it (#2008, #2971).
      * Dedup and slug collisions key on this too, so they agree with the stored slug. A scraper that
      * builds `sourceId` or artists from the title still cleans it first, so that identity does not
      * depend on this step.
      */
-    fun storedTitle(): String = stripTitleStatusMarker(stripSoldOutMarker(cleanEventTitle(title).text))
+    fun storedTitle(): String = stripTitleStatusMarker(stripSoldOutMarker(cleanEventTitle(title.toNfc()).text))
 
     /**
      * The genre as stored: null when it only repeats the title, which says nothing about the music.
@@ -213,8 +214,8 @@ data class ScrapedEvent(
      */
     fun storedGenre(): String? = genre?.takeUnless { genreRepeatsTitle() }
 
-    /** The subtitle as stored: null when it only repeats [storedTitle], ignoring case and spacing, which adds nothing to it. */
-    fun storedSubtitle(): String? = subtitle?.takeUnless { comparable(it) == comparable(storedTitle()) }
+    /** The subtitle as stored, composed to NFC: null when it only repeats [storedTitle], ignoring case and spacing, which adds nothing to it. */
+    fun storedSubtitle(): String? = subtitle?.toNfc()?.takeUnless { comparable(it) == comparable(storedTitle()) }
 
     fun genreRepeatsTitle(): Boolean {
         val stated = genre?.let(::comparable)
@@ -250,13 +251,17 @@ data class ScrapedEvent(
         slugDiscriminator: String? = null,
         licences: SourceLicences = SourceLicences.UNKNOWN_SOURCE
     ): EventEntity =
+        // Text is composed first: a venue that writes `ü` as `u` and U+0308 stores the one character a keyboard types (#7219).
         // A pasted control character goes (#6338), and fake bold letters become plain ones, so the language detection reads
         // words. Every source's description is cut before its language is detected, so the venue's own second language wins
         // over a machine translation (#2986). A rule left at either edge goes (#3062), and so does an e-mail address
         // (LEGAL.md §7.3a).
         copy(
-            description = description?.withoutControlChars()?.let(::plainMathAlphanumerics),
-            descriptionAlt = descriptionAlt?.withoutControlChars()?.let(::plainMathAlphanumerics)
+            title = title.toNfc(),
+            subtitle = subtitle?.toNfc(),
+            statusNote = statusNote?.toNfc(),
+            description = description?.toNfc()?.withoutControlChars()?.let(::plainMathAlphanumerics),
+            descriptionAlt = descriptionAlt?.toNfc()?.withoutControlChars()?.let(::plainMathAlphanumerics)
         ).withBilingualDescriptionSplit()
             .let {
                 it.copy(

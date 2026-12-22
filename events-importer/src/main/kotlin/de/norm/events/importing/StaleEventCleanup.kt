@@ -1,5 +1,6 @@
 package de.norm.events.importing
 
+import de.norm.events.common.toNfc
 import de.norm.events.event.EventChangeLog
 import de.norm.events.event.EventEntity
 import de.norm.events.event.EventRepository
@@ -186,8 +187,8 @@ internal fun datesMovedByRekey(
     }
 }
 
-/** A title compared case-blind and with its whitespace collapsed. */
-private fun String.normalizedTitle(): String = trim().replace(WHITESPACE, " ").lowercase()
+/** A title compared composed (#7219), case-blind and with its whitespace collapsed. */
+private fun String.normalizedTitle(): String = toNfc().trim().replace(WHITESPACE, " ").lowercase()
 
 private val WHITESPACE = Regex("\\s+")
 
