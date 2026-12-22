@@ -1,5 +1,6 @@
 package de.norm.events.promoter
 
+import de.norm.events.common.COOPERATION_REGEX
 import de.norm.events.common.NameArbs
 import de.norm.events.slug.SlugGenerator
 import io.kotest.matchers.shouldBe
@@ -15,7 +16,7 @@ import io.kotest.property.checkAll
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Test
 
-/** Properties of [canonicalPromoterName] and [isNonPromoterName] for any credit: [PromoterNormalizerTest] pins the examples. */
+/** Properties of [canonicalPromoterName], [isNonPromoterName] and [splitCoBilledPromoter] for any credit: [PromoterNormalizerTest] pins the examples. */
 class PromoterNormalizerPropertyTest {
     @Test
     fun `normalizing a canonical name changes nothing`() =
@@ -76,6 +77,22 @@ class PromoterNormalizerPropertyTest {
             }
         }
 
+    @Test
+    fun `a cooperation credit splits into its organiser and its partner`() =
+        runTest {
+            checkAll(NAME, Arb.element(COOPERATIONS), NAME) { organiser, phrase, partner ->
+                splitCoBilledPromoter("$organiser $phrase $partner") { false } shouldBe listOf(organiser, partner)
+            }
+        }
+
+    @Test
+    fun `a credit without a cooperation phrase stays whole`() =
+        runTest {
+            checkAll(CREDIT) { raw ->
+                if (!COOPERATION_REGEX.containsMatchIn(raw) && raw.isNotBlank()) cooperationPromoterParts(raw) shouldBe listOf(raw.trim())
+            }
+        }
+
     private fun slug(raw: String): String = SlugGenerator.slugify(canonicalPromoterName(raw))
 
     private companion object {
@@ -107,6 +124,9 @@ class PromoterNormalizerPropertyTest {
                 "prsnt:"
             )
 
+        /** The phrases that join an organiser to its partner, in the spellings credits use. */
+        val COOPERATIONS = listOf("in Kooperation mit", "in Zusammenarbeit mit", "IN KOOPERATION MIT", "in  Kooperation mit")
+
         /** Four letters or more in every word, so no word is an initialism the guard keeps capitals or a descriptor for. */
         private val WORD: Arb<String> =
             Arb
@@ -131,6 +151,7 @@ class PromoterNormalizerPropertyTest {
         val CREDIT: Arb<String> =
             Arb.choice(
                 Arb.bind(Arb.list(TOKEN, 1..5), Arb.element(" ", "  ", " \t")) { tokens, space -> tokens.joinToString(space) },
+                Arb.bind(NAME, Arb.element(COOPERATIONS), NAME) { organiser, phrase, partner -> "$organiser $phrase $partner" },
                 NameArbs.anyName
             )
     }

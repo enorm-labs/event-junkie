@@ -550,6 +550,29 @@ class PromoterNormalizerTest {
     }
 
     @Test
+    fun `splits a cooperation credit into its organiser and its partner whether or not a side is stored (#7152)`() {
+        val split = { raw: String -> splitCoBilledPromoter(raw) { false } }
+        assertSoftly {
+            split("Stadt Ludwigsfelde in Kooperation mit Pro Ludwigsfelde e. V.") shouldBe listOf("Stadt Ludwigsfelde", "Pro Ludwigsfelde e. V.")
+            // The Heimathafen credits of #5672, after its scraper takes off "Eine Veranstaltung von".
+            split("Altneuland Press in Kooperation mit der Heinrich-Böll-Stiftung") shouldBe listOf("Altneuland Press", "Heinrich-Böll-Stiftung")
+            split("Altneuland Press in Zusammenarbeit mit dem Haus für Poesie") shouldBe listOf("Altneuland Press", "Haus für Poesie")
+            split("ALTNEULAND PRESS IN KOOPERATION MIT Die Gorillas Show GbR") shouldBe listOf("ALTNEULAND PRESS", "Die Gorillas Show GbR")
+            // Neither phrase, or the phrase with no organiser before it: one promoter.
+            split("Stadt Ludwigsfelde") shouldBe listOf("Stadt Ludwigsfelde")
+            split("Kooperation Berlin") shouldBe listOf("Kooperation Berlin")
+            split("In Kooperation mit Pro Ludwigsfelde") shouldBe listOf("In Kooperation mit Pro Ludwigsfelde")
+        }
+    }
+
+    @Test
+    fun `splits each side of a cooperation credit as a co-billing too`() {
+        val stored = setOf("crunch-tapes")
+        splitCoBilledPromoter("Stadt Ludwigsfelde in Kooperation mit Crunch Tapes & Positive Transmitter") { it in stored } shouldBe
+            listOf("Stadt Ludwigsfelde", "Crunch Tapes", "Positive Transmitter")
+    }
+
+    @Test
     fun `splits a co-billing at a spaced times sign whether or not a side is stored`() {
         val split = { raw: String -> splitCoBilledPromoter(raw) { false } }
         assertSoftly {
