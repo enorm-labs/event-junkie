@@ -10914,6 +10914,68 @@ Accept: application/json
 %}
 
 # ————————————————————————————————————————————————————————————
+# Neuköllner Oper
+# ————————————————————————————————————————————————————————————
+
+### --- Create Neuköllner Oper venue ---
+POST {{importer-host}}/api/admin/venues
+Content-Type: application/json
+
+{
+    "name": "Neuköllner Oper",
+    "address": "Karl-Marx-Straße 131–133",
+    "city": "Berlin",
+    "postalCode": "12043",
+    "district": "neukoelln",
+    "latitude": 52.4775631,
+    "longitude": 13.439333,
+    "websiteUrl": "https://www.neukoellneroper.de/",
+    "instagramUrl": "https://www.instagram.com/neukoellneroper/",
+    "description": "The free scene's music theatre, founded in 1977 by the composer Winfried Radeke and at home in the ballroom of the Passage Neukölln since 1988. It plays new music theatre between opera, musical and pop, often premieres, with a youth programme of its own.",
+    "descriptionLanguage": "en",
+    "descriptionAlt": "Das Musiktheater der freien Szene, 1977 vom Komponisten Winfried Radeke gegründet und seit 1988 im Ballsaal der Passage Neukölln zu Hause. Es spielt neues Musiktheater zwischen Oper, Musical und Pop, oft als Uraufführung, dazu ein eigenes Jugendprogramm.",
+    "descriptionAltLanguage": "de",
+    "venueTypes": ["theatre"]
+}
+
+> {%
+    client.global.set("venue_id_neukollner_oper", response.body.id);
+    client.test("Neuköllner Oper venue created", function () {
+        client.assert(response.status === 201, "Expected 201 but got " + response.status);
+    });
+%}
+
+### --- Create Neuköllner Oper event source ---
+POST {{importer-host}}/api/admin/event-sources
+Content-Type: application/json
+
+{
+    "venueId": {{venue_id_neukollner_oper}},
+    "name": "Neuköllner Oper",
+    "url": "https://www.neukoellneroper.de/spielplan/",
+    "sourceType": "NEUKOELLNER_OPER",
+    "enabled": true,
+    "importIntervalMinutes": 1440,
+    "maxRetries": 3
+}
+
+> {%
+    client.test("Neuköllner Oper event source created", function () {
+        client.assert(response.status === 201, "Expected 201 but got " + response.status);
+    });
+%}
+
+### --- Trigger initial Neuköllner Oper import ---
+POST {{importer-host}}/api/admin/event-sources/neukollner-oper/import
+Accept: application/json
+
+> {%
+    client.test("Neuköllner Oper import triggered", function () {
+        client.assert(response.status === 202, "Expected 202 but got " + response.status);
+    });
+%}
+
+# ————————————————————————————————————————————————————————————
 # Nil StudentInnenkeller — not imported
 # ————————————————————————————————————————————————————————————
 

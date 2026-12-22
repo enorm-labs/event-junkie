@@ -144,6 +144,7 @@ import de.norm.events.scraper.morphine.MORPHINE_LIMITATIONS
 import de.norm.events.scraper.nachtklub808.NACHTKLUB_808_LIMITATIONS
 import de.norm.events.scraper.neuekammerspiele.NEUE_KAMMERSPIELE_LIMITATIONS
 import de.norm.events.scraper.neuezukunft.NEUE_ZUKUNFT_LIMITATIONS
+import de.norm.events.scraper.neukoellneroper.NEUKOELLNER_OPER_LIMITATIONS
 import de.norm.events.scraper.ohm.OHM_LIMITATIONS
 import de.norm.events.scraper.olympiastadion.OLYMPIASTADION_LIMITATIONS
 import de.norm.events.scraper.orangerie.ORANGERIE_LIMITATIONS
@@ -387,6 +388,7 @@ object AcceptedLimitations {
             NACHTKLUB_808_LIMITATIONS,
             NEUE_KAMMERSPIELE_LIMITATIONS,
             NEUE_ZUKUNFT_LIMITATIONS,
+            NEUKOELLNER_OPER_LIMITATIONS,
             OHM_LIMITATIONS,
             OLYMPIASTADION_LIMITATIONS,
             ORANGERIE_LIMITATIONS,

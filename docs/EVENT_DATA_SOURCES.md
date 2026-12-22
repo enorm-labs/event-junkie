@@ -22,8 +22,8 @@ repairing live in the [issue tracker](https://github.com/enorm-labs/event-junkie
 
 | Status                              | Meaning                                                                              | Count |
 | ----------------------------------- | ------------------------------------------------------------------------------------ | ----: |
-| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   248 |
-| 🔨 [Ready](#-ready-to-implement)    | Website analyzed, listings are scrapable — these are the next importers to build     |     6 |
+| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   249 |
+| 🔨 [Ready](#-ready-to-implement)    | Website analyzed, listings are scrapable — these are the next importers to build     |     5 |
 | ⛔ [Blocked](#-blocked--deferred)   | Website analyzed, but no usable listings (no programme page, JS-only, or too sparse) |   155 |
 | 📣 [Promoters](#-promoters)         | Cross-venue listings; enrich the venues' own events, never add events (ADR-043)      |    19 |
 | ❓ [Unanalyzed](#-not-analyzed-yet) | URL recorded, but the website still needs a first look                               |     5 |
@@ -186,6 +186,7 @@ schema change.
 | MS Hoppetosse                    | https://hoppetosse.berlin/                                                                | Techno Club  | Shares the CdV listing; winter location only                                        |
 | Neue Kammerspiele                | https://neuekammerspiele.de/                                                              | Theater      | TEC REST API; films out by genre category; game nights and broadcasts out           |
 | Neue Zukunft                     | https://neue-zukunft.org/                                                                 | Club         | Elfsight Event Calendar widget API                                                  |
+| Neuköllner Oper                  | https://www.neukoellneroper.de/spielplan/                                                 | Theater      | WordPress month pages; production pages, EN twin                                    |
 | Ofenhaus am Gaswerk              | https://www.bigfeeling-events.de/de/veranstaltungen                                       | Concert Hall | BigFeeling Drupal list, its own cards + event pages                                 |
 | OHM                              | https://ohmberlin.com/                                                                    | Techno Club  | Year-less dd/MM; only 1–3 nights listed at a time                                   |
 | Olympiastadion Berlin            | https://olympiastadion.berlin/termine-und-tickets/                                        | Arena        | WordPress; list + detail; sport dropped on the event page                           |
@@ -289,7 +290,7 @@ schema change.
 | Zosch                            | https://www.zosch-berlin.de/                                                              | Bar          | Laravel start page; year from the body id                                           |
 | Zur Klappe                       | https://zurklappe.org/events                                                              | Techno Club  | Next.js flight payload; no genre or prices                                          |
 
-248 importer classes cover 248 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
+249 importer classes cover 249 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
 `EventSource` entries, the sources against the rows above. The two numbers are equal by chance. Kantine am Berghain is the
 only source without a class of its own. It shares the Berghain importer, and its rows have their own `sourceId` prefix,
 `kantine_am_berghain:`. Ballhaus Berlin is the opposite case. Its class exists, but it has no source, because its
@@ -326,7 +327,7 @@ test fixtures supply most of the "one field" rows, because a listing page usuall
   that one description holds both languages, with a marker between them.
 - **Evidence** is the page that shows the second language. A _captured page_ is a fixture that the scraper tests read.
 
-90 sources have a second language, 155 have none, and 3 are unknown. Thirty-four translate the event text on a second page.
+91 sources have a second language, 155 have none, and 3 are unknown. Thirty-five translate the event text on a second page.
 Twelve put both languages in one field.
 
 The importer cuts the description of every source at its marker (`withBilingualDescriptionSplit`). It does this before
@@ -334,11 +335,11 @@ it stores the row, and only when the scraper gave no second language. The second
 language. Each half must read as German or English, so a Russian half stays in the whole text. The SO36 and Zig Zag
 scrapers cut their own text first. Their cut reads line breaks or a pointer line that the stored text does not keep.
 
-Twenty-two importers also read the page in the other language. They store its event text as the publisher's second language:
+Twenty-three importers also read the page in the other language. They store its event text as the publisher's second language:
 
 - Bar Tausend, Columbiahalle and Radialsystem read the English listing. This adds one request to each run.
-- Nine theatres read the English page of each production. They are Bar jeder Vernunft, TIPI am Kanzleramt, Theater im Delphi, the Maxim Gorki Theater and the
-  Chamäleon. The others are the Berliner Ensemble, the Schaubühne, the Sophiensæle and the Ballhaus Ost. This adds one request for each production.
+- Ten theatres read the English page of each production. They are Bar jeder Vernunft, TIPI am Kanzleramt, Theater im Delphi, the Maxim Gorki Theater and the
+  Chamäleon. The others are the Berliner Ensemble, the Schaubühne, the Sophiensæle, the Ballhaus Ost and the Neuköllner Oper. This adds one request for each production.
 - silent green reads the English page of each programme entry. This adds one request for each entry.
 - Olympiastadion Berlin reads the English page of each event it keeps. This adds one request for each such event.
 - Orania.Berlin reads the German page of each concert. This adds one request for each concert.
@@ -502,6 +503,7 @@ the upsert stores none.
 | MS Hoppetosse                    | No              | —                                                    | —                  |                                                                                                                                    |
 | Neue Kammerspiele                | No              | —                                                    | —                  |                                                                                                                                    |
 | Neue Zukunft                     | No              | —                                                    | —                  |                                                                                                                                    |
+| Neuköllner Oper                  | Yes             | `/en/performance/<slug>/` linked by `hreflang`       | Translated         | https://www.neukoellneroper.de/en/performance/blue-hour/                                                                           |
 | Ofenhaus am Gaswerk              | No              | —                                                    | —                  |                                                                                                                                    |
 | OHM                              | No              | —                                                    | —                  |                                                                                                                                    |
 | Olympiastadion Berlin            | Yes             | `/en/` path, `hreflang`                              | Translated         | https://olympiastadion.berlin/en/dates-and-tickets/                                                                                |
@@ -623,14 +625,13 @@ Colosseum and Gärten der Welt. They reached this document only through Loft, Pu
 the other direction, DNA. CLUB's 23 RA events appear nowhere in the venue's own calendar. Weight a promoter mention at
 least as heavily as an RA count when the next batch is prioritised.
 
-| Name            | URL                                            | Type    | Priority | Comment                                                                            |
-| --------------- | ---------------------------------------------- | ------- | -------- | ---------------------------------------------------------------------------------- |
-| KuBiZ           | https://www.kubiz-wallenberg.de/               | Other   | Low      | WordPress posts; date in the title; jazz about monthly                             |
-| Villa Kuriosum  | https://www.villakuriosum.net/veranstaltungen/ | Other   | Low      | TEC REST API; 37 events in 2026, mostly workshops                                  |
-| Neuköllner Oper | https://www.neukoellneroper.de/spielplan/      | Theater | Medium   | WordPress `?month=N` pages; REST `play` holds the run; music theatre               |
-| RambaZamba      | https://www.rambazamba-theater.de/de/spielplan | Theater | Low      | Kirby static page; each title split into one span per letter                       |
-| TD Berlin       | https://td.berlin/spielplan                    | Theater | Low      | iCal `spielplan.ics` in UTC; play pages `/stuecke/<slug>`; `td-berlin.com` is dead |
-| Zirkus Mond     | https://zirkusmond.de/shows                    | Theater | Low      | Server-rendered `/shows`, `DD.MM.YY at HH:MM`; the house announces a move          |
+| Name           | URL                                            | Type    | Priority | Comment                                                                            |
+| -------------- | ---------------------------------------------- | ------- | -------- | ---------------------------------------------------------------------------------- |
+| KuBiZ          | https://www.kubiz-wallenberg.de/               | Other   | Low      | WordPress posts; date in the title; jazz about monthly                             |
+| Villa Kuriosum | https://www.villakuriosum.net/veranstaltungen/ | Other   | Low      | TEC REST API; 37 events in 2026, mostly workshops                                  |
+| RambaZamba     | https://www.rambazamba-theater.de/de/spielplan | Theater | Low      | Kirby static page; each title split into one span per letter                       |
+| TD Berlin      | https://td.berlin/spielplan                    | Theater | Low      | iCal `spielplan.ics` in UTC; play pages `/stuecke/<slug>`; `td-berlin.com` is dead |
+| Zirkus Mond    | https://zirkusmond.de/shows                    | Theater | Low      | Server-rendered `/shows`, `DD.MM.YY at HH:MM`; the house announces a move          |
 
 **The [Clubcommission member list](https://www.clubcommission.de/members/) was read on 2026-10-03.** Its 187 members gave
 seven rows here, which are all imported now, and 26 rows in [Blocked](#-blocked--deferred). The rest are party collectives,
