@@ -123,7 +123,9 @@ The versions are in `validate-workflows.yml`; `/verify` runs both. The rules tha
   `build-backend.yml`, `compose.yaml`'s Postgres and mailpit in `http-test.yml` — is pulled before Gradle with `ci-image.sh --as`, which tags it under
   that name: Testcontainers and compose use an image already present. **Every `setup-buildx-action` starts its builder from `moby/buildkit` at
   `BUILDKIT_VERSION`** (#6751): a step before it runs `ci-image.sh` and hands the reference to `driver-opts: image=`. The mirror's own builder is the
-  exception, because its run fills the copy. A new image follows the pattern: a GHCR source first, a line in the mirror.
+  exception, because its run fills the copy. **`BUILDKIT_VERSION` is `tag@sha256:…`** (#7155): Docker Hub is pulled by that digest, and the GHCR copy by
+  its tag, because the mirror's annotations change the copy's index digest. The mirror copies from the digest and checks the copy's platforms against
+  it on every run. A new image follows the pattern: a GHCR source first, a line in the mirror.
 - `ghcr-prune.yml` (#6595) — deletes old snapshot versions from the five packages `release.yml` publishes, with `scripts/ghcr-prune.py`. Keeps every
   release, the newest 100 snapshots and what a cluster resolves. **A snapshot goes with its untagged children and its `sha256-…` referrer tag**, and
   an untagged version that a kept one references stays. **Daily, one API call every four seconds and at most 5,000 a run**, because the

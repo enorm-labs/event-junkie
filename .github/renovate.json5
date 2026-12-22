@@ -121,13 +121,12 @@
   // seventeenth, and `BUILDKIT_VERSION` the eighteenth (#6751). `squawk-cli` comes from PyPI and lychee
   // from Docker Hub, because those are what the workflows run.
   //
-  // **`BUILDKIT_VERSION` reads only the `v<digit>` releases**: moby/buildkit also releases the Dockerfile
-  // frontend as `dockerfile/1.x`, and an `extractVersionTemplate` that does not match drops a release.
-  //
-  // **`ZAP_IMAGE` is the one pin here that is an image reference with a digest**, `tag@sha256:…`,
-  // because dast.yml runs it with `docker run` and a tag on GHCR is mutable. The `docker` datasource
-  // reads `currentValue` and `currentDigest` from one match and moves both, so the digest is never
-  // stale against its tag.
+  // **`ZAP_IMAGE` and `BUILDKIT_VERSION` are image references with a digest**, `tag@sha256:…`, because a
+  // tag is mutable: dast.yml runs ZAP with `docker run`, and BuildKit builds the images `release.yml`
+  // signs (#7155). The `docker` datasource reads `currentValue` and `currentDigest` from one match and
+  // moves both, so the digest is never stale against its tag. BuildKit's `v` stays inside `currentValue`,
+  // because the `docker` datasource answers with the tag as it is. `semver` reads a `v` tag and skips the
+  // `-rootless` and `-rc` tags. The next rule is for `github-releases` only.
   //
   // **A pin written with a `v` keeps it outside `currentValue`** (`SHFMT_VERSION:\\s*v(?<currentValue>…)`).
   // `extractVersionTemplate` strips the `v` from the release tag, so a captured `v3.14.1` came back as
@@ -277,10 +276,10 @@
     {
       customType: 'regex',
       managerFilePatterns: ['/^\\.github/workflows/.*\\.ya?ml$/'],
-      matchStrings: ['BUILDKIT_VERSION:\\s*v(?<currentValue>\\S+)'],
+      matchStrings: ['BUILDKIT_VERSION:\\s*(?<currentValue>v[^@\\s]+)@(?<currentDigest>sha256:[0-9a-f]{64})'],
       depNameTemplate: 'moby/buildkit',
-      datasourceTemplate: 'github-releases',
-      extractVersionTemplate: '^v(?<version>\\d.*)$',
+      datasourceTemplate: 'docker',
+      versioningTemplate: 'semver',
     },
   ],
 
