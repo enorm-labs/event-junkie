@@ -11,7 +11,9 @@ validate-python.yml runs it. Reaches no network, starts no browser and writes on
 import argparse
 import datetime
 import importlib.util
+import json
 import pathlib
+import re
 import sys
 import tempfile
 
@@ -111,8 +113,8 @@ def calendar_faults(m):
                 faults.append(f"{row['due']}: no {row['name']} post is due that day")
             continue
         start, end = (datetime.date.fromisoformat(row[x]) for x in ("from", "to"))
-        # A holiday goes out three to five days before, a festival up to ten.
-        if row["action"] != "post" or not 3 <= (start - due).days <= 10 or end < start or due in days:
+        # A holiday goes out three to five days before, a festival up to ten, the numbers the day before.
+        if row["action"] != "post" or not 1 <= (start - due).days <= 10 or end < start or due in days:
             faults.append(f"{row['due']}: {row['name']}")
         days.add(due)
     return faults
@@ -198,7 +200,126 @@ def main():
     turned = m.rotate(fresh, "ink")
     insta = "https://www.instagram.com/"
 
+    mon, sun = date(2026, 12, 21), date(2026, 12, 27)
+    week_events = [
+        event("p1", "2026-12-26", eventType="PARTY", free=True),
+        event("p2", "2026-12-26", eventType="PARTY"),
+        event("p3", "2026-12-26", eventType="PARTY", pricePresale=4.5),
+        event("c1", "2026-12-22", eventType="CONCERT"),
+        event(
+            "c2",
+            "2026-12-25",
+            eventType="CONCERT",
+            pricePresale=70,
+            venue={"slug": "rso", "name": "RSO", "district": "friedrichshain"},
+        ),
+        event("s1", "2026-12-23", eventType="SHOW"),
+        event("x", "2026-12-23", eventType="SHOW", status="CANCELLED"),
+        event("later", "2026-12-28", eventType="SHOW"),
+    ]
+    families = {"House": "electronic", "Techno": "electronic", "Jazz": "jazz-blues", "Rock": "rock"}
+    tagged = [
+        event("g1", "2026-12-22", genreTags=["House", "Techno"]),
+        event("g2", "2026-12-22", genreTags=["Techno"]),
+        event("g3", "2026-12-23", genreTags=["Jazz", "House"]),
+        event("g4", "2026-12-23", genreTags=["Jazz"]),
+        event("g5", "2026-12-24", genreTags=["Rock", "1930s"]),
+    ]
+    by_genre = m.tally(tagged, mon, sun, families)
+    counted = m.tally(week_events, mon, sun)
+    featured = m.tally(week_events, mon, sun, features={"children": 5, "open_stage": 0})
+    with_children = m.draft_numbers(featured, mon, sun)
+    sparse = m.tally([event("a", "2026-12-22", eventType="COMEDY")], mon, sun)
+    numbers = m.draft_numbers(counted, mon, sun)
+    thin = m.draft_numbers(sparse, mon, sun)
+    filled_numbers = m.numbered(numbers, counted)
+    numbers_html = m.slides(filled_numbers, {}, str, LABELS)
+    with_fact = m.stat_slides(numbers | {"slides": [*numbers["slides"], {"stat": "district"}]})
+    found_facts = m.facts(counted)
+
     checks = [
+        ("a numbers post counts only what still happens that week", counted["count"] == "6"),
+        (
+            "the busiest and the quietest day",
+            (counted["busiest_day"], counted["busiest"], counted["quietest"]) == ("Saturday", "3", "0"),
+        ),
+        ("1 in N is free", (counted["free"], counted["one_in"]) == ("1", "6")),
+        (
+            "the three biggest types, as plurals",
+            (counted["first_type"], counted["second_type"], counted["third_type"]) == ("parties", "concerts", "shows"),
+        ),
+        (
+            "the busiest district and the next one",
+            (counted["district"], counted["district_n"], counted["next_district"])
+            == ("Kreuzberg", "5", "Friedrichshain"),
+        ),
+        (
+            "an event counts once in each family its tags name",
+            [(by_genre[f"{x}_genre"], by_genre[f"{x}_genre_n"]) for x in ("first", "second", "third")]
+            == [("Electronic", "3"), ("Jazz & Blues", "2"), ("Rock & Indie", "1")],
+        ),
+        ("a week without three families has no genre slide", "first_genre" not in counted),
+        ("the events for children are counted", featured["children"] == "5" and "open_stage" not in featured),
+        (
+            "the children get a slide and a caption line",
+            "children" in [x["stat"] for x in with_children["slides"]]
+            and "{children} for children." in with_children["caption"]
+            and "for children" not in numbers["caption"],
+        ),
+        (
+            "day against night, by the stated start only",
+            m.tally(
+                [
+                    event("d", "2026-12-22", startTime="14:00:00"),
+                    event("n", "2026-12-22", startTime="21:00:00"),
+                    event("guess", "2026-12-22", startTime="12:00:00", assumedStartTime=True),
+                ],
+                mon,
+                sun,
+            )["day"]
+            == "1",
+        ),
+        (
+            "a party of three days is a fact",
+            m.longest_party(
+                [
+                    event("long", "2026-12-23", eventType="PARTY", endDate="2026-12-27", endTime="10:00:00"),
+                    event("night", "2026-12-26", eventType="PARTY", endDate="2026-12-27", endTime="08:00:00"),
+                ]
+            )
+            == {
+                "longest_hours": 84,
+                "longest_title": "Long",
+                "longest_venue": "Club",
+                "longest_from": "Wednesday 22:00",
+                "longest_to": "Sunday 10:00",
+            },
+        ),
+        (
+            "a long club night is no fact",
+            m.longest_party([event("night", "2026-12-26", eventType="PARTY", endDate="2026-12-28", endTime="08:00:00")])
+            == {},
+        ),
+        ("the span of ticket prices", (counted["cheapest"], counted["dearest"]) == ("€4.50", "€70")),
+        (
+            "a numbers draft has a slide for each number the week has, and no fact",
+            [x["stat"] for x in numbers["slides"]] == ["count", "free", "busiest", "types"],
+        ),
+        (
+            "the draft offers the week's facts",
+            found_facts["prices"] == "€4.50 to €70: the cheapest ticket this week, and the dearest.",
+        ),
+        ("a week with no facts offers none", m.facts(sparse) == {}),
+        (
+            "a fact added by its name takes its texts and the inner ground",
+            with_fact["slides"][-1]
+            == {"look": "ink", "title": "{district_n}", "text": m.FACTS["district"][1], "stat": "district"},
+        ),
+        ("a thin week leaves out the numbers it lacks", [x["stat"] for x in thin["slides"]] == ["count", "busiest"]),
+        ("a thin week's caption has no empty braces", "{" not in m.numbered(thin, sparse)["caption"]),
+        ("a slide whose number is gone is named", m.stat_gaps(numbers, sparse)[0].startswith("the free slide")),
+        ("a filled numbers post has no braces left", not re.search(r"\{\w+\}", json.dumps(filled_numbers))),
+        ("a stat slide shows its number large", ">6</div>" in numbers_html[1] and 'class="stat"' in numbers_html[1]),
         ("Monday is for the week", "instagram-post week" in said["monday"][0]),
         ("Wednesday is for the gems", "instagram-post gems" in said["wednesday"][0]),
         ("Thursday is for the weekend", "instagram-post weekend" in said["thursday"][0]),

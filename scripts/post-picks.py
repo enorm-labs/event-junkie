@@ -278,8 +278,9 @@ def fetch_fresh(env, site, today):
     return events
 
 
-def add_arguments(parser):
-    parser.add_argument("kind", choices=sorted(PER_DAY), help="the post to suggest for")
+def add_arguments(parser, extra=()):
+    """The arguments of a suggestion. [extra] adds post kinds that take the window but no picks."""
+    parser.add_argument("kind", choices=sorted([*PER_DAY, *extra]), help="the post to suggest for")
     parser.add_argument("--from", dest="start", type=datetime.date.fromisoformat, metavar="DATE", help="first day")
     parser.add_argument("--to", dest="end", type=datetime.date.fromisoformat, metavar="DATE", help="last day")
     parser.add_argument("--per-day", type=int, metavar="N", help="events a day, your picks included")

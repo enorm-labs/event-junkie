@@ -21,7 +21,7 @@ footer{display:flex;justify-content:space-between;align-items:flex-end;font-size
 .stamp svg{width:100%;height:auto;display:block}
 .mid{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:70px;padding-bottom:20px}
 /* The headline block keeps clear of the stamp below it. */
-.cover footer{margin-top:70px}
+.cover footer,.stat footer{margin-top:70px}
 /* The last slide ends on the brand: the stamp large and tilted, the address under it. */
 .end .mid{gap:50px}
 .end footer{flex-direction:column;align-items:flex-start;gap:28px}

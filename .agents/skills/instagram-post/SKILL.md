@@ -1,7 +1,7 @@
 ---
 name: instagram-post
-description: "An Instagram post for @eventjunkie.berlin, from the operator's picks to slides and a caption: the weekly posts (`week`, `fresh`, `gems`, `weekend`) or a big date such as New Year's Eve; checks every event again, and publishes only on the operator's word. Use when asked for an Instagram post, or when `/daily-check` names one."
-argument-hint: "[week|fresh|weekend|gems|<big date>]"
+description: "An Instagram post for @eventjunkie.berlin, from the operator's picks to slides and a caption: the weekly posts (`week`, `fresh`, `gems`, `weekend`), the monthly `numbers`, or a big date such as New Year's Eve; checks every event again, and publishes only on the operator's word. Use when asked for an Instagram post, or when `/daily-check` names one."
+argument-hint: "[week|fresh|weekend|gems|numbers|<big date>]"
 ---
 
 # Instagram Post
@@ -28,12 +28,18 @@ Never two posts on one day. A big date takes the place of a weekly post that fal
 | A holiday  | Three to five days before                       | Christmas, New Year's Eve, 1 May: the days of its calendar row | By hand, from the window |
 | A festival | Five to ten days before, on Friday where it can | The festival's days, and the nights around it                  | By hand, from the window |
 | Year ahead | About 4 January                                 | The big shows of the year already on sale                      | One or two a month       |
+| `numbers`  | The first Sunday of a month                     | The week after it, counted: no events, only numbers            | None: the script counts  |
 
 - **`week`, `gems` and `weekend`** start from the operator's picks and the suggestions of `post-picks.py`.
 - **`fresh`** says the events are new on the site, never "just announced", and every event gets a `line` (see the rules). Its draft needs the forward.
 - **A big date** (holiday, festival, year ahead) has no draft command: write its post file by hand, then run `post-slides.py rotate <folder>`.
 - **A festival post** names only a festival the site lists, on the dates the site has. It is no ad: the festival is one pick among the nights around it.
 - **The year ahead** takes big shows that are on sale. A sold-out show cannot go on a slide.
+- **`numbers`** has its draft command, and needs no forward. Every number is a brace the script fills, and `build` counts it again. Type no number,
+  and keep the line that says the real numbers are higher: the site counts only what the venues publish.
+- **A fact goes last only when one stands out.** `draft` prints the week's facts (the busiest district, the span of ticket prices, the open stages, day against night, and a party of three days or more when a week has one). Show them to the
+  operator, and add one as `{"stat": "district"}` only on their word. No fact is a fine week: the post goes without one. A fact is never a joke at a
+  venue's expense.
 
 ## The grounds
 
