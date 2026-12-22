@@ -1,5 +1,6 @@
 package de.norm.events.scraper.heimathafen
 
+import de.norm.events.common.COOPERATION_REGEX
 import de.norm.events.scraper.blankToNull
 
 /**
@@ -13,7 +14,7 @@ internal fun organiserPromoters(text: String): List<String> {
     HOUSE_COOPERATION.find(text)?.let { return houseCooperationPartners(text.substring(it.range.last + 1)) }
     val intro = ORGANISER_INTRO.find(text) ?: return emptyList()
     val credit = text.substring(intro.range.last + 1).substringBefore('/')
-    val parts = credit.split(COOPERATION, limit = 2)
+    val parts = credit.split(COOPERATION_REGEX, limit = 2)
     if (intro.isGenitive() && AND.containsMatchIn(parts.first())) return emptyList()
     val partners = parts.getOrNull(1)?.split(PARTNER_SEPARATOR).orEmpty()
     return (listOf(parts.first()) + partners)
@@ -76,10 +77,7 @@ private val HOUSE_COOPERATION =
         RegexOption.IGNORE_CASE
     )
 
-/** Joins a `von` credit to its partners: `Altneuland Press in Kooperation mit der Heinrich-Böll-Stiftung`. */
-private val COOPERATION = Regex("""\s+in\s+(?:kooperation|zusammenarbeit)\s+mit\s+""", RegexOption.IGNORE_CASE)
-
-/** Separates the partners after [COOPERATION]: `Literatur LIVE, dem Heimathafen Neukölln und der Thalia Buchhandlung`. */
+/** Separates the partners after [COOPERATION_REGEX]: `Literatur LIVE, dem Heimathafen Neukölln und der Thalia Buchhandlung`. */
 private val PARTNER_SEPARATOR = Regex(""",\s+|\s+und\s+""")
 
 private val LIST_COMMA = Regex(""",\s+""")

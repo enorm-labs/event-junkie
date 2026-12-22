@@ -7,6 +7,7 @@ import de.norm.events.promoter.PromoterEntity
 import de.norm.events.promoter.PromoterRepository
 import de.norm.events.promoter.canonicalPromoterName
 import de.norm.events.promoter.coBilledPromoterParts
+import de.norm.events.promoter.cooperationPromoterParts
 import de.norm.events.promoter.isNonPromoterName
 import de.norm.events.promoter.splitCoBilledPromoter
 import de.norm.events.scraper.ScrapedEvent
@@ -28,18 +29,19 @@ class PromoterAssociationSync(
     private val promoterRepository: PromoterRepository
 ) {
     /**
-     * [events] with each co-billed credit split into its promoters where one of them is stored
-     * ([splitCoBilledPromoter]). Runs before anything reads [ScrapedEvent.promoters], so the
-     * resolve, the sync and the pin count see the same names.
+     * [events] with each cooperation credit split into its organiser and partner, and each co-billed
+     * credit into its promoters where one of them is stored ([splitCoBilledPromoter]). Runs before
+     * anything reads [ScrapedEvent.promoters], so the resolve, the sync and the pin count see the same names.
      */
     suspend fun splitCoBillings(events: List<ScrapedEvent>): List<ScrapedEvent> {
         val partSlugs =
             events
                 .flatMap { it.promoters }
+                .flatMap(::cooperationPromoterParts)
                 .flatMap { coBilledPromoterParts(it) }
                 .mapTo(mutableSetOf()) { SlugGenerator.slugify(canonicalPromoterName(it)) }
-        if (partSlugs.isEmpty()) return events
-        val known = promoterRepository.findBySlugIn(partSlugs).toList().mapTo(mutableSetOf()) { it.slug }
+        val known =
+            if (partSlugs.isEmpty()) emptySet() else promoterRepository.findBySlugIn(partSlugs).toList().mapTo(mutableSetOf()) { it.slug }
         return events.map { event ->
             val promoters = event.promoters.flatMap { raw -> splitCoBilledPromoter(raw) { it in known } }
             if (promoters == event.promoters) {

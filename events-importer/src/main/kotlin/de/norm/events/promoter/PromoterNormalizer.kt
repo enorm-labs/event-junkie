@@ -100,20 +100,22 @@ fun coBilledPromoterParts(raw: String): List<String> =
         .orEmpty()
 
 /**
- * The promoters a [raw] credit names: its [coBilledPromoterParts] when at least one of them, as
- * canonicalized and slugged on import, is a stored promoter ([isKnownSlug]); else [raw] whole.
+ * The promoters a [raw] credit names: first its [cooperationPromoterParts], then of each its
+ * [coBilledPromoterParts] when at least one of them, as canonicalized and slugged on import, is a
+ * stored promoter ([isKnownSlug]); else that part whole.
  * A spaced "&" alone proves nothing: "Kollektiv Kunst & Krawall" is one promoter (#4323). A spaced
  * "×" does: "Duct Tape × Anytime" is two collectives, stored or not (#4917).
  */
 fun splitCoBilledPromoter(
     raw: String,
     isKnownSlug: (String) -> Boolean
-): List<String> {
-    val parts = coBilledPromoterParts(raw)
-    val collaboration = COLLABORATION_SIGN_REGEX.containsMatchIn(raw)
-    return parts.takeIf { it.isNotEmpty() && (collaboration || it.any { part -> isKnownSlug(SlugGenerator.slugify(canonicalPromoterName(part))) }) }
-        ?: listOf(raw)
-}
+): List<String> =
+    cooperationPromoterParts(raw).flatMap { credit ->
+        val parts = coBilledPromoterParts(credit)
+        val collaboration = COLLABORATION_SIGN_REGEX.containsMatchIn(credit)
+        parts.takeIf { it.isNotEmpty() && (collaboration || it.any { part -> isKnownSlug(SlugGenerator.slugify(canonicalPromoterName(part))) }) }
+            ?: listOf(credit)
+    }
 
 /** A spaced "&" or "×" (U+00D7); never the letter "x", which is part of names. */
 private val CO_BILLING_REGEX = Regex("""\s+[&×]\s+""")
