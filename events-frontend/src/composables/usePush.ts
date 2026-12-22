@@ -5,6 +5,7 @@ import {
   prepareCsrf,
   savePushSubscription,
 } from '@/api/account'
+import { pushWorkerUrl } from '@/lib/trustedTypes'
 
 /**
  * Web Push for this browser (#3894, ADR-055). The service worker is registered only by {@link turnOn}, and
@@ -111,7 +112,9 @@ async function turnOn(consented = false): Promise<void> {
       state.value = permission === 'denied' ? 'denied' : 'off'
       return
     }
-    const registration = await navigator.serviceWorker.register(WORKER, { scope: SCOPE })
+    const registration = await navigator.serviceWorker.register(pushWorkerUrl(WORKER), {
+      scope: SCOPE,
+    })
     await activated(registration)
     const created = await registration.pushManager.subscribe({
       userVisibleOnly: true,
