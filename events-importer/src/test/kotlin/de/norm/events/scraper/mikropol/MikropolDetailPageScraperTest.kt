@@ -95,6 +95,15 @@ class MikropolDetailPageScraperTest {
     }
 
     @Test
+    fun `bills a band whose name holds a conjunction as one headliner (#7151)`() {
+        val url = "https://mikropol-berlin.de/event/2027-12-03-inge-heinz/"
+        val html = """<html><body><h1 class="entry-title">INGE & HEINZ</h1></body></html>"""
+        val event = scraper.scrape(Jsoup.parse(html, url), url).shouldNotBeNull()
+
+        event.artists shouldBe listOf(ScrapedArtist("INGE & HEINZ", ArtistRole.HEADLINER, titleDerived = true))
+    }
+
+    @Test
     fun `keeps a title that is only the support act or holds it inside a word`() {
         withoutTrailingSupport("DJANE SHEENA", "support: djane sheena") shouldBe "DJANE SHEENA"
         withoutTrailingSupport("Superhans", "support: Hans") shouldBe "Superhans"
