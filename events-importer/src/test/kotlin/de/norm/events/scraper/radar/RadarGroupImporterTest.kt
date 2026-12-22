@@ -26,7 +26,7 @@ import org.springframework.http.HttpMethod
 import org.springframework.web.reactive.function.client.WebClientRequestException
 import java.net.URI
 
-/** The timeout line of [RadarGroupImporter] (#6049). */
+/** The timeout line of [RadarGroupImporter] (#6049), and the response radar cut short (#7190). */
 class RadarGroupImporterTest {
     private val apiClient: ApiClient = mockk()
     private val importer =
@@ -76,4 +76,29 @@ class RadarGroupImporterTest {
 
             appender.list.shouldBeEmpty()
         }
+
+    @Test
+    fun `fails a response whose count exceeds its rows, and returns no event`() =
+        runTest {
+            // radar ignored the group facet and answered its whole search (#7190).
+            coEvery { apiClient.fetchJson(url) } returns response(count = 4167)
+
+            val failure = shouldThrow<IllegalStateException> { importer.importEvents(url) }
+
+            val message = "Baiz radar response holds 1 of 4167 rows: radar ignored the group facet, so nothing is imported"
+            failure.message shouldBe message
+            val line = appender.list.single()
+            line.level shouldBe Level.WARN
+            line.formattedMessage shouldBe message
+        }
+
+    private fun response(count: Int) =
+        """
+        {"count": $count, "result": {"4711": {
+          "url": "https://radar.squat.net/en/event/berlin/baiz/2026-12-23/konzert",
+          "title": "Konzert",
+          "date_time": [{"time_start": "2026-12-23T20:00:00+01:00"}],
+          "category": [{"name": "music/concert"}]
+        }}}
+        """.trimIndent()
 }
