@@ -447,6 +447,9 @@ enum class EventSource {
     /** Neue Zukunft Berlin – a cultural venue and club on the Stralau peninsula, blending concerts, club nights and arts events. */
     NEUE_ZUKUNFT,
 
+    /** Neuköllner Oper – the free scene's music theatre a composer founded in 1977, in the ballroom of the Passage Neukölln since 1988. */
+    NEUKOELLNER_OPER,
+
     /** Ofenhaus am Gaswerk – a hall at the old gasworks in Bernau, run by the BigFeeling agency, for a few concerts a year. */
     OFENHAUS_AM_GASWERK,
 
