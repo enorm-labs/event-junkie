@@ -84,7 +84,11 @@ class HostResponseTimeoutTest {
         properties.hostResponseTimeouts shouldBe mapOf("radar.squat.net" to Duration.ofSeconds(60))
         properties.responseTimeout shouldBe Duration.ofSeconds(30)
         properties.hostPoliteDelays shouldBe
-            mapOf("upload.wikimedia.org" to Duration.ofSeconds(3), "thumb.wikimedia.org" to Duration.ofSeconds(3))
+            mapOf(
+                "upload.wikimedia.org" to Duration.ofSeconds(3),
+                "thumb.wikimedia.org" to Duration.ofSeconds(3),
+                "www.schaubuehne.de" to Duration.ofSeconds(1)
+            )
         properties.hostThrottleGroups shouldBe
             mapOf(
                 "velomax" to
