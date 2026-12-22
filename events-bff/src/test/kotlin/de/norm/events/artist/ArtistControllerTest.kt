@@ -87,7 +87,7 @@ class ArtistControllerTest : BaseControllerTest() {
                 .isEqualTo("the-adicts")
         }
 
-    // #2704: A–Z with a search lists by name; only a search without a sort lists the closest names first.
+    // See #2704.
     @Test
     fun `GET artists with a search sorts by name when asked, and by relevance only without a sort`(): Unit =
         runBlocking {
