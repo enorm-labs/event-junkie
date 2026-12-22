@@ -58,6 +58,13 @@ def entry(due, action, name, start="", end=""):
 
 
 CHRISTMAS = entry("2026-12-22", "post", "christmas", "2026-12-24", "2026-12-26")
+YEAR = entry("2026-12-22", "post", "year-ahead", "2026-12-25", "2027-12-31")
+WEEKLY = [
+    entry(day, "weekly", kind) | ({"note": "Needs the forward"} if kind == "fresh" else {})
+    for day, kind in zip(
+        ("Monday", "Tuesday", "Wednesday", "Thursday"), ("week", "fresh", "gems", "weekend"), strict=True
+    )
+]
 
 
 def reminders(m):
@@ -66,7 +73,7 @@ def reminders(m):
         root = pathlib.Path(work)
 
         def due(day, *calendar):
-            return m.due(datetime.date(2026, 12, day), root, calendar)
+            return m.due(datetime.date(2026, 12, day), root, [*WEEKLY, *calendar])
 
         def store(name, **fields):
             (root / name).mkdir(exist_ok=True)
@@ -82,6 +89,7 @@ def reminders(m):
         store("2026-12-21-week", posted="2026-12-21")
         said["posted"] = due(21)
         said |= {"before": due(21, CHRISTMAS), "big": due(22, CHRISTMAS), "over": due(27, CHRISTMAS)}
+        said |= {"long": due(28, YEAR), "a week on": due(30, YEAR)}
         store("2026-12-24-christmas")
         said["instead"] = due(23, CHRISTMAS)
         store("2026-12-24-christmas", posted="2026-12-22")
@@ -93,13 +101,18 @@ def calendar_faults(m):
     """What is wrong with a row of the committed calendar."""
     faults, days = [], set()
     for row in m.read_calendar():
+        if row["action"] == "weekly":
+            if row["due"] not in m.WEEKDAYS or row["name"] not in m.PER_DAY:
+                faults.append(f"{row['due']}: {row['name']} is no weekly post")
+            continue
         due = datetime.date.fromisoformat(row["due"])
         if row["action"] == "skip":
-            if m.RHYTHM.get(due.weekday()) != row["name"]:
+            if m.weekly(m.read_calendar()).get(due.weekday()) != row["name"]:
                 faults.append(f"{row['due']}: no {row['name']} post is due that day")
             continue
         start, end = (datetime.date.fromisoformat(row[x]) for x in ("from", "to"))
-        if row["action"] != "post" or not 3 <= (start - due).days <= 5 or end < start or due in days:
+        # A holiday goes out three to five days before, a festival up to ten.
+        if row["action"] != "post" or not 3 <= (start - due).days <= 10 or end < start or due in days:
             faults.append(f"{row['due']}: {row['name']}")
         days.add(due)
     return faults
@@ -190,6 +203,7 @@ def main():
         ("Wednesday is for the gems", "instagram-post gems" in said["wednesday"][0]),
         ("Thursday is for the weekend", "instagram-post weekend" in said["thursday"][0]),
         ("Tuesday is for the events added this week", "instagram-post fresh" in said["tuesday"][0]),
+        ("a post without a draft carries its row's note", said["tuesday"][0].endswith("fresh. Needs the forward")),
         ("a draft has no slides yet", "no slides yet" in said["drafted"][0]),
         ("a built post is to be published", "publish" in said["built"][0]),
         ("a posted one is not named again", said["posted"] == []),
@@ -197,6 +211,23 @@ def main():
         ("a big date is due on a day without a weekly post", "instagram-post christmas" in said["big"][0]),
         ("a big date takes the weekly post's place", len(said["instead"]) == 1 and "christmas" in said["instead"][0]),
         ("a big date that is over is not named", said["over"] == []),
+        ("a long big date is due for a week", "year-ahead" in said["long"][0]),
+        ("a big date a week old is not named", not any("year-ahead" in x for x in said["a week on"])),
+        (
+            "the weekly days come from the calendar",
+            m.weekly(WEEKLY) == {0: "week", 1: "fresh", 2: "gems", 3: "weekend"},
+        ),
+        ("a turned post keeps one ground per role", m.role_faults(turned) == []),
+        (
+            "a hand-written post that breaks the roles is named",
+            len(
+                m.role_faults(
+                    post()
+                    | {"cover": {"look": "uv"}, "end": {"look": "uv"}, "slides": [{"look": "ink"}, {"look": "paper"}]}
+                )
+            )
+            == 2,
+        ),
         ("a skipped weekly post is not named", said["skipped"] == []),
         ("a skip is for its own day only", len(said["other skipped"]) == 1),
         ("every row of the calendar holds", calendar_faults(m) == []),

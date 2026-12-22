@@ -5,6 +5,7 @@
     python3 scripts/post-publish.py publish temp/instagram/<post>   # dry run: build, check the token, show the post
     python3 scripts/post-publish.py publish temp/instagram/<post> --apply
     python3 scripts/post-publish.py comments                        # read-only: posts with comments we did not answer
+    python3 scripts/post-publish.py unmarked                        # read-only: a post on Instagram not marked posted
 
 With `--apply` the post is public, so run it only after a person has looked at the slides. It builds the post again and
 stops when a slide or the caption changed since the last build, because nobody has seen that one. It refuses a post that
@@ -16,6 +17,9 @@ are deleted at the end, also after a failure. The keys come from the keychain it
 `comments` counts the comments of the last 7 days, or of `--days`, that have no reply from us, and links their posts. A
 like is no reply: Meta does not say what we liked. It prints no name and no text: what people write to us is for the
 operator to read, in the app.
+
+`unmarked` compares the newest post on the account with the last post marked as posted under `temp/instagram/`. A
+post uploaded in the app and never marked leaves the turn of the covers one behind, so it names that post.
 
 The token belongs to an app of its own, with Unified Login. The calls here need instagram_basic,
 instagram_content_publish and instagram_manage_comments. The importer's token (ADR-048) cannot publish, and stays that
@@ -35,6 +39,7 @@ import subprocess
 import sys
 import time
 import urllib.error
+import zoneinfo
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -52,6 +57,7 @@ POLLS = 60
 UNCONFIRMED = "unconfirmed"
 COMMENT_DAYS = 7
 POSTS = 25
+BERLIN = zoneinfo.ZoneInfo("Europe/Berlin")
 
 
 class Refused(Exception):
@@ -118,6 +124,14 @@ class Meta:
 
     def link(self, media):
         return self.call("read the post", f"{media}?fields=permalink").get("permalink", "")
+
+    def newest(self):
+        """The day (in Berlin) and the link of the newest post on the account, or None on an empty account."""
+        listed = self.call("read the posts", f"{self.account()}/media?fields=timestamp,permalink&limit=1")["data"]
+        if not listed:
+            return None
+        stamp = datetime.datetime.strptime(listed[0]["timestamp"], "%Y-%m-%dT%H:%M:%S%z")
+        return stamp.astimezone(BERLIN).date().isoformat(), listed[0]["permalink"]
 
     def unanswered(self, now, days=COMMENT_DAYS):
         """The link and the number of open comments of each recent post that has one."""
@@ -276,6 +290,32 @@ def run_publish(args):
     return 0
 
 
+def marked_last(root):
+    """The day of the last post marked as posted under [root], or None. "unconfirmed" is no day."""
+    days = []
+    for source in root.glob("*/post.json"):
+        posted = json.loads(source.read_text(encoding="utf-8")).get("posted", "")
+        if re.fullmatch(r"\d{4}-\d{2}-\d{2}", posted):
+            days.append(posted)
+    return max(days, default=None)
+
+
+def unmarked(newest, marked):
+    """The line for a post on Instagram that is newer than the last one marked, or None."""
+    if newest and (not marked or newest[0] > marked):
+        return (
+            f"{newest[1]}, posted on {newest[0]}, is not marked as posted (the last marked: {marked or 'none'}). "
+            "Run post-slides.py posted on its folder, so the next cover takes the right ground"
+        )
+    return None
+
+
+def run_unmarked(_):
+    said = unmarked(Meta(read_token()).newest(), marked_last(post_slides.OUT))
+    print(said or "Every post on Instagram is marked as posted")
+    return 0
+
+
 def run_comments(args):
     found = Meta(read_token()).unanswered(datetime.datetime.now(datetime.UTC), args.days)
     for link, number in found:
@@ -294,9 +334,11 @@ def main():
     publish.add_argument("--apply", action="store_true", help="publish it for everyone to see")
     comments = commands.add_parser("comments", help="count the recent comments without a reply from us; read-only")
     comments.add_argument("--days", type=int, default=COMMENT_DAYS, metavar="N", help="how far back (default 7)")
+    commands.add_parser("unmarked", help="name a post on Instagram that is not marked as posted; read-only")
     args = parser.parse_args()
+    run = {"token": run_token, "publish": run_publish, "comments": run_comments, "unmarked": run_unmarked}
     try:
-        return {"token": run_token, "publish": run_publish, "comments": run_comments}[args.command](args)
+        return run[args.command](args)
     except KeyError as error:
         print(f"Refused: Meta's answer has no {error}", file=sys.stderr)
         return 1

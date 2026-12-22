@@ -9,24 +9,41 @@ argument-hint: "[week|fresh|weekend|gems|<big date>]"
 From the events on the site to slides and a caption, and to the account when the operator says so. [`scripts/post-slides.py`](../../../scripts/post-slides.py) does the
 mechanical part, and its `--help` explains the post file. This prompt holds the rules the script cannot check.
 
-## The rhythm
+## The schedule
 
-| Day       | Post       | Covers                                        |
-| --------- | ---------- | --------------------------------------------- |
-| Monday    | `week`     | One pick a day, Monday to Sunday              |
-| Tuesday   | `fresh`    | Added to the site in the last 7 days, 9 picks |
-| Wednesday | `gems`     | Nights that are easy to overlook, this week   |
-| Thursday  | `weekend`  | Friday to Sunday, up to five a day            |
-| Any       | A big date | Christmas, New Year's Eve, 1 May, a festival  |
+[`docs/instagram/calendar.tsv`](../../../docs/instagram/calendar.tsv) is the whole schedule, one row each: a `weekly` row names a weekday and its post
+kind, a `post` row a big date, and a `skip` row a weekly post to leave out. `post-slides.py due` reads only that file. A new row is the operator's
+word. A row whose note says the date is not confirmed is checked before its draft.
 
-A big date goes out three to five days before it, and takes the place of a weekly post that falls due. Never two posts on one day.
+Never two posts on one day. A big date takes the place of a weekly post that falls due on its day. It stays due until it is posted, over, or a week old.
 
-**The covers take turns**: ink, paper, violet, so two posts in a row never show the same ground on the profile grid. `draft` takes the ground after the
-last published post, and `build` names a cover that repeats it. A big date follows the turn too. Inside a post each ground has one role: the
-cover takes its turn, the end slide the next ground, and the list slides the third. The end slide carries the stamp large.
+## The post kinds
 
-[`docs/instagram/calendar.tsv`](../../../docs/instagram/calendar.tsv) holds the big dates and the weekly posts to skip, one row each. A new date or a skip is a
-row there, on the operator's word. A row whose note says the date is not confirmed is checked before its draft.
+| Kind       | When                                            | What it covers                                                 | Picks                    |
+| ---------- | ----------------------------------------------- | -------------------------------------------------------------- | ------------------------ |
+| `week`     | Monday                                          | Monday to Sunday                                               | One a day                |
+| `fresh`    | Tuesday                                         | Events added to the site in the last 7 days, on any later date | 9, three to a slide      |
+| `gems`     | Wednesday                                       | Nights this week that are easy to overlook                     | One a day                |
+| `weekend`  | Thursday                                        | Friday to Sunday                                               | Up to five a day         |
+| A holiday  | Three to five days before                       | Christmas, New Year's Eve, 1 May: the days of its calendar row | By hand, from the window |
+| A festival | Five to ten days before, on Friday where it can | The festival's days, and the nights around it                  | By hand, from the window |
+| Year ahead | About 4 January                                 | The big shows of the year already on sale                      | One or two a month       |
+
+- **`week`, `gems` and `weekend`** start from the operator's picks and the suggestions of `post-picks.py`.
+- **`fresh`** says the events are new on the site, never "just announced", and every event gets a `line` (see the rules). Its draft needs the forward.
+- **A big date** (holiday, festival, year ahead) has no draft command: write its post file by hand, then run `post-slides.py rotate <folder>`.
+- **A festival post** names only a festival the site lists, on the dates the site has. It is no ad: the festival is one pick among the nights around it.
+- **The year ahead** takes big shows that are on sale. A sold-out show cannot go on a slide.
+
+## The grounds
+
+**The covers take turns**: ink, paper, violet, so two posts in a row never show the same ground on the profile grid. **Inside a post each ground has one
+role**: the cover takes its turn, the end slide the next ground, and the list slides the third. The end slide carries the stamp large.
+
+- `draft` sets the grounds by itself, from the last post marked as posted.
+- `rotate <folder>` sets them on a post written by hand, such as a big date. Run it again on the day of the upload when another post went out since.
+- `build` names a cover that repeats the last post's, and a post that breaks the roles.
+- `post-publish.py unmarked` names a post on Instagram that is not marked as posted. Mark it with `post-slides.py posted`, or the turn is one behind.
 
 ## Rules
 
@@ -90,7 +107,7 @@ Never a flyer, a venue's own promo picture, or a picture from Instagram, Faceboo
 3. **Draft.** `python3 scripts/post-slides.py draft <kind>`. Without the forward from `scripts/ej.sh up production` it runs without the operator's picks:
    say so. `fresh` stops without it: only the admin API tells when an event was added. It leaves out a venue whose first
    event is that new, and names a venue with many new events, which may be re-keyed rather than announcing: check those. For a big date, write `temp/instagram/<first day>-<name>/post.json` yourself, in the shape of a draft, with the first day and the name of its calendar row. Take the events
-   from `scripts/post-picks.py week --from <day> --to <day> --per-day 20`.
+   from `scripts/post-picks.py week --from <day> --to <day> --per-day 20`, then run `python3 scripts/post-slides.py rotate <folder>`.
 4. **Edit** the post file by the rules above: the events, the titles, the notes, the headline and the caption.
 5. **Build.** `python3 scripts/post-slides.py build <folder>`. It refuses an event that is off, and names a text that does not fit. Fix the post file, and
    build again.
