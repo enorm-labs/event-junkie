@@ -32,6 +32,11 @@ week: `draft spotlight free`, `draft spotlight comedy`, `draft spotlight rock` (
 family) or `draft spotlight jazz`. Its folder is `<first day>-spotlight-<subject>`, and `build` refuses an event that
 is not its subject. Its {total} counts its subject only.
 
+A `tonight` story is one image of 1080 × 1920 with four of today's events from 17:00 on: `draft tonight`, or
+`draft tonight --from <day>`. Its file holds "look", "title" and "events", and no caption: a story has none. `build`
+writes slide-1.jpg and prints the address and the text of the link sticker, which the operator adds in the app. A
+story is not on the profile grid, so it takes no turn of the grounds and has no end slide.
+
 A `numbers` post counts the week's events from the public site: the total, the free ones, the busiest day, the three
 biggest types and genre families, and the events for children. Its texts hold the numbers in braces, such as {count} or
 {busiest_day}, and `build` counts them again, so no number is typed. A slide whose number the week lacks is left out
@@ -40,8 +45,9 @@ of the draft, and `build` refuses it. A fact goes last only when the operator ad
 against night, and a party of three days or more.
 
 `due` reads the whole schedule from `docs/instagram/calendar.tsv`. A `weekly` row names a weekday and the post kind
-due on it. A `post` row is a big date, due from its day until it is posted, over, or a week old, in place of the
-weekly post. A `skip` row leaves out the weekly post of its day. The folder of a big date is `<from>-<name>`.
+due on it. A `story` row names a weekday whose `tonight` story is due, beside its post. A `post` row is a big date,
+due from its day until it is posted, over, or a week old, in place of the weekly post. A `skip` row leaves out the
+weekly post of its day. The folder of a big date is `<from>-<name>`.
 
 `rotate` gives a post the grounds of the turn: the cover the one after the last published post's, the end slide the
 next, and the list slides the third. `draft` does it by itself. Run it on a post written by hand, such as a big date,
@@ -74,7 +80,7 @@ STAMP = ROOT / "docs/branding/lockup-club-stamp-tagline-en.svg"
 STYLES = ROOT / "scripts/post-slides.css"
 OUT = ROOT / "temp/instagram"
 CALENDAR = ROOT / "docs/instagram/calendar.tsv"
-PER_DAY = {"week": 1, "weekend": 5, "gems": 1, "fresh": 9, "spotlight": 2}
+PER_DAY = {"week": 1, "weekend": 5, "gems": 1, "fresh": 9, "spotlight": 2, "tonight": 4}
 WEEKDAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
 # A big date stops being due a week after its day, so a post nobody made does not hold back the weekly ones.
 DUE_DAYS = 7
@@ -84,6 +90,10 @@ PER_SLIDE = 4
 PER_FRESH_SLIDE = 3
 COVER_SIZES = {1: 400, 2: 400}
 MAX_SLIDES = 10
+# A story is 9:16 (post-slides.mjs names the source). The list ends above Instagram's reply bar, beside the sticker.
+STORY = {"height": 1920, "limit": 1540}
+# The text the link sticker shows in place of the bare address.
+STICKER_TEXT = "ALL OF TONIGHT"
 MAX_CAPTION = 2200
 MAX_MENTIONS = 20
 LOOKS = {
@@ -258,6 +268,8 @@ def span(start, end):
 def draft(kind, days, subject=None):
     """The post file for the suggested [days]: a slide per day at the weekend, else four events a slide. A spotlight's
     [days] are its weeks, and [subject] is (its name, (field, value)) as `post-picks.py` reads it."""
+    if kind == "tonight":
+        return tonight(*next(iter(days.items())))
     text = DRAFTS[kind]
     events = [e for day in days.values() for e in day]
     if kind == "spotlight":
@@ -289,6 +301,37 @@ def draft(kind, days, subject=None):
         "end": {"look": text["look"], "title": text["end"][0], "text": text["end"][1]},
         "caption": text["caption"],
     }
+
+
+def tonight(day, events):
+    """The file of a `tonight` story: one image, so the events sit at the top level and there is no caption."""
+    return {
+        "kind": "tonight",
+        "from": day.isoformat(),
+        "to": day.isoformat(),
+        "look": "ink",
+        "title": "Tonight",
+        "events": [{"slug": e["slug"], "title": e["title"]} for e in events],
+    }
+
+
+def story(post, found, labels):
+    """The HTML of a `tonight` story: the title in its box, the day large, the events, and the stamp."""
+    day = datetime.date.fromisoformat(post["from"])
+    stamp = re.search(r"<svg.*</svg>", STAMP.read_text(encoding="utf-8"), re.DOTALL).group(0)
+    rows = "".join(row(x, found[x["slug"]], False, labels) for x in post["events"])
+    return page(
+        post["look"],
+        "story few",
+        f'<div class="head"><div class="box">{html.escape(post["title"])}</div>'
+        f'<div class="big date">{day:%a} {day.day} {day:%b}</div></div>'
+        f'<ul>{rows}</ul><footer><div class="stamp">{stamp}</div></footer>',
+    )
+
+
+def sticker(post):
+    """What to put in the story's link sticker: the day's events on the site, and the text to show."""
+    return f"{picks.SITE}/en/events?from={post['from']}&to={post['to']}, text {STICKER_TEXT}"
 
 
 def spotlight_note(event, subject):
@@ -542,7 +585,8 @@ def spans_weeks(post):
 
 
 def entries(post):
-    return [entry for slide in post["slides"] for entry in slide.get("events", [])]
+    """Every event of [post]: a story holds them at the top level, a post on its slides."""
+    return [*post.get("events", []), *(entry for slide in post.get("slides", []) for entry in slide.get("events", []))]
 
 
 def refusals(post, found, counted=None):
@@ -559,7 +603,7 @@ def refusals(post, found, counted=None):
             # A hand-written time stands in for a missing one, and for nothing else.
             if not (reason == "no start time" and entry.get("time")):
                 reasons.append(f"{entry['slug']}: {reason}")
-    if len(post["slides"]) + 2 > MAX_SLIDES:
+    if len(post.get("slides", [])) + 2 > MAX_SLIDES:
         reasons.append(f"{len(post['slides']) + 2} slides, and Instagram takes {MAX_SLIDES}")
     return reasons
 
@@ -802,8 +846,9 @@ def cover(post, fill, photo, layout):
     return headline(post["cover"], "cover", COVER_SIZES.get(lines, 270), "Swipe →", fill, photo, layout)
 
 
-def render(pages_html, folder, extra=None):
-    """Writes slide-N.jpg into [folder], and [extra] as cover-alt.jpg. Returns what does not fit, one line each."""
+def render(pages_html, folder, extra=None, size=None):
+    """Writes slide-N.jpg into [folder], and [extra] as cover-alt.jpg. Returns what does not fit, one line each.
+    [size] is the height and the lowest line of a story, as [STORY] holds them; a post's are the renderer's own."""
     named = [(f"slide-{n}.jpg", content) for n, content in enumerate(pages_html, 1)]
     named += [("cover-alt.jpg", extra)] if extra else []
     with tempfile.TemporaryDirectory() as work:
@@ -811,7 +856,7 @@ def render(pages_html, folder, extra=None):
         for number, (name, content) in enumerate(named, 1):
             source = pathlib.Path(work) / f"{number}.html"
             source.write_text(content, encoding="utf-8")
-            jobs.append({"html": str(source), "jpg": str(folder / name)})
+            jobs.append({"html": str(source), "jpg": str(folder / name)} | (size or {}))
         listing = pathlib.Path(work) / "jobs.json"
         listing.write_text(json.dumps(jobs), encoding="utf-8")
         done = subprocess.run(
@@ -828,7 +873,9 @@ def last_posted(root, besides=None):
     """The folder and cover look of the post published last under [root], leaving out [besides]. None without one."""
     posted = []
     for source in root.glob("*/post.json"):
-        if source.parent != besides and (post := json.loads(source.read_text(encoding="utf-8"))).get("posted"):
+        post = json.loads(source.read_text(encoding="utf-8"))
+        # A story is not on the profile grid, so it takes no turn of the grounds.
+        if source.parent != besides and post.get("posted") and post.get("kind") != "tonight":
             posted.append((post["posted"], source.parent.name, post["cover"]["look"]))
     return max(posted)[1:] if posted else None
 
@@ -900,6 +947,8 @@ def run_draft(args):
     target = folder / "post.json"
     if target.exists():
         raise SystemExit(f"{target} exists. Build it, or delete it for a new draft.")
+    if args.kind == "tonight":
+        return run_draft_tonight(target, days, picked)
     last = last_posted(OUT)
     post = rotate(draft(args.kind, days, subject), next_look(last and last[1]))
     try:
@@ -918,6 +967,39 @@ def run_draft(args):
     if long:
         print("\nShorten these titles:\n  " + "\n  ".join(long))
     print(f"\nEdit {target}\nThen: python3 scripts/post-slides.py build {folder.relative_to(ROOT)}")
+    return 0
+
+
+def run_draft_tonight(target, days, picked):
+    target.parent.mkdir(parents=True, exist_ok=True)
+    write_post(target, draft("tonight", days))
+    picks.print_days(days, picked, picks.SITE)
+    long = [x["title"] for x in entries(read_post(target)[1]) if len(x["title"]) > LONG_TITLE]
+    if long:
+        print("\nShorten these titles:\n  " + "\n  ".join(long))
+    folder = target.parent.relative_to(ROOT)
+    print(f"\nEdit {target}\nThen: python3 scripts/post-slides.py build {folder}")
+    return 0
+
+
+def run_build_tonight(source, post, found):
+    """Writes the story as slide-1.jpg. It has no caption, and the link sticker is the operator's to add."""
+    if reasons := refusals(post, found):
+        raise SystemExit("No story written. Fix these in the post file:\n  " + "\n  ".join(reasons))
+    if not post["events"]:
+        raise SystemExit("No story written. The post file has no events")
+    folder = source.resolve().parent
+    for old in [*folder.glob("slide-*.jpg"), folder / "caption.txt"]:
+        old.unlink(missing_ok=True)
+    problems = render([story(post, found, districts())], folder, size=STORY)
+    for entry in entries(post):
+        if found[entry["slug"]].get("assumedStartTime"):
+            print(f"Check the time, the venue states none: {entry['slug']}")
+    print(f"A story in {folder / 'slide-1.jpg'}. After publishing, add a link sticker right of the stamp:")
+    print(f"  {sticker(post)}")
+    if problems:
+        print("Does not fit:\n  " + "\n  ".join(problems), file=sys.stderr)
+        return 1
     return 0
 
 
@@ -954,12 +1036,15 @@ def due(today, root, calendar):
         week_on = (datetime.date.fromisoformat(entry["due"]) + datetime.timedelta(DUE_DAYS)).isoformat()
         if entry["due"] <= day <= min(entry["to"], week_on):
             lines += next_step(root / f"{entry['from']}-{entry['name']}", entry["name"], entry["note"])
+    # A story is not a post, so it comes on top of the day's post and never in its place.
+    stories = [e for e in calendar if e["action"] == "story" and e["due"] == WEEKDAYS[today.weekday()]]
+    told = [line for e in stories for line in next_step(root / f"{day}-{e['name']}", e["name"], e["note"])]
     rows = {WEEKDAYS.index(e["due"]): e for e in calendar if e["action"] == "weekly"}
     kind = rows[today.weekday()]["name"] if today.weekday() in rows else None
     skipped = any(e["action"] == "skip" and e["due"] == day and e["name"] == kind for e in calendar)
     if lines or not kind or skipped:
-        return lines
-    return next_step(root / f"{picks.window(kind, today)[0]}-{kind}", kind, rows[today.weekday()]["note"])
+        return lines + told
+    return next_step(root / f"{picks.window(kind, today)[0]}-{kind}", kind, rows[today.weekday()]["note"]) + told
 
 
 def next_step(folder, name, note=""):
@@ -995,6 +1080,8 @@ def run_rotate(args):
     source, post = read_post(args.post)
     if post.get("posted"):
         raise SystemExit(f"{source.parent.name} is posted already")
+    if post.get("kind") == "tonight":
+        raise SystemExit(f"{source.parent.name} is a story, and a story takes no turn of the grounds")
     last = last_posted(OUT, source.resolve().parent)
     turned = rotate(post, next_look(last and last[1]))
     write_post(source, turned)
@@ -1026,6 +1113,8 @@ def run_build(args):
     except (urllib.error.URLError, OSError) as error:
         raise SystemExit(f"cannot read {picks.SITE}: {error}") from error
     found = {e["slug"]: e for e in listed}
+    if post.get("kind") == "tonight":
+        return run_build_tonight(source, post, found)
     if post.get("kind") == "numbers":
         # Every number is counted again from what the site lists now, never typed.
         first, last = (datetime.date.fromisoformat(post[k]) for k in ("from", "to"))

@@ -11,6 +11,10 @@ With `--apply` the post is public, so run it only after a person has looked at t
 stops when a slide or the caption changed since the last build, because nobody has seen that one. It refuses a post that
 is marked as posted.
 
+A `tonight` story goes out as one story image, on its own day only. Meta takes no caption and no link sticker for a
+story, so the operator adds the sticker in the app, by hand. A story is not on the profile grid, so `unmarked` leaves
+it out.
+
 Meta fetches each slide from a public URL. The slides go to the public bucket of our own images under `instagram/` and
 are deleted at the end, also after a failure. The keys come from the keychain items `infra/.envrc` loads too.
 
@@ -119,6 +123,10 @@ class Meta:
         body = {"media_type": "CAROUSEL", "children": ",".join(slides), "caption": caption}
         return self.container("carousel", account, body)
 
+    def story(self, account, url):
+        """The container of a story, ready to publish. A story takes no caption."""
+        return self.container("story", account, {"image_url": url, "media_type": "STORIES"})
+
     def publish(self, account, container):
         return self.call("publish", f"{account}/media_publish", "POST", {"creation_id": container})["id"]
 
@@ -211,9 +219,12 @@ def digest(folder):
 def send(meta, bucket, source, files, caption, today):
     """Publishes the post and returns its link. Marks the post file, so a second run is refused."""
     account = meta.account()
+    _, post = post_slides.read_post(source)
+    story = post.get("kind") == "tonight"
     try:
-        container = meta.carousel(account, bucket.put(files), caption)
-        _, post = post_slides.read_post(source)
+        # A story is one image, so a slide left from another build stays home.
+        urls = bucket.put(files[:1] if story else files)
+        container = meta.story(account, urls[0]) if story else meta.carousel(account, urls, caption)
         # Without an answer to the last call nobody knows whether the post is public, so the mark is set before it.
         post_slides.write_post(source, post | {"posted": UNCONFIRMED})
         try:
@@ -269,6 +280,9 @@ def run_publish(args):
         )
     if post.get("posted"):
         raise Refused(f"posted on {post['posted']} already")
+    story = post.get("kind") == "tonight"
+    if story and post["from"] != (today := post_slides.berlin_today().isoformat()):
+        raise Refused(f"this story is for {post['from']}, and today is {today}")
     before = digest(folder)
     if post_slides.run_build(argparse.Namespace(post=source)):
         raise Refused("the slides do not fit")
@@ -276,25 +290,27 @@ def run_publish(args):
         raise Refused("a slide or the caption changed since the last build. Look at it, then run this again")
 
     files = slide_files(folder)
-    caption = (folder / "caption.txt").read_text(encoding="utf-8").strip()
+    caption = "" if story else (folder / "caption.txt").read_text(encoding="utf-8").strip()
     meta = Meta(read_token())
     if not args.apply:
         meta.account()
-        print(
-            f"\n{caption}\n\nDry run: {len(files)} slides for {ACCOUNT}. Nothing was published. Add --apply to publish"
-        )
+        shown = "a story" if story else f"{len(files)} slides"
+        print(f"\n{caption}\n\nDry run: {shown} for {ACCOUNT}. Nothing was published. Add --apply to publish")
         return 0
     keys = ":".join(keychain(item, "docs/CREDENTIALS.md names it") for item in BUCKET_KEYS)
     bucket = Bucket(f"instagram/{folder.name}-{before[:12]}", keys)
     print(f"Published: {send(meta, bucket, source, files, caption, post_slides.berlin_today().isoformat())}")
+    if story:
+        print(f"Add the link sticker in the app, right of the stamp: {post_slides.sticker(post)}")
     return 0
 
 
 def marked_last(root):
-    """The day of the last post marked as posted under [root], or None. "unconfirmed" is no day."""
+    """The day of the last post marked as posted under [root], or None. "unconfirmed" is no day, and a story no post."""
     days = []
     for source in root.glob("*/post.json"):
-        posted = json.loads(source.read_text(encoding="utf-8")).get("posted", "")
+        post = json.loads(source.read_text(encoding="utf-8"))
+        posted = "" if post.get("kind") == "tonight" else post.get("posted", "")
         if re.fullmatch(r"\d{4}-\d{2}-\d{2}", posted):
             days.append(posted)
     return max(days, default=None)
