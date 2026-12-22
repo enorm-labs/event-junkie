@@ -211,6 +211,7 @@ private val LISTS_WHOLE_PROGRAMME: Set<EventSource> =
         EventSource.KONRAD_TOENZ,
         EventSource.KREUZWERK,
         EventSource.KUEHLSPOT,
+        EventSource.KUGELBAR,
         EventSource.KULTURGIESSEREI,
         EventSource.KULTURHAUS_ALTE_SCHULE,
         EventSource.KULTURHAUS_BABELSBERG,
