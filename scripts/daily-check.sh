@@ -11,8 +11,9 @@
 #
 # --hours defaults to 24 and sets what counts as new. The keys: `failed_runs` (per workflow, whether
 # the latest finished run is still red), `stuck_runs` (any run unfinished after six hours),
-# `disabled_workflows`, `missed_schedules` (an active workflow whose last scheduled run is older than
-# its cron period plus DAILY_CHECK_GRACE_HOURS, default 8), `release_main` (the latest release.yml on main, whatever its
+# `disabled_workflows`, `missed_schedules` (an active workflow whose last scheduled run, or with none
+# the commit that added its schedule, is older than its cron period plus DAILY_CHECK_GRACE_HOURS,
+# default 8), `release_main` (the latest release.yml on main, whatever its
 # age), `bot_issues` (every open issue automation opened), `reports` (whether the latest plausibility
 # and OWASP report was answered or filed), `security`, `pull_requests`, `release`, `unclosed` and
 # `after_deploy` (merged pull requests whose after-deploy steps are still unticked, and whether the
@@ -99,8 +100,34 @@ disabled_workflows() {
 # parse: day of month or month set is quarterly at most, day of week set is weekly over the days named,
 # else daily. Cron fires 4.5 to 7 h late here, so the grace is 8 h. The file is read from main, which is
 # what GitHub schedules.
+
+# The commit date of the oldest commit on main whose copy of the file holds a cron. A schedule with no
+# run yet counts its period from this date, not from now (#7153). Binary search over the file's
+# history: it assumes a schedule, once added, stays.
+schedule_added_at() {
+    local path="$1" lo hi mid sha date
+    local -a shas dates
+    while IFS=$'\t' read -r sha date; do
+        shas+=("$sha")
+        dates+=("$date")
+    done < <(gh api --paginate "repos/$REPO/commits?sha=main&path=$path&per_page=100" --jq '.[] | [.sha, .commit.committer.date] | @tsv')
+    [ "${#shas[@]}" -gt 0 ] || return 0
+    # Newest first: index 0 holds a cron, so search for the highest index that still does.
+    lo=0
+    hi=$((${#shas[@]} - 1))
+    while [ "$lo" -lt "$hi" ]; do
+        mid=$(((lo + hi + 1) / 2))
+        if grep -qE "^[[:space:]]*- cron:" < <(gh api -H 'Accept: application/vnd.github.raw' "repos/$REPO/contents/$path?ref=${shas[$mid]}" 2>/dev/null); then
+            lo=$mid
+        else
+            hi=$((mid - 1))
+        fi
+    done
+    printf '%s' "${dates[$lo]}"
+}
+
 schedule_lines() {
-    local path file cron last
+    local path file cron last added
     gh workflow list -R "$REPO" --limit 200 --json name,path,state |
         jq -r '.[] | select(.state == "active" and (.path | startswith(".github/workflows/"))) | [.name, .path] | @tsv' |
         while IFS=$'\t' read -r name path; do
@@ -113,8 +140,11 @@ schedule_lines() {
             cron=$(printf '%s\n' "$file" | sed -nE "s/^[[:space:]]*- cron:[[:space:]]*['\"]([^'\"]+)['\"].*/\1/p")
             [ -n "$cron" ] || continue
             last=$(gh run list -R "$REPO" --workflow "$path" --event schedule --limit 1 --json createdAt,url --jq '.[0] // null')
-            jq -n --arg name "$name" --arg path "$path" --arg cron "$cron" --argjson last "${last:-null}" \
-                '{workflow: $name, path: $path, crons: ($cron | split("\n")), last_run: (if $last then {at: $last.createdAt, url: $last.url} else null end)}'
+            added=""
+            [ "${last:-null}" != null ] || added=$(schedule_added_at "$path")
+            jq -n --arg name "$name" --arg path "$path" --arg cron "$cron" --argjson last "${last:-null}" --arg added "$added" \
+                '{workflow: $name, path: $path, crons: ($cron | split("\n")), last_run: (if $last then {at: $last.createdAt, url: $last.url} else null end)}
+                 + (if $added != "" then {schedule_added: $added} else {} end)'
         done
 }
 
@@ -132,8 +162,9 @@ missed_schedules() {
                 if .[2] != "*" or .[3] != "*" then 2232
                 elif .[4] != "*" then 168 / ([.[4] | split(",")[] | if test("-") then (split("-") | (.[1] | tonumber) - (.[0] | tonumber) + 1) else 1 end] | add)
                 else 24 end] | min)
-            | .overdue_hours = (if .last_run then ((now - (.last_run.at | fromdateiso8601)) / 3600 - .period_hours | floor) else null end)
-            | select(.last_run == null or .overdue_hours >= $grace)
+            | (.last_run.at // .schedule_added) as $since
+            | .overdue_hours = (if $since then ((now - ($since | fromdateiso8601)) / 3600 - .period_hours | floor) else null end)
+            | select(.overdue_hours == null or .overdue_hours >= $grace)
             | del(.crons))
         | sort_by(-(.overdue_hours // 1e9))'
 }
