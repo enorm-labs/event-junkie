@@ -579,6 +579,9 @@ enum class EventSource {
     /** Sonnenraum Berlin – the indoor concert room next to Club der Visionäre, with a resident Monday live-band night. */
     SONNENRAUM,
 
+    /** Sophiensæle – a production house for Berlin's independent performing arts, founded in 1996 in the 1905 craftsmen's association house. */
+    SOPHIENSAELE,
+
     /** Soulcat Berlin – a cash-only Neukölln music bar playing 1950s and 1960s soul, R&B and rock'n'roll records, vinyl only, with guest DJs nightly. */
     SOULCAT,
 
