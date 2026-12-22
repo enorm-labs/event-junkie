@@ -11,6 +11,7 @@ import de.norm.events.scraper.START_LABELS
 import de.norm.events.scraper.SUPPORT_LABELS
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
+import de.norm.events.scraper.SlotPart
 import de.norm.events.scraper.WHITESPACE
 import de.norm.events.scraper.blankToNull
 import de.norm.events.scraper.collapseWhitespace
@@ -299,28 +300,35 @@ class GretchenOverviewPageScraper {
      * ([splitFeaturedActs]: "Mop Mop ft. Anthony Joseph"); freed of a sound system's jobs ([splitSoundsystemCrew]); cleaned of country/`*live*`/`+tag`
      * decorations; split at a ` x ` co-bill ([splitCrossBilled]: "Marthe X Pilani Bubu"); stripped
      * of a set label ([OLD_SCHOOL_SET]: "Goth-Trad Old Skool") and a format suffix ([stripArtistSuffix]: "Acid Arab DJ-Set"); and dropped if [isNonArtistBilledName]
-     * or [isProseNote]. A line-up is no title, so a band `Somewhere Special` stays (#5703). First survivor is headliner, the rest support.
+     * or [isProseNote]. A line-up is no title, so a band `Somewhere Special` stays (#5703). An act under a `DJ…` heading is a DJ
+     * ([lineupSections]); of the others, the first survivor is headliner and the rest support.
      */
     private fun parseArtists(gig: Element): List<ScrapedArtist> {
-        val names =
-            lineupLines(gig)
-                .filterNot { it.isBlank() || isCreditOrNoteLine(it) }
-                // An opening-set or support line keeps its prefix here, so the step after the `ft.` cut splits its `A & B` (#3579, #3747).
-                .map { if (LIST_CREDIT_PREFIX.containsMatchIn(it)) it else stripCreditPrefix(it).replaceFirst(ROOM_LABEL, "") }
-                .flatMap { it.split(PADDED_PLUS) }
-                // The guests of a lone act share its row (#6131): the act counts as one only after every split below.
-                .flatMap { line -> featuring(splitFeaturedActs(line).map(::actsOf)) }
-                .dropping { it.text.isBlank() || isNonArtistBilledName(it.text) || isProseNote(it.text) }
-                .let { parts -> mutableSetOf<String>().let { seen -> parts.dropping { !seen.add(it.text) } } }
-
-        return names.mapIndexed { index, act ->
-            ScrapedArtist(
-                name = act.text,
-                role = if (index == 0) ArtistRole.HEADLINER else ArtistRole.SUPPORT,
-                featuredWithPrevious = act.featuredWithPrevious
-            )
+        val seen = mutableSetOf<String>()
+        var headlinerBilled = false
+        return lineupSections(gig).flatMap { section ->
+            actsIn(section.lines).dropping { !seen.add(it.text) }.map { act ->
+                val role =
+                    when {
+                        section.djs -> ArtistRole.DJ
+                        headlinerBilled -> ArtistRole.SUPPORT
+                        else -> ArtistRole.HEADLINER.also { headlinerBilled = true }
+                    }
+                ScrapedArtist(name = act.text, role = role, featuredWithPrevious = act.featuredWithPrevious)
+            }
         }
     }
+
+    /** The acts of one section's lines, in billing order, by the steps [parseArtists] lists. */
+    private fun actsIn(lines: List<String>): List<SlotPart> =
+        lines
+            .filterNot { it.isBlank() || isCreditOrNoteLine(it) }
+            // An opening-set or support line keeps its prefix here, so the step after the `ft.` cut splits its `A & B` (#3579, #3747).
+            .map { if (LIST_CREDIT_PREFIX.containsMatchIn(it)) it else stripCreditPrefix(it).replaceFirst(ROOM_LABEL, "") }
+            .flatMap { it.split(PADDED_PLUS) }
+            // The guests of a lone act share its row (#6131): the act counts as one only after every split below.
+            .flatMap { line -> featuring(splitFeaturedActs(line).map(::actsOf)) }
+            .dropping { it.text.isBlank() || isNonArtistBilledName(it.text) || isProseNote(it.text) }
 
     /** The acts one piece of a line names, once a sound system's jobs, the decorations, a credit list, a ` x ` co-bill and a set label are off it. */
     private fun actsOf(piece: String): List<String> =
@@ -337,8 +345,8 @@ class GretchenOverviewPageScraper {
      * ([isNoticeSentence]). On a clone: the pricing `<em>` and the `<b>` floor headers become line
      * breaks, not nothing, because an `<em>` can hold the only `<br>` between two lines (#1755).
      */
-    private fun lineupLines(gig: Element): List<String> =
-        gig.select(".lineup").flatMap { lineup ->
+    private fun lineupBlocks(gig: Element): List<List<String>> =
+        gig.select(".lineup").map { lineup ->
             val work = lineup.clone()
             work.select("em, b").forEach { it.replaceWith(TextNode("\n")) }
             work.select("br").forEach { it.replaceWith(TextNode("\n")) }
@@ -349,6 +357,29 @@ class GretchenOverviewPageScraper {
                 .takeUnless { lines -> lines.any(::isNoticeSentence) }
                 .orEmpty()
         }
+
+    private fun lineupLines(gig: Element): List<String> = lineupBlocks(gig).flatten()
+
+    /**
+     * Each block cut at its set-type headings ([SET_TYPE_HEADING]: `LIVE`, `DJ‘s`), which go (#7150). The acts under a
+     * `DJ…` heading play DJ sets, those under `LIVE` or no heading are billed as before. A heading holds to the block's end.
+     */
+    private fun lineupSections(gig: Element): List<LineupSection> =
+        lineupBlocks(gig).flatMap { block ->
+            block.fold(listOf(LineupSection(emptyList(), djs = false))) { sections, line ->
+                val heading = SET_TYPE_HEADING.matchEntire(line)
+                when {
+                    heading != null -> sections + LineupSection(emptyList(), djs = heading.groupValues[1].isNotEmpty())
+                    else -> sections.dropLast(1) + sections.last().let { it.copy(lines = it.lines + line) }
+                }
+            }
+        }
+
+    /** The lines of a `.lineup` block under one set-type heading; [djs] when that heading is `DJ…`. */
+    private data class LineupSection(
+        val lines: List<String>,
+        val djs: Boolean
+    )
 
     /**
      * Whether the night is sold out: the `.rotated` badge, the headline's `//` tail or a lineup line
@@ -508,6 +539,9 @@ class GretchenOverviewPageScraper {
 
         /** A pricing `<em>` is the one carrying a "Vorverkauf" or "Abendkasse" marker. */
         private val PRICE_MARKER_PATTERN = Regex("""Vorverkauf|Abendkasse|freier?\s+Eintritt|Eintritt\s+frei""", RegexOption.IGNORE_CASE)
+
+        /** A `.lineup` line that only names the set type below it: `LIVE`, `DJ`, `DJs`, `DJ's`, `DJ‘s`, `DJ’s`; group 1 is set for a DJ heading. */
+        private val SET_TYPE_HEADING = Regex("""^(?:live|(dj(?:['‘’]?s)?))$""", RegexOption.IGNORE_CASE)
 
         /** Splits a `.lineup` block's whole text into its `<br>`-delimited lines. */
         private val LINE_BREAK = Regex("""\r?\n""")
