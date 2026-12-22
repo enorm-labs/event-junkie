@@ -45,8 +45,8 @@ data class ClassificationProperties(
      * and a guess is the busywork #474 warns about. #2997 measured the floors (ADR-041).
      */
     data class MinConfidence(
-        /** At 0.85, 10 of 11 type suggestions in #2997's sample were right. At 0.7, 16 of 34 were. */
-        val eventType: Double = HIGH_FLOOR,
+        /** Haiku 5.5 states 0.8 for type answers it gets right, so 0.85 held them back (#7196). At 0.7, 16 of 34 were right (#2997). */
+        val eventType: Double = TYPE_FLOOR,
         val artists: Double = HIGH_FLOOR,
         val features: Double = DEFAULT_FLOOR,
         /** The floor of `startTime`, and of the flyer check's `doorsTime`. */
@@ -68,5 +68,6 @@ data class ClassificationProperties(
 
         private const val DEFAULT_FLOOR = 0.7
         private const val HIGH_FLOOR = 0.85
+        private const val TYPE_FLOOR = 0.8
     }
 }

@@ -138,7 +138,7 @@ class EventClassificationCheckTest : BaseControllerTest() {
             suggestions(show).shouldBeEmpty()
             suggestions(reading).map { Triple(it.field, it.stored, it.proposed) } shouldContainExactly listOf(Triple("eventType", "COMEDY", "READING"))
             lines.single { it.formattedMessage.contains("finished") }.formattedMessage shouldEndWith
-                "suggested {eventType=1}; skipped 2 COMEDY/SHOW type(s), 0 dismissed on another date and 0 open on another date"
+                "suggested {eventType=1}; skipped 2 COMEDY/SHOW type(s), 0 dismissed on another date and 0 open on another date; under the floor {}"
         }
 
     @Test
@@ -180,11 +180,31 @@ class EventClassificationCheckTest : BaseControllerTest() {
     fun `an extra type below the event type's floor is no suggestion`(): Unit =
         runBlocking {
             val event = insertEvent("Drag Revue", type = "SHOW", description = "Drag und Stand-up.", startTime = null)
-            server.enqueue(answer("extraEventTypes" to finding(listOf("COMEDY"), "Drag und Stand-up", confidence = 0.8)))
+            server.enqueue(answer("extraEventTypes" to finding(listOf("COMEDY"), "Drag und Stand-up", confidence = 0.75)))
 
             check().checkEvent(event)
 
             suggestions(event).shouldBeEmpty()
+        }
+
+    @Test
+    fun `a proposal held back by its floor is counted per field, and one equal to the stored value is not`(): Unit =
+        runBlocking {
+            val event = insertEvent("Drag Revue", type = "OTHER", description = "Eine Drag-Show mit Stand-up ab 20 Uhr.", startTime = "20:00")
+            server.enqueue(
+                answer(
+                    "eventType" to finding("SHOW", "Eine Drag-Show", confidence = 0.75),
+                    "extraEventTypes" to finding(listOf("COMEDY"), "mit Stand-up", confidence = 0.75),
+                    "startTime" to finding("20:00", "ab 20 Uhr", confidence = 0.5)
+                )
+            )
+
+            val lines = captureLogs { check().checkEvent(event) }
+
+            suggestions(event).shouldBeEmpty()
+            lines.single { it.formattedMessage.contains("finished") }.formattedMessage shouldEndWith "under the floor {eventType=1, extraEventTypes=1}"
+            registry.counter("importer.data_quality.classification_below_floor", "field", "eventType").count() shouldBe 1.0
+            registry.counter("importer.data_quality.classification_below_floor", "field", "startTime").count() shouldBe 0.0
         }
 
     @Test
@@ -210,7 +230,7 @@ class EventClassificationCheckTest : BaseControllerTest() {
             suggestions(elsewhere).map { it.proposed } shouldContainExactly listOf("READING")
             suggestions(otherValue).map { it.proposed } shouldContainExactly listOf("CONCERT")
             lines.single { it.formattedMessage.contains("finished") }.formattedMessage shouldEndWith
-                "suggested {eventType=2}; skipped 0 COMEDY/SHOW type(s), 1 dismissed on another date and 0 open on another date"
+                "suggested {eventType=2}; skipped 0 COMEDY/SHOW type(s), 1 dismissed on another date and 0 open on another date; under the floor {}"
         }
 
     @Test
@@ -228,7 +248,7 @@ class EventClassificationCheckTest : BaseControllerTest() {
             withClue("the second date is decided with the first") { suggestions(second).shouldBeEmpty() }
             suggestions(otherValue).map { Triple(it.field, it.stored, it.proposed) } shouldContainExactly listOf(Triple("startTime", "19:00", "20:00"))
             lines.single { it.formattedMessage.contains("finished") }.formattedMessage shouldEndWith
-                "suggested {startTime=2}; skipped 0 COMEDY/SHOW type(s), 0 dismissed on another date and 1 open on another date"
+                "suggested {startTime=2}; skipped 0 COMEDY/SHOW type(s), 0 dismissed on another date and 1 open on another date; under the floor {}"
         }
 
     @Test
@@ -302,14 +322,14 @@ class EventClassificationCheckTest : BaseControllerTest() {
         }
 
     @Test
-    fun `each field has its own floor, so a 0_8 type or act writes nothing and a 0_8 start time does`(): Unit =
+    fun `each field has its own floor, so a 0_75 type or a 0_8 act writes nothing and a 0_75 start time does`(): Unit =
         runBlocking {
             val event = insertEvent("Blond", description = "Beginn 21 Uhr.", startTime = null)
             server.enqueue(
                 answer(
-                    "eventType" to finding("COMEDY", "Blond", confidence = 0.8),
+                    "eventType" to finding("COMEDY", "Blond", confidence = 0.75),
                     "titleActs" to finding(listOf("Blond"), "Blond", confidence = 0.8),
-                    "startTime" to finding("21:00", "Beginn 21 Uhr", confidence = 0.8)
+                    "startTime" to finding("21:00", "Beginn 21 Uhr", confidence = 0.75)
                 )
             )
 
@@ -322,9 +342,9 @@ class EventClassificationCheckTest : BaseControllerTest() {
     fun `a floor is configurable per field`(): Unit =
         runBlocking {
             val event = insertEvent("Blond", type = "OTHER")
-            server.enqueue(answer("eventType" to finding("CONCERT", "Blond", confidence = 0.8)))
+            server.enqueue(answer("eventType" to finding("CONCERT", "Blond", confidence = 0.75)))
 
-            check(minConfidence = ClassificationProperties.MinConfidence(eventType = 0.75)).checkEvent(event)
+            check(minConfidence = ClassificationProperties.MinConfidence(eventType = 0.7)).checkEvent(event)
 
             suggestions(event).map { it.field to it.proposed } shouldContainExactly listOf("eventType" to "CONCERT")
         }
@@ -530,7 +550,7 @@ class EventClassificationCheckTest : BaseControllerTest() {
                     "Event classification of source '$SOURCE' started: 1 candidate(s), at most 50 model call(s), 0 of 3000000 tokens used this month",
                     "Event classification of source '$SOURCE' finished: 1 checked, 0 unchanged, 0 failed, 0 rejected (0 not JSON), 0 over the cap, " +
                         "0 over the token budget; suggested {eventType=1}; " +
-                        "skipped 0 COMEDY/SHOW type(s), 0 dismissed on another date and 0 open on another date"
+                        "skipped 0 COMEDY/SHOW type(s), 0 dismissed on another date and 0 open on another date; under the floor {}"
                 )
             withClue("each line names the source as a field, so the log can be filtered by it") {
                 info.forEach { line -> line.keyValuePairs.associate { it.key to it.value } shouldBe mapOf("sourceSlug" to SOURCE) }

@@ -129,7 +129,7 @@ class EventClassificationCheck(
                 "${result.rejected} rejected (${result.notJson} not JSON), " +
                 "${result.overCap} over the cap, ${result.overBudget} over the token budget; suggested ${result.suggested}; " +
                 "skipped ${tally.comedyShowSkipped} COMEDY/SHOW type(s), ${tally.dismissedForShow} dismissed on another date " +
-                "and ${tally.openForShow} open on another date"
+                "and ${tally.openForShow} open on another date; under the floor ${tally.belowFloor.toSortedMap()}"
             payload = sourcePayload
         }
         return result
@@ -176,6 +176,7 @@ class EventClassificationCheck(
         var openForShow = 0
         var rejected = 0
         var notJson = 0
+        val belowFloor = mutableMapOf<String, Int>()
     }
 
     private suspend fun classify(
@@ -201,9 +202,11 @@ class EventClassificationCheck(
         if (result != ClassifierResult.Failed) tally.monthTokens = ledger.record(result.usage)
         when (result) {
             is ClassifierResult.Answered -> {
-                val proposals = Proposals(target, lineup, musicBrainzActs, features, result.answer)
-                suggestions += proposals.all()
+                val proposals = Proposals(target, lineup, musicBrainzActs, features, result.answer, properties.minConfidence)
+                val kept = proposals.all()
+                suggestions += kept
                 if (proposals.comedyShowSkipped) tally.comedyShowSkipped++
+                countBelowFloor(Proposals(target, lineup, musicBrainzActs, features, result.answer, NO_FLOOR).all() - kept.toSet(), tally)
                 repository.recordChecked(target.id, target.contentHash, classifier.model)
                 outcome(OUTCOME_ANSWERED)
             }
@@ -240,6 +243,16 @@ class EventClassificationCheck(
         }
     }
 
+    /** The proposals only a floor held back, so a run shows whether the floor or the model drops a suggestion (#7196). */
+    private fun countBelowFloor(
+        dropped: List<NewSuggestion>,
+        tally: Tally
+    ) = dropped.forEach { suggestion ->
+        tally.belowFloor.merge(suggestion.field, 1, Int::plus)
+        meterRegistry.counter(BELOW_FLOOR_METER, TAG_FIELD, suggestion.field).increment()
+        logger.debug { "Event ${suggestion.eventId}: ${suggestion.field} ${suggestion.proposedValue} at ${suggestion.confidence} is under its floor" }
+    }
+
     private fun outcome(outcome: String) = meterRegistry.counter(CLASSIFICATIONS_METER, TAG_OUTCOME, outcome).increment()
 
     /**
@@ -263,10 +276,10 @@ class EventClassificationCheck(
         private val lineup: List<LineupEntry>,
         private val musicBrainzActs: List<String>,
         private val features: List<String>,
-        private val answer: ClassificationAnswer
+        private val answer: ClassificationAnswer,
+        private val floor: ClassificationProperties.MinConfidence
     ) {
         private val model = classifier.model
-        private val floor = properties.minConfidence
 
         /** The model proposed COMEDY for a SHOW or SHOW for a COMEDY, and [eventType] dropped it. */
         var comedyShowSkipped = false
@@ -387,6 +400,11 @@ class EventClassificationCheck(
 
         /** `importer.data_quality.classifications{outcome}`: answered, rejected, failed or unchanged events. */
         private const val CLASSIFICATIONS_METER = "importer.data_quality.classifications"
+
+        /** `importer.data_quality.classification_below_floor{field}`: proposals held back by their field's confidence floor. */
+        private const val BELOW_FLOOR_METER = "importer.data_quality.classification_below_floor"
+
+        private val NO_FLOOR = ClassificationProperties.MinConfidence(0.0, 0.0, 0.0, 0.0, 0.0)
 
         private const val TAG_CHECK = "check"
         private const val TAG_FIELD = "field"

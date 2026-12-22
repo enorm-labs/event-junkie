@@ -106,4 +106,21 @@ Each field has its own floor in `app.data-quality.classification.min-confidence`
 - The check refuses a name when the next word of the title is capitalised and is not a tour suffix. It also refuses to remove a title-derived artist when
   the evidence is only the title.
 
-A new sample measures the tuned prompt before the floors change again.
+## Follow-up: Haiku 5.5 floors, 2026-12-22
+
+On `claude-haiku-5-5` ([#7189](https://github.com/enorm-labs/event-junkie/pull/7189)), the check found fewer right suggestions.
+[#7196](https://github.com/enorm-labs/event-junkie/issues/7196) holds the labelled sample of 70 local events, with 21 right suggestions.
+Each run reports the answers that a floor holds back, in the finish line and in `importer.data_quality.classification_below_floor`.
+
+| Run                                     | Right | Wrong | Found of 21 | Tokens per call |
+| --------------------------------------- | ----: | ----: | ----------: | --------------: |
+| Effort `medium`, `eventType` floor 0.85 |     8 |     1 |           8 |          ~2,700 |
+| Effort `high`, `eventType` floor 0.85   |     9 |     0 |           9 |          ~2,880 |
+| Effort `medium`, `eventType` floor 0.8  |    13 |     1 |          13 |          ~2,700 |
+
+Haiku 5.5 states 0.8 for many type answers that are right, so the floor of 0.85 held them back. The `eventType` floor is now 0.8.
+The `artists` floor stays at 0.85: at 0.8 it added two right and two wrong acts, and the flyer reader reads the same floor.
+Effort stays `medium`. Effort `high` and a prompt line that asks for every key each gained one suggestion at most, inside the run-to-run noise.
+
+No setting found 16 of 21. The misses that repeat are four SHOW types and a sing-along stated at 0.6 or less, and a start time from a bar's opening hours.
+A measurement of Sonnet decides whether the check moves to it (rule 2).
