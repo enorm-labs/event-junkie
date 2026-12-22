@@ -113,6 +113,8 @@ This is the standard "ship it" flow — the manual equivalent of
 
     - **`watcher: done (hold)`** is green apart from the Merge gate, which the `hold` label fails on purpose. Never remove `hold` to turn it green: that is
       the operator's call.
+    - **`watcher: done (approval)`** is green apart from the Merge gate of a bot's PR, which waits for a person's approval of the head. Tell the
+      operator; the approval is theirs, never yours.
     - **`watcher: stalled`** means the head has no `pull_request` run ten minutes on: GitHub lost the `opened` event. Run the `gh pr close` and
       `gh pr reopen` it prints, then start the watcher again.
 
