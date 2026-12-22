@@ -62,10 +62,19 @@ class ClubDerVisionaereProgrammePageScraperTest {
     private val sonnenraumEvents by lazy { summer(ClubDerVisionaereRoom.SONNENRAUM) }
 
     @Test
-    fun `tags the club and the boat Techno, House and the Sonnenraum's residency Jazz`() {
+    fun `tags the club and the boat Techno, House and only the Sonnenraum's jazz nights Jazz`() {
         clubEvents.map { it.genre }.distinct() shouldBe listOf("Techno, House")
         winter(ClubDerVisionaereRoom.MS_HOPPETOSSE).map { it.genre }.distinct() shouldBe listOf("Techno, House")
-        sonnenraumEvents.map { it.genre }.distinct() shouldBe listOf("Jazz")
+        sonnenraumEvents.filter { it.title.contains("Earkestra", ignoreCase = true) }.map { it.genre }.distinct() shouldBe listOf("Jazz")
+        sonnenraumEvents.filterNot { Regex("""(?i)\b(?:earkestra|jazz)\b""").containsMatchIn(it.title) }.map { it.genre }.distinct() shouldBe
+            listOf(null)
+    }
+
+    @Test
+    fun `gives a Sonnenraum DJ night no genre (event 20722)`() {
+        ClubDerVisionaereRoom.SONNENRAUM.genreFor("New Years Day Afterhour") shouldBe null
+        ClubDerVisionaereRoom.SONNENRAUM.genreFor("The Omniversal Earkestra") shouldBe "Jazz"
+        ClubDerVisionaereRoom.CLUB.genreFor("New Years Day Afterhour") shouldBe "Techno, House"
     }
 
     @Test

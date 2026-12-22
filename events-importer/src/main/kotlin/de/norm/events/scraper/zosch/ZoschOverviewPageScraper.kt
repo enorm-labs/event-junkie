@@ -9,6 +9,7 @@ import de.norm.events.scraper.buildArtistsForEventType
 import de.norm.events.scraper.dateOrNull
 import de.norm.events.scraper.dateTitleId
 import de.norm.events.scraper.imgSrcAt
+import de.norm.events.scraper.isClosureNotice
 import de.norm.events.scraper.mapEventType
 import de.norm.events.scraper.parseListing
 import de.norm.events.scraper.parseTime
@@ -55,6 +56,11 @@ class ZoschOverviewPageScraper {
             logger.warn { "Zosch night has no title, skipping" }
             return null
         }
+        // A house break is a night of its own: `Programm pausiert` over a Christmas greeting (event 20728).
+        if (isClosureNotice(title) || PAUSE_NOTICE.containsMatchIn(title)) {
+            logger.debug { "Zosch night '$title' is a closure or break notice, skipping" }
+            return null
+        }
         val bodyId = night.attrAt(".accordion-collapse[id]", "id") ?: night.attrAt("[data-bs-target]", "data-bs-target")?.removePrefix("#")
         val date = bodyId?.let(::parseBodyId)
         if (date == null) {
@@ -82,6 +88,7 @@ class ZoschOverviewPageScraper {
     private companion object {
         val BODY_ID_DATE: DateTimeFormatter = DateTimeFormatter.BASIC_ISO_DATE
         val CLOCK = Regex("""^\d{2}:\d{2}""")
+        val PAUSE_NOTICE = Regex("""\bpausiert\b|\b(?:winter|sommer|weihnachts|betriebs)pause\b""", RegexOption.IGNORE_CASE)
 
         /** The site's three categories, `Musik`, `Lesung` and `Party`; the last two are in the shared table. */
         val CATEGORY_TYPES = mapOf("musik" to EventType.CONCERT.name)

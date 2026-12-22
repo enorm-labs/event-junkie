@@ -15,8 +15,8 @@ import org.springframework.stereotype.Component
 /**
  * Website importer for the Berliner Ensemble, a Drupal site. The Spielplan (`/spielplan`) shows
  * about thirty performances and links the next ones as `Mehr laden` (`?page=1`), about seven weeks
- * in all. Each production page is read once for the text and the image, and its English page for
- * the translation. `robots.txt` disallows only Drupal's admin, user and search paths.
+ * in all. Each production page is read once for the text, the image and the cast, and its English
+ * page for the translation. `robots.txt` disallows only Drupal's admin, user and search paths.
  *
  * @see BerlinerEnsembleSpielplanScraper for the listing.
  * @see BerlinerEnsembleProductionPageScraper for the production page.
@@ -43,7 +43,7 @@ class BerlinerEnsembleWebsiteImporter(
         SharedPages(
             productionPageScraper::scrape,
             BerlinerEnsembleProduction::applyTo,
-            pageOwns = setOf(ScrapedField.DESCRIPTION, ScrapedField.IMAGE),
+            pageOwns = setOf(ScrapedField.DESCRIPTION, ScrapedField.IMAGE, ScrapedField.ARTISTS),
             secondLanguage = SecondLanguagePage("en", productionPageScraper::description)
         )
 }
@@ -54,7 +54,7 @@ val BERLINER_ENSEMBLE_LIMITATIONS =
         AcceptedLimitation(LimitedAspect.DOORS_TIME, "the site states one start time per performance", verified = "2026-12-21"),
         AcceptedLimitation(LimitedAspect.PRICE, "most performances name a seat category, not an amount", verified = "2026-12-21"),
         AcceptedLimitation(LimitedAspect.TICKET_URL, "a sold-out performance links no shop", verified = "2026-12-21"),
-        AcceptedLimitation(LimitedAspect.ARTISTS, "a performance names the author, and the cast is on the production page only", verified = "2026-12-21"),
+        AcceptedLimitation(LimitedAspect.ARTISTS, "a play bills its author, and its cast are actors on the production page", verified = "2026-12-22"),
         AcceptedLimitation(LimitedAspect.GENRE, "the site names no genre", verified = "2026-12-21"),
         AcceptedLimitation(LimitedAspect.PROMOTERS, "the house produces its own programme", verified = "2026-12-21")
     )

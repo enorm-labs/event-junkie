@@ -1,6 +1,7 @@
 package de.norm.events.scraper.berlinerensemble
 
 import de.norm.events.event.EventType
+import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.fixtureDocument
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldNotBeEmpty
@@ -54,4 +55,37 @@ class BerlinerEnsembleSpielplanScraperTest {
         BerlinerEnsembleSpielplanScraper.eventType("Volkseigenton", "Konzert mit Ragna Schirmer", emptyList()) shouldBe EventType.CONCERT
         BerlinerEnsembleSpielplanScraper.eventType("Drei Schwestern", "Von Anton Tschechow", listOf("Theatertag")) shouldBe EventType.SHOW
     }
+
+    @Test
+    fun `bills the people a reading's listing names (event 20688)`() {
+        BerlinerEnsembleSpielplanScraper.billedInListing("Friedman im Gespräch: Auschwitz", listOf("Mit Matthias Brandt")).names() shouldBe
+            listOf("Matthias Brandt")
+    }
+
+    @Test
+    fun `bills a reader, a talk's guests and a concert's musicians from the listing`() {
+        BerlinerEnsembleSpielplanScraper.billedInListing("Sven Regener: Frankie und Freddie", listOf("Lesung mit Sven Regener")).names() shouldBe
+            listOf("Sven Regener")
+        BerlinerEnsembleSpielplanScraper
+            .billedInListing("Habeck live: Was wird aus Amerika?", listOf("Robert Habeck im Gespräch mit Thomas Zimmer"))
+            .names() shouldBe listOf("Robert Habeck", "Thomas Zimmer")
+        BerlinerEnsembleSpielplanScraper.billedInListing("ZEIT-Recherchen", listOf("Caterina Lobenstein im Gespräch")).names() shouldBe
+            listOf("Caterina Lobenstein")
+        BerlinerEnsembleSpielplanScraper.billedInListing("Christiane Paul liest: Marzahn Mon Amour", listOf("Von Katja Oskamp")).names() shouldBe
+            listOf("Christiane Paul")
+        BerlinerEnsembleSpielplanScraper
+            .billedInListing("Volkseigenton", listOf("Konzert mit Matthias Daneck, Axel Ranisch und Ragna Schirmer"))
+            .names() shouldBe listOf("Matthias Daneck", "Axel Ranisch", "Ragna Schirmer")
+    }
+
+    @Test
+    fun `bills nobody for a play or a talk's topic line`() {
+        BerlinerEnsembleSpielplanScraper.billedInListing("Homo faber", listOf("Von Max Frisch")).shouldBeEmpty()
+        BerlinerEnsembleSpielplanScraper
+            .billedInListing("Die \"perfekte\" Familie", listOf("Ein Gespräch über die Zusammenhänge von Erziehung und Gewalt"))
+            .shouldBeEmpty()
+        events.filter { it.eventType == EventType.SHOW.name }.flatMap { it.artists }.shouldBeEmpty()
+    }
+
+    private fun List<ScrapedArtist>.names() = map { it.name }
 }

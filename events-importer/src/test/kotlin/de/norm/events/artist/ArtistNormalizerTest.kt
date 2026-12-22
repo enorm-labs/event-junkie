@@ -102,6 +102,15 @@ class ArtistNormalizerTest {
     }
 
     @Test
+    fun `Bi Nuu's MIKE takes mike-2 and Hole 44's MIKE dot keeps mike (event 20480)`() {
+        assertSoftly {
+            artistSlugFor("Mike", "${EventSource.BINUU.sourceIdPrefix}sfoahe68nmqdcms") shouldBe "mike-2"
+            artistSlugFor("MIKE.", "hole44:2026-10-01-mike") shouldBe "mike"
+            artistSlugFor("Mike") shouldBe "mike"
+        }
+    }
+
+    @Test
     fun `every source scope is the sourceId prefix of a real source`() {
         val prefixes = EventSource.entries.map { it.sourceIdPrefix }.toSet()
         sourceScopedArtistSlugPrefixes.filterNot { it in prefixes }.shouldBeEmpty()

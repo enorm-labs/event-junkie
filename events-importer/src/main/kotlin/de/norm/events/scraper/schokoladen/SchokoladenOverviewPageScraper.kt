@@ -255,8 +255,9 @@ class SchokoladenOverviewPageScraper {
      * `Weihnachtstrinken mit: Klinge Komplex`, #4183). The title is stored verbatim — only the derived
      * names are cleaned. Non-concert events (readings, specials) yield no artists unless a
      * "Support:" line is present or the title bills a `+ DJ` act ([titleDjs]). A reading also bills
-     * its title's name when the [description] repeats it, as `LSD - liebe statt drogen` does (#5722);
-     * the description reaches no other type. The subtitle's aftershow DJs follow, from [aftershowDjs], and those of a
+     * its title's name when the [description] repeats it, as `LSD - liebe statt drogen` does (#5722),
+     * and the author after the title's last dash ([readingAuthor]); the description reaches no other type. The subtitle's
+     * aftershow DJs follow, from [aftershowDjs], and those of a
      * description line that opens `Aftershow DJ's,` (event 16741). A conjunction straight after an act's `(genre)` note
      * parts two acts: `Spy (60s Power Pop) & The Groovy Cellar (Mod Pop)` is no `& The …` band name.
      */
@@ -284,8 +285,9 @@ class SchokoladenOverviewPageScraper {
                 .trim()
         val readingDescription = description.takeIf { eventType == EventType.READING.name }
         return (
-            buildArtistsForEventType(artistTitle, subtitle, eventType, readingDescription, unpackWithFrame = true) + titleDjs(title, eventType) +
-                aftershowDjs(subtitle) + aftershowDjs(subtitle, LATE_LEAD_IN) + description.orEmpty().lines().flatMap(::aftershowDjs)
+            buildArtistsForEventType(artistTitle, subtitle, eventType, readingDescription, unpackWithFrame = true) +
+                readingAuthor(title, readingDescription) + titleDjs(title, eventType) + aftershowDjs(subtitle) +
+                aftershowDjs(subtitle, LATE_LEAD_IN) + description.orEmpty().lines().flatMap(::aftershowDjs)
         ).distinct()
     }
 
@@ -490,6 +492,22 @@ private fun isDjCreditNote(
             .split(',')
             .flatMap { it.split(ANNOTATION_PIECE_SEPARATOR) }
             .none { isGenreLabel(it.trim()) }
+
+/** Two or three capitalised words after a spaced dash at the end of the title. */
+private val READING_AUTHOR_TAIL = Regex("""\s[-–—]\s+(\p{Lu}\p{Ll}+(?:[\s-]\p{Lu}\p{Ll}+){1,2})\s*$""")
+
+/**
+ * A reading's author after the title's last dash, `Lesung: Punktraditionen … - Joachim Hiller` (event 20279).
+ * Billed only when the description gives the name a paragraph of its own: a book's subtitle after a dash is capitalised too.
+ */
+private fun readingAuthor(
+    title: String,
+    description: String?
+): List<ScrapedArtist> {
+    val name = READING_AUTHOR_TAIL.find(title)?.groupValues?.get(1) ?: return emptyList()
+    if (description == null || description.lines().none { it.trim() == name } || isNonArtistName(name)) return emptyList()
+    return listOf(ScrapedArtist(name = name, role = ArtistRole.HEADLINER, titleDerived = true))
+}
 
 /** A `DJ <name>` act that ends where the note starts, opening the title or after a `+`, `&` or `,`. */
 private val DJ_ACT_BEFORE_NOTE = Regex("""(?:^|[+&,])\s*(?:gast[\s-]?)?djs?\s+[^+&,()\[\]]+$""", RegexOption.IGNORE_CASE)

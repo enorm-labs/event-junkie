@@ -141,7 +141,7 @@ class ClubDerVisionaereProgrammePageScraper(
             soldOut = cleanedTitle.soldOut,
             // Every listing is a club night; the venue publishes no category.
             eventType = EventType.PARTY.name,
-            genre = room.genre,
+            genre = room.genreFor(title),
             eventDate = eventDate,
             // No per-event pages: the programme page is every night's source.
             sourceUrl = sourceUrl,

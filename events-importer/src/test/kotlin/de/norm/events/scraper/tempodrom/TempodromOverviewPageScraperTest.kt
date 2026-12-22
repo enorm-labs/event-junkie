@@ -205,6 +205,12 @@ class TempodromOverviewPageScraperTest {
     }
 
     @Test
+    fun `bills Mike + The Mechanics as one band (event 4249)`() {
+        scrapeOne("Mike + The Mechanics", "Back on Track! 2027 Tour").artists shouldContainExactly
+            listOf(ScrapedArtist("Mike + The Mechanics", ArtistRole.HEADLINER, titleDerived = true))
+    }
+
+    @Test
     fun `bills the orchestra an original film names and no act from the title`() {
         val film = scrapeOne("Drei Haselnüsse für Aschenbrödel", "Der Originalfilm mit dem Deutschen Filmorchester Babelsberg")
 

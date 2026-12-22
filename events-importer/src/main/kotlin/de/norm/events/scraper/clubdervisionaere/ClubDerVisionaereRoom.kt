@@ -18,14 +18,22 @@ enum class ClubDerVisionaereRoom(
     /** The import source this room's events are attributed to. */
     val eventSource: EventSource,
     /** The room's default genre where it programmes one sound, since the venue names none; null where it varies. */
-    val genre: String?
+    val genre: String?,
+    /** The titles [genre] applies to, where the room also hosts other nights; null for every title. */
+    private val genreTitle: Regex? = null
 ) {
     /** The open-air club on the Flutgraben — the summer programme. */
     CLUB("cdvRed", EventSource.CLUB_DER_VISIONAERE, "Techno, House"),
 
-    /** The indoor concert space next door, whose one programme is a jazz residency. */
-    SONNENRAUM("sonnenraumYellow", EventSource.SONNENRAUM, "Jazz"),
+    /**
+     * The indoor concert space next door. Its residency is jazz, but it also hosts DJ nights such as a New Year's Day
+     * afterhour (event 20722), so only a jazz or Earkestra title takes the genre.
+     */
+    SONNENRAUM("sonnenraumYellow", EventSource.SONNENRAUM, "Jazz", Regex("""\b(?:earkestra|jazz)\b""", RegexOption.IGNORE_CASE)),
 
     /** The moored salon boat — the winter location. */
-    MS_HOPPETOSSE("hoppetosseYellow", EventSource.MS_HOPPETOSSE, "Techno, House")
+    MS_HOPPETOSSE("hoppetosseYellow", EventSource.MS_HOPPETOSSE, "Techno, House");
+
+    /** The genre of a night titled [title]: the room's default, where the title is one it applies to. */
+    fun genreFor(title: String): String? = genre?.takeIf { genreTitle?.containsMatchIn(title) ?: true }
 }

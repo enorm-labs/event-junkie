@@ -540,6 +540,36 @@ class SchokoladenOverviewPageScraperTest {
             reading.artists.map { it.name } shouldContainExactly listOf("LSD")
         }
 
+        private fun punkReading(authorParagraph: String) =
+            scraper
+                .scrape(
+                    Jsoup.parse(
+                        """
+                        <div class="event"><div class="container"><h6 class="category">Lesung</h6>
+                        <h2 class="fw-bold">Lesung: Punktraditionen Alles, wirklich alles, was man über Punks wissen muss - Joachim Hiller</h2></div>
+                        <div class="container"><div class="event-info" id="e20270411" data-event-date="2027-04-11">
+                        <div class="event-description"><p>Punktraditionen<br>Alles, wirklich alles, was man über Punks wissen muss</p>
+                        $authorParagraph<p>50 Einblicke in die Welt der nicht so raren Spezies Punk</p></div>
+                        </div></div></div>
+                        """.trimIndent(),
+                        baseUrl
+                    ),
+                    baseUrl
+                ).single()
+
+        @Test
+        fun `bills a reading's author named after the title's last dash (event 20279)`() {
+            val reading = punkReading("<p>Joachim Hiller</p>")
+
+            reading.eventType shouldBe "READING"
+            reading.artists shouldContainExactly listOf(ScrapedArtist(name = "Joachim Hiller", role = ArtistRole.HEADLINER, titleDerived = true))
+        }
+
+        @Test
+        fun `bills no author after the dash unless the description gives the name a paragraph (event 20279)`() {
+            punkReading("").artists.shouldBeEmpty()
+        }
+
         @Test
         fun `leaves a Spezial category unmapped so it defaults to OTHER downstream`() {
             val special = scrape().first { it.sourceId == "schokoladen:e20260724" }

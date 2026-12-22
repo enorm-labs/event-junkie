@@ -83,6 +83,10 @@ internal val GENRE_SYNONYMS: Map<String, String> =
         // Punk
         "punk" to "Punk",
         "punkrock" to "Punk",
+        // KØPI's d-beat, also as its German "D-Takt", and its slang for a fast punk beat (events 20284, 20285).
+        "dbeat" to "D-Beat",
+        "dtakt" to "D-Beat",
+        "tupatupa" to "Punk",
         "ska" to "Ska",
         "emo" to "Emo",
         // Electropunk (folds the "Electropunk"/"Elektro-punk" spellings onto one tag)
@@ -460,6 +464,9 @@ private val NON_GENRE_TOKENS: Set<String> =
         "aftershow",
         "release",
         "releaseparty",
+        // KØPI marks a home-town band "Local" and splits "Angry & Fast Punk" at the ampersand (events 20284, 20287).
+        "local",
+        "angry",
         // Freeform fragments observed leaking as standalone tags
         "beyond",
         "retro",

@@ -143,7 +143,9 @@ private val SOURCE_ARTIST_SLUG_OVERRIDES: Map<String, Map<String, String>> =
         "berghain:" to mapOf("boris" to "boris-berghain"),
         "der_weisse_hase:" to mapOf("boris" to "boris-weisser-hase"),
         "duncker:" to mapOf("boris" to "boris-duncker"),
-        "golden_gate:" to mapOf("boris" to "boris-golden-gate")
+        "golden_gate:" to mapOf("boris" to "boris-golden-gate"),
+        // The New York rapper MIKE at Bi Nuu (event 20480). The rapper `MIKE.` that Hole 44 billed first keeps `mike`.
+        "binuu:" to mapOf("mike" to "mike-2")
     )
 
 /**

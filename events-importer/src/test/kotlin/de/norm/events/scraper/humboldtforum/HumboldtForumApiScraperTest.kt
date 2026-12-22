@@ -9,6 +9,7 @@ import de.norm.events.scraper.isForChildren
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.collections.shouldHaveSize
+import io.kotest.matchers.collections.shouldNotContain
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
@@ -382,6 +383,20 @@ class HumboldtForumApiScraperTest {
     fun `bills the orchestra of a Mikrokonzert, not the programme's name (event 14982)`() {
         actsOf(EventType.CONCERT, "Macht hoch die Tür", "Mikrokonzert #19 des Rundfunk-Sinfonieorchesters Berlin").map { it.name } shouldBe
             listOf("Rundfunk-Sinfonieorchester Berlin")
+    }
+
+    @Test
+    fun `bills the ensemble that opens a 'spielt' subline, not the title (events 20485, 20486)`() {
+        actsOf(
+            EventType.CONCERT,
+            "Nach uns die Welle",
+            "Das Resident Music Collective spielt Musik zum Programm des Abends"
+        ).map { it.name } shouldBe listOf("Resident Music Collective")
+    }
+
+    @Test
+    fun `does not bill a one-word 'spielt' subject`() {
+        actsOf(EventType.CONCERT, "Abend", "Das Ensemble spielt Musik zum Programm").map { it.name } shouldNotContain "Ensemble"
     }
 
     @Test
