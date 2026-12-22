@@ -24,7 +24,7 @@ typed command starts them. [AGENTS.md § Project skills](../../AGENTS.md#project
 - `/importer-smoke` — seed, import, inspect the rows and check for regressions, for one importer
 - `/log-check` — both clusters' logs, Kubernetes events and alerts for the last day, sorted into noise, known, explained and new; drafts issues, files none
 - `/maintain [--dry-run] [--auto]` — the maintenance loop in one command: reads the state, names the next of `/daily-check`, filing, `/afk`, `/afk merge`, a cut, `/post-release`, the weekly `/artist-cleanup`, the monthly `/genre-cleanup` and `/data-quality-audit`, and runs the safe ones; `--auto` runs every step that needs no person, one after another
-- `/instagram-post [week|weekend|gems|<big date>]` — an Instagram post from the operator's picks to slides and a caption; `/daily-check` names the day's post; publishes only on the operator's word
+- `/instagram-post [week|fresh|weekend|gems|<big date>]` — an Instagram post from the operator's picks to slides and a caption; `/daily-check` names the day's post; publishes only on the operator's word
 - `/k3d-rehearsal` — the chart and all three images on a local k3d cluster, end to end, then torn down
 - `/improve-test-coverage` — find and fill coverage gaps
 - `/memory-cleanup [<name>…]` — Claude Code's auto-memory for this repository sorted into delete, promote, merge, update and keep by the repo, GitHub and the dates it names; changes only what the operator confirms

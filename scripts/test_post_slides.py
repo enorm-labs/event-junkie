@@ -124,6 +124,9 @@ def main():
 
     weekend = m.draft("weekend", {fri: [event("a")], sat: []})
     week = m.draft("week", {fri: [event(f"e{i}") for i in range(4)], sat: [event("last", "2026-12-26")]})
+    later = [event(f"n{i}", f"2027-01-{10 + i}") for i in range(4)] + [event("far", "2027-03-05")]
+    fresh = m.draft("fresh", {date(2026, 12, 22): later})
+    far = post({"slug": "a"}) | {"to": "2027-03-05", "caption": "{list}"}
 
     def accounts(**links):
         """The handles and the venues without one, for a post with one event at each venue."""
@@ -152,6 +155,10 @@ def main():
     with_photo["cover"] = with_photo["cover"] | {"photo": photo}
     full = m.cover(with_photo, str, pathlib.Path("/tmp/p.jpg"), "full")
     plain = m.cover(post({"slug": "a"}), str, None, "band")
+    ending = post({"slug": "a"})
+    end_plain = m.slides(ending, {"a": event("a")}, str, LABELS)[-1]
+    ending["end"] = ending["end"] | {"text": "More at event-junkie.de"}
+    end_named = m.slides(ending, {"a": event("a")}, str, LABELS)[-1]
 
     def site_photo(licence):
         return m.venue_photo({"name": "Lido", "imageUrl": "/api/images/h/768.jpg", "imageLicenceId": licence})
@@ -167,13 +174,22 @@ def main():
         return [x["place"] for x in m.venue_photos(listing, found, pages.get)]
 
     said = reminders(m)
+    with tempfile.TemporaryDirectory() as work:
+        root = pathlib.Path(work)
+        for name, look, when in [("a", "uv", "2026-12-20"), ("b", "ink", "2026-12-21"), ("c", "paper", None)]:
+            (root / name).mkdir()
+            m.write_post(
+                root / name / "post.json", post() | {"cover": {"look": look}} | ({"posted": when} if when else {})
+            )
+        latest, besides_b = m.last_posted(root), m.last_posted(root, root / "b")
+    turned = m.rotate(fresh, "ink")
     insta = "https://www.instagram.com/"
 
     checks = [
         ("Monday is for the week", "instagram-post week" in said["monday"][0]),
         ("Wednesday is for the gems", "instagram-post gems" in said["wednesday"][0]),
         ("Thursday is for the weekend", "instagram-post weekend" in said["thursday"][0]),
-        ("Tuesday has no post", said["tuesday"] == []),
+        ("Tuesday is for the events added this week", "instagram-post fresh" in said["tuesday"][0]),
         ("a draft has no slides yet", "no slides yet" in said["drafted"][0]),
         ("a built post is to be published", "publish" in said["built"][0]),
         ("a posted one is not named again", said["posted"] == []),
@@ -209,6 +225,44 @@ def main():
             "Festsaal Kreuzberg</p>" in shown(venue={"name": "Festsaal Kreuzberg", "district": "kreuzberg"}),
         ),
         ("a week's row starts with the day", "<b>Fri · 22:00</b>" in shown(show_day=True)),
+        ("a row names the type and one genre", "22:00</b> · Concert · House</p>" in shown(eventType="CONCERT")),
+        ("a type the site calls other is left out", "22:00</b> · House, Techno</p>" in shown(eventType="OTHER")),
+        ("under a line a row keeps the type alone", "22:00</b> · Party</p>" in shown({"line": "L"}, eventType="PARTY")),
+        (
+            "a hand-written note replaces the type",
+            "22:00</b> · Over-40s</p>" in shown({"note": "Over-40s"}, eventType="PARTY"),
+        ),
+        (
+            "the list carries an event's line under it",
+            m.filler(post({"slug": "a", "line": "Free entry."}) | {"caption": "{list}"}, {"a": event("a")}, 0)("{list}")
+            == "Fri: A at Club\nFree entry.",
+        ),
+        ("a fresh row starts with the date", "<b>Fri 25 Dec · 22:00</b>" in shown(show_day="date")),
+        (
+            "a fresh draft runs from today to its last event",
+            (fresh["kind"], fresh["from"], fresh["to"]) == ("fresh", "2026-12-22", "2027-03-05"),
+        ),
+        (
+            "a fresh slide is titled by its months and shows the date",
+            [s["title"] for s in fresh["slides"]] == ["January", "Jan to Mar"]
+            and fresh["slides"][0]["showDay"] == "date",
+        ),
+        ("a weekly draft carries no kind", "kind" not in week),
+        ("an end slide names the address under the stamp", "<span>event-junkie.de</span>" in end_plain),
+        ("an end text with the address leaves the line out", "<span>event-junkie.de</span>" not in end_named),
+        ("the last post is the one posted last, a draft aside", latest == ("b", "ink")),
+        ("the post itself is left out of the comparison", besides_b == ("a", "uv")),
+        (
+            "the covers take turns",
+            [m.next_look(x) for x in ("ink", "paper", "uv", None)] == ["paper", "uv", "ink", "ink"],
+        ),
+        (
+            "a turned post gives each ground one role",
+            (turned["cover"]["look"], turned["end"]["look"]) == ("ink", "paper")
+            and {s["look"] for s in turned["slides"]} == {"uv"},
+        ),
+        ("a list over weeks names the date", m.filler(far, {"a": event("a")}, 0)("{list}") == "Fri 25 Dec: A at Club"),
+        ("a list within a week names the day", filled("{list}", 0).startswith("Fri: Short at Club")),
         ("a note replaces the genres", "</b> · Over-40s party</p>" in shown({"note": "Over-40s party"})),
         ("a venue's text cannot add markup", "<script>" not in shown(title="<script>x</script>")),
         ("a cheaper presale reads as from", m.price(event("p", pricePresale=9.0, priceBoxOffice=12.0)) == "from €9"),

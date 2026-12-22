@@ -16,6 +16,7 @@ import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
 DAY = datetime.date(2026, 12, 25)
+CUTOFF = datetime.datetime(2026, 12, 15, tzinfo=datetime.UTC)
 
 
 def load():
@@ -68,6 +69,26 @@ def main():
         per_day=1,
     )
 
+    stored = [{"slug": "n1", "createdAt": "2026-12-21T09:00:00Z"}, {"slug": "n2", "createdAt": "2026-12-16T00:00:00Z"}]
+    stored.append({"slug": "old", "createdAt": "2026-12-01T00:00:00Z"})
+
+    def admin(url):
+        return {"content": stored if "page=0" in url else []}
+
+    asked = []
+    listing = [[event("a", "x"), event("b", "y")], [event("c", "z")], [event("d", "w")]]
+
+    def public(url):
+        asked.append(url)
+        return {"content": listing[len(asked) - 1]}
+
+    fresh = [
+        event("late", "a", "2027-03-01"),
+        event("early", "b", "2027-01-10"),
+        event("mid", "c", "2027-02-01"),
+        event("twice", "a", "2027-01-05", status="CANCELLED"),
+    ]
+
     checks = [
         (
             "a Sunday looks at the next week",
@@ -90,6 +111,26 @@ def main():
         ("the next day prefers another venue", [e["slug"] for e in two_days[date(2026, 12, 26)]] == ["other"]),
         ("two prices read as a range", m.price(event("p", pricePresale=15.0, priceBoxOffice=20.5)) == "€15–€20.50"),
         ("a free event says so", m.price(event("p", free=True, pricePresale=5.0)) == "free"),
+        (
+            "fresh is a list for today",
+            m.window("fresh", date(2026, 12, 22)) == (date(2026, 12, 22), date(2026, 12, 22)),
+        ),
+        (
+            "fresh reads the stored rows down to the cutoff",
+            [r["slug"] for r in m.added_since(admin, "u?x", CUTOFF)] == ["n1", "n2"],
+        ),
+        (
+            "a venue whose first event is new is left out",
+            m.new_venues({1, 2}, {1: "2026-12-20T10:00:00Z", 2: "2026-08-30T10:00:00Z"}.get, CUTOFF) == {1},
+        ),
+        (
+            "the public list is read until every wanted slug is found",
+            [e["slug"] for e in m.newest_listed(public, "u?x", {"b", "c"})] == ["b", "c"] and len(asked) == 2,
+        ),
+        (
+            "fresh comes in date order, one per venue",
+            [e["slug"] for e in m.suggest_fresh(fresh, count=3)] == ["early", "mid", "late"],
+        ),
     ]
     failed = [name for name, held in checks if not held]
     for name in failed:

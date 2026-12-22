@@ -23,9 +23,12 @@ photo from the site. `build` writes the cover in that layout as slide-1.jpg, and
 An event needs only its "slug". "title" replaces the event's own, "note" the genres, "line" adds a sentence under the
 title, and "time" and "price" replace what the event says: `build` does not check those two. "look" is ink, paper or uv.
 
-`due` follows the weekly rhythm: Monday `week`, Wednesday `gems`, Thursday `weekend`. What differs is in
-`docs/instagram/calendar.tsv`: a `post` row is a big date, due from its day until it is posted or over, in place of the
-weekly post. A `skip` row leaves out the weekly post of its day. The folder of a big date is `<from>-<name>`.
+A `fresh` post covers the events added to the site in the last 7 days, on any later date, so its slides and its list
+show each event's date. Its draft needs the forward that `scripts/ej.sh up production` opens.
+
+`due` follows the weekly rhythm: Monday `week`, Tuesday `fresh`, Wednesday `gems`, Thursday `weekend`. What differs
+is in `docs/instagram/calendar.tsv`: a `post` row is a big date, due from its day until it is posted or over, in place
+of the weekly post. A `skip` row leaves out the weekly post of its day. The folder of a big date is `<from>-<name>`.
 
 `build` requires Node and the frontend's node_modules with Playwright's Chromium (`npx playwright install chromium`).
 """
@@ -33,6 +36,7 @@ weekly post. A `skip` row leaves out the weekly post of its day. The folder of a
 import argparse
 import csv
 import datetime
+import functools
 import html
 import importlib.util
 import json
@@ -52,19 +56,25 @@ STAMP = ROOT / "docs/branding/lockup-club-stamp-tagline-en.svg"
 STYLES = ROOT / "scripts/post-slides.css"
 OUT = ROOT / "temp/instagram"
 CALENDAR = ROOT / "docs/instagram/calendar.tsv"
-PER_DAY = {"week": 1, "weekend": 5, "gems": 1}
-RHYTHM = {0: "week", 2: "gems", 3: "weekend"}
+PER_DAY = {"week": 1, "weekend": 5, "gems": 1, "fresh": 9}
+RHYTHM = {0: "week", 1: "fresh", 2: "gems", 3: "weekend"}
 LONG_TITLE = 32
 PER_SLIDE = 4
+# A fresh event carries a line under its title, so four do not fit. Nine fresh events fill three slides.
+PER_FRESH_SLIDE = 3
 COVER_SIZES = {1: 400, 2: 400}
 MAX_SLIDES = 10
 MAX_CAPTION = 2200
 MAX_MENTIONS = 20
 LOOKS = {
-    "ink": "--bg:#0b0b0c;--fg:#fff;--dim:#b9b9c0;--hit:#b388ff;--line:#ffffff30",
-    "paper": "--bg:#fff;--fg:#0b0b0c;--dim:#55555c;--hit:#7a2be0;--line:#0b0b0c30",
-    "uv": "--bg:#7a2be0;--fg:#fff;--dim:#fff;--hit:#fff;--line:#ffffff55",
+    "ink": "--bg:#0b0b0c;--fg:#fff;--dim:#b9b9c0;--hit:#b388ff;--line:#ffffff30;--tint:#7a2be0",
+    "paper": "--bg:#fff;--fg:#0b0b0c;--dim:#55555c;--hit:#7a2be0;--line:#0b0b0c30;--tint:#7a2be0",
+    # A violet photo would melt into the violet ground, so this one stays grey.
+    "uv": "--bg:#7a2be0;--fg:#fff;--dim:#fff;--hit:#fff;--line:#ffffff55;--tint:transparent",
 }
+# The covers take turns, so two posts in a row never show the same ground on the profile grid.
+ROTATION = ("ink", "paper", "uv")
+SITE = "event-junkie.de"
 CLOSING = "Times and prices can change, so check with the venue.\n\n{venues}\n{artists}\n{photo}"
 # A credit is all these ask for. Share-alike would put the whole slide under the photo's licence.
 FREE_LICENCE = re.compile(r"CC0-1\.0|PD|CC-BY-\d\.\d(-[A-Z]{2})?")
@@ -77,7 +87,7 @@ DRAFTS = {
         "look": "ink",
         "inner": ["paper"],
         "text": "One pick a day in Berlin.",
-        "end": ("What's\nyour\npick?", "More than {total} events this week. Link in bio."),
+        "end": ("What's\nyour\npick?", "More than {total} events this week at event-junkie.de"),
         "caption": "This week in Berlin, one pick a day:\n\n{list}\n\n--\nWhat would you pick?\n\n"
         f"More than {{total}} events this week: link in bio.\n{CLOSING}\n\n#berlin #berlinevents #berlinthisweek",
     },
@@ -85,7 +95,7 @@ DRAFTS = {
         "look": "ink",
         "inner": ["paper", "uv"],
         "text": "{picks} picks for the weekend in Berlin.",
-        "end": ("Where\nare you\ngoing?", "More than {total} events this weekend. Link in bio."),
+        "end": ("Where\nare you\ngoing?", "More than {total} events this weekend at event-junkie.de"),
         "caption": "{picks} picks for the weekend in Berlin.\n\nWhere are you going?\n\n"
         f"More than {{total}} events this weekend: link in bio.\n{CLOSING}\n\n#berlin #berlinweekend #berlinnightlife",
     },
@@ -98,6 +108,16 @@ DRAFTS = {
         "caption": "{picks} Berlin nights that are easy to overlook:\n\n{list}\n\n--\n"
         f"Which small venue deserves more people?\n\nMore like these: link in bio.\n{CLOSING}\n\n"
         "#berlin #berlintips #berlinkultur #hiddenberlin",
+    },
+    "fresh": {
+        "look": "uv",
+        "inner": ["ink", "paper"],
+        "title": "New on\nEvent Junkie",
+        "text": "{picks} Berlin dates added this week.",
+        "end": ("Which\none is\nyours?", "New events every day at event-junkie.de"),
+        "caption": "New on Event Junkie this week, {picks} Berlin dates:\n\n{list}\n\n--\n"
+        f"Which one are you going to?\n\nEvery event: link in bio.\n{CLOSING}\n\n"
+        "#berlin #berlinevents #berlinconcerts #newinberlin",
     },
 }
 
@@ -130,21 +150,26 @@ def draft(kind, days):
     """The post file for the suggested [days]: a slide per day at the weekend, else four events a slide."""
     text = DRAFTS[kind]
     events = [e for day in days.values() for e in day]
-    if kind == "weekend":
+    if kind == "fresh":
+        chunks = [events[i : i + PER_FRESH_SLIDE] for i in range(0, len(events), PER_FRESH_SLIDE)]
+        groups = [(months(day_of(c[0]), day_of(c[-1])), c) for c in chunks]
+    elif kind == "weekend":
         groups = [(f"{day:%A} {day.day}", listed) for day, listed in days.items() if listed]
     else:
         chunks = [events[i : i + PER_SLIDE] for i in range(0, len(events), PER_SLIDE)]
         groups = [(heading(day_of(c[0]), day_of(c[-1])), c) for c in chunks]
     inner = text["inner"]
+    last = max(day_of(e) for e in events) if kind == "fresh" else max(days)
     return {
+        **({"kind": kind} if kind == "fresh" else {}),
         "from": min(days).isoformat(),
-        "to": max(days).isoformat(),
+        "to": last.isoformat(),
         "cover": {"look": text["look"], "title": text.get("title") or span(min(days), max(days)), "text": text["text"]},
         "slides": [
             {
                 "look": inner[i % len(inner)],
                 "title": title,
-                "showDay": kind != "weekend",
+                "showDay": "date" if kind == "fresh" else kind != "weekend",
                 "events": [{"slug": e["slug"], "title": e["title"]} for e in listed],
             }
             for i, (title, listed) in enumerate(groups)
@@ -156,6 +181,22 @@ def draft(kind, days):
 
 def heading(first, last):
     return f"{first:%A}" if first == last else f"{first:%a} to {last:%a}"
+
+
+def months(first, last):
+    """The months a slide of a `fresh` post spans: `January`, or `Jan to Mar`."""
+    return f"{first:%B}" if (first.year, first.month) == (last.year, last.month) else f"{first:%b} to {last:%b}"
+
+
+def when(event, long):
+    """The day of an event: `Fri`, or `Fri 16 Jan` when the post spans more than a week."""
+    day = day_of(event)
+    return f"{day:%a} {day.day} {day:%b}" if long else f"{day:%a}"
+
+
+def spans_weeks(post):
+    first, last = (datetime.date.fromisoformat(post[k]) for k in ("from", "to"))
+    return (last - first).days > picks.SUNDAY
 
 
 def entries(post):
@@ -188,6 +229,21 @@ def price(event):
     return ("from " if len(known) > 1 else "") + picks.money(known[0])
 
 
+@functools.cache
+def type_labels():
+    """The event types as the site names them in English. `Other` says nothing, so a row leaves it out."""
+    labels = json.loads((FRONTEND / "src/i18n/messages/en/eventType.json").read_text(encoding="utf-8"))
+    return {k: v for k, v in labels.items() if k != "OTHER"}
+
+
+def note_of(entry, event):
+    """What a row says after the time: the type and a genre, the type alone under a line, or the hand-written note."""
+    kind = type_labels().get(event.get("eventType"), "")
+    genres = (event.get("genreTags") or [])[: 1 if kind else 2]
+    default = kind if entry.get("line") else " · ".join(x for x in (kind, ", ".join(genres)) if x)
+    return entry.get("note") or default
+
+
 def districts():
     source = (FRONTEND / "src/lib/districts.ts").read_text(encoding="utf-8")
     return dict(re.findall(r"slug: '([^']+)', label: '([^']+)'", source))
@@ -196,11 +252,9 @@ def districts():
 def row(entry, event, show_day, labels):
     venue = event["venue"]
     district = labels.get(venue.get("district"), "")
-    facts = [f"{day_of(event):%a}" if show_day else "", entry.get("time") or picks.clock(event)]
+    facts = [when(event, show_day == "date") if show_day else "", entry.get("time") or picks.clock(event)]
     facts = " · ".join(x for x in (*facts, entry.get("price") or price(event)) if x)
-    note = entry.get("note") or ", ".join((event.get("genreTags") or [])[:2])
-    if entry.get("line"):
-        note = entry.get("note") or ""
+    note = note_of(entry, event)
     place = " · ".join(x for x in (venue["name"], "" if district.lower() in venue["name"].lower() else district) if x)
     e = html.escape
     return (
@@ -228,10 +282,15 @@ def headline(part, kind, largest, corner, fill, photo=None, layout=None):
         part["look"],
         kind,
         f'<div class="mid"><div class="big" data-max="{largest}">{html.escape(fill(part["title"]))}</div>'
-        f'<p class="sub">{html.escape(fill(part["text"]))}</p></div>'
+        f'<p class="sub">{whole_address(html.escape(fill(part["text"])))}</p></div>'
         f'<footer><div class="stamp">{stamp}</div><span>{corner}</span></footer>',
         style,
     )
+
+
+def whole_address(text):
+    """[text] with the site's address kept on one line, so it never breaks at its hyphen."""
+    return text.replace(SITE, f'<span class="whole">{SITE}</span>')
 
 
 def licence_name(spdx):
@@ -354,7 +413,8 @@ def filler(post, found, total, handles=None, acts=None):
         if inline:
             title += " (" + " ".join(f"@{h}" for h in tags) + ")" if tags else ""
             name += f" (@{place})" if place else ""
-        listed.append(f"{day_of(event):%a}: {title} at {name}")
+        line = f"\n{entry['line']}" if entry.get("line") else ""
+        listed.append(f"{when(event, spans_weeks(post))}: {title} at {name}{line}")
     # `more than` has to stay true when the count is a round number.
     rounded = max(total - 1, 0) // 10 * 10
     values = {"{total}": str(rounded), "{picks}": str(len(listed)), "{list}": "\n\n".join(listed)}
@@ -378,13 +438,14 @@ def slides(post, found, fill, labels, photo=None):
                 slide["look"],
                 "few" if len(slide["events"]) <= PER_SLIDE else "list",
                 f'<div class="box">{html.escape(slide["title"])}</div><ul>{rows}</ul>'
-                f"<footer><span>event-junkie.de</span><span>{number}/{count}</span></footer>",
+                f"<footer><span>{SITE}</span><span>{number}/{count}</span></footer>",
             )
         )
     return [
         cover(post, fill, photo, post["cover"].get("photo", {}).get("layout", "band")),
         *inner,
-        headline(post["end"], "end", 150, "event-junkie.de", fill),
+        # A reshare does not carry our bio, so the end slide names the address once: in its text, or under the stamp.
+        headline(post["end"], "end", 150, "" if SITE in post["end"]["text"] else SITE, fill),
     ]
 
 
@@ -415,6 +476,28 @@ def render(pages_html, folder, extra=None):
     return [f"{pathlib.Path(r['jpg']).name}: {p}" for r in json.loads(done.stdout) for p in r["problems"]]
 
 
+def last_posted(root, besides=None):
+    """The folder and cover look of the post published last under [root], leaving out [besides]. None without one."""
+    posted = []
+    for source in root.glob("*/post.json"):
+        if source.parent != besides and (post := json.loads(source.read_text(encoding="utf-8"))).get("posted"):
+            posted.append((post["posted"], source.parent.name, post["cover"]["look"]))
+    return max(posted)[1:] if posted else None
+
+
+def next_look(last):
+    """The cover look after [last] in [ROTATION]."""
+    return ROTATION[(ROTATION.index(last) + 1) % len(ROTATION)] if last in ROTATION else ROTATION[0]
+
+
+def rotate(post, look):
+    """[post] with one ground per role: [look] on the cover, the next one on the end, the third on the inner slides."""
+    end = next_look(look)
+    inner = next_look(end)
+    slides = [s | {"look": inner} for s in post["slides"]]
+    return post | {"cover": post["cover"] | {"look": look}, "end": post["end"] | {"look": end}, "slides": slides}
+
+
 def run_draft(args):
     args.per_day = args.per_day or PER_DAY[args.kind]
     picked, days = picks.suggestions(args, picks.SITE)
@@ -424,7 +507,8 @@ def run_draft(args):
     target = folder / "post.json"
     if target.exists():
         raise SystemExit(f"{target} exists. Build it, or delete it for a new draft.")
-    post = draft(args.kind, days)
+    last = last_posted(OUT)
+    post = rotate(draft(args.kind, days), next_look(last and last[1]))
     try:
         offered = venue_photos(post, {e["slug"]: e for day in days.values() for e in day}, read_venue)
     except (urllib.error.URLError, OSError) as error:
@@ -519,7 +603,12 @@ def run_build(args):
             f"{FONTS} is missing. Run npm ci in events-frontend, or symlink the main checkout's node_modules"
         )
     try:
-        listed = picks.fetch_events(picks.SITE, post["from"], post["to"])
+        if post.get("kind") == "fresh":
+            public = lambda u: picks.http_request(u, headers={"User-Agent": picks.USER_AGENT})  # noqa: E731
+            wanted = {x["slug"] for x in entries(post)}
+            listed = picks.newest_listed(public, f"{picks.SITE}/api/events?from={post['from']}", wanted)
+        else:
+            listed = picks.fetch_events(picks.SITE, post["from"], post["to"])
     except (urllib.error.URLError, OSError) as error:
         raise SystemExit(f"cannot read {picks.SITE}: {error}") from error
     found = {e["slug"]: e for e in listed}
@@ -572,6 +661,8 @@ def run_build(args):
     if chosen:
         print(f"Photo by {chosen['author']}. Check it shows {chosen['place']} and no one up close")
         print(f"slide-1.jpg is the {chosen.get('layout', 'band')} layout, cover-alt.jpg the {other}")
+    if (last := last_posted(OUT, folder)) and last[1] == post["cover"]["look"]:
+        print(f"The last post, {last[0]}, has a {last[1]} cover too. Take {next_look(last[1])} for the profile grid")
     print(f"{len(post['slides']) + 2} slides and caption.txt in {folder}")
     if problems:
         print("Does not fit:\n  " + "\n  ".join(problems), file=sys.stderr)
