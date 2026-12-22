@@ -76,7 +76,7 @@ class PromoterControllerTest : BaseControllerTest() {
             }
         }
 
-    // #2763: Z–A folds case as A–Z does; under the `C` collation "kiezklang" would come before "Trinity Music".
+    // Under the `C` collation "kiezklang" would sort before "Trinity Music" (#2763).
     @Test
     fun `GET promoters sorts names Z to A case-insensitively`(): Unit =
         runBlocking {
@@ -95,8 +95,7 @@ class PromoterControllerTest : BaseControllerTest() {
                 .isEqualTo(listOf("trinity-music", "kiezklang", "36-concerts"))
         }
 
-    // #1349: the count is events from today on, and the sort is the next 30 days (#2694); a promoter with only past events sits at 0, and a
-    // name filter still applies under the count sort.
+    // A promoter with only past events sits at 0, and a name filter still applies under the count sort (#1349).
     @Test
     fun `GET promoters sorts by upcoming events and counts only events from today on`(): Unit =
         runBlocking {
@@ -145,7 +144,7 @@ class PromoterControllerTest : BaseControllerTest() {
                 .isEqualTo("quiet-agency")
         }
 
-    // #2694: a promoter that publishes far ahead sorts below a busier one; the sort counts the next 30 days only.
+    // See #2694.
     @Test
     fun `GET promoters sorts by events in the next 30 days, not by the whole horizon`(): Unit =
         runBlocking {
@@ -179,7 +178,7 @@ class PromoterControllerTest : BaseControllerTest() {
                 .isEqualTo(6)
         }
 
-    // #2694: production listed "Berlinmusiker.de" before "ATOK Berlin" with A–Z pressed.
+    // See #2694.
     @Test
     fun `GET promoters with a search sorts by name when asked, and by relevance only without a sort`(): Unit =
         runBlocking {

@@ -122,7 +122,7 @@ class VenueControllerTest : BaseControllerTest() {
             }
         }
 
-    // #2763: Z–A folds case as A–Z does; under the `C` collation "tipi" would come before "Zenner".
+    // Under the `C` collation "tipi" would sort before "Zenner" (#2763).
     @Test
     fun `GET venues sorts names Z to A case-insensitively`(): Unit =
         runBlocking {
@@ -159,8 +159,7 @@ class VenueControllerTest : BaseControllerTest() {
                 .isEqualTo("tipi")
         }
 
-    // #360: the count is events from today on, and the sort is the next 30 days (#2694); a venue with only past events sits at 0, and the
-    // filters still apply under the count sort.
+    // A venue with only past events sits at 0, and the filters still apply under the count sort (#360).
     @Test
     fun `GET venues sorts by upcoming events and counts only events from today on`(): Unit =
         runBlocking {
@@ -208,7 +207,7 @@ class VenueControllerTest : BaseControllerTest() {
                 .isEqualTo("bi-nuu")
         }
 
-    // #2694: a venue that publishes far ahead sorts below a busier one; the sort counts the next 30 days only.
+    // See #2694.
     @Test
     fun `GET venues sorts by events in the next 30 days, not by the whole horizon`(): Unit =
         runBlocking {
@@ -241,7 +240,7 @@ class VenueControllerTest : BaseControllerTest() {
                 .isEqualTo(6)
         }
 
-    // #2694: A–Z with a search lists by name; only a search without a sort lists the closest names first.
+    // See #2694.
     @Test
     fun `GET venues with a search sorts by name when asked, and by relevance only without a sort`(): Unit =
         runBlocking {
