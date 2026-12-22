@@ -37,8 +37,7 @@ const mapLink = computed(() =>
       <template v-if="mapLink">
         <RouterLink :to="mapLink" :class="TEXT_LINK_CLASS" data-testid="venue-map-link">{{
           t('detail.venue.onMap')
-        }}</RouterLink
-        >{{ ' · ' }}</template
+        }}</RouterLink>{{ ' · ' }}</template
       ><DirectionsLink :venue="place" />
     </p>
     <NearbyStops :stops="stops" />
