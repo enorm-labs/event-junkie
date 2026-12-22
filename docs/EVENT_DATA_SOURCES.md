@@ -23,7 +23,7 @@ repairing live in the [issue tracker](https://github.com/enorm-labs/event-junkie
 | Status                              | Meaning                                                                              | Count |
 | ----------------------------------- | ------------------------------------------------------------------------------------ | ----: |
 | ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   244 |
-| 🔨 [Ready](#-ready-to-implement)    | Website analyzed, listings are scrapable — these are the next importers to build     |     2 |
+| 🔨 [Ready](#-ready-to-implement)    | Website analyzed, listings are scrapable — these are the next importers to build     |    10 |
 | ⛔ [Blocked](#-blocked--deferred)   | Website analyzed, but no usable listings (no programme page, JS-only, or too sparse) |   155 |
 | 📣 [Promoters](#-promoters)         | Cross-venue listings; enrich the venues' own events, never add events (ADR-043)      |    19 |
 | ❓ [Unanalyzed](#-not-analyzed-yet) | URL recorded, but the website still needs a first look                               |     5 |
@@ -615,16 +615,27 @@ Colosseum and Gärten der Welt. They reached this document only through Loft, Pu
 the other direction, DNA. CLUB's 23 RA events appear nowhere in the venue's own calendar. Weight a promoter mention at
 least as heavily as an RA count when the next batch is prioritised.
 
-| Name           | URL                                            | Type  | Priority | Comment                                                |
-| -------------- | ---------------------------------------------- | ----- | -------- | ------------------------------------------------------ |
-| KuBiZ          | https://www.kubiz-wallenberg.de/               | Other | Low      | WordPress posts; date in the title; jazz about monthly |
-| Villa Kuriosum | https://www.villakuriosum.net/veranstaltungen/ | Other | Low      | TEC REST API; 37 events in 2026, mostly workshops      |
+| Name                      | URL                                                   | Type    | Priority | Comment                                                                            |
+| ------------------------- | ----------------------------------------------------- | ------- | -------- | ---------------------------------------------------------------------------------- |
+| KuBiZ                     | https://www.kubiz-wallenberg.de/                      | Other   | Low      | WordPress posts; date in the title; jazz about monthly                             |
+| Villa Kuriosum            | https://www.villakuriosum.net/veranstaltungen/        | Other   | Low      | TEC REST API; 37 events in 2026, mostly workshops                                  |
+| Ballhaus Ost              | https://www.ballhausost.de/                           | Theater | Medium   | WordPress home calendar; year from weekday; JSON-LD is Yoast only                  |
+| Komödie am Kurfürstendamm | https://www.komoedie-berlin.de/                       | Theater | Medium   | Static month pages `spielplan/januar-2027.html`; two rooms; prices                 |
+| Neuköllner Oper           | https://www.neukoellneroper.de/spielplan/             | Theater | Medium   | WordPress `?month=N` pages; REST `play` holds the run; music theatre               |
+| RambaZamba                | https://www.rambazamba-theater.de/de/spielplan        | Theater | Low      | Kirby static page; each title split into one span per letter                       |
+| Schaubühne                | https://www.schaubuehne.de/de/spielplan/programm.html | Theater | High     | POST `?ajax=1&offset=N` fragments; time span, room, surtitles; pace for 429        |
+| Sophiensæle               | https://sophiensaele.com/de                           | Theater | High     | Livewire home list; year from weekday; room and genre per row                      |
+| TD Berlin                 | https://td.berlin/spielplan                           | Theater | Low      | iCal `spielplan.ics` in UTC; play pages `/stuecke/<slug>`; `td-berlin.com` is dead |
+| Zirkus Mond               | https://zirkusmond.de/shows                           | Theater | Low      | Server-rendered `/shows`, `DD.MM.YY at HH:MM`; the house announces a move          |
 
 **The [Clubcommission member list](https://www.clubcommission.de/members/) was read on 2026-10-03.** Its 187 members gave
 seven rows here, which are all imported now, and 26 rows in [Blocked](#-blocked--deferred). The rest are party collectives,
 festivals, agencies and associations, or are recorded already.
 
 **The KuBiZ row was opened on 2026-10-04.** It came from the [Unanalyzed](#-not-analyzed-yet) table.
+
+**The theatre rows were opened on 2026-12-22** (#7120). Each programme was read with one plain request, and each `robots.txt`
+allows it.
 
 **Gärten der Welt** set the precedent for the next park- or campus-like source when it was
 [imported](#-imported). The row's category decides whether it is programme at all. Its guided tours, workshops, yoga
