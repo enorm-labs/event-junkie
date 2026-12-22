@@ -7846,6 +7846,68 @@ Content-Type: application/json
 %}
 
 # ————————————————————————————————————————————————————————————
+# Komödie am Kurfürstendamm
+# ————————————————————————————————————————————————————————————
+
+### --- Create Komödie am Kurfürstendamm venue ---
+POST {{importer-host}}/api/admin/venues
+Content-Type: application/json
+
+{
+    "name": "Komödie am Kurfürstendamm",
+    "address": "Kurfürstendamm 206–209",
+    "city": "Berlin",
+    "postalCode": "10719",
+    "district": "charlottenburg",
+    "latitude": 52.501893,
+    "longitude": 13.3232033,
+    "websiteUrl": "https://www.komoedie-berlin.de/",
+    "instagramUrl": "https://www.instagram.com/komoedieberlin/",
+    "description": "The boulevard theatre Max Reinhardt founded on the Kurfürstendamm in 1924, run by the Woelffer family since 1950, back in a new house on its old site from May 2027. It plays comedies and boulevard plays with well-known casts, often as premieres, as well as shows and concerts.",
+    "descriptionLanguage": "en",
+    "descriptionAlt": "Das Boulevardtheater, das Max Reinhardt 1924 am Kurfürstendamm gründete, seit 1950 von der Familie Woelffer geführt und ab Mai 2027 in einem neuen Haus am alten Ort. Es spielt Komödien und Boulevardstücke mit prominenter Besetzung, oft als Uraufführung, dazu Shows und Konzerte.",
+    "descriptionAltLanguage": "de",
+    "venueTypes": ["theatre"]
+}
+
+> {%
+    client.global.set("venue_id_komodie_am_kurfurstendamm", response.body.id);
+    client.test("Komödie am Kurfürstendamm venue created", function () {
+        client.assert(response.status === 201, "Expected 201 but got " + response.status);
+    });
+%}
+
+### --- Create Komödie am Kurfürstendamm event source ---
+POST {{importer-host}}/api/admin/event-sources
+Content-Type: application/json
+
+{
+    "venueId": {{venue_id_komodie_am_kurfurstendamm}},
+    "name": "Komödie am Kurfürstendamm",
+    "url": "https://www.komoedie-berlin.de/spielplan/index.html",
+    "sourceType": "KOMOEDIE_AM_KURFUERSTENDAMM",
+    "enabled": true,
+    "importIntervalMinutes": 1440,
+    "maxRetries": 3
+}
+
+> {%
+    client.test("Komödie am Kurfürstendamm event source created", function () {
+        client.assert(response.status === 201, "Expected 201 but got " + response.status);
+    });
+%}
+
+### --- Trigger initial Komödie am Kurfürstendamm import ---
+POST {{importer-host}}/api/admin/event-sources/komodie-am-kurfurstendamm/import
+Accept: application/json
+
+> {%
+    client.test("Komödie am Kurfürstendamm import triggered", function () {
+        client.assert(response.status === 202, "Expected 202 but got " + response.status);
+    });
+%}
+
+# ————————————————————————————————————————————————————————————
 # Komplex Berlin — not imported
 # ————————————————————————————————————————————————————————————
 

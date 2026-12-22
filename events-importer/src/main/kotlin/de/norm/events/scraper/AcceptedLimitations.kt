@@ -111,6 +111,7 @@ import de.norm.events.scraper.kitkatclub.KITKATCLUB_LIMITATIONS
 import de.norm.events.scraper.klubhausludwigsfelde.KLUBHAUS_LUDWIGSFELDE_LIMITATIONS
 import de.norm.events.scraper.klunkerkranich.KLUNKERKRANICH_LIMITATIONS
 import de.norm.events.scraper.koepi.KOEPI_LIMITATIONS
+import de.norm.events.scraper.komoedie.KOMOEDIE_AM_KURFUERSTENDAMM_LIMITATIONS
 import de.norm.events.scraper.konradtoenz.KONRAD_TOENZ_LIMITATIONS
 import de.norm.events.scraper.kreuzwerk.KREUZWERK_LIMITATIONS
 import de.norm.events.scraper.kuehlspot.KUEHLSPOT_LIMITATIONS
@@ -350,6 +351,7 @@ object AcceptedLimitations {
             KLUBHAUS_LUDWIGSFELDE_LIMITATIONS,
             KLUNKERKRANICH_LIMITATIONS,
             KOEPI_LIMITATIONS,
+            KOMOEDIE_AM_KURFUERSTENDAMM_LIMITATIONS,
             KREUZWERK_LIMITATIONS,
             KONRAD_TOENZ_LIMITATIONS,
             KUEHLSPOT_LIMITATIONS,

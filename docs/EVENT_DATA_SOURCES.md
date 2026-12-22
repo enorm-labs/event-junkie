@@ -22,8 +22,8 @@ repairing live in the [issue tracker](https://github.com/enorm-labs/event-junkie
 
 | Status                              | Meaning                                                                              | Count |
 | ----------------------------------- | ------------------------------------------------------------------------------------ | ----: |
-| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   247 |
-| 🔨 [Ready](#-ready-to-implement)    | Website analyzed, listings are scrapable — these are the next importers to build     |     7 |
+| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   248 |
+| 🔨 [Ready](#-ready-to-implement)    | Website analyzed, listings are scrapable — these are the next importers to build     |     6 |
 | ⛔ [Blocked](#-blocked--deferred)   | Website analyzed, but no usable listings (no programme page, JS-only, or too sparse) |   155 |
 | 📣 [Promoters](#-promoters)         | Cross-venue listings; enrich the venues' own events, never add events (ADR-043)      |    19 |
 | ❓ [Unanalyzed](#-not-analyzed-yet) | URL recorded, but the website still needs a first look                               |     5 |
@@ -145,6 +145,7 @@ schema change.
 | KitKatClub                       | https://kitkatclub.org/Community/Eventkalender/api/events.php                             | Techno Club  | Calendar JSON API; 26 weeks; rooms in line-up                                       |
 | Klubhaus Ludwigsfelde            | https://www.klubhaus-ludwigsfelde.de/programmuebersicht                                   | Other        | Ludwigsfelde; Wix CMS records in the warmup JSON; book fair, Klassik, Kino out      |
 | Klunkerkranich                   | https://klunkerkranich.org/events/                                                        | Bar          | WordPress; ISO date in slug; ~10-day horizon                                        |
+| Komödie am Kurfürstendamm        | https://www.komoedie-berlin.de/spielplan/index.html                                       | Theater      | Month pages by next link; production pages                                          |
 | Konrad Tönz Bar                  | http://www.konradtoenzbar.de/                                                             | Bar          | Site builder; date line per night; date is the ID                                   |
 | KØPI                             | https://koepi137.net/                                                                     | Club         | radar group API; bill read from the description                                     |
 | Kreuzwerk                        | https://kreuzwerk.club/events                                                             | Techno Club  | Ritter Butzke parsers; title, blurb on event page                                   |
@@ -288,7 +289,7 @@ schema change.
 | Zosch                            | https://www.zosch-berlin.de/                                                              | Bar          | Laravel start page; year from the body id                                           |
 | Zur Klappe                       | https://zurklappe.org/events                                                              | Techno Club  | Next.js flight payload; no genre or prices                                          |
 
-247 importer classes cover 247 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
+248 importer classes cover 248 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
 `EventSource` entries, the sources against the rows above. The two numbers are equal by chance. Kantine am Berghain is the
 only source without a class of its own. It shares the Berghain importer, and its rows have their own `sourceId` prefix,
 `kantine_am_berghain:`. Ballhaus Berlin is the opposite case. Its class exists, but it has no source, because its
@@ -325,7 +326,7 @@ test fixtures supply most of the "one field" rows, because a listing page usuall
   that one description holds both languages, with a marker between them.
 - **Evidence** is the page that shows the second language. A _captured page_ is a fixture that the scraper tests read.
 
-90 sources have a second language, 154 have none, and 3 are unknown. Thirty-four translate the event text on a second page.
+90 sources have a second language, 155 have none, and 3 are unknown. Thirty-four translate the event text on a second page.
 Twelve put both languages in one field.
 
 The importer cuts the description of every source at its marker (`withBilingualDescriptionSplit`). It does this before
@@ -460,6 +461,7 @@ the upsert stores none.
 | KitKatClub                       | No              | —                                                    | —                  |                                                                                                                                    |
 | Klubhaus Ludwigsfelde            | No              | —                                                    | —                  |                                                                                                                                    |
 | Klunkerkranich                   | Yes             | One field: German, `[EN]`, English                   | One field          | https://klunkerkranich.org/events/2026-10-09-trauma-mia-presents-bass-island-w-clavd-frau-kaufmann-confred-trauma-mia-resi-regelt/ |
+| Komödie am Kurfürstendamm        | No              | —                                                    | —                  |                                                                                                                                    |
 | Konrad Tönz Bar                  | No              | —                                                    | —                  |                                                                                                                                    |
 | KØPI                             | No              | —                                                    | —                  |                                                                                                                                    |
 | Kreuzwerk                        | No              | —                                                    | —                  |                                                                                                                                    |
@@ -621,15 +623,14 @@ Colosseum and Gärten der Welt. They reached this document only through Loft, Pu
 the other direction, DNA. CLUB's 23 RA events appear nowhere in the venue's own calendar. Weight a promoter mention at
 least as heavily as an RA count when the next batch is prioritised.
 
-| Name                      | URL                                            | Type    | Priority | Comment                                                                            |
-| ------------------------- | ---------------------------------------------- | ------- | -------- | ---------------------------------------------------------------------------------- |
-| KuBiZ                     | https://www.kubiz-wallenberg.de/               | Other   | Low      | WordPress posts; date in the title; jazz about monthly                             |
-| Villa Kuriosum            | https://www.villakuriosum.net/veranstaltungen/ | Other   | Low      | TEC REST API; 37 events in 2026, mostly workshops                                  |
-| Komödie am Kurfürstendamm | https://www.komoedie-berlin.de/                | Theater | Medium   | Static month pages `spielplan/januar-2027.html`; two rooms; prices                 |
-| Neuköllner Oper           | https://www.neukoellneroper.de/spielplan/      | Theater | Medium   | WordPress `?month=N` pages; REST `play` holds the run; music theatre               |
-| RambaZamba                | https://www.rambazamba-theater.de/de/spielplan | Theater | Low      | Kirby static page; each title split into one span per letter                       |
-| TD Berlin                 | https://td.berlin/spielplan                    | Theater | Low      | iCal `spielplan.ics` in UTC; play pages `/stuecke/<slug>`; `td-berlin.com` is dead |
-| Zirkus Mond               | https://zirkusmond.de/shows                    | Theater | Low      | Server-rendered `/shows`, `DD.MM.YY at HH:MM`; the house announces a move          |
+| Name            | URL                                            | Type    | Priority | Comment                                                                            |
+| --------------- | ---------------------------------------------- | ------- | -------- | ---------------------------------------------------------------------------------- |
+| KuBiZ           | https://www.kubiz-wallenberg.de/               | Other   | Low      | WordPress posts; date in the title; jazz about monthly                             |
+| Villa Kuriosum  | https://www.villakuriosum.net/veranstaltungen/ | Other   | Low      | TEC REST API; 37 events in 2026, mostly workshops                                  |
+| Neuköllner Oper | https://www.neukoellneroper.de/spielplan/      | Theater | Medium   | WordPress `?month=N` pages; REST `play` holds the run; music theatre               |
+| RambaZamba      | https://www.rambazamba-theater.de/de/spielplan | Theater | Low      | Kirby static page; each title split into one span per letter                       |
+| TD Berlin       | https://td.berlin/spielplan                    | Theater | Low      | iCal `spielplan.ics` in UTC; play pages `/stuecke/<slug>`; `td-berlin.com` is dead |
+| Zirkus Mond     | https://zirkusmond.de/shows                    | Theater | Low      | Server-rendered `/shows`, `DD.MM.YY at HH:MM`; the house announces a move          |
 
 **The [Clubcommission member list](https://www.clubcommission.de/members/) was read on 2026-10-03.** Its 187 members gave
 seven rows here, which are all imported now, and 26 rows in [Blocked](#-blocked--deferred). The rest are party collectives,
