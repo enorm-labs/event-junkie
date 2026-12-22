@@ -11,6 +11,7 @@ import de.norm.events.scraper.dateOrNull
 import de.norm.events.scraper.dateTitleId
 import de.norm.events.scraper.hrefAt
 import de.norm.events.scraper.inferUnmarkedTitleType
+import de.norm.events.scraper.isDitixEventPage
 import de.norm.events.scraper.isNonArtistName
 import de.norm.events.scraper.mapEventType
 import de.norm.events.scraper.parseEventStatus
@@ -37,7 +38,8 @@ import java.time.LocalTime
  * (`THE HAND CUTS - GÜNTHER AND THE JAUCHS - BLUTCYPHER`) is a concert bill too, and so is a night's name dashed to one act
  * that plays `LIVE` (`CITY SLANG XMAS - PARTY DOZEN LIVE`, #5265). The bold line below it is empty, except that an external organiser's
  * night can carry its name there under a `Veranstalter*in` label with `td#td1` blank (#2045); and
- * - an optional external "Ticket Vorverkauf" shop link (eventim, dice, ra.co, …).
+ * - an optional external "Ticket Vorverkauf" shop link (eventim, dice, ra.co, …). A ditix event
+ *   page there becomes the night's `sourceUrl`, which the importer reads.
  *
  * Parsing anchors on the one stable handle: the title cell's `id=td1`. The enclosing block is
  * its nearest `<div>` ancestor, supplying date line and ticket link. The date carries a full
@@ -115,8 +117,8 @@ class MonarchOverviewPageScraper {
             eventType = eventType,
             eventDate = eventDate,
             startTime = startTime,
-            // No per-event URLs on this single-page site — the programme page is the source.
-            sourceUrl = baseUrl,
+            // The site has no page per night; a ditix ticket page is the one page a night can have.
+            sourceUrl = ticketUrl?.takeIf(::isDitixEventPage) ?: baseUrl,
             sourceId = EventSource.MONARCH.dateTitleId(eventDate, title),
             ticketUrl = ticketUrl,
             status = status,

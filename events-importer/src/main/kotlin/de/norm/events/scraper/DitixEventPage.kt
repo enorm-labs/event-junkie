@@ -15,10 +15,12 @@ data class DitixEventPage(
     val name: String?,
     val start: ZonedDateTime?,
     val end: ZonedDateTime?,
-    /** The text before the page's first labelled block, without contact details. */
+    /** The text before the page's practical part, without contact details. */
     val description: String?,
-    /** The `ab` amount of the presale line under `EINTRITT` or `Einlass & Tickets`. */
+    /** The first amount on the practical part's `VVK` or `Vorverkauf` line: the lowest tier, `11` in `Vorverkauf: 11 I 14 €`. */
     val pricePresale: BigDecimal?,
+    /** The first euro amount on the practical part's `Abendkasse` line. */
+    val priceBoxOffice: BigDecimal?,
     /** The style lines under `MUSIK`, comma-separated, without the `by …` credit. */
     val genre: String?,
     /** The site under `WEBSEITE`, as an `https://` URL. */
@@ -28,10 +30,10 @@ data class DitixEventPage(
 /**
  * The event of a ditix ticket shop's page (`<shop>.ditix.shop/event/<code>`). The page is server-rendered by
  * Next.js, and `__NEXT_DATA__` → `props.pageProps.event` holds the name, the start and end as epoch milliseconds,
- * and the description as HTML. The promoter writes the description: prose, then blocks that open with a label
- * line (`DATUM`, `MUSIK`, `EINTRITT`, `PARTYHOTLINE`, `WEBSEITE`, in capitals or as `Musik:`). The blocks are
- * read for the price, the styles and the website; the hotline, the table booking and the address are not event
- * text. Null when the page has no such payload. Only the event page is read, never the checkout.
+ * and the description as HTML. The promoter writes the description: prose, then a practical part. That part opens
+ * with a block whose first line is a label (`DATUM`, `MUSIK`, `EINTRITT`, `WEBSEITE`, in capitals or as `Musik:`)
+ * or a bare date (`16.01.27`). It is read for the prices, the styles and the website; its hotline, table booking
+ * and address are not event text. Null when the page has no such payload. Only the event page is read, never the checkout.
  */
 fun readDitixEventPage(document: Document): DitixEventPage? {
     val event =
@@ -50,25 +52,41 @@ fun readDitixEventPage(document: Document): DitixEventPage? {
             ?.let(::descriptionTextOf)
             ?.split(PARAGRAPH)
             .orEmpty()
-    val firstLabelled = blocks.indexOfFirst { labelOf(it) != null }.takeIf { it >= 0 } ?: blocks.size
-    val sections = sections(blocks.drop(firstLabelled))
+    val practical = blocks.indexOfFirst(::opensPracticalPart).takeIf { it >= 0 } ?: blocks.size
+    val sections = sections(blocks.drop(practical))
+    val priceLines = blocks.drop(practical).flatMap { it.lines() }.filter { EURO.containsMatchIn(it) }
     return DitixEventPage(
         name = event.stringOrNull("name"),
         start = event.berlinTime("timestampStart"),
         end = event.berlinTime("timestampEnd"),
         description =
             blocks
-                .take(firstLabelled)
+                .take(practical)
                 .joinToString("\n\n")
                 .blankToNull()
                 ?.let(::stripContactDetails),
-        pricePresale =
-            (sections["EINTRITT"].orEmpty() + sections["EINLASS & TICKETS"].orEmpty())
-                .firstOrNull(
-                    PRESALE::containsMatchIn
-                )?.let(::parsePriceValue),
+        pricePresale = priceLines.firstNotNullOfOrNull { line -> PRESALE.find(line)?.let { germanDecimals(line.substring(it.range.last + 1)).firstOrNull() } },
+        priceBoxOffice = priceLines.firstOrNull(BOX_OFFICE::containsMatchIn)?.let(::parsePriceValue),
         genre = sections["MUSIK"]?.let(::styles),
         website = sections["WEBSEITE"]?.firstNotNullOfOrNull { DOMAIN.find(it)?.value }?.let { "https://$it" }
+    )
+}
+
+/**
+ * This listing row with what its ditix [page] adds: the text, the end, the prices and the styles, each only where
+ * the page has one. The row's own title, date and start stay. The page's website credits the stored promoter
+ * whose site has its host.
+ */
+fun ScrapedEvent.withDitixPage(page: DitixEventPage): ScrapedEvent {
+    val end = page.end?.takeIf { it.toLocalDate() >= eventDate }
+    return copy(
+        description = page.description ?: description,
+        endDate = end?.toLocalDate() ?: endDate,
+        endTime = end?.toLocalTime() ?: endTime,
+        pricePresale = page.pricePresale ?: pricePresale,
+        priceBoxOffice = page.priceBoxOffice ?: priceBoxOffice,
+        genre = page.genre ?: genre,
+        promoterLinks = promoterLinks + listOfNotNull(page.website)
     )
 }
 
@@ -76,6 +94,9 @@ fun readDitixEventPage(document: Document): DitixEventPage? {
 fun isDitixEventPage(url: String): Boolean = DITIX_EVENT_PAGE.matches(url)
 
 private fun JsonNode.berlinTime(field: String): ZonedDateTime? = path(field).takeIf { it.isNumber }?.let { Instant.ofEpochMilli(it.asLong()).atZone(BERLIN) }
+
+/** Whether [block] opens the practical part: with a label, or with a bare date such as `16.01.27`. */
+private fun opensPracticalPart(block: String): Boolean = labelOf(block) != null || BARE_DATE.matches(block.lineSequence().first())
 
 /** The label a block opens with, upper case, or null for a block of prose. */
 private fun labelOf(block: String): String? =
@@ -131,6 +152,12 @@ private val LABELS =
         "LOCATION",
         "WEBSEITE"
     )
+
+private val BARE_DATE = Regex("""^[^\p{L}\p{N}]*\d{1,2}\.\d{1,2}\.(?:\d{2}|\d{4})?\s*$""")
+
+private val EURO = Regex("""€|\bEUR\b""")
+
+private val BOX_OFFICE = Regex("""\bAbendkasse\b""", RegexOption.IGNORE_CASE)
 
 private val PRESALE = Regex("""\b(?:VVK|Vorverkauf)\b""", RegexOption.IGNORE_CASE)
 

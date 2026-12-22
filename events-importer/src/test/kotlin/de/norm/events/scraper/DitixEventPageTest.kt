@@ -10,12 +10,15 @@ import io.kotest.matchers.string.shouldNotContain
 import io.kotest.matchers.string.shouldStartWith
 import org.jsoup.Jsoup
 import org.junit.jupiter.api.Test
+import java.time.LocalDate
+import java.time.LocalTime
 import java.time.ZonedDateTime
 
-/** Unit tests for [readDitixEventPage], against saved copies of two ditix pages with different description layouts. */
+/** Unit tests for [readDitixEventPage], against saved copies of three ditix pages with different description layouts. */
 class DitixEventPageTest {
     private val ue30 by lazy { read("ditix-ue30-party.html", "https://partytickets.ditix.shop/event/4rq6wf1vsjof40zj") }
     private val mega by lazy { read("ditix-mega-party.html", "https://partytickets.ditix.shop/event/8e1wvlbon925j1x0") }
+    private val cheersQueers by lazy { read("ditix-cheers-queers.html", "https://hausofus.ditix.shop/event/pouzdboyhf9qzfg1") }
 
     private fun read(
         file: String,
@@ -48,9 +51,56 @@ class DitixEventPageTest {
     }
 
     @Test
-    fun `the presale price is the amount on the VVK or Vorverkauf line`() {
+    fun `without labels, a bare date line ends the prose`() {
+        val description = cheersQueers.description.shouldNotBeNull()
+        description shouldStartWith "🔥 NEW CHEERS QUEERS ERA! 🥂"
+        description shouldEndWith "No dress code. No toxic vibes. Just Queer Joy."
+        description shouldNotContain "16.01.27"
+        description shouldNotContain "Skalitzer"
+        description shouldNotContain "Vorverkauf"
+    }
+
+    @Test
+    fun `the presale price is the first amount on the VVK or Vorverkauf line`() {
         ue30.pricePresale shouldBe "11.99".toBigDecimal()
         mega.pricePresale shouldBe "9.99".toBigDecimal()
+        cheersQueers.pricePresale shouldBe "11".toBigDecimal()
+    }
+
+    @Test
+    fun `the box office price is the amount on the Abendkasse line, none where the line names only a time`() {
+        cheersQueers.priceBoxOffice shouldBe "17".toBigDecimal()
+        ue30.priceBoxOffice.shouldBeNull()
+        mega.priceBoxOffice.shouldBeNull()
+    }
+
+    @Test
+    fun `a page without styles or a website label has neither`() {
+        cheersQueers.genre.shouldBeNull()
+        cheersQueers.website.shouldBeNull()
+        cheersQueers.end shouldBe ZonedDateTime.parse("2027-01-17T05:00+01:00[Europe/Berlin]")
+    }
+
+    @Test
+    fun `withDitixPage adds the page's fields and keeps the row's own`() {
+        val listed =
+            ScrapedEvent(
+                title = "Ü30 Party Berlin",
+                eventDate = LocalDate.of(2027, 4, 3),
+                startTime = LocalTime.of(21, 0),
+                sourceUrl = "https://partytickets.ditix.shop/event/4rq6wf1vsjof40zj",
+                sourceId = "x:2027-04-03"
+            )
+
+        val event = listed.withDitixPage(ue30)
+
+        event.title shouldBe "Ü30 Party Berlin"
+        event.startTime shouldBe LocalTime.of(21, 0)
+        event.endDate shouldBe LocalDate.of(2027, 4, 4)
+        event.endTime shouldBe LocalTime.of(4, 0)
+        event.pricePresale shouldBe "11.99".toBigDecimal()
+        event.description shouldBe ue30.description
+        event.promoterLinks shouldBe listOf("https://www.ue30party-berlin.de")
     }
 
     @Test

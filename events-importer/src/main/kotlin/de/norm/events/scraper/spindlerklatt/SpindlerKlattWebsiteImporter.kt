@@ -10,6 +10,7 @@ import de.norm.events.scraper.ScrapedField
 import de.norm.events.scraper.VenueLimitations
 import de.norm.events.scraper.isDitixEventPage
 import de.norm.events.scraper.readDitixEventPage
+import de.norm.events.scraper.withDitixPage
 import org.jsoup.nodes.Document
 import org.springframework.stereotype.Component
 
@@ -36,30 +37,26 @@ class SpindlerKlattWebsiteImporter(
     override val eventSource: EventSource = EventSource.SPINDLER_KLATT
     override val listsWholeProgramme: Boolean = true
 
-    override val enrichFromEventPage: (ScrapedEvent, Document) -> ScrapedEvent? = ::withDitixPage
+    override val enrichFromEventPage: (ScrapedEvent, Document) -> ScrapedEvent? = ::withSpindlerKlattDitixPage
 
     override fun hasEventPage(event: ScrapedEvent): Boolean = isDitixEventPage(event.sourceUrl)
 
     override val eventPageOwns: Set<ScrapedField> = setOf(ScrapedField.DESCRIPTION, ScrapedField.GENRE, ScrapedField.PRICES, ScrapedField.RUN_DATES)
 }
 
-/** [listed] with what its ditix page adds; the card's own date, start and title stay. */
-internal fun withDitixPage(
+/** [listed] with what its ditix page adds; a night of the Ü30 Party Berlin series credits the series, not the site's host. */
+internal fun withSpindlerKlattDitixPage(
     listed: ScrapedEvent,
     document: Document
 ): ScrapedEvent? {
     val page = readDitixEventPage(document) ?: return null
-    val end = page.end?.takeIf { it.toLocalDate() >= listed.eventDate }
     val series = UE30_SERIES.takeIf { name -> listOfNotNull(listed.title, page.name, page.description).any { it.contains(name, ignoreCase = true) } }
-    return listed.copy(
-        description = page.description ?: listed.description,
-        endDate = end?.toLocalDate() ?: listed.endDate,
-        endTime = end?.toLocalTime() ?: listed.endTime,
-        pricePresale = page.pricePresale ?: listed.pricePresale,
-        genre = page.genre ?: listed.genre,
-        promoters = listOfNotNull(series),
-        promoterWebsites = if (series != null && page.website != null) mapOf(series to page.website) else emptyMap(),
-        promoterLinks = if (series == null) listOfNotNull(page.website) else emptyList()
+    val enriched = listed.withDitixPage(page)
+    if (series == null) return enriched
+    return enriched.copy(
+        promoters = listOf(series),
+        promoterWebsites = page.website?.let { mapOf(series to it) }.orEmpty(),
+        promoterLinks = listed.promoterLinks
     )
 }
 
