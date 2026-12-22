@@ -12483,7 +12483,7 @@ Content-Type: application/json
     "address": "Marlene-Dietrich-Platz 1",
     "city": "Berlin",
     "postalCode": "10785",
-    "district": "mitte",
+    "district": "tiergarten",
     "latitude": 52.50722,
     "longitude": 13.37212,
     "websiteUrl": "https://punchlineberlin.com",
@@ -15569,6 +15569,38 @@ Accept: application/json
 %}
 
 # ————————————————————————————————————————————————————————————
+# Theater am Potsdamer Platz — not imported
+# ————————————————————————————————————————————————————————————
+
+### --- Create Theater am Potsdamer Platz venue ---
+POST {{importer-host}}/api/admin/venues
+Content-Type: application/json
+
+{
+    "name": "Theater am Potsdamer Platz",
+    "address": "Marlene-Dietrich-Platz 1",
+    "city": "Berlin",
+    "postalCode": "10785",
+    "district": "tiergarten",
+    "latitude": 52.507221,
+    "longitude": 13.372119,
+    "websiteUrl": "https://www.livenation.de/theater-am-potsdamer-platz-tickets-vdp1286556",
+    "description": "The big house on Marlene-Dietrich-Platz, opened in 1999 as a musical theatre and the Berlinale Palast every February. Since October 2025 it has hosted ALIZÉ, the first permanent Cirque du Soleil show in Europe.",
+    "descriptionLanguage": "en",
+    "descriptionAlt": "Das große Haus am Marlene-Dietrich-Platz, 1999 als Musicaltheater eröffnet und jeden Februar der Berlinale Palast. Seit Oktober 2025 spielt hier ALIZÉ, die erste feste Show des Cirque du Soleil in Europa.",
+    "descriptionAltLanguage": "de",
+    "venueTypes": ["theatre"],
+    "programmeUrl": "https://www.livenation.de/theater-am-potsdamer-platz-tickets-vdp1286556",
+    "reviewedAt": "2026-12-22T12:30:42Z"
+}
+
+> {%
+    client.test("Theater am Potsdamer Platz venue created", function () {
+        client.assert(response.status === 201, "Expected 201 but got " + response.status);
+    });
+%}
+
+# ————————————————————————————————————————————————————————————
 # Theater an der Parkaue
 # ————————————————————————————————————————————————————————————
 
@@ -15628,6 +15660,38 @@ Accept: application/json
 > {%
     client.test("Theater an der Parkaue import triggered", function () {
         client.assert(response.status === 202, "Expected 202 but got " + response.status);
+    });
+%}
+
+# ————————————————————————————————————————————————————————————
+# Theater des Westens — not imported
+# ————————————————————————————————————————————————————————————
+
+### --- Create Theater des Westens venue ---
+POST {{importer-host}}/api/admin/venues
+Content-Type: application/json
+
+{
+    "name": "Theater des Westens",
+    "address": "Kantstraße 12",
+    "city": "Berlin",
+    "postalCode": "10623",
+    "district": "charlottenburg",
+    "latitude": 52.505905,
+    "longitude": 13.329006,
+    "websiteUrl": "https://www.stage-entertainment.de/stage-theater-des-westens-berlin",
+    "description": "A theatre of 1896 on Kantstraße by Zoo station, where My Fair Lady had its German-language premiere in 1961. Stage Entertainment runs it as a musical house, with long runs of new musicals from Berlin.",
+    "descriptionLanguage": "en",
+    "descriptionAlt": "Ein Theater von 1896 an der Kantstraße beim Bahnhof Zoo, in dem 1961 My Fair Lady erstmals auf Deutsch lief. Stage Entertainment führt es als Musicalhaus, mit langen Spielzeiten neuer Musicals aus Berlin.",
+    "descriptionAltLanguage": "de",
+    "venueTypes": ["theatre"],
+    "programmeUrl": "https://www.stage-entertainment.de/stage-theater-des-westens-berlin",
+    "reviewedAt": "2026-12-22T12:30:42Z"
+}
+
+> {%
+    client.test("Theater des Westens venue created", function () {
+        client.assert(response.status === 201, "Expected 201 but got " + response.status);
     });
 %}
 

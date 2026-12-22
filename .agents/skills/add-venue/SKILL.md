@@ -26,13 +26,14 @@ Usage: `/add-venue <name> [<url>]…`, one venue or a batch of about 25.
 
 A venue gets a row when it is a **music or comedy venue that is open and public**. The rules the operator set for #2766:
 
-| In                                                                                 | Out                                                                            |
-| ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| Clubs, bars, concert halls, open-air venues with a music programme                 | Casinos, agencies, production companies, collectives without a venue           |
-| Comedy clubs                                                                       | Rental grounds and event locations without a public programme of their own     |
-| Theatres whose programme is not only drama: concerts, cabaret, comedy, music shows | Pure drama or musical houses                                                   |
-| Restaurants and beer gardens that host DJ nights or concerts                       | Restaurants without in-scope events                                            |
-| Venues whose programme lives only on RA, Instagram or Facebook                     | Members-only spaces, sex venues, closed venues, classical until EVENT_SCOPE.md |
+| In                                                                                          | Out                                                                            |
+| ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| Clubs, bars, concert halls, open-air venues with a music programme                          | Casinos, agencies, production companies, collectives without a venue           |
+| Comedy clubs                                                                                | Rental grounds and event locations without a public programme of their own     |
+| Theatres whose programme is not only drama: concerts, cabaret, comedy, music shows          | Pure drama houses                                                              |
+| Restaurants and beer gardens that host DJ nights or concerts                                | Restaurants without in-scope events                                            |
+| Venues whose programme lives only on RA, Instagram or Facebook                              | Members-only spaces, sex venues, closed venues, classical until EVENT_SCOPE.md |
+| Musical and circus houses, for the long runs `docs/EVENT_SCOPE.md` takes as one row per run |                                                                                |
 
 A borderline case is a question for the operator, not a call to make.
 

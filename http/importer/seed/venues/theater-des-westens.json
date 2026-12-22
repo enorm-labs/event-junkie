@@ -1,0 +1,20 @@
+{
+    "venue": {
+        "name": "Theater des Westens",
+        "address": "Kantstraße 12",
+        "city": "Berlin",
+        "postalCode": "10623",
+        "district": "charlottenburg",
+        "latitude": 52.505905,
+        "longitude": 13.329006,
+        "websiteUrl": "https://www.stage-entertainment.de/stage-theater-des-westens-berlin",
+        "description": "A theatre of 1896 on Kantstraße by Zoo station, where My Fair Lady had its German-language premiere in 1961. Stage Entertainment runs it as a musical house, with long runs of new musicals from Berlin.",
+        "descriptionLanguage": "en",
+        "descriptionAlt": "Ein Theater von 1896 an der Kantstraße beim Bahnhof Zoo, in dem 1961 My Fair Lady erstmals auf Deutsch lief. Stage Entertainment führt es als Musicalhaus, mit langen Spielzeiten neuer Musicals aus Berlin.",
+        "descriptionAltLanguage": "de",
+        "venueTypes": ["theatre"],
+        "programmeUrl": "https://www.stage-entertainment.de/stage-theater-des-westens-berlin",
+        "reviewedAt": "2026-12-22T12:30:42Z"
+    },
+    "sources": []
+}
