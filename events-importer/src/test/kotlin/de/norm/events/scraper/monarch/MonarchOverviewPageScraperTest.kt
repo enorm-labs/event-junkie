@@ -203,6 +203,7 @@ class MonarchOverviewPageScraperTest {
         event.startTime.shouldBeNull()
         event.sourceId shouldBe "monarch:2026-10-24-cheers-queers"
         event.ticketUrl shouldBe "https://hausofus.ditix.shop/event/66p0v12m0t41xn3m"
+        event.sourceUrl shouldBe "https://hausofus.ditix.shop/event/66p0v12m0t41xn3m"
     }
 
     @Test

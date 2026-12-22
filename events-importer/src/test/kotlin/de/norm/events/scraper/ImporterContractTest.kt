@@ -380,6 +380,7 @@ private val FETCHES_BEYOND_ENTRY_PAGE: Set<EventSource> =
         EventSource.METROPOL,
         EventSource.MIKROPOL,
         EventSource.MODUS,
+        EventSource.MONARCH,
         EventSource.MONSTER_RONSONS,
         EventSource.MORPHINE,
         EventSource.MS_HOPPETOSSE,

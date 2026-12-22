@@ -93,7 +93,7 @@ class SpindlerKlattWebsiteImporterTest {
                 sourceId = "spindler_klatt:2027-03-20"
             )
 
-        val event = withDitixPage(listed, fixtureDocument("ditix/ditix-mega-party.html", MEGA)).shouldNotBeNull()
+        val event = withSpindlerKlattDitixPage(listed, fixtureDocument("ditix/ditix-mega-party.html", MEGA)).shouldNotBeNull()
 
         event.promoters.shouldBeEmpty()
         event.promoterLinks shouldContainExactly listOf("https://www.diemegaparty.de")
