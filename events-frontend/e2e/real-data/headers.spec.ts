@@ -27,7 +27,7 @@ test('the enforcing CSP is served, and not the report-only one', async ({ page }
   expect(policy).not.toContain('unsafe-inline')
   // No raw string at a DOM sink, and no policy but the three the site makes (#4955).
   expect(policy).toContain("require-trusted-types-for 'script'")
-  expect(policy).toContain('trusted-types vue json-ld default')
+  expect(policy).toContain('trusted-types vue json-ld push-sw default')
 })
 
 test('the other security headers are on the response', async ({ page }) => {

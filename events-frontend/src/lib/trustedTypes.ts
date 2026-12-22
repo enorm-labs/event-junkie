@@ -1,5 +1,5 @@
 /**
- * The two Trusted Types policies the site makes besides Vue's (#4955). The CSP names `vue json-ld default` and refuses
+ * The Trusted Types policies the site makes besides Vue's (#4955). The CSP names `vue json-ld push-sw default` and refuses
  * a raw string at every other DOM sink. Neither policy passes text through unchecked. Where the browser has no
  * Trusted Types, each helper hands back the plain string.
  */
@@ -28,6 +28,20 @@ export function jsonLdScript(text: string): string {
     }) ?? null
   // A TrustedScript stands where the DOM types say string; the sink accepts either.
   return (jsonLd?.createScript?.(text) as string | undefined) ?? text
+}
+
+let pushWorker: Policy | null | undefined
+
+/** The push worker's URL for `serviceWorker.register`, which Chrome counts as a script-URL sink: [url] and nothing else. */
+export function pushWorkerUrl(url: string): string {
+  pushWorker ??=
+    factory()?.createPolicy('push-sw', {
+      createScriptURL: (input) => {
+        if (input !== url) throw new TypeError(`Script URL not allowed: ${input}`)
+        return input
+      },
+    }) ?? null
+  return (pushWorker?.createScriptURL?.(url) as string | undefined) ?? url
 }
 
 let defaultMade = false
