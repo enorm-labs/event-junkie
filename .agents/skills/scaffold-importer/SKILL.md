@@ -164,6 +164,12 @@ verdict, so a source missing here can be created on a cluster and never import. 
 person confirms `PERMITTED` or `PROHIBITED` (`docs/licence-review/README.md` §3). The same row gives the source its translation licence:
 `scripts/apply-licence-review.py` derives it from the description verdict (ADR-027, `docs/licence-review/README.md` §7).
 
+**And a row in `docs/venue-images/REVIEWED.tsv`**, keyed on the venue's name. The After deploy step `scripts/venue-images.py --venue "<Name>"` writes
+only a `CONFIRMED` row, so without one the venue keeps the placeholder and the step does nothing. Look on Commons in this order: the venue's Wikidata
+image (P18), its Commons category, then a geosearch around its coordinates. Text search often answers `cirrussearch-too-busy-error`. View each candidate.
+**A person confirms every row** (`docs/venue-images/README.md`), so show the operator your pick with its licence and its file page, and write the row they
+confirm. Record a building that is demolished or not yet open as `REJECTED`. Record a venue with no picture anywhere by its absence, not a guess.
+
 **And the onboarding steps in the pull request**, under `## After deploy`, which `label-pr.yml` labels `after-deploy`: the new-venue block from
 [`/post-release`](../post-release/SKILL.md#the-format-a-pull-request-writes), copied as written, so a session that runs it after the release seeds, reviews
 and enables the source in the order the licence gate needs.
@@ -186,6 +192,7 @@ Then `/verify`, then [`/importer-smoke`](../importer-smoke/SKILL.md) against the
 - [ ] `<VENUE>_LIMITATIONS` at the foot of the importer, registered in `AcceptedLimitations.declarations`; `ACCEPTED_LIMITATIONS.md` regenerated
 - [ ] Fixtures under `src/test/resources/scraper/<venue>/`, masked (`scripts/mask-fixture-contacts.py check` is clean); scraper + importer tests cover happy path and edge cases, an `ApiClient` importer its empty payload; an archive in the listing's markup is a fixture too; `ImporterContractTest`'s tables name the importer where a flag or a guard applies
 - [ ] The venue file under `http/importer/seed/venues/` holds the source; `scripts/dev-seed-parity.sh` run; a `docs/licence-review/RESULTS.tsv` row under the same name
+- [ ] A `docs/venue-images/REVIEWED.tsv` row the operator confirmed, or the PR says that Commons holds no picture of the venue
 - [ ] Venue description read against the venue's own About page; opens with what sets it apart, no "the odd …" tail
 - [ ] `venueTypes` from the venue's own site, one or more; `capacity` only from a figure the venue or its operator publishes
 - [ ] `ktlintCheck`, detekt, `ModularityTests`, new tests green; `/verify` clean
