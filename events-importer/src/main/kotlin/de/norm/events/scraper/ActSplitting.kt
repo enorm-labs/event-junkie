@@ -104,7 +104,9 @@ private val KNOWN_SINGLE_ACTS: Set<String> =
         // and the third releases under its joint name (#6985).
         "shuray & walle",
         "melbo & falke",
-        "crille & tamalt"
+        "crille & tamalt",
+        // A band Mikropol bills as its whole title, `15 Jahre Inge & Heinz` in the text (event 20586, #7151).
+        "inge & heinz"
     )
 
 /**
