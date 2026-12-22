@@ -364,8 +364,11 @@ private val SATELLITES_TYPO = Regex("""\bSattelites\b""", RegexOption.IGNORE_CAS
 /** The formation a band brings, between its name and the guest: `SAVOY SATTELITES – All Stars feat. Emil Wahlgren`. */
 private val ALL_STARS_LABEL = Regex("""\s+[–—-]\s*all[\s-]?stars\b""", RegexOption.IGNORE_CASE)
 
-/** The house's own series in front of the act it presents: `"Delphis Orakel – Stroum"`. */
-private val HOUSE_SERIES = Regex("""^\s*delphis\s+orakel\s*[–—-]\s*""", RegexOption.IGNORE_CASE)
+/**
+ * The house's own series in front of the act it presents: `"Delphis Orakel – Stroum"`, and since December 2026
+ * `"Delphis Orakel x Hedi Yatouji"` (#7146). The `x` needs a space on both sides.
+ */
+private val HOUSE_SERIES = Regex("""^\s*delphis\s+orakel\s*(?:[–—-]\s*|\s+x\s+)""", RegexOption.IGNORE_CASE)
 
 /** The class marking a month heading, used to bound the search for its table. */
 private const val MONTH_HEADING_CLASS = "month"

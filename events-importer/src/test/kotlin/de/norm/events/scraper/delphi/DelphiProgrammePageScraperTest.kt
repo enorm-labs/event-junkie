@@ -119,6 +119,12 @@ class DelphiProgrammePageScraperTest {
     }
 
     @Test
+    fun `bills the act the house series presents with an x, not the series`() {
+        // The series is the house's bar night, not an act (#7146).
+        event("theater_im_delphi:528/2026-08-09-18:00").artists.map { it.name } shouldBe listOf("Makoto Sakamoto")
+    }
+
+    @Test
     fun `types an unlabelled row as a concert from its teaser`() {
         // Both rows carry an empty label cell; the teasers name "Songwriterinnen" and "Folksongs" (#2899).
         val lisa = event("theater_im_delphi:524/2026-10-09-20:00")
