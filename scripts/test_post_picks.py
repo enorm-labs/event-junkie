@@ -89,6 +89,19 @@ def main():
         event("twice", "a", "2027-01-05", status="CANCELLED"),
     ]
 
+    genres = [
+        {"slug": "jazz", "name": "Jazz", "family": "jazz-blues"},
+        {"slug": "rock", "name": "Rock", "family": "rock"},
+        {"slug": "indie", "name": "Indie", "family": "rock"},
+    ]
+    known = m.subjects(genres, {"rock": "Rock & Indie", "jazz-blues": "Jazz & Blues"})
+    spot = [
+        event("j1", "a", "2027-01-12", genreTags=["Jazz"]),
+        event("j2", "b", "2027-01-13", genreTags=["Jazz", "Soul"]),
+        event("j3", "a", "2027-01-14", genreTags=["Jazz"]),
+        event("rock", "c", "2027-01-15", genreTags=["Rock"]),
+    ]
+    weeks = m.suggest_spotlight(spot, ("genreTags", "Jazz"), date(2027, 1, 11), date(2027, 1, 24))
     checks = [
         (
             "a Sunday looks at the next week",
@@ -111,6 +124,36 @@ def main():
         ("the next day prefers another venue", [e["slug"] for e in two_days[date(2026, 12, 26)]] == ["other"]),
         ("two prices read as a range", m.price(event("p", pricePresale=15.0, priceBoxOffice=20.5)) == "€15–€20.50"),
         ("a free event says so", m.price(event("p", free=True, pricePresale=5.0)) == "free"),
+        (
+            "a spotlight on a Sunday covers the four weeks from Monday",
+            m.window("spotlight", date(2027, 1, 10)) == (date(2027, 1, 11), date(2027, 2, 7)),
+        ),
+        (
+            "a spotlight takes a type in lower case or a genre's slug",
+            known["comedy"] == ("eventType", "COMEDY") and known["jazz"] == ("genreTags", "Jazz"),
+        ),
+        (
+            "a family takes the place of a genre of its slug, with every genre of the family",
+            known["rock"] == ("family", ("Rock & Indie", ("Indie", "Rock"))),
+        ),
+        (
+            "a free spotlight keeps the free events of every type",
+            m.matches(event("f", free=True), known["free"]) and not m.matches(event("p"), known["free"]),
+        ),
+        (
+            "a family spotlight keeps an event tagged with any of its genres",
+            m.matches(event("i", genreTags=["Indie"]), known["rock"])
+            and not m.matches(event("j", genreTags=["Jazz"]), known["rock"]),
+        ),
+        (
+            "a genre spotlight keeps the events tagged with it",
+            [e["slug"] for e in spot if m.matches(e, ("genreTags", "Jazz"))] == ["j1", "j2", "j3"],
+        ),
+        (
+            "a spotlight suggests two a week, each venue once",
+            [len(x) for x in weeks.values()] == [2, 0]
+            and sorted(e["venue"]["slug"] for e in weeks[date(2027, 1, 11)]) == ["a", "b"],
+        ),
         (
             "fresh is a list for today",
             m.window("fresh", date(2026, 12, 22)) == (date(2026, 12, 22), date(2026, 12, 22)),

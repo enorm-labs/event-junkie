@@ -141,6 +141,8 @@ def main():
     week = m.draft("week", {fri: [event(f"e{i}") for i in range(4)], sat: [event("last", "2026-12-26")]})
     later = [event(f"n{i}", f"2027-01-{10 + i}") for i in range(4)] + [event("far", "2027-03-05")]
     fresh = m.draft("fresh", {date(2026, 12, 22): later})
+    jan = [event(f"c{i}", f"2027-01-{12 + i}", eventType="COMEDY") for i in range(5)]
+    spot = m.draft("spotlight", {date(2027, 1, 11): jan, date(2027, 2, 1): []}, ("comedy", ("eventType", "COMEDY")))
     far = post({"slug": "a"}) | {"to": "2027-03-05", "caption": "{list}"}
 
     def accounts(**links):
@@ -369,6 +371,54 @@ def main():
         ("a hand-written time stands in for a missing one", refused({"time": "20:00"}, startTime=None) == []),
         ("an event moved to another day stops the post", len(refused(eventDate="2026-12-30")) == 1),
         ("an event that is gone stops the post", len(m.refusals(post({"slug": "x"}), {})) == 1),
+        (
+            "a spotlight names its type and its four weeks",
+            (spot["kind"], spot["subject"], spot["cover"]["title"], spot["from"], spot["to"])
+            == ("spotlight", "comedy", "Comedy", "2027-01-11", "2027-02-07")
+            and spot["cover"]["text"] == "{picks} picks in Berlin, 11 Jan to 7 Feb.",
+        ),
+        (
+            "a spotlight lists four events a slide, each with its date",
+            [len(s["events"]) for s in spot["slides"]] == [4, 1] and {s["showDay"] for s in spot["slides"]} == {"date"},
+        ),
+        (
+            "a spotlight's texts keep only the braces build fills",
+            set(re.findall(r"\{\w+\}", json.dumps(spot)))
+            <= {"{picks}", "{total}", "{list}", "{venues}", "{artists}", "{photo}"},
+        ),
+        (
+            "a genre spotlight takes its hashtags from the name",
+            m.spotlight_words(("genreTags", "Hip-Hop")) == ("Hip-Hop", "Hip-Hop nights", "#berlinhiphop #hiphopberlin"),
+        ),
+        (
+            "a family spotlight's row names the family's genre, not the first tag",
+            m.spotlight_note(
+                event("a", eventType="CONCERT", genreTags=["Blues", "Garage-Rock"]),
+                ("family", ("Rock & Indie", ("Garage-Rock", "Rock"))),
+            )
+            == {"note": "Concert · Garage-Rock"},
+        ),
+        (
+            "a free spotlight keeps each row's own type and genre",
+            m.spotlight_note(event("a", free=True), ("free", True)) == {}
+            and m.spotlight_words(("free", True))[:2] == ("Free", "free events"),
+        ),
+        (
+            "a type spotlight's row leaves out the type",
+            m.spotlight_note(event("a", eventType="COMEDY", genreTags=["Improv"]), ("eventType", "COMEDY"))
+            == {"note": "Improv"}
+            and m.spotlight_note(event("b", eventType="COMEDY", genreTags=[]), ("eventType", "COMEDY")) == {},
+        ),
+        (
+            "a family spotlight names the family on two lines",
+            m.spotlight_words(("family", ("Rock & Indie", ("Indie", "Rock"))))
+            == ("Rock &\nIndie", "Rock & Indie nights", "#berlinrock #rockberlin"),
+        ),
+        (
+            "a spotlight refuses an event of another type",
+            m.refusals(post({"slug": "a"}) | {"kind": "spotlight", "subject": "comedy"}, {"a": event("a")}, [])
+            == ["a: not comedy, so not in its spotlight"],
+        ),
         ("nine inner slides are too many", len(m.refusals(post({"slug": "a"}, slides=9), {"a": event("a")})) == 1),
         ("a row has the time, two genres and the place", "22:00</b> · House, Techno</p>" in shown()),
         ("the venue line names the district", "Club · Kreuzberg" in shown()),
