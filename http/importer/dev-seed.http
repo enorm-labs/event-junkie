@@ -8163,6 +8163,69 @@ Accept: application/json
 %}
 
 # ————————————————————————————————————————————————————————————
+# Kugelbar
+# ————————————————————————————————————————————————————————————
+
+### --- Create Kugelbar venue ---
+POST {{importer-host}}/api/admin/venues
+Content-Type: application/json
+
+{
+    "name": "Kugelbar",
+    "address": "Grüntaler Str. 51",
+    "city": "Berlin",
+    "postalCode": "13359",
+    "district": "wedding",
+    "latitude": 52.5572755,
+    "longitude": 13.3957205,
+    "websiteUrl": "https://kugelbar.berlin/",
+    "instagramUrl": "https://www.instagram.com/kugelbar.wedding/",
+    "facebookUrl": "https://www.facebook.com/kugelbar.wedding",
+    "description": "A corner bar in Wedding's Soldiner Kiez under a Bauhaus faceted ceiling, with two retro bowling lanes in the basement. It hosts pub quizzes, bingo and board-game Sundays, and slow decks, an open-deck DJ night where every set stays under 118 bpm.",
+    "descriptionLanguage": "en",
+    "descriptionAlt": "Eine Eckkneipe im Weddinger Soldiner Kiez unter einer Bauhaus-Facettendecke, mit zwei Retro-Kegelbahnen im Keller. Hier laufen Kneipenquiz, Bingo und Spieleabende am Sonntag, dazu slow decks, ein offener DJ-Abend, an dem jedes Set unter 118 bpm bleibt.",
+    "descriptionAltLanguage": "de",
+    "venueTypes": ["bar"]
+}
+
+> {%
+    client.global.set("venue_id_kugelbar", response.body.id);
+    client.test("Kugelbar venue created", function () {
+        client.assert(response.status === 201, "Expected 201 but got " + response.status);
+    });
+%}
+
+### --- Create Kugelbar event source ---
+POST {{importer-host}}/api/admin/event-sources
+Content-Type: application/json
+
+{
+    "venueId": {{venue_id_kugelbar}},
+    "name": "Kugelbar",
+    "url": "https://kugelbar.berlin/neues/",
+    "sourceType": "KUGELBAR",
+    "enabled": true,
+    "importIntervalMinutes": 1440,
+    "maxRetries": 3
+}
+
+> {%
+    client.test("Kugelbar event source created", function () {
+        client.assert(response.status === 201, "Expected 201 but got " + response.status);
+    });
+%}
+
+### --- Trigger initial Kugelbar import ---
+POST {{importer-host}}/api/admin/event-sources/kugelbar/import
+Accept: application/json
+
+> {%
+    client.test("Kugelbar import triggered", function () {
+        client.assert(response.status === 202, "Expected 202 but got " + response.status);
+    });
+%}
+
+# ————————————————————————————————————————————————————————————
 # Kühlspot Social Club
 # ————————————————————————————————————————————————————————————
 

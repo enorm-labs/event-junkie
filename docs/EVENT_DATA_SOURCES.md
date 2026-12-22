@@ -22,7 +22,7 @@ repairing live in the [issue tracker](https://github.com/enorm-labs/event-junkie
 
 | Status                              | Meaning                                                                              | Count |
 | ----------------------------------- | ------------------------------------------------------------------------------------ | ----: |
-| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   249 |
+| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   250 |
 | 🔨 [Ready](#-ready-to-implement)    | Website analyzed, listings are scrapable — these are the next importers to build     |     5 |
 | ⛔ [Blocked](#-blocked--deferred)   | Website analyzed, but no usable listings (no programme page, JS-only, or too sparse) |   155 |
 | 📣 [Promoters](#-promoters)         | Cross-venue listings; enrich the venues' own events, never add events (ADR-043)      |    19 |
@@ -150,6 +150,7 @@ schema change.
 | KØPI                             | https://koepi137.net/                                                                     | Club         | radar group API; bill read from the description                                     |
 | Kreuzwerk                        | https://kreuzwerk.club/events                                                             | Techno Club  | Ritter Butzke parsers; title, blurb on event page                                   |
 | Kühlspot Social Club             | https://kuehlspot.com/                                                                    | Other        | Elementor one-pager; line-up as Name – instrument                                   |
+| Kugelbar                         | https://kugelbar.berlin/neues/                                                            | Bar          | WordPress; all events in hidden `data-event-*` cards                                |
 | Kulturgießerei                   | https://kulturgiesserei.de/veranstaltungen                                                | Other        | Schöneiche; PHP list + event page; Treffen, Aktion out                              |
 | Kulturhaus Alte Schule           | https://www.alte-schule-woltersdorf.de/events/category/veranstaltungen/                   | Other        | Woltersdorf; Event Organiser category iCal feed                                     |
 | Kulturhaus Babelsberg            | https://kulturhausbabelsberg.de/de/veranstaltungen/                                       | Other        | Potsdam; Contao list, 2 pages + event page                                          |
@@ -290,7 +291,7 @@ schema change.
 | Zosch                            | https://www.zosch-berlin.de/                                                              | Bar          | Laravel start page; year from the body id                                           |
 | Zur Klappe                       | https://zurklappe.org/events                                                              | Techno Club  | Next.js flight payload; no genre or prices                                          |
 
-249 importer classes cover 249 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
+250 importer classes cover 250 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
 `EventSource` entries, the sources against the rows above. The two numbers are equal by chance. Kantine am Berghain is the
 only source without a class of its own. It shares the Berghain importer, and its rows have their own `sourceId` prefix,
 `kantine_am_berghain:`. Ballhaus Berlin is the opposite case. Its class exists, but it has no source, because its
@@ -327,7 +328,7 @@ test fixtures supply most of the "one field" rows, because a listing page usuall
   that one description holds both languages, with a marker between them.
 - **Evidence** is the page that shows the second language. A _captured page_ is a fixture that the scraper tests read.
 
-91 sources have a second language, 155 have none, and 3 are unknown. Thirty-five translate the event text on a second page.
+91 sources have a second language, 156 have none, and 3 are unknown. Thirty-five translate the event text on a second page.
 Twelve put both languages in one field.
 
 The importer cuts the description of every source at its marker (`withBilingualDescriptionSplit`). It does this before
@@ -467,6 +468,7 @@ the upsert stores none.
 | KØPI                             | No              | —                                                    | —                  |                                                                                                                                    |
 | Kreuzwerk                        | No              | —                                                    | —                  |                                                                                                                                    |
 | Kühlspot Social Club             | No              | —                                                    | —                  |                                                                                                                                    |
+| Kugelbar                         | No              | —                                                    | —                  |                                                                                                                                    |
 | Kulturgießerei                   | No              | —                                                    | —                  |                                                                                                                                    |
 | Kulturhaus Alte Schule           | No              | —                                                    | —                  |                                                                                                                                    |
 | Kulturhaus Babelsberg            | No              | —                                                    | —                  |                                                                                                                                    |

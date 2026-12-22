@@ -342,6 +342,9 @@ enum class EventSource {
     /** Kühlspot Social Club – a volunteer-run club in a listed Weißensee courtyard for improvised and experimental music and free jazz. */
     KUEHLSPOT,
 
+    /** Kugelbar – a Wedding corner bar with two retro bowling lanes in the basement, quiz and bingo nights and open-deck DJ nights. */
+    KUGELBAR,
+
     /** Kulturgießerei Schöneiche – a former GDR art-trade building, run by a local arts association since 1990, for concerts, Kabarett and theatre. */
     KULTURGIESSEREI,
 

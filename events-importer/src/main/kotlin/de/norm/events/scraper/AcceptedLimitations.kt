@@ -115,6 +115,7 @@ import de.norm.events.scraper.komoedie.KOMOEDIE_AM_KURFUERSTENDAMM_LIMITATIONS
 import de.norm.events.scraper.konradtoenz.KONRAD_TOENZ_LIMITATIONS
 import de.norm.events.scraper.kreuzwerk.KREUZWERK_LIMITATIONS
 import de.norm.events.scraper.kuehlspot.KUEHLSPOT_LIMITATIONS
+import de.norm.events.scraper.kugelbar.KUGELBAR_LIMITATIONS
 import de.norm.events.scraper.kulturgiesserei.KULTURGIESSEREI_LIMITATIONS
 import de.norm.events.scraper.kulturhausbabelsberg.KULTURHAUS_BABELSBERG_LIMITATIONS
 import de.norm.events.scraper.kulturhausspandau.KULTURHAUS_SPANDAU_LIMITATIONS
@@ -356,6 +357,7 @@ object AcceptedLimitations {
             KREUZWERK_LIMITATIONS,
             KONRAD_TOENZ_LIMITATIONS,
             KUEHLSPOT_LIMITATIONS,
+            KUGELBAR_LIMITATIONS,
             KULTURGIESSEREI_LIMITATIONS,
             KULTURHAUS_ALTE_SCHULE_LIMITATIONS,
             KULTURHAUS_BABELSBERG_LIMITATIONS,
