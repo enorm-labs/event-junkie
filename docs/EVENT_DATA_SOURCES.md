@@ -22,8 +22,8 @@ repairing live in the [issue tracker](https://github.com/enorm-labs/event-junkie
 
 | Status                              | Meaning                                                                              | Count |
 | ----------------------------------- | ------------------------------------------------------------------------------------ | ----: |
-| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   251 |
-| 🔨 [Ready](#-ready-to-implement)    | Website analyzed, listings are scrapable — these are the next importers to build     |     4 |
+| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   252 |
+| 🔨 [Ready](#-ready-to-implement)    | Website analyzed, listings are scrapable — these are the next importers to build     |     3 |
 | ⛔ [Blocked](#-blocked--deferred)   | Website analyzed, but no usable listings (no programme page, JS-only, or too sparse) |   155 |
 | 📣 [Promoters](#-promoters)         | Cross-venue listings; enrich the venues' own events, never add events (ADR-043)      |    19 |
 | ❓ [Unanalyzed](#-not-analyzed-yet) | URL recorded, but the website still needs a first look                               |     5 |
@@ -213,6 +213,7 @@ schema change.
 | Quasimodo                        | https://quasimodo.club/events                                                             | Club         | Events-Manager; .club domain; genre tags + prices                                   |
 | Quatsch Comedy Club              | https://quatsch-comedy-club.de/tickets/                                                   | Comedy Club  | Eventim calendar plugin; one admin-ajax POST per day                                |
 | Radialsystem                     | https://www.radialsystem.de/de/programm/programm/                                         | Theater      | ProcessWire calendar, one row per date; production pages for prices                 |
+| RambaZamba Theater               | https://www.rambazamba-theater.de/de/spielplan                                            | Theater      | Kirby Spielplan, year from weekday; EN play pages                                   |
 | Ratibortheater                   | https://www.ratibortheater.de/spielplan                                                   | Theater      | Kirby Spielplan, `time[datetime]`; show pages for the photo; school shows dropped   |
 | Renaissance-Theater              | https://renaissance-theater.de/spielplan/                                                 | Theater      | WordPress theme; year from weekday; play pages                                      |
 | Renate                           | https://www.renate.cc/                                                                    | Techno Club  | Homepage programme; per-floor lineups and opening times                             |
@@ -292,7 +293,7 @@ schema change.
 | Zosch                            | https://www.zosch-berlin.de/                                                              | Bar          | Laravel start page; year from the body id                                           |
 | Zur Klappe                       | https://zurklappe.org/events                                                              | Techno Club  | Next.js flight payload; no genre or prices                                          |
 
-251 importer classes cover 251 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
+252 importer classes cover 252 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
 `EventSource` entries, the sources against the rows above. The two numbers are equal by chance. Kantine am Berghain is the
 only source without a class of its own. It shares the Berghain importer, and its rows have their own `sourceId` prefix,
 `kantine_am_berghain:`. Ballhaus Berlin is the opposite case. Its class exists, but it has no source, because its
@@ -329,7 +330,7 @@ test fixtures supply most of the "one field" rows, because a listing page usuall
   that one description holds both languages, with a marker between them.
 - **Evidence** is the page that shows the second language. A _captured page_ is a fixture that the scraper tests read.
 
-92 sources have a second language, 156 have none, and 3 are unknown. Thirty-five translate the event text on a second page.
+93 sources have a second language, 156 have none, and 3 are unknown. Thirty-six translate the event text on a second page.
 Thirteen put both languages in one field.
 
 The importer cuts the description of every source at its marker (`withBilingualDescriptionSplit`). It does this before
@@ -337,11 +338,11 @@ it stores the row, and only when the scraper gave no second language. The second
 language. Each half must read as German or English, so a Russian half stays in the whole text. The SO36 and Zig Zag
 scrapers cut their own text first. Their cut reads line breaks or a pointer line that the stored text does not keep.
 
-Twenty-three importers also read the page in the other language. They store its event text as the publisher's second language:
+Twenty-four importers also read the page in the other language. They store its event text as the publisher's second language:
 
 - Bar Tausend, Columbiahalle and Radialsystem read the English listing. This adds one request to each run.
-- Ten theatres read the English page of each production. They are Bar jeder Vernunft, TIPI am Kanzleramt, Theater im Delphi, the Maxim Gorki Theater and the
-  Chamäleon. The others are the Berliner Ensemble, the Schaubühne, the Sophiensæle, the Ballhaus Ost and the Neuköllner Oper. This adds one request for each production.
+- Eleven theatres read the English page of each production. They are Bar jeder Vernunft, TIPI am Kanzleramt, Theater im Delphi, the Maxim Gorki Theater and the
+  Chamäleon. The others are the Berliner Ensemble, the Schaubühne, the Sophiensæle, the Ballhaus Ost, the Neuköllner Oper and the RambaZamba Theater. This adds one request for each production.
 - silent green reads the English page of each programme entry. This adds one request for each entry.
 - Olympiastadion Berlin reads the English page of each event it keeps. This adds one request for each such event.
 - Orania.Berlin reads the German page of each concert. This adds one request for each concert.
@@ -532,6 +533,7 @@ the upsert stores none.
 | Quasimodo                        | Yes             | `/en/` path, `hreflang`                              | Not on the listing | https://quasimodo.club/en/events                                                                                                   |
 | Quatsch Comedy Club              | No              | —                                                    | —                  |                                                                                                                                    |
 | Radialsystem                     | Yes             | `/en/` path, no `hreflang`                           | Translated         | https://www.radialsystem.de/en/programm/programm/                                                                                  |
+| RambaZamba Theater               | Yes             | `/en/spielplan/<slug>` linked by `hreflang`          | Translated         | https://www.rambazamba-theater.de/en/spielplan/the-rocky-horror-drag-show-22-12-2026                                               |
 | Ratibortheater                   | Yes             | `/en/` path                                          | Not translated     | https://www.ratibortheater.de/en/spielplan                                                                                         |
 | Renaissance-Theater              | No              | —                                                    | —                  |                                                                                                                                    |
 | Renate                           | No              | —                                                    | —                  |                                                                                                                                    |
@@ -633,7 +635,6 @@ least as heavily as an RA count when the next batch is prioritised.
 | -------------- | ---------------------------------------------- | ------- | -------- | ---------------------------------------------------------------------------------- |
 | KuBiZ          | https://www.kubiz-wallenberg.de/               | Other   | Low      | WordPress posts; date in the title; jazz about monthly                             |
 | Villa Kuriosum | https://www.villakuriosum.net/veranstaltungen/ | Other   | Low      | TEC REST API; 37 events in 2026, mostly workshops                                  |
-| RambaZamba     | https://www.rambazamba-theater.de/de/spielplan | Theater | Low      | Kirby static page; each title split into one span per letter                       |
 | TD Berlin      | https://td.berlin/spielplan                    | Theater | Low      | iCal `spielplan.ics` in UTC; play pages `/stuecke/<slug>`; `td-berlin.com` is dead |
 
 **The [Clubcommission member list](https://www.clubcommission.de/members/) was read on 2026-10-03.** Its 187 members gave
