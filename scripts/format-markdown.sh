@@ -57,7 +57,8 @@ die() {
 }
 
 # A worktree has no node_modules of its own, so borrow the main checkout's oxfmt, but only at the
-# version this checkout's lock file pins: the main checkout's install can lag behind a bump.
+# version this checkout's lock file pins: the main checkout's install can lag behind a bump. On a
+# mismatch, name the install in this checkout, because an agent never changes the main checkout.
 if [[ ! -x "$OXFMT" ]]; then
     common_dir="$(git -C "$REPO_ROOT" rev-parse --path-format=absolute --git-common-dir 2>/dev/null || true)"
     main_root="$(dirname "${common_dir:-/}")"
@@ -66,7 +67,7 @@ if [[ ! -x "$OXFMT" ]]; then
         pinned="$(node -p "require('$REPO_ROOT/events-frontend/package-lock.json').packages['node_modules/oxfmt'].version")"
         installed="$(node -p "require('$main_root/events-frontend/node_modules/oxfmt/package.json').version")"
         [[ $installed == "$pinned" ]] ||
-            die "the main checkout's oxfmt is $installed, this checkout pins $pinned — run 'npm ci' in $main_root/events-frontend/"
+            die "the main checkout's oxfmt is $installed, this checkout pins $pinned — run 'npm ci' in $REPO_ROOT/events-frontend/"
         OXFMT="$main_oxfmt"
     fi
 fi

@@ -88,7 +88,8 @@ scripts/map-assets.sh dev                # for the maps only: tiles, fonts and i
 - `events-frontend/public/map/` is gitignored, so a new worktree has no map assets. Without them, the dev server shows the pins on an empty map.
 
 - `scripts/format-markdown.sh` and the Markdown commit hook use the main checkout's oxfmt when the worktree has no `node_modules`. They do this only when
-  that oxfmt has the version that the worktree's `package-lock.json` pins. If the versions differ, the script stops and names the `npm ci` to run.
+  that oxfmt has the version that the worktree's `package-lock.json` pins. If the versions differ, the script stops and names `npm ci` in the worktree's
+  `events-frontend/`. Do not run it in the main checkout: other sessions use that install.
 
 - Gradle's `build/` directories are per worktree, so the first build there compiles from scratch.
 - The gitleaks pre-commit hook lives in the shared `.git` directory and is therefore **already active** in every worktree — no second `pre-commit install`.
