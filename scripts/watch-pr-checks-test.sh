@@ -2,10 +2,10 @@
 #
 # watch-pr-checks-test.sh — assert the verdict `watch-pr-checks.sh --decide` gives, for the cases that once misled a session.
 #
-# Each case is the checks JSON a pull request shows at one moment, the required contexts and the hold label. The cases #7050
-# exists for: one passed labeller while the runners were queued (#6145), a PR that lost its `opened` event and shows only
-# CodeQL (#6146), and a held PR whose Merge gate fails on purpose (#4756). The `--decide-stuck` cases are for #7135: a check
-# GitHub left pending after its job finished.
+# Each case is the checks JSON a pull request shows at one moment, the required contexts, the hold label and a bot author.
+# The cases #7050 exists for: one passed labeller while the runners were queued (#6145), a PR that lost its `opened` event
+# and shows only CodeQL (#6146), and a held PR whose Merge gate fails on purpose (#4756). A bot's PR whose gate waits for
+# approval is #7182. The `--decide-stuck` cases are for #7135: a check GitHub left pending after its job finished.
 #
 # Usage: scripts/watch-pr-checks-test.sh — reaches no network, writes nothing.
 
@@ -23,10 +23,10 @@ REQUIRED='["Apply Conventional Commits labels", "Build & Test (backend)", "Merge
 failures=0
 cases=0
 
-check() { # <description> <expected verdict> <checks JSON> [required JSON] [hold]
+check() { # <description> <expected verdict> <checks JSON> [required JSON] [hold] [bot]
     local got
-    got=$(jq -n --argjson c "$3" --argjson r "${4:-$REQUIRED}" --argjson h "${5:-false}" \
-        '{checks: $c, required: $r, hold: $h}' | "$WATCH" --decide)
+    got=$(jq -n --argjson c "$3" --argjson r "${4:-$REQUIRED}" --argjson h "${5:-false}" --argjson b "${6:-false}" \
+        '{checks: $c, required: $r, hold: $h, bot: $b}' | "$WATCH" --decide)
     cases=$((cases + 1))
     if [ "$got" != "$2" ]; then
         echo "FAIL: $1: expected '$2', got '$got'"
@@ -57,6 +57,11 @@ check "held: the Merge gate failure is set aside (#4756)" "hold" "[$LABEL, $BUIL
 check "held: the rest still has to finish" "wait" "[$LABEL, $BUILD_PENDING, $GATE_FAIL]" "$REQUIRED" true
 check "held: another failure is still a failure" "fail" "[$LABEL, $BUILD_FAIL, $GATE_FAIL]" "$REQUIRED" true
 check "not held: a failed Merge gate is a failure" "fail" "[$LABEL, $BUILD_PASS, $GATE_FAIL]"
+check "a bot's PR: the Merge gate waits for approval (#7182)" "approval" "[$LABEL, $BUILD_PASS, $GATE_FAIL]" "$REQUIRED" false true
+check "a bot's PR: the rest still has to finish" "wait" "[$LABEL, $BUILD_PENDING, $GATE_FAIL]" "$REQUIRED" false true
+check "a bot's PR: another failure is still a failure" "fail" "[$LABEL, $BUILD_FAIL, $GATE_FAIL]" "$REQUIRED" false true
+check "a bot's PR, held: the hold label wins" "hold" "[$LABEL, $BUILD_PASS, $GATE_FAIL]" "$REQUIRED" true true
+check "a bot's PR, approved: a passed gate is done" "done" "[$LABEL, $BUILD_PASS, $GATE_PASS]" "$REQUIRED" false true
 check "no required list read: the old rule, one passed check is done" "done" "[$LABEL]" "[]"
 check "no required list read: nothing registered is a wait" "wait" "[]" "[]"
 
