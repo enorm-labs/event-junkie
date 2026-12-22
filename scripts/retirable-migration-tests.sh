@@ -7,7 +7,7 @@
 #
 # Needs the release tags (`git fetch --tags origin`).
 # One `RETIRE|KEEP|UNREADABLE<TAB>V<target><TAB>path` line per `*MigrationTest.kt`. The target is the
-# highest quoted version in the test, so a doubtful file is kept, never retired. The caller passes the
+# highest quoted version or `V<n>__` file the test names, so a doubtful file is kept, never retired. The caller passes the
 # version that RUNS (`scripts/ej.sh versions`), not the newest release. Reads git only; changes nothing.
 # Exit code: 0, or 2 when the version has no tag or the tag holds no migration.
 set -euo pipefail
@@ -41,7 +41,8 @@ applied=$(git ls-tree --name-only "$TAG" "$MIGRATIONS/" | sed -nE 's|.*/V0*([0-9
 git ls-files "$TESTS" | { grep 'MigrationTest\.kt$' || true; } | while IFS= read -r file; do
     [ "${file##*/}" != "$PERMANENT" ] || continue
     [ -f "$file" ] || continue
-    target=$({ grep -oE '"[0-9]{3,4}"' "$file" || true; } | tr -d '"' | sed -E 's/^0+//' | sort -n | tail -1)
+    # A test can migrate to the version before its own and then run its own `V<n>__` file by hand.
+    target=$({ grep -oE '"[0-9]{3,4}"|/V[0-9]+__' "$file" || true; } | tr -d '"/V_' | sed -E 's/^0+//' | sort -n | tail -1)
     if [ -z "$target" ]; then
         printf 'UNREADABLE\t-\t%s\n' "$file"
     elif [ "$target" -le "$applied" ]; then
