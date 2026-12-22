@@ -10,6 +10,7 @@ the importer's admin API, which `scripts/ej.sh up <env>` opens. Without that for
     python3 scripts/post-picks.py fresh                             # added to the site in the last 7 days, 9 in all
     python3 scripts/post-picks.py spotlight comedy                  # one type or genre, four weeks, 2 a week
     python3 scripts/post-picks.py tonight                           # today from 17:00, 4 events, for a story
+    python3 scripts/post-picks.py month                             # the next month, by week, 3 a week
     python3 scripts/post-picks.py week --from 2026-12-31 --to 2026-12-31 --per-day 20
     python3 scripts/post-picks.py weekend --json > temp/weekend.json
 
@@ -24,6 +25,9 @@ four weeks from the next Monday, two events a week, and each venue once where it
 
 `tonight` takes today, or the day of `--from`, and only what starts at 17:00 or later: the story goes out between
 16:00 and 17:00.
+
+`month` takes the next month, or the month of `--from`, week by week: Monday to Sunday, and a stub of three days or
+fewer at the start or the end of the month goes with the week beside it. `--per-day` is the count a week.
 
 An event scores for being a one-off in the next four weeks, for a stated price and for a genre; `gems` adds points for
 a venue with few events. Within a day each venue comes once, and a repeated type, genre or district costs points, so
@@ -54,6 +58,10 @@ PER_DAY = {"week": 3, "weekend": 8, "gems": 2, "fresh": 9, "tonight": 4}
 FRESH_DAYS = 7
 SPOTLIGHT_WEEKS = 4
 PER_WEEK = 2
+# A month post has a slide a week, and three events leave room for the date on each row.
+PER_MONTH_WEEK = 3
+# A week of the month this short is no slide of its own: it goes with the week beside it.
+SHORT_WEEK = 3
 # A venue with more new events than this in a week was more likely re-keyed than busy announcing.
 MANY_NEW = 20
 TYPES = {"CONCERT", "PARTY", "COMEDY", "SHOW", "READING", "QUIZ", "SCREENING"}
@@ -71,6 +79,8 @@ def window(kind, today):
     weekday = today.weekday()
     if kind in ("fresh", "tonight"):
         return today, today
+    if kind == "month":
+        return month_of(month_of(today)[1] + datetime.timedelta(days=1))
     if kind == "spotlight":
         start = today + datetime.timedelta(days=1) if weekday == SUNDAY else today
         return start, start + datetime.timedelta(days=7 * SPOTLIGHT_WEEKS - 1)
@@ -79,6 +89,30 @@ def window(kind, today):
     else:
         start = today + datetime.timedelta(days=1) if weekday == SUNDAY else today
     return start, start + datetime.timedelta(days=SUNDAY - start.weekday())
+
+
+def month_of(day):
+    """The first and the last day of the month of [day]."""
+    first = day.replace(day=1)
+    following = (first + datetime.timedelta(days=31)).replace(day=1)
+    return first, following - datetime.timedelta(days=1)
+
+
+def month_weeks(start, end):
+    """The weeks from [start] to [end] as (first, last) days, Monday to Sunday. A week of [SHORT_WEEK] days or fewer
+    at either end goes with the week beside it, so no slide holds a stub."""
+    weeks, first = [], start
+    while first <= end:
+        last = min(first + datetime.timedelta(days=SUNDAY - first.weekday()), end)
+        weeks.append([first, last])
+        first = last + datetime.timedelta(days=1)
+    if len(weeks) > 1 and (weeks[0][1] - weeks[0][0]).days < SHORT_WEEK:
+        stub = weeks.pop(0)
+        weeks[0][0] = stub[0]
+    if len(weeks) > 1 and (weeks[-1][1] - weeks[-1][0]).days < SHORT_WEEK:
+        stub = weeks.pop()
+        weeks[-1][1] = stub[1]
+    return [tuple(w) for w in weeks]
 
 
 def clock(event):
@@ -218,6 +252,18 @@ def suggest_spotlight(events, subject, start, end, picked=frozenset(), per_week=
     return weeks
 
 
+def suggest_month(events, start, end, picked=frozenset(), per_week=None):
+    """[per_week] events a week of [month_weeks], by the week's first day, each venue once if it can be."""
+    suggester = Suggester(events, "month")
+    used, weeks = set(), {}
+    for first, last in month_weeks(start, end):
+        listed = [e for e in events if first.isoformat() <= e["eventDate"] <= last.isoformat()]
+        chosen = suggester.day(listed, picked, per_week or PER_MONTH_WEEK, used)
+        weeks[first] = sorted(chosen, key=lambda e: (e["eventDate"], clock(e)))
+        used |= {venue(e).get("slug") for e in chosen}
+    return weeks
+
+
 def family_labels():
     """The name of each genre family, as the site's filters show it."""
     messages = json.loads(MESSAGES.read_text(encoding="utf-8"))
@@ -354,12 +400,13 @@ def fetch_fresh(env, site, today):
 
 def add_arguments(parser, extra=()):
     """The arguments of a suggestion. [extra] adds post kinds that take the window but no picks."""
-    parser.add_argument("kind", choices=sorted([*PER_DAY, "spotlight", *extra]), help="the post to suggest for")
+    kinds = [*PER_DAY, "spotlight", "month", *extra]
+    parser.add_argument("kind", choices=sorted(kinds), help="the post to suggest for")
     parser.add_argument("subject", nargs="?", help="a spotlight's event type or genre, such as comedy or jazz")
     parser.add_argument("--from", dest="start", type=datetime.date.fromisoformat, metavar="DATE", help="first day")
     parser.add_argument("--to", dest="end", type=datetime.date.fromisoformat, metavar="DATE", help="last day")
     parser.add_argument(
-        "--per-day", type=int, metavar="N", help="events a day (a week in a spotlight), your picks included"
+        "--per-day", type=int, metavar="N", help="events a day (a week in a spotlight or a month), your picks included"
     )
     parser.add_argument("--env", choices=ENVS, default="production", help="whose picks to read (default production)")
 
@@ -375,6 +422,8 @@ def suggestions(args, site):
         raise SystemExit("spotlight needs a type or a genre, such as: spotlight comedy")
     if args.start and args.kind == "spotlight":
         start, end = window("spotlight", args.start)
+    elif args.start and args.kind == "month":
+        start, end = month_of(args.start)
     elif args.start and args.kind == "tonight":
         start, end = args.start, args.start
     elif args.start:
@@ -389,6 +438,8 @@ def suggestions(args, site):
     picked = fetch_picks(args.env, start)
     if args.kind == "spotlight":
         return picked, suggest_spotlight(events, fetch_subject(site, args.subject), start, end, picked, args.per_day)
+    if args.kind == "month":
+        return picked, suggest_month(events, start, end, picked, args.per_day)
     return picked, suggest(events, args.kind, start, end, picked, args.per_day)
 
 

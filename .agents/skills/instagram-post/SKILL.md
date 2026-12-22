@@ -1,7 +1,7 @@
 ---
 name: instagram-post
-description: "An Instagram post for @eventjunkie.berlin, from the operator's picks to slides and a caption: the weekly posts (`week`, `fresh`, `gems`, `weekend`), the monthly `numbers`, a `spotlight` on one type or genre, the `tonight` story, or a big date such as New Year's Eve; checks every event again, and publishes only on the operator's word. Use when asked for an Instagram post, or when `/daily-check` names one."
-argument-hint: "[week|fresh|weekend|gems|numbers|spotlight-<subject>|tonight|<big date>]"
+description: "An Instagram post for @eventjunkie.berlin, from the operator's picks to slides and a caption: the weekly posts (`week`, `fresh`, `gems`, `weekend`), the monthly `numbers` and `month` highlights, a `spotlight` on one type or genre, the `tonight` story, or a big date such as New Year's Eve; checks every event again, and publishes only on the operator's word. Use when asked for an Instagram post, or when `/daily-check` names one."
+argument-hint: "[week|fresh|weekend|gems|numbers|month|spotlight-<subject>|tonight|<big date>]"
 ---
 
 # Instagram Post
@@ -31,6 +31,7 @@ Never two posts on one day. A story is not a post: it comes beside the day's pos
 | `numbers`   | The first Sunday of a month                      | The week after it, counted: no events, only numbers            | None: the script counts  |
 | `spotlight` | The second and the fourth Sunday of a month      | One event type or genre, the four weeks from the next Monday   | Two a week               |
 | `tonight`   | Friday and Saturday, out between 16:00 and 17:00 | A story: tonight's events from 17:00 on                        | Four                     |
+| `month`     | About the 27th, on a day free of other posts     | The next month, a slide a week                                 | Three a week             |
 
 - **`week`, `gems` and `weekend`** start from the operator's picks and the suggestions of `post-picks.py`.
 - **`fresh`** says the events are new on the site, never "just announced", and every event gets a `line` (see the rules). Its draft needs the forward.
@@ -43,6 +44,9 @@ Never two posts on one day. A story is not a post: it comes beside the day's pos
   subject is `free` (the free events of every type), an event type in lower case (`comedy`, `reading`), a genre family as the site's filter names it (`rock` is Rock & Indie, `hip-hop` is
   Hip-Hop & R&B, `punk` is Punk & Hardcore) or a genre's slug (`jazz`, `techno`). The rows take turns: comedy, jazz, free, rock, talks and readings, techno,
   hip-hop, punk. `build` refuses an event of another type or genre, and its count names only that type or genre.
+- **`month`** has its draft command, `draft month`, which takes the next month. It replaces that day's weekly post. Its weeks run Monday to
+  Sunday, and a stub of three days or fewer at either end of the month goes with the week beside it.
+  Its {total} counts the whole month.
 - **`tonight`** is a story of one image, 1080 × 1920, with no caption: `draft tonight` on its day. Take concerts and parties first, with a gem
   among them. It is not on the profile grid, so it takes no turn of the grounds. Meta cannot add a link sticker: after the publish, the operator adds
   one in the app, right of the stamp: the address `build` prints, with the text **ALL OF TONIGHT** in place of the address. `post-publish.py` publishes a story only on its own day.
