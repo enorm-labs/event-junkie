@@ -2,6 +2,7 @@
 import type { EventInput } from '@fullcalendar/vue3'
 import { computed, ref, shallowRef, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import CalendarScope from '@/components/CalendarScope.vue'
 import ErrorLine from '@/components/ErrorLine.vue'
 import EventCalendar from '@/components/EventCalendar.vue'
 import EventFilterBar from '@/components/EventFilterBar.vue'
@@ -95,6 +96,9 @@ function openDay(date: string) {
 
 <template>
   <ListPage :subtitle="t('calendar.subtitle')" :title="t('calendar.title')">
+    <template #header>
+      <CalendarScope class="pt-2" current="all" />
+    </template>
     <!-- No date range here: FullCalendar's visible window already is the range. -->
     <EventFilterBar :show-date-range="false" />
     <p v-if="retrying" class="text-body text-muted-foreground">{{ t('errors.retrying') }}</p>

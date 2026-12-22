@@ -11,5 +11,9 @@
   "more": "more",
   "moreOn": "{more} on {day}",
   "ongoing": "Ongoing",
-  "foldedRuns": "1 more running for weeks | {count} more running for weeks"
+  "foldedRuns": "1 more running for weeks | {count} more running for weeks",
+  "scope": {
+    "label": "Whose events",
+    "all": "All events"
+  }
 }

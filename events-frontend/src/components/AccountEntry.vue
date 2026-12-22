@@ -1,8 +1,8 @@
 <script lang="ts" setup>
 /**
  * The header's way into an account (#3889, #3924). Signed out, a link to sign-in. Signed in, a menu
- * with the address, My calendar, the account page and sign-out; Following is a section link in
- * App.vue. Built as `LocaleMenu` is: an icon button and a popover of plain links, so each entry stays
+ * with the address, Following, My calendar, the account page and sign-out. Following is also a
+ * section link in App.vue; the menu lists every personal page. Built as `LocaleMenu` is: an icon button and a popover of plain links, so each entry stays
  * an address. One icon at every width, so the phone has the same menu and the header keeps its width.
  */
 import { computed, ref } from 'vue'
@@ -53,6 +53,7 @@ async function leave() {
 }
 
 const MENU = [
+  { path: '/following', label: 'pageTitle.following' },
   { path: '/my-calendar', label: 'pageTitle.myCalendar' },
   { path: '/account', label: 'pageTitle.account' },
 ]

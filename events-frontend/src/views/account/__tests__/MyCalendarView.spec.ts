@@ -58,6 +58,7 @@ beforeEach(() => {
 afterEach(() => {
   wrapper?.unmount()
   wrapper = undefined
+  window.history.replaceState(null, '')
 })
 
 async function mountAt(path: string) {
@@ -126,5 +127,43 @@ describe('MyCalendarView', () => {
     expect(view.find('[data-testid="calendar"]').exists()).toBe(true)
     expect(account.fetchRsvpCalendar).toHaveBeenCalledWith('2026-10-26', '2026-12-07')
     expect(router.currentRoute.value.query.view).toBe('calendar')
+  })
+
+  it('back from an event, repaints the grown list before the refetch answers', async () => {
+    setSession(me as never)
+    account.fetchRsvpUpcoming.mockImplementation(async (page = 0) => ({
+      content: [event(`gig-${page}`, `Gig ${page}`, '2026-10-26')],
+      totalPages: 2,
+    }))
+    const first = await mountAt('/en/my-calendar')
+    await first
+      .findAll('button')
+      .find((b) => b.text() === 'Show more')!
+      .trigger('click')
+    await flushPromises()
+    first.unmount()
+
+    account.fetchRsvpUpcoming.mockClear()
+    account.fetchRsvpUpcoming.mockReturnValue(new Promise(() => {}))
+    wrapper = mount(MyCalendarView, {
+      global: { plugins: [router], stubs: { EventCard: Card, EventRow: Card } },
+    })
+
+    expect(wrapper.text()).toContain('Gig 0')
+    expect(wrapper.text()).toContain('Gig 1')
+    await flushPromises()
+    expect(account.fetchRsvpUpcoming.mock.calls).toEqual([[0], [1]])
+  })
+
+  it('on a fresh visit, starts from the loading state', async () => {
+    setSession(me as never)
+    ;(await mountAt('/en/my-calendar')).unmount()
+    window.history.replaceState(null, '')
+
+    account.fetchRsvpUpcoming.mockReturnValue(new Promise(() => {}))
+    wrapper = mount(MyCalendarView, { global: { plugins: [router] } })
+
+    expect(wrapper.text()).toContain('Cueing it up')
+    expect(wrapper.text()).not.toContain('Tonight')
   })
 })
