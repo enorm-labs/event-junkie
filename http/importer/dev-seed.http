@@ -1469,6 +1469,68 @@ Content-Type: application/json
 %}
 
 # ————————————————————————————————————————————————————————————
+# Ballhaus Ost
+# ————————————————————————————————————————————————————————————
+
+### --- Create Ballhaus Ost venue ---
+POST {{importer-host}}/api/admin/venues
+Content-Type: application/json
+
+{
+    "name": "Ballhaus Ost",
+    "address": "Pappelallee 15",
+    "city": "Berlin",
+    "postalCode": "10437",
+    "district": "prenzlauer-berg",
+    "latitude": 52.5430043,
+    "longitude": 13.415305,
+    "websiteUrl": "https://www.ballhausost.de/",
+    "instagramUrl": "https://www.instagram.com/ballhausost/",
+    "description": "A stage for the free scene in the 1907 assembly hall of Berlin's free-religious congregation, founded by artists in 2006. It shows theatre, performance, dance, music theatre and new music, often with work for non-German speakers.",
+    "descriptionLanguage": "en",
+    "descriptionAlt": "Eine Bühne der freien Szene in der 1907 erbauten Versammlungshalle der Freireligiösen Gemeinde Berlin, 2006 von Künstler*innen gegründet. Sie zeigt Theater, Performance, Tanz, Musiktheater und Neue Musik, oft auch für Menschen, die kein Deutsch sprechen.",
+    "descriptionAltLanguage": "de",
+    "venueTypes": ["theatre"]
+}
+
+> {%
+    client.global.set("venue_id_ballhaus_ost", response.body.id);
+    client.test("Ballhaus Ost venue created", function () {
+        client.assert(response.status === 201, "Expected 201 but got " + response.status);
+    });
+%}
+
+### --- Create Ballhaus Ost event source ---
+POST {{importer-host}}/api/admin/event-sources
+Content-Type: application/json
+
+{
+    "venueId": {{venue_id_ballhaus_ost}},
+    "name": "Ballhaus Ost",
+    "url": "https://www.ballhausost.de/",
+    "sourceType": "BALLHAUS_OST",
+    "enabled": true,
+    "importIntervalMinutes": 1440,
+    "maxRetries": 3
+}
+
+> {%
+    client.test("Ballhaus Ost event source created", function () {
+        client.assert(response.status === 201, "Expected 201 but got " + response.status);
+    });
+%}
+
+### --- Trigger initial Ballhaus Ost import ---
+POST {{importer-host}}/api/admin/event-sources/ballhaus-ost/import
+Accept: application/json
+
+> {%
+    client.test("Ballhaus Ost import triggered", function () {
+        client.assert(response.status === 202, "Expected 202 but got " + response.status);
+    });
+%}
+
+# ————————————————————————————————————————————————————————————
 # Ballhaus Wedding
 # ————————————————————————————————————————————————————————————
 

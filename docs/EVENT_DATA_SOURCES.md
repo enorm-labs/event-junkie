@@ -22,8 +22,8 @@ repairing live in the [issue tracker](https://github.com/enorm-labs/event-junkie
 
 | Status                              | Meaning                                                                              | Count |
 | ----------------------------------- | ------------------------------------------------------------------------------------ | ----: |
-| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   246 |
-| 🔨 [Ready](#-ready-to-implement)    | Website analyzed, listings are scrapable — these are the next importers to build     |     8 |
+| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   247 |
+| 🔨 [Ready](#-ready-to-implement)    | Website analyzed, listings are scrapable — these are the next importers to build     |     7 |
 | ⛔ [Blocked](#-blocked--deferred)   | Website analyzed, but no usable listings (no programme page, JS-only, or too sparse) |   155 |
 | 📣 [Promoters](#-promoters)         | Cross-venue listings; enrich the venues' own events, never add events (ADR-043)      |    19 |
 | ❓ [Unanalyzed](#-not-analyzed-yet) | URL recorded, but the website still needs a first look                               |     5 |
@@ -60,6 +60,7 @@ schema change.
 | Backsteinboot                    | https://backsteinboot.org/program-(landing-page)-1                                        | Club         | Cargo cards; drops workshops, markets, weekly                                       |
 | Badehaus                         | https://badehaus-berlin.com/                                                              | Club         | "AUSVERKAUFT"/"VERLEGT" labels; ticket + FB links                                   |
 | Baiz                             | https://radar.squat.net/en/node/1609                                                      | Bar          | radar group API; talks and theatre kept; typed by title                             |
+| Ballhaus Ost                     | https://www.ballhausost.de/                                                               | Theater      | Home table, year from weekday; production pages                                     |
 | Ballhaus Wedding                 | https://www.ballhauswedding.de/veranstaltungen                                            | Other        | Wix rich text; years by weekday vote; Wix Events                                    |
 | Bar jeder Vernunft               | https://www.bar-jeder-vernunft.de/de/programm/kalender.html                               | Bar          | Neos; per-date JSON-LD; one show page per run                                       |
 | Bar Tausend                      | https://tausendberlin.com/                                                                | Bar          | Divi JSON-LD graph; full and EN text from blocks                                    |
@@ -287,7 +288,7 @@ schema change.
 | Zosch                            | https://www.zosch-berlin.de/                                                              | Bar          | Laravel start page; year from the body id                                           |
 | Zur Klappe                       | https://zurklappe.org/events                                                              | Techno Club  | Next.js flight payload; no genre or prices                                          |
 
-246 importer classes cover 246 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
+247 importer classes cover 247 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
 `EventSource` entries, the sources against the rows above. The two numbers are equal by chance. Kantine am Berghain is the
 only source without a class of its own. It shares the Berghain importer, and its rows have their own `sourceId` prefix,
 `kantine_am_berghain:`. Ballhaus Berlin is the opposite case. Its class exists, but it has no source, because its
@@ -324,7 +325,7 @@ test fixtures supply most of the "one field" rows, because a listing page usuall
   that one description holds both languages, with a marker between them.
 - **Evidence** is the page that shows the second language. A _captured page_ is a fixture that the scraper tests read.
 
-89 sources have a second language, 154 have none, and 3 are unknown. Thirty-three translate the event text on a second page.
+90 sources have a second language, 154 have none, and 3 are unknown. Thirty-four translate the event text on a second page.
 Twelve put both languages in one field.
 
 The importer cuts the description of every source at its marker (`withBilingualDescriptionSplit`). It does this before
@@ -332,11 +333,11 @@ it stores the row, and only when the scraper gave no second language. The second
 language. Each half must read as German or English, so a Russian half stays in the whole text. The SO36 and Zig Zag
 scrapers cut their own text first. Their cut reads line breaks or a pointer line that the stored text does not keep.
 
-Twenty-one importers also read the page in the other language. They store its event text as the publisher's second language:
+Twenty-two importers also read the page in the other language. They store its event text as the publisher's second language:
 
 - Bar Tausend, Columbiahalle and Radialsystem read the English listing. This adds one request to each run.
-- Eight theatres read the English page of each production. They are Bar jeder Vernunft, TIPI am Kanzleramt, Theater im Delphi, the Maxim Gorki Theater, the
-  Chamäleon, the Berliner Ensemble, the Schaubühne and the Sophiensæle. This adds one request for each production.
+- Nine theatres read the English page of each production. They are Bar jeder Vernunft, TIPI am Kanzleramt, Theater im Delphi, the Maxim Gorki Theater and the
+  Chamäleon. The others are the Berliner Ensemble, the Schaubühne, the Sophiensæle and the Ballhaus Ost. This adds one request for each production.
 - silent green reads the English page of each programme entry. This adds one request for each entry.
 - Olympiastadion Berlin reads the English page of each event it keeps. This adds one request for each such event.
 - Orania.Berlin reads the German page of each concert. This adds one request for each concert.
@@ -374,6 +375,7 @@ the upsert stores none.
 | Backsteinboot                    | No              | —                                                    | —                  |                                                                                                                                    |
 | Badehaus                         | Yes             | `/en/` path, `hreflang`                              | Not on the listing | https://badehaus-berlin.com/en/                                                                                                    |
 | Baiz                             | No              | —                                                    | —                  |                                                                                                                                    |
+| Ballhaus Ost                     | Yes             | WPML `?lang=en` linked by `hreflang`                 | Translated         | https://www.ballhausost.de/produktion/elektrik/?lang=en                                                                            |
 | Ballhaus Wedding                 | No              | —                                                    | —                  |                                                                                                                                    |
 | Bar jeder Vernunft               | Yes             | `/en/` path, `hreflang`                              | Translated         | https://www.bar-jeder-vernunft.de/en/whats-on/calendar.html                                                                        |
 | Bar Tausend                      | Yes             | Separate page, `hreflang` on the link                | Translated         | https://tausendberlin.com/en/lineup/                                                                                               |
@@ -623,7 +625,6 @@ least as heavily as an RA count when the next batch is prioritised.
 | ------------------------- | ---------------------------------------------- | ------- | -------- | ---------------------------------------------------------------------------------- |
 | KuBiZ                     | https://www.kubiz-wallenberg.de/               | Other   | Low      | WordPress posts; date in the title; jazz about monthly                             |
 | Villa Kuriosum            | https://www.villakuriosum.net/veranstaltungen/ | Other   | Low      | TEC REST API; 37 events in 2026, mostly workshops                                  |
-| Ballhaus Ost              | https://www.ballhausost.de/                    | Theater | Medium   | WordPress home calendar; year from weekday; JSON-LD is Yoast only                  |
 | Komödie am Kurfürstendamm | https://www.komoedie-berlin.de/                | Theater | Medium   | Static month pages `spielplan/januar-2027.html`; two rooms; prices                 |
 | Neuköllner Oper           | https://www.neukoellneroper.de/spielplan/      | Theater | Medium   | WordPress `?month=N` pages; REST `play` holds the run; music theatre               |
 | RambaZamba                | https://www.rambazamba-theater.de/de/spielplan | Theater | Low      | Kirby static page; each title split into one span per letter                       |

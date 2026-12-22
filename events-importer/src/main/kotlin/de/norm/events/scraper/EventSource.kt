@@ -58,6 +58,9 @@ enum class EventSource {
     /** Ballhaus Berlin – a ballroom on Chausseestraße from 1905, for swing and Latin dance nights, dance bands, burlesque and themed balls. */
     BALLHAUS_BERLIN,
 
+    /** Ballhaus Ost – the free scene's stage for theatre, performance and music theatre in a 1907 Prenzlauer Berg assembly hall. */
+    BALLHAUS_OST,
+
     /** Ballhaus Wedding Berlin – an 1899 back-courtyard ballroom with concerts, dance socials, slams, improv and variety evenings. */
     BALLHAUS_WEDDING,
 
