@@ -75,8 +75,8 @@ A `failed`, a `skipped`, or no line at all is a finding. An open suggestion olde
 | `DISMISS` | The evidence does not hold, the stored value is already right, or a parser draft covers it |
 | `UNSURE`  | The venue's page does not settle it. Say what would                                        |
 
-A suggestion for an event the worklist also lists gets the worklist's verdict, with the suggestion as evidence. `features` is `ACCEPT` only on the
-admin app's "Suggested fixes" page, because the app builds the feature set. `artists` goes through the API by Step 8's line-up rules.
+A suggestion for an event the worklist also lists gets the worklist's verdict, with the suggestion as evidence. `features` and `artists` go through
+the API by Step 8's rules.
 
 ## Step 4 — Instagram drafts
 
@@ -151,6 +151,10 @@ One at a time, on the environment's importer. Re-read each item first: an item s
   the exact match of `GET $API/artists?name=<name>&size=100`, else `POST $API/artists` with `{"name": …}`. An RA tag is handled as in `I…` `CREATE`.
   At a `PARTY`, every new act is `DJ`. At any other type, a new act is `HEADLINER` in first position and `SUPPORT` after it. `billingOrder` is the position and
   `stage` is null. The type is the one the GET returns, so apply a named `eventType` suggestion of the same event first. Then PUT and accept as above.
+- **`S…` `ACCEPT` on `features`**: the proposed value is the full `; `-separated set, and it already holds the stored features. GET
+  `$API/events/<id>/features`. When its `features[].feature` set differs from the suggestion's `storedValue`, skip it: the event changed since the check
+  ran. Otherwise PUT the same path with `{"features": [<the proposed slugs>]}`, which pins `features`, then accept. Each id in `showEventIds` whose
+  stored set still equals `storedValue` gets the same PUT, as the app's `applyToShowDates` does.
 - **`S…` `DISMISS`**: `POST $API/data-quality/suggestions/<id>/dismiss`.
 - **`I…` `APPROVE #`**: `POST $API/instagram-drafts/<draft id>/approve` with `{"eventId": <id>}`.
 - **`I…` `CREATE`**: for each act, search `GET $API/artists?name=<name>&size=100` and take the exact match, else `POST $API/artists` with `{"name": …}`.
