@@ -190,6 +190,54 @@ class GretchenOverviewPageScraperTest {
     @Nested
     inner class LineupCleaning {
         @Test
+        fun `drops the set-type headings and bills the acts under DJ headings as DJs`() {
+            // The shape of detail.php?id=3690 (#7150): `LIVE` over five acts, `DJ‘s` with a typographic quote over four,
+            // each name followed by a no-break space. The names are invented.
+            val nbsp = "\u00a0"
+            val live = listOf("act.one", "act_two", "actthree__", "act4four", "act.five")
+            val djs = listOf("vinyl.one.berlin", "spinnertwo", "deck.three.x", "9four9")
+            val lineup =
+                "LIVE<br />" + live.joinToString("") { "$it$nbsp<br />" } + "<br />" +
+                    "DJ‘s<br />" + djs.joinToString("") { "$it$nbsp<br />" } + "<br /><em>*Abendkasse 10 €*</em>"
+
+            gigWithLineup("""<span class="lineup">$lineup</span>""").artists shouldContainExactly
+                listOf(ScrapedArtist(live.first(), ArtistRole.HEADLINER)) +
+                live.drop(1).map { ScrapedArtist(it, ArtistRole.SUPPORT) } +
+                djs.map { ScrapedArtist(it, ArtistRole.DJ) }
+        }
+
+        @Test
+        fun `ends a DJ heading at its own lineup block`() {
+            val lineups =
+                """<span class="lineup">DJ’s<br />Anna Ray<br />Dj's<br />Bo Lind</span>""" +
+                    """<span class="box"></span><span class="lineup">Some Band<br />live<br />Other Band</span>"""
+
+            gigWithLineup(lineups).artists shouldContainExactly
+                listOf(
+                    ScrapedArtist("Anna Ray", ArtistRole.DJ),
+                    ScrapedArtist("Bo Lind", ArtistRole.DJ),
+                    ScrapedArtist("Some Band", ArtistRole.HEADLINER),
+                    ScrapedArtist("Other Band", ArtistRole.SUPPORT)
+                )
+        }
+
+        private fun gigWithLineup(lineupHtml: String): ScrapedEvent {
+            val html =
+                """
+                <div class="gig">
+                    <div class="gig_top">
+                        <span class="date">Fr. <strong>08.01.2027</strong><br> Doors: 21.00 </span>
+                    </div>
+                    <div class="gig_main"><div class="scroll nano"><div class="text nano-content">
+                        <span class="title"><h2><a href="detail.php?id=9102">SOME PARTY</a></h2></span>
+                        <span class="box"></span>$lineupHtml
+                    </div></div></div>
+                </div>
+                """.trimIndent()
+            return scraper.scrape(Jsoup.parse(html, baseUrl), baseUrl).single()
+        }
+
+        @Test
         fun `strips bold floor headers instead of fusing them into the first act`() {
             // BOX1 "<b>AFRO FLOOR</b>MaVert", BOX2 "<b>LATIN FLOOR</b>DJ Ebbsolute"; "+ special guests" dropped.
             eventWithId("3537").artists shouldContainExactly
