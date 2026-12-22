@@ -24,7 +24,7 @@ repairing live in the [issue tracker](https://github.com/enorm-labs/event-junkie
 | ----------------------------------- | ------------------------------------------------------------------------------------ | ----: |
 | ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   244 |
 | 🔨 [Ready](#-ready-to-implement)    | Website analyzed, listings are scrapable — these are the next importers to build     |     2 |
-| ⛔ [Blocked](#-blocked--deferred)   | Website analyzed, but no usable listings (no programme page, JS-only, or too sparse) |   154 |
+| ⛔ [Blocked](#-blocked--deferred)   | Website analyzed, but no usable listings (no programme page, JS-only, or too sparse) |   155 |
 | 📣 [Promoters](#-promoters)         | Cross-venue listings; enrich the venues' own events, never add events (ADR-043)      |    19 |
 | ❓ [Unanalyzed](#-not-analyzed-yet) | URL recorded, but the website still needs a first look                               |     5 |
 
@@ -811,7 +811,8 @@ each is cheap to recognise before spending time on a candidate:
 | Prachtwerk                        | https://www.prachtwerkberlin.com/                                | Bar          | Programm page embeds Facebook events by script; no dates                | Site change                |
 | Arena Berlin                      | https://www.arena.berlin/veranstaltungen/                        | Concert Hall | Tribe calendar now, but trade fairs only                                | Site change / promoter     |
 | Frannz Salon                      | https://frannz.eu/                                               | Club         | Not a separate listing; a floor of Frannz nights                        | Covered by FRANNZ          |
-| Theater des Westens               | https://www.stage-entertainment.de/                              | Theater      | Stage portal; one musical, dates in ticket shop                         | Site change                |
+| Theater am Potsdamer Platz        | —                                                                | Theater      | Live Nation house, no own site; ALIZÉ residency entered by hand         | Site change / manual entry |
+| Theater des Westens               | https://www.stage-entertainment.de/                              | Theater      | Stage musical house; dates in ticket shop; runs entered by hand         | Site change / manual entry |
 | RBB Sendesaal                     | https://www.roc-berlin.de/kalender/                              | Concert Hall | Scrapable; deferred pending the classical scope decision                | Scope decision             |
 | Zentraler Festplatz               | https://berliner-festplatz.de/                                   | Open Air     | Rental ground; "Events" page is social embeds                           | Site change                |
 | Fahrradkeller                     | http://www.im-fahrradkeller.de/                                  | Other        | Private house concerts, by invitation only                              | Not importable             |
