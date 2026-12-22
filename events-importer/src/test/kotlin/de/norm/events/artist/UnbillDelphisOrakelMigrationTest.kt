@@ -2,8 +2,10 @@ package de.norm.events.artist
 
 import de.norm.events.POSTGRES_TEST_IMAGE
 import de.norm.events.connect
+import de.norm.events.execute
 import de.norm.events.flyway
 import de.norm.events.rows
+import de.norm.events.runMigration
 import de.norm.events.scraper.EventSource
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactly
@@ -141,23 +143,9 @@ class UnbillDelphisOrakelMigrationTest {
             "WHERE e.source_id = '$sourceId' AND a.slug = '$artistSlug'"
     )
 
-    private fun execute(sql: String) {
-        connection.createStatement().use { it.execute(sql) }
-    }
+    private fun execute(sql: String) = execute(connection, sql)
 
-    /** The migration's statements in one transaction, as Flyway runs them: its temporary table drops on commit. */
-    private fun run() {
-        connection.autoCommit = false
-        try {
-            connection.createStatement().use { statement ->
-                statement.execute("SET LOCAL search_path TO events")
-                statement.execute(migration)
-            }
-            connection.commit()
-        } finally {
-            connection.autoCommit = true
-        }
-    }
+    private fun run() = runMigration(connection, migration)
 
     private fun lineup(sourceId: String): List<String> =
         rows(

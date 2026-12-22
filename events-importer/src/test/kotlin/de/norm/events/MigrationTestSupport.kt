@@ -56,3 +56,28 @@ fun <T : Any> rows(
     connection.createStatement().use { statement ->
         statement.executeQuery(sql).use { rs -> generateSequence { if (rs.next()) read(rs) else null }.toList() }
     }
+
+/** Runs [sql] on [connection] as one auto-committed statement. */
+fun execute(
+    connection: Connection,
+    sql: String
+) {
+    connection.createStatement().use { it.execute(sql) }
+}
+
+/** Runs [migration] on [connection] in one transaction, as Flyway runs it: its temporary tables drop on commit. */
+fun runMigration(
+    connection: Connection,
+    migration: String
+) {
+    connection.autoCommit = false
+    try {
+        connection.createStatement().use { statement ->
+            statement.execute("SET LOCAL search_path TO events")
+            statement.execute(migration)
+        }
+        connection.commit()
+    } finally {
+        connection.autoCommit = true
+    }
+}
