@@ -1,0 +1,122 @@
+# Opens an issue for each Hetzner Cloud changelog entry that can break what infra/ runs. Hetzner announces an API
+# removal there months ahead and nowhere else we read: the `/v1/datacenters` removal reached us as a broken
+# check-capacity.sh (#4159).
+#
+# **The selection is `scripts/hetzner-changelog.py`**, which a person can run with `--days 400` to see a year.
+# **Idempotent**: one issue per entry, keyed on the entry's guid in the issue body, so an edited title cannot
+# open a second one. Closing the issue accepts the entry.
+name: Hetzner Changelog Reminder
+
+on:
+  schedule:
+    # Monday, off the hour. Hetzner announces removals months ahead, so a week of delay costs nothing.
+    - cron: '43 6 * * 1'
+  # The only way to see it work without waiting for the schedule.
+  workflow_dispatch:
+    inputs:
+      days:
+        description: 'Days back to read. The schedule reads 30; a longer window opens an issue for every entry in it.'
+        required: false
+        default: '30'
+
+permissions:
+  contents: read
+  # Creating the issues, and listing to find one that already exists.
+  issues: write
+
+# A dispatch racing the schedule must not produce two issues; the second still checks.
+concurrency:
+  group: hetzner-changelog-reminder
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Read the Hetzner changelog
+    if: github.event_name != 'schedule' || github.repository == 'enorm-labs/event-junkie'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Exit 2 is "the check could not be made" and fails the job. `jq` fails it too on a traceback.
+      - name: Select the entries that can break infra/
+        id: check
+        env:
+          DAYS: ${{ inputs.days || '30' }}
+        run: |
+          case "$DAYS" in ''|*[!0-9]*) echo "::error::days must be a whole number, got '$DAYS'" >&2; exit 2 ;; esac
+          report="$(scripts/hetzner-changelog.py --days "$DAYS" --json)"
+          report="$(printf '%s' "$report" | jq -ce 'select(.since and (.entries | type == "array"))')"
+          echo "report=$report" >> "$GITHUB_OUTPUT"
+
+      - name: Open an issue per new entry
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          REPORT: ${{ steps.check.outputs.report }}
+          # An assignee rather than a mention: an unassigned issue on a board is nobody's.
+          INFRA_OWNER: enorm
+        with:
+          script: |
+            const { since, entries } = JSON.parse(process.env.REPORT);
+
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+            const blob = `https://github.com/${owner}/${repo}/blob/main`;
+            const bot = 'github-actions[bot]';
+            const summary = core.summary.addHeading('☁️ Hetzner changelog', 2);
+
+            // Listing, not search: the search index is eventually consistent. Closed ones count, because closing
+            // accepts the entry. Only the bot's own issues are read: anyone can paste a guid into an issue.
+            const mine = await github.paginate(github.rest.issues.listForRepo, {
+              owner, repo, state: 'all', creator: bot, per_page: 100,
+            });
+            const known = mine.filter((issue) => !issue.pull_request).map((issue) => issue.body ?? '').join('\n');
+            const clean = (text) => text.replaceAll('`', '');
+            // The whole guid in backticks: one anchor must not count as known because a longer one is.
+            const fresh = entries.filter((entry) => !known.includes(`\`${clean(entry.guid)}\``));
+
+            if (fresh.length === 0) {
+              await summary.addRaw(`No new entry since ${since}: ${entries.length} already have an issue.`).write();
+              return;
+            }
+
+            for (const entry of fresh) {
+              const title = `Hetzner changelog: ${clean(entry.title)}`.slice(0, 250);
+              const body = [
+                `> Opened automatically by [\`hetzner-changelog-reminder.yml\`](${blob}/.github/workflows/hetzner-changelog-reminder.yml) ` +
+                  '([#7213](https://github.com/enorm-labs/event-junkie/issues/7213)). ' +
+                  `[\`scripts/hetzner-changelog.py\`](${blob}/scripts/hetzner-changelog.py) selected it: a product we use, and the wording of a ` +
+                  'deprecation or removal. It can be a false alarm.',
+                '',
+                `**${entry.date}** · ${entry.categories.map((c) => `\`${clean(c)}\``).join(' ')} · [changelog](${entry.link})`,
+                '',
+                ...entry.text.split('\n').map((line) => `> ${line}`),
+                '',
+                '## What to do',
+                '',
+                '1. **Find what uses it.** `grep -rn` the field, endpoint or image in `infra/` and `scripts/` (`check-capacity.sh`, `cutover.sh`).',
+                '2. **Check the hcloud provider.** A change in a resource\'s API is usually absorbed by the provider: read its release notes ' +
+                  'against the version in `infra/*/.terraform.lock.hcl`, and take Renovate\'s bump when it covers this.',
+                '3. **Note the date.** If it removes something we use, add `Due: YYYY-MM-DD` at the top of this body, before the removal.',
+                '4. **Closing this issue accepts the entry.** It does not open again.',
+                '',
+                `Key: \`${clean(entry.guid)}\``,
+              ].join('\n');
+              const { data: issue } = await github.rest.issues.create({
+                owner, repo, title, body,
+                // Intrinsic properties of the work; Status and Priority are board fields.
+                labels: ['area:infra', 'size:S'],
+                assignees: [process.env.INFRA_OWNER],
+                // No milestone: a recurring maintenance obligation outlives every release gate.
+                type: 'Task',
+              });
+              // The board cannot be written from here (`GITHUB_TOKEN` cannot write to an organisation project), and
+              // "Auto-add to project" misses items (#1092). Check the card after a run.
+              core.notice(`Opened #${issue.number} — ${title}`);
+              summary.addRaw(`Opened #${issue.number}: ${clean(entry.title)}\n\n`);
+            }
+            await summary.write();

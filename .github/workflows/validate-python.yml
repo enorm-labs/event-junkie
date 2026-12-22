@@ -21,6 +21,8 @@ on:
       # test_nginx_advisories.py reads the saved advisory page and the frontend's FROM line.
       - 'scripts/nginx-advisories-fixture.html'
       - 'events-frontend/Dockerfile'
+      # test_hetzner_changelog.py reads the saved changelog feed.
+      - 'scripts/hetzner-changelog-fixture.rss'
       # test_post_slides.py reads the district names and the calendar.
       - 'events-frontend/src/lib/districts.ts'
       - 'docs/instagram/calendar.tsv'
@@ -50,6 +52,8 @@ on:
       # test_nginx_advisories.py reads the saved advisory page and the frontend's FROM line.
       - 'scripts/nginx-advisories-fixture.html'
       - 'events-frontend/Dockerfile'
+      # test_hetzner_changelog.py reads the saved changelog feed.
+      - 'scripts/hetzner-changelog-fixture.rss'
       # test_post_slides.py reads the district names and the calendar.
       - 'events-frontend/src/lib/districts.ts'
       - 'docs/instagram/calendar.tsv'
@@ -123,6 +127,9 @@ jobs:
 
       - name: nginx-advisories reports an affected version and fails on a page it cannot read
         run: python3 scripts/test_nginx_advisories.py
+
+      - name: hetzner-changelog keeps the entries that can break infra/ and fails on a feed it cannot read
+        run: python3 scripts/test_hetzner_changelog.py
 
       - name: manual-collisions folds titles and matches a hand-entered row
         run: python3 scripts/test_manual_collisions.py
