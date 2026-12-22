@@ -567,6 +567,17 @@ class ArtistNormalizerTest {
         }
     }
 
+    @Test
+    fun `folds the short spellings of Stephan Graf von Bothmer onto one row`() {
+        assertSoftly {
+            listOf("Stephan v. Bothmer", "Stephan Graf v. Bothmer", "Stephan Graf von Bothmer").forEach {
+                canonicalArtistName(it) shouldBe "Stephan Graf von Bothmer"
+                artistSlugFor(it) shouldBe "stephan-graf-von-bothmer"
+            }
+            canonicalArtistName("Stephan Bothmer") shouldBe "Stephan Bothmer"
+        }
+    }
+
     // The lookup key keeps every letter, so a billing in another script never collapses onto a correction (#4611).
     @Test
     fun `keys a correction on every letter of the billing`() {

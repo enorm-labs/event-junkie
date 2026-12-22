@@ -291,7 +291,10 @@ private val NAME_CORRECTIONS: Map<String, String> =
         // Frannz bills `JULIAN TSF`, and the de-shouter would write the initials `Tsf` (#5299).
         "juliantsf" to "Julian TSF",
         // Hafenbar bills its DJ with and without the full stops (#7070).
-        "djupek" to "DJ U.P.E.K"
+        "djupek" to "DJ U.P.E.K",
+        // The silent-film pianist: the Distel bills `Stephan v. Bothmer`, the Wühlmäuse the full title.
+        "stephanvbothmer" to "Stephan Graf von Bothmer",
+        "stephangrafvbothmer" to "Stephan Graf von Bothmer"
     )
 
 /** Lowercased, punctuation- and space-free lookup key for a name. */
