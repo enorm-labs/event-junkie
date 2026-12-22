@@ -279,6 +279,7 @@
     "homeScreen": "On iPhone and iPad, notifications work only from the Home Screen. In Safari, tap Share, then \"Add to Home Screen\", and open Event Junkie from there.",
     "unsupported": "This browser cannot receive push notifications.",
     "unavailable": "Notifications are not available right now.",
+    "browserFailed": "This browser could not turn notifications on. Try again, or use another browser.",
     "denied": "Notifications are blocked for this site in your browser settings. Allow them there to turn them on.",
     "failed": "That did not work. Check your connection and try again.",
     "tooMany": "Notifications are on in 10 browsers already. Turn them off in one first.",
