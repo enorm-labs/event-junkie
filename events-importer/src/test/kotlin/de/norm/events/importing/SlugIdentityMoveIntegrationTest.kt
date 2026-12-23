@@ -113,14 +113,25 @@ class SlugIdentityMoveIntegrationTest : BaseControllerTest() {
     }
 
     @Test
-    fun `a retitled event whose new slug an unlisted row holds keeps its slug, and the batch is saved`() {
+    fun `a retitled event whose new slug another row holds keeps its slug, and the batch is saved`() {
         runBlocking {
             // DISTEL relisted a postponed night under a new URL; its cleaned title moved its slug onto
             // the old row, which the scrape no longer lists and the sweep keeps until tomorrow (#7191).
-            upsert(
-                scraped(sourceId = "distel:fil-1930", startTime = LocalTime.of(19, 30), title = "FIL"),
-                scraped(sourceId = "distel:fil-verschoben-0000", startTime = LocalTime.MIDNIGHT, title = "FIL Leider")
-            ).inserted shouldBe 2
+            // The holder here is another source's row: before 06:00 the sweep starts today and would
+            // delete an unlisted row of this source, so the collision could not happen at night.
+            val other = seedSource(name = "Velodrom", slug = "velodrom", sourceType = "VELOMAX", url = "https://www.velodrom.de/events/")
+            val holder =
+                eventRepository.save(
+                    EventEntity(
+                        venueId = other.venueId,
+                        eventSourceId = other.sourceId,
+                        title = "FIL",
+                        slug = "$today-$venueSlug-fil",
+                        eventDate = today,
+                        sourceId = "velodrom:fil-1930"
+                    )
+                )
+            upsert(scraped(sourceId = "distel:fil-verschoben-0000", startTime = LocalTime.MIDNIGHT, title = "FIL Leider")).inserted shouldBe 1
             val before = eventRepository.findAll().toList().associateBy { it.sourceId }
 
             val outcome =
@@ -132,7 +143,7 @@ class SlugIdentityMoveIntegrationTest : BaseControllerTest() {
             outcome.updated shouldBe 1
             outcome.inserted shouldBe 1
             val after = eventRepository.findAll().toList().associateBy { it.sourceId }
-            after.getValue("distel:fil-1930") shouldBe before.getValue("distel:fil-1930")
+            after.getValue("velodrom:fil-1930").slug shouldBe holder.slug
             after.getValue("distel:fil-verschoben-0000").title shouldBe "FIL"
             after.getValue("distel:fil-verschoben-0000").slug shouldBe before.getValue("distel:fil-verschoben-0000").slug
         }
