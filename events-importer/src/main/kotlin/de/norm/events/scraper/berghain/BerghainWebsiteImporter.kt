@@ -75,8 +75,8 @@ class BerghainWebsiteImporter(
      * authoritative for everything it parses; the overview contributes only where it returned null
      * — and the lineup, which is the overview's, with the detail page's set times attached.
      *
-     * The detail page types a club floor a party. When the overview's lineup made the night a
-     * concert, because every act is billed `Live` (#3151), the overview's type and its empty genre win.
+     * The detail page types a night by its floor. When the overview's lineup retyped the night, the
+     * overview's type and genre win: every act `Live` on a club floor (#3151), or none in the Kantine.
      *
      * The programme bills every name of the running order, the visuals too. The detail page labels a
      * credit for the visuals or the lights ([ScrapedEvent.nonActCredits]), so that name leaves the lineup (#5088).
@@ -85,7 +85,9 @@ class BerghainWebsiteImporter(
         primary: ScrapedEvent,
         fallback: ScrapedEvent
     ): ScrapedEvent {
-        val concertByActs = primary.eventType == EventType.PARTY.name && fallback.eventType == EventType.CONCERT.name
+        val typedByActs =
+            (primary.eventType == EventType.PARTY.name && fallback.eventType == EventType.CONCERT.name) ||
+                (primary.eventType == EventType.CONCERT.name && fallback.eventType == EventType.PARTY.name)
         return primary.withGapsFrom(fallback).copy(
             // The overview's floors decided the owning source; a detail page without floors must not move the night.
             sourceId = fallback.sourceId,
@@ -99,8 +101,8 @@ class BerghainWebsiteImporter(
                         logger.warn { "Running-order slot '${it.name}' matches no act on the programme; its set time is dropped" }
                     }
                 },
-            eventType = if (concertByActs) fallback.eventType else primary.eventType ?: fallback.eventType,
-            genre = if (concertByActs) fallback.genre else primary.genre ?: fallback.genre
+            eventType = if (typedByActs) fallback.eventType else primary.eventType ?: fallback.eventType,
+            genre = if (typedByActs) fallback.genre else primary.genre ?: fallback.genre
         )
     }
 

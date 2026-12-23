@@ -417,6 +417,11 @@ class EschschloraqueOverviewPageScraperTest {
 
         val pair = "Sofia, bekannt unter ihrem Künstlernamen Soffy O, ist Sängerin.</p><p>Eva Be – DJ, Musikproduzentin und Musikerin."
         plainNight("Soffy O. &amp; Eva B", pair).single().artists.map { it.name } shouldBe listOf("Soffy O", "Eva Be")
+        // A guest the title names joins the pair, though the prose leaves it out (event 21163).
+        val guest = plainNight("Soffy O. &amp; Eva B with Special Guest Cle", pair).single()
+        guest.artists.map { it.name to it.role } shouldContainExactly
+            listOf("Soffy O" to ArtistRole.DJ, "Eva Be" to ArtistRole.DJ, "Cle" to ArtistRole.DJ)
+        guest.eventType shouldBe EventType.PARTY.name
         // Every act of the title must appear in the prose, or the title bills nobody.
         plainNight("Rock &amp; Roll Night", "Rock all night long.").single().artists.shouldBeEmpty()
     }
@@ -449,6 +454,58 @@ class EschschloraqueOverviewPageScraperTest {
         // A singular DJ stays on the name it prefixes.
         night("DJ VELA").artists.map { it.name } shouldBe listOf("DJ VELA")
     }
+
+    @Test
+    fun `bills no sound-of tagline and drops an act's instrument (event 21165)`() {
+        val night =
+            twoFieldNight(
+                intro = """<span class="redsubtitle">The spectacular sound of queasy listening </span>""",
+                body = """<span class="redsubtitle">Dj Mr.B <span style="color:#FFFFFF">(Organ) </span></span>"""
+            )
+        night.artists.map { it.name to it.role } shouldContainExactly listOf("Dj Mr.B" to ArtistRole.DJ)
+        night.subtitle shouldBe "The spectacular sound of queasy listening"
+    }
+
+    @Test
+    fun `joins a presents heading to the live act of its first billing line (event 21167)`() {
+        val night =
+            twoFieldNight(
+                title = "MissVergnügen presents",
+                intro = """<span class="redsubtitle">Kitty Solaris <span style="color:#FFFFFF">- live!!</span></span>""",
+                body =
+                    """Die Berliner Indie-Heroine <span class="redweb"><strong>Kitty Solaris</strong></span>.</p>""" +
+                        """<p><span class="redsubtitle"><span style="color:#FFFFFF">Dj: </span>MissVergnügen</span>"""
+            )
+        night.title shouldBe "MissVergnügen presents Kitty Solaris - live!!"
+        night.artists.map { it.name to it.role } shouldContainExactly
+            listOf("Kitty Solaris" to ArtistRole.HEADLINER, "MissVergnügen" to ArtistRole.DJ)
+        night.subtitle shouldBe "Dj: MissVergnügen"
+        night.eventType shouldBe EventType.CONCERT.name
+        night.description.shouldNotBeNull() shouldNotContain "live!!"
+        // A presents heading with no live act after it keeps its title.
+        twoFieldNight(title = "MissVergnügen presents", intro = """<span class="redsubtitle">Kerosine</span>""").title shouldBe
+            "MissVergnügen presents"
+    }
+
+    private fun twoFieldNight(
+        title: String = "Die Vertretung",
+        intro: String,
+        body: String = ""
+    ) = EschschloraqueOverviewPageScraper()
+        .scrape(
+            Jsoup.parse(
+                """
+                <div class="node-veranstaltung" about="/a-night-13012027">
+                  <h3 class="veranstaltung-title">$title</h3>
+                  <span class="date-display-single" content="2027-01-13T21:00:00+01:00">Mittwoch, 13. Januar 2027 ab 21Uhr</span>
+                  <div class="field-type-text-long"><p>$intro</p></div>
+                  <div class="field-type-text-with-summary"><p>$body</p></div>
+                </div>
+                """.trimIndent(),
+                baseUrl
+            ),
+            baseUrl
+        ).single()
 
     @Test
     fun `drops a closed day and types a show by its title (events 15421 and 15422)`() {

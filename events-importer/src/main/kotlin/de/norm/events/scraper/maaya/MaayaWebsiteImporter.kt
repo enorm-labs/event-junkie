@@ -36,11 +36,15 @@ val MAAYA_LIMITATIONS =
         AcceptedLimitation(LimitedAspect.PRICE, "`cost` is empty on every event", verified = "2026-11-30"),
         AcceptedLimitation(
             LimitedAspect.ARTISTS,
-            "there is no lineup field, and party titles are series names rather than acts",
-            verified = "2026-11-30"
+            "there is no lineup field, and party titles are series names; a party bills only a description line of DJs",
+            verified = "2026-12-23"
         ),
         AcceptedLimitation(LimitedAspect.DOORS_TIME, "an event carries one start time only", verified = "2026-11-30"),
-        AcceptedLimitation(LimitedAspect.GENRE, "the venue publishes no genre; every music night takes the house's Afrobeats, Latin", verified = "2026-11-30"),
+        AcceptedLimitation(
+            LimitedAspect.GENRE,
+            "the venue publishes no genre; a night of Arabic hits is Arab-Pop, and every other music night takes the house's Afrobeats, Latin",
+            verified = "2026-12-23"
+        ),
         AcceptedLimitation(LimitedAspect.PROMOTERS, "no event names an organizer", verified = "2026-11-30"),
         houseGenre = "Afrobeats, Latin"
     )

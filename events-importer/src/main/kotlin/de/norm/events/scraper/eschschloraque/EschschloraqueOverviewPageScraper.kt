@@ -48,7 +48,8 @@ import java.time.format.DateTimeParseException
  *
  * Typing goes through [inferUnmarkedTitleType] first, so a *title* that names an unambiguous
  * format decides. A `<host> presents <act> - live!` title is one: it bills a live act, so the night
- * is a `CONCERT`. Then the billing and the prose decide (#2992): a `Live:` line makes a concert, and
+ * is a `CONCERT`. A heading that stops at `presents` takes the act from its first billing line
+ * ([joinPresentedAct]). Then the billing and the prose decide (#2992): a `Live:` line makes a concert, and
  * a `Dj:` or "on the couch:" line, or prose that names a party or a dancefloor, makes a club night.
  * Without a billing line, a DJ's bio ([soloDj]) or a [titledDjs] shape bills the title's names.
  * "on the couch" is a DJ seat, and the venue calls those nights a "Partyreihe". Else `OTHER`.
@@ -96,7 +97,9 @@ class EschschloraqueOverviewPageScraper {
             logger.warn { "Eschschloraque event node has no title, skipping" }
             return null
         }
-        val cleanedTitle = cleanEventTitle(rawTitle)
+        val allBillingParagraphs = findBillingParagraphs(node)
+        val (joinedTitle, billingParagraphs) = joinPresentedAct(rawTitle, allBillingParagraphs)
+        val cleanedTitle = cleanEventTitle(joinedTitle)
         val title = cleanedTitle.text
 
         // Drupal stamps the node's path alias on the wrapper's RDFa `about` attribute. It is the
@@ -114,8 +117,7 @@ class EschschloraqueOverviewPageScraper {
             return null
         }
 
-        val billingParagraphs = findBillingParagraphs(node)
-        val description = parseDescription(node, billingParagraphs)
+        val description = parseDescription(node, allBillingParagraphs)
         val plainDescription = stripMarkupOrNull(description)
         val (doorsTime, startTime) = resolveTimes(startDateTime.second, node.select(PROSE_PARAGRAPHS).text())
         val presentedActs = presentedLiveActs(title)
@@ -300,13 +302,19 @@ class EschschloraqueOverviewPageScraper {
      * one performer twice ("Dinah Richten a.k.a. Seraphim"), so only the part before it is kept.
      * A [UNNAMED_GUEST] after the first act is a seat, not a name: `Jonas Poppe & Gast` (event 16288,
      * #5842). A billing that is `Gast` alone stays, because a band has that name. A [readsAsTagline] line names no act.
+     * A [TRAILING_PARENTHESIS] names the act's instrument, not the act: `Dj Mr.B (Organ)` (event 21165).
      */
     private fun splitActs(line: String): List<String> =
         line
             .split(PIPE_SEPARATOR)
             .flatMap { segment -> splitSupportActs(segment).filterIndexed { i, act -> i == 0 || !UNNAMED_GUEST.matches(act.trim()) } }
-            .map { it.split(ALIAS_SEPARATOR).first().trim() }
-            .filter { it.isNotBlank() }
+            .map {
+                it
+                    .split(ALIAS_SEPARATOR)
+                    .first()
+                    .replace(TRAILING_PARENTHESIS, "")
+                    .trim()
+            }.filter { it.isNotBlank() }
             .filterNot { isNonArtistName(it) || readsAsTagline(it) }
 
     private companion object {
@@ -365,6 +373,9 @@ class EschschloraqueOverviewPageScraper {
         /** The German singular for an unnamed guest. The shared guest-slot pattern leaves it out, because it would refuse the band Gast. */
         val UNNAMED_GUEST = Regex("""(?:special\s+)?gast""", RegexOption.IGNORE_CASE)
 
+        /** A parenthesis at the end of an act's name: `(Organ)`. */
+        val TRAILING_PARENTHESIS = Regex("""\s*\([^()]*\)\s*$""")
+
         /** The venue's own act separator on a billing line, alongside the shared `, ` / `+` / `/` / `&` forms. */
         val PIPE_SEPARATOR = Regex("""\s*\|\s*""")
 
@@ -417,6 +428,28 @@ private fun presentedLiveActs(title: String): List<ScrapedArtist> {
  * presented series name is never billed.
  */
 private val PRESENTED_LIVE_ACT = Regex("""^.+?\s+(?:$PRESENTS_VERBS)\s+(.+?)\s*[-–—]\s*live!*$""", RegexOption.IGNORE_CASE)
+
+/**
+ * The title that a `<host> presents` heading and its first billing line `<act> - live!` split between them (event 21167), and the billing
+ * lines left. Joined, the two read as one presents-live title, so the act heads the lineup and the line is no subtitle. Any other title stays.
+ */
+private fun joinPresentedAct(
+    title: String,
+    billingParagraphs: List<Element>
+): Pair<String, List<Element>> {
+    val first = billingParagraphs.firstOrNull() ?: return title to billingParagraphs
+    val joined = "${title.trim()} ${first.text().trim()}"
+    return if (DANGLING_PRESENTS.containsMatchIn(title) &&
+        PRESENTED_LIVE_ACT.matches(joined)
+    ) {
+        joined to billingParagraphs.drop(1)
+    } else {
+        title to billingParagraphs
+    }
+}
+
+/** A title that ends in its presents verb: `MissVergnügen presents`. */
+private val DANGLING_PRESENTS = Regex("""\s(?:$PRESENTS_VERBS)\s*$""", RegexOption.IGNORE_CASE)
 
 /**
  * Whether a billing line is the night's own name with a tail: `Methods Of Dance - 2 Act` on the
@@ -484,7 +517,7 @@ private fun extractSlug(path: String): String = URI(path).path.trim('/')
 private val MOTTO_DASH = Regex("""\s+[–—]\s+""")
 
 /**
- * Whether a billing line is a tagline, not a name: five words or more with a lower-case `from`, `for` or `your`.
+ * Whether a billing line is a tagline, not a name: five words or more with a [TAGLINE_WORD].
  * `Favorite Songs from Your Favorite Bartenders` bills nobody (event 16950).
  */
 private fun readsAsTagline(line: String): Boolean = line.trim().split(WHITESPACE_RUN).size >= TAGLINE_MIN_WORDS && TAGLINE_WORD.containsMatchIn(line)
@@ -493,54 +526,8 @@ private const val TAGLINE_MIN_WORDS = 5
 
 private val WHITESPACE_RUN = Regex("""\s+""")
 
-/** A lower-case function word that a sentence has and a band name seldom has. Case-sensitive on purpose. */
-private val TAGLINE_WORD = Regex("""\s(?:from|for|your|von|für|eure[mnr]?)\s""")
-
-/**
- * The DJs a night without a billing line names in its title. A title that opens with `DJ` bills its acts, and a guest is a seat:
- * `DJ Patte + Guest (tba)` bills `Patte` (event 16953). The other two shapes bill an act only when the prose names it.
- * `Aussenborder Vinylsession` bills `Aussenborder` (event 16952), and `Soffy O. & Eva B` bills `Soffy O` and `Eva Be` (event 16951).
- */
-private fun titledDjs(
-    title: String,
-    description: String?
-): List<ScrapedArtist> {
-    val prose = description ?: return emptyList()
-    val dj = DJ_TITLE.find(title)?.groupValues?.get(1)
-    val vinyl = VINYL_SESSION.find(title)?.groupValues?.get(1)
-    val names =
-        when {
-            dj != null -> splitSupportActs(dj).filterIndexed { i, act -> i == 0 || !TITLE_GUEST.matches(act.trim()) }
-            vinyl != null -> listOfNotNull(spelledIn(prose, vinyl))
-            else -> splitSupportActs(title).takeIf { it.size >= 2 }?.map { spelledIn(prose, it.trim().trimEnd('.')) }.orEmpty()
-        }
-    if (null in names) return emptyList()
-    return names
-        .filterNotNull()
-        .map { it.trim() }
-        .filterNot { it.isBlank() || isNonArtistName(it) }
-        .map { ScrapedArtist(name = it, role = ArtistRole.DJ, titleDerived = true) }
-}
-
-/** How [prose] spells [name], which may lengthen its last word: `Eva B` is `Eva Be`. `null` when the prose lacks it. */
-private fun spelledIn(
-    prose: String,
-    name: String
-): String? =
-    name.takeIf { it.length >= MIN_TITLED_NAME }?.let {
-        Regex("""(?<![\p{L}\d])${Regex.escape(it)}\p{L}*""", RegexOption.IGNORE_CASE).find(prose)?.value
-    }
-
-private const val MIN_TITLED_NAME = 3
-
-/** A title that opens with the `DJ` it bills: `DJ Patte + Guest (tba)`. Group 1 the acts. */
-private val DJ_TITLE = Regex("""^DJ\s+(.+)$""", RegexOption.IGNORE_CASE)
-
-/** An unnamed guest seat in a title: `Guest (tba)`, `Gast`, `Guests`. */
-private val TITLE_GUEST = Regex("""(?:special\s+)?(?:guests?|gast|gäste)(?:\s*\(\s*tba\s*\))?""", RegexOption.IGNORE_CASE)
-
-/** A record night titled after its DJ: `Aussenborder Vinylsession`. Group 1 the DJ. */
-private val VINYL_SESSION = Regex("""^(.+?)\s+vinyl\s*-?\s*sessions?$""", RegexOption.IGNORE_CASE)
+/** A lower-case function word that a sentence has and a band name seldom has, or `sound of` (event 21165). Case-sensitive on purpose. */
+private val TAGLINE_WORD = Regex("""\s(?:from|for|your|von|für|eure[mnr]?|sound\s+of)\s""")
 
 /** An article, up to four words of description, and the word `DJ`. */
 private const val DJ_BIO = """(?:an?|eine?)\s+(?:[\p{L}-]+\s+){0,4}?DJ\b"""

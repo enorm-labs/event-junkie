@@ -319,6 +319,58 @@ class BerghainOverviewPageScraperTest {
             )
     }
 
+    // Event 83200 bills four DJs with no `Live` label, where every other Kantine night labels its acts.
+    @Test
+    fun `types a Kantine night with no act billed Live a party with DJs`() {
+        val html =
+            """
+            <html><body>
+              <a href="/de/event/83200/">
+                <p>Samstag <span class="font-bold">23.01.2027</span> tür 19:30 beginn 19:30</p>
+                <h2>Berlin Club Animalz</h2>
+                <h3>Kantine am Berghain</h3>
+                <h4>
+                  <span class="font-bold"><span class="xs:whitespace-no-wrap">Buday</span>, </span>
+                  <span class="font-bold"><span class="xs:whitespace-no-wrap">Cheetah</span>, </span>
+                  <span class="font-bold"><span class="xs:whitespace-no-wrap">Joey</span>, </span>
+                  <span class="font-bold"><span class="xs:whitespace-no-wrap">Novex</span></span>
+                </h4>
+              </a>
+            </body></html>
+            """.trimIndent()
+        val event = scraper.scrape(Jsoup.parse(html, kantineUrl), kantineUrl).single()
+
+        event.eventType shouldBe EventType.PARTY.name
+        event.genre.shouldBeNull()
+        event.sourceId shouldBe "kantine_am_berghain:83200"
+        event.artists.map { it.name to it.role } shouldContainExactly
+            listOf("Buday", "Cheetah", "Joey", "Novex").map { it to ArtistRole.DJ }
+    }
+
+    // One `Live` act keeps a Kantine night a concert, and its support acts stay headliners.
+    @Test
+    fun `keeps a Kantine night with one act billed Live a concert`() {
+        val html =
+            """
+            <html><body>
+              <a href="/de/event/82079/">
+                <p>Sonntag <span class="font-bold">01.11.2026</span> tür 19:00 beginn 20:00</p>
+                <h2>Flowgeist</h2>
+                <h3>Kantine am Berghain</h3>
+                <h4>
+                  <span class="font-bold"><span>Flowgeist</span><span class="uppercase">Live</span>,</span>
+                  <span class="font-bold"><span>Pareal</span></span>
+                </h4>
+              </a>
+            </body></html>
+            """.trimIndent()
+        val event = scraper.scrape(Jsoup.parse(html, kantineUrl), kantineUrl).single()
+
+        event.eventType shouldBe EventType.CONCERT.name
+        event.artists.map { it.name to it.role } shouldContainExactly
+            listOf("Flowgeist" to ArtistRole.HEADLINER, "Pareal" to ArtistRole.HEADLINER)
+    }
+
     // The Kantine listing on 2026-11-12 named Ciarán's concert (event 13777) only in its heading.
     @Test
     fun `bills a Kantine concert without a lineup its title's act`() {

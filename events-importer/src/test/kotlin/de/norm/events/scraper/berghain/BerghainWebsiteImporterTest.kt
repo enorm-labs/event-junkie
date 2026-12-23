@@ -324,6 +324,32 @@ class BerghainWebsiteImporterTest {
             event.artists.map { it.name to it.role } shouldBe listOf("Krallice" to ArtistRole.HEADLINER, "Rashad Becker" to ArtistRole.HEADLINER)
         }
 
+    // Event 83200: the Kantine detail page types its floor a concert; the programme's unlabelled DJs outrank it.
+    @Test
+    fun `a Kantine night with no act billed Live stays a party after the detail page merges in`() =
+        runTest {
+            val kantineUrl = "https://www.berghain.berlin/de/program/kantine-am-berghain/"
+            val detailUrl = "https://www.berghain.berlin/de/event/83200/"
+            val overview =
+                """<html><body><a href="/de/event/83200/"><p>Samstag <span class="font-bold">23.01.2027</span> tür 19:30 beginn 19:30</p>""" +
+                    """<h2>Berlin Club Animalz</h2><h3>Kantine am Berghain</h3><h4>""" +
+                    """<span class="font-bold"><span>Buday</span>,</span><span class="font-bold"><span>Novex</span></span></h4></a></body></html>"""
+            val detail =
+                """<html><body><main><p>Samstag <span class="font-bold">23.01.2027</span> tür 19:30 beginn 19:30</p>""" +
+                    """<h2>Kantine am Berghain</h2><h1>Berlin Club Animalz</h1></main></body></html>"""
+            coEvery { htmlFetcher.fetch(kantineUrl, any(), any()) } returns
+                FetchResult.Success(document = Jsoup.parse(overview, kantineUrl), etag = null, lastModified = null)
+            coEvery { htmlFetcher.fetchDocument(detailUrl) } returns Jsoup.parse(detail, detailUrl)
+
+            val result = importer.importEvents(kantineUrl)
+            result.shouldBeInstanceOf<ImportResult.Success>()
+            val event = result.events.single()
+
+            event.eventType shouldBe EventType.PARTY.name
+            event.genre.shouldBeNull()
+            event.artists.map { it.name to it.role } shouldBe listOf("Buday" to ArtistRole.DJ, "Novex" to ArtistRole.DJ)
+        }
+
     @Test
     fun `folds a Halle exhibition's days into one run and bills no act`() =
         runTest {

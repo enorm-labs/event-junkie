@@ -34,7 +34,7 @@ import java.time.Clock
  * - one or more `<h3>` labels name the floor(s) (Berghain, Panorama Bar, Säule, Halle, or
  * Kantine am Berghain) — used to type the event and as the subtitle;
  * - one or more `<h4>` blocks hold the running-order lineup, each act in its own leaf `<span>`,
- * with `Live` / `b2b` format markers in `uppercase` spans — `Live` bills its act a headliner,
+ * with `Live` / `b2b` format markers in `uppercase` spans — `Live` marks a live act,
  * `b2b` joins two DJ sets and leaves them DJs.
  *
  * The main programme also lists some Kantine nights. Each page keeps only the nights its source
@@ -102,12 +102,19 @@ class BerghainOverviewPageScraper(
         val lineText = dateLine?.text().orEmpty()
         val floors = block.select("h3").mapNotNull { it.text().trim().takeIf(String::isNotBlank) }
         val floorType = floorsToEventType(floors)
-        val lineup = parseLineup(block, floorType).ifEmpty { titleHeadliners(title, floorType, floors) }
-        val liveOnly = floorType == EventType.PARTY.name && lineup.isNotEmpty() && lineup.all { it.role == ArtistRole.LIVE }
+        val lineup = parseLineup(block)
+        val eventType = typeByLineup(floorType, lineup)
+        val liveOnly = floorType == EventType.PARTY.name && eventType == EventType.CONCERT.name
+        val artists =
+            when {
+                lineup.isEmpty() -> titleHeadliners(title, eventType, floors)
+                eventType == EventType.CONCERT.name -> lineup.map { it.copy(role = ArtistRole.HEADLINER) }
+                else -> lineup
+            }
 
         return ScrapedEvent(
             title = title,
-            eventType = if (liveOnly) EventType.CONCERT.name else floorType,
+            eventType = eventType,
             eventDate = eventDate,
             doorsTime = labelledClock(lineText, DOORS_LABELS),
             startTime = labelledClock(lineText, START_LABELS),
@@ -115,32 +122,42 @@ class BerghainOverviewPageScraper(
             sourceId = berghainSourceId(floors, eventId),
             // A concert typed by its acts takes no club floor's default genre (#3151).
             genre = if (liveOnly) null else floorsToGenre(floors),
-            artists = if (liveOnly) lineup.map { it.copy(role = ArtistRole.HEADLINER) } else lineup
+            artists = artists
         )
     }
+
+    /** The floor's type, unless the lineup's `Live` markers say otherwise; see [parseLineup]. */
+    private fun typeByLineup(
+        floorType: String?,
+        lineup: List<ScrapedArtist>
+    ): String? =
+        when {
+            lineup.isEmpty() -> floorType
+            floorType == EventType.PARTY.name && lineup.all { it.role == ArtistRole.LIVE } -> EventType.CONCERT.name
+            floorType == EventType.CONCERT.name && lineup.none { it.role == ArtistRole.LIVE } -> EventType.PARTY.name
+            else -> floorType
+        }
 
     /**
      * The running-order lineup, each act tagged with its floor. The block interleaves `<h3>` floor
      * headings with that floor's `<h4>` lineup, so a running scan pairs each act with the most
-     * recent floor as its [stage][ScrapedArtist.stage]. Kantine lineups are headliners; a club
-     * floor is DJ sets unless the venue says otherwise.
+     * recent floor as its [stage][ScrapedArtist.stage]. An act is a DJ unless the venue bills it `Live`.
      *
      * **A club night whose every act is billed `Live` is a concert** (#3151), such as a band's
      * debut in the Berghain hall. Its acts become headliners, as on a Kantine night, and it takes no
      * floor genre. A night that mixes DJs and live acts stays a party.
+     *
+     * **A Kantine night that bills no act `Live` is a party**, its acts DJs: event 83200, a DJ party
+     * among the hall's concerts. A Kantine night with one `Live` act stays a concert.
      */
-    private fun parseLineup(
-        block: Element,
-        eventType: String?
-    ): List<ScrapedArtist> {
-        val role = if (eventType == EventType.CONCERT.name) ArtistRole.HEADLINER else ArtistRole.DJ
+    private fun parseLineup(block: Element): List<ScrapedArtist> {
         val lineup = mutableListOf<ScrapedArtist>()
         var currentStage: String? = null
         for (element in block.select("h3, h4")) {
             if (element.tagName() == "h3") {
                 currentStage = element.text().blankToNull()
             } else {
-                lineup += parseFloorLineup(element, role, currentStage)
+                lineup += parseFloorLineup(element, currentStage)
             }
         }
         return lineup
@@ -168,8 +185,7 @@ class BerghainOverviewPageScraper(
      * **A `Live` marker is the venue saying the act performs** (#1787), so on a club night that act
      * is billed [LIVE][de.norm.events.event.ArtistRole.LIVE] rather than
      * [DJ][de.norm.events.event.ArtistRole.DJ], as Klunkerkranich, OHM and Club der Visionäre bill
-     * theirs; on a concert night every act is a headliner already. The marker sits inside the act's
-     * wrapper span, after the name, so document order
+     * theirs. The marker sits inside the act's wrapper span, after the name, so document order
      * is the pairing, and it marks every act the preceding name span produced:
      *
      * ```html
@@ -193,7 +209,6 @@ class BerghainOverviewPageScraper(
      */
     private fun parseFloorLineup(
         element: Element,
-        role: ArtistRole,
         stage: String?
     ): List<ScrapedArtist> {
         val acts = mutableListOf<ScrapedArtist>()
@@ -204,12 +219,12 @@ class BerghainOverviewPageScraper(
             val text = span.text().trim()
             if (span.hasClass(MARKER_CLASS)) {
                 if (text.equals(LIVE_MARKER, ignoreCase = true)) {
-                    for (i in marked) acts[i] = acts[i].copy(role = if (role == ArtistRole.DJ) ArtistRole.LIVE else role)
+                    for (i in marked) acts[i] = acts[i].copy(role = ArtistRole.LIVE)
                 }
                 continue
             }
             val first = acts.size
-            splitSlotParts(text).forEach { acts.add(ScrapedArtist(name = it.text, role = role, stage = stage, b2bWithPrevious = it.b2bWithPrevious)) }
+            splitSlotParts(text).forEach { acts.add(ScrapedArtist(name = it.text, role = ArtistRole.DJ, stage = stage, b2bWithPrevious = it.b2bWithPrevious)) }
             marked = first until acts.size
         }
         return acts

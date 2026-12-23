@@ -276,6 +276,20 @@ class ArcanoaOverviewPageScraperTest {
         }
 
         @Test
+        fun `skips the bar open with a cocktail offer and no act (events 7723, 20795, 20796)`() {
+            val page =
+                fragment(
+                    "Do 24.12.Live: wie immer Weihnachten: Kommt gerne vorbei! " +
+                        "Cocktail Weltfrieden: speziell kreative Überraschungscocktails - werdet selbst kreativ<br>" +
+                        "Fr 25.12.Live: Cocktail Weltfrieden: speziell kreative Überraschungscocktails - werdet selbst kreativ<br>" +
+                        "Sa 26.12.Live: Lobitos live - Latin & Cocktails<br>" +
+                        "So 27.12.Live: Open Stage - Cocktails für alle"
+                )
+
+            scraper.scrape(page, baseUrl).map { it.title } shouldContainExactly listOf("Lobitos live", "Open Stage")
+        }
+
+        @Test
         fun `strips a leading plus from the style tail`() {
             val events = scraper.scrape(fragment("Sa 03.10.Live: Some Band - + open stage"), baseUrl)
 
