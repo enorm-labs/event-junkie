@@ -5,6 +5,7 @@ import de.norm.events.scraper.AbstractSinglePageWebsiteImporter
 import de.norm.events.scraper.AcceptedLimitation
 import de.norm.events.scraper.EventPageReader
 import de.norm.events.scraper.EventSource
+import de.norm.events.scraper.FOUR_DIGIT_CLOCK
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.LimitedAspect
 import de.norm.events.scraper.ScrapedArtist
@@ -57,31 +58,48 @@ abstract class AbstractZigZagWebsiteImporter(
     }
 
     override val eventPageReader =
-        EventPageReader({ _, document -> detailPageScraper.scrape(document).takeUnless(ZigZagDetail::isEmpty) }, ::withDetail)
+        EventPageReader.rows({ _, document -> detailPageScraper.scrape(document).takeUnless(ZigZagDetail::isEmpty) }, ::withDetail)
 
-    /** The event with its page's fields, or null when the page gives it to another house. */
+    /**
+     * The event with its page's fields, once per numbered show ([perShow]), or none when the page gives it to another house.
+     */
     private fun withDetail(
         event: ScrapedEvent,
         detail: ZigZagDetail
-    ): ScrapedEvent? {
+    ): List<ScrapedEvent> {
         if (!isHere(event, detail)) {
             // Every club night reaches the hall's run as a candidate, so its drop is not worth an INFO line.
             logger.at(if (event.venueUnconfirmed) Level.DEBUG else Level.INFO) { message = "Dropping '${event.title}': its page names another location" }
-            return null
+            return emptyList()
         }
-        return event.copy(
-            venueUnconfirmed = false,
-            description = detail.description,
-            descriptionAlt = detail.descriptionAlt,
-            startTime = detail.startTime,
-            doorsTime = detail.doorsTime,
-            pricePresale = detail.price?.takeIf { detail.ticketUrl != null },
-            priceBoxOffice = detail.price,
-            free = event.free || detail.free,
-            ticketUrl = detail.ticketUrl,
-            artists = billed(event, detail.artists)
-        )
+        return event
+            .copy(
+                venueUnconfirmed = false,
+                description = detail.description,
+                descriptionAlt = detail.descriptionAlt,
+                startTime = detail.startTime,
+                doorsTime = detail.doorsTime,
+                pricePresale = detail.price?.takeIf { detail.ticketUrl != null },
+                priceBoxOffice = detail.price,
+                free = event.free || detail.free,
+                ticketUrl = detail.ticketUrl,
+                artists = billed(event, detail.artists)
+            ).perShow(detail.shows)
     }
+
+    /**
+     * This event once per show, each with its own clocks and sold-out flag, as Insel splits a double bill (#6516). The first show
+     * keeps the night's `sourceId`, so a stored row and its RSVPs stay; a later one appends the `-HHmm` of its start.
+     */
+    private fun ScrapedEvent.perShow(shows: List<ZigZagShow>): List<ScrapedEvent> =
+        shows.ifEmpty { return listOf(this) }.mapIndexed { index, show ->
+            copy(
+                startTime = show.startTime,
+                doorsTime = show.doorsTime,
+                soldOut = show.soldOut,
+                sourceId = if (index == 0) sourceId else "$sourceId-${show.startTime.format(FOUR_DIGIT_CLOCK)}"
+            )
+        }
 
     /**
      * The title's act, unless the title opens with a programme name: then the page's acts that the title names after it.
@@ -140,7 +158,7 @@ private val ZIG_ZAG_SHARED_LIMITATIONS =
     listOf(
         AcceptedLimitation(LimitedAspect.END_TIME, "the end time is a calendar default, 23:59 on most nights", verified = "2026-10-01"),
         AcceptedLimitation(LimitedAspect.PROMOTERS, "the club presents every night itself, in both houses", verified = "2026-10-01"),
-        AcceptedLimitation(LimitedAspect.SOLD_OUT, "the site states no ticket status", verified = "2026-10-01")
+        AcceptedLimitation(LimitedAspect.SOLD_OUT, "the site states a ticket status only for one show of a two-show night", verified = "2026-12-23")
     )
 
 val ZIG_ZAG_HALL_LIMITATIONS = VenueLimitations(setOf(EventSource.ZIG_ZAG_HALL), ZIG_ZAG_SHARED_LIMITATIONS)

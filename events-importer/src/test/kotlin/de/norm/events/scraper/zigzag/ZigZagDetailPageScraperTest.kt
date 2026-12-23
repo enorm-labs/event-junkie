@@ -354,4 +354,20 @@ class ZigZagDetailPageScraperTest {
                 "zigzag-hall-detail-address"
             )
     }
+
+    @Test
+    fun `reads each numbered show of a two-show night, with its own status`() {
+        val detail = page("zigzag-detail-two-shows.html")
+
+        detail.shows shouldBe
+            listOf(
+                ZigZagShow(LocalTime.of(18, 0), LocalTime.of(17, 0), soldOut = false),
+                ZigZagShow(LocalTime.of(20, 30), LocalTime.of(19, 45), soldOut = true)
+            )
+    }
+
+    @Test
+    fun `reads no shows from a night with one start`() {
+        page("zigzag-detail.html").shows.shouldBeEmpty()
+    }
 }

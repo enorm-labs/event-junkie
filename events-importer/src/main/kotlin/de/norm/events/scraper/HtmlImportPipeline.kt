@@ -67,13 +67,13 @@ internal class HtmlImportPipeline(
         pages: HtmlImport.EventPages
     ): List<ScrapedEvent> =
         when (pages) {
-            is HtmlImport.EventPages.Enrich -> events.mapNotNull { if (pages.hasEventPage(it)) enrichOrFlagged(it, pages) else it }
+            is HtmlImport.EventPages.Enrich -> events.flatMap { if (pages.hasEventPage(it)) enrichOrFlagged(it, pages) else listOf(it) }
             is HtmlImport.EventPages.Detail -> events.mapNotNull { parseDetailOrFallback(it, pages) }
         }
 
     /**
-     * [event] enriched from its own page, flagged as [withEventPageOrFlagged] flags it, or null when
-     * the page drops it ([EventPageReader]). A row with no date without its page gets a second read
+     * [event] enriched from its own page into one row or several, flagged as [withEventPageOrFlagged] flags it, or
+     * none when the page drops it ([EventPageReader]). A row with no date without its page gets a second read
      * after [RETRY_PAUSE], as a detail page does. With
      * [HtmlImport.EventPages.Enrich.secondLanguage], the page's version in that language supplies the
      * second language, only where the page changed the event text: a listing teaser has no
@@ -82,7 +82,7 @@ internal class HtmlImportPipeline(
     private suspend fun enrichOrFlagged(
         event: ScrapedEvent,
         pages: HtmlImport.EventPages.Enrich
-    ): ScrapedEvent? {
+    ): List<ScrapedEvent> {
         val attempts = if (event.eventDate == UNRESOLVED_EVENT_DATE) DATELESS_ATTEMPTS else 1
         repeat(attempts) { attempt ->
             val read =
@@ -95,19 +95,21 @@ internal class HtmlImportPipeline(
                     }
                 }
             // Resolved after the read, outside the page's log context, so a venue's own line about the row carries no page URL.
-            if (read != null) return read.page.resolve()?.let { read.withSecondLanguage(it, event, pages.secondLanguage) }
+            if (read != null) return read.withSecondLanguage(read.page.resolve(), event, pages.secondLanguage)
             if (attempt < attempts - 1) delay(RETRY_PAUSE)
         }
-        return event.degraded(pages.owns)
+        return listOf(event.degraded(pages.owns))
     }
 
+    /** The second-language page is read once, however many of the page's [rows] changed the text. */
     private suspend fun ReadPage.withSecondLanguage(
-        event: ScrapedEvent,
+        rows: List<ScrapedEvent>,
         listed: ScrapedEvent,
         language: SecondLanguagePage?
-    ): ScrapedEvent {
-        if (language == null || alternateUrl == null || event.description == listed.description) return event
-        return event.withDescriptionAlt(readSecondLanguagePage(htmlFetcher::fetchDocument, alternateUrl, language.description))
+    ): List<ScrapedEvent> {
+        if (language == null || alternateUrl == null || rows.all { it.description == listed.description }) return rows
+        val alt = readSecondLanguagePage(htmlFetcher::fetchDocument, alternateUrl, language.description)
+        return rows.map { if (it.description == listed.description) it else it.withDescriptionAlt(alt) }
     }
 
     /** One event's page as read, and the URL of that page's version in the second language. */

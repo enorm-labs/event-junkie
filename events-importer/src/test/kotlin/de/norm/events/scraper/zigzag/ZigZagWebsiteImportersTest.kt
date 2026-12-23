@@ -398,4 +398,28 @@ class ZigZagWebsiteImportersTest {
             result.shouldBeInstanceOf<ImportResult.Success>()
             result.events.shouldBeEmpty()
         }
+
+    @Test
+    fun `stores each show of a two-show night as its own row, sold out only where its line says so`() =
+        runTest {
+            val december = Clock.fixed(Instant.parse("2026-12-23T08:00:00Z"), ZoneId.of("Europe/Berlin"))
+            coEvery { htmlFetcher.fetch(listingUrl, any(), any()) } returns
+                FetchResult.Success(fixtureDocument("zigzag/zigzag-programm-two-shows.html", listingUrl), etag = null, lastModified = null)
+            coEvery { htmlFetcher.fetchDocument(any()) } answers {
+                val url = firstArg<String>()
+                fixtureDocument(if (url.endsWith("/keithchris")) "zigzag/zigzag-detail-two-shows.html" else "zigzag/zigzag-detail.html", url)
+            }
+
+            val result = ZigZagJazzClubWebsiteImporter(htmlFetcher, december).importEvents(listingUrl)
+
+            result.shouldBeInstanceOf<ImportResult.Success>()
+            val shows = result.events.filter { it.sourceUrl.endsWith("/keithchris") }
+            shows.map { Triple(it.startTime, it.doorsTime, it.soldOut) } shouldBe
+                listOf(
+                    Triple(LocalTime.of(18, 0), LocalTime.of(17, 0), false),
+                    Triple(LocalTime.of(20, 30), LocalTime.of(19, 45), true)
+                )
+            shows.map { it.sourceId } shouldBe listOf(shows[0].sourceId, "${shows[0].sourceId}-2030")
+            shows.map { it.storedTitle() }.toSet() shouldBe setOf("A Soulful Christmas - Keith Tynes & Band")
+        }
 }
