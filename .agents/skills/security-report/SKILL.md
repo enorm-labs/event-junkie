@@ -196,6 +196,18 @@ For each one, compare the pinned version against what the BOM would now supply o
 Report an override as **obsolete and safe to delete** when the BOM's own version is greater than or equal to the pinned one, and as **still required**
 otherwise — naming the CVE that justifies keeping it. Removing it is an ordinary change; recommend it, but leave the edit to the user unless asked.
 
+**Suppressions go stale the same way.** The HTML report lists every finding a suppression hid, under _Suppressed Vulnerabilities_. A CVE from
+`owasp-suppressions.xml` that the report never names hides nothing:
+
+```bash
+for c in $(grep -oE '<cve>CVE-[0-9]+-[0-9]+' owasp-suppressions.xml | sed 's/<cve>//'); do
+  printf '%s %s\n' "$c" "$(grep -c "$c" <SCRATCH>/dcreport/dependency-check-report.html)"
+done   # 0 = the entry matches nothing in this scan
+```
+
+Read the advisory before calling a 0 dead: a fixed version we now resolve, or NVD dropping a false CPE match, is a deletion; a scan that skipped the module
+is not. The deletion is proven by scanning without the entries: `gh workflow run dependency-check-scheduled.yml --ref <branch>` (#7248).
+
 ## Output
 
 Lead with the **health of the scan itself** — `Dependencies Scanned`, when it last ran, and whether the uploads fired. A report that opens with "no
