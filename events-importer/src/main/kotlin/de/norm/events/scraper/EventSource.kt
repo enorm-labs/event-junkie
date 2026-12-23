@@ -636,6 +636,9 @@ enum class EventSource {
     /** Bar Tausend Berlin – the cocktail bar behind an unmarked steel door under the S-Bahn arches at Friedrichstraße, with house DJs and live nights. */
     TAUSEND,
 
+    /** TD Berlin – a free-scene theatre on the Molkenmarkt in Mitte, founded in 2003, showing new text-based theatre by independent companies. */
+    TD_BERLIN,
+
     /** Tempodrom Berlin – the tented concert hall by the former Anhalter Bahnhof, hosting concerts, comedy, shows and congresses. */
     TEMPODROM,
 

@@ -22,8 +22,8 @@ repairing live in the [issue tracker](https://github.com/enorm-labs/event-junkie
 
 | Status                              | Meaning                                                                              | Count |
 | ----------------------------------- | ------------------------------------------------------------------------------------ | ----: |
-| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   252 |
-| 🔨 [Ready](#-ready-to-implement)    | Website analyzed, listings are scrapable — these are the next importers to build     |     3 |
+| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   253 |
+| 🔨 [Ready](#-ready-to-implement)    | Website analyzed, listings are scrapable — these are the next importers to build     |     2 |
 | ⛔ [Blocked](#-blocked--deferred)   | Website analyzed, but no usable listings (no programme page, JS-only, or too sparse) |   155 |
 | 📣 [Promoters](#-promoters)         | Cross-venue listings; enrich the venues' own events, never add events (ADR-043)      |    19 |
 | ❓ [Unanalyzed](#-not-analyzed-yet) | URL recorded, but the website still needs a first look                               |     5 |
@@ -247,6 +247,7 @@ schema change.
 | Supamolly                        | https://www.supamolly.de/?p=programm                                                      | Club         | Retro PHP; row id is the date stamp; no prices                                      |
 | Surprise Club                    | https://surprise-berlin.de/events-programs.php                                            | Club         | Hand-built PHP; weekend only; date is the ID                                        |
 | T-Werk                           | https://www.t-werk.de/                                                                    | Theater      | Front page + production pages; year from the weekday; WOW (Waschhaus Arena) out     |
+| TD Berlin                        | https://td.berlin/spielplan.ics                                                           | Theater      | iCal feed in UTC; play pages, JSON-LD per date                                      |
 | Tempodrom                        | https://www.tempodrom.de/programm-und-tickets/                                            | Concert Hall | JSON-LD listing; promoter per event page                                            |
 | The Cloud                        | https://thecloud.berlin/events/                                                           | Bar          | TEC REST API; live act from the title; no prices                                    |
 | The Door                         | https://thedoor.club/events/                                                              | Club         | Oxygen grid; date is the ID; skips placeholders                                     |
@@ -293,7 +294,7 @@ schema change.
 | Zosch                            | https://www.zosch-berlin.de/                                                              | Bar          | Laravel start page; year from the body id                                           |
 | Zur Klappe                       | https://zurklappe.org/events                                                              | Techno Club  | Next.js flight payload; no genre or prices                                          |
 
-252 importer classes cover 252 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
+253 importer classes cover 253 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
 `EventSource` entries, the sources against the rows above. The two numbers are equal by chance. Kantine am Berghain is the
 only source without a class of its own. It shares the Berghain importer, and its rows have their own `sourceId` prefix,
 `kantine_am_berghain:`. Ballhaus Berlin is the opposite case. Its class exists, but it has no source, because its
@@ -330,7 +331,7 @@ test fixtures supply most of the "one field" rows, because a listing page usuall
   that one description holds both languages, with a marker between them.
 - **Evidence** is the page that shows the second language. A _captured page_ is a fixture that the scraper tests read.
 
-93 sources have a second language, 156 have none, and 3 are unknown. Thirty-six translate the event text on a second page.
+93 sources have a second language, 157 have none, and 3 are unknown. Thirty-six translate the event text on a second page.
 Thirteen put both languages in one field.
 
 The importer cuts the description of every source at its marker (`withBilingualDescriptionSplit`). It does this before
@@ -567,6 +568,7 @@ the upsert stores none.
 | Supamolly                        | No              | —                                                    | —                  |                                                                                                                                    |
 | Surprise Club                    | No              | —                                                    | —                  |                                                                                                                                    |
 | T-Werk                           | Yes             | `/en/` path                                          | Not translated     | https://www.t-werk.de/en/                                                                                                          |
+| TD Berlin                        | No              | —                                                    | —                  |                                                                                                                                    |
 | Tempodrom                        | Yes             | `/en/` path, `hreflang`                              | Not on the listing | https://www.tempodrom.de/en/events-and-tickets/                                                                                    |
 | The Cloud                        | No              | GTranslate widget, machine translation only          | —                  |                                                                                                                                    |
 | The Door                         | No              | —                                                    | —                  |                                                                                                                                    |
@@ -631,11 +633,10 @@ Colosseum and Gärten der Welt. They reached this document only through Loft, Pu
 the other direction, DNA. CLUB's 23 RA events appear nowhere in the venue's own calendar. Weight a promoter mention at
 least as heavily as an RA count when the next batch is prioritised.
 
-| Name           | URL                                            | Type    | Priority | Comment                                                                            |
-| -------------- | ---------------------------------------------- | ------- | -------- | ---------------------------------------------------------------------------------- |
-| KuBiZ          | https://www.kubiz-wallenberg.de/               | Other   | Low      | WordPress posts; date in the title; jazz about monthly                             |
-| Villa Kuriosum | https://www.villakuriosum.net/veranstaltungen/ | Other   | Low      | TEC REST API; 37 events in 2026, mostly workshops                                  |
-| TD Berlin      | https://td.berlin/spielplan                    | Theater | Low      | iCal `spielplan.ics` in UTC; play pages `/stuecke/<slug>`; `td-berlin.com` is dead |
+| Name           | URL                                            | Type  | Priority | Comment                                                |
+| -------------- | ---------------------------------------------- | ----- | -------- | ------------------------------------------------------ |
+| KuBiZ          | https://www.kubiz-wallenberg.de/               | Other | Low      | WordPress posts; date in the title; jazz about monthly |
+| Villa Kuriosum | https://www.villakuriosum.net/veranstaltungen/ | Other | Low      | TEC REST API; 37 events in 2026, mostly workshops      |
 
 **The [Clubcommission member list](https://www.clubcommission.de/members/) was read on 2026-10-03.** Its 187 members gave
 seven rows here, which are all imported now, and 26 rows in [Blocked](#-blocked--deferred). The rest are party collectives,

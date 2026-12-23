@@ -20,6 +20,7 @@ class TextCancellationTest {
             "Wir müssen euch leider mitteilen, dass die Show nicht stattfinden wird.",
             "Das Konzert wird leider nicht stattfinden.",
             "Die Lesung findet heute leider nicht statt.",
+            "Heute findet das Konzert leider nicht statt.",
             "Wir bedauern, dass der Abend nicht stattfinden kann.",
             "Die Show musste krankheitsbedingt abgesagt werden.",
             "Das Konzert ist leider abgesagt.",
@@ -48,7 +49,8 @@ class TextCancellationTest {
             "Nachdem die Band ihre Tour abgesagt hatte, kehrt sie nun zurück.",
             "Absage? Nicht mit uns.",
             "Cancel culture, a comedy hour.",
-            "Ein Abend, der nicht oft stattfindet."
+            "Ein Abend, der nicht oft stattfindet.",
+            "Begegnung findet nicht statt, weil ich dich nicht stattfinden lasse."
         ]
     )
     fun `a bare cancellation word in prose is no notice`(text: String) {
@@ -131,6 +133,13 @@ class TextCancellationTest {
 
         row(status = badge.name, description = notice).toEventEntity(venueId = 1L, venueSlug = "columbiahalle", eventSourceId = 1L).status shouldBe
             badge.name
+    }
+
+    @Test
+    fun `a status the source states for the event is not overridden by its text`() {
+        val play = row(description = "Begegnung findet nicht statt, weil ich dich nicht stattfinden lasse.").copy(statusStated = true)
+
+        play.toEventEntity(venueId = 1L, venueSlug = "td-berlin", eventSourceId = 1L).status shouldBe EventStatus.SCHEDULED.name
     }
 
     @Test

@@ -115,12 +115,13 @@ private fun ScrapedEvent.extraTypesBeside(existing: EventEntity?): List<String> 
 
 /**
  * The badge's status. A venue with no status badge writes the cancellation into the title (#1493) or the description (#5084);
- * they decide only where the scraper found nothing. The description is read even where the licence withholds it: the status
+ * they decide only where the scraper found nothing, and a source that states each event's status ([ScrapedEvent.statusStated])
+ * is not read for one. The description is read even where the licence withholds it: the status
  * is a fact, not the prose.
  */
 private fun ScrapedEvent.statedStatus(): String {
     val badge = EventStatus.parseOrDefault(status)
-    if (badge != EventStatus.SCHEDULED) return badge.name
+    if (badge != EventStatus.SCHEDULED || statusStated) return badge.name
     return parseTitleStatus(title) ?: parseTextCancellation(description, eventDate) ?: badge.name
 }
 

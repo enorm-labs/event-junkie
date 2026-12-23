@@ -48,13 +48,20 @@ internal fun cancellationSentences(text: String): List<String> =
         .filter { STRONG_CANCELLATION.containsMatchIn(it) }
 
 /**
+ * The event a `findet … nicht statt` names, an article and a noun: `Die Lesung findet heute leider nicht statt`, `Heute findet das
+ * Konzert nicht statt`. Without one the phrase is prose, as in a play's text: `Begegnung findet nicht statt` (TD Berlin).
+ */
+private const val SUBJECT = """(?:der|die|das|dieser|diese|dieses|unser|unsere|unseres)\s+\p{L}+"""
+
+/**
  * The phrases that state a cancellation as a sentence does, German and English. A bare `abgesagt` or `cancel` is not one:
  * a biography says a band cancelled an earlier tour, and a badge is [parseEventStatus]'s.
  */
 private val STRONG_CANCELLATION =
     Regex(
         """\b(?:wird|kann)\s+(?:\p{L}+\s+){0,2}nicht\s+stattfinden|\bnicht\s+stattfinden\s+(?:kann|wird)""" +
-            """|\bfindet\s+(?:\p{L}+\s+){0,2}nicht\s+statt\b|\babgesagt\s+werden\b|\b(?:ist|wurde)\s+(?:leider\s+)?abgesagt\b""" +
+            """|\b$SUBJECT\s+findet\s+(?:\p{L}+\s+){0,2}nicht\s+statt\b|\bfindet\s+(?:\p{L}+\s+)?$SUBJECT\s+(?:\p{L}+\s+)?nicht\s+statt\b""" +
+            """|\babgesagt\s+werden\b|\b(?:ist|wurde)\s+(?:leider\s+)?abgesagt\b""" +
             """|\bf(?:ä|ae)llt\s+leider\s+aus\b|\b(?:has\s+been|is)\s+cancell?ed\b|\bwill\s+not\s+take\s+place\b|\bhas\s+been\s+called\s+off\b""",
         RegexOption.IGNORE_CASE
     )
