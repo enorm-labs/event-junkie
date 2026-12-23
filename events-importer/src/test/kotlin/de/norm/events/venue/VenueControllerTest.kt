@@ -12,19 +12,6 @@ import java.time.Instant
 import java.time.LocalDate
 
 class VenueControllerTest : BaseControllerTest() {
-    /** Creates a venue via the API and returns the persisted [VenueResponse]. */
-    private fun createVenue(request: VenueRequest = VenueRequestFixtures.astra()): VenueResponse =
-        webTestClient
-            .post()
-            .uri("/api/admin/venues")
-            .bodyValue(request)
-            .exchange()
-            .expectStatus()
-            .isCreated
-            .expectBody<VenueResponse>()
-            .returnResult()
-            .responseBody!!
-
     private fun deleteVenue(id: Long) {
         webTestClient
             .delete()
@@ -126,7 +113,7 @@ class VenueControllerTest : BaseControllerTest() {
 
     @Test
     fun `GET all venues returns list`() {
-        val created = createVenue(VenueRequestFixtures.create(name = "Cassiopeia"))
+        val created = createVenue("Cassiopeia")
 
         val venues =
             webTestClient
@@ -152,7 +139,7 @@ class VenueControllerTest : BaseControllerTest() {
         // The case this endpoint had no test for, and the one #810 is about: a client that reads
         // once must be able to tell 3 rows from 3-of-5. Before the envelope both answers were the
         // same JSON array, and `apply-licence-review.py` wrote 20 of 86 sources reporting success.
-        repeat(5) { createVenue(VenueRequestFixtures.create(name = "Truncation Venue $it")) }
+        repeat(5) { createVenue("Truncation Venue $it") }
 
         val page =
             webTestClient
@@ -177,7 +164,7 @@ class VenueControllerTest : BaseControllerTest() {
         // The wiring is what this covers: WebFluxConfiguration constructs the resolver by hand, so
         // the cap reaches a request only if it is passed in. Spring's servlet-only
         // `spring.data.web.pageable.max-page-size` cannot do it here.
-        createVenue(VenueRequestFixtures.create(name = "Cap Venue"))
+        createVenue("Cap Venue")
 
         val page =
             webTestClient
@@ -213,8 +200,8 @@ class VenueControllerTest : BaseControllerTest() {
 
     @Test
     fun `PUT venue with name that collides with existing slug returns 409`() {
-        val first = createVenue(VenueRequestFixtures.create(name = "Über Club"))
-        val second = createVenue(VenueRequestFixtures.create(name = "Unique Venue"))
+        val first = createVenue("Über Club")
+        val second = createVenue("Unique Venue")
 
         // Renaming second venue to a name whose slug collides with the first
         webTestClient

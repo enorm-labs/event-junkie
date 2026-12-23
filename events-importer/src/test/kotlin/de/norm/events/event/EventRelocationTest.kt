@@ -1,8 +1,6 @@
 package de.norm.events.event
 
 import de.norm.events.BaseControllerTest
-import de.norm.events.venue.VenueRequestFixtures
-import de.norm.events.venue.VenueResponse
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
 import org.springframework.test.web.reactive.server.expectBody
@@ -50,18 +48,6 @@ class EventRelocationTest : BaseControllerTest() {
             .expectStatus()
             .isBadRequest
     }
-
-    private fun createVenue(name: String): VenueResponse =
-        webTestClient
-            .post()
-            .uri("/api/admin/venues")
-            .bodyValue(VenueRequestFixtures.create(name = name))
-            .exchange()
-            .expectStatus()
-            .isCreated
-            .expectBody<VenueResponse>()
-            .returnResult()
-            .responseBody!!
 
     private fun createEvent(body: ObjectNode): EventResponse =
         webTestClient

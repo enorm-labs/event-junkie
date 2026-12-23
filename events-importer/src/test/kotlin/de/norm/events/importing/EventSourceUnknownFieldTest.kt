@@ -1,8 +1,6 @@
 package de.norm.events.importing
 
 import de.norm.events.BaseControllerTest
-import de.norm.events.venue.VenueRequestFixtures
-import de.norm.events.venue.VenueResponse
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
 import io.kotest.matchers.string.shouldContain
@@ -19,18 +17,6 @@ import org.springframework.test.web.reactive.server.expectBody
  * are therefore about what the *response* says, not only about the status code.
  */
 class EventSourceUnknownFieldTest : BaseControllerTest() {
-    private fun createVenue(): VenueResponse =
-        webTestClient
-            .post()
-            .uri("/api/admin/venues")
-            .bodyValue(VenueRequestFixtures.astra())
-            .exchange()
-            .expectStatus()
-            .isCreated
-            .expectBody<VenueResponse>()
-            .returnResult()
-            .responseBody!!
-
     private fun createSource(): EventSourceResponse =
         webTestClient
             .post()

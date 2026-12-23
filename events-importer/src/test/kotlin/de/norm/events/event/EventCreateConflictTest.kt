@@ -6,8 +6,6 @@ import ch.qos.logback.classic.spi.ILoggingEvent
 import ch.qos.logback.core.read.ListAppender
 import de.norm.events.BaseControllerTest
 import de.norm.events.GlobalExceptionHandler
-import de.norm.events.venue.VenueRequestFixtures
-import de.norm.events.venue.VenueResponse
 import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.collections.shouldNotContain
 import io.kotest.matchers.shouldBe
@@ -75,18 +73,6 @@ class EventCreateConflictTest : BaseControllerTest() {
 
         second.slug shouldBe "2026-01-02-second-date-venue-residency"
     }
-
-    private fun createVenue(name: String): VenueResponse =
-        webTestClient
-            .post()
-            .uri("/api/admin/venues")
-            .bodyValue(VenueRequestFixtures.create(name = name))
-            .exchange()
-            .expectStatus()
-            .isCreated
-            .expectBody<VenueResponse>()
-            .returnResult()
-            .responseBody!!
 
     private fun post(request: EventRequest): WebTestClient.ResponseSpec =
         webTestClient

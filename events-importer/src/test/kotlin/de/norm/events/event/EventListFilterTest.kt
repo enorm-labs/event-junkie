@@ -4,8 +4,6 @@ import de.norm.events.BaseControllerTest
 import de.norm.events.artist.ArtistRequestFixtures
 import de.norm.events.artist.ArtistResponse
 import de.norm.events.common.PageResponse
-import de.norm.events.venue.VenueRequestFixtures
-import de.norm.events.venue.VenueResponse
 import io.kotest.assertions.assertSoftly
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.collections.shouldHaveSize
@@ -21,18 +19,6 @@ import java.util.Optional
 
 /** The filters of `GET /api/admin/events`: `venueId`, `date`, `artistId`, `q`, `from` and `featured`, alone and together. */
 class EventListFilterTest : BaseControllerTest() {
-    private fun createVenue(name: String): VenueResponse =
-        webTestClient
-            .post()
-            .uri("/api/admin/venues")
-            .bodyValue(VenueRequestFixtures.create(name = name))
-            .exchange()
-            .expectStatus()
-            .isCreated
-            .expectBody<VenueResponse>()
-            .returnResult()
-            .responseBody!!
-
     private fun createArtist(name: String): ArtistResponse =
         webTestClient
             .post()

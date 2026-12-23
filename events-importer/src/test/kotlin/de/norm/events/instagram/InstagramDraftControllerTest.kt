@@ -3,8 +3,6 @@ package de.norm.events.instagram
 import de.norm.events.BaseControllerTest
 import de.norm.events.event.EventRequestFixtures
 import de.norm.events.event.EventResponse
-import de.norm.events.venue.VenueRequestFixtures
-import de.norm.events.venue.VenueResponse
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.reactor.awaitSingle
 import kotlinx.coroutines.test.runTest
@@ -18,18 +16,6 @@ import java.time.OffsetDateTime
 class InstagramDraftControllerTest : BaseControllerTest() {
     @Autowired
     private lateinit var repository: InstagramDraftRepository
-
-    private fun createVenue(): VenueResponse =
-        webTestClient
-            .post()
-            .uri("/api/admin/venues")
-            .bodyValue(VenueRequestFixtures.create(name = "Draft Venue"))
-            .exchange()
-            .expectStatus()
-            .isCreated
-            .expectBody<VenueResponse>()
-            .returnResult()
-            .responseBody!!
 
     private fun post(
         id: String,
@@ -55,7 +41,7 @@ class InstagramDraftControllerTest : BaseControllerTest() {
     @Test
     fun `lists pending drafts, the soonest night first, with the caption`() =
         runTest {
-            seed(createVenue().id)
+            seed(createVenue("Draft Venue").id)
 
             webTestClient
                 .get()
@@ -77,7 +63,7 @@ class InstagramDraftControllerTest : BaseControllerTest() {
     @Test
     fun `approving one draft approves its night, links the event and drops the captions`() =
         runTest {
-            val venue = createVenue()
+            val venue = createVenue("Draft Venue")
             seed(venue.id)
             val created =
                 webTestClient
@@ -117,7 +103,7 @@ class InstagramDraftControllerTest : BaseControllerTest() {
     @Test
     fun `rejecting twice is a 409, and an unknown draft a 404`() =
         runTest {
-            seed(createVenue().id)
+            seed(createVenue("Draft Venue").id)
             val id = draftId("c")
 
             webTestClient
@@ -143,7 +129,7 @@ class InstagramDraftControllerTest : BaseControllerTest() {
     @Test
     fun `switching a venue off deletes its drafts, and switching it on lists it`() =
         runTest {
-            val venue = createVenue()
+            val venue = createVenue("Draft Venue")
             seed(venue.id)
 
             webTestClient

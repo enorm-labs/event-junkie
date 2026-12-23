@@ -4,7 +4,6 @@ import de.norm.events.BaseControllerTest
 import de.norm.events.common.PageResponse
 import de.norm.events.festival.FestivalRequest
 import de.norm.events.festival.FestivalResponse
-import de.norm.events.venue.VenueRequestFixtures
 import de.norm.events.venue.VenueResponse
 import io.kotest.assertions.assertSoftly
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
@@ -16,18 +15,6 @@ import java.time.LocalDate
 
 /** An event's festival (#3273): set, kept and cleared through the PUT, the `festivalId` filter, and the festival's count. */
 class EventFestivalTest : BaseControllerTest() {
-    private fun createVenue(name: String): VenueResponse =
-        webTestClient
-            .post()
-            .uri("/api/admin/venues")
-            .bodyValue(VenueRequestFixtures.create(name = name))
-            .exchange()
-            .expectStatus()
-            .isCreated
-            .expectBody<VenueResponse>()
-            .returnResult()
-            .responseBody!!
-
     private fun createFestival(
         name: String,
         firstDay: LocalDate = LocalDate.of(2027, 6, 21),

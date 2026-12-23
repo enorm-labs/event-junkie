@@ -5,6 +5,9 @@ import de.norm.events.importing.EventSourceRepository
 import de.norm.events.importing.SourceRole
 import de.norm.events.venue.VenueEntity
 import de.norm.events.venue.VenueRepository
+import de.norm.events.venue.VenueRequest
+import de.norm.events.venue.VenueRequestFixtures
+import de.norm.events.venue.VenueResponse
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.BeforeEach
 import org.springframework.beans.factory.annotation.Autowired
@@ -16,6 +19,7 @@ import org.springframework.context.annotation.Import
 import org.springframework.r2dbc.core.DatabaseClient
 import org.springframework.r2dbc.core.await
 import org.springframework.test.web.reactive.server.WebTestClient
+import org.springframework.test.web.reactive.server.expectBody
 import java.time.Duration
 
 /**
@@ -78,6 +82,21 @@ abstract class BaseControllerTest {
             )
         return SeededSource(venue, requireNotNull(source.id))
     }
+
+    /** Creates a venue through the admin API, as an editor would. */
+    protected fun createVenue(request: VenueRequest = VenueRequestFixtures.astra()): VenueResponse =
+        webTestClient
+            .post()
+            .uri("/api/admin/venues")
+            .bodyValue(request)
+            .exchange()
+            .expectStatus()
+            .isCreated
+            .expectBody<VenueResponse>()
+            .returnResult()
+            .responseBody!!
+
+    protected fun createVenue(name: String): VenueResponse = createVenue(VenueRequestFixtures.create(name = name))
 
     /**
      * The client every controller test issues requests through.

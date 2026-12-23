@@ -3,9 +3,6 @@ package de.norm.events.importing
 import de.norm.events.BaseControllerTest
 import de.norm.events.common.PageResponse
 import de.norm.events.scraper.EventSource
-import de.norm.events.venue.VenueRequest
-import de.norm.events.venue.VenueRequestFixtures
-import de.norm.events.venue.VenueResponse
 import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.ints.shouldBeGreaterThanOrEqual
 import io.kotest.matchers.nulls.shouldNotBeNull
@@ -26,18 +23,6 @@ import java.time.Instant
 class EventSourceControllerTest : BaseControllerTest() {
     @Autowired
     private lateinit var eventSourceRepository: EventSourceRepository
-
-    private fun createVenue(request: VenueRequest = VenueRequestFixtures.astra()): VenueResponse =
-        webTestClient
-            .post()
-            .uri("/api/admin/venues")
-            .bodyValue(request)
-            .exchange()
-            .expectStatus()
-            .isCreated
-            .expectBody<VenueResponse>()
-            .returnResult()
-            .responseBody!!
 
     private fun createSource(request: EventSourceCreateRequest): EventSourceResponse =
         webTestClient

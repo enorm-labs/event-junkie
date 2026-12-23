@@ -4,7 +4,6 @@ import de.norm.events.BaseControllerTest
 import de.norm.events.festival.FestivalLinker
 import de.norm.events.festival.FestivalRequest
 import de.norm.events.festival.FestivalResponse
-import de.norm.events.venue.VenueRequestFixtures
 import de.norm.events.venue.VenueResponse
 import io.kotest.assertions.assertSoftly
 import io.kotest.matchers.shouldBe
@@ -51,18 +50,6 @@ class EventFestivalMatchTest : BaseControllerTest() {
             .expectStatus()
             .isCreated
             .expectBody<FestivalResponse>()
-            .returnResult()
-            .responseBody!!
-
-    private fun createVenue(name: String): VenueResponse =
-        webTestClient
-            .post()
-            .uri("/api/admin/venues")
-            .bodyValue(VenueRequestFixtures.create(name = name))
-            .exchange()
-            .expectStatus()
-            .isCreated
-            .expectBody<VenueResponse>()
             .returnResult()
             .responseBody!!
 

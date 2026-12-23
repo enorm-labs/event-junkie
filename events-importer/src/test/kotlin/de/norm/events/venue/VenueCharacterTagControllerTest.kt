@@ -7,19 +7,6 @@ import org.junit.jupiter.api.Test
 import org.springframework.test.web.reactive.server.expectBody
 
 class VenueCharacterTagControllerTest : BaseControllerTest() {
-    private fun createVenue(): Long =
-        webTestClient
-            .post()
-            .uri("/api/admin/venues")
-            .bodyValue(VenueRequestFixtures.astra())
-            .exchange()
-            .expectStatus()
-            .isCreated
-            .expectBody<VenueResponse>()
-            .returnResult()
-            .responseBody!!
-            .id
-
     private fun put(
         venueId: Long,
         tag: String,
@@ -43,7 +30,7 @@ class VenueCharacterTagControllerTest : BaseControllerTest() {
 
     @Test
     fun `PUT sets a tag, a second PUT replaces its source, DELETE removes it`() {
-        val id = createVenue()
+        val id = createVenue().id
 
         put(id, "awareness-team", "https://example.com/awareness").expectStatus().isOk
         put(id, "queer", "https://example.com/about")
@@ -80,7 +67,7 @@ class VenueCharacterTagControllerTest : BaseControllerTest() {
 
     @Test
     fun `an unknown tag is a 400 that names the vocabulary`() {
-        val id = createVenue()
+        val id = createVenue().id
         put(id, "open-air", "https://example.com/about")
             .expectStatus()
             .isBadRequest
@@ -94,7 +81,7 @@ class VenueCharacterTagControllerTest : BaseControllerTest() {
 
     @Test
     fun `a tag without an http source URL is a 400`() {
-        val id = createVenue()
+        val id = createVenue().id
         put(id, "queer", "").expectStatus().isBadRequest
         put(id, "queer", "so36.com/about").expectStatus().isBadRequest
         list(id) shouldBe emptyList()
@@ -113,7 +100,7 @@ class VenueCharacterTagControllerTest : BaseControllerTest() {
 
     @Test
     fun `deleting the venue deletes its tags`() {
-        val id = createVenue()
+        val id = createVenue().id
         put(id, "queer", "https://example.com/about").expectStatus().isOk
         webTestClient
             .delete()
