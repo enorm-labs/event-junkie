@@ -38,10 +38,11 @@ listed, with a warning when it is one of those. The score knows nothing about ta
 `--picks` takes that many events in all in place of a count a day (`week`, `weekend` and `gems`). The days share them
 evenly, the earlier days take the extra, and each venue comes once.
 
-No event is suggested twice in one week or in two posts in a row. A post folder under `temp/instagram` (or `--posts`)
-whose `post.json` is marked as posted counts when it was posted in the last 7 days, and the post posted last counts
-always. A story is not a post, so a `tonight` story neither counts nor leaves anything out. A pick still goes through,
-with a warning that names the earlier post.
+No event is suggested twice in one week or in two posts in a row. A post folder under
+`~/.local/state/event-junkie/instagram` (or `--posts`), where post-slides.py keeps the posts, whose `post.json` is
+marked as posted counts when it was posted in the last 7 days, and the post posted last counts always. A story is not a
+post, so a `tonight` story neither counts nor leaves anything out. A pick still goes through, with a warning that names
+the earlier post.
 
 `post-slides.py` turns the same suggestions into the slides and the caption.
 """
@@ -60,7 +61,7 @@ from admin_api import ENVS, PAGE_SIZE, forward_refusal, http_request, importer_u
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 MESSAGES = ROOT / "events-frontend/src/i18n/messages/en/events.json"
-POSTS = ROOT / "temp/instagram"
+POSTS = pathlib.Path.home() / ".local/state/event-junkie/instagram"  # where post-slides.py keeps them
 USER_AGENT = "event-junkie-spike/0.1 ( https://github.com/enorm-labs/event-junkie )"
 SITE = "https://event-junkie.de"
 PAUSE = 0.2
@@ -473,7 +474,7 @@ def add_arguments(parser, extra=()):
         type=pathlib.Path,
         default=POSTS,
         metavar="DIR",
-        help="the post folders whose posted events are not suggested again (default temp/instagram)",
+        help="the post folders whose posted events are not suggested again (default: where post-slides.py keeps them)",
     )
 
 

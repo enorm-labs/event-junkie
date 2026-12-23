@@ -11,7 +11,8 @@ finding: a person opens it in the app. An account confirmed as right goes into `
 run lists it again.
 
 The nightly Instagram pass shares the rate limit, so the run stops when Meta reports 75 % of it used. Today's answers
-are kept in `temp/instagram/links.tsv`, and the next run goes on from there.
+are kept in `~/.local/state/event-junkie/instagram/links.tsv`, beside post-slides.py's posts, and the next run goes
+on from there.
 
 Exit code: 0 with nothing to look at, 1 with an account to look at, 2 when the run stopped before the end.
 """
@@ -33,7 +34,7 @@ from admin_api import add_env_argument, http_get, importer_for, pages  # noqa: E
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CONFIRMED = ROOT / "docs/instagram/unreadable.tsv"
-ANSWERS = ROOT / "temp/instagram/links.tsv"
+ANSWERS = pathlib.Path.home() / ".local/state/event-junkie/instagram/links.tsv"
 GRAPH = "https://graph.facebook.com/v26.0/17841471622815307"
 UNREADABLE = 110
 MAX_USAGE = 75

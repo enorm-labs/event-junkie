@@ -11,7 +11,8 @@ ahead, the most events in the next 30 days first, then the acts billed in the ne
 link to a post names no account and is left out, and so is a handle seen before.
 
 No script presses Follow: Instagram's API has no call for it, and Meta's terms forbid automating it. The queue and the
-followed list are in `temp/instagram/follow/`, never in the repository, because an act's handle is personal data.
+followed list are in `~/.local/state/event-junkie/instagram/follow/`, beside post-slides.py's posts, never in the
+repository, because an act's handle is personal data.
 """
 
 import argparse
@@ -27,7 +28,7 @@ from admin_api import add_env_argument, http_get, http_request, importer_for, pa
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 EXTRA = ROOT / "docs/instagram/follow-extra.tsv"
-STATE = ROOT / "temp/instagram/follow"
+STATE = pathlib.Path.home() / ".local/state/event-junkie/instagram/follow"
 SITE = "https://event-junkie.de"
 USER_AGENT = "event-junkie-spike/0.1 ( https://github.com/enorm-labs/event-junkie )"
 PER_DAY = 10

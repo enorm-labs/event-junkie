@@ -131,11 +131,11 @@ Never a flyer, a venue's own promo picture, or a picture from Instagram, Faceboo
 
 ## Steps
 
-1. **Work in the main checkout.** `temp/instagram/` is gitignored, and `/daily-check` reads it there.
+1. **Any checkout will do.** The posts are in `~/.local/state/event-junkie/instagram/`, outside every checkout, so a worktree sees the ones `/daily-check` sees. They never go into git. The slides of a post go 14 days after it was posted, its `post.json` and caption stay.
 2. **Without an argument**, run `python3 scripts/post-slides.py due` and take the post it names. With none due, ask which one.
 3. **Draft.** `python3 scripts/post-slides.py draft <kind>`, or `draft spotlight <subject> --from <from>` for a `spotlight-<subject>` row. A `tonight` story is drafted on its day. Without the forward from `scripts/ej.sh up production` it runs without the operator's picks:
    say so. `fresh` stops without it: only the admin API tells when an event was added. It leaves out a venue whose first
-   event is that new, and names a venue with many new events, which may be re-keyed rather than announcing: check those. For a big date, write `temp/instagram/<first day>-<name>/post.json` yourself, in the shape of a draft, with the first day and the name of its calendar row. Take the events
+   event is that new, and names a venue with many new events, which may be re-keyed rather than announcing: check those. For a big date, write `~/.local/state/event-junkie/instagram/<first day>-<name>/post.json` yourself, in the shape of a draft, with the first day and the name of its calendar row. Take the events
    from `scripts/post-picks.py week --from <day> --to <day> --per-day 20`, then run `python3 scripts/post-slides.py rotate <folder>`.
 4. **Edit** the post file by the rules above: the events, the titles, the notes, the headline and the caption.
 5. **Build.** `python3 scripts/post-slides.py build <folder>`. It refuses an event that is off, and names a text that does not fit. Fix the post file, and
