@@ -1,6 +1,5 @@
 package de.norm.events.scraper.theaterschiffpotsdam
 
-import de.norm.events.common.BERLIN
 import de.norm.events.event.ArtistRole
 import de.norm.events.scraper.FetchResult
 import de.norm.events.scraper.HtmlFetcher
@@ -19,18 +18,16 @@ import kotlinx.coroutines.test.runTest
 import org.jsoup.Jsoup
 import org.junit.jupiter.api.Test
 import java.math.BigDecimal
-import java.time.Clock
-import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
 
-/** Unit tests for [TheaterschiffPotsdamWebsiteImporter] and the production page, with both listing pages behind a mocked fetcher. */
+/** Unit tests for [TheaterschiffPotsdamWebsiteImporter] and a showing's page, with the listing behind a mocked fetcher. */
 class TheaterschiffPotsdamWebsiteImporterTest {
     private val htmlFetcher: HtmlFetcher = mockk()
-    private val importer = TheaterschiffPotsdamWebsiteImporter(htmlFetcher, Clock.fixed(Instant.parse("2026-12-16T10:00:00Z"), BERLIN))
+    private val importer = TheaterschiffPotsdamWebsiteImporter(htmlFetcher)
 
     @Test
-    fun `importEvents walks both pages and fills each run from its production page`() =
+    fun `importEvents reads the listing and fills a showing from its own page`() =
         runTest {
             coEvery { htmlFetcher.fetch(LISTING, any(), any(), any()) } returns
                 FetchResult.Success(
@@ -39,56 +36,70 @@ class TheaterschiffPotsdamWebsiteImporterTest {
                     lastModified = null
                 )
             coEvery { htmlFetcher.fetchDocument(any()) } answers { Jsoup.parse("<main></main>", firstArg<String>()) }
-            coEvery { htmlFetcher.fetchDocument(PAGE_2) } returns fixtureDocument("theaterschiffpotsdam/theaterschiffpotsdam-spielplan-2.html", PAGE_2)
-            coEvery { htmlFetcher.fetchDocument(WILLKOMMEN) } returns fixtureDocument("theaterschiffpotsdam/theaterschiffpotsdam-willkommen.html", WILLKOMMEN)
+            coEvery { htmlFetcher.fetchDocument(WILLKOMMEN) } returns
+                fixtureDocument("theaterschiffpotsdam/theaterschiffpotsdam-herzlich-willkommen-17a.html", WILLKOMMEN)
 
             val result = importer.importEvents(LISTING)
 
             result.shouldBeInstanceOf<ImportResult.Success>()
-            result.events shouldHaveSize 19
-            val run = result.events.filter { it.sourceUrl == WILLKOMMEN }
-            run shouldHaveSize 10
-            run.forEach {
-                it.pricePresale shouldBe BigDecimal("26")
-                it.priceBoxOffice shouldBe BigDecimal("29")
-                it.description.shouldNotBeNull() shouldStartWith "Wo verläuft die unsichtbare Linie"
-            }
+            result.events shouldHaveSize 18
+            val showing = result.events.single { it.sourceUrl == WILLKOMMEN }
+            showing.pricePresale shouldBe BigDecimal("26")
+            showing.priceBoxOffice shouldBe BigDecimal("29")
+            showing.description.shouldNotBeNull() shouldStartWith "Wo verläuft die unsichtbare Linie"
+            showing.artists.first() shouldBe ScrapedArtist("Luchanna", ArtistRole.HEADLINER)
         }
 
     @Test
-    fun `a production page bills its credits, sets the doors for the start it names, and drops a run at another house`() {
-        val production =
-            TheaterschiffPotsdamProductionPageScraper().scrape(
-                fixtureDocument("theaterschiffpotsdam/theaterschiffpotsdam-jazzzaubernacht.html", JAZZ)
-            )
+    fun `a showing's page bills the performers after Mit, leaving the director out`() {
+        val production = page("theaterschiffpotsdam-herzlich-willkommen-17a.html", WILLKOMMEN)
 
-        production.shouldNotBeNull()
-        production.place shouldBe "Französische Kirche Potsdam (Charlottenstraße 55-58, 14467 Potsdam)"
-        production.artists.map { it.name } shouldBe listOf("Alexey Wagner", "Andrej Lakisov", "Ralf Benschu", "Jens Goldhardt")
-        production.doorsByStart shouldBe mapOf(LocalTime.of(19, 30) to LocalTime.of(19, 0))
-        production.applyTo(row()) shouldBe null
-        production.copy(place = "Theaterschiff Potsdam").applyTo(row()).shouldNotBeNull().let {
-            it.doorsTime shouldBe LocalTime.of(19, 0)
+        production.place shouldBe "Theaterschiff Potsdam"
+        production.artists.map { it.name } shouldBe
+            listOf("Luchanna", "Alexander Novak", "Sarah Hofmann", "Actoniya Glass", "the Halfes", "Maxim Voronin", "Duo LazAria")
+    }
+
+    @Test
+    fun `a reading's page bills both readers, and its prices fill the row`() {
+        val production = page("theaterschiffpotsdam-skizze-eines-sommers.html", SKIZZE)
+
+        production.artists.map { it.name } shouldBe listOf("Isabell Gerschke", "Christian Näthe")
+        production.applyTo(row()).shouldNotBeNull().let {
             it.pricePresale shouldBe BigDecimal("26")
             it.priceBoxOffice shouldBe BigDecimal("29")
-            it.artists.first() shouldBe ScrapedArtist("Alexey Wagner", ArtistRole.HEADLINER)
+            it.doorsTime shouldBe null
         }
     }
 
+    @Test
+    fun `a credits line without Mit bills every name, and its closing u_A_ is no act`() {
+        page("theaterschiffpotsdam-silvesterknaller.html", SILVESTER).artists.map { it.name } shouldBe listOf("Ivan Luzan", "Luchanna", "Duo LazAria")
+    }
+
+    @Test
+    fun `a page that names another house drops the row`() {
+        page("theaterschiffpotsdam-skizze-eines-sommers.html", SKIZZE).copy(place = "Französische Kirche Potsdam").applyTo(row()) shouldBe null
+    }
+
+    private fun page(
+        fixture: String,
+        url: String
+    ) = TheaterschiffPotsdamProductionPageScraper().scrape(fixtureDocument("theaterschiffpotsdam/$fixture", url)).shouldNotBeNull()
+
     private fun row() =
         ScrapedEvent(
-            title = "Jazz-Zaubernacht #3",
-            eventDate = LocalDate.of(2026, 12, 18),
+            title = "Skizze eines Sommers",
+            eventDate = LocalDate.of(2027, 2, 19),
             startTime = LocalTime.of(19, 30),
-            sourceUrl = JAZZ,
-            sourceId = "theaterschiff_potsdam:jazzzaubernacht-3-2026-12-18-1930"
+            sourceUrl = SKIZZE,
+            sourceId = "theaterschiff_potsdam:2027-02-19-1930"
         )
 
     private companion object {
         const val BASE = "https://www.theaterschiff-potsdam.de"
-        const val LISTING = "$BASE/spielplan-tickets/"
-        const val PAGE_2 = "$BASE/spielplan-tickets/page/2/"
-        const val WILLKOMMEN = "$BASE/repertoire-2/willkommen-oder-zutritt-verboten/"
-        const val JAZZ = "$BASE/repertoire-2/jazzzaubernacht-3/"
+        const val LISTING = "$BASE/spielplan/"
+        const val WILLKOMMEN = "$BASE/frei/herzlich-willkommen-zutritt-verboten-17a/"
+        const val SKIZZE = "$BASE/frei/skizze-eines-sommers-02-19/"
+        const val SILVESTER = "$BASE/frei/silvesterknaller/"
     }
 }
