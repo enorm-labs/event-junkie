@@ -27,6 +27,7 @@ class HansOttoTheaterSpielplanScraperTest {
         events shouldHaveSize 69
         events.map { it.sourceId }.distinct() shouldHaveSize events.size
         events.filter { it.endTime != null && it.endDate == null }.shouldBeEmpty()
+        events.map { it.status }.distinct() shouldContainExactly listOf("SCHEDULED")
     }
 
     @Test

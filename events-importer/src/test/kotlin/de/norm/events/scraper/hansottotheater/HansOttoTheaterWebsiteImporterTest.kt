@@ -67,4 +67,27 @@ class HansOttoTheaterWebsiteImporterTest {
             performance.description.shouldBeNull()
             performance.detailUnavailable shouldBe true
         }
+
+    @Test
+    fun `cancels the performance its production page marks cancelled`() =
+        runTest {
+            coEvery { htmlFetcher.fetchDocument(match { it.startsWith(zauberfloete) }) } answers
+                { fixtureDocument("hansottotheater/hansottotheater-die-zauberfloete-cancelled.html", firstArg()) }
+
+            val result = importer.importEvents(sourceUrl)
+
+            result.shouldBeInstanceOf<ImportResult.Success>()
+            val status = result.events.filter { it.sourceUrl.startsWith(zauberfloete) }.associate { it.sourceId to it.status }
+            status shouldBe
+                mapOf(
+                    "hans_otto_theater:4166" to "SCHEDULED",
+                    "hans_otto_theater:4175" to "CANCELLED",
+                    "hans_otto_theater:4226" to "SCHEDULED",
+                    "hans_otto_theater:4258" to "SCHEDULED"
+                )
+            result.events
+                .filterNot { it.sourceUrl.startsWith(zauberfloete) }
+                .map { it.status }
+                .distinct() shouldBe listOf("SCHEDULED")
+        }
 }
