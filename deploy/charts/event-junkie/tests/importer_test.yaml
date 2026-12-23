@@ -398,7 +398,7 @@ tests:
           path: spec.template.spec.initContainers[0].env
           content:
             name: IMGPROXY_MAX_SRC_FILE_SIZE
-            value: "8388608"
+            value: "16777216"
       - equal:
           path: spec.template.spec.initContainers[0].resources.limits.memory
           value: 512Mi

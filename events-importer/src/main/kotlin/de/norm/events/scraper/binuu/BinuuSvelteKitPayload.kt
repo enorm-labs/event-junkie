@@ -133,7 +133,7 @@ internal fun JsonNode.stringList(field: String): List<String> =
  * The absolute image URL from the nested `image.url`, prefixing the PocketBase file base for a
  * relative path. `null` without an image.
  *
- * A PocketBase file is the venue's print original, up to 18 MB, above the image fetch's 8 MiB cap
+ * A PocketBase file is the venue's print original, up to 18 MB, above the image fetch's 16 MiB cap
  * (#2092). The URL asks for [BINUU_THUMB] instead, the size the venue's own `og:image` uses.
  */
 internal fun JsonNode.binuuImageUrl(): String? {

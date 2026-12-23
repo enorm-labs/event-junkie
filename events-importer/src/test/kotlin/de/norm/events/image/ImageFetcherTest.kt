@@ -235,13 +235,10 @@ class ImageFetcherTest {
         }
 
     @Test
-    fun `reports the codec buffer limit as a size refusal, not a transport fault`() =
+    fun `reads an image larger than the scrapers' codec limit`() =
         runTest {
-            // The bug this pins: `maxBytes` defaults to the same 8MB as
-            // `spring.http.codecs.max-in-memory-size`, so the codec throws before `describe` ever
-            // measures anything. Without the translation the row reads
-            // "fetch failed: DataBufferLimitException", and an operator debugging a missing image
-            // goes looking at the network.
+            // The bug this pins: the fetch read its body through the codec, whose 8 MB limit every
+            // scraper shares, so raising `maxBytes` alone changed nothing (#6217, #7289).
             val tinyBuffer =
                 WebClient
                     .builder()
@@ -254,11 +251,43 @@ class ImageFetcherTest {
                     validator = permissiveValidator(),
                     properties = ImageProperties(fetchEnabled = true)
                 )
-            // Four kilobytes against a one-kilobyte codec limit. The content is irrelevant: the
-            // codec throws at `awaitBody`, before anything sniffs or measures it.
-            server.enqueue(imageResponse(ByteArray(4096)))
+            val png = noisePng(width = 64, height = 64)
+            server.enqueue(imageResponse(png))
 
             val result = fetcher.fetch(url())
+
+            result.shouldBeInstanceOf<ImageFetchResult.Success>()
+            result.byteSize shouldBe png.size.toLong()
+        }
+
+    @Test
+    fun `accepts a 12 MiB image under the default limit`() =
+        runTest {
+            // A print-size poster, the case #7289 raised the limit for. Padding after the PNG's end keeps the header readable.
+            val padded = pngBytes(width = 200, height = 200) + ByteArray(12 * 1024 * 1024)
+            server.enqueue(imageResponse(padded))
+
+            val result = fetcher().fetch(url())
+
+            result.shouldBeInstanceOf<ImageFetchResult.Success>()
+            result.byteSize shouldBe padded.size.toLong()
+        }
+
+    @Test
+    fun `cuts off a body over the limit that declares no length, as a size refusal`() =
+        runTest {
+            // Without the translation the row reads "fetch failed: DataBufferLimitException", and an
+            // operator debugging a missing image goes looking at the network.
+            server.enqueue(
+                MockResponse
+                    .Builder()
+                    .code(200)
+                    .setHeader("Content-Type", "image/png")
+                    .chunkedBody(Buffer().write(pngBytes(width = 200, height = 200)), 64)
+                    .build()
+            )
+
+            val result = fetcher(ImageProperties(fetchEnabled = true, maxBytes = 64)).fetch(url())
 
             result.shouldBeInstanceOf<ImageFetchResult.Rejected>()
             result.reason shouldContain "buffer limit"
@@ -388,6 +417,17 @@ class ImageFetcherTest {
         ByteArrayOutputStream()
             .also { ImageIO.write(BufferedImage(width, height, BufferedImage.TYPE_INT_RGB), "png", it) }
             .toByteArray()
+
+    /** A PNG that does not compress, so its size grows with its pixels. */
+    private fun noisePng(
+        width: Int,
+        height: Int
+    ): ByteArray {
+        val random = java.util.Random(7289)
+        val image = BufferedImage(width, height, BufferedImage.TYPE_INT_RGB)
+        for (x in 0 until width) for (y in 0 until height) image.setRGB(x, y, random.nextInt())
+        return ByteArrayOutputStream().also { ImageIO.write(image, "png", it) }.toByteArray()
+    }
 
     private fun sha256Hex(bytes: ByteArray): String =
         java.security.MessageDigest
