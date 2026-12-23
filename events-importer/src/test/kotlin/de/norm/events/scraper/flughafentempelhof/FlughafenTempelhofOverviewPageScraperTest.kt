@@ -76,6 +76,13 @@ class FlughafenTempelhofOverviewPageScraperTest {
     }
 
     @Test
+    fun `bills no act for a concert titled for its occasion, but keeps an act whose name only starts with the word`() {
+        thfArtists("Neujahrskonzert des Ensembles APLHORN.BERLIN", null, EventType.CONCERT.name) shouldHaveSize 0
+        thfArtists("Konzertchor Tempelhof", null, EventType.CONCERT.name).map { it.name } shouldContainExactly listOf("Konzertchor Tempelhof")
+        thfArtists("Harry Styles", "Together, Together", EventType.CONCERT.name).map { it.name } shouldContainExactly listOf("Harry Styles")
+    }
+
+    @Test
     fun `a page without cards is an empty list`() {
         scraper.scrape(Jsoup.parse("<html></html>", BASE_URL), BASE_URL) shouldHaveSize 0
     }
