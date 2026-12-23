@@ -132,7 +132,7 @@ check_tools() {
         check_colima_ports
     fi
     if [ "${1:-}" = operator ]; then
-        for tool in wg-quick kubectl kubectx k9s sops age gpg scw; do
+        for tool in wg-quick kubectl kubectx k9s sops age gpg scw gcloud; do
             if command -v "$tool" >/dev/null; then ok "$tool"; else miss "$tool"; fi
         done
     fi
