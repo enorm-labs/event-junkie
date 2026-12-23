@@ -90,6 +90,11 @@ def main():
         queue = m.read_rows(state / "queue.tsv", m.FIELDS)
         m.mark(["https://www.instagram.com/p/ABC/", "https://www.instagram.com/p/ABC"], "done", state, DAY)
         handled = m.handled_links(state)
+        old_day = str(DAY - datetime.timedelta(days=m.HANDLED_DAYS + 1))
+        rows_now = m.handled_rows(state) + [{"date": old_day, "permalink": "https://x/old/", "outcome": "done"}]
+        m.write_rows(state / "handled.tsv", m.HANDLED_FIELDS, rows_now)
+        m.mark(["https://x/new/"], "skip", state, DAY)
+        after_forget = m.handled_links(state)
         left = m.due(queue, handled)
         pairs = m.handled_pairs(state)
         past = m.merged(queue, [], set(), NOW + datetime.timedelta(days=5))
@@ -139,6 +144,10 @@ def main():
         ("never read first, then soon, then far, then read before", order == ["soon", "far", "read-before"]),
         ("a link marks the post once, with or without a slash", handled == {"https://www.instagram.com/p/ABC/"}),
         ("a handled post never comes again", left == []),
+        (
+            "a link handled over 30 days ago is deleted",
+            after_forget == {"https://www.instagram.com/p/ABC/", "https://x/new/"},
+        ),
         ("a past event's row drops out", past == []),
         ("an event started an hour ago drops out", started == []),
         ("one post per account and event, the newest", [r["permalink"] for r in twice] == ["https://x/2/"]),
