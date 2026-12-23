@@ -44,6 +44,8 @@ curl -s 'http://localhost:28081/api/admin/venues/manual' | jq -r 'sort_by(.progr
 scripts/instagram-posts.sh <handle>                # an Instagram-only venue's recent posts, through Business Discovery
 scripts/o2-query.sh production traffic --hours 336 | jq -r '.days[] | [.day, .frontend.page_loads, .bff.sessions, .bff.night_sessions] | @tsv'  # sessions per day
 scripts/counters.sh production | jq -r '.events[:3][] | [.views, .ticketClicks, .title] | @tsv'  # the most-viewed events of the last 14 days, with their ticket clicks
+python3 scripts/search-console.py summary | jq -c '.weeks[], .sitemaps[]'  # Google Search clicks and impressions per week, and the sitemap status
+python3 scripts/search-console.py inspect | jq -c '.indexed, .by_kind'      # how many of a sample of 20 detail pages Google has indexed
 python3 scripts/post-slides.py due                 # the Instagram post of the day, if there is one
 python3 scripts/post-publish.py comments --days 1  # the new comments on our posts without a reply from us
 ```
@@ -65,6 +67,8 @@ python3 scripts/post-publish.py comments --days 1  # the new comments on our pos
 7. **Logs.** `/log-check` sorts both clusters' logs and alerts into noise, known, explained and new.
    **Traffic.** Compare yesterday's sessions with the same day last week. Night sessions above about 60 on two nights can be a crawler that runs the SPA.
    `/traffic` checks for one. It also adds the account counts and the counters: top events, feature use and clicks per ticket shop.
+   **Search.** Compare last week's Google clicks and impressions with the week before. A sitemap error is a defect. If few of the sampled
+   detail pages are indexed for a week, ADR-014's trigger for server rendering holds. `/seo-check` reads both.
 8. **The data.** Read each flagged row of `new-artists.sh`, for artists and for promoters. Then read the worklist summary, one row per issue and venue. `/worklist` gives each row a
    verdict, writes issue drafts and proposes hand fixes. It changes nothing until you name the fixes to apply.
    Then work the admin app's review pages: "Suggested fixes", "Instagram drafts", "Artists to review" and "Venues to review". `/admin-review` gives

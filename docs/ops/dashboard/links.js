@@ -285,8 +285,8 @@ window.EJ_LINKS = {
         {
           "url": "https://search.google.com/search-console?resource_id=sc-domain%3Aevent-junkie.de&hl=de",
           "label": "search.google.com/search-console?resource_id=sc-domain%3Aevent-junkie.de&hl=de",
-          "what": "<strong>Google Search Console</strong>, domain property for <code>event-junkie.de</code>: indexing, the sitemap, rich results (#288)",
-          "whatText": "Google Search Console, domain property for event-junkie.de: indexing, the sitemap, rich results (#288)",
+          "what": "<strong>Google Search Console</strong>, domain property for <code>event-junkie.de</code>: indexing, the sitemap, rich results (#288). The API is read through the Google Cloud project <code>event-junkie-seo</code> (<code>scripts/search-console.py</code>)",
+          "whatText": "Google Search Console, domain property for event-junkie.de: indexing, the sitemap, rich results (#288). The API is read through the Google Cloud project event-junkie-seo (scripts/search-console.py)",
           "status": "Verified 2026-09-25 by DNS TXT",
           "statusText": "Verified 2026-09-25 by DNS TXT"
         },
@@ -1175,6 +1175,14 @@ window.EJ_LINKS = {
         {
           "command": "scripts/counters.sh production | jq -r '.events[:3][] | [.views, .ticketClicks, .title] | @tsv'",
           "note": "the most-viewed events of the last 14 days, with their ticket clicks"
+        },
+        {
+          "command": "python3 scripts/search-console.py summary | jq -c '.weeks[], .sitemaps[]'",
+          "note": "Google Search clicks and impressions per week, and the sitemap status"
+        },
+        {
+          "command": "python3 scripts/search-console.py inspect | jq -c '.indexed, .by_kind'",
+          "note": "how many of a sample of 20 detail pages Google has indexed"
         },
         {
           "command": "python3 scripts/post-slides.py due",
