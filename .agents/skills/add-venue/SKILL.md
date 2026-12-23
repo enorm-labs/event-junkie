@@ -63,8 +63,9 @@ A borderline case is a question for the operator, not a call to make.
     - **Never fill `district` from a geocoder**: pick it from the address, one of the 23 pre-2001 districts or `potsdam`, and flag one that sits on a border.
 
 4. **Photo, optional.** Only a picture with a stated licence from Wikimedia Commons or Flickr, never one from the venue's site (#808). Propose it as a
-   `docs/venue-images/REVIEWED.tsv` row for the operator to mark `CONFIRMED`; `scripts/venue-images.py` writes it after the deploy. No photo is fine: the
-   card draws a poster.
+   `docs/venue-images/REVIEWED.tsv` row for the operator to mark `CONFIRMED`, and give them each candidate's file-page link; `scripts/venue-images.py` writes it after the deploy. The pull request
+   shows each confirmed photo, as [`/scaffold-importer` § 6](../scaffold-importer/SKILL.md#6-register-the-source) writes the `### Venue picture`
+   section. No photo is fine: the card draws a poster.
 
     **Character tags, optional** (#2379): `queer`, `diy-collective`, `awareness-team` and the rest of `TAGS` in `scripts/venue-character-tags.py`. Only a
     tag the venue states in its own words. Propose it as a `docs/venue-character-tags/PROPOSED.tsv` row with the page and the sentence, and `verified`

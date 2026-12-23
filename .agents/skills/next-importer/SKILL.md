@@ -96,8 +96,8 @@ In `docs/EVENT_DATA_SOURCES.md`:
   `scripts/sources-parity.sh` checks both against the rows and the `EventSource` entries; run it again after a rebase.
 - Check the venue file under `http/importer/seed/venues/` holds the source and `scripts/dev-seed-parity.sh check` passes (`/scaffold-importer` § 6).
 - Check `docs/venue-images/REVIEWED.tsv` holds the venue's row (`/scaffold-importer` § 6). Ask the operator to confirm the picture before you open
-  the PR. Under `/loop` with nobody to answer, open the PR without the row. Name the candidates in its body, and leave the `venue-images.py` steps out of
-  `## After deploy`, because they would write nothing.
+  the PR, and show it in the PR's `### Venue picture` section. Under `/loop` with nobody to answer, open the PR without the row. Show the candidates in
+  that section, and leave the `venue-images.py` steps out of `## After deploy`, because they would write nothing.
 
 ### 7. Ship, or stop
 
