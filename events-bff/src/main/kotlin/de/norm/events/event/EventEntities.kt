@@ -76,9 +76,7 @@ data class EventEntity(
     fun requiredId(): Long = requireNotNull(id) { "Persisted event must have an ID" }
 }
 
-/**
- * Read-only R2DBC entity mapped to the `event_artist` join table.
- */
+/** Read-only; the importer owns it. */
 @Table("event_artist")
 data class EventArtistEntity(
     @Id val id: Long? = null,
@@ -90,7 +88,6 @@ data class EventArtistEntity(
     val stage: String? = null,
     /** When the act's set starts, where the venue publishes a running order. */
     val setStart: Instant? = null,
-    /** When the act's set ends. */
     val setEnd: Instant? = null,
     /** The slot the act shares with the acts of the same number, or null for a solo set (#5745). */
     val slot: Int? = null,
@@ -98,9 +95,7 @@ data class EventArtistEntity(
     val slotJoin: String? = null
 )
 
-/**
- * Read-only R2DBC entity mapped to the `event_promoter` join table.
- */
+/** Read-only; the importer owns it. */
 @Table("event_promoter")
 data class EventPromoterEntity(
     @Id val id: Long? = null,

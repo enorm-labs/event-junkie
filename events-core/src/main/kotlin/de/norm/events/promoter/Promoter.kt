@@ -11,7 +11,6 @@ import java.time.Instant
 data class Promoter(
     /** Database primary key, `null` before persistence. */
     val id: Long? = null,
-    /** Display name of the promoter. */
     val name: String,
     /** URL-friendly identifier, derived from the name. Example: `"36-concerts"` */
     val slug: String,
@@ -41,9 +40,9 @@ data class Promoter(
      * recorded or absent on purpose. Null for every row an import minted and nobody looked at.
      */
     val reviewedAt: Instant? = null,
-    /** Timestamp when this record was first created. Set by the database. */
+    /** Set by the database. */
     val createdAt: Instant? = null,
-    /** Timestamp when this record was last modified. Set by the database. */
+    /** Set by the database. */
     val updatedAt: Instant? = null
 ) {
     fun requiredId(): Long = requireNotNull(id) { "Persisted promoter must have an ID" }

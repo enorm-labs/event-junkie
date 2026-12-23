@@ -28,7 +28,6 @@ class EventImportServiceCleanupTest : EventImportServiceTestBase() {
                 val src = source()
                 val eventDate = LocalDate.of(2026, 6, 15)
 
-                // Currently scraped events
                 val scrapedEvents =
                     listOf(
                         scrapedEvent(title = "Active Event", sourceId = "cassiopeia:active", eventDate = eventDate)

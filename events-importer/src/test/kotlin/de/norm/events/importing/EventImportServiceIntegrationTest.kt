@@ -315,7 +315,6 @@ class EventImportServiceIntegrationTest : BaseControllerTest() {
                 val refreshedSource = eventSourceRepository.findBySlug("test-source")!!
                 eventImportService.importFromSource(refreshedSource)
 
-                // The stale event should have been removed
                 val activeEvents = eventRepository.findBySourceIdIn(listOf("cassiopeia:active")).toList()
                 activeEvents shouldHaveSize 1
                 activeEvents.first().title shouldBe "Active Event"
@@ -342,7 +341,7 @@ class EventImportServiceIntegrationTest : BaseControllerTest() {
                 val source = eventSourceRepository.findBySlug("test-source")!!
                 eventImportService.importFromSource(source)
 
-                // Second import returns empty list — events should NOT be deleted
+                // Second import returns an empty list
                 stubImporterSuccess(emptyList())
                 val refreshedSource = eventSourceRepository.findBySlug("test-source")!!
                 eventImportService.importFromSource(refreshedSource)
@@ -355,7 +354,6 @@ class EventImportServiceIntegrationTest : BaseControllerTest() {
         @Test
         fun `cleanup cascades to artist associations via ON DELETE CASCADE`() {
             runBlocking {
-                // Import an event with an artist
                 val events =
                     listOf(
                         ScrapedEvent(
@@ -388,7 +386,6 @@ class EventImportServiceIntegrationTest : BaseControllerTest() {
                 val refreshedSource = eventSourceRepository.findBySlug("test-source")!!
                 eventImportService.importFromSource(refreshedSource)
 
-                // Event should be deleted, and its artist association should cascade
                 eventRepository.findBySourceIdIn(listOf("cassiopeia:cascading")).toList() shouldHaveSize 0
                 eventArtistRepository.findByEventId(eventId).toList() shouldHaveSize 0
             }

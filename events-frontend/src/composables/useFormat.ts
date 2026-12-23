@@ -94,17 +94,13 @@ export function useFormat() {
     formatDate: (isoDate?: string | null) =>
       formatDate(isoDate, isLocale(locale.value) ? INTL_LOCALES[locale.value] : 'en-GB'),
 
-    /** `formatMonthYear` bound to the active locale — "October 2026" / "Oktober 2026". */
     formatMonthYear: (isoDate?: string | null) => formatMonthYear(isoDate, intlLocale()),
 
-    /** `formatDayRange` bound to the active locale — "3 – 11 October" / "3.–11. Oktober". */
     formatDayRange: (firstIso: string, lastIso: string) =>
       formatDayRange(firstIso, lastIso, intlLocale()),
 
-    /** `formatWeekday` bound to the active locale — "Fri" / "Fr.". */
     formatWeekday: (isoDate?: string | null) => formatWeekday(isoDate, intlLocale()),
 
-    /** `formatDaysAgo` bound to the active locale — "2 days ago" / "vor 2 Tagen". */
     formatDaysAgo: (isoInstant: string) => formatDaysAgo(isoInstant, intlLocale()),
 
     /**
@@ -120,7 +116,6 @@ export function useFormat() {
       return t('events.card.runningSince', { day: formatWeekday(event.eventDate, intlLocale()) })
     },
 
-    /** `formatShortDate` bound to the active locale — the compact view's date. */
     formatShortDate: (isoDate?: string | null) =>
       formatShortDate(isoDate, isLocale(locale.value) ? INTL_LOCALES[locale.value] : 'en-GB'),
 
