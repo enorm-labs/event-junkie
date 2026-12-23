@@ -5,6 +5,7 @@ import de.norm.events.common.deshout
 import de.norm.events.event.EventType
 import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.H_MM_CLOCK
+import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.blankToNull
 import de.norm.events.scraper.buildArtistsForEventType
@@ -64,7 +65,7 @@ class FlughafenTempelhofOverviewPageScraper(
             imageUrl = card.selectFirst(".teaserCard-image img[src]")?.absUrl("src")?.blankToNull(),
             sourceUrl = url,
             sourceId = thfSourceId(url),
-            artists = buildArtistsForEventType(act, tour, eventType)
+            artists = thfArtists(act, tour, eventType)
         )
     }
 
@@ -107,5 +108,19 @@ internal fun splitThfTitle(
     val tour = title.substringAfter(": ").trim().ifEmpty { null }
     return (if (act.none { it.isLowerCase() }) deshout(act) else act) to tour
 }
+
+/** A concert titled for its occasion, `Neujahrskonzert des Ensembles …`, names no act, so it bills none. */
+internal fun thfArtists(
+    act: String,
+    tour: String?,
+    eventType: String?
+): List<ScrapedArtist> =
+    if (eventType == EventType.CONCERT.name && OCCASION_TITLE.containsMatchIn(act)) {
+        emptyList()
+    } else {
+        buildArtistsForEventType(act, tour, eventType)
+    }
+
+private val OCCASION_TITLE = Regex("""^(?:Neujahrskonzert|Konzert|Gala)\s+\S""", RegexOption.IGNORE_CASE)
 
 private val IN_BERLIN = Regex("""\s+in\s+Berlin$""", RegexOption.IGNORE_CASE)

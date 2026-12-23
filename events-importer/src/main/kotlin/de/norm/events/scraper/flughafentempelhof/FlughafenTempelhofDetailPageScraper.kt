@@ -3,7 +3,6 @@ package de.norm.events.scraper.flughafentempelhof
 import de.norm.events.scraper.DOORS_LABELS
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.blankToNull
-import de.norm.events.scraper.buildArtistsForEventType
 import de.norm.events.scraper.euroAmounts
 import de.norm.events.scraper.labelledClock
 import de.norm.events.scraper.paragraphText
@@ -60,7 +59,7 @@ class FlughafenTempelhofDetailPageScraper {
             ticketUrl = ticketUrl(content),
             pricePresale = euroAmounts(admission).firstOrNull(),
             priceNote = admission,
-            artists = buildArtistsForEventType(act, tour, eventType),
+            artists = thfArtists(act, tour, eventType),
             room = content.textAt(".event-detail-location"),
             promoters = listOfNotNull(content.textAt(".event-detail-organisator")?.takeUnless { HOUSE.containsMatchIn(it) })
         )
