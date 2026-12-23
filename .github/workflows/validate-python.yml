@@ -158,6 +158,9 @@ jobs:
       - name: instagram-follow queues each account once and never one already followed
         run: python3 scripts/test_instagram_follow.py
 
+      - name: instagram-comments matches posts to our events and never offers a handled one again
+        run: python3 scripts/test_instagram_comments.py
+
       - name: instagram-links lists an account the API cannot read, never one behind another error
         run: python3 scripts/test_instagram_links.py
 
