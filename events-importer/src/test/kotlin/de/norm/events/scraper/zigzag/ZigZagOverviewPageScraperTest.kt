@@ -180,4 +180,15 @@ class ZigZagOverviewPageScraperTest {
             """.trimIndent()
         ZigZagOverviewPageScraper(EventSource.ZIG_ZAG_JAZZ_CLUB, clock).scrape(Jsoup.parse(html, sourceUrl), sourceUrl).shouldBeEmpty()
     }
+
+    @Test
+    fun `cuts the shows' clocks and status off a two-show night's title`() {
+        val december = Clock.fixed(Instant.parse("2026-12-23T08:00:00Z"), ZoneId.of("Europe/Berlin"))
+        val night =
+            ZigZagOverviewPageScraper(EventSource.ZIG_ZAG_JAZZ_CLUB, december)
+                .scrape(fixtureDocument("zigzag/zigzag-programm-two-shows.html", sourceUrl), sourceUrl)
+                .single { it.sourceUrl.endsWith("/keithchris") }
+
+        night.title shouldBe "A Soulful Christmas - Keith Tynes & Band"
+    }
 }

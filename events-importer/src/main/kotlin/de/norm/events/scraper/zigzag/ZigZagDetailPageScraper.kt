@@ -3,6 +3,7 @@ package de.norm.events.scraper.zigzag
 import de.norm.events.common.stripMarkup
 import de.norm.events.event.ArtistRole
 import de.norm.events.scraper.DOORS_LABELS
+import de.norm.events.scraper.SOLD_OUT_WORD
 import de.norm.events.scraper.START_LABELS
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.descriptionText
@@ -29,7 +30,16 @@ data class ZigZagDetail(
     val elsewhere: Boolean,
     /** The location text names the Zig Zag Hall's address. */
     val atHall: Boolean = false,
-    val artists: List<ScrapedArtist> = emptyList()
+    val artists: List<ScrapedArtist> = emptyList(),
+    /** The night's shows when the page numbers two or more, each with its own clocks and status; else empty. */
+    val shows: List<ZigZagShow> = emptyList()
+)
+
+/** One numbered show of a night: `2. Veranstaltung – Beginn: 20:30 Uhr – ausverkauft (Einlass ab 19:45 Uhr)`. */
+data class ZigZagShow(
+    val startTime: LocalTime,
+    val doorsTime: LocalTime?,
+    val soldOut: Boolean
 )
 
 /**
@@ -39,9 +49,12 @@ data class ZigZagDetail(
  * "Beginn: 20:00 Uhr (Einlass ab 19:00 Uhr)", "Eintritt: 25€", "Mitglieder: 12,50€" and a
  * "Location:" line. A night with free entry can leave the "Tickets:" paragraph out, and then the "Beginn:" paragraph opens the
  * block (event 20275). Times and prices are read from that block only, so a blurb's "show" or "€" is
- * never one. The JSON-LD `startDate` is the doors time, so it is not read. A two-show night prints
- * two "Beginn" lines, and the first is kept. A hall page names its location in an image, or in a
- * heading after the "location:" line (`Gasometer Schöneberg, Torgauer Strasse 12-15`), so
+ * never one. The JSON-LD `startDate` is the doors time, so it is not read. A two-show night numbers
+ * its shows, one paragraph each: `1. Veranstaltung – Beginn: 18:00 Uhr (Einlass ab 17:00 Uhr)`, then
+ * `2. Veranstaltung – Beginn: 20:30 Uhr – ausverkauft (…)`. [ZigZagDetail.shows] reads them, and a
+ * show is sold out only when its own line says so: the block's `sofern nicht ausverkauft` is no
+ * status (#7255). A hall page names its location in an image, or in a heading after the
+ * "location:" line (`Gasometer Schöneberg, Torgauer Strasse 12-15`), so
  * [ZigZagDetail.elsewhere] means something on a club page only, and [ZigZagDetail.atHall] reads the
  * headings too.
  *
@@ -77,8 +90,19 @@ class ZigZagDetailPageScraper {
             ticketUrl = document.selectFirst(".eventitem-column-content a[href*=eventim]")?.absUrl("href")?.ifEmpty { null },
             atHall = LOCATION.find(ticketsWithHeadings(document))?.let { HALL_ADDRESS.containsMatchIn(it.value) } ?: false,
             elsewhere = LOCATION.find(tickets)?.let { HOME_ADDRESS !in it.value.lowercase() } ?: false,
-            artists = lineup(document)
+            artists = lineup(document),
+            shows = shows(if (ticketsAt >= 0) paragraphs.drop(ticketsAt).map { it.text().trim() } else emptyList())
         )
+    }
+
+    /** The numbered shows, or none when fewer than two have a start or two share one, which would share a key. */
+    private fun shows(ticketLines: List<String>): List<ZigZagShow> {
+        val shows =
+            ticketLines.filter { SHOW_LINE.containsMatchIn(it) }.map { line ->
+                val start = labelledClock(line, START_LABELS) ?: return emptyList()
+                ZigZagShow(start, labelledClock(line, DOORS_LABELS), SOLD_OUT.containsMatchIn(line))
+            }
+        return shows.takeIf { it.size >= 2 && it.distinctBy(ZigZagShow::startTime).size == it.size }.orEmpty()
     }
 
     private fun ticketsWithHeadings(document: Document): String =
@@ -129,6 +153,10 @@ class ZigZagDetailPageScraper {
         val HALL_ADDRESS = Regex("""gasometer|torgauer\s+str|\beuref\b""", RegexOption.IGNORE_CASE)
 
         val TICKETS_HEADING = Regex("""tickets\s*:""", RegexOption.IGNORE_CASE)
+
+        /** A numbered show's paragraph: `1. Veranstaltung – Beginn: 18:00 Uhr`. */
+        val SHOW_LINE = Regex("""^\d+\.\s*veranstaltung\b""", RegexOption.IGNORE_CASE)
+        val SOLD_OUT = Regex(SOLD_OUT_WORD, RegexOption.IGNORE_CASE)
 
         /** `Beginn: 20:00 Uhr (Einlass ab 19:00 Uhr)`, the first line of a block without its heading. */
         val START_LINE = Regex("""^beginn\s*:\s*\d""", RegexOption.IGNORE_CASE)

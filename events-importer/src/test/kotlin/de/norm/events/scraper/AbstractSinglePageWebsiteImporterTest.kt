@@ -71,6 +71,16 @@ class AbstractSinglePageWebsiteImporterTest {
         override val eventPageSecondLanguage = SecondLanguagePage("en") { it.selectFirst("p")?.text() }
     }
 
+    /** Each page's `<p>` elements are its rows: one row per paragraph, none for a page without one. */
+    private inner class WithShows : AbstractSinglePageWebsiteImporter(htmlFetcher, "With Shows", scrapeWithDateless) {
+        override val eventSource: EventSource = EventSource.ROSA
+        override val eventPageReader =
+            EventPageReader.rows({ _, page -> page.select("p").map { it.text() } }) { event, shows ->
+                shows.map { event.copy(sourceId = "${event.sourceId}-$it", description = it) }
+            }
+        override val eventPageSecondLanguage = SecondLanguagePage("en") { it.selectFirst("p")?.text() }
+    }
+
     private fun stubEntry(document: Document) {
         coEvery { htmlFetcher.fetch(entryUrl, any(), any(), any()) } returns FetchResult.Success(document, "\"v1\"", null)
     }
@@ -159,5 +169,24 @@ class AbstractSinglePageWebsiteImporterTest {
             events.single { it.sourceId == "a" }.descriptionAlt shouldBe "English"
             events.single { it.sourceId == "same" }.descriptionAlt shouldBe null
             coVerify(exactly = 0) { htmlFetcher.fetchDocument("https://venue.example/en/same") }
+        }
+
+    @Test
+    fun `stores every row an event page resolves to, drops a row whose page resolves to none, and reads the second language once`() =
+        runTest {
+            stubEntry(page(entryUrl, "a", "b"))
+            coEvery { htmlFetcher.fetchDocument("https://venue.example/e/a") } returns
+                Jsoup.parse(
+                    "<head><link rel='alternate' hreflang='en' href='https://venue.example/en/a'></head><p>18</p><p>2030</p>",
+                    "https://venue.example/e/a"
+                )
+            coEvery { htmlFetcher.fetchDocument("https://venue.example/e/b") } returns Jsoup.parse("<main></main>")
+            coEvery { htmlFetcher.fetchDocument("https://venue.example/en/a") } returns Jsoup.parse("<p>English</p>")
+
+            val events = WithShows().importEvents(entryUrl).shouldBeInstanceOf<ImportResult.Success>().events
+
+            events.map { it.sourceId } shouldContainExactly listOf("a-18", "a-2030")
+            events.map { it.descriptionAlt } shouldContainExactly listOf("English", "English")
+            coVerify(exactly = 1) { htmlFetcher.fetchDocument("https://venue.example/en/a") }
         }
 }

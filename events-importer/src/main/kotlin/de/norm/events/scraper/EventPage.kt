@@ -71,25 +71,42 @@ suspend fun <S : Any, T : Any> readEventPage(
  * page inside its log context; null flags the row, as [withEventPageOrFlagged] flags it. [resolve]
  * then runs outside that context, so a venue's own line about the row carries no page URL. It
  * returns the enriched row, or null to drop it: a page that files the event as out of scope.
+ * [rows] resolves one page into several rows, as a page that bills two shows of one night does.
  */
-class EventPageReader<T : Any>(
-    private val parse: (ScrapedEvent, Document) -> T?,
-    private val resolve: (ScrapedEvent, T) -> ScrapedEvent?
+class EventPageReader<T : Any> private constructor(
+    private val reader: (ScrapedEvent, Document) -> ReadEventPage?
 ) {
+    constructor(
+        parse: (ScrapedEvent, Document) -> T?,
+        resolve: (ScrapedEvent, T) -> ScrapedEvent?
+    ) : this(readThen(parse) { event, page -> listOfNotNull(resolve(event, page)) })
+
     internal fun read(
         event: ScrapedEvent,
         document: Document
-    ): ReadEventPage? = parse(event, document)?.let { page -> ReadEventPage { resolve(event, page) } }
+    ): ReadEventPage? = reader(event, document)
 
-    internal companion object {
+    companion object {
         /** A page that only enriches: [enrich] null flags the row, and no row is dropped. */
-        fun enriching(enrich: (ScrapedEvent, Document) -> ScrapedEvent?): EventPageReader<ScrapedEvent> = EventPageReader(enrich) { _, enriched -> enriched }
+        internal fun enriching(enrich: (ScrapedEvent, Document) -> ScrapedEvent?): EventPageReader<ScrapedEvent> =
+            EventPageReader(enrich) { _, enriched -> enriched }
+
+        /** A page that [resolve]s into any number of rows; an empty list drops the listing row. */
+        fun <T : Any> rows(
+            parse: (ScrapedEvent, Document) -> T?,
+            resolve: (ScrapedEvent, T) -> List<ScrapedEvent>
+        ): EventPageReader<T> = EventPageReader(readThen(parse, resolve))
+
+        private fun <T : Any> readThen(
+            parse: (ScrapedEvent, Document) -> T?,
+            resolve: (ScrapedEvent, T) -> List<ScrapedEvent>
+        ): (ScrapedEvent, Document) -> ReadEventPage? = { event, document -> parse(event, document)?.let { page -> ReadEventPage { resolve(event, page) } } }
     }
 }
 
-/** An event page [EventPageReader] has parsed, still to resolve into the row or null. */
+/** An event page [EventPageReader] has parsed, still to resolve into its rows, none when the page drops the row. */
 internal fun interface ReadEventPage {
-    fun resolve(): ScrapedEvent?
+    fun resolve(): List<ScrapedEvent>
 }
 
 /**
