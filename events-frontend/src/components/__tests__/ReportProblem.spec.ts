@@ -93,6 +93,17 @@ describe('ReportProblem', () => {
     expect(view.find('[data-testid="report-open"]').text()).toBe('Edit report')
   })
 
+  it('fills its flag once reported, so the icon alone shows the state', async () => {
+    setSession({ ...me, canReport: true } as never)
+    const { view } = await mountButton()
+    const flag = () => view.find('[data-testid="report-open"] svg')
+    expect(flag().classes()).not.toContain('fill-current')
+
+    useReports().reports.value = { 'events/tonight': { problems: ['TEXT'], note: '' } }
+    await flushPromises()
+    expect(flag().classes()).toContain('fill-current')
+  })
+
   it('back from sign-in, opens the sheet once and drops do from the URL', async () => {
     setSession({ ...me, canReport: true } as never)
     const { view, router } = await mountButton('/en/events/tonight?do=report')

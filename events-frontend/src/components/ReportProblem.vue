@@ -24,7 +24,10 @@ const props = defineProps<{
   kind: ReportKind
   slug: string
   title: string
-  /** Below `sm` the button shows its icon alone, as Share does beside it on an event page. */
+  /**
+   * Below `sm` the button shows its icon alone, as Share does beside it on an event page. The
+   * flag is filled once reported, so the icon alone still tells the two states apart.
+   */
   compact?: boolean
 }>()
 const status = defineModel<string>('status', { default: '' })
@@ -72,8 +75,14 @@ function done() {
     </RouterLink>
   </Button>
   <template v-else-if="account?.canReport">
-    <Button ref="trigger" data-testid="report-open" variant="outline" @click="open = true">
-      <Flag aria-hidden="true" />
+    <Button
+      ref="trigger"
+      data-testid="report-open"
+      :title="compact ? t(reported ? 'account.report.edit' : 'account.report.open') : undefined"
+      variant="outline"
+      @click="open = true"
+    >
+      <Flag aria-hidden="true" :class="{ 'fill-current': reported }" />
       <span :class="{ 'max-sm:sr-only': compact }">{{
         t(reported ? 'account.report.edit' : 'account.report.open')
       }}</span>
