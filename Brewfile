@@ -69,5 +69,7 @@ if flag?("EJ_OPERATOR")
   # gpg: the signed SHA256SUMS of a node-pin release (rclone) before its checksums go into variables.tf
   brew "gnupg"
   brew "scw"
+  # gcloud: the Search Console API, through the event-junkie-seo project
+  cask "gcloud-cli" unless on_path?("gcloud")
   cask "keepassxc" unless File.exist?("/Applications/KeePassXC.app")
 end
