@@ -5,14 +5,16 @@ Usage:
     python3 scripts/test_post_picks.py
 
 A plain script, not pytest: it counts its checks and exits non-zero on the first failed run.
-validate-python.yml runs it. Reaches no network and writes nothing.
+validate-python.yml runs it. Reaches no network, and writes only to a temporary directory.
 """
 
 import argparse
 import datetime
 import importlib.util
+import json
 import pathlib
 import sys
+import tempfile
 
 HERE = pathlib.Path(__file__).resolve().parent
 DAY = datetime.date(2026, 12, 25)
@@ -41,13 +43,42 @@ def event(slug, at="club", date="2026-12-25", **fields):
     return base | fields
 
 
+def posted(root, name, slugs, **fields):
+    """A post folder under [root] whose post file shows [slugs] on one slide."""
+    (root / name).mkdir()
+    post = {"slides": [{"events": [{"slug": s} for s in slugs]}]} | fields
+    (root / name / "post.json").write_text(json.dumps(post), encoding="utf-8")
+
+
+def shown_before(m):
+    """What [posted_events] holds back on 2026-12-23, from a folder of posts."""
+    with tempfile.TemporaryDirectory() as work:
+        root = pathlib.Path(work)
+        posted(root, "2026-12-01-week", ["old"], posted="2026-12-01")
+        posted(root, "2026-12-16-gems", ["seven-days"], posted="2026-12-16")
+        posted(root, "2026-12-17-weekend", ["six-days", "again"], posted="2026-12-17")
+        posted(root, "2026-12-22-fresh", ["again", "last"], kind="fresh", posted="2026-12-22")
+        posted(root, "2026-12-23-tonight", ["story"], kind="tonight", posted="2026-12-23")
+        posted(root, "2026-12-24-christmas", ["draft"])
+        return m.posted_events(root, datetime.date(2026, 12, 23))
+
+
+def only_last(m):
+    """What [posted_events] holds back when every post is older than a week: the last one's events."""
+    with tempfile.TemporaryDirectory() as work:
+        root = pathlib.Path(work)
+        posted(root, "2026-11-01-week", ["first"], posted="2026-11-01")
+        posted(root, "2026-11-05-gems", ["second"], posted="2026-11-05")
+        return m.posted_events(root, datetime.date(2026, 12, 23))
+
+
 def main():
     argparse.ArgumentParser(description=__doc__.splitlines()[0]).parse_args()
     m = load()
     date = datetime.date
 
-    def slugs(events, kind="week", picked=frozenset(), per_day=None):
-        return [e["slug"] for e in m.suggest(events, kind, DAY, DAY, picked, per_day)[DAY]]
+    def slugs(events, kind="week", picked=frozenset(), per_day=None, skip=frozenset()):
+        return [e["slug"] for e in m.suggest(events, kind, DAY, DAY, picked, per_day, skip=skip)[DAY]]
 
     left_out = [
         event("sold", "a", soldOut=True),
@@ -105,6 +136,11 @@ def main():
     evening = [event("early", "a", startTime="16:30:00"), event("late", "b", startTime="20:00:00")]
     january = [event(f"jan-{d}", f"v{d}", f"2027-01-{d:02}") for d in (1, 2, 3, 5, 6, 7, 8, 9, 12, 13, 26, 31)]
     by_week = m.suggest_month(january, date(2027, 1, 1), date(2027, 1, 31))
+    shown = shown_before(m)
+    spread = [event(f"{v}{d}", v, f"2026-12-{d}") for d in range(23, 28) for v in "abcdefgh"]
+    eight = m.suggest(spread, "gems", date(2026, 12, 23), date(2026, 12, 27), total=8)
+    repeated = [event("again", "a"), event("new", "b"), event("last", "c")]
+    notes = m.repeat_notes(repeated, shown, {"last"})
     checks = [
         (
             "a Sunday looks at the next week",
@@ -202,6 +238,41 @@ def main():
         (
             "the public list is read until every wanted slug is found",
             [e["slug"] for e in m.newest_listed(public, "u?x", {"b", "c"})] == ["b", "c"] and len(asked) == 2,
+        ),
+        (
+            "a post of the last 7 days and the last post hold their events back, with the folder that showed them",
+            shown == {"six-days": "2026-12-17-weekend", "again": "2026-12-22-fresh", "last": "2026-12-22-fresh"},
+        ),
+        (
+            "a story, a draft and a post a week old hold nothing back",
+            not {"story", "draft", "seven-days"} & shown.keys(),
+        ),
+        ("the last post holds its events back at any age", only_last(m) == {"second": "2026-11-05-gems"}),
+        (
+            "an event posted before is not suggested, but a pick still is",
+            slugs(repeated, per_day=3, skip=shown.keys()) == ["new"]
+            and slugs(repeated, picked={"last"}, per_day=3, skip=shown.keys()) == ["last", "new"],
+        ),
+        (
+            "the repeats are counted with their post, and a repeated pick is named",
+            notes
+            == [
+                "1 event left out, posted in the last 7 days or in the last post: 2026-12-22-fresh",
+                "WARNING: your pick last was in 2026-12-22-fresh",
+            ],
+        ),
+        (
+            "a total spreads over the days, the earlier ones taking the extra",
+            [len(x) for x in eight.values()] == [2, 2, 2, 1, 1],
+        ),
+        (
+            "a total takes each venue once",
+            len({e["venue"]["slug"] for x in eight.values() for e in x}) == 8,
+        ),
+        (
+            "a day short of events leaves its share to the days after it",
+            [len(x) for x in m.suggest(spread[8:], "gems", date(2026, 12, 23), date(2026, 12, 27), total=8).values()]
+            == [0, 2, 2, 2, 2],
         ),
         (
             "fresh comes in date order, one per venue",

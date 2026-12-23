@@ -7,6 +7,7 @@ the importer's admin API, which `scripts/ej.sh up <env>` opens. Without that for
     python3 scripts/post-picks.py week                              # Monday to Sunday, 3 a day
     python3 scripts/post-picks.py weekend                           # Friday to Sunday, 8 a day
     python3 scripts/post-picks.py gems                              # the week, venues with few events, 2 a day
+    python3 scripts/post-picks.py gems --picks 8                    # the same, 8 in all, spread over the days
     python3 scripts/post-picks.py fresh                             # added to the site in the last 7 days, 9 in all
     python3 scripts/post-picks.py spotlight comedy                  # one type or genre, four weeks, 2 a week
     python3 scripts/post-picks.py tonight                           # today from 17:00, 4 events, for a story
@@ -34,6 +35,14 @@ a venue with few events. Within a day each venue comes once, and a repeated type
 ten techno nights do not fill the list. A cancelled, sold-out or untimed event is never suggested. A pick is always
 listed, with a warning when it is one of those. The score knows nothing about taste: choose from the list.
 
+`--picks` takes that many events in all in place of a count a day (`week`, `weekend` and `gems`). The days share them
+evenly, the earlier days take the extra, and each venue comes once.
+
+No event is suggested twice in one week or in two posts in a row. A post folder under `temp/instagram` (or `--posts`)
+whose `post.json` is marked as posted counts when it was posted in the last 7 days, and the post posted last counts
+always. A story is not a post, so a `tonight` story neither counts nor leaves anything out. A pick still goes through,
+with a warning that names the earlier post.
+
 `post-slides.py` turns the same suggestions into the slides and the caption.
 """
 
@@ -49,7 +58,9 @@ import zoneinfo
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from admin_api import ENVS, PAGE_SIZE, forward_refusal, http_request, importer_url, pages  # noqa: E402
 
-MESSAGES = pathlib.Path(__file__).resolve().parent.parent / "events-frontend/src/i18n/messages/en/events.json"
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+MESSAGES = ROOT / "events-frontend/src/i18n/messages/en/events.json"
+POSTS = ROOT / "temp/instagram"
 USER_AGENT = "event-junkie-spike/0.1 ( https://github.com/enorm-labs/event-junkie )"
 SITE = "https://event-junkie.de"
 PAUSE = 0.2
@@ -68,6 +79,8 @@ TYPES = {"CONCERT", "PARTY", "COMEDY", "SHOW", "READING", "QUIZ", "SCREENING"}
 EARLIEST = "12:00"
 # The tonight story goes out between 16:00 and 17:00, so an event that starts before it is half over.
 TONIGHT = "17:00"
+# An event posted this many days ago or fewer is not suggested again.
+REPEAT_DAYS = 7
 FEW_EVENTS = 8
 SOME_EVENTS = 15
 SUNDAY = 6
@@ -151,8 +164,9 @@ def price(event):
 class Suggester:
     """Scores events against everything listed in the horizon."""
 
-    def __init__(self, events, kind):
+    def __init__(self, events, kind, skip=frozenset()):
         self.kind = kind
+        self.skip = skip
         self.dates = {}
         self.at_venue = {}
         for e in events:
@@ -168,12 +182,17 @@ class Suggester:
         return points
 
     def day(self, events, picked, count, used):
-        """The picks of one day, then suggestions up to [count]. [used] holds the venues of the other days."""
+        """The picks of one day, then suggestions up to [count]. [used] holds the venues of the other days. An event in
+        [skip] is a pick or nothing."""
         chosen = [e for e in events if e["slug"] in picked]
         rest = [
             e
             for e in events
-            if e["slug"] not in picked and not problem(e) and e.get("eventType") in TYPES and clock(e) >= EARLIEST
+            if e["slug"] not in picked
+            and e["slug"] not in self.skip
+            and not problem(e)
+            and e.get("eventType") in TYPES
+            and clock(e) >= EARLIEST
         ]
         while rest and len(chosen) < count:
             taken = {venue(c).get("slug") for c in chosen}
@@ -201,15 +220,22 @@ def tie_break(event):
     return hashlib.sha256(event["slug"].encode()).hexdigest()
 
 
-def suggest(events, kind, start, end, picked=frozenset(), per_day=None):
-    suggester = Suggester(events, kind)
+def suggest(events, kind, start, end, picked=frozenset(), per_day=None, total=None, skip=frozenset()):
+    """The events of each day from [start] to [end]. With [total], that many in all: the days share them evenly, the
+    earlier days take the extra, and each venue comes once."""
+    suggester = Suggester(events, kind, skip)
     used, days = set(), {}
     day = start
     while day <= end:
         listed = [e for e in events if e["eventDate"] == day.isoformat()]
         if kind == "tonight":
             listed = [e for e in listed if e["slug"] in picked or clock(e) >= TONIGHT]
-        days[day] = suggester.day(listed, picked, per_day or PER_DAY[kind], used)
+        count = per_day or PER_DAY[kind]
+        if total:
+            listed = [e for e in listed if e["slug"] in picked or venue(e).get("slug") not in used]
+            left = total - sum(len(x) for x in days.values())
+            count = max(0, -(-left // ((end - day).days + 1)))
+        days[day] = suggester.day(listed, picked, count, used)
         used |= {venue(e).get("slug") for e in days[day]}
         day += datetime.timedelta(days=1)
     return days
@@ -236,10 +262,10 @@ def matches(event, subject):
     return event.get(field) == value if field == "eventType" else value in tags
 
 
-def suggest_spotlight(events, subject, start, end, picked=frozenset(), per_week=None):
+def suggest_spotlight(events, subject, start, end, picked=frozenset(), per_week=None, skip=frozenset()):
     """[per_week] events of [subject] a week from [start] to [end], by week, each venue once if it can be."""
     events = [e for e in events if matches(e, subject)]
-    suggester = Suggester(events, "spotlight")
+    suggester = Suggester(events, "spotlight", skip)
     used, weeks = set(), {}
     week = start
     while week <= end:
@@ -252,9 +278,9 @@ def suggest_spotlight(events, subject, start, end, picked=frozenset(), per_week=
     return weeks
 
 
-def suggest_month(events, start, end, picked=frozenset(), per_week=None):
+def suggest_month(events, start, end, picked=frozenset(), per_week=None, skip=frozenset()):
     """[per_week] events a week of [month_weeks], by the week's first day, each venue once if it can be."""
-    suggester = Suggester(events, "month")
+    suggester = Suggester(events, "month", skip)
     used, weeks = set(), {}
     for first, last in month_weeks(start, end):
         listed = [e for e in events if first.isoformat() <= e["eventDate"] <= last.isoformat()]
@@ -363,9 +389,9 @@ def newest_listed(get, url, wanted):
     return list(found.values())
 
 
-def suggest_fresh(events, picked=frozenset(), count=None):
+def suggest_fresh(events, picked=frozenset(), count=None, skip=frozenset()):
     """[count] of [events] by the week's score, one per venue, in date order."""
-    chosen = Suggester(events, "fresh").day(events, picked, count or PER_DAY["fresh"], set())
+    chosen = Suggester(events, "fresh", skip).day(events, picked, count or PER_DAY["fresh"], set())
     return sorted(chosen, key=lambda e: (e["eventDate"], clock(e)))
 
 
@@ -398,6 +424,36 @@ def fetch_fresh(env, site, today):
     return events
 
 
+def posted_events(root, today):
+    """The slugs not to suggest on [today], each with the folder of the post that showed it last: the events of every
+    post under [root] posted in the last [REPEAT_DAYS] days, and of the post posted last. A story is not a post."""
+    posts = []
+    for source in root.glob("*/post.json"):
+        post = json.loads(source.read_text(encoding="utf-8"))
+        if post.get("posted") and post.get("kind") != "tonight":
+            slugs = [e["slug"] for s in post.get("slides") or [] for e in s.get("events") or []]
+            posts.append((post["posted"], source.parent.name, slugs))
+    # An unconfirmed post may be public, so it sorts as the latest and counts.
+    posts.sort()
+    cutoff = (today - datetime.timedelta(days=REPEAT_DAYS)).isoformat()
+    shown = {}
+    for _, name, slugs in [p for p in posts if p[0] > cutoff] + posts[-1:]:
+        shown |= dict.fromkeys(slugs, name)
+    return shown
+
+
+def repeat_notes(events, shown, picked):
+    """What [shown] leaves out of [events]: a line with the count and the posts, and a warning for each pick."""
+    left = sorted({e["slug"] for e in events if e["slug"] in shown and e["slug"] not in picked})
+    posts = ", ".join(sorted({shown[s] for s in left}))
+    noun = "event" if len(left) == 1 else "events"
+    said = f"{len(left)} {noun} left out, posted in the last {REPEAT_DAYS} days or in the last post"
+    notes = [said + (f": {posts}" if posts else "")]
+    listed = {e["slug"] for e in events}
+    notes += [f"WARNING: your pick {s} was in {shown[s]}" for s in sorted(picked & shown.keys() & listed)]
+    return notes
+
+
 def add_arguments(parser, extra=()):
     """The arguments of a suggestion. [extra] adds post kinds that take the window but no picks."""
     kinds = [*PER_DAY, "spotlight", "month", *extra]
@@ -408,16 +464,30 @@ def add_arguments(parser, extra=()):
     parser.add_argument(
         "--per-day", type=int, metavar="N", help="events a day (a week in a spotlight or a month), your picks included"
     )
+    parser.add_argument(
+        "--picks", type=int, metavar="N", help="events in all, spread evenly over the days (week, weekend and gems)"
+    )
     parser.add_argument("--env", choices=ENVS, default="production", help="whose picks to read (default production)")
+    parser.add_argument(
+        "--posts",
+        type=pathlib.Path,
+        default=POSTS,
+        metavar="DIR",
+        help="the post folders whose posted events are not suggested again (default temp/instagram)",
+    )
 
 
 def suggestions(args, site):
     """The picked slugs and the days with their events, for the arguments [add_arguments] reads."""
-    start, end = window(args.kind, datetime.datetime.now(zoneinfo.ZoneInfo("Europe/Berlin")).date())
+    today = datetime.datetime.now(zoneinfo.ZoneInfo("Europe/Berlin")).date()
+    start, end = window(args.kind, today)
+    shown = {} if args.kind == "tonight" else posted_events(args.posts, today)
     if args.kind == "fresh":
         events = fetch_fresh(args.env, site, start)
         picked = fetch_picks(args.env, start)
-        return picked, {start: suggest_fresh(events, picked, args.per_day)}
+        if shown:
+            print("\n".join(repeat_notes(events, shown, picked)), file=sys.stderr)
+        return picked, {start: suggest_fresh(events, picked, args.per_day, shown.keys())}
     if args.kind == "spotlight" and not args.subject:
         raise SystemExit("spotlight needs a type or a genre, such as: spotlight comedy")
     if args.start and args.kind == "spotlight":
@@ -436,11 +506,16 @@ def suggestions(args, site):
     except (urllib.error.URLError, OSError) as error:
         raise SystemExit(f"cannot read {site}: {error}") from error
     picked = fetch_picks(args.env, start)
+    if shown:
+        inside = [e for e in events if start.isoformat() <= e["eventDate"] <= end.isoformat()]
+        print("\n".join(repeat_notes(inside, shown, picked)), file=sys.stderr)
+    skip = shown.keys()
     if args.kind == "spotlight":
-        return picked, suggest_spotlight(events, fetch_subject(site, args.subject), start, end, picked, args.per_day)
+        subject = fetch_subject(site, args.subject)
+        return picked, suggest_spotlight(events, subject, start, end, picked, args.per_day, skip)
     if args.kind == "month":
-        return picked, suggest_month(events, start, end, picked, args.per_day)
-    return picked, suggest(events, args.kind, start, end, picked, args.per_day)
+        return picked, suggest_month(events, start, end, picked, args.per_day, skip)
+    return picked, suggest(events, args.kind, start, end, picked, args.per_day, args.picks, skip)
 
 
 def main():
