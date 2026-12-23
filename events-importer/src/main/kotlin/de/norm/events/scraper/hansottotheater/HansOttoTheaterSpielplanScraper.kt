@@ -8,6 +8,7 @@ import de.norm.events.scraper.detectFree
 import de.norm.events.scraper.endOn
 import de.norm.events.scraper.euroAmounts
 import de.norm.events.scraper.forChildrenIf
+import de.norm.events.scraper.parseEventStatus
 import de.norm.events.scraper.parseListing
 import de.norm.events.scraper.textAt
 import io.github.oshai.kotlinlogging.KotlinLogging
@@ -25,6 +26,9 @@ import java.time.LocalTime
  * The microdata `startDate` is not read: a row of two showings (`9:00 + 11:00`) states `T09:11`,
  * and each showing is its own event here. A row played in another town (`zu Gast im …`) or at
  * another house is out of scope, and so is a guided tour of the house.
+ *
+ * No saved Monatsplan shows a cancelled row, so its badge and note are read for one as a fallback.
+ * The production page marks it for certain ([HansOttoTheaterProductionPageScraper]).
  */
 class HansOttoTheaterSpielplanScraper {
     private val logger = KotlinLogging.logger {}
@@ -75,7 +79,8 @@ class HansOttoTheaterSpielplanScraper {
                 pricePresale = prices.minOrNull(),
                 priceNote = priceHint?.takeIf { prices.isNotEmpty() || detectFree(priceNote = it) },
                 free = detectFree(pricePresale = prices.minOrNull(), priceNote = priceHint),
-                soldOut = row.hasClass("performance--is-soldout")
+                soldOut = row.hasClass("performance--is-soldout"),
+                status = parseEventStatus(listOfNotNull(row.textAt(".performance__attributes"), row.textAt(".performance__infotext")).joinToString(" "))
             ).forChildrenIf(childrensMark(row, lines))
         // The first showing keeps the bare id, so a row that gains a second showing keeps its key.
         return starts.ifEmpty { listOf(null) }.mapIndexed { index, start ->

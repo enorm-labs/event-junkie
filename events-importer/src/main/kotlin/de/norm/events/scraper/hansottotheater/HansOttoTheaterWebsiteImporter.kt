@@ -1,5 +1,6 @@
 package de.norm.events.scraper.hansottotheater
 
+import de.norm.events.event.EventStatus
 import de.norm.events.scraper.AbstractSinglePageWebsiteImporter
 import de.norm.events.scraper.AcceptedLimitation
 import de.norm.events.scraper.EventSource
@@ -17,7 +18,8 @@ import org.springframework.stereotype.Component
  *
  * Each performance links its own page, but the page shows the production, so one page per
  * production is read, through the first performance of it: about 25 pages for 70 rows. A failed
- * page flags its performances, so the upsert keeps the text stored last time.
+ * page flags its performances, so the upsert keeps the text stored last time. The same page marks
+ * a cancelled date, so a cancellation is read only for the dates the first performance's page lists.
  *
  * @see HansOttoTheaterSpielplanScraper for the listing.
  * @see HansOttoTheaterProductionPageScraper for the production page.
@@ -35,8 +37,16 @@ class HansOttoTheaterWebsiteImporter(
     private fun withProduction(
         production: HansOttoTheaterProduction,
         event: ScrapedEvent
-    ): ScrapedEvent = event.copy(description = production.description, imageUrl = production.imageUrl ?: event.imageUrl)
+    ): ScrapedEvent =
+        event.copy(
+            description = production.description,
+            imageUrl = production.imageUrl ?: event.imageUrl,
+            status = if (performanceId(event) in production.cancelledPerformanceIds) EventStatus.CANCELLED.name else event.status
+        )
 }
+
+/** The last path segment of the performance URL, `4166`; the two showings of one row share it. */
+private fun performanceId(event: ScrapedEvent): String = event.sourceUrl.trimEnd('/').substringAfterLast('/')
 
 /** The performance URL less its performance id: `/spielplan/monatsplan/die_zauberfloete_2025_26/`. */
 internal fun productionPath(event: ScrapedEvent): String = event.sourceUrl.trimEnd('/').substringBeforeLast('/')

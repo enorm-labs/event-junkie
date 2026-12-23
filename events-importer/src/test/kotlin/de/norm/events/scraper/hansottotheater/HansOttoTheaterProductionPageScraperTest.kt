@@ -1,6 +1,8 @@
 package de.norm.events.scraper.hansottotheater
 
 import de.norm.events.scraper.fixtureDocument
+import io.kotest.matchers.collections.shouldBeEmpty
+import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldNotContain
@@ -25,6 +27,12 @@ class HansOttoTheaterProductionPageScraperTest {
         description shouldNotContain "Zuschauerin aus Berlin"
         description shouldNotContain "WEITERE TERMINE"
         production.imageUrl shouldBe "https://www.hansottotheater.de/content-images/image1080/7d2221060b78eee8573e11d5816d6c85/14724/zauberfloete_hp2_0372.jpg"
+    }
+
+    @Test
+    fun `reads the cancelled date by its performance id`() {
+        production("hansottotheater-die-zauberfloete.html").cancelledPerformanceIds.shouldBeEmpty()
+        production("hansottotheater-die-zauberfloete-cancelled.html").cancelledPerformanceIds shouldContainExactly setOf("4175")
     }
 
     @Test
