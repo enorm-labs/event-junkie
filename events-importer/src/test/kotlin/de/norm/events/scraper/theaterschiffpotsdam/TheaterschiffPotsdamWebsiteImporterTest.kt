@@ -68,12 +68,24 @@ class TheaterschiffPotsdamWebsiteImporterTest {
             it.pricePresale shouldBe BigDecimal("26")
             it.priceBoxOffice shouldBe BigDecimal("29")
             it.doorsTime shouldBe null
+            it.priceNote shouldBe null
         }
     }
 
     @Test
     fun `a credits line without Mit bills every name, and its closing u_A_ is no act`() {
         page("theaterschiffpotsdam-silvesterknaller.html", SILVESTER).artists.map { it.name } shouldBe listOf("Ivan Luzan", "Luchanna", "Duo LazAria")
+    }
+
+    @Test
+    fun `a tiered presale stores its cheapest tier and names every tier in the note`() {
+        val production = page("theaterschiffpotsdam-silvesterknaller.html", SILVESTER)
+
+        production.prices.presale shouldBe BigDecimal("28")
+        production.priceNote shouldBe
+            "Vorverkauf: 38 € (Erwachsene) / 28 € (Kinder bis 16 Jahre) Kinder bis 5 Jahren erhalten freien Eintritt ohne Sitzplatzanspruch." +
+            " · Abendkasse: keine Abendkasse"
+        production.applyTo(row()).shouldNotBeNull().priceNote shouldBe production.priceNote
     }
 
     @Test
