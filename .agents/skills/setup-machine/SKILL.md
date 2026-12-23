@@ -57,6 +57,8 @@ warning and is not counted: give its fix, but it does not block Step 5. When not
 3. The `/etc/hosts` line, if the report lists it, as the report prints it.
 4. For each environment: `sudo wg-quick up ~/.wireguard/staging.conf`, then `scripts/setup-mac.sh kubeconfig staging`. The second command fetches the
    kubeconfig over SSH and merges it into `~/.kube/config`.
+5. For `/seo-check`: the operator signs `gcloud` in to the Google account that owns Search Console (#8e in
+   [CREDENTIALS.md](../../../docs/CREDENTIALS.md)), with the command in the header of `scripts/search-console.py`. It opens a browser.
 
 **Never copy another Mac's WireGuard config.** The node accepts the most recent address of a key, so two tunnels with the same key take the connection from
 each other. The tunnel interface stays up and the node stops answering. `scripts/ej.sh status` then reports `interface up, 10.10.1.1 does not answer`.
