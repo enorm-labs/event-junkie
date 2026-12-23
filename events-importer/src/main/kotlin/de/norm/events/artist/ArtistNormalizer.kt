@@ -146,7 +146,11 @@ private val SOURCE_ARTIST_SLUG_OVERRIDES: Map<String, Map<String, String>> =
         "duncker:" to mapOf("boris" to "boris-duncker"),
         "golden_gate:" to mapOf("boris" to "boris-golden-gate"),
         // The New York rapper MIKE at Bi Nuu (event 20480). The rapper `MIKE.` that Hole 44 billed first keeps `mike`.
-        "binuu:" to mapOf("mike" to "mike-2")
+        "binuu:" to mapOf("mike" to "mike-2"),
+        // The 60s power-pop band Spy at Schokoladen, and the US hardcore band SPY at Neue Zukunft beside Combust (V388,
+        // #7275). The resident DJ Spy of Duncker's "Independent Tanzmusik" keeps `spy`.
+        "schokoladen:" to mapOf("spy" to "spy-2"),
+        "neue_zukunft:" to mapOf("spy" to "spy-3")
     )
 
 /**
