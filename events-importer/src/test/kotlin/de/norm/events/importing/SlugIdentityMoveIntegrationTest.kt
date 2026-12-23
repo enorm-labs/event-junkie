@@ -11,6 +11,11 @@ import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.boot.test.context.TestConfiguration
+import org.springframework.context.annotation.Bean
+import org.springframework.context.annotation.Import
+import org.springframework.context.annotation.Primary
+import java.time.Clock
 import java.time.LocalDate
 import java.time.LocalTime
 
@@ -26,8 +31,9 @@ import java.time.LocalTime
  *
  * The event is dated **today** deliberately: [EventUpsertService] frees a slug by deleting the stale
  * row first, but its cleanup window starts tomorrow, so a same-day move is the case that reaches the
- * database.
+ * database. Before 06:00 the window starts today, so the clock is pinned to midday (#7245).
  */
+@Import(SlugIdentityMoveIntegrationTest.MiddayClockConfiguration::class)
 class SlugIdentityMoveIntegrationTest : BaseControllerTest() {
     @Autowired
     private lateinit var eventUpsertService: EventUpsertService
@@ -39,7 +45,7 @@ class SlugIdentityMoveIntegrationTest : BaseControllerTest() {
     private var eventSourceId: Long = 0
 
     private val venueSlug = "ufo-im-velodrom"
-    private val today: LocalDate = LocalDate.now(BERLIN)
+    private val today: LocalDate = LocalDate.now(MIDDAY)
 
     @BeforeEach
     fun setUpFixtures() {
@@ -156,5 +162,25 @@ class SlugIdentityMoveIntegrationTest : BaseControllerTest() {
             after.mapValues { it.value.slug } shouldBe before
             after.getValue("distel:a").title shouldBe "Beta"
         }
+    }
+
+    @TestConfiguration
+    class MiddayClockConfiguration {
+        @Bean
+        @Primary
+        fun middayClock(): Clock = MIDDAY
+    }
+
+    private companion object {
+        /** Today at noon in Berlin: the real date, so a component on the system clock agrees, at an hour after the night window. */
+        val MIDDAY: Clock =
+            Clock.fixed(
+                LocalDate
+                    .now(BERLIN)
+                    .atTime(12, 0)
+                    .atZone(BERLIN)
+                    .toInstant(),
+                BERLIN
+            )
     }
 }
