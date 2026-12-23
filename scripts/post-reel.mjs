@@ -4,13 +4,15 @@
 //   node scripts/post-reel.mjs ad       the 72-hours ad: a type card, Near you, Follow, My Calendar, a push, an end card
 //
 // Options: --out <dir> (default build/reel), --site <url> (default https://event-junkie.de), --club <slug> (the ad's
-// club, else the first of CLUBS with a photo and a later night).
+// club, else the first of CLUBS with a photo and a later night), --bpm <n> (the tempo of the music the reel gets, so
+// the club's glow beats with it; else about 64 a minute).
 //
 // The page renders at 360 × 640 CSS pixels and 3× density, so each frame is 1080 × 1920. Playwright's recordVideo
 // writes CSS pixels only, so frames come from a screenshot loop instead, at about 30 per second, and ffmpeg resamples
 // them to a constant 30 fps. The ad's signed-in shots never reach the account API: page.route answers /api/auth and
 // /api/me from a made-up account, so no account exists and nothing is written. Every other request reads the live
-// site. Music is not in the file; the operator adds it in the Instagram app (#7239).
+// site. The file has no sound. Beside it, <name>.cues.json says when each tap, the push and the stamp happen, and
+// where the club's glow beats: scripts/post-reel-sound.py places the sounds and the music from it (#7239).
 
 import { spawn } from 'node:child_process'
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
@@ -28,9 +30,10 @@ const HERE = { latitude: 52.4966, longitude: 13.4373 }
 const CLUBS = ['tresor', 'berghain-panorama-bar', 'renate', 'sisyphos', 'about-blank', 'kater', 'ohm', 'golden-gate']
 const ACCOUNT = { email: 'reel@example.de', locale: 'en', createdAt: '2026-10-24T10:00:00Z' }
 
-const USAGE = `usage: node scripts/post-reel.mjs <techno|ad> [--out <dir>] [--site <url>] [--club <slug>]
+const USAGE = `usage: node scripts/post-reel.mjs <techno|ad> [--out <dir>] [--site <url>] [--club <slug>] [--bpm <n>]
 
-Records a reel draft from the public site and writes <out>/<scenario>-<date>.mp4, 1080 × 1920, H.264, 30 fps.
+Records a reel draft from the public site and writes <out>/<scenario>-<date>.mp4, 1080 × 1920, H.264, 30 fps, with no
+sound, and <out>/<scenario>-<date>.cues.json for scripts/post-reel-sound.py.
 Needs ffmpeg on PATH and events-frontend/node_modules (npm ci there).`
 
 function parse(argv) {
@@ -45,26 +48,37 @@ function parse(argv) {
   const out = resolve(option('--out', join(REPO, 'build/reel')))
   const site = option('--site', 'https://event-junkie.de').replace(/\/$/, '')
   const club = option('--club', undefined)
+  const bpm = Number(option('--bpm', '0'))
   const [scenario] = argv
-  if (!['techno', 'ad'].includes(scenario)) {
+  if (!['techno', 'ad'].includes(scenario) || !(bpm === 0 || (bpm >= 60 && bpm <= 200))) {
     console.error(USAGE)
     process.exit(2)
   }
-  return { scenario, out, site, club }
+  return { scenario, out, site, club, bpm }
 }
 
+/** The glow's beat in seconds: one a beat, or one every second beat from 180 a minute, so it flashes less than 3 times a second. */
+const glowBeat = (bpm) => (bpm ? (60 / bpm) * (Math.floor(bpm / 180) + 1) : 0.94)
+
 const pause = (ms) => new Promise((done) => setTimeout(done, ms))
+
+// The cues of the shot being filmed: { type, t } with t from performance.now(), and what else the sound needs.
+let cues = []
+const cue = (type, extra = {}) => cues.push({ type, t: performance.now(), ...extra })
 
 /** Screenshots of [page] while [action] runs, as { t, jpeg }; the last frame is held to the end. */
 async function film(page, action) {
   const frames = []
+  cues = []
   let running = true
   let first
   const firstIn = new Promise((done) => (first = done))
   const loop = (async () => {
     while (running) {
+      // Stamped when asked for: the browser paints it then, and encoding the JPEG takes most of the call.
+      const t = performance.now()
       const jpeg = await page.screenshot({ type: 'jpeg', quality: 90 })
-      frames.push({ t: performance.now(), jpeg })
+      frames.push({ t, jpeg })
       first()
     }
   })()
@@ -79,7 +93,7 @@ async function film(page, action) {
     running = false
     await loop
   }
-  return { frames, start, end: performance.now() }
+  return { frames, start, end: performance.now(), cues }
 }
 
 /** One shot as an MP4 segment at a constant frame rate: each tick shows the latest frame taken by then. */
@@ -103,6 +117,7 @@ async function encode({ frames, start, end }, file) {
   }
   ffmpeg.stdin.end()
   await done
+  return ticks / FPS
 }
 
 async function join_(segments, file) {
@@ -121,6 +136,7 @@ async function tap(locator, after = 700) {
   // A smooth scroll, as a thumb would; scrollIntoViewIfNeeded jumps.
   await locator.evaluate((el) => el.scrollIntoView({ behavior: 'smooth', block: 'nearest' }))
   await pause(550)
+  cue('tap')
   await locator.tap()
   await pause(after)
 }
@@ -233,15 +249,21 @@ async function settle(page) {
   await pause(300)
 }
 
-const cardUrl = (part) => `${pathToFileURL(join(REPO, 'scripts/post-reel-card.html')).href}#${part}`
+const cardUrl = (part, beat) => `${pathToFileURL(join(REPO, 'scripts/post-reel-card.html')).href}?beat=${beat}#${part}`
+
+// When a card's sound happens, in seconds after its animation starts: post-reel-card.html has the same delays.
+const CARD_CUES = { intro: [['slam', 2.42]], end: [['stamp', 0.494]] }
 
 /** A card of post-reel-card.html, its animation started with the filming. */
-async function card(browser, part, ms, subtitle) {
+async function card(browser, part, ms, subtitle, beat = glowBeat(0)) {
   const { context, page } = await newPage(browser)
-  await page.goto(cardUrl(part))
+  await page.goto(cardUrl(part, beat))
   await settle(page)
   const shot = await film(page, async () => {
     await page.evaluate(() => document.body.classList.add('go'))
+    const go = performance.now()
+    for (const [type, after] of CARD_CUES[part] ?? []) cues.push({ type, t: go + after * 1000 })
+    if (part === 'dark') cues.push({ type: 'glow', t: go, beat })
     if (subtitle) {
       await pause(500)
       await say(page, subtitle, { white: true, top: '62%' })
@@ -278,7 +300,7 @@ async function techno(browser, site) {
   return [shot]
 }
 
-async function ad(browser, site, club) {
+async function ad(browser, site, club, bpm) {
   const data = await pickAdData(site, club)
   console.error(`  club: ${data.club.name} · nights: ${data.nights.map((n) => n.slug).join(', ')}`)
   const state = { ...data, following: false }
@@ -313,12 +335,13 @@ async function ad(browser, site, club) {
       const stopsList = map.page.getByTestId('nearby-stops')
       await stopsList.evaluate((el) => el.scrollIntoView({ behavior: 'smooth', block: 'center' }))
       await pause(900)
+      cue('tap')
       await stopsList.locator('li').first().tap()
       await pause(1200)
     }),
   )
   await map.context.close()
-  shots.push(await card(browser, 'dark', 1200, 'Hours 3 to 13: no photos on the dancefloor. You know the rules.'))
+  shots.push(await card(browser, 'dark', 1200, 'Hours 3 to 13: no photos on the dancefloor. You know the rules.', glowBeat(bpm)))
 
   const account = await newPage(browser)
   await signIn(account.context, site, state)
@@ -347,6 +370,7 @@ async function ad(browser, site, club) {
     await film(account.page, async () => {
       await say(account.page, 'Hour 71: your phone says it’s not over.')
       await pause(900)
+      cue('push')
       await account.page.evaluate(([t, b]) => window.__reel.push(t, b), [state.club.name, `New: ${next.title} · ${when}`])
       await pause(2600)
     }),
@@ -357,7 +381,22 @@ async function ad(browser, site, club) {
   return shots
 }
 
-const { scenario, out, site, club } = parse(process.argv.slice(2))
+/** Each cue's time in the joined file, in seconds: the shots play one after the other, each from its start. */
+function timeline(shots, lengths) {
+  const out = []
+  let offset = 0
+  for (const [i, shot] of shots.entries()) {
+    for (const { type, t, ...extra } of shot.cues ?? []) {
+      const at = offset + (t - shot.start) / 1000
+      if (at >= offset && at < offset + lengths[i]) out.push({ type, at: Math.round(at * 1000) / 1000, ...extra })
+    }
+    offset += lengths[i]
+  }
+  const ms = (seconds) => Math.round(seconds * 1000) / 1000
+  return { duration: ms(offset), shots: lengths.map(ms), cues: out }
+}
+
+const { scenario, out, site, club, bpm } = parse(process.argv.slice(2))
 const { chromium } = createRequire(join(REPO, 'events-frontend/package.json'))('@playwright/test')
 // The full Chromium, not the headless shell: the map needs WebGL.
 const browser = await chromium.launch({ channel: 'chromium' })
@@ -365,15 +404,17 @@ const work = join(out, `${scenario}-segments`)
 rmSync(work, { recursive: true, force: true })
 mkdirSync(work, { recursive: true })
 try {
-  const shots = await (scenario === 'techno' ? techno : ad)(browser, site, club)
+  const shots = await (scenario === 'techno' ? techno : ad)(browser, site, club, bpm)
   const segments = []
+  const lengths = []
   for (const [i, shot] of shots.entries()) {
     const file = join(work, `${i}.mp4`)
-    await encode(shot, file)
+    lengths.push(await encode(shot, file))
     segments.push(file)
   }
   const file = join(out, `${scenario}-${berlinDay()}.mp4`)
   await join_(segments, file)
+  writeFileSync(file.replace(/\.mp4$/, '.cues.json'), `${JSON.stringify({ bpm: bpm || null, ...timeline(shots, lengths) }, null, 2)}\n`)
   console.log(file)
 } finally {
   await browser.close()
