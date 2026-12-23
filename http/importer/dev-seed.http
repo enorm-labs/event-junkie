@@ -15688,6 +15688,68 @@ Content-Type: application/json
 %}
 
 # ————————————————————————————————————————————————————————————
+# TD Berlin
+# ————————————————————————————————————————————————————————————
+
+### --- Create TD Berlin venue ---
+POST {{importer-host}}/api/admin/venues
+Content-Type: application/json
+
+{
+    "name": "TD Berlin",
+    "address": "Klosterstraße 44",
+    "city": "Berlin",
+    "postalCode": "10179",
+    "district": "mitte",
+    "latitude": 52.5175993,
+    "longitude": 13.4119798,
+    "websiteUrl": "https://td.berlin/",
+    "instagramUrl": "https://www.instagram.com/td.berlin/",
+    "description": "A free-scene theatre on the Molkenmarkt between Alexanderplatz and the Spree, founded in 2003, that shows new text-based theatre and performances by independent companies in a weekly changing programme.",
+    "descriptionLanguage": "en",
+    "descriptionAlt": "Ein Theater der Freien Szene am Molkenmarkt zwischen Alexanderplatz und Spree, 2003 gegründet, das in wöchentlich wechselndem Programm neues Sprechtheater und Performances unabhängiger Kompagnien zeigt.",
+    "descriptionAltLanguage": "de",
+    "venueTypes": ["theatre"]
+}
+
+> {%
+    client.global.set("venue_id_td_berlin", response.body.id);
+    client.test("TD Berlin venue created", function () {
+        client.assert(response.status === 201, "Expected 201 but got " + response.status);
+    });
+%}
+
+### --- Create TD Berlin event source ---
+POST {{importer-host}}/api/admin/event-sources
+Content-Type: application/json
+
+{
+    "venueId": {{venue_id_td_berlin}},
+    "name": "TD Berlin",
+    "url": "https://td.berlin/spielplan.ics",
+    "sourceType": "TD_BERLIN",
+    "enabled": true,
+    "importIntervalMinutes": 1440,
+    "maxRetries": 3
+}
+
+> {%
+    client.test("TD Berlin event source created", function () {
+        client.assert(response.status === 201, "Expected 201 but got " + response.status);
+    });
+%}
+
+### --- Trigger initial TD Berlin import ---
+POST {{importer-host}}/api/admin/event-sources/td-berlin/import
+Accept: application/json
+
+> {%
+    client.test("TD Berlin import triggered", function () {
+        client.assert(response.status === 202, "Expected 202 but got " + response.status);
+    });
+%}
+
+# ————————————————————————————————————————————————————————————
 # Tempodrom
 # ————————————————————————————————————————————————————————————
 

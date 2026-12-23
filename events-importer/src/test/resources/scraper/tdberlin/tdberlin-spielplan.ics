@@ -1,0 +1,203 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//TD Berlin//Spielplan//DE
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:TD Berlin Spielplan
+X-WR-TIMEZONE:Europe/Berlin
+REFRESH-INTERVAL;VALUE=DURATION:PT12H
+BEGIN:VEVENT
+UID:date-3186@td.berlin
+DTSTAMP:20261223T003927Z
+DTSTART:20270107T170000Z
+SUMMARY:PARAD.ICE
+DESCRIPTION:eine\nKlima-Fiktion von Post Theater\n\nhttps://td.berlin/stuec
+ ke/parad-ice
+URL:https://td.berlin/stuecke/parad-ice
+LOCATION:TD Berlin\, Klosterstraße 44\, 10179 Berlin
+END:VEVENT
+BEGIN:VEVENT
+UID:date-3187@td.berlin
+DTSTAMP:20261223T003927Z
+DTSTART:20270107T190000Z
+SUMMARY:PARAD.ICE
+DESCRIPTION:eine\nKlima-Fiktion von Post Theater\n\nhttps://td.berlin/stuec
+ ke/parad-ice
+URL:https://td.berlin/stuecke/parad-ice
+LOCATION:TD Berlin\, Klosterstraße 44\, 10179 Berlin
+END:VEVENT
+BEGIN:VEVENT
+UID:date-3188@td.berlin
+DTSTAMP:20261223T003927Z
+DTSTART:20270108T170000Z
+SUMMARY:PARAD.ICE
+DESCRIPTION:eine\nKlima-Fiktion von Post Theater\n\nhttps://td.berlin/stuec
+ ke/parad-ice
+URL:https://td.berlin/stuecke/parad-ice
+LOCATION:TD Berlin\, Klosterstraße 44\, 10179 Berlin
+END:VEVENT
+BEGIN:VEVENT
+UID:date-3189@td.berlin
+DTSTAMP:20261223T003927Z
+DTSTART:20270108T190000Z
+SUMMARY:PARAD.ICE
+DESCRIPTION:eine\nKlima-Fiktion von Post Theater\n\nhttps://td.berlin/stuec
+ ke/parad-ice
+URL:https://td.berlin/stuecke/parad-ice
+LOCATION:TD Berlin\, Klosterstraße 44\, 10179 Berlin
+END:VEVENT
+BEGIN:VEVENT
+UID:date-3190@td.berlin
+DTSTAMP:20261223T003927Z
+DTSTART:20270109T160000Z
+SUMMARY:PARAD.ICE
+DESCRIPTION:eine\nKlima-Fiktion von Post Theater\n\nhttps://td.berlin/stuec
+ ke/parad-ice
+URL:https://td.berlin/stuecke/parad-ice
+LOCATION:TD Berlin\, Klosterstraße 44\, 10179 Berlin
+END:VEVENT
+BEGIN:VEVENT
+UID:date-3191@td.berlin
+DTSTAMP:20261223T003927Z
+DTSTART:20270109T183000Z
+SUMMARY:PARAD.ICE
+DESCRIPTION:eine\nKlima-Fiktion von Post Theater\n\nhttps://td.berlin/stuec
+ ke/parad-ice
+URL:https://td.berlin/stuecke/parad-ice
+LOCATION:TD Berlin\, Klosterstraße 44\, 10179 Berlin
+END:VEVENT
+BEGIN:VEVENT
+UID:date-3192@td.berlin
+DTSTAMP:20261223T003927Z
+DTSTART:20270110T160000Z
+SUMMARY:PARAD.ICE
+DESCRIPTION:eine\nKlima-Fiktion von Post Theater\n\nhttps://td.berlin/stuec
+ ke/parad-ice
+URL:https://td.berlin/stuecke/parad-ice
+LOCATION:TD Berlin\, Klosterstraße 44\, 10179 Berlin
+END:VEVENT
+BEGIN:VEVENT
+UID:date-3193@td.berlin
+DTSTAMP:20261223T003927Z
+DTSTART:20270110T183000Z
+SUMMARY:PARAD.ICE
+DESCRIPTION:eine\nKlima-Fiktion von Post Theater\n\nhttps://td.berlin/stuec
+ ke/parad-ice
+URL:https://td.berlin/stuecke/parad-ice
+LOCATION:TD Berlin\, Klosterstraße 44\, 10179 Berlin
+END:VEVENT
+BEGIN:VEVENT
+UID:date-3197@td.berlin
+DTSTAMP:20261223T003927Z
+DTSTART:20270115T190000Z
+SUMMARY:SPUCKEN WIR AUF HEGEL
+DESCRIPTION:von\nBarletti / Waas nach Carla Lonzi\n\nhttps://td.berlin/stue
+ cke/spucken-wir-auf-hegel
+URL:https://td.berlin/stuecke/spucken-wir-auf-hegel
+LOCATION:TD Berlin\, Klosterstraße 44\, 10179 Berlin
+END:VEVENT
+BEGIN:VEVENT
+UID:date-3194@td.berlin
+DTSTAMP:20261223T003927Z
+DTSTART:20270115T190000Z
+SUMMARY:TAGEBUCH VOM ENDE DER WELT
+DESCRIPTION:von Natalja Kljutscharjowa und Fabian Gerhardt\n\nhttps://td.be
+ rlin/stuecke/tagebuch-vom-ende-der-welt
+URL:https://td.berlin/stuecke/tagebuch-vom-ende-der-welt
+LOCATION:TD Berlin\, Klosterstraße 44\, 10179 Berlin
+END:VEVENT
+BEGIN:VEVENT
+UID:date-3200@td.berlin
+DTSTAMP:20261223T003927Z
+DTSTART:20270116T190000Z
+SUMMARY:TAGEBUCH VOM ENDE DER WELT
+DESCRIPTION:von Natalja Kljutscharjowa und Fabian Gerhardt\n\nhttps://td.be
+ rlin/stuecke/tagebuch-vom-ende-der-welt
+URL:https://td.berlin/stuecke/tagebuch-vom-ende-der-welt
+LOCATION:TD Berlin\, Klosterstraße 44\, 10179 Berlin
+END:VEVENT
+BEGIN:VEVENT
+UID:date-3198@td.berlin
+DTSTAMP:20261223T003927Z
+DTSTART:20270116T190000Z
+SUMMARY:SPUCKEN WIR AUF HEGEL
+DESCRIPTION:von\nBarletti / Waas nach Carla Lonzi\n\nhttps://td.berlin/stue
+ cke/spucken-wir-auf-hegel
+URL:https://td.berlin/stuecke/spucken-wir-auf-hegel
+LOCATION:TD Berlin\, Klosterstraße 44\, 10179 Berlin
+END:VEVENT
+BEGIN:VEVENT
+UID:date-3195@td.berlin
+DTSTAMP:20261223T003927Z
+DTSTART:20270123T190000Z
+SUMMARY:ZÜNZLE ODER DIE ALLABENDLICHEN BRANDFANTASIEN
+DESCRIPTION:von Kaija\nKnauer in der Regie von Ilario Raschèr\n\nhttps://t
+ d.berlin/stuecke/zuenzle-oder-die-allabendlichen-brandfantasien
+URL:https://td.berlin/stuecke/zuenzle-oder-die-allabendlichen-brandfantasie
+ n
+LOCATION:TD Berlin\, Klosterstraße 44\, 10179 Berlin
+END:VEVENT
+BEGIN:VEVENT
+UID:date-3196@td.berlin
+DTSTAMP:20261223T003927Z
+DTSTART:20270124T190000Z
+SUMMARY:ZÜNZLE ODER DIE ALLABENDLICHEN BRANDFANTASIEN
+DESCRIPTION:von Kaija\nKnauer in der Regie von Ilario Raschèr\n\nhttps://t
+ d.berlin/stuecke/zuenzle-oder-die-allabendlichen-brandfantasien
+URL:https://td.berlin/stuecke/zuenzle-oder-die-allabendlichen-brandfantasie
+ n
+LOCATION:TD Berlin\, Klosterstraße 44\, 10179 Berlin
+END:VEVENT
+BEGIN:VEVENT
+UID:date-3199@td.berlin
+DTSTAMP:20261223T003927Z
+DTSTART:20270128T190000Z
+SUMMARY:WER NICHT GEGEN SICH SELBST DENKT\, DENKT ÜBERHAUPT NICHT. ABWESEN
+ HEITSERFAHRUNGEN
+DESCRIPTION:von Malte Schlösser Produktion / Marie Jordan\n\nhttps://td.be
+ rlin/stuecke/wer-nicht-gegen-sich-selbst-denkt-denkt-ueberhaupt-nicht-abwe
+ senheitserfahrungen
+URL:https://td.berlin/stuecke/wer-nicht-gegen-sich-selbst-denkt-denkt-ueber
+ haupt-nicht-abwesenheitserfahrungen
+LOCATION:TD Berlin\, Klosterstraße 44\, 10179 Berlin
+END:VEVENT
+BEGIN:VEVENT
+UID:date-3183@td.berlin
+DTSTAMP:20261223T003927Z
+DTSTART:20270129T190000Z
+SUMMARY:WER NICHT GEGEN SICH SELBST DENKT\, DENKT ÜBERHAUPT NICHT. ABWESEN
+ HEITSERFAHRUNGEN
+DESCRIPTION:von Malte Schlösser Produktion / Marie Jordan\n\nhttps://td.be
+ rlin/stuecke/wer-nicht-gegen-sich-selbst-denkt-denkt-ueberhaupt-nicht-abwe
+ senheitserfahrungen
+URL:https://td.berlin/stuecke/wer-nicht-gegen-sich-selbst-denkt-denkt-ueber
+ haupt-nicht-abwesenheitserfahrungen
+LOCATION:TD Berlin\, Klosterstraße 44\, 10179 Berlin
+END:VEVENT
+BEGIN:VEVENT
+UID:date-3184@td.berlin
+DTSTAMP:20261223T003927Z
+DTSTART:20270130T190000Z
+SUMMARY:WER NICHT GEGEN SICH SELBST DENKT\, DENKT ÜBERHAUPT NICHT. ABWESEN
+ HEITSERFAHRUNGEN
+DESCRIPTION:von Malte Schlösser Produktion / Marie Jordan\n\nhttps://td.be
+ rlin/stuecke/wer-nicht-gegen-sich-selbst-denkt-denkt-ueberhaupt-nicht-abwe
+ senheitserfahrungen
+URL:https://td.berlin/stuecke/wer-nicht-gegen-sich-selbst-denkt-denkt-ueber
+ haupt-nicht-abwesenheitserfahrungen
+LOCATION:TD Berlin\, Klosterstraße 44\, 10179 Berlin
+END:VEVENT
+BEGIN:VEVENT
+UID:date-3185@td.berlin
+DTSTAMP:20261223T003927Z
+DTSTART:20270131T190000Z
+SUMMARY:WER NICHT GEGEN SICH SELBST DENKT\, DENKT ÜBERHAUPT NICHT. ABWESEN
+ HEITSERFAHRUNGEN
+DESCRIPTION:von Malte Schlösser Produktion / Marie Jordan\n\nhttps://td.be
+ rlin/stuecke/wer-nicht-gegen-sich-selbst-denkt-denkt-ueberhaupt-nicht-abwe
+ senheitserfahrungen
+URL:https://td.berlin/stuecke/wer-nicht-gegen-sich-selbst-denkt-denkt-ueber
+ haupt-nicht-abwesenheitserfahrungen
+LOCATION:TD Berlin\, Klosterstraße 44\, 10179 Berlin
+END:VEVENT
+END:VCALENDAR

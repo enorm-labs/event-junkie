@@ -87,6 +87,12 @@ data class ScrapedEvent(
     /** Scheduling status (e.g. "SCHEDULED", "CANCELLED", "POSTPONED", "RELOCATED"). */
     val status: String = "SCHEDULED",
     /**
+     * Whether the source states [status] for this one event, as a schema.org `eventStatus` does. Then a `SCHEDULED` stands,
+     * and [toEventEntity] does not read the title or the description for a cancellation: a play's text can say "Begegnung
+     * findet nicht statt" (TD Berlin).
+     */
+    val statusStated: Boolean = false,
+    /**
      * The venue's own words about the status, where they are neither the title nor the description:
      * a change note, a badge, or the raw title before [cleanEventTitle] strips the "verlegt ins …"
      * tail. Never stored; [toEventEntity] reads the destination of a move out of it (#1551).

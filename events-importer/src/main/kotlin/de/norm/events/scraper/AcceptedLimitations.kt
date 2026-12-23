@@ -202,6 +202,7 @@ import de.norm.events.scraper.studioiiii.STUDIO_IIII_LIMITATIONS
 import de.norm.events.scraper.supamolly.SUPAMOLLY_LIMITATIONS
 import de.norm.events.scraper.surprise.SURPRISE_LIMITATIONS
 import de.norm.events.scraper.tausend.TAUSEND_LIMITATIONS
+import de.norm.events.scraper.tdberlin.TD_BERLIN_LIMITATIONS
 import de.norm.events.scraper.tempodrom.TEMPODROM_LIMITATIONS
 import de.norm.events.scraper.theaterschiffpotsdam.THEATERSCHIFF_POTSDAM_LIMITATIONS
 import de.norm.events.scraper.thecloud.THE_CLOUD_LIMITATIONS
@@ -449,6 +450,7 @@ object AcceptedLimitations {
             SUPAMOLLY_LIMITATIONS,
             SURPRISE_LIMITATIONS,
             TAUSEND_LIMITATIONS,
+            TD_BERLIN_LIMITATIONS,
             TEMPODROM_LIMITATIONS,
             THEATERSCHIFF_POTSDAM_LIMITATIONS,
             THEATER_IM_DELPHI_LIMITATIONS,
