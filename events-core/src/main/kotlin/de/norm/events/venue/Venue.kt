@@ -5,15 +5,12 @@ import java.time.Instant
 import java.time.LocalDate
 
 /**
- * Represents a physical venue where music events take place.
- *
- * Each venue maps to a real-world location (e.g. "Astra Kulturhaus") and
- * serves as the anchor for importing events from that venue's website.
+ * A real-world place where events take place, e.g. "Astra Kulturhaus". An imported venue gets its
+ * events from its own website; a venue we do not import has a [programmeUrl] instead.
  */
 data class Venue(
     /** Database primary key, `null` before persistence. */
     val id: Long? = null,
-    /** Display name of the venue. */
     val name: String,
     /** URL-friendly identifier, derived from the name. Example: `"astra-kulturhaus"` */
     val slug: String,
@@ -66,9 +63,9 @@ data class Venue(
     val programmeCheckedAt: Instant? = null,
     /** The last day the venue was open, when it closed for good (ADR-046). `null` while it is open. Never set by an import. */
     val closedOn: LocalDate? = null,
-    /** Timestamp when this record was first created. Set by the database. */
+    /** Set by the database. */
     val createdAt: Instant? = null,
-    /** Timestamp when this record was last modified. Set by the database. */
+    /** Set by the database. */
     val updatedAt: Instant? = null
 ) {
     fun requiredId(): Long = requireNotNull(id) { "Persisted venue must have an ID" }

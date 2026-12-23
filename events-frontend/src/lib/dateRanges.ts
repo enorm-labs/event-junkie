@@ -14,7 +14,6 @@ export interface DateRange {
 const FRIDAY = 5
 const SUNDAY = 7
 
-/** Today only. */
 export function today(): DateRange {
   const date = todayIso()
   return { from: date, to: date }

@@ -15,15 +15,14 @@ import java.time.Instant
 data class GenreTag(
     /** Database primary key, `null` before persistence. */
     val id: Long? = null,
-    /** Canonical display name. */
     val name: String,
     /** URL-friendly identifier, derived from the name. Example: `"hip-hop"` */
     val slug: String,
     /** The filter group this tag belongs to, or `null` when the importer places it in none. */
     val family: GenreFamily? = null,
-    /** Timestamp when this record was first created. Set by the database. */
+    /** Set by the database. */
     val createdAt: Instant? = null,
-    /** Timestamp when this record was last modified. Set by the database. */
+    /** Set by the database. */
     val updatedAt: Instant? = null
 ) {
     fun requiredId(): Long = requireNotNull(id) { "Persisted genre tag must have an ID" }

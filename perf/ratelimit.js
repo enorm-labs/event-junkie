@@ -107,6 +107,8 @@ export const options = {
             duration: '15s',
         },
     },
+    // A 429 is the point of this script, so no threshold reads k6's `http_req_failed`, which counts
+    // every 4xx as a failure. The counters below carry the verdict instead.
     thresholds: {
         // The two findings. Both are absolute: there is no acceptable rate of rejecting visitors,
         // and no acceptable version of a limit that lets a flood through untouched.
@@ -117,9 +119,6 @@ export const options = {
         rl_broken: ['count==0'],
         checks: ['rate==1'],
     },
-    // A 429 is the point of this script, so k6's default "4xx and 5xx are failures" would report a
-    // successful run as a catastrophe. The counters above carry the verdict instead.
-    discardResponseBodies: false,
 }
 
 /** Everything `index.html` preloads. Parsed rather than pinned: the filenames are content-hashed. */
