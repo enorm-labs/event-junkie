@@ -1,0 +1,156 @@
+#!/usr/bin/env python3
+"""Asserts what instagram-comments.py matches, the fact it offers, the accounts it reads first, and what it forgets.
+
+Usage:
+    python3 scripts/test_instagram_comments.py
+
+A plain script, not pytest: it counts its checks and exits non-zero on a failed one.
+validate-python.yml runs it. Reaches no network and writes only to a temporary directory.
+"""
+
+import argparse
+import datetime
+import importlib.util
+import pathlib
+import sys
+import tempfile
+
+HERE = pathlib.Path(__file__).resolve().parent
+# A Wednesday.
+DAY = datetime.date(2026, 12, 23)
+NOW = datetime.datetime(2026, 12, 23, 18, 0, tzinfo=datetime.UTC)
+
+
+def load():
+    # The hyphen in the file name rules out a plain import.
+    spec = importlib.util.spec_from_file_location("instagram_comments", HERE / "instagram-comments.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def event(slug, days, venue, acts=(), **extra):
+    return {
+        "slug": slug,
+        "eventDate": str(DAY + datetime.timedelta(days=days)),
+        "startTime": "23:00:00",
+        "status": "SCHEDULED",
+        "venue": {"name": venue, "slug": venue.lower()},
+        "artistNames": list(acts),
+        "pricePresale": 15.0,
+        **extra,
+    }
+
+
+def media(caption, hours_ago=2, link="https://www.instagram.com/p/ABC/?igsh=x"):
+    timestamp = (NOW - datetime.timedelta(hours=hours_ago)).strftime("%Y-%m-%dT%H:%M:%S+0000")
+    return {"caption": caption, "permalink": link, "timestamp": timestamp}
+
+
+def main():
+    argparse.ArgumentParser(description=__doc__.splitlines()[0]).parse_args()
+    m = load()
+    klock = event(
+        "klock", 3, "Berghain", ["Ben Klock", "Marcel Dettmann"], endDate=str(DAY + datetime.timedelta(days=4))
+    )
+    spy = event("spy", 1, "Schokoladen", ["Spy"])
+    solo = event("solo", 2, "Lido", ["Solo Act"], soldOut=True)
+    cancelled = event("gone", 2, "Lido", ["Gone Act"], status="CANCELLED")
+    events = [klock, spy, solo, cancelled]
+    acts, venues = m.index(events)
+
+    def dates(text):
+        return m.caption_dates(text, DAY)
+
+    def tagged(text):
+        found = m.tagged_post(text, DAY, acts, venues)
+        return found and found["slug"]
+
+    rows = m.account_rows(
+        "venue",
+        "berghain",
+        [
+            media("Klubnacht 26.12. with Ben Klock"),
+            media("Klubnacht 26.12.", hours_ago=24 * 8),
+            media("Merry Christmas"),
+        ],
+        [klock],
+        NOW,
+    )
+    accounts = [
+        {"handle": "far", "dates": [str(DAY + datetime.timedelta(days=10))]},
+        {"handle": "soon", "dates": [str(DAY + datetime.timedelta(days=1))]},
+        {"handle": "read-before", "dates": [str(DAY)]},
+        {"handle": "read-today", "dates": [str(DAY)]},
+    ]
+    order = [a["handle"] for a in m.picked(accounts, {"read-before": "2026-12-20", "read-today": str(DAY)}, DAY)]
+    with tempfile.TemporaryDirectory() as folder:
+        state = pathlib.Path(folder)
+        m.write_rows(state / "queue.tsv", m.FIELDS, rows)
+        queue = m.read_rows(state / "queue.tsv", m.FIELDS)
+        m.mark(["https://www.instagram.com/p/ABC/", "https://www.instagram.com/p/ABC"], "done", state, DAY)
+        handled = m.handled_links(state)
+        left = m.due(queue, handled)
+        pairs = m.handled_pairs(state)
+        past = m.merged(queue, [], set(), NOW + datetime.timedelta(days=5))
+        again = m.merged([], [dict(rows[0], permalink="https://www.instagram.com/p/NEW/")], set(), NOW, pairs)
+        twice = m.merged(
+            [],
+            [dict(rows[0], permalink="https://x/1/"), dict(rows[0], permalink="https://x/2/", posted="z")],
+            set(),
+            NOW,
+        )
+        started = m.merged([], [dict(rows[0], starts="2026-12-23T18:00")], set(), NOW)
+    checks = [
+        ("dd.mm. is this year", dates("Sa 26.12.") == {datetime.date(2026, 12, 26)}),
+        ("a date a month back is next year", dates("am 2.1.") == {datetime.date(2027, 1, 2)}),
+        ("a written month in English", dates("Dec 26th") == {datetime.date(2026, 12, 26)}),
+        ("a written month in German", dates("26. Dezember") == {datetime.date(2026, 12, 26)}),
+        ("a weekday is the next one", dates("this Saturday") == {datetime.date(2026, 12, 26)}),
+        ("tonight is the post's day", dates("Tonight!") == {DAY}),
+        ("guten Morgen is no date", dates("Guten Morgen Berlin") == set()),
+        ("a time is no date", dates("Doors 23.00, ends 06:00") == set()),
+        ("a venue's post on the date matches its event", m.own_post("Sat 26.12.!", DAY, [klock]) == klock),
+        ("a Klubnacht post on the Sunday matches", m.own_post("Sunday", DAY, [klock]) == klock),
+        ("a post without a date matches nothing", m.own_post("Merry Christmas", DAY, [klock]) is None),
+        ("a cancelled event is never matched", m.own_post("25.12.", DAY, [cancelled]) is None),
+        ("a hashtag post naming an act on its date", tagged("Ben Klock this Saturday") == "klock"),
+        ("a hashtag post naming the act without a date", tagged("Ben Klock is the best") is None),
+        ("a short act name needs its venue", tagged("I spy tomorrow") is None),
+        ("a short act name with its venue", tagged("Spy at Schokoladen tomorrow") == "spy"),
+        ("a venue and a date", tagged("Lido on Friday") == "solo"),
+        (
+            "the missing acts come first",
+            m.missing_fact(klock, "Ben Klock 26.12.")[0] == "Also on the line-up: Marcel Dettmann",
+        ),
+        ("then the start time", m.missing_fact(solo, "Solo Act")[0] == "Starts at 23:00"),
+        ("a start written as 23 Uhr counts", m.missing_fact(solo, "Solo Act 23 Uhr")[0] == "Presale €15"),
+        ("then sold out", m.missing_fact(solo, "Solo Act 23:00 15€")[0] == "Sold out"),
+        ("nothing missing, no row", m.missing_fact(spy, "Spy 23:00 15 €") is None),
+        (
+            "a German caption gets a German draft",
+            "Beginn" in m.draft(m.missing_fact(solo, "x"), "Heute mit euch und der Band ab 20 Uhr"),
+        ),
+        ("a draft names the site, not a link", m.draft(("x", "y"), "hello").endswith("event-junkie.de, too")),
+        ("a venue's post older than 7 days is left out", len(rows) == 1),
+        ("a row keeps no caption", "caption" not in m.FIELDS and "Ben Klock" not in "".join(rows[0].values())),
+        ("the permalink loses its query", rows[0]["permalink"] == "https://www.instagram.com/p/ABC/"),
+        ("an account read today is not read again", "read-today" not in order),
+        ("never read first, then soon, then far, then read before", order == ["soon", "far", "read-before"]),
+        ("a link marks the post once, with or without a slash", handled == {"https://www.instagram.com/p/ABC/"}),
+        ("a handled post never comes again", left == []),
+        ("a past event's row drops out", past == []),
+        ("an event started an hour ago drops out", started == []),
+        ("one post per account and event, the newest", [r["permalink"] for r in twice] == ["https://x/2/"]),
+        ("an event handled through one post is not offered again", again == []),
+        ("the state is outside the checkout", not m.STATE.is_relative_to(HERE.parent)),
+    ]
+    failed = [name for name, held in checks if not held]
+    for name in failed:
+        print(f"FAIL {name}")
+    print(f"{len(checks) - len(failed)} of {len(checks)} checks passed")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

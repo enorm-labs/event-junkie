@@ -315,6 +315,18 @@ python3 scripts/instagram-follow.py next
 Information, never ACT: print the lines as they come. The operator presses Follow in the app, then runs `followed --today`. Never run `followed` here,
 also not in auto mode. "No queue yet" or "run refresh" is the operator's step, over `scripts/ej.sh up production`.
 
+**The posts to comment on.** The queue is in `~/.local/state/event-junkie/instagram/comments/`. Unless the tunnel is down, refresh it first. It reads
+about 100 accounts and the hashtags, in one or two minutes:
+
+```sh
+python3 scripts/instagram-comments.py refresh    # only with the tunnel up
+python3 scripts/instagram-comments.py next
+```
+
+Information, never ACT: print the lines as they come. The operator comments in the app, then runs `done` or `skip`. Never run either here, also not in
+auto mode. "Stopped early: Meta reports … % of the rate limit used" goes under Not checked, because the next run goes on from there. Any other stop,
+such as a Graph error for an expired token, is ACT.
+
 **The event gaps.** Needs no tunnel. Run it from the main checkout, because the reports are in its `temp/`:
 
 ```sh
