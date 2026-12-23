@@ -84,4 +84,31 @@ class BerlinerEnsembleProductionPageScraperTest {
         text shouldEndWith "within the abysses of society."
         text.lines().first() shouldBe "Was nun? A man in the 3. Akt waits..."
     }
+
+    @Test
+    fun `takes the 1500 px rendition of the og image, whose original is over the fetch cap (event 20653)`() {
+        val page =
+            """
+            <meta property="og:image" content="https://www.berliner-ensemble.de/sites/default/files/2025-11/Transit_foto_Silke%20Briel%20%286%29.jpg" />
+            <picture>
+            <source srcset="/sites/default/files/styles/s_750_auto/public/2025-11/Transit_foto_Silke%20Briel%20%2810%29.jpg.webp?itok=jIQ0Xubm 1x, /sites/default/files/styles/s_1500_auto/public/2025-11/Transit_foto_Silke%20Briel%20%2810%29.jpg.webp?itok=ks0UnKHQ 2x" type="image/webp"/>
+            <source srcset="/sites/default/files/styles/s_750_auto/public/2025-11/Transit_foto_Silke%20Briel%20%286%29.jpg.webp?itok=mrnde-Kh 1x, /sites/default/files/styles/s_1500_auto/public/2025-11/Transit_foto_Silke%20Briel%20%286%29.jpg.webp?itok=NJhNkHjZ 2x" type="image/webp"/>
+            </picture>
+            """.trimIndent()
+
+        scraper.image(Jsoup.parse(page, "https://www.berliner-ensemble.de/inszenierung/transit")) shouldBe
+            "https://www.berliner-ensemble.de/sites/default/files/styles/s_1500_auto/public/2025-11/Transit_foto_Silke%20Briel%20%286%29.jpg.webp?itok=NJhNkHjZ"
+    }
+
+    @Test
+    fun `keeps the og image when the page has no rendition of it`() {
+        val page =
+            """
+            <meta property="og:image" content="https://www.berliner-ensemble.de/sites/default/files/Drohne_Aussen.jpg" />
+            <img srcset="/sites/default/files/styles/s_1500_auto/public/2026-04/Other.jpg.webp?itok=abc 2x" />
+            """.trimIndent()
+
+        scraper.image(Jsoup.parse(page, "https://www.berliner-ensemble.de/inszenierung/x")) shouldBe
+            "https://www.berliner-ensemble.de/sites/default/files/Drohne_Aussen.jpg"
+    }
 }

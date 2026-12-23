@@ -8,6 +8,7 @@ import de.norm.events.scraper.blankToNull
 import de.norm.events.scraper.descriptionText
 import de.norm.events.scraper.textAt
 import org.jsoup.nodes.Document
+import java.net.URI
 
 /** What a Berliner Ensemble production page adds: the opening text, the key visual and the `Besetzung`. */
 data class BerlinerEnsembleProduction(
@@ -54,8 +55,26 @@ data class BerlinerEnsembleProduction(
  * a `Moderation` part is a guest. The `Regieteam` panel (`#team`) is not read.
  */
 class BerlinerEnsembleProductionPageScraper {
-    fun scrape(document: Document): BerlinerEnsembleProduction =
-        BerlinerEnsembleProduction(description(document), document.selectFirst("meta[property=og:image]")?.absUrl("content").blankToNull(), cast(document))
+    fun scrape(document: Document): BerlinerEnsembleProduction = BerlinerEnsembleProduction(description(document), image(document), cast(document))
+
+    /**
+     * The `og:image` as the page's own 1500 px rendition, else the `og:image` itself. The originals are
+     * photographers' files of up to 13 MB, over the image fetch's byte cap, so they are never served
+     * (#7263). A style URL needs the `itok` token Drupal signs it with, so it is read, not built.
+     */
+    fun image(document: Document): String? {
+        val original = document.selectFirst("meta[property=og:image]")?.absUrl("content").blankToNull() ?: return null
+        val path = original.substringAfter(FILES_PATH, missingDelimiterValue = "").ifEmpty { return original }
+        val rendition = "$FILES_PATH$RENDITION_STYLE$path"
+        return document
+            .select("source[srcset], img[srcset]")
+            .asSequence()
+            .flatMap { it.attr("srcset").split(',') }
+            .map { it.trim().substringBefore(' ') }
+            .firstOrNull { it.substringBefore('?').let { url -> url.endsWith(rendition) || url.endsWith("$rendition.webp") } }
+            ?.let { runCatching { URI(original).resolve(it).toString() }.getOrNull() }
+            ?: original
+    }
 
     fun description(document: Document): String? =
         document
@@ -75,6 +94,8 @@ class BerlinerEnsembleProductionPageScraper {
 
     private companion object {
         private const val MODERATION = "Moderation"
+        private const val FILES_PATH = "/sites/default/files/"
+        private const val RENDITION_STYLE = "styles/s_1500_auto/public/"
 
         /** A note after the name: `Bakr Khleifi (Live-Musik)`. */
         private val PARENTHESIS = Regex("""\s*\([^)]*\)""")
