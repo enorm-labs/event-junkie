@@ -22,8 +22,8 @@ repairing live in the [issue tracker](https://github.com/enorm-labs/event-junkie
 
 | Status                              | Meaning                                                                              | Count |
 | ----------------------------------- | ------------------------------------------------------------------------------------ | ----: |
-| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   250 |
-| 🔨 [Ready](#-ready-to-implement)    | Website analyzed, listings are scrapable — these are the next importers to build     |     5 |
+| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   251 |
+| 🔨 [Ready](#-ready-to-implement)    | Website analyzed, listings are scrapable — these are the next importers to build     |     4 |
 | ⛔ [Blocked](#-blocked--deferred)   | Website analyzed, but no usable listings (no programme page, JS-only, or too sparse) |   155 |
 | 📣 [Promoters](#-promoters)         | Cross-venue listings; enrich the venues' own events, never add events (ADR-043)      |    19 |
 | ❓ [Unanalyzed](#-not-analyzed-yet) | URL recorded, but the website still needs a first look                               |     5 |
@@ -285,13 +285,14 @@ schema change.
 | Zig Zag Hall                     | https://www.zigzag-jazzclub.berlin/programmneu                                            | Concert Hall | Shares the list; prefixed items, or the page's address                              |
 | Zig Zag Jazz Club                | https://www.zigzag-jazzclub.berlin/programmneu                                            | Club         | Squarespace list + event pages; Hall items dropped                                  |
 | ZIMMER 16                        | https://zimmer16.com/                                                                     | Other        | YesTicket cards + event pages; next 20 only                                         |
+| Zirkus Mond                      | https://zirkusmond.de/api/shows/                                                          | Theater      | Own JSON API: show list + one call per show                                         |
 | Zita Club & Bar                  | https://zita-club.de/                                                                     | Club         | Events-Manager iCal + event pages for tags, price                                   |
 | Zitadelle                        | https://citadel-music-festival.de/events                                                  | Open Air     | Festival site; WordPress/EM; summer season only                                     |
 | ZK/U                             | https://www.zku-berlin.org/                                                               | Other        | TYPO3 homepage calendar; markets, workshops dropped                                 |
 | Zosch                            | https://www.zosch-berlin.de/                                                              | Bar          | Laravel start page; year from the body id                                           |
 | Zur Klappe                       | https://zurklappe.org/events                                                              | Techno Club  | Next.js flight payload; no genre or prices                                          |
 
-250 importer classes cover 250 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
+251 importer classes cover 251 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
 `EventSource` entries, the sources against the rows above. The two numbers are equal by chance. Kantine am Berghain is the
 only source without a class of its own. It shares the Berghain importer, and its rows have their own `sourceId` prefix,
 `kantine_am_berghain:`. Ballhaus Berlin is the opposite case. Its class exists, but it has no source, because its
@@ -328,8 +329,8 @@ test fixtures supply most of the "one field" rows, because a listing page usuall
   that one description holds both languages, with a marker between them.
 - **Evidence** is the page that shows the second language. A _captured page_ is a fixture that the scraper tests read.
 
-91 sources have a second language, 156 have none, and 3 are unknown. Thirty-five translate the event text on a second page.
-Twelve put both languages in one field.
+92 sources have a second language, 156 have none, and 3 are unknown. Thirty-five translate the event text on a second page.
+Thirteen put both languages in one field.
 
 The importer cuts the description of every source at its marker (`withBilingualDescriptionSplit`). It does this before
 it stores the row, and only when the scraper gave no second language. The second half becomes the publisher's second
@@ -603,6 +604,7 @@ the upsert stores none.
 | Zig Zag Hall                     | Yes             | One field: `(for English please scroll down)`        | One field          | [captured page](../events-importer/src/test/resources/scraper/zigzag/zigzag-hall-detail.html)                                      |
 | Zig Zag Jazz Club                | Yes             | One field: `(for English please scroll down)`        | One field          | [captured page](../events-importer/src/test/resources/scraper/zigzag/zigzag-detail.html)                                           |
 | ZIMMER 16                        | No              | —                                                    | —                  |                                                                                                                                    |
+| Zirkus Mond                      | Yes             | One field: `DE` and `EN` labels                      | One field          | [captured page](../events-importer/src/test/resources/scraper/zirkusmond/zirkusmond-show-381.json)                                 |
 | Zita Club & Bar                  | No              | TranslatePress `/en/` path, event text untranslated  | —                  |                                                                                                                                    |
 | Zitadelle                        | Yes             | `/en/` path, `hreflang`                              | Not on the listing | https://citadel-music-festival.de/en/events/                                                                                       |
 | ZK/U                             | Yes             | `/de/` path, `hreflang`; many pages untranslated     | Translated         | https://www.zku-berlin.org/de/                                                                                                     |
@@ -633,7 +635,6 @@ least as heavily as an RA count when the next batch is prioritised.
 | Villa Kuriosum | https://www.villakuriosum.net/veranstaltungen/ | Other   | Low      | TEC REST API; 37 events in 2026, mostly workshops                                  |
 | RambaZamba     | https://www.rambazamba-theater.de/de/spielplan | Theater | Low      | Kirby static page; each title split into one span per letter                       |
 | TD Berlin      | https://td.berlin/spielplan                    | Theater | Low      | iCal `spielplan.ics` in UTC; play pages `/stuecke/<slug>`; `td-berlin.com` is dead |
-| Zirkus Mond    | https://zirkusmond.de/shows                    | Theater | Low      | Server-rendered `/shows`, `DD.MM.YY at HH:MM`; the house announces a move          |
 
 **The [Clubcommission member list](https://www.clubcommission.de/members/) was read on 2026-10-03.** Its 187 members gave
 seven rows here, which are all imported now, and 26 rows in [Blocked](#-blocked--deferred). The rest are party collectives,
