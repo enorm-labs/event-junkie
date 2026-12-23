@@ -147,6 +147,20 @@ def main():
         return m.filler(listing, {"a": event("a"), "b": event("b", "2026-12-26")}, total)(text)
 
     weekend = m.draft("weekend", {fri: [event("a")], sat: []})
+
+    def pruned():
+        """The files left after a prune on 2026-12-31 of an old, a recent, an unconfirmed and an unposted post."""
+        with tempfile.TemporaryDirectory() as work:
+            root = pathlib.Path(work)
+            cases = (("old", "2026-12-01"), ("recent", "2026-12-20"), ("unsure", "unconfirmed"), ("draft", None))
+            for name, posted in cases:
+                (root / name).mkdir()
+                (root / name / "post.json").write_text(json.dumps({"posted": posted} if posted else {}))
+                (root / name / "slide-1.jpg").write_bytes(b"jpg")
+                (root / name / "caption.txt").write_text("caption")
+            m.prune(root, date(2026, 12, 31))
+            return sorted(str(path.relative_to(root)) for path in root.glob("*/*"))
+
     week = m.draft("week", {fri: [event(f"e{i}") for i in range(4)], sat: [event("last", "2026-12-26")]})
     later = [event(f"n{i}", f"2027-01-{10 + i}") for i in range(4)] + [event("far", "2027-03-05")]
     fresh = m.draft("fresh", {date(2026, 12, 22): later})
@@ -634,6 +648,15 @@ def main():
         ("an address is not a mention", m.mentions("@a.b, @c and d@example.de") == 2),
         ("an unknown brace stays", filled("{picks} {x}", 0) == "2 {x}"),
         ("the district names come from the frontend", m.districts().get("prenzlauer-berg") == "Prenzlauer Berg"),
+        (
+            "a prune drops the slides of a post out for more than two weeks and keeps its record",
+            "old/slide-1.jpg" not in pruned() and {"old/post.json", "old/caption.txt"} <= set(pruned()),
+        ),
+        (
+            "a prune keeps a recent, an unconfirmed and an unposted post whole",
+            {"recent/slide-1.jpg", "unsure/slide-1.jpg", "draft/slide-1.jpg"} <= set(pruned()),
+        ),
+        ("a path under the home directory is shown with ~", m.shown(pathlib.Path.home() / "a/b") == "~/a/b"),
     ]
     failed = [name for name, held in checks if not held]
     for name in failed:

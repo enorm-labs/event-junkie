@@ -284,7 +284,7 @@ python3 scripts/post-slides.py due
 ```
 
 The last line names the next big date. When it asks for the next year's dates, that is ACT too. A post that is due is ACT: "run [`/instagram-post`](../instagram-post/SKILL.md)", with the line. Do not draft, build, publish or mark one here, also not in auto
-mode: the operator chooses the events. Run it from the main checkout, because the post files are in its `temp/instagram/`.
+mode: the operator chooses the events. The post files are in `~/.local/state/event-junkie/instagram/`, outside every checkout, so any checkout will do.
 `due` reads the schedule from `docs/instagram/calendar.tsv`, and a line carries its row's note, such as a draft that needs the production forward.
 Keep the note in the line.
 
@@ -306,7 +306,7 @@ python3 scripts/post-publish.py unmarked
 A post it names is ACT: "run `python3 scripts/post-slides.py posted <folder>`", with the folder of that day's post. The covers take turns from the last
 marked post, so an unmarked one puts the next cover on the wrong ground.
 
-**The accounts to follow.** Needs no tunnel. Run it from the main checkout, because the queue is in its `temp/instagram/follow/`:
+**The accounts to follow.** Needs no tunnel, and any checkout will do: the queue is in `~/.local/state/event-junkie/instagram/follow/`:
 
 ```sh
 python3 scripts/instagram-follow.py next

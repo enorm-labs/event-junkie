@@ -2,13 +2,14 @@
 """Builds an Instagram post, the slides and the caption, in Event Junkie's design. It publishes nothing.
 
     python3 scripts/post-slides.py draft weekend                    # 1. your picks and suggestions, to a post file
-    python3 scripts/post-slides.py build temp/instagram/<post>      # 2. slide-N.jpg and caption.txt beside it
-    python3 scripts/post-slides.py rotate temp/instagram/<post>     # a post written by hand: the grounds of the turn
-    python3 scripts/post-slides.py posted temp/instagram/<post>     # 3. after the upload, so `due` stops naming it
+    python3 scripts/post-slides.py build $IG/<post>                 # 2. slide-N.jpg and caption.txt beside it
+    python3 scripts/post-slides.py rotate $IG/<post>                # a post written by hand: the grounds of the turn
+    python3 scripts/post-slides.py posted $IG/<post>                # 3. after the upload, so `due` stops naming it
     python3 scripts/post-slides.py due                              # which post today is for, and what it still needs
 
-`draft` takes the same arguments as `post-picks.py` and writes `temp/instagram/<first day>-<kind>/post.json`. Edit that
-file: swap an event by its slug, shorten a title, change the headline or the caption. It never overwrites one.
+$IG is `~/.local/state/event-junkie/instagram`, outside the checkout (see OUT below). `draft` takes the same arguments
+as `post-picks.py` and writes `$IG/<first day>-<kind>/post.json`. Edit that file: swap an event by its slug, shorten
+a title, change the headline or the caption. It never overwrites one.
 Each slide carries the same number of events, give or take one. A `gems` draft takes 8 events over its days, each
 venue once, on two slides of four. `draft` leaves out what a post of the last 7 days or the last post showed.
 
@@ -83,7 +84,11 @@ FRONTEND = ROOT / "events-frontend"
 FONTS = FRONTEND / "node_modules/@fontsource-variable/geist/files"
 STAMP = ROOT / "docs/branding/lockup-club-stamp-tagline-en.svg"
 STYLES = ROOT / "scripts/post-slides.css"
-OUT = ROOT / "temp/instagram"
+# The posts with their posted dates, the follow queue and the link answers outlive a checkout, so they are kept outside
+# it: every worktree sees one copy, and `git clean` cannot reach them. They never go into git (an act's handle is
+# personal data); the machine's backup keeps them. The slides are kept only PRUNE_DAYS after the post went out.
+OUT = pathlib.Path.home() / ".local/state/event-junkie/instagram"
+PRUNE_DAYS = 14
 CALENDAR = ROOT / "docs/instagram/calendar.tsv"
 PER_DAY = {"week": 1, "weekend": 5, "fresh": 9, "spotlight": 2, "tonight": 4, "month": 3}
 # A kind drafted as a count for the whole post, spread over its days: two slides of four.
@@ -988,7 +993,7 @@ def run_draft_numbers(args):
         print('\nA fact may go last, only if one stands out. Add it to the slides as {"stat": "<name>"}:')
         for name, said in found.items():
             print(f"  {name}: {said}")
-    print(f"\nEdit {target}\nThen: python3 scripts/post-slides.py build {folder.relative_to(ROOT)}")
+    print(f"\nEdit {target}\nThen: python3 scripts/post-slides.py build {shown(folder)}")
     return 0
 
 
@@ -1003,6 +1008,7 @@ def run_draft(args):
         raise SystemExit("nothing to suggest for these days")
     subject = (args.subject, picks.fetch_subject(picks.SITE, args.subject)) if args.kind == "spotlight" else None
     folder = OUT / "-".join(x for x in (str(min(days)), args.kind, subject and subject[0]) if x)
+    prune(OUT, berlin_today())
     target = folder / "post.json"
     if target.exists():
         raise SystemExit(f"{target} exists. Build it, or delete it for a new draft.")
@@ -1025,7 +1031,7 @@ def run_draft(args):
     long = [x["title"] for x in entries(post) if len(x["title"]) > LONG_TITLE]
     if long:
         print("\nShorten these titles:\n  " + "\n  ".join(long))
-    print(f"\nEdit {target}\nThen: python3 scripts/post-slides.py build {folder.relative_to(ROOT)}")
+    print(f"\nEdit {target}\nThen: python3 scripts/post-slides.py build {shown(folder)}")
     return 0
 
 
@@ -1036,7 +1042,7 @@ def run_draft_tonight(target, days, picked):
     long = [x["title"] for x in entries(read_post(target)[1]) if len(x["title"]) > LONG_TITLE]
     if long:
         print("\nShorten these titles:\n  " + "\n  ".join(long))
-    folder = target.parent.relative_to(ROOT)
+    folder = shown(target.parent)
     print(f"\nEdit {target}\nThen: python3 scripts/post-slides.py build {folder}")
     return 0
 
@@ -1060,6 +1066,26 @@ def run_build_tonight(source, post, found):
         print("Does not fit:\n  " + "\n  ".join(problems), file=sys.stderr)
         return 1
     return 0
+
+
+def shown(path):
+    """[path] as a person types it: under ~ when it is in the home directory."""
+    try:
+        return f"~/{path.relative_to(pathlib.Path.home())}"
+    except ValueError:
+        return str(path)
+
+
+def prune(root, today):
+    """Deletes the images of the posts posted more than PRUNE_DAYS before [today]; post.json and caption.txt stay."""
+    for source in root.glob("*/post.json"):
+        try:
+            posted = datetime.date.fromisoformat(json.loads(source.read_text(encoding="utf-8")).get("posted", ""))
+        except (OSError, ValueError):
+            continue
+        if (today - posted).days > PRUNE_DAYS:
+            for image in source.parent.glob("*.jpg"):
+                image.unlink()
 
 
 def read_post(path):

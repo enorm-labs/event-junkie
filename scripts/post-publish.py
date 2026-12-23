@@ -2,8 +2,8 @@
 """Publishes a post that post-slides.py built to our Instagram account, through Meta's Content Publishing API.
 
     python3 scripts/post-publish.py token                           # once per token: store the publishing token
-    python3 scripts/post-publish.py publish temp/instagram/<post>   # dry run: build, check the token, show the post
-    python3 scripts/post-publish.py publish temp/instagram/<post> --apply
+    python3 scripts/post-publish.py publish $IG/<post>              # dry run: build, check the token, show the post
+    python3 scripts/post-publish.py publish $IG/<post> --apply
     python3 scripts/post-publish.py comments                        # read-only: posts with comments we did not answer
     python3 scripts/post-publish.py unmarked                        # read-only: a post on Instagram not marked posted
 
@@ -22,8 +22,9 @@ are deleted at the end, also after a failure. The keys come from the keychain it
 like is no reply: Meta does not say what we liked. It prints no name and no text: what people write to us is for the
 operator to read, in the app.
 
-`unmarked` compares the newest post on the account with the last post marked as posted under `temp/instagram/`. A
-post uploaded in the app and never marked leaves the turn of the covers one behind, so it names that post.
+$IG is `~/.local/state/event-junkie/instagram`, where post-slides.py keeps the posts. `unmarked` compares the newest
+post on the account with the last post marked as posted under `$IG/`. A post uploaded in the app and never marked
+leaves the turn of the covers one behind, so it names that post.
 
 The token belongs to an app of its own, with Unified Login. The calls here need instagram_basic,
 instagram_content_publish and instagram_manage_comments. The importer's token (ADR-048) cannot publish, and stays that
