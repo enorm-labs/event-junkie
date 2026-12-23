@@ -66,14 +66,15 @@ object EventFeatureRules {
     val AFTERHOUR = pattern(AFTERHOUR_SOURCE)
 
     /**
-     * "Kein Dresscode", "Dress code: none.", "Dresscode? Be yourself.": cancels both dress-code features. A "no" ends its clause
-     * here, so "Dresscode: no sneakers" stays a code.
+     * "Kein Dresscode", "Dress code: none.", "Our dresscode is relaxed - wear what you like": cancels both dress-code features. A
+     * "no" ends its clause here, so "Dresscode: no sneakers" stays a code.
      */
     private val NO_DRESS_CODE =
         listOf(
             "$B(?:no|kein(?:en|e)?|ohne)\\s+(?:strict\\s+|strengen?\\s+)?$DRESS_CODE",
-            "$B$DRESS_CODE\\s*[:=?-]?\\s*(?:none|no|nope|keine?r?|casual|egal|whatever|come\\s+as\\s+you\\s+are|be\\s+yourself|" +
-                "(?:komm\\s+)?wie\\s+du\\s+bist|sei\\s+du\\s+selbst)\\s*(?:[.,;!)\\n]|$)"
+            "$B$DRESS_CODE(?:\\s+(?:is|ist))?\\s*[:=?-]?\\s*(?:none|no|nope|keine?r?|casual|relaxed|entspannt|locker|egal|whatever|" +
+                "come\\s+as\\s+you\\s+are|be\\s+yourself|(?:komm\\s+)?wie\\s+du\\s+bist|sei\\s+du\\s+selbst)" +
+                "(?:\\s*[.,;!)\\n]|\\s+[-–—]\\s|\\s*$)"
         )
 
     /**

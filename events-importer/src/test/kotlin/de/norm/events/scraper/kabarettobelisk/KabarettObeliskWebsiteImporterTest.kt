@@ -12,6 +12,7 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
+import org.jsoup.Jsoup
 import org.junit.jupiter.api.Test
 import java.io.IOException
 import java.math.BigDecimal
@@ -69,5 +70,40 @@ class KabarettObeliskWebsiteImporterTest {
             camp.title shouldBe "Das Dschungelcamp in Sanssouci"
             camp.artists.map { it.name } shouldBe listOf("Bella Liere", "Andreas Zieger", "Lutz Andres")
             (camp.description != null) shouldBe true
+        }
+
+    @Test
+    fun `bills a surname alone by the full name the blurb spells (event 20786)`() =
+        runTest {
+            val eventUrl = "https://www.reservix.de/tickets-am-besten-nichts-neues-in-potsdam-am-10-1-2027/e2620786"
+            val listing =
+                """
+                <div class="p-venue__event-list">
+                  <a data-sync-id="1" href="$eventUrl">
+                    <h3>Am besten nichts Neues</h3>
+                    <div class="c-event-item__subtitle">Ruwe und Valenske</div>
+                    <time>So, 10. Jan. 2027</time><time>18:00 Uhr</time>
+                  </a>
+                </div>
+                """.trimIndent()
+            val eventPage =
+                """
+                <h1>Am besten nichts Neues</h1>
+                <time class="c-event-date" datetime="2027-01-10T18:00"></time>
+                <div class="c-compact-info__event-text"><div class="c-text__paragraph">Kabarett mit Henning Ruwe und Martin Valenske.</div></div>
+                """.trimIndent()
+            coEvery { htmlFetcher.fetch(sourceUrl, any(), any()) } returns
+                FetchResult.Success(Jsoup.parse(listing, sourceUrl), etag = null, lastModified = null)
+            coEvery { htmlFetcher.fetch(eventUrl, any(), any(), any()) } returns
+                FetchResult.Success(Jsoup.parse(eventPage, eventUrl), etag = null, lastModified = null)
+            coEvery { htmlFetcher.fetchDocument(eventUrl) } returns Jsoup.parse(eventPage, eventUrl)
+
+            val result = importer.importEvents(sourceUrl, null, null)
+
+            result.shouldBeInstanceOf<ImportResult.Success>()
+            result.events
+                .single()
+                .artists
+                .map { it.name } shouldBe listOf("Henning Ruwe", "Martin Valenske")
         }
 }

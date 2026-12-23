@@ -106,7 +106,9 @@ class DistelCalendarPageScraperTest {
             "Dernière: Gut im Abgang | Der DISTEL-Jahresrückblick 2026 | COMEDY |",
             "Matinee: Mit aller Kraft liegen lassen | Dauerbaustelle Deutschland | COMEDY |",
             "Bunter Weihnachtsteller: Die Rückkehr der Späti-Ritter | Kiosk. Krise. Kanzlerschaft. | COMEDY |",
-            "FIL – Lieder of the world | Lieder of the world | COMEDY |",
+            // event 20793: the act, then a dash and the subtitle
+            "FIL – Lieder of the world | Lieder of the world | COMEDY | FIL",
+            "FIL – Lieder of the world | Neues Programm | COMEDY |",
             "Reinhold Beckmann Trio | Tour 2026/2027 | CONCERT | Reinhold Beckmann Trio",
             "Anna Muster Quartett |  | CONCERT | Anna Muster Quartett",
             "Anna Muster Band | Eine musikalische Lesung | READING | Anna Muster Band",
@@ -121,6 +123,6 @@ class DistelCalendarPageScraperTest {
         acts: String?
     ) {
         distelEventType(title, subtitle) shouldBe type
-        distelActs(title).map { it.name } shouldBe acts?.split(';').orEmpty()
+        distelActs(title, subtitle).map { it.name } shouldBe acts?.split(';').orEmpty()
     }
 }

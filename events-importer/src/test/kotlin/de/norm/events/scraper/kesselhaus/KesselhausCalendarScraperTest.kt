@@ -539,6 +539,13 @@ class KesselhausCalendarScraperTest {
     }
 
     @Test
+    fun `types a night filed under Spoken Word a reading (event 21189)`() {
+        val page = calendarPage(Card("talk", "Alles wird gut", "", venue = "maschinenhaus", category = "Spoken Word", topics = emptyList()))
+
+        maschinenhaus.scrape(Jsoup.parse(page, url), url).single().eventType shouldBe EventType.READING.name
+    }
+
+    @Test
     fun `types a musical filed under Weitere a show (event 15290)`() {
         val title = "Mein Freund Arthur - Das Electronic Dance Musical"
         val page = calendarPage(Card("musical", title, "", venue = "maschinenhaus", category = "Weitere", topics = emptyList()))

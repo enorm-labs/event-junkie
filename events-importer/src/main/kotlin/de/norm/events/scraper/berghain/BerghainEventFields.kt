@@ -58,7 +58,7 @@ internal fun floorsToGenre(floors: List<String>): String? =
  * Types an event from its floor label(s): the Kantine am Berghain concert hall lists live
  * [CONCERT][EventType.CONCERT]s; the Berghain building floors (Berghain, Panorama Bar, Säule,
  * Halle) host club [PARTY][EventType.PARTY] nights. `null` without a floor, letting the
- * persistence boundary apply the `OTHER` default.
+ * persistence boundary apply the `OTHER` default. The programme page retypes a night by its `Live` markers.
  */
 internal fun floorsToEventType(floors: List<String>): String? =
     when {

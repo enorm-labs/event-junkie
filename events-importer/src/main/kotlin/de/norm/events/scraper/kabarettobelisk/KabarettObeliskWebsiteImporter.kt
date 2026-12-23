@@ -5,6 +5,7 @@ import de.norm.events.scraper.AcceptedLimitation
 import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.LimitedAspect
+import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.VenueLimitations
 import de.norm.events.scraper.nextReservixVenuePage
@@ -19,6 +20,7 @@ import org.springframework.stereotype.Component
  *
  * The listing owns the billing: an event page's `h1` lacks the card's subtitle, where a long show
  * title names its performers. A card that bills nobody takes the cast the event page's blurb names.
+ * A card that bills a surname alone (`Ruwe und Valenske`) takes the full name the blurb spells.
  */
 @Component
 class KabarettObeliskWebsiteImporter(
@@ -43,8 +45,15 @@ class KabarettObeliskWebsiteImporter(
             title = fallback.title,
             subtitle = fallback.subtitle,
             eventType = fallback.eventType,
-            artists = fallback.artists.ifEmpty { primary.artists }
+            artists = fallback.artists.map { it.withFullNameFrom(primary.description) }.ifEmpty { primary.artists }
         )
+}
+
+/** `Ruwe` to `Henning Ruwe` when the blurb spells `Henning Ruwe` (event 20786). */
+private fun ScrapedArtist.withFullNameFrom(blurb: String?): ScrapedArtist {
+    if (' ' in name || blurb == null) return this
+    val fullName = Regex("""\b\p{Lu}\p{L}+\s+${Regex.escape(name)}\b""").find(blurb)?.value ?: return this
+    return copy(name = fullName)
 }
 
 val KABARETT_OBELISK_LIMITATIONS =

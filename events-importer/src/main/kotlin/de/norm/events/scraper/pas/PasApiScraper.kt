@@ -44,7 +44,8 @@ import java.math.BigDecimal
  *   A colon that closes the title (`Iva Nova:`) leaves the stored title, and it still marks the title as a billing, not a series night.
  * - **A `+ guests` tail names no one** (`The Electrics + guests. Day I`, events 15059 and 15060): the band is billed, and so is
  *   each player the description credits below its lone `+` line, as a guest of the band.
- * - **A title that is one name is a series night**, unless the description prints it as `Sacrifices:` above its players: then it is the band (event 15320).
+ * - **A title that is one name is a series night**, unless the description prints it as `Sacrifices:` above its players (event 15320),
+ *   or names it as a band (`SUM* big band`) and credits two or more players (event 20790). Then it is the band.
  * - **A `Kick-off:` title names the occasion, not the acts** (`Kick-off: Jazzfest Community Week & Kiez-Session #1`), so it bills none.
  * - **The tags mix styles with formats**, so only the styles are the genre.
  * - **An event with no `cost` can print its prices in the text**, one `<amount> € — <channel>` line each under a `Tickets`
@@ -144,7 +145,7 @@ class PasApiScraper {
             return band + guestsCredited(descriptionHtml).map { ScrapedArtist(name = it, role = ArtistRole.GUEST) }
         }
         if (KICK_OFF.containsMatchIn(title)) return emptyList()
-        if (!BILLING_SEPARATOR.containsMatchIn(title)) return if (headsItsPlayers(title, descriptionHtml)) headlinersFromTitle(title) else emptyList()
+        if (!BILLING_SEPARATOR.containsMatchIn(title)) return if (billsTitleAsBand(title, descriptionHtml)) headlinersFromTitle(title) else emptyList()
         val billing =
             title
                 .split(SET_SEPARATOR)
@@ -154,14 +155,19 @@ class PasApiScraper {
         return headlinersFromTitle(billing).map { act -> act.copy(name = fullName(act.name, credited)) }
     }
 
-    /** Whether the description prints `<title>:` on a line of its own, with a credited player on the next one. */
-    private fun headsItsPlayers(
+    /**
+     * Whether the description bills the title as a band: `<title>:` above a credited player, or `SUM* big band` and
+     * `SUM supergroup` with two or more players credited.
+     */
+    private fun billsTitleAsBand(
         title: String,
         descriptionHtml: String
     ): Boolean {
         val lines = descriptionLines(descriptionHtml).filter { it.isNotEmpty() }
         val heading = lines.indexOfFirst { it.equals("$title:", ignoreCase = true) }
-        return heading >= 0 && lines.getOrNull(heading + 1)?.let(::creditedName) != null
+        if (heading >= 0 && lines.getOrNull(heading + 1)?.let(::creditedName) != null) return true
+        val bandName = Regex("""\b${Regex.escape(title)}(?:\*|\s+$BAND_WORD)""", RegexOption.IGNORE_CASE)
+        return lines.any(bandName::containsMatchIn) && lines.count { creditedName(it) != null } >= 2
     }
 
     /** The players the description credits one per line, `Name – instrument` or `Name: instrument`. */
@@ -197,6 +203,9 @@ class PasApiScraper {
 
         /** A title that bills more than one act, or an act after a series or label. A bare name is a series night. */
         val BILLING_SEPARATOR = Regex("""[/,&+:]""")
+
+        /** The word after a band's name in the description: `big band`, `supergroup`. */
+        const val BAND_WORD = """(?:big\s+band|band|supergroup|ensemble)\b"""
 
         /** Unnamed guests after the band: `+ guests. Day I`. */
         val GUESTS_TAIL = Regex("""\s*\+\s*guests\b.*$""", RegexOption.IGNORE_CASE)

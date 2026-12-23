@@ -230,7 +230,7 @@ class KesselhausCalendarScraper(
      * his band is a concert wherever it is filed: the calendar files `Boris Grebenshchikov und die Band Aquarium` under
      * `Party` and tags it `party` (event 17754, #6881). A night filed under `Weitere`
      * and tagged `spoken-word` is a talk, which EVENT_SCOPE.md §2 types a reading: Christoph Strasser's `Multimedia Vortrag`
-     * (event 15052). A musical filed there is a show (event 15290).
+     * (event 15052). So is a night filed under `Spoken Word` (event 21189). A musical under `Weitere` is a show (event 15290).
      */
     private fun eventTypeOf(
         title: String,
@@ -392,6 +392,7 @@ class KesselhausCalendarScraper(
         private val CATEGORY_SYNONYMS =
             mapOf(
                 "kinder" to EventType.SHOW.name,
+                "spoken word" to EventType.READING.name,
                 "tanz" to EventType.SHOW.name,
                 "theater" to EventType.SHOW.name,
                 "weitere" to EventType.OTHER.name

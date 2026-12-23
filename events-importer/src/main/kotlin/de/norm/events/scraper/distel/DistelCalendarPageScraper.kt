@@ -80,7 +80,7 @@ class DistelCalendarPageScraper {
             sourceId = "${EventSource.DISTEL.sourceIdPrefix}$slug-$eventDate-${startTime?.format(FOUR_DIGIT_CLOCK).orEmpty()}",
             ticketUrl = item.selectFirst(".ce_button a[href]")?.absUrl("href")?.takeUnless { it.isEmpty() || it.endsWith("event=") },
             soldOut = item.selectFirst(".available.sold_out") != null,
-            artists = distelActs(title)
+            artists = distelActs(title, subtitle)
         )
     }
 
@@ -131,11 +131,15 @@ internal fun distelEventType(
 
 /**
  * The acts a calendar title bills: the guest and the host of a `<series> – <A> zu Gast bei <B>`
- * talk, else a band's whole title, else the names before the first colon. A performance marker
+ * talk, else a band's whole title, else the act before a dash that repeats the subtitle
+ * (`FIL – Lieder of the world`), else the names before the first colon. A performance marker
  * before the colon (`PREMIERE: Gut im Abgang`) bills nobody, and nor does any other title with no
  * colon: the ensemble's shows.
  */
-internal fun distelActs(title: String): List<ScrapedArtist> {
+internal fun distelActs(
+    title: String,
+    subtitle: String?
+): List<ScrapedArtist> {
     GUEST_AT_HOST.find(title)?.let { match ->
         return match.groupValues
             .drop(1)
@@ -143,7 +147,8 @@ internal fun distelActs(title: String): List<ScrapedArtist> {
             .filter { it.isNotBlank() }
             .map(::titleAct)
     }
-    if (isBandTitle(title)) return listOf(titleAct(title.trim()))
+    val wholeAct = if (isBandTitle(title)) title.trim() else actBeforeSubtitle(title, subtitle)
+    if (wholeAct != null) return listOf(titleAct(wholeAct))
     val names = title.substringBefore(": ", "").trim()
     if (names.isEmpty() || PERFORMANCE_MARKER.matches(names)) return emptyList()
     return names
@@ -156,6 +161,16 @@ internal fun distelActs(title: String): List<ScrapedArtist> {
 
 /** `Reinhold Beckmann Trio`: a title with no colon is the act's name only when it ends in a band word. */
 private fun isBandTitle(title: String): Boolean = ": " !in title && BAND_SUFFIX.containsMatchIn(title.trim())
+
+/** `FIL – Lieder of the world` with the subtitle `Lieder of the world`: the act, then its programme. */
+private fun actBeforeSubtitle(
+    title: String,
+    subtitle: String?
+): String? {
+    if (subtitle.isNullOrBlank() || ": " in title) return null
+    val act = title.substringBefore(" – ", "").trim()
+    return act.takeIf { it.isNotEmpty() && title.substringAfter(" – ").trim().equals(subtitle.trim(), ignoreCase = true) }
+}
 
 private fun titleAct(name: String) = ScrapedArtist(name = name, role = ArtistRole.HEADLINER, titleDerived = true)
 

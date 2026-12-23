@@ -326,6 +326,8 @@ class EventFeatureRulesTest {
                 Arguments.of(EventFeature.DRESS_CODE, "Kein Dresscode, komm wie du bist"),
                 Arguments.of(EventFeature.DRESS_CODE, "Dress code: none."),
                 Arguments.of(EventFeature.DRESS_CODE, "DRESSCODE? Be yourself. We care about authenticity."),
+                Arguments.of(EventFeature.DRESS_CODE, "No dress code, no stress. Our dresscode is relaxed - wear what you like."),
+                Arguments.of(EventFeature.DRESS_CODE, "Der Dresscode ist locker."),
                 Arguments.of(EventFeature.DRESS_CODE, "Kostüme erwünscht"),
                 Arguments.of(EventFeature.FETISH_DRESS_CODE, "Ein Film über Fetisch und Mode"),
                 Arguments.of(EventFeature.FETISH_DRESS_CODE, "Her fetish for analogue synths"),

@@ -138,6 +138,10 @@ class ArcanoaOverviewPageScraper(
             logger.debug { "Arcanoa is closed on $eventDate ('${entry.body}'), skipping" }
             return null
         }
+        if (isBarOpening(entry.body)) {
+            logger.info { "Skipping Arcanoa bar opening on $eventDate ('${entry.body}'): out of scope" }
+            return null
+        }
 
         val (rawTitle, rawSubtitle) = splitTitleAndSubtitle(entry.text)
         val title = normalizeDashSpacing(rawTitle)
@@ -333,6 +337,18 @@ class ArcanoaOverviewPageScraper(
         /** A performance that follows a workshop on the same night: karaoke, an open stage, a jam, a session or a concert. */
         private val PERFORMANCE =
             Regex("""karaoke|open\s*stage|freie\s+bühne|\bjam|session|konzert""", RegexOption.IGNORE_CASE)
+
+        /**
+         * The bar open with a cocktail offer and no performance: `Cocktail Weltfrieden: speziell kreative Überraschungscocktails`
+         * (events 7723, 20795, 20796). EVENT_SCOPE.md §5 keeps a bar's opening hours out.
+         */
+        private fun isBarOpening(body: String): Boolean =
+            COCKTAIL.containsMatchIn(body) && !PERFORMANCE.containsMatchIn(body) && !LIVE_ACT.containsMatchIn(body)
+
+        private val COCKTAIL = Regex("""cocktail""", RegexOption.IGNORE_CASE)
+
+        /** A billed act beside a cocktail offer: `Lobitos live - Latin & Cocktails`. */
+        private val LIVE_ACT = Regex("""\blive\b|\bband\b|\bdj\b""", RegexOption.IGNORE_CASE)
 
         /** A night the venue is booked for a private party, not a public event. */
         private val PRIVATE_FUNCTION_PATTERN = Regex("""geschlossene\s+Gesellschaft""", RegexOption.IGNORE_CASE)

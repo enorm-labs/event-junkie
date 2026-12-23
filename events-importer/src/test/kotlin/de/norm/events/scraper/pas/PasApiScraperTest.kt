@@ -296,6 +296,23 @@ class PasApiScraperTest {
     }
 
     @Test
+    fun `bills a one-name title the description names as a band, and not its players (event 20790)`() {
+        val players = "<p>Max Evstropov &#8211; voice, electronics<br />Axel Dörner &#8211; trumpet<br />The American &#8211; balloon bowl</p>"
+        val intro = "<p>Long time no see &#8211; SUM* big band invites you to a special Christmas gig at PAS Berlin!</p>"
+
+        val band = variant("SUM", description = intro + players).shouldNotBeNull()
+        band.artists.map { it.name to it.role } shouldContainExactly listOf("SUM" to ArtistRole.HEADLINER)
+
+        variant("SUM", description = "<p>The SUM supergroup plays once more.</p>$players").shouldNotBeNull().artists.map { it.name } shouldContainExactly
+            listOf("SUM")
+        variant("SUM", description = intro + "<p>Max Evstropov &#8211; voice</p>").shouldNotBeNull().artists.shouldBeEmpty()
+        variant("Silvester 2027", description = "<p>Silvester 2027 at PAS</p><p>PAS Cover Band is coming back for you!</p>")
+            .shouldNotBeNull()
+            .artists
+            .shouldBeEmpty()
+    }
+
+    @Test
     fun `bills the acts of a night in no category it types a concert from its credits (event 15802)`() {
         val live = scraper.scrapePage(fixtureText("pas/pas-events-2026-11-29.json")).events.associateBy { it.sourceId }
 

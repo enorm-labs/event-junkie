@@ -1,5 +1,6 @@
 package de.norm.events.scraper.maaya
 
+import de.norm.events.event.ArtistRole
 import de.norm.events.event.EventType
 import de.norm.events.scraper.fixtureText
 import io.kotest.matchers.collections.shouldBeEmpty
@@ -110,6 +111,29 @@ class MaayaApiScraperTest {
             .events
             .single()
             .eventType shouldBe EventType.PARTY.name
+    }
+
+    @Test
+    fun `a night of Arabic hits is Arab-Pop, and its line of DJs is billed (events 21185, 21186)`() {
+        val json =
+            """
+            {"events": [{"slug": "hiz-ya-wiz", "title": "Hiz Ya Wiz", "url": "https://maaya.de/event/hiz-ya-wiz/",
+              "start_date": "2027-01-09 23:00:00", "categories": [{"name": "party", "slug": "party"}],
+              "description": "<p>BERLIN, WE’RE BACK!</p><p>Arabic hits, throwbacks &amp; the sounds we all grew up with — all night long.</p><p>MAAYA Berlin</p><p>Saturday, 09 January 2027</p><p>DJ ABAN &amp; DJ HORANI</p><p>Tickets available now.</p>"}]}
+            """.trimIndent()
+
+        val night = scraper.scrapePage(json).events.single()
+
+        night.genre shouldBe "Arab-Pop"
+        night.artists.map { it.name to it.role } shouldContainExactly listOf("DJ ABAN" to ArtistRole.DJ, "DJ HORANI" to ArtistRole.DJ)
+    }
+
+    @Test
+    fun `a party that names neither Arabic hits nor a line of DJs keeps the house genre and bills nobody`() {
+        val night = event("maaya-new-years-party")
+
+        night.genre.shouldBeNull()
+        night.artists.shouldBeEmpty()
     }
 
     @Test
