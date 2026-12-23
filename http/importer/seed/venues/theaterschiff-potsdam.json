@@ -20,7 +20,7 @@
     "sources": [
         {
             "name": "Theaterschiff Potsdam",
-            "url": "https://www.theaterschiff-potsdam.de/spielplan-tickets/",
+            "url": "https://www.theaterschiff-potsdam.de/spielplan/",
             "sourceType": "THEATERSCHIFF_POTSDAM",
             "enabled": true,
             "importIntervalMinutes": 1440,
