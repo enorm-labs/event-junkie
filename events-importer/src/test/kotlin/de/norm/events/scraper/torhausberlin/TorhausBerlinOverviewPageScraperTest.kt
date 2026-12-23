@@ -91,6 +91,14 @@ class TorhausBerlinOverviewPageScraperTest {
     }
 
     @Test
+    fun `scrape leaves out a soup night`() {
+        // Event 21192, on 24 December.
+        val events = scrapeCards(card("Soup &amp; Cookies", "18:00 – 22:00"), listOf("TU42:1792771200000"))
+
+        events.shouldBeEmpty()
+    }
+
+    @Test
     fun `scrape types an unbadged event by its title and bills no DJ`() {
         val events = scrapeCards(card("Ausstellung im Torhaus w/ Band A", "20:00 – 23:00"), listOf("TU42:1792771200000"))
 

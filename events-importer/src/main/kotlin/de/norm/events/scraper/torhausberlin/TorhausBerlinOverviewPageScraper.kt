@@ -29,8 +29,12 @@ private val CARD_KEY = Regex(""""TU(\d+):(\d+)"""")
 /** The end of a range that crosses midnight names its own day: `23.10.26, 18:00 – 24.10.26, 00:00`. */
 private val END_DATE = Regex("""–\s*(\d{2}\.\d{2}\.\d{2}),""")
 
-/** The cooking collective's community dinner and its `Cooking & Baking` days (events 16589, 16590): food rows, not programme. */
-private val FOOD_ROW = Regex("""\bK[üu]fa\b|\bcooking\b|\bbaking\b|\bkochen\b|\bbacken\b""", RegexOption.IGNORE_CASE)
+/**
+ * The cooking collective's community dinner, its `Cooking & Baking` days (events 16589, 16590) and its `Soup & Cookies` night
+ * (event 21192): food rows, not programme. `Cookies` alone is no cue, since a party may take the word.
+ */
+private val FOOD_ROW =
+    Regex("""\bK[üu]fa\b|\bcooking\b|\bbaking\b|\bkochen\b|\bbacken\b|\bsoup\b|\bsuppe\b""", RegexOption.IGNORE_CASE)
 
 private const val RADIO_BADGE = "Radio"
 
