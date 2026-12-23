@@ -23,7 +23,7 @@ Never two posts on one day. A story is not a post: it comes beside the day's pos
 | ----------- | ------------------------------------------------ | -------------------------------------------------------------- | ------------------------ |
 | `week`      | Monday                                           | Monday to Sunday                                               | One a day                |
 | `fresh`     | Tuesday                                          | Events added to the site in the last 7 days, on any later date | 9, three to a slide      |
-| `gems`      | Wednesday                                        | Nights this week that are easy to overlook                     | One a day                |
+| `gems`      | Wednesday                                        | Nights this week you might not know about                      | 8, four to a slide       |
 | `weekend`   | Thursday                                         | Friday to Sunday                                               | Up to five a day         |
 | A holiday   | Three to five days before                        | Christmas, New Year's Eve, 1 May: the days of its calendar row | By hand, from the window |
 | A festival  | Five to ten days before, on Friday where it can  | The festival's days, and the nights around it                  | By hand, from the window |
@@ -34,6 +34,8 @@ Never two posts on one day. A story is not a post: it comes beside the day's pos
 | `month`     | About the 27th, on a day free of other posts     | The next month, a slide a week                                 | Three a week             |
 
 - **`week`, `gems` and `weekend`** start from the operator's picks and the suggestions of `post-picks.py`.
+- **`gems`** counts a venue as small by the number of events it lists, so a big club with a short listing can come up. Check that each pick is a
+  small or easily overlooked night.
 - **`fresh`** says the events are new on the site, never "just announced", and every event gets a `line` (see the rules). Its draft needs the forward.
 - **A big date** (holiday, festival, year ahead) has no draft command: write its post file by hand, then run `post-slides.py rotate <folder>`.
 - **A festival post** names only a festival the site lists, on the dates the site has. It is no ad: the festival is one pick among the nights around it.
@@ -51,8 +53,7 @@ Never two posts on one day. A story is not a post: it comes beside the day's pos
   among them. It is not on the profile grid, so it takes no turn of the grounds. Meta cannot add a link sticker: after the publish, the operator adds
   one in the app, right of the stamp: the address `build` prints, with the text **ALL OF TONIGHT** in place of the address. `post-publish.py` publishes a story only on its own day.
 - **A fact goes last only when one stands out.** `draft` prints the week's facts (the busiest district, the span of ticket prices, the open stages, day against night, and a party of three days or more when a week has one). Show them to the
-  operator, and add one as `{"stat": "district"}` only on their word. No fact is a fine week: the post goes without one. A fact is never a joke at a
-  venue's expense.
+  operator, and add one as `{"stat": "district"}` only on their word. No fact is a fine week: the post goes without one.
 
 ## The grounds
 
@@ -84,6 +85,14 @@ role**: the cover takes its turn, the end slide the next ground, and the list sl
   who is on, or one fact such as free entry, a tribute band or a tour. No adjective the page does not support. The line goes on the slide and under
   the event in the caption.
 - **A title fits in about 32 characters.** Shorten it, and keep the name people search for.
+- **Write the English a native speaker uses.** No translated phrase: "smaller nights" is not English, "nights you might not know about" is.
+- **Keep the tone modest.** No claim the post cannot back, such as "hidden" or "deserves more people".
+- **A pun or a joke only on a fact from the venue's page**, never at the expense of the venue or its guests.
+- **No emoji on a slide.** The slide font may not draw it.
+- **Every slide carries the same number of events, give or take one**, and no slide holds a single event. `draft` spreads them so. A special
+  occasion, such as a holiday or a festival post, may differ.
+- **No event twice in one week, and none in two posts in a row.** `post-picks.py` leaves out the events of every post posted in the last 7 days
+  and of the last post, and prints how many. An operator pick that repeats still goes through with a warning: the exception is the operator's.
 
 ## The cover photo
 
@@ -108,6 +117,7 @@ Never a flyer, a venue's own promo picture, or a picture from Instagram, Faceboo
 
 - English, short, in the voice of [BRANDING.md § 3](../../../docs/BRANDING.md#3-voice--tone). "I" for what the maintainer does.
 - The order: what the post is, two or three concrete picks, one question, "Every event: link in bio.", the line on times and prices, `{venues}`, `{artists}`, `{photo}`, three or four hashtags.
+- **Hashtags come from the post kind's template** in `post-slides.py`. Drop one that the post's wording contradicts, and add none by hand.
 - **Do not tell people what to do.** No "Save this", "Tell me", "Tag who" or "Swipe for", in the caption or on a slide. A question is fine, and invites an answer by itself.
 - **`{venues}` mentions the venues' accounts**, from the Instagram links on our site. Instagram notifies each one, so show the operator the handles with the
   caption. Instagram takes 20 mentions, and `build` stops above that.

@@ -109,7 +109,7 @@ def calendar_faults(m):
     faults, days = [], set()
     for row in m.read_calendar():
         if row["action"] == "weekly":
-            if row["due"] not in m.WEEKDAYS or row["name"] not in m.PER_DAY:
+            if row["due"] not in m.WEEKDAYS or row["name"] not in m.PER_DAY | m.PICKS:
                 faults.append(f"{row['due']}: {row['name']} is no weekly post")
             continue
         if row["action"] == "story":
@@ -382,10 +382,25 @@ def main():
         ("a calendar that ran out says so", "add the next year" in m.coming_up(date(2026, 12, 22), [CHRISTMAS])),
         ("a posted big date gives the day back", "instagram-post gems" in said["after"][0]),
         ("a day with no event gets no slide", [s["title"] for s in weekend["slides"]] == ["Friday 25"]),
-        ("a week fills a slide before it starts the next", [len(s["events"]) for s in week["slides"]] == [4, 1]),
+        ("a week spreads its events evenly over the slides", [len(s["events"]) for s in week["slides"]] == [3, 2]),
+        (
+            "the slides differ by one event at most, the earlier ones taking the extra",
+            [[len(c) for c in m.even_slides(list(range(n)), 4)] for n in (5, 7, 8, 9)]
+            == [[3, 2], [4, 3], [4, 4], [3, 3, 3]]
+            and [len(c) for c in m.even_slides(list(range(7)), 3)] == [3, 2, 2]
+            and m.even_slides([], 4) == [],
+        ),
+        ("gems are drafted as eight events in all", m.PICKS["gems"] == 8 and "gems" not in m.PER_DAY),
+        (
+            "eight gems fill two slides of four",
+            [len(s["events"]) for s in m.draft("gems", {fri: [event(f"g{i}") for i in range(8)]})["slides"]] == [4, 4],
+        ),
         ("a week's rows name their day", week["slides"][0]["showDay"] and not weekend["slides"][0]["showDay"]),
         ("the cover names the days", weekend["cover"]["title"] == "25–26\nDEC"),
-        ("gems have a headline of their own", m.draft("gems", {fri: [event("a")]})["cover"]["title"] == "Hidden\ngems"),
+        (
+            "gems have a headline of their own",
+            m.draft("gems", {fri: [event("a")]})["cover"]["title"] == "Worth\na look",
+        ),
         ("a week over two months names both", m.span(date(2026, 12, 28), date(2027, 1, 3)) == "28 DEC–\n3 JAN"),
         ("a listed event passes", refused() == []),
         ("a cancelled event stops the post", refused(status="CANCELLED") == ["a: cancelled"]),
@@ -442,8 +457,8 @@ def main():
             and spot["cover"]["text"] == "{picks} picks in Berlin, 11 Jan to 7 Feb.",
         ),
         (
-            "a spotlight lists four events a slide, each with its date",
-            [len(s["events"]) for s in spot["slides"]] == [4, 1] and {s["showDay"] for s in spot["slides"]} == {"date"},
+            "a spotlight lists up to four events a slide, each with its date",
+            [len(s["events"]) for s in spot["slides"]] == [3, 2] and {s["showDay"] for s in spot["slides"]} == {"date"},
         ),
         (
             "a spotlight's texts keep only the braces build fills",

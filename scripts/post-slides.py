@@ -9,6 +9,8 @@
 
 `draft` takes the same arguments as `post-picks.py` and writes `temp/instagram/<first day>-<kind>/post.json`. Edit that
 file: swap an event by its slug, shorten a title, change the headline or the caption. It never overwrites one.
+Each slide carries the same number of events, give or take one. A `gems` draft takes 8 events over its days, each
+venue once, on two slides of four. `draft` leaves out what a post of the last 7 days or the last post showed.
 
 `build` reads every event again from the public site and stops when one is cancelled, sold out, untimed, gone or on a
 day outside the post, so run it again right before the upload. Texts can hold {total} (events in those days, rounded
@@ -83,7 +85,9 @@ STAMP = ROOT / "docs/branding/lockup-club-stamp-tagline-en.svg"
 STYLES = ROOT / "scripts/post-slides.css"
 OUT = ROOT / "temp/instagram"
 CALENDAR = ROOT / "docs/instagram/calendar.tsv"
-PER_DAY = {"week": 1, "weekend": 5, "gems": 1, "fresh": 9, "spotlight": 2, "tonight": 4, "month": 3}
+PER_DAY = {"week": 1, "weekend": 5, "fresh": 9, "spotlight": 2, "tonight": 4, "month": 3}
+# A kind drafted as a count for the whole post, spread over its days: two slides of four.
+PICKS = {"gems": 8}
 WEEKDAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
 # A big date stops being due a week after its day, so a post nobody made does not hold back the weekly ones.
 DUE_DAYS = 7
@@ -135,12 +139,12 @@ DRAFTS = {
     "gems": {
         "look": "paper",
         "inner": ["ink"],
-        "title": "Hidden\ngems",
-        "text": "{picks} nights this week that are easy to overlook.",
-        "end": ("Your\nbest small\nvenue?", "The one that deserves more people."),
-        "caption": "{picks} Berlin nights that are easy to overlook:\n\n{list}\n\n--\n"
-        f"Which small venue deserves more people?\n\nMore like these: link in bio.\n{CLOSING}\n\n"
-        "#berlin #berlintips #berlinkultur #hiddenberlin",
+        "title": "Worth\na look",
+        "text": "{picks} nights this week you might not know about.",
+        "end": ("What did\nI miss?", "There is more on than fits here."),
+        "caption": "{picks} Berlin nights worth a look this week:\n\n{list}\n\n--\n"
+        f"Which night this week would you add?\n\nMore like these: link in bio.\n{CLOSING}\n\n"
+        "#berlin #berlintips #berlinkultur",
     },
     "fresh": {
         "look": "uv",
@@ -276,9 +280,22 @@ def span(start, end):
     return f"{start.day} {start:%b}–\n{end.day} {end:%b}".upper()
 
 
+def even_slides(events, size):
+    """[events] on as few slides of [size] or fewer as hold them. The counts differ by one at most, and the earlier
+    slides take the extra: five events of four a slide are three and two."""
+    count = -(-len(events) // size)
+    slides, at = [], 0
+    for i in range(count):
+        taken = len(events) // count + (i < len(events) % count)
+        slides.append(events[at : at + taken])
+        at += taken
+    return slides
+
+
 def draft(kind, days, subject=None):
-    """The post file for the suggested [days]: a slide per day at the weekend, else four events a slide. A spotlight's
-    [days] are its weeks, and [subject] is (its name, (field, value)) as `post-picks.py` reads it."""
+    """The post file for the suggested [days]: a slide per day at the weekend, else up to four events a slide, spread
+    evenly. A spotlight's [days] are its weeks, and [subject] is (its name, (field, value)) as `post-picks.py` reads
+    it."""
     if kind == "tonight":
         return tonight(*next(iter(days.items())))
     text = DRAFTS[kind]
@@ -288,12 +305,12 @@ def draft(kind, days, subject=None):
     if kind == "month":
         return month(text, days)
     if kind == "fresh":
-        chunks = [events[i : i + PER_FRESH_SLIDE] for i in range(0, len(events), PER_FRESH_SLIDE)]
+        chunks = even_slides(events, PER_FRESH_SLIDE)
         groups = [(months(day_of(c[0]), day_of(c[-1])), c) for c in chunks]
     elif kind == "weekend":
         groups = [(f"{day:%A} {day.day}", listed) for day, listed in days.items() if listed]
     else:
-        chunks = [events[i : i + PER_SLIDE] for i in range(0, len(events), PER_SLIDE)]
+        chunks = even_slides(events, PER_SLIDE)
         groups = [(heading(day_of(c[0]), day_of(c[-1])), c) for c in chunks]
     inner = text["inner"]
     last = max(day_of(e) for e in events) if kind == "fresh" else max(days)
@@ -389,7 +406,7 @@ def spotlight_note(event, subject):
 
 
 def spotlight(text, weeks, events, name, subject):
-    """The post file of a spotlight on [subject] over [weeks]: four events a slide, each with its date."""
+    """The post file of a spotlight on [subject] over [weeks]: up to four events a slide, each with its date."""
     first, last = min(weeks), max(weeks) + datetime.timedelta(days=6)
     title, noun, tags = spotlight_words(subject)
     words = {
@@ -403,7 +420,7 @@ def spotlight(text, weeks, events, name, subject):
     def fill(value):
         return re.sub(r"\{(label|noun|tags|span|last)\}", lambda m: words[m.group(0)], value)
 
-    chunks = [events[i : i + PER_SLIDE] for i in range(0, len(events), PER_SLIDE)]
+    chunks = even_slides(events, PER_SLIDE)
     return {
         "kind": "spotlight",
         "subject": name,
@@ -978,7 +995,9 @@ def run_draft_numbers(args):
 def run_draft(args):
     if args.kind == "numbers":
         return run_draft_numbers(args)
-    args.per_day = args.per_day or PER_DAY[args.kind]
+    if not args.per_day:
+        args.picks = args.picks or PICKS.get(args.kind)
+    args.per_day = args.per_day or (None if args.picks else PER_DAY[args.kind])
     picked, days = picks.suggestions(args, picks.SITE)
     if not any(days.values()):
         raise SystemExit("nothing to suggest for these days")
