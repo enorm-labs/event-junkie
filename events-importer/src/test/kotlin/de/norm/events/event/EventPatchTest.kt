@@ -1,8 +1,6 @@
 package de.norm.events.event
 
 import de.norm.events.BaseControllerTest
-import de.norm.events.venue.VenueRequestFixtures
-import de.norm.events.venue.VenueResponse
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
 import org.springframework.test.web.reactive.server.WebTestClient
@@ -112,17 +110,7 @@ class EventPatchTest : BaseControllerTest() {
             .exchange()
 
     private fun createEvent(sourceId: String): EventResponse {
-        val venue =
-            webTestClient
-                .post()
-                .uri("/api/admin/venues")
-                .bodyValue(VenueRequestFixtures.create(name = sourceId))
-                .exchange()
-                .expectStatus()
-                .isCreated
-                .expectBody<VenueResponse>()
-                .returnResult()
-                .responseBody!!
+        val venue = createVenue(sourceId)
         return webTestClient
             .post()
             .uri("/api/admin/events")

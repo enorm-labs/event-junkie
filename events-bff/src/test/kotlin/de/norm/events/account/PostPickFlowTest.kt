@@ -11,18 +11,10 @@ import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpMethod
 import org.springframework.r2dbc.core.await
 import org.springframework.test.web.reactive.server.WebTestClient
-import java.time.Duration
-import java.time.Instant
 import java.time.LocalDate
 
 /** The picks for the Instagram posts: the allowlist, add and remove, and the purge of a pick whose event is gone. */
 class PostPickFlowTest : BaseControllerTest() {
-    @Autowired
-    private lateinit var accounts: AccountStore
-
-    @Autowired
-    private lateinit var sessionRows: SessionStore
-
     @Autowired
     private lateinit var picks: PostPickStore
 
@@ -52,14 +44,6 @@ class PostPickFlowTest : BaseControllerTest() {
             insertEvent(club, "Next week", "next-week", today.plusDays(7))
             Unit
         }
-
-    private suspend fun sessionFor(email: String): String {
-        val now = Instant.now()
-        val account = accounts.signIn(email, "en", now)
-        val token = SecretTokens.next()
-        sessionRows.createSession(SecretTokens.hash(token), account.id, now, now.plus(Duration.ofDays(1)))
-        return token
-    }
 
     private fun call(
         method: HttpMethod,

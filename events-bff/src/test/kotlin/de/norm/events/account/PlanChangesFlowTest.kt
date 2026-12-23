@@ -24,12 +24,6 @@ import java.util.concurrent.TimeUnit
  */
 class PlanChangesFlowTest : PushFlowBase() {
     @Autowired
-    private lateinit var accounts: AccountStore
-
-    @Autowired
-    private lateinit var sessionRows: SessionStore
-
-    @Autowired
     private lateinit var job: PlanChangesJob
 
     @Autowired
@@ -63,14 +57,6 @@ class PlanChangesFlowTest : PushFlowBase() {
                     .value
             club = insertVenue("Club", "club")
         }
-
-    private suspend fun sessionFor(email: String): String {
-        val now = Instant.now()
-        val account = accounts.signIn(email, "en", now)
-        val token = SecretTokens.next()
-        sessionRows.createSession(SecretTokens.hash(token), account.id, now, now.plus(Duration.ofDays(1)))
-        return token
-    }
 
     private fun WebTestClient.RequestHeadersSpec<*>.signedIn(): WebTestClient.RequestHeadersSpec<*> =
         cookie(SessionSecurityContextRepository.COOKIE, session)

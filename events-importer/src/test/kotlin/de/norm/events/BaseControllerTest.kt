@@ -1,5 +1,10 @@
 package de.norm.events
 
+import de.norm.events.artist.ArtistRequest
+import de.norm.events.artist.ArtistRequestFixtures
+import de.norm.events.artist.ArtistResponse
+import de.norm.events.event.EventRequest
+import de.norm.events.event.EventResponse
 import de.norm.events.importing.EventSourceEntity
 import de.norm.events.importing.EventSourceRepository
 import de.norm.events.importing.SourceRole
@@ -97,6 +102,34 @@ abstract class BaseControllerTest {
             .responseBody!!
 
     protected fun createVenue(name: String): VenueResponse = createVenue(VenueRequestFixtures.create(name = name))
+
+    /** Creates an artist through the admin API, as an editor would. */
+    protected fun createArtist(request: ArtistRequest = ArtistRequestFixtures.adicts()): ArtistResponse =
+        webTestClient
+            .post()
+            .uri("/api/admin/artists")
+            .bodyValue(request)
+            .exchange()
+            .expectStatus()
+            .isCreated
+            .expectBody<ArtistResponse>()
+            .returnResult()
+            .responseBody!!
+
+    protected fun createArtist(name: String): ArtistResponse = createArtist(ArtistRequestFixtures.create(name = name))
+
+    /** Creates an event through the admin API, as an editor would. */
+    protected fun createEvent(request: EventRequest): EventResponse =
+        webTestClient
+            .post()
+            .uri("/api/admin/events")
+            .bodyValue(request)
+            .exchange()
+            .expectStatus()
+            .isCreated
+            .expectBody<EventResponse>()
+            .returnResult()
+            .responseBody!!
 
     /**
      * The client every controller test issues requests through.

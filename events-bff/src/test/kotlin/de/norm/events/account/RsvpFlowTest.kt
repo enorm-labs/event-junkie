@@ -11,18 +11,10 @@ import org.springframework.http.HttpHeaders
 import org.springframework.http.MediaType
 import org.springframework.r2dbc.core.await
 import org.springframework.test.web.reactive.server.WebTestClient
-import java.time.Duration
-import java.time.Instant
 import java.time.LocalDate
 
 /** "Interested" and "going" (#3892): set, change, withdraw, "My calendar", and the Following feed. */
 class RsvpFlowTest : BaseControllerTest() {
-    @Autowired
-    private lateinit var accounts: AccountStore
-
-    @Autowired
-    private lateinit var sessionRows: SessionStore
-
     @Autowired
     private lateinit var rsvpRows: RsvpStore
 
@@ -50,14 +42,6 @@ class RsvpFlowTest : BaseControllerTest() {
             insertEvent(club, "Last month", "last-month", today.minusDays(30))
             Unit
         }
-
-    private suspend fun sessionFor(email: String): String {
-        val now = Instant.now()
-        val account = accounts.signIn(email, "en", now)
-        val token = SecretTokens.next()
-        sessionRows.createSession(SecretTokens.hash(token), account.id, now, now.plus(Duration.ofDays(1)))
-        return token
-    }
 
     private fun WebTestClient.RequestHeadersSpec<*>.signedIn(who: String = session): WebTestClient.RequestHeadersSpec<*> =
         cookie(SessionSecurityContextRepository.COOKIE, who)

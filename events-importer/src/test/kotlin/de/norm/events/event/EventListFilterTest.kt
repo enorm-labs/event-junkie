@@ -1,8 +1,6 @@
 package de.norm.events.event
 
 import de.norm.events.BaseControllerTest
-import de.norm.events.artist.ArtistRequestFixtures
-import de.norm.events.artist.ArtistResponse
 import de.norm.events.common.PageResponse
 import io.kotest.assertions.assertSoftly
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
@@ -19,30 +17,6 @@ import java.util.Optional
 
 /** The filters of `GET /api/admin/events`: `venueId`, `date`, `artistId`, `q`, `from` and `featured`, alone and together. */
 class EventListFilterTest : BaseControllerTest() {
-    private fun createArtist(name: String): ArtistResponse =
-        webTestClient
-            .post()
-            .uri("/api/admin/artists")
-            .bodyValue(ArtistRequestFixtures.create(name = name))
-            .exchange()
-            .expectStatus()
-            .isCreated
-            .expectBody<ArtistResponse>()
-            .returnResult()
-            .responseBody!!
-
-    private fun createEvent(request: EventRequest): EventResponse =
-        webTestClient
-            .post()
-            .uri("/api/admin/events")
-            .bodyValue(request)
-            .exchange()
-            .expectStatus()
-            .isCreated
-            .expectBody<EventResponse>()
-            .returnResult()
-            .responseBody!!
-
     private fun idsWhere(query: String): Pair<List<Long>, Long> {
         val page =
             webTestClient

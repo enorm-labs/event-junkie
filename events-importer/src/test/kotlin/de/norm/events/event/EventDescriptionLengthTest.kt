@@ -1,8 +1,6 @@
 package de.norm.events.event
 
 import de.norm.events.BaseControllerTest
-import de.norm.events.artist.ArtistRequestFixtures
-import de.norm.events.artist.ArtistResponse
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Test
@@ -129,18 +127,6 @@ class EventDescriptionLengthTest : BaseControllerTest() {
         }
         return webTestClient.getAdminEvent(created.id).also { it.description shouldBe stored }
     }
-
-    private fun createArtist(name: String): ArtistResponse =
-        webTestClient
-            .post()
-            .uri("/api/admin/artists")
-            .bodyValue(ArtistRequestFixtures.create(name = name))
-            .exchange()
-            .expectStatus()
-            .isCreated
-            .expectBody<ArtistResponse>()
-            .returnResult()
-            .responseBody!!
 
     private fun post(body: EventRequest): WebTestClient.ResponseSpec =
         webTestClient

@@ -6,12 +6,10 @@ import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
-import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.http.HttpMethod
 import org.springframework.r2dbc.core.await
 import org.springframework.r2dbc.core.awaitSingle
 import org.springframework.test.web.reactive.server.WebTestClient
-import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZonedDateTime
@@ -19,12 +17,6 @@ import java.util.Optional
 
 /** "Our pick" from the event page (#7025): the allowlist, set until the end of the last day, clear, and a past event. */
 class FeaturedPickFlowTest : BaseControllerTest() {
-    @Autowired
-    private lateinit var accounts: AccountStore
-
-    @Autowired
-    private lateinit var sessionRows: SessionStore
-
     private lateinit var operator: String
     private lateinit var fan: String
     private lateinit var csrf: String
@@ -52,14 +44,6 @@ class FeaturedPickFlowTest : BaseControllerTest() {
             insertEvent(club, "Yesterday", "yesterday", today.minusDays(1))
             Unit
         }
-
-    private suspend fun sessionFor(email: String): String {
-        val now = Instant.now()
-        val account = accounts.signIn(email, "en", now)
-        val token = SecretTokens.next()
-        sessionRows.createSession(SecretTokens.hash(token), account.id, now, now.plus(Duration.ofDays(1)))
-        return token
-    }
 
     private fun call(
         method: HttpMethod,

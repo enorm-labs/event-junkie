@@ -1,7 +1,6 @@
 package de.norm.events.event
 
 import de.norm.events.BaseControllerTest
-import de.norm.events.artist.ArtistRequestFixtures
 import de.norm.events.artist.ArtistResponse
 import de.norm.events.genretag.EventGenreTagRepository
 import de.norm.events.genretag.GenreTagOrigin
@@ -163,18 +162,6 @@ class EventGenreDerivationTest : BaseControllerTest() {
             .expectStatus()
             .isOk
             .expectBody<EventResponse>()
-            .returnResult()
-            .responseBody!!
-
-    private fun createArtist(name: String): ArtistResponse =
-        webTestClient
-            .post()
-            .uri("/api/admin/artists")
-            .bodyValue(ArtistRequestFixtures.create(name = name))
-            .exchange()
-            .expectStatus()
-            .isCreated
-            .expectBody<ArtistResponse>()
             .returnResult()
             .responseBody!!
 

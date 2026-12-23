@@ -75,14 +75,6 @@ class EventUrlValidationTest : BaseControllerTest() {
         }
     }
 
-    private fun createEvent(request: EventRequest): EventResponse =
-        post(request)
-            .expectStatus()
-            .isCreated
-            .expectBody<EventResponse>()
-            .returnResult()
-            .responseBody!!
-
     private fun post(request: EventRequest) =
         webTestClient
             .post()

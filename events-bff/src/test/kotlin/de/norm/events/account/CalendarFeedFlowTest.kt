@@ -22,18 +22,10 @@ import org.springframework.http.MediaType
 import org.springframework.r2dbc.core.await
 import org.springframework.test.web.reactive.server.WebTestClient
 import org.springframework.test.web.reactive.server.expectBody
-import java.time.Duration
-import java.time.Instant
 import java.time.LocalDate
 
 /** The private calendar feed of an account's RSVPs (#4023): the link's life, the feed, and the secret kept out of every log. */
 class CalendarFeedFlowTest : BaseControllerTest() {
-    @Autowired
-    private lateinit var accounts: AccountStore
-
-    @Autowired
-    private lateinit var sessionRows: SessionStore
-
     @Autowired
     private lateinit var calendarTokens: CalendarTokenStore
 
@@ -63,14 +55,6 @@ class CalendarFeedFlowTest : BaseControllerTest() {
             insertEvent(club, "Next week", "next-week", today.plusDays(7))
             Unit
         }
-
-    private suspend fun sessionFor(email: String): String {
-        val now = Instant.now()
-        val account = accounts.signIn(email, "en", now)
-        val token = SecretTokens.next()
-        sessionRows.createSession(SecretTokens.hash(token), account.id, now, now.plus(Duration.ofDays(1)))
-        return token
-    }
 
     private fun WebTestClient.RequestHeadersSpec<*>.signedIn(who: String = session): WebTestClient.RequestHeadersSpec<*> =
         cookie(SessionSecurityContextRepository.COOKIE, who)

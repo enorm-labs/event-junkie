@@ -20,19 +20,11 @@ import org.springframework.boot.test.system.OutputCaptureExtension
 import org.springframework.http.MediaType
 import org.springframework.r2dbc.core.await
 import org.springframework.test.web.reactive.server.WebTestClient
-import java.time.Duration
-import java.time.Instant
 import java.time.LocalDate
 import java.util.concurrent.TimeUnit
 
 /** Web Push end to end (#3894, ADR-055): subscribe, the bell, and the new-dates job against a local push service. */
 class PushFlowTest : PushFlowBase() {
-    @Autowired
-    private lateinit var accounts: AccountStore
-
-    @Autowired
-    private lateinit var sessionRows: SessionStore
-
     @Autowired
     private lateinit var job: NewDatesJob
 
@@ -60,17 +52,6 @@ class PushFlowTest : PushFlowBase() {
             insertVenue("Club", "club")
             venue = "club"
         }
-
-    private suspend fun sessionFor(
-        email: String,
-        locale: String = "en"
-    ): String {
-        val now = Instant.now()
-        val account = accounts.signIn(email, locale, now)
-        val token = SecretTokens.next()
-        sessionRows.createSession(SecretTokens.hash(token), account.id, now, now.plus(Duration.ofDays(1)))
-        return token
-    }
 
     private fun WebTestClient.RequestHeadersSpec<*>.signedIn(who: String = session): WebTestClient.RequestHeadersSpec<*> =
         cookie(SessionSecurityContextRepository.COOKIE, who)

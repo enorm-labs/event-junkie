@@ -144,18 +144,6 @@ class ArtistRenameImportIntegrationTest : BaseControllerTest() {
         }
     }
 
-    private fun createArtist(name: String): ArtistResponse =
-        webTestClient
-            .post()
-            .uri("/api/admin/artists")
-            .bodyValue(ArtistRequestFixtures.create(name = name))
-            .exchange()
-            .expectStatus()
-            .isCreated
-            .expectBody<ArtistResponse>()
-            .returnResult()
-            .responseBody!!
-
     private fun rename(
         id: Long,
         name: String

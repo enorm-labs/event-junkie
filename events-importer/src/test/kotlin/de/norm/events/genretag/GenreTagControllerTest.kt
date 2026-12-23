@@ -2,9 +2,7 @@ package de.norm.events.genretag
 
 import de.norm.events.BaseControllerTest
 import de.norm.events.common.PageResponse
-import de.norm.events.event.EventRequest
 import de.norm.events.event.EventRequestFixtures
-import de.norm.events.event.EventResponse
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.ints.shouldBeGreaterThanOrEqual
@@ -13,18 +11,6 @@ import org.junit.jupiter.api.Test
 import org.springframework.test.web.reactive.server.expectBody
 
 class GenreTagControllerTest : BaseControllerTest() {
-    private fun createEvent(request: EventRequest): EventResponse =
-        webTestClient
-            .post()
-            .uri("/api/admin/events")
-            .bodyValue(request)
-            .exchange()
-            .expectStatus()
-            .isCreated
-            .expectBody<EventResponse>()
-            .returnResult()
-            .responseBody!!
-
     @Test
     fun `GET genre-tags returns empty list when no events exist`() {
         val tags =

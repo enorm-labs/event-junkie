@@ -12,7 +12,6 @@ import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
 import org.slf4j.LoggerFactory
 import org.springframework.test.web.reactive.server.WebTestClient
-import org.springframework.test.web.reactive.server.expectBody
 import java.time.LocalDate
 
 /** A create that collides with a stored event: the slug answers by name and id (#6372), the source ID through its constraint. */
@@ -80,14 +79,6 @@ class EventCreateConflictTest : BaseControllerTest() {
             .uri("/api/admin/events")
             .bodyValue(request)
             .exchange()
-
-    private fun createEvent(request: EventRequest): EventResponse =
-        post(request)
-            .expectStatus()
-            .isCreated
-            .expectBody<EventResponse>()
-            .returnResult()
-            .responseBody!!
 
     /** Runs [block] and returns the `WARN` messages [GlobalExceptionHandler] logged meanwhile. */
     private fun handlerWarningsOf(block: () -> Unit): List<String> {
