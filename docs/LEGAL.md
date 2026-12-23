@@ -888,6 +888,9 @@ The footer links `@eventjunkie.berlin` (`INSTAGRAM_URL` in `lib/links.ts`).
   (Art. 26 GDPR). Whether that covers an Instagram account of this size is open, so the notice says "where Meta and I are jointly responsible".
 - **What reaches us:** the username, the public profile and the words of a person who comments, likes, follows or writes. The notice says that nothing is
   stored outside Instagram. Keep it true: a script that stores a comment or a name makes the notice false.
+- **`scripts/instagram-comments.py` stores no name and no caption.** It keeps the links of matched posts and the business accounts it read, on the
+  operator's machine. A post under a hashtag can come from a personal account, so the script deletes a handled link after 30 days (#7291). The notice
+  needs no line for it, because nothing leaves the operator's machine.
 
 ## 9. Third-party licences and notices
 

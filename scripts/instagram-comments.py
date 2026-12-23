@@ -15,7 +15,8 @@ the event's date and the post is the venue's or the promoter's own, or, under a 
 The nightly Instagram pass shares the rate limit, so a run stops when Meta reports 60 % of it used. No script
 comments or likes: the Graph API cannot comment on another account's post, and Meta's terms forbid automating it.
 Captions are read in memory and never stored. The queue keeps the link, the account and the match, in
-~/.local/state/event-junkie/instagram/comments/. `/daily-check` runs `refresh` and `next`, never `done` or `skip`.
+~/.local/state/event-junkie/instagram/comments/, and a handled link is deleted after 30 days. `/daily-check` runs
+`refresh` and `next`, never `done` or `skip`.
 
 Exit code: 0 after a full run, 2 when `refresh` stopped early.
 """
@@ -56,6 +57,8 @@ BERLIN = zoneinfo.ZoneInfo("Europe/Berlin")
 ACCOUNTS_PER_RUN = 100
 MAX_USAGE = 60
 POST_DAYS = 7
+# A handled link is needed only until its event has passed: posts are 7 days back, events 14 days ahead.
+HANDLED_DAYS = 30
 DAYS_AHEAD = 14
 SOON_DAYS = 3
 OVERNIGHT_DAYS = 2
@@ -339,6 +342,15 @@ def handled_rows(state):
     return read_rows(state / "handled.tsv", HANDLED_FIELDS)
 
 
+def forget_old(state, today):
+    """Deletes the handled rows older than HANDLED_DAYS: a post link can lead to a person."""
+    cutoff = str(today - datetime.timedelta(days=HANDLED_DAYS))
+    rows = handled_rows(state)
+    kept = [r for r in rows if r["date"] >= cutoff]
+    if len(kept) < len(rows):
+        write_rows(state / "handled.tsv", HANDLED_FIELDS, kept)
+
+
 def handled_links(state):
     return {r["permalink"] for r in handled_rows(state)}
 
@@ -432,6 +444,7 @@ def refresh(env, state, limit, now):
         stopped = str(e)
     write_rows(state / "read.tsv", READ_FIELDS, list(read_log.values()))
     write_rows(state / "tags.tsv", TAG_FIELDS, [{"tag": t, "id": i} for t, i in tag_ids.items()])
+    forget_old(state, today)
     handled = handled_links(state)
     queue = merged(read_rows(state / "queue.tsv", FIELDS), new, handled, now, handled_pairs(state))
     write_rows(state / "queue.tsv", FIELDS, queue)
@@ -464,6 +477,7 @@ def show_next(n, state):
 
 
 def mark(links, outcome, state, today):
+    forget_old(state, today)
     handled = handled_links(state)
     queued = {r["permalink"]: r for r in read_rows(state / "queue.tsv", FIELDS)}
     new = [x for x in dict.fromkeys(bare(link) for link in links) if x not in handled]
