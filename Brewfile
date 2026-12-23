@@ -71,5 +71,7 @@ if flag?("EJ_OPERATOR")
   brew "scw"
   # gcloud: the Search Console API, through the event-junkie-seo project
   cask "gcloud-cli" unless on_path?("gcloud")
+  # ffmpeg: post-reel.mjs encodes the Instagram reel drafts
+  brew "ffmpeg"
   cask "keepassxc" unless File.exist?("/Applications/KeePassXC.app")
 end
