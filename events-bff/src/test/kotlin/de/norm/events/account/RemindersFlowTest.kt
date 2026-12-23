@@ -16,7 +16,6 @@ import org.springframework.http.MediaType
 import org.springframework.r2dbc.core.await
 import org.springframework.test.web.reactive.server.WebTestClient
 import java.time.Clock
-import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
@@ -29,12 +28,6 @@ import java.util.concurrent.TimeUnit
  * day the clocks go forward (UTC+2 from 03:00).
  */
 class RemindersFlowTest : PushFlowBase() {
-    @Autowired
-    private lateinit var accounts: AccountStore
-
-    @Autowired
-    private lateinit var sessionRows: SessionStore
-
     @Autowired
     private lateinit var store: ReminderStore
 
@@ -68,14 +61,6 @@ class RemindersFlowTest : PushFlowBase() {
                     .value
             club = insertVenue("Columbiahalle", "columbiahalle")
         }
-
-    private suspend fun sessionFor(email: String): String {
-        val now = Instant.now()
-        val account = accounts.signIn(email, "en", now)
-        val token = SecretTokens.next()
-        sessionRows.createSession(SecretTokens.hash(token), account.id, now, now.plus(Duration.ofDays(1)))
-        return token
-    }
 
     private fun WebTestClient.RequestHeadersSpec<*>.signedIn(): WebTestClient.RequestHeadersSpec<*> =
         cookie(SessionSecurityContextRepository.COOKIE, session)

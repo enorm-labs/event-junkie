@@ -1,7 +1,6 @@
 package de.norm.events.event
 
 import de.norm.events.BaseControllerTest
-import de.norm.events.venue.VenueRequestFixtures
 import de.norm.events.venue.VenueResponse
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
@@ -93,18 +92,7 @@ class EventDescriptionLanguageOnSaveTest : BaseControllerTest() {
     )
 
     // JUnit makes one instance per test, and the base class empties the tables before each.
-    private val venue: VenueResponse by lazy {
-        webTestClient
-            .post()
-            .uri("/api/admin/venues")
-            .bodyValue(VenueRequestFixtures.astra())
-            .exchange()
-            .expectStatus()
-            .isCreated
-            .expectBody<VenueResponse>()
-            .returnResult()
-            .responseBody!!
-    }
+    private val venue: VenueResponse by lazy { createVenue() }
 
     private fun request(
         description: String?,

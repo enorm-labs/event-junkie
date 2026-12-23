@@ -15,7 +15,6 @@ import org.springframework.boot.test.system.CapturedOutput
 import org.springframework.boot.test.system.OutputCaptureExtension
 import org.springframework.r2dbc.core.await
 import org.springframework.test.web.reactive.server.WebTestClient
-import java.time.Duration
 import java.time.Instant
 import kotlin.time.Duration.Companion.seconds
 
@@ -24,9 +23,6 @@ import kotlin.time.Duration.Companion.seconds
 class WatchFlowTest : MusicBrainzFlowBase() {
     @Autowired
     private lateinit var accounts: AccountStore
-
-    @Autowired
-    private lateinit var sessionRows: SessionStore
 
     private lateinit var session: String
     private lateinit var csrf: String
@@ -46,14 +42,6 @@ class WatchFlowTest : MusicBrainzFlowBase() {
                     .getFirst(SessionSecurityContextRepository.CSRF_COOKIE)!!
                     .value
         }
-
-    private suspend fun sessionFor(email: String): String {
-        val now = Instant.now()
-        val account = accounts.signIn(email, "en", now)
-        val token = SecretTokens.next()
-        sessionRows.createSession(SecretTokens.hash(token), account.id, now, now.plus(Duration.ofDays(1)))
-        return token
-    }
 
     private fun WebTestClient.RequestHeadersSpec<*>.signedIn(who: String = session): WebTestClient.RequestHeadersSpec<*> =
         cookie(SessionSecurityContextRepository.COOKIE, who)

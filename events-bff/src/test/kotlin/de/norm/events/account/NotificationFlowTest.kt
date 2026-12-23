@@ -9,8 +9,6 @@ import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.r2dbc.core.await
 import org.springframework.test.web.reactive.server.WebTestClient
-import java.time.Duration
-import java.time.Instant
 import java.time.LocalDate
 
 /**
@@ -18,12 +16,6 @@ import java.time.LocalDate
  * read and mark only the account's own. The test context has no VAPID keys, so no push sender.
  */
 class NotificationFlowTest : BaseControllerTest() {
-    @Autowired
-    private lateinit var accounts: AccountStore
-
-    @Autowired
-    private lateinit var sessionRows: SessionStore
-
     @Autowired
     private lateinit var job: NewDatesJob
 
@@ -52,14 +44,6 @@ class NotificationFlowTest : BaseControllerTest() {
                     .value
             club = insertVenue("Club", "club")
         }
-
-    private suspend fun sessionFor(email: String): String {
-        val now = Instant.now()
-        val account = accounts.signIn(email, "en", now)
-        val token = SecretTokens.next()
-        sessionRows.createSession(SecretTokens.hash(token), account.id, now, now.plus(Duration.ofDays(1)))
-        return token
-    }
 
     private fun WebTestClient.RequestHeadersSpec<*>.signedIn(who: String = session): WebTestClient.RequestHeadersSpec<*> =
         cookie(SessionSecurityContextRepository.COOKIE, who)

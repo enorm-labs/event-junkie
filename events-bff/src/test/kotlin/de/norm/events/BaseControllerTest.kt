@@ -1,5 +1,8 @@
 package de.norm.events
 
+import de.norm.events.account.AccountStore
+import de.norm.events.account.SecretTokens
+import de.norm.events.account.SessionStore
 import de.norm.events.common.ResponseCache
 import io.r2dbc.spi.Readable
 import kotlinx.coroutines.reactive.awaitSingle
@@ -16,6 +19,7 @@ import org.springframework.r2dbc.core.await
 import org.springframework.test.web.reactive.server.WebTestClient
 import java.math.BigDecimal
 import java.time.Duration
+import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
 
@@ -43,6 +47,12 @@ abstract class BaseControllerTest {
 
     @Autowired
     protected lateinit var responseCache: ResponseCache
+
+    @Autowired
+    private lateinit var sessionAccounts: AccountStore
+
+    @Autowired
+    private lateinit var sessionStore: SessionStore
 
     /**
      * The client every controller test issues requests through. `responseTimeout` is a crash guard,
@@ -99,6 +109,18 @@ abstract class BaseControllerTest {
             .isEqualTo(slugs.size)
             .jsonPath("$.content[*].slug")
             .isEqualTo(slugs)
+    }
+
+    /** Signs [email] in and returns the token of a session that lasts a day, for the session cookie. */
+    protected suspend fun sessionFor(
+        email: String,
+        locale: String = "en"
+    ): String {
+        val now = Instant.now()
+        val account = sessionAccounts.signIn(email, locale, now)
+        val token = SecretTokens.next()
+        sessionStore.createSession(SecretTokens.hash(token), account.id, now, now.plus(Duration.ofDays(1)))
+        return token
     }
 
     /**

@@ -1,10 +1,6 @@
 package de.norm.events.event
 
 import de.norm.events.BaseControllerTest
-import de.norm.events.artist.ArtistRequestFixtures
-import de.norm.events.artist.ArtistResponse
-import de.norm.events.venue.VenueRequestFixtures
-import de.norm.events.venue.VenueResponse
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
 import org.springframework.test.web.reactive.server.WebTestClient
@@ -54,7 +50,7 @@ class EventTimetableTest : BaseControllerTest() {
     @Test
     fun `PUT refuses an act off the lineup, an act twice and a slot without a start`() {
         val (event, acts) = createNight("test:timetable-refused", "Billed")
-        val stranger = createArtist("Not Billed")
+        val stranger = createArtist("Not Billed").id
 
         put(event.id, """{"slots":[{"artistId":$stranger,"start":"23:00"}]}""").expectStatus().isBadRequest
         put(event.id, """{"slots":[{"artistId":${acts[0]},"start":"23:00"},{"artistId":${acts[0]},"start":"01:00"}]}""")
@@ -78,18 +74,8 @@ class EventTimetableTest : BaseControllerTest() {
         sourceId: String,
         vararg names: String
     ): Pair<EventResponse, List<Long>> {
-        val venue =
-            webTestClient
-                .post()
-                .uri("/api/admin/venues")
-                .bodyValue(VenueRequestFixtures.create(name = sourceId))
-                .exchange()
-                .expectStatus()
-                .isCreated
-                .expectBody<VenueResponse>()
-                .returnResult()
-                .responseBody!!
-        val acts = names.map { createArtist("$it $sourceId") }
+        val venue = createVenue(sourceId)
+        val acts = names.map { createArtist("$it $sourceId").id }
         val event =
             webTestClient
                 .post()
@@ -111,19 +97,6 @@ class EventTimetableTest : BaseControllerTest() {
                 .responseBody!!
         return event to acts
     }
-
-    private fun createArtist(name: String): Long =
-        webTestClient
-            .post()
-            .uri("/api/admin/artists")
-            .bodyValue(ArtistRequestFixtures.create(name = name))
-            .exchange()
-            .expectStatus()
-            .isCreated
-            .expectBody<ArtistResponse>()
-            .returnResult()
-            .responseBody!!
-            .id
 
     private fun put(
         id: Long,

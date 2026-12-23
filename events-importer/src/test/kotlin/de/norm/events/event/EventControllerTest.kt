@@ -1,9 +1,6 @@
 package de.norm.events.event
 
 import de.norm.events.BaseControllerTest
-import de.norm.events.artist.ArtistRequest
-import de.norm.events.artist.ArtistRequestFixtures
-import de.norm.events.artist.ArtistResponse
 import de.norm.events.common.PageResponse
 import de.norm.events.promoter.PromoterRequest
 import de.norm.events.promoter.PromoterRequestFixtures
@@ -26,18 +23,6 @@ import java.time.OffsetDateTime
 class EventControllerTest : BaseControllerTest() {
     // -- Helper methods for seeding dependent entities --
 
-    private fun createArtist(request: ArtistRequest = ArtistRequestFixtures.adicts()): ArtistResponse =
-        webTestClient
-            .post()
-            .uri("/api/admin/artists")
-            .bodyValue(request)
-            .exchange()
-            .expectStatus()
-            .isCreated
-            .expectBody<ArtistResponse>()
-            .returnResult()
-            .responseBody!!
-
     private fun createPromoter(request: PromoterRequest = PromoterRequestFixtures.concerts36()): PromoterResponse =
         webTestClient
             .post()
@@ -51,18 +36,6 @@ class EventControllerTest : BaseControllerTest() {
             .responseBody!!
 
     // -- Helper methods for events --
-
-    private fun createEvent(request: EventRequest): EventResponse =
-        webTestClient
-            .post()
-            .uri("/api/admin/events")
-            .bodyValue(request)
-            .exchange()
-            .expectStatus()
-            .isCreated
-            .expectBody<EventResponse>()
-            .returnResult()
-            .responseBody!!
 
     private fun putEvent(
         id: Long,
@@ -105,8 +78,8 @@ class EventControllerTest : BaseControllerTest() {
         val venue = createVenue("Lineup Venue $name")
         val artists =
             listOf(
-                createArtist(ArtistRequestFixtures.create(name = "Lineup Headliner $name")).id,
-                createArtist(ArtistRequestFixtures.create(name = "Lineup Support $name")).id
+                createArtist("Lineup Headliner $name").id,
+                createArtist("Lineup Support $name").id
             )
         val request =
             EventRequestFixtures.create(
@@ -198,7 +171,7 @@ class EventControllerTest : BaseControllerTest() {
     @Test
     fun `GET event returns previously created event`() {
         val venue = createVenue("GET Venue")
-        val artist = createArtist(ArtistRequestFixtures.create(name = "GET Artist"))
+        val artist = createArtist("GET Artist")
         val promoter = createPromoter(PromoterRequestFixtures.create(name = "GET Promoter"))
 
         val created =
@@ -229,7 +202,7 @@ class EventControllerTest : BaseControllerTest() {
     @Test
     fun `PUT event updates title and artists`() {
         val venue = createVenue("PUT Venue")
-        val artist = createArtist(ArtistRequestFixtures.create(name = "PUT Artist"))
+        val artist = createArtist("PUT Artist")
         val promoter = createPromoter(PromoterRequestFixtures.create(name = "PUT Promoter"))
         val sourceId = "test:put-lifecycle"
 
@@ -243,7 +216,7 @@ class EventControllerTest : BaseControllerTest() {
                 )
             )
 
-        val supportArtist = createArtist(ArtistRequestFixtures.create(name = "Maid of Ace"))
+        val supportArtist = createArtist("Maid of Ace")
         val updateRequest =
             EventRequestFixtures.adicts(
                 venueId = venue.id,
@@ -381,7 +354,7 @@ class EventControllerTest : BaseControllerTest() {
     @Test
     fun `PUT event gives an added artist the defaults and drops the row of a removed one`() {
         val (created, request, artists) = createEventWithImportedLineup("added-removed")
-        val added = createArtist(ArtistRequestFixtures.create(name = "Lineup Newcomer")).id
+        val added = createArtist("Lineup Newcomer").id
 
         putEvent(
             created.id,

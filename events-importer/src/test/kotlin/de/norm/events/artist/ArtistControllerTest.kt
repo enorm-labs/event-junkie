@@ -27,18 +27,6 @@ class ArtistControllerTest : BaseControllerTest() {
     @Autowired
     private lateinit var rejectionStore: MusicBrainzRejectionStore
 
-    private fun createArtist(request: ArtistRequest = ArtistRequestFixtures.adicts()): ArtistResponse =
-        webTestClient
-            .post()
-            .uri("/api/admin/artists")
-            .bodyValue(request)
-            .exchange()
-            .expectStatus()
-            .isCreated
-            .expectBody<ArtistResponse>()
-            .returnResult()
-            .responseBody!!
-
     private fun deleteArtist(id: Long) {
         webTestClient
             .delete()
@@ -106,7 +94,7 @@ class ArtistControllerTest : BaseControllerTest() {
 
     @Test
     fun `GET all artists returns list`() {
-        val created = createArtist(ArtistRequestFixtures.create(name = "Maid of Ace"))
+        val created = createArtist("Maid of Ace")
 
         val artists =
             webTestClient
@@ -131,8 +119,8 @@ class ArtistControllerTest : BaseControllerTest() {
     @Test
     fun `GET artists with name finds the names that contain it, ignoring case, and counts only those`() {
         val adicts = createArtist(ArtistRequestFixtures.adicts())
-        val maid = createArtist(ArtistRequestFixtures.create(name = "Maid of Ace"))
-        val percent = createArtist(ArtistRequestFixtures.create(name = "100% Beat"))
+        val maid = createArtist("Maid of Ace")
+        val percent = createArtist("100% Beat")
 
         // The name goes in as a URI variable, so `%` arrives encoded as `%25`.
         fun search(name: String): PageResponse<ArtistResponse> =
@@ -206,8 +194,8 @@ class ArtistControllerTest : BaseControllerTest() {
 
     @Test
     fun `PUT artist with name that collides with existing slug returns 409`() {
-        val first = createArtist(ArtistRequestFixtures.create(name = "Motörhead"))
-        val second = createArtist(ArtistRequestFixtures.create(name = "Unique Artist"))
+        val first = createArtist("Motörhead")
+        val second = createArtist("Unique Artist")
 
         // Renaming second artist to a name whose slug collides with the first
         webTestClient
@@ -228,8 +216,8 @@ class ArtistControllerTest : BaseControllerTest() {
 
     @Test
     fun `an act with an ARTIST_SLUG_OVERRIDES entry is created beside its namesake and keeps its slug on rename`() {
-        val gore = createArtist(ArtistRequestFixtures.create(name = "Gore"))
-        val goere = createArtist(ArtistRequestFixtures.create(name = "Göre"))
+        val gore = createArtist("Gore")
+        val goere = createArtist("Göre")
 
         // A rename recomputes the slug; without the override it would be `gore` and answer 409 (#2942).
         webTestClient
@@ -249,7 +237,7 @@ class ArtistControllerTest : BaseControllerTest() {
 
     @Test
     fun `POST artist stores a decomposed name composed, and PUT of the same name does not pin it (#6175)`() {
-        val created = createArtist(ArtistRequestFixtures.create(name = "Núria"))
+        val created = createArtist("Núria")
 
         created.name shouldBe "Núria"
         created.slug shouldBe "nuria"
@@ -267,7 +255,7 @@ class ArtistControllerTest : BaseControllerTest() {
 
     @Test
     fun `a source-scoped homonym keeps its suffixed slug when its name is recased`() {
-        val dj = createArtist(ArtistRequestFixtures.create(name = "Maschine"))
+        val dj = createArtist("Maschine")
         val singer = runBlocking { artistRepository.save(ArtistEntity(name = "Maschine", slug = "maschine-2")) }
 
         // Recomputed from the name, the slug would be the DJ's `maschine` and answer 409 (#2954).
@@ -427,10 +415,10 @@ class ArtistControllerTest : BaseControllerTest() {
 
     @Test
     fun `GET artists with musicbrainzMatch lists that verdict only, and narrows a name search too`() {
-        val accept = createArtist(ArtistRequestFixtures.create(name = "Accept"))
-        val acceptance = createArtist(ArtistRequestFixtures.create(name = "Acceptance"))
-        val gore = createArtist(ArtistRequestFixtures.create(name = "Gore"))
-        val unchecked = createArtist(ArtistRequestFixtures.create(name = "Unchecked Act"))
+        val accept = createArtist("Accept")
+        val acceptance = createArtist("Acceptance")
+        val gore = createArtist("Gore")
+        val unchecked = createArtist("Unchecked Act")
         verdict(accept, MusicBrainzMatch.AMBIGUOUS)
         verdict(acceptance, MusicBrainzMatch.EXACT)
         verdict(gore, MusicBrainzMatch.AMBIGUOUS)
@@ -462,7 +450,7 @@ class ArtistControllerTest : BaseControllerTest() {
                 "Postponed Act",
                 "Relocated Act",
                 "Unbilled Act"
-            ).associateWith { createArtist(ArtistRequestFixtures.create(name = it)) }
+            ).associateWith { createArtist(it) }
         runBlocking {
             event(venueId, "today", today, acts.getValue("Today Act"))
             event(venueId, "last-day", today.plusDays(14), acts.getValue("Last Day Act"))
@@ -494,7 +482,7 @@ class ArtistControllerTest : BaseControllerTest() {
 
     @Test
     fun `GET artists with upcomingWithinDays and nobody billed answers an empty page`() {
-        createArtist(ArtistRequestFixtures.create(name = "Unbilled Act"))
+        createArtist("Unbilled Act")
 
         val page = list("upcomingWithinDays=14")
         page.content shouldBe emptyList()

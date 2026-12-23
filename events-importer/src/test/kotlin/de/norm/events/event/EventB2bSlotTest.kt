@@ -1,10 +1,6 @@
 package de.norm.events.event
 
 import de.norm.events.BaseControllerTest
-import de.norm.events.artist.ArtistRequestFixtures
-import de.norm.events.artist.ArtistResponse
-import de.norm.events.venue.VenueRequestFixtures
-import de.norm.events.venue.VenueResponse
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Test
@@ -156,18 +152,8 @@ class EventB2bSlotTest : BaseControllerTest() {
 
     /** An event with two DJs, unpaired and unpinned, and the two artist ids. */
     private fun nightOfTwo(sourceId: String): Triple<EventResponse, Long, Long> {
-        val venue =
-            webTestClient
-                .post()
-                .uri("/api/admin/venues")
-                .bodyValue(VenueRequestFixtures.create(name = sourceId))
-                .exchange()
-                .expectStatus()
-                .isCreated
-                .expectBody<VenueResponse>()
-                .returnResult()
-                .responseBody!!
-        val (first, second) = listOf("Alarico", "Kenji Hina").map { createArtist("$it $sourceId") }
+        val venue = createVenue(sourceId)
+        val (first, second) = listOf("Alarico", "Kenji Hina").map { createArtist("$it $sourceId").id }
         val event =
             webTestClient
                 .post()
@@ -191,17 +177,4 @@ class EventB2bSlotTest : BaseControllerTest() {
                 .responseBody!!
         return Triple(event, first, second)
     }
-
-    private fun createArtist(name: String): Long =
-        webTestClient
-            .post()
-            .uri("/api/admin/artists")
-            .bodyValue(ArtistRequestFixtures.create(name = name))
-            .exchange()
-            .expectStatus()
-            .isCreated
-            .expectBody<ArtistResponse>()
-            .returnResult()
-            .responseBody!!
-            .id
 }
