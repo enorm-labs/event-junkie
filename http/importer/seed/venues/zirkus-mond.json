@@ -1,0 +1,27 @@
+{
+    "venue": {
+        "name": "Zirkus Mond",
+        "address": "Rudolfstraße 14c",
+        "city": "Berlin",
+        "postalCode": "10245",
+        "district": "friedrichshain",
+        "latitude": 52.5040738,
+        "longitude": 13.4556142,
+        "websiteUrl": "https://zirkusmond.de/",
+        "description": "A circus tent on the Rudolfplatz in Friedrichshain, run since 2018 by a collective of artistes and dancers, with two in-house shows a month, guest companies, Sunday matinees for children and open stages.",
+        "descriptionLanguage": "en",
+        "descriptionAlt": "Ein Zirkuszelt am Rudolfplatz in Friedrichshain, seit 2018 von einem Kollektiv aus Artistinnen und Tänzern betrieben, mit zwei eigenen Shows im Monat, Gastkompanien, Kindervorstellungen am Sonntag und offenen Bühnen.",
+        "descriptionAltLanguage": "de",
+        "venueTypes": ["theatre"]
+    },
+    "sources": [
+        {
+            "name": "Zirkus Mond",
+            "url": "https://zirkusmond.de/api/shows/",
+            "sourceType": "ZIRKUS_MOND",
+            "enabled": true,
+            "importIntervalMinutes": 1440,
+            "maxRetries": 3
+        }
+    ]
+}

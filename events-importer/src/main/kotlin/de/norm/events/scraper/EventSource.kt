@@ -753,6 +753,9 @@ enum class EventSource {
     /** ZIMMER 16 Berlin – MIKADO e.V.'s volunteer-run stage in a former Pankow cinema, with concerts, theatre, comedy and film evenings. */
     ZIMMER_16,
 
+    /** Zirkus Mond – a small circus and variety stage on the Rudolfplatz in Friedrichshain, with family matinees and open stages. */
+    ZIRKUS_MOND,
+
     /** Zitadelle Spandau – the Renaissance fortress whose courtyard hosts the Citadel Music Festival, an open-air concert series each summer. */
     ZITADELLE,
 

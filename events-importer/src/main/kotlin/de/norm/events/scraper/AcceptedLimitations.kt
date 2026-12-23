@@ -235,6 +235,7 @@ import de.norm.events.scraper.zenner.ZENNER_LIMITATIONS
 import de.norm.events.scraper.zigzag.ZIG_ZAG_HALL_LIMITATIONS
 import de.norm.events.scraper.zigzag.ZIG_ZAG_JAZZ_CLUB_LIMITATIONS
 import de.norm.events.scraper.zimmer16.ZIMMER_16_LIMITATIONS
+import de.norm.events.scraper.zirkusmond.ZIRKUS_MOND_LIMITATIONS
 import de.norm.events.scraper.zitaclub.ZITA_CLUB_LIMITATIONS
 import de.norm.events.scraper.zitadelle.ZITADELLE_LIMITATIONS
 import de.norm.events.scraper.zku.ZKU_LIMITATIONS
@@ -483,6 +484,7 @@ object AcceptedLimitations {
             ZIG_ZAG_HALL_LIMITATIONS,
             ZIG_ZAG_JAZZ_CLUB_LIMITATIONS,
             ZIMMER_16_LIMITATIONS,
+            ZIRKUS_MOND_LIMITATIONS,
             ZITA_CLUB_LIMITATIONS,
             ZITADELLE_LIMITATIONS,
             ZKU_LIMITATIONS,

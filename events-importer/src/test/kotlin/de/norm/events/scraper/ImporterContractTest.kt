@@ -305,6 +305,7 @@ private val LISTS_WHOLE_PROGRAMME: Set<EventSource> =
         EventSource.ZEBRANO_THEATER,
         EventSource.ZEISS_GROSSPLANETARIUM,
         EventSource.ZENNER,
+        EventSource.ZIRKUS_MOND,
         EventSource.ZITADELLE,
         EventSource.ZITA_CLUB,
         EventSource.ZOSCH,
@@ -451,6 +452,7 @@ private val FETCHES_BEYOND_ENTRY_PAGE: Set<EventSource> =
         EventSource.ZIG_ZAG_HALL,
         EventSource.ZIG_ZAG_JAZZ_CLUB,
         EventSource.ZIMMER_16,
+        EventSource.ZIRKUS_MOND,
         EventSource.ZITADELLE,
         EventSource.ZITA_CLUB,
         EventSource.ZKU
