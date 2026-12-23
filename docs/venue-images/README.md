@@ -9,6 +9,8 @@ exists rather than what it contains.
 
 - **A person judged every row.** No heuristic decided any of these. A file that a search returned, a coordinate agreed with and a name matched is still, very
   often, the building next door.
+- **Give the person a link to each candidate.** For each one, give its file page, what it shows, its author and its licence. The person decides from the
+  picture, not from the file name.
 - **`CONFIRMED` means somebody looked at the picture and recognised the venue.** `REJECTED` means they looked and did not. Both are results. The second is what
   stops a search re-proposing the same wrong file.
 - **`WITHDRAWN` means the archive removed a picture a person confirmed.** It is not a verdict, and `REJECTED` would read as one. One row holds it today:
