@@ -150,6 +150,9 @@ def main():
         return m.Meta(TOKEN, graph).newest()
 
     late = newest([{"timestamp": "2026-12-22T23:30:00+0000", "permalink": "https://www.instagram.com/p/late/"}])
+    reel = {"timestamp": "2026-12-23T20:00:00+0000", "permalink": "r", "media_product_type": "REELS"}
+    past_reel = newest([reel, {"timestamp": "2026-12-20T10:00:00+0000", "permalink": "p"}])
+    only_reels = newest([reel])
     with tempfile.TemporaryDirectory() as work:
         root = pathlib.Path(work)
         for name, day in (("a", "2026-12-20"), ("b", "2026-12-21"), ("c", "unconfirmed"), ("d", None)):
@@ -162,6 +165,8 @@ def main():
     checks = [
         ("the newest post's day is Berlin's", late == ("2026-12-23", "https://www.instagram.com/p/late/")),
         ("an empty account has no newest post", newest([]) is None),
+        ("a reel is passed over for the post before it", past_reel == ("2026-12-20", "p")),
+        ("an account of reels only has no newest post", only_reels is None),
         ("the last marked post is the latest day, not unconfirmed nor a story", marked == "2026-12-21"),
         ("a post newer than the last marked one is named", "p/late" in (m.unmarked(late, marked) or "")),
         ("a marked newest post is not named", m.unmarked(("2026-12-21", "x"), "2026-12-21") is None),

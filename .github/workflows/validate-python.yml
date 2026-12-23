@@ -152,6 +152,9 @@ jobs:
       - name: post-publish publishes once, leaves no slide behind and never shows the token
         run: python3 scripts/test_post_publish.py
 
+      - name: post-reel-sound puts each sound on its cue and the kicks on the glow
+        run: python3 scripts/test_post_reel_sound.py
+
       - name: instagram-follow queues each account once and never one already followed
         run: python3 scripts/test_instagram_follow.py
 

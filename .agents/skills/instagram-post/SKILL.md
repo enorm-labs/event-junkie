@@ -129,6 +129,26 @@ Never a flyer, a venue's own promo picture, or a picture from Instagram, Faceboo
 - **A published caption cannot be changed through the API.** The operator edits it in the app.
 - A number is `{total}` or `{picks}`, never typed, so a rebuild corrects it.
 
+## A reel
+
+A reel is not on the schedule: the operator asks for one. It is posted by hand in the app, and `unmarked` passes over it.
+
+1. **Record.** `node scripts/post-reel.mjs ad --bpm <tempo>` writes `build/reel/ad-<day>.mp4`, with no sound, and `ad-<day>.cues.json` beside it.
+   Give the music's own tempo: the club's glow beats with it, and the kicks only land on the glow when the two agree.
+2. **Sound.** `python3 scripts/post-reel-sound.py build/reel/ad-<day>.mp4 --music <track> --drop <seconds>` adds the tap, push and stamp sounds, and
+   the music from its drop. `--mix <clip>@<seconds>` adds a clip such as a voice, and the music dips under it. `--music-end` ends the music before a
+   last line. Cut a clip from a downloaded video by input seek, `ffmpeg -ss <from> -to <to> -i <video> -vn <clip>.wav`: a downloaded
+   file can have broken timestamps, and `atrim` on it gives silence.
+3. **The levels the operator approved:**
+    - the stamp is the loudest sound, and the music eases down before it, never in a step;
+    - the taps tick a little above the music, the push chime is clearly above it;
+    - the music is at −14 dB under the picture, lower under a voice.
+4. **You cannot hear the reel: the operator listens.** Show the file, and change what the operator names. The levels are in `post-reel-sound.py`.
+5. **Rights.** The sounds that `post-reel-sound.py` makes need no licence. A track, a voice or a clip from someone else needs one. A credit in the
+   caption is no licence, and Instagram can mute a reel or take it down when it matches the music. Say so once. Posting without a licence is the
+   operator's decision.
+6. **The caption** follows the rules above. It credits the club, the music and a voice: `Track: @<artist> - <title>`, `Voice: @<account>`.
+
 ## Steps
 
 1. **Any checkout will do.** The posts are in `~/.local/state/event-junkie/instagram/`, outside every checkout, so a worktree sees the ones `/daily-check` sees. They never go into git. The slides of a post go 14 days after it was posted, its `post.json` and caption stay.

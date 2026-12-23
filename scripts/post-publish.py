@@ -24,7 +24,8 @@ operator to read, in the app.
 
 $IG is `~/.local/state/event-junkie/instagram`, where post-slides.py keeps the posts. `unmarked` compares the newest
 post on the account with the last post marked as posted under `$IG/`. A post uploaded in the app and never marked
-leaves the turn of the covers one behind, so it names that post.
+leaves the turn of the covers one behind, so it names that post. A reel is posted in the app and has no cover in that
+turn, so `unmarked` passes over it.
 
 The token belongs to an app of its own, with Unified Login. The calls here need instagram_basic,
 instagram_content_publish and instagram_manage_comments. The importer's token (ADR-048) cannot publish, and stays that
@@ -135,12 +136,17 @@ class Meta:
         return self.call("read the post", f"{media}?fields=permalink").get("permalink", "")
 
     def newest(self):
-        """The day (in Berlin) and the link of the newest post on the account, or None on an empty account."""
-        listed = self.call("read the posts", f"{self.account()}/media?fields=timestamp,permalink&limit=1")["data"]
-        if not listed:
+        """The day (in Berlin) and the link of the newest post on the account, or None on an empty account.
+
+        A reel has no cover in the turn of the grounds, so it is passed over.
+        """
+        fields = "timestamp,permalink,media_product_type"
+        listed = self.call("read the posts", f"{self.account()}/media?fields={fields}&limit={POSTS}")["data"]
+        posts = [post for post in listed if post.get("media_product_type") != "REELS"]
+        if not posts:
             return None
-        stamp = datetime.datetime.strptime(listed[0]["timestamp"], "%Y-%m-%dT%H:%M:%S%z")
-        return stamp.astimezone(BERLIN).date().isoformat(), listed[0]["permalink"]
+        stamp = datetime.datetime.strptime(posts[0]["timestamp"], "%Y-%m-%dT%H:%M:%S%z")
+        return stamp.astimezone(BERLIN).date().isoformat(), posts[0]["permalink"]
 
     def unanswered(self, now, days=COMMENT_DAYS):
         """The link and the number of open comments of each recent post that has one."""
