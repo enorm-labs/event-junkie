@@ -111,6 +111,16 @@ class ArtistNormalizerTest {
     }
 
     @Test
+    fun `Schokoladen's and Neue Zukunft's Spy take rows of their own and Duncker's DJ keeps spy (#7275)`() {
+        assertSoftly {
+            artistSlugFor("Spy", "${EventSource.SCHOKOLADEN.sourceIdPrefix}e20270115") shouldBe "spy-2"
+            artistSlugFor("SPY", "${EventSource.NEUE_ZUKUNFT.sourceIdPrefix}0292de53-cc1a-4fc7-ad12-835cdd8b823c") shouldBe "spy-3"
+            artistSlugFor("Spy", "${EventSource.DUNCKER.sourceIdPrefix}1903161600687863") shouldBe "spy"
+            artistSlugFor("Spy") shouldBe "spy"
+        }
+    }
+
+    @Test
     fun `every source scope is the sourceId prefix of a real source`() {
         val prefixes = EventSource.entries.map { it.sourceIdPrefix }.toSet()
         sourceScopedArtistSlugPrefixes.filterNot { it in prefixes }.shouldBeEmpty()

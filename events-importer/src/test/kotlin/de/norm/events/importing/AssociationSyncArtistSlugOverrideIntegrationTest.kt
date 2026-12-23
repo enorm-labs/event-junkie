@@ -112,6 +112,22 @@ class AssociationSyncArtistSlugOverrideIntegrationTest : BaseControllerTest() {
     }
 
     @Test
+    fun `Spy at Schokoladen and Neue Zukunft bills a row each, and Duncker's DJ keeps spy (#7275)`() {
+        runBlocking {
+            val sourceIds = listOf("duncker:1903161600687863", "schokoladen:e20270115", "neue_zukunft:0292de53")
+            val events = sourceIds.associateWith { persistEvent(it) }
+            events.values.forEach { associationSyncService.resolveAndSyncAssociations(listOf(it), listOf(scraped(it, "Spy"))) }
+
+            events.mapValues { (_, event) -> billedSlugs(event) } shouldBe
+                mapOf(
+                    "duncker:1903161600687863" to listOf("spy"),
+                    "schokoladen:e20270115" to listOf("spy-2"),
+                    "neue_zukunft:0292de53" to listOf("spy-3")
+                )
+        }
+    }
+
+    @Test
     fun `a billed name that reaches a row differing only by accents is logged at WARN`() {
         runBlocking {
             artistRepository.save(ArtistEntity(name = "Rosalia", slug = "rosalia"))
