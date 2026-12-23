@@ -6,8 +6,6 @@ import de.norm.events.artist.ArtistResponse
 import de.norm.events.genretag.EventGenreTagRepository
 import de.norm.events.genretag.GenreTagOrigin
 import de.norm.events.genretag.GenreTagRepository
-import de.norm.events.venue.VenueRequestFixtures
-import de.norm.events.venue.VenueResponse
 import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.collections.shouldNotContain
 import io.kotest.matchers.shouldBe
@@ -165,18 +163,6 @@ class EventGenreDerivationTest : BaseControllerTest() {
             .expectStatus()
             .isOk
             .expectBody<EventResponse>()
-            .returnResult()
-            .responseBody!!
-
-    private fun createVenue(name: String): VenueResponse =
-        webTestClient
-            .post()
-            .uri("/api/admin/venues")
-            .bodyValue(VenueRequestFixtures.create(name = name))
-            .exchange()
-            .expectStatus()
-            .isCreated
-            .expectBody<VenueResponse>()
             .returnResult()
             .responseBody!!
 

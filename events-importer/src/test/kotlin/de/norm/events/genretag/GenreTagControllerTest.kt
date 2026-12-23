@@ -5,9 +5,6 @@ import de.norm.events.common.PageResponse
 import de.norm.events.event.EventRequest
 import de.norm.events.event.EventRequestFixtures
 import de.norm.events.event.EventResponse
-import de.norm.events.venue.VenueRequest
-import de.norm.events.venue.VenueRequestFixtures
-import de.norm.events.venue.VenueResponse
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.ints.shouldBeGreaterThanOrEqual
@@ -16,18 +13,6 @@ import org.junit.jupiter.api.Test
 import org.springframework.test.web.reactive.server.expectBody
 
 class GenreTagControllerTest : BaseControllerTest() {
-    private fun createVenue(request: VenueRequest = VenueRequestFixtures.astra()): VenueResponse =
-        webTestClient
-            .post()
-            .uri("/api/admin/venues")
-            .bodyValue(request)
-            .exchange()
-            .expectStatus()
-            .isCreated
-            .expectBody<VenueResponse>()
-            .returnResult()
-            .responseBody!!
-
     private fun createEvent(request: EventRequest): EventResponse =
         webTestClient
             .post()
@@ -89,7 +74,7 @@ class GenreTagControllerTest : BaseControllerTest() {
 
     @Test
     fun `POST event with multi-genre creates multiple tags`() {
-        val venue = createVenue(VenueRequestFixtures.create(name = "Multi Genre Venue"))
+        val venue = createVenue("Multi Genre Venue")
         val event =
             createEvent(
                 EventRequestFixtures.create(
@@ -104,7 +89,7 @@ class GenreTagControllerTest : BaseControllerTest() {
 
     @Test
     fun `POST event without genre has empty genreTags`() {
-        val venue = createVenue(VenueRequestFixtures.create(name = "No Genre Venue"))
+        val venue = createVenue("No Genre Venue")
         val event =
             createEvent(
                 EventRequestFixtures.create(
@@ -119,7 +104,7 @@ class GenreTagControllerTest : BaseControllerTest() {
 
     @Test
     fun `genre tag synonyms are normalized`() {
-        val venue = createVenue(VenueRequestFixtures.create(name = "Synonym Venue"))
+        val venue = createVenue("Synonym Venue")
         val event =
             createEvent(
                 EventRequestFixtures.create(
@@ -135,7 +120,7 @@ class GenreTagControllerTest : BaseControllerTest() {
 
     @Test
     fun `GET genre-tag by ID returns the tag`() {
-        val venue = createVenue(VenueRequestFixtures.create(name = "Get Tag Venue"))
+        val venue = createVenue("Get Tag Venue")
         createEvent(
             EventRequestFixtures.create(
                 venueId = venue.id,

@@ -1,8 +1,6 @@
 package de.norm.events.event
 
 import de.norm.events.BaseControllerTest
-import de.norm.events.venue.VenueRequestFixtures
-import de.norm.events.venue.VenueResponse
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Test
@@ -67,18 +65,6 @@ class EventEndDateTest : BaseControllerTest() {
         send("PUT", "/api/admin/events/${created.id}", night.deepCopy().put("startTime", "23:30").put("endDate", "2027-11-24")).endDate shouldBe
             LocalDate.of(2027, 11, 24)
     }
-
-    private fun createVenue(name: String): VenueResponse =
-        webTestClient
-            .post()
-            .uri("/api/admin/venues")
-            .bodyValue(VenueRequestFixtures.create(name = name))
-            .exchange()
-            .expectStatus()
-            .isCreated
-            .expectBody<VenueResponse>()
-            .returnResult()
-            .responseBody!!
 
     private fun send(
         method: String,

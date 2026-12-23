@@ -2,8 +2,6 @@ package de.norm.events.event
 
 import de.norm.events.BaseControllerTest
 import de.norm.events.common.PageResponse
-import de.norm.events.venue.VenueRequestFixtures
-import de.norm.events.venue.VenueResponse
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.reactor.awaitSingle
 import kotlinx.coroutines.runBlocking
@@ -15,7 +13,7 @@ import org.springframework.test.web.reactive.server.expectBody
 class EventGenreTagOrderTest : BaseControllerTest() {
     @Test
     fun `GET event by id and the event list return genre tags alphabetically, ignoring case`() {
-        val venue = createVenue()
+        val venue = createVenue("Genre Order Venue")
         val event = createEvent(venue.id)
         // Ids run against the names, and one is lower case, so neither id order nor a byte sort passes.
         runBlocking {
@@ -48,18 +46,6 @@ class EventGenreTagOrderTest : BaseControllerTest() {
                 .responseBody!!
         page.content.single { it.id == event.id }.genreTags shouldBe expected
     }
-
-    private fun createVenue(): VenueResponse =
-        webTestClient
-            .post()
-            .uri("/api/admin/venues")
-            .bodyValue(VenueRequestFixtures.create(name = "Genre Order Venue"))
-            .exchange()
-            .expectStatus()
-            .isCreated
-            .expectBody<VenueResponse>()
-            .returnResult()
-            .responseBody!!
 
     private fun createEvent(venueId: Long): EventResponse =
         webTestClient

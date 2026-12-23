@@ -8,9 +8,6 @@ import de.norm.events.common.PageResponse
 import de.norm.events.promoter.PromoterRequest
 import de.norm.events.promoter.PromoterRequestFixtures
 import de.norm.events.promoter.PromoterResponse
-import de.norm.events.venue.VenueRequest
-import de.norm.events.venue.VenueRequestFixtures
-import de.norm.events.venue.VenueResponse
 import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.collections.shouldHaveSize
@@ -28,18 +25,6 @@ import java.time.OffsetDateTime
 
 class EventControllerTest : BaseControllerTest() {
     // -- Helper methods for seeding dependent entities --
-
-    private fun createVenue(request: VenueRequest = VenueRequestFixtures.astra()): VenueResponse =
-        webTestClient
-            .post()
-            .uri("/api/admin/venues")
-            .bodyValue(request)
-            .exchange()
-            .expectStatus()
-            .isCreated
-            .expectBody<VenueResponse>()
-            .returnResult()
-            .responseBody!!
 
     private fun createArtist(request: ArtistRequest = ArtistRequestFixtures.adicts()): ArtistResponse =
         webTestClient
@@ -117,7 +102,7 @@ class EventControllerTest : BaseControllerTest() {
      * are set the way an import sets them; the admin API cannot write them.
      */
     private fun createEventWithImportedLineup(name: String): Triple<EventResponse, EventRequest, List<Long>> {
-        val venue = createVenue(VenueRequestFixtures.create(name = "Lineup Venue $name"))
+        val venue = createVenue("Lineup Venue $name")
         val artists =
             listOf(
                 createArtist(ArtistRequestFixtures.create(name = "Lineup Headliner $name")).id,
@@ -212,7 +197,7 @@ class EventControllerTest : BaseControllerTest() {
 
     @Test
     fun `GET event returns previously created event`() {
-        val venue = createVenue(VenueRequestFixtures.create(name = "GET Venue"))
+        val venue = createVenue("GET Venue")
         val artist = createArtist(ArtistRequestFixtures.create(name = "GET Artist"))
         val promoter = createPromoter(PromoterRequestFixtures.create(name = "GET Promoter"))
 
@@ -243,7 +228,7 @@ class EventControllerTest : BaseControllerTest() {
 
     @Test
     fun `PUT event updates title and artists`() {
-        val venue = createVenue(VenueRequestFixtures.create(name = "PUT Venue"))
+        val venue = createVenue("PUT Venue")
         val artist = createArtist(ArtistRequestFixtures.create(name = "PUT Artist"))
         val promoter = createPromoter(PromoterRequestFixtures.create(name = "PUT Promoter"))
         val sourceId = "test:put-lifecycle"
@@ -290,7 +275,7 @@ class EventControllerTest : BaseControllerTest() {
 
     @Test
     fun `PUT event keeps the columns the importer derived`() {
-        val venue = createVenue(VenueRequestFixtures.create(name = "Derived Venue"))
+        val venue = createVenue("Derived Venue")
         val request = EventRequestFixtures.create(venueId = venue.id, sourceId = "test:put-derived")
         val created = createEvent(request)
         runBlocking {
@@ -371,7 +356,7 @@ class EventControllerTest : BaseControllerTest() {
         venueName: String,
         sourceIdPrefix: String
     ): Pair<Sitting, Sitting> {
-        val venue = createVenue(VenueRequestFixtures.create(name = venueName))
+        val venue = createVenue(venueName)
         val early = EventRequestFixtures.create(venueId = venue.id, title = "Matinee", sourceId = "$sourceIdPrefix-0900")
         val late = early.copy(sourceId = "$sourceIdPrefix-1045")
         val earlyCreated = createEvent(early)
@@ -441,7 +426,7 @@ class EventControllerTest : BaseControllerTest() {
 
     @Test
     fun `PUT event sets the pick, a PUT without the field keeps it, and an explicit null clears it`() {
-        val venue = createVenue(VenueRequestFixtures.create(name = "Featured Venue"))
+        val venue = createVenue("Featured Venue")
         val request = EventRequestFixtures.create(venueId = venue.id, sourceId = "test:put-featured")
         val created = createEvent(request)
         val until = Instant.parse("2026-12-31T22:00:00Z")
@@ -489,7 +474,7 @@ class EventControllerTest : BaseControllerTest() {
 
     @Test
     fun `DELETE event removes it`() {
-        val venue = createVenue(VenueRequestFixtures.create(name = "DELETE Venue"))
+        val venue = createVenue("DELETE Venue")
         val created =
             createEvent(
                 EventRequestFixtures.create(
@@ -510,7 +495,7 @@ class EventControllerTest : BaseControllerTest() {
 
     @Test
     fun `POST event without artists or promoters`() {
-        val venue = createVenue(VenueRequestFixtures.create(name = "Minimal Venue"))
+        val venue = createVenue("Minimal Venue")
 
         val request =
             EventRequestFixtures.create(
@@ -553,7 +538,7 @@ class EventControllerTest : BaseControllerTest() {
 
     @Test
     fun `GET all events returns list`() {
-        val venue = createVenue(VenueRequestFixtures.create(name = "List Test Venue"))
+        val venue = createVenue("List Test Venue")
         val created =
             createEvent(
                 EventRequestFixtures.create(
@@ -583,7 +568,7 @@ class EventControllerTest : BaseControllerTest() {
 
     @Test
     fun `POST event with non-existent artist returns 404`() {
-        val venue = createVenue(VenueRequestFixtures.create(name = "Artist 404 Venue"))
+        val venue = createVenue("Artist 404 Venue")
 
         val request =
             EventRequestFixtures.create(
@@ -602,7 +587,7 @@ class EventControllerTest : BaseControllerTest() {
 
     @Test
     fun `POST event with non-existent promoter returns 404`() {
-        val venue = createVenue(VenueRequestFixtures.create(name = "Promoter 404 Venue"))
+        val venue = createVenue("Promoter 404 Venue")
 
         val request =
             EventRequestFixtures.create(
@@ -642,7 +627,7 @@ class EventControllerTest : BaseControllerTest() {
 
     @Test
     fun `POST event with blank title returns 400`() {
-        val venue = createVenue(VenueRequestFixtures.create(name = "Validation Title Venue"))
+        val venue = createVenue("Validation Title Venue")
 
         webTestClient
             .post()
@@ -655,7 +640,7 @@ class EventControllerTest : BaseControllerTest() {
 
     @Test
     fun `POST event with blank sourceId returns 400`() {
-        val venue = createVenue(VenueRequestFixtures.create(name = "Validation SourceId Venue"))
+        val venue = createVenue("Validation SourceId Venue")
 
         webTestClient
             .post()
@@ -668,7 +653,7 @@ class EventControllerTest : BaseControllerTest() {
 
     @Test
     fun `POST event with an invalid nested artist returns 400 naming the field`() {
-        val venue = createVenue(VenueRequestFixtures.create(name = "Validation Artist Venue"))
+        val venue = createVenue("Validation Artist Venue")
 
         webTestClient
             .post()
@@ -691,7 +676,7 @@ class EventControllerTest : BaseControllerTest() {
 
     @Test
     fun `PUT event with blank title returns 400`() {
-        val venue = createVenue(VenueRequestFixtures.create(name = "Validation PUT Venue"))
+        val venue = createVenue("Validation PUT Venue")
         val created = createEvent(EventRequestFixtures.create(venueId = venue.id, sourceId = "test:put-blank-title"))
 
         webTestClient

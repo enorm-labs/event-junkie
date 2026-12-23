@@ -1,14 +1,11 @@
 package de.norm.events.event
 
 import de.norm.events.BaseControllerTest
-import de.norm.events.venue.VenueRequestFixtures
-import de.norm.events.venue.VenueResponse
 import kotlinx.coroutines.reactive.awaitSingle
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 import org.springframework.r2dbc.core.await
-import org.springframework.test.web.reactive.server.expectBody
 
 /**
  * The stored-description backfill, against a real database.
@@ -89,18 +86,6 @@ class DescriptionLanguageBackfillIntegrationTest : BaseControllerTest() {
     private infix fun String?.shouldBeLanguage(expected: String?) {
         check(this == expected) { "expected language $expected but was $this" }
     }
-
-    private fun createVenue(): VenueResponse =
-        webTestClient
-            .post()
-            .uri("/api/admin/venues")
-            .bodyValue(VenueRequestFixtures.astra())
-            .exchange()
-            .expectStatus()
-            .isCreated
-            .expectBody<VenueResponse>()
-            .returnResult()
-            .responseBody!!
 
     private suspend fun insertEvent(
         venueId: Long,
