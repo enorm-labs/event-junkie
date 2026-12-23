@@ -4,6 +4,7 @@ import de.norm.events.event.ArtistRole
 import de.norm.events.event.EventType
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
+import de.norm.events.scraper.fixtureDocument
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.shouldBe
@@ -110,5 +111,19 @@ class BerlinerEnsembleProductionPageScraperTest {
 
         scraper.image(Jsoup.parse(page, "https://www.berliner-ensemble.de/inszenierung/x")) shouldBe
             "https://www.berliner-ensemble.de/sites/default/files/Drohne_Aussen.jpg"
+    }
+
+    @Test
+    fun `takes the first gallery photo's rendition from a page without an og image (event 20631)`() {
+        val url = "https://www.berliner-ensemble.de/inszenierung/inter-alia"
+
+        scraper.image(fixtureDocument("berlinerensemble/berliner-ensemble-inter-alia.html", url)) shouldBe
+            "https://www.berliner-ensemble.de/sites/default/files/styles/s_1500_auto/public/2026-12/" +
+            "BE_Inter%20Alia_foto_J%C3%B6rg%20Br%C3%BCggemann%20%283%29.jpg.webp?itok=6l17ES59"
+    }
+
+    @Test
+    fun `stores no image for a page with neither an og image nor a gallery`() {
+        scraper.image(Jsoup.parse("<p>Kein Bild</p>", "https://www.berliner-ensemble.de/inszenierung/x")) shouldBe null
     }
 }
