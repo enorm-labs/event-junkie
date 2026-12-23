@@ -77,11 +77,11 @@ app:
     plain-user-agent-hosts:
       - claerchensball.haus
     polite-delay-millis: 200
-    # Wikimedia's media hosts cap a client at 25 Mbps over 10 s. An 8 MB image (`images.max-bytes`)
-    # at that rate takes about 2.7 s, so the image cache fetches from them 3 s apart (#3755).
+    # Wikimedia's media hosts cap a client at 25 Mbps over 10 s. A 16 MiB image (`images.max-bytes`)
+    # at that rate takes about 5.4 s, so the image cache fetches from them 6 s apart (#3755, #7289).
     host-polite-delays:
-      "[upload.wikimedia.org]": 3s
-      "[thumb.wikimedia.org]": 3s
+      "[upload.wikimedia.org]": 6s
+      "[thumb.wikimedia.org]": 6s
       # The Schaubühne throttles a client by IP with 429 and `Retry-After`; its own Spielplan script retries on it.
       "[www.schaubuehne.de]": 1s
     # The four Velomax hosts are one server. Three halls importing in one minute drew HTTP 429 on their
@@ -229,7 +229,8 @@ app:
     fetch-enabled: false
     tick-millis: 300000
     # Security limits, not tuning. The URL comes out of scraped HTML and the bytes are untrusted.
-    max-bytes: 8388608
+    # Matches imgproxy's `images.imgproxy.maxSrcFileSizeBytes` in the chart, or a fetched original gets no derivatives.
+    max-bytes: 16777216
     max-pixels: 50000000
     refresh-after: 30d
     retry-failed-after: 7d

@@ -445,9 +445,10 @@ images:
       pullPolicy: IfNotPresent
     # A Secret holding IMGPROXY_KEY and IMGPROXY_SALT, both hex.
     existingSecret: "event-junkie-imgproxy"
-    # The decode bounds, megapixels and bytes: a bomb is small on the wire and enormous decoded.
+    # The decode bounds, megapixels and bytes: a bomb is small on the wire and enormous decoded. The bytes
+    # match the importer's `app.images.max-bytes`, or an original it fetched gets no derivatives (#7289).
     maxSrcResolutionMp: 50
-    maxSrcFileSizeBytes: 8388608
+    maxSrcFileSizeBytes: 16777216
     resources:
       requests:
         cpu: 50m

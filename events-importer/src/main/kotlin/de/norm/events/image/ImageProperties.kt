@@ -24,7 +24,8 @@ data class ImageProperties(
      * Largest image we will download.
      *
      * A cap rather than a preference: without one, the response body is whatever the far end sends.
-     * Eight megabytes is generous for a poster and small enough to bound the damage.
+     * It bounds the buffer, the download and the stored original. A decompression bomb is the pixel
+     * limit's to stop. 16 MiB takes in the print files venues upload, 39 of 59 refused at 8 MiB (#7289).
      */
     val maxBytes: Long = DEFAULT_MAX_BYTES,
     /**
@@ -49,7 +50,7 @@ data class ImageProperties(
     val batchSize: Int = DEFAULT_BATCH_SIZE
 ) {
     companion object {
-        private const val DEFAULT_MAX_BYTES = 8L * 1024 * 1024
+        private const val DEFAULT_MAX_BYTES = 16L * 1024 * 1024
         private const val DEFAULT_MAX_PIXELS = 50L * 1000 * 1000
         private const val DEFAULT_REFRESH_DAYS = 30L
         private const val DEFAULT_RETRY_FAILED_DAYS = 7L

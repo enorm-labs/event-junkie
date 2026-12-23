@@ -85,8 +85,8 @@ class HostResponseTimeoutTest {
         properties.responseTimeout shouldBe Duration.ofSeconds(30)
         properties.hostPoliteDelays shouldBe
             mapOf(
-                "upload.wikimedia.org" to Duration.ofSeconds(3),
-                "thumb.wikimedia.org" to Duration.ofSeconds(3),
+                "upload.wikimedia.org" to Duration.ofSeconds(6),
+                "thumb.wikimedia.org" to Duration.ofSeconds(6),
                 "www.schaubuehne.de" to Duration.ofSeconds(1)
             )
         properties.hostThrottleGroups shouldBe

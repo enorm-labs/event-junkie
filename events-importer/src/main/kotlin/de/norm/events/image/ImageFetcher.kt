@@ -6,15 +6,19 @@ import de.norm.events.scraper.encodeForUri
 import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.reactor.awaitSingleOrNull
 import kotlinx.coroutines.withContext
 import org.springframework.beans.factory.annotation.Qualifier
+import org.springframework.core.io.buffer.DataBuffer
 import org.springframework.core.io.buffer.DataBufferLimitException
+import org.springframework.core.io.buffer.DataBufferUtils
 import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Component
+import org.springframework.web.reactive.function.client.ClientResponse
 import org.springframework.web.reactive.function.client.WebClient
-import org.springframework.web.reactive.function.client.awaitBodyOrNull
 import org.springframework.web.reactive.function.client.awaitExchange
+import org.springframework.web.reactive.function.client.bodyToFlux
 import java.io.ByteArrayInputStream
 import java.net.URI
 import java.security.MessageDigest
@@ -72,11 +76,8 @@ class ImageFetcher(
                         }
 
                         else -> {
-                            // `awaitBody` throws a bare NoSuchElementException on an empty 2xx body: Alte Kantine
-                            // links a directory that answers 200 with no bytes (#3708).
-                            val bytes =
-                                response.awaitBodyOrNull<ByteArray>()?.takeIf { it.isNotEmpty() }
-                                    ?: return@awaitExchange ImageFetchResult.Rejected("empty body")
+                            // Alte Kantine links a directory that answers 200 with no bytes (#3708).
+                            val bytes = readBody(response) ?: return@awaitExchange ImageFetchResult.Rejected("empty body")
                             describe(
                                 bytes = bytes,
                                 etag = response.headers().header(HttpHeaders.ETAG).firstOrNull(),
@@ -99,6 +100,20 @@ class ImageFetcher(
         }
     }
 
+    /**
+     * The body, joined under [ImageProperties.maxBytes] rather than the codec limit. That limit is every
+     * scraper's, and sized for pages: an image limit of its own leaves the scrapers' buffers as they are (#7289).
+     * Null for an empty body.
+     */
+    private suspend fun readBody(response: ClientResponse): ByteArray? {
+        val joined = DataBufferUtils.join(response.bodyToFlux<DataBuffer>(), properties.maxBytes.toInt()).awaitSingleOrNull() ?: return null
+        return try {
+            ByteArray(joined.readableByteCount()).also { joined.read(it) }.takeIf { it.isNotEmpty() }
+        } finally {
+            DataBufferUtils.release(joined)
+        }
+    }
+
     /** The [ImageFetchResult.Rejected] for a fault the fetch threw. */
     private fun rejection(e: Exception): ImageFetchResult.Rejected {
         val refused = e.causes().filterIsInstance<RequestRefusedException>().firstOrNull()
@@ -106,8 +121,8 @@ class ImageFetcher(
             // The same refusal as the check in [fetch], one hop later (#5444); not a transport fault.
             refused != null -> ImageFetchResult.Rejected("redirect refused: ${refused.reason}")
 
-            // The codec's own limit fires before `describe` sees the bytes, so without this an oversized
-            // image is recorded as a transport fault, and an operator chases the network.
+            // The join's limit fires before `describe` sees the bytes, so without this an oversized image
+            // that declared no length is recorded as a transport fault, and an operator chases the network.
             e.causes().any { it is DataBufferLimitException } -> ImageFetchResult.Rejected("larger than the ${properties.maxBytes} byte buffer limit")
 
             else -> ImageFetchResult.Rejected("fetch failed: ${e.javaClass.simpleName}")
