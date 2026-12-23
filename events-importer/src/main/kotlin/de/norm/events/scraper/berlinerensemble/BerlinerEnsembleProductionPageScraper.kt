@@ -61,20 +61,38 @@ class BerlinerEnsembleProductionPageScraper {
      * The `og:image` as the page's own 1500 px rendition, else the `og:image` itself. The originals are
      * photographers' files of up to 13 MB, over the image fetch's byte cap, so they are never served
      * (#7263). A style URL needs the `itok` token Drupal signs it with, so it is read, not built.
+     * A page without an `og:image`, as Inter Alia's, gets its first gallery photo's rendition (#7256).
      */
     fun image(document: Document): String? {
-        val original = document.selectFirst("meta[property=og:image]")?.absUrl("content").blankToNull() ?: return null
+        val original = document.selectFirst("meta[property=og:image]")?.absUrl("content").blankToNull() ?: return galleryImage(document)
         val path = original.substringAfter(FILES_PATH, missingDelimiterValue = "").ifEmpty { return original }
         val rendition = "$FILES_PATH$RENDITION_STYLE$path"
-        return document
-            .select("source[srcset], img[srcset]")
+        return srcsetUrls(document, "source[srcset], img[srcset]")
+            .firstOrNull { it.substringBefore('?').let { url -> url.endsWith(rendition) || url.endsWith("$rendition.webp") } }
+            ?.let { resolve(original, it) }
+            ?: original
+    }
+
+    private fun galleryImage(document: Document): String? =
+        srcsetUrls(document, "$GALLERY_IMAGE source[srcset], $GALLERY_IMAGE img[srcset]")
+            .firstOrNull { "$FILES_PATH$RENDITION_STYLE" in it }
+            ?.let { resolve(document.location(), it) }
+
+    private fun srcsetUrls(
+        document: Document,
+        selector: String
+    ): Sequence<String> =
+        document
+            .select(selector)
             .asSequence()
             .flatMap { it.attr("srcset").split(',') }
             .map { it.trim().substringBefore(' ') }
-            .firstOrNull { it.substringBefore('?').let { url -> url.endsWith(rendition) || url.endsWith("$rendition.webp") } }
-            ?.let { runCatching { URI(original).resolve(it).toString() }.getOrNull() }
-            ?: original
-    }
+
+    /** Null when [base] is not absolute, because a relative image URL cannot be fetched. */
+    private fun resolve(
+        base: String,
+        url: String
+    ): String? = runCatching { URI(base).resolve(url) }.getOrNull()?.takeIf { it.isAbsolute }?.toString()
 
     fun description(document: Document): String? =
         document
@@ -96,6 +114,7 @@ class BerlinerEnsembleProductionPageScraper {
         private const val MODERATION = "Moderation"
         private const val FILES_PATH = "/sites/default/files/"
         private const val RENDITION_STYLE = "styles/s_1500_auto/public/"
+        private const val GALLERY_IMAGE = ".s-media--type--image.s-media--view-mode--gallery"
 
         /** A note after the name: `Bakr Khleifi (Live-Musik)`. */
         private val PARENTHESIS = Regex("""\s*\([^)]*\)""")
