@@ -333,6 +333,9 @@ enum class EventSource {
     /** Komödie am Kurfürstendamm – the boulevard theatre Max Reinhardt founded in 1924, run by the Woelffer family since 1950. */
     KOMOEDIE_AM_KURFUERSTENDAMM,
 
+    /** Komödie im Ernst-Reuter-Saal – the Komödie am Kurfürstendamm's guest season in the hall of the Rathaus Reinickendorf, until its new house opens. */
+    KOMOEDIE_ERNST_REUTER_SAAL,
+
     /** KREUZWERK – a club near Moritzplatz built around queer and FLINTA* voices, with techno, house and queer party series and a no-photo floor. */
     KREUZWERK,
 

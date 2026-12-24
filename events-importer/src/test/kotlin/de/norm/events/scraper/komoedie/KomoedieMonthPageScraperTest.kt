@@ -11,7 +11,8 @@ import java.time.LocalDate
 import java.time.LocalTime
 
 class KomoedieMonthPageScraperTest {
-    private val scraper = KomoedieMonthPageScraper()
+    private val scraper = KomoedieMonthPageScraper(KomoedieStage.KURFUERSTENDAMM)
+    private val guestScraper = KomoedieMonthPageScraper(KomoedieStage.ERNST_REUTER_SAAL)
     private val may = "https://www.komoedie-berlin.de/spielplan/mai-2027.html"
     private val events = scraper.scrape(fixtureDocument("komoedie/komoedie-mai-2027.html", may), may)
 
@@ -62,10 +63,36 @@ class KomoedieMonthPageScraperTest {
     }
 
     @Test
-    fun `skips every performance on the guest stage`() {
+    fun `gives the guest season to the Ernst-Reuter-Saal and none of it to the Kurfürstendamm`() {
         val january = "https://www.komoedie-berlin.de/spielplan/januar-2027.html"
+        val document = fixtureDocument("komoedie/komoedie-januar-2027.html", january)
 
-        scraper.scrape(fixtureDocument("komoedie/komoedie-januar-2027.html", january), january).shouldBeEmpty()
+        scraper.scrape(document, january).shouldBeEmpty()
+        val guest = guestScraper.scrape(document, january)
+        guest.size shouldBe 11
+        guest.map { it.sourceId }.toSet().size shouldBe 11
+        guest.first().sourceId shouldBe "komoedie_ernst_reuter_saal:4665"
+        guest.first().eventDate shouldBe LocalDate.of(2027, 1, 2)
+    }
+
+    @Test
+    fun `gives the new house to the Kurfürstendamm and none of it to the Ernst-Reuter-Saal`() {
+        guestScraper.scrape(fixtureDocument("komoedie/komoedie-mai-2027.html", may), may).shouldBeEmpty()
+    }
+
+    @Test
+    fun `gives a row that names the house and the hall to the hall alone`() {
+        val html =
+            """
+            <div id="spielplan"><a class="anchor" name="a_02-01-27"></a><div class="rahmen"><div class="tag clearfix">
+            <div class="time">19.30<br /></div>
+            <div class="details"><div class="productionTitle"><a href="./produktionen/x.html?ID_Vorstellung=9&amp;m=56">X</a></div>
+            <p><br />Komödie am Kurfürstendamm im Ernst-Reuter-Saal</p></div></div></div></div>
+            """.trimIndent()
+        val document = Jsoup.parse(html, "https://www.komoedie-berlin.de/")
+
+        scraper.scrape(document, "https://www.komoedie-berlin.de/").shouldBeEmpty()
+        guestScraper.scrape(document, "https://www.komoedie-berlin.de/").single().sourceId shouldBe "komoedie_ernst_reuter_saal:9"
     }
 
     @Test

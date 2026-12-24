@@ -4379,6 +4379,66 @@ Content-Type: application/json
 %}
 
 # ————————————————————————————————————————————————————————————
+# Ernst-Reuter-Saal
+# ————————————————————————————————————————————————————————————
+
+### --- Create Ernst-Reuter-Saal venue ---
+POST {{importer-host}}/api/admin/venues
+Content-Type: application/json
+
+{
+    "name": "Ernst-Reuter-Saal",
+    "address": "Eichborndamm 213",
+    "city": "Berlin",
+    "postalCode": "13437",
+    "district": "reinickendorf",
+    "latitude": 52.5883848,
+    "longitude": 13.3239295,
+    "description": "The hall in the Rathaus Reinickendorf in Wittenau, used for concerts, shows and guest theatre such as the Komödie am Kurfürstendamm's.",
+    "descriptionLanguage": "en",
+    "descriptionAlt": "Der Saal im Rathaus Reinickendorf in Wittenau, genutzt für Konzerte, Shows und Gastspiele wie die der Komödie am Kurfürstendamm.",
+    "descriptionAltLanguage": "de",
+    "venueTypes": ["theatre", "live-venue"]
+}
+
+> {%
+    client.global.set("venue_id_ernst_reuter_saal", response.body.id);
+    client.test("Ernst-Reuter-Saal venue created", function () {
+        client.assert(response.status === 201, "Expected 201 but got " + response.status);
+    });
+%}
+
+### --- Create Komödie im Ernst-Reuter-Saal event source ---
+POST {{importer-host}}/api/admin/event-sources
+Content-Type: application/json
+
+{
+    "venueId": {{venue_id_ernst_reuter_saal}},
+    "name": "Komödie im Ernst-Reuter-Saal",
+    "url": "https://www.komoedie-berlin.de/spielplan/index.html",
+    "sourceType": "KOMOEDIE_ERNST_REUTER_SAAL",
+    "enabled": true,
+    "importIntervalMinutes": 1440,
+    "maxRetries": 3
+}
+
+> {%
+    client.test("Komödie im Ernst-Reuter-Saal event source created", function () {
+        client.assert(response.status === 201, "Expected 201 but got " + response.status);
+    });
+%}
+
+### --- Trigger initial Komödie im Ernst-Reuter-Saal import ---
+POST {{importer-host}}/api/admin/event-sources/komodie-im-ernst-reuter-saal/import
+Accept: application/json
+
+> {%
+    client.test("Komödie im Ernst-Reuter-Saal import triggered", function () {
+        client.assert(response.status === 202, "Expected 202 but got " + response.status);
+    });
+%}
+
+# ————————————————————————————————————————————————————————————
 # Erreichbar
 # ————————————————————————————————————————————————————————————
 

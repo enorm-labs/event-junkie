@@ -1,0 +1,26 @@
+{
+    "venue": {
+        "name": "Ernst-Reuter-Saal",
+        "address": "Eichborndamm 213",
+        "city": "Berlin",
+        "postalCode": "13437",
+        "district": "reinickendorf",
+        "latitude": 52.5883848,
+        "longitude": 13.3239295,
+        "description": "The hall in the Rathaus Reinickendorf in Wittenau, used for concerts, shows and guest theatre such as the Komödie am Kurfürstendamm's.",
+        "descriptionLanguage": "en",
+        "descriptionAlt": "Der Saal im Rathaus Reinickendorf in Wittenau, genutzt für Konzerte, Shows und Gastspiele wie die der Komödie am Kurfürstendamm.",
+        "descriptionAltLanguage": "de",
+        "venueTypes": ["theatre", "live-venue"]
+    },
+    "sources": [
+        {
+            "name": "Komödie im Ernst-Reuter-Saal",
+            "url": "https://www.komoedie-berlin.de/spielplan/index.html",
+            "sourceType": "KOMOEDIE_ERNST_REUTER_SAAL",
+            "enabled": true,
+            "importIntervalMinutes": 1440,
+            "maxRetries": 3
+        }
+    ]
+}
