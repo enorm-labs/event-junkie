@@ -289,7 +289,9 @@ private val NON_ARTIST_NAMES: Set<String> =
         // A touring band contest billed as the act at Maschinenhaus; its acts are not named.
         "sph music masters",
         // SO36's queer party, billed as its title.
-        "butch*walk"
+        "butch*walk",
+        // A touring gymnastics gala at the Uber Arena, billed as its title; it names no performer (event 21328).
+        "feuerwerk der turnkunst"
     ) + BILLED_SERIES_NAMES
 
 /**

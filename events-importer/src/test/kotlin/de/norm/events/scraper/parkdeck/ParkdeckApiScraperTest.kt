@@ -47,6 +47,14 @@ class ParkdeckApiScraperTest {
     }
 
     @Test
+    fun `a title that names Schlager is a Schlager night`() {
+        event("2026-12-19", "IMMER WIEDER SCHLAGER").genre shouldBe "Schlager"
+        titleGenre("APRÈS SKI & SCHLAGER PARTY") shouldBe "Schlager"
+        titleGenre("APRÈS SKI PARTY").shouldBeNull()
+        titleGenre("Ü60 ROCKT").shouldBeNull()
+    }
+
+    @Test
     fun `the same series on another date is its own night`() {
         event("2027-01-30", "IMMER WIEDER SCHLAGER").sourceId shouldBe "parkdeck:2027-01-30-immer-wieder-schlager"
     }
