@@ -16346,6 +16346,67 @@ Accept: application/json
 %}
 
 # ————————————————————————————————————————————————————————————
+# Theater JARO
+# ————————————————————————————————————————————————————————————
+
+### --- Create Theater JARO venue ---
+POST {{importer-host}}/api/admin/venues
+Content-Type: application/json
+
+{
+    "name": "Theater JARO",
+    "address": "Schlangenbader Straße 30",
+    "city": "Berlin",
+    "postalCode": "14197",
+    "district": "wilmersdorf",
+    "latitude": 52.4716475,
+    "longitude": 13.307745,
+    "websiteUrl": "https://www.theater-jaro.de/",
+    "description": "A children's theatre founded in 1991 by Katja Behounek-Pölzer and Martin Pölzer, with its own stage in Wilmersdorf since 2011. Its ensemble plays its own productions for ages two to nine, mixing acting, puppets and songs written for each play, in the afternoons and for Kita and school groups in the mornings.",
+    "descriptionLanguage": "en",
+    "descriptionAlt": "Ein Kindertheater, 1991 von Katja Behounek-Pölzer und Martin Pölzer gegründet, mit eigener Bühne in Wilmersdorf seit 2011. Sein Ensemble spielt eigene Stücke für Kinder von zwei bis neun Jahren aus Schauspiel, Puppenspiel und eigens komponierten Liedern, nachmittags und vormittags für Kita- und Schulgruppen.",
+    "descriptionAltLanguage": "de",
+    "venueTypes": ["theatre"]
+}
+
+> {%
+    client.global.set("venue_id_theater_jaro", response.body.id);
+    client.test("Theater JARO venue created", function () {
+        client.assert(response.status === 201, "Expected 201 but got " + response.status);
+    });
+%}
+
+### --- Create Theater JARO event source ---
+POST {{importer-host}}/api/admin/event-sources
+Content-Type: application/json
+
+{
+    "venueId": {{venue_id_theater_jaro}},
+    "name": "Theater JARO",
+    "url": "https://www.theater-jaro.de/spielplan/",
+    "sourceType": "THEATER_JARO",
+    "enabled": true,
+    "importIntervalMinutes": 1440,
+    "maxRetries": 3
+}
+
+> {%
+    client.test("Theater JARO event source created", function () {
+        client.assert(response.status === 201, "Expected 201 but got " + response.status);
+    });
+%}
+
+### --- Trigger initial Theater JARO import ---
+POST {{importer-host}}/api/admin/event-sources/theater-jaro/import
+Accept: application/json
+
+> {%
+    client.test("Theater JARO import triggered", function () {
+        client.assert(response.status === 202, "Expected 202 but got " + response.status);
+    });
+%}
+
+# ————————————————————————————————————————————————————————————
 # Theaterschiff Potsdam
 # ————————————————————————————————————————————————————————————
 
