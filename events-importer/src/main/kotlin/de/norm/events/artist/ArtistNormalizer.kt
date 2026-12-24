@@ -30,7 +30,7 @@ import de.norm.events.slug.SlugGenerator
 //     is an initialism and stays as written ("HB&P Soundsystem", "ABF & Friends", #3507). Two
 //     all-caps words side by side are still a shouted name: "Kai & Funky von TON STEINE SCHERBEN"
 //     stores "Ton Steine Scherben". A token without letters ("&") does not separate them. A mixed-case
-//     token keeps its styling beside any neighbour: "DJ BOW-tanic" stays as written (#6506).
+//     token keeps its styling beside any neighbour: "MC FLOW-matic" stays as written (#6506).
 
 /**
  * Returns the de-shouted display form of an artist [raw] name (see file header), composed to NFC
@@ -197,6 +197,13 @@ private val NAME_CORRECTIONS: Map<String, String> =
         "trustthegirl" to "DJ Trust.The.Girl",
         "littlea" to "DJ Little A",
         "djlittlea" to "DJ Little A",
+        "deenoeree" to "DJ DeeNoeRee",
+        // Acts that write their name on their own Instagram profile, which two venues spell two ways.
+        "djbowtanic" to "BOW-tanic",
+        "djfuckshimself" to "DJ Fucks Himself",
+        "sundara" to "Sun Dara",
+        "zickekuh" to "Zickekuh",
+        "peelingflesh" to "PeelingFlesh",
         // One act, spaced two ways by two venues.
         "bluesky" to "Blue Sky",
         "plattenpia" to "Platten Pia",

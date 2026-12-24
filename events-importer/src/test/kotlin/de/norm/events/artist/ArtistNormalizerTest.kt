@@ -311,7 +311,7 @@ class ArtistNormalizerTest {
             canonicalArtistName("Kai & Funky von TON STEINE SCHERBEN") shouldBe "Kai & Funky von Ton Steine Scherben"
             canonicalArtistName("PÖBEL & GESOCKS Live") shouldBe "Pöbel & Gesocks Live"
             // A mixed-case word keeps its styling, even beside an acronym (Bergwerk-Club, #6506).
-            canonicalArtistName("DJ BOW-tanic") shouldBe "DJ BOW-tanic"
+            canonicalArtistName("MC FLOW-matic") shouldBe "MC FLOW-matic"
             canonicalArtistName("BOW-tanic") shouldBe "BOW-tanic"
             // A long billing: each lone initialism stays, each shouted run de-shouts.
             canonicalArtistName("THE ORB & Friends Featuring KLF And MGMT With Special Guests DJ KOZE") shouldBe
@@ -392,6 +392,13 @@ class ArtistNormalizerTest {
             canonicalArtistName("DEAN is HOME") shouldBe "DEANisHOME"
             canonicalArtistName("Djoy") shouldBe "D'Joy"
             canonicalArtistName("KJ.11 (Knallspiel Belgium)") shouldBe "KJ.11"
+            canonicalArtistName("DeeNoeRee") shouldBe "DJ DeeNoeRee"
+            canonicalArtistName("DJ BOW-tanic") shouldBe "BOW-tanic"
+            canonicalArtistName("DJ Fuckshimself") shouldBe "DJ Fucks Himself"
+            canonicalArtistName("DJ Fucks Himself") shouldBe "DJ Fucks Himself"
+            canonicalArtistName("Sundara") shouldBe "Sun Dara"
+            canonicalArtistName("Zicke Kuh") shouldBe "Zickekuh"
+            canonicalArtistName("Peeling Flesh") shouldBe "PeelingFlesh"
             canonicalArtistName("ANKE HACHFELD (Mila Mar)") shouldBe "Anke Hachfeld"
             // Different acts that share a key stay apart.
             canonicalArtistName("DJ Gus") shouldBe "DJ Gus"

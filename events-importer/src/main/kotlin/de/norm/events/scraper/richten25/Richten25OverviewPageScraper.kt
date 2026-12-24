@@ -28,7 +28,8 @@ import java.time.LocalDate
  * `Series`, `Special`, `Evening`, `Benefit` or `presents` names the night, not an act, so its members are billed: `Solidarity Evening in Support
  * of …: Laura.aLL, Carla Boregas, … and more..` (#3280). So does a count of sets, such as `3 SOLOS: Siri Salminen / Jean-Luc
  * Guionnet / …` (#4421), whose members a single `/` parts. The `and more..` tail announces nobody and is cut before the
- * split, because a bare `more..` would read as the band More. A set that is only a night's name, `LIMINAL Series`, bills nobody.
+ * split, because a bare `more..` would read as the band More. A set that is only a night's name bills nobody:
+ * `LIMINAL Series`, `New Year's Eve Party! RSVP only!`.
  * A second embed lists past nights and is not read.
  * The text cannot tell a band from a work's title, so `Work: performers` bills the title. Such a night needs a lineup pin (ADR-042).
  * A night whose text after its first colon holds clock times is a timetable, not a lineup: `Taiwanese Music in Live Exchange:
@@ -134,8 +135,8 @@ class Richten25OverviewPageScraper {
         val PREFIX = Regex("""^\s*([^:,&]+?):\s*(.+)$""")
         val NIGHT_NAME = Regex("""\b(?:series|special|evening|night|benefit|solidarity|festival|presents)\b""", RegexOption.IGNORE_CASE)
 
-        /** A set that is only a night's name, `LIMINAL Series`, `XMAS Special`: it names no performer. */
-        val NAMED_NIGHT = Regex("""\b(?:series|special)\s*$""", RegexOption.IGNORE_CASE)
+        /** A set that is only a night's name, `LIMINAL Series`, `XMAS Special`, `New Year's Eve Party! RSVP only!`: it names no performer. */
+        val NAMED_NIGHT = Regex("""\b(?:series|special)\s*$|\brsvp\b""", RegexOption.IGNORE_CASE)
         val FORMAT_LABEL = Regex("""\d+\s+(?:solos?|duos?|trios?|sets?)""", RegexOption.IGNORE_CASE)
         val MORE_TAIL = Regex("""\s+(?:and|&)\s+more\.*\s*$""", RegexOption.IGNORE_CASE)
         val CLOCK = Regex("""\b\d{1,2}:\d{2}\b""")

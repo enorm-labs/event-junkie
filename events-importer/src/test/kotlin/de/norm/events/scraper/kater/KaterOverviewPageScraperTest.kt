@@ -93,7 +93,8 @@ class KaterOverviewPageScraperTest {
             )
     }
 
-    // Production billed `Saturday night`, `by Kater`, `by Fridas Pier` and `GYMie Kater + Rave Olympiad` as DJs (#1843).
+    // Production billed `Saturday night`, `by Kater`, `by Fridas Pier` and `GYMie Kater + Rave Olympiad` as DJs (#1843),
+    // and `Saturday night by Sachsentrance` (#event-1989).
     @Test
     fun `reads a bare weekday heading and a wrapped floor credit as no act`() {
         val html =
@@ -110,14 +111,16 @@ class KaterOverviewPageScraperTest {
                     <p>Nümphe<br/>
                         Saturday night<br/>
                         GYMie Kater + Rave Olympiad<br/>
-                        Adri Tüde</p>
+                        Adri Tüde<br/>
+                        Saturday night by Sachsentrance<br/>
+                        Nina by Night</p>
                 </div>
             </article>
             """.trimIndent()
 
         val artists = scraper.scrape(Jsoup.parse(html, baseUrl), baseUrl).single().artists
 
-        artists.map { it.name } shouldContainExactly listOf("Nümphe", "Adri Tüde")
+        artists.map { it.name } shouldContainExactly listOf("Nümphe", "Adri Tüde", "Nina by Night")
     }
 
     // FOREVER 25 billed its `SPECIALS` block, `Chapeau Club` and `Katerobics`, as DJs (#2967); #event-1778 on 2026-10-09.
