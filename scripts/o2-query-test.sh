@@ -157,6 +157,7 @@ expect_err "refused" "the chunk from $(iso "$(window meta 1 start)") to $(iso "$
 # 5. `renderers` names Meta's indexer by its own name, not by the URL in its agent. The other names stay.
 CLOAKED='Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36'
 CLOAKED_WINDOWS='Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36'
+CLOAKED_WOW64='Mozilla/5.0 (Windows NT 10.0; WOW64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/48.0.2564.116 Safari/537.36'
 cat >"$FAKE/agents" <<EOF
 $CLOAKED (compatible; meta-webindexer/1.1 (+https://developers.facebook.com/docs/sharing/webmasters/crawler))
 Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; ExaSearchBot/1.0; +https://example.de/bot)
@@ -171,7 +172,7 @@ want="$(jq -cn --arg linux "$CLOAKED" --arg windows "$CLOAKED_WINDOWS" '["meta-w
 [ "$(jq -c '[.agents[] | select(.subtracted | not) | .agent] | sort' <<<"$OUT")" = '["facebookexternalhit","meta-webindexer"]' ] ||
     fail "agent names: the wrong agents are subtracted: $OUT"
 
-# 6. Two cloaked agents, each with its own window. Edge's agent starts with the second one and stays a visitor.
+# 6. Three cloaked agents, each with its own window. Edge's agent starts with the second one and stays a visitor.
 EDGE="$CLOAKED_WINDOWS Edg/145.0.0.0"
 # sessions_of <name> <expected> <agent…>: of the seven calls after each agent's page load, those outside its window.
 sessions_of() {
@@ -184,8 +185,9 @@ sessions_of() {
 }
 sessions_of "cloaked Linux" 4 "$CLOAKED"
 sessions_of "cloaked Windows" 1 "$CLOAKED_WINDOWS"
+sessions_of "cloaked WOW64" 3 "$CLOAKED_WOW64"
 sessions_of "Edge" 7 "$EDGE"
-sessions_of "cloaked together" 12 "$CLOAKED" "$CLOAKED_WINDOWS" "$EDGE"
+sessions_of "cloaked together" 15 "$CLOAKED" "$CLOAKED_WINDOWS" "$CLOAKED_WOW64" "$EDGE"
 
 # 7. A direct load of a detail page from desktop Chrome, any version. Each condition alone keeps the visitor.
 CHROME_MAC='Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36'

@@ -254,6 +254,7 @@ the match stops and `night_sessions` rises again.
 | ExaSearchBot                 | 200         | 89%            | 1–5        |
 | Linux Chrome 159 (cloaked)   | 2,500       | 98%            | 0–2        |
 | Windows Chrome 145 (cloaked) | 470         | 96%            | 0–5        |
+| Windows Chrome 48 (cloaked)  | 240         | 96%            | 1–4        |
 
 **A crawler that fetches every few seconds covers most of the hour.** AhrefsBot loads a page every 15 seconds, so its window alone covers 13% of the
 time. The scaling keeps the estimate unbiased, but its noise grows with the share covered. Read `frontend.page_loads` beside it.
