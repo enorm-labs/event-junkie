@@ -1,0 +1,28 @@
+{
+    "venue": {
+        "name": "Theater der kleinen Form",
+        "address": "Gubener Straße 45",
+        "city": "Berlin",
+        "postalCode": "10243",
+        "district": "friedrichshain",
+        "latitude": 52.5118136,
+        "longitude": 13.4487808,
+        "capacity": 55,
+        "websiteUrl": "https://www.theater-der-kleinen-form.de/",
+        "description": "A puppet and object theatre for children with 55 seats on the Comeniusplatz in Friedrichshain, open since 2010 and founded by the puppeteer Evelyn Geller. It plays its own puppet, marionette and shadow plays for ages three and up, with guest companies from Berlin and abroad.",
+        "descriptionLanguage": "en",
+        "descriptionAlt": "Ein Puppen- und Objekttheater für Kinder mit 55 Plätzen am Comeniusplatz in Friedrichshain, seit 2010 geöffnet und von der Puppenspielerin Evelyn Geller gegründet. Es spielt eigene Puppen-, Marionetten- und Schattenspiele für Kinder ab drei Jahren, dazu Gastspiele aus Berlin und dem Ausland.",
+        "descriptionAltLanguage": "de",
+        "venueTypes": ["theatre"]
+    },
+    "sources": [
+        {
+            "name": "Theater der kleinen Form",
+            "url": "https://www.theater-der-kleinen-form.de/",
+            "sourceType": "THEATER_DER_KLEINEN_FORM",
+            "enabled": true,
+            "importIntervalMinutes": 1440,
+            "maxRetries": 3
+        }
+    ]
+}

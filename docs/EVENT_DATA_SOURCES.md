@@ -22,7 +22,7 @@ repairing live in the [issue tracker](https://github.com/enorm-labs/event-junkie
 
 | Status                              | Meaning                                                                              | Count |
 | ----------------------------------- | ------------------------------------------------------------------------------------ | ----: |
-| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   255 |
+| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   256 |
 | 🔨 [Ready](#-ready-to-implement)    | Website analyzed, listings are scrapable — these are the next importers to build     |     2 |
 | ⛔ [Blocked](#-blocked--deferred)   | Website analyzed, but no usable listings (no programme page, JS-only, or too sparse) |   156 |
 | 📣 [Promoters](#-promoters)         | Cross-venue listings; enrich the venues' own events, never add events (ADR-043)      |    19 |
@@ -255,6 +255,7 @@ schema change.
 | The Playce                       | https://www.potsdamerplatz.de/de/events/                                                  | Bar          | Astro island props; weekly nights derived; markets out                              |
 | The Wall Comedy Club             | https://thewallcomedy.com/                                                                | Comedy Club  | Spotagig JSON-LD; HTMX "Show more" partials                                         |
 | Theater an der Parkaue           | https://www.parkaue.de/spielplan/                                                         | Theater      | Month pages + production pages; under 10 for children                               |
+| Theater der kleinen Form         | https://www.theater-der-kleinen-form.de/                                                  | Theater      | Hand-written home page list; play pages for text and photo; group shows dropped     |
 | Theater im Delphi                | https://theater-im-delphi.de/programm/                                                    | Concert Hall | One row per performance; prices only in a leak                                      |
 | Theater JARO                     | https://www.theater-jaro.de/spielplan/                                                    | Theater      | ProcessWire Spielplan; play pages for text, photo, running time; children only      |
 | Theaterschiff Potsdam            | https://www.theaterschiff-potsdam.de/spielplan/                                           | Theater      | Elementor list, one page + a page per showing; year in a class                      |
@@ -296,7 +297,7 @@ schema change.
 | Zosch                            | https://www.zosch-berlin.de/                                                              | Bar          | Laravel start page; year from the body id                                           |
 | Zur Klappe                       | https://zurklappe.org/events                                                              | Techno Club  | Next.js flight payload; no genre or prices                                          |
 
-255 importer classes cover 255 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
+256 importer classes cover 256 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
 `EventSource` entries, the sources against the rows above. The two numbers are equal by chance. Kantine am Berghain is the
 only source without a class of its own. It shares the Berghain importer, and its rows have their own `sourceId` prefix,
 `kantine_am_berghain:`. Ballhaus Berlin is the opposite case. Its class exists, but it has no source, because its
@@ -333,7 +334,7 @@ test fixtures supply most of the "one field" rows, because a listing page usuall
   that one description holds both languages, with a marker between them.
 - **Evidence** is the page that shows the second language. A _captured page_ is a fixture that the scraper tests read.
 
-94 sources have a second language, 158 have none, and 3 are unknown. Thirty-six translate the event text on a second page.
+94 sources have a second language, 159 have none, and 3 are unknown. Thirty-six translate the event text on a second page.
 Thirteen put both languages in one field.
 
 The importer cuts the description of every source at its marker (`withBilingualDescriptionSplit`). It does this before
@@ -578,6 +579,7 @@ the upsert stores none.
 | The Playce                       | Yes             | `/en/` path, `hreflang`                              | Translated         | https://www.potsdamerplatz.de/en/events/                                                                                           |
 | The Wall Comedy Club             | No              | —                                                    | —                  |                                                                                                                                    |
 | Theater an der Parkaue           | No              | —                                                    | —                  |                                                                                                                                    |
+| Theater der kleinen Form         | No              | —                                                    | —                  |                                                                                                                                    |
 | Theater im Delphi                | Yes             | `/en/` path                                          | Translated         | https://theater-im-delphi.de/en/programm/                                                                                          |
 | Theater JARO                     | Yes             | `/en/` path; `robots.txt` disallows it               | —                  | https://www.theater-jaro.de/en/programme/                                                                                          |
 | Theaterschiff Potsdam            | No              | —                                                    | —                  |                                                                                                                                    |
