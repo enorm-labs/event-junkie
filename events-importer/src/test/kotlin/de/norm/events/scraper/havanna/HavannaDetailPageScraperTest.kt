@@ -2,6 +2,7 @@ package de.norm.events.scraper.havanna
 
 import de.norm.events.common.stripMarkupOrNull
 import de.norm.events.scraper.fixtureDocument
+import de.norm.events.scraper.fixtureText
 import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
@@ -137,6 +138,17 @@ class HavannaDetailPageScraperTest {
         wednesday.priceBoxOffice shouldBe BigDecimal("7.00")
         wednesday.title shouldBe "Salsa & bachata AFTER WORK"
         wednesday.genre shouldBe "Salsa, Merengue, Bachata"
+    }
+
+    @Test
+    fun `a tagline of zero-width joiners is no subtitle`() {
+        // Event 21307: the live page holds `‍ ‍` where the tagline was.
+        val url = "https://www.havanna-berlin.de/wednesday"
+        val html =
+            fixtureText("havanna/havanna-detail-wednesday.html")
+                .replace("<strong>Die heißesten Salsa &amp; Bachata Beats</strong>", "&zwj; &zwj;")
+
+        scraper.scrape(Jsoup.parse(html, url), url)!!.subtitle.shouldBeNull()
     }
 
     @Test

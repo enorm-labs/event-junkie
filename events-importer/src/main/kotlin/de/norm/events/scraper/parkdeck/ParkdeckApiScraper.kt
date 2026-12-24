@@ -57,10 +57,19 @@ class ParkdeckApiScraper {
             sourceUrl = EVENTS_PAGE_URL,
             sourceId = EventSource.PARKDECK.dateTitleId(date, title),
             ticketUrl = row.stringOrNull("ticket"),
+            genre = titleGenre(title),
             artists = partyDjs(subtitle)
         ).forChildrenIf(childrensShowPhrase(title, subtitle))
     }
 }
+
+/**
+ * The style a title names: `APRÈS SKI & SCHLAGER PARTY` is a Schlager night (event 21310). The text says only
+ * `Schlagerbeats`, a compound the description vocabulary does not read.
+ */
+internal fun titleGenre(title: String): String? = if (SCHLAGER.containsMatchIn(title)) "Schlager" else null
+
+private val SCHLAGER = Regex("""\bschlager\b""", RegexOption.IGNORE_CASE)
 
 /** The page every row links: the feed has no page per event. */
 internal const val EVENTS_PAGE_URL = "https://www.parkdeck-potsdam.de/events/"

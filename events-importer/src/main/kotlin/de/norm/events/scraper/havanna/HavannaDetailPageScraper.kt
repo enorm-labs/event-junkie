@@ -1,5 +1,6 @@
 package de.norm.events.scraper.havanna
 
+import de.norm.events.common.withoutInvisibleFormatChars
 import de.norm.events.scraper.blankToNull
 import de.norm.events.scraper.descriptionText
 import de.norm.events.scraper.imgSrcAt
@@ -99,12 +100,11 @@ class HavannaDetailPageScraper {
         )
     }
 
-    /** The bold tagline between the weekday heading and the night's name. */
+    /** The bold tagline between the weekday heading and the night's name. A paragraph of zero-width joiners is none (event 21307). */
     private fun parseSubtitle(beforeTitle: List<Element>): String? =
         beforeTitle
-            .firstOrNull { it.tagName() == "p" && it.text().isNotBlank() }
-            ?.text()
-            ?.trim()
+            .filter { it.tagName() == "p" }
+            .firstNotNullOfOrNull { it.text().withoutInvisibleFormatChars().blankToNull() }
 
     /**
      * The night's genres from its dancefloor paragraphs, joined into one raw string for

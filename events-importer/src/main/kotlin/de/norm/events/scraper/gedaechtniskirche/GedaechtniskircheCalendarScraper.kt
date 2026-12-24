@@ -152,10 +152,10 @@ internal fun performers(title: String): List<ScrapedArtist> {
 /** A service or a devotion: `Gottesdienst`, `Christvesper`, `Christmette`, `Fürbittandacht`, `Musik und Wort`. */
 private val SERVICE = Regex("""gottesdienst|vesper|\w*mette\b|andacht|christnacht|musik und wort""", RegexOption.IGNORE_CASE)
 
-/** A talk, a tour, a commemoration or a parish date, or the church shut for the day. */
+/** A talk, a tour, a commemoration or a parish date, or a notice that the church is shut or opens late. */
 private val NOT_A_CONCERT =
     Regex(
-        """gespräch|vortrag|lesung|führung|\bgedenk|geschlossen|kirchencaf|\bgemeinde\w*|spielenachmittag""",
+        """gespräch|vortrag|lesung|führung|\bgedenk|geschlossen|ge(?:ö|oe)ffnet|kirchencaf|\bgemeinde\w*|spielenachmittag""",
         RegexOption.IGNORE_CASE
     )
 

@@ -409,6 +409,9 @@ class SchokoladenOverviewPageScraperTest {
                 // 5 December 2026: the role label carries a colon.
                 djsOf("&amp; after 22h: DJ: Kingston Headroll &amp; Berlitonian") shouldContainExactly listOf("Kingston Headroll", "Berlitonian")
                 djsOf("&amp; after 22h: DJ TBA").shouldBeEmpty()
+                // Event 21207: the bar's DJ after `w/`.
+                djsOf("+ bar dj-set w/ DJ Pris V!") shouldContainExactly listOf("Pris V!")
+                djsOf("+ aftershow bar-dj-set w/ crunch tapes very own Covvboy").shouldBeEmpty()
                 // No lead-in, no lineup: a cancellation note and the sold-out banner are not DJs.
                 djsOf("[unfortunately Cool Sorcery had to cancel their EU-Tour]").shouldBeEmpty()
                 djsOf("---&gt; Ausverkauft / Sold Out / 10 Tickets on the Doors at 19:00 &lt;---").shouldBeEmpty()

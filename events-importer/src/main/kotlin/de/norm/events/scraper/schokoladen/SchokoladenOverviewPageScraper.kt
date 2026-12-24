@@ -665,11 +665,11 @@ private val NOTE_GENRE_SEPARATOR = Regex("""\s*(?:[,/&]|\.{2,}|…)\s*""")
 
 /**
  * The aftershow lead-in, capturing the lineup after it: `& after 22h:`, a `+` straight before a `DJ` or `Gast DJ` label,
- * or a description line's `Aftershow DJ's,` (event 16741).
+ * `+ bar dj-set w/` (event 21207), or a description line's `Aftershow DJ's,` (event 16741).
  */
 private val AFTERSHOW_LEAD_IN =
     Regex(
-        """^\W*(?:after\s+\d{1,2}(?::\d{2})?\s*h?\s*:|\+\s*(?=(?:gast[\s-]?)?djs?\s)|aftershow\s+dj'?s?\s*[,:])\s*(.+)$""",
+        """^\W*(?:after\s+\d{1,2}(?::\d{2})?\s*h?\s*:|\+\s*(?=(?:gast[\s-]?)?djs?\s)|\+\s*bar[\s-]?dj[\s-]?set\s+w/|aftershow\s+dj'?s?\s*[,:])\s*(.+)$""",
         RegexOption.IGNORE_CASE
     )
 

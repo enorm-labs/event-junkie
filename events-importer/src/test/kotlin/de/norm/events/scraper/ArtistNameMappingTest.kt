@@ -427,6 +427,11 @@ class ArtistNameMappingTest {
     }
 
     @Test
+    fun `buildArtistsForEventType bills no artist for the Feuerwerk der Turnkunst gala`() {
+        buildArtistsForEventType("Feuerwerk der Turnkunst - VISION", null, "SHOW").shouldBeEmpty()
+    }
+
+    @Test
     fun `buildArtistsForEventType reads a numeric support act from the Huxleys merged subtitle`() {
         // The detail page's tour name and the listing's support line, joined by " | " (#2207).
         buildArtistsForEventType("Sampagne", subtitle = "TV TOUR 2026 | + Support: 234", eventType = "CONCERT") shouldContainExactly

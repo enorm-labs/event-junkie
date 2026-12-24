@@ -84,6 +84,8 @@ class GedaechtniskircheCalendarScraperTest {
             "\"Leben inmitten von Leben\" I Gedenken an Albert Schweitzer",
             "„Verleih‘ uns Frieden“ Gedenk- und Friedenskonzert zum Volkstrauertag",
             "Kirche geschlossen!",
+            // An opening-hours notice in the calendar (event 21216).
+            "Kirche erst ab 12 Uhr geöffnet!",
             "Kirchencafé",
             "Gemeindeausflug im Paul-Gerhardt-Jahr nach Lübben/Spreewald",
             "Orgelmusik mit Orgelführung",
