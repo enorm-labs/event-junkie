@@ -107,6 +107,8 @@ class Richten25OverviewPageScraperTest {
         nightOf("LIMINAL Series").artists.shouldBeEmpty()
         nightOf("Ada Ryu // Knistern Series").artists.map { it.name } shouldBe listOf("Ada Ryu")
         nightOf("Evening Star").artists.map { it.name } shouldBe listOf("Evening Star")
+        nightOf("New Year&#39;s Eve Party! RSVP only!").artists.shouldBeEmpty()
+        nightOf("Bloc Party").artists.map { it.name } shouldBe listOf("Bloc Party")
     }
 
     @Test

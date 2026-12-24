@@ -349,10 +349,10 @@ class KaterOverviewPageScraper(
          * `Saturday by Muting The Noise`, `Sunday by 257`: a weekday and the collective hosting that
          * night's floor. The host is a booking, never a billed act, and the weekday anchors the rule
          * so a line like `Nina by Night` is untouched. A bare `Saturday night` heads a floor the
-         * same way (#1843).
+         * same way (#1843), and so does `Saturday night by Sachsentrance` (#event-1989).
          */
         val WEEKDAY_HEADING =
-            Regex("""^(?:mon|tues|wednes|thurs|fri|satur|sun)day(?:\s+by\s+\S|(?:\s+night)?\s*$)""", RegexOption.IGNORE_CASE)
+            Regex("""^(?:mon|tues|wednes|thurs|fri|satur|sun)day(?:\s+night)?(?:\s+by\s+\S|\s*$)""", RegexOption.IGNORE_CASE)
 
         /**
          * The `with` or `and` that carries a floor's list onto the next line: `Funky Chicken Club`, then `with Andreas Gessner`,
