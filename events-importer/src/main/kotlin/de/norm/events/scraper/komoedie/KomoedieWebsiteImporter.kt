@@ -13,42 +13,51 @@ import org.jsoup.nodes.Document
 import org.springframework.stereotype.Component
 
 /**
- * Website importer for the Komödie am Kurfürstendamm, a STAGENET site. `/spielplan/index.html`
- * shows the current month, and each month page links the next (`a.monat_vor`), about a year ahead;
- * the last has no link. A month the house is dark (February to April 2027, before the new building
- * opens) is an empty page in the chain. The site has no API, feed or JSON-LD.
+ * Website importer for one [KomoedieStage] of the Komödie am Kurfürstendamm, a STAGENET site.
+ * `/spielplan/index.html` shows the current month, and each month page links the next
+ * (`a.monat_vor`), about a year ahead; the last has no link. A month the house is dark (February to
+ * April 2027, before the new building opens) is an empty page in the chain. The site has no API,
+ * feed or JSON-LD.
  *
- * Each production page is read once for its text, its photo and a strapline that can type the
- * night (`Musikalische Lesung`). A failed page flags its performances, so the upsert keeps the
- * stored text. The site has no English pages.
+ * Every stage's source reads the same chain and keeps the rows of its own stage. Each production
+ * page is read once for its text, its photo and a strapline that can type the night
+ * (`Musikalische Lesung`). A failed page flags its performances, so the upsert keeps the stored
+ * text. The site has no English pages.
  *
  * @see KomoedieMonthPageScraper for a month page.
  * @see KomoedieProductionPageScraper for a production page.
  * @see <a href="https://www.komoedie-berlin.de/spielplan/index.html">Komödie Spielplan</a>
  */
-@Component
-class KomoedieWebsiteImporter(
-    htmlFetcher: HtmlFetcher
-) : AbstractSinglePageWebsiteImporter(htmlFetcher, "Komödie am Kurfürstendamm", KomoedieMonthPageScraper()::scrape) {
-    override val eventSource: EventSource = EventSource.KOMOEDIE_AM_KURFUERSTENDAMM
+open class KomoedieStageImporter(
+    htmlFetcher: HtmlFetcher,
+    venueName: String,
+    stage: KomoedieStage
+) : AbstractSinglePageWebsiteImporter(htmlFetcher, venueName, KomoedieMonthPageScraper(stage)::scrape) {
+    final override val eventSource: EventSource = stage.eventSource
 
-    override val listsWholeProgramme: Boolean = true
+    final override val listsWholeProgramme: Boolean = true
 
     /** About thirteen months, with room for a season the house publishes early. */
-    override val maxListingPages: Int = 18
+    final override val maxListingPages: Int = 18
 
-    override fun nextListingPage(
+    final override fun nextListingPage(
         document: Document,
         url: String
     ): String? = document.selectFirst("a.monat_vor[href]")?.absUrl("href")?.blankToNull()
 
-    override val sharedPages: SharedPages<KomoedieProduction> =
+    final override val sharedPages: SharedPages<KomoedieProduction> =
         SharedPages(
             KomoedieProductionPageScraper()::scrape,
             KomoedieProduction::applyTo,
             pageOwns = setOf(ScrapedField.DESCRIPTION, ScrapedField.IMAGE)
         )
 }
+
+/** The Komödie's own house on the Kurfürstendamm, from its reopening in May 2027. */
+@Component
+class KomoedieWebsiteImporter(
+    htmlFetcher: HtmlFetcher
+) : KomoedieStageImporter(htmlFetcher, "Komödie am Kurfürstendamm", KomoedieStage.KURFUERSTENDAMM)
 
 val KOMOEDIE_AM_KURFUERSTENDAMM_LIMITATIONS =
     VenueLimitations(

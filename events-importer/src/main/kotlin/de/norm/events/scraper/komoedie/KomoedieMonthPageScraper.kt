@@ -23,10 +23,14 @@ import java.time.format.DateTimeParseException
  * which keys the row. The time cell holds the start, an end on a few rows (`15.00 – 17.20`) and a
  * badge (`Premiere`, `Sonderveranstaltung`); the last line of the details names where it plays.
  *
- * The house plays as a guest until its new building opens in May 2027. A row that names another
- * stage, the Ernst-Reuter-Saal in Reinickendorf, is skipped: stored here it would sit at the wrong address.
+ * The house plays as a guest in the Ernst-Reuter-Saal in Reinickendorf until its new building opens
+ * in May 2027. Each [KomoedieStage] is a venue and a source of its own, so a scraper keeps only the
+ * rows that name its [stage] and skips the rest: stored under the other venue, a row would sit at the
+ * wrong address.
  */
-class KomoedieMonthPageScraper {
+class KomoedieMonthPageScraper(
+    private val stage: KomoedieStage
+) {
     private val logger = KotlinLogging.logger {}
 
     fun scrape(
@@ -35,16 +39,16 @@ class KomoedieMonthPageScraper {
     ): List<ScrapedEvent> =
         document
             .select("#spielplan div.rahmen div.tag")
-            .parseListing(logger, "Komödie am Kurfürstendamm performance", url = baseUrl, parse = ::parseRow)
+            .parseListing(logger, "Komödie performance", url = baseUrl, parse = ::parseRow)
 
     private fun parseRow(row: Element): ScrapedEvent? {
         val link = row.selectFirst(".productionTitle a[href]") ?: return null
         val title = link.text().blankToNull() ?: return null
         val performance = PERFORMANCE_ID.find(link.attr("href"))?.groupValues?.get(1) ?: return null
         val details = row.select(".details > p").mapNotNull { it.text().blankToNull() }
-        val stage = details.lastOrNull()
-        if (stage == null || !stage.contains(HOME_STAGE)) {
-            logger.info { "Skipping Komödie performance $performance ($title): it plays at $stage" }
+        val playsAt = details.lastOrNull()
+        if (playsAt == null || KomoedieStage.of(playsAt) != stage) {
+            logger.info { "Skipping Komödie performance $performance ($title) for ${stage.eventSource}: it plays at $playsAt" }
             return null
         }
         val eventDate = dateOf(row)
@@ -70,7 +74,7 @@ class KomoedieMonthPageScraper {
             endTime = end,
             endDate = end?.let { endOn(eventDate, start, it) },
             sourceUrl = link.absUrl("href").substringBefore('?'),
-            sourceId = "${EventSource.KOMOEDIE_AM_KURFUERSTENDAMM.sourceIdPrefix}$performance",
+            sourceId = "${stage.eventSource.sourceIdPrefix}$performance",
             ticketUrl = row.selectFirst(".ticketlink a[href]")?.absUrl("href")?.blankToNull(),
             pricePresale = prices.minOrNull(),
             // `35 – 75 €` spans the seat groups.
@@ -101,11 +105,25 @@ class KomoedieMonthPageScraper {
     }
 
     private companion object {
-        const val HOME_STAGE = "Kurfürstendamm"
         val PERFORMANCE_ID = Regex("""[?&]ID_Vorstellung=(\d+)""")
         val CLOCK = Regex("""\b\d{1,2}\.\d{2}\b""")
         val AMOUNT = Regex("""\d+(?:,\d{1,2})?""")
         val DAY_ANCHOR: DateTimeFormatter = DateTimeFormatter.ofPattern("dd-MM-yy")
+    }
+}
+
+/** A stage the Komödie plays on, by the source that owns it and the words that name it in a row's last details line. */
+enum class KomoedieStage(
+    val eventSource: EventSource,
+    private val marker: String
+) {
+    // First, because the house's own name holds the other marker: `Komödie am Kurfürstendamm im Ernst-Reuter-Saal`.
+    ERNST_REUTER_SAAL(EventSource.KOMOEDIE_ERNST_REUTER_SAAL, "Ernst-Reuter-Saal"),
+    KURFUERSTENDAMM(EventSource.KOMOEDIE_AM_KURFUERSTENDAMM, "Kurfürstendamm");
+
+    companion object {
+        /** The one stage a row's last details line names, or null for a stage no source owns. */
+        fun of(playsAt: String): KomoedieStage? = entries.firstOrNull { playsAt.contains(it.marker) }
     }
 }
 

@@ -22,11 +22,11 @@ repairing live in the [issue tracker](https://github.com/enorm-labs/event-junkie
 
 | Status                              | Meaning                                                                              | Count |
 | ----------------------------------- | ------------------------------------------------------------------------------------ | ----: |
-| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   253 |
+| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   254 |
 | 🔨 [Ready](#-ready-to-implement)    | Website analyzed, listings are scrapable — these are the next importers to build     |     2 |
 | ⛔ [Blocked](#-blocked--deferred)   | Website analyzed, but no usable listings (no programme page, JS-only, or too sparse) |   155 |
 | 📣 [Promoters](#-promoters)         | Cross-venue listings; enrich the venues' own events, never add events (ADR-043)      |    19 |
-| ❓ [Unanalyzed](#-not-analyzed-yet) | URL recorded, but the website still needs a first look                               |     5 |
+| ❓ [Unanalyzed](#-not-analyzed-yet) | URL recorded, but the website still needs a first look                               |     4 |
 
 A count is the number of rows in its table. `scripts/sources-parity.sh` checks each count, in CI and in the
 commit hook.
@@ -146,6 +146,7 @@ schema change.
 | Klubhaus Ludwigsfelde            | https://www.klubhaus-ludwigsfelde.de/programmuebersicht                                   | Other        | Ludwigsfelde; Wix CMS records in the warmup JSON; book fair, Klassik, Kino out      |
 | Klunkerkranich                   | https://klunkerkranich.org/events/                                                        | Bar          | WordPress; ISO date in slug; ~10-day horizon                                        |
 | Komödie am Kurfürstendamm        | https://www.komoedie-berlin.de/spielplan/index.html                                       | Theater      | Month pages by next link; production pages                                          |
+| Komödie im Ernst-Reuter-Saal     | https://www.komoedie-berlin.de/spielplan/index.html                                       | Theater      | The Komödie's guest season to 2027-01-10; its month pages, the hall's rows only     |
 | Konrad Tönz Bar                  | http://www.konradtoenzbar.de/                                                             | Bar          | Site builder; date line per night; date is the ID                                   |
 | KØPI                             | https://koepi137.net/                                                                     | Club         | radar group API; bill read from the description                                     |
 | Kreuzwerk                        | https://kreuzwerk.club/events                                                             | Techno Club  | Ritter Butzke parsers; title, blurb on event page                                   |
@@ -294,7 +295,7 @@ schema change.
 | Zosch                            | https://www.zosch-berlin.de/                                                              | Bar          | Laravel start page; year from the body id                                           |
 | Zur Klappe                       | https://zurklappe.org/events                                                              | Techno Club  | Next.js flight payload; no genre or prices                                          |
 
-253 importer classes cover 253 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
+254 importer classes cover 254 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
 `EventSource` entries, the sources against the rows above. The two numbers are equal by chance. Kantine am Berghain is the
 only source without a class of its own. It shares the Berghain importer, and its rows have their own `sourceId` prefix,
 `kantine_am_berghain:`. Ballhaus Berlin is the opposite case. Its class exists, but it has no source, because its
@@ -331,7 +332,7 @@ test fixtures supply most of the "one field" rows, because a listing page usuall
   that one description holds both languages, with a marker between them.
 - **Evidence** is the page that shows the second language. A _captured page_ is a fixture that the scraper tests read.
 
-93 sources have a second language, 157 have none, and 3 are unknown. Thirty-six translate the event text on a second page.
+93 sources have a second language, 158 have none, and 3 are unknown. Thirty-six translate the event text on a second page.
 Thirteen put both languages in one field.
 
 The importer cuts the description of every source at its marker (`withBilingualDescriptionSplit`). It does this before
@@ -467,6 +468,7 @@ the upsert stores none.
 | Klubhaus Ludwigsfelde            | No              | —                                                    | —                  |                                                                                                                                    |
 | Klunkerkranich                   | Yes             | One field: German, `[EN]`, English                   | One field          | https://klunkerkranich.org/events/2026-10-09-trauma-mia-presents-bass-island-w-clavd-frau-kaufmann-confred-trauma-mia-resi-regelt/ |
 | Komödie am Kurfürstendamm        | No              | —                                                    | —                  |                                                                                                                                    |
+| Komödie im Ernst-Reuter-Saal     | No              | —                                                    | —                  |                                                                                                                                    |
 | Konrad Tönz Bar                  | No              | —                                                    | —                  |                                                                                                                                    |
 | KØPI                             | No              | —                                                    | —                  |                                                                                                                                    |
 | Kreuzwerk                        | No              | —                                                    | —                  |                                                                                                                                    |
@@ -1026,13 +1028,12 @@ All rows come from the promoter sweep of 2026-10-04 (see the list below). **Foun
 showed a show there. A URL comes from a web search. Nobody opened it yet. A dash means that the search found
 no site of the venue's own.
 
-| Name               | URL | Type         | Found via                      |
-| ------------------ | --- | ------------ | ------------------------------ |
-| Ernst-Reuter-Saal  | —   | Concert Hall | New Berlin Konzerte            |
-| K19                | —   | Club         | Patchanka Booking              |
-| Paradox Music Hall | —   | Club         | Diffus, Landstreicher Konzerte |
-| Trixxter           | —   | Bar          | Metal Hammer                   |
-| Wowsville          | —   | Bar          | Crunch Tapes                   |
+| Name               | URL | Type | Found via                      |
+| ------------------ | --- | ---- | ------------------------------ |
+| K19                | —   | Club | Patchanka Booking              |
+| Paradox Music Hall | —   | Club | Diffus, Landstreicher Konzerte |
+| Trixxter           | —   | Bar  | Metal Hammer                   |
+| Wowsville          | —   | Bar  | Crunch Tapes                   |
 
 Check these points when a row is opened:
 
@@ -1041,7 +1042,6 @@ Check these points when a row is opened:
   "Trixxxstar".
 - **Paradox Music Hall** is at Ganghoferstraße 10 in Neukölln (berlin.de). Diffus lists yola there on 2026-10-16,
   moved up from the Prachtwerk. Landstreicher Konzerte has a venue page for it. The search found no site of its own.
-- **Ernst-Reuter-Saal** has one New Berlin Konzerte show. The page does not give the district.
 - **Zita Café & Weingarten** (<https://zita-cafe.de/>) has the same address as Zita Club & Bar, which is imported.
   Channel Music lists both. The café has no row.
 
