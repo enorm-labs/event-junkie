@@ -152,9 +152,28 @@ class RobotsRulesCache(
 
         return runCatchingCancellable { fetchAndParse(robotsUrl, host) }
             .getOrElse { error ->
-                logger.warn(error) { "Could not reach $robotsUrl — treating $host as unrestricted" }
+                if (error is RedirectFailedException) {
+                    logEndlessRedirect(robotsUrl, host)
+                } else {
+                    logger.warn(error) { "Could not reach $robotsUrl — treating $host as unrestricted" }
+                }
                 CachedRules(ALLOW_ALL, robotsTxtUrl = null, fetchedAt = now())
             }
+    }
+
+    /**
+     * A redirect chain that never reaches a file is the host's answer, not a network failure (#7296).
+     * RFC 9309 §2.3.1.2 reads it as "unavailable", the allow-all case of a 4xx.
+     */
+    private fun logEndlessRedirect(
+        robotsUrl: String,
+        host: String
+    ) {
+        logger.at(Level.INFO) {
+            message =
+                "robots.txt for $host redirects without reaching a file: allow-all, read again after ${scraperProperties.robotsCacheTtl}"
+            payload = mapOf(LogFields.URL to robotsUrl)
+        }
     }
 
     private suspend fun fetchAndParse(

@@ -487,6 +487,27 @@ class RobotsRulesCacheTest {
             }
 
         @Test
+        fun `logs a robots txt that redirects to an auth path without end at INFO, and permits everything`() =
+            runTest {
+                // #7296: images.copilot.events sends robots.txt to /api/auth?url=, which redirects to itself.
+                enqueueRedirect("/api/auth?url=")
+                repeat(RedirectFollowingFilter.MAX_HOPS) { enqueueRedirect("/api/auth?url=") }
+                val appender = ListAppender<ILoggingEvent>().apply { start() }
+                val logger = LoggerFactory.getLogger(RobotsRulesCache::class.java) as Logger
+                logger.addAppender(appender)
+                try {
+                    cache().check(url("/private")).allowed shouldBe true
+
+                    val line = appender.list.single()
+                    line.level shouldBe LogbackLevel.INFO
+                    line.formattedMessage shouldContain "redirects without reaching a file"
+                    line.keyValuePairs.associate { it.key to it.value }[LogFields.URL] shouldBe url("/robots.txt")
+                } finally {
+                    logger.detachAppender(appender)
+                }
+            }
+
+        @Test
         fun `sends nothing to a loopback address a robots txt redirects to, and permits everything`() =
             runTest {
                 val internal = MockWebServer().apply { start() }
