@@ -67,6 +67,7 @@ val FRIEDRICHSTADTPALAST_LIMITATIONS =
         AcceptedLimitation(LimitedAspect.END_TIME, "a guest show prints no end time, and a run has none", verified = "2026-12-21"),
         AcceptedLimitation(LimitedAspect.GENRE, "the page names no style per show", verified = "2026-10-17"),
         AcceptedLimitation(LimitedAspect.PRICE, "a guest show's prices sit with its outside promoter's ticket shop, not on the page", verified = "2026-10-17"),
+        AcceptedLimitation(LimitedAspect.PROMOTERS, "the house presents its own revues under its own name", verified = "2026-12-24"),
         AcceptedLimitation(
             LimitedAspect.SOLD_OUT,
             "the guest page states no ticket status, and a Grand Show states it per performance",
