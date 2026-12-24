@@ -183,6 +183,46 @@ class KitKatClubApiScraperTest {
             listOf("Robert Owens", "Frankie Flowerz", "Ricardo Rodriguez")
     }
 
+    // #7295: the CarneBall on 2026-12-26 billed `im Basement` and `mit Kodah`; the API on 2026-12-24.
+    @Test
+    fun `ends a room's sentence at an open list`() {
+        val night =
+            scrapeOne(
+                entry(
+                    lineup =
+                        "Decks ab 22 Uhr: Elixier, Wolle XDP, Jam El Mar, Fran-Cee, Marvel Gold u.a.. " +
+                            "Disco Bizarre im 4. Raum, im Basement, mit Kodah, Maltitz und Danni Morali. " +
+                            "Salon Rouge (ab 2 Uhr) im 5. Raum, im Basement. " +
+                            "Prisma Floor: Bachata Workshop (19-24 Uhr), Nair und NasNan."
+                )
+            )
+
+        night.artists.map { it.stage to it.name } shouldContainExactly
+            listOf(
+                null to "Elixier",
+                null to "Wolle XDP",
+                null to "Jam El Mar",
+                null to "Fran-Cee",
+                null to "Marvel Gold",
+                "Prisma Floor" to "Nair",
+                "Prisma Floor" to "NasNan"
+            )
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        value = [
+            "Main: Kacy, Listorio u.a. Dragon: Ron Squirt",
+            "Main: Kacy, Listorio u. a.. Dragon: Ron Squirt",
+            "Main: Kacy, Listorio usw. Dragon: Ron Squirt"
+        ]
+    )
+    fun `takes the open-list mark off a room's last act`(lineup: String) {
+        scrapeOne(entry(lineup = lineup)).artists.map { it.stage to it.name } shouldContainExactly
+            listOf("Main" to "Kacy", "Main" to "Listorio", "Dragon" to "Ron Squirt")
+    }
+
     // #6456: Four Play (event 59) billed nobody in its afterhour; the API on 2026-12-13.
     @Test
     fun `reads a room label with a clock in it`() {
