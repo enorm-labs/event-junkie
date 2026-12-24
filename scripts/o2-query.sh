@@ -165,6 +165,7 @@ RENDERERS=(AhrefsBot:0:1 ElevenlabsCrawler:0:3 Reflectionbot:1:6 Baiduspider:3:2
 CLOAKED_RENDERERS=(
     '0:2:Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36'
     '0:5:Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36'
+    '1:4:Mozilla/5.0 (Windows NT 10.0; WOW64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/48.0.2564.116 Safari/537.36'
 )
 # One agent a line; an empty list gives no line, and its pattern `^$` matches no log line.
 CLOAKED_LINES=$(printf '%s\n' "${CLOAKED_RENDERERS[@]}" | sed -n 's/^[0-9]*:[0-9]*://p')
