@@ -382,6 +382,22 @@ test.describe('a past event', () => {
     expect(widths.scroll).toBe(widths.inner)
   })
 
+  test('a long word in the title does not widen the page at 360 px', async ({ page }) => {
+    // A 23-letter title word laid the page out wider than a Pixel 7 (#7297).
+    const longTitle = { ...eventBody, title: 'WER NICHT GEGEN SICH SELBST DENKT, DENKT ÜBERHAUPT NICHT. ABWESENHEITSERFAHRUNGEN' }
+    await page.setViewportSize({ width: 360, height: 800 })
+    await page.route(/\/api\/events\/[^/?]+/, (route) => json(route, longTitle))
+
+    await page.goto('/en/events/mock-event')
+
+    await expect(page.getByRole('heading', { level: 1, name: longTitle.title })).toBeVisible()
+    const widths = await page.evaluate(() => ({
+      scroll: document.scrollingElement!.scrollWidth,
+      inner: window.innerWidth,
+    }))
+    expect(widths.scroll).toBe(widths.inner)
+  })
+
   test('discloses a machine translation and links to the original', async ({ page }) => {
     const translated = {
       ...eventBody,

@@ -105,10 +105,11 @@ export const UNDERLINED_LINK_CLASS = 'underline underline-offset-2'
 export const SECTION_STACK_CLASS = 'space-y-8'
 
 /**
- * A page's `h1`, at the `text-page` step. `ProsePage` styles its slotted `h1` with the same three
- * utilities as `[&_h1]:` variants, because it does not render the element itself.
+ * A page's `h1`, at the `text-page` step. It breaks and hyphenates a word wider than the screen
+ * (#7297). `ProsePage` repeats these utilities as `[&_h1]:` variants, because it does not render
+ * the element.
  */
-export const PAGE_TITLE_CLASS = 'text-page font-bold tracking-tight'
+export const PAGE_TITLE_CLASS = 'text-page font-bold tracking-tight break-words hyphens-auto'
 
 /**
  * A section heading at the `text-section` step: the `h2`s of the home, week, map and venues pages,
