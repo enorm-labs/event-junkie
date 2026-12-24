@@ -15,8 +15,8 @@ Usage: `/add-venue <name> [<url>]…`, one venue or a batch of about 25.
 
 - **The operator confirms every fact before it is written.** Address, district, coordinates and "still open" are facts only a person can settle. Two
   agreeing geocoders are not proof: `scripts/geocode-venues.py` records a district both Google and OpenStreetMap got wrong. Draft, show, wait.
-- **Never fetch `ra.co`, `facebook.com`, `instagram.com` or `eventbrite.com` by script.** Their terms forbid automated access (#356). A Resident Advisor
-  page may be the programme link; find its URL in a search snippet or let the operator read it in a browser. A 403 or a `robots.txt` refusal on the venue's
+- **Never fetch `ra.co`, `dice.fm`, `facebook.com`, `instagram.com` or `eventbrite.com` by script.** Their terms forbid automated access (#356, #5902). A
+  Resident Advisor or DICE page may be the programme link; find its URL in a search snippet or let the operator read it in a browser. A 403 or a `robots.txt` refusal on the venue's
   own site is an answer, not an obstacle.
 - **No event source, no import request.** A venue with a source is an imported venue, and that is `/scaffold-importer`.
 - This skill writes a branch and a pull request, in a worktree of its own cut from `origin/main`, never in the main checkout:

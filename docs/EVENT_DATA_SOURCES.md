@@ -8,7 +8,7 @@ remaining work is visible at a glance.
 Four tables, one per import status, and a fifth for promoters. The counts below are the state of the work.
 **[Ready](#-ready-to-implement) is the one to read** — those rows are the next `/scaffold-importer` runs. Everything in
 [Blocked](#-blocked--deferred) names what would unblock it. Each venue has one main source, and a [promoter](#-promoters)
-only enriches the events it lists (ADR-043). **Resident Advisor is not a source.** Its
+only enriches the events it lists (ADR-043). **Resident Advisor and DICE are not sources.** Their
 terms forbid automated access, and [Blocked](#-blocked--deferred) says what that means for a venue that publishes only
 there.
 
@@ -674,12 +674,20 @@ purposes. English law governs the terms. The database right may also protect RA'
 public API. The GraphQL endpoint behind the site is internal, and `robots.txt` disallows `/api/`. The terms decide
 the question, not `robots.txt`. The rule covers candidate sweeps too. Read RA by hand in a browser, never by script.
 
-A venue that publishes only on RA still has four routes:
+**DICE is not a source either, for the same reason (#5902).** The German
+[terms of use](https://dicefm.zendesk.com/hc/en-gb/articles/4420213578769-Germany-Terms-of-Use) forbid access to any
+part of the services by a manual or automated process. They name scripts and web crawlers (§6.4). German law governs
+the terms (§9.3). `robots.txt` allows `/` and disallows `/api/`, and a script gets a venue page today. The terms still
+decide. No importer reads `dice.fm/venue/<slug>`. A DICE ticket link that a venue's own page carries is not affected,
+because the importer stores the link and does not fetch it.
+
+A venue that publishes only on RA or DICE still has four routes:
 
 1. Ask the venue for a feed of its own, for example an iCal link or a shared calendar.
 2. Enter its events by hand, as #334 plans.
-3. Link to the venue's RA page. A plain link copies no data.
-4. Ask RA for written permission or a data partnership. That is the only route to RA's own data.
+3. Link to the venue's RA or DICE page. A plain link copies no data.
+4. Ask RA or DICE for written permission or a data partnership. That is the only route to their own data. DICE takes
+   requests at <https://dice.fm/partners/contact>.
 
 The **Unblocked by** column reads `Site change / manual entry` for these venues.
 
@@ -779,6 +787,8 @@ each is cheap to recognise before spending time on a candidate:
 **Rough Trade Berlin** loads its events from `POST /api/algolia/search`, index `prod.events.EN.eu`, facet
 `venueHandle.label`. The hits are clean JSON, and each one links to DICE. Cloudflare answers 403 to the scraper
 `User-Agent` on that endpoint, and `robots.txt` allows it. Only a browser disguise gets through, so the source stays blocked.
+Its DICE venue page is not a way around this, because DICE is not a source (#5902). The route that is open is to ask
+Rough Trade to let the scraper `User-Agent` through Cloudflare.
 
 | Name                              | URL                                                              | Type         | Blocker                                                                 | Unblocked by               |
 | --------------------------------- | ---------------------------------------------------------------- | ------------ | ----------------------------------------------------------------------- | -------------------------- |
