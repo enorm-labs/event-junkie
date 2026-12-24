@@ -648,6 +648,9 @@ enum class EventSource {
     /** Theaterschiff Potsdam – the Sturmvogel, a towed barge from 1924 with a stage and a pub in its hull, moored at the Schiffbauergasse. */
     THEATERSCHIFF_POTSDAM,
 
+    /** Theater der kleinen Form – a puppet and object theatre for children and families on the Comeniusplatz in Friedrichshain, with guest companies. */
+    THEATER_DER_KLEINEN_FORM,
+
     /** Theater im Delphi Berlin – a 1929 silent-cinema building in Weißensee, run as a theatre and concert hall for dance, music theatre and talks. */
     THEATER_IM_DELPHI,
 
