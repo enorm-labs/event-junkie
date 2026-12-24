@@ -651,6 +651,9 @@ enum class EventSource {
     /** Theater im Delphi Berlin – a 1929 silent-cinema building in Weißensee, run as a theatre and concert hall for dance, music theatre and talks. */
     THEATER_IM_DELPHI,
 
+    /** Theater JARO – a children's theatre founded in 1991, with its own stage in Wilmersdorf since 2011 for plays that mix acting, puppets and music. */
+    THEATER_JARO,
+
     /** The Cloud – a rentable event space at Alexanderplatz that hosts galas and private parties as well as weekend club nights and live shows. */
     THE_CLOUD,
 

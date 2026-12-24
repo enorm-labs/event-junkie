@@ -22,9 +22,9 @@ repairing live in the [issue tracker](https://github.com/enorm-labs/event-junkie
 
 | Status                              | Meaning                                                                              | Count |
 | ----------------------------------- | ------------------------------------------------------------------------------------ | ----: |
-| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   254 |
+| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   255 |
 | 🔨 [Ready](#-ready-to-implement)    | Website analyzed, listings are scrapable — these are the next importers to build     |     2 |
-| ⛔ [Blocked](#-blocked--deferred)   | Website analyzed, but no usable listings (no programme page, JS-only, or too sparse) |   155 |
+| ⛔ [Blocked](#-blocked--deferred)   | Website analyzed, but no usable listings (no programme page, JS-only, or too sparse) |   156 |
 | 📣 [Promoters](#-promoters)         | Cross-venue listings; enrich the venues' own events, never add events (ADR-043)      |    19 |
 | ❓ [Unanalyzed](#-not-analyzed-yet) | URL recorded, but the website still needs a first look                               |     4 |
 
@@ -256,6 +256,7 @@ schema change.
 | The Wall Comedy Club             | https://thewallcomedy.com/                                                                | Comedy Club  | Spotagig JSON-LD; HTMX "Show more" partials                                         |
 | Theater an der Parkaue           | https://www.parkaue.de/spielplan/                                                         | Theater      | Month pages + production pages; under 10 for children                               |
 | Theater im Delphi                | https://theater-im-delphi.de/programm/                                                    | Concert Hall | One row per performance; prices only in a leak                                      |
+| Theater JARO                     | https://www.theater-jaro.de/spielplan/                                                    | Theater      | ProcessWire Spielplan; play pages for text, photo, running time; children only      |
 | Theaterschiff Potsdam            | https://www.theaterschiff-potsdam.de/spielplan/                                           | Theater      | Elementor list, one page + a page per showing; year in a class                      |
 | Tiffany Club                     | https://tiffany-berlin.de/upcoming-events/                                                | Club         | Elementor; year from the weekday; blurb per event page                              |
 | TIPI am Kanzleramt               | https://www.tipi-am-kanzleramt.de/de/programm/kalender.html                               | Theater      | Bar jeder Vernunft parser; per-date JSON-LD                                         |
@@ -295,7 +296,7 @@ schema change.
 | Zosch                            | https://www.zosch-berlin.de/                                                              | Bar          | Laravel start page; year from the body id                                           |
 | Zur Klappe                       | https://zurklappe.org/events                                                              | Techno Club  | Next.js flight payload; no genre or prices                                          |
 
-254 importer classes cover 254 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
+255 importer classes cover 255 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
 `EventSource` entries, the sources against the rows above. The two numbers are equal by chance. Kantine am Berghain is the
 only source without a class of its own. It shares the Berghain importer, and its rows have their own `sourceId` prefix,
 `kantine_am_berghain:`. Ballhaus Berlin is the opposite case. Its class exists, but it has no source, because its
@@ -332,7 +333,7 @@ test fixtures supply most of the "one field" rows, because a listing page usuall
   that one description holds both languages, with a marker between them.
 - **Evidence** is the page that shows the second language. A _captured page_ is a fixture that the scraper tests read.
 
-93 sources have a second language, 158 have none, and 3 are unknown. Thirty-six translate the event text on a second page.
+94 sources have a second language, 158 have none, and 3 are unknown. Thirty-six translate the event text on a second page.
 Thirteen put both languages in one field.
 
 The importer cuts the description of every source at its marker (`withBilingualDescriptionSplit`). It does this before
@@ -578,6 +579,7 @@ the upsert stores none.
 | The Wall Comedy Club             | No              | —                                                    | —                  |                                                                                                                                    |
 | Theater an der Parkaue           | No              | —                                                    | —                  |                                                                                                                                    |
 | Theater im Delphi                | Yes             | `/en/` path                                          | Translated         | https://theater-im-delphi.de/en/programm/                                                                                          |
+| Theater JARO                     | Yes             | `/en/` path; `robots.txt` disallows it               | —                  | https://www.theater-jaro.de/en/programme/                                                                                          |
 | Theaterschiff Potsdam            | No              | —                                                    | —                  |                                                                                                                                    |
 | Tiffany Club                     | No              | —                                                    | —                  |                                                                                                                                    |
 | TIPI am Kanzleramt               | Yes             | `/en/` path, `hreflang`                              | Translated         | https://www.tipi-am-kanzleramt.de/en/whats-on/calendar.html                                                                        |
@@ -949,6 +951,7 @@ Rough Trade to let the scraper `User-Agent` through Cloudflare.
 | Kulturhaus Rüdersdorf             | https://www.ruedersdorf.de/                                      | Other        | Closed for refurbishment until late 2030                                | Reopening                  |
 | DOSTO Bernau                      | https://www.jugendtreff-dosto.de/                                | Other        | Youth centre; no published programme                                    | Site change                |
 | Little Stage Bar                  | https://littlestageclubneukoelln.wordpress.com/                  | Bar          | WordPress.com posts; none since a 2026-09-26 gig                        | More events / re-check     |
+| Galli Theater                     | https://www.galli-theater.de/                                    | Theater      | `robots.txt` disallows every path; children's theatre                   | Site change                |
 
 ## 📣 Promoters
 

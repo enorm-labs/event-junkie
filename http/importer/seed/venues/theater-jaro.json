@@ -1,0 +1,27 @@
+{
+    "venue": {
+        "name": "Theater JARO",
+        "address": "Schlangenbader Straße 30",
+        "city": "Berlin",
+        "postalCode": "14197",
+        "district": "wilmersdorf",
+        "latitude": 52.4716475,
+        "longitude": 13.307745,
+        "websiteUrl": "https://www.theater-jaro.de/",
+        "description": "A children's theatre founded in 1991 by Katja Behounek-Pölzer and Martin Pölzer, with its own stage in Wilmersdorf since 2011. Its ensemble plays its own productions for ages two to nine, mixing acting, puppets and songs written for each play, in the afternoons and for Kita and school groups in the mornings.",
+        "descriptionLanguage": "en",
+        "descriptionAlt": "Ein Kindertheater, 1991 von Katja Behounek-Pölzer und Martin Pölzer gegründet, mit eigener Bühne in Wilmersdorf seit 2011. Sein Ensemble spielt eigene Stücke für Kinder von zwei bis neun Jahren aus Schauspiel, Puppenspiel und eigens komponierten Liedern, nachmittags und vormittags für Kita- und Schulgruppen.",
+        "descriptionAltLanguage": "de",
+        "venueTypes": ["theatre"]
+    },
+    "sources": [
+        {
+            "name": "Theater JARO",
+            "url": "https://www.theater-jaro.de/spielplan/",
+            "sourceType": "THEATER_JARO",
+            "enabled": true,
+            "importIntervalMinutes": 1440,
+            "maxRetries": 3
+        }
+    ]
+}
