@@ -237,6 +237,7 @@ class KitKatClubApiScraper {
                         part.mapText {
                             it
                                 .trim()
+                                .replace(OPEN_LIST_END, "")
                                 .trimEnd('.')
                                 .trim('*')
                                 .trim()
@@ -276,8 +277,12 @@ class KitKatClubApiScraper {
         /**
          * A full stop that ends a sentence of the line-up, not one inside `4. Raum`, `D.J.`, `Mr. Confuse`,
          * `feat.` or `ca. 1 Uhr`: it needs two letters, a bracket or a closing quote before it.
+         * An open list ends its sentence too, `Marvel Gold u.a.. Disco Bizarre …`, though a dot precedes the break.
          */
-        val SENTENCE_BREAK = Regex("""(?<![Ff]eat|ca|Mr|Dr|St)(?<=\p{L}{2}|[)“"])\.\s+""")
+        val SENTENCE_BREAK = Regex("""(?<![Ff]eat|ca|Mr|Dr|St)(?<=\p{L}{2}|[)“"])\.\s+|(?<=\bu\.\s?a|\bu\.\s?a\.|\busw|\busw\.)\.\s+""")
+
+        /** The open-list mark after a room's last act: `Marvel Gold u.a.`, `usw.`. */
+        val OPEN_LIST_END = Regex("""\s+(?:u\.\s?a|usw)\.*$""")
 
         /** `<room>: <acts>`, the room before the first colon that is not inside a clock: `Afterhour from [9:00]: …` (#6456). */
         val ROOM_LABEL = Regex("""^((?:[^:]|(?<=\d):(?=\d)){1,60}):\s+(.+)$""")
