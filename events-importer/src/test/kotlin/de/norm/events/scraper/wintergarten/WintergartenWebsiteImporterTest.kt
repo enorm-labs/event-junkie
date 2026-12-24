@@ -1,5 +1,6 @@
 package de.norm.events.scraper.wintergarten
 
+import de.norm.events.event.EventType
 import de.norm.events.scraper.FetchResult
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.ImportResult
@@ -43,6 +44,22 @@ class WintergartenWebsiteImporterTest {
             run.description.shouldNotBeNull() shouldStartWith "Let’s Dance!"
             run.imageUrl shouldBe "https://wintergarten-berlin.de/wp-content/uploads/2026/11/disco-keyvisual-1.webp"
             coVerify(exactly = 1) { htmlFetcher.fetchDocument(disco) }
+        }
+
+    @Test
+    fun `types a guest concert CONCERT and keeps the house run a SHOW`() =
+        runTest {
+            val tribute = "https://wintergarten-berlin.de/shows-und-tickets/weitersagen-feiert-westernhagen/"
+            coEvery { htmlFetcher.fetchDocument(tribute) } returns fixtureDocument("wintergarten/wintergarten-weitersagen-westernhagen.html", tribute)
+
+            val result = importer.importEvents(sourceUrl)
+
+            result.shouldBeInstanceOf<ImportResult.Success>()
+            result.events
+                .filter { it.sourceUrl == tribute }
+                .map { it.eventType }
+                .distinct() shouldBe listOf(EventType.CONCERT.name)
+            result.events.single { it.title == "DISCO" }.eventType shouldBe EventType.SHOW.name
         }
 
     @Test
