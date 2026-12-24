@@ -11,7 +11,7 @@ fullnameOverride: ""
 image:
   # image.registry is prepended to every component's `repository` unless that component overrides it.
   registry: "ghcr.io"
-  # image.pullPolicy applies to all three workloads. Never `Always`: tags here are immutable (#264).
+  # image.pullPolicy applies to every workload. Never `Always`: tags here are immutable (#264).
   pullPolicy: "IfNotPresent"
   # image.pullSecrets is empty because the GHCR packages are public and pull anonymously. It stays
   # here for k3d (#263) and for the window before a package's visibility is flipped to public.
@@ -224,7 +224,6 @@ frontend:
   # frontend.replicaCount is free to exceed 1: it serves static files.
   replicaCount: 2
   image:
-    # Built by #262.
     repository: "enorm-labs/event-junkie/frontend"
     tag: ""
     digest: ""
@@ -241,13 +240,13 @@ frontend:
       # Generous for nginx serving a static bundle.
       memory: "128Mi"
   # frontend.runAsUser is deliberately unset: `nginx/nginx-unprivileged` defaults to user 101 but
-  # was verified to run as 10001, so all three workloads share one UID. Here for a base image that cannot.
+  # was verified to run as 10001, so every workload shares one UID. Here for a base image that cannot.
   runAsUser: null
   serviceAccount:
     create: true
     name: ""
   # frontend.injector is the meta-injection sidecar (ADR-014 §Decision 3): a second container filling
-  # the head of index.html per detail page for scrapers that run no JavaScript. nginx proxies the four
+  # the head of index.html per detail page for scrapers that run no JavaScript. nginx proxies the
   # detail route families to it on loopback and serves the plain shell when it does not answer. It also
   # forwards the detail sitemaps from the BFF (#367), so `enabled: false` costs link previews and
   # those sitemaps, which then answer 502.
@@ -282,9 +281,8 @@ frontend:
 ingress:
   # ingress.enabled turns the single Ingress object on. Off for k3d smoke tests that port-forward.
   enabled: true
-  # ingress.className is k3s's bundled Traefik. Five Middleware objects below are Traefik-specific,
-  # each for something the Ingress API has no vocabulary for: two redirects, a header set, a robots
-  # header, a limit.
+  # ingress.className is k3s's bundled Traefik. The Middleware objects below are Traefik-specific: redirects,
+  # headers, a robots header and the rate limit, which the Ingress API cannot express.
   className: "traefik"
   # ingress.host is the name the certificate is issued for and the only name routed to the apps.
   host: "event-junkie.de"
@@ -374,8 +372,8 @@ ingress:
         # and contacting no third party.
         - "font-src 'self'"
         - "connect-src 'self'"
-        # A raw string at a DOM sink (`innerHTML` and the like) is refused (#4955). Three policies may exist: Vue's, and the two in
-        # `events-frontend/src/lib/trustedTypes.ts`. The e2e suite fails on any violation, in place of a report endpoint.
+        # A raw string at a DOM sink (`innerHTML` and the like) is refused (#4955). The policy names are Vue's
+        # and those in `events-frontend/src/lib/trustedTypes.ts`. The e2e suite fails on any violation, in place of a report endpoint.
         - "require-trusted-types-for 'script'"
         - "trusted-types vue json-ld push-sw default"
   # ingress.rateLimit renders two Traefik Middlewares — one type per object, or Traefik drops every

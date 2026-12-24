@@ -21,8 +21,6 @@ import java.time.LocalDate
 import java.time.OffsetDateTime
 
 class EventControllerTest : BaseControllerTest() {
-    // -- Helper methods for seeding dependent entities --
-
     private fun createPromoter(request: PromoterRequest = PromoterRequestFixtures.concerts36()): PromoterResponse =
         webTestClient
             .post()

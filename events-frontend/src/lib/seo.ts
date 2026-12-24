@@ -204,7 +204,7 @@ export const PAGES_SITEMAP = '/sitemap-pages.xml'
 export const WEEKS_SITEMAP = '/sitemap-weeks.xml'
 
 /**
- * `/sitemap.xml`, a sitemap index: the static pages' sitemap, the weeks' and the four detail ones. An index
+ * `/sitemap.xml`, a sitemap index: the static pages' sitemap, the weeks' and the detail ones. An index
  * rather than one `Sitemap:` line each in `robots.txt`, so Search Console reports on every child
  * under the one URL it was given.
  */

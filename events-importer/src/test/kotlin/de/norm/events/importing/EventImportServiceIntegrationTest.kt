@@ -648,8 +648,6 @@ class EventImportServiceIntegrationTest : BaseControllerTest() {
         }
     }
 
-    // -- Helpers ---
-
     /** Minimal scraped event for the concurrency tests. */
     private fun scrapedEvent(
         sourceId: String,
