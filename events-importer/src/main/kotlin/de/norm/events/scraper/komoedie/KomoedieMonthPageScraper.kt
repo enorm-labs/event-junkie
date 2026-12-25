@@ -2,11 +2,13 @@ package de.norm.events.scraper.komoedie
 
 import de.norm.events.event.EventType
 import de.norm.events.scraper.EventSource
+import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.blankToNull
 import de.norm.events.scraper.endOn
 import de.norm.events.scraper.germanDecimalOrNull
 import de.norm.events.scraper.parseListing
+import de.norm.events.scraper.performersListed
 import de.norm.events.scraper.textAt
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.jsoup.nodes.Document
@@ -27,6 +29,9 @@ import java.time.format.DateTimeParseException
  * in May 2027. Each [KomoedieStage] is a venue and a source of its own, so a scraper keeps only the
  * rows that name its [stage] and skips the rest: stored under the other venue, a row would sit at the
  * wrong address.
+ *
+ * A play's cast is not billed. A special night, typed by its billing or badged `Sonderveranstaltung`, bills the performers
+ * its teaser names after `mit`: see [komoedieActs].
  */
 class KomoedieMonthPageScraper(
     private val stage: KomoedieStage
@@ -79,7 +84,8 @@ class KomoedieMonthPageScraper(
             pricePresale = prices.minOrNull(),
             // `35 – 75 €` spans the seat groups.
             priceNote = priceText?.takeIf { prices.size > 1 },
-            soldOut = row.selectFirst(".ticket .ausverkauft") != null
+            soldOut = row.selectFirst(".ticket .ausverkauft") != null,
+            artists = komoedieActs(teaser, typed = eventType != null, badge = badge)
         )
     }
 
@@ -111,6 +117,37 @@ class KomoedieMonthPageScraper(
         val DAY_ANCHOR: DateTimeFormatter = DateTimeFormatter.ofPattern("dd-MM-yy")
     }
 }
+
+/**
+ * The performers a special night's teaser names after `mit`: `…, mit Oliver Mommsen und Yellow Cello` (event 21345),
+ * `von und mit: Ami Warning, Kirsten Fuchs, …` (21363), `mit Harald Martenstein, Musik: Yellow Cello.` (21347). The
+ * sentence after the first one is left out: `Mit Musik von Peter Tschaikowski.` names a composer. First names that
+ * share the last one's surname take it: `Katharina, Anna und Nellie Thalbach` (21350). A play bills nobody, because
+ * its teaser names a cast, so only a night with a type or a [SPECIAL_NIGHT] badge is read.
+ */
+internal fun komoedieActs(
+    teaser: String?,
+    typed: Boolean,
+    badge: String?
+): List<ScrapedArtist> {
+    if (teaser == null || !(typed || badge?.contains(SPECIAL_NIGHT) == true)) return emptyList()
+    val sentence = teaser.substringBefore(". ").trim().removeSuffix(".")
+    val list = BILLED_AFTER_MIT.find(sentence)?.groupValues?.get(1) ?: return emptyList()
+    return performersListed(withSharedSurname(list.replace(MUSIC_LABEL, ", ")))
+}
+
+/** `Katharina, Anna und Nellie Thalbach` to `Katharina Thalbach, Anna Thalbach, Nellie Thalbach`; any other list as it is. */
+private fun withSharedSurname(list: String): String {
+    val names = list.split(LIST_SEPARATOR).map { it.trim() }
+    val last = names.last().split(' ')
+    if (names.size < 2 || last.size != 2 || names.dropLast(1).any { ' ' in it }) return list
+    return names.dropLast(1).joinToString(", ") { "$it ${last[1]}" } + ", " + names.last()
+}
+
+private const val SPECIAL_NIGHT = "Sonderveranstaltung"
+private val BILLED_AFTER_MIT = Regex("""(?:^|\s)mit:?\s+(.+)$""", RegexOption.IGNORE_CASE)
+private val MUSIC_LABEL = Regex(""",\s*Musik:\s*""")
+private val LIST_SEPARATOR = Regex(""",\s*|\s+(?:und|&)\s+""")
 
 /** A stage the Komödie plays on, by the source that owns it and the words that name it in a row's last details line. */
 enum class KomoedieStage(

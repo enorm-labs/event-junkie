@@ -135,7 +135,7 @@ class PasApiScraper {
     private fun typeOf(categories: List<String>): String? =
         TYPE_BY_CATEGORY.firstNotNullOfOrNull { (names, type) -> type.takeIf { categories.any { category -> category in names } } }
 
-    /** The acts the title bills, or none for a series night whose title is one name. */
+    /** The acts the title bills, or none for a series night whose title is one name; a label night bills its credited players. */
     private fun billedActs(
         title: String,
         descriptionHtml: String
@@ -144,7 +144,17 @@ class PasApiScraper {
             val band = headlinersFromTitle(title.substring(0, tail.range.first))
             return band + guestsCredited(descriptionHtml).map { ScrapedArtist(name = it, role = ArtistRole.GUEST) }
         }
-        if (KICK_OFF.containsMatchIn(title)) return emptyList()
+        // A label night names the label, and its text credits the players of the releases it presents (event 21506).
+        if (KICK_OFF.containsMatchIn(title) || LABEL_NIGHT.containsMatchIn(title)) {
+            return if (LABEL_NIGHT.containsMatchIn(
+                    title
+                )
+            ) {
+                creditedNames(descriptionHtml).distinct().map { ScrapedArtist(it, ArtistRole.HEADLINER) }
+            } else {
+                emptyList()
+            }
+        }
         if (!BILLING_SEPARATOR.containsMatchIn(title)) return if (billsTitleAsBand(title, descriptionHtml)) headlinersFromTitle(title) else emptyList()
         val billing =
             title
@@ -212,6 +222,9 @@ class PasApiScraper {
 
         /** A title that opens a festival or a season, `Kick-off: …`: what follows the colon is the occasion. */
         val KICK_OFF = Regex("""^kick-?off\s*:""", RegexOption.IGNORE_CASE)
+
+        /** `Akt-Produkt label party!`, `… label night`: the label's name, not an act. */
+        val LABEL_NIGHT = Regex("""\blabel\s+(?:party|night)\b""", RegexOption.IGNORE_CASE)
 
         val AT_THE_DOOR = Regex("""entrance|\bdoor\b|abendkasse|\bkasse\b""", RegexOption.IGNORE_CASE)
 

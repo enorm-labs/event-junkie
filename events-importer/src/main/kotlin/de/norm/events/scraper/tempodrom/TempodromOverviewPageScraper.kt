@@ -211,7 +211,8 @@ class TempodromOverviewPageScraper {
 
 /**
  * [EventType.COMEDY] when the venue's format line says "comedy" as a word, [EventType.SHOW] when
- * it bills an ice show ("Musik-Show auf Eis"), else the shared concert-hall rule on the title.
+ * it bills an ice show ("Musik-Show auf Eis"), [EventType.READING] for a true-crime night ("TRUE CRIME 187 – Tödliche Gier",
+ * event 21374), else the shared concert-hall rule on the title.
  * Beyond the production cues of [tempodromProduction], no other cue is read from the subtitle: the
  * line is also a tour name, and "Die beste Wolfgang Petry Party" is a tribute show, not a party.
  */
@@ -222,6 +223,7 @@ private fun tempodromEventType(
     when {
         subtitle != null && COMEDY_FORMAT.containsMatchIn(subtitle) -> EventType.COMEDY.name
         isIceShow(title, subtitle) -> EventType.SHOW.name
+        listOfNotNull(title, subtitle).any { TRUE_CRIME.containsMatchIn(it) } -> EventType.READING.name
         else -> inferConcertVenueType(title)
     }
 
@@ -271,7 +273,7 @@ private fun filmOrchestra(subtitle: String): List<ScrapedArtist> =
 
 /**
  * The title is the act at Tempodrom, comedy included: "Oliver Polak" / "COMEDY - Clubtour 2026".
- * A comedy night is billed like a concert without the format line, which names no support act.
+ * A comedy or true-crime night is billed like a concert without the format line, which names no support act.
  * The shared comedy rule wants "<Performer> – <Show>" in the title, and Tempodrom never writes it.
  * A format line that opens with `mit` names the acts instead of the title. Two acts joined by `&`
  * lose the show after the last ` - ` first, or the second act keeps it: `"Beisenherz & Polak - Friendly
@@ -291,9 +293,17 @@ private fun tempodromArtists(
     return subtitle?.let(::castFromFormatLine)?.takeIf { it.isNotEmpty() }
         ?: subtitle?.let(::performerFromFormatLine)?.takeIf { it.isNotEmpty() }
         ?: when {
-            subtitle != null && TRIBUTE_SHOW.containsMatchIn(subtitle) -> emptyList()
-            eventType == EventType.COMEDY.name -> buildArtistsForEventType(acts, subtitle = null, eventType = EventType.CONCERT.name)
-            else -> (buildArtistsForEventType(acts, subtitle, eventType) + tourSupport(subtitle)).distinctBy { it.name.lowercase() }
+            subtitle != null && TRIBUTE_SHOW.containsMatchIn(subtitle) -> {
+                emptyList()
+            }
+
+            eventType == EventType.COMEDY.name || listOfNotNull(title, subtitle).any { TRUE_CRIME.containsMatchIn(it) } -> {
+                buildArtistsForEventType(acts, subtitle = null, eventType = EventType.CONCERT.name)
+            }
+
+            else -> {
+                (buildArtistsForEventType(acts, subtitle, eventType) + tourSupport(subtitle)).distinctBy { it.name.lowercase() }
+            }
         }
 }
 
@@ -386,6 +396,9 @@ private val FILM_ORCHESTRA = Regex("""\bmit\s+dem\s+(\p{Lu}[^,|]*?(?i:orchester|
 
 /** An adjective in the dative after `dem`, made nominative for a neuter orchestra: "Deutschen" → "Deutsches". */
 private val DATIVE_ADJECTIVE = Regex("""\b(\p{Lu}\p{Ll}+)en\b(?=.*(?i:orchester))""")
+
+/** A true-crime night is told, as Stadthalle Falkensee types one: "TRUE CRIME 187 – Tödliche Gier". */
+private val TRUE_CRIME = Regex("""\btrue[\s-]crime\b""", RegexOption.IGNORE_CASE)
 
 /** A radio play, in the title or the format line: "Live Hörspiel 2028". `Ö` is spelled out: the flag folds ASCII only. */
 private val RADIO_PLAY = Regex("""h(?:[öÖ]|oe)rspiel""", RegexOption.IGNORE_CASE)

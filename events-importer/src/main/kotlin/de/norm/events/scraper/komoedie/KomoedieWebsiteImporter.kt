@@ -65,7 +65,11 @@ val KOMOEDIE_AM_KURFUERSTENDAMM_LIMITATIONS =
         AcceptedLimitation(LimitedAspect.DOORS_TIME, "the site states one start time per performance", verified = "2026-12-22"),
         AcceptedLimitation(LimitedAspect.END_TIME, "the site states an end only for a few special performances", verified = "2026-12-22"),
         AcceptedLimitation(LimitedAspect.PRICE_BOX_OFFICE, "the site states one price range per performance, not a box-office price", verified = "2026-12-22"),
-        AcceptedLimitation(LimitedAspect.ARTISTS, "a production names its cast, the actors of a play, not acts to bill", verified = "2026-12-22"),
+        AcceptedLimitation(
+            LimitedAspect.ARTISTS,
+            "a play names its cast, not acts to bill; only a special night bills the performers its teaser names",
+            verified = "2026-12-25"
+        ),
         AcceptedLimitation(
             LimitedAspect.EVENT_TYPE,
             "the site names no category, so the type comes from words in the billing, and a night without one is typed a show",

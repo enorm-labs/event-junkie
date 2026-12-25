@@ -195,6 +195,25 @@ class PasApiScraperTest {
             listOf("The Electrics")
     }
 
+    // Event 21506 billed nobody: the title names the label.
+    @Test
+    fun `bills the players a label night credits, each once`() {
+        val description =
+            """<p>Dear friends, we present a couple of newest releases:</p>
+            <p>solo:<br>Erika Beispiel &#8211; bass clarinet, electronics</p>
+            <p>duo:<br>Max Muster &#8211; trumpet<br>Otto Probe &#8211; guitar, objects</p>
+            <p>logs:<br>Anna Test &#8211; electronics<br>Otto Probe &#8211; guitar</p>"""
+        val night = variant("Akt-Produkt label party!", description = description).shouldNotBeNull()
+
+        night.artists.map { it.name to it.role } shouldContainExactly
+            listOf(
+                "Erika Beispiel" to ArtistRole.HEADLINER,
+                "Max Muster" to ArtistRole.HEADLINER,
+                "Otto Probe" to ArtistRole.HEADLINER,
+                "Anna Test" to ArtistRole.HEADLINER
+            )
+    }
+
     @Test
     fun `bills no act from a kick-off title`() {
         variant("Kick-off: Jazzfest Community Week & Kiez-Session #1").shouldNotBeNull().artists.shouldBeEmpty()

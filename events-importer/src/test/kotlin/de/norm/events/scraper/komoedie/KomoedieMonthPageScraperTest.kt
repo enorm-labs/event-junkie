@@ -110,4 +110,33 @@ class KomoedieMonthPageScraperTest {
         row.endTime shouldBe LocalTime.of(17, 20)
         row.endDate shouldBe LocalDate.of(2027, 6, 4)
     }
+
+    // Events 21345, 21347, 21350, 21352 and 21363 billed nobody, though each teaser names its performers.
+    @Test
+    fun `bills the performers a special night's teaser names after mit`() {
+        fun acts(
+            teaser: String,
+            typed: Boolean = true,
+            badge: String? = null
+        ) = komoedieActs(teaser, typed, badge).map { it.name }
+
+        acts(
+            "Ein musikalischer Weihnachtsspaß zwischen Engelschören und Christbaumkatastrophen, mit Oliver Mommsen und Yellow Cello",
+            typed = false,
+            badge = "Sonderveranstaltung"
+        ) shouldBe listOf("Oliver Mommsen", "Yellow Cello")
+        acts("Ein kabarettistisches Konzert mit Harald Martenstein, Musik: Yellow Cello.") shouldBe listOf("Harald Martenstein", "Yellow Cello")
+        acts("Musikalische Lesung mit Katharina, Anna und Nellie Thalbach. Mit Musik von Peter Tschaikowski.") shouldBe
+            listOf("Katharina Thalbach", "Anna Thalbach", "Nellie Thalbach")
+        acts("mit Klaus Hoffmann und Michael Brandt") shouldBe listOf("Klaus Hoffmann", "Michael Brandt")
+        acts("Geschichten, Songs und Parodien von und mit: Ami Warning, Kirsten Fuchs, Bov Bjerg, Hannes Heesch und Christoph Jungmann.") shouldBe
+            listOf("Ami Warning", "Kirsten Fuchs", "Bov Bjerg", "Hannes Heesch", "Christoph Jungmann")
+    }
+
+    @Test
+    fun `bills no cast of a play`() {
+        komoedieActs("von Sébastien Thiéry. Mit Julia Jäger und Christoph M. Ohrt.", typed = false, badge = "Voraufführung").shouldBeEmpty()
+        komoedieActs("Schwank von Franz und Paul von Schönthan. Mit Katharina Thalbach, Markus Völlenklee", typed = false, badge = null).shouldBeEmpty()
+        komoedieActs("Ein Abend voller Lieder", typed = true, badge = null).shouldBeEmpty()
+    }
 }

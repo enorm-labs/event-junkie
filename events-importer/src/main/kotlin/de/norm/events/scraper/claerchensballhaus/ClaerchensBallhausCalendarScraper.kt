@@ -111,7 +111,7 @@ class ClaerchensBallhausCalendarScraper {
             READING.containsMatchIn(words) -> EventType.READING.name
             CONCERT.containsMatchIn(words) -> EventType.CONCERT.name
             DANCE_NIGHT.containsMatchIn(words) -> EventType.PARTY.name
-            TALK_SPEAKERS.matches(text.orEmpty().trim()) -> EventType.READING.name
+            TALK_SPEAKERS.matches(text.orEmpty().replace(LANGUAGE_NOTE, "").trim()) -> EventType.READING.name
             COMEDY.containsMatchIn(words) -> EventType.COMEDY.name
             else -> EventType.OTHER.name
         }
@@ -139,6 +139,9 @@ private val CONCERT = Regex("""Konzert|Kammermusik|Soprano|Tenors|Choir""", Rege
 /** A talk's whole text is its two speakers. Read before [COMEDY], so a talk with `Kabarett` in its title stays a talk (#6053). */
 private val TALK_SPEAKERS = Regex("""mit\s+[^&\n]+\s&\s[^&\n]+""", RegexOption.IGNORE_CASE)
 
+/** A line under the speakers that names only the language: `(Veranstaltung auf Englisch)` (event 21366). */
+private val LANGUAGE_NOTE = Regex("""(?m)^\s*\(Veranstaltung auf \p{L}+\)\s*$""", RegexOption.IGNORE_CASE)
+
 /** `ABBA – Musical Komödie`, `Showgirls – Kriminal Komödie` (events 15485–15487). Read after the other cues, so it types only what they leave. */
 private val COMEDY = Regex("""Komödie|Comedy|Kabarett""", RegexOption.IGNORE_CASE)
 
@@ -148,8 +151,8 @@ private val TANGO_TITLE = Regex("""\s*Tango\s*""", RegexOption.IGNORE_CASE)
 private val MILONGA = Regex("""\bMilonga\b""", RegexOption.IGNORE_CASE)
 private val DANCE_NIGHT = Regex("""Tanzabend|Milonga|Übungsstunde|\bParty\b""", RegexOption.IGNORE_CASE)
 
-/** The house's own concert series, the children's and family ones included, which name no act in the title. */
-private val HOUSE_SERIES = Regex("""Sonntagskonzert|Kinderkonzert|Familienkonzert|^DSO\b""", RegexOption.IGNORE_CASE)
+/** The house's own concert series, the children's and family ones and the `Open Sunday` open mic included, which name no act in the title. */
+private val HOUSE_SERIES = Regex("""Sonntagskonzert|Kinderkonzert|Familienkonzert|^Open Sunday\b|^DSO\b""", RegexOption.IGNORE_CASE)
 
 /** `customLink` is a ticket shop, or the organiser's or a course's own site, which is no ticket link. */
 private val TICKET_SHOP = Regex("""tickettailor\.|yesticket\.|eventbrite\.|rausgegangen\.|sevn\.ly|eventim\.|eventim-light\.|reservix\.|pretix\.""")

@@ -149,6 +149,23 @@ class ZBarOverviewPageScraperTest {
             listOf(listOf("Žana Fejzić" to ArtistRole.HEADLINER), emptyList())
     }
 
+    // Event 21504 billed nobody, though its text introduces the comedian.
+    @Test
+    fun `a comedy night bills the one comedian its text introduces`() {
+        val page =
+            page(
+                dateLine("Sa. 02.01.2027, 18:30 Uhr"),
+                "<h6>Ah! My Kid’s A German – Stand Up Comedy in English</h6>",
+                "<p>American comedian Max Muster — one half of a comedy duo — thought moving to Germany would be the culture shock.</p>",
+                dateLine("So. 03.01.2027, 20:00 Uhr"),
+                "<h6>Open Mic Comedy</h6>",
+                "<p>Every comedian Erika Beispiel or comedian Otto Probe can sign up.</p>"
+            )
+
+        scraper.scrape(page, baseUrl).map { event -> event.artists.map { it.name } } shouldContainExactly
+            listOf(listOf("Max Muster"), emptyList())
+    }
+
     @Test
     fun `a LIVE title is a concert by the act it names, without its friends (event 17772)`() {
         val night = scraper.scrape(page(dateLine("Sa. 19.12.2026, 20:00 Uhr"), "<h6>LIVE:  June Kater &amp; friends</h6>"), baseUrl).single()

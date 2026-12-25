@@ -192,7 +192,9 @@ class FlyerLineupCheckTest : BaseControllerTest() {
     fun `a flyer that names another day proposes nothing and is not read again`(): Unit =
         runBlocking {
             val event = insertEvent("Savory", hash = "h1")
-            server.enqueue(flyerAnswer(text = SAVORY.replace("{day}", "1 JANUARY 2030")))
+            // A day a week after the night, so the flyer never names the night's day and month, whatever today is.
+            val otherDay = NIGHT.plusDays(7)
+            server.enqueue(flyerAnswer(text = SAVORY.replace("{day}", "${otherDay.dayOfMonth} ${otherDay.month} 2030")))
 
             check().pass().rejections shouldBe mapOf(FlyerRejection.DAY_NOT_NAMED to 1)
 

@@ -103,6 +103,10 @@ class SupamollyOverviewPageScraper {
             logger.warn { "Supamolly row '$stamp' bills no act, skipping" }
             return null
         }
+        if (actNames.all { BAR_OPENING.containsMatchIn(it) }) {
+            logger.info { "Skipping Supamolly row '$stamp': it names only the bar's opening ($rawTitle)" }
+            return null
+        }
         if (isProgrammePoster(stamp, rawTitle)) {
             logger.info { "Skipping Supamolly monthly programme poster row '$stamp' ($rawTitle)" }
             return null
@@ -371,3 +375,9 @@ private val POSTER_TITLE =
 
 /** The `HHMM` tail of every poster row's stamp but one (#6839); no real event has started at 23:59. */
 private const val POSTER_STAMP_TIME = "2359"
+
+/**
+ * `Kneipe offen heute`, `Bar opens 20:30` (event 21375): the bar is open and nobody plays, and EVENT_SCOPE.md leaves a bar's
+ * opening hours out. No bare `open`, which a `Bar Open Jam` could name.
+ */
+private val BAR_OPENING = Regex("""^\s*(?:Kneipe|Bar)\s+(?:offen|opens|geöffnet)\b""", RegexOption.IGNORE_CASE)

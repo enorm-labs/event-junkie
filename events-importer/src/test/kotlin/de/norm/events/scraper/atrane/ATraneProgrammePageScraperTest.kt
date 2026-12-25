@@ -289,6 +289,25 @@ class ATraneProgrammePageScraperTest {
             listOf("THOMAS QUASTHOFF" to ArtistRole.HEADLINER, "JUTTA SPEIDEL" to ArtistRole.SUPPORT, "SIMON OSLENDER" to ArtistRole.SUPPORT)
     }
 
+    // Event 21515 billed `Peter Weniger's`, the first half of the band's name.
+    @Test
+    fun `joins a possessive line with the line below it into the act`() {
+        val night =
+            card(
+                listOf(
+                    "A-TRANE PRÄSENTIERT DAY1:",
+                    "PETER WENIGER'S",
+                    "POINT OF DEPARTURE",
+                    "«Re:POD»",
+                    "FEAT: HANNO BUSCH-FLORIAN ROSS-CLAUS FISCHER-BENNY GREB"
+                )
+            )
+
+        night.title shouldBe "PETER WENIGER'S POINT OF DEPARTURE"
+        night.subtitle shouldBe "«Re:POD» · FEAT: HANNO BUSCH-FLORIAN ROSS-CLAUS FISCHER-BENNY GREB"
+        night.artists.map { it.name } shouldBe listOf("PETER WENIGER'S POINT OF DEPARTURE")
+    }
+
     @Test
     fun `a lead-in with nothing below it stays the title, with no subtitle`() {
         val night = card(listOf("A-TRANE PRÄSENTIERT:", "WEIHNACHTLICH BESINNLICHES MIT:"))

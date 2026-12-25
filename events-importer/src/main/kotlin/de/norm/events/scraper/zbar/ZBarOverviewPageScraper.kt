@@ -103,7 +103,7 @@ class ZBarOverviewPageScraper(
                 free = detectFree(priceNote = plainDescription),
                 status = if ((date.dayOfMonth to date.monthValue) in cancelled) EventStatus.CANCELLED.name else EventStatus.SCHEDULED.name,
                 promoters = blocks.firstNotNullOfOrNull(::promotersIn).orEmpty(),
-                artists = liveActIn(title) ?: performerIn(title)
+                artists = liveActIn(title) ?: performerIn(title).ifEmpty { comedianIn(eventType(title), plainDescription) }
             )
         }
     }
@@ -246,3 +246,27 @@ private fun cancelledDays(dateLine: Element): Set<Pair<Int, Int>> {
 private val DATE = Regex("""(?<!\d)(\d{1,2})\.(\d{1,2})(?:[.,](\d{4}))?(?![\d:])""")
 
 private const val STRUCK = "s, strike, del"
+
+/**
+ * The comedian a comedy night's text introduces, when its title names only the show: `Ah! My Kid's A German`
+ * says `American comedian Adam Shor` (event 21504). One name only, two or three capitalised words.
+ */
+private fun comedianIn(
+    eventType: String,
+    description: String?
+): List<ScrapedArtist> {
+    if (eventType != EventType.COMEDY.name || description == null) return emptyList()
+    val names =
+        COMEDIAN_NAMED
+            .findAll(description)
+            .map { it.groupValues[1] }
+            .distinct()
+            .toList()
+    return names
+        .singleOrNull()
+        ?.takeUnless(::isNonArtistName)
+        ?.let { listOf(ScrapedArtist(name = it, role = ArtistRole.HEADLINER)) }
+        .orEmpty()
+}
+
+private val COMEDIAN_NAMED = Regex("""\b(?:comedian|Komiker(?:in)?)\s+(\p{Lu}\p{Ll}+(?:\s+\p{Lu}\p{Ll}+){1,2})\b""")

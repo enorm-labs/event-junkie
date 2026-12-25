@@ -168,6 +168,7 @@ class SpeichesOverviewPageScraper(
      * such as the duo `glass and stone` (event 12518), is one act: it has no instrument note, and its `and` joins no bill.
      * `Van Morrison Tribute Band Madame George` bills the band's own name (event 13039). A Christmas night's label after the last act
      * goes too: `Jürgen Gehrhardt, Carlos Dalelane X-Mas Groove- Blues, Soul, Rock´n´Roll` bills two acts (event 18876).
+     * A bracketed instrument note parts the names it follows: `Leo Pogodda (g,voc) Ori Davidson (b)` bills two acts (event 21371).
      */
     private fun actsOf(
         title: String,
@@ -182,10 +183,14 @@ class SpeichesOverviewPageScraper(
                 .substringBefore(" = ")
                 .let(::withoutGenreTail)
                 .replace(CHRISTMAS_LABEL, "")
+                .replace(INSTRUMENT_BRACKET, ", ")
+                .trim()
+                .removeSuffix(",")
                 .replace(COUNTRY_TAG, "")
                 .replace(SERIES_LABEL, "")
         return names
             .split(", ")
+            .filter { it.isNotBlank() }
             .flatMap { name ->
                 if (name.first().isLowerCase()) {
                     listOf(ScrapedArtist(name = name.trim(), role = ArtistRole.HEADLINER))
@@ -257,6 +262,9 @@ class SpeichesOverviewPageScraper(
         /** `X-Mas Groove`, `Xmas Special`: the night's label after the last act, not part of its name. */
         val CHRISTMAS_LABEL = Regex("""(?i)\s+x-?mas\b.*$""")
         val SERIES_LABEL = Regex("""^[^:]+:\s+""")
+
+        /** A bracketed instrument note after a name: `(g,voc)`, `(b)`, `(dr)`. Lower case, so a `(USA)` country tag stays. */
+        val INSTRUMENT_BRACKET = Regex("""\s*\([a-z][a-z,./ ]*\)""")
 
         /** Lower-case words after a name, the instrument abbreviations of `Remy Bankyln g. voc`. */
         val INSTRUMENT_NOTE = Regex("""(?:\s+[a-z][\w.-]*)+$""")

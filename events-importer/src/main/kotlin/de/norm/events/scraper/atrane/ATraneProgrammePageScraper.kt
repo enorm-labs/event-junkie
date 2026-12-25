@@ -48,7 +48,7 @@ import java.time.format.DateTimeFormatter
  * unless the title already bills them (#3105); a
  * `SPECIAL GUESTS:` line is split on `&` and commas. A `MEETS` line bills the act it names, its quoted
  * name alone when members follow (`MEETS "THE SHAWN & WOLF» Shawn Grocott & Wolfgang Meyer`). A title that only leads in to the act
- * (`WEIHNACHTLICH BESINNLICHES MIT:`) joins the line below it, the act, to make the title (#4548).
+ * (`WEIHNACHTLICH BESINNLICHES MIT:`) joins the line below it, the act, to make the title (#4548); a possessive (`PETER WENIGER'S`) joins it too.
  * An availability banner (`LETZTEN PLÄTZE AN DER BAR`, `AUSVERKAUFT`) or an added-show banner
  * (`ZUSATZKONZERT-EXTRA CONCERT`, event 15063) can head the lines; it is dropped like the credit (#3165).
  * A student night (`"STUDENTS LIVE"`) bills its music schools' bands, not its title (#5483).
@@ -148,10 +148,12 @@ class ATraneProgrammePageScraper {
             } else {
                 val rest = acts.drop(actIndex.coerceAtLeast(0)).filter { it.isNotEmpty() }
                 rest.firstOrNull()?.let { title ->
-                    // A lead-in takes the line below it, the act, into the title.
-                    val act = rest.getOrNull(1)?.takeIf { LEAD_IN.containsMatchIn(title) }
-                    val below = rest.drop(if (act == null) 1 else 2).joinToString(" · ").ifEmpty { null }
-                    Billing(act?.let { "${title.removeSuffix(":")} $it" } ?: title, below, act = act ?: title)
+                    // A lead-in takes the line below it, the act, into the title; a possessive line is the act's head.
+                    val possessive = POSSESSIVE_END.containsMatchIn(title)
+                    val next = rest.getOrNull(1)?.takeIf { LEAD_IN.containsMatchIn(title) || possessive }
+                    val below = rest.drop(if (next == null) 1 else 2).joinToString(" · ").ifEmpty { null }
+                    val joined = next?.let { "${title.removeSuffix(":")} $it" } ?: title
+                    Billing(joined, below, act = if (possessive) joined else next ?: title)
                 }
             }
         return billing?.let { it.copy(guests = (if (it.isStudentNight) studentBands(body) else it.guests) + body.flatMap(::lineGuests)) }
@@ -267,6 +269,9 @@ class ATraneProgrammePageScraper {
         val QUOTED_NAME = Regex("""^[«"„“]([^»"“”]+)[»"“”]""")
         val GUESTS_SEPARATOR = Regex("""\s*[&,]\s*""")
         val LEAD_IN = Regex("""\bmit:$""", RegexOption.IGNORE_CASE)
+
+        /** `PETER WENIGER'S` over `POINT OF DEPARTURE`: a name never ends in a possessive (event 21515). */
+        val POSSESSIVE_END = Regex("""\p{L}['’]s$""", RegexOption.IGNORE_CASE)
 
         val NOT_A_STYLE = Regex("""live concert|eintritt frei""", RegexOption.IGNORE_CASE)
         val FREE_ENTRY = Regex("""eintritt frei|no cover""", RegexOption.IGNORE_CASE)
