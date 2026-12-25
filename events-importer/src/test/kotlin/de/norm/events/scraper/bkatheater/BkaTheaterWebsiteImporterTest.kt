@@ -9,6 +9,7 @@ import io.kotest.matchers.collections.shouldNotBeEmpty
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldNotContain
 import io.kotest.matchers.string.shouldStartWith
 import io.kotest.matchers.types.shouldBeInstanceOf
@@ -47,6 +48,7 @@ class BkaTheaterWebsiteImporterTest {
             description shouldNotContain "instagram.com"
             show.doorsTime shouldBe LocalTime.of(19, 0)
             show.free shouldBe false
+            show.imageUrl shouldBe "https://www.bka-theater.de/bilder/friedemann-weise-satire-suchen-ein-zuhause-foto-marvin-ruppert-rgb.jpg"
             result.events
                 .map { it.sourceUrl }
                 .distinct()
@@ -80,5 +82,6 @@ class BkaTheaterWebsiteImporterTest {
             val show = result.events.first { it.sourceUrl == page }
             show.description.shouldBeNull()
             show.detailUnavailable shouldBe true
+            show.imageUrl.shouldNotBeNull() shouldContain "/bilder/cache/"
         }
 }
