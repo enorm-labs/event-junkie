@@ -13,12 +13,13 @@ import org.springframework.stereotype.Component
 /**
  * Website importer for the BKA Theater (Berliner Kabarett Anstalt) at Mehringdamm, a hand-built PHP
  * site. `/spielplan/` lists about 300 performances a year ahead on one page of about 1.2 MB. Each
- * production page (`/prg/<pid>`) is then read once, for its text, the doors rule and free entry, and applied to
- * every performance of the production; a failed page flags its performances, so the upsert keeps
+ * production page (`/prg/<pid>`) is then read once, for its text, the doors rule, free entry and the image, and applied
+ * to every performance of the production; a failed page flags its performances, so the upsert keeps
  * the text stored last time.
  *
- * `robots.txt` sets `Crawl-delay: 7`, so the run of about 100 production pages takes about twelve
- * minutes. The `/cal.php` calendar export it disallows is not read.
+ * `robots.txt` sets `Crawl-delay: 30`, so the run of about 100 production pages takes about 50 minutes. It disallows
+ * the `/cal.php` calendar export and the listing's `/bilder/cache/` images, so neither is read: the image comes from the
+ * production page, and the listing's stays only for a page that fails.
  *
  * @see BkaTheaterSpielplanPageScraper for the listing.
  * @see BkaTheaterProductionPageScraper for the production page.
@@ -39,7 +40,8 @@ class BkaTheaterWebsiteImporter(
         event.copy(
             description = production.description,
             doorsTime = production.doorsLead?.let { lead -> event.startTime?.minus(lead) },
-            free = event.free || production.free
+            free = event.free || production.free,
+            imageUrl = production.imageUrl ?: event.imageUrl
         )
 }
 

@@ -25,6 +25,27 @@ class BkaTheaterProductionPageScraperTest {
     }
 
     @Test
+    fun `takes the og image outside the disallowed cache path, less the doubled slash`() {
+        val production = scraper.scrape(fixtureDocument("bkatheater/bkatheater-production.html", "https://www.bka-theater.de/prg/462"))
+
+        production.imageUrl shouldBe "https://www.bka-theater.de/bilder/friedemann-weise-satire-suchen-ein-zuhause-foto-marvin-ruppert-rgb.jpg"
+    }
+
+    @Test
+    fun `keeps the og image's own file name, which the listing's cached name does not map back to`() {
+        val production = scraper.scrape(fixtureDocument("bkatheater/bkatheater-production-free.html", "https://www.bka-theater.de/prg/234"))
+
+        production.imageUrl shouldBe "https://www.bka-theater.de/bilder/GastroSlam2023_Logo_RGB.jpg"
+    }
+
+    @Test
+    fun `takes no image when the og image is the house logo`() {
+        val page = """<html><head><meta property="og:image" content="https://bka-theater.de/bilder/bka-logo-2025-rot-transparent-rgb.jpg"></head></html>"""
+
+        scraper.scrape(Jsoup.parse(page)).imageUrl.shouldBeNull()
+    }
+
+    @Test
     fun `reads free entry from the ticket note`() {
         val production = scraper.scrape(fixtureDocument("bkatheater/bkatheater-production-free.html", "https://www.bka-theater.de/prg/234"))
 
@@ -51,5 +72,6 @@ class BkaTheaterProductionPageScraperTest {
         production.description.shouldBeNull()
         production.doorsLead.shouldBeNull()
         production.free shouldBe false
+        production.imageUrl.shouldBeNull()
     }
 }
