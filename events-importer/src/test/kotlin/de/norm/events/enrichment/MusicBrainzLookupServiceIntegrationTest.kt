@@ -308,13 +308,16 @@ class MusicBrainzLookupServiceIntegrationTest : BaseControllerTest() {
             service.sweep(setOf(id))
 
             coVerify(exactly = 2) { client.search("Slow Act") }
-            lookups("error") shouldBe 2.0
+            lookups("error") shouldBe 1.0
+            lookups("retry") shouldBe 1.0
 
             clock += tick
             service.sweep(setOf(id))
 
+            // Three failed tries are one artist's error and two retries, so a quiet day's outage hour cannot fill the share (#7327).
             coVerify(exactly = 3) { client.search("Slow Act") }
-            lookups("error") shouldBe 3.0
+            lookups("error") shouldBe 1.0
+            lookups("retry") shouldBe 2.0
             matchOf(id) shouldBe MusicBrainzMatch.UNCHECKED.name
 
             coEvery { client.search("Slow Act") } returns emptyList()
@@ -326,7 +329,8 @@ class MusicBrainzLookupServiceIntegrationTest : BaseControllerTest() {
             service.sweep(setOf(id))
 
             coVerify(exactly = 4) { client.search("Slow Act") }
-            lookups("error") shouldBe 3.0
+            lookups("error") shouldBe 1.0
+            lookups("retry") shouldBe 2.0
             matchOf(id) shouldBe MusicBrainzMatch.NONE.name
         }
     }

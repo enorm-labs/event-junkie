@@ -29,8 +29,8 @@ class EnrichmentMetrics(
     }
 
     /**
-     * Counts one MusicBrainz lookup by verdict, `exact`, `ambiguous`, `none`, or `error`. The shares
-     * are the number ADR-031 was decided on.
+     * Counts one MusicBrainz lookup by verdict, `exact`, `ambiguous`, `none`, or `error`, and `retry` for a
+     * row that failed again before any verdict (#7327). The shares are the number ADR-031 was decided on.
      */
     fun recordMusicBrainzLookup(state: String) {
         registry.counter(MUSICBRAINZ_LOOKUPS, TAG_STATE, state).increment()

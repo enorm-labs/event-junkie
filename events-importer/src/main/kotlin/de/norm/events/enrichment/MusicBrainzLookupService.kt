@@ -38,7 +38,9 @@ import kotlin.time.TimeSource
  * and the older row keeps the MBID. A person can still set it by hand.
  *
  * **A row MusicBrainz did not answer for waits before it is asked again** (#5766): one tick, then twice as long after
- * each further failure, up to six hours, and a stored verdict ends the wait. See [LookupBackoff].
+ * each further failure, up to six hours, and a stored verdict ends the wait. See [LookupBackoff]. Only the first failure
+ * counts as `error`; each later one counts as `retry` until a verdict is stored, so `ej-musicbrainz-failing` reads the
+ * share of artists that failed, not of tries (#7327).
  *
  * **Nothing but the three columns is written.** The name is never rewritten from a verdict, and
  * the head pass — the part before ` - ` or `: ` of a name MusicBrainz did not know — is a log line
@@ -82,7 +84,7 @@ class MusicBrainzLookupService(
                 backoff.succeeded(artist.requiredId())
                 LookupPass.Row.Stored
             } catch (e: MusicBrainzUnavailableException) {
-                metrics.recordMusicBrainzLookup(STATE_ERROR)
+                metrics.recordMusicBrainzLookup(if (backoff.isWaiting(artist.requiredId())) STATE_RETRY else STATE_ERROR)
                 val wait = backoff.failed(artist.requiredId())
                 logger.info { "MusicBrainz lookup of artist ${artist.requiredId()} '${artist.name}' waits $wait before its next try" }
                 LookupPass.Row.Failed(e)
@@ -135,5 +137,6 @@ class MusicBrainzLookupService(
 
     private companion object {
         const val STATE_ERROR = "error"
+        const val STATE_RETRY = "retry"
     }
 }
