@@ -236,8 +236,11 @@ match is exact, so a new version string in the agent stops it, and `night_sessio
 window is measured like the others. The `/traffic` skill, Step 2, shows how to find such an agent.
 
 **A crawler that rotates agents that visitors send is matched by its page load** (#7102). `DIRECT_DETAIL` holds the match. It is an event, artist,
-venue or promoter page, loaded with no query and no referrer, from Chrome on a Mac or on Windows. The version does not matter, because the crawler
-follows Chrome's releases. Its window is 0 to 5 seconds.
+venue or promoter page loaded with no query, or the sign-in link of such a page (`/sign-in?next=…`). The load has no referrer and comes from Chrome
+on a Mac or on Windows. The version does not matter, because the crawler follows Chrome's releases. Its window is 0 to 5 seconds.
+
+**The crawler also loads the sign-in links of the RSVP, report and follow buttons.** It ignores the `robots.txt` rule and the `nofollow` on them.
+Each load starts the site, so it counted as a session until the match took it.
 
 **This match also removes a few visitors.** A person who opens a shared link in desktop Chrome can send no referrer either. From 2026-12-09 to
 2026-12-15, before the crawler came, 9 to 19 page loads a day matched. `frontend.direct_details` says how many loads the match took. If the crawler starts to send a referrer,
