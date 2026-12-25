@@ -7,6 +7,6 @@
     "node": ">=26.0.0"
   },
   "dependencies": {
-    "@skillland/validator": "0.11.2"
+    "@skillland/validator": "0.12.0"
   }
 }
