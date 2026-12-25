@@ -164,8 +164,9 @@ environments in the arguments that are due (see [When a step is due](#the-format
 
     **Read the row before you resolve it** (`GET localhost:28081/api/admin/events/<id>`). An import keeps a hand edit's value, so a field in
     `pinnedFields` keeps the fix out of the row (ADR-042). That is a numbered hand fix on the operator's word: `DELETE …/events/<id>/pins/<field>`,
-    then one forced import of that source. A stale row dated today also stays until it is past, because stale removal starts tomorrow. Hold its id:
-    the box stays open, and the next run resolves it.
+    then one forced import of that source. **A stale row dated today is never removed**: stale removal starts tomorrow, and by then the row is past,
+    which no import sweeps. Its detail page still answers. Waiting a day does not help, so ask the operator for an admin `DELETE …/events/<id>`. The
+    venue no longer lists the row, so no import brings it back. The same holds for a `check` step that waits for such a row to go.
 
 5. **Admin writes**, every `admin` step of the environment in one call, in the order the pull requests merged, by [Admin writes](#admin-writes).
 
