@@ -173,6 +173,20 @@ class SupamollyOverviewPageScraperTest {
 
     @Nested
     inner class NonConcertParsing {
+        // Event 21375 was a night with the act `Kneipe offen heute, Bar opens 20:30`.
+        @Test
+        fun `skips a row that names only the bar's opening`() {
+            val document =
+                Jsoup.parse(
+                    """<table><tr class="event" id="202612242030"><td class="evcont">
+                       <div class="even"><div class="tit"><b>Kneipe offen heute</b></div></div>
+                       <div class="even"><div class="tit"><b>Bar opens 20:30</b></div></div></td></tr></table>""",
+                    baseUrl
+                )
+
+            scraper.scrape(document, baseUrl).shouldBeEmpty()
+        }
+
         @Test
         fun `types an artist-less service night as OTHER rather than a concert`() {
             val event = eventWithStamp("202609061530")

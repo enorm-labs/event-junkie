@@ -156,6 +156,16 @@ class TempodromOverviewPageScraperTest {
         holidayOnIce.artists.shouldBeEmpty()
     }
 
+    // Event 21374 was a concert.
+    @Test
+    fun `types a true-crime night as a reading and bills its two hosts`() {
+        val night = scrapeOne("Alexander Stevens & Jacqueline Belle", "TRUE CRIME 187 – Tödliche Gier")
+
+        night.eventType shouldBe "READING"
+        night.typeIsFallback shouldBe false
+        night.artists.map { it.name } shouldContainExactly listOf("Alexander Stevens", "Jacqueline Belle")
+    }
+
     @Test
     fun `types an ice show named only in the format line as SHOW`() {
         // "Eiskönigin 1 & 2" carries no ice cue in its title; its description reads "Musik-Show auf Eis".

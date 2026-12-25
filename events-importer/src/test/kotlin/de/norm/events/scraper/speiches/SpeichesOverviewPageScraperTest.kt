@@ -72,6 +72,13 @@ class SpeichesOverviewPageScraperTest {
 
     private fun actsOfRow(text: String): List<String> = concertRow(text).artists.map { it.name }
 
+    // Event 21371 billed the whole title as one act.
+    @Test
+    fun `parts the names a bracketed instrument note follows`() {
+        actsOfRow("Leo Pogodda (g,voc) Ori Davidson (b) Carlos Längert (dr)") shouldContainExactly
+            listOf("Leo Pogodda", "Ori Davidson", "Carlos Längert")
+    }
+
     @Test
     fun `keeps a name written all lower case whole`() {
         // Event 12518.

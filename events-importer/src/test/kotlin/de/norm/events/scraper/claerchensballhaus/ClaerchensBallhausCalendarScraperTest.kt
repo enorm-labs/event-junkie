@@ -65,6 +65,19 @@ class ClaerchensBallhausCalendarScraperTest {
         event("2026-06-25-1900-reflections-viva-la-musica-konzert").artists.shouldNotBeEmpty()
     }
 
+    // Event 21365: `Open Sunday` is the house's open mic, not an act.
+    @Test
+    fun `bills no act for the Open Sunday open mic`() {
+        val page =
+            """<script>var c = { eventSources: [[{"title":"Open Sunday","start":"2027-01-17T20:00:00",""" +
+                """"details":"<p>Konzert + Open Mic im Spiegelsaal</p>","permalink":"https://claerchensball.haus/open-sunday/"}]] };</script>"""
+
+        val night = ClaerchensBallhausCalendarScraper().scrape(Jsoup.parse(page, BASE_URL), BASE_URL).single()
+
+        night.eventType shouldBe EventType.CONCERT.name
+        night.artists.shouldBeEmpty()
+    }
+
     @Test
     fun `types a class followed by a dance night as a party, and keeps the schedule as its text`() {
         val salsa = event("2026-11-02-1900-salsa")
@@ -144,7 +157,7 @@ class ClaerchensBallhausCalendarScraperTest {
         ClaerchensBallhausCalendarScraper().scrape(Jsoup.parse(page, BASE_URL), BASE_URL).single().eventType shouldBe EventType.CONCERT.name
     }
 
-    // Event 16995 was OTHER and event 16991 COMEDY: a talk's text is only its two speakers.
+    // Event 16995 was OTHER and event 16991 COMEDY: a talk's text is only its two speakers. Event 21366 adds a language note.
     @Test
     fun `types a text of two speakers as a reading, also under a Kabarett title, and keeps a concert or a dance night with mit`() {
         val page =
@@ -158,7 +171,10 @@ class ClaerchensBallhausCalendarScraperTest {
                 """{"title":"Swing","start":"2027-03-02T19:00:00","details":"<p>mit Anna Probe &amp; Otto Test</p><p>Tanzabend: 20:15 - 0:00</p>",""" +
                 """"permalink":"https://claerchensball.haus/swing-mit/"},""" +
                 """{"title":"Abend im Spiegelsaal","start":"2027-03-03T20:00:00","details":"<p>Ein Abend mit Musik &amp; Tanz für alle</p>",""" +
-                """"permalink":"https://claerchensball.haus/abend/"}""" +
+                """"permalink":"https://claerchensball.haus/abend/"},""" +
+                """{"title":"WARS ON DRUGS: Eine Geschichte","start":"2027-02-23T19:30:00",""" +
+                """"details":"<p>mit Erika Beispiel &amp; Max Muster</p><p>(Veranstaltung auf Englisch)</p>",""" +
+                """"permalink":"https://claerchensball.haus/wars-on-drugs/"}""" +
                 """]] };</script>"""
 
         val types = ClaerchensBallhausCalendarScraper().scrape(Jsoup.parse(page, BASE_URL), BASE_URL).associate { it.title to it.eventType }
@@ -169,7 +185,8 @@ class ClaerchensBallhausCalendarScraperTest {
                 "Das echte Berliner Kabarett enthüllt" to EventType.READING.name,
                 "Duo Beispiel" to EventType.CONCERT.name,
                 "Swing" to EventType.PARTY.name,
-                "Abend im Spiegelsaal" to EventType.OTHER.name
+                "Abend im Spiegelsaal" to EventType.OTHER.name,
+                "WARS ON DRUGS: Eine Geschichte" to EventType.READING.name
             )
     }
 
