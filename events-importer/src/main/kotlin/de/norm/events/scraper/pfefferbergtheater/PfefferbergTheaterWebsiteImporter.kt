@@ -61,14 +61,19 @@ class PfefferbergTheaterWebsiteImporter(
             .copy(
                 description = production.description,
                 imageUrl = production.imageUrl,
-                ticketUrl = production.ticketUrl
+                ticketUrl = production.ticketUrl,
+                priceBoxOffice = production.priceBoxOffice ?: event.priceBoxOffice
             ).forChildrenIf(production.childrensAudience)
 }
 
 val PFEFFERBERG_THEATER_LIMITATIONS =
     VenueLimitations(
         EventSource.PFEFFERBERG_THEATER,
-        AcceptedLimitation(LimitedAspect.PRICE, "the site states no price; the ticket shop holds it", verified = "2026-10-24"),
+        AcceptedLimitation(
+            LimitedAspect.PRICE,
+            "the house's own productions state no price; the billeto shop holds it",
+            verified = "2026-12-25"
+        ),
         AcceptedLimitation(LimitedAspect.DOORS_TIME, "the site publishes only the start time", verified = "2026-10-24"),
         AcceptedLimitation(
             LimitedAspect.ARTISTS,
