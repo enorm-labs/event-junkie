@@ -85,9 +85,7 @@ data class VenueResponse(
     val programmeCheckedAt: Instant?,
     @Schema(description = "The last day the venue was open, when it closed for good; null while it is open", example = "2026-10-31")
     val closedOn: LocalDate?,
-    @Schema(description = "Timestamp when this record was first created")
     val createdAt: Instant?,
-    @Schema(description = "Timestamp when this record was last modified")
     val updatedAt: Instant?
 ) {
     companion object {

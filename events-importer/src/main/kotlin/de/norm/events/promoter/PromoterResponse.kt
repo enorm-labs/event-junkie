@@ -41,9 +41,7 @@ data class PromoterResponse(
     val kind: String?,
     @Schema(description = "When a person last reviewed this row; null for a row nobody looked at (#1336)")
     val reviewedAt: Instant?,
-    @Schema(description = "Timestamp when this record was first created")
     val createdAt: Instant?,
-    @Schema(description = "Timestamp when this record was last modified")
     val updatedAt: Instant?
 ) {
     companion object {
