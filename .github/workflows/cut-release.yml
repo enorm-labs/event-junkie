@@ -202,7 +202,7 @@ jobs:
       # `generate-notes` is the cheapest call that proves the App can authenticate before a run that publishes.
       - name: Mint an App installation token
         id: app-token
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         with:
           # `client-id` takes the numeric App id; `app-id` warns on every run.
           client-id: ${{ vars.RELEASE_APP_ID }}
