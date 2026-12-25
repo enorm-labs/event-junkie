@@ -57,11 +57,6 @@ class PromoterService(
             false -> Criteria.where("reviewedAt").isNull
         }
 
-    /**
-     * Finds a single promoter by [id].
-     *
-     * @throws PromoterNotFoundException if no promoter with the given [id] exists.
-     */
     suspend fun findById(id: Long): PromoterResponse =
         PromoterResponse.fromDomain(promoterRepository.findById(id)?.toDomain() ?: throw PromoterNotFoundException(id))
 
@@ -108,14 +103,9 @@ class PromoterService(
         return PromoterResponse.fromDomain(saved.toDomain())
     }
 
-    /**
-     * Deletes a promoter by [id].
-     *
-     * @throws PromoterNotFoundException if no promoter with the given [id] exists.
-     */
     suspend fun delete(id: Long) {
         if (!promoterRepository.existsById(id)) throw PromoterNotFoundException(id)
-        // Join table rows (event_promoter) are cascade-deleted by the database FK constraint (ON DELETE CASCADE).
+        // event_promoter rows go by ON DELETE CASCADE.
         promoterRepository.deleteById(id)
         logger.info { "Deleted promoter with id $id" }
     }

@@ -76,11 +76,6 @@ class ArtistService(
         return upcomingArtistStore.idsBilledBetween(today, today.plusDays(days.toLong()))
     }
 
-    /**
-     * Finds a single artist by [id].
-     *
-     * @throws ArtistNotFoundException if no artist with the given [id] exists.
-     */
     suspend fun findById(id: Long): ArtistResponse = ArtistResponse.fromDomain(artistRepository.findById(id)?.toDomain() ?: throw ArtistNotFoundException(id))
 
     /**
@@ -198,14 +193,9 @@ class ArtistService(
         logger.info { "Unpinned the name of artist $id: the next MusicBrainz enrichment may change its letter case" }
     }
 
-    /**
-     * Deletes an artist by [id].
-     *
-     * @throws ArtistNotFoundException if no artist with the given [id] exists.
-     */
     suspend fun delete(id: Long) {
         if (!artistRepository.existsById(id)) throw ArtistNotFoundException(id)
-        // Join table rows (event_artist) are cascade-deleted by the database FK constraint (ON DELETE CASCADE).
+        // event_artist rows go by ON DELETE CASCADE.
         artistRepository.deleteById(id)
         logger.info { "Deleted artist with id $id" }
     }

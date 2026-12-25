@@ -83,9 +83,9 @@ data class Artist(
     val discogsCheckedAt: Instant? = null,
     /** Whether an operator fixed [name] by hand. The MusicBrainz enrichment keeps a pinned name (ADR-042). */
     val namePinned: Boolean = false,
-    /** Timestamp when this record was first created. Set by the database. */
+    /** Set by the database. */
     val createdAt: Instant? = null,
-    /** Timestamp when this record was last modified. Set by the database. */
+    /** Set by the database. */
     val updatedAt: Instant? = null
 ) {
     fun requiredId(): Long = requireNotNull(id) { "Persisted artist must have an ID" }

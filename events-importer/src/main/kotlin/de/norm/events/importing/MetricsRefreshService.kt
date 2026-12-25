@@ -42,14 +42,11 @@ class MetricsRefreshService(
     private val discogsLookupService: DiscogsLookupService,
     private val metrics: ImporterMetrics,
     private val enrichmentMetrics: EnrichmentMetrics,
-    /** Injected clock for deterministic time in tests, as elsewhere in this module. */
     private val clock: Clock = Clock.systemUTC()
 ) {
     private val logger = KotlinLogging.logger {}
 
     /**
-     * Refreshes every polled gauge.
-     *
      * `suspend` rather than a `runBlocking` bridge: Spring Boot 4 dispatches a suspending
      * `@Scheduled` method on its own scheduler, the same property [ScheduledImportService.tick]
      * relies on, so nothing here occupies a Netty event-loop thread.
@@ -86,7 +83,9 @@ class MetricsRefreshService(
      * Publishes the per-source gauges: `last_success` for every source that has ever succeeded, and
      * `has_succeeded`, `events_future` and `days_since_future_event` for **every** source.
      *
-     * Republished every tick rather than once at start-up. That costs one query and buys two things:
+     * Republished every tick rather than once at start-up. That costs one query, grouped over `event`
+     * on `idx_event_event_source_id` inside the same `try` as the rest, so an unwell database freezes
+     * the gauges rather than killing the scheduler. It buys two things:
      * the gauge exists within a minute of a restart rather than only after that source's next run —
      * up to 24 hours on a daily interval, with the staleness alert unable to evaluate throughout —
      * and a source that succeeds while this instance runs is re-asserted from the database rather
@@ -103,9 +102,6 @@ class MetricsRefreshService(
      * failing, only absent — and "0 sources stale" then agrees with "nothing is broken". It is also
      * why this loops over the sources and not over the query result: `countFuturePerSource` returns
      * no row for a source with no future events, which is precisely the broken one.
-     *
-     * One extra query per tick, grouped over `event` on `idx_event_event_source_id`, inside the same
-     * `try` as the rest: an unwell database freezes the gauges rather than killing the scheduler.
      *
      * `days_since_future_event` is today minus the source's newest event date (a run's last day), floored at zero, so a
      * source holding a future event reads 0 and one whose programme ran out counts up from the day
@@ -127,8 +123,6 @@ class MetricsRefreshService(
                 } else {
                     metrics.publishHasSucceeded(source.slug, succeeded = false)
                 }
-                // Iterating the sources rather than the query result is the point: a source with no
-                // future events has no row, and it is the one the alert exists for.
                 val row = source.id?.let { rowsBySourceId[it] }
                 metrics.publishFutureEvents(source.slug, row?.futureEvents ?: 0L)
                 // No count yet publishes nothing: a zero is a false reading for `ej-source-scrapes-nothing`.

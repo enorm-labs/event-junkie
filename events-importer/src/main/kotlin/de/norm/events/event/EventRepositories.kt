@@ -94,8 +94,6 @@ interface EventRepository : CoroutineCrudRepository<EventEntity, Long> {
     fun countFuturePerSource(date: LocalDate): Flow<SourceFutureEventsRow>
 
     /**
-     * Clears the stored description for every event of [eventSourceId].
-     *
      * Called when a source's `description_licence` becomes `PROHIBITED` (#807). Withholding the
      * field from a response answers § 19a UrhG. Deleting it is what answers § 16 UrhG, and it has to
      * happen when the prohibition is recorded rather than at the next import — a past event is never
@@ -109,14 +107,12 @@ interface EventRepository : CoroutineCrudRepository<EventEntity, Long> {
     )
     suspend fun clearDescriptions(eventSourceId: Long): Int
 
-    /** The same for images, answered from the source's own column. */
+    /** As [clearDescriptions], for images, answered from the source's own column. */
     @Modifying
     @Query("UPDATE $EVENTS_SCHEMA.event SET image_url = NULL, image_withheld = TRUE WHERE event_source_id = :eventSourceId AND image_url IS NOT NULL")
     suspend fun clearImageUrls(eventSourceId: Long): Int
 
     /**
-     * Deletes every machine translation belonging to [eventSourceId].
-     *
      * Runs whenever the source does not grant translation, so withdrawing a grant removes the
      * derived text at once (ADR-026). A publisher-written second language is not touched: we hold
      * it on the same footing as the first.
@@ -130,9 +126,7 @@ interface EventRepository : CoroutineCrudRepository<EventEntity, Long> {
     suspend fun clearTranslations(eventSourceId: Long): Int
 
     /**
-     * Finds this source's events that a translation pass may consider.
-     *
-     * Narrows to what could possibly need one: a stored description, a language to translate from,
+     * Narrows to the events that could need a translation: a stored description, a language to translate from,
      * and no publisher-written second text to displace. **Whether a translation is stale is decided
      * in Kotlin**, by hashing the current description and comparing — PostgreSQL would need
      * `pgcrypto` to answer the same question, for a set this small.
@@ -144,9 +138,7 @@ interface EventRepository : CoroutineCrudRepository<EventEntity, Long> {
     fun findTranslationCandidates(eventSourceId: Long): Flow<EventEntity>
 
     /**
-     * Finds stored events whose description has never been classified.
-     *
-     * Detection runs at import, so this reaches only the rows that predate it. The admin endpoint
+     * Language detection runs at import, so this reaches only the rows that predate it. The admin endpoint
      * that replays detection is a one-off, and a past event is never scraped again.
      */
     @Query("SELECT * FROM $EVENTS_SCHEMA.event WHERE description IS NOT NULL AND description_language IS NULL")
@@ -154,22 +146,14 @@ interface EventRepository : CoroutineCrudRepository<EventEntity, Long> {
 
     fun findAllBy(pageable: Pageable): Flow<EventEntity>
 
-    /**
-     * Used to detect stale events that were previously imported but are no longer listed
-     * on the source website. The [eventSourceId] FK directly identifies the source,
-     * and the date range limits the scope to events we actually scraped (avoiding deletion
-     * of events on pages we didn't fetch).
-     */
+    /** The stale-cleanup window: only the dates the scrape covered, so a page not fetched loses no events. */
     fun findByEventSourceIdAndEventDateBetween(
         eventSourceId: Long,
         fromDate: LocalDate,
         toDate: LocalDate
     ): Flow<EventEntity>
 
-    /**
-     * Finds events imported by a specific event source dated [fromDate] or later: the stale-cleanup
-     * window of a source whose scrape is its whole programme, which has no upper bound (#1974).
-     */
+    /** The stale-cleanup window of a source whose scrape is its whole programme, which has no upper bound (#1974). */
     fun findByEventSourceIdAndEventDateGreaterThanEqual(
         eventSourceId: Long,
         fromDate: LocalDate
@@ -190,12 +174,7 @@ interface EventRepository : CoroutineCrudRepository<EventEntity, Long> {
         dates: Collection<LocalDate>
     ): Flow<EventEntity>
 
-    /**
-     * Bulk-deletes events by their IDs (used for stale event cleanup).
-     *
-     * Associated join table rows (`event_artist`, `event_promoter`) are cleaned up
-     * automatically via `ON DELETE CASCADE` in the schema.
-     */
+    /** `event_artist` and `event_promoter` rows go by `ON DELETE CASCADE`. */
     suspend fun deleteByIdIn(ids: Collection<Long>)
 }
 

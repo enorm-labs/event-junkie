@@ -37,11 +37,6 @@ class EventSourceService(
             eventSourceRepository.count()
         )
 
-    /**
-     * Finds a single event source by [slug].
-     *
-     * @throws EventSourceNotFoundException if no source with the given [slug] exists.
-     */
     @Transactional(readOnly = true)
     suspend fun findBySlug(slug: String): EventSourceResponse {
         val source = eventSourceRepository.findBySlug(slug) ?: throw EventSourceNotFoundException(slug)
@@ -188,11 +183,6 @@ class EventSourceService(
         return count
     }
 
-    /**
-     * Deletes an event source by [slug].
-     *
-     * @throws EventSourceNotFoundException if no source with the given [slug] exists.
-     */
     suspend fun delete(slug: String) {
         val source = eventSourceRepository.findBySlug(slug) ?: throw EventSourceNotFoundException(slug)
         eventSourceRepository.delete(source)

@@ -92,8 +92,7 @@ enum class QualityIssue(
     ),
 
     /**
-     * **Open decision A, resolved as the plan recommends:** a `free` event is not missing a price,
-     * and neither is one carrying a free-form `price_note`. Both are the venue having published
+     * A `free` event is not missing a price, and neither is one carrying a free-form `price_note`. Both are the venue having published
      * something rather than nothing, and counting them as missing would make the metric permanently
      * red for venues that simply price differently — which is how a dashboard stops being read.
      */

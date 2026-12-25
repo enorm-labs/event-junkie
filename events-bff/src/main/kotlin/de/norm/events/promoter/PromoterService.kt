@@ -42,11 +42,6 @@ class PromoterService(
         )
     }
 
-    /**
-     * Finds a single promoter by [slug].
-     *
-     * @throws PromoterNotFoundException if no promoter with the given slug exists.
-     */
     @Transactional(readOnly = true)
     suspend fun findBySlug(slug: String): PromoterDetailResponse {
         val entity = promoterRepository.findBySlug(slug) ?: throw PromoterNotFoundException(slug)

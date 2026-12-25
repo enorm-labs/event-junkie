@@ -59,11 +59,6 @@ class VenueService(
     @Transactional(readOnly = true)
     suspend fun featureCounts(filter: VenueFilter): Map<String, Long> = venueSearchRepository.featureCounts(filter, LocalDate.now(clock))
 
-    /**
-     * Finds a single venue by [slug].
-     *
-     * @throws VenueNotFoundException if no venue with the given slug exists.
-     */
     @Transactional(readOnly = true)
     suspend fun findBySlug(slug: String): VenueDetailResponse {
         val entity = venueRepository.findBySlug(slug) ?: throw VenueNotFoundException(slug)
