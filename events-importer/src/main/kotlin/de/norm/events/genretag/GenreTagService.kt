@@ -26,11 +26,6 @@ class GenreTagService(
             genreTagRepository.count()
         )
 
-    /**
-     * Finds a single genre tag by its database [id].
-     *
-     * @throws GenreTagNotFoundException if no genre tag with the given [id] exists.
-     */
     @Transactional(readOnly = true)
     suspend fun findById(id: Long): GenreTagResponse {
         val entity = genreTagRepository.findById(id) ?: throw GenreTagNotFoundException(id)

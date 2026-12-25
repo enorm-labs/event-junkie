@@ -7,8 +7,7 @@ import org.springframework.data.domain.Pageable
  * Generic paged response wrapper for the admin API's list endpoints.
  *
  * **A bare array cannot say it was cut short.** Every list here applies a default page size, so
- * twenty rows and twenty-of-eighty-six looked identical to a client — which is how
- * `scripts/apply-licence-review.py` wrote 20 of 86 sources and reported success (#810). The total is
+ * a cut page and a whole list looked identical to a client (#810). The total is
  * what makes a partial read detectable, and a client that ignores it now has to ignore something.
  *
  * A deliberate copy of `events-bff`'s type rather than a shared one, for the same reason

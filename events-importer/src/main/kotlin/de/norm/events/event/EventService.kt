@@ -248,11 +248,6 @@ class EventService(
         return toResponse(saved, artistResponses, promoterIdResponses, genreTagNames.takeUnless { derived })
     }
 
-    /**
-     * Deletes an event and its associations by [id].
-     *
-     * @throws EventNotFoundException if no event with the given [id] exists.
-     */
     @Transactional
     suspend fun delete(id: Long) {
         if (!eventRepository.existsById(id)) throw EventNotFoundException(id)

@@ -31,7 +31,6 @@ class ImageCacheMetrics(
     /** One holder per URL state, all four registered at construction so none can be absent. */
     private val urlStates = UrlState.entries.associateWith { state -> gauge(URLS, TAG_STATE, state.tag) }
 
-    /** Backs [DERIVATIVE_BACKLOG]; see the class KDoc for why it is not a supplier that queries. */
     private val derivativeBacklog = gauge(DERIVATIVE_BACKLOG, null, null)
 
     private val sweepCandidates = SweepKind.entries.associateWith { kind -> gauge(SWEEP_CANDIDATES, TAG_KIND, kind.tag) }
@@ -49,7 +48,7 @@ class ImageCacheMetrics(
     private val derivativeOutcomes = DerivativeOutcomeTag.entries.associateWith { counter(DERIVATIVES, TAG_OUTCOME, it.tag) }
     private val sweepDeletions = SweepKind.entries.associateWith { counter(SWEEP_DELETED, TAG_KIND, it.tag) }
 
-    /** Records one fetch pass. Batched rather than per URL: a counter sums either way. */
+    /** Batched rather than per URL: a counter sums either way. */
     fun recordFetchPass(outcome: CacheOutcome) {
         fetchOutcomes.getValue(FetchOutcome.FETCHED).increment(outcome.fetched.toDouble())
         fetchOutcomes.getValue(FetchOutcome.UNCHANGED).increment(outcome.unchanged.toDouble())
@@ -57,8 +56,6 @@ class ImageCacheMetrics(
     }
 
     /**
-     * Records one derivative pass.
-     *
      * `refused` counts a width imgproxy would not render **and** a store that would not take the
      * bytes, exactly as [DerivativeOutcome] conflates them. Neither fails the image, so a rising
      * refusal rate against a backlog that is not draining is the signal, not either one alone.
@@ -69,8 +66,6 @@ class ImageCacheMetrics(
     }
 
     /**
-     * Records one sweep: what it found, and what it removed.
-     *
      * **The gauges are published whether or not anything was deleted**, which is the whole point.
      * `app.images.sweep.enabled` exists so a rule can be watched before it is trusted, and in that
      * mode the only report was a log line every six hours. The counters move only when [deleting].
@@ -90,7 +85,6 @@ class ImageCacheMetrics(
         sweepDeletions.getValue(SweepKind.STRAYS).increment(outcome.strays.toDouble())
     }
 
-    /** Called by [ImageMetricsRefreshService]; see the class KDoc for why a scheduler rather than a supplier. */
     fun updateUrlStates(counts: ImageUrlCountsRow) {
         urlStates.getValue(UrlState.CACHED).set(counts.cached)
         urlStates.getValue(UrlState.FAILED).set(counts.failed)

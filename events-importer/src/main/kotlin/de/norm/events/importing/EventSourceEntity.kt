@@ -96,7 +96,6 @@ data class EventSourceEntity(
      * that can be counted across all of them, which is the difference between a venue's DNS and ours.
      */
     val lastFailureReason: String? = null,
-    /** Current import status: IDLE, RUNNING, SUCCESS, FAILED, MISCONFIGURED. */
     val status: String = ImportStatus.IDLE.name,
     /**
      * When a run last found materially less of some field than this source normally publishes
@@ -135,10 +134,6 @@ data class EventSourceEntity(
     }
 }
 
-/**
- * Import source lifecycle status. The [S_IDLE], [S_RUNNING] constants mirror the enum names for
- * `@Query` SQL strings, where `.name` is not a compile-time constant.
- */
 enum class ImportStatus {
     /** No import running, initial state. */
     IDLE,
