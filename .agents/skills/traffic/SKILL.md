@@ -86,7 +86,7 @@ is close to zero, no visitor sends it: propose it for `CLOAKED_RENDERERS`, writt
 full, and its `delay` is the window. If visitors also send the agent, do not propose it, because a window would remove their sessions too.
 
 No single agent stands out when a crawler rotates several that visitors send. #7102 did that with six, and `DIRECT_DETAIL` in the script matches its page
-loads instead: detail pages with no query and no referrer, from desktop Chrome. For the next one, group the night's page loads by referrer and page kind
+loads instead: detail pages with no query and their sign-in links, with no referrer, from desktop Chrome. For the next one, group the night's page loads by referrer and page kind
 too, and compare the group's count per day with the days before `night_sessions` rose. Report what the loads share, and how many loads a day matched before.
 
 ## Step 3 — Accounts

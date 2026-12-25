@@ -153,9 +153,10 @@ PAGE_LOAD='^\[[^]]+\] "GET /(|de|en|de/[^ .]*|en/[^ .]*)(\?[^ ]*)? HTTP/[0-9.]+"
 DETAIL_PAGE='^\[[^]]+\] "GET /(de|en)/(events|venues|artists|promoters)/[^ /?]+/?(\?[^ ]*)? HTTP/[0-9.]+" 200 '
 DETAIL_CALL='^/api/(events|venues|artists|promoters)/[^/]+$'
 # A crawler that rotates desktop Chrome agents visitors send too, so its page load is matched and not its agent
-# (#7102): a detail page with no query and no referrer, from Chrome on Mac or Windows. Any version, because the
-# crawler follows Chrome's releases. DIRECT_WINDOW is the seconds after it in which its SPA calls the BFF.
-DIRECT_DETAIL='"GET /(de|en)/(events|venues|artists|promoters)/[^ /?]+/? HTTP/[0-9.]+" 200 [0-9]+ "-" "Mozilla/5\.0 \((Macintosh; Intel Mac OS X 10_15_7|Windows NT 10\.0; Win64; x64)\) AppleWebKit/537\.36 \(KHTML, like Gecko\) Chrome/[0-9]+\.0\.0\.0 Safari/537\.36"'
+# (#7102): a detail page with no query, or a detail page's sign-in link, with no referrer, from Chrome on Mac or
+# Windows. Any version, because the crawler follows Chrome's releases. DIRECT_WINDOW is the seconds after it in
+# which its SPA calls the BFF.
+DIRECT_DETAIL='"GET /(de|en)/((events|venues|artists|promoters)/[^ /?]+/?|sign-in\?next=[^ ]+) HTTP/[0-9.]+" 200 [0-9]+ "-" "Mozilla/5\.0 \((Macintosh; Intel Mac OS X 10_15_7|Windows NT 10\.0; Win64; x64)\) AppleWebKit/537\.36 \(KHTML, like Gecko\) Chrome/[0-9]+\.0\.0\.0 Safari/537\.36"'
 DIRECT_WINDOW='[0, 5]'
 # The crawlers that run the SPA on the pages they fetch, as `renderers` measures them, each with the
 # seconds after the page load in which its SPA calls the BFF.
