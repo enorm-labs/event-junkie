@@ -36,6 +36,17 @@ measure() {
             if (f ~ /\.(kt|kts|ts|tsx|js|mjs|vue)$/) return "slash"
             return "hash"
         }
+        function quotes(s, q,   t) {
+            t = s
+            return gsub(q, "&", t)
+        }
+        # The triple quote that comes first on the line, or "" when it has none.
+        function opener(s,   d, sq) {
+            d = index(s, "\"\"\""); sq = index(s, "\047\047\047")
+            if (d && (!sq || d < sq)) return "\"\"\""
+            if (sq) return "\047\047\047"
+            return ""
+        }
         function area(f,   a) {
             split(f, a, "/")
             if (a[1] == "events-core" || a[1] == "events-bff" || a[1] == "events-importer") return a[1]
@@ -47,7 +58,7 @@ measure() {
         FNR == 1 {
             if (file != "") print area(file) "\t" c "\t" k "\t" file
             file = FILENAME; st = style(file)
-            c = 0; k = 0; block = 0; doc = 0
+            c = 0; k = 0; block = 0; open = ""
         }
         {
             line = $0
@@ -63,14 +74,18 @@ measure() {
                 next
             }
 
-            # Python docstrings are prose under another syntax, so they count.
+            # Python docstrings are prose under another syntax, so they count. A triple quote that
+            # starts a line opens one; anywhere else it opens a code string, as a test fixture does.
+            # Only the delimiter that opened a string closes it, because a fixture can hold the other.
             if (file ~ /\.py$/) {
-                if (doc) { c++; if (line ~ /"""/) doc = 0; next }
-                if (line ~ /^"""/) {
-                    c++
-                    if (gsub(/"""/, "&", line) < 2) doc = 1
+                if (open != "") {
+                    if (doc) c++; else k++
+                    if (quotes(line, open) % 2) open = ""
                     next
                 }
+                q = opener(line)
+                if (q != "" && quotes(line, q) % 2) { open = q; doc = (index(line, q) == 1) }
+                if (q != "" && index(line, q) == 1) { c++; next }
             }
             if (FNR == 1 && line ~ /^#!/) { k++; next }
             if (line ~ /^#/) { c++; next }

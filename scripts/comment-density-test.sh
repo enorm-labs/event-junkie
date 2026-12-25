@@ -102,6 +102,48 @@ assert_counts 'an unterminated block comment runs to the end, because it has to'
 const b = 2
 '
 
+assert_counts 'a Python docstring counts, on one line and on several' '4 3' fixture.py \
+    '"""Module docstring."""
+import os
+
+
+def f():
+    """
+    Several lines.
+    """
+    return os.sep
+'
+
+assert_counts 'the bare close of an assigned Python string opens no docstring' '0 5' fixture.py \
+    'X = """first
+second
+"""
+y = 1
+z = 2
+'
+
+assert_counts 'a docstring after a Python fixture string still counts' '2 4' fixture.py \
+    'X = """a
+"""
+# why
+def f():
+    """Doc."""
+    return X
+'
+
+single_quoted_fixture="$(
+    cat <<'EOF'
+K = '''fun a() {
+    val s = """
+        text
+    """
+}
+'''
+done = True
+EOF
+)"
+assert_counts 'only the delimiter that opened a Python string closes it' '0 7' fixture.py "$single_quoted_fixture"
+
 if ((failures > 0)); then
     printf '\n%d assertion(s) failed.\n' "$failures" >&2
     exit 1
