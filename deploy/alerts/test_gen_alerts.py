@@ -42,6 +42,8 @@ check("the default is production", default == production)
 check("the committed alerts.json is production's", json.loads((HERE / "alerts.json").read_text()) == production)
 check("production's ej-musicbrainz-failing fires above 0.5", threshold(production, "ej-musicbrainz-failing") == 0.5)
 check("staging's ej-musicbrainz-failing fires above 0.65", threshold(staging, "ej-musicbrainz-failing") == 0.65)
+mb_query = next(r for r in production if r["name"] == "ej-musicbrainz-failing")["query_condition"]["promql"]
+check("ej-musicbrainz-failing leaves the retries out of the share (#7327)", '{state!="retry"}' in mb_query)
 check("both environments hold the same rules", [r["name"] for r in staging] == [r["name"] for r in production])
 others = [n for n in (r["name"] for r in production) if n != "ej-musicbrainz-failing"]
 check(

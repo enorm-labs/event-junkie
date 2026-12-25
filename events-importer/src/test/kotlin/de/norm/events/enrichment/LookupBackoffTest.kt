@@ -2,6 +2,7 @@ package de.norm.events.enrichment
 
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
+import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.TestTimeSource
 
@@ -32,6 +33,18 @@ class LookupBackoffTest {
 
         clock += 1.minutes
         backoff.isDue(1) shouldBe true
+    }
+
+    @Test
+    fun `a row waits from its first failure until a success, so its next failure is a retry (#7327)`() {
+        backoff.isWaiting(1) shouldBe false
+
+        backoff.failed(1)
+        clock += 1.hours
+        backoff.isWaiting(1) shouldBe true
+
+        backoff.succeeded(1)
+        backoff.isWaiting(1) shouldBe false
     }
 
     @Test

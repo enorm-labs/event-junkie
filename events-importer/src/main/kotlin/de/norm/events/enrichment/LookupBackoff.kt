@@ -9,7 +9,7 @@ import kotlin.time.TimeSource
 
 /**
  * When each row a lookup failed for may be asked again (#5766). Without it a row that times out is asked on every
- * tick, and each failure counts toward the error share an alert reads.
+ * tick. [isWaiting] tells a retry from a new error, so a row counts once toward the error share an alert reads (#7327).
  *
  * In memory on purpose: the importer runs one replica, and a restart asks each waiting row once more.
  */
@@ -27,6 +27,9 @@ internal class LookupBackoff(
     val waiting: Int get() = waits.size
 
     fun isDue(id: Long): Boolean = waits[id]?.until?.hasPassedNow() ?: true
+
+    /** Whether [id] failed before and has not succeeded since: its next failure is a retry, not a new error (#7327). */
+    fun isWaiting(id: Long): Boolean = waits.containsKey(id)
 
     /** Records a failure of [id] and returns how long the row now waits. */
     fun failed(id: Long): Duration {
