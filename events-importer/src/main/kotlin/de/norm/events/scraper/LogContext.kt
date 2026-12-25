@@ -10,12 +10,12 @@ import java.util.UUID
  * **Set once, at the one funnel every import path goes through**, rather than passed at call sites.
  * `EventImportService.importFromSource` is that funnel — the scheduler's `importConcurrently`
  * and both of `ImportJobLauncher`'s fire-and-forget triggers all reach it — so a
- * single [forImportRun] there puts these fields on the output of all forty-odd scrapers without one
+ * single [forImportRun] there puts these fields on the output of every scraper without one
  * of them knowing this exists.
  *
  * **Why MDC rather than an argument.** Spring Boot's ECS structured logging copies every MDC entry
  * into the JSON object it writes, so a key put here becomes a field the log store can filter on.
- * Threading a slug through forty scrapers' signatures would produce the same text and none of the
+ * Threading a slug through every scraper's signature would produce the same text and none of the
  * queryability.
  *
  * **In this package rather than the root one**, because Spring Modulith reads the root package as
