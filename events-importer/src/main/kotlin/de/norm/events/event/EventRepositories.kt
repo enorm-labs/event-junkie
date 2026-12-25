@@ -66,7 +66,7 @@ interface EventRepository : CoroutineCrudRepository<EventEntity, Long> {
      * ago and closes in February is future, and its `end_date` is the source's newest date. Read by
      * `event_date` alone, a source whose programme is one long run reads as quiet since its opening.
      *
-     * The aggregate above is the catalogue seen from one level up, and one venue of eighty-six going
+     * The aggregate above is the catalogue seen from one level up, and one venue going
      * silent moves it by a rounding error. The failure #415 was written about is a single scraper:
      * the venue redesigns its site, the request still returns 200, the run still reports success,
      * and that one source writes nothing for a fortnight.

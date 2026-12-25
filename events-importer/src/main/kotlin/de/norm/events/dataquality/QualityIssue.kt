@@ -71,7 +71,7 @@ enum class QualityIssue(
     val fingerprint: String?
 ) {
     /**
-     * The ~40% gap, and the headline number for the whole pillar. A concert with no artist is an
+     * The headline number for the whole pillar. A concert with no artist is an
      * event nobody can search for by the thing they actually want.
      */
     CONCERTS_WITHOUT_ARTIST(
@@ -110,8 +110,8 @@ enum class QualityIssue(
      * **The odd one out here, and deliberately so.** Every other metric measures data the venue
      * published and we mishandled. This measures work of ours that has not happened. It sits in this
      * pillar because the alternative was a second reporting mechanism for one number, and because
-     * #790 showed what an evidence gap costs when nothing counts it: three of eighty importers
-     * recorded a `robots.txt` check and nobody noticed the other seventy-seven.
+     * #790 showed what an evidence gap costs when nothing counts it: almost no importer recorded a
+     * `robots.txt` check, and nobody noticed.
      *
      * **Counted in events rather than in sources**, which is what makes it comparable with its
      * neighbours and is also the more honest number. A source with 200 unreviewed events is not the

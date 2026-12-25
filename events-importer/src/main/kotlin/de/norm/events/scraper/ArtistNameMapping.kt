@@ -630,7 +630,7 @@ private fun isFormatName(name: String): Boolean = isNonArtistName(name) || class
  * Festivals and parties extract none; a show without support bills its [SOLO_BILL] act (#315) or, like a reading, its [nameTitleActs].
  * A concert adds the title and the subtitle's support acts, an [isIceShow] keeps only its support, and an unknown type goes to [buildArtistList].
  *
- * Do not narrow the `FESTIVAL`/`PARTY` guard: on the seed it hid one act and kept about ninety-five night names from becoming artists.
+ * Do not narrow the `FESTIVAL`/`PARTY` guard: on the seed, the night names it kept from becoming artists far outnumbered the acts it hid.
  *
  * @param unpackWithFrame forwarded to [headlinersFromTitle] for a concert.
  */
