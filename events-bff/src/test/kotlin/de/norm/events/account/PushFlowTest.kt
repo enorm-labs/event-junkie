@@ -10,6 +10,7 @@ import io.kotest.matchers.string.shouldStartWith
 import kotlinx.coroutines.runBlocking
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
+import mockwebserver3.QueueDispatcher
 import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
@@ -39,6 +40,8 @@ class PushFlowTest : PushFlowBase() {
             databaseClient.sql("TRUNCATE TABLE accounts.push_subscription, accounts.follow, accounts.session, accounts.account CASCADE").await()
             databaseClient.sql("UPDATE accounts.push_cursor SET sent_until = now() - interval '1 hour'").await()
             generateSequence { server.takeRequest(0, TimeUnit.SECONDS) }.forEach { } // Drains what an earlier test left.
+            // A reply an earlier test queued and never used would answer this test's push instead (#7345).
+            (server.dispatcher as QueueDispatcher).clear()
             session = sessionFor("fan@example.org", "de")
             csrf =
                 webTestClient
@@ -283,6 +286,8 @@ class PushFlowTest : PushFlowBase() {
             job.run()
             server.takeRequest(1, TimeUnit.SECONDS) shouldBe null
 
+            // The window starts on Postgres's clock, like `created_at`, so no clock skew can hide the new date (#7345).
+            databaseClient.sql("UPDATE accounts.push_cursor SET sent_until = now()").await()
             insertEvent(club(), "JAMSESSION mit Gästen", "jam-new", today.plusDays(22))
             server.enqueue(MockResponse.Builder().code(201).build())
             job.run()
