@@ -7,6 +7,6 @@
     "node": ">=26.0.0"
   },
   "dependencies": {
-    "jscpd": "5.4.3"
+    "jscpd": "5.4.4"
   }
 }
