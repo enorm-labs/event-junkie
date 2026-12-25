@@ -102,9 +102,7 @@ data class ArtistResponse(
     val discogsCheckedAt: Instant?,
     @Schema(description = "Whether a hand edit fixed the name, so the MusicBrainz enrichment keeps it until the pin is removed", example = "false")
     val namePinned: Boolean,
-    @Schema(description = "Timestamp when this record was first created")
     val createdAt: Instant?,
-    @Schema(description = "Timestamp when this record was last modified")
     val updatedAt: Instant?
 ) {
     companion object {

@@ -13,9 +13,7 @@ data class GenreTagResponse(
     val slug: String,
     @Schema(description = "Slug of the filter family the tag belongs to, or null when it belongs to none", example = "hip-hop")
     val family: String?,
-    @Schema(description = "Timestamp when this record was first created")
     val createdAt: Instant?,
-    @Schema(description = "Timestamp when this record was last modified")
     val updatedAt: Instant?
 ) {
     companion object {

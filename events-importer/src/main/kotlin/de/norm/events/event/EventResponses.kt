@@ -59,9 +59,7 @@ data class EventResponse(
     val soldOut: Boolean,
     @Schema(description = "Whether the event is free to attend (free entry)", example = "false")
     val free: Boolean,
-    @Schema(description = "Timestamp when this record was first created")
     val createdAt: Instant?,
-    @Schema(description = "Timestamp when this record was last modified")
     val updatedAt: Instant?,
     @Schema(description = "Artists performing at this event with their role and billing position")
     val artists: List<EventArtistResponse>,

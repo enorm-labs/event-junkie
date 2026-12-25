@@ -1499,15 +1499,9 @@ export interface components {
              * @example 2026-10-31
              */
             closedOn?: string | null;
-            /**
-             * Format: date-time
-             * @description Timestamp when this record was first created
-             */
+            /** Format: date-time */
             createdAt?: string | null;
-            /**
-             * Format: date-time
-             * @description Timestamp when this record was last modified
-             */
+            /** Format: date-time */
             updatedAt?: string | null;
         };
         /** @description The venue's own page that states the tag */
@@ -1691,15 +1685,9 @@ export interface components {
              * @description When a person last reviewed this row; null for a row nobody looked at (#1336)
              */
             reviewedAt?: string | null;
-            /**
-             * Format: date-time
-             * @description Timestamp when this record was first created
-             */
+            /** Format: date-time */
             createdAt?: string | null;
-            /**
-             * Format: date-time
-             * @description Timestamp when this record was last modified
-             */
+            /** Format: date-time */
             updatedAt?: string | null;
         };
         /** @description A venue whose Instagram account the pass reads */
@@ -1802,15 +1790,9 @@ export interface components {
              *     ]
              */
             matchTerms: string[];
-            /**
-             * Format: date-time
-             * @description Timestamp when this record was first created
-             */
+            /** Format: date-time */
             createdAt?: string | null;
-            /**
-             * Format: date-time
-             * @description Timestamp when this record was last modified
-             */
+            /** Format: date-time */
             updatedAt?: string | null;
             /**
              * Format: int64
@@ -2186,15 +2168,9 @@ export interface components {
              * @example false
              */
             free: boolean;
-            /**
-             * Format: date-time
-             * @description Timestamp when this record was first created
-             */
+            /** Format: date-time */
             createdAt?: string | null;
-            /**
-             * Format: date-time
-             * @description Timestamp when this record was last modified
-             */
+            /** Format: date-time */
             updatedAt?: string | null;
             /** @description Artists performing at this event with their role and billing position */
             artists: components["schemas"]["EventArtistResponse"][];
@@ -2614,15 +2590,9 @@ export interface components {
              * @example false
              */
             namePinned: boolean;
-            /**
-             * Format: date-time
-             * @description Timestamp when this record was first created
-             */
+            /** Format: date-time */
             createdAt?: string | null;
-            /**
-             * Format: date-time
-             * @description Timestamp when this record was last modified
-             */
+            /** Format: date-time */
             updatedAt?: string | null;
         };
         /** @description A MusicBrainz id a person chose for an artist */
@@ -3618,15 +3588,9 @@ export interface components {
              * @example hip-hop
              */
             family?: string | null;
-            /**
-             * Format: date-time
-             * @description Timestamp when this record was first created
-             */
+            /** Format: date-time */
             createdAt?: string | null;
-            /**
-             * Format: date-time
-             * @description Timestamp when this record was last modified
-             */
+            /** Format: date-time */
             updatedAt?: string | null;
         };
         /** @description A page of results with pagination metadata */
