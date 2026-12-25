@@ -11,6 +11,7 @@ import io.kotest.matchers.string.shouldNotContain
 import io.kotest.matchers.string.shouldStartWith
 import org.jsoup.Jsoup
 import org.junit.jupiter.api.Test
+import java.math.BigDecimal
 
 class PfefferbergTheaterProductionPageScraperTest {
     private val url = "https://pfefferberg-theater.de/spielplan/kalender/lesung-fil-01/"
@@ -71,6 +72,40 @@ class PfefferbergTheaterProductionPageScraperTest {
     fun `reads the image and the ticket link`() {
         production.imageUrl shouldBe "https://pfefferberg-theater.de/site/assets/files/29934/fil.800x600n.webp"
         production.ticketUrl.shouldNotBeNull() shouldStartWith "https://pfefferberg.billeto.net/"
+    }
+
+    private fun guest(fixture: String) = PfefferbergTheaterProductionPageScraper().scrape(fixtureDocument("pfefferbergtheater/$fixture", url))
+
+    // A guest company sells in its own shop and shows no billeto button (#7325).
+    @Test
+    fun `takes a guest show's ticket link from the JSON-LD offer`() {
+        guest("pfefferbergtheater-guest-kuschel-comedy.html").ticketUrl shouldBe "https://standup-republic.de/landing/kuschel-comedy"
+        guest("pfefferbergtheater-guest-comedy-slam.html").ticketUrl shouldBe
+            "https://kiezpoeten.com/poetryslam-reihen/pfefferberg-comedy-concert/"
+    }
+
+    // This page's JSON-LD carries a raw line break in its description, so it does not parse.
+    @Test
+    fun `reads the offer link from a JSON-LD block that does not parse`() {
+        guest("pfefferbergtheater-guest-poetry-slam.html").ticketUrl shouldBe
+            "https://t.rausgegangen.de/tickets/die-jolly-wholesome-poetry-slam-weihnachts-revue"
+    }
+
+    @Test
+    fun `never takes the house's own site as the ticket link`() {
+        val page =
+            """<main><div class="richtext"><p>Text</p></div></main><script type="application/ld+json">
+            {"@type": "TheaterEvent", "name": "X", "offers": {"@type": "Offer", "url": "https://www.pfefferberg-theater.de"},
+             "organizer": {"@type": "Organization", "url": "https://www.pfefferberg-theater.de"}}</script>"""
+        PfefferbergTheaterProductionPageScraper().scrape(Jsoup.parse(page, url)).ticketUrl shouldBe null
+    }
+
+    @Test
+    fun `reads a guest show's flat door price, and none on the house's own pages`() {
+        guest("pfefferbergtheater-guest-poetry-slam.html").priceBoxOffice shouldBe BigDecimal("25")
+        guest("pfefferbergtheater-guest-comedy-slam.html").priceBoxOffice shouldBe BigDecimal("25")
+        guest("pfefferbergtheater-guest-kuschel-comedy.html").priceBoxOffice shouldBe null
+        PRODUCTION_PAGES.forEach { guest(it).priceBoxOffice shouldBe null }
     }
 
     private companion object {
