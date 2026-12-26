@@ -2,6 +2,7 @@
 
 package de.norm.events.scraper
 
+import de.norm.events.genretag.isGenreLabel
 import java.util.Locale
 
 // Tails and frames stripped from a real act name: tour, format, origin and alias tags. Part of
@@ -31,7 +32,7 @@ internal const val DASHED_QUOTED_SHOW = """\s+[-–—]\s+"[^"\s][^"]*\s[^"]*[^"
  * From #1841: a compound tour word after a dash (`Die Abschiedstour`), an anniversary without a
  * dash when it reads `<n> Years Of …` or `<n> Jahre Jubiläum` (`Mutabor 35 Jahre Jubiläum`), and
  * a `– Zusatzshow` dash tail or a starred `*ZUSATZSHOW*` one (event 20057), and a work title in German quotes (`KARAT „45 Jahre Der blaue
- * Planet“`); straight quotes stay, because `Voodoo Jürgens und die "Ansa Panier"` names the band.
+ * Planet“`), straight quotes around a tour word or a year, and `& Guests` (#7377). `Voodoo Jürgens und die "Ansa Panier"` names the band.
  *
  * A tribute act's `– A tribute to <X>` or `Tribute Band` tail goes (#2882), as do `- Weihnachtskonzert`, `- … Live at <venue>`, `– Xmas Show`, `alias <name>`, a handle's [OFFICIAL_MARKER].
  *
@@ -49,6 +50,8 @@ internal val ARTIST_SUFFIX_PATTERN =
             """|(?:\s+[-–—]\s*|(?<=\S)\s*\*\s*)zusatz(?:show|konzert|termin)\s*\*?\s*$""" +
             """|(?<=\S)\s+„[^„“]+“\s*$""" +
             "|$DASHED_QUOTED_SHOW" +
+            """|(?<=\S)\s+"[^"]*\b(?:tour|tournee|(?:19|20)\d{2})\b[^"]*"\s*$""" +
+            """|(?<=\S)\s+(?:&|and)\s+(?:special\s+)?guests?\s*$""" +
             """|\s+[-–—]\s+\S.*\b(?:19|20)\d{2}\s*$""" +
             """|(?<=\S):\s+\S.*\b(?:19|20)\d{2}\s*$""" +
             """|(?:\s*[-–—]\s*|\s+(?:[&+]|and|und)\s+)(?:many\s+|viele\s+)?(?:more|mehr)\b(?:\s+(?:tba|tbc|tbd))?\.*$""" +
@@ -338,11 +341,26 @@ private fun stripTrailingParenthetical(name: String): String {
                 .replace(ALIAS_TAG, "")
                 .replace(NUMBER_DISAMBIGUATOR, "")
                 .replace(UNCLOSED_TRAILING_BRACKET, "")
+                .let(::stripGenreNote)
                 .trim()
         if (next == stripped || next.isBlank()) return@repeat
         stripped = next
     }
     return stripped.ifBlank { name }
+}
+
+/** A trailing bracket and what it holds: `DARKWAYS (Dark Wave Es)`. */
+private val TRAILING_BRACKET = Regex("""^(.*\S)\s*\(([^()]+)\)$""")
+
+/**
+ * Drops a trailing bracket that opens with a genre the vocabulary knows: `(Dark Wave Es)`, cut off at a venue's length limit (#7377).
+ * Two leading words count only as one compound (`Dark Wave`), so `Sickboyrari (Black Kray)` keeps its alias.
+ */
+private fun stripGenreNote(name: String): String {
+    val match = TRAILING_BRACKET.matchEntire(name.trim()) ?: return name
+    val words = match.groupValues[2].trim().split(WHITESPACE)
+    val lead = if (words.size == 1) words[0] else words[0] + words[1]
+    return if (isGenreLabel(lead)) match.groupValues[1] else name
 }
 
 /** Suffixes nest at most a few deep; a bound keeps a pathological title from looping. */
@@ -390,8 +408,12 @@ private fun stripWorkTitle(name: String): String {
     val tail = name.substring(boundary.range.last + 1).trim()
     // The lowercase fence guards the dash only: `DZ - DEATHRAY` is a name, `JON ROSE: HINTERLAND!` is not.
     val headIsAct = head.isNotBlank() && !PRESENTING_HEAD.containsMatchIn(head) && (dash == null || head.any { it.isLowerCase() })
-    return if (headIsAct && (readsAsWorkTitle(tail) || echoesHead(tail, head))) head else name
+    val showTail = readsAsWorkTitle(tail) || echoesHead(tail, head) || SHOW_FORMAT_WORD.containsMatchIn(tail)
+    return if (headIsAct && showTail) head else name
 }
+
+/** A word that names a performance's format, not an act: `Mortimer – A live Acoustic Experience` (#7377). */
+private val SHOW_FORMAT_WORD = Regex("""experience|acoustic|akustik|unplugged|programm""", RegexOption.IGNORE_CASE)
 
 /** Whether [tail] repeats a word of four letters or more from [head]: `Potsa Lotsa XL - Pizza Lotsa` names its show. */
 private fun echoesHead(

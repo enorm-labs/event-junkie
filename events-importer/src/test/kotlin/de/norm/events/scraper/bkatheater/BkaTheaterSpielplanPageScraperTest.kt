@@ -1,5 +1,6 @@
 package de.norm.events.scraper.bkatheater
 
+import de.norm.events.event.ArtistRole
 import de.norm.events.genretag.normalizeGenre
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
@@ -314,6 +315,13 @@ class BkaTheaterSpielplanPageScraperTest {
     fun `splits a versus bill into both acts`() {
         bkaActs("Chaos Royal versus Die Gorillas", "Das theatrale Osterduell", "", "COMEDY").map { it.name } shouldContainExactly
             listOf("Chaos Royal", "Die Gorillas")
+    }
+
+    @Test
+    fun `a party heading bills the DJs its programme line names`() {
+        // #7377: the heading is the night's name, the programme line its DJs, one act.
+        bkaActs("Die Party geht weiter", "DJ Team Daddy Disco und der Piefke", "", null).map { it.name to it.role } shouldContainExactly
+            listOf("Daddy Disco und der Piefke" to ArtistRole.DJ)
     }
 
     @Test
