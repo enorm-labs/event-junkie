@@ -27,7 +27,11 @@ data class MusicBrainzProperties(
     /** How many rows one sweep looks up at most — the backfill's slice, ~9 minutes at the polite pace. */
     val maxPerRun: Int = DEFAULT_MAX_PER_RUN,
     /** How many EXACT rows one sweep reads the entity of at most (step C): one request here and up to two at Wikimedia per row. */
-    val enrichMaxPerRun: Int = DEFAULT_ENRICH_MAX_PER_RUN
+    val enrichMaxPerRun: Int = DEFAULT_ENRICH_MAX_PER_RUN,
+    /** How old a NONE or AMBIGUOUS verdict gets before the name is looked up again, because MusicBrainz grows every week (#7400). */
+    val recheckAfter: Duration = Duration.ofDays(DEFAULT_RECHECK_AFTER_DAYS),
+    /** How old step C's read of an EXACT row gets before the entity is read again for links it gained. */
+    val rereadAfter: Duration = Duration.ofDays(DEFAULT_REREAD_AFTER_DAYS)
 ) {
     companion object {
         private const val DEFAULT_POLITE_DELAY_MILLIS = 1_100L
@@ -36,5 +40,7 @@ data class MusicBrainzProperties(
         private const val DEFAULT_RETRIES = 3
         private const val DEFAULT_MAX_PER_RUN = 500
         private const val DEFAULT_ENRICH_MAX_PER_RUN = 100
+        private const val DEFAULT_RECHECK_AFTER_DAYS = 90L
+        private const val DEFAULT_REREAD_AFTER_DAYS = 180L
     }
 }

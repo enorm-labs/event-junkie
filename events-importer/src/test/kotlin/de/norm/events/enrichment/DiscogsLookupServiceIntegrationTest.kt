@@ -10,6 +10,7 @@ import de.norm.events.discogs.DiscogsCandidate
 import de.norm.events.discogs.DiscogsClient
 import de.norm.events.discogs.DiscogsProperties
 import de.norm.events.discogs.DiscogsUnavailableException
+import de.norm.events.musicbrainz.MusicBrainzProperties
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.nulls.shouldNotBeNull
@@ -239,7 +240,7 @@ class DiscogsLookupServiceIntegrationTest : BaseControllerTest() {
             coEvery { client.search("Zoh Amba") } returns listOf(candidate(4, "Zoh Amba"))
 
             service().sweep(setOf(id)).stored shouldBe 1
-            artistRepository.findNeedingMusicBrainzLookup(setOf(id)).toList().shouldBeEmpty()
+            artistRepository.findNeedingMusicBrainzLookup(setOf(id), MusicBrainzProperties().recheckAfter.seconds).toList().shouldBeEmpty()
 
             artistRepository.storeMusicBrainzVerdict(id, MusicBrainzMatch.NONE.name, null)
             discogsRepository.findNeedingDiscogsLookup(setOf(id)).toList().shouldBeEmpty()

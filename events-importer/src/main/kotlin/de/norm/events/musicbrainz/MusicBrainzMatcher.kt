@@ -5,11 +5,13 @@ import de.norm.events.common.withoutMarks
 import java.text.Normalizer
 
 /**
- * The verdict the match rule reaches for one stored name: the state, and the MBID when it is EXACT.
+ * The verdict the match rule reaches for one stored name: the state, the MBID when it is EXACT, and
+ * whether only the `country = DE` tie-break of rule 2 made it EXACT.
  */
 data class MusicBrainzVerdict(
     val match: MusicBrainzMatch,
-    val musicbrainzId: String? = null
+    val musicbrainzId: String? = null,
+    val byTieBreak: Boolean = false
 ) {
     companion object {
         val NONE = MusicBrainzVerdict(MusicBrainzMatch.NONE)
@@ -80,8 +82,13 @@ object MusicBrainzMatcher {
             val byOtherName = candidates.any { candidate -> candidate.otherNames().any { fold(it) == wanted } }
             return if (byOtherName) MusicBrainzVerdict.AMBIGUOUS else MusicBrainzVerdict.NONE
         }
-        val chosen = byName.singleOrNull() ?: byName.singleOrNull { it.country == GERMANY }
-        return chosen?.let { MusicBrainzVerdict(MusicBrainzMatch.EXACT, it.id) } ?: MusicBrainzVerdict.AMBIGUOUS
+        val only = byName.singleOrNull()
+        val german = byName.singleOrNull { it.country == GERMANY }
+        return when {
+            only != null -> MusicBrainzVerdict(MusicBrainzMatch.EXACT, only.id)
+            german != null -> MusicBrainzVerdict(MusicBrainzMatch.EXACT, german.id, byTieBreak = true)
+            else -> MusicBrainzVerdict.AMBIGUOUS
+        }
     }
 
     /** Which of [candidate]'s names folds to the same form as [name]: what makes it count for rule 1, or only for AMBIGUOUS. */

@@ -2,6 +2,7 @@ package de.norm.events.artist
 
 import de.norm.events.BaseControllerTest
 import de.norm.events.common.PageResponse
+import de.norm.events.musicbrainz.MusicBrainzProperties
 import io.kotest.assertions.assertSoftly
 import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.collections.shouldContainExactly
@@ -368,8 +369,9 @@ class ArtistControllerTest : BaseControllerTest() {
         pinned.musicbrainzMatch shouldBe MusicBrainzMatch.EXACT
         pinned.musicbrainzId shouldBe mbid
         runBlocking {
-            artistRepository.findNeedingMusicBrainzLookup(listOf(created.id)).toList() shouldBe emptyList()
-            artistRepository.findNeedingMusicBrainzEnrichment(listOf(created.id)).toList().map { it.id } shouldBe listOf(created.id)
+            artistRepository.findNeedingMusicBrainzLookup(listOf(created.id), MusicBrainzProperties().recheckAfter.seconds).toList() shouldBe emptyList()
+            artistRepository.findNeedingMusicBrainzEnrichment(listOf(created.id), MusicBrainzProperties().rereadAfter.seconds).toList().map { it.id } shouldBe
+                listOf(created.id)
         }
 
         // A PUT without the field leaves the verdict alone.
@@ -526,8 +528,9 @@ class ArtistControllerTest : BaseControllerTest() {
         after.copy(musicbrainzId = null, musicbrainzMatch = before.musicbrainzMatch, musicbrainzCheckedAt = null, updatedAt = null) shouldBe
             before.copy(musicbrainzCheckedAt = null, updatedAt = null)
         runBlocking {
-            artistRepository.findNeedingMusicBrainzLookup(listOf(created.id)).toList() shouldBe emptyList()
-            artistRepository.findNeedingMusicBrainzEnrichment(listOf(created.id)).toList().map { it.id } shouldBe listOf(created.id)
+            artistRepository.findNeedingMusicBrainzLookup(listOf(created.id), MusicBrainzProperties().recheckAfter.seconds).toList() shouldBe emptyList()
+            artistRepository.findNeedingMusicBrainzEnrichment(listOf(created.id), MusicBrainzProperties().rereadAfter.seconds).toList().map { it.id } shouldBe
+                listOf(created.id)
         }
 
         // The same id again changes nothing.
@@ -593,7 +596,7 @@ class ArtistControllerTest : BaseControllerTest() {
             description shouldBe "Resident DJ der Dämonenball-Nächte."
         }
         runBlocking {
-            artistRepository.findNeedingMusicBrainzLookup(listOf(created.id)).toList() shouldBe emptyList()
+            artistRepository.findNeedingMusicBrainzLookup(listOf(created.id), MusicBrainzProperties().recheckAfter.seconds).toList() shouldBe emptyList()
             rejectionStore.rejectedIds(created.id) shouldBe setOf(MBID)
         }
         // A row with no EXACT match changes nothing.

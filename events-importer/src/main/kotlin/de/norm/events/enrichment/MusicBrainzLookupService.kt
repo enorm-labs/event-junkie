@@ -13,6 +13,7 @@ import de.norm.events.scraper.isStatusWord
 import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlinx.coroutines.flow.filter
 import org.springframework.stereotype.Service
+import java.time.Instant
 import kotlin.time.TimeMark
 import kotlin.time.TimeSource
 
@@ -25,9 +26,10 @@ import kotlin.time.TimeSource
  *
  * **Every tick also drains the backfill.** The rows imports touched since the last tick come first;
  * the slice is then filled up to [MusicBrainzProperties.maxPerRun] with the oldest rows nobody has
- * looked at. `importer.musicbrainz.unchecked` shows it draining, and stays at zero afterwards. The
- * tick is the only caller and never overlaps itself, so no lock guards the slice (#1604). The tick
- * also sets the pass a deadline, so a MusicBrainz brownout cannot hold it for hours (#2896).
+ * looked at, then the NONE and AMBIGUOUS rows older than [MusicBrainzProperties.recheckAfter],
+ * because MusicBrainz grows (#7400). An EXACT row is never looked up again by name. The tick is the
+ * only caller and never overlaps itself, so no lock guards the slice (#1604), and it sets the pass a
+ * deadline, so a MusicBrainz brownout cannot hold it for hours (#2896).
  *
  * **A status word is never matched** (#5569): `WIRD` or `Abgesagt` is a notice billed as an act, so it is stored
  * AMBIGUOUS without a search. AMBIGUOUS keeps it out of the enrichment, which reads EXACT, and out of the Discogs
@@ -69,13 +71,14 @@ class MusicBrainzLookupService(
         deadline: TimeMark = LookupPass.noDeadline()
     ): LookupPass {
         if (!properties.enabled) return LookupPass.OFF
+        val staleSeconds = properties.recheckAfter.seconds
         val candidates =
             artistCandidateSlice(
                 touchedArtistIds,
                 limit = properties.maxPerRun,
-                touchedRows = { ids -> artistRepository.findNeedingMusicBrainzLookup(ids).filter { backoff.isDue(it.requiredId()) } },
+                touchedRows = { ids -> artistRepository.findNeedingMusicBrainzLookup(ids, staleSeconds).filter { backoff.isDue(it.requiredId()) } },
                 backfillRows = { room ->
-                    artistRepository.findUncheckedByMusicBrainz(room + backoff.waiting).filter { backoff.isDue(it.requiredId()) }
+                    artistRepository.findMusicBrainzLookupBackfill(staleSeconds, room + backoff.waiting).filter { backoff.isDue(it.requiredId()) }
                 }
             )
         return LookupPass.drain("MusicBrainz lookup", candidates, deadline) { artist ->
@@ -99,11 +102,28 @@ class MusicBrainzLookupService(
                 logger.info { "Artist $id '${artist.name}' is a status word, not an act; stored AMBIGUOUS without a search" }
                 MusicBrainzVerdict.AMBIGUOUS
             } else {
-                unlessHeldElsewhere(id, MusicBrainzMatcher.decide(artist.name, client.search(artist.name), rejectionStore.rejectedIds(id)))
+                val decided = MusicBrainzMatcher.decide(artist.name, client.search(artist.name), rejectionStore.rejectedIds(id))
+                unlessHeldElsewhere(id, unlessTieBrokenOnRecheck(artist, decided))
             }
         metrics.recordMusicBrainzLookup(verdict.match.name.lowercase())
         artistRepository.storeMusicBrainzVerdict(id, verdict.match.name, verdict.musicbrainzId)
         if (verdict.match == MusicBrainzMatch.NONE) reportHead(artist.name)
+    }
+
+    /**
+     * A recheck keeps its stored NONE or AMBIGUOUS verdict when only the `country = DE` tie-break would make it EXACT.
+     * Such a recheck mostly finds a German namesake MusicBrainz gained since, not the act (#7400).
+     */
+    private fun unlessTieBrokenOnRecheck(
+        artist: ArtistEntity,
+        verdict: MusicBrainzVerdict
+    ): MusicBrainzVerdict {
+        val checkedAt = artist.musicbrainzCheckedAt
+        val stored = MusicBrainzMatch.valueOf(artist.musicbrainzMatch)
+        val recheck = stored in RECHECKED && checkedAt != null && checkedAt < Instant.now().minus(properties.recheckAfter)
+        if (!recheck || !verdict.byTieBreak) return verdict
+        logger.info { "Recheck of artist ${artist.id} '${artist.name}' matches ${verdict.musicbrainzId} by country=DE only; kept $stored" }
+        return MusicBrainzVerdict(stored)
     }
 
     private suspend fun unlessHeldElsewhere(
@@ -138,5 +158,6 @@ class MusicBrainzLookupService(
     private companion object {
         const val STATE_ERROR = "error"
         const val STATE_RETRY = "retry"
+        val RECHECKED = setOf(MusicBrainzMatch.NONE, MusicBrainzMatch.AMBIGUOUS)
     }
 }

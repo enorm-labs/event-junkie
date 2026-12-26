@@ -21,6 +21,7 @@ import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.r2dbc.core.await
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TestTimeSource
@@ -91,7 +92,7 @@ class MusicBrainzLookupServiceIntegrationTest : BaseControllerTest() {
             storedAccept.musicbrainzMatch shouldBe MusicBrainzMatch.EXACT.name
             storedAccept.musicbrainzId shouldBe "mbid-de"
             storedAccept.name shouldBe "Accept"
-            artistRepository.findNeedingMusicBrainzLookup(setOf(acceptId)).toList() shouldBe emptyList()
+            artistRepository.findNeedingMusicBrainzLookup(setOf(acceptId), MusicBrainzProperties().recheckAfter.seconds).toList() shouldBe emptyList()
 
             val storedPici = artistRepository.findById(requireNotNull(pici.id)).shouldNotBeNull()
             storedPici.musicbrainzMatch shouldBe MusicBrainzMatch.NONE.name
@@ -147,6 +148,89 @@ class MusicBrainzLookupServiceIntegrationTest : BaseControllerTest() {
             artistRepository.save(requireNotNull(artistRepository.findById(id)).copy(websiteUrl = "https://kept.example"))
 
             service().sweep(setOf(id)).stored shouldBe 0
+        }
+    }
+
+    /** Moves the row's verdict and its last rename [days] into the past, as if the sweep had reached it then. */
+    private suspend fun ageVerdict(
+        id: Long,
+        days: Int
+    ) = databaseClient
+        .sql(
+            "UPDATE events.artist SET musicbrainz_checked_at = now() - interval '$days days', " +
+                "name_changed_at = now() - interval '${days + 1} days' WHERE id = $id"
+        ).await()
+
+    @Test
+    fun `a NONE or AMBIGUOUS verdict older than 90 days is looked up again, a younger one and an EXACT one are not (#7400)`() {
+        runBlocking {
+            val stale = requireNotNull(artist("Stale None").id)
+            val staleAmbiguous = requireNotNull(artist("Stale Ambiguous").id)
+            val fresh = requireNotNull(artist("Fresh None").id)
+            val exact = requireNotNull(artist("Old Exact").id)
+            artistRepository.storeMusicBrainzVerdict(stale, MusicBrainzMatch.NONE.name, null)
+            artistRepository.storeMusicBrainzVerdict(staleAmbiguous, MusicBrainzMatch.AMBIGUOUS.name, null)
+            artistRepository.storeMusicBrainzVerdict(fresh, MusicBrainzMatch.NONE.name, null)
+            artistRepository.storeMusicBrainzVerdict(exact, MusicBrainzMatch.EXACT.name, "mbid-old")
+            ageVerdict(stale, 91)
+            ageVerdict(staleAmbiguous, 91)
+            ageVerdict(fresh, 89)
+            ageVerdict(exact, 400)
+            coEvery { client.search("Stale None") } returns listOf(candidate("Stale None", "mbid-new"))
+            coEvery { client.search("Stale Ambiguous") } returns emptyList()
+
+            service().sweep(setOf(stale, staleAmbiguous, fresh, exact)).stored shouldBe 2
+
+            val found = requireNotNull(artistRepository.findById(stale))
+            found.musicbrainzMatch shouldBe MusicBrainzMatch.EXACT.name
+            found.musicbrainzId shouldBe "mbid-new"
+            matchOf(staleAmbiguous) shouldBe MusicBrainzMatch.NONE.name
+            matchOf(fresh) shouldBe MusicBrainzMatch.NONE.name
+            requireNotNull(artistRepository.findById(exact)).musicbrainzId shouldBe "mbid-old"
+            coVerify(exactly = 0) { client.search("Fresh None") }
+            coVerify(exactly = 0) { client.search("Old Exact") }
+        }
+    }
+
+    @Test
+    fun `a recheck keeps its verdict when only the country=DE tie-break would match, a first lookup does not (#7400)`() {
+        runBlocking {
+            val stale = requireNotNull(artist("Mono").id)
+            artistRepository.storeMusicBrainzVerdict(stale, MusicBrainzMatch.AMBIGUOUS.name, null)
+            ageVerdict(stale, 91)
+            val fresh = requireNotNull(artist("Lux").id)
+            coEvery { client.search("Mono") } returns listOf(candidate("Mono", "mono-jp", "JP"), candidate("Mono", "mono-de", "DE"))
+            coEvery { client.search("Lux") } returns listOf(candidate("Lux", "lux-fr", "FR"), candidate("Lux", "lux-de", "DE"))
+
+            service().sweep(setOf(stale, fresh)).stored shouldBe 2
+
+            val kept = requireNotNull(artistRepository.findById(stale))
+            kept.musicbrainzMatch shouldBe MusicBrainzMatch.AMBIGUOUS.name
+            kept.musicbrainzId.shouldBeNull()
+            artistRepository.findNeedingMusicBrainzLookup(setOf(stale), MusicBrainzProperties().recheckAfter.seconds).toList() shouldBe emptyList()
+            requireNotNull(artistRepository.findById(fresh)).musicbrainzId shouldBe "lux-de"
+        }
+    }
+
+    @Test
+    fun `the backfill serves the unchecked rows first, then the stale verdicts oldest first (#7400)`() {
+        runBlocking {
+            val older = requireNotNull(artist("Older").id)
+            val newer = requireNotNull(artist("Newer").id)
+            artistRepository.storeMusicBrainzVerdict(older, MusicBrainzMatch.NONE.name, null)
+            artistRepository.storeMusicBrainzVerdict(newer, MusicBrainzMatch.NONE.name, null)
+            ageVerdict(older, 200)
+            ageVerdict(newer, 100)
+            val unchecked = requireNotNull(artist("Unchecked").id)
+            coEvery { client.search(any()) } returns emptyList()
+
+            // Room for two: the unchecked row, then the older stale one — not the newer.
+            service(maxPerRun = 2).sweep(emptySet()).stored shouldBe 2
+
+            matchOf(unchecked) shouldBe MusicBrainzMatch.NONE.name
+            coVerify { client.search("Older") }
+            coVerify(exactly = 0) { client.search("Newer") }
+            artistRepository.findMusicBrainzLookupBackfill(MusicBrainzProperties().recheckAfter.seconds, 10).toList().map { it.id } shouldBe listOf(newer)
         }
     }
 
@@ -285,7 +369,7 @@ class MusicBrainzLookupServiceIntegrationTest : BaseControllerTest() {
             stored.websiteUrl.shouldBeNull()
             stored.bandcampUrl.shouldBeNull()
             coVerify(exactly = 0) { client.search("WIRD") }
-            artistRepository.findNeedingMusicBrainzEnrichment(setOf(wird)).toList() shouldBe emptyList()
+            artistRepository.findNeedingMusicBrainzEnrichment(setOf(wird), MusicBrainzProperties().rereadAfter.seconds).toList() shouldBe emptyList()
             discogsRepository.findNeedingDiscogsLookup(setOf(wird)).toList() shouldBe emptyList()
             artistRepository.findById(wire).shouldNotBeNull().musicbrainzId shouldBe "mbid-wire"
         }

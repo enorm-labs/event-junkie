@@ -155,10 +155,15 @@ person corrects it in the admin API. That edit pins the name, and the enrichment
 
 Amended 2026-10-07 ([#2827](https://github.com/enorm-labs/event-junkie/issues/2827)): a person can set the MBID by hand.
 This is for an `AMBIGUOUS` name that several MusicBrainz artists carry, such as `Wanda`. The admin API takes
-`musicbrainzId` on an artist and stores it as an `EXACT` verdict. The sweep looks up a name again only when it is
-`UNCHECKED` or renamed after the verdict. The verdict is written after the save, so a rename in the same request does not
-queue the name again. A later rename does, and the sweep can then replace the hand-set id. Set the id again after a
-rename.
+`musicbrainzId` on an artist and stores it as an `EXACT` verdict. The sweep looks up a name again when it is
+`UNCHECKED`, or renamed after the verdict. It also looks up a `NONE` or `AMBIGUOUS` name again when the verdict is older
+than `app.musicbrainz.recheck-after`, 90 days by default ([#7400](https://github.com/enorm-labs/event-junkie/issues/7400)).
+A recheck keeps its verdict when only the `country = DE` tie-break of rule 2 would make it `EXACT`. Such a
+recheck mostly finds a German namesake that MusicBrainz gained after the first lookup. It never looks up an `EXACT`
+name again by name. The verdict is written after the save, so a rename in the same request
+does not queue the name again. A later rename does, and the sweep can then replace the hand-set id. Set the id again
+after a rename. Step C reads an `EXACT` entity again when its last read is older than `app.musicbrainz.reread-after`,
+180 days by default. The read fills empty columns only, so a hand-set value stays.
 
 What is stored per artist in step B: `musicbrainz_id` (nullable), `musicbrainz_match` (`EXACT`, `AMBIGUOUS`, `NONE`,
 `UNCHECKED`), `musicbrainz_checked_at`. Nothing else.
