@@ -25,17 +25,18 @@ class SurpriseWebsiteImporterTest {
             FetchResult.Success(
                 document = fixtureDocument("surprise/surprise-overview.html", sourceUrl),
                 etag = "\"4cbe-surprise\"",
-                lastModified = "Fri, 16 Oct 2026 18:00:00 GMT"
+                lastModified = "Sat, 26 Dec 2026 09:00:00 GMT"
             )
     }
 
     @Test
-    fun `importEvents reads the weekend from one page`() =
+    fun `importEvents reads every night from one page`() =
         runTest {
             val result = importer.importEvents(sourceUrl)
 
             result.shouldBeInstanceOf<ImportResult.Success>()
-            result.events shouldHaveSize 2
-            result.events.map { it.sourceId } shouldBe listOf("surprise:2026-10-16", "surprise:2026-10-17")
+            result.events shouldHaveSize 4
+            result.events.map { it.sourceId } shouldBe
+                listOf("surprise:2026-12-24", "surprise:2026-12-25", "surprise:2026-12-26", "surprise:2026-12-31")
         }
 }
