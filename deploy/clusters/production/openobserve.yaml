@@ -116,21 +116,18 @@ spec:
       # application. This errs toward the recoverable mistake.
       ZO_COMPACT_DATA_RETENTION_DAYS: "14"
 
-      # **The memtable never rotates on size, because the default cannot be reached (#625).** In `v0.92.2`,
-      # `writer.rs:68` rejects a write with `MemoryTableOverflowError` once the **global** gauge
-      # `zo_ingest_memtable_arrow_bytes` reaches `ZO_MEM_TABLE_MAX_SIZE`, derived when unset as
-      # `mem_total / 4` of the **cgroup** limit — 256 MiB against `limits.memory: 1Gi`. But `writer.rs:706`
-      # rotates a memtable only when **that one table** passes `ZO_MAX_FILE_SIZE_IN_MEMORY`, default
-      # **512 MB**. One table cannot reach 512 MB while all of them may not exceed 256 MiB, so the only
-      # rotation is the 600s age check: the pod accumulates ten minutes of batches, hits the ceiling and
-      # returns 503 until the timer fires. Over 48 hours that lost ~51% of post-filter metric points and
-      # 74% of k8s event logs.
+      # **The memtable's share of the memory budget, and when a memtable rotates.** Since v1.3.0 the pod takes
+      # `ZO_MEMORY_BUDGET_PERCENT` (80) of `limits.memory` and splits it by the `ZO_MEMORY_RATIO_*` of every
+      # consumer that is on; writes get `MemoryTableOverflowError` (503) once all memtables together reach
+      # their share. With the defaults on this single node the shares add up to 153 and the memtable takes
+      # 80 of them, about 640 MiB of 1536Mi. **50, so that a stalled flush ends in 503s at about 500 MiB, not
+      # in an OOM kill near ADR-015's 1.5 GB ceiling.** The other consumers' shares grow by what it gives up.
+      ZO_MEMORY_RATIO_MEMTABLE: "50"
       #
-      # **32 MB, not something closer to the ceiling.** Writers are one per `(bucket, org, stream_type)`,
-      # a handful; six full tables at 32 MB is 192 MB against 256 MiB, at 64 MB the worst case is over it.
-      # Raising the memory limit does not work — reaching the default by sizing alone needs 4 GiB. The cost
-      # is more, smaller Parquet files, which the compactor merges every 10s; a rejected write is data that
-      # no longer exists.
+      # **32 MB, not the derived default of a quarter of that share (~125 MB).** A memtable rotates on this size
+      # or on the 600s age check. Small tables keep resident memory low; the compactor merges the extra
+      # Parquet files every 10s. Under v0.92.2 the default could not be reached at all, and lost half the
+      # metric points (#625).
       ZO_MAX_FILE_SIZE_IN_MEMORY: "32"
 
       # **The disk cache sizes itself from the node's disk, not from the claim (#1521).** Unset,
@@ -235,7 +232,7 @@ spec:
         # with every default collector on (its config step had not run yet, CLUSTER_BOOTSTRAP.md § The
         # reboot-pending metric) created 260 metric streams, and fifteen PromQL evaluations in a burst from
         # `deploy/alerts/apply.sh --check` met them — and a limit the operator's own check can trip has
-        # stopped being a test. Staging's file has the sizing argument: the memtable ceiling becomes 384 MiB,
+        # stopped being a test. Staging's file has the sizing argument: the memtable gets about 500 MiB of it,
         # and `cpu: "1"` keeps the worker pool at two whatever this says.
         memory: "1536Mi"
         cpu: "1"
