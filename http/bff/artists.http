@@ -38,6 +38,10 @@ Accept: application/json
 GET {{bff-host}}/api/artists/{{artist_slug}}
 Accept: application/json
 
+### The promoters whose nights it played in two or more months, up to five (#7373)
+GET {{bff-host}}/api/events/regulars?artist={{artist_slug}}
+Accept: application/json
+
 ### Get artist by unknown slug (expect 404)
 GET {{bff-host}}/api/artists/does-not-exist
 Accept: application/json

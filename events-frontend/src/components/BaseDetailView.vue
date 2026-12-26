@@ -260,6 +260,9 @@ const { compact } = useCompactView()
         </PageSection>
       </slot>
 
+      <!-- Lists derived from the events above, such as a promoter's regulars (#7373). -->
+      <slot name="related" />
+
       <!-- Collapsed and content-gated: history must not bury the forecast, and the depth
            caveat on an empty list would read as an excuse. -->
       <details v-if="past && pastEvents.length">

@@ -1,11 +1,13 @@
 <script lang="ts" setup>
-import { computed } from 'vue'
+import { computed, watch } from 'vue'
 import BaseDetailView from '@/components/BaseDetailView.vue'
 import DetailLinks, { type DetailLink } from '@/components/DetailLinks.vue'
+import RegularsList from '@/components/RegularsList.vue'
 import { serviceIcons } from '@/lib/serviceIcons'
 import { useDetailPage } from '@/composables/useDetailPage'
 import { useLocalePath } from '@/composables/useLocalePath'
 import { usePromoter } from '@/composables/usePromoter'
+import { useRegulars } from '@/composables/useRegulars'
 import { promoterPageMeta } from '@/lib/pageMeta'
 import { promoterKindKey } from '@/lib/promoterKinds'
 import { useI18n } from 'vue-i18n'
@@ -14,6 +16,21 @@ const { t } = useI18n()
 const localePath = useLocalePath()
 
 const { entity: promoter, detail } = useDetailPage('promoter', usePromoter, promoterPageMeta)
+
+// Derived from shared nights (#7373), once the page knows its canonical slug. A failure or an
+// empty answer leaves no trace.
+const { data: regularsData, run: loadRegulars } = useRegulars(
+  'promoter',
+  () => promoter.value?.slug ?? '',
+)
+const regulars = computed(() => (Array.isArray(regularsData.value) ? regularsData.value : []))
+watch(
+  () => promoter.value?.slug,
+  (slug) => {
+    if (slug) void loadRegulars()
+  },
+  { immediate: true },
+)
 
 const kindLabel = computed(() => {
   const key = promoterKindKey(promoter.value?.kind)
@@ -56,5 +73,13 @@ const links = computed(() =>
 
     <!-- 24 px under the description, not 32: the links belong to it. The venue page's shape. -->
     <DetailLinks :links="links" class="-mt-2" />
+
+    <template #related>
+      <RegularsList
+        :title="t('detail.regulars.ofPromoter')"
+        :regulars="regulars"
+        base-path="/artists"
+      />
+    </template>
   </BaseDetailView>
 </template>

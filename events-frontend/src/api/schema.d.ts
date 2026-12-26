@@ -1150,6 +1150,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/events/regulars": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get the acts a promoter keeps booking, or the promoters an act keeps playing for
+         * @description Give exactly one of `promoter` and `artist`. With `promoter`, up to 8 acts who played its nights in at least 2 calendar months; with `artist`, up to 5 promoters whose nights it played in at least 2 months. Months, not nights, so a run of dates counts once. Past and upcoming nights count, cancelled ones do not. Most shared months first, then the latest shared night. A promoter credited as an act, a venue, a media partner or a sponsor is never listed and lists no one. Empty when the slug is unknown; 400 when both or neither parameter is given.
+         */
+        get: operations["regulars"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/events/feed": {
         parameters: {
             query?: never;
@@ -3134,6 +3154,25 @@ export interface components {
             status: string;
             /** @description Whether that date is sold out */
             soldOut: boolean;
+        };
+        /** @description An act or promoter that shares nights with the one asked about */
+        RegularResponse: {
+            /**
+             * @description Slug of the act or promoter, for its page
+             * @example sam-prekop
+             */
+            slug: string;
+            /**
+             * @description Display name of the act or promoter
+             * @example Sam Prekop
+             */
+            name: string;
+            /**
+             * Format: int32
+             * @description Calendar months in which the two shared a night, past and upcoming, cancelled nights left out. At least 2.
+             * @example 4
+             */
+            monthCount: number;
         };
         SessionResponse: {
             account?: components["schemas"]["AccountResponse"] | null;
@@ -5243,6 +5282,37 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["EventSummaryResponse"][];
+                };
+            };
+        };
+    };
+    regulars: {
+        parameters: {
+            query?: {
+                /**
+                 * @description Slug of the promoter whose regular acts to list.
+                 * @example puschen
+                 */
+                promoter?: string;
+                /**
+                 * @description Slug of the act whose regular promoters to list.
+                 * @example sam-prekop
+                 */
+                artist?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RegularResponse"][];
                 };
             };
         };

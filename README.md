@@ -59,7 +59,7 @@ Concerts, club nights, comedy, festivals and more in and around Berlin, in one f
 - **A calendar** for planning a month ahead, and **a map** that finds what is on near you and pulses what is on right now.
 - **Event pages with the details that matter**: doors and set times, the spoken language of a comedy night, related events, and **share** or
   **add to calendar** in one menu.
-- **A page for every venue, artist and promoter**, with everything coming up there. Venues show their type, capacity and what they say about themselves —
+- **A page for every venue, artist and promoter**, with everything coming up there, and the acts and promoters that keep sharing nights. Venues show their type, capacity and what they say about themselves —
   awareness team, step-free access, cash only.
 - **Follow** artists, venues and promoters with an optional account, signed in by e-mail link or a passkey, with no password, and see what they have coming up on
   one **Following** page. **Save a search** there too, with how many events match it. **Wait for an act** that has never played

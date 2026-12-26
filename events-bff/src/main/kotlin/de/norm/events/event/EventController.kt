@@ -21,6 +21,7 @@ import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.web.bind.annotation.RestController
+import org.springframework.web.server.ResponseStatusException
 import org.springframework.web.server.ServerWebExchange
 import java.time.Clock
 import java.time.LocalDate
@@ -40,6 +41,7 @@ class EventController(
     private val cache: ResponseCache,
     /** Views and outbound clicks, with no visitor in them (#482). Outside the cache, like [metrics]. */
     private val counters: Counters,
+    private val regularsRepository: RegularsRepository,
     private val clock: Clock
 ) {
     @GetMapping
@@ -163,7 +165,50 @@ class EventController(
             .also { metrics.recordServed(BffMetrics.ENDPOINT_RELATED, it.size) }
     }
 
+    @GetMapping("/regulars")
+    @Operation(
+        summary = "Get the acts a promoter keeps booking, or the promoters an act keeps playing for",
+        description =
+            "Give exactly one of `promoter` and `artist`. With `promoter`, up to 8 acts who played its nights in at least 2 " +
+                "calendar months; with `artist`, up to 5 promoters whose nights it played in at least 2 months. Months, not nights, " +
+                "so a run of dates counts once. Past and upcoming nights count, cancelled ones do not. Most shared months first, " +
+                "then the latest shared night. A promoter credited as an act, " +
+                "a venue, a media partner or a sponsor is never listed and lists no one. Empty when the slug is unknown; " +
+                "400 when both or neither parameter is given."
+    )
+    suspend fun regulars(
+        @Parameter(description = "Slug of the promoter whose regular acts to list.", example = "puschen")
+        @RequestParam(required = false)
+        promoter: String?,
+        @Parameter(description = "Slug of the act whose regular promoters to list.", example = "sam-prekop")
+        @RequestParam(required = false)
+        artist: String?,
+        exchange: ServerWebExchange
+    ): List<RegularResponse> {
+        REGULARS_PARAMS.rejectUnknownIn(exchange)
+        val promoterSlug = promoter?.trim()?.takeIf { it.isNotEmpty() }
+        val artistSlug = artist?.trim()?.takeIf { it.isNotEmpty() }
+        if ((promoterSlug == null) == (artistSlug == null)) {
+            throw ResponseStatusException(HttpStatus.BAD_REQUEST, "Give exactly one of 'promoter' and 'artist'")
+        }
+        return cache.get(RegularsKey(promoterSlug, artistSlug)) {
+            if (promoterSlug != null) {
+                regularsRepository.artistsOf(promoterSlug, PROMOTER_REGULARS_LIMIT)
+            } else {
+                regularsRepository.promotersOf(requireNotNull(artistSlug), ARTIST_REGULARS_LIMIT)
+            }
+        }
+    }
+
     private companion object {
+        /** Two rows of a promoter page's list. */
+        const val PROMOTER_REGULARS_LIMIT = 8
+
+        /** An act plays for few promoters often; more than five is a long tail. */
+        const val ARTIST_REGULARS_LIMIT = 5
+
+        val REGULARS_PARAMS = QueryParameters.accepting(QueryParameters.named("promoter", "artist"))
+
         /** The filter fields come from [EventFilterParams]; the names of [EventDateRangeParams] and paging are listed here. */
         val SEARCH_PARAMS =
             QueryParameters.accepting(
@@ -219,4 +264,9 @@ private data class DetailKey(
 
 private data class RelatedKey(
     val slug: String
+)
+
+private data class RegularsKey(
+    val promoterSlug: String?,
+    val artistSlug: String?
 )
