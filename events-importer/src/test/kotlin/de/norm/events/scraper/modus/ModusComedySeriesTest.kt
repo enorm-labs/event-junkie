@@ -116,6 +116,31 @@ class ModusComedySeriesTest {
     }
 
     @Test
+    fun `a solo programme whose description names a comedian's trade is comedy and bills the comedian`() {
+        // #7402: Modus states no category, and these three read as concerts from the title alone.
+        val programmes =
+            mapOf(
+                "Yorick Thiede - Polygon" to
+                    "In der Mitte von Yorick Thiedes zweitem Programm \"Polygon\" gibt es eine Pause! " +
+                    "Des Weiteren greift der Internet-Nischen-Comedian erneut zu Sätzen.",
+                "Andy Strauß - Dosenpfandbetrug" to "Ein pfiffiger Etikettenschwindel mit Andy Strauß. Ist es Comedy? Ist es Kabarett?",
+                "Ludwig Benecke" to "Als Ingenieur mit Schweizer Wurzeln hat Ludwig Benecke die sichere Karriere für Comedy aufgegeben."
+            )
+        programmes.forEach { (title, text) ->
+            val description = Jsoup.parseBodyFragment("""<div class="event-description"><p>$text</p></div>""").selectFirst(".event-description")
+            val eventType = modusEventType(title, text)
+            eventType shouldBe EventType.COMEDY.name
+            modusLineup(title, eventType, description).map { it.name } shouldBe listOf(title.substringBefore(" - "))
+        }
+    }
+
+    @Test
+    fun `a concert whose description names no comedian's trade stays a concert`() {
+        modusEventType("Too Many Zooz - Audio Lipstick Tour", "Die Brass-House-Band aus New York kommt mit neuem Album.") shouldBe EventType.CONCERT.name
+        modusEventType("Off-Season", "A night of house music, with sounds by DJ Someone.") shouldBe EventType.PARTY.name
+    }
+
+    @Test
     fun `keeps an act's dash-joined tour or record name as before`() {
         listOf("Yorick Thiede - Polygon", "Andy Strauß - Dosenpfandbetrug", "Spree vom Weizen - Poetry Slam & Stand Up Show").forEach { title ->
             val eventType = modusEventType(title)
