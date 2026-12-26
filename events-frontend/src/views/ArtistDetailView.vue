@@ -33,20 +33,8 @@ watch(artist, (found) => {
   }
 })
 
-// Derived from shared nights (#7373), once the page knows its canonical slug. A failure or an
-// empty answer leaves no trace.
-const { data: regularsData, run: loadRegulars } = useRegulars(
-  'artist',
-  () => artist.value?.slug ?? '',
-)
-const regulars = computed(() => (Array.isArray(regularsData.value) ? regularsData.value : []))
-watch(
-  () => artist.value?.slug,
-  (slug) => {
-    if (slug) void loadRegulars()
-  },
-  { immediate: true },
-)
+const promoters = useRegulars('artist', () => artist.value?.slug)
+const venues = useRegulars('artist', () => artist.value?.slug, 'venue')
 
 // Listening first, since that is what most visitors came for; then the act's own channels and the
 // reference sites. The brand labels stay as they are; only "Website" is
@@ -131,8 +119,13 @@ const descriptionCredit = computed(() =>
     <template #related>
       <RegularsList
         :title="t('detail.regulars.ofArtist')"
-        :regulars="regulars"
+        :regulars="promoters"
         base-path="/promoters"
+      />
+      <RegularsList
+        :title="t('detail.regulars.ofArtistVenues')"
+        :regulars="venues"
+        base-path="/venues"
       />
     </template>
   </BaseDetailView>

@@ -1158,8 +1158,8 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Get the acts a promoter keeps booking, or the promoters an act keeps playing for
-         * @description Give exactly one of `promoter` and `artist`. With `promoter`, up to 8 acts who played its nights in at least 2 calendar months; with `artist`, up to 5 promoters whose nights it played in at least 2 months. Months, not nights, so a run of dates counts once. Past and upcoming nights count, cancelled ones do not. Most shared months first, then the latest shared night. A promoter credited as an act, a venue, a media partner or a sponsor is never listed and lists no one. Empty when the slug is unknown; 400 when both or neither parameter is given.
+         * Get the acts a promoter or a venue keeps booking, or the promoters and venues an act keeps playing
+         * @description Give exactly one of `promoter`, `venue` and `artist`. With `promoter` or `venue`, up to 8 acts who played its nights in at least 2 calendar months. With `artist`, up to 5 promoters (`with=promoter`, the default) or venues (`with=venue`) whose nights it played in at least 2 months. Months, not nights, so a run of dates counts once. Past and upcoming nights count, cancelled ones do not, and a relocated night does not count for the venue it left. Most shared months first, then the latest shared night. A promoter credited as an act, a venue, a media partner or a sponsor is never listed and lists no one. Empty when the slug is unknown; 400 when not exactly one subject is given, or `with` comes without `artist` or names something else.
          */
         get: operations["regulars"];
         put?: never;
@@ -5295,10 +5295,20 @@ export interface operations {
                  */
                 promoter?: string;
                 /**
-                 * @description Slug of the act whose regular promoters to list.
+                 * @description Slug of the venue whose regular acts to list.
+                 * @example minimal-bar
+                 */
+                venue?: string;
+                /**
+                 * @description Slug of the act whose regular promoters or venues to list.
                  * @example sam-prekop
                  */
                 artist?: string;
+                /**
+                 * @description With `artist`: `promoter` (the default) or `venue`.
+                 * @example venue
+                 */
+                with?: string;
             };
             header?: never;
             path?: never;

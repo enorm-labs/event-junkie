@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { computed, watch } from 'vue'
+import { computed } from 'vue'
 import BaseDetailView from '@/components/BaseDetailView.vue'
 import DetailLinks, { type DetailLink } from '@/components/DetailLinks.vue'
 import RegularsList from '@/components/RegularsList.vue'
@@ -17,20 +17,7 @@ const localePath = useLocalePath()
 
 const { entity: promoter, detail } = useDetailPage('promoter', usePromoter, promoterPageMeta)
 
-// Derived from shared nights (#7373), once the page knows its canonical slug. A failure or an
-// empty answer leaves no trace.
-const { data: regularsData, run: loadRegulars } = useRegulars(
-  'promoter',
-  () => promoter.value?.slug ?? '',
-)
-const regulars = computed(() => (Array.isArray(regularsData.value) ? regularsData.value : []))
-watch(
-  () => promoter.value?.slug,
-  (slug) => {
-    if (slug) void loadRegulars()
-  },
-  { immediate: true },
-)
+const regulars = useRegulars('promoter', () => promoter.value?.slug)
 
 const kindLabel = computed(() => {
   const key = promoterKindKey(promoter.value?.kind)
@@ -75,11 +62,7 @@ const links = computed(() =>
     <DetailLinks :links="links" class="-mt-2" />
 
     <template #related>
-      <RegularsList
-        :title="t('detail.regulars.ofPromoter')"
-        :regulars="regulars"
-        base-path="/artists"
-      />
+      <RegularsList :title="t('detail.regulars.acts')" :regulars="regulars" base-path="/artists" />
     </template>
   </BaseDetailView>
 </template>

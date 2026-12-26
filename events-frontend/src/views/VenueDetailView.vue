@@ -10,6 +10,7 @@ import { useLocalePath } from '@/composables/useLocalePath'
 import { useDetailPage } from '@/composables/useDetailPage'
 import { venuePageMeta } from '@/lib/pageMeta'
 import { useVenue } from '@/composables/useVenue'
+import { useRegulars } from '@/composables/useRegulars'
 import { useI18n } from 'vue-i18n'
 import { useStructuredData } from '@/composables/useStructuredData'
 import { venuePageJsonLd } from '@/lib/structuredData'
@@ -19,6 +20,7 @@ import { venuePosition } from '@/lib/mapPins'
 import { programmeLink } from '@/lib/programmeLink'
 import { venueClosure } from '@/lib/venueClosure'
 import PageSection from '@/components/PageSection.vue'
+import RegularsList from '@/components/RegularsList.vue'
 import SectionLabel from '@/components/SectionLabel.vue'
 import VenueGettingThere from '@/components/VenueGettingThere.vue'
 import OutboundMark from '@/components/OutboundMark.vue'
@@ -29,6 +31,7 @@ import { TEXT_LINK_CLASS, UNDERLINED_LINK_CLASS } from '@/lib/utils'
 const { t, locale } = useI18n()
 
 const { entity: venue, detail } = useDetailPage('venue', useVenue, venuePageMeta)
+const regulars = useRegulars('venue', () => venue.value?.slug)
 
 const addressLine = computed(() => venueLocationLine(venue.value))
 
@@ -280,5 +283,9 @@ const programme = computed(() => {
         <VenueGettingThere :place="venue" :stops="venue?.nearbyStops" />
       </div>
     </PageSection>
+
+    <template #related>
+      <RegularsList :title="t('detail.regulars.acts')" :regulars="regulars" base-path="/artists" />
+    </template>
   </BaseDetailView>
 </template>

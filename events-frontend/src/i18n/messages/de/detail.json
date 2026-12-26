@@ -47,7 +47,8 @@
     }
   },
   "regulars": {
-    "ofPromoter": "Stammgäste",
-    "ofArtist": "Spielt oft für"
+    "acts": "Stammgäste",
+    "ofArtist": "Spielt oft für",
+    "ofArtistVenues": "Oft zu Gast in"
   }
 }

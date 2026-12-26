@@ -1,14 +1,18 @@
 <script lang="ts" setup>
 /**
- * The acts a promoter keeps booking, or the promoters an act keeps playing for (#7373), most
- * frequent first. Names only: a count per row read as a date ("in 7 months"). Renders nothing for
- * an empty list: an extra, like "More like this".
+ * The acts a promoter or a venue keeps booking, or the promoters or venues an act keeps playing
+ * (#7373, #7388), most frequent first. Names only: a count per row read as a date ("in 7
+ * months"). Renders nothing for an empty list: an extra, like "More like this".
  */
 import PageSection from '@/components/PageSection.vue'
 import { useLocalePath } from '@/composables/useLocalePath'
 import type { Regular } from '@/api/types'
 
-defineProps<{ title: string; regulars: Regular[]; basePath: '/artists' | '/promoters' }>()
+defineProps<{
+  title: string
+  regulars: Regular[]
+  basePath: '/artists' | '/promoters' | '/venues'
+}>()
 
 const localePath = useLocalePath()
 
