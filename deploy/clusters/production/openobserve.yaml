@@ -159,6 +159,12 @@ spec:
       # Nobody decided on them: off on the same principle as `ZO_TELEMETRY` above.
       ZO_SYNTHETICS_ENABLED: "false"
 
+      # **Off because chart 1.3 turned them on.** Usage reporting writes per-request usage rows into the
+      # `_meta` org, which is work and storage nobody reads. The profiling flag only shows the Profiles page;
+      # nothing here sends profiles. Off on the same principle as synthetics above.
+      ZO_USAGE_REPORTING_ENABLED: "false"
+      ZO_FEATURE_PROFILING_ENABLED: "false"
+
       # **An alert has to have a destination, and every in-cluster URL is refused.** `POST /api/v2/{org}/alerts`
       # returns `Alert destination or workflows is required`, and every destination inside the cluster gets
       # `400 Destination URL blocked by SSRF guard`. `config.rs:1177` offers two ways out:
