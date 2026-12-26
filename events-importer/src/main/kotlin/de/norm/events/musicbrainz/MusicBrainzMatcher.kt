@@ -50,6 +50,8 @@ object MusicBrainzMatcher {
     // The lookahead leaves the space after a conjunction for the next one: "a und and b" is "a & & b".
     private val CONJUNCTIONS = Regex(" (?:and|und|&)(?= )")
     private val WHITESPACE = Regex("\\s+")
+    private val DASHES = Regex("[\u2010-\u2014\u2212]")
+    private val APOSTROPHES = Regex("[\u2018\u2019\u02BC]")
     private val HEAD_SEPARATOR = Regex("\\s+[-–—]\\s+|:\\s+")
     private val DIGITS_ONLY = Regex("\\d+")
 
@@ -57,10 +59,13 @@ object MusicBrainzMatcher {
      * The comparison form of a name: NFKD without accents, lowercased with `ß` as `ss` and a final
      * `ς` as `σ` (as the script's `casefold` reads them), `&`/`and`/`und` as one word, whitespace
      * collapsed, and trailing punctuation dropped. `Motörhead` and `Motorhead` fold alike; `Weißglut` and `WEISSGLUT` do, and so do
-     * `Simon & Garfunkel` and `Simon and Garfunkel`.
+     * `Simon & Garfunkel` and `Simon and Garfunkel`. The typographic dashes and apostrophes MusicBrainz writes read as `-` and `'`,
+     * which NFKD leaves alone: `blink-182` is `blink‐182` (#7419).
      */
     fun fold(name: String): String =
         name
+            .replace(DASHES, "-")
+            .replace(APOSTROPHES, "'")
             .withoutMarks(Normalizer.Form.NFKD)
             .lowercase()
             .replace("ß", "ss")

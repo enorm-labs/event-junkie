@@ -34,11 +34,17 @@ CONTROL = [
 ]
 
 HEAD_SEPARATOR = re.compile(r"\s+[-–—]\s+|:\s+")
+# MusicBrainz writes typographic dashes and apostrophes, which NFKD leaves alone; a venue writes `-` and `'` (#7419).
+# Raise with every change to fold(): the local mirror stores folded names and rebuilds them when this moves.
+FOLD_VERSION = 2
+PLAIN_PUNCTUATION = str.maketrans(
+    dict.fromkeys("\u2010\u2011\u2012\u2013\u2014\u2212", "-") | dict.fromkeys("\u2018\u2019\u02bc", "'")
+)
 
 
 def fold(s):
-    """Casefold, strip accents, collapse whitespace, and read `&` and `and` as one word."""
-    n = unicodedata.normalize("NFKD", s)
+    """Casefold, strip accents, plain dashes and apostrophes, collapse whitespace, `&` and `and` as one word."""
+    n = unicodedata.normalize("NFKD", s.translate(PLAIN_PUNCTUATION))
     n = "".join(c for c in n if not unicodedata.combining(c)).casefold()
     n = re.sub(r"\s+", " ", n).strip(" ")
     # Runs on collapsed, trimmed text, so a name's last word is never a conjunction however it is padded.
