@@ -1,6 +1,7 @@
 # Techno in Berlin
 
-The `spotlight-techno` post reads this note. The door, the photo rules and the customs of a club night belong in a `scene-` note (#7381).
+The `spotlight-techno` post reads this note. The door, the photos and the club formats are in [scene-door-policy.md](scene-door-policy.md), [scene-photo-rules.md](scene-photo-rules.md) and
+[scene-formats.md](scene-formats.md).
 
 ## What the spotlight counts
 
