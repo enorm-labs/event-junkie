@@ -204,6 +204,11 @@ private val NAME_CORRECTIONS: Map<String, String> =
         "sundara" to "Sun Dara",
         "zickekuh" to "Zickekuh",
         "peelingflesh" to "PeelingFlesh",
+        // One act spaced two ways (V392), in the spelling production stores: Lotte Ahoi plays beside both NeoBeos,
+        // Golden Gate bills both BonjourBens, Klunkerkranich both fatlips.
+        "neobeo" to "NeoBeo",
+        "bonjourben" to "BonjourBen",
+        "fatlip" to "fatlip",
         // One act, spaced two ways by two venues.
         "bluesky" to "Blue Sky",
         "plattenpia" to "Platten Pia",

@@ -399,6 +399,13 @@ class ArtistNormalizerTest {
             canonicalArtistName("Sundara") shouldBe "Sun Dara"
             canonicalArtistName("Zicke Kuh") shouldBe "Zickekuh"
             canonicalArtistName("Peeling Flesh") shouldBe "PeelingFlesh"
+            canonicalArtistName("Neo Beo") shouldBe "NeoBeo"
+            canonicalArtistName("Bonjour Ben") shouldBe "BonjourBen"
+            canonicalArtistName("Fat Lip") shouldBe "fatlip"
+            canonicalArtistName("FATLIP") shouldBe "fatlip"
+            // A bare name every venue could bill gets no correction (V392): these twins merge only in the migration.
+            canonicalArtistName("toxic") shouldBe "toxic"
+            canonicalArtistName("Dreadnought") shouldBe "Dreadnought"
             canonicalArtistName("ANKE HACHFELD (Mila Mar)") shouldBe "Anke Hachfeld"
             // Different acts that share a key stay apart.
             canonicalArtistName("DJ Gus") shouldBe "DJ Gus"
