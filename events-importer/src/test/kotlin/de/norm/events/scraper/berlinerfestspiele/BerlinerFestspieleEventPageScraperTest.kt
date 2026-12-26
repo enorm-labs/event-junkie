@@ -42,6 +42,7 @@ class BerlinerFestspieleEventPageScraperTest {
         event.imageUrl!! shouldStartWith "$base/magnoliaPublic/"
         event.description!! shouldStartWith "Der japanische Allround-Künstler Otomo Yoshihide"
         event.artists.map { it.name } shouldBe listOf("Otomo Yoshihide New Jazz Quintet")
+        event.festivalHint shouldBe "Jazzfest Berlin"
     }
 
     @Test

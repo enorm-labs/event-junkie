@@ -1737,7 +1737,7 @@ export interface components {
              */
             noticeEn: string;
             /**
-             * @description Whole words of an event title that link the event to this festival when its days meet the festival's, case ignored. Letters, digits, spaces, `&`, `'` and `-`. Absent or empty links nothing.
+             * @description Whole words of an event title, or of the festival its importer read off the page, that link the event to this festival when its days meet the festival's, case ignored. Letters, digits, spaces, `&`, `'` and `-`. Absent or empty links nothing.
              * @example [
              *       "CTM"
              *     ]

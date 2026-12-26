@@ -66,6 +66,8 @@ data class ScrapedEvent(
      * (ADR-036).
      */
     val lineupSourceUrl: String? = null,
+    /** The festival the page files the event under, when the title does not name it; `FestivalLinker` matches it (#7416). */
+    val festivalHint: String? = null,
     /**
      * Unique identifier from the import source, for idempotent upserts:
      * `"<source-slug>:<event-identifier>"`, e.g. `"privatclub:2026-06-12-the-adicts"`.
@@ -184,6 +186,7 @@ data class ScrapedEvent(
             room = room ?: fallback.room,
             imageUrl = imageUrl ?: fallback.imageUrl,
             lineupSourceUrl = lineupSourceUrl ?: fallback.lineupSourceUrl,
+            festivalHint = festivalHint ?: fallback.festivalHint,
             ticketUrl = ticketUrl ?: fallback.ticketUrl,
             genre = genre ?: fallback.genre
         )

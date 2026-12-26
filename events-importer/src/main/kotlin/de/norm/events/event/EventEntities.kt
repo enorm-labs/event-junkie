@@ -95,6 +95,8 @@ data class EventEntity(
     val featuredUntil: Instant? = null,
     /** The festival an operator linked the event to (#3273); null when none. An import keeps it. */
     val festivalId: Long? = null,
+    /** The festival the importer read off the page, for a title that does not name it (#7416); the linker matches it too. */
+    val festivalHint: String? = null,
     @CreatedDate val createdAt: Instant? = null,
     @LastModifiedDate val updatedAt: Instant? = null
 ) {
