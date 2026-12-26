@@ -80,6 +80,7 @@ lists what that includes and what it excludes.
   it leaves.
 - Sort venues and promoters by name or by **events in the next 30 days**.
 - An artist page links to MusicBrainz or Discogs where a match exists.
+- A promoter page lists its **regulars**, the acts who played its nights in two or more months. An artist page lists the promoters it **often plays for**.
 
 **With an account**
 
@@ -179,6 +180,7 @@ the first column. It fails in two cases:
 | `/api/events`                          | Event search with the full filter set, paged and sorted                                                                                       |
 | `/api/events/{slug}`                   | One event                                                                                                                                     |
 | `/api/events/{slug}/related`           | Upcoming events like this one                                                                                                                 |
+| `/api/events/regulars`                 | The acts a promoter keeps booking, or the promoters an act keeps playing for                                                                  |
 | `/api/counters/features`               | A share, calendar entry, calendar subscription or listen link, counted per day with no visitor in it (#6196)                                  |
 | `/api/events/{slug}/outbound`          | A click on the ticket or source link, counted with no visitor in it (#482)                                                                    |
 | `/api/events/today`                    | Today's events                                                                                                                                |

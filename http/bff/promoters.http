@@ -43,6 +43,10 @@ Accept: application/json
 GET {{bff-host}}/api/promoters/{{promoter_slug}}
 Accept: application/json
 
+### The acts who played its nights in two or more months, up to eight (#7373)
+GET {{bff-host}}/api/events/regulars?promoter={{promoter_slug}}
+Accept: application/json
+
 ### Get promoter by unknown slug (expect 404)
 GET {{bff-host}}/api/promoters/does-not-exist
 Accept: application/json
