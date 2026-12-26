@@ -69,6 +69,9 @@ role**: the cover takes its turn, the end slide the next ground, and the list sl
 
 ## Rules
 
+- **Every post is at Berlin, and every post and story carries music.** `post-publish.py` tags a post with the place Berlin, and refuses a location
+  of another name. A story takes no location. Meta takes no music for a feed post: after the post is live, remind the operator to add it in the app,
+  Edit then Replace Audio. A story gets it as the Music sticker in the app.
 - **Publish only on the operator's word for this post**, given after they saw its slides and caption. A yes to one post is no yes to the next. Never open
   instagram.com, and never use the importer's Instagram token to post.
 - **The operator follows accounts by hand.** `scripts/instagram-follow.py next` picks 10 a day. No script presses Follow: the API has no call for it,
@@ -167,5 +170,5 @@ A reel is not on the schedule: the operator asks for one. It is posted by hand i
 7. **On the day of the upload**, build again: a night can be cancelled or sold out since.
 8. **On the operator's word, publish** a post. A story is uploaded by hand: go on at step 9. `python3 scripts/post-publish.py publish <folder>` is a dry run. The same with `--apply` publishes, marks the post as
    posted and prints its link. It stops when a slide changed since the operator saw it: show it again. After "got no answer", look at the account before
-   anything else. A missing or expired token is the operator's step: `python3 scripts/post-publish.py token` in a terminal of their own.
+   anything else. A missing or expired token is the operator's step: `python3 scripts/post-publish.py token` in a terminal of their own. Once the post is live, remind the operator to add music: the post, Edit, Replace Audio.
 9. **When the operator uploaded it by hand**: `python3 scripts/post-slides.py posted <folder>`. Never before.
