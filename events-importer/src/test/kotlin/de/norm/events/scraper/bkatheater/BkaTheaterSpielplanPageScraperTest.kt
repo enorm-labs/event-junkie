@@ -338,6 +338,7 @@ class BkaTheaterSpielplanPageScraperTest {
         bkaEventType(listOf("Leseshow")) shouldBe "READING"
         bkaEventType(listOf("Neuköllnical")) shouldBe "SHOW"
         bkaEventType(listOf("Releasekonzert")) shouldBe "CONCERT"
+        bkaEventType(listOf("Silvesterparty")) shouldBe "PARTY"
         bkaEventType(listOf("Eine Veranstaltung der DRK Kliniken Berlin")) shouldBe null
     }
 }

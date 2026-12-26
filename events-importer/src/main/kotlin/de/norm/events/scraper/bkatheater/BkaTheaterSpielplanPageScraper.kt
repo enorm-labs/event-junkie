@@ -178,14 +178,15 @@ class BkaTheaterSpielplanPageScraper {
 }
 
 /**
- * The type the badges name, or null when none does: a concert, then comedy and Kabarett, then a
- * reading or a talk, then a staged show. The badges are the house's own formats (`Neuköllnical`,
+ * The type the badges name, or null when none does: a concert, then a party (`Silvesterparty`, #7404), then comedy and
+ * Kabarett, then a reading or a talk, then a staged show. The badges are the house's own formats (`Neuköllnical`,
  * `Voll-Playback-Theater`), so they match by word stem.
  */
 internal fun bkaEventType(badges: List<String>): String? {
     val text = badges.joinToString(" ").lowercase()
     return when {
         "konzert" in text -> EventType.CONCERT.name
+        "party" in text -> EventType.PARTY.name
         COMEDY_STEMS.any { it in text } -> EventType.COMEDY.name
         READING_STEMS.any { it in text } -> EventType.READING.name
         SHOW_STEMS.any { it in text } -> EventType.SHOW.name
