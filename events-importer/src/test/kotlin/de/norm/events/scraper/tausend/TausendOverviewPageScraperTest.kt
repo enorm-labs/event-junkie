@@ -176,6 +176,19 @@ class TausendOverviewPageScraperTest {
     }
 
     @Test
+    fun `bills the graph's performers of a night named for its theme, with the text its block names by the acts`() {
+        // Event 21561.
+        val night = scraper.scrape(Jsoup.parse(THEME_NIGHT, baseUrl), baseUrl).single()
+
+        night.title shouldBe "Chicago House New Year's Eve"
+        night.sourceId shouldBe "tausend:2026-12-31-chicago-house-new-year-s-eve"
+        night.artists shouldContainExactly
+            listOf("Robert Owens", "Hollis P. Monroe", "KC Wray").map { ScrapedArtist(name = it, role = ArtistRole.DJ) }
+        night.description shouldBe "Die letzte Nacht des Jahres gehört dem House.\nRobert Owens zählt zu den prägenden Stimmen."
+        scraper.descriptions(Jsoup.parse(THEME_NIGHT, baseUrl)).keys shouldContainExactly listOf(night.sourceId)
+    }
+
+    @Test
     fun `returns nothing for a page without a lineup`() {
         scraper.scrape(Jsoup.parse("<html><body></body></html>", baseUrl), baseUrl).shouldBeEmpty()
     }
@@ -231,6 +244,17 @@ class TausendOverviewPageScraperTest {
     private companion object {
         const val FLASHBAXX_TEXT =
             "Für das DJ-Set kommt Daniel Paul dazu. Mittwoch, 2. Dezember 2026 · Flashbaxx live & Daniel Paul DJ-Set · 21 H"
+        const val THEME_NIGHT =
+            """<script type="application/ld+json">
+            {"@context":"https://schema.org","@type":"MusicEvent","name":"Chicago House New Year's Eve",
+             "startDate":"2026-12-31T21:00:00+01:00","description":"Die letzte Nacht des Jahres …",
+             "performer":[{"@type":"Person","name":"Robert Owens"},{"@type":"Person","name":"Hollis P. Monroe"},
+                          {"@type":"Person","name":"KC Wray"}]}
+            </script>
+            <div class="bt-lu-body"><div class="bt-lu-date"><time datetime="2026-12-31T21:00:00+01:00"></time></div>
+            <h2 class="bt-lu-name">Hollis P. Monroe Robert Owens &amp; KC Wray</h2>
+            <div class="bt-lu-text"><p>TICKETS</p><p>Die letzte Nacht des Jahres gehört dem House.</p>
+            <p>Robert Owens zählt zu den prägenden Stimmen.</p></div></div>"""
         const val CLOSED_TEXT =
             "Ab 21 Uhr findet in der Bar Tausend eine geschlossene Veranstaltung statt. Ab 00:00 Uhr öffnet die Bar für alle."
     }
