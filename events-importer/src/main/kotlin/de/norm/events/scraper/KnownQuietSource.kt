@@ -36,6 +36,11 @@ val KNOWN_QUIET_SOURCES: Map<String, KnownQuietSource> =
                 LocalDate.of(2026, 9, 30),
                 "the season closed on 27 September, and the venue has posted nothing since (#2085)"
             ),
+        "giri" to
+            KnownQuietSource(
+                LocalDate.of(2026, 12, 26),
+                "on a winter break after 25 November; the venue's Instagram on 22 December says see you in 2027 (#7358)"
+            ),
         "helleum-ii" to
             KnownQuietSource(
                 LocalDate.of(2026, 12, 17),
@@ -45,6 +50,11 @@ val KNOWN_QUIET_SOURCES: Map<String, KnownQuietSource> =
             KnownQuietSource(
                 LocalDate.of(2026, 11, 29),
                 "the last event was on 29 October, and the venue's events API lists nothing upcoming"
+            ),
+        "pkh-warehouse" to
+            KnownQuietSource(
+                LocalDate.of(2026, 12, 26),
+                "the site and Instagram list nothing after 21 November; the venue asks collectives to run their own nights (#7259)"
             ),
         "planetarium-am-insulaner" to
             KnownQuietSource(
