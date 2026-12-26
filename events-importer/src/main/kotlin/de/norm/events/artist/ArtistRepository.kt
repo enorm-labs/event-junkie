@@ -31,52 +31,91 @@ interface ArtistRepository : CoroutineCrudRepository<ArtistEntity, Long> {
     ): Int
 
     /**
-     * The rows the MusicBrainz sweep still owes a verdict, among [ids]: never checked, or renamed
-     * since. `name_changed_at` moves only on a rename (V062); `updated_at` moves on every write.
+     * The rows the MusicBrainz sweep still owes a verdict, among [ids]: never checked, renamed
+     * since, or NONE or AMBIGUOUS for longer than [staleSeconds] (#7400). `name_changed_at` moves
+     * only on a rename (V062); `updated_at` moves on every write. An EXACT row is never asked
+     * again by name, so a hand-set id stays (ADR-031).
      */
     @Query(
         """
         SELECT * FROM $EVENTS_SCHEMA.artist
         WHERE id IN (:ids)
-          AND (musicbrainz_match = 'UNCHECKED' OR name_changed_at > musicbrainz_checked_at)
+          AND (
+            musicbrainz_match = 'UNCHECKED'
+            OR name_changed_at > musicbrainz_checked_at
+            OR (musicbrainz_match IN ('NONE', 'AMBIGUOUS') AND musicbrainz_checked_at < now() - :staleSeconds * interval '1 second')
+          )
         ORDER BY id
         """
     )
-    fun findNeedingMusicBrainzLookup(ids: Collection<Long>): Flow<ArtistEntity>
+    fun findNeedingMusicBrainzLookup(
+        ids: Collection<Long>,
+        staleSeconds: Long
+    ): Flow<ArtistEntity>
 
-    /** The oldest rows the sweep has never looked at — the backfill's slice, served by the partial index of V037. */
-    @Query("SELECT * FROM $EVENTS_SCHEMA.artist WHERE musicbrainz_match = 'UNCHECKED' ORDER BY id LIMIT :limit")
-    fun findUncheckedByMusicBrainz(limit: Int): Flow<ArtistEntity>
+    /**
+     * The backfill's slice: the rows the sweep has never looked at, oldest first, then the NONE and
+     * AMBIGUOUS rows whose verdict is older than [staleSeconds], oldest verdict first (#7400).
+     */
+    @Query(
+        """
+        SELECT * FROM $EVENTS_SCHEMA.artist
+        WHERE musicbrainz_match = 'UNCHECKED'
+           OR (musicbrainz_match IN ('NONE', 'AMBIGUOUS') AND musicbrainz_checked_at < now() - :staleSeconds * interval '1 second')
+        ORDER BY musicbrainz_match <> 'UNCHECKED', musicbrainz_checked_at, id
+        LIMIT :limit
+        """
+    )
+    fun findMusicBrainzLookupBackfill(
+        staleSeconds: Long,
+        limit: Int
+    ): Flow<ArtistEntity>
 
     /** How many rows still carry [MusicBrainzMatch.UNCHECKED]; the gauge that shows the backfill draining. */
     @Query("SELECT count(*) FROM $EVENTS_SCHEMA.artist WHERE musicbrainz_match = 'UNCHECKED'")
     suspend fun countUncheckedByMusicBrainz(): Long
 
     /**
-     * The EXACT rows among [ids] whose entity step C still owes a read: never read, or matched
-     * again since (`musicbrainz_checked_at` moves on a fresh verdict, `musicbrainz_enriched_at` on
-     * a read, and the enrichment's own write sets both to one instant).
+     * The EXACT rows among [ids] whose entity step C still owes a read: never read, matched again
+     * since (`musicbrainz_checked_at` moves on a fresh verdict, `musicbrainz_enriched_at` on a
+     * read, and the enrichment's own write sets both to one instant), or read longer than
+     * [staleSeconds] ago, because MusicBrainz gains links (#7400).
      */
     @Query(
         """
         SELECT * FROM $EVENTS_SCHEMA.artist
         WHERE id IN (:ids)
           AND musicbrainz_match = 'EXACT'
-          AND (musicbrainz_enriched_at IS NULL OR musicbrainz_checked_at > musicbrainz_enriched_at)
+          AND (
+            musicbrainz_enriched_at IS NULL
+            OR musicbrainz_checked_at > musicbrainz_enriched_at
+            OR musicbrainz_enriched_at < now() - :staleSeconds * interval '1 second'
+          )
         ORDER BY id
         """
     )
-    fun findNeedingMusicBrainzEnrichment(ids: Collection<Long>): Flow<ArtistEntity>
+    fun findNeedingMusicBrainzEnrichment(
+        ids: Collection<Long>,
+        staleSeconds: Long
+    ): Flow<ArtistEntity>
 
-    /** The oldest EXACT rows never read by step C: the enrichment backfill's slice. */
+    /**
+     * The enrichment backfill's slice: the EXACT rows step C never read, oldest first, then the ones
+     * it read longer than [staleSeconds] ago, oldest read first (#7400).
+     */
     @Query(
         """
         SELECT * FROM $EVENTS_SCHEMA.artist
-        WHERE musicbrainz_match = 'EXACT' AND musicbrainz_enriched_at IS NULL
-        ORDER BY id LIMIT :limit
+        WHERE musicbrainz_match = 'EXACT'
+          AND (musicbrainz_enriched_at IS NULL OR musicbrainz_enriched_at < now() - :staleSeconds * interval '1 second')
+        ORDER BY musicbrainz_enriched_at NULLS FIRST, id
+        LIMIT :limit
         """
     )
-    fun findUnenrichedByMusicBrainz(limit: Int): Flow<ArtistEntity>
+    fun findMusicBrainzEnrichmentBackfill(
+        staleSeconds: Long,
+        limit: Int
+    ): Flow<ArtistEntity>
 
     /** How many EXACT rows step C has not read; the gauge that shows its backfill draining. */
     @Query("SELECT count(*) FROM $EVENTS_SCHEMA.artist WHERE musicbrainz_match = 'EXACT' AND musicbrainz_enriched_at IS NULL")

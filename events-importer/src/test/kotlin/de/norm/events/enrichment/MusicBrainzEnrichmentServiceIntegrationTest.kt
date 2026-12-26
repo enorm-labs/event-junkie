@@ -43,6 +43,7 @@ import org.junit.jupiter.api.Test
 import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.dao.DataIntegrityViolationException
+import org.springframework.r2dbc.core.await
 import org.springframework.test.web.reactive.server.expectBody
 import java.time.LocalDate
 import kotlin.time.Duration.Companion.minutes
@@ -178,8 +179,8 @@ class MusicBrainzEnrichmentServiceIntegrationTest : BaseControllerTest() {
             enriched("founded") shouldBe 1.0
 
             // The write left the name alone, so neither sweep owes the row (V062).
-            artistRepository.findNeedingMusicBrainzLookup(setOf(id)).toList() shouldBe emptyList()
-            artistRepository.findNeedingMusicBrainzEnrichment(setOf(id)).toList() shouldBe emptyList()
+            artistRepository.findNeedingMusicBrainzLookup(setOf(id), MusicBrainzProperties().recheckAfter.seconds).toList() shouldBe emptyList()
+            artistRepository.findNeedingMusicBrainzEnrichment(setOf(id), MusicBrainzProperties().rereadAfter.seconds).toList() shouldBe emptyList()
         }
     }
 
@@ -195,8 +196,8 @@ class MusicBrainzEnrichmentServiceIntegrationTest : BaseControllerTest() {
             row(id).slug shouldBe "nvst"
             enriched("name") shouldBe 1.0
             // The rename moved the verdict's stamp with it, so neither sweep owes the row (V062).
-            artistRepository.findNeedingMusicBrainzLookup(setOf(id)).toList() shouldBe emptyList()
-            artistRepository.findNeedingMusicBrainzEnrichment(setOf(id)).toList() shouldBe emptyList()
+            artistRepository.findNeedingMusicBrainzLookup(setOf(id), MusicBrainzProperties().recheckAfter.seconds).toList() shouldBe emptyList()
+            artistRepository.findNeedingMusicBrainzEnrichment(setOf(id), MusicBrainzProperties().rereadAfter.seconds).toList() shouldBe emptyList()
 
             // A venue bills it shouted, which de-shouts to `Nvst`: the import resolves the row by slug and leaves its name.
             val venueId = seedVenue("Tresor", "tresor-2317")
@@ -351,6 +352,44 @@ class MusicBrainzEnrichmentServiceIntegrationTest : BaseControllerTest() {
 
             service().sweep(setOf(id)).stored shouldBe 1
             coVerify(exactly = 1) { musicBrainz.artist("mbid-other") }
+        }
+    }
+
+    /** Moves the row's last read, and its verdict and rename before it, [days] into the past. */
+    private suspend fun ageRead(
+        id: Long,
+        days: Int
+    ) = databaseClient
+        .sql(
+            "UPDATE events.artist SET musicbrainz_enriched_at = now() - interval '$days days', " +
+                "musicbrainz_checked_at = now() - interval '$days days', name_changed_at = now() - interval '${days + 1} days' WHERE id = $id"
+        ).await()
+
+    @Test
+    fun `a read older than 180 days is read again, fills an empty column and keeps a set one (#7400)`() {
+        runBlocking {
+            val stale = exact("Stale Read", websiteUrl = "https://hand.example/")
+            val fresh = exact("Fresh Read")
+            coEvery { musicBrainz.artist(any()) } returns entity("x", "Person")
+            service().sweep(setOf(stale, fresh)).stored shouldBe 2
+            ageRead(stale, 181)
+            ageRead(fresh, 179)
+            coEvery { musicBrainz.artist("mbid-stale read") } returns
+                entity(
+                    "mbid-stale read",
+                    "Person",
+                    relation("official homepage", "https://musicbrainz-side.example/"),
+                    relation("bandcamp", "https://staleread.bandcamp.com/")
+                )
+
+            service().sweep(setOf(stale, fresh)).stored shouldBe 1
+
+            val stored = row(stale)
+            stored.bandcampUrl shouldBe "https://staleread.bandcamp.com/"
+            stored.websiteUrl shouldBe "https://hand.example/"
+            coVerify(exactly = 2) { musicBrainz.artist("mbid-stale read") }
+            coVerify(exactly = 1) { musicBrainz.artist("mbid-fresh read") }
+            artistRepository.findNeedingMusicBrainzEnrichment(setOf(stale, fresh), MusicBrainzProperties().rereadAfter.seconds).toList() shouldBe emptyList()
         }
     }
 

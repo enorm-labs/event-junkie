@@ -22,12 +22,14 @@ import kotlin.time.TimeMark
  *
  * Runs after [MusicBrainzLookupService] on [ArtistLookupSweep][de.norm.events.importing.ArtistLookupSweep]'s tick, and for the same reasons:
  * derived data, a retry on failure, never a `FAILED` source. The touched rows come first, then a
- * slice of the backfill. Each row costs one MusicBrainz request and, when the entity links a Wikidata
- * item, two at Wikimedia for a missing picture and two for a missing ensemble description.
+ * slice of the backfill: the rows never read, then the ones read longer than
+ * [MusicBrainzProperties.rereadAfter] ago, for the links MusicBrainz gained since (#7400). Each row
+ * costs one MusicBrainz request and, when the entity links a Wikidata item, two at Wikimedia for
+ * a missing picture and two for a missing ensemble description.
  *
  * [ArtistEnrichment] decides what is written; [ArtistEnrichmentStore] writes only that. A row whose
  * MBID is gone is stamped as read with nothing filled, so it is not asked for again until the
- * verdict changes.
+ * verdict changes or the read is stale. A re-read fills empty columns only, so a hand-set value stays.
  */
 @Service
 class MusicBrainzEnrichmentService(
@@ -50,12 +52,15 @@ class MusicBrainzEnrichmentService(
         deadline: TimeMark = LookupPass.noDeadline()
     ): LookupPass {
         if (!properties.enabled) return LookupPass.OFF
+        val staleSeconds = properties.rereadAfter.seconds
         val candidates =
             artistCandidateSlice(
                 touchedArtistIds,
                 limit = properties.enrichMaxPerRun,
-                touchedRows = artistRepository::findNeedingMusicBrainzEnrichment,
-                backfillRows = artistRepository::findUnenrichedByMusicBrainz
+                touchedRows = { ids -> artistRepository.findNeedingMusicBrainzEnrichment(ids, staleSeconds) },
+                backfillRows = { room ->
+                    artistRepository.findMusicBrainzEnrichmentBackfill(staleSeconds, room)
+                }
             )
         return LookupPass.drain("MusicBrainz enrichment", candidates, deadline) { artist ->
             readOrFailure(artist)?.let { failure ->

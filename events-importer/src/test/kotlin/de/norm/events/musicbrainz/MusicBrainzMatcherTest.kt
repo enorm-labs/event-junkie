@@ -84,7 +84,7 @@ class MusicBrainzMatcherTest {
                     candidate("Accept Death", country = "US")
                 )
             MusicBrainzMatcher.decide("Accept", candidates) shouldBe
-                MusicBrainzVerdict(MusicBrainzMatch.EXACT, "41f4d85a-0bd7-4602-a3e3-8c47f36efb0a")
+                MusicBrainzVerdict(MusicBrainzMatch.EXACT, "41f4d85a-0bd7-4602-a3e3-8c47f36efb0a", byTieBreak = true)
         }
 
         @Test
