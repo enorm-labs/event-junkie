@@ -13,26 +13,30 @@ the reader they are written for.
 
 ## The notes
 
-| File                                       | What it covers                                                  | Read by                       |
-| ------------------------------------------ | --------------------------------------------------------------- | ----------------------------- |
-| [type-comedy.md](type-comedy.md)           | Stand-up, Kabarett and improv in Berlin: the formats, the rooms | `/instagram-post` (spotlight) |
-| [genre-jazz.md](genre-jazz.md)             | Jazz in Berlin: the clubs, the sessions, the festivals          | `/instagram-post` (spotlight) |
-| [berlin-calendar.md](berlin-calendar.md)   | The recurring dates of the Berlin year, and the holiday rules   | `/instagram-post` (big date)  |
-| [berlin-districts.md](berlin-districts.md) | The district names we use, and what each district holds         | `/instagram-post`             |
-| [berlin-customs.md](berlin-customs.md)     | Start times, getting home, Spätis, cash, bottle deposits        | `/instagram-post`             |
+| File                                       | What it covers                                                   | Read by                       |
+| ------------------------------------------ | ---------------------------------------------------------------- | ----------------------------- |
+| [type-comedy.md](type-comedy.md)           | Stand-up, Kabarett and improv in Berlin: the formats, the rooms  | `/instagram-post` (spotlight) |
+| [genre-jazz.md](genre-jazz.md)             | Jazz in Berlin: the clubs, the sessions, the festivals           | `/instagram-post` (spotlight) |
+| [genre-rock.md](genre-rock.md)             | The rock family, indie included: the rooms, what our data shows  | `/instagram-post` (spotlight) |
+| [genre-techno.md](genre-techno.md)         | Techno: the history that still shows, the formats, late listings | `/instagram-post` (spotlight) |
+| [genre-hip-hop.md](genre-hip-hop.md)       | The hip-hop family and R&B: the labels, concerts against parties | `/instagram-post` (spotlight) |
+| [genre-punk.md](genre-punk.md)             | The punk family: SO36, KØPI, the festival, what our data shows   | `/instagram-post` (spotlight) |
+| [berlin-calendar.md](berlin-calendar.md)   | The recurring dates of the Berlin year, and the holiday rules    | `/instagram-post` (big date)  |
+| [berlin-districts.md](berlin-districts.md) | The district names we use, and what each district holds          | `/instagram-post`             |
+| [berlin-customs.md](berlin-customs.md)     | Start times, getting home, Spätis, cash, bottle deposits         | `/instagram-post`             |
 
 ## File names
 
 The first word of a file name is its area:
 
-| Prefix      | The area                                                                 |
-| ----------- | ------------------------------------------------------------------------ |
-| `type-`     | One event type from `EventType`, such as `type-comedy.md`                |
-| `genre-`    | One genre from `/api/genres`, such as `genre-jazz.md`                    |
-| `berlin-`   | The city: districts, transport, seasons, local customs                   |
-| `scene-`    | Club culture: door policy, photo rules, how the scene talks about itself |
-| `industry-` | The event business: promoters, ticketing, how a line-up is announced     |
-| `music-`    | Music history and the Berlin scenes that a genre note does not cover     |
+| Prefix      | The area                                                                                     |
+| ----------- | -------------------------------------------------------------------------------------------- |
+| `type-`     | One event type from `EventType`, such as `type-comedy.md`                                    |
+| `genre-`    | One genre or one genre family from `/api/genres`, such as `genre-jazz.md` or `genre-rock.md` |
+| `berlin-`   | The city: districts, transport, seasons, local customs                                       |
+| `scene-`    | Club culture: door policy, photo rules, how the scene talks about itself                     |
+| `industry-` | The event business: promoters, ticketing, how a line-up is announced                         |
+| `music-`    | Music history and the Berlin scenes that a genre note does not cover                         |
 
 Add a file only when it has content. Do not add an empty file for an area.
 
@@ -52,7 +56,9 @@ Checked: 2026-12-26
 
 Our database already holds the venues, the events and the genres. Do not copy that data into a note, because it goes out of date. Write the query
 instead. A note can give a measurement with its date: "On 2026-12-26, Downstairs Comedy Club listed the most comedy events for January to March."
-The public API is `https://event-junkie.de/api/events`. Its filters include `eventType`, `genre`, `venue`, `district`, `language` and `free`.
+A room that lists many events of a genre is not always a room of that genre. A big mixed room can rank high by count alone. Before a note
+calls a venue a punk room or a hip-hop club, compare its count with all its events in the same weeks (`venue=<slug>`). The public API is
+`https://event-junkie.de/api/events`. Its filters include `eventType`, `genre`, `venue`, `district`, `language` and `free`.
 
 ### Facts from the web
 
