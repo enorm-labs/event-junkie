@@ -11,9 +11,9 @@ With `--apply` the post is public, so run it only after a person has looked at t
 stops when a slide or the caption changed since the last build, because nobody has seen that one. It refuses a post that
 is marked as posted.
 
-Every post is tagged with the place Berlin: Meta takes the id of the Facebook Page of a place as `location_id`. Both the
-dry run and `--apply` read that Page first, and stop when its name is not Berlin. Meta takes no music for a feed post:
-the operator adds it in the app, Edit then Replace Audio, right after the post is live.
+Every post is tagged with the place Berlin: Meta takes the id of the Facebook Page of a place as `location_id`. The
+token cannot read a Page that is not ours, so the id is not checked here: a person confirmed it on facebook.com. Meta
+takes no music for a feed post: the operator adds it in the app, Edit then Replace Audio, right after the post is live.
 
 `publish` refuses a `tonight` story. Meta takes no link sticker for a story, and Instagram adds none to a story that is
 already live, so the operator uploads `slide-1.jpg` in the app with its sticker, then runs `post-slides.py posted`. A
@@ -68,7 +68,7 @@ UNCONFIRMED = "unconfirmed"
 COMMENT_DAYS = 7
 POSTS = 25
 BERLIN = zoneinfo.ZoneInfo("Europe/Berlin")
-# The Facebook Page of the place "Berlin, Germany". `Meta.place` reads its name before a post uses it.
+# The Facebook Page of the place "Berlin, Germany", confirmed by hand at facebook.com/<id>: the token cannot read it.
 LOCATION = "111175118906315"
 
 
@@ -110,13 +110,6 @@ class Meta:
                 return account["id"]
         names = ", ".join(a.get("username", "?") for a in listed) or "no account"
         raise Refused(f"the token reaches {names}, not {ACCOUNT}")
-
-    def place(self):
-        """The name of the place every post is tagged with. Stops when it is not Berlin."""
-        name = self.call("read the location", f"{LOCATION}?fields=name").get("name", "")
-        if "Berlin" not in name:
-            raise Refused(f"the location {LOCATION} is {name or 'nameless'}, not Berlin. Correct LOCATION")
-        return name
 
     def container(self, step, account, body):
         created = self.call(step, f"{account}/media", "POST", body)["id"]
@@ -235,7 +228,6 @@ def digest(folder):
 def send(meta, bucket, source, files, caption, today):
     """Publishes the post and returns its link. Marks the post file, so a second run is refused."""
     account = meta.account()
-    meta.place()
     _, post = post_slides.read_post(source)
     try:
         urls = bucket.put(files)
@@ -312,9 +304,8 @@ def run_publish(args):
     meta = Meta(read_token())
     if not args.apply:
         meta.account()
-        place = meta.place()
         print(
-            f"\n{caption}\n\nDry run: {len(files)} slides for {ACCOUNT}, at {place}. Nothing was published. "
+            f"\n{caption}\n\nDry run: {len(files)} slides for {ACCOUNT}, at Berlin. Nothing was published. "
             "Add --apply to publish"
         )
         return 0
