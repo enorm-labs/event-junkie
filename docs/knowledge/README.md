@@ -13,10 +13,13 @@ the reader they are written for.
 
 ## The notes
 
-| File                             | What it covers                                                  | Read by                       |
-| -------------------------------- | --------------------------------------------------------------- | ----------------------------- |
-| [type-comedy.md](type-comedy.md) | Stand-up, Kabarett and improv in Berlin: the formats, the rooms | `/instagram-post` (spotlight) |
-| [genre-jazz.md](genre-jazz.md)   | Jazz in Berlin: the clubs, the sessions, the festivals          | `/instagram-post` (spotlight) |
+| File                                       | What it covers                                                  | Read by                       |
+| ------------------------------------------ | --------------------------------------------------------------- | ----------------------------- |
+| [type-comedy.md](type-comedy.md)           | Stand-up, Kabarett and improv in Berlin: the formats, the rooms | `/instagram-post` (spotlight) |
+| [genre-jazz.md](genre-jazz.md)             | Jazz in Berlin: the clubs, the sessions, the festivals          | `/instagram-post` (spotlight) |
+| [berlin-calendar.md](berlin-calendar.md)   | The recurring dates of the Berlin year, and the holiday rules   | `/instagram-post` (big date)  |
+| [berlin-districts.md](berlin-districts.md) | The district names we use, and what each district holds         | `/instagram-post`             |
+| [berlin-customs.md](berlin-customs.md)     | Start times, getting home, Spätis, cash, bottle deposits        | `/instagram-post`             |
 
 ## File names
 
