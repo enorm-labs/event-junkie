@@ -40,8 +40,9 @@ month`, or `draft month --from <a day of the month>`. Its cover names the month,
 
 A `tonight` story is one image of 1080 × 1920 with four of today's events from 17:00 on: `draft tonight`, or
 `draft tonight --from <day>`. Its file holds "look", "title" and "events", and no caption: a story has none. `build`
-writes slide-1.jpg and prints the address and the text of the link sticker, which the operator adds in the app. A
-story is not on the profile grid, so it takes no turn of the grounds and has no end slide.
+writes slide-1.jpg and prints the address and the text of the link sticker. The operator uploads the story in the app
+with that sticker, because Instagram adds none to a live story, and then runs `posted`. A story is not on the profile
+grid, so it takes no turn of the grounds and has no end slide.
 
 A `numbers` post counts the week's events from the public site: the total, the free ones, the busiest day, the three
 biggest types and genre families, and the events for children. Its texts hold the numbers in braces, such as {count} or
@@ -1060,8 +1061,10 @@ def run_build_tonight(source, post, found):
     for entry in entries(post):
         if found[entry["slug"]].get("assumedStartTime"):
             print(f"Check the time, the venue states none: {entry['slug']}")
-    print(f"A story in {folder / 'slide-1.jpg'}. After publishing, add a link sticker right of the stamp:")
+    print(f"A story in {folder / 'slide-1.jpg'}. Upload it in the app with a link sticker right of the stamp:")
     print(f"  {sticker(post)}")
+    print("Add music with the Music sticker: its clip length sets how long the image shows, not the default 5 seconds")
+    print(f"Then: python3 scripts/post-slides.py posted {folder}")
     if problems:
         print("Does not fit:\n  " + "\n  ".join(problems), file=sys.stderr)
         return 1

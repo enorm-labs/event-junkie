@@ -123,17 +123,14 @@ def main():
     unsent_graph = FakeGraph()
     unsent_said, unsent_storage, unsent_posted = attempt(m, unsent_graph, storage_fails=True)
     nameless = attempt(m, FakeGraph(fails={"permalink": refusal()}))
-    story_graph = FakeGraph()
-    _, story_storage, story_posted = attempt(m, story_graph, post={"kind": "tonight"})
-    story_created = [body for method, url, body, _ in story_graph.calls if method == "POST" and url.endswith("/media")]
     with tempfile.TemporaryDirectory() as work:
-        stale = pathlib.Path(work) / "post.json"
-        stale.write_text(json.dumps({"kind": "tonight", "from": "2026-01-02"}), encoding="utf-8")
+        story = pathlib.Path(work) / "post.json"
+        story.write_text(json.dumps({"kind": "tonight", "from": TODAY}), encoding="utf-8")
         try:
-            m.run_publish(argparse.Namespace(post=stale, apply=True))
-            stale_said = None
+            m.run_publish(argparse.Namespace(post=story, apply=True))
+            story_said = None
         except m.Refused as error:
-            stale_said = error
+            story_said = error
     errors = (foreign_said, broken_said, stuck_said, denied_said, silent_said, unsent_said)
 
     with tempfile.TemporaryDirectory() as work:
@@ -198,13 +195,7 @@ def main():
         ("an old comment is not named again", open_comments(m, comment(13)) == []),
         ("one day back leaves out the day before", open_comments(m, comment(19), comment(21), days=1) == [("with", 1)]),
         ("no error holds the token", all(TOKEN not in str(e) for e in errors)),
-        (
-            "a story goes out as one story container, without a caption",
-            story_created == [{"image_url": story_created[0]["image_url"], "media_type": "STORIES"}],
-        ),
-        ("a story is published once", sum("media_publish" in c[1] for c in story_graph.calls) == 1),
-        ("a published story is marked and its image deleted", story_posted == TODAY and story_storage == ["cp", "rm"]),
-        ("a story of another day is refused before anything", "is for 2026-01-02" in str(stale_said)),
+        ("a story is refused, and names the upload in the app", "post-slides.py posted" in str(story_said)),
     ]
     failed = [name for name, held in checks if not held]
     for name in failed:
