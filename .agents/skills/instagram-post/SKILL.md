@@ -162,7 +162,7 @@ A reel is not on the schedule: the operator asks for one. It is posted by hand i
    event is that new, and names a venue with many new events, which may be re-keyed rather than announcing: check those. For a big date, write `~/.local/state/event-junkie/instagram/<first day>-<name>/post.json` yourself, in the shape of a draft, with the first day and the name of its calendar row. Take the events
    from `scripts/post-picks.py week --from <day> --to <day> --per-day 20`, then run `python3 scripts/post-slides.py rotate <folder>`.
 4. **Edit** the post file by the rules above: the events, the titles, the notes, the headline and the caption. For a spotlight or a big date, read the
-   matching note in [`docs/knowledge/`](../../../docs/knowledge/README.md) first, such as `type-comedy.md` for `spotlight-comedy` or `genre-jazz.md` for `spotlight-jazz`. Use it for the
+   matching note in [`docs/knowledge/`](../../../docs/knowledge/README.md) first, such as `type-comedy.md` for `spotlight-comedy` or `genre-jazz.md` for `spotlight-jazz`. A big date reads `berlin-calendar.md`. Use it for the
    headline, the notes and the caption. Check a fact again when its `Checked:` date is more than 180 days old. Without a note, go on without one.
 5. **Build.** `python3 scripts/post-slides.py build <folder>`. It refuses an event that is off, and names a text that does not fit. Fix the post file, and
    build again.
