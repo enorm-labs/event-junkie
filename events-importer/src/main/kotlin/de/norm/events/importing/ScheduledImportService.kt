@@ -1,5 +1,6 @@
 package de.norm.events.importing
 
+import de.norm.events.scraper.EventImporter
 import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlinx.coroutines.flow.toList
 import org.springframework.beans.factory.annotation.Value
@@ -16,8 +17,9 @@ import kotlin.math.pow
  * Periodic scheduler: a tick every 60 seconds finds due sources and delegates each to
  * [EventImportService.importFromSource]. Per-source `importIntervalMinutes`; retry with capped
  * exponential backoff, never exceeding six hours, and a source past its budget returns to its
- * normal interval rather than leaving the schedule; sources stuck RUNNING for >30 min reset to
- * FAILED; RUNNING and MISCONFIGURED sources are skipped.
+ * normal interval rather than leaving the schedule; a source RUNNING past the staleness timeout, or past
+ * its importer's [EventImporter.maxRunDuration] when that is longer, resets to FAILED; RUNNING and
+ * MISCONFIGURED sources are skipped.
  *
  * `app.scheduling.enabled=false` disables it. The `@ConditionalOnProperty` below is belt and
  * braces beside [de.norm.events.SchedulingConfiguration]; it stays because removing the bean is
@@ -31,9 +33,13 @@ class ScheduledImportService(
     private val clock: Clock = Clock.systemUTC(),
     /** Configurable staleness timeout — sources stuck in RUNNING longer than this are reset to FAILED. */
     @Value($$"${app.scheduling.staleness-timeout:30m}")
-    private val stalenessTimeout: Duration = DEFAULT_STALENESS_TIMEOUT
+    private val stalenessTimeout: Duration = DEFAULT_STALENESS_TIMEOUT,
+    eventImporters: List<EventImporter> = emptyList()
 ) {
     private val logger = KotlinLogging.logger {}
+
+    private val maxRunDurationBySourceType: Map<String, Duration> =
+        eventImporters.mapNotNull { importer -> importer.maxRunDuration?.let { importer.eventSource.name to it } }.toMap()
 
     /**
      * Main tick, every 60 seconds. Spring Framework 7 supports `suspend` in `@Scheduled`, so no
@@ -106,20 +112,28 @@ class ScheduledImportService(
 
     /**
      * Resets sources stuck in RUNNING to FAILED, for imports that never completed (a crash, a
-     * timeout without handling). Stale past [stalenessTimeout]
-     * (`app.scheduling.staleness-timeout`, default 30m).
+     * timeout without handling). Stale past [stalenessTimeout] (`app.scheduling.staleness-timeout`,
+     * default 30m), or past the importer's [EventImporter.maxRunDuration] when that is longer (#7354).
+     * The query takes the global cutoff, which every longer limit lies behind; the rest is filtered here.
      */
     private suspend fun resetStuckSources() {
-        val stalenessCutoff = Instant.now(clock).minus(stalenessTimeout)
-        val stuckSources = eventSourceRepository.findStuckSources(stalenessCutoff).toList()
+        val now = Instant.now(clock)
+        val stuckSources =
+            eventSourceRepository
+                .findStuckSources(now.minus(stalenessTimeout))
+                .toList()
+                .map { it to timeoutFor(it) }
+                .filter { (source, timeout) -> source.lastImportAt?.isBefore(now.minus(timeout)) ?: true }
 
-        for (source in stuckSources) {
-            logger.warn { "Resetting stuck source '${source.slug}' from RUNNING to FAILED (last import: ${source.lastImportAt})" }
+        for ((source, timeout) in stuckSources) {
+            logger.warn {
+                "Resetting stuck source '${source.slug}' from RUNNING to FAILED (last import: ${source.lastImportAt}, limit: ${timeout.toMinutes()} min)"
+            }
             try {
                 eventSourceRepository.save(
                     source.copy(
                         status = ImportStatus.FAILED.name,
-                        lastError = "Import timed out (stuck in RUNNING for >${stalenessTimeout.toMinutes()} minutes)",
+                        lastError = "Import timed out (stuck in RUNNING for >${timeout.toMinutes()} minutes)",
                         // No exception to classify: a stuck row is a crash or a rollout, not a venue's answer (#708).
                         lastFailureReason = null,
                         retryCount = source.retryCount + 1
@@ -131,6 +145,10 @@ class ScheduledImportService(
             }
         }
     }
+
+    /** The larger of [stalenessTimeout] and the source's importer's [EventImporter.maxRunDuration]. */
+    private fun timeoutFor(source: EventSourceEntity): Duration =
+        maxRunDurationBySourceType[source.sourceType]?.let { maxOf(it, stalenessTimeout) } ?: stalenessTimeout
 
     companion object {
         /**

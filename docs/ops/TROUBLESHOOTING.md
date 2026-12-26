@@ -162,7 +162,7 @@ tries again after 5 seconds, then less often, up to once a minute. If it stays d
 
 ## A source failed at the minute of a rollout
 
-**Check:** The error is `Import timed out (stuck in RUNNING for >30 minutes)`. `kubectl -n event-junkie rollout history deploy/event-junkie-importer`
+**Check:** The error is `Import timed out (stuck in RUNNING for >30 minutes)`, or a longer limit for an importer that sets `maxRunDuration`. `kubectl -n event-junkie rollout history deploy/event-junkie-importer`
 shows a new revision at that minute.
 
 **Fix:** Not a scraper regression. A Flux rollout replaced the pod mid-import, and the stale-run reaper flipped the orphans to `FAILED` later. Re-run each

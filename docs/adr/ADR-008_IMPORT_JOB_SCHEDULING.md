@@ -72,7 +72,8 @@ A single `@Scheduled` method ("tick") runs every 60 seconds and:
 4. Includes **failed sources**. While `retry_count <= max_retries` they use backoff — `interval × 2^retryCount`,
    **capped at six hours**. Once the budget is spent they return to their own `import_interval_minutes`. They are
    never dropped from the query.
-5. Resets stuck `RUNNING` sources to `FAILED` if they've been running for more than 30 minutes (staleness guard).
+5. Resets stuck `RUNNING` sources to `FAILED` after 30 minutes (staleness guard). An importer whose full run takes longer sets `maxRunDuration`,
+   and the guard waits for the larger of the two. BKA Theater sets 90 minutes for its crawl delay (#7354).
 6. Delegates each due source to `EventImportService.importFromSource()`.
 
 > **Why step 4 caps the wait and keeps a spent source in the query**
