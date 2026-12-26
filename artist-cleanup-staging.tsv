@@ -1,0 +1,391 @@
+decision	reason	id	slug	name	flags	sources	events	upcoming	sample
+DROP	an open stage in Kater's festival list	1592	poetry-open-stage	+ Poetry Open Stage	format	kater	1	0	2026-08-28 Kater: 4Q4 ERROR Festival: Heatwave
+DROP	the act plus a show title; the same event bills `Alien Ghost` on its own row	8647	alien-ghost-we-come-in-peace-again	Alien-Ghost – We Come In Peace Again	separator,long	eschschloraque	1	0	2026-11-25 Eschschloraque Rümschrümp: MissVergnügen presents ALIEN GHOST - live!
+DROP	an Urban Spree showcase night, '7 years of Rave'	3395	cyberfunk-showcase	Cyberfunk Showcase	format	urban_spree	1	0	2026-08-28 Urban Spree: CYBERFUNK SHOWCASE - 7 years of Rave
+DROP	a dark-wave party at Urban Spree, its genre note fused in brackets; no act is named	15628	darkways-dark-wave-es	DARKWAYS (Dark Wave Es)	separator	urban_spree	1	1	2027-02-20 Urban Spree: DARKWAYS (Dark Wave Es)
+DROP	the night's title at BKA Theater; the acts are 'DJ Team Daddy Disco und der Piefke' after the colon	10816	die-party-geht-weiter	Die Party geht weiter	format	bka_theater	1	1	2027-01-01 BKA Theater: Die Party geht weiter: DJ Team Daddy Disco und der Piefke
+DROP	the night's title at Neue Zukunft, 'Doomed Metropolis II'	5138	doomed-metropolis-ii	Doomed Metropolis Ii	venue-name	neue_zukunft	1	0	2026-10-24 Neue Zukunft: Doomed Metropolis II
+DROP	a Tresor record playback slot ('Globus Listening Session'), not an act	5028	globus-listening-session-the-fear-ratio-slinky	Globus Listening Session: The Fear Ratio 'Slinky'	format,separator,long	tresor	2	0	2026-09-05 Tresor: Tresor invites O/V/R
+DROP	Säälchen's Jobim centenary title 'JOBIM100'	9832	jobim100	JOBIM100	catalogue	saalchen	1	0	2026-11-23 Säälchen: JOBIM100
+DROP	Supamolly's opening note 'Kneipe offen heute, Bar opens 20:30'	16631	kneipe-offen-heute-bar-opens-20-30	Kneipe offen heute, Bar opens 20:30	date-or-price,long	supamolly	1	0	2026-12-24 Supamolly: Kneipe offen heute, Bar opens 20:30
+DROP	Monarch's night 'LEAKED SESSION 02'	4127	leaked-session-02	Leaked Session 02	format	monarch	1	0	2026-08-27 Monarch: LEAKED SESSION 02
+DROP	Haus der Statistik's farewell night title 'Letzte Nacht im OTTO'	15083	letzte-nacht-im-otto	Letzte Nacht im OTTO	format	haus_der_statistik	1	0	2026-12-19 Haus der Statistik: Letzte Nacht im OTTO
+DROP	a live podcast recording at gART.n, not an act	857	live-podcast-heisse-platten	"Live Podcast ""Heisse Platten"""	separator	gartn	1	0	2026-08-16 gART.n: SONNTAGS IM gART.n
+DROP	Clärchens Ballhaus's open dance 'Open Sunday im Spiegelsaal'	11357	open-sunday-im-spiegelsaal	Open Sunday im Spiegelsaal	date-or-price	claerchens_ballhaus	1	0	2026-11-29 Clärchens Ballhaus: Open Sunday im Spiegelsaal
+DROP	a format in Kater's festival list, 'Queer Vinyl Night'	1528	queer-vinyl-night	Queer Vinyl Night	format	kater	1	0	2026-08-28 Kater: 4Q4 ERROR Festival: Heatwave
+DROP	a placeholder, 'Secret Guest'	2391	secret-guest	Secret Guest	format	ohm	1	0	2026-08-22 OHM: Daisy Records
+DROP	Frannz Club's sing-along format, with '-ausverkauft-'	3903	singalong-das-grosse-mitsing-event-ausverkauft	Singalong Das große Mitsing-Event -ausverkauft-	format,long	frannz	1	0	2026-08-21 Frannz Club: Singalong Das große Mitsing-Event -ausverkauft-
+DROP	a placeholder, 'SOME GUEST'	2497	some-guest	SOME GUEST	format	panke	1	0	2026-08-22 Panke Culture: NOFUTURE 6 YEARS ANNIVERSARY
+DROP	Cassiopeia's party 'SZENE // SAVE RAW'	329	szene-save-raw	Szene // Save Raw	separator	cassiopeia	1	0	2026-08-28 Cassiopeia: SZENE // SAVE RAW
+DROP	Festsaal Kreuzberg's talk format 'Talk im Festsaal: Wetten auf 2027'; not an act	16590	talk-im-festsaal	Talk im Festsaal	format	festsaal	1	1	2027-01-17 Festsaal Kreuzberg: Talk im Festsaal: Wetten auf 2027
+DROP	a party, 'The Off Campus Night', at Bi Nuu and Festsaal	415	the-off-campus-night	The Off Campus Night	format	binuu,festsaal	2	0	2026-08-22 Bi Nuu: The Off Campus Night
+DROP	Urban Spree's own night, 'URBAN SPREE KLUBNACHT 001'	4084	urban-spree-klubnacht-001	Urban Spree Klubnacht 001	venue-name	urban_spree	1	0	2026-08-21 Urban Spree: URBAN SPREE KLUBNACHT 001
+DROP	a placeholder, 'Vallhal rec. tba.'	658	vallhal-rec-tba	Vallhal rec. tba.	format	der_weisse_hase	1	0	2026-08-28 Der Weiße Hase: Techno Ihr Hasen
+DROP	LARK's party title 'VRAUWEEN … 2 CLUBS: QUEER BAILE FUNK'	6030	vrauween-2-clubs	Vrauween ཐི ₍^.ˬˬ.^₎ ཋྀ 2 Clubs	long	lark	1	0	2026-10-31 LARK: VRAUWEEN ཐི ₍^.ˬˬ.^₎ ཋྀ 2 CLUBS: QUEER BAILE FUNK
+RENAME	→ `Infusion`: Café Köpenick's '17:24 +WR51 +( Infusion)' leaves the bracket on the act	15105	infusion	( Infusion)	separator	cafe_koepenick	1	1	2027-02-26 Café Köpenick: 17:24 +WR51 +( Infusion)
+RENAME	→ `Colin Stetson`: '1017 - ' is Neue Zukunft's series number (ADR-031 found the same head)	2408	1017-colin-stetson	1017 - Colin Stetson	separator	neue_zukunft	1	0	2026-08-19 Neue Zukunft: 1017 - Colin Stetson & Stian Westerhuus
+RENAME	→ `87 Sylvia`: 'liveband*[Capyac sideproject]' is a note at Heideglühen	1208	87-sylvia-liveband-capyac-sideproject	87 Sylvia liveband*[Capyac sideproject]	separator	heidegluehen	1	0	2026-08-15 Heideglühen: 14 Jahre Heideglühen (Heideglühen #28)
+RENAME	→ `Marvelin`: 'A Night of Beatbox with' is Cassiopeia's title	8924	a-night-of-beatbox-with-marvelin	A Night of Beatbox with Marvelin	format,long	cassiopeia	1	0	2026-12-10 Cassiopeia: A Night of Beatbox with Marvelin
+RENAME	→ `Alessia D’Isanto`: '(House Dance)' is the dance style at Kater	1584	alessia-d-isanto-house-dance	Alessia D’Isanto (House Dance)	separator	kater	1	0	2026-08-28 Kater: 4Q4 ERROR Festival: Heatwave
+RENAME	→ `Alex Benz`: '(as Roland Hills) (Offbeat)' are an alias and a label at Hoppetosse	2345	alex-benz-as-roland-hills-offbeat	Alex Benz (as Roland Hills) (Offbeat)	separator,long	ms_hoppetosse	1	0	2026-08-21 MS Hoppetosse: Metanoic
+RENAME	→ `Bailey Brown`: '(Tohhnzimmer)' is the crew at Hoppetosse	2342	bailey-brown-tohhnzimmer	Bailey Brown (Tohhnzimmer)	separator	ms_hoppetosse	1	0	2026-08-21 MS Hoppetosse: Metanoic
+RENAME	→ `Abraham Tettey`: 'Borga Highlife: Beyond the Default with' is migas's title	11411	borga-highlife-beyond-the-default-with-abraham-tettey	Borga Highlife: Beyond the Default with Abraham Tettey	separator,long	migas	1	0	2026-11-10 migas: Borga Highlife: Beyond the Default with Abraham Tettey
+RENAME	→ `Ches Smith`: Jazzfest bills leader and project as 'Ches Smith: Clone Row'	6391	ches-smith-clone-row	Ches Smith: Clone Row	separator	quasimodo	1	0	2026-11-01 Quasimodo: Jazzfest Berlin – Ches Smith: Clone Row
+RENAME	→ `Derya Yıldırım`: '& Guests' is a billing note at HAU1	14289	derya-yildirim-guests	Derya Yıldırım & Guests	format	hau1	1	1	2027-01-09 HAU1 Hebbel am Ufer: Derya Yıldırım & Guests
+RENAME	→ `Dÿse`: '- Family & Friends - All Ages 0-99' is the show's note at Insel	6982	dyse-family-friends-all-ages-0-99	Dÿse - Family & Friends - All Ages 0-99	separator,long	insel	1	0	2026-12-13 Kulturhaus Insel Berlin: DŸSE - Family & Friends - All Ages 0-99
+RENAME	→ `eoni`: 'Live (Hugo)' is a set note at Club der Visionäre	347	eoni-live-hugo	eoni Live (Hugo)	separator	club_der_visionaere	1	0	2026-08-15 Club der Visionäre: Noisy Glance
+RENAME	→ `Function`: '- Aeternum (Existenz)' is a release and a label at Tresor; Function plays the next Klubnacht too	3056	function-aeternum-existenz	Function - Aeternum (Existenz)	separator	tresor	2	0	2026-08-15 Tresor: Tresor Klubnacht
+RENAME	→ `Alexandra`: Sonnenraum's slot label 'Guest DJ from 23:00:' is fused to the DJ	4280	guest-dj-from-23-00-alexandra	Guest DJ from 23:00: Alexandra	format,separator,date-or-price	sonnenraum	1	0	2026-08-24 Sonnenraum: Omniversal Earkestra Mondays
+RENAME	→ `Gwenan`: '(Phase Space Live)' is a set note at Club der Visionäre	349	gwenan-phase-space-live	Gwenan (Phase Space Live)	separator	club_der_visionaere	1	0	2026-08-16 Club der Visionäre: Off The Grid Sunday
+RENAME	→ `Berliner JugendJazzOrchester`: 'Herbstkonzert des' is ufaFabrik's title	7195	herbstkonzert-des-berliner-jugendjazzorchester	Herbstkonzert des Berliner JugendJazzOrchester	long	ufa_fabrik	1	0	2026-11-20 ufaFabrik: Herbstkonzert des Berliner JugendJazzOrchester
+RENAME	→ `Sven Howland`: 'In Limbo Audio:' is his crew in Klunkerkranich's list	4751	in-limbo-audio-sven-howland	In Limbo Audio: Sven Howland	separator	klunkerkranich	1	0	2026-09-05 Klunkerkranich: CLIQUE BOOKING x KLUNKERKRANICH w. Acua *live, MoTip White b2b Redfreya, Miz Kiara,In Limbo Audio: Sven Howland & Niklas Gietmann & Nicolai Toma, p.toile
+RENAME	→ `Kabaret Poubelle`: the cabaret's tagline '— Where Garbage Becomes Glamour' is fused at Mikropol	4426	kabaret-poubelle-where-garbage-becomes-glamour	Kabaret Poubelle — Where Garbage Becomes Glamour	separator,long	mikropol	1	0	2026-08-28 Mikropol: KABARET POUBELLE — Where Garbage Becomes Glamour
+RENAME	→ `Karoline Wallace`: Jazzfest bills leader and project as 'Karoline Wallace: Eon'	6388	karoline-wallace-eon	Karoline Wallace: Eon	separator	quasimodo	1	0	2026-10-29 Quasimodo: Jazzfest Berlin – Karoline Wallace: Eon
+RENAME	→ `Kata`: '(6)' is a Discogs disambiguator copied along	2346	kata-6	Kata (6)	separator	ms_hoppetosse	1	0	2026-08-21 MS Hoppetosse: Metanoic
+RENAME	→ `Laserlaura`: '(Silkshake)' is her crew at gART.n	870	laserlaura-silkshake	Laserlaura (Silkshake)	separator	gartn	1	0	2026-08-29 gART.n: KOTORI OPEN AIR
+RENAME	→ `Mathis`: 'Song Release Konzert' is Arcanoa's title	3954	mathis-song-release-konzert	Mathis Song Release Konzert	format	arcanoa	1	0	2026-08-21 Arcanoa: Mathis Song Release Konzert
+RENAME	→ `Milla Lou`: her labels '(Jannowitz Rec., Ritter Butzke)' are fused at Hoppetosse	2340	milla-lou-jannowitz-rec-ritter-butzke	Milla Lou (Jannowitz Rec., Ritter Butzke)	separator,long,venue-name	ms_hoppetosse	1	0	2026-08-21 MS Hoppetosse: Metanoic
+RENAME	→ `Mnjm`: '- Excavations I' is the piece at Morphine Raum	14634	mnjm-excavations-i	Mnjm - Excavations I	separator	morphine	1	0	2026-12-09 Morphine Raum: Mnjm - Excavations I
+RENAME	→ `Moritz von Oswald`: '- Silencio' is a release at Tresor	3073	moritz-von-oswald-silencio	Moritz von Oswald - Silencio	separator	tresor	2	0	2026-08-22 Tresor: Tresor Klubnacht
+RENAME	→ `Mortimer`: the show subtitle 'A live Acoustic Experience' is fused to the act at Quasimodo	6634	mortimer-a-live-acoustic-experience	Mortimer – A live Acoustic Experience	separator,long	quasimodo	1	1	2027-03-05 Quasimodo: Mortimer – A live Acoustic Experience
+RENAME	→ `mu tate`: 'pres. life of mu' is the show at silent green	5592	mu-tate-pres-life-of-mu	mu tate pres. life of mu	long	silent_green	1	0	2026-10-17 silent green: Andriy K. & Tharim Cornelisse pres. DUST + mu tate pres. life of mu
+RENAME	→ `Nipple Liberation Army`: '(Fyg)' is a crew at Kater	1531	nipple-liberation-army-fyg	Nipple Liberation Army (Fyg)	separator	kater	1	0	2026-08-28 Kater: 4Q4 ERROR Festival: Heatwave
+RENAME	→ `Pici`: Pici is Clémence Manachère's project; the title bills her name after the dash	2361	pici-clemence-manachere	Pici - Clémence Manachère	separator	morphine	1	0	2026-08-17 Morphine Raum: PICI - Clémence Manachère & Polina Pohozha - Live Recording
+RENAME	→ `Queen Amber`: ART Stalker's title 'Premiere von … im ART Stalker' wraps the act; check the page before the migration	15720	premiere-von-queen-amber-im-art-stalker	Premiere von Queen Amber im ART Stalker	long,venue-name	art_stalker	1	1	2027-04-08 ART Stalker: Premiere von Queen Amber im ART Stalker
+RENAME	→ `Raphael Rogiński`: '– Qırım' is the album at Morphine Raum	2360	raphael-roginski-qirim	Raphael Rogiński – Qırım	separator	morphine	1	0	2026-08-16 Morphine Raum: Raphael Rogiński – Qırım - Live Recording
+RENAME	→ `Sinem`: '“Hatun” Releasehow' is the release show at Urban Spree	7951	sinem-hatun-releasehow	Sinem “Hatun” Releasehow	separator	urban_spree	1	0	2026-10-31 Urban Spree: SINEM “Hatun” RELEASEHOW + NAARI + DJ JONAS POPPE (OUM SHATT)
+RENAME	→ `suzueri`: '(Elico Suzuki)' is her civil name	11925	suzueri-elico-suzuki	suzueri (Elico Suzuki)	separator	morphine	1	0	2026-11-15 Morphine Raum: suzueri and Luca Forcucci
+RENAME	→ `TV Victor`: '- Moondance' is a piece at Tresor	3094	tv-victor-moondance	TV Victor - Moondance	separator	tresor	2	0	2026-08-29 Tresor: Tresor Klubnacht
+RENAME	→ `Valeria`: '(De)' is an RA country tag; check for a bare row first	4187	valeria-de	Valeria (De)	separator	club_der_visionaere	1	0	2026-08-26 Club der Visionäre: Elevate Takeover
+RENAME	→ `Vulvarine`: the tour name 'COSMIC COVEN TOUR 2027' is fused to the band at Urban Spree	16001	vulvarine-cosmic-coven-tour-2027	"Vulvarine ""Cosmic Coven Tour 2027"""	format,separator	urban_spree	1	1	"2027-05-06 Urban Spree: Vulvarine ""COSMIC COVEN TOUR 2027"""
+RENAME	→ `Yorick Thiede`: 'Polygon' is the night's name at Modus, after the spaced dash	2257	yorick-thiede-polygon	Yorick Thiede - Polygon	separator	modus	1	1	2027-04-03 Modus Berlin: Yorick Thiede - Polygon
+SPLIT	→ `Dominique Savitri Bonarjee`, `Drupad Mistry`, `Neeraj Mistry`: the title names the three performers after the colon	11714	how-to-dream-a-rasa-machine	(How to Dream a) Rasa Machine	separator,long	richten25	1	0	2026-11-20 Richten25: (How to Dream a) Rasa Machine: Dominique Savitri Bonarjee, Drupad Mistry & Neeraj Mistry
+SPLIT	→ `Answer Code Request`, `Paul Claude`: two producers on one Berghain slot	4533	answer-code-request-paul-claude	Answer Code Request & Paul Claude	long	berghain	1	0	2026-08-29 Berghain / Panorama Bar: Klubnacht
+SPLIT	→ `Carré`, `Dubrunner`: a B2B at Berghain's REEF	4101	carre-b2b-dubrunner	Carré B2B Dubrunner	format	berghain	1	0	2026-08-21 Berghain / Panorama Bar: REEF
+SPLIT	Chaos Techno.Berlin + Willma Bass: Der Weiße Hase NYE omits the comma; split now, operator's call (production)	16639	chaos-techno-berlin-willma-bass	Chaos Techno.Berlin Willma Bass	url	der_weisse_hase	1	1	2026-12-31 Der Weiße Hase: NYE in 27 / Rave the Rabbit
+SPLIT	→ `Conexion Plus Band`, `La Melodica Orquesta`: the title of the Huxleys benefit names both bands	6028	charity-salsa-benefiz-konzert	Charity Salsa Benefiz Konzert	format	huxleys	1	0	2026-12-15 Huxleys Neue Welt: Charity Salsa Benefiz Konzert – Conexion Plus Band und La Melodica Orquesta
+SPLIT	→ `dBridge`, `Darwin`: a B2B at Berghain's REEF	4100	dbridge-b2b-darwin	Dbridge B2B Darwin	format	berghain	1	0	2026-08-21 Berghain / Panorama Bar: REEF
+SPLIT	→ `deshielo`, `la haine`: two bands supporting Loma Prieta at Cassiopeia	6425	deshielo-la-haine	deshielo + la haine	separator	cassiopeia	1	0	2026-10-04 Cassiopeia: Loma Prieta
+SPLIT	→ `Galo`, `Drama Source Artifact`: a B2B at OHM	2371	galo-b2b-drama-source-artifact	Galo B2B Drama Source Artifact	format	ohm	1	0	2026-08-14 OHM: ZEL
+SPLIT	→ `Giant Sand`, `The Desoto Caucus`: two bands touring together, one Privatclub billing	15362	giant-sand-the-desoto-caucus	Giant Sand & The Desoto Caucus	long	privatclub	1	1	2027-02-22 Privatclub: Giant Sand & The Desoto Caucus
+SPLIT	→ `GregOrMarvel`, `Roz`, `DJ Nor`: a b2b chain at Kater; '(Sa)' is the day	3968	gregormarvel-b2b-roz-sa-b2b-dj-nor	GregOrMarvel b2b Roz (Sa) b2b DJ Nor	format,separator,long	kater	1	0	2026-08-21 Kater: DER GEBURTSTAG: Gurken im Olymp (+ Sunday Open Air!)
+SPLIT	→ `Lira`, `amez ite`: 'feat.' joins two acts at Neue Zukunft	4561	lira-feat-amez-ite	Lira feat. amez ite	format	neue_zukunft	1	0	2026-08-27 Neue Zukunft: Lottie Sebes + Gini SNC + Lira feat. amez ite
+SPLIT	→ `Mattias El Mansouri`, `Hunee`: a B2B at Berghain	4102	mattias-el-mansouri-b2b-hunee	Mattias El Mansouri B2B Hunee	format	berghain	1	0	2026-08-22 Berghain / Panorama Bar: Klubnacht
+SPLIT	→ `Anna-Marija Kleimann`, `Shawn Grocott`, `Wolfgang Meyer`: a 'meets' line of A-Trane's billing, quotes and duo name fused	16303	meets-anna-marija-kleimann-the-shawn-wolf-shawn-grocott-wolfgang-meyer	"Meets Anna-Marija Kleimann &""The Shawn & Wolf» Shawn Grocott & Wolfgang Meyer"	separator,long	a_trane	1	0	2026-12-20 A-Trane: WEIHNACHTLICH BESINNLICHES MIT THOMAS QUASTHOFF
+SPLIT	→ `Paradaidha Project`, `Sinyal`: 'feat.' joins two acts at Neue Zukunft	2414	paradaidha-project-feat-sinyal	Paradaidha Project feat. Sinyal	format	neue_zukunft	1	0	2026-08-22 Neue Zukunft: Paradaidha Project feat. Sinyal + Cazpera + Paul Fux
+SPLIT	→ `Paramida`, `Giammarco Orsini`: a B2B at Berghain	4199	paramida-b2b-giammarco-orsini	Paramida B2B Giammarco Orsini	format	berghain	1	0	2026-08-28 Berghain / Panorama Bar: Love On The Rocks
+SPLIT	→ `Pøve`, `Jeninho`: a b2b at ÆDEN	19	pove-b2b-jeninho	Pøve b2b Jeninho	format	aeden	1	0	2026-08-22 ÆDEN: FEIERAMT x LAPSUS x DOLLHAUS (21 HOURS DAY + NIGHT)
+SPLIT	→ `RELLK0`, `Konaj`: a b2b at ÆDEN	20	rellk0-b2b-konaj	RELLK0 b2b Konaj	format	aeden	1	0	2026-08-22 ÆDEN: FEIERAMT x LAPSUS x DOLLHAUS (21 HOURS DAY + NIGHT)
+SPLIT	→ `Saturno 4000`, `Carlos René`: Klunkerkranich's '|' separates two acts	4200	saturno-4000-carlos-rene	Saturno 4000 | Carlos René	separator	klunkerkranich	1	0	2026-08-26 Klunkerkranich: N.E.S.T.A. presents: SATURNO 4000 *live | Carlos René, N.E.S.T.A.
+SPLIT	→ `T78`, `Activator`: '/' separates two acts at VOID Club	3414	t78-activator	T78 / Activator	separator	void_club	1	0	2026-08-15 VOID Club: KINDER DER NACHT
+SPLIT	→ `tee.tee`, `Your Fantasy Julian`: two dancers at Kater, '(Whacking)' is the dance style; Your Fantasy Julian plays Crack Bellmer	4448	tee-tee-your-fantasy-julian-whacking	tee.tee & Your Fantasy Julian (Whacking)	separator,long	kater	1	0	2026-08-28 Kater: 4Q4 ERROR Festival: Heatwave
+SPLIT	→ `hi.fí`, `François Dulac`: 'Tiny Handbag' is the crew hosting their b2b at Kater	1575	tiny-handbag-hi-fi-b2b-francois-dulac	Tiny Handbag (hi.fí b2b François Dulac)	format,separator,long	kater	1	0	2026-08-28 Kater: 4Q4 ERROR Festival: Heatwave
+MERGE	onto `Annawaffel` (858): the same DJ in the Klunkerkranich, Beate Uwe and gART.n day scene	4214	anna-waffel	Anna Waffel	near-duplicate	klunkerkranich	1	0	2026-08-28 Klunkerkranich: MIT DIR x KLUNKERKRANICH w. sp33domcdysOn, Making, Juli Puls, Melaune, Anna Waffel, Karla mit K, DJ Wire Donkey
+MERGE	onto `Bonjour Ben` (1474): both Golden Gate nights, one DJ	13723	bonjourben	BonjourBen	near-duplicate	golden_gate	1	0	2026-11-27 Golden Gate: Freitag Unboxed + Afterhour
+MERGE	onto `Dreadnought` (3459): both VOID Club drum & bass nights	12250	dj-dreadnought	DJ Dreadnought	near-duplicate	void_club	1	0	2026-11-27 VOID Club: HUMAN_MADE 007
+MERGE	onto `Lars Vegas` (12962): the V225 pair; V225 was a no-op on staging, where the survivor did not exist yet	10506	dj-lars-vegas	DJ Lars Vegas	near-duplicate	hafenbar	1	0	2026-10-31 Hafenbar: Kaptains-Club-Party
+MERGE	onto `Manu Beatz` (12673): the V225 pair; V225 was a no-op on staging, where the survivor did not exist yet	5032	dj-manu-beatz	DJ Manu Beatz	near-duplicate	alte_kantine	1	0	2026-09-12 Alte Kantine: Meagapearls
+MERGE	onto `Sky Deep` (1563): the Berlin DJ Sky Deep; Eschschloraque, Crack Bellmer and Kater are one club circuit	682	dj-sky-deep	DJ Sky Deep	near-duplicate	eschschloraque	1	0	2026-08-14 Eschschloraque Rümschrümp: BadassBassBombardement
+MERGE	survivor of `toxic` (77): both billed only at Alte Kantine's Meagapearls night, the same party series	4954	dj-toxic	DJ Toxic	near-duplicate	alte_kantine,frannz	12	2	2027-04-23 Frannz Club: A Strange Night 2027 – The Cure & Depeche Mode Ritual Across Two Floors – Twice the Darkness
+MERGE	onto `VELA` (14778): both billed only at Eschschloraque	681	dj-vela	DJ Vela	near-duplicate	eschschloraque	1	0	2026-08-14 Eschschloraque Rümschrümp: BadassBassBombardement
+MERGE	onto `Fat Lip` (1898): both Klunkerkranich nights, one DJ	6089	fatlip	fatlip	near-duplicate	klunkerkranich	1	0	2026-09-29 Klunkerkranich: BLAUES STÜNDCHEN w. fatlip
+MERGE	onto `NeoBeo` (14156): Lotte Ahoi plays beside both	868	neo-beo	Neo Beo	near-duplicate	gartn	1	0	2026-08-23 gART.n: SONNTAGS IM gART.n
+MERGE	survivor of `Neo Beo` (868): Lotte Ahoi plays beside both, at Crack Bellmer and at gART.n; one disco DJ	14156	neobeo	NeoBeo	near-duplicate	beate_uwe,crack_bellmer	2	1	2027-01-15 Beate Uwe: Cosmic Friday
+MERGE	onto `DJ Toxic` (4954): both billed only at Alte Kantine's Meagapearls night	77	toxic	toxic	near-duplicate	alte_kantine	1	0	2026-08-22 Alte Kantine: Meagapearls
+KEEP	band 17:24 headlines Cafe Koepenick '17:24 +WR51 +(Infusion)' (production)	15104	17-24	17:24	date-or-price	cafe_koepenick	1	1	2027-02-26 Café Köpenick: 17:24 +WR51 +( Infusion)
+KEEP	the band `@` (US, 4AD) at Kantine am Berghain (production)	10355	at	@	near-duplicate	kantine_am_berghain	1	0	2026-11-23 Kantine am Berghain: @ (US, 4AD)
+KEEP	the act's stylised name; Madame Claude '[o1 Temp] + Matto Zoppi + ...' (production)	5720	o1-temp	[o1 Temp]	separator	madame_claude	1	0	2026-11-02 Madame Claude: [o1 Temp] + Matto Zoppi + Francesco Toninelli + Jurassique Parque (DJ-Set)
+KEEP	act alias at Golden Gate Hidden Variables (production)	15746	one-1	[Øne+1]	separator	golden_gate	1	0	2026-12-17 Golden Gate: Hidden Variables
+KEEP	a rapper, support at the ALOBOI show (production)	3921	ahsen615	Ahsen615	catalogue	void_club	1	0	2026-09-05 VOID Club: ALOBOI – FIRST HEADLINE SHOW
+KEEP	a billed collaboration: actor-singer Alexander Scheer with Günther Fischer's quintet, same title at Admiralspalast and Neuenhagen	15251	alexander-scheer-das-gunther-fischer-quintett	Alexander Scheer & das Günther Fischer Quintett	long	admiralspalast,buergerhaus_neuenhagen	2	2	2027-11-19 Admiralspalast: Alexander Scheer & das Günther Fischer Quintett
+KEEP	the K-pop group ALL(H)OURS, own show at Metropol (production)	5727	all-h-ours	ALL(H)OURS	separator	metropol	1	0	2026-11-15 Metropol: ALL(H)OURS
+KEEP	the US band almost monday, own show at Hole 44 (production)	5553	almost-monday	almost monday	date-or-price	hole44	1	1	2027-02-09 Hole 44: almost monday
+KEEP	Sisyphos DJ; Amaru at Beate Uwe has no shared night: keep apart (production)	7486	ama-ru	Ama:Ru	near-duplicate	sisyphos	1	0	2026-10-02 Sisyphos: SISY 54 - NICHTGEBURTSTAG
+KEEP	Beate Uwe lineup with Tvísker, Iorie; Ama:Ru plays Sisyphos; no shared night, so no proof of one act (production)	13385	amaru	Amaru	near-duplicate	beate_uwe	1	0	2026-12-13 Beate Uwe: Beate Barfuß /// Serafin Audio Imprint Showcase
+KEEP	808 Heartbreak DJ; V286 comment in ArtistNormalizer.kt: 'DJ Amuze and Amuze stay apart on purpose' (production)	8128	amuze	Amuze	near-duplicate	nachtklub_808,weekend	6	1	2027-01-09 Weekend: SCHOOL OF HIP HOP – 2027 SEASON OPENER
+KEEP	the singer's band name, Frannz (production)	814	andreas-kummert-the-electric-circus	Andreas Kümmert & The Electric Circus	long	frannz	1	0	2026-11-14 Frannz Club: Andreas Kümmert & The Electric Circus
+KEEP	survivor of `Anna Waffel` (4214)	858	annawaffel	Annawaffel	near-duplicate	beate_uwe,gartn	2	0	2026-12-20 Beate Uwe: Beate Barfuß
+KEEP	Aya at CTM 2027 Surging; not shown to be 7877 Dj Aya (production)	14948	aya	Aya	near-duplicate	berghain	1	1	2027-01-28 Berghain / Panorama Bar: CTM 2027: Surging
+KEEP	the German rapper at Columbiahalle; The Bausa is a Norwegian dance-pop act (Mikropol page): two acts (production)	491	bausa	Bausa	near-duplicate	columbiahalle	1	0	2026-10-10 Columbiahalle: Bausa
+KEEP	the US rockabilly band, Roadrunner's X-mas party beside The Round Up Boys (production)	11687	big-sandy-his-fly-rite-boys	Big Sandy & His Fly-Rite Boys	long	roadrunner	1	0	2026-12-18 Roadrunner's Paradise: ROCKIN’ & ROLLIN’ X-MAS PARTY
+KEEP	a Scheinbar performer: her solo show 'Birgit Breuer', and the page names her as a guest of Horst Blue; not a venue (production)	10652	birgit-breuer	Birgit Breuer	venue-name	scheinbar	2	2	2027-02-14 Scheinbar Varieté: Birgit Breuer
+KEEP	the band Bloc Party, co-headlining with Interpol (production)	3850	bloc-party	Bloc Party	format	uber_arena	1	0	2026-11-11 Uber Arena: Bloc Party & Interpol
+KEEP	see 15191 (production)	14223	blu-sh	Blu:sh	near-duplicate	ohm	1	0	2026-12-05 OHM: Harmony Label Night
+KEEP	support of Trentemøller at Huxleys; `Blu:sh` plays an OHM label night: two acts (production)	14672	blush	Blush	near-duplicate	huxleys	1	1	2027-02-27 Huxleys Neue Welt: Trentemøller
+KEEP	survivor of `BonjourBen` (13723)	1474	bonjour-ben	Bonjour Ben	near-duplicate	golden_gate,kater	2	0	2026-08-22 Golden Gate: Punto De Encuentro
+KEEP	boris-berghain, kept apart on purpose (V351, #6530) (production)	15611	boris-berghain	Boris	near-duplicate	berghain	1	1	2027-01-02 Berghain / Panorama Bar: Erste Klubnacht
+KEEP	boris-weisser-hase, kept apart on purpose (V351, #6530) (production)	15613	boris-weisser-hase	Boris	near-duplicate	der_weisse_hase	2	1	2026-12-26 Der Weiße Hase: DÄMONENBALL
+KEEP	the band Boris (Bi Nuu w/ Planning for Burial) per V351; but its Golden Gate Creme Club link is a fourth DJ Boris, see report (production)	440	boris	Boris	near-duplicate	binuu	1	0	2026-10-30 Bi Nuu: Boris
+KEEP	boris-duncker, kept apart on purpose (V351, #6530) (production)	15612	boris-duncker	Boris	near-duplicate	duncker	4	0	2026-12-07 Duncker Club: Dark Mønday
+KEEP	Golden Gate's Boris, slug boris-golden-gate (V365) (production)	16029	boris-golden-gate	Boris	near-duplicate	golden_gate	1	0	2026-12-18 Golden Gate: Crème Club + Afterhour
+KEEP	the producer Cesare vs Disorder, Golden Gate lineup (production)	10822	cesare-vs-disorder	Cesare vs Disorder	format	golden_gate	1	0	2026-10-30 Golden Gate: Serialism + Afterhour
+KEEP	a techno crew/DJ name billed at Prisma and Der Weiße Hase; the '.Berlin' is its own spelling (production 2026-12-24)	651	chaos-techno-berlin	Chaos Techno.Berlin	url	der_weisse_hase	5	0	2026-12-24 Der Weiße Hase: straff / thursday techno
+KEEP	a rapper; headline show at Astra and Uber Eats Music Hall under this name (production)	192	chapo102	Chapo102	catalogue	astra,uber_eats_music_hall	2	1	2027-10-30 Uber Eats Music Hall: Chapo102
+KEEP	the DJ charli/e at Orangerie and Golden Gate; Charlie. plays ÆDEN: different spelling and nights (production)	9020	charli-e	charli/e	near-duplicate	golden_gate,orangerie_neukoelln	2	0	2026-12-10 Orangerie Neukölln: Naked Grapes w/ charli/e
+KEEP	ÆDEN DJ; charli/e is another act (production)	5325	charlie	Charlie.	near-duplicate	aeden	1	0	2026-09-09 ÆDEN: ＬＩＬＩＴＨ ✦
+KEEP	ausland page: 'Caroline Cecilia Tallone's first meeting with Ju Ray'm and Chiseling Clouds' glorious return': an act, not the series (production)	9920	chiseling-clouds	Chiseling Clouds	venue-name	ausland	1	0	2026-12-09 ausland: Caroline Cecilia Tallone + Ju Ray'm // Chiseling Clouds
+KEEP	a DJ in KitKat 'Symbiotikka' lineup (production)	10668	chvz-7222	Chvz.7222	catalogue	kitkatclub	1	0	2026-11-04 KitKatClub: Symbiotikka
+KEEP	recorded decision in ArtistNameCleanup.kt stripFriendsTail KDoc: 'A bracket before it keeps it: Clive (Splitting Image) and friends' (production)	3581	clive-splitting-image-and-friends	Clive (Splitting Image) and friends	format,separator	wild_at_heart	1	0	2026-11-20 Wild at Heart: Clive (Splitting Image) and friends
+KEEP	the singer Cloudy June, the headliner of her own Lido concert (production)	14357	cloudy-june	Cloudy June	venue-name	lido	1	1	2027-12-15 Lido: Cloudy June
+KEEP	Kreuzwerk In Balance techno DJ; Coco plays Hoppetosse house nights: no shared night (production)	16512	co-co	co:co	near-duplicate	kreuzwerk	1	1	2027-01-29 Kreuzwerk: In Balance
+KEEP	Hoppetosse/Sensorium DJ; not shown to be co:co of Kreuzwerk (production 2026-12-24; the `manual` source is gone)	4040	coco	Coco	near-duplicate	ms_hoppetosse	3	1	2026-12-31 MS Hoppetosse: Wer kommt der kommt … (NYE 1AM – 3RD JAN 12AM)
+KEEP	a DJ alias in the Sisyphos Dichte Denkende lineup; not a catalogue number (production)	16172	cognac200	COGNAC200	catalogue	sisyphos	1	0	2026-12-18 Sisyphos: DICHTE DENKENDE
+KEEP	the band's name; LARK title 'Connor Kelly & The Time Warp – Europe 2026' (production)	1960	connor-kelly-the-time-warp	Connor Kelly & The Time Warp	long	lark	1	0	2026-11-16 LARK: Connor Kelly & The Time Warp – Europe 2026 + Gooseberry (support)
+KEEP	the FEZ children's-show performers, billed as the act of 'Die erste Weltraumflugstunde' (production)	12909	conny-und-sharkie-von-der-razzzelbande	Conny und Sharkie von der Razzzelbande	long	fez	1	1	2027-02-04 FEZ-Berlin: Die erste Weltraumflugstunde
+KEEP	Minimal Bar resident on Klang.Friday; Daza bills at Der Weiße Hase techno nights, different venues, no shared night: keep apart (production)	9099	d-a-z-a	D A Z A	near-duplicate	minimal_bar	7	4	2027-12-11 Minimal Bar: Klang.Friday
+KEEP	Tiffany Latin x Hip Hop DJ; DJ Dani at Surprise (Afro + Black) not shown to be one act (production)	16113	dani	Dani	near-duplicate	tiffany_club	1	1	2026-12-26 Tiffany Club: LATIN X HIP HOP
+KEEP	Der Weiße Hase techno DJ; D A Z A is a Minimal Bar resident: keep apart (production)	636	daza	Daza	near-duplicate	der_weisse_hase	5	1	2026-12-31 Der Weiße Hase: NYE in 27 / Rave the Rabbit
+KEEP	garage-punk band: Schokoladen bills 'Death Party (garage-punk, us)' (production)	12598	death-party	Death Party	format	schokoladen	1	1	2027-01-07 Schokoladen: Death Party (garage-punk, us) + Bikinizone (synth-punk, bln)
+KEEP	the band's name, Badehaus (production)	5271	declan-welsh-and-the-decadent-west	Declan Welsh and The Decadent West	long	badehaus	1	0	2026-10-13 Badehaus: Declan Welsh and The Decadent West
+KEEP	choir billed with ok!choir and BVG Choir (production)	15120	dienstag-choir	Dienstag Choir	date-or-price	so36	1	0	2026-12-09 SO36: CHOIRS FOR KÄLTEHILFE
+KEEP	a folk-chanson duo billed as one act: Reservix 'Diotima + David - die Welt des Folk, Chanson und Pop' (production)	13939	diotima-david	Diotima + David	separator	art_stalker	1	1	2027-03-18 ART Stalker: Diotima + David
+KEEP	the hardcore DJ; M-BIA 'Sanctus pres. Diztorted' (production)	11074	diztorted	Diztorted	venue-name	m_bia	1	0	2026-11-20 M-BIA: Sanctus pres. Diztorted
+KEEP	Crack Bellmer prints `miszo, Nina Noir, Felice, DJ ______`: the venue bills this name (production)	14198	dj	DJ ______	near-duplicate	crack_bellmer	1	1	2026-12-29 Crack Bellmer: TURNLAND TAKEOVER
+KEEP	Soda resident; V286 comment in ArtistNormalizer.kt: 'DJ Amuze and Amuze stay apart on purpose' (production)	12626	dj-amuze	DJ Amuze	near-duplicate	soda	4	3	2027-01-29 Soda Club: Famous Friday
+KEEP	RSO and Berghain DJ vs Aya at CTM Surging; billing does not show one act (production 2026-12-24)	8712	dj-aya	Dj Aya	near-duplicate	aeden,berghain	2	0	2026-12-18 Berghain / Panorama Bar: LIVE FROM EARTH
+KEEP	Surprise Club DJ; not shown to be Dani at Tiffany (production)	15174	dj-dani	DJ Dani	near-duplicate	surprise	2	0	2026-12-25 Surprise Club: Christmas Day Party
+KEEP	Sisyphos DJ; Emerson at KitKat has no shared night: keep apart (production)	10426	dj-emerson	DJ Emerson	near-duplicate	sisyphos	1	0	2026-10-23 Sisyphos: RAVE.IOLI
+KEEP	Kater DJ; `Floppy Disk` is a band at Badehaus `Off the Rails`: two acts (production)	14688	dj-floppy-disk	DJ Floppy Disk	near-duplicate	kater	1	1	2027-01-15 Kater: Kater x shockwerk & Zapped
+KEEP	OXI/ÆDEN silikon DJ; Gianni plays Crack Bellmer GAY PANIC; keep apart (production 2026-12-24)	5319	dj-gianni	DJ Gianni	near-duplicate	aeden	1	0	2026-10-24 ÆDEN: silikon
+KEEP	Matrix resident beside DJ JC, MC Caramel; Gus plays ÆDEN Baile Trama and The Cloud funk nights: different scene (production)	2026	dj-gus	DJ Gus	near-duplicate	matrix	34	3	2027-01-02 Matrix: Matrix — Samstag im Matrix Club Berlin
+KEEP	DJ Idra at Soda Social Club (Latin nights) is not IDRA at Beate Uwe techno (production)	15685	dj-idra	DJ Idra	near-duplicate	soda	2	2	2027-01-17 Soda Club: Soda Social Club
+KEEP	DJ Ipek, HAU and Klunkerkranich; `Ipek` (14935) is unbilled (production)	6653	dj-ipek	DJ Ipek	near-duplicate	hau2,klunkerkranich	3	1	2027-01-09 HAU2 Hebbel am Ufer: Break @WAU
+KEEP	DJ name at Soda Social Club (production)	15688	dj-jam	DJ Jam	format	soda	1	1	2027-01-28 Soda Club: Soda Social Club
+KEEP	VOID DJ; Jordan plays KitKat Symbiotikka: keep apart (production)	3418	dj-jordan	DJ Jordan	near-duplicate	ritter_butzke,void_club	3	0	2026-12-25 Ritter Butzke: House of Giving
+KEEP	Gretchen GIRLSTOWN DJ; Mala is the dubstep producer at Berghain REEF: two acts (production)	13093	dj-mala	DJ Mala	near-duplicate	gretchen	1	1	2027-01-09 Gretchen: GIRLSTOWN
+KEEP	Soda Social Club resident beside DJ Ren, Djairo; Nair bills at Prisma and The Door (USHA): different scene, keep apart (production)	12618	dj-nair	DJ Nair	near-duplicate	soda	4	1	2027-01-10 Soda Club: Soda Social Club
+KEEP	Hoppetosse Stellar Systems DJ; Nob at Golden Gate/migas not shown to be one act (production 2026-12-24)	398	dj-nob	DJ NOB	near-duplicate	club_der_visionaere,ms_hoppetosse	2	1	2027-01-08 MS Hoppetosse: Stellar Systems
+KEEP	DJ Pasi (Lindenpark Silvester) vs Pasi (Frannz); billing does not decide (production)	15690	dj-pasi	DJ Pasi	near-duplicate	lindenpark	1	1	2026-12-31 Lindenpark Potsdam: SILVESTER SAUSE 2026
+KEEP	V225 comment in ArtistNormalizer.kt: 'DJ PayPaul stay apart on purpose' (production)	10661	dj-paypaul	DJ PayPaul	near-duplicate	kitkatclub	1	0	2026-10-30 KitKatClub: PiepShow
+KEEP	Soda Social Club DJ; Reza at Matrix is the same urban scene but no shared night or co-bill: keep apart (production)	12620	dj-reza	DJ Reza	near-duplicate	soda	5	2	2027-01-21 Soda Club: Soda Social Club
+KEEP	V225 comment in ArtistNormalizer.kt: 'DJ Rokit ... stay apart on purpose'; operator refused this merge (production)	2041	dj-rokit	Dj Rokit	near-duplicate	matrix,soda	4	0	2026-12-19 Soda Club: Sodalicious
+KEEP	the Chicago DJ at Berghain Klubnacht; Rush is the Canadian band at Uber Arena: two acts (production)	12164	dj-rush	DJ Rush	near-duplicate	berghain	1	0	2026-12-05 Berghain / Panorama Bar: Klubnacht
+KEEP	DJ Split, as before (production)	8414	dj-split	DJ Split	near-duplicate	berghain,tresor	2	1	2027-01-23 Tresor: Tresor Klubnacht
+KEEP	Frannz 80s DJ beside RadioRadau; SPY is the hardcore band at Neue Zukunft: two acts (production)	13325	dj-spy	DJ Spy	near-duplicate	frannz	1	0	2026-12-04 Frannz Club: Rebel Yell Love the 80s! -auf 3 Floors-
+KEEP	a Kater DJ; `TÄRA` is a Kantine am Berghain concert: two acts	1444	dj-tara	DJ Tara	near-duplicate	kater	1	0	2026-08-14 Kater: Kater x Bird House
+KEEP	Konrad Tönz bar DJ; Versacer is an indie-pop band at Schokoladen (production)	16018	dj-versacer	DJ Versacer	near-duplicate	konrad_toenz	1	1	2027-01-22 Konrad Tönz Bar: Let's pretend we're living in nyc and this is the last cool bar on upper east side
+KEEP	hip-hop DJ at Bi Nuu/Tausend; Werd plays Crack Bellmer; keep apart (production 2026-12-24)	8982	dj-werd	DJ Werd	near-duplicate	tausend	1	0	2026-11-21 Bar Tausend: DJ Werd & Tmnit
+KEEP	see 15204 (production)	12604	dj-x	DJ X	near-duplicate	soda	2	1	2027-01-14 Soda Club: Soda Social Club
+KEEP	the DJ's own spelling: ZBB is Zurückbleibenbitte	2625	dj-zbb-zuruckbleibenbitte	DJ Zbb (Zurückbleibenbitte)	separator	renate	1	0	2026-08-15 Renate: Renate Klubnacht + Open Air (Free Entry) w/ S3XI, DUAT & Antina Christ
+KEEP	the British bassist; Richten25 'Christoph Gallio, Dominic Lash & Mark Sanders' (production)	10843	dominic-lash	Dominic Lash	venue-name	richten25	1	0	2026-11-05 Richten25: Christoph Gallio, Dominic Lash & Mark Sanders // Ackern 76 + Chris Pitsiokos
+KEEP	gospel act; Apostel-Paulus-Kirche bills the singer with her choir as one act (production)	15650	donna-brown-the-golden-gospel-pearls	Donna Brown & The Golden Gospel Pearls	long	apostel_paulus_kirche	9	3	2026-12-27 Apostel-Paulus-Kirche: HARLEM GOSPEL NIGHT
+KEEP	survivor of `DJ Dreadnought` (12250)	3459	dreadnought	Dreadnought	near-duplicate	void_club	1	0	2026-08-29 VOID Club: NEURO & LIQUID – DRUM & BASS ON 3 FLOORS
+KEEP	E.M.S. at Paloma; not shown to be Ems (production)	10966	e-m-s	E.M.S.	near-duplicate	paloma	1	0	2026-11-29 Paloma: ROSA BRISANTE X EMOTION POWERHOUSE
+KEEP	performer of her own Heimathafen show; venue-name flag over-matches (production)	15835	ekaterina-shelehova	Ekaterina Shelehova	venue-name	heimathafen	1	1	2027-04-01 Heimathafen Neukölln: Ekaterina Shelehova
+KEEP	KitKat Symbiotikka DJ; DJ Emerson at Sisyphos: keep apart (production)	2791	emerson	Emerson	near-duplicate	kitkatclub	2	1	2026-12-30 KitKatClub: Symbiotikka
+KEEP	Ems at Crack Bellmer queer linedance; not shown to be E.M.S. at Paloma (production)	15943	ems	Ems	near-duplicate	crack_bellmer	1	1	2027-01-10 Crack Bellmer: SO HOT - A QUEER LINEDANCE PARTY
+KEEP	the band's name, support of Moon Walker (production)	9214	endless-mike-and-the-beagle-club	endless mike and the beagle club	long	hole44,mikropol	2	0	2026-11-24 Hole 44: Moon Walker
+KEEP	Ernst Bier's band name; A-Trane page bills 'Ernst Biers Little Shop Of Jazz feat. Christoph Adams, Pepe Berns' (production)	10488	ernst-bier-s-little-shop-of-jazz	Ernst Bier’s Little Shop Of Jazz	long	a_trane	2	0	2026-12-23 A-Trane: Ernst Bier’s Little Shop Of Jazz
+KEEP	a DJ in Paloma SNC RECS takeover (production)	9353	eves120	EVES120	catalogue	paloma	1	0	2026-10-31 Paloma: UNGESUND / SNC RECS TAKEOVER
+KEEP	survivor of `fatlip` (6089)	1898	fat-lip	Fat Lip	near-duplicate	klunkerkranich	1	0	2026-08-15 Klunkerkranich: LES MOCHES x KLUNKERKRANICH w. Timish, Vivi Wonder, fat lip
+KEEP	unbilled-kept by an EXACT MusicBrainz match plus website, Bandcamp, Discogs: the duo's own name (production)	1746	felsmann-tiley	Felsmann + Tiley	separator,unbilled-kept		0	0	
+KEEP	the collective plays live: 'feat. Fem Jam Collective *live' (production)	8873	fem-jam-collective	Fem Jam Collective	format	klunkerkranich	1	0	2026-09-06 Klunkerkranich: FEM JAM SESSION x KLUNKERKRANICH w. Bîdar feat. Fem Jam Collective *live, DJ Allynx
+KEEP	Sisyphos bills the duo under this name; past event (production)	14801	figurative-records-duo	Figurative Records Duo	format	sisyphos	1	0	2026-12-04 Sisyphos: ENTERNAL FLAME
+KEEP	see 15206 (production)	14830	floppy-disk	Floppy Disk	near-duplicate	badehaus	1	1	2027-01-21 Badehaus: Off the Rails #8: Floppy Disk & Lore Vain
+KEEP	Florian Paul's band name, Kesselhaus (production)	8190	florian-paul-die-kapelle-der-letzten-hoffnung	Florian Paul & Die Kapelle der letzten Hoffnung	long	kesselhaus,waschhaus	2	1	2027-03-04 Waschhaus Potsdam: Florian Paul & die Kapelle der letzten Hoffnung
+KEEP	Frank Turner's band name; Columbiahalle with Skinny Lister support (production)	10714	frank-turner-the-sleeping-souls	Frank Turner & The Sleeping Souls	long	columbiahalle	1	1	2027-10-17 Columbiahalle: Frank Turner & The Sleeping Souls
+KEEP	a DJ in VOID 'NETWORK 2.0' lineup (production)	5667	friday	FridaY	date-or-price	void_club	1	0	2026-10-03 VOID Club: NETWORK 2.0
+KEEP	a band: Privatclub 'El Funko + FUNK THE $YST€M' (production)	13785	funk-the-ystm	Funk The $YST€M	date-or-price	privatclub	1	1	2027-03-20 Privatclub: El Funko + FUNK THE $YST€M
+KEEP	a DJ name at M-BIA and Der Weiße Hase lineups (production)	6603	funk-delic	Funk@delic	url	der_weisse_hase,m_bia	4	0	2026-12-19 Der Weiße Hase: PORNOPARTY the final I Nico Brix Birthday
+KEEP	the band's name; Supamolly 'Future Jesus & The Electric Lucifer, Gelbes Pep' (production)	6093	future-jesus-the-electric-lucifer	Future Jesus & The Electric Lucifer	long	supamolly	1	0	2026-10-03 Supamolly: Future Jesus & The Electric Lucifer, Gelbes Pep aus Düsseldorf
+KEEP	ÆDEN DJ; Gio at Crack Bellmer: keep apart (production)	10523	gi-o	GI.O	near-duplicate	aeden	1	0	2026-11-07 ÆDEN: Anechoic: Winter Date – WIEDER Invited
+KEEP	Crack Bellmer DJ; DJ Gianni plays silikon: keep apart (production 2026-12-24)	4392	gianni	Gianni	near-duplicate	club_der_visionaere,crack_bellmer	2	0	2026-10-25 Crack Bellmer: GAY PANIC: ALTER EGO
+KEEP	Crack Bellmer DJ; GI.O at ÆDEN: keep apart (production)	10151	gio	Gio	near-duplicate	crack_bellmer	1	0	2026-11-14 Crack Bellmer: INLINE × STORIES OF HER
+KEEP	a band: ART Stalker 'Doppelkonzert: Glam Jam + Mission BlueZ' (production)	7221	glam-jam	Glam Jam	format	art_stalker	1	0	2026-10-30 ART Stalker: Doppelkonzert: Glam Jam + Mission BlueZ
+KEEP	a stylised band name; Privatclub 'Yung Street + Go(ø)d Trip' (production)	2551	go-o-d-trip	Go(ø)d Trip	separator	privatclub	1	0	2026-10-16 Privatclub: Yung Street + Go(ø)d Trip
+KEEP	a DJ; Modus 'With a Twist - Goldie333, JnnrHndrxx & ORANYA' (production)	10253	goldie333	Goldie333	catalogue	modus	1	0	2026-11-19 Modus Berlin: With a Twist - Goldie333, JnnrHndrxx & ORANYA
+KEEP	DJ at Kantine am Berghain (production)	14965	goldy333	Goldy333	catalogue	kantine_am_berghain	1	0	2026-12-09 Kantine am Berghain: rémi.fr
+KEEP	#2942: Gore and Göre are two bands (production)	4436	gore	Gore	near-duplicate	ufo_im_velodrom	1	0	2026-10-13 UFO im Velodrom: I Prevail
+KEEP	a DJ name in OHM 'Echidna x irsh' lineup; the night is gone from the page, and a DJ named Gretchen is plausible (production)	11964	gretchen	Gretchen	venue-name	ohm	1	0	2026-11-14 OHM: Echidna x irsh
+KEEP	the band's name; House of Music 'Gris Festival | Grey River & The Smoky Mountain + Lia Hide' (production)	8185	grey-river-the-smoky-mountain	Grey River & The Smoky Mountain	long	house_of_music	1	0	2026-11-01 House of Music Berlin: Gris Festival | Grey River & The Smoky Mountain + Lia Hide
+KEEP	a band name, billed with Fred Barolo at Arcanoa	42	grizzly-the-duck-of-death	Grizzly & the Duck of Death	long	arcanoa	1	0	2026-08-29 Arcanoa: Grizzly & the Duck of Death + Fred Barolo
+KEEP	Baile/funk DJ at ÆDEN and The Cloud; DJ Gus is a Matrix resident (production 2026-12-24)	5778	gus	Gus	near-duplicate	aeden	1	0	2026-10-09 ÆDEN: BAILE TRAMA 4TH ANNIVERSARY
+KEEP	#2942: Gore and Göre are two bands (production)	8447	goere	Göre	near-duplicate	monarch	1	0	2026-10-09 Monarch: GÖRE
+KEEP	a rapper; own show at Hole 44 (production)	1414	haaland936	Haaland936	catalogue	hole44	1	0	2026-12-09 Hole 44: Haaland936
+KEEP	a rapper, support at Privatclub 'ANCHORS & HEARTS' (production)	2571	hafen040	HAFEN040	catalogue	privatclub	1	0	2026-10-30 Privatclub: ANCHORS & HEARTS
+KEEP	a trio billed as one act on its album: A-Trane 'Hamilton - Sasse - Goldsby «CONVERSATIONS» album release, feat. Scott Hamilton, Martin Sasse, John Goldsby'; same convention as Lange//Berweck//Lorenz (production)	12754	hamilton-sasse-goldsby	Hamilton - Sasse - Goldsby	separator	a_trane	1	1	2027-01-21 A-Trane: Hamilton - Sasse - Goldsby
+KEEP	Hannes Buder's band name; Madame Claude bills it before '+ Ombra + Kapno' (production)	12745	hannes-buder-the-italian-brotherhood	Hannes Buder & The Italian Brotherhood	long	madame_claude	1	0	2026-12-14 Madame Claude: Hannes Buder & The Italian Brotherhood + Ombra + Kapno & Alexz Grieco + Poko Cox (DJ-Set)
+KEEP	band name; Cassiopeia concert (production)	14974	i-hate-elephants-sitting-on-children	I Hate Elephants Sitting On Children	long	cassiopeia	1	1	2027-04-10 Cassiopeia: I Hate Elephants Sitting On Children
+KEEP	IDRA at Beate Uwe techno; another act than Soda's DJ Idra (production)	11654	idra	IDRA	near-duplicate	beate_uwe	1	0	2026-11-07 Beate Uwe: BEATE WIRD ZWÖLF – Clubgeburtstag
+KEEP	Jazzfest Berlin bills the project as 'Ingebrigt Håker Flaten (Exit) Knarr' (production)	6390	ingebrigt-haker-flaten-exit-knarr	Ingebrigt Håker Flaten (Exit) Knarr	separator	quasimodo	1	0	2026-10-31 Quasimodo: Jazzfest Berlin – Ingebrigt Håker Flaten (Exit) Knarr
+KEEP	the gospel group's name, Zig Zag (production)	7234	ingrid-arthur-the-gospel-voices-of-america	Ingrid Arthur & The Gospel Voices Of America	long	zig_zag_hall	1	0	2026-11-01 Zig Zag Hall: INGRID ARTHUR & THE GOSPEL VOICES OF AMERICA
+KEEP	unbilled, kept by an EXACT Discogs match (5833986). An act name; whether the match is right is not checked (production)	14480	ipek	Ipek	near-duplicate,unbilled-kept		0	0	
+KEEP	CDV DJ; Jaja at Kater: keep apart (production)	7285	ja-ja	Ja Ja	near-duplicate	club_der_visionaere	1	0	2026-10-03 Club der Visionäre: Maybe Last Saturday?
+KEEP	Kater DJ; Ja Ja at CDV: keep apart (production)	4150	jaja	Jaja	near-duplicate	kater	1	0	2026-08-30 Kater: 257 Afterhour with CHKLTE, Topper + more
+KEEP	the DJ Jam El Mar (Jam & Spoon) (production)	625	jam-el-mar	Jam El Mar	format	der_weisse_hase,kitkatclub	3	1	2026-12-26 KitKatClub: CarneBall Bizarre-KitKatClubnacht
+KEEP	own show at Privatclub; Jeffrey is a Liquidrom sound-session host: two acts (production)	2532	jeff-rey	Jeff Rey	near-duplicate	privatclub	1	0	2026-09-26 Privatclub: Jeff Rey
+KEEP	Liquidrom 'Sound Session mit Jeffrey'; Jeff Rey is a Privatclub act: two acts (production)	10600	jeffrey	Jeffrey	near-duplicate	liquidrom,paloma,tresor	5	3	2027-01-30 Paloma: DEEP RESTART / LOST CONTROL
+KEEP	a DJ in Sisyphos lineup (production)	13451	jive-talk	Jive Talk	format	sisyphos	1	0	2026-11-20 Sisyphos: DUCK SIDE OF THE MOON
+KEEP	the DJ's own name, nickname in quotes	386	jonas-stackhouse-robinson	Jonas “Stackhouse” Robinson	separator	club_der_visionaere	1	0	2026-08-23 Club der Visionäre: Remain In Love
+KEEP	KitKat Symbiotikka resident; DJ Jordan at VOID: keep apart (production)	7857	jordan	Jordan	near-duplicate	der_weisse_hase,kitkatclub	15	2	2027-01-06 KitKatClub: Symbiotikka
+KEEP	a soundsystem MC's name with nickname in quotes; Gretchen DUBBLE THE BASS lineup (production)	13620	joseph-still-cool-blue	"Joseph ""Still Cool"" Blue"	separator	gretchen	1	1	2027-01-15 Gretchen: DUBBLE THE BASS - Reggae Dub Soundsystem Conference
+KEEP	singer June Kater; venue-name flag matches 'Kater' (production)	15410	june-kater	June Kater	venue-name	z_bar	1	0	2026-12-19 Z Bar: LIVE: June Kater & friends
+KEEP	a DJ in Humboldthain WARM UP lineup beside Farce, Tara Emely (production)	13732	juno030	Juno030	catalogue	humboldthain	1	0	2026-12-11 Humboldthain Club: WARM UP by BRICKS Agency und Fotzen Fetzen Faschos
+KEEP	Ritter Butzke lineup act; Justus bills at Kater/KitKat; different spelling and nights, keep apart (production)	2776	just-us	Just US	near-duplicate	ritter_butzke	4	1	2027-01-09 Ritter Butzke: Klanglos, Mark Dekoda, Danca
+KEEP	KitKat/Kater DJ; Just US at Ritter Butzke: keep apart (production)	4610	justus	Justus	near-duplicate	kater,kitkatclub	2	0	2026-11-06 KitKatClub: Four Play
+KEEP	prompt: 'Klone and K-Lone' are two acts (production)	6887	k-lone	K-Lone	near-duplicate	ohm	1	0	2026-10-23 OHM: Tempa.
+KEEP	the act as SO36 bills it: 'Kai & Funky von TON STEINE SCHERBEN' (production)	7522	kai-funky-von-ton-steine-scherben	Kai & Funky von Ton Steine Scherben	long	so36	1	0	2026-12-11 SO36: Kai & Funky von TON STEINE SCHERBEN
+KEEP	the singer Kate Ryan; own show at Hole 44/Huxleys (production)	1381	kate-ryan	Kate Ryan	venue-name	hole44,huxleys	2	0	2026-10-29 Hole 44: KATE RYAN
+KEEP	Crack Bellmer writes the label in brackets; past event, not checked against the page text (production)	14163	kazan-gingerblack	Kazan (Gingerblack)	separator	crack_bellmer	1	0	2026-12-05 Crack Bellmer: ALA BØRA : ICING ON THE CAKE
+KEEP	a DJ alias billed with its bracket in M-BIA PsyLab lineup; no proof the bracket is a set note (production)	13313	kdd-klausi	KDD (Klausi)	separator	m_bia	1	0	2026-11-28 M-BIA: PsyLab – Escape the Grey
+KEEP	singer: 'MissVergnügen presents Kitty Solaris - live!!' (production)	16578	kitty-solaris	Kitty Solaris	venue-name	eschschloraque	1	1	2027-01-27 Eschschloraque Rümschrümp: MissVergnügen presents Kitty Solaris - live!!
+KEEP	own show at Urban Spree (production)	13548	kkuba102	KKUBA102	catalogue	urban_spree	1	0	2026-12-17 Urban Spree: KKUBA102
+KEEP	prompt: 'Klone and K-Lone' are two acts; Bi Nuu headline with HamaSaari (production)	457	klone	Klone	near-duplicate	binuu	1	0	2026-11-22 Bi Nuu: Klone
+KEEP	the band's name, Lido support (production)	2145	kong-fuss-the-romantic-earthquake-band	Kong Fuss & The Romantic Earthquake Band	long	lido	1	0	2026-09-26 Lido: FLAMIN' GROOVIES
+KEEP	the act's stylised name, as Madame Claude bills it between '+' (production)	2023	kreisfrequenz	Kreisfrequenz ((ω))	separator	madame_claude	1	0	2026-10-26 Madame Claude: Crystallization – Andreja Andric&The Networked Ensemble + Kreisfrequenz ((ω)) + Felix-Florian Tödtloff + James Main (DJ-Set)
+KEEP	survivor of `DJ Lars Vegas` (10506), as V225 decided	12962	lars-vegas	Lars Vegas	near-duplicate	hafenbar	2	0	2026-12-19 Hafenbar: Kaptains-Club-Party
+KEEP	the band's name, Wild at Heart (production)	3555	les-kifeurs-the-beat-basher	Les Kifeurs & The Beat Basher	long	wild_at_heart	1	0	2026-10-24 Wild at Heart: Arte Bella & The Fellas
+KEEP	a DJ in Crack Bellmer CAUSE&EFFECT lineup (production)	8301	lotus000	lotus000	catalogue	crack_bellmer	1	0	2026-10-16 Crack Bellmer: CAUSE&EFFECT
+KEEP	the band's name; Neue Zukunft 'LSD & The Search for God + Yumi Jun' (production)	2481	lsd-the-search-for-god	LSD & The Search for God	long	neue_zukunft	1	0	2026-10-04 Neue Zukunft: LSD & The Search for God + Yumi Jun
+KEEP	a DJ at Paloma and Renate ('Renate Klubnacht with Lux, Horkheimer') (production)	6212	lux	Lux	venue-name	klunkerkranich,paloma,renate	3	1	2026-12-30 Klunkerkranich: HIVE TEA * DRAG SHOWS ON THE ROOF * MUSHROOM TALES TAKEOVER w. Niksa, Fox Funghi, Femmeboyant, Kaleidolicious, Lux | Daniel Wang, Vamilienfa†er
+KEEP	techno DJ at Kater, Sisyphos, Eschschloraque; moé is a concert act, moe. a Gretchen/Renate act: keep apart (production)	8974	m-o-e	M.O.E.	near-duplicate	eschschloraque,kater,sisyphos	3	1	2026-12-31 Kater: SHINING IN THE DARK
+KEEP	Kater DJ; Mono is the Japanese band: two acts (production)	4604	m-ono	M.ono	near-duplicate	kater	1	0	2026-10-02 Kater: TOGETHER FOREVER: Weekender + FREE Saturday Open Air with SENSUS & Fäncy
+KEEP	the DJ Maayan Nidam; venue-name flag only (production)	16183	maayan-nidam	Maayan Nidam	venue-name	sonnenraum	1	0	2026-12-19 Sonnenraum: Witching Hour
+KEEP	the dubstep producer Mala at Berghain REEF (production)	8046	mala	Mala	near-duplicate	berghain	1	0	2026-11-20 Berghain / Panorama Bar: REEF
+KEEP	survivor of `DJ Manu Beatz` (5032), as V225 decided	12673	manu-beatz	Manu Beatz	near-duplicate	alte_kantine	1	0	2026-12-05 Alte Kantine: Meagapearls
+KEEP	a trio billed as one act: A-Trane 'Manz - Kugelmann - Erdenebaatar Premieren-Konzert feat. Jakob Manz, Nils Kugelmann, Shuteen Erdenebaatar'; same convention as Hamilton - Sasse - Goldsby (production)	16212	manz-kugelmann-erdenebaatar	Manz - Kugelmann - Erdenebaatar	separator	a_trane	2	2	2027-01-27 A-Trane: Manz - Kugelmann - Erdenebaatar
+KEEP	a billed collaboration at the Berlin Bowie Fest: Marie Biermann with the band Bobo in White Wooden Houses	14766	marie-biermann-bobo-in-the-white-wooden-houses	Marie Biermann & Bobo In The White Wooden Houses	long	mikropol	2	2	2027-01-10 Mikropol: Berlin Bowie Fest 2027
+KEEP	Der Weiße Hase techno DJ; Maschine at Admiralspalast is a songwriter with strings: two acts (production)	627	maschine	Maschine	near-duplicate	der_weisse_hase	7	1	2026-12-31 Der Weiße Hase: NYE in 27 / Rave the Rabbit
+KEEP	Admiralspalast songwriter show; Maschine at Der Weiße Hase is a DJ: two acts (production)	10379	maschine-2	Maschine	near-duplicate	admiralspalast	1	0	2026-10-24 Admiralspalast: Maschine - Lieder mit klassischen Saiten & Streichquintett
+KEEP	the UK artist master peace, own show at Mikropol; MasterPeace is a Bob Dylan project at Maschinenhaus: two acts (production)	8778	master-peace	master peace	near-duplicate	mikropol	1	1	2027-02-18 Mikropol: master peace
+KEEP	'MasterPeace - The Bob Dylan Project'; master peace is the UK artist: two acts (production)	8146	masterpeace	MasterPeace	near-duplicate	maschinenhaus	1	0	2026-11-05 Maschinenhaus: MasterPeace - The Bob Dylan Project
+KEEP	the band's name, Wild at Heart (production)	3574	matt-charette-the-truer-sound	Matt Charette & The Truer Sound	long	wild_at_heart	1	0	2026-11-13 Wild at Heart: Matt Charette & The Truer Sound
+KEEP	the artist's gender-inclusive name; ausland URL 'michaela-daoud' (production)	9271	michael-a-daoud	Michael(a) Daoud	separator	ausland	1	0	2026-11-05 ausland: 5. + 6.11. all the rivers flow | The Insisting Body
+KEEP	the New York rapper MIKE at Bi Nuu; slug mike-2 by SOURCE_ARTIST_SLUG_OVERRIDES (b32062564): recorded decision (production)	16405	mike-2	Mike	near-duplicate	binuu	1	1	2027-11-02 Bi Nuu: Mike
+KEEP	the band Mike + the Mechanics (production)	16428	mike-the-mechanics	Mike + the Mechanics	separator	tempodrom	1	1	2027-05-29 Tempodrom: Mike + The Mechanics
+KEEP	Hole 44's MIKE. keeps mike (b32062564) (production)	1360	mike	MIKE.	near-duplicate	hole44	1	0	2026-10-01 Hole 44: MIKE.
+KEEP	a rock act: Schokoladen bills 'Milo030 (Alternative Rock)', Privatclub 'VON WELT + Milo030' (production 2026-12-24)	1254	milo030	Milo030	catalogue	badehaus,privatclub,schokoladen	3	1	2027-02-12 Privatclub: VON WELT + Milo030
+KEEP	DJ MIMI404, as before (production 2026-12-24)	2	mimi404	MIMI404	catalogue	aeden	2	0	2026-12-12 ÆDEN: Anechoic x Pikante [Saturday]
+KEEP	act name moe., as before (production 2026-12-24)	1128	moe	moe.	near-duplicate	gretchen,migas,renate	4	1	2027-03-19 Gretchen: MR. SCRUFF + MOE.
+KEEP	band: Neue Kammerspiele page 'Dieses Mal auf der Buehne: Monday Fusion' (production)	15682	monday-fusion	Monday Fusion	date-or-price	neue_kammerspiele	1	1	2027-02-16 Neue Kammerspiele: Foyerkonzert – MONDAY FUSION
+KEEP	a rapper; own show at Huxleys (production)	1878	monet192	Monet192	catalogue	huxleys	1	1	2027-04-12 Huxleys Neue Welt: Monet192
+KEEP	the Japanese post-rock band, Metropol with Jagged City; M.ono is a Kater DJ: two acts (production)	3042	mono	Mono	near-duplicate	metropol	1	1	2027-01-30 Metropol: Mono
+KEEP	the touring show is the only billing at Tempodrom; probably not an act, but no act stands behind it to bill instead (production)	16378	monster-hunter-orchestra-concert	Monster Hunter Orchestra Concert	format	tempodrom	1	1	2027-06-13 Tempodrom: Monster Hunter Orchestra Concert
+KEEP	Madame Claude bills 'Morimoto / Wong duo': one duo, as #5671 keeps a duo whole (production)	11764	morimoto-wong	Morimoto / Wong	separator	madame_claude	1	0	2026-09-14 Madame Claude: Matthew Ryals + Morimoto / Wong duo + Song-Ming Ang + Forrest Gimp (DJ-Set)
+KEEP	a concert act, own shows at Maschinenhaus; M.O.E. is a techno DJ and moe. a Gretchen/Renate act: keep apart (production)	13465	moe-2	moé	near-duplicate	maschinenhaus	2	1	2027-03-18 Maschinenhaus: moé
+KEEP	the Irish harp-and-guitar duo, billed as one act in the Celtic Music Festival (production)	12991	maire-ni-chathasaigh-chris-newman	Máire Ní Chathasaigh & Chris Newman	long	passionskirche	1	0	2026-12-12 Passionskirche: Celtic Music Festival 2026
+KEEP	M-BIA bills 'mølly (on molly)' verbatim on the Bunker floor; no own profile read to strip the note (production)	16289	molly-on-molly	mølly (on molly)	separator	m_bia	1	0	2026-12-25 M-BIA: SHØCC X-MAS special
+KEEP	Tresor NYE 'nadia (npc) b2b Nikita T'; the tag can be a crew name, no profile read (production)	16030	nadia-npc	nadia (npc)	separator	tresor	1	1	2026-12-31 Tresor: Tresor: New Year's Eve 2026/27
+KEEP	Prisma/The Door DJ; DJ Nair is a Soda resident: keep apart (production 2026-12-24)	3993	nair	Nair	near-duplicate	kitkatclub,klunkerkranich,the_door	3	1	2026-12-26 KitKatClub: CarneBall Bizarre-KitKatClubnacht
+KEEP	an act; Kantine 'Schwindel x Nancy & the Jam Fancys' (production)	1697	nancy-the-jam-fancys	Nancy & the Jam Fancys	format	berghain	1	0	2026-09-11 Kantine am Berghain: Schwindel x Nancy & the Jam Fancys
+KEEP	a singer with his band, billed as one act at Columbia Theater	905	nathan-evans-the-saint-phnx-band	Nathan Evans & The Saint Phnx Band	long	columbia_theater	1	0	2026-08-16 Columbia Theater: Nathan Evans & The Saint PHNX Band
+KEEP	the LA synth-pop band Night Club, own show at Frannz (production)	13220	night-club	Night Club	format	frannz	1	1	2027-03-31 Frannz Club: Night Club
+KEEP	Tempodrom page: 'NIGHT FEVER gilt als die erfolgreichste ... BEE GEES Tribute-Band'; Nights on Broadway is their show (production)	10367	night-fever	Night Fever	format	tempodrom	3	2	2027-10-07 Tempodrom: NIGHTS ON BROADWAY: Anniversary Tour '27
+KEEP	Frannz page: 'Tina Boleti operates as Night in Athens, a dark electronic / minimal synth project'; support Villanelle (production)	7946	night-in-athens	Night in Athens	format	frannz	1	1	2027-06-03 Frannz Club: Night in Athens
+KEEP	the rapper Night Lovell, Metropol with 1nonly (production)	6909	night-lovell	Night Lovell	format	metropol	1	1	2027-02-10 Metropol: Night Lovell
+KEEP	the band: Urban Spree 'NIGHT NAIL (Dark Wave US/DE)' (production)	6067	night-nail	Night Nail	format	urban_spree	1	0	2026-09-25 Urban Spree: THIS ETERNAL DECAY ( Dark Wave IT) + NIGHT NAIL (Dark Wave US/DE)
+KEEP	a DJ at CDV Marla Records (production)	6984	night-no-tori	Night No Tori	format	club_der_visionaere	1	0	2026-10-01 Club der Visionäre: Marla Records
+KEEP	band at KOEPI with Exorcist (production)	15842	night-slasher	Night Slasher	format	koepi	1	1	2027-01-12 KØPI: Konzert im K (F)
+KEEP	the band Night Teacher, own show at Insel (production)	10296	night-teacher	Night Teacher	format	insel	1	1	2027-02-15 Kulturhaus Insel Berlin: Night Teacher
+KEEP	the producer Night Tempo (named in the prompt as an act) (production)	7977	night-tempo	Night Tempo	format	kantine_am_berghain	1	1	2027-02-26 Kantine am Berghain: Night Tempo
+KEEP	DJ Nina Nacht, as before (production 2026-12-24)	11548	nina-nacht	Nina Nacht	format	kitkatclub	1	0	2026-11-06 KitKatClub: Four Play
+KEEP	Golden Gate/migas DJ; not shown to be DJ NOB (production)	5084	nob	Nob	near-duplicate	golden_gate,migas	2	0	2026-09-26 Golden Gate: Cynosure Nacht
+KEEP	the band's name as Frannz bills it, 'OCT (ON COMPANY TIME)' (production)	766	oct-on-company-time	Oct (On Company Time)	separator	frannz	1	0	2026-09-10 Frannz Club: OCT (ON COMPANY TIME)
+KEEP	the band Of The Wand And The Moon, co-headliner with Rome (production)	14311	of-the-wand-and-the-moon	Of The Wand And The Moon	long	passionskirche	1	1	2027-03-19 Passionskirche: ROME & OF THE WAND AND THE MOON “OUR LADY OF THE LEGION” EUROPEAN TOUR 2027
+KEEP	cannot tell from the billing whether 'Orbite Live Jam' names an act or a jam; past only	4394	orbite-live-jam	Orbite Live Jam	format	club_der_visionaere	1	0	2026-08-29 Club der Visionäre: End Of Summer Weekender Pt1:::
+KEEP	the singer Paris Paloma; 'Paloma' tripped the venue flag (production)	190	paris-paloma	Paris Paloma	venue-name	astra	1	0	2026-12-08 Astra Kulturhaus: Paris Paloma
+KEEP	the Australian band; Monarch 'CITY SLANG XMAS - PARTY DOZEN LIVE' (production)	13145	party-dozen	Party Dozen	format	monarch	1	0	2026-12-03 Monarch: CITY SLANG XMAS - PARTY DOZEN LIVE
+KEEP	a DJ name in Kater's festival list	1530	party-dyke	Party Dyke	format	kater	1	0	2026-08-28 Kater: 4Q4 ERROR Festival: Heatwave
+KEEP	a band at KØPI 'Konzert im K (A)' beside Special Forces, Scheisse Minelli (production)	7054	party-force	Party Force	format	koepi	1	0	2026-12-04 KØPI: Konzert im K (A)
+KEEP	Pasi at Frannz; billing does not tie it to DJ Pasi (production)	15837	pasi	Pasi	near-duplicate	frannz	1	0	2026-12-19 Frannz Club: Die Schöne Party
+KEEP	band name at Arcanoa (production)	15787	patvid-bowdier-the-crasy-frogs-from-outer-space	Patvid Bowdier & the crasy frogs from outer space	long	arcanoa	1	1	2027-02-06 Arcanoa: Patvid Bowdier & the crasy frogs from outer space
+KEEP	own show at LARK; 'Freitag' tripped the date flag (production)	10088	paul-freitag	Paul Freitag	date-or-price	lark	1	0	2026-10-30 LARK: Paul Freitag
+KEEP	V225 comment in ArtistNormalizer.kt: 'DJ PayPaul stay apart on purpose'; operator refused this merge (production)	9513	paypaul	PayPaul	near-duplicate	kitkatclub,ritter_butzke,weekend	4	3	2027-01-29 KitKatClub: PiepShow
+KEEP	the UK punk band, SO36 with Kann Karate (production)	3249	peter-the-test-tube-babies	Peter & The Test Tube Babies	long	so36	1	0	2026-12-17 SO36: Peter & The Test Tube Babies
+KEEP	Peter Broderick's band name; Colosseum 'with special guest Marlais' (production)	11210	peter-broderick-the-winterage-men	Peter Broderick & The Winterage Men	long	colosseum	1	0	2026-11-21 Colosseum: Peter Broderick & The Winterage Men with special guest Marlais
+KEEP	act: singer with his choir (production)	15480	peter-orloff-der-schwarzmeer-kosaken-chor	Peter Orloff & der Schwarzmeer Kosaken-Chor	long	buergerhaus_neuenhagen	1	1	2027-01-25 Bürgerhaus Neuenhagen: Peter Orloff & der Schwarzmeer Kosaken-Chor
+KEEP	a DJ in Crack Bellmer RAVAGÉE lineup (production)	6854	pierre-this-party	Pierre This Party	format	crack_bellmer	1	0	2026-10-31 Crack Bellmer: RAVAGÉE 5
+KEEP	band: Lindenpark page 'Prismala - das sind vier langjaehrige Kindheitsfreunde' (production)	15531	prismala	Prismala	venue-name	lindenpark	1	1	2027-09-04 Lindenpark Potsdam: PRISMALA – FOR THE RECORD – OPEN AIR
+KEEP	a DJ act in Berghain Klubnacht lineups beside Luke Slater, Ben Klock (production)	297	prom-night	Prom Night	format	berghain	2	1	2027-01-01 Berghain / Panorama Bar: Silvester Klubnacht
+KEEP	a band billed with Kryk and Misere; `venue-name` misfires	2401	r-o-s-a	R.O.S.A.	venue-name	neue_zukunft	1	0	2026-08-15 Neue Zukunft: R.O.S.A. + Kryk + Misere
+KEEP	a band, Wild at Heart support of Generation Exit (production)	3567	red-at-night	Red At Night	format	wild_at_heart	1	0	2026-11-07 Wild at Heart: Generation Exit
+KEEP	speaker at an Urania talk beside Chan-jo Jun; venue-name flag on 'Renate' (production)	16376	renate-kunast	Renate Künast	venue-name	urania	1	1	2027-02-11 Urania: Rechtsstaat: offline
+KEEP	the band's name, own show at Lido (production)	2229	reverend-hardy-hardon-the-church-of-elvis	Reverend Hardy Hardon & The Church of Elvis	long	lido	1	1	2027-01-29 Lido: Reverend Hardy Hardon & The Church of Elvis
+KEEP	Matrix DJ; not shown to be DJ Reza of Soda (production)	16297	reza	Reza	near-duplicate	matrix	2	2	2027-01-02 Matrix: Matrix — Samstag im Matrix Club Berlin
+KEEP	M-BIA 'Rhytmox (P) B2B Baraquz' beside 'Total Balance B2B RHYTMOX (T)': two members of a duo, each b2b (production)	16293	rhytmox-p	Rhytmox (P)	separator	m_bia	1	0	2026-12-19 M-BIA: Bhalabasa X-MAS Special
+KEEP	see Rhytmox (P) (production)	16292	rhytmox-t	Rhytmox (T)	separator	m_bia	1	0	2026-12-19 M-BIA: Bhalabasa X-MAS Special
+KEEP	the band's name, Speiches (production)	8378	rico-mc-clarrin-the-grateful-natives	Rico Mc Clarrin & The Grateful Natives	long	speiches	1	0	2026-10-31 Speiches Rock- und Blueskneipe: Rico Mc Clarrin & The Grateful Natives (USA/D)
+KEEP	V225 comment in ArtistNormalizer.kt: 'DJ Rokit' stays apart on purpose (production)	9521	rokit	Rokit	near-duplicate	weekend	6	4	2027-02-13 Weekend: HEARTBREAKS & PROMISES – VALENTINE'S DAY
+KEEP	the band's name, Wild at Heart with Slacktones (production)	3598	rolando-random-the-young-soul-rebels	Rolando Random & The Young Soul Rebels	long	wild_at_heart	1	0	2026-12-18 Wild at Heart: Rolando Random & The Young Soul Rebels
+KEEP	the band's name, Velodrom headliner (production)	8609	roy-bianco-die-abbrunzati-boys	Roy Bianco & Die Abbrunzati Boys	long	velodrom	1	1	2027-10-09 Velodrom: Roy Bianco & Die Abbrunzati Boys
+KEEP	the band Rush at Uber Arena; DJ Rush is the Chicago DJ (production)	3868	rush	Rush	near-duplicate	uber_arena	1	1	2027-02-21 Uber Arena: Rush
+KEEP	the composer's gender-inclusive name; BKA 'Unerhörte Musik: Salim(a) Javaid & Mauricio Galeano' (production)	9422	salim-a-javaid	Salim(a) Javaid	separator	bka_theater	1	1	2027-02-02 BKA Theater: Unerhörte Musik: Salim(a) Javaid & Mauricio Galeano
+KEEP	a swing band name, typo as billed	11370	schuhbert-the-friends-od-rhythm	Schuhbert & The Friends od Rhythm	long	crack_bellmer	1	0	2026-11-17 Crack Bellmer: BELLMER BALBOA - JAM CAT SESSION
+KEEP	the swing band at Crack Bellmer's Balboa jam sessions (production)	4496	schuhbert-the-friends-of-rhythm	Schuhbert & The Friends of Rhythm	long	crack_bellmer	4	1	2027-01-19 Crack Bellmer: BELLMER BALBOA - JAM CATS SESSION
+KEEP	the band's name, SO36 Kadavar support (production)	3253	scott-hepple-the-sun-band	Scott Hepple & The Sun Band	long	so36	1	0	2026-12-20 SO36: Kadavar
+KEEP	a DJ name in lineups at Golden Gate and Mena (production 2026-12-24)	13721	session-4000	Session 4000	format	golden_gate	1	0	2026-11-27 Golden Gate: Freitag Unboxed + Afterhour
+KEEP	the house duo Session Victim (production 2026-12-24)	6145	session-victim	Session Victim	format	heidegluehen,tresor	2	0	2026-11-20 Tresor: Tresor meets Rhythm Section
+KEEP	survivor of `DJ Sky Deep` (682)	1563	sky-deep	Sky Deep	near-duplicate	crack_bellmer,kater	2	0	2026-10-24 Crack Bellmer: OTHERS TO THE BAILE
+KEEP	the band Solar Fake; Passionskirche acoustic show (production)	9646	solar-fake	Solar Fake	venue-name	passionskirche	1	1	2027-02-19 Passionskirche: SOLAR FAKE - SILENCED LIVE ACOUSTIC
+KEEP	a band supporting Black Nail Cabaret; `venue-name` misfires	412	solar-flake	Solar Flake	venue-name	binuu	1	0	2026-08-21 Bi Nuu: Shadowplay XX
+KEEP	band co-billed with Crystallion at Insel (production)	15124	solar-system	Solar System	venue-name	insel	1	1	2027-03-13 Kulturhaus Insel Berlin: Crystallion
+KEEP	Gretchen 2026-11-29 with Tiffany Day; the detail page is gone, so not checked (production)	14207	somewhere-special	Somewhere Special	format	gretchen	1	0	2026-11-29 Gretchen: Trinity presents: TIFFANY DAY
+KEEP	a DJ in Beate Uwe 'WUT Kollektiv' lineup; the night is gone from the page, no venue matches the name (production)	9940	sonalie-solar	Sonalie Solar	venue-name	beate_uwe	1	0	2026-11-14 Beate Uwe: Beate Invites /// WUT Kollektiv
+KEEP	LARK page lists 'soumdcloud' in the lineup beside Chickenmilk dot com, productmusic: a stylised act name, not a link (production)	14024	soumdcloud	soumdcloud	venue-name	lark	1	0	2026-11-28 LARK: low harvest saturday night
+KEEP	a band at KØPI beside Party Force, Scheisse Minelli (production)	7053	special-forces	Special Forces	format	koepi	1	0	2026-12-04 KØPI: Konzert im K (A)
+KEEP	the hardcore band at Mikropol with Bad Assumption; DJ Split is a Berghain DJ: two acts (production)	6648	split	split	near-duplicate	mikropol	1	1	2027-01-09 Mikropol: Bad Assumption
+KEEP	SPY, as before (production)	675	spy	Spy	near-duplicate	duncker	6	1	2026-12-26 Duncker Club: Independent Tanzmusik
+KEEP	Schokoladen's 60s power-pop band Spy: V388 split on purpose (production)	16612	spy-2	Spy	near-duplicate	schokoladen	1	1	2027-01-15 Schokoladen: Spy (60s power pop) & The Groovy Cellar (mod pop)
+KEEP	the US hardcore band SPY at Neue Zukunft: V388 split on purpose (production)	16611	spy-3	SPY	near-duplicate	neue_zukunft	1	0	2026-11-15 Neue Zukunft: Spy + Combust + Sidestep
+KEEP	a DJ duo name in Kater lineup (production)	10315	stein-paul	Stein//Paul	separator	kater	1	0	2026-12-12 Kater: Rebellion der Träumer* x Skalar
+KEEP	own show at Monarch (production)	5021	steve-clash	Steve Clash	venue-name	monarch	1	0	2026-11-21 Monarch: Steve Clash
+KEEP	unbilled-kept by an EXACT MusicBrainz match plus website depechetribute.com: the tribute band's full name (production)	1830	strangelove-the-depeche-mode-experience	STRANGELOVE – The Depeche Mode Experience	separator,long,unbilled-kept		0	0	
+KEEP	band: Privatclub 'Konzert Strawberry Jam, special guest Florigin' (production)	15257	strawberry-jam	Strawberry Jam	format	privatclub	1	1	2027-02-01 Privatclub: Strawberry Jam
+KEEP	a DJ at Morphine Raum 'Sanatorium Merkurial'; no sign the number is a catalogue (production)	6633	su-dance110	Su Dance110	catalogue	morphine	1	0	2026-10-24 Morphine Raum: Sanatorium Merkurial
+KEEP	the children's band's name at FEZ (production)	12842	suli-puschban-die-kapelle-der-guten-hoffnung	Suli Puschban & die Kapelle der guten Hoffnung	long	fez	1	1	2027-03-08 FEZ-Berlin: Pink ist die Schwester von Punk
+KEEP	Schokoladen act beside UltraNothing; Tauceti is an RSO techno DJ: two acts (production)	9999	tau-ceti	Tau Ceti	near-duplicate	schokoladen	1	0	2026-11-14 Schokoladen: UltraNothing (post-punk, luxembourg) + Easily Distracted by Ducks (punk-rock, bln)
+KEEP	RSO XTRUDE DJ; Tau Ceti is a Schokoladen act: two acts (production 2026-12-24)	212	tauceti	Tauceti	near-duplicate	berghain	2	1	2027-01-30 Berghain / Panorama Bar: Klubnacht
+KEEP	Mikropol page: 'The Bausa ... norwegische Gen-Z-Partymusik ... Dance-Pop'; Bausa is the German rapper: two acts (production)	949	the-bausa	The Bausa	near-duplicate	columbia_theater,mikropol	2	0	2026-10-28 Columbia Theater: The Bausa
+KEEP	the band's name; Donau115 'feat. Tríne Kalniņa' (production)	10623	the-best-thing-since-sliced-bread	The Best Thing Since Sliced Bread	long	donau115	1	0	2026-10-28 Donau115: THE BEST THING SINCE SLICED BREAD feat. Tríne Kalniņa
+KEEP	tribute band (production)	15545	the-doors-alive	The Doors Alive	format	lindenpark	1	1	2027-12-02 Lindenpark Potsdam: THE DOORS ALIVE ! 60th Anniversary of The Doors debut album
+KEEP	the Norwegian band's name, own show at Cassiopeia (production)	6758	the-good-the-bad-and-the-zugly	The Good the Bad and the Zugly	long	cassiopeia	1	1	2027-04-15 Cassiopeia: The good the bad and the zugly
+KEEP	own show at Badehaus; the page is gone and the title names nothing else: probably a band (production)	5272	the-guest-list	The Guest List	format	badehaus	1	0	2026-10-27 Badehaus: The Guest List
+KEEP	a Bowie tribute band at the Berlin Bowie Fest (Isolar is a Bowie tour); `venue-name` misfires, the typo is the venue's	14763	the-isolar-essemble	The Isolar Essemble	venue-name	mikropol	2	2	2027-01-10 Mikropol: Berlin Bowie Fest 2027
+KEEP	a band, supporting Shakey Graves at Lido	2129	the-man-the-myth-the-meatslab	The Man The Myth The Meatslab	long	lido	1	0	2026-08-26 Lido: SHAKEY GRAVES
+KEEP	Meat Loaf's band with its singer, billed as one act at Admiralspalast	6356	the-neverland-express-with-andrew-polec	The Neverland Express with Andrew Polec	long	admiralspalast	1	1	2027-04-19 Admiralspalast: Celebrating Meat Loaf' - The Neverland Express with Andrew Polec
+KEEP	the German black-metal band, Frannz support of Messa (production)	813	the-night-eternal	The Night Eternal	format	frannz	1	0	2026-11-12 Frannz Club: Messa
+KEEP	the Swedish band, SO36 support (production)	6479	the-night-flight-orchestra	The Night Flight Orchestra	format	so36	1	0	2026-12-15 SO36: DOMINUM - NIGHT IS CALLING TOUR 2026
+KEEP	the band's name, Wild at Heart (production)	3551	the-reverend-peytons-big-damn-band	The Reverend Peytons Big Damn Band	long	wild_at_heart	1	0	2026-10-22 Wild at Heart: The Reverend Peytons Big Damn Band
+KEEP	Schokoladen page: 'The Special Guests feat. Willie Ocean ... Berlins ehemals beste Ska-Band', thespecialguests.de: a band. #5668's placeholder rule must not match it (production)	6565	the-special-guests	The Special Guests	format	schokoladen	1	0	2026-12-19 Schokoladen: The Special Guests feat. Willie Ocean
+KEEP	the UK band The Wedding Present (named in the prompt) (production)	1396	the-wedding-present	The Wedding Present	format	hole44	1	0	2026-11-17 Hole 44: The Wedding Present
+KEEP	the cabaret artist; 'Freitag' tripped the date flag; title 'Thomas Freitag: Rückzug über die Minen der Ebene' (production)	10188	thomas-freitag	Thomas Freitag	date-or-price	distel	2	2	2027-04-10 Kabarett-Theater DISTEL: Thomas Freitag: Rückzug über die Minen der Ebene
+KEEP	the Danish blues band, billed whole by Kesselhaus (production)	16579	thorbjorn-risager-the-black-tornado	Thorbjørn Risager & The Black Tornado	long	kesselhaus	1	1	2027-09-30 Kesselhaus: Thorbjørn Risager & The Black Tornado
+KEEP	the DJ act Toktok vs. Soffy O. (production 2026-12-24)	12565	toktok-vs-soffy-o	Toktok vs. Soffy O.	format	studio_iiii	1	0	2026-11-14 Studio IIII: STUDIO 1111 – BIRTHDAY SMASH
+KEEP	the punk band's name, Wild at Heart (production)	11420	tv-smith-the-bored-teenagers	TV Smith & The Bored Teenagers	long	wild_at_heart	1	1	2027-03-07 Wild at Heart: TV Smith & The Bored Teenagers
+KEEP	the jazz band Twin Talk; A-Trane 'Twin Talk «Delights» feat. Dustin Laurenzi' (production)	7182	twin-talk	Twin Talk	format	a_trane	1	0	2026-11-01 A-Trane: Twin Talk «Delights»
+KEEP	a concert at Kantine am Berghain; not Kater's DJ Tara	4942	tara	TÄRA	near-duplicate	kantine_am_berghain	1	0	2026-11-29 Kantine am Berghain: TÄRA
+KEEP	U.e. may be Ulla's alias or a duo; the billing does not decide	3707	u-e-ulla	U.e. (Ulla)	separator	silent_green	1	0	2026-10-29 silent green: Temple of Faitiche pres. U.e. (Ulla) + Martin Brandlmayr
+KEEP	the rapper Ufo361 (named in the prompt) (production)	7450	ufo361	Ufo361	catalogue	velodrom	1	0	2026-10-02 Velodrom: UFO361
+KEEP	Ulrich Tukur's band name, Friedrichstadt-Palast (production)	9667	ulrich-tukur-die-rhythmus-boys	Ulrich Tukur & Die Rhythmus Boys	long	friedrichstadtpalast	1	1	2027-01-11 Friedrichstadt-Palast: Ulrich Tukur & Die Rhythmus Boys
+KEEP	a DJ in KitKat WASTELAND lineup (production)	8312	unknwn-89	Unknwn.89	catalogue	kitkatclub	1	0	2026-10-10 KitKatClub: WASTELAND Berlin
+KEEP	the dark-wave act V (Schokoladen 'V (dark-wave, aus/uk)', Lido She Past Away support); V. at OHM is another act (production)	4236	v	V	near-duplicate	lido,schokoladen	2	1	2026-12-26 Lido: She Past Away
+KEEP	OHM DJ; V is the dark-wave act: two acts (production)	12101	v-2	V.	near-duplicate	ohm	1	0	2026-09-24 OHM: LA CASITA
+KEEP	a DJ in Berghain 'Mirror Zone' lineup beside Spekki Webu (production)	8385	v-sonntag	V:sonntag	date-or-price	berghain	1	0	2026-11-05 Berghain / Panorama Bar: Mirror Zone
+KEEP	a Ritter Butzke DJ; `Vera` plays Hoppetosse: not shown to be one act	2778	ve-ra	VE/RA	near-duplicate	ritter_butzke	1	0	2026-08-28 Ritter Butzke: Indiskret Berlin
+KEEP	survivor of `DJ Vela` (681)	14778	vela	VELA	near-duplicate	eschschloraque	1	0	2026-12-24 Eschschloraque Rümschrümp: Unholy Eschschloraque
+KEEP	a Hoppetosse DJ; `VE/RA` plays Ritter Butzke: not shown to be one act	15464	vera	Vera	near-duplicate	ms_hoppetosse	1	0	2026-12-18 MS Hoppetosse: Subwax Takeover
+KEEP	DJ at ÆDEN and Ritter Butzke; Vero_ at VOID: keep apart (production)	4580	vero	Vero	near-duplicate	aeden,ritter_butzke	2	0	2026-09-26 Ritter Butzke: SommerSafari
+KEEP	VOID DJ; Vero plays other nights: keep apart (production)	5646	vero-2	Vero_	near-duplicate	void_club	1	0	2026-09-25 VOID Club: 5 YEARS ANIMARUM
+KEEP	indie-pop band: Schokoladen 'Versacer (indie-pop, bln) & Apollo Online' (production)	6511	versacer	Versacer	near-duplicate	schokoladen	1	0	2026-10-22 Schokoladen: Versacer (indie-pop, bln) & Apollo Online (indie/pop)
+KEEP	recorded in ArtistNameCleanup.kt (#3748): 'Vibrant as Fu)(K stays whole' (production)	10254	vibrant-as-fu-k	Vibrant as Fu)(K	separator	crack_bellmer	1	0	2026-11-27 Crack Bellmer: HOLYSHIFT VII
+KEEP	a DJ in VOID BRAINFIRE lineup (production)	3950	virus136	Virus136	catalogue	void_club	1	0	2026-11-14 VOID Club: BRAINFIRE – 25TH INFERNO
+KEEP	the association's choir performs its own gala; past event (production)	15473	viva-musica-macht-musik-e-v	Viva Musica macht Musik e. V.	long	buergerhaus_neuenhagen	1	0	"2026-12-13 Bürgerhaus Neuenhagen: Viva Musica macht Musik e. V.: Galakonzert ""The Sound of Movie 2"""
+KEEP	a DJ in Club OST 'Polyamor' lineup (production)	13822	vivi909	VIVI909	catalogue	club_ost,tresor	2	1	2027-01-11 Tresor: Singularity
+KEEP	the band Voodoo Jürgens & die Ansa Panier; the quotes are Säälchen's	2700	voodoo-jurgens-und-die-ansa-panier	"Voodoo Jürgens und die ""Ansa Panier"""	separator,long	saalchen	1	0	"2026-11-14 Säälchen: Voodoo Jürgens und die ""Ansa Panier"" LIVE"
+KEEP	a DJ name in Tresor New Faces lineup; '€$' tripped the price flag (production)	11496	v-t-mannie	V€$T Mannie	date-or-price	tresor	1	0	2026-12-09 Tresor: Tresor New Faces hosted by Playhaus
+KEEP	the US horror-punk act Wednesday 13, Lido (production)	2208	wednesday-13	Wednesday 13	date-or-price	lido	1	0	2026-12-02 Lido: WEDNESDAY 13 + THE BIRTHDAY MASSACRE
+KEEP	the Japanese act Wednesday Campanella, Kantine (production)	12586	wednesday-campanella	Wednesday Campanella	date-or-price	kantine_am_berghain	1	1	2027-04-06 Kantine am Berghain: Wednesday Campanella
+KEEP	an act; silent green 'weed420 + Tufi' (production)	5105	weed420	weed420	catalogue	silent_green	1	0	2026-10-06 silent green: weed420 + Tufi
+KEEP	Crack Bellmer HolyShift act; DJ Werd at Bi Nuu/Tausend: keep apart (production)	6777	werd	Werd	near-duplicate	crack_bellmer	1	0	2026-10-02 Crack Bellmer: CONCERT: HOLYSHIFT LIVE IV
+KEEP	the band's name, Wild at Heart (production)	12319	werner-brown-the-rocket-flames	Werner Brown & The Rocket Flames	long	wild_at_heart	1	1	2027-01-30 Wild at Heart: Los Banditos
+KEEP	Morphine page: 'a project led by Jung-Jae Kim' with four named musicians: an ensemble name (production)	9822	where-the-river-meets-the-sea	Where the River Meets the Sea	long	morphine	1	0	2026-11-18 Morphine Raum: Where the River Meets the Sea
+KEEP	The DJ Wilco of Frannz Club keeps `wilco` (V271, V280). Defect beside it: Tempodrom 2027-06-26 is the band Wilco, moved from Huxleys, and bills this row; it belongs on `wilco-2` (14019). Fix: a `tempodrom:` entry in SOURCE_ARTIST_SLUG_OVERRIDES and a relink (production)	4254	wilco	Wilco	near-duplicate	der_weisse_hase,frannz	4	3	2027-01-29 Frannz Club: Rock@Frannz vs Friday I’m in Love
+KEEP	the US band Wilco at Huxleys; slug wilco is a local DJ: two acts (production)	13682	wilco-2	Wilco	near-duplicate	huxleys,tempodrom	2	2	2027-06-26 Huxleys Neue Welt: Wilco
+KEEP	8MM Bar `X♡♡ LIVE`; `DJ X` plays Soda Club: two acts (production)	14678	x	X	near-duplicate	eight_mm	1	0	2026-12-09 8MM Bar: JukeBox Baby Night - X♡♡ LIVE
+KEEP	the DJ Z@p, Berghain Sound Metaphors (production)	6720	z-p	Z@p	url	berghain	1	0	2026-10-30 Berghain / Panorama Bar: Sound Metaphors Festival Part 2
+KEEP	DJ at Kater and OHM; Zena is a jazz musician at Gretchen's Àbáse release: two acts (production)	5192	ze-na	Ze:na	near-duplicate	crack_bellmer,kater,ohm	3	1	2027-01-21 Crack Bellmer: DEVIATE: OUTLANDS
+KEEP	jazz musician at Gretchen's Àbáse release; Ze:na is a club DJ: two acts (production)	1167	zena	Zena	near-duplicate	gretchen	1	0	"2026-11-05 Gretchen: ÀBÁSE - ""Nefelejcs"" Album Release Show"
+KEEP	Madame Claude bills 'Zimmermann / Lienhard' as one '+' segment: a duo, kept whole as in #5671 (production)	2013	zimmermann-lienhard	Zimmermann / Lienhard	separator	madame_claude	1	0	2026-09-21 Madame Claude: drekka + b°tong + Zimmermann / Lienhard + M Love (DJ-Set)
+KEEP	the act's own name (ArtistNameCleanup SQUARE_TAG KDoc: 'a bracket can be the name itself (Ø [Phase])') (production)	4841	o-phase	Ø [Phase]	separator	tresor	2	1	2027-01-30 Tresor: Tresor Klubnacht
+KEEP	the Ukrainian band's own name with its transliteration, Badehaus (production)	5567	druha-rika	Друга Ріка (Druha Rika)	separator	badehaus	1	0	2026-10-19 Badehaus: Друга Ріка (Druha Rika)
+KEEP	the band's own Cyrillic name with its transliteration, as Lido bills it (production)	13911	oio-soyuz	СOIOЗ (Soyuz)	separator	lido	1	1	2027-02-15 Lido: СOIOЗ (Soyuz)
