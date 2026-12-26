@@ -122,4 +122,23 @@ describe('screenshot fixtures', () => {
     )
     expect(missing).toEqual([])
   })
+
+  it('describes an event in events/<id>.json as its row in events.json does', () => {
+    const read = (file: string) =>
+      JSON.parse(readFileSync(new URL(file, FIXTURES), 'utf8')) as Record<string, unknown>
+    const listed = new Map(
+      (read('events.json').content as Record<string, unknown>[]).map((row) => [row.id, row]),
+    )
+    const mismatches = fixtureFiles
+      .filter((file) => /^events\/\d+\.json$/.test(file))
+      .flatMap((file) => {
+        const detail = read(file)
+        const row = listed.get(detail.id)
+        if (!row) return []
+        return ['title', 'eventDate', 'venueId', 'status']
+          .filter((field) => detail[field] !== row[field])
+          .map((field) => `${file}.${field}: ${String(detail[field])} ≠ ${String(row[field])}`)
+      })
+    expect(mismatches).toEqual([])
+  })
 })
