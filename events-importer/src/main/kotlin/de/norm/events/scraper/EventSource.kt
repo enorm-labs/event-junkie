@@ -286,6 +286,9 @@ enum class EventSource {
     /** Huxleys Neue Welt Berlin – a 1,600-capacity concert hall in a former ballroom on the Hasenheide. */
     HUXLEYS,
 
+    /** Incognito Showpalast – a 60-seat travesty stage in Schöneberg hosted by Tina de Vinta, with drag revues, solo shows, concerts and karaoke. */
+    INCOGNITO,
+
     /** Kulturhaus Insel Berlin – the concert house on the Insel der Jugend, a Spree island in Treptower Park, with a hall and a summer garden. */
     INSEL,
 

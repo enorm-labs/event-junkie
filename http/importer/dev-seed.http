@@ -6960,6 +6960,69 @@ Content-Type: application/json
 %}
 
 # ————————————————————————————————————————————————————————————
+# Incognito Showpalast
+# ————————————————————————————————————————————————————————————
+
+### --- Create Incognito Showpalast venue ---
+POST {{importer-host}}/api/admin/venues
+Content-Type: application/json
+
+{
+    "name": "Incognito Showpalast",
+    "address": "Hohenstaufenstraße 53",
+    "city": "Berlin",
+    "postalCode": "10779",
+    "district": "schoeneberg",
+    "latitude": 52.494169,
+    "longitude": 13.344973,
+    "websiteUrl": "https://incognito-berlin.com/",
+    "instagramUrl": "https://www.instagram.com/incognito_showpalast/",
+    "description": "A 60-seat travesty stage in Schöneberg's Bayerisches Viertel, done out in emerald and gold and hosted by Tina de Vinta, with drag revues, solo shows, concerts and karaoke nights.",
+    "descriptionLanguage": "en",
+    "descriptionAlt": "Eine Travestiebühne mit 60 Plätzen im Bayerischen Viertel in Schöneberg, ganz in Smaragdgrün und Gold und mit Tina de Vinta als Gastgeberin, mit Drag-Revuen, Soloshows, Konzerten und Karaoke-Abenden.",
+    "descriptionAltLanguage": "de",
+    "venueTypes": ["theatre", "bar"],
+    "capacity": 60
+}
+
+> {%
+    client.global.set("venue_id_incognito_showpalast", response.body.id);
+    client.test("Incognito Showpalast venue created", function () {
+        client.assert(response.status === 201, "Expected 201 but got " + response.status);
+    });
+%}
+
+### --- Create Incognito Showpalast event source ---
+POST {{importer-host}}/api/admin/event-sources
+Content-Type: application/json
+
+{
+    "venueId": {{venue_id_incognito_showpalast}},
+    "name": "Incognito Showpalast",
+    "url": "https://incognito-berlin.com/?incognito_ansicht=programm",
+    "sourceType": "INCOGNITO",
+    "enabled": true,
+    "importIntervalMinutes": 1440,
+    "maxRetries": 3
+}
+
+> {%
+    client.test("Incognito Showpalast event source created", function () {
+        client.assert(response.status === 201, "Expected 201 but got " + response.status);
+    });
+%}
+
+### --- Trigger initial Incognito Showpalast import ---
+POST {{importer-host}}/api/admin/event-sources/incognito-showpalast/import
+Accept: application/json
+
+> {%
+    client.test("Incognito Showpalast import triggered", function () {
+        client.assert(response.status === 202, "Expected 202 but got " + response.status);
+    });
+%}
+
+# ————————————————————————————————————————————————————————————
 # interkosmos
 # ————————————————————————————————————————————————————————————
 
