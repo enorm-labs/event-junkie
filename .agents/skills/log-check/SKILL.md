@@ -130,7 +130,8 @@ Then stop. Offer to file the drafts with `/new-issue`, and file none until the o
 ## Notes
 
 - **A Flux rollout during an import makes a source read as FAILED.** "Import timed out (>30 minutes)" at the minute a new ReplicaSet appeared is the rollout,
-  not the scraper.
+  not the scraper. An importer that sets `maxRunDuration` names its own limit and resets later: BKA Theater reads ">90 minutes", up to an hour after the
+  rollout (#7354).
 - **Scheduled GitHub workflows start hours after their cron time**: 11 to 17 hours in December 2026, measured on `image-scan-scheduled.yml` and
   `agent-docs.yml`. A nightly job is missing only when no run started in the 24 hours after its cron time.
 - **`--hours` over 72 slows the sweep**, and the groups start to mix builds. Use the `version` column to separate them.
