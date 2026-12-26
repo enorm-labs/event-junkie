@@ -3,6 +3,7 @@ package de.norm.events.musicbrainz
 import de.norm.events.artist.MusicBrainzMatch
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.shouldNotBe
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 
@@ -40,6 +41,15 @@ class MusicBrainzMatcherTest {
         val aki = MusicBrainzCandidate(id = "mbid-aki", name = "高瀬アキ", aliases = listOf(MusicBrainzAlias("Aki Takase")))
         MusicBrainzMatcher.decideByLink("Aki Takase", aki) shouldBe MusicBrainzVerdict(MusicBrainzMatch.EXACT, "mbid-aki")
         MusicBrainzMatcher.decideByLink("Arno Zillmer", candidate("Arno")) shouldBe MusicBrainzVerdict.AMBIGUOUS
+    }
+
+    @Test
+    fun `fold reads MusicBrainz's typographic dashes and apostrophes as the plain ones a venue writes`() {
+        MusicBrainzMatcher.fold("blink-182") shouldBe MusicBrainzMatcher.fold("blink\u2010182")
+        MusicBrainzMatcher.fold("Stephen O'Malley") shouldBe MusicBrainzMatcher.fold("Stephen O\u2019Malley")
+        MusicBrainzMatcher.fold("Jean-Michel Jarre") shouldBe MusicBrainzMatcher.fold("Jean\u2011Michel Jarre")
+        MusicBrainzMatcher.nameMatch("Static-X", candidate("Static\u2010X")) shouldBe CandidateNameMatch.NAME
+        MusicBrainzMatcher.fold("blink-182") shouldNotBe MusicBrainzMatcher.fold("blink 182")
     }
 
     @Test

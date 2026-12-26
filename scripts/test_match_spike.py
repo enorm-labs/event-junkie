@@ -42,6 +42,11 @@ def main() -> int:
     check(match_spike.fold("Rock und and Roll") == "rock & & roll", "two conjunctions in a row both fold")
     check(match_spike.fold("Mike and ") == "mike and", "a trailing conjunction is the last word, not `&`")
     check(match_spike.fold("  Sadtember!  ") == "sadtember", "padding and trailing punctuation go")
+    check(match_spike.fold("blink-182") == match_spike.fold("blink\u2010182"), "a typographic hyphen reads as `-`")
+    check(
+        match_spike.fold("Stephen O'Malley") == match_spike.fold("Stephen O\u2019Malley"),
+        "a typographic apostrophe reads as `'`",
+    )
 
     asked = []
 

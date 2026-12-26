@@ -69,7 +69,8 @@ CORE = {
     + artist("3", "mbid-motorhead", "Motörhead", "Motörhead", "1975", "2")
     + artist("4", "mbid-moutso", "Pete Moutso", "Moutso, Pete", kind="1", area="5099")
     + artist("5", "mbid-simon", "Simon & Garfunkel", "Simon & Garfunkel")
-    + artist("6", "mbid-tab", r"Tab\tName", r"Tab\tName"),
+    + artist("6", "mbid-tab", r"Tab\tName", r"Tab\tName")
+    + artist("7", "mbid-blink", "blink\u2010182", "blink\u2010182"),
     "mbdump/artist_alias": alias("10", "5", "Kwanza Posse", "Posse, Kwanza")
     + alias("11", "4", "P. Moutso", "Zzz Sort"),
     "mbdump/artist_alias_type": row("1", "Artist name"),
@@ -166,6 +167,7 @@ def main() -> int:
         check(mirror.lookup(db, "Zzz Sort") == [], "an alias's sort name does not, as in the search")
         check(mirror.lookup(db, "MOTORHEAD")[0]["id"] == "mbid-motorhead", "case and accents fold away")
         check(mirror.lookup(db, "Simon and Garfunkel")[0]["id"] == "mbid-simon", "`and` reads as `&`")
+        check(mirror.lookup(db, "blink-182")[0]["id"] == "mbid-blink", "a typographic hyphen reads as `-`")
         check(mirror.lookup(db, "Tab\tName")[0]["name"] == "Tab\tName", "a COPY escape is read back")
         check(mirror.lookup(db, "Sadtember") == [] and mirror.lookup(db, " ! ") == [], "no match is an empty list")
         check(db.execute("SELECT count(*) FROM artist_tag").fetchone()[0] == 3, "release_tag is not loaded")
@@ -194,6 +196,31 @@ def main() -> int:
         with contextlib.redirect_stderr(quiet), contextlib.redirect_stdout(quiet):
             code = mirror.main(["--exports", root.as_uri() + "/nowhere/", "load", "--if-older", "7"])
         check(code == 0 and "not more than 7" in quiet.getvalue(), "--if-older skips a young mirror without a request")
+
+        stale = sqlite3.connect(db_file)
+        stale.execute("UPDATE meta SET value = 'an older fold' WHERE key = 'fold'")
+        stale.execute("DELETE FROM names")
+        stale.commit()
+        stale.close()
+        quiet = io.StringIO()
+        with contextlib.redirect_stdout(quiet):
+            mirror.status(db_file)
+        check("fold       stale" in quiet.getvalue(), "status names a stale fold")
+        db, why = mirror.open_mirror(14)
+        check(db is None and "fold changed" in why, f"a stale name index is refused, so no lookup reads it: {why}")
+        quiet = io.StringIO()
+        with contextlib.redirect_stderr(quiet):
+            check(match.use_source("auto") == "api", "auto falls back to the API from a stale name index")
+        quiet = io.StringIO()
+        with contextlib.redirect_stderr(quiet), contextlib.redirect_stdout(quiet):
+            code = mirror.main(["--exports", root.as_uri() + "/nowhere/", "load", "--if-older", "7"])
+        check(code == 0 and "rebuilding the name index" in quiet.getvalue(), "a fold change rebuilds the names offline")
+        check(mirror.fold_is_current(db_file), "and records the current fold")
+        db, _ = mirror.open_mirror(14)
+        check(mirror.lookup(db, "Moutso, Pete")[0]["id"] == "mbid-moutso", "sort names are folded again")
+        check(mirror.lookup(db, "P. Moutso")[0]["id"] == "mbid-moutso", "and aliases")
+        check(mirror.lookup(db, "blink-182")[0]["id"] == "mbid-blink", "and primary names")
+        db.close()
 
         broken = {k: v for k, v in DERIVED.items() if k != "mbdump/tag"}
         url = exports(root / "exports", dump, CORE, broken)

@@ -26,6 +26,8 @@ and a LEGAL.md entry, and is a separate decision.
 The file is `~/.cache/event-junkie/musicbrainz.sqlite`, shared by every worktree; `EJ_MUSICBRAINZ_DB`
 names another. A lookup gives every artist whose folded name, sort name or alias equals the folded query,
 in the shape of the search API's answer, so `decide()` in musicbrainz-match.py weighs it unchanged.
+The name index holds folded names: after a change to `fold`, `load` rebuilds it from the stored tables
+without a download, and `status` says when it is stale.
 
 Exit 0 on success, 1 when `status` or `lookup` finds no mirror, 2 when `load` fails.
 """
@@ -43,7 +45,7 @@ import tarfile
 import urllib.request
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from match_spike import fold  # noqa: E402
+from match_spike import FOLD_VERSION, fold  # noqa: E402
 
 HERE = pathlib.Path(__file__).resolve().parent
 EXPORTS = "https://data.metabrainz.org/pub/musicbrainz/data/fullexport/"
@@ -51,6 +53,9 @@ CORE = ("area", "artist", "artist_alias", "artist_type", "iso_3166_1", "l_artist
 DERIVED = ("artist_tag", "tag")
 TOP_TAGS = 10
 BATCH = 50_000
+# A fold change makes every stored `names` row stale. FOLD_VERSION and a probe's fold are stored, so `load` sees
+# the change and rebuilds the index from the stored tables, without a download. A lookup refuses a stale index (#7419).
+FOLD_PROBE = "Ä‐’ und ß"
 EXIT_NO_MIRROR = 1
 EXIT_LOAD_FAILED = 2
 
@@ -192,18 +197,49 @@ def stream_members(db, url: str, wanted: tuple, agent: str) -> None:
     raise ValueError(f"{url} ends without {', '.join(sorted(left))}")
 
 
-def stored_dump(path: pathlib.Path) -> str | None:
+def stored_meta(path: pathlib.Path, key: str) -> str | None:
     if not path.is_file():
         return None
     try:
         with sqlite3.connect(f"file:{path}?mode=ro", uri=True) as db:
-            return db.execute("SELECT value FROM meta WHERE key = 'dump'").fetchone()[0]
+            return db.execute("SELECT value FROM meta WHERE key = ?", (key,)).fetchone()[0]
     except (sqlite3.Error, TypeError):
         return None
 
 
+def stored_dump(path: pathlib.Path) -> str | None:
+    return stored_meta(path, "dump")
+
+
+def fold_mark() -> str:
+    """The fold the `names` index is built with: the version a change to fold() raises, and the probe as a backstop."""
+    return f"{FOLD_VERSION}:{fold(FOLD_PROBE)}"
+
+
+def fold_is_current(path: pathlib.Path) -> bool:
+    return stored_meta(path, "fold") == fold_mark()
+
+
+def refold(path: pathlib.Path) -> None:
+    """Rebuild `names` from the stored artists and aliases with the current fold."""
+    print(f"musicbrainz-mirror: the fold changed, rebuilding the name index of {path}", file=sys.stderr)
+    with sqlite3.connect(path) as db:
+        db.execute("DELETE FROM names")
+        for rows in batches(db.execute("SELECT id, name, sort_name FROM artist")):
+            put(db, "names", folded_names([(r[0], r[1]) for r in rows] + [(r[0], r[2]) for r in rows]))
+        for rows in batches(db.execute("SELECT artist, name FROM alias")):
+            put(db, "names", folded_names(rows))
+        db.execute("INSERT OR REPLACE INTO meta VALUES ('fold', ?)", (fold_mark(),))
+
+
 def load(path: pathlib.Path, exports: str, force: bool, if_older: int | None = None) -> int:
     held = stored_dump(path)
+    if held and not fold_is_current(path):
+        try:
+            refold(path)
+        except sqlite3.Error as error:
+            print(f"musicbrainz-mirror: the name index rebuild failed, the old index stays: {error}", file=sys.stderr)
+            return EXIT_LOAD_FAILED
     if if_older is not None and held and dump_age_days(held) <= if_older:
         print(f"musicbrainz-mirror: dump {held} is {dump_age_days(held)} days old, not more than {if_older}")
         return 0
@@ -225,7 +261,8 @@ def load(path: pathlib.Path, exports: str, force: bool, if_older: int | None = N
         stream_members(db, f"{exports}{dump}/mbdump-derived.tar.bz2", DERIVED, agent)
         db.executescript(INDEXES + URL_REL)
         db.executemany(
-            "INSERT INTO meta VALUES (?, ?)", [("dump", dump), ("loaded_at", started.isoformat(timespec="seconds"))]
+            "INSERT INTO meta VALUES (?, ?)",
+            [("dump", dump), ("loaded_at", started.isoformat(timespec="seconds")), ("fold", fold_mark())],
         )
         db.commit()
         db.close()
@@ -252,6 +289,8 @@ def open_mirror(max_age_days: int, path: pathlib.Path | None = None):
         return None, f"no mirror at {path} (python3 scripts/musicbrainz-mirror.py load)"
     if (age := dump_age_days(dump)) > max_age_days:
         return None, f"the mirror's dump {dump} is {age} days old, more than {max_age_days}"
+    if not fold_is_current(path):
+        return None, "the name fold changed since the mirror was loaded (python3 scripts/musicbrainz-mirror.py load)"
     return sqlite3.connect(f"file:{path}?mode=ro", uri=True), dump
 
 
@@ -313,6 +352,8 @@ def status(path: pathlib.Path) -> int:
     print(f"dump       {dump} ({dump_age_days(dump)} days old), loaded {loaded}")
     print(f"file       {path}, {path.stat().st_size / 1e6:.0f} MB")
     print("rows       " + ", ".join(f"{t} {n:,}" for t, n in counts.items()))
+    if not fold_is_current(path):
+        print("fold       stale: the name fold changed since the load; run `load` to rebuild the name index")
     return 0
 
 
