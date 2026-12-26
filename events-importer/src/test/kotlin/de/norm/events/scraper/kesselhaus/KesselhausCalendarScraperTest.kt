@@ -1,5 +1,9 @@
 package de.norm.events.scraper.kesselhaus
 
+import ch.qos.logback.classic.Level
+import ch.qos.logback.classic.Logger
+import ch.qos.logback.classic.spi.ILoggingEvent
+import ch.qos.logback.core.read.ListAppender
 import de.norm.events.event.ArtistRole
 import de.norm.events.event.EventStatus
 import de.norm.events.event.EventType
@@ -22,6 +26,7 @@ import org.jsoup.Jsoup
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
+import org.slf4j.LoggerFactory
 import java.math.BigDecimal
 import java.time.Clock
 import java.time.Instant
@@ -385,7 +390,7 @@ class KesselhausCalendarScraperTest {
     fun `steps to the window after the last month shown and stops after an empty one`() {
         kesselhaus.nextPage(calendar, url) shouldBe "https://www.kesselhaus.net/de/calendar?part=2027-03"
         val last = fixtureDocument("kesselhaus/kesselhaus-calendar-2027-10.html", "$url?part=2027-10")
-        kesselhaus.nextPage(last, "$url?part=2027-10") shouldBe "https://www.kesselhaus.net/de/calendar?part=2027-12"
+        kesselhaus.nextPage(last, "$url?part=2027-10") shouldBe "https://www.kesselhaus.net/de/calendar?part=2027-11"
         kesselhaus.scrape(last, "$url?part=2027-10").single().title shouldBe "Manolito Simonet y su Trabuco"
         kesselhaus.nextPage(Jsoup.parse("<html><body></body></html>", url), url).shouldBeNull()
     }
@@ -587,6 +592,73 @@ class KesselhausCalendarScraperTest {
     ) = kesselhaus
         .scrape(Jsoup.parse(calendarPage(Card("e1", title, subtitle, tickets)), url), url)
         .single()
+
+    @Test
+    fun `reads the calendar's events from its month queries since the 2026-12-25 layout (#7375)`() {
+        val today = Clock.fixed(Instant.parse("2026-12-26T08:00:00Z"), ZoneId.of("Europe/Berlin"))
+        val page = fixtureDocument("kesselhaus/kesselhaus-calendar-2026-12.html", url)
+
+        val big = KesselhausCalendarScraper(KesselhausRoom.KESSELHAUS, today).scrape(page, url)
+        val small = KesselhausCalendarScraper(KesselhausRoom.MASCHINENHAUS, today).scrape(page, url)
+
+        big shouldHaveSize 15
+        small shouldHaveSize 10
+        big.first().title.trim() shouldBe "Tribute to Motörhead"
+        small.first().title shouldBe "Yaşlı Amca"
+        val ogan = big.single { it.title == "Orden Ogan" }
+        ogan.sourceId shouldBe "kesselhaus:-OglEjFLhykTpmEqlg5j"
+        ogan.eventDate shouldBe LocalDate.of(2027, 1, 12)
+        ogan.subtitle shouldBe "\"TOUR OF THE GRAVE 2027\""
+        ogan.eventType shouldBe EventType.CONCERT.name
+        big.single { it.title.startsWith("Frohes Altes Neues") }.soldOut shouldBe true
+    }
+
+    @Test
+    fun `steps a three-month window two months past its last one (#7375)`() {
+        val page = fixtureDocument("kesselhaus/kesselhaus-calendar-2026-12.html", url)
+
+        kesselhaus.nextPage(page, url) shouldBe "https://www.kesselhaus.net/de/calendar?part=2027-03"
+    }
+
+    @Test
+    fun `takes the prices and the ticket link from the event's own page (#7375)`() {
+        val event = scrapeOne(title = "Orden Ogan", subtitle = "").copy(sourceUrl = "$url/-OglEjFLhykTpmEqlg5j", ticketUrl = null, pricePresale = null)
+        val page = fixtureDocument("kesselhaus/kesselhaus-event-orden-ogan.html", event.sourceUrl)
+
+        val read = kesselhaus.readEventPage(event, page).shouldNotBeNull()
+
+        read.closedToPublic shouldBe false
+        read.event.pricePresale shouldBe BigDecimal("49.85")
+        read.event.ticketUrl.shouldNotBeNull() shouldStartWith "https://www.eventim.de/"
+    }
+
+    @Test
+    fun `marks a gala closed to the public from its own page's ticket button (#4422, #7375)`() {
+        val event = scrapeOne(title = "Most Wanted: Music", subtitle = "").copy(sourceUrl = "$url/-P43SLzoIZLz7dSwgTF8")
+        val page = fixtureDocument("kesselhaus/kesselhaus-event-most-wanted.html", event.sourceUrl)
+
+        kesselhaus.readEventPage(event, page).shouldNotBeNull().closedToPublic shouldBe true
+    }
+
+    @Test
+    fun `warns when the page shows cards and its transfer state holds none of them`() {
+        val page =
+            """
+            |<div class="item" data-id="a" data-use="default" data-part="2027-01"></div>
+            |<script id="serverApp-state" type="application/json">{"s:/menues//kessel/copy/current":{}}</script>
+            """.trimMargin()
+        val log = LoggerFactory.getLogger(KesselhausCalendarScraper::class.java) as Logger
+        val appender = ListAppender<ILoggingEvent>().apply { start() }
+        log.addAppender(appender)
+        try {
+            kesselhaus.scrape(Jsoup.parse(page, url), url).shouldBeEmpty()
+        } finally {
+            log.detachAppender(appender)
+        }
+
+        appender.list.single { it.level == Level.WARN }.formattedMessage shouldBe
+            "Kesselhaus calendar shows 1 card(s) and its transfer state holds none of them, so the page layout changed"
+    }
 
     private data class Card(
         val id: String,

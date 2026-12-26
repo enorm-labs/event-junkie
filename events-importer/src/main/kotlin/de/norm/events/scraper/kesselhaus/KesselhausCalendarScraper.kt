@@ -17,7 +17,6 @@ import de.norm.events.scraper.decodeHtmlEntities
 import de.norm.events.scraper.descriptionTextOf
 import de.norm.events.scraper.forChildrenIf
 import de.norm.events.scraper.htmlParagraphText
-import de.norm.events.scraper.isClosedToPublic
 import de.norm.events.scraper.isFestivalTitle
 import de.norm.events.scraper.isNonArtistName
 import de.norm.events.scraper.jsonLdEvents
@@ -46,15 +45,16 @@ import java.time.Clock
 import java.time.Instant
 import java.time.LocalDate
 import java.time.YearMonth
+import java.time.temporal.ChronoUnit
 
 /**
- * Pure parser for the Kesselhaus calendar, an Angular app that server-renders five months per page.
+ * Pure parser for the Kesselhaus calendar, an Angular app that server-renders a window of months per page.
  *
- * `/de/calendar?part=2026-10` shows August to December. Each card is a `div.item[data-id]` with the
- * category label and the cover. Everything else is in the page's `serverApp-state` transfer state, one
- * `meta:base` (room, start in UTC, tickets, notes, topics) and one `meta:de` (title, pretitle, subtitle)
- * document per event. The event's own page adds the text, as `text` blocks in its `body:de` document, and the promoter a
- * `Website <promoter>` link names.
+ * `/de/calendar?part=2027-02` shows the months around its centre, January to March (#7375). Each card is a
+ * `div.item[data-id]` with the category label and the cover. Everything else is in the page's `serverApp-state` transfer state:
+ * one `events/content$query` result per month, whose events carry the room, the start in UTC, the notes, the topics and the
+ * `{}`-prefixed titles per language. The event's own page adds the tickets, from its `meta:base` document, the text, as
+ * `text` blocks in its `body:de` document, and the promoter a `Website <promoter>` link names.
  * Past cards are dropped here, sparing their event pages, and so is a night closed to the public.
  */
 class KesselhausCalendarScraper(
@@ -74,25 +74,61 @@ class KesselhausCalendarScraper(
         }
         val today = LocalDate.now(clock)
         val cards = document.select(CARD).distinctBy { it.attr("data-id") }
+        if (cards.isNotEmpty() && cards.none { state.meta(it.attr("data-id"), "base") != null }) {
+            logger.warn { "Kesselhaus calendar shows ${cards.size} card(s) and its transfer state holds none of them, so the page layout changed" }
+        }
         return cards
             .mapSkippingFailures(logger, "Kesselhaus calendar card") { card -> parseCard(card, state, baseUrl) }
             .filterNot { it.eventDate.isBefore(today) }
     }
 
     /**
-     * The page after [document]: the window centred three months past its last month with a card.
+     * The page after [document]: the window centred half the span of its cards' months past its last one. A page showed five
+     * months and now shows three (#7375), so the span gives the step: a five-month span steps three, a
+     * three-month span two. A month without cards only shortens the step, and the walk drops the events two windows share.
      * Null once a page shows no card at all, which is where the programme ends.
      */
     fun nextPage(
         document: Document,
         url: String
     ): String? {
-        val last =
+        val months =
             document
                 .select(CARD)
                 .mapNotNull { runCatching { YearMonth.parse(it.attr("data-part")) }.getOrNull() }
-                .maxOrNull() ?: return null
-        return "${url.substringBefore('?')}?part=${last.plusMonths(WINDOW_STEP_MONTHS)}"
+        val first = months.minOrNull() ?: return null
+        val last = months.max()
+        val span = first.until(last, ChronoUnit.MONTHS) + 1
+        return "${url.substringBefore('?')}?part=${last.plusMonths(span / 2 + 1)}"
+    }
+
+    /**
+     * The event's own page read onto [event]; null when it adds nothing. The page's tickets give the prices and the ticket
+     * link, which the calendar no longer carries (#7375), and mark a gala for invited guests only (#4422).
+     */
+    fun readEventPage(
+        event: ScrapedEvent,
+        document: Document
+    ): KesselhausEventPage? {
+        val tickets =
+            TransferState
+                .of(document)
+                ?.meta(eventId(event), "base")
+                ?.path("tickets")
+                ?.toList()
+                .orEmpty()
+        val enriched = enrich(event, document)
+        if (enriched == null && tickets.isEmpty()) return null
+        val base = enriched ?: event
+        return KesselhausEventPage(
+            event =
+                base.copy(
+                    ticketUrl = ticketUrlOf(tickets) ?: base.ticketUrl,
+                    pricePresale = TicketPrices.presale(tickets) ?: base.pricePresale,
+                    priceBoxOffice = TicketPrices.boxOffice(tickets) ?: base.priceBoxOffice
+                ),
+            closedToPublic = isInvitationOnly(tickets, subtitle = null, pretitle = null)
+        )
     }
 
     /**
@@ -103,7 +139,7 @@ class KesselhausCalendarScraper(
         event: ScrapedEvent,
         document: Document
     ): ScrapedEvent? {
-        val id = event.sourceUrl.substringAfterLast('/')
+        val id = eventId(event)
         val state = TransferState.of(document)
         val texts = state?.bodyTexts(id).orEmpty().mapNotNull(::plainText)
         val promoters = state?.linkTitles(id).orEmpty().mapNotNull { creditedPromoter(it, event) }
@@ -157,7 +193,7 @@ class KesselhausCalendarScraper(
             imageUrl = card.selectFirst(".section-cover [style*=background-image]")?.attr("style")?.let { cssUrlValue(it, "background-image") },
             sourceUrl = "${baseUrl.substringBefore("/calendar")}/calendar/$id",
             sourceId = "${room.eventSource.sourceIdPrefix}$id",
-            ticketUrl = tickets.firstNotNullOfOrNull { ticket -> ticket.stringOrNull("url")?.takeIf { it.startsWith("http") } },
+            ticketUrl = ticketUrlOf(tickets),
             pricePresale = TicketPrices.presale(tickets),
             priceBoxOffice = TicketPrices.boxOffice(tickets),
             genre = genreOf(topics, eventType),
@@ -211,19 +247,6 @@ class KesselhausCalendarScraper(
             .filter { it.isNotEmpty() && !isNonArtistName(it) }
             .map { ScrapedArtist(name = it, role = ArtistRole.SUPPORT) }
     }
-
-    /**
-     * A gala whose ticket button reads `Eintritt nur für geladene Gäste` instead of linking a shop (#4422). The title is not read,
-     * because a play can be called `Geschlossene Gesellschaft`.
-     */
-    private fun isInvitationOnly(
-        tickets: List<JsonNode>,
-        subtitle: String?,
-        pretitle: String?
-    ): Boolean =
-        tickets.any { isClosedToPublic(it.stringOrNull("alt")) || isClosedToPublic(it.path("label").stringOrNull("title")) } ||
-            isClosedToPublic(subtitle) ||
-            isClosedToPublic(pretitle)
 
     /**
      * A night filed as a concert but tagged as a party and not as a concert is a DJ night. A title that names a singer and
@@ -307,16 +330,40 @@ class KesselhausCalendarScraper(
     }
 
     /**
-     * Angular's serialised transfer state, `&q;`-escaped JSON keyed by the store's document paths
-     * (`store.<hash>.doc:/events//<id>/meta:base/<stamp>`).
+     * Angular's serialised transfer state, JSON keyed by the store's document paths (`s:/events//<id>/meta:base/<stamp>`), which
+     * older pages `&q;`-escape. The calendar holds the events as `events/content$query` results instead, one per month.
      */
     private class TransferState(
         private val documents: Map<String, JsonNode>
     ) {
+        private val listed: Map<String, JsonNode> =
+            documents
+                .filterKeys { LISTING_QUERY in it }
+                .values
+                .flatMap { it.path("results").toList() }
+                .associate { it.path("id").asString("") to it.path("doc") }
+
+        /** The event's `meta:<part>` document: `base`, or a language such as `de`, from its own document or the calendar's result. */
         fun meta(
             id: String,
             part: String
-        ): JsonNode? = documents.entries.firstOrNull { (key, _) -> key.contains("/events//$id/meta:$part/") }?.value
+        ): JsonNode? =
+            documents.entries.firstOrNull { (key, _) -> key.contains("/events//$id/meta:$part/") }?.value
+                ?: listed[id]?.let { doc -> if (part == "base") doc else localised(doc, part) }
+
+        /** A result's `{}title`, `{}subtitle` and `{}pretitle` in [language], as the fields of one document. */
+        private fun localised(
+            doc: JsonNode,
+            language: String
+        ): JsonNode? {
+            val fields =
+                doc
+                    .properties()
+                    .filter { (key, value) -> key.startsWith(LOCALISED) && value.path(language).isString }
+                    .associate { (key, value) -> key.removePrefix(LOCALISED) to value.path(language) }
+            if (fields.isEmpty()) return null
+            return SCRAPER_JSON.createObjectNode().apply { fields.forEach { (key, value) -> set(key, value) } }
+        }
 
         /** The titles of the links on the event's page, such as `Website Landstreicher Konzerte` or `Facebook Event`. */
         fun linkTitles(id: String): List<String> =
@@ -331,6 +378,8 @@ class KesselhausCalendarScraper(
                 .mapNotNull { it.path("data").stringOrNull("desc") }
 
         companion object {
+            private const val LISTING_QUERY = "/events/content\$query/"
+            private const val LOCALISED = "{}"
             private val ESCAPE = Regex("&[aqslg];")
             private val UNESCAPED = mapOf("&a;" to "&", "&q;" to "\"", "&s;" to "'", "&l;" to "<", "&g;" to ">")
 
@@ -353,9 +402,6 @@ class KesselhausCalendarScraper(
     }
 
     companion object {
-        /** Five months per page, so a centre three past the last shown month leaves no gap. */
-        private const val WINDOW_STEP_MONTHS = 3L
-
         /** An event card; a month's first card also has a `separator` twin with the same id and no content. */
         private const val CARD = "div.item[data-id][data-use=default]"
         private const val PARTY_TOPIC = "party"
@@ -399,6 +445,14 @@ class KesselhausCalendarScraper(
             )
     }
 }
+
+private fun eventId(event: ScrapedEvent) = event.sourceUrl.substringAfterLast('/')
+
+/** An event page read by [KesselhausCalendarScraper.readEventPage]: the row it gives, and whether the night is closed to the public. */
+class KesselhausEventPage(
+    val event: ScrapedEvent,
+    val closedToPublic: Boolean
+)
 
 /**
  * Whether [note] says the show left this row: it carries a move word and names neither this date nor [room] as where the show
