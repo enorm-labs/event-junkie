@@ -15,13 +15,14 @@ import java.time.LocalDate
 import java.time.LocalTime
 
 /**
- * Unit tests for [SisyfanTimetableScraper], against a snapshot of the sisy.fan home page that shows
- * the weekend of 25–28 September 2026 on five floors.
+ * Unit tests for [SisyfanTimetableScraper], against a snapshot of the sisy.fan page of the weekend of
+ * 25–28 September 2026 on five floors, which shares the home page's timetable markup, and a snapshot
+ * of the home page itself.
  */
 class SisyfanTimetableScraperTest {
     private val scraper = SisyfanTimetableScraper()
 
-    private val weekends: List<ScrapedEvent> by lazy { scraper.scrape(fixtureDocument("sisyphos/sisyfan-home.html", "https://sisy.fan/")) }
+    private val weekends: List<ScrapedEvent> by lazy { scraper.scrape(fixtureDocument("sisyphos/sisyfan-weekend.html", WEEKEND_URL)) }
 
     private val weekend: ScrapedEvent by lazy { weekends.single() }
 
@@ -44,6 +45,15 @@ class SisyfanTimetableScraperTest {
     fun `the weekend page is both the source and the credit`() {
         weekend.sourceUrl shouldBe "https://sisy.fan/events/from/25.09.2026/to/28.09.2026"
         weekend.lineupSourceUrl shouldBe weekend.sourceUrl
+    }
+
+    @Test
+    fun `the home page's weekend takes its title from the linked heading`() {
+        val home = scraper.scrape(fixtureDocument("sisyphos/sisyfan-home.html", "https://sisy.fan/")).single()
+        home.title shouldBe "HIGHNACHTEN"
+        home.sourceId shouldBe "sisyphos:2026-12-24"
+        home.sourceUrl shouldBe "https://sisy.fan/events/from/24.12.2026/to/25.12.2026"
+        home.artists.groupingBy { it.stage }.eachCount() shouldBe mapOf("Hammahalle" to 3, "Wintergarten" to 7)
     }
 
     @Test
@@ -120,16 +130,15 @@ class SisyfanTimetableScraperTest {
     fun `a slot that names two acts and their formats bills each act in the slot`() {
         val html =
             """
-            <div class="mb-8"><div class="sticky-header"><h2>DIA DE LOS MUERTOS (30.10.2026 - 02.11.2026)</h2>
-            <button @click="setActiveTab(3); ${'$'}dispatch('change-tab', 3)">Strand 🎶</button></div>
-            <div id="dancefloor-3"><table><tbody>
-            <tr x-data="{ currentStart: '2026-11-01T20:00:00+01:00', currentEnd: '2026-11-01T21:00:00+01:00' }">
-            <td><a href="https://sisy.fan/artists/1">Mariachi Leyendas &amp; Folklore Mexico Konzert &amp; Tanz</a></td></tr>
-            </tbody></table></div></div>
+            <div class="timetable"><h1>DIA DE LOS MUERTOS <span class="event-dates">30.10.2026 – 02.11.2026</span></h1>
+            <section id="floor-3" aria-label="Strand"><h2>Strand</h2><table><tbody>
+            <tr data-start="1793559600000" data-end="1793563200000">
+            <td><div class="lineup"><a href="/artists/1">Mariachi Leyendas &amp; Folklore Mexico Konzert &amp; Tanz</a></div></td></tr>
+            </tbody></table></section></div>
             """.trimIndent()
         val acts = scraper.scrape(Jsoup.parse(html)).single().artists
         acts.map { it.name } shouldContainExactly listOf("Mariachi Leyendas", "Folklore Mexico")
-        acts.map { it.stage }.distinct() shouldContainExactly listOf("Strand 🎶")
+        acts.map { it.stage }.distinct() shouldContainExactly listOf("Strand")
         acts.map { it.setStart }.distinct() shouldContainExactly listOf(Instant.parse("2026-11-01T19:00:00Z"))
         acts.map { it.setEnd }.distinct() shouldContainExactly listOf(Instant.parse("2026-11-01T20:00:00Z"))
     }
@@ -192,35 +201,42 @@ class SisyfanTimetableScraperTest {
     fun `a weekend with no sets yet is no event`() {
         val html =
             """
-            <div class="mb-8"><div class="sticky-header"><h2>NEXT (02.10.2026 - 05.10.2026)</h2>
-            <button @click="setActiveTab(1); ${'$'}dispatch('change-tab', 1)">Hammahalle</button></div>
-            <div id="dancefloor-1"><table><tbody></tbody></table></div></div>
+            <div class="timetable"><h1>NEXT <span class="event-dates">02.10.2026 – 05.10.2026</span></h1>
+            <section id="floor-1" aria-label="Hammahalle"><table><tbody></tbody></table></section></div>
             """.trimIndent()
         scraper.scrape(Jsoup.parse(html)).shouldBeEmpty()
     }
 
     @Test
-    fun `a page without a weekend heading is no event`() {
+    fun `a page without a timetable is no event`() {
         scraper.scrape(Jsoup.parse("<h2>Events</h2>")).shouldBeEmpty()
+    }
+
+    @Test
+    fun `a timetable whose heading carries no dates is no event`() {
+        scraper.scrape(Jsoup.parse("""<div class="timetable"><h1>NO DATES</h1></div>""")).shouldBeEmpty()
     }
 
     /** The act names of a one-floor weekend that bills each of [names] in a slot of its own. */
     private fun actsOf(names: List<String>): List<String> {
         val rows =
             names.joinToString("") { name ->
-                "<tr x-data=\"{ currentStart: '2026-10-23T22:00:00+02:00', currentEnd: '2026-10-24T01:00:00+02:00' }\">" +
-                    "<td><a href=\"https://sisy.fan/artists/x\">$name</a></td></tr>"
+                "<tr data-start=\"1792785600000\" data-end=\"1792796400000\">" +
+                    "<td><div class=\"lineup\"><a href=\"/artists/x\">$name</a></div></td></tr>"
             }
         val html =
             """
-            <div class="mb-8"><div class="sticky-header"><h2>RAVE.IOLI (23.10.2026 - 26.10.2026)</h2>
-            <button @click="setActiveTab(1); ${'$'}dispatch('change-tab', 1)">Hammahalle</button></div>
-            <div id="dancefloor-1"><table><tbody>$rows</tbody></table></div></div>
+            <div class="timetable"><h1>RAVE.IOLI <span class="event-dates">23.10.2026 – 26.10.2026</span></h1>
+            <section id="floor-1" aria-label="Hammahalle"><table><tbody>$rows</tbody></table></section></div>
             """.trimIndent()
         return scraper
             .scrape(Jsoup.parse(html))
             .single()
             .artists
             .map { it.name }
+    }
+
+    private companion object {
+        const val WEEKEND_URL = "https://sisy.fan/events/from/25.09.2026/to/28.09.2026"
     }
 }

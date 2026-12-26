@@ -6,46 +6,56 @@ import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.PADDED_GERMAN_DATE
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
-import de.norm.events.scraper.dateOrNull
 import de.norm.events.scraper.mapSkippingFailures
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
 import java.time.Instant
 import java.time.LocalDate
-import java.time.OffsetDateTime
 
 /**
  * Pure parser for the fan-run Sisyphos timetable at sisy.fan (ADR-036).
  *
- * The home page shows the latest weekend: a heading `HAPPY RAVE HAPPY LIFE (25.09.2026 - 28.09.2026)`,
- * one tab button per floor, and one `div#dancefloor-<n>` table per tab. Each set is a row whose
- * Alpine `x-data` carries its start and end as ISO offsets, with one `/artists/` link per act; a
- * `b2b` slot links both. Break rows carry no `x-data` and are skipped.
+ * The home page shows the latest weekend in a `div.timetable`: an `h1` with the title and a
+ * `span.event-dates` of `24.12.2026 – 25.12.2026`, then one `section#floor-<n>` per floor, named
+ * by its `aria-label`. Each set is a `tr` whose `data-start` and `data-end` are epoch milliseconds,
+ * with one `/artists/` link per act; a `b2b` slot links both. Break rows carry no `data-start`.
+ * Tags such as `Live` sit in a `div.tags` of their own, outside the links.
  *
  * The weekend becomes one event from its first set to its last. Its `sourceId` is keyed on the
- * Friday, the day the club's calendar opens the weekend, so it stays the same whatever id sisy.fan
- * gives the weekend, and a weekend the calendar did not deliver keeps the calendar's key.
+ * weekend's first date, the day the club's calendar opens the weekend, so it stays the same whatever
+ * id sisy.fan gives the weekend, and a weekend the calendar did not deliver keeps the calendar's key.
  */
 class SisyfanTimetableScraper {
     private val logger = KotlinLogging.logger {}
 
     /** Every weekend on [document] as an event, with [ScrapedEvent.lineupSourceUrl] set for the credit. */
-    fun scrape(document: Document): List<ScrapedEvent> =
-        document.select("h2").mapSkippingFailures(logger, { heading -> "sisy.fan weekend '${heading.text()}'" }) { heading ->
-            val match = HEADING_PATTERN.matchEntire(heading.text().trim()) ?: return@mapSkippingFailures null
-            val block = heading.closest("div.mb-8") ?: return@mapSkippingFailures null
-            parseWeekend(block, match)
+    fun scrape(document: Document): List<ScrapedEvent> {
+        val blocks = document.select("div.timetable")
+        // Without this line a markup change reads as a quiet week: the import still succeeds.
+        if (blocks.isEmpty()) logger.warn { "sisy.fan page ${document.location()} has no div.timetable; its markup may have changed" }
+        return blocks.mapSkippingFailures(logger, { block -> "sisy.fan weekend '${block.selectFirst("h1")?.text()}'" }) { block ->
+            val heading = block.selectFirst("h1") ?: return@mapSkippingFailures null
+            val dates = DATES_PATTERN.find(heading.selectFirst("span.event-dates")?.text().orEmpty()) ?: return@mapSkippingFailures null
+            val title =
+                heading
+                    .clone()
+                    .apply { select("span").remove() }
+                    .text()
+                    .trim()
+            parseWeekend(block, title, dates)
         }
+    }
 
     private fun parseWeekend(
         block: Element,
-        heading: MatchResult
+        title: String,
+        dates: MatchResult
     ): ScrapedEvent? {
-        val (title, fromText, toText) = heading.destructured
+        val (fromText, toText) = dates.destructured
         val from = LocalDate.parse(fromText, PADDED_GERMAN_DATE)
         val to = LocalDate.parse(toText, PADDED_GERMAN_DATE)
-        val artists = floors(block).flatMap { (floor, table) -> parseFloor(floor, table) }
+        val artists = block.select("section[id^=floor-]").flatMap { parseFloor(floorName(it), it) }
         if (artists.isEmpty()) {
             logger.info { "sisy.fan weekend '$title' ($fromText) lists no sets yet, skipping" }
             return null
@@ -55,7 +65,7 @@ class SisyfanTimetableScraper {
         if (last.toLocalDate().isAfter(to)) logger.warn { "sisy.fan weekend '$title' has a set after its last day $toText" }
         val page = "$BASE_URL/events/from/$fromText/to/$toText"
         return ScrapedEvent(
-            title = title.trim(),
+            title = title,
             eventType = EventType.PARTY.name,
             eventDate = first.toLocalDate(),
             startTime = first.toLocalTime(),
@@ -68,24 +78,15 @@ class SisyfanTimetableScraper {
         )
     }
 
-    /** Each floor's name with its table: tab button `n` names `div#dancefloor-n`. */
-    private fun floors(block: Element): List<Pair<String, Element>> =
-        block
-            .select("button")
-            .mapNotNull { button ->
-                val id = TAB_PATTERN.find(button.attr("@click"))?.groupValues?.get(1) ?: return@mapNotNull null
-                val table = block.getElementById("dancefloor-$id") ?: return@mapNotNull null
-                button.text().trim() to table
-            }
+    private fun floorName(section: Element): String = section.attr("aria-label").ifBlank { section.selectFirst("h2")?.text().orEmpty() }.trim()
 
     private fun parseFloor(
         floor: String,
-        table: Element
+        section: Element
     ): List<ScrapedArtist> =
-        table.select("tr[x-data]").flatMap { row ->
-            val slot = row.attr("x-data")
-            val start = instantOf(START_PATTERN, slot) ?: return@flatMap emptyList()
-            val end = instantOf(END_PATTERN, slot)
+        section.select("tr[data-start]").flatMap { row ->
+            val start = instantOf(row.attr("data-start")) ?: return@flatMap emptyList()
+            val end = instantOf(row.attr("data-end"))
             row
                 .select("a[href*=/artists/]")
                 .flatMap { acts(cleanName(it.text())) }
@@ -93,13 +94,7 @@ class SisyfanTimetableScraper {
                 .map { ScrapedArtist(name = it, stage = floor, setStart = start, setEnd = end) }
         }
 
-    private fun instantOf(
-        pattern: Regex,
-        slot: String
-    ): Instant? {
-        val text = pattern.find(slot)?.groupValues?.get(1) ?: return null
-        return dateOrNull { OffsetDateTime.parse(text).toInstant() }
-    }
+    private fun instantOf(millis: String): Instant? = millis.trim().toLongOrNull()?.let(Instant::ofEpochMilli)
 
     /**
      * `An On Bast - Live`, `TAMADA (live)`, `Tasheeno *Konzert*` and `Christopher Coe *Hybrid` are the act. A slot
@@ -123,10 +118,7 @@ class SisyfanTimetableScraper {
     companion object {
         const val BASE_URL = "https://sisy.fan"
 
-        private val HEADING_PATTERN = Regex("""(.+?)\s*\((\d{2}\.\d{2}\.\d{4})\s*-\s*(\d{2}\.\d{2}\.\d{4})\)""")
-        private val TAB_PATTERN = Regex("""setActiveTab\((\d+)\)""")
-        private val START_PATTERN = Regex("""currentStart:\s*'([^']+)'""")
-        private val END_PATTERN = Regex("""currentEnd:\s*'([^']+)'""")
+        private val DATES_PATTERN = Regex("""(\d{2}\.\d{2}\.\d{4})\s*[–-]\s*(\d{2}\.\d{2}\.\d{4})""")
 
         private const val MARKER = "konzert|hybrid|liveact"
 

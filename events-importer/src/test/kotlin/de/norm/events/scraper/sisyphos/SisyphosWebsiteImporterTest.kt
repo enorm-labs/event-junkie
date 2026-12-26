@@ -57,7 +57,8 @@ class SisyphosWebsiteImporterTest {
         importer = importerAt(wednesday)
         coEvery { apiClient.fetchJson(calendarUrl) } returns fixtureText("sisyphos/sisyphos-calendar.json")
         coEvery { apiClient.fetchJson(feedUrl) } returns fixtureText("sisyphos/sisyphos-tickets.json")
-        stubFetcher("https://sisy.fan/" to "sisyphos/sisyfan-home.html", fetcher = htmlFetcher)
+        // The weekend's own page stands in for the home page: both carry the same timetable.
+        stubFetcher("https://sisy.fan/" to "sisyphos/sisyfan-weekend.html", fetcher = htmlFetcher)
     }
 
     @Test
