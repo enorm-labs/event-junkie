@@ -123,8 +123,6 @@ class EventService(
     }
 
     /**
-     * Finds a single event by [id], fully assembled with artist and promoter associations.
-     *
      * @throws EventNotFoundException if no event with the given [id] exists.
      */
     @Transactional(readOnly = true)

@@ -39,8 +39,6 @@ class VenueService(
         )
 
     /**
-     * Finds a single venue by [id].
-     *
      * @throws VenueNotFoundException if no venue with the given [id] exists.
      */
     suspend fun findById(id: Long): VenueResponse = VenueResponse.fromDomain(venueRepository.findById(id)?.toDomain() ?: throw VenueNotFoundException(id))
