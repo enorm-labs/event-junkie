@@ -10,7 +10,8 @@
     "founded": "2009",
     "dissolved": null,
     "url": "https://musicbrainz.org/artist/0f3b6c1e-0000-4000-8000-000000000001",
-    "watchers": 0
+    "watchers": 0,
+    "linkedFromDiscogs": true
   },
   {
     "musicbrainzId": "0f3b6c1e-0000-4000-8000-000000000002",
@@ -23,7 +24,8 @@
     "founded": "1998",
     "dissolved": "2004",
     "url": "https://musicbrainz.org/artist/0f3b6c1e-0000-4000-8000-000000000002",
-    "watchers": 2
+    "watchers": 2,
+    "linkedFromDiscogs": false
   },
   {
     "musicbrainzId": "0f3b6c1e-0000-4000-8000-000000000003",
@@ -36,6 +38,7 @@
     "founded": null,
     "dissolved": null,
     "url": "https://musicbrainz.org/artist/0f3b6c1e-0000-4000-8000-000000000003",
-    "watchers": 0
+    "watchers": 0,
+    "linkedFromDiscogs": false
   }
 ]

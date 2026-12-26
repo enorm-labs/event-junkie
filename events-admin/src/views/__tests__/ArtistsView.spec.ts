@@ -48,6 +48,7 @@ function candidate(overrides: Partial<MusicBrainzCandidate>): MusicBrainzCandida
     dissolved: null,
     url: 'https://musicbrainz.org/artist/mb-1',
     watchers: 0,
+    linkedFromDiscogs: false,
     ...overrides,
   }
 }
@@ -361,6 +362,17 @@ describe('ArtistsView', () => {
       const rows = wrapper.findAll('[data-testid="candidate"]')
       expect(rows[0]!.find('[data-testid="candidate-watchers"]').exists()).toBe(false)
       expect(rows[1]!.find('[data-testid="candidate-watchers"]').text()).toBe('3 waiting')
+    })
+
+    it('labels the candidate that links the Discogs page of the artist', async () => {
+      candidates = [candidate({ musicbrainzId: 'mb-2', linkedFromDiscogs: true }), candidate({})]
+      const { wrapper } = await mountView()
+
+      await review(wrapper)
+
+      const rows = wrapper.findAll('[data-testid="candidate"]')
+      expect(rows[0]!.find('[data-testid="candidate-discogs-link"]').text()).toBe('Discogs link')
+      expect(rows[1]!.find('[data-testid="candidate-discogs-link"]').exists()).toBe(false)
     })
 
     it('drops a watched row once it is matched, without lowering the count of the list', async () => {

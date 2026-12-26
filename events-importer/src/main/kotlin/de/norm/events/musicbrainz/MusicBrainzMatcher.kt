@@ -91,6 +91,21 @@ object MusicBrainzMatcher {
         }
     }
 
+    /**
+     * The verdict for the one artist a link led to, not the name search (#7420). EXACT when one of its names, primary,
+     * sort name or alias, folds to [name]: the link and the name agree. AMBIGUOUS when none does, so a person decides,
+     * because the link may come from a wrong Discogs match (#2054).
+     */
+    fun decideByLink(
+        name: String,
+        candidate: MusicBrainzCandidate
+    ): MusicBrainzVerdict =
+        if (nameMatch(name, candidate) == CandidateNameMatch.NONE) {
+            MusicBrainzVerdict.AMBIGUOUS
+        } else {
+            MusicBrainzVerdict(MusicBrainzMatch.EXACT, candidate.id)
+        }
+
     /** Which of [candidate]'s names folds to the same form as [name]: what makes it count for rule 1, or only for AMBIGUOUS. */
     fun nameMatch(
         name: String,

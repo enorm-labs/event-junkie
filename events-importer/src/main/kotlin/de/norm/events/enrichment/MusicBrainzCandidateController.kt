@@ -30,6 +30,10 @@ import org.springframework.web.bind.annotation.RestController
  *
  * A candidate visitors watch carries their count, and comes first among the equal names (#5214): it is likely the act they
  * wait for. [WatchCounts] answers counts only, never which account watches.
+ *
+ * A row with a Discogs page also gets the artists that link that page, first and marked [MusicBrainzCandidateResponse.linkedFromDiscogs]
+ * (#7420). The name search misses such an artist when MusicBrainz spells the name another way, and the lookup by Discogs
+ * link sends exactly these rows to review. One request more for such a row, and one per linked artist the search did not return.
  */
 @RestController
 @RequestMapping("/api/admin/artists")
@@ -50,12 +54,26 @@ class MusicBrainzCandidateController(
         @Parameter(description = "Database ID of the artist.", example = "1")
         @PathVariable id: Long
     ): List<MusicBrainzCandidateResponse> {
-        val name = artistService.findById(id).name
-        val found = client.search(name)
+        val artist = artistService.findById(id)
+        val name = artist.name
+        val searched = client.search(name)
+        val linked =
+            MusicBrainzDiscogsLinkService
+                .discogsArtistPage(artist.discogsUrl)
+                ?.let { client.artistsLinkedTo(it) }
+                .orEmpty()
+                .take(MAX_LINKED)
+        val unsearched = linked.filter { mbid -> searched.none { it.id == mbid } }.mapNotNull { client.candidate(it) }
+        val found = searched + unsearched
         val watched = watchCounts.byMbid(found.map { it.id })
         return found
-            .map { MusicBrainzCandidateResponse.of(it, MusicBrainzMatcher.nameMatch(name, it), watched[it.id] ?: 0) }
-            .sortedWith(compareBy({ it.nameMatch.ordinal }, { -it.watchers }))
+            .map { MusicBrainzCandidateResponse.of(it, MusicBrainzMatcher.nameMatch(name, it), watched[it.id] ?: 0, it.id in linked) }
+            .sortedWith(compareBy({ !it.linkedFromDiscogs }, { it.nameMatch.ordinal }, { -it.watchers }))
+    }
+
+    private companion object {
+        /** A Discogs page that more artists link is rare; a few are enough to show, and each costs a request. */
+        const val MAX_LINKED = 3
     }
 
     /** MusicBrainz did not answer, after the client's retries: its outage, not the request's fault. */
@@ -96,7 +114,9 @@ data class MusicBrainzCandidateResponse(
     @Schema(description = "The candidate's page on musicbrainz.org", example = "https://musicbrainz.org/artist/06e3bce0-c612-4a5f-b095-9ffed1e4a656")
     val url: String,
     @Schema(description = "How many visitors watch this MBID before it has an artist row (#5214); 0 when nobody does", example = "2")
-    val watchers: Int = 0
+    val watchers: Int = 0,
+    @Schema(description = "Whether this MusicBrainz artist links the artist's Discogs page (#7420)", example = "false")
+    val linkedFromDiscogs: Boolean = false
 ) {
     companion object {
         private const val PERSON = "Person"
@@ -104,7 +124,8 @@ data class MusicBrainzCandidateResponse(
         fun of(
             candidate: MusicBrainzCandidate,
             nameMatch: CandidateNameMatch,
-            watchers: Int = 0
+            watchers: Int = 0,
+            linkedFromDiscogs: Boolean = false
         ): MusicBrainzCandidateResponse {
             val lifeSpan = candidate.lifeSpan.takeIf { candidate.type != null && candidate.type != PERSON }
             return MusicBrainzCandidateResponse(
@@ -118,7 +139,8 @@ data class MusicBrainzCandidateResponse(
                 founded = lifeSpan?.begin?.takeIf { it.isNotBlank() },
                 dissolved = lifeSpan?.end?.takeIf { it.isNotBlank() },
                 url = "https://musicbrainz.org/artist/${candidate.id}",
-                watchers = watchers
+                watchers = watchers,
+                linkedFromDiscogs = linkedFromDiscogs
             )
         }
     }

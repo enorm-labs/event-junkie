@@ -31,6 +31,22 @@ interface ArtistDiscogsRepository : CoroutineCrudRepository<ArtistEntity, Long> 
     @Query("SELECT * FROM $EVENTS_SCHEMA.artist WHERE musicbrainz_match = 'NONE' AND discogs_match = 'UNCHECKED' ORDER BY id LIMIT :limit")
     fun findUncheckedByDiscogs(limit: Int): Flow<ArtistEntity>
 
+    /**
+     * The NONE rows whose EXACT Discogs verdict is newer than their last MusicBrainz verdict, oldest first: the lookup by
+     * Discogs link owes them one request (#7420). Every outcome of that lookup stores a MusicBrainz verdict, which ends the
+     * debt until a new Discogs verdict, after a rename.
+     */
+    @Query(
+        """
+        SELECT * FROM $EVENTS_SCHEMA.artist
+        WHERE musicbrainz_match = 'NONE' AND discogs_match = 'EXACT' AND discogs_url IS NOT NULL
+          AND musicbrainz_checked_at < discogs_checked_at
+        ORDER BY discogs_checked_at, id
+        LIMIT :limit
+        """
+    )
+    fun findOwedMusicBrainzLookupByDiscogsLink(limit: Int): Flow<ArtistEntity>
+
     /** How many NONE rows Discogs has not been asked about; the gauge that shows the backfill draining. */
     @Query("SELECT count(*) FROM $EVENTS_SCHEMA.artist WHERE musicbrainz_match = 'NONE' AND discogs_match = 'UNCHECKED'")
     suspend fun countUncheckedByDiscogs(): Long

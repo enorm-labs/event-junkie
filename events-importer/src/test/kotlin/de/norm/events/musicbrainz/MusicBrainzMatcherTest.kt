@@ -36,6 +36,13 @@ class MusicBrainzMatcherTest {
     }
 
     @Test
+    fun `a candidate a link found is EXACT when any of its names is the stored one, and AMBIGUOUS when none is`() {
+        val aki = MusicBrainzCandidate(id = "mbid-aki", name = "高瀬アキ", aliases = listOf(MusicBrainzAlias("Aki Takase")))
+        MusicBrainzMatcher.decideByLink("Aki Takase", aki) shouldBe MusicBrainzVerdict(MusicBrainzMatch.EXACT, "mbid-aki")
+        MusicBrainzMatcher.decideByLink("Arno Zillmer", candidate("Arno")) shouldBe MusicBrainzVerdict.AMBIGUOUS
+    }
+
+    @Test
     fun `fold reads two conjunctions in a row as two`() {
         MusicBrainzMatcher.fold("Me und and You") shouldBe "me & & you"
         MusicBrainzMatcher.fold("Me und and You") shouldBe MusicBrainzMatcher.fold("Me & & You")

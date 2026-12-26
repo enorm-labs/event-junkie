@@ -88,6 +88,48 @@ class MusicBrainzClient(
             }
         }
 
+    /**
+     * The MBIDs of the artists that link [resource], a URL as MusicBrainz stores it, in its order. Empty when MusicBrainz
+     * knows no such URL, which it answers with 404 (#7420).
+     */
+    suspend fun artistsLinkedTo(resource: String): List<String> =
+        unavailableOnTransportFailure(resource) {
+            fetchWithRetries("'$resource'") {
+                get(
+                    uri = { builder ->
+                        builder
+                            .path("url")
+                            .queryParam("resource", "{resource}")
+                            .queryParam("inc", "artist-rels")
+                            .queryParam("fmt", "json")
+                            .build(resource)
+                    },
+                    body = { response -> response.awaitBody<MusicBrainzUrlLookup>() }
+                )
+            }?.relations
+                .orEmpty()
+                .filterNot { it.ended }
+                .mapNotNull { it.artist?.id }
+                .distinct()
+        }
+
+    /** One artist with its aliases, in the shape the search returns, for a match found by a link; null on 404. */
+    suspend fun candidate(mbid: String): MusicBrainzCandidate? =
+        unavailableOnTransportFailure(mbid) {
+            fetchWithRetries("'$mbid'") {
+                get(
+                    uri = { builder ->
+                        builder
+                            .path("artist/{mbid}")
+                            .queryParam("inc", "aliases")
+                            .queryParam("fmt", "json")
+                            .build(mbid)
+                    },
+                    body = { response -> response.awaitBody<MusicBrainzCandidate>() }
+                )
+            }
+        }
+
     private suspend fun <T> unavailableOnTransportFailure(
         subject: String,
         block: suspend () -> T

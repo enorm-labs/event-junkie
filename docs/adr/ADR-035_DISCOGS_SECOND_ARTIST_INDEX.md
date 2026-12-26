@@ -86,7 +86,8 @@ trigger did not fire. Eight of nineteen club venues are below a third. The produ
 
 ### What it does not do
 
-- It does not change a MusicBrainz verdict, a name or a slug.
+- It does not change a MusicBrainz verdict, a name or a slug. The Discogs page it stores can lead to a MusicBrainz match:
+  ADR-031, rule 5.
 - It does not read a Discogs profile, picture, name variation or genre. It reads the years of an artist's releases, and it stores nothing from them.
 - It does not ask about a MusicBrainz `AMBIGUOUS` or `EXACT` row.
 - **It does not take a description from a Discogs profile.** The monthly data dumps are CC0, so the API terms would not
