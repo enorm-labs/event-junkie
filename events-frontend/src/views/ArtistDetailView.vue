@@ -5,8 +5,10 @@ import BaseDetailView from '@/components/BaseDetailView.vue'
 import DetailLinks, { type DetailLink } from '@/components/DetailLinks.vue'
 import { serviceIcons } from '@/lib/serviceIcons'
 import CreditLine from '@/components/CreditLine.vue'
+import RegularsList from '@/components/RegularsList.vue'
 import { useArtist } from '@/composables/useArtist'
 import { useDetailPage } from '@/composables/useDetailPage'
+import { useRegulars } from '@/composables/useRegulars'
 import { owesDiscogsCredit, textCredit } from '@/lib/imageCredit'
 import { artistPageMeta } from '@/lib/pageMeta'
 import { UNDERLINED_LINK_CLASS } from '@/lib/utils'
@@ -30,6 +32,21 @@ watch(artist, (found) => {
     })
   }
 })
+
+// Derived from shared nights (#7373), once the page knows its canonical slug. A failure or an
+// empty answer leaves no trace.
+const { data: regularsData, run: loadRegulars } = useRegulars(
+  'artist',
+  () => artist.value?.slug ?? '',
+)
+const regulars = computed(() => (Array.isArray(regularsData.value) ? regularsData.value : []))
+watch(
+  () => artist.value?.slug,
+  (slug) => {
+    if (slug) void loadRegulars()
+  },
+  { immediate: true },
+)
 
 // Listening first, since that is what most visitors came for; then the act's own channels and the
 // reference sites. The brand labels stay as they are; only "Website" is
@@ -110,5 +127,13 @@ const descriptionCredit = computed(() =>
         >
       </p>
     </div>
+
+    <template #related>
+      <RegularsList
+        :title="t('detail.regulars.ofArtist')"
+        :regulars="regulars"
+        base-path="/promoters"
+      />
+    </template>
   </BaseDetailView>
 </template>
