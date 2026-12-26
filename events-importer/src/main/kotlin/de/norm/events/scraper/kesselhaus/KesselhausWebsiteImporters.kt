@@ -2,10 +2,10 @@ package de.norm.events.scraper.kesselhaus
 
 import de.norm.events.scraper.AbstractSinglePageWebsiteImporter
 import de.norm.events.scraper.AcceptedLimitation
+import de.norm.events.scraper.EventPageReader
 import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.LimitedAspect
-import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.ScrapedField
 import de.norm.events.scraper.VenueLimitations
 import org.jsoup.nodes.Document
@@ -14,8 +14,8 @@ import org.springframework.stereotype.Component
 /**
  * Shared importer for the two Kulturbrauerei stages on the Kesselhaus calendar, `/de/calendar`.
  *
- * Each page shows five months, so the run walks `?part=` windows until one is empty, then reads each
- * upcoming event's own page for its text. Both stages read the same pages and keep their own [room].
+ * Each page shows the months around its centre, so the run walks `?part=` windows until one is empty, then reads each
+ * upcoming event's own page for its tickets and its text. Both stages read the same pages and keep their own [room].
  *
  * @see KesselhausCalendarScraper for the transfer state and the window arithmetic.
  */
@@ -28,8 +28,9 @@ abstract class AbstractKesselhausRoomImporter(
     override val eventSource: EventSource get() = room.eventSource
     override val listsWholeProgramme: Boolean = true
     override val maxListingPages: Int = MAX_WINDOWS
-    override val enrichFromEventPage: (ScrapedEvent, Document) -> ScrapedEvent? = scraper::enrich
-    override val eventPageOwns: Set<ScrapedField> = setOf(ScrapedField.DESCRIPTION, ScrapedField.IMAGE)
+    override val eventPageReader: EventPageReader<KesselhausEventPage> =
+        EventPageReader(scraper::readEventPage) { _, page -> page.event.takeUnless { page.closedToPublic } }
+    override val eventPageOwns: Set<ScrapedField> = setOf(ScrapedField.DESCRIPTION, ScrapedField.IMAGE, ScrapedField.PRICES)
 
     override fun nextListingPage(
         document: Document,
@@ -37,7 +38,7 @@ abstract class AbstractKesselhausRoomImporter(
     ): String? = scraper.nextPage(document, url)
 
     private companion object {
-        /** About two years ahead; the venue announces about one. */
+        /** About a year and a half ahead at three months a page; the venue announces about one. */
         const val MAX_WINDOWS = 6
     }
 }
