@@ -54,6 +54,7 @@ everything below — someone with a WireGuard tunnel open, not someone writing a
 | [DESCRIPTIONS.md](DESCRIPTIONS.md)                 | Ready-to-copy descriptions and pitches, EN and DE |
 | [LOGO_IDEAS.md](LOGO_IDEAS.md)                     | Candidate marks, and the case against each        |
 | [VISION_ROADMAP_IDEAS.md](VISION_ROADMAP_IDEAS.md) | Where this is going                               |
+| [knowledge/](knowledge)                            | Background on Berlin and its scenes, for agents   |
 
 ## Across all of it
 

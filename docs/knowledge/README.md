@@ -1,0 +1,80 @@
+# Domain knowledge notes
+
+Background knowledge for the agents that write public text: Instagram posts, topic pages, gap reports. People can read the notes too, but an agent is
+the reader they are written for.
+
+## The short version
+
+- One topic per file, flat in this folder: `docs/knowledge/<area>-<topic>.md`. `scripts/ste-lint.sh` reads only one folder level below `docs/`.
+- Every section ends with a `Sources:` line and a `Checked:` date. A fact older than 180 days gets checked again before it goes into a public text.
+- An agent proposes a new fact as a diff. The operator reviews it. Nothing goes into a note without review.
+- Write the notes in Simplified Technical English. Put quoted scene language in a code fence.
+- No contact details, no private life. Name a person only for the public work the person publishes.
+
+## The notes
+
+| File                             | What it covers                                                  | Read by                       |
+| -------------------------------- | --------------------------------------------------------------- | ----------------------------- |
+| [type-comedy.md](type-comedy.md) | Stand-up, Kabarett and improv in Berlin: the formats, the rooms | `/instagram-post` (spotlight) |
+| [genre-jazz.md](genre-jazz.md)   | Jazz in Berlin: the clubs, the sessions, the festivals          | `/instagram-post` (spotlight) |
+
+## File names
+
+The first word of a file name is its area:
+
+| Prefix      | The area                                                                 |
+| ----------- | ------------------------------------------------------------------------ |
+| `type-`     | One event type from `EventType`, such as `type-comedy.md`                |
+| `genre-`    | One genre from `/api/genres`, such as `genre-jazz.md`                    |
+| `berlin-`   | The city: districts, transport, seasons, local customs                   |
+| `scene-`    | Club culture: door policy, photo rules, how the scene talks about itself |
+| `industry-` | The event business: promoters, ticketing, how a line-up is announced     |
+| `music-`    | Music history and the Berlin scenes that a genre note does not cover     |
+
+Add a file only when it has content. Do not add an empty file for an area.
+
+## How a note is written
+
+A note is a list of short facts under headings. An agent reads every sentence literally. So write one fact per sentence, and keep every hedge.
+If two sources disagree, write that they disagree, and name both.
+
+End each section with these two lines:
+
+```markdown
+Sources: [visitBerlin, Distel](https://www.visitberlin.de/en/distel-cabaret-theatre) · `GET /api/events?eventType=COMEDY&from=…&to=…`
+Checked: 2026-12-26
+```
+
+### Facts from our own data
+
+Our database already holds the venues, the events and the genres. Do not copy that data into a note, because it goes out of date. Write the query
+instead. A note can give a measurement with its date: "On 2026-12-26, Downstairs Comedy Club listed the most comedy events for January to March."
+The public API is `https://event-junkie.de/api/events`. Its filters include `eventType`, `genre`, `venue`, `district`, `language` and `free`.
+
+### Facts from the web
+
+- Write a fact in your own words, and link the source. Do not copy a paragraph from Wikipedia, a venue or a magazine.
+- Prefer the venue's own site or a primary source to a tourist guide.
+- MusicBrainz is available offline through `scripts/musicbrainz-mirror.py`. Its core data (artists, aliases, areas) is CC0, and a note can use it.
+- The MusicBrainz tags are CC BY-NC-SA. They stay on the operator's machine. A note can give a conclusion from the tags, but never the tag lists or counts.
+
+### People
+
+The repository is public, and a name is personal data ([LEGAL.md §7.3](../LEGAL.md)). Write about venues, series and formats first. Name a person
+only for public work that the person publishes, such as a residency, a label or a founded venue. Never write contact details or private life.
+
+### Quoted language
+
+Scene vocabulary and tone examples are not STE. Put them in a code fence, which `ste-lint.sh` does not read:
+
+```text
+"Open mic" — anyone can sign up for a short set, often five minutes
+```
+
+## How a note grows
+
+1. An agent reads the note that matches its task before it writes.
+2. If the run finds a missing or wrong fact, the agent shows the change as a diff.
+3. The operator accepts or rejects it. An accepted change goes into a normal PR.
+
+`/instagram-post` follows these steps for a spotlight and a big-date post.
