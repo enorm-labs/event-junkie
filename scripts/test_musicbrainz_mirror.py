@@ -46,6 +46,18 @@ def alias(alias_id, artist_id, name, sort_name):
     return row(alias_id, artist_id, name, N, "0", N, N, sort_name, N, N, N, N, N, N, "f", "f")
 
 
+def l_artist_url(rel_id, link_id, artist_id, url_id, order):
+    return row(rel_id, link_id, artist_id, url_id, "0", N, order, "", "")
+
+
+def link(link_id, link_type_id, ended="f"):
+    return row(link_id, link_type_id, N, N, N, N, N, N, "0", N, ended)
+
+
+def link_type(type_id, entity0, entity1, name):
+    return row(type_id, N, "0", "g" + type_id, entity0, entity1, name, "", "", "", "", N, "f", "f", "0", "0")
+
+
 CORE = {
     "TIMESTAMP": "2026-12-26\n",
     "mbdump/area": row("81", "g-de", "Germany", "1", "0", N, N, N, N, N, N, N, "f", "")
@@ -63,7 +75,18 @@ CORE = {
     "mbdump/artist_alias_type": row("1", "Artist name"),
     "mbdump/artist_type": row("1", "Person", N, "1", N, "g1") + row("2", "Group", N, "2", N, "g2"),
     "mbdump/iso_3166_1": row("81", "DE") + row("107", "JP"),
+    "mbdump/l_artist_url": l_artist_url("900", "700", "1", "800", "1")
+    + l_artist_url("901", "701", "1", "801", "0")
+    + l_artist_url("902", "702", "1", "802", "2"),
+    "mbdump/link": link("700", "188") + link("701", "978") + link("702", "978", ended="t") + link("703", "188"),
+    "mbdump/link_type": link_type("188", "artist", "url", "bandcamp")
+    + link_type("978", "artist", "url", "free streaming")
+    + link_type("979", "release", "url", "free streaming"),
     "mbdump/recording": row("never", "read"),
+    "mbdump/url": row("800", "g-u1", "https://accept.bandcamp.com/", "0", N)
+    + row("801", "g-u2", "https://open.spotify.com/artist/abc", "0", N)
+    + row("802", "g-u3", "https://open.spotify.com/artist/old", "0", N)
+    + row("803", "g-u4", "https://never.example/", "0", N),
 }
 DERIVED = {
     "mbdump/annotation": row("1", "a"),
@@ -146,6 +169,19 @@ def main() -> int:
         check(mirror.lookup(db, "Tab\tName")[0]["name"] == "Tab\tName", "a COPY escape is read back")
         check(mirror.lookup(db, "Sadtember") == [] and mirror.lookup(db, " ! ") == [], "no match is an empty list")
         check(db.execute("SELECT count(*) FROM artist_tag").fetchone()[0] == 3, "release_tag is not loaded")
+        check(
+            mirror.links(db, "mbid-accept-de")
+            == [
+                {"type": "free streaming", "url": "https://open.spotify.com/artist/abc", "ended": False},
+                {"type": "bandcamp", "url": "https://accept.bandcamp.com/", "ended": False},
+                {"type": "free streaming", "url": "https://open.spotify.com/artist/old", "ended": True},
+            ],
+            "an artist's links, in link order, with the ended one marked",
+        )
+        check(mirror.links(db, "mbid-motorhead") == [], "an artist without links has none")
+        check(db.execute("SELECT count(*) FROM url_rel").fetchone()[0] == 3, "a url no artist links is not kept")
+        tables = {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
+        check(not tables & {"artist_url", "link", "link_type", "url"}, "the four source tables are dropped")
         db.close()
 
         before = db_file.stat().st_mtime_ns

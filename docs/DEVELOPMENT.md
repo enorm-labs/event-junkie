@@ -419,13 +419,14 @@ ijhttp --env-file http-client.env.json --env local -L VERBOSE importer/full-life
 
 ## The local MusicBrainz mirror
 
-`scripts/musicbrainz-mirror.py` keeps a copy of the MusicBrainz artists, aliases and tags in one SQLite file (#7362). The match scripts read it
+`scripts/musicbrainz-mirror.py` keeps a copy of the MusicBrainz artists, aliases, tags and artist links in one SQLite file (#7362). The match scripts read it
 instead of the API. The API allows one request a second, so a full match run takes about two hours. From the mirror, it takes seconds.
 
 ```bash
 python3 scripts/musicbrainz-mirror.py load              # the latest full export; does nothing when it is already loaded
 python3 scripts/musicbrainz-mirror.py status            # the dump, its age and the file size
 python3 scripts/musicbrainz-mirror.py lookup 'Accept'   # the candidates for one name
+python3 scripts/musicbrainz-mirror.py links <mbid>      # the artist's URL relationships: Bandcamp, SoundCloud, Spotify and the rest
 python3 scripts/musicbrainz-match.py --source api       # ask musicbrainz.org, not the mirror
 ```
 
@@ -433,6 +434,7 @@ python3 scripts/musicbrainz-match.py --source api       # ask musicbrainz.org, n
 - `musicbrainz-match.py` and `musicbrainz-review.py collect` use the mirror when its dump is 14 days old or less. Otherwise they use the API and
   write one line about it to stderr. `--source local` stops when there is no usable mirror.
 - MetaBrainz publishes a full export twice a week. `/daily-check` loads a new one when the mirror is older than 7 days.
+- A load reads most of the 7.9 GB core archive, because the `url` table comes late in it. On 2026-12-26 it took 82 minutes and made a 1.5 GB file.
 - The importer does not use the mirror. Its artist lookup asks musicbrainz.org (ADR-031).
 - The tags have the licence CC BY-NC-SA. Use them only to judge a match on this machine. Do not put a tag into a database, a fixture, a commit or a
   page. The other tables have the licence CC0.
