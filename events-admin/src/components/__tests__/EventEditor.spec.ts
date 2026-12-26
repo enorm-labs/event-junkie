@@ -344,6 +344,63 @@ describe('EventEditor timetable', () => {
     expect(api.setTimetable).not.toHaveBeenCalled()
   })
 
+  it('offers no night on a one-night event', async () => {
+    await mountEditor(night)
+
+    expect(body().querySelector('[data-testid="set-night"]')).toBeNull()
+  })
+
+  it('reads the night of a stored set from its start, and sends a set on a later night with its day', async () => {
+    // Sat 2026-12-26 23:00 to Mon: the Sunday-night set ran Mon 01:00–04:00 CET.
+    const weekender: AdminEvent = {
+      ...night,
+      eventDate: '2026-12-26',
+      endDate: '2026-12-28',
+      artists: [
+        { ...night.artists[0]!, setStart: '2026-12-28T00:00:00Z', setEnd: '2026-12-28T03:00:00Z' },
+        { ...night.artists[1]! },
+      ],
+    }
+    api.updateEvent.mockResolvedValue(weekender)
+    api.setTimetable.mockResolvedValue(weekender)
+    await mountEditor(weekender)
+
+    const nights = body().querySelectorAll<HTMLSelectElement>('select[data-testid="set-night"]')
+    expect([...nights[0]!.options].map((option) => option.text)).toEqual([
+      'Sat 2026-12-26',
+      'Sun 2026-12-27',
+      'Mon 2026-12-28',
+    ])
+    expect(nights[0]!.selectedIndex).toBe(1)
+    expect(timeInput('set-start', 0).value).toBe('01:00')
+
+    nights[1]!.selectedIndex = 1
+    nights[1]!.dispatchEvent(new Event('change'))
+    await type(timeInput('set-start', 1), '04:00')
+    await submit()
+
+    expect(api.setTimetable).toHaveBeenCalledWith(418, [
+      { artistId: 3, day: 1, start: '01:00', end: '04:00' },
+      { artistId: 12, day: 1, start: '04:00', end: null },
+    ])
+  })
+
+  it('sends a timetable whose only change is the night', async () => {
+    const weekender: AdminEvent = { ...night, endDate: '2026-11-08' }
+    api.updateEvent.mockResolvedValue(weekender)
+    api.setTimetable.mockResolvedValue(weekender)
+    await mountEditor(weekender)
+
+    const select = body().querySelector<HTMLSelectElement>('select[data-testid="set-night"]')!
+    select.selectedIndex = 1
+    select.dispatchEvent(new Event('change'))
+    await submit()
+
+    expect(api.setTimetable).toHaveBeenCalledWith(418, [
+      { artistId: 3, day: 1, start: '23:00', end: '02:00' },
+    ])
+  })
+
   it('refuses an end without a start before writing anything', async () => {
     await mountEditor(night)
 

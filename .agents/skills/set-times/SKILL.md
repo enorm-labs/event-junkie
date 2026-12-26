@@ -40,6 +40,8 @@ The environment defaults to `production`: importer `localhost:28081`, BFF `local
 
 The timetable route has to be deployed: `curl -s localhost:28081/v3/api-docs | grep -c '/timetable'` prints `1` or more. If it prints `0`, say the
 release with PUT `/api/admin/events/{id}/timetable` (#4617) has not reached this cluster, and stop.
+A slot's `day` needs a later release (#7390): `curl -s localhost:28081/v3/api-docs | jq '.components.schemas.TimetableSlotRequest.properties.day'`
+prints an object. If it prints `null`, that importer refuses a slot with a `day`: leave those sets out, and name them in the proposal.
 
 ## Step 1 — Read the running order
 
@@ -137,6 +139,12 @@ The day rule is the API's: a start before the event's doors or start time (06:00
 start is the day after. Compute it the same way, so the proposal shows what the API will store. A set earlier than the doors on the same evening cannot
 be expressed: say so, and leave that slot out.
 
+**A set on a later night of a multi-day event takes a `day`.** `day` counts nights from the event date: 0 is the event date's night, 1 the night after.
+The day rule then applies on `eventDate + day`. On a Saturday event that starts at 23:00, a set printed Mon 01:00–04:00 is `day: 1`, `01:00`–`04:00`:
+Sunday's night, past midnight. A set printed Sun 18:00 stays `day: 0`, because 18:00 is before the break. `day` runs from 0 to the event's nights to
+its `endDate`, else to 2; a larger one is a 400. A set past the last night is a question for the operator: the `endDate` comes from the venue, and
+only the event `PUT` changes it. Show `day` beside each slot that is not 0.
+
 **Check the stored start before you trust the rule.** The importer's `startTime` and `doorsTime` can both be empty while the site shows a start: that is
 the BFF's `assumedStartTime`, which the API never reads. With neither stored, the day break is 06:00, and a 07:00 closing set lands on the morning
 before the night. Then make the first write a start time: `PATCH` `{"startTime": "<the earliest set's start>"}`, which pins `startTime`.
@@ -154,8 +162,9 @@ this order, one call each:
 3. **Lineup**: `PATCH localhost:28081/api/admin/events/<id>` with `{"artists": [{"artistId", "role", "billingOrder", "stage"}, …]}`. It replaces the
    whole lineup, so the body carries every act that stays, the untimed ones too. `billingOrder` follows the running order, floor by floor, from 0.
    A stage left `null` stays `null`. The stored set times survive this call (#3026).
-4. **Timetable**: `PUT localhost:28081/api/admin/events/<id>/timetable` with `{"slots": [{"artistId", "start": "HH:mm", "end": "HH:mm" | null}, …]}`.
-   It replaces every act's times, so a slot left out clears that act's times.
+4. **Timetable**: `PUT localhost:28081/api/admin/events/<id>/timetable` with
+   `{"slots": [{"artistId", "day": 0, "start": "HH:mm", "end": "HH:mm" | null}, …]}`. It replaces every act's times, so a slot left out clears that
+   act's times. `day` is the night from Step 4; left out, it is 0.
 
 A 400 names what it refused: read it, fix the body, and send that call again. A 404 on the timetable route means it is not deployed (see Arguments).
 

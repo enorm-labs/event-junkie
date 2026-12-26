@@ -8,6 +8,7 @@ import org.springframework.test.web.reactive.server.expectBody
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
+import java.util.Optional
 
 /** `PUT /api/admin/events/{id}/timetable`: hand-entered set times, rolled past midnight and pinned. */
 class EventTimetableTest : BaseControllerTest() {
@@ -65,14 +66,53 @@ class EventTimetableTest : BaseControllerTest() {
     }
 
     @Test
+    fun `PUT puts a set with a day on that later night of a weekender`() {
+        val (event, acts) = createNight("test:timetable-weekender", "Sunday Night", "Saturday Night", endDate = LocalDate.of(2026, 11, 9))
+        val (sunday, saturday) = acts
+
+        put(
+            event.id,
+            """
+            {"slots":[
+              {"artistId":$sunday,"day":1,"start":"01:00","end":"04:00"},
+              {"artistId":$saturday,"day":0,"start":"01:00","end":"04:00"}
+            ]}
+            """.trimIndent()
+        ).expectStatus().isOk
+
+        val times = webTestClient.getAdminEvent(event.id).artists.associate { it.artistId to (it.setStart to it.setEnd) }
+        times[sunday] shouldBe (Instant.parse("2026-11-09T00:00:00Z") to Instant.parse("2026-11-09T03:00:00Z"))
+        times[saturday] shouldBe (Instant.parse("2026-11-08T00:00:00Z") to Instant.parse("2026-11-08T03:00:00Z"))
+    }
+
+    @Test
+    fun `PUT refuses a day after the end date, after the third night without one, and below 0`() {
+        val (weekender, inWeekender) = createNight("test:timetable-day-dated", "Late", endDate = LocalDate.of(2026, 11, 8))
+        val (undated, inUndated) = createNight("test:timetable-day-undated", "Later")
+
+        put(weekender.id, """{"slots":[{"artistId":${inWeekender[0]},"day":1,"start":"23:00"}]}""").expectStatus().isOk
+        put(weekender.id, """{"slots":[{"artistId":${inWeekender[0]},"day":2,"start":"01:00"}]}""").expectStatus().isBadRequest
+        put(undated.id, """{"slots":[{"artistId":${inUndated[0]},"day":2,"start":"01:00"}]}""").expectStatus().isOk
+        put(undated.id, """{"slots":[{"artistId":${inUndated[0]},"day":3,"start":"02:00"}]}""").expectStatus().isBadRequest
+        put(undated.id, """{"slots":[{"artistId":${inUndated[0]},"day":-1,"start":"02:00"}]}""").expectStatus().isBadRequest
+
+        webTestClient
+            .getAdminEvent(undated.id)
+            .artists
+            .single()
+            .setStart shouldBe Instant.parse("2026-11-10T00:00:00Z")
+    }
+
+    @Test
     fun `PUT for an unknown event is a 404`() {
         put(999_999, """{"slots":[]}""").expectStatus().isNotFound
     }
 
-    /** A Saturday night in November (CET, UTC+1) that starts at 23:00, billing [names] in order. */
+    /** A Saturday night in November (CET, UTC+1) that starts at 23:00, billing [names] in order, and ends on [endDate]. */
     private fun createNight(
         sourceId: String,
-        vararg names: String
+        vararg names: String,
+        endDate: LocalDate? = null
     ): Pair<EventResponse, List<Long>> {
         val venue = createVenue(sourceId)
         val acts = names.map { createArtist("$it $sourceId").id }
@@ -81,14 +121,15 @@ class EventTimetableTest : BaseControllerTest() {
                 .post()
                 .uri("/api/admin/events")
                 .bodyValue(
-                    EventRequestFixtures.create(
-                        venueId = venue.id,
-                        sourceId = sourceId,
-                        eventType = EventType.PARTY,
-                        eventDate = LocalDate.of(2026, 11, 7),
-                        startTime = LocalTime.of(23, 0),
-                        artists = acts.mapIndexed { i, id -> EventArtistRequest(artistId = id, role = ArtistRole.DJ, billingOrder = i) }
-                    )
+                    EventRequestFixtures
+                        .create(
+                            venueId = venue.id,
+                            sourceId = sourceId,
+                            eventType = EventType.PARTY,
+                            eventDate = LocalDate.of(2026, 11, 7),
+                            startTime = LocalTime.of(23, 0),
+                            artists = acts.mapIndexed { i, id -> EventArtistRequest(artistId = id, role = ArtistRole.DJ, billingOrder = i) }
+                        ).copy(endDate = endDate?.let { Optional.of(it) })
                 ).exchange()
                 .expectStatus()
                 .isCreated

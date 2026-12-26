@@ -36,6 +36,7 @@ const {
   description,
   lineup,
   times,
+  nights,
   stages,
   b2b,
   promoterIds,
@@ -247,6 +248,7 @@ const languageNames = new Intl.DisplayNames(['en'], { type: 'language' })
             v-model:times="times"
             :event-type="eventType"
             :name-of="(id) => nameOf('artists', id)"
+            :nights="nights"
             @pick="(row) => names.artists.set(row.id, row)"
           />
 

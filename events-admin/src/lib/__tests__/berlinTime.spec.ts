@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest'
 
-import { berlinDay, berlinToday, formatBerlin, fromBerlinLocal, toBerlinLocal } from '../berlinTime'
+import {
+  addDays,
+  berlinDay,
+  berlinToday,
+  daysBetween,
+  formatBerlin,
+  fromBerlinLocal,
+  toBerlinLocal,
+} from '../berlinTime'
 
 describe('Berlin time for the pick field', () => {
   it('shows an instant as Berlin wall-clock time, summer and winter', () => {
@@ -49,5 +57,15 @@ describe('Berlin time for the pick field', () => {
     expect(berlinToday(new Date('2026-10-14T22:30:00Z'))).toBe('2026-10-15')
     expect(berlinToday(new Date('2026-10-14T21:30:00Z'))).toBe('2026-10-14')
     expect(berlinDay('2026-12-31T23:30:00Z')).toBe('2027-01-01')
+  })
+})
+
+describe('calendar days', () => {
+  it('counts across a month, a year and the change to summer time', () => {
+    expect(addDays('2026-12-30', 3)).toBe('2027-01-02')
+    expect(addDays('2027-03-27', 1)).toBe('2027-03-28')
+    expect(daysBetween('2026-12-26', '2026-12-28')).toBe(2)
+    expect(daysBetween('2027-03-27', '2027-03-29')).toBe(2)
+    expect(daysBetween('2026-12-28', '2026-12-26')).toBe(-2)
   })
 })

@@ -8,6 +8,7 @@
   "status": "SCHEDULED",
   "slug": "2026-10-17-rso-berlin-xtrude",
   "eventDate": "2026-10-17",
+  "endDate": "2026-10-19",
   "doorsTime": null,
   "startTime": "23:00:00",
   "imageUrl": null,
@@ -23,7 +24,38 @@
   "priceNote": null,
   "soldOut": false,
   "free": false,
-  "artists": [],
+  "artists": [
+    {
+      "artistId": 8101,
+      "role": "DJ",
+      "billingOrder": 0,
+      "stage": "Hall",
+      "setStart": "2026-10-17T21:00:00Z",
+      "setEnd": "2026-10-18T01:00:00Z",
+      "slot": null,
+      "slotJoin": null
+    },
+    {
+      "artistId": 8103,
+      "role": "DJ",
+      "billingOrder": 1,
+      "stage": "Hall",
+      "setStart": "2026-10-18T23:00:00Z",
+      "setEnd": "2026-10-19T02:00:00Z",
+      "slot": null,
+      "slotJoin": null
+    },
+    {
+      "artistId": 4344,
+      "role": "DJ",
+      "billingOrder": 2,
+      "stage": "Sauna",
+      "setStart": null,
+      "setEnd": null,
+      "slot": null,
+      "slotJoin": null
+    }
+  ],
   "promoterIds": [],
   "pinnedFields": [],
   "spokenLanguages": [],

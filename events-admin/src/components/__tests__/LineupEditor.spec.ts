@@ -11,7 +11,7 @@ function editor(eventType: EventType, acts: EventArtist[]) {
   const ids = acts.map((act) => act.artistId)
   const state = reactive({
     lineup: acts,
-    times: Object.fromEntries(ids.map((id) => [id, { start: '', end: '' }])) as Record<
+    times: Object.fromEntries(ids.map((id) => [id, { day: 0, start: '', end: '' }])) as Record<
       number,
       SetTimes
     >,
@@ -22,6 +22,7 @@ function editor(eventType: EventType, acts: EventArtist[]) {
     props: {
       eventType,
       nameOf: (id: number) => `Act ${id}`,
+      nights: [],
       ...state,
       'onUpdate:lineup': (value: EventArtist[]) => (state.lineup = value),
     },
@@ -44,7 +45,7 @@ describe('LineupEditor', () => {
     wrapper.findComponent(NamePicker).vm.$emit('pick', row)
     expect(wrapper.emitted('pick')).toEqual([[row]])
     expect(state.lineup[1]).toEqual({ artistId: 12, role: 'DJ', billingOrder: 5, stage: null })
-    expect(state.times[12]).toEqual({ start: '', end: '' })
+    expect(state.times[12]).toEqual({ day: 0, start: '', end: '' })
     expect(state.b2b[12]).toBeNull()
   })
 
