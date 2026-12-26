@@ -199,6 +199,7 @@ private val LISTS_WHOLE_PROGRAMME: Set<EventSource> =
         EventSource.HOLE44,
         EventSource.HOUSE_OF_MUSIC,
         EventSource.HUXLEYS,
+        EventSource.INCOGNITO,
         EventSource.INSEL,
         EventSource.JONNY_KNUPPEL,
         EventSource.JUNCTION_BAR,

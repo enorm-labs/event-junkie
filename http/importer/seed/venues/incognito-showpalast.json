@@ -1,0 +1,32 @@
+{
+    "venue": {
+        "name": "Incognito Showpalast",
+        "address": "Hohenstaufenstraße 53",
+        "city": "Berlin",
+        "postalCode": "10779",
+        "district": "schoeneberg",
+        "latitude": 52.494169,
+        "longitude": 13.344973,
+        "websiteUrl": "https://incognito-berlin.com/",
+        "instagramUrl": "https://www.instagram.com/incognito_showpalast/",
+        "description": "A 60-seat travesty stage in Schöneberg's Bayerisches Viertel, done out in emerald and gold and hosted by Tina de Vinta, with drag revues, solo shows, concerts and karaoke nights.",
+        "descriptionLanguage": "en",
+        "descriptionAlt": "Eine Travestiebühne mit 60 Plätzen im Bayerischen Viertel in Schöneberg, ganz in Smaragdgrün und Gold und mit Tina de Vinta als Gastgeberin, mit Drag-Revuen, Soloshows, Konzerten und Karaoke-Abenden.",
+        "descriptionAltLanguage": "de",
+        "venueTypes": [
+            "theatre",
+            "bar"
+        ],
+        "capacity": 60
+    },
+    "sources": [
+        {
+            "name": "Incognito Showpalast",
+            "url": "https://incognito-berlin.com/?incognito_ansicht=programm",
+            "sourceType": "INCOGNITO",
+            "enabled": true,
+            "importIntervalMinutes": 1440,
+            "maxRetries": 3
+        }
+    ]
+}

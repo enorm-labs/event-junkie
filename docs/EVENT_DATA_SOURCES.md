@@ -22,7 +22,7 @@ repairing live in the [issue tracker](https://github.com/enorm-labs/event-junkie
 
 | Status                              | Meaning                                                                              | Count |
 | ----------------------------------- | ------------------------------------------------------------------------------------ | ----: |
-| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   257 |
+| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   258 |
 | 🔨 [Ready](#-ready-to-implement)    | Website analyzed, listings are scrapable — these are the next importers to build     |     2 |
 | ⛔ [Blocked](#-blocked--deferred)   | Website analyzed, but no usable listings (no programme page, JS-only, or too sparse) |   156 |
 | 📣 [Promoters](#-promoters)         | Cross-venue listings; enrich the venues' own events, never add events (ADR-043)      |    19 |
@@ -130,6 +130,7 @@ schema change.
 | Humboldt Forum                   | https://www.humboldtforum.org/de/programm/                                                | Other        | Theme REST API; one row per date, exhibitions as runs                               |
 | Humboldthain Club                | https://www.humbikult.com/                                                                | Techno Club  | Elfsight widget API; weekly night expanded                                          |
 | Huxleys Neue Welt                | https://huxleysneuewelt.de/events                                                         | Concert Hall | Events-Manager; ISO slug date; genre/promoter tags                                  |
+| Incognito Showpalast             | https://incognito-berlin.com/?incognito_ansicht=programm                                  | Theater      | WordPress plugin; JSON in a programme-page script; typed by format label            |
 | Interkosmos                      | https://www.interkosmos.cc/                                                               | Bar          | WP REST `events`: dated range + monthly comedy rules                                |
 | Jonny Knüppel                    | https://jonnyknueppel.de/                                                                 | Club         | Astro one-pager; year from end stamp                                                |
 | Jugendclub Café Köpenick         | https://hdjk.de/veranstaltungen-events/                                                   | Club         | kalender.digital iCal feed; programme by title                                      |
@@ -298,7 +299,7 @@ schema change.
 | Zosch                            | https://www.zosch-berlin.de/                                                              | Bar          | Laravel start page; year from the body id                                           |
 | Zur Klappe                       | https://zurklappe.org/events                                                              | Techno Club  | Next.js flight payload; no genre or prices                                          |
 
-257 importer classes cover 257 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
+258 importer classes cover 258 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
 `EventSource` entries, the sources against the rows above. The two numbers are equal by chance. Kantine am Berghain is the
 only source without a class of its own. It shares the Berghain importer, and its rows have their own `sourceId` prefix,
 `kantine_am_berghain:`. Ballhaus Berlin is the opposite case. Its class exists, but it has no source, because its
@@ -335,7 +336,7 @@ test fixtures supply most of the "one field" rows, because a listing page usuall
   that one description holds both languages, with a marker between them.
 - **Evidence** is the page that shows the second language. A _captured page_ is a fixture that the scraper tests read.
 
-95 sources have a second language, 159 have none, and 3 are unknown. Thirty-seven translate the event text on a second page.
+95 sources have a second language, 160 have none, and 3 are unknown. Thirty-seven translate the event text on a second page.
 Thirteen put both languages in one field.
 
 The importer cuts the description of every source at its marker (`withBilingualDescriptionSplit`). It does this before
@@ -455,6 +456,7 @@ the upsert stores none.
 | Humboldt Forum                   | Yes             | `/de/` path, API `lang=` parameter                   | Unknown            | https://www.humboldtforum.org/de/programm/                                                                                         |
 | Humboldthain Club                | Yes             | One field: `English version above`                   | One field          | [captured page](../events-importer/src/test/resources/scraper/humboldthain/humboldthain-api.json)                                  |
 | Huxleys Neue Welt                | Yes             | `/en/` path, `hreflang`                              | Not on the listing | https://huxleysneuewelt.de/en/events/                                                                                              |
+| Incognito Showpalast             | No              | —                                                    | —                  |                                                                                                                                    |
 | Interkosmos                      | No              | —                                                    | —                  |                                                                                                                                    |
 | Jonny Knüppel                    | Yes             | One field: English, then `DE`                        | One field          | [captured page](../events-importer/src/test/resources/scraper/jonnyknuppel/jonnyknuppel-overview.html)                             |
 | Jugendclub Café Köpenick         | No              | —                                                    | —                  |                                                                                                                                    |
