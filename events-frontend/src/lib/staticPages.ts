@@ -37,6 +37,7 @@ export const STATIC_PAGE_KEYS: Record<
   '/berlin/indie': { title: 'berlinIndie', description: 'berlinIndie' },
   '/berlin/jazz': { title: 'berlinJazz', description: 'berlinJazz' },
   '/berlin/free': { title: 'berlinFree', description: 'berlinFree' },
+  '/berlin/open-stages': { title: 'berlinOpenStages', description: 'berlinOpenStages' },
   '/berlin/this-weekend': { title: 'berlinThisWeekend', description: 'berlinThisWeekend' },
   '/calendar': { title: 'calendar', description: 'calendar' },
   '/map': { title: 'map', description: 'map' },

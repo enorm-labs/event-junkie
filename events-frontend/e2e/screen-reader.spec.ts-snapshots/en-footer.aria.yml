@@ -76,6 +76,9 @@
         - link "Free":
           - /url: /en/berlin/free
       - listitem:
+        - link "Open stages":
+          - /url: /en/berlin/open-stages
+      - listitem:
         - link "For children":
           - /url: /en/for-children
   - paragraph:

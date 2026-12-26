@@ -90,6 +90,8 @@ describe('TopicView', () => {
     expect(filterLink(await mountTopic('concerts'))).toBe('/en/events?eventType=CONCERT')
     wrapper?.unmount()
     expect(filterLink(await mountTopic('free'))).toBe('/en/events?free=true')
+    wrapper?.unmount()
+    expect(filterLink(await mountTopic('open-stages'))).toBe('/en/events?feature=open-stage')
   })
 
   it('asks for the weekend, with what opened before it, and folds on its first day', async () => {

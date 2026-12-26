@@ -196,6 +196,10 @@ const router = createRouter({
           ...topicRoute('free'),
         },
         {
+          path: 'berlin/open-stages',
+          ...topicRoute('open-stages'),
+        },
+        {
           path: 'berlin/this-weekend',
           ...topicRoute('this-weekend'),
         },
