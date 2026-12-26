@@ -46,6 +46,7 @@ for env in staging production; do                    # 1c: every alert that fire
   scripts/o2-query.sh "$env" sql "SELECT _timestamp, alert, value FROM alert_history ORDER BY _timestamp DESC LIMIT 200" --hours "$HOURS"
 done
 scripts/tem-quota.sh                                 # 1d: the month's product mail against the Scaleway quota
+python3 scripts/musicbrainz-mirror.py load --if-older 7   # 1e: the local MusicBrainz mirror, reloaded once a week
 ```
 
 A pod not Ready, a Flux object not reconciled, or staging behind the newest snapshot is a finding. `scripts/cluster-state.sh <env>` is the full picture of
@@ -56,6 +57,9 @@ Step 1c runs (`date -u +%FT%TZ`). It goes on a State line of the report, and Ste
 **Step 1d's line goes under State.** Exit 3 means 80 % or more of the month's quota is used, and is an ACT: ask Scaleway to raise the quota
 ([ADR-054](../../../docs/adr/ADR-054_TRANSACTIONAL_MAIL_THROUGH_SCALEWAY_TEM.md)), or pause sign-up if the mail is not from real visitors
 ([EMAIL.md § Pausing sign-up](../../../docs/ops/EMAIL.md#pausing-sign-up)). Exit 1 or 2 goes under Not checked.
+
+**Step 1e** keeps the mirror that `/musicbrainz-review` reads fresh (#7362). It does nothing while the loaded dump is 7 days old or less, and a load
+takes about two minutes. Exit 2 goes under Not checked: the collect then asks the API, which is slower but correct.
 
 ## Step 2 — The GitHub sweep
 
