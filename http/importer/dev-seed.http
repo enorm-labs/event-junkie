@@ -2008,6 +2008,38 @@ Accept: application/json
 %}
 
 # ————————————————————————————————————————————————————————————
+# Berliner Dom — not imported
+# ————————————————————————————————————————————————————————————
+
+### --- Create Berliner Dom venue ---
+POST {{importer-host}}/api/admin/venues
+Content-Type: application/json
+
+{
+    "name": "Berliner Dom",
+    "address": "Am Lustgarten",
+    "city": "Berlin",
+    "postalCode": "10178",
+    "district": "mitte",
+    "latitude": 52.519082,
+    "longitude": 13.401094,
+    "websiteUrl": "https://www.berlinerdom.de/",
+    "description": "The Protestant cathedral on Museum Island, finished in 1905, with a concert series beside its services.",
+    "descriptionLanguage": "en",
+    "descriptionAlt": "Die evangelische Kathedrale auf der Museumsinsel, 1905 fertiggestellt, mit einer Konzertreihe neben den Gottesdiensten.",
+    "descriptionAltLanguage": "de",
+    "venueTypes": ["live-venue"],
+    "programmeUrl": "https://www.berlinerdom.de/termine/",
+    "reviewedAt": "2026-12-26T18:52:29Z"
+}
+
+> {%
+    client.test("Berliner Dom venue created", function () {
+        client.assert(response.status === 201, "Expected 201 but got " + response.status);
+    });
+%}
+
+# ————————————————————————————————————————————————————————————
 # Berliner Ensemble
 # ————————————————————————————————————————————————————————————
 
