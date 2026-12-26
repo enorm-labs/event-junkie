@@ -88,6 +88,11 @@ data class EventSourceEntity(
      * the first judged run, read as 0. A failed run, a 304, an incomplete scrape and an enrichment run leave it.
      */
     val collapseStreak: Int? = null,
+    /**
+     * How many runs in a row read a page they could not parse ([unparsedPages][de.norm.events.scraper.ImportResult.Success.unparsedPages], #7418), or `null`
+     * before the first judged run, read as 0. A failed run, a 304 and an enrichment run leave it.
+     */
+    val unparsedPageStreak: Int? = null,
     /** Error message from the last failed import, `null` if the last run succeeded. */
     val lastError: String? = null,
     /**

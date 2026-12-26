@@ -124,6 +124,7 @@ abstract class EventImportServiceTestBase {
         lastModified: String? = null,
         lastEventCount: Int? = null,
         collapseStreak: Int? = null,
+        unparsedPageStreak: Int? = null,
         // A persisted source always carries a version (NOT NULL DEFAULT 0), and the claim is gated on it.
         version: Long? = 0L
     ) = EventSourceEntity(
@@ -138,6 +139,7 @@ abstract class EventImportServiceTestBase {
         lastModified = lastModified,
         lastEventCount = lastEventCount,
         collapseStreak = collapseStreak,
+        unparsedPageStreak = unparsedPageStreak,
         version = version
     )
 

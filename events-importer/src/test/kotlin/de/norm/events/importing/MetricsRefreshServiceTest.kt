@@ -123,6 +123,7 @@ class MetricsRefreshServiceTest {
         createdAt: Instant? = null,
         lastEventCount: Int? = null,
         collapseStreak: Int? = null,
+        unparsedPageStreak: Int? = null,
         enabledAt: Instant? = null
     ) = EventSourceEntity(
         id = id,
@@ -137,6 +138,7 @@ class MetricsRefreshServiceTest {
         createdAt = createdAt,
         lastEventCount = lastEventCount,
         collapseStreak = collapseStreak,
+        unparsedPageStreak = unparsedPageStreak,
         enabledAt = enabledAt
     )
 
@@ -617,6 +619,29 @@ class MetricsRefreshServiceTest {
             collapseStreak("collapsing") shouldBe 2.0
             collapseStreak("never-judged") shouldBe 0.0
         }
+
+    // `ej-source-page-unparsed` reads the streak from the row too (#7418). The literal name is the interface the rule reads.
+    @Test
+    fun `a source publishes its unparsed page streak, and one never judged publishes zero`() =
+        runTest {
+            coEvery { eventSourceRepository.findByEnabledTrue() } returns
+                listOf(
+                    source("sisyphos", ImportStatus.SUCCESS, id = 1L, unparsedPageStreak = 3),
+                    source("never-judged", ImportStatus.SUCCESS, id = 2L, unparsedPageStreak = null)
+                ).asFlow()
+
+            service.refreshGauges()
+
+            unparsedPageStreak("sisyphos") shouldBe 3.0
+            unparsedPageStreak("never-judged") shouldBe 0.0
+        }
+
+    private fun unparsedPageStreak(source: String): Double =
+        registry
+            .find("importer.source.unparsed_page_streak")
+            .tag("source", source)
+            .gauge()!!
+            .value()
 
     private fun collapseStreak(source: String): Double =
         registry

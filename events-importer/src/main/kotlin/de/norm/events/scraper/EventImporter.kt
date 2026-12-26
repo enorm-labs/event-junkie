@@ -77,6 +77,11 @@ sealed interface ImportResult {
          * a confirmed venue (#5474), because their own page did not load. The stale cleanup keeps their
          * stored events.
          */
-        val spared: Set<String> = emptySet()
+        val spared: Set<String> = emptySet(),
+        /**
+         * Pages the run read and could not parse: a 200 whose markup no longer holds what the parser looks for (#7418).
+         * Such a run still succeeds, so this is the only trace of it; `ej-source-page-unparsed` reads the streak.
+         */
+        val unparsedPages: Int = 0
     ) : ImportResult
 }

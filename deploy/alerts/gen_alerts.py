@@ -371,6 +371,30 @@ rule(
     silence_minutes=24 * 60,
 )
 
+# A page that loads and no longer holds the markup its parser reads makes a run that succeeds
+# (#7418): a markup rewrite at sisy.fan dropped every Sisyphos line-up for two days, and no
+# rule saw it, because the calendar kept the event count up. The importer counts such runs in a
+# row on `event_source.unparsed_page_streak` and republishes it every tick, so it survives a
+# deploy. Three, so a maintenance page served once or twice does not mail: Sisyphos reads sisy.fan
+# every two hours of its weekend window, so three is about six hours.
+rule(
+    "ej-source-page-unparsed",
+    "On three runs in a row, a source read a page that loaded but held nothing its parser reads, "
+    "so the run succeeded without that page's data. For Sisyphos it is sisy.fan: the weekend "
+    "nights import without their line-up and set times, and today's nights are left out so a "
+    "stored line-up stays. It usually means the site changed its markup, and the fix is the "
+    "parser. Save the page as a fixture and fix the scraper; the WARN `Failed to parse` names "
+    "the page. Which source: "
+    "`scripts/o2-query.sh <env> promql 'max by (source) (importer_source_unparsed_page_streak) >= 3'`.",
+    "sum(max by (source) (importer_source_unparsed_page_streak) >= bool 3)",
+    ">",
+    0,
+    stream_name="importer_source_unparsed_page_streak",
+    period_minutes=15,
+    frequency_minutes=30,
+    silence_minutes=24 * 60,
+)
+
 # The engine fails open (#1301): a failed call keeps the German text, and an exhausted
 # credit balance looks like a quiet night. Only `failed` counts: `rejected` is the engine's
 # own guard, at a steady fifth of requests (#1822). A share, not a count, because a forced

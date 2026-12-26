@@ -360,6 +360,36 @@
     ]
   },
   {
+    "name": "ej-source-page-unparsed",
+    "org_id": "default",
+    "stream_type": "metrics",
+    "stream_name": "importer_source_unparsed_page_streak",
+    "is_real_time": false,
+    "enabled": true,
+    "description": "On three runs in a row, a source read a page that loaded but held nothing its parser reads, so the run succeeded without that page's data. For Sisyphos it is sisy.fan: the weekend nights import without their line-up and set times, and today's nights are left out so a stored line-up stays. It usually means the site changed its markup, and the fix is the parser. Save the page as a fixture and fix the scraper; the WARN `Failed to parse` names the page. Which source: `scripts/o2-query.sh <env> promql 'max by (source) (importer_source_unparsed_page_streak) >= 3'`.",
+    "query_condition": {
+      "type": "promql",
+      "promql": "sum(max by (source) (importer_source_unparsed_page_streak) >= bool 3)",
+      "promql_condition": {
+        "column": "value",
+        "operator": ">",
+        "value": 0
+      }
+    },
+    "trigger_condition": {
+      "period": 15,
+      "frequency": 30,
+      "frequency_type": "minutes",
+      "operator": ">=",
+      "threshold": 1,
+      "silence": 1440
+    },
+    "destinations": [
+      "record-only",
+      "email"
+    ]
+  },
+  {
     "name": "ej-translations-failing",
     "org_id": "default",
     "stream_type": "metrics",
