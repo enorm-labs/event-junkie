@@ -176,6 +176,12 @@ def main():
             known["rock"] == ("family", ("Rock & Indie", ("Indie", "Rock"))),
         ),
         (
+            "an open-stages spotlight keeps the events that carry the feature",
+            known["open-stages"] == ("feature", "open-stage")
+            and m.matches(event("o", features=["open-stage"]), known["open-stages"])
+            and not m.matches(event("p"), known["open-stages"]),
+        ),
+        (
             "a free spotlight keeps the free events of every type",
             m.matches(event("f", free=True), known["free"]) and not m.matches(event("p"), known["free"]),
         ),

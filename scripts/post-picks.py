@@ -20,9 +20,10 @@ the importer's admin API, which `scripts/ej.sh up <env>` opens. Without that for
 count. Only the admin API tells when an event was stored, so `fresh` needs the forward. It leaves out every venue
 whose first event is that new too: a source added this week is not a week of announcements.
 
-`spotlight` takes free (the free events of every type), an event type (comedy, reading), a genre family as the
-site's filter names it (rock is Rock & Indie, hip-hop is Hip-Hop & R&B) or a genre's slug (jazz, techno). It covers
-four weeks from the next Monday, two events a week, and each venue once where it can.
+`spotlight` takes free (the free events of every type), open-stages (open mics, jams and open decks of every type),
+an event type (comedy, reading), a genre family as the site's filter names it (rock is Rock & Indie, hip-hop is
+Hip-Hop & R&B) or a genre's slug (jazz, techno). It covers four weeks from the next Monday, two events a week, and
+each venue once where it can.
 
 `tonight` takes today, or the day of `--from`, and only what starts at 17:00 or later: the story goes out between
 16:00 and 17:00.
@@ -69,6 +70,8 @@ HORIZON = 28
 PER_DAY = {"week": 3, "weekend": 8, "gems": 2, "fresh": 9, "tonight": 4}
 FRESH_DAYS = 7
 SPOTLIGHT_WEEKS = 4
+# A spotlight on an event feature, by the name the command takes.
+FEATURE_SPOTLIGHTS = {"open-stages": "open-stage"}
 PER_WEEK = 2
 # A month post has a slide a week, and three events leave room for the date on each row.
 PER_MONTH_WEEK = 3
@@ -245,9 +248,10 @@ def suggest(events, kind, start, end, picked=frozenset(), per_day=None, total=No
 def subjects(genres, families):
     """What a spotlight can be about, by the name the command takes: each event type in [TYPES], lower case, each genre
     family in [families] (slug to label), and the slug of each of [genres] (the site's /api/genres). The value is
-    (field, value): free, an event type, a family as (its label, its genres' names), or a genre's name. A family takes
-    the place of a genre of its slug: `rock` is Rock & Indie, every genre of the family."""
+    (field, value): free, an event feature, an event type, a family as (its label, its genres' names), or a genre's
+    name. A family takes the place of a genre of its slug: `rock` is Rock & Indie, every genre of the family."""
     found = {t.lower(): ("eventType", t) for t in TYPES} | {"free": ("free", True)}
+    found |= {name: ("feature", feature) for name, feature in FEATURE_SPOTLIGHTS.items()}
     for slug, label in families.items():
         found[slug] = ("family", (label, tuple(sorted(g["name"] for g in genres if g.get("family") == slug))))
     return found | {g["slug"]: ("genreTags", g["name"]) for g in genres if g["slug"] not in found}
@@ -260,6 +264,8 @@ def matches(event, subject):
         return bool(tags & set(value[1]))
     if field == "free":
         return bool(event.get("free"))
+    if field == "feature":
+        return value in (event.get("features") or [])
     return event.get(field) == value if field == "eventType" else value in tags
 
 
@@ -295,6 +301,17 @@ def family_labels():
     """The name of each genre family, as the site's filters show it."""
     messages = json.loads(MESSAGES.read_text(encoding="utf-8"))
     return messages["filters"]["families"]
+
+
+def mark_feature(site, events, feature, start, end):
+    """[events] with [feature] added to the features of each one the API lists under it: a listed event carries none."""
+    listed = pages(
+        lambda url: http_request(url, headers={"User-Agent": USER_AGENT}),
+        f"{site}/api/events?from={start}&to={end}&feature={feature}",
+        pause=PAUSE,
+    )
+    slugs = {e["slug"] for e in listed}
+    return [e | {"features": [feature]} if e["slug"] in slugs else e for e in events]
 
 
 def fetch_subject(site, name):
@@ -513,6 +530,8 @@ def suggestions(args, site):
     skip = shown.keys()
     if args.kind == "spotlight":
         subject = fetch_subject(site, args.subject)
+        if subject[0] == "feature":
+            events = mark_feature(site, events, subject[1], start, end)
         return picked, suggest_spotlight(events, subject, start, end, picked, args.per_day, skip)
     if args.kind == "month":
         return picked, suggest_month(events, start, end, picked, args.per_day, skip)
