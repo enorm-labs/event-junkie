@@ -161,7 +161,9 @@ A reel is not on the schedule: the operator asks for one. It is posted by hand i
    say so. `fresh` stops without it: only the admin API tells when an event was added. It leaves out a venue whose first
    event is that new, and names a venue with many new events, which may be re-keyed rather than announcing: check those. For a big date, write `~/.local/state/event-junkie/instagram/<first day>-<name>/post.json` yourself, in the shape of a draft, with the first day and the name of its calendar row. Take the events
    from `scripts/post-picks.py week --from <day> --to <day> --per-day 20`, then run `python3 scripts/post-slides.py rotate <folder>`.
-4. **Edit** the post file by the rules above: the events, the titles, the notes, the headline and the caption.
+4. **Edit** the post file by the rules above: the events, the titles, the notes, the headline and the caption. For a spotlight or a big date, read the
+   matching note in [`docs/knowledge/`](../../../docs/knowledge/README.md) first, such as `type-comedy.md` for `spotlight-comedy` or `genre-jazz.md` for `spotlight-jazz`. Use it for the
+   headline, the notes and the caption. Check a fact again when its `Checked:` date is more than 180 days old. Without a note, go on without one.
 5. **Build.** `python3 scripts/post-slides.py build <folder>`. It refuses an event that is off, and names a text that does not fit. Fix the post file, and
    build again.
 6. **Look at every slide**, then show the operator the folder, the caption, and what is unchecked. With a cover photo, show `slide-1.jpg` and
@@ -171,3 +173,6 @@ A reel is not on the schedule: the operator asks for one. It is posted by hand i
    posted and prints its link. It stops when a slide changed since the operator saw it: show it again. After "got no answer", look at the account before
    anything else. A missing or expired token is the operator's step: `python3 scripts/post-publish.py token` in a terminal of their own. Once the post is live, remind the operator to add music: the post, Edit, Replace Audio.
 9. **When the operator uploaded it by hand**: `python3 scripts/post-slides.py posted <folder>`. Never before.
+10. **Propose what the run learned.** A fact this run found that the note lacks, or a fact in the note that was wrong: show it to the operator as a
+    diff of the note, with its source and today's date. Write it only on the operator's word, and only in a branch for a PR. With no note for the
+    subject yet, propose a new one by the rules in [`docs/knowledge/README.md`](../../../docs/knowledge/README.md).

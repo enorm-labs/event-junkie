@@ -333,3 +333,4 @@ ADR-032 is the one to know unprompted — no file carries the version, it is com
 | Threat model (STRIDE per boundary)      | `docs/security/THREAT_MODEL.md` — every _mitigated_ row names its file; an _open_ row is an issue. Reread on a new boundary       |
 | Platform setup, go-live                 | `docs/ops/PLATFORM_SETUP.md`                                                                                                      |
 | Footer, legal pages, versioning         | `docs/LEGAL.md`                                                                                                                   |
+| Domain knowledge for public text        | `docs/knowledge/` — a source and a `Checked:` date on each section; an agent proposes, the operator reviews                       |
