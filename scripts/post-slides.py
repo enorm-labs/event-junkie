@@ -30,10 +30,11 @@ title, and "time" and "price" replace what the event says: `build` does not chec
 A `fresh` post covers the events added to the site in the last 7 days, on any later date, so its slides and its list
 show each event's date. Its draft needs the forward that `scripts/ej.sh up production` opens.
 
-A `spotlight` post shows the free events, one event type, a genre family or a genre over four weeks, two events a
-week: `draft spotlight free`, `draft spotlight comedy`, `draft spotlight rock` (Rock & Indie, every genre of the
-family) or `draft spotlight jazz`. Its folder is `<first day>-spotlight-<subject>`, and `build` refuses an event that
-is not its subject. Its {total} counts its subject only.
+A `spotlight` post shows the free events, the open stages, one event type, a genre family or a genre over four weeks,
+two events a week: `draft spotlight free`, `draft spotlight open-stages`, `draft spotlight comedy`, `draft spotlight
+rock` (Rock & Indie, every genre of the family) or `draft spotlight jazz`. Its folder is
+`<first day>-spotlight-<subject>`, and `build` refuses an event that is not its subject. Its {total} counts its
+subject only.
 
 A `month` post shows the next month's highlights, a slide a week with three events, each with its date: `draft
 month`, or `draft month --from <a day of the month>`. Its cover names the month, and its {total} counts the month.
@@ -179,6 +180,8 @@ DRAFTS = {
         f"More than {{total}} {{noun}} to {{last}}: link in bio.\n{CLOSING}\n\n#berlin #berlinevents {{tags}}",
     },
 }
+# A feature's spotlight, the same three. Its events are of every type, so each row keeps its own note.
+FEATURE_SPOTLIGHTS = {"open-stage": ("Open\nstages", "open stages", "#openmicberlin #berlinjamsession #openstage")}
 # A type's spotlight: the cover title, what its count is called, and its hashtags. A genre's is built from its name.
 SPOTLIGHTS = {
     "COMEDY": ("Comedy", "comedy nights", "#berlincomedy #comedyberlin"),
@@ -198,6 +201,8 @@ def spotlight_words(subject):
         return SPOTLIGHTS[value]
     if field == "free":
         return "Free", "free events", "#berlinforfree #freeberlin #berlintips"
+    if field == "feature":
+        return FEATURE_SPOTLIGHTS[value]
     if field == "family":
         # The family's first word names the hashtag: Rock & Indie is #berlinrock.
         label = value[0]
@@ -402,7 +407,7 @@ def spotlight_note(event, subject):
     the genres and leaves out the type every row shares. {} keeps the row's own note."""
     field, value = subject
     tags = event.get("genreTags") or []
-    if field == "free":
+    if field in ("free", "feature"):
         return {}
     if field == "eventType":
         return {"note": ", ".join(tags[:2])} if tags else {}
@@ -1221,6 +1226,11 @@ def run_build(args):
     counted = listed
     if post.get("kind") == "spotlight":
         subject = picks.fetch_subject(picks.SITE, post["subject"])
+        if subject[0] == "feature":
+            try:
+                listed = picks.mark_feature(picks.SITE, listed, subject[1], post["from"], post["to"])
+            except (urllib.error.URLError, OSError) as error:
+                raise SystemExit(f"cannot read {picks.SITE}: {error}") from error
         counted = [e for e in listed if picks.matches(e, subject)]
     if reasons := refusals(post, found, counted) + photo_problems(post):
         raise SystemExit("No slides written. Fix these in the post file:\n  " + "\n  ".join(reasons))

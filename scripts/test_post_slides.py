@@ -492,6 +492,11 @@ def main():
             == {"note": "Concert · Garage-Rock"},
         ),
         (
+            "an open-stages spotlight keeps each row's own type and genre",
+            m.spotlight_note(event("a", eventType="COMEDY"), ("feature", "open-stage")) == {}
+            and m.spotlight_words(("feature", "open-stage"))[:2] == ("Open\nstages", "open stages"),
+        ),
+        (
             "a free spotlight keeps each row's own type and genre",
             m.spotlight_note(event("a", free=True), ("free", True)) == {}
             and m.spotlight_words(("free", True))[:2] == ("Free", "free events"),
