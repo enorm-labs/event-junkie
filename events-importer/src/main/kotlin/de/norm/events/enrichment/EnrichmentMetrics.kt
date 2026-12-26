@@ -75,6 +75,11 @@ class EnrichmentMetrics(
         registry.counter(DISCOGS_LOOKUPS, TAG_STATE, state).increment()
     }
 
+    /** Counts one MusicBrainz lookup by Discogs link, `exact`, `ambiguous`, `none` or `error` (#7420). */
+    fun recordMusicBrainzByDiscogsLink(state: String) {
+        registry.counter(MUSICBRAINZ_BY_DISCOGS_LINK, TAG_STATE, state).increment()
+    }
+
     /** Publishes how many NONE rows Discogs has not been asked about; refreshed by `MetricsRefreshService`. */
     fun updateDiscogsUnchecked(count: Long) = discogsUnchecked.set(count)
 
@@ -84,6 +89,9 @@ class EnrichmentMetrics(
 
         /** `importer.musicbrainz.heads{state}` — the head pass, reported only. See [recordMusicBrainzHead]. */
         private const val MUSICBRAINZ_HEADS = "importer.musicbrainz.heads"
+
+        /** `importer.musicbrainz.by_discogs_link{state}` — one per NONE row looked up by its Discogs page (#7420). */
+        const val MUSICBRAINZ_BY_DISCOGS_LINK = "importer.musicbrainz.by_discogs_link"
 
         /** `importer.musicbrainz.unchecked` — rows still awaiting a verdict; the backfill draining. */
         private const val MUSICBRAINZ_UNCHECKED = "importer.musicbrainz.unchecked"

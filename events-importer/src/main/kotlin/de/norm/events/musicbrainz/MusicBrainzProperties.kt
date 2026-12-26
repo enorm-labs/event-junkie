@@ -31,7 +31,9 @@ data class MusicBrainzProperties(
     /** How old a NONE or AMBIGUOUS verdict gets before the name is looked up again, because MusicBrainz grows every week (#7400). */
     val recheckAfter: Duration = Duration.ofDays(DEFAULT_RECHECK_AFTER_DAYS),
     /** How old step C's read of an EXACT row gets before the entity is read again for links it gained. */
-    val rereadAfter: Duration = Duration.ofDays(DEFAULT_REREAD_AFTER_DAYS)
+    val rereadAfter: Duration = Duration.ofDays(DEFAULT_REREAD_AFTER_DAYS),
+    /** How many NONE rows with an EXACT Discogs match one sweep looks up by that link at most: one or two requests each (#7420). */
+    val discogsLinkMaxPerRun: Int = DEFAULT_DISCOGS_LINK_MAX_PER_RUN
 ) {
     companion object {
         private const val DEFAULT_POLITE_DELAY_MILLIS = 1_100L
@@ -42,5 +44,6 @@ data class MusicBrainzProperties(
         private const val DEFAULT_ENRICH_MAX_PER_RUN = 100
         private const val DEFAULT_RECHECK_AFTER_DAYS = 90L
         private const val DEFAULT_REREAD_AFTER_DAYS = 180L
+        private const val DEFAULT_DISCOGS_LINK_MAX_PER_RUN = 100
     }
 }

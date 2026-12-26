@@ -3,6 +3,7 @@ package de.norm.events.importing
 import de.norm.events.common.runCatchingCancellable
 import de.norm.events.common.runScheduled
 import de.norm.events.enrichment.DiscogsLookupService
+import de.norm.events.enrichment.MusicBrainzDiscogsLinkService
 import de.norm.events.enrichment.MusicBrainzEnrichmentService
 import de.norm.events.enrichment.MusicBrainzLookupService
 import io.github.oshai.kotlinlogging.KotlinLogging
@@ -18,7 +19,8 @@ import kotlin.time.toKotlinDuration
 
 /**
  * Runs the artist lookups on their own tick: the MusicBrainz lookup, then its enrichment, then the
- * translation of the Wikipedia leads it stored (#1861), then the Discogs lookup (#2051). Then the
+ * translation of the Wikipedia leads it stored (#1861), then the Discogs lookup (#2051) and the MusicBrainz lookup by the
+ * Discogs page it found (#7420). Then the
  * Wikidata occupations, then a comedian search by name for an act without a match (ADR-063), and the
  * comedy retype they feed (ADR-039), and the Wikidata genres (ADR-060).
  *
@@ -44,6 +46,7 @@ class ArtistLookupSweep(
     private val musicBrainzEnrichmentService: MusicBrainzEnrichmentService,
     private val leadTranslationService: ArtistLeadTranslationService,
     private val discogsLookupService: DiscogsLookupService,
+    private val discogsLinkService: MusicBrainzDiscogsLinkService,
     private val artistOccupationService: ArtistOccupationService,
     private val artistComedianByNameService: ArtistComedianByNameService,
     private val artistGenreService: ArtistGenreService,
@@ -86,6 +89,7 @@ class ArtistLookupSweep(
         val enrichment = pass("MusicBrainz enrichment") { musicBrainzEnrichmentService.sweep(ids, it) }
         val translated = pass("Lead translation", timeSource.markNow() + LEAD_TRANSLATION_BUDGET) { leadTranslationService.sweep(it) }
         val discogs = pass("Discogs lookup") { discogsLookupService.sweep(ids, it) }
+        val byDiscogsLink = pass("MusicBrainz lookup by Discogs link") { discogsLinkService.sweep(it) }
         val wikidataDeadline = timeSource.markNow() + passBudget
         val occupations = pass("Occupation read", wikidataDeadline) { artistOccupationService.sweep(it) }
         val byName = pass("Comedian name read", wikidataDeadline) { artistComedianByNameService.sweep(it) }
@@ -93,7 +97,7 @@ class ArtistLookupSweep(
         val genres = pass("Genre read", wikidataDeadline) { artistGenreService.sweep(it) }
         logger.info {
             "Artist lookup tick: ${ids.size} touched · MusicBrainz $lookup · enrichment $enrichment · leads translated $translated · " +
-                "Discogs $discogs · " +
+                "Discogs $discogs · by Discogs link $byDiscogsLink · " +
                 "occupations $occupations · by name $byName · retyped $retyped · genres $genres"
         }
         metrics.markArtistLookupTickSucceeded()

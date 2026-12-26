@@ -4227,6 +4227,11 @@ export interface components {
              * @example 2
              */
             watchers: number;
+            /**
+             * @description Whether this MusicBrainz artist links the artist's Discogs page (#7420)
+             * @example false
+             */
+            linkedFromDiscogs: boolean;
         };
         ArtistWikidataGenresResponse: {
             /**

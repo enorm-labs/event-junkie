@@ -201,6 +201,15 @@ function time(value: string | null) {
                   {{ candidate.name }}
                   <ExternalLink aria-hidden="true" class="size-3 shrink-0" />
                 </a>
+                <!-- Links the artist's Discogs page (#7420): found by that link, perhaps under another spelling. -->
+                <Badge
+                  v-if="candidate.linkedFromDiscogs"
+                  class="ml-2"
+                  data-testid="candidate-discogs-link"
+                  variant="outline"
+                >
+                  Discogs link
+                </Badge>
                 <Badge v-if="candidate.nameMatch !== 'NAME'" class="ml-2" variant="outline">
                   {{ candidate.nameMatch === 'OTHER_NAME' ? 'alias' : 'similar name' }}
                 </Badge>

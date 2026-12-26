@@ -51,3 +51,23 @@ data class MusicBrainzUrlRelation(
 data class MusicBrainzUrl(
     val resource: String
 )
+
+/**
+ * `GET url?resource=<url>&inc=artist-rels`: the artists that link one URL, such as a Discogs artist page (#7420).
+ * Only an artist relationship that has not ended is read.
+ */
+@JsonIgnoreProperties(ignoreUnknown = true)
+data class MusicBrainzUrlLookup(
+    val relations: List<MusicBrainzUrlArtistRelation> = emptyList()
+)
+
+@JsonIgnoreProperties(ignoreUnknown = true)
+data class MusicBrainzUrlArtistRelation(
+    val ended: Boolean = false,
+    val artist: MusicBrainzRelatedArtist? = null
+)
+
+@JsonIgnoreProperties(ignoreUnknown = true)
+data class MusicBrainzRelatedArtist(
+    val id: String
+)

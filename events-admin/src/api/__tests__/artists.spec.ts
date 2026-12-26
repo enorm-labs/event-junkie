@@ -26,6 +26,7 @@ function candidate(overrides: Partial<MusicBrainzCandidate> = {}): MusicBrainzCa
     dissolved: null,
     url: 'https://musicbrainz.org/artist/a1',
     watchers: 0,
+    linkedFromDiscogs: false,
     ...overrides,
   }
 }

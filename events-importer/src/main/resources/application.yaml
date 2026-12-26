@@ -178,6 +178,9 @@ app:
     # row's entity is read again for new links after this long (#7400). Both share the slices above.
     recheck-after: 90d
     reread-after: 180d
+    # A NONE row with an EXACT Discogs match is looked up by its Discogs page: this many per tick, one request each and
+    # one more when a single artist links it (#7420).
+    discogs-link-max-per-run: 100
   discogs:
     # After the MusicBrainz lookup, every artist it marked NONE is looked up in Discogs and the
     # verdict, the id and an empty link stored (#2026, ADR-035). Only the stage name is sent. Off

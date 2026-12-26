@@ -138,6 +138,37 @@ class MusicBrainzCandidateControllerTest {
     }
 
     @Test
+    fun `an artist that links the row's Discogs page comes first and marked, fetched when the name search missed it`() {
+        coEvery { artistService.findById(ARTIST_ID) } returns
+            ArtistResponse.fromDomain(
+                Artist(id = ARTIST_ID, name = "Arno Zillmer", slug = "arno-zillmer", discogsUrl = "https://www.discogs.com/artist/102-Arno-Zillmer")
+            )
+        coEvery { client.search("Arno Zillmer") } returns listOf(MusicBrainzCandidate(id = "mb-namesake", name = "Arno Zillmer"))
+        coEvery { client.artistsLinkedTo("https://www.discogs.com/artist/102") } returns listOf("mb-arno")
+        coEvery { client.candidate("mb-arno") } returns MusicBrainzCandidate(id = "mb-arno", name = "Arno", type = "Person")
+
+        val listed = candidates()
+
+        listed.map { Triple(it.musicbrainzId, it.nameMatch, it.linkedFromDiscogs) } shouldBe
+            listOf(
+                Triple("mb-arno", CandidateNameMatch.NONE, true),
+                Triple("mb-namesake", CandidateNameMatch.NAME, false)
+            )
+    }
+
+    @Test
+    fun `a linked artist the search returned is marked, not fetched again`() {
+        coEvery { artistService.findById(ARTIST_ID) } returns
+            ArtistResponse.fromDomain(Artist(id = ARTIST_ID, name = "WIZO", slug = "wizo", discogsUrl = "https://www.discogs.com/artist/55-WIZO"))
+        coEvery { client.search("WIZO") } returns
+            listOf(MusicBrainzCandidate(id = "mb-other", name = "WIZO"), MusicBrainzCandidate(id = "mb-wizo", name = "WIZO"))
+        coEvery { client.artistsLinkedTo("https://www.discogs.com/artist/55") } returns listOf("mb-wizo")
+
+        candidates().map { it.musicbrainzId to it.linkedFromDiscogs } shouldBe listOf("mb-wizo" to true, "mb-other" to false)
+        coVerify(exactly = 0) { client.candidate(any()) }
+    }
+
+    @Test
     fun `answers 503 when MusicBrainz does not answer`() {
         coEvery { artistService.findById(ARTIST_ID) } returns artist("Accept")
         coEvery { client.search("Accept") } throws MusicBrainzUnavailableException("MusicBrainz answered 503 4 times for 'Accept'")

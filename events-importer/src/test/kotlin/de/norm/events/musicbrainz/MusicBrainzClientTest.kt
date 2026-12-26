@@ -214,6 +214,46 @@ class MusicBrainzClientTest {
         }
 
     @Test
+    fun `asks which artists link a URL, keeps the current artist relationships, and a 404 is none`() =
+        runTest {
+            server.enqueue(
+                json(
+                    """
+                    {"id":"u1","resource":"https://www.discogs.com/artist/4480","relations":[
+                      {"type":"discogs","target-type":"artist","ended":false,"artist":{"id":"mbid-a","name":"Massive Attack"}},
+                      {"type":"discogs","target-type":"artist","ended":true,"artist":{"id":"mbid-old","name":"Old"}},
+                      {"type":"discogs","target-type":"label","ended":false,"label":{"id":"mbid-label","name":"A Label"}},
+                      {"type":"discogs","target-type":"artist","ended":false,"artist":{"id":"mbid-a","name":"Massive Attack"}}
+                    ]}
+                    """.trimIndent()
+                )
+            )
+            server.enqueue(
+                MockResponse
+                    .Builder()
+                    .code(404)
+                    .body("""{"error":"Not Found"}""")
+                    .build()
+            )
+
+            client().artistsLinkedTo("https://www.discogs.com/artist/4480") shouldBe listOf("mbid-a")
+            server.takeRequest().target shouldBe
+                "/ws/2/url?resource=https%3A%2F%2Fwww.discogs.com%2Fartist%2F4480&inc=artist-rels&fmt=json"
+            client().artistsLinkedTo("https://www.discogs.com/artist/1") shouldBe emptyList()
+        }
+
+    @Test
+    fun `reads one artist with its aliases as a candidate`() =
+        runTest {
+            server.enqueue(json("""{"id":"mbid-aki","name":"高瀬アキ","sort-name":"Takase, Aki","aliases":[{"name":"Aki Takase"}]}"""))
+
+            val aki = client().candidate("mbid-aki")
+            server.takeRequest().target shouldBe "/ws/2/artist/mbid-aki?inc=aliases&fmt=json"
+            aki?.aliases?.map { it.name } shouldBe listOf("Aki Takase")
+            aki?.sortName shouldBe "Takase, Aki"
+        }
+
+    @Test
     fun `an entity read is retried behind a 503 like a search`() =
         runTest {
             server.enqueue(MockResponse.Builder().code(503).build())

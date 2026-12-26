@@ -129,6 +129,13 @@ The match rule, which the sweep implements and the spike script documents:
 3. A name with a dash or colon that matches nothing whole is queried by its head. A digits-only head is skipped.
    The head verdict is reported beside the whole-name verdict and decides nothing on its own.
 4. The stored `name` is never changed by any verdict. A casing or diacritic disagreement is a row in the review queue.
+5. A `NONE` row with an `EXACT` Discogs match (ADR-035) is looked up by its Discogs page
+   ([#7420](https://github.com/enorm-labs/event-junkie/issues/7420)). This finds an act that MusicBrainz spells another
+   way, for example in Japanese script. Sometimes exactly one artist links the page. That artist is `EXACT` if one of its
+   names folds to the stored name. Primary name, sort name and alias all count here, because the link is the evidence.
+   If no name folds alike, the row is `AMBIGUOUS`, because a Discogs match can be wrong (#2054). The review page lists
+   that artist first, with the label `Discogs link`. When no artist or several artists link the page, the row stays
+   `NONE`. The lookup runs once for each new Discogs verdict.
 
 Amended 2026-09-21 ([#302](https://github.com/enorm-labs/event-junkie/issues/302)): rule 3 gains one case where a head
 decides. Rule 4 stays whole. At sync, a billed name with a dash or colon is stored as its head. The condition: the
