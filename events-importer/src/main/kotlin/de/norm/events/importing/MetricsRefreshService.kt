@@ -129,6 +129,7 @@ class MetricsRefreshService(
                 source.lastEventCount?.let { metrics.publishLastEventCount(source.slug, it.toLong()) }
                 // A source no run has judged yet reads 0, the value the column's NULL means (#5934).
                 metrics.publishCollapseStreak(source.slug, (source.collapseStreak ?: 0).toLong())
+                metrics.publishUnparsedPageStreak(source.slug, (source.unparsedPageStreak ?: 0).toLong())
                 val quietSince = row?.newestEventDate ?: source.createdAt?.atZone(clock.zone)?.toLocalDate() ?: today
                 metrics.publishDaysSinceFutureEvent(
                     source.slug,

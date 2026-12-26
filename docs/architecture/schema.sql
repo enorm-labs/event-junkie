@@ -895,11 +895,13 @@ CREATE TABLE events.event_source (
     role text DEFAULT 'MAIN'::text NOT NULL,
     collapse_streak integer,
     enabled_at timestamp with time zone,
+    unparsed_page_streak integer,
     CONSTRAINT event_source_collapse_streak_check CHECK ((collapse_streak >= 0)),
     CONSTRAINT event_source_description_licence_valid CHECK (((description_licence IS NULL) OR (description_licence = ANY (ARRAY['PERMITTED'::text, 'PROHIBITED'::text, 'UNCLEAR'::text])))),
     CONSTRAINT event_source_image_licence_valid CHECK (((image_licence IS NULL) OR (image_licence = ANY (ARRAY['PERMITTED'::text, 'PROHIBITED'::text, 'UNCLEAR'::text])))),
     CONSTRAINT event_source_role_check CHECK ((role = ANY (ARRAY['MAIN'::text, 'ENRICHMENT'::text]))),
-    CONSTRAINT event_source_translation_licence_valid CHECK (((translation_licence IS NULL) OR (translation_licence = ANY (ARRAY['PERMITTED'::text, 'PROHIBITED'::text, 'UNCLEAR'::text]))))
+    CONSTRAINT event_source_translation_licence_valid CHECK (((translation_licence IS NULL) OR (translation_licence = ANY (ARRAY['PERMITTED'::text, 'PROHIBITED'::text, 'UNCLEAR'::text])))),
+    CONSTRAINT event_source_unparsed_page_streak_check CHECK ((unparsed_page_streak >= 0))
 );
 
 --

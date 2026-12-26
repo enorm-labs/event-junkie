@@ -265,7 +265,8 @@ class EventImportService(
             upsert.total,
             result.etag.takeIf { keepValidators },
             result.lastModified.takeIf { keepValidators },
-            collapseStreak = if (staleCleanup == StaleCleanup.SKIPPED) runningSource.collapseStreak else upsert.collapse?.streak ?: 0
+            collapseStreak = if (staleCleanup == StaleCleanup.SKIPPED) runningSource.collapseStreak else upsert.collapse?.streak ?: 0,
+            unparsedPageStreak = if (result.unparsedPages > 0) (runningSource.unparsedPageStreak ?: 0) + 1 else 0
         )
         afterSuccess(upsert)
         return ImportResultResponse(sourceSlug = runningSource.slug, imported = true, eventCount = upsert.total) to
@@ -463,13 +464,16 @@ class EventImportService(
      * impossible without an `etag` from an earlier one.
      * @param collapseStreak the run's [ScrapeCollapse.streak], or 0 when it did not collapse. A 304, an
      * enrichment run and an incomplete scrape carry the stored value forward (#5934).
+     * @param unparsedPageStreak runs in a row that read a page they could not parse (#7418). A 304 and an
+     * enrichment run carry the stored value forward.
      */
     private suspend fun markSuccess(
         source: EventSourceEntity,
         eventCount: Int?,
         newEtag: String? = source.etag,
         newLastModified: String? = source.lastModified,
-        collapseStreak: Int? = source.collapseStreak
+        collapseStreak: Int? = source.collapseStreak,
+        unparsedPageStreak: Int? = source.unparsedPageStreak
     ): EventSourceEntity {
         val robots = robotsRulesCache.check(source.url)
         return saveWithVersionConflictRetry(source) {
@@ -485,7 +489,8 @@ class EventImportService(
                     etag = newEtag,
                     lastModified = newLastModified,
                     retryCount = 0,
-                    collapseStreak = collapseStreak
+                    collapseStreak = collapseStreak,
+                    unparsedPageStreak = unparsedPageStreak
                 ).withRobots(robots)
         }
     }

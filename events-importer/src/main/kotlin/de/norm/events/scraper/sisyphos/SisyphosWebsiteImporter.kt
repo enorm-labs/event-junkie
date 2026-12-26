@@ -34,9 +34,9 @@ import kotlin.coroutines.cancellation.CancellationException
  * night that contains a sisy.fan weekend's first set takes its line-up; any other weekend is an
  * event of its own.
  *
- * A run that did not read sisy.fan leaves out the nights dated today or earlier. Otherwise a run early
- * on Sunday would store a merged weekend again without its line-up, because the line-up is replaced by
- * the scrape's (`AssociationSyncService`). A run that read sisy.fan leaves out only the nights that
+ * A run that did not read sisy.fan, or read it with no timetable (an unparsed page, #7418), leaves out the nights dated
+ * today or earlier. Otherwise a run early on Sunday would store a merged weekend again without its line-up, because the
+ * line-up is replaced by the scrape's (`AssociationSyncService`). A run that read sisy.fan leaves out only the nights that
  * ended before today: Friday's weekend still takes the line-up on Saturday. A run without the calendar
  * is incomplete, so the stale cleanup cannot remove the nights it did not read. A run without the shop
  * stays complete, as the cleanup ends before the shop-only nights. It joins the shop nights of the
@@ -73,7 +73,8 @@ class SisyphosWebsiteImporter(
         val now = ZonedDateTime.ofInstant(clock.instant(), BERLIN)
         val calendar = attempt("calendar") { calendarScraper.scrape(apiClient.fetchJson(SisyphosCalendarScraper.FEED_URL)) }
         val shop = attempt("ticket shop") { apiScraper.scrape(apiClient.fetchJson(url), url).also { lastShopNights = it } }
-        val weekends = if (inSisyfanWindow(now)) fetchWeekends() else null
+        val sisyfan = if (inSisyfanWindow(now)) fetchWeekends() else SisyfanRead.NOT_READ
+        val weekends = sisyfan.weekends
         if (calendar.isFailure && shop.isFailure && weekends == null) throw checkNotNull(shop.exceptionOrNull())
 
         val joined = joinShop(calendar.getOrDefault(emptyList()), shop.getOrDefault(lastShopNights))
@@ -86,7 +87,13 @@ class SisyphosWebsiteImporter(
             "Scraped ${calendar.getOrNull()?.size ?: "no"} calendar night(s), ${shop.getOrNull()?.size ?: "no"} shop night(s) " +
                 "and ${weekends?.size ?: "no"} sisy.fan weekend(s) for Sisyphos; importing ${events.size} event(s)"
         }
-        return ImportResult.Success(events = events, etag = null, lastModified = null, complete = calendar.isSuccess)
+        return ImportResult.Success(
+            events = events,
+            etag = null,
+            lastModified = null,
+            complete = calendar.isSuccess,
+            unparsedPages = if (sisyfan.unparsed) 1 else 0
+        )
     }
 
     /** One site's nights, or its failure, logged: the other sites are still worth importing without it. */
@@ -104,17 +111,30 @@ class SisyphosWebsiteImporter(
             Result.failure(e)
         }
 
-    /** The weekends on sisy.fan, or null when the page failed. */
+    /** The weekends on sisy.fan, or no weekends when the page failed to load or to parse. */
     @Suppress("TooGenericExceptionCaught") // A failed sisy.fan fetch must not cost the calendar and the shop
-    private suspend fun fetchWeekends(): List<ScrapedEvent>? =
+    private suspend fun fetchWeekends(): SisyfanRead =
         try {
-            timetableScraper.scrape(htmlFetcher.fetchDocument(SISYFAN_URL))
+            SisyfanRead(weekends = timetableScraper.scrape(htmlFetcher.fetchDocument(SISYFAN_URL)), unparsed = false)
         } catch (e: CancellationException) {
             throw e
+        } catch (e: UnparsedTimetableException) {
+            logger.warn(e) { "Failed to parse sisy.fan; importing without the weekend line-ups" }
+            SisyfanRead(weekends = null, unparsed = true)
         } catch (e: Exception) {
             logger.warn(e) { "Failed to read sisy.fan; importing without the weekend line-ups" }
-            null
+            SisyfanRead.NOT_READ
         }
+
+    /** [weekends] is null when sisy.fan was not read or failed; [unparsed] when it loaded and held no timetable. */
+    private data class SisyfanRead(
+        val weekends: List<ScrapedEvent>?,
+        val unparsed: Boolean
+    ) {
+        companion object {
+            val NOT_READ = SisyfanRead(weekends = null, unparsed = false)
+        }
+    }
 
     private companion object {
         const val SISYFAN_URL = "${SisyfanTimetableScraper.BASE_URL}/"

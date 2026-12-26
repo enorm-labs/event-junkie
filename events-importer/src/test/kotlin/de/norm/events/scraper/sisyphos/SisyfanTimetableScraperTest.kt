@@ -3,6 +3,7 @@ package de.norm.events.scraper.sisyphos
 import de.norm.events.event.EventType
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.fixtureDocument
+import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.collections.shouldHaveSize
@@ -208,8 +209,8 @@ class SisyfanTimetableScraperTest {
     }
 
     @Test
-    fun `a page without a timetable is no event`() {
-        scraper.scrape(Jsoup.parse("<h2>Events</h2>")).shouldBeEmpty()
+    fun `a page without a timetable throws, so a markup change is not read as a quiet week`() {
+        shouldThrow<UnparsedTimetableException> { scraper.scrape(Jsoup.parse("<h2>Events</h2>")) }
     }
 
     @Test

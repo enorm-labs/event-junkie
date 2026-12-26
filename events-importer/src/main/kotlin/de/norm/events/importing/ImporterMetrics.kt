@@ -40,6 +40,7 @@ class ImporterMetrics(
     private val lastEventCounts = ConcurrentHashMap<String, AtomicLong>()
 
     private val collapseStreaks = ConcurrentHashMap<String, AtomicLong>()
+    private val unparsedPageStreaks = ConcurrentHashMap<String, AtomicLong>()
 
     private val daysSinceFutureEvent = ConcurrentHashMap<String, AtomicLong>()
 
@@ -253,6 +254,17 @@ class ImporterMetrics(
     }
 
     /**
+     * `importer.source.unparsed_page_streak{source}`: how many runs in a row read a page they could not parse (#7418),
+     * from `event_source.unparsed_page_streak`. From the row, because a counter is absent after every deploy.
+     */
+    fun publishUnparsedPageStreak(
+        sourceSlug: String,
+        streak: Long
+    ) {
+        unparsedPageStreaks.publishPerSource(sourceSlug, SOURCE_UNPARSED_PAGE_STREAK, streak)
+    }
+
+    /**
      * `importer.source.days_since_future_event{source,known_quiet}`: how long this source has held
      * no future event, in days (#1498). `ej-source-emptied` reads [SOURCE_EVENTS_FUTURE] against a
      * week of history, so four sources sat at zero for a year and no rule could see them; a
@@ -305,6 +317,7 @@ class ImporterMetrics(
             SOURCE_EVENTS_FUTURE to futureEvents,
             SOURCE_LAST_EVENT_COUNT to lastEventCounts,
             SOURCE_COLLAPSE_STREAK to collapseStreaks,
+            SOURCE_UNPARSED_PAGE_STREAK to unparsedPageStreaks,
             SOURCE_DAYS_SINCE_FUTURE_EVENT to daysSinceFutureEvent
         )
 
@@ -464,6 +477,7 @@ class ImporterMetrics(
         private const val SOURCE_COLLAPSES = "importer.source.collapses"
 
         const val SOURCE_COLLAPSE_STREAK = "importer.source.collapse_streak"
+        const val SOURCE_UNPARSED_PAGE_STREAK = "importer.source.unparsed_page_streak"
 
         const val SOURCE_DAYS_SINCE_FUTURE_EVENT = "importer.source.days_since_future_event"
         private const val TAG_KNOWN_QUIET = "known_quiet"

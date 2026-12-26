@@ -29,11 +29,14 @@ import java.time.LocalDate
 class SisyfanTimetableScraper {
     private val logger = KotlinLogging.logger {}
 
-    /** Every weekend on [document] as an event, with [ScrapedEvent.lineupSourceUrl] set for the credit. */
+    /**
+     * Every weekend on [document] as an event, with [ScrapedEvent.lineupSourceUrl] set for the credit.
+     *
+     * @throws UnparsedTimetableException when the page has no `div.timetable`, so a markup change is not read as a quiet week.
+     */
     fun scrape(document: Document): List<ScrapedEvent> {
         val blocks = document.select("div.timetable")
-        // Without this line a markup change reads as a quiet week: the import still succeeds.
-        if (blocks.isEmpty()) logger.warn { "sisy.fan page ${document.location()} has no div.timetable; its markup may have changed" }
+        if (blocks.isEmpty()) throw UnparsedTimetableException("sisy.fan page ${document.location()} has no div.timetable; its markup may have changed")
         return blocks.mapSkippingFailures(logger, { block -> "sisy.fan weekend '${block.selectFirst("h1")?.text()}'" }) { block ->
             val heading = block.selectFirst("h1") ?: return@mapSkippingFailures null
             val dates = DATES_PATTERN.find(heading.selectFirst("span.event-dates")?.text().orEmpty()) ?: return@mapSkippingFailures null
@@ -133,3 +136,8 @@ class SisyfanTimetableScraper {
         private val LONE_MARKER = Regex("""\s*(?:\*\s*(?:secret|chill\s+halle)\s*\*?|(?:secret|chill\s+halle)\s*\*)\s*""", RegexOption.IGNORE_CASE)
     }
 }
+
+/** A sisy.fan page that loaded but holds no timetable the parser can read (#7418). */
+class UnparsedTimetableException(
+    message: String
+) : IllegalStateException(message)

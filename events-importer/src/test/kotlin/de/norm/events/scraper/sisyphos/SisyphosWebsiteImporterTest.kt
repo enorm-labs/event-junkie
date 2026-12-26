@@ -18,6 +18,7 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
+import org.jsoup.Jsoup
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import java.math.BigDecimal
@@ -137,6 +138,7 @@ class SisyphosWebsiteImporterTest {
             weekend.startTime shouldBe LocalTime.of(22, 0)
             weekend.artists.shouldNotBeEmpty()
             weekend.lineupSourceUrl shouldBe "https://sisy.fan/events/from/25.09.2026/to/28.09.2026"
+            result.unparsedPages shouldBe 0
             coVerify(exactly = 1) { htmlFetcher.fetchDocument("https://sisy.fan/") }
         }
 
@@ -190,6 +192,28 @@ class SisyphosWebsiteImporterTest {
             val result = importerAt(LocalDateTime.of(2026, 10, 10, 12, 0)).run()
             result.events.map { it.eventDate.toString() } shouldBe listOf("2026-10-23", "2026-11-14", "2026-11-27", "2027-01-01")
             result.complete shouldBe true
+            result.unparsedPages shouldBe 0
+        }
+
+    @Test
+    fun `a sisy fan page with no timetable leaves out today's nights and reports an unparsed page`() =
+        runTest {
+            coEvery { htmlFetcher.fetchDocument("https://sisy.fan/") } returns Jsoup.parse("<main><h2>Maintenance</h2></main>", "https://sisy.fan/")
+            val result = importerAt(LocalDateTime.of(2026, 10, 10, 12, 0)).run()
+            result.events.map { it.eventDate.toString() } shouldBe listOf("2026-10-23", "2026-11-14", "2026-11-27", "2027-01-01")
+            result.complete shouldBe true
+            result.unparsedPages shouldBe 1
+        }
+
+    @Test
+    fun `a sisy fan timetable with no sets yet is no unparsed page`() =
+        runTest {
+            coEvery { htmlFetcher.fetchDocument("https://sisy.fan/") } returns
+                Jsoup.parse(
+                    """<div class="timetable"><h1>NEXT <span class="event-dates">09.10.2026 – 12.10.2026</span></h1></div>""",
+                    "https://sisy.fan/"
+                )
+            importerAt(LocalDateTime.of(2026, 10, 10, 12, 0)).run().unparsedPages shouldBe 0
         }
 
     @Test
