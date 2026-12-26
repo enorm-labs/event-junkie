@@ -3,16 +3,18 @@
 
     python3 scripts/musicbrainz-review.py collect production     # temp/musicbrainz-review-production-<date>.tsv
     python3 scripts/musicbrainz-review.py collect staging --days 30
+    python3 scripts/musicbrainz-review.py collect production --source api   # ask musicbrainz.org, not the mirror
     python3 scripts/musicbrainz-review.py apply production temp/musicbrainz-review-production-<date>.tsv
     python3 scripts/musicbrainz-review.py apply production <tsv> --apply   # writes
 
 `collect` is read-only. It reads the events of the next `--days` from the BFF and every artist from
 the admin API, keeps the AMBIGUOUS ones the billing names, and asks MusicBrainz for the candidates
-whose name, sort name or alias equals ours (the rule of musicbrainz-match.py, at its one request a
-second). The TSV has an empty `decision` and `mbid` column per artist; the JSON beside it holds the
-same rows unflattened, for a reader that judges them. A name whose lookup still fails after the
-matcher's retries keeps its row, with no candidates and `lookup failed: <cause>` in the `candidates`
-column (`lookup_failed` in the JSON), and `apply` never writes that row. The AMBIGUOUS rows visitors
+whose name, sort name or alias equals ours, by the rule of musicbrainz-match.py. `--source` says who
+answers, as there: the local mirror when it is fresh, else the API at one request a second. The TSV
+has an empty `decision` and `mbid` column per artist; the JSON beside it holds the same rows
+unflattened, for a reader that judges them. A name whose lookup still fails after the matcher's
+retries keeps its row, with no candidates and `lookup failed: <cause>` in the `candidates` column
+(`lookup_failed` in the JSON), and `apply` never writes that row. The AMBIGUOUS rows visitors
 wait for come first, with their count in a `watchers` column, a watched row the window does not bill
 too, with no events (#5214). An importer without the watched list leaves every count at 0. `collect`
 refuses, before any request, to write over a TSV with a non-empty `decision`, unless given `--force`.
@@ -58,6 +60,9 @@ def parse_args(argv=None) -> argparse.Namespace:
     collect.add_argument("--days", type=int, default=14, help="how far ahead the billing is read (default 14)")
     collect.add_argument("--out", type=pathlib.Path, help="the TSV path; the JSON goes beside it")
     collect.add_argument("--force", action="store_true", help="write over a TSV that holds a decision")
+    collect.add_argument(
+        "--source", choices=("auto", "local", "api"), default="auto", help="who answers (default: auto)"
+    )
     apply = sub.add_parser("apply", help="store the PROPOSE rows' MBIDs; dry run without --apply")
     apply.add_argument("env", choices=sorted(PORTS))
     apply.add_argument("tsv", type=pathlib.Path)
@@ -212,8 +217,9 @@ def collect(args) -> int:
     rows = with_watched(billed_ambiguous(events, artists), watched)
     waiting = sum(1 for r in rows if r["watchers"])
     print(f"{len(events)} events in {args.days} days, {len(rows)} AMBIGUOUS artists, {waiting} watched")
-    print("asking MusicBrainz")
-    failed = ask_musicbrainz(matcher(), rows)
+    mb = matcher()
+    print(f"asking MusicBrainz ({mb.use_source(args.source)})")
+    failed = ask_musicbrainz(mb, rows)
 
     out.parent.mkdir(parents=True, exist_ok=True)
     with out.open("w", newline="") as f:

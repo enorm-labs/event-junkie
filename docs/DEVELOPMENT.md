@@ -417,6 +417,26 @@ ijhttp --env-file http-client.env.json --env local importer/venues.http
 ijhttp --env-file http-client.env.json --env local -L VERBOSE importer/full-lifecycle.http
 ```
 
+## The local MusicBrainz mirror
+
+`scripts/musicbrainz-mirror.py` keeps a copy of the MusicBrainz artists, aliases and tags in one SQLite file (#7362). The match scripts read it
+instead of the API. The API allows one request a second, so a full match run takes about two hours. From the mirror, it takes seconds.
+
+```bash
+python3 scripts/musicbrainz-mirror.py load              # the latest full export; does nothing when it is already loaded
+python3 scripts/musicbrainz-mirror.py status            # the dump, its age and the file size
+python3 scripts/musicbrainz-mirror.py lookup 'Accept'   # the candidates for one name
+python3 scripts/musicbrainz-match.py --source api       # ask musicbrainz.org, not the mirror
+```
+
+- The file is `~/.cache/event-junkie/musicbrainz.sqlite`. All worktrees use the same file. `EJ_MUSICBRAINZ_DB` sets a different path.
+- `musicbrainz-match.py` and `musicbrainz-review.py collect` use the mirror when its dump is 14 days old or less. Otherwise they use the API and
+  write one line about it to stderr. `--source local` stops when there is no usable mirror.
+- MetaBrainz publishes a full export twice a week. `/daily-check` loads a new one when the mirror is older than 7 days.
+- The importer does not use the mirror. Its artist lookup asks musicbrainz.org (ADR-031).
+- The tags have the licence CC BY-NC-SA. Use them only to judge a match on this machine. Do not put a tag into a database, a fixture, a commit or a
+  page. The other tables have the licence CC0.
+
 ## Quality checks
 
 Everything below runs in CI too. The point of running it locally is not to find out from a red build.

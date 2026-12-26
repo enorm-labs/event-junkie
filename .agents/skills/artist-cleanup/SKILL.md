@@ -67,6 +67,9 @@ Read the `.json`. For each row, set `decision` and a `reason` in the TSV:
 | `KEEP`   | A real name that only looks odd, or a call you cannot make from the billing and the venue's page                               | None                                                                       |
 
 - **The reason names the evidence**: the co-billed names, the event title, the line on the venue's page. The operator checks the reason, not the verdict.
+- **A name you cannot place**: `python3 scripts/musicbrainz-mirror.py lookup '<name>'` lists the MusicBrainz artists of that name, with type, area
+  and tags, at no cost (#7362). A candidate from the billing's scene supports `KEEP`. No candidate proves nothing: about a third of the real acts are
+  not in MusicBrainz (ADR-031). Without a mirror, `status` says how to load one.
 - **`MERGE` only when the billing shows one act**: the same scene, the same venues, the same nights. A near-duplicate key also joins different acts:
   `Gore` and `Göre` are two bands (#2942), and so are `Klone` and `K-Lone`.
 - **Look for a recorded decision before a `MERGE`.** Grep both names in `ArtistNormalizer.kt` (`NAME_CORRECTIONS` and its comments),

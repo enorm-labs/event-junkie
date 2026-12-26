@@ -42,10 +42,13 @@ def event(slug, date, names):
 
 
 class StubMatcher:
-    """musicbrainz-match.py's three functions; `search` raises the error mapped to a name, as six 503s end in."""
+    """musicbrainz-match.py's four functions; `search` raises the error mapped to a name, as six 503s end in."""
 
     def __init__(self, errors):
         self.errors = errors
+
+    def use_source(self, source):
+        return source
 
     def fold(self, s):
         return s.casefold()
@@ -78,7 +81,7 @@ def collect_with(review, events, artists, errors, out, watched=None, force=False
     review.http, review.matcher = http, lambda: StubMatcher(errors)
     stderr = io.StringIO()
     with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(stderr):
-        code = review.collect(types.SimpleNamespace(env="staging", days=14, out=out, force=force))
+        code = review.collect(types.SimpleNamespace(env="staging", days=14, out=out, force=force, source="api"))
     return code, stderr.getvalue()
 
 
