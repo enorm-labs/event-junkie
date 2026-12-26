@@ -1,0 +1,28 @@
+{
+    "venue": {
+        "name": "Haus der Berliner Festspiele",
+        "city": "Berlin",
+        "postalCode": "10719",
+        "district": "wilmersdorf",
+        "address": "Schaperstraße 24",
+        "latitude": 52.4983,
+        "longitude": 13.3284,
+        "websiteUrl": "https://www.berlinerfestspiele.de",
+        "instagramUrl": "https://www.instagram.com/berlinerfestspiele/",
+        "description": "The Berliner Festspiele's theatre in Wilmersdorf, built by Fritz Bornemann for the Freie Volksbühne and opened under Erwin Piscator in 1963. It hosts MaerzMusik, Jazzfest Berlin, the Theatertreffen and the Treffen junge Szene, with talks and guest productions between them.",
+        "descriptionLanguage": "en",
+        "descriptionAlt": "Das Theater der Berliner Festspiele in Wilmersdorf, von Fritz Bornemann für die Freie Volksbühne gebaut und 1963 unter Erwin Piscator eröffnet. Hier finden MaerzMusik, das Jazzfest Berlin, das Theatertreffen und das Treffen junge Szene statt, dazwischen Gespräche und Gastspiele.",
+        "descriptionAltLanguage": "de",
+        "venueTypes": ["theatre", "live-venue"]
+    },
+    "sources": [
+        {
+            "name": "Haus der Berliner Festspiele",
+            "url": "https://www.berlinerfestspiele.de/",
+            "sourceType": "BERLINER_FESTSPIELE",
+            "enabled": true,
+            "importIntervalMinutes": 1440,
+            "maxRetries": 3
+        }
+    ]
+}

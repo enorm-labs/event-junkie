@@ -31,6 +31,7 @@ import de.norm.events.scraper.beateuwe.BEATE_UWE_LIMITATIONS
 import de.norm.events.scraper.berghain.BERGHAIN_LIMITATIONS
 import de.norm.events.scraper.bergwerk.BERGWERK_LIMITATIONS
 import de.norm.events.scraper.berlinerensemble.BERLINER_ENSEMBLE_LIMITATIONS
+import de.norm.events.scraper.berlinerfestspiele.BERLINER_FESTSPIELE_LIMITATIONS
 import de.norm.events.scraper.bigfeeling.BIGFEELING_LIMITATIONS
 import de.norm.events.scraper.binuu.BINUU_LIMITATIONS
 import de.norm.events.scraper.bkatheater.BKA_THEATER_LIMITATIONS
@@ -282,6 +283,7 @@ object AcceptedLimitations {
             BERGHAIN_LIMITATIONS,
             BERGWERK_LIMITATIONS,
             BERLINER_ENSEMBLE_LIMITATIONS,
+            BERLINER_FESTSPIELE_LIMITATIONS,
             BIGFEELING_LIMITATIONS,
             BKA_THEATER_LIMITATIONS,
             BLUEMAX_THEATER_LIMITATIONS,
