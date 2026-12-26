@@ -47,7 +47,8 @@
     }
   },
   "regulars": {
-    "ofPromoter": "Regulars",
-    "ofArtist": "Often plays for"
+    "acts": "Regulars",
+    "ofArtist": "Often plays for",
+    "ofArtistVenues": "Often plays at"
   }
 }

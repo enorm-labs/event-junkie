@@ -167,47 +167,38 @@ class EventController(
 
     @GetMapping("/regulars")
     @Operation(
-        summary = "Get the acts a promoter keeps booking, or the promoters an act keeps playing for",
+        summary = "Get the acts a promoter or a venue keeps booking, or the promoters and venues an act keeps playing",
         description =
-            "Give exactly one of `promoter` and `artist`. With `promoter`, up to 8 acts who played its nights in at least 2 " +
-                "calendar months; with `artist`, up to 5 promoters whose nights it played in at least 2 months. Months, not nights, " +
-                "so a run of dates counts once. Past and upcoming nights count, cancelled ones do not. Most shared months first, " +
-                "then the latest shared night. A promoter credited as an act, " +
-                "a venue, a media partner or a sponsor is never listed and lists no one. Empty when the slug is unknown; " +
-                "400 when both or neither parameter is given."
+            "Give exactly one of `promoter`, `venue` and `artist`. With `promoter` or `venue`, up to 8 acts who played its " +
+                "nights in at least 2 calendar months. With `artist`, up to 5 promoters (`with=promoter`, the default) or venues " +
+                "(`with=venue`) whose nights it played in at least 2 months. Months, not nights, so a run of dates counts once. " +
+                "Past and upcoming nights count, cancelled ones do not, and a relocated night does not count for the venue it left. " +
+                "Most shared months first, then the latest shared night. A promoter credited as an act, a venue, a media partner " +
+                "or a sponsor is never listed and lists no one. Empty when the slug is unknown; 400 when not exactly one subject " +
+                "is given, or `with` comes without `artist` or names something else."
     )
     suspend fun regulars(
         @Parameter(description = "Slug of the promoter whose regular acts to list.", example = "puschen")
         @RequestParam(required = false)
         promoter: String?,
-        @Parameter(description = "Slug of the act whose regular promoters to list.", example = "sam-prekop")
+        @Parameter(description = "Slug of the venue whose regular acts to list.", example = "minimal-bar")
+        @RequestParam(required = false)
+        venue: String?,
+        @Parameter(description = "Slug of the act whose regular promoters or venues to list.", example = "sam-prekop")
         @RequestParam(required = false)
         artist: String?,
+        @Parameter(description = "With `artist`: `promoter` (the default) or `venue`.", example = "venue")
+        @RequestParam(name = "with", required = false)
+        listed: String?,
         exchange: ServerWebExchange
     ): List<RegularResponse> {
         REGULARS_PARAMS.rejectUnknownIn(exchange)
-        val promoterSlug = promoter?.trim()?.takeIf { it.isNotEmpty() }
-        val artistSlug = artist?.trim()?.takeIf { it.isNotEmpty() }
-        if ((promoterSlug == null) == (artistSlug == null)) {
-            throw ResponseStatusException(HttpStatus.BAD_REQUEST, "Give exactly one of 'promoter' and 'artist'")
-        }
-        return cache.get(RegularsKey(promoterSlug, artistSlug)) {
-            if (promoterSlug != null) {
-                regularsRepository.artistsOf(promoterSlug, PROMOTER_REGULARS_LIMIT)
-            } else {
-                regularsRepository.promotersOf(requireNotNull(artistSlug), ARTIST_REGULARS_LIMIT)
-            }
-        }
+        val key = RegularsKey.of(promoter = promoter, venue = venue, artist = artist, listed = listed)
+        return cache.get(key) { regularsRepository.find(key.pair, key.slug) }
     }
 
     private companion object {
-        /** Two rows of a promoter page's list. */
-        const val PROMOTER_REGULARS_LIMIT = 8
-
-        /** An act plays for few promoters often; more than five is a long tail. */
-        const val ARTIST_REGULARS_LIMIT = 5
-
-        val REGULARS_PARAMS = QueryParameters.accepting(QueryParameters.named("promoter", "artist"))
+        val REGULARS_PARAMS = QueryParameters.accepting(QueryParameters.named("promoter", "venue", "artist", "with"))
 
         /** The filter fields come from [EventFilterParams]; the names of [EventDateRangeParams] and paging are listed here. */
         val SEARCH_PARAMS =
@@ -267,6 +258,33 @@ private data class RelatedKey(
 )
 
 private data class RegularsKey(
-    val promoterSlug: String?,
-    val artistSlug: String?
-)
+    val pair: RegularsPair,
+    val slug: String
+) {
+    companion object {
+        /** The one list the parameters ask for; a 400 for any other combination. */
+        fun of(
+            promoter: String?,
+            venue: String?,
+            artist: String?,
+            listed: String?
+        ): RegularsKey {
+            val subjects = listOf(promoter, venue, artist).map { it?.trim()?.takeIf(String::isNotEmpty) }
+            val (promoterSlug, venueSlug, artistSlug) = subjects
+            val wanted = listed?.trim()
+            val pair =
+                when {
+                    subjects.count { it != null } != 1 -> null
+                    promoterSlug != null -> RegularsPair.ACTS_OF_PROMOTER.takeIf { wanted == null }
+                    venueSlug != null -> RegularsPair.ACTS_AT_VENUE.takeIf { wanted == null }
+                    wanted == null || wanted == "promoter" -> RegularsPair.PROMOTERS_OF_ARTIST
+                    wanted == "venue" -> RegularsPair.VENUES_OF_ARTIST
+                    else -> null
+                } ?: throw ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Give exactly one of 'promoter', 'venue' and 'artist', and 'with' (promoter or venue) only beside 'artist'"
+                )
+            return RegularsKey(pair, requireNotNull(promoterSlug ?: venueSlug ?: artistSlug))
+        }
+    }
+}

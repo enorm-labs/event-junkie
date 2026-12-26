@@ -53,6 +53,10 @@ Accept: application/json
 GET {{bff-host}}/api/venues/{{venue_slug}}
 Accept: application/json
 
+### The acts who played there in two or more months, up to eight (#7388)
+GET {{bff-host}}/api/events/regulars?venue={{venue_slug}}
+Accept: application/json
+
 ### Get venue by unknown slug (expect 404)
 GET {{bff-host}}/api/venues/does-not-exist
 Accept: application/json
