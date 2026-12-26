@@ -63,10 +63,6 @@ class EventService(
     private val festivalRepository: FestivalRepository,
     private val weatherForecasts: WeatherForecasts
 ) {
-    /**
-     * Searches events with optional filters and pagination, returning summaries with
-     * pagination metadata.
-     */
     @Transactional(readOnly = true)
     suspend fun search(
         filter: EventFilter,
@@ -153,8 +149,7 @@ class EventService(
     }
 
     /**
-     * Finds a single event by [slug], fully assembled with venue, lineup, promoters, and genre tags. A slug
-     * the event had before a retitle finds it too, so an old link still opens it (#5560). The response
+     * A slug the event had before a retitle finds it too, so an old link still opens it (#5560). The response
      * carries the event's own slug. A live event wins over an alias with the same slug.
      *
      * @throws EventNotFoundException if no event with the given slug exists.
@@ -273,7 +268,7 @@ class EventService(
     /**
      * An event as it may be shown, and what the licence took out. The response has to say why a
      * field is absent, because `null` cannot: a description a venue never wrote and one a
-     * prohibition removed are the same `null`, 1,072 against 56 on a seeded database (#811).
+     * prohibition removed are the same `null` (#811).
      */
     private data class LicensedEvent(
         val event: EventEntity,

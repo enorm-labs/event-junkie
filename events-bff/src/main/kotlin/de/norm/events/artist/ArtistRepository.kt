@@ -6,7 +6,6 @@ import org.springframework.data.r2dbc.repository.Query
 import org.springframework.data.repository.kotlin.CoroutineCrudRepository
 
 interface ArtistRepository : CoroutineCrudRepository<ArtistEntity, Long> {
-    /** Finds a single artist by its unique slug, or null if not found. */
     suspend fun findBySlug(slug: String): ArtistEntity?
 
     /** Finds the artist that [slug] is an alias of: the slug it had before a rename, or a merged artist's. */
@@ -16,6 +15,5 @@ interface ArtistRepository : CoroutineCrudRepository<ArtistEntity, Long> {
     )
     suspend fun findByAliasSlug(slug: String): ArtistEntity?
 
-    /** Batch-fetches artists by ID — used to resolve event lineups for an event page. */
     fun findByIdIn(ids: Collection<Long>): Flow<ArtistEntity>
 }
