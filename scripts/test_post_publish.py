@@ -36,8 +36,8 @@ def load():
 class FakeGraph:
     """Answers as Meta does. [fails] maps a part of a path to the exception it raises."""
 
-    def __init__(self, username="eventjunkie.berlin", status="FINISHED", fails=None, place="Berlin, Germany"):
-        self.username, self.status, self.fails, self.place = username, status, fails or {}, place
+    def __init__(self, username="eventjunkie.berlin", status="FINISHED", fails=None):
+        self.username, self.status, self.fails = username, status, fails or {}
         self.calls = []
 
     def __call__(self, url, method="GET", body=None, *, headers=None, timeout=None):
@@ -49,8 +49,6 @@ class FakeGraph:
             return {"data": [{"id": "9", "username": "other"}, {"id": "1", "username": self.username}]}
         if "status_code" in url:
             return {"status_code": self.status, "status": "what Meta says"}
-        if "fields=name" in url:
-            return {"name": self.place}
         if "permalink" in url:
             return {"permalink": "https://www.instagram.com/p/x/"}
         return {"id": str(len(self.calls))}
@@ -118,7 +116,6 @@ def main():
     created = [body for method, url, body, _ in good.calls if method == "POST" and url.endswith("/media")]
     foreign = FakeGraph(username="someone")
     foreign_said, foreign_storage, _ = attempt(m, foreign)
-    elsewhere_said, elsewhere_storage, elsewhere_posted = attempt(m, FakeGraph(place="Bern"))
     broken_said, broken_storage, broken_posted = attempt(m, FakeGraph(status="ERROR"))
     stuck_said, _, _ = attempt(m, FakeGraph(status="IN_PROGRESS"))
     denied_said, denied_storage, denied_posted = attempt(m, FakeGraph(fails={"media_publish": refusal()}))
@@ -179,8 +176,6 @@ def main():
         ("the caption goes out as written", created[3]["caption"] == "Caption"),
         ("the post is tagged with Berlin", created[3]["location_id"] == m.LOCATION),
         ("a slide carries no location of its own", all("location_id" not in b for b in created[:3])),
-        ("a location that is not Berlin uploads nothing", elsewhere_storage == [] and "Bern" in str(elsewhere_said)),
-        ("a location that is not Berlin marks nothing", elsewhere_posted is None),
         ("a post is published once", sum("media_publish" in url for _, url, _, _ in good.calls) == 1),
         ("the slides are deleted after the post", storage == ["cp"] * 3 + ["rm"] * 3),
         ("no URL holds the token", all(TOKEN not in url for _, url, _, _ in good.calls)),

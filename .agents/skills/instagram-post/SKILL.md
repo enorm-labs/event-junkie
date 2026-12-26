@@ -69,8 +69,7 @@ role**: the cover takes its turn, the end slide the next ground, and the list sl
 
 ## Rules
 
-- **Every post is at Berlin, and every post and story carries music.** `post-publish.py` tags a post with the place Berlin, and refuses a location
-  of another name. A story takes no location. Meta takes no music for a feed post: after the post is live, remind the operator to add it in the app,
+- **Every post is at Berlin, and every post and story carries music.** `post-publish.py` tags a post with the place Berlin. A story takes no location. Meta takes no music for a feed post: after the post is live, remind the operator to add it in the app,
   Edit then Replace Audio. A story gets it as the Music sticker in the app.
 - **Publish only on the operator's word for this post**, given after they saw its slides and caption. A yes to one post is no yes to the next. Never open
   instagram.com, and never use the importer's Instagram token to post.
