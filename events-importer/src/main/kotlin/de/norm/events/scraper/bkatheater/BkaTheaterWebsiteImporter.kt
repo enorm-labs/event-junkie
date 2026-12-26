@@ -9,6 +9,7 @@ import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.SharedPages
 import de.norm.events.scraper.VenueLimitations
 import org.springframework.stereotype.Component
+import java.time.Duration
 
 /**
  * Website importer for the BKA Theater (Berliner Kabarett Anstalt) at Mehringdamm, a hand-built PHP
@@ -17,7 +18,8 @@ import org.springframework.stereotype.Component
  * to every performance of the production; a failed page flags its performances, so the upsert keeps
  * the text stored last time.
  *
- * `robots.txt` sets `Crawl-delay: 30`, so the run of about 100 production pages takes about 50 minutes. It disallows
+ * `robots.txt` sets `Crawl-delay: 30`, so the run of about 100 production pages takes about 50 minutes. A forced run fetches
+ * every page, so [maxRunDuration] lifts the staleness guard past its 30 minutes (#7354). `robots.txt` also disallows
  * the `/cal.php` calendar export and the listing's `/bilder/cache/` images, so neither is read: the image comes from the
  * production page, and the listing's stays only for a page that fails.
  *
@@ -30,6 +32,8 @@ class BkaTheaterWebsiteImporter(
     htmlFetcher: HtmlFetcher
 ) : AbstractSinglePageWebsiteImporter(htmlFetcher, "BKA Theater", BkaTheaterSpielplanPageScraper()::scrape) {
     override val eventSource: EventSource = EventSource.BKA_THEATER
+
+    override val maxRunDuration: Duration = Duration.ofMinutes(90)
 
     override val sharedPages: SharedPages<BkaTheaterProduction> = SharedPages(BkaTheaterProductionPageScraper()::scrape, ::withProduction)
 

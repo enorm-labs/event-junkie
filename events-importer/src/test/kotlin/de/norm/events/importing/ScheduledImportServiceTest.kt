@@ -1,5 +1,8 @@
 package de.norm.events.importing
 
+import de.norm.events.scraper.EventImporter
+import de.norm.events.scraper.EventSource
+import de.norm.events.scraper.ImportResult
 import io.kotest.matchers.shouldBe
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -10,6 +13,8 @@ import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
+import org.springframework.boot.convert.ApplicationConversionService
+import org.springframework.boot.test.context.runner.ApplicationContextRunner
 import java.time.Clock
 import java.time.Duration
 import java.time.Instant
@@ -32,14 +37,15 @@ class ScheduledImportServiceTest {
         importIntervalMinutes: Int = 60,
         retryCount: Int = 0,
         maxRetries: Int = 3,
-        lastImportAt: Instant? = null
+        lastImportAt: Instant? = null,
+        sourceType: String = "CASSIOPEIA"
     ) = EventSourceEntity(
         id = id,
         venueId = 1L,
         name = "Test Source",
         slug = slug,
         url = "https://example.com",
-        sourceType = "CASSIOPEIA",
+        sourceType = sourceType,
         enabled = true,
         importIntervalMinutes = importIntervalMinutes,
         retryCount = retryCount,
@@ -322,6 +328,104 @@ class ScheduledImportServiceTest {
                     )
                 }
             }
+
+        @Nested
+        inner class WithALongerImporterLimit {
+            private val slowImporter =
+                object : EventImporter {
+                    override val eventSource = EventSource.BKA_THEATER
+                    override val maxRunDuration: Duration = Duration.ofMinutes(90)
+
+                    override suspend fun importEvents(
+                        url: String,
+                        etag: String?,
+                        lastModified: String?
+                    ): ImportResult = ImportResult.NotModified
+                }
+
+            private val limitAwareService =
+                ScheduledImportService(
+                    eventSourceRepository,
+                    eventImportService,
+                    fixedClock,
+                    Duration.ofMinutes(30),
+                    listOf(slowImporter)
+                )
+
+            private fun running(
+                sourceType: String,
+                minutes: Long
+            ) = source(
+                slug = sourceType.lowercase(),
+                status = ImportStatus.RUNNING.name,
+                lastImportAt = now.minus(Duration.ofMinutes(minutes)),
+                sourceType = sourceType
+            )
+
+            @Test
+            fun `a run inside the importer's limit stays RUNNING past the global timeout`() =
+                runTest {
+                    coEvery { eventSourceRepository.findStuckSources(any()) } returns listOf(running("BKA_THEATER", 45)).asFlow()
+
+                    limitAwareService.tick()
+
+                    coVerify(exactly = 0) { eventSourceRepository.save(any()) }
+                }
+
+            @Test
+            fun `a run past the importer's limit is reset, naming that limit`() =
+                runTest {
+                    coEvery { eventSourceRepository.findStuckSources(any()) } returns listOf(running("BKA_THEATER", 95)).asFlow()
+
+                    limitAwareService.tick()
+
+                    coVerify {
+                        eventSourceRepository.save(
+                            match {
+                                it.status == ImportStatus.FAILED.name &&
+                                    it.lastError == "Import timed out (stuck in RUNNING for >90 minutes)"
+                            }
+                        )
+                    }
+                }
+
+            @Test
+            fun `another source is still reset at the global timeout`() =
+                runTest {
+                    coEvery { eventSourceRepository.findStuckSources(any()) } returns listOf(running("CASSIOPEIA", 31)).asFlow()
+
+                    limitAwareService.tick()
+
+                    coVerify {
+                        eventSourceRepository.save(
+                            match {
+                                it.status == ImportStatus.FAILED.name &&
+                                    it.lastError == "Import timed out (stuck in RUNNING for >30 minutes)"
+                            }
+                        )
+                    }
+                }
+
+            @Test
+            fun `Spring hands the scheduler every importer`() {
+                // A bare context lacks Boot's converters, which the `@Value` default `30m` needs.
+                ApplicationContextRunner()
+                    .withInitializer { it.beanFactory.conversionService = ApplicationConversionService.getSharedInstance() }
+                    .withBean(EventSourceRepository::class.java, { eventSourceRepository })
+                    .withBean(EventImportService::class.java, { eventImportService })
+                    .withBean(EventImporter::class.java, { slowImporter })
+                    .withBean(ScheduledImportService::class.java)
+                    .run { context ->
+                        context.startupFailure?.let { throw AssertionError("the application context failed to start", it) }
+                        coEvery { eventSourceRepository.findStuckSources(any()) } returns
+                            listOf(running("BKA_THEATER", 45).copy(lastImportAt = Instant.now().minus(Duration.ofMinutes(45)))).asFlow()
+
+                        runTest { context.getBean(ScheduledImportService::class.java).tick() }
+
+                        coVerify(exactly = 0) { eventSourceRepository.save(any()) }
+                    }
+            }
+        }
 
         @Test
         fun `tick does not reset sources when none are stuck`() =

@@ -1,5 +1,7 @@
 package de.norm.events.scraper
 
+import java.time.Duration
+
 /**
  * Contract for venue-specific event importers.
  *
@@ -30,6 +32,13 @@ interface EventImporter {
      * Last-Modified says nothing about those pages, and a 304 on it would skip them all (#2020).
      */
     val fetchesBeyondEntryPage: Boolean get() = false
+
+    /**
+     * The longest a full run may take, when that is longer than `app.scheduling.staleness-timeout`. The staleness guard
+     * resets a RUNNING source only past the larger of the two, so a slow but live run is not marked FAILED (#7354). Null
+     * keeps the global timeout.
+     */
+    val maxRunDuration: Duration? get() = null
 
     /**
      * Imports events from the venue's website: fetches the overview page, parses its listings, and
