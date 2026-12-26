@@ -11,6 +11,10 @@ With `--apply` the post is public, so run it only after a person has looked at t
 stops when a slide or the caption changed since the last build, because nobody has seen that one. It refuses a post that
 is marked as posted.
 
+Every post is tagged with the place Berlin: Meta takes the id of the Facebook Page of a place as `location_id`. Both the
+dry run and `--apply` read that Page first, and stop when its name is not Berlin. Meta takes no music for a feed post:
+the operator adds it in the app, Edit then Replace Audio, right after the post is live.
+
 `publish` refuses a `tonight` story. Meta takes no link sticker for a story, and Instagram adds none to a story that is
 already live, so the operator uploads `slide-1.jpg` in the app with its sticker, then runs `post-slides.py posted`. A
 story is not on the profile grid, so `unmarked` leaves it out.
@@ -64,6 +68,8 @@ UNCONFIRMED = "unconfirmed"
 COMMENT_DAYS = 7
 POSTS = 25
 BERLIN = zoneinfo.ZoneInfo("Europe/Berlin")
+# The Facebook Page of the place "Berlin, Germany". `Meta.place` reads its name before a post uses it.
+LOCATION = "111175118906315"
 
 
 class Refused(Exception):
@@ -105,6 +111,13 @@ class Meta:
         names = ", ".join(a.get("username", "?") for a in listed) or "no account"
         raise Refused(f"the token reaches {names}, not {ACCOUNT}")
 
+    def place(self):
+        """The name of the place every post is tagged with. Stops when it is not Berlin."""
+        name = self.call("read the location", f"{LOCATION}?fields=name").get("name", "")
+        if "Berlin" not in name:
+            raise Refused(f"the location {LOCATION} is {name or 'nameless'}, not Berlin. Correct LOCATION")
+        return name
+
     def container(self, step, account, body):
         created = self.call(step, f"{account}/media", "POST", body)["id"]
         for _ in range(POLLS):
@@ -122,7 +135,7 @@ class Meta:
             self.container(f"slide {number}", account, {"image_url": url, "is_carousel_item": True})
             for number, url in enumerate(urls, 1)
         ]
-        body = {"media_type": "CAROUSEL", "children": ",".join(slides), "caption": caption}
+        body = {"media_type": "CAROUSEL", "children": ",".join(slides), "caption": caption, "location_id": LOCATION}
         return self.container("carousel", account, body)
 
     def publish(self, account, container):
@@ -222,6 +235,7 @@ def digest(folder):
 def send(meta, bucket, source, files, caption, today):
     """Publishes the post and returns its link. Marks the post file, so a second run is refused."""
     account = meta.account()
+    meta.place()
     _, post = post_slides.read_post(source)
     try:
         urls = bucket.put(files)
@@ -298,13 +312,16 @@ def run_publish(args):
     meta = Meta(read_token())
     if not args.apply:
         meta.account()
+        place = meta.place()
         print(
-            f"\n{caption}\n\nDry run: {len(files)} slides for {ACCOUNT}. Nothing was published. Add --apply to publish"
+            f"\n{caption}\n\nDry run: {len(files)} slides for {ACCOUNT}, at {place}. Nothing was published. "
+            "Add --apply to publish"
         )
         return 0
     keys = ":".join(keychain(item, "docs/CREDENTIALS.md names it") for item in BUCKET_KEYS)
     bucket = Bucket(f"instagram/{folder.name}-{before[:12]}", keys)
     print(f"Published: {send(meta, bucket, source, files, caption, post_slides.berlin_today().isoformat())}")
+    print("Now add music in the app: the post, ..., Edit, Replace Audio")
     return 0
 
 
