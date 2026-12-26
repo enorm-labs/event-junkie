@@ -6,8 +6,8 @@ import org.springframework.r2dbc.core.DatabaseClient
 import org.springframework.stereotype.Repository
 
 /**
- * Links events to a festival by its `match_terms`: a whole word of the title, case ignored, on an event whose
- * days meet the festival's. Raw SQL on `event`, as [FestivalEventCounts], so this module needs no event module.
+ * Links events to a festival by its `match_terms`: a whole word of the title or of the importer's `festival_hint`
+ * (#7416), case ignored, on an event whose days meet the festival's. Raw SQL on `event`, as [FestivalEventCounts], so this module needs no event module.
  *
  * Only an event with no festival is linked, so a link an operator set stays. An unlinked event that still
  * matches is linked again on the next pass: to keep it out, change the festival's terms.
@@ -55,7 +55,10 @@ class FestivalLinker(
             JOIN $EVENTS_SCHEMA.festival f
               ON ev.event_date <= f.last_day
              AND coalesce(ev.end_date, ev.event_date) >= f.first_day
-             AND EXISTS (SELECT 1 FROM unnest(f.match_terms) t WHERE ev.title ~* ('\m' || t || '\M'))
+             AND EXISTS (
+                 SELECT 1 FROM unnest(f.match_terms) t
+                 WHERE ev.title ~* ('\m' || t || '\M') OR ev.festival_hint ~* ('\m' || t || '\M')
+             )
             WHERE ev.festival_id IS NULL $narrowing
             ORDER BY ev.id, f.id
         ) m

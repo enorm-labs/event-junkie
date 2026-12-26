@@ -115,6 +115,7 @@ private fun ScrapedEvent.withLinkAndPriceGapsFromStored(stored: EventEntity): Sc
     copy(
         imageUrl = imageUrl ?: stored.imageUrl,
         lineupSourceUrl = lineupSourceUrl ?: stored.lineupSourceUrl,
+        festivalHint = festivalHint ?: stored.festivalHint,
         ticketUrl = ticketUrl ?: stored.ticketUrl,
         genre = genre ?: stored.genre,
         pricePresale = pricePresale ?: stored.pricePresale,

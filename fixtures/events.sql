@@ -253,6 +253,9 @@ WHERE e.source_id = 'fixture-festival';
 -- The running order comes from a page that is not the event's own, so the event page credits it (ADR-036).
 UPDATE events.event SET lineup_source_url = 'https://timetable.example/sommerlaune' WHERE source_id = 'fixture-festival';
 
+-- The importer read the festival off the page's section, for a title that does not name it (#7416).
+UPDATE events.event SET festival_hint = 'Sommerlaune' WHERE source_id = 'fixture-festival';
+
 -- The engine refused to translate the festival's text, and the hash remembers it, so the next import does not buy the same
 -- refusal (#2714). The page shows the German text alone.
 UPDATE events.event SET description_alt_refused_hash = 'fixture' WHERE source_id = 'fixture-festival';

@@ -27,6 +27,7 @@ internal fun EventEntity.keepingDerivedFrom(existing: EventEntity): EventEntity 
         relocatedTo = existing.relocatedTo,
         relocatedOn = existing.relocatedOn,
         lineupSourceUrl = existing.lineupSourceUrl,
+        festivalHint = existing.festivalHint,
         descriptionWithheld = existing.descriptionWithheld,
         subtitleLanguage = existing.subtitleLanguage,
         imageWithheld = existing.imageWithheld,

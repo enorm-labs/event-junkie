@@ -16,6 +16,19 @@ import java.net.URISyntaxException
 
 private val logger = KotlinLogging.logger {}
 
+/**
+ * Presale dearer than the door is a misread price (#1583); named so the nightly log says which
+ * source, stored as read because the fix is per parser.
+ */
+private fun ScrapedEvent.warnIfPresaleAboveDoor() {
+    if (presaleAboveDoor(pricePresale, priceBoxOffice)) {
+        logger.at(Level.WARN) {
+            message = "Presale $pricePresale above box office $priceBoxOffice on '$title'"
+            payload = mapOf(LogFields.EVENT_SOURCE_ID to sourceId)
+        }
+    }
+}
+
 /** The [EventEntity] that [ScrapedEvent.toEventEntity] stores, from a row whose description is already cut. */
 @Suppress("LongParameterList") // The parameters of toEventEntity, passed through.
 internal fun ScrapedEvent.buildEventEntity(
@@ -41,14 +54,7 @@ internal fun ScrapedEvent.buildEventEntity(
     // A new date can come with a new house; on the date the show left, that is a move (#2708).
     val (storedStatus, postponedTo) = resolvePostponedMove(postponedStatus, notes, venueSlug)
     val storedTitle = storedTitle()
-    // Presale dearer than the door is a misread price (#1583); named so the nightly log says which
-    // source, stored as read because the fix is per parser.
-    if (presaleAboveDoor(pricePresale, priceBoxOffice)) {
-        logger.at(Level.WARN) {
-            message = "Presale $pricePresale above box office $priceBoxOffice on '$title'"
-            payload = mapOf(LogFields.EVENT_SOURCE_ID to sourceId)
-        }
-    }
+    warnIfPresaleAboveDoor()
     val storedDescription = if (licences.withholdsDescription()) null else description
     val detected = DescriptionLanguage.classify(storedDescription)
     // priceCurrency omitted: every scraped venue is in Berlin, and EventEntity defaults to "EUR".
@@ -97,6 +103,7 @@ internal fun ScrapedEvent.buildEventEntity(
         imageWithheld = licences.withholdsImage() && !imageUrl.isNullOrBlank(),
         sourceUrl = stripClickIdentifiers(sourceUrl),
         lineupSourceUrl = lineupSourceUrl,
+        festivalHint = festivalHint,
         ticketUrl = ticketUrl?.let(::linkWithHost)?.let(::stripClickIdentifiers),
         genre = storedGenre(),
         pricePresale = pricePresale?.normalizeMoneyScale(),

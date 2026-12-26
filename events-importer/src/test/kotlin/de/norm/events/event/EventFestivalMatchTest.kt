@@ -176,6 +176,34 @@ class EventFestivalMatchTest : BaseControllerTest() {
         }
 
     @Test
+    fun `an event whose title names the work links by the festival its importer read off the page`(): Unit =
+        runBlocking {
+            val venue = createVenue("Hint Match Venue")
+            val maerz = createFestival("MaerzMusik 2027", listOf("MaerzMusik"))
+            val hinted = createEvent(venue, "test:h-hinted", "11000 Saiten", firstDay.plusDays(1))
+            val otherHint = createEvent(venue, "test:h-other", "Archives of Feelings", firstDay.plusDays(1))
+            val bare = createEvent(venue, "test:h-bare", "2020", firstDay.plusDays(1))
+            databaseClient
+                .sql("UPDATE events.event SET festival_hint = :hint WHERE id = :id")
+                .bind("hint", "MaerzMusik")
+                .bind("id", hinted)
+                .await()
+            databaseClient
+                .sql("UPDATE events.event SET festival_hint = :hint WHERE id = :id")
+                .bind("hint", "Theatertreffen")
+                .bind("id", otherHint)
+                .await()
+
+            // No count: linkAll also links what other tests in this database left unlinked.
+            linker.linkAll()
+            assertSoftly {
+                festivalIdOf(hinted) shouldBe maerz.id
+                festivalIdOf(otherHint) shouldBe null
+                festivalIdOf(bare) shouldBe null
+            }
+        }
+
+    @Test
     fun `a term with a regex character, or more than ten terms, is a 400 that says why`() {
         for ((terms, reason) in listOf(
             listOf("CTM.*") to "may hold only letters",

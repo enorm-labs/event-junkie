@@ -79,6 +79,7 @@ class BerlinerFestspieleEventPageScraper {
         val subtitle = event.flightStringOrNull("advertisingLine")?.let { flightText(payload, it) }?.let(::plainText)
         return Billing(
             url = page.url,
+            festival = SECTION_FESTIVALS[page.section],
             title = title,
             type = type,
             subtitle = subtitle,
@@ -123,6 +124,7 @@ class BerlinerFestspieleEventPageScraper {
             room = billing.room,
             imageUrl = billing.imageUrl,
             sourceUrl = billing.url,
+            festivalHint = billing.festival,
             sourceId = "${EventSource.BERLINER_FESTSPIELE.sourceIdPrefix}$id",
             ticketUrl = billing.ticketUrl,
             pricePresale = billing.presale,
@@ -185,6 +187,7 @@ class BerlinerFestspieleEventPageScraper {
 
     private data class Billing(
         val url: String,
+        val festival: String?,
         val title: String,
         val type: TypedAs,
         val subtitle: String?,
@@ -240,6 +243,16 @@ class BerlinerFestspieleEventPageScraper {
                 "treffen-junge-szene" to EventType.SHOW,
                 "performing-arts-season" to EventType.SHOW,
                 "reflexe-und-reflexionen" to EventType.READING
+            )
+
+        /** The festival's name per section, for `FestivalLinker`: a title names the work, not the festival. The season is no festival. */
+        val SECTION_FESTIVALS: Map<String, String> =
+            mapOf(
+                "maerzmusik" to "MaerzMusik",
+                "jazzfest-berlin" to "Jazzfest Berlin",
+                "theatertreffen" to "Theatertreffen",
+                "treffen-junge-szene" to "Treffen junge Szene",
+                "reflexe-und-reflexionen" to "Reflexe & Reflexionen"
             )
     }
 }
