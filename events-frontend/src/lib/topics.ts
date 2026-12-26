@@ -27,6 +27,7 @@ export const TOPICS = {
   indie: { key: 'berlinIndie', filters: () => ({ genre: ['indie'] }) },
   jazz: { key: 'berlinJazz', filters: () => ({ genre: ['jazz'] }) },
   free: { key: 'berlinFree', filters: () => ({ free: true }) },
+  'open-stages': { key: 'berlinOpenStages', filters: () => ({ feature: ['open-stage'] }) },
 } as const satisfies Record<string, Topic>
 
 export type TopicSlug = keyof typeof TOPICS

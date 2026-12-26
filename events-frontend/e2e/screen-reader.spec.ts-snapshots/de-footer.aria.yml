@@ -78,6 +78,9 @@
         - link "Kostenlos":
           - /url: /de/berlin/free
       - listitem:
+        - link "Offene Bühnen":
+          - /url: /de/berlin/open-stages
+      - listitem:
         - link "Für Kinder":
           - /url: /de/for-children
   - paragraph:

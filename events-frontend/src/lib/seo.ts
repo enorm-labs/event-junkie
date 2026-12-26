@@ -41,6 +41,7 @@ export const INDEXABLE_PATHS = [
   '/berlin/indie',
   '/berlin/jazz',
   '/berlin/free',
+  '/berlin/open-stages',
   '/calendar',
   '/map',
   '/about',
