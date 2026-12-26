@@ -9,10 +9,15 @@ import { Input } from '@/components/ui/input'
 import type { SetTimes } from '@/composables/useEventForm'
 
 /**
- * The event editor's lineup: each act's stage, role, b2b slot and set times. [pick] passes a new
- * act's row up, so the editor knows its name.
+ * The event editor's lineup: each act's stage, role, b2b slot and set times. [nights] labels the
+ * nights a set can be on, and is empty on a one-night event. [pick] passes a new act's row up, so
+ * the editor knows its name.
  */
-const props = defineProps<{ eventType: EventType; nameOf: (artistId: number) => string }>()
+const props = defineProps<{
+  eventType: EventType
+  nameOf: (artistId: number) => string
+  nights: string[]
+}>()
 const emit = defineEmits<{ pick: [row: NamedRow] }>()
 const lineup = defineModel<EventArtist[]>('lineup', { required: true })
 const times = defineModel<Record<number, SetTimes>>('times', { required: true })
@@ -36,7 +41,7 @@ const knownStages = computed(() =>
 /** A new act goes to the bottom of the bill, with the role the selected type gives it. */
 function addArtist(row: NamedRow) {
   emit('pick', row)
-  times.value[row.id] ??= { start: '', end: '' }
+  times.value[row.id] ??= { day: 0, start: '', end: '' }
   stages.value[row.id] ??= ''
   b2b.value[row.id] ??= null
   const last = Math.max(-1, ...lineup.value.map((artist) => artist.billingOrder))
@@ -58,9 +63,10 @@ function removeArtist(artistId: number) {
     <h3 id="lineup-heading" class="text-sm font-medium">Lineup</h3>
     <p id="lineup-times-hint" class="text-xs text-muted-foreground">
       Set times are Berlin time. A start before the doors or start of the event is the next day, and
-      an end before its start is the day after. Acts with one b2b number play back to back on one
-      stage; a number with one act, or acts on two stages, is cleared on save. A changed stage, time
-      or b2b pins <code>lineup</code>.
+      an end before its start is the day after<template v-if="nights.length"
+        >, both counted from the night the set is on</template
+      >. Acts with one b2b number play back to back on one stage; a number with one act, or acts on
+      two stages, is cleared on save. A changed stage, time or b2b pins <code>lineup</code>.
     </p>
     <ol v-if="lineup.length" class="flex flex-col gap-1.5">
       <li
@@ -98,6 +104,16 @@ function removeArtist(artistId: number) {
         >
           <option :value="null">Solo</option>
           <option v-for="slot in b2bNumbers" :key="slot" :value="slot">b2b {{ slot }}</option>
+        </select>
+        <select
+          v-if="nights.length"
+          v-model="times[artist.artistId]!.day"
+          :aria-label="`Night of the set of ${nameOf(artist.artistId)}`"
+          aria-describedby="lineup-times-hint"
+          class="h-7 rounded-lg border border-input bg-transparent px-2 text-xs focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+          data-testid="set-night"
+        >
+          <option v-for="(label, day) in nights" :key="day" :value="day">{{ label }}</option>
         </select>
         <span class="flex items-center gap-1">
           <Input

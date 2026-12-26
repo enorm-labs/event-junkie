@@ -20,16 +20,52 @@ import {
   updateEvent,
 } from '@/api/events'
 import { fetchNames, type NameKind, type NamedRow } from '@/api/names'
-import { fromBerlinLocal, toBerlinLocal } from '@/lib/berlinTime'
+import { addDays, daysBetween, fromBerlinLocal, toBerlinLocal } from '@/lib/berlinTime'
 import { errorText } from '@/lib/errorText'
 import { useAction } from '@/composables/useAction'
 
-/** An act's set as the editor holds it: Berlin `HH:mm`, or '' for none. */
-export type SetTimes = { start: string; end: string }
+/**
+ * An act's set as the editor holds it: the night it is on, counted from the event date, and
+ * Berlin `HH:mm`, or '' for none.
+ */
+export type SetTimes = { day: number; start: string; end: string }
+
+const NO_TIMES: SetTimes = { day: 0, start: '', end: '' }
+
+/** The last night a set may name on an event with no end date, as the importer allows it. */
+const UNDATED_LAST_NIGHT = 2
 
 /** An instant as Berlin `HH:mm`, or '' for none. */
 function clockOf(instant: string | null | undefined): string {
   return toBerlinLocal(instant).slice(11)
+}
+
+/**
+ * The night of [setStart], counted from the event date: the importer's rule backwards. A start
+ * before the doors or start of the event, or before 06:00 with neither, belongs to the evening before.
+ */
+function nightOf(setStart: string, loaded: AdminEvent): number {
+  const local = toBerlinLocal(setStart)
+  const dayBreak = (loaded.doorsTime ?? loaded.startTime ?? '06:00').slice(0, 5)
+  const date = local.slice(0, 10)
+  const evening = local.slice(11) < dayBreak ? addDays(date, -1) : date
+  return Math.max(0, daysBetween(loaded.eventDate, evening))
+}
+
+const weekday = new Intl.DateTimeFormat('en-GB', { weekday: 'short', timeZone: 'UTC' })
+
+/** `Sat 2026-12-26` for a `YYYY-MM-DD` [date]: the evening a night starts on. */
+function nightLabel(date: string): string {
+  return `${weekday.format(Date.parse(`${date}T00:00:00Z`))} ${date}`
+}
+
+function setTimesOf(artist: AdminEvent['artists'][number], loaded: AdminEvent): SetTimes {
+  if (!artist.setStart) return { ...NO_TIMES, end: clockOf(artist.setEnd) }
+  return {
+    day: nightOf(artist.setStart, loaded),
+    start: clockOf(artist.setStart),
+    end: clockOf(artist.setEnd),
+  }
 }
 
 /**
@@ -101,20 +137,37 @@ export function useEventForm(eventId: () => number | null, onSaved: (event: Admi
 
   const timetableChanged = computed(() =>
     lineupIds.value.some((id) => {
-      const typed = times.value[id] ?? { start: '', end: '' }
-      const shown = shownTimes.value[id] ?? { start: '', end: '' }
-      return typed.start !== shown.start || typed.end !== shown.end
+      const typed = times.value[id] ?? NO_TIMES
+      const shown = shownTimes.value[id] ?? NO_TIMES
+      return typed.day !== shown.day || typed.start !== shown.start || typed.end !== shown.end
     }),
   )
+
+  /**
+   * The nights a set can be on, labelled by date, or none when the event has one night. Without an
+   * end date, only when a stored set is on a later night already.
+   */
+  const nights = computed(() => {
+    const loaded = event.value
+    if (!loaded) return []
+    const last = loaded.endDate
+      ? Math.max(0, daysBetween(loaded.eventDate, loaded.endDate))
+      : UNDATED_LAST_NIGHT
+    const later = Object.values(shownTimes.value).some((shown) => shown.day > 0)
+    if (last === 0 || (!loaded.endDate && !later)) return []
+    return Array.from({ length: last + 1 }, (_, day) => nightLabel(addDays(loaded.eventDate, day)))
+  })
 
   /** The slots to send, or an error naming the first act with an end but no start. */
   function timetableSlots(): TimetableSlot[] {
     return lineupIds.value.flatMap((artistId) => {
-      const { start, end } = times.value[artistId] ?? { start: '', end: '' }
+      const { day, start, end } = times.value[artistId] ?? NO_TIMES
       if (start === '' && end !== '') {
         throw new Error(`${nameOf('artists', artistId)}: a set with an end needs a start.`)
       }
-      return start === '' ? [] : [{ artistId, start, end: end === '' ? null : end }]
+      if (start === '') return []
+      // Day 0 is the importer's default, so an importer older than `day` (#7390) takes the slot.
+      return [{ artistId, ...(day > 0 ? { day } : {}), start, end: end === '' ? null : end }]
     })
   }
 
@@ -159,10 +212,7 @@ export function useEventForm(eventId: () => number | null, onSaved: (event: Admi
       .sort((a, b) => a.billingOrder - b.billingOrder)
       .map(({ artistId, role, billingOrder, stage }) => ({ artistId, role, billingOrder, stage }))
     const loadedTimes = Object.fromEntries(
-      loaded.artists.map((artist) => [
-        artist.artistId,
-        { start: clockOf(artist.setStart), end: clockOf(artist.setEnd) },
-      ]),
+      loaded.artists.map((artist) => [artist.artistId, setTimesOf(artist, loaded)]),
     )
     times.value = structuredClone(loadedTimes)
     stages.value = Object.fromEntries(
@@ -327,6 +377,7 @@ export function useEventForm(eventId: () => number | null, onSaved: (event: Admi
     description,
     lineup,
     times,
+    nights,
     stages,
     b2b,
     promoterIds,

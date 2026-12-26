@@ -2241,6 +2241,12 @@ export interface components {
              */
             artistId: number;
             /**
+             * Format: int32
+             * @description The night the set is on, counted from the event date: 0, the default, is the event date's night, 1 the next. At most the event's nights to its end date, else 2. The start and end rules apply on that night
+             * @example 1
+             */
+            day?: number;
+            /**
              * Format: time
              * @description Before the event's doors or start, or before 06:00 when it has neither, it is the next day
              * @example 23:00

@@ -217,7 +217,7 @@ export async function unpinField(
   await failOnError(response, `DELETE ${path}`)
 }
 
-/** One act's set as Berlin clock times, `HH:mm`; a null end is an open end. */
+/** One act's set as Berlin clock times, `HH:mm`, on the night `day` counts from the event date; a null end is an open end. */
 export type TimetableSlot = Schema<'TimetableSlotRequest'>
 
 /**

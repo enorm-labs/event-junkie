@@ -34,4 +34,23 @@ class TimetableClockTest {
 
         clock.instants(LocalTime.of(5, 0), null) shouldBe (Instant.parse("2026-07-05T03:00:00Z") to null)
     }
+
+    @Test
+    fun `day 1 moves a set to the next night, and its end past midnight to the morning after`() {
+        val clock = TimetableClock(LocalDate.of(2026, 12, 26), dayBreak = LocalTime.of(23, 0))
+
+        clock.instants(LocalTime.of(1, 0), LocalTime.of(4, 0), day = 1) shouldBe
+            (Instant.parse("2026-12-28T00:00:00Z") to Instant.parse("2026-12-28T03:00:00Z"))
+        clock.instants(LocalTime.of(23, 30), LocalTime.of(3, 0), day = 1) shouldBe
+            (Instant.parse("2026-12-27T22:30:00Z") to Instant.parse("2026-12-28T02:00:00Z"))
+        clock.instants(LocalTime.of(18, 0), null) shouldBe (Instant.parse("2026-12-27T17:00:00Z") to null)
+    }
+
+    @Test
+    fun `a set on a later night follows the change to summer time on that night`() {
+        val clock = TimetableClock(LocalDate.of(2027, 3, 26), dayBreak = LocalTime.of(22, 0))
+
+        clock.instants(LocalTime.of(1, 0), LocalTime.of(4, 0), day = 1) shouldBe
+            (Instant.parse("2027-03-28T00:00:00Z") to Instant.parse("2027-03-28T02:00:00Z"))
+    }
 }
