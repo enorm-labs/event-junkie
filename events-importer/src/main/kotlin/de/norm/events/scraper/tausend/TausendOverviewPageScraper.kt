@@ -33,9 +33,12 @@ import java.time.format.DateTimeParseException
  * The page carries a schema.org `MusicEvent` graph with full dates, image and Resident Advisor offer,
  * so the year-less `Do | 08.10. | 21 H` line is never read. The graph's `description` is cut at about
  * 300 characters, so the full text comes from each night's `.bt-lu-body` block, matched on the same
- * [sourceId]. The `endDate` is a fixed 3 am on every night and is not stored. A series that names a style, `Tausend House`
+ * [sourceId], or on the date alone when the block names its acts and the graph names the night (event 21561). A `TICKETS`
+ * button label at the top of the text is dropped. The `endDate` is a fixed 3 am on every night and is not stored. A series that names a style, `Tausend House`
  * or `Tausend Electronica`, is the night's genre; `Tausend Live` and a bare `Tausend` name none. A DJ night outside such a
  * series is a house night when House is the one style its text names (event 20173).
+ *
+ * A night named for its theme, `Chicago House New Year's Eve`, bills its acts in the graph's `performer` list (event 21561).
  *
  * A private booking is listed as the act `Closed Event` and is dropped (13348). The words `geschlossene Veranstaltung` alone
  * do not decide it: a public night that opens at 24 H after a booking says them too, as Le Salon Privé's does.
@@ -53,8 +56,13 @@ class TausendOverviewPageScraper {
     }
 
     /** Each night's full text by `sourceId`, in whichever language the page is in. */
-    fun descriptions(document: Document): Map<String, String?> =
-        document
+    fun descriptions(document: Document): Map<String, String?> {
+        val graphIds =
+            document
+                .jsonLdEvents()
+                .mapNotNull { node -> graphId(node) }
+                .groupBy({ it.first }, { it.second })
+        return document
             .select(".bt-lu-body")
             .mapNotNull { body ->
                 val start = body.selectFirst(".bt-lu-date time[datetime]")?.attr("datetime")?.let(::nightStart)
@@ -64,10 +72,21 @@ class TausendOverviewPageScraper {
                     body
                         .select(".bt-lu-text p")
                         .map { it.text().trim() }
-                        .filter { it.isNotBlank() }
+                        .filter { it.isNotBlank() && !it.equals(TICKETS_LABEL, ignoreCase = true) }
                         .joinToString("\n")
-                sourceId(start.date, name) to text.ifBlank { null }
+                val byName = sourceId(start.date, name)
+                val onDate = graphIds[start.date].orEmpty()
+                val id = if (byName !in onDate && onDate.size == 1) onDate.single() else byName
+                id to text.ifBlank { null }
             }.toMap()
+    }
+
+    /** The night's date and `sourceId` as [parseNight] keys it. */
+    private fun graphId(node: JsonNode): Pair<LocalDate, String>? {
+        val (act, _) = splitName(node.schemaName() ?: return null)
+        val date = node.stringOrNull("startDate")?.let(::nightStart)?.date ?: return null
+        return date to sourceId(date, act)
+    }
 
     private fun parseNight(
         node: JsonNode,
@@ -106,8 +125,24 @@ class TausendOverviewPageScraper {
             sourceId = id,
             ticketUrl = node.schemaOffers().firstNotNullOfOrNull { offer -> offer.stringOrNull("url")?.takeIf { it.startsWith("http") } },
             status = node.schemaStatus(),
-            artists = artists(act, series, eventType, description)
+            artists = performers(node, act, eventType) ?: artists(act, series, eventType, description)
         )
+    }
+
+    /** The graph's acts when none of them is the night's name, else null: most nights name the one act they bill. */
+    private fun performers(
+        node: JsonNode,
+        act: String,
+        eventType: String
+    ): List<ScrapedArtist>? {
+        val performer = node.path("performer")
+        val names =
+            (if (performer.isArray) performer.toList() else listOf(performer))
+                .mapNotNull { it.stringOrNull("name")?.trim() }
+                .filterNot { isNonArtistName(it) }
+        if (names.isEmpty() || names.any { it.equals(act, ignoreCase = true) }) return null
+        val role = if (eventType == EventType.CONCERT.name) ArtistRole.HEADLINER else ArtistRole.DJ
+        return names.map { ScrapedArtist(name = it, role = role) }
     }
 
     /** A text with another style is left to the derivation, which a genre here would switch off. */
@@ -190,6 +225,7 @@ class TausendOverviewPageScraper {
         /** The text is German, where a capital `House` is the style: `Facetten von House`. `House of …` is a name. */
         private val HOUSE_IN_TEXT = Regex("""\bHouse\b(?!\s+of\b)""")
         private const val CLOSED_EVENT_ACT = "Closed Event"
+        private const val TICKETS_LABEL = "TICKETS"
         private val LIVE_WITH_DJ = Regex("""(.+?)\s+&\s+(DJ\s+.+)""")
         private val LIVE_AND_DJ_SET_CREDIT = Regex("""·\s*([^·\n]+?)\s+live\s+&\s+([^·\n]+?)\s+DJ-Set\s*·""", RegexOption.IGNORE_CASE)
         private const val LOCAL_DATE_TIME_LENGTH = 19
