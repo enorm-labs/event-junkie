@@ -1,5 +1,6 @@
 package de.norm.events.scraper.bkatheater
 
+import de.norm.events.event.ArtistRole
 import de.norm.events.event.EventType
 import de.norm.events.scraper.COMPACT_DATE
 import de.norm.events.scraper.EventSource
@@ -197,7 +198,8 @@ internal fun bkaEventType(badges: List<String>): String? {
  * Nightstand:`), except for a house series, whose programme line names the act. A heading with no
  * colon names a production, and bills nobody unless the night is a concert. A `präsentiert` names
  * the presenting act, `& Friends` or `und Band` its unnamed company, and a `liebt …` tail the act's
- * series: `Schwester Cordula liebt Groschenromane` bills Schwester Cordula (event 17056).
+ * series: `Schwester Cordula liebt Groschenromane` bills Schwester Cordula (event 17056). A party heading
+ * (`Die Party geht weiter:`) names the night, and its programme line names the DJs as one act (#7377).
  */
 internal fun bkaActs(
     act: String?,
@@ -205,6 +207,11 @@ internal fun bkaActs(
     title: String,
     eventType: String?
 ): List<ScrapedArtist> {
+    if (act != null && programme != null && PARTY_HEADING.containsMatchIn(act)) {
+        return listOf(programme.replace(DJ_LABEL, "").trim())
+            .filterNot { it.isBlank() || isNonArtistName(it) }
+            .map { ScrapedArtist(name = it, role = ArtistRole.DJ, titleDerived = true) }
+    }
     val names =
         when {
             act != null && act.lowercase() in HOUSE_SERIES -> programme
@@ -229,6 +236,8 @@ private val HOUSE_SERIES = setOf("unerhörte musik", "intervention berlin")
 private val PRESENTS = Regex("""\s+präsentiert$""", RegexOption.IGNORE_CASE)
 private val UNNAMED_COMPANY = Regex("""\s+(?:&|und)\s+(?:friends|band)$""", RegexOption.IGNORE_CASE)
 private val SERIES_TAIL = Regex("""\s+liebt\s+\S.*$""", RegexOption.IGNORE_CASE)
+private val PARTY_HEADING = Regex("""\bparty\b""", RegexOption.IGNORE_CASE)
+private val DJ_LABEL = Regex("""^djs?(?:\s+team)?\s+""", RegexOption.IGNORE_CASE)
 private val VERSUS = Regex("""\s+(?:versus|vs\.?)\s+""", RegexOption.IGNORE_CASE)
 
 private val COMEDY_STEMS = listOf("comedy", "komedy", "kabarett", "kasperett", "impro", "stand-up", "satir")

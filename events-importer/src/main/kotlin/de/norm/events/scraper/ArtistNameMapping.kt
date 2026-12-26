@@ -39,10 +39,20 @@ fun stripSeriesPrefix(title: String): String {
 private val ARTIST_FRAMING_PREFIX =
     Regex("""^(?:a\s+night\s+with|an\s+evening\s+with|ein\s+abend\s+mit)\s+""", RegexOption.IGNORE_CASE)
 
+/** A premiere frame around the act and the room it plays: `Premiere von Queen Amber im ART Stalker` (#7377). */
+private val PREMIERE_FRAME = Regex("""^(?:welt|berlin)?premiere\s+(?:von|of)\s+(.+?)\s+(?:im|in\s+der|in|at)\s+\S.*$""", RegexOption.IGNORE_CASE)
+
 private fun stripFramingPrefix(name: String): String {
     val stripped = name.replaceFirst(ARTIST_FRAMING_PREFIX, "").trim()
-    return stripped.ifBlank { name.trim() }
+    val unframed = PREMIERE_FRAME.matchEntire(stripped)?.groupValues?.get(1) ?: stripped
+    return unframed.ifBlank { name.trim() }
 }
+
+/**
+ * A talk format named for its room, before the colon: `Talk im Festsaal: Wetten auf 2027` (#7377). What follows is the topic,
+ * so the title bills only the [performersListed] names there, or nobody.
+ */
+private val TALK_FORMAT_HEAD = Regex("""^(?:talk|gespräch|podcast)\s+(?:im|in\s+der|am)\s+[^:]+:\s*(.+)$""", RegexOption.IGNORE_CASE)
 
 /**
  * A leading role label that specifically marks a support billing, narrower than
@@ -104,6 +114,7 @@ fun headlinersFromTitle(
     if (isScoreConcertTitle(title) || isTributeShowTitle(title)) return emptyList()
     // Same conclusion, reached structurally: the subtitle credits the label and the title repeats it.
     if (isPresenterOwnEventTitle(title, subtitle)) return emptyList()
+    TALK_FORMAT_HEAD.find(title.trim())?.let { return performersListed(it.groupValues[1]) }
     anniversaryQuotedAct(title)?.let { return it }
     if (unpackWithFrame) withFrameActs(title)?.let { return it }
     // `<act> feat. <guest>` mid-title: the guest is billed GUEST, the act goes on (#305, #5359).
@@ -120,11 +131,25 @@ fun headlinersFromTitle(
                 // The role is decided from the *raw* segment, before its label is stripped: a title
                 // that bills "… + Support: A.A. Williams" names a support act, not a second headliner.
                 val role = if (SUPPORT_ROLE_PREFIX.containsMatchIn(segment.trim())) ArtistRole.SUPPORT else ArtistRole.HEADLINER
-                stripFramingPrefix(stripArtistPrefix(stripArtistSuffix(segment))) to role
+                dashHeadNamedIn(stripFramingPrefix(stripArtistPrefix(stripArtistSuffix(segment))), description) to role
             }.filterNot { (name, _) -> isNonArtistName(name) }
             .map { (name, role) -> ScrapedArtist(name = name, role = role, titleDerived = true) }
     // `Jazz Night ft. Flow Rea`: with the night's name dropped, the guests are the whole bill (#3160).
     return if (heads.isEmpty()) guests.map { it.copy(role = ArtistRole.HEADLINER) } else featuring(heads, guests)
+}
+
+/**
+ * The person's name before a dash when [description] names that person on their own: `Yorick Thiede - Polygon`, whose copy
+ * reads `Yorick Thiedes zweitem Programm` (#7377). Without that evidence a dashed name stays whole, as `Sinem - Hatun` does.
+ */
+fun dashHeadNamedIn(
+    name: String,
+    description: String?
+): String {
+    val dash = DASH_SEPARATOR.find(name) ?: return name
+    val head = name.substring(0, dash.range.first).trim()
+    if (description.isNullOrBlank() || !isPersonShaped(head) || description.contains(name, ignoreCase = true)) return name
+    return nameSpelledIn(head, description, shoutedWord = false) ?: name
 }
 
 /**

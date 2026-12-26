@@ -5,6 +5,7 @@ import de.norm.events.event.EventType
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.WHITESPACE
 import de.norm.events.scraper.buildArtistsForEventType
+import de.norm.events.scraper.dashHeadNamedIn
 import de.norm.events.scraper.descriptionText
 import de.norm.events.scraper.inferConcertVenueType
 import de.norm.events.scraper.isNonArtistName
@@ -62,13 +63,17 @@ internal fun modusLineup(
         NUMBERED_SESSION.containsMatchIn(title) -> emptyList()
         isShowRecording(title) -> emptyList()
         isTryOut(title) && eventType == EventType.COMEDY.name -> tryOutLineup(title, description)
-        else -> rosterLineup(description).takeIf { eventType in ROSTER_TYPES && it.isNotEmpty() } ?: titleLineup(title, eventType)
+        else -> rosterLineup(description).takeIf { eventType in ROSTER_TYPES && it.isNotEmpty() } ?: titleLineup(title, eventType, description?.text())
     }
 
+/** The description backs a dashed title's head: `Yorick Thiede - Polygon` bills Yorick Thiede (#7377). */
 private fun titleLineup(
     title: String,
-    eventType: String
-): List<ScrapedArtist> = buildArtistsForEventType(withoutSeriesName(title, eventType), subtitle = null, eventType = eventType, unpackWithFrame = true)
+    eventType: String,
+    description: String?
+): List<ScrapedArtist> =
+    buildArtistsForEventType(withoutSeriesName(title, eventType), subtitle = null, eventType = eventType, unpackWithFrame = true)
+        .map { it.copy(name = dashHeadNamedIn(it.name, description)) }
 
 /**
  * A comedian's try-out, `Fred Costea – ZWEI (Try-Out)`: the act before the dash, the programme after it, and the

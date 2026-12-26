@@ -107,6 +107,15 @@ class ModusComedySeriesTest {
     }
 
     @Test
+    fun `a dashed title bills the comedian its description names`() {
+        // #7377: the page's copy names the act and the programme apart.
+        val html = """<p>In der Mitte von Yorick Thiedes zweitem Programm "Polygon" gibt es eine Pause!</p>"""
+        val description = Jsoup.parseBodyFragment("""<div class="event-description">$html</div>""").selectFirst(".event-description")
+        val title = "Yorick Thiede - Polygon"
+        modusLineup(title, modusEventType(title), description).map { it.name } shouldBe listOf("Yorick Thiede")
+    }
+
+    @Test
     fun `keeps an act's dash-joined tour or record name as before`() {
         listOf("Yorick Thiede - Polygon", "Andy Strauß - Dosenpfandbetrug", "Spree vom Weizen - Poetry Slam & Stand Up Show").forEach { title ->
             val eventType = modusEventType(title)
