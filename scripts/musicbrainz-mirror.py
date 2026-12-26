@@ -6,16 +6,18 @@
     python3 scripts/musicbrainz-mirror.py load --if-older 7   # only when the loaded dump is more than 7 days old
     python3 scripts/musicbrainz-mirror.py status           # dump, age, row counts, file size
     python3 scripts/musicbrainz-mirror.py lookup 'Accept'  # the candidates musicbrainz-match.py would weigh, as JSON
+    python3 scripts/musicbrainz-mirror.py links <mbid>     # the artist's URL relationships, as JSON
 
 For local tools only. The importer's artist tick asks musicbrainz.org and never reads this file (ADR-031).
 `musicbrainz-match.py` and `musicbrainz-review.py collect` read it through `--source`.
 
 `load` reads `LATEST` from the full-export directory and streams two archives of that dump. From
-`mbdump.tar.bz2` (CC0) it keeps `area`, `artist`, `artist_alias`, `artist_type` and `iso_3166_1`. From
-`mbdump-derived.tar.bz2` it keeps `artist_tag` and `tag`. The members are in alphabetical order, so each
-stream stops after the last member it needs: on 2026-12-26 that was about 50 seconds of each archive, not
-its 7.9 GB and 540 MB. The mirror is built in a new file and renamed over the old one only when complete,
-so a failed load keeps the previous mirror.
+`mbdump.tar.bz2` (CC0) it keeps `area`, `artist`, `artist_alias`, `artist_type` and `iso_3166_1`, and joins
+`l_artist_url`, `link`, `link_type` and `url` into one `url_rel` row per artist link, the links step C reads.
+From `mbdump-derived.tar.bz2` it keeps `artist_tag` and `tag`. The members are in alphabetical order, so each
+stream stops after the last member it needs. `url` comes late, so the core archive is read almost whole.
+The mirror is built in a new file and renamed over the old one only when complete, so a failed load keeps
+the previous mirror.
 
 **The tags are CC BY-NC-SA, and they are for a person's review only.** No tag from this file goes into a
 database, a fixture, a commit or a published page. Showing tags on the site needs attribution, share-alike
@@ -45,7 +47,7 @@ from match_spike import fold  # noqa: E402
 
 HERE = pathlib.Path(__file__).resolve().parent
 EXPORTS = "https://data.metabrainz.org/pub/musicbrainz/data/fullexport/"
-CORE = ("area", "artist", "artist_alias", "artist_type", "iso_3166_1")
+CORE = ("area", "artist", "artist_alias", "artist_type", "iso_3166_1", "l_artist_url", "link", "link_type", "url")
 DERIVED = ("artist_tag", "tag")
 TOP_TAGS = 10
 BATCH = 50_000
@@ -65,9 +67,24 @@ CREATE TABLE alias (artist INTEGER NOT NULL, name TEXT NOT NULL, sort_name TEXT)
 CREATE TABLE tag (id INTEGER PRIMARY KEY, name TEXT NOT NULL);
 CREATE TABLE artist_tag (artist INTEGER NOT NULL, tag INTEGER NOT NULL, count INTEGER NOT NULL);
 CREATE TABLE names (folded TEXT NOT NULL, artist INTEGER NOT NULL, PRIMARY KEY (folded, artist)) WITHOUT ROWID;
+CREATE TABLE artist_url (
+    artist INTEGER NOT NULL, link INTEGER NOT NULL, url INTEGER NOT NULL, link_order INTEGER NOT NULL
+);
+CREATE TABLE link (id INTEGER PRIMARY KEY, link_type INTEGER NOT NULL, ended INTEGER NOT NULL);
+CREATE TABLE link_type (id INTEGER PRIMARY KEY, name TEXT NOT NULL);
+CREATE TABLE url (id INTEGER PRIMARY KEY, url TEXT NOT NULL);
+"""
+# The four relationship tables become this one, in the order the API lists an artist's url-rels.
+URL_REL = """
+CREATE TABLE url_rel AS
+SELECT au.artist, lt.name AS type, u.url, l.ended, au.link_order
+  FROM artist_url au JOIN link l ON l.id = au.link JOIN link_type lt ON lt.id = l.link_type JOIN url u ON u.id = au.url;
+DROP TABLE artist_url; DROP TABLE link; DROP TABLE link_type; DROP TABLE url;
+CREATE INDEX url_rel_artist ON url_rel (artist);
 """
 INDEXES = """
 CREATE INDEX alias_artist ON alias (artist);
+CREATE INDEX artist_gid ON artist (gid);
 CREATE INDEX artist_tag_artist ON artist_tag (artist);
 """
 
@@ -125,7 +142,9 @@ def folded_names(pairs) -> list:
     return [(f, artist) for artist, name in pairs if name and (f := fold(name))]
 
 
-def load_member(db, name: str, stream) -> None:
+def load_member(db, name: str, stream, wanted: dict) -> None:
+    """Load one member. `wanted` collects the link and url ids `l_artist_url` names, so the far larger
+    `link` and `url` keep only those rows."""
     for rows in batches(copy_rows(stream)):
         if name == "area":
             put(db, "area", [(r[0], r[2]) for r in rows])
@@ -144,18 +163,29 @@ def load_member(db, name: str, stream) -> None:
             put(db, "names", folded_names([(r[1], r[2]) for r in rows]))
         elif name == "artist_tag":
             put(db, "artist_tag", [(r[0], r[1], r[2]) for r in rows])
+        elif name == "l_artist_url":
+            put(db, "artist_url", [(r[2], r[1], r[3], r[6]) for r in rows])
+            wanted.setdefault("link", set()).update(int(r[1]) for r in rows)
+            wanted.setdefault("url", set()).update(int(r[3]) for r in rows)
+        elif name == "link":
+            put(db, "link", [(r[0], r[1], r[10] == "t") for r in rows if int(r[0]) in wanted.get("link", ())])
+        elif name == "link_type":
+            put(db, "link_type", [(r[0], r[6]) for r in rows if (r[4], r[5]) == ("artist", "url")])
+        elif name == "url":
+            put(db, "url", [(r[0], r[2]) for r in rows if int(r[0]) in wanted.get("url", ())])
 
 
 def stream_members(db, url: str, wanted: tuple, agent: str) -> None:
     """Load each wanted member of the archive at `url`, and stop reading after the last one."""
     left = set(wanted)
+    ids: dict = {}
     with fetch(url, agent) as response, tarfile.open(fileobj=response, mode="r|bz2") as archive:
         for member in archive:
             name = member.name.rsplit("/", 1)[-1]
             if not member.name.startswith("mbdump/") or name not in left:
                 continue
             print(f"  {name} ({member.size / 1e6:.0f} MB)", file=sys.stderr)
-            load_member(db, name, archive.extractfile(member))
+            load_member(db, name, archive.extractfile(member), ids)
             left.discard(name)
             if not left:
                 return
@@ -193,7 +223,7 @@ def load(path: pathlib.Path, exports: str, force: bool, if_older: int | None = N
         db.executescript("PRAGMA journal_mode = OFF; PRAGMA synchronous = OFF;" + SCHEMA)
         stream_members(db, f"{exports}{dump}/mbdump.tar.bz2", CORE, agent)
         stream_members(db, f"{exports}{dump}/mbdump-derived.tar.bz2", DERIVED, agent)
-        db.executescript(INDEXES)
+        db.executescript(INDEXES + URL_REL)
         db.executemany(
             "INSERT INTO meta VALUES (?, ?)", [("dump", dump), ("loaded_at", started.isoformat(timespec="seconds"))]
         )
@@ -259,6 +289,16 @@ def lookup(db, name: str) -> list:
     return candidates
 
 
+def links(db, mbid: str) -> list:
+    """The artist's URL relationships, in the API's order: type, url and whether it ended."""
+    rows = db.execute(
+        """SELECT r.type, r.url, r.ended FROM url_rel r JOIN artist a ON a.id = r.artist
+            WHERE a.gid = ? ORDER BY r.link_order, r.type, r.url""",
+        (mbid,),
+    ).fetchall()
+    return [{"type": kind, "url": url, "ended": bool(ended)} for kind, url, ended in rows]
+
+
 def status(path: pathlib.Path) -> int:
     dump = stored_dump(path)
     if dump is None:
@@ -266,7 +306,10 @@ def status(path: pathlib.Path) -> int:
         return EXIT_NO_MIRROR
     with sqlite3.connect(f"file:{path}?mode=ro", uri=True) as db:
         loaded = db.execute("SELECT value FROM meta WHERE key = 'loaded_at'").fetchone()[0]
-        counts = {t: db.execute(f"SELECT count(*) FROM {t}").fetchone()[0] for t in ("artist", "alias", "artist_tag")}
+        # A mirror loaded before url_rel existed has no such table; `load --force` adds it.
+        held = {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
+        tables = [t for t in ("artist", "alias", "artist_tag", "url_rel") if t in held]
+        counts = {t: db.execute(f"SELECT count(*) FROM {t}").fetchone()[0] for t in tables}
     print(f"dump       {dump} ({dump_age_days(dump)} days old), loaded {loaded}")
     print(f"file       {path}, {path.stat().st_size / 1e6:.0f} MB")
     print("rows       " + ", ".join(f"{t} {n:,}" for t, n in counts.items()))
@@ -283,6 +326,8 @@ def main(argv=None) -> int:
     sub.add_parser("status", help="the loaded dump, its age, the row counts and the file size")
     lookup_cmd = sub.add_parser("lookup", help="the candidates for one name, as JSON")
     lookup_cmd.add_argument("name")
+    links_cmd = sub.add_parser("links", help="one artist's URL relationships, by MBID, as JSON")
+    links_cmd.add_argument("mbid")
     args = parser.parse_args(argv)
 
     path = db_path()
@@ -294,7 +339,8 @@ def main(argv=None) -> int:
         print(f"musicbrainz-mirror: no mirror at {path}", file=sys.stderr)
         return EXIT_NO_MIRROR
     with sqlite3.connect(f"file:{path}?mode=ro", uri=True) as db:
-        print(json.dumps(lookup(db, args.name), indent=1, ensure_ascii=False))
+        found = links(db, args.mbid) if args.command == "links" else lookup(db, args.name)
+        print(json.dumps(found, indent=1, ensure_ascii=False))
     return 0
 
 

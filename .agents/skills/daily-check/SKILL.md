@@ -46,7 +46,13 @@ for env in staging production; do                    # 1c: every alert that fire
   scripts/o2-query.sh "$env" sql "SELECT _timestamp, alert, value FROM alert_history ORDER BY _timestamp DESC LIMIT 200" --hours "$HOURS"
 done
 scripts/tem-quota.sh                                 # 1d: the month's product mail against the Scaleway quota
-python3 scripts/musicbrainz-mirror.py load --if-older 7   # 1e: the local MusicBrainz mirror, reloaded once a week
+```
+
+**Step 1e reloads the local MusicBrainz mirror once a week.** A load reads about 8 GB and takes more than an hour, so run it in the background
+and go on. The old mirror serves until the new one is complete.
+
+```sh
+python3 scripts/musicbrainz-mirror.py load --if-older 7
 ```
 
 A pod not Ready, a Flux object not reconciled, or staging behind the newest snapshot is a finding. `scripts/cluster-state.sh <env>` is the full picture of
