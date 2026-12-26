@@ -20,7 +20,8 @@ import org.jsoup.nodes.Element
  * [description] says `sounds by` is a DJ night (`Off-Season`, event 14869). A bare `DJ` is no cue:
  * a band's blurb mentions one too. A `… - Aufzeichnung` is the recording of a show: COMEDY when its
  * description names comedy, as event 15566's YouTube show does, else SHOW. A `(Try-Out)` whose description names jokes or
- * comedy is a comedian testing a new programme: COMEDY (event 18564).
+ * comedy is a comedian testing a new programme: COMEDY (event 18564). Any other title whose description names a comedian's
+ * trade ([COMEDIAN_CUE]) is a solo programme: COMEDY, as `Yorick Thiede - Polygon` is (#7402).
  */
 internal fun modusEventType(
     title: String,
@@ -40,10 +41,20 @@ internal fun modusEventType(
         }
 
         else -> {
-            inferConcertVenueType(title).let { type ->
-                if (type == EventType.CONCERT.name && description != null && SOUNDS_BY.containsMatchIn(description)) EventType.PARTY.name else type
-            }
+            concertOrDescribedType(inferConcertVenueType(title), description)
         }
+    }
+
+/** A concert the description shows to be a DJ night ([SOUNDS_BY]) or a comedian's programme ([COMEDIAN_CUE]); any other type as given. */
+private fun concertOrDescribedType(
+    type: String,
+    description: String?
+): String =
+    when {
+        type != EventType.CONCERT.name || description == null -> type
+        SOUNDS_BY.containsMatchIn(description) -> EventType.PARTY.name
+        COMEDIAN_CUE.containsMatchIn(description) -> EventType.COMEDY.name
+        else -> type
     }
 
 /**
@@ -66,14 +77,23 @@ internal fun modusLineup(
         else -> rosterLineup(description).takeIf { eventType in ROSTER_TYPES && it.isNotEmpty() } ?: titleLineup(title, eventType, description?.text())
     }
 
-/** The description backs a dashed title's head: `Yorick Thiede - Polygon` bills Yorick Thiede (#7377). */
+/**
+ * The description backs a dashed title's head: `Yorick Thiede - Polygon` bills Yorick Thiede (#7377). A comedy title
+ * reads its act from the description too (`Ludwig Benecke`, #7402). A concert's does not, because it would change how
+ * a comma bill splits.
+ */
 private fun titleLineup(
     title: String,
     eventType: String,
     description: String?
 ): List<ScrapedArtist> =
-    buildArtistsForEventType(withoutSeriesName(title, eventType), subtitle = null, eventType = eventType, unpackWithFrame = true)
-        .map { it.copy(name = dashHeadNamedIn(it.name, description)) }
+    buildArtistsForEventType(
+        withoutSeriesName(title, eventType),
+        subtitle = null,
+        eventType = eventType,
+        description = description.takeUnless { eventType == EventType.CONCERT.name },
+        unpackWithFrame = true
+    ).map { it.copy(name = dashHeadNamedIn(it.name, description)) }
 
 /**
  * A comedian's try-out, `Fred Costea – ZWEI (Try-Out)`: the act before the dash, the programme after it, and the
@@ -156,6 +176,9 @@ private val SOUNDS_BY = Regex("""\bsounds\s+by\b""", RegexOption.IGNORE_CASE)
 private fun isShowRecording(title: String): Boolean = SHOW_RECORDING.containsMatchIn(title)
 
 private val SHOW_RECORDING = Regex("""\s[-–]\s*Aufzeichnung\s*$""", RegexOption.IGNORE_CASE)
+
+/** A comedian's trade in a description: `der Internet-Nischen-Comedian`, `Ist es Comedy? Ist es Kabarett?`. */
+private val COMEDIAN_CUE = Regex("""\b(?:comedy|comedian(?:in)?|kabarett\w*|stand[\s-]?up)\b""", RegexOption.IGNORE_CASE)
 
 private val COMEDY_WORD = Regex("""\bcomedy\b""", RegexOption.IGNORE_CASE)
 
