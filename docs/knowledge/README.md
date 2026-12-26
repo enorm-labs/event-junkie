@@ -13,21 +13,26 @@ the reader they are written for.
 
 ## The notes
 
-| File                                         | What it covers                                                      | Read by                         |
-| -------------------------------------------- | ------------------------------------------------------------------- | ------------------------------- |
-| [type-comedy.md](type-comedy.md)             | Stand-up, Kabarett and improv in Berlin: the formats, the rooms     | `/instagram-post` (spotlight)   |
-| [genre-jazz.md](genre-jazz.md)               | Jazz in Berlin: the clubs, the sessions, the festivals              | `/instagram-post` (spotlight)   |
-| [genre-rock.md](genre-rock.md)               | The rock family, indie included: the rooms, what our data shows     | `/instagram-post` (spotlight)   |
-| [genre-techno.md](genre-techno.md)           | Techno: the history that still shows, the formats, late listings    | `/instagram-post` (spotlight)   |
-| [genre-hip-hop.md](genre-hip-hop.md)         | The hip-hop family and R&B: the labels, concerts against parties    | `/instagram-post` (spotlight)   |
-| [genre-punk.md](genre-punk.md)               | The punk family: SO36, KØPI, the festival, what our data shows      | `/instagram-post` (spotlight)   |
-| [scene-door-policy.md](scene-door-policy.md) | How a club door works, the operator's advice, the rules for a post  | `/instagram-post`               |
-| [scene-photo-rules.md](scene-photo-rules.md) | Why clubs ban photos, and what a post can show                      | `/instagram-post` (cover photo) |
-| [scene-formats.md](scene-formats.md)         | The formats of a club night, and how each shows in our data         | `/instagram-post`               |
-| [scene-vocabulary.md](scene-vocabulary.md)   | The words a caption uses and avoids, and the rules for queer spaces | `/instagram-post` (caption)     |
-| [berlin-calendar.md](berlin-calendar.md)     | The recurring dates of the Berlin year, and the holiday rules       | `/instagram-post` (big date)    |
-| [berlin-districts.md](berlin-districts.md)   | The district names we use, and what each district holds             | `/instagram-post`               |
-| [berlin-customs.md](berlin-customs.md)       | Start times, getting home, Spätis, cash, bottle deposits            | `/instagram-post`               |
+| File                                         | What it covers                                                        | Read by                                 |
+| -------------------------------------------- | --------------------------------------------------------------------- | --------------------------------------- |
+| [type-comedy.md](type-comedy.md)             | Stand-up, Kabarett and improv in Berlin: the formats, the rooms       | `/instagram-post` (spotlight)           |
+| [type-reading.md](type-reading.md)           | Readings, talks, slams and Lesebühnen, the rooms, what our data shows | `/instagram-post` (`spotlight-reading`) |
+| [type-festival.md](type-festival.md)         | How to find a festival in our data, and the May festivals             | `/instagram-post` (`festivals-may`)     |
+| [type-party.md](type-party.md)               | Club nights in our data, with links to the scene and genre notes      | `/instagram-post`                       |
+| [type-concert.md](type-concert.md)           | The concert formats, what our data shows, links to the genre notes    | `/instagram-post`                       |
+| [type-quiz.md](type-quiz.md)                 | Pub quizzes and game nights, the rooms, the language                  | `/instagram-post`                       |
+| [genre-jazz.md](genre-jazz.md)               | Jazz in Berlin: the clubs, the sessions, the festivals                | `/instagram-post` (spotlight)           |
+| [genre-rock.md](genre-rock.md)               | The rock family, indie included: the rooms, what our data shows       | `/instagram-post` (spotlight)           |
+| [genre-techno.md](genre-techno.md)           | Techno: the history that still shows, the formats, late listings      | `/instagram-post` (spotlight)           |
+| [genre-hip-hop.md](genre-hip-hop.md)         | The hip-hop family and R&B: the labels, concerts against parties      | `/instagram-post` (spotlight)           |
+| [genre-punk.md](genre-punk.md)               | The punk family: SO36, KØPI, the festival, what our data shows        | `/instagram-post` (spotlight)           |
+| [scene-door-policy.md](scene-door-policy.md) | How a club door works, the operator's advice, the rules for a post    | `/instagram-post`                       |
+| [scene-photo-rules.md](scene-photo-rules.md) | Why clubs ban photos, and what a post can show                        | `/instagram-post` (cover photo)         |
+| [scene-formats.md](scene-formats.md)         | The formats of a club night, and how each shows in our data           | `/instagram-post`                       |
+| [scene-vocabulary.md](scene-vocabulary.md)   | The words a caption uses and avoids, and the rules for queer spaces   | `/instagram-post` (caption)             |
+| [berlin-calendar.md](berlin-calendar.md)     | The recurring dates of the Berlin year, and the holiday rules         | `/instagram-post` (big date)            |
+| [berlin-districts.md](berlin-districts.md)   | The district names we use, and what each district holds               | `/instagram-post`                       |
+| [berlin-customs.md](berlin-customs.md)       | Start times, getting home, Spätis, cash, bottle deposits              | `/instagram-post`                       |
 
 ## File names
 
