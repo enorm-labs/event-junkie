@@ -45,7 +45,7 @@ Checked: 2026-12-26
 On 2026-12-26, these were the listings for January to March 2027:
 
 - A-Trane listed the most jazz events, far ahead of Donau115, Gretchen and the Zig Zag Jazz Club.
-- Quasimodo listed only a few. It can have more on its own site, so check it before calling it quiet.
+- Quasimodo listed only a few. Its own site listed the same 24 events, most of them parties and rock. Jazz is a small part of its programme now.
 - Jazz is spread over the week. Friday and Thursday are the busiest days, and Sunday is busy too.
 - About one jazz event in eight was free, for example a piano night in a bar or a Sunday session in a pub.
 - Many jazz events also carry soul, funk, blues or swing. A post that says "jazz" must check the line-up.
