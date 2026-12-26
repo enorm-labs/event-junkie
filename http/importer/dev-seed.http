@@ -6176,6 +6176,68 @@ Accept: application/json
 %}
 
 # ————————————————————————————————————————————————————————————
+# Haus der Berliner Festspiele
+# ————————————————————————————————————————————————————————————
+
+### --- Create Haus der Berliner Festspiele venue ---
+POST {{importer-host}}/api/admin/venues
+Content-Type: application/json
+
+{
+    "name": "Haus der Berliner Festspiele",
+    "city": "Berlin",
+    "postalCode": "10719",
+    "district": "wilmersdorf",
+    "address": "Schaperstraße 24",
+    "latitude": 52.4983,
+    "longitude": 13.3284,
+    "websiteUrl": "https://www.berlinerfestspiele.de",
+    "instagramUrl": "https://www.instagram.com/berlinerfestspiele/",
+    "description": "The Berliner Festspiele's theatre in Wilmersdorf, built by Fritz Bornemann for the Freie Volksbühne and opened under Erwin Piscator in 1963. It hosts MaerzMusik, Jazzfest Berlin, the Theatertreffen and the Treffen junge Szene, with talks and guest productions between them.",
+    "descriptionLanguage": "en",
+    "descriptionAlt": "Das Theater der Berliner Festspiele in Wilmersdorf, von Fritz Bornemann für die Freie Volksbühne gebaut und 1963 unter Erwin Piscator eröffnet. Hier finden MaerzMusik, das Jazzfest Berlin, das Theatertreffen und das Treffen junge Szene statt, dazwischen Gespräche und Gastspiele.",
+    "descriptionAltLanguage": "de",
+    "venueTypes": ["theatre", "live-venue"]
+}
+
+> {%
+    client.global.set("venue_id_haus_der_berliner_festspiele", response.body.id);
+    client.test("Haus der Berliner Festspiele venue created", function () {
+        client.assert(response.status === 201, "Expected 201 but got " + response.status);
+    });
+%}
+
+### --- Create Haus der Berliner Festspiele event source ---
+POST {{importer-host}}/api/admin/event-sources
+Content-Type: application/json
+
+{
+    "venueId": {{venue_id_haus_der_berliner_festspiele}},
+    "name": "Haus der Berliner Festspiele",
+    "url": "https://www.berlinerfestspiele.de/",
+    "sourceType": "BERLINER_FESTSPIELE",
+    "enabled": true,
+    "importIntervalMinutes": 1440,
+    "maxRetries": 3
+}
+
+> {%
+    client.test("Haus der Berliner Festspiele event source created", function () {
+        client.assert(response.status === 201, "Expected 201 but got " + response.status);
+    });
+%}
+
+### --- Trigger initial Haus der Berliner Festspiele import ---
+POST {{importer-host}}/api/admin/event-sources/haus-der-berliner-festspiele/import
+Accept: application/json
+
+> {%
+    client.test("Haus der Berliner Festspiele import triggered", function () {
+        client.assert(response.status === 202, "Expected 202 but got " + response.status);
+    });
+%}
+
+# ————————————————————————————————————————————————————————————
 # Haus der Statistik
 # ————————————————————————————————————————————————————————————
 

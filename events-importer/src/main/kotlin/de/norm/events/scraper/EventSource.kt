@@ -88,6 +88,9 @@ enum class EventSource {
     /** Berliner Ensemble – Bertolt Brecht's theatre in the Theater am Schiffbauerdamm, where The Threepenny Opera premiered in 1928. */
     BERLINER_ENSEMBLE,
 
+    /** Haus der Berliner Festspiele – Fritz Bornemann's 1963 theatre in Wilmersdorf, home of MaerzMusik, Jazzfest Berlin and the Theatertreffen. */
+    BERLINER_FESTSPIELE,
+
     /** Bi Nuu Berlin – a live-music club under the U-Bahn viaduct at Schlesisches Tor. */
     BINUU,
 
