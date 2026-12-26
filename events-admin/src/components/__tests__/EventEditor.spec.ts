@@ -158,6 +158,7 @@ async function submit() {
 afterEach(() => {
   document.body.innerHTML = ''
   vi.clearAllMocks()
+  vi.useRealTimers()
 })
 
 /** A night at 23:00 CET with one timed act and one untimed one. */
@@ -1050,6 +1051,9 @@ describe('EventEditor "Our pick until" (#3064)', () => {
   })
 
   it('sends a pick whose time passed a minute ago as it was typed', async () => {
+    // The input keeps only the minute, so a real clock can push the gap past two minutes.
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-10-15T18:00:30Z'))
     const aMinuteAgo = new Date(Date.now() - 60_000)
     api.updateEvent.mockResolvedValue(stored)
     await mountEditor()
