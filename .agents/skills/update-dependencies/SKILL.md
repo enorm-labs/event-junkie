@@ -52,7 +52,7 @@ human acts on the guesses in a section headed _reported for a human_.
   overrides the BOM in every Boot module. Every other override is a property in the "Pins that are not ordinary project versions" block of
   `gradle.properties`, applied in one of three places: a module's `constraints` block, the root `subprojects` block (`resolutionStrategy` or
   `dependencies.constraints`, for the detekt and test classpaths), or the root `buildscript` block (the plugin classpath, which no BOM reaches). Each
-  property's comment names what pulls the old version in and how to check whether the override is still needed. Never bump these because a newer
+  property's comment names what pulls the old version in, and `scripts/override-check.sh` says whether the override is still needed. Never bump these because a newer
   release exists; **do check on every run whether they are obsolete** (Step 5).
 
 ## Step 3: Stable only
@@ -72,17 +72,17 @@ Reject any version containing `alpha`, `beta`, `rc`, `cr`, `m1`–`m3`, `dev`, `
 Library versions → `gradle.properties`; plugin versions → `settings.gradle.kts`; ktlint → root `build.gradle.kts`.
 
 **Every run re-checks every CVE-remediation override**, and a move of Spring Boot or Spring Modulith makes it urgent, because the BOM may now supply the
-fix. Read the tree with the override in place; removing the property fails configuration (`Could not get unknown property`). For the shipped
-classpath:
+fix:
 
 ```bash
-./gradlew -q :events-importer:dependencies --configuration runtimeClasspath | grep -E "<artifact>" | sed 's/^[| +\\-]*//' | sort -u
+scripts/override-check.sh      # one line per override, Gradle and npm; exit 1 when one is removable
 ```
 
-An override on the detekt, test or plugin classpath does not show there: run the command its comment in `gradle.properties` names. A line
-`<old> -> <pinned>` means something still asks for the old version, so the override stays.
+It reads the tree with every override in place, because removing the property fails configuration (`Could not get unknown property`). A `needed`
+line names what still asks for less than the pin. When the script cannot run, read the tree by hand:
+`./gradlew -q <project>:dependencies --configuration <configuration>`, where a line `<old> -> <pinned>` means the override stays.
 
-No line asks for less than the pin: delete the override — kept past its purpose it holds the project _behind_ the BOM invisibly. Otherwise keep it and name the CVE. These are
+A `removable` line: delete the override — kept past its purpose it holds the project _behind_ the BOM invisibly. Otherwise keep it and name the CVE. These are
 upper-bound removals, never bumps; raising an override belongs to `/security-triage`.
 
 ## Step 6: Verify
@@ -108,6 +108,8 @@ was lost, not that a convention changed. This sweep is for taking everything at 
 4. `npm run build`, then `npm run lint` and `npm run test:unit`. Same failure rule as Step 6.
 5. `npm audit`, in `events-frontend/` and in `events-admin/`. Report the count before and after the sweep. A finding the sweep did not remove goes to
    [`/security-triage`](../security-triage/SKILL.md); this prompt does not pin a transitive package for a CVE.
+6. The `overrides` blocks of both apps are on the `scripts/override-check.sh` report from Step 5. Delete a `removable` one, then `npm install` and
+   step 4 again.
 
 ## Toolchains (`.sdkmanrc`, `.nvmrc`)
 
