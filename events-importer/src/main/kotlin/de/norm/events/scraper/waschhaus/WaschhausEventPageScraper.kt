@@ -25,6 +25,10 @@ import java.net.URI
  * [PRESENTER_HOSTS] credits that promoter, and a radio station's is a media partner's (event 17919).
  * A concert whose subtitle lists its lineup bills it ([subtitleLineup]), and a comedy night subtitled with its
  * programme in quotes bills the title ([programmeComedian]).
+ *
+ * A night the list links to no outside shop, and whose page sells an in-stock ticket above 0 € in its own
+ * registration modal, takes the page itself as the ticket link (#7431). Every priced page carries that modal, so an
+ * outside link from the list always wins. A free night's modal lists no price and gets no link.
  */
 class WaschhausEventPageScraper {
     fun enrich(
@@ -53,9 +57,18 @@ class WaschhausEventPageScraper {
             pricePresale = presale?.let(::parsePriceValue),
             priceBoxOffice = boxOffice?.let(::parsePriceValue),
             priceNote = if (tiered) listOfNotNull(presale, boxOffice).joinToString(" · ") else null,
-            free = listOfNotNull(presale, boxOffice, facts["Eintritt"]).any(::hasFreeEntryPhrase)
+            free = listOfNotNull(presale, boxOffice, facts["Eintritt"]).any(::hasFreeEntryPhrase),
+            ticketUrl = event.ticketUrl ?: event.sourceUrl.takeIf { !event.soldOut && sellsOwnTicket(document) }
         )
     }
+
+    /** The registration modal lists a ticket priced above 0 whose row is `InStock`. */
+    private fun sellsOwnTicket(document: Document): Boolean =
+        document.select("#o_wevent_tickets [itemprop=price]").any { price ->
+            val row = price.parents().firstOrNull { it.selectFirst("link[itemprop=availability]") != null }
+            (price.text().toBigDecimalOrNull()?.signum() ?: 0) > 0 &&
+                row?.selectFirst("link[itemprop=availability]")?.attr("content")?.endsWith("/InStock") == true
+        }
 
     /**
      * Removes each block of [body] that opens `Präsentiert von`, with the blank and logo blocks after it.

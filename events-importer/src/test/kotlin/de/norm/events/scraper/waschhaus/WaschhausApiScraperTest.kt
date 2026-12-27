@@ -52,6 +52,11 @@ class WaschhausApiScraperTest {
     }
 
     @Test
+    fun `a night the list links to no shop, written as false, has no ticket link`() {
+        event(6639).ticketUrl.shouldBeNull()
+    }
+
+    @Test
     fun `a support line in the subtitle bills the support act`() {
         event(6435).artists.map { it.name to it.role } shouldBe
             listOf("Hotel Rimini" to ArtistRole.HEADLINER, "Adrian Artmann" to ArtistRole.SUPPORT)

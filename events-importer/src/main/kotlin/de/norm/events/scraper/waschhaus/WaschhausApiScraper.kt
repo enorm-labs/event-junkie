@@ -30,6 +30,7 @@ import java.time.format.DateTimeFormatter
  * Pure parser for one response of the Waschhaus event list, the Odoo JSON-RPC route `/theme_prime_waschhaus/events`
  * that the `/veranstaltungen` page calls. Each event carries its Odoo `id`, the times in **UTC** (`date_begin`,
  * `admission_time`), the room (`location`), the house's own category (`event_type.name`), a sold-out flag and the shop.
+ * A night with no outside shop writes the shop as `false`, which is no link.
  *
  * The category decides the type ([statedType]), and a `Konzert` or `Party` row titled as a festival is one.
  * A `Workshop` or `Markt` row, a `Turnier` and the `drum klub`, where the audience plays the drums, are
@@ -82,7 +83,7 @@ class WaschhausApiScraper {
                 imageUrl = node.stringOrNull("image_url")?.let { BASE.resolve(it.encodedUrl()).toString() },
                 sourceUrl = BASE.resolve(path.encodedUrl()).toString(),
                 sourceId = "${EventSource.WASCHHAUS.sourceIdPrefix}$id",
-                ticketUrl = node.stringOrNull("ticket_url"),
+                ticketUrl = node.stringOrNull("ticket_url")?.takeIf { it.startsWith("http") },
                 soldOut = node.path("sold_out").asBoolean(false),
                 artists = buildArtistsForEventType(title.replace(OPEN_AIR_TAIL, ""), subtitle, type)
             )
