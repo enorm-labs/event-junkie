@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""`gen_alerts.py --env` changes only the rules that set a `staging_threshold` (#6951).
+"""`gen_alerts.py --env` changes only the rules that set a `staging_threshold` or `staging_promql` (#6951, #7434).
 
 Production is the default, so the committed `alerts.json` must equal a run without
-`--env`. Staging differs from production only in those thresholds.
+`--env`. Staging differs from production only in those thresholds and queries.
 
     python3 deploy/alerts/test_gen_alerts.py        # exits non-zero on failure
 
@@ -43,7 +43,10 @@ check("the committed alerts.json is production's", json.loads((HERE / "alerts.js
 check("production's ej-musicbrainz-failing fires above 0.5", threshold(production, "ej-musicbrainz-failing") == 0.5)
 check("staging's ej-musicbrainz-failing fires above 0.65", threshold(staging, "ej-musicbrainz-failing") == 0.65)
 mb_query = next(r for r in production if r["name"] == "ej-musicbrainz-failing")["query_condition"]["promql"]
+mb_staging = next(r for r in staging if r["name"] == "ej-musicbrainz-failing")["query_condition"]["promql"]
 check("ej-musicbrainz-failing leaves the retries out of the share (#7327)", '{state!="retry"}' in mb_query)
+check("production's ej-musicbrainz-failing reads 24 hours", "[24h]" in mb_query and "[48h]" not in mb_query)
+check("staging's ej-musicbrainz-failing reads 48 hours (#7434)", mb_staging == mb_query.replace("[24h]", "[48h]"))
 check("both environments hold the same rules", [r["name"] for r in staging] == [r["name"] for r in production])
 others = [n for n in (r["name"] for r in production) if n != "ej-musicbrainz-failing"]
 check(

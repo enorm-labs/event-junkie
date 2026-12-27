@@ -75,7 +75,7 @@ trap 'rm -rf "$WORK"; o2_forward_stop' EXIT
 # Generated, never hand-edited — the same rule the dashboards keep. Regenerating
 # here means `--check` can never validate a file that differs from the generator.
 # The committed `alerts.json` holds production's rules; the cluster gets its own
-# environment's, which differ only in a rule's `staging_threshold` (#6951).
+# environment's, which differ only in a rule's `staging_threshold` and `staging_promql` (#6951, #7434).
 python3 gen_alerts.py >alerts.json
 RULES="$WORK/alerts.json"
 python3 gen_alerts.py --env "$environment" >"$RULES"

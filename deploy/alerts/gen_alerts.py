@@ -26,7 +26,7 @@ DAY_S = 86400
 
 _rules = []
 
-# `--env staging` swaps in a rule's `staging_threshold`; without it the rules are
+# `--env staging` swaps in a rule's `staging_threshold` and `staging_promql`; without it the rules are
 # production's, which is what the committed `alerts.json` holds.
 _args = sys.argv[1:]
 ENV = (_args[_args.index("--env") + 1 :] or [""])[0] if "--env" in _args else "production"
@@ -50,6 +50,7 @@ def rule(
     silence_minutes,
     failure_only=False,
     staging_threshold=None,
+    staging_promql=None,
 ):
     """One alert.
 
@@ -71,11 +72,15 @@ def rule(
 
     `staging_threshold` replaces `threshold` when the rules are generated with
     `--env staging`, for a rule whose normal value differs between the clusters.
+    `staging_promql` replaces `promql` the same way, for a rule that reads staging
+    over a longer window.
     """
     if failure_only:
         _failure_only.append(name)
     if ENV == "staging" and staging_threshold is not None:
         threshold = staging_threshold
+    if ENV == "staging" and staging_promql is not None:
+        promql = staging_promql
     _rules.append(
         {
             "name": name,
@@ -456,7 +461,19 @@ rule(
 # about eight times as often, each start drains the backlog in one burst, and its
 # normal share reads 0.43 to 0.56 (#6951). A backed-off retry counts as `retry`,
 # outside the share: on a quiet day 8 artists failing through one 503 hour counted
-# 19 errors in 34 lookups and fired (#7327).
+# 19 errors in 34 lookups and fired (#7327). Staging reads 48 hours: one 503 night
+# on a day of 38 starts read 0.65 over 24 hours and 0.48 over 48, while production
+# read 0.40. A start forgets the backoff, but that was 7 of the 50 errors (#7434).
+
+
+def musicbrainz_error_share(window):
+    """The share of artists whose MusicBrainz lookup failed over `window`, retries left out (#7327)."""
+    return (
+        f'(sum(increase(importer_musicbrainz_lookups_total{{state="error"}}[{window}])) >= 10) '
+        f'/ (sum(increase(importer_musicbrainz_lookups_total{{state!="retry"}}[{window}])) >= 20)'
+    )
+
+
 rule(
     "ej-musicbrainz-failing",
     "More than half of the artists MusicBrainz was asked about in 24 hours failed, with at least ten "
@@ -464,12 +481,12 @@ rule(
     "retries count as `retry`, which the share leaves out. A 503, a timeout and a reset connection are each "
     "retried three times over about a minute, so this is an outage, a block or a long slow "
     "spell, not a burst. Any other error status fails at once. A share of 25 to 45 % is "
-    "MusicBrainz's normal afternoon load and does not fire. Staging fires above 65 %, because "
-    "it starts more often and each start drains the backlog in one burst. The rows stay unchecked until a "
+    "MusicBrainz's normal afternoon load and does not fire. Staging reads 48 hours and fires above 65 %. "
+    "It starts many times a day, each start drains the backlog in one burst, and a start forgets the "
+    "backoff, so an artist that waited counts as `error` again. The rows stay unchecked until a "
     "later tick, and their artist pages go without links, pictures and Wikipedia leads "
     "meanwhile. Read the importer log for `MusicBrainz`.",
-    '(sum(increase(importer_musicbrainz_lookups_total{state="error"}[24h])) >= 10) '
-    '/ (sum(increase(importer_musicbrainz_lookups_total{state!="retry"}[24h])) >= 20)',
+    musicbrainz_error_share("24h"),
     ">",
     0.5,
     stream_name="importer_musicbrainz_lookups_total",
@@ -478,6 +495,7 @@ rule(
     silence_minutes=12 * 60,
     failure_only=True,
     staging_threshold=0.65,
+    staging_promql=musicbrainz_error_share("48h"),
 )
 
 rule(
