@@ -1,6 +1,8 @@
 /* The slides of post-slides.py, which puts the font folder in place of FONTS and a look's colours on :root. */
 @font-face{font-family:G;src:url(FONTS/geist-latin-ext-wght-normal.woff2);font-weight:100 900;unicode-range:U+0100-02FF,U+1E00-1EFF}
-@font-face{font-family:G;src:url(FONTS/geist-latin-wght-normal.woff2);font-weight:100 900;unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122,U+2190-2193}
+@font-face{font-family:G;src:url(FONTS/geist-latin-wght-normal.woff2);font-weight:100 900;unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122,U+2191,U+2193}
+/* Fontsource 6's extra file: the arrows, fractions and superscripts, which the latin file lacks. Last, so it wins where the ranges overlap. */
+@font-face{font-family:G;src:url(FONTS/geist-extra-wght-normal.woff2);font-weight:100 900;unicode-range:U+02D8-02D9,U+02DB,U+0307,U+030A-030C,U+0312,U+0326-0328,U+0335-0338,U+039B,U+03A9,U+03BB-03BC,U+03C0,U+03C9,U+0E3F,U+2021,U+2028-2029,U+2030,U+2070,U+2074-2079,U+2080-2089,U+2117,U+2153-2155,U+215B-215E,U+2190,U+2192,U+2194-2199,U+219D,U+21A9-21AA,U+21B0-21B1,U+21B3-21B5,U+21E4-21E5,U+21E7,U+2202,U+2206,U+220F,U+2211,U+221A,U+221E,U+222B,U+2236,U+2248,U+2260,U+2264-2265,U+2460-2468,U+24EA,U+24FF,U+25B2-25B3,U+25B6-25B7,U+25BC-25BD,U+25C0-25C1,U+25CA-25CC,U+25CF,U+2639-263A,U+2776-277E,U+3003,U+301C,U+F8FF,U+FB01-FB02}
 *{box-sizing:border-box;margin:0;padding:0}
 body{width:1080px;height:1350px;font-family:G,sans-serif;background:var(--bg);color:var(--fg);padding:84px 84px 76px;display:flex;flex-direction:column;overflow:hidden}
 .big{font-weight:900;letter-spacing:-.055em;line-height:.84;transform:rotate(-2.5deg);transform-origin:left center;white-space:pre}
