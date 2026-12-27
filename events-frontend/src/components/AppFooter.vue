@@ -131,9 +131,11 @@ const { installedApp, installHref, onInstallClick } = useInstallLink()
                 {{ t('footer.changelog') }}
               </a>
             </li>
-            <!-- To the About section that says what the money is for; only that section links out (§8.4). -->
+            <!-- To the About section that says what the money is for; only that section links out (§8.4).
+                 RouterLink ignores the hash, so on /about it would claim aria-current (#7469). -->
             <li>
               <RouterLink
+                :aria-current="undefined"
                 :class="linkClass"
                 :to="`${localePath('/about')}#support`"
                 data-testid="footer-support"

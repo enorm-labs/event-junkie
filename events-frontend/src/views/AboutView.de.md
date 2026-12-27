@@ -32,18 +32,19 @@ Stöbere durch alles und plan im Kalender deine Woche. So findest du die Abende,
 
 </div>
 
-<!-- Das Inhaltsverzeichnis. Jeder Link nennt die id einer <section> weiter unten; AboutToc.spec.ts hält beide gleich. -->
+<!-- Das Inhaltsverzeichnis. Jeder Link nennt die id einer <section> weiter unten; AboutToc.spec.ts hält beide gleich.
+     RouterLink vergleicht den Pfad, nicht den Hash: Ohne `:aria-current` wäre jeder Link die aktuelle Seite (#7469). -->
 <nav aria-label="Auf dieser Seite" data-testid="about-toc">
   <SectionLabel as="p">Auf dieser Seite</SectionLabel>
   <ul class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-body">
-    <li><RouterLink :to="{ hash: '#what' }">Was du hier findest</RouterLink></li>
-    <li><RouterLink :to="{ hash: '#why' }">Warum es das gibt</RouterLink></li>
-    <li><RouterLink :to="{ hash: '#berlin' }">Warum Berlin</RouterLink></li>
-    <li><RouterLink :to="{ hash: '#ai' }">Mit KI-Agenten gebaut</RouterLink></li>
-    <li><RouterLink :to="{ hash: '#install' }">Als App installieren</RouterLink></li>
-    <li><RouterLink :to="{ hash: '#help' }">Mithelfen</RouterLink></li>
-    <li><RouterLink :to="{ hash: '#support' }">Laufende Kosten</RouterLink></li>
-    <li><RouterLink :to="{ hash: '#beta' }">Warum da beta steht</RouterLink></li>
+    <li><RouterLink :aria-current="undefined" :to="{ hash: '#what' }">Was du hier findest</RouterLink></li>
+    <li><RouterLink :aria-current="undefined" :to="{ hash: '#why' }">Warum es das gibt</RouterLink></li>
+    <li><RouterLink :aria-current="undefined" :to="{ hash: '#berlin' }">Warum Berlin</RouterLink></li>
+    <li><RouterLink :aria-current="undefined" :to="{ hash: '#ai' }">Mit KI-Agenten gebaut</RouterLink></li>
+    <li><RouterLink :aria-current="undefined" :to="{ hash: '#install' }">Als App installieren</RouterLink></li>
+    <li><RouterLink :aria-current="undefined" :to="{ hash: '#help' }">Mithelfen</RouterLink></li>
+    <li><RouterLink :aria-current="undefined" :to="{ hash: '#support' }">Laufende Kosten</RouterLink></li>
+    <li><RouterLink :aria-current="undefined" :to="{ hash: '#beta' }">Warum da beta steht</RouterLink></li>
   </ul>
 </nav>
 

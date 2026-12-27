@@ -71,6 +71,7 @@ watch(
             </DialogTitle>
             <!-- The header drops its beta badge below 360px (#2666); this is the same link there. -->
             <RouterLink
+              :aria-current="undefined"
               :aria-label="t('common.nav.betaLabel')"
               :title="t('common.nav.betaLabel')"
               :to="localePath('/about#beta')"
