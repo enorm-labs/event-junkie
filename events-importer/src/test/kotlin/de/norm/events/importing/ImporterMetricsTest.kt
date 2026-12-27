@@ -244,13 +244,26 @@ class ImporterMetricsTest {
     @Nested
     inner class Gauges {
         @Test
-        fun `the polled gauges exist from construction, before anything has refreshed them`() {
+        fun `the polled gauges exist from construction, and the event counts read NaN until the first refresh`() {
             registry.find("importer.source.running").gauge()!!.value() shouldBe 0.0
             registry
                 .find("db.events")
                 .tag("horizon", "all")
                 .gauge()!!
-                .value() shouldBe 0.0
+                .value()
+                .isNaN() shouldBe true
+            registry
+                .find("db.events")
+                .tag("horizon", "future")
+                .gauge()!!
+                .value()
+                .isNaN() shouldBe true
+        }
+
+        @Test
+        fun `a refreshed count of zero is published as zero, not NaN`() {
+            metrics.updateEventCounts(total = 0, future = 0)
+
             registry
                 .find("db.events")
                 .tag("horizon", "future")
