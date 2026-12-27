@@ -24,7 +24,7 @@ repairing live in the [issue tracker](https://github.com/enorm-labs/event-junkie
 | ----------------------------------- | ------------------------------------------------------------------------------------ | ----: |
 | ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   259 |
 | 🔨 [Ready](#-ready-to-implement)    | Website analyzed, listings are scrapable — these are the next importers to build     |     2 |
-| ⛔ [Blocked](#-blocked--deferred)   | Website analyzed, but no usable listings (no programme page, JS-only, or too sparse) |   155 |
+| ⛔ [Blocked](#-blocked--deferred)   | Website analyzed, but no usable listings (no programme page, JS-only, or too sparse) |   156 |
 | 📣 [Promoters](#-promoters)         | Cross-venue listings; enrich the venues' own events, never add events (ADR-043)      |    19 |
 | ❓ [Unanalyzed](#-not-analyzed-yet) | URL recorded, but the website still needs a first look                               |     4 |
 
@@ -828,6 +828,7 @@ Rough Trade to let the scraper `User-Agent` through Cloudflare.
 | Mena Berlin                       | —                                                                | Club         | No own site; Facebook and RA only                                                                                                                          | Site change / manual entry |
 | Atelier Rooftop                   | https://atelierrooftop.de/                                       | Club         | Rental one-pager; no programme                                                                                                                             | Site change / promoter     |
 | Coco Boule                        | https://cocoboule.com/                                           | Bar          | One-pager; no dated content                                                                                                                                | Site change                |
+| Georgia Bar                       | https://georgiabar.de/                                           | Bar          | Squarespace site; no programme or dates                                                                                                                    | Site change / manual entry |
 | YSY                               | https://www.ysyberlin.de/calendar                                | Club         | `/calendar` says to follow Instagram instead                                                                                                               | Site change                |
 | Phantom Bar Berlin                | —                                                                | Bar          | No own site; RA only                                                                                                                                       | Site change / manual entry |
 | KINDL                             | https://www.kindl-berlin.com/news                                | Concert Hall | Art centre calendar is tours and openings, not concerts                                                                                                    | Promoter feed              |
