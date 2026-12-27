@@ -37,6 +37,6 @@ class ApostelPaulusKircheEventPageScraper {
         val PROMOTER_LINE = Regex("""^Veranstalter(?:in)?:\s*(.+)$""", RegexOption.MULTILINE)
 
         /** The shops the parish's guest promoters sell through. */
-        val TICKET_SHOPS = setOf("feverup.com", "eventim.de", "reservix.de")
+        val TICKET_SHOPS = setOf("feverup.com", "eventim.de", "eventim-light.com", "reservix.de")
     }
 }
