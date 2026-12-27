@@ -36,8 +36,8 @@ class ArtistController(
     @GetMapping
     @Operation(
         summary =
-            "List all artists with pagination; `name` narrows to the names that contain it, ignoring case, " +
-                "`musicbrainzMatch` to one verdict and `upcomingWithinDays` to the artists billed soon"
+            "List all artists with pagination; `name` narrows to the names that contain it, ignoring case, `exactName` to " +
+                "the name itself, `musicbrainzMatch` to one verdict and `upcomingWithinDays` to the artists billed soon"
     )
     suspend fun findAll(
         @ParameterObject
@@ -53,12 +53,15 @@ class ArtistController(
                     "event does not count. Omit it for every artist.",
             example = "14"
         )
-        @RequestParam(required = false) upcomingWithinDays: Int?
+        @RequestParam(required = false) upcomingWithinDays: Int?,
+        @Parameter(description = "The whole name, letter case included. Not together with `name`.", example = "The Adicts")
+        @RequestParam(required = false) exactName: String?
     ): PageResponse<ArtistResponse> {
+        if (name != null && exactName != null) throw ServerWebInputException("Send name or exactName, not both")
         if (upcomingWithinDays != null && upcomingWithinDays !in 0..ArtistService.MAX_UPCOMING_DAYS) {
             throw ServerWebInputException("upcomingWithinDays must be from 0 to ${ArtistService.MAX_UPCOMING_DAYS}")
         }
-        return artistService.findAll(pageable, name, musicbrainzMatch, upcomingWithinDays)
+        return artistService.findAll(pageable, name, musicbrainzMatch, upcomingWithinDays, exactName)
     }
 
     @GetMapping("/{id}")

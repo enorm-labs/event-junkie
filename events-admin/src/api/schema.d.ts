@@ -757,7 +757,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List all artists with pagination; `name` narrows to the names that contain it, ignoring case, `musicbrainzMatch` to one verdict and `upcomingWithinDays` to the artists billed soon */
+        /** List all artists with pagination; `name` narrows to the names that contain it, ignoring case, `exactName` to the name itself, `musicbrainzMatch` to one verdict and `upcomingWithinDays` to the artists billed soon */
         get: operations["findAll_4"];
         put?: never;
         /** Create a new artist */
@@ -6171,6 +6171,11 @@ export interface operations {
                  * @example 14
                  */
                 upcomingWithinDays?: number;
+                /**
+                 * @description The whole name, letter case included. Not together with `name`.
+                 * @example The Adicts
+                 */
+                exactName?: string;
             };
             header?: never;
             path?: never;

@@ -17,9 +17,11 @@ After an event PATCH, a pin other than the one for the field set fails the run a
 remove with `DELETE /api/admin/events/<id>/pins/<pin>`. A PATCH that adds no pin says the event already held the value.
 After a venue PATCH, an image or a description the response lost fails the run.
 
-`artist` reads every page of `GET /artists?name=` and takes the exact name. With none it creates the artist. A name
-that ends in a Resident Advisor tag, `Two Dots (FR)`, also lists the rows under the bare name and creates nothing
-until `--as` names the spelling to find or create: which one is a judgement for the caller (`/admin-review` Step 8).
+`artist` reads `GET /artists?exactName=` (#7510) and keeps the rows of exactly that name. A cluster without #7510
+ignores the parameter and lists every artist, which the filter still gets right, only slower. With none it creates the
+artist. A name that ends in a Resident Advisor tag, `Two Dots (FR)`, also lists the rows under the bare name and
+creates nothing until `--as` names the spelling to find or create: which one is a judgement for the caller
+(`/admin-review` Step 8).
 
 `resolve` closes the "Report a problem" reports on one subject: a bare id is an event, `artists/<id>`, `promoters/<id>`
 and `venues/<id>` the others. Every reporter on the subject reads `--reply`, so the operator sees it first. For an event
@@ -155,7 +157,7 @@ def venue(api: str, args) -> None:
 
 
 def exact(api: str, name: str) -> list:
-    url = f"{api}/artists?name={urllib.parse.quote(name)}"
+    url = f"{api}/artists?exactName={urllib.parse.quote(name)}"
     return [a for a in admin_api.pages(admin_api.http_get, url) if a.get("name") == name]
 
 
