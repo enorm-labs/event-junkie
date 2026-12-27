@@ -40,13 +40,15 @@ class ArtistService(
      * from the whole table (#810). [name] narrows to the rows whose name contains it, ignoring
      * case (#2988); null or blank is the whole table. [musicbrainzMatch] narrows to one verdict, and
      * [upcomingWithinDays] to the artists billed on an event from today to that many days ahead,
-     * Berlin time (#2946); null narrows nothing.
+     * Berlin time (#2946); null narrows nothing. [exactName] narrows to the rows of exactly that
+     * name, letter case included (#7510).
      */
     suspend fun findAll(
         pageable: Pageable,
         name: String? = null,
         musicbrainzMatch: MusicBrainzMatch? = null,
-        upcomingWithinDays: Int? = null
+        upcomingWithinDays: Int? = null,
+        exactName: String? = null
     ): PageResponse<ArtistResponse> {
         val term = name?.trim().orEmpty()
         val billedIds = upcomingWithinDays?.let { billedWithin(it) }
@@ -54,6 +56,8 @@ class ArtistService(
         val narrowedBy =
             listOfNotNull(
                 musicbrainzMatch?.let { Criteria.where("musicbrainzMatch").`is`(it.name) },
+                // Stored names are NFC (update, the import), so a decomposed `é` finds its row.
+                exactName?.let { Criteria.where("name").`is`(it.toNfc()) },
                 billedIds?.let { Criteria.where("id").`in`(it) }
             ).reduceOrNull(Criteria::and)
         val (rows, total) =

@@ -72,8 +72,8 @@ class Fake:
 
     def get(self, url):
         self.calls.append(("GET", url, None))
-        name = admin_write.urllib.parse.unquote(url.split("name=")[1].split("&")[0]).lower()
-        rows = [a for a in self.artists if name in a["name"].lower()]
+        name = admin_write.urllib.parse.unquote(url.split("exactName=")[1].split("&")[0])
+        rows = [a for a in self.artists if a["name"] == name]
         return {"content": rows if "page=0" in url else [], "totalElements": len(rows)}
 
     def writes(self):
@@ -179,6 +179,7 @@ def main() -> int:
     fake = Fake(artists=artists)
     code, out, _ = run(fake, "artist", "Two Dots", "--apply")
     check(code == 0 and "found 1" in out and not fake.writes(), "an exact match is found, nothing created")
+    check(f"{API}/artists?exactName=Two%20Dots&page=0" in fake.calls[0][1], "the lookup asks for the exact name")
     fake = Fake(artists=artists)
     code, out, _ = run(fake, "artist", "two dots")
     check(code == 0 and "would create" in out and not fake.writes(), "a match in another letter case is not exact")
