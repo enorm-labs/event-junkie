@@ -37,6 +37,7 @@ import { useI18n } from 'vue-i18n'
 import MapPanel from '@/components/MapPanel.vue'
 import { Button } from '@/components/ui/button'
 import { circlePolygon, type Position } from '@/lib/geo'
+import { revealOnFocus } from '@/lib/mapFocus'
 import { coreBounds, type MapPin, overlapGroups } from '@/lib/mapPins'
 import { CARD_LIST_CLASS } from '@/lib/utils'
 
@@ -241,6 +242,7 @@ function place(instance: MapLibreMap, pins: MapPin[]): Placed {
   const latitude = pins.reduce((sum, pin) => sum + pin.latitude, 0) / pins.length
   const marker = new Marker({ element }).setLngLat([longitude, latitude]).addTo(instance)
   const entry = { marker, element, visual, pins }
+  element.addEventListener('focus', () => revealOnFocus(instance, marker.getLngLat()))
   element.addEventListener('click', (event) => {
     event.stopPropagation()
     if (isGroup) {
