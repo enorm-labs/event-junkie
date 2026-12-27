@@ -67,7 +67,6 @@ class PerHostThrottlingFilterTest {
             every { exchange(any()) } returns Mono.just(mockResponse)
         }
 
-    /** Creates a minimal [ClientRequest] targeting the given [url]. */
     private fun request(url: String): ClientRequest = ClientRequest.create(HttpMethod.GET, URI.create(url)).build()
 
     /** Runs one request through the filter, exactly as the WebClient would. */
@@ -101,8 +100,6 @@ class PerHostThrottlingFilterTest {
                 fetch("https://example.com/page1")
                 fetch("https://example.com/page2")
 
-                // Exactly one wait, of exactly the configured length — not "at least", which is all
-                // a wall-clock measurement could ever claim.
                 clock.waits.shouldContainExactly(politeDelay.milliseconds)
                 verify(exactly = 2) { mockExchange.exchange(any()) }
             }
@@ -136,8 +133,6 @@ class PerHostThrottlingFilterTest {
 
                 fetch("https://example.com/b")
 
-                // The property a wall-clock test could not check at all: not merely "it waited",
-                // but that it waited the right amount.
                 clock.waits.shouldContainExactly(150.milliseconds)
             }
     }
@@ -157,9 +152,6 @@ class PerHostThrottlingFilterTest {
         @Test
         fun `each host maintains its own throttle independently`() =
             runTest {
-                // The test that was flaky. It no longer depends on host A's window still being open
-                // when the third request happens — the virtual clock only moves when something asks
-                // it to, so there is no window to lose.
                 fetch("https://host-b.com/1")
                 fetch("https://host-a.com/1")
 
@@ -177,13 +169,8 @@ class PerHostThrottlingFilterTest {
                 fetch("https://host-a.com/2")
                 fetch("https://host-b.com/2")
 
-                // Only ONE wait, and host B is the one that escapes it. Host A's wait moved the clock
-                // forward by the full delay, and B had been idle throughout — so by the time B's
-                // second request arrives, its own window has already elapsed.
-                //
-                // Time passing counts for every host, whoever was waiting for it. That is precisely
-                // the property two independent seams would get wrong, and the reason [ThrottleClock]
-                // owns both reading the clock and waiting on it.
+                // Host A's wait also advances host B's clock, so B's window has passed. This is why
+                // [ThrottleClock] owns both reading the clock and waiting on it.
                 clock.waits.shouldContainExactly(politeDelay.milliseconds)
             }
     }
@@ -201,27 +188,9 @@ class PerHostThrottlingFilterTest {
                 clock.totalElapsed() shouldBe (politeDelay * 2).milliseconds
             }
 
-        // THE OLD `concurrent requests to the same host are serialized` TEST IS GONE, AND THAT IS A
-        // DELIBERATE COVERAGE DECISION RATHER THAN AN OVERSIGHT.
-        //
-        // It asserted `measureTimeMillis { two concurrent requests } >= 2 * politeDelay`, which is
-        // the same wall-clock pattern that made this file flaky. Replacing it in kind was tried
-        // first: a real-clock version recording nanosecond timestamps at subscription and asserting
-        // a minimum gap. That reasoning — "a loaded runner only makes gaps larger, so a minimum
-        // bound is safe" — is wrong, and it failed 1 run in 15 locally with `49 should be >= 50`.
-        // Millisecond truncation and the offset between the filter's own `TimeMark` and the test's
-        // sampling point cost about a millisecond, entirely independent of load.
-        //
-        // What the Mutex guarantees is that the read-wait-write sequence for one host does not
-        // interleave. That is **not observable from outside without measuring durations**: under a
-        // virtual clock nothing suspends, so requests run sequentially whether or not the lock is
-        // there, and both a correct and a lock-free implementation produce the same recorded waits
-        // and the same total elapsed time. There is no signal to assert on.
-        //
-        // So it is covered by construction rather than by a test — the lock is held across the whole
-        // critical section in `awaitThrottle`, which is visible in five lines of code — and the
-        // observable consequence, the spacing between requests, is asserted exactly above. A test
-        // that fails 7% of the time is worth less than an honest note about what is not checked.
+        // No test covers the Mutex: under a virtual clock nothing suspends, so a lock-free filter
+        // records the same waits. A wall-clock test of it is flaky (#408). The lock spans the whole
+        // read-wait-write in `awaitThrottle`.
     }
 
     @Nested

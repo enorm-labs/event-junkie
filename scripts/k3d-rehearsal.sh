@@ -634,22 +634,18 @@ cmd_chain() {
     rows="$(psql_ -d "$DB" -tAc 'select count(*) from events.event' | tr -d ' ')"
     reported="$(psql_ -d "$DB" -tAc 'select coalesce(sum(last_event_count), 0) from events.event_source' | tr -d ' ')"
 
-    # Three outcomes, and only one is a defect in the stack; before #693 all three printed "no rows … run
-    # 'import' first", wrong in two of them.
+    # Three outcomes, and only one is a defect in the stack.
     if [ "${sources:-0}" -eq 0 ]; then
-        # Nothing has been seeded in this database.
         bad "no event sources in $DB — run '$0 import' first"
         return 1
     elif [ "${rows:-0}" -gt 0 ]; then
         ok "$rows event rows written by the in-cluster importer"
     elif [ "${reported:-0}" -gt 0 ]; then
-        # The importer says it persisted events and the database has none: the chain breaking between them.
         bad "the importer reported $reported event(s) persisted and $DB has none — the chain is broken between the importer and PostgreSQL"
         return 1
     else
-        # Nothing was persisted, so nothing downstream to measure. `EventUpsertService` drops the past side,
-        # so a venue whose next month is unpublished produces a SUCCESS that writes nothing. Not a failure —
-        # and not an `ok` either, because a scraper that has genuinely stopped finding anything lands here too.
+        # `EventUpsertService` drops past events, so a venue whose next month is unpublished produces a
+        # SUCCESS that writes nothing.
         skip "the importer persisted no events, so the chain was not exercised"
         info "expected when the seeded venue has nothing upcoming — that is what a SUCCESS writing nothing means (#693)"
         info "a scraper that has stopped finding anything looks identical here; 'Dropped N past event(s)' in the importer's log is what tells them apart"
