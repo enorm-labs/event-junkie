@@ -39,6 +39,7 @@ data class ArtistEntity(
     val wikidataUrl: String? = null,
     val residentAdvisorUrl: String? = null,
     val spotifyUrl: String? = null,
+    val deezerUrl: String? = null,
     /** [ArtistType] by name, or null until the importer read the entity (ADR-031, step C). */
     val artistType: String? = null,
     val musicbrainzId: String? = null,

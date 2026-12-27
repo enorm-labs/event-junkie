@@ -76,6 +76,7 @@ PROFILE_FIELDS = [
     "wikidataUrl",
     "residentAdvisorUrl",
     "spotifyUrl",
+    "deezerUrl",
 ]
 
 

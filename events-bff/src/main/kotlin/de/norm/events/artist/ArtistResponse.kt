@@ -48,7 +48,9 @@ data class ArtistSummaryResponse(
     @Schema(description = "URL of the artist's YouTube channel, which the event page's lineup links to")
     val youtubeUrl: String?,
     @Schema(description = "URL of the artist's Spotify page, which the event page's lineup links to")
-    val spotifyUrl: String?
+    val spotifyUrl: String?,
+    @Schema(description = "URL of the artist's Deezer page, which the event page's lineup links to")
+    val deezerUrl: String?
 ) {
     companion object {
         fun fromEntity(
@@ -69,7 +71,8 @@ data class ArtistSummaryResponse(
                 bandcampUrl = entity.bandcampUrl,
                 soundcloudUrl = entity.soundcloudUrl,
                 youtubeUrl = entity.youtubeUrl,
-                spotifyUrl = entity.spotifyUrl
+                spotifyUrl = entity.spotifyUrl,
+                deezerUrl = entity.deezerUrl
             )
     }
 }

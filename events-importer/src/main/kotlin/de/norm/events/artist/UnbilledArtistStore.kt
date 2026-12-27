@@ -29,7 +29,8 @@ class UnbilledArtistStore(
                   AND a.musicbrainz_match <> 'EXACT'
                   AND COALESCE(
                         a.description, a.image_url, a.website_url, a.facebook_url, a.instagram_url, a.youtube_url,
-                        a.bandcamp_url, a.soundcloud_url, a.discogs_url, a.wikidata_url, a.resident_advisor_url, a.spotify_url
+                        a.bandcamp_url, a.soundcloud_url, a.discogs_url, a.wikidata_url, a.resident_advisor_url, a.spotify_url,
+                        a.deezer_url
                       ) IS NULL
                 """.trimIndent()
             ).bind("createdBefore", createdBefore)

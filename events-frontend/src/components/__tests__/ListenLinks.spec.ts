@@ -46,8 +46,11 @@ describe('ListenLinks', () => {
     ...artist,
     youtubeUrl: 'https://www.youtube.com/@mockartist',
     spotifyUrl: 'https://open.spotify.com/artist/mock',
+    deezerUrl: 'https://www.deezer.com/artist/1',
   }
-  const without = (...keys: ('bandcampUrl' | 'soundcloudUrl' | 'youtubeUrl' | 'spotifyUrl')[]) => {
+  const without = (
+    ...keys: ('bandcampUrl' | 'soundcloudUrl' | 'youtubeUrl' | 'spotifyUrl' | 'deezerUrl')[]
+  ) => {
     const act = { ...everywhere }
     for (const key of keys) delete act[key]
     return act
@@ -63,7 +66,13 @@ describe('ListenLinks', () => {
       'a band on Spotify and SoundCloud',
       'SUPPORT',
       without('bandcampUrl', 'youtubeUrl'),
-      ['Spotify', 'SoundCloud'],
+      ['Spotify', 'Deezer'],
+    ],
+    [
+      'a band on Deezer and SoundCloud',
+      'SUPPORT',
+      without('bandcampUrl', 'youtubeUrl', 'spotifyUrl'),
+      ['Deezer', 'SoundCloud'],
     ],
   ])('offers %s the first two services of its order', (_, role, act, expected) => {
     const wrapper = mount(ListenLinks, { props: { artist: act, role } })

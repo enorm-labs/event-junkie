@@ -3,6 +3,7 @@ import { Globe, Link } from '@lucide/vue'
 import {
   type SimpleIcon,
   siBandcamp,
+  siDeezer,
   siDiscogs,
   siFacebook,
   siInstagram,
@@ -28,6 +29,7 @@ const icons = {
   bandcamp: brandIcon(siBandcamp),
   soundcloud: brandIcon(siSoundcloud),
   spotify: brandIcon(siSpotify),
+  deezer: brandIcon(siDeezer),
   youtube: brandIcon(siYoutube),
   instagram: brandIcon(siInstagram),
   facebook: brandIcon(siFacebook),

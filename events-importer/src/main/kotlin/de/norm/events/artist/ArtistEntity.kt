@@ -44,6 +44,7 @@ data class ArtistEntity(
     val wikidataUrl: String? = null,
     val residentAdvisorUrl: String? = null,
     val spotifyUrl: String? = null,
+    val deezerUrl: String? = null,
     /** [ArtistType] by name, a String for the same reason as [musicbrainzMatch]. */
     val artistType: String? = null,
     val founded: String? = null,
@@ -95,6 +96,7 @@ data class ArtistEntity(
             wikidataUrl = wikidataUrl,
             residentAdvisorUrl = residentAdvisorUrl,
             spotifyUrl = spotifyUrl,
+            deezerUrl = deezerUrl,
             artistType = artistType?.let { ArtistType.valueOf(it) },
             founded = founded,
             foundedIn = foundedIn,
@@ -142,6 +144,7 @@ data class ArtistEntity(
                 wikidataUrl = artist.wikidataUrl,
                 residentAdvisorUrl = artist.residentAdvisorUrl,
                 spotifyUrl = artist.spotifyUrl,
+                deezerUrl = artist.deezerUrl,
                 artistType = artist.artistType?.name,
                 founded = artist.founded,
                 foundedIn = artist.foundedIn,

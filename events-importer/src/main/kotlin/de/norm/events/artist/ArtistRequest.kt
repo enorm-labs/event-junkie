@@ -72,6 +72,9 @@ data class ArtistRequest(
     @field:Size(max = URL_MAX_LENGTH, message = "Spotify URL must not exceed 2048 characters")
     @Schema(description = "URL of the artist's Spotify page", example = "https://open.spotify.com/artist/5dqOB8KIVGgFxbELxDfJcz")
     val spotifyUrl: String? = null,
+    @field:Size(max = URL_MAX_LENGTH, message = "Deezer URL must not exceed 2048 characters")
+    @Schema(description = "URL of the artist's Deezer page", example = "https://www.deezer.com/artist/390950")
+    val deezerUrl: String? = null,
     @field:Pattern(regexp = MBID_PATTERN, message = "MusicBrainz id must be a lowercase UUID")
     @Schema(
         description =
@@ -107,7 +110,8 @@ data class ArtistRequest(
             discogsUrl = discogsUrl,
             wikidataUrl = wikidataUrl,
             residentAdvisorUrl = residentAdvisorUrl,
-            spotifyUrl = spotifyUrl
+            spotifyUrl = spotifyUrl,
+            deezerUrl = deezerUrl
         )
 }
 

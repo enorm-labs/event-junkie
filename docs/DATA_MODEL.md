@@ -90,6 +90,7 @@ classDiagram
         String? wikidataUrl
         String? residentAdvisorUrl
         String? spotifyUrl
+        String? deezerUrl
         ArtistType? artistType
         String? founded
         String? foundedIn

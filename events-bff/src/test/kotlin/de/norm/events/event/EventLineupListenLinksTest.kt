@@ -23,7 +23,8 @@ class EventLineupListenLinksTest : BaseControllerTest() {
                     """
                     UPDATE events.artist
                     SET bandcamp_url = 'https://theadicts.bandcamp.com/', soundcloud_url = 'https://soundcloud.com/the-adicts',
-                        youtube_url = 'https://www.youtube.com/@theadicts', spotify_url = 'https://open.spotify.com/artist/the-adicts'
+                        youtube_url = 'https://www.youtube.com/@theadicts', spotify_url = 'https://open.spotify.com/artist/the-adicts',
+                        deezer_url = 'https://www.deezer.com/artist/the-adicts'
                     WHERE id = :id
                     """.trimIndent()
                 ).bind("id", headliner)
@@ -45,6 +46,8 @@ class EventLineupListenLinksTest : BaseControllerTest() {
                 .isEqualTo("https://www.youtube.com/@theadicts")
                 .jsonPath("$.lineup[0].artist.spotifyUrl")
                 .isEqualTo("https://open.spotify.com/artist/the-adicts")
+                .jsonPath("$.lineup[0].artist.deezerUrl")
+                .isEqualTo("https://www.deezer.com/artist/the-adicts")
                 .jsonPath("$.lineup[1].artist.slug")
                 .isEqualTo("maid-of-ace")
                 .jsonPath("$.lineup[1].artist.bandcampUrl")
@@ -54,6 +57,8 @@ class EventLineupListenLinksTest : BaseControllerTest() {
                 .jsonPath("$.lineup[1].artist.youtubeUrl")
                 .doesNotExist()
                 .jsonPath("$.lineup[1].artist.spotifyUrl")
+                .doesNotExist()
+                .jsonPath("$.lineup[1].artist.deezerUrl")
                 .doesNotExist()
         }
 }

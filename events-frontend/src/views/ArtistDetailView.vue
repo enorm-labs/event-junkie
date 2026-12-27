@@ -3,6 +3,7 @@ import { computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import BaseDetailView from '@/components/BaseDetailView.vue'
 import DetailLinks, { type DetailLink } from '@/components/DetailLinks.vue'
+import { listenLinks } from '@/lib/listenLinks'
 import { serviceIcons } from '@/lib/serviceIcons'
 import CreditLine from '@/components/CreditLine.vue'
 import RegularsList from '@/components/RegularsList.vue'
@@ -39,13 +40,8 @@ const venues = useRegulars('artist', () => artist.value?.slug, 'venue')
 // Listening first, since that is what most visitors came for; then the act's own channels and the
 // reference sites. The brand labels stay as they are; only "Website" is
 // a word. The MusicBrainz link is the correction path ADR-031 chose: a wrong match is fixed there.
-const listenLinks = computed(() =>
-  present([
-    { label: 'Bandcamp', icon: serviceIcons.bandcamp, url: artist.value?.bandcampUrl },
-    { label: 'SoundCloud', icon: serviceIcons.soundcloud, url: artist.value?.soundcloudUrl },
-    { label: 'Spotify', icon: serviceIcons.spotify, url: artist.value?.spotifyUrl },
-    { label: 'YouTube', icon: serviceIcons.youtube, url: artist.value?.youtubeUrl },
-  ]),
+const listenLine = computed<DetailLink[]>(() =>
+  listenLinks(artist.value).map(({ service, url, icon }) => ({ label: service, url, icon })),
 )
 
 const moreLinks = computed(() =>
@@ -73,9 +69,9 @@ const moreLinks = computed(() =>
  */
 const ONE_LINE_MAX = 4
 const linkLines = computed(() => {
-  const all = [...listenLinks.value, ...moreLinks.value]
+  const all = [...listenLine.value, ...moreLinks.value]
   if (all.length <= ONE_LINE_MAX) return all.length ? [all] : []
-  return [listenLinks.value, moreLinks.value].filter((line) => line.length)
+  return [listenLine.value, moreLinks.value].filter((line) => line.length)
 })
 
 function present(links: Array<Omit<DetailLink, 'url'> & { url?: string | null }>): DetailLink[] {

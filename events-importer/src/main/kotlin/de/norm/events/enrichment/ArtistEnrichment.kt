@@ -106,6 +106,7 @@ object ArtistEnrichment {
         fill("wikidata", "wikidata_url", artist.wikidataUrl, links[Link.WIKIDATA])
         fill("resident_advisor", "resident_advisor_url", artist.residentAdvisorUrl, links[Link.RESIDENT_ADVISOR])
         fill("spotify", "spotify_url", artist.spotifyUrl, links[Link.SPOTIFY])
+        fill("deezer", "deezer_url", artist.deezerUrl, links[Link.DEEZER])
 
         val type = ArtistType.fromMusicBrainz(entity.type)
         fill("type", "artist_type", artist.artistType, type?.name)
@@ -220,10 +221,10 @@ object ArtistEnrichment {
         mapOf(
             "social network" to mapOf("facebook.com" to Link.FACEBOOK, "instagram.com" to Link.INSTAGRAM),
             "other databases" to mapOf("ra.co" to Link.RESIDENT_ADVISOR, "residentadvisor.net" to Link.RESIDENT_ADVISOR),
-            "free streaming" to mapOf("open.spotify.com" to Link.SPOTIFY)
+            "free streaming" to mapOf("open.spotify.com" to Link.SPOTIFY, "deezer.com" to Link.DEEZER)
         )
 
-    private enum class Link { WEBSITE, FACEBOOK, INSTAGRAM, YOUTUBE, BANDCAMP, SOUNDCLOUD, DISCOGS, WIKIDATA, RESIDENT_ADVISOR, SPOTIFY }
+    private enum class Link { WEBSITE, FACEBOOK, INSTAGRAM, YOUTUBE, BANDCAMP, SOUNDCLOUD, DISCOGS, WIKIDATA, RESIDENT_ADVISOR, SPOTIFY, DEEZER }
 }
 
 /**

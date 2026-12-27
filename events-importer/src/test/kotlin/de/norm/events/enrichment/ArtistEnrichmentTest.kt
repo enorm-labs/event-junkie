@@ -83,13 +83,14 @@ class ArtistEnrichmentTest {
                 "bandcamp_url" to "https://annavonhausswolff.bandcamp.com/",
                 "discogs_url" to "https://www.discogs.com/artist/1724854",
                 "wikidata_url" to "https://www.wikidata.org/wiki/Q3374548",
-                // `free streaming` by host: Spotify, not Deezer. Apple and Tidal are `streaming` and skipped.
+                // `free streaming` by host: Spotify and Deezer. Apple and Tidal are `streaming` and skipped.
                 "spotify_url" to "https://open.spotify.com/artist/1eiXrvua27VlWgZ9kiaIn6",
+                "deezer_url" to "https://www.deezer.com/artist/390950",
                 "artist_type" to "PERSON",
                 "country" to "SE"
             )
         filled.fields shouldContainExactly
-            listOf("website", "facebook", "instagram", "youtube", "bandcamp", "discogs", "wikidata", "spotify", "type", "country")
+            listOf("website", "facebook", "instagram", "youtube", "bandcamp", "discogs", "wikidata", "spotify", "deezer", "type", "country")
         filled.imageRefusal.shouldBeNull()
     }
 
@@ -143,6 +144,24 @@ class ArtistEnrichmentTest {
         val filled = ArtistEnrichment.fill(row(name = "Ben Klock"), entity, image = null, maxBytes = maxBytes)
 
         filled.columns["resident_advisor_url"] shouldBe "https://ra.co/dj/benklock"
+    }
+
+    @Test
+    fun `an ended Deezer relation is skipped for the live one after it`() {
+        val entity =
+            MusicBrainzArtist(
+                id = "x",
+                name = "Anna von Hausswolff",
+                relations =
+                    listOf(
+                        MusicBrainzUrlRelation(type = "free streaming", ended = true, url = MusicBrainzUrl("https://www.deezer.com/artist/1")),
+                        MusicBrainzUrlRelation(type = "free streaming", url = MusicBrainzUrl("https://www.deezer.com/artist/2"))
+                    )
+            )
+
+        val filled = ArtistEnrichment.fill(row(), entity, image = null, maxBytes = maxBytes)
+
+        filled.columns["deezer_url"] shouldBe "https://www.deezer.com/artist/2"
     }
 
     @Test
