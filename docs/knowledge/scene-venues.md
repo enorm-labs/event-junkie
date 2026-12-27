@@ -26,9 +26,10 @@ Checked: 2026-12-27
 - **OHM** (Mitte) is in the battery room of a former power station, next to Tresor on Köpenicker Straße. It opened in 2014 and opened again on
   3 June 2022.
 - **RSO.Berlin** is in the Revier Südost, on the site of the former Bärenquell brewery in Niederschöneweide. The Revier Südost is the next project of
-  the Griessmühle team, after the Griessmühle on Sonnenallee closed in 2020.
+  the Griessmühle team, after the Griessmühle on Sonnenallee closed in 2020. The team opened the outdoor area, the Baergarten, in September 2020.
+  The club started to run under the name RSO in 2021.
 
-Sources: [CEE CEE, OHM](https://ceecee.cc/en/die-beats-sind-zurueck-im-club-ohm-empfohlen-von-caroline-whiteley/) · [visitBerlin, Revier Südost and RSO.Berlin](https://www.visitberlin.de/de/revier-suedost-und-rsoberlin)
+Sources: [CEE CEE, OHM](https://ceecee.cc/en/die-beats-sind-zurueck-im-club-ohm-empfohlen-von-caroline-whiteley/) · [visitBerlin, RSO.Berlin](https://www.visitberlin.de/de/revier-suedost-und-rsoberlin) · [Crack, Baergarten](https://crackmagazine.net/2020/09/revier-sudost-berlin-griessmuehle/) · [Groove, five years of RSO](https://groove.de/2026/11/17/fuenf-jahre-rso-berlin-jubilaeums-line-up-bekanntgegeben/)
 Checked: 2026-12-27
 
 ## What our data can say
