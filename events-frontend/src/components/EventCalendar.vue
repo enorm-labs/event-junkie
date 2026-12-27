@@ -13,7 +13,7 @@ import FullCalendar from '@fullcalendar/vue3'
 import { computed, onBeforeUnmount, ref, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useFormat } from '@/composables/useFormat'
-import { berlinTimeIso, eventLabel, formatLongDate, todayIso } from '@/lib/format'
+import { berlinTimeIso, eventLabel, formatLongDate, formatTimeRange, todayIso } from '@/lib/format'
 import { isLocale } from '@/i18n/locales'
 // v7 ships plugins as subpaths of the framework package; the standalone
 // @fullcalendar/daygrid et al. have no v7 release.
@@ -117,6 +117,17 @@ function appendSrOnly(el: HTMLElement, text: string) {
   el.append(span)
 }
 
+type ClockTime = { hour: number; minute: number }
+const clock = ({ hour, minute }: ClockTime) =>
+  `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`
+
+/**
+ * An event's time, `15:00` or `15:00 – 17:20`, as EventRow writes it. FullCalendar's `de` range
+ * runs through `Intl`, which adds "Uhr" after a range and not after a single time (#7470).
+ */
+const eventTime = ({ start, end }: { start: ClockTime; end?: ClockTime | null }) =>
+  end ? formatTimeRange(clock(start), clock(end)) : clock(start)
+
 const estimatedTimeClass = (info: EventTextInfo) =>
   info.event.extendedProps.estimated === true ? 'ej-estimated' : undefined
 
@@ -215,7 +226,7 @@ const options = computed<CalendarOptions>(() => ({
   initialView: firstView(props.initialView, narrow.value),
   initialDate: props.initialDate,
   locale: isLocale(locale.value) ? CALENDAR_LOCALES[locale.value] : enGbLocale,
-  eventTimeFormat: { hour: '2-digit', minute: '2-digit', hour12: false },
+  eventTimeFormat: eventTime,
   headerToolbar: {
     start: 'prev,next today',
     center: 'title',

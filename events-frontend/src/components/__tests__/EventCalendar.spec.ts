@@ -200,6 +200,59 @@ describe('EventCalendar', () => {
     expect(wrapper.findAll('button').map((button) => button.text())).toContain('Today')
     expect(wrapper.text()).toContain('18:00')
   })
+
+  /** A Monday, so a run over several days stays inside the list week. */
+  const monday = '2030-01-07'
+
+  /** The list rows' time lines of the week of {@link monday}; no venue or type, so nothing is appended. */
+  async function listTimes(locale: 'en' | 'de', events: object[]) {
+    i18n.global.locale.value = locale
+    const wrapper = mount(EventCalendar, {
+      props: { events, initialView: 'listWeek', initialDate: monday },
+      attachTo: document.body,
+    })
+    await flushPromises()
+    return wrapper.findAll('.ej-list-time').map((time) => time.text())
+  }
+
+  it.each(['en', 'de'] as const)(
+    'writes a %s list range as EventRow does, without "Uhr" (#7470)',
+    async (locale) => {
+      const day = monday
+      const times = await listTimes(locale, [
+        { title: 'Ranged', start: `${day}T15:00:00`, end: `${day}T17:20:00` },
+        { title: 'Open', start: `${day}T16:00:00` },
+        {
+          title: 'Guessed',
+          start: `${day}T19:00:00`,
+          end: `${day}T22:00:00`,
+          extendedProps: { estimated: true },
+        },
+      ])
+
+      expect(times).toEqual(['15:00 – 17:20', '16:00', '19:00 – 22:00'])
+      expect(times.join(' ')).not.toMatch(/Uhr/)
+    },
+  )
+
+  it('writes a night over midnight as its start and its end the next morning', async () => {
+    const day = monday
+    const times = await listTimes('de', [
+      { title: 'Night', start: `${day}T23:00:00`, end: `${addDays(day, 1)}T06:00:00` },
+    ])
+
+    expect(times).toEqual(['23:00 – 06:00'])
+  })
+
+  it('writes each day of a timed run over several days without "Uhr"', async () => {
+    const day = monday
+    const times = await listTimes('de', [
+      { title: 'Weekender', start: `${day}T22:00:00`, end: `${addDays(day, 2)}T10:00:00` },
+    ])
+
+    // FullCalendar cuts the run at midnight, as it did before #7470; only the "Uhr" goes.
+    expect(times).toEqual(['22:00 – 00:00', 'Läuft', '00:00 – 10:00'])
+  })
 })
 
 /** A `matchMedia` whose one query starts at `matches` and can be flipped, as a resize would. */

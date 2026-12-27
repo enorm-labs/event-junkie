@@ -136,6 +136,11 @@ export function formatTime(isoTime?: string | null): string {
   return isoTime.slice(0, 5)
 }
 
+/** `22:00 – 06:00`: the one way a row, a card and the calendar join a start and an end. */
+export function formatTimeRange(start: string, end: string): string {
+  return `${start} – ${end}`
+}
+
 /** Formats a numeric amount with its ISO currency code, e.g. "38,00 €". Returns null when unknown. */
 export function formatPrice(amount?: number | null, currency?: string | null): string | null {
   if (amount == null) return null
