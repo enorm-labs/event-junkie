@@ -24,6 +24,9 @@ the first-billed act of anything else). With {list} in the caption, each line me
 SPDX id: CC0-1.0, PD or CC-BY-*), "source" (the file page) and "layout" (band or full). `draft` proposes a venue's
 photo from the site. `build` writes the cover in that layout as slide-1.jpg, and in the other as cover-alt.jpg.
 
+"cover" can take a "motif" for a big date: fireworks, eggs, hearts or stars, drawn in the look's colours. It takes a
+strip above the headline. A cover photo leaves it out: on a photo the motif is lost, and the photo shows the date.
+
 An event needs only its "slug". "title" replaces the event's own, "note" the genres, "line" adds a sentence under the
 title, and "time" and "price" replace what the event says: `build` does not check those two. "look" is ink, paper or uv.
 
@@ -72,6 +75,7 @@ import functools
 import html
 import importlib.util
 import json
+import math
 import pathlib
 import re
 import subprocess
@@ -124,6 +128,8 @@ CLOSING = "Times and prices can change, so check with the venue.\n\n{venues}\n{a
 FREE_LICENCE = re.compile(r"CC0-1\.0|PD|CC-BY-\d\.\d(-[A-Z]{2})?")
 LAYOUTS = ("band", "full")
 PHOTO_FIELDS = ("image", "place", "author", "licence", "source")
+# The motifs are drawn here, so they carry no licence. Each is a different shape, so none depends on its colour.
+MOTIF_BOX = (912, 260)
 # A concert or a comedy night bills few acts. A party can bill a dozen DJs, so it mentions only the first.
 ACTS_MENTIONED = {"CONCERT": 3, "COMEDY": 3}
 DRAFTS = {
@@ -729,20 +735,125 @@ def page(look, kind, body, style=""):
     return f'{head}<body class="{kind}"{style}>{body}'
 
 
-def headline(part, kind, largest, corner, fill, photo=None, layout=None):
-    """A cover or an end slide. [photo] is the cover photo's local file, shown in [layout]; the caption credits it."""
+def headline(part, kind, largest, corner, fill, photo=None, layout=None, motif=None):
+    """A cover or an end slide. [photo] is the cover photo's local file, shown in [layout]; the caption credits it.
+    [motif] names a drawn motif for the cover."""
     stamp = re.search(r"<svg.*</svg>", STAMP.read_text(encoding="utf-8"), re.DOTALL).group(0)
     style = ""
     if photo:
         kind, style = f"{kind} {layout}", f"--photo:url('{photo.as_uri()}')"
+    if motif:
+        kind = f"{kind} with-motif"
     return page(
         part["look"],
         kind,
-        f'<div class="mid"><div class="big" data-max="{largest}">{html.escape(fill(part["title"]))}</div>'
+        (motif_svg(motif) if motif else "")
+        + f'<div class="mid"><div class="big" data-max="{largest}">{html.escape(fill(part["title"]))}</div>'
         f'<p class="sub">{whole_address(html.escape(fill(part["text"])))}</p></div>'
         f'<footer><div class="stamp">{stamp}</div><span>{corner}</span></footer>',
         style,
     )
+
+
+def star(cx, cy, outer, points=5, inner=0.45):
+    """The corners of a star around (cx, cy), as an SVG points list."""
+    corners = []
+    for n in range(points * 2):
+        radius = outer if n % 2 == 0 else outer * inner
+        angle = math.pi * n / points - math.pi / 2
+        corners.append(f"{cx + radius * math.cos(angle):.1f},{cy + radius * math.sin(angle):.1f}")
+    return " ".join(corners)
+
+
+def burst(cx, cy, r, shade, rays=12):
+    """A firework: rays from near the centre out to [r], a dot beyond the end of every other ray."""
+    parts = []
+    for n in range(rays):
+        angle = 2 * math.pi * n / rays
+        dx, dy = math.cos(angle), math.sin(angle)
+        parts.append(
+            f'<line class="{shade} ray" x1="{cx + dx * r * 0.32:.1f}" y1="{cy + dy * r * 0.32:.1f}" '
+            f'x2="{cx + dx * r:.1f}" y2="{cy + dy * r:.1f}"/>'
+        )
+        if n % 2:
+            parts.append(f'<circle class="{shade}" cx="{cx + dx * r * 1.18:.1f}" cy="{cy + dy * r * 1.18:.1f}" r="7"/>')
+    return "".join(parts)
+
+
+def fireworks():
+    return (
+        burst(120, 130, 100, "a")
+        + burst(470, 96, 62, "b", rays=10)
+        + burst(790, 140, 92, "a")
+        + "".join(
+            f'<polygon class="b" points="{star(x, y, 14, 4, 0.3)}"/>' for x, y in ((300, 200), (620, 210), (600, 40))
+        )
+    )
+
+
+EGG = "M0,-62C34,-62 48,-12 48,16C48,46 26,64 0,64C-26,64 -48,46 -48,16C-48,-12 -34,-62 0,-62Z"
+
+
+def eggs():
+    parts = []
+    for n, x in enumerate((96, 276, 456, 636, 816)):
+        tilt = (-12, 8, -4, 12, -8)[n]
+        decor = (
+            '<polyline class="cut" points="-48,4 -32,-12 -16,4 0,-12 16,4 32,-12 48,4"/>'
+            if n % 2 == 0
+            else "".join(
+                f'<circle class="dot" cx="{dx}" cy="{dy}" r="8"/>'
+                for dx, dy in ((-20, -18), (16, -26), (-4, 12), (24, 22), (-26, 30))
+            )
+        )
+        parts.append(
+            f'<g transform="translate({x},140) rotate({tilt}) scale(1.35)"><path class="a" d="{EGG}"/>{decor}</g>'
+        )
+    return "".join(parts)
+
+
+HEART = "M0,36C-62,0 -46,-52 0,-22C46,-52 62,0 0,36Z"
+
+
+def hearts():
+    placed = (
+        (110, 140, 1.7, -10, "a"),
+        (300, 80, 0.9, 12, "line"),
+        (470, 160, 1.3, 4, "a"),
+        (640, 70, 0.8, -14, "line"),
+        (810, 140, 1.6, 10, "a"),
+        (600, 220, 0.5, 0, "b"),
+    )
+    return "".join(
+        f'<path class="{shade}" transform="translate({x},{y}) rotate({tilt}) scale({size})" d="{HEART}"/>'
+        for x, y, size, tilt, shade in placed
+    )
+
+
+def stars():
+    placed = ((110, 130, 95, "a"), (330, 70, 40, "b"), (470, 170, 70, "a"), (640, 60, 34, "b"), (800, 140, 90, "a"))
+    parts = [f'<polygon class="{shade}" points="{star(x, y, r)}"/>' for x, y, r, shade in placed]
+    parts += [f'<polygon class="b" points="{star(x, y, 16, 4, 0.3)}"/>' for x, y in ((230, 210), (580, 230), (900, 40))]
+    return "".join(parts)
+
+
+MOTIFS = {"fireworks": fireworks, "eggs": eggs, "hearts": hearts, "stars": stars}
+
+
+def motif_svg(name):
+    """The motif as an inline SVG, its shades set by the slide's CSS so every look colours it."""
+    width, height = MOTIF_BOX
+    return (
+        f'<div class="motif {name}"><svg viewBox="0 0 {width} {height}" aria-hidden="true">{MOTIFS[name]()}</svg></div>'
+    )
+
+
+def motif_problems(post):
+    """Why the cover motif cannot be drawn. A post without one has none."""
+    motif = post["cover"].get("motif")
+    if motif is None or motif in MOTIFS:
+        return []
+    return [f"cover.motif: {motif} is not one of {', '.join(MOTIFS)}"]
 
 
 def whole_address(text):
@@ -911,7 +1022,9 @@ def slides(post, found, fill, labels, photo=None):
 
 def cover(post, fill, photo, layout):
     lines = post["cover"]["title"].count("\n") + 1
-    return headline(post["cover"], "cover", COVER_SIZES.get(lines, 270), "Swipe →", fill, photo, layout)
+    # On a photo the motif is lost in the picture, and a photo of the occasion says what the motif would.
+    motif = None if photo else post["cover"].get("motif")
+    return headline(post["cover"], "cover", COVER_SIZES.get(lines, 270), "Swipe →", fill, photo, layout, motif)
 
 
 def render(pages_html, folder, extra=None, size=None):
@@ -1232,7 +1345,7 @@ def run_build(args):
             except (urllib.error.URLError, OSError) as error:
                 raise SystemExit(f"cannot read {picks.SITE}: {error}") from error
         counted = [e for e in listed if picks.matches(e, subject)]
-    if reasons := refusals(post, found, counted) + photo_problems(post):
+    if reasons := refusals(post, found, counted) + photo_problems(post) + motif_problems(post):
         raise SystemExit("No slides written. Fix these in the post file:\n  " + "\n  ".join(reasons))
 
     handles, without = {}, []
@@ -1281,6 +1394,8 @@ def run_build(args):
     if chosen:
         print(f"Photo by {chosen['author']}. Check it shows {chosen['place']} and no one up close")
         print(f"slide-1.jpg is the {chosen.get('layout', 'band')} layout, cover-alt.jpg the {other}")
+        if post["cover"].get("motif"):
+            print(f"The {post['cover']['motif']} motif is left out: the cover has a photo")
     if (last := last_posted(OUT, folder)) and last[1] == post["cover"]["look"]:
         print(
             f"The last post, {last[0]}, has a {last[1]} cover too. Run: python3 scripts/post-slides.py rotate {folder}"

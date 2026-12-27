@@ -38,6 +38,7 @@ Never two posts on one day. A story is not a post: it comes beside the day's pos
   small or easily overlooked night.
 - **`fresh`** says the events are new on the site, never "just announced", and every event gets a `line` (see the rules). Its draft needs the forward.
 - **A big date** (holiday, festival, year ahead) has no draft command: write its post file by hand, then run `post-slides.py rotate <folder>`.
+  A holiday takes [a motif](#the-motif) or a photo of the occasion.
 - **A festival post** names only a festival the site lists, on the dates the site has. It is no ad: the festival is one pick among the nights around it.
 - **The year ahead** takes big shows that are on sale. A sold-out show cannot go on a slide.
 - **`numbers`** has its draft command, and needs no forward. Every number is a brace the script fills, and `build` counts it again. Type no number,
@@ -112,10 +113,28 @@ Where a photo comes from, in this order:
 3. **An act's own website**, only where the page says its press photos may be used to announce the show, and names the photographer. Show the
    operator that page, and use it only on their word for this photo.
 
+A holiday or festival post may take **a photo of the occasion** instead, from Commons or Flickr by the same searches: fireworks over Berlin, Easter eggs, a
+Christmas market. The licence, the credit and the rule on people up close are the same.
+
 Never a flyer, a venue's own promo picture, or a picture from Instagram, Facebook or `ra.co`. A photo with a person up close needs the operator's word.
 
 `layout` is `band` (the photo above the headline, with a hard edge, in grey tinted violet, and in plain grey on the violet ground) or `full` (the photo behind it). `build` writes the chosen one as `slide-1.jpg` and the other as
 `cover-alt.jpg`, which is never published. The operator picks per post.
+
+## The motif
+
+A holiday cover without a photo can carry a drawn motif: `"motif"` in `cover`. `post-slides.py` draws it in the look's colours, in a strip above the
+headline, so it never covers the text. A cover photo leaves it out, because the motif is lost on a picture. Each motif has its own shape, so none
+depends on its colour.
+
+| Calendar row     | Motif       |
+| ---------------- | ----------- |
+| `new-years-eve`  | `fireworks` |
+| `easter`         | `eggs`      |
+| `valentines-day` | `hearts`    |
+| `christmas`      | `stars`     |
+
+Any other post takes none. A motif goes on the cover only, never an emoji in its place.
 
 ## The caption
 
