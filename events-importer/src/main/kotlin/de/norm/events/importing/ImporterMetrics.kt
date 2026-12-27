@@ -63,6 +63,8 @@ class ImporterMetrics(
         registry.gauge(DB_EVENTS, Tags.of(TAG_HORIZON, HORIZON_ALL), eventsTotal) { it.countOrNaN() }
         registry.gauge(DB_EVENTS, Tags.of(TAG_HORIZON, HORIZON_FUTURE), eventsFuture) { it.countOrNaN() }
         registry.gauge(ARTIST_LOOKUP_TICK_LAST_SUCCESS, artistLookupTickLastSuccess) { it.get().toDouble() }
+        // At zero from start: `increase()` takes a series' first sample as its baseline, so a series born at its first increment loses it (#7455).
+        TRANSLATION_OUTCOMES.forEach { registry.counter(TRANSLATIONS, TAG_OUTCOME, it) }
     }
 
     /**
@@ -175,9 +177,9 @@ class ImporterMetrics(
     fun recordTranslation(result: TranslationResult) {
         val outcome =
             when (result) {
-                is TranslationResult.Translated -> "written"
-                TranslationResult.Rejected -> "rejected"
-                TranslationResult.Failed -> "failed"
+                is TranslationResult.Translated -> OUTCOME_WRITTEN
+                TranslationResult.Rejected -> OUTCOME_REJECTED
+                TranslationResult.Failed -> OUTCOME_FAILED
             }
         registry.counter(TRANSLATIONS, TAG_OUTCOME, outcome).increment()
     }
@@ -464,6 +466,12 @@ class ImporterMetrics(
         private const val SOURCE_LAST_SUCCESS = "importer.source.last_success"
 
         const val TRANSLATIONS = "importer.translations"
+        private const val OUTCOME_WRITTEN = "written"
+        private const val OUTCOME_REJECTED = "rejected"
+        private const val OUTCOME_FAILED = "failed"
+
+        /** Every `outcome` [recordTranslation] counts, registered at zero at start. */
+        val TRANSLATION_OUTCOMES: List<String> = listOf(OUTCOME_WRITTEN, OUTCOME_REJECTED, OUTCOME_FAILED)
 
         private const val ARTIST_LOOKUP_TICK_LAST_SUCCESS = "importer.artists.lookup_tick.last_success"
 

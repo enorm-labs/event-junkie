@@ -957,7 +957,8 @@ Free from the framework: JVM memory and GC, HTTP server request rate/latency/sta
 - **A venue forbidding us is a decision, and it gets its own rule** (`ej-robots-disallowed`, #796). `scrape.failures{reason="robots_disallowed"}` is the one
   importer failure that arrives without anything of ours changing. A venue adds `Disallow: /programm` overnight, and the first signal is our own importer
   refusing to fetch. The response is a different URL or removing the source, never a parser change. That is why the tag is a constant of its own rather than
-  part of `http_forbidden`. The rule fires on `> 0` over an hour, then stays quiet for a day, because every later run re-trips the same decision.
+  part of `http_forbidden`. The rule reads `importer_sources_failed{reason="robots_disallowed"}`, the sources FAILED on it now, not the counter. A
+  source's first refusal in a pod's life is the counter's first sample, and `increase()` drops it (#7455). It fires on `> 0`, then stays quiet for a day.
   **The notification cannot name the venue.** The template's substitutions are `{alert_name}`, `{stream_name}`, `{org_name}` and `{value}`, and none of them
   is a label. One query gives the answer: `SELECT name, robots_txt_url, last_error FROM event_source WHERE robots_allowed = false`.
 - **A `dns` failure is counted across sources, not per source, because the count is the diagnosis** (#708).
