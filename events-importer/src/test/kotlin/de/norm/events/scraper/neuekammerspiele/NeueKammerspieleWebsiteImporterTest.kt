@@ -36,7 +36,7 @@ class NeueKammerspieleWebsiteImporterTest {
             val result = importer.importEvents(sourceUrl)
 
             result.shouldBeInstanceOf<ImportResult.Success>()
-            result.events shouldHaveSize 24
+            result.events shouldHaveSize 28
             result.events.map { it.sourceId } shouldNotContain "neue_kammerspiele:foyerkonzert-3-3"
             result.complete shouldBe true
             result.etag.shouldBeNull()
