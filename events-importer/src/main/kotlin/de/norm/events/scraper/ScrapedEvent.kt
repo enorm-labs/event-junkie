@@ -264,7 +264,7 @@ data class ScrapedEvent(
         // A pasted control character goes (#6338), and fake bold letters become plain ones, so the language detection reads
         // words. Every source's description is cut before its language is detected, so the venue's own second language wins
         // over a machine translation (#2986). A rule left at either edge goes (#3062), and so does an e-mail address
-        // (LEGAL.md §7.3a).
+        // (LEGAL.md §7.3a). A text that is only `TBA` or `-` is no text (#7430).
         copy(
             title = title.toNfc(),
             subtitle = subtitle?.toNfc(),
@@ -274,8 +274,16 @@ data class ScrapedEvent(
         ).withBilingualDescriptionSplit()
             .let {
                 it.copy(
-                    description = it.description?.let(::stripContactDetails)?.let(::trimEdgeRules),
-                    descriptionAlt = it.descriptionAlt?.let(::stripContactDetails)?.let(::trimEdgeRules)
+                    description =
+                        it.description
+                            ?.let(::stripContactDetails)
+                            ?.let(::trimEdgeRules)
+                            ?.let(::withoutPlaceholder),
+                    descriptionAlt =
+                        it.descriptionAlt
+                            ?.let(::stripContactDetails)
+                            ?.let(::trimEdgeRules)
+                            ?.let(::withoutPlaceholder)
                 )
             }.buildEventEntity(venueId, venueSlug, eventSourceId, existing, slugDiscriminator, licences)
 }
