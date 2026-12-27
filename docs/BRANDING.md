@@ -527,7 +527,7 @@ reason, and a fourth needs one before it is added.
 | `text-card-title` | 17 / 22 px     | Card titles, with `font-semibold`                   |
 | `text-lede`       | 20 / 28 px     | The detail-page subtitle                            |
 | `text-section`    | 24 / 30 px     | `h2`                                                |
-| `text-page`       | 30 / 36 px     | `h1`                                                |
+| `text-page`       | 30 / 36 px     | `h1`, and the home feeds' `h2` in black             |
 
 **The problem was the middle, not the ends.** The app used `text-sm` 63 times and `text-3xl` 8 times with almost nothing between them, so on an event card the
 title, the subtitle and the date line all sat within 2 px of each other and the grid read as a table. Both ends therefore keep the values they already had: 30 px
@@ -771,8 +771,8 @@ A sequence that also captures the §3–§5 design ideas not tracked in the chec
 - [x] **Superseded 2026-09-09 (#1239).** The eyebrow headers are gone from Events, Venues and Calendar: each page now opens on its `h1`. The device was
       spending itself four times on the way down a page, and a tracked-out kicker above a headline that says the same thing in more words is the single
       most-named sign of generated design. `SectionLabel` itself labels the detail-page sections and names the entity kind above a venue or artist title,
-      which is where it does real work. The home page's two feeds took `text-section` headings instead (#2347): at 14 px, "Upcoming" read as one more row
-      of cards.
+      which is where it does real work. The home page's two feeds take `text-page` headings in black, the Instagram slides' headline setting (#2347): at 14 px,
+      "Upcoming" read as one more row of cards.
 - [x] Detail pages: editorial layout + eyebrow section labels; desaturate-on-rest image treatment. _(§4, §5.4)_
 - [x] Empty / 404 / loading microcopy in the brand voice. _(§3)_
 

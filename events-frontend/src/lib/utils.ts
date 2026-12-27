@@ -116,6 +116,8 @@ export const PAGE_TITLE_CLASS = 'text-page font-bold tracking-tight break-words 
  * and the account deletion dialog's title. `ProsePage` repeats it as `[&_h2]:` variants.
  */
 export const SECTION_TITLE_CLASS = 'text-section font-bold tracking-tight'
+// The home sections' headings take the Instagram slides' headline setting: Geist black and tight.
+export const DISPLAY_TITLE_CLASS = 'text-page font-black tracking-tighter'
 
 /**
  * The backdrop under a dialog: the header menu, the global search and the account deletion
