@@ -341,7 +341,7 @@ cd deploy/alerts
 25080 for production. If no forward answers, it starts one through the kube context and stops it on exit. It reads the root header through the same
 context and does not print it. It opens no SSH, so an agent can run it. A set `EJ_NODE` makes it stop with a message that names `--env`.
 
-**One generator writes the rules for each cluster. They differ only in a rule's `staging_threshold`.**
+**One generator writes the rules for each cluster. They differ only in a rule's `staging_threshold` and `staging_promql`.**
 Nothing reconciles them: a rule edited here reaches a cluster when somebody runs this,
 and `--diff` is the only thing that reports the gap ([#702](https://github.com/enorm-labs/event-junkie/issues/702)). Run it against both.
 
