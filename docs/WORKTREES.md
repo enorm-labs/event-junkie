@@ -132,12 +132,20 @@ guaranteed to be set before the first `bootRun`.
 Everything that only touches files runs in parallel across as many worktrees as you like: writing scrapers, fixtures and unit tests, `ktlintFormat`, `detekt`,
 `:events-importer:test`. Everything with a port or a row in the database is serialised:
 
+- **Take the lock before you use the stack.** The lock is the directory `build/dev-env-smoke.lock` in the main checkout, with an `owner` file that
+  names the session and the source. Create it with `mkdir` before `dev-env.sh up`, an import or a Gradle task that writes classes. Run the `mkdir`
+  as a step of its own that stops on failure, never chained with `;`. If the `mkdir` fails, another session holds the stack, so wait. A peer can run
+  without the lock, so also check `lsof -nP -iTCP:8081 -sTCP:LISTEN`. After `dev-env.sh down`, remove the directory and tell the next session.
 - **Only one worktree may hold the stack.** `scripts/dev-env.sh down` in the first, then `up` in the second. A
   `dev-env.sh` override such as `IMPORTER_HOST` only changes the URL it polls, not the port the JVM binds. A second
   importer cannot simply move to `8091`.
 - **`bootRun` does not hot-reload**: whichever worktree started the JVM is the code being smoke-tested. Restart after switching.
 - **A migration one worktree applies stops every older checkout.** The importer and the BFF refuse to start on a schema newer than their own
-  migrations (#5996). Rebase the older checkout onto a `main` that holds the migration, or start it against its own database.
+  migrations (#5996). Rebase the older checkout onto a `main` that holds the migration, or start it against its own database. Until the migration
+  merges, the importer of another branch starts only with `SPRING_FLYWAY_IGNOREMIGRATIONPATTERNS='*:missing,*:future'`. Tell the other sessions this, and
+  say it in the PR. A data-only migration (an `UPDATE`) needs no file in the dev database. Start the importer before the file exists, and run the same
+  `UPDATE` through `scripts/dev-env.sh psql`. Then run `dev-env.sh down` before the next Gradle run. Otherwise devtools restarts the importer, and Flyway
+  applies the file.
 - **Never let two worktrees import at once.** `snapshot` / `diff-snapshot` count events per source across the whole database, so the other session's import
   lands in your regression diff as an unexplained delta.
 - Two concurrent Gradle builds mean two daemons at `-Xmx2g` each — two or three active worktrees is a sane ceiling on a laptop.

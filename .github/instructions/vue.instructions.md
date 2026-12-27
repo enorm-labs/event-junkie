@@ -75,7 +75,8 @@ two of its suggestions are deliberately not: focus is not moved to the top on ro
 - **`e2e/keyboard-flows.spec.ts`** in `npm run test:e2e` — each main flow by key presses alone, with a visible focus indicator at every stop (#2989).
 - **`e2e/screen-reader.spec.ts`** in `npm run test:e2e` — the accessibility tree of the events list, an event detail and the calendar, both locales, pinned
   as aria snapshots in `screen-reader.spec.ts-snapshots/` (#373). A diff there is what a screen reader now reads differently: update it with
-  `--update-snapshots` only when the change is intended, and say so in the PR.
+  `--update-snapshots` only when the change is intended, and say so in the PR. The snapshots hold page text from the i18n JSON, such as the subtitles,
+  so a copy-only change can fail e2e: grep the `*.aria.yml` files for the old string before skipping the suite.
 - **`scripts/lighthouse.sh`** against production, from `lighthouse.yml` — accessibility at 100, after each production deployment and weekly.
 
 Three passes: **static routes, no BFF**, both locales plus a light-theme pass; **data-driven routes, BFF mocked** — home feeds, events list with filter bar and

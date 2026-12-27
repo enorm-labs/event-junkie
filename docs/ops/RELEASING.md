@@ -337,6 +337,10 @@ gh workflow run cut-release.yml -f dry_run=false                 # publishes; no
 gh workflow run cut-release.yml -f dry_run=false -f at_least=major   # the 1.0.0 release, once
 ```
 
+`deserved` counts the commits from the last tag to `HEAD`. In the main checkout `HEAD` can be behind `origin/main`, so the number can be too low.
+Before you predict a cut, run it in a detached worktree at `origin/main`, or read `git log v<last>..origin/main`. A dry run writes the version and the
+highlights only to the step summary of the run. `gh run view --log` does not show them, so read them on the run page.
+
 The workflow refuses three things. Nothing landed since the last release. The tag already exists. The commit's snapshot publish on `main` is not green.
 The last one is the release gate seen early. A release rebuilds what the snapshot built, so it fails the same way. It then leaves a tag with nothing
 behind it. The by-hand fallback and the reasoning are in [DEVELOPMENT.md § Cutting a release](../DEVELOPMENT.md#cutting-a-release).

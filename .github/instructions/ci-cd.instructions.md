@@ -50,11 +50,15 @@ The versions are in `validate-workflows.yml`; `/verify` runs both. The rules tha
   **Never move it back.** The job names are the required contexts, except `Analyze (java-kotlin)`: it skips on a PR and is not required (#6115). While CodeQL lacks Kotlin 2.5 it carries `continue-on-error`, so its red job leaves the run green and mails nothing (#6660). A new step in `analyze` needs `if: steps.relevance.outputs.value == 'true'` or it runs
   on a docs-only PR with nothing checked out.
 - `dependency-review.yml` — newly introduced vulnerabilities (high+) and licence issues against the Advisory Database. `dependency-submission.yml` — the
-  Gradle graph to GitHub on `main` push, without the `detachedConfigurationN` copies Spring's dependency-management plugin makes (#6633).
+  Gradle graph to GitHub on `main` push, without the `detachedConfigurationN` copies Spring's dependency-management plugin makes (#6633). A run can report
+  only some of a lockfile's vulnerable packages and the rest on the next push, so before pushing a new or bumped lockfile, look up every package in it
+  (`gh api "/advisories?affects=<pkg>@<ver>&ecosystem=<eco>"`) and bump them together.
 - `validate-chart.yml` — `helm lint --strict`, `helm template | flux schema validate` over every values file and cluster, `helm unittest`,
   `scripts/cluster-assertions.sh`, `scripts/uid-consistency.sh`. `HELM_VERSION` tracks the SDK helm-controller embeds (Helm 4 since v1.6.x) — a constraint,
   not a lag; it was held at 3.x on a lapsed premise until #1006, and Helm 3's `--strict` misses what 4's rejects. Reaches no cluster. On a PR that
-  changes `collector.yaml` it also runs `scripts/collector-chart-diff.sh` (#7037), which needs the chart repository and ghcr.io.
+  changes `collector.yaml` it also runs `scripts/collector-chart-diff.sh` (#7037), which needs the chart repository and ghcr.io. It diffs the merge commit
+  against `main`, while `gh pr diff` diffs against the merge-base: a grouped bot PR can show a bump `main` already holds, and the job then rightly
+  skips. When a step skips for a file the diff touches, run `git show origin/main:<file>` before calling it a CI gap.
 - `validate-infra.yml` — `tofu fmt -check`, `init -backend=false` + `validate` per stack in a matrix, ShellCheck on cloud-init, `check_user_data.py`. **Never
   `plan`** — nothing outside the cluster holds a credential (PLATFORM_SETUP.md §4), so no drift detection.
 - `validate-workflows.yml` — actionlint, configured in `.github/actionlint.yaml`, and zizmor at `--min-severity medium`; suppressions in `zizmor.yml` or
@@ -62,7 +66,9 @@ The versions are in `validate-workflows.yml`; `/verify` runs both. The rules tha
   `scripts/deployment-status-test.mjs`, the one run of the script in `deployment-status.yml` before a merge (#6024): a change to that script's rules
   changes the test's cases with it.
 - `validate-docs.yml` — `scripts/format-markdown.sh check` over every `.md`, plus `skill-parity.sh`, `rules-parity.sh` and the Skillland validator that `tools/skillland` pins, which fails only on a skill error. Checks, never writes (a push-back
-  would need write access on fork PRs). Installs the frontend's lockfile for the **pinned** oxfmt; `package-lock.json` is in its filter because an oxfmt bump
+  would need write access on fork PRs). Skillland's `broken-links` warning on a link out of a skill's folder (a sibling skill, `AGENTS.md`) and
+  `non-spec-fields` on `argument-hint` are accepted: never move or inline a link to clear one. Only a link whose target is missing is a finding. Run it
+  locally from the pin (`(cd tools/skillland && npm ci)`, then `tools/skillland/node_modules/.bin/skillland check .agents/skills`). Installs the frontend's lockfile for the **pinned** oxfmt; `package-lock.json` is in its filter because an oxfmt bump
   reformats every document.
 - `validate-notices.yml` — `scripts/notices-parity.sh check`. Its own workflow because regenerating needs a JDK and Node in one job. **Required, so no
   `pull_request` filter**; runs on every PR at ~1 min warm, 3.5–4.5 cold, priced in #1084 because the next workflow removes the reason it would be red on
@@ -154,7 +160,9 @@ The versions are in `validate-workflows.yml`; `/verify` runs both. The rules tha
   ephemeral k3d via `k3d-rehearsal.sh flux-up`, `fixtures/events.sql`, the full scan through Traefik, the API scan past the limiter on purpose, Nuclei's `misconfig`,
   `exposure`, `tech`, `cve` templates. `dast-production` weekly passive and `nuclei-production` weekly at 2 a second, under `ej-4xx-flood`, against `SITE_URL`.
   Red only on a `FAIL` rule in `.zap/rules-*.tsv` or a Nuclei match outside `.nuclei/waivers-<target>.tsv`; every `IGNORE` and waiver dated and reasoned.
-  Reports are artifacts; nothing opens an issue; no `pull_request` trigger, decided.
+  Reports are artifacts; nothing opens an issue; no `pull_request` trigger, decided. Each cron runs one job, and GitHub can start a schedule hours late,
+  so a run listed after a merge can be an older commit and another job. Before reading a run as proof of a fix, compare its `headSha` with the PR's
+  `mergedAt` and check its jobs; `gh workflow run dast.yml --ref main -f job=e2e` checks the e2e job now.
 - `deployment-status.yml` (#565) — turns Flux's `repository_dispatch` (`HelmRelease/event-junkie.flux-system`) into a GitHub deployment. Parses the commit
   out of the chart version through `scripts/version.sh`'s two shapes — change one, change this — after stripping helm-controller's `+<digest>` build metadata.
   The run goes red on the first failure since the last success on that deployment, and the repeats stay green (#4499): one outage wrote 46 failures to one deployment.
@@ -331,6 +339,9 @@ Gradle wrapper; **`/update-dependencies`** is the deliberate sweep that knows wh
   `SKIPPED: disabled` in a dry run. `flux`, `kubernetes` and `pre-commit` do nothing on their defaults. `managerFilePatterns` is additive, not a replacement —
   exclude with `packageRules` + `matchFileNames`. `labels: ["dependencies"]` is load-bearing (release notes sort by label). The `chore(deps)` prefix comes from
   `config:recommended` and is not configured; **never key anything on the prefix**, the label is the stable signal.
+- **A Renovate `SHFMT_VERSION` or `SHELLCHECK_VERSION` bump waits for Homebrew.** The pre-commit hooks run brew's `shfmt -w` and `shellcheck`, CI the
+  pinned images. When the two differ, the hook writes files CI rejects or flags lines CI accepts. Merge once `brew info <tool>` shows the same version.
+  A ShellCheck bump that adds checks needs its fixes in a PR of their own first.
 
 ## Skills, commits, releases
 
