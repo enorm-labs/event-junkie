@@ -9,15 +9,13 @@
     python3 scripts/admin-write.py resolve 20469 --env production --apply                 # an event's reports, fixed
     python3 scripts/admin-write.py resolve venues/42 --outcome unchanged --reply 'The venue lists it so.' --apply
 
-`event` and `venue` read the row, project it to the request fields, set the one field and PUT it back. The PUT
-replaces the whole row (ADR-042), so a field the body left out would be cleared: the projection is the one
-`toEventRequest` and `toVenueRequest` in events-admin/src/api/ build. An event keeps each act's `slot`, and the
-fields an update keeps when the body leaves them out (`EVENT_KEPT_WHEN_OMITTED`) are sent only when `--set` names one.
-`--set` takes JSON: a string is quoted, `null` clears.
+`event` and `venue` read the row for the diff and `--expect`, then PATCH the one field (#7507): the rest of the row
+stays as stored. `--set` takes JSON: a string is quoted, `null` clears. A field the PATCH does not take is the
+importer's 400, which names the fields it accepts.
 
-After an event PUT, a pin other than the one for the field set fails the run and names it, for the operator to
-remove with `DELETE /api/admin/events/<id>/pins/<pin>`. A PUT that adds no pin says the event already held the value.
-After a venue PUT, an image or a description the response lost fails the run.
+After an event PATCH, a pin other than the one for the field set fails the run and names it, for the operator to
+remove with `DELETE /api/admin/events/<id>/pins/<pin>`. A PATCH that adds no pin says the event already held the value.
+After a venue PATCH, an image or a description the response lost fails the run.
 
 `artist` reads every page of `GET /artists?name=` and takes the exact name. With none it creates the artist. A name
 that ends in a Resident Advisor tag, `Two Dots (FR)`, also lists the rows under the bare name and creates nothing
@@ -44,22 +42,6 @@ import urllib.parse
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import admin_api  # noqa: E402
 
-# The constructor parameters of EventRequest (EventRequests.kt) and VenueRequest; test_admin_write.py checks both.
-EVENT_FIELDS = (
-    "venueId", "title", "subtitle", "description", "eventType", "status", "eventDate", "doorsTime", "startTime",
-    "imageUrl", "sourceUrl", "sourceId", "ticketUrl", "facebookEventUrl", "genre", "pricePresale", "priceBoxOffice",
-    "priceCurrency", "priceNote", "soldOut", "free", "artists", "promoterIds",
-)  # fmt: skip
-EVENT_KEPT_WHEN_OMITTED = (
-    "featuredUntil", "festivalId", "relocatedTo", "relocatedOn", "endDate", "spokenLanguages", "extraEventTypes",
-)  # fmt: skip
-VENUE_FIELDS = (
-    "name", "address", "city", "postalCode", "district", "latitude", "longitude", "websiteUrl", "instagramUrl",
-    "facebookUrl", "imageUrl", "imageAttribution", "imageLicenceId", "imageSourceUrl", "description",
-    "descriptionLanguage", "descriptionAlt", "descriptionAltLanguage", "venueTypes", "capacity", "programmeUrl",
-    "reviewedAt", "closedOn",
-)  # fmt: skip
-ARTIST_ENTRY_FIELDS = ("artistId", "role", "billingOrder", "stage")
 VENUE_KEPT_AFTER_WRITE = ("imageUrl", "description", "descriptionAlt")
 
 # The pins a change of a request field adds, after PinnedField.kt: a field is its own pin unless named here.
@@ -112,19 +94,6 @@ def parse_json(name: str, raw: str | None):
         raise Refused(EXIT_USAGE, f"{name}: {raw!r} is not JSON. Quote a string: '\"{raw}\"'") from None
 
 
-def project(row: dict, fields: tuple, kind: str) -> dict:
-    """[row]'s request fields. A field the GET lacks is refused, because sending it as null would clear it."""
-    missing = [f for f in fields if f not in row]
-    if missing:
-        raise Refused(
-            EXIT_REFUSED, f"The {kind} GET has no {', '.join(missing)}. Refusing to PUT a body that would clear them."
-        )
-    body = {f: row[f] for f in fields}
-    if "artists" in body:
-        body["artists"] = [{k: a.get(k) for k in ARTIST_ENTRY_FIELDS} for a in row["artists"]]
-    return body
-
-
 def show(value) -> str:
     return json.dumps(value, ensure_ascii=False)
 
@@ -137,39 +106,23 @@ def check_expect(row: dict, field: str, expect) -> None:
         )
 
 
-def write_row(
-    kind: str, api: str, row_id: int, field: str, value, expect, apply: bool, fields: tuple, kept: tuple = ()
-):
-    """The GET, projection, diff and PUT `event` and `venue` share. (stored, answer), the answer None on a dry run."""
-    if field not in fields and field not in kept:
-        raise Refused(EXIT_USAGE, f"{field} is not a request field of the {kind}. One of: {', '.join(fields + kept)}")
+def write_row(kind: str, api: str, row_id: int, field: str, value, expect, apply: bool):
+    """The GET, diff and PATCH `event` and `venue` share. (stored, answer), the answer None on a dry run."""
     url = f"{api}/{kind}s/{row_id}"
     stored = admin_api.http_request(url)
     check_expect(stored, field, expect)
-    body = project(stored, fields, kind)
-    body[field] = value
     print(f"{kind} {row_id}: {field}")
     print(f"  - {show(stored.get(field))}")
     print(f"  + {show(value)}")
     if not apply:
         print("dry run: nothing written. Add --apply to write.")
         return stored, None
-    return stored, admin_api.http_request(url, "PUT", body)
+    return stored, admin_api.http_request(url, "PATCH", {field: value})
 
 
 def event(api: str, args) -> None:
     field, value = parse_set(args.set)
-    stored, answer = write_row(
-        "event",
-        api,
-        args.id,
-        field,
-        value,
-        parse_json("--expect", args.expect),
-        args.apply,
-        EVENT_FIELDS,
-        EVENT_KEPT_WHEN_OMITTED,
-    )
+    stored, answer = write_row("event", api, args.id, field, value, parse_json("--expect", args.expect), args.apply)
     if answer is None:
         return
     before, after = set(stored.get("pinnedFields") or []), set(answer.get("pinnedFields") or [])
@@ -190,9 +143,7 @@ def event(api: str, args) -> None:
 
 def venue(api: str, args) -> None:
     field, value = parse_set(args.set)
-    stored, answer = write_row(
-        "venue", api, args.id, field, value, parse_json("--expect", args.expect), args.apply, VENUE_FIELDS
-    )
+    stored, answer = write_row("venue", api, args.id, field, value, parse_json("--expect", args.expect), args.apply)
     if answer is None:
         return
     lost = [f for f in VENUE_KEPT_AFTER_WRITE if f != field and stored.get(f) and not answer.get(f)]
@@ -268,7 +219,7 @@ def parser() -> argparse.ArgumentParser:
     p.epilog = __doc__.split("\n", 2)[2]
     verbs = p.add_subparsers(dest="verb", required=True)
     for verb, kind in (("event", "event"), ("venue", "venue")):
-        v = verbs.add_parser(verb, help=f"PUT one {kind} back with one field changed")
+        v = verbs.add_parser(verb, help=f"PATCH one field of one {kind}")
         v.add_argument("id", type=int)
         v.add_argument("--set", required=True, metavar="FIELD=JSON", help="the field and its new value, as JSON")
         v.add_argument("--expect", metavar="JSON", help="skip unless the stored value equals this, as JSON")

@@ -151,26 +151,23 @@ each draft's `afk-ok` verdict into the body, never as the label, sets the board 
 Apply only the numbers the operator names, one at a time, on the environment's importer:
 
 1. **Fix the event with `scripts/admin-write.py event`.** It re-reads the event, skips the fix when the stored value no longer equals the one in the
-   proposal (`--expect`, exit 3: an import changed it, so say so), and PUTs the stored event back with one field set. The PUT replaces the whole event
-   and pins every field whose value changes (ADR-042), so the script builds the body as `toEventRequest` in `events-admin/src/api/events.ts` does.
-   Run it without `--apply` first, show the diff, then with it. `--set` and `--expect` take JSON, so a string is quoted.
+   proposal (`--expect`, exit 3: an import changed it, so say so), and sends a `PATCH` with that one field (#3995, #7507). The rest of the event stays
+   as stored, and the field is pinned when its value changes (ADR-042). Run it without `--apply` first, show the diff, then with it. `--set` and `--expect` take JSON, so a string is quoted.
 
     ```sh
     python3 scripts/admin-write.py event <id> --env <env> --set genre='"techno"' --expect '"Techno, House"'            # the diff
     python3 scripts/admin-write.py event <id> --env <env> --set genre='"techno"' --expect '"Techno, House"' --apply    # writes
     ```
 
-2. **Read what it pinned.** It fails with exit 4 when the PUT pinned a field other than the one set, and names it. Remove a wrong pin with
+2. **Read what it pinned.** It fails with exit 4 when the PATCH pinned a field other than the one set, and names it. Remove a wrong pin with
    `curl -sf -X DELETE localhost:$PORT/api/admin/events/<id>/pins/<field>`, and say so in the report. "No new pin" means the event already held the
    value: nothing changed.
 
-    `PATCH` on `/api/admin/events/<id>` takes only the fields to change and pins them the same way (#3995), but it refuses `endDate`: an end date
-    goes by the PUT. A `PATCH` whose `artists` equal the stored line-up pins nothing. A correct but unpinned line-up is overwritten at the next import
-    of a changed page.
+    A `PATCH` whose `artists` equal the stored line-up pins nothing. A correct but unpinned line-up is overwritten at the next import of a changed
+    page. An `endDate` pins `eventDate`, because the end belongs to the date.
 
-3. **A venue fix** is `scripts/admin-write.py venue <id> --env <env> --set <field>=<json>`, the same way. The PUT replaces the row, so the script sends
-   every field of `VenueRequest.kt`, the four `image*` fields included. `programmeFamilies` and `programmeEventTypes` are derived and stay out. It
-   fails with exit 4 when the response lost the image or a description.
+3. **A venue fix** is `scripts/admin-write.py venue <id> --env <env> --set <field>=<json>`, the same way: a `PATCH` of one field. It fails with exit 4
+   when the response lost the image or a description.
 
 4. **A new artist for a line-up**: `scripts/admin-write.py artist '<name>' --env <env>` prints `found <id>` for the artist of exactly that name, else
    `would create`. Then the same with `--apply` creates it and prints `created <id>`. Exit 3 means two artists share the name, or the name ends in an
@@ -178,20 +175,17 @@ Apply only the numbers the operator names, one at a time, on the environment's i
    [`/admin-review`](../admin-review/SKILL.md) Step 8, `I…` `CREATE`: keep the tag only beside another act. Pass the spelling you chose with
    `--as '<name>'`. Then put the `id` as `artistId` in the event's `artists`, and fix the event as in item 1, with `--set artists='[…]'`.
 
-5. **An artist rename**: the PUT replaces the whole artist, and pins the name when it changes; `PATCH` answers 405. A wrong MusicBrainz match is
-   unlinked first, `curl -sf -X DELETE localhost:$PORT/api/admin/artists/<id>/musicbrainz-id`, or the renamed artist keeps another act's links.
-   Project the stored artist to its request fields, and set the name:
+5. **An artist rename** is a `PATCH` of the name, which pins it (#7507). A wrong MusicBrainz match is unlinked first,
+   `curl -sf -X DELETE localhost:$PORT/api/admin/artists/<id>/musicbrainz-id`, or the renamed artist keeps another act's links. `jq` builds the body,
+   so a quote in the name cannot break it:
 
     ```sh
-    curl -sf localhost:$PORT/api/admin/artists/<id> > temp/artist-<id>.json
-    jq '{name, description, imageUrl, imageAttribution, imageLicenceId, imageSourceUrl, websiteUrl, facebookUrl, instagramUrl, youtubeUrl,
-         bandcampUrl, soundcloudUrl, discogsUrl, wikidataUrl, residentAdvisorUrl, spotifyUrl, deezerUrl, musicbrainzId} | .name = "<new name>"' \
-      temp/artist-<id>.json > temp/artist-<id>-put.json
-    curl -sf -X PUT -H 'Content-Type: application/json' --data @temp/artist-<id>-put.json localhost:$PORT/api/admin/artists/<id> | jq '{id, name, slug}'
+    jq -n --arg name '<new name>' '{name: $name}' \
+      | curl -sf -X PATCH -H 'Content-Type: application/json' --data @- localhost:$PORT/api/admin/artists/<id> | jq '{id, name, slug, namePinned}'
     ```
 
     The rename keeps the old slug as an alias of the artist (#3289). The next import resolves the old name through it, so the events that bill the
-    artist keep billing it under the new name. A new artist, or another rename, cannot take that slug: the PUT answers 409.
+    artist keep billing it under the new name. A new artist, or another rename, cannot take that slug: the write answers 409.
 
 6. **A dismissal**: post each admin id of the named `D` number with the `fingerprint` its entry has in the JSON of Step 1. Never read a new fingerprint
    for it: a 409 means a value changed after you judged the row, so skip that id and say so.
@@ -204,5 +198,5 @@ Apply only the numbers the operator names, one at a time, on the environment's i
 
     The admin worklist lists the dismissals per issue, with an Undo. The API is `GET` and `DELETE` on the same path.
 
-7. **Record each fix and dismissal** under **Applied** in the report: its number, `applied`, and the pinned fields the PUT answered or the ids
+7. **Record each fix and dismissal** under **Applied** in the report: its number, `applied`, and the pinned fields the write answered or the ids
    dismissed. A skipped one gets its reason.

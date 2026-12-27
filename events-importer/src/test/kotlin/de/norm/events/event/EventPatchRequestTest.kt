@@ -91,4 +91,11 @@ class EventPatchRequestTest {
         val patch = EventPatchRequest(status = EventStatus.RELOCATED, relocatedTo = Optional.of("Bi Nuu"))
         patch.mergedOnto(stored) shouldBe untouched.copy(status = EventStatus.RELOCATED, relocatedTo = Optional.of("Bi Nuu"))
     }
+
+    @Test
+    fun `the end date passes through as sent, so a missing one keeps the stored end`() {
+        val end = Optional.of(LocalDate.of(2026, 12, 24))
+        EventPatchRequest(endDate = end).mergedOnto(stored) shouldBe untouched.copy(endDate = end)
+        EventPatchRequest(endDate = Optional.empty()).mergedOnto(stored) shouldBe untouched.copy(endDate = Optional.empty())
+    }
 }

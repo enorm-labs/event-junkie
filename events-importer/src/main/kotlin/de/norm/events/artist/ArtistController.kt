@@ -11,6 +11,7 @@ import org.springframework.data.web.PageableDefault
 import org.springframework.http.HttpStatus
 import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PatchMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.PutMapping
@@ -29,6 +30,7 @@ import org.springframework.web.server.ServerWebInputException
 @Tag(name = "Admin: Artists", description = "Admin CRUD endpoints for managing artists")
 class ArtistController(
     private val artistService: ArtistService,
+    private val artistPatchService: ArtistPatchService,
     private val rejectionService: MusicBrainzRejectionService
 ) {
     @GetMapping
@@ -81,6 +83,15 @@ class ArtistController(
         @PathVariable id: Long,
         @Valid @RequestBody request: ArtistRequest
     ): ArtistResponse = artistService.update(id, request)
+
+    /** Changes only the fields sent, as a PUT of the merged artist would: a changed name is pinned (#7507). */
+    @PatchMapping("/{id}")
+    @Operation(summary = "Change some fields of an artist, pinning the name when the edit changes it")
+    suspend fun patch(
+        @Parameter(description = "Database ID of the artist.", example = "1")
+        @PathVariable id: Long,
+        @Valid @RequestBody patch: ArtistPatchRequest
+    ): ArtistResponse = artistPatchService.patch(id, patch)
 
     /**
      * Stores a MusicBrainz id a person chose as the EXACT match, and changes no other field (#2946).

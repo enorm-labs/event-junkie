@@ -112,7 +112,7 @@ SPDX = {
 }
 
 # What a venue GET returns that a PUT does not take: the id, the slug and the derived fields. The
-# admin API has no PATCH, so the PUT carries everything else the GET returned: a list of fields to
+# PUT replaces the row, so it carries everything else the GET returned: a list of fields to
 # keep erases every field added after it. A new read-only field makes the PUT a 400, which stops the
 # run instead of erasing data.
 READ_ONLY_FIELDS = (

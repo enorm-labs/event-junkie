@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Asserts that admin-write.py PUTs an event or a venue back with only the one field changed, writes nothing on a dry
+"""Asserts that admin-write.py PATCHes an event or a venue with only the one field changed, writes nothing on a dry
 run, skips a row that changed, fails on a pin or a lost field it did not mean, finds an artist before it creates one,
-resolves a report with the body ResolveRequest takes, and that its field lists equal the Kotlin request classes'.
+and resolves a report with the body ResolveRequest takes.
 
 Usage:
     python3 scripts/test_admin_write.py
@@ -53,7 +53,7 @@ VENUE = {
 
 
 class Fake:
-    """The admin API: a GET answers from the rows, a PUT [answer] or the body with [pins]. It records every call."""
+    """The admin API: a GET reads the rows, a PATCH answers [answer] or the patched row. It records all calls."""
 
     def __init__(self, rows=None, artists=(), answer=None, pins=None):
         self.rows, self.artists, self.answer, self.pins, self.calls = rows or {}, list(artists), answer, pins, []
@@ -68,7 +68,7 @@ class Fake:
             return {"id": 99, "name": body["name"], "slug": "new"}
         if self.answer is not None:
             return self.answer
-        return {**body, "pinnedFields": self.pins if self.pins is not None else []}
+        return {**self.rows.get(url, {}), **body, "pinnedFields": self.pins if self.pins is not None else []}
 
     def get(self, url):
         self.calls.append(("GET", url, None))
@@ -113,15 +113,6 @@ def main() -> int:
         checks += 1
 
     kotlin = ROOT / "events-importer/src/main/kotlin/de/norm/events"
-    event_fields = constructor_parameters(kotlin / "event/EventRequests.kt", "EventRequest")
-    check(
-        sorted(event_fields) == sorted(admin_write.EVENT_FIELDS + admin_write.EVENT_KEPT_WHEN_OMITTED),
-        "event fields equal EventRequest's",
-    )
-    venue_fields = constructor_parameters(kotlin / "venue/VenueRequest.kt", "VenueRequest")
-    check(sorted(venue_fields) == sorted(admin_write.VENUE_FIELDS), "venue fields equal VenueRequest's")
-    entry = constructor_parameters(kotlin / "event/EventRequests.kt", "EventArtistRequest")
-    check(sorted(entry) == sorted(admin_write.ARTIST_ENTRY_FIELDS + ("slot",)), "an artist entry sends all but slot")
 
     event_url = f"{API}/events/7"
     fake = Fake({event_url: EVENT})
@@ -131,23 +122,16 @@ def main() -> int:
 
     fake = Fake({event_url: EVENT}, pins=["title", "startTime"])
     code, out, _ = run(fake, "event", "7", "--set", 'startTime="20:00"', "--apply")
-    method, url, body = fake.writes()[0]
-    check(code == 0 and method == "PUT" and url == event_url, "--apply PUTs the event")
     check(
-        body["startTime"] == "20:00" and body["title"] == "Night", "the body is the stored event with the one field set"
+        fake.writes() == [("PATCH", event_url, {"startTime": "20:00"})],
+        "--apply PATCHes the one field and nothing else",
     )
-    check(set(body) == set(admin_write.EVENT_FIELDS), "the body holds every always-sent field and nothing else")
-    check(
-        body["artists"] == [{"artistId": 11, "role": "DJ", "billingOrder": 0, "stage": None}],
-        "an act loses its name and keeps its slot",
-    )
-    check("endDate" not in body and "festivalId" not in body, "a field kept when omitted is left out")
     check("pinned: startTime" in out, "the new pin is reported")
 
     fake = Fake({event_url: EVENT}, pins=["title"])
     code, out, _ = run(fake, "event", "7", "--set", "endDate=null", "--apply")
-    check(code == 0 and fake.writes()[0][2]["endDate"] is None, "--set on a kept field sends it, null to clear")
-    check("already held the value" in out, "a PUT that pins nothing says so")
+    check(code == 0 and fake.writes()[0][2] == {"endDate": None}, "null clears, sent as null")
+    check("already held the value" in out, "a PATCH that pins nothing says so")
 
     fake = Fake({event_url: EVENT}, pins=["title", "lineup"])
     code, _, _ = run(
@@ -176,28 +160,14 @@ def main() -> int:
 
     code, _, err = run(Fake({event_url: EVENT}), "event", "7", "--set", "startTime=20:00")
     check(code == 2 and "Quote a string" in err, "an unquoted string is a usage error")
-    code, _, err = run(Fake({event_url: EVENT}), "event", "7", "--set", 'features=["x"]')
-    check(code == 2 and "not a request field of the event" in err, "a field outside the request is refused")
-    code, _, err = run(
-        Fake({event_url: {k: v for k, v in EVENT.items() if k != "promoterIds"}}),
-        "event",
-        "7",
-        "--set",
-        "free=true",
-        "--apply",
-    )
-    check(code == 1 and "promoterIds" in err, "a GET that lacks a field is refused, not sent as null")
 
     venue_url = f"{API}/venues/4"
     fake = Fake({venue_url: VENUE})
     code, _, _ = run(fake, "venue", "4", "--set", 'reviewedAt="2026-12-27T12:00:00Z"', "--apply")
-    body = fake.writes()[0][2]
-    check(code == 0 and set(body) == set(admin_write.VENUE_FIELDS), "the venue body is every VenueRequest field")
     check(
-        body["imageLicenceId"] == "CC-BY-4.0" and body["reviewedAt"] == "2026-12-27T12:00:00Z",
-        "the image is kept, the field set",
+        code == 0 and fake.writes() == [("PATCH", venue_url, {"reviewedAt": "2026-12-27T12:00:00Z"})],
+        "a venue PATCH sends the one field",
     )
-    check("programmeFamilies" not in body, "a derived field is left out")
     fake = Fake({venue_url: VENUE}, answer={**VENUE, "imageUrl": None})
     code, _, err = run(fake, "venue", "4", "--set", "capacity=600", "--apply")
     check(code == 4 and "imageUrl" in err, "a lost image fails")
