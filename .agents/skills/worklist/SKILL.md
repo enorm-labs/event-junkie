@@ -152,16 +152,17 @@ Apply only the numbers the operator names, one at a time, on the environment's i
 
 1. **Fix the event with `scripts/admin-write.py event`.** It sends a `PATCH` with that one field (#3995, #7507) and the value from the proposal as
    `expect`. The importer refuses the write with a 409 when the stored value differs (#7508), and the script exits 3: an import changed it, so say so. The rest of the event stays
-   as stored, and the field is pinned when its value changes (ADR-042). Run it without `--apply` first, show the diff, then with it. `--set` and `--expect` take JSON, so a string is quoted.
+   as stored, and the field is pinned when its value changes (ADR-042). Run it without `--apply` first and show the diff: the importer's own dry run (#7511), with the pins the write adds. Then run it with `--apply`. `--set` and `--expect` take JSON, so a string is quoted.
 
     ```sh
     python3 scripts/admin-write.py event <id> --env <env> --set genre='"techno"' --expect '"Techno, House"'            # the diff
     python3 scripts/admin-write.py event <id> --env <env> --set genre='"techno"' --expect '"Techno, House"' --apply    # writes
     ```
 
-2. **Read what it pinned.** It fails with exit 4 when the PATCH pinned a field other than the one set, and names it. Remove a wrong pin with
-   `curl -sf -X DELETE localhost:$PORT/api/admin/events/<id>/pins/<field>`, and say so in the report. "No new pin" means the event already held the
-   value: nothing changed.
+2. **Read what it pinned.** The dry run lists the pins the write adds: a pin other than the field's own is a reason to stop and ask. With `--apply`
+   it fails with exit 4 when the write pinned a field the dry run did not show, and names it. Remove a wrong pin with
+   `curl -sf -X DELETE localhost:$PORT/api/admin/events/<id>/pins/<field>`, and say so in the report. "No new pin: the event already held the value"
+   means nothing changed.
 
     A `PATCH` whose `artists` equal the stored line-up pins nothing. A correct but unpinned line-up is overwritten at the next import of a changed
     page. An `endDate` pins `eventDate`, because the end belongs to the date.

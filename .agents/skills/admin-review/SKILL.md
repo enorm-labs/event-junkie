@@ -144,7 +144,7 @@ One at a time, on the environment's importer. Re-read each item first: an item s
 
 - **`W…`**: [`/worklist`](../worklist/SKILL.md) Step 7.
 - **`S…` `ACCEPT`**: `scripts/admin-write.py event <id> --env <env> --set <field>=<proposed, as JSON> --expect <storedValue, as JSON>`, the dry run
-  first, then `--apply` ([`/worklist`](../worklist/SKILL.md) Step 7, item 1). Exit 4 names a pin you did not mean. Then
+  first, then `--apply` ([`/worklist`](../worklist/SKILL.md) Step 7, item 1). The dry run lists the pins the write adds, and exit 4 names a pin the dry run did not show. Then
   `POST $API/data-quality/suggestions/<id>/accept`. "No new pin: the event already held the value" means nothing changed: `DISMISS` it instead, and say so.
 - **`S…` `ACCEPT` on `artists`**: the proposed value is a `; `-separated list of names, and the field is `artists`, which pins `lineup`. Build the
   line-up as `proposedLineup` in `events-admin/src/api/suggestions.ts` does. An act the event already bills keeps its role and stage. Any other name is

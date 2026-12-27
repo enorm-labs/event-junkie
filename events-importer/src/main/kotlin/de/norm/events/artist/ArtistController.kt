@@ -93,8 +93,10 @@ class ArtistController(
     suspend fun patch(
         @Parameter(description = "Database ID of the artist.", example = "1")
         @PathVariable id: Long,
-        @Valid @RequestBody patch: ArtistPatchRequest
-    ): ArtistResponse = artistPatchService.patch(id, patch)
+        @Valid @RequestBody patch: ArtistPatchRequest,
+        @Parameter(description = "Answer what the write would return, pins included, and store nothing (#7511)", example = "true")
+        @RequestParam(defaultValue = "false") dryRun: Boolean
+    ): ArtistResponse = artistPatchService.patch(id, patch, dryRun)
 
     /**
      * Stores a MusicBrainz id a person chose as the EXACT match, and changes no other field (#2946).

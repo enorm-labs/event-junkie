@@ -9,14 +9,15 @@
     python3 scripts/admin-write.py resolve 20469 --env production --apply                 # an event's reports, fixed
     python3 scripts/admin-write.py resolve venues/42 --outcome unchanged --reply 'The venue lists it so.' --apply
 
-`event` and `venue` read the row for the diff, then PATCH the one field (#7507): the rest of the row stays as stored.
-With `--apply`, `--expect` goes in the PATCH as `expect`, and the importer refuses a stale value with a 409 inside the
-write (#7508). A dry run sends nothing, so it compares `--expect` against the row it read. `--set` takes JSON: a
-string is quoted, `null` clears. A field the PATCH does not take is the importer's 400, which names the fields it
-accepts.
+`event` and `venue` read the row, then send the PATCH of the one field (#7507) with `?dryRun=true` (#7511): the
+importer runs the write, answers, and rolls it back. The diff shows that answer, and for an event the pins the write
+adds. The rest of the row stays as stored. `--expect` goes in the PATCH as `expect`, and the importer refuses a stale
+value with a 409 inside the write (#7508), on the dry run too. `--set` takes JSON: a string is quoted, `null` clears.
+A field the PATCH does not take is the importer's 400, which names the fields it accepts.
 
-After an event PATCH, a pin other than the one for the field set fails the run and names it, for the operator to
-remove with `DELETE /api/admin/events/<id>/pins/<pin>`. A PATCH that adds no pin says the event already held the value.
+With `--apply` the dry run comes first, then the write. A pin the write adds that the dry run did not show fails the
+run and names it, for the operator to remove with `DELETE /api/admin/events/<id>/pins/<pin>`. A PATCH that adds no pin
+says whether the event already held the value or the field was already pinned.
 After a venue PATCH, an image or a description the response lost fails the run.
 
 `artist` reads `GET /artists?exactName=` (#7510) and keeps the rows of exactly that name. A cluster without #7510
@@ -47,18 +48,6 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import admin_api  # noqa: E402
 
 VENUE_KEPT_AFTER_WRITE = ("imageUrl", "description", "descriptionAlt")
-
-# The pins a change of a request field adds, after PinnedField.kt: a field is its own pin unless named here.
-PINS_OF = {
-    "artists": {"lineup"},
-    "promoterIds": {"promoters"},
-    "genre": {"genre", "genres"},
-    "endDate": {"eventDate"},
-    "relocatedTo": {"status"},
-    "relocatedOn": {"status"},
-    "featuredUntil": set(),
-    "festivalId": set(),
-}
 
 # The fields of ResolveRequest and MAX_REPLY in ReportAdminController.kt; test_admin_write.py checks both.
 RESOLVE_FIELDS = ("kind", "id", "outcome", "reply")
@@ -102,30 +91,10 @@ def show(value) -> str:
     return json.dumps(value, ensure_ascii=False)
 
 
-def check_expect(row: dict, field: str, expect) -> None:
-    """The dry run's compare. With --apply the importer compares inside the write (#7508)."""
-    if expect is not None and row.get(field) != expect:
-        raise Refused(
-            EXIT_SKIPPED,
-            f"skipped: {field} is {show(row.get(field))}, not the expected {show(expect)}. Changed since the proposal?",
-        )
-
-
-def write_row(kind: str, api: str, row_id: int, field: str, value, expect, apply: bool):
-    """The GET, diff and PATCH `event` and `venue` share. (stored, answer), the answer None on a dry run."""
-    url = f"{api}/{kind}s/{row_id}"
-    stored = admin_api.http_request(url)
-    if not apply:
-        check_expect(stored, field, expect)
-    print(f"{kind} {row_id}: {field}")
-    print(f"  - {show(stored.get(field))}")
-    print(f"  + {show(value)}")
-    if not apply:
-        print("dry run: nothing written. Add --apply to write.")
-        return stored, None
-    body = {field: value} if expect is None else {field: value, "expect": {field: expect}}
+def send_patch(url: str, body: dict) -> dict:
+    """A PATCH; the importer's 409 for a stale `expect` (#7508) is a skip."""
     try:
-        return stored, admin_api.http_request(url, "PATCH", body)
+        return admin_api.http_request(url, "PATCH", body)
     except urllib.error.HTTPError as error:
         if error.code != 409:
             raise
@@ -133,30 +102,54 @@ def write_row(kind: str, api: str, row_id: int, field: str, value, expect, apply
         raise Refused(EXIT_SKIPPED, f"skipped: {detail} Changed since the proposal?") from error
 
 
+def new_pins(stored: dict, answer: dict) -> list:
+    return sorted(set(answer.get("pinnedFields") or []) - set(stored.get("pinnedFields") or []))
+
+
+def write_row(kind: str, api: str, row_id: int, field: str, value, expect, apply: bool):
+    """The GET, the importer's dry run (#7511) and the PATCH `event` and `venue` share.
+
+    (stored, preview, answer), the answer None on a dry run.
+    """
+    url = f"{api}/{kind}s/{row_id}"
+    stored = admin_api.http_request(url)
+    body = {field: value} if expect is None else {field: value, "expect": {field: expect}}
+    preview = send_patch(f"{url}?dryRun=true", body)
+    print(f"{kind} {row_id}: {field}")
+    print(f"  - {show(stored.get(field))}")
+    print(f"  + {show(preview.get(field))}")
+    if kind == "event":
+        print(f"  pins it adds: {', '.join(new_pins(stored, preview)) or 'none'}")
+    if not apply:
+        print("dry run: nothing written. Add --apply to write.")
+        return stored, preview, None
+    return stored, preview, send_patch(url, body)
+
+
 def event(api: str, args) -> None:
     field, value = parse_set(args.set)
-    stored, answer = write_row("event", api, args.id, field, value, parse_json("--expect", args.expect), args.apply)
+    expect = parse_json("--expect", args.expect)
+    stored, preview, answer = write_row("event", api, args.id, field, value, expect, args.apply)
     if answer is None:
         return
-    before, after = set(stored.get("pinnedFields") or []), set(answer.get("pinnedFields") or [])
-    allowed = PINS_OF.get(field, {field})
-    unexpected = sorted((after - before) - allowed)
+    unexpected = sorted(set(new_pins(stored, answer)) - set(new_pins(stored, preview)))
     if unexpected:
         raise Refused(
             EXIT_AFTER_WRITE,
-            f"written, but it also pinned {', '.join(unexpected)}. "
+            f"written, but it also pinned {', '.join(unexpected)}, which the dry run did not show. "
             f"Remove each with DELETE /api/admin/events/{args.id}/pins/<pin> unless it was meant.",
         )
-    if allowed and not (after - before):
-        held = "already pinned" if allowed & before else "the event already held the value"
-        print(f"written, no new pin: {held}.")
+    pinned = new_pins(stored, answer)
+    if pinned:
+        print(f"written, pinned: {', '.join(pinned)}.")
     else:
-        print(f"written, pinned: {', '.join(sorted(after - before)) or 'nothing'}.")
+        held = "the event already held the value" if stored.get(field) == answer.get(field) else "already pinned"
+        print(f"written, no new pin: {held}.")
 
 
 def venue(api: str, args) -> None:
     field, value = parse_set(args.set)
-    stored, answer = write_row("venue", api, args.id, field, value, parse_json("--expect", args.expect), args.apply)
+    stored, _, answer = write_row("venue", api, args.id, field, value, parse_json("--expect", args.expect), args.apply)
     if answer is None:
         return
     lost = [f for f in VENUE_KEPT_AFTER_WRITE if f != field and stored.get(f) and not answer.get(f)]
