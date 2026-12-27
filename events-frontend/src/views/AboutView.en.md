@@ -61,7 +61,7 @@ Where a venue says what kind of night it is, Event Junkie takes its word for it.
 - **Sport**, even at the arenas that also host concerts. A basketball fixture is not what you came here for, and letting it in buries the gigs.
 - **Guided tours, workshops and classes** such as yoga. You learn or practise something there, instead of going out for the night.
 - **Trade fairs and conferences.**
-- **Children's shows**, like a puppet show for a nursery group in the morning.
+- **Shows only for nursery and school groups**, like a morning puppet show only groups can book. Children's theatre and family concerts open to everyone have their own page, "For children", linked in the footer.
 - **Online-only livestreams.** There is no room to go to.
 - **Classical concerts, for now.** An orchestra with a conductor and soloists does not fit a model built around a headliner and a support act. That one is a "not yet", and it is on my list.
 

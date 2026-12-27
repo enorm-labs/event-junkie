@@ -61,7 +61,7 @@ Was für ein Abend es ist, sagt uns die Location – und so übernehmen wir es. 
 - **Sport**, auch in den Arenen, in denen sonst Konzerte laufen. Wegen eines Basketballspiels bist du nicht hier, und neben dem Sport würden die Konzerte untergehen.
 - **Führungen, Workshops und Kurse** wie Yoga. Dort lernst oder übst du etwas, statt einen Abend zu erleben.
 - **Messen und Kongresse.**
-- **Kinderprogramm**, etwa das Puppentheater am Vormittag für die Kita.
+- **Vorstellungen nur für Kita- und Schulgruppen**, etwa das Puppentheater am Vormittag, das nur Gruppen buchen können. Kindertheater und Familienkonzerte für alle stehen auf einer eigenen Seite, „Für Kinder“, verlinkt im Footer.
 - **Reine Livestreams.** Dafür gibt es keinen Ort, an den du gehen kannst.
 - **Klassische Konzerte, vorerst.** Ein Orchester mit Dirigent\*in und Solist\*innen passt nicht in ein Modell, das auf Headliner und Support ausgelegt ist. Das ist ein „noch nicht“, und die Frage steht auf meiner Liste.
 
