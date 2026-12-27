@@ -67,6 +67,16 @@ describe('EventCalendar', () => {
     expect(wrapper.text()).not.toMatch(/\b6p\b/)
   })
 
+  it('hooks a month title, a night and a run alike, for the ellipsis at its cell edge (#7468)', async () => {
+    const day = todayIso()
+    const events = [...tonight, { title: 'A Run', start: day, end: addDays(day, 3), allDay: true }]
+    const wrapper = mount(EventCalendar, { props: { events }, attachTo: document.body })
+    await flushPromises()
+
+    const titles = wrapper.findAll('.ej-month-title').map((title) => title.text())
+    expect(titles).toEqual(expect.arrayContaining(['A Night', 'A Run']))
+  })
+
   it.each([
     ['en', '+4 more on'],
     ['de', '+4 weitere am'],
