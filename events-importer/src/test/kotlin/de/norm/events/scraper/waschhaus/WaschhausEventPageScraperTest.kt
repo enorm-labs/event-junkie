@@ -88,6 +88,44 @@ class WaschhausEventPageScraperTest {
     }
 
     @Test
+    fun `a night sold only in the venue's own shop links its own page (event 21369)`() {
+        val event = scraper.enrich(row("Klub Color Revival", EventType.PARTY), page("klub-color-revival-12-03-2027")).shouldNotBeNull()
+
+        event.ticketUrl shouldBe "https://www.waschhaus.de/veranstaltungen/x"
+        event.pricePresale shouldBe BigDecimal("8.00")
+    }
+
+    @Test
+    fun `an outside shop from the list wins over the own shop`() {
+        val listed = row("The Notwist", EventType.CONCERT).copy(ticketUrl = "https://t.rausgegangen.de/tickets/the-notwist")
+
+        scraper.enrich(listed, page("the-notwist")).shouldNotBeNull().ticketUrl shouldBe "https://t.rausgegangen.de/tickets/the-notwist"
+    }
+
+    @Test
+    fun `a free night, a sold-out night and a sold-out ticket get no ticket link`() {
+        scraper
+            .enrich(row("Heimatsounds - Weihnachtssingen", EventType.CONCERT), page("heimatsounds-weihnachtssingen"))
+            .shouldNotBeNull()
+            .ticketUrl
+            .shouldBeNull()
+        scraper
+            .enrich(row("Eisheilige Nacht 2026", EventType.CONCERT).copy(soldOut = true), page("eisheilige-nacht-2026-30-12-2026"))
+            .shouldNotBeNull()
+            .ticketUrl
+            .shouldBeNull()
+        val soldOutTicket =
+            page("klub-color-revival-12-03-2027").apply {
+                select("link[itemprop=availability]").attr("content", "http://schema.org/SoldOut")
+            }
+        scraper
+            .enrich(row("Klub Color Revival", EventType.PARTY), soldOutTicket)
+            .shouldNotBeNull()
+            .ticketUrl
+            .shouldBeNull()
+    }
+
+    @Test
     fun `a sold-out night prints no price`() {
         val event = scraper.enrich(row("Eisheilige Nacht 2026", EventType.CONCERT), page("eisheilige-nacht-2026-30-12-2026")).shouldNotBeNull()
 
