@@ -11,6 +11,7 @@ Reaches no network and writes nothing. `scripts/knowledge-parity.sh` is the entr
 
 import argparse
 import datetime
+import math
 import pathlib
 import re
 import sys
@@ -25,6 +26,9 @@ SKILLS = ROOT / ".agents/skills"
 API_REF = re.compile(r"/api/[A-Za-z0-9/_{}.-]*(?:\?[^\s`)\]]*)?")
 CHECKED = re.compile(r"^Checked: (\d{4}-\d{2}-\d{2})\s*$")
 MAX_AGE_DAYS = 180  # docs/knowledge/README.md § The short version
+# The re-check starts early and takes a share a day, so sections dated on one day do not fall due together (#7443).
+RECHECK_AFTER_DAYS = 150
+MIN_SHARE = 5
 FENCE = re.compile(r"^\s*(```|~~~)")
 SKILL_REF = re.compile(r"`/([a-z][a-z0-9-]*)")
 PLACEHOLDER = re.compile(r"[<…]")
@@ -148,27 +152,44 @@ def check_readme(readme: pathlib.Path, notes: list[pathlib.Path]) -> list[str]:
     return errors
 
 
-def overdue(rel: str, text: str, today: datetime.date) -> list[str]:
-    """Each section of a note whose `Checked:` date is older than MAX_AGE_DAYS."""
-    lines, section = [], None
+def dated_sections(rel: str, text: str) -> list[tuple[datetime.date, str]]:
+    """Each section of a note that carries a `Checked:` date, with that date."""
+    found, section = [], None
     for line in unfenced(text):
         if line.startswith("## "):
             section = line[3:].strip()
         date = CHECKED.match(line)
-        if date and (today - datetime.date.fromisoformat(date.group(1))).days > MAX_AGE_DAYS:
-            lines.append(f"{rel} § {section}: checked {date.group(1)}")
-    return lines
+        if date:
+            found.append((datetime.date.fromisoformat(date.group(1)), f"{rel} § {section}"))
+    return found
+
+
+def todays_share(sections: list[tuple[datetime.date, str]], today: datetime.date) -> tuple[int, list[str]]:
+    """The due count, and the oldest due sections to check today: enough to clear them all before MAX_AGE_DAYS."""
+    due = sorted(s for s in sections if (today - s[0]).days >= RECHECK_AFTER_DAYS)
+    if not due:
+        return 0, []
+    days_left = max(1, MAX_AGE_DAYS - (today - due[0][0]).days)
+    share = max(MIN_SHARE, math.ceil(len(due) / days_left))
+    lines = []
+    for date, label in due[:share]:
+        late = " (overdue)" if (today - date).days > MAX_AGE_DAYS else ""
+        lines.append(f"{label}: checked {date.isoformat()}{late}")
+    return len(due), lines
 
 
 def due(today: datetime.date) -> int:
-    found = []
+    sections = []
     for note in sorted(p for p in NOTES.glob("*.md") if p.name != "README.md"):
-        found += overdue(str(note.relative_to(ROOT)), note.read_text(encoding="utf-8"), today)
-    if not found:
-        print(f"knowledge notes: not due, no section checked more than {MAX_AGE_DAYS} days ago")
+        sections += dated_sections(str(note.relative_to(ROOT)), note.read_text(encoding="utf-8"))
+    count, lines = todays_share(sections, today)
+    if not count:
+        print(f"knowledge notes: not due, no section checked {RECHECK_AFTER_DAYS} or more days ago")
         return 0
-    print(f"knowledge notes: DUE, {len(found)} sections checked more than {MAX_AGE_DAYS} days ago")
-    print("\n".join(found))
+    print(
+        f"knowledge notes: DUE, {count} sections checked {RECHECK_AFTER_DAYS}+ days ago; check these {len(lines)} today"
+    )
+    print("\n".join(lines))
     return 0
 
 

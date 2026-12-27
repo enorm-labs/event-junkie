@@ -108,9 +108,26 @@ def main():
 
     note = "## Old\n\nChecked: 2026-01-01\n\n## Fresh\n\nChecked: 2026-12-01\n\n```text\nChecked: 2020-01-01\n```\n"
     check(
-        kp.overdue("x.md", note, kp.datetime.date(2026, 12, 27)) == ["x.md § Old: checked 2026-01-01"],
-        "due names only a section older than 180 days, and skips a date inside a code fence",
+        kp.dated_sections("x.md", note)
+        == [(kp.datetime.date(2026, 1, 1), "x.md § Old"), (kp.datetime.date(2026, 12, 1), "x.md § Fresh")],
+        "dated_sections reads each section's date, and skips a date inside a code fence",
     )
+
+    checked = kp.datetime.date(2026, 12, 26)
+    day = kp.datetime.timedelta(days=1)
+    many = [(checked, f"n.md § {i:02d}") for i in range(99)]
+    check(kp.todays_share(many, checked + 149 * day) == (0, []), "nothing is due before 150 days")
+    count, lines = kp.todays_share(many, checked + 151 * day)
+    check(count == 99 and len(lines) == 5, "at 151 days, 99 are due and the floor of 5 is today's share")
+    count, lines = kp.todays_share(many, checked + 176 * day)
+    check(len(lines) == 25, "4 days before the deadline, the share is large enough to clear 99")
+    count, lines = kp.todays_share(many, checked + 190 * day)
+    check(
+        len(lines) == 99 and lines[0].endswith("(overdue)"),
+        "past the deadline, every section is today's share and overdue",
+    )
+    mixed = [(checked, "n.md § old"), (checked + 30 * day, "n.md § new")] + many[:3]
+    check(kp.todays_share(mixed, checked + 160 * day)[1][0].startswith("n.md § 00"), "the oldest sections come first")
 
     print(f"knowledge-parity: {checks} checks passed")
     return 0
