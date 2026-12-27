@@ -143,22 +143,23 @@ Then show the operator the numbered verdicts one review page at a time, short en
 One at a time, on the environment's importer. Re-read each item first: an item someone judged since the report is skipped, with the reason.
 
 - **`W…`**: [`/worklist`](../worklist/SKILL.md) Step 7.
-- **`S…` `ACCEPT`**: GET the event, PUT it back with only the suggested field changed (the body of `/worklist` Step 7, item 2), and check that
-  `pinnedFields` holds the field. Then `POST $API/data-quality/suggestions/<id>/accept`. A PUT that pins nothing means the event already holds the value:
-  `DISMISS` it instead, and say so.
+- **`S…` `ACCEPT`**: `scripts/admin-write.py event <id> --env <env> --set <field>=<proposed, as JSON> --expect <storedValue, as JSON>`, the dry run
+  first, then `--apply` ([`/worklist`](../worklist/SKILL.md) Step 7, item 1). Exit 4 names a pin you did not mean. Then
+  `POST $API/data-quality/suggestions/<id>/accept`. "No new pin: the event already held the value" means nothing changed: `DISMISS` it instead, and say so.
 - **`S…` `ACCEPT` on `artists`**: the proposed value is a `; `-separated list of names, and the field is `artists`, which pins `lineup`. Build the
   line-up as `proposedLineup` in `events-admin/src/api/suggestions.ts` does. An act the event already bills keeps its role and stage. Any other name is
-  the exact match of `GET $API/artists?name=<name>&size=100`, else `POST $API/artists` with `{"name": …}`. An RA tag is handled as in `I…` `CREATE`.
+  `scripts/admin-write.py artist '<name>' --env <env> --apply`: the exact match, else a new artist. An RA tag is handled as in `I…` `CREATE`.
   At a `PARTY`, every new act is `DJ`. At any other type, a new act is `HEADLINER` in first position and `SUPPORT` after it. `billingOrder` is the position and
-  `stage` is null. The type is the one the GET returns, so apply a named `eventType` suggestion of the same event first. Then PUT and accept as above.
+  `stage` is null. The type is the one the GET returns, so apply a named `eventType` suggestion of the same event first. Then `--set artists='[…]'` and accept as above.
 - **`S…` `ACCEPT` on `features`**: the proposed value is the full `; `-separated set, and it already holds the stored features. GET
   `$API/events/<id>/features`. When its `features[].feature` set differs from the suggestion's `storedValue`, skip it: the event changed since the check
   ran. Otherwise PUT the same path with `{"features": [<the proposed slugs>]}`, which pins `features`, then accept. Each id in `showEventIds` whose
   stored set still equals `storedValue` gets the same PUT, as the app's `applyToShowDates` does.
 - **`S…` `DISMISS`**: `POST $API/data-quality/suggestions/<id>/dismiss`.
 - **`I…` `APPROVE #`**: `POST $API/instagram-drafts/<draft id>/approve` with `{"eventId": <id>}`.
-- **`I…` `CREATE`**: for each act, search `GET $API/artists?name=<name>&size=100` and take the exact match, else `POST $API/artists` with `{"name": …}`.
-  **A name that ends in an RA tag** (`\s\((?:[A-Z]{2}|\d+)\)$`) is searched under the bare name too. RA adds the tag to keep its own artists apart,
+- **`I…` `CREATE`**: for each act, `scripts/admin-write.py artist '<name>' --env <env> --apply`: the exact match, else a new artist.
+  **A name that ends in an RA tag** (`\s\((?:[A-Z]{2}|\d+)\)$`) exits 3 and lists the rows under the bare name; pass the spelling chosen below with
+  `--as '<name>'`. RA adds the tag to keep its own artists apart,
   so the tag is not part of the act's name. With no row under the bare name, create the bare name: `Two Dots (FR)` becomes `Two Dots`. With a row under
   the bare name, compare the billing: genre, venues, co-billed acts, and the RA page when the operator opens it. The same act bills that row. Another
   act keeps the tag, because the tag keeps the two apart: `Amo (IT)` stays beside `Amo`. Step 4 shows the choice before the operator names the number.
@@ -167,8 +168,9 @@ One at a time, on the environment's importer. Re-read each item first: an item s
   or leave the key out: `null` is a 400 "Failed to read HTTP message" that names no field. Approve the draft with the new event's `id`.
 - **`I…` `REJECT`**: `POST $API/instagram-drafts/<draft id>/reject`.
 - **`A…`**: `scripts/musicbrainz-review.py apply <env> <file>`, the dry run first, then `--apply`, with only the named rows left as `PROPOSE`.
-- **`V…`**: GET the venue, PUT it back with one field changed: `reviewedAt` (now), `programmeUrl` or `websiteUrl`, or `closedOn`. The PUT replaces the
-  whole venue (`toVenueRequest` in `events-admin/src/api/venues.ts`).
+- **`V…`**: `scripts/admin-write.py venue <id> --env <env> --set <field>=<json> --apply`, one field: `reviewedAt` (now, `'"2026-12-27T12:00:00Z"'`),
+  `programmeUrl` or `websiteUrl`, or `closedOn`. The PUT replaces the whole venue, so the script sends every request field, as `toVenueRequest` in
+  `events-admin/src/api/venues.ts` does.
 
 Pause `sleep 0.45` between writes. Record each number under **Applied**: `applied` with the id it wrote, or `skipped` with the reason. Then print the open
 count of each page again, and stop.

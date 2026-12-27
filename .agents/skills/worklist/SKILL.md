@@ -150,46 +150,33 @@ each draft's `afk-ok` verdict into the body, never as the label, sets the board 
 
 Apply only the numbers the operator names, one at a time, on the environment's importer:
 
-1. **Re-read the event**, and check that the stored value still equals the one in the proposal. An import since the report may have changed it. When it
-   differs, skip the fix and say so.
+1. **Fix the event with `scripts/admin-write.py event`.** It re-reads the event, skips the fix when the stored value no longer equals the one in the
+   proposal (`--expect`, exit 3: an import changed it, so say so), and PUTs the stored event back with one field set. The PUT replaces the whole event
+   and pins every field whose value changes (ADR-042), so the script builds the body as `toEventRequest` in `events-admin/src/api/events.ts` does.
+   Run it without `--apply` first, show the diff, then with it. `--set` and `--expect` take JSON, so a string is quoted.
 
     ```sh
-    curl -sf localhost:$PORT/api/admin/events/<id> > temp/event-<id>.json
+    python3 scripts/admin-write.py event <id> --env <env> --set genre='"techno"' --expect '"Techno, House"'            # the diff
+    python3 scripts/admin-write.py event <id> --env <env> --set genre='"techno"' --expect '"Techno, House"' --apply    # writes
     ```
 
-2. **PUT the stored event with one field changed.** The PUT replaces the whole event and pins every field whose value changes (ADR-042). So the body is
-   the stored event, projected to the request fields, with one field set. The admin app builds it the same way (`toEventRequest` in
-   `events-admin/src/api/events.ts`).
+2. **Read what it pinned.** It fails with exit 4 when the PUT pinned a field other than the one set, and names it. Remove a wrong pin with
+   `curl -sf -X DELETE localhost:$PORT/api/admin/events/<id>/pins/<field>`, and say so in the report. "No new pin" means the event already held the
+   value: nothing changed.
 
-    ```sh
-    jq '{venueId, title, subtitle, description, eventType, status, eventDate, doorsTime, startTime, imageUrl, sourceUrl, sourceId, ticketUrl,
-         facebookEventUrl, genre, pricePresale, priceBoxOffice, priceCurrency, priceNote, soldOut, free, promoterIds,
-         artists: [.artists[] | {artistId, role, billingOrder, stage}]} | .<field> = <value>' temp/event-<id>.json > temp/event-<id>-put.json
-    curl -sf -X PUT -H 'Content-Type: application/json' --data @temp/event-<id>-put.json localhost:$PORT/api/admin/events/<id> | jq .pinnedFields
-    ```
+    `PATCH` on `/api/admin/events/<id>` takes only the fields to change and pins them the same way (#3995), but it refuses `endDate`: an end date
+    goes by the PUT. A `PATCH` whose `artists` equal the stored line-up pins nothing. A correct but unpinned line-up is overwritten at the next import
+    of a changed page.
 
-3. **Check `pinnedFields`.** A field pinned that you did not mean to change is wrong. Remove it with
-   `curl -sf -X DELETE localhost:$PORT/api/admin/events/<id>/pins/<field>`, and say so in the report.
+3. **A venue fix** is `scripts/admin-write.py venue <id> --env <env> --set <field>=<json>`, the same way. The PUT replaces the row, so the script sends
+   every field of `VenueRequest.kt`, the four `image*` fields included. `programmeFamilies` and `programmeEventTypes` are derived and stay out. It
+   fails with exit 4 when the response lost the image or a description.
 
-    `PATCH` on the same path takes only the fields to change and pins them the same way (#3995), but it refuses `endDate`: an end date goes by the
-    PUT. A `PATCH` whose `artists` equal the stored line-up pins nothing, so check `pinnedFields` after it too. A correct but unpinned line-up is
-    overwritten at the next import of a changed page.
-
-    **A venue fix** is a PUT on `/api/admin/venues/<id>` that replaces the row. Build it from the GET, kept to the fields of `events-importer/src/main/kotlin/de/norm/events/venue/VenueRequest.kt`, the four
-    `image*` fields included, or the PUT clears them. `programmeFamilies` and `programmeEventTypes` are derived, so leaving them out keeps them. Check
-    that the response still has the image and both descriptions.
-
-4. **A new artist for a line-up**: search first, because the artist may already exist under that name. The search parameter is `name`, and it matches
-   part of the name in any letter case.
-
-    ```sh
-    curl -sf "localhost:$PORT/api/admin/artists?name=<url-encoded name>&size=50" | jq '.content[] | {id, name, slug}'
-    curl -sf -X POST -H 'Content-Type: application/json' -d '{"name": "<name>"}' localhost:$PORT/api/admin/artists | jq '{id, name, slug}'
-    ```
-
-    Use the existing artist when one matches exactly. Otherwise create it. A name that ends in an RA tag, `Two Dots (FR)` or `EMA (1)`, follows the rule
-    of [`/admin-review`](../admin-review/SKILL.md) Step 8, `I…` `CREATE`: search the bare name too, and keep the tag only beside another act. Then put its
-    `id` as `artistId` in the event's `artists`, and PUT the event as in item 2.
+4. **A new artist for a line-up**: `scripts/admin-write.py artist '<name>' --env <env>` prints `found <id>` for the artist of exactly that name, else
+   `would create`. Then the same with `--apply` creates it and prints `created <id>`. Exit 3 means two artists share the name, or the name ends in an
+   RA tag, `Two Dots (FR)` or `EMA (1)`. For the tag, the script lists the rows under the bare name, and you follow the rule of
+   [`/admin-review`](../admin-review/SKILL.md) Step 8, `I…` `CREATE`: keep the tag only beside another act. Pass the spelling you chose with
+   `--as '<name>'`. Then put the `id` as `artistId` in the event's `artists`, and fix the event as in item 1, with `--set artists='[…]'`.
 
 5. **An artist rename**: the PUT replaces the whole artist, and pins the name when it changes; `PATCH` answers 405. A wrong MusicBrainz match is
    unlinked first, `curl -sf -X DELETE localhost:$PORT/api/admin/artists/<id>/musicbrainz-id`, or the renamed artist keeps another act's links.

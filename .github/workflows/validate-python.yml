@@ -197,6 +197,9 @@ jobs:
       - name: admin_api pages a list and refuses a partial one
         run: python3 scripts/test_admin_api.py
 
+      - name: admin-write PUTs one field back and checks the pins it adds
+        run: python3 scripts/test_admin_write.py
+
       - name: match_spike splits a head, pages the artists and resumes a TSV for both match scripts
         run: python3 scripts/test_match_spike.py
 
