@@ -44,7 +44,7 @@ lists what that includes and what it excludes.
   to 6 January the home page links to it.
 - See up to 3 **festivals** on the home page while they run, and in the 14 days before they start. Each notice links to the festival's own programme.
 - Filter the events list, the calendar and the map with one filter bar. The filters are date range, time of night, event type,
-  venue, venue type, district, genre, price range, free-only and exclude-sold-out.
+  venue, venue type, the venue's access, district, genre, price range, free-only and exclude-sold-out.
 - Use the **Today**, **This weekend** and **Next 7 days** shortcuts, or **On now** for what runs at this moment.
   An event that states no end leaves On now after the usual length of its type, and stays in the day's list.
   A night that starts at 22:00 or later stays on now until 06:00.

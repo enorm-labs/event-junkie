@@ -74,6 +74,9 @@ function eventsResponseFor(sp: URLSearchParams) {
   if (sp.get('district') === 'neukoelln') return eventPage(['Neukölln Night'])
   if (sp.getAll('venueType').join() === 'club,bar') return eventPage(['Club Or Bar'])
   if (sp.get('venueType') === 'club') return eventPage(['Club Night'])
+  if (sp.get('wheelchair') === 'partial' && sp.getAll('access').join() === 'lift')
+    return eventPage(['Step-Free With Lift'])
+  if (sp.get('wheelchair') === 'partial') return eventPage(['At Least Partly'])
   if (sp.get('excludeSoldOut') === 'true') return eventPage(['Available Only'])
   if (sp.get('free') === 'true') return eventPage(['Free Show'])
   if (sp.get('minPrice') || sp.get('maxPrice')) return eventPage(['Cheap Gig'])
@@ -341,6 +344,26 @@ test('filters by venue type, any of several', async ({ page }) => {
   await expect(
     page.getByRole('button', { name: 'Filter by venue type: 2 venue types' }),
   ).toBeVisible()
+  await expect(page.getByRole('button', { name: 'More filters (1)' })).toBeVisible()
+})
+
+test("filters by the venue's access: one wheelchair level, then tags", async ({ page }) => {
+  await page.goto('/events')
+  await expect(eventHeading(page, 'Default Event A')).toBeVisible()
+
+  await openMoreFilters(page)
+  await page.getByRole('button', { name: 'Filter by access: Any access' }).click()
+  await page.getByRole('radio', { name: 'At least partly' }).check()
+
+  await expect(page).toHaveURL(/[?&]wheelchair=partial\b/)
+  await expect(eventHeading(page, 'At Least Partly')).toBeVisible()
+
+  await page.getByRole('checkbox', { name: 'Lift' }).check()
+  await expect(page).toHaveURL(/[?&]access=lift\b/)
+  await expect(eventHeading(page, 'Step-Free With Lift')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('button', { name: 'Filter by access: 2 access filters' })).toBeVisible()
+  // One control, so it counts once.
   await expect(page.getByRole('button', { name: 'More filters (1)' })).toBeVisible()
 })
 

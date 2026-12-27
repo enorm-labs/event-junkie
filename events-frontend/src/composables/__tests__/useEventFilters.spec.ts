@@ -71,6 +71,20 @@ describe('useEventFilters', () => {
     expect(filters.value.feature).toEqual(['queer', 'open-end'])
   })
 
+  it('reads the access tags as a list, and keeps only a wheelchair level it knows', () => {
+    const { filters } = useEventFilters()
+    expect(filters.value.wheelchair).toBeUndefined()
+    expect(filters.value.access).toBeUndefined()
+
+    route.query = { wheelchair: 'partial', access: 'lift' }
+    expect(filters.value.wheelchair).toBe('partial')
+    expect(filters.value.access).toEqual(['lift'])
+
+    route.query = { wheelchair: 'steps', access: ['lift', '', 'hearing-loop'] }
+    expect(filters.value.wheelchair).toBeUndefined()
+    expect(filters.value.access).toEqual(['lift', 'hearing-loop'])
+  })
+
   it('reads one venue type or a repeated one as a list', () => {
     const { filters } = useEventFilters()
     expect(filters.value.venueType).toBeUndefined()

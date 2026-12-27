@@ -115,6 +115,7 @@ const moreCount = computed(
       queryList('venue').length,
       queryList('district').length,
       queryList('venueType').length,
+      queryString('wheelchair') || queryList('access').length,
       queryString('minPrice') || queryString('maxPrice'),
       queryString('free'),
       queryString('excludeSoldOut'),

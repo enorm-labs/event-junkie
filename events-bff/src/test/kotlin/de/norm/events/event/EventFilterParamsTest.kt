@@ -86,4 +86,16 @@ class EventFilterParamsTest {
         first shouldBe second
         EventFilterParams(language = listOf("en")).toFilter() shouldNotBe EventFilterParams(language = listOf("de")).toFilter()
     }
+
+    @Test
+    fun `two orders and cases of the same access tags are one filter, and the wheelchair level is part of the key`() {
+        val first = EventFilterParams(access = listOf("lift", " Accessible-Toilet", "LIFT", ""), wheelchair = " Full ").toFilter()
+        val second = EventFilterParams(access = listOf("accessible-toilet", "lift"), wheelchair = "full").toFilter()
+
+        first.accessTags shouldBe listOf("accessible-toilet", "lift")
+        first.wheelchair shouldBe "full"
+        first shouldBe second
+        EventFilterParams(wheelchair = "full").toFilter() shouldNotBe EventFilterParams(wheelchair = "partial").toFilter()
+        EventFilterParams(wheelchair = " ").toFilter().wheelchair shouldBe null
+    }
 }

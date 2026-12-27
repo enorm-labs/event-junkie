@@ -26,6 +26,8 @@ const FILTER_KEYS = [
   'timeOfDay',
   'language',
   'feature',
+  'wheelchair',
+  'access',
   'festival',
   'when',
   'from',

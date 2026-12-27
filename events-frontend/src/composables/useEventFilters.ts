@@ -21,6 +21,9 @@ export function useEventFilters() {
     const venueTypes = queryList('venueType')
     const timesOfDay = queryList('timeOfDay')
     const features = queryList('feature')
+    const access = queryList('access')
+    // Any other value is dropped rather than sent, so a stale link shows every event (#7490).
+    const wheelchair = queryString('wheelchair')
     // Sent only while the bar offers it, so a hidden control never narrows the list (#2524).
     const languages = languageFilterApplies(eventTypes) ? queryList('language') : []
     return {
@@ -38,6 +41,8 @@ export function useEventFilters() {
       timeOfDay: timesOfDay.length ? timesOfDay : undefined,
       language: languages.length ? languages : undefined,
       feature: features.length ? features : undefined,
+      wheelchair: wheelchair === 'full' || wheelchair === 'partial' ? wheelchair : undefined,
+      access: access.length ? access : undefined,
       festival: queryString('festival') || undefined,
     }
   })

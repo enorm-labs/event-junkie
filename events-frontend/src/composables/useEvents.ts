@@ -39,6 +39,10 @@ export interface EventSearchParams {
   language?: string[]
   /** Every one of these event features (`EVENT_FEATURES`); sent as a repeated parameter. */
   feature?: string[]
+  /** The venue's wheelchair level (#7490): `full` step-free, `partial` at least partly. */
+  wheelchair?: string
+  /** Every one of these venue access tags (`ACCESS_FILTERS`); sent as a repeated parameter. */
+  access?: string[]
   /** The slug of a festival an operator linked the events to (#3273). */
   festival?: string
   page?: number
@@ -74,6 +78,8 @@ export type EventFilterValues = Pick<
   | 'timeOfDay'
   | 'language'
   | 'feature'
+  | 'wheelchair'
+  | 'access'
   | 'festival'
 >
 

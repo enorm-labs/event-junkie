@@ -43,6 +43,13 @@ describe('listQuery and searchParams', () => {
     })
   })
 
+  it('keeps the access tags a list and the wheelchair level a value', () => {
+    expect(listQuery('access=lift&access=hearing-loop&wheelchair=full')).toEqual({
+      access: ['lift', 'hearing-loop'],
+      wheelchair: 'full',
+    })
+  })
+
   it('type the values for the API, and keep a running night in', () => {
     at('2026-11-06')
     expect(searchParams('free=true&maxPrice=10&district=neukoelln&when=today')).toEqual({

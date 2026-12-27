@@ -112,6 +112,15 @@ class SavedSearchFlowTest : BaseControllerTest() {
             .isEqualTo("district=Neuk%C3%B6lln&q=live%20jazz")
     }
 
+    /** The accepted keys come from `EventFilterParams`, so the venue access filters of #7490 can be saved with no code of their own. */
+    @Test
+    fun `the venue access filters can be saved`() {
+        save("Step-free with a lift", "wheelchair=full&access=lift")
+            .expectBody()
+            .jsonPath("$.query")
+            .isEqualTo("access=lift&wheelchair=full")
+    }
+
     @Test
     fun `only the list's filters and a relative date can be saved`() {
         save("Dates", "from=2026-10-30&to=2026-11-01").expectStatus().isBadRequest
