@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Asserts that admin-write.py PUTs an event or a venue back with only the one field changed, writes nothing on a dry
 run, skips a row that changed, fails on a pin or a lost field it did not mean, finds an artist before it creates one,
-and that its field lists equal the constructor parameters of EventRequest and VenueRequest.
+resolves a report with the body ResolveRequest takes, and that its field lists equal the Kotlin request classes'.
 
 Usage:
     python3 scripts/test_admin_write.py
@@ -62,6 +62,8 @@ class Fake:
         self.calls.append((method, url, copy.deepcopy(body)))
         if method == "GET":
             return copy.deepcopy(self.rows[url])
+        if method == "POST" and url.endswith("/reports/resolve"):
+            return {"resolved": 2, "notified": 1}
         if method == "POST":
             return {"id": 99, "name": body["name"], "slug": "new"}
         if self.answer is not None:
@@ -225,6 +227,41 @@ def main() -> int:
     fake = Fake(artists=[*artists, {"id": 3, "name": "Two Dots", "slug": "two-dots-2"}])
     code, _, err = run(fake, "artist", "Two Dots", "--apply")
     check(code == 3 and "1, 3" in err, "two exact matches need a choice")
+
+    controller = kotlin / "account/ReportAdminController.kt"
+    check(
+        sorted(constructor_parameters(controller, "ResolveRequest")) == sorted(admin_write.RESOLVE_FIELDS),
+        "resolve fields equal ResolveRequest's",
+    )
+    limit = re.search(r"const val MAX_REPLY = (\d+)", controller.read_text())
+    check(limit and int(limit.group(1)) == admin_write.MAX_REPLY, "the reply limit equals MAX_REPLY")
+
+    resolve_url = f"{API}/reports/resolve"
+    fake = Fake({event_url: EVENT})
+    code, out, _ = run(fake, "resolve", "7")
+    check(code == 0 and not fake.writes() and "dry run" in out, "a resolve dry run writes nothing")
+    check("pins title" in out, "an event's pins are printed before the resolve")
+    fake = Fake({event_url: EVENT})
+    code, out, _ = run(fake, "resolve", "7", "--apply")
+    check(
+        fake.writes() == [("POST", resolve_url, {"kind": "events", "id": 7, "outcome": "fixed"})],
+        "a bare id resolves an event as fixed, with no reply key",
+    )
+    check("resolved 2, notified 1" in out, "the counts are printed")
+    fake = Fake()
+    reply = 'Die Seite sagt "ab 20 Uhr".'
+    code, _, _ = run(fake, "resolve", "venues/42", "--outcome", "unchanged", "--reply", reply, "--apply")
+    check(
+        code == 0 and fake.writes()[0][2] == {"kind": "venues", "id": 42, "outcome": "unchanged", "reply": reply},
+        "a kind, an outcome and a reply with quotes go into the body as given",
+    )
+    check(not [c for c in fake.calls if c[0] == "GET"], "a venue resolve reads no event")
+    code, _, err = run(Fake(), "resolve", "venues/42", "--reply", "x" * 501, "--apply")
+    check(code == 2 and "501" in err, "a reply over the limit is refused before any call")
+    code, _, err = run(Fake(), "resolve", "flyers/3")
+    check(code == 2 and "not a subject" in err, "an unknown kind is refused")
+    code, _, _ = run(Fake(), "resolve", "artists/x")
+    check(code == 2, "an id that is not a number is refused")
 
     print(f"admin-write: {checks} checks passed")
     return 0

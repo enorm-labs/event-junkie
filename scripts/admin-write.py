@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""One hand fix through the admin API: an event or a venue with one field changed, or an artist found or created.
+"""One hand fix through the admin API: an event or a venue changed, an artist found or created, or a report resolved.
 
     python3 scripts/admin-write.py event 20469 --set startTime='"20:00"' --env production   # a dry run: the diff
     python3 scripts/admin-write.py event 20469 --set startTime='"20:00"' --expect '"21:00"' --apply   # writes
     python3 scripts/admin-write.py venue 42 --set reviewedAt='"2026-12-27T12:00:00Z"' --apply
     python3 scripts/admin-write.py artist 'Two Dots (FR)'            # found, or a dry-run create
     python3 scripts/admin-write.py artist 'Two Dots (FR)' --as 'Two Dots' --apply
+    python3 scripts/admin-write.py resolve 20469 --env production --apply                 # an event's reports, fixed
+    python3 scripts/admin-write.py resolve venues/42 --outcome unchanged --reply 'The venue lists it so.' --apply
 
 `event` and `venue` read the row, project it to the request fields, set the one field and PUT it back. The PUT
 replaces the whole row (ADR-042), so a field the body left out would be cleared: the projection is the one
@@ -20,6 +22,11 @@ After a venue PUT, an image or a description the response lost fails the run.
 `artist` reads every page of `GET /artists?name=` and takes the exact name. With none it creates the artist. A name
 that ends in a Resident Advisor tag, `Two Dots (FR)`, also lists the rows under the bare name and creates nothing
 until `--as` names the spelling to find or create: which one is a judgement for the caller (`/admin-review` Step 8).
+
+`resolve` closes the "Report a problem" reports on one subject: a bare id is an event, `artists/<id>`, `promoters/<id>`
+and `venues/<id>` the others. Every reporter on the subject reads `--reply`, so the operator sees it first. For an event
+it prints the stored pins first: a pin keeps an import's fix out of the row (ADR-042). It prints the `resolved` and
+`notified` counts; a 0 means someone resolved the subject in the admin app first.
 
 Every verb is a dry run unless given `--apply`. Exit codes: 0 done, 1 a refused request, 2 a usage error or another
 cluster's forward on the port, 3 skipped (`--expect` differs, or the artist needs a choice), 4 an unexpected pin or a
@@ -66,6 +73,12 @@ PINS_OF = {
     "featuredUntil": set(),
     "festivalId": set(),
 }
+
+# The fields of ResolveRequest and MAX_REPLY in ReportAdminController.kt; test_admin_write.py checks both.
+RESOLVE_FIELDS = ("kind", "id", "outcome", "reply")
+REPORT_KINDS = ("events", "artists", "promoters", "venues")
+OUTCOMES = ("fixed", "unchanged")
+MAX_REPLY = 500
 
 RA_TAG = re.compile(r"\s\((?:[A-Z]{2}|\d+)\)$")
 
@@ -220,6 +233,34 @@ def artist(api: str, args) -> None:
     print(f"created {created['id']} {show(created['name'])} {created.get('slug', '')}".rstrip())
 
 
+def parse_subject(subject: str) -> tuple[str, int]:
+    kind, sep, raw = subject.rpartition("/")
+    kind = kind if sep else "events"
+    if kind not in REPORT_KINDS or not raw.isdigit():
+        raise Refused(
+            EXIT_USAGE, f"{subject!r} is not a subject: <id> for an event, or <kind>/<id> with a kind of {REPORT_KINDS}"
+        )
+    return kind, int(raw)
+
+
+def resolve(api: str, args) -> None:
+    kind, subject_id = parse_subject(args.subject)
+    reply = (args.reply or "").strip()
+    if len(reply) > MAX_REPLY:
+        raise Refused(EXIT_USAGE, f"--reply has {len(reply)} characters; the importer takes at most {MAX_REPLY}")
+    if kind == "events":
+        pins = admin_api.http_request(f"{api}/events/{subject_id}").get("pinnedFields") or []
+        if pins:
+            print(f"event {subject_id} pins {', '.join(pins)}: an import keeps them. Check the fix reached the row.")
+    body = {"kind": kind, "id": subject_id, "outcome": args.outcome} | ({"reply": reply} if reply else {})
+    print(f"resolve {show(body)}")
+    if not args.apply:
+        print("dry run: nothing written. Add --apply to write.")
+        return
+    answer = admin_api.http_request(f"{api}/reports/resolve", "POST", body)
+    print(f"resolved {answer.get('resolved')}, notified {answer.get('notified')}")
+
+
 def parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
         description=__doc__.split("\n", 1)[0], formatter_class=argparse.RawDescriptionHelpFormatter
@@ -236,6 +277,10 @@ def parser() -> argparse.ArgumentParser:
     a.add_argument(
         "--as", dest="chosen", metavar="NAME", help="the spelling to find or create, for a name with an RA tag"
     )
+    r = verbs.add_parser("resolve", help="resolve the reports on one event, act, promoter or venue")
+    r.add_argument("subject", help="<id> for an event, or artists/<id>, promoters/<id>, venues/<id>")
+    r.add_argument("--outcome", choices=OUTCOMES, default="fixed", help="fixed (default), or unchanged")
+    r.add_argument("--reply", metavar="TEXT", help=f"an answer every reporter reads, at most {MAX_REPLY} characters")
     for v in verbs.choices.values():
         admin_api.add_env_argument(v)
         v.add_argument("--apply", action="store_true", help="write; without it, a dry run")
@@ -246,7 +291,7 @@ def main(argv=None) -> int:
     args = parser().parse_args(argv)
     api = f"{admin_api.importer_for(args.env)}/api/admin"
     try:
-        {"event": event, "venue": venue, "artist": artist}[args.verb](api, args)
+        {"event": event, "venue": venue, "artist": artist, "resolve": resolve}[args.verb](api, args)
     except Refused as refused:
         print(refused.message, file=sys.stderr)
         return refused.code

@@ -240,18 +240,19 @@ section holds one step that force-imports every source the PR changed:
 The second line only in a queue run, with the queued events the PR fixes. An act, promoter or venue the PR fixes goes in as `<kind>/<id>`. [`/post-release`](../post-release/SKILL.md) runs it after the release.
 
 A resolve proposal is applied only when the operator names its number, and a hand-fixed one after its hand fix. The operator can change the reply
-first. `jq` builds the body, so a quote in the reply cannot break it, and the reply stays out of the URL:
+first. `scripts/admin-write.py resolve` builds the body, so a quote in the reply cannot break it. A bare id is an event, `<kind>/<id>` an act,
+promoter or venue. Run it without `--apply` first: for an event it prints the stored pins, which keep an import's fix out of the row.
 
 ```sh
-jq -n --arg kind <kind> --argjson id <id> --arg outcome <fixed|unchanged> --arg reply '<reply, or empty>' \
-  '{kind: $kind, id: $id, outcome: $outcome} + (if $reply == "" then {} else {reply: $reply} end)' \
-  | curl -sf -X POST localhost:28081/api/admin/reports/resolve -H 'Content-Type: application/json' -d @- | jq '{resolved, notified}'
+python3 scripts/admin-write.py resolve <id | kind/id> --env production --outcome <fixed|unchanged> --reply '<reply>'            # the body
+python3 scripts/admin-write.py resolve <id | kind/id> --env production --outcome <fixed|unchanged> --reply '<reply>' --apply    # writes
 ```
 
-Report both counts. A `0` means someone resolved it in the admin app first; that is fine.
+Leave `--reply` out for no reply. A reply over 500 characters is refused before the call. Report both counts. A `0` means someone resolved it in
+the admin app first; that is fine.
 
 A proposed hand fix is applied only when the operator names its number, as [`/worklist`](../worklist/SKILL.md) Step 7 applies one: re-read the event,
-PUT it with one field changed, check `pinnedFields`.
+`scripts/admin-write.py event`, then read what it pinned.
 
 **Do not propose an admin `DELETE` for a duplicate or a wrong row that the venue still lists.** It is a hard delete: nothing records it, the event's
 RSVPs go with it, and the next import creates the row again under a new id. Propose leaving the row, or a parser fix.

@@ -160,14 +160,14 @@ environments in the arguments that are due (see [When a step is due](#the-format
    is `fixed`, and each reporter gets a note under the bell (#5308):
 
     ```sh
-    curl -sf -X POST localhost:28081/api/admin/reports/resolve -H 'Content-Type: application/json' \
-      -d '{"kind": "<kind>", "id": <id>, "outcome": "fixed"}' | jq '{resolved, notified}'
+    python3 scripts/admin-write.py resolve <id | kind/id> --env production            # prints the event's pins, writes nothing
+    python3 scripts/admin-write.py resolve <id | kind/id> --env production --apply
     ```
 
     The counts go in the report. A `0` is fine: the operator resolved it in the admin app first.
 
-    **Read the row before you resolve it** (`GET localhost:28081/api/admin/events/<id>`). An import keeps a hand edit's value, so a field in
-    `pinnedFields` keeps the fix out of the row (ADR-042). That is a numbered hand fix on the operator's word: `DELETE …/events/<id>/pins/<field>`,
+    **Read the pins the dry run prints before you resolve.** An import keeps a hand edit's value, so a field in `pinnedFields` keeps the fix out of
+    the row (ADR-042); check the row with `GET localhost:28081/api/admin/events/<id>`. That is a numbered hand fix on the operator's word: `DELETE …/events/<id>/pins/<field>`,
     then one forced import of that source. **A stale row dated today is never removed**: stale removal starts tomorrow, and by then the row is past,
     which no import sweeps. Its detail page still answers. Waiting a day does not help, so ask the operator for an admin `DELETE …/events/<id>`. The
     venue no longer lists the row, so no import brings it back. The same holds for a `check` step that waits for such a row to go.
