@@ -602,6 +602,16 @@ class ArtistNormalizerTest {
         }
     }
 
+    @Test
+    fun `folds the misspelled Vildjharta onto the band's own spelling`() {
+        assertSoftly {
+            listOf("Vildjharta", "VILDJHARTA", "Vildhjarta", "VILDHJARTA").forEach {
+                canonicalArtistName(it) shouldBe "Vildhjarta"
+                artistSlugFor(it) shouldBe "vildhjarta"
+            }
+        }
+    }
+
     // The lookup key keeps every letter, so a billing in another script never collapses onto a correction (#4611).
     @Test
     fun `keys a correction on every letter of the billing`() {

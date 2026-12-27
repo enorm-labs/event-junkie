@@ -310,7 +310,9 @@ private val NAME_CORRECTIONS: Map<String, String> =
         "djupek" to "DJ U.P.E.K",
         // The silent-film pianist: the Distel bills `Stephan v. Bothmer`, the Wühlmäuse the full title.
         "stephanvbothmer" to "Stephan Graf von Bothmer",
-        "stephangrafvbothmer" to "Stephan Graf von Bothmer"
+        "stephangrafvbothmer" to "Stephan Graf von Bothmer",
+        // The Swedish band: the Uber Eats Music Hall bills it `Vildjharta`, its own spelling is `Vildhjarta` (#7428).
+        "vildjharta" to "Vildhjarta"
     )
 
 /** Lowercased, punctuation- and space-free lookup key for a name. */
