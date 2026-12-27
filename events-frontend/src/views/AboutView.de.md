@@ -44,7 +44,7 @@ Stöbere durch alles und plan im Kalender deine Woche. So findest du die Abende,
     <li><RouterLink :aria-current="undefined" :to="{ hash: '#install' }">Als App installieren</RouterLink></li>
     <li><RouterLink :aria-current="undefined" :to="{ hash: '#help' }">Mithelfen</RouterLink></li>
     <li><RouterLink :aria-current="undefined" :to="{ hash: '#support' }">Laufende Kosten</RouterLink></li>
-    <li><RouterLink :aria-current="undefined" :to="{ hash: '#beta' }">Warum da beta steht</RouterLink></li>
+    <li><RouterLink :aria-current="undefined" :to="{ hash: '#beta' }">Warum da „beta“ steht</RouterLink></li>
   </ul>
 </nav>
 
@@ -54,9 +54,16 @@ Stöbere durch alles und plan im Kalender deine Woche. So findest du die Abende,
 
 Die Regel ist einfach: **Was in Berlin und Umgebung abends auf einer Bühne stattfindet, gehört hierher.** Umgebung heißt: der VBB-Tarifbereich Berlin ABC, also auch Potsdam und der Rest vom Speckgürtel. Nicht nur Livemusik, und ganz sicher nicht nur Techno. Den größten Teil machen Konzerte und Clubnächte aus, danach kommen Stand-up und Kabarett. Dazu Festivals, Bühnenshows, Lesungen und Spoken Word, Filmvorführungen und Open-Air-Kino, Ausstellungen von der Eröffnung bis zum letzten Tag und ab und zu ein Kneipenquiz.
 
-Wenn eine Location selbst sagt, was für ein Abend das ist, übernimmt Event Junkie das. Punk, Jazz, Indie, Metal, Klassik-Crossover, Drag und Singer-Songwriter-Abende stehen im selben Feed wie die Clubtermine.
+Wie eine Location ihren Abend nennt, so steht er auch hier. Punk, Jazz, Indie, Metal, Klassik-Crossover, Drag und Singer-Songwriter-Abende stehen im selben Feed wie die Clubtermine.
 
-**Ein paar Dinge fehlen mit Absicht.** Sport, auch in den Arenen, in denen sonst Konzerte laufen: Wegen eines Basketballspiels bist du nicht hier, und sobald Sport mit drin ist, gehen die Konzerte darin unter. Führungen, Workshops und Yoga-Stunden, also Sachen zum Mitmachen statt zum Zuschauen. Messen und Kongresse. Kindervorstellungen, etwa das Puppentheater für die Kita am Vormittag. Livestreams, die nur online laufen, denn dafür gibt es keinen Raum, in den du gehen kannst. Und, vorerst, klassische Konzerte und Orchester: Ein Orchester mit Dirigent\*in und Solist\*innen passt nicht in ein Modell, das um Headliner und Support herum gebaut ist. Das ist ein „noch nicht“, und die Frage ist notiert.
+**Ein paar Dinge fehlen mit Absicht:**
+
+- **Sport**, auch in den Arenen, in denen sonst Konzerte laufen. Wegen eines Basketballspiels bist du nicht hier, und neben dem Sport würden die Konzerte untergehen.
+- **Führungen, Workshops und Kurse** wie Yoga. Dort lernst oder übst du etwas, statt einen Abend zu erleben.
+- **Messen und Kongresse.**
+- **Kinderprogramm**, etwa das Puppentheater am Vormittag für die Kita.
+- **Reine Livestreams.** Dafür gibt es keinen Ort, an den du gehen kannst.
+- **Klassische Konzerte, vorerst.** Ein Orchester mit Dirigent\*in und Solist\*innen passt nicht in ein Modell, das auf Headliner und Support ausgelegt ist. Das ist ein „noch nicht“, und die Frage steht auf meiner Liste.
 
 </section>
 
@@ -90,7 +97,7 @@ Genau das passiert gerade. Die [Clubcommission](https://www.clubcommission.de/),
 
 Am sichtbarsten ist das beim Weiterbau der A100: Die geplante Verlängerung führt durch Treptow, direkt an Clubs und Kulturorten vorbei. Dagegen kämpft [A100 Wegbassen](https://a100-wegbassen.de/), ein Bündnis aus Clubs, Nachbarschaftsinitiativen und Klimagruppen. Es fordert, den Weiterbau zu stoppen, und organisiert dafür Demos und Raves.
 
-Ich möchte etwas zurückgeben. Wenn diese Webseite dazu führt, dass ein paar Leute in einem kleinen Laden landen, von dem sie noch nie gehört haben, hat sie ihren Zweck erfüllt. Die großen Namen findet man auch ohne mich, die anderen nicht.
+Ich möchte etwas zurückgeben. Wenn diese Website dazu führt, dass ein paar Leute in einem kleinen Laden landen, von dem sie noch nie gehört haben, hat sie ihren Zweck erfüllt. Die großen Namen findet man auch ohne mich, die anderen nicht.
 
 Hilft das wirklich? Braucht das jemand? Ich weiß es nicht. Aber ich will es versuchen. Am Leben halten wir die Clubkultur ohnehin nur gemeinsam, Abend für Abend, indem wir hingehen.
 
@@ -102,7 +109,7 @@ Hilft das wirklich? Braucht das jemand? Ich weiß es nicht. Aber ich will es ver
 
 Ich habe das auch gebaut, um zu lernen, vor allem über **KI-gestützte Entwicklung**. Der größte Teil des Codes hier stammt von KI-Agenten (hauptsächlich [Claude Code](https://claude.com/claude-code)). Die Vision, die Produktentscheidungen, die Architektur und die Prioritäten sind meine. Die Agenten setzen sie um, und ich prüfe jede Änderung, bevor sie übernommen wird.
 
-Ich erzähle das, weil genau das der spannende Teil ist. Erst an einem echten Projekt mit Nutzer\*innen und echten Grenzen merkt man, was diese Arbeitsweise gut kann und wo weiter ein Mensch hinschauen muss. Das Ganze ist [öffentlich auf GitHub](https://github.com/enorm-labs/event-junkie), Konventionen und Prompts inklusive, falls du sehen willst, wie es gemacht wurde.
+Ich erzähle das, weil genau hier der spannende Teil liegt. Erst an einem echten Projekt mit Nutzer\*innen und realen Grenzen merkt man, was diese Arbeitsweise gut kann und wo weiter ein Mensch hinschauen muss. Das Ganze ist [öffentlich auf GitHub](https://github.com/enorm-labs/event-junkie), Konventionen und Prompts inklusive, falls du sehen willst, wie es gemacht wurde.
 
 </section>
 
@@ -131,7 +138,7 @@ Zwei Dinge bekomme ich von keiner Website, und vielleicht hast du sie: die Spiel
 
 **Spielzeiten.** Viele Clubs posten erst am Tag selbst auf Instagram, wer wann spielt. Wenn du so einen Post siehst, schick ihn an <a :href="feedbackMailto('Spielzeiten')">{{ CONTROLLER.email }}</a>, als Text oder als Screenshot, mit dem Link zum Event hier. Ich trage die Zeiten von Hand ein. Du betreibst einen Club oder veranstaltest Partys? Dann schick mir deine Spielzeiten am besten jede Woche. Das hilft am meisten.
 
-**Fotos von Locations.** Lade dein eigenes Foto der Location bei [Wikimedia Commons](https://commons.wikimedia.org/wiki/Special:UploadWizard?uselang=de) hoch, unter CC BY-SA 4.0 oder CC0, und schick den Link an <a :href="feedbackMailto('Foto einer Location')">{{ CONTROLLER.email }}</a>. Die Seite der Location nennt dich mit dem Namen, den du dort gewählt hast. So bleibt das Foto auch für Wikipedia und OpenStreetMap frei, und ich bekomme nie eine Datei.
+**Fotos von Locations.** Lade dein eigenes Foto der Location bei [Wikimedia Commons](https://commons.wikimedia.org/wiki/Special:UploadWizard?uselang=de) hoch, unter CC BY-SA 4.0 oder CC0, und schick den Link an <a :href="feedbackMailto('Foto einer Location')">{{ CONTROLLER.email }}</a>. Die Seite der Location nennt dich mit dem Namen, den du dort gewählt hast. So bleibt das Foto auch für Wikipedia und OpenStreetMap frei, und ich muss keine Datei bei mir speichern.
 
 Was ein Foto braucht:
 
@@ -158,15 +165,15 @@ Wenn dir die Seite etwas wert ist, kannst du bei <a :href="KOFI_URL">Ko-fi</a> e
      Sprachfassungen dasselbe Ziel. -->
 <section id="beta" class="scroll-mt-8">
 
-## Warum da beta steht
+## Warum da „beta“ steht
 
-Event Junkie funktioniert, und ich nutze es selbst jede Woche. Beta steht trotzdem noch da, weil die Daten noch nicht immer stimmen.
+Event Junkie funktioniert, und ich nutze es selbst jede Woche. „beta“ steht trotzdem noch da, weil die Daten noch nicht immer stimmen.
 
 - **Die Abdeckung ist breit, aber nicht vollständig.** Jede Location, die ich kenne und die ihr Programm online veröffentlicht, wird importiert. Eine Location, die ihre Abende nur in sozialen Medien ankündigt, oder eine, die ich noch nicht gefunden habe, fehlt. Wenn bei Event Junkie wenig los ist, heißt das also nicht, dass in Berlin wenig los ist.
 - **Details können falsch oder veraltet sein.** Der Importer liest die Events automatisch von den Websites der Locations. Wird eine Show verlegt, ist sie ausverkauft oder fällt sie aus, erfährt er das erst beim nächsten Durchlauf. Frag im Zweifel bei der Location nach, bevor du losziehst.
 - **Manches ändert sich ohne Ankündigung.** Seiten, Filter und die Daten dahinter sind noch in Bewegung.
 
-Was beta _nicht_ heißt: Das hier ist keine Testphase, nach der du zahlen musst. Es werden keine Daten über dich verkauft oder weitergegeben, und nichts trackt dich. Das steht auch in der Kurzfassung ganz oben auf der <RouterLink :to="localePath('/legal/privacy')">Datenschutzseite</RouterLink>.
+Was „beta“ _nicht_ heißt: Das hier ist keine Testphase, nach der du zahlen musst. Es werden keine Daten über dich verkauft oder weitergegeben, und nichts trackt dich. Das steht auch in der Kurzfassung ganz oben auf der <RouterLink :to="localePath('/legal/privacy')">Datenschutzseite</RouterLink>.
 
 Etwas gefunden, das nicht stimmt? Sag mir Bescheid, dann ist es am schnellsten korrigiert. Schreib an <a :href="feedbackMailto('Feedback zu Event Junkie')">{{ CONTROLLER.email }}</a>, ganz ohne Konto, oder [melde den Fehler auf GitHub](https://github.com/enorm-labs/event-junkie/issues/new/choose). Was sich zuletzt geändert hat, steht auf der [Releases-Seite auf GitHub](https://github.com/enorm-labs/event-junkie/releases).
 
