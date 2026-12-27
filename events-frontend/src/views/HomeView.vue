@@ -15,7 +15,7 @@ import { ArrowRight, CalendarDays, Compass, Dices, Map as MapIcon, TreePine } fr
 import { Button } from '@/components/ui/button'
 import ErrorLine from '@/components/ErrorLine.vue'
 import EventCard from '@/components/EventCard.vue'
-import { CARD_GRID_CLASS, CARD_LIST_CLASS, SECTION_TITLE_CLASS, TEXT_LINK_CLASS } from '@/lib/utils'
+import { CARD_GRID_CLASS, CARD_LIST_CLASS, DISPLAY_TITLE_CLASS, TEXT_LINK_CLASS } from '@/lib/utils'
 import ClubStamp from '@/components/ClubStamp'
 import EventRow from '@/components/EventRow.vue'
 import TodayEvents from '@/components/TodayEvents.vue'
@@ -145,7 +145,7 @@ function surpriseMe() {
       <!-- One line at every width: below `sm` the button is icon-only, and a long count truncates
            before the heading would wrap. -->
       <div class="flex items-baseline gap-x-3">
-        <h2 :class="[SECTION_TITLE_CLASS, 'shrink-0 whitespace-nowrap']">{{ t('home.today') }}</h2>
+        <h2 :class="[DISPLAY_TITLE_CLASS, 'shrink-0 whitespace-nowrap']">{{ t('home.today') }}</h2>
         <span
           v-if="todayTotal"
           class="min-w-0 truncate text-body text-muted-foreground tabular-nums"
@@ -179,7 +179,7 @@ function surpriseMe() {
     </section>
 
     <section class="space-y-4 border-t border-border pt-8">
-      <h2 :class="SECTION_TITLE_CLASS">{{ t('home.upcoming') }}</h2>
+      <h2 :class="DISPLAY_TITLE_CLASS">{{ t('home.upcoming') }}</h2>
       <p v-if="upcoming.loading.value" class="text-body text-muted-foreground">
         {{ upcoming.retrying.value ? t('errors.retrying') : t('common.states.loading') }}
       </p>
