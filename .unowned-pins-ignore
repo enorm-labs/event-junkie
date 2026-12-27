@@ -3,3 +3,4 @@
 postgres_version      # A PostgreSQL major is a migration with a restore drill, never a sweep; restore-drill-reminder.yml says why it is not wired up
 SCHEMA_VERSION        # The OpenObserve dashboard format version lint_dashboard.py checks our dashboard files against, not a dependency
 ICONS_LICENSE_SHA256  # The MIT notice of tangrams/icons at a fixed commit; the licence text has no reason to move
+FOLD_VERSION          # The format of the folded names the local MusicBrainz mirror stores, raised by hand with every change to fold() in match_spike.py; not a dependency
