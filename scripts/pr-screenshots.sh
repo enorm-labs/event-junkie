@@ -11,7 +11,8 @@
 #     --themes light,dark    each stored as a choice; a first visit follows the OS
 #     --views poster         poster, compact or both: the events list's view setting
 #     --click <selector>     click the first match before the shot, to open a menu or a popover
-#     --scroll <selector>    scroll the first match to the middle of the frame before the shot
+#     --scroll <selector>    scroll the first match to the middle of the frame before the shot. A side with no match shoots
+#                            the page top, and the log says "no match": pick a container both sides render
 #     --focus <selector>     focus the first match as the keyboard would, so its focus-visible ring shows
 #     --label <name>         added to the file names, so a second run with --click does not overwrite the first
 #     --full-page            the whole page instead of the viewport

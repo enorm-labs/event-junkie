@@ -30,6 +30,9 @@ milestone and board fields.
     `build/BACKLOG.md` is a generated mirror — free to grep, no network. The `gh` search also finds _closed_ issues, which matters: something closed as `wontfix`
     or already fixed is an answer, not a gap. If you find a match, report it and stop unless the user wants a separate issue anyway.
 
+    **For a failing test or CI check, search pull requests too**: `gh pr list --state all --search '<test name>'`. Another session's fix can sit under
+    a different issue as `Part of #N`, where no issue search finds it.
+
 2. **Pick the form.** The template decides which questions the issue has to answer, so choose before drafting:
 
     | Form                       | For                                                                                                                                                                     |
@@ -69,8 +72,9 @@ milestone and board fields.
     - **Visitor labels**: `bug` and `enhancement` come from forms 1–3. Keep them on a visitor's issue; do not add them to one an agent files.
     - **Size** (exactly one): `size:S` under half a day · `size:M` one to two days · `size:L` about a week · `size:XL` too big, split it.
     - **State**, only if it applies: `blocked` (another issue) · `needs-decision` (a choice) · `needs-deployment` (a live origin).
-    - **`afk-ok`**, when [`/afk`](../afk/SKILL.md) can take the issue to a draft PR with nobody to ask. Decide it for every issue, and add it only when all of
-      these hold:
+    - **`afk-ok`**, when [`/afk`](../afk/SKILL.md) can take the issue to a draft PR with nobody to ask. Decide it for every issue, and write the verdict as
+      a line in the body: `afk-ok: yes`, or `afk-ok: no — <the condition that fails>`. **An agent never adds the label**, not even on a `yes`: the operator
+      does, by hand or through [`/refine-issues`](../refine-issues/SKILL.md). The verdict is `yes` only when all of these hold:
         - No state label above, and not `size:XL`.
         - The body settles every choice the work needs. A choice still open is reversible, and the body says which option to take. A list of options with
           no pick is a question, not a plan.
@@ -82,7 +86,7 @@ milestone and board fields.
           `scripts/admin-screenshots.sh` and `scripts/readme-screenshots.sh` are the exceptions.
 
         Say in the report why an issue is or is not `afk-ok`. When one condition fails, name it, so the operator can fix the body and add the label,
-        or [`/refine-issues`](../refine-issues/SKILL.md) can later.
+        or [`/refine-issues`](../refine-issues/SKILL.md) can later. A `yes` goes on the report's list for the operator's label.
 
     - **Milestone**: `1.0.0 — Out of beta` takes fixes, importer work and polish until the beta badge goes (#295); `Phase 3` / `Phase 4` hold
       epics. **No milestone is a valid answer** — it means unscheduled.

@@ -7,7 +7,9 @@
 # on an explicit instruction: `tofu` apply, plan, destroy and import, `infra/apply.sh`, `helm` install, upgrade,
 # uninstall, rollback and test, and the six operator scripts that change a real cluster. A permission rule in
 # .claude/settings.json cannot do this: a prefix rule misses `tofu -chdir=… apply` and a `helm upgrade` (measured,
-# #6600). Quoted text is set aside first, so a commit message or a grep that names a command passes.
+# #6600). Quoted text is set aside first, so a commit message or a grep that names a command passes. A heredoc body is
+# not quoted text: one that names a guarded command at a line start is refused or asked about. Write such text to a file
+# with the Write tool, and pass the file (`git commit -F`, `--body-file`).
 #
 # Usage: scripts/guard-bash.sh < hook.json — reads the hook's JSON on stdin. Exit 2 refuses; exit 0 with a JSON
 #        permissionDecision "ask" asks; exit 0 without output allows. .claude/settings.json runs it before every Bash call.

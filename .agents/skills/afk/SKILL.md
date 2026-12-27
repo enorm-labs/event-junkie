@@ -237,7 +237,7 @@ dispatches neither. Then point at [`/maintain`](../maintain/SKILL.md) for the ne
 
 ## Notes
 
-- **Labelling for a run**: `gh issue edit <n> --add-label afk-ok`. The label means "may be worked unattended", and
+- **Labelling for a run**: the operator runs `gh issue edit <n> --add-label afk-ok`. The label means "may be worked unattended", and
   [`/new-issue`](../new-issue/SKILL.md) step 4 lists when an issue qualifies. [`/refine-issues`](../refine-issues/SKILL.md) adds it to existing
   issues, one question each. AFK mode never adds or removes it.
 - **Other sessions work the same backlog.** Just before claiming, check again for a claim by another session, using the signals in

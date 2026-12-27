@@ -60,15 +60,15 @@ work and every other session can be closed once its pull request merges.
 
 One step per line: `<env>: <verb> <arguments>`, or `<env> (<when>): <verb> <arguments>` for a step that is not due at the deployment. The verbs are:
 
-| Verb                                   | Does                                                                                                                                                                                                 |
-| -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `force-import <slug>[, <slug>…]`/`all` | Fetches those sources without the validators, so a parser fix reaches the rows already stored. A source type (`eight_mm`) that one source carries also works                                         |
-| `check <what to confirm>`              | A read only: logs, the admin or public API, a read-only database query. The text says what passes                                                                                                    |
-| `run <scripts/… command>`              | A script under `scripts/`, exactly as written                                                                                                                                                        |
-| `resolve-reports <id>[, <id>…]`        | Production only. Resolves the open problem reports (#4399) on those event ids, or on `<kind>/<id>` for an act, promoter or venue (#5603), as fixed, once the fix is live. `/fix-events` writes it    |
-| `apply-alerts <rule>[, <rule>…]`       | Compares `deploy/alerts` with the deployed commit, then diffs, applies and checks the rules ([Alert rules](#alert-rules)). Names every rule the pull request adds, changes or removes                |
-| `apply-dashboards <file>[, <file>…]`   | Diffs, applies and diffs again the dashboards in `deploy/dashboards/` ([Dashboards](#dashboards)). Names every file the pull request changes. An apply gives each one a new id, so a bookmark breaks |
-| `admin <PUT\|POST\|DELETE> <path>`     | One bodiless write to the admin API, path under `/api/admin/` ([Admin writes](#admin-writes)). A 2xx passes. What to confirm afterwards is a separate `check` line                                   |
+| Verb                                   | Does                                                                                                                                                                                                                                                                                                                   |
+| -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `force-import <slug>[, <slug>…]`/`all` | Fetches those sources without the validators, so a parser fix reaches the rows already stored. A source type (`eight_mm`) that one source carries also works. The slug is the source's, read from `GET /api/admin/event-sources`: it drops umlauts and dots (`volksbuhne-berlin`, `l-u-x`), and a guessed one is a 404 |
+| `check <what to confirm>`              | A read only: logs, the admin or public API, a read-only database query. The text says what passes                                                                                                                                                                                                                      |
+| `run <scripts/… command>`              | A script under `scripts/`, exactly as written                                                                                                                                                                                                                                                                          |
+| `resolve-reports <id>[, <id>…]`        | Production only. Resolves the open problem reports (#4399) on those event ids, or on `<kind>/<id>` for an act, promoter or venue (#5603), as fixed, once the fix is live. `/fix-events` writes it                                                                                                                      |
+| `apply-alerts <rule>[, <rule>…]`       | Compares `deploy/alerts` with the deployed commit, then diffs, applies and checks the rules ([Alert rules](#alert-rules)). Names every rule the pull request adds, changes or removes                                                                                                                                  |
+| `apply-dashboards <file>[, <file>…]`   | Diffs, applies and diffs again the dashboards in `deploy/dashboards/` ([Dashboards](#dashboards)). Names every file the pull request changes. An apply gives each one a new id, so a bookmark breaks                                                                                                                   |
+| `admin <PUT\|POST\|DELETE> <path>`     | One bodiless write to the admin API, path under `/api/admin/` ([Admin writes](#admin-writes)). A 2xx passes. What to confirm afterwards is a separate `check` line                                                                                                                                                     |
 
 **A new venue** takes this block per environment, in this order, with the venues' names. `--allow-unreviewed` is not optional: Uber Eats Music Hall
 stays unreviewed on purpose (`docs/licence-review/README.md` §6), and `--enable` refuses without it.
@@ -126,6 +126,10 @@ git fetch -q --tags origin
 Turn each version into a commit: production's `X.Y.Z` is the tag `vX.Y.Z`; a staging snapshot `X.Y.Z-snapshot.<timestamp>.g<sha>` is `<sha>`. Read the
 version from the HelmRelease history if `versions` is unclear:
 `kubectl --context event-junkie-<env> -n flux-system get helmrelease event-junkie -o jsonpath='{.status.history[0].chartVersion}'`.
+
+A loop that waits for a rollout matches a prefix: the HelmRelease's `chartVersion` carries a build suffix, `X.Y.Z+<sha>`. `versions` prints a
+`running` and a `resolvable` column, and a bare `grep` matches the resolvable one before the rollout. Read the running column only:
+`scripts/ej.sh versions | awk '$(1)=="<env>" {print $(2)}'`.
 
 ## Step 2 — The queue
 

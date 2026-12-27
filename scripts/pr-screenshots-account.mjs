@@ -4,7 +4,8 @@
 //
 // The account follows production's busiest venue, an artist and a promoter, waits for one invented act, keeps two saved searches and two RSVPs,
 // has eight notifications over three days, three of them unread and the first a change to the event marked going, then one answer to
-// a resolved report on the venue (#5308), and has no push. It holds two open reports. Its feeds come from the public /api/events, so the cards are real events. A write answers 204 and
+// a resolved report on the venue (#5308), and has no push. It holds two open reports, on the busiest venue and on the event marked going: the first event from today, Berlin time. The
+// second, marked interested, has no report, so the pair of event pages shows a reported and an unreported one. Its feeds come from the public /api/events, so the cards are real events. A write answers 204 and
 // changes nothing. An /api/me path this file does not know answers 404 and is logged once, so a new endpoint shows.
 
 const ACCOUNT = { email: 'ada@example.de', locale: 'en', createdAt: '2026-10-01T10:00:00Z', canReport: true }

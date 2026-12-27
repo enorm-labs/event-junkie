@@ -44,6 +44,9 @@ If the database is down or in an unknown state, `scripts/dev-env.sh db-reset` fi
 back — that is deliberate; don't re-enable it for a smoke test.
 
 For `--full`: `db-reset` → `up` → `seed-all` (regenerates and runs `http/importer/dev-seed.http` via ijhttp; scrapes every venue, takes minutes), then skip to step 4.
+`seed-all` needs the empty database: on a filled one its creates answer 409 and 400, and most sources never import. Without `db-reset`, which wipes the
+database every worktree shares, force-import each enabled source instead (`POST /api/admin/event-sources/<slug>/import?force=true`). A forced import
+answers 202 but stays `IDLE` while every import slot is busy, so wait until its `lastImportAt` changes, not until it stops being `RUNNING`.
 
 ### 2. Take a baseline snapshot
 

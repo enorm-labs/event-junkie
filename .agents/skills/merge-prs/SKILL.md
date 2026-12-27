@@ -60,7 +60,9 @@ A finding that changes what the pull request does is reported, not fixed, and th
 - **A red check that is not the change** is rerun, never fixed by a commit. Two known cases: `Plugin … was not found` or `Could not find <artifact>`
   in a Gradle step is #5318. A failed `CodeQL - Code Quality` run cannot be re-run, so `gh pr update-branch <n> --rebase` starts a new one.
 - **`DIRTY`**: `gh pr update-branch <n> --rebase`. On a conflict, rebase in a worktree. For a Dependabot branch, comment `@dependabot rebase`, or
-  `@dependabot recreate` when the notices commit is on it.
+  `@dependabot recreate` when the notices commit is on it. The bot can leave the comment unanswered for half an hour or more. When its head has
+  not moved, run `gh pr update-branch <n> --rebase` yourself. A lockfile conflict fails that with `RebaseConflictError`: open your own PR off
+  `origin/main` with the bumps, a fresh `npm install` and `scripts/notices-parity.sh`, and close the bot's PRs as superseded.
 
 ## Step 5 — The order
 

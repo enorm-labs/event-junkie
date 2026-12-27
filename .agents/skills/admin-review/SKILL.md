@@ -163,8 +163,8 @@ One at a time, on the environment's importer. Re-read each item first: an item s
   the bare name, compare the billing: genre, venues, co-billed acts, and the RA page when the operator opens it. The same act bills that row. Another
   act keeps the tag, because the tag keeps the two apart: `Amo (IT)` stays beside `Amo`. Step 4 shows the choice before the operator names the number.
   Read the night's events again, paged. Then `POST $API/events` with `sourceId` `manual:<venue-slug>:<date>-<title-slug>`, the `permalink` as
-  `sourceUrl`, and the acts as `artists` (`DJ` at a party, `HEADLINER` at a concert or a comedy night, `LIVE` for a live set at a party). Approve the
-  draft with the new event's `id`.
+  `sourceUrl`, and the acts as `artists` (`DJ` at a party, `HEADLINER` at a concert or a comedy night, `LIVE` for a live set at a party). Send `"priceCurrency": "EUR"`
+  or leave the key out: `null` is a 400 "Failed to read HTTP message" that names no field. Approve the draft with the new event's `id`.
 - **`I…` `REJECT`**: `POST $API/instagram-drafts/<draft id>/reject`.
 - **`A…`**: `scripts/musicbrainz-review.py apply <env> <file>`, the dry run first, then `--apply`, with only the named rows left as `PROPOSE`.
 - **`V…`**: GET the venue, PUT it back with one field changed: `reviewedAt` (now), `programmeUrl` or `websiteUrl`, or `closedOn`. The PUT replaces the
