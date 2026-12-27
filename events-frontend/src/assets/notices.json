@@ -2299,19 +2299,19 @@
       "components": [
         {
           "name": "@fontsource-variable/geist",
-          "version": "5.3.1",
+          "version": "6.0.1",
           "url": "https://github.com/fontsource/font-files",
           "ecosystem": "frontend"
         },
         {
           "name": "@fontsource-variable/geist-mono",
-          "version": "5.3.1",
+          "version": "6.0.1",
           "url": "https://github.com/fontsource/font-files",
           "ecosystem": "frontend"
         },
         {
           "name": "@fontsource-variable/rubik",
-          "version": "5.3.1",
+          "version": "6.0.0",
           "url": "https://github.com/fontsource/font-files",
           "ecosystem": "frontend"
         }

@@ -34,9 +34,9 @@
     "shadcn": "npx --yes shadcn-vue@2.8.2"
   },
   "dependencies": {
-    "@fontsource-variable/geist": "5.3.1",
-    "@fontsource-variable/geist-mono": "5.3.1",
-    "@fontsource-variable/rubik": "5.3.1",
+    "@fontsource-variable/geist": "6.0.1",
+    "@fontsource-variable/geist-mono": "6.0.1",
+    "@fontsource-variable/rubik": "6.0.0",
     "@fullcalendar/vue3": "7.2.0",
     "@lucide/vue": "1.96.0",
     "@phosphor-icons/vue": "2.2.1",
