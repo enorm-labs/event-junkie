@@ -582,6 +582,9 @@ class ArtistControllerTest : BaseControllerTest() {
                     "image_source_url" to "https://commons.wikimedia.org/wiki/File:Band.jpg"
                 )
             )
+            databaseClient
+                .sql("UPDATE events.artist SET listenbrainz_listeners = 56313, listenbrainz_read_at = now() WHERE id = ${created.id}")
+                .await()
         }
 
         val after = deleteMusicBrainzId(created.id)
@@ -598,6 +601,10 @@ class ArtistControllerTest : BaseControllerTest() {
         runBlocking {
             artistRepository.findNeedingMusicBrainzLookup(listOf(created.id), MusicBrainzProperties().recheckAfter.seconds).toList() shouldBe emptyList()
             rejectionStore.rejectedIds(created.id) shouldBe setOf(MBID)
+            databaseClient
+                .sql("SELECT listenbrainz_listeners, listenbrainz_read_at FROM events.artist WHERE id = ${created.id}")
+                .map { row, _ -> listOf(row.get("listenbrainz_listeners"), row.get("listenbrainz_read_at")) }
+                .awaitSingle() shouldBe listOf(null, null)
         }
         // A row with no EXACT match changes nothing.
         deleteMusicBrainzId(created.id) shouldBe after

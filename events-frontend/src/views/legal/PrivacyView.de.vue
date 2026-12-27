@@ -269,6 +269,12 @@ const { t } = useI18n()
         ist eine Marke der Zink Media, LLC.
       </p>
       <p>
+        Für die Acts der nächsten 30 Tage liest der Importer einmal pro Woche, wie viele Menschen
+        ListenBrainz (MetaBrainz Foundation, USA) als Hörerinnen und Hörer eines Acts zählt.
+        Übermittelt wird nur die MusicBrainz-Kennung des Acts. Die Zahl ist nicht öffentlich. Sie
+        hilft mir nur bei der Auswahl der Empfehlungen.
+      </p>
+      <p>
         Die Line-ups und Spielzeiten der Wochenenden im Sisyphos stammen von sisy.fan, einem
         inoffiziellen, von Fans betriebenen Timetable, dessen Entwickler Event Junkie die Nutzung
         erlaubt. Der Importer ruft nur die Seite ab; Daten über dich werden dabei nicht übermittelt.

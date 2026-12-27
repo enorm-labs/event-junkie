@@ -766,6 +766,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/artist-popularity/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Read the counts of the acts billed in the next 30 days once, in the background */
+        post: operations["refresh"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/event-sources/{slug}": {
         parameters: {
             query?: never;
@@ -1125,6 +1142,23 @@ export interface paths {
         };
         /** The AMBIGUOUS artists whose name visitors watch, the most watched first, whatever their dates */
         get: operations["watched"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/artist-popularity/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The best-known act per event in a date range, by ListenBrainz listeners */
+        get: operations["events_1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4299,6 +4333,14 @@ export interface components {
              */
             musicbrainzMatch: string;
         };
+        EventTopAct: {
+            /** Format: int64 */
+            eventId: number;
+            eventSlug: string;
+            artistName: string;
+            /** Format: int32 */
+            listeners: number;
+        };
         /** @description One visitor account */
         AccountResponse: {
             /**
@@ -6051,6 +6093,24 @@ export interface operations {
             };
         };
     };
+    refresh: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     getSource: {
         parameters: {
             query?: never;
@@ -6634,6 +6694,31 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["WatchedArtistResponse"][];
+                };
+            };
+        };
+    };
+    events_1: {
+        parameters: {
+            query?: {
+                /** @description First day, ISO date; today in Berlin when left out */
+                from?: string;
+                /** @description Last day, ISO date, at most 120 days after the first; 30 days after it when left out */
+                to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["EventTopAct"][];
                 };
             };
         };

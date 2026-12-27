@@ -160,6 +160,17 @@ def main():
             len(slugs(techno, picked={e["slug"] for e in techno}, per_day=1)) == 4,
         ),
         ("a sold-out pick carries a warning", m.row(left_out[0], {"sold"}, "x")["warning"] == "sold out"),
+        (
+            "the best-known act reads with its listener count",
+            m.known({"topAct": {"artistName": "Efdemin", "listeners": 17797}})
+            == "Efdemin: 17,797 ListenBrainz listeners",
+        ),
+        ("an event without a hint has none", m.known({}) is None and m.row(left_out[0], set(), "x")["known"] is None),
+        (
+            "a hint lands on its event by slug",
+            m.mark_popularity({DAY: [event("good", "a")]}, {"good": {"artistName": "A"}})[DAY][0]["topAct"]
+            == {"artistName": "A"},
+        ),
         ("the next day prefers another venue", [e["slug"] for e in two_days[date(2026, 12, 26)]] == ["other"]),
         ("two prices read as a range", m.price(event("p", pricePresale=15.0, priceBoxOffice=20.5)) == "€15–€20.50"),
         ("a free event says so", m.price(event("p", free=True, pricePresale=5.0)) == "free"),

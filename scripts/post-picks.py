@@ -36,6 +36,9 @@ a venue with few events. Within a day each venue comes once, and a repeated type
 ten techno nights do not fill the list. A cancelled, sold-out or untimed event is never suggested. A pick is always
 listed, with a warning when it is one of those. The score knows nothing about taste: choose from the list.
 
+With the forward open, each suggestion also names its best-known act by ListenBrainz listeners (#7491). It is a hint
+and not part of the score; a name that does not belong to the event is a wrong MusicBrainz match.
+
 `--picks` takes that many events in all in place of a count a day (`week`, `weekend` and `gems`). The days share them
 evenly, the earlier days take the extra, and each venue comes once.
 
@@ -338,8 +341,15 @@ def row(event, picked, site):
         "type": event.get("eventType"),
         "genres": (event.get("genreTags") or [])[:2],
         "price": price(event),
+        "known": known(event),
         "url": f"{site}/en/events/{event['slug']}",
     }
+
+
+def known(event):
+    """The event's best-known act and its counts (#7491), or None. A wrong MusicBrainz match shows as a wrong name."""
+    act = event.get("topAct")
+    return f"{act['artistName']}: {act['listeners']:,} ListenBrainz listeners" if act else None
 
 
 def print_days(days, picked, site):
@@ -352,6 +362,8 @@ def print_days(days, picked, site):
             print(f"  {'★' if r['picked'] else ' '} {when}  {r['title']}  ({r['type'].lower()})")
             print(f"           {detail}")
             print(f"           {r['url']}")
+            if r["known"]:
+                print(f"           known: {r['known']}")
             if r["warning"]:
                 print(f"           WARNING: {r['warning']}")
 
@@ -366,6 +378,28 @@ def fetch_picks(env, start):
             reason = f"cannot read the picks: {error}"
     print(f"Without your picks: {reason}", file=sys.stderr)
     return set()
+
+
+def fetch_popularity(env, start, end):
+    """The best-known act per event slug from [start] to [end] (#7491), or none when the importer cannot be reached."""
+    reason = forward_refusal(env)
+    if not reason:
+        try:
+            acts = http_request(f"{importer_url(env)}/api/admin/artist-popularity/events?from={start}&to={end}")
+            return {a["eventSlug"]: a for a in acts}
+        except (urllib.error.URLError, OSError) as error:
+            reason = f"cannot read the popularity hints: {error}"
+    print(f"Without the popularity hints: {reason}", file=sys.stderr)
+    return {}
+
+
+def mark_popularity(days, acts):
+    """Sets each suggested event's `topAct` from [acts], by slug."""
+    for events in days.values():
+        for event in events:
+            if event["slug"] in acts:
+                event["topAct"] = acts[event["slug"]]
+    return days
 
 
 def fetch_events(site, start, end):
@@ -496,6 +530,15 @@ def add_arguments(parser, extra=()):
 
 
 def suggestions(args, site):
+    """The picked slugs and the days with their events, each with its best-known act, for [add_arguments]' arguments."""
+    picked, days = pick_days(args, site)
+    dates = [e["eventDate"] for events in days.values() for e in events]
+    if dates:
+        mark_popularity(days, fetch_popularity(args.env, min(dates), max(dates)))
+    return picked, days
+
+
+def pick_days(args, site):
     """The picked slugs and the days with their events, for the arguments [add_arguments] reads."""
     today = datetime.datetime.now(zoneinfo.ZoneInfo("Europe/Berlin")).date()
     start, end = window(args.kind, today)

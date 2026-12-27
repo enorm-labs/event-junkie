@@ -6,6 +6,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { type AdminEvent, type EventSearchPage, searchEvents } from '@/api/events'
 import { fetchAllVenues } from '@/api/venues'
 import { fetchFestivals } from '@/api/festivals'
+import { describeTopAct, type EventTopAct, fetchTopActs, TOP_ACT_DAYS } from '@/api/popularity'
 import EventEditor from '@/components/EventEditor.vue'
 import PagerButtons from '@/components/PagerButtons.vue'
 import { Badge } from '@/components/ui/badge'
@@ -20,7 +21,7 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { useLoad } from '@/composables/useLoad'
-import { berlinToday } from '@/lib/berlinTime'
+import { addDays, berlinToday } from '@/lib/berlinTime'
 
 const route = useRoute()
 const router = useRouter()
@@ -64,6 +65,11 @@ const events = computed(() => result.value?.content ?? [])
 const { data: venues, reload: loadVenues } = useLoad(fetchAllVenues, [])
 // The festival list fills its picker. Without it a festival in the query still filters.
 const { data: festivals, reload: loadFestivals } = useLoad(fetchFestivals, [])
+// The best-known act per upcoming event (#7491), a hint for the picks. Without it the list still works.
+const { data: topActs, reload: loadTopActs } = useLoad<Map<number, EventTopAct>>(
+  () => fetchTopActs(berlinToday(), addDays(berlinToday(), TOP_ACT_DAYS)),
+  new Map(),
+)
 const editing = ref<number | null>(null)
 
 const venueNames = computed(() => new Map(venues.value.map((v) => [v.id, v.name])))
@@ -104,6 +110,7 @@ function search(next: { venue?: number | null; festival?: number | null; past?: 
 watch([title, venueId, festivalId, past, page], reload, { immediate: true })
 onMounted(loadVenues)
 onMounted(loadFestivals)
+onMounted(loadTopActs)
 
 function onSaved(saved: AdminEvent) {
   const loaded = result.value
@@ -206,11 +213,12 @@ function statusVariant(status: string) {
           <TableHead>Venue</TableHead>
           <TableHead>Title</TableHead>
           <TableHead>Status</TableHead>
+          <TableHead>Best known</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
         <TableRow v-if="loading">
-          <TableCell class="h-24 text-center text-muted-foreground" colspan="5">
+          <TableCell class="h-24 text-center text-muted-foreground" colspan="6">
             Loading the events…
           </TableCell>
         </TableRow>
@@ -233,9 +241,12 @@ function statusVariant(status: string) {
             <TableCell>
               <Badge :variant="statusVariant(event.status)">{{ event.status }}</Badge>
             </TableCell>
+            <TableCell class="whitespace-normal text-muted-foreground" data-testid="top-act">
+              {{ topActs.has(event.id) ? describeTopAct(topActs.get(event.id)!) : '' }}
+            </TableCell>
           </TableRow>
           <TableRow v-if="!events.length">
-            <TableCell class="h-24 text-center" colspan="5" data-testid="no-events">
+            <TableCell class="h-24 text-center" colspan="6" data-testid="no-events">
               No event matches this search.
             </TableCell>
           </TableRow>

@@ -381,8 +381,13 @@ class FixtureTest : BaseControllerTest() {
                 "artist.image_attribution" to IMAGES,
                 "artist.image_licence_id" to IMAGES,
                 "artist.image_source_url" to IMAGES,
-                "artist.description_alt_refused_hash" to "the importer's own marker for a refused translation; the BFF never reads it"
+                "artist.description_alt_refused_hash" to "the importer's own marker for a refused translation; the BFF never reads it",
+                "artist.listenbrainz_listeners" to POPULARITY,
+                "artist.listenbrainz_read_at" to POPULARITY
             )
+
+        // #7491: the counts are a hint for the operator's picks, read only by the importer's admin route.
+        const val POPULARITY = "admin-only popularity hint; no public route and no BFF response reads it"
 
         // V020 requires the attribution triple beside any image_url, and an image nobody serves would
         // test the wrong thing: the served path is cached_image, which the image module covers.

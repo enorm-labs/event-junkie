@@ -24,6 +24,7 @@ flowchart TD
     instagram["instagram"]
     licence["licence"]
     musicbrainz["musicbrainz"]
+    popularity["popularity"]
     promoter["promoter"]
     scraper["scraper"]
     slug["slug"]
@@ -82,6 +83,7 @@ flowchart TD
     instagram --> common
     musicbrainz --> artist
     musicbrainz --> common
+    popularity --> common
     promoter --> common
     promoter --> slug
     scraper --> common

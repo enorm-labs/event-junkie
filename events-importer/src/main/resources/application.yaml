@@ -218,6 +218,12 @@ app:
     genre-max-per-run: 100
     # A read artist's occupations and genres are read again after this, so a fix on Wikidata reaches us (#5253).
     reread-after: 90d
+  popularity:
+    # How well known the acts billed in the next 30 days are, a hint for the operator's picks only (#7491):
+    # ListenBrainz listeners by MusicBrainz id. Only the MusicBrainz id is sent.
+    enabled: ${APP_POPULARITY_ENABLED:true}
+    cron: "0 15 5 * * MON"
+    horizon-days: 30
   scheduling:
     # Reset sources stuck in RUNNING longer than this to FAILED (Duration format, e.g. 30m, 1h)
     staleness-timeout: 30m
