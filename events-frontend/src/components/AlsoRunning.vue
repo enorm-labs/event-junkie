@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import { ChevronDown } from '@lucide/vue'
 import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { EventSummary } from '@/api/types'
@@ -39,15 +40,24 @@ function onToggle(event: Event) {
   <!-- The compact list above already closes with a rule, so here a second one would stack under it. -->
   <details
     v-if="events.length"
-    :class="!compact && 'border-t border-border pt-4'"
+    :class="['group', !compact && 'border-t border-border pt-4']"
     :open="open"
     @toggle="onToggle"
   >
-    <summary class="cursor-pointer text-body font-medium">
-      {{ t('events.alsoRunning.title') }}
-      <span class="text-muted-foreground tabular-nums">({{ events.length }})</span>
+    <!-- At the body size beside the cards above, the block was easy to miss; the chevron says it opens. -->
+    <summary
+      class="cursor-pointer list-none text-lede font-medium [&::-webkit-details-marker]:hidden"
+    >
+      <span class="inline-flex items-center gap-2">
+        {{ t('events.alsoRunning.title') }}
+        <span class="text-muted-foreground tabular-nums">({{ events.length }})</span>
+        <ChevronDown
+          aria-hidden="true"
+          class="size-5 text-muted-foreground transition-transform group-open:rotate-180 motion-reduce:transition-none"
+        />
+      </span>
       <!-- The title alone reads as "more of the list"; the hint says why these are folded away. -->
-      <span class="mt-1 block text-meta font-normal text-muted-foreground">
+      <span class="mt-1 block text-body font-normal text-muted-foreground">
         {{ t('events.alsoRunning.hint') }}
       </span>
     </summary>
