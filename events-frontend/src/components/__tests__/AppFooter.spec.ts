@@ -221,3 +221,24 @@ describe('AppFooter install link', () => {
     expect(wrapper.find('[data-testid="install-app"]').exists()).toBe(false)
   })
 })
+
+describe('AppFooter on the About page', () => {
+  // The language switch's `aria-current="true"` marks the active locale, not a page, and stays.
+  it('marks no link the current page, though the support link shares its path (#7469)', async () => {
+    const Page = defineComponent({ render: () => h('p') })
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: [{ path: '/:locale(en|de)/:rest(.*)*', component: Page }],
+    })
+    await router.push('/en/about')
+    const wrapper = mount(AppFooter, { global: { plugins: [router] } })
+    await flushPromises()
+
+    expect(wrapper.get('[data-testid="footer-support"]').attributes('href')).toBe(
+      '/en/about#support',
+    )
+    expect(wrapper.findAll('[aria-current="page"]').map((link) => link.attributes('href'))).toEqual(
+      [],
+    )
+  })
+})

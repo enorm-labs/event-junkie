@@ -62,6 +62,7 @@ async function mountAt(path: string) {
     history: createMemoryHistory(),
     routes: [
       { path: '/:locale(en|de)/static', component: StaticView },
+      { path: '/:locale(en|de)/about', component: StaticView },
       { path: '/:locale(en|de)/data', component: DataView },
       { path: '/:locale(en|de)/chained', component: ChainedView },
     ],
@@ -130,5 +131,22 @@ describe('App shell footer', () => {
     first.resolve('content')
     await flushPromises()
     expect(footerShown()).toBe(true)
+  })
+})
+
+describe('App shell header', () => {
+  afterEach(() => {
+    wrapper?.unmount()
+    wrapper = undefined
+  })
+
+  it('marks only the About link current on /about, not the beta link to its #beta (#7469)', async () => {
+    await mountAt('/en/about')
+
+    const current = wrapper!.findAll('header [aria-current]')
+    expect(
+      current.map((link) => [link.attributes('href'), link.attributes('aria-current')]),
+    ).toEqual([['/en/about', 'page']])
+    expect(wrapper!.find('header a[href="/en/about#beta"]').exists()).toBe(true)
   })
 })

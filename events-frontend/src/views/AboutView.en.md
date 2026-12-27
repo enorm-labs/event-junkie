@@ -32,18 +32,19 @@ Browse everything at a glance and open the calendar to plan your week, so you ca
 
 </div>
 
-<!-- The table of contents. Each link names the id of a <section> below; AboutToc.spec.ts keeps the two in step. -->
+<!-- The table of contents. Each link names the id of a <section> below; AboutToc.spec.ts keeps the two in step.
+     RouterLink compares the path, not the hash, so without `:aria-current` every link would be the current page (#7469). -->
 <nav aria-label="On this page" data-testid="about-toc">
   <SectionLabel as="p">On this page</SectionLabel>
   <ul class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-body">
-    <li><RouterLink :to="{ hash: '#what' }">What you'll find here</RouterLink></li>
-    <li><RouterLink :to="{ hash: '#why' }">Why this exists</RouterLink></li>
-    <li><RouterLink :to="{ hash: '#berlin' }">Why Berlin</RouterLink></li>
-    <li><RouterLink :to="{ hash: '#ai' }">Built with AI agents</RouterLink></li>
-    <li><RouterLink :to="{ hash: '#install' }">Install as app</RouterLink></li>
-    <li><RouterLink :to="{ hash: '#help' }">Help out</RouterLink></li>
-    <li><RouterLink :to="{ hash: '#support' }">Running costs</RouterLink></li>
-    <li><RouterLink :to="{ hash: '#beta' }">Why it says beta</RouterLink></li>
+    <li><RouterLink :aria-current="undefined" :to="{ hash: '#what' }">What you'll find here</RouterLink></li>
+    <li><RouterLink :aria-current="undefined" :to="{ hash: '#why' }">Why this exists</RouterLink></li>
+    <li><RouterLink :aria-current="undefined" :to="{ hash: '#berlin' }">Why Berlin</RouterLink></li>
+    <li><RouterLink :aria-current="undefined" :to="{ hash: '#ai' }">Built with AI agents</RouterLink></li>
+    <li><RouterLink :aria-current="undefined" :to="{ hash: '#install' }">Install as app</RouterLink></li>
+    <li><RouterLink :aria-current="undefined" :to="{ hash: '#help' }">Help out</RouterLink></li>
+    <li><RouterLink :aria-current="undefined" :to="{ hash: '#support' }">Running costs</RouterLink></li>
+    <li><RouterLink :aria-current="undefined" :to="{ hash: '#beta' }">Why it says beta</RouterLink></li>
   </ul>
 </nav>
 

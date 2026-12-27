@@ -97,8 +97,10 @@ const sectionLinks = computed(() =>
         <!-- A link rather than a tooltip-only marker: a `title` is invisible on touch devices.
              Targets the About page's #beta section. Below 360px it moves into HeaderMenu's sheet, so
              the header stays one row at 320px (#2666). At every width it is a superscript tucked
-             against the logo's top-right corner, never a second stamp beside it (BRANDING §5.11). -->
+             against the logo's top-right corner, never a second stamp beside it (BRANDING §5.11).
+             RouterLink ignores the hash, so on /about it would claim aria-current (#7469). -->
         <RouterLink
+          :aria-current="undefined"
           :aria-label="betaLabel"
           :title="betaLabel"
           :to="localePath('/about#beta')"
