@@ -41,7 +41,7 @@ class VenueControllerTest : BaseControllerTest() {
                 val venue = result.responseBody!!
                 venue.name shouldBe "Astra Kulturhaus"
                 // District round-trips through create → persist → read.
-                venue.district shouldBe "kreuzberg"
+                venue.district shouldBe "friedrichshain"
                 // Description round-trips through create → persist → read.
                 venue.description shouldBe "A large concert hall on the RAW-Gelände in Friedrichshain."
                 venue.venueTypes shouldBe listOf("live-venue", "club")

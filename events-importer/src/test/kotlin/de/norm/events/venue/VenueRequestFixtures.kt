@@ -8,7 +8,7 @@ object VenueRequestFixtures {
         address: String? = "Revaler Str. 99",
         city: String = "Berlin",
         postalCode: String? = "10245",
-        district: District? = District.KREUZBERG,
+        district: District? = District.FRIEDRICHSHAIN,
         latitude: BigDecimal? = null,
         longitude: BigDecimal? = null,
         websiteUrl: String? = "https://www.astra-berlin.de",
