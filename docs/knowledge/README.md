@@ -7,7 +7,7 @@ the reader they are written for.
 
 - One topic per file, flat in this folder: `docs/knowledge/<area>-<topic>.md`. `scripts/ste-lint.sh` reads only one folder level below `docs/`.
 - Every section of facts ends with a `Sources:` line and a `Checked:` date. A fact older than 180 days gets checked again before it goes into a public text.
-- `scripts/knowledge-parity.sh` checks the queries, the dates and the table below. `scripts/knowledge-parity.sh due` lists the sections to check again.
+- `scripts/knowledge-parity.sh` checks the queries, the dates and the table below. `scripts/knowledge-parity.sh due` lists the sections to check again today.
 - An agent proposes a new fact as a diff. The operator reviews it. Nothing goes into a note without review.
 - Write the notes in Simplified Technical English. Put quoted scene language in a code fence.
 - No contact details, no private life. Name a person only for the public work the person publishes.
@@ -112,6 +112,9 @@ Every skill in the "Read by" column follows these steps. `scripts/knowledge-pari
 | ----------------------------------------------------------------- | -------------------------------------------------------------------- |
 | A skill run finds a missing or wrong fact                         | The skill's last step proposes a diff                                |
 | A change renames a filter, an event type or a genre family        | `scripts/knowledge-parity.sh` fails in `validate-docs.yml`           |
-| A section's `Checked:` date is more than 180 days old             | `/daily-check` runs `scripts/knowledge-parity.sh due`                |
+| A section's `Checked:` date is 150 or more days old               | `/daily-check` runs `scripts/knowledge-parity.sh due`                |
 | A session learns a fact about the city, the scene or the business | `/wrap-up` Step 5 proposes a diff                                    |
 | A skill starts to write public text                               | Add the skill to the "Read by" column, and the read step to its file |
+
+The re-check starts at 150 days. Each day, `due` lists the oldest sections: at least five, and enough to check all of them before they pass 180 days.
+A re-check writes the date of the check, never an earlier or a later date. So the dates of the notes spread over the days of the re-check.

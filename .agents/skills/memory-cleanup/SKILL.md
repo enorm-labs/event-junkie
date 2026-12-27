@@ -63,19 +63,24 @@ For each memory, collect what decides it. Pace `gh` calls (`sleep 0.45`) when th
 
 For a memory that is still true, decide where it belongs:
 
-| The fact is about                                                                  | It belongs in                                                                       |
-| ---------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| The operator: preferences, eyesight, accounts, how they want to be asked           | memory                                                                              |
-| The operator's machine: Colima, tmux sessions, local tunnels                       | memory, or `docs/DEVELOPMENT.md` when every contributor's machine has it            |
-| A decision the operator made for themselves (declined a tool, parked a mail)       | memory                                                                              |
-| A trap any agent or contributor in this repository hits (a gate, a script, CI, gh) | the rule file or `AGENTS.md` that loads where the trap is, or the script's `--help` |
-| How one skill must run                                                             | that skill's `SKILL.md`                                                             |
-| A recurring task done by hand, with steps                                          | a new skill, or a step in the skill that already runs near it                       |
-| One venue, source or parser                                                        | the scraper's KDoc, or `docs/EVENT_DATA_SOURCES.md`                                 |
-| A CI flake with a known cause                                                      | an issue, and the memory until the fix merges                                       |
+| The fact is about                                                                  | It belongs in                                                                             |
+| ---------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| The operator: preferences, eyesight, accounts, how they want to be asked           | memory                                                                                    |
+| The operator's machine: Colima, tmux sessions, local tunnels                       | memory, or `docs/DEVELOPMENT.md` when every contributor's machine has it                  |
+| A decision the operator made for themselves (declined a tool, parked a mail)       | memory                                                                                    |
+| A trap any agent or contributor in this repository hits (a gate, a script, CI, gh) | the rule file or `AGENTS.md` that loads where the trap is, or the script's `--help`       |
+| How one skill must run                                                             | that skill's `SKILL.md`                                                                   |
+| A recurring task done by hand, with steps                                          | a new skill, or a step in the skill that already runs near it                             |
+| One venue, source or parser                                                        | the scraper's KDoc, or `docs/EVENT_DATA_SOURCES.md`                                       |
+| The world: Berlin, the scene, the event business, a genre, an event type           | the matching note in `docs/knowledge/`, with a source and a `Checked:` date by its README |
+| A CI flake with a known cause                                                      | an issue, and the memory until the fix merges                                             |
 
 A Claude Code session is not the only reader: Codex, Copilot and the cloud agents in `.github/workflows/` never see this memory. A trap they hit too is a
 promotion.
+
+A fact about the world is a promotion for the same reason: `/instagram-post`, `/event-gaps`, `/fix-events` and `/enrich` read the notes, not the
+memory. The notes are public, so the promotion carries the fact and its source, and names a person only for the public work the person publishes. The
+operator's taste for a post, and a note on strategy or audience, stay in memory: they are not facts about the world, and the notes are no place for them.
 
 ## Step 4 — Classify, then report
 

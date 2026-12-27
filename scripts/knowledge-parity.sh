@@ -4,7 +4,7 @@
 #
 # Usage:
 #   scripts/knowledge-parity.sh       # exits 1 when a note or the README's table is out of step
-#   scripts/knowledge-parity.sh due   # the sections checked more than 180 days ago; /daily-check runs it, exits 0
+#   scripts/knowledge-parity.sh due   # today's share of the sections checked 150+ days ago; /daily-check runs it, exits 0
 #
 # Reaches no network and writes nothing.
 #

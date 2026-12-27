@@ -353,8 +353,9 @@ list, together with the RA question: "Read the four browser sites in your Chrome
 scripts/knowledge-parity.sh due
 ```
 
-"DUE" lists each section of [`docs/knowledge/`](../../../docs/knowledge/README.md) checked more than 180 days ago. It is ACT: "check these facts
-against their sources", with the first five lines and the count. The check is a PR that corrects the facts and moves each `Checked:` date. Do not
+"DUE" gives the count of the sections of [`docs/knowledge/`](../../../docs/knowledge/README.md) checked 150 or more days ago, then today's share:
+the oldest ones, at least five, and enough to clear the rest before they pass 180 days. It is ACT: "check these facts against their sources", with
+every line of today's share and the count. A line marked `(overdue)` is past 180 days, and its fact stays out of a public text until it is checked. The check is a PR that corrects the facts and moves each `Checked:` date. Do not
 write it here, also not in auto mode. "not due" is one line under Data.
 
 ## Step 6 — The bot pull requests
