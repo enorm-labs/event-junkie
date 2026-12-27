@@ -47,6 +47,16 @@ mb_staging = next(r for r in staging if r["name"] == "ej-musicbrainz-failing")["
 check("ej-musicbrainz-failing leaves the retries out of the share (#7327)", '{state!="retry"}' in mb_query)
 check("production's ej-musicbrainz-failing reads 24 hours", "[24h]" in mb_query and "[48h]" not in mb_query)
 check("staging's ej-musicbrainz-failing reads 48 hours (#7434)", mb_staging == mb_query.replace("[24h]", "[48h]"))
+rules = {r["name"]: r for r in production}
+robots_query = rules["ej-robots-disallowed"]["query_condition"]["promql"]
+check(
+    "ej-robots-disallowed reads the FAILED-sources gauge, not the counter (#7455)",
+    robots_query == 'max(importer_sources_failed{reason="robots_disallowed"})',
+)
+check(
+    "no rule reads importer_scrape_failures_total (#7455)",
+    not any("importer_scrape_failures_total" in r["query_condition"]["promql"] for r in production),
+)
 check("both environments hold the same rules", [r["name"] for r in staging] == [r["name"] for r in production])
 others = [n for n in (r["name"] for r in production) if n != "ej-musicbrainz-failing"]
 check(

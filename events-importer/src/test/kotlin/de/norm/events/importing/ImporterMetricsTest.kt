@@ -1,5 +1,6 @@
 package de.norm.events.importing
 
+import de.norm.events.translation.TranslationResult
 import io.kotest.matchers.doubles.shouldBeGreaterThan
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
@@ -217,6 +218,28 @@ class ImporterMetricsTest {
                 .toSet()
                 .size shouldBe
                 ImporterMetrics.DropReason.entries.size
+        }
+    }
+
+    @Nested
+    inner class Translations {
+        private fun outcome(name: String) =
+            registry
+                .find("importer.translations")
+                .tag("outcome", name)
+                .counter()
+
+        @Test
+        fun `every outcome reads zero before the first translation, so increase() counts a pod's first burst`() {
+            listOf("written", "rejected", "failed").forEach { outcome(it)!!.count() shouldBe 0.0 }
+        }
+
+        @Test
+        fun `a translation counts on the series registered at start`() {
+            metrics.recordTranslation(TranslationResult.Failed)
+
+            outcome("failed")!!.count() shouldBe 1.0
+            registry.find("importer.translations").counters().size shouldBe 3
         }
     }
 

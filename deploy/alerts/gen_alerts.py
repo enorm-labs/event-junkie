@@ -404,7 +404,7 @@ rule(
 # credit balance looks like a quiet night. Only `failed` counts: `rejected` is the engine's
 # own guard, at a steady fifth of requests (#1822). A share, not a count, because a forced
 # re-import fails in a burst and a dead engine at ~50 a night never reaches a count.
-# NO DATA is the healthy state: `failed` is absent until the first failure.
+# Every outcome starts at zero, so a pod's first burst is counted (#7455).
 rule(
     "ej-translations-failing",
     "More than half of the translation attempts in 24 hours failed, over at least five "
@@ -419,13 +419,12 @@ rule(
     period_minutes=15,
     frequency_minutes=30,
     silence_minutes=12 * 60,
-    failure_only=True,
 )
 
 # The Instagram pass stops at the first refused access, because a missing
 # permission or an expired token fails every venue alike (ADR-048). Nothing else
 # shows it: the drafts simply stop arriving. One refusal is enough, so a count.
-# NO DATA is the healthy state, as for the translation rule: the series is absent
+# NO DATA is the healthy state: the series is absent
 # until the first refusal, and absent on a cluster where the drafts are off.
 rule(
     "ej-instagram-access-refused",
@@ -918,8 +917,10 @@ rule(
 
 # #796: a robots.txt change and a markup redesign both read as "failing" and need opposite
 # answers, a URL change against a scraper repair, so the reason is its own tag.
-# `> 0` and a day of silence: one occurrence stays true until somebody acts, and every run
-# re-trips it. NO DATA is healthy, because a counter that never incremented is absent (#880).
+# `> 0` and a day of silence: a source stays FAILED on the reason until somebody acts. The
+# gauge, not `importer_scrape_failures_total`: a source's first refusal in a pod's life was
+# that counter's first sample, which `increase()` drops, and staging restarts more often than
+# a source imports (#7455).
 # No `by (source)`: the notification substitutes no label, so the description carries the query.
 # `robots_unreadable` gets no rule: such a source stops advancing `last_success`, and
 # `ej-importer-stale` names it (PLATFORM_SETUP.md §7).
@@ -928,15 +929,15 @@ rule(
     "A venue's robots.txt now forbids a path we scrape, so the importer is correctly refusing "
     "to fetch it. **This is a decision, not a repair**: the answer is a different URL, or "
     "removing the source, and no scraper change fixes it. Which venue: "
-    "`SELECT name, robots_txt_url, last_error FROM event_source WHERE robots_allowed = false`.",
-    'sum(increase(importer_scrape_failures_total{reason="robots_disallowed"}[1h]))',
+    "`SELECT slug, robots_txt_url, last_error FROM event_source WHERE status = 'FAILED' "
+    "AND last_failure_reason = 'robots_disallowed'`.",
+    'max(importer_sources_failed{reason="robots_disallowed"})',
     ">",
     0,
-    stream_name="importer_scrape_failures_total",
-    period_minutes=60,
+    stream_name="importer_sources_failed",
+    period_minutes=15,
     frequency_minutes=15,
     silence_minutes=24 * 60,
-    failure_only=True,
 )
 
 # --- Accounts: the sign-in mail and the deletion route (#4034) -------------------
