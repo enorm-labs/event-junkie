@@ -1,6 +1,7 @@
 package de.norm.events.venue
 
 import de.norm.events.common.PageResponse
+import de.norm.events.common.change
 import de.norm.events.slug.SlugGenerator
 import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlinx.coroutines.flow.map
@@ -82,7 +83,7 @@ class VenueService(
 
         val updated = VenueEntity.fromDomain(request.applyTo(existing.toDomain(), slug))
         val saved = venueRepository.save(updated)
-        logger.info { "Updated venue '${saved.name}' (id=${saved.id})" }
+        logger.change { "Updated venue '${saved.name}' (id=${saved.id})" }
         return VenueResponse.fromDomain(saved.toDomain())
     }
 

@@ -4551,7 +4551,13 @@ export interface operations {
     };
     patch: {
         parameters: {
-            query?: never;
+            query?: {
+                /**
+                 * @description Answer what the write would return, pins included, and store nothing (#7511)
+                 * @example true
+                 */
+                dryRun?: boolean;
+            };
             header?: never;
             path: {
                 /**
@@ -5007,7 +5013,13 @@ export interface operations {
     };
     patch_1: {
         parameters: {
-            query?: never;
+            query?: {
+                /**
+                 * @description Answer what the write would return, pins included, and store nothing (#7511)
+                 * @example true
+                 */
+                dryRun?: boolean;
+            };
             header?: never;
             path: {
                 /**
@@ -5203,7 +5215,13 @@ export interface operations {
     };
     patch_2: {
         parameters: {
-            query?: never;
+            query?: {
+                /**
+                 * @description Answer what the write would return, pins included, and store nothing (#7511)
+                 * @example true
+                 */
+                dryRun?: boolean;
+            };
             header?: never;
             path: {
                 /**

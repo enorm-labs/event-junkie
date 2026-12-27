@@ -4,6 +4,7 @@ import de.norm.events.artist.ArtistEntity
 import de.norm.events.artist.ArtistNotFoundException
 import de.norm.events.artist.ArtistRepository
 import de.norm.events.common.PageResponse
+import de.norm.events.common.change
 import de.norm.events.common.containsIgnoringCase
 import de.norm.events.common.pageMatching
 import de.norm.events.festival.FestivalNotFoundException
@@ -216,7 +217,7 @@ class EventService(
         changeLog.record(listOf(existing to saved))
         // A retitle keeps the old link working (#5560).
         if (slugAliases.keep(listOf(saved), mapOf(id to existing.slug)) > 0) {
-            logger.info { "Kept the former slug '${existing.slug}' of event $id as an alias of '${saved.slug}'" }
+            logger.change { "Kept the former slug '${existing.slug}' of event $id as an alias of '${saved.slug}'" }
         }
 
         // Replace artist associations: delete existing, insert new with the importer-owned columns kept
@@ -241,8 +242,8 @@ class EventService(
         savedByHand.forEach { it.afterSave(saved) }
         contentStamp.restamp(listOf(saved))
 
-        logger.info { "Updated event '${saved.title}' (id=$id)" }
-        if (pinned.isNotEmpty()) logger.info { "Pinned ${pinned.joinToString { it.key }} on event $id: the importer keeps them" }
+        logger.change { "Updated event '${saved.title}' (id=$id)" }
+        if (pinned.isNotEmpty()) logger.change { "Pinned ${pinned.joinToString { it.key }} on event $id: the importer keeps them" }
         return toResponse(saved, artistResponses, promoterIdResponses, genreTagNames.takeUnless { derived })
     }
 

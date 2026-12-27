@@ -126,8 +126,10 @@ class EventController(
     suspend fun patch(
         @Parameter(description = "Database ID of the event.", example = "1")
         @PathVariable id: Long,
-        @Valid @RequestBody patch: EventPatchRequest
-    ): EventResponse = eventPatchService.patch(id, patch)
+        @Valid @RequestBody patch: EventPatchRequest,
+        @Parameter(description = "Answer what the write would return, pins included, and store nothing (#7511)", example = "true")
+        @RequestParam(defaultValue = "false") dryRun: Boolean
+    ): EventResponse = eventPatchService.patch(id, patch, dryRun)
 
     /** Replaces the event. Each field whose value changes is pinned, and the importer keeps it (ADR-042). */
     @PutMapping("/{id}")

@@ -2,6 +2,7 @@ package de.norm.events.artist
 
 import de.norm.events.common.BERLIN
 import de.norm.events.common.PageResponse
+import de.norm.events.common.change
 import de.norm.events.common.pageByName
 import de.norm.events.common.pageMatching
 import de.norm.events.common.toNfc
@@ -134,9 +135,9 @@ class ArtistService(
                     (if (keepsDescription) mapped else mapped.withoutDescriptionProvenance()).copy(namePinned = existing.namePinned || pinsName)
                 ).copy(descriptionAltRefusedHash = existing.descriptionAltRefusedHash.takeIf { keepsDescription })
         val saved = artistRepository.save(updated)
-        logger.info { "Updated artist '${saved.name}' (id=${saved.id})" }
+        logger.change { "Updated artist '${saved.name}' (id=${saved.id})" }
         if (slug != existing.slug) keepOldSlug(id, existing.slug, slug)
-        if (pinsName) logger.info { "Pinned the name of artist $id: the MusicBrainz enrichment keeps it" }
+        if (pinsName) logger.change { "Pinned the name of artist $id: the MusicBrainz enrichment keeps it" }
         return ArtistResponse.fromDomain(storeHandSetMusicBrainzId(saved, request.musicbrainzId).toDomain())
     }
 

@@ -55,13 +55,17 @@ VENUE = {
 
 
 class Fake:
-    """The admin API: a GET reads the rows, a PATCH answers [answer] or the patched row. It records all calls."""
+    """The admin API: a GET reads the rows, a PATCH answers [answer] or the patched row, with [pins], or [dry_pins] on
+    a dry run. It records all calls."""
 
-    def __init__(self, rows=None, artists=(), answer=None, pins=None):
-        self.rows, self.artists, self.answer, self.pins, self.calls = rows or {}, list(artists), answer, pins, []
+    def __init__(self, rows=None, artists=(), answer=None, pins=None, dry_pins=None):
+        self.rows, self.artists, self.answer, self.calls = rows or {}, list(artists), answer, []
+        self.pins, self.dry_pins = pins, dry_pins if dry_pins is not None else pins
 
     def request(self, url, method="GET", body=None, **_):
         self.calls.append((method, url, copy.deepcopy(body)))
+        dry_run = url.endswith("?dryRun=true")
+        url = url.removesuffix("?dryRun=true")
         if method == "GET":
             return copy.deepcopy(self.rows[url])
         if method == "POST" and url.endswith("/reports/resolve"):
@@ -77,7 +81,8 @@ class Fake:
         if self.answer is not None:
             return self.answer
         fields = {f: v for f, v in body.items() if f != "expect"}
-        return {**self.rows.get(url, {}), **fields, "pinnedFields": self.pins if self.pins is not None else []}
+        pins = self.dry_pins if dry_run else self.pins
+        return {**self.rows.get(url, {}), **fields, "pinnedFields": pins if pins is not None else []}
 
     def get(self, url):
         self.calls.append(("GET", url, None))
@@ -86,7 +91,11 @@ class Fake:
         return {"content": rows if "page=0" in url else [], "totalElements": len(rows)}
 
     def writes(self):
-        return [c for c in self.calls if c[0] != "GET"]
+        """The calls that store: neither a GET nor a dry run."""
+        return [c for c in self.calls if c[0] != "GET" and not c[1].endswith("?dryRun=true")]
+
+    def dry_runs(self):
+        return [c for c in self.calls if c[1].endswith("?dryRun=true")]
 
 
 def run(fake, *argv):
@@ -127,7 +136,14 @@ def main() -> int:
     fake = Fake({event_url: EVENT})
     code, out, _ = run(fake, "event", "7", "--set", 'startTime="20:00"')
     check(code == 0 and not fake.writes(), "an event dry run writes nothing")
+    check(
+        fake.dry_runs() == [("PATCH", f"{event_url}?dryRun=true", {"startTime": "20:00"})],
+        "the dry run asks the importer's dryRun",
+    )
     check('- "23:00"' in out and '+ "20:00"' in out and "dry run" in out, "the dry run prints the diff")
+    fake = Fake({event_url: EVENT}, pins=["title", "startTime", "imageUrl"])
+    code, out, _ = run(fake, "event", "7", "--set", 'startTime="20:00"')
+    check("pins it adds: imageUrl, startTime" in out, "the dry run shows the pins the importer would add")
 
     fake = Fake({event_url: EVENT}, pins=["title", "startTime"])
     code, out, _ = run(fake, "event", "7", "--set", 'startTime="20:00"', "--apply")
@@ -137,10 +153,13 @@ def main() -> int:
     )
     check("pinned: startTime" in out, "the new pin is reported")
 
-    fake = Fake({event_url: EVENT}, pins=["title"])
+    fake = Fake({event_url: EVENT}, pins=["title", "eventDate"])
     code, out, _ = run(fake, "event", "7", "--set", "endDate=null", "--apply")
     check(code == 0 and fake.writes()[0][2] == {"endDate": None}, "null clears, sent as null")
-    check("already held the value" in out, "a PATCH that pins nothing says so")
+    code, out, _ = run(Fake({event_url: EVENT}, pins=["title"]), "event", "7", "--set", 'startTime="23:00"', "--apply")
+    check("already held the value" in out, "a PATCH of the stored value says it pinned nothing")
+    code, out, _ = run(Fake({event_url: EVENT}, pins=["title"]), "event", "7", "--set", 'title="Day"', "--apply")
+    check("already pinned" in out, "a change of a pinned field says so")
 
     fake = Fake({event_url: EVENT}, pins=["title", "lineup"])
     code, _, _ = run(
@@ -148,21 +167,22 @@ def main() -> int:
     )
     check(code == 0, "a line-up change pins lineup, not artists")
 
-    fake = Fake({event_url: EVENT}, pins=["title", "startTime", "imageUrl"])
+    fake = Fake({event_url: EVENT}, pins=["title", "startTime", "imageUrl"], dry_pins=["title", "startTime"])
     code, _, err = run(fake, "event", "7", "--set", 'startTime="20:00"', "--apply")
-    check(code == 4 and "imageUrl" in err and "/pins/<pin>" in err, "an unexpected pin fails and names it")
+    check(code == 4 and "imageUrl" in err and "/pins/<pin>" in err, "a pin the dry run did not show fails and names it")
+    fake = Fake({event_url: EVENT}, pins=["title", "startTime", "imageUrl"])
+    code, _, _ = run(fake, "event", "7", "--set", 'startTime="20:00"', "--apply")
+    check(code == 0, "a pin the dry run showed is no surprise")
 
     fake = Fake({event_url: EVENT})
     code, _, err = run(fake, "event", "7", "--set", 'startTime="20:00"', "--expect", '"21:00"', "--apply")
     check(
         code == 3
-        and fake.writes() == [("PATCH", event_url, {"startTime": "20:00", "expect": {"startTime": "21:00"}})]
+        and fake.dry_runs()[0][2] == {"startTime": "20:00", "expect": {"startTime": "21:00"}}
+        and not fake.writes()
         and '"23:00"' in err,
-        "--apply sends --expect in the PATCH, and the importer's 409 skips the changed event",
+        "--expect goes in the PATCH, and the importer's 409 on the dry run skips the changed event",
     )
-    fake = Fake({event_url: EVENT})
-    code, _, err = run(fake, "event", "7", "--set", 'startTime="20:00"', "--expect", '"21:00"')
-    check(code == 3 and not fake.writes() and '"23:00"' in err, "a dry run compares --expect against the row it read")
     fake = Fake({event_url: EVENT}, pins=["title", "startTime"])
     code, _, _ = run(
         fake,

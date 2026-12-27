@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.PutMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.web.bind.annotation.RestController
 
@@ -88,8 +89,10 @@ class VenueController(
     suspend fun patch(
         @Parameter(description = "Database ID of the venue.", example = "1")
         @PathVariable id: Long,
-        @Valid @RequestBody patch: VenuePatchRequest
-    ): VenueResponse = venuePatchService.patch(id, patch)
+        @Valid @RequestBody patch: VenuePatchRequest,
+        @Parameter(description = "Answer what the write would return, pins included, and store nothing (#7511)", example = "true")
+        @RequestParam(defaultValue = "false") dryRun: Boolean
+    ): VenueResponse = venuePatchService.patch(id, patch, dryRun)
 
     /** Deletes a venue by its database ID. */
     @DeleteMapping("/{id}")
