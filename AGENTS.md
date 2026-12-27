@@ -94,7 +94,8 @@ local `CLAUDE.md` holding just `@AGENTS.md`.
   `git push --force-with-lease`, never bare `--force` (`.claude/settings.json` asks first). `main` allows only **Rebase and merge**, so every branch commit lands on `main` as written. A branch
   that ends up with several commits is squashed before merging — [`/squash-commit-message`](.agents/skills/squash-commit-message/SKILL.md) writes the
   message. **Amending changes the diff, so rewrite the message, the PR title and the PR body with it.** Keep commits separate when the user asks, or when a
-  reviewer has already commented on one.
+  reviewer has already commented on one. **Read `gh pr view <n> --json state` right before the push of an amend**: a draft can merge minutes after it
+  opens. A merged one gets no amend — rebase the change onto `origin/main` and open a follow-up PR that says `Part of #<issue>`.
 - **Documentation describes the current state. Replace, never append.** Present tense; rewrite the passage, no "Update:" notes, no dated banners, no new
   section beside the old one — two passages for successive states is a defect. Delete completed phases and settled decisions; git and the issue hold them.
   Reasoning goes below the instructions, in a final `## Background and history`, or into an ADR, or nowhere. **Every document over ~150 lines opens with
@@ -284,6 +285,8 @@ write to — is in [ci-cd.instructions.md](.github/instructions/ci-cd.instructio
 - **Project view grouping and sorting cannot be set through the API** (`ProjectV2ViewConfigurationInput` exposes only `visibleFieldIds`). Manual UI step.
 - **gitleaks fires on `key:` with a high-entropy value.** Prefer `slug`, `id` or `name` for identifier fields; widening `.gitleaks.toml` costs coverage.
 - **A cautious first run pays for itself**: `--limit 5`, inspect, then continue.
+- **A job log with colour codes reads as empty.** `gh api …/actions/jobs/<id>/logs` exits 1 on terminal escape sequences, as in Gradle's log, and prints
+  nothing to stdout, so `2>/dev/null` hides why. Add `--allow-escape-sequences` and strip the codes: `| sed $'s/\x1b\\[[0-9;]*m//g' > file`.
 
 ## The Backlog — GitHub Issues
 

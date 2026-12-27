@@ -32,6 +32,17 @@ GET https://event-junkie.de/api/events/<slug>      # ticketUrl
 
 Checked: 2026-12-26
 
+## A venue's Eventim dates
+
+- berlin.de has a ticket page for each venue. It lists the venue's Eventim dates under "Tickets and dates at this venue".
+- A venue's own site and its DICE page can miss an Eventim date. So check the berlin.de page when you add an event by hand at a venue that has no
+  source.
+- The search `/en/tickets/search/?q=<venue name>` finds the venue page. It gives at most 15 results, so search for one venue at a time.
+- berlin.de resells the tickets. Use the page to find events, not as the venue's programme link.
+
+Sources: [berlin.de, ticket search](https://www.berlin.de/en/tickets/search/)
+Checked: 2026-12-27
+
 ## Sold out
 
 - `soldOut` is true when the venue's page says the show is sold out. Each import reads the page again, so it can turn false again.

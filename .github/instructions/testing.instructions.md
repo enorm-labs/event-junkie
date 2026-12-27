@@ -48,6 +48,11 @@ Extend what is already here rather than repeating its boilerplate.
   fifty finds turns up later, failing an unrelated PR on `main` (#4361).
 - `FullLifecycleIntegrationTest` walks create → list → get → update → delete across every entity, mirroring `full-lifecycle.http`; extend it for a new
   cross-entity flow. `ModularityTests` in each module verify Modulith structure and write docs to `build/spring-modulith-docs/`.
+- **An importer test dated today must hold on both sides of 06:00 Berlin.** Before `GRACE_ENDS`, a scrape that lists a today-event starts the stale window
+  today (`StaleEventCleanup.staleWindowStart`), so the sweep deletes an unlisted row of the same source dated today. A test that needs such a row to
+  survive passes by day and fails every night run. Give that row **another source**, because the sweep is per source. Do not pin the clock with an
+  `@Import`, which forks the context, and do not move the date later, because the window covers every date up to the scrape's last. `TZ` does not
+  simulate night: the code reads `LocalDate.now(BERLIN)`.
 
 ## Frontend (Vitest, Playwright)
 
@@ -61,6 +66,8 @@ Extend what is already here rather than repeating its boilerplate.
   because German is longer, which is where overflow and contrast regress.
 - **Two kinds of e2e spec, and the directory is the rule.** `e2e/*.spec.ts` mock the BFF with
   `page.route` and run against a dev server; they cover component behaviour and gate every pull request.
+  On a Vite dev server a glob such as `'**/api/**'` also catches the modules under `src/api/`, and the app never mounts: match the path with a
+  regular expression, as `e2e/bff-mocks.ts` does, or with `(u) => u.pathname.startsWith('/api/')` in a hand-written script.
   `e2e/real-data/*.spec.ts` mock nothing and run only against a deployment: the chart on k3d, nightly,
   from `e2e-k3d` in `dast.yml` (#1699). **The project exists only when `E2E_BASE_URL` is set**, or a
   bare `npm run test:e2e` would run it against a runner with no cluster behind it. A spec belongs there

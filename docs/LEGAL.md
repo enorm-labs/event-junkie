@@ -256,7 +256,8 @@ companies.
   on its own terms, and the visitor's browser picks it. Event Junkie neither chooses nor instructs it, and none of the
   four offers a DPA for push delivery.
 - **The transfer basis is the EU-U.S. Data Privacy Framework for Google LLC and Microsoft Corporation** (Art. 45). Both
-  are listed as active on the DPF list (checked 2026-12-17).
+  are listed as active on the DPF list (checked 2026-12-17). The [DPF list](https://www.dataprivacyframework.gov/list) renders only in a browser: a
+  plain fetch gets a script shell and finds no company. Check it in a browser, and search a known participant first to prove that the search works.
 - **Apple and Mozilla are not on the DPF list, so their transfer rests on explicit consent** (Art. 49 (1) (a), #6775). The text
   sits beside "Turn on notifications" on the account page and names the risks: no adequacy decision, possible access by
   US authorities. It links to the notice, which adds the weaker remedies. It shows where the user agent suggests Firefox,

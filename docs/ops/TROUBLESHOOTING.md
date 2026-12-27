@@ -369,6 +369,10 @@ forward on exit, so a survivor came from a hand-typed command.
 
 **Fix:** `npm run build`, then `CI=1 npx playwright test --project=chromium`, which serves this checkout's `dist/`. Do not kill the other session's server.
 
+For a screenshot of this checkout's code, start Vite on another port: `npx vite --configLoader native --port 5199 --strictPort --host 127.0.0.1`.
+Redirect its output and detach it. Then open the page from a Playwright script that calls `mockBff` from `e2e/bff-mocks.ts`. The first load takes
+about 10 seconds, because Vite optimises the dependencies.
+
 **Why:** [WORKTREES.md §4](../WORKTREES.md#4-take-turns-on-the-stack).
 
 ## Gradle loses classes

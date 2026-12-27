@@ -140,6 +140,10 @@ The Docker CLI does not find Homebrew's `compose` and `buildx` plugins by itself
 
 Colima starts with empty volumes. Your local database stays in Docker Desktop's VM. Load data again with `scripts/dev-env.sh seed-fixture` or `seed-all`.
 
+Colima shares only your home directory with its VM. A `docker run -v` mount of a directory outside it, such as a temporary directory under `/private/tmp`
+or `/var/folders`, is empty in the container. A mounted file then shows as an empty directory. On macOS, `mktemp -d` ignores `TMPDIR` and writes under
+`/var/folders`. So put the files that a container reads under the checkout, for example in the gitignored `build/`.
+
 ## Git hooks (pre-commit)
 
 [Gitleaks](https://github.com/gitleaks/gitleaks) runs as a pre-commit hook via [pre-commit](https://pre-commit.com/)
@@ -251,6 +255,13 @@ docker compose down --volumes     # or: scripts/dev-env.sh db-reset
 
 The next `bootRun` recreates it and re-runs the Flyway migrations. Note that an **empty** database makes
 `dev-env.sh diff-snapshot` report every existing source as `GONE`, which looks alarming and is not.
+
+**A Flyway checksum mismatch does not always need a reset.** It occurs when the dev database applied a migration from a branch before its final text
+merged. Compare what the migration created (column types, nullability, defaults, constraints) with the file on `origin/main`. If they match, set
+`events.flyway_schema_history.checksum` for that version to the checksum of the file. That is all `flyway repair` does, and the build has no repair task.
+Flyway's checksum is a CRC32 over the lines of the file (UTF-8, no line endings, no BOM), as a signed 32-bit integer. Before you write it, calculate the
+stored checksums of the neighbouring versions and compare them. If the schema differs from the file, reset the database. Do this on the dev database only,
+never on a cluster.
 
 **A database with known rows in one command, no network:** `scripts/dev-env.sh seed-fixture` loads
 [`fixtures/events.sql`](../fixtures/events.sql) (#272), the same file the BFF's `FixtureTest` and the DAST
