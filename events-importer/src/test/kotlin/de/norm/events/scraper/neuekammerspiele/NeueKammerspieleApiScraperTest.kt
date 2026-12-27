@@ -1,9 +1,11 @@
 package de.norm.events.scraper.neuekammerspiele
 
+import de.norm.events.event.EventType
 import de.norm.events.scraper.fixtureText
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainAll
 import io.kotest.matchers.collections.shouldHaveSize
+import io.kotest.matchers.collections.shouldNotBeEmpty
 import io.kotest.matchers.collections.shouldNotContainAnyOf
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.nulls.shouldNotBeNull
@@ -43,9 +45,9 @@ class NeueKammerspieleApiScraperTest {
 
     @Test
     fun `keeps the stage and the foyer nights of two pages and drops the films`() {
-        firstPage.events shouldHaveSize 3
+        firstPage.events shouldHaveSize 4
         firstPage.nextPageUrl.shouldNotBeNull()
-        secondPage.events shouldHaveSize 22
+        secondPage.events shouldHaveSize 25
         secondPage.nextPageUrl.shouldBeNull()
         events.map { it.title } shouldNotContainAnyOf listOf("LA BOLA NEGRA", "Sneak Preview", "DREI HASELNÜSSE FÜR ASCHENBRÖDEL")
     }
@@ -130,8 +132,10 @@ class NeueKammerspieleApiScraperTest {
     }
 
     @Test
-    fun `drops the game night and the broadcast of the Philharmoniker`() {
-        events.filter { "Brettspiele" in it.title }.shouldBeEmpty()
+    fun `keeps the game night as a quiz and drops the broadcast of the Philharmoniker`() {
+        val gameNights = events.filter { "Brettspiele" in it.title }
+        gameNights.shouldNotBeEmpty()
+        gameNights.map { it.eventType }.toSet() shouldBe setOf(EventType.QUIZ.name)
         events.filter { "PHILHARMONIKER" in it.title }.shouldBeEmpty()
     }
 

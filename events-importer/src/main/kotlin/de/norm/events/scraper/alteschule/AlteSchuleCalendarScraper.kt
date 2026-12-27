@@ -79,11 +79,11 @@ class AlteSchuleCalendarScraper {
             Regex("""[,;]?\s*(?:Reservierung|Kontakt|Anmeldung)?\s*:?\s*[\w.+-]+@[\w-]+(?:\.[\w-]+)+""", RegexOption.IGNORE_CASE)
 
         /**
-         * EVENT_SCOPE.md §3.2: the members' reception, the open games night, the seed swap and the potluck table. People take
-         * part in them, and the reception is for members only.
+         * EVENT_SCOPE.md §3.2: the members' reception, the seed swap and the potluck table. People take part in them, and the
+         * reception is for members only. The open games night stays, as a [EventType.QUIZ] (§2).
          */
         private val PARTICIPATION =
-            Regex("""spiele\s*(?:&|und)\s*brot|spieleabend|saatgut|tauschb(?:ö|oe)rse|wei(?:ß|ss)e\s+tafel|basteln|workshop""", RegexOption.IGNORE_CASE)
+            Regex("""saatgut|tauschb(?:ö|oe)rse|wei(?:ß|ss)e\s+tafel|basteln|workshop""", RegexOption.IGNORE_CASE)
         private val MEMBERS_ONLY = Regex("""\bf(?:ü|ue)r\s+(?:die\s+)?mitglieder\b""", RegexOption.IGNORE_CASE)
 
         private val TYPES =
@@ -91,6 +91,7 @@ class AlteSchuleCalendarScraper {
                 EventType.READING to
                     Regex("""lesung|lyrik|vortrag|buchvorstellung|erz(?:ä|ae)hl(?:b(?:ü|ue)hne|abend|kunst|theater)""", RegexOption.IGNORE_CASE),
                 EventType.COMEDY to Regex("""kabarett|comedy""", RegexOption.IGNORE_CASE),
+                EventType.QUIZ to Regex("""spiele\s*(?:&|und)\s*brot|spieleabend""", RegexOption.IGNORE_CASE),
                 EventType.CONCERT to Regex("""konzert|record\s+release|\bjazz\b|quartett|quintett|sextett|\bband\b""", RegexOption.IGNORE_CASE),
                 EventType.SHOW to Regex("""theater|musical""", RegexOption.IGNORE_CASE)
             )

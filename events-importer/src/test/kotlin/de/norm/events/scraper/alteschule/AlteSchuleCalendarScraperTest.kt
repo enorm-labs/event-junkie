@@ -17,8 +17,9 @@ class AlteSchuleCalendarScraperTest {
 
     @Test
     fun `reads the stage events and leaves out the members' and participation formats`() {
-        events shouldHaveSize 9
-        events.map { it.title }.none { it.startsWith("Spiele") || it.startsWith("Saatgut") || it.startsWith("Neujahrsempfang") || it == "Weiße Tafel" } shouldBe
+        events shouldHaveSize 10
+        events.single { it.title == "Spiele & Brot" }.eventType shouldBe EventType.QUIZ.name
+        events.map { it.title }.none { it.startsWith("Saatgut") || it.startsWith("Neujahrsempfang") || it == "Weiße Tafel" } shouldBe
             true
     }
 
@@ -57,7 +58,8 @@ class AlteSchuleCalendarScraperTest {
 
     @Test
     fun `knows the out-of-scope formats`() {
-        AlteSchuleCalendarScraper.isOutOfScope("Spiele & Brot", null) shouldBe true
+        AlteSchuleCalendarScraper.isOutOfScope("Spiele & Brot", null) shouldBe false
+        AlteSchuleCalendarScraper.typeOf("Offener Spieleabend") shouldBe EventType.QUIZ
         AlteSchuleCalendarScraper.isOutOfScope("Neujahrsempfang", "Für Mitglieder des Vereins Kulturhaus Alte Schule e.V.") shouldBe true
         AlteSchuleCalendarScraper.isOutOfScope("Konzert: Devil’s Kitchen", "Für alle Freunde des Folk") shouldBe false
         AlteSchuleCalendarScraper.typeOf("Kleine Erzählbühne zum Weltgeschichtentag") shouldBe EventType.READING

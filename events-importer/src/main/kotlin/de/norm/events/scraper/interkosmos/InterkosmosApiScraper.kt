@@ -150,8 +150,8 @@ class InterkosmosApiScraper {
                 "Comedy" to EventType.COMEDY.name,
                 "Lesung" to EventType.READING.name,
                 "Poetry Slam" to EventType.READING.name,
-                // Board games and open decks, not questions to answer.
-                "Spieleabend" to EventType.OTHER.name,
+                // A games night is a QUIZ, also beside a beat table (EVENT_SCOPE.md §2).
+                "Spieleabend" to EventType.QUIZ.name,
                 "Party" to EventType.PARTY.name,
                 "Burlesque Show" to EventType.SHOW.name,
                 "Kino" to EventType.SCREENING.name,

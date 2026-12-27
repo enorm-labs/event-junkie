@@ -25,7 +25,7 @@ class AlteSchuleWebsiteImporterTest {
             val result = importer.importEvents(url)
 
             result.shouldBeInstanceOf<ImportResult.Success>()
-            result.events shouldHaveSize 9
+            result.events shouldHaveSize 10
             coVerify(exactly = 1) { apiClient.fetchJson(feed) }
         }
 }

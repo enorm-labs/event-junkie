@@ -28,8 +28,8 @@ import tools.jackson.databind.JsonNode
  * - **Most rows are films**, filed only under film genres (`Drama`, `Dokumentarfilm`, `Animation` …). [programmeType] keeps a
  * row with a stage category, or a foyer night with only its admission tags and a format its title names. Anything else is
  * dropped, so a new film genre needs no list here (EVENT_SCOPE.md §3.2).
- * - **The open card and board game evening is dropped**: the guests play, nobody performs. Karaoke and the jam session stay
- * (EVENT_SCOPE.md §5, recurring nights).
+ * - **The open card and board game evening is a [EventType.QUIZ]** (EVENT_SCOPE.md §2). Karaoke and the jam session stay as
+ * well (§5, recurring nights).
  * - **A Berliner Philharmoniker night is a live broadcast** of a classical concert, filed `Konzert`: dropped (§3.4).
  * - **A concert film is filed `Konzert` too**: `GEORGE MICHAEL – THE FAITH TOUR (OmU)` (events 18631–18633). Its title carries the cinema's
  * language mark (`OmU`, `OV`), which no stage night does, so [isFilm] drops it with the other films.
@@ -105,9 +105,12 @@ class NeueKammerspieleApiScraper {
         const val FREE_ENTRY = "Eintritt frei"
 
         /** The foyer's own formats. A karaoke night is a party by the shared title cues. */
-        val FOYER_FORMATS = linkedMapOf("konzert" to EventType.CONCERT.name, "jam session" to EventType.CONCERT.name)
-
-        val GAME_NIGHT = Regex("""spieleabend""", RegexOption.IGNORE_CASE)
+        val FOYER_FORMATS =
+            linkedMapOf(
+                "konzert" to EventType.CONCERT.name,
+                "jam session" to EventType.CONCERT.name,
+                "spieleabend" to EventType.QUIZ.name
+            )
 
         /** The bare title of a foyer concert whose act is not posted yet. */
         const val FOYER_CONCERT_SERIES = "Foyerkonzert"
@@ -125,7 +128,7 @@ class NeueKammerspieleApiScraper {
         const val KINOHELD_SHOW_URL = "https://www.kinoheld.de/kino/kleinmachnow/neue-kammerspiele-kleinmachnow/vorstellung/"
 
         /**
-         * The type a row of the stage programme files, or null for a film or a participation night. A stage category decides
+         * The type a row of the stage programme files, or null for a film. A stage category decides
          * the type. A row with only [ADMISSION_TAGS] is a foyer night, kept when its title names a format.
          */
         fun programmeType(
@@ -133,7 +136,7 @@ class NeueKammerspieleApiScraper {
             categories: List<String>
         ): String? {
             categories.firstNotNullOfOrNull { STAGE_CATEGORIES[it] }?.let { return it }
-            if (!categories.all { it in ADMISSION_TAGS } || GAME_NIGHT.containsMatchIn(title)) return null
+            if (!categories.all { it in ADMISSION_TAGS }) return null
             return inferVenueFormatType(title, null, FOYER_FORMATS).takeUnless { it == EventType.OTHER.name }
         }
 
