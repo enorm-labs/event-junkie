@@ -16,7 +16,7 @@ import {
 } from '@/lib/format'
 import { isClosing, isLongRun } from '@/lib/longRuns'
 import { INTL_LOCALES, isLocale } from '@/i18n/locales'
-import { inCharacterOrder } from '@/lib/venueCharacters'
+import { ACCESS_FILTERS, inCharacterOrder } from '@/lib/venueCharacters'
 
 /** The times an event can carry: three candidates for the start, and the end the venue stated. */
 type EventTimes = {
@@ -182,8 +182,8 @@ export function useFormat() {
       te(`events.filters.families.${slug}`) ? t(`events.filters.families.${slug}`) : slug,
 
     /**
-     * A venue's types, character tags and capacity as one meta line: "Club · Queer · ~1,700 people". The
-     * capacity is rounded to two significant figures, because venues state it loosely and seated and standing differ.
+     * A venue's types, character tags and capacity as one meta line: "Club · Queer · ~1,700 people". Of the access tags
+     * only the wheelchair level shows; lift, toilet and the rest are on the venue page (#7094). The capacity is rounded to two significant figures, because venues state it loosely and seated and standing differ.
      */
     formatVenueFacts: (venue: {
       venueTypes?: string[]
@@ -194,9 +194,10 @@ export function useFormat() {
         ...(venue.venueTypes ?? []).map((slug) =>
           te(`venueType.${slug}`) ? t(`venueType.${slug}`) : slug,
         ),
-        ...inCharacterOrder(venue.characterTags ?? [], (slug) => slug).map((slug) =>
-          te(`venueCharacter.${slug}`) ? t(`venueCharacter.${slug}`) : slug,
-        ),
+        ...inCharacterOrder(
+          (venue.characterTags ?? []).filter((slug) => !ACCESS_FILTERS.includes(slug)),
+          (slug) => slug,
+        ).map((slug) => (te(`venueCharacter.${slug}`) ? t(`venueCharacter.${slug}`) : slug)),
         venue.capacity
           ? t('venues.capacity', {
               count: new Intl.NumberFormat(intlLocale(), { maximumSignificantDigits: 2 }).format(

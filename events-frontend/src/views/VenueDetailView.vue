@@ -14,7 +14,7 @@ import { useRegulars } from '@/composables/useRegulars'
 import { useI18n } from 'vue-i18n'
 import { useStructuredData } from '@/composables/useStructuredData'
 import { venuePageJsonLd } from '@/lib/structuredData'
-import { inCharacterOrder } from '@/lib/venueCharacters'
+import { inCharacterOrder, VENUE_ACCESS } from '@/lib/venueCharacters'
 import { venueLocationLine } from '@/lib/format'
 import { venuePosition } from '@/lib/mapPins'
 import { programmeLink } from '@/lib/programmeLink'
@@ -117,11 +117,33 @@ const types = computed(() =>
  * tag, which makes it a control rather than a fact (design.instructions.md §1).
  */
 const characters = computed(() =>
-  inCharacterOrder(venue.value?.characterTags ?? [], (c) => c.tag ?? '').map((c) => ({
-    label: formatVenueCharacter(c.tag ?? ''),
-    to: { path: localePath('/venues'), query: { character: c.tag ?? '' } },
-  })),
+  inCharacterOrder(venue.value?.characterTags ?? [], (c) => c.tag ?? '')
+    .filter((c) => !VENUE_ACCESS.includes(c.tag ?? ''))
+    .map((c) => ({
+      label: formatVenueCharacter(c.tag ?? ''),
+      to: { path: localePath('/venues'), query: { character: c.tag ?? '' } },
+    })),
 )
+
+/**
+ * The access tags as a row of their own (#7094). A wheelchair level opens the list filtered by that level; "not
+ * accessible" is no filter, so it is a plain badge. The row shows even when empty, saying we know nothing yet, so a
+ * missing tag never reads as "not accessible".
+ */
+const access = computed(() =>
+  inCharacterOrder(
+    (venue.value?.characterTags ?? []).filter((c) => VENUE_ACCESS.includes(c.tag ?? '')),
+    (c) => c.tag ?? '',
+  ).map((c) => ({ label: formatVenueCharacter(c.tag ?? ''), to: accessLink(c.tag ?? '') })),
+)
+
+function accessLink(tag: string) {
+  const path = localePath('/venues')
+  if (tag === 'not-wheelchair-accessible') return undefined
+  if (tag === 'wheelchair-accessible') return { path, query: { wheelchair: 'full' } }
+  if (tag === 'partly-wheelchair-accessible') return { path, query: { wheelchair: 'partial' } }
+  return { path, query: { character: tag } }
+}
 
 /** What the venue plays and hosts, then what it says about itself: one block of filter pills. */
 const facets = computed(() => [
@@ -220,11 +242,7 @@ const programme = computed(() => {
     <DetailLinks :links="links" class="-mt-2" />
 
     <!-- Every pill here opens a filtered list, which makes it a control (design.instructions.md §1). -->
-    <section
-      v-if="facets.length || capacity"
-      class="space-y-4 text-body"
-      data-testid="venue-facets"
-    >
+    <section v-if="venue" class="space-y-4 text-body" data-testid="venue-facets">
       <SectionLabel>{{ t('detail.venue.atAGlance') }}</SectionLabel>
       <div class="space-y-3">
         <dl class="space-y-2">
@@ -243,6 +261,22 @@ const programme = computed(() => {
                 <BaseBadge variant="outline">{{ item.label }}</BaseBadge>
               </RouterLink>
             </dd>
+          </div>
+          <div class="flex items-baseline gap-4" data-testid="venue-access">
+            <dt :class="FACT_TERM_CLASS">{{ t('detail.venue.access') }}</dt>
+            <dd v-if="access.length" class="flex flex-wrap gap-2">
+              <template v-for="item in access" :key="item.label">
+                <RouterLink
+                  v-if="item.to"
+                  :to="item.to"
+                  class="rounded-full transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                >
+                  <BaseBadge variant="outline">{{ item.label }}</BaseBadge>
+                </RouterLink>
+                <BaseBadge v-else variant="outline">{{ item.label }}</BaseBadge>
+              </template>
+            </dd>
+            <dd v-else class="text-muted-foreground">{{ t('detail.venue.accessNone') }}</dd>
           </div>
           <div v-if="capacity" class="flex items-baseline gap-4">
             <dt :class="FACT_TERM_CLASS">{{ t('detail.venue.capacity') }}</dt>

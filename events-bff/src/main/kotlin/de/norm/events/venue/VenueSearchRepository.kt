@@ -26,12 +26,24 @@ data class VenueFilter(
     val families: List<String> = emptyList(),
     val eventTypes: List<String> = emptyList(),
     val characters: List<String> = emptyList(),
+    /** `full`, `partial` or null for any; see [WHEELCHAIR_TAGS] (#7094). */
+    val wheelchair: String? = null,
     /** `true` only imported venues, `false` only the others, `null` both (#2766). */
     val imported: Boolean? = null,
     /** `false` only the venues still open, `true` only those closed for good (ADR-046). */
     val closed: Boolean = false
 ) {
     companion object {
+        /**
+         * The wheelchair levels each `wheelchair` value accepts. `partial` means at least partly, so a visitor who manages one step
+         * does not have to pick both levels. A value not here matches nothing, like an unknown tag.
+         */
+        val WHEELCHAIR_TAGS: Map<String, List<String>> =
+            mapOf(
+                "full" to listOf(VenueCharacterTag.WHEELCHAIR_ACCESSIBLE.slug),
+                "partial" to listOf(VenueCharacterTag.WHEELCHAIR_ACCESSIBLE.slug, VenueCharacterTag.PARTLY_WHEELCHAIR_ACCESSIBLE.slug)
+            )
+
         /** Blank values drop out; the rest are trimmed, de-duplicated and sorted. */
         fun normalized(values: List<String>?): List<String> =
             values
@@ -83,8 +95,22 @@ class VenueSearchRepository(
      * For each character tag, how many venues match [filter] and also carry that tag (#2671). A tag no match carries is absent.
      * One query on the same pass the list takes: the grouping set `()` is the list's total, so a name search that only
      * matches by similarity counts those venues, as the list shows them.
+     *
+     * The wheelchair levels are a choice of one, not a tag to add, so they are counted without [VenueFilter.wheelchair]: each
+     * shows what choosing it instead would leave (#7094).
      */
     suspend fun featureCounts(
+        filter: VenueFilter,
+        today: LocalDate
+    ): Map<String, Long> {
+        val counts = featureCountsOnePass(filter, today)
+        if (filter.wheelchair == null) return counts
+        val levels = VenueCharacterTag.WHEELCHAIR_LEVELS.map { it.slug }.toSet()
+        val withoutChoice = featureCountsOnePass(filter.copy(wheelchair = null), today).filterKeys { it in levels }
+        return counts.filterKeys { it !in levels } + withoutChoice
+    }
+
+    private suspend fun featureCountsOnePass(
         filter: VenueFilter,
         today: LocalDate
     ): Map<String, Long> =
@@ -138,6 +164,7 @@ class VenueSearchRepository(
                 filter.query?.let { TextSearch.predicate("v.name", it, bySimilarity) },
                 "v.district IN (:districts)".takeIf { filter.districts.isNotEmpty() },
                 CHARACTER_FILTER.takeIf { filter.characters.isNotEmpty() },
+                filter.wheelchair?.let { WHEELCHAIR_FILTER },
                 filter.imported?.let { if (it) IMPORTED else "NOT $IMPORTED" },
                 if (filter.closed) CLOSED else "NOT $CLOSED"
             ) +
@@ -152,6 +179,8 @@ class VenueSearchRepository(
             params["characters"] = filter.characters
             params["characterCount"] = filter.characters.size.toLong()
         }
+        // An unknown value binds a slug no row carries, so it matches nothing.
+        filter.wheelchair?.let { params["wheelchairTags"] = VenueFilter.WHEELCHAIR_TAGS[it] ?: listOf("") }
         return "WHERE ${conditions.joinToString(" AND ")}" to params
     }
 
@@ -225,6 +254,9 @@ class VenueSearchRepository(
         private const val CHARACTER_FILTER =
             "v.id IN (SELECT ct.venue_id FROM $EVENTS_SCHEMA.venue_character_tag ct WHERE ct.tag IN (:characters) " +
                 "GROUP BY ct.venue_id HAVING count(*) = :characterCount)"
+
+        private const val WHEELCHAIR_FILTER =
+            "v.id IN (SELECT wt.venue_id FROM $EVENTS_SCHEMA.venue_character_tag wt WHERE wt.tag IN (:wheelchairTags))"
 
         val SORT_COLUMNS =
             mapOf(

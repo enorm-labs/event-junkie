@@ -7,7 +7,7 @@ import { GENRE_FAMILIES } from '@/lib/genreFamilies'
 import { FILTER_FEATURES } from '@/lib/eventFeatures'
 import { FILTER_LANGUAGES } from '@/lib/spokenLanguages'
 import { TIMES_OF_DAY } from '@/lib/timesOfDay'
-import { VENUE_CHARACTERS } from '@/lib/venueCharacters'
+import { ACCESS_FILTERS, VENUE_CHARACTERS } from '@/lib/venueCharacters'
 import { VENUE_TYPES } from '@/lib/venueTypes'
 
 /** The labelled options of the multi-value filters, shared by the event bar and the venue list. */
@@ -42,6 +42,9 @@ export function useFilterOptions() {
     ),
     venueCharacterOptions: computed<FilterOption[]>(() =>
       VENUE_CHARACTERS.map((slug) => ({ value: slug, label: formatVenueCharacter(slug) })),
+    ),
+    accessOptions: computed<FilterOption[]>(() =>
+      ACCESS_FILTERS.map((slug) => ({ value: slug, label: formatVenueCharacter(slug) })),
     ),
     districtOptions: DISTRICTS.map((d): FilterOption => ({ value: d.slug, label: d.label })),
   }

@@ -139,7 +139,7 @@ describe('reviewVenue', () => {
 })
 
 describe('VENUE_CHARACTER_TAGS', () => {
-  it('holds the 14 slugs of VenueCharacterTag.kt in the enum order', () => {
+  it('holds the slugs of VenueCharacterTag.kt in the enum order', () => {
     expect(VENUE_CHARACTER_TAGS.map((t) => t.slug)).toEqual([
       'queer',
       'sex-positive',
@@ -155,6 +155,15 @@ describe('VENUE_CHARACTER_TAGS', () => {
       'no-photo-policy',
       'cash-only',
       'wheelchair-accessible',
+      'partly-wheelchair-accessible',
+      'not-wheelchair-accessible',
+      'lift',
+      'accessible-toilet',
+      'wheelchair-spaces',
+      'disabled-parking',
+      'hearing-loop',
+      'assistance-dogs',
+      'free-companion',
     ])
   })
 })

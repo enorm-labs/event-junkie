@@ -1,3 +1,4 @@
+import { VENUE_CHARACTER_TAGS } from '@/api/venues'
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
@@ -112,13 +113,13 @@ describe('VenuesView', () => {
     expect(names(wrapper)).toEqual([])
   })
 
-  it('opens the 14 tags in the enum order, each with its stored source URL', async () => {
+  it('opens every tag in the enum order, each with its stored source URL', async () => {
     await openTags(await mountView())
 
     const rows = [...document.body.querySelectorAll('[data-tag]')]
-    expect(rows.map((li) => li.getAttribute('data-tag'))).toHaveLength(14)
-    expect(rows[0]!.getAttribute('data-tag')).toBe('queer')
-    expect(rows[13]!.getAttribute('data-tag')).toBe('wheelchair-accessible')
+    expect(rows.map((li) => li.getAttribute('data-tag'))).toEqual(
+      VENUE_CHARACTER_TAGS.map((tag) => tag.slug),
+    )
     expect(field('queer').value).toBe('https://so36.example/about')
     expect(field('awareness-team').value).toBe('')
     expect(rows[3]!.textContent).toContain('awareness-team · not set')

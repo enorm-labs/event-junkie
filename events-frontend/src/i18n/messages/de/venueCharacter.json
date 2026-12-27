@@ -12,5 +12,14 @@
   "fetish-dress-code": "Fetisch-Dresscode",
   "no-photo-policy": "Fotoverbot",
   "cash-only": "Nur Barzahlung",
-  "wheelchair-accessible": "Rollstuhlgerecht"
+  "wheelchair-accessible": "Rollstuhlgerecht",
+  "partly-wheelchair-accessible": "Eingeschränkt rollstuhlgerecht",
+  "not-wheelchair-accessible": "Nicht rollstuhlgerecht",
+  "lift": "Aufzug",
+  "accessible-toilet": "Rollstuhlgerechtes WC",
+  "wheelchair-spaces": "Rollstuhlplätze",
+  "disabled-parking": "Behindertenparkplatz",
+  "hearing-loop": "Induktive Höranlage",
+  "assistance-dogs": "Assistenzhunde willkommen",
+  "free-companion": "Begleitperson frei"
 }

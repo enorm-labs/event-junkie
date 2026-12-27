@@ -157,7 +157,8 @@ export async function reviewVenue(
 }
 
 /**
- * `VenueCharacterTag.kt` in the importer, in the enum's order, which is the display order (#2379).
+ * `VenueCharacterTag.kt` in events-core, in the enum's order, which is the display order (#2379). The access tags
+ * come last (#7094); the importer refuses a second wheelchair level with a 409.
  * The labels are the public site's English ones (`venueCharacter.json`).
  */
 export const VENUE_CHARACTER_TAGS = [
@@ -175,6 +176,15 @@ export const VENUE_CHARACTER_TAGS = [
   { slug: 'no-photo-policy', label: 'No-photo policy' },
   { slug: 'cash-only', label: 'Cash only' },
   { slug: 'wheelchair-accessible', label: 'Wheelchair accessible' },
+  { slug: 'partly-wheelchair-accessible', label: 'Partly wheelchair accessible' },
+  { slug: 'not-wheelchair-accessible', label: 'Not wheelchair accessible' },
+  { slug: 'lift', label: 'Lift' },
+  { slug: 'accessible-toilet', label: 'Accessible toilet' },
+  { slug: 'wheelchair-spaces', label: 'Wheelchair spaces' },
+  { slug: 'disabled-parking', label: 'Disabled parking' },
+  { slug: 'hearing-loop', label: 'Hearing loop' },
+  { slug: 'assistance-dogs', label: 'Assistance dogs welcome' },
+  { slug: 'free-companion', label: 'Free entry for a companion' },
 ] as const
 
 /** A tag and the venue's own page that states it. */

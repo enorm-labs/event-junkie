@@ -21,7 +21,10 @@ class VenueCharacterTagService(
         return store.findByVenueId(venueId).toResponses()
     }
 
-    /** Sets [tagSlug] on the venue with [sourceUrl], replacing the URL of a tag already set. */
+    /**
+     * Sets [tagSlug] on the venue with [sourceUrl], replacing the URL of a tag already set. A second wheelchair level is a
+     * conflict: the venue page would state two levels at once.
+     */
     suspend fun set(
         venueId: Long,
         tagSlug: String,
@@ -29,6 +32,7 @@ class VenueCharacterTagService(
     ): VenueCharacterTagResponse {
         val tag = resolve(tagSlug)
         ensureVenueExists(venueId)
+        if (tag in VenueCharacterTag.WHEELCHAIR_LEVELS) ensureNoOtherWheelchairLevel(venueId, tag)
         val row = store.upsert(venueId, tag.slug, sourceUrl)
         logger.info { "Set character tag '${tag.slug}' on venue $venueId from $sourceUrl" }
         return VenueCharacterTagResponse(tag.slug, row.sourceUrl)
@@ -44,6 +48,19 @@ class VenueCharacterTagService(
         if (store.delete(venueId, tag.slug)) {
             logger.info { "Removed character tag '${tag.slug}' from venue $venueId" }
         }
+    }
+
+    private suspend fun ensureNoOtherWheelchairLevel(
+        venueId: Long,
+        tag: VenueCharacterTag
+    ) {
+        val existing =
+            store
+                .findByVenueId(venueId)
+                .mapNotNull { VenueCharacterTag.fromSlug(it.tag) }
+                .firstOrNull { it in VenueCharacterTag.WHEELCHAIR_LEVELS && it != tag }
+                ?: return
+        throw ConflictingWheelchairTagException(venueId, tag.slug, existing.slug)
     }
 
     private suspend fun ensureVenueExists(venueId: Long) {
