@@ -9,6 +9,7 @@ import {
   formatMonthYear,
   formatShortDate,
   formatTime,
+  formatTimeRange,
   formatWeekday,
   humaniseEventType,
   todayIso,
@@ -76,7 +77,7 @@ export function useFormat() {
       if (!end) return start
       // `Fri 22:00 – Mon 10:00`: once the end names a day, so does the start.
       const day = end.farAway ? `${formatWeekday(event.eventDate, intlLocale())} ` : ''
-      return `${day}${start} – ${end.text}`
+      return formatTimeRange(`${day}${start}`, end.text)
     }
     if (event.doorsTime) return t('events.card.doors', { time: formatTime(event.doorsTime) })
     if (event.assumedStartTime)
