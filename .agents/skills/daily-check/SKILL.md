@@ -401,8 +401,8 @@ Write `temp/daily-check-<YYYY-MM-DD>.md`, then `scripts/format-markdown.sh temp/
 7. **Not checked**: every key that answered an error, the tunnel if it was down, and the two the command cannot read: the `alerts@` mailbox (Step 1c
    reads what fired, not what was delivered) and the healthchecks.io dashboard ([HEALTHCHECKS.md](../../../docs/ops/HEALTHCHECKS.md)).
 
-Without `--no-auto`, go on to Step 8. With it, stop. Offer to file the drafts with `/new-issue`, and to apply the `/admin-review` verdicts and the manual-venue proposals the operator names, from their files. File none and apply none until the operator says which. Filing applies each draft's `afk-ok` verdict as the
-label, sets the board fields in one `scripts/issue-board.sh batch`, and rewrites the draft headings to `(filed #N)`. When a report was triaged, one
+Without `--no-auto`, go on to Step 8. With it, stop. Offer to file the drafts with `/new-issue`, and to apply the `/admin-review` verdicts and the manual-venue proposals the operator names, from their files. File none and apply none until the operator says which. Filing writes each draft's `afk-ok` verdict into the
+body, never as the label, sets the board fields in one `scripts/issue-board.sh batch`, and rewrites the draft headings to `(filed #N)`. When a report was triaged, one
 comment on its issue says what was filed, what was already fixed, and what did not hold.
 
 ## Step 8 — Auto mode: act on every verdict

@@ -143,8 +143,8 @@ Write `temp/worklist-$TAG.md`, then `scripts/format-markdown.sh temp/worklist-$T
 8. **Applied**: empty until Step 7 runs.
 
 Then stop. Offer to file the drafts with `/new-issue` and to apply the proposed fixes and dismissals. File none and apply none until the operator says
-which. Filing applies
-each draft's `afk-ok` verdict as the label, sets the board fields in one `scripts/issue-board.sh batch`, and rewrites the heading to `(filed #N)`.
+which. Filing writes
+each draft's `afk-ok` verdict into the body, never as the label, sets the board fields in one `scripts/issue-board.sh batch`, and rewrites the heading to `(filed #N)`.
 
 ## Step 7 — Apply the named fixes and dismissals
 
@@ -170,6 +170,15 @@ Apply only the numbers the operator names, one at a time, on the environment's i
 
 3. **Check `pinnedFields`.** A field pinned that you did not mean to change is wrong. Remove it with
    `curl -sf -X DELETE localhost:$PORT/api/admin/events/<id>/pins/<field>`, and say so in the report.
+
+    `PATCH` on the same path takes only the fields to change and pins them the same way (#3995), but it refuses `endDate`: an end date goes by the
+    PUT. A `PATCH` whose `artists` equal the stored line-up pins nothing, so check `pinnedFields` after it too. A correct but unpinned line-up is
+    overwritten at the next import of a changed page.
+
+    **A venue fix** is a PUT on `/api/admin/venues/<id>` that replaces the row. Build it from the GET, kept to the fields of `events-importer/src/main/kotlin/de/norm/events/venue/VenueRequest.kt`, the four
+    `image*` fields included, or the PUT clears them. `programmeFamilies` and `programmeEventTypes` are derived, so leaving them out keeps them. Check
+    that the response still has the image and both descriptions.
+
 4. **A new artist for a line-up**: search first, because the artist may already exist under that name. The search parameter is `name`, and it matches
    part of the name in any letter case.
 
@@ -182,8 +191,9 @@ Apply only the numbers the operator names, one at a time, on the environment's i
     of [`/admin-review`](../admin-review/SKILL.md) Step 8, `I…` `CREATE`: search the bare name too, and keep the tag only beside another act. Then put its
     `id` as `artistId` in the event's `artists`, and PUT the event as in item 2.
 
-5. **An artist rename**: the PUT replaces the whole artist, and pins the name when it changes. Project the stored artist to its request fields, and set
-   the name:
+5. **An artist rename**: the PUT replaces the whole artist, and pins the name when it changes; `PATCH` answers 405. A wrong MusicBrainz match is
+   unlinked first, `curl -sf -X DELETE localhost:$PORT/api/admin/artists/<id>/musicbrainz-id`, or the renamed artist keeps another act's links.
+   Project the stored artist to its request fields, and set the name:
 
     ```sh
     curl -sf localhost:$PORT/api/admin/artists/<id> > temp/artist-<id>.json

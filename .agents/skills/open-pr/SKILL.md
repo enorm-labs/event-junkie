@@ -49,7 +49,8 @@ This is the standard "ship it" flow — the manual equivalent of
 
 5. **Write the commit message.** Follow the [commit message prompt](../commit-message/SKILL.md): Conventional Commits 1.0.0, an imperative subject under the
    type/scope, and a body explaining the _what_ and _why_ (body lines are not capped at 72 chars in this repo). Commit via `git commit -F -` with a heredoc so
-   the multi-line message and trailers stay intact. Include any commit trailers your harness requires (e.g. a `Co-Authored-By:` line).
+   the multi-line message and trailers stay intact. A message that names a guarded command (`tofu apply`, `helm upgrade`, an operator script) goes
+   into a file instead, by the Write tool, then `git commit -F <file>`: `scripts/guard-bash.sh` does not set a heredoc body aside. Include any commit trailers your harness requires (e.g. a `Co-Authored-By:` line).
 
 6. **Push.** `git push -u origin <branch>` to set upstream on first push.
 
@@ -115,8 +116,9 @@ This is the standard "ship it" flow — the manual equivalent of
       the operator's call.
     - **`watcher: done (approval)`** is green apart from the Merge gate of a bot's PR, which waits for a person's approval of the head. Tell the
       operator; the approval is theirs, never yours.
-    - **`watcher: stalled`** means the head has no `pull_request` run ten minutes on: GitHub lost the `opened` event. Run the `gh pr close` and
-      `gh pr reopen` it prints, then start the watcher again.
+    - **`watcher: stalled`** means the head has no `pull_request` run ten minutes on. First run `gh pr view <n> --json mergeable`: `CONFLICTING`
+      means GitHub cannot build the merge commit and starts no `pull_request` workflow, so rebase onto `origin/main`. Otherwise GitHub lost the
+      `opened` event: run the `gh pr close` and `gh pr reopen` it prints, then start the watcher again.
 
     - **One watcher per PR.** A session that opened several PRs starts one background watcher for each, each with its own PR number.
     - **`fail` does not mean the other checks finished.** They keep running. Read the remaining results with `gh pr checks <n>` before you push the

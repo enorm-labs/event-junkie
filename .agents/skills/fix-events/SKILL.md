@@ -109,6 +109,10 @@ Then read the venue's own data, as the scraper reads it. Find the scraper by the
 `events-importer/src/main/kotlin/de/norm/events/scraper/<venue>/`, and its importer's KDoc names the URL it fetches: a listing page, a JSON API, an
 iCalendar feed. Fetch that, not only the page a visitor sees. A JSON source or a feed often holds the value that the visible page hides.
 
+A row with no description or image, although the parser reads one, may be withheld by licence. Read `descriptionLicence` and `imageLicence`
+from `GET /api/admin/event-sources/<slug>`, or the source's row in `docs/licence-review/RESULTS.tsv`, before you debug the parser. `PROHIBITED` means
+the importer never stores that field (#807). A report about such a row can still be about the type or the acts, so read its `problems`.
+
 With `ON_IMAGE`, read the event's image (`imageUrl` in the API answer) before you judge the line-up, the times or the type. A poster often bills
 the acts that the text leaves out.
 
@@ -248,3 +252,6 @@ Report both counts. A `0` means someone resolved it in the admin app first; that
 
 A proposed hand fix is applied only when the operator names its number, as [`/worklist`](../worklist/SKILL.md) Step 7 applies one: re-read the event,
 PUT it with one field changed, check `pinnedFields`.
+
+**Do not propose an admin `DELETE` for a duplicate or a wrong row that the venue still lists.** It is a hard delete: nothing records it, the event's
+RSVPs go with it, and the next import creates the row again under a new id. Propose leaving the row, or a parser fix.

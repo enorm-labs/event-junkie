@@ -46,6 +46,10 @@ Announce which venue you picked and why before continuing.
 
 > The previous venue's PR is probably still open, so `main` won't have it. That's expected. It conflicts in `docs/EVENT_DATA_SOURCES.md`, the generated
 > `dev-seed.http` and the `EventSource.kt` enum: rebase onto `main`, then re-run `scripts/dev-seed-parity.sh` and `scripts/sources-parity.sh`.
+>
+> When other sessions hold importer PRs too, agree a merge order with them before the first rebase: the PR that is mergeable with CI running goes first,
+> and each owner rebases once, after the PR before theirs merged. Rebase with `git -c rerere.enabled=false rebase origin/main`. **Recount even after a
+> clean rebase**: the status counts merge silently wrong, so set each one from its table's rows with `sources-parity.sh`, never from the merge result.
 
 ### 2. Scaffold
 
