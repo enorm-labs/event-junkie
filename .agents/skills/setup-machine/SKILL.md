@@ -71,6 +71,9 @@ Tell the operator about each of these that applies:
 
 - **Files that are not in git or KeePass.** Copy them from the old machine if they exist: a filled `http/http-client.private.env.json`, an `.envrc` with
   local additions, and `events-frontend/public/map/` (or run `scripts/map-assets.sh dev` again).
+- **The local MusicBrainz mirror is per machine.** Copy `~/.cache/event-junkie/musicbrainz.sqlite` from the old Mac, or run
+  `python3 scripts/musicbrainz-mirror.py load` once. Without the file, the first `/daily-check` starts the load, and it takes about 80 minutes. The
+  review scripts use the API until the mirror is there ([DEVELOPMENT.md § The local MusicBrainz mirror](../../../docs/DEVELOPMENT.md#the-local-musicbrainz-mirror)).
 - **Claude Code state is per machine.** Personal plugins, `~/.claude/settings.json` and the auto-memory under `~/.claude/projects/` stay on the old Mac
   until the operator copies them.
 - **A worktree commit needs `node_modules` in the main checkout, at the pinned oxfmt version.** A worktree without its own `node_modules` borrows the main
