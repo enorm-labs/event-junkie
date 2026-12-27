@@ -73,35 +73,35 @@ admiralspalast	wheelchair-spaces	yes	https://www.admiralspalast.theater/service-
 admiralspalast	disabled-parking	yes	https://www.admiralspalast.theater/service-informationen.html	Behindertenparkplätze für Rollstuhlfahrer stehen im nahegelegenen Parkhaus in der Dorotheenstraße 30 gegen Gebühr zur Verfügung.	nearby car park, named by the venue
 astra-kulturhaus	accessible-toilet	yes	https://www.astra-berlin.de/pages/das-astra	Das Astra ist komplett barrierefrei und mit einem Rollstuhl-Podest, einer Behindertentoilette, sowie einem Behindertenparkplatz ausgestattet.	
 astra-kulturhaus	wheelchair-spaces	yes	https://www.astra-berlin.de/pages/das-astra	Das Astra ist komplett barrierefrei und mit einem Rollstuhl-Podest, einer Behindertentoilette, sowie einem Behindertenparkplatz ausgestattet.	A wheelchair platform in the hall.
-astra-kulturhaus	disabled-parking		https://www.astra-berlin.de/pages/das-astra	Das Astra ist komplett barrierefrei und mit einem Rollstuhl-Podest, einer Behindertentoilette, sowie einem Behindertenparkplatz ausgestattet.	
+astra-kulturhaus	disabled-parking	yes	https://www.astra-berlin.de/pages/das-astra	Das Astra ist komplett barrierefrei und mit einem Rollstuhl-Podest, einer Behindertentoilette, sowie einem Behindertenparkplatz ausgestattet.	
 badehaus	accessible-toilet	yes	https://badehaus-berlin.com/faq/	Die barrierefreie Toilette befindet sich auf dem Saunafloor.	all floors are on the ground floor, with ramps to the entrance and the dancefloor; key from the night manager or the bar
 badehaus	free-companion	yes	https://badehaus-berlin.com/faq/	Eine Begleitperson erhält freien Eintritt.	in the FAQ answer on access, so it is for disabled visitors
-bar-jeder-vernunft	wheelchair-spaces		https://www.bar-jeder-vernunft.de/de/faq.html	Rollstuhlplätze gibt es aufgrund der schnellen Entfluchtung nur in PG II.	
-bar-jeder-vernunft	free-companion		https://www.bar-jeder-vernunft.de/de/faq.html	Schwerbehinderte mit Schwerbehindertenausweis (Vermerk „B“) erhalten bei Bedarf eine Freikarte für eine Begleitperson.	
-berghain-panorama-bar	lift		https://berghain.berlin/de/barrierefreiheit/	Alle Floors sind mit einem Fahrstuhl verbunden, der in Begleitung durch unser Personal benutzt werden kann.	
-berghain-panorama-bar	free-companion		https://berghain.berlin/de/barrierefreiheit/	Einer Begleitperson von Menschen mit Behinderung gewähren wir freien Eintritt, sofern im Schwerbehindertenausweis der Vermerk „B“ eingetragen ist.	
-bi-nuu	accessible-toilet		https://binuu.de/de/faq	Rollstuhlgerechtes WC	
-columbia-theater	accessible-toilet		https://columbia-theater.de/faq/	Ein behindertengerechtes WC ist vorhanden.	
-columbiahalle	accessible-toilet		https://www.columbiahalle.berlin/fragen-antworten.html	Ein behindertengerechtes WC ist vorhanden.	
-columbiahalle	wheelchair-spaces		https://www.columbiahalle.berlin/fragen-antworten.html	Auf dem separaten Rollstuhlplateau erhalten Sie, mit dem entsprechenden Ticket, einen Platz in Bühnennähe.	
-festsaal-kreuzberg	accessible-toilet		https://festsaal-kreuzberg.de/de/info/faq/	Rollstuhlgerechtes WC	
-festsaal-kreuzberg	wheelchair-spaces		https://festsaal-kreuzberg.de/de/info/faq/	Wir haben ein Podest für Rollstuhlfahrer*innen	
-festsaal-kreuzberg	disabled-parking		https://festsaal-kreuzberg.de/de/info/faq/	Barrierefreier Parkplatz vorhanden	
-festsaal-kreuzberg	free-companion		https://festsaal-kreuzberg.de/de/info/faq/	Eine Begleitperson erhält freien Eintritt, sofern sie eine Person im Rollstuhl begleitet.	
-gretchen	accessible-toilet		https://www.gretchen-club.de/	Die barrierefreie Toilette befindet sich hinter der Bühne.	
-gretchen	free-companion		https://www.gretchen-club.de/	Eine Begleitperson erhält freien Eintritt.	
-max-schmeling-halle	wheelchair-spaces		https://www.max-schmeling-halle.de/besuch/barrierefreiheit	Für Rollstuhlfahrer:innen und deren Begleitpersonen stehen in der Venue speziell ausgewiesene Plätze zur Verfügung	
-max-schmeling-halle	disabled-parking		https://www.max-schmeling-halle.de/besuch/barrierefreiheit	Die Max-Schmeling-Halle verfügt über eine begrenzte Anzahl an Parkplätzen für rollstuhlgebundene Besucher:innen.	
+bar-jeder-vernunft	wheelchair-spaces	yes	https://www.bar-jeder-vernunft.de/de/faq.html	Rollstuhlplätze gibt es aufgrund der schnellen Entfluchtung nur in PG II.	In price group II only; no particular seat is promised, book by phone.
+bar-jeder-vernunft	free-companion	yes	https://www.bar-jeder-vernunft.de/de/faq.html	Schwerbehinderte mit Schwerbehindertenausweis (Vermerk „B“) erhalten bei Bedarf eine Freikarte für eine Begleitperson.	
+berghain-panorama-bar	lift	yes	https://berghain.berlin/de/barrierefreiheit/	Alle Floors sind mit einem Fahrstuhl verbunden, der in Begleitung durch unser Personal benutzt werden kann.	All floors are linked by a lift, used with staff.
+berghain-panorama-bar	free-companion	yes	https://berghain.berlin/de/barrierefreiheit/	Einer Begleitperson von Menschen mit Behinderung gewähren wir freien Eintritt, sofern im Schwerbehindertenausweis der Vermerk „B“ eingetragen ist.	With a "B" mark; the venue promises entry to nobody, the companion included.
+bi-nuu	accessible-toilet	yes	https://binuu.de/de/faq	Rollstuhlgerechtes WC	
+columbia-theater	accessible-toilet	yes	https://columbia-theater.de/faq/	Ein behindertengerechtes WC ist vorhanden.	
+columbiahalle	accessible-toilet	yes	https://www.columbiahalle.berlin/fragen-antworten.html	Ein behindertengerechtes WC ist vorhanden.	
+columbiahalle	wheelchair-spaces	yes	https://www.columbiahalle.berlin/fragen-antworten.html	Auf dem separaten Rollstuhlplateau erhalten Sie, mit dem entsprechenden Ticket, einen Platz in Bühnennähe.	
+festsaal-kreuzberg	accessible-toilet	yes	https://festsaal-kreuzberg.de/de/info/faq/	Rollstuhlgerechtes WC	
+festsaal-kreuzberg	wheelchair-spaces	yes	https://festsaal-kreuzberg.de/de/info/faq/	Wir haben ein Podest für Rollstuhlfahrer*innen	
+festsaal-kreuzberg	disabled-parking	yes	https://festsaal-kreuzberg.de/de/info/faq/	Barrierefreier Parkplatz vorhanden	
+festsaal-kreuzberg	free-companion	yes	https://festsaal-kreuzberg.de/de/info/faq/	Eine Begleitperson erhält freien Eintritt, sofern sie eine Person im Rollstuhl begleitet.	
+gretchen	accessible-toilet	yes	https://www.gretchen-club.de/	Die barrierefreie Toilette befindet sich hinter der Bühne.	
+gretchen	free-companion	yes	https://www.gretchen-club.de/	Eine Begleitperson erhält freien Eintritt.	
+max-schmeling-halle	wheelchair-spaces	yes	https://www.max-schmeling-halle.de/besuch/barrierefreiheit	Für Rollstuhlfahrer:innen und deren Begleitpersonen stehen in der Venue speziell ausgewiesene Plätze zur Verfügung	
+max-schmeling-halle	disabled-parking	yes	https://www.max-schmeling-halle.de/besuch/barrierefreiheit	Die Max-Schmeling-Halle verfügt über eine begrenzte Anzahl an Parkplätzen für rollstuhlgebundene Besucher:innen.	
 migas	accessible-toilet	yes	https://migas.berlin/accessibility/	A wheelchair accessible bathroom is available through an elevator in the basement.	no lift tag: the elevator leads to the toilet, not the main room
-so36	accessible-toilet		https://www.so36.com/barrierefreiheit	Das SO36 verfügt über eine barrierefreie Toilette.	
-so36	assistance-dogs		https://www.so36.com/barrierefreiheit	Zertifizierte Assistenz- und Blindenführhunde sind im SO36 willkommen.	
-so36	free-companion		https://www.so36.com/barrierefreiheit	Menschen mit Behinderung, die über das Merkzeichen B im Schwerbehindertenausweis verfügen, dürfen eine Begleitperson kostenlos mitbringen.	
-tempodrom	lift		https://www.tempodrom.de/besucherinfos/barrierefreiheit/	Alle für den Gast nutzbaren und erhobenen Räume und Einrichtungen sind stufenlos oder über einen Aufzug erreichbar	
-tempodrom	accessible-toilet		https://www.tempodrom.de/besucherinfos/barrierefreiheit/	Im Unterrang befinden sich sechs Behindertentoiletten.	
-tempodrom	disabled-parking		https://www.tempodrom.de/besucherinfos/barrierefreiheit/	Auf dem Vorplatz des Tempodrom befinden sich 16 Behindertenparkplätze, auf denen durch Vorzeigen des blauen EU-Parkausweises das Parken möglich ist (Zufahrt über Schranke > Möckernstraße).	
-tempodrom	assistance-dogs		https://www.tempodrom.de/besucherinfos/barrierefreiheit/	Es ist möglich einen Blindenführhund mit ins Tempodrom zu nehmen.	
-uber-eats-music-hall	assistance-dogs		https://www.uber-eats-music-hall.de/ihr-besuch/barrierefreiheit	Assistenzhunde, dazu zählen auch Blindenführhunde, sind in der Uber Eats Music Hall willkommen.	
-velodrom	wheelchair-spaces		https://www.velodrom.de/besuch/barrierefreiheit	Für Rollstuhlfahrer:innen und deren Begleitpersonen stehen in der Venue speziell ausgewiesene Plätze zur Verfügung	
-velodrom	disabled-parking		https://www.velodrom.de/besuch/barrierefreiheit	Das Velodrom verfügt über eine begrenzte Anzahl an Parkplätzen für rollstuhlgebundene Besucher:innen.	
+so36	accessible-toilet	yes	https://www.so36.com/barrierefreiheit	Das SO36 verfügt über eine barrierefreie Toilette.	
+so36	assistance-dogs	yes	https://www.so36.com/barrierefreiheit	Zertifizierte Assistenz- und Blindenführhunde sind im SO36 willkommen.	
+so36	free-companion	yes	https://www.so36.com/barrierefreiheit	Menschen mit Behinderung, die über das Merkzeichen B im Schwerbehindertenausweis verfügen, dürfen eine Begleitperson kostenlos mitbringen.	
+tempodrom	lift	yes	https://www.tempodrom.de/besucherinfos/barrierefreiheit/	Alle für den Gast nutzbaren und erhobenen Räume und Einrichtungen sind stufenlos oder über einen Aufzug erreichbar	A lift in the foyer reaches the upper and lower tiers and the arena.
+tempodrom	accessible-toilet	yes	https://www.tempodrom.de/besucherinfos/barrierefreiheit/	Im Unterrang befinden sich sechs Behindertentoiletten.	
+tempodrom	disabled-parking	yes	https://www.tempodrom.de/besucherinfos/barrierefreiheit/	Auf dem Vorplatz des Tempodrom befinden sich 16 Behindertenparkplätze, auf denen durch Vorzeigen des blauen EU-Parkausweises das Parken möglich ist (Zufahrt über Schranke > Möckernstraße).	
+tempodrom	assistance-dogs	yes	https://www.tempodrom.de/besucherinfos/barrierefreiheit/	Es ist möglich einen Blindenführhund mit ins Tempodrom zu nehmen.	Guide dogs are welcome, seated in the marked disabled seats only.
+uber-eats-music-hall	assistance-dogs	yes	https://www.uber-eats-music-hall.de/ihr-besuch/barrierefreiheit	Assistenzhunde, dazu zählen auch Blindenführhunde, sind in der Uber Eats Music Hall willkommen.	
+velodrom	wheelchair-spaces	yes	https://www.velodrom.de/besuch/barrierefreiheit	Für Rollstuhlfahrer:innen und deren Begleitpersonen stehen in der Venue speziell ausgewiesene Plätze zur Verfügung	
+velodrom	disabled-parking	yes	https://www.velodrom.de/besuch/barrierefreiheit	Das Velodrom verfügt über eine begrenzte Anzahl an Parkplätzen für rollstuhlgebundene Besucher:innen.	
 ufo-im-velodrom	wheelchair-spaces	yes	https://www.ufo-velodrom.de/besuch/barrierefreiheit	Für Rollstuhlfahrer:innen und deren Begleitpersonen stehen in der Venue speziell ausgewiesene Plätze zur Verfügung	the UFO's own page: 'in der Venue'
 ufo-im-velodrom	disabled-parking	yes	https://www.ufo-velodrom.de/besuch/barrierefreiheit	Das Velodrom verfügt über eine begrenzte Anzahl an Parkplätzen für rollstuhlgebundene Besucher:innen.	the UFO hall is in the Velodrom building, so its car park serves the UFO
