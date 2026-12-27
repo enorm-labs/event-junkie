@@ -43,3 +43,14 @@ body.story{height:1920px;padding:270px 90px 380px}
 .story .stamp{width:380px}
 /* Wed 29 Sep, as wide as a date gets, fits at this size with room to spare, so the date takes no fitting. */
 .story .date{font-size:150px}
+/* A big date's motif: a strip of its own above the headline, so it never meets the text. */
+.motif{flex:none;height:260px;margin-bottom:20px}
+.motif svg{width:100%;height:100%;display:block;overflow:visible}
+.motif .a{fill:var(--hit)}
+.motif .b{fill:var(--fg)}
+.motif .ray{stroke-width:9;stroke-linecap:round}
+.motif .ray.a{stroke:var(--hit)}
+.motif .ray.b{stroke:var(--fg)}
+.motif .line{fill:none;stroke:var(--fg);stroke-width:6;vector-effect:non-scaling-stroke}
+.motif .cut{fill:none;stroke:var(--bg);stroke-width:7;stroke-linejoin:round}
+.motif .dot{fill:var(--bg)}

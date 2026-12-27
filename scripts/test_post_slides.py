@@ -211,6 +211,18 @@ def main():
     ending["end"] = ending["end"] | {"text": "More at event-junkie.de"}
     end_named = m.slides(ending, {"a": event("a")}, str, LABELS)[-1]
 
+    def with_motif(name, photo_file=None):
+        """The cover of a post that asks for the [name] motif, with or without a photo."""
+        shown = post({"slug": "a"})
+        shown["cover"] = shown["cover"] | {"motif": name}
+        return m.cover(shown, str, photo_file, "band"), shown
+
+    def motif_says(name):
+        """Why a post with the [name] motif cannot go out. `build` asks before it draws a cover."""
+        shown = post({"slug": "a"})
+        shown["cover"] = shown["cover"] | {"motif": name}
+        return m.motif_problems(shown)
+
     def site_photo(licence):
         return m.venue_photo({"name": "Lido", "imageUrl": "/api/images/h/768.jpg", "imageLicenceId": licence})
 
@@ -640,6 +652,30 @@ def main():
         ("the cover takes the layout and the photo", 'class="cover full"' in full and "file:///tmp/p.jpg" in full),
         ("the cover leaves the credit to the caption", "A B" not in full and 'class="credit"' not in full),
         ("a cover without a photo stays as it was", 'class="cover">' in plain and 'class="credit"' not in plain),
+        ("every motif is accepted", not any(motif_says(x) for x in m.MOTIFS)),
+        ("a post without a motif has nothing to fix", m.motif_problems(post({"slug": "a"})) == []),
+        ("an unknown motif is refused", len(motif_says("snow")) == 1),
+        (
+            "each motif draws its own shapes on the cover",
+            all(f'class="motif {x}"' in with_motif(x)[0] and "<svg" in with_motif(x)[0] for x in m.MOTIFS),
+        ),
+        (
+            "the motifs differ from each other",
+            len({m.MOTIFS[x]() for x in m.MOTIFS}) == len(m.MOTIFS),
+        ),
+        (
+            "the motif comes before the headline",
+            with_motif("eggs")[0].index("motif") < with_motif("eggs")[0].index('"mid"'),
+        ),
+        (
+            "a cover photo leaves the motif out",
+            'class="motif' not in with_motif("stars", pathlib.Path("/tmp/p.jpg"))[0],
+        ),
+        (
+            "the motif stays on the cover",
+            not any('class="motif' in x for x in m.slides(with_motif("hearts")[1], {"a": event("a")}, str, LABELS)[1:]),
+        ),
+        ("a cover without a motif draws none", 'class="motif' not in plain),
         ("a venue photo under share-alike is not offered", site_photo("CC-BY-SA-4.0") is None),
         (
             "a venue photo is offered at 1536 px, as a band",

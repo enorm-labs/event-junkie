@@ -34,6 +34,9 @@ function fit(limit) {
   const wide = [...document.querySelectorAll('h3, li p, .box, .sub')].filter((el) => el.getBoundingClientRect().right > 1010 || el.scrollWidth > el.clientWidth)
   const problems = wide.map((el) => `too wide: ${el.textContent}`)
   if (footer.bottom > limit) problems.push('too many lines: shorten the titles or drop an event')
+  const motif = document.querySelector('.motif')?.getBoundingClientRect()
+  const meets = (box) => motif && motif.left < box.right && box.left < motif.right && motif.top < box.bottom && box.top < motif.bottom
+  if ([...document.querySelectorAll('.big, .sub, footer')].some((el) => meets(el.getBoundingClientRect()))) problems.push('the motif overlaps the text')
   return problems
 }
 
