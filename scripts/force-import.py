@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Force-import event sources on a cluster, a few at a time, and report which did not refresh.
+"""Force-import event sources on a cluster or the local importer, a few at a time, and report which did not refresh.
 
 Dry run by default: it names the sources it would import and writes nothing.
 
@@ -7,6 +7,7 @@ Dry run by default: it names the sources it would import and writes nothing.
     python3 scripts/force-import.py staging --apply                # every source on staging
     python3 scripts/force-import.py production badehaus gretchen --apply
     python3 scripts/force-import.py production eight_mm --apply    # a source type: imports 8mm-bar
+    python3 scripts/force-import.py local badehaus --apply         # the importer `scripts/dev-env.sh up` starts
 
 A forced import (`?force=true`, #1159) skips the ETag and Last-Modified validators. A parser fix at a
 venue whose page has not changed otherwise stays a 304 on every scheduled import, so this is how a
@@ -20,7 +21,8 @@ rule makes it none.
 It talks to the importer through the forward `scripts/ej.sh up <env>` starts (18081 staging, 28081
 production), and it refuses to write unless a `kubectl --context event-junkie-<env>` port-forward
 holds that port: a hand-started forward once served production on the staging port. A forward that
-drops mid-run is restarted with `ej.sh up <env>`.
+drops mid-run is restarted with `ej.sh up <env>`. `local` is the importer on 8081, with no forward to
+check or restart.
 
 Exit 0 when every source it imported ended SUCCESS with a fresh `lastImportAt`, 1 otherwise, 2 when
 it could not run.
@@ -37,7 +39,7 @@ import urllib.error
 import urllib.request
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from admin_api import PORTS, forward_refusal, pages  # noqa: E402
+from admin_api import ENVS, forward_refusal, importer_url, pages  # noqa: E402
 
 REPO = pathlib.Path(__file__).resolve().parent.parent
 EXIT_NOT_REFRESHED = 1
@@ -47,20 +49,22 @@ CALL_ATTEMPTS = 5
 MAX_PAGES = 20
 
 
-def parse_args() -> argparse.Namespace:
+def parse_args(argv=None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Force-import event sources on a cluster through the ej.sh forward. Dry run by default."
+        description="Force-import event sources on a cluster through the ej.sh forward, or locally. Dry run by default."
     )
-    parser.add_argument("env", choices=sorted(PORTS), help="the cluster, as scripts/ej.sh names it")
+    parser.add_argument("env", choices=ENVS, help="the cluster, as scripts/ej.sh names it, or local")
     parser.add_argument(
         "slugs", nargs="*", help="the sources to import, by slug or by a source type one source carries; none means all"
     )
     parser.add_argument("--apply", action="store_true", help="trigger the imports; without it nothing is written")
     parser.add_argument("--concurrency", type=int, default=4, help="sources importing at once (default 4)")
-    return parser.parse_args()
+    return parser.parse_args(argv)
 
 
 def restart_forward(env: str) -> None:
+    if env == "local":
+        return
     subprocess.run(
         [str(REPO / "scripts" / "ej.sh"), "up", env],
         cwd=REPO,
@@ -122,7 +126,7 @@ def imported_since(source: dict, moment: datetime.datetime) -> bool:
 
 def main() -> int:
     args = parse_args()
-    base = f"http://localhost:{PORTS[args.env]}"
+    base = importer_url(args.env)
 
     if refusal := forward_refusal(args.env):
         print(refusal, file=sys.stderr)

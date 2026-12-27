@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Asserts that force-import.py reads every source across pages, refuses a partial listing (#2595),
-and resolves a source type to its one slug.
+resolves a source type to its one slug, and takes `local` with no forward to restart.
 
 Usage:
     python3 scripts/test_force_import.py
@@ -13,6 +13,7 @@ import argparse
 import importlib.util
 import pathlib
 import sys
+from unittest import mock
 
 HERE = pathlib.Path(__file__).resolve().parent
 
@@ -42,6 +43,14 @@ def main():
     module = load()
     slugs = [f"source-{n:03d}" for n in range(111)]
     checks = []
+
+    checks.append(("local is an env", module.parse_args(["local", "badehaus"]).env == "local"))
+    checks.append(("local is the importer on 8081", module.importer_url("local") == "http://localhost:8081"))
+    with mock.patch.object(module.subprocess, "run") as run:
+        module.restart_forward("local")
+        local_restarts = run.call_count
+        module.restart_forward("staging")
+    checks.append(("local restarts no forward, staging does", local_restarts == 0 and run.call_count == 1))
 
     got = module.sources("http://x", "staging", fetch=listing(slugs))
     checks.append(("111 sources over two pages", len(got) == 111 and "source-110" in got))
