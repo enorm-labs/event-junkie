@@ -99,6 +99,11 @@ the plan says why it stays `In progress`. Read the board with `scripts/issue-boa
 - **Documentation**: did a change in this session make a document wrong? AGENTS.md § Agent Instructions has the rule to correct it in the same change.
 - **Memory**: a fact that was not obvious and cost time, which the repository does not record. Propose it with its **Why** and **How to apply**. A memory
   proven wrong in this session is deleted, not kept beside a correction. Anything the repository now records is not a memory.
+- **Knowledge notes**: did the session learn a fact about Berlin, the scene, the event business, a genre or an event type that a skill writing public
+  text will need again? Or did it show a fact in [`docs/knowledge/`](../../../docs/knowledge/README.md) to be wrong, often by an operator's correction?
+  Propose it as a diff of the matching note, with its source and today's `Checked:` date, by that README's rules. A fact about the world is a note:
+  public, sourced and reviewed. How to work in this repository, and what the operator decided, is a memory. No contact details and no private life in a
+  note, ever.
 
 ## Output
 

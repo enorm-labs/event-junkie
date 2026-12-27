@@ -347,6 +347,16 @@ python3 scripts/event-gaps.py due
 its held line into this report, with the link. Its gaps stay proposals, also in auto mode: Step 8 files and enters nothing from it. Ask once in the action
 list, together with the RA question: "Read the four browser sites in your Chrome?" "not due" is one line under Data.
 
+**The knowledge notes.** Needs no tunnel, and any checkout will do:
+
+```sh
+scripts/knowledge-parity.sh due
+```
+
+"DUE" lists each section of [`docs/knowledge/`](../../../docs/knowledge/README.md) checked more than 180 days ago. It is ACT: "check these facts
+against their sources", with the first five lines and the count. The check is a PR that corrects the facts and moves each `Checked:` date. Do not
+write it here, also not in auto mode. "not due" is one line under Data.
+
 ## Step 6 — The bot pull requests
 
 For each open pull request by `dependabot[bot]`, `renovate[bot]` or `claude[bot]` (`app/…` in the JSON), in that order:
@@ -382,7 +392,7 @@ Write `temp/daily-check-<YYYY-MM-DD>.md`, then `scripts/format-markdown.sh temp/
    the `/traffic` and `/seo-check` lines.
 3. **Merged**: each pull request merged in Step 6, with its subject.
 4. **Data**: the flagged new artists and promoters with their verdicts, the `/admin-review` lines with the link to its report, the manual venues: the overdue
-   line and one line per checked venue with its verdict and the link to its file, the open problem reports line, one line per failed source with its verdict, the two coverage lines, the Instagram line, the comments line, the follow line and the event gaps' lines.
+   line and one line per checked venue with its verdict and the link to its file, the open problem reports line, one line per failed source with its verdict, the two coverage lines, the Instagram line, the comments line, the follow line, the event gaps' lines and the knowledge notes line.
 5. **Drafts**: each new issue, in the house style of [`/new-issue`](../new-issue/SKILL.md): title, body, type, labels from its step 4 list, milestone, and the `afk-ok` verdict
    by `/new-issue` step 4 — `afk-ok: yes`, or `afk-ok: no — <the condition that fails>`. Each draft's heading ends in its state, `(unfiled)`; filing
    one rewrites it to `(filed #N)`. [`/maintain`](../maintain/SKILL.md) reads that marker.

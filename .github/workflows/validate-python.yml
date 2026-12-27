@@ -137,6 +137,9 @@ jobs:
       - name: orphan-venues lists no venue with an event, a source or a manual place
         run: python3 scripts/test_orphan_venues.py
 
+      - name: knowledge-parity refuses a stale query, an undated section and names what is due
+        run: python3 scripts/test_knowledge_parity.py
+
       - name: post-picks lists the operator's picks first and varies the rest
         run: python3 scripts/test_post_picks.py
 

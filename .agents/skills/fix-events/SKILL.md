@@ -139,6 +139,9 @@ reporter cannot see, such as "the venue lists it this way". One or two sentences
 address or another reporter's words.
 
 - **Read `docs/EVENT_SCOPE.md` before you clean a title or an artist.** An event that should not be listed needs no nicer title.
+- **Read the knowledge note before a verdict on a ticket or a promoter.** A sold-out, cancelled or moved show, a presale or box-office price:
+  [`industry-ticketing.md`](../../../docs/knowledge/industry-ticketing.md). A promoter against the venue, or a promoter's kind:
+  [`industry-promoters.md`](../../../docs/knowledge/industry-promoters.md). Check a fact again when its `Checked:` date is more than 180 days old.
 - **Check the backlog** before you fix: `gh issue list --state all --search '<venue> <value>'`. An open issue is the work item; name it, and put
   `Closes #<n>` in the PR. A closed one whose fix shipped makes this a regression.
 - When the operator asks for a hand fix and a parser fix together, do both: the parser fix in the PR, the hand fix as a proposal (Step 6).
@@ -216,6 +219,9 @@ queue run, then the resolve proposals, numbered `R1`, `R2`… — one per event 
 R1. resolve 11760 Sonntag (sisyphos) · unchanged · reply: "Die Venue kündigt es so an."
 R2. resolve 11731 Berlin Grindfest 2026 (orwohaus) · fixed · after 1
 ```
+
+When a verdict showed a knowledge note to be wrong or short, show the change as a diff of the note, with its source and today's date. It goes into its
+own PR, never into the parser PR.
 
 Then stop, and offer the PR.
 

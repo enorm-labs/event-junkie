@@ -33,6 +33,11 @@ on:
       - 'events-bff/src/main/kotlin/de/norm/events/LogContextConfiguration.kt'
       - 'deploy/clusters/base/collector.yaml'
       - 'scripts/admin-vocabulary-parity.sh'
+      - 'scripts/knowledge-parity.sh'
+      - 'scripts/knowledge_parity.py'
+      - 'events-core/src/main/kotlin/de/norm/events/event/EventEnums.kt'
+      - 'events-core/src/main/kotlin/de/norm/events/genretag/GenreFamily.kt'
+      - 'events-admin/src/api/schema.d.ts'
       - 'events-core/src/main/kotlin/de/norm/events/event/EventFeature.kt'
       - 'events-core/src/main/kotlin/de/norm/events/event/SpokenLanguage.kt'
       - 'events-admin/src/api/events.ts'
@@ -74,6 +79,11 @@ on:
       - 'events-bff/src/main/kotlin/de/norm/events/LogContextConfiguration.kt'
       - 'deploy/clusters/base/collector.yaml'
       - 'scripts/admin-vocabulary-parity.sh'
+      - 'scripts/knowledge-parity.sh'
+      - 'scripts/knowledge_parity.py'
+      - 'events-core/src/main/kotlin/de/norm/events/event/EventEnums.kt'
+      - 'events-core/src/main/kotlin/de/norm/events/genretag/GenreFamily.kt'
+      - 'events-admin/src/api/schema.d.ts'
       - 'events-core/src/main/kotlin/de/norm/events/event/EventFeature.kt'
       - 'events-core/src/main/kotlin/de/norm/events/event/SpokenLanguage.kt'
       - 'events-admin/src/api/events.ts'
@@ -131,6 +141,9 @@ jobs:
 
       - name: Check the admin app's feature and language lists against events-core
         run: scripts/admin-vocabulary-parity.sh
+
+      - name: Check the knowledge notes against the API, the enums and their skills
+        run: scripts/knowledge-parity.sh
 
       - name: Check the scripts index
         run: scripts/index-parity.sh

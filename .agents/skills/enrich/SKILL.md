@@ -63,6 +63,9 @@ stored kind as it is. [`docs/promoters/README.md`](../../../docs/promoters/READM
 enriched like a promoter: a site, an Instagram link and a description. A `media`, `venue` or `sponsor` row gets its site and a shorter description. A
 `party`, `artist` or `junk` row is `other`: it is read from its events and its venue, not from a site.
 
+Before the first row, read [`docs/knowledge/industry-promoters.md`](../../../docs/knowledge/industry-promoters.md): promoter against venue, the kinds
+in our data, and the promoters that book many rooms. Check a fact again when its `Checked:` date is more than 180 days old.
+
 An Instagram link counts only when the promoter's own site links it. An About page on that site is where a description comes from. Up to four subagents
 may split the rows. Give each the rules in [Important](#important), and tell them the budget is shared.
 
@@ -114,4 +117,7 @@ Write `temp/enrich-<date>.md`, then `scripts/format-markdown.sh` on it by name. 
 
 ### Medium   ← one line each: the slug, the candidate site and the doubt
 ### For /artist-cleanup   ← the `other` rows and the misspelt rows a MERGE would fold
+### Notes   ← a fact the run found that industry-promoters.md lacks or gets wrong, as a diff with its source and date
 ```
+
+A note change goes into the PR only on the operator's word. A fact about a named person is limited to the public work the person publishes.

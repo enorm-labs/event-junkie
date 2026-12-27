@@ -132,6 +132,14 @@ repos:
         files: ^(scripts/admin-vocabulary-parity\.sh|events-core/src/main/kotlin/de/norm/events/event/(EventFeature|SpokenLanguage)\.kt|events-admin/src/api/events\.ts)$
         pass_filenames: false
 
+      # The knowledge notes' queries and dates, and the skills the README names as readers.
+      - id: knowledge-parity
+        name: knowledge notes parity
+        entry: scripts/knowledge-parity.sh
+        language: system
+        files: ^(scripts/knowledge[-_]parity\.(sh|py)|docs/knowledge/.*\.md|\.agents/skills/[^/]+/SKILL\.md|events-core/src/main/kotlin/de/norm/events/(event/EventEnums|genretag/GenreFamily)\.kt|events-(frontend|admin)/src/api/schema\.d\.ts)$
+        pass_filenames: false
+
       # Every file under `scripts/` has a row in `scripts/README.md`, every path named there
       # exists, and every script answers `--help`. Scoped to the directory: the check's tree-wide
       # half — a `scripts/<name>` reference in a runbook that no longer resolves — is CI's job in
