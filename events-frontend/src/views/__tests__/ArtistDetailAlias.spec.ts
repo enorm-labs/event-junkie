@@ -182,6 +182,25 @@ describe('the artist page links', () => {
       Object.keys(links).forEach((field) => Reflect.deleteProperty(SURVIVOR, field))
     }
   })
+  it('lists the listening links in the line-up order: Bandcamp, YouTube, Spotify, Deezer, SoundCloud (#7476)', async () => {
+    const links = {
+      soundcloudUrl: 'https://soundcloud.com/testbild',
+      deezerUrl: 'https://www.deezer.com/artist/1',
+      spotifyUrl: 'https://open.spotify.com/artist/x',
+      youtubeUrl: 'https://www.youtube.com/@testbild',
+      bandcampUrl: 'https://testbild.bandcamp.com/',
+    }
+    Object.assign(SURVIVOR, links)
+    try {
+      const page = await open('/en/artists/testbild')
+
+      const labels = page.findAll('a[target="_blank"]').map((a) => a.text())
+      expect(labels).toEqual(['Bandcamp', 'YouTube', 'Spotify', 'Deezer', 'SoundCloud'])
+      expect(page.find('a[href="https://www.deezer.com/artist/1"] svg').exists()).toBe(true)
+    } finally {
+      Object.keys(links).forEach((field) => Reflect.deleteProperty(SURVIVOR, field))
+    }
+  })
   it('puts the listening links on a line of their own above four links', async () => {
     const links = {
       bandcampUrl: 'https://testbild.bandcamp.com/',

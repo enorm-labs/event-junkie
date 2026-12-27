@@ -123,6 +123,7 @@ CREATE TABLE events.artist (
     description_alt_origin text,
     description_alt_refused_hash text,
     comedian_by_name_at timestamp with time zone,
+    deezer_url text,
     CONSTRAINT artist_description_alt_attributed CHECK ((((description_alt_attribution IS NULL) AND (description_alt_licence_id IS NULL) AND (description_alt_source_url IS NULL)) OR ((description_alt IS NOT NULL) AND (description_alt_attribution IS NOT NULL) AND (description_alt_licence_id IS NOT NULL) AND (description_alt_source_url IS NOT NULL)))),
     CONSTRAINT artist_description_alt_beside_wikipedia CHECK (((description_alt IS NULL) OR ((description_attribution IS NOT NULL) AND (description_language IS NOT NULL) AND (description_alt_language <> description_language)))),
     CONSTRAINT artist_description_alt_complete CHECK ((((description_alt IS NULL) AND (description_alt_language IS NULL) AND (description_alt_origin IS NULL)) OR ((description_alt IS NOT NULL) AND (description_alt_language IS NOT NULL) AND (description_alt_origin IS NOT NULL)))),

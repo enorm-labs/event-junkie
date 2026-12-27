@@ -114,6 +114,7 @@ class MusicBrainzRejectionStore(
                     wikidata_url = NULL,
                     resident_advisor_url = NULL,
                     spotify_url = NULL,
+                    deezer_url = NULL,
                     artist_type = NULL,
                     founded = NULL,
                     founded_in = NULL,

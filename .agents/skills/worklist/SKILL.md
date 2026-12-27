@@ -198,7 +198,7 @@ Apply only the numbers the operator names, one at a time, on the environment's i
     ```sh
     curl -sf localhost:$PORT/api/admin/artists/<id> > temp/artist-<id>.json
     jq '{name, description, imageUrl, imageAttribution, imageLicenceId, imageSourceUrl, websiteUrl, facebookUrl, instagramUrl, youtubeUrl,
-         bandcampUrl, soundcloudUrl, discogsUrl, wikidataUrl, residentAdvisorUrl, spotifyUrl, musicbrainzId} | .name = "<new name>"' \
+         bandcampUrl, soundcloudUrl, discogsUrl, wikidataUrl, residentAdvisorUrl, spotifyUrl, deezerUrl, musicbrainzId} | .name = "<new name>"' \
       temp/artist-<id>.json > temp/artist-<id>-put.json
     curl -sf -X PUT -H 'Content-Type: application/json' --data @temp/artist-<id>-put.json localhost:$PORT/api/admin/artists/<id> | jq '{id, name, slug}'
     ```

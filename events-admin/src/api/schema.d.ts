@@ -2384,6 +2384,11 @@ export interface components {
              */
             spotifyUrl?: string | null;
             /**
+             * @description URL of the artist's Deezer page
+             * @example https://www.deezer.com/artist/390950
+             */
+            deezerUrl?: string | null;
+            /**
              * @description MusicBrainz artist id (MBID), set by hand for a name MusicBrainz gives several artists. It stores an EXACT match, which the sweep keeps; null leaves the stored verdict as it is
              * @example 06e3bce0-c612-4a5f-b095-9ffed1e4a656
              */
@@ -2532,6 +2537,11 @@ export interface components {
              * @example https://open.spotify.com/artist/5dqOB8KIVGgFxbELxDfJcz
              */
             spotifyUrl?: string | null;
+            /**
+             * @description URL of the artist's Deezer page
+             * @example https://www.deezer.com/artist/390950
+             */
+            deezerUrl?: string | null;
             /**
              * @description What kind of act this is, as MusicBrainz types it; null until an EXACT match is read
              * @example GROUP

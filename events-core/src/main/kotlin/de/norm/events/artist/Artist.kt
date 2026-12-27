@@ -59,6 +59,8 @@ data class Artist(
     val residentAdvisorUrl: String? = null,
     /** URL of the artist's Spotify page. Filled as [bandcampUrl] is. */
     val spotifyUrl: String? = null,
+    /** URL of the artist's Deezer page. Filled as [bandcampUrl] is. */
+    val deezerUrl: String? = null,
     /** What kind of act this is, as MusicBrainz types it. Null until an EXACT match is read. */
     val artistType: ArtistType? = null,
     /** When the act formed, MusicBrainz's partial date (`1986`, `1986-09`, `1986-09-06`). Ensembles only, never a person's birth date. */

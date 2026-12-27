@@ -59,6 +59,7 @@ class ArtistEnrichmentStore(
                 "wikidata_url",
                 "resident_advisor_url",
                 "spotify_url",
+                "deezer_url",
                 "artist_type",
                 "founded",
                 "founded_in",

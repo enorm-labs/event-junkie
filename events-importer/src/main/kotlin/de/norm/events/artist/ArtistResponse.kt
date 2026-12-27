@@ -78,6 +78,8 @@ data class ArtistResponse(
     val residentAdvisorUrl: String?,
     @Schema(description = "URL of the artist's Spotify page", example = "https://open.spotify.com/artist/5dqOB8KIVGgFxbELxDfJcz")
     val spotifyUrl: String?,
+    @Schema(description = "URL of the artist's Deezer page", example = "https://www.deezer.com/artist/390950")
+    val deezerUrl: String?,
     @Schema(description = "What kind of act this is, as MusicBrainz types it; null until an EXACT match is read", example = "GROUP")
     val artistType: ArtistType?,
     @Schema(description = "When the act formed, MusicBrainz's partial date; ensembles only", example = "1975")
@@ -136,6 +138,7 @@ data class ArtistResponse(
                 wikidataUrl = artist.wikidataUrl,
                 residentAdvisorUrl = artist.residentAdvisorUrl,
                 spotifyUrl = artist.spotifyUrl,
+                deezerUrl = artist.deezerUrl,
                 artistType = artist.artistType,
                 founded = artist.founded,
                 foundedIn = artist.foundedIn,

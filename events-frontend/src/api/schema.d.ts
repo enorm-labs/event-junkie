@@ -1970,6 +1970,8 @@ export interface components {
             youtubeUrl?: string | null;
             /** @description URL of the artist's Spotify page, which the event page's lineup links to */
             spotifyUrl?: string | null;
+            /** @description URL of the artist's Deezer page, which the event page's lineup links to */
+            deezerUrl?: string | null;
         };
         /** @description Compact event summary for lists and calendar */
         EventSummaryResponse: {
@@ -3264,6 +3266,8 @@ export interface components {
             youtubeUrl?: string | null;
             /** @description URL of the artist's Spotify page, which the event page's lineup links to */
             spotifyUrl?: string | null;
+            /** @description URL of the artist's Deezer page, which the event page's lineup links to */
+            deezerUrl?: string | null;
             /** @description Biography or description text */
             description?: string | null;
             /**
