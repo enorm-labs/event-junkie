@@ -83,6 +83,25 @@ class EventPatchTest : BaseControllerTest() {
     }
 
     @Test
+    fun `PATCH sets an end date, pins the date, refuses one before the start, and clears it with null`() {
+        val created = createEvent("test:patch-end-date")
+        val end = created.eventDate.plusDays(2)
+
+        patch(created.id, """{"endDate":"$end"}""").expectStatus().isOk
+        webTestClient.getAdminEvent(created.id).also {
+            it.endDate shouldBe end
+            it.eventDate shouldBe created.eventDate
+            it.pinnedFields shouldBe listOf("eventDate")
+        }
+
+        patch(created.id, """{"endDate":"${created.eventDate.minusDays(1)}"}""").expectStatus().isBadRequest
+        webTestClient.getAdminEvent(created.id).endDate shouldBe end
+
+        patch(created.id, """{"endDate":null}""").expectStatus().isOk
+        webTestClient.getAdminEvent(created.id).endDate shouldBe null
+    }
+
+    @Test
     fun `PATCH refuses the identity key, an unknown field and a blank title`() {
         val created = createEvent("test:patch-refused")
 

@@ -20,7 +20,8 @@ export interface paths {
         delete: operations["delete"];
         options?: never;
         head?: never;
-        patch?: never;
+        /** Change some fields of a venue */
+        patch: operations["patch"];
         trace?: never;
     };
     "/api/admin/venues/{id}/programme-checked": {
@@ -155,7 +156,7 @@ export interface paths {
         options?: never;
         head?: never;
         /** Change some fields of an event, pinning each one the edit changes */
-        patch: operations["patch"];
+        patch: operations["patch_1"];
         trace?: never;
     };
     "/api/admin/events/{id}/timetable": {
@@ -212,7 +213,8 @@ export interface paths {
         delete: operations["delete_4"];
         options?: never;
         head?: never;
-        patch?: never;
+        /** Change some fields of an artist, pinning the name when the edit changes it */
+        patch: operations["patch_2"];
         trace?: never;
     };
     "/api/admin/artists/{id}/musicbrainz-id": {
@@ -3242,6 +3244,37 @@ export interface components {
              */
             notJson: number;
         };
+        /** @description The fields of a venue to change. A field left out keeps its stored value */
+        VenuePatchRequest: {
+            name?: string | null;
+            address?: string | null;
+            city?: string | null;
+            postalCode?: string | null;
+            /** @description District as a canonical slug, as in the PUT */
+            district?: string | null;
+            latitude?: number | null;
+            longitude?: number | null;
+            websiteUrl?: string | null;
+            instagramUrl?: string | null;
+            facebookUrl?: string | null;
+            imageUrl?: string | null;
+            imageAttribution?: string | null;
+            imageLicenceId?: string | null;
+            imageSourceUrl?: string | null;
+            description?: string | null;
+            descriptionLanguage?: string | null;
+            descriptionAlt?: string | null;
+            descriptionAltLanguage?: string | null;
+            /** @description Sent, it replaces the venue types; an empty list clears them */
+            venueTypes?: ("club" | "live-venue" | "arena" | "bar" | "cultural-centre" | "theatre" | "cinema" | "open-air" | "gallery")[] | null;
+            /** Format: int32 */
+            capacity?: number | null;
+            programmeUrl?: string | null;
+            /** Format: date-time */
+            reviewedAt?: string | null;
+            /** Format: date */
+            closedOn?: string | null;
+        };
         /** @description The fields of an event to change. A field left out keeps its stored value */
         EventPatchRequest: {
             /** Format: int64 */
@@ -3281,6 +3314,11 @@ export interface components {
             relocatedTo?: string | null;
             /** Format: date */
             relocatedOn?: string | null;
+            /**
+             * Format: date
+             * @description The last day of a run; a change pins eventDate
+             */
+            endDate?: string | null;
             /** @description Sent, it replaces the spoken languages; an empty list clears them */
             spokenLanguages?: string[] | null;
             /** @description Sent, it replaces the extra event types; an empty list clears them */
@@ -3333,6 +3371,28 @@ export interface components {
              * @example Pressefotos zur honorarfreien Verwendung
              */
             licenceNote?: string | null;
+        };
+        /** @description The fields of an artist to change. A field left out keeps its stored value */
+        ArtistPatchRequest: {
+            name?: string | null;
+            description?: string | null;
+            imageUrl?: string | null;
+            imageAttribution?: string | null;
+            imageLicenceId?: string | null;
+            imageSourceUrl?: string | null;
+            websiteUrl?: string | null;
+            facebookUrl?: string | null;
+            instagramUrl?: string | null;
+            youtubeUrl?: string | null;
+            bandcampUrl?: string | null;
+            soundcloudUrl?: string | null;
+            discogsUrl?: string | null;
+            wikidataUrl?: string | null;
+            residentAdvisorUrl?: string | null;
+            spotifyUrl?: string | null;
+            deezerUrl?: string | null;
+            /** @description A MusicBrainz id to store as the EXACT match, as in the PUT. Left out, the stored verdict stays */
+            musicbrainzId?: string | null;
         };
         /** @description A page of results with pagination metadata */
         PageResponseVenueResponse: {
@@ -4476,6 +4536,36 @@ export interface operations {
             };
         };
     };
+    patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Database ID of the venue.
+                 * @example 1
+                 */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VenuePatchRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["VenueResponse"];
+                };
+            };
+        };
+    };
     markProgrammeChecked: {
         parameters: {
             query?: never;
@@ -4902,7 +4992,7 @@ export interface operations {
             };
         };
     };
-    patch: {
+    patch_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -5095,6 +5185,36 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    patch_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Database ID of the artist.
+                 * @example 1
+                 */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ArtistPatchRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ArtistResponse"];
+                };
             };
         };
     };

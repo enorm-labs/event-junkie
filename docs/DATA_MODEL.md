@@ -295,8 +295,8 @@ import never sets it. It is not `reviewed_at`: that column records the review of
 
 **A venue that closes for good keeps its row (ADR-046).** A person sets `closed_on`, the last day the venue is open,
 through the admin API or a data migration. From the day after, the BFF venue list leaves the venue out unless the request
-asks for `closed=true`. The page and the past events stay. A PUT without `closedOn` reopens the venue, because the admin
-API has no PATCH.
+asks for `closed=true`. The page and the past events stay. A PUT without `closedOn` reopens the venue, because a PUT
+replaces the row. A PATCH without `closedOn` keeps it (#7507).
 An event source on the venue keeps importing until a person disables it with
 `scripts/seed-sources.py --env <env> --disable <slug> --yes`.
 

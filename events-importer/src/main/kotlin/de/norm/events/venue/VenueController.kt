@@ -11,6 +11,7 @@ import org.springframework.data.web.PageableDefault
 import org.springframework.http.HttpStatus
 import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PatchMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.PutMapping
@@ -29,7 +30,8 @@ import org.springframework.web.bind.annotation.RestController
 @RequestMapping("/api/admin/venues")
 @Tag(name = "Admin: Venues", description = "Admin CRUD endpoints for managing venues")
 class VenueController(
-    private val venueService: VenueService
+    private val venueService: VenueService,
+    private val venuePatchService: VenuePatchService
 ) {
     /** Lists venues with pagination and sorting. */
     @GetMapping
@@ -79,6 +81,15 @@ class VenueController(
         @PathVariable id: Long,
         @Valid @RequestBody request: VenueRequest
     ): VenueResponse = venueService.update(id, request)
+
+    /** Changes only the fields sent, as a PUT of the merged venue would (#7507). */
+    @PatchMapping("/{id}")
+    @Operation(summary = "Change some fields of a venue")
+    suspend fun patch(
+        @Parameter(description = "Database ID of the venue.", example = "1")
+        @PathVariable id: Long,
+        @Valid @RequestBody patch: VenuePatchRequest
+    ): VenueResponse = venuePatchService.patch(id, patch)
 
     /** Deletes a venue by its database ID. */
     @DeleteMapping("/{id}")

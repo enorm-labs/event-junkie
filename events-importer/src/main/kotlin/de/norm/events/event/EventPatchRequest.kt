@@ -1,5 +1,6 @@
 package de.norm.events.event
 
+import de.norm.events.common.orStored
 import io.swagger.v3.oas.annotations.media.Schema
 import jakarta.validation.Valid
 import java.math.BigDecimal
@@ -61,6 +62,8 @@ data class EventPatchRequest(
     val relocatedTo: Optional<String>? = null,
     @Schema(type = "string", format = "date", nullable = true)
     val relocatedOn: Optional<LocalDate>? = null,
+    @Schema(type = "string", format = "date", nullable = true, description = "The last day of a run; a change pins eventDate")
+    val endDate: Optional<LocalDate>? = null,
     @Schema(description = "Sent, it replaces the spoken languages; an empty list clears them")
     val spokenLanguages: List<String>? = null,
     @Schema(description = "Sent, it replaces the extra event types; an empty list clears them")
@@ -68,30 +71,30 @@ data class EventPatchRequest(
 ) {
     /**
      * The full PUT body this patch makes of [stored]. The stored lineup goes back without its `b2b` slots,
-     * which keeps them, so an untouched lineup pins nothing. The pick, the festival, the move, the
+     * which keeps them, so an untouched lineup pins nothing. The pick, the festival, the move, the end date, the
      * spoken languages and the extra types pass through as sent, because [EventRequest] already reads a missing one as "keep".
      */
     fun mergedOnto(stored: EventResponse): EventRequest =
         EventRequest(
             venueId = venueId ?: stored.venueId,
             title = title ?: stored.title,
-            subtitle = subtitle.or(stored.subtitle),
-            description = description.or(stored.description),
+            subtitle = subtitle.orStored(stored.subtitle),
+            description = description.orStored(stored.description),
             eventType = eventType ?: stored.eventType,
             status = status ?: stored.status,
             eventDate = eventDate ?: stored.eventDate,
-            doorsTime = doorsTime.or(stored.doorsTime),
-            startTime = startTime.or(stored.startTime),
-            imageUrl = imageUrl.or(stored.imageUrl),
-            sourceUrl = sourceUrl.or(stored.sourceUrl),
+            doorsTime = doorsTime.orStored(stored.doorsTime),
+            startTime = startTime.orStored(stored.startTime),
+            imageUrl = imageUrl.orStored(stored.imageUrl),
+            sourceUrl = sourceUrl.orStored(stored.sourceUrl),
             sourceId = stored.sourceId,
-            ticketUrl = ticketUrl.or(stored.ticketUrl),
-            facebookEventUrl = facebookEventUrl.or(stored.facebookEventUrl),
-            genre = genre.or(stored.genre),
-            pricePresale = pricePresale.or(stored.pricePresale),
-            priceBoxOffice = priceBoxOffice.or(stored.priceBoxOffice),
+            ticketUrl = ticketUrl.orStored(stored.ticketUrl),
+            facebookEventUrl = facebookEventUrl.orStored(stored.facebookEventUrl),
+            genre = genre.orStored(stored.genre),
+            pricePresale = pricePresale.orStored(stored.pricePresale),
+            priceBoxOffice = priceBoxOffice.orStored(stored.priceBoxOffice),
             priceCurrency = priceCurrency ?: stored.priceCurrency,
-            priceNote = priceNote.or(stored.priceNote),
+            priceNote = priceNote.orStored(stored.priceNote),
             soldOut = soldOut ?: stored.soldOut,
             free = free ?: stored.free,
             artists = artists ?: stored.artists.map { EventArtistRequest(it.artistId, it.role, it.billingOrder, it.stage) },
@@ -100,10 +103,8 @@ data class EventPatchRequest(
             festivalId = festivalId,
             relocatedTo = relocatedTo,
             relocatedOn = relocatedOn,
+            endDate = endDate,
             spokenLanguages = spokenLanguages,
             extraEventTypes = extraEventTypes
         )
 }
-
-/** The sent value, `null` for an explicit JSON `null`, or [stored] when the field was left out. */
-private fun <T : Any> Optional<T>?.or(stored: T?): T? = if (this == null) stored else orElse(null)

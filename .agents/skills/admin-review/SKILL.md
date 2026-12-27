@@ -169,8 +169,7 @@ One at a time, on the environment's importer. Re-read each item first: an item s
 - **`I…` `REJECT`**: `POST $API/instagram-drafts/<draft id>/reject`.
 - **`A…`**: `scripts/musicbrainz-review.py apply <env> <file>`, the dry run first, then `--apply`, with only the named rows left as `PROPOSE`.
 - **`V…`**: `scripts/admin-write.py venue <id> --env <env> --set <field>=<json> --apply`, one field: `reviewedAt` (now, `'"2026-12-27T12:00:00Z"'`),
-  `programmeUrl` or `websiteUrl`, or `closedOn`. The PUT replaces the whole venue, so the script sends every request field, as `toVenueRequest` in
-  `events-admin/src/api/venues.ts` does.
+  `programmeUrl` or `websiteUrl`, or `closedOn`. The script sends a `PATCH` of that field alone.
 
 Pause `sleep 0.45` between writes. Record each number under **Applied**: `applied` with the id it wrote, or `skipped` with the reason. Then print the open
 count of each page again, and stop.
