@@ -44,6 +44,15 @@ TAGS = (
     "no-photo-policy",
     "cash-only",
     "wheelchair-accessible",
+    "partly-wheelchair-accessible",
+    "not-wheelchair-accessible",
+    "lift",
+    "accessible-toilet",
+    "wheelchair-spaces",
+    "disabled-parking",
+    "hearing-loop",
+    "assistance-dogs",
+    "free-companion",
 )
 MAX_PAGES = 100
 

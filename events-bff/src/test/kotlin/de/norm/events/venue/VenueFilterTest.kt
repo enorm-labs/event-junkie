@@ -116,6 +116,38 @@ class VenueFilterTest : BaseControllerTest() {
         }
 
     @Test
+    fun `wheelchair full matches step-free venues, partial adds the partly accessible ones, unknown matches nothing`(): Unit =
+        runBlocking {
+            accessTags()
+            expectSlugs("/venues?wheelchair=full", "astra", "lido")
+            expectSlugs("/venues?wheelchair=partial", "astra", "kneipe", "lido")
+            expectSlugs("/venues?wheelchair=partial&character=lift", "kneipe")
+            expectSlugs("/venues?wheelchair=steps")
+        }
+
+    @Test
+    fun `feature counts leave the wheelchair choice out of the wheelchair levels, and keep it for every other tag`(): Unit =
+        runBlocking {
+            accessTags()
+            expectCounts(
+                "/venues/feature-counts?wheelchair=full",
+                mapOf(
+                    "queer" to 1,
+                    "awareness-team" to 1,
+                    "wheelchair-accessible" to 2,
+                    "partly-wheelchair-accessible" to 1,
+                    "not-wheelchair-accessible" to 1
+                )
+            )
+        }
+
+    private suspend fun accessTags() {
+        tag("kneipe", "partly-wheelchair-accessible", "https://kneipe.example/")
+        tag("kneipe", "lift", "https://kneipe.example/")
+        tag("berghain", "not-wheelchair-accessible", "https://berghain.example/info")
+    }
+
+    @Test
     fun `feature counts take no paging`() {
         webTestClient
             .get()

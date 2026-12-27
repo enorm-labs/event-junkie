@@ -6,6 +6,7 @@ import type { VenueListItem } from '@/api/types'
 import { describeError } from '@/api/client'
 import { retryTransient } from '@/api/retry'
 import { Button } from '@/components/ui/button'
+import AccessFilter, { type WheelchairChoice } from '@/components/AccessFilter.vue'
 import ClearAllFilters from '@/components/ClearAllFilters.vue'
 import ErrorLine from '@/components/ErrorLine.vue'
 import { LazyVenueMap as VenueMap } from '@/components/lazyVenueMap'
@@ -41,6 +42,7 @@ import { formatDistance, type Position } from '@/lib/geo'
 import { coarseAccuracy } from '@/lib/nearOrigin'
 import { CONTROLLER } from '@/lib/legal'
 import { type MapPin, nearby, radiusFromQuery, radiusQuery, venuePin } from '@/lib/mapPins'
+import { ACCESS_FILTERS } from '@/lib/venueCharacters'
 import { webglSupported } from '@/lib/webgl'
 import { useI18n } from 'vue-i18n'
 import {
@@ -86,6 +88,12 @@ const imported = computed(() => {
   return chosen[0] === 'imported' ? true : chosen[0] === 'not-imported' ? false : undefined
 })
 
+/** `full` or `partial` (#7094); any other value is dropped rather than sent, so a stale link shows every venue. */
+const wheelchair = computed<WheelchairChoice | undefined>(() => {
+  const value = queryString('wheelchair')
+  return value === 'full' || value === 'partial' ? value : undefined
+})
+
 const params = computed<VenueSearchParams>(() => ({
   q: queryString('q') || undefined,
   district: listParam('district'),
@@ -95,6 +103,7 @@ const params = computed<VenueSearchParams>(() => ({
   family: listParam('family'),
   eventType: listParam('eventType'),
   character: listParam('character'),
+  wheelchair: wheelchair.value,
   imported: imported.value,
   page: queryString('page') ? Number(queryString('page')) : 0,
   size: PAGE_SIZE,
@@ -106,7 +115,15 @@ const { data: page, error, loading, retrying, run } = useVenueSearch(() => param
 const { currentPage, totalPages, pageLink } = usePagedList(page, run)
 
 /** A filter beyond the name search, so an empty list can name the filters as its cause. */
-const FILTER_KEYS = ['district', 'type', 'character', 'family', 'eventType', 'listing']
+const FILTER_KEYS = [
+  'district',
+  'type',
+  'character',
+  'wheelchair',
+  'family',
+  'eventType',
+  'listing',
+]
 const hasFilters = computed(() => FILTER_KEYS.some((key) => queryList(key).length))
 /** How many of them are set, for the "More filters" toggle; each counts once, however many values it holds. */
 const moreCount = computed(() => FILTER_KEYS.filter((key) => queryList(key).length).length)
@@ -116,6 +133,44 @@ const features = computed(() => queryList('character'))
 
 function removeFeature(feature: string) {
   applyFilters({ character: features.value.filter((value) => value !== feature) })
+}
+
+// A link from before #7094 carries the wheelchair level as a feature: move it to `wheelchair`, so the access filter shows
+// it. "Not accessible" is no filter, so it drops out.
+const LEGACY_LEVELS: Record<string, WheelchairChoice | undefined> = {
+  'wheelchair-accessible': 'full',
+  'partly-wheelchair-accessible': 'partial',
+  'not-wheelchair-accessible': undefined,
+}
+
+watch(
+  features,
+  (values) => {
+    const legacy = values.filter((value) => value in LEGACY_LEVELS)
+    if (!legacy.length) return
+    router.replace({
+      query: {
+        ...route.query,
+        character: values.filter((value) => !(value in LEGACY_LEVELS)),
+        wheelchair: wheelchair.value ?? LEGACY_LEVELS[legacy[0]!],
+      },
+    })
+  },
+  { immediate: true },
+)
+
+// Both filters write `character`; each one replaces only its own tags and keeps the other's.
+const accessTags = computed(() => features.value.filter((value) => ACCESS_FILTERS.includes(value)))
+const characterTags = computed(() =>
+  features.value.filter((value) => !ACCESS_FILTERS.includes(value)),
+)
+
+function applyCharacters(tags: string[]) {
+  applyFilters({ character: [...tags, ...accessTags.value] })
+}
+
+function applyAccess(value: { wheelchair?: WheelchairChoice; tags: string[] }) {
+  applyFilters({ character: [...characterTags.value, ...value.tags], wheelchair: value.wheelchair })
 }
 
 // The map is a second view of the same search, in the URL so a shared link opens on it.
@@ -135,6 +190,7 @@ const mapFilters = computed(() => ({
   family: params.value.family,
   eventType: params.value.eventType,
   character: params.value.character,
+  wheelchair: params.value.wheelchair,
   imported: params.value.imported,
 }))
 
@@ -196,6 +252,7 @@ const emptyText = computed(() => t(hasFilters.value ? 'venues.emptyFiltered' : '
 const {
   venueTypeOptions,
   venueCharacterOptions,
+  accessOptions,
   familyOptions,
   eventTypeOptions,
   districtOptions,
@@ -314,8 +371,16 @@ const localePath = useLocalePath()
             :hint="t('venues.characterHint')"
             :label="t('venues.byCharacter')"
             :options="venueCharacterOptions"
-            :selected="features"
-            @change="applyFilters({ character: $event })"
+            :selected="characterTags"
+            @change="applyCharacters"
+          />
+          <AccessFilter
+            :class="SELECT_CLASS"
+            :counts="featureCounts"
+            :options="accessOptions"
+            :selected="accessTags"
+            :wheelchair="wheelchair"
+            @change="applyAccess"
           />
           <MultiSelectFilter
             :all-label="t('venues.allGenres')"

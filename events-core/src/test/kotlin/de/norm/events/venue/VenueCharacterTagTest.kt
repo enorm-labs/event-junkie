@@ -34,7 +34,23 @@ class VenueCharacterTagTest {
             "fetish-dress-code",
             "no-photo-policy",
             "cash-only",
-            "wheelchair-accessible"
+            "wheelchair-accessible",
+            "partly-wheelchair-accessible",
+            "not-wheelchair-accessible",
+            "lift",
+            "accessible-toilet",
+            "wheelchair-spaces",
+            "disabled-parking",
+            "hearing-loop",
+            "assistance-dogs",
+            "free-companion"
         )
+    }
+
+    @Test
+    fun `the access tags follow the character tags, as the frontend's two lists do`() {
+        val groups = VenueCharacterTag.entries.map { it.group }
+        groups shouldBe groups.sorted()
+        VenueCharacterTag.WHEELCHAIR_LEVELS.forEach { it.group shouldBe VenueTagGroup.ACCESS }
     }
 }

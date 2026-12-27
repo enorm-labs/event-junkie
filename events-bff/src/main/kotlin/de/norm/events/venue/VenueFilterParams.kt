@@ -30,6 +30,12 @@ data class VenueFilterParams(
     val character: List<String>? = null,
     @field:Parameter(
         description =
+            "Wheelchair access to the main room: `full` matches a step-free venue, `partial` a venue at least partly accessible " +
+                "(step-free or partly). An unknown value matches nothing."
+    )
+    val wheelchair: String? = null,
+    @field:Parameter(
+        description =
             "true lists only the venues whose events we import, false only those we know but do not import yet. Omitted lists both."
     )
     val imported: Boolean? = null,
@@ -45,6 +51,7 @@ data class VenueFilterParams(
             families = VenueFilter.normalized(family),
             eventTypes = VenueFilter.normalized(eventType?.map { it.uppercase() }),
             characters = VenueFilter.normalized(character),
+            wheelchair = wheelchair?.trim()?.lowercase()?.takeIf { it.isNotEmpty() },
             imported = imported,
             closed = closed == true
         )

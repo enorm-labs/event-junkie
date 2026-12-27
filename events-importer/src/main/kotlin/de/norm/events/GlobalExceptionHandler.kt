@@ -28,6 +28,7 @@ import de.norm.events.instagram.InstagramRunInProgressException
 import de.norm.events.instagram.InstagramVenueNotFoundException
 import de.norm.events.promoter.DuplicatePromoterSlugException
 import de.norm.events.promoter.PromoterNotFoundException
+import de.norm.events.venue.ConflictingWheelchairTagException
 import de.norm.events.venue.DuplicateVenueSlugException
 import de.norm.events.venue.VenueNotFoundException
 import io.github.oshai.kotlinlogging.KotlinLogging
@@ -93,7 +94,8 @@ class GlobalExceptionHandler {
         InstagramDraftsDisabledException::class,
         InstagramRunInProgressException::class,
         InstagramDraftAlreadyJudgedException::class,
-        StaleWorklistRowException::class
+        StaleWorklistRowException::class,
+        ConflictingWheelchairTagException::class
     )
     fun handleConflict(ex: RuntimeException): ProblemDetail {
         logger.debug(ex) { "Conflict with the stored state" }

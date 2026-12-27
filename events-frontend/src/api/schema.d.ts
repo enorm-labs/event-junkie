@@ -1747,7 +1747,7 @@ export interface components {
              * @example queer
              * @enum {string}
              */
-            tag: "queer" | "sex-positive" | "diy-collective" | "awareness-team" | "safer-space-policy" | "quiet-room" | "all-gender-toilets" | "free-water" | "smoke-free" | "dress-code" | "fetish-dress-code" | "no-photo-policy" | "cash-only" | "wheelchair-accessible";
+            tag: "queer" | "sex-positive" | "diy-collective" | "awareness-team" | "safer-space-policy" | "quiet-room" | "all-gender-toilets" | "free-water" | "smoke-free" | "dress-code" | "fetish-dress-code" | "no-photo-policy" | "cash-only" | "wheelchair-accessible" | "partly-wheelchair-accessible" | "not-wheelchair-accessible" | "lift" | "accessible-toilet" | "wheelchair-spaces" | "disabled-parking" | "hearing-loop" | "assistance-dogs" | "free-companion";
             /**
              * @description URL of the venue's own page that states the tag
              * @example https://www.so36.com/about
@@ -4420,6 +4420,8 @@ export interface operations {
                 eventType?: string[];
                 /** @description Character tag slug (e.g. queer), as the venue describes itself. Repeatable: only a venue with every given tag matches. An unknown tag matches nothing. */
                 character?: string[];
+                /** @description Wheelchair access to the main room: `full` matches a step-free venue, `partial` a venue at least partly accessible (step-free or partly). An unknown value matches nothing. */
+                wheelchair?: string;
                 /** @description true lists only the venues whose events we import, false only those we know but do not import yet. Omitted lists both. */
                 imported?: boolean;
                 /** @description true lists only the venues closed for good. Omitted or false lists only the venues still open (ADR-046). */
@@ -4489,6 +4491,8 @@ export interface operations {
                 eventType?: string[];
                 /** @description Character tag slug (e.g. queer), as the venue describes itself. Repeatable: only a venue with every given tag matches. An unknown tag matches nothing. */
                 character?: string[];
+                /** @description Wheelchair access to the main room: `full` matches a step-free venue, `partial` a venue at least partly accessible (step-free or partly). An unknown value matches nothing. */
+                wheelchair?: string;
                 /** @description true lists only the venues whose events we import, false only those we know but do not import yet. Omitted lists both. */
                 imported?: boolean;
                 /** @description true lists only the venues closed for good. Omitted or false lists only the venues still open (ADR-046). */

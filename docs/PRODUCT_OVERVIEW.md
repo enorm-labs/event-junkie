@@ -75,9 +75,12 @@ lists what that includes and what it excludes.
 
 - Every venue, artist and promoter has its own page with everything coming up there. The pages link to each other.
 - A venue shows its type, capacity, district, a map link and the genres and event types it programmes.
-- A venue shows **character tags** that its own page states, for example _awareness team_ or _wheelchair accessible_.
-- Filter venues by name, district, type, genre, event type and character tag. Each tag option shows how many venues
-  it leaves.
+- A venue shows **character tags** that its own page states, for example _awareness team_ or _no-photo policy_.
+- A venue shows its **access** as a row of its own. The row gives the wheelchair level of the main room. It also names
+  a lift, an accessible toilet, wheelchair spaces, disabled parking, a hearing loop, assistance dogs or a free companion.
+  Each fact comes from the venue's own page. A venue without any says that we have no information yet.
+- Filter venues by name, district, type, genre, event type, character tag and access. Each tag option shows how many
+  venues it leaves. The access filter chooses one wheelchair level: step-free, or at least partly accessible.
 - Sort venues and promoters by name or by **events in the next 30 days**.
 - An artist page links to MusicBrainz or Discogs where a match exists.
 - A promoter or venue page lists its **regulars**, the acts who played its nights in two or more months. An artist page lists the promoters it **often plays for** and the venues it **often plays at**.

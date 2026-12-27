@@ -4,7 +4,14 @@ import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 import { LOCALES } from '@/i18n/locales'
-import { inCharacterOrder, VENUE_CHARACTERS } from '@/lib/venueCharacters'
+import {
+  ACCESS_FILTERS,
+  inCharacterOrder,
+  VENUE_ACCESS,
+  VENUE_CHARACTERS,
+} from '@/lib/venueCharacters'
+
+const ALL_TAGS = [...VENUE_CHARACTERS, ...VENUE_ACCESS]
 
 /** Every character tag has a label in every language; read from disk for the reason `messages.spec.ts` gives. */
 describe('VENUE_CHARACTERS', () => {
@@ -12,12 +19,21 @@ describe('VENUE_CHARACTERS', () => {
     const file = resolve(process.cwd(), `src/i18n/messages/${locale}/venueCharacter.json`)
     const labels = JSON.parse(readFileSync(file, 'utf8')) as Record<string, string>
 
-    expect(Object.keys(labels).sort()).toEqual([...VENUE_CHARACTERS].sort())
-    for (const slug of VENUE_CHARACTERS) expect(labels[slug]).toBeTruthy()
+    expect(Object.keys(labels).sort()).toEqual([...ALL_TAGS].sort())
+    for (const slug of ALL_TAGS) expect(labels[slug]).toBeTruthy()
   })
 
-  it('lists each tag once', () => {
-    expect(new Set(VENUE_CHARACTERS).size).toBe(VENUE_CHARACTERS.length)
+  it('lists each tag once, in one group', () => {
+    expect(new Set(ALL_TAGS).size).toBe(ALL_TAGS.length)
+  })
+
+  it('offers no wheelchair level and no missing feature as an access checkbox', () => {
+    expect(VENUE_ACCESS.slice(0, 3)).toEqual([
+      'wheelchair-accessible',
+      'partly-wheelchair-accessible',
+      'not-wheelchair-accessible',
+    ])
+    expect(ACCESS_FILTERS).toEqual(VENUE_ACCESS.slice(3))
   })
 })
 

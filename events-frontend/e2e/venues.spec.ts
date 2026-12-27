@@ -204,7 +204,7 @@ test('features combine with AND: the filter says so, and an empty result offers 
     return json(route, pageBody(features.length > 1 ? [] : [venue('so36', 'SO36')]))
   })
 
-  await page.goto('/en/venues?character=queer&character=wheelchair-accessible')
+  await page.goto('/en/venues?character=queer&character=awareness-team')
 
   const filter = page.getByRole('button', { name: 'Filter by feature: All 2 features' })
   await expect(filter).toBeVisible()
@@ -217,11 +217,37 @@ test('features combine with AND: the filter says so, and an empty result offers 
   await expect(page.getByText('Only venues with every feature you tick are shown.')).toBeVisible()
   await page.keyboard.press('Escape')
 
-  await page.getByRole('button', { name: 'Remove Wheelchair accessible' }).click()
+  await page.getByRole('button', { name: 'Remove Awareness team' }).click()
 
   await expect(page).toHaveURL(/\/en\/venues\?character=queer$/)
   await expect(page.getByRole('link', { name: /SO36/ })).toBeVisible()
   expect(requested.at(-1)).toEqual(['queer'])
+})
+
+test('the access filter chooses one wheelchair level, and an old link moves its level there', async ({
+  page,
+}) => {
+  const requested: URLSearchParams[] = []
+  await page.route(venuesList, (route) => {
+    requested.push(new URL(route.request().url()).searchParams)
+    return json(route, pageBody([venue('so36', 'SO36')]))
+  })
+
+  // A link from before #7094 carried the level as a feature.
+  await page.goto('/en/venues?character=wheelchair-accessible&character=queer')
+
+  await expect(page).toHaveURL(/wheelchair=full/)
+  await expect(page).not.toHaveURL(/character=wheelchair-accessible/)
+  await openMoreFilters(page)
+  const filter = page.getByRole('button', { name: 'Filter by access: Step-free' })
+  await expect(filter).toBeVisible()
+
+  await filter.click()
+  await page.getByRole('radio', { name: /At least partly/ }).check()
+
+  await expect(page).toHaveURL(/wheelchair=partial/)
+  await expect.poll(() => requested.at(-1)?.get('wheelchair')).toBe('partial')
+  expect(requested.at(-1)?.getAll('character')).toEqual(['queer'])
 })
 
 test('one feature with no match keeps the plain empty state', async ({ page }) => {

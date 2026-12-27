@@ -66,6 +66,30 @@ class VenueCharacterTagControllerTest : BaseControllerTest() {
     }
 
     @Test
+    fun `a second wheelchair level is a 409, the same level again replaces its source`() {
+        val id = createVenue().id
+        put(id, "wheelchair-accessible", "https://example.com/access").expectStatus().isOk
+        put(id, "lift", "https://example.com/access").expectStatus().isOk
+
+        put(id, "partly-wheelchair-accessible", "https://example.com/access")
+            .expectStatus()
+            .isEqualTo(409)
+            .expectBody()
+            .jsonPath("$.detail")
+            .isEqualTo(
+                "Venue $id already carries 'wheelchair-accessible'. Remove it before setting 'partly-wheelchair-accessible': " +
+                    "a venue has one wheelchair level."
+            )
+        put(id, "wheelchair-accessible", "https://example.com/barrierefrei").expectStatus().isOk
+
+        list(id) shouldBe
+            listOf(
+                VenueCharacterTagResponse("wheelchair-accessible", "https://example.com/barrierefrei"),
+                VenueCharacterTagResponse("lift", "https://example.com/access")
+            )
+    }
+
+    @Test
     fun `an unknown tag is a 400 that names the vocabulary`() {
         val id = createVenue().id
         put(id, "open-air", "https://example.com/about")

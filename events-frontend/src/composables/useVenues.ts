@@ -16,6 +16,8 @@ export interface VenueSearchParams {
   eventType?: string[]
   /** Character tags, as the venue describes itself; a venue must have every one of them. */
   character?: string[]
+  /** `full` for a step-free venue, `partial` for one at least partly wheelchair accessible. */
+  wheelchair?: string
   /** True for the venues whose events we import, false for those we only know; absent for both. */
   imported?: boolean
   page?: number

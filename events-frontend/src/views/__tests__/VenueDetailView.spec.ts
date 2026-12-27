@@ -88,8 +88,46 @@ describe('VenueDetailView', () => {
     const view = await mountVenue({ ...kater, venueTypes: [] })
 
     expect(view.findAll('[data-testid="venue-facets"] dt').map((dt) => dt.text())).toEqual([
+      'Access',
       'Capacity',
     ])
+  })
+
+  it('says it has no access information when the venue carries no access tag', async () => {
+    const view = await mountVenue({ ...kater, characterTags: [] })
+
+    expect(view.get('[data-testid="venue-access"] dd').text()).toBe('No access information yet')
+  })
+
+  it('shows the access tags apart from the features, each linking to its filter', async () => {
+    const source = 'https://kater.example/access'
+    const view = await mountVenue({
+      ...kater,
+      characterTags: [
+        { tag: 'lift', sourceUrl: source },
+        { tag: 'queer', sourceUrl: source },
+        { tag: 'partly-wheelchair-accessible', sourceUrl: source },
+      ],
+    })
+
+    const access = view.get('[data-testid="venue-access"] dd')
+    expect(access.findAll('a').map((a) => [a.text(), a.attributes('href')])).toEqual([
+      ['Partly wheelchair accessible', '/en/venues?wheelchair=partial'],
+      ['Lift', '/en/venues?character=lift'],
+    ])
+    expect(view.get('[data-testid="venue-facets"]').text()).toContain('Queer')
+    expect(access.text()).not.toContain('Queer')
+  })
+
+  it('shows "not wheelchair accessible" as a fact, not a filter link', async () => {
+    const view = await mountVenue({
+      ...kater,
+      characterTags: [{ tag: 'not-wheelchair-accessible', sourceUrl: 'https://kater.example/' }],
+    })
+
+    const access = view.get('[data-testid="venue-access"] dd')
+    expect(access.text()).toBe('Not wheelchair accessible')
+    expect(access.findAll('a')).toHaveLength(0)
   })
 
   it('reads the address as street and district, with the map links on their own line', async () => {
