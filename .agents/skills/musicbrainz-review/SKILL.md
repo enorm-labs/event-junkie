@@ -120,3 +120,19 @@ on any machine carries them (#6098). The push goes to the `review-verdicts` bran
 
 A wrong EXACT match is not in this queue. `DELETE /api/admin/artists/{id}/musicbrainz-id` rejects it: the importer clears what the enrichment copied,
 sets AMBIGUOUS and never picks that MBID for the row again. Send it only on the operator's word. A `PUT` of the same MBID later lifts the rejection.
+
+## Namesake check of the EXACT matches
+
+Run it before a big weekend (New Year's Eve, a holiday), when the operator asks. An EXACT match can still be a namesake: the importer matched
+the name, not the act. A one-word name is the usual case: on 2026-12-27, 12 upcoming EXACT matches were namesakes, such as a house DJ "Miguel" matched to
+the R&B singer.
+
+1. List the EXACT artists billed in the next 30 days, with their line-ups, by a read-only query on the environment's database.
+2. Read each MusicBrainz entity: `GET https://musicbrainz.org/ws/2/artist/<mbid>?inc=tags+url-rels&fmt=json`, with the `USER_AGENT` of
+   `scripts/musicbrainz-match.py`, one request every 3 seconds. A 503 is the rate limit: wait and send it again.
+3. Compare the entity's type, country, disambiguation and tags with the event's genre and the co-billed acts. A downtempo duo at a techno night, a
+   1990s rock band among DJs or a playback singer at a psytrance party is a namesake. A row with no evidence either way stays as it is.
+4. Propose the rejections, one line per artist with its id and the reason. Send the `DELETE` above only for the ids the operator names.
+
+A rejection also clears the links and the country the match copied, and a link the operator set by hand. Note the row's hand-set links
+before the `DELETE`, and set them again after it.
