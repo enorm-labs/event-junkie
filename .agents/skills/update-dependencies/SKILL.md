@@ -48,11 +48,12 @@ human acts on the guesses in a section headed _reported for a human_.
   so a bump that fails that module is the rule needing an update, not a bad version.
 - **Anything declared without a version string comes from a BOM and is not touched**: `spring-boot-starter-*`, `spring-*`, `kotlin-*`, `kotlinx-coroutines-*`,
   `reactor-kotlin-extensions`, `jackson-module-kotlin`, `flyway-*`, `postgresql` / `r2dbc-postgresql`, `testcontainers`, `junit`.
-- **Existing CVE-remediation overrides are the exception**, and they are temporary by design: a property named exactly as the Boot BOM names it
-  (none today), plus `constraints` blocks in module scripts (`com.ongres.scram`) and in the root `buildscript` block, for the plugin
-  classpath no BOM reaches (FreeMarker, Jackson 2, jsoup, Guava and org.json; each property's comment names its plugin and its deletion check). The "Pins that are not ordinary project versions" block —
-  `scram` — is not BOM-managed. Never bump these because a newer release exists; **do check on every run whether they
-  are obsolete** (Step 5).
+- **Existing CVE-remediation overrides are the exception**, and they are temporary by design. A property named exactly as the Boot BOM names it
+  overrides the BOM in every Boot module. Every other override is a property in the "Pins that are not ordinary project versions" block of
+  `gradle.properties`, applied in one of three places: a module's `constraints` block, the root `subprojects` block (`resolutionStrategy` or
+  `dependencies.constraints`, for the detekt and test classpaths), or the root `buildscript` block (the plugin classpath, which no BOM reaches). Each
+  property's comment names what pulls the old version in and how to check whether the override is still needed. Never bump these because a newer
+  release exists; **do check on every run whether they are obsolete** (Step 5).
 
 ## Step 3: Stable only
 
@@ -70,14 +71,18 @@ Reject any version containing `alpha`, `beta`, `rc`, `cr`, `m1`–`m3`, `dev`, `
 
 Library versions → `gradle.properties`; plugin versions → `settings.gradle.kts`; ktlint → root `build.gradle.kts`.
 
-**Whenever Spring Boot or Spring Modulith moves, every CVE-remediation override is re-checked against what the BOM now supplies.** Comment the property out and
-re-resolve:
+**Every run re-checks every CVE-remediation override**, and a move of Spring Boot or Spring Modulith makes it urgent, because the BOM may now supply the
+fix. Read the tree with the override in place; removing the property fails configuration (`Could not get unknown property`). For the shipped
+classpath:
 
 ```bash
 ./gradlew -q :events-importer:dependencies --configuration runtimeClasspath | grep -E "<artifact>" | sed 's/^[| +\\-]*//' | sort -u
 ```
 
-BOM version ≥ pin: delete the override — kept past its purpose it holds the project _behind_ the BOM invisibly. Otherwise keep it and name the CVE. These are
+An override on the detekt, test or plugin classpath does not show there: run the command its comment in `gradle.properties` names. A line
+`<old> -> <pinned>` means something still asks for the old version, so the override stays.
+
+No line asks for less than the pin: delete the override — kept past its purpose it holds the project _behind_ the BOM invisibly. Otherwise keep it and name the CVE. These are
 upper-bound removals, never bumps; raising an override belongs to `/security-triage`.
 
 ## Step 6: Verify
