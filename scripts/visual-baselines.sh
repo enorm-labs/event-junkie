@@ -13,7 +13,8 @@
 #
 # WHY DOCKER: a baseline rendered on macOS differs from CI's in every glyph. The image runs native, arm64 on Apple
 # silicon: Chromium crashes under amd64 emulation. Named volumes, one per architecture, keep Linux node_modules and
-# Node apart from the host's.
+# Node apart from the host's. In a worktree whose events-frontend/node_modules is a symlink, the mount replaces it with a
+# directory that holds only Linux bindings, and the next host build fails: put the symlink back afterwards.
 
 set -euo pipefail
 

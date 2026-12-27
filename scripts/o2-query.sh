@@ -24,7 +24,9 @@
 # reads the BFF's account metrics: counts, never an address.
 #
 # The field names are not the ones the code writes: the message is `body`, fields are lower-case,
-# and a line that is not JSON (nginx, Flux, a helm test pod) has `severity = '0'`. OPENOBSERVE.md has
+# and a line that is not JSON (nginx, Flux, a helm test pod) has `severity = '0'`. `_timestamp` is stored in
+# microseconds, so a `WHERE _timestamp >= '<date>'` fails: narrow with --hours and cut the exact window from
+# the JSON. The output shows ISO 8601 only because the script converts it. OPENOBSERVE.md has
 # the streams. `traffic` fetches its rows in 48-hour chunks and joins them. Exit code: 0 on an answer,
 # 1 when OpenObserve refuses the query or a chunk fails, 2 on bad arguments.
 set -euo pipefail

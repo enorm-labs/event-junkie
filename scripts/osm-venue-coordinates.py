@@ -23,7 +23,9 @@ Nominatim is a volunteer service with a usage policy: at most one request a seco
 User-Agent naming the caller. Both are enforced here. Responses cache in
 `temp/osm-geocode-cache.json`, so a re-run asks again only for what changed.
 
-Only the venue files with an empty `sources` list are read (`http/importer/seed/venues/`, #2824).
+Only the venue files with an empty `sources` list are read (`http/importer/seed/venues/`, #2824), so
+`--venue` reports 0 venues for an imported venue. For one, ask Nominatim once by hand, with `AGENT` below
+as the User-Agent.
 `--apply` writes the two numbers into each file, adding them to a file that has none, and then
 regenerates `dev-seed.http`.
 """
