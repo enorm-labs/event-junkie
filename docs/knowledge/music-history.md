@@ -58,8 +58,14 @@ Checked: 2026-12-26
 
 ## The clubs now: closures and change
 
-- Many Berlin clubs closed in the last decade, because of rents, costs, ended leases and noise complaints. The ClubHistory project lists more
-  than 80 closed clubs.
+- Many Berlin clubs closed in the last decade, because of rents, costs, ended leases and noise complaints. In 2022, the Clubcommission and the
+  BerlinHistory app started the ClubHistory project. It shows more than 80 clubs that closed in the last six decades.
+- Watergate opened in October 2002 on the Spree at the Oberbaumbrücke in Kreuzberg. It closed at the end of 2024. Its operators gave rising costs and
+  a changing club culture as the reasons.
+- A club can lose its building and open again in a new one. The WMF moved eight times between 1991 and 2010. It closed in March 2010, when its
+  landlord ended the lease.
+- The Griessmühle on Sonnenallee closed in 2020. Its team opened the Revier Südost in Niederschöneweide, with the club RSO.Berlin. The club
+  buildings are in [scene-venues.md](scene-venues.md).
 - The **Clubcommission** is the association of Berlin's clubs. It speaks for them in politics.
 - In 2026, a Clubcommission study found that the clubs are under strong pressure to change. It did not want to call it "Clubsterben" (club
   death).
@@ -67,8 +73,8 @@ Checked: 2026-12-26
 
 **What is on now:** a closing night or a last party is news. Check it on the venue's own page before a post calls it the last one.
 
-Sources: [Mixmag, ClubHistory](https://mixmag.net/read/clubhistory-project-details-80-closed-clubs-berlin-news) · [ZDF, the pressure on Berlin's clubs](https://www.zdfheute.de/wirtschaft/berlin-club-szene-kultur-kosten-druck-100.html) · [Volksstimme, the 2026 study](https://www.volksstimme.de/panorama/berlins-clubszene-steht-wirtschaftlich-unter-druck-4298108)
-Checked: 2026-12-26
+Sources: [Mixmag, ClubHistory](https://mixmag.net/read/clubhistory-project-details-80-closed-clubs-berlin-news) · [Wikipedia, Watergate](<https://de.wikipedia.org/wiki/Watergate_(Club)>) · [Wikipedia, WMF](https://de.wikipedia.org/wiki/WMF-Club) · [visitBerlin, RSO.Berlin](https://www.visitberlin.de/de/revier-suedost-und-rsoberlin) · [ZDF, the pressure on Berlin's clubs](https://www.zdfheute.de/wirtschaft/berlin-club-szene-kultur-kosten-druck-100.html) · [Volksstimme, 2026 study](https://www.volksstimme.de/panorama/berlins-clubszene-steht-wirtschaftlich-unter-druck-4298108)
+Checked: 2026-12-27
 
 ## Berlin acts in our data
 
