@@ -54,7 +54,7 @@ Stöbere durch alles und plan im Kalender deine Woche. So findest du die Abende,
 
 Die Regel ist einfach: **Was in Berlin und Umgebung abends auf einer Bühne stattfindet, gehört hierher.** Umgebung heißt: der VBB-Tarifbereich Berlin ABC, also auch Potsdam und der Rest vom Speckgürtel. Nicht nur Livemusik, und ganz sicher nicht nur Techno. Den größten Teil machen Konzerte und Clubnächte aus, danach kommen Stand-up und Kabarett. Dazu Festivals, Bühnenshows, Lesungen und Spoken Word, Filmvorführungen und Open-Air-Kino, Ausstellungen von der Eröffnung bis zum letzten Tag und ab und zu ein Kneipenquiz.
 
-Wie eine Location ihren Abend nennt, so steht er auch hier. Punk, Jazz, Indie, Metal, Klassik-Crossover, Drag und Singer-Songwriter-Abende stehen im selben Feed wie die Clubtermine.
+Was für ein Abend es ist, sagt uns die Location – und so übernehmen wir es. Punk, Jazz, Indie, Metal, Klassik-Crossover, Drag und Singer-Songwriter-Abende stehen im selben Feed wie die Clubtermine.
 
 **Ein paar Dinge fehlen mit Absicht:**
 
