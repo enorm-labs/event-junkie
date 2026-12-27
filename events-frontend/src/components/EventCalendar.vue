@@ -260,9 +260,9 @@ const options = computed<CalendarOptions>(() => ({
       dayMaxEvents: 4,
       displayEventTime: false,
       eventClass: 'ej-event ej-month-event',
-      eventTitleClass: 'ej-month-title',
+      eventTitleClass: 'ej-grid-title',
     },
-    [GRID_WEEK]: { dayMaxEvents: 15 },
+    [GRID_WEEK]: { dayMaxEvents: 15, eventTitleClass: 'ej-grid-title' },
     [LIST_WEEK]: LIST_ROW,
     // Seven days from today, not from Monday: a phone opened on Friday scrolled past four days that were over.
     [LIST_WEEK_NARROW]: { type: 'list', duration: { days: 7 }, ...LIST_ROW },
@@ -505,8 +505,8 @@ const options = computed<CalendarOptions>(() => ({
   display: none;
 }
 
-/* A title cut at the cell's edge ends in "…": cut mid-letter, "Tischtennisplatte" read as another word (#7468). */
-.event-calendar :deep(.ej-month-title) {
+/* A grid title cut at its cell's edge ends in "…": cut mid-letter, "Tischtennisplatte" read as another word (#7468). */
+.event-calendar :deep(.ej-grid-title) {
   min-width: 0;
   overflow: hidden;
   white-space: nowrap;
