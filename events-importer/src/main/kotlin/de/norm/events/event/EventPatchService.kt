@@ -1,15 +1,18 @@
 package de.norm.events.event
 
+import de.norm.events.common.checkExpect
 import jakarta.validation.Validator
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import org.springframework.web.server.ServerWebInputException
+import tools.jackson.databind.json.JsonMapper
 
 /** `PATCH /api/admin/events/{id}` (#3995): a patch merged onto the stored event and saved as a PUT. */
 @Service
 class EventPatchService(
     private val eventService: EventService,
-    private val validator: Validator
+    private val validator: Validator,
+    private val jsonMapper: JsonMapper
 ) {
     /**
      * Applies [patch] to the stored event and saves it through [EventService.update], so pins, slug and
@@ -23,7 +26,9 @@ class EventPatchService(
         id: Long,
         patch: EventPatchRequest
     ): EventResponse {
-        val merged = patch.mergedOnto(eventService.findById(id))
+        val stored = eventService.findById(id)
+        checkExpect(patch.expect, stored, jsonMapper)
+        val merged = patch.mergedOnto(stored)
         val violations = validator.validate(merged)
         if (violations.isNotEmpty()) {
             throw ServerWebInputException(violations.joinToString("; ") { "${it.propertyPath}: ${it.message}" })

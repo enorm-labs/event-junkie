@@ -2,6 +2,7 @@ package de.norm.events
 
 import de.norm.events.artist.ArtistNotFoundException
 import de.norm.events.artist.DuplicateArtistSlugException
+import de.norm.events.common.StaleExpectException
 import de.norm.events.dataquality.ClassificationRunInProgressException
 import de.norm.events.dataquality.EventClassificationDisabledException
 import de.norm.events.dataquality.EventSuggestionAlreadyAcceptedException
@@ -98,7 +99,8 @@ class GlobalExceptionHandler {
         InstagramRunInProgressException::class,
         InstagramDraftAlreadyJudgedException::class,
         StaleWorklistRowException::class,
-        ConflictingWheelchairTagException::class
+        ConflictingWheelchairTagException::class,
+        StaleExpectException::class
     )
     fun handleConflict(ex: RuntimeException): ProblemDetail {
         logger.debug(ex) { "Conflict with the stored state" }

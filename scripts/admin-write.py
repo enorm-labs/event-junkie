@@ -9,9 +9,11 @@
     python3 scripts/admin-write.py resolve 20469 --env production --apply                 # an event's reports, fixed
     python3 scripts/admin-write.py resolve venues/42 --outcome unchanged --reply 'The venue lists it so.' --apply
 
-`event` and `venue` read the row for the diff and `--expect`, then PATCH the one field (#7507): the rest of the row
-stays as stored. `--set` takes JSON: a string is quoted, `null` clears. A field the PATCH does not take is the
-importer's 400, which names the fields it accepts.
+`event` and `venue` read the row for the diff, then PATCH the one field (#7507): the rest of the row stays as stored.
+With `--apply`, `--expect` goes in the PATCH as `expect`, and the importer refuses a stale value with a 409 inside the
+write (#7508). A dry run sends nothing, so it compares `--expect` against the row it read. `--set` takes JSON: a
+string is quoted, `null` clears. A field the PATCH does not take is the importer's 400, which names the fields it
+accepts.
 
 After an event PATCH, a pin other than the one for the field set fails the run and names it, for the operator to
 remove with `DELETE /api/admin/events/<id>/pins/<pin>`. A PATCH that adds no pin says the event already held the value.
@@ -101,6 +103,7 @@ def show(value) -> str:
 
 
 def check_expect(row: dict, field: str, expect) -> None:
+    """The dry run's compare. With --apply the importer compares inside the write (#7508)."""
     if expect is not None and row.get(field) != expect:
         raise Refused(
             EXIT_SKIPPED,
@@ -112,14 +115,22 @@ def write_row(kind: str, api: str, row_id: int, field: str, value, expect, apply
     """The GET, diff and PATCH `event` and `venue` share. (stored, answer), the answer None on a dry run."""
     url = f"{api}/{kind}s/{row_id}"
     stored = admin_api.http_request(url)
-    check_expect(stored, field, expect)
+    if not apply:
+        check_expect(stored, field, expect)
     print(f"{kind} {row_id}: {field}")
     print(f"  - {show(stored.get(field))}")
     print(f"  + {show(value)}")
     if not apply:
         print("dry run: nothing written. Add --apply to write.")
         return stored, None
-    return stored, admin_api.http_request(url, "PATCH", {field: value})
+    body = {field: value} if expect is None else {field: value, "expect": {field: expect}}
+    try:
+        return stored, admin_api.http_request(url, "PATCH", body)
+    except urllib.error.HTTPError as error:
+        if error.code != 409:
+            raise
+        detail = json.loads(error.read().decode(errors="replace") or "{}").get("detail", "")
+        raise Refused(EXIT_SKIPPED, f"skipped: {detail} Changed since the proposal?") from error
 
 
 def event(api: str, args) -> None:

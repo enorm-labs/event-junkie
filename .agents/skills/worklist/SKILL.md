@@ -150,8 +150,8 @@ each draft's `afk-ok` verdict into the body, never as the label, sets the board 
 
 Apply only the numbers the operator names, one at a time, on the environment's importer:
 
-1. **Fix the event with `scripts/admin-write.py event`.** It re-reads the event, skips the fix when the stored value no longer equals the one in the
-   proposal (`--expect`, exit 3: an import changed it, so say so), and sends a `PATCH` with that one field (#3995, #7507). The rest of the event stays
+1. **Fix the event with `scripts/admin-write.py event`.** It sends a `PATCH` with that one field (#3995, #7507) and the value from the proposal as
+   `expect`. The importer refuses the write with a 409 when the stored value differs (#7508), and the script exits 3: an import changed it, so say so. The rest of the event stays
    as stored, and the field is pinned when its value changes (ADR-042). Run it without `--apply` first, show the diff, then with it. `--set` and `--expect` take JSON, so a string is quoted.
 
     ```sh

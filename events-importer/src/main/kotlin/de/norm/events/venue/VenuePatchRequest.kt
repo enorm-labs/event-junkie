@@ -2,6 +2,7 @@ package de.norm.events.venue
 
 import de.norm.events.common.orStored
 import io.swagger.v3.oas.annotations.media.Schema
+import tools.jackson.databind.JsonNode
 import java.math.BigDecimal
 import java.time.Instant
 import java.time.LocalDate
@@ -58,7 +59,9 @@ data class VenuePatchRequest(
     @Schema(type = "string", format = "date-time", nullable = true)
     val reviewedAt: Optional<Instant>? = null,
     @Schema(type = "string", format = "date", nullable = true)
-    val closedOn: Optional<LocalDate>? = null
+    val closedOn: Optional<LocalDate>? = null,
+    @Schema(description = "Field name to the value a GET returned; a stored value that differs is a 409 and writes nothing")
+    val expect: Map<String, JsonNode?>? = null
 ) {
     /** The full PUT body this patch makes of [stored]. The derived programme is not a request field, so it stays as stored. */
     fun mergedOnto(stored: VenueResponse): VenueRequest =
