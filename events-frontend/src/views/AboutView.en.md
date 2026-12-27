@@ -56,7 +56,14 @@ The rule is simple: **if a venue in or around Berlin puts it on a stage in the e
 
 Where a venue says what kind of night it is, Event Junkie takes its word for it. Punk, jazz, indie, metal, classical crossover, drag and singer-songwriter nights sit in the same feed as the club listings.
 
-**A few things are left out on purpose.** Sport, even at the arenas that also host concerts: a basketball fixture is not what you came here for, and letting it in buries the gigs. Guided tours, workshops and yoga sessions, which you take part in instead of going to watch. Trade fairs and conferences. Children's shows, like a puppet show for a nursery group in the morning. Livestreams that only run online, because there is no room to go to. And, for now, classical concerts and orchestras: an orchestra with a conductor and soloists does not fit a model built around a headliner and a support act. That last one is a "not yet", and it is written down as an open question.
+**A few things are left out on purpose:**
+
+- **Sport**, even at the arenas that also host concerts. A basketball fixture is not what you came here for, and letting it in buries the gigs.
+- **Guided tours, workshops and classes** such as yoga. You learn or practise something there, instead of going out for the night.
+- **Trade fairs and conferences.**
+- **Children's shows**, like a puppet show for a nursery group in the morning.
+- **Online-only livestreams.** There is no room to go to.
+- **Classical concerts, for now.** An orchestra with a conductor and soloists does not fit a model built around a headliner and a support act. That one is a "not yet", and it is on my list.
 
 </section>
 

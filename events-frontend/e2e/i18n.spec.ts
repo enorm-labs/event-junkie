@@ -236,7 +236,7 @@ test('the About page and its beta anchor are German under /de', async ({ page })
   await page.goto('/de/about#beta')
 
   await expect(page.getByRole('heading', { level: 1, name: 'Über das Projekt' })).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'Warum da beta steht' })).toBeInViewport()
+  await expect(page.getByRole('heading', { name: 'Warum da „beta“ steht' })).toBeInViewport()
 })
 
 test('the notices page counts components in German too', async ({ page }) => {
